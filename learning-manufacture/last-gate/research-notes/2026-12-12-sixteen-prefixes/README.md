@@ -22,6 +22,9 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Choosing between two branches under a promise](branch-transfers.md) | Rewriting fixed bits recovers index 11 on the 9,569-column graph. Perfect matching finds certificates at residual degree two. | A forced mark can lack a certificate in both directions. At three logical occurrences, certificate existence in a prescribed direction is NP-complete. |
 | [Comparing clause damage](branch-masks/damage.md) | Rank inclusion identifies a forced bit even when neither side has a linear refutation. | Two examples have identical ranks and opposite forced bits. |
 | [Where union closure helps choose a branch](branch-masks/union.md) | A signed change of variables and pruning can find a transfer even when neither branch has a bounded-width refutation. | Deciding whether a certified XOR mask exists is NP-complete for every fixed resolution width of at least three, even with the correct bit supplied. |
+| [How many assignments can be shared across formulas?](shared-pools.md) | A fixed relative improvement over $N/25$ requires an exponential pool in the weighted list model. A matching exponent up to constants and polynomial factors follows by sampling and greedy selection. | A polynomial-size circuit reading the formula can recover every planted word in the lower-bound family. |
+
+Run `python3 -B check_shared_pools.py` for the [pool checks](check_shared_pools.py).
 
 Run `python3 -B branch-masks/verify.py` from this directory to replay all three transfer, damage and mask suites. See the [JSON examples and interpretation](branch-masks/README.md).
 
