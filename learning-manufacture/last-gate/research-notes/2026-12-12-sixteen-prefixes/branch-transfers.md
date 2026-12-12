@@ -158,6 +158,8 @@ If $F$ is satisfiable, the guarantee applies and a verification succeeds. Otherw
 
 **Physical representation.** Triplication turns each consistent probe into one with three physical defects, still disjoint across probes. To keep the physical target set small, separate the mark from the guard. Use $g$ in place of $m$ in (2), keep $m$ in the module, and add $m+\bar g+a=1$ and $g+\bar m+b=1$ with fresh auxiliaries. These force $g=m$. Use the root of $m$ as the physical mark. Protect one copy of each module row and all copy and sign links for its variables, including $m$. There are $O(s+1)$ such rows since the length-$K$ guard uses only $g$. Take $m=g=a=b=0$ in the probes. The physical size is $O(K+s)$, so the same polynomial choice of $K$ works after adjusting constants. The script tests disjoint defects for the direct construction. The two-control variant is a paper argument.
 
+**Further bounds.** [Wildcards under the promise, §4](transfer-width/wildcard-width.md) combines the two controls above with short paths to the clause occurrences and tests the resulting physical probes. This gives the $O(N/\log N)$ implication for a constructor covering the whole cubic class.
+
 ## 6. An exact bound independent of P versus NP
 
 For odd $K\ge3$, use $2K$ rows

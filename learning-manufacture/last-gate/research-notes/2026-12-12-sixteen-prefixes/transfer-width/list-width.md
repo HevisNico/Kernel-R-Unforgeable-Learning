@@ -328,6 +328,8 @@ This forces $p\ge\rho-2/n$. The upper bound and $L/N\to1$ complete the proof.
 
 **What this leaves open.** For the original promised encoding, a bound $w\le(1/52-\delta)N$ for a fixed $0<\delta<1/52$ would solve the gap problem. The explicit general construction reaches $\rho+o(1)$. The interval between these numbers is not settled by these arguments. On the direct signed variant, §5 closes the analogous gap in the leading coefficient.
 
+[Wildcards under the promise](wildcard-width.md) gives a builder at $\rho N-\Omega(N^{2/3})$ on promised inputs and proposes a multilayer gap argument for every fixed coefficient below $\rho$. The latter argument is separate from the unpromised lower bound above.
+
 ## 9. The remaining question
 
 For the structured signed family, the following condition is equivalent to $\mathrm P=\mathrm{NP}$ by §4 and the width-zero converse.
