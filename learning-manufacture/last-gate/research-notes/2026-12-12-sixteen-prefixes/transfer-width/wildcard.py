@@ -93,6 +93,18 @@ def separate(inst):
     g = 1+max(inst["cycle"])
     rows = (inst["rows"][:s] + [(g,u,v) for _,u,v in inst["rows"][s:]]
             + [(m,-g,g+1), (g,-m,g+2)])
+    translated, links, copies, depth = copy_trees(rows)
+
+    def lift(x):
+        word = {**x, g: x[m], g+1: 0, g+2: 0}
+        y = {a: word[v] for v, group in copies.items() for a, _ in group}
+        y.update({z: 0 for _, _, z in links})
+        return y
+    return translated + links, depth, lift, g
+
+
+def copy_trees(rows):
+    """Use opposite trees with common leaves. Keep each copy's depth for cuts."""
     degree = Counter(abs(l) for row in rows for l in row)
     top = max(degree)
 
@@ -107,23 +119,17 @@ def separate(inst):
         depth[v] = h+1
         tips = [fresh() for _ in range(1 << h)]
         leaves[v] = tips.copy()
-        copies[v] = [v] + tips
+        copies[v] = [(v, 0)] + [(a, h+1) for a in tips]
         for inward in (False, True):
             layer = [v]
             for t in range(1, h+2):
                 new = tips if t == h+1 else [fresh() for _ in range(1 << (t-1))]
                 if t <= h:
-                    copies[v].extend(new)
+                    copies[v].extend((a, t) for a in new)
                 for i, a in enumerate(new):
                     b = layer[i//2]
                     links.append((a, -b, fresh()) if inward else (b, -a, fresh()))
                 layer = new
     translated = [tuple((1 if l > 0 else -1)*leaves[abs(l)].pop() for l in row)
                   for row in rows]
-
-    def lift(x):
-        word = {**x, g: x[m], g+1: 0, g+2: 0}
-        y = {a: word[v] for v, group in copies.items() for a in group}
-        y.update({z: 0 for _, _, z in links})
-        return y
-    return translated + links, depth, lift, g
+    return translated, links, copies, depth

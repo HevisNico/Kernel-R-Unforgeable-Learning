@@ -7,6 +7,7 @@ Start with [Where union closure helps choose a branch](union.md), especially sec
 | [Branch transfers](../branch-transfers.md) | Exact-one rows, zero-based columns | Rewrite fixed coordinates or justify output rows by source rows |
 | [Comparing clause damage](damage.md) | Signed CNF, one-based indices | Compare spans of violation indicators |
 | [Union closure](union.md) | Signed CNF, one-based indices | Find one mask satisfying local tables certified by bounded-width resolution |
+| [Pinned XOR lists and mixed unary maps](../transfer-width/mask-lists.md) | Signed CNF, one-based indices | Encode both outputs of each unary map and solve a restriction by 2-SAT |
 
 The first note counts supporting source rows. The third counts literals per proof clause. Bounds in these measures are different.
 
