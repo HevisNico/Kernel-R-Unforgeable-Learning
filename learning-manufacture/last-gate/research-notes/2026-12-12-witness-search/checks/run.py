@@ -61,6 +61,12 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_two_closures.py": [
+        "205379 ordered triple differences, ranks 59, 59, 59",
+        "65536 comparisons, 6 slope changes, 96 private selection trials",
+        "6561 conjunctions, 300 masks, 1787 active disagreements",
+        "List sizes: 512 64 8 1", "full ranks 2 through 256",
+    ],
     "check_arbitrary_conjunctions.py": [
         "All support families 65536 nonempty selections 47038",
         "Crossing families, two-step bounds 3000",
