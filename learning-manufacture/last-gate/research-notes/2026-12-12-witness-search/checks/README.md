@@ -48,8 +48,12 @@ python3 checks/run.py
 The final line of a successful run is
 
 ~~~text
-Passed 41 programs and 9 JSON comparisons.
+Passed 46 programs, 9 JSON comparisons, 5 transcript comparisons and 1 DIMACS comparison.
 ~~~
+
+## Checking public recovery and pivot survival
+
+The [recovery suite](recovery/README.md) runs in a separate directory. It compares the five program transcripts and regenerates the guard fixture. To run this part alone from the research directory, use `python3 -B checks/recovery/run_checks.py`. The two branching checks compare satisfiability on small formulas. The forest and switch checks test finite identities used by the proposed proofs.
 
 ## Reproducing the cubic identity
 

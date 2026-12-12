@@ -201,3 +201,18 @@ The first row identifies the archive. The other rows identify its contents befor
 | verify_cubic63.py | c1364d368d4e78f1a45a906d1a4be7b7a3d1e8b8daa182af5d52b3b4bcf8d6b0 |
 | cubic63.json | 6e5aa6c4db4bf55bf7e10d77c379cd36d9e29f3e3ac5a3e4a2baeda35f7e10fa |
 | quadratic_dual63.json | 9dadfa0c4895148a75358acfc581446abc0378b17f23e5815717cb0649f6e8e4 |
+
+
+## Seven private positions and public recovery
+
+The [first note](seven-private-positions.md), its program and its transcript occur identically in both source packages. The [second note](public-recovery-and-pivot-survival.md) extends the construction to trees. The repository editions use Markdown, local cross-references and a [combined verification guide](checks/recovery/README.md). The PDF and TeX editions duplicate the manuscripts and are omitted.
+
+The generator in the source package has a trailing blank line beyond the pinned PR #63 file. The [local copy](checks/recovery/upstream63.py) matches the Git blob at `fefa552` exactly and retains the [license](checks/recovery/UPSTREAM-LICENSE.txt). The runner now checks the guard fixture and all five transcripts. Pinning the reference here lets the suite run on this branch alone.
+
+| Input | SHA-256 |
+| --- | --- |
+| Kernel-R-Seven-Private-Positions-EN(1).zip | d2f57e0e5fcf590b4d71d399885ec9953129656125ec6da17fa2ecde51186f69 |
+| Kernel-R-Public-Recovery-and-Pivot-Survival-EN(1).zip | 4053c3d66a02e7d40159f47ccc683d7d796897fb2381b4c59f5efc1425b13473 |
+| Kernel-R-Seven-Private-Positions.md | 63b2bc480a8ed99f12a2978f3e9cc6d73f8e3e53f0dfa542b70c016664604017 |
+| Kernel-R-Public-Recovery-and-Pivot-Survival.md | e3d9f7261b3e6645a23977d07dcf468a3344c735c1f096d50f941213b58d19d6 |
+| upstream63.py | 3d086ef12442752f6487136996cbe72f88866565ad27601a9612a5e73a86d70e |

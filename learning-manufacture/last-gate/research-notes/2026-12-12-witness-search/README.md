@@ -8,6 +8,16 @@ The [one-gate game](one-gate.md) makes the question precise. [Eight or nine diff
 
 These are paper arguments and finite checks for review. The supplements present their proposed extensions separately.
 
+## Which observations survive a change of the row product?
+
+[Seven private positions](seven-private-positions.md) constructs a signed extension on $A_5$ that preserves every observation of at most three adjustable blocks. Its 35-term example appears in §9. [Public recovery and pivot survival](public-recovery-and-pivot-survival.md) uses two coprime masses to obtain integer coefficients, then applies the construction down a tree of overlapping rows.
+
+- **Public recovery (§§2–6).** The [solver](checks/recovery/public_recovery.py) recovers a prefix in the 55,936-clause example by checking all assignments at a two-variable boundary. On the 92,872-clause example it leaves all 16 candidates.
+- **Pivot survival (§§7–15).** The proposed transfer allows $n^\beta$ rows per summand for fixed $3/4\le\beta<1$ under the stated tradeoffs. The row families must be chosen before the random host. The integer representation applies to covered columns on a fixed cylinder.
+- **Paired executions (§§16–18).** The fixed switch and the modified involution have different supports. The larger batch estimate uses the modified involution. Both tests give necessary conditions for a loss.
+
+The [reproduction guide](checks/recovery/README.md) separates the finite checks from the asymptotic claims. The negative lists can depend on the trace. The [finite-list question](finite-lists.md) asks for lists chosen before the trace.
+
 ## What does choosing a trace reveal about the true pivot?
 
 [A cubic identity for the choice and the true pin](choice-and-the-true-pin.md) takes four public inputs. A chooser returns two product tables on a four-bit selector. When at most one input is negative, the correct four-bit answer must be exposed and the moment rank must stay below 16. The note studies what any such chooser must compute.

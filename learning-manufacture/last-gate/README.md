@@ -29,6 +29,9 @@ The notes develop a two-list rank criterion, a conditional reduction to one exac
 and an exponential sparsity bound. They study wire changes under a hidden-letter
 switch. A cubic identity now connects the choice of two product tables to exact
 reconstruction of the true bit using positive anchors. The reconstruction may require many anchors.
+[Public recovery and pivot survival](research-notes/2026-12-12-witness-search/public-recovery-and-pivot-survival.md)
+studies separator tests on clauses and proposes a transfer argument for overlapping
+row families chosen before the random host.
 The unrestricted lower bound remains open.
 
 ## 0. Where this starts

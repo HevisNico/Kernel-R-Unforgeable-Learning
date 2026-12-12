@@ -229,7 +229,14 @@ def main():
             if json.loads((temp / output).read_bytes()) != json.loads((HERE / name).read_bytes()):
                 raise RuntimeError(f"Regenerated certificate differs in {name}")
             print(f"Matched {name}")
-    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 2} programs and 9 JSON comparisons.")
+        shutil.copytree(HERE / "recovery", temp / "recovery")
+        run(temp / "recovery", "run_checks.py", [
+            "Matched guard.cnf", "check_seven_positions.py passed",
+            "test_public.py passed", "test_linear.py passed",
+            "check_forest.py passed", "check_pairs.py passed",
+        ])
+    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 7} programs, 9 JSON comparisons, "
+          "5 transcript comparisons and 1 DIMACS comparison.")
 
 
 if __name__ == "__main__":
