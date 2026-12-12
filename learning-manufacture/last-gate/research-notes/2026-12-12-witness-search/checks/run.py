@@ -27,6 +27,12 @@ CONTROLS = {
         "comparisons 216000", "Two-base cases 18, ambiguous 8",
     ],
     "check_local_claims.py": ["2047", "1/3", "length 66", "3360"],
+    "check_prediction_lists.py": [
+        "Cell patterns 48620 decoding lengths 9", "Ordered products 3600",
+        "Unsigned cuts and covariance 120", "Isolated endpoint cuts 500",
+        "Signed cuts and traces 100", "Gain configurations 120000 passing 4514",
+        "Four-wise sign ranks 2516", "Weighted laws 40 hashes 256 signs 128",
+    ],
     "check_prediction.py": [
         "GCD 1", "Ranks modulo 2, 3 and 5 [49, 48, 49]", "Requested letters matched 35000",
         "All letters matched 245000 on 5000 words", "Centered identities 144",

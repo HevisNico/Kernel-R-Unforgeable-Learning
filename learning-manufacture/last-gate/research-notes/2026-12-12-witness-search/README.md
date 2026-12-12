@@ -8,6 +8,14 @@ The [one-gate game](one-gate.md) makes the question precise. [Eight or nine diff
 
 These are paper arguments and finite checks for review. The supplements present their proposed extensions separately.
 
+## How much prediction suffices for inversion?
+
+[From sparse pivot answers to inversion](sparse-pivots.md) proposes recovery on the same typical host given $2s$ exact identity answers, where $s=\lceil C n^{6/7}\rceil$. The proof uses rows with seven middle positions in a selected set and two free endpoints. Section 7 explains why the resulting test can accept independent noise below this scale.
+
+[A common list for all pivots](prediction-lists.md) measures improvement in squared prediction error, allowing a different circuit at each position. For polynomial budgets $r\ge n^3$, the proposed minimum list size is $\Theta(n^{1/7}r\log r)$ under a bound on the parity weight of each output bit. For unrestricted circuits, the lower bound on list size still applies. The existence of such lists is open.
+
+[Certificates for the identity of the pivot](pivot-certificates.md) supplies the simultaneous parity estimate used in the list proof. It also bounds covers by shallow Boolean tests intersected with systems of parity equations. The [finite checks](checks/check_prediction_lists.py) exercise the counting, group identities, score conversion and hashing arguments.
+
 ## Can a single final gate eliminate every positive?
 
 [Nine slots and one exact loss](nine-slots-and-one-exact-loss.md) proposes a construction for hypothesis S in [One exact loss](one-exact-loss.md). The same prefix must preserve quadratic transfer even when extra observations are chosen later. The [six-slot supplement](six-pulse-slots.md) gives an alternative coefficient argument for the slot reduction.
@@ -208,4 +216,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 55 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 56 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

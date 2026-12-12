@@ -2,6 +2,12 @@
 
 The comparison baseline is [main at 64e7f2b](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/64e7f2bb84b50684bb14f01a73b940dff6add9b5), after [PR #59](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/59). See the [increment table](README.md) for overlap. This collection adds research notes and reproducible evidence without extending the scope of any audited Lean module.
 
+## Prediction, inversion and common lists
+
+The [sparse-pivot reduction](sparse-pivots.md) combines the two free positions in [Choosing initial letters](choosing-initial-letters.md) with the dense decoding argument of [A shortcut in Section 7](section-7.md). It uses the deterministic cut approximation in [Alon and Naor, §3](https://web.math.princeton.edu/~nalon/PDFS/cutnorm3.pdf#page=7). The [common-list argument](prediction-lists.md) extends the cut to signed weights and studies a different test from the rank condition in [Finite lists](finite-lists.md).
+
+The [certificate bound](pivot-certificates.md) adapts [Global prediction](global-prediction.md) to balanced cells and uses [Harsha and Srinivasan, Corollary 14](https://arxiv.org/pdf/1604.08121#page=8) for shallow Boolean circuits. Only the extension in §5 assumes the quadratic estimate from [Eight or nine differences](differences.md). The [shared check](checks/check_prediction_lists.py) covers finite examples. All three manuscripts are research arguments for independent review.
+
 ## Mask threshold
 
 [The seven-factor threshold](mask-threshold.md) is a follow-up to sections 9 and 15–18 of [Nine slots and one exact loss](nine-slots-and-one-exact-loss.md). The [finite check](checks/slots/check_threshold.py) covers the algebra and the independent guard example. The host hypothesis and the asymptotic claims remain paper arguments.

@@ -8,6 +8,8 @@ python3 checks/run.py
 
 [The runner](run.py) rejects optimized mode, uses one thread for the numerical libraries and runs in a temporary directory. It copies scripts and the two symbolic input fixtures and both certificates. It does not copy the seven expected results into that directory. A failed subprocess, missing output marker or unequal JSON value stops the run. The scripts need no network access. The historical increment programs, if run directly, write results beside the script or in the current directory.
 
+For the [common prediction list](../prediction-lists.md), [sparse-pivot decoder](../sparse-pivots.md) and [parity estimate](../pivot-certificates.md), run `python3 -B checks/check_prediction_lists.py` from the research directory. It imports the group table from [the prediction program](check_prediction.py). All averages in the hash check enumerate 256 affine hashes and 128 quadratic signs. The program checks finite identities and does not implement the asymptotic cut optimization or search for hard lists.
+
 ## Results of the validation run
 
 | Program or range | What passed |
@@ -21,6 +23,7 @@ python3 checks/run.py
 | [Initial letters](check_initial_letters.py) | 14,880 modular erasure checks, 1,500 $A_5$ recoveries, 600 scalar tables, geometric means and three sampled useful-edge schedules. |
 | [Dossier cross-checks](check_dossier.py) | $A_5$ and $S_3$ modular ranks, 1,327,104 word/order pairs, 27 block projections, 216,000 masked comparisons and 18 two-base decoding cases including 8 ambiguous cases in these draws. |
 | [Local lemmas](check_local_claims.py) | 2,047 nonzero degree-at-most-two functions on four binary slots, the exact mixed-swap norm, the chain length bound and 3,360 reverse-peeling assignments. |
+| [Certificates, sparse pivots and common lists](check_prediction_lists.py) | 48,620 cell patterns, nine decoding lengths, 3,600 ordered products, 120 unsigned and 100 signed cuts, 500 isolated endpoint examples, 120,000 gain configurations, 2,516 rank tests and 40 weighted laws. |
 | [Section 7 and global prediction](check_prediction.py) | Six integer determinants with gcd one, cyclic ranks 49, 48 and 49 modulo 2, 3 and 5, all 245,000 letters of 5,000 words recovered given the anchor, and 144 centered multiplication identities. |
 | [Quadratic certificates](check_quadratic_certificates.py) | 87,480 matrix evaluations, 300 graph cases, 409,600 affine trace tests and 120 tenfold differences over 122,880 cube corners. |
 | [State production](check_state_production.py) | Exhaustive binary subspace tests through three triples, 2,097,152 quadratics up to sign, 12,800 producer/input pairs, a two-factor code and a one-gate relaxation with best success 56/64. |
@@ -50,7 +53,7 @@ python3 checks/run.py
 The final line of a successful run is
 
 ~~~text
-Passed 55 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 56 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler
