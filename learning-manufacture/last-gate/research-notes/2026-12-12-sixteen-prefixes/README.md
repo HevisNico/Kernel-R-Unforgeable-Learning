@@ -31,8 +31,11 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [How many controls must be tested together?](latin-search/README.md) | Sixteen prefixes share one Latin layout. Flipping one prefix bit changes exactly four disabling signs. The encoding preserves the live set. | A set of controls can be inconsistent even though one word passes every test that omits a member of that set. The exponential search tree is specific to the proposed solver. |
 | [Preserving the live prefixes when a bounded solver abstains](abstentions/README.md) | A union of alternative suffix sets permits safe deletion. A second counting proof handles the 9,569-column example. | A linear encoding preserves every live index while the combined CNF procedure abstains. Pure-variable elimination removes its padding. |
 | [What the last writer forces about the first](lived-bit/README.md) | Two successful orders merge after four attempts. After deleting the last writer, the surviving openings encode exactly the feasible values of a marked variable. | Seven fresh runs reveal every lesson support at width and incidence three. Choosing the surviving opening on all forced instances in polynomial time would decide SAT. |
+| [What one response reveals before two histories merge](lived-bit/adjacent-exchange/README.md) | One contact predicts whether two public neighbours can trade places on the actual run. All 64 active runs of the example share the ordinary record. | With private order inside pairs, finding whether a different order can change only the last response is NP-complete even with a named reference run. |
 
 Run `python3 -B lived-bit/check.py` and `python3 -B lived-bit/repair.py` to reproduce the [replay checks](lived-bit/results.txt) and the [protected first-writer checks](lived-bit/repair-results.txt).
+
+Run `python3 -B lived-bit/adjacent-exchange/run.py` for the [response and timing checks](lived-bit/adjacent-exchange/results.txt). The [interactive replay](lived-bit/adjacent-exchange/replay.html) also runs offline.
 
 Run `python3 -B latin-search/verify.py` for the [eight Latin array checks](latin-search/results.txt).
 

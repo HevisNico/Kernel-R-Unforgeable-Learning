@@ -10,6 +10,8 @@ Two successful orders are supplied. They differ only by transposing their first 
 
 This is a finite reduction and a replay algorithm. The general choice problem stays open. No lower bound on unrestricted circuits, average-case result on random hosts or physical reset protocol follows.
 
+The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every lesson and prescribes the response at each earlier time slot. It studies what one contact can reveal while the actual run is still in progress.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.
