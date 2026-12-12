@@ -1,4 +1,4 @@
-"""Run the six checks in a fresh process each and compare their transcripts."""
+"""Run the seven checks in a fresh process each and compare their transcripts."""
 from difflib import unified_diff
 from pathlib import Path
 import os
@@ -12,7 +12,8 @@ def main():
     directory = Path(__file__).resolve().parent
     for name, result in [('check_lifts','lift'),('check_ranks','rank'),
                          ('check_slots','slot'),('check_public','public'),
-                         ('check_choice','choice'),('check_six','six')]:
+                         ('check_choice','choice'),('check_six','six'),
+                         ('check_threshold','threshold')]:
         proc = subprocess.run([sys.executable,'-B',name+'.py'],cwd=directory,
                               capture_output=True,encoding='utf-8')
         if proc.returncode:

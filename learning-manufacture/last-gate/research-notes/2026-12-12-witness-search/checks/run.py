@@ -239,9 +239,10 @@ def main():
         run(temp / "slots", "run_checks.py", [
             "check_lifts.py passed", "check_ranks.py passed", "check_slots.py passed",
             "check_public.py passed", "check_choice.py passed", "check_six.py passed",
+            "check_threshold.py passed",
         ])
-    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 13} programs, 9 JSON comparisons, "
-          "11 transcript comparisons and 1 DIMACS comparison.")
+    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 14} programs, 9 JSON comparisons, "
+          "12 transcript comparisons and 1 DIMACS comparison.")
 
 
 if __name__ == "__main__":

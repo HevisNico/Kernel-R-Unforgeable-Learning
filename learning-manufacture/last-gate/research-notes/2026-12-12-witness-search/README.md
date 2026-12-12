@@ -16,6 +16,8 @@ These are paper arguments and finite checks for review. The supplements present 
 - **Open question.** Equation (22) asks whether, for every fixed exponent, infinitely many sizes have probability below one half of producing a particular linear form in a prefix that preserves transfer. The seven public factors are sampled before the trace is chosen.
 - **Anchored reconstruction.** For a supplied selector, exact XOR reconstruction can require exponentially many calls even when Boolean OR needs only two. The selector in this example uses the bit it is asked to expose.
 
+[The degree threshold for the seven-factor mask](mask-threshold.md) asks what happens if the masked answer is supplied. Under the raw transfer and table hypotheses, even the entire space through row degree $6k-1$ preserves quadratic transfer. Degree $6k$ permits exact recovery. A separate example uses independent guard bits on designed hosts. Neither argument constructs the missing prefix in (22).
+
 The [compiler checks](checks/slots/README.md) reproduce finite ranks, table identities and executions with nine or six pulse slots.
 
 ## Which observations survive a change of the row product?

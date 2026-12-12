@@ -2,6 +2,10 @@
 
 The comparison baseline is [main at 64e7f2b](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/64e7f2bb84b50684bb14f01a73b940dff6add9b5), after [PR #59](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/59). See the [increment table](README.md) for overlap. This collection adds research notes and reproducible evidence without extending the scope of any audited Lean module.
 
+## Mask threshold
+
+[The seven-factor threshold](mask-threshold.md) is a follow-up to sections 9 and 15–18 of [Nine slots and one exact loss](nine-slots-and-one-exact-loss.md). The [finite check](checks/slots/check_threshold.py) covers the algebra and the independent guard example. The host hypothesis and the asymptotic claims remain paper arguments.
+
 ## Editorial scope
 
 - The English dossier supplies the nine notes and the manuscripts for increments 24–32. The notes synthesize seven French papers. The [additional proof details](notes/proof-details.md) expand selected arguments in English. The paper names below are source identifiers, not paths in this checkout. The English synthesis does not reproduce every paragraph of the French originals.

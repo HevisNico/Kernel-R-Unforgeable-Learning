@@ -48,12 +48,12 @@ python3 checks/run.py
 The final line of a successful run is
 
 ~~~text
-Passed 52 programs, 9 JSON comparisons, 11 transcript comparisons and 1 DIMACS comparison.
+Passed 53 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler
 
-Run `python3 -B checks/slots/run_checks.py` from the research directory for the [six compiler checks](slots/README.md) alone. Five reproduce the original [nine-slot manuscript](../nine-slots-and-one-exact-loss.md). The sixth covers the [six-slot coefficient argument](../six-pulse-slots.md). All six run independently with assertions enabled and compare their output against recorded transcripts.
+Run `python3 -B checks/slots/run_checks.py` from the research directory for the [seven slot and mask checks](slots/README.md) alone. Five reproduce the original [nine-slot manuscript](../nine-slots-and-one-exact-loss.md). The sixth covers the [six-slot coefficient argument](../six-pulse-slots.md). The seventh covers the [mask threshold and independent guard](../mask-threshold.md). All seven run independently with assertions enabled and compare their output against recorded transcripts.
 
 ## Checking public recovery and pivot survival
 

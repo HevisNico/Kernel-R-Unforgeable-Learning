@@ -20,7 +20,7 @@ python3 run_checks.py
 python3 compiler.py
 ```
 
-The runner launches six programs and compares their output to the six recorded transcripts. The second command compiles a four-input product as a worked example. Finite tests do not certify the proofs.
+The runner launches seven programs and compares their output to the seven recorded transcripts. The second command compiles a four-input product as a worked example. Finite tests do not certify the proofs.
 
 | Program | Scope |
 | --- | --- |
@@ -30,6 +30,7 @@ The runner launches six programs and compares their output to the six recorded t
 | [check_public.py](check_public.py) | Decoder fibers, gluing with fixed rows, sparse tables on and off the layer, prescribed output coordinates, graph ranks and greedy covers |
 | [check_choice.py](check_choice.py) | All 16 returned table pairs, mixed-position XOR distances for M equal to 2, 4 and 6, and the OR control |
 | [check_six.py](check_six.py) | Coefficient tests, 15,625 code tuples, six pulse slots and seven optional direct bits |
+| [check_threshold.py](check_threshold.py) | [Mask threshold](../../mask-threshold.md), 407 independent columns, 16,380 block checks and the independent guard of rank 29 |
 
 ## Circuit representation
 
