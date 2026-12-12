@@ -23,6 +23,9 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Comparing clause damage](branch-masks/damage.md) | Rank inclusion identifies a forced bit even when neither side has a linear refutation. | Two examples have identical ranks and opposite forced bits. |
 | [Where union closure helps choose a branch](branch-masks/union.md) | A signed change of variables and pruning can find a transfer even when neither branch has a bounded-width refutation. | Deciding whether a certified XOR mask exists is NP-complete for every fixed resolution width of at least three, even with the correct bit supplied. |
 | [How many assignments can be shared across formulas?](shared-pools.md) | A fixed relative improvement over $N/25$ requires an exponential pool in the weighted list model. A matching exponent up to constants and polynomial factors follows by sampling and greedy selection. | A polynomial-size circuit reading the formula can recover every planted word in the lower-bound family. |
+| [Transfer width and local parity votes](transfer-width/README.md) | Isolated probes give an exact list formula. Weighted responses improve the two signed width bounds by $\Omega(N^{2/3})$. A one-block repair solves the 12,096-clause prism. | Even unanimous checks of every fixed length can miss global inconsistency. A fixed relative gain for arbitrary satisfiable inputs remains open. |
+
+Run `python3 -B transfer-width/verify.py` for the [list, gain and parity checks](transfer-width/results.txt).
 
 Run `python3 -B check_shared_pools.py` for the [pool checks](check_shared_pools.py).
 
