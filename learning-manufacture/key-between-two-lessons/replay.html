@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>Kernel R · A key between two lessons</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5ef;color:#142e2b;font:16px/1.48 system-ui,sans-serif}
+main{width:min(980px,94%);margin:0 auto;padding:24px 0 42px}
+header,.spread,.controls,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.spread{justify-content:space-between}
+header,.tag,.mono,output,.n{font:600 12px/1.45 ui-monospace,monospace;letter-spacing:.065em}
+header{border-bottom:1px solid #aebfb4;padding:0 0 13px}
+h1{font-size:clamp(31px,5vw,52px);line-height:1.04;letter-spacing:-.05em;margin:23px 0 10px}
+h2{font-size:21px;letter-spacing:-.035em;margin:0 0 3px}
+p{margin:6px 0 13px;max-width:84ch;color:#3b5350}
+button{color:inherit;font:inherit;font-size:14px;font-weight:650;border:1px solid #aebfb4;border-radius:7px;background:white;padding:9px 14px;cursor:pointer}
+button:hover{border-color:#163d34;background:#e6f4ec}
+button:focus-visible,input:focus-visible{outline:3px solid #cc6930;outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.primary{background:#145e50;color:white;border-color:#145e50}
+.primary:hover{background:#11463e}
+.tabs button{font:600 16px monospace}
+.tabs button.active{box-shadow:inset 0 -3px #145e50;background:#daf0e6;border-color:#145e50}
+section{padding:18px 20px;margin-top:16px;border:1px solid #ced8d0;background:#fff;border-radius:14px}
+.step{font-weight:650}
+input[type=range]{width:100%;margin:12px 0;accent-color:#145e50;cursor:pointer}
+#ticks{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
+#ticks span{text-align:center;border-radius:5px;background:#edf1ef;padding:4px 0;font:600 12px/1.3 monospace}
+#ticks .now{background:#183c35;color:white}
+#ticks .pair{border-bottom:3px solid #de873e}
+.controls{margin:10px 0;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.card{background:#f3f6f2;border-radius:10px;padding:14px}
+.ports{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:12px 0}
+.n{display:grid;place-items:center;min-height:33px;border-radius:5px;border:1px solid #ced8d0;color:#526960;background:white}
+.n.on{background:#20685b;color:#fff;border-color:#20685b}
+.n.dif{box-shadow:inset 0 0 0 3px #f4a44b}
+.n.target{outline:2px solid #243b34;outline-offset:1px}
+.mono{letter-spacing:0;font-size:13px;font-weight:500}
+.note{margin-top:14px;padding:14px 16px;background:#e1f3eb;border-left:4px solid #20685b}
+.note.live{background:#fff1db;border-color:#c76a1b}
+.small{font-size:14px;line-height:1.5}
+#test{font-weight:650;color:#125a4a}
+footer{padding:14px 4px}
+@media(max-width:670px){.grid{grid-template-columns:1fr}.controls{gap:6px}section{padding:13px}#ticks{grid-template-columns:repeat(8,1fr)}button{padding:8px 10px}.n{min-height:29px}main{padding-top:12px}}
+</style>
+<main>
+<header><span>KERNEL R &nbsp; / &nbsp; M2</span><span>OFFLINE EXPERIMENT &nbsp; · &nbsp; 04 BITS</span></header>
+<h1>A key between two lessons</h1>
+<p>Replay two possible histories. They differ in the order of one pair. The reader skips the first lesson in both histories. Look at its ports halfway through the pair, then advance one step.</p>
+<section>
+<div class="spread"><div><div class="tag">CHOOSE THE BIT TO REVERSE</div><div class="controls tabs" id="bits"></div></div>
+<div class="mono" id="words"></div></div>
+<div id="ticks" aria-hidden="true"></div>
+<input type="range" min="0" max="16" value="2" step="1" id="slider" aria-label="Completed slots">
+<div class="spread"><div class="controls"><button id="prev">Back</button><button id="next">Next</button><button id="peek" class="primary">Midpoint</button><button id="after">After the pair</button><button id="end">Finish</button></div><output id="slot"></output></div>
+<div class="step" id="caption"></div>
+<div class="grid" id="cards"></div>
+<div class="small" style="margin-top:10px">Green ports are full. Orange borders mark differences. The dark outline marks the single contact used to read the selected bit.</div>
+<div class="note" role="status" id="message"></div>
+</section>
+<section>
+<h2>What can the reference observer see?</h2>
+<p class="small">The reference keeps the first lesson. Both attempts in every pair are blocked. Its entire sequence of occupied ports is identical for all 16 orders. The reader also has identical write flags and identical states outside the four midpoints.</p>
+<div id="test" class="small"></div>
+<p class="small" id="ref"></p>
+</section>
+<footer class="small"><strong>Research model only.</strong> The labels above are visible so you can inspect the experiment. A real observer who sees this order knows the bits. The four displayed bits are a teaching example. The separate Python programs simulate the 256-bit construction. The model makes no claim about physical erasure or device entropy.</footer>
+</main>
+<script>
+"use strict";
+const byId=id=>document.getElementById(id);
+const base=[1,0,1,1];
+let focusBit=0, step=2;
+function trace(bits,gated){
+ const n=2*bits.length, ports=Array(3*n).fill(0);
+ const R=j=>[3*j,3*j+1,3*j+2];
+ const L=j=>[0,1,2].map(d=>3*((j+1-d+n)%n)+d);
+ const lessons=[];
+ bits.forEach((v,i)=>{
+   let a=2*i;
+   lessons.push(R(a),L(v?a:a+1),L(v?a+1:a),R(a+1));
+ });
+ const states=[ports.slice()], flags=["Start"], read=[];
+ lessons.forEach((l,i)=>{
+   const skip=gated&&i===0;
+   const write=!skip&&l.every(p=>!ports[p]);
+   if(write)for(const p of l)ports[p]=1;
+   states.push(ports.slice());
+   flags.push(skip?"Omitted":write?"Wrote":"Blocked");
+   if(i%4===1)read.push(ports[6*Math.floor(i/4)+1]);
+ });
+ return {states,flags,read};
+}
+function verify(){
+ const views=new Set(),words=new Set();
+ for(let w=0;w<16;w++){
+   const bits=[0,1,2,3].map(i=>(w>>i)&1);
+   const ref=trace(bits,false), reader=trace(bits,true);
+   if(reader.read.join("")!==bits.join(""))throw Error("Readout");
+   if(!reader.states[16].every(Boolean)||!ref.states[16].every(Boolean))throw Error("Terminal");
+   views.add(JSON.stringify([ref.states,ref.flags,reader.flags,reader.states.filter((_,t)=>t%4!==2)]));
+   words.add(reader.read.join(""));
+ }
+ if(views.size!==1||words.size!==16)throw Error("Trace identity");
+ byId("test").textContent="Test passed · 16 different readouts / 1 observable record / all 24 ports full at the end.";
+}
+function draw(){
+ const other=base.slice();other[focusBit]^=1;
+ const a=trace(base,true),b=trace(other,true),r=trace(base,false);
+ const x=a.states[step],y=b.states[step],p=6*focusBit+1;
+ const count=x.filter((bit,i)=>bit!==y[i]).length;
+ byId("bits").replaceChildren();
+ base.forEach((v,i)=>{
+    const el=document.createElement("button");
+    el.textContent=""+(i+1);
+    el.setAttribute("aria-label","Reverse bit "+(i+1));
+    el.className=i===focusBit?"active":"";
+    el.setAttribute("aria-pressed",i===focusBit?"true":"false");
+    el.onclick=()=>{focusBit=i;go(4*i+2);byId("bits").children[i].focus()};
+    byId("bits").append(el);
+ });
+ byId("words").textContent="A  "+base.join("")+"   /   B  "+other.join("");
+ byId("ticks").replaceChildren();
+ for(let t=1;t<=16;t++){
+   const el=document.createElement("span");
+   el.textContent=t;
+   el.className=(t===step?"now ":"")+([4*focusBit+2,4*focusBit+3].includes(t)?"pair":"");
+   byId("ticks").append(el);
+ }
+ byId("slot").textContent="SLOT "+step+" / 16";
+ byId("slider").value=step;
+ byId("prev").disabled=step===0;
+ byId("next").disabled=step===16;
+ byId("caption").textContent=step===0?"Empty initial states":step===1?"One omission opens the reader":step===16?"Terminal inspection":step%4===2?"Midpoint of pair "+(1+Math.floor(step/4)):step%4===3?"Second lesson of pair "+(1+Math.floor(step/4)):"Fixed lesson";
+ byId("cards").replaceChildren();
+ [a,b].forEach((o,j)=>{
+   const st=o.states[step],card=document.createElement("div");
+   card.className="card";
+   const h=document.createElement("div");h.className="tag";
+   h.textContent="READER · HISTORY "+(j?"B":"A")+"   /   "+o.flags[step].toUpperCase();
+   card.append(h);
+   const bank=document.createElement("div");bank.className="ports";
+   st.forEach((v,i)=>{
+      const el=document.createElement("span");el.textContent=i;
+      el.className="n"+(v?" on":"")+(x[i]!==y[i]?" dif":"")+(i===p?" target":"");
+      el.title="Port "+i+" = "+v;
+      el.setAttribute("aria-label",el.title);
+      bank.append(el);
+   });
+   card.append(bank);
+   const d=document.createElement("div"); d.className="mono";
+   d.textContent="Port "+p+" = "+st[p]+"   /   "+st.filter(Boolean).length+" of 24 full";
+   card.append(d); byId("cards").append(card);
+ });
+ const note=byId("message");
+ note.className="note"+(count?" live":"");
+ note.textContent=count?"Six ports differ. Contact "+p+" alone reads "+x[p]+" in A and "+y[p]+" in B. Advance one slot to see both histories merge.":step<4*focusBit+2?"No difference yet. Jump to the selected midpoint to see the order bit.":"The states agree at all 24 ports. Subsequent reads of these states cannot distinguish the two histories. An earlier recording would still retain the bit.";
+ byId("ref").textContent="Reference now · "+r.flags[step]+" · "+r.states[step].filter(Boolean).length+" of 24 ports full in both histories.";
+}
+function go(t){step=Math.max(0,Math.min(16,t));draw()}
+byId("slider").oninput=e=>go(+e.target.value);
+byId("prev").onclick=()=>go(step-1);
+byId("next").onclick=()=>go(step+1);
+byId("peek").onclick=()=>go(4*focusBit+2);
+byId("after").onclick=()=>go(4*focusBit+3);
+byId("end").onclick=()=>go(16);
+verify();draw();
+</script>
+</html>

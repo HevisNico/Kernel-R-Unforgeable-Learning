@@ -177,6 +177,7 @@ lake build           # every proof, warnings as errors, then the axiom audit
 | [`archive/PAPER-learning-systems.md`](archive/PAPER-learning-systems.md) | the write-up of the dichotomy and its hard side |
 | [`learning-manufacture/OVERVIEW.md`](learning-manufacture/OVERVIEW.md) | every claim with its Lean names; adversaries; native bridges |
 | [`learning-manufacture/RESULTS.md`](learning-manufacture/RESULTS.md) | every result, with its protocol |
+| [`learning-manufacture/key-between-two-lessons/`](learning-manufacture/key-between-two-lessons/README.md) | discrete M2 experiment on transient order bits and shared keys under bounded observation |
 | [`learning-manufacture/last-gate/`](learning-manufacture/last-gate/README.md) | host maps, circuit lower bounds and the open P/poly question |
 | [`learning-manufacture/last-gate/HOST-MAP.md`](learning-manufacture/last-gate/HOST-MAP.md) | the A₅ host map: every statement with its tag and its Lean files |
 | [`learning-manufacture/lean/`](learning-manufacture/lean/) | the Lean package (Braun's code in `BraunPort/`) |
