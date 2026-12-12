@@ -43,6 +43,12 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_indicator_support.py": [
+        "Order-three shifts 20, generating partners 36",
+        "Random supports 12, all 9 last positions at degree 47 checked",
+        "Overlapping repair n=108060, k=3, sites=124", "Frozen indicators 3600",
+        "Nonzero Boolean tables through four switches 65808",
+    ],
     "check_parity_repair.py": [
         "Pattern selections 1536 baseline pairs 19683", "Interpolation cases 88560",
         "strict-boundary failures as expected 3240", "One-gate tests 3000",

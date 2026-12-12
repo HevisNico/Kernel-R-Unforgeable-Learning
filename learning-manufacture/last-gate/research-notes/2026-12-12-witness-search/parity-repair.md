@@ -288,6 +288,8 @@ Let $E(Y)$ be the product of the answer indicators for the other probes on the b
 
 The polynomial $E(Y)(Q(Y)+f)$ vanishes at every switch vector of weight greater than $r$. Its degree on either cube is at most $9(b_0+p+2)$. If this is less than $M-r$, interpolation (5) forces it to vanish at both origins. The public input there is identical and the two answers are opposite. This contradiction proves (8). Equivalently, one can retain in (5) only the words that satisfy $E=1$ to obtain a parity certificate on the chosen leaf.
 
+For a set of individual nonidentity indicators fixed before the input is known, [Indicator support, §3](indicator-support.md) gives another tradeoff. It allows arbitrary preprocessing of $n$ such bits and retains a linear production bound.
+
 ### Why the number of raw reads alone stops at linear order
 
 With high probability some $O(n)$ rows of the given host determine each eligible word uniquely. Computation on those rows is unrestricted in this upper bound. Here is a proof to separate the information cost from production.

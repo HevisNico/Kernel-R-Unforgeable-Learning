@@ -24,6 +24,7 @@ python3 checks/run.py
 | [Section 7 and global prediction](check_prediction.py) | Six integer determinants with gcd one, cyclic ranks 49, 48 and 49 modulo 2, 3 and 5, all 245,000 letters of 5,000 words recovered given the anchor, and 144 centered multiplication identities. |
 | [Quadratic certificates](check_quadratic_certificates.py) | 87,480 matrix evaluations, 300 graph cases, 409,600 affine trace tests and 120 tenfold differences over 122,880 cube corners. |
 | [State production](check_state_production.py) | Exhaustive binary subspace tests through three triples, 2,097,152 quadratics up to sign, 12,800 producer/input pairs, a two-factor code and a one-gate relaxation with best success 56/64. |
+| [Indicator support](check_indicator_support.py) | All 20 shifts and their 36 generating partners, overlapping repairs through $n=108060$, three frozen indicator systems and 65,808 nonzero truth tables. |
 | [Parity repair](check_parity_repair.py) | All 1,536 pattern selections and 19,683 baseline pairs, 88,560 interpolation cases, 3,000 one-gate trials, 11,520 prefix inequalities, 4,096 overlapping-row assignments, plus tree, field, support and list controls. |
 | [One gate](check_one_gate.py) | Eight missing corners, 1,800 binary transitions, six balanced slices and 524,288 corners of balanced switch cubes for the cubic calculation. |
 | [Loss and masking](check_loss_and_masking.py) | 4,320 compensations, 37 contracted pairs, two exact rational corrections on 6,435 words each, 512 masked replays and 993 third-row hit splits for the four-position argument. |
@@ -48,7 +49,7 @@ python3 checks/run.py
 The final line of a successful run is
 
 ~~~text
-Passed 53 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 54 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler
@@ -157,6 +158,7 @@ From the same research directory, each of the following four checks runs indepen
 python3 -B checks/check_prediction.py
 python3 -B checks/check_quadratic_certificates.py
 python3 -B checks/check_state_production.py
+python3 -B checks/check_indicator_support.py
 python3 -B checks/check_parity_repair.py
 ~~~
 

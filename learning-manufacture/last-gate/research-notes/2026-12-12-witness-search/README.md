@@ -120,7 +120,7 @@ The relevant thresholds measure different events. Losing a positive at one gate 
 
 ## From weak prediction to exact recovery
 
-For a fixed hidden position, the target bit records whether its letter is the identity of $A_5$. Production cost counts each AND feeding a later AND once. XOR, fan-out and the terminal quadratic readout are free. The first three manuscripts below develop the prediction bounds. The last two study the cost of computing and sharing intermediate values.
+For a fixed hidden position, the target bit records whether its letter is the identity of $A_5$. Production cost counts each AND feeding a later AND once. XOR, fan-out and the terminal quadratic readout are free. The first three manuscripts below develop the prediction bounds. The next two study the cost of computing and sharing intermediate values. The last note counts the public indicators reaching one output.
 
 | Manuscript | Main point | Further arguments under review |
 |---|---|---|
@@ -129,6 +129,7 @@ For a fixed hidden position, the target bit records whether its letter is the id
 | [Quadratic certificates](quadratic-certificates.md) | Comparison with independent public rows gives a worst-case certificate length bound and limits affine guesses for internal values. | [A separate extraction scale of order $n^{4/7}$](proofs/quadratic-certificates.md) |
 | [State production](state-production.md) | A quadratic decoder characterizes production cost. On a fixed class a shared producer can be optimal, and the label cost differs from full recovery by at most $m$ gates. | [Linear outputs, unions of classes and the fair-prior $7/8$ bound](proofs/state-production.md) |
 | [Parity repair](parity-repair.md) | A collision outside the promise yields an eligible parity witness, a deterministic bound for exact recovery and an adaptive preprocessing tradeoff. | [Disjoint certificates, residual costs and lists fixed in advance](proofs/parity-repair.md) |
+| [How many indicators must reach the pivot?](indicator-support.md) | On every host the exact eligible bit needs at least $5.3277n-O(1)$ binary gates on the 59 indicators per row. | With preprocessing of $n$ fixed indicators, the remaining production cost exceeds $n/2500-2$. The support count alone stops at linear order. |
 
 Each manuscript defines its own label. The residual label in Section 7, the cubic construction in State production and the two parity classes use different functions of the public rows. In particular, the fair-prior approximation guarantee belongs to the cubic construction.
 
@@ -205,4 +206,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. Forty-one programs and nine regenerated JSON comparisons exercise finite claims. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 54 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

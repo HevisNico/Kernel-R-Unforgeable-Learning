@@ -27,6 +27,10 @@ The five English manuscripts below continue the investigation on the nine-letter
 
 The prediction program uses the random streams specified in the global prediction manuscript. The companion scripts mentioned in the quadratic, production and repair manuscripts were absent from the source material. Their [independent implementations](checks/README.md) use fresh cases. The finite results in these editions refer to the included programs. The proof notes point to these same scripts to avoid duplicate executable appendices.
 
+## Support of one-hot indicators
+
+[How many public indicators must reach the pivot?](indicator-support.md) starts from the three-cycle collision and the degree calculation in [Parity repair](parity-repair.md). It treats fixed sets of individual equality indicators, with separate bounds for ordinary binary gates and production after preprocessing. The [finite checks](checks/check_indicator_support.py) reuse the group operations in [the parity checks](checks/check_parity_repair.py). The counting argument applies to the eligible promise and stops at linear size.
+
 ## One-gate losses, masking and covers
 
 The three manuscripts use the same nine-letter host. Their [independent programs](checks/README.md) test finite consequences. The original companion scripts were unavailable. Each supplement separates the verification of the manuscript's argument from proposed extensions. The input hashes below precede the editorial changes.
