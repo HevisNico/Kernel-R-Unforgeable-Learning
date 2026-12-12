@@ -1,4 +1,4 @@
-"""Run the five checks in a fresh process each and compare their transcripts."""
+"""Run the six checks in a fresh process each and compare their transcripts."""
 from difflib import unified_diff
 from pathlib import Path
 import os
@@ -18,14 +18,16 @@ def main():
     print("Matched guard.cnf", flush=True)
     for name, result in [('check_seven_positions','seven'),
                          ('test_public','public'),('test_linear','linear'),
-                         ('check_forest','forest'),('check_pairs','paired')]:
+                         ('check_forest','forest'),('check_pairs','paired'),
+                         ('selector/check','selector')]:
         proc = subprocess.run([sys.executable,'-B',name+'.py'],cwd=directory,
                               capture_output=True,encoding='utf-8')
         if proc.returncode:
             print(proc.stdout)
             print(proc.stderr,file=sys.stderr)
             raise SystemExit(proc.returncode)
-        expected = (directory/(result+'_results.txt')).read_text(encoding='utf-8')
+        path = 'selector/results.txt' if name == 'selector/check' else result + '_results.txt'
+        expected = (directory / path).read_text(encoding='utf-8')
         if proc.stdout.splitlines()!=expected.splitlines():
             print('\n'.join(unified_diff(expected.splitlines(),proc.stdout.splitlines(),
                                          fromfile='expected',tofile='observed')))

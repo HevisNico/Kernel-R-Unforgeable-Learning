@@ -66,16 +66,20 @@ For [one public challenge](../one-public-challenge.md), run `python3 -B checks/c
 The final line of a successful run is
 
 ~~~text
-Passed 65 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 66 programs, 9 JSON comparisons, 13 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler
 
 Run `python3 -B checks/slots/run_checks.py` from the research directory for the [seven slot and mask checks](slots/README.md) alone. Five reproduce the original [nine-slot manuscript](../nine-slots-and-one-exact-loss.md). The sixth covers the [six-slot coefficient argument](../six-pulse-slots.md). The seventh covers the [mask threshold and independent guard](../mask-threshold.md). All seven run independently with assertions enabled and compare their output against recorded transcripts.
 
+## Replaying the ordered blocks
+
+Run `bash checks/ordered-blocks/run.sh` from the research directory. This [separate experiment](../ordered-blocks.md) uses GNU C++17 and NumPy. It generates the input files in a temporary directory, enumerates candidate words, checks the schedules independently and compares three transcripts. It is outside the Python runner count.
+
 ## Checking public recovery and pivot survival
 
-The [recovery suite](recovery/README.md) runs in a separate directory. It compares the five program transcripts and regenerates the guard fixture. To run this part alone from the research directory, use `python3 -B checks/recovery/run_checks.py`. The two branching checks compare satisfiability on small formulas. The forest and switch checks test finite identities used by the proposed proofs.
+The [recovery suite](recovery/README.md) runs in a separate directory. It compares six program transcripts and regenerates the guard fixture. The [selector check](recovery/selector/check.py) also regenerates the degree-four example and verifies its unique live selector. To run this part alone from the research directory, use `python3 -B checks/recovery/run_checks.py`. The two branching checks compare satisfiability on small formulas. The forest and switch checks test finite identities used by the proposed proofs.
 
 ## Reproducing the cubic identity
 

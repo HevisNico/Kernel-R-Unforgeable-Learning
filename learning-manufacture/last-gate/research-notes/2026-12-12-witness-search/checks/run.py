@@ -311,7 +311,7 @@ def main():
         run(temp / "recovery", "run_checks.py", [
             "Matched guard.cnf", "check_seven_positions.py passed",
             "test_public.py passed", "test_linear.py passed",
-            "check_forest.py passed", "check_pairs.py passed",
+            "check_forest.py passed", "check_pairs.py passed", "selector/check.py passed",
         ])
         shutil.copytree(HERE / "slots", temp / "slots")
         run(temp / "slots", "run_checks.py", [
@@ -319,8 +319,8 @@ def main():
             "check_public.py passed", "check_choice.py passed", "check_six.py passed",
             "check_threshold.py passed",
         ])
-    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 14} programs, 9 JSON comparisons, "
-          "12 transcript comparisons and 1 DIMACS comparison.")
+    print(f"Passed {len(INCREMENTS) + len(CONTROLS) + 15} programs, 9 JSON comparisons, "
+          "13 transcript comparisons and 1 DIMACS comparison.")
 
 
 if __name__ == "__main__":

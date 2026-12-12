@@ -245,11 +245,17 @@ The first row identifies the archive. The other rows identify its contents befor
 | quadratic_dual63.json | 9dadfa0c4895148a75358acfc581446abc0378b17f23e5815717cb0649f6e8e4 |
 
 
+## Two public reconstruction experiments
+
+[Ordered blocks](ordered-blocks.md) uses the eligible law of [Two closures, §1](two-closures.md) and extends [single-row propagation](choosing-initial-letters.md) by equating two expressions for the same consecutive product. Its [runner](checks/ordered-blocks/run.sh) regenerates the public tables, compares the independent replay and checks the first failures of the schedule search. The scripts use finite pseudorandom fixtures.
+
+[The selector certificate](selector-certificate.md) uses the existing [degree-four generator](checks/recovery/linear_guards.py) and [signed scrambling](checks/recovery/test_public.py) of the public recovery suite. The [verifier](checks/recovery/selector/verify.py) checks only the public CNF and certificate. The earlier solver and its inconclusive control are unchanged.
+
 ## Seven private positions and public recovery
 
 The [first note](seven-private-positions.md), its program and its transcript occur identically in both source packages. The [second note](public-recovery-and-pivot-survival.md) extends the construction to trees. The repository editions use Markdown, local cross-references and a [combined verification guide](checks/recovery/README.md). The PDF and TeX editions duplicate the manuscripts and are omitted.
 
-The generator in the source package has a trailing blank line beyond the pinned PR #63 file. The [local copy](checks/recovery/upstream63.py) matches the Git blob at `fefa552` exactly and retains the [license](checks/recovery/UPSTREAM-LICENSE.txt). The runner now checks the guard fixture and all five transcripts. Pinning the reference here lets the suite run on this branch alone.
+The generator in the source package has a trailing blank line beyond the pinned PR #63 file. The [local copy](checks/recovery/upstream63.py) matches the Git blob at `fefa552` exactly and retains the [license](checks/recovery/UPSTREAM-LICENSE.txt). The recovery runner checks the guard fixture and the five original transcripts. It also runs the selector certificate check above. Pinning the reference here lets the suite run on this branch alone.
 
 | Input | SHA-256 |
 | --- | --- |

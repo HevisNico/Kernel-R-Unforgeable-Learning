@@ -27,7 +27,9 @@ The generator and the solver are separate. The solver imports only the standard 
 | `linear` | 31,312 | 15 | Delete 0, rank 14 |
 | `ring` | 55,936 | 15 | Delete 0, rank 14 |
 | `cube` | 290,136 | 9 | Delete 0, rank 14 |
-| `limit` | 92,872 | 15 | Inconclusive, no deletion |
+| `limit` | 92,872 | 15 | Inconclusive, no deletion by the original solver |
+
+The [selector certificate](../../selector-certificate.md) gives a separate answer on `limit`. Run `python3 -B selector/check.py` here to regenerate the formula, construct the certificate and verify selector 15. The original solver still runs as the control.
 
 The output `candidates` is a necessary set. The program makes no claim that any surviving point extends to a satisfying assignment. The dependence and gate tables are 16-bit integers. Bit number $i$ describes selector $i$, starting at bit zero. When exactly one candidate remains, the dependence is checked to have zero binary quadratic moment sum and to exclude that candidate.
 
@@ -43,6 +45,8 @@ To see where each round helps, generate a file with `python3 make_example.py rin
 | [check_forest.py](check_forest.py) | [forest_results.txt](forest_results.txt) | Integer marginals, noncommutative products, active rows, exponents, XOR truncation |
 | [check_pairs.py](check_pairs.py) | [paired_results.txt](paired_results.txt) | All separator pairs for the original switch and every position and letter pair for the new involution |
 
+The sixth [test](selector/check.py) checks a model and refutation on the limit fixture, all 16 signed variants, three overlays, six corrupted certificates and 500 small formulas. Its [transcript](selector/results.txt) is compared by the recovery runner.
+
 The two-step word test varies the second correction across the first slice. It does not enumerate every pair of slice points. The all-pairs statement about the weighted marginals follows by composition. The scripts check finite identities and instances. The asymptotic host estimates, inversion argument and implications for trace classes require mathematical review.
 
 ## Pinned sources
@@ -52,4 +56,4 @@ The two-step word test varies the second correction across the first slice. It d
 - [S, earlier seven-position note](../../seven-private-positions.md) and its finite checks are included for context. The new paper contains the proofs it uses.
 - [upstream63.py](upstream63.py) is the PR 63 reference file, copied without edits under the [upstream MIT license](UPSTREAM-LICENSE.txt). Its SHA-256 digest is `a6543e66ffc377e643c0bd7f8af60927ec987f3df0f4550300cd89545b8092ca`.
 
-The local reference generator makes these tests independent of the checkout of PR #63. The runner also regenerates the guard fixture before comparing the five transcripts. The solver never imports the reference generator.
+The local reference generator makes these tests independent of the checkout of PR #63. The runner also regenerates the guard fixture before comparing the six transcripts. The solver never imports the reference generator.

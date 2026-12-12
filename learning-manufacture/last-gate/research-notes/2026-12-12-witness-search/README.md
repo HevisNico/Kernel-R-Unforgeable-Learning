@@ -20,6 +20,8 @@ The [audit of the reductions](frontier-audit.md) connects the forced-variable pr
 
 [Certificates for the identity of the pivot](pivot-certificates.md) supplies the simultaneous parity estimate used in the list proof. It also bounds covers by shallow Boolean tests intersected with systems of parity equations. The [finite checks](checks/check_prediction_lists.py) exercise the counting, group identities, score conversion and hashing arguments.
 
+[Recovering a word from shared ordered blocks](ordered-blocks.md) gives complete lists on four generated hosts of size 30. Each of the four tables has one eligible preimage. A second word uses the first host's schedule unchanged. At sizes 32 and 35 the test settles one pivot. Section 4 explains why the first step with three guesses fails asymptotically. The [C++ and NumPy replay](checks/ordered-blocks/run.sh) runs separately.
+
 ## How much information selects a decoder for a whole block?
 
 [Choosing an affine decoder](affine-decoders.md) asks for simultaneous answers under one shared circuit budget. For $b=\lceil C n^{6/7}\rceil$ pivots, the proposed cost of selecting an affine vector is $\Theta(b)$ bits for a prescribed block and $\Theta(b\log\log n/\log n)$ for the best block chosen after seeing the host. For all $n$ identity flags the proposed exponent is $7/8$.
@@ -54,7 +56,7 @@ The [compiler checks](checks/slots/README.md) reproduce finite ranks, table iden
 
 [Seven private positions](seven-private-positions.md) constructs a signed extension on $A_5$ that preserves every observation of at most three adjustable blocks. Its 35-term example appears in §9. [Public recovery and pivot survival](public-recovery-and-pivot-survival.md) uses two coprime masses to obtain integer coefficients, then applies the construction down a tree of overlapping rows.
 
-- **Public recovery (§§2–6).** The [solver](checks/recovery/public_recovery.py) recovers a prefix in the 55,936-clause example by checking all assignments at a two-variable boundary. On the 92,872-clause example it leaves all 16 candidates.
+- **Public recovery (§§2–6).** The [solver](checks/recovery/public_recovery.py) recovers a prefix in the 55,936-clause example by checking all assignments at a two-variable boundary. On the 92,872-clause example it leaves all 16 candidates. A [separate certificate](selector-certificate.md) resolves that example by reusing one local refutation 48 times. The independent checker verifies a full model and excludes every selector except 15.
 - **Pivot survival (§§7–15).** The proposed transfer allows $n^\beta$ rows per summand for fixed $3/4\le\beta<1$ under the stated tradeoffs. The row families must be chosen before the random host. The integer representation applies to covered columns on a fixed cylinder.
 - **Paired executions (§§16–18).** The fixed switch and the modified involution have different supports. The larger batch estimate uses the modified involution. Both tests give necessary conditions for a loss.
 
@@ -250,4 +252,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 65 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 66 programs, nine JSON comparisons, thirteen transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
