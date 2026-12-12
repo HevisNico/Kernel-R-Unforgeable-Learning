@@ -10,6 +10,8 @@ The [certificate bound](pivot-certificates.md) adapts [Global prediction](global
 
 [Affine decoders](affine-decoders.md) adapts the binary group difference argument of [Global prediction](global-prediction.md) to simultaneous answers. It uses [Choosing initial letters](choosing-initial-letters.md) for uniqueness and the propagation bounds. Section 10 uses [Sparse pivots](sparse-pivots.md) to pass from exact flags to inversion. The [finite check](checks/check_affine_decoders.py) tests group identities, small closures and hashing. The random-host bounds and the reduction to a common list require mathematical review.
 
+[One public challenge](one-public-challenge.md) uses [Choosing initial letters](choosing-initial-letters.md) for identifiability and replay, [Affine decoders](affine-decoders.md) for cancellation and list counting, and [Sparse pivots](sparse-pivots.md) for the implication to a prescribed pivot. The decoding argument uses polynomial interpolation over a binary extension field and binary character orthogonality. The [program](checks/check_public_challenge.py) checks small examples of interpolation, mask averaging, feedback and the group algebra. It does not settle the unrestricted test in equation (1).
+
 [Threshold votes](threshold-votes.md) uses the sign case of [Global prediction, §§2–3](global-prediction.md) on the eligible promise. Its class selectors use [Bazzi's theorem in Razborov's proof, Theorem 1](https://people.cs.uchicago.edu/~razborov/files/bazzi.pdf). The comparison of scores with unrestricted coefficients and the error bound are proposed arguments for review. The [checks](checks/check_threshold_votes.py) use exact integer restrictions and numerical singular value and moment calculations.
 
 ## Mask threshold

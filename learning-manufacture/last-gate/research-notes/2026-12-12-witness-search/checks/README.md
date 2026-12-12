@@ -12,6 +12,8 @@ For the [common prediction list](../prediction-lists.md), [sparse-pivot decoder]
 
 For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affine_decoders.py` from the same directory. It uses the group table from [the prediction program](check_prediction.py). Its closure test uses triples on five positions. The nine-position random-host estimates and the unrestricted list problem are outside this finite check.
 
+For [one public challenge](../one-public-challenge.md), run `python3 -B checks/check_public_challenge.py` from the same directory. It uses the group table from [the prediction program](check_prediction.py), a 16-element field for the decoding examples and exact fractions for the mask checks.
+
 ## Results of the validation run
 
 | Program or range | What passed |
@@ -25,6 +27,7 @@ For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affin
 | [Initial letters](check_initial_letters.py) | 14,880 modular erasure checks, 1,500 $A_5$ recoveries, 600 scalar tables, geometric means and three sampled useful-edge schedules. |
 | [Dossier cross-checks](check_dossier.py) | $A_5$ and $S_3$ modular ranks, 1,327,104 word/order pairs, 27 block projections, 216,000 masked comparisons and 18 two-base decoding cases including 8 ambiguous cases in these draws. |
 | [Local lemmas](check_local_claims.py) | 2,047 nonzero degree-at-most-two functions on four binary slots, the exact mixed-swap norm, the chain length bound and 3,360 reverse-peeling assignments. |
+| [One public challenge](check_public_challenge.py) | 64 correlations, 8 repeated roots, 128 noisy tables, 18 weighted mask comparisons, ideal rank 59 through power 18 and 32,768 feedback paths. |
 | [Affine decoders](check_affine_decoders.py) | 216,000 ordered star triples, rank 59 for all nine ideal powers, 24,284 generating sets across 1,024 small hosts, 256 error patterns and 4,096 linear maps. |
 | [Threshold votes](check_threshold_votes.py) | A 50-term cancellation on 81 inputs, one large singular value removed, 120 binary restrictions on 60 symbols and 100 noise and fourth-moment checks. |
 | [Certificates, sparse pivots and common lists](check_prediction_lists.py) | 48,620 cell patterns, nine decoding lengths, 3,600 ordered products, 120 unsigned and 100 signed cuts, 500 isolated endpoint examples, 120,000 gain configurations, 2,516 rank tests and 40 weighted laws. |
@@ -61,7 +64,7 @@ For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affin
 The final line of a successful run is
 
 ~~~text
-Passed 62 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 63 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler

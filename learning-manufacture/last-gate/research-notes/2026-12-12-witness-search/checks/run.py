@@ -27,6 +27,12 @@ CONTROLS = {
         "comparisons 216000", "Two-base cases 18, ambiguous 8",
     ],
     "check_local_claims.py": ["2047", "1/3", "length 66", "3360"],
+    "check_public_challenge.py": [
+        "Correlations 64, repeated roots 8, signed noisy tables 128",
+        "Exact weighted mask comparisons 18",
+        "A5 ideal ranks 59 through power 18",
+        "Feedback paths 32768",
+    ],
     "check_affine_decoders.py": [
         "Star triples 216000",
         "Ideal ranks [59, 59, 59, 59, 59, 59, 59, 59, 59]",
