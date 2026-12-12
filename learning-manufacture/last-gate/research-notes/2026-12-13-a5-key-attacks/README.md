@@ -2,7 +2,7 @@
 
 *Research note for review · 13 December 2026. No claim of P = NP, P ≠ NP or NP ⊄ P/poly.*
 
-This note reads the host map of [HOST-MAP.md](../../HOST-MAP.md) as a one-way key and starts the
+This note reads the host map of [HOST-MAP.md](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d3573af57224a9e1c34fef7560fb06b563c950b5/learning-manufacture/last-gate/HOST-MAP.md) as a one-way key and starts the
 security study that Barak, Brakerski, Komargodski and Kothari explicitly left open for their
 block-local candidate ([ECCC TR17-060](https://eccc.weizmann.ac.il/report/2017/060), §6: "A more
 extensive study of algebraic attacks against this predicate is needed [...] we leave such study for
@@ -11,10 +11,15 @@ future work"). The key here is the linear-stretch, regular-host variant: public 
 secret labelling `z in A5^n`. Recovering `z` is forging a past for the public state
 (`ImageBridge.lean`).
 
-**What this note settles.** Nothing yet. It records a finite, reproducible run of **one** of the two
-attacks BBKK name — the algebraic (Gröbner) attack — and reports its growth. The **second**
-attack they name, the low-index-subgroup / coset-enumeration attack, is **not run here** and stays
-open. So the key is neither confirmed nor broken by this note.
+**What the measurements settle.** The Gröbner run reaches its time limit at size 12.
+[An independent count](six-readers/README.md#1-what-changed-after-checking-pr-65)
+finds exactly one solution in each of the six published experiments, including both timeouts.
+The cost on large random hosts and the low-index subgroup experiment remain open.
+
+[Six readers of one private history](six-readers/README.md) studies a separate distribution
+experiment. It keeps the degree and ordered products, chooses a structured host and relies
+on private observations and a trusted issuer. A reader can recover the sampled history
+even though the public products admit many histories.
 
 ## The group model
 
@@ -32,45 +37,39 @@ matrix entries, together with the determinant-one relations and the field equati
 `option(prot)`). For each key we record the running time, the degree at which the last new basis
 element appears, the number of solutions (`vdim`), and whether the secret is a zero of the basis.
 
-**Measured, random linear hosts of degree four, `q = 4` (the key):**
+**Singular measurements for degree four and `q = 4`**
 
-| n | keys | outcome | time |
-|---|---|---|---|
-| 6 | 2 | unique solution = secret | ~6 ms |
-| 9 | 2 | unique solution = secret | 0.35–0.42 s |
-| 12 | see `logs/` | reaches the `std` time limit | > 400 s |
+| n | Host rule in the driver | Keys | Singular result | Time |
+|---|---|---:|---|---|
+| 6 | simple | 2 | unique solution = secret | ~6 ms |
+| 9 | simple | 2 | unique solution = secret | 0.35–0.42 s |
+| 12 | linear | 2 | time limit reached | 400 s |
 
-The solver returns `vdim = 1` wherever it finishes: the planted witness is the only zero, which
-agrees with the uniqueness statement of HOST-MAP §1.13. The running time multiplies by about 60
-from `n = 6` to `n = 9`, then by more than three orders of magnitude to `n = 12`, where `std` does
-not finish inside the limit. The last new basis element still appears at a low degree (4) when the
-run is cut off, so the cost is in the number of pairs at that degree, not in a growing solving
-degree — consistent with, but far from proving, exponential cost.
+The [driver](alg_attack.py) enables linearity only at `n >= 12`. The four smaller
+fixtures reuse vertex pairs. A linear degree-four host would need eight distinct
+neighbours at each vertex. Both the size and the sampling rule change at the last step.
 
-**Caveats, so this is not over-read.**
+Where Singular finishes it reports `vdim = 1`. The [original log](logs/alg_q4_d4.jsonl)
+also records a last new element of degree four at both timeouts. Neither observation
+determines the asymptotic cost. The term order, solver and added field equations
+can affect the time.
 
-- Three sizes and a handful of keys are a probe, not a law. No exponent is fitted.
-- A single term order and solver (Singular `std`). A dedicated `F4` or `msolve` run, or a different
-  order, could behave differently.
-- The `x^q = x` field equations make the ideal zero-dimensional but add `4n` generators; a leaner
-  modelling might change the degree profile.
-- The solvable twin `S3` (`q = 2`) is the control that should fall where `A5` stands; its larger
-  sizes are not yet run to completion here.
+## A finite check by propagation
 
-## The second attack, not run
+For each size-12 fixture three positions suffice for the propagation rule in HOST-MAP §1.8.
+Trying all $60^3=216{,}000$ assignments to these positions and checking the remaining
+products gives a single solution in each case. The [counts](six-readers/pr65-results.txt)
+also include the six corresponding `S3` controls. One of those has three solutions.
 
-BBKK also point to "non-trivial algorithms in the group-theoretic setting (such as the low index
-subgroup algorithm)". Writing `z` by coset enumeration against the projective action of `A5` is the
-natural second attack and the one that must be tried before any security claim. It is **not** in
-this note. Until it is run, "survives the known algebraic attacks" is the most that the data above
-could ever support, and even that needs the larger-`n` and twin runs finished.
+Run `python3 -B six-readers/pr65_control.py keylib.py` with NumPy to repeat the counts.
+This check uses the published seeds to regenerate the inputs. Only the public products
+and host enter the count, together with the fixed group tables.
 
-## Honest grade
+## What remains open
 
-Unchanged from the thread: were the key to survive both attacks, it would be a **one-way** key
-(commitment, identification, one-time Lamport signatures, a generator), not public-key encryption.
-That is "solid", not "revolutionary". This note is a start on the first of the two tests, nothing
-more.
+The second approach proposed by BBKK uses low-index subgroups. The finite counts above
+do not test coset enumeration against the projective action. One-wayness on large random
+hosts remains a conjecture. No claim about public-key encryption follows from these runs.
 
 ## Reproduce
 
