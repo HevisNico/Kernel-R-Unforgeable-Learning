@@ -76,6 +76,8 @@ Both arguments use a partition into cells of 60 hidden positions. A cell law fix
 
 The count distinguishes the true pivot from the relabeled function in [Batch interactions, §11](batch-interactions.md). Section 5 of the sparsity note also gives a necessary rank bound for general traces. In particular an exact trace needs a wire of hidden degree at least $n/240$ on one slice for sufficiently large sizes in the sequence. Section 7 explains the limit of both tests. On typical hosts a linear-size prefix can generate exponential sparsity and many independent directions while losing no positives. The [finite checks](checks/check_sparsity.py) include a failure of interpolation at the degree boundary in a three-letter example.
 
+[Counting tests in conjunctions with arbitrary row predicates](conjunction-volume.md) allows a test to accept any subset of the 60 letters. An exact XOR of conjunctions needs $\Omega(n\log n)$ test occurrences, counting a row separately in each conjunction that uses it. The bound also holds with a free quadratic in the conjunctions and all public indicators. Section 5 gives a rank condition on unrestricted acyclic traces. A tree of shared conjunctions in §6 shows why the occurrence count alone cannot give a superlinear gate bound.
+
 ## Two ways to test general traces
 
 The [finite-list criterion](finite-lists.md) asks for two lists, one per class, fixed before the trace. A positive survives if its vector of quadratic moments lies in the span of the listed negative vectors. The [exact-loss criterion](one-exact-loss.md) keeps the entire promise and asks whether the first nonempty loss can eliminate every positive.
@@ -206,4 +208,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 54 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 55 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

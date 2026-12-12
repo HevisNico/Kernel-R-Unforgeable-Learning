@@ -43,6 +43,12 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_conjunction_volume.py": [
+        "Packet parities including boundaries 2058", "Small parity trees, leaves 324",
+        "Balanced paths with padding 90", "Dense predicates at the last exposure 4320",
+        "Freeze families and windows 158844 order-dependent 48158",
+        "Dyadic charges 32768", "Two-slice rank controls 36", "Shared tree windows 630",
+    ],
     "check_indicator_support.py": [
         "Order-three shifts 20, generating partners 36",
         "Random supports 12, all 9 last positions at degree 47 checked",
