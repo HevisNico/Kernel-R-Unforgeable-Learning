@@ -118,6 +118,8 @@ The count distinguishes the true pivot from the relabeled function in [Batch int
 
 [Joint tests on public rows](joint-tests.md) allows a different matching of row names in each product. For any fixed $0\le\gamma<5/7$, each row can have $O(n^\gamma)$ partners across the representation. The proposed transfer covers the high-rank prefix of [Arbitrary overlaps, §8.3](arbitrary-conjunctions.md) and its quadratic readouts. Without the partner bound, §7 finds many distinct outside rows paired into a small set at a gate whose substitution changes the output, assuming the stated descriptions on negatives. The [checks](checks/check_joint_tests.py) include the failure of imposing equalities only on frequent rows.
 
+[Production paths at a substitution that changes the answer](production-paths.md) stops at wires with short descriptions on the negatives by polynomially weighted conjunctions of unary tests. The proposed argument locates a change of answer and counts distinct nonterminal ANDs leading to it. Either many such gates combine two high-degree signals or a long path uses low-degree inputs. Section 4 constructs both patterns in a short computation with no loss. The unrestricted circuit bound remains open.
+
 ## Two ways to test general traces
 
 The [finite-list criterion](finite-lists.md) asks for two lists, one per class, fixed before the trace. A positive survives if its vector of quadratic moments lies in the span of the listed negative vectors. The [exact-loss criterion](one-exact-loss.md) keeps the entire promise and asks whether the first nonempty loss can eliminate every positive.
@@ -248,4 +250,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 64 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 65 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

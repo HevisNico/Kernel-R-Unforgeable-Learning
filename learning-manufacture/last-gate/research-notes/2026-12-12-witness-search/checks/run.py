@@ -80,6 +80,12 @@ CONTROLS = {
         "6561 conjunctions, 300 masks, 1787 active disagreements",
         "List sizes: 512 64 8 1", "full ranks 2 through 256",
     ],
+    "check_production_paths.py": [
+        "Weighted terms: 663552 restrictions", "Ternary self-overlap: 432",
+        "Reverse expansion: 7800 circuits, 71104 histories with labels, 20288 with reuse",
+        "Products of sums: full ranks 2 through 256, 96 weighted restrictions",
+        "Combined serial and block control: 30 DAGs", "All finite checks passed.",
+    ],
     "check_shared_products.py": [
         "Closure: 69584 support families", "Affine decomposition: 8656",
         "Protection: 15300 affine predicates", "Majority: 8 full-rank half-cubes",
