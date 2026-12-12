@@ -16,6 +16,12 @@ These are paper arguments and finite checks for review. The supplements present 
 
 [Certificates for the identity of the pivot](pivot-certificates.md) supplies the simultaneous parity estimate used in the list proof. It also bounds covers by shallow Boolean tests intersected with systems of parity equations. The [finite checks](checks/check_prediction_lists.py) exercise the counting, group identities, score conversion and hashing arguments.
 
+## How much information selects a decoder for a whole block?
+
+[Choosing an affine decoder](affine-decoders.md) asks for simultaneous answers under one shared circuit budget. For $b=\lceil C n^{6/7}\rceil$ pivots, the proposed cost of selecting an affine vector is $\Theta(b)$ bits for a prescribed block and $\Theta(b\log\log n/\log n)$ for the best block chosen after seeing the host. For all $n$ identity flags the proposed exponent is $7/8$.
+
+Section 9 allows a full propagation schedule after the initial affine guesses. The cost then matches the order of the minimum number of [initial letters](choosing-initial-letters.md). Section 10 asks for one list of at most $r$ words defeating every size-$r$ circuit that guesses those letters. Existence for unrestricted circuits remains open. See the [finite checks](checks/check_affine_decoders.py).
+
 ## Can one real threshold combine arbitrary parity votes?
 
 [A real threshold of arbitrary one-hot parities](threshold-votes.md) allows a different binary table on every row for every voter. The final threshold has unrestricted real weights. Under equal prior probabilities for identity and nonidentity at the pivot, the proposed error bound is $1/(64T^8)$ for $T\le\exp(n^{1/3})$ terms including the intercept. Each class uses uniform eligible words with its prescribed pivot condition.
@@ -226,4 +232,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 59 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 60 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

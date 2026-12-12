@@ -27,6 +27,13 @@ CONTROLS = {
         "comparisons 216000", "Two-base cases 18, ambiguous 8",
     ],
     "check_local_claims.py": ["2047", "1/3", "length 66", "3360"],
+    "check_affine_decoders.py": [
+        "Star triples 216000",
+        "Ideal ranks [59, 59, 59, 59, 59, 59, 59, 59, 59]",
+        "Hosts, generating sets, minimum sets 1024 24284 8871",
+        "Error patterns 256",
+        "Isolations per key out of 4096 [3360, 3360, 3360, 3360]",
+    ],
     "check_threshold_votes.py": [
         "Terms 50 constant on 81 words", "Good half-pairs 18/81, max near sum 399999999",
         "Removed one singular value above 10000", "Restrictions 120 on 60 symbols",

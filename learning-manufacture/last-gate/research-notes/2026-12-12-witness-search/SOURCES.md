@@ -8,6 +8,8 @@ The [sparse-pivot reduction](sparse-pivots.md) combines the two free positions i
 
 The [certificate bound](pivot-certificates.md) adapts [Global prediction](global-prediction.md) to balanced cells and uses [Harsha and Srinivasan, Corollary 14](https://arxiv.org/pdf/1604.08121#page=8) for shallow Boolean circuits. Only the extension in §5 assumes the quadratic estimate from [Eight or nine differences](differences.md). The [shared check](checks/check_prediction_lists.py) covers finite examples. All three manuscripts are research arguments for independent review.
 
+[Affine decoders](affine-decoders.md) adapts the binary group difference argument of [Global prediction](global-prediction.md) to simultaneous answers. It uses [Choosing initial letters](choosing-initial-letters.md) for uniqueness and the propagation bounds. Section 10 uses [Sparse pivots](sparse-pivots.md) to pass from exact flags to inversion. The [finite check](checks/check_affine_decoders.py) tests group identities, small closures and hashing. The random-host bounds and the reduction to a common list require mathematical review.
+
 [Threshold votes](threshold-votes.md) uses the sign case of [Global prediction, §§2–3](global-prediction.md) on the eligible promise. Its class selectors use [Bazzi's theorem in Razborov's proof, Theorem 1](https://people.cs.uchicago.edu/~razborov/files/bazzi.pdf). The comparison of scores with unrestricted coefficients and the error bound are proposed arguments for review. The [checks](checks/check_threshold_votes.py) use exact integer restrictions and numerical singular value and moment calculations.
 
 ## Mask threshold
