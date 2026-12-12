@@ -30,6 +30,9 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Solving gated parity arrays](transfer-width/gated-parities.md) | Linear separation of the control signs suffices for exact search with arbitrary parity labels. The stress family has separation $n/2$. | Exact satisfaction is NP-complete under the weaker bound $d_*\ge n^{1-\varepsilon}$ on general Latin arrays for fixed rational $0<\varepsilon<1$. |
 | [How many controls must be tested together?](latin-search/README.md) | Sixteen prefixes share one Latin layout. Flipping one prefix bit changes exactly four disabling signs. The encoding preserves the live set. | A set of controls can be inconsistent even though one word passes every test that omits a member of that set. The exponential search tree is specific to the proposed solver. |
 | [Preserving the live prefixes when a bounded solver abstains](abstentions/README.md) | A union of alternative suffix sets permits safe deletion. A second counting proof handles the 9,569-column example. | A linear encoding preserves every live index while the combined CNF procedure abstains. Pure-variable elimination removes its padding. |
+| [What the last writer forces about the first](lived-bit/README.md) | Two successful orders merge after four attempts. After deleting the last writer, the surviving openings encode exactly the feasible values of a marked variable. | Seven fresh runs reveal every lesson support at width and incidence three. Choosing the surviving opening on all forced instances in polynomial time would decide SAT. |
+
+Run `python3 -B lived-bit/check.py` and `python3 -B lived-bit/repair.py` to reproduce the [replay checks](lived-bit/results.txt) and the [protected first-writer checks](lived-bit/repair-results.txt).
 
 Run `python3 -B latin-search/verify.py` for the [eight Latin array checks](latin-search/results.txt).
 
