@@ -6,6 +6,8 @@
 
 These paper arguments and finite checks concern the models defined below. They leave P versus NP and the complexity of the erased bit on random hosts open. No Lean verification or claim of priority is made.
 
+The [CNF follow-up](branch-masks/README.md) compares clause damage and constructs masks using bounded-width resolution. There width counts literals in one proof clause. Here it counts source rows used to justify an output row.
+
 ## 1. What the promise gives us
 
 Let $m$ be a marked variable of a Boolean constraint system. Write $S_b$ for the solutions with $m=b$. Assume exactly one of $S_0,S_1$ is nonempty. It may have many elements. Suppose a total map $T$ satisfies
