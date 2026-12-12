@@ -14,6 +14,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [The bit between two reads](honest-rewrite/README.md) returns to the guarded network. Two training permutations give the start and target states. A separate pair of reads must take the network from one to the other.
 
+[Reading the forced bit from failed runs](failed-runs/README.md) asks what can be inferred before a successful rewrite is known. Each trial reports only the number of missing writes. The note gives a cut comparison and an example where it must abstain.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.
