@@ -497,10 +497,12 @@ def mark_pins(marks,word):
     return {v:(word>>i)&1 for i,v in enumerate(marks)}
 
 
-def capacity(net,state):
+def capacity(net,state,*,color_bound=None):
     """Polynomial one-sided check. Sum rows after peeling private auxiliaries,
     then cover the counted literals by certified conflict cliques.
     The input state must be valid under the pins being tested.
+    An optional color_bound must return a certified chromatic lower bound
+    and its proof for the incompatibility graph. Default behavior is unchanged.
     """
     fixed,comp,reach=net.close(state)
     fixed=set(fixed)
@@ -592,6 +594,14 @@ def capacity(net,state):
             if i!=j and b not in closed[a]:
                 compatible[i].add(j)
                 compatible[j].add(i)
+    if color_bound is not None:
+        vertices=set(compatible)
+        incompatible={i:vertices-{i}-adj for i,adj in compatible.items()}
+        demand,proof=color_bound(incompatible)
+        if demand>len(layers):
+            return dict(certificate,kind='proxy',layer_count=len(layers),
+                        required_layers=demand,proof=proof,
+                        graph={i:sorted(nbr) for i,nbr in incompatible.items()})
     for cut in [set()]+[{u} for u in compatible]:
         B={i:adj-cut for i,adj in compatible.items() if i not in cut}
         parts=components(B)
@@ -656,7 +666,7 @@ def harder_blocks(t,index=15,seed=1):
     return pigeon_graph(4*t-1,index,seed,11*t,edges)
 
 
-def screen(rows,marks,depth=1,cap=None):
+def screen(rows,marks,depth=1,cap=None,*,color_bound=None):
     """A positive report means the opposite bit was refuted. On an empty
     problem any reported value is harmless for single-live safe deletion."""
     try:
@@ -677,7 +687,7 @@ def screen(rows,marks,depth=1,cap=None):
                 state=net.test({m:b},level,limit)
                 cert=None
                 if state is not None:
-                    cert=capacity(net,state)
+                    cert=capacity(net,state,color_bound=color_bound)
                     if cert is None:
                         continue
                 out=dict(result='one_side_refuted',position=i,value=1-b,excluded=b,
