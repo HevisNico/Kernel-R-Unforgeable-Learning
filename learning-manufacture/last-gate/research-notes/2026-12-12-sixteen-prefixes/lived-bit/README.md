@@ -16,6 +16,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [Reading the forced bit from failed runs](failed-runs/README.md) asks what can be inferred before a successful rewrite is known. Each trial reports only the number of missing writes. The note gives a cut comparison and an example where it must abstain.
 
+[When is a third bit necessary?](third-bit/README.md) gives four successful rewrites in advance. The permitted controls determine whether a two-bit record can answer all three later questions. Every pair of answers has the same distribution in both cases.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.

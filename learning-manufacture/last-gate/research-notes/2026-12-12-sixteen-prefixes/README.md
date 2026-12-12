@@ -34,6 +34,7 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [What one response reveals before two histories merge](lived-bit/adjacent-exchange/README.md) | One contact predicts whether two public neighbours can trade places on the actual run. All 64 active runs of the example share the ordinary record. | With private order inside pairs, finding whether a different order can change only the last response is NP-complete even with a named reference run. |
 | [The bit between two reads](lived-bit/honest-rewrite/README.md) | One read between prescribed states admits a polynomial test below the cap. A passive recorder captures the marked bit during a successful two-read rewrite. | Deciding whether two reads suffice is NP-complete even when both states arise from training orders that differ only by the first swap. |
 | [Reading the forced bit from failed runs](lived-bit/failed-runs/README.md) | Three minimum cuts recover the bit in two examples where every calibration trial fails and both branch bounds are negative. | The predictor can abstain. A six-clause example defeats the smaller-bound rule, and the specified exact search can take exponential time. |
+| [When is a third bit necessary?](lived-bit/third-bit/README.md) | Four successful runs are known. Every answer pair stays uniform whether two bits suffice or three are needed. | Deciding whether three are needed is NP-complete. The size lower bound limits NOT gates and the information supplied about the number of enabled controls. |
 
 Run `python3 -B lived-bit/check.py` and `python3 -B lived-bit/repair.py` to reproduce the [replay checks](lived-bit/results.txt) and the [protected first-writer checks](lived-bit/repair-results.txt).
 
@@ -42,6 +43,8 @@ Run `python3 -B lived-bit/adjacent-exchange/run.py` for the [response and timing
 Run `python3 -B lived-bit/honest-rewrite/verify.py` for the [rewrite checks](lived-bit/honest-rewrite/suite.txt). The [offline replay](lived-bit/honest-rewrite/demo.html) follows the marked port between the two reads.
 
 Run `python3 -B lived-bit/failed-runs/probe.py` to reproduce the [calibration, propagation and search checks](lived-bit/failed-runs/results.txt).
+
+Run `python3 -B lived-bit/third-bit/check.py` for the [permission, parity and weight checks](lived-bit/third-bit/results.txt).
 
 Two further tests ask [how many passes recover all hidden signs](lived-bit/two-passes.md) and [what a single omission reveals about a blocked pair](lived-bit/blocked-pairs/README.md). The latter keeps the order of the surviving attempts. See the [nine-port example](lived-bit/blocked-pairs/replay.html).
 
