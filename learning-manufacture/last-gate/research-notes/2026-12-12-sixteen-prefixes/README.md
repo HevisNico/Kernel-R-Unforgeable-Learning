@@ -37,6 +37,8 @@ Run `python3 -B lived-bit/check.py` and `python3 -B lived-bit/repair.py` to repr
 
 Run `python3 -B lived-bit/adjacent-exchange/run.py` for the [response and timing checks](lived-bit/adjacent-exchange/results.txt). The [interactive replay](lived-bit/adjacent-exchange/replay.html) also runs offline.
 
+Two further tests ask [how many passes recover all hidden signs](lived-bit/two-passes.md) and [what a single omission reveals about a blocked pair](lived-bit/blocked-pairs/README.md). The latter keeps the order of the surviving attempts. See the [nine-port example](lived-bit/blocked-pairs/replay.html).
+
 Run `python3 -B latin-search/verify.py` for the [eight Latin array checks](latin-search/results.txt).
 
 Run `python3 -B abstentions/verify.py --all` for the [safe deletion checks](abstentions/results.jsonl).

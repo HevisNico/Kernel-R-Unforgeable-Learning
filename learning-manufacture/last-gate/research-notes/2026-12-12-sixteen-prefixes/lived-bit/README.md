@@ -97,6 +97,8 @@ To learn one sign, omit the owner of its clause port (M or H), its Z and its F_s
 
 **All supports without a layout.** Run the original order from empty. Record each writing ID with its changed ports. Remove all writers from the list and repeat on the remaining subsequence from empty. A blocked lesson intersects some writer in each pass it survives. Those writers are distinct across passes. A lesson of width w on ports of degree at most d has at most w(d−1) neighbours. Every lesson has therefore written by pass 1+w(d−1). Here this is seven, including the first pass. The reset and ability to suppress arbitrarily many attempts are essential to this protocol. The bound also applies to unrelated M2 curricula with these parameters.
 
+When only the signs are hidden and the unsigned layout is known, [two passes](two-passes.md) suffice for all signs. One pass can leave opposite forced openings indistinguishable. A [separate omission experiment](blocked-pairs/README.md) keeps the order of every surviving attempt and hides only the order of adjacent blocked pairs.
+
 Thus access only to increment journals with these interventions and access to public supports are polynomially interconvertible on this family. Once supports are known, any proposed replay is simulated directly. This equivalence does not give a procedure that chooses the right replay.
 
 ## 5. Follow the lost writer
