@@ -216,3 +216,22 @@ The generator in the source package has a trailing blank line beyond the pinned 
 | Kernel-R-Seven-Private-Positions.md | 63b2bc480a8ed99f12a2978f3e9cc6d73f8e3e53f0dfa542b70c016664604017 |
 | Kernel-R-Public-Recovery-and-Pivot-Survival.md | e3d9f7261b3e6645a23977d07dcf468a3344c735c1f096d50f941213b58d19d6 |
 | upstream63.py | 3d086ef12442752f6487136996cbe72f88866565ad27601a9612a5e73a86d70e |
+
+
+## Nine slots and one exact loss
+
+The [repository edition](nine-slots-and-one-exact-loss.md) preserves the 21 sections and the equation numbering of the English Markdown manuscript. It links the [compiler suite](checks/slots/README.md) and points to §18 for the quantifiers in (22). The accompanying PDF and TeX editions duplicate the paper.
+
+The [six-slot supplement](six-pulse-slots.md) and [additional check](checks/slots/check_six.py) are separate extensions. The compiler now accepts six pulse slots and retains the original default of nine. The decoder and coordinate tests accept both counts. The five original transcripts remain unchanged. The sixth transcript records the additional rank and execution checks. The code does not construct the full public tables of Theorems 3 and 4.
+
+| Original input | SHA-256 |
+| --- | --- |
+| Kernel-R-Nine-Slots-and-One-Exact-Loss-EN(1).zip | 73d6b27216a84e060f13819efba64683a3235d959408ae458a112e2a00ca3cbb |
+| Kernel-R-Nine-Slots-and-One-Exact-Loss.md | 87ab588492b2329c1cb64e3d8f0402637118e08cdbf4db3f63c9b318d1514bc6 |
+| check_choice.py | 789841c94f8311eb0dc82258a170c58641412bc9e648c082dec55e75739c8b4a |
+| check_lifts.py | 3817b3b7be1465f55efb015d1a1ea88519a456db634dcf2810e5cf68e560bbfa |
+| check_public.py | a87bb0dc9c3a6a23dd2870597fdb1b5f71c18f7e231f2448368609bfa9f0992d |
+| check_ranks.py | b0fa49beaac59489aa39b8be92e198c36c660764fdc5099945eb9c9478befd34 |
+| check_slots.py | c92c02a19cbbedf1ab445c72bcb5a0f3669148f5218f3dfc9fa19090cdea01d0 |
+| compiler.py | ab7350b5a655bb23ed53a21c7d6287523df1c6007f530fd1a4b7cad54518307a |
+| run_checks.py | 4f71b268454f2c6b8a1ce41b1b771333d805b2851f4df374f351b4dd2329096d |

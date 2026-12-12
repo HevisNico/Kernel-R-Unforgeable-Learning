@@ -218,6 +218,8 @@ Then $\sum_{j\in J}\eta_j\ge M^{-3}$ for every triple of positions. For each sec
 
 ## 8. What remains
 
+[The anchored XOR example](nine-slots-and-one-exact-loss.md) in §§19–20 gives a chooser for which even arbitrary Boolean functions of one anchored call per summand need exponentially many terms. Two anchored calls combined by OR suffice. The example uses evaluations of the pivot and concerns the cost of reconstruction from that chooser.
+
 The rank in (9) measures wire values separately on two slices. The [switching bound](switching-the-hidden-letters.md) measures differences between paired inputs. These are distinct ranks.
 
 A direct consequence of (2) is that a strict upper bound $\delta_s<1/(2s)$ rules out an $s$-product chooser with affine table outputs under the stated initial condition. The cubic identity and the rank bound (9) leave this upper-bound question open. A linear rank requirement is compatible with a polynomial gate budget. An arbitrary polynomial computation can generate exponentially many terms and anchor-dependent sections of exponential rank. The binary function $\prod_{i=1}^m(1+x_i+y_i)$ already gives the identity matrix across the cut $x\mid y$ using $m-1$ products. Its sections are point indicators.

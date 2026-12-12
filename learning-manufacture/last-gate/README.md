@@ -32,6 +32,10 @@ reconstruction of the true bit using positive anchors. The reconstruction may re
 [Public recovery and pivot survival](research-notes/2026-12-12-witness-search/public-recovery-and-pivot-survival.md)
 studies separator tests on clauses and proposes a transfer argument for overlapping
 row families chosen before the random host.
+[Nine slots and one exact loss](research-notes/2026-12-12-witness-search/nine-slots-and-one-exact-loss.md)
+proposes a compiler that preserves quadratic transfer with later observations.
+Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slots.md)
+uses coefficients of Boolean polynomials to reduce the number of pulse slots.
 The unrestricted lower bound remains open.
 
 ## 0. Where this starts

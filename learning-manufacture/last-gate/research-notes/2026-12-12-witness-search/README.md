@@ -8,6 +8,16 @@ The [one-gate game](one-gate.md) makes the question precise. [Eight or nine diff
 
 These are paper arguments and finite checks for review. The supplements present their proposed extensions separately.
 
+## Can a single final gate eliminate every positive?
+
+[Nine slots and one exact loss](nine-slots-and-one-exact-loss.md) proposes a construction for hypothesis S in [One exact loss](one-exact-loss.md). The same prefix must preserve quadratic transfer even when extra observations are chosen later. The [six-slot supplement](six-pulse-slots.md) gives an alternative coefficient argument for the slot reduction.
+
+- **Amplification.** On the stated host event, the proposed implication takes $\delta_{n^d}\ge n^{-d}$ to $\delta_{n^{D(d)}}=1$ at a larger polynomial budget. The existence of such a trace remains open.
+- **Open question.** Equation (22) asks whether, for every fixed exponent, infinitely many sizes have probability below one half of producing a particular linear form in a prefix that preserves transfer. The seven public factors are sampled before the trace is chosen.
+- **Anchored reconstruction.** For a supplied selector, exact XOR reconstruction can require exponentially many calls even when Boolean OR needs only two. The selector in this example uses the bit it is asked to expose.
+
+The [compiler checks](checks/slots/README.md) reproduce finite ranks, table identities and executions with nine or six pulse slots.
+
 ## Which observations survive a change of the row product?
 
 [Seven private positions](seven-private-positions.md) constructs a signed extension on $A_5$ that preserves every observation of at most three adjustable blocks. Its 35-term example appears in §9. [Public recovery and pivot survival](public-recovery-and-pivot-survival.md) uses two coprime masses to obtain integer coefficients, then applies the construction down a tree of overlapping rows.

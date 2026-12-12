@@ -51,6 +51,8 @@ On any restriction $P',N'$ of the promise and for any extra list $Z(x)$, suppose
 
 The prefix is chosen before the tables and stays fixed as $Z$ changes. Section 7 keeps certain positives while removing negatives. This is a common restriction by $P'\cup N'$ because the two classes are disjoint. Stability under extra $Z$ is a substantive hypothesis. Transfer for $W$ alone does not imply it formally, as the [16-point example](proofs/two-losses.md) shows. The cohomology and coordinate arguments attributed to [F] remain unverified here.
 
+**Follow-up.** [Nine slots and one exact loss](nine-slots-and-one-exact-loss.md) proposes an independent construction for S, including the extra observations and the order of choices. Nineteen unused slots extend its nine-slot statement to the 28-slot interface. See also the [six-slot variant](six-pulse-slots.md).
+
 ## 3. Generating the slots
 
 ### 3.1. A map with affinely spanning fibers
