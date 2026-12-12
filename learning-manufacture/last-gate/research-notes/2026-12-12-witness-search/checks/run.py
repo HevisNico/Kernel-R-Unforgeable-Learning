@@ -67,6 +67,14 @@ CONTROLS = {
         "6561 conjunctions, 300 masks, 1787 active disagreements",
         "List sizes: 512 64 8 1", "full ranks 2 through 256",
     ],
+    "check_shared_products.py": [
+        "Closure: 69584 support families", "Affine decomposition: 8656",
+        "Protection: 15300 affine predicates", "Majority: 8 full-rank half-cubes",
+        "Conditioned differences: 780 families", "Anchored mixtures: 12728",
+        "Gate substitutions: 2560 paired evaluations and 5192 answer changes",
+        "Disjoint column bases: 200 laws", "Evaluation orbits: 8192",
+        "All finite checks passed.",
+    ],
     "check_arbitrary_conjunctions.py": [
         "All support families 65536 nonempty selections 47038",
         "Crossing families, two-step bounds 3000",

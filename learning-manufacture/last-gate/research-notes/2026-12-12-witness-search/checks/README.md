@@ -32,6 +32,7 @@ For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affin
 | [Quadratic certificates](check_quadratic_certificates.py) | 87,480 matrix evaluations, 300 graph cases, 409,600 affine trace tests and 120 tenfold differences over 122,880 cube corners. |
 | [State production](check_state_production.py) | Exhaustive binary subspace tests through three triples, 2,097,152 quadratics up to sign, 12,800 producer/input pairs, a two-factor code and a one-gate relaxation with best success 56/64. |
 | [Two closures](check_two_closures.py) | 205,379 triple differences, 65,536 closure comparisons, 96 private selections, 6,561 conjunctions and 1,787 active disagreements across 300 masks. |
+| [Shared products](check_shared_products.py) | 69,584 support families, 780 conditioned families, 8,656 affine decompositions, 15,300 protected predicates, 5,192 output changes, 200 projection laws and 8,192 restriction ranks. |
 | [Arbitrary overlaps](check_arbitrary_conjunctions.py) | 65,536 support families, 3,000 two-step bounds, 245,760 inverse paths, 4,845 subsets, 28,800 conditional products, 33,328 coefficient cases, 64 gate assignments and 255 prefix sums. |
 | [Shared conjunctions](check_shared_conjunctions.py) | 65,535 support families, 3,416 chains, 32,400 product pairs, 5,106 smaller differences, 38,880 ternary pairs and a common core with 24 extensions. |
 | [Conjunction volume](check_conjunction_volume.py) | 324 leaves, 90 balanced paths, 4,320 dense predicates, 158,844 freezing cases, 32,768 dyadic charges, 36 rank controls and 630 shared-tree windows. |
@@ -60,7 +61,7 @@ For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affin
 The final line of a successful run is
 
 ~~~text
-Passed 61 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 62 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler
@@ -170,6 +171,7 @@ python3 -B checks/check_prediction.py
 python3 -B checks/check_quadratic_certificates.py
 python3 -B checks/check_state_production.py
 python3 -B checks/check_arbitrary_conjunctions.py
+python3 -B checks/check_shared_products.py
 python3 -B checks/check_shared_conjunctions.py
 python3 -B checks/check_conjunction_volume.py
 python3 -B checks/check_indicator_support.py

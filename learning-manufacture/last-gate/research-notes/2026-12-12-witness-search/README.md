@@ -102,6 +102,8 @@ The count distinguishes the true pivot from the relabeled function in [Batch int
 
 [Arbitrary overlaps in an XOR of conjunctions](arbitrary-conjunctions.md) removes the restriction on the support families. On a typical host, the proposed proof requires more than $\exp((\ln n)^2/(2000\ln\ln n))$ conjunctions, with arbitrary unary tests and overlap, for exact recovery. After fixing frequently used outside rows, it takes two levels to reduce the number of terms. Section 8 covers a free quadratic readout and gives a mass bound when the intermediate wires admit short representations on the negatives. A separate prefix produces many independent values outside every small dictionary on the actual negative promise while losing no positives. The unrestricted circuit bound remains open.
 
+[Shared products of global affine tests](shared-products.md) allows an initial XOR to use every public row. The proposed lower bound is $\Omega(n^{10/7}/(\log n)^3)$ distinct AND gates for shared conjunctions followed by a free quadratic. For arbitrary circuits, Appendix A tracks a substitution that changes the output. Appendix B bounds the rank needed at a single intermediate wire even with separate dictionaries per wire and pin. Section 7 explains why high representation cost alone does not force high gate cost.
+
 [Two closures for XORs of conjunctions](two-closures.md) proposes a term budget of $\exp(\kappa(\ln n)^2)$ for some fixed $\kappa>0$, with an additional raw polynomial of row degree $\lceil n^\alpha\rceil$ for fixed $0<\alpha<1/2$. The list of possible terms shrinks at every step. Even given a polynomial dictionary of conjunctions, an exact decoder with a free quadratic readout then needs $\Omega(\ln n)$ further products. The [checks](checks/check_two_closures.py) test the two closures, private differences and anchored substitutions.
 
 ## Two ways to test general traces
@@ -234,4 +236,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 61 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 62 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
