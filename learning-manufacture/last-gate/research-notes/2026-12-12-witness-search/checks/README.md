@@ -10,6 +10,8 @@ python3 checks/run.py
 
 For the [common prediction list](../prediction-lists.md), [sparse-pivot decoder](../sparse-pivots.md) and [parity estimate](../pivot-certificates.md), run `python3 -B checks/check_prediction_lists.py` from the research directory. It imports the group table from [the prediction program](check_prediction.py). All averages in the hash check enumerate 256 affine hashes and 128 quadratic signs. The program checks finite identities and does not implement the asymptotic cut optimization or search for hard lists.
 
+For [swap comparisons](../swap-comparison.md), run `python3 -B checks/check_swap_comparison.py`. The [recorded results](swap_comparison_results.txt) cover a balanced word, the centralizers and the cyclic control. The comparison run evaluates the hidden word twice.
+
 For [affine decoders](../affine-decoders.md), run `python3 -B checks/check_affine_decoders.py` from the same directory. It uses the group table from [the prediction program](check_prediction.py). Its closure test uses triples on five positions. The nine-position random-host estimates and the unrestricted list problem are outside this finite check.
 
 For [one public challenge](../one-public-challenge.md), run `python3 -B checks/check_public_challenge.py` from the same directory. It uses the group table from [the prediction program](check_prediction.py), a 16-element field for the decoding examples and exact fractions for the mask checks.

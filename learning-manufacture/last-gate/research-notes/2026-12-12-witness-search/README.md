@@ -16,6 +16,8 @@ The [audit of the reductions](frontier-audit.md) connects the forced-variable pr
 
 [From sparse pivot answers to inversion](sparse-pivots.md) proposes recovery on the same typical host given $2s$ exact identity answers, where $s=\lceil C n^{6/7}\rceil$. The proof uses rows with seven middle positions in a selected set and two free endpoints. Section 7 explains why the resulting test can accept independent noise below this scale.
 
+[Predicting whether a swap changes a product](swap-comparison.md) compares two orders on the same nine positions. Measuring both orders gives the identity flags on typical hosts. Given the original array alone, predicting the change bits with a sufficiently small constant fraction of errors on every promised word would suffice for exact inversion.
+
 [A common list for all pivots](prediction-lists.md) measures improvement in squared prediction error, allowing a different circuit at each position. For polynomial budgets $r\ge n^3$, the proposed minimum list size is $\Theta(n^{1/7}r\log r)$ under a bound on the parity weight of each output bit. For unrestricted circuits, the lower bound on list size still applies. The existence of such lists is open.
 
 [Certificates for the identity of the pivot](pivot-certificates.md) supplies the simultaneous parity estimate used in the list proof. It also bounds covers by shallow Boolean tests intersected with systems of parity equations. The [finite checks](checks/check_prediction_lists.py) exercise the counting, group identities, score conversion and hashing arguments.
