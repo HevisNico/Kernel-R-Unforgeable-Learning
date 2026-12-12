@@ -8,6 +8,10 @@ The [one-gate game](one-gate.md) makes the question precise. [Eight or nine diff
 
 These are paper arguments and finite checks for review. The supplements present their proposed extensions separately.
 
+## Which question remains open?
+
+The [audit of the reductions](frontier-audit.md) connects the forced-variable problem in the image paper and safe deletion in PR 63 to the circuit questions here. Section 3 explains why one identifiable host with a hard common list at each selected size would suffice for the nonuniform separation. A claim about a fixed pivot on a random host needs a separate probability estimate.
+
 ## How much prediction suffices for inversion?
 
 [From sparse pivot answers to inversion](sparse-pivots.md) proposes recovery on the same typical host given $2s$ exact identity answers, where $s=\lceil C n^{6/7}\rceil$. The proof uses rows with seven middle positions in a selected set and two free endpoints. Section 7 explains why the resulting test can accept independent noise below this scale.
@@ -244,4 +248,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 63 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 64 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

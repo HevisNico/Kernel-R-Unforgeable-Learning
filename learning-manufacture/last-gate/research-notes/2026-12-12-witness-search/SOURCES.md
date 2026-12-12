@@ -2,6 +2,8 @@
 
 The comparison baseline is [main at 64e7f2b](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/64e7f2bb84b50684bb14f01a73b940dff6add9b5), after [PR #59](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/59). See the [increment table](README.md) for overlap. This collection adds research notes and reproducible evidence without extending the scope of any audited Lean module.
 
+The [audit of the reductions](frontier-audit.md) records the revisions used for the image paper and the sixteen-prefix argument. It compares their promises with the [common list for the initial letters](affine-decoders.md) and the [public challenge](one-public-challenge.md). The audit identifies open implications and adds no new lower bound.
+
 ## Prediction, inversion and common lists
 
 The [sparse-pivot reduction](sparse-pivots.md) combines the two free positions in [Choosing initial letters](choosing-initial-letters.md) with the dense decoding argument of [A shortcut in Section 7](section-7.md). It uses the deterministic cut approximation in [Alon and Naor, §3](https://web.math.princeton.edu/~nalon/PDFS/cutnorm3.pdf#page=7). The [common-list argument](prediction-lists.md) extends the cut to signed weights and studies a different test from the rank condition in [Finite lists](finite-lists.md).
