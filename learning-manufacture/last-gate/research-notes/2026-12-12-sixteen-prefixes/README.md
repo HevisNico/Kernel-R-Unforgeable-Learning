@@ -28,7 +28,10 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Fixed supports and injectivity](transfer-width/general-width.md) | Preserving the one-defect input requires exactly $\lceil(K+3)/3\rceil$ supporting rows on the cycle with pairs. | This optimum requires injectivity on both defect orientations. The modification cost $K-w$ is a separate optimization. |
 | [Pinned XOR lists and mixed unary maps](transfer-width/mask-lists.md) | An exact truth-table encoding gives a 2-SAT restriction that orients the eight mixed examples. | Even one missing certification per clause can defeat a coordinatewise merger that preserves every list of valid masks. |
 | [Solving gated parity arrays](transfer-width/gated-parities.md) | Linear separation of the control signs suffices for exact search with arbitrary parity labels. The stress family has separation $n/2$. | Exact satisfaction is NP-complete under the weaker bound $d_*\ge n^{1-\varepsilon}$ on general Latin arrays for fixed rational $0<\varepsilon<1$. |
+| [How many controls must be tested together?](latin-search/README.md) | Sixteen prefixes share one Latin layout. Flipping one prefix bit changes exactly four disabling signs. The encoding preserves the live set. | A set of controls can be inconsistent even though one word passes every test that omits a member of that set. The exponential search tree is specific to the proposed solver. |
 | [Preserving the live prefixes when a bounded solver abstains](abstentions/README.md) | A union of alternative suffix sets permits safe deletion. A second counting proof handles the 9,569-column example. | A linear encoding preserves every live index while the combined CNF procedure abstains. Pure-variable elimination removes its padding. |
+
+Run `python3 -B latin-search/verify.py` for the [eight Latin array checks](latin-search/results.txt).
 
 Run `python3 -B abstentions/verify.py --all` for the [safe deletion checks](abstentions/results.jsonl).
 

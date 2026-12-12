@@ -13,10 +13,13 @@ A circuit with fixed supports gives a list of assignments by evaluation on isola
 | [Fixed supports and injectivity](general-width.md) | The exact injective width on the cycle with pairs is $\lceil(K+3)/3\rceil$. Affine elimination and rounding give $N/4+O(\sqrt{N\log(2N)})$ on arbitrary signed triples. | The target mark is given. The injectivity requirement includes both orientations of one failed cycle edge and requires valid pairs. |
 | [Pinned XOR lists and mixed unary maps](mask-lists.md) | The pinned list coefficient is $1/9$. On a connected coloring family, a coordinatewise rule tolerating one error per clause must supply a solution. A 2-SAT restriction of the truth tables orients eight mixed examples. | The failure count is per target clause. A list with errors need not give a single valid mask. |
 | [Solving gated parity arrays](gated-parities.md) | Linear separation of the control signs gives polynomial-time decision and witness recovery with arbitrary parity labels. A verified witness gives width zero. | For each fixed rational $0<\varepsilon<1$, exact satisfaction remains NP-complete for general Latin arrays with $d_*\ge n^{1-\varepsilon}$. The reduction gives no fixed approximation gap. |
+| [Joint tests and search on full Latin arrays](../latin-search/README.md) | For $d_*>0$ and $k=n/d_*$, the exact search takes $2^{O(k)}n^{O(\log(2k))}$ time. | The bound is quasipolynomial at $d_*\ge n/\log_2 n$. The reduction keeps $k$ linear in the graph order even as padding increases. |
 
 **Open question.** A fixed positive improvement in the leading coefficient on every promised input of either signed family would imply $\mathrm P=\mathrm{NP}$ by gap decoding. The bounds above leave that question open. [Section 6 of the local vote note](gap-reduction.md) proposes a separate hardness reduction for an additional promise. Its verifier and template arguments require independent review.
 
 ## Reproduce the checks
+
+The [full Latin array checks](../latin-search/results.txt) have a separate runner. From the parent directory run `python3 -B latin-search/verify.py`.
 
 From the [parent directory](../README.md), use Python 3.10 or later with assertions enabled. The scripts use only the standard library.
 
