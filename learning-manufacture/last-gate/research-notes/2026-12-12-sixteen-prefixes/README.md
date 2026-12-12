@@ -18,6 +18,7 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Recovering the two counters](recovering-the-two-counters.md) | A signed permutation can hide the internal variable names. The decoder recovers the moduli and feasible weights from the adder tables. Bounded projection solves the 5,272-clause example. | A [155-clause instance](projective31.cnf) retains all 16 indices although only index 15 is live. |
 | [Recovering a formula from a scrambled graph](projection-and-rounding.md) | Boolean projection reconstructs a source formula up to signed renaming. On the worked graph it gives four unit clauses, while the specified rounding tests keep all 16 indices. | The recovered formula can be an arbitrary SAT instance. |
 | [What one marked bit costs at modulus three](zero-three.md) | One simultaneous projection requires exactly $L$ additional coordinates per false index on a family with $52L+66$ left vertices. Sharing deductions recovers all four bits in polynomial time there. | A connected 396-column example defeats repeated propagation. The exponent in the exact search bound can be linear. |
+| [Combining affine directions without choosing a branch](affine-composition.md) | Implications resolve the 396-column case. Equations shared by both branches expose inconsistent parity networks. A separate count detects a shortage of colors on joined odd cycles. | Affine composition alone needs depth $k-2$ on the complete example with $k$ colors. The combined test can still abstain on joins of 11-vertex graphs. |
 
 The tests use only the standard library. The [counter tests](check_choice63.py) reuse the [original generator](kernel_r_public_choice.py). The [signed-interface decoder](kernel_r_order_free.py) also supports multiple possible lifts of a congruence. A surviving candidate alone does not certify satisfiability.
 
@@ -224,6 +225,9 @@ python3 -B kernel_r_order_free.py
 python3 -B kernel_r_order_free.py --large
 python3 -B kernel_r_degree_three.py
 python3 -B zero_three.py
+python3 -B affine_join.py
 ~~~
 
 The [graph checks](kernel_r_degree_three.py) include the 159,936-edge example. The [modulus-three checks](zero_three.py) compare exact search with exhaustive enumeration on 575 small systems. The search theorem assumes a polynomial-time rational linear programming routine. The implementation uses exact simplex arithmetic and certifies its decisions without a polynomial pivot bound.
+
+The [affine checks](affine_join.py) compare 163 intersections of equation spaces to explicit enumeration and test 420 small systems against their Boolean completions. The [note](affine-composition.md) gives a JSON example, the exact depth and projection bounds for the specified tests, and an example where the combined test abstains. The running time bound for the affine procedure assumes a fixed nesting depth.

@@ -154,6 +154,8 @@ For a zero mark, its occurrence has $t_1=u_1=0$. The remaining selectors satisfy
 
 A concrete way through this example is to project each selector gadget back to its clause and combine all four signs. That recovery can return an arbitrary formula on other inputs. The example rules out completeness of the stated propagation rule only.
 
+The follow-up [Combining affine directions without choosing a branch](affine-composition.md) resolves this case by passing implications between different directions. Its [program](affine_join.py) also retains equations common to both sides of a probe when neither side has been refuted.
+
 ## 5. Exact search controlled by binary dependencies
 
 This section uses binary linear algebra for a separate purpose. It bounds the cost of the general fallback. Rows may have size one, two or three. Ignore unused columns.
