@@ -23,6 +23,21 @@ the A₅ host and its prior work, the obstructions met so far, the barriers, Lem
 twin, and the requirements (E1)–(E10) that an escaping argument must meet. Its Lean modules
 (`lean/SliceBand.lean`, `lean/SliceCircuit.lean`, `lean/ForcingSwitch.lean`, `lean/LatinHost.lean`) are audited (9,424 declarations, standard axioms only).
 
+[Witness search, exact losses and finite lists](research-notes/2026-12-12-witness-search/README.md)
+connects M2, row order and weak prediction to recovery of the hidden pivot bit.
+The notes develop a two-list rank criterion, a conditional reduction to one exact loss
+and an exponential sparsity bound. They study wire changes under a hidden-letter
+switch. A cubic identity now connects the choice of two product tables to exact
+reconstruction of the true bit using positive anchors. The reconstruction may require many anchors.
+[Public recovery and pivot survival](research-notes/2026-12-12-witness-search/public-recovery-and-pivot-survival.md)
+studies separator tests on clauses and proposes a transfer argument for overlapping
+row families chosen before the random host.
+[Nine slots and one exact loss](research-notes/2026-12-12-witness-search/nine-slots-and-one-exact-loss.md)
+proposes a compiler that preserves quadratic transfer with later observations.
+Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slots.md)
+uses coefficients of Boolean polynomials to reduce the number of pulse slots.
+The unrestricted lower bound remains open.
+
 ## 0. Where this starts
 
 `lean/FischPoly.lean` proves an exponential lower bound for an explicit NP function at Fisch(n) − 2
