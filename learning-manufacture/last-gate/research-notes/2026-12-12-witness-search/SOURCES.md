@@ -8,6 +8,8 @@ The [sparse-pivot reduction](sparse-pivots.md) combines the two free positions i
 
 The [certificate bound](pivot-certificates.md) adapts [Global prediction](global-prediction.md) to balanced cells and uses [Harsha and Srinivasan, Corollary 14](https://arxiv.org/pdf/1604.08121#page=8) for shallow Boolean circuits. Only the extension in §5 assumes the quadratic estimate from [Eight or nine differences](differences.md). The [shared check](checks/check_prediction_lists.py) covers finite examples. All three manuscripts are research arguments for independent review.
 
+[Threshold votes](threshold-votes.md) uses the sign case of [Global prediction, §§2–3](global-prediction.md) on the eligible promise. Its class selectors use [Bazzi's theorem in Razborov's proof, Theorem 1](https://people.cs.uchicago.edu/~razborov/files/bazzi.pdf). The comparison of scores with unrestricted coefficients and the error bound are proposed arguments for review. The [checks](checks/check_threshold_votes.py) use exact integer restrictions and numerical singular value and moment calculations.
+
 ## Mask threshold
 
 [The seven-factor threshold](mask-threshold.md) is a follow-up to sections 9 and 15–18 of [Nine slots and one exact loss](nine-slots-and-one-exact-loss.md). The [finite check](checks/slots/check_threshold.py) covers the algebra and the independent guard example. The host hypothesis and the asymptotic claims remain paper arguments.

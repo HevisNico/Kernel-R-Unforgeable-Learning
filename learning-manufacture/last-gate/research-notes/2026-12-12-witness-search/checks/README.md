@@ -23,6 +23,7 @@ For the [common prediction list](../prediction-lists.md), [sparse-pivot decoder]
 | [Initial letters](check_initial_letters.py) | 14,880 modular erasure checks, 1,500 $A_5$ recoveries, 600 scalar tables, geometric means and three sampled useful-edge schedules. |
 | [Dossier cross-checks](check_dossier.py) | $A_5$ and $S_3$ modular ranks, 1,327,104 word/order pairs, 27 block projections, 216,000 masked comparisons and 18 two-base decoding cases including 8 ambiguous cases in these draws. |
 | [Local lemmas](check_local_claims.py) | 2,047 nonzero degree-at-most-two functions on four binary slots, the exact mixed-swap norm, the chain length bound and 3,360 reverse-peeling assignments. |
+| [Threshold votes](check_threshold_votes.py) | A 50-term cancellation on 81 inputs, one large singular value removed, 120 binary restrictions on 60 symbols and 100 noise and fourth-moment checks. |
 | [Certificates, sparse pivots and common lists](check_prediction_lists.py) | 48,620 cell patterns, nine decoding lengths, 3,600 ordered products, 120 unsigned and 100 signed cuts, 500 isolated endpoint examples, 120,000 gain configurations, 2,516 rank tests and 40 weighted laws. |
 | [Section 7 and global prediction](check_prediction.py) | Six integer determinants with gcd one, cyclic ranks 49, 48 and 49 modulo 2, 3 and 5, all 245,000 letters of 5,000 words recovered given the anchor, and 144 centered multiplication identities. |
 | [Quadratic certificates](check_quadratic_certificates.py) | 87,480 matrix evaluations, 300 graph cases, 409,600 affine trace tests and 120 tenfold differences over 122,880 cube corners. |
@@ -54,7 +55,7 @@ For the [common prediction list](../prediction-lists.md), [sparse-pivot decoder]
 The final line of a successful run is
 
 ~~~text
-Passed 57 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 58 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler

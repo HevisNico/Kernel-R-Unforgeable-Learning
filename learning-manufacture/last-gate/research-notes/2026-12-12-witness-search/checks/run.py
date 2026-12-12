@@ -27,6 +27,11 @@ CONTROLS = {
         "comparisons 216000", "Two-base cases 18, ambiguous 8",
     ],
     "check_local_claims.py": ["2047", "1/3", "length 66", "3360"],
+    "check_threshold_votes.py": [
+        "Terms 50 constant on 81 words", "Good half-pairs 18/81, max near sum 399999999",
+        "Removed one singular value above 10000", "Restrictions 120 on 60 symbols",
+        "Noise and fourth moments 100, error constant checked exactly",
+    ],
     "check_prediction_lists.py": [
         "Cell patterns 48620 decoding lengths 9", "Ordered products 3600",
         "Unsigned cuts and covariance 120", "Isolated endpoint cuts 500",
