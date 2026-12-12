@@ -35,6 +35,10 @@ The five English manuscripts below continue the investigation on the nine-letter
 
 The prediction program uses the random streams specified in the global prediction manuscript. The companion scripts mentioned in the quadratic, production and repair manuscripts were absent from the source material. Their [independent implementations](checks/README.md) use fresh cases. The finite results in these editions refer to the included programs. The proof notes point to these same scripts to avoid duplicate executable appendices.
 
+## Arbitrary overlaps in conjunctions
+
+[Arbitrary overlaps](arbitrary-conjunctions.md) develops the restriction proof of [Sharing conjunctions](shared-conjunctions.md) using the closure method of [Constant cover, §8](constant-cover.md) and the coefficient extraction of [Batch interactions, §4](batch-interactions.md). The tree counts surviving terms across two consecutive levels. The [checks](checks/check_arbitrary_conjunctions.py) include a failure with non-nested inverse dependencies, the common product with fresh outside rows and the prefix control on two sets of bits. The asymptotic induction and its application to loss require independent mathematical review.
+
 ## Shared conjunctions and a common list with abstention
 
 [Sharing conjunctions in overlapping trees](shared-conjunctions.md) follows the tree example in [the occurrence bound](conjunction-volume.md). It quantifies the private differences from [Constant cover, §8](constant-cover.md) and uses a common formal input to truncate the output on the two pin laws. Its list corollary uses the gain and circuit conventions of [A common list for all pivots](prediction-lists.md) with the added sign condition in §7. The [checks](checks/check_shared_conjunctions.py) include several overlapping trees and a failure of the endpoint test. They do not certify the asymptotic transfer.

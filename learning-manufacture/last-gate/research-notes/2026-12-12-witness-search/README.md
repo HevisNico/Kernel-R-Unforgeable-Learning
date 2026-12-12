@@ -94,6 +94,8 @@ The count distinguishes the true pivot from the relabeled function in [Batch int
 
 [Sharing conjunctions in overlapping trees](shared-conjunctions.md) treats the tree control directly. Fix $0<\alpha<1/2$. Allow $o(n^\alpha/\log n)$ trees whose nodes are conjunctions of unary row tests, with distinct row names at the leaves within each tree. The trees may use the same rows. An XOR of polynomially many node values, plus an arbitrary raw polynomial of row degree $o(n^\alpha)$, has positive acceptance at most $\exp(-\Omega(n^\alpha))$ if it rejects all negatives on a typical host. Section 6 allows an initial adaptive choice of the trees. Section 7 gives a [common list](prediction-lists.md) for predictors that can abstain and must give the correct sign whenever they answer anywhere on the eligible promise. General products of the shared values can violate the local support condition.
 
+[Arbitrary overlaps in an XOR of conjunctions](arbitrary-conjunctions.md) removes the restriction on the support families. On a typical host, the proposed proof requires more than $\exp((\ln n)^2/(2000\ln\ln n))$ conjunctions, with arbitrary unary tests and overlap, for exact recovery. After fixing frequently used outside rows, it takes two levels to reduce the number of terms. Section 8 covers a free quadratic readout and gives a mass bound when the intermediate wires admit short representations on the negatives. A separate prefix produces many independent values outside every small dictionary on the actual negative promise while losing no positives. The unrestricted circuit bound remains open.
+
 ## Two ways to test general traces
 
 The [finite-list criterion](finite-lists.md) asks for two lists, one per class, fixed before the trace. A positive survives if its vector of quadratic moments lies in the span of the listed negative vectors. The [exact-loss criterion](one-exact-loss.md) keeps the entire promise and asks whether the first nonempty loss can eliminate every positive.
@@ -224,4 +226,4 @@ Run the [finite checks](checks/README.md) from this directory with Python and Nu
 python3 checks/run.py
 ~~~
 
-The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 58 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.
+The [source map](SOURCES.md) identifies the original sections, translations, missing companion programs and independent replacements. The runner checks 59 programs, nine JSON comparisons, twelve transcripts and one DIMACS example. The notes have no new Lean certification. In particular, the host probabilities, asymptotic lower bounds, complexity reductions and uniformity arguments require mathematical review.

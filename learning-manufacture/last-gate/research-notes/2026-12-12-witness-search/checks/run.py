@@ -54,6 +54,14 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_arbitrary_conjunctions.py": [
+        "All support families 65536 nonempty selections 47038",
+        "Crossing families, two-step bounds 3000",
+        "Inverse coordinates 720 paths 245760 non-nested failure checked",
+        "Subset choices 4845 admissible 3545", "Conditional product cases 28800",
+        "Hybrid coefficient cases 33328", "Chronological checks 64",
+        "Nonempty prefix combinations 255 maximum derivative rank 128",
+    ],
     "check_shared_conjunctions.py": [
         "Support families 65535 closures 7", "Screen chains 3416 heavy incidences 9696",
         "Ordered product pairs 32400 conditioned corners 16",
