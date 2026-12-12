@@ -122,6 +122,8 @@ The count distinguishes the true pivot from the relabeled function in [Batch int
 
 [Production paths at a substitution that changes the answer](production-paths.md) stops at wires with short descriptions on the negatives by polynomially weighted conjunctions of unary tests. The proposed argument locates a change of answer and counts distinct nonterminal ANDs leading to it. Either many such gates combine two high-degree signals or a long path uses low-degree inputs. Section 4 constructs both patterns in a short computation with no loss. The unrestricted circuit bound remains open.
 
+[A second term and the supports left after cancellation](second-term.md) studies pair tests with no partner bound. In a sound sum, almost all rows of a medium-size weighted matching must occur together in the host closure of another term of comparable size. Section 4 works directly with the surviving coefficients of a gate discrepancy. At each scale it requires an extension of a given closure or exponentially many higher supports. The [checks](checks/check_second_term.py) include weighted tables and cancellation on small cubes.
+
 ## Two ways to test general traces
 
 The [finite-list criterion](finite-lists.md) asks for two lists, one per class, fixed before the trace. A positive survives if its vector of quadratic moments lies in the span of the listed negative vectors. The [exact-loss criterion](one-exact-loss.md) keeps the entire promise and asks whether the first nonempty loss can eliminate every positive.

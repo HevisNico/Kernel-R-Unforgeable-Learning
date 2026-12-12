@@ -36,6 +36,7 @@ For [one public challenge](../one-public-challenge.md), run `python3 -B checks/c
 | [State production](check_state_production.py) | Exhaustive binary subspace tests through three triples, 2,097,152 quadratics up to sign, 12,800 producer/input pairs, a two-factor code and a one-gate relaxation with best success 56/64. |
 | [Joint tests](check_joint_tests.py) | 131,072 table and anchor pairs, 12,800 substitutions, 29,565 neighborhood cases, 160 filtered families, 53,520 matching extensions, 5,776 products and 433 majority restrictions. |
 | [Production paths](check_production_paths.py) | 663,552 weighted restrictions, 7,800 circuits, 71,104 histories with labels including 20,288 with reuse, 96 weighted rank tests and 30 combined controls. |
+| [A second term](check_second_term.py) | 10,496 weighted baselines, 167,936 anchored transversals, 28,672 counts of missed endpoints and 20,410 corner comparisons after cancellation. |
 | [Two closures](check_two_closures.py) | 205,379 triple differences, 65,536 closure comparisons, 96 private selections, 6,561 conjunctions and 1,787 active disagreements across 300 masks. |
 | [Shared products](check_shared_products.py) | 69,584 support families, 780 conditioned families, 8,656 affine decompositions, 15,300 protected predicates, 5,192 output changes, 200 projection laws and 8,192 restriction ranks. |
 | [Arbitrary overlaps](check_arbitrary_conjunctions.py) | 65,536 support families, 3,000 two-step bounds, 245,760 inverse paths, 4,845 subsets, 28,800 conditional products, 33,328 coefficient cases, 64 gate assignments and 255 prefix sums. |
@@ -66,7 +67,7 @@ For [one public challenge](../one-public-challenge.md), run `python3 -B checks/c
 The final line of a successful run is
 
 ~~~text
-Passed 66 programs, 9 JSON comparisons, 13 transcript comparisons and 1 DIMACS comparison.
+Passed 67 programs, 9 JSON comparisons, 13 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler

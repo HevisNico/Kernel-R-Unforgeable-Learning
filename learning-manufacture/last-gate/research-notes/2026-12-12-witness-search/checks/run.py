@@ -67,6 +67,11 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_second_term.py": [
+        "Weighted baselines 10496 anchored transversals 167936",
+        "Transversal counts 28672 alternatives 4",
+        "Corner comparisons 20410 zero cubes 2860 deleted copies 4480",
+    ],
     "check_joint_tests.py": [
         "Guarded tables and anchors 131072", "Coefficient substitutions 12800",
         "Neighborhood cases 29565 with crossings 21180",
