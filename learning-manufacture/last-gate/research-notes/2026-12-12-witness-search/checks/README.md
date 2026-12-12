@@ -34,6 +34,7 @@ For [one public challenge](../one-public-challenge.md), run `python3 -B checks/c
 | [Section 7 and global prediction](check_prediction.py) | Six integer determinants with gcd one, cyclic ranks 49, 48 and 49 modulo 2, 3 and 5, all 245,000 letters of 5,000 words recovered given the anchor, and 144 centered multiplication identities. |
 | [Quadratic certificates](check_quadratic_certificates.py) | 87,480 matrix evaluations, 300 graph cases, 409,600 affine trace tests and 120 tenfold differences over 122,880 cube corners. |
 | [State production](check_state_production.py) | Exhaustive binary subspace tests through three triples, 2,097,152 quadratics up to sign, 12,800 producer/input pairs, a two-factor code and a one-gate relaxation with best success 56/64. |
+| [Joint tests](check_joint_tests.py) | 131,072 table and anchor pairs, 12,800 substitutions, 29,565 neighborhood cases, 160 filtered families, 53,520 matching extensions, 5,776 products and 433 majority restrictions. |
 | [Two closures](check_two_closures.py) | 205,379 triple differences, 65,536 closure comparisons, 96 private selections, 6,561 conjunctions and 1,787 active disagreements across 300 masks. |
 | [Shared products](check_shared_products.py) | 69,584 support families, 780 conditioned families, 8,656 affine decompositions, 15,300 protected predicates, 5,192 output changes, 200 projection laws and 8,192 restriction ranks. |
 | [Arbitrary overlaps](check_arbitrary_conjunctions.py) | 65,536 support families, 3,000 two-step bounds, 245,760 inverse paths, 4,845 subsets, 28,800 conditional products, 33,328 coefficient cases, 64 gate assignments and 255 prefix sums. |
@@ -64,7 +65,7 @@ For [one public challenge](../one-public-challenge.md), run `python3 -B checks/c
 The final line of a successful run is
 
 ~~~text
-Passed 63 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
+Passed 64 programs, 9 JSON comparisons, 12 transcript comparisons and 1 DIMACS comparison.
 ~~~
 
 ## Checking the slot compiler

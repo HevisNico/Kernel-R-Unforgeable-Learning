@@ -67,6 +67,13 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_joint_tests.py": [
+        "Guarded tables and anchors 131072", "Coefficient substitutions 12800",
+        "Neighborhood cases 29565 with crossings 21180",
+        "Closure comparisons 4096 filtered families 160 with unmarked rows 46",
+        "Outside triples, qualifying families 973 extensions 53520",
+        "Matching products 5776 majority restrictions 433",
+    ],
     "check_two_closures.py": [
         "205379 ordered triple differences, ranks 59, 59, 59",
         "65536 comparisons, 6 slope changes, 96 private selection trials",
