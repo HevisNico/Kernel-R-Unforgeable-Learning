@@ -33,6 +33,10 @@ The five English manuscripts below continue the investigation on the nine-letter
 
 The prediction program uses the random streams specified in the global prediction manuscript. The companion scripts mentioned in the quadratic, production and repair manuscripts were absent from the source material. Their [independent implementations](checks/README.md) use fresh cases. The finite results in these editions refer to the included programs. The proof notes point to these same scripts to avoid duplicate executable appendices.
 
+## Shared conjunctions and a common list with abstention
+
+[Sharing conjunctions in overlapping trees](shared-conjunctions.md) follows the tree example in [the occurrence bound](conjunction-volume.md). It quantifies the private differences from [Constant cover, §8](constant-cover.md) and uses a common formal input to truncate the output on the two pin laws. Its list corollary uses the gain and circuit conventions of [A common list for all pivots](prediction-lists.md) with the added sign condition in §7. The [checks](checks/check_shared_conjunctions.py) include several overlapping trees and a failure of the endpoint test. They do not certify the asymptotic transfer.
+
 ## Arbitrary row predicates
 
 [Counting tests in conjunctions with arbitrary row predicates](conjunction-volume.md) adapts the interpolation and chronological gate check of [Exponential sparsity](exponential-sparsity.md). The bound on occurrences uses a choice of frozen positions at each scale and deletion of long conjunctions on the selected lists. The [finite checks](checks/check_conjunction_volume.py) include a case where freezing order changes the final set, a rank calculation and a shared tree. The lower bound for the occurrence count and its rank extension are paper arguments.

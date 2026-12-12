@@ -49,6 +49,13 @@ CONTROLS = {
         "Code distances 16/64 256/4096", "126 affine halves, best 56/64",
         "Projection and class-union examples 60",
     ],
+    "check_shared_conjunctions.py": [
+        "Support families 65535 closures 7", "Screen chains 3416 heavy incidences 9696",
+        "Ordered product pairs 32400 conditioned corners 16",
+        "Thinned differences 5106 requiring nonzero background 2602",
+        "Anchored pairs 38880 common rejections 5550",
+        "Incomparable extensions 24 core-parity cases 50",
+    ],
     "check_conjunction_volume.py": [
         "Packet parities including boundaries 2058", "Small parity trees, leaves 324",
         "Balanced paths with padding 90", "Dense predicates at the last exposure 4320",
