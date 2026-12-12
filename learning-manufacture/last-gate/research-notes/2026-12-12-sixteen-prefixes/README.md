@@ -19,6 +19,7 @@ The question is whether one can choose a useful trace from the input alone. The 
 | [Recovering a formula from a scrambled graph](projection-and-rounding.md) | Boolean projection reconstructs a source formula up to signed renaming. On the worked graph it gives four unit clauses, while the specified rounding tests keep all 16 indices. | The recovered formula can be an arbitrary SAT instance. |
 | [What one marked bit costs at modulus three](zero-three.md) | One simultaneous projection requires exactly $L$ additional coordinates per false index on a family with $52L+66$ left vertices. Sharing deductions recovers all four bits in polynomial time there. | A connected 396-column example defeats repeated propagation. The exponent in the exact search bound can be linear. |
 | [Combining affine directions without choosing a branch](affine-composition.md) | Implications resolve the 396-column case. Equations shared by both branches expose inconsistent parity networks. A separate count detects a shortage of colors on joined odd cycles. | Affine composition alone needs depth $k-2$ on the complete example with $k$ colors. The combined test can still abstain on joins of 11-vertex graphs. |
+| [Choosing between two branches under a promise](branch-transfers.md) | Rewriting fixed bits recovers index 11 on the 9,569-column graph. Perfect matching finds certificates at residual degree two. | A forced mark can lack a certificate in both directions. At three logical occurrences, certificate existence in a prescribed direction is NP-complete. |
 
 The tests use only the standard library. The [counter tests](check_choice63.py) reuse the [original generator](kernel_r_public_choice.py). The [signed-interface decoder](kernel_r_order_free.py) also supports multiple possible lifts of a congruence. A surviving candidate alone does not certify satisfiability.
 
@@ -226,8 +227,11 @@ python3 -B kernel_r_order_free.py --large
 python3 -B kernel_r_degree_three.py
 python3 -B zero_three.py
 python3 -B affine_join.py
+python3 -B check_transfer.py --repo
 ~~~
 
 The [graph checks](kernel_r_degree_three.py) include the 159,936-edge example. The [modulus-three checks](zero_three.py) compare exact search with exhaustive enumeration on 575 small systems. The search theorem assumes a polynomial-time rational linear programming routine. The implementation uses exact simplex arithmetic and certifies its decisions without a polynomial pivot bound.
 
 The [affine checks](affine_join.py) compare 163 intersections of equation spaces to explicit enumeration and test 420 small systems against their Boolean completions. The [note](affine-composition.md) gives a JSON example, the exact depth and projection bounds for the specified tests, and an example where the combined test abstains. The running time bound for the affine procedure assumes a fixed nesting depth.
+
+The [transfer checks](check_transfer.py) compare 2,000 matching instances and 3,000 rewrite directions with exhaustive methods. The [new note](branch-transfers.md) gives three JSON examples and explains why a transfer can identify the promised bit without proving feasibility. For a separate model allowing changes to all coordinates, §6 gives the exact tradeoff $R_{\min}(w)=K-w$ on an odd cycle with $K$ pairs.

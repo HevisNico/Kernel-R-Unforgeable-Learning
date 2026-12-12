@@ -168,6 +168,8 @@ For $t\ge3$ the same row recovery as in §5 applies, with the noncomplete third 
 
 This identifies the missing step accurately. Within a group, different maximal sets that one color could serve may not fit together into a cover. Their cardinalities alone discard that information. The limitation concerns this specific certificate. In particular these examples have a recognizable escape option. A solver could exploit that structure without proving that the opposite bit is impossible.
 
+[Choosing between two branches under a promise](branch-transfers.md) does this explicitly by rewriting the private slack at each escape. On [the same two-block input](transfer-blocks-9569.json) the method returns index 11 under the unique-word promise. The argument leaves the depth and counting bounds above intact.
+
 ## 7. Reproduction
 
 Run [affine_join.py](affine_join.py) from this directory with Python 3.10 or later and assertions enabled. The program uses only the standard library. The quick run skips the larger network examples.
