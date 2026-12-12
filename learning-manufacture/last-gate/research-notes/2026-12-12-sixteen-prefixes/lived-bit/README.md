@@ -12,6 +12,8 @@ This is a finite reduction and a replay algorithm. The general choice problem st
 
 The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every lesson and prescribes the response at each earlier time slot. It studies what one contact can reveal while the actual run is still in progress.
 
+[The bit between two reads](honest-rewrite/README.md) returns to the guarded network. Two training permutations give the start and target states. A separate pair of reads must take the network from one to the other.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.
