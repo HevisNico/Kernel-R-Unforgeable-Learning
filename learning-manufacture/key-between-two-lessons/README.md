@@ -133,6 +133,8 @@ An optional method for biased events is included in `interval.select_pairs`. Gro
 
 Equal one-bit marginals alone are insufficient. If all unequal pairs are copies of one fair orientation, six retained bits have only two possible values. The checks include both a correlated swap-invariant law and this counterexample. An implementation must justify its source assumption against the observer information it actually exposes.
 
+**Where could one order bit come from?** [A first difference learned from the pulse stream](first-difference/README.md) tests a candidate source in the companion repository's guarded threshold model. On 270 published single-cell simulations, 19 of 45 fixed blocks supply an order bit and 26 reject. The [replay](first-difference/check.py) passes those 19 bits through this ring and checks both readers. The recorded inputs are public. This tests the interface and leaves the entropy assumptions of §§3–4 open.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
