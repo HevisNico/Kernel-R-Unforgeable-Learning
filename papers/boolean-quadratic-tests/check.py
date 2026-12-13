@@ -180,7 +180,7 @@ def inverse(M, p):
 
 
 def schur(M, close, bad, p):
-    """Sections 7 and 8 with one indicator per row. Return the partition and factorisation."""
+    """Complete the matrix and factor the phase with one indicator per row. Return the partition and factorisation."""
     n = len(M)
     I, J = [], []
 

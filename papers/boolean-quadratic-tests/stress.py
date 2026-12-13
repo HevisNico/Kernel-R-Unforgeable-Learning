@@ -25,7 +25,7 @@ def finite_host():
                       for x in product(range(2), repeat=10))
     words = list(product(range(2), repeat=5))
     delta = [outputs[w] - 32 for w in words]
-    # Invert the density formula of Proposition 13.1 word by word.
+    # Invert the five-row density formula word by word.
     for (a, b, c, d, e), surplus in zip(words, delta):
         u, v, w = a ^ b ^ c, a ^ d ^ e, a ^ b ^ d ^ e
         require(surplus == 4 * (-1) ** u + 4 * (-1) ** v + 2 * (-1) ** w)

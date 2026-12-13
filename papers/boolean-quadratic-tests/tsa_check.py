@@ -1,4 +1,4 @@
-"""Exact finite checks for Quadratic tests of the Tri-Sum-And generator.
+"""Exact finite checks for Tri-Sum-And and the repeated-product argument.
 
 Python 3.10+ and the standard library only. Binary vectors are integer masks.
 All phase calculations use exponents modulo four, with no floating point.
@@ -81,6 +81,58 @@ def fourier_and_basis():
                 require(rank(rows) == r)
                 changes += 1
     print(f"Mod-four phases on three bits: {phases}, invertible changes: {changes}.")
+
+
+def product_blocks():
+    """Compare direct polarisation after row differences with W^T M W.
+
+    A row belongs to one class of size at most three or is already affine.
+    The representative of each class is its first row. Enumerating all
+    labelled partitions covers other representative choices up to relabelling.
+    """
+    def classes(n):
+        if not n:
+            yield ()
+            return
+        i = 1 << (n - 1)
+        for groups in classes(n - 1):
+            yield groups  # the new row is affine
+            yield groups + (i,)
+            for j, g in enumerate(groups):
+                if g.bit_count() < 3:
+                    yield groups[:j] + (g | i,) + groups[j+1:]
+
+    n = 5
+    coords = list(combinations(range(n), 2))
+    layouts = []
+    for groups in classes(n):
+        reps = [g & -g for g in groups]
+
+        def change(y):
+            z = y
+            for g, r in zip(groups, reps):
+                if y & r:
+                    z ^= g ^ r
+            return z
+
+        table = [change(y) for y in range(1 << n)]
+        require(all(table[table[y]] == y for y in range(1 << n)))
+        require([table[r] for r in reps] == list(groups))
+        layouts.append((groups, reps, table))
+
+    count = 0
+    for mask in range(1 << len(coords)):
+        pairs = [p for i, p in enumerate(coords) if mask >> i & 1]
+        m = polar([0] * n, pairs)
+        values = [phase([0] * n, pairs, y) // 2 for y in range(1 << n)]
+        images = [apply(m, y) for y in range(1 << n)]
+        for groups, reps, inv in layouts:
+            for i, j in combinations(range(len(groups)), 2):
+                u, v = reps[i], reps[j]
+                entry = values[inv[u ^ v]] ^ values[inv[u]] ^ values[inv[v]]
+                require(entry == dot(groups[i], images[groups[j]]))
+            count += 1
+    print(f"Product blocks on five rows: {len(layouts)} layouts, {count} polar matrices and layouts.")
 
 
 def fourth():
@@ -310,6 +362,7 @@ def critical_example():
 
 if __name__ == "__main__":
     fourier_and_basis()
+    product_blocks()
     fourth()
     cubic()
     visibility()

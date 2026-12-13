@@ -1,4 +1,4 @@
-"""Finite checks for Quadratic tests at polynomial output lengths.
+"""Finite checks for polynomial lengths, top monomials and shifted products.
 
 Python 3.10+ and the standard library. Vectors are integer masks.
 The tests concern finite polynomial identities, not asymptotic probabilities.
@@ -43,7 +43,7 @@ def symmetric_numerator(b, degree, weight):
 
 
 def sharp_family():
-    print("Section 2. Symmetric cores (mask order starts at zero).")
+    print("Symmetric cores (mask order starts at zero).")
     print(" k  D  b  d    mask      signed mean")
     checked = 0
     for k in range(3, 17):
@@ -128,7 +128,7 @@ def phase_coefficients():
                 checked += 1
                 odd += bool(mask & 7)
                 nonzero += bool(expected)
-    print(f"Sections 6 and 10. Phase identities: {checked}, odd diagonals: {odd}, "
+    print(f"Phase identities: {checked}, odd diagonals: {odd}, "
           f"nonzero top forms: {nonzero}.")
 
 
@@ -179,7 +179,7 @@ def peeling():
         elif not independent:
             unchecked += 1
     require(0 < used < total and unchecked > 0)
-    print(f"Section 10. Three-row hosts: {total}, satisfying both conditions: {used}.")
+    print(f"Three-row hosts: {total}, satisfying both conditions: {used}.")
     print(f"  Hosts with a nonzero pair relation modulo the diagonals: {unchecked}.")
     f = [bits((0, 1)), bits((2, 3))]
     g = [bits((0, 1)), bits((2, 4))]
@@ -250,7 +250,7 @@ def visibility():
                         if pair not in fixed:
                             require(independent(columns + [restriction(pair)]))
                             count += 1
-    print(f"Section 18. Two units with an extra internal edge: {count} restrictions.")
+    print(f"Two units with an extra internal edge: {count} restrictions.")
 
 
 def equal_parameters():
@@ -265,7 +265,7 @@ def equal_parameters():
         tau = min(v.bit_count() for v, coef in enumerate(spectrum) if coef)
         w = Fraction(spectrum[15], 1 << n)
         require(tau == 4 and w == Fraction(1, 1 << r))
-        print(f"Section 19. Products: {r}, least Walsh weight: {tau}, "
+        print(f"Products: {r}, least Walsh weight: {tau}, "
               f"coefficient at the parity slots: {w}.")
 
 
