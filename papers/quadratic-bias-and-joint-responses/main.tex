@@ -1,0 +1,644 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=20mm,top=20mm,bottom=20mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Quadratic bias without exact relations in random local functions},pdfsubject={The optimal quadratic gap at and above the Walsh threshold}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace QUADRATIC FOOLING}
+\fancyhead[R]{\small\sffamily\color{fog}13 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Quadratic bias without exact relations}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\wt}{\operatorname{wt}}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\boxedname}[2]{\refstepcounter{result}\label{#2}\textbf{#1 \theresult.}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\Bin}{\operatorname{Bin}}
+\newcommand{\PP}{\mathrm{PP}}
+\newcommand{\PM}{\mathrm{PM}}
+\newcommand{\MM}{\mathrm{MM}}
+\newcommand{\dd}{\mathrm{dup}}
+\newcommand{\mx}{\mathrm{mix}}
+\newcommand{\unit}{\mathbf e}
+\linespread{1.03}
+\newcommand{\gap}{\mathcal D}
+\newcommand{\bias}{\beta}
+\newcommand{\avg}{\mathcal B}
+\newcommand{\prb}{\mathbb P}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\minus}{c_{\mathrm{low}}}
+\newcommand{\rankred}{\textup{(R)}}
+\newcommand{\weightred}{\textup{(W)}}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Quadratic bias without exact relations\\[1pt]in random local functions\par}
+{\large\color{sea}The optimal test at and above the Walsh threshold\par}
+{\large\sffamily\paperauthor\par}
+\vspace{5pt}
+
+\textbf{Abstract.} A random local function applies a fixed Boolean predicate to independent public lists of seed positions. We study the largest acceptance gap from uniform over all quadratic tests chosen after the lists are revealed. For the parity of three bits plus $b\ge3$ disjoint products of pairs, put $u=2^{-2b}$. If $n^{3/2}\ll m\ll n^2$, with high probability the optimal linear gap is $u/2$ and the optimal quadratic gap is exactly $(3u-u^3)/4$. A majority of three pairwise output sums attains it. No nonconstant quadratic is constant on the image. At a positive constant times $n^2$ we obtain a discrete law for the two optima in a certified density range.
+
+At the critical length $m\sim cn^{\tau/2}$, where $\tau$ is the least Walsh weight, we derive a joint limit law for the two optima under two rank and support estimates. Connected pairings of minimum Walsh masks give independent Poisson counts. For small coefficients the limit depends only on the three largest biases. We verify the hypotheses for several classes of predicates and strengthen the available density bounds for three and four products by tracking simultaneous constraints on columns with a common unique owner. The sharp constants at the degree bound remain open.
+
+\section{Results}\label{sec:main}
+Fix a non-affine Boolean predicate $P$ on $d$ slots, of degree $D$ in squarefree form over $\F_2$. A host $H$ comprises $m$ independent uniform ordered injections $[d]\to[n]$. The $i$th output $F_i(x)$ evaluates $P$ on the $i$th list of seed bits. Write $U_j$ for a uniform $j$-bit word. For $k=1,2$ set
+\[
+ D_k(H)=\max_{\deg Q\le k}
+ \big|\Pr[Q(F_H(U_n))=1]-\Pr[Q(U_m)=1]\big|.
+\]
+All tests may depend on $H$. An \emph{exact relation} is a nonconstant $Q$ of degree at most two with $Q\circ F_H$ constant. Such a relation gives $D_2\ge1/4$, since on fixing all variables outside a highest-degree monomial both values occur.
+
+Applebaum's Question~4.11~\cite{app} asks for which predicates and lengths $D_2$ tends to zero. A related issue is whether the onset of a nonvanishing gap requires an exact relation. Our first theorem separates these events over an entire range of lengths. On $a+2b$ distinct slots put
+\begin{equation}\label{eq:pred}
+ P_{a,b}=\sum_{i=1}^{a} x_i+\sum_{j=1}^b z_{2j-1}z_{2j},\qquad u=2^{-2b}.
+\end{equation}
+We use $s\ll t$ to mean $s=o(t)$. All probabilities concerning $H$ are over its public lists.
+
+\boxnote{\thmletter{A} \textbf{(optimal test above the collision scale).}
+For $P_{3,b}$ with fixed $b\ge3$ and $n^{3/2}\ll m\ll n^2$, with probability tending to one
+\[
+ D_1(H)=\frac{u}{2},\qquad D_2(H)=\frac{3u-u^3}{4}.
+\]
+An optimal test is the majority of three sums of two outputs, each pair reading the same unordered triple of parity positions. There is no exact relation.}
+
+\subsection{The critical length}
+For $f=(-1)^P$ let $\widehat f(I)=\E f(X)(-1)^{\sum_{j\in I}X_j}$ for uniform $X$, and put
+\[
+ \tau=\min\{|I|:\widehat f(I)\ne0\},\qquad \rho_0=\max_I|\widehat f(I)|<1 .
+\]
+Non-affinity gives the strict inequality. For $P_{a,b}$ we have $\tau=a$, $\rho_0=2^{-b}$ and the only minimum mask is the set of parity slots. We take $\tau\ge1$ throughout the critical-length discussion. When $\tau=0$ one output already has a fixed gap.
+
+Here is a random multiset of numbers in $(0,1)$ depending on $c>0$.
+\begin{enumerate}
+\item For every $t\ge2$ take $t$ ordered rows. On each row $i$ choose a mask $I_i$ of size $\tau$ with nonzero Walsh coefficient. Pair the chosen slots in all possible ways, with no pair inside a row. Keep only pairings whose multigraph on the rows is connected.
+\item For each such choice of masks and pairing, independently include
+$\eta=\prod_{i=1}^t|\widehat f(I_i)|$ with multiplicity $\Pois(c^t/t!)$. Slots are labelled. The order of the rows corresponds to increasing output indices.
+\end{enumerate}
+For a finite list $L$ of numbers $\eta_i$ let $\gap_k(L)$ be the gap defined as for $D_k$ with independent bits $Y_i$ satisfying $\E(-1)^{Y_i}=\eta_i$ in place of the local outputs. Adding fair bits does not change it, by conditioning. For the random multiset define $\gap_k$ as the limit for templates of size at most $K$ as $K\to\infty$. The limit exists by monotonicity. Write $\alpha\ge\beta\ge\gamma$ for its three largest entries, padding with zeros. These are well defined because $\eta\le\rho_0^t$.
+
+\boxnote{\thmletter{B} \textbf{(critical law).}
+Let $m\sim cn^{\tau/2}$ with $0<c<\infty$. Under the two estimates in Section~\ref{sec:input},
+\[
+ (D_1(H),D_2(H))\ \xrightarrow{\mathrm d}\ (\alpha/2,\gap_2).
+\]
+With high probability there is no exact relation. If $\rho_0^2\le 1/64$, then
+\begin{equation}\label{eq:three}
+ \gap_2=\max\left\{\frac{\alpha}{2},\
+ \frac{\alpha+\beta+\alpha\beta}{4},\
+ \frac{\alpha+\beta+\gamma-\alpha\beta\gamma}{4}\right\}.
+\end{equation}
+For $\tau\ge3$ the limiting gap is almost surely positive and has positive probability of lying below every positive constant.}
+
+The hypotheses hold if $\tau<2D$ and either at least $2D$ slots are needed to meet all top monomials or the top monomials are pairwise disjoint and number at least $D+1$. Section~\ref{sec:input} specifies the ranges at $\tau=2D$. In particular \thmlink{B} applies to $P_{3,b}$ for $b\ge3$ at every $c>0$ and to $P_{4,b}$ at the densities below for $b=3,4$.
+
+\subsection{Positive density and the role of the linear part}
+For disjoint quadratic products the following comparison uses the same sampling rate for each choice of the linear part. The lower bounds are sufficient densities for convergence when $\tau>4$. The last column gives densities at which an exact relation is known to exist.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Products & Previous bound~\cite{density} & $\minus$ here & Obstruction~\cite{density}\\
+\midrule
+3 & $0.2175834$ & $0.230371$ & $0.282630$\\
+4 & $0.1901824$ & $0.202850$ & $0.287640$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\boxnote{\thmletter{C} \textbf{(positive density).}
+Suppose $P$ has degree two and its $b\in\{3,4\}$ quadratic monomials are disjoint. Let $\limsup m/n^2\le\minus$.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item If $\tau>4$, then $D_2(H)\to0$ in probability.
+\item If $\tau=4$ and $m\sim cn^2$, $c>0$, then \thmlink{B} holds.
+\item For $P_{3,b}$ there is no exact relation with high probability. If $m\sim cn^2$, $c>0$, then the joint limit is given in \thmlink{D}.
+\end{enumerate}}
+
+For instance, take $b=4$, $m=\lfloor n^2/5\rfloor$. With five parity slots the quadratic gap vanishes. With four it has a nondegenerate limit. With three it stays bounded away from zero with high probability. All three cases exclude exact relations with high probability.
+
+\subsection{The second change in the law for three parity slots}
+Theorem~\hyperref[thm:A]{A} gives a constant optimal gap throughout $n^{3/2}\ll m\ll n^2$. The value becomes random again at order $n^2$. The following law has four independent Poisson inputs. The first records pairs whose sign mean doubles. The other three can remove the cubic correction in the majority formula.
+
+\boxnote{\thmletter{D} \textbf{(the second limit law).}
+Let $P=P_{3,b}$, $b\in\{3,4\}$, $m\sim cn^2$ and $0<c\le\minus$. Let $E,B,L,T$ be independent Poisson variables of respective means
+\[
+ 12b^2c^2,\quad 36b^2c^2(1-e^{-24bc^2}),\quad
+ 6c^3,\quad 288b^3c^6 .
+\]
+Put $s=\min(E,3)$. Set $J_*=0$ if $s=0$ and $B+L+T>0$, or if $s=1$ and $B>0$. Otherwise set $J_*=1$. Then
+\begin{equation}\label{eq:second}
+ (D_1,D_2)\xrightarrow{\mathrm d}
+ \left(\frac{(1+\mathbf1_{\{E>0\}})u}{2},\
+       \frac{(3+s)u-J_*2^s u^3}{4}\right).
+\end{equation}
+With high probability an optimal quadratic is a majority of three sums of two outputs, using at most six output coordinates.}
+
+For $P_{3,b}$, $b=3,4$, the resulting description of the gap through the certified range is as follows.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Output length & Quadratic gap & Source\\
+\midrule
+$m=o(n^{3/2})$ & Vanishes in probability & \cite[Theorem B]{density}\\
+$m\sim c n^{3/2}$ & Three largest template biases & \thmlink{B}\\
+$n^{3/2}\ll m\ll n^2$ & $(3u-u^3)/4$ with high probability & \thmlink{A}\\
+$m\sim c n^2$, $0<c\le\minus$ & Discrete law on at most six values & \thmlink{D}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, with $b=3$ in the third row the two optima are $1/128$ and $12287/1048576$. Their ratio is $1.4998779296875$. Although the test can use every output, six suffice to attain the quadratic optimum. In the last row the Poisson variable $E$ can supply up to three doubled biases to the same test. The additional counts record exactly when a third-order term disappears.
+\subsection{Relation to earlier work}
+Goldreich~\cite{gold} introduced the local construction. Applebaum, Bogdanov and Rosen~\cite{abr} study the linear-test dichotomy at short stretch. Applebaum and Lovett~\cite[Lemma 3.1]{al} use a pair of rows matching on a Walsh mask to obstruct small bias. This is the $t=2$ contribution in \thmlink{B}. Bogdanov, Kothari and Rosen~\cite[Proposition 14]{bkr} study low real degree and small biased projections. Even a single parity here can have real degree $m$ in sign coordinates.
+
+Breuillaud~\cite[Theorems A--C]{density} proves vanishing-gap criteria and positive-density bounds. We use its rank and support estimates with explicit hypotheses below. Our additional steps are to retain all bounded connected patterns, control the maximum over quadratic tests in the resulting law, and compute the exact optimum above the collision scale for $P_{3,b}$. At positive density, following several columns at once strengthens the earlier branching bound. The Poisson calculation is related to the overlap estimates for strictly balanced graphs in Collet et al.~\cite[Theorems 5--6]{poisson}. Here the independent objects are ordered injections, and the slot constraints determine the means of the limiting bits.
+
+\section{Rank and support estimates}\label{sec:input}
+For a quadratic test $Q$ its polar matrix $M$ satisfies
+$x\tr M y=Q(x+y)+Q(x)+Q(y)+Q(0)$. It is alternating, of even rank $r$. Write
+\[
+ \avg_H(Q)=\E_x(-1)^{Q(F_H(x))},\quad
+ \avg_0(Q)=\E_y(-1)^{Q(y)},\quad
+ \bias_H(v)=\E_x(-1)^{v\tr F_H(x)}
+\]
+for uniform $x,y$. The acceptance gap is half the absolute difference of the first two means. The Walsh transform of $(-1)^Q$ is supported on a coset of $\im M$ and has magnitude $2^{-r/2}$ there. Indeed, squaring a coefficient and changing variables to the difference of the two arguments leaves the average over differences $h\in\ker M$, weighted by $2^{-r}$, of $(-1)^{Q(h)+Q(0)+v\tr h}$. The exponent is linear on the kernel. In particular $|\avg_0(Q)|\le2^{-r/2}$.
+
+\term{Inputs} We use the following two uniform statements about the given predicate and sequence of lengths. All subpolynomial bounds here are deterministic and may depend on fixed parameters.
+\begin{description}[leftmargin=3.35em,style=multiline,labelwidth=2.6em]
+\item[\rankred] For every fixed $\eps>0$ there is $J_0=n^{o(1)}$ such that with high probability every $Q$ with $|\avg_H(Q)|\ge\eps$ has $r\le J_0$.
+\item[\weightred] For every $J=n^{o(1)}$ there is $w=n^{o(1)}$ such that with high probability every $v$ with $|\bias_H(v)|\ge2^{-J}$ has $\wt v\le w$.
+\end{description}
+For a fixed application first choose $\eps$, then $J\ge\max(J_0,\log_2 n)$, then $w$. The estimates hold simultaneously for tests chosen with full knowledge of $H$.
+
+\term{Available ranges} Let $h$ be the minimum number of slots meeting the $b$ degree-$D$ monomials, $g=\tfrac12\binom{2D}D$ and $\mu=bD!\limsup m/n^D$. The proof in~\cite[Sections 2--7, especially Section 7.3]{density} gives \rankred\ and \weightred\ in either of the following ranges.
+\begin{enumerate}
+\item $h\ge2D$ and $g\mu<\min_{z>0}z/(1-e^{-z})^{h-D}$.
+\item The top monomials are pairwise disjoint, $b\ge D+1$, and there exists $\mu<\lambda<b-1$ such that, starting at $t_0=1$,
+\begin{equation}\label{eq:old}
+ p_j=1-e^{-\lambda t_j},\qquad
+ t_{j+1}=[1-(1-p_j)(1-p_j^2)^{g-1}]^{b-1}\longrightarrow0.
+\end{equation}
+\end{enumerate}
+Both include $\mu=0$ under their respective structural assumptions. For the second use $t_{j+1}\le(g\lambda t_j)^{b-1}$ with small $\lambda$. Sections~\ref{sec:joint}--\ref{sec:host} below give a third range, the full density hypothesis of \thmlink{C}, with no Walsh condition on either estimate.
+
+To clarify the use of~\cite{density}, its equation (5) follows from a positive phase mean in absolute value and short representations of coordinates. Its Section 6 bounds the rank up to a diagonal. Its Section 7.3 controls that diagonal and proves the parity support estimate. In particular it gives
+\begin{equation}\label{eq:cutoff}
+  \wt v>w\ \Longrightarrow\ |\bias_H(v)|<2^{-J}.
+\end{equation}
+The top-degree and occupancy arguments in those sections require $m=O(n^D)$ and the indicated branching and cost conditions. The use of $m=o(n^{\tau/2})$ to exclude every bounded biased support occurs in Section 8 of~\cite{density}. At the critical length this exclusion fails, so we replace that step.
+
+\section{Connected pairings at the Walsh threshold}\label{sec:patterns}
+Let $m\sim cn^{\tau/2}$, $c>0$, $\tau\ge1$. Within a set of $t$ rows call a position shared if it occurs at least twice. Write $\ell$ for the loss, $dt$ minus the number of distinct positions used. Call the set closed if each row has at least $\tau$ shared slots. The support of a nonzero word $v$ with $\bias_H(v)\ne0$ must be closed. Averaging the private bits of a row retains only Walsh masks contained in its shared slots.
+
+\subsection{Which bounded supports survive?}
+Each shared slot contributes at least half a unit to the loss in aggregate, since $k-1\ge k/2$ at multiplicity $k\ge2$. A closed set has $\ell\ge\tau t/2$. For fixed $t$ each equality pattern costs $O_{d,t}(n^{-\ell})$ and there are $O(m^t)$ row choices. Thus for every fixed $K$, with high probability all closed sets of size at most $K$ attain equality. Each row then shares exactly $\tau$ slots, and each shared position has multiplicity two. Within each row the conditional sign mean is the Walsh coefficient on those slots times the corresponding parity sign. All these signs cancel in pairs. Consequently
+\begin{equation}\label{eq:weight}
+ \bias_H(v)=\prod_{i\in\operatorname{supp}v}\widehat f(I_i)
+\end{equation}
+on such a set. A zero coefficient kills the term.
+
+\named{Lemma}{res:poisson} For fixed $K$ the counts of connected templates of size at most $K$ converge jointly to the independent Poisson variables of \thmlink{B}. With high probability distinct occurrences share neither rows nor seed positions.
+
+\emph{Proof.} One specified template on $t$ rows in increasing order has probability
+\[
+ \frac{(n)_{dt-\tau t/2}}{(n)_d^t}\sim n^{-\tau t/2},
+\]
+where $(n)_j$ is the falling factorial. Thus the mean tends to $c^t/t!$. In any fixed joint factorial moment the union of the prescribed rows is closed. If equality in the loss bound holds on this union, each row has a unique shared mask and a unique partner for each selected slot. Connectedness forces any two occurrences meeting in a row to coincide, excluded in a factorial moment. An extra shared position between row-disjoint occurrences also violates equality.
+
+Only disjoint tuples contribute in the limit. On $s$ rows in total their count is asymptotic to $m^s/\prod_j t_j!$ for prescribed template sizes $t_j$ in the moment. The probability of realizing the tuple without additional identifications is asymptotic to $n^{-\tau s/2}$. Every other pattern has strictly greater loss and contributes $o(1)$. This proves the joint factorial moments and the disjointness claim by the same estimate for pairs. \hfill$\square$
+
+\term{Why longer patterns matter} For $\tau\ge3$ choose one minimum mask and use it on all $t=2k$ rows. Pair its first slot to the second of the next row around a directed cycle, then for each remaining slot match the first half of the rows to the second half by an arbitrary bijection. This gives at least $(t-1)!(k!)^{\tau-2}$ connected pairings. Their total intensity over $t$ is infinite at every $c>0$. Independent Poisson counts therefore yield a positive entry almost surely. Yet all entries from bounded sizes can be absent with positive probability.
+
+\subsection{Uniform control beyond bounded supports}\label{sec:entropy}
+Here we modify the support count of~\cite[Section 8]{density}. Let $Z_a$ count all nonempty closed sets of at most $a$ rows, including those with zero Walsh weight. For fixed $a$, $\E Z_a=O_{d,a,c}(1)$ by the loss bound.
+
+\named{Lemma}{res:entropy} Set $\rho=\sqrt{\rho_0}<1$. For any fixed $\delta>0$ there is a fixed $a$ such that for any predetermined $w'=n^{o(1)}$, with high probability every $I$ of at most $w'$ rows satisfies
+\begin{align}
+ |\bias_H(v)|&\le\rho^{\wt v}\quad(\operatorname{supp}v\subseteq I),\label{eq:decay}\\
+ \#\{v:\operatorname{supp}v\subseteq I,\ \bias_H(v)\ne0\}
+ &\le2^{\delta |I|+Z_a}.\label{eq:count}
+\end{align}
+
+\emph{Proof.} For any fixed $\theta>0$ the probability of some $t\le w'$ rows having loss greater than $(\tau/2+\theta)t$ is at most
+\[
+ \sum_{1\le t\le w'}m^t2^{dt}
+ \left(\frac{dt}{n-d+1}\right)^{(\tau/2+\theta)t}
+ \le\sum_{1\le t\le w'} n^{-\theta t+o(t)}=o(1).
+\]
+Indeed we may mark the slots repeating earlier positions and expose rows in order. In a closed set all but $2\theta t$ rows then have precisely $\tau$ shared slots. Average their private bits independently, conditioning on the rest. Each contributes a factor of magnitude at most $\rho_0$, proving~\eqref{eq:decay} for $\theta<1/4$.
+
+For~\eqref{eq:count} take the union of the supports being counted. If nonempty it is closed. Let $t$ be its size. Mark rows sharing more than $\tau$ slots or touching a position of multiplicity at least three. At most $8\theta t$ rows are marked, since a position of multiplicity $k\ge3$ contributes $(k-2)/2\ge k/6$ in excess of half its shared slots. Join unmarked rows sharing a position. Every counted word is constant on each resulting component, as selecting one row requires all its shared slots. At most $8d\theta t$ components touch marked rows. Other components are closed, so there are at most $Z_a+t/a$ of them. The logarithm to base two of the count is at most $8(d+1)\theta t+Z_a+t/a$. Choose $a$ large and then $\theta$ small. \hfill$\square$
+
+\named{Lemma}{res:tail} Under \rankred\ and \weightred, for each $\eps>0$,
+\[
+ \lim_{R\to\infty}\limsup_{n\to\infty}
+ \Pr\big[\exists Q:\ \rk M>R,\ |\avg_H(Q)|\ge\eps\big]=0 .
+\]
+
+\emph{Proof.} Choose $J,w$ as in Section~\ref{sec:input}. For $r\le J$ let $\mathcal A$ be the affine Walsh support of the phase. Frequencies with $|\bias_H(v)|<2^{-J}$ cost at most $2^{r/2-J}$ in total. The rest have weight at most $w$. Choose a fixed integer $s$ and disjoint coordinate sets $I_1,\ldots,I_s$ successively. At each step project $\mathcal A$ onto the unused coordinates and choose a coordinate basis of that projection. The selected coordinates determine the projection, and number at most $r$ at each step. Put $I=\bigcup I_j$.
+
+For each restriction $v|_{I^c}=u$ occurring among the remaining frequencies choose one such $v(u)$ of minimum weight. Apply~\eqref{eq:count} to $I\cup\operatorname{supp}u$, using $w'=sJ+w$. Its fibre has at most $2^{\delta(sr+\wt u)+Z_a}$ members. With $x=2^\delta\rho<1$, their total absolute bias summed over all fibres is at most
+\[
+ 2^{\delta sr+Z_a}\sum_u x^{\wt v(u)}
+ \le 2^{\delta sr+Z_a}
+ \prod_{j=1}^s\left(\sum_u x^{s\wt(v(u)|_{I_j})}\right)^{1/s}
+ \le 2^{\delta sr+Z_a}(1+x^s)^r .
+\]
+The inequalities use disjointness, H\"older's inequality and the fact that each basis distinguishes distinct outside restrictions. Choose $s$ large and then $\delta$ small so $\kappa=2^{\delta s}(1+x^s)/\sqrt2<1$. This gives
+\[
+ |\avg_H(Q)|\le 2^{r/2-J}+2^{Z_a}\kappa^r .
+\]
+The random variable $Z_a$ is tight. First bound it outside an event of arbitrarily small probability, then increase $R$. Ranks above $J$ are covered by \rankred. \hfill$\square$
+
+\subsection{Passage to independent bits}\label{sec:pass}
+For fixed $K$ take all connected occurrences $C$ from Lemma~\ref{res:poisson} on the disjointness event. Write $\theta_C$ for the signed product in~\eqref{eq:weight}. On the output cube consider the probability law with density relative to uniform
+\begin{equation}\label{eq:surrogate}
+ \prod_C\left(1+\theta_C(-1)^{\sum_{i\in C}y_i}\right).
+\end{equation}
+Use the uniform law on the exceptional event. The indicator vectors of the row sets $C$ are independent over $\F_2$. Taking them as the first rows of an invertible linear change makes this a product measure. Flipping coordinates removes negative signs. Such affine changes preserve the test class, uniform measure, nonconstancy and polar rank.
+
+\term{Bounded rank} With high probability the Fourier means of~\eqref{eq:surrogate} and of the true law agree at every frequency of weight at most $K$. Indeed each nonzero mean comes from a union of connected components, and conversely every such union has the product mean by disjointness. Beyond $K$ the absolute means for~\eqref{eq:surrogate} are at most $\rho_0^K$. For the true law use \weightred\ and~\eqref{eq:decay} to obtain the bound $\rho^K+2^{-J}$. At rank at most $R$ the absolute difference of phase means is therefore at most
+\[
+ 2^{R/2}\big(\rho_0^K+\rho^K+2^{-J}\big).
+\]
+
+\term{Large rank under a product measure} Write $h_0=1-\rho_0^2>0$. Each bit of sign mean $\eta$ can be exposed as a constant with probability $|\eta|$, and as a fresh fair bit otherwise. The free coordinates are independent with probabilities at least $h_0$. Couple them to contain the union of two independent subsets $S,T$ of rate $h_0/2$, using independent couplings per coordinate. The principal submatrix on the free set has rank at least that of $M[S,T]$. Of $r$ fixed independent rows keep those in $S$, then choose a column basis for those rows and keep the columns in $T$. By independence the final count has law $\Bin(r,(h_0/2)^2)$. Conditioning on the fixed coordinates now bounds the absolute phase mean by
+\begin{equation}\label{eq:free}
+ [1-(1-2^{-1/2})(h_0/2)^2]^r .
+\end{equation}
+
+Together with Lemma~\ref{res:tail}, these estimates make the supremum of the phase mean differences tend to zero in probability in the iterated limit $n\to\infty$, then $K\to\infty$. More explicitly, choose $R$ for a prescribed error and exceptional probability, then $K$ for this $R$. At fixed $K$, Lemma~\ref{res:poisson} gives convergence of both optima for~\eqref{eq:surrogate} by convergence of the finite vector of integer counts. The increasing limits defining $\gap_k$ now give joint convergence, for example by testing against bounded Lipschitz functions. For products the best parity uses one largest bias.
+
+Every nonconstant quadratic on the product law takes each value with probability at least $(h_0/2)^2$. Fix all bits outside one highest-degree monomial and use the minimum atom on its one or two bits. The uniform phase approximation therefore excludes all exact relations with high probability. Finally, if all entries are small, the product gap is uniformly small. Use~\eqref{eq:free} for large rank and $2^{R/2}\max_i\eta_i$ for the phase difference at bounded rank. Absence of all templates through a sufficiently large fixed $K$ thus gives an arbitrarily small limit with positive probability. The cycle construction after Lemma~\ref{res:poisson} proves almost sure positivity when $\tau\ge3$.
+
+\section{An exact formula for weakly biased independent bits}\label{sec:product}
+We finish \thmlink{B} by proving~\eqref{eq:three} for every finite product with all sign means in $[0,1/64]$. Order the means decreasingly. The formula passes to the limit by truncation.
+
+\term{Dimension reduction} Every alternating matrix of rank $r$ has a nonsingular principal submatrix of size $r$. For example take a coordinate basis in the quotient by its radical. Write the corresponding variables as $x$ and the remaining variables as $z$. Then
+\[
+ Q(x,z)=q(x+Tz)+\ell(z),
+\]
+where $q$ has nonsingular polar matrix and $\ell$ is affine. Indeed solve for $T$ using the mixed block and the inverse of the principal submatrix. The remaining polar block is the Schur complement, zero by the rank assumption. If $\ell$ is constant, condition on all $z$. Otherwise keep one bit with nonzero coefficient in $\ell$ and condition on all other $z$. In each case the conditional uniform phase mean equals the original uniform mean, by translating $x$. Consequently the gap is bounded by the largest conditional gap on at most $r+1$ original independent bits.
+
+\term{Ranks zero and two} An affine test has gap at most $\alpha/2$. For rank two and constant $\ell$, an unbalanced test on two bits is a point or its complement. Its largest gap is bounded by $(\alpha+\beta+\alpha\beta)/4$, attained by the two most likely bit values together. For nonconstant $\ell$ the test is balanced on three bits. Any balanced test is bounded by the excess mass of the four most likely outcomes over $1/2$. To find them order the bits by their nonnegative log odds $w_i=\log((1+\eta_i)/(1-\eta_i))$. Outcomes are ordered by the sum of the $w_i$ at their unlikely positions, smallest first. In decreasing order of $w_i$, the four best either all agree on the first bit ($w_1\ge w_2+w_3$) or have at most one unlikely value. This gives a dictator or a majority, allowing ties. The majority sign on signs $X,Y,Z$ is
+\[
+ (X+Y+Z-XYZ)/2.
+\]
+It corresponds to the quadratic $xy+xz+yz$ on bits. The resulting gap is increasing in each of the three means and gives the last term of~\eqref{eq:three}.
+
+\term{Higher ranks} On $k\le r+1$ remaining bits, the phase difference is bounded by
+\[
+ 2^{-r/2}\left(\prod_{i=1}^k(1+\eta_i)-1\right)
+ \le 2^{-r/2}(1+1/64)^r\frac{r+1}{3}(\alpha+\beta+\gamma).
+\]
+For $r\ge4$ even the coefficient is largest at $r=4$, where it is below $0.444$. The majority phase difference is at least $(1-1/64^2)(\alpha+\beta+\gamma)/2$. This proves the matching upper bound. Fair padding allows the formula for fewer than three bits. \hfill$\square$
+
+\subsection{The distribution for disjoint products}
+For $P_{a,b}$ a connected template on $t$ rows has weight $2^{-bt}$. Let $M_t$ count loopless pairings of $a$ labelled slots per row and $C_t$ count connected ones. Set $M_0=1$, and take $M_t=0$ for odd $at$. For even $at$, inclusion and exclusion over forbidden within-row pairs gives
+\[
+ M_t=\sum_{j=0}^{at/2}(-1)^j(at-2j-1)!!
+ [x^j]\left(\sum_{k=0}^{\lfloor a/2\rfloor}
+ \frac{a!x^k}{(a-2k)!\,2^k k!}\right)^t,
+ \qquad (-1)!!=1.
+\]
+Splitting off the component of row one yields
+\[
+ C_t=M_t-\sum_{s=1}^{t-1}\binom{t-1}{s-1} C_s M_{t-s}.
+\]
+Thus one may draw independent counts $N_t\sim\Pois(C_t c^t/t!)$ in increasing $t$ and stop after the third entry. For $a\ge3$ this stops almost surely. For $a=4$ the number of two-row occurrences tends to $\Pois(12c^2)$. On the event $N_2\ge3$ the limiting ratio $\gap_2/\gap_1$ is $(3-u^2)/2$. This event has positive probability for every $c>0$.
+
+\section{An interval with a constant optimal gap}\label{sec:above}
+Take $P_{3,b}$, $b\ge3$. We use \rankred\ and \weightred\ for $m=O(n^2)$ in the ranges stated in Section~\ref{sec:input}. Call the unordered triple of parity positions of each row its label. This section proves \thmlink{A} and, subject to the density estimates, \thmlink{C}(iii) and \thmlink{D}.
+
+\subsection{How identifications affect the bias}
+For the $t$ rows of a nonzero frequency $v$ let $L_z$ be the loss among the $2bt$ product slots alone. If $\bias_H(v)\ne0$, no label position can be private. At a seed position used in $p$ label slots and $z$ product slots, the loss $p+z-1$ is at least $p/2+(z-1)_+$, since $z=0$ forces $p\ge2$. Thus
+\begin{equation}\label{eq:identify}
+ \ell\ge 3t/2+L_z,\qquad
+ |\bias_H(v)|\le 2^{-bt+L_z}.
+\end{equation}
+For the latter bound, before any identifications the product sum has polar rank $2bt$. Restriction to a subspace of codimension $L_z$ decreases it by at most $2L_z$, by deleting rows and columns in adapted bases. Label terms only affect the affine part.
+
+The repeat-slot count in Lemma~\ref{res:entropy}, now with $m=O(n^2)$, gives $\ell\le(2+\theta)t$ simultaneously through any predetermined subpolynomial size, with high probability. Use $\theta=1/10$ and $\sigma=2^{-b+1/2+\theta}$. By~\eqref{eq:identify} short frequencies have absolute mean at most $\sigma^t$. On an affine Walsh support of dimension $r$ select $r$ coordinates determining the word. Its weight is at least the weight on those coordinates. Using \weightred\ as before gives for $r\le J$
+\begin{equation}\label{eq:quick}
+ |\avg_H(Q)|\le 2^{r/2-J}+\big((1+\sigma)/\sqrt2\big)^r .
+\end{equation}
+The base is strictly less than one. Together with \rankred\ this excludes constant image phases of rank at least two with high probability. A nonconstant affine test also fails to be constant by \weightred\ and the short-frequency bound. This proves absence of exact relations throughout this range.
+
+\subsection{Local structure through weight three}\label{sec:light}
+In the rest of this section suppose $n^{3/2}\ll m$ and $m=O(n^2)$. With high probability for every set of $t$ rows through any fixed cutoff $w_0\ge 12$ we have $\ell\le2t$, by the union bound $O_{d,t}(m^t n^{-2t-1})$. When $m=o(n^2)$ even equality is excluded. We work on this event. Call a set \emph{tight} if its loss is $2t$. Two disjoint tight sets with union within the cutoff cannot share a seed position. By~\eqref{eq:identify},
+\begin{equation}\label{eq:sharp}
+ |\bias_H(v)|/u\le 2^{\lfloor t/2\rfloor-b(t-2)}
+ \qquad(2\le t\le w_0).
+\end{equation}
+All single outputs are balanced. For $t=3$ the bound is at most $1/4$. For $t\ge4$ it is at most $1/16$.
+
+\term{Three types of pairs} A word of weight two with nonzero mean must have at least two common label positions. Indeed if $k$ label positions agree, at least $6-k$ repeats are needed to cover all label slots. The complete list is as follows.
+\begin{enumerate}
+\item An ordinary pair has identical labels and no other overlap. Its mean is $u$.
+\item An enhanced pair has identical labels and one additional coincidence between product slots. This is a tight pair. The two products $xy,xz$ contribute $x(y+z)$ of sign mean $1/2$ in place of $1/4$, giving $2u$. Write $E_n$ for the number of enhanced pairs.
+\item A pair with two common label positions has each remaining label position in a product of the opposite row. Call it a shifted pair. It is tight, and after label cancellation it has two disjoint terms of the form $xy+x$ and all remaining products unchanged. Its mean is $u$. In each shifted term call $y$ the mate of $x$.
+\end{enumerate}
+There are no other cases because the lists are injective and at most four repeats are possible.
+
+\term{Intersecting supports} Call a word light if its mean is nonzero and its weight is two or three. Group light words into components by intersection of their row sets. Starting from a support of size $t$ costs at least $2t-1$ repeats. Adding an intersecting support with $k$ new rows, $k=1,2$, adds at least $2k+1$ repeats. For one new row all three of its label positions must meet old positions. For two new rows the support includes one old row. Its three label positions must be hit by the new rows, and the six new label slots must all participate in repetitions. A class of $j$ new slots meeting the old row costs $j\ge(j+1)/2$ repeats, and a class avoiding it with $j\ge2$ costs $j-1\ge j/2$. This gives at least $\lceil9/2\rceil$ new repeats.
+
+Hence from \emph{any} starting support there is at most one enlargement of its row union. This applies to an arbitrarily large component by stopping at the first prohibited enlargement. Components use at most five rows, or four if they contain a pair. A tight pair is isolated. Two intersecting light pairs must be ordinary and force a tight triple of identical labels with no additional coincidence. Its only light words are the three pairs, since summing all three rows leaves private product slots and an uncancelled label. Call this a label triple.
+
+\term{Counting in a Walsh support} Give light pairs weight one, including enhanced ones for the moment, and light triples weight $1/4$. In an affine $r$-space $\mathcal A$ the total weight is at most $3r/2$ if $0\in\mathcal A$ and at most $r+1$ otherwise. To prove this let $d_i$ be the dimension of the linear span of the light words of component $i$ in $\mathcal A$. The spans add directly. A label triple contributes at most $d_i$ except when all three words occur, giving three for $d_i=2$ and forcing $0\in\mathcal A$.
+
+Every other component contributes at most $d_i$. With no pair there are at most ten triples on five rows, and also at most $2^{d_i}-1$ nonzero words. With a pair there are at most four triples and at most two disjoint pairs. If both pairs occur and a triple is present in $\mathcal A$, their span has dimension at least three by parity of the weights. With only one pair and a triple the dimension is at least two. This proves the bounds. For a linear four-space the bound improves to five unless there are two complete label triples. Enhanced pairs carry one extra unit each. Their number in $\mathcal A$ is at most $\min(E_n,\dim\operatorname{span}\mathcal A)$ by disjointness.
+
+\subsection{Why a majority is optimal}\label{sec:optimal}
+Put $s=\min(E_n,3)$. With high probability one can choose $s$ enhanced pairs and $3-s$ ordinary pairs, all disjoint in seed positions. Indeed the enhanced pairs are disjoint and $E_n$ is tight in probability by its bounded first moment. There are arbitrarily many mutually disjoint ordinary pairs with high probability. For any fixed number split the rows into that many batches. In each, label matches have diverging expectation and pairwise independent indicators. Choose one match uniformly per successful batch using labels only. By symmetry their labels are independent uniform triples and the product positions retain their conditional uniform laws. Extra overlaps thus have probability $O(1/n)$ for this fixed number. Taking more candidates than the bounded number of positions to avoid gives the assertion.
+
+The chosen output sums are independent with means $2u$ or $u$. In units of $u$ their majority has phase difference
+\begin{equation}\label{eq:target}
+ H_s=(3+s-2^s u^2)/2 .
+\end{equation}
+We show that the optimum can be attained by a majority of three light pairs with exactly $s$ enhanced pairs. They need no longer be disjoint.
+
+\term{Rank and weight cutoffs} Choose $\eps<u/32$ for \rankred. For $r>J$ the phase difference is at most $\eps+2^{-J/2}$. By~\eqref{eq:quick} there is a fixed $R\ge24$ such that for $R<r\le J$ it is below $u/2$ for all large $n$. Choose $w_0\ge12$ so large that $2^{R/2}\sigma^{w_0}<2^{-15}u$. At ranks up to $R$ frequencies of weight greater than $w_0$ cost less than $2^{-14}u$ in total using \weightred. The zero frequency cancels from the difference. This proves $D_1=(1+\mathbf1_{\{E_n>0\}})u/2$. The affine phase bound is strictly below $uH_s$.
+
+\term{Ranks at least four} Project the affine Walsh support to $r$ determining coordinates. For a projection of weight $k$ use the bound in~\eqref{eq:sharp} for all words of weights four through $w_0$, in the form
+\[
+ f_*(k)=2^{\lfloor t/2\rfloor-3(t-2)},\qquad
+ t=\max(k,4),\qquad X_r=\sum_{k=0}^r\binom rk f_*(k).
+\]
+Write $l=1$ for a linear Walsh support and $l=0$ otherwise. Put $d'=r+1-l$ and let $A_{r,l}$ be $r+1$ for $l=0$, $3r/2$ for $l=1$, improved to five for $r=4,l=1$ outside the two-triple case. The baseline $X_r$ charges $1/16$ for every light word, and for zero when present. Replacing these charges by the light bounds above and removing zero gives a normalized phase bound. For $4\le r\le22$ outside that exceptional case it satisfies
+\begin{equation}\label{eq:ranktest}
+ 2^{-r/2}\left[X_r-\frac l{16}+\frac{15}{16} A_{r,l}
+  +\begin{cases}\min(s,d')&s<3,\\ d'&s=3\end{cases}\right]+2^{-14}< H_s .
+\end{equation}
+The factor $15/16$ suffices for triples too, since $1/4-1/16\le(15/16)/4$. The 80 rational inequalities use $u\le1/64$. Their smallest margin at $u=1/64$ is $25/16384$, attained at $r=6,l=1,s=0$. For $24\le r\le R$ the projection bound $64((1+2^{-5/2})/\sqrt2)^r<1$ follows directly from~\eqref{eq:sharp}. The tail allowance is again $2^{-14}$.
+
+If a linear four-space contains two complete label triples it is exactly the direct sum of their two planes. The two tight triples are disjoint on the seed. The 15 nonzero frequencies have six means $u$ and nine means $u^2$. If the first six Fourier signs are not all equal the phase difference is at most $(4u+9u^2)/4$. Otherwise orient them positively. The sum of all 16 signs is $\pm4$ by evaluation at the origin. Thus the remaining nine nonzero-frequency signs sum to at most $-1$, giving at most $(6u-u^2)/4<uH_0$.
+
+\term{Rank two} The Walsh support is a plane of four points. At most three can be light pairs, since the only dependence among at most four distinct pair words is a label triple and the four points sum to zero. If at most two are light pairs the phase difference in units of $u$ is at most $(2+\min(s,2)+2/4)/2<H_s$. For three pair words $v_1,v_2,v_3$ let $v=v_1+v_2+v_3$ and $\Delta(v)=\bias_H(v)-\mathbf1_{\{v=0\}}$. The fourth frequency is $v$, and $|\Delta(v)|\le u/16$ by its even weight and the pair structure. The four Fourier signs have product $-1$ by evaluation at the origin. Hence the best orientation assigns the sole minus sign to $v$, up to complementation. This is precisely majority on the three parities, including when $v=0$. Using fewer than $s$ enhanced pairs cannot match~\eqref{eq:target}. Consequently with high probability
+\begin{equation}\label{eq:exact}
+ D_2=\big((3+s)u-\min\Delta(v)\big)/4,
+\end{equation}
+where the minimum ranges over triples of distinct light pairs with $s$ enhanced ones.
+
+\subsection{The sign of the correction}\label{sec:sign}
+Three configurations can make $\Delta(v)$ vanish. Write $L_n$ for the number of label triples. Write $T_n$ for the number of unordered triples of row-disjoint ordinary pairs with one product from each forming a triangle of seed positions. Write $B_n$ for the number of shifted pairs with an ordinary pair on other rows using a mate of a shifted term as a product position. These definitions concern a bounded number of rows. The loss bound forces all unspecified positions in each of these configurations to be distinct, apart from the required label matches.
+
+\named{Lemma}{res:correction} With high probability the minimum in~\eqref{eq:exact} is zero if $s=0$ and $B_n+L_n+T_n>0$, or if $s=1$ and $B_n>0$. In every other case it is $2^s u^3$.
+
+\emph{Proof.} First consider attainability. The disjoint choice giving~\eqref{eq:target} has correction $2^su^3$. All three pairs in a label triple give $v=0$. A product triangle has sign mean zero, since $xy+xz+yz$ is balanced. For a shifted term $xy+x$, averaging $x$ requires $y=1$. An ordinary product $yz$ with fresh $z$ requires $y=0$ after averaging $z$. A shifted pair and its indicated ordinary pair thus give zero joint mean. These four rows are tight. They can be supplemented by a disjoint ordinary pair, or by an enhanced pair if $s=1$. Indeed the first two pairs are isolated from any enhanced pair in row indices, and disjoint tight sets cannot share positions. The supply of disjoint ordinary pairs established above suffices to avoid any fixed number of positions.
+
+For the converse, if two selected pairs share a row they lie in a tight label triple. Choosing its third pair gives zero correction as stated. Otherwise the two sums reduce to the remaining ordinary pair of that triple. The outside pair is either tight and seed-disjoint from the triple, or ordinary with at most one position in common with it. In the first case independence gives $2^su^2$. In the second the pure products after cancellation form a bipartite graph with at most $4b$ edges, giving mean at least $u^2$. We use here that a bipartite product sum $x\tr A y$ has sign mean $2^{-\rk A}$.
+
+It remains to consider three row-disjoint pairs. Regard each pair as one group and charge one unit for each further identification between groups. In a connected collection of $k$ groups the charge is at least $k-1$, while the loss bound on its $2k$ rows permits at most $k$ minus the number of tight groups. A seed position shared across $j$ groups costs $j-1$ units. Thus a connected collection containing a tight group has just one such group. Starting with this group, add adjacent groups one at a time. Each must share exactly one position with the preceding union. Different collections have disjoint seed positions.
+
+\term{Only ordinary groups} At most three further identifications are possible. Starting from a matching, an odd cycle requires at least three, with equality only for a triangle. Its products must lie in three different groups because products within one ordinary group are disjoint. This is precisely the event counted by $T_n$ on these groups. Otherwise the graph is bipartite, so its mean is at least $u^k$ for $k$ groups, including if parallel edges cancel.
+
+\term{One tight group} Begin with that group. Every subsequently attached ordinary group cancels its labels and contributes $2b$ pure products. The products outside the initial group form forests, each component meeting it in at most one seed position. This follows inductively since each new group meets the preceding union at only one position. For a component with $e$ product edges meeting a root variable $x$, averaging all its other variables gives a factor at least $2^{-e}$ times either $1$ or $2\mathbf1_{\{x=0\}}$. More precisely the factor has one of these two forms times its unconditional mean. To see this, in a bipartite representation first average the side opposite $x$. What remains is membership in a linear kernel. Projecting that kernel to $x$ gives either both values or just zero. Its normalized size is at least $2^{-e}$. Components not meeting the root contribute at least $2^{-e}$.
+
+Combine the resulting pins to zero, noting that repeated pins introduce a factor at least one after normalization. On an enhanced group, pinning any variables of its bipartite product graph to zero cannot increase its matrix rank. The contribution from this group is at least $2u$. On a shifted group each term $xy+x$ has mean $1/2$ before pinning. After pinning it has mean zero if only $y$ is pinned and mean one if $x$ is pinned. Hence the total is always nonnegative. It is at least $u$ unless a mate is incident to an ordinary product, the event counted by $B_n$. In particular such an exception needs the shifted pair and at least one ordinary pair, leaving room for at most one enhanced pair. Multiplication over collections proves the lemma. \hfill$\square$
+
+For $m=o(n^2)$ none of these tight configurations, enhanced pairs included, can occur with high probability. Equations~\eqref{eq:exact} and Lemma~\ref{res:correction} give the exact value in \thmlink{A}. In this case the sign argument reduces to the useful bound
+\begin{equation}\label{eq:triple}
+ \bias_H(v)\ge u^3
+\end{equation}
+on the sum of three ordinary pair words. Their six rows use nine repeats for the labels, leaving at most two product identifications. \hfill$\square$
+
+\subsection{Joint counts at the second scale}\label{sec:marks}
+Take $m\sim cn^2$. We show that $(E_n,B_n,L_n,T_n)$ converges to the vector in \thmlink{D}. First count the shifted pairs without imposing a further hit at a mate. For each of the four unmarked types the following table gives the limiting mean. The middle column counts internal equality choices for a fixed choice of the rows, with a prescribed division into three unordered pairs in the last line.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Type & Choices & Limiting mean\\
+\midrule
+Enhanced pair & $3!(2b)^2$ & $12b^2c^2$\\
+Shifted pair & $\binom32^2\,2!(2b)^2$ & $36b^2c^2$\\
+Label triple & $(3!)^2$ & $6c^3$\\
+Product triangle & $(3!)^3(2b)^3\,2^3$ & $288b^3c^6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A pattern on $t$ rows has probability asymptotic to $n^{-2t}$ for each internal choice. Divide by $2!$ for the first two types, by $3!$ for the third and by $(2!)^3 3!$ for the last when choosing the rows from ordered lists. In a triangle choose one of the $2b$ products in each pair and assign its two endpoints to the other two pairs. The loss bound precludes additional coincidences in each counted pattern with high probability. For moment calculations count only the exact indicated patterns throughout.
+
+Every proper nonempty subset of rows of one pattern has loss strictly less than twice its size. For the triangle, a subset with $j$ full pairs gets $3j$ repeats from labels. A subset meeting at most two pairs adds at most one product repeat, and none if it meets only one pair. If the subset meets all three pairs, at most three product repeats are added, and for $j=0,1,2$ this gives less than $2(3+j)$. The smaller types are immediate. Distinct patterns on exactly the same rows cannot have identical equalities, since these determine the type and, for the triangle, the paired rows and products.
+
+It follows that distinct overlapping occurrences cost excess loss. Indeed adjoining a pattern of $t$ rows meeting the current union on $a$ rows, $0<a<t$, adds at least $2t$ minus the loss internal to those $a$ rows, strictly more than $2(t-a)$. In any tuple with overlapping occurrences start with two such occurrences, the smaller one first. Further additions cannot remove the excess. For row-disjoint patterns, extra seed intersections also cost excess. The factorial moment argument of Lemma~\ref{res:poisson} therefore gives independent Poisson limits for the unmarked counts.
+
+\term{Imposing the additional hit} In a fixed factorial moment condition on exact, mutually disjoint occurrences of these unmarked patterns and their seed positions. For each specified shifted pair its two mates are now fixed. On the outside rows count ordinary pairs with a product slot at one of these two positions. A given pair does so with probability asymptotic to $3!\,(4b)\,2\,n^{-4}$. The counts for the different shifted pairs converge jointly to independent Poisson variables of mean $24bc^2$.
+
+Indeed in their factorial moments an isolated required pair costs four powers of $n^{-1}$. A connected set of $j\ge3$ rows linked by such matches costs at least $4+3(j-2)>2j$ powers, by following a spanning tree and matching each new label. The same row pair hitting two distinct mate sets costs at least five powers. Disjoint pairs use independent outside rows. A pair with one row in the prescribed occurrences contributes $O(mn^{-3})=o(1)$ in expectation, and none entirely inside them can give the required hit. These estimates are uniform for the fixed disjoint occurrences. Thus imposing a hit for each specified shifted pair multiplies the factorial moments by one factor $1-e^{-24bc^2}$ per such pair. Overlapping unmarked patterns still contribute $o(1)$. This proves the claimed joint law. Lemma~\ref{res:correction} and~\eqref{eq:exact} now give \thmlink{D}. \hfill$\square$
+
+\section{Simultaneous responses for disjoint products}\label{sec:joint}
+We prove the rank and support estimates still used in \thmlink{C}. We first describe the local constraints and their probabilities on an independent tree. Section~\ref{sec:host} justifies their use for the finite host, including the choice of columns after exposure.
+
+\subsection{The coefficient identity}
+Use $D=2$, $b=3,4$ and $r=b-1$ in this section only. A block is an unordered pair of seed positions forming a product in a row, or a candidate pair for such a product. Work outside a set $S$ of pinned positions. Let $U$ be the row-by-block incidence matrix of the products avoiding $S$, with column $u_A$ at block $A$. A row using $A$ is an owner. For a symmetric matrix $M'$ on the rows set
+\[
+ W=M'U,\qquad K=U\tr M'U .
+\]
+The necessary quartic coefficient identity from~\cite[equation (5)]{density} is
+\begin{equation}\label{eq:zero}
+ \sum_{\{E,F\}:E\sqcup F=Y}K_{EF}=0
+ \qquad(Y\subseteq[n]\setminus S,\ |Y|=4).
+\end{equation}
+The three summands correspond to the three unordered partitions into pairs. A direct query at $A$ with target $B$ asks for a fresh owner $i$ with $W_{iB}=1$. There may also be a previously known owner at $A$, which is excluded from this query. The target $B$ uses old positions and differs from $A$. The two blocks may initially intersect.
+
+Suppose a responding row has only the positions in $A$ old. For each of its $r$ other products $C$ either another owner responds in column $B$, or $K_{CB}=1$. In the second case one of the two cross partitions of $C\cup B$ must have $K_{EF}=1$. Such a cross partition generates a \emph{pair query}, with no previously known owner on either side. Its two sides require responses to each other. Using just these separate queries gives~\eqref{eq:old}.
+
+\term{Additional constraint} Suppose $B_1,\ldots,B_k$ are distinct disjoint blocks all with column $\unit_h$ for the same row $h$. Then every response to one is a response to all, because $W_{iB_j}=M'_{ih}$. If there is no other responding owner at $C$, all $k$ entries $K_{CB_j}$ are one, each requiring a cross partition. This observation applies to a pair query when a side has one owner and that row has other products for which it is also the only owner. We call such products private. For $k=1$ the ordinary rule also applies to an arbitrary target column.
+
+\subsection{Two kinds of probability}
+On the comparison tree give every new block an independent $\Pois(\lambda)$ number of fresh owners. Set $q=e^{-\lambda}$. Let $p_{k,j}$ be the probability of passing the direct query with $k$ targets and $j$ further levels of constraints. Let $z_j$ be the probability of passing a pair query. Passing is a necessary local test based only on the lists. We never infer that values of $M'$ consistent with all the passes exist. At depth zero require at least one fresh owner on each queried side, giving
+\[
+ p_{k,0}=1-q\quad(1\le k\le b),\qquad z_0=(1-q)^2 .
+\]
+For a single update suppress $j$ and write primes for $j+1$. Put
+\begin{align}
+ R&=1-(1-z)^2,\qquad A_k=p_k+(1-p_k)R^k,\label{eq:rk}\\
+ B_k&=p_k+(1-p_k-q)R^k,\qquad
+ p'_k=1-e^{-\lambda A_k^r},\qquad G_k=p'_k-\lambda q A_k^r .\label{eq:gk}
+\end{align}
+Here $R$ allows either cross partition. For each other product of a candidate owner a direct success suffices, and otherwise $k$ cross successes are required. This gives $A_k$. The case of no further owner contributes $qR^k$. Removing it gives $B_k$, the probability of passing and being nonprivate. The $r$ products require independent passes in the tree. Poisson thinning gives $p'_k$. Subtracting the singleton contribution gives $G_k$, success with at least two fresh owners at the queried block.
+
+\subsection{Updating a pair query}
+Both root hit lists are exposed first. For a singleton side expose the counts at all its other products to determine its private blocks. For $0\le t,u\le r$ define
+\[
+ h_{t,u}=\binom rt q^t B_{1+u}^{\,r-t}.
+\]
+It counts the probability of $t$ private blocks among the $r$ other products and successful nonprivate blocks with $1+u$ targets. The cross requirements of the private blocks are still to be imposed. The update is
+\begin{equation}\label{eq:z}
+ z'=G_1^2+
+ 2\lambda q\sum_{t=0}^r h_{t,0}R^t G_{1+t}
+ +(\lambda q)^2\sum_{t,u=0}^r h_{t,u}h_{u,t}R^{t+u+tu}.
+\end{equation}
+We justify the terms separately. An empty side always fails.
+
+\term{Both sides have several owners} If $K_{EF}=1$ then some owner of $E$ responds to $F$ and conversely. Use only these two ordinary requirements. The contribution is $G_1^2$.
+
+\term{Exactly one singleton} Say $F$ has sole owner $h$, with $t$ additional private products. To have $K_{EF}=1$ we need $W_{hE}=1$. Each private product of $h$ other than $F$ must succeed via a cross partition with $E$. Each nonprivate one is tested with the ordinary target $E$. These factors give $h_{t,0}R^t$. On the multiple side a responding owner of $E$ must respond to all $1+t$ private columns of $h$, including $F$. This gives $G_{1+t}$. The factor $2\lambda q$ accounts for the two choices of side and the singleton probability.
+
+\term{Both sides are singletons} Let $i,h$ be the sole owners of $E,F$ respectively, with $t,u$ additional private products. We need $M'_{ih}=1$. Every private block of $i$ paired with any private block of $h$ then has entry one. Other than $\{E,F\}$ itself these are
+\[
+ (1+t)(1+u)-1=t+u+tu
+\]
+distinct cross requirements. Count each once, including a pair of two additional private blocks. On the nonprivate products of $i$ use $1+u$ targets, and on those of $h$ use $1+t$. This gives the last term of~\eqref{eq:z}. The count at a nonprivate block is used once, with its pass probability included jointly in $B_k$. No independent repeat of that count is taken.
+
+\term{Bounds for the iteration} Inductively $0\le p_k\le p_1\le1-q$ and $z\le p_1^2$. Indeed $A_k\le A_1$ and $B_k\le B_1$, using $1-p_k-q\ge0$. Also $G_k\le G_1$ since $y\mapsto1-e^{-y}-qy$ increases on $[0,\lambda]$. Replacing $B_k,G_k$ by $B_1,G_1$ and $R^{t+u+tu}$ by $R^{t+u}$ bounds~\eqref{eq:z} by
+\[
+ [G_1+\lambda q(B_1+qR)^r]^2=(p'_1)^2 .
+\]
+Thus $p'_1\le\lambda(p_1+2p_1^2)^r\le2p_1^2$ once $p_1\le10^{-3}$ and $\lambda<1.7$. From this point the decay is at least doubly exponential.
+
+\subsection{Rational certificates}\label{sec:cert}
+The following are upper bounds for the iterates, with $S_0=10^{14}$. Both choices of $\lambda$ strictly exceed $2b\minus$.
+\begin{center}
+\begin{tabular}{@{}ccccrr@{}}
+\toprule
+$b$ & $2b\minus$ & $\lambda$ & $j$ & $S_0p_{1,j}$ at most & $S_0z_j$ at most\\
+\midrule
+3 & $1.382226$ & $1.382227$ & 7463 & $11559742174$ & $1330520$\\
+4 & $1.622800$ & $1.622801$ & 3624 & $2624862$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For reproducibility let $T_s(y)=\sum_{k=1}^s(-1)^{k-1}y^k/k!$. Taylor's theorem on $y\ge0$ gives a lower bound for $1-e^{-y}$ at even $s$ and an upper bound at odd $s$. Use $1-T_{25}(\lambda)$ rounded down and $1-T_{24}(\lambda)$ rounded up to bound $q$ by $q_-,q_+$. Round all other upper bounds upwards to multiples of $1/S_0$.
+
+Start at $1-q_-$ and its rounded square. In~\eqref{eq:rk} round $R$ and its successive powers upwards. Bound $A_k,B_k$ by substituting the upper bounds for $p_k,R^k$ and $q_-$ for the subtracted $q$, then rounding up. This is valid because the bound for $p_k$ is capped at $1-q_-$. At $y=\lambda A_k^r$ using the rounded $A_k$, bound $p'_k,G_k$ by $T_{19}(y)$ and $T_{19}(y)-q_-y$, rounded up. For $G_k$ first increase the argument of the true function on $[0,\lambda]$, then apply the polynomial bound. Cap $p'_k$ as above. Use $q_+$ in the positive factors of~\eqref{eq:z}. Round $h_{t,u}$ and each of the three contributions upwards and cap the result by the rounded square of the upper bound for $p'_1$. All operations in \texttt{joint\_check.py} use integers or fractions. The table certifies entry into the contracting interval. It does not locate a sharp threshold.
+
+\section{Transferring the iteration to the finite host}\label{sec:host}
+Here $b\in\{3,4\}$, $D=2$, and $\lambda$ is the corresponding certified value. We show precisely how to use the reduction of~\cite{density}. Pad the host with independent rows to
+\[
+ m'=\lfloor\lambda n^2/(2b)\rfloor .
+\]
+This is possible eventually since $\lambda>2b\minus$. Both \rankred\ and \weightred\ pass to every prefix by padding tests and frequencies with zeros. Working at this specified length permits coupling to a Poisson law of the specified mean. In particular we need no monotonicity of the rule deciding whether an owner is unique.
+
+\subsection{The estimates used from the earlier reduction}
+For clarity we describe the dependence on the density parameter at each step. Put $L=\lceil\log n\rceil$.
+\begin{enumerate}
+\item In~\cite[Lemma 3.2 and Section 4]{density} take a strict Poisson upper mean $\bar\lambda\in(\lambda,1.7)$ for the cost of representing a row coordinate. That proof needs $\bar\lambda<b-1$ and decay from $x_0=1$ of $x_{k+1}=(1-e^{-\bar\lambda x_k})^{b-1}$. The latter follows from
+\[
+ 2(1-e^{-x})^2\le x\quad(x\ge0),
+\]
+since the derivative of the difference on moving the left side to the right is $(1-2e^{-x})^2$. Thus $x_{k+1}\le\bar\lambda x_k/2$, and the bound $x_{k+1}\le(\bar\lambda x_k)^{b-1}$ gives the required tail. This replaces the comparison there with~\eqref{eq:old}. The exponential moment estimate uses $\bar\lambda<b-1$.
+\item Consequently there is $k_0=o(\log n)$ such that for any predetermined pin budget $s=n^{o(1)}$, uniformly for $|S|\le s$, all but subpolynomially many rows have vectors $z_i$ of weight at most $k_0$ with $Uz_i=\unit_i$. The sum of their weights over nonexceptional owners of any one block is at most $k_0$. As in~\cite[Sections 2--3]{density}, for every fixed positive absolute phase threshold the polar matrix differs by bounded rank from a symmetric $M'$ satisfying~\eqref{eq:zero} after at most a predetermined subpolynomial number of pins. Those steps use the representations and $m'=O(n^2)$.
+\item The local bound~\cite[Lemma 5.3]{density} applies for $b\ge3$ disjoint products. For a subpolynomial row cutoff it bounds the number of indices in the off-diagonal part of a symmetric form on independent rows obeying the quartic identity there. Its bound is chosen independently of that cutoff. Together with the representations it gives the forced extensions of~\cite[Section 6.1]{density}, recalled below. Only the probability estimate of Sections 6.2--6.3 there needs the new response rule.
+\end{enumerate}
+All assertions about the host in this list hold on events of probability tending to one. The list specifies the use of earlier proofs at the padded density, where convergence of the older response iteration is unavailable.
+
+\subsection{Distinct queries and private columns}
+At any step there are exposed rows and old positions, including all pins, all exposed row positions and any prescribed target positions. Every owner of every previously queried block has been exposed. Querying a new block reveals all its fresh owners and their positions, updating the old set after each row. Count an encounter with an old position outside the queried block as a fault. A fault ends this step with a possible continuation. In the absence of a fault every additional product in a hit row consists of fresh positions. Expose both sides of a pair query before expanding any of its children.
+
+We check that the independent counts used in~\eqref{eq:rk}--\eqref{eq:z} are assigned to distinct new queries until a fault. A direct child uses an additional product $C$ of its parent. A cross query uses one endpoint of $C$ and one of a specified target. Each such pair differs from the products of the creating row by disjointness. For a fixed $C$ and target the two partitions use four distinct cross blocks. Distinct targets for one response are disjoint, as are the additional products of a row. At a pair query with two singleton owners the extra cross demands between their private products are issued once per unordered pair, with the original root pair omitted. Crosses between a private and a nonprivate product are issued only from the nonprivate side. These rules also separate the multiple side's additional products from the crosses between the singleton's private products and the multiple root.
+
+More explicitly, a new product introduces two vertices at its first exposure. Every cross involving this product uses a vertex of it and a vertex of a specified partner. The only possible duplicate at that level would come from the same two products in reverse order, excluded by the preceding rule. For products exposed at different times charge a cross to the later product. Earlier queries cannot have used its new vertex. Pending queries are included in this reasoning, since a later hit row could contain any other pending block only by meeting an extra old position. The creating row supplies the known contribution to a direct child and cannot supply its cross blocks. In the initial query even a target intersecting the queried block causes no problem, as every additional product is disjoint from both. Thus outside faults, an empty fresh hit list at an additional product certifies that its creator is the unique owner. When deciding private status first read only the required hit counts, and expand the descendants using these same lists. This implements the joint probabilities $B_k$ without further conditioning on $M'$.
+
+\subsection{Poisson coupling for adaptive histories}
+A step explores through $j=\lceil C\log L\rceil$ levels with counts capped at $L^2$. For fixed $C$ its size is bounded by $w_*=\exp(O((\log L)^2))=n^{o(1)}$ because each owner creates only a bounded number of potential child blocks. The probability of any block in the host violating the cap tends to zero by the binomial tail and a union bound over $\binom n2$ blocks. We count histories respecting the cap and exclude that global failure separately.
+
+Given a history obtained by these exposures, unseen rows are independent conditional on avoiding the previously queried blocks. A particular fresh block has unconditioned hit probability $b/\binom n2$. Two distinct specified blocks have simultaneous hit probability $O_b(n^{-4})$, zero if they intersect. After $n^{o(1)}$ queries the conditional hit probability for a new block is
+\[
+ p=\frac b{\binom n2}+O(n^{-4+o(1)}).
+\]
+With $N=m'-n^{o(1)}$ unseen rows, $Np=\lambda+O(n^{-1+o(1)})$. Couple the binomial count to a fresh $\Pois(\lambda)$ variable with failure probability $O(Np^2+|Np-\lambda|)=n^{-1+o(1)}$. This follows by coupling each Bernoulli to a Poisson of its mean and adding the difference in means. Given a hit, the chance of any additional old position is $n^{-1+o(1)}$, by uniform sampling of the remaining slots. Avoidance of old queries changes this bound by a factor $1+o(1)$.
+
+These bounds are uniform over admissible histories. Use fresh independent randomness for the ideal counts and union bound the coupling errors and faults through $w_*$ exposures. On success every genuine extension passes the ideal direct query. By Section~\ref{sec:cert} and the quadratic decay, $C$ can be chosen so that the ideal success probability is below $n^{-3}$ for large $n$. Thus each prescribed step capable of supporting a genuine extension costs at most $n^{-1+o(1)}$, including faults. This argument compares probabilities of the branching events and makes no independence assumption on the entries of $W$.
+
+\subsection{Excluding large disjoint minors}
+Here are the details of the union bound to ensure uniformity over adaptive tests. Choose a deterministic $B=n^{o(1)}$ bounding $s+L$, the number of exceptional rows and the local off-diagonal bound. Put $r_0=10B$, $T=30(k_0+1)r_0$, rounding up, and take the row cutoff larger than $r_0+Tw_*$. A disjoint minor of rank at least $r_0+B$ leaves a nonsingular $r_0$-minor on disjoint lists $I,J$ after dropping exceptional columns. Start with exposed rows $I$ and the unpinned positions in those rows and the guessed supports of $z_j$, $j\in J$. Enlarge the exposed rows and positions after each step.
+
+As proved in~\cite[Section 6.1]{density}, before every step there must be an unexposed row $i$ owning a block $A$ inside the old unpinned positions, with $W_{iB'}=1$ for some other block $B'$ on those positions. For the argument, denote the exposed row set by $R_0$, and restrict $U,W$ to it and the old unpinned blocks, giving $U_0,W_0$. If no extension exists then $U_0\tr W_0$ agrees with $K$ off the diagonal there. It is symmetric, annihilates $\ker U_0$ and factors as $U_0\tr C_0U_0$ for a symmetric $C_0$ on a row basis, extended by zeros. The factorization follows by descending the bilinear form through the basis rows. All products of the exposed rows avoiding pins lie in the old positions. Hence the local quartic bound applies to $C_0$. The columns of $W_0-C_0U_0$ lie in $\ker U_0\tr$ of dimension at most $B$, since every row dependence is supported on exceptional rows. Multiplication by the guessed representations of $J$ recovers $M'[I,J]$ on rows $I$, up to this rank-$B$ error from $C_0[I,J]$ with zero extension. Disjointness removes the diagonal and gives rank at most $2B$, a contradiction.
+
+Such an $A$ was never queried. With $v_*=n^{o(1)}$ bounding all seen positions, there are at most $v_*^4$ choices of the two blocks at each step. Guess pins, row indices and representations before exposing any rows. The probability of a supporting sequence on capped histories is at most
+\[
+ (s+1)n^s(m')^{2r_0}(n^2+1)^{k_0 r_0}
+ \left[v_*^4 n^{-1+o(1)}\right]^T=o(1).
+\]
+The conditional bounds used here never condition on a guess being correct. The guesses serve solely to specify the search. Even after a fault all revealed rows are recorded and every started query is completed before a new step begins.
+
+All disjoint minors therefore have subpolynomial rank. Bordering a largest nonsingular disjoint minor expresses $M'$ as a diagonal plus a matrix of subpolynomial rank, as in~\cite[Section 6.3]{density}. Section 7 of that work now gives \weightred\ and \rankred\ by bounding the unary phases on this host. This completes the third range in Section~\ref{sec:input}.
+
+For $\tau>4$ at $m=O(n^2)$, the loss count with $\ell\ge\tau t/2$ excludes every closed support through size $w=n^{o(1)}$ with high probability. Thus at $r\le J$ all nonzero frequencies together cost at most $2^{r/2-J}$ by \weightred. At $r>J$ use \rankred\ and the uniform rank bound. Sending the fixed phase threshold to zero proves \thmlink{C}(i). Part (ii) follows from \thmlink{B}, and Section~\ref{sec:above} proves part (iii) and \thmlink{D} under the estimates just established. \hfill$\square$
+
+\section{Scope and reproducibility}
+Theorems~\hyperref[thm:A]{A} and~\hyperref[thm:B]{B} distinguish failure of quadratic fooling from the existence of exact relations. In these examples linear tests already detect a discrepancy. Whether quadratic tests alone can have a nonvanishing gap in a regime with $D_1\to0$ and no exact relation is a separate question. For $P_{5,3}$ and $P_{5,4}$, even the sharp constant for the convergence of $D_2$ remains undetermined. Survival of the comparison process would only satisfy necessary local conditions. It would not by itself construct a test.
+
+The accompanying \texttt{joint\_check.py} reproduces the certificates in Section~\ref{sec:cert} and the inequalities in~\eqref{eq:ranktest}. It checks the pairing counts against direct enumeration on 21 sizes, evaluates 133\,440 polynomials up to complementation over eleven finite product laws and tests the sign bound in~\eqref{eq:triple} on 213 equality patterns. For that check at most four original products can participate in two identifications. It also evaluates the sign means for 123\,814 reduced configurations of three row-disjoint pairs in Lemma~\ref{res:correction}. This check retains up to three ordinary products per ordinary pair and the distinguished products plus two others per tight pair. The finite computations do not verify the probabilistic reductions.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\small
+
+\bibitem{app} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016.
+ECCC TR15-027, revision 1, Sections 2 and 4.2, Question 4.11.
+
+\bibitem{abr} B.~Applebaum, A.~Bogdanov and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2011/126/download/}{A dichotomy for local small-bias generators}.
+\emph{TCC}, 2012. ECCC TR11-126, Theorems 1.1 and 1.2.
+
+\bibitem{al} B.~Applebaum and S.~Lovett.
+\href{https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/}{Algebraic attacks against random local functions and their countermeasures}.
+\emph{SIAM Journal on Computing} 47, 52--79, 2018. ECCC TR15-172, revision 1.
+
+\bibitem{bkr} A.~Bogdanov, P.~K.~Kothari and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2023/098/download/}{Public-key encryption, local pseudorandom generators, and the low-degree method}.
+ECCC TR23-098, 2023, Proposition 14.
+
+\bibitem{density} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/309c61de8a346d0383af47373b5e4f87fa4b3a49/papers/quadratic-tests-at-positive-density/main.pdf}{Quadratic tests of random local functions at the degree bound}.
+\emph{Kernel R}, December 2026, revision \texttt{309c61d}. Sections 2--8 and Theorem C.
+
+\bibitem{poisson} G.~Collet, \'E.~de Panafieu, D.~Gardy, B.~Gittenberger and V.~Ravelomanana.
+\href{https://arxiv.org/abs/1807.05772}{Threshold functions for small subgraphs in simple graphs and multigraphs}.
+arXiv:1807.05772, 2018, Theorems 5--6.
+
+\bibitem{gold} O.~Goldreich.
+\href{https://eccc.weizmann.ac.il/report/2000/090/}{Candidate one-way functions based on expander graphs}.
+ECCC TR00-090, 2000.
+
+\end{thebibliography}
+
+\term{Attribution} The support and rank arguments in Sections~\ref{sec:input}--\ref{sec:patterns} and the finite-host reduction in Section~\ref{sec:host} adapt Breuillaud~\cite{density} (\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}). The modifications retain bounded closed supports at criticality and track common owners in the exploration.
+
+\subsection*{AI assistance}
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
+\begin{quote}
+Nicolas Breuillaud directs the work with assistance from \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\end{quote}
+The proofs in this paper have not been formalised in Lean.
+\end{document}
