@@ -151,6 +151,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **What can the supply port reveal?** [A receiver with a local shunt](supply-port/README.md) passed 136 simulated periods, including rejected inputs. Reversing the inputs still changed the external current. A separate proposal limits the public meter to a monotone code in each of two phases. All 300 million readings together then have fewer than $2^{494}$ possible records per link. This count requires a trusted output boundary. It does not cover a probe on the power lead.
 
+**Can one meter follow five links?** [One meter per reader](reader-meters/README.md) chooses the public seed for each link from the six links that touch neither endpoint. A meter may combine the five local histories at its reader. With a 494-bit record limit per reader and the stated source assumptions, noisy correction fits the original block count if the separate lab comparison is omitted. Keeping that comparison fits a schedule with 10% more blocks. This is a conditional calculation with digital checks.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
