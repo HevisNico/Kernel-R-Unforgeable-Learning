@@ -137,6 +137,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **Six participants without a key issuer.** [The assembled experiment](without-issuer/README.md) connects the existing first-difference circuit, midpoint reader and moment code. Participants now choose local orders and reveal pairwise sums of contacts. In the discrete model the key remains uniform exactly while the private links connect the six participants. The 270 public T4 histories are a rejection control. The full runs use synthetic inputs on Linux and assume that individual writes stay private.
 
+**A public sum from two private arrivals.** [The two-cell experiment](private-sum/README.md) implements the joint count in the hybrid Kernel R model. The two ways of making one give the same entire output current for fixed reference pulses. Two public calibration trials also suffice to equalize the final states under exact timing. The first cell's live work can still identify the early sender. [Offline replay](private-sum/replay.html).
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.

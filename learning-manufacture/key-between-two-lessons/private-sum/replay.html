@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kernel R · Who fired first?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e36;background:#f4f3ed;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1110px,94%);margin:28px auto 46px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #bec9c7;padding:8px 0 15px}
+.eyebrow,header,dt{font:650 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.3px}
+h1{font:normal clamp(32px,5vw,54px)/1.07 Georgia,serif;letter-spacing:-1.6px;margin:26px 0 10px}
+h2{font-size:18px;margin:0 0 7px;letter-spacing:-.3px}p{margin:4px 0 10px}
+.sub{font-size:17px;max-width:820px;color:#425962;margin-bottom:22px}
+.layout{display:grid;grid-template-columns:305px 1fr;gap:16px;align-items:start}
+.panel{padding:21px;border-radius:12px;background:#fff;border:1px solid #d5dfdb;min-width:0}
+.panel+.panel{margin-top:14px}small,.fine{font:14px/1.5 system-ui,sans-serif;color:#4f6268}
+input{width:100%;margin:7px 0 0;accent-color:#136556}label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+output,.num,.val,td{font-variant-numeric:tabular-nums}output{color:#106055}.slide{margin-top:15px}
+.btns{display:flex;flex-flow:row wrap;gap:5px;margin:17px 0 0}button{border:1px solid #b1c8c0;background:#f5faf8;color:#18453d;cursor:pointer;padding:9px 13px;border-radius:6px;font-size:13px;font-weight:600}
+button[aria-pressed=true],button:hover{background:#154c44;color:white}
+.badge{color:#d0f9ea;background:#184740;border-radius:7px;padding:13px 15px;margin-top:18px;font-size:14px}
+.legend{display:flex;gap:20px;align-items:center;font-size:13px;font-weight:650;flex-wrap:wrap;margin-top:8px}.aa,.bb{display:inline-block;width:25px;border-top:3px solid #007568;vertical-align:middle}.bb{border-top:3px dashed #bb4625}
+canvas{display:block;width:100%;height:160px;margin:3px 0 1px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right}td,th{padding:6px 5px;border-bottom:1px solid #e1e9e5}td:first-child,th:first-child{text-align:left}
+tbody tr:nth-child(2),tbody tr:nth-child(3){background:#e8f5ee}
+th{font-size:12px;color:#4a6066}footer{margin-top:23px;border-top:1px solid #bfcdca;padding:16px 2px;color:#425860}
+strong{font-weight:680}@media(max-width:780px){.layout{grid-template-columns:1fr}.panel{padding:15px}th,td{font-size:12px;padding:6px 3px}main{margin-top:10px}header{font-size:10px}canvas{height:139px}}
+</style></head>
+<body><main>
+<header><div>Kernel R &nbsp; / &nbsp; Two-cell experiment</div><div>13 Dec 2026</div></header>
+<h1>Who fired first?</h1>
+<p class="sub">Compare two private choices that add up to one. Move the arrival times and inspect what a listener on the public wire can hear.</p>
+<div class="layout">
+<aside class="panel">
+<div class="eyebrow">01 &nbsp; / &nbsp; Private side</div>
+<h2 style="margin-top:5px">Pulse arrivals</h2>
+<p class="fine">A zero arrives early. A one arrives late. Times are in Kernel R units.</p>
+<div id="sliders"></div>
+<div class="btns">
+<button data-preset="wide">Large offset</button>
+<button data-preset="same">Same dates</button>
+<button data-preset="fit">Calibrated</button>
+</div>
+<div class="badge" id="status" aria-live="polite"></div>
+<p class="fine" style="margin-top:14px" id="note"></p>
+</aside>
+<div>
+<section class="panel">
+<div class="eyebrow">02 &nbsp; / &nbsp; Public side</div>
+<h2 style="margin-top:5px">Two complete output currents</h2>
+<div class="legend"><span><i class="aa"></i> &nbsp; 01 &nbsp; A early</span><span><i class="bb"></i> &nbsp; 10 &nbsp; B early</span></div>
+<canvas id="scope" role="img" aria-label="Two coincident public pulse trains for the two split orientations"></canvas>
+<p id="same" class="fine"></p>
+<table><thead><tr><th>Inputs</th><th>Private FIRE</th><th>Public 1</th><th>Public 2</th><th>Sum</th></tr></thead><tbody id="results"></tbody></table>
+<p class="fine" style="margin-top:10px">The public rule returns 0 if the first date is below 0.88, otherwise 2 if the second date is below 3.343, and 1 in the remaining case.</p>
+</section>
+<section class="panel">
+<div class="eyebrow">03 &nbsp; / &nbsp; Exposure control</div>
+<h2 style="margin-top:5px">The first jump in receiver work</h2>
+<p class="fine" id="power"></p>
+<p>The output wire hides the orientation. A live measurement on the receiver can reveal it. The model's work variable has no assigned electrical unit.</p>
+</section>
+</div></div>
+<footer class="fine">Offline model demonstration · One fixed asymmetric parameter choice · Double-precision display. The proof uses the unrounded equilibrium equations. No electrical measurement, entropy estimate or key generation is performed.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const names=['A early','A late','B early','B late'];
+const presets={wide:[.14,.58,.30,.64],same:[.22,.61,.22,.61],fit:[.22,.604827164867271,.24016128701505243,.6117840063095796]};
+let timings=presets.wide.slice(), selected='wide';
+const a=Math.log(4),ga=.3*Math.exp(1.2-.00001),gb=.3*Math.exp(1.2+.00009),G=1.2*Math.exp(.6);
+function h(t){return t<=0?0:t>1?h(1)*Math.exp(-.5*(t-1)):a/(a-.5)*(Math.exp(-t/2)-Math.exp(-a*t))}
+function root(lo,hi,func){for(let k=0;k<64;k++){let x=(lo+hi)/2;if(func(x)<.9)lo=x;else hi=x}return (lo+hi)/2}
+function calculate(d){
+ const fref=root(.2,.6,t=>G*h(t)),rows=[];
+ for(let i=0;i<2;i++) for(let j=0;j<2;j++){
+  const x=d[i],y=d[2+j];
+  const f=root(Math.max(x,y),Math.min(x,y)+1,t=>ga*h(t-x)+gb*h(t-y));
+  const x1=f+.01,x2=f+.669;
+  const p1=x1 >= .45+fref ? .45+fref : root(x1,.45+fref,t=>G*h(t-.45)+4*h(t-x1));
+  const r=p1+1+Math.log(2.5)/1.1;
+  const tail=x2+1>r?4*Math.exp(-a*(r-x2))*h(x2+1-r)*Math.exp(-.5*(2.9-x2-1)):0;
+  const p2=2.9+(tail===0?fref:root(.2,.5,t=>G*h(t)+tail*Math.exp(-t/2)));
+  rows.push({bits:String(i)+String(j),f,p1,p2,sum:p1<.88?0:p2<3.343?2:1});
+ }
+ return rows
+}
+const sliders=[];
+names.forEach((name,k)=>{
+ const el=document.createElement('div');el.className='slide';
+ el.innerHTML='<label for="slider'+k+'">'+name+'<output id="out'+k+'"></output></label>';
+ const input=document.createElement('input'); input.type='range';input.min=k%2 ? .57 : .14;input.max=k%2 ? .64 : .30;input.step='any';input.id='slider'+k;
+ input.oninput=()=>{timings[k]=Number(input.value);selected='';render()};
+ sliders.push(input);el.appendChild(input);$('sliders').appendChild(el)
+});
+function draw(rows){
+ const canvas=$('scope'),ctx=canvas.getContext('2d'),D=window.devicePixelRatio||1,W=canvas.clientWidth,H=canvas.clientHeight;
+ canvas.width=W*D;canvas.height=H*D;ctx.scale(D,D);
+ let X=t=>22+(W-36)*t/4.5,Y=p=>H-24-(H-39)*p/a;
+ ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillStyle='#567077';ctx.lineWidth=1;
+ for(let j=0;j<=4;j++){ctx.beginPath();ctx.strokeStyle='#d9e3df';ctx.moveTo(X(j),8);ctx.lineTo(X(j),Y(0));ctx.stroke();ctx.fillText(String(j),X(j),H-6)}
+ for(let j of [1,2]){
+  const row=rows[j];ctx.strokeStyle=j===1?'#007568':'#bb4625';ctx.setLineDash(j===1?[]:[7,6]);ctx.lineWidth=j===1?4:2.5;
+  ctx.beginPath();ctx.moveTo(X(0),Y(0));
+  for(let f of [row.p1,row.p2]){
+   ctx.lineTo(X(f),Y(0));for(let k=0;k<=200;k++)ctx.lineTo(X(f+k/200),Y(a*Math.exp(-a*k/200)));
+   ctx.lineTo(X(f+1),Y(0))
+  }ctx.lineTo(X(4.5),Y(0));ctx.stroke()
+ }
+}
+function render(){
+ const rows=calculate(timings),z=rows[1],w=rows[2];
+ for(let k=0;k<4;k++){sliders[k].value=timings[k];$('out'+k).textContent=timings[k].toFixed(6)}
+ document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===selected)));
+ $('results').innerHTML=rows.map(o=>'<tr><td>'+o.bits+'</td><td>'+o.f.toFixed(7)+'</td><td>'+o.p1.toFixed(6)+'</td><td>'+o.p2.toFixed(6)+'</td><td>'+o.sum+'</td></tr>').join('');
+ const equal=z.p1===w.p1&&z.p2===w.p2;
+ $('status').textContent=equal?'Same public current at every instant.':'Different public currents.';
+ $('same').textContent='The two curves '+(equal?'coincide exactly in this model.':'are separated.')+' The internal firing dates differ by '+Math.abs(w.f-z.f).toFixed(8)+'.';
+ $('note').textContent=selected==='fit'?'The two-probe setting also balances the exact final energy in the analytic model. The display rounds the dates.':'The gate removes the internal timing difference from its output. The exact energy can still differ at release.';
+ const M=.975/h(.02);
+ $('power').textContent='In case 01 the jump is '+(a*(M*.997+ga)).toFixed(6)+' at '+timings[0].toFixed(6)+'. In case 10 it is '+(a*(M*1.003+gb)).toFixed(6)+' at '+timings[2].toFixed(6)+'.';
+ draw(rows)
+}
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=b.dataset.preset;timings=presets[selected].slice();render()});
+window.addEventListener('resize',render);render();
+</script></body></html>

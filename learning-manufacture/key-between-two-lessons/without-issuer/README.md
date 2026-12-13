@@ -227,6 +227,8 @@ An exact counterexample demonstrates the limit of public diagnostics. In both wo
 
 The companion repository already contains reasons to take this seriously. Its [single-cell simulation](https://github.com/HevisNico/kernel-R/blob/4159a77d9a67fed3dd0b401d50d04538d70d832c/research/noise-decided-key/RESULTS.md) found a latency signal. In a separate [post hoc development analysis](https://github.com/HevisNico/kernel-R/blob/04cc044cca51dc4c5ab0ddc812988a502f63b9b6/research/order-campaign/dev_tests/10_r_only_analysis/README.md) the record cell alone identified the outcome in 103 of 103 counted rehearsal runs. Those are different simulated devices. Neither result evaluates the two-contact adder proposed here.
 
+[A two-cell implementation of the joint count](../private-sum/README.md) uses the hybrid Kernel R equations. It keeps the public output waveform identical under a split reversal and tests all 256 single-bit changes of the six-reader result against the complete waveform records. Measuring the receiver's work during acquisition can distinguish the same two histories. This defines a specific comparison for the hardware test below.
+
 ### A falsifiable hardware test
 
 1. Build one pair first. Map the two independently sampled contacts to the same arithmetic observation. Keep a separate, controlled ground-truth record of the two inputs only in sacrificial evaluation runs. Never use those runs to protect data.
