@@ -52,15 +52,16 @@ def positions(code):
 
 
 class Reader:
-    def __init__(self, link, six, who, size):
+    def __init__(self, link, six, who, size, *, build=columns, decode=locate):
         self.link, self.six, self.who, self.size = link, six, who, size
+        self.build, self.decode = build, decode
         self.summary = 0
         self.high, self.check, self.flags = {}, {}, {}
 
     def take(self, peer, samples, missing):
-        """One pass over zero-filled private bytes. Only public dimensions persist."""
+        """One pass over zero-filled private bytes using public check columns."""
         plan = layout(self.six, self.size, self.who, peer)
-        table = columns(self.link)
+        table = self.build(self.link)
         hi = syndrome = count = 0
         for i, v in enumerate(samples):
             if i < self.size:
@@ -87,8 +88,8 @@ class Reader:
         return bytes(buf)
 
     @classmethod
-    def restore(cls, link, six, who, size, data):
-        out = cls(link, six, who, size)
+    def restore(cls, link, six, who, size, data, **rule):
+        out = cls(link, six, who, size, **rule)
         cursor = 0
 
         def read(n):
@@ -116,7 +117,7 @@ class Reader:
             plan = layout(six, self.size, self.who, j)
             if j < self.who:
                 diff = messages[edge] ^ self.check[j]
-                delta = locate(link, diff, positions(self.flags[j]))
+                delta = self.decode(link, diff, positions(self.flags[j]))
                 high ^= delta >> m
                 low = (delta & ((1 << m)-1)).to_bytes(self.size, "little")
                 final ^= add_bytes(six, plan, low)
@@ -183,9 +184,15 @@ def exercise(case, size):
     output = [r.finish(seeds, messages) for r in restored]
 
     # Only the comparison below uses uncompressed reference inputs again.
+    compare_fields(link, six, case, size, words, seeds, messages, output, helper)
+    print(f"PASS  n={case.n} output={size} bytes, six restored readers, all local fields match")
+    print(f"  Private bits per reader {bits[0]}..{bits[-1]}, raw input bits {case.n*5}")
+
+
+def compare_fields(link, six, case, size, words, seeds, messages, output, check):
     expected = {}
     for e, x in words.items():
-        assert messages[e] == helper(link, x)
+        assert messages[e] == check(link, x)
         y = link.systematic(x, seeds[e], n=case.n, m=size*8).to_bytes(size, "little")
         expected[e] = six.derive(y) if size == 608 else meters.compact_material(six, y)
     q = six.qwords(expected)
@@ -201,8 +208,6 @@ def exercise(case, size):
         assert six.add(*(six.add(six.local_lab(i, results[i]), b[912:])
                          for i, b in enumerate(output))) == bytes(160)
     assert len(six.tags(expected, rows)) == 60
-    print(f"PASS  n={case.n} output={size} bytes, six restored readers, all local fields match")
-    print(f"  Private bits per reader {bits[0]}..{bits[-1]}, raw input bits {case.n*5}")
 
 
 if __name__ == "__main__":

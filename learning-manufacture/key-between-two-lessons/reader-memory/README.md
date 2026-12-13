@@ -6,7 +6,9 @@
 
 **The larger memory cost comes later.** A reader with five links must retain enough information to answer a public choice made after acquisition. At 6,400 private bits per link, the five original fingerprints alone can require all 32,000 bits. A different linear check and a change in what the reader retains bring the largest stored state in the 608-byte experiment down to **20,096 bits**, at a cost in error detection outside the guaranteed radius.
 
-| Per-link input | Per-link output | Original five late fingerprints, exact worst case at reader 0 | Exact commands, minimum for the local fields in §4 | Linear check and correction, largest stored state in §5 |
+**Can the probabilistic error check survive the memory reduction?** [An early check and a late extraction](early-choice.md) gets the original polynomial check from the same public trial budget by changing when its evaluation point becomes available. The retained sizes in the last column still apply. The previous accidental-acceptance bounds carry over for faults independent of the early choice under the stated conditioning. The follow-up also quantifies limited feedback and explains why unrestricted feedback falls outside the proof.
+
+| Per-link input | Per-link output | Original five late fingerprints, exact worst case at reader 0 | Exact commands, minimum for the local fields in §4 | Compressed reader with correction, largest stored state in §5 |
 |---:|---:|---:|---:|---:|
 | 6,400 bits | 608 bytes | 32,000 | 16,256 | 20,096 |
 | 6,400 bits | 432 bytes | 32,000 | 22,016 | 25,856 |
@@ -168,13 +170,13 @@ This is an upper bound for the modified protocol, including the erasure lists. I
 
 ## 6. Reproduction and remaining question
 
-Use the PR #64 checkout with Python 3.10 or later, standard library only. From this directory on Linux run
+Use a checkout containing this follow-up to PR #64 with Python 3.10 or later, standard library only. From this directory on Linux run
 
 ~~~sh
 sh repeat.sh
 ~~~
 
-The script verifies the local files, runs the checks and compares all four outputs. [pinned.py](pinned.py) also verifies the upstream modules and data against their digests at commit `4b02b0d8fd4726c3e4caa852bf37b4c3f0e915ca`. Run the scripts individually with `python3 -B` on other systems, with assertions enabled.
+The script verifies the local files, runs the checks and compares all seven outputs, including the [three early-choice checks](early-choice.md#6-reproduction-and-limits). [pinned.py](pinned.py) also verifies the upstream modules and data against their digests at commit `4b02b0d8fd4726c3e4caa852bf37b4c3f0e915ca`. Run the scripts individually with `python3 -B` on other systems, with assertions enabled.
 
 | Script | Checks | Record |
 |---|---|---|
