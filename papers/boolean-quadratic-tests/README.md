@@ -1,12 +1,30 @@
 # Quadratic tests of random local functions
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Exact computations](stress.py) · [Recorded results](stress_results.txt)
+[General predicates (PDF)](main.pdf) · [Source](main.tex) · [Tri-Sum-And (PDF)](tsa.pdf) · [Source](tsa.tex)
 
 Each of $m$ outputs applies the same Boolean predicate $P$ to an ordered list of $d$ distinct seed positions. The lists are public and drawn independently, so two lists can overlap or even coincide. A test sees the lists before choosing a polynomial in the output bits over $\mathbb F_2$.
 
 Let $D_a(H)$ be the largest absolute difference in acceptance probability between the generated output and a uniform $m$-bit word, over all tests of degree at most $a$ on the realised lists $H$. There is no restriction on the number of monomials. The uniform acceptance probability of a quadratic can differ from $1/2$.
 
-## Results
+## The threshold for Tri-Sum-And
+
+For $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$ and $m=\lfloor n^s\rfloor$ with fixed $s>0$, [Theorem 1 of the companion paper](tsa.pdf) gives
+
+$
+D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad s<3/2.
+$
+
+The upper bound holds for every $m\le n^{3/2-\delta}$ with fixed $\delta>0$. It is qualitative. The key step is Proposition 2. At any fixed positive phase bias on the image, the rank of the quadratic test's polar matrix is bounded with high probability, simultaneously for all tests. The proof uses fourth differences on induced matchings, cubic differences and a separate argument for affine coordinates coming from repeated products. Section 14 extends the positive bound to any fixed parity of at least three inputs plus a disjoint product of two inputs.
+
+For $m\sim c n^{3/2}$ with $c>0$, a collision of two parity triples yields
+
+$
+\liminf_n\Pr[D_2(H)\ge 1/8]\ge 1-\exp(-3c^2).
+$
+
+The right side is the limiting probability of a collision. There may be other sources of a gap. The proof leaves $m=\lfloor n^{3/2}/\log n\rfloor$ open even for $P_5$.
+
+## General predicates and quantitative bounds
 
 **Theorem A.** In both ranges below, $D_2(H)$ tends to zero in probability exactly when $P$ is non-affine and remains balanced after any assignment of at most two inputs. The same criterion characterises $D_1(H)$. For these predicates the bounds hold with probability $1-o(1)$ over $H$.
 
@@ -25,13 +43,13 @@ $$
 
 The mean improvement $\mathbb E_H[D_2(H)-D_1(H)]$ is $O(\mu^{3/2})$. The maximum is taken before averaging.
 
-For example, consider $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$. When two rows use the same three parity inputs and have disjoint product inputs outside that triple, their XOR equals one with probability $3/8$. The gap is $1/8$. At $m=2n$, the two means are $3/(2n)+O(n^{-3/2})$ even though a typical host has exponentially small gap.
+For $P_5$, when two rows use the same three parity inputs and have disjoint product inputs outside that triple, their XOR equals one with probability $3/8$. The gap is $1/8$. At $m=2n$, the two means are $3/(2n)+O(n^{-3/2})$ even though a typical host has exponentially small gap.
 
 **Proposition 13.1.** On five explicit rows of this same predicate, all pairs of outputs are independent, yet $D_1=1/16$ and $D_2=5/64$. The quadratic attains the full total variation distance. Section 13 extends the separation to fixed hosts of arbitrarily large size at $m=2n$.
 
 **Theorem C.** For finite alphabets and a fixed prime $p$, the proof treats sums of arbitrary one-letter and two-letter functions with values in $\mathbb F_p$. The local assumptions are conditional uniformity under two pins and the absence of a nonconstant output function whose composition with $P$ splits as a sum of single-input functions. For group products the second condition is $\mathrm{Hom}(G,\mathbb F_p)=0$.
 
-## Proof structure
+## Proof of the general bounds
 
 1. **Sections 4–6.** A local pair has endpoints at distance at most two in the graph of intersecting rows. On an incidence tree, choosing distance-two pairs first isolates a mixed difference. After conditioning, the phase averages may share variables. The proof multiplies independent upper bounds obtained from disjoint sets of inputs.
 2. **Sections 7–8.** On a separated cut of large rank, mixed differences remove the extra rows that read a single input from a selected block. Small cut rank gives a symmetric completion after deleting a controlled neighbourhood. Both orientations of each pivot matter. In characteristic two, the diagonal correction uses the integer lift modulo four.
@@ -39,7 +57,7 @@ For example, consider $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$. When two r
 
 ## Relation to the literature
 
-[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. Theorem A covers the two ranges stated above. For $P_5$, the interval from exponent $11/10$ up to $3/2$ remains outside the positive result. At $3/2$ the probability of a constant gap is bounded away from zero.
+[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. Theorem A covers the two ranges stated above. The companion paper gives the threshold for fixed powers of $n$ for Tri-Sum-And. Arbitrary output lengths and predicates remain outside this classification.
 
 | Work | Relation to the result |
 | --- | --- |
@@ -48,36 +66,41 @@ For example, consider $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$. When two r
 | [Applebaum and Lovett, Lemma 3.1](https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/#page=13) | Use partial overlaps on a Walsh support to obtain a two-output lower bound. Theorem B bounds all quadratics in the presence of the pair and computes the leading constant. |
 | [Applebaum, Barak and Wigderson, Theorems 9.1 and 11.2](https://www.boazbarak.org/Papers/ncpkcFull2.pdf) | The low-degree bound uses independent noise. The nonlinear expander result gives independence on small sets. All rows here use a common seed without fresh noise. |
 | [Viola, Theorem 2](https://www.cs.columbia.edu/~viola/papers/d.pdf) | Adds independent small-bias sources. This decomposition is unavailable for a general fixed predicate. |
+| [Haramaty and Shpilka, Lemma 2.3](https://eccc.weizmann.ac.il/report/2009/080/revision/1/download/) | The derivative and subspace method for biased cubic polynomials motivates Lemma 7.1 of the Tri-Sum-And paper, which treats fourth roots of unity directly. |
 | [Barak, Brakerski, Komargodski and Kothari, Section 6](https://eccc.weizmann.ac.il/report/2017/060/download/) and [Breuillaud](../quadratic-tests/README.md) | The group-product candidate and its regular-host analysis motivate the rank and lifting arguments. The independent-row proof uses second differences and a local tree argument. |
 | [Bogdanov, Kothari and Rosen, Theorem 16](https://eccc.weizmann.ac.il/report/2023/098/download/) | Analyse a real statistic with a fourth-norm restriction in a planted experiment. The tests here are arbitrary quadratic phases on the outputs for a fixed public host. |
 | [Tan and Vasudevan, revision 1](https://eccc.weizmann.ac.il/report/2025/139/) | Give a search-to-decision reduction for random local functions. Theorem A directly bounds a specified class of tests. |
 | [Lee, Lovett, Nareddy and Viola](https://eccc.weizmann.ac.il/report/2026/251/) | Construct explicit generators for low-degree modular polynomials. Here the generator is prescribed by the predicate and the random lists. |
 
-These comparisons concern published results and preprints available by 13 December 2026. The paper establishes no general computational indistinguishability or inversion claim.
+These comparisons concern published results and preprints available by 13 December 2026. The papers establish no general computational indistinguishability or inversion claim.
 
 ## Reproducibility
 
-Run the following commands in this directory with Python 3.10 or later. All three scripts use the standard library. The recorded outputs used Python 3.12.16.
+Run the following commands in this directory with Python 3.10 or later. All four scripts use the standard library. The recorded outputs used Python 3.12.16.
 
 ```sh
 python3 -B check.py | diff -u results.txt -
 python3 -B stress.py | diff -u stress_results.txt -
 python3 -B group_check.py | diff -u group_results.txt -
+python3 -B tsa_check.py | diff -u tsa_results.txt -
 ```
 
 | Computation | Coverage |
 | --- | --- |
 | [Local and matrix checks](check.py) · [results](results.txt) | 552 resilient truth tables, 18,252,800 choices of root and pair mask over recursive tree patterns, 6,946 scalar completions and 180 conditioned cuts. |
 | [Exact enumeration and controls](stress.py) · [results](stress_results.txt) | All 32,768 quadratic tests up to constants on the five-row example, all 312,000 three-input alignments across the 520 nonlinear resilient five-bit predicates, 48 ternary-output cuts and 270 two-indicator completions. |
+| [Tri-Sum-And identities](tsa_check.py) · [results](tsa_results.txt) | 86,016 phase and basis pairs, all 65,536 four-by-four binary cuts, 4,032 cubic slices, 6,144 contractions and 443,748 nonempty blocks on parity kernels. |
 | [Group comparison](group_check.py) · [results](group_results.txt) | Anchored third-difference ranks for four groups in the earlier regular-host analysis. |
 
-The scripts check finite identities and counterexamples. The asymptotic proofs are given in the paper and have no Lean formalisation.
+The scripts check finite identities and counterexamples. The asymptotic proofs are given in the papers and have no Lean formalisation.
 
-To rebuild the PDF, use TeX Live with pdfLaTeX, Latin Modern, Charter and TikZ. The bibliography is inline.
+To rebuild both PDFs, use TeX Live with pdfLaTeX, Latin Modern, Charter and TikZ. Both bibliographies are inline.
 
 ```sh
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
+pdflatex -interaction=nonstopmode -halt-on-error tsa.tex
+pdflatex -interaction=nonstopmode -halt-on-error tsa.tex
 ```
 
 [Documentation licence](../../LICENSE-docs.md)
