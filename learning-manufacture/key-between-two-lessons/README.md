@@ -159,6 +159,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **What if the only public answer is one bit?** [A single sample of the shared firing](one-sample/README.md) distinguishes split arrivals from both equal cases in the hybrid model. A separate transistor detector and a fixed-gain control both reproduce the bit. Under an ideal private-input XOR interface, unknown independent Bernoulli biases and the stated availability benchmark, the proposed counting proof gives exact minimum draw budgets of 739 per reader for two readers and 741 for six. The [error model](one-sample/errors.md) separately covers wrong replies and bounded records with a fresh public seed.
 
+**Does learning hide which reader went first?** [Exchanging a single split](exchange/README.md) shows a calibration benefit. A fixed preset restores the missed decisions when writes are blocked. [A common input](exchange/common.md) combines both signals before the active devices, with a conditional proof for overlapping amplitudes. [The complete-record bound](exchange/record.md) gives a separate way to account for memory and a late public seed.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
