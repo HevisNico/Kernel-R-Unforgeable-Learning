@@ -2,11 +2,33 @@
 
 **Nicolas Breuillaud**
 
-[General predicates (PDF)](main.pdf) · [Source](main.tex) · [Tri-Sum-And (PDF)](tsa.pdf) · [Source](tsa.tex)
+| Paper | Source |
+| --- | --- |
+| [Quadratic tests at polynomial output lengths](stretch.pdf) · 23 pages | [LaTeX](stretch.tex) |
+| [Quadratic tests of the Tri-Sum-And generator](tsa.pdf) · 20 pages | [LaTeX](tsa.tex) |
+| [Quadratic tests of random local functions](main.pdf) · 15 pages | [LaTeX](main.tex) |
 
 Each of $m$ outputs applies the same Boolean predicate $P$ to an ordered list of $d$ distinct seed positions. The lists are public and drawn independently, so two lists can overlap or even coincide. A test sees the lists before choosing a polynomial in the output bits over $\mathbb F_2$.
 
 Let $D_a(H)$ be the largest absolute difference in acceptance probability between the generated output and a uniform $m$-bit word, over all tests of degree at most $a$ on the realised lists $H$. There is no restriction on the number of monomials. The uniform acceptance probability of a quadratic can differ from $1/2$.
+
+## Polynomial output lengths
+
+[Quadratic tests at polynomial output lengths](stretch.pdf) gives two sufficient conditions and a family of sharp thresholds. Here $D$ is the algebraic degree of $P$, $h$ is the smallest number of input slots that meet all its degree-$D$ monomials, and $\tau$ is the least weight of a nonzero Walsh coefficient of $(-1)^P$.
+
+**Theorem A of this paper.** If $D\ge2$, $m\le n^{D-\delta}$ for a fixed $\delta>0$, $m=o(n^{h/2})$ and $m=o(n^{\tau/2})$, then $D_2(H)\to0$ in probability. In particular, if $1\le\tau\le h$ and $\tau<2D$, the exact criterion for every sequence of output lengths is
+
+$$
+D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad m=o(n^{\tau/2}).
+$$
+
+Section 2 constructs a predicate on $\lfloor5k/2\rfloor$ bits with the exact threshold $m=o(n^{k/2})$ for each integer $k\ge3$. The construction adds a parity of $k$ inputs to a symmetric polynomial on disjoint inputs, with a linear term chosen to give that polynomial a nonzero sign mean.
+
+**Theorem B of this paper.** A parity of $a\ge3$ inputs plus any fixed non-affine Boolean function $g$ of disjoint inputs fools quadratic tests for $m=o(n^{3/2})$. This condition is also necessary when $a=3$ and $\mathbb E(-1)^g\ne0$.
+
+**Theorem C of this paper.** For $D\ge2$ and $h,\tau\ge2D$, the positive bound reaches $m\le n^D/\lceil\log n\rceil^{100d}$. The logarithmic exponent is not optimised.
+
+**Limits.** Section 19 compares two degree-two, 3-resilient predicates at $m=\lfloor n^{3/2}\rfloor$. For a four-bit parity plus one disjoint product, the maximum quadratic gap reaches $3/4$ with high probability. For the same parity plus four disjoint products it tends to zero. The latter case at $m=\lfloor n^2/\log n\rfloor$ remains undecided by these results. The conditions above give no complete classification for arbitrary predicates.
 
 ## The exact output-length threshold for Tri-Sum-And
 
@@ -36,7 +58,7 @@ The right side is the limiting probability of a collision of parity triples. Rep
 
 ## General predicates and quantitative bounds
 
-**Theorem A.** In both ranges below, $D_2(H)$ tends to zero in probability exactly when $P$ is non-affine and remains balanced after any assignment of at most two inputs. The same criterion characterises $D_1(H)$. For these predicates the bounds hold with probability $1-o(1)$ over $H$.
+**[Theorem A of the general paper](main.pdf).** In both ranges below, $D_2(H)$ tends to zero in probability exactly when $P$ is non-affine and remains balanced after any assignment of at most two inputs. The same criterion characterises $D_1(H)$. For these predicates the bounds hold with probability $1-o(1)$ over $H$.
 
 | Output length | Upper bound on $D_2(H)$ |
 | --- | --- |
@@ -67,7 +89,7 @@ For $P_5$, when two rows use the same three parity inputs and have disjoint prod
 
 ## Relation to the literature
 
-[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. Theorem A covers the two ranges stated above. The companion paper gives the output-length threshold for Tri-Sum-And. A classification for arbitrary predicates remains open in this analysis.
+[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. The general paper treats the two ranges in its Theorem A. The other papers study the threshold for Tri-Sum-And and polynomial lengths for broader predicate families.
 
 | Work | Relation to the result |
 | --- | --- |
@@ -87,17 +109,19 @@ These comparisons concern published results and preprints available by 13 Decemb
 
 ## Reproducibility
 
-Run the following commands in this directory with Python 3.10 or later. All four scripts use the standard library. The recorded outputs used Python 3.12.16.
+Run the following commands in this directory with Python 3.10 or later. All five scripts use the standard library. The recorded outputs used Python 3.12.16.
 
 ```sh
 python3 -B check.py | diff -u results.txt -
 python3 -B stress.py | diff -u stress_results.txt -
 python3 -B group_check.py | diff -u group_results.txt -
 python3 -B tsa_check.py | diff -u tsa_results.txt -
+python3 -B stretch_check.py | diff -u stretch_results.txt -
 ```
 
 | Computation | Coverage |
 | --- | --- |
+| [Polynomial lengths](stretch_check.py) · [results](stretch_results.txt) | 112,336 Walsh coefficients, 3,072 phase identities, 54,740 three-row hosts, 33,280 kernel restrictions and a counterexample to dropping diagonal contributions. |
 | [Local and matrix checks](check.py) · [results](results.txt) | 552 resilient truth tables, 18,252,800 choices of root and pair mask over recursive tree patterns, 6,946 scalar completions and 180 conditioned cuts. |
 | [Exact enumeration and controls](stress.py) · [results](stress_results.txt) | All 32,768 quadratic tests up to constants on the five-row example, all 312,000 three-input alignments across the 520 nonlinear resilient five-bit predicates, 48 ternary-output cuts and 270 two-indicator completions. |
 | [Tri-Sum-And identities](tsa_check.py) · [results](tsa_results.txt) | 86,016 phase and basis pairs, all 65,536 four-by-four binary cuts, 4,032 cubic slices, 6,144 contractions, 443,748 nonempty blocks on parity kernels, 3,136 repeated third differences, 12,488 translates for the entropy bound and a maximum-gap example with six distinct triples. |
@@ -105,13 +129,15 @@ python3 -B tsa_check.py | diff -u tsa_results.txt -
 
 The scripts check finite identities and counterexamples. The asymptotic proofs are given in the papers and have no Lean formalisation.
 
-To rebuild both PDFs, use TeX Live with pdfLaTeX, Latin Modern, Charter and TikZ. Both bibliographies are inline.
+To rebuild the three PDFs, use TeX Live with pdfLaTeX, Latin Modern, Charter and TikZ. All three bibliographies are inline.
 
 ```sh
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error tsa.tex
 pdflatex -interaction=nonstopmode -halt-on-error tsa.tex
+pdflatex -interaction=nonstopmode -halt-on-error stretch.tex
+pdflatex -interaction=nonstopmode -halt-on-error stretch.tex
 ```
 
 [Documentation licence](../../LICENSE-docs.md)
