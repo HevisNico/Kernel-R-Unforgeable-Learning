@@ -22,6 +22,8 @@ The distinction is about **compatibility**. A requested record may be impossible
 
 [One bit between nine boards](one-more/README.md) lets every answer use a different repair. An earlier gain transfers across nine presentations. Eight compatible public answers would allow one safe deletion from a list of SAT prefixes.
 
+[What a repair can forget](permissions/README.md) counts the public permissions needed to compute the early bit itself or choose compatible answers. A polynomial-time solver makes the limit of the bound explicit.
+
 ## 1. What the reader receives
 
 Start with an empty set of occupied ports. Each lesson has a public nonempty support inside the target. It writes the entire support if all its ports are empty. Otherwise it stalls. The target requires **all** ports to be occupied.

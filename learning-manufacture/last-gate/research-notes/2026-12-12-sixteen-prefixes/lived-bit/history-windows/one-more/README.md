@@ -20,6 +20,8 @@ In a separate experiment the program may know the sole satisfiable cell and a wi
 
 This is a restricted resource result and a conditional SAT reduction. No separation of P and NP or Lean verification is claimed.
 
+[What a repair can forget](../permissions/README.md) studies a family of these nine boards with unrestricted rereads. It gives separate bounds on the public bits needed to compute the earlier gain and to obtain eight compatible answers.
+
 ## Reproduction
 
 Run from this directory in a checkout with the sibling folders present. CPython 3.12 and 3.13 use only the standard library. Enable assertions.
