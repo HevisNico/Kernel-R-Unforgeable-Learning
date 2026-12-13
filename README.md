@@ -76,6 +76,7 @@ lake env lean Audit.lean
 |---|---|
 | [Learning systems](archive/PAPER-learning-systems.md) | Order independence, circuit embeddings and history recovery |
 | [Quadratic tests](papers/quadratic-tests/README.md) | When random group products fool degree-two tests |
+| [Boolean quadratic tests](papers/boolean-quadratic-tests/README.md) | Proposed extension to independently sampled rows and Boolean predicates, with a proof draft and finite checks |
 | [Image hardness](papers/image-hardness/README.md) | Modular circuit bounds, NC¹-hardness and an erased bit. This paper corrects the [earlier draft](PAPER.md). |
 | [Detailed overview](learning-manufacture/OVERVIEW.md) | Proof status, model assumptions, experiments and related work |
 | [`learning-manufacture/RESULTS.md`](learning-manufacture/RESULTS.md) | every result, with its protocol |
