@@ -13,6 +13,8 @@ Can a reader who sees every public rule explain a large fraction of its choices 
 
 A public cancellation rule beats 2/3 on the grid without learning a word. The size condition in [section 5](NOTE.md#5-a-polynomial-set-of-challenges) matters. The unmodified independent challenges and the new deterministic grid are different experiments. These results leave P versus NP open.
 
+[How far can public choices go?](../public-choices/README.md) examines a stronger cancellation rule, proves a simultaneous bound for long free words and sharpens the sufficient size in the deterministic grid experiment.
+
 ## Running the checks
 
 From this directory, use Python 3.12 or 3.13 with assertions enabled. All checks use the standard library. The last one imports the [M2 compiler](../history_windows.py), [raw cover search](../check_windows.py), [labels](../partial.py) and [rotating stages](../first-bit/frames.py) in this checkout.

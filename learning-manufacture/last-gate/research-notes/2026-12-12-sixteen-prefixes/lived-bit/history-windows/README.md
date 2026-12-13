@@ -18,6 +18,8 @@ The distinction is about **compatibility**. A requested record may be impossible
 
 [Who chooses the witness?](witness/README.md) bounds what a prior record can reveal about a sampled word. A separate deterministic challenge grid lets the reader choose a word that must explain the whole table.
 
+[How far can public choices go?](public-choices/README.md) tests one public table against every word and analyzes the effect of grouping the three indicators of each colour.
+
 ## 1. What the reader receives
 
 Start with an empty set of occupied ports. Each lesson has a public nonempty support inside the target. It writes the entire support if all its ports are empty. Otherwise it stalls. The target requires **all** ports to be occupied.
