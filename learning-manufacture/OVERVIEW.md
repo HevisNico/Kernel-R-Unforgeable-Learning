@@ -1,16 +1,19 @@
 # Kernel-R-Unforgeable-Learning: detailed overview
 
-This page holds the detail behind the [README](../README.md): every claim with its Lean names, the guarded learners of machine learning, the lattice link, the real-data regimes, the zero-port check, the threat model of the audit, the native bridges and the adversary model. Protocols and data are in [`RESULTS.md`](RESULTS.md); the write-up of the dichotomy is [`archive/PAPER-learning-systems.md`](../archive/PAPER-learning-systems.md).
+The [README](../README.md) introduces the questions. This page separates the [learning results](#what-is-proved-what-is-checked-what-is-not-done) and [circuit results](#circuits-and-group-products) by proof status. See the [experiment log](RESULTS.md) for protocols and data, and the [learning systems manuscript](../archive/PAPER-learning-systems.md) for the full argument about history recovery.
 
 ### What is proved, what is checked, what is not done
 
+A compatible history reproduces the final state. The state alone may leave the actual order undetermined.
+
 | Claim | Proved in Lean | Checked | Not done |
 |---|---|---|---|
-| Without competition the final state is a formula; with it a secret past is possible | every deterministic system (`General.lean`, `Headline.lean`) | | |
+| If every admissible order has the same final state, the published order supplies a history. Commutation on reachable states suffices. | [General](lean/General.lean) for deterministic systems, including the guarded network case | | |
+| One guarded cell with threshold and cap one has a single final state exactly when each covered port’s clique meets every maximal packing | [StrongClique](lean/StrongClique.lean) for nonempty lessons | brute force | coNP-hardness of recognising a single final state with at most three ports per lesson |
 | Composites of a system embed every circuit exactly iff a lesson moves a reachable state | every deterministic system (`owfComplete_iff_moves`, on `CircuitComplete`, alias `OWFComplete`); explicit maps of linear size (`compiler_size`) | | polynomial running time of the maps as a theorem (argued on paper) |
 | The dichotomy holds verbatim for oracle-augmented systems (combinatorial; no consequence for separating complexity classes) | every oracle (`dichotomy_relativizes`) | | |
-| Recovering a lived past is NP-complete | the reduction: one guarded cell (`oneCell_lived_iff_exactCover`); native networks through the gadget | | NP membership and running time in Lean (standard, on paper) |
-| Average-case hardness = existence of one-way functions | both directions as counting inequalities, explicit maps (`GoldKey.lean`, `Universal.lean`) | | running time of the maps in Lean (on paper); the existence of one-way functions |
+| Deciding whether a state has an admissible history is NP-complete | the reduction: one guarded cell (`oneCell_lived_iff_exactCover`); native networks through the gadget | | NP membership and running time in Lean (standard, on paper) |
+| Existence of hard average-case families of history recovery is equivalent to the existence of one-way functions | both directions as counting inequalities, explicit maps (`GoldKey.lean`, `Universal.lean`) | | running time of the maps in Lean (on paper); the existence of one-way functions |
 | A lived order is a degeneracy order; with 2-port lessons the order alone is Hamiltonian path | `lived_iff`, `twoPort_lived_iff_hamPath` | brute force (`check_*.py`) | |
 | Recovering the past of a guarded law on one cell is in P or NP-complete, cell by cell; 2-port lessons are NP-complete for every 2 ≤ t ≤ C | parameter reductions and order-free cells (`LawReduce.lean`); k = 2, 3 ≤ t ≤ C (`bipartite_lived_iff_hamPath`); k ≥ 3, C ≥ 2, every t ≤ kC − 1 (`band_lived_iff`, `band_cover`); cap 1, k ≥ t + 2 (`hub_lived_iff_exactCover`) | brute force (`dichotomy/learning-laws/`) | SAT encodings of bands 1 and 2 (on paper); cells C = 1, k = t + 1 and k = 2, C < t < 2C (open) |
 | Deniability is NP-complete, even given an honest history | `deniable_witness_iff_exactCover` | brute force | |
@@ -25,6 +28,39 @@ This page holds the detail behind the [README](../README.md): every claim with i
 
 Lean proves the combinatorial content: the correctness of each reduction (`oneCell_lived_iff_exactCover`, `twoPort_lived_iff_hamPath`, `deniable_witness_iff_exactCover`, the SGD `*_iff_exactCover` theorems) and an exact embedding of every circuit with explicit maps of linear size (`compiler_size`). Membership in NP and the polynomial running time of reductions and maps are standard and argued on paper; the NP-completeness claims and the equivalence with one-way functions in the cryptographic sense rest on them.
 
+### Circuits and group products
+
+A host H lists ordered triples of vertices. The public word has one product of three hidden labels per triple, in the specified order. Image membership asks whether any labelling produces that word. Inversion asks for one such labelling. Erasing a product and asking for a balanced bit of the missing value gives a third problem.
+
+The [host map](last-gate/HOST-MAP.md) gives the hypotheses for each claim. Its tag *paper, refereed* records an independent step-by-step check as defined in that document. Some arguments completed during that check are explicitly marked as awaiting a further review. The tag alone does not establish journal or conference peer review.
+
+| Result | Lean coverage | Paper argument or limitation |
+|---|---|---|
+| Monotone circuits | [Andreev’s function](lean/MonoPoly.lean) needs size $2^{\Omega(N^{1/4}/\sqrt{\log N})}$. [Clique](lean/MonoClique.lean) has a quasi-polynomial lower bound. | An exponential monotone bound for clique remains open here. |
+| Limited negations | Kardeş’s [recursive majority construction](lean/NegPoly.lean) gives superpolynomial size with up to $\log_2 n - 4\log_2\log_2 n - O(\log\log\log n)$ negations. [FischPoly](lean/FischPoly.lean) gives size $2^{\Omega(n^{1/4}/\sqrt{\log n})}$ for an explicit NP family with at most $\lceil\log_2(n+1)\rceil-2$ NOT gates. | For this family, a superpolynomial size bound with [one more NOT gate](last-gate/README.md) would imply NP ⊄ P/poly. The results use abstract inverters. Their connection to timed inverters remains open. |
+| From products to histories | [ImageBridge](lean/ImageBridge.lean) maps membership to existence of a history reaching the full state and transfers circuit size. | Unrestricted superpolynomial circuit lower bounds remain open. |
+| Designed hosts | [Clause gadget](lean/ClauseGadget.lean), [designed hosts](lean/DesignedGadgets.lean) and [forced-choice induction](lean/SelfReduction.lean) for A₅. | Membership is NP-complete on designed hosts for non-abelian centreless groups. The nonuniform Cook–Levin step is on paper. This construction selects its hosts. |
+| Random hosts | [ImageRung](lean/ImageRung.lean), [InversionRung](lean/InversionRung.lean) and [WordRung](lean/WordRung.lean) give deterministic reductions under explicit hypotheses. | The [image paper](../papers/image-hardness/main.pdf) supplies the host estimates and circuit arguments. See also the checks in [PR #48](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/48). The [quadratic paper](../papers/quadratic-tests/main.pdf) combines local lemmas in Lean with a host-level proof on paper. |
+| Erased bit | `WordGauge`, `PlantedRectangle`, `Lindsey` and `BitResolution` cover the local constructions and the resolution bounds. | The bounds for modular circuits and MAJ∘THR in §3.6 of the host map leave general circuits open. |
+| Decoding and direct products | `AnchorCube`, `BallDecoder`, `PortInversion`, `CosetReading`, `FourLetters`, `BeyondQuadratic`, `DirectProduct`, `PlantedReads`, `MaskCubes`, `OrbitPivots`, `CrossNormal`, `RobustRigidity` and `RootSampling` cover deterministic steps. | The expansion, counting and probability estimates in §§1.13, 3.7 and 3.8 are on paper. |
+
+#### What the random-host bounds say
+
+Take a random simple 4-regular host on n vertices with $m=4n/3$ ordered triples, and give vertices independent uniform A₅ labels. The following summaries refer to the high-probability host conditions in the linked papers and notes.
+
+- **Tests of the output.** Any set of at most $n/3600$ outputs is jointly uniform. For each fixed prime p, degree-two tests over the field of p elements on the one-hot encoding have exponentially small distinguishing advantage.
+- **Membership.** Depth-d AC⁰[p] circuits need size $\exp(n^{0.0967/d-o(1)})$ for each fixed prime p. The A₅ word problem projects to membership, giving NC¹-hardness under nonuniform projections. Polynomial-size ACC⁰ circuits for membership would imply NC¹ ⊆ ACC⁰.
+- **Inversion.** Polynomial-size AC⁰ circuits cannot reliably invert the map. A uniform planted witness is unique with high probability. A membership oracle can recover it with high probability using O(n) queries. Section 1.13 also gives a reduction using a sufficiently accurate predictor of an erased bit.
+- **Prediction.** At depth h and size $\exp(n^{0.0967/h-\varepsilon})$ for fixed positive $\varepsilon$, AC⁰[p] predictors have error at least $1/2-o(1)$. Products of local phases have exponentially small correlation. MAJ∘THR needs $\exp(n^{0.1934-o(1)})$ gates for error $e^{-\sqrt n}$. The resolution bound for the wrong bit gives linear width and exponential size.
+- **Decoding.** Every fibre has bounded size and Hamming balls of radius δn admit exact nonuniform decoders. Under the expansion, joint count and propagation hypotheses, membership is in P/poly exactly when the minority-port bit predictors share a polynomial size bound.
+- **Robustness.** Outside a fraction $e^{-\gamma n/2}$ of seeds, a labelling violating $t\leq\alpha m$ equations is within $2t/3$ of the witness. The direct-product argument with random roots also covers $o(n)$ violations.
+
+#### Why the unrestricted question stays open
+
+A superpolynomial membership lower bound for some family of A₅ hosts is equivalent to NP ⊄ P/poly through the designed-host construction. On suitable random hosts, ruling out polynomial-size prediction at error $e^{-\sqrt n}$ for infinitely many sizes would also suffice. Neither lower bound is established. The [audit of the reductions](last-gate/research-notes/2026-12-12-witness-search/frontier-audit.md) distinguishes the two circuit questions from a uniform algorithm for SAT.
+
+The existing techniques stop at NC¹ once the seeds are fixed. Two explicit hosts share the local properties used in these arguments yet admit decoders of sizes $O(\sqrt n)$ and $O(n)$ in logarithmic depth. On the same random hosts, the group of order two has a linear decoder. The solvable groups S₃, D₅ and A₄ have polynomial-time membership with high probability despite the modular circuit bounds. The [last-gate notes](last-gate/README.md) explain what these controls rule out.
+
 ### 1. The dichotomy, for every system
 
 **Structural half.** For any deterministic system and curriculum, if the lessons commute on reachable states, every admissible order ends at a closed formula of the curriculum, and the published listing is itself a valid history. Per curriculum, the exact line is one final versus several: two different finals require two competing lessons, but competing lessons can still share one final ({12, 34, 13, 24} on one cell). kernel-R's *room* condition — every read keeps its side of the threshold after any other eligible write — is a sufficient local test, and from threshold 2 on it holds even with competition.
@@ -35,7 +71,7 @@ Lean proves the combinatorial content: the correctness of each reduction (`oneCe
 
 ### 2. How hard is tracing the past?
 
-**Worst case.** On one guarded cell (threshold 1, cap 1), a public state is reachable iff the curriculum contains an exact cover (`oneCell_lived_iff_exactCover`). In general a writer set is lived iff its counts match, the non-writers are blocked, and its co-port multigraph is (t − 1)-degenerate (`lived_iff`; greedy peeling decides the last condition, `peel_exact`). **The order alone creates hardness:** with 2-port lessons at threshold 2, a state has a lived past iff a graph has a Hamiltonian s–t path (`twoPort_lived_iff_hamPath`), while the per-port constraint is a degree factor, in P, and threshold 1 is a perfect matching, also in P. 2-port lessons are not easy in general: the same holds for every threshold 3 ≤ t ≤ C through preload gadgets and bipartite Hamiltonian path (`bipartite_lived_iff_hamPath`), and the full classification of one-cell laws is in [`lean/notes/LearningLawDichotomy.md`](lean/notes/LearningLawDichotomy.md).
+**Worst case.** On one guarded cell (threshold 1, cap 1), the fully written state is reachable iff the curriculum contains an exact cover (`oneCell_lived_iff_exactCover`). In general a writer set is lived iff its counts match, the non-writers are blocked, and its co-port multigraph is (t − 1)-degenerate (`lived_iff`; greedy peeling decides the last condition, `peel_exact`). **The order alone creates hardness:** with 2-port lessons at threshold 2, a state has a lived past iff a graph has a Hamiltonian s–t path (`twoPort_lived_iff_hamPath`), while the per-port constraint is a degree factor, in P, and threshold 1 is a perfect matching, also in P. 2-port lessons are not easy in general: the same holds for every threshold 3 ≤ t ≤ C through preload gadgets and bipartite Hamiltonian path (`bipartite_lived_iff_hamPath`), and the full classification of one-cell laws is in [`lean/notes/LearningLawDichotomy.md`](lean/notes/LearningLawDichotomy.md).
 
 **Average case.** An adversary that recovers lived histories inverts the embedded circuit, and an inverter recovers histories, with explicit maps and both counting inequalities, for every system with a moving lesson (Lean: exact embedding of every circuit; paper: the maps run in polynomial time). Average-case hardness against all efficient algorithms is therefore exactly the existence of one-way functions, which is not proved here.
 
@@ -123,7 +159,7 @@ The hardness above is about a forger who acts **after** training (a second preim
 
 | Adversary | Capabilities | What holds against it |
 |---|---|---|
-| **full read, offline** | reads the public state and the curriculum; unlimited offline computation | NP-hardness; unforgeable ⇔ one-way (Lean: exact embedding of every circuit; paper: polynomial running time of the maps); certificate lower bounds |
+| **full read, offline** | reads the public state and curriculum | NP-hardness and the one-way function equivalence concern efficient recovery. The certificate bounds concern specific proof systems. Exhaustive search is possible. |
 | **planning trainer** (SGD audits) | chooses the run before training, possibly adds rows to the data | free or trainer-committed order: none; one public random order after data commitment, duplicates banned, relation test: measured rates in section 7, no proof |
 | **limited read** | reads at most δ·n outputs, adaptively | zero advantage on every input bit for expanding wirings with a resilient predicate (paper) |
 | **curriculum lessons** | drives a genuine device only through lessons of the curriculum, in honest-shape order | histories ↔ preimages on the real cell, with b carried (Lean, under the timing certificate) |
@@ -132,6 +168,8 @@ The hardness above is about a forger who acts **after** training (a second preim
 
 ### Related work
 
+- **Mikša and Nordström** give the polynomial-calculus degree method used in the [proof-complexity work](hardness/reslin-general/README.md). **Tao, Yang and Zang** (2026, preprint) study CIS graph recognition, related to the strong-clique criterion.
+- For the group-product construction and the earlier block-local generator of **Barak, Brakerski, Komargodski and Kothari**, see [the quadratic tests paper](../papers/quadratic-tests/README.md) and §6 of the [host map](last-gate/HOST-MAP.md).
 - **Thudi, Jia, Shumailov and Papernot** (USENIX Security 2022) define forging maps and feasibility, and show that *approximate* forgeries exist for minibatch SGD with large batches. Here forgeries are exact, and exact feasibility is NP-complete for every batch size.
 - **Baluta, Nikolić, Jain, Aggarwal and Saxena** (CCS 2023) prove single SGD steps of deep networks exactly unforgeable in fixed point when there are more parameters than examples, and leave open whole traces, the regime with more examples than parameters, and the complexity of finding a forgery.
 - **Kong, Roy Chowdhury and Chaudhuri** (AISec 2022) relate forgeability to membership inference; **Jia et al.** (IEEE S&P 2021) introduce proof-of-learning, and **Fang et al.** (2023) spoof it. Backdoor- or canary-based verification of unlearning (e.g. **Sommer et al.**, PETS 2022) is probabilistic; the zero-port check is exact for guarded learners.
@@ -143,9 +181,9 @@ The hardness above is about a forger who acts **after** training (a second preim
 ### Scope
 
 - **Models.** The SGD theorems cover linear models with hinge or perceptron losses and binary features. Smooth losses, deep networks, Adam, constant-rate weight decay and Pegasos's projection step are not covered.
-- **Worst case.** The NP-completeness instances are reached by honest runs. On average, forging is equivalent to inverting a one-way function; the polynomial running time of the maps is argued on paper.
+- **Recovery.** The omission problem can remain NP-complete even when an honest run is supplied. The average-case equivalence concerns the existence of hard families. Running times of the maps are argued on paper.
 - **SIS.** The reduction is proved; the uniformity it would need was tested and fails.
 - **Experiments.** n ≤ 600 synthetic (1,500 exploratory), up to 5,171 real messages, 15–24 examples per point; the audit threat model on synthetic data up to n = 1,200. Stronger attacks were not tried: BKZ with large blocks and pruning, representation techniques for subset sum.
 - **Zero-port check.** It holds for records that never decrease (gains, or the split counters of signed SGD, not its weights), and certifies the lesson as presented.
-- **Physical cell.** kernel-R's native cell model; M5 covers lives of the honest shape; the interface is proved in the discrete model.
+- **Physical cell.** The native proofs concern kernel-R’s hybrid cell model. M5 requires histories of the honest shape and a timing certificate. The interface is proved in the discrete model.
 
