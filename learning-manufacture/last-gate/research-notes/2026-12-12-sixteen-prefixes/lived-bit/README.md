@@ -20,6 +20,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [One port, two flows](two-flows/README.md) studies how much of a failed repair a solver must examine at once. The note proposes bounds for a specific refutation procedure and replays both openings with the checker in this directory.
 
+[Two histories and one last write](two-histories/README.md) asks how much computation identifies a hidden order once a single write flag separates two histories. It translates possible answers into regular M2 openings and checks the translation on 144 public records.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.
