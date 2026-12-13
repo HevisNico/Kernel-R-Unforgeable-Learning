@@ -145,6 +145,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **What can the rejected trials supply?** [The complementary four-slot experiment](rejected-trials/README.md) uses the order of unequal rejected sums to choose a public check and a privacy-amplification map. The two readers can reconcile a link with up to 16 wrong bits or 32 known erasures. The proof requires the order of those rejections to be independent of the private word under the stated conditioning.
 
+**What if the choices have memory?** [Rejection order and private bits](rejection-order/README.md) gives an exact independence criterion and an example where two individually fair bits predict one another. A second way to read the same public record gives a uniform public seed for homogeneous first-order Markov sources under the stated conditioning. The private entropy bound is separate.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.

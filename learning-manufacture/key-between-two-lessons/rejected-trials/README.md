@@ -4,6 +4,8 @@
 
 A mixed arrival supplies a private bit to two readers. The order of two unequal rejected arrivals can supply a **public** coin. This proposal uses both records from one fixed acquisition schedule. The public coins choose a correction check and a privacy-amplification map. They contribute no private entropy.
 
+The [follow-up on rejection order](../rejection-order/README.md) asks what survives when the choices have memory. It gives a counterexample to independence beyond the IID model and a selector that uses the public neighbours of each chosen rejection. It keeps the acquisition, correction and six-reader protocol below.
+
 All comparisons below refer to the [four-slot delayed-contact experiment in PR 64 at 48bfcb5](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/48bfcb59af92b623fe3a99602c0408be9ab0afcd/learning-manufacture/key-between-two-lessons/delayed-contact/README.md). The target is a 256-bit result shared by six honest readers. The physical parameters are hypothetical. The code is a research fixture with variable execution time and no secure storage.
 
 | Quantity | Earlier four-slot experiment | This experiment |
