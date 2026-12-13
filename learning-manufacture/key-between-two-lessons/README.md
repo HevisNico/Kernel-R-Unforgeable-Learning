@@ -149,6 +149,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **Does reading the port change it?** [Staggered arrivals](staggered-contact/README.md) tests the two-port SKY130 receiver with delayed inputs. Loading both latch outputs changed the write control at reset even when the sampled bit was correct. Reading only the exit latch passed all 192 follow-up trials, including 72 with an inverter. The supply current still changed with the order. The same note uses the other fourteen links to choose each public seed and gives a conditional bound for a finite local observation record.
 
+**What can the supply port reveal?** [A receiver with a local shunt](supply-port/README.md) passed 136 simulated periods, including rejected inputs. Reversing the inputs still changed the external current. A separate proposal limits the public meter to a monotone code in each of two phases. All 300 million readings together then have fewer than $2^{494}$ possible records per link. This count requires a trusted output boundary. It does not cover a probe on the power lead.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
