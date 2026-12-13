@@ -153,6 +153,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **Can one meter follow five links?** [One meter per reader](reader-meters/README.md) chooses the public seed for each link from the six links that touch neither endpoint. A meter may combine the five local histories at its reader. With a 494-bit record limit per reader and the stated source assumptions, noisy correction fits the original block count if the separate lab comparison is omitted. Keeping that comparison fits a schedule with 10% more blocks. This is a conditional calculation with digital checks.
 
+**Does acquisition still require learning?** [What must a reader remember?](reader-memory/README.md) shows that the four prepared cells can keep their learned parameters fixed throughout the specified operating windows. A conventional timing sampler reproduces the decoded interface. For a reader awaiting five public challenges the original fingerprints can require 32,000 retained bits. A different linear check reduces the largest retained state to 20,096 bits in the short 608-byte experiment, with a different error guarantee. The comparison leaves real hardware costs open.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
