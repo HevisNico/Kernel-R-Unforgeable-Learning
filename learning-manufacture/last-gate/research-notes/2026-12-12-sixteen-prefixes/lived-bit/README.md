@@ -18,6 +18,20 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [When is a third bit necessary?](third-bit/README.md) gives four successful rewrites in advance. The permitted controls determine whether a two-bit record can answer all three later questions. Every pair of answers has the same distribution in both cases.
 
+[Which blocked lesson can we drop?](safe-deletion/README.md) leaves the opening free. It asks for one deletion that preserves a repair whenever one exists. A matching algorithm handles lessons of size at most two. With triples, the question remains equivalent to P = NP even when every blocked lesson conflicts with at most one other blocked lesson.
+
+[One port, two flows](two-flows/README.md) studies how much of a failed repair a solver must examine at once. The note proposes bounds for a specific refutation procedure and replays both openings with the checker in this directory.
+
+[Two pairs or three?](history-windows/README.md) records how many ports fill between readings. At most two pairs per group admit a polynomial reconstruction algorithm. Three suffice for NP-complete compatibility. [How much can we produce without a solution?](history-windows/partial.md) counts the first gains common to every repair by construction and studies what one additional reading would reveal.
+
+[Who chooses the first useful bit?](history-windows/first-bit/README.md) studies weak prediction when the reader can change positions. One fixed answer scores 2/3 against a fixed witness and 26/27 when either of two witnesses may justify each stage anew.
+
+[Two histories and one last write](two-histories/README.md) asks how much computation identifies a hidden order once a single write flag separates two histories. It translates possible answers into regular M2 openings and checks the translation on 144 public records.
+
+[How much memory does one replay question need?](blocked-pairs/memory.md) fixes the omission and the port before the history starts. Changing one public sign can raise the exact one-pass cost from one bit to four. The [history audit](history-audit.md) traces the assumptions from a recorded event to a forced SAT choice.
+
+[What disappears with the second hidden contact?](hidden-contacts/README.md) keeps the chronological responses and hides part of the final memory. At incidence two, one hidden contact per lesson gives a 2-SAT test. Two suffice for NP-complete compatibility. Recording their parity restores the 2-SAT test. A [separate product experiment](hidden-contacts/prefix.md) studies what one passive reading per selected row adds to the public products.
+
 ## 1. Three different questions about the same read
 
 - The recorded event asks which lesson wrote during this run. The increment journal answers directly.
