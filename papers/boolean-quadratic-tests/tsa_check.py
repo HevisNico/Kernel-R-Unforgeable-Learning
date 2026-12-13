@@ -4,7 +4,10 @@ Python 3.10+ and the standard library only. Binary vectors are integer masks.
 All phase calculations use exponents modulo four, with no floating point.
 """
 
+from collections import Counter
+from fractions import Fraction
 from itertools import combinations, product
+from math import comb
 from random import Random
 
 
@@ -266,38 +269,55 @@ def binary_spaces(n):
                 yield rows
 
 
+def has_disjoint_bases(masks, count, taken=0, start=0):
+    """Choose disjoint column bases by exhaustive search, independently of support."""
+    if count == 0:
+        return True
+    for i in range(start, len(masks)):
+        if not (taken & masks[i]) and has_disjoint_bases(
+                masks, count - 1, taken | masks[i], i + 1):
+            return True
+    return False
+
+
 def affine_weights():
-    # A subspace supported on J is contained in the kernel of projection
-    # onto the complement of J. Test every such projection. This is equivalent
-    # to the support condition for every subspace, without a second RREF loop.
+    # Test the support hypothesis for all subspaces by checking the kernels
+    # of projections, then independently search for disjoint coordinate bases.
     n = 6
-    spaces = passing = cosets = 0
+    spaces = 0
+    passing, cosets = Counter(), Counter()
     for basis in binary_spaces(n):
         d = len(basis)
         spaces += 1
-        if d > n // 2:
-            continue
-        if any(2 * (d - rank([row & keep for row in basis])) > n - keep.bit_count()
-               for keep in range(1 << n)):
-            continue
-        passing += 1
+        ranks = [rank([row & mask for row in basis]) for mask in range(1 << n)]
+        bases = [mask for mask, r in enumerate(ranks) if r == d == mask.bit_count()]
         space = [0]
         for row in basis:
             space += [v ^ row for v in space]
-        remaining = set(range(1 << n))
-        while remaining:
-            a = min(remaining)
-            translate = {a ^ v for v in space}
-            remaining -= translate
-            cosets += 1
-            for p, q in [(1, 2), (51, 100), (3, 4)]:
-                # Clear denominators in sum rho^weight <= (1 + rho^2)^d.
-                lhs = sum(p**v.bit_count() * q**(n - v.bit_count()) for v in translate)
-                rhs = (q*q + p*p)**d * q**(n - 2*d)
-                require(lhs <= rhs)
-    require(spaces == 2825)
-    print(f"Six-bit subspaces: {spaces}, hereditary support condition: {passing}.")
-    print(f"  Distinct translates: {cosets}. Weight bound verified at 1/2, 51/100 and 3/4.")
+        for s in range(2, n + 1):
+            hereditary = all(s * (d - r) <= n - mask.bit_count()
+                             for mask, r in enumerate(ranks))
+            # The empty basis can be used repeatedly.
+            require(hereditary == (d == 0 or has_disjoint_bases(bases, s)))
+            if not hereditary:
+                continue
+            passing[s] += 1
+            remaining = set(range(1 << n))
+            while remaining:
+                a = min(remaining)
+                translate = {a ^ v for v in space}
+                remaining -= translate
+                cosets[s] += 1
+                for p, q in [(1, 2), (51, 100), (3, 4)]:
+                    # Clear denominators in sum rho^weight <= (1 + rho^s)^d.
+                    lhs = sum(p**v.bit_count() * q**(n - v.bit_count()) for v in translate)
+                    rhs = (q**s + p**s)**d * q**(n - s*d)
+                    require(lhs <= rhs)
+    require(spaces == 2825 and passing[2] == 923 and cosets[2] == 12488)
+    print(f"Six-bit subspaces: {spaces}. Support criterion agrees with disjoint bases.")
+    for s in range(2, n + 1):
+        print(f"  s = {s}: {passing[s]} spaces, {cosets[s]} translates.")
+    print("  Weight bound verified at 1/2, 51/100 and 3/4.")
 
     # The full space has support 4 and dimension 2, yet a one-dimensional
     # subspace lives on one coordinate. The relaxed assertion would be false.
@@ -335,6 +355,39 @@ def repeated_directions():
     print(f"Repeated third differences: {total}, nonzero: {seen}.")
 
 
+def product_pair_law():
+    # With endpoints 8, 9 fixed, the two labels are independent
+    # triples drawn from the other eight positions. For a fixed 6-set each
+    # partition into a first triple and its complement occurs exactly once.
+    labels = [bits(t) for t in combinations(range(8), 3)]
+    counts = Counter(u ^ v for u, v in product(labels, repeat=2) if not u & v)
+    require(counts == Counter({bits(t): comb(6, 3) for t in combinations(range(8), 6)}))
+    print(f"Repeated product: {len(labels)**2} ordered label pairs, "
+          f"{sum(counts.values())} disjoint, {len(counts)} equally likely unions.")
+
+
+def xorsat_witness():
+    """Enclose G_k by exact Taylor bounds on exp(-z) for the example in 8.4."""
+    k = 6
+    density = Fraction(99870, 100000)**2
+
+    def bounds(x):
+        z = k * density * x**(k - 1)
+        term = Fraction(1)
+        value = z - (k - 1) * density * x**k  # constant 1 cancels
+        for i in range(1, 42):
+            term *= -z / i
+            value += term
+        # The degree-41 remainder is positive and the degree-42 one negative.
+        return value, value - term * z / 42
+
+    left = bounds(Fraction(1))
+    right = bounds(Fraction(9974, 10000))
+    require(left[0] < left[1] < Fraction(-8, 100000))
+    require(right[1] > right[0] > Fraction(2, 100000))
+    print("XORSAT, c = 0.99870: G(1) < -8/100000, G(0.9974) > 2/100000.")
+
+
 def critical_example():
     pairs = [(0, 1), (2, 3), (4, 5)]
     rows = [(first + (s,), second)
@@ -368,4 +421,6 @@ if __name__ == "__main__":
     visibility()
     affine_weights()
     repeated_directions()
+    product_pair_law()
+    xorsat_witness()
     critical_example()
