@@ -141,6 +141,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **What does recharge reveal?** [Agreement from the order of two trials](reservoir-pairs/README.md) keeps a bit when two mixed trials have opposite orientations. With the four pumps disconnected during both trials and repeatable work profiles, each cell owes the same energy in either order. The entire external recharge record then agrees. A residual connection can reveal the order in the exact measurement model.
 
+**After both input currents have ended.** [The delayed contact](delayed-contact/README.md) still gives the late port during a short interval. Repeating the first two slots in reverse order at calibrated dates makes the four modeled cell states coincide at release, even with a common positive residual pump coefficient. A live pump trace can still distinguish the histories. [One batch for six readers](one-batch/README.md) uses a fixed binary map on 5,072 retained bits per link under an explicit noise model.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.

@@ -19,6 +19,8 @@ This is a conditional, finite-time result. **The switch is a new assumption.** T
 
 The [six-reader protocol](../without-issuer/README.md) now gets all its private words from the pair experiments. Each participant contributes to the result without drawing a separate 32-byte word. Private random choices are still required at the input.
 
+**Two follow-up experiments.** [One batch for six readers](../one-batch/README.md) replaces the 17-fold parity of Section 6 with a fixed binary map. [A delayed contact](../delayed-contact/README.md) reads the order after both inputs end and extends the two-slot control of Section 3 to four slots. It separates exact state equality at release from the assumptions needed for noisy live observations.
+
 ## 1. The accepted event
 
 Alice and Bob each make one binary choice per slot. Zero schedules an early pulse and one a late pulse. The joint readout publishes the sum $x+y$. Fix two consecutive slots **before** observing them. Write $U=(0,1)$ and $V=(1,0)$. Retain precisely the following cases.
