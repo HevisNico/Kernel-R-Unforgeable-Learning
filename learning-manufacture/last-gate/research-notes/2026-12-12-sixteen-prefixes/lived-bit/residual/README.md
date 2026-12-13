@@ -30,6 +30,8 @@ There is a further distinction between a fixed list of fields and the field used
 
 The complexity of finding *one* deletion does not follow from the hardness of deciding the entire instance. In particular the linear rule can return a safe answer on the first instance even when the answer reveals nothing about satisfiability. No claim is made that the family is closed under subsequent deletions.
 
+**[Can changing the field always work?](ALL-FIELDS.md)** A Boolean variant makes the pin rule fail over all fields simultaneously. A concrete recording with one repair has 9,288 safe deletions and no exclusion by that rule. Its [separate checks](check_boolean.py) include a control where three successive passes of the same rule do recover the unique repair.
+
 ## 2. From finite relations to an honest M2 reference
 
 ### Signals and gates
