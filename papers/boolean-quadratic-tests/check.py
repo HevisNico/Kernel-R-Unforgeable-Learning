@@ -1,4 +1,4 @@
-"""Finite consistency checks for the quadratic-tests research draft.
+"""Finite checks for quadratic tests of random local functions.
 Python 3.10+ and the standard library only.  No external input or network.
 All random tests are reproducible. These checks do not prove an asymptotic bound.
 """
@@ -180,7 +180,7 @@ def inverse(M, p):
 
 
 def schur(M, close, bad, p):
-    """Section 6 with one indicator per row. Return the partition and factorisation."""
+    """Sections 7 and 8 with one indicator per row. Return the partition and factorisation."""
     n = len(M)
     I, J = [], []
 

@@ -1,11 +1,11 @@
-\documentclass[12pt,a4paper]{article}
+\documentclass[11pt,a4paper]{article}
 \usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=25pt,headsep=8mm,footskip=12mm]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,charter}
 \usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
 \usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec,tikz}
 \usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
-\hypersetup{pdftitle={When do random local functions fool quadratic tests?},pdfauthor={Research draft for discussion},pdfsubject={A candidate extension of Kernel R to independent Boolean rows}}
+\hypersetup{pdftitle={Quadratic tests of random local functions},pdfsubject={A Boolean dichotomy and the effect of rare overlaps}}
 \definecolor{ink}{HTML}{142E46}
 \definecolor{sea}{HTML}{006862}
 \definecolor{pale}{HTML}{ECF6F4}
@@ -13,16 +13,16 @@
 \definecolor{rulegray}{HTML}{BDD0D1}
 \color{ink}
 \pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RESEARCH NOTE}
-\fancyhead[R]{\small\sffamily\color{fog}Random local functions\enspace\textperiodcentered\enspace 13 December 2026}
-\fancyfoot[L]{\small\sffamily\color{fog}Working draft for independent review}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RANDOM LOCAL FUNCTIONS}
+\fancyhead[R]{\small\sffamily\color{fog}13 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Quadratic tests of random local functions}
 \fancyfoot[R]{\sffamily\bfseries\thepage}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
 \titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
 \titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
 \titlespacing*{\section}{0pt}{4pt}{7pt}
 \titlespacing*{\subsection}{0pt}{9pt}{2pt}
-\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt plus 1pt minus 1pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt plus 1pt minus 1pt}
 \setlength{\emergencystretch}{1.6em}
 \setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
 \raggedbottom
@@ -37,61 +37,100 @@
 \newcommand{\im}{\operatorname{im}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\tr}{^{\mathsf T}}
-\newcommand{\gap}{\medskip}
 \newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
 \newcommand{\page}[1]{\newpage\section{#1}}
 \newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
-\newcommand{\smallcap}[1]{{\sffamily\bfseries\small\color{sea}#1}}
-\newcommand{\kernel}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7c7250bb366a9d45f89f042dc18ffc02e1d72fd0/papers/quadratic-tests/main.tex}{Kernel R manuscript}}
 \begin{document}
-{\sffamily\bfseries\fontsize{25}{28}\selectfont When do random local functions\\[2pt]fool quadratic tests?\par}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont Quadratic tests of random\\[1pt]local functions\par}
 \vspace{2pt}
-{\large\color{sea}A proposed dichotomy for Boolean predicates at small polynomial stretch\par}
-\vspace{5pt}
-\textbf{Abstract.} For each output, draw an ordered list of $d$ distinct seed positions independently and uniformly, then apply the same Boolean predicate $P$ to every list. The public lists may be inspected before choosing a test. We give a candidate proof that, for $m=\lfloor n^{1+\eps}\rfloor$ outputs and fixed $0<\eps<1/10$, the predicates that fool all quadratic tests over $\F_2$ are exactly the non-affine, 2-resilient predicates. The proof uses a local mixed difference on a tree, followed by a rank argument for dense tests. It also gives an exponential bound at linear stretch and a criterion for fixed finite alphabets.
+{\large\color{sea}A Boolean dichotomy and the effect of rare overlaps\par}
+\vspace{7pt}
 
-\section{The Boolean question}
-For a public host $H=(S_1,\ldots,S_m)$ as above, put $F_H(x)_i=P(x_{S_i})$. Write $\U_j$ for $j$ independent fair bits. Rows may coincide, but within each row the $d$ indices are distinct. For $Q$ multilinear of degree at most two over $\F_2$, measure
+\textbf{Abstract.} A public list of input positions specifies each output of a random local function. A test may inspect every list before deciding which output bits to multiply and add modulo two. For linear stretch and for $m=\lfloor n^{1+\eps}\rfloor$ with $0<\eps<1/10$, we show that the maximum distinguishing gap tends to zero exactly for the non-affine, 2-resilient predicates. The error on a typical list system is exponentially small in a power of $n$. The mean error is polynomially small. We give its leading constant and show that a parity of two outputs accounts for the leading term. The proof uses mixed differences on trees to control local interactions and a rank decomposition to handle dense tests.
+
+\section{The Boolean problem}
+Which local rules hide the difference between $m$ outputs of a short random seed and $m$ independent bits? A test that adds output bits reads a single parity. A quadratic test can also add products of pairs, including all $\binom m2$ pairs simultaneously. Its acceptance probability on uniform bits need not be $1/2$, so both distributions enter the comparison.
+
+Let $P:\{0,1\}^d\to\{0,1\}$ be fixed. A \emph{host} $H=(S_1,\ldots,S_m)$ consists of independent uniform ordered $d$-tuples of distinct elements of $[n]$. Different rows may coincide. Put $F_H(x)_i=P(x_{S_i})$ and let $\U_j$ denote $j$ independent fair bits. For $a=1,2$ define
 \[
- D(H)=\max_Q\left|\Pr[Q(F_H(\U_n))=1]-\Pr[Q(\U_m)=1]\right|.
+ D_a(H)=\max_{\deg Q\le a}
+ \left|\Pr[Q(F_H(\U_n))=1]-\Pr[Q(\U_m)=1]\right|.
 \]
-A predicate is \emph{2-resilient} if it remains balanced after assigning any values to at most two of its inputs, including the empty assignment. Affine means a parity plus a constant.
+The polynomials are multilinear over $\F_2$, with no restriction on the number of terms. For each realised host the test may depend on the entire host. A predicate is \emph{2-resilient} if it remains balanced after any assignment of at most two inputs, including the empty assignment. An affine predicate is a parity plus a constant.
 
-\boxnote{\textbf{Theorem A (proposed).} Fix $d$ and $P$. For a non-affine, 2-resilient predicate, with probability $1-o(1)$ over $H$,
+\boxnote{\textbf{Theorem A (Boolean dichotomy).} In either range below, the following are equivalent as $n\to\infty$.
+\begin{enumerate}[label=\textnormal{(\roman*)},topsep=2pt]
+\item $D_1(H)\to0$ in probability.
+\item $D_2(H)\to0$ in probability.
+\item $P$ is non-affine and 2-resilient.
+\end{enumerate}
+Under (iii), with probability $1-o(1)$ over $H$,
 \[
 \begin{array}{ll}
-D(H)\le \exp(-\Omega(n)), &m=\lfloor cn\rfloor,\quad c>1\ \text{fixed},\\[2pt]
-D(H)\le \exp(-\Omega(n^{1-10\eps})),&
+D_2(H)\le \exp(-\Omega(n)), &m=\lfloor cn\rfloor,\quad c>1\ \text{fixed},\\[3pt]
+D_2(H)\le \exp(-\Omega(n^{1-10\eps})),&
 m=\lfloor n^{1+\eps}\rfloor,\quad 0<\eps<1/10\ \text{fixed}.
 \end{array}
+\]}
+
+The equivalence concerns a sequence of random hosts. On one fixed host, quadratic tests can beat every parity even when each pair of outputs is independent (Section~13). The exponent $1/10$ is a sufficient range of the proof. A sharp threshold would require further work.
+
+\page{Typical error and mean error}
+Consider the five-bit predicate studied by O'Donnell and Witmer~\cite{ow},
+\[
+  P_5(x)=x_1\oplus x_2\oplus x_3\oplus x_4x_5 .
 \]
-Otherwise $D(H)$ fails to tend to zero in probability in both regimes. In the polynomial regime a constant gap occurs with probability $1-o(1)$.}
+Two pins leave at least one free parity bit. The last two variables give a nonzero second difference. Now suppose two rows use the same three parity inputs, in any order, with all four product inputs distinct and outside the triple. The parity of their outputs is the XOR of two independent Bernoulli$(1/4)$ variables. It equals one with probability $3/8$, giving a gap of $1/8$. Such a coincidence is rare. It determines the leading term of the average over hosts.
 
-\term{Example} $P=x_1\oplus x_2\oplus x_3\oplus(x_4x_5)$ retains a fresh parity bit after two pins. A mixed difference in the last two bits proves non-affinity. At $\eps=1/20$ the proposed conclusion is $D(H)\le e^{-\Omega(\sqrt n)}$ for a typical public host. The error concerns this fixed host. Averaging over hosts also incurs the probability of exceptional graphs.
+Write $f(x)=(-1)^{P(x)}$, $\widehat f(S)=\E_x f(x)(-1)^{\sum_{j\in S}x_j}$ for uniform $x$, and put
+\[
+  \tau=\min\{|S|:\widehat f(S)\ne0\},\qquad
+  W_\tau=\sum_{|S|=\tau}|\widehat f(S)|,\qquad
+  \mu=m^2/n^\tau .
+\]
+Averaging a Walsh expansion over all but a given set of inputs retains precisely the coefficients supported there. Thus 2-resilience is equivalent to $\tau\ge3$.
 
-\term{Scope} Applebaum's Question 4.11 asks for a classification by predicate and length~\cite{app}. Theorem A addresses the two ranges above. The linear-test dichotomy of Applebaum, Bogdanov and Rosen~\cite{abr} supplies the benchmark. The \kernel{}~\cite{kr} studies group products on regular hosts. Its separated cuts, Schur completion and lift modulo four motivate this argument. The new steps below target independent rows and general predicates. The asymptotic argument is unrefereed and has no Lean formalisation. Priority remains to be checked.
-\page{A criterion for finite alphabets}
-Fix finite sets $\X,\Y$ of size at least two, a prime $p$, and $P:\X^d\to\Y$. Write $X$ for a uniform seed in $\X^n$ and $Y$ for independent uniform letters in $\Y^m$. A test $Q:\Y^m\to\F_p$ is a sum of arbitrary functions of at most two letters. The conclusion is a bound on the gap for every event $Q=a$. Equivalently up to constants, one can bound the phase gap with $e_q(t)=\exp(2\pi\mathrm i t/q)$,
+\boxnote{\textbf{Theorem B (mean distinguishing gap).} Under Theorem~A(iii), in both ranges of Theorem~A, for $a=1,2$,
+\[
+ \E_H D_a(H)=
+ \frac{\binom m2 \tau!}{2n^\tau}\,W_\tau^2+
+ O\big(\mu^{3/2}+\mu/n\big).
+\]
+In fact $0\le \E_H[D_2(H)-D_1(H)] = O(\mu^{3/2})$. Constants may depend on $P$ and the fixed stretch parameters.}
+
+For $P_5$ the only coefficient at level three is $\widehat f(\{1,2,3\})=1/2$. When $m=2n$, both means are $3/(2n)+O(n^{-3/2})$. Theorem~A gives an exponentially smaller bound on a typical host. Both statements concern the maximum over tests chosen \emph{after} seeing the host. In the joint experiment with public $H$, an unrestricted choice of $Q_H$ attains $\E_H D_a(H)$. Choose an optimiser for each host and complement its acceptance bit if necessary to align the signs. This assertion makes no efficiency claim.
+
+\subsection*{Relation to previous results}
+Applebaum's Question~4.11 asks for a classification by predicate and output length~\cite{app}. Theorem~A answers this question in the two ranges stated above. Applebaum, Bogdanov and Rosen~\cite{abr} give the linear benchmark, including a positive result up to $\eps<1/4$. For $P_5$, O'Donnell and Witmer~\cite[Theorem III.1]{ow} reach $m\le n^{3/2-\delta}$ for linear tests. A linear test of these outputs can be quadratic in the \emph{seed}. Here a quadratic test of the outputs can have degree four in that seed.
+
+Two further constructions illustrate the role of dependence. Applebaum, Barak and Wigderson~\cite[Theorem 9.1]{abw} use fresh noise in sparse linear equations. Viola~\cite[Theorem 2]{viola} adds independent small-bias sources. The rows here share one seed, and no independent noise is added.
+
+Applebaum and Lovett~\cite{al} study linear distinguishers and polynomial-calculus derivations in the seed variables. Their pair argument is discussed in Section~11. Bogdanov, Kothari and Rosen~\cite[Theorem 16]{bkr} study a bounded fourth-norm statistic in a different experiment. Lee et al.~\cite{llnv} construct explicit generators for modular polynomials. Here the generator is prescribed, and the degree restriction falls on the test in the output variables.
+
+\page{Finite alphabets and necessary conditions}
+Fix finite sets $\X,\Y$ of size at least two, a prime $p$, and $P:\X^d\to\Y$. Write $X$ for a uniform seed in $\X^n$ and $Y$ for independent uniform letters in $\Y^m$. A test $Q:\Y^m\to\F_p$ is a sum of arbitrary functions of at most two letters. Write $e_q(t)=\exp(2\pi\mathrm i t/q)$ and
 \[
  \Adv_H(Q)=\big|\E e_p(Q(F_H(X)))-\E e_p(Q(Y))\big|.
 \]
-Indeed, expand the event indicator in the $p$ characters and apply the phase bound to each scalar multiple of $Q$. The two conditions we need are
+Expanding the indicator of $Q=a$ in characters reduces its gap to the phase gaps for the scalar multiples of $Q$. For $p=2$ the phase gap is twice the acceptance gap.
+
 \begin{enumerate}[label=\textbf{(\Alph*)}]
-\item The output of $P$ on independent uniform letters is uniform after any assignment of at most two inputs.
-\item No nonconstant $a:\Y\to\F_p$ has $a(P(x))=c+\sum_{j=1}^d b_j(x_j)$ for unary functions $b_j:\X\to\F_p$.
+\item The output on independent uniform letters is uniform after any assignment to at most two inputs.
+\item No nonconstant $a:\Y\to\F_p$ satisfies $a(P(x))=c+\sum_{j=1}^d b_j(x_j)$ for unary functions $b_j:\X\to\F_p$.
 \end{enumerate}
-\term{Theorem B (proposed)} Under (A) and (B), the upper bounds of Theorem A hold for $\max_Q\Adv_H(Q)$, with constants allowed to depend on the fixed parameters. Both conditions are necessary for the event gaps to tend to zero in probability at $m=\lfloor n^{1+\eps}\rfloor$. For binary alphabets and $p=2$, condition (B) is precisely non-affinity.
+\term{Theorem C (finite alphabets)} Under (A) and (B), the upper bounds of Theorem A hold for $\max_Q\Adv_H(Q)$. Both conditions are necessary for the maximum gap over events $Q=a$ to tend to zero in probability at $m=\lfloor n^{1+\eps}\rfloor$ in the stated range.
 
-\subsection*{Why the obstructions are real}
-If the output is unbalanced, one letter indicator suffices. Otherwise suppose (A) fails when pinning $s\in\{1,2\}$ positions. For a suitable output letter $b$, its conditional probability $g$ given those positions has positive variance. Take two rows agreeing on exactly those positions in order, with all remaining variables disjoint from one another and the pins. The product of their $b$-indicators has gap $\E[g^2]-(\E g)^2>0$.
+\subsection*{Necessity and the Boolean reduction}
+An unbalanced output is detected by one letter indicator. Otherwise, if (A) fails after pinning $s\in\{1,2\}$ positions, some output letter has conditional probability $g$ of positive variance. For two rows agreeing exactly on those positions in order and disjoint elsewhere, the product of their letter indicators has gap $\mathrm{Var}(g)$. In the Boolean case even their XOR has gap $2\mathrm{Var}(g)$, by conditional independence.
 
-Each unordered pair of rows has probability $\Theta(n^{-s})$ of this overlap. The indicators are pairwise independent, since conditioning on one common row leaves the same probability for each of the two others. Thus their sum $Z$ has $\mathrm{Var}(Z)\le\E Z$. The event $Z>0$ has probability at least $\E Z/(1+\E Z)$, which tends to one at polynomial stretch. At linear stretch and $s=2$ this gives a positive lower bound, sufficient to preclude convergence in probability.
+Each unordered pair has probability $\Theta(n^{-s})$ of this overlap. The indicators are pairwise independent, since conditioning on the one common row leaves the event probability unchanged and the other rows independent. The count $Z$ has $\mathrm{Var}(Z)\le\E Z$. Cauchy--Schwarz gives $\Pr[Z>0]\ge\E Z/(1+\E Z)$. This tends to one at polynomial stretch. For $s=2$ at linear stretch it stays bounded away from zero, which precludes convergence in probability.
 
-If (B) fails, the $m$ functions $a(F_H(X)_i)$ modulo constants lie in dimension at most $n(|\X|-1)$. Above this dimension a nontrivial linear combination is constant on the image. Under independent uniform outputs, condition on all but one term with nonzero coefficient. The chance of hitting that constant is at most $1-1/|\Y|$. This covers $m>n$ for binary inputs.
+If (B) fails, the $m$ functions $a(F_H(X)_i)$ modulo constants lie in dimension at most $n(|\X|-1)$. Above this dimension a nontrivial linear combination is constant on the image. For uniform outputs, condition on all but one term with nonzero coefficient. The chance of hitting the constant is at most $1-1/|\Y|$. For Boolean alphabets and $p=2$ this covers $m>n$, gives an affine test, and (B) is exactly non-affinity. Hence Theorem C implies Theorem A.
 
-\term{Group products} For $P(x,y,z)=xyz$ in a finite group $G$ as in~\cite{bbkk}, (A) holds. Evaluating a putative additive representation with some inputs set to the identity gives $a(xy)=a(x)+a(y)-a(1)$. Thus (B) means $\mathrm{Hom}(G,\F_p)=0$. A nonzero such homomorphism gives a linear relation for $m>n$, by dependence of the incidence rows modulo $p$. This extends the criterion in~\cite{kr} to independent rows.
+\term{Group products} For $P(x,y,z)=xyz$ in a finite group $G$ as in~\cite[Section 6]{bbkk}, (A) holds. Substituting identity elements yields $a(xy)=a(x)+a(y)-a(1)$. Thus (B) is equivalent to $\mathrm{Hom}(G,\F_p)=0$. Conversely a nonzero homomorphism gives a linear relation for $m>n$ by dependence of incidence rows modulo $p$. This recovers the criterion of~\cite{kr} for independent rows.
+\page{A deterministic bound for a fixed host}
+We adapt the separated cuts, matrix completion and lift modulo four from the regular group-product argument of Breuillaud~\cite{kr}. Two changes are essential. Second differences detect the obstruction (B) even for a Boolean predicate of degree two. A local argument on an incidence tree handles the residual pairs without assuming a bounded maximum input degree.
 
-\page{What a fixed host must provide}
 The bipartite incidence graph has rows on one side and input positions on the other. The graph $L$ on the rows connects two distinct rows sharing an input. Write $B_s(i)$ for its closed ball of radius $s$, and $B_s(T)$ for the union over $i\in T$. Call two different rows \emph{near} if their $L$-distance is at most two and \emph{far} otherwise.
 
 Fix a base letter $0$ in $\Y$. Over any abelian coefficient group a test has an anchored expression
@@ -104,22 +143,22 @@ For coefficients in $\F_p$, let $x_i$ be the vector of indicators of the nonbase
 
 \term{Host data} Write $E$ for the rows that share two or more inputs with some other row, and $\Phi(t)=\max_{|T|\le t}|B_2(T)|$. Use integers $k,M_0\ge1$ with these properties.
 \begin{enumerate}[label=\textbf{\arabic*.}]
-\item The output on every set of at most $k$ rows is exactly uniform.
+\item On every set of at most $k$ rows the output law agrees with a reference law $Y^*$. Normally $Y^*=Y$. We also allow one designated pair $J\subseteq E$ of rows to have an arbitrary joint law, independent of all remaining letters, which are uniform and independent. Take $J=\varnothing$ in the ordinary case.
 \item All but at most $k/2$ rows $e$ are \emph{good}. The incidence ball of radius eight at a good row is a tree, and $|B_6(i)|\le M_0$ for every $i\in B_2(e)$.
 \end{enumerate}
 Define $\rho$ to be the maximum rank of $M[A,B]$ over disjoint row sets $A,B$ avoiding $E$ whose union is pairwise far. Blocks are selected in full. An empty cut has rank zero.
 
-\boxnote{\textbf{Deterministic estimate.} Under (A), (B) and the two host properties, constants $\alpha,\beta>0$ depending only on the local alphabets, $d$, $P$ and $p$ suffice for every integer $r\ge1$:
+\boxnote{\textbf{Proposition 4.1.} Under (A), (B) and the two host properties, write $\Adv_H^*(Q)$ for the phase gap with $Y^*$ in place of $Y$. There exist $\alpha,\beta>0$ depending only on $\X,\Y,d,P,p$ such that every integer $r\ge1$ satisfies
 \[
- \Adv_H(Q)\le 2e^{-\alpha r}+
+ \Adv_H^*(Q)\le 2e^{-\alpha r}+
   2p^{\,\{2b[|E|+\Phi(4r)]+r\}/2}\,\exp(-\beta k/M_0).
  \tag{1}
 \]}
-\term{Proof plan} Sections 4 and 5 bound local phases, including phases modulo four. Section 6 gives the first term for $\rho\ge r$. Sections 6 and 7 handle $\rho<r$ by expressing a phase as a combination of local phases with controlled coefficient sum. These are pointwise arguments for a fixed host and an arbitrary test. There will be no union bound over tests.
+\term{Proof plan} Sections 5--6 bound local phases, including phases modulo four. Section 7 gives the first term for $\rho\ge r$. Sections 7--8 handle $\rho<r$ by expanding the test in local phases with controlled coefficient sum. These are pointwise arguments for a fixed host and an arbitrary test. There will be no union bound over tests.
 
 \term{Mixed differences} For two distinct input positions $u,v$, a rectangle difference is the signed sum $f(a,b)-f(a',b)-f(a,b')+f(a',b')$, holding other coordinates fixed. All such differences vanish exactly when $f$ is a constant plus unary terms. Indeed, changing one coordinate then has an increment independent of every other coordinate. Sum the increments along a path from a fixed base word.
 \page{A local witness from a unique path}
-Set $q=p$ for odd $p$ and $q=4$ for $p=2$. We claim that every local $\Z/q$-valued test $\psi$ has phase gap at most $2\exp(-\beta k/M_0)$. At most $k$ active rows give zero gap. Otherwise there are at least $k/2$ active good rows.
+\term{Lemma 5.1} Set $q=p$ for odd $p$ and $q=4$ for $p=2$. Every local $\Z/q$-valued test $\psi$ has phase gap against $Y^*$ at most $2\exp(-\beta k/M_0)$. At most $k$ active rows give zero gap. Otherwise there are at least $k/2$ active good rows. For each such root we find a mixed difference of the composite that comes from just one term. Section~6 packs those differences.
 
 \term{Choose a witness for an active good row $e$} Look first for a nonzero pair at distance two with \emph{both} endpoints in $B_2(e)$. If one exists, choose it. Otherwise take a nonzero adjacent pair incident to $e$ if possible. In the remaining case use the nonzero unary term at $e$. Denote the selected row set by $C_e$, of size one or two.
 \begin{center}
@@ -136,60 +175,62 @@ Set $q=p$ for odd $p$ and $q=4$ for $p=2$. We claim that every local $\Z/q$-valu
 \end{center}
 \term{Why the pair is visible} For selected rows $i,j$, fix their input on each side facing the path, namely $a,b$ in the picture or the single shared input for adjacent rows. By (A), varying the exterior inputs of each row still attains every output letter. The two exterior sets are disjoint. Since $h_{ij}$ is anchored and nonzero, its pullback has a nonzero rectangle difference between these two sets. Change one coordinate at a time on each side and telescope. Some exterior $u,v$ admit a nonzero mixed difference.
 
-Any other term reading both $u$ and $v$ gives an incidence walk of length at most six between them, using the row or the two rows and possibly a middle row. Each end is at distance at most five from $e$, so every vertex of such a walk lies within radius eight. In the distance-two case the unique path already has length six. The walk must traverse it exactly, forcing the same end rows. In the adjacent case any competing distance-two term would have both rows in $B_2(e)$, since each touches an input of an endpoint and one endpoint is $e$. This was excluded first. A walk of length at most four now forces the chosen pair.
+Any other term reading both $u$ and $v$ gives an incidence walk of length at most six between them, using the row or the two rows and possibly a middle row. Each end is at distance at most five from $e$, so every vertex of such a walk lies within radius eight. In the distance-two case the unique path already has length six. The walk must traverse it exactly, forcing the same end rows. In the adjacent case any competing distance-two term would have both rows in $B_2(e)$, since each touches an input of an endpoint and one endpoint is $e$. This was excluded first. A walk of length at most four now forces the chosen pair. A competing unary term would give a walk of length two, which is impossible.
 
-\term{The unary case} A nonzero anchored $u_e$ has a nonzero mixed difference after composition with $P$ by (B). For $q=4$, reduce $u_e$ modulo two if it takes an odd value, or divide its even values by two and work in $\F_2$. Either operation would preserve a unary-sum representation of the composite in the sense of vanishing rectangle differences. An interfering distance-two term has both endpoints in $B_2(e)$. Any shorter walk joining the chosen inputs must pass through $e$, which has no incident pair. Thus in all cases the mixed difference of the full composite equals that of the chosen term for every assignment.
+\term{The unary case} A nonzero anchored $u_e$ has a nonzero mixed difference after composition with $P$ by (B). For $q=4$, reduce $u_e$ modulo two if it takes an odd value, or divide its even values by two and work in $\F_2$. If all differences vanished modulo four, those of the resulting nonconstant output function composed with $P$ would vanish modulo two, contradicting (B). An interfering distance-two term has both endpoints in $B_2(e)$. A shorter walk must pass through $e$. A walk of length at most four uses at most two row vertices, so an interfering pair would be incident to $e$. Thus in all cases the mixed difference of the full composite equals that of the chosen term for every assignment.
 
 \boxnote{\textbf{Why the selection order matters.} Suppose rows $k,i,j$ form a path, with $k$ sharing $u$ with $i$ and $i$ sharing another bit with $j$. Take a private bit $v$ of $j$. Use the five-bit example with $u$ an XOR input in both $i$ and $k$ and $v$ an XOR input in $j$. In $y_i y_j+y_k y_j$ the two mixed differences in $u,v$ cancel over $\F_2$. Choosing the distance-two pair $k,j$ first gives exterior inputs for which that cancellation is impossible.}
 \page{From local differences to a bound on bias}
 \term{Packing the witnesses} Retain one root $e$ and discard every candidate $e'$ with a row of $C_{e'}$ at $L$-distance at most four from a row of $C_e$. Each discarded root is within distance six of a row in $C_e$, since $C_{e'}\subset B_2(e')$. This removes at most $2M_0$ roots per step, including the chosen root. We obtain at least $k/(4M_0)$ witnesses.
 
-For each witness leave just its two selected inputs free and condition on all remaining inputs. No term reads free inputs of two witnesses. Such a term would connect their selected rows in at most $1+2+1$ steps in $L$. Consequently the conditional phase average factors, up to a constant phase. The chosen rectangle is nonzero for at least one setting of the remaining inputs in the selected rows, an event of probability at least $|\X|^{-2d}$. These events are independent because the selected row sets use disjoint inputs. Outside terms cannot change the rectangle.
+Leave two inputs $u_e,v_e$ free per retained witness and condition on the other inputs $Z$. No term reads free inputs of two witnesses. It would connect their selected rows in at most $1+2+1$ steps in $L$. The conditional phase average therefore factors, up to a constant phase, into quantities $g_e(Z)$, each an average over just $u_e,v_e$.
 
-On that event the corresponding factor has modulus bounded by some fixed $\eta<1$, since a nonconstant phase on two uniform letters has this property by finiteness. Elsewhere use the bound one. Averaging the product of these bounds gives
+These factors can depend on common coordinates of $Z$. Instead of assuming independence of the factors, let $A_e$ specify the values in the selected rows, other than $u_e,v_e$, that give the nonzero rectangle from Section~5. Its probability is at least $|\X|^{-2d}$. The events $A_e$ are independent because the selected rows of different witnesses use disjoint inputs. Outside terms cannot change the rectangle.
+
+On that event the corresponding factor has modulus bounded by some fixed $\eta<1$, since a nonconstant phase on two uniform letters has this property by finiteness. Thus $|g_e(Z)|\le 1-(1-\eta)\mathbf1_{A_e}$. Averaging the product of these independent upper bounds gives
 \[
   \left|\E e_q(\psi(F_H(X)))\right|
    \le \big(1-(1-\eta)|\X|^{-2d}\big)^{k/(4M_0)}.
 \]
-For uniform outputs leave the chosen rows themselves free. An anchored nonzero pair cannot be cancelled by unary terms, and a selected singleton has no incident pair. The same packing therefore gives exponential decay, proving the local claim after adjusting $\beta$.
+For $Y^*$ leave just the chosen rows free. They avoid $E$ since a double overlap involving a row in $B_2(e)$ would put a four-cycle within incidence radius six of $e$. Thus they avoid $J$ and remain independent uniform letters. The conditional phase again factors. Each factor has modulus uniformly below one, since unary terms cannot cancel an anchored pair and a chosen singleton has no incident pair. This proves Lemma~5.1.
 
 \subsection*{A rank estimate for independent blocks}
-We record the cut estimate used for dense tests. Consider independent uniform blocks $U_i,V_j$, each on $N\ge2$ symbols. Encode the base symbol by zero and each other symbol by a different basis vector. Let $u,v$ concatenate these vectors. For $R$ over $\F_p$ and arbitrary unit-modulus functions $a,b$,
+\term{Lemma 6.1} Consider independent uniform blocks $U_i,V_j$, each on $N\ge2$ symbols. Encode the base symbol by zero and each other symbol by a different basis vector. Let $u,v$ concatenate these vectors. For $R$ over $\F_p$ and arbitrary unit-modulus functions $a,b$,
 \[
  \left|\E\, a(u)b(v)e_p(u\tr Rv)\right|\le e^{-c(N,p)\rk R}. \tag{2}
 \]
-Cauchy--Schwarz in $v$ bounds the square by $\E_{u,u'}\eta_0^{w}$, where $w$ counts nonzero blocks of $(u-u')\tr R$, $u'$ is independent, and $\eta_0<1$ bounds every nonconstant single-block phase average. Keep each column block independently with probability $1-\eta_0$. The power $\eta_0^w$ is the probability that the retained vector vanishes.
+Cauchy--Schwarz in $v$ bounds the square by $\E_{u,u'}\eta_0^{w}$, where $w$ counts nonzero blocks of $(u-u')\tr R$, $u'$ is independent, and $\eta_0<1$ bounds every nonconstant single-block phase average. Keep each column block independently with probability $1-\eta_0$. Then $\eta_0^w$ is the chance that the retained vector vanishes, with $0^0=1$.
 
-For a fixed retained matrix $R'$ of rank $s$ and a fixed $u'$, the chance of vanishing is at most $(1-1/N)^{s/(N-1)}$. Select row blocks backwards, keeping one whenever it enlarges the span. At least $s/(N-1)$ are kept. Condition on discarded blocks and reveal kept blocks forwards. Modulo the span of later blocks, the present block must hit a prescribed vector under a nonconstant map, of probability at most $1-1/N$.
+For a fixed retained matrix $R'$ of rank $s$ and a fixed $u'$, the chance of vanishing is at most $(1-1/N)^{s/(N-1)}$. Scan row blocks backwards, keeping a block whenever it enlarges the span. At least $s/(N-1)$ are kept. Condition on discarded blocks and reveal kept blocks forwards. Modulo the span of later blocks, the present block must hit a prescribed vector under a nonconstant map, of probability at most $1-1/N$. Indeed, zero and some basis letter have distinct images in the quotient.
 
 Choose independent scalar columns of $R$ forming a basis. For a block containing $t$ of them, retention preserves those $t$ independent columns. With $\lambda=(1-1/N)^{1/(N-1)}$, the squared bound is at most the product of $\eta_0+(1-\eta_0)\lambda^t$ over the blocks. At least $\rk R/(N-1)$ factors have $t>0$. This proves (2).
 
 \page{Transferring rank and completing a matrix}
 \subsection*{Large separated cuts}
-Suppose $\rho\ge r$ and take a cut $A,B$ witnessing this. With independent uniform outputs, fix the other rows and apply (2) to $M[A,B]$. Contributions internal to either side only change the phases $a,b$.
+Suppose $\rho\ge r$ and take a cut $A,B$ witnessing this. Under $Y^*$ the cut avoids $J\subseteq E$. Condition on all other letters and apply (2) to $M[A,B]$. Contributions internal to either side only change the phases $a,b$.
 
 On the image side fix the seed letters outside the rows of $A\cup B$. Each selected row now has its own independent uniform block in $\X^d$. Any other row reads at most one block by separation, and at most one input of it since the selected rows avoid $E$. Hence the conditioned function is still a sum of unary and pair terms in the blocks. Let $R$ be its anchored cross matrix from blocks in $A$ to blocks in $B$.
 
 \term{Recovering the cut} On each block, send a function of its $d$ inputs to the vector of all its mixed rectangle differences. This linear operator kills constants and functions of a single input. On the span of the $b$ indicator functions $[P(x)=y]$, $y\ne 0$, its matrix $D$ has full column rank. A nonzero kernel vector would produce a nonconstant anchored $a:\Y\to\F_p$ with $a\circ P$ a sum of unary functions, contrary to (B).
 
-Apply that operator to each side of the cross matrix, extending the anchored tables by a zero row and column at the base points. Every term involving an unselected reader on either side disappears. The resulting block matrix is
+Apply that operator to each side of the cross matrix, extending the anchored tables by a zero row and column at the base points. Anchoring changes only one-sided terms, which vanish. Every cross term involving an unselected reader is killed on that side, since each column or row of its table depends on at most one free input there. The resulting block matrix is
 \[
   \operatorname{diag}(D,\ldots,D)\ M[A,B]\ \operatorname{diag}(D,\ldots,D)\tr .
 \]
-Its rank is $\rk M[A,B]$, so $\rk R\ge r$. Apply (2) with $N=|\X|^d$ and average over the conditioning. The two sides together give $2e^{-\alpha r}$.
+Applying left inverses of $D$ recovers $M[A,B]$, so $\rk R\ge r$. Apply (2) with $N=|\X|^d$ and average over the conditioning. The two sides together give $2e^{-\alpha r}$.
 
 \subsection*{Small separated cuts}
 Suppose $\rho<r$. We construct a row set $W$ of size at most $|E|+\Phi(4r)$ and, on the remaining blocks, a symmetric matrix $S$ of rank at most $r$ agreeing with $M$ on all far pairs.
 
-Start with empty scalar index lists $I,J$ and a zero matrix $K$. Maintain an invertible submatrix $M[I,J]$ with all its row and column blocks distinct, pairwise far and outside $E$. For the current set $T$ of used blocks let $Z=[m]\setminus(E\cup B_2(T))$. For nonempty lists put
+Start with empty scalar index lists $I_1,I_2$ and a zero matrix $K$. Maintain an invertible submatrix $M[I_1,I_2]$ with all its row and column blocks distinct, pairwise far and outside $E$. For the current set $T$ of used blocks let $Z=[m]\setminus(E\cup B_2(T))$. For nonempty lists put
 \[
- K=M[:,J]\,M[I,J]^{-1}M[I,:].
+ K=M[:,I_2]\,M[I_1,I_2]^{-1}M[I_1,:].
 \]
-If some ordered far pair in $Z$ has a scalar entry of $M-K$ different from zero, append those scalar indices to $I,J$, respectively. The bordered determinant is the preceding determinant times this nonzero entry. Both orientations must be tested because $K$ can be asymmetric. The process ends with $s=|I|=|J|\le\rho$ and agreement on all far pairs in $Z$.
+If some ordered far pair in $Z$ has a scalar entry of $M-K$ different from zero, append those scalar indices to $I_1,I_2$, respectively. The bordered determinant is the preceding determinant times this nonzero entry. The chosen scalar minor lies in a separated cut of full blocks, so $s=|I_1|=|I_2|\le\rho$. Both orientations matter. For the symmetric adjacency matrix of edges $12,13,24$, the pivot $(1,2)$ gives $K_{34}=0=M_{34}$ but $K_{43}=1\ne M_{43}$. Stop only at agreement on all ordered far pairs in $Z$.
 
 On $Z$ the defect $K-K\tr$ has rank at most $2s$ and is supported on diagonal and near blocks. Choose a basis of its rows from the rows themselves. The union of their supports contains every nonzero column, and lies in the radius-two balls of at most $2s$ blocks. Delete the affected blocks. The remaining matrix is symmetric, and the total deletion lies in $E$ and the radius-two balls of at most $4s$ blocks, as required.
 \page{A short list of linear forms}
-Let $z$ concatenate the anchored indicators on the remaining rows. The terms of $Q$ touching $W$ can be grouped into at most $b|W|$ products of two linear forms, by charging each pair to one of its endpoints in $W$ and expanding in the indicators of that endpoint. Leave original unary and constant terms in the local part.
+Let $z$ concatenate the anchored indicators on the remaining rows. The pair terms of $Q$ touching $W$ can be grouped into at most $b|W|$ products of two linear forms, by charging each pair to one of its endpoints in $W$ and expanding in the indicators of that endpoint. Leave original unary and constant terms in the local part.
 
 Write $S=V\tr T V$ with $T$ symmetric and $V$ having $s'\le r$ rows. Indeed, take rows of $V$ to form a basis for the row space of $S$, and a right inverse $R$ of $V$. Then $S=SRV$ and $S=V\tr R\tr S$ by symmetry, so $T=R\tr S R$ works. The zero matrix needs no forms.
 
@@ -209,21 +250,21 @@ depends only on $Vz$ modulo two. Adding $2w$ to an integer vector changes its qu
 \]
 where $\psi$ is local, the $\ell_j$ are linear forms over $\F_p$ in the indicators, and $|f|=1$ on $\F_p^t$. Each factor has a definition on the whole space of forms.}
 
-Expand $f$ in the Fourier basis of $\F_p^t$. By Parseval and Cauchy--Schwarz the sum of absolute coefficients is at most $p^{t/2}$. Every character only adds unary terms to the local phase, also at $p=2$ since $(-1)^u=i^{2u}$. The local argument in Sections 4 and 5 bound every resulting phase gap by $2\exp(-\beta k/M_0)$. Summation proves the second term of (1). The bound is uniform over the chosen coefficients.
+Expand $f$ in the Fourier basis of $\F_p^t$. By Parseval and Cauchy--Schwarz the sum of absolute coefficients is at most $p^{t/2}$. Every character only adds unary terms to the local phase, also at $p=2$ since $(-1)^u=i^{2u}$. Even if some forms are dependent, this expansion is valid by evaluation on their joint image. Each resulting phase has gap at most $2\exp(-\beta k/M_0)$ by Lemma~5.1. Summation gives the second term of (1) and completes the proof of Proposition~4.1.
 
 \term{A diagonal that matters} Over $\F_2$, take the columns of $V$ to be $(1,0)\tr,(0,1)\tr,(1,1)\tr$, and let $T$ exchange the two coordinates. Then $(S_*)_{33}=2$, although $S_{33}=0$. On $z=(0,0,1)\tr$ the lifted phase is $-1$ until its diagonal is removed. All cross terms vanish on this input.
 
 \term{Why the cost matters} The completion charges the union of a small number of graph balls. Counting every possible interaction separately would miss dense quadratics of small separated rank. Bounding a union also lets us handle linear stretch without assuming a constant maximum input degree.
-\page{Independent rows at polynomial stretch}
+\page{Expansion and short cycles for independent rows}
 Write $\lambda=m/n$. First assume $\lambda\ge1$ and $n/\lambda^2\to\infty$. All constants below may depend on $d$. Under (A) with $|\Y|\ge2$ we necessarily have $d\ge3$.
 
 \subsection*{Exact uniformity for small sets}
-With probability $1-o(1)$ every nonempty set of at most $k=\lfloor c_d n/\lambda^2\rfloor$ rows has a row sharing at most two of its inputs with the others, for a sufficiently small fixed $c_d>0$. Indeed, if a set of $s$ rows fails, at least $3s$ of its incidences belong to input vertices of multiplicity at least two. Its union has size at most $w=\lfloor(d-3/2)s\rfloor$. For $s\le k$ choose $c_d$ small enough that $w<n$. The union bound gives
+With probability $1-o(1)$ every nonempty set of at most $k=\lfloor c_d n/\lambda^2\rfloor$ rows has a row sharing at most two of its inputs with the others, for a sufficiently small fixed $c_d>0$. Indeed, if a set of $s$ rows fails, at least $3s$ of its incidences belong to input vertices of multiplicity at least two. Its union has size at most $w=\lfloor(d-3/2)s\rfloor$. For $s\le k$ choose $c_d$ small enough that $w<n$. For each $s$ a union bound gives
 \[
  \binom ms\binom nw (w/n)^{ds}
  \le [C_d\lambda\sqrt{s/n}]^s .
 \]
-Here each row is sampled without replacement internally, so the probability of falling in a fixed $w$-set is at most $(w/n)^d$. For the inequality use $\binom ab\le(ea/b)^b$ and $ds-w\ge3s/2$. Choose $C_d\sqrt{c_d}<1/2$. For fixed $s$ the bound tends to zero and the tail is dominated by a summable geometric series.
+Here each row is sampled without replacement internally, so the probability of falling in a fixed $w$-set is at most $(w/n)^d$. For the inequality use $\binom ab\le(ea/b)^b$ and $ds-w\ge3s/2$. Choose $C_d\sqrt{c_d}<1/2$. For $s=1$ failure is impossible. For $s\ge2$ keep the first two factors in the bracket and bound the rest by $2^{2-s}$. Summing gives a failure probability of order at most $\lambda^2/n$.
 
 Remove such a row recursively. Given all inputs except those private to the removed row, its output is uniform by (A). The remaining outputs use no private inputs of this row. Induction gives joint uniformity on every set of size at most $k$.
 
@@ -245,7 +286,7 @@ If the incidence ball of radius eight at a row contains a cycle, take a breadth-
 
 \page{Balancing the estimates}
 \subsection*{Finishing the polynomial case}
-Take $M_0=\lceil C_6\lambda^6\rceil$ and $r=\lfloor\delta n/\lambda^{10}\rfloor$ with $\delta>0$ a sufficiently small fixed constant. By (3) the host conditions hold with high probability. The three relevant quantities in (1) satisfy
+Use $Y^*=Y$ throughout this section. Take $M_0=\lceil C_6\lambda^6\rceil$ and $r=\lfloor\delta n/\lambda^{10}\rfloor$ with $\delta>0$ a sufficiently small fixed constant. By (3) the host conditions hold with high probability. The three relevant quantities in (1) satisfy
 \[
   \frac{k}{M_0}=\Omega(n/\lambda^8),\qquad
   \Phi(4r)\le 4r C_2\lambda^2=O(\delta n/\lambda^8),\qquad
@@ -254,7 +295,7 @@ Take $M_0=\lceil C_6\lambda^6\rceil$ and $r=\lfloor\delta n/\lambda^{10}\rfloor$
 Choose $\delta$ so the logarithm of the Fourier cost is at most $\beta k/(2M_0)$ for all sufficiently large $n$ on these events. Equation (1) gives a gap of $\exp(-\Omega(n/\lambda^{10}))$. The exponent $1/10$ is a sufficient range from this argument. These estimates give no transition at the endpoint.
 
 \subsection*{Linear stretch without a maximum-degree assumption}
-For $\lambda$ bounded above and at least one, $k=\Theta(n)$ and the expected exceptional counts in Section 8 are bounded. For fixed $j$, with high probability,
+For $\lambda$ bounded above and at least one, $k=\Theta(n)$ and the expected exceptional counts in Section 9 are bounded. For fixed $j$, with high probability,
 \[
   \sum_i |B_j(i)|^2 \le A_j n \tag{4}
 \]
@@ -264,39 +305,189 @@ Take $M_0$ a sufficiently large constant. Rows $e$ with $|B_8(e)|>M_0$ number at
 \[
   \Phi(4r) \le \sqrt{4r A_2 n}.
 \]
-Now take $r=\lfloor\delta n\rfloor$ with $\delta$ sufficiently small after fixing $M_0$. The Fourier cost in (1) is absorbed by the local exponential as above. This proves Theorem B and, by Section 2, Theorem A.
+Now take $r=\lfloor\delta n\rfloor$ with $\delta$ sufficiently small after fixing $M_0$. The Fourier cost in (1) is absorbed by the local exponential as above. This proves Theorem C and, by Section 3, Theorem A.
 
 \subsection*{One consequence for adaptive tests}
-A Boolean decision tree making $t$ adaptive quadratic queries has advantage at most $2^t D(H)$. For a fixed leaf the path indicator is a product of factors $(1\pm(-1)^Q)/2$. Its expansion has coefficient sum at most one in absolute values, and every combined phase is still quadratic. The constant term cancels, leaving a gap at most $2D(H)$ per leaf. Sum over the less numerous output class of at most $2^{t-1}$ leaves for $t\ge1$. Thus for $t\le c_0n^{1-10\eps}$ with $c_0$ sufficiently small, the gap remains $\exp(-\Omega(n^{1-10\eps}))$.
-\page{Verification and scope}
-\term{What was checked} The companion \texttt{check.py} uses only the Python standard library. Run \texttt{python3 check.py} with Python 3.10 or later. These finite checks address local identities and implementation errors. The probability estimates and the theorem require the proofs above.
+A Boolean decision tree making $t$ adaptive quadratic queries has advantage at most $2^t D_2(H)$. For a fixed leaf the path indicator is a product of factors $(1\pm(-1)^Q)/2$. Its expansion has coefficient sum at most one in absolute values, and every combined phase is still quadratic. The constant term cancels, leaving a gap at most $2D_2(H)$ per leaf. Sum over the less numerous output class of at most $2^{t-1}$ leaves for $t\ge1$. Under Theorem A(iii) the gap on a typical host remains exponentially small in $n$ for $t\le c_0n$ at linear stretch, or in $n^{1-10\eps}$ for $t\le c_0n^{1-10\eps}$ at polynomial stretch, with $c_0$ sufficiently small.
+
+\page{Isolating a single exceptional pair}
+We prove Theorem~B. The $o(1)$ exceptional probability in Theorem~A is too large for this purpose. We allow two exceptional rows in Proposition~4.1 and bound the probability of every other failure to higher precision.
+
+Applebaum~\cite[Section 4]{app} notes that duplicate rows force an inverse-polynomial mean gap. Applebaum and Lovett~\cite[Lemma 3.1]{al} use a partial overlap on the support of a Walsh coefficient to obtain a two-output lower bound. The matching upper bound here requires controlling every quadratic on hosts that already contain a correlated pair.
+
+\subsection*{Small sets with no removable row}
+Call a nonempty set of rows \emph{closed} in this section if each row has at least $\tau$ distinct inputs that occur in other rows of the set. Two rows form a closed pair exactly when they share at least $\tau$ inputs. Put $k=\lfloor c_d n/\lambda^2\rfloor$ with $c_d$ sufficiently small and $\lambda=m/n$. A closed set of size $s$ uses at most $\lfloor(d-\tau/2)s\rfloor$ different inputs. With $a=\tau/2-1\ge1/2$, the counting argument of Section~9 gives
+\[
+  \Pr[\exists\text{ closed set of size }s]\le
+  \left[C_d\lambda(s/n)^a\right]^s,\qquad 2\le s\le k+2.
+\]
+Choose $c_d$ so the bracket is at most $1/2$ throughout this range for large $n$. Summing from $s=3$, and retaining three factors before using the geometric bound, gives
+\[
+ \Pr[\exists\text{ closed set of size }3,\ldots,k+2]
+ \le C_d^3\lambda^3 n^{-3a}\sum_{s\ge3}s^{3a}2^{3-s}
+ = O(\mu^{3/2}).
+\]
+
+\term{Lemma 11.1} Outside this event there is at most one closed pair. If it exists, take $J$ to be that pair and give $Y^*_J$ its true joint law. Otherwise take $J=\varnothing$. Then the first host property of Proposition~4.1 holds.
+
+\emph{Proof.} The union of two distinct closed pairs would be a closed set of size three or four. Adjoin $J$ to any set of at most $k$ rows. As long as rows outside $J$ remain, some such row shares fewer than $\tau$ inputs with the other remaining rows. Otherwise the entire set would be closed. This includes the case $J=\varnothing$, since a singleton cannot be closed and in that case there are no closed pairs. The rows in $J$ can never be the removable row. By the Walsh observation in Section~2, the removable row is uniform conditional on all inputs except its private ones. Removing successively leaves precisely the joint law on $J$, independent of the peeled outputs. Finally $J\subseteq E$ since $\tau\ge3$. \hfill$\square$
+
+\subsection*{Higher moments of the exceptional counts}
+Let $C$ count the roots with a cyclic incidence ball of radius eight. For any fixed integer $h\ge1$,
+\[
+ \E C^h=O_h(\lambda^{8h}),\qquad \E |E|^h=O_h(\lambda^{2h}).
+\]
+Indeed, dominate each count by the sum of the corresponding pattern counts in Section~9. An ordered $h$-tuple of embeddings has one of finitely many overlap patterns. Each connected component of the union contains a cycle, even if some embeddings coincide. Thus the union has at least as many edges as vertices. Its row count is at most $8h$ or $2h$, respectively. Applying the embedding estimate to each union proves the bounds.
+
+\page{The leading term of the average}
+\subsection*{Uniform control outside the small closed sets}
+Put $\Lambda=\max(\lambda,\log^2 n)$. The maximum input degree is $O(\Lambda)$ except with probability smaller than any fixed inverse power of $n$, by a binomial tail bound. Thus $M_0=\lceil C_6\Lambda^6\rceil$ suffices for the ball sizes, and $\Phi(4r)\le4r C_2\Lambda^2$. For any fixed $\gamma>0$ the moment bounds give
+\[
+ \Pr[C>k/2]+\Pr[|E|>\gamma k/\Lambda^6]
+ \ =\ O_{h,\gamma}\big((\lambda^{10}/n)^h+(\lambda^4\Lambda^6/n)^h\big).
+\]
+Both bases decay as fixed inverse powers of $n$, up to logarithms. For any fixed $\gamma$, take $h$ sufficiently large to make this $O(\mu^{3/2})$. With $r=\lfloor\delta k/\Lambda^8\rfloor$ and $\gamma,\delta$ sufficiently small, the logarithm of the Fourier cost in (1) is at most $\beta k/(2M_0)$. Here $k/\Lambda^8$ grows at least as a positive power of $n$ in both regimes.
+
+Consequently, outside a bad event $\mathcal B$ of probability $O(\mu^{3/2})$, the discrepancy for every quadratic test between the image and $Y^*$ is at most $\xi=\exp(-\Omega(k/\Lambda^8))$. Here $\mathcal B$ is the union of the large-degree event, the two count failures above and the existence of a closed set of size $3$ to $k+2$. A single closed pair alone does not force $\mathcal B$. The union bound needs no independence.
+
+\subsection*{Summing the pair contributions}
+For two output bits $Y_i',Y_j'$ on the image let $c_{ij}=\E[(-1)^{Y_i'+Y_j'}\mid H]$. Their marginals are fair, so the four probabilities are $(1+(-1)^{u+v}c_{ij})/4$ at $(u,v)$. Their total variation from uniform is $|c_{ij}|/2$, attained by XOR. Let $Z$ count closed pairs and let $T$ sum $|c_{ij}|/2$ over them. Off $\mathcal B$, there is at most one such pair. The reference law is a product outside it. Thus $T\le D_1(H)\le D_2(H)\le T+\xi$ there.
+
+The count $Z$ satisfies $\E Z=O(\mu)$ and $\E[Z(Z-1)]=O(\mu^2)$ by pairwise independence as in Section~3. Since $T\le Z$, its contribution on $\mathcal B$ is at most $\Pr(\mathcal B)+\E[Z(Z-1)]$. This accounts even for hosts with many closed pairs. In particular,
+\[
+ \big|\E D_a-\E T\big|\le \xi+2\Pr(\mathcal B)+\E[Z(Z-1)]
+   =O(\mu^{3/2}),\quad
+ \E(D_2-D_1)\le \xi+\Pr(\mathcal B).
+\]
+Here $\mu=o(1)$ and $\xi$ decays faster than any inverse power of $n$.
+
+For an overlap of exactly $\tau$ inputs let $S,T'$ be their positions in the two rows. Conditional on the common bits, the private inputs are independent. In each conditional sign expectation only the Walsh term on all common positions survives. The two characters agree under any matching of the common inputs, giving $c_{ij}=\widehat f(S)\widehat f(T')$.
+
+Each specified bijection between $S$ and $T'$ has probability $(n-d)_{d-\tau}/(n)_d=n^{-\tau}(1+O(1/n))$ of being the exact overlap. Larger overlaps contribute $O(\mu/n)$ in total. Summing over the $\tau!$ bijections and all $S,T'$ gives
+\[
+ \E T=\frac{\binom m2 \tau!}{2}
+    \frac{(n-d)_{d-\tau}}{(n)_d}
+    \sum_{|S|=|T'|=\tau}\big|\widehat f(S)\widehat f(T')\big|
+    +O(\mu/n).
+\]
+The sum is $W_\tau^2$. Substituting the estimate for the factorial ratio proves Theorem~B. \hfill$\square$
+
+
+\page{A fixed host where quadratics improve on parity}
+\term{Proposition 13.1} For $P_5$, there is a host with pairwise independent outputs and
+\[
+ D_1(H)=1/16,\qquad D_2(H)=5/64.
+\]
+In fact one quadratic test attains the full total variation distance on this host.
+
+\emph{Proof.} Use ten seed bits and the five ordered rows below. The first three entries of each row supply the parity and the last two supply the product.
+\[
+ \begin{array}{c|ccc|cc}
+     &\multicolumn{3}{c|}{\text{parity}} &\multicolumn{2}{c}{\text{product}}\\
+     \hline
+  1&6&2&9&3&7\\
+  2&3&1&9&4&5\\
+  3&5&6&1&2&10\\
+  4&4&8&2&9&10\\
+  5&6&7&4&8&1
+ \end{array}
+\]
+Every two rows share exactly two inputs. The outputs are pairwise independent by 2-resilience. For $y=(a,b,c,d,e)$ put $u=a+b+c$, $v=a+d+e$ and $w=a+b+d+e$ over $\F_2$. With $\chi_t=(-1)^t$ the density relative to uniform is
+\[
+  32\Pr[F_H(\U_{10})=y]
+  =1+\tfrac18\chi_u+\tfrac18\chi_v+\tfrac1{16}\chi_w .
+\]
+For an explicit way to check this identity, let $A_i$ be the set of three parity indices in row $i$ and $B_i$ the set of its two product indices. For a character on rows $I$ its coefficient is
+\[
+ 2^{-|I|}\!\!\!\!
+ \sum_{\substack{T_i\subseteq B_i,\ i\in I\\
+        \triangle_{i\in I}(A_i\cup T_i)=\varnothing}}
+ (-1)^{\#\{i:T_i=B_i\}} .
+\]
+Indeed $(-1)^{xy}=(1+(-1)^x+(-1)^y-(-1)^{x+y})/2$, and the expectation keeps only empty symmetric differences. Substitution for the 31 nonempty $I$ gives signed sums $1$ for $123,145,1245$ and zero otherwise. The largest nonconstant coefficient is $1/8$, so $D_1=1/16$.
+
+Now take $Q=w+b(c+d+e)$. If $u=v$ this equals $v$, and if $u\ne v$ it equals $w$. Thus $(-1)^Q$ has the sign of the density minus one everywhere. The three parities $u,v,w$ are independent under uniform input $y$. Half the mean absolute deviation of the density is $\tfrac12(\tfrac12\cdot\tfrac14+\tfrac12\cdot\tfrac1{16})=5/64$, as claimed. \hfill$\square$
+
+\boxnote{\textbf{Where the host fails.} The rows $1,2,3$ already form a closed set at $\tau=3$. The rows $1,4,5$ form another. Checking pairwise uniformity alone would miss both. Theorem~B bounds the contribution of these larger sets.}
+
+\term{Extension to long outputs} Append a disjoint host on $N$ fresh inputs with $3N$ outputs, pairwise uniform and with $D_1<1/16$. Such hosts exist for large $N$ by Theorem~A and Section~9. Retain any $2(N+10)-5$ of its outputs. Parity expectations factor across the two seeds, so the combined $D_1$ is still $1/16$, whereas $D_2\ge 5/64$ by ignoring the added rows. This gives fixed counterexamples even at $m=2n$.
+
+\page{Finite checks and scope}
+The experiments below use exact integer arithmetic. The scripts and their output are distributed with the source. They test finite instances of the identities used in the proof. The asymptotic claims follow from the mathematical arguments in Sections~3--12 and have no Lean formalisation.
 
 \begin{center}
 \small
 \renewcommand{\arraystretch}{1.2}
-\begin{tabular}{@{}p{.37\linewidth}p{.58\linewidth}@{}}
+\begin{tabular}{@{}p{.28\linewidth}p{.68\linewidth}@{}}
 \toprule
-\textbf{Object} & \textbf{Result of the check}\\
+Experiment & Result\\
 \midrule
-All 2-resilient five-bit predicates & 552 functions after exact Walsh filtering. Of these, 32 were affine and 520 had the required mixed differences.\\
-Tree neighbourhoods & 9,945 growth patterns of five rows of arity five. Across 18,252,800 choices of active root and local pair support, the chosen witness had no competing term.\\
-Matrix completion and lift & 6,946 cases over $\F_2,\F_3,\F_5$ and 47,755 binary words on surviving rows. The symmetry correction removed rows in 101 cases. In 15 cases a diagonal entry of the lift differed modulo four from its bit representative.\\
-Conditioned cut & 180 matrices for the five-bit example with extra unary readers. Mixed differences recovered the cut in all cases.\\
+Truth tables & Two enumerations yield 552 two-resilient functions of five bits. Of these, 32 are affine. All 520 others satisfy the mixed difference criterion.\\
+Pair overlaps & The Walsh formula agrees with direct conditional counts on $520\cdot600=312{,}000$ alignments. For $P_5$, six of 600 alignments at overlap three give gap $1/8$. The others give zero.\\
+Fixed host & All 1,024 seeds and 32,768 tests up to a constant give the optima in Proposition~13.1. The displayed quadratic accepts 432 of the seeds and 16 of the 32 uniform words.\\
+Local witnesses & 9,945 recursive five-row growth patterns, including repeated isomorphism types, give 18,252,800 choices of root and pair support. No other term reads both chosen inputs.\\
+Rank transfer & 180 binary-output cases and 48 ternary-output cases with extra readers recover the selected cut after taking differences.\\
+Completion and lift & 6,946 scalar cases and 270 two-indicator cases. In the latter, 67 require a symmetry correction and 88 retain positive rank.\\
 \bottomrule
 \end{tabular}
 \end{center}
-\term{Negative control} The non-affine predicate $x_1\oplus x_2\oplus(x_3x_4)$ is balanced but fails (A). For two rows sharing only their first two inputs in order, both outputs are one in $20$ of $64$ assignments, compared with $16$ of $64$ for uniform outputs. This illustrates the necessity of the two-pin condition.
 
-\term{What still needs review} Check the selection order in Section 4, the conditional factorisation in Section 5, and the lift and exceptional-set costs in Sections 6--9. The question beyond the stated lengths remains open within this argument. Nothing here establishes hardness of inversion, general computational pseudorandomness or a lower bound for unrestricted circuits.
+\term{Independent enumeration} The first truth-table calculation combines two four-bit halves by their Walsh coefficients. The second uses a degree bound. Every three-dimensional face contains four ones by 2-resilience, so every third difference modulo two vanishes. The algebraic normal form therefore has degree at most two. Enumerating its $2^{16}$ possible coefficient vectors and testing all two-bit assignments suffices.
 
-\renewcommand{\refname}{Sources and attribution}
-\begin{thebibliography}{9}
-\small
-\setlength{\itemsep}{2pt}
-\bibitem{app} B. Applebaum. \href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{\emph{Cryptographic Hardness of Random Local Functions --- Survey}}. ECCC TR15-027, revision 1. See the ordered-row model and Question 4.11.
-\bibitem{abr} B. Applebaum, A. Bogdanov and A. Rosen. \href{https://eccc.weizmann.ac.il/report/2011/126/}{\emph{A Dichotomy for Local Small-Bias Generators}}. ECCC TR11-126, Theorems 1.1 and 1.2. The tests there are linear.
-\bibitem{kr} N. Breuillaud. \kernel, \emph{Random group-product local functions fool quadratic tests}, revision \texttt{7c7250b}, Sections 4--8. \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. This draft adapts the proof strategy, changes the host and local hypotheses, and supplies separate arguments for the new statements.
-\bibitem{bbkk} B. Barak, Z. Brakerski, I. Komargodski and P. Kothari. \href{https://eccc.weizmann.ac.il/report/2017/060/}{\emph{Limits on Low-Degree Pseudorandom Generators}}. ECCC TR17-060, Section 6, group-product proposal.
+\term{Controls} The predicate $x_1+x_2+x_3x_4$ fails 2-resilience. Sharing just the first two inputs gives probability $20/64$ of two ones, compared with $16/64$ for independent outputs. For ternary addition, two mixed differences have determinant three. The corresponding cut calculation succeeds over $\F_2$ and $\F_5$ and loses rank over $\F_3$, where (B) fails. The examples in Sections~5, 7 and 8 test cancellation, orientation and diagonal errors.
+
+\subsection*{Remaining range}
+For $P_5$ at $m=\lfloor n^{3/2}\rfloor$ the collision in Section~2 has expected count tending to three. The second-moment argument of Section~3 gives a probability bounded away from zero of gap at least $1/8$. Between exponents $11/10$ and $3/2$ this proof leaves a gap. It gives no general computational indistinguishability or inversion result.
+
+\newpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{7pt}
+
+\bibitem{app} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016.
+ECCC TR15-027, revision 1, Sections 2 and 4.2, Question 4.11.
+
+\bibitem{abw} B.~Applebaum, B.~Barak and A.~Wigderson.
+\href{https://www.boazbarak.org/Papers/ncpkcFull2.pdf}{Public-key cryptography from different assumptions}.
+\emph{STOC}, 2010. Theorem 9.1 in the full version.
+
+\bibitem{abr} B.~Applebaum, A.~Bogdanov and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2011/126/download/}{A dichotomy for local small-bias generators}.
+\emph{TCC}, 2012. ECCC TR11-126, Theorems 1.1 and 1.2.
+
+\bibitem{al} B.~Applebaum and S.~Lovett.
+\href{https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/}{Algebraic attacks against random local functions and their countermeasures}.
+\emph{SIAM Journal on Computing} 47, 52--79, 2018. ECCC TR15-172, revision 1, Lemma 3.1.
+
+\bibitem{bbkk} B.~Barak, Z.~Brakerski, I.~Komargodski and P.~Kothari.
+\href{https://eccc.weizmann.ac.il/report/2017/060/download/}{Limits on low-degree pseudorandom generators}.
+\emph{EUROCRYPT}, 2018. ECCC TR17-060, Section 6.
+
+\bibitem{bkr} A.~Bogdanov, P.~Kothari and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2023/098/download/}{Public-key encryption, local pseudorandom generators, and the low-degree method}.
+ECCC TR23-098, 2023, Theorem 16.
+
+\bibitem{kr} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7c7250bb366a9d45f89f042dc18ffc02e1d72fd0/papers/quadratic-tests/main.tex}{Random group-product local functions fool quadratic tests}.
+\emph{Kernel R}, December 2026, revision \texttt{7c7250b}, Sections 4--8.
+
+\bibitem{llnv} C.~H.~Lee, S.~Lovett, T.~Nareddy and E.~Viola.
+\href{https://eccc.weizmann.ac.il/report/2026/251/}{Pseudorandom bits for low-degree modular polynomials}.
+ECCC TR26-251, 2026.
+
+\bibitem{ow} R.~O'Donnell and D.~Witmer.
+\href{https://www.cs.cmu.edu/~dwitmer/papers/csp-prg.pdf}{Goldreich's PRG\textemdash evidence for near-optimal polynomial stretch}.
+\emph{CCC}, 2014, Theorem III.1.
+
+\bibitem{viola} E.~Viola.
+\href{https://www.cs.columbia.edu/~viola/papers/d.pdf}{The sum of $d$ small-bias generators fools polynomials of degree $d$}.
+\emph{Computational Complexity} 18, 209--217, 2009, Theorem 2.
+
 \end{thebibliography}
-{\footnotesize\color{fog}Prepared with ChatGPT as an independent research draft based on the cited repository. The repository author's approval and authorship of this extension are not implied.}
+
+\subsection*{Attribution}
+The rank transfer, completion and lift in Sections~4--8 adapt the proof strategy of Breuillaud~\cite{kr}, distributed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The present argument uses independent rows, a second-difference criterion and a separate comparison law for the mean. This manuscript and its accompanying computations were developed with assistance from ChatGPT (OpenAI).
 \end{document}
