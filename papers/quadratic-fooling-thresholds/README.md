@@ -1,6 +1,6 @@
 # Two sharp thresholds for quadratic tests of random local functions
 
-**Nicolas Breuillaud** · [Paper · 19 pages](main.pdf) · [LaTeX source](main.tex) · [Finite checks](criterion_check.py) · [Recorded results](criterion_results.txt)
+**Nicolas Breuillaud** · [Paper · 20 pages](main.pdf) · [LaTeX source](main.tex) · [Finite checks](criterion_check.py) · [Recorded results](criterion_results.txt)
 
 Each of $m$ outputs applies a fixed Boolean predicate to an independent uniform ordered list of distinct positions in one uniform $n$-bit seed. After seeing all the lists $H$, an observer chooses any quadratic polynomial in the outputs over $\mathbb F_2$. Write $D_2(H)$ for the maximum absolute acceptance gap from uniform.
 
@@ -21,7 +21,11 @@ For the first predicate this includes $m=\lfloor n^{7/5}\rfloor$ and $m=\lfloor 
 
 **Why there is no logarithmic loss for disjoint products.** Once the fourth-degree coefficients vanish, a high-rank test would force a long sequence of rows. An ordinary step restricts the next two edges to the six ordered partitions of a four-set. A step allowing a wider choice requires an extra position in the exposed set. Section 4.4 counts the paths uniformly over the possible tests.
 
-The [companion paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf) handles Tri-Sum-And and gives earlier bounds from parity positions and top monomials. Its three-label criterion does not apply to the triangle above. For four parity positions and four products its degree bound reaches $n^2/\lceil\log n\rceil^{1200}$. All proofs needed for the two thresholds are included here.
+## Relation to earlier work
+
+The [companion paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf) handles Tri-Sum-And and gives earlier bounds from parity positions and top monomials. Its three-label criterion does not apply to the triangle above. For four parity positions and four products its degree bound reaches $n^2/\lceil\log n\rceil^{1200}$. For the majority example its short-stretch theorem covers $m=\lfloor n^{1+\epsilon}\rfloor$ with fixed $0<\epsilon<1/10$.
+
+Section 1.3 distinguishes quadratic tests over $\mathbb F_2$ from parity tests and low-degree real statistics. It also compares the random lists here with designed hosts and explains why results for sums of independent sources do not apply directly. Section 5.3 relates the finite criterion to the derivative approximations of Bogdanov and Viola and of Kaufman, Lovett and Porat.
 
 ## A criterion for all predicates
 
@@ -34,7 +38,7 @@ $$
 
 Section 5 counts sets of rows by testing linear dependence, membership in lists of biased seed polynomials, and the rank of a solution to a binary linear system. For fixed $j$, arity $d$ and degree $D\ge2$, the deterministic time bound is $2^{O_{d,j}(n^{2D-1})}$. Corollary 5.1 gives a numerical approximation to the expected gap with additive error at most $3/(4\max(2,\lceil\log n\rceil))$.
 
-The counts can be expensive to estimate asymptotically. For instance, for **five** parity positions and four disjoint products, Theorem B proves convergence for $m=o(n^2)$ and Proposition 5.2 forces gap at least $1/4$ with high probability at $m\sim0.288n^2$. The paper leaves the asymptotics at $m=\lfloor n^2/10\rfloor$ open.
+The counts can be expensive to estimate asymptotically. For instance, for **five** parity positions and four disjoint products, Theorem B proves convergence for $m=o(n^2)$ and Proposition 5.2 forces gap at least $1/4$ with high probability at $m\sim0.288n^2$. Theorem B and Section 9 of [Quadratic tests of random local functions at the degree bound](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/75) establish convergence for $m\le0.19n^2$, including $m=\lfloor n^2/10\rfloor$. The sharp transition constant remains open.
 
 ## Reproducibility
 
