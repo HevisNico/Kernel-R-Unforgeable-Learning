@@ -1,5 +1,7 @@
 # Quadratic tests of random local functions
 
+**Nicolas Breuillaud**
+
 [General predicates (PDF)](main.pdf) · [Source](main.tex) · [Tri-Sum-And (PDF)](tsa.pdf) · [Source](tsa.tex)
 
 Each of $m$ outputs applies the same Boolean predicate $P$ to an ordered list of $d$ distinct seed positions. The lists are public and drawn independently, so two lists can overlap or even coincide. A test sees the lists before choosing a polynomial in the output bits over $\mathbb F_2$.
