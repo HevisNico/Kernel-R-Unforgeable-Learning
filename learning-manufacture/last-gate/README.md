@@ -38,6 +38,12 @@ Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slo
 uses coefficients of Boolean polynomials to reduce the number of pulse slots.
 The unrestricted lower bound remains open.
 
+[A test bench for the last step](research-notes/2026-12-13-test-bench/README.md)
+collects the repository's own tests for a proof of that bound: solvable twins, easy hosts,
+oracle gates and easy look-alikes on the same host. It applies them to the existing tools,
+adds window hosts on which the nine-letter pin is easy, and states the combination that no
+tool reaches.
+
 ## 0. Where this starts
 
 `lean/FischPoly.lean` proves an exponential lower bound for an explicit NP function at Fisch(n) − 2
