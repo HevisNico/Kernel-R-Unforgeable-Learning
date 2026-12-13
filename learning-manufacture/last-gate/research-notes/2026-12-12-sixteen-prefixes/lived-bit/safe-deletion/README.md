@@ -81,6 +81,8 @@ A perfect matching selects a pair or singleton at every original port. Conversel
 
 **Allowing triples.** Enumerate subsets of the triples that could write. Skip intersecting subsets. Remove the ports filled by the chosen triples and run the matching test on the singletons and pairs wholly contained in the remaining ports. Each cover occurs in the case indexed by its triples. Every successful test gives a cover. The $2^t$ bound is an upper bound for this algorithm.
 
+The [three-pin follow-up](../opening-reader/THREE-PINS.md#3-public-instances-and-the-first-conflict) gives exponential lower bounds for this particular enumeration before and after the splits. The [same examples](../opening-reader/THREE-PINS.md#8-the-selector-can-escape-the-example) have a different blocked lesson that can be excluded by a single propagation check. The follow-up restricts the open question to inputs remaining after two polynomial tests.
+
 ## 4. How to isolate all conflicts
 
 The following two transformations preserve repair covers bijectively and translate **every** safe answer back to a safe answer on the source. Both have linear size in the number of incidences. Use fresh ports throughout.

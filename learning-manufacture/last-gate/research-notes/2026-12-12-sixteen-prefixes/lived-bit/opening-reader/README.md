@@ -61,6 +61,8 @@ The previous grid check in the repository could read a sum of bits modulo three.
 
 A separate calculation combines incompatible continuations that share one condition. On the split example with three groups it replaces 485 learned conflicts and 2,901 voluntary decisions with 27 joins, 12 shared contexts and no search decisions. [The proof](CROSSED.md) states exactly which procedure the lower bound concerns.
 
+[Three pins and one safe deletion](THREE-PINS.md) gives a separate family where the current reader learns at least $27^{k-1}$ conflicts **with the join enabled**. A partial algorithm combines checked local clauses with one linear solve. The note also shows why the selector can escape that particular opening problem by deleting a different lesson. From a repository checkout run `python3 -B check_pins.py` separately and compare with [its transcript](pin-results.txt).
+
 The join can also change the order of the residual search. On the first M2 call for `random80`, the earlier prototype used 25 learned conflicts and the final one used 73 learned conflicts. Both produced a compatible bit and both full assignments passed the original clauses. These counters measure work in this program and give no uniform speedup guarantee.
 
 ## Relation to the repository

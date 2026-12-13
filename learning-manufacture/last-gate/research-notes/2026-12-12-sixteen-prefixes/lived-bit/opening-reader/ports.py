@@ -60,8 +60,8 @@ def triples(n, rows):
     return [tuple(-(x >> 1) if x & 1 else x >> 1 for x in row) for row in keep]
 
 
-def project(n, rows):
-    """Return a CNF with mark 1 or None. The input lists positive row IDs."""
+def project(n, rows, *, keep_ids=False):
+    """Return a CNF with mark 1 or None. Keep writer IDs for certificates if requested."""
     table = triples(n, rows)
     if table is None:
         return None
@@ -94,6 +94,8 @@ def project(n, rows):
     for j, (x, y) in enumerate(edges):
         if j not in used:
             clauses.append((-x, -y))
+    if keep_ids:
+        return clauses
     names = {1: 1}
     def compact(x):
         new = names.setdefault(abs(x), len(names) + 1)
