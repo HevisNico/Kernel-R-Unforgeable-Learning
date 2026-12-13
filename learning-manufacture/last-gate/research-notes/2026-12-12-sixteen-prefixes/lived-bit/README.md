@@ -22,6 +22,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [Two pairs or three?](history-windows/README.md) records how many ports fill between readings. At most two pairs per group admit a polynomial reconstruction algorithm. Three suffice for NP-complete compatibility. [How much can we produce without a solution?](history-windows/partial.md) counts the first gains common to every repair by construction and studies what one additional reading would reveal.
 
+[Who chooses the first useful bit?](history-windows/first-bit/README.md) studies weak prediction when the reader can change positions. One fixed answer scores 2/3 against a fixed witness and 26/27 when either of two witnesses may justify each stage anew.
+
 [Two histories and one last write](two-histories/README.md) asks how much computation identifies a hidden order once a single write flag separates two histories. It translates possible answers into regular M2 openings and checks the translation on 144 public records.
 
 [How much memory does one replay question need?](blocked-pairs/memory.md) fixes the omission and the port before the history starts. Changing one public sign can raise the exact one-pass cost from one bit to four. The [history audit](history-audit.md) traces the assumptions from a recorded event to a forced SAT choice.
