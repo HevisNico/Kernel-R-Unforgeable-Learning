@@ -18,6 +18,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [When is a third bit necessary?](third-bit/README.md) gives four successful rewrites in advance. The permitted controls determine whether a two-bit record can answer all three later questions. Every pair of answers has the same distribution in both cases.
 
+[Which blocked lesson can we drop?](safe-deletion/README.md) leaves the opening free. It asks for one deletion that preserves a repair whenever one exists. A matching algorithm handles lessons of size at most two. With triples, the question remains equivalent to P = NP even when every blocked lesson conflicts with at most one other blocked lesson.
+
 [One port, two flows](two-flows/README.md) studies how much of a failed repair a solver must examine at once. The note proposes bounds for a specific refutation procedure and replays both openings with the checker in this directory.
 
 [Two pairs or three?](history-windows/README.md) records how many ports fill between readings. At most two pairs per group admit a polynomial reconstruction algorithm. Three suffice for NP-complete compatibility. [How much can we produce without a solution?](history-windows/partial.md) counts the first gains common to every repair by construction and studies what one additional reading would reveal.
