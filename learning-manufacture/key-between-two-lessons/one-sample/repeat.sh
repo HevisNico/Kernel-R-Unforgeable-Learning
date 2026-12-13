@@ -8,6 +8,7 @@ trap 'rm -f "$log"' EXIT
 python3 -B replay.py > "$log"
 python3 -B test_keys.py >> "$log"
 python3 -B limits.py >> "$log"
+python3 -B visible.py >> "$log"
 diff -u results.txt "$log"
 python3 -B -c 'from pathlib import Path
 from diagram import figure

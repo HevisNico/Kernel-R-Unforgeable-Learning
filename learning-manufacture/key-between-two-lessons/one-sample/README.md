@@ -24,6 +24,8 @@ The [finite counting proof](counts.md) gives matching lower bounds for the 739 a
 
 For a concrete example, suppose each reader already has 256 independent fair bits. Publish their bitwise XOR. Given any public word, each first word has exactly one possible partner and all $2^{256}$ pairs have the same probability. The first word can be the shared key. The 739-draw protocol obtains those fair words locally without knowing the biases. No extra random seed is needed in these exact versions.
 
+**If the observer sees all arrival counts**, [a different two-reader protocol](visible.md) keeps only split positions. Exactly 266 independent fair orientations suffice to protect 256 bits against any three individual readings. Four specific readings reveal one output bit. A longer variant uses the public split flags themselves as the seed under a conditional bound on the observation channel. Neither physical assumption follows from correct digital decisions.
+
 **If measurements are imperfect**, [two other protocols](errors.md) trade exact privacy for a statistical bound. Both require a fresh independent public seed after observation ends. One covers two sources with memory. The other supports six readers, a joint record of up to 2,964 bits and 16 erroneous gate replies across all five links. The latter gives distance below $2^{-170}$ under its assumptions. The record limit is a hypothesis about the whole apparatus.
 
 ## 1. One sample of the canonical pulse
