@@ -147,6 +147,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **What if the choices have memory?** [Rejection order and private bits](rejection-order/README.md) gives an exact independence criterion and an example where two individually fair bits predict one another. A second way to read the same public record gives a uniform public seed for homogeneous first-order Markov sources under the stated conditioning. The private entropy bound is separate.
 
+**Does reading the port change it?** [Staggered arrivals](staggered-contact/README.md) tests the two-port SKY130 receiver with delayed inputs. Loading both latch outputs changed the write control at reset even when the sampled bit was correct. Reading only the exit latch passed all 192 follow-up trials, including 72 with an inverter. The supply current still changed with the order. The same note uses the other fourteen links to choose each public seed and gives a conditional bound for a finite local observation record.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
