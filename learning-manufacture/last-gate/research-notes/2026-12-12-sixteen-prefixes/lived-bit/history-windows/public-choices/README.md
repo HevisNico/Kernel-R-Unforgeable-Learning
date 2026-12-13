@@ -8,6 +8,8 @@ How well can one public table serve **every** possible word? On the original fiv
 
 The note also examines an explicitly modified wire list and gives a smaller sufficient field for the deterministic decoder on the original grid. These are three separate settings. The small test falls below the general sufficient field size.
 
+[One bit between nine boards](../one-more/README.md) changes the experiment. A different witness may justify each answer, and a single recorded gain can change the choice of a later position.
+
 ## Reproduce the transcript
 
 Run from this directory with CPython 3.12 or 3.13, the standard library and assertions enabled.

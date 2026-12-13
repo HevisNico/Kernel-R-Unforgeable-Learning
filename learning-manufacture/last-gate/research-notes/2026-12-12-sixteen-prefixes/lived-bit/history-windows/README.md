@@ -20,6 +20,8 @@ The distinction is about **compatibility**. A requested record may be impossible
 
 [How far can public choices go?](public-choices/README.md) tests one public table against every word and analyzes the effect of grouping the three indicators of each colour.
 
+[One bit between nine boards](one-more/README.md) lets every answer use a different repair. An earlier gain transfers across nine presentations. Eight compatible public answers would allow one safe deletion from a list of SAT prefixes.
+
 ## 1. What the reader receives
 
 Start with an empty set of occupied ports. Each lesson has a public nonempty support inside the target. It writes the entire support if all its ports are empty. Otherwise it stalls. The target requires **all** ports to be occupied.
