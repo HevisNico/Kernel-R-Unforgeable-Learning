@@ -6,23 +6,31 @@ Each of $m$ outputs applies the same Boolean predicate $P$ to an ordered list of
 
 Let $D_a(H)$ be the largest absolute difference in acceptance probability between the generated output and a uniform $m$-bit word, over all tests of degree at most $a$ on the realised lists $H$. There is no restriction on the number of monomials. The uniform acceptance probability of a quadratic can differ from $1/2$.
 
-## The threshold for Tri-Sum-And
+## The exact output-length threshold for Tri-Sum-And
 
-For $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$ and $m=\lfloor n^s\rfloor$ with fixed $s>0$, [Theorem 1 of the companion paper](tsa.pdf) gives
+For $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\mathbb F_2$, [Theorem 1 of the companion paper](tsa.pdf) treats every sequence $m=m(n)$ of output lengths.
 
-$
-D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad s<3/2.
-$
+$$
+D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad m=o(n^{3/2}).
+$$
 
-The upper bound holds for every $m\le n^{3/2-\delta}$ with fixed $\delta>0$. It is qualitative. The key step is Proposition 2. At any fixed positive phase bias on the image, the rank of the quadratic test's polar matrix is bounded with high probability, simultaneously for all tests. The proof uses fourth differences on induced matchings, cubic differences and a separate argument for affine coordinates coming from repeated products. Section 14 extends the positive bound to any fixed parity of at least three inputs plus a disjoint product of two inputs.
+The result includes $m=\lfloor n^{3/2}/\log n\rfloor$ and even $m=\lfloor n^{3/2}/g(n)\rfloor$ for arbitrarily slowly diverging $g(n)$. The proof is qualitative. Section 17 extends the positive direction to a parity on any fixed number of inputs at least three, plus a disjoint product of two inputs.
 
 For $m\sim c n^{3/2}$ with $c>0$, a collision of two parity triples yields
 
-$
+$$
 \liminf_n\Pr[D_2(H)\ge 1/8]\ge 1-\exp(-3c^2).
-$
+$$
 
-The right side is the limiting probability of a collision. There may be other sources of a gap. The proof leaves $m=\lfloor n^{3/2}/\log n\rfloor$ open even for $P_5$.
+The right side is the limiting probability of a collision of parity triples. Repeated products give a stronger conclusion at $m\sim n^{3/2}$. With probability tending to one, $D_1(H)=1/2$ and $D_2(H)=3/4$, the largest possible gaps. The same holds for all larger lengths.
+
+**Proposition 18.1** proves this maximum-gap result for a parity of fixed length $a\ge3$ plus a disjoint product whenever $m\sim c n^{3/2}$ and $c^2>1-e^{-2ac^2}$. Pairs with the same product give linear forms involving fewer seed positions than there are pairs. Two independent relations suffice for the quadratic maximum. The condition on $c$ is sufficient, and its sharpness is unknown here.
+
+### Why the positive direction extends to slowly varying lengths
+
+- **Sections 3–9** use induced matchings and third differences to bound the rank of the part of the test that couples distinct products. The diagonal is controlled by a repeated third difference.
+- **Sections 10–14** account for affine coordinates from repeated products and pinned inputs. Proposition 2 bounds the polar rank of tests with constant phase bias by a fixed power of $\log n$. The argument keeps the original kernel when the set of pins grows.
+- **Sections 15–17** group the relevant Fourier frequencies by the sum of their parity labels. An entropy bound controls the weighted sum in each group. This rules out growing polar rank at fixed phase bias and gives convergence for arbitrary $m=o(n^{3/2})$.
 
 ## General predicates and quantitative bounds
 
@@ -57,13 +65,14 @@ For $P_5$, when two rows use the same three parity inputs and have disjoint prod
 
 ## Relation to the literature
 
-[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. Theorem A covers the two ranges stated above. The companion paper gives the threshold for fixed powers of $n$ for Tri-Sum-And. Arbitrary output lengths and predicates remain outside this classification.
+[Applebaum, Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests over $\mathbb F_2$. Theorem A covers the two ranges stated above. The companion paper gives the output-length threshold for Tri-Sum-And. A classification for arbitrary predicates remains open in this analysis.
 
 | Work | Relation to the result |
 | --- | --- |
 | [Applebaum, Bogdanov and Rosen, Theorems 1.1–1.2](https://eccc.weizmann.ac.il/report/2011/126/download/) | Establish the predicate dichotomy for linear output tests, with the positive result extending to $\varepsilon<1/4$. |
 | [O'Donnell and Witmer, Theorem III.1](https://www.cs.cmu.edu/~dwitmer/papers/csp-prg.pdf) | Bound parity bias for the five-bit predicate up to $n^{3/2-\delta}$. These parities can have degree two in the seed. Quadratics in the outputs can have degree four in the seed. |
 | [Applebaum and Lovett, Lemma 3.1](https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/#page=13) | Use partial overlaps on a Walsh support to obtain a two-output lower bound. Theorem B bounds all quadratics in the presence of the pair and computes the leading constant. |
+| [Couteau, Dupin, Méaux, Rossi and Rotella, Proposition 2](https://www.di.ens.fr/~mrossi/docs/prg_goldreich.pdf#page=15) | Count collisions among product terms. Proposition 18.1 also counts positions missed by the parity labels in double occurrences, which gives the maximum gap at $m\sim n^{3/2}$. |
 | [Applebaum, Barak and Wigderson, Theorems 9.1 and 11.2](https://www.boazbarak.org/Papers/ncpkcFull2.pdf) | The low-degree bound uses independent noise. The nonlinear expander result gives independence on small sets. All rows here use a common seed without fresh noise. |
 | [Viola, Theorem 2](https://www.cs.columbia.edu/~viola/papers/d.pdf) | Adds independent small-bias sources. This decomposition is unavailable for a general fixed predicate. |
 | [Haramaty and Shpilka, Lemma 2.3](https://eccc.weizmann.ac.il/report/2009/080/revision/1/download/) | The derivative and subspace method for biased cubic polynomials motivates Lemma 7.1 of the Tri-Sum-And paper, which treats fourth roots of unity directly. |
@@ -89,7 +98,7 @@ python3 -B tsa_check.py | diff -u tsa_results.txt -
 | --- | --- |
 | [Local and matrix checks](check.py) · [results](results.txt) | 552 resilient truth tables, 18,252,800 choices of root and pair mask over recursive tree patterns, 6,946 scalar completions and 180 conditioned cuts. |
 | [Exact enumeration and controls](stress.py) · [results](stress_results.txt) | All 32,768 quadratic tests up to constants on the five-row example, all 312,000 three-input alignments across the 520 nonlinear resilient five-bit predicates, 48 ternary-output cuts and 270 two-indicator completions. |
-| [Tri-Sum-And identities](tsa_check.py) · [results](tsa_results.txt) | 86,016 phase and basis pairs, all 65,536 four-by-four binary cuts, 4,032 cubic slices, 6,144 contractions and 443,748 nonempty blocks on parity kernels. |
+| [Tri-Sum-And identities](tsa_check.py) · [results](tsa_results.txt) | 86,016 phase and basis pairs, all 65,536 four-by-four binary cuts, 4,032 cubic slices, 6,144 contractions, 443,748 nonempty blocks on parity kernels, 3,136 repeated third differences, 12,488 translates for the entropy bound and a maximum-gap example with six distinct triples. |
 | [Group comparison](group_check.py) · [results](group_results.txt) | Anchored third-difference ranks for four groups in the earlier regular-host analysis. |
 
 The scripts check finite identities and counterexamples. The asymptotic proofs are given in the papers and have no Lean formalisation.

@@ -199,8 +199,120 @@ def visibility():
     print(f"  Total {total}. A full star vanishes at both weight thresholds.")
 
 
+
+def binary_spaces(n):
+    """Enumerate row-reduced generator matrices exactly once."""
+    for d in range(n + 1):
+        for pivots in combinations(range(n), d):
+            free = [(i, j) for i in range(d) for j in range(pivots[i] + 1, n)
+                    if j not in pivots]
+            for mask in range(1 << len(free)):
+                rows = [1 << p for p in pivots]
+                for k, (i, j) in enumerate(free):
+                    if mask >> k & 1:
+                        rows[i] |= 1 << j
+                yield rows
+
+
+def affine_weights():
+    # A subspace supported on J is contained in the kernel of projection
+    # onto the complement of J. Test every such projection. This is equivalent
+    # to the support condition for every subspace, without a second RREF loop.
+    n = 6
+    spaces = passing = cosets = 0
+    for basis in binary_spaces(n):
+        d = len(basis)
+        spaces += 1
+        if d > n // 2:
+            continue
+        if any(2 * (d - rank([row & keep for row in basis])) > n - keep.bit_count()
+               for keep in range(1 << n)):
+            continue
+        passing += 1
+        space = [0]
+        for row in basis:
+            space += [v ^ row for v in space]
+        remaining = set(range(1 << n))
+        while remaining:
+            a = min(remaining)
+            translate = {a ^ v for v in space}
+            remaining -= translate
+            cosets += 1
+            for p, q in [(1, 2), (51, 100), (3, 4)]:
+                # Clear denominators in sum rho^weight <= (1 + rho^2)^d.
+                lhs = sum(p**v.bit_count() * q**(n - v.bit_count()) for v in translate)
+                rhs = (q*q + p*p)**d * q**(n - 2*d)
+                require(lhs <= rhs)
+    require(spaces == 2825)
+    print(f"Six-bit subspaces: {spaces}, hereditary support condition: {passing}.")
+    print(f"  Distinct translates: {cosets}. Weight bound verified at 1/2, 51/100 and 3/4.")
+
+    # The full space has support 4 and dimension 2, yet a one-dimensional
+    # subspace lives on one coordinate. The relaxed assertion would be false.
+    bad = [0b0000, 0b0001, 0b1110, 0b1111]
+    require(sum(1 << (4 - v.bit_count()) for v in bad) == 27 > 25)
+    print("  Full-support-only control at 1/2: 27/16 exceeds 25/16.")
+
+
+def repeated_directions():
+    # Every mixed second difference modulo two is also a repeated third
+    # difference modulo four. Include arbitrary odd unary coefficients.
+    rng = Random(41104)
+    edges = [(0, 1), (0, 2), (1, 3), (2, 3), (3, 4)]
+    total = seen = 0
+    for _ in range(64):
+        labels = [bits(rng.sample([j for j in range(7) if j not in e], 3)) for e in edges]
+        h = [rng.randrange(4) for e in edges]
+        # Meeting edges ensure that the fourth differences vanish.
+        terms = [(i, j) for i, j in combinations(range(len(edges)), 2)
+                 if set(edges[i]) & set(edges[j]) and rng.randrange(2)]
+
+        def f(x):
+            y = apply(labels, x)
+            for i, (u, v) in enumerate(edges):
+                y ^= (((x >> u) & (x >> v)) & 1) << i
+            return phase(h, terms, y)
+
+        for u, v in product(range(7), repeat=2):
+            value = derivative3(f, rng.randrange(128), 1 << u, 1 << u, 1 << v)
+            expected = sum(h[i] for i, e in enumerate(edges) if set(e) == {u, v}) % 2
+            require(value == 2 * expected)
+            total += 1
+            seen += expected
+    require(0 < seen < total)
+    print(f"Repeated third differences: {total}, nonzero: {seen}.")
+
+
+def critical_example():
+    pairs = [(0, 1), (2, 3), (4, 5)]
+    rows = [(first + (s,), second)
+            for first, second in zip(pairs, pairs[1:] + pairs[:1])
+            for s in (6, 7)]
+    require(len({bits(t) for t, _ in rows}) == 6)
+    require(all(len(set(t + e)) == 5 for t, e in rows))
+
+    def test(y):
+        a, b, c = [dot(z, y) for z in (3, 12, 48)]
+        return (1 ^ a ^ b) & (1 ^ b ^ c)
+
+    count = 0
+    for x in range(256):
+        y = 0
+        for i, (triple, (u, v)) in enumerate(rows):
+            value = dot(x, bits(triple)) ^ ((x >> u) & (x >> v) & 1)
+            y |= value << i
+        require(all(dot(z, y) == dot(192, x) for z in (3, 12, 48)))
+        count += test(y)
+    uniform = sum(map(test, range(64)))
+    require(count == 256 and uniform == 16)
+    print(f"Six distinct triples: {count}/256 on seeds and {uniform}/64 on uniform words.")
+
+
 if __name__ == "__main__":
     fourier_and_basis()
     fourth()
     cubic()
     visibility()
+    affine_weights()
+    repeated_directions()
+    critical_example()
