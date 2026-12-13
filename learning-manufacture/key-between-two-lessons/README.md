@@ -135,6 +135,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **Where could one order bit come from?** [A first difference learned from the pulse stream](first-difference/README.md) tests a candidate source in the companion repository's guarded threshold model. On 270 published single-cell simulations, 19 of 45 fixed blocks supply an order bit and 26 reject. The [replay](first-difference/check.py) passes those 19 bits through this ring and checks both readers. The recorded inputs are public. This tests the interface and leaves the entropy assumptions of §§3–4 open.
 
+**Six participants without a key issuer.** [The assembled experiment](without-issuer/README.md) connects the existing first-difference circuit, midpoint reader and moment code. Participants now choose local orders and reveal pairwise sums of contacts. In the discrete model the key remains uniform exactly while the private links connect the six participants. The 270 public T4 histories are a rejection control. The full runs use synthetic inputs on Linux and assume that individual writes stay private.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
