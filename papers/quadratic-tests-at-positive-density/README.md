@@ -28,9 +28,11 @@ This includes $m=\lfloor n^2/10\rfloor$ with four products. At $m\sim 0.191n^2$ 
 
 ## Proof and related work
 
-Sections 3–4 construct short representations of most output coordinates, uniformly over small sets of fixed seed positions. Sections 5–6 use forced responses on partitions of a $2D$-set to control the rank of the quadratic test. Sections 7–8 bound the remaining phases and sum their Fourier contributions.
+For $h\ge2D$, [Quadratic tests of random local functions](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf) already gives the criterion for $1\le\tau<2D$ and a sufficient bound of $n^D/\lceil\log n\rceil^{100d}$ for $\tau\ge2D$, where $d$ is the arity. Theorem A reaches every $m=o(n^D)$ at $\tau=2D$ and a positive fraction of $n^D$ for $\tau>2D$.
 
-The paper builds on [Quadratic tests of random local functions](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf) and [Two sharp thresholds for quadratic tests of random local functions](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/db1355421a564cae0a63cbd0a98ec8ec8601e269/papers/quadratic-fooling-thresholds/main.pdf). The upper obstructions in the table use Proposition 5.2 of the latter. Section 9 repeats that argument and gives both numerical calculations.
+[Two sharp thresholds for quadratic tests of random local functions](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/74) treats at least four disjoint products and at least four parity bits for $m=o(n^2)$. Theorem B here includes three products. The upper obstructions in the table use Proposition 5.2 of that paper. Section 9 gives the argument and both numerical calculations.
+
+Section 1.2 compares the test model with parity tests, low-degree real statistics and independent sources. Sections 3–4 construct short representations of most output coordinates, uniformly over small sets of fixed seed positions. Section 4 relates the tree calculation to parallel peeling and minimum rearrangements in XORSAT. Sections 5–6 use the simultaneous constraints on partitions of a $2D$-set to control the rank of the quadratic test. In the disjoint case both blocks of a mixed partition must contribute. This gives the squared probability in Theorem B. Sections 7–8 bound the remaining phases and sum their Fourier contributions.
 
 ## Reproduction
 
