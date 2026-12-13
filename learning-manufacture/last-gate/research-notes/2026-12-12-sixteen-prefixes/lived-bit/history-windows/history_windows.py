@@ -197,8 +197,9 @@ class Instance:
         return tuple(orientations(self.pairs, bits)) + self.reporters
 
 
-def compile_formula(n, clauses, marked):
-    """Map 3-CNF clauses and a 1-based mark to two histories and a repair task."""
+def compile_formula(n, clauses, marked, *, switch_triples=0):
+    """Build the repair task, optionally repeating the switch tautology."""
+    assert switch_triples >= 0
     clauses = tuple(map(tuple, clauses))
     assert 1 <= marked <= n
     assert all(len(c) <= 3 and all(1 <= abs(z) <= n for z in c) for c in clauses)
@@ -248,6 +249,12 @@ def compile_formula(n, clauses, marked):
             slot(abs(literal), ('row', k), int(literal > 0))
         for _ in range(3 - len(row)):
             slot(t)
+    # Keep the original readout and final switch groups last. Each extra
+    # group has a fresh port, but all its copies belong to the same cycle.
+    for k in range(switch_triples):
+        slot(t, ('padding', k), 1)
+        slot(t)
+        slot(t, ('padding', k), 0)
     for b in (0, 1):
         slot(selectors[marked - 1][b], ('read', b))
     slot(t)

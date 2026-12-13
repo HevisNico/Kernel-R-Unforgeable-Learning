@@ -1,6 +1,6 @@
 """Reproduce the finite checks for history_windows.py. Standard library only."""
 from collections import Counter, defaultdict
-from itertools import chain, combinations, product
+from itertools import chain, combinations, combinations_with_replacement, product
 from random import Random
 
 from history_windows import compile_formula, orientations, replay, small_windows, volume
@@ -70,7 +70,7 @@ def models(n, clauses):
             yield bits
 
 
-def check_formula(n, clauses, marked, refine=False):
+def check_formula(n, clauses, marked):
     inst = compile_formula(n, clauses, marked)
     g = (len(inst.pairs) - 1) // 3
     assert len(inst.universe) == 2 + 7 * g
@@ -103,7 +103,8 @@ def check_formula(n, clauses, marked, refine=False):
         assert failed_readings[:wire_count] == (2,) * wire_count
 
     actual = []
-    fine_profiles = defaultdict(set)
+    lengths = (1,) + (1, 2) * g
+    seen = set()
     for bits in raw_covers(inst):
         full, steps = replay(inst.repaired_order(bits))
         assert full == inst.universe and steps[-2:] == (0, 0)
@@ -122,20 +123,16 @@ def check_formula(n, clauses, marked, refine=False):
         assignment = tuple(wire[pos] for _, pos in inst.selectors)
         assert bits[0] == assignment[marked - 1]
         actual.append(assignment)
-        if refine:
-            lengths = (1,) + (1, 2) * g
-            fine = volume(steps[:-2], lengths)
-            fine_profiles[fine].add(bits)
-    for fine, words in fine_profiles.items():
-        assert len(words) & (len(words) - 1) == 0
+
+        # Give the solver only the first gains and the public totals. In this
+        # construction the wire triples determine every bit, even the opening.
+        assert readings not in seen
+        seen.add(readings)
+        fine = (2,) + tuple(chain.from_iterable((a, 7 - a) for a in readings))
+        assert fine == volume(steps[:-2], lengths)
         for b in (0, 1):
             decoded = small_windows(inst.pairs, inst.universe, lengths, fine, {0: b})
-            if any(word[0] == b for word in words):
-                assert decoded in words and decoded[0] == b
-                end, new_steps = replay(inst.repaired_order(decoded))
-                assert end == inst.universe and volume(new_steps[:-2], lengths) == fine
-            else:
-                assert decoded is None
+            assert decoded == (bits if bits[0] == b else None)
     assert sorted(actual) == list(models(n, clauses))
     return ''.join(str(v) for v in sorted({x[marked - 1] for x in actual})) or '-', len(actual)
 
@@ -179,6 +176,62 @@ def random_windows():
     print("Random small windows:", total, "profiles,", yes, "possible,", no, "impossible.")
 
 
+def four_ports(pair_count, width, profiles):
+    """Compare with exact covers on four ports, without assuming private pivots."""
+    target = frozenset(range(4))
+    supports = [frozenset(s) for k in range(1, width + 1) for s in combinations(range(4), k)]
+    # Swapping alternatives only complements that coordinate. Keep equal
+    # alternatives as distinct choices and retain all orders between pairs.
+    choices = [(a, b) for a, b in combinations_with_replacement(supports, 2) if a & b]
+    counts = Counter()
+    for pairs in product(choices, repeat=pair_count):
+        truth = defaultdict(set)
+        for word in product((0, 1), repeat=pair_count):
+            selected = [pair[bit] for pair, bit in zip(pairs, word)]
+            sizes = tuple(map(len, selected))
+            if sum(sizes) != len(target) or frozenset.union(*selected) != target:
+                continue
+            for lengths in profiles:
+                offset = 0
+                gains = []
+                for length in lengths:
+                    gains.append(sum(sizes[offset:offset + length]))
+                    offset += length
+                assert offset == pair_count and tuple(gains) in profiles[lengths]
+                truth[lengths, tuple(gains)].add(word)
+
+        for lengths, totals in profiles.items():
+            for gains in totals:
+                expected = truth[lengths, gains]
+                counts[len(expected)] += 1
+                found = small_windows(pairs, target, lengths, gains)
+                if not expected:
+                    assert found is None
+                    continue
+                assert found in expected
+                assert len(expected) & (len(expected) - 1) == 0
+                for bit in (0, 1):
+                    options = {word for word in expected if word[-1] == bit}
+                    pinned = small_windows(pairs, target, lengths, gains, {pair_count - 1: bit})
+                    assert (pinned in options) if options else (pinned is None)
+    return counts
+
+
+def check_four_ports():
+    # Each group gains at least its length, and the gains sum to four.
+    two = four_ports(2, 4, {(1, 1): [(1, 3), (2, 2), (3, 1)], (2,): [(4,)]})
+    three = four_ports(3, 2, {
+        (1, 1, 1): [(1, 1, 2), (1, 2, 1), (2, 1, 1)],
+        (1, 2): [(1, 3), (2, 2)],
+        (2, 1): [(3, 1), (2, 2)],
+    })
+    assert two == {0: 32640, 1: 2788, 2: 644, 4: 28}
+    assert three == {0: 263224, 1: 5544, 2: 4908, 4: 1344, 8: 108}
+    print("Four ports, two pairs (solutions, cases):", sorted(two.items()))
+    print("Four ports, three pairs (solutions, cases):", sorted(three.items()))
+    print("Four-port profiles checked:", two.total() + three.total())
+
+
 def exhaustive():
     clauses = [tuple(s * i for i, s in enumerate(signs, 1) if s)
                for signs in product((-1, 0, 1), repeat=3)]
@@ -187,7 +240,7 @@ def exhaustive():
     for k in range(4):
         for formula in combinations(clauses, k):
             for mark in range(1, 4):
-                outcome, count = check_formula(3, formula, mark, refine=sum(tally.values()) % 43 == 0)
+                outcome, count = check_formula(3, formula, mark)
                 tally[outcome] += 1
                 covers += count
         print("Through", k, "clauses:", sum(tally.values()), "marked cases.")
@@ -195,6 +248,7 @@ def exhaustive():
     print("Feasible first bits:", sorted(tally.items()))
     assert covers == 27840
     print("Full writer sets in bijection with assignments:", covers)
+    print("Refined records decoded with both opening pins:", covers)
     print("First readings differ from the one-hole trial in at least n + 1 groups for every cover.")
 
 
@@ -214,11 +268,11 @@ def simple():
     print("Control formulas with a common public seven-port gain profile")
     for clause in [(-1,), (1,)]:
         inst = compile_formula(1, [clause], 1)
-        result = check_formula(1, [clause], 1, True)
+        result = check_formula(1, [clause], 1)
         print("Unit", clause, "ports", len(inst.universe), "groups", len(inst.wires) // 3,
               "feasible first bit", result[0])
     for formula in [[], [()], [(1, 1, -2)], [(-1, -1, -1)], [(1,), (1,)], [(1,), (-1,)]]:
-        check_formula(2, formula, 1, True)
+        check_formula(2, formula, 1)
     print("Empty, repeated, and contradictory controls passed.")
 
 
@@ -228,5 +282,6 @@ if __name__ == '__main__':
     local_obstruction()
     simple()
     random_windows()
+    check_four_ports()
     exhaustive()
     print("All checks passed.")

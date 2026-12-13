@@ -57,6 +57,44 @@ def check_board(n, rows, marked):
     return len(seen), g
 
 
+def check_padding():
+    """Extra measurements can change the fixed fraction without fixing a variable."""
+    rows = [(1, 2, 3)]
+    extra = 4543
+    original = layout(3, rows)
+    padded = layout(3, rows, switch_triples=extra)
+    board = padded.board
+    assert len(board.universe) == len(original.board.universe) + 7 * extra
+    assert len(padded.fixed) == 4554 and len(padded.literals) == 46
+    assert len(padded.fixed) * 100 == 99 * (len(padded.fixed) + len(padded.literals))
+    for bit in (0, 1):
+        state, steps = replay(board.reference(bit))
+        assert state == board.universe and steps[-1] == 1
+        # Four initial attempts, then the ordinary wire and equation triples.
+        start = 4 + 6 * (len(original.board.wires) // 3 - 2)
+        assert steps[start:start + 6 * extra] == (2, 0, 2, 0, 3, 0) * extra
+
+    projected = []
+    for bits in raw_covers(board):
+        # The two original final groups account for the last six bits.
+        cut = len(bits) - 6 - 3 * extra
+        assert bits[cut:-6] == (1,) * (3 * extra)
+        word = bits[:cut] + bits[-6:]
+        projected.append(word)
+        state, steps = replay(board.repaired_order(bits))
+        assert state == board.universe
+        _, baseline = replay(original.board.repaired_order(word))
+        assert steps[2 * cut:2 * cut + 6 * extra] == (3, 0, 2, 0, 2, 0) * extra
+        assert steps[:2 * cut] + steps[2 * cut + 6 * extra:] == baseline
+        readings = steps[2:-2:6]
+        assert all(readings[i] == gain for i, gain in padded.fixed.items())
+        wires = dict(zip(board.wires, bits[1:]))
+        assignment = tuple(wires[hi] for _, hi in board.selectors)
+        assert all(readings[i] == 2 + value(assignment, lit) for i, lit in padded.literals.items())
+    assert len(projected) == 3 and sorted(projected) == sorted(raw_covers(original.board))
+    print("Repeated switch triples: 4554 of 4600 gains fixed (99%), all 3 repairs preserved.")
+
+
 def check_pins(n, rows):
     feasible = list(assignments(n, rows))
     for var in range(1, n + 1):
@@ -132,6 +170,7 @@ def main():
     example = layout(3, [(1, 2, 3)])
     print(f"One positive triple: {len(example.fixed)} fixed and "
           f"{len(example.literals)} literal readings in each of 3 repairs.")
+    check_padding()
     check_board(4, [(4, -2, 3), (3, 1), (4, -2, 3)], 3)
     check_reduction()
     print("All checks passed.")

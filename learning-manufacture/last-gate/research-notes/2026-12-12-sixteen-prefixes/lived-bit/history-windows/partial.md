@@ -77,7 +77,11 @@ Conversely, if P = NP, decide satisfiability after fixing each variable in turn 
 
 The coarse target and the $C$ readings can be printed before any successful repair. They are predictions conditional on feasibility. They give no evidence that someone performed the repair. A real trial ending with a single hole can disagree with every success on [at least $n+1$ first gains](README.md#6-a-near-miss-and-a-useful-refinement).
 
-The fraction of easy readings depends on how the experiment is laid out. For example, insert extra triples for the switch wire along its cycle, each with a fresh tautology port as in the wire construction. Each adds seven ports to the target, gains seven in both histories and has first gain three in every repair. Each increases both $g$ and $C$ by one. The fraction can approach one while the same argument for one extra reading still applies. The counts above use the unpadded board.
+The fraction of easy readings depends on how the experiment is laid out. Insert $r$ extra triples for the switch wire along its cycle, each with a fresh tautology port as in the wire construction. Each adds seven ports to the target, gains seven in both histories and has first gain three in every repair. The cycle forces every new copy to agree with the switch. Each old repair extends uniquely, and deleting the extra copies recovers it.
+
+The guaranteed fraction becomes $(C+r)/(g+r)$. In the opening example, adding 4,543 triples raises it from 11 out of 57 to 4,554 out of 4,600, exactly **99%**. The same 46 positions still read literals. The extra readings cannot distinguish the three possible assignments.
+
+For any fixed target fraction below 100%, a sufficiently large constant multiple of $g$ extra triples suffices. This keeps the construction polynomial in size. A guarantee of $C+r+1$ valid gains still reveals at least one signed variable, so the reduction in Section 3 applies unchanged. The formulas in Sections 1–3 use the unpadded board.
 
 ## 5. Checks and limits
 
@@ -87,6 +91,7 @@ Run `python3 -B check_partial.py` from this directory. The test uses the standar
 
 - All systems of up to two distinct rows from the 20 signed two- and three-variable rows on three variables, with variables in increasing order and each possible mark, give 633 boards. Their 1,104 full writer sets yield 65,736 first gains.
 - Up to three rows give 8,106 tests of signed restrictions against truth tables. A separate control uses reordered literals and a repeated row on four variables.
+- The 99% example uses `layout(3, [(1, 2, 3)], switch_triples=4543)`. The checker replays both reference histories and enumerates every full writer set after deletion. Removing the extra triples recovers exactly the three original normalized words and their write increments.
 - The conditional decision routine is tested on 76 CNFs. A deliberately **exponential** search supplies the extra gain. It also sends untrusted answers on unsatisfiable inputs. This tests the reduction, leaving the polynomial-time producer as the missing step.
 
 The argument is a proposed proof for review. It does not settle [P versus NP](https://www.claymath.org/millennium/p-vs-np/).

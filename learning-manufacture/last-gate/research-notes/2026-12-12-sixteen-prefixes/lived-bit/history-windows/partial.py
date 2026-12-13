@@ -1,4 +1,4 @@
-"""Partial first-pair gains for the unmodified three-pair compiler.
+"""Partial first-pair gains for the three-pair compiler.
 
 Inputs are signed exact-one constraints with two or three distinct variables
 per row. Public positions are zero-based. Formula variables are one-based.
@@ -24,12 +24,12 @@ class Layout:
         return literal if gain == 3 else -literal
 
 
-def layout(n, constraints, marked=1):
+def layout(n, constraints, marked=1, *, switch_triples=0):
     """Expand exact-one rows into OR clauses and classify every first gain.
 
     Wires and equation rows appear in the order of compile_formula. Here a
-    symbol is a signed literal or 0 for false. Only the switch and its last
-    group have the constant true symbol, written as None.
+    symbol is a signed literal or 0 for false. None denotes the constant
+    true switch, including any repeated triples and the final group.
     """
     clauses = []
     wires = [None]
@@ -62,9 +62,9 @@ def layout(n, constraints, marked=1):
             wires.extend((-a, a, 0, 0, remainder))
             equations.extend((-a, -a, a, a))
 
-    board = compile_formula(n, clauses, marked)
+    board = compile_formula(n, clauses, marked, switch_triples=switch_triples)
     assert len(wires) == len(set(board.wires)) and len(equations) == len(board.rows)
-    symbols = wires + equations + [-marked, None]  # readout and switch
+    symbols = wires + equations + [None] * switch_triples + [-marked, None]
     assert 3 * len(symbols) == len(board.wires)
     fixed = {i: 3 if x is None else 2 for i, x in enumerate(symbols) if not x}
     literals = {i: x for i, x in enumerate(symbols) if x}

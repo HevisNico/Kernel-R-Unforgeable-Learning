@@ -91,13 +91,24 @@ In a successful repair the first gain in a triple is two or three. Subtract it f
 
 ## 7. Reproduction
 
-Run from this directory with Python 3.10 or later, standard library only, assertions enabled. The recorded runs used CPython 3.12.16.
+Run from this directory with Python 3.10 or later, standard library only, assertions enabled. CPython 3.12.16 and 3.13.5 produced identical transcripts.
 
 ```sh
 python3 -B check_windows.py | diff -u results.txt -
 python3 -B check_partial.py | diff -u partial-results.txt -
 ```
 
-[Window checks](results.txt) compare the solver with enumeration on 17,985 profiles from 1,400 seeded boards. All sets of up to three distinct clauses from the 27 non-tautological clauses on three variables, including the empty clause, give 9,912 marked cases. Neither opening works in 1,353 cases, only 0 in 1,425, only 1 in 1,425 and both in 5,709. The checker enumerates covers using the raw supports and tests the bijection against truth tables. All 27,840 full writer sets meet the distance bound. Refined decoding is also checked on the controls and every 43rd marked case starting at index zero.
+[Window checks](results.txt) compare the solver with enumeration on 17,985 profiles from 1,400 seeded boards. A separate four-port check drops the private pivot assumption. It considers every intersecting pair of allowed supports up to reversing its alternatives, including pairs with identical supports. It keeps all orders between pairs. For each board it tries every partition into groups of one or two and every gain vector summing to four with each gain at least its group length.
+
+| Pairs on the board | Maximum support size | Pair types | Profiles per board | Cases |
+| --- | --- | --- | --- | --- |
+| 2 | 4 | 95 | 4 | 36,100 |
+| 3 | 2 | 34 | 7 | 275,128 |
+
+For these 311,228 cases the checker enumerates the selected sets directly. For every feasible profile it also tests both pins on the last pair against the enumeration.
+
+All sets of up to three distinct clauses from the 27 non-tautological clauses on three variables, including the empty clause, give 9,912 marked cases. Neither opening works in 1,353 cases, only 0 in 1,425, only 1 in 1,425 and both in 5,709. The checker enumerates covers using the raw supports and tests the bijection against truth tables. All 27,840 full writer sets meet the distance bound.
+
+For each of those writer sets, the checker reconstructs the finer record from the first gains and the public totals alone. In this construction the wire triples reveal every wire value, so the record determines the entire normalized word, including its opening. The solver must recover that word with the correct opening pinned and reject the opposite pin. General two-pair records can admit multiple words.
 
 [Partial readings](partial-results.txt) are tested separately against full covers. The oracle in that test takes exponential time. These finite checks leave [P versus NP](https://www.claymath.org/millennium/p-vs-np/) open.
