@@ -6,6 +6,8 @@
 
 The [last writer problem](../README.md) deletes the last lesson and allows the suffix to change. The [adjacent exchange experiment](../adjacent-exchange/README.md) keeps every lesson and records responses and dose counts. Here the observer sees the entire port state after every attempt. Omitting the first lesson and keeping the exact remaining order reveals a bit that this stronger reference trace can miss. The [interactive example](replay.html) can be downloaded and opened offline.
 
+[One-pass memory and later questions](memory.md) measures the peak memory needed for one known omission, then the record needed for a choice of omissions at one common port. The [checker](check_memory.py) uses the bundle operations and set replay in this directory.
+
 ## 1. Two executions on the same sequence
 
 Start with no occupied ports. A lesson is a nonempty set. Present it once. Write every port of the lesson exactly when all of them are empty. Otherwise change nothing. This is [M2.kept and M2.final](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ef7dbed9944a1b5a09d29f9be622e8a3dd15f82c/learning-manufacture/lean/Plurality.lean).

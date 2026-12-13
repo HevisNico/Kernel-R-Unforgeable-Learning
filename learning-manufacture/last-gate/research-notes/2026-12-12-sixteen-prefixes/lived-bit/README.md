@@ -22,6 +22,8 @@ The [adjacent exchange experiment](adjacent-exchange/README.md) keeps every less
 
 [Two histories and one last write](two-histories/README.md) asks how much computation identifies a hidden order once a single write flag separates two histories. It translates possible answers into regular M2 openings and checks the translation on 144 public records.
 
+[How much memory does one replay question need?](blocked-pairs/memory.md) fixes the omission and the port before the history starts. Changing one public sign can raise the exact one-pass cost from one bit to four. The [history audit](history-audit.md) traces the assumptions from a recorded event to a forced SAT choice.
+
 [What disappears with the second hidden contact?](hidden-contacts/README.md) keeps the chronological responses and hides part of the final memory. At incidence two, one hidden contact per lesson gives a 2-SAT test. Two suffice for NP-complete compatibility. Recording their parity restores the 2-SAT test. A [separate product experiment](hidden-contacts/prefix.md) studies what one passive reading per selected row adds to the public products.
 
 ## 1. Three different questions about the same read
