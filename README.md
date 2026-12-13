@@ -79,6 +79,7 @@ lake env lean Audit.lean
 | [Image hardness](papers/image-hardness/README.md) | Modular circuit bounds, NC¹-hardness and an erased bit. This paper corrects the [earlier draft](PAPER.md). |
 | [Detailed overview](learning-manufacture/OVERVIEW.md) | Proof status, model assumptions, experiments and related work |
 | [`learning-manufacture/RESULTS.md`](learning-manufacture/RESULTS.md) | every result, with its protocol |
+| [`learning-manufacture/key-between-two-lessons/`](learning-manufacture/key-between-two-lessons/README.md) | discrete M2 experiment on transient order bits and shared keys under bounded observation |
 | [`learning-manufacture/last-gate/`](learning-manufacture/last-gate/README.md) | host maps, circuit lower bounds and the open P/poly question |
 | [Host map](learning-manufacture/last-gate/HOST-MAP.md) | Statements, review notes and Lean modules |
 | [Lean package](learning-manufacture/lean/) | Proofs, dependencies and the axiom audit |
