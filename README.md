@@ -6,6 +6,8 @@
 
 Different training runs can leave identical weights. In Kernel R, *forging a history* means finding any allowed order of lessons that reproduces the observed state exactly. The original order may be impossible to recover.
 
+Training audits and pseudorandomness both ask what an output reveals about how it was produced. We study the size of proofs that rule out all compatible histories and the power of low-degree tests to distinguish generated bits from uniform random bits.
+
 ## Selected results
 
 - **Training audits.** Even with the original run in hand, deciding whether an example can be omitted without changing the weights is NP-complete for the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss SGD](learning-manufacture/lean/HingeSGD.lean) models studied here. [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md)
