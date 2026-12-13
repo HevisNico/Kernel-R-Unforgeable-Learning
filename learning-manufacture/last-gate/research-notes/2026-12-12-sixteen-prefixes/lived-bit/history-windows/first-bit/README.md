@@ -18,6 +18,8 @@ For one fixed witness, a fixed origin indicator with predicted value zero is cor
 
 The full deterministic exact problem in the [preceding note](../partial.md) is equivalent to P = NP. The restricted lower bound here leaves this question open. No chronological restriction is placed on algorithms that process public data.
 
+[Who chooses the witness?](../witness/README.md) follows up with a storage bound and deterministic list recovery on a different public grid.
+
 ## Reproduction
 
 From this directory use Python 3.12 or 3.13 with the standard library and assertions enabled.

@@ -16,6 +16,8 @@ The distinction is about **compatibility**. A requested record may be impossible
 
 [Who chooses the first useful bit?](first-bit/README.md) lets a reader choose any position outside the public list and studies the advantage of that choice over a blind guess when the same witness must explain the answers.
 
+[Who chooses the witness?](witness/README.md) bounds what a prior record can reveal about a sampled word. A separate deterministic challenge grid lets the reader choose a word that must explain the whole table.
+
 ## 1. What the reader receives
 
 Start with an empty set of occupied ports. Each lesson has a public nonempty support inside the target. It writes the entire support if all its ports are empty. Otherwise it stalls. The target requires **all** ports to be occupied.
