@@ -1,0 +1,630 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,top=22mm,bottom=22mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Quadratic tests of random local functions at the degree bound},pdfsubject={Positive density and disjoint monomials}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace QUADRATIC FOOLING}
+\fancyhead[R]{\small\sffamily\color{fog}13 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Quadratic tests at the degree bound}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{3.6pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\wt}{\operatorname{wt}}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\boxedname}[2]{\refstepcounter{result}\label{#2}\textbf{#1 \theresult.}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Pois}{\operatorname{Pois}}
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+{\sffamily\bfseries\fontsize{23}{27}\selectfont Quadratic tests of random local\\[1pt]functions at the degree bound\par}
+{\large\color{sea}Positive density and disjoint monomials\par}
+{\large\sffamily\paperauthor\par}
+\vspace{6pt}
+
+\textbf{Abstract.} A random local function applies a fixed Boolean predicate to independent public lists of positions in a uniform $n$-bit seed. There are $m$ outputs. We study the largest acceptance gap from uniform over quadratic tests chosen after seeing all the lists. If the predicate has degree $D$, the dimension of the space of seed polynomials gives an obstruction at order $n^D$. We give conditions under which the gap still tends to zero at a positive constant times $n^D$.
+
+Suppose that meeting all top monomials takes at least $2D$ slots, or that there are at least $D+1$ top monomials and they are pairwise disjoint. If the least Walsh weight is $\tau\le2D$, the exact criterion is $m=o(n^{\tau/2})$. For $\tau>2D$ we obtain explicit positive densities. With five parity bits the bounds reach $0.217n^2$ for three disjoint products and $0.19n^2$ for four. The proof uses short representations of output coordinates, a branching calculation on partitions of a $2D$-set, and a count of tensors supported on random seed sets.
+
+\section{Results}\label{sec:results}
+Fix $P:\F_2^d\to\F_2$ of degree $D\ge2$ in squarefree form. Each of $m$ rows is an independent uniform ordered list of $d$ distinct positions in $[n]$. Repetition between rows is allowed. The public host $H$ records these lists and $F_i(x)$ applies $P$ to row $i$. With $U_k$ uniform on $\F_2^k$, put
+\[
+ D_2(H)=\max_{\deg Q\le2}\left|\Pr[Q(F_H(U_n))=1]-\Pr[Q(U_m)=1]\right|.
+\]
+The maximum is taken separately for each $H$, with no sparsity restriction on the test. Since $0\le D_2\le1$, convergence to zero in probability is equivalent to convergence of the mean.
+
+Write $b$ for the number of degree-$D$ monomials of $P$ and $h$ for the minimum number of slots meeting them all. For $f=(-1)^P$ put
+\[
+ \tau=\min\{|I|:\widehat f(I)\ne0\},\qquad
+ \widehat f(I)=\E_z f(z)(-1)^{\sum_{i\in I}z_i},\qquad
+ g=\tfrac12\binom{2D}{D}.
+\]
+Thus $\tau\ge k$ means that the output remains balanced after any assignment of fewer than $k$ slots. For integers $r\ge2$ write $c_r=\min_{z>0}z/(1-e^{-z})^r$.
+
+\boxnote{\thmletter{A} \textbf{(the degree bound).} Suppose $h\ge2D$. For any sequence of positive output lengths the following statements hold.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item If $\tau\le2D$, then $D_2(H)\xrightarrow{\Pr}0$ exactly when $m=o(n^{\tau/2})$.
+\item If $\tau>2D$, then $D_2(H)\xrightarrow{\Pr}0$ whenever
+$\displaystyle \limsup_n m/n^D < c_{h-D}/(g\,b\,D!)$.
+\end{enumerate}}
+
+To see the obstruction, suppose $m>\sum_{j=1}^D\binom nj$. Then some nonempty output parity is constant. Indeed its coefficients can be chosen to annihilate all nonconstant seed monomials, giving gap $1/2$. Part (ii) determines the order of the possible length, leaving a question about constants.
+\clearpage
+
+\subsection{Disjoint top monomials}
+When the $b$ top monomials use pairwise disjoint sets of slots, a single nonzero coefficient generally forces several more. The following test of the density uses that extra information. The terms of degree below $D$ in $P$ may be arbitrary.
+
+\boxnote{\thmletter{B} \textbf{(branching bound).} Suppose $b\ge D+1$ and the top monomials are pairwise disjoint. If $\tau\le2D$, the equivalence in \thmlink{A}(i) holds. For $\tau>2D$ choose a constant $\lambda$ satisfying
+\[
+ bD!\limsup_n m/n^D <\lambda<b-1 .
+\]
+Starting from $t_0=1$, set
+\begin{equation}\label{eq:rec}
+ p_j=1-e^{-\lambda t_j},\qquad
+ t_{j+1}=\big[1-(1-p_j)(1-p_j^2)^{g-1}\big]^{b-1}.
+\end{equation}
+If $t_j\to0$, then $D_2(H)\xrightarrow{\Pr}0$.}
+
+\term{Three and four products} On distinct slots let
+\[
+ P=\sum_{i=1}^a x_i+\sum_{j=1}^b z_{2j-1}z_{2j},\qquad b\in\{3,4\}.
+\]
+The product part has sign mean $2^{-b}$ by independence, so $\tau=a$. For $a=4$ the exact criterion for both predicates is $m=o(n^2)$. For any fixed $a\ge5$, Section~\ref{sec:checks} certifies convergence in the following ranges.
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Products & Output length & $2b\,m/n^2$ at most & $\lambda$ used\\
+\midrule
+3 & $m\le0.217n^2$ & $1.302$ & $1.305$\\
+4 & $m\le0.19n^2$  & $1.52$  & $1.521$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, the four-product case covers $m=\lfloor n^2/10\rfloor$. The occupied monomial bound~\cite[Proposition 5.2]{two} gives gap at least $1/4$ with high probability at $m\sim0.284n^2$ for three products and $m\sim0.288n^2$ for four. Section~\ref{sec:checks} gives the calculation.
+
+\subsection{Relation to earlier bounds}
+Applebaum's Question~4.11~\cite{app} asks which predicates and output lengths fool degree-two polynomials over $\F_2$. The survey distinguishes this from the noisy XOR model and from constructions using independent small-bias sources. Here all rows use the same seed.
+
+The partial-overlap argument of Applebaum and Lovett~\cite[Lemma 3.1]{al} gives necessity in \thmlink{A}(i). Indeed if $\tau=0$ a single output has a fixed gap. Otherwise fix a mask $I$ of weight $\tau$ with $w=\widehat f(I)\ne0$. At $m\sim cn^{\tau/2}$, $c>0$, the probability of a collision on the unordered $\tau$-sets read in these slots tends to $1-e^{-c^2\tau!/2}$ by the birthday calculation. The expected number of collisions is bounded, and an additional overlap costs $O_d(1/n)$ conditional on a collision. On a clean collision the two conditional sign means are the same parity of the common inputs times $w$. The output XOR has gap $w^2/2$. Apply this to a prefix along a subsequence whenever the little-oh condition fails.
+
+Breuillaud~\cite[Theorem C]{prior} obtained $m\le n^D/\lceil\log n\rceil^{100d}$ when $h,\tau\ge2D$. The disjoint-product argument in~\cite[Theorem B]{two} reaches $o(n^2)$ for four or more parity bits and at least four disjoint products. \thmlink{B} includes three products. Here $m$ can have positive density on the $n^D$ scale when $\tau>2D$. A prescribed $D$-set can then occur in a constant expected number of rows. Connected components of rows sharing monomials need no size bound in the proofs below.
+\clearpage
+
+\section{Proof strategy and phase estimates}\label{sec:tools}
+For sufficiency in both theorems $m=O(n^D)$ and $m=o(n^{\tau/2})$. Fix a strict upper bound $\lambda$ on $bD!\limsup m/n^D$. In \thmlink{A} take $g\lambda<c_\nu$ with $\nu=h-D$. The minimum defining $c_\nu$ is positive and attained, since the ratio diverges at both ends. Also $\lambda<\nu$ since $g\ge3$ and $c_\nu\le \nu/(1-e^{-\nu})^\nu\le \nu/(1-\nu e^{-\nu})<2\nu$. In \thmlink{B} take $\nu=b-1$ and use its stated choice of $\lambda$. When $\tau\le2D$ in either theorem the density tends to zero, so we can take $g\lambda<1$ and $\lambda$ as small as needed. This suffices in \eqref{eq:rec} by $t_{j+1}\le(g\lambda t_j)^{b-1}$.
+
+Use $X=U_n$ for the uniform seed. Write $L=\lceil\log n\rceil$ with natural logarithms. A subpolynomial bound is a deterministic $n^{o(1)}$, allowed to depend on the fixed parameters. All probability statements are over the host, with high probability meaning probability $1-o(1)$. We use only finitely many such bounds in any application. They may be increased by fixed powers, sums and products.
+
+\term{Outline} Write $U$ for the binary matrix whose rows are the degree-$D$ coefficient vectors of the outputs. A column is indexed by a $D$-set of positions, called a block. For a test with polar matrix $M$, terms of degree $2D$ are sums of entries of $U\tr M U$. We first show that large bias allows us to set these sums to zero, at the cost of bounded rank and subpolynomially many pins. Two facts make this possible at positive density. A separated cut can be completed using many locally compatible witnesses, and a short right inverse for most rows suffices to move the correction to the output space.
+
+The resulting identities constrain every off-diagonal entry. A large disjoint minor would allow repeated explorations, each requiring an unlikely continuation or an extra coincidence. This bounds rank up to a diagonal. A tensor estimate controls the remaining unary phases. Finally, a count of the possible supports of biased parities converts the subpolynomial rank bound to a vanishing acceptance gap.
+
+\subsection{Quadratic phases and their Fourier cost}\label{sec:phases}
+The bias of a phase is the absolute value of its mean. A gap between mean signs is twice the acceptance gap.
+Write $\rk$ for rank over $\F_2$, $\wt$ for Hamming weight and $x_A=\prod_{v\in A}x_v$. A convenient phase on binary coordinates $z$ is $\ii^{q(z)}$, with $\ii^2=-1$ and
+\[
+ q(z)=c+\sum_A b_Az_A+2\sum_{A<B} \mathcal L_{AB}z_Az_B\pmod4.
+\]
+Write $\mathcal L$ symmetrically with diagonal $b_A\bmod2$. This matrix is the polar matrix because
+$q(z+z')-q(z)-q(z')+q(0)=2z\tr \mathcal L z'$ modulo four, with binary addition inside $q$. The identity follows from $a\oplus b=a+b-2ab$ on bits. It also characterises this form by successively adding basis vectors. An affine substitution with linear part $V$ therefore gives polar matrix $V\tr \mathcal L V$. A Boolean test corresponds to $q=2Q$, with alternating polar matrix $M$.
+
+If $r=\rk \mathcal L$, translating by vectors of $\ker \mathcal L$ multiplies the phase by fixed signs, so its Fourier spectrum lies in one coset of $(\ker \mathcal L)^\perp$. By Parseval the absolute Fourier coefficient sum is at most $2^{r/2}$. The absolute uniform mean is at most $2^{-r/2}$. Indeed its squared modulus is the average, over translations $v$, of the mean of $\ii^{q(z+v)-q(z)}$, zero unless $\mathcal L v=0$. In particular, a nonconstant Boolean test is either affine and balanced or has rank at least two, so its uniform acceptance probability lies in $[1/4,3/4]$. Adding a binary character leaves the polar matrix unchanged. Thus every normalised Fourier coefficient has magnitude at most $2^{-r/2}$.
+
+\term{Removing a matrix} For any symmetric $C$ choose a phase $q_C$ with polar matrix $C$. Under any law on $z$, expand $\ii^{q_C}$ in the product $\ii^{q-q_C}\ii^{q_C}$. If the starting absolute mean is at least $\epsilon$, some character gives a phase $q-q_C+2\ell$ of absolute mean at least $\epsilon 2^{-\rk C/2}$, with polar matrix $\mathcal L-C$. The diagonal is why fourth roots of unity are useful even for a binary test.
+
+\term{A rank reduction for acceptance gaps} Suppose for each fixed $\eta>0$ that, with high probability, every test with absolute image phase mean at least $\eta$ has rank at most $R(\eta)$. Suppose also that the maximum absolute mean of a nonzero output parity tends to zero in probability. Increase $R$ so $2^{-R/2}<\eta$. Above rank $R$, both phase means have magnitude below $\eta$. At rank at most $R$, the constant Fourier term cancels, leaving phase gap at most $2^{R/2}$ times the maximum absolute parity mean. It follows that $D_2\to0$ in probability.
+
+\term{Restrictions} Pinning means assigning seed bits. Some assignment to any prescribed set preserves or increases absolute mean by the triangle inequality. Write $S_i$ for the positions of row $i$. Pinning substitutes constants in the seed. A degree-$D$ coefficient in a row on an unpinned set is unchanged.
+
+\term{Difference bound} For $|f|=1$ write $\Delta_h f(x)=f(x+h)\overline{f(x)}$. For independent uniform directions in specified subspaces,
+\begin{equation}\label{eq:differences}
+ |\E_x f|^{2^j}\le\E_{x,h_1,\ldots,h_j}\Delta_{h_j}\cdots\Delta_{h_1}f(x).
+\end{equation}
+The first step is Cauchy--Schwarz on cosets. Iterate, using Cauchy--Schwarz on the previous directions. When the direction spaces use disjoint coordinate sets, any monomial in the exponent missing one set disappears.
+
+\subsection{The coefficient identity and the cut bound}\label{sec:cut}
+Let $G$ be the family of blocks that occur as top monomials, and $u_A$ the column of $U$ on block $A$, allowing zero columns. After pinning we use the unpinned columns only. For a phase with polar matrix $M$ on the outputs, its evaluated exponent modulo four has degree at most $2D$. The coefficient on a $2D$-set $Y$ is
+\begin{equation}\label{eq:identity}
+ 2\!\!\!\sum_{\{A,B\}:A\sqcup B=Y,\ |A|=|B|=D} (U\tr M U)_{AB}\pmod4.
+\end{equation}
+The integer lift of an XOR is the sum of its terms minus twice all pair products modulo four. Thus an odd unary coefficient supplies the diagonal entry of $M$ in this formula. Every output pair supplies both orientations of a partition.
+
+Call a family of vertex sets separated if they are disjoint and no member of $G$ contained in their union meets more than one of them. A cut of a block-indexed matrix uses row and column blocks that are separated all together. For a cut $K$ of $U\tr M U$ on $G$, order each block. Take $D$ direction spaces on each side in \eqref{eq:differences}, the $i$th on the $i$th vertices of all blocks on that side. A surviving term spans all spaces, hence has size $2D$. Each of its two monomials must lie in a single block and the partition is unique. At bias at least $\eps$ this gives
+\[
+ \eps^{2^{2D}}\le\E(-1)^{a\tr K b'}\le(1-2^{1-2D})^{\rk K},
+\]
+where the entries of $a,b'$ are independent products of $D$ fair bits. To see the upper bound, average $b'$ first to get $(1-2^{1-D})^{\wt(a\tr K)}$. Keep a basis of columns and sample them with probability $2^{1-D}$. Vanishing on $t$ sampled columns costs at most $(1-2^{-D})^t$ by solving for pivot bits of $a$. Averaging proves the bound. Hence all separated cuts have bounded rank for a fixed positive bias.
+
+\section{Completion at positive density}\label{sec:complete}
+\subsection{Uniform avoidance}
+Use also the families $G_k$ of all $k$-sets contained in any row, $D\le k\le d$. The following device allows dependence among monomials within a row. Sample a Poisson number of rows with mean $C n^D$ for a sufficiently large fixed $C$, using the initial $m$ rows for the original host. The probability of too few rows tends to zero. By Poisson splitting, multiplicities of the ordered lists are independent. Each can affect the occupancy of at most $B_d=2^d$ different subsets. Any prescribed $k$-set is occupied with probability at most some fixed $p<1$, since its expected multiplicity is bounded.
+
+For events depending on independent variables, each variable read by at most $B_d$ events, the probability of their intersection is at most the product of their probabilities raised to $1/B_d$. This is the product inequality for read-limited families~\cite{readk}. Integrate one variable at a time, applying H\"older with exponent $B_d$ to the factors using it and padding with ones. The resulting norms are functions of the remaining variables, so iteration gives the claim. In particular
+\begin{equation}\label{eq:occ}
+ \Pr[\text{all members of a prescribed family of }u\text{ distinct }k\text{-sets occur}]
+ \le p^{u/B_d}
+\end{equation}
+in the larger host. All bounds below on increasing failure events transfer by adding the coupling error once.
+
+\term{Pairs of families} Put $l=L^2$. For any fixed size bound, take two lists of $l$ sets of at most that size, all $2l$ sets disjoint. Let $Z$ be a further bounded set disjoint from them. With high probability, uniformly over all choices, some cross pair $A,B$ has no member of $G$ contained in $A\cup B\cup Z$ meeting both $A$ and $B$. Indeed the forbidden blocks for distinct cross pairs are disjoint as lists of blocks. The probability a cell is empty is at least a constant, by avoiding boundedly many blocks in the Poisson model. The product inequality bounds failure by $\exp(-\Omega(l^2))$, absorbing $n^{O(l)}$ choices.
+
+A variant will be used with a predetermined $K=o(\log n)$. The first list consists of disjoint blocks. Each member of the second list is a family of at most $K$ blocks. Their vertex unions must be disjoint across members and from the first list. The desired cross pair consists of one block separated \emph{individually} from every block of one family. There are $O_D(K)$ forbidden blocks per cell. The probability of avoiding them is at least $\exp(-C_1 K)$ for a fixed $C_1$. With
+\[
+ N=\lceil L^3\exp(2C_1K)\rceil=n^{o(1)}
+\]
+members on each side, failure probability $\exp(-N^2\exp(-C_1K)/B_d)$ absorbs all $n^{O_D(NK)}$ choices.
+
+\term{Extraction} From a sufficiently large power of $l$ disjoint bounded sets we can extract any fixed number of separated sets. Maintain a selected separated family of union $Z$ and candidates individually separated from that family. Join two candidates if no block in their union with $Z$ meets both. In any list of $w>4l$ candidates, some candidate has at least $(w-2l)/l$ neighbours. Otherwise take $l$ candidates and remove them and all their neighbours, contradicting the pairs-of-families property. Select this candidate and keep its neighbours. This proves extraction by iteration.
+
+\subsection{A symmetric completion}\label{sec:comp}
+A witness of size $u$ is a nonsingular $u$ by $u$ minor of a separated cut. Discarding a vertex means removing every index containing it, retaining the original entries for reference.
+
+\boxnote{\boxedname{Lemma}{res:comp} Assume the pairs-of-families property for all required fixed sizes. If every separated cut of a symmetric binary matrix $J$ on $G$ has rank at most a fixed $R$, then after discarding $O_{R,D}(l^4)$ vertices there is a symmetric matrix of rank at most $R$ agreeing with $J$ on all separated pairs.}
+
+\emph{Proof.} Descend from $R$ to one. At each size look for $l^4$ witnesses with pairwise disjoint vertex sets. If unavailable, discard the union of a maximal such packing and continue. If no size remains the zero completion suffices. Otherwise stop at the first successful size $u$. No larger witness survives.
+
+By the degree estimate in the extraction argument with $Z$ empty, one witness, labelled 1, has at least $(l^4-2l)/l$ other witnesses separated from it. Retain these as a pool. Discard all witness vertices from further indices. Among sets of at most $2D$ remaining vertices, call one bad if it is separated from fewer than $5l$ pool witnesses. There cannot be $l$ disjoint bad sets. Together they would see fewer than $5l^2$ witnesses, leaving at least $l$ unseen ones, contrary to the pairs-of-families property. Discard the union of a maximal packing of bad sets.
+
+Write $A_i,B_i$ for the two index lists of each witness. Put
+\[
+ C=J[A_1,B_1],\qquad P_i=J[A_i,B_1]C^{-1},\qquad R_i=C^{-1}J[A_1,B_i].
+\]
+The cut on witnesses $1,i$ has rank $u$. Factoring through $C$ gives $J[A_i,B_i]=P_i C R_i$, so both factors are invertible. If witnesses $1,i,j$ are separated together, the same factorisation gives $J[A_i,B_j]=P_i C R_j$.
+
+For a remaining block $e$, use pool witnesses separated from $e$. Join two such witnesses $i,j$ if no block contained in their unions with the vertices of witness 1 and $e$ meets both witnesses $i,j$. Thus $1,i,j$ are separated together, and so are $e,i,j$. Here the pairs-of-families property uses the vertices of witness 1 and $e$ as the fixed set $Z$. There are at least $5l$ available witnesses and no two disjoint $l$-sets of them without an edge between the sets. Thus one connected component misses fewer than $l$ vertices. Indeed a component of size at least $l$ must have this property, and if all are smaller we can join whole components into two sets of size at least $l$.
+
+For $i$ in this component define
+\[
+ a_e=J[e,B_i]R_i^{-1}C^{-1},\qquad b_e=C^{-1}P_i^{-1}J[A_i,e].
+\]
+These values are constant along any edge $ij$ of the component. Append $e$ as a row to the cut of $i,j$. The rank is still $u$ and expressing the appended row in the span of $A_i$ gives the same $a_e$ from both column lists. The transpose argument gives $b_e$. For separated $e,f$ at least $5l$ pool witnesses are separated from their union, so one belongs to both large components. Bordering its minor gives $J[e,f]=a_e C b_f$.
+
+This formula on all pairs completes the matrix. There are boundedly many types $(a_e,b_e)$. If two types give unequal values in the two orders, no separated pair joins them. If both types have disjoint families of size $(D+1)l$, we may take $l$ from each disjoint all together, a contradiction. Discard the vertices of a maximal disjoint family in the smaller type for every disagreement. This preserves rank at most $R$ and ensures symmetry. \hfill$\square$
+
+\subsection{Short representations and the lift}\label{sec:lift}
+For a pin set $S$, write $U_S$ for $U$ on blocks avoiding $S$, retaining all output rows. Denote the $i$th unit vector on outputs by $e_i$. We will prove the following statement in Section~\ref{sec:cert}.
+
+\boxnote{\boxedname{Lemma}{res:cert} There exists a deterministic $K=o(\log n)$ such that for every predetermined $s=n^{o(1)}$, with high probability the following holds simultaneously for $|S|\le s$. Outside a set of $n^{o(1)}$ exceptional rows we can choose block vectors $z_i$ of weight at most $K$ with $U_S z_i=e_i$. For every unpinned block $A$ the sum of these weights over nonexceptional rows using $A$ as a top monomial is at most $K$.}
+
+In particular every vector in $\ker U_S\tr$ is supported on the exceptional rows. It is important that $K$ can be chosen before the pin bound.
+
+\term{From a completion to an output correction} Apply Lemma~\ref{res:comp} to $J=U\tr M U$ on $G$ for a test of fixed positive bias, and denote the resulting completion by $C$. Group indices by equal columns of $C$. There are at most $2^R$ types. In each type choose $N$ disjoint representatives, with $N$ as in the variant for $K+1$. If unavailable discard the union of a maximal disjoint family of that type. Discard all representative vertices from future indices. For each retained type, consider families of at most $K+1$ remaining blocks for which no representative is separated individually from all members. Their vertex unions have packing number below $N$. Discard the vertices of a maximal disjoint packing. Altogether this uses a predetermined subpolynomial number of vertices as an upper bound.
+
+Let $S$ contain exactly the discarded vertices. Any relation $\sum_{A\in I}u_A=0$ on at most $K+1$ surviving columns in $G$ holds in the restricted completion. Indeed for any surviving type take a representative $T$ separated individually from each such $A$. Then
+\[
+ \sum_{A\in I} C_{AT}=\sum_{A\in I}u_A\tr M u_T=0.
+\]
+Equality of column types and symmetry prove the assertion. Extend by zero on unoccupied blocks. Apply Lemma~\ref{res:cert} and take $Z$ to have columns $z_i$, zero on exceptional rows. Any unpinned block $A$ used by no exceptional row satisfies $U_S Z u_A=u_A$. The relation between the block unit vector and $Z u_A$ has length at most $K+1$. Thus, discarding also all positions of exceptional rows, for remaining $A,B$ we have
+\[
+ C_{AB}=u_A\tr B_0 u_B,\qquad B_0=Z\tr C Z .
+\]
+Here $C$ in the middle product is indexed before this last discard. This proves the lift with $\rk B_0\le R$.
+
+\term{Vanishing top coefficients} Remove $B_0$ on the outputs by Section~\ref{sec:phases} and pin all discarded vertices, preserving a positive bias bound. For $M'=M-B_0$ we have $u_A\tr M' u_B=0$ on every separated pair of remaining blocks. If the nonzero $2D$-supports had a large disjoint packing, extraction would give any fixed number of separated supports. Take $2D$ direction spaces on corresponding vertices in these supports. A surviving crossing term in \eqref{eq:identity} would require two separated blocks, since each block lies in one chosen support. It therefore vanishes. Each chosen support contributes an independent factor $1-2^{1-2D}$ to the difference average, contradicting the bias bound for sufficiently many supports. Pin the union of a maximal disjoint family. We have proved that for some $|S|\le n^{o(1)}$,
+\begin{equation}\label{eq:zero}
+ \sum_{\{A,B\}:A\sqcup B=Y,\ |A|=|B|=D}(U_S\tr M'U_S)_{AB}=0
+ \qquad(|Y|=2D,\ Y\cap S=\varnothing).
+\end{equation}
+All these bounds hold simultaneously for tests chosen with knowledge of the lists.
+
+\section{Short representations of coordinates}\label{sec:cert}
+We prove Lemma~\ref{res:cert}. A row uses a block if it is one of its top monomials. A query reveals all rows using a specified block. One can represent an output coordinate by a column used by its row, followed by representations cancelling the other rows in that column. The issue is the total number of columns needed even at blocks of high multiplicity. We control a minimum over several choices at each row. This is related to parallel peeling~\cite{jmt}, but we need weight bounds, uniformity in the pins and an exploration accounting for overlaps of seed positions.
+
+\subsection{Conditional exposure}
+Maintain a list of fully exposed rows and the blocks queried so far. The other rows are independent, each conditioned to avoid all queried blocks as top monomials. This follows by revealing the entire hit list at every query. At a new block the unconditional hit probability per row is $b/\binom nD$. After $n^{o(1)}$ queries the conditional probability is at most
+\[
+ \frac{b}{\binom nD}\left(1-O_d(n^{-D+o(1)})\right)^{-1}.
+\]
+Thus the number of fresh hits is stochastically dominated by $\Pois(\lambda)$ for large $n$. Indeed a Bernoulli variable of parameter $p$ is the positivity indicator of a Poisson variable of mean $-\log(1-p)$, and the density inequality is strict. We may couple successive counts to independent such upper bounds by fresh uniform random variables.
+
+Expose the remaining slots of each hit row conditional on the top monomial that hits and its order. They are sampled without replacement, subject to avoiding prior queries. Before that conditioning any other prescribed block needs at least one further specified position, so exclusion costs a probability factor of at most $(1-n^{-1+o(1)})^{-1}$. In particular, if the set of old or pinned positions has subpolynomial size, the chance of $v$ or more additional hits on it in the row is at most $n^{-v+o(1)}$ for fixed $v$. Count old positions before revealing each row, updating them even within a hit list. We call each such extra slot a fault. A root row sampled by index counts all its pinned slots as faults. When exposing a fresh root after earlier queries, its conditioning costs the same harmless factor.
+
+All explorations below examine $n^{o(1)}$ rows and queries. We can cap each hit list at $L^2$ with overflow probability smaller than any inverse power of $n$. At depth $O(\log L)$ a fixed number of outgoing queries per row then gives size $\exp(O((\log L)^2))=n^{o(1)}$. In particular the chance of at least $D+1$ faults in one such exploration is at most $n^{-D-1+o(1)}$, by summing over the exposing steps and the multiplicities of their faults. The bounds apply conditionally on earlier explorations of total subpolynomial size.
+
+\subsection{A cost estimate on trees}
+A row reached through a block has at least $r=\nu\ge2$ distinct top monomials disjoint from that block. Indeed in \thmlink{A} deleting the $D$ positions leaves transversal number at least $h-D$, and in \thmlink{B} all $b-1$ remaining blocks are available. Fix $r$ such choices in slot order. We have $\lambda<r$. On a tree, a choice incurs unit cost for its column and needs all other incident rows solved. On the dominating tree the latter have independent counts $\Pois(\lambda)$ per choice.
+
+Choose $\alpha>1$ sufficiently close to one that $\lambda\alpha^2/r<1$. Give a column at depth $k$ cost $\alpha^k$. For a row at depth zero let $X$ be the minimum cost of a finite solution on the dominating tree, with infinite cost if impossible. For each of its $r$ options, take its own Poisson number of row children, each with a fresh independent tree. Thus
+\begin{equation}\label{eq:cost}
+ X=\min_{1\le i\le r}\left(1+\alpha\sum_{j=1}^{N_i}X_{ij}\right).
+\end{equation}
+All $N_i$ have mean $\lambda$ and the $X_{ij}$ are copies of $X$.
+
+\term{Finite first moment} The probability of no solution within $k$ levels starts at $q_0=1$ and obeys $q_{k+1}=(1-e^{-\lambda q_k})^r$. In \thmlink{A} it tends to zero since $\lambda<c_r$. Indeed the iteration decreases, and a positive fixed point $q$ would give $\lambda=z/(1-e^{-z})^r$ at $z=\lambda q$. In \thmlink{B} it is bounded by $t_k$ of \eqref{eq:rec}. Once small it decays at least doubly exponentially by $q_{k+1}\le(\lambda q_k)^r$. The total weighted cost of the full tree through $k$ levels has second moment at most $C^k$ for a constant $C$, since each generation is a Poisson branching process of mean $r\lambda$ and the weights grow geometrically. Explicitly, conditional on generation size $z$, the next second moment is $r\lambda z+(r\lambda z)^2$. On first success at level $k$ this full cost bounds $X$. Cauchy--Schwarz and $\sum_k C^{k/2}\sqrt{q_{k-1}}<\infty$ give $\E X<\infty$.
+
+\term{Every exponential moment} Start \eqref{eq:cost} at zero on the boundary of depth $k$, giving increasing truncated costs $X_k\le X$. They converge to $X$, since a choice reaching the boundary must already pay at least $\alpha^{k-1}$, and almost surely some finite solution exists. Write $M_k(t)=\E e^{tX_k}$ and $\mu_k=\E X_k$. The minimum is bounded by the average $Y$ of the $r$ options. Applying the increasing function $x\mapsto e^{tx}-1-tx$ on $x\ge0$ gives
+\[
+ M_{k+1}(t)-1-t\mu_{k+1}
+ \le \exp\{t+r\lambda(M_k(\alpha t/r)-1)\}-1-t(1+\lambda\alpha\mu_k).
+\]
+For a constant $A$ large enough and $t_*>0$ small enough, the left side is at most $At^2$ uniformly for $0\le t\le t_*$. Indeed inserting the inductive bound on the right gives at most
+\[
+ [A\lambda\alpha^2/r+(1+\lambda\alpha\E X)^2/2+O_A(t)]t^2 .
+\]
+This closes the induction from $X_0=0$. Monotone convergence and the same average bound, now using $\alpha/r<1$, extend finiteness to every fixed $t>0$.
+
+Allowing a fixed number of initial levels with a single choice also gives all exponential moments, since a Poisson sum of independent copies has this property. In particular there is a deterministic $k_n=o(\log n)$ tending to infinity such that the probability of exceeding $k_n$ for any of the fixed tree cost laws used below is $O(n^{-3D-10})$. To see this take thresholds $(\log n)/j$ successively for fixed positive integers $j$, using a sufficiently large exponential moment for each, and let $j$ increase sufficiently slowly. A solution within budget uses $O(\log L)$ levels by the weights. Fix a depth bound large enough to include all such solutions.
+
+\subsection{Realising the trees with pins}
+We give two explorations. During each, old positions include the pins and every position previously exposed in that exploration. A block queried to solve row $i$ must occur in no other exposed row. Once queried, all other incident rows are known and must be cancelled recursively. In the absence of faults, outgoing blocks use fresh slots of the row and are different from one another. They may overlap in vertices. No other previously exposed row can use such a block, and later rows discovered before it is queried cannot use it without a fault. This proves that a finite tree solution is an actual representation $U_S z_i=e_i$ by adding columns modulo two from the leaves upwards.
+
+Whenever fresh outgoing choices are specified, expose the whole tree of options to the depth bound, in a fixed order. The independent Poisson upper counts can be padded with dummy children and unused subtrees. Short solutions on the larger tree restrict to the actual tree by dropping absent children. This coupling bounds the event of excessive cost on a fault-free exploration by the unconditional tree tail. The comparison uses the unconditional Poisson law throughout.
+
+\term{One root row} Reveal row $i$ and try its unpinned top blocks in order. Skip any already used by another exposed row. In a trial at $A$, reveal all other rows using $A$. At this first level only, allow a hit row to have up to $D-1$ extra slots in the root row, provided all its other extra slots are fresh and unpinned. An extra hit on a pinned root position counts as a root hit and as one fault. This allowance is used only for \thmlink{A}, where $h\ge2D$ guarantees a top block on entirely fresh slots. For \thmlink{B} abort on every fault, so all $b-1$ other blocks of a direct child are fresh on a continuing trial. Use just one such choice for each first-level row, then the ordinary $r$ choices further down. Abort on any further fault. Keep all exposed rows on abort, including the complete current hit list. The dominating cost includes the chosen root column and at most one more level of single choices. Apart from the tree tail and overflows, any trial completed without aborting gives a representation of weight at most $k_n$.
+
+If the entire exploration has at most $D$ faults, at least one trial succeeds apart from those tails. Cover the unavailable root blocks, starting with the $p$ pinned root positions. In \thmlink{A} each failed trial with $v\ge2$ faults costs at most $1+v$ more positions. Use one vertex of its attempted block and every extra root position read by newly discovered rows. Indeed a different root block in a direct child must use an extra root position, and a deeper row is reached on a block disjoint from the root. A trial failing with one fault costs just one position. A single extra root hit at the first level was allowed, and a deeper row with only one extra hit cannot contain a root block since $D\ge2$. The total cover would have size at most $p+3(D-p)/2<2D$, impossible.
+
+In \thmlink{B} each failed trial with $v\ge1$ faults blocks at most $1+\lfloor v/D\rfloor\le v$ disjoint root blocks. Any root block other than the attempted one that occurs among the exposed rows requires $D$ additional hits on the root. The same holds for a row reached deeper in the tree. At most $D$ root blocks in all can be unavailable, including the pinned ones, and $b\ge D+1$. Thus in either case the failure bound is $n^{-D-1+o(1)}$ for fixed root and pins, summing also the cost tails over the bounded number of trials.
+
+\term{One root block} We also need a bound on the sum of the shortest representation lengths at a block $A$ avoiding $S$. Query $A$ first. Mark any hit row with a fault and any earlier hit row whose positions outside $A$ it repeats. With at most $D$ faults this marks at most $2D$ rows. The other hit rows have mutually disjoint fresh positions outside $A$. Process each of these rows, using one top block on those positions and then $r$ choices at subsequent levels. Abort an individual tree on a fault and mark its root row. If a fault touches the fresh positions of an unprocessed root row, mark that row as well. In particular no future unmarked root has a previously used outgoing block. At most $4D$ roots in total are marked. All completed trees together have cost at most $k_n$ apart from the same tail bound, by dominating the initial count and the trees by a Poisson sum with one initial single choice per child. One may pad the aborted and skipped trees independently in this upper tree, keeping all actually exposed counts coupled on the explored parts. The conclusion is that all but at most $4D$ incident rows admit representations of total weight at most $k_n$. Failure again costs $n^{-D-1+o(1)}$.
+
+\subsection{Uniformity over the pins}
+Fix the ordering of all searches and evaluate the finite choices from the leaves upwards. A row search fails if it produces no representation within budget. A block search fails if, allowing $4D$ omissions, it does not produce representations within the stated total budget. These definitions use only exposed rows.
+
+For fixed pins, pack failed root explorations of one kind with disjoint sets of exposed rows. For any specified ordered roots the probability of $k$ such disjoint failures is at most $n^{(-D-1+o(1))k}$ for subpolynomial $k$. Indeed replay each exploration omitting rows already seen in preceding runs, resetting its local set of old positions. On disjoint histories this gives the original exploration, since an earlier exposed row using a queried block would also have been exposed in this run. A previously queried block has no fresh hits. Each new root row must itself be fresh. The conditional bounds of Section~\ref{sec:cert} apply at each replay. Exclude globally the event that any block occurs in more than $L^2$ rows, which has probability $o(1)$ by the binomial tail. In the replay bound count only histories respecting the cap, without conditioning on that global event.
+
+There are $O_d(n^D)$ choices per root of either kind. Take $k=\lceil 4(s+L)\rceil$ and sum also over at most $(s+1)n^s$ pin sets. With high probability the packing size is below $k$ for each kind and every such $S$. On the cap event, balls of radius $O(\log L)$ in the bipartite graph of rows and their top blocks have size $n^{o(1)}$. Every failed root lies within twice the exploration radius of a packed one. Hence there are only $n^{o(1)}$ failed roots uniformly.
+
+Make failed rows and all rows using failed blocks exceptional. On the others take shortest representations, with ties broken arbitrarily. Each has weight at most $k_n$. At a successful block only $4D$ incident rows may require the individual bound in addition to the total $k_n$. Thus $K=(4D+1)k_n$ works in Lemma~\ref{res:cert}. All depth and cost choices were independent of the subpolynomial pin bound. \hfill$\square$
+
+\section{What the coefficient identity implies on a small set}\label{sec:local}
+Fix subpolynomial bounds $s,t_*$ on the pins and the size of a row set. We may increase them whenever specified in advance. For unpinned positions work in the commutative algebra over $\F_2$ with $x_v^2=0$, keeping products that retain full degree. Write $f_i$ for the sum of the unpinned top monomials of row $i$ and $\gamma(f_i)$ for the sum of products of two distinct such monomials, counted once per unordered pair. For a set $R$ of rows let $U_R$ in this section denote the restriction of $U_S$ to these rows. For a symmetric matrix $C$ on $R$, equation~\eqref{eq:zero} with $U_R\tr C U_R$ in place of $U_S\tr M'U_S$ reads
+\begin{equation}\label{eq:square}
+ \sum_{i<j} C_{ij} f_i f_j+\sum_i C_{ii}\gamma(f_i)=0 .
+\end{equation}
+We will use the identity even when a top form has no monomial all of whose variables are private.
+
+\subsection{Sums vanishing off a distinguished row}\label{sec:local-sum}
+We first treat the hypothesis $h\ge2D$ of \thmlink{A}. The proof for disjoint monomials will allow smaller $h$.
+\boxnote{\boxedname{Lemma}{res:small} If $h\ge2D$, with high probability for every $|S|\le s$ there is a set $X$ of at most $(s+L)^{O_d(1)}$ rows with the following property. For any row $i$ and any $J$ of at most $t_*$ other rows, if $\sum_{j\in J}f_j$ vanishes on setting all positions of $S_i$ to zero, then $J\subseteq X$.}
+
+\emph{Proof.} We use several elementary counts. The number of pairs of rows sharing at least $2D$ positions is at most $L$ with high probability by expectation $O(m^2 n^{-2D})=O(1)$. The graph joining rows sharing at least $D$ positions has maximum degree at most $L^2$ with high probability by a binomial tail. For every set of at most $w=n^{o(1)}$ positions the number of rows hitting it at least $D$ times is uniformly subpolynomial. For fixed positions the expected count is $O_d((w+1)^D)$, so a binomial tail at $(w+L)^{2D+2}$ absorbs all $(w+1)n^w$ choices.
+
+\term{Rows killed by the restriction} If row $j$ has no remaining top term outside $S\cup S_i$, it has at least $2D$ positions there by the hypothesis on $h$. Rows with at least $D$ hits on $S$ are covered by the preceding bound. Otherwise $i,j$ share at least $D$ positions. At fixed $S$, the probability for an ordered pair to have $|S_j\cap(S\cup S_i)|\ge2D$ is at most $(C_d(s+d)/n)^{2D}$ by exposing $i$ first. The probability of $k$ disjoint such pairs is bounded above by
+\[
+ [C'_d(s+d)^{2D}]^k/k!
+\]
+including choices of rows. Taking $k=\lceil(s+d+L)^{2D+2}\rceil$ absorbs the number of pin sets. The degree bound on the intersection graph converts a maximal packing to a subpolynomial bound on all participating rows in this case. Include these killed summands in $X$ and remove them from each sum.
+
+\term{Live summands} A live summand has at least $3D-1$ marked slots, marking all slots in $S\cup S_i$ and all vertices of its top terms surviving that restriction. Indeed if $p$ slots were removed, the residual transversal number is at least $2D-p$. A nonempty $D$-uniform family using $v$ vertices has a transversal of size at most $v-D+1$. This proves the claimed count also when $p\ge2D$.
+
+For fixed $S$ build a sequence of live relations, each containing a fresh summand outside the exceptional pairs with $2D$ shared positions. Here fresh means that its row has not yet been exposed. Keep the pins and all previously exposed positions as an old set. At a step with $t\ge1$ fresh summands, each marked slot must hit the old set, hit the distinguished row $i$, or repeat among the fresh summands. Indeed any remaining monomial must cancel against another summand. We count necessary patterns only. No conditioning on the absence of larger exceptional families is used.
+
+Let $x$ count marked slots hitting $S_i$ outside the old set. If $i$ is old take $x=0$. Otherwise, for $x\ge D$, expose $i$ first at cost $O(n^D)$ and require these $x$ hits. For $x<D$ ignore the values of these $x$ slots entirely and do not expose $i$. In this case none of its positions is declared old on its own account. For the other marked slots a hit costs $n^{-1+o(1)}$, and at least half the slots in repeated classes must copy earlier values. Equivalently, classify slots by their actual value, grouping all occurrences of an old or distinguished value as hits. All choices of slots, classes and previously exposed names cost $n^{o(t)}$, since only subpolynomially many positions are present. For $t\ge2$ the resulting bound including the row indices is
+\[
+ n^{-(D-1)t/2+\min(D,x)-x/2+o(t)}.
+\]
+For $t=1$ there are no repeats within the row and even paying for $i$ gives at most $n^{2D-(3D-1)+o(1)}$.
+
+The exponent for $t\ge2$ saves a fixed positive multiple of $t$ except possibly at $D=2,t=2,x=2$. Equality there requires every one of the other eight marked slots to be in a repeated pair, with no old hit. The two fresh summands would share at least four positions, contrary to the required fresh summand outside those pairs. Otherwise there is a saving of at least a half in the exponent before the $o(t)$ term.
+
+\term{Stopping the count} Thus each step of size $t$ costs at most $n^{-\delta t}$ for a fixed $\delta>0$. These counts may be multiplied by enumerating the fresh rows in order. Even when a distinguished row is ignored the bound uses only recorded slots, so a later step can count it as fresh. Stop when the total number of fresh summands first reaches $b_0=\lceil 4(s+L)/\delta\rceil$. For a given total $v\ge b_0$ there are at most $2^v$ compositions. The old set up to stopping has subpolynomial size even if the last step has size $t_*$. The sum of $(2n^{-\delta})^v$ absorbs the pin choices.
+
+With high probability no such sequence exists. Greedily choose a relation with a still unexposed summand outside the exceptional pairs while possible. Fewer than $2b_0$ rows are exposed, counting the distinguished rows. Add these, the exceptional pairs and the killed summands to $X$. Its size bound is independent of the cutoff $t_*$, though how large $n$ must be may depend on it. \hfill$\square$
+
+\subsection{Residual monomials for disjoint top terms}\label{sec:local-disj}
+Here and below write $p_i=|S_i\cap S|$. For \thmlink{B}, the following estimate replaces Lemma~\ref{res:small}. The important feature is that it permits some positions of a residual monomial outside row $i$.
+
+\boxnote{\boxedname{Lemma}{res:residual} Suppose the $b\ge D+1$ top monomials are disjoint. With high probability for every $|S|\le s$ there are at most $(s+L)^{O_d(1)}$ indices $i$ with $p_i<D$ such that a nonzero sum of the $f_j$ on at most $t_*$ other rows has every monomial meeting $S_i$ at least $k_i=\min(D,D+1-p_i)$ times.}
+
+\emph{Proof.} Set aside as possible exceptions all $i$ meeting the positions of rows with at least $D$ pins in at least $D$ places. The uniform bound for $D$ hits in the proof of Lemma~\ref{res:small}, applied twice, bounds this set by a fixed power of $s+L$.
+
+Build a sequence of witnesses. At each step choose a witnessing $i$ outside these exceptions having fewer than $D$ hits on the pins and all previously exposed positions together. Expose $i$ and the $t$ fresh summands in its sum. Any residual monomial contributed by an old row would give at least $k_i+p_i\ge D$ hits on the old set including pins, so at least one fresh row contributes a residual monomial and $t\ge1$.
+
+Write $p=p_i$ and $k=k_i$. Including its index, the distinguished row costs at most $n^{D-p+o(1)}$. In the fresh summands classify each top block as killed by a pin, contributing to the residual support, or cancelled. Each killed block costs one hit. For each residual block charge $k$ hits on $S_i$. For a cancelled block either it occurs in an old row at a cost of $D$ hits, or pair equal blocks among the fresh rows at a cost of $D$ hits per pair. This accounts for every block, allowing all copies of a residual term to be classified as residual. If a cancelled term occurs an odd number of times in fresh rows, its remaining copy must occur in an old row.
+
+The charges use disjoint slots within each fresh row. Reveal the first copy of each pair freely and charge the matches on the second. All choices of slots, partners and old positions cost $n^{o(t)}$. Thus each block costs at least one hit on average, with at least $k-1$ further hits from one residual block. Including row indices the bound for this step is
+\[
+ n^{D-p+Dt-bt-(k-1)+o(t)}
+ \le n^{D-p-t-k+1+o(t)} .
+\]
+This saves a fixed positive multiple of $t$ except possibly for $p=0,t=1$. Equality there needs $b=D+1$, one residual block entirely inside $S_i$ and all $D$ other blocks killed by pins. Indeed no pair is available and another residual block or an old match costs $D\ge2$. The summand then has at least $D$ pins and $i$ was set aside, a contradiction.
+
+Stop at total $b_0$ as above with the new saving constant. With high probability no sequence reaches it. Before stopping the exposed positions have size $O_d(b_0)$, so only $(s+L)^{O_d(1)}$ indices can have $D$ hits on these positions and the pins. By greedily taking further witnesses, this bounds all the required indices, including the initial exceptions. The counting argument only used the necessary patterns on the chosen rows. It did not condition on the identity of the exceptional rows. \hfill$\square$
+
+\subsection{Bounding the off-diagonal part}\label{sec:local-off}
+\boxnote{\boxedname{Lemma}{res:local} With high probability, uniformly for $|S|\le s$, $|R|\le t_*$ and linearly independent rows of $U_R$, every symmetric $C$ satisfying \eqref{eq:square} has at most $n^{o(1)}$ indices incident to nonzero off-diagonal entries. The bound can be chosen independently of $|R|$ and of the predetermined subpolynomial cutoff $t_*$ as specified below.}
+
+\emph{Proof.} For \thmlink{A} enlarge $X$ from Lemma~\ref{res:small} to $X^+$ by including all rows meeting the union of the positions of $X$ at least $D$ times. For \thmlink{B} let $X^+$ consist of the exceptions in Lemma~\ref{res:residual} and rows with at least $D$ pins. In both cases $|X^+|$ is bounded by a fixed power of $s+L$.
+
+Classify the indices incident to a nonzero off-diagonal as active. Include also diagonal-only indices contributing at least two monomials through $\gamma(f_i)$. Ignore zero contributions. Among diagonal-only rows pair off and remove identical single-monomial contributions, leaving distinct singletons. Write $u$ for the number of active rows and $v$ for the number of remaining singletons. If $u=0$ we are done. Each singleton support must be contained in the union of the active rows to cancel in \eqref{eq:square}. Uniformly $v\le2u$ with high probability. Indeed a choice of $u$ rows and $2u$ other rows each hitting their union at least $2D$ times costs
+\[
+ m^{3u}\big(C_d u/n\big)^{4Du}\le n^{-Du+o(u)} .
+\]
+
+Count in each of these $u+v$ rows twice its number of pinned slots plus its number of unpinned slots shared with the other rows in this set. Every singleton costs at least $2D$, since its support is covered by active rows. Also, with high probability every set of $t$ rows with $48(s+L)\le t\le t_*$ has total cost less than $(2D+1/6)t$. Otherwise at least $(D+1/12)t$ slots must hit a pin or copy an earlier position. The union bound at size $t$ is at most
+\[
+ (s+1)n^s m^t 2^{dt}\left(\frac{s+dt}{n-d+1}\right)^{(D+1/12)t}
+ \le n^{s-t/12+o(t)} .
+\]
+This is summable. Hence if $u$ exceeds both $48(s+L)$ and $(4D+2)|X^+|$, some active $i$ outside $X^+$ costs at most $2D$. Otherwise the total would be at least $2D(u+v)+u/2$. Such an $i$ cannot be diagonal-only, since two distinct surviving monomials of $\gamma(f_i)$ require at least $2D+1$ shared vertices. Each must cancel in another contribution.
+
+Put $g_i=\sum_{j\ne i}C_{ij}f_j$. It is nonzero by row independence. Write $p=p_i$.
+
+\term{Disjoint top monomials} We first finish \thmlink{B}. There are at least $D+1-p$ surviving blocks in $f_i$. A monomial $B$ of $g_i$ that is itself a block of $f_i$ meets $S_i$ in $D$ places. Otherwise $B$ must meet every surviving block $A$ of $i$ having a private vertex. Indeed if $A,B$ are disjoint, only $f_i g_i$ and $\gamma(f_i)$ can use that private vertex on $A\cup B$. The factor containing the vertex must be $A$ by disjointness within the row. Hence $f_i g_i$ contributes once and $\gamma(f_i)$ cannot contribute.
+
+Such an outside term is possible only if every surviving block has at least one shared vertex, since $B$ uses no private vertex of $i$. With at most $2D-2p$ shared slots there can be at most one fully shared block when $p=0$ and none when $p>0$. Indeed each fully shared block uses $D-1$ slots beyond the one required for every block. Thus $B$ must meet at least $\min(D,D+1-p)$ disjoint blocks of $i$. Lemma~\ref{res:residual} now contradicts $i\notin X^+$.
+
+\term{General top monomials} For \thmlink{A}, if $p$ slots are pinned, the surviving top terms of $i$ use at least $3D-1-p$ vertices by the transversal argument. At most $2D-2p$ are shared. Pick a surviving monomial $A$ containing a private vertex. If some monomial $B$ of $g_i$ were wholly outside $S_i$, the coefficient on $A\cup B$ in \eqref{eq:square} would be one. Only $f_i g_i$ can use that private vertex and an outside position, and its first factor must be $A$. Thus Lemma~\ref{res:small} puts every neighbour of $i$ in $X$.
+
+Let $T$ be the unpinned positions of these neighbours. There are $w<D$ positions of $i$ in $T$ since $i\notin X^+$. After excluding these positions also, the surviving top terms of $i$ still use at least $3D-1-p-w$ vertices. At most $2D-2p-w$ of them are shared. Choose $A$ with a private vertex and avoiding $T$. Every monomial $B$ of $g_i$ lies in $T$ and has a vertex outside $S_i$. In the coefficient on $A\cup B$ the second factor must be $B$, since $A$ avoids $T$. Again no cancellation is possible. Hence $g_i=0$, contrary to row independence and an off-diagonal neighbour. This proves the bound. \hfill$\square$
+
+\section{Following nonzero entries}\label{sec:follow}
+Return to \eqref{eq:zero} and write $U=U_S$ for the unpinned matrix, $W=M'U$. We prove that all disjoint minors of $M'$ have subpolynomial rank. A disjoint minor uses disjoint sets of output indices as rows and columns. Throughout this section quantify over \emph{all} symmetric $M'$ satisfying \eqref{eq:zero} and all pin sets of size at most a predetermined $s=n^{o(1)}$. In particular the matrix and pins may depend on the entire host.
+
+\subsection{Forcing an extension}
+Take a deterministic $B=n^{o(1)}$ bounding $s+L$, the number of exceptions in Lemma~\ref{res:cert} and the number of off-diagonal indices in Lemma~\ref{res:local}. The independence from the row cutoff established in Section~\ref{sec:local-off} permits this choice first. Put $r=10B$ and $T=10(D+1)(K+1)r$, rounding up to integers. Fix the cutoff in that lemma larger than $r$ plus $T$ times the size cap per exploration below.
+
+If a disjoint minor had rank at least $r+B$, removing exceptional columns would leave a nonsingular $r$ by $r$ minor on disjoint lists $I,J$ with representations $z_j$ for $j\in J$. Start a row set $R$ with $I$. Start $V$ with the unpinned positions of $R$ and all vertices in the supports of the $z_j$. Write $E(V)$ for the $D$-sets in $V$. At each step add every newly exposed row to $R$ and all its unpinned positions to $V$. The original minor persists as $W[I,:] Z_J$, with $Z_J$ formed by the $z_j$.
+
+\term{An extension always exists} Before each of the $T$ steps there is a row $i$ outside $R$ using a block $A\in E(V)$ and some $B'\in E(V)$ different from $A$ with $W_{iB'}=1$. Suppose otherwise. Set $U_0=U[R,E(V)]$ and $W_0=W[R,E(V)]$. Then $U_0\tr W_0$ agrees with $(U\tr M'U)[E(V),E(V)]$ off the diagonal, because rows outside $R$ contribute only to the diagonal. Thus $U_0\tr W_0$ is symmetric and satisfies \eqref{eq:zero} there. Its kernel contains $\ker U_0$ by symmetry. It factors as $U_0\tr C U_0$ for a symmetric $C$ supported on a basis of the rows of $U_0$. Indeed the bilinear form descends through the matrix of the basis rows, which maps onto the corresponding coordinate space.
+
+All unpinned top terms of $R$ lie in $V$. Extending by zero therefore gives the identity \eqref{eq:square} on that basis. Lemma~\ref{res:local} bounds the rank of the off-diagonal part of $C$ by $B$. Also
+\[
+ U_0\tr (W_0-CU_0)=0,\qquad \dim\ker U_0\tr\le B ,
+\]
+since all row relations extend to relations of $U$ and Lemma~\ref{res:cert} confines them to the exceptions. Extend $C$ by zero outside $R$ and write $Z_0=Z_J[E(V),:]$. Since $UZ_J$ consists of unit vectors,
+\[
+ M'[I,J]=C[I,J]+\big((W_0-C[R,R]U_0)Z_0\big)[I,:] .
+\]
+The second term has rank at most $B$. As $I,J$ are disjoint, the diagonal of $C$ contributes nothing. The minor has rank at most $2B$, a contradiction.
+
+\subsection{The local exploration}\label{sec:tree}
+Fix a candidate ordered pair $A,B'$ for this step. Query $A$. All rows using earlier queried blocks lie in $R$, so a genuine extension uses an unqueried block. A candidate row $i$ with $W_{iB'}=1$ is said to respond at $(A,B')$. We explore the positions alone, allowing every possible response. A fault at any time ends the step and counts as a possible continuation. In a fault-free history the only old positions of a fresh hit row are its queried block. Include all of $V$ and the pins among old positions and update after every exposure.
+
+Take a top block $C$ of $i$ disjoint from $A$. Its vertices are fresh. On $C\cup B'$ there are $g$ unordered partitions into two blocks. If $(U\tr W)_{CB'}=0$, a different row using $C$ must respond in column $B'$ to cancel the contribution of $i$. If it is one, \eqref{eq:zero} forces another partition $\{E,F\}$ with $(U\tr W)_{EF}=1$. By symmetry this means both a row using $E$ responding in column $F$ and a row using $F$ responding in column $E$ exist.
+
+\term{General top monomials} At the initial row use one $C$ in slot order. Query $C$ for the first alternative. In each other partition query the side containing a fixed vertex of $B'\setminus A$, with the opposite side the new column. Each mixed query contains a fresh vertex of $C$ and a vertex outside row $i$. The row cannot supply it.
+
+At all subsequent rows $A$ and $B'$ are disjoint, since they came from a partition. Now $B'$ lies entirely outside row $i$. On the family of top blocks avoiding $A$, choose a minimum transversal $T_0$, breaking ties in slot order. It has size at least $\nu=h-D$. For each of its first $\nu$ vertices $x$ choose a block $C_x$ meeting $T_0$ only at $x$. Such a block exists by minimality. For $C_x$ use the direct query and in each other partition query the side containing $x$. These $g$ queries contain $x$ and no other vertex of $T_0$. Thus the $g\nu$ queries are distinct even when the $C_x$ intersect. In a mixed partition the queried side has a vertex of $B'$ outside row $i$.
+
+\term{Disjoint top monomials} Use every one of the $b-1$ other products $C$. For each, allow the first alternative as above or require both responses in one of the $g-1$ other partitions. Both mixed blocks use a proper nonempty part of $C$, so neither is a top block of $i$ by disjointness. For each $C$ the $1+2(g-1)$ queried blocks are distinct and the lists for different $C$ are disjoint.
+
+\term{Why these are fresh queries} At the creation of a query it uses at least one vertex fresh in the creating row. No earlier row used the block. The creating row itself is excluded as just checked, except that it is the known contribution at $C$. Any other row exposed before this query that used its block would have a fault, since the block differs from that row's own query. Query blocks from different creating rows cannot coincide, since each has a new vertex when created. This reasoning also applies to queries pending in a queue. Hence, until a fault, the responses required above must be supplied by fresh rows. At every query expose all of them and pursue all candidate branches. No decision in this exploration needs access to $W$.
+
+\subsection{Probability and iteration}\label{sec:iterate}
+Explore to depth $\lceil C_2\log L\rceil$, allowing every response at the boundary. In the independent upper tree let $t_j$ be the response probability at a candidate row with $j$ more levels, starting at $t_0=1$. A query then succeeds with probability $p_j=1-e^{-\lambda t_j}$ by Poisson thinning.
+
+For general top monomials each of the $\nu$ selected blocks at a noninitial row requires at least one of its $g$ queries to succeed. The query sets are disjoint, so
+\[
+ t_{j+1}=[1-(1-p_j)^g]^\nu=(1-e^{-g\lambda t_j})^\nu .
+\]
+Since $g\lambda<c_\nu$, a positive fixed point is impossible by the definition of $c_\nu$. Monotonicity then gives $t_j\to0$. The initial row needs just one of $g$ queries.
+
+For disjoint top monomials each new product $C$ requires either one specified query or both specified queries in one other partition. These alternatives use distinct queries. All $b-1$ products must succeed. This gives exactly \eqref{eq:rec} in the upper tree and convergence holds by hypothesis or the small-density bound in Section~\ref{sec:tools}.
+
+In either case eventually $t_{j+1}\le(C_3t_j)^\nu$ with $\nu\ge2$. A large enough $C_2$ makes the probability of success of the initial query smaller than any inverse power of $n$, since the initial row and query add only constant factors to the tail bound. These comparisons use conditional Poisson domination up to the first fault. The response rules are increasing in the sets of children. They need no independence assertion about values of $W$.
+
+With the hit-list cap $L^2$, both searches have deterministic size at most $w=\exp(O((\log L)^2))$ for sufficiently large fixed constants. Use $t_*=r+Tw$ in Section~\ref{sec:local}. All seen positions, including pins, number at most $v=s+dr+DrK+dTw=n^{o(1)}$. The probability of a fault is at most $n^{-1+o(1)}$ by the slot bound. Thus for each prescribed pair, conditional on previous exploration histories, a step capable of supporting a genuine extension costs at most $n^{-1+o(1)}$. As in Section~\ref{sec:cert}, exclude a global cap violation separately and count only histories respecting the cap.
+
+For the union bound guess the pins and the initial row indices and block supports, before exposing $I$. Include all choices of the $z_j$ of weight at most $K$, without checking their values. At each step there are at most $v^{2D}$ possible pairs. It follows that the probability of such a sequence is at most
+\[
+ (s+1)n^s m^{2r}(n^D+1)^{Kr}
+       \big[v^{2D} n^{-1+o(1)}\big]^T=o(1).
+\]
+Here $K=o(\log n)$, and $T=10(D+1)(K+1)r$ absorbs the initial cost. This enumeration never conditions on whether a guess is a true inverse or on a property of the unseen matrix. It sums over all choices allowed by the positions exposed so far. The existence argument alone uses the full host.
+
+\term{Up to a diagonal} All disjoint cuts of $M'$ now have subpolynomial rank. Choose a largest nonsingular minor with disjoint row and column sets $I,J$ of size $u$. If $u=0$ the matrix is diagonal. Otherwise for distinct $i,j$ outside their union, bordering gives
+\[
+ M'_{ij}=M'[i,J]\,M'[I,J]^{-1}M'[I,j].
+\]
+This formula on the remaining square defines a symmetric completion of rank at most $u$, since all off-diagonal entries agree in both orders. Restoring the omitted rows and columns costs at most $4u$ in rank. Adding back $B_0$ shows that the original polar matrix $M$ is the sum of a diagonal and a symmetric matrix of subpolynomial rank. This is a statement on the original output space before any pinning.
+
+\section{Biased unary phases on a dense host}\label{sec:tensor}
+It remains to control a diagonal of possibly large weight. We need an estimate at bias $2^{-J}$ for a predetermined $J=n^{o(1)}$, which can be much smaller than a constant. The extraction argument with a fixed number of supports no longer suffices. We instead count the possible coefficient arrays on collections of disjoint monomials.
+
+\subsection{Counting multilinear arrays}
+For an $r$-linear form $T$ on binary vector spaces of dimension at most $t$, its mean sign on independent uniform inputs lies in $[0,1]$ by averaging one input first. Call this the tensor bias. The number of such arrays with tensor bias at least $2^{-J}$, for fixed dimensions and $J\ge1$, is at most
+\begin{equation}\label{eq:tensor-count}
+ 2^{C_r(J+1)t^{r-1}} .
+\end{equation}
+For $r=1$ the form must vanish. For $r=2$ the bias is $2^{-\rk T}$, by averaging one argument first. Factor a matrix of rank at most $J$ through $\F_2^{\lfloor J\rfloor}$ and record both factors in at most $2Jt$ bits. For $r\ge3$ a fraction at least $2^{-J-1}$ of first arguments give slices of bias at least $2^{-J-1}$, by averaging. Their span has codimension at most $J+1$. Choose a basis from them and complete it arbitrarily. Recording this change of basis costs at most $t^2$ bits. Record the good slices by induction and the remaining at most $J+1$ slices in full. Since $t^2\le t^{r-1}$ in this step, this gives \eqref{eq:tensor-count}.
+
+\term{Random coordinate restrictions} Suppose each coordinate in each of the $r$ spaces is independently retained with probability at least $\eta>0$. Inputs are uniform on the retained coordinates and zero elsewhere. If the mean sign averaged over these masks is at least $2^{-J}$, at least a $2^{-J-1}$ fraction of masks by probability give restricted bias at least $2^{-J-1}$. For $r\ge2$ the number of possible arrays is at most
+\begin{equation}\label{eq:mask-count}
+ 2^{C_{r,\eta}(J+1)\log(2t)\,t^{r-1}} .
+\end{equation}
+
+Indeed, condition the mask distribution on the event of good bias. Call an index tuple rare if its conditional probability of being retained in full is below $\eta^r/4$. There are at most $O_{r,\eta}(J+1)$ coordinate-disjoint rare tuples in a matching. For a matching of size $u$, before conditioning the retention indicators are independent with means at least $\eta^r$. The probability of retaining fewer than $\eta^r u/2$ is at most $\exp(-c_\eta u)$ for fixed $r$. Under the good-mask condition that probability is at least $1/2$ by Markov's inequality for the number retained. Comparison gives the bound. A maximal such matching covers the rare tuples by $O_{r,\eta}(J+1)$ coordinate positions.
+
+Now $O_{r,\eta}(\log(2t))$ independent good masks suffice to cover all nonrare tuples by the union bound. Encode those masks and the corresponding restricted arrays by \eqref{eq:tensor-count}. Record uncovered entries directly, at most $O_{r,\eta}((J+1)t^{r-1})$ bits by the cover. The masks themselves cost $O_{r,\eta}(t\log(2t))$ bits. This proves \eqref{eq:mask-count}.
+
+\subsection{A matching bound for top coefficients}\label{sec:tensormatch}
+Fix $D\le k\le d$. Consider an exponent modulo four of support degree at most $k$ whose degree-$k$ monomials are supported on $G_k$ of Section~\ref{sec:complete}. Assume phase bias at least $2^{-J}$. First take the binary array of its odd degree-$k$ coefficients. If they all vanish we can instead use the array of degree-$k$ coefficients divided by two. We prove that, with high probability uniformly over these exponents, the selected supports have matching number $n^{o(1)}$.
+
+\term{The derivative array} On disjoint vertex groups $V_1,\ldots,V_k$ use one direction space per group in \eqref{eq:differences}. In the odd case use the first group twice, with independent directions. Only terms on one vertex per group survive. In the even case their phase is the sign of the multilinear array on the selected coefficients. In the odd case the same holds with the two direction bits of the first vertex multiplied together. Indeed on a bit, taking two additive differences in that position contributes $-2$ times the first difference when both flips occur. The other first differences supply factors $\pm1$ when flipped, immaterial modulo four after multiplication by two. Thus the relevant mean sign is at least $2^{-2^{k+1}J}$. The statement holds for every choice of groups.
+
+\term{Grouping by the matching} Take $t$ disjoint selected supports, order each as a $k$-tuple and label it by an index in $[t]$. Use as group $j$ the $j$th vertex of each tuple. There is a nonzero diagonal entry for every label. Suppose every nonzero entry on these groups involves at most $r$ distinct labels, initially $r=k$. Fix $2\le r\le k$, a partition of the $k$ positions into $r$ nonempty classes and disjoint pools of labels, one per class. Restrict each group to the pool of its class.
+
+Now any surviving entry uses precisely one label throughout each class. Indeed all $r$ pools must occur and a split within a class would require more than $r$ labels. The resulting array is described by an $r$-dimensional table with side lengths at most $t$. The sign in the difference average evaluates its multilinear form on independent products of fair bits, one product per class and label. Keep one bit in each product as a uniform input. The others form independent retention masks of probabilities at least $2^{-k}$. Hence the table obeys \eqref{eq:mask-count} with $2^{k+1}J$ in place of $J$.
+
+\term{Random support} Each distinct cell in the table requires a different $k$-set if nonzero, since the original vertex groups are disjoint. With high probability all such tables, for all choices above, have at most
+\begin{equation}\label{eq:sparse-table}
+ A\,t^{r-1}\quad\text{nonzero entries},\qquad A=C_d'(J+1)L^2
+\end{equation}
+for a sufficiently large constant depending also on the density bound. Indeed at given $t$ the choices of vertices, partitions and pools cost $\exp(O_d(t\log n))$. Multiply the count \eqref{eq:mask-count} by this cost and by $p^{A t^{r-1}/B_d}$ from \eqref{eq:occ}. The product is summable to $o(1)$ over $t$ and the finitely many $k,r$. The union bound uses only the existence of the individual supported tables, an increasing event under the Poisson coupling.
+
+Every entry with exactly $r$ labels is captured by one partition and a random assignment of labels to pools with probability $r^{-r}$ for that partition. Averaging \eqref{eq:sparse-table} over the pools therefore bounds the total number of such entries by $C_d A t^{r-1}$. Choose a uniform subcollection of
+\[
+ t'=\left\lfloor(t/(2C_d A))^{1/r}\right\rfloor
+\]
+labels. Each such entry survives with probability at most $(t'/t)^r$. Some subcollection contains none. It retains all its diagonal entries and moves the bound on distinct labels from $r$ to $r-1$.
+
+After descent to one label, say $u$ labels remain. Only diagonal terms survive, giving mean sign $(1-2^{1-k})^u$ in the even case and $(1-2^{-k})^u$ in the odd case. Hence $u=O_d(J+1)$. Reversing the floor inequalities gives a fixed polynomial bound on $t$ in $A+J+1$, including a step that might yield zero labels. This proves the claimed matching estimate.
+
+\subsection{Removing the diagonal and controlling parities}\label{sec:unary}
+Consider an arbitrary unary exponent $\sum_i c_i F_i(x)$ modulo four, with $c_i\in\Z/4\Z$, of bias at least $2^{-J}$. Its monomials lie inside individual rows, including after any seed restriction. Start at degree $d$ and descend through $D$. At each degree pin a cover of the odd supports by taking a maximal disjoint family and assigning its vertices while preserving bias. At that degree the remaining coefficients are now even. Apply the same argument to the supports with coefficient two. All estimates are uniform since a restricted exponent can be viewed on the full cube ignoring fixed positions. This uses only subpolynomially many pins.
+
+Reducing the resulting exponent modulo two shows that the vector of odd $c_i$ is in $\ker U_S\tr$. By Lemma~\ref{res:cert} it has subpolynomial weight. For a sign parity with $c_i=2v_i$, division by two gives the same conclusion for $v$ itself. Thus for every predetermined $J=n^{o(1)}$ there is $w=n^{o(1)}$ such that with high probability
+\begin{equation}\label{eq:short}
+ |\beta(v)|\ge2^{-J}\quad\Longrightarrow\quad \wt v\le w,\qquad
+ \beta(v)=\E_x(-1)^{v\tr F_H(x)} .
+\end{equation}
+
+For a test of fixed positive bias, Section~\ref{sec:follow} gives its polar matrix as a diagonal plus a symmetric matrix of rank at most a predetermined $n^{o(1)}$. Remove the latter on the original output law by Section~\ref{sec:phases}. The resulting phase has diagonal polar matrix, hence a unary exponent of bias at least $2^{-J}$ for a predetermined subpolynomial $J$. Its diagonal has subpolynomial weight by the preceding argument. Restoring the removed part gives a subpolynomial rank bound on the test. In the next section use \eqref{eq:short} afresh with $J$ at least this last bound and at least $L$.
+
+\section{From subpolynomial rank to convergence}\label{sec:sum}
+We now use $m=o(n^{\tau/2})$. If $\tau>2D$, the argument below can be shortened since no subpolynomial set of rows can all share $\tau$ positions per row with high probability. The proof also covers equality $\tau=2D$ and an arbitrarily slow approach to the critical length.
+
+\subsection{How many parities on a small support can have nonzero bias?}
+For any predetermined $w'=n^{o(1)}$, there is a constant $\rho<1$ such that for every fixed $\delta>0$ the following holds with high probability. For every set $I$ of at most $w'$ rows,
+\begin{align}
+ |\beta(v)|&\le\rho^{\wt v}\quad (\operatorname{supp}v\subseteq I),\label{eq:decay}\\
+ \#\{v:\operatorname{supp}v\subseteq I,\ \beta(v)\ne0\}
+ &\le2^{\delta |I|}.\label{eq:entropy}
+\end{align}
+
+\emph{Proof.} For any fixed $\theta>0$, with high probability the loss from $dt$ distinct positions on any $t\le w'$ rows is at most $(\tau/2+\theta)t$. A violation costs at most
+\[
+ m^t 2^{dt}\left(\frac{dt}{n-d+1}\right)^{(\tau/2+\theta)t}
+ \le n^{-\theta t+o(t)}
+\]
+at size $t$. Also, for each fixed $a$, with high probability no set of $1\le t\le a$ rows has every row sharing at least $\tau$ positions internally. At least $\tau t/2$ slots would repeat and the expectation at size $t$ is $O_{d,t}((m/n^{\tau/2})^t)=o(1)$.
+
+For any $v$ with nonzero bias, every row of its support must share at least $\tau$ positions within the support. Otherwise averaging its private positions gives zero by the Walsh expansion. On $t$ supporting rows all but $2\theta t$ have exactly $\tau$ shared positions, because each shared slot contributes at least half a unit to the loss. For each such row the conditional sign mean given the shared bits equals one Walsh coefficient times a sign. Let $\rho_0=\max_J|\widehat f(J)|<1$, using non-affinity. Averaging the private bits of those rows independently proves \eqref{eq:decay} with $\rho=\sqrt{\rho_0}$ for $\theta<1/4$.
+
+For \eqref{eq:entropy}, replace $I$ by the union of the supports counted on the left. Write $t$ for its new size. Every row still shares at least $\tau$ positions. At most $2\theta t$ rows share more, and at most $6\theta t$ slots use a position of multiplicity at least three. Indeed multiplicity $k\ge3$ contributes $(k-2)/2\ge k/6$ in excess of half the shared slot count. Mark all rows with either exception, at most $8\theta t$. On the unmarked rows join two that share a position of multiplicity two. Within each connected component any counted word must be constant. Selecting one endpoint forces the other, since every one of the $\tau$ shared positions is needed.
+
+At most $8d\theta t$ components touch marked rows. Any other component shares all its required positions internally and therefore has size greater than $a$. The number of counted words is at most $2^{8(d+1)\theta t+t/a}$. Take $a$ large and then $\theta$ small. The bound also holds when the union is empty. \hfill$\square$
+
+\subsection{Summing on a Fourier support}
+Fix a bias threshold and let $J\ge L$ and $w$ be as in Section~\ref{sec:unary}. A test in the resulting rank range $r\le J$ has Fourier support contained in an affine space $\mathcal A$ of dimension $r$ with individual coefficient magnitudes at most $2^{-r/2}$. The frequencies below the cutoff in \eqref{eq:short} contribute at most $2^{r/2-J}$. Every remaining frequency has weight at most $w$.
+
+Choose a fixed integer $s$ and successively take $s$ disjoint sets of coordinates $I_1,\ldots,I_s$. At stage $j$ project $\mathcal A$ onto the coordinates not yet used, and choose a coordinate basis of that projection. That is, the values on $I_j$ determine the entire current projection. Each basis has size at most $r$ and may be empty. Put $I=\bigcup I_j$. For each occurring restriction $u$ outside $I$ of a remaining frequency choose a representative $v(u)$ of minimum weight among these frequencies. Every word in the same fibre is supported on $I\cup\operatorname{supp}u$. Apply \eqref{eq:entropy} with $w'=sJ+w$ to bound the number in this fibre by $2^{\delta(sr+\wt u)}$.
+
+For $a=2^\delta\rho<1$, the sum of absolute biases of the remaining frequencies is therefore at most
+\[
+ 2^{\delta sr}\sum_u a^{\wt v(u)}
+ \le 2^{\delta sr}\prod_{j=1}^s
+       \left(\sum_u a^{s\wt(v(u)|_{I_j})}\right)^{1/s}
+ \le 2^{\delta sr}(1+a^s)^r .
+\]
+The first inequality uses disjointness and H\"older. The second holds because every chosen basis distinguishes the different outside restrictions. The basis sizes may decrease from one stage to the next.
+
+First choose $s$ large, then $\delta>0$ small, so that $\kappa=2^{\delta s}(1+(2^\delta\rho)^s)/\sqrt2<1$. For any test in this rank range we have
+\[
+ |\E_X(-1)^{Q(F_H(X))}|\le 2^{r/2-J}+\kappa^r .
+\]
+Consequently any fixed positive bias forces bounded rank with high probability. By \eqref{eq:short} and \eqref{eq:decay} a parity of fixed positive bias has bounded weight. The fixed-size count in the preceding proof excludes all such nonzero parities with high probability. Section~\ref{sec:phases} now gives $D_2(H)\xrightarrow{\Pr}0$, proving Theorems~\hyperref[thm:A]{A} and~\hyperref[thm:B]{B}. \hfill$\square$
+
+\section{Quantitative examples and limitations}\label{sec:checks}
+\subsection{Certificates for three and four products}
+For $D=2$ we have $g=3$. Take the parameters of Section~\ref{sec:results} and define $u_0=1$. At step $j$ replace $p_j$ in \eqref{eq:rec} by an upper bound and round the resulting iterate upwards,
+\[
+ P_j=\sum_{i=1}^{19}\frac{(-1)^{i+1}(\lambda u_j)^i}{i!},
+ \qquad
+ u_{j+1}=10^{-10}\left\lceil10^{10}
+     \big[1-(1-P_j)(1-P_j^2)^2\big]^{b-1}\right\rceil .
+\]
+Taylor's remainder and monotonicity on $[0,1]$ give $t_j\le u_j$ provided $0\le P_j\le1$, checked at each step. The rational calculation gives
+\begin{center}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$b$ & $\lambda$ & $u_{100}$ & $u_{180}$ & $j$ & $u_j$\\
+\midrule
+3 & $1.305$ & $0.6487892203$ & $0.5674389755$ & 195 & $0.0001550138$\\
+4 & $1.521$ & $0.7127796738$ & $0.1745433439$ & 182 & $0.0001262630$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $0\le t\le10^{-3}$, $p=1-e^{-\lambda t}\le\lambda t$ and $1-(1-p)(1-p^2)^2\le p+2p^2\le2t$. Thus $t_{j+1}\le(2t_j)^{b-1}$ from the displayed steps onwards. This proves convergence in both examples of \thmlink{B}.
+
+For four products at $m\sim0.191n^2$, even $\lambda=8\cdot0.191$ makes the update in \eqref{eq:rec} at $t=0.71$ greater than $0.71$. This follows by using the polynomial through degree 20 as a lower bound for $1-e^{-\lambda t}$. The update preserves $[0.71,1]$ for every admissible $\lambda$ by monotonicity. This shows a limit of the sufficient condition. It gives no distinguishing test at that density.
+
+\term{Upper obstructions} We recall the count of~\cite[Proposition 5.2]{two}. At $m\sim cn^2$ put $p=1-e^{-2bc}$. For any fixed family of different pairs, the indicators of occupancy by product terms converge jointly to independent Bernoulli variables of parameter $p$. Indeed a row hits any one specified pair with probability $b/\binom n2$ and any two with probability $O_d(n^{-3})$. Compute the chance of avoiding each subfamily and use inclusion-exclusion. A four-set can occur in an output product only if both pairs in one of its three partitions are occupied. The eligible fraction thus tends in probability to $1-(1-p^2)^3$, by the same joint limit for two disjoint four-sets and the second moment.
+
+The lower degrees contribute $O(n^3)$ dimensions. If $12c^2>1-(1-p^2)^3$, with high probability the $\binom m2$ distinct quadratic terms in output coordinates are linearly dependent upon evaluation. A nontrivial relation gives gap at least $1/4$ by Section~\ref{sec:phases}. The strict inequality holds at $(b,c)=(3,0.284)$ and $(4,0.288)$, using the degree-19 upper bound for $p$.
+
+\subsection{Finite checks and scope}
+The program \texttt{density\_check.py} reproduces both certificates with rational arithmetic. The output is in \texttt{density\_results.txt}. The following checks test finite steps in the argument. The asymptotic probability estimates rely on the proofs above.
+
+\term{Response alternatives} For $2\le D\le6$ the program checks the initial orientation at every overlap size and the distinctness of the queries for two marked blocks at every possible overlap. At success probability $2/5$ it enumerates 558,080 binary assignments across the three-product and four-product rules for $D=2$ and the single-block rule for $D=3$. Their weighted counts agree with the respective formulas.
+
+\term{Private positions} On six slots there are 5,789 graphs of transversal number at least four. The program checks 2,743,986 restrictions of these graphs, including 149,025 with no fully private surviving edge. For disjoint blocks of degrees two through five, it considers 1,597 profiles of shared positions with between $D+1-p$ and $D+1$ surviving blocks. Of 955,868 candidate monomials, 890,450 fall below the required intersection size in Section~\ref{sec:local-off}. Each has a coefficient equation isolating it, even with a diagonal term.
+
+\term{Bias and projections} Direct sign sums on all 65,536 four-by-four binary matrices give bias $2^{-\rk T}$. The repeated-difference calculation is checked on 10,880 combinations of coefficients, flips and base points in degrees two through five. All 2,825 binary linear subspaces in dimension six pass the successive projection check, including 2,572 steps with a strictly smaller positive rank.
+
+\term{Scope} Under the structural hypotheses of either theorem, $\tau\le2D$ gives a full sequence criterion. When $\tau>2D$ the sharp transition constant remains open. Outside the two structural hypotheses, even the order may differ, as in the single-product examples of~\cite{prior}. The general asymptotic classification in Question~4.11 remains open.
+
+\phantomsection
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\small
+
+\bibitem{app} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016.
+ECCC TR15-027, revision 1, Sections 2 and 4.2, Question 4.11.
+
+\bibitem{al} B.~Applebaum and S.~Lovett.
+\href{https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/}{Algebraic attacks against random local functions and their countermeasures}.
+\emph{SIAM Journal on Computing} 47, 52--79, 2018. ECCC TR15-172, revision 1, Definition 2, Lemma 3.1 and Corollary 4.2.
+
+\bibitem{prior} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf}{Quadratic tests of random local functions}.
+\emph{Kernel R}, December 2026, revision \texttt{8be5d4a}. Theorems A and C, Sections 3--6 and 8.
+
+\bibitem{two} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/db1355421a564cae0a63cbd0a98ec8ec8601e269/papers/quadratic-fooling-thresholds/main.pdf}{Two sharp thresholds for quadratic tests of random local functions}.
+\emph{Kernel R}, December 2026, revision \texttt{db13554}. Sections 2, 4 and 5.
+
+\bibitem{finner} H.~Finner.
+\href{https://doi.org/10.1214/aop/1176989534}{A generalization of H\"older's inequality and some probability inequalities}.
+\emph{Annals of Probability} 20, 1893--1901, 1992.
+
+\bibitem{readk} D.~Gavinsky, S.~Lovett, M.~Saks and S.~Srinivasan.
+\href{https://arxiv.org/abs/1205.1478}{A tail bound for read-$k$ families of functions}.
+arXiv:1205.1478, 2012.
+
+\bibitem{jmt} J.~Jiang, M.~Mitzenmacher and J.~Thaler.
+\href{https://arxiv.org/abs/1302.7014}{Parallel peeling algorithms}.
+\emph{SPAA}, 2014. arXiv:1302.7014v5.
+
+\end{thebibliography}
+
+\term{Attribution} The phase calculations, separated cuts, local coefficient identities and Fourier estimates develop the arguments of Breuillaud~\cite{prior,two} (\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}). Sections~\ref{sec:comp}--\ref{sec:follow} replace the earlier component-size restriction by local representations and branching explorations.
+
+\subsection*{AI assistance}
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
+\begin{quote}
+Nicolas Breuillaud directs the work with assistance from \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\end{quote}
+The proofs in this paper have not been formalised in Lean.
+\end{document}

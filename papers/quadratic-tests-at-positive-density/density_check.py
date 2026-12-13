@@ -1,0 +1,296 @@
+"""Exact finite checks for Quadratic tests at the degree bound.
+
+Run with Python 3.10 or later. Each check raises on failure even under -O.
+None of these finite enumerations replaces an asymptotic probability estimate.
+"""
+from fractions import Fraction as F
+from itertools import combinations, combinations_with_replacement, product
+from math import comb, factorial
+
+
+def require(value):
+    if not value:
+        raise AssertionError("finite check failed")
+
+
+def p_bound(z, order):
+    # Taylor bound for 1-exp(-z), upper for odd and lower for even orders.
+    return sum((-1)**(j+1) * z**j / factorial(j) for j in range(1, order+1))
+
+
+def response(p, g, b):
+    return (1 - (1-p)*(1-p*p)**(g-1))**(b-1)
+
+
+def density():
+    scale = 10**10
+    for b, c, lam, steps in [(3, F(217, 1000), F(1305, 1000), 195),
+                             (4, F(19, 100), F(1521, 1000), 182)]:
+        require(2*b*c < lam < b-1)
+        x = F(1)
+        upper = {}
+        for step in range(1, steps+1):
+            p = p_bound(lam*x, 19)
+            require(0 <= p <= 1)
+            value = response(p, 3, b)
+            rounded = -((-scale * value.numerator) // value.denominator)
+            x = F(rounded, scale)
+            require(value <= x < value + F(1, scale))
+            upper[step] = rounded
+        require(upper[steps] < scale // 1000 and lam + 2*lam**2/1000 < 2)
+        print(f"{b} products, lambda = {lam}, upper iterates")
+        for j in (20, 100, 160, 180, steps):
+            print(f"  u[{j}] = {upper[j]}/{scale}")
+    # Show that the same sufficient condition cannot pass at c = 0.191.
+    t = F(71, 100)
+    lower = p_bound(8 * F(191, 1000) * t, 20)
+    require(0 < lower < 1 and response(lower, 3, 4) > t)
+    print("At c = 191/1000 the recursion preserves [71/100, 1].")
+    for b, c in ((3, F(284, 1000)), (4, F(288, 1000))):
+        p = p_bound(2*b*c, 19)
+        require(0 < p < 1 and 12*c*c > 1 - (1-p*p)**3)
+        print(f"Occupied monomial obstruction for b = {b} at c = {c}.")
+
+
+def block_masks(n, k):
+    return [sum(1 << x for x in indices) for indices in combinations(range(n), k)]
+
+
+def partition_queries():
+    # A and B have overlap h. C is disjoint from A and B.
+    tested = 0
+    for d in range(2, 7):
+        a = (1 << d) - 1
+        c = a << (2*d)
+        for h in range(d):
+            b = ((1 << h) - 1) | (((1 << (d-h)) - 1) << d)
+            outside = (b & ~a) & -(b & ~a)
+            parts = [q for q in block_masks(3*d, d) if not q & ~(b | c)]
+            # For each cross partition orient towards the fixed outside bit.
+            chosen = [q for q in parts if q & outside and q != b]
+            require(len(chosen) == comb(2*d, d)//2 - 1)
+            require(all(q & c and q & ~a & b for q in chosen))
+            require(len(set([c] + chosen)) == len(chosen)+1)
+            both = [q for q in parts if q not in (b, c)]
+            require(all(0 < (q & c).bit_count() < d for q in both))
+            require(len(set(both + [c])) == comb(2*d, d) - 1)
+            tested += 1
+    print(f"Orientation: {tested} initial degree/overlap pairs, D = 2 through 6.")
+    # Noninitial queries. The two chosen blocks meet the transversal in
+    # their distinct markers. Every overlap from zero through d-1 occurs.
+    pairs = 0
+    for d in range(2, 7):
+        a = (1 << d)-1
+        b = a << (2*d)
+        for overlap in range(d):
+            other = (((1 << overlap)-1) |
+                     (((1 << (d-overlap))-1) << d))
+            seen = set()
+            for c, marker in ((a, 1 << (d-1)), (other, 1 << d)):
+                require(c & marker)
+                pool = [1 << i for i in range(3*d) if (b | c) >> i & 1]
+                queries = {sum(u) for u in combinations(pool, d) if marker in u}
+                require(c in queries and len(queries) == comb(2*d, d)//2)
+                require(not queries & seen)
+                require(all(q == c or (q & b and q & c) for q in queries))
+                seen |= queries
+            pairs += 1
+    print(f"Orientation: {pairs} pairs of marked blocks, D = 2 through 6.")
+
+
+def response_tables():
+    # One direct response or two responses on complementary blocks.
+    count = 0
+    for g, b in ((3, 3), (3, 4), (10, 2)):
+        width = 2*g - 1
+        slots = width*(b-1)
+        weights = [2**k * 3**(slots-k) for k in range(slots+1)]
+        total = 0
+        mask = sum(1 << (2*i+1) for i in range(g-1))
+        for pattern in range(1 << slots):
+            count += 1
+            q = pattern
+            for _ in range(b-1):
+                if not (q & 1 or q & (q >> 1) & mask):
+                    break
+                q >>= width
+            else:
+                total += weights[pattern.bit_count()]
+        require(F(total, 5**slots) == response(F(2, 5), g, b))
+    print(f"Response alternatives: {count} binary assignments at p = 2/5.")
+
+
+def restrictions():
+    # Enumerate all graphs on six slots with transversal number at least four.
+    # This includes overlapping choices and cases without an all-private edge.
+    edges = block_masks(6, 2)
+    triples = block_masks(6, 3)
+    eligible = 0
+    count = no_private_edge = 0
+    profiles = []
+    for pin in range(64):
+        for shared in range(64):
+            if pin & shared or 2*pin.bit_count() + shared.bit_count() > 4:
+                continue
+            private = 63 ^ pin ^ shared
+            for excluded in [0] + [1 << i for i in range(6) if shared >> i & 1]:
+                profiles.append((pin, shared, private, excluded))
+    for mask in range(1 << len(edges)):
+        graph = [e for i, e in enumerate(edges) if mask >> i & 1]
+        if not all(any(e & t == e for e in graph) for t in triples):
+            continue
+        eligible += 1
+        for e in graph:
+            require(sum(1 for f in graph if not e & f) >= 2)
+        for pin, shared, private, excluded in profiles:
+            count += 1
+            live = [e for e in graph if not e & (pin | excluded)]
+            require(any(e & private for e in live))
+            no_private_edge += not any(e & private == e for e in live)
+    require(no_private_edge > 0)
+    print(f"Local rank: {eligible} graphs, {count} restrictions including "
+          f"{no_private_edge} without a fully private surviving edge.")
+
+
+def disjoint_residuals():
+    # Up to relabeling, list the number of shared positions in each live
+    # block. Other shared slots lie in the row outside these live blocks.
+    # D outside positions represent the possible outside vertices of B.
+    profiles = choices = isolations = 0
+    for d in range(2, 6):
+        for p in range(d):
+            quota = 2*d-2*p
+            k = min(d, d+1-p)
+            for live in range(d+1-p, d+2):
+                for shared in combinations_with_replacement(range(d+1), live):
+                    for extra in range(quota-sum(shared)+1):
+                        profiles += 1
+                        blocks = [((1 << d)-1) << (j*d) for j in range(live)]
+                        shared_bits = sum(((1 << a)-1) << (j*d)
+                                          for j, a in enumerate(shared))
+                        shared_bits |= ((1 << extra)-1) << (d*live)
+                        outside = ((1 << d)-1) << (d*live+extra)
+                        pool = [1 << i for i in range((d*live)+extra+d)
+                                if (shared_bits | outside) >> i & 1]
+                        for candidate in combinations(pool, d):
+                            choices += 1
+                            b = sum(candidate)
+                            if (b & shared_bits).bit_count() >= k:
+                                continue
+                            # This coefficient of f_i g_i has one possible
+                            # contributor, even allowing the diagonal term.
+                            a = next((v for v in blocks
+                                      if v & ~shared_bits and not v & b), 0)
+                            require(a != 0)
+                            y = a | b
+                            require(y.bit_count() == 2*d)
+                            sources = [v for v in blocks if v & y == v
+                                       and not (y ^ v) & ~(outside | shared_bits)]
+                            require(sources == [a])
+                            require(all((u | v) != y for u, v in combinations(blocks, 2)))
+                            isolations += 1
+    print(f"Disjoint top terms: {profiles} profiles, {choices} candidate blocks, "
+          f"{isolations} forced zero coefficients.")
+
+
+def bilinear_bias():
+    # Compute the sign sum from all x, y. Count distinct row combinations
+    # independently to determine rank. Include singular and zero tables.
+    dot_sums = [sum((-1)**((u & y).bit_count()) for y in range(16))
+                for u in range(16)]
+    counts = [0]*5
+    for rows in product(range(16), repeat=4):
+        values = span(rows)
+        rank = len(set(values)).bit_length()-1
+        counts[rank] += 1
+        require(sum(dot_sums[v] for v in values) * 2**rank == 256)
+    require(counts == [1, 225, 7350, 37800, 20160])
+    for rank in range(5):
+        require(sum(counts[:rank+1]) <= 2**(8*rank))
+    print(f"Bilinear bias: {sum(counts)} matrices, counts by rank {counts}.")
+
+
+def differences():
+    # Evaluate repeated additive differences directly in Z/4.
+    checked = 0
+    for k in range(2, 6):
+        size = 1 << k
+        for coefficient in range(4):
+            # Include every codimension-one monomial with prescribed coefficients.
+            values = [coefficient * (x == size-1) +
+                      sum((i+1) * (x | (1 << i) == size-1) for i in range(k))
+                      for x in range(size)]
+            for flips in range(1 << (k+1)):
+                axes = [0] + list(range(k))
+                table = values
+                for bit, axis in enumerate(axes):
+                    shift = ((flips >> bit) & 1) << axis
+                    table = [(table[x ^ shift]-table[x]) % 4 for x in range(size)]
+                expected = 2*(coefficient % 2) if flips == (1 << (k+1))-1 else 0
+                require(table == [expected]*size)
+                checked += size
+    print(f"Repeated differences: {checked} coefficients, flips and base points.")
+
+
+def span(rows):
+    words = [0]
+    for row in rows:
+        words += [x ^ row for x in words]
+    return words
+
+
+def bases(n):
+    for k in range(n+1):
+        for pivot in combinations(range(n), k):
+            choices = [(i, j) for j in range(n) if j not in pivot
+                       for i, p in enumerate(pivot) if p < j]
+            for flags in product((0, 1), repeat=len(choices)):
+                rows = [1 << p for p in pivot]
+                for (i, j), flag in zip(choices, flags):
+                    rows[i] |= flag << j
+                yield rows
+
+
+def projections():
+    # At every stage use a basis of the remaining projection. The final
+    # outside restriction must be recoverable from any one selected basis.
+    n = 6
+    spaces = drops = checks = 0
+    for basis in bases(n):
+        spaces += 1
+        words = span(basis)
+        used = []
+        free = (1 << n)-1
+        for _ in range(4):
+            chosen = 0
+            rank = 0
+            for i in range(n):
+                b = 1 << i
+                if b & free:
+                    values = {w & (chosen | b) for w in words}
+                    if len(values) > 1 << rank:
+                        chosen |= b
+                        rank += 1
+            require(1 << rank == len({v & free for v in words}))
+            if used and 0 < rank < used[-1].bit_count():
+                drops += 1
+            used.append(chosen)
+            free ^= chosen
+            for previous in used:
+                # Linear differences suffice for every affine translate.
+                require(all(w & previous or not w & free for w in words))
+                checks += 1
+    require(spaces == 2825 and drops > 0)
+    print(f"Greedy projections: {spaces} spaces, {checks} implications, "
+          f"{drops} strict positive rank drops.")
+
+
+if __name__ == "__main__":
+    density()
+    partition_queries()
+    response_tables()
+    restrictions()
+    disjoint_residuals()
+    bilinear_bias()
+    differences()
+    projections()
