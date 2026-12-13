@@ -1,0 +1,345 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[top=23mm,bottom=22mm,left=21mm,right=21mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fontspec,fancyhdr,hyperref}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Lato}
+\setmonofont[Scale=0.87]{DejaVu Sans Mono}
+\definecolor{navy}{HTML}{142E44}
+\definecolor{teal}{HTML}{006862}
+\definecolor{copper}{HTML}{A54421}
+\definecolor{wash}{HTML}{EDF6F4}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Kernel R | One port, two flows}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\color{teal}\small KERNEL R\quad /\quad COMPLEXITY}
+\fancyhead[R]{\sffamily\color{navy}\small 13 December 2026}
+\fancyfoot[L]{\color{teal}\sffamily\footnotesize RESEARCH NOTE\quad /\quad PROOF PROPOSAL FOR REVIEW}
+\fancyfoot[R]{\color{teal}\sffamily\footnotesize \thepage\quad /\quad 15}
+\renewcommand{\headrulewidth}{0.45pt}
+\renewcommand{\footrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\emergencystretch}{3em}
+\newcommand{\heading}[2]{\noindent{\color{copper}\sffamily\bfseries\small #1}\par\vspace{2pt}
+{\color{navy}\sffamily\bfseries\fontsize{23}{26}\selectfont #2\par}\vspace{4pt}}
+\newcommand{\subhead}[1]{\par\vspace{4pt}{\color{teal}\sffamily\bfseries\large #1}\par\nobreak}
+\newcommand{\highlight}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{wash}{\parbox{\dimexpr\linewidth-20pt\relax}{\sffamily\color{navy}#1}}\endgroup\par\vspace{2pt}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\dv}{\operatorname{div}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\linespread{1.04}
+\begin{document}\color{navy}\raggedbottom
+\heading{01\quad RESULT AND SCOPE}{One port, two flows}
+A recorded run fills a cell. Remove its last writer, reset the cell and keep the remaining lessons. Which of two opening moves can still lead to a full cell? A chooser must always return one bit. Its answer has to be correct whenever exactly one opening works.
+
+In the regular variant, the two candidates share a port of the deleted lesson. In the original problem [1], two recorded orders differ only in their first two attempts and the deletion leaves one empty port. Page 10 gives the transfer between the two settings through a common Boolean formula.
+
+\highlight{\textbf{Proposed bound.} Every marked 3-CNF has a polynomial-time encoding in each setting. Its feasible openings are precisely the values of the marked variable in satisfying assignments. On the resulting family with $N$ ports, the procedure on page 2 needs budget $\Theta(N/\log N)$ to refute an impossible opening. The lower bound holds even if all source variables are pinned to an assignment consistent with that opening, including a falsifying assignment.}
+
+\subhead{Which resource does this measure?}
+One budget bounds the size of a stored forbidden assignment, the order of local tables and the degree of algebraic proofs. The procedure can alternate tests arbitrarily. \textbf{Only forbidden assignments pass from one test to the next.} The upper bound can use exponentially many tests. The result gives no running-time lower bound for general algorithms.
+
+\subhead{Why the forced choice still captures P versus NP}
+Suppose a total deterministic polynomial-time chooser works on these images alone. Starting with any 3-CNF, mark one variable at a time and append unit clauses fixing previous choices. A satisfiable restriction stays satisfiable. The forced choice is respected, and either free choice works. Check the final assignment directly, which also rejects every unsatisfiable input. This decides 3-SAT in polynomial time. Conversely, when P $=$ NP, test whether the first opening admits a completing permutation and choose it if it does. A permutation is a polynomial-size certificate.
+
+\subhead{A stronger test}
+Two global sums recover the original clauses when the circuit layout is known. Pages 11--14 propose a second, larger family that tolerates several simultaneous integrality requirements on global expectations. Both arguments are offered for review. Neither has been formalized in Lean. The unrestricted choice question remains open.
+
+\newpage
+\heading{02\quad RULES}{What can a test establish?}
+An M2 lesson writes every port in its support if they are all empty. Otherwise it writes nothing. Each lesson is attempted once. In a successful run the writers form an exact cover. Conversely, play any exact cover first and all other lessons will be blocked. A chosen writer in that cover can go first.
+
+\subhead{Boolean encoding}
+Give every lesson a bit indicating whether it writes. Exactly one incident lesson must write at each port. Each port has three incident lessons in the regular variant and at most three in [1]. Pin the deleted writer $D$ to zero and the proposed opening to one. Start from the exact Boolean tables, forbidding every invalid pattern. This matters in characteristic two, where the equation for an odd sum alone would admit three writers.
+
+\subhead{Procedure with budget $k\ge 3$}
+Maintain a registry of forbidden patterns on at most $k$ bits. To test any pattern $s$ on at most $k$ bits, impose its values as temporary units. The following rules allow the procedure to forbid $s$ permanently.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+\item \textbf{Extension.} A restriction is forbidden, or there is a larger set of at most $k$ bits on which every extension is forbidden.
+\item \textbf{Marginals.} Seek normalized probability tables on all sets of at most $k$ bits. Require consistent projections, the temporary units and zero mass on forbidden patterns. One may also require normalized signed integer tables with consistent projections, the same units and support contained in the probabilistic support. The probability tables may be required to give a positive semidefinite moment matrix for monomials of degree at most $\lfloor k/2\rfloor$. Forbid $s$ if the requested system is infeasible.
+\item \textbf{Polynomial calculus (PC).} Derive $1=0$ in degree at most $k$ over a field chosen afresh for this test. Allow linear combinations and multiplication by a variable. Use $X^2-X=0$, units and the vanishing indicators of forbidden patterns as axioms. A pattern indicator multiplies the appropriate $X$ and $1-X$ factors.
+\item \textbf{Sum of squares (SoS).} Over the reals, derive $-1=\sum_i f_i^2+\sum_j h_jg_j$ for the same axioms $g_j$, with each term of degree at most $k$.
+\end{enumerate}
+There is no round limit. The registry cannot store new variables, general equations or arbitrary inequalities. Tests do not accumulate temporary assumptions through nested calls. Refutation means forbidding the empty pattern. A different choice of feasible tables is allowed in each test.
+
+\newpage
+\heading{03\quad CONSTRUCTION}{Counting the false clauses}
+Let $F$ be a 3-CNF with $s$ variables $x$ and $m$ nonempty clauses. Repeat literals to pad short clauses. Take the smallest square $n\ge 8(s+m+1)$, set $H=\lfloor n/2\rfloor$ and let $P,Q$ be the smallest powers of 2 and 3, respectively, strictly larger than $n$. Place the clauses at distinct vertices of a connected graph on $n$ vertices. At a clause vertex let $e_v(x)$ be one if the clause is false and zero otherwise. Use zero at unused vertices. Write $E=\sum_v e_v$.
+
+Choose fixed bits $a_v$ with sum $H$, free bits $z_v$ with sum $W$, and edge values $A$ modulo $P$ and $B$ modulo $Q$. Orient the edges arbitrarily. With divergence defined as outgoing minus incoming, require
+\begin{align*}
+ \dv A(v)&=z_v-a_v &&\pmod P,\\
+ \dv B(v)&=z_v-a_v+e_v(x) &&\pmod Q .
+\end{align*}
+The sum of divergences vanishes. The two totals $W-H$ and $W-H+E$ have absolute values at most $\lceil n/2\rceil+m<n$. Thus $W=H$ and $E=0$. Conversely, if $F(x)$ holds, choose $W=H$. Each demand vector now sums to zero. A spanning tree realizes such a vector over any cyclic group by solving leaves before the root. This uses no division.
+
+\subhead{The only graph property needed}
+Use the Margulis--Gabber--Galil multigraph [2] on $\Z_r^2$, $n=r^2$. From each $(i,j)$ take the four arcs to
+\[
+ (i+2j,j),\quad(i+2j+1,j),\quad(i,j+2i),\quad(i,j+2i+1).
+\]
+Keep parallel edges and omit loops. Applying the spectral bound $5\sqrt 2$ for the eight-regular graph to a centered set indicator gives, for $0<|S|\le n/2$,
+\[
+ |\partial S|\ge (8-5\sqrt2)|S|(1-|S|/n)>0.46|S|.
+\]
+Loops make no contribution to a cut.
+
+\highlight{Deleting at most $n/100$ edges leaves a unique component of more than $0.95n$ vertices. The sum of the boundaries of components of size at most $n/2$ is at most twice the number of deleted edges. Those components therefore contain fewer than $0.05n$ vertices altogether.}
+Write $C(U)$ for the large component after deleting $U$. If $U\subseteq U'$, then $C(U')\subseteq C(U)$ whenever both deletion sets satisfy the bound.
+
+\newpage
+\heading{04\quad REGULAR M2}{From local circuits to public supports}
+Encode edge symbols in binary with range checks. At each vertex compare the incoming sum plus $z_v$ and possibly $e_v$ with the outgoing sum plus $a_v$, modulo the layer modulus. Bounded degree allows $O(\log n)$ gates per vertex using carry addition and conditional subtraction. For each gate forbid its false rows by clauses. Require the tests to pass. Apart from shared input wires, gates are local. Retain all $x$ bits.
+
+\subhead{Ordinary sums of bits}
+Introduce $X_i+N_i=t$ for every logical bit, including gate wires, with one common bit $t$. For each clause of literals $L_1,L_2,L_3$ represented by the appropriate $X_i,N_i$, require
+\[
+ w_1+w_2=u,\qquad u+w_3=t,\qquad w_j+r_j=L_j\quad(1\le j\le 3).
+\]
+When $t=1$ exactly one $w$ selects a true literal. The first true literal always suffices.
+
+\subhead{A second graph, separate from the flow network}
+Use a fresh vertex for each occurrence of a name. Group the edges in triples of pairwise disjoint edges. Within a group the three endpoint sums must be the same bit. Implement $a+b=c$ by three groups of the form $\{(a,b),(c,0),(c,0)\}$. Add a group $D$ of three pairs $(X_i,N_i)$ for the marked variable $i$. Its first edge is the marked port.
+
+Each name now has a multiple of three copies. Partition its cyclic list into consecutive triples twice, shifting the second partition by one place. For each triple add $\{(a,0),(b,0),(c,0)\}$. This equates all copies and gives each degree three. Fresh zero endpoints are needed in multiples of three. Supply three at vertices $0,1,2$ of each fresh nine-vertex block. With $78$ denoting edge $\{7,8\}$, the internal groups are
+\[
+ (78,35,26)\quad(06,84,57)\quad(21,38,54)\quad(16,74,30).
+\]
+Of the 512 masks, equal sums modulo two leave the empty set, the full set, $\{0,2,3,4,7\}$ and its complement. The last group rules out the last three under ordinary binary sums. Internal degrees are two at $0,1,2$ and three elsewhere.
+
+Ports are edges. Lessons are vertex stars and groups. This simple cubic graph gives three lessons per port and at most one common port per pair of lessons. Play all groups except $D$, then all stars (each blocked), then $D$. Each edge now has a known owner. In a repair the common sum equals one minus the group writer bit. Deleting $D$ forces $t=1$ and the opening reads the marked bit. The size is $N=\Theta(n\log n)$ ports.
+
+\newpage
+\heading{05\quad LOWER BOUND}{Moving the defect}
+Fix any source assignment $x$, possibly false. Evaluate each wire locally without requiring the final tests to pass. In a false gate clause set its $w,u,r$ bits to zero by convention. Use $t=1$, identical copies and zero blocks. Give a group the writer bit one minus its first endpoint sum, with a binary default if that sum is two. These conventions only describe evaluations at a possible defect.
+
+\subhead{Locality}
+With $x$ fixed, each writer bit reads data at a bounded number of flow vertices. A gate belongs to one test, a witness belongs to one clause, and a group has only three edges. Copies use the same value without following their cycle. Mark the vertices needed to evaluate each writer and validate its local relation. Include their $z$ bits and all incident edges. When reading an edge directly, include both ends. At any port where all incident writers are observed, correct tests at the marked vertices imply exact coverage.
+
+Let $b\ge 1$ bound the number of marked vertices and edges per bit. Take $k=\lfloor n/(10^4b)\rfloor$ for sufficiently large $n$. Write $U(S)$ for the marked edges of a writer set $S$.
+
+\subhead{Protected patterns}
+For $|S|\le k$, let $\HH_S$ consist of patterns produced by the above evaluation with both divergence laws valid except possibly at a single common vertex $r\in C(U(S))$. A marked vertex is isolated by removal of its incident edges, so it cannot be $r$. These patterns avoid the initial prohibitions and respect every source pin and the corresponding opening. They are closed under restriction by nesting of the large components. The empty pattern is protected by solving on a tree with all excess at its root.
+
+\subhead{Make either layer exact}
+Fix a protected pattern and a realization. Freeze both flows on $U=U(S)$, all marked $z$ bits and everything outside $C(U)$. Over $0.9n$ filler bits remain free. Fewer than $0.1n$ bits are fixed, so both $H$ and $H-E$ are attainable sums since $0\le E\le n/8$. Recompute flows inside the large component by a spanning tree. Smaller components keep their balances.
+
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item For $W=H$, fix an exact flow $A$. Only $B$ may have a defect.
+\item For $W=H-E$, fix an exact flow $B$. Only $A$ may have a defect.
+\end{itemize}
+The two choices preserve all observed writer bits. They may disagree away from the observations. This freedom will let us construct signed integer tables.
+
+\newpage
+\heading{06\quad LOWER BOUND}{Consistent tables after every test}
+For each of the two realizations on page 5, keep $z$ and the exact layer fixed. In the other layer, with modulus $M=P$ or $Q$, draw a uniform flow on the free edges subject to the prescribed divergences, with the total excess moved to $r$. To observe an extra set $T$ of free edges take $r\in C(U\cup T)$. All the deletions used below remove at most $n/100$ edges.
+
+\subhead{Why the projections agree}
+To move the defect from $r$ to $r'$ in $C(U\cup T)$, add the appropriate signed flow along a path in that component. Translation is a bijection of the two flow spaces. It leaves $U$ and $T$ unchanged. The observed law on $T$ is therefore independent of the chosen root. For nested observations choose one root in the component for the larger deletion. The projections then agree exactly.
+
+Take $T=U(J)\setminus U$ and evaluate the writers of $J$. This gives probability tables $\mu^M_J$ for $|J|\le k$. The temporary pins hold, and all patterns in the support belong to $\HH_J$ since $C(U\cup U(J))\subseteq C(U(J))$. In particular, every protected pattern has a protected extension to any larger set of size at most $k$. The same construction supplies the slightly larger edge observations needed on page 7.
+
+\subhead{Why integrality of a second family of tables is insufficient}
+Choose a spanning forest of the free graph. Assign the values of the $h$ edges outside this forest arbitrarily. All remaining values are determined by leaf elimination, since the total demand in each component has been balanced. The sample space has $M^h$ points even for composite $M$. The entries of $M^h\mu^M_J$ are therefore integers. Here $h$ depends only on the free graph, fixed throughout this test.
+
+Since $P^h$ and $Q^h$ are coprime, take integers $a,b'$ with $aP^h+b'Q^h=1$. For every $J$ use
+\[
+ \mu_J=\tfrac12(\mu^P_J+\mu^Q_J),\qquad
+ \nu_J=a P^h\mu^P_J+b' Q^h\mu^Q_J .
+\]
+The first family consists of probability tables. The second has signed integer entries. Both have mass one and consistent projections. A zero entry of $\mu_J$ vanishes in both source tables, hence in $\nu_J$ as well.
+
+\highlight{Allowing negative integer masses matters. Nonnegative integer singleton tables of mass one would already specify a global assignment. Consistent tables on each port would then make it a cover.}
+
+\newpage
+\heading{07\quad LOWER BOUND}{Changing the field}
+Work on the layer with the movable defect. Use the complex numbers or an extension of a PC field whose characteristic does not divide $M$. Take a primitive $M$-th root $\omega$. For a frequency $a$ on the free edges write $\chi_a(f)=\omega^{a\cdot f}$. Fourier inversion expands every function of $j$ edges in characters supported on those edges. All denominators are invertible. For PC take $M=Q$ in characteristic two and $M=P$ in characteristic three. Either works otherwise.
+
+\subhead{A common calculation for the two proof systems}
+Put $L=b(k+1)$. For frequencies of support size at most $L$, form
+\[
+ K(a,c)=\E[\chi_{a-c}].
+\]
+The expectation uses the law on the union of the supports. Three frequencies have a common law since $|U|+3L<n/100$. At a fixed root the full law is uniform on a coset of a subgroup. A character average over this coset either vanishes or equals its constant value there. Indeed, a translation changing the character multiplies the average by a factor different from one.
+
+Thus $K(a,c)\ne0$ defines an equivalence relation. Transitivity and $K(a,c)K(c,d)=K(a,d)$ within each class follow by taking one root for all three frequencies. Over the complex numbers $K$ is a direct sum of rank-one Gram blocks. Expanding each writer monomial of degree at most $\lfloor k/2\rfloor$ in characters therefore gives a positive semidefinite moment matrix. Products of an axiom and a monomial of total degree at most $k$ have zero expectation because a single law covers their bits and respects the axiom. This rules out SoS and proves the required positivity, also for the mixture on page 6.
+
+\subhead{The PC multiplication step}
+For each class with representative $r$, send $\chi_a$ to $K(a,r)e_r$ in a free vector space. A local axiom vanishing on the tables maps to zero. Test its Fourier expansion against $\chi_{-c}$ for each frequency $c$ present. The expectation is zero and equals the weighted sum for that class up to a nonzero factor.
+
+Multiplication by $\chi_t$ translates frequencies. While the translates remain within $L$, internal ratios are unchanged because $(a+t)-(c+t)=a-c$ and projections agree. Class sums that vanish still vanish. A writer bit is a linear combination of such characters and adds at most $b$ edges to the $bk$ possible in a degree-$k$ line. Induction on the lines now excludes deriving $1$, whose image is nonzero. No test can forbid a protected pattern even after adding arbitrary prohibitions outside the families $\HH_J$. This proves the lower bound.
+
+\newpage
+\heading{08\quad UPPER BOUND}{A matching refutation budget}
+For an impossible opening, test all assignments to the $s+n$ bits $x,z$ by choosing a representative physical copy of each. A disagreement with the opening is local. Otherwise $E>0$. For each assignment at least one layer has a nonzero total demand modulo its modulus $M=p^h$, where $p$ is two or three. The layer used can depend on the assignment.
+
+\subhead{From ports to one vertex relation}
+On $d$ bits, PC derives any polynomial consequence of degree at most $d$ of local forbidden tables in degree $O(d)$. Expand its Boolean function in full assignment indicators. Each nonzero term contains a forbidden indicator or violates a unit. Multiply the corresponding axiom by the remaining factors and add. Boolean reduction by $X^2=X$ handles the difference from the multilinear expansion.
+
+Derive the forced zeros inside each nine-vertex block. Then derive copy equalities within groups and add them along the cycle. Substituting representatives uses multiplication of each equality by the other monomial factors. Group $D$ gives $t=1$. Each gate clause now follows from constantly many identified relations. Each flow vertex uses $O(\log n)$ bits and gates, so its Boolean identities follow in degree $O(\log n)$ even if its truth table is long.
+
+\subhead{A truncated power identity}
+In $\F_p[T]/(T^M)$ we have $(1+T)^M=1$. For edge $e$ let $v_e$ denote its binary value. Write $c_v$ for the now fixed demand and $\epsilon_{ve}$ for the incidence sign. At each vertex derive the coefficient identities in
+\[
+ \prod_{e\ni v}(1+T)^{\epsilon_{ve}v_e}=(1+T)^{c_v}.
+\]
+Read negative exponents modulo $M$. For $v_e=\sum_j2^j X_{ej}$ use the product of $1+X_{ej}((1+T)^{\pm 2^j}-1)$ over its bits. A coefficient of order $i$ has degree at most $i$ because each nonconstant bit factor contributes a power of $T$.
+
+Replace the vertices one by one in the total product. Coefficientwise telescoping multiplies local identities by polynomials of degree less than $M$. Expand these multiplications into variable steps. Opposite factors for each edge cancel modulo the Boolean axioms. This gives $1=(1+T)^{\sum_v c_v}$. For the residue $0<r<M$, the coefficient of $T^r$ gives $0=1$ in degree $O(M+\log n)=O(n)$. Forbid each assignment of $x,z$, then use extension to forbid the empty pattern. This gives the proposed upper bound for the procedure of page 2.
+
+\newpage
+\heading{09\quad GLOBAL INFORMATION}{What two sums can reveal}
+With the construction layout available, lift both modular equalities to the integers. For ordinary representatives of the edge values, introduce the local quotients $u_v,v'_v$ by
+\[
+ z_v-a_v-\dv A(v)=P u_v,\qquad
+ z_v-a_v+e_v-\dv B(v)=Q v'_v .
+\]
+They are bounded by a constant since the degree is at most eight. Summing cancels every edge. Under $0\le W\le n$ and $0\le E\le m$, both integer quotient sums lie strictly between $-1$ and $1$. Hence
+\[
+ \sum_v u_v=0,\qquad \sum_v v'_v=0,\qquad E=0.
+\]
+Every $e_v$ is nonnegative, so all clauses hold. To apply this to expectations, expose local quotient bits using the same carry computations and a fixed offset for signed values. Each quotient takes a constant number of bits. Local tables of order $O(\log n)$ enforce the local identities in expectation. Requiring both quotient sums to have integer expectations now detects any fixed falsifying $x$. This links a real bound and integrality on the same expectations. The two tables on page 6 have separate weights.
+
+\subhead{A forced opening}
+Use all four clauses $(x\lor\pm a\lor\pm b)$, one for each pair of signs. They force $x=1$. At $x=0$ every choice of $(a,b)$ falsifies exactly one clause. A network with $n=64$, $H=32$, $P=128$ and $Q=81$ demands both $W=32$ and $W=31$. These small numbers illustrate the arithmetic only.
+
+\subhead{Why the simple real relaxation misses it}
+Apply page 4 directly to a formula with three distinct variables per clause, omitting the flow network. Fix the marked bit either way, set $t=1$ and give every other literal weight $1/2$. In each clause put $1/2$ on two witnesses belonging to unmarked variables, zero on the third and use the equations to recover $u$ and the slacks. Copy the values and keep the zero blocks zero. Each group writer gets one minus its endpoint sum. Both openings pass the real port equations even in the forced example. In the Boolean system, retaining $D$ as a writer forces $t=0$ and all vertices zero. Thus the original cover containing $D$ is unique.
+
+\highlight{Two global sums recover the source constraints. They leave the search for a satisfying assignment open. This computation also assumes knowledge of the layout. No recognition algorithm for arbitrary public supports is assumed.}
+
+\newpage
+\heading{10\quad THE ORIGINAL M2 QUESTION}{Two histories and one missing port}
+In [1] two orders start with opposite permutations of the same two lessons. After four attempts the states and unplayed lessons coincide. Their last lesson $D$ writes a single port $d$. Delete $D$, keep the first two attempts of the chosen order and reorder the rest freely. Width and incidence are at most three. The proposed bound on pages 5--8 transfers to this model.
+
+\subhead{Reusing the original encoding}
+Apply [1, Section 3] to the gate formula on page 4. Add a tautology per source variable if needed to keep every bit. Without $D$, port $d$ forces $L_0$. Port $a_j$ then rules out $M_j$, and $t_j$ forces $L_{j+1}$ successively. At each occurrence $s$, the $u_s,w_s$ ports impose the same choice between $T_s$ and $F_s$ all along a variable cycle. Value $b$ leaves $p_{b,s}$ free.
+
+Each clause chooses one true occurrence via $Q_s$. In a three-literal clause $H_j$ accompanies the first witness, $B_j$ either of the other two. Singletons fill the remaining ports. The opening $A_b$ excludes $N_{1-b}$ and the readout forces $N_b$, hence the marked value $b$. The other opening is blocked in second position.
+
+For the lower bound choose the first true literal, or none for a false clause, with default auxiliary values in that case. Each writer bit still depends on a bounded number of network tests. The $L$ bits are constants. Pages 5--7 therefore apply after adjusting the locality constant. For the upper bound derive the $L_j$ units and equality along each cycle by bounded-degree steps. Each clause then follows on constantly many bits as in page 8. The size stays linear in the gate formula.
+
+\subhead{An integer affine representation}
+The four clauses below encode the Boolean equation $a+b=c$.
+\[
+ (\neg a\lor c),\quad(\neg b\lor c),\quad(\neg a\lor\neg b),\quad(a\lor b\lor\neg c).
+\]
+On the three valid rows $000,101,011$, every integer function $f$ equals
+\[
+ f(000)+a(f(101)-f(000))+b(f(011)-f(000)).
+\]
+Under the first-true rule, each witness and its auxiliary writers are therefore integer affine on valid rows. Each leftover singleton is one minus the other incident writers. Pin $t=1$ by a unit. The regular graph on page 4 already has this affine property. We use it in the next construction.
+
+\newpage
+\heading{11\quad STRONGER TEST}{Several integer expectations at once}
+\highlight{\textbf{Second proposal.} In either M2 model a second polynomial-time transformation preserves the marked choice exactly. Both openings survive the strengthened procedure below with $k=\lfloor c n\rfloor$ and $d=n$, for a sufficiently small constant $c>0$. Here $n$ still counts flow vertices. This family is larger. We make no matching upper-bound claim for it.}
+
+\subhead{What the stronger procedure can ask}
+In any marginal test on page 2 choose up to $d$ affine forms with arbitrary integer coefficients on \emph{all} writer bits. Require that their expectations under the same probability tables be simultaneously integral. Signed tables and positivity of the moment matrix may also be required. A genuine cover passes by using point masses.
+
+The forms may change after each test. Only forbidden patterns persist. The registry does not retain integral values, cuts or new equations. The forms act on individual writer bits and contain no products. This last condition is used on page 13.
+
+\subhead{Duplicate the clauses and allow some exemptions}
+Let $G$ be the gate formula on page 4 with $m'=\Theta(n\log n)$ clauses, including the tautologies of page 10. Set $R=2n$ and $B=m'R+1$. Make $B$ copies of $G$ sharing the source bits $x$ and using private internal bits. For clause $j$ in block $i$ use four witnesses. Suppress $i,j$ on the left for readability.
+\[
+ w_0+w_1+w_2+w_3=1,\qquad w_a\le L_a\ (1\le a\le3),\qquad w_0\le \pi_{ij}.
+\]
+Choosing $w_0$ exempts that block from this clause. For grant bits $t_{ijr}$ impose
+\[
+ \pi_{ij}=\sum_{r=1}^R t_{ijr}\le1,\qquad
+ \sum_{i=1}^B t_{ijr}\le1\quad(1\le r\le R).
+\]
+In each column $j$ at most $R$ blocks can receive grants. At most $m'R$ blocks have any grant. Thus at least one block must satisfy all of $G$. Conversely, copy a satisfying assignment with no grants. The feasible values of the marked variable agree exactly.
+
+\subhead{Why make so many copies?}
+A short pattern can fix only a few columns and blocks. Some other blocks can use exemptions to vary their witnesses. On page 13 these variations correct one independent direction at a time in the vector of global expectations.
+
+\newpage
+\heading{12\quad STRONGER TEST}{Freedom after fixing a pattern}
+Use binary partial sums and binary slacks to implement these equations and inequalities. Apply page 4 or the translation on page 10. On valid local rows, each writer is integer affine in the logical bits, witnesses and $t_{ijr}$. Long partial sums depend only on grants within one column. Other writers involve at most one block apart from shared $x$. Fix $x$ throughout, even to a false assignment consistent with the tested opening.
+
+\subhead{Protected patterns for the larger family}
+Choose a legal, deterministic grant array. For each block independently use either of the following modes.
+\begin{itemize}\setlength{\itemsep}{1pt}
+\item A genuine assignment for that block using the granted exemptions as needed.
+\item A realization from page 5 for $G$ without using exemptions. For the current observations its possible defect lies in the large component remaining after deleting that block's marked edges.
+\end{itemize}
+Protect a pattern if it admits such a realization. Observe the local data needed to evaluate each writer and validate its sum relation. Mark the column of any observed grant, witness or corresponding slack, including indirect observations through the encoding. Long sums over grants require no flow edges. Thus $k$ observations touch at most $Ck$ columns and $Ck$ blocks for a constant $C$. Choose $c$ small enough for $Ck\le n$ and for the edge bounds on pages 5--7 including the extra observations below.
+
+\subhead{Fix a protected pattern}
+Start from its realization. Keep the grants of all touched columns. Keep the touched genuine blocks with their grants everywhere. Free all other slots. Begin every remaining block in the second mode, retaining its observations. Previously genuine blocks switched to this mode have no observed private data. Outside the touched columns the retained blocks occupy at most $Ck$ slots per column. Each such column therefore has at least $d=n$ free slots.
+
+In each block in the second mode, independently construct the tables on pages 5--7 under the observations. Within a block we can also jointly observe all logical inputs and witnesses for every clause of the touched columns, plus the local data of the fixed pattern. This requires only $O(k)$ local observations in that block. Decreasing $c$ permits the same construction. We have an actual joint distribution on this list alone, and every observed clause holds. Changing grants elsewhere changes grant sums and slacks without changing the fixed pattern.
+
+\newpage
+\heading{13\quad STRONGER TEST}{Adjust all expectations together}
+Fix the $d$ forms, padding with zeros if necessary. For each block in the second mode, let $y_i$ be the vector of means of its private logical bits and witnesses. The forms together have expectation
+\[
+ b(t)+\sum_i A_i y_i .
+\]
+Here $b(t)$ is integral for any legal grant array with the retained genuine blocks fixed. The integer matrices $A_i$ are independent of this array by affinity. For instance, the slack $\pi_{ij}-w_0$ separates grant and witness. The local identities hold in expectation since their tables are supported on valid rows.
+
+\subhead{The available affine space in one block}
+Let $S_i$ be the integer vectors of the block respecting the pattern when granted all exemptions outside the touched columns. Then $y_i\in\operatorname{aff}(S_i)$. To see this, sample the joint data from page 12 and independently complete the remaining logical bits with their individual means. Put $w_0=1$ on every free clause. Observed witnesses and their slacks belong to touched columns, so this gives a distribution on $S_i$.
+
+For every ordinary witness with strictly positive mean in a free clause, the corresponding literal has positive probability of being true. Two points of $S_i$ can therefore differ just by exchanging $w_0$ for that witness in that clause. Add the difference of these points times the desired witness mean to the mean just constructed. Doing this for all such witnesses gives $y_i$. The resulting combination is affine and may have negative coefficients.
+
+\subhead{Use at most one direction per block}
+Choose a maximal linearly independent collection $v_i=A_i(a_i'-a_i)$, $a_i,a_i'\in S_i$, using distinct blocks. There are at most $d$ of them. Give these selected blocks all the free exemptions, using a distinct slot per selected block in each free column. For any remaining block and any $a_i\in S_i$, maximality and the affine-space claim put $A_i(y_i-a_i)$ in the span of the chosen directions. With the selected blocks at $a_i$, the vector of expectations is an integer vector plus $\sum_i\alpha_i v_i$ over chosen directions.
+
+In each selected block mix $a_i,a_i'$ with weights $1-\lambda_i,\lambda_i$ where $\lambda_i=\lceil\alpha_i\rceil-\alpha_i$. The integer vector now receives the correction $\sum_i\lceil\alpha_i\rceil v_i$, which is integral. These final mixtures are probabilistic. If no direction can be chosen, the correction is empty. The next page checks compatibility with all the other requirements.
+
+\newpage
+\heading{14\quad SCOPE}{What persists between tests?}
+\subhead{Checking the requirements together}
+Take the independent product of the mixtures on page 13, the retained genuine blocks and the tables of all remaining blocks. The grant array is fixed. For any set of writers, read just the required data in each block. Shared grants and $x$ are constants. Every positive-mass pattern is protected, the projections agree and the tested pattern is preserved. The chosen forms have the integral expectations computed on page 13.
+
+The product moment matrix is positive semidefinite. With shared parameters fixed, each writer monomial factors by block. Its matrix is a restriction of a tensor product of positive semidefinite matrices, allowing repeated or zero rows. For the signed integer tables, take the product of the tables on page 6 and a positive-weight deterministic realization in each mixed block. The support remains within that of the probabilities. The signed tables need not reproduce the probability moments.
+
+For a PC test, return to the realization of the pattern before choosing any directions. Fix the genuine blocks. In each other block use the layer whose modulus is invertible in the chosen field. The Fourier argument on page 7 applies on the disjoint union of the free edge sets. Each block can move its own defect. Characters and averages multiply. For SoS use the product of the positive tables.
+
+The empty pattern is protected by giving no grants and using the second mode throughout. By induction on the tests, no protected pattern can ever be forbidden.
+
+\subhead{Size and the remaining question}
+The partial sums use $\Theta(Bm'R)=\Theta(n^4\log^2 n)$ bits and relations. The port count $N$ has the same order. Both budgets can therefore reach $\Omega(N^{1/4}/\sqrt{\log N})$ while the impossible opening survives. This construction is uniform and preserves the equivalence on page 1. The large instance size makes this part a paper argument.
+
+\highlight{\textbf{Open question.} For the two openings of [1], is there a total deterministic polynomial-time algorithm that, given the public supports and the two journals, chooses the viable opening whenever it is unique, even restricted to the images on page 11? An algorithm on those images would imply P $=$ NP. Ruling out every such algorithm would imply P $\ne$ NP. The bounds above leave open algorithms that retain and combine arbitrary global inequalities.}
+
+\newpage
+\heading{15\quad REPRODUCTION AND SOURCES}{What the checks cover}
+Run these commands from the directory containing the note in the repository. The checks use Python 3.10 or later with assertions enabled and only the standard library.
+\begin{verbatim}
+python3 regular_m2.py --all
+python3 two_flows.py --graph
+python3 check_lived_bit.py
+python3 check_rounding.py
+\end{verbatim}
+The first script compares feasible openings with truth tables on 8,865 marked cases. It also checks two forced examples with both half-integral openings. The second script gives the following counts.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}\toprule
+\textbf{Check in \texttt{two\_flows.py}}&\textbf{Count}\\\midrule
+Triples $(n,E,W)$ and global congruences&24,215\\
+Flows with two fixed edges and two pinned $z$ bits&80\\
+Exact marginal comparisons after moving a defect&5,784\\
+Signed integer table projections&60\\
+Triples of compatible nonzero phases&991\\
+Truncated products and modular additions&1,146 each\\
+Ports per regular replay, both signs&436,266\\\bottomrule
+\end{tabular}
+\end{center}
+The marginal tests use two cycles joined by a bridge. The signed test uses two squares and moduli 16 and 9. Both physical replay scripts use a two-vertex graph with one edge. The tests on the graphs of page 3 are separate. The third script imports the parent \texttt{check.py} [1] and replays both signs with 10,851 ports, 11,938 lessons and one hole each. The last checks 1,152 grant schedules and 540 rational adjustments of ranks zero through six. These finite tests cannot certify the asymptotic claims.
+
+\subhead{References}
+\small
+[1] Kernel R, \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/d3573af57224a9e1c34fef7560fb06b563c950b5/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit}{\textit{What the last writer forces about the first}} and \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d3573af57224a9e1c34fef7560fb06b563c950b5/learning-manufacture/lean/SelfReduction.lean}{\texttt{SelfReduction.lean}}, revision \texttt{d3573af}. These give the original M2 encoding and background on the forced-choice induction.
+
+[2] S. Hoory, N. Linial and A. Wigderson, \href{https://www.ias.edu/sites/default/files/math/csdm/05-06/shoory_expander_graphs_and_their_applications.pdf}{\textit{Expander Graphs and their Applications}}, Chapter 8, Construction 8.1 and Theorem 8.2. This supplies the spectral bound on page 3.
+
+[3] C. Berkholz and M. Grohe, \href{https://arxiv.org/abs/1607.04287}{\textit{Linear Diophantine Equations, Group CSPs, and Graph Isomorphism}}, 2016. Background on constructions across characteristics.
+
+[4] J. Conneryd, Y. Ghannane and S. Pang, \href{https://arxiv.org/abs/2511.17272}{\textit{Lower Bounds for CSP Hierarchies Through Ideal Reduction}}, 2025. Background on hierarchies and polynomial calculus. Pages 5--8 address the rules on page 2 directly.
+
+\textit{This note makes no claim of bibliographic priority.}
+\end{document}
