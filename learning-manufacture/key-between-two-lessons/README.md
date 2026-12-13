@@ -139,6 +139,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **A public sum from two private arrivals.** [The two-cell experiment](private-sum/README.md) implements the joint count in the hybrid Kernel R model. The two ways of making one give the same entire output current for fixed reference pulses. Two public calibration trials also suffice to equalize the final states under exact timing. The first cell's live work can still identify the early sender. [Offline replay](private-sum/replay.html).
 
+**What does recharge reveal?** [Agreement from the order of two trials](reservoir-pairs/README.md) keeps a bit when two mixed trials have opposite orientations. With the four pumps disconnected during both trials and repeatable work profiles, each cell owes the same energy in either order. The entire external recharge record then agrees. A residual connection can reveal the order in the exact measurement model.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.

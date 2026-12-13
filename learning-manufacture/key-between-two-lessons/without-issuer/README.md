@@ -229,6 +229,8 @@ The companion repository already contains reasons to take this seriously. Its [s
 
 [A two-cell implementation of the joint count](../private-sum/README.md) uses the hybrid Kernel R equations. It keeps the public output waveform identical under a split reversal and tests all 256 single-bit changes of the six-reader result against the complete waveform records. Measuring the receiver's work during acquisition can distinguish the same two histories. This defines a specific comparison for the hardware test below.
 
+[The four-cell experiment](../reservoir-pairs/README.md) also uses the retained bits to supply each reader's contribution. Two additional 48-byte blocks per link bring the total to 608 bytes, one block for each direction. The proof for the external supply traces requires isolation during both trials and repeatable work profiles. The private input choices still supply the randomness.
+
 ### A falsifiable hardware test
 
 1. Build one pair first. Map the two independently sampled contacts to the same arithmetic observation. Keep a separate, controlled ground-truth record of the two inputs only in sacrificial evaluation runs. Never use those runs to protect data.
