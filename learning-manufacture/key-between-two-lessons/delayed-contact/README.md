@@ -6,6 +6,8 @@ A receiver can still name the late port after both input currents are zero. A fo
 
 The order bit is a property of the private past. The observer's access matters. An earlier recorder on the same contact can copy the bit. A perfect live record of the labelled pump currents defeats the positive-coupling construction. A one-bit latch can reproduce the memory function. These facts delimit the claim of an advantage over a stateless sum.
 
+The [follow-up on rejected trials](../rejected-trials/README.md) keeps the four-slot timing and changes how the commands are chosen. It adds error correction, uses rejection orders for public randomness and gives a tighter bound for the noisy supply measurement in Section 5.
+
 ## 1. Which two histories are being compared?
 
 Use the prepared A and B transmitters, receiver R and public gate G of [PR 64, Sections 1–3](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/30ddd37b1bb5ff239881bc69f0e81bd9c4a963d5/learning-manufacture/key-between-two-lessons/reservoir-pairs/README.md). Their [slot guards](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/30ddd37b1bb5ff239881bc69f0e81bd9c4a963d5/learning-manufacture/key-between-two-lessons/private-sum/README.md) and [cell dynamics](https://github.com/HevisNico/kernel-R/blob/0872fded225d4495560c4e847ccb59c2fa7e1929/model/CELL.md) specify a hybrid mathematical model. Work below uses native time and current units. The pump law during acquisition is the residual-coupling variant of PR 64. The unmodified pump coefficient is 10.

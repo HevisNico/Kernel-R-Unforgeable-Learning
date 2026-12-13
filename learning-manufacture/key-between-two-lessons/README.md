@@ -143,6 +143,8 @@ Equal one-bit marginals alone are insufficient. If all unequal pairs are copies 
 
 **After both input currents have ended.** [The delayed contact](delayed-contact/README.md) still gives the late port during a short interval. Repeating the first two slots in reverse order at calibrated dates makes the four modeled cell states coincide at release, even with a common positive residual pump coefficient. A live pump trace can still distinguish the histories. [One batch for six readers](one-batch/README.md) uses a fixed binary map on 5,072 retained bits per link under an explicit noise model.
 
+**What can the rejected trials supply?** [The complementary four-slot experiment](rejected-trials/README.md) uses the order of unequal rejected sums to choose a public check and a privacy-amplification map. The two readers can reconcile a link with up to 16 wrong bits or 32 known erasures. The proof requires the order of those rejections to be independent of the private word under the stated conditioning.
+
 ## 6. What to test before treating this as a device
 
 1. **Run a two-pair board first.** It has twelve ports and eight scheduled lessons. Exercise all four orientations. Compare the full reference trajectory and both write-flag sequences. A different reference state or a different flag at the same slot falsifies the ideal model.
