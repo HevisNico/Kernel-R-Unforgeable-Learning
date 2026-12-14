@@ -56,6 +56,8 @@ This comparison is targeted. The search for antecedents covered arithmetic decis
 
 The main theorem concerns unrestricted **bit** access. The extra linear access in the changes-of-basis result is grouped into a fixed number of epochs. The exponent in the translation cost grows with the number of families. Neither a time bound exceeding the $n\log(n/S)$ scale nor a lower bound for fully unrestricted nondeterministic programs follows. The results leave P versus NP open.
 
+A separate [calculation for locally stable query sets](stability/README.md) gives a conditional $\Omega(n\log^2(n/S))$ bound for inversion. For unrestricted adaptive programs it gives a necessary condition on the entropy of queried sets. The [finite checks](stability/check_stability.py) and [expected output](stability/results.txt) are separate from the arithmetic tests below.
+
 Run the following commands in this directory with a full TeX Live installation and Python 3.10 or later. The source uses the [shared layout](../layout.tex).
 
 ~~~sh
