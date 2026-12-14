@@ -10,6 +10,8 @@ The [algorithm](safe_deletion.py) takes at most $2^t$ perfect matching tests per
 
 [Original repair experiment](../README.md) · [Safe deletion of a prefix](../../README.md) · [Matching code](matching.py) · [Checks](#6-checks) · [Transcript](results.txt)
 
+[Follow-up checks](../retractions/README.md) test which safe targets admit affine and quadratic repair rules.
+
 ## 1. One deletion
 
 Each lesson has a distinct, nonempty support of at most three ports. Each port belongs to at most three lessons. A lesson writes its entire support if all those ports are empty. Otherwise it stalls. The input gives the supports and one permutation that fills all ports from empty. Its last lesson $D=\{d\}$ writes. Let $W$ be the original writers, including $D$, and $B$ the blocked lessons.
