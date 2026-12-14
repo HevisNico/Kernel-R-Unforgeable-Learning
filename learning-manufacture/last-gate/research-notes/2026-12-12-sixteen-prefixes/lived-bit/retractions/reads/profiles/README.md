@@ -53,6 +53,13 @@ visits given the boundary states. The [local replacement example](local.md)
 shows why simplifying all blocks while preserving their exits cannot
 always reduce the uncertainty of the full private sets.
 
+The [change of variables bound](coordinates.md) permits a local
+bijection of the input chosen after the hard quadratic is fixed.
+Both locality degrees must be bounded. The new coordinates can make
+a running sum predictable even when its original visit sets have
+large prediction error. The proof uses a stronger simultaneous rank
+condition and accounts for the additional visits.
+
 **Large alphabet.** For an explicit Boolean predicate of a Cauchy
 quadratic form over a prime field of size $p\ge n^2$, the
 [leading logarithmic term](cauchy.md) holds for randomized adaptive
@@ -245,6 +252,7 @@ Run in this directory with Python 3.10+ and assertions enabled.
 ~~~sh
 python3 -B check_profiles.py
 python3 -B check_local.py
+python3 -B check_coordinates.py
 ~~~
 
 The tests enumerate small trit inputs, lists and colourings, verify
@@ -252,7 +260,11 @@ cell uniformity and splicing, compare density losses with the entropy
 identity and test disjoint Cauchy blocks. The [additional checks](check_local.py)
 cover sampling probabilities, conditional completions, certificates,
 compulsory probes and forbidden addresses. Their [output](local.txt)
-uses small examples. These checks do not prove the asymptotic bounds. See the [literature comparison](cauchy.md) for
+uses small examples. The [coordinate checks](check_coordinates.py)
+test local bijections, the entropy loss from revealing pairs and
+quadratic phases on the resulting restrictions. See the
+[coordinate output](coordinates.txt). These checks do not prove
+the asymptotic bounds. See the [literature comparison](cauchy.md) for
 the scope of the claims.
 
 ## AI disclosure and verification
