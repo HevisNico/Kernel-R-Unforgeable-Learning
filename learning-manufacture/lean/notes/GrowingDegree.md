@@ -206,3 +206,34 @@ For d ≥ 2, `deterministic_bound` gives the simultaneous advantage bound
 ranking for the exceptional rows of each pin. There is no size condition
 on the exceptional set. Constructing the high-girth hosts, extracting the
 plans and rankings, and proving the access time bounds remain open.
+
+## A finite alternative to Poisson coupling for A
+
+[DisjointEvents](../DisjointEvents.lean) proves Harris's inequality and
+the increasing-event disjoint-occurrence inequality at density at most
+one half, by induction over coordinates. [EventBounds](../EventBounds.lean)
+bounds the probability of avoiding all events in a bucket. This argument
+allows dependence among potential child events.
+
+[MarkedRows](../MarkedRows.lean) uses cells consisting of an ordered row
+and a bit. Independently include each cell with odds n / (n)₅, where
+(n)₅ counts ordered injective rows. At a fixed vertex each slot and bit
+bucket has total odds one. Both bit values contribute in each of three
+linear slots. Only the active bit contributes in the two product slots.
+[MarkedFailure](../MarkedFailure.lean) defines recursive witnesses with
+disjoint row supports at product branches. A linear row needs one
+failing child. A product row needs all three. The resulting bound is
+exactly the cubic recurrence, with coefficients six and two.
+
+[FixedSample](../FixedSample.lean) expands the product law by subsets
+and counts their orderings. [SampleCost](../SampleCost.lean) bounds the
+comparison cost for m independent draws restricted to distinct cells by
+3m when the total odds are m. [MarkedHost](../MarkedHost.lean) shows
+that in the original model the expected probability over row bits of a
+witness at any vertex, counted only on hosts with distinct rows, is at
+most 6n² times the recurrence. Repeated rows already violate the peeling
+condition as soon as its range includes two rows.
+
+[RowDistance](../RowDistance.lean) defines the deleted-row test for a
+collision. Passing it gives a unique parent, increasing levels and
+uniqueness of the incoming row of each child.
