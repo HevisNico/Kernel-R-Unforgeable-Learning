@@ -49,4 +49,4 @@ done
 
 The program checks the upward-rounded rational iteration and the 80 inequalities in equation (15). It compares connected pairing counts with direct enumeration on 21 sizes, checks the product formula on 133,440 tests up to complementation across eleven measures, and evaluates 213 product equality patterns and 123,814 reduced configurations of three pairs. These finite checks complement the probabilistic proofs. The proofs have not been formalised in Lean.
 
-The manuscript reproduces the [project AI assistance statement](../../README.md#origin-ai-assistance-and-license).
+The manuscript reproduces the [project AI assistance statement](../../RESEARCH.md#credits).

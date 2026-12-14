@@ -60,4 +60,4 @@ done
 
 The program uses rational bounds for the recursion, the duplicate counts and the full rank estimates. It compares the quartic rank before and after the deletions on 6,245 exhaustive cases and 192 additional samples with a fixed seed. It also reproduces the earlier certificates and checks the local coefficient identities, phase biases and projections. The limiting probability estimates rely on mathematical proofs in the paper. These proofs have not been formalised in Lean.
 
-The manuscript includes the repository's [AI assistance statement](../../README.md#origin-ai-assistance-and-license).
+The manuscript includes the repository's [AI assistance statement](../../RESEARCH.md#credits).
