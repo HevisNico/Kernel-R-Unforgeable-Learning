@@ -76,12 +76,11 @@ compares a fixed fibre with the uniform word by averaging over all targets.
 
 ## Remaining work
 
-The original reduction takes the correlation estimate and depth bound for
-XOR of majorities as inputs. See below for the discharge of these inputs. Further work includes composing the local
-samplers on complete incidence balls, random-host collision and expansion
-bounds, explicit hosts and direct access, the regular completion of the
-chains and its conditional analysis, the random circuit approximants,
-the partition-rank example and the final asymptotic parameter choices.
+For A, the remaining hypotheses of the random and deterministic
+bounds are detailed below. For B and C, further work includes group
+samplers on complete balls, random regular hosts, explicit constructions,
+regular completion of the chains, its conditional analysis, the circuit
+approximants and the final parameter choices.
 
 ## Theorem A on the ordered-list model
 
@@ -122,8 +121,8 @@ at degree ⌊n^η⌋ and threshold exp(−n^γ), conditional on
   projections, covering lists and mask permutations, with a common error
   budget whose expectation is bounded by n³ times the tree recurrence.
 
-The global construction of the routing data and its Poisson comparison
-are still needed. The deterministic construction in §7 is separate.
+The following sections discharge the correlation input and reduce
+routing to two estimates on oriented balls.
 
 ## Discharging correlation in characteristic two
 
@@ -167,3 +166,43 @@ steps make the sum of errors over the entire input cube less than one.
 Some formula therefore agrees everywhere. A balanced XOR combines blocks.
 This existence argument concerns the test function used to analyse a
 host. It does not construct an explicit host.
+
+## Routing for A
+
+[TriSumSignal](../TriSumSignal.lean) compiles the formula into tasks and
+proves the local identities. [TriSumPlan](../TriSumPlan.lean) describes an
+oriented ball with ordered children, a level and an order on seed positions.
+For each fixed formula input, `Plan.injective` recovers the coins in this
+order, giving a permutation. `Plan.routed` propagates feasible requests.
+`Plan.boundary` stops the signal beyond the last level.
+
+[TriSumBall](../TriSumBall.lean) defines `Fits`, which checks the plan
+against the host and the pin. `Fits.visible` proves that every nonroot row
+has degree at most one on success. [TriSumRouting](../TriSumRouting.lean)
+uses one plan per root for all pins. For η = 10⁻⁹ and γ = η/2,
+`random_of_balls` proves convergence of the violation probability to zero
+given a family of plans satisfying both of the following estimates.
+
+1. With probability tending to one, every pin leaves at most ⌊n / 2⁵⁴⌋
+   rows whose plans fail to fit.
+2. For every root and all sufficiently large n, the joint probability
+   that the plan fits without a pin and the request fails is at most
+   n times the cubic recurrence at height ⌊log₂ n / 512⌋ − 1 and
+   requested depth 32⌊log₂ d⌋ + 140, where d = ⌊n^η⌋.
+
+Constructing these plans from host exploration, controlling collisions
+and proving the branching-process comparison remain open.
+
+## Deterministic bound for A
+
+[TriSumExplicit](../TriSumExplicit.lean) proves `two_steps` for the
+linear classes of §7. Every reservation succeeds with 2t steps for a
+request of depth t. A linear-class vertex needs only 2t−1 for t positive.
+`Ranked.peelable` removes a highest-ranked exceptional row using two
+private linear children. One survives any single pin.
+
+For d ≥ 2, `deterministic_bound` gives the simultaneous advantage bound
+2n · 2⁻ᵈ, assuming the class and height conditions on fitting plans and a
+ranking for the exceptional rows of each pin. There is no size condition
+on the exceptional set. Constructing the high-girth hosts, extracting the
+plans and rankings, and proving the access time bounds remain open.
