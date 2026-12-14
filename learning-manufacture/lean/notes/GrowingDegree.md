@@ -82,3 +82,45 @@ samplers on complete incidence balls, random-host collision and expansion
 bounds, explicit hosts and direct access, the regular completion of the
 chains and its conditional analysis, the random circuit approximants,
 the partition-rank example and the final asymptotic parameter choices.
+
+## Theorem A on the ordered-list model
+
+These modules use `GrowingDegree.TriSum`. A row is an embedding of five
+slots into n positions. The law is uniform on the full function space of
+2n rows, so equal rows at different indices are allowed.
+
+[TriSumHost](../TriSumHost.lean) and [TriSumCount](../TriSumCount.lean)
+bound failure of the peeling condition. If s rows have at most one usable
+private occurrence, they use at most v = ⌊(7s+1)/2⌋ variables. Counting both
+sets without order gives the bound
+
+$$
+\binom{2n}{s}\binom{n}{v}\frac{v^{5s}}{((n)_5)^s}.
+$$
+
+[TriSumTail](../TriSumTail.lean) sums this bound. For n ≥ 10 and
+r ≤ n / 2⁵⁴, except with probability at most 2⁸² / n, all sets of up to
+r outputs are jointly uniform, simultaneously for every single pin and
+the empty pin. This holds for arbitrary tests on those rows.
+`simultaneous_limit` gives the limit at r = ⌊n / 2⁵⁴⌋.
+The constants are deliberately loose. This proves the random Boolean
+peeling step of §5, including a linear range of exceptional rows.
+
+[TriSumFibre](../TriSumFibre.lean) proves the conditional decomposition by
+an involution exchanging a fresh bit with the root value. It turns
+permutations of the seed coins and degree-one visible coordinates into a
+bound for tests reading the whole output. Only the first slot of the
+root needs to be free for this decomposition.
+
+[TriSumRate](../TriSumRate.lean) and [TriSumReduction](../TriSumReduction.lean)
+give the conditional theorem `random_of_routing`. For 0 < η ≤ 1/4096000
+and γ = η/2 it proves convergence to zero of the probability of a violation
+at degree ⌊n^η⌋ and threshold exp(−n^γ), conditional on
+
+- `Correlation`, the XOR-of-majorities estimate of §2,
+- `Routing η`, the existence with high probability of the visible
+  projections, covering lists and mask permutations, with a common error
+  budget whose expectation is bounded by n³ times the tree recurrence.
+
+The global construction of the routing data and its Poisson comparison
+are still needed. The deterministic construction in §7 is separate.
