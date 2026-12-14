@@ -2,7 +2,7 @@
 
 [![Lean proofs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml)
 
-**[Research guide](RESEARCH.md)** · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
+**[Research guide](RESEARCH.md)** · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
 
 **Could a model reach the same weights without the only example that changed them?**
 
@@ -21,9 +21,11 @@ In [one construction](RESEARCH.md#proof-size), a zero counter proves that an exa
 
 ## What can an observer detect?
 
-For [group products](RESEARCH.md#group-products), we can translate “Could any seed produce this output?” into “Could any training run reach this state?”
+Can a test tell the output of a generator from uniform bits? In both examples, each output reads an ordered list of distinct positions in a shared uniform $n$-bit seed. We sample the lists independently and uniformly. Both bounds hold with high probability over the lists, even if the test is chosen after seeing them.
 
-- [Pseudorandomness](RESEARCH.md#parity-and-quadratic-tests) — One rule reads eleven seed bits per output. At $\lfloor n^2/3\rfloor$ outputs from $n$ bits, the best parity test has vanishing advantage in distinguishing them from uniform bits. A quadratic test achieves a gap approaching $1/2$.
-- [Hidden inputs](RESEARCH.md#hidden-inputs) — In an explicit construction over $A_5$, the output determines a hidden bit exactly. Polynomial-size constant-depth circuits with parity gates predict it with probability at most $1/2+o(1)$.
+- [Tests of growing degree](papers/local-generators-growing-degree/README.md) — Tri-Sum-And produces $2n$ outputs by applying $a+b+c+uv$ to five bits at a time. Over $\mathbb F_2$, every polynomial test of degree at most $n^\eta$ has an acceptance gap of at most $\exp(-n^\gamma)$ for some constants $\eta,\gamma>0$. The bound holds even after fixing any one seed bit.
+- [Parity versus quadratic tests](RESEARCH.md#parity-and-quadratic-tests) — An eleven-bit rule produces $\lfloor n^2/3\rfloor$ outputs. The best parity test has vanishing advantage, yet Gaussian elimination finds a quadratic test with an acceptance gap approaching $1/2$.
+
+For [group products](RESEARCH.md#group-products), we can translate “Could any seed produce this output?” into “Could any training run reach this state?” In [one explicit construction](RESEARCH.md#hidden-inputs) over $A_5$, the output determines a hidden bit exactly. Polynomial-size constant-depth circuits with parity gates predict it with probability at most $1/2+o(1)$.
 
 A companion to [kernel-R](https://github.com/HevisNico/kernel-R) by Nicolas Breuillaud. [AI assistance and credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)

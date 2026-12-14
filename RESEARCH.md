@@ -1,6 +1,6 @@
 # Research guide
 
-[Training histories](#training-histories) · [Proof size](#proof-size) · [Group products](#group-products) · [Random bits](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Verification](#verification)
+[Training histories](#training-histories) · [Proof size](#proof-size) · [Group products](#group-products) · [Random bits](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Open problems](#open-problems) · [Verification](#verification)
 
 ## Training histories
 
@@ -28,7 +28,7 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 - [Image membership](papers/image-hardness/README.md) is $\mathrm{NC}^1$-hard under nonuniform projections and requires superpolynomial size in $\mathrm{AC}^0[p]$. This paper corrects the [earlier draft](PAPER.md).
 - [Quadratic tests](papers/quadratic-tests/README.md) over $\mathbb F_p$ have exponentially small distinguishing advantage.
 
-[Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. [Unrestricted circuit lower bounds remain open](learning-manufacture/OVERVIEW.md#why-the-unrestricted-question-stays-open).
+[Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates.
 
 ## Parity and quadratic tests
 
@@ -57,6 +57,16 @@ At $c=1/3$, Gaussian elimination finds a quadratic that is constant on generated
 - **Theorems A and B.** With high probability, tests over $\mathbb F_2$ of degree up to $n^\eta$ have gap at most $\exp(-n^\gamma)$ for some $\eta,\gamma>0$, uniformly over those fixings. This holds for Tri-Sum-And at $m=2n$ and $A_5$ products on random simple 4-regular hosts at $m=4n/3$ using one-hot indicators.
 - **Theorem C and §8.** On an explicit family of $A_5$ hosts, a fair coin selects between two values of a seed element $z$ with different cubes. The output determines $z^3$, hence the coin. Polynomial-size constant-depth circuits with parity gates have vanishing advantage in predicting it.
 
+## Open problems
+
+1. **Which local rules fool quadratic tests?** [Applebaum’s Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks for all Boolean predicates and output lengths $m(n)$ for which $D_2$ tends to zero in probability. Even for quadratic predicates, the [classification at fixed powers](papers/quadratic-predicates-subquadratic-lengths/README.md#scope) leaves lengths such as $m=\lfloor n^2/\log n\rfloor$ open.
+
+2. **What is the quadratic threshold for the eleven-bit rule?** For the [rule in the table](#parity-and-quadratic-tests) at $m=\lfloor cn^2\rfloor$, the [known bounds](papers/parity-threshold-quadratic-relations/README.md#scope-of-the-dichotomy) give $D_2\to0$ at $c=0.230371$ and $D_2\to1/2$ at $c=0.282630$. What happens between them, for instance at $c=1/4$?
+
+3. **Can Tri-Sum-And fool tests of growing degree at superlinear lengths?** [Theorem A](papers/local-generators-growing-degree/README.md) gives the bound $\exp(-n^\gamma)$ at $m=2n$. Does the same bound hold with high probability at $m=\lfloor n^{1+\delta}\rfloor$ for some $\delta,\eta,\gamma>0$, uniformly over tests of degree at most $n^\eta$ and all fixings of one seed bit?
+
+4. **How hard is image membership for unrestricted circuits?** Is there a family of $A_5$ hosts for which deciding whether a given output has a preimage requires Boolean circuits of superpolynomial size? The [reduction for designed hosts](learning-manufacture/OVERVIEW.md#why-the-unrestricted-question-stays-open) makes this question equivalent to asking whether $\mathrm{NP}\not\subseteq\mathrm{P/poly}$.
+
 ## Verification
 
 Build the Lean proofs and run the [axiom audit](learning-manufacture/lean/Audit.lean) from the repository root.
@@ -74,4 +84,6 @@ The Boolean papers include Python checks of finite cases. Their asymptotic proof
 
 ## Credits
 
-Nicolas Breuillaud directs the work with assistance from Claude (Anthropic) and ChatGPT (OpenAI) on models, code, proofs and documentation. The [proof credits](learning-manufacture/OVERVIEW.md#related-work) include Braun’s Lean code and Attia Ahmed’s formalization of the relevant case of Pang’s degree–size relation. Lean checks statements under their stated hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+The [proof credits](learning-manufacture/OVERVIEW.md#related-work) include Braun’s Lean code and Attia Ahmed’s formalization of the relevant case of Pang’s degree–size relation.
