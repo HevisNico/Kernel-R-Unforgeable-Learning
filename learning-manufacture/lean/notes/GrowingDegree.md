@@ -1,11 +1,13 @@
 # Local generators for growing degree
 
-Partial Lean companion to [the manuscript](../../../papers/local-generators-growing-degree/main.tex)
-in PR #83. The namespace is `GrowingDegree`. Theorem A is proved in
-[GrowingTheoremA](../GrowingTheoremA.lean) as `GrowingDegree.theorem_A`.
-The random and explicit assertions use η = 10⁻⁹ and γ = η/2.
-Theorem B is proved in [GrowingTheoremB](../GrowingTheoremB.lean) as
-`GrowingDegree.theorem_B` with the same exponents. Theorem C is partial.
+Lean proofs of the three main theorems of [the manuscript](../../../papers/local-generators-growing-degree/main.tex)
+in PR #83. The namespace is `GrowingDegree`. All three proofs use η = 10⁻⁹ and γ = η/2.
+
+| Entry point | Statement |
+| --- | --- |
+| [theorem_A](../GrowingTheoremA.lean) | Tri-Sum-And on random and explicit hosts |
+| [theorem_B](../GrowingTheoremB.lean) | Ordered products in A₅ on random and explicit simple regular hosts |
+| [theorem_C](../GrowingTheoremC.lean) | An explicit regular host with exact recovery of the cube and disjoint pinned images for distinct cubes |
 
 The proof of A uses two alternatives to arguments in the paper. A
 finite comparison on marked rows replaces Poisson coupling. A family
@@ -82,11 +84,11 @@ indicator property. Under balance, formula and correlation hypotheses,
 `Words.fibre_gap` compares any two product values. `Words.fibre_uniform`
 compares a fixed fibre with the uniform word by averaging over all targets.
 
-## Remaining work
+## Scope
 
-Theorem C still needs the regular completion of the chains, its
-conditional analysis and the final parameter choices. Circuit
-applications are also outside the current results.
+The main theorems concern polynomial tests. The generic circuit transfer
+estimate above is available. The construction of circuit approximants
+and the separate applications to circuits are outside these theorems.
 
 ## Theorem A on the ordered-list model
 
@@ -385,3 +387,63 @@ comparison selecting the component. The program charges both branches.
 [GrowingTheoremB](../GrowingTheoremB.lean) proves a bound of d(2L+8)⁶
 per slot and the coarser polynomial bound 12dq(2q+8)⁶ for listing all
 slots. As for A, this is a bound within the stated arithmetic model.
+
+## Theorem C on disjoint pinned images
+
+[GrowingTheoremC](../GrowingTheoremC.lean) defines `cubeHost l h` for the
+explicit arithmetic condition `Cube.Ready l`. [CubeParameters](../CubeParameters.lean)
+proves that this condition holds for every sufficiently large l. The
+host has 30l+3 variables and 40l+4 ordered triples. The designated
+variable is `Cube.designated l`. The two cases of `Cube.fixing` are the
+empty pin and the fixing of this variable to any element of A₅.
+
+### Completing the chains
+
+[CubeLayout](../CubeLayout.lean) specifies the ordered triples of the
+two chains and the centre. [CubeRead](../CubeRead.lean) proves that
+these triples evaluate to the recursive chain outputs. The two
+incidences of each chain variable use colours 0 and 1. The designated
+variable also uses colour 2. [CubePorts](../CubePorts.lean) indexes the
+12l+1 missing incidences. [CubeWire](../CubeWire.lean) fills each one
+using a different matching edge. The old factor goes on the right so
+conditioning acts by a right translation on that row.
+
+[CubeHost](../CubeHost.lean) rules out equal unordered triples. It also
+proves that every variable-colour pair is covered. Equality of the two
+cardinalities turns this surjection into the required bijection between
+ordered slots and four labelled copies of each variable.
+
+### Auxiliary rows
+
+[CubeCover](../CubeCover.lean) uses the coprime components of B to
+construct two ternary layers and one matching layer.
+[CubeMatching](../CubeMatching.lean) pads each binary edge with a private
+leaf for the distance calculation. The observed product ignores that
+leaf. The equivalence `Aux.split` separates the unused coins.
+
+[CubeBranch](../CubeBranch.lean) passes the inverse word to the single
+active child of a binary edge. [CubePlan](../CubePlan.lean) proves that
+two consecutive steps cannot both incur that cost. Doubling the
+routing radius therefore suffices. [CubeConditional](../CubeConditional.lean)
+and [CubePermutation](../CubePermutation.lean) give the exact conditional
+law and the coin permutation. [CubeProjection](../CubeProjection.lean)
+proves the degree-one property and the hybrid bound. [CubeLaw](../CubeLaw.lean)
+restores the fixed right factors by permuting the indicator coordinates.
+
+### Combining the estimates
+
+[CubeWord](../CubeWord.lean) retains three outputs in each block as
+side information. Conditional on them, Aᵢ is a right translate of the
+free letter AᵢBᵢ⁻¹, and the centre is a right translate of the closing
+letter. [CubeCore](../CubeCore.lean) applies the product-fibre comparison
+to this shorter word of length l+1. The result costs 2⁻ᵈ.
+
+[CubeGlue](../CubeGlue.lean) first replaces the auxiliary rows by
+independent uniform outputs conditional on the old variables, then
+replaces the chain outputs. [CubeSeed](../CubeSeed.lean) identifies
+the indexed generator with these two blocks. [CubeEstimate](../CubeEstimate.lean)
+bounds the total gap by (3(12l+1)+1)·2⁻ᵈ, including the empty pin by
+averaging. [CubeImage](../CubeImage.lean) certifies that the decoder
+uses only output projections, multiplication and inversion. Applying it
+gives z³. Conversely, constant seeds witness an intersection whenever
+the cubes agree.
