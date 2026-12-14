@@ -92,10 +92,54 @@ Among 2h + 4b free positions, two disjoint h-sets can be selected outside
 both supports. Assuming rank at least 2k on every such pair of blocks,
 rank-nullity gives bias at most p⁻ᵏ, where p is the field cardinality.
 
+## Simultaneous rank for the binary construction
+
+The [quartic section of the paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a264b4abd7968761f1dc5733597d0edbfdc3b6fb/papers/randomized-boolean-branching-programs/quartics.tex)
+uses two independent uniform words. The following results address the
+ordered binary tensor with h = 4k. All names below are in ProbeBounds.
+
+* [QuarticOnto](../QuarticOnto.lean) isolates a pivot outside both
+  coordinate blocks. Scaling a single ordered coefficient independently
+  sets one cross entry. The restricted map has rank at most that of the
+  ambient mixed difference.
+* [KernelSampling](../KernelSampling.lean) samples all linear maps from
+  a t-dimensional space and rejects non-injections. When the kernel has
+  dimension greater than t, at least half the maps into it are injective.
+  A non-injection together with a vector can be encoded by a nonzero
+  kernel witness and a perturbed map.
+* [KernelFourier](../KernelFourier.lean) expands the zero test in additive
+  characters. [KernelTail](../KernelTail.lean) compares the two averages.
+  At bias at most p⁻ʰᵗ and t ≤ h/2, a fixed restriction fails with
+  probability at most 4 / p^(ht/2).
+* [QuarticStrong](../QuarticStrong.lean) and [QuarticCount](../QuarticCount.lean)
+  take a union bound over at most choose(n,h)^4 p^(2h) restrictions.
+  Padding sparse supports to h positions provides an explicit encoding.
+* [PowerBias](../PowerBias.lean) and [QuarticPower](../QuarticPower.lean)
+  bound the bias by n^4 / p^q. The exponents are distinct and every
+  nonzero linear test produces a nonzero univariate polynomial.
+* [QuarticBudget](../QuarticBudget.lean) and [QuarticWindow](../QuarticWindow.lean)
+  choose t = 8l + 24 for the least l with n ≤ h p^l. This choice gives
+  an explicit sufficient range, with no attempt to optimize constants.
+* [QuarticModulus](../QuarticModulus.lean) proves irreducibility of
+  X^(2·3^j) + X^(3^j) + 1 over the binary field. [QuarticBinary](../QuarticBinary.lean)
+  uses the power basis in increasing degree. For c ≥ 4 and N ≥ 2c the
+  seed length q is the largest 2·3^j ≤ N/c, and n = N − 2q.
+* [QuarticEvaluator](../QuarticEvaluator.lean) proves that the four
+  polynomial evaluations compute the tensor form. For N < 2c the
+  evaluator returns zero.
+
+With D = 3c and L = floor(log₂ n) + 1, the sizes are h = 4k with
+256L ≤ h and 2D(8·64D + 24)h ≤ n. The lemma `Binary.first_size`
+gives an explicit sufficient length for the first size to belong to
+this range. `Binary.common_seed` gives one pair working at all sizes.
+`Binary.failure_length` bounds the probability of any rank failure by
+2/N. `Binary.simultaneous_trees` gives the same bound on the probability
+that any eligible pair of trees violates the correlation estimate,
+even when the trees are chosen after seeing both words.
+
 ## Remaining work
 
-For the quartic rank theorem, simultaneous mixed rank is a hypothesis.
-Its verification for the explicit family, the asymptotic parameter
-estimates and the reductions to randomized branching programs and safe
-deletion remain open here. The cubic result likewise assumes simultaneous
-mixed rank for the proposed tensors.
+The estimates here concern the binary two-tree problem. The explicit
+time–space reduction for randomized branching programs, its expected-time
+version, the ternary wiring for M2 and the safe-deletion reduction are
+still open here. The cubic result assumes simultaneous mixed rank.
