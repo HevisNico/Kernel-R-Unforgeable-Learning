@@ -1,16 +1,26 @@
 # Which parts of the training order can change a prediction?
 
-[Proof](theorem.md) · [Deletion and storage](deletion.md) · [Digits experiment](digits.md) · [Research guide](../../RESEARCH.md)
+[Related work](prior-work.md) · [Proof for real coefficients](real-histories.md) · [Restart counts](restarts.md) · [Sharpness](sharpness.md) · [Deletion and storage](deletion.md) · [Digits](digits.md)
 
 Consider two batches $\{a,b\}$ and $\{c,d\}$. Swapping $c$ and $d$ leaves every training step unchanged. Remove $a$ and close the gap. The next run sees either $\{b,c\},\{d\}$ or $\{b,d\},\{c\}$. Must a prediction change?
 
-**Main result, proposed for review.** For the networks below, fix one probe and one output class. For almost every common initialization, one **exact** final class probability separates all distinct finite sequences of normalized batches and learning rates. This includes repeated examples, changing batch sizes and multiple epochs. Order inside a batch remains invisible to mean reduction.
+**Result proposed for review.** For a fixed finite catalogue of distinct inputs and fixed labels, take one class and one evaluation input. For almost every common initialization, one **exact** final probability distinguishes all finite sequences of normalized empirical batches under a prescribed positive learning-rate schedule. Within-batch order stays invisible to mean reduction. The original [algebraic proof](theorem.md) and a [new argument for real coefficients](real-histories.md) reach this conclusion by different routes after a common reduction.
 
-- The catalogue is fixed and finite, with distinct input vectors and fixed labels.
-- The model is a fully connected network with at least one hidden layer, trainable weights and biases, softmax cross-entropy, and tanh, sigmoid, softplus, SiLU or exact GELU hidden activations.
-- SGD uses exact real arithmetic and no optimizer state. Positive rates and normalized batch frequencies are algebraic, including all rationals. A [one-pass argument](theorem.md#8-an-elementary-one-pass-variant) also covers any fixed positive real rate for a common nonincreasing batch-size sequence.
+The model is a fully connected network with at least one hidden layer, trainable weights and biases, softmax cross-entropy and tanh, sigmoid, softplus, SiLU or exact GELU hidden activations. All arithmetic in the theorems is real. The initialization law has a density on the full parameter space. The real-coefficient argument also covers the stated heavy-ball and lookahead updates at fixed schedules.
 
-The key proof step is to compare two initializations of a nearly constant hidden layer. A first-order term survives even when all hidden parameters train. Two opposite limits of the initial output bias encode a pair of cumulative quantities. Both increase weakly and their sum increases strictly by a known multiple of the learning rate. This determines the sequence of normalized updates. Analyticity then turns functional separation into an almost-everywhere statement.
+## When the rate can vary
+
+Count a fresh training run at a new initialization as one experiment. Compare the same two candidates across all experiments and observe the same scalar each time. For ordinary SGD with $d$ epochs and one positive rate per epoch, the following counts are sharp in the worst case as almost-everywhere guarantees.
+
+| Rate vectors included in the guarantee | Initializations needed |
+|---|---:|
+| A prescribed vector or a predeclared countable menu | 1 |
+| Any real vector, shared by both histories | $d+1$ |
+| Any real vector per candidate | $2d+1$ |
+
+For a single constant rate the counts are **1, 2 and 3**. The distinction is the order of quantifiers. A fixed rate can have its own exceptional null set. A uniform guarantee must work simultaneously for all the allowed rates. The [upper bounds](restarts.md) use a classical dimension argument. The [matching lower bounds](sharpness.md) use two hidden neurons, the same catalogue and one deletion. With fewer experiments an open set of initializations admits a collision. The example uses large batches and a single class label.
+
+The [literature comparison](prior-work.md) separates earlier scalar-network identification and finite-sampling results from the proposed contributions. The central steps to check are the first variation that distinguishes the examples in each batch, full rank in the history parameters, and the sharpness construction within actual SGD. The latter uses only post-deletion probabilities.
 
 ## Why this matters for deletion
 
@@ -33,6 +43,10 @@ Run from this directory with assertions enabled. Tested with Python 3.12.16, Num
 
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+python -B check_thresholds.py
+python -B check_real.py
+python -B check_many.py
+python -B check_deletion.py
 python -B check_discrete.py
 python -B check_limits.py
 python -B check_numerics.py
@@ -41,6 +55,10 @@ python -B digits.py
 
 | Check | What it covers | Recorded output |
 |---|---|---|
+| check_thresholds.py | Exact rational enclosures for the sign change and the two-rate determinant, standard library only | [thresholds.txt](thresholds.txt) |
+| check_real.py | Ordered zeros, momentum, a 12-coordinate Jacobian and reflected examples | [real.txt](real.txt) |
+| check_many.py | Simultaneous rate collisions for one to eight singleton steps | [many.txt](many.txt) |
+| check_deletion.py | Same-data construction for one, two and four epochs | [paired.txt](paired.txt) |
 | check_discrete.py | Rational marginal counts for 22,621 schedules and exhaustive small deletion profiles, standard library only | [discrete.txt](discrete.txt) |
 | check_limits.py | Independent 210-digit, three-class training runs for five activations, including a suppressed class with training examples | [limits.txt](limits.txt) |
 | check_numerics.py | Finite differences, direct counts for the information bounds, all 4,096 compact and pinned schedules on a small fixture | [numerics.txt](numerics.txt) |
@@ -48,4 +66,4 @@ python -B digits.py
 
 The limit check reports both the error against the asymptotic formula and the residual after retaining the exact initial feature shape at finite scale. SiLU has an inverse-scale correction and GELU has inverse powers of the scale. These computations check the derivation on examples. They cannot establish an almost-everywhere theorem.
 
-**Review status.** This is an informal proof with computational checks, pending independent review. There is no Lean formalization or claim of priority. ChatGPT (OpenAI) developed the argument, code and text for this contribution under Nicolas Breuillaud's direction. See the [project credits](../../RESEARCH.md#credits).
+**Review status.** These are informal proofs with computational checks, pending independent review. There is no Lean formalization or claim of priority. ChatGPT (OpenAI) developed the argument, code and text for this contribution under Nicolas Breuillaud's direction. See the [project credits](../../RESEARCH.md#credits).

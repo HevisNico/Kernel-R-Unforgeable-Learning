@@ -1,14 +1,14 @@
 # How much order must survive a deletion?
 
-[Overview](README.md) · [Neural theorem](theorem.md) · [Digits experiment](digits.md)
+[Overview](README.md) · [Neural theorem](real-histories.md) · [Digits experiment](digits.md)
 
 ## Two levels of order
 
 SGD with exact mean reduction sees a sequence of batches. Different orders **within** a batch give identical gradients at every step. An operation that removes a row and closes the gap can turn those invisible choices into different **sequences** of batches. For the networks and generic initializations of the theorem, every difference in the resulting normalized batch sequences changes one fixed exact probability.
 
-This gives an exact memory result for a particular replay policy. Fix a known catalogue, initialization, batch width $B$, positive algebraic learning rates and an epoch schedule. Each epoch uses each identifier once. The original ordered list of sets in each epoch is public. The order inside each original group is hidden and may vary independently between epochs and groups. There is no available shuffle seed, old output from a previous deletion or other information about that hidden order.
+This gives an exact memory result for a particular replay policy. Fix a known catalogue, initialization, batch width $B$, a prescribed schedule of positive real learning rates and an epoch schedule. Each epoch uses each identifier once. The original ordered list of sets in each epoch is public. The order inside each original group is hidden and may vary independently between epochs and groups. There is no available shuffle seed, old output from a previous deletion or other information about that hidden order.
 
-Remove the requested IDs in every epoch, preserve the relative order of survivors, and form fresh batches of width $B$ separately in each epoch, allowing a shorter last batch. Retrain from the common initialization. For a fixed request the rates and epoch lengths are known and independent of the hidden choices. The **profile** maps every allowed set of additional removals to its current or subsequent answer. Include the empty set to require reproduction of the current answer. The answer can be the sequence of batch sets or, by the theorem, just one exact class probability at a fixed probe.
+Remove the requested IDs in every epoch, preserve the relative order of survivors, and form fresh batches of width $B$ separately in each epoch, allowing a shorter last batch. Retrain from the common initialization. For a fixed request the rates and epoch lengths are known and independent of the hidden choices. The possible normalized histories form a finite family for each request, so the [one-initialization result](restarts.md) applies. The **profile** maps every allowed set of additional removals to its current or subsequent answer. Include the empty set to require reproduction of the current answer. The answer can be the sequence of batch sets or, by the theorem, just one exact class probability at a fixed probe.
 
 ## Exact count after arbitrary removals
 

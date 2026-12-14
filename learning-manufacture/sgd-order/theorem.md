@@ -2,6 +2,8 @@
 
 [Overview](README.md) · [Consequence for deletion](deletion.md) · [Finite precision](digits.md)
 
+This is the initial proof for algebraic frequencies and rates. A [second proof](real-histories.md) allows general real coefficients at the level of response functions. The [restart counts](restarts.md) explain the effect of uniform quantifiers over the learning rates.
+
 ## 1. Statement
 
 Fix a finite catalogue of **distinct input vectors** $x_1,\ldots,x_n$ in $\mathbb R^d$, each with a fixed class label $y_i$. Fix one probe $x_*$ and one class $r$ before drawing the initialization. The probe may be a training input. There are $K\ge 2$ classes.
@@ -157,5 +159,5 @@ where $t$ is its unique step and $\lambda=2(1+mc^2)\eta$. This is strictly incre
 
 - The quantifiers fix the catalogue and probe first. The proof uses a full-dimensional initialization density, including biases. Common deterministic zero biases are outside that sufficient condition.
 - For ReLU, an open set of initializations can keep the entire last hidden layer strictly inactive on every input and the probe. Two different examples of the same class then give identical one-step predictions. The analytic conclusion does not extend to every activation.
-- An unrestricted positive real rate chosen after observing the initialization lies outside the countable family. No extension to momentum, weight decay, batch normalization or dropout is assumed.
+- A real rate selected after seeing the initialization raises a [different quantifier](restarts.md). The separate [real-coefficient proof](real-histories.md) covers two momentum conventions. Neither argument addresses weight decay, batch normalization or dropout.
 - For infinitely many histories in a bounded score interval, a uniform positive separation is impossible. A finite-precision observation can identify far less. A proof of uniqueness supplies neither an efficient test nor evidence that a claimed run actually occurred.
