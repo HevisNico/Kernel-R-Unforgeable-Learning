@@ -79,6 +79,26 @@ variant makes no uniformity claim.
   fixed-width SAT. The M2 part of the rate argument is the linear
   $O(pm)$ recording size even for exponentially wide prefix lists.
 
+## Beyond the logarithmic factor in M2
+
+The [masked path argument](endpoint/README.md) improves the M2 hypothesis
+for arbitrarily small randomized 3-SAT exponents from
+$\omega(\log L/L)$ to $\omega(1/L)$. This says nothing about removing
+the logarithm for affine filters. It uses three specific features of the
+recording. A common direction hides the forced endpoints of the
+[earlier paths](parameter.md). Every cut outside a named row observes
+at most one bit in addition to the parity of the tuple. Finally, a
+short list of plausible rows can be expanded by copying bits of other
+tables without increasing the number of row slots.
+
+The parity decoder is an application of
+[Goldreich–Levin list decoding](https://www.dsteurer.org/complexity12/notes/listdecoding-hadamard).
+The proof uses the [positive-rate version of randomized ETH](https://arxiv.org/pdf/1206.1775)
+and gives the grouping and hash implementation directly. The rate
+statement concerns a uniform polynomial sampler. It does not extend
+the earlier deterministic P versus NP equivalence to every diverging
+factor over $1/L$.
+
 ## Time and memory
 
 The [earlier comparison](../reads/comparison.md) covers the block

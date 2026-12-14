@@ -16,6 +16,10 @@ the lesson count $L$. Every fixed $c/L$ advantage is attainable on
 large inputs. An advantage of $\Omega(L^{-1+\delta})$, for any fixed
 $0<\delta<1$, even just on unique repairs, would imply $\mathrm{RP}=\mathrm{NP}$.
 
+The [masked paths](advantage/endpoint/README.md) sharpen the exponential-rate
+consequence. Under randomized ETH no polynomial sampler can guarantee
+$\omega(1/L)$ advantage, even on unique repairs.
+
 The [adaptive read bound](reads/README.md) first treats success above
 $2/3$. The [extension](advantage/extensions.md) gives, for each fixed
 $\epsilon>0$, a family on which success $1/2+\epsilon$ in linear reads

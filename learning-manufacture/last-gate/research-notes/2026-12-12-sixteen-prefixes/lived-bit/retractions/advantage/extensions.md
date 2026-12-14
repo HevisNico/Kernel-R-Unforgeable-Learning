@@ -6,6 +6,10 @@ once. The third uses the same labels in the adaptive read model.
 
 ## 1. How small an advantage would affect the exponential rate of SAT?
 
+The [masked path argument](endpoint/README.md) now gives the randomized
+conclusion already at $\omega(1/L)$. The following proof uses only the
+odd cycle and also covers deterministic explicit distributions.
+
 Suppose a polynomial sampler on unique repairs has success at least
 $1/2+g(L)$ with $g(L)L/\log L\to\infty$. Then **for every fixed
 $\epsilon>0$**, randomized 3-SAT can be solved in time

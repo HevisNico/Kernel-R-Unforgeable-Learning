@@ -17,7 +17,7 @@ algorithms have a time bound even off promise.
 | $c/L$, any fixed $c>0$ | Achievable in polynomial time on **all** inputs with a conflict. The polynomial depends on $c$. |
 | $\Omega(L^{-1+\delta})$, any fixed $0<\delta<1$ | A polynomial sampler, even just on **unique repairs**, exists iff $\mathrm{RP}=\mathrm{NP}$. |
 | Same power improvement, explicit distribution on **all** inputs | A deterministic polynomial construction exists iff $\mathrm P=\mathrm{NP}$. |
-| $\omega(\log L/L)$, even just on **unique repairs** | A polynomial sampler gives randomized algorithms for 3-SAT with arbitrarily small positive exponential rate in the number of variables. |
+| $\omega(1/L)$, even just on **unique repairs** | A polynomial sampler gives randomized algorithms for 3-SAT with arbitrarily small positive exponential rate in the number of variables. |
 
 The last three implications already hold when each old writer except the
 last is a pair and blocked conflicts form disjoint pairs of size-two
@@ -25,13 +25,16 @@ lessons. The lower bound hypotheses concern a worst-case guarantee over
 recordings, with probability taken over the sampler's coins. One repair
 means one writer set, regardless of the number of orders realizing it.
 
-The [extensions](extensions.md) give the exponential-rate argument,
+The [masked path argument](endpoint/README.md) proves the last row,
+including $\log L/L$. The [earlier extensions](extensions.md) give the
+weaker exponential-rate bound directly from the odd cycle,
 a single **nonadaptive** batch of calls for the randomized polynomial
 reduction, and a [read lower bound](../reads/README.md) at every fixed
 success level above $1/2$. See the [literature comparison](comparison.md).
 
-This leaves open, for example, advantage $\log L/L$ in polynomial time.
-There is no separation of complexity classes here.
+The inverse-linear conclusion relies on randomized ETH. An
+unconditional exclusion of larger gains remains open. There is no
+separation of complexity classes here.
 
 ## 1. Getting a small advantage for free
 
