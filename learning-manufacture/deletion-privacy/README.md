@@ -1,6 +1,8 @@
 # What can later releases add after a deletion?
 
-[Finite characterization](proof.md) · [Sharp estimates](bounds.md) · [Model application and experiments](models.md) · [Research guide](../../RESEARCH.md)
+**Author** — Nicolas Breuillaud
+
+[Finite characterization](proof.md) · [Sharp estimates](bounds.md) · [Model application and experiments](models.md) · [Changing contributions](trainable/README.md) · [Research guide](../../RESEARCH.md)
 
 Suppose a classifier is refitted after each of 31 removals. Each refit can have exactly the right distribution on the remaining data. What privacy protection do the **32 releases together** give a person who stays? Once a person leaves, can later publications add evidence about their contribution to someone who has already seen earlier versions?
 
@@ -44,11 +46,17 @@ We tested utility on public Digits images with a small frozen attention encoder.
 
 All entries refer to downstream digit recognition. The encoder trained publicly on digits already attained 96.32% with its public head. The weaker rotation control illustrates the dependence on pretraining. See [the full protocol](models.md#4-numerical-study) for the comparison, budgets and caveats.
 
-The number of encoder parameters does not enter the privacy proof. The dimension of its clipped output affects utility and memory. No large language model was tested. The argument does not cover end-to-end retraining of the encoder, privacy of its own pretraining corpus, hiding membership or certification of physical erasure.
+The number of encoder parameters does not enter the privacy proof. The dimension of its clipped output affects utility and memory. No large language model was tested. The frozen-model argument does not cover end-to-end retraining of the encoder, privacy of its own pretraining corpus, hiding membership or certification of physical erasure.
+
+## What changes when the encoder also trains?
+
+The [extension to trainable models](trainable/README.md) treats each user's contribution as a common reference plus a bounded change at every optimizer step. With $H$ steps in each of $T$ refits, a relative bound of order $\log T/\sqrt{TH}$ marks a transition in the worst-case joint cost of releasing the noisy queries. The [limit theorem](trainable/frontier.md) characterizes the simultaneous leading constants for all three prices at this scale. The [finite examples](trainable/finite.md) show how a scalar sensitivity calculation can underestimate the cost of vector gradients even after optimizing the covariance.
+
+The extension includes a separate all-layer attention experiment. Its proof and calibration differ from those of the frozen classifier. The information ceilings for the frozen case do not transfer to that experiment.
 
 ## Reproduce
 
-Run from this directory with assertions enabled. Tested offline with Python 3.12.16, NumPy 2.3.5 and scikit-learn 1.8.0. The Gaussian guarantees concern exact arithmetic and private randomness. The seeded numerical study is for reproducibility only.
+The [all-layer study](trainable/README.md#reproduction) has its own reproduction instructions. For the fixed-contribution results, run from this directory with assertions enabled. Tested offline with Python 3.12.16, NumPy 2.3.5 and scikit-learn 1.8.0. The Gaussian guarantees concern exact arithmetic and private randomness. The seeded numerical study is for reproducibility only.
 
 ~~~sh
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
@@ -72,6 +80,14 @@ python -B check_digits.py
 - [Fichtenberger, Henzinger and Upadhyay](https://arxiv.org/abs/2202.11205) supply the square-root counting construction and its leading constant. [Denisov et al.](https://proceedings.neurips.cc/paper_files/paper/2022/hash/271ec4d1a9ff5e6b81a6e21d38b1ba96-Abstract-Conference.html) study adaptive Gaussian matrix mechanisms. [Bun and Steinke](https://arxiv.org/abs/1605.02065) give the zCDP calculus.
 - [Nikolov and Tang](https://doi.org/10.4230/LIPIcs.ITCS.2024.85) develop Gaussian optimality for unbiased mean estimation. Our lower bound keeps track of the time at which likelihood-ratio increments become observable. [Wang](https://proceedings.mlr.press/r16/wang18b.html) studies private linear regression and sufficient-statistic perturbation.
 
-The contribution proposed for review is the finite characterization with public auxiliary messages and the uniform tradeoff between survivor and conditional post-removal costs. The literature comparison is targeted and does not establish priority.
+The proposed results include the finite characterization with public auxiliary messages, the uniform tradeoff for fixed contributions and the [limit region for changing contributions](trainable/frontier.md). The literature comparison is targeted and does not establish priority.
 
-**Review status.** Informal proofs with exact arithmetic checks and numerical experiments, awaiting independent review. No Lean formalization is claimed. ChatGPT (OpenAI) developed the arguments, code and text under Nicolas Breuillaud's direction. See the [project credits](../../RESEARCH.md#credits).
+## Contributions
+
+**Project-wide AI declaration**
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+**Contribution to this study**
+
+ChatGPT (OpenAI) developed the mathematical arguments, implemented the experiments and drafted the text under the author's direction. The proofs in the deletion privacy study are informal and have not been checked in Lean.

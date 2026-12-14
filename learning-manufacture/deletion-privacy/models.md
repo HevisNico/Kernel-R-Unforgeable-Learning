@@ -1,5 +1,7 @@
 # From deletion of a row to privacy of its contents
 
+**Author** — Nicolas Breuillaud
+
 [Overview](README.md) · [Accounting proof](proof.md) · [Digits study](check_digits.py) · [Exact certificate](certificate.txt)
 
 ## 1. What is protected?
@@ -35,6 +37,8 @@ $$
 Indeed the two self terms for each record are $\|f\|^4+\|f\|^2\le2$. For equal labels the quadratic is maximized at $a=-1/2$. For distinct labels the upper bound is 4. We take $\Delta=3/\sqrt2$ for the complete feature-label pair.
 
 The privacy bound is independent of the number of encoder parameters. The statistic still requires $d^2+dK_{\rm classes}$ coordinates and its utility depends on feature dimension and quality. A public projection fixed independently of the records can reduce $d$ before clipping. A frozen language encoder followed by this particular classifier is mathematically covered. Updating the encoder on protected data, fine-tuning a generative language model or publishing its hidden states is outside this argument.
+
+A [separate analysis](trainable/README.md) covers a modified optimizer that updates the encoder using bounded changes to per-record gradients.
 
 ## 3. Converting the guarantee to bits
 
@@ -102,3 +106,13 @@ The first three numerical columns show rounded values. The last two columns give
 See the [full output](digits.txt). The public-only digit model achieved **96.32%**, already above all private-role fits. On this task the experiments do not establish any utility gain from processing additional data. The square-root baseline is better under the joint-only requirement. The shared component helps here under the second requirement. The much weaker rotation results limit extrapolation to new tasks.
 
 The numerical seeds are public for reproducibility. The guarantees assume ideal Gaussian draws with private randomness and exact arithmetic. Neither the seeded simulation nor the floating-point routines constitute a deployable privacy mechanism.
+
+## Contributions
+
+**Project-wide AI declaration**
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+**Contribution to this study**
+
+ChatGPT (OpenAI) developed the mathematical arguments, implemented the experiments and drafted the text under the author's direction. The proofs in the deletion privacy study are informal and have not been checked in Lean.

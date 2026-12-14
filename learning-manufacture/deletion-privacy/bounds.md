@@ -1,5 +1,7 @@
 # How the tradeoff grows with the number of releases
 
+**Author** — Nicolas Breuillaud
+
 [Model and finite characterization](proof.md) · [Computational checks](frontier.py) · [Recorded output](bounds.txt)
 
 Throughout, $\log$ is natural. $A$ caps the order-two divergence for someone who stays, divided by the squared change to their scalar contribution. $B_T(A)$ is the least possible additional price for all releases following a removal, conditional on the complete public prefix. The estimator has variance at most one at each of $T$ times.
@@ -128,3 +130,13 @@ $$
 $$
 
 The last function of $z$ is decreasing for $p\ge1$. Thus $A\ge p+[\sqrt{1+B/p}-\sqrt B]_+^2$. This right side is increasing in $p\ge1$. Where the bracket is positive its derivative is $1-(B/p^2)(1-\sqrt{B/(1+B/p)})\ge 1-B/(p(p+B))$. Set $p=1$ and rearrange to get the claimed lower bound. A bivariate Gaussian with unit variances and correlation $2/A-1$ attains it.
+
+## Contributions
+
+**Project-wide AI declaration**
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+**Contribution to this study**
+
+ChatGPT (OpenAI) developed the mathematical arguments, implemented the experiments and drafted the text under the author's direction. The proofs in the deletion privacy study are informal and have not been checked in Lean.

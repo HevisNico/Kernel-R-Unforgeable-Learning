@@ -34,7 +34,8 @@ def backward_norm(grad, z, scale):
     return scale*(grad-grad.mean(-1, keepdims=True)-z*(z*grad).mean(-1, keepdims=True))
 
 
-def forward(w, images, targets=None):
+def forward(w, images, targets=None, *, per_example=False):
+    """Return features or (mean loss, gradients), optionally one gradient per row."""
     batch = len(images)
     patches = images.reshape(batch, 8, 8)
     tokens = patches @ w["patch"]+w["position"]
@@ -54,14 +55,18 @@ def forward(w, images, targets=None):
         return embedding/np.maximum(np.linalg.norm(embedding, axis=1, keepdims=True), 1.0)
 
     def outer(x, y):
+        if per_example:
+            if x.ndim == 2:
+                return x[:, :, None]*y[:, None, :]
+            return x.swapaxes(-1, -2) @ y
         return x.reshape(-1, x.shape[-1]).T @ y.reshape(-1, y.shape[-1])
 
     probs = softmax(embedding @ w["classifier"])
     loss = -np.log(probs[np.arange(batch), targets]).mean()
-    dy = (probs-np.eye(probs.shape[-1])[targets])/batch
-    g = {"classifier": embedding.T @ dy}
+    dy = (probs-np.eye(probs.shape[-1])[targets])/(1 if per_example else batch)
+    g = {"classifier": outer(embedding, dy)}
     dp = (dy @ w["classifier"].T)*(1-embedding**2)
-    g["pool"] = flat.T @ dp
+    g["pool"] = outer(flat, dp)
     dz = (dp @ w["pool"].T).reshape(tokens.shape)
     g["down"] = outer(h, dz)
     dh = (dz @ w["down"].T)*(1-h**2)
@@ -78,7 +83,7 @@ def forward(w, images, targets=None):
     g["qkv"] = outer(u, joint)
     dt = db+backward_norm(joint @ w["qkv"].T, u, su)
     g["patch"] = outer(patches, dt)
-    g["position"] = dt.sum(axis=0)
+    g["position"] = dt if per_example else dt.sum(axis=0)
     return loss, g
 
 
@@ -97,8 +102,8 @@ def check_gradient(w, x, y):
     return worst
 
 
-def fit(x, y, seed, epochs=36, classes=10):
-    w = initialize(seed, classes=classes)
+def fit(x, y, seed, epochs=36, classes=10, *, width=24, features=24):
+    w = initialize(seed, width=width, features=features, classes=classes)
     discrepancy = check_gradient(w, x[:11], y[:11])
     rng = np.random.default_rng(seed+1)
     m, v = ({name: np.zeros_like(w[name]) for name in w} for _ in range(2))

@@ -1,5 +1,7 @@
 # Two privacy costs for a deletion chain
 
+**Author** — Nicolas Breuillaud
+
 [Overview](README.md) · [Sharp estimates](bounds.md) · [Frozen models](models.md) · [Numerical checks](frontier.py)
 
 ## 1. Setting and definitions
@@ -125,3 +127,13 @@ $$
 If the target always stays, replace $J$ by $R$. For the subsequent transcript given a common complete prefix just after a removal decision, replace $J$ by $B$. The same proof starts at that prefix. One cannot infer the survivor guarantee by conditioning on the event that an adaptively chosen path happened to retain a particular person. Likewise conditioning on a coarsened prefix may change the additional cost. These distinctions apply also to any data-independent causal invertible representation of the messages.
 
 A variable stopping rule up to $T$ is covered by padding and ignoring later replies. The bounds concern public messages. Private randomness, intermediate states and unnoised statistics are outside the observation model. For a fixed, predeclared sequence of active sets, each Gaussian release has exactly the single-run marginal law at variance $\sigma^2$. Under adaptive selection we claim the transcript bound, not independence of the current noise from the selected active set.
+
+## Contributions
+
+**Project-wide AI declaration**
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+**Contribution to this study**
+
+ChatGPT (OpenAI) developed the mathematical arguments, implemented the experiments and drafted the text under the author's direction. The proofs in the deletion privacy study are informal and have not been checked in Lean.
