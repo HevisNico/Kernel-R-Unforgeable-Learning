@@ -1,12 +1,12 @@
 # Which parts of the training order can change a prediction?
 
-[Related work](prior-work.md) · [Proof for real coefficients](real-histories.md) · [Restart counts](restarts.md) · [Sharpness](sharpness.md) · [Deletion and storage](deletion.md) · [Digits](digits.md)
+[Related work](prior-work.md) · [Proof for real coefficients](real-histories.md) · [Restart counts](restarts.md) · [Sharpness](sharpness.md) · [Deletion and storage](deletion.md) · [Finite precision](precision/README.md) · [Digits](digits.md)
 
 Consider two batches $\{a,b\}$ and $\{c,d\}$. Swapping $c$ and $d$ leaves every training step unchanged. Remove $a$ and close the gap. The next run sees either $\{b,c\},\{d\}$ or $\{b,d\},\{c\}$. Must a prediction change?
 
 **Result proposed for review.** For a fixed finite catalogue of distinct inputs and fixed labels, take one class and one evaluation input. For almost every common initialization, one **exact** final probability distinguishes all finite sequences of normalized empirical batches under a prescribed positive learning-rate schedule. Within-batch order stays invisible to mean reduction. The original [algebraic proof](theorem.md) and a [new argument for real coefficients](real-histories.md) reach this conclusion by different routes after a common reduction.
 
-The model is a fully connected network with at least one hidden layer, trainable weights and biases, softmax cross-entropy and tanh, sigmoid, softplus, SiLU or exact GELU hidden activations. All arithmetic in the theorems is real. The initialization law has a density on the full parameter space. The real-coefficient argument also covers the stated heavy-ball and lookahead updates at fixed schedules.
+The model is a fully connected network with at least one hidden layer, trainable weights and biases, softmax cross-entropy and tanh, sigmoid, softplus, SiLU or exact GELU hidden activations. The hidden-layer results use real arithmetic. The initialization law has a density on the full parameter space. The real-coefficient argument also covers the stated heavy-ball and lookahead updates at fixed schedules.
 
 ## When the rate can vary
 
@@ -26,7 +26,13 @@ The [literature comparison](prior-work.md) separates earlier scalar-network iden
 
 An exact model can identify the sequence of batches while still losing the order required for a later deletion. With $m$ full batches of width $B$ in a single pass, there are exactly $B^{m-1}$ different profiles for answering every possible single deletion under compaction. All share the original trajectory. The [general count](deletion.md) gives the memory required for successive removals and multiple epochs. Keeping survivors in their original batches requires zero additional bits of internal order and defines a different replay policy.
 
-On [Digits](digits.md), four independent choices among eight possible first rows in the last epoch gave 12 bits of hidden variation. Across five seeds, the 261 rounded class scores carried 7.348 bits on average after a specified removal. The 261 top classes carried only 0.340 bits. A single rounded score on a uniformly chosen public test image carried 0.339 bits on average. These are conditional measurements on a small network and a specified distribution. The theorem gives no finite-precision separation guarantee.
+On [Digits](digits.md), four independent choices among eight possible first rows in the last epoch gave 12 bits of hidden variation. Across five seeds, the 261 rounded class scores carried 7.348 bits on average after a specified removal. The 261 top classes carried only 0.340 bits. A single rounded score on a uniformly chosen public test image carried 0.339 bits on average. These are conditional measurements on a small network and a specified distribution. The exact hidden-layer theorem gives no finite-precision separation guarantee.
+
+## How many bits does one prediction need?
+
+A [separate finite-precision construction](precision/README.md) gives a sharp answer for **one-parameter logistic regression**. The same catalogue admits $2^n$ orders with identical original training trajectories. One specified deletion and regrouping into pairs make them distinguishable with one rounded probability. For $k=\lceil\log_2(256n)\rceil$, adding $m$ fixed final pairs, $0\le m\le k-2$, gives an exact threshold of $n+k-m$ bits on a uniform floor grid. Each extra pair saves one bit down to $n+2$. With one bit less, even adaptive restarts in $[-1,1]$ leave a fixed pair of orders indistinguishable in every group of eight sharing the same last $n-3$ choices.
+
+The [proof](precision/proof.md) covers bounded errors after each update and distinguishes internal state precision from observation precision. This is a designed family with $n\ge4$. The [two checks](precision/README.md#reproduce) include integer enclosures through $n=12$ and numerical enumeration through $n=20$.
 
 ## Scope and related work
 
