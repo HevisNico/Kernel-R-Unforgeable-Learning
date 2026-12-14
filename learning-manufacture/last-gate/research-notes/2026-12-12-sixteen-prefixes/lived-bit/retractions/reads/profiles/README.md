@@ -58,7 +58,10 @@ bijection of the input chosen after the hard quadratic is fixed.
 Both locality degrees must be bounded. The new coordinates can make
 a running sum predictable even when its original visit sets have
 large prediction error. The proof uses a stronger simultaneous rank
-condition and accounts for the additional visits.
+condition and accounts for the additional visits. Conversely, for
+every prescribed degree bound, a [modular address program](modulus.md)
+has linear influence and linear mean certificate size in every
+allowed representation. The modulus is chosen after the degree.
 
 **Large alphabet.** For an explicit Boolean predicate of a Cauchy
 quadratic form over a prime field of size $p\ge n^2$, the
@@ -253,6 +256,7 @@ Run in this directory with Python 3.10+ and assertions enabled.
 python3 -B check_profiles.py
 python3 -B check_local.py
 python3 -B check_coordinates.py
+python3 -B check_modulus.py
 ~~~
 
 The tests enumerate small trit inputs, lists and colourings, verify
@@ -263,7 +267,9 @@ compulsory probes and forbidden addresses. Their [output](local.txt)
 uses small examples. The [coordinate checks](check_coordinates.py)
 test local bijections, the entropy loss from revealing pairs and
 quadratic phases on the resulting restrictions. See the
-[coordinate output](coordinates.txt). These checks do not prove
+[coordinate output](coordinates.txt). The [modulus checks](check_modulus.py)
+test residue counts, essential variables and conditional coverage
+on [finite examples](modulus.txt). These checks do not prove
 the asymptotic bounds. See the [literature comparison](cauchy.md) for
 the scope of the claims.
 
