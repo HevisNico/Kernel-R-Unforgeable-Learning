@@ -141,6 +141,9 @@ The argument here uses quadratic forms. Substituting
 [cubics and the two-tree estimate](../reads/cubic/README.md#5-safe-deletion)
 strengthens the factor over a scan to
 $\log(L/B)/\log\log(L/B)$ on a separate sequence of templates.
+The [quartic construction](../reads/quartic/README.md#5-safe-deletion)
+gives a factor of $\log(L/B)$ with the same freedom to choose and
+repeat reads.
 
 For **each fixed** $0<\epsilon<1/2$ there is a sequence of unique-repair
 templates in the [adaptive read model](../reads/README.md) such that

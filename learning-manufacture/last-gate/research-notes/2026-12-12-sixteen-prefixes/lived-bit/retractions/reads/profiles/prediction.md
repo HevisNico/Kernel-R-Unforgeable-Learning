@@ -485,7 +485,9 @@ the two selected lists. This comparison makes no claim of priority.
 The visit sets depend on the implementation and the cuts. A program
 may route many later probes using a running sum of earlier values.
 There is no general small-influence hypothesis in the adaptive model.
-The unrestricted logarithmic trit bound and P versus NP remain open.
+For this quadratic, the unrestricted logarithmic bound remains
+open. A [quartic construction](../quartic/README.md) gives that
+order for a different trit problem. P versus NP remains open.
 
 [Finite checks](check_local.py) · [Output](local.txt)
 

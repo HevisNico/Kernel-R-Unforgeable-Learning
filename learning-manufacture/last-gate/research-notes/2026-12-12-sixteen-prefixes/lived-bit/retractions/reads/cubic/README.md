@@ -30,6 +30,10 @@ are different constructions. The lower bound concerns time with
 sublinear space. It gives no superpolynomial time bound or
 separation between P and NP.
 
+For a different explicit function, the [quartic construction](../quartic/README.md)
+gives $\Omega(N\log(N/S))$ in this model by taking two differences
+on variable sets of positions.
+
 ## 1. Statement in data coordinates
 
 Use $n$ independent uniform symbols over $\mathbb F_p$, $p=2$ or
@@ -314,9 +318,8 @@ $1/2+1/(2\cdot3^e)+o(1)$, a contradiction.
   [quadratic construction](../quadratic.md).
 
 This targeted comparison makes no claim of bibliographic priority.
-The proof is intended for independent review. It does not settle
-the full logarithmic factor for unrestricted bit probes, nor does
-it apply to every previously studied quadratic function.
+The proof is intended for independent review. The full logarithmic
+factor for this particular cubic remains unresolved.
 
 Run the [finite checks](check_cubic.py) in this directory with
 Python 3.10 or later and assertions enabled.

@@ -6,21 +6,21 @@
 
 There are [valid recordings](../../safe-deletion/README.md) with a **unique repair** on which choosing even one safe blocked lesson takes superlinear reads if the algorithm has sublinear working memory. It may read any lesson at each step, revisit it later, and use randomness. All supports are explicit. The claim concerns a time–space tradeoff. It leaves P versus NP open.
 
-**General adaptive programs.** A [cubic construction](cubic/README.md)
-gives the following stronger bound on a separate sequence of
-templates, for $1\le S=o(L)$ and any fixed positive advantage
-over $2/3$.
+**General adaptive programs.** A [quartic construction](quartic/README.md)
+gives the following bound on a separate sequence of templates for
+$1\le S=o(L)$ and any fixed positive advantage over $2/3$.
 
 $$
- T=\Omega\left(L\frac{\log(L/S)}{\log\log(L/S)}\right).
+ T=\Omega\left(L\log(L/S)\right).
 $$
 
-It applies to arbitrary randomized read schedules. The
-[odd-cycle version](cubic/README.md#5-safe-deletion) gives this
-order above $1/2$ on a family depending on the advantage. The
-same proof also gives an explicit Boolean decision problem with
-one bit per probe and a single final output. It requires no
-hypothesis on query counts or stability.
+The [odd-cycle version](quartic/README.md#5-safe-deletion) gives
+this order above $1/2$ on a family depending on the advantage.
+The same proof gives a [uniform Boolean problem](quartic/forms.md#3-an-explicit-boolean-problem)
+with one bit per probe and a single final output. Neither result
+requires a hypothesis on query counts or stability. The
+[earlier cubic argument](cubic/README.md) gives a factor of
+$\log(L/S)/\log\log(L/S)$ over a scan on different templates.
 
 The [two-colour partition](profiles/colouring.md) gives an additional
 [logarithmic bound](profiles/README.md) when $D$, the average retained
@@ -115,12 +115,15 @@ Run from this directory with Python 3.10+ and assertions enabled.
 python3 -B check_reads.py
 python3 -B check_partition.py
 (cd cubic && python3 -B check_cubic.py)
+(cd quartic && python3 -B check_quartic.py)
 ~~~
 
 [Recorded output](results.txt) covers all assignments to four small templates. The first script calls the repository Recording validator. It uses only exact-cover propagation on the physical ports for the three switch cases and the no-switch case. It fails on an unresolved case. It checks every blocked index against the unique cover and compares the varying supports across words. The second script checks the disjoint decomposition and prediction identity on an adaptive example and enumerates a small matrix distribution by exact convolution.
 
 The [cubic checks](cubic/results.txt) include the two-tree estimate
 on a small example and a physical M2 test for a cubic monomial.
+The [quartic checks](quartic/results.txt) test four translated words,
+two ways of selecting blocks and all 81 inputs to a four-trit circuit.
 
 ## AI disclosure and verification
 
