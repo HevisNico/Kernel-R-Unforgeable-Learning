@@ -18,6 +18,23 @@ The companion paper is [`../quadratic-tests`](../quadratic-tests). The local lem
 gadgets are checked in Lean (`learning-manufacture/lean/`, see Section 11.3 of the paper). The
 host-level arguments are on paper.
 
+## Version notes
+
+This paper supersedes the [earlier draft](../../PAPER.md). It corrects two points.
+
+- **Proposition P (§7.2).** For $A_5$, the corrected constant is
+  $c_2 = 1/(1.5 \cdot 92^2) \approx 7.876 \times 10^{-5}$.
+  With high probability over a random simple 4-regular host, at most a fraction
+  $e^{-c_2 n/2}$ of inputs have a collision or quasi-collision partner.
+- **Two worlds (§8.4).** The two assignments agree on every visible output.
+  Their root outputs are the identity and the cycle $(0\,4\,2)$ in the paper’s convention.
+  These give bit values 0 and 1, respectively. Distinct root outputs alone would
+  leave open whether the bit changes.
+
+Theorem A gives AC⁰[p] bounds for exact image membership (§6) and average-case inversion (§7.4).
+The remark at the end of §8.4 summarises a separate bound for predicting an erased bit.
+For its proof, see [HOST-MAP.md](../../learning-manufacture/last-gate/HOST-MAP.md), §3.6, Theorem E2⁺.
+
 ## Related research notes
 
 [Sixteen prefixes and one safe deletion](../../learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/README.md)
