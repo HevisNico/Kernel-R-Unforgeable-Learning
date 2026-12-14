@@ -51,6 +51,16 @@ chooses disjoint 8b-sets inside any 16b or more free positions. Under
 `Cubic.Strong C b`, their mixed map has rank at least 4b, which yields
 bias at most p⁻²ᵇ for every nontrivial character.
 
+## Quartic exceptional tuples
+
+[ProbeExceptional](../ProbeExceptional.lean) proves the exceptional contribution
+in [the four-translation estimate](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/box.md).
+For four independent uniform b-sets, either pair coinciding or the two
+symmetric differences agreeing has probability at most 3 / choose(n,b).
+The proof encodes each exceptional tuple by one of three tags and three
+panels. This step does not use a bias assumption. The full quartic
+correlation estimate and its time–space consequence remain open here.
+
 ## Remaining work
 
 The simultaneous rank condition is a hypothesis. The small-bias tensor
