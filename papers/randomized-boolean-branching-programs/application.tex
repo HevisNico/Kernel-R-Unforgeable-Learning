@@ -1,0 +1,81 @@
+\newpage
+\section{Linear-size circuits and safe deletion}\label{sec:application}
+The Boolean evaluation formula uses arithmetic over a growing extension field. For the application to physical supports we need a circuit of linear size over a fixed field. The next construction is nonuniform. The entire circuit can be disclosed to the program before drawing its input.
+
+\subsection{Fixing a good tensor of linear circuit size}
+\begin{proposition}\label{prop:linear}
+For \(p=2,3\) and every sufficiently large power of four \(n\), there is a good \(C\) for which \(f_C\) has a circuit with \(O(n)\) gates and wires over \(\F_p\).
+\end{proposition}
+\begin{proof}
+We first give the elementary encoder used in the \kref{}~\cite{kernel}, in the tradition of linear-time codes~\cite{spielman}. Write \(\delta=10^{-8}\). Construct a linear map \(E_n\) into \(2n\) symbols whose output has relative weight at least \(\delta\) on every nonzero word. Start with \(E_1(x)=(x,x)\) and use
+\[
+ E_n(x)=(x,G E_{n/4}(Bx)).
+\]
+Here \(B\) has \(n/4\) rows. In each column throw eight unit entries into uniform rows independently with replacement and add multiplicities in the field. The probability that some \(s\) columns, \(1\le s\le2\delta n\), hit fewer than \(6s\) distinct rows is at most
+\[
+ \sum_s\binom ns\binom{n/4}{6s}(24s/n)^{8s}
+ \ \le\ \sum_s(e^7 24^2 s/n)^s<1 .
+\]
+Indeed \(e^7 24^2(2\delta)<0.013\). With a successful \(B\), at least \(4s\) rows are hit exactly once, so no light nonzero input is killed.
+
+Each of the \(n\) rows of \(G\) samples \(\lceil4/\delta\rceil\) of the \(n/2\) columns independently with replacement, with independent uniform scalar coefficients. On a fixed word of relative weight at least \(\delta\), the probability to miss the support is at most \(e^{-4}\). Conditional on hitting it the inner product is uniform. Thus a row is zero with probability at most \(a_2=0.51\) or \(a_3=0.35\), respectively. A union bound over words and exceptional rows is at most
+\[
+ p^{n/2}\exp\!\big(n H_{\rm nat}(2\delta)\big)\,a_p^{(1-2\delta)n}<1
+\]
+where \(H_{\rm nat}\) denotes binary entropy in natural units. The exponent divided by \(n\) is negative for both fields. A heavy input has enough weight in the systematic half. For a light nonzero word use the induction hypothesis after \(B\), followed by \(G\). The recursion costs \(O(n)\) wires, with a large absolute constant.
+
+Let \(g_i^\top\) be the rows of \(E_n\). Independently sample \(M_0=\lceil32n\ln(p)/\delta^4\rceil\) terms, each with four independent uniform row addresses and a uniform scalar \(c_\nu\), and set
+\[
+ C=\sum_{\nu=1}^{M_0} c_\nu\,
+ g_{i_\nu}\otimes g_{j_\nu}\otimes g_{s_\nu}\otimes g_{t_\nu}.
+\]
+
+\newpage
+For any nonzero test tensor, contraction in one index with a random encoder row leaves a nonzero tensor with probability at least \(\delta\), by examining one nonzero fibre. Repeat this argument four times. Averaging the scalar kills the character on a nonzero contraction, so the bias is at most
+\[
+ (1-\delta^4)^{M_0}\le p^{-32n}.
+\]
+Fix a good choice by Lemma~\ref{lem:rank}. Compute \(E_n x\) once, multiply the prescribed quadruples, scale and sum. All products have constant fan-in and the total cost is linear.
+\end{proof}
+
+\subsection{The physical problem}
+In the free-order M2 model of Kernel R~\cite{kernel}, a lesson has a distinct nonempty support of at most three ports. Each port occurs in at most three lessons. A lesson writes its support if every port in it is empty, and otherwise stalls. A recording lists lessons in a reference order that fills all ports, ending with a singleton writer. The other lessons that wrote are the old writers. The lessons that stalled are called blocked.
+
+Remove the singleton and start again from empty with the remaining lessons in arbitrary order. A repair is an exact cover of the ports by their supports. Indeed, the writers of any successful run give such a cover, and a cover can be played first. A blocked index is safe to delete if some repair omits it. We consider instances with a unique repair and a pair of overlapping blocked lessons. A uniformly chosen member of that pair is safe with probability at least \(1/2\).
+
+\begin{corollary}[Safe deletion]\label{cor:m2}
+For every fixed \(0<\eps<1/2\) there is a sequence of public templates and input distributions with the above properties. With \(L_0\) lessons including the lost writer and \(1\le S=o(L_0)\), average success at least \(1/2+\eps\) in returning any safe blocked index requires
+\[
+ T=\Omega_\eps\big(L_0\log(L_0/S)\big)
+\]
+adaptive support probes. A probe returns one whole lesson support. The space budget is in bits. No repair is supplied.
+\end{corollary}
+
+\begin{proof}
+Choose a fixed integer \(e\ge1\) such that \(1/(2\cdot3^e)<\eps/2\). On \(e\) independent uniform ternary words \(X_1,\ldots,X_e\) of length \(n\), evaluate the fixed circuit from Proposition~\ref{prop:linear}. Write \(Y\) for the vector of their values. Identify \(\F_3^e\) with the edge indices of a cycle of length \(P=3^e=2H+1\) by base-three digits. We give the odd-cycle reduction of~\cite{kernel} to specify the cost of all available answers.
+
+For each edge \(i\) make a Boolean system \(F_i\) feasible precisely when \(Y=i\), with a unique assignment then. Use integer equations \(a+b=c\) on bits with a unit \(1\) and zero forced by \(1+0=1\). Each trit has three indicator rails. For an input trit \(\xi\), the equations \(z_{a+\xi}+0=c_a\) with indices modulo three and \((c_0,c_1,c_2)=(1,0,0)\) select its rail. A two-input field operation uses a \(3\times3\) Boolean table whose row and column sums are the two input rail vectors.
+
+\newpage
+Exactly one cell is selected. Sum the cells with the same operation value to obtain each output rail, using binary sums with unique partial values. Pin each desired output rail to one using the zero signal. Thus all internal assignments are determined and all equations have constant cost per operation.
+
+Put a switch \(r_i\) on each vertex, impose \(r_i+r_{i+1}\le1\), and use a global unit \(U=1\). On edge \(i\) replace each signal \(y\) by a pair \(y^+,y^-\). Impose
+\[
+ y^++r_{i+1}=y^-+r_i,\qquad
+ 1_i^++r_{i+1}=U,\qquad
+ a^++b^-=c^++r_{i+1}
+\]
+for each signal, each branch unit and each gate, respectively. All sums must themselves be bits. Endpoint pattern \(10\) forces all plus signals to one and all minus signals to zero. Pattern \(01\) reverses them. Both satisfy the gates. Pattern \(00\) requires \(F_i\) and is called open. Since an odd cycle cannot alternate, at least one edge is open. Only edge \(i=Y\) can be open. The switches on the remaining path are forced, with active set
+\[
+ S_i=\{i+2,i+4,\ldots,i+2H\}\pmod P .
+\]
+
+\lead{Physical realization}
+For each equality make a writer pair. Attach one blocked occurrence per summand on the port of its side. In any cover the sums on its two ports both equal the bit indicating displacement of the writer. Express the switch inequality by putting the same sum on both ports. Attach a further occurrence of \(U\) to the singleton port to force it after loss.
+
+Each occurrence is a blocked pair with its second endpoint on a fresh private writer pair. A blocked copy occupies the other private port. Tie consecutive copies of a signal by giving them opposite ports of a fresh writer pair per link. The cover equations force equality along the chain. Interior copies have size three. Play all old writer pairs first, then all blocked lessons, then the singleton. The private endpoints block every occurrence, even the one at the singleton. Supports are distinct, incidence is at most three, and two-summand ports give conflicts. All writer displacements and copies are fixed by the signal values. This proves uniqueness.
+
+Index the three input equations by \(b=a+\xi\) so the left side always uses \(z_b^+\). Only the equation endpoints of the occurrences of \(c_a^+\) rotate with \(\xi\). Their private endpoints and indices stay fixed. Thus \(L_0=\Theta_\eps(n)\), and a support probe needs at most one trit read. Label every occurrence and copy of \(r_j\) by \(j\), every plus signal on edge \(i\) by \(i\), every minus signal by \(i+1\), and \(U\) by zero. Every blocked lesson labelled in \(S_Y\) writes, even an auxiliary copy. Hence success is bounded by \(G_J(Y)=\ind[J\notin S_Y]\) for the decoded label \(J\), assigning invalid outputs any label.
+
+By symmetry each \(G_j\) has constant Fourier coefficient \(1/2+1/(2P)\) on \(\F_3^e\). At each nonzero frequency choose a nonzero component and put the other words on the independent tape. Their phases and the coefficient indexed by \(J\) give a multiplier of modulus at most one. Conditioning can only decrease the average state entropy, so Theorem~\ref{th:data} makes this term \(o(1)\) below its threshold. Summing the fixed number of terms contradicts the required advantage. Since \(e\) is fixed, replacing \(n\) by \(L_0\) preserves the order.
+\end{proof}

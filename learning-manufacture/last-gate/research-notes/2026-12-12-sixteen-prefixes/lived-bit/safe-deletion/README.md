@@ -1,5 +1,7 @@
 # Kernel R · Which blocked lesson can we drop?
 
+**Author** — Nicolas Breuillaud
+
 *Research note for review · 13 December 2026 · M2 with a free opening*
 
 A successful recording ends with a lesson that fills one port. Remove that lesson, reset, and allow the remaining attempts to run in any order. If a repair exists, can we safely discard one more lesson? The algorithm gets to choose which previously blocked lesson to discard.
@@ -9,6 +11,8 @@ A successful recording ends with a lesson that fills one port. Remove that lesso
 The [algorithm](safe_deletion.py) takes at most $2^t$ perfect matching tests per choice when $t$ lessons have size three. This gives a polynomial-time algorithm for $t=O(\log N)$, where $N$ is the input length. The general question stays open.
 
 [Original repair experiment](../README.md) · [Safe deletion of a prefix](../../README.md) · [Matching code](matching.py) · [Checks](#6-checks) · [Transcript](results.txt)
+
+[Follow-up checks](../retractions/README.md) test which safe targets admit affine and quadratic repair rules.
 
 ## 1. One deletion
 
@@ -140,3 +144,13 @@ diff -u results.txt actual.txt
 [check_marked.py](check_marked.py) uses the [original checker](../check.py) on 9,912 marked formulas. It transports every original repair cover through both transformations for each recording. For the pruning test it takes the lexicographically first enumerated cover when one exists and deletes blocked lessons outside that cover. This explicitly exponential oracle tests the reduction. It supplies no general polynomial selector.
 
 These are finite checks and proposed proofs for review. P versus NP remains open. No Lean declaration changes.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.
