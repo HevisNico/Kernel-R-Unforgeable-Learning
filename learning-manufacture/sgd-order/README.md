@@ -1,6 +1,6 @@
 # Which parts of the training order can change a prediction?
 
-[Related work](prior-work.md) · [Proof for real coefficients](real-histories.md) · [Restart counts](restarts.md) · [Sharpness](sharpness.md) · [Deletion and storage](deletion.md) · [Finite precision](precision/README.md) · [Digits](digits.md)
+[Related work](prior-work.md) · [Proof for real coefficients](real-histories.md) · [Restart counts](restarts.md) · [Sharpness](sharpness.md) · [Deletion and storage](deletion.md) · [Scalar logistic construction](precision/README.md) · [Neural resolution](resolution/README.md) · [Digits](digits.md)
 
 Consider two batches $\{a,b\}$ and $\{c,d\}$. Swapping $c$ and $d$ leaves every training step unchanged. Remove $a$ and close the gap. The next run sees either $\{b,c\},\{d\}$ or $\{b,d\},\{c\}$. Must a prediction change?
 
@@ -33,6 +33,14 @@ On [Digits](digits.md), four independent choices among eight possible first rows
 A [separate finite-precision construction](precision/README.md) gives a sharp answer for **one-parameter logistic regression**. The same catalogue admits $2^n$ orders with identical original training trajectories. One specified deletion and regrouping into pairs make them distinguishable with one rounded probability. For $k=\lceil\log_2(256n)\rceil$, adding $m$ fixed final pairs, $0\le m\le k-2$, gives an exact threshold of $n+k-m$ bits on a uniform floor grid. Each extra pair saves one bit down to $n+2$. With one bit less, even adaptive restarts in $[-1,1]$ leave a fixed pair of orders indistinguishable in every group of eight sharing the same last $n-3$ choices.
 
 The [proof](precision/proof.md) covers bounded errors after each update and distinguishes internal state precision from observation precision. This is a designed family with $n\ge4$. The [two checks](precision/README.md#reproduce) include integer enclosures through $n=12$ and numerical enumeration through $n=20$.
+
+## What changes in a network with hidden layers?
+
+The [small-rate analysis](resolution/README.md) gives a separate result for the neural model above. In one pass, the first nonzero score difference is generically linear in the learning rate if any row's total weight changes, and quadratic for every other change to the ordered batch partition. This also covers zero initial biases on nonzero catalogues without antipodal pairs. For multiple epochs the [criterion](resolution/orders.md) involves subset sums of the squared epoch rates.
+
+With one binary order choice per epoch and a fixed sum $\eta$ of epoch rates, a [corrected geometric schedule](resolution/spacing.md) attains minimum score separation of order $\eta^2 2^{-E}$ uniformly in the number $E$ of epochs for sufficiently small $\eta$. The exact optimizer of the quadratic approximation can fail even injectivity in the nonlinear network.
+
+In a [separate trained Digits experiment](resolution/README.md#what-happens-at-hardware-precision), one fixed class-0 probability distinguished all 4,096 profiles in binary64 for each of the 1,305 image and seed combinations. The single binary32 probability averaged 11.629 bits and always had a collision. All ten binary32 probabilities together distinguished every profile on each image. The [reproduction guide](resolution/README.md#reproduce) includes the exact checks and numerical limitations.
 
 ## Scope and related work
 
