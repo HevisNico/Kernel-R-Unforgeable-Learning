@@ -1,0 +1,122 @@
+\newpage
+\section{From adaptive computation to two trees}\label{sec:programs}
+\subsection{Blocks with inexpensive boundaries}
+We prove Theorem~\ref{th:data}. Assume \(T\le kn\), with \(k\) given by~\eqref{eq:k}. Work at sufficiently large \(n\), so \(k\to\infty\). Pad to \(kn\) steps by retaining the final label. Take \(r=k^8\). Since \(k=O(\log n)\), the intervals in a partition into \(r\) consecutive windows of nearly equal length have length at least \(kn/(2r)\).
+
+Under~\eqref{eq:information}, select a time minimizing \(H(Z_t\mid R)\) in each of the first \(r-1\) windows. Cut just after each selected time. Use the end of the last window as the final cut. These choices depend only on the law of the program. Each block has length at most \(4kn/r\). The sum of the padded entropies is \(O(kn(S+1))\), since the output alphabet is fixed. Bounding the minimum in each window by its average gives, for the record \(Q_0\) of the intermediate states and final label,
+\begin{equation}\label{eq:cut}
+ H(Q_0\mid R)\le O(r(S+1)).
+\end{equation}
+Under a width cap, equally sized blocks up to rounding give the same estimate, and for each tape \(Q_0\) has at most \(2^{r(S+O(1))}\) possible values.
+
+\subsection{Sampling two groups of blocks}
+Fix an actual execution. For each data position \(i\) let \(D_i\) be the set of blocks in which it was read, and \(d_i=|D_i|\). Repetition within a block counts only once. Since \(\sum_i d_i\le kn\), at least \(n/(k+1)\) indices belong to \(F=\{i:d_i\le k\}\). A never-read position is eligible.
+
+Choose two independent lists of \(H=k^2\) independent uniform positions with replacement. Take the first eligible entry of each as anchors \(i,j\). Declare failure if either is absent or \(D_i\cap D_j\ne\varnothing\). Start with independent fair block colours. Override the colours on \(D_i\) to red and on \(D_j\) to blue. Write \(U\) for the coordinates missed by red and \(V\) for those missed by blue. The randomness of the lists and initial colours is independent of the run.
+
+\begin{lemma}[Sampling on a fixed path]\label{lem:anchors}
+Write \(m=\lfloor n/(2^k k^6)\rfloor\). For any positive integer \(m'\), the probability of failure or \(\min(|U|,|V|)<m'\) is at most
+\begin{equation}\label{eq:fail}
+ 2\exp(-H/(k+1))+\frac{16H^2 k^2}{r}
+      +\frac{2H^2m'2^k}{n}.
+\end{equation}
+In particular the bound is \(o(1)\) for \(m'=m\) and for \(m'=4m\), uniformly over all paths.
+\end{lemma}
+\begin{proof}
+The first term covers missing anchors. For the intersection failure take a union bound over all pairs across the lists and over blocks. Writing \(s_\ell=|\{i:\ell\in D_i\}|\), we obtain
+\[
+ H^2\sum_{\ell=1}^r(s_\ell/n)^2\le H^2 r(4k/r)^2
+\]
+because no block can query more distinct coordinates than its length.
+
+\newpage
+Let \(\E_0\) denote expectation under independent fair colours with no overrides. For fixed successful anchors the likelihood ratio of the forced colours with respect to the fair ones equals
+\[
+ 2^{d_i+d_j}\ind[i\in V,\ j\in U].
+\]
+Indeed the two sets of prescribed blocks are disjoint. The probability of any given ordered pair of anchors before conditioning on success is at most \(H^2/n^2\). Dropping restrictions from a nonnegative sum gives
+\begin{align*}
+ \Prob[\text{successful anchors},\ |U|<m']
+ &\le \frac{H^2}{n^2}\E_0\left[
+   \ind[|U|<m']\sum_{j\in U\cap F}2^{d_j}\sum_{i\in V}2^{d_i}\right]\\
+ &\le H^2 m'2^k/n.
+\end{align*}
+On the indicated event the sum over \(j\) is at most \(m'2^k\). The sum over \(i\) has mean \(n\) since \(\Prob_0[i\in V]=2^{-d_i}\), including \(d_i=0\). The same estimate holds for \(|V|<m'\). This proves~\eqref{eq:fail}. At \(m'=4m\) the last two terms sum to at most \(24/k^2\).
+\end{proof}
+
+\subsection{The record and the two verifiers}\label{sec:record}
+Include the lists and initial colour coins in the independent tape. These auxiliary choices are invisible to the program. The forced colours are functions of the input and these choices. To \(Q_0\) append the full \(r\)-bit incidence vector of every sampled position, in list order, to obtain \(G\). Then
+\begin{equation}\label{eq:record}
+ H(G\mid R)\le O(r(S+1))+2Hr.
+\end{equation}
+With the tape and a proposed \(G=g\) fixed, we can determine the anchors, the failure test and all final colours. Ignore failed records. The initial state and the preceding recorded exits prescribe the entry state of every block.
+
+Build one decision tree per colour. Each tree simulates its blocks in chronological order, starting each block in its prescribed state. It accepts if and only if all three checks hold.
+\begin{enumerate}[label=\textcolor{sea}{\bfseries\arabic*.}]
+\item Every simulated block gives its recorded exit, or its label in the final block.
+\item In every simulated block the visits to all sampled positions agree with the recorded incidence bits.
+\item The union of the positions read by this tree misses at least \(m\) coordinates.
+\end{enumerate}
+For unreachable starting states complete the rules arbitrarily within the block length. Denote the two acceptance indicators by \(D_{1,g},D_{2,g}\). Every nonzero leaf meets the unread-set requirement of Lemma~\ref{lem:box}.
+
+Their product equals the indicator of the actual record being \(g\) with both size checks satisfied. One implication follows by simulating the actual computation. For the other, induct on blocks in the original chronological order. Each block starts in its true state by the preceding exit test, so every recorded visit and exit is correct. The two visit tests together also certify the choice of colouring. This last point prevents an input-dependent choice of groups from introducing an uncharged restriction.
+
+\newpage
+\subsection{Summing the records}\label{sec:sum}
+Set \(L=k+\lceil7\log k\rceil\) and choose \(b,h,a,d\) as in~\eqref{eq:params}. For large \(u\), we have \(m/n\ge2^{-L}\). We give the estimates explicitly to cover arbitrarily slowly diverging \(n/S\). From~\eqref{eq:k},
+\[
+ 2^{8L}\le 2^8 2^u k^{56}/(u+2)^{100},
+ \qquad L\le u,\qquad
+ b=\Omega(Su^{40}).
+\]
+In particular, \(r(S+1)+2Hr=o(b)\). Since \(\log n=u+\log S\), we have \(h/\log n\to\infty\). Also \(h/n\le64/(2^{8L}L^3)\to0\), so \(h\) lies in the rank range. The floor in \(m\) is harmless because \(n/(2^k k^6)\to\infty\) and \(2^{-L}\le 1/(2^k k^7)\).
+
+For each tape value \(\tau\), keep the records \(g\) of conditional probability \(p_\tau(g)=\Prob[G=g\mid R=\tau]\ge 2^{-b/2}\). There are at most \(2^{b/2}\) of them. The discarded mass, averaged over the tapes, is at most
+\[
+ \Prob[-\log p_R(G)>b/2]\le \frac{2H(G\mid R)}b=o(1)
+\]
+by Markov's inequality. We do not assume a small entropy bound for each tape.
+
+Fix a tape with a good tensor. Each retained successful record has a fixed label \(j_g\). Its contribution on the inputs passing the size tests has absolute value
+\begin{equation}\label{eq:integral}
+ \left|v(j_g,\tau)\E_X D_{1,g}(X)D_{2,g}(X)\chi(f_C(X))\right|\le 2^{-b}
+\end{equation}
+by Proposition~\ref{prop:phase} and Corollary~\ref{cor:box}. The expectation is over the \emph{unconditional uniform data word} at the fixed tape. The two indicators already impose the record. Dividing by \(p_\tau(g)\) would give a different quantity.
+
+All retained contributions sum in modulus to at most \(2^{-b/2}\). By Lemma~\ref{lem:anchors} and the entropy estimate, restoring failed runs, discarded records and exceptional tensors costs \(o(1)\) after averaging over tapes. This proves Theorem~\ref{th:data}.
+
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Let \(R_0\) be the program's tape and give it both coefficient words for free by setting \(R=(R_0,A,B)\). Original probes of these words can be simulated as idle steps with predetermined replies. The data are still uniform given \(R\). Width does not increase, and \(H(Z_t\mid R_0,A,B)\le H(Z_t\mid R_0)\), so the assertion holds also with the budget~\eqref{eq:information} computed on the full input. By Section~\ref{sec:explicit}, a random coefficient pair gives a good array except with probability \(o(1)\). A program with \(T\le kn\) would have success \(1/2+o(1)\), contradicting the hypothesis. Since \(n\ge(1-2/c)N\) and \(\log(n/S)=\log(N/S)+O(1)\), the result follows.
+\end{proof}
+
+\lead{Expected time} Under a bit cap, if the mean is \(T_0\), truncate after \(\lceil2T_0/\eps\rceil\) steps and give a fixed answer on timeout. Markov's inequality loses at most \(\eps/2\) in success. Thus the same order holds for \(T_0\) with a constant depending on \(\eps\).
+
+\newpage
+\section{A quantitative estimate under a width bound}\label{sec:advantage}
+The preceding use of Markov's inequality gives a qualitative error bound. For bounded width one can encode a longer sample and use it to choose a colouring with much smaller failure probability.
+
+\begin{theorem}[Small correlation]\label{th:small}
+Fix \(0<\alpha<1/9\), \(u=\log(n/S)\to\infty\) and \(k=\lceil\alpha u\rceil\). Suppose the width is at most \(2^S\) and \(T\le\alpha n u\). For any fixed good tensor, or for the Boolean family averaged over its uniform coefficient words, the correlation in~\eqref{eq:data} is at most
+\begin{equation}\label{eq:small}
+ 2^{-\Omega(n2^{-9k}/k^{74})}\ \le\ 2^{-n^{1-9\alpha-o(1)}}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use \(r=k^8\) equal blocks up to rounding after padding, and choose \(m,L,b,h\) as in Section~\ref{sec:programs} with the present \(k\). Then
+\[
+ b=\Theta(n2^{-8k}/k^{60}),\qquad r(S+1)=o(b).
+\]
+Indeed \(2^{8L}=\Theta(2^{8k}k^{56})\) and \(L=\Theta(k)\). Since \(8\alpha<1\), \(b\) grows at least as a positive power of \(n\). Also \(h\gg\log n\) and \(h=o(n)\).
+
+Fix a path. Applying Lemma~\ref{lem:anchors} with \(4m\) proves the existence on that path of a colouring leaving at least \(4m\) positions unread on each side. Now take a fresh independent list of \(\ell=\lfloor b/(8r)\rfloor\) uniform coordinates with replacement. Record the visit vectors of these coordinates. For each colouring the vectors determine the numbers of entries missed by red and by blue, counting multiplicity. Choose the lexicographically first colouring with both counts at least \(2\ell m/n\). If none exists, declare failure. This search belongs to the proof alone.
+
+For each side of the witness colouring the count is binomial of mean at least \(4\ell m/n\). The lower Chernoff bound gives a probability at most \(\exp(-\ell m/(2n))\) of missing the threshold. For any side missing fewer than \(m\) actual positions, the sample count is dominated by a binomial of mean \(\ell m/n\). Its probability of reaching the threshold is at most \(\exp(-\ell m/(3n))\). A union bound over both witness sides and all \(2^r\) colourings bounds the total failure probability by
+\[
+ 2e^{-\ell m/(2n)}+2^{r+1}e^{-\ell m/(3n)}
+ \le 2^{-\Omega(n2^{-9k}/k^{74})}.
+\]
+Here \(\ell m/n=\Theta(n2^{-9k}/k^{74})\) dominates \(r\) since \(9\alpha<1\). This estimate holds at every path since the path is independent of the sample.
+
+For each tape and list there are at most \(2^{r(S+O(1))+\ell r}\le2^{b/2}\) records. The selected colouring is fixed by the record. The two verifiers in Section~\ref{sec:record} and~\eqref{eq:integral} bound their total contribution by \(2^{-b/2}\). For the explicit family use Lemma~\ref{lem:rank} only at this value of \(h\). Its exceptional probability \(2^{-\Omega_D(\min(h^2,n))}\) is absorbed in~\eqref{eq:small} since \(\min(h^2,n)\ge b\). Finally \(k\le\alpha\log n+1\), giving the second inequality.
+\end{proof}
+For total Boolean input length \(N\), any fixed time coefficient below \((1-2/c)/9\) in front of \(N\log(N/S)\) thus gives correlation at most \(2^{-N^{\Omega(1)}}\).

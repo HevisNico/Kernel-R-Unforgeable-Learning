@@ -16,7 +16,9 @@ $$
 T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
 $$
 
-[Time–space proof][bound] (research note, not yet formalised in Lean) · [Python evaluator][evaluate] · [Finite checks][checks]
+[Paper (PDF)][bp-paper] · [LaTeX and priority review][bp-sources] · [Proof notes][bound] · [Python evaluator][evaluate] · [Finite checks][checks]
+
+The proof is open to independent review and has not been formalised in Lean.
 
 ## Can we omit the only example that changed the weights?
 
@@ -46,6 +48,8 @@ For [group products](RESEARCH.md#group-products), we can translate “Could any 
 
 A companion to [kernel-R](https://github.com/HevisNico/kernel-R) by Nicolas Breuillaud. [AI assistance and credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)
 
+[bp-paper]: papers/randomized-boolean-branching-programs/main.pdf
+[bp-sources]: papers/randomized-boolean-branching-programs/README.md
 [function]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/forms.md#3-an-explicit-boolean-problem
 [bound]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md
 [evaluate]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/boolean.py
