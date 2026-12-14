@@ -137,9 +137,60 @@ this range. `Binary.common_seed` gives one pair working at all sizes.
 that any eligible pair of trees violates the correlation estimate,
 even when the trees are chosen after seeing both words.
 
+## Randomized Boolean branching programs
+
+[TimeInput](../TimeInput.lean) contains the two full-input theorems
+`ProbeBounds.Time.Full.time_space` and
+`ProbeBounds.Time.Full.expected_time_space`. For fixed c ≥ 4 and ε > 0
+there are a > 0 and R such that for every 1 ≤ S with RS ≤ N, success
+at least 1/2 + ε implies T ≥ a N log₂(N/S). In the second theorem T is
+the mean number of probes. Both use the explicit binary function above.
+
+The input is uniform on all N-bit words. Its addresses split in order
+into the data, A and B. The program can query any address at any step,
+including previously queried addresses. Its time-dependent transitions
+use at most 2^S states per layer. The random tape has an arbitrary finite
+law independent of the word. For variable time the output must remain
+fixed from the declared stopping time onward.
+
+### Proof of the order bound
+
+This is a width-cap variant of the
+[program reduction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a264b4abd7968761f1dc5733597d0edbfdc3b6fb/papers/randomized-boolean-branching-programs/programs.tex).
+It trades the leading constant for a shorter sampling argument.
+
+1. [TimeColors](../TimeColors.lean) and [TimeSampling](../TimeSampling.lean)
+   sample two independent uniform positions on a fixed path. For each
+   position visited in d blocks, use weight 2^d when d ≤ D and all
+   those blocks have the designated colour, and zero otherwise. The
+   product has mean one for disjoint eligible block sets and zero
+   otherwise. Write z = B/n for block length B and data length n.
+   With r blocks, discarding paths with fewer than m positions missed
+   by either colour leaves mass between 1 − (2rz/D + rz² + 2m·2^D/n)
+   and one. The estimates hold for each path separately.
+2. [TimeBlocks](../TimeBlocks.lean) builds a decision tree for each
+   block. Each record specifies its exit state and two incidence bits.
+   [TimeVerify](../TimeVerify.lean) proves that both colour verifiers
+   accept precisely the true record passing the two size tests.
+   [TimeRecords](../TimeRecords.lean) and [TimeAverage](../TimeAverage.lean)
+   sum over at most (4·2^S)^r records with weights at most 2^(2D).
+3. [TimeBox](../TimeBox.lean), [TimeScale](../TimeScale.lean) and
+   [TimeCost](../TimeCost.lean) take r = 2^(4D), b = floor(n/2^(48D)),
+   m = 2^(46D)b and rank index k = 32Db. The two-tree correlation is
+   at most 2^(-b). For 2^(96D)S ≤ N and 4TC ≤ DN, the correlation on
+   good seeds is at most 6/C provided D exceeds the fixed thresholds.
+4. [TimeRandom](../TimeRandom.lean) averages over both seed words and
+   the private tape. [TimeBound](../TimeBound.lean) chooses
+   D = floor(log₂(N/S)/96). Any positive integer C with 4/C < ε
+   gives a = 1/(768C) for sufficiently large N/S.
+   [TimeExpected](../TimeExpected.lean) truncates at the floor of twice
+   the mean divided by ε. [TimeInput](../TimeInput.lean) shows that
+   providing both seed words for free simulates each original program
+   step for step and preserves the uniform law.
+
 ## Remaining work
 
-The estimates here concern the binary two-tree problem. The explicit
-time–space reduction for randomized branching programs, its expected-time
-version, the ternary wiring for M2 and the safe-deletion reduction are
-still open here. The cubic result assumes simultaneous mixed rank.
+The sharper leading constant (1 − 2/c)/8, the entropy-budget version,
+the small-correlation refinement, the ternary M2 construction and the
+safe-deletion reduction remain open here. The separate cubic result
+assumes simultaneous mixed rank.
