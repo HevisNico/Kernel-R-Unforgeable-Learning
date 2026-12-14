@@ -1,8 +1,14 @@
+> [!IMPORTANT]
+> **Superseded draft.** Read and cite [*The image of a random group-product map* (PDF)](papers/image-hardness/main.pdf).
+> Theorem A gives the AC⁰[p] bounds for image membership and average-case inversion.
+> For the separate AC⁰[p] bound on erased-bit prediction in §8 of this draft, see
+> [HOST-MAP.md](learning-manufacture/last-gate/HOST-MAP.md), §3.6, Theorem E2⁺.
+> See the [version notes](papers/image-hardness/README.md#version-notes) for the corrections
+> to Proposition P and the two-world example.
+
 # Erased-bit prediction in random non-abelian group product maps
 
 **Nicolas Breuillaud — research draft, December 2026**
-
-> A self-contained version with full proofs, refereed: [`papers/image-hardness`](papers/image-hardness/main.pdf). It corrects two points of this draft: the constant of Proposition P (c₂ = 7.876·10⁻⁵ for A₅, from δ₀ = 1/92) and the two-world pair for the bit (see Section 5).
 
 ## Abstract
 
