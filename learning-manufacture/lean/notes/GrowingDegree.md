@@ -1,9 +1,15 @@
 # Local generators for growing degree
 
 Partial Lean companion to [the manuscript](../../../papers/local-generators-growing-degree/main.tex)
-in PR #83. The namespace is `GrowingDegree`. The first group of results is finite.
-The random assertion of A is proved in [RandomTriSum](../RandomTriSum.lean).
-The explicit family for A and the full statements B and C remain open.
+in PR #83. The namespace is `GrowingDegree`. Theorem A is proved in
+[GrowingTheoremA](../GrowingTheoremA.lean) as `GrowingDegree.theorem_A`.
+The random and explicit assertions use η = 10⁻⁹ and γ = η/2.
+The full statements B and C remain open.
+
+The proof of A uses two alternatives to arguments in the paper. A
+finite comparison on marked rows replaces Poisson coupling. A family
+of modular covers gives direct row access for every sufficiently large
+length. The arithmetic cost convention is described at the end.
 
 ## Shared comparison and transfer
 
@@ -46,9 +52,9 @@ p_{h,t}\le \exp(-\exp(h/4000))
 \qquad (h\ge10000,\ 10000t\le h).
 $$
 
-The estimate is unconditional for that recurrence. Deriving it as the law
-of an ideal branching experiment and constructing the Poisson coupling to
-the finite host require further proofs.
+The recurrence is an upper bound on the finite disjoint-witness
+probability proved below. The ideal branching experiment and its
+Poisson coupling are not needed for this proof.
 
 ## B. Products in the alternating group
 
@@ -204,8 +210,8 @@ private linear children. One survives any single pin.
 For d ≥ 2, `deterministic_bound` gives the simultaneous advantage bound
 2n · 2⁻ᵈ, assuming the class and height conditions on fitting plans and a
 ranking for the exceptional rows of each pin. There is no size condition
-on the exceptional set. Constructing the high-girth hosts, extracting the
-plans and rankings, and proving the access time bounds remain open.
+on the exceptional set. The modular construction below supplies all
+these hypotheses.
 
 ## A finite alternative to Poisson coupling for A
 
@@ -261,3 +267,51 @@ In [RandomTriSum](../RandomTriSum.lean), `random_A` and `random_exponents`
 have no routing, correlation, geometry or distributional hypotheses.
 For η = 10⁻⁹ and γ = η/2 the probability of a violation tends to zero.
 The test and the pin are both quantified inside the host event.
+
+## Explicit hosts at every sufficiently large length
+
+[RankedBall](../RankedBall.lean) proves `Oriented.explicit_bound`. It
+suffices to separate slot zero from every product position and to pass
+the deleted-row test on balls of radius 2R+3, with R the routing height.
+A root near a pin serves as the centre for ranking all its exceptions.
+
+[CoverIndex](../CoverIndex.lean) implements the family in `GrowingDegree.Cover`.
+For n ≥ 5 choose s = ⌊log₂(⌊n/5⌋) / 4⌋ and B = 2ˢ. Each of five
+variable classes has B⁴ indexed positions. Unused positions are allowed.
+An index within a class encodes a two-by-two matrix congruent to the
+identity modulo two, with entries modulo 2B. The four base-B digits
+store its columns after removing the parity bits. Each row number
+decomposes into a type below 160 and an index below B⁴.
+
+[ConeMoves](../ConeMoves.lean) uses one integral involution per type and
+slot. For type t and slot a, let u = 4(5t+a). On an integer column (x,y),
+write z = x−uy and replace (x,y) by (z+u(2z−y), 2z−y). Apply this to both
+columns of a row and reduce modulo 2B to obtain its variable in class a.
+[ModularFrame](../ModularFrame.lean) proves that the encoding preserves the
+action and that any starting frame can be normalised to send some point
+to (1,0) modulo 2B.
+
+[CoverWalk](../CoverWalk.lean) lifts graph walks to bounded integral
+points, cancelling immediate reversals. The cone of the last label
+satisfies |x−uy| ≤ |y| and |y| > 0. Distinct labels give disjoint cones.
+[CoverGirth](../CoverGirth.lean) uses the bound 2²⁵ per step. If two
+different positions of one deleted row were reachable, the two lifts
+ending at the row would be congruent and small enough to be equal, yet
+lie in disjoint cones. [ExplicitTriSum](../ExplicitTriSum.lean) combines
+this with the deterministic estimate to prove both advantage bounds.
+
+## Access cost
+
+[AccessModel](../AccessModel.lean) defines integer expressions, their
+evaluation and a bit-cost model. The row and slot indices, constants
+0 through 5, and the radix B are available as atoms. Computing B uses
+division by five, a bit-length computation, division by four and a shift.
+Every atom is charged (⌊log₂ n⌋+2)². Addition, subtraction, multiplication,
+Euclidean division and remainder are charged the square of the sum of
+the operand widths. This is an arithmetic cost model, without a machine
+simulation or a claim about the runtime of the Lean evaluator.
+
+[AccessProgram](../AccessProgram.lean) proves that a single fixed expression
+returns the slot of `Cover.host` on all valid inputs, with cost at most
+d(⌊log₂ n⌋+2)² for a constant d. Summing over the 10n positions gives
+the polynomial listing bound in `theorem_A`.
