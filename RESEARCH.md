@@ -57,6 +57,8 @@ At $c=1/3$, Gaussian elimination finds a quadratic that is constant on generated
 - **Theorems A and B.** With high probability, tests over $\mathbb F_2$ of degree up to $n^\eta$ have gap at most $\exp(-n^\gamma)$ for some $\eta,\gamma>0$, uniformly over those fixings. This holds for Tri-Sum-And at $m=2n$ and $A_5$ products on random simple 4-regular hosts at $m=4n/3$ using one-hot indicators.
 - **Theorem C and §8.** On an explicit family of $A_5$ hosts, a fair coin selects between two values of a seed element $z$ with different cubes. The output determines $z^3$, hence the coin. Polynomial-size constant-depth circuits with parity gates have vanishing advantage in predicting it.
 
+[One-bit prediction in Tri-Sum-And](papers/one-bit-prediction/README.md) asks what changes when the observer chooses the target after seeing the public lists. Three jointly uniform outputs can predict one seed bit with probability $9/16$. The draft gives a parity argument for the $n^{4/3}$ threshold and proposes an extension to all quadratic tests.
+
 ## Open problems
 
 1. **Which local rules fool quadratic tests?** [Applebaum’s Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks for all Boolean predicates and output lengths $m(n)$ for which $D_2$ tends to zero in probability. Even for quadratic predicates, the [classification at fixed powers](papers/quadratic-predicates-subquadratic-lengths/README.md#scope) leaves lengths such as $m=\lfloor n^2/\log n\rfloor$ open.
