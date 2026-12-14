@@ -9,6 +9,13 @@ A four-vertex path shows that degree one can fail for every target.**
 Even when given a repair and promised that some fixed mask works, finding
 the index of any target admitting an affine rule is NP-hard.
 
+**Without a supplied repair**, even choosing the target has a
+[time–space tradeoff](reads/README.md). On a family with a unique
+repair, a linear number of adaptive support reads requires a quadratic
+sum of retained information over the steps to beat success 2/3 by
+a constant. The [comparison](reads/comparison.md) separates the
+argument from earlier branching-program bounds.
+
 ## Try it
 
 Run from this directory with Python 3.10+ and the standard library, with
