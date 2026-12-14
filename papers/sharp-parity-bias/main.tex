@@ -1,0 +1,960 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=19.5mm,bottom=19.5mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Sharp parity bias in random local functions},pdfsubject={Even covers, rank and the first failure of exact independence}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RANDOM LOCAL FUNCTIONS}
+\fancyhead[R]{\small\sffamily\color{fog}14 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Sharp parity bias in random local functions}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2.1pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\linespread{0.987}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Ree}{\mathcal R}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\op}{o_{\Pr}}
+\newcommand{\Op}{O_{\Pr}}
+\newcommand{\gap}{\mathcal B}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont Sharp parity bias in random local functions\par}
+{\large\color{sea}Even covers, rank and the first failure of exact independence\par}
+{\large\sffamily\paperauthor\par}
+\vspace{5pt}
+\textbf{Abstract.} Fix the number $d$ of seed positions read by each output of a random local function. How small can the largest parity bias be if the predicate is quadratic? At $m=\lfloor n^2/3\rfloor$ outputs and every fixed $d\ge10$, the optimal bias is
+\[
+ 2^{-n^{\gamma_d+o_{\Pr}(1)}},\qquad \gamma_d=1-\frac{2}{\lfloor4(d-3)/5\rfloor}.
+\]
+We give an explicit predicate attaining this exponent and determine the optimal leading constant at $d=11$. The proof uses two obstructions, a short dependency among minimum Walsh masks and a small set of positions meeting every quadratic term on many rows. For the construction, a rank argument controls short and intermediate sums, while a dense graph estimate controls sums using a positive fraction of the rows.
+
+We also determine the first failure of exact independence for arbitrary fixed Boolean predicates in a range of lengths. For parity plus disjoint quadratic products we obtain leading constants for both the first biased support and the largest bias. A Poisson law describes the fluctuations for five parity slots.
+
+\section{Two quadratic predicates on eleven bits}
+Each of $m$ outputs uses an independent uniform ordered list of distinct positions in a common uniform $n$-bit word. Write $H$ for these public lists and $F_i(x)$ for the value of the predicate on list $i$. All polynomials are over $\F_2$. For nonempty sets $I$ of outputs define
+\[
+ \beta_I=\left|\E_x(-1)^{\sum_{i\in I}F_i(x)}\right|,\qquad
+ K=\min_{\beta_I>0}|I|,\quad \gap=\max_{I\ne\varnothing}\beta_I,\quad J=-\log_2\gap .
+\]
+Thus $K-1$ is the largest order of exact independence. Every projection onto fewer than $K$ coordinates is uniform by Fourier inversion. The maximum parity acceptance gap is $\gap/2$. Minima and maxima are taken after revealing $H$. Probabilistic statements refer to $H$.
+
+\boxnote{\thmletter{A} \textbf{(same locality and length).} Let $m=\lfloor n^2/3\rfloor$. On eleven bits put $L=z_1+\cdots+z_5$, $z_6=y_3$ and consider
+\begin{align*}
+ P &=L+x_1 y_1+x_2 y_2+x_3 y_3,\\
+ Q&=L+z_6+x_1+x_2+u_1u_2+(u_1+u_2)x_3,\quad u_i=x_i+y_i.
+\end{align*}
+For $P$, with $C=e\,3^{2/3}/5^{5/3}=0.3867455\ldots$,
+\[
+ K=Cn^{1/3}+\tfrac19\log n+\Op(1),\qquad \Pr[J=3K]\longrightarrow1 .
+\]
+With high probability the maximisers are precisely the biased parities on $K$ outputs.
+
+For $Q$, with $C_Q=e(3/2)^{1/3}/16=0.1944784\ldots$,
+\[
+ \frac{K}{n^{2/3}},\ \frac{J}{n^{2/3}},\ \frac{\max_{\deg P'\le2}J(P')}{n^{2/3}}\ \xrightarrow{\Pr}\ C_Q .
+\]
+Among eleven-slot quadratics on the same lists, exactly $Q$ and $Q+x_3$ attain this leading constant up to slot permutations and complementation. For $P$ and $Q$ the optimal quadratic acceptance gap tends to $1/2$ in probability.}
+
+Here $\log$ denotes natural logarithm, $\Op(1)$ denotes tight fluctuations and $\op(1)$ denotes convergence to zero in probability. The maximum parity gap for $P$ is $2^{-(1.1602366\ldots+\op(1))n^{1/3}}$. Thus $Q$ raises the exponent to $2/3$ at the same locality, with the best possible leading constant.
+
+\term{Why the first failure is delicate} If the $3t$ product edges in $t$ rows of $P$ are disjoint, the parity is biased exactly when every position outside their endpoints occurs evenly in the linear slots. The exponent on each edge is $uv+\alpha u+\beta v$ with sign mean $(-1)^{\alpha\beta}/2$. So the nonzero bias is $2^{-3t}$. A proof of optimality must also control all larger sums, where disjointness fails.
+
+\clearpage
+\fontsize{10.5}{12.65}\selectfont
+\section{Main results}
+\subsection{The best bias exponent at a given locality}
+Write $d$ for the number of slots. A predicate may ignore some slots. For $d\ge8$ set
+\[
+ D_d=\lfloor4(d-3)/5\rfloor,\quad \gamma_d=1-\frac{2(s-1)}{D_d},\quad
+ \ell=1+\lceil D_d/4\rceil .
+\]
+
+\boxnote{\thmletter{B} \textbf{(optimal exponent).} Let $m\sim cn^s$ with $c>0$ and $2d/(d+2)<s\le2$. For every fixed predicate of degree at most two on $d\ge8$ slots, with high probability $J=O(n^{\gamma_d})$.
+
+For $s<2$, and also at $s=2$ for $d\ge10$ and $c\le1/3$, the predicate
+\[
+ P^*_d=\sum_{i=1}^{d-2\ell} z_i+\sum_{i=1}^{\ell}x_i+
+             \sum_{1\le i<j\le\ell}(x_i+y_i)(x_j+y_j)
+\]
+satisfies $J=n^{\gamma_d+\op(1)}$. For $d=8,9$ the same conclusion at $s=2$ holds for $c<1/(512e)$.}
+
+At $s=2$ the exponents for $d=10,11,12,13$ are $3/5,2/3,5/7,3/4$. The construction uses $\ell$ pairs of slots. Every Walsh mask of nonzero coefficient selects one member of each pair. The product graph, on the other hand, forces a vertex cover to contain at least $2\ell-2$ slots. Section~\ref{sec:locality} proves the matching upper bound over all quadratic predicates. For $d=11$ the graph in $Q$ gives a better constant than this general construction.
+
+\subsection{Two scales for a fixed predicate}\label{sec:results}
+Fix $a\ge5$, $b\ge3$ and put
+\[
+ P_{a,b}=\sum_{i=1}^{a} x_i+\sum_{j=1}^b z_{2j-1}z_{2j}
+\]
+on $a+2b$ distinct slots. The $x$ slots will be called linear slots. For an integer $k\ge3$ write
+\begin{equation}\label{eq:threshold}
+ f(u)=e^u-1-u,\qquad \psi(u)=\frac{u(e^u-1)}{f(u)},\qquad
+ \psi(\mu_k)=k,\qquad \alpha_k=\frac{\mu_k}{k(1-e^{-\mu_k})^{k-1}} .
+\end{equation}
+Here $\mu_k>0$ is unique and $\alpha_k$ is the classical $k$-XORSAT threshold~\cite[Theorem 16]{ps}. We use two different instances of this constant. The density of the quadratic terms is measured against $\alpha_b$. The cost of forcing the remaining linear terms to cancel involves $\alpha_a$.
+
+\boxnote{\thmletter{C} \textbf{(the two optima).} Let $m\sim c n^s$ for fixed $c>0$ and
+\[
+ \frac{2a}{a+2}<s\le2,\qquad 2c<\alpha_b\quad\text{if }s=2 .
+\]
+Put
+\begin{equation}\label{eq:scales}
+ T=\frac{e}{a^{a/(a-2)}}\left(\frac{n^{a/2}}m\right)^{2/(a-2)},
+ \qquad
+ R=\frac n2\left(\frac{\alpha_a n}{m}\right)^{1/b}.
+\end{equation}
+Then
+\[
+ \frac K T\xrightarrow{\Pr}1,\qquad
+ \frac{J}{\min\{bT,R\}}\xrightarrow{\Pr}1 .
+\]
+If $a<2b+2$, every maximiser has $(1+\op(1))T$ rows. If $a\ge2b+2$, with high probability every maximiser has between $c_1n$ and $c_2n$ rows for constants $0<c_1<c_2$.}
+
+The powers of $n$ in $T,R$ are $1-2(s-1)/(a-2)$ and $1-(s-1)/b$. At equality of these exponents,
+\[
+ \frac{bT}{R}=\frac{eb}{b+1}\big((2b+2)\alpha_a\big)^{-1/b}>1 .
+\]
+Indeed $b/(b+1)$ increases, $(2b+2)^{1/b}$ decreases for $b\ge3$ and $3e/8>1$. This strict inequality is responsible for the change in the size of the optimiser even at equality.
+
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$a$ & $b$ & Order of $K$ & First order of $J$ & Size of a maximiser\\
+\midrule
+5 & 3 & $n^{1/3}$ & $3T$ & $K$ exactly\\
+7 & 3 & $n^{3/5}$ & $3T$ & $(1+\op(1))T$\\
+8 & 3 & $n^{2/3}$ & $R$ & $\Theta(n)$\\
+10 & 3 & $n^{3/4}$ & $R$ & $\Theta(n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table uses $m=\lfloor n^2/3\rfloor$. The assertions about all maximisers hold simultaneously with high probability in the sense of the theorem.
+
+\subsection{Exact independence for any degree}
+A Walsh mask of a predicate $P$ is a set of slots. Its coefficient is the correlation of the sign of $P$ with the parity sign on those slots.
+
+\boxnote{\thmletter{D} \textbf{(first biased support).} Let $P$ be any fixed Boolean predicate with least nonzero Walsh weight $a\ge3$. Let $w$ be the number of nonzero coefficients at that weight. For $T_w=T w^{-2/(a-2)}$ with $T$ as in~\eqref{eq:scales}, if $T_w\to\infty$ and $T_w^2=o(m)$, then
+\[
+ K/T_w\xrightarrow{\Pr}1 .
+\]
+In particular, for $m$ independent uniform $a$-subsets of $[n]$, the shortest nonempty collection using every vertex an even number of times has size $(1+\op(1))T$ under these conditions with $w=1$.}
+
+The conditions are $m=o(n^{a/2})$ and $n^{2a/(a+2)}=o(m)$. They imply $T_w=o(n)$. The last assertion takes $P$ to be parity. This minimum even cover is also the minimum distance of the binary code with the vertex-by-edge incidence matrix as parity check matrix.
+
+\subsection{Context and implications}\label{sec:context}
+Goldreich~\cite{gold} proposed random local functions as cryptographic candidates. Mossel, Shpilka and Trevisan~\cite{mst} studied bias versus locality. Applebaum, Bogdanov and Rosen~\cite{abr} studied when parity tests are ineffective. Applebaum and Lovett~\cite[Theorem 1.1 and Section 3]{al} identified resilience and the residual degree after fixing bits as two controls on attainable stretch. Here the amount of bias is the unknown. The two quantities in~\eqref{eq:scales} give the leading constants for a fixed family and describe the supports of the optimal tests.
+
+For $P$ in \thmlink{A}, Breuillaud~\cite[Theorem A]{previous} showed that the parity gap is at most $2^{-n^\gamma}$ for each $\gamma<1/3$, while the quadratic gap tends to $1/2$. The new results locate the first failure of exact independence, give the sharp logarithm of the maximum bias and identify the maximisers. At quadratic length the earlier exponent bound for general $a,b$ involved $1-2/b$, replaced here by $1-1/b$.
+
+\term{Even covers and codes} The parity case of \thmlink{D} uses Ensemble C of Litsyn and Shevelev~\cite[Section VI]{ls}, who study the average weight enumerator. Rathi~\cite{rathi} analyses second moments with both degrees prescribed. For extremal sparse checks and arbitrary hypergraphs see~\cite{nv,feige,hkm,bkn,sh}. The bound in~\cite[Theorem 1.1]{sh} gives length $O_a(T\log(en/T))$.
+
+For independent triples present with probability $n^{-8/5}$, Feige, Kim and Ofek~\cite[Appendix B.2, Lemma B.3]{fko} find two-regular witnesses on $(2e+o(1))n^{1/5}$ vertices. Their $(4e/3+o(1))n^{1/5}$ edges match $T$ at $a=3$, $m\sim n^{7/5}/6$. See also~\cite[Section 1.1]{feige}. Babakhani et al.~\cite[Appendix B and Theorem C.14, (C9)]{hce} analyse even covers at fixed level with $m=Cn^{a/2}$, then take large levels. Their first-moment constant $\kappa_a=e^{a/2-1}a^{-a/2}$ gives exactly $T=(\kappa_a n^{a/2}/m)^{2/(a-2)}$.
+
+Here $m/n^{a/2}\to0$ and $T\to\infty$ jointly. We prove a two-sided typical minimum at growing support sizes, including $T\gg\sqrt n$ when allowed, and extend it to multiple Walsh masks with the factor $w^{-2/(a-2)}$.
+
+\term{Quadratic tests} Here is the comparison with Applebaum's Question~4.11~\cite{app}. Write $D_2$ for the largest absolute acceptance gap between the output and a uniform $m$-bit word over all binary polynomials of degree at most two. If $m\sim c n^2$ and $1/\sqrt{12}<c<\alpha_b/2$, then \thmlink{C} gives, for $P_{a,b}$,
+\[
+ D_2\xrightarrow{\Pr}\tfrac12,\qquad K\sim T\quad\text{in probability}.
+\]
+Indeed the space of output quadratics modulo constants has dimension $m+\binom m2$, exceeding $\sum_{j=1}^4\binom nj$ by $\Omega(n^4)$. Substitution therefore gives nonconstant polynomials constant on the image. For a test with polar rank $r$, put $v=2^{-r/2}$. Its sign has uniform mean of magnitude at most $v$ and Fourier absolute sum $1/v$ by Section~\ref{sec:rank}. The gap is at most $\min\{\gap/(2v),(1+v)/2\}$ by subtracting the constant Fourier term and by bounding the output mean by one. Every test with gap at least $1/4$ thus has $v\le2\gap$, or equivalently $r\ge 2J-2$. A nonconstant exact relation has at least that gap, since fixing the bits outside a highest-degree monomial leaves both values possible, and hence has gap within $\gap$ of $1/2$. This proves the comparison. The same gap argument applies to $Q$ by Section~\ref{sec:eleven}. In \thmlink{A}, a gap of at least $1/4$ thus requires rank at least $6K-2$ for $P$, and at least $n^{2/3-\eps}$ for $Q$ for each fixed $\eps>0$, with high probability. The sharp transition for $D_2$ at smaller densities remains open.
+
+\term{Proof plan} Section~\ref{sec:covers} locates the first even cover. Section~\ref{sec:short} proves that the quadratic products cannot advance the first biased parity by a fixed fraction. Sections~\ref{sec:rank} and~\ref{sec:centres} analyse the ranks of larger sums. Section~\ref{sec:window} resolves the integer fluctuations for five linear slots. Section~\ref{sec:locality} proves optimality at fixed locality. Section~\ref{sec:matrix} proves the matrix estimates used at the two different scales.
+
+\section{The first bias for an arbitrary predicate}\label{sec:covers}
+Let $P$ act on $d$ slots, with sign $f_P=(-1)^P$. A Walsh mask is a subset $A$ of the slots. Write
+\[
+ \widehat f_P(A)=\E_z f_P(z)(-1)^{\sum_{i\in A}z_i},\qquad
+ a=\min\{|A|:\widehat f_P(A)\ne0\},\qquad
+ w=\#\{A: |A|=a,\ \widehat f_P(A)\ne0\}.
+\]
+Within this section $a\ge3$ and $\nu=a/2-1$. The predicate can have any degree. Define
+\[
+ T_w=\frac{e}{a^{a/(a-2)}}\left(\frac{n^{a/2}}{wm}\right)^{1/\nu},\qquad
+ \Ree_L=\left(\frac{L}{en}\right)^{L/2}\quad(L>0),\qquad\Ree_0=1 .
+\]
+Then $(emw/t)^t\Ree_{at}=(t/T_w)^{\nu t}$. We prove $K/T_w\to1$ in probability under the assumptions of \thmlink{D}. We also produce a witness whose absolute sign mean is the product of $t$ nonzero minimum-weight coefficients.
+
+\subsection{Counting the possible supports}
+Suppose $\beta_I>0$ for $t$ rows. Expand the signs in Walsh characters. Some choice of a nonzero coefficient in each row must give even multiplicity at every seed position. For specified masks using a total of $L$ slots this probability is zero for odd $L$. For even $L$, first sample with replacement. Pairing equal slots bounds the probability by $(L-1)!!\,n^{-L/2}\le C\Ree_L$ by Stirling's bounds. Conditioning all $t$ rows to be injective costs $\exp(O_d(t/n))$.
+
+For $at\le L\le dt$, the derivative of $\log\Ree_L$ is $\tfrac12\log(L/n)$. Thus for $t=o(n)$ each extra slot costs at most $\sqrt{dt/n}$ in this bound. Summing over the masks, the expected number of biased sets of size $t$ is at most
+\begin{equation}\label{eq:normal}
+ C\binom mt e^{O(t/n)}\Ree_{at}(w+2^d\sqrt{dt/n})^t
+ \le C(t/T_w)^{\nu t}\exp(O(t\sqrt{t/n})).
+\end{equation}
+The sum up to $(1-\eps)T_w$ tends to zero by geometric domination for every fixed $\eps>0$.
+
+\term{Witnesses with a prescribed form} Call a set clean if its slots consist of pairs joining different rows and private slots, all pair labels and private labels distinct, and the paired slots in each row form one of the $w$ minimum masks. The masks and the pairing are recovered uniquely from the repetitions. Averaging the private bits of each row leaves just its chosen Walsh term, since no proper subset can have a nonzero coefficient. The product of the resulting characters is one. Hence the bias has magnitude $\prod_{i\in I}|\widehat f_P(A_i)|$.
+
+Take $t$ even with $t/T_w\to1+\eps$, and let $p_t$ be the chance a specified set is clean. For the $L=at$ selected slots a uniform pairing avoids pairs internal to a row with probability tending to $e^{-(a-1)/2}$. Indeed there are $t\binom a2$ forbidden pairs. For each fixed $j$, the number of ordered disjoint $j$-tuples of these pairs is $(t\binom a2)^j(1+O_j(1/t))$, with inclusion probability $[(L-1)(L-3)\cdots(L-2j+1)]^{-1}$. These factorial moments give the stated Poisson zero probability by inclusion-exclusion. The limit is unchanged after deleting any fixed number of slots provided the remainder has even size. Thus
+\begin{equation}\label{eq:pt}
+ p_t=(e^{-(a-1)/2}+o(1))w^t(at-1)!!\,
+ \frac{(n)_{dt-at/2}}{(n)_d^t}
+ =w^t\Ree_{at}\exp(o(t)).
+\end{equation}
+Here $(n)_j$ is a falling factorial. The loss from requiring distinct labels is $\exp(-O(t^2/n))=\exp(-o(t))$, which can be small in absolute terms.
+
+We record a counting bound that will also handle the products. For three groups of $L_1,L_2,L_3$ independent uniform slots let the three incidence vectors modulo two agree outside a prescribed set of $v$ vertices. There is an absolute $C$ such that the probability of this event is at most
+\begin{equation}\label{eq:triple}
+ C\left(\prod_i\Ree_{L_i}\right)
+ \exp\left(\sqrt{L_1L_2L_3/n}+v\sum_i\sqrt{L_i/n}\right).
+\end{equation}
+In particular two empty groups give a bound for one incidence vector supported on a prescribed set.
+
+To prove this, mark individual slots taking values in the prescribed set. At each other vertex used an odd number of times in each group, take one triple with one slot from each group. Pair everything left within each group. For $h\le L$ distinguished slots, with $L-h$ even, the group factor satisfies
+\begin{equation}\label{eq:slots}
+ (L)_h(L-h-1)!!\,n^{-(L-h)/2}\le C\Ree_L(Ln)^{h/2}.
+\end{equation}
+Here $(L)_h$ is a falling factorial and $(-1)!!=1$. By Stirling's bounds the ratio is at most a constant times
+$\sqrt{(L+1)/(L-h+1)}\,e^{-h/2}(L/(L-h))^{(L-h)/2}$ with the last power one at $h=L$. For $h\le L/2$ use $\log(1+y)\le y$. For $h>L/2$ the exponential part is at most $\exp(-(1-\log 2)L/4)$ by monotonicity in $h$. This proves~\eqref{eq:slots}, including $L=0$ by convention. For $q$ ordered triples and $d_i$ ordered marked slots in group $i$, apply~\eqref{eq:slots} with $h=q+d_i$. Multiply by $n^{-2q}(v/n)^{\sum d_i}$ and divide by $q!\prod_i d_i!$ to forget the orders. Summing the exponential series gives~\eqref{eq:triple}.
+
+\subsection{The overlap calculation}\label{sec:overlap}
+Let $Z_t$ count clean sets. For two independent uniform $t$-subsets of $[m]$, let $P_l$ denote the probability of overlap $l$ and $p_{t,l}$ the joint clean probability for specified sets with this overlap. The contribution at $l$ to $\E Z_t^2/(\E Z_t)^2$ is $P_l p_{t,l}/p_t^2$. The disjoint contribution tends to one since $t^2=o(m)$.
+
+\term{Small overlaps} Look at the $l$ shared rows, in the unconditioned host law $U$ (each row injective) and in the law $Q$ given that a specified $t$-set containing them is clean. Conditional on the shared rows the two other groups of rows are independent. Bayes' formula gives
+\[
+ \frac{p_{t,l}}{p_t^2}=\sum_z Q(z)^2/U(z).
+\]
+Group these shared lists by their exact pattern $\pi$ of repeated slots. If there are $u$ pairs then $dl-u$ distinct labels are used. By symmetry of the labels the contribution of the pattern is
+\[
+ Q(\pi)^2\,\frac{(n)_d^l}{(n)_{dl-u}}\le Q(\pi)^2 n^u e^{O_d(l^2/n)} .
+\]
+Conditional on the masks, the pairing in a clean set is uniform among the allowed pairings since the number of label assignments is constant. Specifying $u$ pairs costs at most $C(C_a/t)^u$, even if some masks would make these pairs impossible. Indeed the unconstrained probability is the reciprocal of the first $u$ factors in $(at-1)!!$, in descending order. Their geometric mean is at least that of all the factors, of order $t$. Conditioning on avoiding internal pairs costs a bounded factor. There are at most $(dl)^{2u}/u!$ patterns, and $u\le al/2$. Consequently
+\begin{equation}\label{eq:tiny}
+ \frac{p_{t,l}}{p_t^2}
+ \le C e^{O(l^2/n)}\sum_{u\le al/2}\frac{(C l^2 n/t^2)^u}{u!}
+ \le C_1^l(1+l\,n/t^2)^{al/2}\qquad(l\ge1).
+\end{equation}
+For the last inequality bound $(C l^2 n/t^2)^u$ by $(Cl)^u\max(1,l\,n/t^2)^{al/2}$ and sum. Since $P_l\le(et^2/(lm))^l$, the contribution is at most
+\[
+ \left[C_2\left(\frac{t^2}{lm}+(l/t)^\nu\right)\right]^l
+\]
+using $m\asymp n^{a/2}/t^\nu$. For small enough fixed $\delta$ this is at most $2^{-l}$ on $1\le l\le\delta t$ for all large $n$, and tends to zero at each fixed $l$.
+
+\term{Overlaps of positive relative size} Fix the masks in both sets. Let $D$ be the total number of slots selected by the first mask but not the second across the $l$ shared rows. The number of slots selected by both is $al-D$. The three groups used by just the first set, just the second and both have sizes
+\[
+ L_1=L_2=a(t-l)+D,\qquad L_3=al-D .
+\]
+Both sums vanishing requires the incidence vectors of these groups to agree. Use~\eqref{eq:triple} with $v=0$. The exponential correction is $\exp(o(t))$, including the cost of distinctness in each row.
+
+We claim uniformly for $l\ge\delta t$ that
+\[
+ p_{t,l}\le w^{2t-l}\Ree_{a(t-l)}^2\Ree_{al}\exp(o(t)).
+\]
+To see this consider any sequence of $l,D$ and pass to a subsequence where $D/t$ has a limit. The log ratio of the product of the three $\Ree$ factors to its value at $D=0$ is
+$-\tfrac D2\log(n/t)+O(t)$, with the $O(t)$ term $o(t)$ if $D=o(t)$. This follows by scaling each $L_i$ by $t$ and using uniform continuity of $x\log x$ including at zero. If the limit is positive, the loss beats all $w^{2t}$ choices. Otherwise at most $D=o(t)$ shared rows use different masks, so the number of choices is at most
+$w^{2t-l}\sum_{h\le D}\binom lh w^h=w^{2t-l}\exp(o(t))$.
+Taking the largest bound over $D$ and allowing $O(t)$ values proves the claim.
+
+Write $\theta=l/t$ and $0\log0=0$. Stirling's formula for
+$P_l=\binom tl\binom{m-t}{t-l}/\binom mt$ gives uniformly in $l$
+\begin{align}
+ \log P_l&=-l(\log(m/t)+1)-t[\theta\log\theta+2(1-\theta)\log(1-\theta)]+o(t),\notag\\
+ \log\frac{P_l p_{t,l}}{p_t^2}
+ &\le -\nu l\log(t/T_w)+\nu t[\theta\log\theta+2(1-\theta)\log(1-\theta)]+o(t).
+ \label{eq:overlap}
+\end{align}
+The second line adds $2\log\Ree_{a(t-l)}+\log\Ree_{al}-2\log\Ree_{at}-l\log w$ to the first, using~\eqref{eq:pt}. This gives exponential decay for all $l\ge\delta t$. Hence $\operatorname{Var}Z_t=o((\E Z_t)^2)$ and a clean set exists with high probability. Together with~\eqref{eq:normal} this proves \thmlink{D}. \hfill$\square$
+
+\section{Short parities and exact independence}\label{sec:short}
+We now use the assumptions of \thmlink{C}. Both $T$ and $R$ tend to infinity as powers of $n$ strictly between zero and one. Put
+\[
+ \chi=1-\frac{2(s-1)}{a-2},\qquad \omega=1-\frac{s-1}{b},
+ \qquad T=\Theta(n^\chi),\quad R=\Theta(n^\omega).
+\]
+In each row first expose the $b$ disjoint product edges. Given these edges the $a$ linear slots form a uniform ordered injection avoiding their endpoints. For $t$ rows this conditional law is dominated by the independent uniform slot law times $\exp(O_{a,b}(t/n))$, since only a bounded number of positions is forbidden at each draw.
+
+\term{A necessary condition} For $I$ of size $t$ write $V_I$ for all product endpoints in those rows. If any position outside $V_I$ occurs an odd number of times in the linear slots then averaging its seed bit gives $\beta_I=0$. Hence~\eqref{eq:triple} with $v\le2bt$ gives
+\begin{equation}\label{eq:linear}
+ \Pr[\beta_I>0\mid\text{product slots}]\le
+ C\Ree_{at}\exp\left(Ct\sqrt{t/n}+Ct/n\right)
+\end{equation}
+for $1\le t\le n$. In particular the expected number of biased parities of size $t$ is at most
+\begin{equation}\label{eq:first}
+ C t^{-1/2}(t/T)^{\nu t}\exp\left(Ct\sqrt{t/n}+Ct/n\right)
+\end{equation}
+by Stirling's bound for $\binom mt$. As in Section~\ref{sec:covers} the sum up to $(1-\eps)T$ tends to zero.
+
+\term{A sufficient condition} The sign expansion for $P_{a,b}$ has a unique minimum mask, the $a$ linear slots, with coefficient $2^{-b}$. By \thmlink{D} and its clean-set proof, with high probability there is a biased set of size $t\le(1+\eps)T$ with sign mean $2^{-bt}$. Thus
+\begin{equation}\label{eq:coverconclusion}
+ K/T\xrightarrow{\Pr}1,\qquad J\le(1+\eps)bT\quad\text{with high probability}.
+\end{equation}
+
+\term{Nearly disjoint products in a short biased sum} Call an edge isolated if both its endpoints occur just once among the product slots of the chosen rows. An isolated edge contributes a factor of magnitude $1/2$ to the bias even in the presence of arbitrary linear terms, by averaging its two bits. If $D_I$ product slots repeat a previously sampled endpoint, at most $2D_I$ edges can be nonisolated. This follows by charging a position of multiplicity $j\ge2$ for $j-1$ repeats. In particular
+\begin{equation}\label{eq:isolated}
+ -\log_2\beta_I\ge bt-2D_I,\qquad
+ \Pr[D_I\ge d]\le\binom{2bt}d\left(\frac{2bt}{n-2b+1}\right)^d .
+\end{equation}
+Expose endpoints in order and specify the slots that repeat to obtain the probability bound.
+
+For each fixed $\eps>0$ there is $\xi>0$, with $\chi+\xi<1$, such that with high probability
+\begin{equation}\label{eq:short}
+ \beta_I>0,\quad |I|\le Tn^\xi
+ \quad\Longrightarrow\quad -\log_2\beta_I\ge (1-\eps)b|I|.
+\end{equation}
+It suffices to consider $T/2\le t\le Tn^\xi$. Multiply~\eqref{eq:first} by the repeat probability in~\eqref{eq:isolated} for $d=\lceil\eps bt/2\rceil$, which is valid by the conditional estimate~\eqref{eq:linear}. The log of the bound is at most
+\[
+ \left(\nu\xi-\tfrac{\eps b}2(1-\chi-\xi)\right)t\log n+O(t).
+\]
+Choose $\xi$ to make the coefficient negative and sum over sizes.
+
+\section{How low rank constrains a large parity}\label{sec:rank}
+For $I$ let $M_I$ be the alternating adjacency matrix of its product edges counted modulo two. For every quadratic $q$ with polar matrix $M$,
+\[
+ \left|\E(-1)^{q(x)}\right|^2
+   =\E_h \ind_{\{Mh=0\}}\,(-1)^{q(h)+q(0)}\ \in\ \{0,2^{-\rk M}\}.
+\]
+Indeed average the difference between $x+h$ and $x$ over $x$. The residual exponent is linear on the kernel. Adding a linear form does not change $M$, so the Fourier absolute sum of the sign is $2^{\rk M/2}$ by Parseval. In particular a nonzero bias at least $2^{-j}$ implies $\rk M_I\le2j$.
+
+We use two matrix facts. An alternating matrix of rank $r$ has a nonsingular principal block of order $r$. Pivot on an off-diagonal one and its transpose, then induct on the alternating Schur complement. If $B$ indexes such a block, then
+\begin{equation}\label{eq:schur}
+ M=M_{*,B}(M_{B,B})^{-1}M_{B,*}
+\end{equation}
+by column dependence. Rank zero means the zero matrix. Thus specifying all edges that meet any $W\supset B$ determines the parity pattern of the remaining edges. This argument will be applied to a union over choices of $W,B$.
+
+\subsection{The sparse matrix estimates used below}\label{sec:input}
+In an allocation matrix each row consists of a prescribed number of independent uniform draws from $N$ bins. Its binary entries are the counts reduced modulo two. We state the input here and prove it in Section~\ref{sec:matrix}.
+
+\boxnote{\named{Proposition}{res:robust} Let $k\ge3$ be fixed. Suppose the number of rows is at most $\lambda N$ with $\lambda<\alpha_k$. Assume either that every row has length $k$, or that $k\ge8$ and every row has length in $[k,3k/2]$. For every fixed $\eta>0$ there is $\zeta>0$ such that, except with probability $e^{-\Omega(N)}$, the sum of any $\eta N$ or more rows has Hamming weight greater than $\zeta N$. The constants are uniform over the allowed length sequences.
+
+For uniform length $k$ and fixed limiting density greater than $\alpha_k$, the dimension of the space of dependencies is $\Omega(N)$ except with probability $e^{-\Omega(N)}$.}
+
+\subsection{The two ends of the size range}\label{sec:ends}
+Set $L_*=\min\{bT,R\}$. Fix a constant $D>0$ and take $j=\lceil D L_*\rceil$. We bound all sets $I$ with $\beta_I\ge2^{-j}$. Throughout, positive constants in estimates may depend on the fixed predicate, $c,s,D$. Put $w=2j$.
+
+\term{A positive fraction of all possible edges} For every fixed $\eta>0$, with high probability every $|I|\ge\eta n^2$ has $\rk M_I>2j$. Only $s=2$ needs proof. Take $N=\binom n2$ bins indexed by unordered pairs. Independent uniform draws of $b$ pairs per row, conditioned on disjointness within each row, have the product law of our host. Conditioning costs $\exp(O(m/n))$. Since $m/N\to2c<\alpha_b$, Proposition~\ref{res:robust} implies that all these sums have at least $\zeta N$ odd entries above the diagonal, with high probability.
+
+On the other hand, with high probability no alternating matrix of rank at most $2j$ with this many edges is supported on the sampled edges. There are at most $2^{4nj}$ matrices of this rank by factorisation. To bound containment of a prescribed set, first use the unconditioned allocation model. Take a Poisson number of draws of mean $2bm$ from the same sequence. Except with probability $e^{-\Omega(N)}$ it dominates $bm$ draws. Distinct bin counts are then independent and the occupancy probability is bounded by a fixed $p<1$. Thus the chance of any such support is at most $e^{-\Omega(N)}+2^{4nj}p^{\zeta N}=e^{-\Omega(N)}$ before conditioning, since $j=o(n)$. This proves the claim after conditioning.
+
+\term{An estimate for all smaller sets} For fixed $I,W,B$ with $|I|=t$, $|W|=w$ and $B\subseteq W$, expose which of the $bt$ edges meet $W$ and their values. If~\eqref{eq:schur} holds, the remaining $q$ edges must have a prescribed binary sum. Before imposing disjointness in rows they are uniform independent pairs outside $W$. Their chance of reaching any prescribed vector is at most
+\[
+ (C\sqrt t/n)^q .
+\]
+In fact the square of a point mass is at most the collision probability of two independent sums. In the combined $2q$ draws every occupied bin must occur evenly, with probability at most $(2q)^q/\binom{n-w}2^q$ by pairing. The bound includes $q=0$. Each edge meets $W$ with probability at most $Cj/n$. The binomial sum over $q$ gives $(C(j+\sqrt t)/n)^{bt}$. Conditioning just the $t$ rows gives the following bound on the probability that a witness of size $t$ exists.
+\begin{equation}\label{eq:master}
+ \exp(O(j\log n))
+ \left[\frac{Cm}{t}\left(\frac{j+\sqrt t}{n}\right)^b
+       \min\{1,(C t/n)^{a/2}\}\right]^t .
+\end{equation}
+The prefactor counts $W,B$. The cost $\exp(O(t/n))$ is absorbed in $C$. The last factor follows from~\eqref{eq:linear} when $t\le n$, conditional on all product positions, and the trivial bound otherwise.
+
+Choose any sufficiently small fixed $\xi>0$ as in~\eqref{eq:short}. For $L_*n^\xi\le t\le\delta n$ the bracket is at most $C(t/n)^\nu$, because $j=O(R)$, $\sqrt n=o(R)$ and $m(R/n)^b=O(n)$. Choose $\delta>0$ small. For $\delta n\le t\le\eta n^2$ the bracket is at most
+\[
+ C\left((j/R)^b\,n/t+(t/n^2)^{b/2-1}\right).
+\]
+By taking $\eta$ small and $C_0$ large this is below $1/2$ for $t\ge C_0 n$, and for all $t\ge\delta n$ if $j=o(R)$. In each use $t\ge L_*n^\xi$, so the prefactor is harmless. Choose $\xi$ with $L_*n^\xi=o(n)$.
+
+Thus if $a<2b+2$ all candidates lie in the range of~\eqref{eq:short}, reducing $\xi$ slightly to absorb fixed factors. With $D=2$,~\eqref{eq:coverconclusion} supplies a candidate and the lower bound on $K$ forces $J/(bT)\to1$ and the asserted support size of every maximiser. If $a\ge2b+2$, the interval $\delta n\le t\le C_0 n$ remains. It gives the other scale in the theorem.
+
+\section{The cost of fixing seed bits}\label{sec:centres}
+Assume $a\ge 2b+2$ throughout this section, so $a\ge8$, $L_*=R$ and $R=o(n)$. We first produce a large bias. We then prove the converse using only the public lists and a rank condition. In particular we must recover a set of about \emph{half} the polar rank. Using all the principal indices in~\eqref{eq:schur} would lose a factor of two.
+
+\subsection{Fixing a prescribed set}\label{sec:fix}
+For $A\subseteq[n]$ call a row eligible if each product edge has precisely one endpoint in $A$. With $h=|A|$ the probability is
+\begin{equation}\label{eq:eligible}
+ q_h=2^b\frac{(h)_b(n-h)_b}{(n)_{2b}}
+       \sim(2h/n)^b\qquad (h\to\infty,\ h=o(n)).
+\end{equation}
+Take a fixed $A$ of size $h=\lceil(1+\eps)R\rceil$. The mean number of eligible rows is asymptotic to $(1+\eps)^b\alpha_a n$. By a binomial tail bound we may keep a fixed multiple of $n$ such rows at density strictly above $\alpha_a$. Given their product slots, the linear slots have the domination bound of Section~\ref{sec:short}. Proposition~\ref{res:robust} at length $a$ shows that their linear incidence matrix has a space $\mathcal D$ of dependencies of dimension $\Omega(n)$ with high probability.
+
+When the seed is zero on $A$, every parity from $\mathcal D$ vanishes. Averaging the corresponding signs over $\mathcal D$ gives the indicator that all these parities vanish. Its expectation is at least $2^{-h}$. Removing the zero parity leaves some nonempty parity with
+\[
+ \beta_I\ge \frac{2^{-h}-|\mathcal D|^{-1}}{1-|\mathcal D|^{-1}} .
+\]
+This proves $J\le(1+\eps)R+O(1)$ with high probability.
+
+\subsection{Recovering a small set from a low rank}\label{sec:localise}
+Fix $0<\eps<1$, $j=\lceil(1-\eps)R\rceil$, $w=2j$ and the constants $\delta,C_0$ of Section~\ref{sec:ends}. All estimates below are simultaneous over the indicated sets.
+
+\named{Lemma}{res:smallset} With high probability every $I$ with $\delta n\le t=|I|\le C_0n$ and $\rk M_I\le 2j$ has a set $A$ of at most $j$ positions for which all but $O(n/\log\log n)$ rows of $I$ are eligible.
+
+\emph{Proof.} Consider all choices $I,B,W$ in~\eqref{eq:schur}, padding $B$ to a set $W$ of size $w$. Work with independent uniform unordered edges before conditioning each row on disjointness. At these sizes the conditioning costs only $\exp(O(1))$ for each choice of $I$. Sort the $bt$ edge occurrences into $q$ entirely outside $W$, $d$ entirely inside, and the remaining crossing occurrences. Conditional on their types, the crossing occurrences have independent uniform endpoints on the two sides.
+
+\term{Counting the exceptions} For any event on the crossing occurrences of probability at most $p$ given the specified types, the union bound requiring also that $B$ certify~\eqref{eq:schur} is at most
+\begin{equation}\label{eq:cost}
+ \exp(O(n))\left(\frac{\sqrt n}{w}\right)^q
+       \left(\frac{w}{n}\right)^d p .
+\end{equation}
+Indeed, for each crossing realisation, reveal also the internal edges. The $q$ remaining draws must hit the prescribed sum outside $W$, at cost $(C/\sqrt n)^q$ by the collision bound in Section~\ref{sec:ends}. The probabilities of the internal and crossing types contribute at most $(Cw/n)^{bt-q+d}$. Now
+$\binom mt(w/n)^{bt}\le\exp(O(n))$ by $m(w/n)^b=O(n)$ and $t\ge\delta n$. The choices of $W,B$ cost $\exp(o(n))$ and the type patterns cost $\exp(O(n))$. This proves~\eqref{eq:cost}, also after summing over type patterns with the stated counts. Both bases in~\eqref{eq:cost} are $O(n^{-\gamma})$ for some $\gamma>0$. Thus $q+d\le C_1n/\log n$ uniformly with high probability, taking $C_1$ sufficiently large.
+
+\term{The factor of two} Delete the outside endpoints of the $q$ exterior occurrences. On the remaining outside vertices the polar matrix has zero block. Let $C$ be the rectangular block from $W$ to these vertices. A matrix
+$\left(\begin{smallmatrix} * & C\\ C^\mathsf T & 0\end{smallmatrix}\right)$
+has rank at least $2\rk C$ by restricting to a square nonsingular minor of $C$ on both sides. Thus $\rk C\le j$. Guess the deleted set, basis rows $A\subseteq W$ and pivot columns $P$ of $C$ with $|A|=|P|\le j$ at cost $\exp(O(n))$. Test the guesses only after exposure. This makes each necessary condition on crossings usable in~\eqref{eq:cost} without conditioning on a successful rank test.
+
+The deleted set, $P$ and all vertices of outside crossing degree greater than $n^{1/4}$ together have size at most $C_2 n/\log n$, since there are at most $bt/n^{1/4}$ such high degrees. The conditional probability that any such set receives $u=\lceil C_3 n/\log\log n\rceil$ or more crossing endpoints is at most
+\[
+ 2^{n+bt}(2C_2/\log n)^u .
+\]
+Specify the set and draws. Choosing $C_3$ sufficiently large beats every exponential cost above. In particular these exceptional columns account for $O(n/\log\log n)$ crossings even for adaptive choices.
+
+Reveal all outside crossing endpoints, which inside endpoints belong to $A$, their values there and all inside endpoints at pivot columns. These data prescribe the block by
+$C=C_{*,P}(C_{A,P})^{-1}C_{A,*}$
+when the guesses are valid, with zero target for empty bases. In each remaining column with $l$ unrevealed occurrences, their endpoints are independent uniform on $W\setminus A$. Their incidence sum must hit a prescribed vector, at cost at most $(2l/(w-|A|))^{l/2}$ by the collision bound of Section~\ref{sec:ends}. Here $l\le n^{1/4}$, $w-|A|\ge j$ and $j/\sqrt n\to\infty$. The column events use disjoint remaining draws. If their total number of draws exceeds $C_4 n/\log n$, multiplication therefore beats $\exp(O(n))$ for large $C_4$. This counts repeated edges even when they cancel. Every ineligible row has an internal or exterior edge, or a crossing with inside endpoint off $A$. The asserted bound follows. \hfill$\square$
+
+\subsection{The linear system after restriction}
+For any $A$ of size at most $j$, the mean number of eligible rows is at most
+$((1-\eps)^b\alpha_a+o(1))n$ by~\eqref{eq:eligible} and its falling-factorial upper bound. Choose $\lambda$ strictly between $(1-\eps)^b\alpha_a$ and $\alpha_a$. Except with exponentially small probability every such $A$ has at most $\lambda n$ eligible rows, by a binomial tail and $\exp(O(j\log n))=\exp(o(n))$ choices.
+
+Fix $A$ and an assignment of its bits. On each eligible row mark the outside endpoint of a product if its inside endpoint was assigned one. Form a binary row from \emph{all} $a$ original linear slots and the marked endpoints. Its length lies in $[a,a+b]\subseteq[a,3a/2]$. Keeping linear slots inside $A$ merely changes the resulting coefficient vector on $A$. Conditional on the set of eligible rows and their inside product endpoints and orientations, these lists are independent. In each list the outside endpoints are uniform without replacement off $A$, followed by linear slots avoiding the product endpoints. Including the unmarked outside endpoints, the likelihood ratio against independent uniform draws on $[n]$ is bounded per row by
+\[
+ \frac{n^{a+b}}{(n-|A|)_b(n-2b)_a}=\exp(O((|A|+1)/n)).
+\]
+Projection to marked and linear slots preserves this bound. Across at most $\lambda n$ rows it costs $\exp(o(n))$.
+
+By the mixed-length part of Proposition~\ref{res:robust}, with high probability the sum of any $\delta n/2$ or more such rows has weight at least $\zeta n$ for some fixed $\zeta>0$. This holds simultaneously over all $A$ and assignments because their count is $\exp(o(n))$ and the error before conditioning is exponentially small.
+
+Now suppose $\beta_I\ge 2^{-j}$ for $\delta n\le |I|\le C_0n$. Choose $A$ from Lemma~\ref{res:smallset}. Some assignment on $A$ must leave a nonzero sign mean on the other bits. Away from $A$ and the slots of the $o(n)$ exceptional rows, the polynomial on the remaining seed bits is linear with coefficients given by the sum of its eligible rows. A nonzero coefficient there would make the mean zero. With $e_I$ exceptional rows, at least $|I|-e_I\ge\delta n/2$ eligible rows therefore give a sum of weight at most $|A|+(a+2b)e_I=o(n)$, a contradiction.
+
+Together with Section~\ref{sec:ends} and~\eqref{eq:short}, this proves the required lower bound on $J$. To locate all maximisers take $D$ in the definition $j=\lceil D L_*\rceil$ of Section~\ref{sec:ends} to be a constant strictly between $1$ and $\liminf bT/R$. The upper bound from Section~\ref{sec:fix} puts every maximiser below this rank cost, while~\eqref{eq:coverconclusion} and~\eqref{eq:short} exclude the short range. Only the linear range remains. This proves \thmlink{C}, subject to Proposition~\ref{res:robust}. \hfill$\square$
+
+\section{A Poisson law for the first biased parity}\label{sec:window}
+Now take $a=5$, $m\sim cn^2$, $b\ge3$, $0<2c<\alpha_b$. The scale $T$ in~\eqref{eq:scales} uses the actual integer $m$. Define
+\[
+ C_c=\frac{e}{5^{5/3}c^{2/3}},\qquad
+ y=T+\tfrac13\log T,\qquad
+ \Lambda=2b\sqrt5\,C_c^{3/2},\qquad
+ A_0=\frac{e^{-2}}{\sqrt\pi}\cosh\Lambda,\quad
+ A_1=\frac{e^{-2}}{\sqrt\pi}\sinh\Lambda .
+\]
+Thus $T\sim C_c n^{1/3}$. Let $X_t$ count the sets $I$ of size $t$ with $\beta_I>0$.
+
+\boxnote{\thmletter{E} \textbf{(integer fluctuations).} In any fixed window $|t-y|\le L$, the joint law of the counts $X_t$ has total variation distance $o(1)$ from independent Poisson variables of means
+\[
+ \lambda_t=A_{t\bmod2}\exp\left(\tfrac32(t-y)\right).
+\]
+For every integer $k$ with $k-y=O(1)$,
+\begin{equation}\label{eq:tail}
+ \Pr[K>k]=\exp\left(-\frac{\lambda_k+\lambda_{k-1}}{1-e^{-3}}\right)+o(1).
+\end{equation}
+We have $K=y+\Op(1)$ and, with high probability, $\gap=2^{-bK}$ with maximisers exactly the biased parities of size $K$.}
+
+\term{The part due to complete cancellation} Split $X_t$ into sets on which the linear incidence sum is zero and those on which it is nonzero. The same joint assertion holds for these two counts with independent Poisson means
+\[
+ \lambda_t^{(0)}=\ind_{\{t\ {\rm even}\}}\,\frac{e^{-2}}{\sqrt\pi}e^{3(t-y)/2},
+ \qquad \lambda_t^{(1)}=\lambda_t-\lambda_t^{(0)}.
+\]
+At an even size the ratio of the first mean to the total is $1/\cosh\Lambda$, about $7.9\%$ for $b=3,c=1/3$.
+
+The means move with the fractional part of $y$ and the parity of the integer index. For $b=3,c=1/3$, the constants $A_0,A_1$ are approximately $0.963558$ and $0.960528$. The two constants differ because product endpoints can absorb an odd number of linear slots.
+
+\subsection{The local mean}\label{sec:localmean}
+Fix $t=y+O(1)$. Write $L'=5t$, $v=2bt$, $\Lambda_t=v\sqrt{L'/n}$ and $(g_0,g_1)=(\cosh,\sinh)$. Let $M_t$ be $\binom mt$ times the bias-event probability for a given set conditional on its product endpoints being distinct. This conditioning concerns only those $t$ rows. We prove that both $M_t$ and $\E X_t$ equal
+\begin{equation}\label{eq:moving}
+ \widetilde\lambda_t(1+O(1/T)),\qquad
+ \widetilde\lambda_t=\frac{e^{-2}}{\sqrt{\pi t}}(t/T)^{3t/2}g_{t\bmod2}(\Lambda_t).
+\end{equation}
+
+On disjoint products, $\beta_I>0$ exactly when the linear slots off the endpoints $V_I$ have even multiplicity, since each product has full Walsh support on its two slots. For $h\equiv L'\pmod2$ mark the $h$ slots hitting $V_I$ and pair the others. Before enforcing distinctness or excluding further hits, independent draws weighted by these pairings give, for $0\le h\le\log t$,
+\begin{equation}\label{eq:fixedh}
+ \binom{L'}h(v/n)^h(L'-h-1)!!\,n^{-(L'-h)/2}
+ =\sqrt2\,\Ree_{L'}\frac{\Lambda_t^h}{h!}\big(1+O((1+h)^2/t)\big)
+\end{equation}
+by Stirling's formula. For larger $h$ the left side divided by $\Ree_{L'}$ is bounded by $C(C')^h/h!$ by~\eqref{eq:slots}, with sum $o(1/t)$.
+
+Uniformly over the marked locations the probability of no internal pair is $e^{-2}+O((1+h)/t)$. Indeed the $j$th inclusion-exclusion term for forbidden pairs, for $j\le\log t$, is
+\[
+ \frac{2^j}{j!}\big(1+O(j(h+j)/t)\big).
+\]
+Each successive choice has $10t+O(h+j)$ possibilities and costs $1/(5t+O(h+j))$ in a uniform pairing. Two consecutive Bonferroni truncations near $\log t$ give the bound. Conditioning rows to be injective costs $1+O(t/n)$. For a lower bound require distinct pair labels off $V_I$, losing $O(t^2/n)=O(1/t)$, so each placement is counted once. Requiring distinct marked labels avoiding their own product slots loses $O((1+h)^2/t)$.
+
+Sum over $h$ of the required parity. The errors sum to $O(1/t)$ relative to the main term since $\Lambda_t\to\Lambda>0$. Also
+$\binom mt\Ree_{5t}=(t/T)^{3t/2}(1+O(1/t))/\sqrt{2\pi t}$.
+Nondisjoint products have probability $O(t^2/n)$ and conditional bias-event probability at most $C\Ree_{L'}$ by~\eqref{eq:linear}. This proves~\eqref{eq:moving}. Only $h=0$ contributes to complete cancellation to first order since the marked labels are otherwise distinct apart from the error just bounded.
+
+\term{Finite-size effect} Putting $i=t\bmod2$ gives the identity
+\[
+ \log\frac{\widetilde\lambda_t}{\lambda_t}
+ =\tfrac32[t\log(t/T)-(t-T)]+\tfrac12\log(T/t)
+     +\log\frac{g_i(\Lambda_t)}{g_i(\Lambda)}.
+\]
+It tends to zero, proving the claimed means. At $m=\lfloor cn^2\rfloor$, $\Lambda_t/\Lambda=(t/T)^{3/2}(1+O(n^{-2}))$. Thus $\log(M_t/\lambda_t)=(\log T)^2/(12T)+O(\log T/T)$ by Taylor expansion, and likewise for $\E X_t$. This rate concerns means only.
+
+\subsection{Intersections of two supports}
+Give each indicator the neighbourhood of all sets in the window meeting its rows, including itself. Outside this neighbourhood the indicator is independent of the entire collection. The sum of products of means over neighbouring pairs is $O(T^2/m)=o(1)$ because the total mean is bounded. We bound the sum of joint probabilities over distinct neighbours. The Poisson process form of the Chen--Stein theorem~\cite[Theorem 2]{agg} then applies, followed by grouping by size.
+
+Fix the two sizes $t\le u$, both $y+O(1)$, and let $l\ge1$ be the overlap. Write $r=t-l$ and $k=u-l$. For the joint event, outside the union of product endpoints all three groups of linear slots must have identical parity vectors. Conditional on the products,~\eqref{eq:triple} applies with $v=O(T)$ and group sizes $5r,5k,5l$. All extra exponentials are bounded. The joint probability is at most
+\[
+ C\Ree_{5r}\Ree_{5k}\Ree_{5l}.
+\]
+The product of individual probabilities is bounded below by $c_0\Ree_{5t}\Ree_{5u}$ by Section~\ref{sec:localmean}.
+
+\term{Small overlaps} For $1\le l\le\delta T$ use
+$\Ree_{5(t-l)}/\Ree_{5t}\le(Cn/T)^{5l/2}$ by differentiating $\log\Ree_x$, and the corresponding bound for $u$. The overlap probability is at most $(CT^2/(lm))^l$. Dividing the joint contribution by the bounded product of expected counts gives at most
+\[
+ C\left[C'\left(\frac lT\right)^{3/2}\right]^l ,
+\]
+using $m\asymp n^{5/2}/T^{3/2}$. The sum tends to zero for small fixed $\delta$ by geometric domination.
+
+\term{Interior overlaps} For $\delta T\le l\le(1-\delta)T$, the calculation of~\eqref{eq:overlap} with $a=5$, $t/T\to1$ gives a log ratio at most
+\[
+ \tfrac32 T[\theta\log\theta+2(1-\theta)\log(1-\theta)]+o(T),\qquad\theta=l/T .
+\]
+Replacing $t,u$ by $\lfloor T\rfloor$ in the factorials and the $\Ree$ factors costs $O((\log n)^2)$ in the logarithm because both sizes differ from $T$ by $O(\log n)$. The displayed bound is strictly negative of order $T$.
+
+\term{Nearly coincident supports} When $l>(1-\delta)T$, we have $0\le r\le k\le2\delta T$ for large $n$, with $k\ge1$ for distinct supports. Given the first support and all products, the $5k$ new linear slots must have a prescribed parity vector outside the union of endpoints once the first linear slots are fixed. To bound this point probability, take a collision of two independent copies on the outside positions. By~\eqref{eq:triple} on $10k$ slots with $v=O(T)$ the prescribed probability is at most
+\[
+ C\sqrt{\Ree_{10k}}\le (C' k/n)^{5k/2}.
+\]
+This includes the conditioning cost for row distinctness. For each first support, the number of partners is $\binom tr\binom{m-t}k\le (C T m/k^2)^k$. Their total conditional contribution is at most
+\[
+ \left[C''(k/T)^{1/2}\right]^k ,
+\]
+which again sums to $o(1)$ for small enough $\delta$. Multiplying by the bounded expected number of first supports proves the desired estimate. The window contains only a bounded number of size pairs. For the split counts, index the indicators also by type. The two types on the same row set are mutually exclusive. For distinct sets the sum of the joint probabilities over types equals the original joint probability. Thus both bounds in the Poisson approximation are unchanged, proving the joint assertion.
+
+\subsection{From the counts to the optimum}
+The sum of~\eqref{eq:first} up to $y-L$ is $o(1)+O(e^{-c_1 L})$ for some $c_1>0$. Indeed the sum up to $T/2$ tends to zero. On $[T/2,y]$ the exponential correction is bounded and the derivative of $(3t/2)\log(t/T)$ is bounded below by $(3/2)(1-\log 2)>0$. The window law therefore extends to the lower tail by taking $L$ large after $n$. Summing the two geometric progressions of means proves~\eqref{eq:tail}. Both $A_i$ are positive, so this also proves tightness.
+
+Take an integer window $[h_-,h_+]$ with $h_\pm=\lfloor y\rfloor\pm L$. Except for a probability tending to zero at each fixed $L$, every biased parity in this window has disjoint product endpoints. This follows by multiplying~\eqref{eq:first} by $O(T^2/n)$ using conditional uniformity. Each such parity has bias $2^{-bt}$. Suppose $K$ lies in the window. To compete at $h_+<t\le2T$,~\eqref{eq:isolated} requires at least $d=\lceil b(t-h_+)/2\rceil$ repeats. The expected number of competitors at size $t$ is bounded above by
+\[
+ C_L\exp(C(t-h_+))\,(C'T^2/n)^d .
+\]
+Here~\eqref{eq:first} is bounded at $h_+$, its main exponent has bounded derivative up to $2T$, and the conditional repeat cost follows from~\eqref{eq:isolated}. The sum is $o(1)$. For $t>2T$ the simultaneous support conclusion of \thmlink{C} rules out a maximiser. Taking $L$ large proves \thmlink{E}. At $m=\lfloor n^2/3\rfloor$ we have $T=Cn^{1/3}+o(1)$, proving the first parity assertion of \thmlink{A}. \hfill$\square$
+
+\section{Optimising the bias at fixed locality}\label{sec:locality}
+We prove \thmlink{B}. Throughout, $d$ is fixed, $P$ has degree at most two and $m\sim cn^s$, $2d/(d+2)<s\le2$. Put
+\[
+ D_d=\lfloor4(d-3)/5\rfloor,\qquad \gamma_d=1-2(s-1)/D_d .
+\]
+We first prove the universal bound on $J$, then the bound in the other direction for the explicit construction. All constants in this section may depend on $P,c,s$.
+
+\subsection{Two obstructions for every predicate}
+Let $G$ be the simple graph of quadratic terms, $k$ the number of its nonisolated vertices and $h$ its vertex cover number. Let $\tau$ be the least weight of a nonzero Walsh coefficient. An affine predicate gives $J=0$ for $m>n$, by a dependency of the linear parts. Otherwise
+\begin{equation}\label{eq:universal}
+ J=O\left(n^{1-(s-1)/h}+1\right)
+ \quad\text{with high probability}.
+\end{equation}
+Indeed, fix a cover of $h$ predicate slots and take a seed set of size $u=\lceil C n^{1-(s-1)/h}\rceil$. For sufficiently large $C$, the number of rows sending the cover into this set exceeds $2n$ with high probability. Its mean is $m(u)_h/(n)_h$, which can be made greater than $3n$ even when $u$ is bounded. Setting these seed bits to zero makes all such rows affine. The restricted linear parts have a dependency space of dimension at least $n$. Add constants to the outputs to remove the affine offsets, which preserves absolute biases. Averaging over the dependency space as in Section~\ref{sec:fix} proves~\eqref{eq:universal}.
+
+If $\tau\ge5$, \thmlink{D} supplies a clean set of $O(n^{1-2(s-1)/(\tau-2)})$ rows. Its sign mean is a product of nonzero coefficients of the fixed predicate, giving the same upper bound on $J$. For $1\le\tau\le3$ a collision on a fixed minimum mask gives $J=O(1)$ with high probability. Indeed $s>3/2$ here, so after exposing only these masks the birthday bound gives a repeated unordered set, and the other slots of a selected pair are disjoint off it with probability $1-O(1/n)$. A zero-weight mask gives a biased single output. For $\tau=4$ and $s<2$, the clean-set bound still applies. At $s=2$ take a prefix of length $\lfloor n^{2-\delta}\rfloor$ with arbitrarily small fixed $\delta>0$ to obtain $J=O(n^\delta)$.
+
+It remains to relate $\tau$ and $h$ to the locality. The Walsh support is a coset of the image of the polar matrix. In fact squaring each Fourier coefficient as in Section~\ref{sec:rank} shows that it is nonzero precisely when the mask agrees with a prescribed linear functional on the kernel. Every nonisolated coordinate is balanced on this coset, so $\tau\le d-\lceil k/2\rceil$. For a noncomplete graph on the active slots, $h\le k-2$. For a complete graph its polar rank is at least $k-1=h$ by the all-ones matrix formula, and eliminating pivot coordinates in the coset gives $\tau\le d-h$. Thus for $h\ge2$,
+\[
+ \tau\le d-1-\lceil h/2\rceil,\qquad
+ D'=\min\{2h,\tau-2\}\ \Longrightarrow\ D'+\lceil D'/4\rceil\le d-3.
+\]
+Hence $D'\le D_d$. For $h=1$ the first obstruction suffices. These bounds prove the universal part of \thmlink{B}.
+
+\subsection{A cover for low-rank matrices}
+We will use the following estimate also for graphs with overlapping edges. The proof adapts the sparse row and column bases of Golovnev, Regev and Weinstein~\cite[Lemmas 3 and 4]{grw}, as in~\cite[Section 4.1]{previous}.
+
+\named{Lemma}{res:graphcover} Suppose $m=O(n^2)$ and each row places a fixed nonempty graph with $B$ edges on a uniform injection of its vertices. With high probability every alternating matrix of rank $r$ supported on the union of the sampled edges has a vertex cover of size at most $C r\log(2n)$.
+
+\emph{Proof.} Use a Poisson number of rows of mean $C_0 n^2$ large enough to contain the first $m$ rows except with exponentially small probability, under a coupling by a single sequence. Counts of each ordered list are independent. Each edge has occupancy probability bounded by a fixed $p<1$ since its expected multiplicity is bounded. A prescribed set of $w$ distinct edges is all occupied with probability at most $p^{w/B}$ by Finner's inequality~\cite{finner}. Indeed each count variable enters at most $B$ events, so one may also integrate a coordinate at a time by H\"older with exponent $B$, padding by ones. We transfer the increasing failure event once, after all union bounds.
+
+A matching of size $t$ gives a $t$ by $t$ submatrix with diagonal ones and all $2t$ endpoints different. Choose a nonempty principal submatrix minimising rank divided by size within this square array. Write $l,q,w$ for its size, rank and number of ones. Then $q/l\le r/t$. Every $j$ columns have rank at least $qj/l$ by restriction to the corresponding rows. A basis chosen greedily in order of increasing column weight has total weight at most $qw/l$. Indeed for each integer threshold at most $q/l$ times the number of columns above the threshold can be chosen above it. Sum over thresholds and apply the same proof to rows. These bases determine the matrix by their invertible intersection.
+
+Also $w\ge l^2/(2q)$. Join two indices when either cross entry is one. An independent set gives an identity minor, hence has size at most $q$. Taking vertices preceding all their neighbours in a random order gives one of size at least $l^2/(l+2(w-l))$ by Cauchy--Schwarz. The log count of possible endpoints, bases and entries is at most $C(l+qw/l)\log(2n)$ by listing the ones of the two bases. If $l/q\ge C_1\log(2n)$ for large $C_1$, this is at most half the absolute log cost of occupying all $w$ distinct edges. Use $l\le2qw/l$ and $w\ge C_1^2\log^2(2n)/2$ to sum over polynomially many parameters. Thus $t=O(r\log(2n))$ uniformly. The endpoints of a maximal matching cover the support. \hfill$\square$
+
+\subsection{A positive fraction of the rows at quadratic length}\label{sec:dense}
+Here is an estimate for large sums in which the quadratic terms within each row may share vertices. It is the step that permits the density $c=1/3$.
+
+\named{Lemma}{res:dense} If $G$ contains three disjoint edges or a five-cycle, and $m\sim cn^2$ with $0<c\le1/3$, then for each fixed $\eta>0$ and deterministic $r=o(n)$, the probability of some $|I|\ge\eta n^2$ with $\rk M_I\le r$ is $e^{-\Omega(n^2)}$.
+
+\emph{Proof.} There are at most $2^{2nr}$ possible target matrices. For a symmetric sign matrix $X$ with independent uniform signs above the diagonal and diagonal one, let
+\[
+ \phi(X)=\E_{\sigma}\prod_{ij\in E(G)}X_{\sigma(i),\sigma(j)}
+\]
+for a uniform injection $\sigma$. Fourier inversion on the $\binom n2$ edge coordinates bounds the expected number of sets hitting any one target by
+\begin{equation}\label{eq:dense}
+ \E_X\sum_{t\ge\eta n^2}\binom mt|\phi(X)|^t .
+\end{equation}
+We use a finite partition argument in the spirit of weak regularity and dense graph large deviations~\cite{fk,cv}.
+
+For each fixed $\delta>0$ partition the indices into a bounded number of parts so that the block averages $W$ of $X$ satisfy
+$\max_{S,T}|\sum_{i\in S,j\in T}(X-W)_{ij}|\le\delta n^2$.
+Indeed start with one part and whenever this fails refine every part by the two witness sets. Orthogonal projection onto block-constant matrices increases the normalised squared norm by at least $\delta^2$, by testing against the rectangle. The norm squared is at most one, so at most $\lceil1/\delta^2\rceil$ refinements suffice.
+
+Put $x=n^{-2}\sum_{ij}|W_{ij}|$. Replacing the injection by independent uniform vertices costs $O_G(1/n)$. Replacing $X$ by $W$ one edge at a time costs at most $4\delta$ per edge. On fixing all other vertices, the other factors are a constant times separate functions of the two endpoints, bounded by one. Decomposition into signed level sets gives the rectangle estimate. We obtain
+\[
+ |\phi(X)|\le x^{5/2}+4|E(G)|\delta+O_G(1/n).
+\]
+Indeed bound all other factors by one. Three disjoint edges give $x^3$ by independence. For a five-cycle use Finner's inequality with exponent two on each edge since each vertex occurs twice and the mean of $W^2$ is at most $x$.
+
+For a fixed partition and fixed block counts their probability is at most
+\[
+ \exp\left(-\tfrac12 n^2 I(x)+o(n^2)\right),\qquad
+ I(x)=\log 2-H((1+x)/2),
+\]
+where $H$ is binary entropy in natural units. Indeed each unordered block contributes a binomial probability at most the exponential of minus its edge count times $I$ of its absolute mean. Removing the diagonal changes the weighted means by $O(1/n)$ in total, so convexity and uniform continuity give the bound. There are only $\exp(o(n^2))$ partitions and block counts at fixed $\delta$.
+
+For $0<x\le1$ we have $I(x)>(2/3)\log(1+x^{5/2})$. Use $I(x)\ge x^2/2+x^4/12$ from its Taylor series and $\log(1+y)\le y-y^2/4$ on $[0,1]$. It suffices that $6+z^4-8z+2z^6>0$ for $z=\sqrt x$, which follows from the tangent at $5/6$ by convexity. For $x$ bounded away from zero there is a uniform strict gap. The binomial sum in~\eqref{eq:dense} is at most $(1+|\phi|)^m$, so sufficiently small $\delta$ gives exponential decay there. For $x$ smaller than a sufficiently small fixed constant use $2^m|\phi|^{\eta n^2}$, first choosing the constant and then $\delta$. This proves the claimed bound even after summing over the targets. \hfill$\square$
+
+\subsection{The construction and the remaining sizes}
+Put $\ell=1+\lceil D_d/4\rceil$, $h=2\ell-2$ and $a_0=d-2\ell$. Use the predicate
+\begin{equation}\label{eq:construction}
+ P^*_d=\sum_{i=1}^{a_0}z_i+\sum_{i=1}^{\ell}x_i+
+             \sum_{1\le i<j\le\ell}(x_i+y_i)(x_j+y_j).
+\end{equation}
+Its graph is complete multipartite with $\ell$ parts of size two. It has cover number $h$ and $B=2\ell(\ell-1)$ edges. Its Walsh masks with nonzero coefficients use all $z_i$ and exactly one slot from each pair. Indeed expand the last term's sign in the pair sums, then translate by $\sum_i x_i$. Thus $\tau=d-\ell\ge D_d+2$ and $2h\ge D_d$. We have $a_0\ge4$ for the stated localities. By \thmlink{D}, with high probability a biased set must have size at least $c_* n^{\gamma_d}$ for some fixed $c_*>0$.
+
+Fix small $\eps>0$. By Lemma~\ref{res:graphcover}, a parity with $J_I=-\log_2\beta_I\le n^{\gamma_d-\eps}$ has all surviving edges covered by some $W$ of size $w=\lceil n^{\gamma_d-\eps/2}\rceil$, with high probability. There are $\exp(o(t))$ choices for this cover for $t\ge c_*n^{\gamma_d}$. We bound the chance that all edges outside it cancel.
+
+For fixed rows, specify which active slots in each lie in $W$. If a row has $q$ such slots, its remaining graph has a matching of size $r(q)$ given below.
+\[
+ r(q)=
+ \begin{cases}
+ 3 & q=0,\ \ell\ge3,\\
+ 2 & 0\le q\le h-2\ \text{in all other cases},\\
+ 1 & q=h-1,\\
+ 0 & q\ge h .
+ \end{cases}
+\]
+Indeed four remaining vertices suffice for two disjoint edges, and three vertices always give at least one. Designate such a matching in each row. When all outside edges cancel, every designated occurrence has a companion edge in a different row. In a random ordering of the rows the expected number seeing an earlier companion is at least half the total $L$ designated. Since this count is integral and at most $L$, the probability of seeing at least $\lceil L/2\rceil$ is at least $1/(2L+2)$. Conditional on the specified slots the row distributions are independent. Average over orders, paying the polynomial factor $2L+2$, and expose in each fixed order. Every specified earlier hit has probability at most $8Bt/n^2$ conditional on the past, also within a row by disjointness of the designated edges. Indeed there are at most $Bt$ earlier edges and at least $n-w-d$ available vertices per endpoint.
+
+For $8Bt/n^2\le1$ choose the hits in at most $2^{3t}$ ways. The $a_0$ extra linear slots are sampled after the active slots. If biased, their incidence sum is supported on the at most $2\ell t$ active positions, at conditional cost at most $\min\{1,(C t/n)^{a_0/2}\}^t$ by~\eqref{eq:triple}. Including the choices of rows and slots gives an upper bound of $\exp(o(t))$ times the $t$-th power of
+\begin{equation}\label{eq:last}
+ \frac{8em}{t}\min\{1,(C t/n)^{a_0/2}\}
+ \sum_{q=0}^{2\ell}\binom{2\ell}q(2w/n)^q(8Bt/n^2)^{r(q)/2}.
+\end{equation}
+The membership probabilities use sampling without replacement. The bound also includes the case $L=0$.
+
+Write $p=w/n=O(n^{-(s-1)/h-\eps/2})$. The terms with $q\ge h$ are $O((m/n)p^h)=o(1)$ and the term with $q=h-1$ is $O((m/n^{3/2})p^{h-1})=o(1)$ since $(s-1)/h\le1/2$. Here the minimum factor makes both bounds valid below $t=n$ as well. Terms with $r(q)=2$ and $q>0$ are $O((m/n^2)p)=o(1)$. For $\ell\ge3$ the $q=0$ term is $O((m/n^2)\sqrt t/n)$, so for $t\le\eta n^2$ the whole bracket is below $1/2$ if $\eta$ is small enough. If $\ell=2$ the $q=0$ term is at most $64eB m/n^2$, below $1/2$ for all sizes when $s<2$ or $c<1/(128eB)$ at $s=2$. In these cases $8Bt/n^2\le1$ throughout for large $n$.
+
+Summing the exponential bounds and using Lemma~\ref{res:dense} for $t>\eta n^2$ when $\ell\ge3$ and $s=2$ excludes all candidates. Thus $J\ge n^{\gamma_d-\eps}$ with high probability. Together with the universal bound this proves \thmlink{B}. \hfill$\square$
+
+\subsection{The optimal constant on eleven slots}\label{sec:eleven}
+Take $m=\lfloor n^2/3\rfloor$. We complete \thmlink{A}, including the equality cases. The two obstructions above give $J=o(n^{2/3})$ with high probability unless $h\ge3$ and $\tau\ge8$. By pivot elimination the positive even polar rank is at most $11-\tau$, hence two. On quotienting by the kernel the active coordinate vectors have three possible nonzero images. Two of these pair to one precisely when different. Thus the active graph is complete multipartite with at most three parts. Since $h=k-\max_i |V_i|$ for parts $V_i$ and $\tau\le11-\lceil k/2\rceil$, we have $5\le k\le6$. All isolated slots must be linear since omitting one gives average mask weight at most $10-k/2<8$.
+
+\term{Classification} The four masks form a coset of the polar image. On two parts one can flip either part independently. On three parts one can flip any two simultaneously, by pairing with the third image. At $k=6$ the average weight is eight, so all four weights are eight. Each part is balanced in each mask. Indeed the change from flipping a single part is zero in the two-part case, and the three pairwise sums of changes are zero in the three-part case. Thus all parts are even. Since their sizes are at most three, they are $2,2,2$. At $k=5$ the sizes must be $2,2,1$. Any two parts can be set to either orientation, the third enforcing even flip parity. If both pairs were unbalanced, make both empty. If only one were unbalanced, empty it and the singleton. Either way the total weight would be at most seven. Thus both pairs are balanced.
+
+The quadratic part depends only on the part sums. Before translation by the linear term each mask therefore takes whole parts. Balance forces exactly one linear slot per pair. Up to permutation and complementation this gives $P^*_{11}$ or one of $Q,Q+x_3$. For the latter two the singleton is selected twice across the masks. Thus $w=4$ or $2$ respectively at weight eight, all coefficients of magnitude $1/2$. By \thmlink{D} and its clean witnesses, simultaneously over this finite family with high probability,
+\[
+ K\sim T_w\sim\tfrac e{16}(3/w)^{1/3}n^{2/3},\qquad J\le(1+\eps)T_w.
+\]
+We prove the matching lower bounds. The argument for $Q$ also covers $Q+x_3$, since it uses only the graph, six isolated linear slots and the mask weights and magnitudes.
+
+\term{Short sums for both graphs} For $T_w/2\le t\le T_w n^\xi$ expose the selected slots of any contributing mask choice first, then the remaining slots. With high probability fewer than $\eps t$ masks have weight nine and fewer than $\eps t$ remaining slots repeat any previously exposed label, simultaneously for all such choices. Indeed either failure has expected count at most
+\[
+ C^t(t/T_w)^{3t}(Ct/n)^{\eps t/2}.
+\]
+For the first use the extra slot cost in~\eqref{eq:normal} and at most $4^t$ choices. For the second, specify the repeat slots, each of conditional cost $O(t/n)$. Choose $\xi>0$ with $3\xi<\eps(1/3-\xi)/2$ and sum. All but $3\eps t$ rows thus have a minimum mask with only private unselected slots. Every contributing choice agrees there since a private slot cannot be selected. Hence $\beta_I\le4^{3\eps t}2^{-t}$.
+
+\term{Longer sums} It suffices to exclude polar rank at most $r=\lfloor0.4 n^{2/3}\rfloor$ for biased sums with $t>T_w n^\xi$, since $2C_Q<0.4$. By Lemma~\ref{res:graphcover} take a cover $W$ of size $v=\lceil C n^{2/3}\log n\rceil$, costing $\exp(o(t))$ choices. For $P^*_{11}$,~\eqref{eq:last} applies unchanged since $v/n=o(n^{-1/4})$ and $h=4$. Lemma~\ref{res:dense} handles $t\ge\eta n^2$ for small fixed $\eta$ for both graphs.
+
+For $Q$ use~\eqref{eq:last} with $2\ell$ replaced by five, $a_0=6$, $B=8$, and an enlarged absolute prefactor. At $q=0$ designate a five-cycle with weights $1/2$, giving $r(0)=5/2$. At $q=1,2$ take matchings of sizes two and one. At $q=3$ take one edge if any remains and zero otherwise. Take zero for $q>3$. To justify the fractional case, order rows as before. At least half the total designated weight sees earlier companions with probability at least $1/(4L+4)$ for total weight $L$, by half-integrality. For $j$ required hits on the cycle, Finner's inequality on independent outside vertices gives cost at most $(8Bt/n^2)^{j/2}$. Conditioning on distinctness costs at most two per row. All choices of hits cost only a constant per row.
+
+Call a row regular if precisely three active slots land in $W$ and the remaining two form one of the two parts of size two. With $p=v/n$ its term in the bracket is at most
+\[
+ C(n/t)\log^3 n\min\{1,(t/n)^3\}.
+\]
+The term for $q=0$ is $O((t/n^2)^{1/4})$. For $q=1,2,3$ with a remaining edge the terms are $O(p)$, $O(\sqrt n\,p^2)$ and $O(\sqrt n\,p^3)$ respectively, and for $q\ge4$ they are $O(np^4)$. Thus the bracket is below $1/2$ outside
+\[
+ n/\log^5 n\le t\le n\log^5 n
+\]
+for small enough $\eta$. Within this interval every irregular term is $O(n^{-1/7})$. With $\rho=(\log n)^{-1/3}$, sets with $\rho t$ or more irregular rows are excluded by summation, since their bound is at most $\exp(O(t\log\log n))n^{-\rho t/7}$, allowing a factor $2^t$ for their locations.
+
+\term{Reducing the cover in the remaining interval} We show that all but $O(\rho t)$ rows send a cover of three slots into a set $A$ of size at most $r$. For fixed $W$ let $Y_j(W)$ count sets of $j\le\rho t$ irregular rows whose edges off $W$ cancel. Applying the ordering bound to these rows alone, without the linear factor, yields
+\[
+ \E Y_j(W)\le C(j+1)\left[(t/j)n^{-1/8}\right]^j\le\exp(o(t)),\qquad Y_0(W)=1.
+\]
+Indeed use $t$ as an upper bound on the number of earlier rows. Removing the linear factor costs at most a power of $\log n$ per row, absorbed by changing $1/7$ to $1/8$. The choice of rows costs $(em/j)^j$ in place of $(em/t)^j$, and $j\log(t/j)=o(t)$. In any candidate, the irregular rows alone must cancel off $W$. The disjoint regular rows cost at most $\binom{m}{t-j}(Cp^3)^{t-j}=\exp(O(t\log\log n))$ in expectation, independently of the specified irregular rows. Thus we can afford a further union bound with this exponential cost.
+
+Fix the rows, their regular types and all irregular active slots. The two outside endpoints in each regular row form an independent uniform ordered pair off $W$, and the other three are a uniform injection into $W$. Write $C'$ for the block of $M_I$ from $W$ to its complement. Guess basis rows $A$ and pivot columns $D$ of $C'$ of size at most $r$, at cost $\exp(o(t))$. We test their validity only after exposure. Except at cost $\exp(-\Omega(\rho t\log n))$, fewer than $\rho t$ regular rows hit $D$ or any specified set of at most $2t/n^{1/4}$ further outside vertices. Indeed each hit costs $O(n^{-1/5})$, there are at most $2^t$ choices of rows and even the union over these further sets costs $\exp(o(t))$. This removes columns of regular degree above $n^{1/4}$ as well.
+
+Expose all outside endpoints, the locations and values of regular inside slots in $A$, and all slots of rows hitting $D$ or the removed columns. The basis rows and pivot columns now prescribe the block. If at least $\rho t$ remaining regular rows have an inside slot outside $A$, choose a cut of their outside pairs separating at least half of them by averaging. Retain one unexposed inside slot in each separated row, exposing everything else. Choose the cut and retained slots using only exposed data. Each retained slot contributes to precisely one column on the first side, since each of the three inside slots is adjacent to both outside slots. The draws are independent, each uniform on $W\setminus A$ with at most two exclusions. For a column with $j$ such draws the required parity vector has probability at most
+\[
+ e^{O(j/(v-r))}(2j/(v-r))^{j/2}
+\]
+by conditioning independent draws and using the collision argument of Section~\ref{sec:ends}. Since $j\le n^{1/4}$, multiplication over the first side gives $\exp(-\Omega(\rho t\log n))$. This beats the union cost and proves the reduction.
+
+\term{Six linear slots} With high probability every $A$ of size at most $r$ receives a three-slot cover on at most $0.05n$ rows. The mean is at most $2m(r/n)^3<0.043n$ since there are two such covers. Every $W$ receives one on at most $C n\log^3 n$ rows. Both claims follow by binomial tails and $\exp(o(t))$ choices. After exposing all active slots we have at most $Y_j(W)$ choices for the irregular rows. The other $O(\rho t)$ exceptions can be chosen from the $C n\log^3 n$ rows in $\exp(o(t))$ ways since $n/t\le\log^5 n$. These bounds depend only on active slots. We may average $Y_j(W)$ unconditionally after bounding the linear-slot probability uniformly.
+
+Consequently $t\le0.06n$ and the expected count on the stated high probability events is at most
+\[
+ \exp(o(t))\left[\frac{0.05en}{t}\left(\frac{6t}{en}\right)^3
+                    e^{5\sqrt{6t/n}}\right]^t.
+\]
+Indeed the other rows are chosen from at most $0.05n$ possibilities, with a factor $\exp(o(t))$ for replacing their number by $t$ in the binomial bound since $n/t\le\log^5 n$. Given the active slots,~\eqref{eq:triple} applies to the $6t$ linear slots with at most $5t$ exceptional positions. The bracket increases to less than $0.106$ at $t=0.06n$. Summation and then $\eps\downarrow0$ prove the required lower bounds on $J$, completing \thmlink{A}. \hfill$\square$
+
+\section{Exponential estimates for sparse binary matrices}\label{sec:matrix}
+This section proves Proposition~\ref{res:robust}. The uniform-length argument follows Breuillaud~\cite[Section 3]{previous}. We give the details to make the proof independent of that manuscript and extend the estimate to arbitrary mixtures of lengths in $[k,3k/2]$ for $k\ge8$. The extra lengths arise from the assignment in Section~\ref{sec:centres}. For background on XORSAT, parallel deletion and rank with general degrees see~\cite{ps,ckkr,jmt,full}. We need an exponentially small probability of an exception for large sums in order to take a union over all small sets and assignments.
+
+\subsection{Deletion and conditioning}\label{sec:peel}
+Call a nonempty collection summing to zero a dependency. Below threshold we can append rows of length $k$ until the density is as close to $\alpha_k$ from below as desired, since a dependency persists. First we exclude dependencies of at least $\eta N$ rows. Write $\lambda$ for the limiting density used for this estimate. We may assume the proportions of the finitely many lengths converge, with generating polynomial $P(z)=\sum_d \pi_d z^d$. Proving exponential decay along every such sequence suffices for uniformity. Otherwise one could take a sequence with negative log probability divided by $N$ tending to zero, then a subsequence with convergent proportions.
+
+Bin degrees count draws before reduction modulo two. In each round simultaneously remove all rows meeting a bin of degree one. Dependencies survive intact. Conditional on the remaining row identities and bin degrees after any fixed number of rounds, the allocation of the remaining labelled slots is uniform with those degrees. Indeed hold the deleted rows fixed and permute the bin labels among all surviving slots. At each round the same bins have degree one and none of their balls belong to surviving rows. Induction therefore gives the same deletion history. Such permutations connect all the allowed allocations.
+
+Put $p_0=1$, $u_j=\lambda P'(p_{j-1})$ and $p_j=1-e^{-u_j}$ for $j\ge1$. Let $M_{j,d}$ count surviving rows of length $d$ and $N_{j,l}$ count bins of degree $l$. For each fixed $j\ge1$ and fixed $l\ge2$,
+\begin{equation}\label{eq:finite}
+ M_{j,d}/N\longrightarrow\lambda\pi_d p_j^d,\qquad
+ N_{j,l}/N\longrightarrow e^{-u_{j+1}}u_{j+1}^l/l! .
+\end{equation}
+For each fixed positive tolerance the exceptional probability is $e^{-\Omega(N)}$.
+
+To see the expectation limits, explore the bipartite graph of bins and rows to the fixed radius required. The limiting tree at a bin has independent $\Pois(\lambda d\pi_d)$ numbers of new rows of lengths $d$. Such a row has $d-1$ further bins. Indeed after a bounded exploration, slots avoiding previously processed bins are uniform on the remaining bins. The Poisson limits follow by the multinomial formula. Repetitions and two hits from a new row cost $O(1/N)$ at bounded exploration size. Truncating at fixed size and then letting it grow gives the tree limit, since the finite-depth limiting tree is almost surely finite.
+
+A bin supports an incident row through round $j$ if some other incident row has support through round $j-1$ at all its other bins. Initially every incidence gives support. On a tree this recursion follows by retaining the parent row while computing a message to it. A row survives if all its bins support it. Poisson thinning thus gives the support probability $p_j$. To count the degree of a root bin after round $j$, count incident rows supported at all their \emph{other} bins through round $j$. Their number has law $\Pois(u_{j+1})$. When at least two qualify they support one another at the root and precisely those rows survive there. Otherwise its residual degree is at most one.
+
+Changing one slot initially edits one row. If two residual configurations differ on $h$ rows, only $O_k(h)$ bins can have changed, each causing deletion of at most one common row on either side under the degree-one rule. The effect stays bounded at fixed depth, also for the degree counts. Bounded differences on $O(N)$ independent slots proves the exponential tails.
+
+\term{Taking a large fixed number of rounds} Monotonicity gives the largest fixed point $p=1-e^{-u}$, $u=\lambda P'(p)$. We will work where $p>0$. In the successive limits of~\eqref{eq:finite} the row count and occupied bin count per original bin tend to
+\[
+ L=\lambda P(p),\qquad B=e^{-u} f(u),\qquad c=L/B .
+\]
+Indeed the total limiting slot mass is $\lambda pP'(p)=up$, equal to the first moment in bins of degrees at least two. The remaining degree-one mass therefore tends to zero. Truncate the first moment at a large fixed cutoff and bound the leftover by subtracting from $\sum_d d M_{j,d}/N$. Taking the cutoff and then $j$ sufficiently large gives any fixed accuracy with exponential tails. The proportions among occupied bins tend to $u^l/(l!f(u))$ for $l\ge2$. In particular the generating functions converge uniformly on $[0,1]$ in this successive sense. No growing-depth approximation is used.
+
+\term{The constants} The mean of this last degree distribution is $\psi(u)$, with derivative its variance divided by $u$. It increases from $2$ to infinity. The ratio
+\[
+ \frac{p+(1-p)\log(1-p)}{p^k}
+\]
+has derivative of the sign of $\psi(u)-k$ for $u=-\log(1-p)$. Its minimum is $\alpha_k$ at $u=\mu_k$. In particular $0<\alpha_k<1$ and for $\lambda<\alpha_k$ we have $L\le\lambda p^k<B$. Also $\mu_k>k-1$ because $e^{k-1}>k+(k-1)^2$ gives $\psi(k-1)<k$ (check at $k=3$ and differentiate). Thus $\alpha_k>1-1/k$. For $k\ge8$,
+\[
+ \alpha_k>\mu_k/k=1-\mu_k/(e^{\mu_k}-1)>1-7/(e^7-1)>0.99 .
+\]
+
+For uniform length $k$ a positive solution satisfies $g_k(u)=\lambda$ where $g_k(u)=u/[k(1-e^{-u})^{k-1}]$. Its derivative has the sign of $e^u-1-(k-1)u$, positive for $u\ge k-1$. If $\lambda>\alpha_k$ the largest solution has $u>\mu_k$, and $c=\psi(u)/k>1$. A sufficiently large fixed number of rounds leaves a linear excess of rows over occupied bins, proving the supercritical claim of Proposition~\ref{res:robust}. For uniform length below threshold, appending rows permits us to work with $u$ on the increasing branch and $0.95<c<1$.
+
+\subsection{Counting dependencies after deletion}\label{sec:count}
+Write $M,V,S$ for the remaining numbers of rows, occupied bins and slots, and $d_i$ for the positive bin degrees. Work conditionally on the surviving rows and these degrees. For $0<\theta<1$ let $N(\theta)$ count row subsets using exactly $\theta S$ slots, assumed integral. Those slots form a uniform sample of that size from the $S$ labelled balls. Equivalently select each ball with probability $z\in(0,1)$, conditional on this total. The unconditional probability of even counts in all bins is
+$\prod_{i=1}^V(1+(1-2z)^{d_i})/2^V$.
+Write $H(\theta)=-\theta\log\theta-(1-\theta)\log(1-\theta)$ and
+$D(\theta,z)=\theta\log(\theta/z)+(1-\theta)\log((1-\theta)/(1-z))$.
+The conditioning probability is at least $(S+1)^{-1}e^{-S D(\theta,z)}$ by using the mode at parameter $\theta$. Thus, with $x=|1-2z|$, the log expected number of dependencies for this total is at most
+\begin{equation}\label{eq:entropy}
+ O(\log N)+\log N(\theta)+S D(\theta,z)
+ +V\log\left(\frac{1+V^{-1}\sum_{i=1}^V x^{d_i}}2\right).
+\end{equation}
+We used concavity of the logarithm. In the last term the numerator can be made uniformly as close as desired to $F(x)=1+f(ux)/f(u)$ outside an event of exponentially small probability.
+
+\subsection{Uniform length}\label{sec:uniform}
+Write $b=k$ in this subsection. Large dependencies have $\theta$ in a fixed compact subinterval of $(0,1)$. The lower bound follows from using at least $\eta N$ rows. For the upper bound a positive fraction of bins have degree three. At each one the complementary rows must supply at least one ball. The interval can thus be fixed before choosing the final accuracy in Section~\ref{sec:peel}.
+
+Take $q=b/(b-1)$ and the unique $z$ with $\theta=z^q/(z^q+(1-z)^q)$. Then $x$ is bounded away from one. Since $\log N(\theta)\le M H(\theta)$ and
+\[
+ H(\theta)+bD(\theta,z)=-(b-1)\log(z^q+(1-z)^q)
+    =\log2-(b-1)\log A(x),\qquad A(x)=\tfrac12((1+x)^q+(1-x)^q),
+\]
+dividing~\eqref{eq:entropy} by $V$ gives at most $\log(F(x)/G(x))$ up to any fixed accuracy, where $G(x)=2^{1-c}A(x)^{c(b-1)}$. The following inequality gives a strictly negative maximum for this log ratio on the compact range. Taking the accuracy accordingly and summing over the $O(N)$ totals proves the exponential bound for large dependencies.
+
+\named{Lemma}{res:analytic} Suppose $b\ge3$, $\psi(u)=bc$, $0.95\le c<1$. Put $d_0=b-1$, $q=1+1/d_0$ and $A(x)=((1+x)^q+(1-x)^q)/2$. For $0\le x<1$,
+\begin{equation}\label{eq:calculus}
+ F(x):=1+\frac{f(ux)}{f(u)}
+ \ <\ G(x):=2^{1-c} A(x)^{cd_0}.
+\end{equation}
+
+\emph{Proof.} We have $G(0)>F(0)$, $G'(0)=F'(0)=0$, $G(1)=F(1)=2$ and $G'(1)=F'(1)=bc$. We will show that $G''$ is strictly log-convex on $[0,1)$. Since $F''(x)=u^2 e^{ux}/f(u)$ and $G''$ tends to infinity at one, the set where $G''<F''$ is an interval away from one. The derivative of $G-F$ starts and ends at zero. It can therefore only pass from positive to negative in the interior, allowing an initial decrease if the negative interval starts at zero. Integrating gives~\eqref{eq:calculus}. More explicitly, on the initial convex part the difference is at least its value at zero. On the final strictly convex part it is positive by the tangent at one. Concavity between them gives positivity there too.
+
+To check log-convexity write
+\[
+ v=A'/A,\quad w=A''/A,\quad y=A'''/A,\quad z=A''''/A,\quad h=cd_0-1 .
+\]
+Here $w>0$, $v,y\ge0$. Cauchy--Schwarz on the two powers in $A''$ gives
+$wz\ge(3-q)y^2/(2-q)\ge2y^2$. Set $U=v/\sqrt w$, $a=U^2$, $Y=y/w^{3/2}$ and $Z=z/w^2$. With $t=((1-x)/(1+x))^{1/d_0}$,
+\[
+ a=\frac{(d_0+1)(1-t)^2}{(1+t^{d_0+1})(1+t^{1-d_0})}
+ \le\frac4{d_0+1}\left(\frac{d_0-1}{d_0+1}\right)^{d_0-1}.
+\]
+This follows by maximising $(1-t)^2t^{d_0-1}$. In particular $a\le4/9$ if $d_0=2$, and $a\le e^{-1}<3/8$ if $d_0\ge3$, using $\log(1-s)\le-s$. Also $ha\le4e^{-2}<11/20$ by $\log((1-s)/(1+s))\le-2s$ at $s=1/d_0$.
+
+Direct differentiation gives
+\begin{align*}
+ \frac{G''G''''-(G''')^2}{(cd_0 G)^2 w^3}
+ &= Z-Y^2+h\big[3-6a+2a^2+aZ-2UY+2(h+1)U^3Y\big]\\
+ &\quad + h^2(a^3-3a^2)+h^3(a^2-a^3).
+\end{align*}
+Use $Z\ge2Y^2$, $h+1\ge1.9$ and complete the square in $UY$. The three terms with $Y,Z$ inside the brackets together are at least $-(1-1.9a)^2/2$. Consequently the entire expression is at least
+\[
+ h\left(\tfrac52-4.1a-3ha^2\right)>0 .
+\]
+For $d_0=2$ use $a\le4/9$ and $h\le1$. For $d_0\ge3$ use $a<3/8$ and $ha<11/20$. This proves strict log-convexity. \hfill$\square$
+
+\subsection{Mixed lengths}\label{sec:mixed}
+Assume $k\ge8$, with lengths between $k$ and $3k/2$. By appending rows we may assume $0.99<\lambda<\alpha_k$. Put $p_*=1-0.01/k$. We have
+\[
+ \lambda P'(p_*)\ge0.99\,k\,p_*^{3k/2}\ge 0.99\cdot0.985 k>0.975k .
+\]
+Since $e^{-0.975k}<0.01/k$ for $k\ge8$, monotone iteration gives $p\ge p_*$, $u\ge7.8$ and $L\ge0.99\cdot0.985>0.97$. Hence $0.97<c<1$ and we may assume $M>0.97 N$ after a sufficiently large fixed number of rounds.
+
+\term{Extreme fractions} We first work in the original matrix before deletion, which has at most $N$ rows. A fixed subset of $h$ rows throws at least $8h$ balls. By character orthogonality the chance of even counts is $\E(\sum_{i=1}^N X_i/N)^d$ for $d$ throws and independent uniform signs $X_i$. It is at most the $8h$-th moment. Pairing as before, the expected number of dependencies for $\eta N\le h\le0.15N$ is at most
+\[
+ C\binom Nh(8h/(eN))^{4h}\le C\big[8^4(h/N)^3/e^3\big]^h .
+\]
+The bracket is below $0.70$. For $h\ge0.82N$ split the same moment at absolute sign average $0.9$. The probability for one choice is at most
+\[
+ 2\exp(-N(\log2-H(0.95)))+0.9^{8h}
+\]
+by the binomial tail. Both terms have exponential rates strictly larger than $H(0.82)$, so multiplication by $\binom Nh$ still gives exponential decay. These bounds cover $\theta<0.1$ or $\theta>0.9$ after deletion. Indeed $h\le1.5\theta M$ in the first case, and $h\ge(1-1.5(1-\theta))M>0.82N$ in the second.
+
+\term{Central fractions} For $0.1\le\theta\le0.9$ take $z=\theta$, $x=|1-2\theta|\le0.8$. Let $l_i$ be the surviving row lengths. Under independent fair choices of rows, Hoeffding's exponential bound for weighted signs gives
+\[
+ \log N(\theta)\le M\log2-\frac{x^2 S^2}{2\sum_i l_i^2}.
+\]
+Indeed $\cosh(v)\le e^{v^2/2}$ and a one-sided exponential moment bounds the required equality on its side of the mean. The bound $(l_i-k)(l_i-3k/2)\le0$ gives, on averaging and maximising over the mean,
+\[
+ \frac{M\sum_i l_i^2}{S^2}\le\frac{(1+1.5)^2}{4\cdot1.5}=\frac{25}{24}.
+\]
+The positive Taylor coefficients of $f$ give
+\[
+ \log F(x)\le \frac{f(ux)}{f(u)}
+ \le \frac{x^2 e^{-0.2u}}{0.8^2(1-(1+u)e^{-u})}
+ <0.34 x^2\qquad (0<x\le0.8).
+\]
+At zero use $\log F(0)=0$. Thus~\eqref{eq:entropy} divided by $V$ is bounded, up to arbitrary fixed accuracy, by
+\[
+ -(1-c)\log2 + (0.34-12c/25)x^2 .
+\]
+This is uniformly negative since $0.97<c<1$. As in the uniform case, sum over all totals after choosing the accuracy. This proves the mixed-length dependency estimate.
+
+\subsection{From zero sums to small sums}
+Fix $\lambda<\lambda'<\alpha_k$ and append independent rows up to density $\lambda'$. For some $d_*>0$ the chance of any dependency on at least $\eta N$ rows in the enlarged matrix is at most $e^{-d_* N}$. Use appended rows of length $k$, except that in the mixed case with even $k$ we also reserve one of length $k+1$. If there is a witness in the original matrix with sum of weight $w\le\zeta N$, choose one by a fixed rule. Select a predetermined subcollection of the new rows with total number of slots $d$ satisfying $w\le d\le w+2k+2$ and $d-w$ even. For odd $k$ adjust the number of rows by one if necessary. For even $k$ use the reserved row if $w$ is odd, which is impossible for uniform even length. Use no rows for $w=0$. There are enough rows for small fixed $\zeta$.
+
+These slots cancel the witness with conditional probability at least
+\[
+ \frac{w!}{N^d}\ge \exp\big(-N\zeta\log(e/\zeta)-O_k(\log N)\big).
+\]
+They can cover the prescribed bins in any order and put all remaining slots in pairs into the first bin. Taking $\zeta\log(e/\zeta)<d_*/2$ proves Proposition~\ref{res:robust} by comparison. \hfill$\square$
+
+\section{Finite checks and scope}
+The program \texttt{bias\_check.py} enumerates all labelled graphs on two to six vertices without assuming multipartite structure. For those with no isolated vertices and cover number at least three it checks 1,632,304 linear parts, including all remaining slots as linear. It also checks the matrix and restriction arguments on small instances.
+
+\term{Checking the means} To compute $M_t$ from Section~\ref{sec:localmean}, condition on $v=2bt$ distinct product endpoints. Let $H_s(j)$ count lists of $s$ rows with $j$ odd vertices outside $V_I$, starting at $H_0(0)=1$. Choosing $h$ inside, $i$ odd outside and the rest even outside moves $j$ to $j+a-h-2i$ with multiplicity
+$\binom{v-2b}h\binom ji\binom{n-v-j}{a-h-i}$.
+Thus $M_t=\binom mt H_t(0)/\binom{n-2b}a^t$. For $s=\lfloor t/2\rfloor$ symmetry of the outside labels gives
+\[
+ H_t(0)=\sum_j H_s(j)H_{t-s}(j)/\binom{n-v}j ,
+\]
+since the two halves must have identical odd sets. Through $n=10^8$ the program compares integer counts with this formula. Through $10^{11}$ it encloses the conditional means by directed decimal rounding. For $b=3,c=1/3,t=\lfloor y\rfloor+1$, the ratio $M_t/\lambda_t$ goes from $1.06338$ at $10^8$ to $1.00803$ at $10^{11}$. The calculation tests first moments only.
+
+\term{Limits of the result} The lower bound on $s$ in \thmlink{C} is where the proof requires $T^2=o(m)$. No claim of a transition at that exponent is intended. The distributional theorem uses $T^3/n=\Theta(1)$ and is specific to five linear slots at quadratic length. We leave the corresponding fluctuations for more linear slots, the critical parity density and the vanishing threshold for quadratic tests open.
+
+\begin{thebibliography}{99}
+\setlength{\itemsep}{.85pt}\setlength{\parsep}{0pt}\fontsize{9.1}{11}\selectfont
+
+\bibitem{app} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016.
+ECCC TR15-027, revision 1, Sections 2 and 4.2, Questions 4.9 and 4.11.
+
+\bibitem{abr} B.~Applebaum, A.~Bogdanov and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2011/126/download/}{A dichotomy for local small-bias generators}.
+\emph{TCC}, 2012. ECCC TR11-126, Theorems 1.1 and 1.2.
+
+\bibitem{al} B.~Applebaum and S.~Lovett.
+\href{https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/}{Algebraic attacks against random local functions and their countermeasures}.
+\emph{SIAM Journal on Computing} 47, 52--79, 2018. ECCC TR15-172, revision 1, Theorem 1.1 and Section 3.
+
+\bibitem{agg} R.~Arratia, L.~Goldstein and L.~Gordon.
+\href{https://dornsife.usc.edu/larry-goldstein/wp-content/uploads/sites/221/2023/06/AGG.pdf}{Two moments suffice for Poisson approximations: the Chen--Stein method}.
+\emph{Annals of Probability} 17, 9--25, 1989. Theorem 2.
+
+\bibitem{hce} A.~Babakhani, E.~Fontana, J.~L.~Kim, S.~Chakrabarti and R.~Shaydulin.
+\href{https://arxiv.org/abs/2610.40941}{Hypergraph cycle enumeration for efficient inference of planted $k$-XOR with smooth trade-off}. arXiv:2610.40941, 2026.
+
+\bibitem{bkn} A.~S.~Bandeira, D.~Kunisky, P.~Nizi\'c-Nikolac, L.~Pesenti and R.~Wang.
+\href{https://arxiv.org/abs/2607.14068}{The even-uniform hypergraph Moore bound}. arXiv:2607.14068, 2026.
+
+\bibitem{previous} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b7b428bf06bb0900524f3e68c74ef55c1dbffea0/papers/parity-threshold-quadratic-relations/main.pdf}{When parity tests miss quadratic relations}.
+\emph{Kernel R}, December 2026, revision \texttt{b7b428b}. Theorems A--C and Section 3.
+
+\bibitem{cv} S.~Chatterjee and S.~R.~S.~Varadhan.
+\href{https://arxiv.org/abs/1008.1946}{The large deviation principle for the Erd\H os--R\'enyi random graph}. \emph{European Journal of Combinatorics} 32, 1000--1017, 2011.
+
+\bibitem{full} A.~Coja-Oghlan, P.~Gao, M.~Hahn-Klimroth, J.~Lee, N.~M\"uller and M.~Rolvien.
+\href{https://www.cambridge.org/core/journals/combinatorics-probability-and-computing/article/full-rank-condition-for-sparse-random-matrices/B58DD85CAF14237DF7C000E05B97C04E}{The full rank condition for sparse random matrices}.
+\emph{Combinatorics, Probability and Computing}, published online in 2024.
+
+\bibitem{ckkr} A.~Coja-Oghlan, M.~Kang, L.~Krieg and M.~Rolvien.
+\href{https://arxiv.org/pdf/2301.09287}{The $k$-XORSAT threshold revisited}.
+\emph{Electronic Journal of Combinatorics} 31(2), P2.16, 2024. Theorem 1.1 and equation (1.1).
+
+\bibitem{feige} U.~Feige.
+\href{https://www.wisdom.weizmann.ac.il/~feige/mypapers/evencover.pdf}{Small linear dependencies for binary vectors of low weight}.
+\emph{Building Bridges}, 283--307, 2008.
+
+\bibitem{fko} U.~Feige, J.~H.~Kim and E.~Ofek.
+\href{https://www.wisdom.weizmann.ac.il/~feige/Microsoft0407/witness.pdf}{Witnesses for non-satisfiability of dense random 3CNF formulas}.
+\emph{FOCS}, 2006. Section 3 and Appendix B.2.
+
+\bibitem{finner} H.~Finner.
+\href{https://doi.org/10.1214/aop/1176989534}{A generalization of H\"older's inequality and some probability inequalities}. \emph{Annals of Probability} 20, 1893--1901, 1992.
+
+\bibitem{fk} A.~Frieze and R.~Kannan.
+\href{https://www.math.cmu.edu/~af1p/Texfiles/matrix.pdf}{Quick approximation to matrices and applications}. \emph{Combinatorica} 19, 175--220, 1999.
+
+\bibitem{gold} O.~Goldreich.
+\href{https://eccc.weizmann.ac.il/report/2000/090/}{Candidate one-way functions based on expander graphs}.
+ECCC TR00-090, 2000.
+
+\bibitem{grw} A.~Golovnev, O.~Regev and O.~Weinstein.
+\href{https://arxiv.org/pdf/1607.04842}{The minrank of random graphs}. arXiv:1607.04842, 2016, Lemmas 3 and 4.
+
+\bibitem{hkm} J.-T.~Hsieh, P.~K.~Kothari and S.~Mohanty.
+\href{https://arxiv.org/abs/2207.10850}{A simple and sharper proof of the hypergraph Moore bound}.
+\emph{SODA}, 2023. arXiv:2207.10850.
+
+\bibitem{jmt} J.~Jiang, M.~Mitzenmacher and J.~Thaler.
+\href{https://arxiv.org/abs/1302.7014}{Parallel peeling algorithms}.
+\emph{SPAA}, 2014. arXiv:1302.7014v5.
+
+\bibitem{ls} S.~Litsyn and V.~Shevelev.
+\href{https://doi.org/10.1109/18.992777}{On ensembles of low-density parity-check codes: asymptotic distance distributions}.
+\emph{IEEE Transactions on Information Theory} 48, 887--908, 2002.
+
+\bibitem{mst} E.~Mossel, A.~Shpilka and L.~Trevisan.
+\href{https://eccc.weizmann.ac.il/report/2003/043/download/}{On $\eps$-biased generators in $\mathrm{NC}^0$}. \emph{FOCS}, 2003. ECCC TR03-043.
+
+\bibitem{nv} A.~Naor and J.~Verstra\"ete.
+\href{https://doi.org/10.1007/s00493-008-2195-2}{Parity check matrices and product representations of squares}.
+\emph{Combinatorica} 28, 163--185, 2008.
+
+\bibitem{ps} B.~Pittel and G.~B.~Sorkin.
+\href{https://arxiv.org/pdf/1212.1905}{The satisfiability threshold for $k$-XORSAT}.
+arXiv:1212.1905, Sections 4, 5 and 7, Theorem 16.
+
+\bibitem{rathi} V.~Rathi.
+\href{https://arxiv.org/abs/cs/0512066}{On the asymptotic weight and stopping set distribution of regular LDPC ensembles}.
+\emph{IEEE Transactions on Information Theory} 52, 4212--4218, 2006.
+
+\bibitem{sh} A.~Schmidhuber and M.~B.~Hastings.
+\href{https://arxiv.org/abs/2607.26028}{A spectral proof of the hypergraph Moore bound}.
+arXiv:2607.26028, 2026. Theorem 1.1.
+
+\end{thebibliography}
+
+\term{Attribution} Sections~\ref{sec:locality} and~\ref{sec:matrix} adapt the sparse-basis and uniform-length estimates of~\cite{previous} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The mixed-length proof and the other arguments are given here for the present results.
+
+\subsection*{AI assistance}
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
+\begin{quote}
+Nicolas Breuillaud directs the work with assistance from \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\end{quote}
+The proofs in this paper have not been formalised in Lean.
+\end{document}
