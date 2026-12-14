@@ -1,5 +1,7 @@
 # Reading enough to choose one safe deletion
 
+**Author** — Nicolas Breuillaud
+
 *Research note for review. Free-order M2. No repair is supplied.*
 
 There are [valid recordings](../../safe-deletion/README.md) with a **unique repair** on which choosing even one safe blocked lesson takes superlinear reads if the algorithm has sublinear working memory. It may read any lesson at each step, revisit it later, and use randomness. All supports are explicit. The claim concerns a time–space tradeoff. It leaves P versus NP open.
@@ -89,3 +91,13 @@ python3 -B check_partition.py
 ~~~
 
 [Recorded output](results.txt) covers all assignments to four small templates. The first script calls the repository Recording validator. It uses only exact-cover propagation on the physical ports for the three switch cases and the no-switch case. It fails on an unresolved case. It checks every blocked index against the unique cover and compares the varying supports across words. The second script checks the disjoint decomposition and prediction identity on an adaptive example and enumerates a small matrix distribution by exact convolution.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

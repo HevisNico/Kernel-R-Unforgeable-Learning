@@ -1,5 +1,7 @@
 # A quadratic form that fits in linear wiring
 
+**Author** — Nicolas Breuillaud
+
 For arbitrarily large n there is a fixed quadratic form $f(x)=x^\top Mx$ on n trits satisfying both properties below.
 
 * It has an addition and multiplication circuit over $\mathbb F_3$ of size O(n), including every input occurrence.
@@ -81,3 +83,13 @@ $$
 For $m\ge8$, the exponent $mt/2$ is at least $\min(m^2/16,4n)$. When the minimum is $4n$, count all disjoint ordered pairs by $3^n$. Otherwise count pairs at size m by $n^{2m}$. For $m\ge64\log_3 n$, $m^2/16\ge4m\log_3 n$. The total failure probability tends to zero. This proves both properties for the same circuit.
 
 The random matrix is fixed once. The later distribution on recordings comes from x alone. The code need only be good in the ordinary distance sense. The independent random choice of pairs, followed by the random kernel test, supplies the submatrix property.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

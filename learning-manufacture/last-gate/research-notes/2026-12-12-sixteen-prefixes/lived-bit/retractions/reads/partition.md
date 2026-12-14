@@ -1,5 +1,7 @@
 # A disjoint partition for adaptive reads
 
+**Author** — Nicolas Breuillaud
+
 We use the block and private-coordinate method of [Beame, Saks, Sun and Vee (BSSV)](https://homes.cs.washington.edu/~beame/papers/randomts.pdf), especially Sections 4 and 5. The change is to choose a single scale for almost all inputs. The dominant read count may still depend on the input. It will cost a factor of at most 4k in a counting step, with no overlap factor in the error. All bounds below are for sufficiently large n.
 
 ## 1. Parameters and goal
@@ -112,3 +114,13 @@ $$
 If the rank is at least $m/k^6$, this is at most $2^{-m/(2k^6)+5m/(2k^8)}=o(1)$ uniformly on retained cells. It suffices to check a disjoint m by m submatrix. The [linear-size ternary construction](quadratic.md) gives rank at least $m/2$ there.
 
 Character inversion now puts every value at probability $1/p+o(1)$ in every retained cell. The program output is constant on each of them. Disjointness gives ternary avoidance success at most $2/3+\eta+o(1)$ on uniform inputs. The argument applies separately to every fixing of the random coins with uniform bounds on the loss, so it also applies to randomized programs. Taking $\eta<\epsilon/2$ proves the [read lower bound](README.md). Over the binary field the corresponding prediction limit is $1/2+\eta+o(1)$.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

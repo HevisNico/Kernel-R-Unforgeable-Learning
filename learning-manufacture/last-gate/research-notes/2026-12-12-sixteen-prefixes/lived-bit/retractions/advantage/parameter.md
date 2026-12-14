@@ -1,5 +1,7 @@
 # Can we speed up the search for a repair with few defects?
 
+**Author** — Nicolas Breuillaud
+
 **The decision problem is W[1]-complete in the defect budget $k$.**
 Under the Exponential Time Hypothesis (ETH) it has no deterministic
 $f(k)L^{o(k/\log k)}$ algorithm for any computable $f$. Enumeration in
@@ -191,3 +193,13 @@ physical covers on small pattern instances, compares their counts to
 embeddings and verifies the exact defect budget. It also encodes all
 enumerated small repairs and tests both valid and invalid certificates
 on up to three ports. It does not materialize the final Clique graph.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

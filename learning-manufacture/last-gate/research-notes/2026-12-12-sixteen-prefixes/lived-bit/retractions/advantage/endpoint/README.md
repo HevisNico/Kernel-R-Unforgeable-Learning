@@ -1,5 +1,7 @@
 # Can a polynomial selector gain more than a constant times 1/L?
 
+**Author** — Nicolas Breuillaud
+
 **Conditional answer under the randomized Exponential Time Hypothesis
 (rETH).** For every fixed $c>0$ the [defect algorithm](../README.md)
 achieves advantage $c/L$ on sufficiently large inputs. A single
@@ -284,3 +286,13 @@ The finite checks use an independent physical exact-cover search. They
 test the tag inequality across masks, row restriction, parity recovery,
 isolation and clause grouping separately. The large sample and recursion
 budgets in the asymptotic proof are not a practical SAT solver.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

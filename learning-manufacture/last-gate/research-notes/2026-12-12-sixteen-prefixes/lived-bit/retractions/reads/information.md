@@ -1,5 +1,7 @@
 # Replacing the memory cap by retained information
 
+**Author** — Nicolas Breuillaud
+
 Use the [same hard distribution](README.md) and a randomized adaptive algorithm with no width restriction. X is the uniform input and R the independent randomness fixing a deterministic layered program. For the entire persistent state $Z_t$ we have
 
 $$
@@ -29,3 +31,13 @@ Let $D=8r(A+2)/\eta$. The nonnegative variable $-\log_2\Pr[Q=q\mid R=\rho]$ eval
 Now run the partition argument for each fixed tape. The single scale and colouring can depend on that tape. The bound on the mass of bad inputs holds before discarding transcripts. Keep whole cells of retained transcripts. In the counting step $D$ replaces $r(S+2)$ and still satisfies $D=o(m_*/k^8)$ for fixed $\eta$. Therefore, after averaging over tapes, the total lost mass is at most $\eta+o(1)$. We never restrict a cell according to the particular points where the algorithm errs. Character mixing bounds avoidance on all retained cells by $2/3+o(1)$. Taking $\eta<\epsilon/2$ proves the claim.
 
 The argument bounds a sum of information over time, averaged over runs. It is compatible with easy individual inputs and with high memory on rare executions. There is no assumption that the algorithm stores literal input coordinates.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

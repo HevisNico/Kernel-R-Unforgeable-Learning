@@ -1,5 +1,7 @@
 # Three consequences of the odd cycle
 
+**Author** — Nicolas Breuillaud
+
 Use the [cycle construction and notation](README.md). The first argument
 changes the scale of the prefix list. The second asks all questions at
 once. The third uses the same labels in the adaptive read model.
@@ -198,3 +200,13 @@ most $O(L\log L)$ bit-steps. Subquadratic cumulative information along
 any subsequence would make $A=o(L)$ after padding. The matching upper
 bound stores all trits in a scan and uses the public decoder, as in the
 original model.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

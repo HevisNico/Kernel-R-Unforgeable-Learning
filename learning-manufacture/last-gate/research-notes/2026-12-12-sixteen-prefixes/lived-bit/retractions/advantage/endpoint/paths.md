@@ -1,5 +1,7 @@
 # Making every answer usable
 
+**Author** — Nicolas Breuillaud
+
 This is the compiler lemma used by the [inverse-linear bound](README.md).
 Fix $t$ tables, their sizes at most $P=2^w$, and $\ell$ links. The
 compiler sees a mask $s$ and the table data. It never needs a compatible
@@ -153,3 +155,13 @@ linking pair. Hence $P\le L\le17E+5$. When $\ell$ is bounded as a
 function of $t$, this supplies an explicit $C_t$ for the proof.
 The usual binary encoding may take $O(L\log L)$ bits. The advantage
 parameter throughout is the number of lessons.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

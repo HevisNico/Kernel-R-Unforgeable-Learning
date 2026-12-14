@@ -1,5 +1,7 @@
 # What changes relative to the earlier bounds?
 
+**Author** — Nicolas Breuillaud
+
 This targeted comparison with primary sources makes no claim of priority. The argument for the ternary recording is self-contained. The final cross-check below additionally uses a published binary rank bound.
 
 ## Previous work
@@ -29,3 +31,13 @@ $$
 Queries to y can be answered by constants. For disjoint coordinate sets the cross block of $L(H)+L(H)^\top$ agrees with H, since only the diagonal was lost. All retained cells have $m\ge\sqrt n$ and $\log(n/m)=O_\eta(k^2\log k)$. The displayed lower bound exceeds $m/k^6$ for large k, because $k^4(\log k)^2=o(k^6)$ and $m/k^6$ tends to infinity. The binary character estimate now bounds average prediction over uniform x by $1/2+\eta+o(1)$ for every fixing of the random coins. A worst-case constant advantage would hold on every input for this y, giving a contradiction for sufficiently small fixed $\eta$. The original branching-program size cap $2^S$ also bounds layer widths after unrolling with a clock.
 
 This comparison is specific to the indicated statements and parameters. It does not certify bibliographic novelty. The time bound is mildly superlinear in the number of input symbols under a memory restriction. It gives no superpolynomial lower bound and no separation between P and NP.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

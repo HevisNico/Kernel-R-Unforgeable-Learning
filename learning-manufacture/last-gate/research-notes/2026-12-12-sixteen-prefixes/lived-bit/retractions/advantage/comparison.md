@@ -1,5 +1,7 @@
 # What the odd cycle adds
 
+**Author** — Nicolas Breuillaud
+
 Targeted comparison, 14 December 2026. These connections explain which
 parts of the argument are standard. This is not a priority claim.
 
@@ -109,3 +111,13 @@ bound. Results for oblivious read schedules, such as [Doron and Lang,
 ECCC TR26-210](https://eccc.weizmann.ac.il/report/2026/210/), address a
 different model. In this experiment a retained state may choose the
 next address.
+
+## AI disclosure and verification
+
+### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+### Contributions to the M2 study
+
+ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.
