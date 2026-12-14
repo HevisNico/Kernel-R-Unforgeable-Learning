@@ -4,7 +4,21 @@
 
 **[Research guide](RESEARCH.md)** · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
 
-**Could a model reach the same weights without the only example that changed them?**
+**How many reads does it take to predict one bit?**
+
+Give a program $\sqrt{N}$ bits of memory and a uniformly random $N$-bit input. It reads one bit at a time. It can use randomness, choose where to look next based on earlier answers and revisit any position.
+
+For [an explicit Boolean function][function] computable in polynomial time, even **51% accuracy** requires $\Omega(N\log N)$ bit reads. Two blocks of the input specify a polynomial of degree at most four in the remaining bits. The bound holds even if the program gets both blocks for free.
+
+More generally, let $S$ be the number of bits of working memory and $T$ the expected number of bit reads, including repeats. For any fixed $0<\epsilon<1/2$, a randomized branching program that succeeds with probability at least $1/2+\epsilon$ on uniform inputs must satisfy
+
+$$
+T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
+$$
+
+[Time–space proof][bound] (research note, not yet formalised in Lean) · [Python evaluator][evaluate] · [Finite checks][checks]
+
+## Can we omit the only example that changed the weights?
 
 Start a perceptron at `(0,0)`. For each positive example `x`, add `x` to the weights `w` if `w·x < 1`.
 
@@ -19,6 +33,8 @@ For the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss 
 
 In [one construction](RESEARCH.md#proof-size), a zero counter proves that an example never contributed. Proving that another was indispensable can require exponentially many lines in resolution over parities.
 
+In [M2][deletion], a lesson either writes to all its ports or is blocked. Remove the last writer. Which blocked lesson can we also discard and still fill all ports in some order? On [a family of records with a unique repair][repair], even 51% success requires $\Omega(L\log(L/S))$ reads for $L$ lessons and $1\le S=o(L)$. Each read reveals all the ports of one lesson.
+
 ## What can an observer detect?
 
 Can a test tell the output of a generator from uniform bits? In both examples, each output reads an ordered list of distinct positions in a shared uniform $n$-bit seed. We sample the lists independently and uniformly. Both bounds hold with high probability over the lists, even if the test is chosen after seeing them.
@@ -29,3 +45,10 @@ Can a test tell the output of a generator from uniform bits? In both examples, e
 For [group products](RESEARCH.md#group-products), we can translate “Could any seed produce this output?” into “Could any training run reach this state?” In [one explicit construction](RESEARCH.md#hidden-inputs) over $A_5$, the output determines a hidden bit exactly. Polynomial-size constant-depth circuits with parity gates predict it with probability at most $1/2+o(1)$.
 
 A companion to [kernel-R](https://github.com/HevisNico/kernel-R) by Nicolas Breuillaud. [AI assistance and credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)
+
+[function]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/forms.md#3-an-explicit-boolean-problem
+[bound]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md
+[evaluate]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/boolean.py
+[checks]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/check_quartic.py
+[deletion]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/safe-deletion/README.md
+[repair]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md#5-safe-deletion
