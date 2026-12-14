@@ -51,9 +51,10 @@ set and the count determine the bit, by separation of the scan.
 
 The degree is fixed **before** choosing $q$. This rules out a
 universal fixed degree that would make every constant-space schedule
-predictable. It leaves open representations whose degree depends on
-the schedule. The theorem concerns the displayed computation, with
-no claim about all programs computing its output.
+predictable. The [staged construction](stages.md) also permits the
+degree to be selected after the program family. The theorem here
+concerns the displayed computation, with no claim about all programs
+computing its output.
 
 ## 2. An arithmetic lower bound on the number of essential variables
 

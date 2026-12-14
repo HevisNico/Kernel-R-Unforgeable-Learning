@@ -63,6 +63,15 @@ every prescribed degree bound, a [modular address program](modulus.md)
 has linear influence and linear mean certificate size in every
 allowed representation. The modulus is chosen after the degree.
 
+The [staged construction](stages.md) fixes the program **before**
+the locality bound. One constant-width family has linear influence
+and linear mean certificate size in every representation of any
+fixed degree. A second family allows exact decision-tree replacements
+within a block budget. Even [approximate checkpoint answers](checkpoints.md)
+force unpredictable visits in a separate construction where every
+stage contributes to the final parity. The accuracy condition in
+that result is on intermediate answers.
+
 **Large alphabet.** For an explicit Boolean predicate of a Cauchy
 quadratic form over a prime field of size $p\ge n^2$, the
 [leading logarithmic term](cauchy.md) holds for randomized adaptive
@@ -257,6 +266,7 @@ python3 -B check_profiles.py
 python3 -B check_local.py
 python3 -B check_coordinates.py
 python3 -B check_modulus.py
+python3 -B check_stages.py
 ~~~
 
 The tests enumerate small trit inputs, lists and colourings, verify
@@ -269,8 +279,10 @@ test local bijections, the entropy loss from revealing pairs and
 quadratic phases on the resulting restrictions. See the
 [coordinate output](coordinates.txt). The [modulus checks](check_modulus.py)
 test residue counts, essential variables and conditional coverage
-on [finite examples](modulus.txt). These checks do not prove
-the asymptotic bounds. See the [literature comparison](cauchy.md) for
+on [finite examples](modulus.txt). The [stage checks](check_stages.py)
+cover parity certificates, address tests, conditional sampling and
+checkpoint guesses. See the [stage output](stages.txt). These checks
+do not prove the asymptotic bounds. See the [literature comparison](cauchy.md) for
 the scope of the claims.
 
 ## AI disclosure and verification
