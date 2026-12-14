@@ -6,6 +6,15 @@
 
 There are [valid recordings](../../safe-deletion/README.md) with a **unique repair** on which choosing even one safe blocked lesson takes superlinear reads if the algorithm has sublinear working memory. It may read any lesson at each step, revisit it later, and use randomness. All supports are explicit. The claim concerns a time–space tradeoff. It leaves P versus NP open.
 
+The [two-colour partition](profiles/colouring.md) gives an additional
+[logarithmic bound](profiles/README.md) when $D$, the average retained
+information plus one and the joint entropy of the physical read counts
+conditional on the random tape, is $o(L)$. At constant advantage the
+bound is $\Omega_\epsilon(L\log(L/D))$. Adaptive order is allowed.
+Use the result below when the counts are unconstrained. The
+[Cauchy form bound](profiles/cauchy.md) removes the count condition
+for a separate model in which each probe returns a large field element.
+
 ## Statement
 
 Let L count lessons, including the final singleton. A probe returns one whole support at a specified position of the reference order. Give the algorithm a clock and at most $2^S$ states per step. A state may choose any address and the transition may be an arbitrary function of the returned support. Randomness gives a distribution of such layered programs. Count worst-case probes T. The output is a lesson index. Any invalid answer counts as a failure.

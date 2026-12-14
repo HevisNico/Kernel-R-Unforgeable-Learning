@@ -28,6 +28,12 @@ $\epsilon>0$, a family on which success $1/2+\epsilon$ in linear reads
 requires a quadratic sum of retained information. See the [literature
 comparison](advantage/comparison.md) for scope and related work.
 
+The [query-count analysis](reads/profiles/README.md) gives a logarithmic
+factor over a scan when the combined budget for state information and
+query-count entropy is polynomially sublinear. For a separate
+[large-alphabet problem](reads/profiles/cauchy.md), the logarithmic
+bound requires no count condition.
+
 ## Try it
 
 Run from this directory with Python 3.10+ and the standard library, with
