@@ -18,7 +18,7 @@ $$
 
 [Paper (PDF)][bp-paper] · [LaTeX and priority review][bp-sources] · [Proof notes][bound] · [Python evaluator][evaluate] · [Finite checks][checks]
 
-[Lean proofs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) cover the explicit binary quartic and the estimate for two adaptive decision trees. The [time–space reduction](papers/randomized-boolean-branching-programs/programs.tex) remains a paper proof.
+**Lean verifies this lower bound** in the [worst case](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L90-L103) and [in expectation](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L141-L153). The [proof guide](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) explains how the formal proof differs from the paper.
 
 ## Can we omit the only example that changed the weights?
 

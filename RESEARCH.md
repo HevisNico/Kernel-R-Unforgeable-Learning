@@ -12,7 +12,7 @@ $$
 T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
 $$
 
-Theorem 1 bounds the worst-case number of probes. Truncating long runs gives the same order for the expected count. With $\sqrt N$ bits of memory, even 51% accuracy costs $\Omega(N\log N)$ reads. The function itself is computable in polynomial time.
+Theorem 1 bounds the worst-case number of probes. Truncating long runs gives the same order for the expected count. [Lean verifies both bounds](#verification) up to constant factors. With $\sqrt N$ bits of memory, even 51% accuracy costs $\Omega(N\log N)$ reads. The function itself is computable in polynomial time.
 
 **How the proof works.** Two input blocks specify a polynomial of degree at most four in the remaining bits. The [construction](papers/randomized-boolean-branching-programs/quartics.tex) controls its correlation with a product of two adaptive decision trees. The [time–space reduction](papers/randomized-boolean-branching-programs/programs.tex) turns a short computation with little memory into pairs of such trees. The proof still works if the program receives the two coefficient blocks for free.
 
@@ -20,7 +20,7 @@ Theorem 1 bounds the worst-case number of probes. Truncating long runs gives the
 
 **Application to training.** In [M2 safe deletion](papers/randomized-boolean-branching-programs/application.tex), the last writer has been removed. Which blocked lesson can also be dropped while keeping a repair possible? Corollary 12 uses a separate family of instances with a unique repair. With $L$ lessons, $1\le S=o(L)$ and a fixed positive advantage over $1/2$, the bound is $\Omega(L\log(L/S))$ probes. One probe now reveals an entire lesson's set of ports.
 
-[Proof notes and finite checks](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md) · [Lean coverage](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) · [Comparison with earlier work](papers/randomized-boolean-branching-programs/priority.pdf)
+[Proof notes and finite checks](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md) · [Lean formalisation](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) · [Comparison with earlier work](papers/randomized-boolean-branching-programs/priority.pdf)
 
 ## Training histories
 
@@ -115,7 +115,7 @@ Each title opens the paper's overview, sources and reproduction instructions. Th
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
-| [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ bit probes for one explicit Boolean function | [Lean for the quartic and two-tree bound](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
+| [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ bit probes for one explicit Boolean function | [Lean, worst-case and expected probes](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
 | [Local generators of growing degree](papers/local-generators-growing-degree/README.md) · [PDF](papers/local-generators-growing-degree/main.pdf) | Polynomial tests after fixing one seed coordinate | [Lean, Theorems A–C](learning-manufacture/lean/notes/GrowingDegree.md) |
 | [One-bit prediction](papers/one-bit-prediction/README.md) · [PDF](papers/one-bit-prediction/main.pdf) | Proposed $n^{4/3}$ transition for a freely chosen target in Tri-Sum-And | [Draft for review](papers/one-bit-prediction/README.md#scope-and-dependencies) |
 | [Image membership](papers/image-hardness/README.md) · [PDF](papers/image-hardness/main.pdf) | Modular circuit lower bounds and $\mathrm{NC}^1$-hardness on regular hosts | Lean for local lemmas and gadgets |
@@ -134,11 +134,11 @@ The [learning systems manuscript](archive/PAPER-learning-systems.md) contains th
 
 ## Verification
 
-- **Branching programs.** [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) formalises the explicit binary quartic and the correlation bound for two adaptive decision trees. The [checked revision](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dfe15775ccc77363216abf5b8c4521ab56fabe90/learning-manufacture/lean/notes/TwoTreeBound.md#remaining-work) leaves the time–space reduction, expected-time argument and M2 application on paper.
+- **Branching programs.** [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) proves the $\Omega(N\log_2(N/S))$ lower bound on the full $N$-bit input at width at most $2^S$. The two theorems cover [worst-case time](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L90-L103) and [expected time](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L141-L153). The [formal proof](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/notes/TwoTreeBound.md#randomized-boolean-branching-programs) uses a different sampling argument. The sharper coefficient in Theorem 1, the entropy and small-correlation bounds, and the M2 application remain [outside its scope](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/notes/TwoTreeBound.md#remaining-work).
 - **Growing degree.** [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/88) proves [A](learning-manufacture/lean/GrowingTheoremA.lean), [B](learning-manufacture/lean/GrowingTheoremB.lean) and [C](learning-manufacture/lean/GrowingTheoremC.lean). Some proof steps differ from the manuscript. The [theorem map](learning-manufacture/lean/notes/GrowingDegree.md) records the differences.
 - **Boolean quadratic tests.** [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/76) proves the Tri-Sum-And threshold for all linear tests and for quadratic tests of arbitrary support with polar rank at most $R(n)$ when $R(n)^{960}\le n$ eventually. [TriSum.high_suffices](learning-manufacture/lean/RankThreshold.lean) isolates the high-rank estimate still needed for unrestricted quadratic tests.
 
-To build the proofs in your checkout and run the [axiom audit](learning-manufacture/lean/Audit.lean), start at the repository root. The [audit of PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49395962547) covers the separate branch at `dfe1577`.
+To reproduce the [Lean build and axiom audit for PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49401685469), use [revision `be8b2c0`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92). To build the proofs and run the [axiom audit](learning-manufacture/lean/Audit.lean) in any checkout, start at its root.
 
 ~~~sh
 cd learning-manufacture/lean
