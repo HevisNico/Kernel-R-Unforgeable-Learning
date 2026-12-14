@@ -1,9 +1,10 @@
 # Two adaptive trees and cubic differences
 
 This is a partial Lean companion to [PR #87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87).
-The namespace is `ProbeBounds`. The two main entry points are
-[`two_tree_character`](../TwoTreeBound.lean) and
-[`Cubic.two_tree_cubic`](../ProbeDerivative.lean).
+The namespace is `ProbeBounds`. The main entry points are
+[`two_tree_character`](../TwoTreeBound.lean),
+[`Cubic.two_tree_cubic`](../ProbeDerivative.lean) and
+[`Quartic.two_tree_character`](../QuarticBound.lean).
 
 ## Finite correlation estimate
 
@@ -51,20 +52,36 @@ chooses disjoint 8b-sets inside any 16b or more free positions. Under
 `Cubic.Strong C b`, their mixed map has rank at least 4b, which yields
 bias at most p⁻²ᵇ for every nontrivial character.
 
-## Quartic exceptional tuples
+## Four translations
 
 [ProbeExceptional](../ProbeExceptional.lean) proves the exceptional contribution
 in [the four-translation estimate](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/box.md).
 For four independent uniform b-sets, either pair coinciding or the two
 symmetric differences agreeing has probability at most 3 / choose(n,b).
 The proof encodes each exceptional tuple by one of three tags and three
-panels. This step does not use a bias assumption. The full quartic
-correlation estimate and its time–space consequence remain open here.
+panels. This step does not use a bias assumption.
+
+[ProbeTranslate](../ProbeTranslate.lean) proves (3). Both translations
+can touch the same coordinate. The coefficient is invariant under their
+sum because the path stays fixed whenever the coefficient is nonzero,
+and the reverse translation gives the converse.
+
+[ProbeBox](../ProbeBox.lean) proves the weighted four-corner inequality
+(5) for any rectangular complex matrix. [ProbeFourth](../ProbeFourth.lean)
+combines it with (3) and Jensen to remove the first tree in (6).
+
+[ProbeCorners](../ProbeCorners.lean) pairs paths twice. The four corners
+share one list of marks, so the surviving factor is the d-th power of the
+density of their common free set. Resampling that set preserves all four
+paths. [QuarticBound](../QuarticBound.lean) handles small intersections
+directly and applies the assumed subcube bound on larger intersections.
+The theorem `Quartic.two_tree_character` gives (2) with the signed
+difference (1) and the exact exceptional term 3 / choose(n,b).
 
 ## Remaining work
 
-The simultaneous rank condition is a hypothesis. The small-bias tensor
-construction, asymptotic parameter choices, reduction from randomized
-branching programs, and reduction to safe deletion are still open in this
-formalization. The finite estimate alone does not establish a time–space
-lower bound.
+For the quartic result the mixed-difference bias bound is a hypothesis.
+Its verification for the explicit family, the asymptotic parameter
+estimates and the reductions to randomized branching programs and safe
+deletion remain open here. The cubic result likewise assumes simultaneous
+mixed rank for the proposed tensors.
