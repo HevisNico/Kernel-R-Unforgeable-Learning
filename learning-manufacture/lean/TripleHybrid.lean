@@ -46,8 +46,8 @@ def Fools (H : Host n m) (d : ℕ) (δ : ℝ) :=
 def exceptions (H : Host n m) (R : ℕ) (π : Pin n) :=
   Finset.univ.filter fun k => ¬ (Clean H k R ∧ Far H k R π)
 
-theorem finite_B (hd : 2 ≤ d) (room : 59 * 4^TriSum.needed d ≤ 2^R)
-    (exc : ∀ π, Two H (exceptions H R π)) :
+theorem finite_peel (hd : 2 ≤ d) (room : 59 * 4^TriSum.needed d ≤ 2^R)
+    (exc : ∀ π, Peelable (generator H π) (exceptions H R π)) :
     Fools H d (m*(1/2:ℝ)^d) := by
   intro π T ht
   let G := Finset.univ.filter fun k => Clean H k R ∧ Far H k R π
@@ -56,13 +56,18 @@ theorem finite_B (hd : 2 ≤ d) (room : 59 * 4^TriSum.needed d ≤ 2^R)
     intro k
     simp [exceptions,G,or_comm]
     exact fun _ => em _
-  refine (generator_bound _ _ (peelable (exc π) π) G.toList cov coord d
+  refine (generator_bound _ _ (exc π) G.toList cov coord d
     (fun _ => (1/2:ℝ)^d) (fun k _ => closed k) (conditional H π)
     (fun k hk => split_law H π k ((good k hk).2 _ (.root 0)))
     (fun k hk => conditional_gap (good k hk).1 (good k hk).2 hd room) T ht).trans ?_
   rw [List.map_const',List.sum_replicate,Finset.length_toList,nsmul_eq_mul]
   have len : G.card ≤ m := by simpa using G.card_le_univ
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast len) (by positivity)
+
+theorem finite_B (hd : 2 ≤ d) (room : 59 * 4^TriSum.needed d ≤ 2^R)
+    (exc : ∀ π, Two H (exceptions H R π)) :
+    Fools H d (m*(1/2:ℝ)^d) :=
+  finite_peel hd room fun π => peelable (exc π) π
 
 def Ranked (H : Host n m) (B : Finset (Fin m)) :=
   ∃ rank : Fin m → ℕ, ∀ j ∈ B, ∃ u v : Fin 3, u ≠ v ∧

@@ -4,7 +4,8 @@ Partial Lean companion to [the manuscript](../../../papers/local-generators-grow
 in PR #83. The namespace is `GrowingDegree`. Theorem A is proved in
 [GrowingTheoremA](../GrowingTheoremA.lean) as `GrowingDegree.theorem_A`.
 The random and explicit assertions use η = 10⁻⁹ and γ = η/2.
-The full statements B and C remain open.
+Theorem B is proved in [GrowingTheoremB](../GrowingTheoremB.lean) as
+`GrowingDegree.theorem_B` with the same exponents. Theorem C is partial.
 
 The proof of A uses two alternatives to arguments in the paper. A
 finite comparison on marked rows replaces Poisson coupling. A family
@@ -83,10 +84,9 @@ compares a fixed fibre with the uniform word by averaging over all targets.
 
 ## Remaining work
 
-For A, the random assertion is proved by the finite argument below. For B and C, further work includes group
-samplers on complete balls, random regular hosts, explicit constructions,
-regular completion of the chains, its conditional analysis, the circuit
-approximants and the final parameter choices.
+Theorem C still needs the regular completion of the chains, its
+conditional analysis and the final parameter choices. Circuit
+applications are also outside the current results.
 
 ## Theorem A on the ordered-list model
 
@@ -338,5 +338,50 @@ implement them on matrices congruent to the identity modulo 2 or 3.
 [TripleLengths](../TripleLengths.lean) combines copies of the two systems
 using an explicit modular inverse. [ExplicitTriple](../ExplicitTriple.lean)
 proves `Triple.explicit_B` for all sufficiently large q with n = 3q and
-m = 4q. The construction is executable. A cost bound for this algorithm
-and the random assertion of B are separate obligations.
+m = 4q. The construction is executable.
+
+## Theorem B on uniform simple matchings
+
+[TripleConfig](../TripleConfig.lean) represents each simple labelled
+matching with its unique ordered host. The projection to matchings is
+injective, and every simple matching gives such a configuration by
+taking the first coordinate in each slot. This retains all labels on
+the four copies of each variable. The explicit family proves eventual
+nonemptiness.
+
+[TripleSwap](../TripleSwap.lean) exchanges two matched slots in distant
+rows while preserving simplicity. [TripleCounting](../TripleCounting.lean)
+counts the inverse operations. For fixed slots I and variables S the
+probability of sending I into S is at most (4|S|/n)^|I| when
+432 + |I| + n ≤ 3m. Thus no asymptotic enumeration of regular
+hypergraphs is needed.
+
+[TriplePeel](../TriplePeel.lean) allows the two private variables to
+occur on different rows. [TripleRisk](../TripleRisk.lean) and
+[TripleTail](../TripleTail.lean) bound the probability of a dense
+subset of size 2 through n/K² by 2K³/n, with K = 131072.
+[TripleCollision](../TripleCollision.lean) uses a second switching.
+One endpoint of a deleted row can be exchanged while preserving
+both paths to the root. Both slots can then be recovered from a
+neighborhood of size at most W = 36·12^(R+1), giving probability
+at most W²/n at a fixed root.
+
+[TripleExceptions](../TripleExceptions.lean) controls every pin using
+a common budget of W³ + 12W rows. [TripleWindow](../TripleWindow.lean)
+shows this fits the expansion estimate. [RandomTriple](../RandomTriple.lean)
+proves that the probability of any violating pin and polynomial test
+tends to zero, with eventual upper bound 2K³/n + 2/W.
+
+## Direct access for B
+
+[TripleAccess](../TripleAccess.lean) uses the integer operations from A.
+The additional derived inputs are the two radices and the power used
+in the modular inverse. With L = ⌊log₂ q⌋, the exponents are at most L
+and the intermediate powers have width bounded by (2L+8)². Reads
+of these inputs are charged (2L+8)⁶ to cover repeated multiplication.
+[TripleProgram](../TripleProgram.lean) encodes the four digits and
+the two reflections. [TripleIndex](../TripleIndex.lean) verifies one
+comparison selecting the component. The program charges both branches.
+[GrowingTheoremB](../GrowingTheoremB.lean) proves a bound of d(2L+8)⁶
+per slot and the coarser polynomial bound 12dq(2q+8)⁶ for listing all
+slots. As for A, this is a bound within the stated arithmetic model.
