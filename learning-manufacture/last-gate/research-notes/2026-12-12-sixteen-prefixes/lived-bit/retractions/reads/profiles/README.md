@@ -35,6 +35,24 @@ The order may depend on the input even when the count vector is
 constant. The proof also gives a finer bound that can apply when
 the count vector has linear entropy.
 
+**Resampling and certificates.** For a fixed choice of the same
+quadratic circuit family satisfying a rank condition on random
+restrictions, the [prediction bound](prediction.md) gives the same
+inequality with either of the following budgets in place of $D$.
+
+* $B(1+\mathcal I)$, where $\mathcal I$ is the mean number of other
+  coordinates whose sets of reading blocks change when a uniform
+  random trit is resampled.
+* $B(1+\bar c)$, where $\bar c$ is the mean minimum number of other
+  trits needed to determine a coordinate's count when its own symbol
+  and the tape are given.
+
+The prediction argument uses a second completion of a partly hidden
+input. It also gives a necessary error rate for predicting block
+visits given the boundary states. The [local replacement example](local.md)
+shows why simplifying all blocks while preserving their exits cannot
+always reduce the uncertainty of the full private sets.
+
 **Large alphabet.** For an explicit Boolean predicate of a Cauchy
 quadratic form over a prime field of size $p\ge n^2$, the
 [leading logarithmic term](cauchy.md) holds for randomized adaptive
@@ -183,8 +201,9 @@ The example obstructs a universal bound on raw trace uncertainty.
 It computes an easy function. A local tree
 can retain $b_i$ and always read $a_i$ on the second probe, ignoring
 that answer when the original would repeat $b_i$. It has the same
-exit state and a fixed count profile. Whether comparable simplification
-is available for general adaptive programs is open.
+exit state and a fixed count profile. The [table construction](local.md) rules out
+such a general simplification, even with a fixed factor of extra
+queries per block.
 
 ## 4. Transfer to safe deletion and Boolean inputs
 
@@ -225,12 +244,15 @@ Run in this directory with Python 3.10+ and assertions enabled.
 
 ~~~sh
 python3 -B check_profiles.py
+python3 -B check_local.py
 ~~~
 
 The tests enumerate small trit inputs, lists and colourings, verify
 cell uniformity and splicing, compare density losses with the entropy
-identity and test disjoint Cauchy blocks. They do not prove the
-asymptotic bounds. See the [literature comparison](cauchy.md) for
+identity and test disjoint Cauchy blocks. The [additional checks](check_local.py)
+cover sampling probabilities, conditional completions, certificates,
+compulsory probes and forbidden addresses. Their [output](local.txt)
+uses small examples. These checks do not prove the asymptotic bounds. See the [literature comparison](cauchy.md) for
 the scope of the claims.
 
 ## AI disclosure and verification
