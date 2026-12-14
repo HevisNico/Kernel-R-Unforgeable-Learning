@@ -1,0 +1,519 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=19.5mm,bottom=19.5mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Local generators for polynomials of growing degree},pdfsubject={Tri-Sum-And, products in A5 and a pinned seed coordinate}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RANDOM LOCAL FUNCTIONS}
+\fancyhead[R]{\small\sffamily\color{fog}14 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Local generators for polynomials of growing degree}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{2.1pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\linespread{0.987}
+\newcommand{\Pois}{\operatorname{Pois}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\AC}{\mathrm{AC}^0[\oplus]}
+\newcommand{\Law}{\mathcal{L}}
+\newcommand{\Maj}{\mathrm{Maj}}
+\newcommand{\prank}{\operatorname{prank}}
+\newcommand{\SL}{\mathrm{SL}}
+\newcommand{\whp}{with high probability}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\base}{\repo/blob/ba7f797acb304efe595b719a2281f4d6b7621b7b}
+\newcommand{\notes}{\base/learning-manufacture/last-gate}
+\begin{document}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+{\sffamily\bfseries\fontsize{20}{24}\selectfont Local generators for polynomials of growing degree\par}
+{\large\color{sea}Tri-Sum-And, products in $A_5$ and a pinned seed coordinate\par}
+{\large\sffamily\paperauthor\par}
+\vspace{5pt}
+
+\textbf{Abstract.}
+Each of $2n$ public lists selects five distinct bits of a common uniform $n$-bit seed. On every list we add the first three bits to the product of the last two over $\F_2$. We show that for independent uniform lists, with high probability every polynomial test of degree at most $n^\eta$ has acceptance gap at most $\exp(-n^\gamma)$, for some constants $\eta,\gamma>0$. The bound holds simultaneously under every fixing of one seed bit. We obtain the same conclusion for ordered products of three elements of $A_5$ on random simple $4$-regular hosts, with tests on the one-hot coordinates. Both models admit explicit hosts. The proof encodes an XOR of majorities in a single output while the other outputs become literals after fixing random masks. For Tri-Sum-And, a branching process controls when the encoding succeeds. We also construct a regular host where the outputs determine the cube of a designated seed element, yet polynomial-size constant-depth circuits with parity gates cannot predict which of two distinct cubes was used with non-negligible advantage.
+
+\section{Public hosts and main results}\label{sec:models}
+An ordered list of seed positions is a \emph{row}. A host $H$ consists of $m$ rows on $n$ positions. Every row evaluates the same function on its ordered inputs. Write $Y=F_H(Z)$ for the output on a uniform seed $Z\in\Sigma^n$ and $U$ for an independent uniform word in $\Sigma^m$. A pin $\pi$ is either empty or a single condition $Z_v=g$. Put
+\begin{equation}\label{eq:gap}
+ D_d(H,\pi)=\max_{\deg Q\le d}
+ \left|\Pr[Q(Y)=1\mid\pi]-\Pr[Q(U)=1]\right|.
+\end{equation}
+All tests are over $\F_2$. For the Boolean alphabet they read the output bits. For a finite group they read $[y_i=a]$ for every row $i$ and group element $a$. The reference law in the latter case has one independent uniform group element per row. The test can depend on the entire host and the pin.
+
+\boxnote{\thmletter{A} \textbf{(Tri-Sum-And).} Let $m=2n$. Each row is an independent uniform ordered list of five distinct positions in $[n]$. On the Boolean alphabet use
+\[
+ P_5(a,b,c,u,v)=a+b+c+uv .
+\]
+There are absolute constants $\eta,\gamma>0$ such that, with probability $1-o(1)$ over $H$,
+\begin{equation}\label{eq:main}
+                       \max_\pi D_{\lfloor n^\eta\rfloor}(H,\pi)\le \exp(-n^\gamma).
+\end{equation}
+There is also a deterministic polynomial-time construction satisfying~\eqref{eq:main} for all sufficiently large $n$.}
+
+\boxnote{\thmletter{B} \textbf{(Group products).} Let $3\mid n$ and $m=4n/3$. Draw a uniform matching between the $3m$ ordered row slots and four labelled copies of each variable. Condition on simplicity, meaning three distinct variables per row and distinct unordered triples across rows. Use $\Sigma=A_5$ and the ordered product $P(a,b,c)=abc$. Then~\eqref{eq:main} holds with probability $1-o(1)$. Simple $4$-regular hosts satisfying it are constructible in polynomial time for all large admissible $n$.}
+
+For infinitely many lengths in each theorem, one can compute a requested row in time polynomial in $\log n$. For the explicit families in Theorems A and B the proof gives the stronger bound $m2^{-d}$ at $d=\lfloor n^\eta\rfloor$. The exponents in~\eqref{eq:main} are small and the assertions are asymptotic.
+
+Two pins can be hard to distinguish simply because their images overlap. We can rule out this explanation.
+\boxnote{\thmletter{C} \textbf{(Disjoint pinned images).} For all sufficiently large $n=30l+3$ there is an explicit simple $4$-regular host on $A_5$ and a designated variable $z$. The bound~\eqref{eq:main} holds for the empty pin and every pin $z=g$. The images for $z=g$ and $z=g'$ are disjoint exactly when $g^3\ne(g')^3$. A word in the outputs and their inverses evaluates to $z^3$.}
+\clearpage
+\subsection{Context and proof strategy}
+Section~\ref{sec:circuits} applies all three theorems to polynomial-size $\AC$ circuits of fixed depth $h$. In Theorem C, even for public alternatives with disjoint supports, the advantage over a fair guess is at most $\exp(-n^{\Omega_h(1)})$.
+Applebaum's Question~4.11~\cite{applebaum} asks about quadratic tests of random local functions. For Tri-Sum-And, the manuscript~\cite{boolean} gives a vanishing quadratic gap exactly when $m=o(n^{3/2})$. The group-product manuscript~\cite{quadratic} treats degree two over several fields using separated matrix cuts. Here the output length is linear in the seed length. We allow a power of $n$ in the test degree and leave the sharp stretch at growing degrees open.
+
+Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola~\cite{chl} give general pseudorandom generators with polylogarithmic seed length for polynomial-size $\AC$ circuits. Our question concerns a prescribed predicate with constant locality and a public host. We use their correlation theorem as an input. On the group side we use the fixed-root randomisation in~\cite{image}. On the Boolean side a product gate can either erase a computation or require it to continue down one of three branches.
+
+We condition one output according to a hard Boolean function. With the masks fixed, a successful encoding makes each other output depend on at most one input bit. We sum these comparisons over rows. Those close to a pin or a short cycle are handled separately by exact joint uniformity.
+
+\section{Comparing two conditional laws}\label{sec:comparison}
+\subsection{The correlation input}
+For an integer $d\ge2$ set $k=d$, $\ell=64d^2+1$ and define
+\[
+ f(x)=\bigoplus_{i=1}^{k}\Maj_\ell(x^{(i)}),
+ \qquad x\in\{0,1\}^{k\ell}.
+\]
+The blocks are disjoint. Since $\ell$ is odd, $f$ is balanced under the uniform law. Theorem~1 of~\cite{chl} gives, for every $\F_2$-polynomial $P$ of degree at most $d$,
+\begin{equation}\label{eq:chl}
+              \left|\E_x(-1)^{P(x)+f(x)}\right|
+                 \le (4d/\sqrt{\ell})^k\le2^{-d}.
+\end{equation}
+Fix a formula for $f$ of depth $L\le C\log_2 d$ with binary AND gates and optional negations on edges, including at the output. To see the depth bound, use constant-depth full adders to replace each triple of summands by two, recording carries in the next bit position. After $O(\log\ell)$ rounds only two $O(\log\ell)$-bit numbers remain. Ripple addition and comparison with $(\ell+1)/2$ cost $O(\log\ell)$ depth. A balanced XOR tree combines the majorities. Expanding bounded fan-in gates and unfolding the circuit into a formula preserves the logarithmic depth bound. See also~\cite{hoza}.
+
+\subsection{An exact identity and a hybrid argument}
+Fix $H,\pi$ and a row $j$ which is uniform given $\pi$. Write $\mu_a=\Law(Y_{-j}\mid \pi,Y_j=a)$. A literal projection has coordinates in $\{0,1,x_i,1+x_i\}$, with a possibly different index in each coordinate. On a group alphabet this definition applies to the indicators.
+
+\named{Lemma}{lem:comparison}
+Suppose coins $s$ independent of $x$ give a visible tuple $V_s(x)$ of law $\mu_a$ if $f(x)=0$ and $\mu_b$ if $f(x)=1$, for every fixed $x$. Suppose that outside an event of probability $e_j$ in the coins, the map $V_s$ is a literal projection. For every test $T$ of degree at most $d$ on the visible tuple,
+\[
+              |\E_{\mu_b}T-\E_{\mu_a}T|\le 2^{-d}+e_j.
+\]
+\begin{proof}
+Set $p_c=\Pr_{\mu_c}[T=1]$. The conditional sampling statement and balance give
+\begin{equation}\label{eq:identity}
+  \E_s\E_x(-1)^{T(V_s(x))+f(x)}
+     =\tfrac12(1-2p_a)-\tfrac12(1-2p_b)=p_b-p_a .
+\end{equation}
+For each successful choice of $s$ the degree after substitution is at most $d$, even with repeated uses of one input bit. Apply~\eqref{eq:chl} for that choice and the bound 1 on failure.
+\end{proof}
+
+\named{Lemma}{lem:hybrid}
+Suppose $Y_B$ is uniform given $\pi$ for some set $B$ of rows. For each $j\notin B$ assume $Y_j$ uniform given $\pi$ and a bound $\delta_j$ on the difference in Lemma~\ref{lem:comparison} for all pairs $a,b$ and all visible tests of degree at most $d$. Then
+\begin{equation}\label{eq:hybrid}
+                     D_d(H,\pi)\le\sum_{j\notin B}\delta_j .
+\end{equation}
+\begin{proof}
+Replace rows outside $B$ one at a time by independent uniform symbols. Condition on the new values already sampled. These values are independent of the original seed. With them fixed, let $T_a$ be the restriction of the test with row $j$ set to $a$. View $T_a$ as ignoring all previously replaced rows. For $q=|\Sigma|$ the signed difference at this step is
+\[
+ q^{-2}\sum_{a,b\in\Sigma}\left(\E_{\mu_a}T_a-\E_{\mu_b}T_a\right).
+\]
+Its absolute value is at most $\delta_j$. After all replacements, $Y_B$ is independent of the new symbols and is exactly uniform. Sum the bounds.
+\end{proof}
+
+\section{Encoding a formula in Tri-Sum-And}\label{sec:encoding}
+The incidence graph joins rows to their variables, with one edge per occurrence. Put
+\[
+ R=\left\lfloor \frac{\log_2 n}{512}\right\rfloor,\qquad h_0=R-1.
+\]
+We work at sufficiently large $n$. Call a row \emph{good} for $\pi$ if the ball of radius $2R+1$ about it is a tree and contains no pinned variable. Its adjacent variables are at level zero. Passing from a variable through a child row to a child variable increases the level by one. The last level in the ball is $R$. We reserve the step from $R-1$ to $R$ for the boundary.
+
+\subsection{The root and the two local rules}
+Let $j$ be good. For the root row $(a,b,c,u,v)$ draw the values $b,c,u,v$ as independent fair bits and set
+\[
+                         a=f(x)+b+c+uv .
+\]
+For fixed $x$ this is uniform on the root fibre $P_5=f(x)$. Only $a$ carries a computation. A variable carrying a subformula $H$ has value $H(x)+\lambda$ with $\lambda$ fixed by the coins. Each of its child rows must hide the computation.
+
+\term{Parent in a linear slot} Write the parent bit as $UV+\lambda$, absorbing any output negation into $\lambda$. Here $U$ and $V$ are the two child subformulas evaluated at $x$. With independent fresh bits $r,s,t,w$, assign the other two linear slots and the two product slots, respectively, the values
+\begin{equation}\label{eq:masks}
+                    t+sU,\quad w+rV,\quad U+r,\quad V+s.
+\end{equation}
+The row then outputs
+\[
+       (UV+\lambda)+(t+sU)+(w+rV)+(U+r)(V+s)=\lambda+t+w+rs.
+\]
+This is constant in $x$ for fixed coins. Conversely, for fixed $x$, the last two children recover $r,s$, and the first two recover $t,w$. The four child bits are jointly uniform. Each child carries at most a subformula of depth one less, possibly complemented.
+
+\term{Parent in a product slot} The other factor is a fair bit $b'$, reserved before any routing decisions. If $b'=0$, assign fresh uniform constants to all three linear slots. If $b'=1$, choose one of the three slots and give it $H(x)+t$ with $t$ fresh. Give the other two fresh uniform constants. The two copies of $H(x)$ cancel. Conditional on $b'$ and the choice of slot, this is a bijection on three fresh bits for fixed $x$. The selected child carries the same depth as its parent.
+
+\subsection{Choosing the paths before sampling the masks}
+In every child row with a product parent, reserve the other product bit, even if the row will be inactive. The reserved variables are distinct since each has a unique parent row. None belongs to the root row or carries a computation. Give them independent fair bits.
+
+Feasibility of a request $(r,t)$ for depth $t$ in $r$ steps is defined recursively.
+\begin{itemize}
+\item Depth zero is always feasible. With zero steps only depth zero is feasible.
+\item For $r,t\ge1$, each row with a linear parent requires all four children to admit $(r-1,t-1)$.
+\item For $r,t\ge1$, each row with a product parent and $b'=1$ requires at least one of its three linear children to admit $(r-1,t)$. A row with $b'=0$ imposes no requirement.
+\end{itemize}
+\clearpage
+An empty family of child rows imposes no requirement when $r>0$. Feasibility is decided from the tree and the reserved bits alone. For each required choice select the first feasible slot. This convention is important because selecting a branch using its still unsampled masks could change the law.
+
+\named{Lemma}{lem:bool}
+Let $e_j$ be the probability over the reserved bits that the first root variable fails the request $(h_0,L)$. On a good row, the hypotheses of Lemma~\ref{lem:comparison} hold for $a=0,b=1$ with this $e_j$.
+\begin{proof}
+On success apply the two rules to every active child row, stopping at constants and literals. Unused free variables receive fresh independent bits. On failure keep the reserved bits and the root assignment and sample every remaining free variable independently. In both cases enforce $\pi$ outside the ball.
+
+Fix $x$ and all reserved bits. The choices have now been made. On success, the local bijections, in order from the root downwards, give a bijection between the remaining independent coins and the assignments satisfying the pin, the reservations and the root equation. At an inactive row all unreserved children are sampled freely. On failure the same conditional uniformity holds by construction. The reservation classes have equal size, so averaging over them gives the full uniform fibre for every $x$.
+
+On success the processed rows are constant in $x$. As soon as propagation stops at a literal, a child row sees only that literal and constants. In particular every active path reaching level $R-1$ has reduced to depth zero. Every row incident to a variable at that or an earlier level is inside the ball and has a unique parent, except for the root itself. Variables at level $R$ and beyond are constant in $x$. Thus even a row outside the ball cannot combine two changing boundary bits. This proves the literal projection property.
+\end{proof}
+
+\section{The probability of a failed encoding}\label{sec:branch}
+We first analyse an independent branching process. We then compare a joint event on the finite host with failure on the process. This distinction allows a stretched-exponential error in a graph that has short cycles with non-negligible probability.
+
+\subsection{A recurrence with a cubic term}
+Every variable has an independent $\Pois(2)$ number of child rows for each of its five possible slots. Each row has four children with independent descendant trees. Reserve bits as above. Write $p_{r,t}$ for failure at $(r,t)$, so $p_{r,0}=0$ and $p_{0,t}=1$ for $t>0$. For $r,t\ge1$ independent thinning gives
+\begin{equation}\label{eq:rec}
+ p_{r,t}=1-\exp\left(-6\left[1-(1-p_{r-1,t-1})^4\right]-2p_{r-1,t}^{\,3}\right).
+\end{equation}
+Indeed, there are on average six rows with a linear parent. Each fails when any of its four children fails. The two product slots give four rows on average, of which half require a continuation. Such a row fails only if all three candidate children fail.
+
+\named{Lemma}{lem:amplify}
+There are absolute constants $\beta,c>0$ such that, for all large $h$ and $0\le t\le\beta h$,
+\[
+                            p_{h,t}\le\exp(-\exp(ch)).
+\]
+\begin{proof}
+Put $\phi(u)=1-e^{-2u^3}$. Its ratio to $u$ extends continuously at zero with value zero. For $0<u<1$,
+\[
+                  -\ln(1-u)\ge\frac{2u}{2-u}>2u^3.
+\]
+The first inequality follows by differentiation and the second from $u^2(2-u)<1$. Also $\phi(1)<1$, so $\theta=\sup_{0<u\le1}\phi(u)/u<1$. By~\eqref{eq:rec},
+\[
+ p_{r,t}\le24p_{r-1,t-1}+\phi(p_{r-1,t}).
+\]
+Choose $A>1$ with $\rho=\theta+24/A<1$. Induction from the boundary values gives $p_{r,t}\le A^t\rho^r$.
+
+Choose $0<\delta<1/2$ with $26^\delta\rho^{1-\delta}<1$ and then $0<\beta<\delta/2$ with $26^\delta A^\beta\rho^{1-\delta}<1$. Set $s=\lfloor\delta h\rfloor$. For $t\le\beta h$ we have $26^s A^t\rho^{h-s}\le e^{-a h}$ for a constant $a>0$. Now use the stronger estimate
+\begin{equation}\label{eq:cube}
+                 p_{r,t}\le26\max\{p_{r-1,t-1},p_{r-1,t}^3\}.
+\end{equation}
+Expand the last $s$ steps of~\eqref{eq:cube}. The maps $u\mapsto26u$ and $u\mapsto26u^3$ preserve maxima. A nonzero branch decreases $t$ at most $t$ times and hence uses $b\ge s-t$ cubings. The value at height $h-s$ is at most $A^t\rho^{h-s}$ and is raised to $3^b$. Each factor 26 is raised to at most $3^b$. Consequently
+\[
+ p_{h,t}\le (26^s A^t\rho^{h-s})^{3^{s-t}}\le\exp(-a h\,3^{s-t}).
+\]
+As $s-t\ge(\delta-\beta)h-1$, this proves the estimate.
+\end{proof}
+
+\subsection{Coupling to the finite host}
+For each row $j$ define $e_j(H)$ as in Lemma~\ref{lem:bool} if its ball is a tree, and set it to zero otherwise. Here no pin enters the definition. Non-tree rows will be handled separately. A pin outside the ball leaves this number unchanged.
+
+\named{Lemma}{lem:coupling}
+In the independent-list model of \thmlink{A}, for each $j$ we have
+\[
+                    \E_H e_j(H)\le O(\sqrt n)\, p_{h_0,L}.
+\]
+\begin{proof}
+Keep the root row independent and first sample a $\Pois(2n)$ number of other rows. The multiplicities of all ordered lists of five distinct positions are independent Poisson variables of mean $2n/(n)_5$, where $(n)_5=n(n-1)\cdots(n-4)$. Expose the ball in breadth-first order. Processing a variable reveals every previously unseen row containing it. A collision, including two new children with the same label, stops the exploration.
+
+At any live step the unrevealed lists are exactly the lists avoiding the processed variables. Their counts retain their independent original laws. This follows inductively because the next variable and the set of counters queried are determined by the past. For that variable the five sets of lists corresponding to the five slots are disjoint. If $a$ variables have already been processed, the mean count for each slot is
+\[
+           \lambda_a=\frac{2n}{(n)_5}(n-a-1)_4
+                      =2\,\frac{(n-a-1)_4}{(n-1)_4}\le2 ,
+\]
+where the falling factorial counts ordered choices without replacement. This count includes lists that would cause a collision with a discovered but unprocessed variable. We have imposed no restriction on those choices. Conditional on the past, add an independent $\Pois(2-\lambda_a)$ count for each slot. The resulting vector has five independent $\Pois(2)$ entries and its law is independent of the past.
+
+Match real rows to distinct ideal rows in the same slot, using the same reserved coins. Give all added rows fresh ideal descendants. Sample ideal counts at a matched vertex when its real counterpart is processed. At each step, the conditional law just proved is the required product law, even though the order of visiting vertices is adaptive. After any collision complete the ideal trees independently of the host.
+
+On the tree event the real requests are a subtree of the ideal ones. Crucially, a matched row retains all four children with their original roles. Only whole child rows are added to variables. Induction on the remaining height shows that a successful ideal request restricts to a successful real one, since each required continuation in a retained row is still available. Applying this implication at the first root variable gives
+\begin{equation}\label{eq:joint}
+ \E_{\rm Pois} e_j(H)
+   =\Pr_{\rm Pois}[\text{tree ball and failed request}]
+   \le p_{h_0,L}.
+\end{equation}
+This bounds a joint probability. Conditioning first on the ball being a tree would require controlling the resulting descendant laws.
+
+Finally the probability of exactly $2n-1$ other rows is $\Theta(n^{-1/2})$ by Stirling's formula. Conditioning on this count and assigning the other row labels uniformly gives the desired experiment.
+\end{proof}
+
+\term{Parameters} For $d=\lfloor n^\eta\rfloor$, take $\eta>0$ so small that
+\begin{equation}\label{eq:eta}
+                C\eta<\min\{\beta/1024,1/4096\}.
+\end{equation}
+For all large $n$, $L\le\beta h_0$ and $\log_2(59\cdot4^L)\le\lfloor h_0/2\rfloor$. The second inequality will be used for group products. Lemmas~\ref{lem:amplify} and~\ref{lem:coupling} give $\E_H\sum_j e_j(H)\le O(n^{3/2})\exp(-\exp(c h_0))$. Since $h_0$ is proportional to $\log n$, Markov's inequality yields, for some $\gamma_0>0$,
+\begin{equation}\label{eq:sum}
+                 \sum_j e_j(H)\le\exp(-n^{\gamma_0})\quad\text{with probability }1-o(1).
+\end{equation}
+No independence between the neighbourhoods of different roots is used.
+
+\clearpage
+\section{The exceptional rows}\label{sec:exceptions}
+Let $B$ be the rows that are not good for $\pi$. In either model, with high probability, $|B|=o(n)$ and $Y_B$ is uniform given $\pi$, simultaneously for every $\pi$.
+
+\subsection{Small neighbourhoods and few collisions}
+\term{Independent lists} From a fixed row the expected number of simple paths of length $2s$ is at most $50^s$. At each two-edge extension one picks one of five positions of the current list and a new row among at most $2n$ rows. Given the path so far, the new row contains the chosen variable with probability $5/n$. Summing over choices, and allowing a final step to a variable, gives expected ball size $O(50^R)$ at radius $2R+1$.
+
+By Markov's inequality the ball exceeds $n^{1/4}$ vertices with probability $o(1)$. Up to this cutoff, query which unseen rows contain the next variable. Before each query these rows are independent uniform lists avoiding processed variables. Given a hit and its slot, draw the remaining positions uniformly without replacement outside the processed variables and the hit. At most $O(n^{1/4})$ seen labels cause a collision at each draw, giving probability $O(n^{-1/2})$ of a collision before the cutoff. The number of roots with a non-tree ball is therefore $o(n)$ in expectation and with high probability.
+
+The expected number of ordered pairs of rows at distance at most $4R+2$, including equal rows, is $O(n\,50^{2R+1})=o(n^{3/2})$. If the ball of any variable at radius $2R+1$ contains $u$ rows it accounts for $u^2$ such pairs. Markov's inequality therefore bounds the number of roots within this distance of any one pin by $n^{3/4}$ with high probability, simultaneously over all variables.
+
+\term{The regular model} In the configuration model of \thmlink{B}, the ball has $O(6^{R+1})$ vertices. At a fixed root, exposing one matched slot at a time gives collision probability $O(36^{R+1}/n)$. The probability of simplicity tends to $e^{-3}$, by the regular hypergraph count~\cite{regular}. Thus the same big-$O$ estimate holds after conditioning. The number of roots with a non-tree ball is $o(n)$ with high probability. The maximum number of rows close to any pin is already $O(6^{R+1})$ by the degree bound.
+
+\subsection{Peeling uniformly over the choice of a pin}
+Call the first three slots of $P_5$ and all three slots of a group product \emph{usable}. With the other arguments fixed, the row is a bijection in each usable slot. A variable is private in a set of rows if it occurs exactly once there, counting all slots. It is usable and private if that occurrence is in a usable slot.
+
+\named{Lemma}{lem:peel}
+There is a constant $\epsilon>0$ such that, with high probability in either model, every nonempty set of at most $\epsilon n$ rows has at least two usable private variables.
+\begin{proof}
+A singleton has three. Let the arity be $p\in\{3,5\}$ and suppose $u\ge2$ rows have at most one usable private variable. At least $3u-1$ occurrences belong to repeated variables. A variable of multiplicity $b\ge2$ reduces the number of distinct variables by $b-1\ge b/2$ compared to distinct occurrences. The rows use at most $v=\lfloor pu-(3u-1)/2\rfloor$ variables. A union bound gives
+\begin{equation}\label{eq:peel}
+ C_0\binom{m}{u}\binom{n}{v}(v/n)^{pu}
+                 \le C_0 C_1^u (u/n)^{(u-1)/2}
+\end{equation}
+as an upper bound on the probability of such a set. Indeed, sampling without replacement inside each list gives the indicated factor for independent rows. For the matching use the $4v$ copies among $4n$ and allow the constant $C_0$ for simplicity. The inequality follows from $\binom{N}{j}\le(eN/j)^j$, $v=O(u)$ and $pu-u-v\ge (u-1)/2$. For $2\le u\le\epsilon n$ the summands are bounded by $C_0(C_1\epsilon^{1/4})^u$. Choose $\epsilon$ so the base is below one and $v\le n$. Each fixed summand tends to zero, so the sum tends to zero.
+\end{proof}
+For large $n$ on the joint event, $|B|\le\epsilon n$. Some usable private variable of any nonempty subset of $B$ is unpinned. Integrate it out of the equations specifying those output values. This contributes a factor $1/|\Sigma|$ and removes its row. Iteration gives the uniform law on $B$, including after pinning.
+
+\term{Proof of the random part of \thmlink{A}} On good rows the pin leaves the root uniform. Lemmas~\ref{lem:bool}, \ref{lem:comparison} and~\ref{lem:hybrid} now give
+\[
+  D_d(H,\pi)\le 2n\,2^{-d}+\sum_j e_j(H)\le 2n\,2^{-d}+\exp(-n^{\gamma_0})
+\]
+with high probability by~\eqref{eq:sum}. This proves~\eqref{eq:main} for $0<\gamma<\min\{\eta,\gamma_0\}$.\hfill$\square$
+
+\clearpage
+\section{Products of three elements of the alternating group}\label{sec:group}
+We give the group construction in full. The word randomisation is the fixed-root form of the tree construction of~\cite{image}, based on the group masking idea of Kilian~\cite{kilian}. Comparing arbitrary pairs of fibres avoids a choice of a Boolean decoder on the group.
+
+\subsection{A word selecting two group elements}
+A word is a product of letters, each constant or depending on one bit of $x$. Its inverse reverses the order and inverts each letter. For any $a,b\in A_5$ there is a word $W$ of length at most $59\cdot4^L$ with value $a$ if $f(x)=0$ and $b$ if $f(x)=1$.
+
+Indeed, Barrington's construction~\cite{barrington} gives a word of length at most $4^L$ evaluating to $\sigma^{f(x)}$ for any prescribed five-cycle $\sigma$. For completeness, with right-to-left composition the permutations $u=(1\,2\,3\,4\,5)$ and $v=(1\,2\,4\,5\,3)$ have commutator $uvu^{-1}v^{-1}=(1\,5\,2\,4\,3)$. Conjugate both by the same permutation of $S_5$ to obtain any desired five-cycle as commutator. Both inputs remain even. The commutator of two conditional words implements AND, and inversion followed by multiplication by the target cycle implements negation. Constants can be absorbed into adjacent letters. Literals have length one. This proves the length bound by induction.
+
+The five-cycles generate $A_5$ since they form a nonempty conjugation-invariant set of nonidentity elements and $A_5$ is simple. A shortest path in the Cayley graph expresses $a^{-1}b$ as a product of at most 59 five-cycles. Concatenate the corresponding conditional words and multiply on the left by $a$. If $a=b$, take a constant letter.
+
+\subsection{Exact sampling of a root fibre}
+Use a good row $j$. Assign its three variables consecutive pieces of $W$, each of length at most $2^{h_0}$. Empty pieces have value $1_G$. For a variable $i$ with word $W_i$, set
+\[
+                    Z_i=\lambda_i W_i(x)\rho_i .
+\]
+On each processed row $(a',b',c')$ require $\rho_{a'}\lambda_{b'}=\rho_{b'}\lambda_{c'}=1_G$. At the root impose $\lambda_{a'}=\rho_{c'}=1_G$ and draw $\rho_{a'},\rho_{b'}$ independently uniformly. The output is $W(x)$ and the first two variables determine these two masks uniquely for a fixed $x$.
+
+In each child row of a variable $i$, assign the two halves of $W_i^{-1}$ to the other variables in the cyclic order starting just after $i$. The product of the three words is $1_G$, since a cyclic rotation preserves an identity product. If $i=b'$, for instance, the two halves go to $c'$ and $a'$ in that order. Draw the following fresh masks independently and determine the remaining ones by cancellation.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Parent & Fresh masks & Order of recovering them from child values\\
+\midrule
+$a'$ & $\rho_{b'},\rho_{c'}$ & $b'$, then $c'$\\
+$b'$ & $\lambda_{a'},\rho_{c'}$ & $a'$ and $c'$ separately\\
+$c'$ & $\lambda_{b'},\lambda_{a'}$ & $b'$, then $a'$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For fixed masks the row value is $\lambda_{a'}\rho_{c'}$, independent of $x$. For fixed $x$ the table gives a bijection from fresh masks to child values given all earlier assignments. Thus the sampling is uniform on the root fibre. At level $h_0$ each word has length at most one. Fill the remaining free variables independently. As in Lemma~\ref{lem:bool}, each visible indicator is constant or a literal when the masks and outside variables are fixed.
+
+\term{Proof of the random part of \thmlink{B}} This gives Lemma~\ref{lem:comparison} with $e_j=0$ on every good row and for every pair $a,b$. The pin lies outside the good ball, so it leaves the root uniform and the sampling valid. Section~\ref{sec:exceptions} and Lemma~\ref{lem:hybrid} give $D_d(H,\pi)\le m2^{-d}$ simultaneously for all pins with high probability.\hfill$\square$
+
+\clearpage
+\section{Explicit hosts}\label{sec:explicit}
+\subsection{A polynomial-time construction at every admissible length}\label{sec:switch}
+Split the variables into five nearly equal classes for $P_5$ (sizes differ by at most one) or three equal classes for $A_5$. Read one variable per class in order. In each class of size $N_i$ connect row $j$ to variable $j\bmod N_i$, indexing from zero. Variable degrees are 4 for $A_5$ and at most 12 for all large Boolean lengths. Different rows may initially have identical neighbourhoods. Put $g_*=4R+8$.
+
+\term{Removing short cycles} While the girth is $g\le g_*$, take an edge $(i,x)$ on a shortest cycle, with $i$ a row. Pick an edge $(j,y)$ at distance greater than $g_*$ between endpoint sets, with $y$ in the class of $x$. Only $O(12^{g_*+2})=o(n)$ of the $m$ edges in this class are excluded. Switch to $(i,y),(j,x)$, preserving degrees and classes. Break ties by index.
+
+Any new cycle using just one new edge has length greater than $g_*$. If it uses both, the old paths either cross the gap between the distant endpoint sets or join the endpoints of each deleted edge separately. In the latter case each old path has length at least $g-1$ by minimality, and the cycle has length at least $2g$. Thus a shortest cycle is removed and no cycle of length at most $g$ is created. For each value of $g$ at most $O(n12^{g_*+1})$ cycles are present at the beginning of that phase. Breadth-first search and polynomially many switches suffice.
+
+\term{Why the two encodings work} Balls of radius $2R+2$ are now trees. For $P_5$ a product slot can always continue to a linear class. That variable is linear in all its child rows, so the next step reduces depth. By induction on $t>0$ a linear-class variable needs at most $2t-1$ steps for depth $t$ and any variable at most $2t$. Every reservation works since $2L\le h_0$. Section~\ref{sec:group} allows any ordering of group slots.
+
+With no pin, $B$ is empty. With a pin, the rows of $B$ are exactly those within radius $2R+1$ of its variable. Together with their incident variables they lie in the tree of radius $2R+2$ about the pin. Removing the most distant rows first always leaves at least two usable private children. Thus $Y_B$ is uniform. Lemma~\ref{lem:hybrid} completes the deterministic assertions of Theorems A and B.
+
+\subsection{Computing a single row in polylogarithmic time}\label{sec:cover}
+For $(p,\Delta)=(5,10)$ or $(3,4)$ and $s\ge2$, take the finite group
+\[
+ \Gamma_s=\{M\in\SL_2(\mathbb Z/2^s\mathbb Z): M\equiv I\bmod 2\}.
+\]
+An odd residue $a$ and even residues $b,c$ determine the matrix with first row $(a,b)$ and second row $(c,(1+bc)a^{-1})$. Thus $|\Gamma_s|=2^{3(s-1)}$. Index variables by $[p]\times\Gamma_s$ and rows by $[\Delta]\times\Gamma_s$. Over the integers put
+\[
+ U_0=\begin{pmatrix}1&2\\0&1\end{pmatrix},\qquad
+ V_0=\begin{pmatrix}1&0\\2&1\end{pmatrix},\qquad
+ T_i=U_0^i V_0 U_0^{-i}.
+\]
+\boxnote{For $1\le a\le p$ the neighbour in class $a$ of row $(b,M)$ is
+\[
+                            \big(a,M T_{(b-1)p+a}\bmod 2^s\big).
+\]
+Right multiplication is bijective. Hence $n=p|\Gamma_s|$, $m=\Delta|\Gamma_s|$, and each variable has degree $\Delta$.}
+The cost is polynomial in $s=O(\log n)$. The code rotates group slots by the zero-based row class modulo three.
+
+\term{Girth} A simple cycle gives a reduced word in $T_i^{\pm1}$ equal to $I$ modulo $2^s$, since immediate reversal of a base edge would revisit a lifted vertex. Over the integers, collecting runs of equal indices gives alternating nonzero powers of $U_0,V_0$, starting and ending with powers of $U_0$. Every nonzero power of $U_0$ sends $|x|<|y|$ into $|x|>|y|$, and every nonzero power of $V_0$ does the reverse. Acting on $(0,1)^\top$ therefore changes it.
+
+For $1\le i\le50$, the maximum absolute row sum of $T_i^{\pm1}$ is at most $3(1+2i)^2<2^{15}$. If the word length $q$ satisfies $15q+1\le s$, its difference from $I$ has a nonzero integer entry of absolute value below $2^s$. Hence it cannot be the identity modulo $2^s$. Since $\log_2 n=3(s-1)+\log_2 p$, all cycles of length at most $4R+8$ are excluded for large $s$. Section~\ref{sec:switch} now applies.
+
+\section{Circuits and the two prediction experiments}\label{sec:circuits}
+\subsection{Polynomial approximation}
+Consider an $\AC$ circuit of depth $h\ge1$ and size $S$. We recall the random polynomial argument of Razborov and Smolensky~\cite{raz,smo}. Put $r=\lceil\log_2(S/\varepsilon)\rceil$. Approximate an OR on input $w$ by
+\[
+                       1+\prod_{i=1}^{r}(1+L_i(w))
+\]
+with independent uniform linear forms $L_i$. Its error on a fixed nonzero input is $2^{-r}$ and it is exact at zero. Use duality for AND. XOR and NOT are exact. For any fixed circuit input, evaluate each potential gate error on the gate's true inputs. If no such error occurs the approximation is correct by induction over the gates. The union bound gives pointwise error at most $\varepsilon$ and the resulting degree is at most $r^h$.
+
+Averaging over the approximating polynomial bounds the circuit's acceptance gap by $D_{r^h}(H,\pi)+2\varepsilon$. For fixed depth and polynomial size choose $\varepsilon=2^{-n^{\eta/(2h)}}$. For all sufficiently large $n$, $r^h\le\lfloor n^\eta\rfloor$. Thus~\eqref{eq:main} gives a gap
+\begin{equation}\label{eq:circuit}
+                           \xi_n=\exp(-n^{\Omega_h(1)}).
+\end{equation}
+This step uses the full degree range. A bound limited to a fixed multiple of $\log n$ would not give the same conclusion for all fixed depths by this argument.
+
+\subsection{A seed pin and an erased row}
+\term{Predicting a pin} A fair bit $B_0$ selects the condition $Z_v=g_{B_0}$. For a predictor $C$ put $p_i=\Pr[C(Y)=1\mid B_0=i]$. As both pinned laws fool the same test relative to the same uniform reference,
+\[
+                 \left|\Pr[C(Y)=B_0]-\tfrac12\right|
+                     =\tfrac12|p_1-p_0|\le\xi_n .
+\]
+This holds also for mixtures of allowed pins within each alternative. For the doubled system of~\cite{hostmap}, disjointness of the pinned images is a separate issue. Theorem C supplies it on one deterministic family.
+
+\term{Predicting an erased output bit} Fix any row $j$ and any balanced $b:\Sigma\to\F_2$. The test $C(Y_{-j})+b(Y_j)$ has mean $1/2$ on the product law. The extra computation has constant size on this alphabet. Thus the advantage of $C$ in predicting $b(Y_j)$ is bounded by~\eqref{eq:circuit}, allowing a constant change of depth. This uses the law of the whole output and does not require an input pin.
+
+\term{Two independent hosts} The group proof also applies to seven independent layers of triples, each obtained by cutting a uniform permutation into ordered triples. The ball contains $O(12^{R+1})$ vertices. Sequential exposure in each layer gives collision probability $O(12^{2R+2}/n)$ per root. Bound~\eqref{eq:peel} follows by sampling without replacement separately in each layer. Hence both hosts in the experiment of~\cite{twohost} fool tests relative to the same uniform word. Invoking Theorem~10 there, with rows identified layer by layer, gives disjoint supports with high probability when $g_0^3\ne g_1^3$. The single-host construction below is independent of that result.
+
+\subsection{Why exact partition rank gives no polynomial bound in the degree}
+For $d\ge2$ let $r=2^{d-1}$ and $T=\sum_{i=1}^r\prod_{j=1}^d x_i^{(j)}$ on $d$ blocks of $r$ bits. Independence over $i$ gives
+\[
+                     \E(-1)^T=(1-2^{1-d})^r\longrightarrow e^{-1},
+                     \qquad \prank(T)=r .
+\]
+Here partition rank is the minimum number of products of two multilinear forms on complementary nonempty sets of blocks. To check the lower bound, extend any decomposition with $k$ products to $\F_q$ for $q=2^s$. Multilinear coefficients are preserved under extension. In each product choose the factor avoiding the last block. Reveal independent uniform blocks $1$ to $d-1$ in order. Force each chosen factor to vanish when its last block is exposed. At each step these are homogeneous linear equations in that block, so all $k$ conditions hold with probability at least $q^{-k}$. They imply that $T$ vanishes as a linear form in the last block. That event has probability $(1-(1-1/q)^{d-1})^r$. Letting $q$ grow gives $k\ge r$. The displayed sum gives the other inequality. This obstruction concerns exact partition rank at constant bias.
+
+\section{An explicit host with disjoint pinned images}\label{sec:disjoint}
+We prove \thmlink{C}. We first force an exact word identity using two chains. We then fill the missing incidences using a graph whose output law can be analysed conditionally on every variable in those chains.
+
+\subsection{Two chains and a central row}
+Put $X_0=Y_0=z$. For $1\le i\le l$ introduce six fresh variables $X_i,Y_i,P_i,Q_i,S_i,T_i$. Define the chain rows and central row $E$ by
+\[
+ A_i=X_{i-1}P_iQ_i,\qquad B_i=X_iP_iQ_i,\qquad
+ C_i=S_iT_iY_i,\qquad D_i=S_iT_iY_{i-1},\qquad E=X_l zY_l .
+\]
+The factors telescope in the indicated order, even in a noncommutative group.
+\[
+ L_*=(A_1B_1^{-1})\cdots(A_lB_l^{-1})=zX_l^{-1},\qquad
+ R_*=(C_l^{-1}D_l)\cdots(C_1^{-1}D_1)=Y_l^{-1}z .
+\]
+Thus $\boxed{L_* E R_*=z^3}$. Distinct cubes give disjoint images, even after adding further rows. For equal cubes the two constant assignments give a collision on every ternary host.
+
+Condition on $z=g$ and the past of the left chain. The pair $(P_iQ_i,X_i)$ is uniform on $A_5^2$ and maps bijectively to $(A_i,B_i)$. Likewise $(S_iT_i,Y_i)$ maps bijectively to $(C_i,D_i)$ on the right, exposing both chains in increasing order of $i$. The $4l$ chain outputs are jointly uniform, and $E$ is determined by the identity. After permuting coordinates and inverting some letters, the law is the uniform law on the fibre of the product of $N=4l+1$ letters with value $g^3$.
+
+\subsection{Comparing product fibres}
+For arbitrary $a,b\in A_5$, take the word of Section~\ref{sec:group} and pad it with identities to length $N$, possible by~\eqref{eq:eta} for large $n$. Denote its letters by $W_i$. With $r_0=r_N=1_G$ and independent uniform $r_1,\ldots,r_{N-1}$, output the letters
+\[
+                                 r_{i-1}^{-1}W_i(x)r_i .
+\]
+Their product is the required value. For fixed $x$, the first $N-1$ letters recover the masks bijectively, so the sampling is uniform on the specified fibre. For fixed masks all indicators are literals or constants, including after any coordinate inversions. The identity~\eqref{eq:identity} applies directly to these two laws with no failure event and bounds their acceptance gap by $2^{-d}$. Comparing any one fibre to the average over \emph{all} product values gives the same bound against the uniform word. This includes product values outside the image of the cube map.
+
+\subsection{Completing the degrees}
+The designated variable has degree three, and the other $6l$ variables have degree two. Thus $M=12l+1$ incidences are missing. Add $2M$ new variables $U_0,\ldots,U_{2M-1}$ and form an auxiliary incidence graph as follows.
+\begin{enumerate}
+\item Add $M$ binary rows $(U_{2i},U_{2i+1})$ for $0\le i<M$, forming a matching.
+\item Add $2M$ ternary rows $(U_i,U_{i+1},U_{i+2})$ with indices modulo $2M$. Each new variable occurs in three triples and one pair.
+\item Use the switches of Section~\ref{sec:switch} only on edges belonging to ternary rows, without a class constraint. Every cycle contains such an edge since the binary rows form a matching. Of $6M$ ternary incidences only $o(M)$ are too close. The auxiliary graph reaches girth greater than $4R+8$.
+\item For each missing incidence, choose a distinct binary row and prepend the corresponding old variable to that row. Every row now has arity three.
+\end{enumerate}
+The old rows have distinct supports and contain no new variables. The completed rows contain disjoint pairs of new variables. The entirely new triples are distinct by the girth condition. The final host is simple, every variable has degree four and
+\[
+             n=6l+1+2M=30l+3,\qquad m=4l+1+3M=40l+4=4n/3.
+\]
+
+\subsection{The conditional argument}
+Fix every old variable. Each completed row now has a fixed left factor followed by a product of two uniform variables. The fixed factor just permutes the indicator coordinates of that row. We are left with the auxiliary graph with binary and ternary rows. Its high girth is used only after fixing the old variables.
+
+For a processed binary row $(u,v)$ assign the inverse of the parent's word to the only child. Enforce $\rho_u\lambda_v=1_G$ and draw the remaining child mask uniformly. The output is constant in $x$ and sampling the child is bijective. At a binary root split the word into two pieces, fix both outer masks to the identity and draw one free interior mask. This gives the uniform root fibre. Since a variable is in just one binary row, two consecutive rows on a simple path cannot both be binary. Among $h_0$ transitions at least $\lfloor h_0/2\rfloor$ split the word into halves, rounding up. The length bound in~\eqref{eq:eta} suffices to reach single letters. All auxiliary roots are therefore covered by the comparison in Section~\ref{sec:group}.
+
+Conditional on any old assignment, we may replace the $3M$ auxiliary outputs by independent uniform symbols at cost at most $3M\,2^{-d}$. Then fix these new symbols and apply the product-fibre comparison to the old rows. The total gap under every pin $z=g$ is at most $(3M+1)2^{-d}$. The empty pin follows by averaging. This proves \thmlink{C}.
+
+\subsection{The pinned bit in Kernel R}
+Take $g_0=1_G$ and $g_1=(1\,2\,3\,4\,5)$. Use two copies of the host with the designated variable fixed to $g_0$ and $g_1$, respectively. For row $j$ the copies share a variable $u_j$ and require
+\[
+     F_H(Z^{(0)})_j\,u_j=1_G,\qquad
+     F_H(Z^{(1)})_j\,u_j=1_G .
+\]
+A common solution would give the same output in both copies, contradicting the two distinct cubes. On either side alone the shared word is $u=Y^{-1}$, with inversion applied to each coordinate.
+
+Section~4.2 of~\cite{hostmap} maps $u$ to the state $\Phi_J(u)$ for the cut $J$ consisting of the first copy. Each port of $\Phi_J(Y^{-1})$ is a constant or an indicator $[Y_j=a^{-1}]$. Thus a circuit on these states gives a circuit of the same size and depth on the output indicators by wiring alone. Section~\ref{sec:circuits} bounds its advantage for a fair choice between the two pins by~\eqref{eq:circuit}. An exact separator of the two state sets would have advantage $1/2$. This excludes polynomial-size separators in $\AC$ at every fixed depth on this family.
+
+\section{Finite checks and scope}\label{sec:checks}
+The accompanying program \texttt{local\_check.py} implements direct row access in Section~\ref{sec:cover}. It checks the Boolean masks, group masks, commutator, two-chain identity and the degrees of both covers at four small moduli. The recorded output is in \texttt{local\_results.txt}.
+
+For a finite check of the cubic term in~\eqref{eq:rec}, put a product parent above three linear children, each a product parent in one further row. Give the first parent two steps and request depth one. The request fails exactly when all four reserved bits are one, with probability $\tfrac12(\tfrac12)^3=1/16$. For each reservation and each of the two parent inputs, the program enumerates all $2^{12}$ choices of the remaining bits. It checks bijectivity even on failure, and independence of the four row values from the parent input for each successful choice of coins.
+
+The estimates are asymptotic. The finite computations do not certify the coupling, the error exponent or an applicable minimum length. The Boolean proof uses the specific structure of Tri-Sum-And and the value $m=2n$. Theorems A and B bound distinguishing advantage under a single pin. The separate disjointness assertion of Theorem C is for its designated variable.
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{applebaum} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016. Question~4.11.
+\bibitem{barrington} D.~A.~Barrington.
+\href{https://people.cs.umass.edu/~barring/publications/bwbp.pdf}{Bounded-width polynomial-size branching programs recognize exactly those languages in $\mathrm{NC}^1$}.
+\emph{Journal of Computer and System Sciences} 38, 150--164, 1989.
+\bibitem{boolean} N.~Breuillaud.
+\href{\repo/blob/8be5d4a6b2becd440bdcd88c2e5a9cf1aa1eb049/papers/boolean-quadratic-tests/main.pdf}{Quadratic tests of random local functions}.
+Kernel R manuscript, 2026. Theorem~B.
+\bibitem{quadratic} N.~Breuillaud.
+\href{\base/papers/quadratic-tests/main.pdf}{Random group-product local functions fool quadratic tests}.
+Kernel R manuscript, 2026.
+\bibitem{image} N.~Breuillaud.
+\href{\base/papers/image-hardness/main.pdf}{The image of a random group-product map}.
+Kernel R manuscript, 2026. The word gauge and fixed root masks.
+\bibitem{hostmap} N.~Breuillaud.
+\href{\notes/HOST-MAP.md}{The host map $F_H$}. Kernel R research notes, 2026. Sections 2.1, 3.5, 3.6 and 4.2.
+\bibitem{twohost} N.~Breuillaud.
+\href{\notes/TWO-HOST.md}{Two independent hosts}. Kernel R research notes, 2026. Theorem~10.
+\bibitem{chl} E.~Chattopadhyay, P.~Hatami, C.~H.~Lee, S.~Lovett, A.~Tal and E.~Viola.
+\href{https://arxiv.org/abs/2609.28839}{Exponential correlation bounds for polynomials}.
+arXiv:2609.28839v2, 2026. Theorem~1.
+\bibitem{regular} A.~Dudek, A.~Frieze, A.~Ruci\'nski and M.~\v{S}ileikis.
+\href{https://arxiv.org/abs/1303.0400}{Approximate counting of regular hypergraphs}.
+\emph{Information Processing Letters} 113, 785--788, 2013.
+\bibitem{hoza} W.~Hoza.
+\href{https://williamhoza.com/teaching/autumn2024-circuit-complexity/majority-is-in-nc1.pdf}{Majority is in $\mathrm{NC}^1$}. University of Chicago, Circuit Complexity lecture notes, 2024.
+\bibitem{kilian} J.~Kilian.
+Founding cryptography on oblivious transfer. \emph{STOC}, 20--31, 1988.
+\bibitem{raz} A.~A.~Razborov.
+Lower bounds on the size of bounded depth circuits over a complete basis with logical addition.
+\emph{Mathematical Notes} 41, 333--338, 1987.
+\bibitem{smo} R.~Smolensky.
+Algebraic methods in the theory of lower bounds for Boolean circuit complexity. \emph{STOC}, 77--82, 1987.
+\end{thebibliography}
+
+\term{Attribution} Sections~\ref{sec:exceptions} and~\ref{sec:group} adapt the private-variable and word-masking arguments of~\cite{quadratic,image,hostmap} under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. The Boolean encoding, the failure analysis and the single-host disjointness construction are developed here.
+
+\subsection*{AI assistance}
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
+\begin{quote}
+Nicolas Breuillaud directs the work with assistance from \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\end{quote}
+The proofs in this paper have not been formalised in Lean.
+\end{document}
