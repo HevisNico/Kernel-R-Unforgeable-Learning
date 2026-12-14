@@ -1,0 +1,1322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,top=25mm,bottom=25mm,headheight=25pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec,tikz}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Quadratic tests of random local functions},pdfsubject={Sharp thresholds, typical gaps and the effect of rare overlaps}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RANDOM LOCAL FUNCTIONS}
+\fancyhead[R]{\small\sffamily\color{fog}13 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}Quadratic tests of random local functions}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{13pt}{5pt}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\newcommand{\X}{\mathcal X}
+\newcommand{\Y}{\mathcal Y}
+\newcommand{\U}{\mathsf U}
+\newcommand{\Adv}{\operatorname{Adv}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\codim}{\operatorname{codim}}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\boxedname}[2]{\refstepcounter{result}\label{#2}\textbf{#1 \theresult.}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\begin{document}
+{\sffamily\bfseries\fontsize{25}{29}\selectfont Quadratic tests of random\\[1pt]local functions\par}
+{\large\color{sea}Sharp thresholds, typical gaps and the effect of rare overlaps\par}
+{\large\sffamily\paperauthor\par}
+\vspace{6pt}
+
+\textbf{Abstract.} Each output applies a fixed Boolean predicate to an independent uniform ordered list of distinct positions in a common uniform seed. After seeing all the lists, an observer chooses a quadratic polynomial in the outputs over $\F_2$. We give a partial answer to Applebaum's Question~4.11. For Tri-Sum-And, the maximum acceptance gap from uniform tends to zero in probability if and only if $m=o(n^{3/2})$, where $n$ and $m$ are the seed and output lengths. The upper bound holds for a parity of at least three bits added to any disjoint non-affine Boolean function. The converse for Tri-Sum-And follows from a known two-row obstruction.
+
+For $m=\lfloor cn\rfloor$ with fixed $c>1$ or $m=\lfloor n^{1+\varepsilon}\rfloor$ with fixed $0<\varepsilon<1/10$, we extend the linear-test dichotomy to quadratic tests. The gap vanishes exactly for non-affine predicates that remain balanced after fixing at most two inputs. In these cases a single correlated pair determines the leading term of the mean gap, although the typical gap is exponentially small in a power of $n$. A separate criterion using Walsh coefficients and top monomials gives a predicate of locality $\lfloor5k/2\rfloor$ with sharp range $m=o(n^{k/2})$ for each integer $k\ge3$.
+
+\vspace{5pt}
+\noindent{\large\sffamily\bfseries\color{sea}One example across three scales\par}
+Tri-Sum-And is the five-bit predicate $P_5(x)=x_1+x_2+x_3+x_4x_5$ over $\F_2$. Fixing any two inputs leaves a free parity bit. The product makes the predicate non-affine. Write $D_2$ for the maximum quadratic acceptance gap given the lists.
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Output length & Behaviour of $D_2$ & Result\\
+\midrule
+$m=2n$ & $D_2\le e^{-\Omega(n)}$ with high probability & \thmlink{D}\\
+           & $\E D_2=3/(2n)+O(n^{-3/2})$ & \thmlink{E}\\
+$m=o(n^{3/2})$ & $D_2\to0$ in probability, even for $m\sim n^{3/2}/\log n$ & \thmlink{B}\\
+$m\sim n^{3/2}$ & $\Pr[D_2=3/4]\to1$ & Proposition~\ref{res:maximum}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Two kinds of collisions explain the table. Equal parity triples explain the leading mean at $m=2n$. When two products coincide, adding the corresponding outputs cancels the product and leaves a linear form in the seed. At $m\sim n^{3/2}$ a rank deficit among these forms yields two independent relations on the outputs. Their joint test has gap $3/4$.
+
+\vspace{6pt}
+\boxnote{\textbf{Why the nonlinear part matters.} Start with a parity of four bits and add a product of two other bits. At $m=\lfloor n^{3/2}\rfloor$ its quadratic gap is $3/4$ with high probability. Replace that product by the sum of four disjoint products and the gap tends to zero. Both rules have degree two and exactly the same resilience. Section~\ref{sec:scope} derives this separation from the two criteria.}
+\clearpage
+\begingroup\setlength{\parskip}{0pt}\tableofcontents\endgroup
+
+\subsection*{How the arguments fit together}
+A quadratic test of the outputs can have twice the seed degree of a parity. To treat dense tests, we first ask when a large phase mean forces low rank. The answer depends on which monomials of the predicate can be isolated on separated seed sets.
+
+\term{Top monomials} If a few pinned slots cannot erase every top term, the highest seed degree suffices. We lift a low-rank correction from monomials to outputs, then recover individual entries on small sets of rows. This proves \thmlink{A}. Keeping track of the losses gives \thmlink{C}.
+
+\term{Independent parity labels} A single product is erased by one pin. For \thmlink{B} we keep monomials of every degree. After fixing the nonlinear inputs, random labels control the rank on the surviving nonlinear coordinates. A repeated product requires an extra step. Its output differences become affine, and the restriction to their common kernel must preserve enough information about the remaining products.
+
+\term{From rank to bias} For Tri-Sum-And at $m=o(n^{3/2})$, Section~\ref{sec:fibres} bounds the absolute phase mean by $2^{-(1/2-\eta)r}$ for any fixed $\eta>0$, uniformly up to any fixed power of $\log n$ in the polar rank $r$. The key is to find many disjoint coordinate bases in each space of short relations between parity labels. This limits the total contribution of the Fourier coefficients in a fibre.
+
+\term{Quantitative bounds} To obtain rates for all predicates at short lengths, we need a bound with explicit dependence on the host. A local difference argument gives that bound over finite alphabets. Changing the comparison distribution on two rows then explains the difference between the typical error in \thmlink{D} and its expectation in \thmlink{E}.
+
+\clearpage
+
+\section{The problem and the main results}\label{sec:results}
+Applebaum's Question~4.11~\cite{app} asks which predicates and output lengths fool quadratic tests. We answer the question for every length for Tri-Sum-And and several other families, and for every Boolean predicate in two shorter ranges. Section~\ref{sec:scope} gives concrete cases that remain open.
+
+\subsection{The public host}
+Fix a predicate $P:\F_2^d\to\F_2$. Independently for each $i\in[m]$, draw a uniform ordered list of $d$ distinct seed positions from $[n]$. Different lists may coincide. The public host $H$ records these lists. Write $S_i$ for their underlying sets and $F_i(x)$ for $P$ applied in the specified order. All rows use one uniform seed. With $U_j$ uniform on $\F_2^j$, put
+\[
+ D_b(H)=\max_{\deg Q\le b}
+ \left|\Pr[Q(F_H(U_n))=1]-\Pr[Q(U_m)=1]\right|.
+\]
+All polynomials over $\F_2$ are multilinear as functions on bits. There is no bound on the number of terms in $Q$. Define
+\begin{itemize}
+\item $D=\deg P$ and $h$ the least number of input slots meeting every degree-$D$ monomial of $P$,
+\item $\tau=\min\{|I|:\widehat f(I)\ne0\}$, where $f=(-1)^P$ and $\widehat f(I)=\E_x f(x)(-1)^{\sum_{j\in I}x_j}$.
+\end{itemize}
+In particular $\tau\ge k$ means that the output remains balanced under every assignment of fewer than $k$ inputs. This follows by averaging the Walsh expansion over all other inputs. A predicate is \emph{2-resilient} precisely when $\tau\ge3$. An affine predicate is a parity plus a constant. We use $D$ and $h$ for nonconstant predicates. Write $X=U_n$. Unless a base is displayed, $\log$ denotes the natural logarithm. All limits are as $n\to\infty$ with $P$ fixed. High probability means probability $1-o(1)$ over $H$. Since the gaps are bounded and nonnegative, convergence to zero in probability is equivalent to convergence of the means to zero.
+
+\subsection{Criteria at polynomial lengths}
+\boxnote{\thmletter{A}. Suppose $D\ge2$ and $\delta>0$ is fixed. If
+\[
+ m\le n^{D-\delta},\qquad m=o(n^{h/2}),\qquad m=o(n^{\tau/2}),
+\]
+then $D_2(H)\to0$ in probability. If $1\le\tau\le h$ and $\tau<2D$, then for \emph{every} sequence of positive output lengths,
+\[
+ D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad m=o(n^{\tau/2}).
+\]}
+
+The statements also hold for $D_1$. The converse uses the two-row obstruction of Applebaum and Lovett~\cite[Lemma 3.1]{al}. In Section~\ref{sec:family} we construct predicates realising every exponent $k/2$, for integers $k\ge3$.
+
+With few top monomials, the bound involving $h$ can be restrictive. A second criterion uses independent parity slots. Suppose
+\begin{equation}\label{eq:labels}
+ P(x,z)=x_1+\cdots+x_a+g(z_1,\ldots,z_b),\qquad a\ge3,
+\end{equation}
+over $\F_2$, with $a,b$ fixed and $g$ non-affine. Call the $x$-positions the parity label and the $z$-positions the core. For row $i$ write $L_i$ for the indicator vector of its label and $Z_i$ for its set of core vertices. Conditional on the ordered cores, the labels are independent uniform $a$-subsets outside their respective cores.
+
+\boxnote{\thmletter{B}. Every predicate of the form \eqref{eq:labels} satisfies $D_2(H)\to0$ in probability for $m=o(n^{3/2})$. If $a=3$ and $\E_z(-1)^{g(z)}\ne0$, this condition is also necessary. Both conclusions hold for $D_1$ as well.}
+
+The converse follows from \eqref{eq:pair}, since in this case $\tau=3$. For example, $g$ may be the product of any fixed number $b\ge2$ of bits, with sign mean $1-2^{1-b}$. Its highest-degree transversal number is one. \thmlink{B} also covers balanced cores such as majority on a fixed odd number of at least three bits. For a balanced core the converse does not follow from the three label slots.
+
+For $P_5$ the answer is exact for every sequence of lengths. The positive direction covers, for example, $\lfloor n^{3/2}/\log n\rfloor$, which exceeds $n^{3/2-\delta}$ for every fixed $\delta>0$ eventually. At the critical scale, Proposition~\ref{res:maximum} uses random XORSAT to give a sufficient condition for attaining the largest possible gap.
+
+When both $h$ and $\tau$ are large, the sparse hypergraph argument can be continued to within a power of the logarithm of $n^D$. The dependence on the exponent loss in \thmlink{A} must be controlled for this purpose.
+
+\boxnote{\thmletter{C}. Suppose $D\ge2$ and $h,\tau\ge2D$. With $L=\lceil\log n\rceil$, if
+\[
+  m\le n^D/L^{100d},
+\]
+then $D_2(H)\to0$ in probability. No optimisation of the power of $L$ is intended.}
+
+\subsection{Typical and average error at shorter lengths}
+At smaller output lengths a single criterion treats all Boolean predicates, including those with no separate parity slots. It gives a rate of convergence.
+
+\boxnote{\thmletter{D} \textbf{(Boolean dichotomy).} In either range below, the following are equivalent as $n\to\infty$.
+\begin{enumerate}[label=\textnormal{(\roman*)},topsep=2pt]
+\item $D_1(H)\to0$ in probability.
+\item $D_2(H)\to0$ in probability.
+\item $P$ is non-affine and 2-resilient.
+\end{enumerate}
+Under (iii), with probability $1-o(1)$ over $H$,
+\[
+\begin{array}{ll}
+D_2(H)\le \exp(-\Omega(n)), &m=\lfloor cn\rfloor,\quad c>1\ \text{fixed},\\[3pt]
+D_2(H)\le \exp(-\Omega(n^{1-10\eps})),&
+m=\lfloor n^{1+\eps}\rfloor,\quad 0<\eps<1/10\ \text{fixed}.
+\end{array}
+\]}
+
+This equivalence concerns a sequence of random hosts. On an individual host with pairwise independent outputs, a quadratic can beat every parity (Proposition~\ref{res:five-rows}). The exponent $1/10$ describes the range of the estimate.
+
+Put $W_\tau=\sum_{|I|=\tau}|\widehat f(I)|$ and $\mu=m^2/n^\tau$. The next statement quantifies the effect of rare overlaps.
+
+\boxnote{\thmletter{E} \textbf{(mean distinguishing gap).} Under \thmlink{D}(iii), in both ranges of \thmlink{D}, for $a=1,2$,
+\[
+ \E_H D_a(H)=
+ \frac{\binom m2 \tau!}{2n^\tau}\,W_\tau^2+
+ O\big(\mu^{3/2}+\mu/n\big).
+\]
+In fact $0\le \E_H[D_2(H)-D_1(H)] = O(\mu^{3/2})$. Constants may depend on $P$ and the fixed stretch parameters.}
+
+For $P_5$ the only coefficient at level three is $\widehat f(\{1,2,3\})=1/2$. When $m=2n$, both means are $3/(2n)+O(n^{-3/2})$. \thmlink{D} gives an exponentially smaller bound on a typical host. Both statements concern the maximum over tests chosen \emph{after} seeing the host. In the joint experiment with public $H$, an unrestricted choice of $Q_H$ attains $\E_H D_a(H)$. Choose an optimiser for each host and complement its acceptance bit if necessary to align the signs. This assertion makes no efficiency claim.
+
+We give the finite-alphabet version as \thmlink{F} in Section~\ref{sec:alphabet}. It also supplies the deterministic estimate used for the mean.
+
+\subsection{Related work and scope of the results}
+\term{Linear tests} Mossel, Shpilka and Trevisan~\cite[Theorem 14]{mst} obtain small bias at locality five by combining two seed blocks. For independent public lists, Applebaum, Bogdanov and Rosen~\cite[Theorems 1.1--1.2]{abr} characterise the predicates that fool parities at short stretch. Their positive range reaches $\eps<1/4$. \thmlink{D} extends the class of tests over the shorter range stated above. \thmlink{E} also controls the gain from quadratics on hosts already containing a correlated pair.
+
+For Tri-Sum-And, O'Donnell and Witmer~\cite[Theorem III.1]{ow} bound parity bias up to $n^{3/2-\delta}$ for fixed $\delta>0$. A parity of these outputs has degree at most two in the seed. A quadratic in the outputs can have degree four in the seed. \thmlink{B} controls this larger class throughout $m=o(n^{3/2})$. The obstruction above that range comes from partial overlaps~\cite[Lemma 3.1]{al}.
+
+\term{Degree under restrictions} Applebaum and Lovett~\cite[Definition 2 and Corollary 4.2]{al} use resilience and the minimum degree $e(r)$ after fixing $r$ inputs to bound parity bias. Our parameter $h$ is the first $r$ with $e(r)<D$. A degree-$D$ monomial untouched by the restriction keeps its coefficient, and hitting all such monomials lowers the degree. \thmlink{A} and \thmlink{C} use this threshold to control quadratic tests.
+
+\term{Other models} Applebaum, Barak and Wigderson~\cite[Theorem 9.1]{abw} use fresh noise in sparse linear equations. Viola~\cite[Theorem 2]{viola} adds independent small-bias sources. Lee et al.~\cite{llnv} construct explicit generators for modular polynomials. Here all rows apply one prescribed predicate to a common seed. Polynomial-calculus derivations in the seed variables~\cite{al} and real statistics with a fourth-norm bound in a planted experiment~\cite[Theorem 16]{bkr} use different test classes.
+
+\term{Proof ingredients} The separated cuts and matrix completions build on the regular group-product argument of Breuillaud~\cite{kr}. For independent Boolean rows, overlapping monomials require a lift of short relations and a count uniform over pinned positions. For a single product we use the biased cubic theorem~\cite{hs} and Edmonds' base packing theorem~\cite{ed}. At the critical length we combine the cancellation of equal products~\cite{cdmrr} with the random XORSAT threshold~\cite{ps,ckkr}.
+
+\section{Pair overlaps and sharp examples}\label{sec:overlap}
+\subsection{A common obstruction and a family attaining it}\label{sec:family}
+Suppose $\tau\ge1$. Choose a set $I$ of $\tau$ slots with $w=\widehat f(I)\ne0$. The sets of positions occupying those slots in the different rows are independent uniform $\tau$-subsets of $[n]$. If $m\sim c n^{\tau/2}$, $c>0$, the probability of a repetition tends to
+\[
+ 1-\exp(-c^2\tau!/2).
+\]
+Indeed the probability of no repetition is $\prod_{i=0}^{m-1}(1-i/\binom n\tau)$. For a repeated pair, the expected number of additional shared positions conditional on that repetition is $O_d(1/n)$. The expected number of repeated pairs is bounded, so with probability $1-o(1)$ none has such an extra overlap.
+
+Conditional on the shared seed bits of a clean pair, the two signs are independent and each has conditional mean $w$ times the same parity sign. All lower Walsh coefficients vanish. Their product therefore has mean $w^2$. The XOR of the outputs has acceptance gap $w^2/2$, giving
+\begin{equation}\label{eq:pair}
+ \liminf_n\Pr[D_1(H)\ge w^2/2]\ge 1-\exp(-c^2\tau!/2).
+\end{equation}
+This is the partial-overlap argument of Applebaum and Lovett~\cite[Lemma 3.1]{al}. If $m$ is not $o(n^{\tau/2})$, apply \eqref{eq:pair} to a prefix on a subsequence. If $\tau=0$, a single output suffices.
+
+\term{An explicit family}
+Fix $k\ge3$. Set $D=\lfloor k/2\rfloor+1$ and $b=k+D-1$. Write $E_D(z)$ for the sum over $\F_2$ of all degree-$D$ squarefree monomials on $b$ bits. Let $J$ be the first subset in binary mask order at which the Walsh transform of $(-1)^{E_D}$ is nonzero. Such a subset exists by Parseval. Set
+\[
+ P_k(x,z)=\bigoplus_{j=1}^k x_j\ \oplus\ E_D(z)\ \oplus\ \bigoplus_{j\in J}z_j .
+\]
+This finite rule depends only on $k$. The last two terms together have a biased sign. Hence $\tau=k$. Leaving $D$ positions untouched leaves a degree-$D$ term, while leaving only $D-1$ removes them all. Thus $h=b-D+1=k$. Since $2D>k$, \thmlink{A} gives
+\[
+ D_2(H)\xrightarrow{\Pr}0\quad\Longleftrightarrow\quad m=o(n^{k/2})
+\]
+with locality $k+b=\lfloor 5k/2\rfloor$. In particular the positive direction allows an arbitrarily slowly diverging divisor of $n^{k/2}$.
+
+\term{Example} At $k=3$ we have $D=2$, $b=4$ and $J=\varnothing$. The quadratic part on four bits is one at weights two and three, on ten of the sixteen inputs. The gap in \eqref{eq:pair} is $1/32$. At $k=4$ the construction has degree three and gives the criterion $m=o(n^2)$.
+
+\subsection{Colliding parity triples}\label{sec:triples}
+For $P_5$ we can dispense with the clean-pair requirement. Consider a pair of rows with the same set of three parity inputs. Their XOR is the XOR of their products $A$ and $B$. Each product has probability $1/4$ of one. If $b$ distinct seed positions occur in the two products, then
+\[
+ \Pr[A\ne B]=1/2-2\Pr[A=B=1]=1/2-2^{1-b}\le 3/8.
+\]
+Thus every such collision gives gap at least $1/8$, even if the products themselves overlap.
+
+There are $N=\binom n3$ equiprobable parity triples sampled independently. The birthday calculation gives the finite bound
+\[
+ \Pr[D_2(H)\ge 1/8]\ge 1-\frac{(N)_m}{N^m},
+ \quad (N)_m=N(N-1)\cdots(N-m+1),
+\]
+with zero probability of no collision if $m>N$. For $m\sim cn^{3/2}$ the log probability of no collision is $-\binom m2/N+O(m^3/N^2)\to-3c^2$. Above this scale the bound $e^{-\binom m2/N}$ on the no-collision probability suffices.
+
+The collision probability is a lower bound. At the same scale a different mechanism can force a larger gap with probability tending to one. We return to this in Section~\ref{sec:maximum}.
+
+\section{Phase means, separated blocks and rank}\label{sec:tools}
+For a Boolean quadratic $Q$ write $M$ for the symmetric matrix with zero diagonal and $M_{ij}$ equal to the coefficient of $y_i y_j$ for $i<j$. We take binary ranks until the finite-alphabet argument in Section~\ref{sec:finite}. For any two laws, a gap in the expectation of the sign $(-1)^Q$ is twice the acceptance gap.
+
+\subsection{Quadratic phases and their Fourier cost}\label{sec:phases}
+A convenient phase on binary coordinates $z$ is $\ii^{q(z)}$, with $\ii^2=-1$ and
+\[
+ q(z)=c+\sum_A b_Az_A+2\sum_{A<B} L_{AB}z_Az_B\pmod4.
+\]
+Write $L$ symmetrically with diagonal $b_A\bmod2$. This matrix is the polar matrix because
+$q(z+z')-q(z)-q(z')+q(0)=2z\tr Lz'$ modulo four, with binary addition inside $q$. The identity follows from $a\oplus b=a+b-2ab$ on bits. It also characterises this form by successively adding basis vectors. An affine substitution with linear part $V$ therefore gives polar matrix $V\tr LV$. Initially $q=2Q$.
+
+If $r=\rk L$, translating by vectors of $\ker L$ multiplies the phase by fixed signs, so its Fourier spectrum lies in one coset of $(\ker L)^\perp$. By Parseval the absolute Fourier coefficient sum is at most $2^{r/2}$. The absolute uniform mean is at most $2^{-r/2}$. Indeed its squared modulus is the average, over translations $v$, of the mean of $\ii^{q(z+v)-q(z)}$, zero unless $Lv=0$. Adding a binary character leaves the polar matrix unchanged. Thus every normalised Fourier coefficient has magnitude at most $2^{-r/2}$.
+
+\term{Removing a matrix} For any symmetric $C$ choose a phase $q_C$ with polar matrix $C$. Under any law on $z$, expand $\ii^{q_C}$ in the product $\ii^{q-q_C}\ii^{q_C}$. If the starting absolute mean is at least $\epsilon$, some character gives a phase $q-q_C+2\ell$ of absolute mean at least $\epsilon 2^{-\rk C/2}$, with polar matrix $L-C$. The diagonal is why fourth roots of unity are useful even for a binary test.
+
+\term{A rank reduction for acceptance gaps} Suppose for each fixed $\eta>0$ that, with high probability, every test with absolute image phase mean at least $\eta$ has rank at most $R(\eta)$. Suppose also that the maximum absolute mean of a nonzero output parity tends to zero in probability. Increase $R$ so $2^{-R/2}<\eta$. Above rank $R$, both phase means have magnitude below $\eta$. At rank at most $R$, the constant Fourier term cancels, leaving phase gap at most $2^{R/2}$ times the maximum absolute parity mean. It follows that $D_2\to0$ in probability.
+
+\term{Quantifiers} Bounded means independent of $n$. Constants may depend on the fixed predicate, exponents and bias threshold. Pinning means assigning seed bits. Some assignment to any prescribed set preserves or increases absolute mean by the triangle inequality. Every random host estimate below is uniform over the stated choices.
+
+\term{Difference bound} For $|f|=1$ write $\Delta_h f(x)=f(x+h)\overline{f(x)}$. For independent uniform directions in specified subspaces,
+\begin{equation}\label{eq:differences}
+ |\E_x f|^{2^j}\le\E_{x,h_1,\ldots,h_j}\Delta_{h_j}\cdots\Delta_{h_1}f(x).
+\end{equation}
+The first step is Cauchy--Schwarz on cosets. Iterate, using Cauchy--Schwarz on the previous directions. When the direction spaces use disjoint coordinate sets, any monomial in the exponent missing one set disappears.
+
+\subsection{Small sets of seed positions}\label{sec:sparsity}
+We use two elementary consequences of $m\le n^{r-\delta}$ for a fixed integer $2\le r\le d$. Here $r=D$ for \thmlink{A}. Let $\HH$ consist of all $r$-sets contained in any one row. A family of disjoint nonempty blocks of seed positions is \emph{separated} if every edge of $\HH$ contained in their union lies within a single block.
+
+\named{Lemma}{res:sparsity} The following statements hold with high probability. The constants in the first two statements work for every fixed size cutoff chosen in advance.
+\begin{enumerate}
+\item Every vertex set $W$ up to the cutoff contains at most $c|W|$ edges of $\HH$.
+\item The closure of any set of at most $b$ vertices under adjoining rows that meet the current set in at least $r$ positions contains a bounded number of rows and vertices, for fixed $b$. Count every eligible row, including those adding no new vertices.
+\item Every component of the graph joining rows with at least $r$ common positions has bounded size.
+\end{enumerate}
+
+\emph{Proof.} For a fixed $w$-set the probability of $t$ distinct rows meeting it in at least $r$ vertices is $O_{w,t}(n^{-\delta t})$ by a union bound. Take $t>w/\delta$ and sum over sets. Each such row contributes at most $\binom dr$ edges, giving a constant $c$ independent of the cutoff. For a closure started at $b$ vertices count a sequence of $t$ distinct rows, each with $r$ hits in the previously exposed set of at most $b+td$ vertices. The same bound times $O_b(n^b)$ rules out any fixed $t>b/\delta$. Starting from one full row proves the third claim. \hfill$\square$
+
+\term{Extracting separated blocks} For any fixed $b,l$, sufficiently many disjoint blocks of size at most $b$ contain $l$ separated ones. Take a sufficiently large constant number $N$ of the blocks. At most $cbN$ edges meet more than one block within their union. Keep blocks independently with probability $p$. Each such edge survives with probability at most $p^2$. Deleting one block per surviving crossing edge leaves at least $pN-cbNp^2$ blocks in expectation. Take $p$ small and then $N$ large.
+
+\term{Avoiding fixed representatives} Fix a bounded vertex set $Z$ and a size bound $b$. Outside $Z$ and a further bounded set, every set $W$ of at most $b$ vertices has at most $2cb$ edges in $W\cup Z$ meeting both parts. Indeed for $t$ disjoint violating sets the crossing edges are distinct, giving more than $2cbt$ edges on at most $bt+|Z|$ vertices. This is impossible for $t>|Z|/b$. Discard the union of a maximal disjoint family. All uses of these observations involve only finitely many constant sizes, so a sufficiently large fixed cutoff suffices.
+
+\term{Why the uniform cutoff suffices} These properties apply to any selected blocks, including blocks chosen from a test. They assert no global degree bound. First set the number of blocks needed by the deterministic rank and bias estimates. Then choose the finite cutoffs for the packing and representative arguments. The constant $c$ in part 1 does not grow with these cutoffs.
+
+\subsection{A completion on separated blocks}\label{sec:completion}
+We state a matrix lemma for the hypergraph of Section~\ref{sec:sparsity}. Each index of a rectangular binary matrix $L$ on either side is a nonempty vertex block of size at most $b$. A cut uses lists of row and column blocks that are separated all together. For a square symmetric matrix we use the same family on both sides.
+
+\boxnote{\boxedname{Lemma}{res:completion} Suppose every such cut has rank at most $R$. Outside blocks meeting a bounded set of vertices, a matrix of bounded rank agrees with $L$ on every separated pair. The completion can be symmetric in the square symmetric case.}
+
+\emph{Proof.} A witness of size $u$ is a nonsingular $u$ by $u$ minor of a separated cut. Descend from $u=R$ to one. At each size look for many witnesses with disjoint vertex sets. If there are too few, discard the vertices of a maximal packing and continue. Otherwise extract $l$ witnesses that are separated together, using Section~\ref{sec:sparsity} on their unions, and stop. We take $l>4rcb+2$ with $c$ from Lemma~\ref{res:sparsity}. If no size remains the zero matrix works.
+
+For the resulting lists $(A_i,B_i)$, $1\le i\le l$, the total matrix from the $A_i$ to the $B_i$ has rank exactly $u$. A larger rank would give a larger witness. With $C=L[A_1,B_1]$ we have
+\[
+ L[A_i,B_j]=P_i C R_j,\qquad P_1=R_1=I,
+\]
+by taking the first block row and column as bases. Every $P_i,R_i$ is invertible since the diagonal blocks are. Put all witness vertices into $Z$. Use the last observation of Section~\ref{sec:sparsity} with size bound $2b$ and discard the indicated vertices including $Z$.
+
+For any remaining block $e$, mark the witnesses touched by crossing edges on $e\cup Z$. For any two blocks use their union in the same rule. At most $4rcb$ witnesses are marked. In particular at least one witness is available for any separated pair. Set
+\[
+ a_e=L[e,B_j]R_j^{-1}C^{-1},\qquad
+ b_f=C^{-1}P_i^{-1}L[A_i,f]
+\]
+using unmarked witnesses for each block. Two choices give the same answer. For example appending $e$ to the rows of two unmarked witnesses against both their column lists still gives a separated cut of rank $u$. Express the appended row in the first of these block rows and use the factorisation above on both lists. The column argument is identical.
+
+Bordering a common unmarked witness gives $L[e,f]=a_e C b_f$ for any separated pair. This formula on all pairs has rank at most $u$. In the symmetric case there are boundedly many types $(a_e,b_e)$. If two types give unequal values in the two orders, no separated pair joins them. One type must have bounded packing number. Otherwise take large disjoint subfamilies, first from one and then the other avoiding the first. Every cross pair forces a distinct crossing edge on their union, contradicting Lemma~\ref{res:sparsity} for large constant subfamilies. Discard a bounded cover of the smaller packing for each such pair of types. This proves symmetry. \hfill$\square$
+
+\section{The top monomials and the proof of Theorem A}\label{sec:top}
+Here $D\ge2$ and $\delta>0$ is fixed. The following reduction does not need the bound on the Walsh level.
+\boxnote{\boxedname{Proposition}{res:bounded-rank} Suppose $m\le n^{D-\delta}$ and $m=o(n^{h/2})$. For each fixed $\epsilon>0$ there is a constant $R$ such that with probability $1-o(1)$, simultaneously for every $Q$ of degree at most two,
+\[
+  |\E_X(-1)^{Q(F_H(X))}|\ge\epsilon\quad\Longrightarrow\quad\rk M\le R.
+\]
+Also, on an event of probability $1-o(1)$, every parity of image bias at least $\epsilon$ in absolute value uses at most $R$ rows, increasing $R$ if needed.}
+
+\term{Strategy} The top terms in the seed have degree $2D$. We recover their pair coefficients first on separated sets, then inside a bounded family of rows containing any specified pair. A correction in monomial coordinates need not come from the output space a priori. Lemma~\ref{res:lift} proves this lifting by testing every short linear relation against many representatives. Sections~\ref{sec:pins}--\ref{sec:recovery} then isolate individual output coefficients even when rows meet the pins.
+
+\subsection{The highest-degree cut}\label{sec:top-cut}
+Use $r=D$ in Section~\ref{sec:sparsity}. For each $D$-set $A\in\HH$ let $u_A\in\F_2^m$ record the coefficients of $x_A=\prod_{v\in A}x_v$ in the rows $F_i$. Put $U=[u_A]_A$. For a test with polar matrix $M$, let $L=U\tr M U$. In the seed exponent $2Q(F_H(x))$ the coefficient modulo four at a $2D$-set $W$ is
+\begin{equation}\label{eq:coefficient}
+ 2\!\!\!\sum_{\substack{\{A,B\}\subseteq\HH\\ A\sqcup B=W}}\!\!\! L_{AB}.
+\end{equation}
+Indeed each output pair contributes the two orientations of each disjoint partition. More generally \eqref{eq:coefficient} holds for a modulo-four phase on the outputs, with its own symmetric $M$. An odd unary coefficient contributes through the diagonal because the integer lift of an XOR is the sum of its terms minus twice all pair products modulo four.
+
+\term{Separated cuts have bounded rank} Take separated lists of $D$-sets on both sides of a cut. Order the vertices in each set. Use $D$ direction spaces on the left, the $j$th on the $j$th vertices of all left blocks. Use $D$ more on the right. Every surviving term has support $2D$. Each of its two $D$-sets lies in a single block, so it uses one full block from each side. The two sets form the only partition in \eqref{eq:coefficient}. For initial image bias at least $\epsilon$ we get
+\[
+ \epsilon^{2^{2D}}\le\E(-1)^{a\tr L_{\rm cut} b}
+ \le(1-2^{1-2D})^{\rk L_{\rm cut}},
+\]
+where the entries of $a,b$ are independent products of $D$ independent fair bits.
+
+More generally if the left and right products have lengths $p,q\ge1$, the upper bound is $(1-2^{1-p-q})^{\rk L_{\rm cut}}$. Averaging $b$ gives $(1-2^{1-q})^{\wt(a\tr L_{\rm cut})}$, with $0^0=1$. Keep a basis of columns and sample those columns with probability $2^{1-q}$. Vanishing on $t$ sampled columns has probability at most $(1-2^{-p})^t$ by solving for pivot bits of $a$. Averaging proves the bound.
+
+Apply Lemma~\ref{res:completion}. On the surviving $D$-sets we now have a symmetric matrix $C$ of bounded rank agreeing with $U\tr M U$ on separated pairs. The next step moves this correction back to the output coordinates.
+
+\subsection{Lifting the correction to the outputs}\label{sec:lift}
+\named{Lemma}{res:lift} After discarding $D$-sets meeting a further bounded set of vertices, there is a symmetric $m$ by $m$ matrix $B$ of bounded rank such that $C_{AB'}=u_A\tr B u_{B'}$ on all the remaining indices.
+
+\emph{Proof.} The columns of $U$ split into groups on disjoint row supports, according to the components in Lemma~\ref{res:sparsity}(3). A nonzero column uses only one component. The number of $D$-sets contributed by one component is at most a constant $b_0$, since each constituent row contributes at most $\binom dD$. Take $b_0\ge1$. Consequently every column relation is a sum of relations on at most $b_0$ columns, also after deleting arbitrary columns. Zero columns yield singleton relations.
+
+There are at most $2^{\rk C}$ distinct columns of $C$. Group their indices by column type. If the blocks of a type admit fewer than $l$ disjoint representatives, discard a cover given by a maximal packing. Otherwise choose $l$ disjoint representatives of that type, with $l>2c b_0D^2+1$. Put all chosen vertices in $Z$. Use Section~\ref{sec:sparsity} with size bound $b_0 D$ and discard $Z$ and the further bounded exceptional set. Retain the original matrices for evaluations at the chosen representatives.
+
+For a relation $\sum_{A\in I}u_A=0$ on at most $b_0$ remaining indices, let $W=\bigcup_{A\in I}A$. For every surviving type, one of its original representatives $T$ is separated from each $A\in I$. Indeed the crossing edges on $W\cup Z$ touch at most $2c b_0D^2$ representatives of that type. Thus
+\[
+  \sum_{A\in I} C_{AT}=\sum_{A\in I}u_A\tr M u_T=0 .
+\]
+This holds for each surviving column since its type agrees with its representative. Therefore on the restricted indices $\ker U\subseteq\ker C$ by symmetry. The form $C$ descends to $\im U$. Extend it by zero on a complementary space and across the two spaces. This gives $B$ of rank at most $\rk C$. \hfill$\square$
+
+\term{Eliminating the terms of degree $2D$}
+Remove $B$ from $M$ by Section~\ref{sec:phases} to obtain a phase with polar matrix $M'=M-B$ and absolute mean bounded below by a positive constant. Pin the discarded vertices preserving that bound. On unpinned positions the entries $u_A\tr M'u_{B'}$ vanish on separated pairs.
+
+If the nonzero supports in \eqref{eq:coefficient} contain many disjoint $2D$-sets, extract arbitrarily many separated ones up to any required constant by Section~\ref{sec:sparsity}. Use $2D$ direction spaces on their respective vertices in \eqref{eq:differences}. A surviving term across blocks would have its two $D$-sets in different blocks, a separated pair. Each selected support thus contributes an independent factor $1-2^{1-2D}$. The packing is bounded. Add its vertices to the pins. Write $S$ for the final bounded set. Equation \eqref{eq:coefficient} is now zero on every $2D$-set avoiding $S$.
+
+\subsection{Small row sets in the presence of pins}\label{sec:pins}
+Set $q=\min(h,2D)$, so $m=o(n^{q/2})$ and $m\le n^{D-\delta}$. Fix a bound $s$ on $|S|$ and a constant row cutoff $b$ large enough for both the closure of $2d$ vertices and the component bound in Section~\ref{sec:sparsity}. Write $f_i$ for the formal sum over $\F_2$ of the degree-$D$ monomials of row $i$ avoiding $S$. Call a row live if $f_i\ne0$. All arguments below concern just the supports of these forms.
+
+\boxnote{\boxedname{Lemma}{res:short-relations} With high probability, simultaneously for every $|S|\le s$, there is a bounded set $E$ of row indices with the following properties.
+\begin{enumerate}
+\item Every family of at most $b$ rows in which each row has at least $q$ positions pinned or shared within the family is contained in $E$. In particular every row that is not live belongs to $E$.
+\item If $i$ is any row and $J$ consists of at most $b$ other rows with $\sum_{j\in J}f_j$ supported entirely on $S_i$, then $J\subseteq E$. Here every monomial of the sum must be contained in $S_i$. The zero sum is allowed.
+\end{enumerate}}
+
+\term{Counting rule} Given a bounded set of old positions and $t$ fresh rows, prescribing $a$ slots to hit old positions or repeat earlier fresh positions costs $O(n^{-a})$ for bounded $t$. This follows by sequential exposure. There are boundedly many choices of the slots and their identifications. If $v$ slots hit old positions and the other marked slots are in classes of size at least two, the cost exponent is at least half the total marked count plus $v/2$.
+
+\term{Proof of part 1} Without pins a family of $t\le b$ rows sharing at least $q$ slots per row has expected count $O_b(m^t n^{-qt/2})=o(1)$. Exclude all such families. For fixed pins, successively choose violating families adding at least one fresh row. Take the old positions to be $S$ and all earlier rows. In a step adding $t$ rows at least one fresh slot must hit the old positions. Otherwise those fresh rows alone would form an excluded family. Each step costs at most
+\[
+ O(m^t n^{-(qt+1)/2})=O(n^{-1/2})
+\]
+including row choices. This counts sequences of witnesses without conditioning on the exclusion event. One simply requires an old hit at each step. More than $2s+2$ steps are ruled out after summing over pin sets. Thus the union of all violating families is bounded. A row that is not live requires at least $h$ pinned slots, so the singleton case applies.
+
+\term{A live row uses many positions} If $p$ of its slots are pinned and $a$ positions appear in its surviving form, then $p+a\ge h+D-1$. Indeed the pins and any $a-D+1$ of the surviving positions hit every original top monomial. This extra $D-1$ is used in part 2.
+
+\subsection{A sum supported inside one other row}\label{sec:short-sums}
+\emph{Proof of Lemma~\ref{res:short-relations}, part 2.} Delete the rows that are not live from each relation. They are already covered by part 1. For fixed $S$, again build a sequence adding fresh rows from the sets $J$. Include all previously exposed positions, the pins and earlier distinguished rows $i$ in the old set $Z$.
+
+For a new relation let $T$ be its $t\ge1$ fresh summands. In the formal sum over $T$, every monomial is contained in $Z$ or in the distinguished row $i$. Indeed any monomial not cancelled within $T$ must occur in an old summand or survive in the indicated row. In each fresh summand mark its pinned slots and all positions of its surviving form. At least
+\[
+ p_0=q+D-1
+\]
+slots per row are marked. Each such slot lies in $Z\cup S_i$ or repeats in another fresh summand. Otherwise a monomial using it could not cancel or lie in the prescribed sets.
+
+\term{No new distinguished row needed} If the sum over $T$ is supported entirely on $Z$, every marked slot hits $Z$ or repeats. Counting only the fresh summands costs
+\[
+ O(m^t n^{-p_0 t/2})=O(n^{-(D-1)t/2}).
+\]
+Here the distinguished row can be ignored altogether. For the next step retain only the positions actually exposed. In particular unexposed distinguished rows may subsequently be counted as fresh. In this case none of them needs to be recorded.
+
+\term{A new distinguished row is needed} Otherwise some surviving $D$-set not contained in $Z$ lies wholly in $S_i$. Thus $i$ is fresh and distinct from the $t$ summands. Expose it first at cost at most $m$. At least $D$ marked slots of the summands hit $Z\cup S_i$. For $t=1$ all marked slots must hit this target, so the cost is $O(m^2 n^{-p_0})=O(n^{1-D})$. For $t\ge2$ the cost is
+\[
+ O(m^{t+1} n^{-(p_0t+D)/2}).
+\]
+Using $m\le n^{q/2}$ gives exponent at most $(q-(D-1)t-D)/2$. For $D\ge3$ this is at most $(2-D)/2<0$ since $q\le2D$. For $D=2$ equality can occur at $q=4,t=2$. In that case $m\le n^{2-\delta}$ supplies the strict saving.
+
+Every step therefore saves a fixed positive power of $n$. Choose a constant number of steps large enough to absorb the $O_s(n^s)$ pin sets. Each step exposes at most $b+1$ rows. The constants in the counting rule may depend on the chosen number of steps. If the union of all the live summand sets were unbounded we could keep choosing relations containing an unexposed summand for that many steps. Thus adding this union to the exception set from part 1 proves the lemma. \hfill$\square$
+
+It is important that the distinguished row be charged only when it supplies a surviving monomial. Charging $m$ choices for it also in the first case would lose the required power.
+
+\subsection{Recovering the off-diagonal entries}\label{sec:recovery}
+Use the bounded exceptional set $E$ from Lemma~\ref{res:short-relations}. We claim
+\begin{equation}\label{eq:off-diagonal}
+  M'_{ij}=0\qquad (i\ne j,\ i,j\notin E).
+\end{equation}
+Fix such a pair and start the closure of Section~\ref{sec:sparsity} from $S_i\cup S_j$ outside the pins. Only unpinned positions count towards the $D$ hits and only unpinned positions are added. This closure is contained in the unrestricted closure and has at most $b$ rows. Both chosen rows occur because they are live. Every degree-$D$ term on the resulting vertex set comes from one of the collected rows, and all their surviving degree-$D$ terms are present.
+
+\term{The coefficient identity on this closure} Work in the commutative algebra over $\F_2$ with $x_v^2=0$. This algebra records only products that keep the full degree. Write $\gamma(f)$ for the sum of products of two \emph{distinct} monomials of $f$, each unordered pair counted once. Equation \eqref{eq:coefficient}, divided by two and read over $\F_2$, says that on the collected rows $R$,
+\begin{equation}\label{eq:square-zero}
+ \sum_{\substack{l<j\\ l,j\in R}} M'_{lj} f_l f_j+
+ \sum_{l\in R}M'_{ll}\gamma(f_l)=0.
+\end{equation}
+The second term retains the effect of odd unary coefficients.
+
+\term{One deletion} While $R$ contains a row outside $E$, part 1 of Lemma~\ref{res:short-relations} gives some $l\in R$ with fewer than $q$ pinned or shared positions. Since $q\le h$, there is a monomial $A$ in $f_l$ all of whose $D$ positions are private and unpinned. Put
+\[
+ g=\sum_{j\in R\setminus\{l\}} M'_{lj}f_j .
+\]
+For every $D$-set $B$ appearing in $g$ that is not contained in $S_l$, examine the coefficient of $A\cup B$. No other row uses any position of $A$, so in $f_l g$ the only possible first factor is $x_A$. The diagonal term of $l$ lies entirely on $S_l$. No term free of $l$ can contribute. Thus this coefficient would be one, a contradiction.
+
+Consequently $g$ is supported entirely on $S_l$. Part 2 of Lemma~\ref{res:short-relations} forces every other index $j$ with $M'_{lj}=1$ in $R$ to belong to $E$. Moreover \emph{all} contributions involving $l$ are supported inside $S_l$. Every $2D$-set there that avoids the pins has a position private to $l$, since fewer than $q\le2D$ positions are pinned or shared. The contributions involving $l$ must therefore vanish as a polynomial on their own. Deleting $l$ preserves \eqref{eq:square-zero}.
+
+Repeat up to the first deletion of $i$ or $j$. Neither belongs to $E$, so this proves \eqref{eq:off-diagonal}. The use of a bounded closure ensures that no uncounted outside row can change \eqref{eq:square-zero}.
+
+\subsection{Unary phases, rank and the parity bound}\label{sec:unary}
+\term{Unary phases} We need one more consequence of the sparse hypergraph. Suppose an exponent modulo four is a sum of arbitrary functions of individual rows. Every monomial in its multilinear expansion modulo four lies within one row. If its absolute phase mean is at least a fixed $\epsilon'>0$, a bounded number of pins suffices to make the exponent have support degree less than $D$. Here support degree means the largest size of a squarefree monomial with nonzero coefficient modulo four.
+
+Indeed descend from $d$ to $D$. At degree $j$, if the nonzero supports have a large disjoint packing, extract separated $j$-sets by Section~\ref{sec:sparsity} with $r=D$. In \eqref{eq:differences} take $j$ direction spaces on their respective vertices. A crossing support of size $j\ge D$ would contain a crossing $D$-set from one row. Every surviving term is therefore one of the selected supports. Its factor is $1-2^{1-j}$ for coefficient two and $1-2^{-j}$ for an odd coefficient. In the latter case the difference, when all flips occur, gives equally likely values $\ii$ and $-\ii$ over the base bits. The factors multiply by disjointness. This bounds the packing. Pin its vertices preserving the bias bound and continue.
+
+\term{The diagonal and the parities} By \eqref{eq:off-diagonal} the off-diagonal matrix of $M'$ has rank at most $2|E|$. Remove it by Section~\ref{sec:phases} with zero diagonal. The remaining exponent is unary in the outputs with absolute phase mean bounded below. Apply the preceding argument starting from the original seed space. This is legitimate since $M'$ was obtained by a correction on the outputs before any seed restriction. The earlier pins were used to deduce \eqref{eq:off-diagonal}.
+
+Reducing the resulting exponent modulo two shows that the sum of the surviving top forms on rows with odd unary coefficients is zero. Such a sum uses only boundedly many rows. Indeed it splits across the bounded components in Lemma~\ref{res:sparsity}(3), since a surviving monomial can be shared only inside one component. Apply Lemma~\ref{res:short-relations}(1) inside each component to the odd rows. A row with fewer than $q$ pinned or shared positions would have a private top monomial that could not cancel. The same bounded exceptional set covers all components. The diagonal has bounded weight. Restoring the bounded-rank corrections proves the rank assertion of Proposition~\ref{res:bounded-rank}.
+
+For a parity, apply the unary argument to its exponent with coefficient two. After pinning, divide by two to obtain the same zero-sum conclusion over $\F_2$. This proves the parity assertion.
+
+\term{From rank to gap} A nonzero parity on a fixed number $t$ of rows can have nonzero bias only if every row shares at least $\tau$ positions. Otherwise averaging its private bits gives zero. The expected number of such sets is $O_t(m^t n^{-\tau t/2})=o(1)$. Proposition~\ref{res:bounded-rank} therefore gives $\max_{v\ne0}|\E(-1)^{v\tr F_H(X)}|\to0$ in probability.
+
+The rank reduction in Section~\ref{sec:phases} now applies. Together with \eqref{eq:pair} this proves \thmlink{A}. \hfill$\square$
+
+\section{A logarithmic loss at the degree bound}\label{sec:log-loss}
+We prove \thmlink{C}. Set $L=\lceil\log n\rceil$ with natural logarithm and assume $m\le n^D/L^{100d}$ and $h,\tau\ge2D$. We follow the top-degree proof, now with explicit cutoffs.
+\subsection{Uniform estimates on small sets}
+Use $r=D$. With high probability every $W$ of size $w\le L^{30}$ contains at most $c_d Lw$ edges of $\HH$. Indeed take $t=Lw$ and sum over sets and ordered choices of rows having at least $D$ hits in the set. The bound at size $w$ is
+\[
+ n^w \big(C_d w^D / L^{100d}\big)^{Lw}.
+\]
+It is summable to $o(1)$ and each row supplies at most $\binom dD$ edges. The closure of any $2d$ starting positions uses at most $L$ rows. A sequence of $L$ distinct rows each hitting the previous positions at least $D$ times costs at most $n^{2d}(C_d L^D/L^{100d})^L=o(1)$, since the current set has size $O_d(L)$. This also bounds the sizes of the row components.
+
+\term{Packing costs} Write $c=c_d L$ in Sections~\ref{sec:sparsity}--\ref{sec:lift}. For blocks of fixed size $b$, thinning with $p=(2cb)^{-1}$ extracts $l$ separated blocks from $O_b(Ll)$ disjoint blocks, whenever the indicated set sizes fit the cutoff. The exception set for avoiding $Z$ in Section~\ref{sec:sparsity} has size $O(|Z|+b)$, since at most $|Z|/b$ disjoint violating sets are possible. This last assertion works also for $b=O(L)$ since its proof uses at most $O(|Z|+b)$ vertices.
+
+\term{Constant initial bias} Fix $\epsilon>0$. The separated cut rank in Section~\ref{sec:top-cut} is still bounded by a constant depending on $\epsilon$ and $D$. Lemma~\ref{res:completion} needs $O(L)$ witnesses separated together, so $O(L^2)$ disjoint witnesses suffice at each of boundedly many stages. The symmetry argument uses $O(L)$ disjoint blocks per type, since two such families, with a large enough constant, force more than $c|W|$ crossing edges. The completion rank and number of types remain bounded independently of $n$.
+
+In Lemma~\ref{res:lift} the relation size is $b_0=O(L)$, hence $O(L^2)$ representatives per type suffice. The extra vertices discarded for lifting number $O(L^2)$. The final degree-$2D$ packing there costs $O(L)$ since the rank correction still costs only constant bias. In all we may take $|S|\le L^3$ for large $n$.
+
+\subsection{Rank and bias with logarithmic losses}\label{sec:growing-pins}
+\term{Growing the exceptional sets} In Lemma~\ref{res:short-relations} take $q=2D$, $b=L$ and $|S|\le L^a$ for $a\in\{3,9,17\}$. With high probability the exception set for each such $S$ can be taken to have size at most $L^{a+4}$.
+
+Indeed use at most $L^{a+2}$ steps in each of the two sequence counts. Each adds at most $L+1$ rows. The number of old or newly exposed positions at any step is at most $L^{22}$ for large $n$. For $u$ fresh rows the cost of prescribing $v$ hits or copies, including the choices of slots, target positions, roles and identification pattern, is bounded by
+\[
+ L^{24du} n^{-v}
+\]
+before choosing row indices. To see this, order the rows of each step, mark any distinguished row, and for each slot record either a free choice or one earlier position to copy. Each forced value has conditional probability at most $1/(n-d+1)$. The same bound applies if membership of a slot in the pins is required, by recording the corresponding position.
+
+The powers of $n$ after multiplying by $m^u$ are nonpositive throughout Sections~\ref{sec:pins}--\ref{sec:short-sums}. For part 1 there are at least $Dt$ forced slots in $t$ fresh rows. This count works even without excluding any unpinned family in advance. In part 2 use $p_0=3D-1$. With a fresh distinguished row the exponent is at most $1-D$ for $t=1$ and $(D-(D-1)t)/2\le0$ for $t\ge2$. Without one it is at most $-(D-1)t/2$. Consequently each step costs at most $L^{-70d}$ after summing over its sizes and cases, using the factor $L^{-100du}$ from the row choices. Raising this to $L^{a+2}$ absorbs the $\exp(O(L^{a+1}))$ pin sets. The union of the rows exposed in both counts has size at most $L^{a+4}$.
+
+\term{First rank bound} With $a=3$, Section~\ref{sec:recovery} bounds the off-diagonal rank of $M'$ by $2L^7$. Removing that matrix leaves absolute bias at least $2^{-O(L^7)}$. For a unary phase of absolute bias at least $2^{-O(L^j)}$, the argument of Section~\ref{sec:unary} requires only $O(L^j)$ separated witnesses at each support degree. Thus $O(L^{j+1})$ disjoint witnesses suffice and the total pin cost is at most $L^{j+2}$ for large $n$. With $j=7$ and then $a=9$, the diagonal weight is at most $L^{13}$. Restoring the corrections gives $\rk M\le L^{14}$.
+
+\term{Parity bound} Any parity with absolute bias at least $2^{-L^{15}}$ uses at most $L^{21}$ rows by the same reasoning with $j=15$ and $a=17$. With high probability no nonempty set of $t\le L^{21}$ rows shares at least $2D$ positions per row. The count is at most $m^t L^{24dt}n^{-Dt}$, summable to $o(1)$. Thus every nonzero parity has bias below $2^{-L^{15}}$, since $\tau\ge2D$. This absorbs the Fourier cost $2^{L^{14}/2}$. Above rank $L^{14}$ the two phase means are small by the fixed-$\epsilon$ assertion and Section~\ref{sec:phases}. This proves \thmlink{C}. \hfill$\square$
+
+\section{Parity labels and a disjoint nonlinear function}\label{sec:labels}
+We now prove \thmlink{B}. Assume \eqref{eq:labels} and $m=o(n^{3/2})$. We condition first on the cores $Z_i$ and then count possible supports of the parity labels $L_i$. In place of the top monomials alone, the argument uses \emph{all} monomials, including singletons. This allows one rank estimate to cover two different kinds of nonlinear part.
+
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item The core has a monomial of degree at least three, or at least two distinct quadratic monomials. Almost every row has its own nonlinear coordinate. The proof in this case ends in Section~\ref{sec:conditioning}.
+\item There is exactly one nonlinear monomial and it has degree two. Move all other linear-only inputs into the parity and omit unused inputs. Projection of an ordered uniform list preserves the required list law. A constant output shift preserves the class of tests. It remains to consider
+\begin{equation}\label{eq:shifts}
+  F_i=L_i(x)+x_{u_i}x_{v_i}+\lambda x_{u_i}+\mu x_{v_i},
+  \qquad\lambda,\mu\in\F_2,\qquad a\ge3 .
+\end{equation}
+Here $a$ denotes the possibly enlarged label size, and $b=2$. Rows with the same unordered product share a nonlinear coordinate. We treat their affine differences in Sections~\ref{sec:prod} and~\ref{sec:entropy}.
+\end{enumerate}
+
+Form a graph $G$ on seed positions by making each core set a clique. A label alone adds no edges. Section~\ref{sec:sparsity} applies to this graph with $r=2$, using the cores as rows and $m\le n^{3/2}$. The maximum degree is $o(\sqrt n)$ with high probability. Indeed the number of core occurrences at one vertex is binomial of mean $bm/n=o(\sqrt n)$ and an exponentially small upper tail above any fixed positive multiple of $\sqrt n$ absorbs the union over vertices. Use a deterministic $o(\sqrt n)$ upper bound holding with high probability, by a diagonal choice of these multiples.
+
+\subsection{A matrix on all monomials}\label{sec:cliques}
+Index a vector $z$ by the nonempty cliques of $G$ of size at most $b$, including singletons. Substitute $z_A=x_A$. Each output is affine in these formal coordinates. Denote the matrix of the linear parts by $U$, with columns $u_A$.
+
+\named{Lemma}{res:cliques} For a test with absolute image phase mean at least a fixed $\epsilon>0$, there are boundedly many pins and a symmetric matrix $C$ of bounded rank on the remaining cliques such that, recomputing $U$ after pinning,
+\begin{equation}\label{eq:separated}
+ u_A\tr M u_B=C_{AB}\quad\text{for every separated pair }A,B,
+ \qquad C_{AA}=0\quad (|A|\ge2).
+\end{equation}
+Here separation is in the graph on the unpinned positions.
+
+\emph{Proof.} Maintain a phase on the formal clique coordinates with polar matrix $U\tr M U+C$, starting at $C=0$. Pinning seed bits sends each clique coordinate to zero, one or a smaller clique coordinate. It acts on the correction by congruence with the linear part of this affine substitution, so its rank cannot increase. The formal coordinates are retained even if no output currently uses them.
+
+Descend through support degrees $j=2b,\ldots,2$ of the exponent after evaluating the monomials. Suppose all larger support degrees have vanished. For a separated pair with $|A|=p, |B|=q, p+q=j$, the coefficient of $x_{A\cup B}$ is twice the current polar entry $AB$. Indeed the two graph components are cliques and are the unique way to cover the support by two cliques. No unary term can contribute.
+
+For each split $p\le q$ use the disjoint direction spaces of Section~\ref{sec:top-cut}. A surviving term spans both lists and, being a union of at most two cliques, uses exactly one whole block of each list. The bound $(1-2^{1-j})^{\rk L_{\rm cut}}$ from that section applies. Thus every separated cut has bounded rank. Use Lemma~\ref{res:completion} and subtract the completion by Section~\ref{sec:phases} on the formal vector $z$ under its actual law. For $p<q$ use the two transpose blocks and zero elsewhere. For $p=q$ use the symmetric completion. Extend by zero on discarded indices. Use only the affected coordinates for the correcting phase, so its Fourier characters also use only those coordinates. This costs bounded rank and preserves positive constant bias.
+
+Perform these corrections for all splits at this degree before pinning the union of the discarded vertices. Each correction has support degree at most $j$ and changes no other split of a disconnected $j$-set. Pinning cannot restore a degree-$j$ coefficient from a higher degree since those coefficients are zero.
+
+The remaining $j$-supports are connected. As in Section~\ref{sec:unary}, separated disjoint supports would each cost a factor at most $1-2^{-j}$ in \eqref{eq:differences}. Pin a bounded cover preserving the bias bound. This completes the descent. In the final affine seed exponent, separated entries must vanish. Reducing the exponent modulo two also gives zero diagonal on every nonsingleton clique, since only unary coefficients survive. The original matrix $U\tr M U$ is alternating. This proves \eqref{eq:separated}. \hfill$\square$
+
+\subsection{Private monomials and repeated products}\label{sec:private}
+In case (i), choose one monomial of size at least three in $g$, if available. Otherwise choose two distinct quadratic monomials. Say a chosen monomial in row $i$ is private if its set of vertices is contained in no other core. Let $E_0$ consist of the rows without a private choice.
+
+For a chosen triple inside a larger monomial or of size three itself, the expected number of rows for which another core contains this triple is $O(m^2/n^3)=o(1)$. For two quadratic monomials, a single other core covering both must contain at least three designated positions. Two different other cores cost $O(m^3/n^4)=o(\sqrt n)$ in expectation. Thus $|E_0|\le\sqrt n$ with high probability. For bounded pins $S$ take $E$ to be the union of $E_0$ and all rows whose core touches $S$. We have $|E|=O(\sqrt n)$. Index the remaining rows by $I=[m]\setminus E$. For $i\in I$ let $A_i$ be a private choice made using only the cores.
+
+In case (ii) let $E_0$ consist of \emph{all} rows on products of multiplicity at least two. The expected number of $K_{5,5}$ embeddings is $O(n^{10}(m/\binom n2)^{25})=o(1)$ by assigning distinct rows to the required edges. The expected number of coincident quadruples of products is $O(m^4/n^6)=o(1)$. For pairs the expectation is $O(m^2/n^2)=o(n)$. The size of $E_0$ is at most twice the pair count. Thus with high probability the graph contains no $K_{5,5}$, every product occurs at most three times and $|E_0|\le\rho_n n$ by Markov's inequality, for instance with $\rho_n=m/n^{3/2}+n^{-1/4}$. For bounded pins $S$, index by $I$ all \emph{distinct} product edges avoiding $S$, including repeated products, and let $A_i$ be edge $i$.
+
+In both cases put $w_i=u_{A_i}$ for $i\in I$. These columns are unchanged by every assignment to $S$. In case (i) they are unit vectors. In case (ii) they are the incidence vectors of the rows using the corresponding product. In either case their supports are disjoint and have size at most three. In particular $E_0$ in case (ii) limits the pool of rows in the next count. Repeated products still index columns of $W_0=[w_i]_{i\in I}$ whenever they avoid $S$. We condition on cores satisfying the stated bounds for this count.
+
+\named{Lemma}{res:targets} Consider target sets $T$ of size $O(\sqrt n)$ given by a polynomial number of rules depending on the cores. In case (i) a rule may also expose all labels in $E$ and use them in $T$, provided that in this case we consider parities only on $I$. Include all bounded choices of $S$ in the rules. With high probability every permitted parity that becomes constant upon some assignment on $T$ has bounded weight.
+
+\emph{Proof.} Write $t$ for the number of selected rows. Each must belong to $E_0$ or have a core meeting $T$, since otherwise a private nonlinear monomial survives. Thus the pool has size $o(n)$ uniformly, since the bound is $|E_0|+|T|\max_v |\{i:v\in Z_i\}|$. The number of choices is at most $(Cn/t)^t$. All $at$ label slots must hit $T$, hit one of the selected core vertices or repeat among themselves, or else a free linear bit remains.
+
+The target enlarged by the selected cores has size $O(\sqrt n+t)$. A hit costs $O(\sqrt{t/n})$ per slot for $1\le t\le n$. For the other slots at least half must copy a preceding slot, each at cost $O(t/n)$. Mark hits and first occurrences in at most $3^{at}$ ways and expose the labels in order. Each conditional slot probability for a given name is at most $1/(n-a-b+1)$. Consequently the union bound at weight $t$ is
+\begin{equation}\label{eq:slot-bound}
+  (Cn/t)^t(C\sqrt{t/n})^{at}\le (C'\sqrt{t/n})^t.
+\end{equation}
+For $t\le\sqrt n$ use $(C'n^{-1/4})^t$, and above that use $2^{-t}$ since $t=o(n)$ uniformly. A large constant cutoff absorbs the polynomial count of rules. The necessary slot condition ignores the assignment on $T$, so no factor for assignments is required. \hfill$\square$
+
+\subsection{Rank on the nonlinear coordinates}\label{sec:nonlinear}
+Let $W_0$ be the $m$ by $|I|$ matrix with columns $w_i$. We claim that $\rk(W_0\tr M W_0)=O(1)$ for every test of fixed positive absolute phase mean, using the pins in \eqref{eq:separated}. For each row type $C[A_i,:]$, choose one anchor $a(i)\in I$ of that type. There are boundedly many types. Set
+\[
+ V_i=(w_i+w_{a(i)})\tr M,\qquad B_{ij}=V_iw_j \quad(i,j\in I).
+\]
+The vector $V_i$ has one coordinate for each of the $m$ original rows. Write $N[A]$ for $A$ together with all its neighbours in $G$. On the pinned host, every coefficient of $V_i F_H$ indexed by a nonempty clique outside $N[A_i]\cup N[A_{a(i)}]$ vanishes by \eqref{eq:separated}. Setting these two neighbourhoods to zero on the free vertices thus makes the parity constant. Lemma~\ref{res:targets} with the pins and both neighbourhoods gives $\wt V_i=O(1)$ simultaneously, since all choices of two rows and pins cost only a polynomial.
+
+If $B_{ij}=1$, then $A_j$ must meet one of these neighbourhoods. In particular for $B_{ii}=1$, $A_i$ must meet $N[A_{a(i)}]$, since $w_i\tr M w_i=0$ and $C[A_{a(i)},A_i]=C[A_i,A_i]=0$. In both cases this argument uses the support of a parity of original rows, even when $w_i$ contains more than one row. Each neighbourhood has size $O(\sqrt n)$ and therefore meets $O(n)$ cores by Section~\ref{sec:labels}. In the mutual-pair count it suffices to use the constraint from the first of the two indices.
+
+\term{A second count} Take $l$ distinct indices that are either diagonal ones or the endpoints of $l/2$ disjoint mutual pairs $B_{ij}=B_{ji}=1$. Pins and the anchor list cost $n^{C_0}$ choices for $C_0$ independent of $l$. Assigning types to the $l$ indices costs a constant for fixed $l$. The diagonal case has $O_l(n^l)$ index choices. For the mutual pairs, choose one index in at most $m$ ways and its partner in $O(n)$ ways. The resulting bound is $O_l(n^{5l/4})$.
+
+The union of the supports of the corresponding $V_i$ meets the support of every one of the $l$ designated columns $w_j$. Choose one row there for each $j$, at most $3^l$ choices. They are distinct. Let the size of the union be $l+j$, bounded for fixed $l$. Each extra index belongs to $E_0$ or has a core meeting the union of the targets just used. This gives $O_l(n^j)$ choices after fixing the designated indices and anchors. Each label slot in the union hits the combined target or one of the selected cores, or repeats. This is necessary within any constituent parity using it. The slot cost for fixed choices is $O_l(n^{-3(l+j)/2})$ by the count of Section~\ref{sec:private}, with no labels exposed in advance. The total is
+\[
+ O_l(n^{C_0-l/4-j/2}).
+\]
+Choose an even $l>4C_0+4$. Both patterns are absent with high probability.
+
+\term{Symmetry} The matrix $B$ differs from $W_0\tr M W_0$ by bounded rank. Thus $B+B\tr$ has boundedly many row types. Its support graph has $O(k)$ edges on every $k$ indices since each $V_i$ has bounded weight and the $w_j$ have disjoint supports. Adjacent types form a complete bipartite graph, so one type has bounded size. Equal types cannot be adjacent. Removing all small types makes $B$ symmetric. The preceding counts now bound its rank by covering its nonzeros with the diagonal indices and endpoints of a maximal matching. Restoring deleted indices and the matrix of copied anchor rows gives $\rk(W_0\tr M W_0)=O(1)$.
+
+\subsection{Conditioning on the exceptional rows in case (i)}\label{sec:conditioning}
+Here $W_0\tr M W_0=M[I,I]$. Let $W$ be the set of all seed positions of rows in $E$. It has size $O(\sqrt n)$. The following properties hold uniformly over the bounded choices of $S$.
+
+\term{Conditional parities} For every fixed $\gamma>0$, any parity of rows in $I$ with absolute bias at least $\gamma$ after any assignment on $W$ has bounded weight. Indeed its nonlinear monomials still lie inside cores. Apply the unary argument of Section~\ref{sec:unary} with $r=2$ on the unpinned graph to obtain a bounded additional pin set leaving only an affine parity. Nonzero bias makes that parity constant. Apply Lemma~\ref{res:targets} with $T$ equal to $W$ and these extra pins. The rule exposes only labels of $E$. The same argument without $W$ applies to unrestricted parities of all rows.
+
+\term{Private label bits in $E$} All but boundedly many rows of $E$ have a label position used nowhere else in $E$, including in its cores. To prove this for fixed $S$, first expose labels of $E$ outside a proposed set of $t$ exceptions. For each of its $at$ slots, a hit on the exposed vertices or on the cores costs $O(n^{-1/2})$. The other slots must repeat. For fixed $t$ the probability is $O_t(n^{-3t/2})$, and there are $O_t(n^{t/2})$ choices. Take $t$ large enough to absorb the polynomial number of pin sets. Keeping one such private bit per good row and conditioning on the rest gives independent uniform outputs on these rows. The other rows of $E$ are fixed.
+
+\term{The cross block} Return to the original output law. Remove the bounded-rank block $M[I,I]$ by Section~\ref{sec:phases} with zero diagonal, so the phase is still a sign up to a constant. Let $R=M[I,E]$. Conditional on $W$ the remaining test on $I$ is a parity with coefficient vector $v+RF_E$ for a fixed $v$. Since the absolute phase mean is bounded below, a fixed positive fraction of assignments on $W$ give conditional absolute mean above a fixed positive constant. On this fraction $\wt(v+RF_E)$ is bounded by some $k$.
+
+Condition on all but the private bits in $W$. Their contribution to $v+RF_E$ is uniform on a translate of a space of dimension $u\ge\rk R-O(1)$, by the private label property. Project that space injectively onto $u$ coordinates. The fraction with weight at most $k$ is at most $2^{-u}\sum_{j=0}^k\binom uj$, tending to zero with $u$. This proves $\rk R=O(1)$.
+
+\term{The last block} Remove both cross blocks by Section~\ref{sec:phases}. The parity on $I$ is now fixed and has bounded weight by the same conditioning argument. Freeze its boundedly many input bits as well as all but the other private bits of $E$. At most boundedly many more private bits were lost. The absolute mean is at most $2^{-r'/2}$ where $r'\ge\rk M[E,E]-O(1)$ is the rank on the remaining uniform coordinates. Thus the original rank is bounded.
+
+For an unrestricted parity of fixed positive absolute bias the conditional-parity argument above gives bounded support. Since $\tau\ge a\ge3$, the count at the end of Section~\ref{sec:unary} rules out all such nonzero parities with high probability. The rank reduction of Section~\ref{sec:phases} proves \thmlink{B} in case (i). \hfill$\square$
+
+\section{Repeated products and the affine coordinates}\label{sec:prod}
+We continue with case (ii) of Section~\ref{sec:labels}, including arbitrary endpoint shifts in \eqref{eq:shifts}. In this section and the next, $L=\lceil\log n\rceil$. We first allow a rank bound that grows with $L$.
+
+\boxnote{\boxedname{Proposition}{res:polylog-rank} For each fixed $\epsilon>0$, with high probability every quadratic test of absolute image phase mean at least $\epsilon$ has polar rank at most $L^{61}$.}
+
+\subsection{Changing coordinates on each product}\label{sec:representatives}
+Choose the bounded set $S$ given by Lemma~\ref{res:cliques}, and let $V=[n]\setminus S$. The bound in Section~\ref{sec:nonlinear} concerns the original polar matrix. We may therefore choose an assignment on $S$ preserving the initial absolute mean, independently of any assignment used to prove that bound.
+
+For each distinct product edge in $G[V]$, retain one representative output. Add it to each other output on the same edge, making those differences affine in the free seed bits. Keep all original outputs with a product endpoint in $S$, which are now affine too. This is an invertible linear change on the formal output space. For example, on a class of three rows this sends $(y_1,y_2,y_3)$ to $(y_1,y_2+y_1,y_3+y_1)$. If the representative bit is changed with both differences held fixed, all three original bits change. In general the inverse sends the representative basis vectors to the columns $w_i$ of Section~\ref{sec:private}. Hence the representative block of the transformed polar matrix is precisely $W_0\tr M W_0$. Remove this bounded-rank alternating block by the Fourier argument of Section~\ref{sec:phases}, using a sign phase. We retain positive constant bias and a polar matrix of the form
+\[
+  \begin{pmatrix}0&R\\R\tr&C\end{pmatrix}.
+\]
+The seed sign now has degree at most three in its Boolean exponent. Each surviving pair term has at most one quadratic factor. Linear shifts on the two endpoints only affect terms of lower degree. Write $Bx+b$ for the affine coordinates. Both their number and the number of linear dependencies among them matter. We first record a packing observation for $G$.
+
+In a $K_{5,5}$-free graph any $N$ vertices span $O(N^{9/5})$ edges. Indeed $\sum_v\binom{\deg(v)}5\le4\binom N5$ in the induced graph, and convexity bounds the average degree. Among $t$ disjoint nonempty sets of size at most $b$ we can therefore find at least
+\begin{equation}\label{eq:packing}
+  c\,t^{1/5}/b^{9/5}
+\end{equation}
+sets with no edges between them. The conflict graph has $O((tb)^{9/5})$ edges. Retaining vertices earlier than all their neighbours in a random order gives an independent set of expected size at least $t/(1+\text{average degree})$ by convexity.
+
+In particular an adjacency matrix of rank $r$ supported on $G$ has a vertex cover of size $O((1+r)^5)$. Apply \eqref{eq:packing} to a maximum matching. The principal submatrix on an induced matching has twice its size in rank. The endpoints of the original matching give the cover.
+
+\subsection{The third difference}\label{sec:third}
+Let $T$ be the third additive difference of the remaining Boolean exponent. It is a symmetric trilinear form independent of the base point, as is seen on each squarefree cubic monomial. The corresponding multiplicative difference of the sign is $(-1)^{T(a,b,c)}$.
+
+\named{Lemma}{res:cubic} If the absolute phase mean is at least $\epsilon'>0$, there is a subspace $U\subseteq\F_2^V$ of bounded codimension on which $T|_{U^3}=0$.
+
+\emph{Proof.} This is a consequence of Haramaty and Shpilka~\cite[Theorem 1]{hs}. The correction in Section~\ref{sec:representatives} was a sign, so the remaining exponent $f$ is a Boolean polynomial. If its degree is below three, take $U=\F_2^V$. Otherwise the cited theorem writes
+\[
+ f=\sum_{j=1}^s \ell_j q_j+g(\ell'_1,\ldots,\ell'_t)
+\]
+with $s+t$ bounded in terms of $\epsilon'$, the $\ell_j,\ell'_j$ linear and the $q_j$ quadratic. On the common kernel $U$ of the linear forms, $f$ has degree at most two. The third difference with directions in $U$ therefore vanishes at the origin and hence at every base point. \hfill$\square$
+
+\subsection{The affine kernel}\label{sec:kernel}
+For any $S$ of size at most a fixed $s$ and any assignment on $S$, form $B$ as in Section~\ref{sec:representatives}. Let $K=\ker B\subseteq\F_2^V$. For a binary adjacency matrix $A$ supported on edges of $G[V]$, write $A|_K$ for the bilinear form restricted to $K\times K$.
+
+\boxnote{\boxedname{Lemma}{res:kernel} With high probability, uniformly over these pins and assignments,
+\begin{enumerate}
+\item $\dim\ker B\tr=O_s(L^2)$.
+\item The edges of every such $A$ have a vertex cover of size $O_s(L^{10}(1+\rk(A|_K))^5)$.
+\end{enumerate}}
+
+\term{Exposure of the product pairs} Fix $S$. We prove the two conclusions for all assignments by a single count. Expose the partition of rows into equal unordered products and the edges meeting $S$, including their endpoints and orientations. Reveal orientations on the remaining pairs by independent random orderings. Conditional on the partition and pin incidences, the remaining distinct pairs are sampled without replacement on $[n]\setminus S$. Use symmetric random endpoint order for a representative and independent relative orientations. No numerical ordering of its endpoints is imposed. We may restrict attention to exposed data with multiplicities at most three, at most $\rho_n n$ rows on repeated products and at most $O_s(\sqrt n)$ rows touching a pin in their product. These three conditions hold simultaneously for all $S$ with high probability by Sections~\ref{sec:labels} and~\ref{sec:private}. We impose no condition on degrees or subgraphs involving the unrevealed edges.
+
+\term{Components} Build the following units. A slot is a place for a seed vertex name.
+\begin{itemize}
+\item For every repeated product disjoint from $S$, use a single unit with the two product endpoints and the $a$ label slots for each row on the product. Call its product edge \emph{forced}. Within that unit the rows of $B$ are the differences from the representative, including the linear contributions from either orientation of the endpoints.
+\item For each free vertex $v$ joined to $S$, take one unit with fixed centre $v$ and the labels on all products from $v$ to $S$. Its affine rows are their labels plus possibly the centre bit, after restriction. A product internal to $S$ supplies a separate unit for each row, containing its label alone. Call all these units \emph{pin units}.
+\end{itemize}
+Each unit has bounded size and different centres are distinct. Join units sharing any vertex, including centres and any pinned vertex hit by a random label. Make every unused free vertex a singleton component. Intersect component vertex sets with $V$ for the linear algebra. The kernel $K$ is a direct sum over components.
+
+For any $O_s(L^2)$ units, the probability of a specified assignment to $q$ random slots is at most $(C_s/n)^q$. Reveal the pairs of the selected repeated units first. Each comes from a pool of $\Theta(n^2)$ possible pairs, so one specified endpoint costs $O(1/n)$ and two cost $O(1/n^2)$. Given endpoints, labels are independent lists avoiding their own endpoints. This proves the claimed bound even for partial assignments.
+
+\term{Counting trees for growing component sizes} Count selections of $t$ distinct units, $b$ of them pin units, with a spanning tree of shared vertices. For $t\ge1$ the expected count is at most
+\begin{equation}\label{eq:trees}
+  \frac{\binom tb(\rho_n n)^{t-b}(C_s\sqrt n)^b}{t!}\,
+   t^{t-1} C_s^t n^{1-t}
+   \ \le\ n C_1^t \rho_n^{t-b} n^{-b/2}.
+\end{equation}
+Here and below constants may depend on $s$. Order the units and divide by $t!$. Choose the parent of each nonroot unit in at most $t$ ways with a fixed root. Each tree edge identifies a pair of slots, with boundedly many choices. These equalities form a forest on slots because their projections are distinct tree edges. Two prescribed centres in one equality class are impossible. Each equality removes a free choice. In detail, for $q$ random slots a specified full assignment has probability at most $(C_s/n)^q$ and $q=O_s(t)$. The number of assignments is at most $n^{q-(t-1)}$ for consistent constraints. This accounts for the uniform exponential factor $C_s^t$.
+
+Take $t=L$. Summing \eqref{eq:trees} over $b$ is at most $n(L+1)[C_1\max(\rho_n,n^{-1/2})]^L$, smaller than every inverse polynomial. Every larger component contains a connected set of $L$ units. Summing over pin sets shows all components have $O_s(L)$ vertices and rows simultaneously.
+
+\subsection{Counting exceptional components}\label{sec:components}
+We detail how to sum over growing components. For fixed $S$, the upper bound \eqref{eq:trees} may be multiplied by any fixed power of $t$ before summation. The resulting bounds for $b=0$, $b=1$ and $b\ge2$ are respectively
+\[
+ O_s(n),\qquad O_s(\sqrt n),\qquad O_s(1).
+\]
+Indeed $C_1\rho_n$ and $C_1/\sqrt n$ eventually lie below $1/2$, and the remaining geometric sums in $t-b$ and $b$ absorb powers of $t$.
+
+Call a component exceptional if it has at least two pin units, a label slot in $S$, or a further equality between slots beyond those forced by the tree. Three units sharing one name through two tree equalities need no extra equality.
+
+Two pin units already give an $O_s(1)$ count. With at most one pin unit, each extra equality between distinct slot classes or a hit on $S$ costs another $O_s(1/n)$ in \eqref{eq:trees}, with $O_s(t^2)$ choices. A fixed centre cannot hit $S$. Thus for fixed pins the expected count of exceptional witnesses is $O_s(1)$.
+
+\term{Uniformity over pins} For $k$ disjoint exceptional components, count one tree witness with the indicated defect in each. Ordered witnesses cost at most $C_s^k$ in expectation by keeping the unit lists disjoint and dropping requirements between different witnesses. The joint slot bound applies to their disjoint lists of at most $O_s(L^2)$ units, including endpoints sampled without replacement. Each unordered selection has $k!$ orderings. With $k=L$ the bound $C_s^k/k!$ absorbs all $O_s(n^s)$ pin sets. Thus uniformly the exceptional components have $O_s(L^2)$ vertices and rows in total.
+
+\term{Independence inside the other components} In a retained component of $t$ units, the only identifications of slots are the $t-1$ tree equalities. Within a unit, every nonempty combination of difference rows uses at least $2a\ge6$ label slots, even in the presence of endpoint shifts, and every nonempty combination in a pin unit uses at least three. In a combination using $j$ units at most $j-1$ identifications among their slots can occur, counting multiplicity loss. To see this, identify equal slots as vertex nodes in the bipartite graph of units and their slots. That graph is a tree, because each tree equality joins two previously disjoint trees at one vertex. Its restriction to the chosen units and all their neighbours is a forest, with at most $j-1$ more edges than vertex nodes.
+
+Each identification reduces the weight by at most two. It follows that the rows are independent, with minimum nonzero weight at least six in a component without a pin unit and at least three in any other retained component. The singleton with no rows has infinite minimum weight. Only rows in exceptional components can participate in a dependence. This proves part 1 of Lemma~\ref{res:kernel}. In particular any two coordinate functionals on the kernel of one retained component are independent.
+
+\subsection{Recovering edges on the kernel}\label{sec:visibility}
+The remaining product edges are all unforced. Conditional on the repeated products, pin units and their labels, they form a uniform sample of distinct pairs from the remaining pool on $V$. Thus requiring $j$ distinct unforced edges costs at most $(C/\sqrt n)^j$. This holds jointly even when some of the specified edges share endpoints.
+
+\term{Two components} A nonempty cross block with fewer than $d$ edges survives restriction when both minimum weights are at least $d$. Indeed each side then uses fewer than $d$ vertices. Their coordinate functionals are independent on the respective kernels, so the coefficient matrix on these vertices is recovered by evaluation.
+
+\term{Exceptional edge configurations} Within one retained component we allow all forced edges and at most one unforced edge. Use \eqref{eq:trees} with the choices of the required endpoints, bounded by a fixed power of the component sizes. Counting singletons in the no-pin class, the following are upper bounds for the expected numbers of violations at fixed $S$.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Where the edges lie & Unforced edges required & Expected count at most\\
+\midrule
+Within one component & $2$ & $O_s(n\,n^{-1})$\\
+Across two components, no pin unit & $6$ & $O_s(n^2 n^{-3})$\\
+Across two components, one pin unit & $3$ & $O_s(n^{3/2}n^{-3/2})$\\
+Across two components, two pin units & $3$ & $O_s(n\,n^{-3/2})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+All forced edges lie within components. The single-component bound uses $O_s(n)$ choices up to summable size factors. For a pair the factors are $O_s(n)$ per component without a pin unit and $O_s(\sqrt n)$ per component with one.
+
+As in Section~\ref{sec:components}, an unordered selection of $L$ disjoint bad pairs or $L$ bad single components costs at most $C_s^L/L!$. The product bound drops disjointness of vertex names between witnesses after applying the joint probability bound to distinct required edges and keeping the unit lists disjoint. This also applies to the freely chosen singleton vertices. Summing over pins bounds a maximal matching of bad pairs by $L$. Remove its endpoint components and the bad single components. With the earlier exceptions this removes $O_s(L^2)$ vertices.
+
+\term{Internal blocks} Projection of a kernel onto fewer coordinates than the minimum nonzero row-space weight is surjective. A failure would give a row-space word supported on those coordinates. We use this fact when a component has many forced edges and at most one unforced edge. No nonempty subset of these edges vanishes as a bilinear form on the component kernel. In the tree of units and names, prune private name leaves to find end units with a single shared name. When more than one unit remains, choose such a unit having at most one private endpoint of the extra edge. There are at least two end units. Its shared name, any forced endpoints and that private endpoint can be assigned freely on its kernel. This prescribes at most four coordinates in a repeated unit and two in a pin unit.
+
+If a selected edge touches a private vertex there, vary just that vertex among the prescribed coordinates, keeping the shared name fixed. Extend the resulting difference direction by zero on the other units. Pairing this direction against the full kernel gives the sum of one or two distinct neighbour coordinates, nonzero by minimum weight three. Otherwise delete the unit. Every kernel assignment on the remainder extends through its shared name. The last unit has at most four relevant coordinates if repeated and two if pinned. They can all be prescribed independently. A nonempty edge set then gives a nonzero form by evaluation on two coordinate vectors.
+
+\term{From visible blocks to rank} From any matching of $p$ remaining edges of $A$ greedily retain at least $p/(C_s L)$ edges with disjoint sets of endpoint components. Each chosen edge blocks only the matching edges using its one or two components. Apply \eqref{eq:packing} to these unions of component vertices, each of size $O_s(L)$. At least $c_s p^{1/5}/L^2$ of the unions are mutually separated. Together they give a block diagonal restriction on the corresponding $K_C$ spaces, with at least one unit of rank per union by visibility. Hence $p\le C_s L^{10}\rk(A|_K)^5$. Include all discarded vertices and the endpoints of a maximal remaining matching in the cover. \hfill$\square$
+
+\subsection{Bounding the two remaining blocks}\label{sec:cross}
+Use the current pinned set $S$, the affine map $x\mapsto Bx+b$ and $K=\ker B$. Lemma~\ref{res:kernel} is used only for this initial bounded pin set.
+
+\term{The cross block} The only possible cubic terms now come from
+\[
+ 2\sum_{e=uv} x_u x_v\, (RBx)_e \pmod4.
+\]
+The product coordinates have even unary coefficients and no mutual interactions. At this stage the phase is still a sign. Terms involving only affine coordinates have zero third difference. Apply Lemma~\ref{res:cubic} to obtain $U$ of bounded codimension. For $z\in U$ let $A_z$ be the adjacency matrix with entry $(RBz)_e$ on each edge $e$ and zero otherwise. For $a,b'\in K\cap U$,
+\[
+ 0=T(a,b',z)=a\tr A_z b'.
+\]
+In the trilinear expansion the linear factor $RBx$ must take direction $z$, since $Ba=Bb'=0$. This computation also holds for repeated seed indices, by polarising the product of three linear functions over $\F_2$.
+
+Thus $\rk(A_z|_K)\le 2\codim U$ by extending a basis of $K\cap U$ to one of $K$. By Lemma~\ref{res:kernel} these edge sets have matching number $O(L^{10})$. In a matching of their union, a uniform $z\in U$ retains each edge with probability $1/2$ by linearity. Some $z$ retains at least half the edges. Thus the union has a vertex cover $S'$ of size $O(L^{10})$.
+
+For the rows $R_0$ of $R$ indexed by edges avoiding $S'$, the map $R_0B$ vanishes on $U$. Hence
+\[
+ \rk R_0\le\codim U+\dim\ker B\tr=O(L^2).
+\]
+Remove $R_0$ and its transpose as one symmetric correction. The new absolute mean is at least $2^{-O(L^2)}$. Pin $S'$ preserving this bound. Keep the old affine coordinates and include the newly affine product representatives in a matrix of linear parts $\widetilde B$. Write $\widetilde C$ for the resulting formal affine block. Its submatrix on the new coordinates alone is zero, since the original product block was zero.
+
+\term{The affine block} The seed polar matrix is now $\widetilde B\tr\widetilde C\widetilde B+A$, of rank $O(L^2)$ by the uniform phase bound in Section~\ref{sec:phases}. Here $A$ is supported on remaining product edges and comes from their even unary coefficients. Extend $A$ by zeros on $S'$. On $K_0=K\cap\{x:x|_{S'}=0\}$ the affine contribution vanishes bilinearly. Indeed old coordinates vanish in these directions and the new-by-new block is zero. Consequently
+\[
+ \rk(A|_K)\le O(L^2)+2|S'|=O(L^{10}).
+\]
+Lemma~\ref{res:kernel} for the \emph{original} pins gives a polylogarithmic cover and hence polylogarithmic rank for $A$. Thus $\widetilde B\tr\widetilde C\widetilde B$ has polylogarithmic rank. To bound $\rk\widetilde C$ it remains to control $\dim\ker\widetilde B\tr$, since restriction to $\im\widetilde B$ loses at most twice that dimension.
+
+\subsection{The cost of extra pins}\label{sec:polylog}
+For $v\in\F_2^m$ write
+\[
+  \beta(v)=\E_X(-1)^{v\tr F_H(X)},\qquad \Lambda v=\sum_j v_j L_j\in\F_2^n .
+\]
+Thus $\Lambda v$ records only the unshifted parity labels. Let $J(v)$ be the set of endpoints of all products in the support of $v$, including products used an even number of times. Call a product odd if $v$ uses it an odd number of times.
+
+\named{Lemma}{res:extra-pins} For each fixed $u>0$, with high probability the following holds simultaneously for all sets $T$ of at most $L^u$ seed vertices. If all odd products of $v$ touch $T$ and $\supp(\Lambda v)\subseteq T\cup J(v)$, then $\wt v\le L^{2u+4}$.
+
+\emph{Proof.} Fix product lists with the bounds of Section~\ref{sec:private} and the degree bound of Section~\ref{sec:labels}. Any selected row is on a repeated product or touches $T$ in its product. Thus the pool of possible rows has size at most $\rho_n n+O(L^u\sqrt n)=o(n)$. For $t=\wt v\ge L^{2u+4}$ the target $T\cup J(v)$ has size at most $L^u+2t$, fixed before exposing labels. Every label slot has to hit this target or repeat. The slot count in \eqref{eq:slot-bound} applies, since the hit probability is $O(\sqrt{t/n})$ and there are at most $(Cn/t)^t$ choices of support. Up to $\sqrt n$ the bound is $(C'n^{-1/4})^t$, and above it the bound is $2^{-t}$ for large $n$. Summing absorbs the $\exp(O(L^u\log n))$ choices of $T$. \hfill$\square$
+
+\term{Completing the rank bound}
+A linear combination of the enlarged affine coordinates with coefficient vector in $\ker\widetilde B\tr$ is constant after pinning $T=S\cup S'$. Express it as a parity of original outputs. All odd products touch $T$, and away from $T\cup J(v)$ the linear part of this parity $v$ cannot be cancelled by a pinned product or an endpoint shift. Lemma~\ref{res:extra-pins} bounds the weight of the original parity by a fixed power of $L$. The transformation into original output coefficients is injective. A binary subspace in which every word has weight at most $k$ has dimension at most $k$, by projecting onto a set of independent coordinates and taking the all-ones value. This proves the missing bound in Section~\ref{sec:cross}.
+
+Consequently the last formal polar matrix has polylogarithmic rank. All earlier rank corrections cost at most polylogarithmic rank in total. Output changes preserved rank and seed pinning kept all formal coordinates. The bounds up to and including the third-difference argument required only a fixed positive bias. The first loss of a nonconstant factor in the bias occurs in Section~\ref{sec:cross}, after the last application of Lemma~\ref{res:cubic}.
+
+To make the parameter choices explicit, $|T|\le L^{11}$ for large $n$. Thus $\dim\ker\widetilde B\tr\le L^{26}$ by Lemma~\ref{res:extra-pins}. The cover of $A$ in Section~\ref{sec:cross} costs $O(L^{10}(1+O(L^{10}))^5)=O(L^{60})$ vertices. Its rank is at most twice the cover size. As the other rank corrections cost $O(L^2)$ in total, the claimed bound $L^{61}$ holds for sufficiently large $n$. This proves Proposition~\ref{res:polylog-rank}. \hfill$\square$
+
+\named{Corollary}{res:biased-words} For any fixed $u>0$, with high probability every $v$ with $|\beta(v)|\ge 2^{-L^u}$ has polylogarithmic weight. The uniform phase bound in Section~\ref{sec:phases} bounds the rank of the odd-product graph by $2L^u$. Section~\ref{sec:representatives} gives a polylogarithmic vertex cover $T$. A coordinate of $\Lambda v$ outside $T\cup J(v)$ would be a free linear bit, forcing zero mean. Apply Lemma~\ref{res:extra-pins} with the exponent enlarged to accommodate the cover.
+
+\section{Summing the spectrum for one product}\label{sec:entropy}
+The rank bound of Proposition~\ref{res:polylog-rank} permits $2^{L^{61}/2}$ as the cost of a direct Fourier expansion. With three label slots we instead group significant frequencies by their label sum and estimate the mass within each group.
+
+\term{More than three parity slots} For $a>3$ one can finish directly after Proposition~\ref{res:polylog-rank}. For each fixed $b$, with high probability no nonempty set of $t\le L^b$ rows has every parity position nonprivate. Such a set would use at most $(2+a/2)t$ vertices. The union bound is at most $[C_a n^{(3-a)/2}t^{a/2-1}]^t$, summable to $o(1)$. Given any fixed $u>0$, choose $b$ large enough to cover the weights from Corollary~\ref{res:biased-words}. It follows that every nonzero frequency has absolute bias below $2^{-L^u}$ with high probability. Take $u=62$. This absorbs the coefficient sum at the polylogarithmic rank from Proposition~\ref{res:polylog-rank}. Above that rank, both phase means are small at any fixed bias threshold by the same proposition and the uniform phase bound. This proves case (ii) for $a>3$.
+
+\subsection{Three parity slots and the support of a subspace}\label{sec:support}
+For the rest of the proof of \thmlink{B}, take $a=3$. Fix an integer $s\ge2$ and $0<\theta<1/(12s)$. For any fixed $u>0$, with high probability every set of $t\le L^u$ original rows uses at least $(7/2-\theta)t$ distinct seed vertices. Indeed, with $w=\lfloor(7/2-\theta)t\rfloor$, the union bound is
+\[
+ \binom mt\binom nw (w/n)^{5t}
+ \le [C n^{-\theta} t^{1/2+\theta}]^t .
+\]
+The sum tends to zero. We also need a fact at bounded sizes. For each fixed $t>0$, if every parity slot among $t$ rows uses a nonprivate vertex, the rows use at most $\lfloor 7t/2\rfloor$ vertices. The expected number of these sets is
+\begin{equation}\label{eq:fixed-weight}
+ O_t(m^t n^{\lfloor 7t/2\rfloor-5t})=O_t((m/n^{3/2})^t)=o(1).
+\end{equation}
+In particular we may exclude all such sets of fewer than $2s$ rows simultaneously.
+
+\named{Lemma}{res:private-bits} On this event let $\wt v=t\le L^u$ and $\beta(v)\ne0$. Then
+\begin{equation}\label{eq:short-bias}
+ |\beta(v)|\le \rho^t,\qquad \wt(\Lambda v)\le 2\theta t,\qquad
+ \rho=2^{-1+2\theta}.
+\end{equation}
+\emph{Proof.} All $3t$ parity slots must use nonprivate vertices or an isolated linear bit would give zero mean. If $q$ product slots are nonprivate, the loss from $5t$ distinct vertices is at least $(3t+q)/2$, hence $q\le 2\theta t$. At least $t-q$ products have both inputs private. These independent signs each have absolute mean $1/2$, since $xy+\lambda x+\mu y=(x+\mu)(y+\lambda)+\lambda\mu$ over $\F_2$. Furthermore every vertex of $\Lambda v$ must occur in a product or it contributes a free linear bit. Each such occurrence is nonprivate. \hfill$\square$
+
+\named{Lemma}{res:support} On the same event, let $J$ be a set of at most $L^u$ rows. Every binary linear subspace $D$ supported on $J$ and contained in $\ker\Lambda$ satisfies
+\[
+  |\supp D|\ge s\dim D .
+\]
+Here $\supp D$ is the union of the supports of its words. We may choose any fixed $s$ before sampling the host.
+
+\emph{Proof.} Take the $t=|\supp D|$ rows in the support. Each used parity vertex has multiplicity at least two among their parity slots, since every row occurs in some word and $\Lambda D=0$. Let $v$ count the distinct parity vertices. The loss $3t-v$ is at most the total loss $(3/2+\theta)t$. Thus $3t-2v\le2\theta t$. Vertices of multiplicity at least three occupy at most $6\theta t$ slots, since $j\le3(j-2)$ for $j\ge3$.
+
+Join two rows when they share a parity vertex of multiplicity exactly two. Each word of $D$ is constant on each component, by the parity equation at that vertex. A component with fewer than $2s$ rows must use a slot of multiplicity at least three. Otherwise every parity slot in it would be paired inside the component, which \eqref{eq:fixed-weight} excluded. The number of small components is therefore at most $6\theta t$, and the other components number at most $t/(2s)$. This gives $\dim D\le6\theta t+t/(2s)\le t/s$. \hfill$\square$
+
+\subsection{Disjoint bases and the mass of a fibre}\label{sec:fibres}
+\named{Lemma}{res:weighted-sum} Suppose a binary subspace $D$ of dimension $d$ satisfies $|\supp U|\ge s\dim U$ for every subspace $U\subseteq D$. For any translate $C$ of $D$ and any $0<\rho<1$,
+\begin{equation}\label{eq:weighted-sum}
+   \sum_{v\in C}\rho^{\wt v}\le(1+\rho^s)^d .
+\end{equation}
+
+\emph{Proof.} Consider the matroid of the coordinate functionals on $D$. For any set $A$ of coordinates let $r(A)$ be their rank. The kernel of projection onto $A$ has dimension $d-r(A)$ and support in $A^c$. Hence $|A^c|\ge s(d-r(A))$. By Edmonds' base packing theorem~\cite[Theorem 2]{ed} there are $s$ pairwise disjoint coordinate bases $I_1,\ldots,I_s$. Projection onto any one of them maps $C$ bijectively to $\F_2^d$. Dropping unused coordinates and applying H\"older's inequality gives
+\[
+ \sum_{v\in C}\rho^{\wt v}
+ \le\sum_{v\in C}\prod_{j=1}^s\rho^{\wt(v|_{I_j})}
+ \le\prod_{j=1}^s\left(\sum_{v\in C}\rho^{s\wt(v|_{I_j})}\right)^{1/s}
+ =(1+\rho^s)^d . \tag*{$\square$}
+\]
+
+\boxnote{\textbf{Why the hypothesis concerns every subspace.} Take $s=2$ and $D=\langle 1000,0111\rangle$. Its support has size $4=2\dim D$, but the line generated by $1000$ has support one. At $\rho=1/2$ the sum on $D$ is $(1+\rho)(1+\rho^3)=27/16>25/16=(1+\rho^2)^2$.}
+
+\subsection*{A rank bound on the phase mean}
+Fix $b>0$. We show that for every fixed $\eta>0$, with high probability all quadratic tests of polar rank $r\le L^b$ satisfy
+\begin{equation}\label{eq:near-flat}
+  \left|\E_X(-1)^{Q(F_H(X))}\right|\le 2^{-(1/2-\eta)r}.
+\end{equation}
+This bounds the phase mean itself. The exponent $1/2$ is optimal at growing ranks in this range. With high probability the first $\min(m,\lfloor L^b\rfloor)$ rows are disjoint, by a union bound of order $L^{2b}/n$. Their outputs are independent fair bits. Summing the products of $r/2$ disjoint pairs of these bits gives rank $r$ and mean $2^{-r/2}$ for each admissible even $r$.
+
+\term{Counting the fibres} By Section~\ref{sec:phases} the spectrum of the sign of $Q$ lies in an affine space of dimension at most $r$, with coefficients bounded by $2^{-r/2}$. Frequencies with $|\beta(v)|\le 2^{-r-1}$ contribute at most $2^{-r/2-1}$ to the absolute image phase mean. Let $W$ be the linear span of the remaining frequencies. Its dimension is at most $r+1$. Choose a basis among these frequencies. By Corollary~\ref{res:biased-words} with exponent $b+1$, every basis word has weight at most $L^c$ for a fixed $c$ with high probability. Their combined support has size at most $L^{b+c+1}$ for large $n$. We can therefore take $u=b+c+1$ in Section~\ref{sec:support}. Both host events hold before a test or a basis is chosen.
+
+For each remaining frequency, \eqref{eq:short-bias} gives $\wt v\le(r+1)/(1-2\theta)$ and $\wt(\Lambda v)\le4\theta(r+1)$. Project $\Lambda W$ injectively onto independent coordinates and pad with zeros to length $r+1$. This cannot increase weight. By the binomial bound $\sum_{j\le\alpha k}\binom kj\le2^{k h_2(\alpha)}$ for $\alpha\le1/2$, there are at most $2^{h_2(4\theta)(r+1)}$ such label sums. Here $h_2(x)=-x\log_2 x-(1-x)\log_2(1-x)$.
+
+Each fibre in $W$ is a translate of $W\cap\ker\Lambda$. Lemma~\ref{res:support} applies to every subspace of this kernel within $W$. Apply \eqref{eq:short-bias} to the selected words and \eqref{eq:weighted-sum} to the whole fibre. Including the zero frequency when present gives
+\begin{equation}\label{eq:spectrum}
+ \left|\E_X(-1)^{Q(F_H(X))}\right|
+ \le 2^{-r/2}\big(1/2+2^{\kappa(r+1)}\big),\qquad
+ \kappa=h_2(4\theta)+\log_2(1+\rho^s).
+\end{equation}
+First choose $s$ large, then $\theta$ sufficiently small, to obtain $\kappa<\eta/2$ since $\rho=2^{-1+2\theta}$. This proves \eqref{eq:near-flat} for $r$ above a constant depending on $\eta$.
+
+\term{Bounded ranks and the conclusion} For every fixed $\gamma>0$, a parity with $|\beta(v)|\ge\gamma$ has polylogarithmic weight by Corollary~\ref{res:biased-words}, then bounded weight by \eqref{eq:short-bias}. Nonzero bias requires every parity slot to be nonprivate. Summing \eqref{eq:fixed-weight} over these bounded positive weights shows $\max_{v\ne0}|\beta(v)|\to0$ in probability. For bounded $r$, the Fourier expansion therefore bounds the image mean in absolute value by $2^{-r/2}+o(1)$ uniformly with high probability. The finitely many remaining positive ranks each have a fixed margin $2^{-(1/2-\eta)r}-2^{-r/2}>0$, proving \eqref{eq:near-flat} there. Rank zero is immediate.
+
+Take $b=61$ and $\eta=1/4$. Proposition~\ref{res:polylog-rank} and \eqref{eq:near-flat} imply that every test of fixed positive absolute bias has bounded rank with high probability. The rank reduction in Section~\ref{sec:phases} gives convergence for quadratic tests. This completes the proof of \thmlink{B}, including the endpoint shifts in \eqref{eq:shifts}. The converse for $a=3$ with biased core follows from \eqref{eq:pair}. \hfill$\square$
+
+\subsection{The maximum gap at the critical length}\label{sec:maximum}
+Return to any fixed $a\ge3$ and take $m\sim c n^{3/2}$ with $c>0$. Equal parity triples in Section~\ref{sec:triples} gave a two-output obstruction. Here we use equal products. Their cancellation~\cite{cdmrr} leads to a sparse binary matrix. Its row dependencies will yield the maximum gap.
+
+For $k\ge3$ write $\alpha_k$ for the random $k$-XORSAT threshold in equations per variable. In the notation of Coja-Oghlan et al.~\cite[Theorem 1.1 and (1.1)]{ckkr}, $\alpha_k=d_k/k$. Equivalently, set
+\begin{equation}\label{eq:xorsat}
+ \begin{aligned}
+ G_k(\lambda,x)&=e^{-k\lambda x^{k-1}}+k\lambda x^{k-1}-(k-1)\lambda x^k-1,\\
+ \alpha_k&=\sup\{\lambda>0:\max_{0\le x\le1}G_k(\lambda,x)=0\}.
+ \end{aligned}
+\end{equation}
+
+\boxnote{\boxedname{Proposition}{res:maximum} For a parity of $a\ge3$ bits plus a disjoint unshifted product at $m\sim c n^{3/2}$, we have
+\[
+  c^2>\alpha_{2a}\quad\Longrightarrow\quad
+  \Pr_H[D_1(H)=1/2,\ D_2(H)=3/4]\longrightarrow1 .
+\]
+This sufficient condition holds in particular at $c=1$.}
+
+\emph{Proof.} Put $k=2a$ and $N=\binom n2$. Let $T$ count unordered products occurring exactly twice. Then
+\[
+ \E T=\frac{\binom m2}{N}(1-1/N)^{m-2}\sim c^2n .
+\]
+Changing one product changes $T$ by at most two, so the bounded differences variance estimate gives $\operatorname{Var}T\le4m=o(n^2)$. Thus $T/n\to c^2$ in probability. Fix $\alpha_k<\lambda<c^2$. With high probability we can select $t=\lfloor\lambda n\rfloor$ of the pairs using the product list alone.
+
+\term{Coupling the rows} Conditional on the products, each selected pair sum on the image is a linear form in the seed. Its support is the symmetric difference of two independent uniform $a$-subsets avoiding the two product endpoints. With probability $1-O_a(1/n)$ the subsets are disjoint, and given disjointness their union is a uniform $k$-set avoiding the endpoints. A uniform $k$-set of $[n]$ hits these endpoints with probability $O_a(1/n)$. Thus we can couple this row to a uniform weight-$k$ row with disagreement probability $O_a(1/n)$. The pairs use disjoint output indices, so we can couple independently across pairs. The ideal matrix has independent uniform rows of weight $k$, even conditional on the product list. The expected number of changed rows is $O_a(1)$, so their number is bounded in probability. Each changed row affects rank by at most one.
+
+\term{The rank deficit} Let $R$ be the rank of the ideal $t$ by $n$ matrix. For an independent uniform right-hand side, conditional solvability has probability $2^{R-t}$. The supercritical XORSAT theorem of Pittel and Sorkin~\cite{ps}, in the form of~\cite[Theorem 1.1]{ckkr}, gives $\E 2^{R-t}\to0$. Consequently for each fixed integer $j\ge0$,
+\[
+ \Pr[t-R\le j]\le 2^j\E 2^{R-t}\longrightarrow0 .
+\]
+The row deficit tends to infinity in probability, so it still does after the coupling. Mere failure of full row rank would not suffice here.
+
+\term{Two relations} The pair sums are linearly independent on the formal output space, since the pairs are disjoint. Two independent row dependencies on the seed side therefore give independent output parities $u,v$ that vanish identically on the image. The test $(1+u)(1+v)$ is one on the image and has uniform mean $1/4$. This attains the largest possible gap. A non-affine quadratic has polar rank at least two, so its uniform acceptance probability lies in $[1/4,3/4]$ by Section~\ref{sec:phases}. Every nonconstant affine test has uniform mean $1/2$, and $u$ attains the affine maximum. \hfill$\square$
+
+\term{An elementary sufficient condition} Let $Z$ count the seed positions missed by the $2T$ labels from all double occurrences. Given the products,
+\[
+ \E[Z\mid\text{products}]\ge n(1-a/(n-2))^{2T},\qquad
+ \operatorname{Var}(Z\mid\text{products})\le2Ta^2 .
+\]
+The variance bound follows by revealing the labels one at a time. With high probability $Z/n\ge e^{-kc^2}-o(1)$ and the row deficit is at least $T-n+Z$. Thus $c^2>1-e^{-kc^2}$ suffices without the XORSAT theorem. It covers $c=1$.
+
+\term{Strict improvement} The elementary condition is $G_k(c^2,1)>0$. For fixed $x$, $G_k(\lambda,x)$ is convex in $\lambda$ and vanishes at $\lambda=0$. A strictly positive value persists for all larger $\lambda$ and, by continuity, in a neighbourhood. Thus $G_k(\lambda,x)>0$ implies $\lambda>\alpha_k$. At the unique positive root $\lambda_0$ of $e^{-k\lambda}+\lambda-1=0$,
+\[
+ \partial_x G_k(\lambda_0,1)=-k(k-1)\lambda_0 e^{-k\lambda_0}<0 .
+\]
+Some $x<1$ gives $G_k(\lambda_0,x)>0$, so $\alpha_k<\lambda_0$ for every $k=2a$ under consideration. For instance, for $a=3$ and $c=0.99870$,
+\[
+ G_6(c^2,1)<-8\cdot10^{-5},\qquad
+ G_6(c^2,0.9974)>2\cdot10^{-5}.
+\]
+Section~\ref{sec:checks} gives a rational check. The threshold for this auxiliary system gives a sufficient condition for the maximum gap. Other relations could yield the same gap at smaller $c$.
+
+\term{A six-output example} Take three disjoint seed pairs $A,B,C$ and two further bits $s,t$. For each of $(A,B),(B,C),(C,A)$, use two rows. Their parity inputs are the first pair with $s$ or $t$, and their product uses the second pair. All six parity triples differ, yet the three output pair sums all equal $s+t$. This gives two independent relations and gap $3/4$.
+
+\section{A quantitative estimate for a fixed host}\label{sec:finite}
+The preceding criteria use special features of the top monomials or the separate parity slots. For shorter lengths we can instead use the incidence graph of the entire host. We shall keep track of the exceptional rows and the rank of the completion explicitly. This will give a rate for every predicate and a comparison with a distribution that retains one exceptional pair.
+
+\subsection{Finite alphabets and necessary conditions}\label{sec:alphabet}
+Fix finite sets $\X,\Y$ of size at least two, a prime $p$, and $P:\X^d\to\Y$. Write $X$ for a uniform seed in $\X^n$ and $Y$ for independent uniform letters in $\Y^m$. A test $Q:\Y^m\to\F_p$ is a sum of arbitrary functions of at most two letters. Write $e_q(t)=\exp(2\pi\mathrm i t/q)$ and
+\[
+ \Adv_H(Q)=\big|\E e_p(Q(F_H(X)))-\E e_p(Q(Y))\big|.
+\]
+Expanding the indicator of $Q=a$ in characters reduces its gap to the phase gaps for the scalar multiples of $Q$. For $p=2$ the phase gap is twice the acceptance gap.
+
+\begin{enumerate}[label=\textbf{(\Alph*)}]
+\item The output on independent uniform letters is uniform after any assignment to at most two inputs.
+\item No nonconstant $a:\Y\to\F_p$ satisfies $a(P(x))=c+\sum_{j=1}^d b_j(x_j)$ for unary functions $b_j:\X\to\F_p$.
+\end{enumerate}
+\thmletter{F} \textbf{(finite alphabets).} Under (A) and (B), the upper bounds of \thmlink{D} hold for $\max_Q\Adv_H(Q)$. Both conditions are necessary for the maximum gap over events $Q=a$ to tend to zero in probability at $m=\lfloor n^{1+\eps}\rfloor$ in the stated range.
+
+\subsection*{Necessity and the Boolean reduction}
+An unbalanced output is detected by one letter indicator. Otherwise, if (A) fails after pinning $s\in\{1,2\}$ positions, some output letter has conditional probability $g$ of positive variance. For two rows agreeing exactly on those positions in order and disjoint elsewhere, the product of their letter indicators has gap $\mathrm{Var}(g)$. In the Boolean case even their XOR has gap $2\mathrm{Var}(g)$, by conditional independence.
+
+Each unordered pair has probability $\Theta(n^{-s})$ of this overlap. The indicators are pairwise independent, since conditioning on the one common row leaves the event probability unchanged and the other rows independent. The count $Z$ has $\mathrm{Var}(Z)\le\E Z$. Cauchy--Schwarz gives $\Pr[Z>0]\ge\E Z/(1+\E Z)$. This tends to one at polynomial stretch. For $s=2$ at linear stretch it stays bounded away from zero, which precludes convergence in probability.
+
+If (B) fails, the $m$ functions $a(F_H(X)_i)$ modulo constants lie in dimension at most $n(|\X|-1)$. Above this dimension a nontrivial linear combination is constant on the image. For uniform outputs, condition on all but one term with nonzero coefficient. The chance of hitting the constant is at most $1-1/|\Y|$. For Boolean alphabets and $p=2$ this covers $m>n$, gives an affine test, and (B) is exactly non-affinity. Hence \thmlink{F} implies \thmlink{D}.
+
+\term{Group products} For $P(x,y,z)=xyz$ in a finite group $G$ as in~\cite[Section 6]{bbkk}, (A) holds. Substituting identity elements yields $a(xy)=a(x)+a(y)-a(1)$. Thus (B) is equivalent to $\mathrm{Hom}(G,\F_p)=0$. Conversely a nonzero homomorphism gives a linear relation for $m>n$ by dependence of incidence rows modulo $p$. This recovers the criterion of~\cite{kr} for independent rows.
+
+\subsection{Local terms and separated rank}\label{sec:host-bound}
+We adapt the separated cuts, matrix completion and lift modulo four from the regular group-product argument of Breuillaud~\cite{kr}. Second differences detect the obstruction (B) even for a Boolean predicate of degree two. A local argument on an incidence tree handles the residual pairs without assuming a bounded maximum input degree.
+
+The bipartite incidence graph has rows on one side and input positions on the other. The graph $L$ on the rows connects two distinct rows sharing an input. Write $B_s(i)$ for its closed ball of radius $s$, and $B_s(T)$ for the union over $i\in T$. Call two different rows \emph{near} if their $L$-distance is at most two and \emph{far} otherwise.
+
+Fix a base letter $0$ in $\Y$. Over any abelian coefficient group a test has an anchored expression
+\[
+  \psi(y)=c+\sum_i u_i(y_i)+\sum_{i<j} h_{ij}(y_i,y_j),
+\]
+where $u_i(0)=0$ and $h_{ij}$ vanishes if either argument is $0$. Subtract the value on the two coordinate axes of each pair term and add back its value at the origin to obtain this form. A row is \emph{active} if it has a nonzero unary term or belongs to a nonzero pair term. A test is \emph{local} here if all nonzero pairs are near.
+
+For coefficients in $\F_p$, let $x_i$ be the vector of indicators of the nonbase letters of $y_i$, of length $b=|\Y|-1$. The symmetric block matrix $M$ has off-diagonal blocks $M_{ij}$ representing $h_{ij}=x_i\tr M_{ij}x_j$, with $M_{ji}=M_{ij}\tr$ and zero diagonal blocks.
+
+\term{Host data} Write $E$ for the rows that share two or more inputs with some other row, and $\Phi(t)=\max_{|T|\le t}|B_2(T)|$. Use integers $k,M_0\ge1$ with these properties.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item On every set of at most $k$ rows the output law agrees with a reference law $Y^*$. Normally $Y^*=Y$. We also allow one designated pair $J\subseteq E$ of rows to have an arbitrary joint law, independent of all remaining letters, which are uniform and independent. Take $J=\varnothing$ in the ordinary case.
+\item All but at most $k/2$ rows $e$ are \emph{good}. The incidence ball of radius eight at a good row is a tree, and $|B_6(i)|\le M_0$ for every $i\in B_2(e)$.
+\end{enumerate}
+Define $\rho$ to be the maximum rank of $M[A,B]$ over disjoint row sets $A,B$ avoiding $E$ whose union is pairwise far. Blocks are selected in full. An empty cut has rank zero.
+
+\boxnote{\boxedname{Proposition}{res:host} Under (A), (B) and the two host properties, write $\Adv_H^*(Q)$ for the phase gap with $Y^*$ in place of $Y$. There exist $\alpha,\beta>0$ depending only on $\X,\Y,d,P,p$ such that every integer $r\ge1$ satisfies
+\begin{equation}\label{eq:host}
+ \Adv_H^*(Q)\le 2e^{-\alpha r}+
+  2p^{\,\{2b[|E|+\Phi(4r)]+r\}/2}\,\exp(-\beta k/M_0).
+\end{equation}}
+\term{Proof plan} Sections~\ref{sec:path}--\ref{sec:local-bias} bound local phases, including phases modulo four. Section~\ref{sec:transfer} gives the first term for $\rho\ge r$. Sections~\ref{sec:transfer}--\ref{sec:factorisation} handle $\rho<r$ by expanding the test in local phases with controlled coefficient sum. These are pointwise arguments for a fixed host and an arbitrary test. There will be no union bound over tests.
+
+\term{Mixed differences} For two distinct input positions $u,v$, a rectangle difference is the signed sum $f(a,b)-f(a',b)-f(a,b')+f(a',b')$, holding other coordinates fixed. All such differences vanish exactly when $f$ is a constant plus unary terms. Indeed, changing one coordinate then has an increment independent of every other coordinate. Sum the increments along a path from a fixed base word.
+
+\subsection{A local witness from a unique path}\label{sec:path}
+\named{Lemma}{res:local} Set $q=p$ for odd $p$ and $q=4$ for $p=2$. Every local $\Z/q$-valued test $\psi$ has phase gap against $Y^*$ at most $2\exp(-\beta k/M_0)$. At most $k$ active rows give zero gap. Otherwise there are at least $k/2$ active good rows. For each such root we find a mixed difference of the composite that comes from just one term. Section~\ref{sec:local-bias} packs those differences.
+
+\term{Choose a witness for an active good row $e$} Look first for a nonzero pair at distance two with \emph{both} endpoints in $B_2(e)$. If one exists, choose it. Otherwise take a nonzero adjacent pair incident to $e$ if possible. In the remaining case use the nonzero unary term at $e$. Denote the selected row set by $C_e$, of size one or two.
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=0.76cm,thick,draw=sea,
+ v/.style={circle,fill=pale,draw=sea,minimum size=6.4mm,inner sep=0pt},
+ rr/.style={rectangle,fill=ink,draw=ink,text=white,minimum size=6.5mm,inner sep=0pt}]
+\draw[sea] (0,0)--(6,0);
+\node[v] at (0,0) {$u$};\node[rr] at (1,0) {$i$};
+\node[v] at (2,0) {$a$};\node[rr] at (3,0) {$h$};
+\node[v] at (4,0) {$b$};\node[rr] at (5,0) {$j$};
+\node[v] at (6,0) {$v$};
+\end{tikzpicture}\\[-1pt]
+{\small\color{fog}At distance two the exterior inputs $u,v$ are six incidence edges apart.\\Squares are rows. The middle row $h$ need not be active.}
+\end{center}
+\term{Why the pair is visible} For selected rows $i,j$, fix their input on each side facing the path, namely $a,b$ in the picture or the single shared input for adjacent rows. By (A), varying the exterior inputs of each row still attains every output letter. The two exterior sets are disjoint. Since $h_{ij}$ is anchored and nonzero, its pullback has a nonzero rectangle difference between these two sets. Change one coordinate at a time on each side and telescope. Some exterior $u,v$ admit a nonzero mixed difference.
+
+Any other term reading both $u$ and $v$ gives an incidence walk of length at most six between them, using the row or the two rows and possibly a middle row. Both ends are at incidence distance at most five from $e$. Each vertex of a walk of length at most six is within three steps of one end, so the entire walk stays in the tree of radius eight. In the distance-two case the unique path already has length six. The walk must traverse it exactly, forcing the same end rows. In the adjacent case any competing distance-two term would have both rows in $B_2(e)$, since each touches an input of an endpoint and one endpoint is $e$. This was excluded first. A walk of length at most four now forces the chosen pair. A competing unary term would give a walk of length two, which is impossible.
+
+\term{The unary case} A nonzero anchored $u_e$ has a nonzero mixed difference after composition with $P$ by (B). For $q=4$, reduce $u_e$ modulo two if it takes an odd value, or divide its even values by two and work in $\F_2$. If all differences vanished modulo four, those of the resulting nonconstant output function composed with $P$ would vanish modulo two, contradicting (B). An interfering distance-two term has both endpoints in $B_2(e)$. A shorter walk must pass through $e$. A walk of length at most four uses at most two row vertices, so an interfering pair would be incident to $e$. Thus in all cases the mixed difference of the full composite equals that of the chosen term for every assignment.
+
+\boxnote{\textbf{Why the selection order matters.} Suppose rows $k,i,j$ form a path, with $k$ sharing $u$ with $i$ and $i$ sharing another bit with $j$. Take a private bit $v$ of $j$. Use the five-bit example with $u$ an XOR input in both $i$ and $k$ and $v$ an XOR input in $j$. In $y_i y_j+y_k y_j$ the two mixed differences in $u,v$ cancel over $\F_2$. Choosing the distance-two pair $k,j$ first gives exterior inputs for which that cancellation is impossible.}
+
+\subsection{From local differences to a bound on bias}\label{sec:local-bias}
+\term{Packing the witnesses} Retain one root $e$ and discard every candidate $e'$ with a row of $C_{e'}$ at $L$-distance at most four from a row of $C_e$. Each discarded root lies within distance $4+2=6$ of a row in $C_e$, since $C_{e'}\subseteq B_2(e')$. The required ball bound holds at both selected rows by goodness of $e$. This removes at most $2M_0$ roots per step, including the chosen root. We obtain at least $k/(4M_0)$ witnesses.
+
+Leave two inputs $u_e,v_e$ free per retained witness and condition on the other inputs $Z$. No term reads free inputs of two witnesses. It would connect their selected rows in at most $1+2+1$ steps in $L$. The conditional phase average therefore factors, up to a constant phase, into quantities $g_e(Z)$, each an average over just $u_e,v_e$.
+
+These factors can depend on common coordinates of $Z$. Instead of assuming independence of the factors, let $A_e$ specify the values in the selected rows, other than $u_e,v_e$, that give the nonzero rectangle from Section~\ref{sec:path}. Its probability is at least $|\X|^{-2d}$. The events $A_e$ are independent because the selected rows of different witnesses use disjoint inputs. Outside terms cannot change the rectangle.
+
+On that event the corresponding factor has modulus bounded by some fixed $\eta<1$, since a nonconstant phase on two uniform letters has this property by finiteness. Thus $|g_e(Z)|\le 1-(1-\eta)\mathbf1_{A_e}$. Averaging the product of these independent upper bounds gives
+\[
+  \left|\E e_q(\psi(F_H(X)))\right|
+   \le \big(1-(1-\eta)|\X|^{-2d}\big)^{k/(4M_0)}.
+\]
+For $Y^*$ leave just the chosen rows free. They avoid $E$ since a double overlap involving a row in $B_2(e)$ would put a four-cycle within incidence radius six of $e$. Thus they avoid $J$ and remain independent uniform letters. The conditional phase again factors. Each factor has modulus uniformly below one, since unary terms cannot cancel an anchored pair and a chosen singleton has no incident pair. This proves Lemma~\ref{res:local}.
+
+\subsection*{A rank estimate for independent blocks}
+\named{Lemma}{res:blocks} Consider independent uniform blocks $U_i,V_j$, each on $N\ge2$ symbols. Encode the base symbol by zero and each other symbol by a different basis vector. Let $u,v$ concatenate these vectors. For $R$ over $\F_p$ and arbitrary unit-modulus functions $a,b$,
+\begin{equation}\label{eq:blocks}
+ \left|\E\, a(u)b(v)e_p(u\tr Rv)\right|\le e^{-c(N,p)\rk R}.
+\end{equation}
+Cauchy--Schwarz in $v$ bounds the square by $\E_{u,u'}\eta_0^{w}$, where $w$ counts nonzero blocks of $(u-u')\tr R$, $u'$ is independent, and $\eta_0<1$ bounds every nonconstant single-block phase average. Keep each column block independently with probability $1-\eta_0$. Then $\eta_0^w$ is the chance that the retained vector vanishes, with $0^0=1$.
+
+For a fixed retained matrix $R'$ of rank $s$ and a fixed $u'$, the chance of vanishing is at most $(1-1/N)^{s/(N-1)}$. Scan row blocks backwards, keeping a block whenever it enlarges the span. At least $s/(N-1)$ are kept. Condition on discarded blocks and reveal kept blocks forwards. Modulo the span of later blocks, the present block must hit a prescribed vector under a nonconstant map, of probability at most $1-1/N$. Indeed, zero and some basis letter have distinct images in the quotient.
+
+Choose independent scalar columns of $R$ forming a basis. For a block containing $t$ of them, retention preserves those $t$ independent columns. With $\lambda=(1-1/N)^{1/(N-1)}$, the squared bound is at most the product of $\eta_0+(1-\eta_0)\lambda^t$ over the blocks. At least $\rk R/(N-1)$ factors have $t>0$. This proves \eqref{eq:blocks}.
+
+\subsection{Transferring rank and completing a matrix}\label{sec:transfer}
+\subsection*{Large separated cuts}
+Suppose $\rho\ge r$ and take a cut $A,B$ witnessing this. Under $Y^*$ the cut avoids $J\subseteq E$. Condition on all other letters and apply \eqref{eq:blocks} to $M[A,B]$. Contributions internal to either side only change the phases $a,b$.
+
+On the image side fix the seed letters outside the rows of $A\cup B$. Each selected row now has its own independent uniform block in $\X^d$. Any other row reads at most one block by separation, and at most one input of it since the selected rows avoid $E$. Hence the conditioned function is still a sum of unary and pair terms in the blocks. Let $R$ be its anchored cross matrix from blocks in $A$ to blocks in $B$.
+
+\term{Recovering the cut} On each block, send a function of its $d$ inputs to the vector of all its mixed rectangle differences. This linear operator kills constants and functions of a single input. On the span of the $b$ indicator functions $[P(x)=y]$, $y\ne 0$, its matrix $D$ has full column rank. A nonzero kernel vector would produce a nonconstant anchored $a:\Y\to\F_p$ with $a\circ P$ a sum of unary functions, contrary to (B).
+
+Apply that operator to each side of the cross matrix, extending the anchored tables by a zero row and column at the base points. Anchoring changes only one-sided terms, which vanish. Every cross term involving an unselected reader is killed on that side, since each column or row of its table depends on at most one free input there. The resulting block matrix is
+\[
+  \operatorname{diag}(D,\ldots,D)\ M[A,B]\ \operatorname{diag}(D,\ldots,D)\tr .
+\]
+Applying left inverses of $D$ recovers $M[A,B]$, so $\rk R\ge r$. Apply \eqref{eq:blocks} with $N=|\X|^d$ and average over the conditioning. The two sides together give $2e^{-\alpha r}$.
+
+\subsection*{Small separated cuts}
+Suppose $\rho<r$. We construct a row set $W$ of size at most $|E|+\Phi(4r)$ and, on the remaining blocks, a symmetric matrix $S$ of rank at most $r$ agreeing with $M$ on all far pairs.
+
+Start with empty scalar index lists $I_1,I_2$ and a zero matrix $K$. Maintain an invertible submatrix $M[I_1,I_2]$ with all its row and column blocks distinct, pairwise far and outside $E$. For the current set $T$ of used blocks let $Z=[m]\setminus(E\cup B_2(T))$. For nonempty lists put
+\[
+ K=M[:,I_2]\,M[I_1,I_2]^{-1}M[I_1,:].
+\]
+If some ordered far pair in $Z$ has a scalar entry of $M-K$ different from zero, append those scalar indices to $I_1,I_2$, respectively. With the new indices last, the Schur complement is this scalar entry of $M-K$, so the bordered determinant stays nonzero. The chosen scalar minor lies in a separated cut of full blocks, so $s=|I_1|=|I_2|\le\rho$. Both orientations matter. For the symmetric adjacency matrix of edges $12,13,24$, the pivot $(1,2)$ gives $K_{34}=0=M_{34}$ but $K_{43}=1\ne M_{43}$. Stop only at agreement on all ordered far pairs in $Z$.
+
+On $Z$ the defect $K-K\tr$ has rank at most $2s$ and is supported on diagonal and near blocks. Choose a basis of its rows from the rows themselves. The union of their supports contains every nonzero column, and lies in the radius-two balls of at most $2s$ blocks. Delete the affected blocks. The remaining matrix is symmetric, and the total deletion lies in $E$ and the radius-two balls of at most $4s$ blocks, as required.
+
+\subsection{A short list of linear forms}\label{sec:factorisation}
+Let $z$ concatenate the anchored indicators on the remaining rows. The pair terms of $Q$ touching $W$ can be grouped into at most $b|W|$ products of two linear forms, by charging each pair to one of its endpoints in $W$ and expanding in the indicators of that endpoint. Leave original unary and constant terms in the local part.
+
+Write $S=V\tr T V$ with $T$ symmetric and $V$ having $s'\le r$ rows. Indeed, take rows of $V$ to form a basis for the row space of $S$, and a right inverse $R$ of $V$. Then $S=SRV$ and $S=V\tr R\tr S$ by symmetry, so $T=R\tr S R$ works. The zero matrix needs no forms.
+
+\term{Odd primes} The polynomial $\tfrac12 z\tr S z$ matches the quadratic coefficients on every far pair of surviving rows. Diagonal blocks give unary functions. The difference on near pairs and the diagonal correction remain local. The displayed quadratic depends only on $Vz$.
+
+\term{Characteristic two} Use integer lifts $\widetilde V,\widetilde T$ with entries in $\{0,1\}$, with $\widetilde T$ symmetric, and put $S_*=\widetilde V\tr\widetilde T\widetilde V$. Then
+\[
+ i^{\,z\tr S_* z}
+   = i^{\,(\widetilde V z)\tr\widetilde T(\widetilde V z)}
+\]
+depends only on $Vz$ modulo two. Adding $2w$ to an integer vector changes its quadratic value under a symmetric integer matrix by a multiple of four. Every off-diagonal block enters the exponent twice, giving exactly the sign required for far pairs. Subtract the \emph{actual} diagonal blocks of $S_*$ modulo four. Their contribution is unary. Reducing the diagonal modulo two before subtracting it could lose a sign. Correct the near pairs locally and lift the remaining original binary terms by multiplying by two.
+
+\boxnote{In both cases we have the pointwise identity
+\[
+ e_p(Q(y))=e_q(\psi(y))\, f(\ell_1(y),\ldots,\ell_t(y)),\quad
+ t\le 2b\big(|E|+\Phi(4r)\big)+r ,
+\]
+where $\psi$ is local, the $\ell_j$ are linear forms over $\F_p$ in the indicators, and $|f|=1$ on $\F_p^t$. Each factor has a definition on the whole space of forms.}
+
+Expand $f$ in the Fourier basis of $\F_p^t$. By Parseval and Cauchy--Schwarz the sum of absolute coefficients is at most $p^{t/2}$. Every character only adds unary terms to the local phase, also at $p=2$ since $(-1)^u=i^{2u}$. Even if some forms are dependent, this expansion is valid by evaluation on their joint image. Each resulting phase has gap at most $2\exp(-\beta k/M_0)$ by Lemma~\ref{res:local}. Summation gives the second term of \eqref{eq:host} and completes the proof of Proposition~\ref{res:host}.
+
+\term{A diagonal that matters} Over $\F_2$, take the columns of $V$ to be $(1,0)\tr,(0,1)\tr,(1,1)\tr$, and let $T$ exchange the two coordinates. Then $(S_*)_{33}=2$, although $S_{33}=0$. On $z=(0,0,1)\tr$ the lifted phase is $-1$ until its diagonal is removed. All cross terms vanish on this input.
+
+\term{Why the cost matters} The completion charges the union of a small number of graph balls. Counting every possible interaction separately would miss dense quadratics of small separated rank. Bounding a union also lets us handle linear stretch without assuming a constant maximum input degree.
+
+\section{Typical gaps for independent rows}\label{sec:typical}
+\subsection{Expansion and short cycles for independent rows}\label{sec:expansion}
+Write $\lambda=m/n$. First assume $\lambda\ge1$ and $n/\lambda^2\to\infty$. All constants below may depend on $d$. Under (A) with $|\Y|\ge2$ we necessarily have $d\ge3$.
+
+\subsection*{Exact uniformity for small sets}
+With probability $1-o(1)$ every nonempty set of at most $k=\lfloor c_d n/\lambda^2\rfloor$ rows has a row sharing at most two of its inputs with the others, for a sufficiently small fixed $c_d>0$. Indeed, if a set of $s$ rows fails, at least $3s$ of its incidences belong to input vertices of multiplicity at least two. Its union has size at most $w=\lfloor(d-3/2)s\rfloor$. For $s\le k$ choose $c_d$ small enough that $w<n$. For each $s$ a union bound gives
+\[
+ \binom ms\binom nw (w/n)^{ds}
+ \le [C_d\lambda\sqrt{s/n}]^s .
+\]
+Here each row is sampled without replacement internally, so the probability of falling in a fixed $w$-set is at most $(w/n)^d$. For the inequality use $\binom ab\le(ea/b)^b$ and $ds-w\ge3s/2$. Choose $C_d\sqrt{c_d}<1/2$. For $s=1$ failure is impossible. For $s\ge2$ keep the first two factors in the bracket and bound the rest by $2^{2-s}$. Summing gives a failure probability of order at most $\lambda^2/n$.
+
+Remove such a row recursively. Given all inputs except those private to the removed row, its output is uniform by (A). The remaining outputs use no private inputs of this row. Induction gives joint uniformity on every set of size at most $k$.
+
+\subsection*{Counting exceptional rows}
+A fixed bipartite incidence pattern with $t$ distinct row nodes, $v$ distinct input nodes and $a$ edges has expected number of injective embeddings at most
+\[
+  O_d(m^t n^{v-a})=O_d(\lambda^t n^{t+v-a})
+\]
+with a constant also depending on the pattern. For a row requiring $j$ distinct named inputs the probability is $(d)_j/(n)_j=O_d(n^{-j})$, using falling factorials. Independent rows give the estimate. A four-cycle therefore gives $\E|E|=O(\lambda^2)$.
+
+If the incidence ball of radius eight at a row contains a cycle, take a breadth-first tree and a non-tree edge. The two paths from the root to its endpoints together with the edge give a connected cyclic pattern. The endpoints have opposite parity and depths at most eight and seven. Row nodes lie at even depths. The root is shared, so the two paths use at most $1+\lfloor8/2\rfloor+\lfloor7/2\rfloor=8$ distinct rows. There are finitely many possible patterns, each satisfying $a\ge t+v$. The expected number of roots with a cyclic ball is therefore $O(\lambda^8)$.
+
+\term{Polynomial stretch} Let $m=\lfloor n^{1+\eps}\rfloor$, $0<\eps<1/10$ fixed. The degree of any input is binomial with mean $d\lambda$. A Chernoff bound and a union bound give maximum input degree $O(\lambda)$ with high probability. Thus $|B_j(i)|\le C_j\lambda^j$ simultaneously for all rows, for each fixed $j$. Markov's inequality and $\lambda^{10}=o(n)$ give
+\begin{equation}\label{eq:cycles}
+ \#\{\text{cyclic roots}\}=o(k),\qquad |E|=o(n/\lambda^8)
+ \quad\text{with high probability}.
+\end{equation}
+
+\subsection{Balancing the estimates}\label{sec:balance}
+\subsection*{Finishing the polynomial case}
+Use $Y^*=Y$ throughout this section. Take $M_0=\lceil C_6\lambda^6\rceil$ and $r=\lfloor\delta n/\lambda^{10}\rfloor$ with $\delta>0$ a sufficiently small fixed constant. By \eqref{eq:cycles} the host conditions hold with high probability. The three relevant quantities in \eqref{eq:host} satisfy
+\[
+  \frac{k}{M_0}=\Omega(n/\lambda^8),\qquad
+  \Phi(4r)\le 4r C_2\lambda^2=O(\delta n/\lambda^8),\qquad
+  |E|=o(n/\lambda^8).
+\]
+Choose $\delta$ so the logarithm of the Fourier cost is at most $\beta k/(2M_0)$ for all sufficiently large $n$ on these events. Equation \eqref{eq:host} gives a gap of $\exp(-\Omega(n/\lambda^{10}))$. The exponent $1/10$ is a sufficient range from this argument. The two factors $\lambda^2$ from small-set uniformity and from the cost of the completion, together with $\lambda^6$ from packing witnesses, account for the power ten. These estimates give no transition at the endpoint.
+
+\subsection*{Linear stretch without a maximum-degree assumption}
+For $\lambda$ bounded above and at least one, $k=\Theta(n)$ and the expected exceptional counts in Section~\ref{sec:expansion} are bounded. For fixed $j$, with high probability,
+\begin{equation}\label{eq:moments}
+  \sum_i |B_j(i)|^2 \le A_j n
+\end{equation}
+for a fixed constant $A_j$. To see this, bound the sum by the count of ordered pairs of incidence walks of length at most $2j$ from a common row to row vertices, including length zero. Group by the equality pattern of visited vertices. Each pattern is fixed and connected, hence has expectation $O(n)$ by the preceding count. In the variance, copies with disjoint row sets are independent, even when some prescribed input names agree. Overlapping copies with a shared row form a connected pattern. Summing the joint probabilities over the finitely many overlap types gives $O(n)$, an upper bound on the variance. Chebyshev proves \eqref{eq:moments}.
+
+Take $M_0$ a sufficiently large constant. Rows $e$ with $|B_8(e)|>M_0$ number at most $A_8 n/M_0^2\le k/4$. For every other row, $B_6(i)\subseteq B_8(e)$ whenever $i\in B_2(e)$. With high probability cyclic roots number at most $k/4$ and $|E|=o(n)$. By \eqref{eq:moments} and Cauchy--Schwarz,
+\[
+  \Phi(4r) \le \sqrt{4r A_2 n}.
+\]
+Now take $r=\lfloor\delta n\rfloor$ with $\delta$ sufficiently small after fixing $M_0$. The Fourier cost in \eqref{eq:host} is absorbed by the local exponential as above. This proves \thmlink{F} and, by Section~\ref{sec:alphabet}, \thmlink{D}.
+
+\subsection*{One consequence for adaptive tests}
+A Boolean decision tree making $t$ adaptive quadratic queries has advantage at most $2^t D_2(H)$. For a fixed leaf the path indicator is a product of factors $(1\pm(-1)^Q)/2$. Its expansion has coefficient sum at most one in absolute values, and every combined phase is still quadratic. The constant term cancels, leaving a gap at most $2D_2(H)$ per leaf. Sum over the less numerous output class of at most $2^{t-1}$ leaves for $t\ge1$. Under \thmlink{D}(iii) the gap on a typical host remains exponentially small in $n$ for $t\le c_0n$ at linear stretch, or in $n^{1-10\eps}$ for $t\le c_0n^{1-10\eps}$ at polynomial stretch, with $c_0$ sufficiently small.
+
+\section{Why a single pair determines the mean}\label{sec:mean}
+\subsection{Isolating a single exceptional pair}\label{sec:closed}
+We prove \thmlink{E}. The $o(1)$ exceptional probability in \thmlink{D} is too large for this purpose. We allow two exceptional rows in Proposition~\ref{res:host} and bound the probability of every other failure to higher precision.
+
+Applebaum~\cite[Section~4]{app} notes that duplicate rows force an inverse-polynomial mean gap. Applebaum and Lovett~\cite[Lemma 3.1]{al} use a partial overlap on the support of a Walsh coefficient to obtain a two-output lower bound. The matching upper bound here requires controlling every quadratic on hosts that already contain a correlated pair.
+
+\subsection*{Small sets with no removable row}
+Call a nonempty set of rows \emph{closed} in this section if each row has at least $\tau$ distinct inputs that occur in other rows of the set. Two rows form a closed pair exactly when they share at least $\tau$ inputs. Put $k=\lfloor c_d n/\lambda^2\rfloor$ with $c_d$ sufficiently small and $\lambda=m/n$. A closed set of size $s$ uses at most $\lfloor(d-\tau/2)s\rfloor$ different inputs. With $a=\tau/2-1\ge1/2$, the counting argument of Section~\ref{sec:expansion} gives
+\[
+  \Pr[\exists\text{ closed set of size }s]\le
+  \left[C_d\lambda(s/n)^a\right]^s,\qquad 2\le s\le k+2.
+\]
+Choose $c_d$ so the bracket is at most $1/2$ throughout this range for large $n$. Summing from $s=3$, and retaining three factors before using the geometric bound, gives
+\[
+ \Pr[\exists\text{ closed set of size }3,\ldots,k+2]
+ \le C_d^3\lambda^3 n^{-3a}\sum_{s\ge3}s^{3a}2^{3-s}
+ = O(\mu^{3/2}).
+\]
+
+\named{Lemma}{res:one-pair} Outside this event there is at most one closed pair. If it exists, take $J$ to be that pair and give $Y^*_J$ its true joint law. Otherwise take $J=\varnothing$. Then the first host property of Proposition~\ref{res:host} holds.
+
+\emph{Proof.} The union of two distinct closed pairs would be a closed set of size three or four. Adjoin $J$ to any set of at most $k$ rows. As long as rows outside $J$ remain, some such row shares fewer than $\tau$ inputs with the other remaining rows. Otherwise the entire set would be closed. This includes the case $J=\varnothing$, since a singleton cannot be closed and in that case there are no closed pairs. The rows in $J$ can never be the removable row. By the Walsh observation in Section~\ref{sec:results}, the removable row is uniform conditional on all inputs except its private ones. Removing successively leaves precisely the joint law on $J$, independent of the peeled outputs. Finally $J\subseteq E$ since $\tau\ge3$. \hfill$\square$
+
+\subsection*{Higher moments of the exceptional counts}
+Let $C$ count the roots with a cyclic incidence ball of radius eight. For any fixed integer $h\ge1$,
+\[
+ \E C^h=O_h(\lambda^{8h}),\qquad \E |E|^h=O_h(\lambda^{2h}).
+\]
+Indeed, dominate each count by the sum of the corresponding pattern counts in Section~\ref{sec:expansion}. An ordered $h$-tuple of embeddings has one of finitely many overlap patterns. Each connected component of the union contains a cycle, even if some embeddings coincide. Thus the union has at least as many edges as vertices. Its row count is at most $8h$ or $2h$, respectively. Applying the embedding estimate to each union proves the bounds.
+
+\subsection{The leading term of the average}\label{sec:pair-sum}
+\subsection*{Uniform control outside the small closed sets}
+Put $\Lambda=\max(\lambda,\log^2 n)$. The maximum input degree is $O(\Lambda)$ except with probability smaller than any fixed inverse power of $n$, by a binomial tail bound. Thus $M_0=\lceil C_6\Lambda^6\rceil$ suffices for the ball sizes, and $\Phi(4r)\le4r C_2\Lambda^2$. For any fixed $\gamma>0$ the moment bounds give
+\[
+ \Pr[C>k/2]+\Pr[|E|>\gamma k/\Lambda^6]
+ \ =\ O_{h,\gamma}\big((\lambda^{10}/n)^h+(\lambda^4\Lambda^6/n)^h\big).
+\]
+Both bases decay as fixed inverse powers of $n$, up to logarithms. For any fixed $\gamma$, take $h$ sufficiently large to make this $O(\mu^{3/2})$. With $r=\lfloor\delta k/\Lambda^8\rfloor$ and $\gamma,\delta$ sufficiently small, the logarithm of the Fourier cost in \eqref{eq:host} is at most $\beta k/(2M_0)$. Here $k/\Lambda^8$ grows at least as a positive power of $n$ in both regimes.
+
+Consequently, outside a bad event $\mathcal B$ of probability $O(\mu^{3/2})$, the discrepancy for every quadratic test between the image and $Y^*$ is at most $\xi=\exp(-\Omega(k/\Lambda^8))$. Here $\mathcal B$ is the union of the large-degree event, the two count failures above and the existence of a closed set of size $3$ to $k+2$. A single closed pair alone does not force $\mathcal B$. The union bound needs no independence.
+
+\subsection*{Summing the pair contributions}
+For two output bits $Y_i',Y_j'$ on the image let $c_{ij}=\E[(-1)^{Y_i'+Y_j'}\mid H]$. Their marginals are fair, so the four probabilities are $(1+(-1)^{u+v}c_{ij})/4$ at $(u,v)$. Their total variation from uniform is $|c_{ij}|/2$, attained by XOR. Let $Z$ count closed pairs and let $T$ sum $|c_{ij}|/2$ over them. Off $\mathcal B$, there is at most one such pair. The reference law is a product outside it. Thus $T\le D_1(H)\le D_2(H)\le T+\xi$ there.
+
+The count $Z$ satisfies $\E Z=O(\mu)$ and $\E[Z(Z-1)]=O(\mu^2)$ by pairwise independence as in Section~\ref{sec:alphabet}. Since $T\le Z$, its contribution on $\mathcal B$ is at most $\Pr(\mathcal B)+\E[Z(Z-1)]$. This accounts even for hosts with many closed pairs. In particular,
+\[
+ \big|\E D_a-\E T\big|\le \xi+2\Pr(\mathcal B)+\E[Z(Z-1)]
+   =O(\mu^{3/2}),\quad
+ \E(D_2-D_1)\le \xi+\Pr(\mathcal B).
+\]
+Here $\mu=o(1)$ and $\xi$ decays faster than any inverse power of $n$.
+
+For an overlap of exactly $\tau$ inputs let $S,T'$ be their positions in the two rows. Conditional on the common bits, the private inputs are independent. In each conditional sign expectation only the Walsh term on all common positions survives. The two characters agree under any matching of the common inputs, giving $c_{ij}=\widehat f(S)\widehat f(T')$.
+
+Each specified bijection between $S$ and $T'$ has probability $(n-d)_{d-\tau}/(n)_d=n^{-\tau}(1+O(1/n))$ of being the exact overlap. Larger overlaps contribute $O(\mu/n)$ in total. Summing over the $\tau!$ bijections and all $S,T'$ gives
+\[
+ \E T=\frac{\binom m2 \tau!}{2}
+    \frac{(n-d)_{d-\tau}}{(n)_d}
+    \sum_{|S|=|T'|=\tau}\big|\widehat f(S)\widehat f(T')\big|
+    +O(\mu/n).
+\]
+The sum is $W_\tau^2$. Substituting the estimate for the factorial ratio proves \thmlink{E}. \hfill$\square$
+
+\section{Separations and the remaining questions}\label{sec:scope}
+The distinction between two test classes on individual hosts is compatible with their identical leading mean in \thmlink{E}. There is a second distinction between predicates. Degree and resilience can agree even when the gaps at one length have different limits.
+
+\subsection{A fixed host where quadratics improve on parity}\label{sec:five-rows}
+\named{Proposition}{res:five-rows} For $P_5$, there is a host with pairwise independent outputs and
+\[
+ D_1(H)=1/16,\qquad D_2(H)=5/64.
+\]
+In fact one quadratic test attains the full total variation distance on this host.
+
+\emph{Proof.} Use ten seed bits and the five ordered rows below. The first three entries of each row supply the parity and the last two supply the product.
+\[
+ \begin{array}{c|ccc|cc}
+     &\multicolumn{3}{c|}{\text{parity}} &\multicolumn{2}{c}{\text{product}}\\
+     \hline
+  1&6&2&9&3&7\\
+  2&3&1&9&4&5\\
+  3&5&6&1&2&10\\
+  4&4&8&2&9&10\\
+  5&6&7&4&8&1
+ \end{array}
+\]
+Every two rows share exactly two inputs. The outputs are pairwise independent by 2-resilience. For $y=(a,b,c,d,e)$ put $u=a+b+c$, $v=a+d+e$ and $w=a+b+d+e$ over $\F_2$. With $\chi_t=(-1)^t$ the density relative to uniform is
+\[
+  32\Pr[F_H(\U_{10})=y]
+  =1+\tfrac18\chi_u+\tfrac18\chi_v+\tfrac1{16}\chi_w .
+\]
+For an explicit way to check this identity, let $A_i$ be the set of three parity indices in row $i$ and $B_i$ the set of its two product indices. For a character on rows $I$ its coefficient is
+\[
+ 2^{-|I|}\!\!\!\!
+ \sum_{\substack{T_i\subseteq B_i,\ i\in I\\
+        \triangle_{i\in I}(A_i\cup T_i)=\varnothing}}
+ (-1)^{\#\{i:T_i=B_i\}} .
+\]
+Indeed $(-1)^{xy}=(1+(-1)^x+(-1)^y-(-1)^{x+y})/2$, and the expectation keeps only empty symmetric differences. Substitution for the 31 nonempty $I$ gives signed sums $1$ for $123,145,1245$ and zero otherwise. The largest nonconstant coefficient is $1/8$, so $D_1=1/16$.
+
+Now take $Q=w+b(c+d+e)$. If $u=v$ this equals $v$, and if $u\ne v$ it equals $w$. Thus $(-1)^Q$ has the sign of the density minus one everywhere. The three parities $u,v,w$ are independent under uniform input $y$. Half the mean absolute deviation of the density is $\tfrac12(\tfrac12\cdot\tfrac14+\tfrac12\cdot\tfrac1{16})=5/64$, as claimed. \hfill$\square$
+
+\boxnote{\textbf{Where the host fails.} The rows $1,2,3$ already form a closed set at $\tau=3$. The rows $1,4,5$ form another. Checking pairwise uniformity alone would miss both. \thmlink{E} bounds the contribution of these larger sets.}
+
+\term{Extension to long outputs} Append a disjoint host on $N$ fresh inputs with $3N$ outputs, pairwise uniform and with $D_1<1/16$. Such hosts exist for large $N$ by \thmlink{D} and Section~\ref{sec:expansion}. Retain any $2(N+10)-5$ of its outputs. Parity expectations factor across the two seeds, so the combined $D_1$ is still $1/16$, whereas $D_2\ge 5/64$ by ignoring the added rows. This gives fixed counterexamples even at $m=2n$.
+
+\subsection{Two predicates with the same degree and resilience}
+Consider independent public lists for the following two rules, each with its own fixed arity.
+\[
+ P=x_1+x_2+x_3+x_4+z_1z_2,\qquad
+ P'=x_1+x_2+x_3+x_4+\sum_{j=1}^4 z_{2j-1}z_{2j}.
+\]
+Both have degree two and least Walsh weight four. Their nonlinear signs have respective means $1/2$ and $1/16$, so both are exactly 3-resilient. Yet at $m=\lfloor n^{3/2}\rfloor$,
+\[
+ \Pr[D_2(H_P)=3/4]\longrightarrow1,\qquad
+ D_2(H_{P'})\xrightarrow{\Pr}0 .
+\]
+The first claim follows from Proposition~\ref{res:maximum}. The second follows from \thmlink{A} with $h=4$. Thus even at a fixed power of $n$ the degree and resilience together do not determine the answer.
+
+\subsection{What is still undecided}
+\thmlink{A} covers every fixed power $m=\lfloor n^s\rfloor$ with $0<s<D$ and $2s<\min(h,\tau)$. If $h,\tau\ge2D$, these results decide convergence at every fixed power for $D\ge2$. At $s\ge D$, the nonconstant seed monomials of degrees at most $D$ number $\sum_{j=1}^D\binom nj<n^D$ for large $n$. Some nonzero output parity is constant, giving gap $1/2$ for a linear test.
+
+For $P'$, \thmlink{C} reaches $n^2/\lceil\log n\rceil^{1200}$. These arguments leave $m=\lfloor n^2/\log n\rfloor$ open. Another undecided example is $x_1+x_2+z_1z_2+z_1z_3+z_2z_3$ at $m=\lfloor n^{7/5}\rfloor$. Here $h=2$, $\tau=3$ and there are only two independent parity slots. For one product, the sufficient condition in Proposition~\ref{res:maximum} also leaves the onset of the maximum gap at smaller positive constants $c$ undecided. The scope is quadratic tests. No conclusion about general computational indistinguishability follows.
+
+\section{Finite checks and counterexamples}\label{sec:checks}
+Five Python programs use exact arithmetic and fixed seeds for sampled cases. They check finite identities. The uniform probability estimates rely on the proofs above.
+
+\subsection{Top-degree coefficients and endpoint shifts}
+The program \texttt{stretch\_check.py} records its output in \texttt{stretch\_results.txt}.
+
+\term{Sharp family} For $3\le k\le16$, group inputs by their weights on and off a Walsh mask to compute the signed mean in Section~\ref{sec:family}. Verify Parseval with integer numerators. For core size at most sixteen, a separate Walsh transform checks all 112,336 coefficients across the tested cases.
+
+\term{Highest degree} For 48 triples of polynomials of degrees two, three and four sampled with a fixed seed, test all 64 symmetric polar matrices on three outputs. Direct inclusion-exclusion on the full seed cube agrees with \eqref{eq:coefficient} in all 3,072 cases, including 2,688 with a nonzero diagonal.
+
+\term{Local recovery} Take all 54,740 unordered triples of distinct four-subsets of eight positions, each carrying the complete quadratic on its four positions. For 11,760 triples, the private-position deletion rule with $q=3$ succeeds and no sum of other top forms lies inside one row. On all of them, the three pair products are independent modulo the diagonal contributions in \eqref{eq:square-zero}.
+
+Distinct rows alone are insufficient. With $f=x_1x_2+x_3x_4$ and $g=x_1x_2+x_3x_5$, in the square-zero algebra of Section~\ref{sec:recovery},
+\[
+ fg=\gamma(f)+\gamma(g)=x_1x_2x_3x_4+x_1x_2x_3x_5\ne0 .
+\]
+This explains the need to keep diagonal terms and to control the shared positions during deletion.
+
+\term{Endpoint shifts} For the visibility argument of Section~\ref{sec:visibility}, glue a repeated unit to a second repeated or pinned unit in a single position. The program checks 33,280 restrictions with one additional internal edge. In every case the edge forms remain linearly independent on the kernel.
+
+\subsection{Single products, disjoint bases and the critical length}
+The program \texttt{tsa\_check.py} records its output in \texttt{tsa\_results.txt}. For the change in Section~\ref{sec:representatives}, it groups any subset of five rows into product classes of size at most three and leaves the rest affine. Direct polarisation agrees with the representative block in all 196,608 cases.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.46\linewidth}p{.50\linewidth}@{}}
+\toprule
+Identity & Finite calculation\\
+\midrule
+Polar rank and Fourier support & 512 phases, each under 168 invertible changes of three bits\\
+Representative block $W_0\tr M W_0$ & 192 partitions with affine rows allowed, each tested against all 1,024 alternating matrices on five rows\\
+Fourth-difference estimate & All 65,536 binary matrices of size $4\times4$\\
+Cubic coefficients on isolated edges & 4,032 slices, including 1,769 nonzero values\\
+Cross block in Section~\ref{sec:cross} & 6,144 contractions with two directions in $\ker B$\\
+Visibility in Section~\ref{sec:visibility} & 443,748 blocks below the two weight thresholds\\
+Repeated directions in cubic phases & 3,136 third differences, 326 nonzero\\
+Disjoint bases in \eqref{eq:weighted-sum} & All 2,825 subspaces of $\F_2^6$ for each $s=2,\ldots,6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The visibility check also includes a counterexample at the weight threshold. A full star vanishes on the parity kernel. For a general phase on product and affine coordinates with vanishing quartic terms, a triple with just one edge $uv$ gets its cubic coefficient from that product times the linear part on the third vertex, including the integer lift of an odd unary term. A repeated third-difference direction on a basis bit reads the corresponding second difference modulo two, since taking the same additive difference twice multiplies the first difference by $-2$. These tests also exercise those identities before removal of the product block. The cubic experiments use fixed random seeds. In 48 of the 96 cases in the slice experiment, both perfect matchings of a four-cycle contribute the same quartic and cancel.
+\term{Disjoint bases} For each space and each $s$, the program checks the inequalities on all projection kernels and independently searches for $s$ disjoint coordinate bases. The tests agree in every case. The counts of qualifying spaces are $923,128,23,8,2$, respectively. It verifies \eqref{eq:weighted-sum} at $\rho=1/2,51/100,3/4$ on all 16,408 pairs of an admissible $s$ and a translate, including 12,488 at $s=2$. It also verifies the four-bit counterexample.
+
+\term{Critical length} With two product endpoints fixed among ten positions, 560 of the 3,136 ordered pairs of parity triples are disjoint. Each of the 28 possible unions has exactly 20 preimages. For \eqref{eq:xorsat}, the program brackets $e^{-z}$ at both rational arguments by its Taylor polynomials of degrees 41 and 42, using the sign of the remainder for $z>0$. It also checks the six-output example on all 256 seeds and 64 uniform outputs.
+
+\subsection{Truth tables, fixed hosts and finite alphabets}
+The programs \texttt{check.py} and \texttt{stress.py} produce \texttt{results.txt} and \texttt{stress\_results.txt}. They compare direct counts with the formulae for the local and average gaps.
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.28\linewidth}p{.68\linewidth}@{}}
+\toprule
+Experiment & Result\\
+\midrule
+Truth tables & Two enumerations yield 552 two-resilient functions of five bits. Of these, 32 are affine. All 520 others satisfy the mixed difference criterion.\\
+Pair overlaps & The Walsh formula agrees with direct conditional counts on $520\cdot600=312{,}000$ alignments. For $P_5$, six of 600 alignments at overlap three give gap $1/8$. The others give zero.\\
+Fixed host & All 1,024 seeds and 32,768 tests up to a constant give the optima in Proposition~\ref{res:five-rows}. The displayed quadratic accepts 432 of the seeds and 16 of the 32 uniform words.\\
+Local witnesses & 9,945 recursive five-row growth patterns, including repeated isomorphism types, give 18,252,800 choices of root and pair support. No other term reads both chosen inputs.\\
+Rank transfer & 180 binary-output cases and 48 ternary-output cases with extra readers recover the selected cut after taking differences.\\
+Completion and lift & 6,946 scalar cases and 270 two-indicator cases. In the latter, 67 require a symmetry correction and 88 retain positive rank.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\term{Independent enumeration} The first truth-table calculation combines two four-bit halves by their Walsh coefficients. The second uses a degree bound. Every three-dimensional face contains four ones by 2-resilience, so every third difference modulo two vanishes. The algebraic normal form therefore has degree at most two. Enumerating its $2^{16}$ possible coefficient vectors and testing all two-bit assignments suffices.
+
+\term{Controls} The predicate $x_1+x_2+x_3x_4$ fails 2-resilience. Sharing just the first two inputs gives probability $20/64$ of two ones, compared with $16/64$ for independent outputs. For ternary addition, two mixed differences have determinant three. The corresponding cut calculation succeeds over $\F_2$ and $\F_5$ and loses rank over $\F_3$, where (B) fails. The examples in Sections~\ref{sec:path}, \ref{sec:transfer} and~\ref{sec:factorisation} test cancellation, orientation and diagonal errors.
+
+\term{Group products} The separate calculation in \texttt{group\_check.py} tests the anchored third differences of the group-product rule in~\cite{kr}. The ranks in \texttt{group\_results.txt} for $A_5$ are all 59 over the fields of orders $2,3,5$. For $S_3$ they are $4,5,5$ on five columns. These are controls for the group example in Section~\ref{sec:alphabet}.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.5pt}\setlength{\parsep}{0pt}\small
+
+\bibitem{app} B.~Applebaum.
+\href{https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/}{The cryptographic hardness of random local functions (survey)}.
+\emph{Computational Complexity} 25, 667--722, 2016.
+ECCC TR15-027, revision 1, Sections 2 and 4.2, Question 4.11.
+
+\bibitem{abw} B.~Applebaum, B.~Barak and A.~Wigderson.
+\href{https://www.boazbarak.org/Papers/ncpkcFull2.pdf}{Public-key cryptography from different assumptions}.
+\emph{STOC}, 2010. Theorem 9.1 in the full version.
+
+\bibitem{abr} B.~Applebaum, A.~Bogdanov and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2011/126/download/}{A dichotomy for local small-bias generators}.
+\emph{TCC}, 2012. ECCC TR11-126, Theorems 1.1 and 1.2.
+
+\bibitem{al} B.~Applebaum and S.~Lovett.
+\href{https://eccc.weizmann.ac.il/report/2015/172/revision/1/download/}{Algebraic attacks against random local functions and their countermeasures}.
+\emph{SIAM Journal on Computing} 47, 52--79, 2018. ECCC TR15-172, revision 1, Definition 2, Lemma 3.1 and Corollary 4.2.
+
+\bibitem{bbkk} B.~Barak, Z.~Brakerski, I.~Komargodski and P.~Kothari.
+\href{https://eccc.weizmann.ac.il/report/2017/060/download/}{Limits on low-degree pseudorandom generators}.
+\emph{EUROCRYPT}, 2018. ECCC TR17-060, Section 6.
+
+\bibitem{bkr} A.~Bogdanov, P.~Kothari and A.~Rosen.
+\href{https://eccc.weizmann.ac.il/report/2023/098/download/}{Public-key encryption, local pseudorandom generators, and the low-degree method}.
+ECCC TR23-098, 2023, Theorem 16.
+
+\bibitem{kr} N.~Breuillaud.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7c7250bb366a9d45f89f042dc18ffc02e1d72fd0/papers/quadratic-tests/main.tex}{Random group-product local functions fool quadratic tests}.
+\emph{Kernel R}, December 2026, revision \texttt{7c7250b}, Sections 4--8.
+
+\bibitem{ckkr} A.~Coja-Oghlan, M.~Kang, L.~Krieg and M.~Rolvien.
+\href{https://arxiv.org/pdf/2301.09287}{The $k$-XORSAT threshold revisited}.
+\emph{Electronic Journal of Combinatorics} 31(2), P2.16, 2024. Theorem 1.1 and equation (1.1).
+
+\bibitem{cdmrr} G.~Couteau, A.~Dupin, P.~M\'eaux, M.~Rossi and Y.~Rotella.
+\href{https://www.di.ens.fr/~mrossi/docs/prg_goldreich.pdf}{On the concrete security of Goldreich's pseudorandom generator}.
+\emph{ASIACRYPT}, 2018. Equations (2)--(4) and Proposition 2 of the full version.
+
+\bibitem{ed} J.~Edmonds.
+\href{https://nvlpubs.nist.gov/nistpubs/jres/69B/jresv69Bn1-2p73_A1b.pdf}{Lehman's switching game and a theorem of Tutte and Nash-Williams}.
+\emph{Journal of Research of the National Bureau of Standards} 69B, 73--77, 1965, Theorem 2.
+
+\bibitem{hs} E.~Haramaty and A.~Shpilka.
+\href{https://eccc.weizmann.ac.il/report/2009/080/revision/1/download/}{On the structure of cubic and quartic polynomials}.
+ECCC TR09-080, revision 1, Theorem 1.
+
+\bibitem{llnv} C.~H.~Lee, S.~Lovett, T.~Nareddy and E.~Viola.
+\href{https://eccc.weizmann.ac.il/report/2026/251/}{Pseudorandom bits for low-degree modular polynomials}.
+ECCC TR26-251, 2026.
+
+\bibitem{mst} E.~Mossel, A.~Shpilka and L.~Trevisan.
+\href{https://eccc.weizmann.ac.il/report/2003/043/download/}{On $\varepsilon$-biased generators in $\mathrm{NC}^0$}.
+ECCC TR03-043, 2003, Theorem 14.
+
+\bibitem{ow} R.~O'Donnell and D.~Witmer.
+\href{https://www.cs.cmu.edu/~dwitmer/papers/csp-prg.pdf}{Goldreich's PRG\textemdash evidence for near-optimal polynomial stretch}.
+\emph{CCC}, 2014, Theorem III.1.
+
+\bibitem{ps} B.~Pittel and G.~B.~Sorkin.
+\href{https://arxiv.org/pdf/1212.1905}{The satisfiability threshold for $k$-XORSAT}.
+\emph{Combinatorics, Probability and Computing} 25, 236--268, 2016. Theorem 16 in the preprint.
+
+\bibitem{viola} E.~Viola.
+\href{https://www.cs.columbia.edu/~viola/papers/d.pdf}{The sum of $d$ small-bias generators fools polynomials of degree $d$}.
+\emph{Computational Complexity} 18, 209--217, 2009, Theorem 2.
+
+\end{thebibliography}
+
+\subsection*{Attribution}
+The separated cuts, matrix completion and lifting arguments adapt Breuillaud~\cite{kr} (\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}) to independent rows using seed monomials and random parity labels.
+
+\subsection*{AI assistance}
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7c7250bb366a9d45f89f042dc18ffc02e1d72fd0/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
+\begin{quote}
+Nicolas Breuillaud directs the work with assistance from \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\end{quote}
+The proofs in this paper have not been formalised in Lean.
+\end{document}

@@ -33,6 +33,7 @@ lake env lean Audit.lean
 |---|---|
 | [Learning systems](archive/PAPER-learning-systems.md) | Order independence, circuit embeddings and history recovery |
 | [Quadratic tests](papers/quadratic-tests/README.md) | When random group products fool degree-two tests |
+| [Quadratic tests of random local functions](papers/boolean-quadratic-tests/README.md) | Sharp thresholds for polynomial output lengths, the Tri-Sum-And case and bounds for general predicates |
 | [Image hardness](papers/image-hardness/README.md) | Modular circuit bounds, NC¹-hardness and an erased bit. This paper corrects the [earlier draft](PAPER.md). |
 
 The [safe deletion problem](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/safe-deletion/README.md) connects history repair to P vs NP.

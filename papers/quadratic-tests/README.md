@@ -11,3 +11,8 @@ whenever p does not divide |G^ab|. When p divides |G^ab|, a linear test distingu
 
 The local lemmas of Section 3 are checked in Lean (`learning-manufacture/lean/`, see Section 10.4
 of the paper). The host-level arguments are on paper.
+
+[Quadratic tests of random local functions](../boolean-quadratic-tests/README.md)
+treats independently sampled rows. It gives a Boolean criterion, derives the
+leading term of the mean distinguishing gap and recovers the group criterion
+for this sampling model.
