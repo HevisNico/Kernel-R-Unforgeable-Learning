@@ -1,13 +1,15 @@
 """Finite checks for Sharp parity bias in random local functions.
 
 Python 3.10+ and the standard library. The asymptotic claims are proved
-in main.tex. The finite counts below use exact arithmetic. Only the last
-display uses floating point to evaluate limiting predictions and ratios.
+in main.tex. The final table uses integer counts through 10**8 and
+outward-rounded Decimal bounds above it. The Poisson predictions and
+ratios use floating point.
 """
 
 from collections import Counter
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
 from fractions import Fraction as F
-from itertools import combinations, product
+from itertools import combinations, combinations_with_replacement, product
 from math import comb, exp, log, pi, sqrt, cosh, sinh
 
 
@@ -198,32 +200,50 @@ def locality():
 
 
 def sharp_eleven():
-    # Every active rank-two form corresponds to nonzero two-bit labels.
-    # Label permutations give the same graph.
-    count = 0
+    """Enumerate graphs directly, without assuming multipartite structure.
+
+    The proof excludes k > 6 by the average Walsh weight. Require all k
+    vertices to be active. A missing linear term on an isolated slot
+    reduces every weight by one, so testing all such terms present also
+    bounds the cases with missing terms.
+    """
+    graphs = active = shifts = 0
     cases = Counter()
-    for k in (3, 4, 5, 6):
+    for k in range(2, 7):
         words = range(1 << k)
-        for classes in product(range(3), repeat=k):
-            if classes[0] != 0 or 1 not in classes:
+        pairs = masks(k, 2)
+        for mask in range(1 << len(pairs)):
+            graphs += 1
+            edges = [e for j, e in enumerate(pairs) if mask >> j & 1]
+            neighbours = [sum(e ^ (1 << i) for e in edges if e >> i & 1)
+                          for i in range(k)]
+            if 0 in neighbours:
                 continue
-            if 2 in classes and classes.index(2) < classes.index(1):
+            active += 1
+            if any(all(e & cover for e in edges) for cover in pairs):
                 continue
-            edges = [(1 << i) | (1 << j) for i, j in combinations(range(k), 2)
-                     if classes[i] != classes[j]]
-            if k-max(Counter(classes).values()) < 3:
-                continue
-            support = [i for i, v in enumerate(transform(
-                [(-1)**sum(x & edge == edge for edge in edges) for x in words])) if v]
-            check(len(support) == 4, "rank two")
+            sign = [(-1)**sum(x & e == e for e in edges) for x in words]
+            support = [i for i, v in enumerate(transform(sign)) if v]
+            # Distance to the support under each linear translation.
+            # A single mask of smaller weight suffices for elimination.
             for linear in words:
-                weights = tuple(sorted(11-k+(i ^ linear).bit_count() for i in support))
-                count += 1
-                if weights[0] >= 8:
-                    check(weights[:2] == (8, 8), (classes, weights))
-                    cases[weights] += 1
-    check((8, 8, 9, 9) in cases and (8, 8, 8, 8) in cases, cases)
-    print(f"Rank-two graphs with cover number at least three: {count} linear parts.")
+                shifts += 1
+                if any((linear ^ i).bit_count() < k-3 for i in support):
+                    continue
+                weights = tuple(sorted(11-k+(linear ^ i).bit_count() for i in support))
+                check(weights[0] == 8 and len(support) == 4, (edges, weights))
+                parts = [sum(1 << i for i, x in enumerate(neighbours) if x == h)
+                         for h in set(neighbours)]
+                check(sorted(x.bit_count() for x in parts) == [k-4, 2, 2], edges)
+                check(all((p & neighbours[i]) == 0 and
+                          (p | neighbours[i]) == (1 << k)-1
+                          for p in parts for i in range(k) if p >> i & 1), edges)
+                check(all((p & linear).bit_count() == 1 for p in parts
+                          if p.bit_count() == 2), (edges, linear))
+                cases[weights] += 1
+    check(cases == {(8, 8, 9, 9): 120, (8, 8, 8, 8): 120}, cases)
+    print(f"Eleven slots: {graphs} graphs, {active} without isolated vertices, "
+          f"{shifts} linear parts with cover number at least three.")
     for weights in sorted(cases):
         print(f"Weights {weights}: {cases[weights]} cases.")
     # The five-cycle inequality follows by its tangent on [0,1].
@@ -300,15 +320,51 @@ def matrix_checks():
     print(f"Basis reconstruction and rank bound verified on {count} block matrices.")
 
 
-def conditional_count(n, a, b, t):
-    """Count linear lists for specified pairwise disjoint product endpoints."""
+def restriction_checks():
+    """Check the support implication after restriction, including exceptions.
+
+    On five bits take every multiset of three rows with one product and
+    one linear slot. Fix bits 0 and 1, and evaluate all eight completions.
+    """
+    n, fixed = 5, 3  # bit mask for the first two positions
+    rows = [(edge, one) for edge in masks(n, 2) for one in masks(n, 1)
+            if not edge & one]
+    tests = 0
+    for sample in combinations_with_replacement(rows, 3):
+        for bits in range(4):
+            vector, ignored = 0, fixed
+            for edge, one in sample:
+                if (edge & fixed).bit_count() != 1:
+                    ignored |= edge | one
+                    continue
+                vector ^= one
+                if edge & bits:
+                    vector ^= edge & ~fixed
+            signs = []
+            for rest in range(8):
+                seed = (rest << 2) | bits
+                value = sum((seed & edge == edge) + bool(seed & one)
+                            for edge, one in sample)
+                signs.append((-1)**value)
+            for i in range(3):
+                if not (ignored >> (i+2)) & 1:
+                    slope = (-1)**((vector >> (i+2)) & 1)
+                    check(all(signs[x ^ (1 << i)] == signs[x]*slope
+                              for x in range(8)), (sample, bits, i))
+            check(not sum(signs) or not (vector & ~ignored), (sample, bits))
+            tests += 1
+    print(f"Restriction and exceptional-slot bound verified on {tests} cases.")
+
+
+def transitions(n, a, b, t, limit):
+    """One row, grouped by the size of the odd support outside the endpoints."""
     v = 2*b*t
     inside = v-2*b
     outside = n-v
     check(outside >= 0 and n >= a+2*b, (n, a, b, t))
     # Cache the row transition counts at each odd support size.
     table = []
-    for odd in range(min(outside, a*t)+1):
+    for odd in range(min(outside, limit)+1):
         choices = Counter()
         for h in range(a+1):
             for i in range(a-h+1):
@@ -317,6 +373,12 @@ def conditional_count(n, a, b, t):
                     choices[odd+a-h-2*i] += ways
         check(sum(choices.values()) == comb(n-2*b, a), odd)
         table.append(list(choices.items()))
+    return table
+
+
+def conditional_count(n, a, b, t):
+    """Count linear lists for specified pairwise disjoint product endpoints."""
+    table = transitions(n, a, b, t, a*t)
     hist = {0: 1}
     for _ in range(t):
         new = Counter()
@@ -327,6 +389,58 @@ def conditional_count(n, a, b, t):
     total = comb(n-2*b, a)**t
     check(sum(hist.values()) == total, (n, a, b, t))
     return hist[0], total
+
+
+def midpoint_bounds(n, m, a, b, t):
+    """Enclose the conditional mean by splitting the rows into two halves.
+
+    Given disjoint endpoints, each row has the same number of available
+    inside labels, and all outside labels are symmetric. Two half-sums
+    cancel iff they have exactly the same outside support. For size j the
+    two counts therefore multiply and are divided by binom(outside, j).
+    Use only sums and products of nonnegative terms and divisions by exact
+    positive integers, so a single rounding direction gives a valid bound.
+    """
+    half = t//2
+    outside = n-2*b*t
+    limit = min(outside, a*half)
+    table = transitions(n, a, b, t, limit)
+    # The shorter half has at most a*half odd positions. A larger state
+    # can occur only on the last step of the longer half and cannot match.
+    # Convert the exact integer weights once, independently of precision.
+    weights = [[(end, Decimal(ways)) for end, ways in row if end <= limit]
+               for row in table]
+    supports = Decimal(comb(m, t))
+    total = Decimal(comb(n-2*b, a)**t)
+
+    def evaluate(direction):
+        with localcontext() as ctx:
+            ctx.prec = 32
+            ctx.rounding = direction
+            vector = [Decimal(1)]
+            for step in range(1, t-half+1):
+                if step == half+1:
+                    left = vector
+                result = [Decimal(0)]*(min(limit, step*a)+1)
+                for value, row in zip(vector, weights):
+                    for end, ways in row:
+                        result[end] += value*ways
+                vector = result
+            if t % 2 == 0:
+                left = vector
+            check(len(left) == len(vector) == limit+1, "midpoint length")
+            good = Decimal(0)
+            reciprocal = Decimal(1)
+            for j, (x, y) in enumerate(zip(left, vector)):
+                if j:
+                    reciprocal = reciprocal*j/(outside-j+1)
+                good += x*y*reciprocal
+            return good*supports/total
+
+    lo, hi = evaluate(ROUND_FLOOR), evaluate(ROUND_CEILING)
+    check(0 <= lo <= hi and hi-lo <= Decimal("1e-22")*hi, (n, t, lo, hi))
+    check(f"{lo:.8f}" == f"{hi:.8f}", ("uncertain displayed mean", n, t))
+    return lo, hi
 
 
 def truth_tables():
@@ -350,12 +464,14 @@ def truth_tables():
             good += inside
             count += 1
         check((good, count) == conditional_count(n, a, b, t), (good, count))
+        lo, hi = midpoint_bounds(n, t, a, b, t)
+        check(F(lo) <= F(good, count) <= F(hi), (lo, hi))
         cases += count
     print(f"Conditional counts verified against truth tables on {cases} lists.")
 
 
 def window():
-    """Exact conditional expectations compared with the asymptotic formula."""
+    """Conditional first moments compared with the moving Poisson means."""
     a, b = 5, 3
     c = exp(1) * 3**(2/3) / 5**(5/3)
     lam = 2*b*sqrt(5)*c**1.5
@@ -365,17 +481,30 @@ def window():
           f"even fraction={1/cosh(lam):.10f}")
     print(f"C={c:.10f}  3C={3*c:.10f}  Lambda={lam:.10f}")
     print(f"A_even={weights[0]:.10f}  A_odd={weights[1]:.10f}")
-    print("n           t      conditional mean    Poisson mean    ratio")
-    for n in (10**5, 10**6, 10**7, 10**8):
+    print("Conditional on disjoint product endpoints for each specified support.")
+    print("Integer counts through 10^8. Directed decimal bounds agree at 8 places.")
+    print("The last column uses the finite-size mean in Section 7.1.")
+    print("n               t   conditional mean    Poisson mean    ratio   adjusted ratio")
+    for power in range(5, 12):
+        n = 10**power
         m = n*n//3
         scale = exp(1)/5**(5/3) * (n**2.5/m)**(2/3)
         y = scale+log(scale)/3
         for t in (int(y), int(y)+1):
-            good, total = conditional_count(n, a, b, t)
-            mean = comb(m, t)*good / total
+            lo, hi = midpoint_bounds(n, m, a, b, t)
+            if power <= 8:
+                good, total = conditional_count(n, a, b, t)
+                mean = F(comb(m, t)*good, total)
+                check(F(lo) <= mean <= F(hi), ("midpoint", n, t))
             predicted = weights[t % 2]*exp(1.5*(t-y))
-            print(f"{n:<11} {t:>3}    {mean:>16.8f}    "
-                  f"{predicted:>12.8f}    {mean/predicted:.5f}")
+            ratio = float(lo)/predicted
+            check(f"{ratio:.5f}" == f"{float(hi)/predicted:.5f}", (n, t))
+            moving = 2*b*sqrt(5*t/n)*t
+            adjusted = (exp(-2+1.5*t*log(t/scale))/sqrt(pi*t)
+                        * (cosh, sinh)[t % 2](moving))
+            print(f"{n:<12} {t:>4}   {lo:>16.8f}    "
+                  f"{predicted:>12.8f}    {ratio:.5f}          "
+                  f"{float(lo)/adjusted:.5f}")
 
 
 if __name__ == "__main__":
@@ -387,5 +516,6 @@ if __name__ == "__main__":
     sharp_eleven()
     overlaps()
     matrix_checks()
+    restriction_checks()
     truth_tables()
     window()
