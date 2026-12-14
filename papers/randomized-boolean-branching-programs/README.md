@@ -18,12 +18,6 @@ Theorem 1 states the bound on page 1. Lemma 3 on pages 4–5 controls two adapti
 
 The [companion review](priority.tex) compares earlier results by query alphabet, permissible read schedules and error guarantee. The [search log](priority-searches.csv) records 150 search expressions in 57 groups. The assessment concerns the branching-program theorem and does not establish priority.
 
-## Lean formalisation
-
-[The Lean companion](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) proves two parts of the argument. At [revision dfe1577](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dfe15775ccc77363216abf5b8c4521ab56fabe90/learning-manufacture/lean/notes/TwoTreeBound.md), the [binary evaluator](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dfe15775ccc77363216abf5b8c4521ab56fabe90/learning-manufacture/lean/QuarticEvaluator.lean) computes the ordered quartic. For $c\ge4$ and $N\ge2c$, `Binary.simultaneous_trees` proves that with probability at least $1-2/N$ over the two uniform coefficient words, the correlation estimate holds for every eligible pair of adaptive trees, even if the trees depend on both words.
-
-The [reduction from a branching program to two trees](programs.tex), the expected-time argument and the [M2 application](application.tex) lie outside that revision. See the [Lean build and axiom audit](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49395962547) for the checked modules.
-
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.
@@ -45,6 +39,12 @@ Both documents use the same [bibliography](references.tex) and [disclosure](disc
 Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
+
+## Lean formalisation
+
+[The Lean companion](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) proves two parts of the argument. At [revision dfe1577](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dfe15775ccc77363216abf5b8c4521ab56fabe90/learning-manufacture/lean/notes/TwoTreeBound.md), the [binary evaluator](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dfe15775ccc77363216abf5b8c4521ab56fabe90/learning-manufacture/lean/QuarticEvaluator.lean) computes the ordered quartic. For $c\ge4$ and $N\ge2c$, `Binary.simultaneous_trees` proves that with probability at least $1-2/N$ over the two uniform coefficient words, the correlation estimate holds for every eligible pair of adaptive trees, even if the trees depend on both words.
+
+The [reduction from a branching program to two trees](programs.tex), the expected-time argument and the [M2 application](application.tex) lie outside that revision. See the [Lean build and axiom audit](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49395962547) for the checked modules.
 
 ## AI disclosure and verification
 
