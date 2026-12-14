@@ -1,10 +1,10 @@
 # Quadratic tests of random local functions
 
-**Nicolas Breuillaud** · [Read the paper · 41 pages](main.pdf) · [LaTeX source](main.tex) · [Reproduce the checks](#reproducibility)
+**Nicolas Breuillaud** · [Read the paper · 41 pages](main.pdf) · [LaTeX source](main.tex) · [Partial Lean proofs](#lean-proofs) · [Reproduce the checks](#reproducibility)
 
 Each of $m$ outputs applies a fixed predicate $P$ to an independent uniform ordered list of $d$ distinct seed positions. All outputs share one uniform seed of length $n$. After inspecting the public lists $H$, a test can choose any polynomial over $\mathbb F_2$ in the output bits. Let $D_b(H)$ be the largest absolute difference in acceptance probability between the generated output and a uniform word, over tests of degree at most $b$.
 
-[Applebaum's Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests. The article gives exact answers for several families and for all Boolean predicates in two shorter ranges. Section 12 describes the remaining cases.
+[Applebaum's Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks which predicates and output lengths fool quadratic tests. The article gives exact answers for several families and for all Boolean predicates in two shorter ranges. Section 12 describes the limits of these arguments. The [follow-up results](#limits) resolve two of its examples.
 
 ## One predicate at three scales
 
@@ -64,7 +64,7 @@ Section 11 retains a single exceptional pair in the comparison distribution. It 
 
 Degree and resilience together do not determine the answer. At $m=\lfloor n^{3/2}\rfloor$, a parity of four bits plus one product has gap $3/4$ with high probability. The same parity plus four disjoint products has gap tending to zero. Both predicates have degree two and least Walsh weight four.
 
-For the latter predicate, $m=\lfloor n^2/\log n\rfloor$ is beyond these bounds. Another case left open by the argument is a parity of two bits plus majority on three disjoint bits at $m=\lfloor n^{7/5}\rfloor$. The Boolean results concern linear and quadratic output tests. They imply no general computational indistinguishability or inversion claim.
+Theorems A and B of [Two sharp thresholds](../quadratic-fooling-thresholds/README.md#sharp-thresholds) settle two examples beyond these bounds. The quadratic gap vanishes for four parity bits plus four disjoint products at $m=\lfloor n^2/\log n\rfloor$ and for two parity bits plus majority on three disjoint bits at $m=\lfloor n^{7/5}\rfloor$. The [research guide](../../RESEARCH.md#open-problems) lists the remaining questions. These results concern linear and quadratic output tests.
 
 ## Related work
 
@@ -84,6 +84,12 @@ For the latter predicate, $m=\lfloor n^2/\log n\rfloor$ is beyond these bounds. 
 | [Bogdanov, Kothari and Rosen, Theorem 16](https://eccc.weizmann.ac.il/report/2023/098/download/) | Analyse a real statistic with a fourth-norm restriction in a planted experiment. The tests here are arbitrary quadratic phases on the outputs for a fixed public host. |
 | [Tan and Vasudevan, revision 1](https://eccc.weizmann.ac.il/report/2025/139/) | Give a search-to-decision reduction for random local functions. The article here directly bounds a specified class of tests. |
 | [Lee, Lovett, Nareddy and Viola](https://eccc.weizmann.ac.il/report/2026/251/) | Construct explicit generators for low-degree modular polynomials. Here the generator is prescribed by the predicate and the random lists. |
+
+## Lean proofs
+
+The [theorem map](../../learning-manufacture/lean/notes/BooleanQuadratic.md) lists the formalised parts of Theorems A–F. For Tri-Sum-And, [Lean](../../learning-manufacture/lean/RankThreshold.lean) proves the $m=o(n^{3/2})$ criterion for every linear test and for quadratic tests of arbitrary support with polar rank at most $R(n)$ when $R(n)^{960}\le n$ eventually. The sufficient direction for unrestricted quadratic tests still needs the high-rank estimate in `TriSum.high_suffices`.
+
+[Build the proofs and run the audit](../../RESEARCH.md#verification).
 
 ## Reproducibility
 
@@ -105,7 +111,7 @@ python3 -B stretch_check.py | diff -u stretch_results.txt -
 | [Tri-Sum-And identities](tsa_check.py) · [results](tsa_results.txt) | 196,608 combinations of row classes and polar matrices, 86,016 phase and basis pairs, all 65,536 four-by-four binary cuts, 4,032 cubic slices, 6,144 contractions, 443,748 nonempty blocks on parity kernels, 3,136 repeated third differences, 2,825 spaces checked for each $s=2,\ldots,6$, 16,408 cases for the weighted sum, 3,136 ordered label pairs, rational bounds for the XORSAT example and a maximum-gap example with six distinct triples. |
 | [Group comparison](group_check.py) · [results](group_results.txt) | Anchored third-difference ranks for four groups in the earlier regular-host analysis. |
 
-The checks cover finite instances and counterexamples. The proofs in the paper have not been formalised in Lean.
+The scripts check finite instances and counterexamples. The [Lean proofs](#lean-proofs) cover separate mathematical statements.
 
 To rebuild the PDF, run the following command in this directory with TeX Live, pdfLaTeX, Latin Modern, Charter and TikZ. The bibliography is inline. Three passes resolve the contents, citations and internal links.
 

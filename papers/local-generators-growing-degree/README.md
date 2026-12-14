@@ -2,7 +2,7 @@
 
 **Nicolas Breuillaud** · 14 December 2026
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Finite checks](local_check.py) · [Recorded output](local_results.txt)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Lean proofs of A, B and C](#lean-proofs) · [Finite checks](local_check.py) · [Recorded output](local_results.txt)
 
 ## What can a polynomial see after one seed bit is fixed?
 
@@ -33,6 +33,12 @@ Suppose a fair bit selects one of two public pins and a circuit sees the whole o
 Theorem C separates this computational claim from overlap of the two images. For all sufficiently large $n=30l+3$ it constructs a simple 4-regular host with a designated seed element $z$. A word in the outputs and their inverses recovers $z^3$. The images for $z=g$ and $z=g'$ are disjoint exactly when $g^3\ne(g')^3$. The indistinguishability bound holds for every value of this designated pin and for the unpinned law.
 
 Section 9.5 applies this to the [doubled host in Kernel R](../../learning-manufacture/last-gate/HOST-MAP.md). Fix one copy to the identity and the other to a five-cycle. The two sides have disjoint images, and the map to the state tested by a separator uses only constants and indicator coordinates. An exact separator would predict the pin perfectly.
+
+## Lean proofs
+
+The [Lean companion](../../learning-manufacture/lean/notes/GrowingDegree.md) proves the three main statements with $\eta=10^{-9}$ and $\gamma=\eta/2$. The proofs cover random and explicit hosts for [Theorem A](../../learning-manufacture/lean/GrowingTheoremA.lean) and [Theorem B](../../learning-manufacture/lean/GrowingTheoremB.lean). [Theorem C](../../learning-manufacture/lean/GrowingTheoremC.lean) includes the polynomial test bound, cube recovery and the exact criterion for disjoint images.
+
+For A, Lean uses a finite comparison in place of the Poisson coupling. The circuit applications in §8 require additional arguments in the paper. [Build the proofs and run the audit](../../RESEARCH.md#verification).
 
 ## Proof outline
 
@@ -70,7 +76,7 @@ do
 done
 ~~~
 
-The standard-library program checks the masking rules and enumerates 131,072 assignments in a two-step branching example. It tests the two-chain identity on 240 instances covering all 60 pin values and checks all 65,520 rows of both covers for $s=2,3,4,5$. These finite calculations do not certify the asymptotic arguments. The proofs in this paper have not been formalised in Lean.
+The standard-library program checks the masking rules and enumerates 131,072 assignments in a two-step branching example. It tests the two-chain identity on 240 instances covering all 60 pin values and checks all 65,520 rows of both covers for $s=2,3,4,5$. These finite checks complement the [Lean proofs](#lean-proofs).
 
 ## AI assistance
 
