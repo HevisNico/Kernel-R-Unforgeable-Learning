@@ -6,12 +6,29 @@
 
 There are [valid recordings](../../safe-deletion/README.md) with a **unique repair** on which choosing even one safe blocked lesson takes superlinear reads if the algorithm has sublinear working memory. It may read any lesson at each step, revisit it later, and use randomness. All supports are explicit. The claim concerns a time–space tradeoff. It leaves P versus NP open.
 
+**General adaptive programs.** A [cubic construction](cubic/README.md)
+gives the following stronger bound on a separate sequence of
+templates, for $1\le S=o(L)$ and any fixed positive advantage
+over $2/3$.
+
+$$
+ T=\Omega\left(L\frac{\log(L/S)}{\log\log(L/S)}\right).
+$$
+
+It applies to arbitrary randomized read schedules. The
+[odd-cycle version](cubic/README.md#5-safe-deletion) gives this
+order above $1/2$ on a family depending on the advantage. The
+same proof also gives an explicit Boolean decision problem with
+one bit per probe and a single final output. It requires no
+hypothesis on query counts or stability.
+
 The [two-colour partition](profiles/colouring.md) gives an additional
 [logarithmic bound](profiles/README.md) when $D$, the average retained
 information plus one and the joint entropy of the physical read counts
 conditional on the random tape, is $o(L)$. At constant advantage the
 bound is $\Omega_\epsilon(L\log(L/D))$. Adaptive order is allowed.
-Use the result below when the counts are unconstrained. The
+For the quadratic family, the bound below applies when the
+counts are unconstrained. The
 [Cauchy form bound](profiles/cauchy.md) removes the count condition
 for a separate model in which each probe returns a large field element.
 
@@ -19,7 +36,7 @@ for a separate model in which each probe returns a large field element.
 
 Let L count lessons, including the final singleton. A probe returns one whole support at a specified position of the reference order. Give the algorithm a clock and at most $2^S$ states per step. A state may choose any address and the transition may be an arbitrary function of the returned support. Randomness gives a distribution of such layered programs. Count worst-case probes T. The output is a lesson index. Any invalid answer counts as a failure.
 
-There is a sequence of fixed templates of length L tending to infinity with the following property. For each fixed $\epsilon>0$, $1\le S=o(L)$, average success at least $2/3+\epsilon$ on the template's uniform input requires
+For the quadratic construction there is a sequence of fixed templates of length L tending to infinity with the following property. For each fixed $\epsilon>0$, $1\le S=o(L)$, average success at least $2/3+\epsilon$ on the template's uniform input requires
 
 $$
 T = \Omega_\epsilon\left(L\sqrt{\frac{\log(L/S)}{\log\log(L/S)}}\right).
@@ -97,9 +114,13 @@ Run from this directory with Python 3.10+ and assertions enabled.
 ~~~sh
 python3 -B check_reads.py
 python3 -B check_partition.py
+(cd cubic && python3 -B check_cubic.py)
 ~~~
 
 [Recorded output](results.txt) covers all assignments to four small templates. The first script calls the repository Recording validator. It uses only exact-cover propagation on the physical ports for the three switch cases and the no-switch case. It fails on an unresolved case. It checks every blocked index against the unique cover and compares the varying supports across words. The second script checks the disjoint decomposition and prediction identity on an adaptive example and enumerates a small matrix distribution by exact convolution.
+
+The [cubic checks](cubic/results.txt) include the two-tree estimate
+on a small example and a physical M2 test for a cubic monomial.
 
 ## AI disclosure and verification
 

@@ -137,6 +137,11 @@ test the algebra, outside the asymptotic probability guarantee.
 
 ## 3. Adaptive reads just above one half
 
+The argument here uses quadratic forms. Substituting
+[cubics and the two-tree estimate](../reads/cubic/README.md#5-safe-deletion)
+strengthens the factor over a scan to
+$\log(L/B)/\log\log(L/B)$ on a separate sequence of templates.
+
 For **each fixed** $0<\epsilon<1/2$ there is a sequence of unique-repair
 templates in the [adaptive read model](../reads/README.md) such that
 average success at least $1/2+\epsilon$ requires

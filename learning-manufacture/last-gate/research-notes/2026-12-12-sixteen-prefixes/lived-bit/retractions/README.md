@@ -28,6 +28,12 @@ $\epsilon>0$, a family on which success $1/2+\epsilon$ in linear reads
 requires a quadratic sum of retained information. See the [literature
 comparison](advantage/comparison.md) for scope and related work.
 
+For unrestricted randomized reads, the [cubic construction](reads/cubic/README.md)
+gives a lower bound of order $L\log(L/S)/\log\log(L/S)$ for
+$1\le S=o(L)$ bits of space at fixed positive advantage. There is
+also a polynomial-time uniform Boolean problem with the same order
+of lower bound in the bit-probe model.
+
 The [query-count analysis](reads/profiles/README.md) gives a logarithmic
 factor over a scan when the combined budget for state information and
 query-count entropy is polynomially sublinear. For a separate
