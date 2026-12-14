@@ -78,9 +78,23 @@ directly and applies the assumed subcube bound on larger intersections.
 The theorem `Quartic.two_tree_character` gives (2) with the signed
 difference (1) and the exact exceptional term 3 / choose(n,b).
 
+## From quartic rank to the box estimate
+
+[ProbePolar](../ProbePolar.lean) applies the finite difference product
+rule to a coordinate times an ordered cubic. Four differences yield
+four groups of six assignments. No division by a factorial is involved.
+
+[QuarticRank](../QuarticRank.lean) proves `Quartic.two_tree_of_rank`,
+following [forms.md](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/forms.md).
+Set h = 4k and assume 2b ≤ h. For each nonexceptional tuple the two
+directions have nonempty, unequal supports of size at most 2b each.
+Among 2h + 4b free positions, two disjoint h-sets can be selected outside
+both supports. Assuming rank at least 2k on every such pair of blocks,
+rank-nullity gives bias at most p⁻ᵏ, where p is the field cardinality.
+
 ## Remaining work
 
-For the quartic result the mixed-difference bias bound is a hypothesis.
+For the quartic rank theorem, simultaneous mixed rank is a hypothesis.
 Its verification for the explicit family, the asymptotic parameter
 estimates and the reductions to randomized branching programs and safe
 deletion remain open here. The cubic result likewise assumes simultaneous
