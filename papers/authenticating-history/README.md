@@ -2,40 +2,51 @@
 
 **Nicolas Breuillaud** · Research note for review · 14 December 2026
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Finite checks](finite.py) · [Recorded output](results.txt)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Group checks](finite.py) · [Binary checks](binary.py)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
-## Main distinction
+## Reading guide
 
-A private orientation determines which member of each lesson pair comes first. The order of the pair blocks can independently encode a uniform mask. In the private schedule variant, permuting 58 existing blocks suffices for any prime order of 257 bits. That option preserves the 128 groups and the uniform distribution of the orientation word for a 256-bit key. These counts describe entropy and encoding capacity. They do not measure resistance to any concrete algorithm.
+Both records require a private recorder that measures the accepted sequence and fixes exactly one record for an independently identified event. Both hide the designated key perfectly under the specified sampling and disclosure rules. The holder keeps correlated private information beyond the key.
 
-The designated key has perfect secrecy against the views in Sections 3 and 4. A holder keeps the full correlated witness. A public verifier could never distinguish the holder from someone sampling an independent key if the prover had only the perfectly hidden key and public information.
+| Part | What it establishes | What it assumes |
+| --- | --- | --- |
+| Sections 2–8 | Binding, interactive verification of facts and resistance to later impersonation | Honest setup and classical discrete logarithm hardness |
+| Sections 9–13 | Binary openings, live audits and bounded public approvals | Fresh graph and polynomial-size parity circuits of fixed **total** depth for the adversarial computation |
+| Appendices A–B | Conditional extension with one-time certificates | Any-preimage hardness of an auxiliary function and an issuer protecting every undisclosed seed |
 
-An authentic, private recorder has to bind a single event while it occurs. Verification is interactive. The note treats false statements, finding a compatible history and later impersonation as separate games. The reductions assume classical discrete logarithm hardness and honest setup. They exclude live relays, exposure of private order, secret-dependent side information and record substitution. They give no proof of a physical device or a person's identity. The new reductions have not been formalised in Lean.
+The private schedule in the group construction can encode a 257-bit prime-order mask by permuting 58 existing blocks. The binary construction has a separate schedule. At scale $s$ it uses $500s^2$ lesson pairs, $2s$ key bits and $s$ slots. These counts give no numerical security recommendation.
 
-## Contents
+## What the binary result says
 
-- [main.pdf](main.pdf) contains the eight-page paper, including proofs, limitations and source links. Its LaTeX source is [main.tex](main.tex).
-- [flow.pdf](flow.pdf) is the diagram included on the first page. Its editable source is [flow.py](flow.py).
-- [finite.py](finite.py) enumerates distributions in the additive group of order five, where there is no cryptographic hardness.
-- [results.txt](results.txt) contains the expected output.
+Right multiplication reduces parity of paths on any ordered directed acyclic graph to a uniform graph. Theorem 9 bounds **joint recovery of all coordinates** by low-degree polynomials. Theorem 10 uses the resulting circuit bound to analyse a different opening by the actual holder and a fresh approval by an outsider. Section 13 also treats interactive audits.
 
-## Finite checks
+The depth budget includes preprocessing after observing the event and the composition of earlier interactions. Advice is independent of the fresh instance. A sequential machine can solve the binary equations in polynomial time. Proposition 11 explains why a public filter on the original two candidates cannot fix this limitation.
 
-Use Python 3.10 or later with the standard library. Run from `papers/authenticating-history/` with assertions enabled.
+The appendix uses an additional table of preimage receipts in the spirit of Lamport signatures. One slot authorises at most one distinct word. Reusing it for two words leaks key coordinates. The proposed local function has no proven general one-wayness here. Section B.2 asks how to obtain equal output laws from two representations while keeping witness conversion hard.
+
+None of these results authenticates the physical capture path. The note excludes live relays, exposure of private order, secret-dependent side information and record substitution. The new proofs have not been formalised in Lean.
+
+## Reproduce the checks
+
+Use Python 3.10 or later with the standard library and assertions enabled. Run from `papers/authenticating-history/`.
 
 ~~~sh
-python3 -I -B finite.py | diff -u results.txt -
+python3 -I -B finite.py > actual-group.txt
+diff -u results.txt actual-group.txt
+python3 -I -B binary.py > actual-binary.txt
+diff -u binary-results.txt actual-binary.txt
 ~~~
 
-The fixed schedule check examines all 1,048,576 orientation words. It accepts 655,360 legal words and checks identical key counts separately for each of 208,640 public records. The private schedule check constructs and decodes each of 5,120 histories, compares all four possible key values on each of 560 records and verifies equality even when the normalised word is known. It also checks the factorial inequalities and selected boundary ranks for the 58-block encoding.
+- [finite.py](finite.py) reproduces [results.txt](results.txt). It checks 208,640 fixed-schedule records, 560 private-schedule records and 3,125 challenge rules. A negative control detects the bias from reducing three uniform bits modulo five.
+- [binary.py](binary.py) reproduces [binary-results.txt](binary-results.txt). It exhausts the 4,096 pairs of four-vertex matrices, checks all 1,024 ordered graphs on five vertices and computes a finite dimension bound by counting subsets. Three synthetic sequences exercise the actual block encoding. The appendix checks include 131,072 projected histories, a reuse control and an exact distribution test with a many-to-one map.
 
-A separate audit example compares the full distributions for all 3,125 deterministic rules mapping the first message to a challenge. A negative control exhibits total variation distance 1/4 when a three-bit draw is reduced modulo five. These are arithmetic checks on small examples. The general claims depend on the proofs and assumptions in the text.
+These tests illustrate the algebra and distributions. They do not prove asymptotic hardness. [main.tex](main.tex) includes the new [binary.tex](binary.tex), which contains Sections 9–13 and both appendices. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
 
 ## Typesetting
 
-Use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
+Keep `binary.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
 
 ~~~sh
 export SOURCE_DATE_EPOCH=1797206400 FORCE_SOURCE_DATE=1
@@ -43,7 +54,7 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ~~~
 
-The five-slot example adapts [the PR 83 manuscript](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da1851e85214354e7c8f21ecc4e1fa5a7e0be351/papers/local-generators-growing-degree/main.pdf) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The note groups the linear slot classes and adds two explicit order encodings, a commitment and a selective verification protocol.
+The five-slot example adapts [the PR 83 manuscript](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da1851e85214354e7c8f21ecc4e1fa5a7e0be351/papers/local-generators-growing-degree/main.pdf) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The note groups the linear slot classes and adds two explicit order encodings, a commitment and a selective verification protocol. The new path argument uses five-coordinate permutations and a separate random graph.
 
 ## AI assistance
 

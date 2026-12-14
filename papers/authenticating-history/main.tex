@@ -8,7 +8,7 @@
 \usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
 \newcommand{\paperauthor}{Nicolas Breuillaud}
 \author{\paperauthor}
-\hypersetup{pdfauthor={\paperauthor},pdftitle={Authenticating a history while hiding its key},pdfsubject={A conditional construction for the Sealed Lived Key using a live record}}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={Authenticating a history while hiding its key},pdfsubject={Perfect secrecy, computational binding and bounded-depth verification}}
 \definecolor{ink}{HTML}{142E46}
 \definecolor{sea}{HTML}{006862}
 \definecolor{pale}{HTML}{ECF6F4}
@@ -85,11 +85,11 @@
 \newcommand{\oka}{https://berry.win.tue.nl/CryptographicProtocols/LectureNotes.pdf}
 
 {\sffamily\bfseries\fontsize{21}{25}\selectfont Authenticating a history while hiding its key\par}
-{\large\color{sea}A conditional construction for the Sealed Lived Key in Kernel R\par}
+{\large\color{sea}Perfect secrecy, computational binding and security against shallow circuits\par}
 {\large\sffamily\paperauthor\par}
 \vspace{4pt}
 
-\textbf{Abstract.} Can a public terminal state hide a key perfectly and still support an audit of the actual order of lessons? We add one group element to the terminal record of a grouped Tri-Sum-And learner. The key and the randomness of a perfectly hiding commitment occupy separate coordinates of the private order. A trusted recorder fixes the record during the run. The holder can later prove possession or establish selected facts about the order. The public view gives exactly zero information about the key, even over adaptive audits. Resistance to alternative openings, false answers and later impersonation relies on classical discrete logarithm hardness. We separate each guarantee from the trust placed in capture.
+\textbf{Abstract.} Can a public terminal state hide a key perfectly and still support an audit of the actual order of lessons? We give two records for the same grouped learner. A group commitment supports interactive audits under classical discrete logarithm hardness. A binary record supports audits and a bounded number of public approvals. For the latter, we prove unconditional bounds against fixed-depth circuits with parity by reducing falsification to simultaneous recovery of path parities. The same binary equations are easy to solve in polynomial time. Both constructions require authentic capture and keep the designated key uniform under the stated observations.
 
 \section{What has to be authenticated?}
 In the \href{\slknote}{Sealed Lived Key} proposal, the owner retains the order of lessons. The public reads a terminal state. An admissible history leading to this state proves compatibility. A claim about the event that actually happened needs a rule selecting that event, as in the repository's \href{\auditnote}{history audit}.
@@ -98,7 +98,7 @@ In the \href{\slknote}{Sealed Lived Key} proposal, the owner retains the order o
 \includegraphics[width=\linewidth]{flow.pdf}
 \end{center}
 
-\summarybox{Main result.}{For the canonical pair histories defined below, under honest private sampling and an authentic record of the measured event, the following properties coexist.
+\summarybox{The group record, Sections 2--8.}{With honest private sampling and an authentic record of the measured event, the following properties coexist.
 \begin{enumerate}
 \item The key remains uniform given the entire permitted public view, with no bound on the observer's computation.
 \item Even a holder who knows the full history cannot efficiently open the fixed record to a different history or convince an honest verifier of an allowed false fact, under the discrete logarithm assumption.
@@ -107,7 +107,7 @@ In the \href{\slknote}{Sealed Lived Key} proposal, the owner retains the order o
 
 \term{The boundary} The public learns the terminal state and any authorised answers. Perfect secrecy applies to the designated key. A public disclosure of the full order would reveal it. The authenticated object is one measured sequence of discrete lessons, with a prescribed set of allowed schedules. Neither the identity of a person nor a continuous physical trajectory follows from this model.
 
-\term{Status} This is a research proposal with reductions and finite checks. The cryptographic ingredients are standard. The composition with order coordinates, the observation model and the transfer to Kernel R are the subjects of the note. There is no claim of deployment readiness or priority.
+\term{The binary record, Sections 9--13} The second construction uses a fresh random graph per event. Its bound applies to the whole circuit after publication, including preprocessing. Appendix~A studies additional certificates under an explicit inversion hypothesis. These are research proposals for review. We make no priority or deployment claim.
 
 \clearpage
 \section{Two kinds of private randomness in one history}
@@ -158,7 +158,7 @@ This is a \href{\bproofs}{Pedersen vector commitment}. We encode each bit of $W$
 \]
 The verifier fixes the intended event and parameters independently of the claimant. Use an ideal register with authentic reads and no replacement. An implementation may require independent measurements, signatures and an external rule preventing two different records for the same event. A signature on a claimant's unobserved account authenticates only the submission. A timestamp alone cannot establish how the data were produced.
 
-The record may include public metadata generated solely from its public fields and independent coins. The proof excludes partial accumulator values, private lesson order, secret-dependent timing and unmodelled device observations. The holder privately retains the order or its equivalent witness. Subsequent public evidence here consists only of the interactions in Section~4.
+The record may include public metadata generated solely from its public fields and independent coins. The proof excludes partial accumulator values, private lesson order, secret-dependent timing and unmodelled device observations. The holder privately retains the order or its equivalent witness. For this group record, subsequent public evidence consists only of the interactions in Section~4.
 
 \subsection{What perfect secrecy says}
 \summarybox{Lemma 1.}{For any fixed permitted setup, $C$ is uniform even conditional on $(K,W)$, and
@@ -293,7 +293,7 @@ If a party can select the alleged record after the event, it can also register a
 One implementation model uses a recorder that validates the sequence as it arrives, keeps intermediate state private and commits the terminal output and $C$ under a non-reusable event identifier. A different model would treat a sealed, read-only terminal object itself as the register. Either route needs an independent justification of write integrity, measurement and record identity. The repository's \href{\leanroot/NativeInterface.lean}{discrete interface} is relevant to admissibility. It supplies no general physical origin guarantee. See also \href{https://www.rfc-editor.org/rfc/rfc9334.html}{RFC~9334} on evidence, trusted collection and freshness.
 
 \clearpage
-\section{Checks, scope and references}
+\section{Checks and sources for the group record}
 \subsection{Finite arithmetic}
 The accompanying \texttt{finite.py} uses the additive group of order five, where discrete logarithms have no hardness. It checks the identities that should hold without any computational assumption.
 
@@ -324,6 +324,8 @@ Pairs with unequal counts across key values & 0 & 0\\
 \item B.~Schoenmakers. \href{\oka}{Cryptographic Protocols}, version 1.11, Sections~3.2 and~4.6. Pedersen commitments and Okamoto identification. See also U.~Feige and A.~Shamir, \href{https://people.csail.mit.edu/rivest/voting/papers/FeigeShamir-WitnessHidingAndWitnessIndistinguishableProtocols.pdf}{Witness Indistinguishable and Witness Hiding Protocols}.
 \item H.~Birkholz et al. \href{https://www.rfc-editor.org/rfc/rfc9334.html}{RFC~9334}, Sections~3, 4 and 10. P.~Shor. \href{https://archive.dimacs.rutgers.edu/TechnicalReports/abstracts/1994.sav/94-37.html}{Algorithms for Quantum Computation, Discrete Log and Factoring}. The binding and identification reductions here are classical.
 \end{enumerate}
+
+\input{binary.tex}
 
 \subsection*{AI assistance}
 The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
