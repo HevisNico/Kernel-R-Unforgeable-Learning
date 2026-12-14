@@ -1,7 +1,7 @@
 # Local generators for growing degree
 
 Partial Lean companion to [the manuscript](../../../papers/local-generators-growing-degree/main.tex)
-in PR #83. The namespace is `GrowingDegree`. All results below are finite.
+in PR #83. The namespace is `GrowingDegree`. The first group of results is finite.
 The asymptotic host theorems A, B and C remain open.
 
 ## Shared comparison and transfer
@@ -76,8 +76,8 @@ compares a fixed fibre with the uniform word by averaging over all targets.
 
 ## Remaining work
 
-The external correlation estimate and logarithmic-depth construction for
-XOR of majorities are inputs. Further work includes composing the local
+The original reduction takes the correlation estimate and depth bound for
+XOR of majorities as inputs. See below for the discharge of these inputs. Further work includes composing the local
 samplers on complete incidence balls, random-host collision and expansion
 bounds, explicit hosts and direct access, the regular completion of the
 chains and its conditional analysis, the random circuit approximants,
@@ -124,3 +124,46 @@ at degree ⌊n^η⌋ and threshold exp(−n^γ), conditional on
 
 The global construction of the routing data and its Poisson comparison
 are still needed. The deterministic construction in §7 is separate.
+
+## Discharging correlation in characteristic two
+
+[TriSumCorrelation](../TriSumCorrelation.lean) proves `correlation_proved`
+and plugs it into `random_of_routes`. The latter has a single remaining
+mathematical input beyond the range of η, namely `Routing η`.
+
+The argument follows the [interpolation proof of Theorem 1](https://arxiv.org/abs/2609.28839)
+in characteristic two, specialised to the parameters of #83.
+
+- [MajorityWindow](../MajorityWindow.lean) proves a central binomial bound
+  by induction. At most half the subsets in the bottom half of the cube
+  have size above m−2d for m ≥ 32d².
+- [MajorityShapes](../MajorityShapes.lean) counts retained monomials with
+  majority tags. [MajorityWeight](../MajorityWeight.lean) uses a nonnegative
+  shifted weight. A change from retained to discarded saves 2d+1 against
+  the degree allowance.
+- [MajorityBlock](../MajorityBlock.lean) interpolates overflowing
+  monomials via the complementary coordinates. [MajorityMultiply](../MajorityMultiply.lean)
+  propagates the weight guarantee through an arbitrary Boolean polynomial.
+- [MajoritySpan](../MajoritySpan.lean) removes a tag on the agreement set,
+  proves termination by weight, constructs point indicators and bounds
+  the dimension. [MajorityCorrelation](../MajorityCorrelation.lean) applies
+  the result to the polynomial and its complement.
+
+The final bound is 2⁻ᵈ for d disjoint blocks of 64d²+1 bits, for d ≥ 2.
+
+## Depth of the exact Boolean function
+
+[TriSumFormula](../TriSumFormula.lean) gives an AND/negation formula for
+the same function used in the correlation estimate. Its binary AND depth
+is at most 32⌊log₂ d⌋+140 for d ≥ 1. In particular, the construction
+works with repeated occurrences of a coordinate and arbitrary negations.
+
+[MajorityVote](../MajorityVote.lean) uses a probabilistic existence proof.
+Start with a random input bit. At each step take a majority of three
+independently sampled formulas. [MajorityDepth](../MajorityDepth.lean)
+bounds the error recurrence. If the width is at most 2ᴸ, then after
+4L+1 steps the error is at most 1/6 on every fixed input. L additional
+steps make the sum of errors over the entire input cube less than one.
+Some formula therefore agrees everywhere. A balanced XOR combines blocks.
+This existence argument concerns the test function used to analyse a
+host. It does not construct an explicit host.
