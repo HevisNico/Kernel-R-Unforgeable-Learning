@@ -18,6 +18,10 @@ Theorem 1 states the bound on page 1. Lemma 3 on pages 4–5 controls two adapti
 
 The [companion review](priority.tex) compares earlier results by query alphabet, permissible read schedules and error guarantee. The [search log](priority-searches.csv) records 150 search expressions in 57 groups. The assessment concerns the branching-program theorem and does not establish priority.
 
+## Arithmetic supplement
+
+The [supplement on simultaneous translations](arithmetic/README.md) studies one output bit of field inversion, the power map $x\mapsto x^{31}$ and quadratic residuosity modulo a public prime. The [supplementary PDF](arithmetic/arithmetic.pdf) gives the proofs. The [finite checks](arithmetic/check_arithmetic.py) use the Python standard library. The original paper and priority review retain their original scope.
+
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.
