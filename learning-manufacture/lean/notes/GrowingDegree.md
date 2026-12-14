@@ -315,3 +315,28 @@ simulation or a claim about the runtime of the Lean evaluator.
 returns the slot of `Cover.host` on all valid inputs, with cost at most
 d(⌊log₂ n⌋+2)² for a constant d. Summing over the 10n positions gives
 the polynomial listing bound in `theorem_A`.
+
+## Theorem B on explicit hosts
+
+[TripleDistance](../TripleDistance.lean) orients rows using distances with
+one row deleted. [TriplePacket](../TriplePacket.lean) and
+[TripleFibre](../TripleFibre.lean) put the prescribed product at the root
+and split inverse words in cyclic order. [TriplePlan](../TriplePlan.lean)
+and [TriplePermutation](../TriplePermutation.lean) give a bijection for
+each fixed word input. [TripleProjection](../TripleProjection.lean)
+proves that the other indicators have degree at most one.
+[TripleHybrid](../TripleHybrid.lean) proves the finite bound m·2⁻ᵈ
+assuming two private positions in some row of each nonempty subset of
+the exceptions. [TripleGirth](../TripleGirth.lean) supplies this condition
+for every single pin under a uniform local tree assumption.
+
+[TripleWalk](../TripleWalk.lean) certifies that assumption by lifting
+walks into disjoint cones. [TripleSheets](../TripleSheets.lean) builds
+the regular matching from twelve permutations.
+[TripleDigits](../TripleDigits.lean) and [TripleCover](../TripleCover.lean)
+implement them on matrices congruent to the identity modulo 2 or 3.
+[TripleLengths](../TripleLengths.lean) combines copies of the two systems
+using an explicit modular inverse. [ExplicitTriple](../ExplicitTriple.lean)
+proves `Triple.explicit_B` for all sufficiently large q with n = 3q and
+m = 4q. The construction is executable. A cost bound for this algorithm
+and the random assertion of B are separate obligations.
