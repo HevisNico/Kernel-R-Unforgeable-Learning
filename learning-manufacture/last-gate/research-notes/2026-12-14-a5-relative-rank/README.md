@@ -3,13 +3,16 @@
 Research note for review · 14 December 2026
 
 How much can a decoder learn from a few extra letters? The answer depends on what the decoder
-is allowed to do with them. We study two questions from
+is allowed to do with them. We start with two questions from
 [HOST-MAP, §8](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/last-gate/HOST-MAP.md#L4106-L4124).
 
 - For **formal group identities**, we give a proposed proof of the relative rank bound
-  $(P_{\rm rel})$, determine the order of its error term, and allow arbitrary auxiliary words.
+  $(P_{\mathrm{rel}})$, determine the order of its error term, and allow arbitrary auxiliary words.
 - For **local predictions of an actual random seed**, we prove the raw seed case of Lemma C
   and give bounds for other kinds of shared advice. The full arbitrary advice case remains open.
+
+The [companion note](A5_joint_thresholds.md) studies exact image membership under real
+threshold queries and votes of modular gates. Section E below summarizes its bounds.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -52,7 +55,7 @@ $$
 \operatorname{def}_H(S)\le \frac{s}{2}+\frac{4s}{\log(n/s)}. \tag{1}
 $$
 
-This implies $(P_{\rm rel})$ for each fixed $\delta>0$ by reducing the admissible fraction.
+This implies $(P_{\mathrm{rel}})$ for each fixed $\delta>0$ by reducing the admissible fraction.
 For the empty set and every singleton the defect is zero. For $C\log n\le s\le\varepsilon_* n$
 and a sufficiently large absolute $C$,
 
@@ -129,10 +132,29 @@ transcript budget needs exponentially many terms. This bound counts computations
 this model. The unrestricted circuit question remains open.
 [Proof of D and the decision bound](mixing.md)
 
+## E. Real thresholds and modular votes
+
+The [companion note](A5_joint_thresholds.md) studies the full image of the same regular
+host. Each of the following models allows arbitrary real weights at its threshold gates.
+
+- **Adaptive comparisons.** A binary decision tree testing affine functions of the
+  one-hot letter indicators needs $\Theta(n)$ queries for exact membership. A small
+  linear number of comparisons gives exponentially small distinguishing advantage.
+  This sharpens the linear case of the shared test bound in D.
+- **Modular votes.** For every fixed modulus $p\ge2$, a real threshold of modular
+  gates needs $\exp(\Omega_p(n))$ gates for exact membership. Each gate can choose
+  its own recoding of each letter.
+- **Shared pairs.** At a fixed prime modulus, allow the $s$ modular gates to reuse
+  functions of $E$ distinct pairs of letters. Exactness requires
+  $(1+E/n)\log(2+s)=\Omega_p(n)$. This uses the
+  [quadratic test theorem](../../../../papers/quadratic-tests/README.md).
+
+The last bound allows polynomially many gates when all pairs are available.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
-records $(P_{\rm rel})$ as open beyond the singleton case. Here is how the claims
+records $(P_{\mathrm{rel}})$ as open beyond the singleton case. Here is how the claims
 in this note relate to the earlier arguments.
 
 | Existing result | Question addressed here |
@@ -149,9 +171,10 @@ From the repository root, with Python 3.10 or later and the standard library, ru
 
 ```sh
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_rank.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_joint_thresholds.py
 ```
 
-[The checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
+[The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
 
 | Check | Count |
 | --- | ---: |
@@ -168,5 +191,10 @@ The checks include the [four-row counterexample](https://github.com/HevisNico/Ke
 defect one. Its four rows use only six variables, violating the expansion needed at that
 scale. The tests exercise deterministic steps of the proofs. They give no finite-size
 threshold for the asymptotic statements.
+
+[The threshold checker](check_joint_thresholds.py) tests the joint expansion,
+the change of basis and the restrictions with shared supports. The
+[companion note, Section 10](A5_joint_thresholds.md#10-finite-checks-and-dependencies)
+lists the checks and their counts.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
