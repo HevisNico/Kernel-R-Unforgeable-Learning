@@ -113,6 +113,11 @@ def compile_order(n, circuit, seed=87):
                 routes[len(equations)] = (i, index, offset)
             equations.append(((plus[a], minus[b]), (plus[c], d[k])))
 
+    return wire(n, labels, equations, routes, unit, d, seed)
+
+
+def wire(n, labels, equations, routes, unit, d, seed):
+    """Realize positive copies and optional input rotations on physical ports."""
     # A writer pair realizes equality of two sums. The common value
     # stays on the owner and never creates a new blocked target.
     owners, blocked = [], []

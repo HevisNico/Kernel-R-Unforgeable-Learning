@@ -9,12 +9,18 @@ A four-vertex path shows that degree one can fail for every target.**
 Even when given a repair and promised that some fixed mask works, finding
 the index of any target admitting an affine rule is NP-hard.
 
-**Without a supplied repair**, even choosing the target has a
-[time–space tradeoff](reads/README.md). On a family with a unique
-repair, a linear number of adaptive support reads requires a quadratic
-sum of retained information over the steps to beat success 2/3 by
-a constant. The [comparison](reads/comparison.md) separates the
-argument from earlier branching-program bounds.
+**Without a supplied repair**, choosing a random endpoint of a conflict
+succeeds with probability at least $1/2$. The [odd-cycle reduction](advantage/README.md)
+places the polynomial-time question near inverse-linear advantage in
+the lesson count $L$. Every fixed $c/L$ advantage is attainable on
+large inputs. An advantage of $\Omega(L^{-1+\delta})$, for any fixed
+$0<\delta<1$, even just on unique repairs, would imply $\mathrm{RP}=\mathrm{NP}$.
+
+The [adaptive read bound](reads/README.md) first treats success above
+$2/3$. The [extension](advantage/extensions.md) gives, for each fixed
+$\epsilon>0$, a family on which success $1/2+\epsilon$ in linear reads
+requires a quadratic sum of retained information. See the [literature
+comparison](advantage/comparison.md) for scope and related work.
 
 ## Try it
 
