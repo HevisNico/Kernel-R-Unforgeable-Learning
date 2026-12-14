@@ -2,7 +2,8 @@
 
 Partial Lean companion to [the manuscript](../../../papers/local-generators-growing-degree/main.tex)
 in PR #83. The namespace is `GrowingDegree`. The first group of results is finite.
-The asymptotic host theorems A, B and C remain open.
+The random assertion of A is proved in [RandomTriSum](../RandomTriSum.lean).
+The explicit family for A and the full statements B and C remain open.
 
 ## Shared comparison and transfer
 
@@ -76,8 +77,7 @@ compares a fixed fibre with the uniform word by averaging over all targets.
 
 ## Remaining work
 
-For A, the remaining hypotheses of the random and deterministic
-bounds are detailed below. For B and C, further work includes group
+For A, the random assertion is proved by the finite argument below. For B and C, further work includes group
 samplers on complete balls, random regular hosts, explicit constructions,
 regular completion of the chains, its conditional analysis, the circuit
 approximants and the final parameter choices.
@@ -190,8 +190,8 @@ given a family of plans satisfying both of the following estimates.
    n times the cubic recurrence at height ⌊log₂ n / 512⌋ − 1 and
    requested depth 32⌊log₂ d⌋ + 140, where d = ⌊n^η⌋.
 
-Constructing these plans from host exploration, controlling collisions
-and proving the branching-process comparison remain open.
+The proof below uses a direct estimate on the total error budget, allowing
+a constant factor in the polynomial loss. It bypasses the Poisson coupling.
 
 ## Deterministic bound for A
 
@@ -237,3 +237,27 @@ condition as soon as its range includes two rows.
 [RowDistance](../RowDistance.lean) defines the deleted-row test for a
 collision. Passing it gives a unique parent, increasing levels and
 uniqueness of the incoming row of each child.
+
+## Closing the random assertion of A
+
+[FreshRow](../FreshRow.lean) resamples one row independently. The ball
+after deletion of that row remains unchanged. [BallSize](../BallSize.lean)
+bounds the expected number of variables by 5 · 64ʳ at row depth r.
+[BallCollisions](../BallCollisions.lean) combines the two-slot estimate
+after deletion with a cutoff on the original ball. [PinGeometry](../PinGeometry.lean)
+controls all pins at once using the number of ordered pairs of nearby rows.
+[GeometryLimit](../GeometryLimit.lean) proves that the probability of
+exceeding either exceptional budget tends to zero.
+
+[BallRoles](../BallRoles.lean) and [BuildPlan](../BuildPlan.lean) construct
+the plan from the host. [BranchSupport](../BranchSupport.lean) gives disjoint
+supports below siblings. [RouteWitness](../RouteWitness.lean) converts a
+failed request into a witness. [RowCoins](../RowCoins.lean) exchanges
+reserved coins with independent row marks by an involution.
+[HostRouting](../HostRouting.lean) bounds the mean total error by
+12n³ times the recurrence.
+
+In [RandomTriSum](../RandomTriSum.lean), `random_A` and `random_exponents`
+have no routing, correlation, geometry or distributional hypotheses.
+For η = 10⁻⁹ and γ = η/2 the probability of a violation tends to zero.
+The test and the pin are both quantified inside the host event.
