@@ -28,6 +28,10 @@ The appendix uses an additional table of preimage receipts in the spirit of Lamp
 
 None of these results authenticates the physical capture path. The note excludes live relays, exposure of private order, secret-dependent side information and record substitution. The new proofs have not been formalised in Lean.
 
+## Switching the pin
+
+Two [research notes and their checks](switching/README.md) examine the question in Appendix B.2 without changing either enrolment in the manuscript. The [first note](switching/quadratic-switch.md) relates switching on square hosts to inverting arbitrary binary quadratic permutations. The [second](switching/cycle-inversion.md) gives a polynomial-time inverse when the quadratic part is a full cycle in some input and output bases. The general inversion problem remains open.
+
 ## Reproduce the checks
 
 Use Python 3.10 or later with the standard library and assertions enabled. Run from `papers/authenticating-history/`.
