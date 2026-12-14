@@ -184,6 +184,8 @@ These tests take polynomial time for each fixed $d$. With $v$ writers there are 
 
 The remaining domain is nonempty. Take the reference $\{1,2\},\{0,1\},\{0,2\},\{1\},\{2\},\{0\}$. Without the last lesson, the two middle pairs can each write with the complementary singleton. After both splits, every blocked lesson occurs in at least one of the two lifted covers. This includes the control for the original pair $\{1,2\}$, which is displaced in both. Consequently no sound negative unit can exclude any blocked lesson and both starts work in every conflict. Both tests fail for **all** $d$. Either member of a conflict is safe in this example. In general it is enough to preserve a single repair, a weaker requirement than certifying an exclusion from all repairs.
 
+The [follow-up on the remaining recordings](../residual/README.md) gives a family with a unique repair where both tests still fail. It also gives a polynomial rule that can choose a safe deletion on that family by comparing linear forms at a port.
+
 ## 9. Reproduce and inspect the boundary
 
 From this directory in a repository checkout with Python 3.10 or later, run
