@@ -72,6 +72,19 @@ force unpredictable visits in a separate construction where every
 stage contributes to the final parity. The accuracy condition in
 that result is on intermediate answers.
 
+**Only the final answer.** For the same [running parity](final/running.md),
+the reference computation uses $(5/18+o(1))n$ probes. The sharp cost
+at fixed advantage under sublinear sensitivity of the read set is
+$(25/36+o(1))n$ in the original coordinates. A separate
+[labelled address construction](final/README.md) has optimal costs
+$(2+o(1))K$ without the stability condition and $(1+o(1))N$ with it,
+where $N\sim K^2$ in the square case. There stability means that the
+expected change in read-set membership under resampling one trit
+tends to zero, with optimal coupling allowed. The larger lower bound
+holds even for programs probing the new coordinates directly after
+a bounded local bijection. The ternary version transfers to safe
+deletion.
+
 **Large alphabet.** For an explicit Boolean predicate of a Cauchy
 quadratic form over a prime field of size $p\ge n^2$, the
 [leading logarithmic term](cauchy.md) holds for randomized adaptive
@@ -267,6 +280,7 @@ python3 -B check_local.py
 python3 -B check_coordinates.py
 python3 -B check_modulus.py
 python3 -B check_stages.py
+(cd final && python3 -B check_final.py)
 ~~~
 
 The tests enumerate small trit inputs, lists and colourings, verify
@@ -281,7 +295,10 @@ quadratic phases on the resulting restrictions. See the
 test residue counts, essential variables and conditional coverage
 on [finite examples](modulus.txt). The [stage checks](check_stages.py)
 cover parity certificates, address tests, conditional sampling and
-checkpoint guesses. See the [stage output](stages.txt). These checks
+checkpoint guesses. See the [stage output](stages.txt). The
+[final-answer checks](final/check_final.py) also test the labelled
+address circuit and its M2 translation on a three-trit restriction.
+See the [recorded results](final/results.txt). These checks
 do not prove the asymptotic bounds. See the [literature comparison](cauchy.md) for
 the scope of the claims.
 

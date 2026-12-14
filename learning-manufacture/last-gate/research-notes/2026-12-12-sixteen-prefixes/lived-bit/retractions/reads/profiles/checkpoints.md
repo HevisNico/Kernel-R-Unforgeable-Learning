@@ -272,9 +272,10 @@ The proof allows errors at different checkpoints on different words.
 An algorithm for the final bit alone need not meet this intermediate
 accuracy condition. Indeed the final parity is easy to compute by
 reading whole tables in a fixed order and retaining the selected
-values. The result is a limitation of a particular route through
-simulation of intermediate answers. It gives no lower bound for
-arbitrary programs computing only the final answer.
+values. The argument here only constrains the simulation of
+intermediate answers. A [separate proof for the final bit](final/running.md)
+determines the leading probe cost for algorithms with sublinear
+read-set sensitivity in the original coordinates.
 
 The [staged comparison](stages.md#7-scope-and-previous-work) discusses
 related local sampling arguments. The estimates here use suffix
