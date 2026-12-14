@@ -72,6 +72,12 @@ $$
 early exit, the guarantee is $\min(1,1/2+c/L)$. Increasing $k$ with $L$
 would require a new running-time analysis or a different algorithm.
 
+Can we replace enumeration by an algorithm with a fixed polynomial
+degree independent of $k$? The [defect decision problem](parameter.md)
+is W[1]-complete. Under ETH it has no $f(k)L^{o(k/\log k)}$ algorithm.
+This restricts the search for a repair with few defects. It leaves open
+strategies that work directly with the set of safe targets.
+
 ## 2. A cycle that accounts for every possible answer
 
 Use an odd number $p=2h+1\ge3$ of predicates $F_i$, indexed modulo $p$.
