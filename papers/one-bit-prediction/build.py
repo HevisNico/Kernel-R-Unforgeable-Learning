@@ -122,6 +122,8 @@ def stationery(section, headings, plot):
 def build(stem, directory):
     title, section, headings = HEADINGS[stem]
     src = typeset(stem, directory)
+    if not src.metadata or not src.metadata.author:
+        raise ValueError(f'Missing author in {stem}.tex')
     if len(headings) != len(src.pages):
         raise ValueError(f'Update the page references and running heads for {stem}.')
     background = stationery(section, headings, plot=(stem == 'survey'))
@@ -131,7 +133,7 @@ def build(stem, directory):
         page.merge_page(background.pages[i], over=False)
         writer.add_outline_item(headings[i], i)
     writer.add_metadata({'/Title': title, '/Subject': 'Kernel R | Tri-Sum-And',
-                         '/Author': 'Research draft prepared with ChatGPT',
+                         '/Author': src.metadata.author,
                          '/Creator': 'pdfLaTeX, ReportLab and pypdf'})
     out = directory / f'{stem}-final.pdf'
     with out.open('wb') as stream:

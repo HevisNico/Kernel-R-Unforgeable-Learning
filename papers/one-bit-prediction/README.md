@@ -1,6 +1,6 @@
 # One-bit prediction in Tri-Sum-And
 
-**Research draft for independent review** · 14 December 2026
+**Nicolas Breuillaud** · Research draft for independent review · 14 December 2026
 
 [Manuscript · 14 pages](main.pdf) · [Literature review · 5 pages](survey.pdf) · [Finite checks](finite.py) · [Recorded results](results.txt)
 
@@ -46,7 +46,7 @@ The [manuscript](main.pdf) also asks how many seed bits can be fixed while keepi
 - The matching exponent for the unconditional bias on page 6 uses [Theorem D on the first biased support](../sharp-parity-bias/main.tex). The independent upper bound does not require that theorem.
 - The [growing-degree result at $m=2n$](../local-generators-growing-degree/README.md) allows one fixed seed bit. The question for arbitrary growing-degree polynomials at superlinear lengths remains open.
 
-The arguments are informal and have not been formalised in Lean. The finite checks cover examples and identities. The asymptotic claims need independent review, and priority has not been established. Page 14 credits the arguments adapted from Nicolas Breuillaud under [CC BY 4.0](../../LICENSE-docs.md). This draft was prepared with ChatGPT.
+The arguments are informal and have not been formalised in Lean. The finite checks cover examples and identities. The asymptotic claims need independent review, and priority has not been established. Page 14 credits the arguments adapted from Nicolas Breuillaud under [CC BY 4.0](../../LICENSE-docs.md).
 
 ## Reproduction
 
@@ -67,3 +67,9 @@ python3 build.py
 ~~~
 
 The checked build used ReportLab 4.4.9 and pypdf 6.21.4. If pagination changes, review the manual page references and the list of running heads.
+
+## AI assistance
+
+Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+The [repository statement](../../RESEARCH.md#credits) applies to the project as a whole.
