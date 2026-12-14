@@ -2,7 +2,7 @@
 
 [![Lean proofs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml)
 
-**[Research guide](RESEARCH.md)** · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
+**[Research guide](RESEARCH.md)** · [Manuscripts](RESEARCH.md#manuscripts) · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
 
 **How many reads does it take to predict one bit?**
 
@@ -18,7 +18,7 @@ $$
 
 [Paper (PDF)][bp-paper] · [LaTeX and priority review][bp-sources] · [Proof notes][bound] · [Python evaluator][evaluate] · [Finite checks][checks]
 
-The proof is open to independent review and has not been formalised in Lean.
+[Lean proofs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) cover the explicit binary quartic and the estimate for two adaptive decision trees. The [time–space reduction](papers/randomized-boolean-branching-programs/programs.tex) remains a paper proof.
 
 ## Can we omit the only example that changed the weights?
 

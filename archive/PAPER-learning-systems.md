@@ -1,3 +1,7 @@
+> [!NOTE]
+> **Archived manuscript.** This draft covers history recovery, proof complexity and the analog cell model.
+> [Current research guide](../RESEARCH.md#training-histories) · [Proof status](../learning-manufacture/OVERVIEW.md) · [Project credits](../RESEARCH.md#credits)
+
 # Order independence and history recovery in deterministic learning systems: circuit embeddings, proof complexity, and an analog cell model
 
 **Nicolas Breuillaud**
