@@ -167,40 +167,73 @@ This proves the claim. Every failed check outside the affected trees
 costs at least one internal row error by Section 3. Adding the $r$
 exterior errors proves the reverse inequality in (1).
 
-### An unconditional lower bound for affine covers
+### A sharp distance bound for affine covers
 
-Consider a cover exact on valid inputs by sets of solutions to binary
-affine systems on the one-hot bits. On (2), each nonempty piece
-restricts to an affine subspace of the graph. The projection of the
-piece onto $(x_j,y_j)$ cannot have dimension two. Otherwise the
-affine space contains a two-dimensional plane mapping bijectively
-onto those two bits. On that plane the affine function $t_j$ would
-equal their product. The full projection onto $(x,y)$ is injective
-on the graph, so the piece contains at most $2^N$ points. The graph
-has $4^N$ points. Hence at least $2^N$ pieces are needed. Fixing
-$x$ attains this count on the projected problem.
+Fix an integer $0\le R\le N$. Consider a union of solution sets
+of binary affine systems on the one-hot bits. Suppose it contains
+the image and every accepted valid word has distance at most $R$
+from the image. Then the union needs at least
 
-The distance equality gives a version with errors. If the cover
-accepts all image words and accepts only words at distance at most
-$R$ on valid inputs, it needs at least $2^{N-4R}$ pieces. Indeed let
-$d_j$ be the affine dimension of the projection of one nonempty piece
-onto triple $j$. Under the uniform law on the piece that triple is
-uniform on its affine image. Its probability of violating the check
-is at least $(d_j-1)/4$. For dimension three the probability is $1/2$.
-For dimension two at least one of the four points violates the check,
-since the four satisfying points are affinely independent. Smaller
-dimensions give a trivial bound. By (2) the sum of violation
-probabilities is at most $R$, so the dimension of the entire piece is
-at most $\sum_j d_j\le N+4R$. Count the $4^N$ required inputs as before.
+$$
+2^{N-R} \tag{4a}
+$$
 
-This counts accepting transcripts of parity queries, including
-adaptive queries. It also forces at least $N$ binary AND gates in
-any circuit with all affine operations free. Indeed branch on the
-first operand of each AND in topological order. On each branch the
-second operand or zero becomes the result, so every wire remains
-affine and requiring acceptance adds just one equation. With $g$
-AND gates we get at most $2^g$ pieces, even with arbitrary reuse. The distance version
-likewise forces $g\ge N-4R$.
+pieces. This count is optimal on the projected problem (2), including
+at $R=0$.
+
+**Proof.** Each nonempty piece pulls back to an affine space
+$V\subseteq\mathbb F_2^{3N}$ since every indicator is a literal or
+a constant. Let $d$ be the dimension of the projection of $V$ onto
+$(x,y)$. Regard the $2N$ coordinate functions $x_j,y_j$ as affine
+forms on parameters for $V$. Their linear parts span dimension $d$.
+
+Choose an inclusion-maximal set $J$ of indices such that the linear
+parts of all $x_j,y_j$ for $j\in J$ are jointly independent, and
+write $k=|J|$. Modulo their span, each remaining pair contributes
+at most one dimension by maximality. Thus $d\le 2k+(N-k)=N+k$.
+
+**All $k$ selected checks can fail at once.** The projection onto
+the $2k$ selected bits is surjective and admits an affine section
+back into $V$, obtained by lifting a basis and the origin. On that
+section every $t_j$ is affine in the selected bits. Over $\mathbb F_2$
+the product of the selected error indicators is
+
+$$
+\prod_{j\in J}\big(x_j y_j+t_j(x_J,y_J)\big).
+$$
+
+Its multilinear form contains $\prod_{j\in J}x_j y_j$ with coefficient
+one. Choosing even one affine summand gives degree below $2k$ and
+reducing squares cannot raise degree. Summing over the cube modulo
+two therefore gives one, since each lower-degree monomial has even
+weight. In particular there is an assignment making the product one.
+By (2) we must have $k\le R$.
+
+On the exact graph the pair $(x,y)$ determines $t$. Hence $V$
+covers at most $2^d\le 2^{N+R}$ of the $4^N$ required inputs,
+proving (4a). Conversely, on the projected problem, ignore $R$
+checks and fix the first operand of each remaining check. Each
+of the $2^{N-R}$ choices gives an affine piece enforcing those
+remaining checks. The resulting union contains the graph and is
+within the allowed radius. $\square$
+
+### A consequence for general Boolean circuits
+
+The bound counts accepting transcripts of parity queries, including
+adaptive queries. It also forces at least $N-R$ **nonaffine binary
+gates** in any circuit under the same guarantee, even with arbitrary
+affine operations, fan-out and existentially guessed bits for free.
+
+Indeed over $\mathbb F_2$ a binary Boolean function is affine plus
+a multiple of the product of its inputs. At each nonaffine gate
+in topological order, branch on the first input, adding one affine
+equation. The product becomes either zero or the second input, so
+every wire stays affine on each branch. Require output one and
+project away all guessed bits. Each branch still gives an affine
+space or the empty set, since projection preserves affineness.
+With $g$ nonaffine binary gates there are at most $2^g$ pieces.
+Apply (4a). This is a linear gate bound even though the number of
+pieces is exponential.
 
 ### Consequences and controls
 
@@ -428,9 +461,11 @@ constructor from [the neighbouring script](check_semantic_proofs.py).
   alone to pay for every affected marker. The reset argument covers
   all of them. The cycle tests the combinatorial charge assuming
   (3), without modelling the random host law.
-- It enumerates the 172 nonempty affine subspaces inside two AND
-  graphs. The largest has four points. For the distance bound the
-  script checks all 51 nonempty affine sets in a single triple.
+- It enumerates all 26,387 nonempty affine subspaces on two triples,
+  including the 172 inside the graph. The maximum numbers of graph
+  points covered at radii zero, one and two are 4, 8 and 16. It
+  checks the odd count of simultaneous errors for all 2,098,184
+  affine output lists on one to three independent input pairs.
 - The script computes the graph transform, the 256 entries of the
   Gram matrix for the two branches of (7) together, and 1,168 output
   amplitudes for one to three successive conversions. It checks inner

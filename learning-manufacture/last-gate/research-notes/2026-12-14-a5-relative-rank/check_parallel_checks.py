@@ -125,37 +125,61 @@ def check_boundary():
 
 
 def check_graph():
-    # Check every affine subspace contained in two AND graphs by growing
-    # affine spans inside the set of sixteen graph points.
-    graph = set()
-    for x, y in product(range(4), repeat=2):
-        graph.add((x << 4) | (y << 2) | (x & y))
-    spaces = {frozenset([x]) for x in graph}
+    # Generate every affine space on two triples by adding one translate
+    # at a time. Pack the two x, two y, and two t bits into six bits.
+    cube = set(range(64))
+    spaces = {frozenset([x]) for x in cube}
     frontier = spaces.copy()
     while frontier:
         space = frontier.pop()
         origin = min(space)
-        for v in graph - space:
-            larger = space | {x ^ origin ^ v for x in space}
-            if larger <= graph and larger not in spaces:
+        visited = set(space)
+        for v in range(64):
+            if v in visited:
+                continue
+            translate = {x ^ origin ^ v for x in space}
+            visited.update(translate)
+            larger = space | translate
+            if larger not in spaces:
                 spaces.add(larger)
                 frontier.add(larger)
-    assert max(map(len, spaces)) == 4
-    assert all(len({v >> 2 for v in space}) == len(space) for space in spaces)
-    # Violation probability on every nonempty affine set in a single triple.
-    cube = set(range(8))
-    count = 0
-    for mask in range(1, 256):
-        points = {p for p in cube if mask >> p & 1}
-        base = min(points)
-        if any((u ^ v ^ base) not in points for u, v in product(points, repeat=2)):
-            continue
-        d = len(points).bit_length() - 1
-        bad = sum((p & 1) != ((p >> 2) & (p >> 1)) for p in points)
-        assert 4 * bad >= len(points) * (d - 1)
-        count += 1
-    assert count == 51
-    print("Affine subspaces in the two-check graph:", len(spaces), "single-triple sets:", count)
+
+    def errors(v):
+        return ((v & 3) ^ ((v >> 4) & (v >> 2))).bit_count()
+
+    maximum = [0] * 3
+    exact = 0
+    for space in spaces:
+        r = max(map(errors, space))
+        exact += r == 0
+        projected = {v >> 2 for v in space}
+        assert len(projected) <= 2**(2 + r)
+        good = sum(errors(v) == 0 for v in space)
+        maximum[r] = max(maximum[r], good)
+    assert len(spaces) == 26387 and exact == 172
+    assert maximum == [4, 8, 16]
+    print("Affine spaces:", len(spaces), "inside graph:", exact, "maxima:", maximum)
+
+    # Pack truth tables as integers. Enumerate all affine choices of the
+    # proposed outputs on a section with k independent input pairs.
+    checks = 0
+    for k in (1, 2, 3):
+        size = 1 << (2 * k)
+        ones = (1 << size) - 1
+        linear = [sum(((v & a).bit_count() & 1) << v for v in range(size))
+                  for a in range(size)]
+        affine = linear + [ones ^ f for f in linear]
+        error_tables = []
+        for j in range(k):
+            xy = linear[1 << j] & linear[1 << (k+j)]
+            error_tables.append([xy ^ t for t in affine])
+        for tables in product(*error_tables):
+            common = ones
+            for table in tables:
+                common &= table
+            assert common.bit_count() % 2 == 1
+            checks += 1
+    print("Affine sections with simultaneous errors:", checks)
 
 
 # Integer coefficients on 1, omega, omega^2, omega^3 where omega^4 = -1.

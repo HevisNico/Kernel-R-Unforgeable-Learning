@@ -308,9 +308,10 @@ circuits. The unrestricted size question remains open.
 projection for linearly many simultaneous comparisons of fixed-length
 group words. Distance to the image is **exactly the number of failed
 comparisons**. In particular one can check $N=\Omega(n)$ equations
-$t_j=x_j y_j$ at once. This gives a $2^N$ lower bound on the number
-of pieces in an exact affine cover and at least $2^{N-4R}$ pieces
-when acceptance is allowed out to distance $R$.
+$t_j=x_j y_j$ at once. Acceptance out to distance $R$ still
+requires at least $2^{N-R}$ affine pieces, sharp on the projected
+problem. This forces at least $N-R$ nonaffine binary gates with
+affine operations and existential bits free.
 
 [Section 5](A5_parallel_checks.md#5-a-conditional-exponential-bound-for-complex-linear-combinations)
 is conditional on a separate stabilizer fidelity estimate. Under that
@@ -419,8 +420,9 @@ colourings, 67,600 pairs of words over $A_5$, 750 perturbations
 and 271 combinations of proof fragments.
 
 [The parallel check script](check_parallel_checks.py) tests 7,680
-one-bit row tables, 32,768 exterior change sets, 172 affine subspaces
-in the graph, 51 single-triple sets and 1,168 output amplitudes using exact phase arithmetic.
+one-bit row tables, 32,768 exterior change sets, 26,387 affine spaces,
+2,098,184 affine output lists and 1,168 output amplitudes using
+exact phase arithmetic.
 
 [The two-read checker](check_two_reads.py) verifies the sampling
 margin exactly and tests 216 private-row cases, 80,352 colourings
