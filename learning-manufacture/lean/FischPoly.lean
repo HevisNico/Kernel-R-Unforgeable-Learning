@@ -2628,4 +2628,106 @@ theorem NSeqZ.active_edge_of_fibers {l zs : List ((X → Bool) → Bool)} (h : N
 
 end RejectingEdges
 
+/-! ## Packing consumes the remaining profile levels
+
+The change in the binary NOT value is certified by a rejecting path.
+A profile can charge that change to a different, shorter integer rank.
+This gives a finite tradeoff even when parity does not exhaust the rank.
+-/
+
+namespace NotTrace
+
+/-- Every strict drop consumes a level of any rank separating distinct
+NOT vectors on comparable inputs. The initial rank has already been paid. -/
+theorem RejectPath.rank_lt {zs : List ((X → Bool) → Bool)} {F : (X → Bool) → Bool}
+    {x : X → Bool} {k M : ℕ} (hp : RejectPath zs F x k) (R : (X → Bool) → ℕ)
+    (lt : ∀ a, R a < M)
+    (step : ∀ a b, Le a b → R a ≤ R b ∧ (R a = R b → ∀ z ∈ zs, z a = z b)) :
+    R x + k < M := by
+  induction hp with
+  | stop _ => exact lt _
+  | @step a b n _ hab hd _ ih =>
+    obtain ⟨hle, he⟩ := step a b hab
+    have hne : R a ≠ R b := fun h => hd.ne (eq_notVal_of_agree (he h)).symm
+    omega
+
+end NotTrace
+
+section PackingBudget
+
+open NotTrace
+
+variable [Fintype X]
+
+/-- At d+1 NOTs the parity prefix uses 2^d levels. Every rejecting step
+above the prefix needs its own additional level. -/
+theorem NotProfile.path_budget {l zs : List ((X → Bool) → Bool)} {g M d k : ℕ}
+    (hg : NotProfile zs g M) (hn : zs.length = d + 1)
+    (h : NSeqZ l zs) {F : (X → Bool) → Bool} (hF : F ∈ l)
+    (hpar : ∀ a, weight a ≤ 2 ^ (d + 1) - 3 → (F a = true ↔ weight a % 2 = 0))
+    {x : X → Bool} (hx : 2 ^ (d + 1) - 3 ≤ weight x)
+    (hp : RejectPath zs F x k) :
+    2 ^ d + k ≤ M ∧ k * 2 ^ g ≤ 2 ^ d := by
+  obtain ⟨R, bound, lt, step⟩ := hg.rank
+  have hr := profile_parity h hF _ hpar R step x
+  have hk := hp.rank_lt R lt step
+  rw [hn, pow_succ] at bound
+  rw [pow_succ] at hr hx
+  have hpos : 1 ≤ 2 ^ d := Nat.one_le_two_pow
+  have hsum : 2 ^ d + k ≤ M := by omega
+  have hprod := Nat.mul_le_mul_right (2 ^ g) hsum
+  exact ⟨hsum, by linarith⟩
+
+/-- A monotone-hard block that vanishes at zero can be charged once
+per independent copy, even with no missing NOT connections. -/
+theorem NotProfile.packing_budget {Y I : Type} [DecidableEq Y] [DecidableEq I] [Fintype I]
+    {l zs : List ((X → Bool) → Bool)} {g M d : ℕ}
+    (hg : NotProfile zs g M) (hn : zs.length = d + 1)
+    (h : NSeqZ l zs) {F : (X → Bool) → Bool} (hF : F ∈ l)
+    (hpar : ∀ a, weight a ≤ 2 ^ (d + 1) - 3 → (F a = true ↔ weight a % 2 = 0))
+    {σ : Subst X (I × Y)} (hx : 2 ^ (d + 1) - 3 ≤ weight (σ.apply (fun _ => false)))
+    {H : (Y → Bool) → Bool} (hp : Packs F σ H) (h0 : H (fun _ => false) = false)
+    (hard : ¬ HasMonoCircuit H (l.length + zs.length)) :
+    2 ^ d + Fintype.card I ≤ M ∧ Fintype.card I * 2 ^ g ≤ 2 ^ d :=
+  hg.path_budget hn h hF hpar hx (hp.path h hF h0 hard)
+
+end PackingBudget
+
+section MatrixBudget
+
+open NotTrace
+
+variable {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+
+private theorem matrix_pad_high {m : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    (Y : Ent p → Bool) :
+    2 ^ (m - 1) - 3 < weight ((padSubst p m).apply Y) := by
+  have hm := three_le_of_sq_le hpm
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have := weight_padSubst m Y
+  omega
+
+/-- Finite tradeoff for the original FischPoly. The projection is an
+explicit assumption, while the path and both budget inequalities are proved. -/
+theorem fisch_packed_profile {t m K u L g M : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    (hu : 2 ≤ u) (hL : 2 ≤ L) (huL : u ≤ 2 ^ L)
+    (hq1 : 64 * u ^ 2 * L < q) (hq2 : q ≤ 128 * u ^ 2 * L)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : fischFn p t m ∈ l) (hn : zs.length = m - 1) (hg : NotProfile zs g M)
+    {σ : Subst (Ent p) (Fin K × Ent q)} (pack : Packs (polyFn p t) σ (polyFn q u)) :
+    8 ^ u ≤ 2 * (l.length + zs.length) ∨
+      (2 ^ (m - 2) + K ≤ M ∧ K * 2 ^ g ≤ 2 ^ (m - 2)) := by
+  rcases fisch_packed_path hpm hu hL huL hq1 hq2 h hF hn pack with hs | ⟨hp, _⟩
+  · exact Or.inl hs
+  have hm := three_le_of_sq_le hpm
+  have hr : m - 1 = m - 2 + 1 := by omega
+  refine Or.inr (hg.path_budget (hn.trans hr) h hF ?_ ?_ hp)
+  · rw [← hr]
+    exact kardesFn_low _ (fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e))
+  · rw [← hr, padLift_apply]
+    exact (matrix_pad_high hpm _).le
+
+end MatrixBudget
+
 end MonoCircuit
