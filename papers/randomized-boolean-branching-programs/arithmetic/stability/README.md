@@ -103,8 +103,8 @@ The checks include 196,608 record comparisons, 5,376 translated cubes with match
 
 ## AI disclosure and verification
 
-[Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+[Kernel R project statement](../../../../RESEARCH.md#credits)
 
-Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
 
 **Contributions to these calculations.** ChatGPT (OpenAI) developed the mathematical arguments, prepared the documentation, reviewed related work and implemented and ran the finite checks. The asymptotic results have not been independently verified or formalized in Lean. The finite checks do not certify them.

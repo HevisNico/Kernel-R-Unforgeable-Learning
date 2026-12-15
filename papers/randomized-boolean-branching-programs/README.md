@@ -22,6 +22,8 @@ The [companion review](priority.tex) compares earlier results by query alphabet,
 
 The [supplement on simultaneous translations](arithmetic/README.md) studies one output bit of field inversion, the power map $x\mapsto x^{31}$ and quadratic residuosity modulo a public prime. The [supplementary PDF](arithmetic/arithmetic.pdf) gives the proofs. The [finite checks](arithmetic/check_arithmetic.py) use the Python standard library. The original paper and priority review retain their original scope.
 
+The [adaptive exposure calculations](arithmetic/exposure/README.md) give two proposed explicit constructions for Questions 2 and 3 of Reshef and Vadhan and bounds on the remaining computation after an arbitrary adaptive exposure. The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
+
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.
@@ -46,8 +48,8 @@ The [quartic construction and finite checks](https://github.com/HevisNico/Kernel
 
 ## AI disclosure and verification
 
-[Project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+[Project statement](../../RESEARCH.md#credits)
 
-Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
 
 **Contributions to this study.** ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes and manuscript, conducted the literature search, and implemented and ran the Python checks. The results in this manuscript have not been formalized in Lean or independently verified. The computational checks cover finite instances and do not establish the asymptotic results.
