@@ -16,7 +16,26 @@
 
 [Linear length, 6 pages (PDF)](linear.pdf) · [LaTeX source](linear.tex) · [Finite checks](check_linear.py) · [Recorded output](linear-results.txt)
 
+[One permutation, 9 pages (PDF)](path.pdf) · [LaTeX source](path.tex) · [Finite checks](check_path.py) · [Recorded output](path-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## A deterministic permutation for all read budgets
+
+**Theorem L, [one permutation](path.pdf).** For fixed $C,\zeta>0$ and $n^{-C}\le\varepsilon<1$, one permutation for the chosen error and length $n$ works simultaneously for every $k$. Each function returns a prefix. For positive read budgets, the target length is
+
+$$
+m=\max(0,k-\ell),\qquad \ell=\log\log(k+2)+2\log(1/\varepsilon)+O_\zeta(1).
+$$
+
+For zero reads take $m=n$. Every candidate has exactly $2^{n-m}$ preimages. For each fixed candidate, the uniform law on its fibre fools every adaptive observer with the given read budget, even with no computational restriction. The bound also holds when averaged over candidates.
+
+Forward and inverse evaluation take deterministic time $O((3+\zeta)^n)$ and polynomial space with no setup. Restricting the requirements to $k\ge\lfloor n/2\rfloor$ gives a variant with time $O((2\sqrt{2}+\zeta)^n)$. These are exponential bounds per call. Uniform polynomial time at optimal loss for unrestricted observers remains open here.
+
+- **Groups and ranks, pp. 2–5.** Partition the input cube into equal groups. Small faces need only a bound on the mass above twice the uniform group weight. On larger faces, direction tests keep the early rows surjective on almost all groups.
+- **Choosing a path, pp. 6–7.** Introduce a count test only when the target is within $O_C(\log^2 n)$ bits. A product of positive quadratic factors bounds the total deficit using the first two moments. The bit choice is the same for both children until the algorithm takes a branch.
+- **Completing the permutation, p. 8.** Each remaining fibre has polynomial size. Choose its bijection by hypergeometric counts. Both forward and inverse calls reconstruct the same choices.
+- **Converse, p. 9.** A parity test and a tensor rank bound put the output length within $\log\log(1/\varepsilon)+O_{A,\zeta}(1)$ of optimal for $k^{-A}\le\varepsilon\le1/128$ and sufficiently many reads depending on $A$. At fixed error with $k,n-k\to\infty$ the gap is constant.
 
 ## Linear length for the unrestricted parameter search
 
@@ -116,7 +135,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All seven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All eight scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -128,6 +147,7 @@ python3 -B check_setup.py | diff -u setup-results.txt -
 python3 -B check_choices.py | diff -u choices-results.txt -
 python3 -B check_avoidance.py | diff -u avoidance-results.txt -
 python3 -B check_linear.py | diff -u linear-results.txt -
+python3 -B check_path.py | diff -u path-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -137,10 +157,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error choices.tex
   pdflatex -interaction=nonstopmode -halt-on-error avoidance.tex
   pdflatex -interaction=nonstopmode -halt-on-error linear.tex
+  pdflatex -interaction=nonstopmode -halt-on-error path.tex
 done
 ~~~
 
-All seven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All eight notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -151,6 +172,8 @@ The setup checks compare affine counts, conditional first and second moments, an
 The read-set checks compare 6,480 trees against an independent recursion. They check the entropy cutoff, repeated tags, bin counts, support sizes and 84 coefficient budgets. The range-avoidance checks compare all 8,189 prefixes of three small parameter spaces with enumeration, then verify 540 code round trips and 25 subset budgets.
 
 The linear-length checks compare 131,068 prefix counts and 1,672 decoded words with enumeration for four walks, including an empty flagged set. They also check 120 input pairs, 12,288 affine counts, 24 moments, 115,600 capped targets and 30 length budgets.
+
+The permutation checks cover 65,536 label tables, 310 pairs of conditional moments, 120 rank calculations and 24 parity Gram matrices. They reconstruct a five-bit permutation and its inverse from separate paths, check all six prefix lengths and compare the final hypergeometric counts with exhaustive completions. The small example uses a larger weight for row dependence because the asymptotic constants do not fit.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
