@@ -900,7 +900,7 @@ theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g M : ℕ} (h : Not
     obtain ⟨R, bound, lt, step⟩ := ih
     rcases Nat.eq_zero_or_pos u with hu | hu
     · subst u
-      rw [if_pos (rfl : (0 : ℕ) = 0)]
+      rw [ite_eq_left (rfl : (0 : ℕ) = 0)]
       refine ⟨fun x => 2 * R x + (tab x (key x)).toNat, ?_, ?_, ?_⟩
       · rw [List.length_cons, Nat.add_zero, pow_succ]
         linarith
@@ -927,7 +927,7 @@ theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g M : ℕ} (h : Not
             rw [ev, ev, hk]
             cases hx : tab x (key y) <;> cases hy : tab y (key y) <;> simp [hx, hy] at ht ⊢
           · exact hz _ ha
-    · rw [if_neg (Nat.ne_of_gt hu)]
+    · rw [ite_eq_right (Nat.ne_of_gt hu)]
       refine ⟨fun x => R x + weight (tab x), ?_, ?_, ?_⟩
       · rw [List.length_cons, len]
         rw [len] at bound
