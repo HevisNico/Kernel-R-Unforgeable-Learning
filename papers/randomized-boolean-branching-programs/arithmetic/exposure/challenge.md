@@ -51,10 +51,6 @@ In particular $QD/M=O(k^3 2^{r-k})$ for growing $k$, since $(\ln n)^3=O(K^3)$ an
 
 The [centered moment argument](restrictions.md#1-more-than-half-a-logarithm-of-hidden-bits) proves the larger-range estimate for field inversion directly from (8). It does not require the entire table on $2^k$ inputs to be close to independent.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to these calculations.** ChatGPT (OpenAI) developed the mathematical arguments, prepared the documentation, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and parameter choices. They do not certify the asymptotic claims.

@@ -46,10 +46,6 @@ Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/Hevi
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
 
-## AI disclosure and verification
-
-[Project statement](../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to this study.** ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes and manuscript, conducted the literature search, and implemented and ran the Python checks. The results in this manuscript have not been formalized in Lean or independently verified. The computational checks cover finite instances and do not establish the asymptotic results.

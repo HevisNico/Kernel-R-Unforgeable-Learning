@@ -60,10 +60,6 @@ The inverse checks use all 7,140 nonzero table masks across the 28 two-coordinat
 
 **Research materials.** Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). The [simultaneous translation estimates](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/translations.md) and [arithmetic bounds](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/characters.md) precede these calculations.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to the paper and calculations.** Nicolas Breuillaud identified the timing ambiguity, supplied the clock counterexample and identified the need for the 16-bit control. ChatGPT (OpenAI) developed the mathematical arguments, wrote the paper and documentation, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and parameter choices. They do not certify the asymptotic claims.

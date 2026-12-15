@@ -101,10 +101,6 @@ diff -u results.txt observed.txt
 
 The checks include 196,608 record comparisons, 5,376 translated cubes with matching tags, eight conditional entropy contexts, 144 sampled field cubes and 18 integer parameter budgets. The small examples test individual identities. The budget checks use the large scales above.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to these calculations.** ChatGPT (OpenAI) developed the mathematical arguments, prepared the documentation, reviewed related work and implemented and ran the finite checks. The asymptotic results have not been independently verified or formalized in Lean. The finite checks do not certify them.

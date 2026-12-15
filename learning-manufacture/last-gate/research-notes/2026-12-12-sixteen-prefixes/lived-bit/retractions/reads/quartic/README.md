@@ -343,12 +343,6 @@ identities, second differences, the cubic obstruction, the
 Boolean evaluator, block selection, record consistency and a
 small physical M2 circuit.
 
-## AI disclosure and verification
-
-### [Kernel R project statement](../../../../../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-### Contributions to the M2 study
-
-ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes, and implemented and ran the Python checks. The M2 arguments in these notes have not been formalized in Lean. The computational checks cover finite instances and do not establish the asymptotic results.

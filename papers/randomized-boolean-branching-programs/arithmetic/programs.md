@@ -102,10 +102,6 @@ For each fixed linear time multiplier the proof also implies $S+\log A=\Omega(n)
 
 **Why global unambiguity is insufficient for this proof.** A unique complete accepting path does not control $A$. For example, take two lists of $r$ bits. During the first $r$ steps choose one bit from each corresponding pair and test that it is zero, merging after each choice. Continue by testing that every second-list bit is one. On a positive input the first list consists of zeros and only one complete path accepts. On the all-zero input there are $2^r$ distinct first-stage supports between the same endpoints. The example uses repeated tests. No unrestricted nondeterministic or semantic read-once lower bound is claimed.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to this supplement.** ChatGPT (OpenAI) developed the mathematical arguments, drafted the text, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and do not certify the asymptotic bounds.

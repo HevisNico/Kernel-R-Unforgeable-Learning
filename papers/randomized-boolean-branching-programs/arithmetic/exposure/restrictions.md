@@ -151,10 +151,6 @@ since $b_0/(RS)\to\infty$. The exceptional faces cost $o(1)$ in the original uni
 
 When $m=n$, (7) includes the usual counting consequence for small widths. At $S=\log n$ its time scale is still $n\log n$. The calculation does not establish an unrestricted $n\log^2(n/S)$ lower bound. If $m=\lfloor\sqrt n\rfloor$ and $S=\lfloor\log m\rfloor$, the second term is $\Omega(m^2/\log^2 m)$ for the residual computation. The first stage in this example has already seen $n-m$ bits.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to these calculations.** ChatGPT (OpenAI) developed the mathematical arguments, prepared the documentation, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and parameter choices. They do not certify the asymptotic claims.

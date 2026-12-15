@@ -29,10 +29,6 @@ The [log](searches.csv) records 75 web search expressions in 28 groups and three
 
 The review located no earlier explicit construction with the two low-entropy guarantees in the exact experiments of Questions 2 and 3. This finding is provisional. Neither current open status nor historical priority follows from a search. Evaluation of the arguments and verification of antecedents are separate tasks.
 
-## AI disclosure and verification
-
-[Kernel R project statement](../../../../RESEARCH.md#credits)
+## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-**Contributions to these calculations.** ChatGPT (OpenAI) developed the mathematical arguments, prepared the documentation, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and parameter choices. They do not certify the asymptotic claims.
