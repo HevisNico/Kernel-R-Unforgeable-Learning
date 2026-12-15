@@ -21,7 +21,20 @@ Theorem 1 gives the following conclusion with probability at least $2\varepsilon
 - Sections 7–8 use the rank of the parity characters surviving repeated differences. If the entire state at each cut is a cyclic register and each segment acts by a translation or reflection, Theorem 7 gives $T\ge n^{(3-\tau)/2-o(1)}$ without assuming the initial time cap.
 - Appendices A–B examine when a window can be replaced while preserving the answer. Two $O(n\log n)$-time examples show how a single read can count at many scales.
 
-## How to check the note
+## Two reference runs and adaptive queries
+
+[Second note (PDF)](two-reference-runs.pdf) · [LaTeX source](two-reference-runs.tex) · [Finite checks](check_references.py) · [Expected output](reference-results.txt)
+
+The second note studies how the query sequence changes when one input bit flips. On a random face of the input cube, two reference inputs agree outside the free coordinates and differ at every free coordinate. Together their runs supply a schedule for simulating a third run. Section 3 bounds the simulation error by counting which other positions disappear from the certificates of the actual segment exits.
+
+Suppose a predictor has fixed positive advantage and $T=o(n\log^2 n)$. Fix any partition as above. For every fixed $\xi>0$, all but $o(n)$ choices of the flipped bit must remove at least $n^{1-\xi}$ distinct pairs of a segment and another bit read there, in expectation over the input and tape. The expectation is separate for each flipped bit.
+
+- Sections 4–5 give sufficient conditions for the time bound in terms of edit distance between query sequences or the number of reads used to choose subsequent addresses.
+- Section 6 gives a lookup program that obstructs both tests for the indicated description, even though its output has exponentially small correlation with the target in $\sqrt n$.
+- Section 7 treats binary feedback by splitting the computation at the last reset.
+- Section 8 works backwards from the output in the unrestricted model. It bounds the rank of the resulting equations and the number of actual reads required before a cut. One final lookup can contribute $n-1$ independent equations in one step, so rank alone does not give the desired time bound.
+
+## How to check both notes
 
 From this directory, use a full TeX Live installation and the [shared layout](../layout.tex). Run the checks with Python 3.10 or later and assertions enabled. They use only the standard library.
 
@@ -30,9 +43,13 @@ pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 python3 -B check_segments.py > actual.txt
 diff -u results.txt actual.txt
+pdflatex -interaction=nonstopmode -halt-on-error two-reference-runs.tex
+pdflatex -interaction=nonstopmode -halt-on-error two-reference-runs.tex
+python3 -B check_references.py > actual-references.txt
+diff -u reference-results.txt actual-references.txt
 ~~~
 
-The checks exercise small branching programs, character identities, restrictions and the two-mask argument. The asymptotic claims rely on the mathematical proofs and are submitted for review.
+The first script tests small branching programs, character identities, restrictions and the two-mask argument. The second tests complementary paths, query order, block selection, lookup effects, binary feedback and the backward invariant. The asymptotic claims rely on the mathematical proofs and are submitted for review.
 
 ## Related work in Kernel R
 
