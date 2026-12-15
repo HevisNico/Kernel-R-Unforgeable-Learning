@@ -822,3 +822,275 @@ theorem fisch_poly_exponential (t : ℕ) (ht : 2 ≤ t) :
 end FischPoly
 
 end MonoCircuit
+
+/-! # A restricted last-negation lower bound for FischPoly
+
+A NOT input is given by a table of monotone functions of the primary inputs.
+A selector determined by the previous NOT values chooses the entry. A gate at
+position i (starting at 0) using a table of size 2^d saves i - d bits. In a
+syntactic circuit one can use the d earlier NOT outputs reaching the gate
+through AND/OR gates only. The results here take the semantic table witnesses
+as hypotheses. They do not extract wiring from the extensional NSeqZ relation.
+
+* NotProfile.rank gives a monotone rank with at most M levels, where
+  2 M 2^g ≤ 2^r (2^g + 1) for r NOTs and g saved bits in total. Equal ranks
+  at comparable inputs force equality of every NOT value.
+* fisch_profile_sharp retains the monotone lower bound with m - 1 NOTs
+  if the profile saves at least m - 1 bits. No unrestricted bound is claimed.
+-/
+
+namespace MonoCircuit
+
+open Finset
+
+set_option linter.unusedSectionVars false
+
+variable {X : Type} [DecidableEq X]
+
+/-- The order on the list is newest first, as in NSeqZ. The selector may be
+any function of the previous NOT outputs, with no monotonicity requirement. -/
+inductive NotProfile : List ((X → Bool) → Bool) → ℕ → Prop
+  | nil : NotProfile [] 0
+  | step {zs : List ((X → Bool) → Bool)} {g d u : ℕ} {z : (X → Bool) → Bool}
+      (prev : NotProfile zs g) (len : zs.length = d + u)
+      (key : (X → Bool) → Fin (2 ^ d))
+      (tab : (X → Bool) → Fin (2 ^ d) → Bool)
+      (dep : ∀ x y, (∀ a ∈ zs, a x = a y) → key x = key y)
+      (mono : ∀ x y, Le x y → Le (tab x) (tab y))
+      (eval : ∀ x, z x = !(tab x (key x))) :
+      NotProfile (z :: zs) (g + u)
+
+private theorem profile_add_bound (M g d u : ℕ) (hu : 1 ≤ u)
+    (ih : 2 * M * 2 ^ g ≤ 2 ^ (d + u) * (2 ^ g + 1)) :
+    2 * (M + 2 ^ d) * 2 ^ (g + u) ≤ 2 ^ (d + u + 1) * (2 ^ (g + u) + 1) := by
+  have ha : 1 ≤ 2 ^ g := Nat.one_le_two_pow
+  have hb : 2 ^ 1 ≤ 2 ^ u := Nat.pow_le_pow_right (by norm_num) hu
+  have h : 2 ^ u * (2 ^ g + 1) + 2 * 2 ^ g ≤ 2 * (2 ^ g * 2 ^ u + 1) := by
+    nlinarith
+  rw [pow_add d u] at ih
+  calc
+    _ = (2 * M * 2 ^ g) * 2 ^ u + 2 ^ d * 2 ^ u * (2 * 2 ^ g) := by
+      rw [pow_add g u]; ring
+    _ ≤ (2 ^ d * 2 ^ u * (2 ^ g + 1)) * 2 ^ u + 2 ^ d * 2 ^ u * (2 * 2 ^ g) :=
+      Nat.add_le_add (Nat.mul_le_mul_right _ ih) (le_refl _)
+    _ = 2 ^ d * 2 ^ u * (2 ^ u * (2 ^ g + 1) + 2 * 2 ^ g) := by ring
+    _ ≤ 2 ^ d * 2 ^ u * (2 * (2 ^ g * 2 ^ u + 1)) := Nat.mul_le_mul_left _ h
+    _ = _ := by rw [pow_succ, pow_add d u, pow_add g u]; ring
+
+private theorem eq_of_same_weight {Y : Type} [Fintype Y] [DecidableEq Y]
+    {x y : Y → Bool} (hle : Le x y) (hw : weight x = weight y) : x = y := by
+  have hsub : (univ.filter fun i => x i = true) ⊆ (univ.filter fun i => y i = true) :=
+    fun i hi => mem_filter.2 ⟨mem_univ _, hle i (mem_filter.1 hi).2⟩
+  have he := Finset.eq_of_subset_of_card_le hsub hw.ge
+  funext i
+  have hi : x i = true ↔ y i = true := by
+    simpa using (Finset.ext_iff.1 he i)
+  cases hx : x i <;> cases hy : y i <;> simp [hx, hy] at hi ⊢
+
+/-- At a full table double the rank. At a smaller table add its Hamming weight.
+The second construction charges a fixed table entry at most once on a chain. -/
+theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g : ℕ} (h : NotProfile zs g) :
+    ∃ (M : ℕ) (R : (X → Bool) → ℕ),
+      2 * M * 2 ^ g ≤ 2 ^ zs.length * (2 ^ g + 1) ∧ (∀ x, R x < M) ∧
+      ∀ x y, Le x y → R x ≤ R y ∧ (R x = R y → ∀ a ∈ zs, a x = a y) := by
+  induction h with
+  | nil => exact ⟨1, fun _ => 0, by simp, fun _ => by decide, by simp⟩
+  | @step zs g d u z _ len key tab dep mono ev ih =>
+    obtain ⟨M, R, bound, lt, step⟩ := ih
+    rcases Nat.eq_zero_or_pos u with hu | hu
+    · subst u
+      refine ⟨2 * M, fun x => 2 * R x + (tab x (key x)).toNat, ?_, ?_, ?_⟩
+      · rw [List.length_cons, Nat.add_zero, pow_succ]
+        linarith
+      · intro x
+        have := lt x
+        have := Bool.toNat_le (tab x (key x))
+        omega
+      · intro x y hxy
+        obtain ⟨hle, he⟩ := step x y hxy
+        have bx := Bool.toNat_le (tab x (key x))
+        rcases lt_or_eq_of_le hle with hlt | hr
+        · exact ⟨by omega, fun hbad => by omega⟩
+        have hz := he hr
+        have hk := dep x y hz
+        have hm := mono x y hxy (key y)
+        have hm' : (tab x (key y)).toNat ≤ (tab y (key y)).toNat := by
+          cases hx : tab x (key y) <;> cases hy : tab y (key y) <;> simp [hx, hy] at hm ⊢
+        rw [hr, hk]
+        refine ⟨by omega, fun heq a ha => ?_⟩
+        · rcases List.mem_cons.1 ha with rfl | ha
+          · have ht : (tab x (key y)).toNat = (tab y (key y)).toNat := by omega
+            rw [ev, ev, hk]
+            cases hx : tab x (key y) <;> cases hy : tab y (key y) <;> simp [hx, hy] at ht ⊢
+          · exact hz _ ha
+    · refine ⟨M + 2 ^ d, fun x => R x + weight (tab x), ?_, ?_, ?_⟩
+      · rw [List.length_cons, len]
+        rw [len] at bound
+        exact profile_add_bound M g d u hu bound
+      · intro x
+        have ht := weight_le_card (tab x)
+        rw [Fintype.card_fin] at ht
+        have := lt x
+        omega
+      · intro x y hxy
+        obtain ⟨hle, he⟩ := step x y hxy
+        have hw := weight_mono (mono x y hxy)
+        refine ⟨Nat.add_le_add hle hw, fun heq a ha => ?_⟩
+        have hz := he (by omega)
+        rcases List.mem_cons.1 ha with rfl | ha
+        · have ht := eq_of_same_weight (mono x y hxy) (by omega)
+          rw [ev, ev, ht, dep x y hz]
+        · exact hz _ ha
+
+private theorem eq_notVal_of_agree {zs : List ((X → Bool) → Bool)} {x y : X → Bool}
+    (h : ∀ a ∈ zs, a x = a y) : notVal zs x = notVal zs y := by
+  induction zs with
+  | nil => rfl
+  | cons z zs ih =>
+    rw [notVal, notVal, h z List.mem_cons_self, ih (fun a ha => h a (List.mem_cons_of_mem _ ha))]
+
+/-- Freeze at the observed vector, which can contain ones. Adapted from
+NSeqZ.zeroWorld in FischPoly. -/
+theorem NSeqZ.freezeAt {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs) (b : X → Bool) :
+    ∃ l', MonoSeq l' ∧ l'.length = l.length ∧
+      ∀ f ∈ l, ∃ f' ∈ l', ∀ x, (∀ z ∈ zs, z x = z b) → f x = f' x := by
+  induction h with
+  | nil => exact ⟨[], .nil, rfl, fun f hf => by cases hf⟩
+  | @var l zs i _ ih =>
+    obtain ⟨l', hl', hlen, hmem⟩ := ih
+    refine ⟨(fun x => x i) :: l', hl'.var i, by simp [hlen], fun f hf => ?_⟩
+    rcases List.mem_cons.1 hf with rfl | hf
+    · exact ⟨_, List.mem_cons_self, fun _ _ => rfl⟩
+    · obtain ⟨f', hf', hagree⟩ := hmem f hf
+      exact ⟨f', List.mem_cons_of_mem _ hf', hagree⟩
+  | @const l zs b _ ih =>
+    obtain ⟨l', hl', hlen, hmem⟩ := ih
+    refine ⟨(fun _ => b) :: l', hl'.const b, by simp [hlen], fun f hf => ?_⟩
+    rcases List.mem_cons.1 hf with rfl | hf
+    · exact ⟨_, List.mem_cons_self, fun _ _ => rfl⟩
+    · obtain ⟨f', hf', hagree⟩ := hmem f hf
+      exact ⟨f', List.mem_cons_of_mem _ hf', hagree⟩
+  | @and l zs f g _ hf hg ih =>
+    obtain ⟨l', hl', hlen, hmem⟩ := ih
+    obtain ⟨f', hf', hfa⟩ := hmem f hf
+    obtain ⟨g', hg', hga⟩ := hmem g hg
+    refine ⟨(fun x => f' x && g' x) :: l', hl'.and hf' hg', by simp [hlen], fun f₀ hf₀ => ?_⟩
+    rcases List.mem_cons.1 hf₀ with rfl | hf₀
+    · exact ⟨_, List.mem_cons_self, fun x hx => by simp only [hfa x hx, hga x hx]⟩
+    · obtain ⟨f₀', hf₀', hagree⟩ := hmem f₀ hf₀
+      exact ⟨f₀', List.mem_cons_of_mem _ hf₀', hagree⟩
+  | @or l zs f g _ hf hg ih =>
+    obtain ⟨l', hl', hlen, hmem⟩ := ih
+    obtain ⟨f', hf', hfa⟩ := hmem f hf
+    obtain ⟨g', hg', hga⟩ := hmem g hg
+    refine ⟨(fun x => f' x || g' x) :: l', hl'.or hf' hg', by simp [hlen], fun f₀ hf₀ => ?_⟩
+    rcases List.mem_cons.1 hf₀ with rfl | hf₀
+    · exact ⟨_, List.mem_cons_self, fun x hx => by simp only [hfa x hx, hga x hx]⟩
+    · obtain ⟨f₀', hf₀', hagree⟩ := hmem f₀ hf₀
+      exact ⟨f₀', List.mem_cons_of_mem _ hf₀', hagree⟩
+  | @neg l zs f _ hf ih =>
+    obtain ⟨l', hl', hlen, hmem⟩ := ih
+    refine ⟨(fun _ => !f b) :: l', hl'.const (!f b), by simp [hlen], fun f₀ hf₀ => ?_⟩
+    rcases List.mem_cons.1 hf₀ with rfl | hf₀
+    · exact ⟨_, List.mem_cons_self, fun x hx => hx _ List.mem_cons_self⟩
+    · obtain ⟨f₀', hf₀', hagree⟩ := hmem f₀ hf₀
+      exact ⟨f₀', List.mem_cons_of_mem _ hf₀', fun x hx =>
+        hagree x fun z hz => hx z (List.mem_cons_of_mem _ hz)⟩
+
+section Parity
+
+variable [Fintype X]
+
+private theorem profile_parity {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (a : ℕ)
+    (hpar : ∀ x, weight x ≤ a → (F x = true ↔ weight x % 2 = 0))
+    (R : (X → Bool) → ℕ)
+    (step : ∀ x y, Le x y → R x ≤ R y ∧ (R x = R y → ∀ z ∈ zs, z x = z y))
+    (x : X → Bool) : min ((weight x + 1) / 2) ((a + 1) / 2) ≤ R x := by
+  suffices H : ∀ i, ∀ x : X → Bool, weight x = i →
+      min ((i + 1) / 2) ((a + 1) / 2) ≤ R x from H _ x rfl
+  intro i
+  induction i with
+  | zero => intro x _; omega
+  | succ i ih =>
+    intro x hx
+    obtain ⟨x', hle, hx'⟩ := exists_le_weight_pred hx
+    have h1 := ih x' hx'
+    obtain ⟨h2, he⟩ := step x' x hle
+    by_cases hdrop : i + 1 ≤ a ∧ i % 2 = 0
+    · have hF' : F x' = true := (hpar x' (by omega)).2 (by omega)
+      have hFx : F x = false := by
+        cases hFx : F x
+        · rfl
+        · have := (hpar x (by omega)).1 hFx; omega
+      have hne : R x' ≠ R x := fun e =>
+        (h.lex_lt hF hle hF' hFx).ne (eq_notVal_of_agree (he e)).symm
+      omega
+    · omega
+
+/-- At least r saved bits leave at most 2^(r-1) levels. Parity uses them all. -/
+theorem NotProfile.high {l zs : List ((X → Bool) → Bool)} {g r : ℕ}
+    (hg : NotProfile zs g) (hr : zs.length = r + 1) (hs : r + 1 ≤ g)
+    (h : NSeqZ l zs) {F : (X → Bool) → Bool} (hF : F ∈ l)
+    (hpar : ∀ x, weight x ≤ 2 ^ (r + 1) - 3 → (F x = true ↔ weight x % 2 = 0))
+    {x : X → Bool} (hx : 2 ^ (r + 1) - 3 ≤ weight x) :
+    ∀ z ∈ zs, z x = z (fun _ => true) := by
+  obtain ⟨M, R, bound, lt, step⟩ := hg.rank
+  rw [hr, pow_succ] at bound
+  have hp : 2 ^ (r + 1) ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hs
+  rw [pow_succ] at hp
+  have hm : M ≤ 2 ^ r := by
+    by_contra! hcon
+    have hmul := Nat.mul_le_mul_right (2 ^ g) (show 2 ^ r + 1 ≤ M by omega)
+    have hpos : 0 < 2 ^ g := by positivity
+    linarith
+  have hl := profile_parity h hF _ hpar R step x
+  have hu := lt (fun _ => true)
+  have he := step x (fun _ => true) (fun _ _ => rfl)
+  have hpow : 1 ≤ 2 ^ r := Nat.one_le_two_pow
+  rw [pow_succ] at hl hx
+  exact he.2 (by omega)
+
+end Parity
+
+/-- Exponential lower bound at m - 1 NOTs under an explicit profile condition.
+Size counts all entries of the given straight-line program. -/
+theorem fisch_profile_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} {g : ℕ}
+    (h : NSeqZ l zs) (hF : fischFn p t m ∈ l)
+    (hn : zs.length = m - 1) (hg : NotProfile zs g) (hs : m - 1 ≤ g) :
+    8 ^ t ≤ 2 * l.length := by
+  have hm := three_le_of_sq_le hpm
+  have hr : m - 1 = m - 2 + 1 := by omega
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hσ : ∀ y, 2 ^ (m - 1) - 3 < weight ((padSubst p m).apply y) := by
+    intro y
+    have h1 := weight_padSubst m y
+    omega
+  let H := fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e)
+  have hpar : ∀ x, weight x ≤ 2 ^ (m - 2 + 1) - 3 →
+      (fischFn p t m x = true ↔ weight x % 2 = 0) := by
+    rw [← hr]
+    exact kardesFn_low _ H
+  obtain ⟨l', hl', hlen, hmem⟩ := h.freezeAt (fun _ => true)
+  obtain ⟨F', hF', hagree⟩ := hmem _ hF
+  have heq : H ∘ (padSubst p m).apply = F' ∘ (padSubst p m).apply := by
+    funext y
+    simp only [Function.comp]
+    have hx := (hσ y).le
+    rw [hr] at hx
+    have hfix := hg.high (hn.trans hr) (by omega) h hF hpar hx
+    exact (kardesFn_high _ H _ (hσ y)).symm.trans (hagree _ hfix)
+  have hc : HasMonoCircuit (H ∘ (padSubst p m).apply) l.length := by
+    rw [heq]
+    exact HasMonoCircuit.subst ⟨l', hl', hF', by omega⟩ _
+  change HasMonoCircuit ((fun x : FischIn p m → Bool =>
+    polyFn p t fun e => x (.inl e)) ∘ (padSubst p m).apply) l.length at hc
+  rw [polyFn_padSubst] at hc
+  exact poly_exp_sharp t _ _ ht hL htL hp1 hp2 hc
+
+end MonoCircuit
