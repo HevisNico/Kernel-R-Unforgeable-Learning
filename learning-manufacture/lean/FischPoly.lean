@@ -2480,5 +2480,66 @@ theorem NSeqZ.poly_rare_stalls {l zs : List ((X → Bool) → Bool)} (h : NSeqZ 
   · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, hval⟩)
 
 end QuantitativeCuts
+/-! ## Partially filled matrices
+
+A restriction may fix a background and leave only a chosen set of entries free.
+Count positive labels extending the background, allowing repetitions. Bounds on
+the largest fibers over one and w+1 entries suffice. No field or independence
+hypothesis is needed for this deterministic implication.
+-/
+
+section RestrictedTests
+
+open NotTrace
+
+variable {Y P Q : Type} [DecidableEq Y] [Fintype P] [Fintype Q]
+  [DecidableEq P] [DecidableEq Q]
+
+/-- On a restricted input, many sufficiently dispersed positives force a
+strict drop on most rejected test labels. All counts include multiplicity. -/
+theorem NSeqZ.stalls_of_fibers {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X Y)
+    (a : P → Y → Bool) (b : Q → Y → Bool) {w α β γ : ℕ} (hw : 1 ≤ w)
+    (hpos : ∀ i, F (σ.apply (a i)) = true)
+    (hpoint : ∀ e, (univ.filter fun i => a i e = true).card ≤ γ)
+    (ha : ∀ D : Finset Y, w + 1 ≤ D.card →
+      (univ.filter fun i => ∀ e ∈ D, a i e = true).card ≤ α)
+    (hb : ∀ D : Finset Y, w + 1 ≤ D.card →
+      (univ.filter fun i => ∀ e ∈ D, b i e = false).card ≤ β)
+    (hmass : (l.length + zs.length) * ((w + w) ^ (w + 1) * α) + w * γ < Fintype.card P) :
+    (univ.filter fun i => F (σ.apply (b i)) = false ∧
+      notVal zs (σ.apply (fun _ => false)) ≤ notVal zs (σ.apply (b i))).card ≤
+        (l.length + zs.length) * (w ^ (w + 1) * β) := by
+  let j := notVal zs (σ.apply (fun _ => false))
+  have hc := (h.cut_mono hF (notVal_lt zs (σ.apply (fun _ => false)))).subst σ
+  have hall : (univ.filter fun i => (cut zs j F ∘ σ.apply) (a i) = true) = univ := by
+    ext i
+    have hle : notVal zs (σ.apply (a i)) ≤ j :=
+      h.lex.1 _ _ (subst_le σ (fun _ hbad => by cases hbad))
+    simp only [mem_filter, mem_univ, true_and, Function.comp, cut, decide_eq_true_eq,
+      hpos, and_true, iff_true]
+    exact lt_or_eq_of_le hle
+  rcases approx_dichotomy w α β hw a b ha hb hc with hneg | ⟨C, hwC, hC⟩
+  · apply le_trans _ hneg
+    apply card_le_card
+    intro i hi
+    obtain ⟨hf, hz⟩ := (mem_filter.1 hi).2
+    exact mem_filter.2 ⟨mem_univ _, by simp [Function.comp, cut, hf, Nat.not_lt.2 hz]⟩
+  · have hcl : (univ.filter fun i => ∃ e ∈ C, a i e = true).card ≤ w * γ := by
+      calc
+        _ ≤ (C.biUnion fun e => univ.filter fun i => a i e = true).card := by
+          apply card_le_card
+          intro i hi
+          obtain ⟨e, he, hie⟩ := (mem_filter.1 hi).2
+          exact mem_biUnion.2 ⟨e, he, mem_filter.2 ⟨mem_univ _, hie⟩⟩
+        _ ≤ ∑ e ∈ C, (univ.filter fun i => a i e = true).card := card_biUnion_le
+        _ ≤ ∑ _e ∈ C, γ := sum_le_sum fun e _ => hpoint e
+        _ = C.card * γ := by rw [sum_const, smul_eq_mul]
+        _ ≤ w * γ := Nat.mul_le_mul_right _ hwC
+    change (univ.filter fun i => (cut zs j F ∘ σ.apply) (a i) = true).card ≤ _ at hC
+    rw [hall, card_univ] at hC
+    exact False.elim (hmass.not_ge (hC.trans (Nat.add_le_add_left hcl _)))
+
+end RestrictedTests
 
 end MonoCircuit
