@@ -42,6 +42,9 @@ The unrestricted lower bound remains open.
 proposes a nonuniform reduction to Andreev's polynomial problem and counts changes
 of the NOT vector on a chain of rejected inputs. The note includes finite checks
 and a proposed restriction to matrices with the same number of ones per row.
+Its [orbit supplement](research-notes/2026-12-15-fischpoly/orbits.pdf) proposes a
+deterministic reduction that preserves the number of satisfying assignments on a
+different sequence of primes. Both arguments await independent review.
 The size lower bound at Fisch(n) − 1 NOT gates remains open.
 
 ## 0. Where this starts
