@@ -30,9 +30,12 @@ In the [perceptron example](README.md#can-we-omit-the-only-example-that-changed-
 | --- | --- |
 | Can an example be omitted? | NP-complete even given the original run. Lean checks the reductions for the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss SGD](learning-manufacture/lean/HingeSGD.lean). [Running time and NP membership](learning-manufacture/OVERVIEW.md#what-is-proved-what-is-checked-what-is-not-done) are argued on paper. |
 | What did the experiments find? | With a 500-word vocabulary, the [SMS audit](learning-manufacture/sgd-forgery/sms/results.md#robustness-three-datasets-three-seeds) left 41 of 50 cases undecided. With all 8,745 words, it ruled out a [one-epoch forgery](learning-manufacture/sgd-forgery/sms/results.md#limits) in all 50 sampled cases. |
+| Does the order of batches matter to a neural network? | A [proposed theorem and Digits experiment](learning-manufacture/sgd-order/README.md) separate exact class probabilities from rounded observations. For specified analytic networks and prescribed rates, a fixed exact probability distinguishes normalized SGD histories at almost every common initialization. [Sharp restart counts](learning-manufacture/sgd-order/restarts.md) address rates allowed to vary. |
 | What can a history encode? | Under [local composition](learning-manufacture/lean/Universal.lean), copies of a deterministic system can encode every Boolean circuit exactly when some lesson changes a reachable state. The [archived manuscript](archive/PAPER-learning-systems.md) shows that recovering a history can be hard on average in this model if and only if one-way functions exist. |
 
-Related work under review covers [history authentication](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/85), [distinguishing SGD histories across initialisations](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/89) and [privacy across releases after a deletion](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/91).
+[Privacy after repeated deletions](learning-manufacture/deletion-privacy/README.md) asks how much a sequence of releases can disclose about one record. The proposed bound separates the cost for a person who stays from the additional cost after a person leaves. The analysis covers fixed sums and [contributions that change during retraining](learning-manufacture/deletion-privacy/trainable/README.md), with separate experiments on frozen and trainable attention models. The proofs await independent review.
+
+See also the [proposal on history authentication](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/85).
 
 ## Proof size
 
