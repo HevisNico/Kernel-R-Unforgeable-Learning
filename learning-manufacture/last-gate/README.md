@@ -50,7 +50,12 @@ explains two new theorems in [FischPoly.lean](../lean/FischPoly.lean).
 `fisch_profile_sharp` retains the lower bound at Fisch(n) − 1 NOT gates under a
 condition on monotone response tables. `fisch_parallel_three_sharp` constructs
 the tables when the final three NOT inputs are computable with the prefix NOTs.
-The paper gives two circuit conversions for review. The unrestricted case remains open.
+The [trace supplement](research-notes/2026-12-15-fischpoly/traces.pdf) classifies
+triples of missing dependencies. Lean checks 46 finite upper bounds and 16
+longer sequences. The theorem `fisch_forbidden_sharp` transfers the upper
+bounds to the circuit size under a condition on the NOT outputs. The general
+converse and the circuit conversions remain paper arguments. The unrestricted
+case remains open.
 
 ## 0. Where this starts
 

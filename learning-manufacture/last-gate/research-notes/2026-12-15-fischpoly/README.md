@@ -2,6 +2,8 @@
 
 **Research note for review · 15 December 2026**
 
+[The half-cube threshold for NOT traces](traces.pdf) · [LaTeX source](traces.tex) · [Independent search](check_traces.py) · [Lean proofs](../../../lean/FischPoly.lean)
+
 [Which NOT gates must depend on each other?](dependencies.pdf) · [LaTeX source](dependencies.tex) · [Dependency checks](check_dependencies.py) · [Lean theorem](../../../lean/FischPoly.lean)
 
 [Original note](fischpoly.pdf) · [LaTeX source](fischpoly.tex) · [Finite checks](check_fischpoly.py)
@@ -10,9 +12,39 @@
 
 For $n=2^m-1$, can the superpolynomial size bound in
 [FischGap](../../../lean/notes/FischGap.md) survive one more NOT gate?
-**The unrestricted size bound at $m-1$ NOT gates remains open.** The new Lean theorem
-retains the lower bound for circuits satisfying an additional hypothesis on the NOT
-outputs. The three papers give further arguments for independent review.
+**The unrestricted size bound at $m-1$ NOT gates remains open.** The Lean results
+retain the bound under explicit conditions on the NOT outputs. The four papers
+develop further arguments for independent review.
+
+## Which triples of missing dependencies force a lower bound?
+
+Start with [the trace supplement](traces.pdf), especially Sections 2–5.
+Order the $r=m-1$ NOT gates from zero. Call $ij$ missing if no path goes from
+NOT $i$ to NOT $j$ without passing through another NOT. A trace records distinct
+NOT vectors along a chain of increasing primary inputs. Parity already needs
+$B=2^{r-1}$ vectors. If no trace exceeds this length, the upper region has a
+constant NOT vector and the monotone lower bound transfers.
+
+**Three missing pairs on six distinct gates suffice, wherever they occur.**
+For example, omit $03,15,24$ on six gates. Every consecutive connection is still
+allowed. The previous rank bound gives 36 states. Exactly 32 fit, which reaches
+the parity threshold. Section 7 gives the 32 states and a depth consequence.
+
+The proof fixes all other NOT outputs and checks the remaining gates. There are
+62 ways to place three missing pairs after removing unused endpoints. Lean checks
+upper bounds for 46 of them, longer sequences for the other 16, and the 32-word
+example above. The theorem `fisch_forbidden_sharp` proves
+$8^t\le 2s$ from a `NotTrace.Restriction` witness for any of the 46 mask lists,
+under the parameter hypotheses of the monotone bound. Its transition condition
+requires every rising NOT bit to see an earlier falling bit when the outside
+bits agree. The paper derives this condition from the wiring.
+
+**Converse for review.** For three or more omissions, avoiding all 46 patterns
+forces every missing pair to touch one of two gates. Section 4 specifies the
+order constraints. Section 5 constructs longer traces for every surviving
+pattern. Section 6 gives polynomial-size conversions for a fixed allowed graph
+between a circuit for the padded function and a circuit for the upper function
+whose NOTs are all parallel.
 
 ## What makes the last NOT useful?
 
@@ -104,6 +136,7 @@ cd learning-manufacture/last-gate/research-notes/2026-12-15-fischpoly
 python3 check_fischpoly.py
 python3 check_orbits.py
 python3 check_dependencies.py
+python3 check_traces.py
 ~~~
 
 Use Python 3.10 or later with assertions enabled. All scripts use the standard library.
@@ -126,13 +159,20 @@ The dependency checker exhausts 4,196,313 nonempty state subsets across all
 and equal-rank agreement on 643,165 increasing edges. It also checks the converse
 construction through eight NOTs. The last line should read **All NOT dependency checks passed.**
 
-To rebuild the three PDFs in the same directory, run each command twice with
+The trace checker solves the 62 finite problems independently and compares the
+answers with the 46 mask lists in the Lean source. It checks 2,063 schedules
+through seven gates, including an exact comparison on all 154 surviving graphs
+through five gates. Run it in the repository so it can find the Lean file.
+The last line should read **All local trace checks passed.**
+
+To rebuild the four PDFs in the same directory, run each command twice with
 XeLaTeX, Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math installed.
 
 ~~~sh
 xelatex -halt-on-error -interaction=nonstopmode fischpoly.tex
 xelatex -halt-on-error -interaction=nonstopmode orbits.tex
 xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
+xelatex -halt-on-error -interaction=nonstopmode traces.tex
 ~~~
 
 ## Relation to the Lean results
@@ -140,7 +180,9 @@ xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
 [FischPoly.lean](../../../lean/FischPoly.lean) proves the rank bound, constancy on
 the upper region when the budget is exhausted, and the conditional size bound using
 [MonoPoly.lean](../../../lean/MonoPoly.lean). It builds the profile for three parallel
-final NOTs from a common program. The translation from wiring diagrams to programs,
+final NOTs from a common program. The trace proof verifies finite certificates
+with `decide +kernel` and lifts each bound to any number of outside gates.
+The translation from wiring diagrams, the classification of the remaining patterns,
 the circuit conversions, the packing argument and the two reductions to POLY remain
 paper arguments. See also [Proposition C in the last-gate notes](../../README.md)
 and [the slice and band arguments](../../TOPDOWN.md).
