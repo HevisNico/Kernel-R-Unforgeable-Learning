@@ -22,7 +22,29 @@
 
 [A fixed number of rounds, 12 pages (PDF)](rounds.pdf) · [LaTeX source](rounds.tex) · [Finite checks](check_rounds.py) · [Recorded output](rounds-results.txt)
 
+[One more round at optimal output length, 11 pages (PDF)](hierarchy.pdf) · [LaTeX source](hierarchy.tex) · [Finite checks](check_hierarchy.py) · [Recorded output](hierarchy-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Why a fixed round bound matters
+
+**Theorem O, [pp. 1–4](hierarchy.pdf).** Fix $q\ge2$ and $0<\varepsilon,\gamma<1$. When $k,n-k\ge\delta n$ for fixed $\delta>0$, there is a uniform deterministic polynomial-time family at length $k-\log\log k+O_{\delta,q,\varepsilon,\gamma}(1)$ with
+
+$$
+\Delta_q(f)\le\varepsilon,\qquad \Delta_{q+1}(f)\ge1-\gamma,
+$$
+
+where $\Delta_j$ denotes the best advantage with at most $j$ rounds. The extra round recovers a short part of the output by following a sequence of addresses. The attack uses only a constant number of different final read sets across all candidates. This separates guarantees for a given function. Whether a different explicit family can handle unrestricted feedback at optimal length remains open.
+
+**Theorem P, [pp. 5–8](hierarchy.pdf#page=5).** Give an observer with at most $q$ rounds a further $r\ge1$ adaptive parity queries, where $r$ is fixed. After seeing the candidate and before receiving any replies it can choose a list of at most $2^T$ allowed masks. For $\varepsilon<1-2^{-r}$ and $0\le T\le\sigma n$ with a sufficiently small fixed $\sigma$, the optimal length is $k-\log(\log k+T)+O(1)$. A polynomial list preserves the ordinary optimal loss. For $\varepsilon>1-2^{-r}$, even arbitrary masks preserve that loss. The threshold itself for large lists is left open.
+
+**Corollary Q, [pp. 9–10](hierarchy.pdf#page=9).** Now allow unlimited rounds with no advance list. After $n-k-\lceil\tau n\rceil$ coordinate reads, bound the conditional entropies of the final read set and the tuple of parity masks by $S$ and $T$ bits respectively. Condition on the candidate, coins and transcript in the ideal law. For $0<\tau\le\delta$, $\varepsilon<1-2^{-r}$ and $S,T$ up to a sufficiently small linear cutoff, the optimal length is
+
+$$
+k-\log\big(1+\min(S,\log k)+T\big)+O_{\varepsilon,\delta,\tau,r}(1).
+$$
+
+The same formula holds for conditional support bounds $2^S,2^T$. Both length bounds use uniform deterministic polynomial time.
 
 ## Optimal length for every fixed number of rounds
 
@@ -161,7 +183,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All ten scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All eleven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -176,6 +198,7 @@ python3 -B check_linear.py | diff -u linear-results.txt -
 python3 -B check_path.py | diff -u path-results.txt -
 python3 -B check_slots.py | diff -u slots-results.txt -
 python3 -B check_rounds.py | diff -u rounds-results.txt -
+python3 -B check_hierarchy.py | diff -u hierarchy-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -188,10 +211,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error path.tex
   pdflatex -interaction=nonstopmode -halt-on-error slots.tex
   pdflatex -interaction=nonstopmode -halt-on-error rounds.tex
+  pdflatex -interaction=nonstopmode -halt-on-error hierarchy.tex
 done
 ~~~
 
-All ten notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All eleven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -208,6 +232,8 @@ The permutation checks cover 65,536 label tables, 310 pairs of conditional momen
 The checks for Theorem M cover 512 cluster cases, 8,960 translated tests of conditional ranks and identifiers, 240 shifted denominators and 512 parity sums over $\mathbb F_{16}$. They also check 2,048 interpolation and list cases, 5,625 cap identities including fractional caps, and 60 illustrative sets of length and moment budgets.
 
 The checks for Theorem N include 36,288 labelled edges, 65,536 cubics, 512 masks, 512 pairs of read sets, 384 affine character sums and 30,856 schedules. They also test the sum over changing sets of passing labels in 1,920 conditional cases, the pair example at 55 cuts and five logarithmic budgets. The small graph tests do not establish the uniform spectral gap.
+
+The checks for the round separation compare all 1,000 two-round policies on a five-bit example with an exact recursion. The best advantage is $3/8$ with two rounds and $1/2$ with three. They also cover 233 table faces, 15,498 conditional tag slices, 16,739 vectors of completion times, 3,072 restricted rank checks, 32,768 translated parity runs and 33,825 lists for the annihilator test.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
