@@ -2,7 +2,7 @@
 
 **Nicolas Breuillaud** · Research supplement · 14 December 2026
 
-[Supplement (PDF)](arithmetic.pdf) · [LaTeX source](arithmetic.tex) · [Main paper](../main.pdf) · [Simultaneous translations](translations.md) · [Arithmetic estimates](characters.md) · [Branching programs](programs.md) · [Finite checks](check_arithmetic.py)
+[Arithmetic supplement (PDF)](arithmetic.pdf) · [Exposure paper (PDF)](exposure/exposure.pdf) · [LaTeX source](arithmetic.tex) · [Main paper](../main.pdf) · [Simultaneous translations](translations.md) · [Arithmetic estimates](characters.md) · [Branching programs](programs.md) · [Finite checks](check_arithmetic.py)
 
 ## One bit of a specified arithmetic function
 
@@ -14,7 +14,7 @@ $$
  T=\Omega\!\left(n\log_2(n/S)\right),\qquad 1\le S=o(n).
 $$
 
-The result allows arbitrary nonuniform transitions, a free clock, adaptive bit probes and unrestricted repetitions. It holds for expected time under a width cap. For example, with $\sqrt n$ memory bits, predicting the first output bit of the inverse with probability $0.51$ takes $\Omega(n\log n)$ probes. A program that computes the entire inverse also has to pay this cost.
+The layer index uses no working memory. Every elapsed layer costs one time step, including an idle transition. Bit addresses may be adaptive and queries may repeat. The bound also holds for expected time under a width cap. For example, with $\sqrt n$ memory bits, predicting the first inverse bit with probability $0.51$ takes $\Omega(n\log n)$ time steps.
 
 The [same proof](programs.md#1-a-direct-bound-with-an-explicit-error-term) applies to two further decisions.
 
@@ -25,7 +25,7 @@ The field results hold separately for every prescribed $\ell\ne0$. They give the
 
 ## Adaptive exposure and the remaining computation
 
-The [exposure calculations](exposure/README.md) study an observer that reads all but $k$ bits of a uniform input and keeps the full transcript. Even for growing $k<\log_2\log_2 n$, a fixed projection of the field inverse to $\lfloor k/2\rfloor$ bits has joint statistical distance $O(2^{-k/4})$ from independent uniform output given the transcript. A separate interpolation construction gives exactly uniform translated tables. These arguments address Questions 2 and 3 of Reshef and Vadhan, subject to verification.
+The [exposure paper](exposure/exposure.pdf) and [accompanying calculations](exposure/README.md) study an observer that reads all but $k$ bits of a uniform input and keeps the full transcript. Even for growing $k<\log_2\log_2 n$, a fixed projection of the field inverse to $\lfloor k/2\rfloor$ bits has joint statistical distance $O(2^{-k/4})$ from independent uniform output given the transcript. A separate interpolation construction gives exactly uniform translated tables. These arguments address Questions 2 and 3 of Reshef and Vadhan, subject to verification.
 
 The [remaining computation](exposure/restrictions.md) may be chosen after seeing all the revealed bits. The calculations cover circuits, branching-program size and time under a width cap. They include [independent finite tests](exposure/check_exposure.py) and a [literature comparison](exposure/prior-work.md).
 
@@ -44,7 +44,7 @@ Here each tree receives **its own pair of random translations**. After a single 
 | [Changes of basis](programs.md#3-several-changes-of-basis) | Use two families of cylinders for each epoch | Field inversion with any fixed number of adaptively selected bases |
 | [Proposition 3](programs.md#4-a-nondeterministic-consequence-and-its-boundary) | Count overlapping certificates on each side | Nondeterminism with bounded multiplicity of tested sets between vertices |
 
-For the preliminary computation the questions may depend on earlier answers and may involve all $n$ bits. For instance, even after $\lfloor\sqrt n\rfloor$ such answers, a program with $\lfloor\sqrt n\rfloor$ bits of working memory still needs $\Omega(n\log n)$ ordinary probes. The supplement also gives a separate bound for interleaved polynomial questions.
+For the preliminary computation the questions may depend on earlier answers and may involve all $n$ bits. For instance, even after $\lfloor\sqrt n\rfloor$ such answers, a program with $\lfloor\sqrt n\rfloor$ bits of working memory still needs $\Omega(n\log n)$ time steps, including idle layers. For interleaved polynomial queries the bound counts all bit-query and idle slots together, even after excluding up to $a$ polynomial slots.
 
 ## Relation to previous results
 
@@ -73,7 +73,7 @@ python3 -B check_arithmetic.py > actual.txt
 diff -u results.txt actual.txt
 ~~~
 
-The [recorded output](results.txt) covers 385,536 translated words with overlapping certificates in two or three different bases. Equal derivative tables are merged with exact integer multiplicities in the box calculation. The field checks enumerate all candidate last directions for 216 sampled triples across three field sizes. The Legendre tests check the integer shift identity on 230,400 words across sampled direction tuples. The digit calculation also compares the direct and factored Fourier norms of all 256 masks at eight bits. Only the numerical Fourier comparison uses a floating-point tolerance.
+The [recorded output](results.txt) covers 385,536 translated words with overlapping certificates in two or three different bases. Equal derivative tables are merged with exact integer multiplicities in the box calculation. The field checks enumerate all candidate last directions for 216 sampled triples across three field sizes. The Legendre tests check the integer shift identity on 230,400 words across sampled direction tuples. The digit calculation also compares the direct and factored Fourier norms of all 256 masks at eight bits. Only the numerical Fourier comparison uses a floating-point tolerance. A [clock example](programs.md#why-count-idle-layers) checks 9, 10 and 11 actual reads in 1,023, 2,047 and 4,095 layers, respectively.
 
 **Research materials.** Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). The [original paper and priority review](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/25ab606d8122c1380d5bae45c56d8a51691fc423/papers/randomized-boolean-branching-programs) accompany [pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87).
 
@@ -83,4 +83,4 @@ The [recorded output](results.txt) covers 385,536 translated words with overlapp
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
 
-**Contributions to this supplement.** ChatGPT (OpenAI) developed the mathematical arguments, drafted the text, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and do not certify the asymptotic bounds.
+**Contributions to this supplement.** Nicolas Breuillaud identified the timing ambiguity and supplied the clock counterexample. ChatGPT (OpenAI) developed the mathematical arguments, drafted the text, searched the literature and implemented and ran the finite checks. The arguments have not been independently verified or formalized in Lean. The computations test finite identities and do not certify the asymptotic bounds.

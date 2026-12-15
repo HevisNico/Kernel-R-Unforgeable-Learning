@@ -1,0 +1,620 @@
+\input{../../layout}
+\hypersetup{pdftitle={Explicit adaptive exposure-resilient functions for slowly growing entropy},
+ pdfsubject={Translated tables, finite-field inversion and computation after adaptive bit exposure},
+ pdfkeywords={exposure-resilient functions, decision trees, extractors, finite fields, branching programs}}
+\renewcommand{\running}{Adaptive exposure and slowly growing entropy}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\edition}{Preprint}
+\renewcommand{\Sha}{b1af6b62b50bb24652d03a6dbf398d36a60fa18e}
+\newcommand{\Archive}{\Repo/tree/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\bin}[1]{\{0,1\}^{#1}}
+\newcommand{\ff}{\mathbb F_2}
+\newcommand{\Kzero}{K_0}
+\newcommand{\Inv}{\operatorname{Inv}}
+\newcommand{\mcT}{\mathcal T}
+\newcommand{\mcB}{\mathcal B}
+\newcommand{\mcU}{\mathcal U}
+\newcommand{\pagebreakhere}{\clearpage}
+\newcommand{\displaycompact}{\setlength{\abovedisplayskip}{6pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt minus 1pt}}
+\begin{document}
+\linespread{1.105}\selectfont
+\displaycompact
+\mast{Preprint\enspace /\enspace Pseudorandomness and complexity}{\fontsize{21.6}{25.4}\selectfont Explicit adaptive exposure-resilient functions\\for slowly growing entropy}
+\noindent{\color{sea}\caps{Abstract}}\par
+{\small\noindent
+An observer reads all but \(k\) bits of a uniform \(n\)-bit string, choosing each address after seeing the earlier replies. We construct explicit functions whose outputs are close to uniform given the entire transcript, even when \(k\) tends to infinity arbitrarily slowly. For \(k\le \frac12\log_2 n\), we obtain \(\lfloor k/2\rfloor\) output bits with error \(O(2^{-k/4})\), or \(k-O_\eps(1)\) bits with any fixed error \(\eps>0\). This gives affirmative answers to Questions 2 and 3 of Reshef and Vadhan. We count the addresses still available near the leaves of a decision tree and transfer a random-table estimate to adaptively selected faces. Polynomial interpolation realizes the required table law exactly. Finite-field inversion gives a second construction and yields \(k-o(k)\) output bits with vanishing error for every growing \(k=o(n)\), even when the candidate output is shown before the reads. We also bound the circuit size and branching-program time needed to predict a single inverse bit after exposure.\par}
+\ruleend
+
+\section{How much randomness survives adaptive reading?}\label{sec:intro}
+Let \(X\) be uniform on \(\bin n\). After \(n-k\) distinct reads, every transcript leaves a uniform string on a \(k\)-dimensional coordinate face. The observer knows the function \(f\) and can use each reply to steer the computation towards faces on which \(f\) is predictable. We ask how many bits a single public function can hide against every such strategy.
+
+Write \(U_r\) for an independent uniform \(r\)-bit string and \(\TV\) for statistical distance, one half the \(\ell_1\) distance. For a function \(f\colon\bin n\to\bin r\) put
+\begin{equation}\label{eq:experiment}
+ \err_k(f)=\sup_A \TV\big((A(X),f(X)),(A(X),U_r)\big),
+\end{equation}
+where \(A\) reads at most \(n-k\) coordinates and retains its transcript. The observer knows the function and may use all preceding replies to choose each address. In the static case the addresses are fixed in advance. Write \([n]=\{1,\ldots,n\}\). Logarithms are binary except for \(\ln\).
+
+\begin{theorem}[Adaptive exposure]\label{th:small}
+Let \(k=k(n)\to\infty\) with \(k\le \Kzero=\lfloor(\log n)/2\rfloor\). Two deterministic polynomial-time constructions give
+\[
+  \err_k(f)=O(2^{-k/4})\quad\text{for }r=\lfloor k/2\rfloor .
+\]
+For each fixed \(0<\eps<1\), both also give \(\err_k(f)\le\eps\) for \(r=k-\lceil 2\log(2/\eps)\rceil\) once \(k\) is large enough. One construction evaluates a polynomial. The other takes any \(r\) independent binary linear forms of the inverse in \(\F_{2^n}\), in any fixed input basis, with \(0^{-1}=0\).
+\end{theorem}
+
+\pagebreakhere
+\linespread{1.16}\selectfont\displaycompact
+\subsection{The low-entropy questions}
+Canetti et al.~\cite{cdhks} introduced exposure-resilient functions. We use the statistical formulation of Reshef and Vadhan~\cite[Definitions 2.6 and 2.8]{rv}. Their Theorem 4.7 proves existence by choosing a random function. Its sufficient condition includes \(k\ge\log\log n+2\log(1/\eps)+O(1)\). Their proof counts potential next addresses using the original input length at every node.
+
+Take \(k=\lfloor(\log\log n)/2\rfloor\) and \(r=\lfloor k/2\rfloor\). Theorem~\ref{th:small} gives linear output and vanishing error for a growing \(k<\log\log n\). This meets the adaptive existence requirement in Question 2 of~\cite[pp.~398--399]{rv}. Static reading is a special case, so the same explicit functions meet Question 3, which permits \(k<\log n\). The parameters are asymptotic. At exceptional small lengths one parity bit suffices when at least one bit remains hidden.
+
+\lead{Which input distribution matters}
+For an oblivious bit-fixing source, a guarantee is required for \emph{each} fixing of the other bits. In~\eqref{eq:experiment} the other bits come from the uniform input. This difference is essential to the transfer in Section~\ref{sec:transfer}. We give an explicit exceptional face in Section~\ref{sec:inverse}. Question 1 of~\cite{rv} concerns the former requirement. Related constructions include those of Kamp and Zuckerman~\cite{kz} and the almost-logarithmic entropy result of Doron and Fridman~\cite{df} for oblivious bit-fixing sources.
+
+\subsection{An observer that sees the candidate first}
+Dodis, Sahai and Smith~\cite[Definition 5]{dss} consider an observer who receives a candidate \(y\) before reading its first input bit. Write \(A^X(y)\in\{0,1\}\) for its verdict, still using at most \(n-k\) reads of \(X\). Define the distinguishing advantage
+\begin{equation}\label{eq:challenge}
+ \adv_k(f)=\sup_A\abs{\Pr[A^X(f(X))=1]-\Pr[A^X(U_r)=1]}.
+\end{equation}
+Since the observer can postpone using \(y\) until its final test, \(\err_k(f)\le\adv_k(f)\). The statistical security convention of~\cite{dss} requires negligible error in \(n\). We give explicit dependence on \(k\). In particular \(2^{-\Omega(k)}\) is negligible in \(n\) for \(k=\omega(\log n)\).
+
+\begin{theorem}[Candidate shown first]\label{th:challenge}
+Let \(k\to\infty\). For field inversion followed by a fixed surjective binary linear map to \(r\) bits, the following choices are possible.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item If \(k=o(n)\), there is an explicit \(r=k-o(k)\) with \(\adv_k(f)=o(1)\).
+\item For every \(k\le n\), take \(r=\lfloor\min(k,\lfloor n/1024\rfloor)/2\rfloor\). Then \(r=\Omega(k)\) and \(\adv_k(f)=2^{-\Omega(k)}\).
+\end{enumerate}
+If \(k\le\Kzero\), polynomial evaluation has both guarantees, with \(r=k-\lceil\sqrt k\rceil\) in part \textnormal{(i)}.
+\end{theorem}
+
+\lead{Structure of the proof}
+The proofs use two different amounts of independence. Small faces admit control of a whole truth table. For larger faces we compare only selected moments. Sections~\ref{sec:hard}--\ref{sec:time} apply the same estimates to predictors chosen after the transcript is known. In particular, when \(m\to\infty\) bits remain and \(m\le\lfloor\log n\rfloor-1\), on all but an \(o(1)\) fraction of transcripts a circuit predicting one inverse bit with fixed advantage needs \(\Omega(2^m/m)\) gates.
+
+\pagebreakhere
+\section{Counting the choices near a leaf}\label{sec:count}
+Fix any independent coins of the observer. A repeated query can be answered from the transcript. Append unused coordinates until exactly \(n-k\) distinct bits have been read. The resulting reply string determines the original view, since the observer knows its own rule for selecting addresses. Statistical distance cannot increase under this reconstruction. Averaging over the coins gives the randomized case. The same reductions apply with the candidate fixed in~\eqref{eq:challenge}.
+
+Work for the moment with \(K\) input bits, where \(1\le r\le k\le K\). Use
+\[
+ M=2^K,\qquad L=2^{K-k},\qquad Q=2^r .
+\]
+Let \(\mcT_{K,k}\) consist of complete ordered query trees of depth \(K-k\), without repetitions on any path. Left and right edges represent replies zero and one. A reply string already identifies a leaf, so no leaf labels are needed.
+
+\begin{lemma}[Address count]\label{le:count}
+The number of such trees satisfies
+\[
+ |\mcT_{K,k}|=\prod_{i=0}^{K-k-1}(K-i)^{2^i},
+ \qquad L^{-1}\ln|\mcT_{K,k}|\le\ln(k+2).
+\]
+\end{lemma}
+\begin{proof}
+After choosing all earlier levels, each of the \(2^i\) nodes at depth \(i\) has exactly \(K-i\) eligible coordinates. Reindexing from the bottom gives
+\[
+ L^{-1}\ln|\mcT_{K,k}|=\sum_{j=1}^{K-k}2^{-j}\ln(k+j).
+\]
+Give the missing mass to \(j=0\). This can only increase the sum, since \(k\ge1\). Jensen's inequality and \(\sum_{j\ge1}j2^{-j}=2\) give the bound, including the empty tree.
+\end{proof}
+
+For a table \(T\colon\bin K\to\bin r\) and a tree \(\tau\), write \(P_C\) for the empirical distribution of \(T\) on the face at leaf \(C\). All leaves have \(2^k\) inputs and mass \(1/L\). Since the two transcript marginals agree, the joint distance is
+\begin{equation}\label{eq:hist}
+ D_\tau(T)=L^{-1}\sum_{C\text{ leaf of }\tau}\TV(P_C,U_r).
+\end{equation}
+
+\begin{lemma}[Independent table]\label{le:random}
+If the \(M\) entries of \(T\) are independent and uniform, then for every \(t\ge0\),
+\[
+ \Pr\!\left[\max_{\tau\in\mcT_{K,k}}D_\tau(T)>
+ \tfrac12\sqrt{(Q-1)2^{-k}}+t\right]\le \exp\!\big(L\ln(k+2)-2Mt^2\big).
+\]
+\end{lemma}
+\begin{proof}
+For a fixed leaf the binomial variances give \(\E\sum_y(P_C(y)-1/Q)^2=(1-1/Q)2^{-k}\). By Cauchy--Schwarz and Jensen, the expectation in~\eqref{eq:hist} for a fixed tree is at most \(\frac12\sqrt{(Q-1)2^{-k}}\). Changing a single entry changes one leaf distance by at most \(2^{-k}\), hence the average by at most \(1/M\). The bounded differences inequality~\cite{blm} gives tail \(e^{-2Mt^2}\). Apply Lemma~\ref{le:count} and take the union over trees.
+\end{proof}
+
+\pagebreakhere
+\section{From a translated table to an adaptive choice of face}\label{sec:transfer}
+For a \(K\)-set \(J\subseteq[n]\), let \(v_J\colon\ff^K\to\ff^n\) insert its argument into the coordinates of \(J\) in increasing order and put zeros elsewhere. Write \(V_J\) for its image. For each origin \(x\) form a table
+\[
+ T_{x,J}(z)=f(x+v_J(z)),\qquad z\in\ff^K.
+\]
+Addition is binary. Let \(\mcU_{K,r}\) denote the independent uniform table law. Our hypothesis concerns the original uniform \(X\) and each fixed \(J\) separately,
+\begin{equation}\label{eq:law}
+ \TV\big(\mathcal L(T_{X,J}),\mcU_{K,r}\big)\le\delta .
+\end{equation}
+In particular, we do not condition this law on the replies outside \(J\).
+
+\begin{lemma}[Stopping at \(K\) unread positions]\label{le:stop}
+Suppose \(\mcB\) is a set of tables invariant under all translations \(z\mapsto z+w\) of their indices. If an observer stops with exactly \(K\) coordinates unread, the probability that its remaining table belongs to \(\mcB\) is at most
+\[
+ \binom nK\big(\mcU_{K,r}(\mcB)+\delta\big).
+\]
+The remaining table may be indexed from any origin in the selected face.
+\end{lemma}
+\begin{proof}
+Fix the coins. A prefix with unread set \(J\) selects a whole face \(x+V_J\). Replacing \(x\) by \(x+v_J(w)\) translates the indices by \(w\), so membership in \(\mcB\) is constant on the face. Let \(J(X)\) be the actual unread set. Pointwise,
+\[
+ \{T_{X,J(X)}\in\mcB\}\subseteq
+ \bigcup_{|I|=K}\{T_{X,I}\in\mcB\}.
+\]
+Each event on the right has probability at most \(\mcU_{K,r}(\mcB)+\delta\) by~\eqref{eq:law}. The union ranges over directions of faces. It requires no additional factor for the \(2^{n-K}\) assignments outside a direction.
+\end{proof}
+
+\begin{proposition}[Transfer to the transcript]\label{pr:transfer}
+Under~\eqref{eq:law}, for \(r\le k\le K\),
+\begin{equation}\label{eq:main}
+ \err_k(f)\le
+ \tfrac12\sqrt{\frac{2^r-1}{2^k}}+
+ \sqrt{\frac{\ln(k+2)}{2^{k+1}}}+M^{-1/4}
+ +\binom nK\big(\delta+e^{-2\sqrt M}\big).
+\end{equation}
+\end{proposition}
+\begin{proof}
+In Lemma~\ref{le:random} set \(t=\sqrt{\ln(k+2)/2^{k+1}}+M^{-1/4}\). Then \(2Mt^2\ge L\ln(k+2)+2\sqrt M\). The exceptional event for the maximum is invariant. Under a translation one swaps the children at every query to a flipped coordinate, preserving the leaf histograms up to permutation. Apply Lemma~\ref{le:stop} to this single event, after maximizing over all continuations.
+
+On each good prefix the input is uniform on the chosen face. Its actual continuation has distance at most the first three terms of~\eqref{eq:main}. The remaining prefixes cost at most their probability. Average the conditional distances as in~\eqref{eq:hist}.
+\end{proof}
+
+\noindent Taking \(K=n\) in Lemma~\ref{le:random} with the same \(t\) already proves the existence part of Question 2. Indeed the exceptional probability is less than one, and the threshold tends to zero for \(r=\lfloor k/2\rfloor\) and growing \(k\). The next two sections make the bound explicit by taking \(K=\Kzero\).
+
+
+\pagebreakhere
+\section{Exact tables by polynomial evaluation}\label{sec:polynomial}
+A random polynomial of degree less than \(M\) has independent uniform values at \(M\) distinct field points. We need the coefficients and the points to be functions of the same input. A binary linear map separates the points, and a complementary set of linear coordinates supplies the coefficients.
+
+\begin{proposition}[Exact distribution]\label{pr:exact}
+Let \(d\) and \(s\) be the least powers of two at least \(\lceil\log n\rceil\) and \(Kd\), respectively. Suppose that \(s(2^K+1)\le n\). For \(1\le r\le s\) there is a uniform polynomial-time construction satisfying~\eqref{eq:law} with \(\delta=0\).
+\end{proposition}
+\begin{proof}
+Choose distinct \(\alpha_1,\ldots,\alpha_n\) in \(\F_{2^d}\) in binary order. Map \(x\) to the vector
+\[
+  \sum_{i=1}^n x_i(1,\alpha_i,\ldots,\alpha_i^{K-1})\in(\F_{2^d})^K .
+\]
+Write its \(Kd\) binary coordinates, pad with zeros to \(s\) bits and interpret the result as \(Z(x)\in E=\F_{2^s}\). This last step needs only a binary vector space identification. Each \(K\) columns are independent over \(\F_{2^d}\) by the Vandermonde determinant. Thus \(Z\) is injective on each \(V_J\).
+
+Take a basis of the binary row space of \(Z\) and complete it to a basis of the dual of \(\ff^n\). Use \(sM\) of the added rows in consecutive groups of \(s\) as linear maps \(A_0,\ldots,A_{M-1}\) into \(E\). There is room since \(\rk Z\le s\). Conditional on any attainable \(Z(X)=z\), the \(A_j(X)\) are independent and uniform in \(E\). This follows by applying the completed invertible binary map to \(X\), even if some original rows of \(Z\) are redundant.
+
+For any fixed surjective binary linear \(P\colon E\to\ff^r\) set
+\begin{equation}\label{eq:poly}
+ f(x)=P\left(\sum_{j=0}^{M-1} A_j(x) Z(x)^j\right).
+\end{equation}
+Fix \(J\) and condition on \(Z(X)=z\). Write \(w_v=z+Z(v)\) for \(v\in V_J\). Before projection, the entry indexed by \(v\) is
+\[
+ \sum_{j=0}^{M-1} A_j(X) w_v^j + \sum_{j=0}^{M-1} A_j(v) w_v^j .
+\]
+The second sum is fixed, including changes to coefficient bits caused by \(v\). The first sums together form an invertible Vandermonde transform of the uniform coefficient vector, because all \(w_v\) are distinct. Hence the vector is uniform in \(E^M\). Projection and averaging over \(z\) give the desired law.
+\end{proof}
+
+\lead{Uniform field arithmetic}
+Start with \(c=1\) in \(\ff\). At each doubling adjoin \(t\) with \(t^2+t=c\), then replace \(c\) by \(ct\). The image of \(u\mapsto u^2+u\) is the absolute trace-zero subspace, by trace invariance and the two-element kernel. Since \(c\) has trace one, the quadratic is irreducible. The relative trace of \(ct\) is \(c\), preserving the invariant. A tower multiplication requires a constant number of half-size multiplications. This gives polynomial cost, as do binary elimination and evaluation of~\eqref{eq:poly}.
+
+\pagebreakhere
+\section{Translated tables of the inverse}\label{sec:inverse}
+Identify the input with \(E=\F_{2^n}\) in a prescribed binary basis. Write \(\Inv(x)=x^{-1}\) for \(x\ne0\) and \(\Inv(0)=0\). Let \(P\colon E\to\ff^r\) be a fixed surjective binary linear map and set \(f=P\circ\Inv\). The following estimate applies to arbitrary distinct shifts, including the shifts of a coordinate face.
+
+\begin{lemma}[Parity of shifted outputs]\label{le:bias}
+For distinct \(v_1,\ldots,v_b\in E\) and nonzero masks \(a_i\in\ff^r\), \(b\ge1\),
+\begin{equation}\label{eq:bias}
+ \abs{\E_X(-1)^{\sum_{i=1}^b a_i\cdot f(X+v_i)}}
+ \le (2b-1)2^{-n/2}+b2^{-n}=:\beta(b).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The trace pairing is nondegenerate. Since \(P\) is onto, \(a_i\cdot P(u)=\Tr(\lambda_i u)\) for some \(\lambda_i\ne0\), with \(\Tr\) the absolute trace. Off the \(b\) poles the sign in~\eqref{eq:bias} is the canonical additive character of
+\[
+ R(x)=\sum_{i=1}^b\frac{\lambda_i}{x+v_i}.
+\]
+Each finite pole is simple, and \(R\) vanishes at infinity. A function \(h^2-h+c\) has only even pole orders. For the additive rational sum bound in~\cite[(1.7), (1.9)]{cp}, the polynomial parameter is zero and the pole parameter is \(2b\). The unnormalized sum off the poles has modulus at most \((2b-1)2^{n/2}\). Restoring at most \(b\) signs and dividing by \(2^n\) proves the claim.
+\end{proof}
+
+\begin{corollary}\label{co:inv}
+For the projected inverse,~\eqref{eq:law} holds with
+\begin{equation}\label{eq:delta}
+ \delta=\tfrac12\sqrt{2^{rM}-1}\,\beta(M).
+\end{equation}
+\end{corollary}
+\begin{proof}
+A nonzero parity of the \(rM\) bits uses some \(b\le M\) nonzero entry masks. Apply Lemma~\ref{le:bias}. For the table law \(\mu\) on \(d=rM\) bits write \(\widehat\mu(a)=\E_{z\sim\mu}(-1)^{a\cdot z}\). Cauchy--Schwarz and Parseval give
+\[
+ 4\TV(\mu,U_d)^2\le 2^d\sum_z(\mu(z)-2^{-d})^2
+   = \sum_{a\ne0}\widehat\mu(a)^2 \le (2^d-1)\beta(M)^2 .\qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:small}]
+For \(K=\Kzero\), \(s=O(\log^2 n)\) and \(M\le\sqrt n\). Thus Proposition~\ref{pr:exact} applies eventually. For the inverse, \(rM=o(n)\), so~\eqref{eq:delta} gives \(\delta\le 2^{-n/3}\) eventually. Shoup's algorithm~\cite{shoup} constructs a polynomial basis deterministically in polynomial time in fixed characteristic. The polynomial basis with its first \(r\) output bits gives a uniform family. For arbitrary fixed input and output coordinates the estimates hold separately for each choice. Uniform evaluation then requires the coordinate maps as data or a uniform rule producing them.
+
+In~\eqref{eq:main}, \(\log\binom nK=O(\log^2 n)\) and \(\sqrt M=\Theta(n^{1/4})\). The last term is negligible in \(n\), and \(M^{-1/4}\le2^{-k/4}\). The two choices of \(r\) give the stated bounds.
+\end{proof}
+
+\lead{An exceptional face}
+For even \(n\), extend a basis of \(\F_{2^{n/2}}\) to one of \(E\) and let \(P\) vanish on this subfield, with \(r\le n/2\). Set all bits outside \(k\) subfield coordinates to zero. Inversion preserves the subfield, so the distance on this face is \(1-2^{-r}\). A guarantee for every fixing cannot be inferred from Theorem~\ref{th:small}.
+
+\pagebreakhere
+\section{Reading with the candidate in hand}\label{sec:first}
+For each fixed candidate \(y\in\ff^r\), write \(A_y(X)=A^X(y)\) and \(p=1/Q\). The difference of acceptance probabilities in~\eqref{eq:challenge} has modulus
+\begin{equation}\label{eq:decomp}
+ \abs{\sum_y\E_X A_y(X)\big(\ind[f(X)=y]-p\big)} .
+\end{equation}
+Every expectation here uses the original uniform \(X\). Conditioning on \(f(X)=y\) before selecting the prefix would change this distribution.
+
+\lead{Why the order matters}
+Consider the following balanced function with \(n=3\), \(r=2\) and one permitted read. The four symbols stand for the two-bit strings.
+\begin{center}
+\begin{tabular*}{.91\linewidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+\key{Input} & 000 & 001 & 010 & 011 & 100 & 101 & 110 & 111\\
+\midrule
+\key{Symbol} & 0 & 0 & 1 & 2 & 1 & 2 & 3 & 3\\
+\bottomrule
+\end{tabular*}
+\end{center}
+For each fixed bit, two symbols determine that bit and the other two leave it uniform. Thus \(\err_2(f)=1/4\). When the symbol is given first, the observer queries the first bit for symbols \(0,3\) and the last bit for \(1,2\), checking the implied value. It always accepts the true symbol and accepts an independent symbol with probability \(1/2\). This is optimal because a single bit has distance at most \(1/2\) from a uniform bit. Hence \(\adv_2(f)=1/2\).
+
+\begin{proposition}[Small faces with a candidate]\label{pr:first}
+Under~\eqref{eq:law} let \(D=L\ln(2(k+2))+(\ln n)^3\). Then
+\begin{equation}\label{eq:first}
+ \adv_k(f)\le Q\left[
+ \sqrt{2pD/M}+\frac{2D}{3M}
+ +\binom nK\big(\delta+2e^{-(\ln n)^3}\big)\right].
+\end{equation}
+\end{proposition}
+\begin{proof}
+Fix \(y\), a suffix tree \(\tau\in\mcT_{K,k}\) and a binary labelling \(a\) of its leaves. On an independent uniform table consider the sum
+\[
+ \sum_{z\in\ff^K}a(\tau(z))\big(\ind[T(z)=y]-p\big).
+\]
+Its terms are independent, centered and bounded by one in modulus, with total variance at most \(Mp\). Bernstein's inequality~\cite{blm} bounds the probability of exceeding \(\sqrt{2MpD}+2D/3\) in modulus by \(2e^{-D}\). There are at most \((2(k+2))^L\) labelled trees by Lemma~\ref{le:count}. Their maximum is invariant under translation of the table indices.
+
+Apply Lemma~\ref{le:stop} for this \(y\). On a good prefix the absolute conditional contribution to its summand in~\eqref{eq:decomp} is bounded by the threshold divided by \(M\). On any other prefix use one. Sum over the \(Q\) symbols, allowing a different prefix strategy for each.
+\end{proof}
+
+For \(K=\Kzero\) and \(k\to\infty\), \(QD/M=O(k^3 2^{r-k})\), since \(K^3 2^{-K}\le k^3 2^{-k}\) eventually. The last term of~\eqref{eq:first}, including the factor \(Q\), is negligible in \(n\) for both constructions. Taking \(r=k-\lceil\sqrt k\rceil\) or \(r=\lfloor k/2\rfloor\) proves the two small-range assertions of Theorem~\ref{th:challenge}.
+
+
+\pagebreakhere
+\section{Symbol counts on larger faces}\label{sec:large}
+For a large face the complete table may contain more than \(n\) bits. Its law has support at most \(2^n\), so comparison with a uniform table can lose all precision. For~\eqref{eq:decomp} it suffices to control the count of one symbol at a time. We continue with \(f=P\circ\Inv\).
+
+Fix a set \(J\) of \(k\) coordinates and \(y\in\ff^r\). Write \(N=2^k\), \(p=2^{-r}\), with \(1\le r\le k\), and set
+\begin{equation}\label{eq:Y}
+ Y_{J,y}(X)=N^{-1}\sum_{v\in V_J}(\ind[f(X+v)=y]-p).
+\end{equation}
+This centered frequency is constant on each translate of \(V_J\).
+
+\begin{lemma}[Moment comparison]\label{le:moment}
+For every integer \(t\ge1\),
+\begin{equation}\label{eq:moment}
+ \E Y_{J,y}^{2t}\le t^{2t+1}(p/N)^t+\beta(2t).
+\end{equation}
+If \((k+r)t\le n/4\), the right side is at most \((2t^3)^t(p/N)^t\) for sufficiently large \(n\), uniformly in \(J\) and \(y\).
+\end{lemma}
+\begin{proof}
+First replace the \(N\) symbols by independent uniform symbols, using the same symbol at each repeated occurrence of a point. Expand the power as a sum over ordered tuples of \(2t\) points. A point of multiplicity one gives expectation zero. Among the remaining tuples, those with \(j\) distinct points number at most \(N^j j^{2t}\), with \(1\le j\le t\). Each has absolute expectation at most \(p^j\), since a centered indicator has modulus at most one and second moment at most \(p\). As \(Np\ge1\), the independent moment is at most
+\[
+ N^{-2t}\sum_{j=1}^t (Np)^j j^{2t}\le t^{2t+1}(p/N)^t .
+\]
+
+For each tuple compare the field expectation with the independent one. Use the expansion
+\[
+ \ind[u=y]-p=2^{-r}\sum_{a\in\ff^r\setminus\{0\}}(-1)^{a\cdot y}(-1)^{a\cdot u}.
+\]
+In each product term add masks modulo two at repeated points. If all resulting masks vanish, the character product equals one in both experiments. Otherwise its expectation in the independent experiment is zero and its field expectation has modulus at most \(\beta(2t)\) by Lemma~\ref{le:bias}. The sum of the absolute coefficients is \((1-p)^{2t}\le1\). This gives an error of at most \(\beta(2t)\) per tuple and hence also after averaging. This proves~\eqref{eq:moment}.
+
+Finally, \((p/N)^t=2^{-(k+r)t}\ge2^{-n/4}\). As \(t\le n\), we have \(\beta(2t)\le 2^{-n/4}\) for large \(n\). Use \(t^{2t+1}+1\le(2t^3)^t\).
+\end{proof}
+
+\lead{Why center each symbol}
+If a point occurs once, the corresponding independent expectation vanishes. The comparison still has to account for its field expectation. For example, when \(t=1\) the independent second moment is \(p(1-p)/N\). The argument bounds the discrepancy from that exact value by \(\beta(2)\), including all pairs of distinct shifts.
+
+The expansion incurs no factor exponential in the output length. This permits \(r\) to approach \(k\) even though the observer may select a separate tree for each \(y\).
+
+\pagebreakhere
+\subsection{Uniform parameters for inversion}\label{sec:parameters}
+\begin{proposition}\label{pr:large}
+Suppose \(\Kzero<k\le n/1024\). Define
+\begin{equation}\label{eq:b}
+ t=\min\{k^2,\lfloor n/(8k)\rfloor\},\qquad
+ b=\log(2t^3)+\frac{\log\binom nk+2k}{t}.
+\end{equation}
+For all sufficiently large \(n\) and \(1\le r\le k\),
+\begin{equation}\label{eq:large}
+ \adv_k(f)\le 2^{(r-k+b)/2}+2^{r-2k}.
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since \(2kt\le n/4\), Lemma~\ref{le:moment} and Markov's inequality give
+\[
+ \Pr\big[|Y_{J,y}|>2^{(b-k-r)/2}\big]
+ \le (2t^3)^t2^{-bt}=\frac{2^{-2k}}{\binom nk}.
+\]
+Fix a candidate \(y\). A union over \(J\) shows that its tree reaches an exceptional leaf with probability at most \(2^{-2k}\) on uniform \(X\), regardless of the choice of tree. Indeed, the statistic~\eqref{eq:Y} has the same value at every point of the leaf. The acceptance bit is constant there as well, so the absolute contribution of \(y\) in~\eqref{eq:decomp} is at most \(2^{(b-k-r)/2}+2^{-2k}\). Summing over the \(2^r\) candidates proves~\eqref{eq:large}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{th:challenge}]
+Section~\ref{sec:first} handles \(k\le\Kzero\). For the range of Proposition~\ref{pr:large} the term \(\log(2t^3)\) is \(O(\log k)\). From \(\binom nk\le(en/k)^k\) and \(\lfloor n/(8k)\rfloor\ge n/(16k)\) we have
+\begin{equation}\label{eq:loss}
+ \frac{\log\binom nk+2k}{t}\le
+ \max\left\{\frac{\log(en/k)+2}{k},
+ \frac{16k^2}{n}\big(\log(en/k)+2\big)\right\}.
+\end{equation}
+The first term stays bounded for \(k>\Kzero\). The second is \(o(k)\) if \(k=o(n)\), since \(x\log(1/x)\to0\) as \(x\downarrow0\). Thus \(b=o(k)\). Set \(r=k-\lceil b+\sqrt{k}\rceil\) in~\eqref{eq:large} to obtain vanishing error. To compute an integer length without real logarithms, replace each logarithm in~\eqref{eq:b} by the binary length of its argument and round \(\sqrt k\) up. These changes cost only a bounded number of bits.
+
+For the second assertion, on \(0<x\le1/1024\) the function \(x(\log(e/x)+2)\) is increasing. Consequently~\eqref{eq:loss} gives
+\[
+ \frac bk\le\frac{16}{1024}\big(\log(1024e)+2\big)+o(1)<\frac14
+\]
+eventually. Hence \(r=\lfloor k/2\rfloor\) gives error at most \(2^{-k/8}+2^{-3k/2}\) in this range. If \(k>\lfloor n/1024\rfloor\), extend the observer by dummy reads down to \(k'=\lfloor n/1024\rfloor\) unread bits and keep its original verdict. The established estimate at \(k'\) applies to \(r=\lfloor k'/2\rfloor\). Since \(k'=\Omega(k)\), this proves the assertion.
+\end{proof}
+
+\noindent \lead{Two scales}
+At \(k=\lfloor(\log\log n)/2\rfloor\) the count of suffix trees and the table law yield Theorem~\ref{th:small} directly. At \(k=\lfloor\sqrt n\rfloor\), equation~\eqref{eq:loss} gives \(b=O(\log n)\). In this case~\eqref{eq:large} allows \(r=k-O(\log n)\) at any prescribed inverse-polynomial error. The constant \(1024\) in the full range is a convenient choice for the estimates.
+
+\pagebreakhere
+\section{Hardness of the remaining truth table}\label{sec:hard}
+We now ask what an observer can compute after the initial reads. Fix one output sign
+\[
+ F(x)=(-1)^{\Tr(\lambda\Inv(x))},\qquad \lambda\in\F_{2^n}\setminus\{0\}.
+\]
+A first stage reads \(n-m\) distinct bits of \(X\) adaptively, with unrestricted computation and storage. Conditional on a transcript \(w\), the \(m\) remaining coordinates are uniform. Write \(F_w\) for the sign function on these coordinates in increasing order. The second stage may choose its entire predictor as a function of \(w\). Correlation means \(\E_z F_w(z)g(z)\) for uniform \(z\in\bin m\).
+
+The single-bit version of Corollary~\ref{co:inv} permits a larger stopping dimension
+\[
+ B=\lfloor\log n\rfloor-1,\qquad
+ \delta_B=\tfrac12\sqrt{2^{2^B}-1}\,\beta(2^B)\le 2^{-n/4+O(\log n)}.
+\]
+Here \(n/4<2^B\le n/2\). We first transfer properties that are rare for an independent sign table. There is a second adaptivity issue here. The observer may choose which \(m\) coordinates survive within the \(B\)-dimensional face, and a single bad leaf can be present even in a typical table. The useful quantity is the fraction of bad leaves that any one suffix tree can reach.
+
+\begin{lemma}[Exceptional leaves]\label{le:exception}
+Let \(m\le B\). Suppose a property of \(m\)-bit sign tables is invariant under translation of their indices and holds with probability at most \(e^{-H}\) on an independent uniform table. For each first stage and \(0<\eta<1\), the probability that \(F_w\) has this property is at most
+\begin{equation}\label{eq:badleaves}
+ \eta+\binom nB\left[\delta_B+
+ \exp\big(2^{B-m}(\ln(2(m+2))-\eta H)\big)\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix a suffix tree on \(B\) variables leaving \(m\) unread. On an independent sign table its \(L'=2^{B-m}\) leaf tables are independent because they use disjoint entries. The probability that more than an \(\eta\) fraction have the property is at most \(2^{L'}e^{-\eta L'H}\), by choosing a subset of exceptional leaves. Lemma~\ref{le:count} bounds the number of suffix trees by \((m+2)^{L'}\).
+
+The event that some suffix tree has too many exceptional leaves is translation invariant. Translating a \(B\)-bit table transports the tree and translates the free coordinates within each corresponding leaf. Apply Lemma~\ref{le:stop} at \(B\) unread bits. On a good prefix the suffix reaches an exceptional table with probability at most \(\eta\), since all its leaves have equal mass. This proves~\eqref{eq:badleaves}.
+\end{proof}
+
+\lead{Order of the quantifiers}
+The exceptional probability bound holds for every fixed first-stage strategy, including a strategy designed with full knowledge of \(F\). We shall put the existence of a successful second-stage predictor inside the exceptional property. This allows its description to be chosen after all first-stage replies. It does not assert that a single exceptional set of transcripts works simultaneously for different first stages.
+
+\pagebreakhere
+\subsection{Circuits and branching-program size}\label{sec:size}
+A circuit may use either input literal, constants and arbitrary Boolean gates of fan-in at most two. Its size counts gates. A binary branching program is a directed acyclic graph with a starting vertex, two output terminals and query vertices with two successors. Its size counts query vertices. We interpret predictions as signs.
+
+\begin{theorem}[Size on a selected face]\label{th:residual}
+Fix \(0<\rho<1\) and \(m\to\infty\) with \(m\le B\). There is \(c_\rho>0\) such that, except with probability at most
+\[
+ 2^{-m/2}+\exp(-\Omega_\rho(\sqrt n))
+\]
+over the first stage, every circuit and every binary branching program of size at most \(c_\rho 2^m/m\) has absolute correlation less than \(\rho\) with \(F_w\).
+\end{theorem}
+\begin{proof}
+The two classes at size at most \(s\) have a combined description count bounded by
+\[
+ (s+1)(2m+s+2)[16(2m+s+2)^2]^s
+ +(s+1)(s+2)[m(s+2)^2]^s .
+\]
+For circuits, order the gates topologically and specify two predecessors, a truth table and finally the output. For programs specify the start, an address and two successors per query vertex. The log count is \(O(ms)\) for \(1\le s\le2^m\).
+
+Against an independent sign table a given predictor has absolute correlation at least \(\rho\) with probability at most \(2\exp(-\rho^2 2^m/2)\) by Hoeffding's inequality~\cite{blm}. For \(s=\lfloor c_\rho 2^m/m\rfloor\) choose \(c_\rho\) small enough that the union has probability at most \(\exp(-\rho^2 2^m/4)\). The event is translation invariant by complementing literals or swapping successor edges.
+
+Use Lemma~\ref{le:exception} with \(H=\rho^2 2^m/4\) and \(\eta=2^{-m/2}\). Then \(\eta H\) dominates \(\ln(2(m+2))\) and \(2^{B-m}\eta H=\Omega_\rho(2^{B-m/2})=\Omega_\rho(\sqrt n)\). This absorbs \(\log\binom nB=O(\log^2 n)\).
+\end{proof}
+
+\begin{corollary}[Size for arbitrary residual dimension]\label{co:size}
+Let \(m\to\infty\) and \(a=\min(m,B)\). A randomized branching program chosen after the first stage and predicting \(F\) with fixed positive advantage needs a size cap
+\begin{equation}\label{eq:size}
+ s=\Omega\left(m2^a/a^2\right).
+\end{equation}
+\end{corollary}
+\begin{proof}
+Fix the coins. At each transcript choose the \(a\) live variables of lowest query multiplicity in its program. At most \(sa/m\) vertices query them. Expose all other live variables, then bypass fixed queries by redirecting incoming edges and the start if necessary. This preserves the computed restriction and leaves at most \(sa/m\) vertices. The choice of extra reads was determined before receiving their replies.
+
+Apply Theorem~\ref{th:residual} in dimension \(a\) to this extended first stage. If \(sa/m\le c_\rho 2^a/a\), averaging over transcripts and coins gives success at most \(1/2+(\rho+o(1))/2\). Take \(\rho\) smaller than twice the prescribed advantage.
+\end{proof}
+
+
+\pagebreakhere
+\linespread{1.015}\selectfont\displaycompact
+\section{Time after adaptive exposure}\label{sec:time}
+The first stage is as in Section~\ref{sec:hard}. Once its transcript is fixed, independent coins specify a nonuniform layered branching program on the remaining \(m\) bits. Its layer index and state specify one bit address or an idle transition. An arbitrary transition may depend on the reply. Addresses may repeat. The layer index is available without storage. \emph{Every layer traversed costs one time step, including every idle layer.} Denote the worst-case second-stage horizon by \(T\). The first stage is excluded from \(T\).
+
+\begin{theorem}[Residual time]\label{th:time}
+For \(1\le S=o(m)\), a width-\(2^S\) program predicting the prescribed sign \(F\) with any fixed positive advantage over \(1/2\) must satisfy, with \(a=\min(m,B)\),
+\begin{equation}\label{eq:time}
+ T=\Omega\left(\max\left\{m\log(m/S),\,
+               \frac{m2^a}{2^S a^2}\right\}\right).
+\end{equation}
+The same order holds for the mean number of elapsed steps under the width cap.
+\end{theorem}
+
+Unrolling a \(T\)-step computation gives at most \(T2^S\) query vertices after bypassing idle transitions, so Corollary~\ref{co:size} proves the second term. If \(m\le B\), this already dominates the first term as \(S=o(m)\). For \(m>B\), we first show that most remaining faces inherit a cancellation property. The next two subsections give the required time reduction from~\cite{kernel} in full.
+
+\subsection{Cancellation on a selected face}
+Let \(\ell=\min(m,\lfloor n/1024\rfloor)\). Reveal \(m-\ell\) additional bits if necessary. A query to a revealed bit can be simulated by its predetermined reply in the same time slot. We have \(\ell=\Theta(m)\) and \(S=o(\ell)\).
+
+For a sign \(G\) on \(\ff^\ell\) and a tuple \(h=(h_1,h_2,h_3,h_4)\) define
+\[
+ C_G(h)=\E_z\prod_{\omega\in\{0,1\}^4} G\left(z+\sum_{j=1}^4\omega_jh_j\right).
+\]
+\begin{lemma}\label{le:cube}
+Except with probability \(o(1)\) over the extended first stage, its restricted sign \(G\) satisfies \(|C_G(h)|\le 2^{-\ell/16}\) for all linearly independent tuples \(h\).
+\end{lemma}
+\begin{proof}
+Fix an \(\ell\)-set \(J\) and identify the directions with vectors in \(V_J\). Their span \(W\) has size \(16\). At origin \(X\) the mean is an average over \(2^{\ell-4}\) disjoint cosets,
+\[
+ Y(X)=2^{-(\ell-4)}\sum_{U\in V_J/W}\prod_{v\in U}F(X+v).
+\]
+In the \(2t\)-th moment, tuples with every coset of even multiplicity admit a pairing. There are at most \((2t)^t\) pairings and \(2^{\ell-4}\) choices per pair. All other tuples leave a nonempty union of at most \(2t\) cosets. Lemma~\ref{le:bias} bounds their expectations by \(\beta(32t)\) in modulus.
+
+Take \(t=\min(\ell^2,\lfloor n/(4\ell)\rfloor)\). Since \(\ell t\le n/4\), for large \(n\),
+\[
+ \E Y^{2t}\le (2t)^t2^{-(\ell-4)t}+\beta(32t)
+ \le (2t+1)^t2^{-(\ell-4)t}.
+\]
+As \(\log(2t+1)+4\le 3\ell/8\) eventually, Markov's inequality at \(2^{-\ell/16}\) gives failure probability at most \(2^{-\ell t/2}\). There are at most \(\binom n\ell 2^{4\ell}\) choices. If \(t=\ell^2\), their log count is at most \(\ell(\log(en/\ell)+4)=O(\ell^2)\), since \(\ell>B\). Otherwise \(\ell t/2\ge n/16\) and \(\ell(\log(en/\ell)+4)<n/32\) for \(\ell\le n/1024\). The union probability tends to zero. Each mean is constant on its face. Hence the same bound applies at the adaptively selected face.
+\end{proof}
+
+\pagebreakhere
+\linespread{1.16}\selectfont\displaycompact
+\subsection{Eliminating two decision trees}\label{sec:trees}
+\begin{lemma}[Two trees]\label{le:trees}
+Let \(G\) satisfy the conclusion of Lemma~\ref{le:cube}. Suppose \(D_1,D_2\) are indicators of two decision trees on \(\ell\) bits, each leaving at least \(v\) positions unread on each accepting leaf. For \(1\le b\le v\), put \(N_b=\binom\ell b\) and \(\pi=\binom vb/N_b\). Then
+\begin{equation}\label{eq:twotrees}
+ \abs{\E_y G(y)D_1(y)D_2(y)}
+ \le \pi^{-4}(15/N_b+2^{-\ell/16})^{1/16}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+At every accepting leaf \(C\) choose a \(v\)-set \(U_C\) of unread positions. Draw independent uniform \(b\)-sets \(I_1,\ldots,I_4\), with incidence vectors \(u_j\). For tree \(i\) use the pair \(P_i=\{2i-1,2i\}\). In its sum of leaf indicators multiply each term by
+\[
+ \pi^{-2}\prod_{j\in P_i}\ind[I_j\subseteq U_C].
+\]
+The expectation over the sets restores the original product pointwise. Substitute \(y=x+\sum_j u_j\) with \(x\) uniform and set \(z_i=x+\sum_{j\notin P_i}u_j\). Whenever both containments hold for \(C\), the points \(y,z_i\) agree on the coordinates fixed by \(C\). Hence its leaf indicator can be evaluated at \(z_i\).
+
+Accepting leaves of a tree are disjoint. Thus, apart from \(\pi^{-2}\), its factor becomes the product over \(j\in P_i\) of
+\[
+ \sum_{C\text{ accepting in tree }i}\ind_C(z_i)\ind[I_j\subseteq U_C].
+\]
+Each factor is bounded by one and omits the other index in its pair. To make the elimination explicit, let \(I=(I_1,\ldots,I_4)\), and let \(I_{-j}\) omit the \(j\)-th index. For fixed \(x\) put \(K(I)=G(x+\sum_j u_j)\). After interchanging the two indices within each pair in the labelling of the factors, they have the form \(g_j(I_{-j})\), with \(|g_j|\le1\). The box inequality needed here is
+\[
+ \left|\E_I K(I)\prod_{j=1}^4g_j(I_{-j})\right|^{16}
+ \le\E_{I^0,I^1}\prod_{\omega\in\{0,1\}^4}
+ K(I_1^{\omega_1},I_2^{\omega_2},I_3^{\omega_3},I_4^{\omega_4}).
+\]
+For this inequality apply Cauchy--Schwarz once per index. At each step take the expectation in that index inside, discard the factor omitting it by Cauchy--Schwarz in the other variables, and expand the square using independent copies. The remaining factors still omit their designated indices.
+
+This leaves the product of the sixteen evaluations of \(G\) at \(x+\sum_j u_j^{\omega_j}\) for independent pairs \(u_j^0,u_j^1\). Jensen's inequality moves the outer expectation in \(x\) inside the sixteenth power. Translating \(x\) by \(\sum_j u_j^0\) gives
+\[
+ \pi^{64}\abs{\E_y G(y)D_1(y)D_2(y)}^{16}
+ \le \E_h C_G(h),\qquad h_j=u_j^0+u_j^1.
+\]
+Each \(h_j\) has largest atom at most \(1/N_b\), since fixing \(u_j^0\) and \(h_j\) determines \(u_j^1\). Exposing the directions in order bounds the dependence probability by \((1+2+4+8)/N_b\). Bound the product by one there and apply the cancellation hypothesis elsewhere.
+\end{proof}
+
+\pagebreakhere
+\subsection{Time blocks and consistency of the computation}
+\begin{proof}[Proof of Theorem~\ref{th:time}]
+It remains to show the first term for \(m>B\). Fix the coins and a good extended prefix from Lemma~\ref{le:cube}. Let
+\[
+ u=\log(\ell/S),\quad p=\lfloor u/70\rfloor,\quad R=2^{4p},\quad
+ v=\lfloor\ell 2^{-p-1}\rfloor,\quad b=\lfloor\ell 2^{-64p-256}\rfloor .
+\]
+Then \(p\to\infty\), \(b\to\infty\) and \(R(S+2)=o(b)\), since \(\ell 2^{-64p-256}/(RS)=2^{u-68p-256}\to\infty\). We have \(\log N_b=o(\ell)\) and \(\log N_b\ge(64p+256)b\). Eventually \(b\le v/2\), so \(\pi\ge(v/(2\ell))^b\ge2^{-(p+3)b}\). The right side of~\eqref{eq:twotrees} is at most \(2^{-b}\).
+
+Suppose \(T\le p\ell\). Pad to \(p\ell\) time slots and partition into \(R\) consecutive blocks with lengths differing by at most one. Give the blocks independent fair colours, red or blue, invisible to the program. On any fixed path, let \(d_i\) count blocks querying position \(i\). We have \(\sum_i d_i\le p\ell\), so for either colour the expected number of missed positions is \(\sum_i2^{-d_i}\ge\ell2^{-p}\). Changing one colour costs at most \(2p\ell/R\) positions. Bounded differences gives probability at most
+\[
+ 2\exp\big(-2^{2p}/(8p^2)\big)
+\]
+that either colour misses fewer than \(v\) positions.
+
+At fixed colours, record the intermediate exit states and the output. For each proposed record one tree per colour simulates its blocks from the prescribed entry states. It checks every exit, the final output if applicable, and its own missed-position threshold. By induction over blocks in time order, their product is the indicator of this record with both thresholds satisfied. Idle slots consume time and impose no bit tests. Each accepting leaf thus leaves at least \(v\) bits unread.
+
+Apply Lemma~\ref{le:trees} before conditioning on the record. Summing over at most \(2^{R(S+2)}\) records gives correlation at most \(2^{R(S+2)-b}\) in modulus on the retained contribution. Adding the colouring failure probability and averaging over prefixes and coins yields \(o(1)\), a contradiction. Since \(\ell=\Theta(m)\), this proves the time bound. For mean time \(\mu\) and advantage \(\gamma\), truncate at \(\lceil2\mu/\gamma\rceil\) elapsed steps. Markov's inequality costs at most \(\gamma/2\) in success. Two terminal states suffice to retain the output.
+\end{proof}
+
+
+\subsection{Interpreting the tradeoff}
+For \(m=n\), the size bound~\eqref{eq:size} is \(\Omega(n^2/\log^2 n)\). Cavalar and Lu~\cite[Section 4]{cl} give this scale for explicit functions by a Ne\v ciporuk argument. Here the function is a prescribed bit of inversion and the program can be selected after adaptive exposure. At \(S=\lfloor\log n\rfloor\) and \(m=n\),~\eqref{eq:time} gives \(\Omega(n\log n)\). The estimates give no additional logarithmic factor in this regime.
+
+For \(m=\lfloor\sqrt n\rfloor\) and \(S=\lfloor\log m\rfloor\), the size term of~\eqref{eq:time} gives \(\Omega(m^2/\log^2 m)\) elapsed steps in the second stage. The first stage has already inspected \(n-m\) bits. Its full transcript is available in choosing the program for the remaining input.
+
+\pagebreakhere
+\section{Scope and finite checks}\label{sec:checks}
+\subsection{Why idle layers count}
+An uncharged layer index can specify a node of a very large tree. Consider the complete decision tree reading \(m\) bits in a fixed order and labelling each leaf with an arbitrary Boolean function. Schedule one layer per node in preorder. An active internal node at depth \(d\) reads coordinate \(d+1\). On zero the program stays active for the left child. On one it waits until the next right child at depth \(d+1\), then acts at that layer. The entire left subtree passes during this wait. The layer index specifies whether the current node is a right child and its depth.
+
+One active state, \(m\) waiting states and two states retaining the leaf label suffice. Thus \(m\) actual reads and \(\lceil\log(m+3)\rceil\) state bits suffice in \(2^{m+1}-1\) layers. If waiting were free, this example would rule out a superlinear lower bound on the number of reads in this model. The first-stage exposure experiments count distinct revealed bits. Theorem~\ref{th:time} measures elapsed second-stage time.
+
+\subsection{Reproducible calculations}
+The accompanying code~\cite{kernel} uses integer counts and rational comparisons for the following checks. Only the logarithmic estimates and parameter summaries require floating point.
+
+\begin{itemize}
+\item On all \(65\,536\) four-valued functions of three bits with one read, giving the candidate first strictly increases the optimal advantage in \(11\,712\) cases. The maximum increase is \(1/4\), attained in Section~\ref{sec:first}. The tests also optimize all \(65\,536\) binary tables of four bits and check the stopping calculation.
+\item In the interpolation example with \(n=12\), \(K=1\) and \(s=4\), the linear map \(Z\) has binary rank one. For each of twelve directions, each of the \(256\) ordered field pairs occurs exactly sixteen times over the \(4\,096\) origins. Further rank checks include every pair of coordinates at length \(80\).
+\item The eight-bit symbol comparisons alone also pass for the identity. A negative control uses \(n=16\), \(k=3\), \(r=2\), \(t=1\), symbol zero and zero-based bit positions. Vary positions \(2,3,4\) and project to positions \(0,1\) in the tower basis. The absolute gap from the independent second moment \(3/128\) satisfies
+\[
+ \underbrace{\frac{93}{131072}}_{\text{inversion}}\ 
+ <\ \underbrace{\frac{513}{32768}}_{\text{comparison bound}}\
+ <\ \underbrace{\frac{21}{128}}_{\text{identity}}.
+\]
+The bound here is \(4\cdot 2^{-8}+2\cdot2^{-16}\), a relaxation of \(\beta(2)\). The identity is constant on each of these faces, so its gap is \(p(1-p)(1-1/8)\).
+\end{itemize}
+
+\noindent Run \texttt{python3 -B check\_exposure.py} in the manuscript directory and compare the output with \texttt{results.txt}. The adjacent arithmetic test checks the preorder schedule for inverse bits on all inputs at lengths \(9,10,11\). These checks concern finite instances. The asymptotic estimates follow from the preceding arguments.
+
+\pagebreakhere
+\linespread{1.11}\selectfont\displaycompact
+\begin{thebibliography}{99}
+\bibformat
+\bibitem{blm}
+S. Boucheron, G. Lugosi and P. Massart.
+\href{https://doi.org/10.1093/acprof:oso/9780199535255.001.0001}{\emph{Concentration Inequalities. A Nonasymptotic Theory of Independence}}.
+Oxford University Press, 2013.
+
+\bibitem{kernel}
+N. Breuillaud. \href{\Repo}{\emph{Kernel R --- Unforgeable Learning}}.
+Research repository, 2026.
+See the \href{\Archive}{exposure calculations at revision \texttt{b1af6b6}} and the
+\href{\Repo/tree/\Sha/papers/randomized-boolean-branching-programs/arithmetic}{arithmetic supplement},
+especially the translation inequality and the two-colour argument.
+The \href{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/check\_exposure.py}{symbol comparison} and the \href{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/check\_arithmetic.py}{clock test} are included in this revision.
+
+\bibitem{cdhks}
+R. Canetti, Y. Dodis, S. Halevi, E. Kushilevitz and A. Sahai.
+\doi{10.1007/3-540-45539-6_33}{Exposure-resilient functions and all-or-nothing transforms}.
+In \emph{EUROCRYPT 2000}, LNCS 1807, 453--469, 2000.
+
+\bibitem{cl}
+B. P. Cavalar and Z. Lu.
+\doi{10.1007/s00453-022-01091-y}{Algorithms and lower bounds for comparator circuits from shrinkage}.
+\emph{Algorithmica} 85 (2023), 2131--2155.
+
+\bibitem{cp}
+T. Cochrane and C. Pinner.
+\href{https://www.math.ksu.edu/~cochrane/research/stepmix.pdf}{Using Stepanov's method for exponential sums involving rational functions}.
+\emph{Journal of Number Theory} 116 (2006), 270--292.
+
+\bibitem{dss}
+Y. Dodis, A. Sahai and A. Smith.
+\doi{10.1007/3-540-44987-6_19}{On perfect and adaptive security in exposure-resilient cryptography}.
+In \emph{EUROCRYPT 2001}, LNCS 2045, 301--324, 2001.
+
+\bibitem{df}
+D. Doron and O. Fridman.
+\doi{10.4230/LIPIcs.APPROX/RANDOM.2025.33}{Bit-fixing extractors for almost-logarithmic entropy}.
+In \emph{APPROX/RANDOM 2025}, LIPIcs 353, article 33, 2025.
+
+\bibitem{kz}
+J. Kamp and D. Zuckerman.
+\doi{10.1137/S0097539705446846}{Deterministic extractors for bit-fixing sources and exposure-resilient cryptography}.
+\emph{SIAM Journal on Computing} 36 (2006), 1231--1247.
+
+\bibitem{rv}
+Y. Reshef and S. Vadhan.
+\doi{10.1002/rsa.20424}{On extractors and exposure-resilient functions for sublogarithmic entropy}.
+\emph{Random Structures \& Algorithms} 42 (2013), 386--401.
+\href{https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf\#page=13}{Published questions on pp.~398--399}.
+
+\bibitem{shoup}
+V. Shoup.
+\href{https://www.shoup.net/papers/detirred.pdf}{New algorithms for finding irreducible polynomials over finite fields}.
+\emph{Mathematics of Computation} 54 (1990), 435--447.
+\end{thebibliography}
+
+\ruleend
+\section*{AI disclosure and verification}
+\noindent\href{\Repo/blob/\Sha/RESEARCH.md\#credits}{Kernel R project statement}\par
+\noindent Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+\lead{Contributions to this study}
+Nicolas Breuillaud identified the timing ambiguity, supplied the clock counterexample and proposed testing the symbol moments at sixteen bits. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and implemented and ran the finite checks. The proofs in this manuscript have not been independently verified or formalized in Lean. The literature comparison makes no claim of historical priority.
+\end{document}

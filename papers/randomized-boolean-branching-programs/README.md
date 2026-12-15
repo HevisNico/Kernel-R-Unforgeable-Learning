@@ -12,7 +12,7 @@ $$
 T = \Omega\!\left(N\log_2(N/S)\right), \qquad 1\le S=o(N),
 $$
 
-bit probes to achieve any fixed positive advantage over $1/2$ on the uniform distribution. The program can choose each address adaptively, revisit any bit and return a single final bit. With $\sqrt{N}$ bits of memory, even 51% accuracy requires $\Omega(N\log N)$ probes.
+time steps to achieve any fixed positive advantage over $1/2$ on the uniform distribution. The program can choose each address adaptively, revisit any bit and return a single final bit. With $\sqrt{N}$ bits of memory, even 51% accuracy requires $\Omega(N\log N)$ time steps. Every traversed layer counts, including an idle transition. The layer index is available without using a state bit.
 
 Theorem 1 states the bound on page 1. Lemma 3 on pages 4–5 controls two adaptive decision trees by examining four translated inputs. Sections 5 and 6 supply the quartic construction and the reduction from a computation to two trees. Theorem 10 bounds the correlation at smaller time budgets. Corollary 12 applies a separate nonuniform construction to M2 safe deletion.
 
@@ -22,7 +22,7 @@ The [companion review](priority.tex) compares earlier results by query alphabet,
 
 The [supplement on simultaneous translations](arithmetic/README.md) studies one output bit of field inversion, the power map $x\mapsto x^{31}$ and quadratic residuosity modulo a public prime. The [supplementary PDF](arithmetic/arithmetic.pdf) gives the proofs. The [finite checks](arithmetic/check_arithmetic.py) use the Python standard library. The original paper and priority review retain their original scope.
 
-The [adaptive exposure calculations](arithmetic/exposure/README.md) give two proposed explicit constructions for Questions 2 and 3 of Reshef and Vadhan and bounds on the remaining computation after an arbitrary adaptive exposure. The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
+The 16-page [adaptive exposure paper](arithmetic/exposure/exposure.pdf) and its [proofs and checks](arithmetic/exposure/README.md) give two proposed explicit constructions for Questions 2 and 3 of Reshef and Vadhan and bounds on the remaining computation after an arbitrary adaptive exposure. The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
 
 ## Compilation
 
