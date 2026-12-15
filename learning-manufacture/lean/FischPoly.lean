@@ -2601,7 +2601,7 @@ variable {P Q : Type} [Fintype P] [Fintype Q] [DecidableEq P] [DecidableEq Q]
 
 /-- Finite certificate for an active input. The positive labels have small
 fibers and there are more rejected trials than the comparison can reject. -/
-theorem NSeqZ.active_edge_of_fibers [Fintype Y] {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+theorem NSeqZ.active_edge_of_fibers {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
     {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X Y)
     (a : P → Y → Bool) (b : Q → Y → Bool) {w α β γ : ℕ} (hw : 1 ≤ w)
     (hpos : ∀ i, F (σ.apply (a i)) = true)
@@ -2611,11 +2611,11 @@ theorem NSeqZ.active_edge_of_fibers [Fintype Y] {l zs : List ((X → Bool) → B
     (hb : ∀ D : Finset Y, w + 1 ≤ D.card →
       (univ.filter fun i => ∀ e ∈ D, b i e = false).card ≤ β)
     (hmass : (l.length + zs.length) * ((w + w) ^ (w + 1) * α) + w * γ < Fintype.card P)
-    (hm : Mono (F ∘ σ.apply))
+    [Fintype Y] (hm : Mono (F ∘ σ.apply))
     (hrej : (l.length + zs.length) * (w ^ (w + 1) * β) <
       (univ.filter fun i => F (σ.apply (b i)) = false).card) :
     RejectEdge (F ∘ σ.apply) (notVal zs ∘ σ.apply) := by
-  have hc := h.stalls_of_fibers hF σ a b hw hpos hpoint ha hb hmass
+  have hc := h.stalls_of_fibers (α := α) (β := β) (γ := γ) hF σ a b hw hpos hpoint ha hb hmass
   by_contra hn
   apply hrej.not_ge
   apply le_trans _ hc
