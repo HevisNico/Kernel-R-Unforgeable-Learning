@@ -3452,7 +3452,7 @@ theorem realizes_of_many (zs : List ((X → Bool) → Bool)) (S : Finset (X → 
         change _ < A.card + B.card at h
         omega
       obtain ⟨bs, hs, hl, hw⟩ := ih T d ht
-      refine ⟨z :: bs, hs.cons₂ z, by simp [hl], ?_⟩
+      refine ⟨z :: bs, hs.cons_cons z, by simp [hl], ?_⟩
       have both (b : Bool) : T.image (notVal bs) ⊆ halfWords S z bs b := by
         intro i hi
         obtain ⟨x, hx, rfl⟩ := mem_image.1 hi
