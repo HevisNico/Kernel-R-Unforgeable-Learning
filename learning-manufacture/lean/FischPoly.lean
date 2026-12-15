@@ -3174,17 +3174,17 @@ theorem RejectPath.trace {zs : List ((X → Bool) → Bool)} {F : (X → Bool) �
     refine ⟨insert a S, ?_, by rw [card_insert_of_notMem hn, hc], mem_insert_self _ _, ?_⟩
     · constructor
       · intro x hx y hy
-        rcases mem_insert.1 hx with rfl | hx <;> rcases mem_insert.1 hy with rfl | hy
+        rcases mem_insert.1 hx with rfl | hxS <;> rcases mem_insert.1 hy with rfl | hyS
         · exact Or.inl (fun _ h => h)
-        · exact Or.inl (hlt _ hy).1
-        · exact Or.inr (hlt _ hx).1
-        · exact ht.1 _ hx _ hy
+        · exact Or.inl (hlt _ hyS).1
+        · exact Or.inr (hlt _ hxS).1
+        · exact ht.1 _ hxS _ hyS
       · intro x hx y hy he
-        rcases mem_insert.1 hx with rfl | hx <;> rcases mem_insert.1 hy with rfl | hy
+        rcases mem_insert.1 hx with rfl | hxS <;> rcases mem_insert.1 hy with rfl | hyS
         · rfl
-        · exact False.elim ((hlt _ hy).2.ne he.symm)
-        · exact False.elim ((hlt _ hx).2.ne he)
-        · exact ht.2 _ hx _ hy he
+        · exact False.elim ((hlt _ hyS).2.ne he.symm)
+        · exact False.elim ((hlt _ hxS).2.ne he)
+        · exact ht.2 _ hxS _ hyS he
     · intro x hx
       rcases mem_insert.1 hx with rfl | hx
       · exact ⟨fun _ h => h, ha, le_rfl⟩
@@ -3212,7 +3212,7 @@ theorem Trace.projection {zs : List ((X → Bool) → Bool)} {S : Finset (X → 
     · exact agree_of_value _ _ _ hr z ho
   change T.card ≤ _
   rw [← card_image_of_injOn hi]
-  exact card_le_card (image_mono (filter_subset _ _))
+  exact card_le_card (image_mono _ (filter_subset _ _))
 
 /-- The order of quantifiers matters. One chain works for every group
 of NOT gates, even when the group is chosen after seeing the chain. -/
