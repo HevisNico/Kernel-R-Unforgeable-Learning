@@ -14,6 +14,7 @@ is allowed to do with them. We start with two questions from
 The [companion note](A5_joint_thresholds.md) studies exact image membership under real
 threshold queries and votes of modular gates. Section E summarizes its bounds. Sections F and G examine dense pair interactions.
 Section H uses field inversion on a separate family of designed hosts.
+Section I returns to random hosts and arbitrary balanced partitions of the input.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -208,6 +209,27 @@ inversion on $m$ free bits after adaptive exposure, including the case with no e
   hosts. The near-cubic bound in the formula model concerns these hosts.
   The random-host and unrestricted circuit questions remain open.
 
+## I. Balanced cuts on the random host
+
+The following two notes return to the random simple 4-regular triple host.
+
+- [Mixing two planted words](A5_balanced_splices.md) counts possible third
+  witnesses by their joint empirical distribution with the two seeds. With
+  high probability over the host, two independent planted words have probability
+  at most $e^{-0.05n}$ of admitting **any** balanced choice of rows whose
+  mixture is within $m/100$ letters of the image. For exact membership the
+  bound is $e^{-0.18n}$. A balanced choice takes between one and two thirds
+  of the rows from the first word.
+- [Rectangles on one-hot inputs](A5_balanced_rectangles.md) allows a cut to
+  split the indicators of any letter. The proposed bound is exponential for
+  decomposable negation normal forms, even with a small constant distance
+  gap and arbitrary behaviour on malformed inputs. Section 5 allows overlap
+  in accepting proofs. Section 6 gives linear entropy across every balanced
+  circuit cut and linear treewidth for bounded fan-in.
+
+Both arguments also work for addition modulo 59, where membership has
+quadratic-size circuits. The unrestricted size question remains open.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -232,6 +254,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_dense_rank_scales.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_high_rank_votes.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_inverse_restrictions.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_balanced_cuts.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -270,5 +293,10 @@ selector shifts, frequency projections and the conditions between bases.
 decomposition, crossing records, and a regular two-bit example.
 [Section 6 of the inverse note](A5_inverse_restrictions.md#6-verification-and-limitations)
 lists the checks.
+
+[The cut checker](check_balanced_cuts.py) certifies the scalar estimates by rational
+arithmetic and compares two counts on all 34,650 slot assignments of a small
+model. It tests 10,800 settings of four row maps over $A_5$, 1,752 accepting
+proofs and 16,612 crossing records.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
