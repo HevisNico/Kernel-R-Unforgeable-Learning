@@ -19,6 +19,7 @@ Section J treats overlapping blocks, matrix products and repeated reads.
 Section K tests the limits of this method on a replacement label.
 Section L counts reads on individual accepting computations.
 Section M relates distance to the number of failed word comparisons.
+Section N studies the order of reads on short accepting paths.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -320,6 +321,16 @@ projected AND graph itself has an easy threshold of quadratic signs.
 The argument leaves thresholds with arbitrary scores and unrestricted
 Boolean circuits open.
 
+## N. Locality at twice the input length
+
+[Three centres at once](A5_two_reads.md) gives a separate bound
+for actual accepting paths of at most $2m$ queries. On most planted
+inputs a polynomial-size sound program must query linearly many
+distinct pairs of nearby rows within $O(\log n)$ steps of one
+another on **every** such path. The note quantifies the size bound
+for other time windows and explains why its locality condition
+leaves unrestricted semantic read twice open.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -349,6 +360,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_relabelled_completion.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_semantic_proofs.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_parallel_checks.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_two_reads.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -409,5 +421,9 @@ and 271 combinations of proof fragments.
 [The parallel check script](check_parallel_checks.py) tests 7,680
 one-bit row tables, 32,768 exterior change sets, 172 affine subspaces
 in the graph, 51 single-triple sets and 1,168 output amplitudes using exact phase arithmetic.
+
+[The two-read checker](check_two_reads.py) verifies the sampling
+margin exactly and tests 216 private-row cases, 80,352 colourings
+and 360 combinations of paths and interval lengths.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
