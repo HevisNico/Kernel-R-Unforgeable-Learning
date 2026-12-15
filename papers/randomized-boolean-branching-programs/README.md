@@ -18,6 +18,8 @@ Theorem 1 states the bound on page 1. Lemma 3 on pages 4–5 controls two adapti
 
 The [companion review](priority.tex) compares earlier results by query alphabet, permissible read schedules and error guarantee. The [search log](priority-searches.csv) records 150 search expressions in 57 groups. The assessment concerns the branching-program theorem and does not establish priority.
 
+The related research note [Disjoint segments and bit prediction](disjoint-segments/README.md) studies how often a bit can change a segment transition when predicting a bit of field inversion. It explains why counting such transitions on nearby runs still leaves the general $\Omega(n\log^2 n)$ time bound open.
+
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.

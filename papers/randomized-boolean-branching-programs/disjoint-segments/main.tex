@@ -1,0 +1,657 @@
+% Compile twice from this directory. The parent paper supplies the typesetting.
+\input{../layout}
+\renewcommand{\running}{Disjoint segments and bit prediction}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\fancyfoot[L]{\sffamily\color{soft}\footnotesize Kernel R}
+\hypersetup{pdfauthor={Kernel R},pdftitle={Disjoint segments and bit prediction},
+ pdfsubject={Transition sensitivity for randomized Boolean branching programs}}
+\newcommand{\B}{\mathbb F_2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\gate}{\mathcal G}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\e}{\mathrm e}
+\newcommand{\HH}{\boldsymbol h}
+\newcommand{\prlink}[2]{\href{\Repo/pull/#1}{#2}}
+\newcommand{\invnote}{\href{\Repo/blob/d29c071c9ee603cfff52aa7ea80546c62ebb5257/learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/A5_inverse_restrictions.md}{inverse restrictions}}
+\newcommand{\arithnote}[2]{\href{\Repo/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/#1}{#2}}
+\begin{document}
+\thispagestyle{start}
+\noindent{\color{sea}\caps{Kernel R\enspace / \enspace Research note for review}}\hfill
+{\small\sffamily\color{soft}\stamp}\par
+\noindent{\color{ink}\rule{\linewidth}{.9pt}}\par\vspace{7pt}
+{\raggedright\noindent\fontsize{23}{26}\selectfont\bfseries\color{ink}
+Disjoint segments and bit prediction\par}
+\vspace{5pt}
+\noindent{\large\color{soft}Which input bits can change a transition on a nearby run?}\par
+\vspace{7pt}
+\noindent
+A short branching program that predicts one bit of field inversion must have
+many distinct time segments sensitive to each of almost all input bits.
+The incoming states witnessing sensitivity can occur on different nearby
+runs. We give an example where this distinction costs a linear factor.
+The unrestricted $\Omega(n\log^2 n)$ time bound remains open.
+\ruleend
+
+\section{A bound on transitions in disjoint time segments}\label{main}
+All logarithms are binary except $\ln$. Write $L=\log n$. Use any fixed binary
+basis of $\F_{2^n}$ and any $\lambda_0\ne0$ in this field. The target is
+\[
+ F(x)=(-1)^{\Tr(\lambda_0/x)},\qquad 0^{-1}=0,
+\]
+with absolute trace. For a uniform polynomial-time family use $\lambda_0=1$
+and a polynomial basis obtained by deterministic irreducible polynomial
+construction over $\B$~\cite{shoup}.
+
+The input $X$ is uniform on $\B^n$. Independent coins fix a layered program
+of width $n^{O(1)}$. The state and layer specify a bit to query or an idle step.
+Queries may repeat. Every layer costs one step. The single output is a sign
+$J$. Assume $\E FJ\ge 2\eps$ for fixed $\eps>0$, and $T\le nL^2$ layers.
+For each fixed tape, partition time before seeing $X$ into consecutive
+segments of lengths $1\le t_i\le n^\tau$ for fixed $0\le\tau<1$.
+Write $\Phi_i(x,p)$ for the exit state of segment $i$ started in state $p$.
+Write $x^j$ for $x$ with bit $j$ flipped.
+
+\begin{theorem}[Nearby runs]\label{near}
+Fix $0<\rho<(1-\tau)/2$ and $M=\lfloor n^\rho\rfloor$.
+Count a segment for $j$ at $x$ if some input $y$ at Hamming distance at
+most $M$ from $x$, with the same tape, reaches an entry state $p$ of
+that segment, reads $j$ there, and satisfies
+\[
+ \Phi_i(x,p)\ne\Phi_i(x^j,p),\qquad
+ \Phi_i(y,p)\ne\Phi_i(y^j,p).
+\]
+With probability at least $2\eps-o(1)$ over $X$ and the tape, all but
+fewer than $n^{1-\rho/32}$ bits have at least
+$K=\lfloor(\rho/16)^2L^2/4096\rfloor$ such segments each.
+\end{theorem}
+
+Each bit has $\Omega(\log^2 n)$ disjoint witnesses on this event.
+The entry state on $x$ may differ from $p$.
+Section~\ref{nearproof} proves the theorem, including an extension with
+shared information. Section~\ref{dihedral} gives a stronger time bound
+when each segment acts by a translation or reflection on a cyclic register.
+
+\newpage
+\section{Cancellation on a face chosen after observations}\label{faces}
+A coordinate face of support $A$ fixes the bits outside $A$. Write $\B^A$
+for the space of shifts supported on $A$. Set
+$\Delta_h G(x)=G(x)\ol{G(x+h)}$ and iterate for tuples $\HH$.
+The operators commute. For linearly independent directions,
+$\Delta_{\HH}F$ is the product over the $2^{|\HH|}$ distinct translates
+by their span.
+
+For distinct $z_1,\ldots,z_s$ we use
+\begin{equation}\label{poles}
+ \abs{\E_x\prod_{a=1}^s F(x+z_a)}\le 3s\,2^{-n/2}.
+\end{equation}
+Indeed, $\sum_a\lambda_0/(x+z_a)$ has $s$ simple poles and no pole at
+infinity. A function $g^2-g+c$ can only have poles of even order.
+The additive character estimate in~\cite[eqs.~(1.7), (1.9)]{cp} bounds
+the sum off the poles by $(2s-1)2^{n/2}$. Restoring the $s$ points costs
+at most $s$. See also the \arithnote{characters.md}{arithmetic calculation}
+in \prlink{94}{PR~94}.
+
+\begin{lemma}[Uniform faces]\label{facelemma}
+Fix $a>0$. For $n^a\le v\le n^{1-a}$ there is an exceptional set $\bad_v$
+of measure at most $2^{-n/20}$. Outside it, simultaneously for every
+$A$ of size $v$ and every linearly independent tuple $\HH$ of at most
+$3L+20$ directions of weight at most $v$ each, including the empty tuple,
+\begin{equation}\label{goodface}
+ \abs{\E_{z\in\B^A}\Delta_{\HH}F(x+z)}\le 2^{-v/8}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Fix $A,\HH$, put $s=2^{|\HH|}$ and $\ell=\lfloor n/(8v)\rfloor$.
+Expand the $2\ell$-th moment over uniform $x$ of the inner mean.
+Each of the $2\ell$ independent translations by an element of $\B^A$
+contributes a set of $s$ poles. If any pole has odd multiplicity,
+cancel pairs and apply~\eqref{poles} to bound the term by $6\ell s2^{-n/2}$.
+
+Otherwise the intersection graph of the pole sets has no isolated vertex.
+A spanning forest has at most $\ell$ roots. Specifying a parent or a root
+marker at each vertex gives at most $(2\ell+1)^{2\ell}$ choices. A root
+has $2^v$ possible translations. A child has at most $s^2$ given its
+parent, since the two pole sets intersect. Dividing by $2^{2v\ell}$,
+the moment is at most
+\[
+ (2\ell+1)^{2\ell}s^{4\ell}2^{-v\ell}+6\ell s2^{-n/2}.
+\]
+Markov's inequality at the stated threshold costs $2^{v\ell/4}$.
+Since $v\ell=n/8-o(n)$ and $\ell L=o(n)$, the risk is at most $2^{-n/16}$.
+There are $2^{O(vL^2)}=2^{o(n)}$ choices of support and tuple.
+\end{proof}
+
+\lead{Larger faces}
+For a face $C$ of dimension at least $v$, let $\eta_C=\Pr[\bad_v\mid C]$.
+Subdivide $C$ into parallel $v$-faces. Any one that violates~\eqref{goodface}
+lies entirely in $\bad_v$. Thus the bound on $C$ is $2^{-v/8}+\eta_C$.
+In any partition into faces, the total mass of leaves with
+$\eta_C>2^{-v/8}$ is at most $2^{v/8-n/20}$. This accounts for a large
+number of possible leaves without paying their count.
+
+\newpage
+\section{Fixed schedules on small faces}\label{fixed}
+Fix a constant $0<\kappa<1/2$. Let $m=\lfloor n^\kappa\rfloor$,
+$K=\lfloor\kappa^2 L^2/4096\rfloor$ and $v=\lfloor m^{3/4}\rfloor$.
+Use Lemma~\ref{facelemma} at dimension $v$.
+A schedule on $m$ bits is fixed if addresses are prescribed in advance.
+The transition at a prescribed address can depend on the state and can
+ignore the answer.
+
+\begin{lemma}\label{schedule}
+On any $m$-face $C$ with $\eta_C\le 2^{-v/8}$, let $H$ be the output
+of a polynomial-width fixed-schedule program with at most $2K$ occurrences
+of each free position and output modulus at most one. For any Walsh
+character $\chi_\xi(x)=(-1)^{\langle\xi,x\rangle}$,
+\[
+ \abs{\E_C F H\chi_\xi}\le 2^{-\Omega(m^{11/16})}.
+\]
+The schedule, transitions and character may depend on the face.
+\end{lemma}
+\begin{proof}
+Use the cut and colouring method of \prlink{87}{PR~87} and
+\prlink{93}{PR~93}, \invnote, Section~4. Partition the schedule into
+pieces of length $\lceil\sqrt m\rceil$ or less, taking full pieces
+except possibly the last. Give each piece an independent uniform
+colour among $q=\lfloor(\log m)/16\rfloor$ colours.
+
+The number of positions missed by a colour has mean at least
+$m(1-1/q)^{2K}\ge m^{15/16}$ for large $n$. Changing a piece's colour
+affects at most its length in positions. Summing squared lengths bounds
+the variance by $2Km\lceil\sqrt m\rceil$, by revealing one colour at a time
+and summing the variances of the martingale increments.
+Chebyshev's inequality and a union bound give a colouring missing at
+least $m^{15/16}/2$ positions per colour. Choose disjoint $v$-sets
+$A_1,\ldots,A_q$ successively, each missed by its colour. This is possible
+since $qv=o(m^{15/16})$.
+
+Propose all boundary states, including the final one, in
+$O(\sqrt m\,L^3)$ bits. Each colour checks its pieces from the proposed
+entries. The product of checks is one exactly for the correct record,
+by chronological induction. Each colour's check ignores its own $A_i$.
+
+For a fixed record apply Cauchy--Schwarz on the cosets of $\B^{A_i}$
+in turn. A factor constant on the current cosets can be dropped by
+bounding its modulus by one before squaring. Expanding the conditional
+square introduces a difference along a uniform shift in $\B^{A_i}$.
+Previously translated copies of a later check still ignore its assigned
+set. The character disappears after two differences.
+Nonzero shifts are linearly independent by disjointness. A zero shift
+costs at most $q2^{-v}$ in total, so the absolute contribution is at most
+\[
+ \left(q2^{-v}+2^{-v/8}+\eta_C\right)^{1/2^q}
+\]
+by Lemma~\ref{facelemma}. Since $v/2^q=\Omega(m^{11/16})$ dominates
+$\sqrt m\,L^3$, summing over the records proves the claim.
+\end{proof}
+
+\lead{Use with information revealed in advance}
+The estimate also applies after multiplying by an indicator that has a
+Walsh expansion of absolute coefficient sum at most one, by linearity.
+It will be important to estimate a signed integral on the whole face
+before restricting attention to inputs on which a simulation succeeds.
+
+
+\newpage
+\section{Two restrictions and a common set of witnesses}\label{two}
+A segment with its entry state specified is a decision tree. Only
+$O(L)$ bits at the cuts are needed in this section. The internal trees
+may otherwise be arbitrary. Fix $0<\rho<1$ and put
+\[
+ u=\min(\rho,1-\tau)/8,\quad \kappa=u/2,\quad M=\lfloor n^\rho\rfloor.
+\]
+Use $m,K$ from Section~\ref{fixed} with this $\kappa$.
+Choose a uniform $M$-set $V$ independent of $X$ and the tape. Fix the bits
+outside $V$ to their values in $X$, giving a face $C$.
+
+\lead{Optional information}
+After seeing the tape, $V$ and the exposed values, one may select a
+summary $w$ of the input of length at most $\lfloor n^{\kappa/2}\rfloor$.
+It can be the answers to adaptive parity queries. Alternatively, for
+each proposed value $w_0$, the predicate $w=w_0$ must have a polynomial-width
+fixed-schedule verifier on $C$ with at most $K$ occurrences per free position.
+The schedule can depend on $w_0$. An empty summary is allowed.
+Write $C_w$ for the inputs in $C$ with that summary.
+
+\lead{Which reads count}
+At an internal node of a segment tree, consider the inputs in $C_w$
+that actually reach this node with the specified entry state and internal
+history. Count its query if both answers occur, the segment exit varies,
+and the program's final output varies on these inputs. The two variations
+can use different pairs. In particular we make no assertion about flipping
+one bit here. Let $A_i(C_w)$ contain the positions counted at any such node
+in segment $i$. For $j\in V$ set
+\[
+ d_j(C_w)=\#\{i:j\in A_i(C_w)\}.
+\]
+
+\begin{theorem}[One face]\label{common}
+For each fixed strategy for the summary, under the assumptions of
+Section~\ref{main},
+\begin{equation}\label{commonbound}
+ \Pr\big[\#\{j\in V:d_j(C_w)<K\}<M n^{-u/2}\big]\ge 2\eps-o(1).
+\end{equation}
+The tape, face and summary value are common to all these witnesses.
+\end{theorem}
+
+\subsection{Selecting the second restriction}
+Let $D=\{j\in V:d_j(C_w)<K\}$. If $|D|<M n^{-u/2}$ the simulator
+returns zero. Otherwise choose a uniform $m$-subset $U$ of $D$ and expose
+$V\setminus U$. The set $D$ is determined by the first face and the
+summary value, with no computational restriction on finding it.
+Each segment with $A_i(C_w)\cap U$ a singleton is allotted one scheduled
+read of that position. No other segment gets a read. Each free bit occurs
+fewer than $K$ times. The schedule can be set using a proposed $w$,
+before checking that proposal.
+
+\newpage
+\subsection{What the simulator does}
+At a segment node use the set of completions from the definition of
+$A_i(C_w)$. Reject with value zero if it is empty. If the final sign is
+constant, return it. If the exit state is constant, go straight to that
+state. Follow forced replies and use exposed bits without a new query.
+Every other request is for a member of $A_i(C_w)\cap U$. If this is a
+singleton, the scheduled read supplies the answer, including any repeats.
+Otherwise reject.
+
+Given the incoming state, one can tabulate the resulting transition
+for each possible reply to the single scheduled read. Compose stretches
+without scheduled reads into the adjoining transitions. The simulator
+has polynomial width, including absorbing states for rejection and
+both answers. With the true summary it either returns the correct answer
+or rejects, by induction over segments. If a collision causes a rejection,
+the request that triggered it is on the true path of that segment.
+This is why the rejection bound below uses only one actual path.
+
+\subsection{How often two candidate positions collide}
+Fix $x$ and the tape \emph{before} sampling $V$. Let $Q_i(x)$ be the set
+of positions actually read in segment $i$. With probability $1-o(1)$,
+simultaneously for all $i$,
+\begin{equation}\label{cap}
+ |Q_i(x)\cap V|\le B=C_0(Mn^{\tau-1}+L)
+\end{equation}
+for a sufficiently large absolute $C_0$. Indeed the chance of at least
+$a$ hits is at most $\binom{t_i}{a}(M/n)^a\le(\e t_i M/(an))^a$.
+Take a union bound over the at most $nL^2$ segments.
+
+Fix $V$ satisfying~\eqref{cap}, hence also the true summary and $D$.
+If $|D|\ge Mn^{-u/2}$, a collision requires some $j\in Q_i(x)\cap U$
+and a distinct member of $A_i(C_w)\cap U$. Each ordered pair of distinct
+members of $D$ has inclusion probability at most $(m/|D|)^2$. Thus
+\begin{align}
+ \Pr_U[\text{collision rejection}]
+ &\le B(m/|D|)^2\sum_i |A_i(C_w)\cap D| \notag\\
+ &\le BKm^2/|D| \notag\\
+ &\le O\big(L^2 n^{3u/2}(n^{\tau-1}+Ln^{-\rho})\big)=o(1).
+ \label{pairbound}
+\end{align}
+The second factor in the first line counts possible queries from all
+relevant states. Replacing it by a count on the actual run would miss
+some collisions.
+
+\lead{Quantifier order}
+This calculation works with $x$ fixed because $U$ is sampled after $D$
+has been determined. For the correlation calculation we must instead
+fix a proposed summary and average over the remaining $m$ coordinates
+without conditioning on any predicted answer.
+
+\newpage
+\subsection{Paying for the summary and proving Theorem~\ref{common}}
+For each proposed summary, couple the choice of $U$ by using the first
+$m$ members of $D$ in an independent random permutation. Fix the tape,
+$V$, that permutation and the proposal. Exposing the bits outside $V$
+and then the specified bits of $V$ partitions the cube into ordinary
+faces. On a nontrivial leaf apply Lemma~\ref{schedule} to the simulator
+multiplied by the indicator of the proposed summary.
+
+For a proposed parity dialogue the queries are fixed and its indicator
+is a product of $(1\pm\chi_\xi)/2$, hence has Walsh coefficient mass at
+most one. In the other case concatenate the verifier and the simulator,
+substituting any exposed constants. The total is at most $2K$ occurrences
+per position. For either verification rule the exceptional leaves cost at
+most $2^{v/8-n/20}$ for this proposal. Summing over at most
+$2^{O(n^{\kappa/2})}$ proposals still gives $o(1)$ because
+$m^{11/16}\gg n^{\kappa/2}$. The true summary is unique.
+
+Let $J'$ be the resulting simulated sign or zero. Then $\abs{\E FJ'}=o(1)$
+and $|J-J'|$ is the indicator of rejection. Equations~\eqref{cap}
+and~\eqref{pairbound} imply
+\[
+ 2\eps\le |\E FJ'|+\Pr[\text{rejection}]
+ \le \Pr[|D|<Mn^{-u/2}]+o(1).
+\]
+This proves Theorem~\ref{common}.
+
+\section{A single flip from a reachable state}\label{nearproof}
+We now use $\rho<(1-\tau)/2$, so $u=\rho/8$.
+The next result includes Theorem~\ref{near} with empty summary and
+$\gate$ equal to the full cube.
+
+\begin{proposition}[Witnesses with a prescribed summary]\label{typical}
+For each tape fix a summary as in Section~\ref{two} on the whole input
+and an arbitrary set $\gate$ of inputs, both before drawing $V$.
+Suppose $\Pr[X\notin\gate]\le\beta$ on average over the tapes.
+In Theorem~\ref{near} one can require $y\in\gate$ and $w(y)=w(x)$
+with lower probability bound $2\eps-2\beta-o(1)$.
+\end{proposition}
+
+\begin{proof}
+For each segment and entry state, restrict its tree to $C$, answering
+repeated queries from a cache. Replace the row by rejection if the
+restricted tree can encounter two distinct free positions along any
+branch. Fix the original $x$ and tape. At the true entry of a segment
+the path to the first free position is prescribed by $x$ up to that
+position. For either possible answer, the path to the next new free
+position uses the values of $x$ elsewhere. For each pair of times and
+either first reply, two distinct specified positions must both lie in
+$V$. This bounds the chance of any first rejection by
+\begin{equation}\label{onerow}
+ 2(M/n)^2\sum_i t_i^2\le 2n^{2\rho+\tau-1} L^2=o(1).
+\end{equation}
+There is no union bound over entry states.
+
+\newpage
+In each segment take as candidate positions the variables of all
+nonconstant surviving rows reached by at least one $y\in\gate\cap C_w$
+without prior rejection. Each such row is a nonconstant function of a
+single free bit $j$ on the whole face, even when some points of the face
+do not reach its entry state. Hence its exit changes on flipping $j$
+at \emph{every} point of the face from this state. On the witnessing
+run it must read $j$. This gives both inequalities of Theorem~\ref{near}
+for any centre $x\in C_w$.
+
+Repeat the second restriction and simulation with these candidate sets.
+An entry without a compatible witness may reject. For a surviving
+constant row, its exit can be used without a read. For a nonconstant
+row, a single candidate from the retained set suffices as before.
+For $x\in\gate$ the first rejection is covered by~\eqref{onerow} or by
+the collision estimate~\eqref{pairbound} with $B=1$, apart from the
+event of too few light positions. Indeed, before a rejection each true
+surviving row asks at most one distinct free bit. For $x\notin\gate$
+the error costs at most two. The correlation calculation is unchanged.
+The set $\gate$ is used in constructing the simulator and never inserted
+as a factor in the integral. The resulting face event has probability
+at least $2\eps-2\beta-o(1)$.
+
+Finally fix $x$ and the tape. If at least $n^{1-u/4}$ positions have
+fewer than $K$ witnesses of the required kind within distance $M$, their
+intersection with $V$ has mean at least $Mn^{-u/4}$. It exceeds
+$Mn^{-u/2}$ with probability $1-o(1)$ by the hypergeometric variance
+bound. All these positions are light on $C_w$ since any two points in
+$C$ are within distance $M$. The summary is fixed independently of $V$,
+so the set of deficient positions in this argument is fixed as well.
+This proves the proposition.
+\end{proof}
+
+\subsection{When the count gives a time bound}\label{time}
+Write
+\[
+ I_i(x)=\#\{j:\exists p,\ \Phi_i(x,p)\ne\Phi_i(x^j,p)\}.
+\]
+Theorem~\ref{near} gives
+\begin{equation}\label{price}
+ \Pr\left[\sum_i I_i(X)\ge (n-n^{1-\rho/32})K\right]
+ \ge 2\eps-o(1).
+\end{equation}
+If $a_i(x)$ bits of $x$ suffice to determine the entire transformation
+$p\mapsto\Phi_i(x,p)$ on every input agreeing on those bits, then
+$I_i(x)\le a_i(x)$. Every sensitive position must belong to any such
+certificate. Thus an expected total certificate size $O(T)$ implies
+$T=\Omega(nL^2)$ at fixed advantage. The same holds under an $O(T)$
+bound outside a set of probability $o(1)$.
+
+In particular, this applies if a bounded number of simulations per
+segment determine its whole transformation. Their starting states can
+be chosen from the segment description and earlier replies. In general,
+a single path uses at most $t_i$ reads and need not determine that table.
+
+\newpage
+\section{Why the state in the witness matters}\label{rotation}
+Take $n=2^L$ and a fixed $L$-by-$n$ binary matrix $A$. In one scan
+compute $r=Ax$, interpreted as an integer modulo $n$. In a second scan
+read addresses $r+t\bmod n$ for $0\le t<n$, accumulating parity while
+retaining $r$. Each layer is a segment. This $2n$-layer program computes
+parity and uses $O(L)$ bits. We show that the transition count can be
+large even with genuinely reachable states.
+
+Fix $0<\rho<1/2$. Choose $A$ so that for a uniform $M$-set $V$ the
+following holds with probability $1-o(M/n)$. In each cyclic interval of
+length at least $n/5$, the columns indexed by $V$ in that interval,
+augmented by a last coordinate one, span $\B^{L+1}$. To see existence,
+with failure $\exp(-\Omega(M))$ every such interval has at least $M/10$
+free positions, by sampling without replacement and a union over at most
+$n^2$ intervals. For uniform independent columns, any nonzero linear
+form with a nonzero part on the first $L$ coordinates vanishes on all
+of these augmented columns with probability at most $2^{-M/10}$.
+The last coordinate alone cannot vanish. A union bound and averaging
+give the desired fixed matrix.
+
+On a good face fix $j\in V$ and $n/4\le t<n/2$. Set $r=j-t\bmod n$.
+The free positions in the prefix of this rotation allow a prescribed
+prefix parity. Those strictly after $j$ then allow the required $Ax=r$
+and a fixed suffix parity, for either value of $x_j$. Thus two runs
+reach the same state, read $j$, have different exit states at this layer
+and give different final signs. Every free $j$ has at least $n/4$ such
+layers. For each $j$ a good $V$ containing it exists since the failure
+probability is $o(M/n)$. This also gives nearby witnesses at every $x$.
+
+The $L$ parity answers specifying $r$ suffice to prevent this example
+from having many witnesses in a single summary cell. Given those answers
+each position occurs at most twice across the two scans. The same
+summary is used at every cut.
+
+\lead{Open implication}
+For the stronger witnesses in Proposition~\ref{typical}, every counted
+pair can be covered by an actual read on a nearby input. Any one run
+covers at most $T$ pairs. Covering the guaranteed set therefore
+requires at least $(n-n^{1-\rho/32})K/T$ runs. For example, suppose an admissible summary
+ensured that, except on a set of centres and tapes of probability $o(1)$,
+at most $c$ runs covered the counted pairs for some fixed $c$.
+Taking $\gate$ to be the full cube, Proposition~\ref{typical} would imply
+\[
+ cT\ge (n-n^{1-\rho/32})K.
+\]
+It would suffice to cover even a constant fraction of these pairs.
+The rotation shows why this step needs an argument about the predictor
+or the choice of summary.
+
+
+\newpage
+\section{Rank of the surviving parity characters}\label{rank}
+We next give a way to control some computations even when the addresses
+are hard to describe. Let $R(x)=\sum_{\xi\in D}a_\xi\chi_\xi(x)$
+with real coefficients, $|D|\le W$. The number of terms counts
+frequencies in the exponent. There is no bound on their weights or on
+the sizes of the coefficients.
+
+\begin{theorem}\label{ranktheorem}
+For $W\le 2^{n/10}$ and $n$ sufficiently large,
+\begin{equation}\label{rankbound}
+ \abs{\E_x F(x)\e^{\ii R(x)}}\le 2^{-\Omega(n^2/(n+W))}.
+\end{equation}
+On a face $C$ of dimension at least $v$ as in Lemma~\ref{facelemma},
+for $W\le n^2$ and an initial independent tuple $\HH$ of at most
+$L+5$ directions of weight at most $v$ each,
+\begin{equation}\label{localrank}
+ \abs{\E_C (\Delta_{\HH}F)\e^{\ii R}}\le
+ \eta_C+2^{-\Omega(v^2/(v+W))}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For $h_1,\ldots,h_d$ sampled independently and uniformly in a binary
+vector space, the $d$ differences of $\e^{\ii R}$ have exponent
+\[
+ 2^d\sum_{\xi\in D_*} a_\xi\chi_\xi(x),\qquad
+ D_*=\{\xi\in D:\langle \xi,h_i\rangle=1\ \text{for every }i\}.
+\]
+Each linearly independent $s$-tuple survives with probability $2^{-ds}$.
+Consequently
+\begin{equation}\label{survival}
+ \Pr[\rk D_*\ge s]\le \binom Ws 2^{-ds}
+      \le \left(\frac{\e W}{s2^d}\right)^s.
+\end{equation}
+Use restricted characters on a face, merging frequencies after restriction.
+On the event $\rk D_*<s$ the phase depends on fewer than $s$ parities.
+Its Walsh coefficient mass is at most $2^{s/2}$ by Parseval and
+Cauchy--Schwarz. This argument allows strong dependence among survivors.
+
+On the full cube take $s=\lceil n/64\rceil$ and
+$d=\lceil\log(16(1+W/s))\rceil\le n/8$. The probability of linear
+dependence of the directions is at most $2^{d-n}$. Otherwise for
+every character, squaring and inserting one more uniform difference gives
+\[
+ \big|\E_x\chi_\xi(x)\Delta_{h_1,\ldots,h_d}F(x)\big|^2
+       \le 2^{d-n}+3\cdot 2^{d+1-n/2}.
+\]
+The extra direction falls in the old span with probability $2^{d-n}$.
+Outside the span use~\eqref{poles}, since the character contributes only a
+constant of modulus one. Even after paying $2^{s/2}$, the bound on the
+absolute correlation is $2^{-\Omega(n)}$. The two exceptional events
+have that same bound. Iterated Cauchy--Schwarz gives
+$|\E G|^{2^d}\le\E_{h_1,\ldots,h_d}|\E_x\Delta_{h_1,\ldots,h_d}G(x)|$.
+Take $G=F\e^{\ii R}$ and use $2^d\le32(1+W/s)$.
+
+\newpage
+For~\eqref{localrank} subdivide $C$ into parallel $v$-faces. On any one
+containing a point outside $\bad_v$, repeat with $s=\lceil v/64\rceil$
+and the same formula for $d$. Take the new shifts in the free subspace.
+The probability of dependence with the initial tuple is at most
+$2^{|\HH|+d-v}$. With the extra shift the bound for a squared Walsh
+coefficient is now $2^{|\HH|+d-v}+2^{-v/8}$ by~\eqref{goodface}.
+The total number of directions is at most $3L+20$. The same rank
+calculation leaves $2^{-\Omega(v)}$ before the $2^d$-th root.
+Subfaces wholly in $\bad_v$ cost at most $\eta_C$.
+\end{proof}
+
+\subsection{Residues and thresholds}
+An integer-valued $R$ followed by decoding modulo $m_0$ with any
+function of modulus at most one is a linear combination of
+$\exp(2\pi\ii j R/m_0)$, $0\le j<m_0$, of coefficient mass at most
+$\sqrt{m_0}$ by Parseval. A single residue indicator has mass one.
+Thus for constant $m_0$, fixed advantage requires $W=\Omega(n^2)$.
+
+A real threshold of $W$ parities has an equivalent integer representation
+with weights of magnitude at most $2^{O((W+1)\log(W+2))}$. Move the
+threshold slightly to settle ties on the finite domain and scale to
+margin one. Write each weight and the bias as differences of nonnegative
+variables and minimise their sum subject to the margin constraints.
+Compact sublevel sets give an extreme optimum. Clear the common
+denominator in Cramer's rule and apply Hadamard's inequality to the
+active constraints on at most $2(W+1)$ variables with entries $0,\pm1$.
+
+On a cycle of length three plus twice the sum of the absolute integer
+weights, including the bias, the threshold is an interval. Summing a
+geometric progression bounds the absolute Fourier coefficients by
+$O(1/j)$ up to half the cycle. Their total mass is
+$O((W+1)\log(W+2))$, including the constant and allowing a sign output.
+Each phase is covered by~\eqref{rankbound}. For $W\le n^2$ this gives
+$W=\Omega(n^2/\log n)$ for fixed advantage. Larger $W$ already satisfy
+this conclusion.
+
+\section{When a segment acts on a cyclic register}\label{dihedral}
+Here we lift the assumption $T\le nL^2$. At the cuts the entire state
+is a register $z$ modulo $m_0$, with $2\le m_0\le n^{O(1)}$. Assume
+that on every input the action on all initial values is
+\begin{equation}\label{action}
+ z\longmapsto s_i(x)z+b_i(x)\pmod{m_0},\qquad s_i(x)\in\{-1,1\}.
+\end{equation}
+The initial value is fixed by the tape and the final decoding is arbitrary.
+The inside of each segment can use the full logarithmic memory, with
+queries depending on the entire current state. Only the net action
+satisfies~\eqref{action}.
+
+\newpage
+\begin{theorem}\label{cyclic}
+If $t_i\le n^\tau$ for fixed $0\le\tau<1$, any fixed advantage under
+assumption~\eqref{action} requires $T\ge n^{(3-\tau)/2-o(1)}$.
+In particular for segments of length at most $\sqrt n$ the exponent
+is $5/4-o(1)$.
+\end{theorem}
+\begin{proof}
+Suppose $T\le n^{(3-\tau)/2-\zeta}$ for fixed
+$0<\zeta<(1-\tau)/2$. Simulate each segment from zero and one to
+determine its entire transformation in $d_i\le2t_i$ reads. Choose the
+positive sign in the ambiguous case $m_0=2$. Keep each bit free
+independently with probability $p=n^{-(1+\tau)/2}$ and expose all
+other values.
+
+\lead{Restricting all branches}
+Cache repeated answers. For any one of these trees the probability that
+\emph{some} branch still has depth at least $j$ is at most
+\[
+                  2^{j-1}\binom{d_i}j p^j .
+\]
+Indeed, fix the full input, the times of the first $j$ new free bits,
+and replies to the first $j-1$ of them. At other new positions follow
+the fixed input. A successful prescription requires $j$ distinct marked
+positions. In particular the number $H$ of trees that initially make
+at least one free query satisfies $\E H\le p\sum_i d_i$.
+
+Since $p\max d_i\le 2n^{-(1-\tau)/2}$, a union bound with sufficiently
+large constant $j$ bounds every residual depth by a constant with high
+probability. The expected number of trees with depth at least two is
+\[
+ O(p^2\textstyle\sum_i d_i^2)
+      =O(p^2 n^\tau T)=O(pn\,n^{-\zeta}).
+\]
+Expose every free variable in those trees. With high probability this
+costs $o(pn)$ bits because each tree of bounded depth has bounded size.
+The choice uses the marks and the previously exposed values alone.
+The remaining input is uniform on a face of dimension $v\sim pn$.
+
+\lead{Composing the restricted transformations}
+Each sign is now a signed character and each translation has an integer
+representative that is a real sum of at most two characters. Contract
+consecutive constant transformations. In
+\[
+ z_{\rm final}=z_0\prod_i s_i+\sum_i b_i\prod_{j>i}s_j\pmod{m_0}
+\]
+there are at most $3H+2$ characters after expansion, since each suffix
+product is a signed character. Markov's inequality and
+$\E H\le2pT\le 2(pn)^2 n^{-\zeta}$ give $H\le(pn)^2 n^{-\zeta/2}$
+with high probability.
+
+Apply~\eqref{localrank} with empty initial tuple. Its exponential term
+is $2^{-\Omega(\min(v,n^{\zeta/2}))}$, which absorbs the polynomial
+decoding mass. For $pn/2\le v\le 2pn$ the union of the exceptional sets
+has measure $2^{-\Omega(n)}$. Integrate this error over the face
+partition and bound the output by one on bad restrictions. This proves
+$o(1)$ correlation uniformly in the tape.
+\end{proof}
+
+\input{windows}
+
+\phantomsection
+\addcontentsline{toc}{section}{Sources and verification}
+\section*{Sources and verification}
+The cut records follow the \href{\Repo/blob/ffeb13821ab25f75824f72be963745c2cda7ff76/papers/randomized-boolean-branching-programs/programs.tex}{parent paper}.
+The colouring argument uses \invnote\ in \prlink{93}{PR~93}.
+The \arithnote{translations.md}{simultaneous translation} and
+\arithnote{characters.md}{field inversion} arguments are from
+\prlink{94}{PR~94}. The comparison of residual functions in
+\prlink{96}{PR~96} motivates testing an exit by what the remaining
+computation can still do with it. Our suffixes may reread the entire
+input. No theorem about ordered decision diagrams is used here.
+
+The accompanying \texttt{check\_segments.py} checks finite instances
+of the rank bound, restrictions, register composition, row calculations,
+simulation, reachability, rotation and the mask translation identity. The estimates for growing
+input lengths require the proofs. These results are proposed for
+independent mathematical review.
+
+\begin{thebibliography}{9}
+\bibformat
+\bibitem{cp}
+T. Cochrane and C. Pinner.
+\href{https://www.math.ksu.edu/~cochrane/research/stepmix.pdf}{Using
+Stepanov's method for exponential sums involving rational functions}.
+Equations (1.7) and (1.9).
+\bibitem{shoup}
+V. Shoup.
+\href{https://www.shoup.net/papers/detirred.pdf}{New algorithms for
+finding irreducible polynomials over finite fields}.
+\end{thebibliography}
+\end{document}
