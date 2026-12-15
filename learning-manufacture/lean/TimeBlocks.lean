@@ -9,7 +9,7 @@ The clock is free and the state set bounds the width. -/
 noncomputable section
 namespace ProbeBounds.Time
 open scoped Classical
-variable {I A Q : Type} [DecidableEq I] [Fintype I] {r B : ℕ}
+variable {I A Q : Type} [DecidableEq I] [Fintype I] {r B H : ℕ}
 
 structure Program (I A Q : Type) where
   start : Q
@@ -79,28 +79,29 @@ theorem cap (x : I → A) (l t : ℕ) (q : Q) : ((P.chunk l t q).seen x).card �
 def path (B : ℕ) (x : I → A) (j : Fin r) :=
   (P.chunk B (j.val*B) (P.state x (j.val*B))).seen x
 
-abbrev Record (Q : Type) (r : ℕ) := Fin r → Q × Bool × Bool
+abbrev Record (Q : Type) (r H : ℕ) := Fin r → Q × (Fin H → Bool) × (Fin H → Bool)
 
-def tag (i l : I) (q : Q) (S : Finset I) := (q,decide (i ∈ S),decide (l ∈ S))
+def tag (i l : Fin H → I) (q : Q) (S : Finset I) :=
+  (q,fun a => decide (i a ∈ S),fun a => decide (l a ∈ S))
 
-def actual (B : ℕ) (i l : I) (x : I → A) (j : Fin r) :=
+def actual (B : ℕ) (i l : Fin H → I) (x : I → A) (j : Fin r) :=
   tag i l (P.state x ((j.val+1)*B)) (P.path B x j)
 
-def before (g : Record Q r) (t : ℕ) :=
+def before (g : Record Q r H) (t : ℕ) :=
   if h : 0 < t ∧ t ≤ r then (g ⟨t-1,by omega⟩).1 else P.start
 
-def proposed (B : ℕ) (g : Record Q r) (j : Fin r) :=
+def proposed (B : ℕ) (g : Record Q r H) (j : Fin r) :=
   P.chunk B (j.val*B) (P.before g j.val)
 
 omit [Fintype I] in
-theorem before_actual (B : ℕ) (i l : I) (x : I → A) (t : ℕ) (h : t ≤ r) :
+theorem before_actual (B : ℕ) (i l : Fin H → I) (x : I → A) (t : ℕ) (h : t ≤ r) :
     P.before (r := r) (P.actual B i l x) t = P.state x (t*B) := by
   cases t with
   | zero => simp [before,state]
   | succ t => simp [before,h,actual,tag]
 
 omit [Fintype I] in
-theorem certify (i l : I) (x : I → A) (g : Record Q r) (B : ℕ)
+theorem certify (i l : Fin H → I) (x : I → A) (g : Record Q r H) (B : ℕ)
     (check : ∀ j, tag i l ((P.proposed B g j).play x) ((P.proposed B g j).seen x) = g j) :
     g = P.actual B i l x := by
   have eq (t : ℕ) (h : t ≤ r) : P.before g t = P.state x (t*B) := by

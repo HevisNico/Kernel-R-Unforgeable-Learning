@@ -16,9 +16,9 @@ def productBound [Fintype A] (f : (I → A) → ℂ) (m : ℕ) (δ : ℝ) :=
 namespace Program
 variable (P : Program I A Q) (B m D : ℕ) (i l : I) (c : Fin r → Bool) (out : Q → ℂ)
 
-def coeff (g : Record Q r) :=
-  (↑(tilt D (Finset.univ.filter fun j => (g j).2.1) true c *
-    tilt D (Finset.univ.filter fun j => (g j).2.2) false c) : ℂ) * out (P.before g r)
+def coeff (g : Record Q r 1) :=
+  (↑(tilt D (Finset.univ.filter fun j => (g j).2.1 0) true c *
+    tilt D (Finset.univ.filter fun j => (g j).2.2 0) false c) : ℂ) * out (P.before g r)
 
 def weighted (x : I → A) :=
   if keep (P.path B x) m c then
@@ -26,7 +26,7 @@ def weighted (x : I → A) :=
     out (P.state x (r*B)) else 0
 
 omit [Fintype I] [DecidableEq I] in
-theorem coeff_norm (unit : ∀ q, ‖out q‖ ≤ 1) (g : Record Q r) :
+theorem coeff_norm (unit : ∀ q, ‖out q‖ ≤ 1) (g : Record Q r 1) :
     ‖P.coeff D c out g‖ ≤ (2:ℝ)^(2*D) := by
   rw [coeff,norm_mul,Complex.norm_real,Real.norm_eq_abs,abs_of_nonneg
     (mul_nonneg (tilt_pos _ _ _ _) (tilt_pos _ _ _ _)),two_mul,pow_add]
@@ -36,23 +36,23 @@ theorem coeff_norm (unit : ∀ q, ‖out q‖ ≤ 1) (g : Record Q r) :
 
 omit [Fintype I] in
 theorem coeff_actual (x : I → A) :
-    P.coeff D c out (P.actual B i l x) =
+    P.coeff D c out (P.actual B (fun _ : Fin 1 => i) (fun _ => l) x) =
     (↑(tilt D (visits (P.path B x) i) true c * tilt D (visits (P.path B x) l) false c) : ℂ) *
       out (P.state x (r*B)) := by
   rw [coeff,before_actual _ _ _ _ _ _ le_rfl]
-  have e : (Finset.univ.filter fun j : Fin r => (P.actual B i l x j).2.1) =
+  have e : (Finset.univ.filter fun j : Fin r => (P.actual B (fun _ : Fin 1 => i) (fun _ => l) x j).2.1 0) =
       visits (P.path B x) i := by ext; simp [actual,tag,visits]
-  have h : (Finset.univ.filter fun j : Fin r => (P.actual B i l x j).2.2) =
+  have h : (Finset.univ.filter fun j : Fin r => (P.actual B (fun _ : Fin 1 => i) (fun _ => l) x j).2.2 0) =
       visits (P.path B x) l := by ext; simp [actual,tag,visits]
   rw [e,h]
 
 variable [Fintype Q]
 
 theorem record_sum (x : I → A) (f : (I → A) → ℂ) :
-    P.weighted B m D i l c out x * f x = ∑ g : Record Q r, P.coeff D c out g *
-      ((P.verifier B m i l g c true).run x * (P.verifier B m i l g c false).run x * f x) := by
+    P.weighted B m D i l c out x * f x = ∑ g : Record Q r 1, P.coeff D c out g *
+      ((P.verifier B m (fun _ => i) (fun _ => l) g c true).run x * (P.verifier B m (fun _ => i) (fun _ => l) g c false).run x * f x) := by
   simp_rw [verify]
-  rw [Finset.sum_eq_single (P.actual B i l x)]
+  rw [Finset.sum_eq_single (P.actual B (fun _ : Fin 1 => i) (fun _ => l) x)]
   · rw [coeff_actual,weighted]
     by_cases h : keep (P.path B x) m c <;> simp [h]
   · intro g _ h
@@ -65,13 +65,13 @@ theorem records (unit : ∀ q, ‖out q‖ ≤ 1) (hard : productBound f m δ) :
     ‖𝔼 x, P.weighted B m D i l c out x * f x‖ ≤
       ((Fintype.card Q:ℝ)*4)^r * (2^(2*D) * δ) := by
   simp_rw [record_sum]
-  have swap (g : (I → A) → Record Q r → ℂ) :
+  have swap (g : (I → A) → Record Q r 1 → ℂ) :
       (𝔼 x, ∑ j, g x j) = ∑ j, 𝔼 x, g x j := by
     simp only [Finset.expect_eq_sum_div_card,div_eq_mul_inv,← Finset.sum_mul]
     rw [Finset.sum_comm]
   rw [swap]
   refine (norm_sum_le _ _).trans ?_
-  have card : (Fintype.card (Record Q r) : ℝ) = ((Fintype.card Q:ℝ)*4)^r := by
+  have card : (Fintype.card (Record Q r 1) : ℝ) = ((Fintype.card Q:ℝ)*4)^r := by
     simp [Record]
   rw [← card,← Finset.card_univ,← nsmul_eq_mul,← Finset.sum_const]
   refine Finset.sum_le_sum fun g _ => ?_

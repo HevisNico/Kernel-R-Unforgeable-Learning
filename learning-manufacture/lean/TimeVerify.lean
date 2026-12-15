@@ -8,8 +8,8 @@ with too few unread positions. -/
 noncomputable section
 namespace ProbeBounds.Time.Program
 open scoped Classical
-variable {I A Q : Type} [DecidableEq I] [Fintype I] {r B : ℕ}
-variable (P : Program I A Q) (B m : ℕ) (i l : I) (g : Record Q r)
+variable {I A Q : Type} [DecidableEq I] [Fintype I] {r B H : ℕ}
+variable (P : Program I A Q) (B m : ℕ) (i l : Fin H → I) (g : Record Q r H)
 
 def scan : List (Fin r) → Finset I → Tree I A
   | [], U => .leaf (if m ≤ U.card then 1 else 0)

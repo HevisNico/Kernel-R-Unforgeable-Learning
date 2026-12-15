@@ -188,9 +188,40 @@ It trades the leading constant for a shorter sampling argument.
    providing both seed words for free simulates each original program
    step for step and preserves the uniform law.
 
+### Leading coefficient for bounded time
+
+[SharpTime](../SharpTime.lean) proves
+`ProbeBounds.Time.Full.leading_time_space`. For fixed c ≥ 4, ε > 0
+and η > 0, a single threshold R works for every machine and tape law
+above. If RS ≤ N and success is at least 1/2 + ε, then
+
+  T ≥ ((1 − 2/c)/8 − η) N log₂(N/S).
+
+The proof chooses the slack independently of the advantage. The mean
+time theorem above still gives the order bound.
+
+1. Choose integers C > 4/ε and K > 51/η. Each side samples H independent
+   uniform addresses. [SharpAnchor](../SharpAnchor.lean) selects one
+   visited in at most (K+2)t blocks whenever possible. Choose H so
+   ((K+1)/(K+2))^H ≤ 1/C. [SharpSampling](../SharpSampling.lean)
+   bounds the loss from selection failures, collisions and small
+   unread sets. The selected address need not be uniform.
+2. [SharpRecords](../SharpRecords.lean) and [SharpAverage](../SharpAverage.lean)
+   record the visit bits of all candidates. Thus the selection is
+   determined by the record and costs 2H extra bits per block.
+3. Set t = floor(log₂(N/S)/(8K+50)), L = (K+4)t and r = 2^(4t).
+   [SharpScale](../SharpScale.lean) uses b = floor(n/2^((8K+40)t)),
+   m = 2^((7K+37)t)b and k = 16Lb. [SharpBox](../SharpBox.lean)
+   bounds the fourth-moment overhead by 2^((8L+4)b), leaving enough
+   room for correlation at most 2^(-b).
+4. [SharpCost](../SharpCost.lean) and [SharpLimit](../SharpLimit.lean)
+   show that T ≤ Ktn forces success at most 1/2 + 4/C once t is
+   sufficiently large. Use n ≥ (1 − 2/c)N and log₂(N/S) ≤ (8K+51)t
+   to conclude.
+
 ## Remaining work
 
-The sharper leading constant (1 − 2/c)/8, the entropy-budget version,
+The entropy-budget version,
 the small-correlation refinement, the ternary M2 construction and the
 safe-deletion reduction remain open here. The separate cubic result
 assumes simultaneous mixed rank.
