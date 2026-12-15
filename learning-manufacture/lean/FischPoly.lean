@@ -1896,4 +1896,294 @@ theorem fisch_forbidden_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
   rw [← he]
   exact d.bound bad S tr
 
+/-! ## Reading the NOT vector with monotone gates
+
+Keep all NOT connections. For any integer threshold j, append an output
+bit as a tie breaker when comparing the NOT vector with j. Freezing the
+NOTs to the bits of j and then folding their input wires backwards costs
+one extra binary gate per NOT. The threshold need not occur on any input.
+-/
+
+namespace NotTrace
+
+variable {X : Type} [DecidableEq X]
+
+/-- Accept below the threshold and use F at equality. -/
+def cut (zs : List ((X → Bool) → Bool)) (j : ℕ) (F : (X → Bool) → Bool)
+    (x : X → Bool) : Bool :=
+  decide (notVal zs x < j ∨ (notVal zs x = j ∧ F x = true))
+
+/-- The suffix can supply any tie breaker already in the extended program. -/
+private def CanCut (zs : List ((X → Bool) → Bool)) (j : ℕ)
+    (L : List ((X → Bool) → Bool)) : Prop :=
+  ∀ W, MonoSeq W → (∀ f ∈ L, f ∈ W) → ∀ u ∈ W, HasMonoCircuit (cut zs j u) (W.length + zs.length)
+
+private theorem CanCut.cons {zs L : List ((X → Bool) → Bool)} {j : ℕ}
+    (h : CanCut zs j L) (v : (X → Bool) → Bool) : CanCut zs j (v :: L) :=
+  fun W hw hs => h W hw (fun f hf => hs f (List.mem_cons_of_mem _ hf))
+
+private theorem cut_step (zs : List ((X → Bool) → Bool)) (j : ℕ)
+    (f f' u : (X → Bool) → Bool) (hf : ∀ x, notVal zs x = j / 2 → f x = f' x) :
+    cut ((fun x => !f x) :: zs) j u =
+      cut zs (j / 2) (fun x => if j % 2 = 0 then f' x && u x else f' x || u x) := by
+  funext x
+  apply Bool.eq_iff_iff.2
+  simp only [cut, decide_eq_true_eq, notVal]
+  by_cases he : notVal zs x = j / 2
+  · rw [hf x he]
+    split <;> cases f' x <;> cases u x <;> simp <;> omega
+  · have := Bool.toNat_le (!f x)
+    omega
+
+private theorem cut_program {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    (j : ℕ) (hj : j < 2 ^ zs.length) :
+    ∃ L, MonoSeq L ∧ L.length = l.length ∧ CanCut zs j L ∧
+      ∀ f ∈ l, ∃ f' ∈ L, ∀ x, notVal zs x = j → f x = f' x := by
+  induction h generalizing j with
+  | nil =>
+    have hj0 : j = 0 := by simpa using hj
+    subst j
+    refine ⟨[], .nil, rfl, ?_, fun _ hf => by cases hf⟩
+    intro W hw _ u hu
+    have he : cut [] 0 u = u := by
+      funext x
+      simp [cut, notVal]
+    rw [he]
+    exact ⟨W, hw, hu, by simp⟩
+  | @var l zs i _ ih =>
+    obtain ⟨L, hl, hn, hc, hm⟩ := ih j hj
+    refine ⟨(fun x => x i) :: L, hl.var i, by simp [hn], hc.cons _, fun f hf => ?_⟩
+    rcases List.mem_cons.1 hf with rfl | hf
+    · exact ⟨_, List.mem_cons_self, fun _ _ => rfl⟩
+    · obtain ⟨f', hf', he⟩ := hm f hf
+      exact ⟨f', List.mem_cons_of_mem _ hf', he⟩
+  | @const l zs b _ ih =>
+    obtain ⟨L, hl, hn, hc, hm⟩ := ih j hj
+    refine ⟨(fun _ => b) :: L, hl.const b, by simp [hn], hc.cons _, fun f hf => ?_⟩
+    rcases List.mem_cons.1 hf with rfl | hf
+    · exact ⟨_, List.mem_cons_self, fun _ _ => rfl⟩
+    · obtain ⟨f', hf', he⟩ := hm f hf
+      exact ⟨f', List.mem_cons_of_mem _ hf', he⟩
+  | @and l zs f g _ hf hg ih =>
+    obtain ⟨L, hl, hn, hc, hm⟩ := ih j hj
+    obtain ⟨f', hf', he⟩ := hm f hf
+    obtain ⟨g', hg', he'⟩ := hm g hg
+    refine ⟨(fun x => f' x && g' x) :: L, hl.and hf' hg', by simp [hn], hc.cons _,
+      fun v hv => ?_⟩
+    rcases List.mem_cons.1 hv with rfl | hv
+    · exact ⟨_, List.mem_cons_self, fun x hx => by simp only [he x hx, he' x hx]⟩
+    · obtain ⟨v', hv', hvv⟩ := hm v hv
+      exact ⟨v', List.mem_cons_of_mem _ hv', hvv⟩
+  | @or l zs f g _ hf hg ih =>
+    obtain ⟨L, hl, hn, hc, hm⟩ := ih j hj
+    obtain ⟨f', hf', he⟩ := hm f hf
+    obtain ⟨g', hg', he'⟩ := hm g hg
+    refine ⟨(fun x => f' x || g' x) :: L, hl.or hf' hg', by simp [hn], hc.cons _,
+      fun v hv => ?_⟩
+    rcases List.mem_cons.1 hv with rfl | hv
+    · exact ⟨_, List.mem_cons_self, fun x hx => by simp only [he x hx, he' x hx]⟩
+    · obtain ⟨v', hv', hvv⟩ := hm v hv
+      exact ⟨v', List.mem_cons_of_mem _ hv', hvv⟩
+  | @neg l zs f _ hf ih =>
+    rw [List.length_cons, pow_succ] at hj
+    obtain ⟨L, hl, hn, hc, hm⟩ := ih (j / 2) (by omega)
+    obtain ⟨f', hf', he⟩ := hm f hf
+    let b := decide (j % 2 = 1)
+    refine ⟨(fun _ => b) :: L, hl.const b, by simp [hn], ?_, fun v hv => ?_⟩
+    · intro W hw hs u hu
+      have hfW := hs f' (List.mem_cons_of_mem _ hf')
+      rw [cut_step zs j f f' u he, List.length_cons]
+      by_cases hj0 : j % 2 = 0
+      · simp only [ite_eq_left hj0]
+        have hW := hw.and hfW hu
+        have hres := hc _ hW (fun a ha => List.mem_cons_of_mem _ (hs a
+          (List.mem_cons_of_mem _ ha))) _ List.mem_cons_self
+        rw [List.length_cons, Nat.add_right_comm] at hres
+        exact hres
+      · simp only [ite_eq_right hj0]
+        have hW := hw.or hfW hu
+        have hres := hc _ hW (fun a ha => List.mem_cons_of_mem _ (hs a
+          (List.mem_cons_of_mem _ ha))) _ List.mem_cons_self
+        rw [List.length_cons, Nat.add_right_comm] at hres
+        exact hres
+    · rcases List.mem_cons.1 hv with rfl | hv
+      · refine ⟨_, List.mem_cons_self, fun x hx => ?_⟩
+        rw [notVal] at hx
+        cases hfx : f x <;> simp [hfx, b] at hx ⊢ <;> omega
+      · obtain ⟨v', hv', hvv⟩ := hm v hv
+        refine ⟨v', List.mem_cons_of_mem _ hv', fun x hx => hvv x ?_⟩
+        rw [notVal] at hx
+        have := Bool.toNat_le (!f x)
+        omega
+
+end NotTrace
+
+/-- A monotone comparison with at most one extra entry per NOT. -/
+theorem NSeqZ.cut_mono {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) {j : ℕ} (hj : j < 2 ^ zs.length) :
+    HasMonoCircuit (NotTrace.cut zs j F) (l.length + zs.length) := by
+  obtain ⟨L, hl, hn, hc, hm⟩ := NotTrace.cut_program h j hj
+  obtain ⟨G, hg, he⟩ := hm F hF
+  have heq : NotTrace.cut zs j F = NotTrace.cut zs j G := by
+    funext x
+    by_cases hz : notVal zs x = j
+    · simp [NotTrace.cut, he x hz]
+    · simp [NotTrace.cut, hz]
+  rw [heq, ← hn]
+  exact hc L hl (fun _ hmem => hmem) G hg
+
+namespace NotTrace
+
+/-- Exceptional coefficient vectors in the positive tests. -/
+def graphError (p t s : ℕ) : ℕ := s * (2 * (t - 1)) ^ t + (t - 1) * p ^ (t - 1)
+
+/-- Exceptional dense test labellings, before conditioning on rejection. -/
+def denseError (p t M s : ℕ) : ℕ := s * ((t - 1) ^ t * M ^ (p ^ 2 - t))
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- Count form of the approximation dichotomy. A monotone test accepting
+more than the positive allowance rejects very few dense tests. -/
+theorem dense_of_graphs {t M s : ℕ} (ht : 2 ≤ t) (hM : 1 ≤ M)
+    {G : (Ent p → Bool) → Bool} (hc : HasMonoCircuit G s)
+    (hpos : graphError p t s < (univ.filter fun c : Fin t → ZMod p => G (graphT c) = true).card) :
+    (univ.filter fun ψ : Ent p → Fin M => G (negT ψ) = false).card ≤ denseError p t M s := by
+  classical
+  have hr : 1 ≤ t - 1 := by omega
+  have he : t - 1 + 1 = t := by omega
+  have hd := approx_dichotomy (X := Ent p) (P := Fin t → ZMod p) (Q := Ent p → Fin M)
+    (t - 1) 1 (M ^ (p ^ 2 - t)) hr graphT negT
+    (fun S hS => by
+      have h' := pos_monomial_poly (p := p) (s := t) S (by omega)
+      convert h' using 3)
+    (fun S hS => by
+      have h' := neg_clause_poly (p := p) (M := M) S
+      have hle : M ^ (p ^ 2 - S.card) ≤ M ^ (p ^ 2 - t) := Nat.pow_le_pow_right hM (by omega)
+      convert h'.trans hle using 3)
+    hc
+  rw [he] at hd
+  rcases hd with hd | ⟨C, hw, hC⟩
+  · exact hd
+  · have hcl := pos_clause_poly (p := p) (s := t) (by omega) C
+    rw [← two_mul, mul_one] at hC
+    exact False.elim (hpos.not_ge (hC.trans (Nat.add_le_add_left
+      (hcl.trans (Nat.mul_le_mul_right _ hw)) _)))
+
+private theorem quantile {A : Type} [Fintype A] (v : A → ℕ) (n e : ℕ)
+    (hv : ∀ a, v a ≤ n) (he : e < Fintype.card A) :
+    ∃ j ≤ n, (univ.filter fun a => v a < j).card ≤ e ∧
+      e < (univ.filter fun a => v a ≤ j).card := by
+  classical
+  let P := fun j => e < (univ.filter fun a => v a ≤ j).card
+  have hn : P n := by
+    have hu : (univ.filter fun a => v a ≤ n) = univ := by ext a; simp [hv a]
+    unfold P
+    rwa [hu, card_univ]
+  have hex : ∃ j, P j := ⟨n, hn⟩
+  refine ⟨Nat.find hex, Nat.find_min' hex hn, ?_, Nat.find_spec hex⟩
+  by_cases hz : Nat.find hex = 0
+  · simp [hz]
+  · have hmin := Nat.find_min hex (show Nat.find hex - 1 < Nat.find hex by omega)
+    have hset : (univ.filter fun a => v a < Nat.find hex) =
+        (univ.filter fun a => v a ≤ Nat.find hex - 1) := by
+      ext a
+      simp only [mem_filter, mem_univ, true_and]
+      omega
+    rw [hset]
+    exact Nat.le_of_not_gt hmin
+
+end NotTrace
+
+section CutDistributions
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- One threshold separates most polynomial graphs from most rejected dense
+tests in the reverse direction. The same threshold works for every M.
+The substitution may fix any context, including other rejected blocks. -/
+theorem NSeqZ.poly_cut {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X (Ent p)) {t : ℕ}
+    (ht : 2 ≤ t) (hσ : ∀ Y, F (σ.apply Y) = polyFn p t Y)
+    (he : graphError p t (l.length + zs.length) < p ^ t) :
+    ∃ j ≤ notVal zs (σ.apply (fun _ => false)),
+      (univ.filter fun c : Fin t → ZMod p => notVal zs (σ.apply (graphT c)) < j).card ≤
+        graphError p t (l.length + zs.length) ∧
+      ∀ M : ℕ, 1 ≤ M →
+        (univ.filter fun ψ : Ent p → Fin M =>
+          polyFn p t (negT ψ) = false ∧ j ≤ notVal zs (σ.apply (negT ψ))).card ≤
+          denseError p t M (l.length + zs.length) := by
+  classical
+  let v := fun c : Fin t → ZMod p => notVal zs (σ.apply (graphT c))
+  let n := notVal zs (σ.apply (fun _ => false))
+  have hv : ∀ c, v c ≤ n := by
+    intro c
+    apply h.lex.1
+    intro i hi
+    cases hiσ : σ i <;> simp [Subst.apply, hiσ] at hi ⊢
+    exact hi
+  have he' : graphError p t (l.length + zs.length) < Fintype.card (Fin t → ZMod p) := by
+    rwa [Fintype.card_fun, Fintype.card_fin, ZMod.card]
+  obtain ⟨j, hj, hsmall, hlarge⟩ := quantile v n _ hv he'
+  refine ⟨j, hj, hsmall, fun M hM => ?_⟩
+  have hc := (h.cut_mono hF (lt_of_le_of_lt hj (notVal_lt _ _))).subst σ
+  have hp : graphError p t (l.length + zs.length) <
+      (univ.filter fun c : Fin t → ZMod p => cut zs j F (σ.apply (graphT c)) = true).card := by
+    apply lt_of_lt_of_le hlarge
+    apply card_le_card
+    intro c hc'
+    have hle := (mem_filter.1 hc').2
+    refine mem_filter.2 ⟨mem_univ _, ?_⟩
+    simp only [cut, decide_eq_true_eq, hσ, polyFn_graphT, and_true]
+    exact lt_or_eq_of_le hle
+  apply le_trans _ (dense_of_graphs ht hM hc hp)
+  apply card_le_card
+  intro ψ hψ
+  obtain ⟨hneg, hle⟩ := (mem_filter.1 hψ).2
+  exact mem_filter.2 ⟨mem_univ _, by simp [Function.comp, cut, hσ, hneg, Nat.not_lt.2 hle]⟩
+
+/-- Padding identifies a copy of POLY on which parity leaves only values
+0 through 2^(m-2), inclusive, for the NOT number. -/
+theorem fisch_pad_range {t m : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : fischFn p t m ∈ l) (hn : zs.length = m - 1) (Y : Ent p → Bool) :
+    fischFn p t m ((padSubst p m).apply Y) = polyFn p t Y ∧
+      notVal zs ((padSubst p m).apply Y) ≤ 2 ^ (m - 2) := by
+  have hm := three_le_of_sq_le hpm
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hw : 2 ^ (m - 1) - 3 < weight ((padSubst p m).apply Y) := by
+    have := weight_padSubst m Y
+    omega
+  let H := fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e)
+  constructor
+  · exact (kardesFn_high _ H _ hw).trans (congrFun (polyFn_padSubst (p := p) t m) Y)
+  · have hb := h.parity_potential hF _ (kardesFn_low _ H) ((padSubst p m).apply Y)
+    rw [hn] at hb
+    have hr : 2 ^ (m - 1) = 2 * 2 ^ (m - 2) := by
+      rw [← pow_succ', show m - 2 + 1 = m - 1 by omega]
+    omega
+
+/-- Distributional constraint at the last negation, with no hypothesis
+on dependencies or trace length. Counts are over coefficients and labellings. -/
+theorem fisch_distribution_cut {t m : ℕ} (ht : 2 ≤ t) (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : fischFn p t m ∈ l) (hn : zs.length = m - 1)
+    (he : graphError p t (l.length + zs.length) < p ^ t) :
+    ∃ j ≤ 2 ^ (m - 2),
+      (univ.filter fun c : Fin t → ZMod p =>
+        notVal zs ((padSubst p m).apply (graphT c)) < j).card ≤
+        graphError p t (l.length + zs.length) ∧
+      ∀ M : ℕ, 1 ≤ M →
+        (univ.filter fun ψ : Ent p → Fin M =>
+          polyFn p t (negT ψ) = false ∧
+          j ≤ notVal zs ((padSubst p m).apply (negT ψ))).card ≤
+          denseError p t M (l.length + zs.length) := by
+  have hpad := fisch_pad_range hpm h hF hn
+  obtain ⟨j, hj, hrest⟩ := h.poly_cut hF (padSubst p m) ht (fun Y => (hpad Y).1) he
+  exact ⟨j, hj.trans (hpad _).2, hrest⟩
+
+end CutDistributions
+
 end MonoCircuit
