@@ -3327,4 +3327,160 @@ theorem full_projects {p : ℕ} [Fact p.Prime] (r : Routes p) {t m : ℕ}
 
 end PolyBank
 
+/-! ## Shattering NOT positions on a single trace
+
+A finite Sauer--Shelah argument for the actual list of NOT outputs.
+The recursion counts subsets of fewer than d positions among h. No
+independence or distinctness of the functions labelling the gates is assumed.
+-/
+
+namespace NotTrace
+
+def smallSets : ℕ → ℕ → ℕ
+  | _, 0 => 0
+  | 0, _ + 1 => 1
+  | h + 1, d + 1 => smallSets h (d + 1) + smallSets h d
+
+def Realizes (S : Finset (X → Bool)) (zs : List ((X → Bool) → Bool)) (d : ℕ) : Prop :=
+  ∃ bs, List.Sublist bs zs ∧ bs.length = d ∧ (S.image (notVal bs)).card = 2 ^ d
+
+private def halfWords (S : Finset (X → Bool)) (z : (X → Bool) → Bool)
+    (zs : List ((X → Bool) → Bool)) (b : Bool) : Finset ℕ :=
+  (S.filter fun x => z x = b).image (notVal zs)
+
+private theorem half_mem {S : Finset (X → Bool)} {z : (X → Bool) → Bool}
+    {zs : List ((X → Bool) → Bool)} {b : Bool} {i : ℕ} :
+    i ∈ halfWords S z zs b ↔ ∃ x ∈ S, z x = b ∧ notVal zs x = i := by
+  simp only [halfWords, mem_image, mem_filter, and_assoc]
+
+private theorem split_words (S : Finset (X → Bool)) (z : (X → Bool) → Bool)
+    (zs : List ((X → Bool) → Bool)) :
+    (S.image (notVal (z :: zs))).card =
+      (halfWords S z zs false).card + (halfWords S z zs true).card := by
+  let A := halfWords S z zs false
+  let B := halfWords S z zs true
+  let f := fun i : ℕ => 2 * i
+  let g := fun i : ℕ => 2 * i + 1
+  have he : S.image (notVal (z :: zs)) = A.image f ∪ B.image g := by
+    ext v
+    constructor
+    · intro hv
+      obtain ⟨x, hx, rfl⟩ := mem_image.1 hv
+      cases h : z x with
+      | false =>
+        exact mem_union_left _ (mem_image.2
+          ⟨_, half_mem.2 ⟨x, hx, h, rfl⟩, by simp [notVal, h, f]⟩)
+      | true =>
+        exact mem_union_right _ (mem_image.2
+          ⟨_, half_mem.2 ⟨x, hx, h, rfl⟩, by simp [notVal, h, g]⟩)
+    · intro hv
+      rcases mem_union.1 hv with ha | hb
+      · obtain ⟨i, hi, rfl⟩ := mem_image.1 ha
+        obtain ⟨x, hx, hz, rfl⟩ := half_mem.1 hi
+        exact mem_image.2 ⟨x, hx, by simp [notVal, hz, f]⟩
+      · obtain ⟨i, hi, rfl⟩ := mem_image.1 hb
+        obtain ⟨x, hx, hz, rfl⟩ := half_mem.1 hi
+        exact mem_image.2 ⟨x, hx, by simp [notVal, hz, g]⟩
+  have hd : Disjoint (A.image f) (B.image g) := by
+    rw [disjoint_left]
+    intro i hi hj
+    obtain ⟨a, _, ha⟩ := mem_image.1 hi
+    obtain ⟨b, _, hb⟩ := mem_image.1 hj
+    unfold f at ha
+    unfold g at hb
+    omega
+  have hf : Function.Injective f := by intro i j h; unfold f at h; omega
+  have hg : Function.Injective g := by intro i j h; unfold g at h; omega
+  rw [he, card_union_of_disjoint hd, card_image_of_injective _ hf, card_image_of_injective _ hg]
+
+private theorem nil_words (S : Finset (X → Bool)) :
+    S.image (notVal ([] : List ((X → Bool) → Bool))) ⊆ {0} := by
+  intro i hi
+  obtain ⟨x, _, rfl⟩ := mem_image.1 hi
+  exact mem_singleton.2 rfl
+
+private theorem realize_zero {S : Finset (X → Bool)} (zs : List ((X → Bool) → Bool))
+    (h : 0 < (S.image (notVal zs)).card) : Realizes S zs 0 := by
+  obtain ⟨i, hi⟩ := card_pos.1 h
+  obtain ⟨x, hx, _⟩ := mem_image.1 hi
+  refine ⟨[], by simp, rfl, ?_⟩
+  have hm : 0 ∈ S.image (notVal []) := mem_image.2 ⟨x, hx, rfl⟩
+  have he := Finset.Subset.antisymm (nil_words S) (singleton_subset_iff.2 hm)
+  rw [he, card_singleton, pow_zero]
+
+/-- More words than subsets of fewer than d positions force a sublist
+of d gates realizing all 2^d patterns on the same input set. -/
+theorem realizes_of_many (zs : List ((X → Bool) → Bool)) (S : Finset (X → Bool)) (d : ℕ)
+    (h : smallSets zs.length d < (S.image (notVal zs)).card) : Realizes S zs d := by
+  classical
+  induction zs generalizing S d with
+  | nil =>
+    cases d with
+    | zero => exact realize_zero [] h
+    | succ d =>
+      have hc := card_le_card (nil_words S)
+      rw [card_singleton] at hc
+      exact False.elim ((show 1 < _ from h).not_ge hc)
+  | cons z zs ih =>
+    cases d with
+    | zero => exact realize_zero _ h
+    | succ d =>
+      by_cases htail : smallSets zs.length (d + 1) < (S.image (notVal zs)).card
+      · obtain ⟨bs, hs, hl, hw⟩ := ih S _ htail
+        exact ⟨bs, hs.cons z, hl, hw⟩
+      let A := halfWords S z zs false
+      let B := halfWords S z zs true
+      let T := S.filter fun x => z x = false ∧ notVal zs x ∈ B
+      have hu : A ∪ B ⊆ S.image (notVal zs) := by
+        intro i hi
+        rcases mem_union.1 hi with ha | hb
+        · obtain ⟨x, hx, _, he⟩ := half_mem.1 ha
+          exact mem_image.2 ⟨x, hx, he⟩
+        · obtain ⟨x, hx, _, he⟩ := half_mem.1 hb
+          exact mem_image.2 ⟨x, hx, he⟩
+      have hn : A ∩ B ⊆ T.image (notVal zs) := by
+        intro i hi
+        obtain ⟨ha, hb⟩ := mem_inter.1 hi
+        obtain ⟨x, hx, hz, rfl⟩ := half_mem.1 ha
+        exact mem_image.2 ⟨x, mem_filter.2 ⟨hx, hz, hb⟩, rfl⟩
+      have ht : smallSets zs.length d < (T.image (notVal zs)).card := by
+        rw [List.length_cons, smallSets, split_words] at h
+        have hsum : (S.image (notVal zs)).card + (T.image (notVal zs)).card ≥
+            A.card + B.card := by
+          rw [← card_union_add_card_inter A B]
+          exact Nat.add_le_add (card_le_card hu) (card_le_card hn)
+        change _ < A.card + B.card at h
+        omega
+      obtain ⟨bs, hs, hl, hw⟩ := ih T d ht
+      refine ⟨z :: bs, hs.cons₂ z, by simp [hl], ?_⟩
+      have both (b : Bool) : T.image (notVal bs) ⊆ halfWords S z bs b := by
+        intro i hi
+        obtain ⟨x, hx, rfl⟩ := mem_image.1 hi
+        obtain ⟨hxs, hz, hb⟩ := mem_filter.1 hx
+        cases b with
+        | false => exact half_mem.2 ⟨x, hxs, hz, rfl⟩
+        | true =>
+          obtain ⟨y, hy, hzy, he⟩ := half_mem.1 hb
+          exact half_mem.2 ⟨y, hy, hzy, eq_notVal_of_agree
+            (fun v hv => agree_of_value zs y x he v (hs.subset hv))⟩
+      have hupp : S.image (notVal (z :: bs)) ⊆ range (2 ^ (d + 1)) := by
+        intro i hi
+        obtain ⟨x, _, rfl⟩ := mem_image.1 hi
+        exact mem_range.2 (by simpa [hl] using notVal_lt (z :: bs) x)
+      apply Nat.le_antisymm
+      · exact (card_le_card hupp).trans (card_range _).le
+      · rw [split_words, pow_succ, Nat.mul_two, ← hw]
+        exact Nat.add_le_add (card_le_card (both false)) (card_le_card (both true))
+
+/-- Shattering bound for any chosen block on a trace. -/
+theorem Trace.realizes {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bool)}
+    (ht : Trace zs S) (block rest : List ((X → Bool) → Bool))
+    (cover : ∀ z ∈ zs, z ∈ block ∨ z ∈ rest) {d : ℕ}
+    (h : 2 ^ rest.length * smallSets block.length d < S.card) :
+    Realizes S block d :=
+  realizes_of_many block S d
+    (Nat.lt_of_mul_lt_mul_left (h.trans_le (ht.projection block rest cover)))
+
+end NotTrace
+
 end MonoCircuit
