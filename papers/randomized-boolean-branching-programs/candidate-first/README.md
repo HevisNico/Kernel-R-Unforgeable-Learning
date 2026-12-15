@@ -20,7 +20,20 @@
 
 [A linear range of k, 8 pages (PDF)](slots.pdf) · [LaTeX source](slots.tex) · [Finite checks](check_slots.py) · [Recorded output](slots-results.txt)
 
+[A fixed number of rounds, 12 pages (PDF)](rounds.pdf) · [LaTeX source](rounds.tex) · [Finite checks](check_rounds.py) · [Recorded output](rounds-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Optimal length for every fixed number of rounds
+
+**Theorem N, [rounds](rounds.pdf).** A round announces all its addresses before any reply in that round. For any fixed integer $q\ge2$ and $0<\varepsilon<1$, when $k,n-k\to\infty$ the optimal length is $k-\log\log k+O_{\varepsilon,q}(1)$ against at most $q$ rounds. The uniform deterministic polynomial-time construction works at the midpoint and throughout the range. Batch lengths can depend on the earlier answers. The equal-column upper bound in [PR 94][exposure] uses only two rounds.
+
+Two refinements hold when $k,n-k\ge\delta n$ for fixed $\delta>0$.
+
+- **A large final batch, p. 10.** If the observer announces the last $\lceil\tau n\rceil$ or more positions together, $k-O_{\varepsilon,\delta,\tau}(1)$ bits suffice, with arbitrary earlier feedback. Here $\tau>0$ is fixed.
+- **Choices after a cut, p. 12.** Allow fully adaptive queries throughout. After $d-\lceil\tau n\rceil$ reads, bound the number of possible final sets given that transcript, candidate and coins by $2^T$. The optimum is $k-\log(1+\min(T,\log k))+O_{\varepsilon,\delta,\tau}(1)$ for $0\le T\le\sigma_{\varepsilon,\delta,\tau}n$. The same tradeoff holds under a bound of $T$ bits on the corresponding conditional entropy in the ideal law.
+
+The proof reserves randomness after an arbitrary early transcript. Pages 3–6 construct a code whose checks survive the block restrictions needed for the rank maps. Pages 7–9 apply Theorem M's short lists within each earlier transcript. Page 11 counts the scales skipped by a batch on each path. The construction constants can be extremely large. With unrestricted feedback a path can visit every scale. Page 12 gives an example where each reply chooses the next position from a pair.
 
 ## Optimal loss in polynomial time for a linear range of k
 
@@ -136,6 +149,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Ershov and Jaikin-Zapirain, Theorem 1.1 and (6.2)](https://arxiv.org/pdf/0809.4095#page=34) for the uniform gap on the elementary matrix walk used by Theorem N.
 - [Korten, The Hardest Explicit Construction, Section 2](https://arxiv.org/pdf/2106.00875#page=8) for circuit range avoidance and the definition of APEPP.
 - [Cochrane and Pinner, equations (1.7) and (1.9)](https://www.math.ksu.edu/~cochrane/research/stepmix.pdf#page=2) for the rational character sum in Theorem G.
 - [Expander graphs lecture notes, Construction 7.1 and Theorem 7.2](https://www.boazbarak.org/expandercourse/allnotes.pdf#page=43) for the Margulis graph in Theorem D and Proposition E.
@@ -147,7 +161,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All nine scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All ten scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -161,6 +175,7 @@ python3 -B check_avoidance.py | diff -u avoidance-results.txt -
 python3 -B check_linear.py | diff -u linear-results.txt -
 python3 -B check_path.py | diff -u path-results.txt -
 python3 -B check_slots.py | diff -u slots-results.txt -
+python3 -B check_rounds.py | diff -u rounds-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -172,10 +187,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error linear.tex
   pdflatex -interaction=nonstopmode -halt-on-error path.tex
   pdflatex -interaction=nonstopmode -halt-on-error slots.tex
+  pdflatex -interaction=nonstopmode -halt-on-error rounds.tex
 done
 ~~~
 
-All nine notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All ten notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -190,6 +206,8 @@ The linear-length checks compare 131,068 prefix counts and 1,672 decoded words w
 The permutation checks cover 65,536 label tables, 310 pairs of conditional moments, 120 rank calculations and 24 parity Gram matrices. They reconstruct a five-bit permutation and its inverse from separate paths, check all six prefix lengths and compare the final hypergeometric counts with exhaustive completions. The small example uses a larger weight for row dependence because the asymptotic constants do not fit.
 
 The checks for Theorem M cover 512 cluster cases, 8,960 translated tests of conditional ranks and identifiers, 240 shifted denominators and 512 parity sums over $\mathbb F_{16}$. They also check 2,048 interpolation and list cases, 5,625 cap identities including fractional caps, and 60 illustrative sets of length and moment budgets.
+
+The checks for Theorem N include 36,288 labelled edges, 65,536 cubics, 512 masks, 512 pairs of read sets, 384 affine character sums and 30,856 schedules. They also test the sum over changing sets of passing labels in 1,920 conditional cases, the pair example at 55 cuts and five logarithmic budgets. The small graph tests do not establish the uniform spectral gap.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
