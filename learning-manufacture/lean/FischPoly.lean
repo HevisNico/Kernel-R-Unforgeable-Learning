@@ -1063,6 +1063,37 @@ theorem NotProfile.high {l zs : List ((X → Bool) → Bool)} {g M r : ℕ}
 
 end Parity
 
+private theorem fisch_of_high {p : ℕ} [Fact p.Prime] (t L m : ℕ)
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)}
+    (h : NSeqZ l zs) (hF : fischFn p t m ∈ l)
+    (hhigh : ∀ x, 2 ^ (m - 1) - 3 ≤ weight x → ∀ z ∈ zs, z x = z (fun _ => true)) :
+    8 ^ t ≤ 2 * l.length := by
+  have hm := three_le_of_sq_le hpm
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hσ : ∀ y, 2 ^ (m - 1) - 3 < weight ((padSubst p m).apply y) := by
+    intro y
+    have h1 := weight_padSubst m y
+    omega
+  let H := fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e)
+  obtain ⟨l', hl', hlen, hmem⟩ := h.freezeAt (fun _ => true)
+  obtain ⟨F', hF', hagree⟩ := hmem _ hF
+  have heq : H ∘ (padSubst p m).apply = F' ∘ (padSubst p m).apply := by
+    funext y
+    simp only [Function.comp]
+    have hfix := hhigh _ (hσ y).le
+    exact (kardesFn_high _ H _ (hσ y)).symm.trans (hagree _ hfix)
+  have hc : HasMonoCircuit (H ∘ (padSubst p m).apply) l.length := by
+    rw [heq]
+    exact HasMonoCircuit.subst ⟨l', hl', hF', by omega⟩ _
+  change HasMonoCircuit ((fun x : FischIn p m → Bool =>
+    polyFn p t fun e => x (.inl e)) ∘ (padSubst p m).apply) l.length at hc
+  rw [polyFn_padSubst] at hc
+  exact poly_exp_sharp t _ _ ht hL htL hp1 hp2 hc
+
 /-- Exponential lower bound at m - 1 NOTs under an explicit profile condition.
 Size counts all entries of the given straight-line program. -/
 theorem fisch_profile_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
@@ -1075,33 +1106,15 @@ theorem fisch_profile_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
     8 ^ t ≤ 2 * l.length := by
   have hm := three_le_of_sq_le hpm
   have hr : m - 1 = m - 2 + 1 := by omega
-  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
-  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have hσ : ∀ y, 2 ^ (m - 1) - 3 < weight ((padSubst p m).apply y) := by
-    intro y
-    have h1 := weight_padSubst m y
-    omega
+  apply fisch_of_high t L m ht hL htL hp1 hp2 hpm h hF
+  intro x hx
+  rw [hr] at hx
   let H := fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e)
   have hpar : ∀ x, weight x ≤ 2 ^ (m - 2 + 1) - 3 →
       (fischFn p t m x = true ↔ weight x % 2 = 0) := by
     rw [← hr]
     exact kardesFn_low _ H
-  obtain ⟨l', hl', hlen, hmem⟩ := h.freezeAt (fun _ => true)
-  obtain ⟨F', hF', hagree⟩ := hmem _ hF
-  have heq : H ∘ (padSubst p m).apply = F' ∘ (padSubst p m).apply := by
-    funext y
-    simp only [Function.comp]
-    have hx := (hσ y).le
-    rw [hr] at hx
-    have hfix := hg.high (hn.trans hr) (by omega) h hF hpar hx
-    exact (kardesFn_high _ H _ (hσ y)).symm.trans (hagree _ hfix)
-  have hc : HasMonoCircuit (H ∘ (padSubst p m).apply) l.length := by
-    rw [heq]
-    exact HasMonoCircuit.subst ⟨l', hl', hF', by omega⟩ _
-  change HasMonoCircuit ((fun x : FischIn p m → Bool =>
-    polyFn p t fun e => x (.inl e)) ∘ (padSubst p m).apply) l.length at hc
-  rw [polyFn_padSubst] at hc
-  exact poly_exp_sharp t _ _ ht hL htL hp1 hp2 hc
+  exact hg.high (hn.trans hr) (by omega) h hF hpar hx
 
 /-- A program computing a prospective NOT input with just the outputs in zs
 yields a table indexed by their binary value. The current program can already
@@ -1174,5 +1187,603 @@ theorem fisch_parallel_three_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
   refine fisch_profile_sharp t L m ht hL htL hp1 hp2 hpm h hF hn
     (hpre.parallelThreeProfile ha hb hc) (Or.inl ?_)
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
+
+/-! ## Local restrictions on NOT traces
+
+A trace consists of comparable inputs with distinct NOT vectors. The parity
+prefix needs half of the full cube. It suffices to bound the number of states
+on each trace, even if there is no efficient rank function. We later certify
+small patterns on selected NOTs and partition a trace by the remaining bits.
+-/
+
+namespace NotTrace
+
+variable {X : Type} [DecidableEq X]
+
+/-- Pairwise comparable inputs with at most one representative of each NOT vector. -/
+def Trace (zs : List ((X → Bool) → Bool)) (S : Finset (X → Bool)) : Prop :=
+  (∀ x ∈ S, ∀ y ∈ S, Le x y ∨ Le y x) ∧
+  ∀ x ∈ S, ∀ y ∈ S, notVal zs x = notVal zs y → x = y
+
+private theorem extend {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bool)}
+    [DecidableEq (X → Bool)] (hs : Trace zs S) {x : X → Bool}
+    (hx : ∀ y ∈ S, Le y x ∧ notVal zs x < notVal zs y) :
+    Trace zs (insert x S) ∧ (insert x S).card = S.card + 1 := by
+  have hn : x ∉ S := fun h => (Nat.lt_irrefl _) (hx x h).2
+  refine ⟨⟨?_, ?_⟩, card_insert_of_notMem hn⟩
+  · intro a ha b hb
+    rcases mem_insert.1 ha with rfl | ha <;> rcases mem_insert.1 hb with rfl | hb
+    · exact Or.inl (fun _ h => h)
+    · exact Or.inr (hx _ hb).1
+    · exact Or.inl (hx _ ha).1
+    · exact hs.1 _ ha _ hb
+  · intro a ha b hb he
+    rcases mem_insert.1 ha with rfl | ha <;> rcases mem_insert.1 hb with rfl | hb
+    · rfl
+    · exact False.elim ((hx _ hb).2.ne he)
+    · exact False.elim ((hx _ ha).2.ne he.symm)
+    · exact hs.2 _ ha _ hb he
+
+private theorem agree_of_value (zs : List ((X → Bool) → Bool)) (x y : X → Bool)
+    (h : notVal zs x = notVal zs y) : ∀ z ∈ zs, z x = z y := by
+  induction zs with
+  | nil => simp
+  | cons z zs ih =>
+    simp only [notVal] at h
+    have hx := Bool.toNat_le (z x)
+    have hy := Bool.toNat_le (z y)
+    intro w hw
+    rcases List.mem_cons.1 hw with hwz | hw
+    · subst w
+      have he : (z x).toNat = (z y).toNat := by omega
+      cases ha : z x <;> cases hb : z y <;> simp [ha, hb] at he ⊢
+    · exact ih (by omega) _ hw
+
+section Parity
+
+variable [Fintype X]
+
+/-- Below x, keep the input immediately before each forced parity drop. -/
+private theorem before {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (a : ℕ)
+    (hpar : ∀ x, weight x ≤ a → (F x = true ↔ weight x % 2 = 0))
+    (x : X → Bool) :
+    ∃ S, Trace zs S ∧ (∀ y ∈ S, Le y x ∧ notVal zs x < notVal zs y) ∧
+      min ((weight x + 1) / 2) ((a + 1) / 2) ≤ S.card := by
+  classical
+  suffices H : ∀ i, ∀ x : X → Bool, weight x = i →
+      ∃ S, Trace zs S ∧ (∀ y ∈ S, Le y x ∧ notVal zs x < notVal zs y) ∧
+        min ((i + 1) / 2) ((a + 1) / 2) ≤ S.card from H _ x rfl
+  intro i
+  induction i with
+  | zero =>
+    intro x _
+    exact ⟨∅, by simp [Trace], by simp, by omega⟩
+  | succ i ih =>
+    intro x hx
+    obtain ⟨w, hw, hw'⟩ := exists_le_weight_pred hx
+    obtain ⟨S, hs, hS, hcard⟩ := ih w hw'
+    have hbelow : ∀ y ∈ S, Le y x ∧ notVal zs x < notVal zs y := by
+      intro y hy
+      obtain ⟨h1, h2⟩ := hS y hy
+      exact ⟨fun j hj => hw j (h1 j hj), lt_of_le_of_lt (h.lex.1 w x hw) h2⟩
+    by_cases hdrop : i + 1 ≤ a ∧ i % 2 = 0
+    · have hp : F w = true := (hpar w (by omega)).2 (by omega)
+      have hn : F x = false := by
+        cases he : F x
+        · rfl
+        · have := (hpar x (by omega)).1 he; omega
+      obtain ⟨he, hsize⟩ := extend hs hS
+      refine ⟨insert w S, he, ?_, by omega⟩
+      intro y hy
+      rcases mem_insert.1 hy with rfl | hy
+      · exact ⟨hw, h.lex_lt hF hw hp hn⟩
+      · exact hbelow y hy
+    · exact ⟨S, hs, hbelow, by omega⟩
+
+/-- A trace bound forces the vector to freeze on every upper input. -/
+theorem high {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) {r : ℕ}
+    (hpar : ∀ x, weight x ≤ 2 ^ (r + 1) - 3 → (F x = true ↔ weight x % 2 = 0))
+    (bound : ∀ S, Trace zs S → S.card ≤ 2 ^ r)
+    {x : X → Bool} (hx : 2 ^ (r + 1) - 3 ≤ weight x) :
+    ∀ z ∈ zs, z x = z (fun _ => true) := by
+  classical
+  apply agree_of_value
+  let top : X → Bool := fun _ => true
+  have ht : Le x top := fun _ _ => rfl
+  rcases lt_or_eq_of_le (h.lex.1 x top ht) with hlt | he
+  · obtain ⟨S, hs, hS, hcard⟩ := before h hF _ hpar x
+    obtain ⟨h1, hc1⟩ := extend hs hS
+    have htop : ∀ y ∈ insert x S, Le y top ∧ notVal zs top < notVal zs y := by
+      intro y hy
+      refine ⟨fun _ _ => rfl, ?_⟩
+      rcases mem_insert.1 hy with rfl | hy
+      · exact hlt
+      · exact lt_trans hlt (hS _ hy).2
+    obtain ⟨h2, hc2⟩ := extend h1 htop
+    have := bound _ h2
+    rw [pow_succ] at hcard hx
+    omega
+  · exact he.symm
+
+end Parity
+
+/-! ### Checking local obstructions
+
+Masks are newest first. At a gate with inputs from earlier NOTs selected
+by mask p, those outputs are encoded in the higher bits x / 2 and y / 2.
+On comparable inputs a rise requires some selected bit to fall. -/
+
+/-- Test a directed transition. Bit zero is the most recent gate. -/
+def passes : List ℕ → ℕ → ℕ → Bool
+  | [], _, _ => true
+  | p :: ps, x, y =>
+    let seen := (x / 2) &&& p
+    (x % 2 == 1 || y % 2 == 0 || (seen &&& (y / 2)) != seen) &&
+      passes ps (x / 2) (y / 2)
+
+private def compatible (ps : List ℕ) (x y : ℕ) : Bool :=
+  passes ps x y || passes ps y x
+
+/-- At a leaf each group can contribute at most one element. At a split,
+condition on the presence of v, discarding its conflicts if it is present. -/
+private inductive Cover where
+  | leaf (groups : List (List ℕ))
+  | split (v : ℕ) (yes no : Cover)
+
+private def check (ps : List ℕ) (limit : ℕ) : Cover → List ℕ → Bool
+  | .leaf gs, live =>
+    decide (gs.length ≤ limit) &&
+      (live.all fun a => gs.any fun g => g.contains a) &&
+      gs.all fun g => g.all fun a => g.all fun b => a == b || !(compatible ps a b)
+  | .split v yes no, live =>
+    check ps limit yes (live.filter (compatible ps v)) &&
+      check ps limit no (live.filter fun a => a != v)
+
+private theorem group_bound (gs : List (List ℕ)) (S : Finset ℕ)
+    (hc : ∀ a ∈ S, ∃ g ∈ gs, a ∈ g)
+    (hu : ∀ g ∈ gs, ∀ a ∈ S, a ∈ g → ∀ b ∈ S, b ∈ g → a = b) :
+    S.card ≤ gs.length := by
+  induction gs generalizing S with
+  | nil =>
+    have he : S = ∅ := by
+      ext a
+      simp only [notMem_empty, iff_false]
+      intro ha
+      obtain ⟨g, hg, _⟩ := hc a ha
+      cases hg
+    simp [he]
+  | cons g gs ih =>
+    have ht : ∀ m ∈ gs, ∀ a ∈ S, a ∈ m → ∀ b ∈ S, b ∈ m → a = b :=
+      fun m hm => hu m (List.mem_cons_of_mem _ hm)
+    rw [List.length_cons]
+    by_cases h : ∃ a ∈ S, a ∈ g
+    · obtain ⟨a, ha, hag⟩ := h
+      have hh : (S.erase a).card ≤ gs.length := by
+        apply ih
+        · intro b hb
+          obtain ⟨hne, hbs⟩ := mem_erase.1 hb
+          obtain ⟨m, hm, hbm⟩ := hc b hbs
+          rcases List.mem_cons.1 hm with he | hm
+          · subst m
+            exact False.elim (hne (hu g List.mem_cons_self b hbs hbm a ha hag))
+          · exact ⟨m, hm, hbm⟩
+        · exact fun m hm b hb hbm c hc' hcm =>
+            ht m hm b (mem_erase.1 hb).2 hbm c (mem_erase.1 hc').2 hcm
+      rw [card_erase_of_mem ha] at hh
+      omega
+    · have hh : S.card ≤ gs.length := by
+        refine ih S ?_ ht
+        intro a ha
+        obtain ⟨m, hm, ham⟩ := hc a ha
+        rcases List.mem_cons.1 hm with he | hm
+        · subst m
+          exact False.elim (h ⟨a, ha, ham⟩)
+        · exact ⟨m, hm, ham⟩
+      omega
+
+private theorem check_sound {ps : List ℕ} {limit : ℕ} (c : Cover) (live : List ℕ)
+    (ok : check ps limit c live = true) (S : Finset ℕ)
+    (hl : ∀ a ∈ S, a ∈ live)
+    (hp : ∀ a ∈ S, ∀ b ∈ S, compatible ps a b = true) : S.card ≤ limit := by
+  induction c generalizing live with
+  | leaf gs =>
+    simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+      List.any_eq_true, List.contains_iff_mem] at ok
+    refine le_trans (group_bound gs S (fun a ha => ok.1.2 a (hl a ha)) ?_) ok.1.1
+    intro g hg a ha hag b hb hbg
+    have := ok.2 g hg a hag b hbg
+    simpa [hp a ha b hb] using this
+  | split v yes no ihy ihn =>
+    rw [check] at ok
+    obtain ⟨hy, hn⟩ := Bool.and_eq_true.1 ok
+    by_cases hv : v ∈ S
+    · exact ihy _ hy (fun a ha => List.mem_filter.2 ⟨hl a ha, hp v hv a ha⟩)
+    · apply ihn _ hn
+      intro a ha
+      refine List.mem_filter.2 ⟨hl a ha, ?_⟩
+      have hne : a ≠ v := fun he => hv (he ▸ ha)
+      simp [hne]
+
+private def certified (p : List ℕ × Cover) : Bool :=
+  check p.1 (2 ^ (p.1.length - 1)) p.2 (List.range (2 ^ p.1.length))
+
+/-- The comments give the three omitted pairs as indices, oldest first.
+Each tuple records the masks in reverse order and a checkable upper bound. -/
+private def certificates : List (List ℕ × Cover) := [
+  -- 0-1  0-2  1-2
+  ([0,0,0], .leaf [[0], [1,2,4], [3,5,6], [7]]),
+  -- 0-1  0-2  2-3
+  ([6,1,0,0], .leaf [[0], [1,2], [3,8], [4,11], [5,6,9,10], [7,12], [13,14], [15]]),
+  -- 0-1  0-3  2-3
+  ([2,3,0,0], .leaf [[0], [1,2], [3,8], [4,11], [5,6,9,10], [7,12], [13,14], [15]]),
+  -- 0-1  1-2  2-3
+  ([6,2,0,0], .leaf [[0], [1,2], [3,4], [5,6,9,10], [7,8], [11,12], [13,14], [15]]),
+  -- 0-1  1-3  2-3
+  ([4,3,0,0], .leaf [[0], [1,2], [3,4], [5,6,9,10], [7,8], [11,12], [13,14], [15]]),
+  -- 0-2  0-3  1-3
+  ([1,1,1,0], .split 3 (.leaf [[0], [1], [2], [3], [5], [7,13], [11], [15]]) (.split 7
+     (.leaf [[0], [1,4], [2], [5], [6], [7], [11], [15]]) (.split 12 (.leaf [[0], [2,8],
+     [4], [10], [12], [13], [14], [15]]) (.leaf [[0], [1,4], [5,8], [2,9], [10], [11,14],
+     [6,13], [15]])))),
+  -- 0-2  1-2  1-3
+  ([5,0,1,0], .leaf [[0], [1,4], [2,5], [3,6,9,12], [7,8], [10,13], [11,14], [15]]),
+  -- 0-2  1-3  2-3
+  ([4,1,1,0], .split 6 (.leaf [[0], [2], [4], [6], [7], [10], [11,14], [15]]) (.split 9
+     (.leaf [[0], [1,4], [5], [8], [9], [11], [13], [15]]) (.split 7 (.leaf [[0], [1,2],
+     [3,4], [5], [7], [10], [11,14], [15]]) (.split 1 (.leaf [[0], [1], [3,8], [5], [10],
+     [11,12], [13,14], [15]]) (.leaf [[0], [2,8], [3,4], [5], [10], [11,12], [13,14],
+     [15]]))))),
+  -- 0-3  1-2  1-3
+  ([1,2,1,0], .split 3 (.leaf [[0], [1], [2], [3], [7], [9], [11,13], [15]]) (.split 12
+     (.leaf [[0], [2,4], [6], [8], [12], [13], [14], [15]]) (.split 7 (.leaf [[0], [1,4],
+     [2,5], [6], [7], [9], [11,13], [15]]) (.split 1 (.leaf [[0], [1], [2,5], [6], [9],
+     [10,13], [11,14], [15]]) (.leaf [[0], [2,4], [6], [5,8], [9], [10,13], [11,14],
+     [15]]))))),
+  -- 0-3  1-2  2-3
+  ([2,2,1,0], .split 5 (.leaf [[0], [1], [4], [5], [7], [9], [11,13], [15]]) (.split 10
+     (.leaf [[0], [2,4], [6], [8], [10], [11], [14], [15]]) (.split 7 (.leaf [[0], [1,2],
+     [3,4], [6], [7], [9], [11,13], [15]]) (.split 1 (.leaf [[0], [1], [3,4], [6], [9],
+     [11,12], [13,14], [15]]) (.leaf [[0], [2,4], [3,8], [6], [9], [11,12], [13,14],
+     [15]]))))),
+  -- 0-1  0-2  3-4
+  ([14,7,1,0,0], .leaf [[0], [1,2], [3], [4,17,18], [5,6,19], [7,16], [8,21,22], [9,10,20],
+     [11,23], [12,27], [13,14,25,26], [15,24], [28], [29,30], [31]]),
+  -- 0-1  0-3  2-4
+  ([13,3,3,0,0], .leaf [[0], [1,4], [2,16], [3,6,17], [5], [7,20], [8,19,22], [9,12,18],
+     [10,23], [13,21], [11,14,24], [29], [15,25,28], [26], [27,30], [31]]),
+  -- 0-1  0-4  2-3
+  ([7,6,3,0,0], .leaf [[0], [1,16], [2,4], [3,5], [6], [7,22], [8,17], [9,19,20],
+     [10,12,18,21], [11,13,24], [14,23], [15,30], [25], [27,28], [26,29], [31]]),
+  -- 0-1  1-2  3-4
+  ([14,7,2,0,0], .leaf [[0], [1,2], [3], [5,6,8], [7,9,10], [4,11], [12,17,18], [13,14,19],
+     [15,16], [23,24], [21,22,25,26], [20,27], [28], [29,30], [31]]),
+  -- 0-1  1-3  2-4
+  ([13,5,3,0,0], .leaf [[0], [1,4], [5], [3,6,8], [2,9], [10,21], [11,12,16], [14,17,20],
+     [7,13], [15,18], [19,22,24], [23,25,28], [26], [27,30], [29], [31]]),
+  -- 0-1  1-4  2-3
+  ([11,6,3,0,0], .leaf [[0], [2,4], [6], [1,8], [3,5], [9,18,21], [7,10,12], [11,13,22],
+     [14,19,20], [15,16], [17,24], [25], [23,26,28], [27,29], [30], [31]]),
+  -- 0-1  2-3  2-4
+  ([13,6,3,0,0], .leaf [[0], [1,4], [2,5], [3,6], [7], [8,17,20], [9,12,16], [10,13,18,21],
+     [11,14,19,22], [15,23], [24], [25,28], [26,29], [27,30], [31]]),
+  -- 0-1  2-3  3-4
+  ([14,6,3,0,0], .leaf [[0], [1,2], [3,4], [5,6], [7], [8,17,18], [9,10,19,20], [11,12,16],
+     [13,14,21,22], [15,23], [24], [25,26], [27,28], [29,30], [31]]),
+  -- 0-1  2-4  3-4
+  ([12,7,3,0,0], .leaf [[0], [1,2], [3,4], [5,6], [7], [8,17,18], [9,10,19,20], [11,12,16],
+     [13,14,21,22], [15,23], [24], [25,26], [27,28], [29,30], [31]]),
+  -- 0-2  1-2  3-4
+  ([14,7,0,1,0], .leaf [[0], [1,2], [3], [4,9,10], [5,6,11], [7,8], [12,17,18], [13,14,19],
+     [15,16], [20,27], [21,22,25,26], [23,24], [28], [29,30], [31]]),
+  -- 0-2  1-3  2-4
+  ([13,5,1,1,0], .leaf [[0], [1,4], [2,8], [3,6,9], [5,17], [10], [11,12], [7,13,16],
+     [14,18,24], [15,26], [19,20], [21], [22,29], [23,25,28], [27,30], [31]]),
+  -- 0-2  1-3  3-4
+  ([14,5,1,1,0], .leaf [[0], [1,2], [3,8], [4,17,18], [5,6,16], [9,10], [11], [12,25,26],
+     [7,13], [14,27], [15,19,24], [20], [21,22], [23,28], [29,30], [31]]),
+  -- 0-2  1-4  2-3
+  ([11,6,1,1,0], .split 12 (.leaf [[0], [1,8], [2,4], [3], [6], [9], [12], [13], [14], [15],
+     [20], [21,28], [22], [23,30], [29], [31]]) (.split 19 (.leaf [[0], [1,8], [2], [3,10],
+     [9], [11], [16], [17], [18], [19], [22], [23,28], [30], [25], [27,29], [31]]) (.split
+     13 (.leaf [[0], [2,4], [6], [1,8], [3,5], [9], [13], [7,14], [15], [20], [21,28], [22],
+     [23,30], [29], [31]]) (.split 14 (.leaf [[0], [1,8], [2,4], [5], [3,10], [6], [9],
+     [11], [14], [15], [20], [21,28], [22], [23,30], [29], [31]]) (.split 15 (.leaf [[0],
+     [1,8], [2,5], [3,4], [6], [7,10], [9], [11], [15], [20], [21,28], [22], [23,30], [29],
+     [31]]) (.split 5 (.leaf [[0], [1], [4], [5], [6], [7,10], [9], [11], [20], [21,24],
+     [22], [23,30], [25], [27,28], [26,29], [31]]) (.leaf [[0], [1,8], [2,4], [6,17],
+     [7,16], [9], [3,10], [11], [18,20], [21,24], [22], [23,26,28], [30], [25], [27,29],
+     [31]]))))))),
+  -- 0-2  1-4  3-4
+  ([10,7,1,1,0], .leaf [[0], [1,2], [3,8], [4,17,18], [5,6,16], [9,10], [11], [12,25,26],
+     [7,14], [13,27], [15,19,24], [20], [21,22], [23,28], [29,30], [31]]),
+  -- 0-3  1-2  3-4
+  ([14,3,2,1,0], .leaf [[0], [1,2], [3,16], [4,9,10], [5,6,8], [7,11], [12], [13,14],
+     [20,24], [15,28], [17,18], [19], [21,22,27], [23,25,26], [29,30], [31]]),
+  -- 0-3  1-3  2-4
+  ([13,1,3,1,0], .split 6 (.leaf [[0], [1,4], [2], [5], [6], [7], [10], [11,14], [15], [18],
+     [19,22], [23], [26], [27,30], [31]]) (.split 7 (.leaf [[0], [2], [1,4], [3], [5], [7],
+     [10], [11,14], [15], [18], [19,22], [23], [26], [27,30], [31]]) (.split 25 (.leaf [[0],
+     [1,4], [5], [8], [9,12], [13], [16], [17,20], [21], [24], [25], [26], [27,30], [29],
+     [31]]) (.split 24 (.leaf [[0], [1,4], [5], [8], [9,12], [13], [16], [17,20], [21],
+     [24], [26], [27,28], [30], [29], [31]]) (.split 14 (.leaf [[0], [1,4], [2,8], [3], [5],
+     [10], [9,12], [13], [14], [15], [18], [19,22], [23], [26], [27,30], [31]]) (.split 15
+     (.leaf [[0], [1,4], [2,8], [3,9], [5], [10], [11,12], [13], [15], [18], [19,22], [23],
+     [26], [27,30], [31]]) (.split 3 (.leaf [[0], [1], [2], [3], [5], [10], [11,12], [13],
+     [18], [19,20], [21], [22,28], [23,29], [26], [27,30], [31]]) (.leaf [[0], [1,4], [2,8],
+     [5], [10,17], [11,16], [9,12], [13], [18], [19,20], [21], [22,29], [23,28], [26],
+     [27,30], [31]])))))))),
+  -- 0-3  1-4  2-3
+  ([11,2,3,1,0], .split 10 (.leaf [[0], [1,8], [2,4], [5], [6], [9], [10], [11], [14], [15],
+     [18], [19,26], [22], [23,30], [27], [31]]) (.split 21 (.leaf [[0], [1,8], [4], [5,12],
+     [9], [13], [16], [17], [20], [21], [22], [23,26], [30], [25], [27,29], [31]]) (.split
+     11 (.leaf [[0], [2,4], [6], [1,8], [3,5], [9], [11], [7,14], [15], [18], [19,26], [22],
+     [23,30], [27], [31]]) (.split 14 (.leaf [[0], [1,8], [2,4], [3], [5,12], [6], [9],
+     [13], [14], [15], [18], [19,26], [22], [23,30], [27], [31]]) (.split 15 (.leaf [[0],
+     [1,8], [3,4], [2,5], [6], [7,12], [9], [13], [15], [18], [19,26], [22], [23,30], [27],
+     [31]]) (.split 3 (.leaf [[0], [1], [2], [3], [6], [7,12], [9], [13], [18], [19,24],
+     [22], [23,30], [25], [27,28], [26,29], [31]]) (.leaf [[0], [1,8], [2,4], [6,17],
+     [7,16], [9], [5,12], [13], [18,20], [19,24], [22], [23,26,28], [30], [25], [27,29],
+     [31]]))))))),
+  -- 0-3  1-4  2-4
+  ([9,3,3,1,0], .split 14 (.leaf [[0], [1,4], [2], [5,8], [6], [9,12], [10], [13], [14],
+     [15], [18], [19,22], [23,26], [27,30], [31]]) (.split 17 (.leaf [[0], [1,4], [5,8],
+     [9,12], [13], [16], [17], [18], [19,22], [21], [23,26], [25], [27,30], [29], [31]])
+     (.split 15 (.leaf [[0], [2], [1,4], [3,6], [5,8], [7,10], [9,12], [11], [13], [15],
+     [18], [19,22], [23,26], [27,30], [31]]) (.split 3 (.split 19 (.leaf [[0], [1], [2],
+     [3], [5], [7,21], [9], [11,25], [13], [18], [19], [23], [27], [29], [31]]) (.split 23
+     (.leaf [[0], [1], [2], [3], [5], [7,20], [21], [9], [11,25], [13], [18], [22], [23],
+     [27], [29], [31]]) (.split 21 (.leaf [[0], [1], [2], [3], [5], [9], [11,25], [13],
+     [18], [20], [21], [22], [26], [27,30], [29], [31]]) (.leaf [[0], [1], [2], [3], [5],
+     [7,20], [9], [11,24], [13], [18], [22], [26], [27,30], [25,28], [29], [31]])))) (.split
+     7 (.leaf [[0], [1,4], [2], [5], [6], [7], [9], [11,24], [13], [18], [19,22], [23,26],
+     [25,28], [27,30], [29], [31]]) (.leaf [[0], [1,4], [2,16], [5,8], [6,20], [9,12],
+     [10,25], [11,24], [13], [18], [19,22], [21,28], [23,26], [27,30], [29], [31]])))))),
+  -- 0-4  1-2  3-4
+  ([6,7,2,1,0], .leaf [[0], [1,2], [3,16], [4,9,10], [5,6,8], [7,11], [12], [13,14],
+     [20,24], [15,28], [17,18], [19], [21,22,27], [23,25,26], [29,30], [31]]),
+  -- 0-4  1-3  2-4
+  ([5,5,3,1,0], .split 11 (.leaf [[0], [1,4], [2,9], [3,6,8], [5], [7,13], [10], [11], [15],
+     [17], [19,25], [21], [23,29], [27], [31]]) (.split 9 (.leaf [[0], [1,4], [5], [8], [9],
+     [10], [13], [14], [15,18], [26], [17], [19,22,25], [21], [23,29], [27,30], [31]])
+     (.split 15 (.leaf [[0], [1,4], [2,8], [3], [5], [6,12], [7,13], [10], [14], [15], [17],
+     [19,25], [21], [23,29], [27], [31]]) (.split 3 (.split 23 (.leaf [[0], [1], [2], [3],
+     [5], [7,12], [13], [10], [14], [17], [19], [21], [23], [26], [27,30], [31]]) (.split 13
+     (.leaf [[0], [1], [2], [3], [5], [10], [12], [13], [14], [17], [19,25], [21], [26],
+     [27,30], [29], [31]]) (.leaf [[0], [1], [2], [3], [5], [7,12], [10], [14], [17],
+     [19,24], [21], [26], [27,30], [25,28], [29], [31]]))) (.split 7 (.leaf [[0], [1,4],
+     [2], [5], [6], [7], [10], [14], [17], [19,24], [21], [23,25,28], [29], [26], [27,30],
+     [31]]) (.leaf [[0], [1,4], [2,8], [5,16], [10], [6,12], [13,28], [14], [17,20],
+     [18,25], [19,22,24], [21], [23,29], [26], [27,30], [31]])))))),
+  -- 0-4  1-4  2-3
+  ([3,6,3,1,0], .split 7 (.leaf [[0], [1], [2,4], [3,5], [6], [7], [9], [11,13], [15], [17],
+     [19,21], [23], [25], [27,29], [31]]) (.split 24 (.leaf [[0], [2,4], [6], [8], [10,12],
+     [14], [16], [18,20], [22], [24], [25], [26,28], [27,29], [30], [31]]) (.split 3 (.split
+     28 (.leaf [[0], [1], [2], [3], [6], [9], [11,12], [14], [17], [19,20], [22], [25],
+     [28], [29], [30], [31]]) (.leaf [[0], [1], [2], [3], [6], [9], [11,12], [13,20], [14],
+     [15,22], [17], [19,21], [23,30], [25], [27,29], [31]])) (.split 15 (.leaf [[0], [1,8],
+     [2,4], [5], [6], [9], [10,12], [11,13], [14], [15], [17], [19,21], [23], [25], [27,29],
+     [31]]) (.split 5 (.split 26 (.leaf [[0], [1], [4], [5], [6], [9], [10,13], [14], [17],
+     [18,21], [22], [25], [26], [27], [30], [31]]) (.leaf [[0], [1], [4], [5], [6], [9],
+     [10,13], [11,18], [14], [17], [19,21], [22], [23,30], [25], [27,29], [31]])) (.split 11
+     (.leaf [[0], [1,8], [2,4], [6], [9], [10], [11], [14], [17], [19,20], [22], [25],
+     [21,28], [27,29], [23,30], [31]]) (.split 28 (.leaf [[0], [1,8], [2,4], [6], [9,16],
+     [10,12], [14], [17], [18,20], [19], [22], [25], [28], [29], [30], [31]]) (.leaf [[0],
+     [1,8], [2,4], [6], [9,16], [10,12], [13,20], [14], [17], [18,21], [19,26], [22],
+     [23,30], [25], [27,29], [31]])))))))),
+  -- 0-1  2-3  4-5
+  ([30,15,6,3,0,0], .leaf [[0], [1,2], [3], [4,8], [5,6,11], [7,9,10], [12], [13,14], [15],
+     [16,47], [17,18,45,46], [19,44], [20,24,32], [21,22,27,33,34], [23,25,26,37,38,41,42],
+     [28,39,43], [29,30,35], [31,36,40], [48], [49,50], [51], [52,56], [53,54,59],
+     [55,57,58], [60], [61,62], [63]]),
+  -- 0-1  2-4  3-5
+  ([29,13,7,3,0,0], .leaf [[0], [1,4], [2,8], [3,6,9], [5], [13], [7,12], [10], [11,14],
+     [15], [16,43,44], [17,20,42], [18,24,37], [21,34,41], [19,22,25,47], [23,28,33,36],
+     [29,32], [26,46], [27,30,35,38,40], [31,39,45], [48], [49,52], [50,56], [51], [53],
+     [54,57,60], [55,61], [58], [59,62], [63]]),
+  -- 0-1  2-5  3-4
+  ([27,14,7,3,0,0], .leaf [[0], [1,8], [2,4], [3,5], [6], [7,14], [9], [10,13], [11,12],
+     [15], [16,34,36], [17,24,43,45], [18,21,39,46], [19,20,38], [22,47], [23,30,41],
+     [25,33,40], [27,28,32], [26,29,35,42], [31,37,44], [48], [49,56], [50,52], [51,58],
+     [53,60], [54], [55,62], [57], [59,61], [63]]),
+  -- 0-2  1-3  4-5
+  ([30,15,5,1,1,0], .leaf [[0], [1,2], [3], [4,19], [5,6,17,18], [7], [8,35], [9,10,39],
+     [11,33,34], [12,16], [20], [21,22], [23], [24,53,54], [15,25,26,32], [13,14,27,37,38],
+     [55], [28,36,48], [29,30,51], [31,52], [40], [41,42], [43], [44,49,50], [45,46,56],
+     [47,57,58], [59], [60], [61,62], [63]]),
+  -- 0-2  1-4  3-5
+  ([29,11,7,1,1,0], .leaf [[0], [1,4], [2,16], [3,6,17], [5], [7,20], [8,33,36], [9,12,37],
+     [13,34], [18], [19,22], [15,21], [23], [10,24,32], [11,14,25,35,38], [28,51,54],
+     [26,39,53], [27,30,49,52], [29,55], [31,50], [40], [41,44], [42,56], [43,46,48], [45],
+     [61], [47,57,60], [58], [59,62], [63]]),
+  -- 0-2  1-5  3-4
+  ([23,14,7,1,1,0], .leaf [[0], [1,16], [2,4], [3,5], [6], [7,22], [8,35,36], [10,13,32],
+     [11,12,34,37], [14,38], [17], [15,18,20], [19,21], [23], [9,24,33], [25,50,53],
+     [26,28,49], [27,29,55], [30,39,54], [31,51,52], [40], [41,56], [42,44], [43,45,48],
+     [46], [47,58,60], [62], [57], [59,61], [63]]),
+  -- 0-3  1-2  4-5
+  ([30,15,3,2,1,0], .leaf [[0], [1,2], [3], [4,32], [5,6,35], [7,33,34], [8,17,18],
+     [9,10,19], [11,16], [12,20], [13,14,21,22], [15,40], [24], [25,26], [27],
+     [28,41,42,49,50], [56], [29,30,57,58], [59], [31,43,51], [36], [37,38], [39], [44,52],
+     [45,46,53,54], [47,55], [23,48], [60], [61,62], [63]]),
+  -- 0-3  1-4  2-5
+  ([27,11,3,3,1,0], .leaf [[0], [1,8], [2,16], [3,10,17], [4,34], [5,12,33], [6,21],
+     [7,14,20,32], [9], [11,25], [13,35,40], [18], [19,26], [22,50], [23,24], [27], [28,59],
+     [15,29,41], [30,42,49,56], [43,57], [31,51,58], [36], [37,44], [38,52], [39,48], [45],
+     [46,61], [47,53,60], [54], [55,62], [63]]),
+  -- 0-3  1-5  2-4
+  ([23,13,3,3,1,0], .leaf [[0], [1,16], [2,8], [3,18], [4,34], [5,20,32], [6,9], [7,12,33],
+     [10], [11,26], [14,35,40], [17], [19,25], [21,51], [15,22,24], [27], [13,28,42],
+     [23,29,49], [59], [30,50,57], [31,43,58], [36], [37,52], [38,44], [39,41,48], [45,56],
+     [46], [47,62], [53], [54,61], [55,60], [63]]),
+  -- 0-4  1-2  3-5
+  ([29,7,7,2,1,0], .leaf [[0], [1,4], [2,33], [3,6,32], [5], [7,37], [8,21], [9,12,18],
+     [10,16], [13,17,20], [11,14,19,22], [15,23,36], [24], [25,28], [26,56], [27,30,40,48],
+     [29], [61], [31,45,49,52], [57,60], [34], [35,38], [39], [42,50], [43,46,53],
+     [47,51,54], [41,44,55], [58], [59,62], [63]]),
+  -- 0-4  1-3  2-5
+  ([27,7,5,3,1,0], .leaf [[0], [1,8], [2,33], [3,10], [4,17], [5,12,16], [6,18,32], [9],
+     [11,40], [13,19,24], [7,14,37], [25], [15,27,41], [20], [21,28], [22,36,48],
+     [23,30,52], [29], [53,60], [61], [31,45,57], [34], [35,42], [38,49], [39,44,50], [43],
+     [46,51,58], [47,59], [26,56], [54], [55,62], [63]]),
+  -- 0-4  1-5  2-3
+  ([23,7,6,3,1,0], .leaf [[0], [1,16], [2,33], [3,18], [4,9], [5,8], [6,10,32], [7,22,36],
+     [11,26,40], [12], [13,28], [14,44], [17], [19,49], [15,20,24], [21,25], [23,37,52],
+     [27,41,56], [29], [30,53,57], [45,60], [31,61], [34], [35,48], [38,42], [39,43,50],
+     [46], [47,54,58], [62], [51], [55,59], [63]]),
+  -- 0-5  1-2  3-4
+  ([15,14,7,2,1,0], .leaf [[0], [1,32], [2,5], [3,4], [6], [7,38], [8,18,20], [9,16],
+     [10,13,19,21], [11,12,22], [14,17], [15,23,34,36], [24], [25,40,48], [26,28],
+     [27,29,56], [30], [31,58,60], [62], [33], [35,37], [39], [41,54], [43,44,51,52],
+     [42,45,49], [47,50,53], [46,55], [57], [59,61], [63]]),
+  -- 0-5  1-3  2-4
+  ([15,13,5,3,1,0], .leaf [[0], [1,32], [2,8], [3,9], [4,16], [5,36], [6,12,17], [7,19,34],
+     [10], [11,42], [13,25,40], [14,18,24], [15,26], [20], [21,52], [22,28], [23,38,48],
+     [29,44,56], [30], [31,54,60], [62], [33], [35,41], [37,51], [39,45,49], [43], [47,59],
+     [46,50,57], [53], [55,61], [27,58], [63]]),
+  -- 0-5  1-4  2-3
+  ([15,11,6,3,1,0], .leaf [[0], [1,32], [2,16], [3,34], [4,9], [5,8], [6,10,17], [7,21,36],
+     [11,25,40], [12], [13,44], [14,20,24], [15,28], [18], [19,50], [22,26], [23,38,52],
+     [27,42,56], [30], [31,62], [33], [35,48], [37,41], [39,43,49], [45], [47,61], [51],
+     [46,53,57], [54,59], [55,58], [29,60], [63]])
+  ]
+
+set_option maxHeartbeats 4000000 in
+set_option maxRecDepth 8192 in
+private theorem certificates_ok : certificates.all certified = true := by decide +kernel
+
+/-- The 46 checked local restrictions. Each list gives the visible predecessor
+mask of every gate, newest gate first. -/
+def forbidden : List (List ℕ) := certificates.map Prod.fst
+
+/-- A set of mutually compatible words for a listed mask has density at most one half. -/
+theorem local_bound {ps : List ℕ} (h : ps ∈ forbidden) (S : Finset ℕ)
+    (hr : ∀ a ∈ S, a < 2 ^ ps.length)
+    (hp : ∀ a ∈ S, ∀ b ∈ S, passes ps a b = true ∨ passes ps b a = true) :
+    S.card ≤ 2 ^ (ps.length - 1) := by
+  obtain ⟨⟨ms, c⟩, hm, he⟩ := List.mem_map.1 h
+  change ms = ps at he
+  subst ms
+  have hc := List.all_eq_true.1 certificates_ok _ hm
+  change check ps (2 ^ (ps.length - 1)) c (List.range (2 ^ ps.length)) = true at hc
+  exact check_sound c _ hc S (fun a ha => List.mem_range.2 (hr a ha))
+    (fun a ha b hb => Bool.or_eq_true.2 (hp a ha b hb))
+
+/-- Partition the NOT outputs into a block of interest and the remaining bits.
+For two comparable inputs agreeing outside the block, every rise in the block
+must have a visible earlier drop. No adjacency of the selected gates is required. -/
+structure Restriction (zs : List ((X → Bool) → Bool)) (ps : List ℕ) where
+  block : List ((X → Bool) → Bool)
+  rest : List ((X → Bool) → Bool)
+  size : block.length = ps.length
+  total : block.length + rest.length = zs.length
+  covers : ∀ z ∈ zs, z ∈ block ∨ z ∈ rest
+  step : ∀ x y, Le x y → notVal rest x = notVal rest y →
+    passes ps (notVal block x) (notVal block y) = true
+
+private theorem count_fibres {Y : Type} (S : Finset Y) (f : Y → ℕ) (n b : ℕ)
+    (range_f : ∀ x ∈ S, f x < n) (bound : ∀ i, (S.filter fun x => f x = i).card ≤ b) :
+    S.card ≤ n * b := by
+  classical
+  have h : ∀ i, (S.filter fun x => f x < i).card ≤ i * b := by
+    intro i
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      have hsub : (S.filter fun x => f x < i + 1) ⊆
+          (S.filter fun x => f x < i) ∪ (S.filter fun x => f x = i) := by
+        intro x hx
+        obtain ⟨hxs, hxi⟩ := mem_filter.1 hx
+        rcases lt_or_eq_of_le (Nat.le_of_lt_succ hxi) with hl | he
+        · exact mem_union.2 (Or.inl (mem_filter.2 ⟨hxs, hl⟩))
+        · exact mem_union.2 (Or.inr (mem_filter.2 ⟨hxs, he⟩))
+      rw [Nat.succ_mul]
+      exact le_trans (card_le_card hsub)
+        (le_trans (card_union_le _ _) (Nat.add_le_add ih (bound i)))
+  have he : (S.filter fun x => f x < n) = S := by
+    ext x
+    exact ⟨fun h => (mem_filter.1 h).1, fun h => mem_filter.2 ⟨h, range_f x h⟩⟩
+  have h' := h n
+  rwa [he] at h'
+
+/-- Lift the local bound by fixing all the other NOT outputs. -/
+theorem Restriction.bound {zs : List ((X → Bool) → Bool)} {ps : List ℕ}
+    (d : Restriction zs ps) (bad : ps ∈ forbidden) (S : Finset (X → Bool)) (tr : Trace zs S) :
+    S.card ≤ 2 ^ (zs.length - 1) := by
+  classical
+  have hpos : 0 < ps.length := by
+    cases ps with
+    | nil => exact False.elim ((by decide +kernel : [] ∉ forbidden) bad)
+    | cons => simp
+  have hn : zs.length - 1 = d.rest.length + (ps.length - 1) := by
+    have := d.size
+    have := d.total
+    omega
+  rw [hn, pow_add]
+  refine count_fibres S (notVal d.rest) _ _ (fun x _ => notVal_lt _ x) ?_
+  intro i
+  let T := S.filter fun x => notVal d.rest x = i
+  have hm : ∀ x ∈ T, x ∈ S ∧ notVal d.rest x = i := fun _ hx => mem_filter.1 hx
+  have hi : Set.InjOn (notVal d.block) (T : Set (X → Bool)) := by
+    intro x hx y hy he
+    have hr := (hm x hx).2.trans (hm y hy).2.symm
+    apply tr.2 x (hm x hx).1 y (hm y hy).1
+    apply eq_notVal_of_agree
+    intro z hz
+    rcases d.covers z hz with hb | ho
+    · exact agree_of_value _ _ _ he z hb
+    · exact agree_of_value _ _ _ hr z ho
+  change T.card ≤ _
+  rw [← card_image_of_injOn hi]
+  apply local_bound bad
+  · intro a ha
+    obtain ⟨x, _, rfl⟩ := mem_image.1 ha
+    rw [← d.size]
+    exact notVal_lt _ _
+  · intro a ha b hb
+    obtain ⟨x, hx, rfl⟩ := mem_image.1 ha
+    obtain ⟨y, hy, rfl⟩ := mem_image.1 hb
+    have hr := (hm x hx).2.trans (hm y hy).2.symm
+    rcases tr.1 x (hm x hx).1 y (hm y hy).1 with hxy | hyx
+    · exact Or.inl (d.step x y hxy hr)
+    · exact Or.inr (d.step y x hyx hr.symm)
+
+end NotTrace
+
+/-- A lower bound from any upper bound on the number of NOT states along chains. -/
+theorem fisch_trace_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)}
+    (h : NSeqZ l zs) (hF : fischFn p t m ∈ l)
+    (bound : ∀ S, NotTrace.Trace zs S → S.card ≤ 2 ^ (m - 2)) :
+    8 ^ t ≤ 2 * l.length := by
+  have hm := three_le_of_sq_le hpm
+  have hr : m - 1 = m - 2 + 1 := by omega
+  apply fisch_of_high t L m ht hL htL hp1 hp2 hpm h hF
+  intro x hx
+  rw [hr] at hx
+  refine NotTrace.high h hF ?_ bound hx
+  rw [← hr]
+  exact kardesFn_low _ (fun x : FischIn p m → Bool => polyFn p t fun e => x (.inl e))
+
+/-- Each of the 46 certified local patterns suffices, even if the remaining
+NOTs use every earlier output. The step hypothesis concerns the actual trace. -/
+theorem fisch_forbidden_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)}
+    (h : NSeqZ l zs) (hF : fischFn p t m ∈ l)
+    (hn : zs.length = m - 1) {ps : List ℕ}
+    (d : NotTrace.Restriction zs ps) (bad : ps ∈ NotTrace.forbidden) :
+    8 ^ t ≤ 2 * l.length := by
+  apply fisch_trace_sharp t L m ht hL htL hp1 hp2 hpm h hF
+  intro S tr
+  have he : zs.length - 1 = m - 2 := by omega
+  rw [← he]
+  exact d.bound bad S tr
 
 end MonoCircuit
