@@ -2792,7 +2792,7 @@ theorem extra_mono : Mono A.extra := by
   intro Y Z hyz hY
   simp only [extra, decide_eq_true_eq] at hY ⊢
   obtain ⟨i, hi, j, hj⟩ := hY
-  letI : Fact (A.q i).Prime := ⟨A.prime i⟩
+  have : Fact (A.q i).Prime := ⟨A.prime i⟩
   refine ⟨i, hyz _ hi, j, ?_⟩
   exact polyFn_mono (p := A.q i) (A.degree i)
     (fun e => Y (A.loc i (j, e)).val) (fun e => Z (A.loc i (j, e)).val) (fun _ he => hyz _ he) hj
@@ -2849,7 +2849,7 @@ private theorem select_data (i : ZMod p)
   classical
   have he : ∃ c, (A.loc i c).val = (A.loc i b).val := ⟨b, rfl⟩
   have hc : he.choose = b := (A.loc i).injective (Subtype.ext he.choose_spec)
-  simp only [Subst.apply, select, dif_pos he, hc]
+  simp only [Subst.apply, select, dite_eq_left he, hc]
 
 /-- On this projection the original POLY predicate always rejects. -/
 theorem select_rejects (t : ℕ) (i : ZMod p)
@@ -2965,6 +2965,181 @@ theorem patched_inversions (t m : ℕ) (hpm : p ^ 2 ≤ 2 ^ (m - 1)) :
     exact kardesFn_not_count (by omega) (by rw [hcard, ← hr]; omega) hc
 
 end Plan
+end PolyBank
+
+namespace PolyBank
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+namespace Plan
+
+variable (A : Plan p)
+
+/-- Pick any one scale after seeing the program. Either its size pays
+for monotone POLY, or all the copies at this scale charge the profile. -/
+theorem selected_budget {t m g M : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : A.patched t m ∈ l) (hn : zs.length = m - 1) (hg : NotProfile zs g M)
+    (i : ZMod p) {L : ℕ} (hu : 2 ≤ A.degree i) (hL : 2 ≤ L) (huL : A.degree i ≤ 2 ^ L)
+    (hq1 : 64 * (A.degree i) ^ 2 * L < A.q i) (hq2 : A.q i ≤ 128 * (A.degree i) ^ 2 * L) :
+    8 ^ A.degree i ≤ 2 * (l.length + zs.length) ∨
+      (RejectPath zs (A.patched t m) ((padLift m (A.select i)).apply (fun _ => false))
+        (A.copies i) ∧
+        2 ^ (m - 2) + A.copies i ≤ M ∧ A.copies i * 2 ^ g ≤ 2 ^ (m - 2)) := by
+  have : Fact (A.q i).Prime := ⟨A.prime i⟩
+  by_cases hc : HasMonoCircuit (polyFn (A.q i) (A.degree i)) (l.length + zs.length)
+  · exact Or.inl (poly_exp_sharp _ L _ hu hL huL hq1 hq2 hc)
+  have hp := (A.select_packs (t := t) hpm i).path h hF (polyFn_false (A.degree i)) hc
+  rw [Fintype.card_fin] at hp
+  have hm := three_le_of_sq_le hpm
+  have hr : m - 1 = m - 2 + 1 := by omega
+  refine Or.inr ⟨hp, hg.path_budget (hn.trans hr) h hF ?_ ?_ hp⟩
+  · rw [← hr]
+    exact kardesFn_low _ (A.upper t m)
+  · rw [← hr, padLift_apply]
+    exact (matrix_pad_high hpm _).le
+
+end Plan
+
+/-- Least prime in the sharp interval for a positive coefficient count. -/
+private theorem prime_exists (u : ℕ) (hu : 2 ≤ u) :
+    ∃ q, q.Prime ∧ 64 * u ^ 2 * (Nat.log 2 u + 1) < q ∧
+      q ≤ 128 * u ^ 2 * (Nat.log 2 u + 1) := by
+  obtain ⟨q, hq, h1, h2⟩ :=
+    Nat.exists_prime_lt_and_le_two_mul (64 * u ^ 2 * (Nat.log 2 u + 1)) (by positivity)
+  exact ⟨q, hq, h1, by linarith⟩
+
+noncomputable def field (u : ℕ) (hu : 2 ≤ u) : ℕ := Nat.find (prime_exists u hu)
+
+theorem field_spec (u : ℕ) (hu : 2 ≤ u) :
+    (field u hu).Prime ∧ 64 * u ^ 2 * (Nat.log 2 u + 1) < field u hu ∧
+      field u hu ≤ 128 * u ^ 2 * (Nat.log 2 u + 1) :=
+  Nat.find_spec (prime_exists u hu)
+
+/-- Selector i requests i.val + 2 coefficients. Large scales with zero
+copies are harmless. The selector is a matrix entry, not an extra input. -/
+def width (i : ZMod p) := i.val + 2
+
+theorem width_ge (i : ZMod p) : 2 ≤ width i := by unfold width; omega
+
+noncomputable def modulus (i : ZMod p) := field (width i) (width_ge i)
+
+def capacity (p q : ℕ) := (p ^ 2 - 2 * p) / q ^ 2
+
+/-- All full-capacity layouts work. In particular no random choices or
+unproved disjoint packing of the original POLY predicate are required. -/
+abbrev Routes (p : ℕ) [Fact p.Prime] :=
+  ∀ i : ZMod p, (Fin (capacity p (modulus i)) × Ent (modulus i)) ↪ ↥(cells p)
+
+noncomputable def routes (p : ℕ) [Fact p.Prime] : Routes p := by
+  intro i
+  have : Fact (modulus i).Prime := ⟨(field_spec (width i) (width_ge i)).1⟩
+  exact layout (Nat.div_mul_le_self _ _)
+
+noncomputable def full (r : Routes p) : Plan p where
+  q := modulus
+  prime i := (field_spec (width i) (width_ge i)).1
+  degree := width
+  copies i := capacity p (modulus i)
+  loc := r
+
+/-- For every scale, a size bound or a capacity bound in the same circuit. -/
+theorem full_budget (r : Routes p) {t m g M : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : (full r).patched t m ∈ l) (hn : zs.length = m - 1) (hg : NotProfile zs g M)
+    (i : ZMod p) :
+    8 ^ width i ≤ 2 * (l.length + zs.length) ∨
+      (2 ^ (m - 2) + capacity p (modulus i) ≤ M ∧
+        capacity p (modulus i) * 2 ^ g ≤ 2 ^ (m - 2)) := by
+  have hu := width_ge i
+  have hL : 2 ≤ Nat.log 2 (width i) + 1 := by
+    have := Nat.log_pos (by norm_num : 1 < 2) hu
+    omega
+  have huL : width i ≤ 2 ^ (Nat.log 2 (width i) + 1) :=
+    (Nat.lt_pow_succ_log_self (by norm_num) _).le
+  obtain ⟨_, h1, h2⟩ := field_spec (width i) hu
+  rcases (full r).selected_budget hpm h hF hn hg i hu hL huL h1 h2 with hs | ⟨_, hk⟩
+  · exact Or.inl hs
+  · exact Or.inr hk
+
+end PolyBank
+
+namespace PolyBank
+
+/-- Eliminate integer division in the copy count. If the selected scale
+is too large to fit twice, the minimum in the conclusion handles it. -/
+private theorem capacity_bound {p q B G : ℕ} (hp : 4 ≤ p) (hq : 0 < q)
+    (hB : B ≤ p ^ 2) (hk : capacity p q * G ≤ B) :
+    min G B ≤ 4 * q ^ 2 := by
+  by_cases h : B ≤ 4 * q ^ 2
+  · exact (min_le_right _ _).trans h
+  have hd : B ≤ 2 * (p ^ 2 - 2 * p) := by
+    have : 4 * p ≤ p ^ 2 := by nlinarith
+    omega
+  have hdiv : p ^ 2 - 2 * p < (capacity p q + 1) * q ^ 2 := by
+    exact (Nat.div_lt_iff_lt_mul (by positivity : 0 < q ^ 2)).1 (Nat.lt_succ_self _)
+  have hc : B ≤ 4 * (capacity p q * q ^ 2) := by
+    rw [Nat.add_mul, one_mul] at hdiv
+    omega
+  have hpos : 0 < capacity p q := by
+    by_contra! hz
+    rw [show capacity p q = 0 by omega, zero_mul] at hc
+    omega
+  apply (min_le_left G B).trans
+  apply Nat.le_of_mul_le_mul_left _ hpos
+  calc
+    _ ≤ B := hk
+    _ ≤ 4 * (capacity p q * q ^ 2) := hc
+    _ = _ := by ring
+
+/-- The coefficient count is chosen after seeing the circuit size. -/
+def target (s : ℕ) := Nat.log 8 (2 * s) + 2
+
+theorem target_large (s : ℕ) : 2 * s < 8 ^ target s := by
+  apply lt_of_lt_of_le (Nat.lt_pow_succ_log_self (by norm_num : 1 < 8) (2 * s))
+  exact Nat.pow_le_pow_right (by norm_num) (by unfold target; omega)
+
+def allowance (u : ℕ) := 65536 * u ^ 4 * (Nat.log 2 u + 1) ^ 2
+
+/-- Explicit tradeoff at m-1 NOTs for the variant. It assumes neither
+a projection nor a bound on the number of visible connections. The profile
+parameter g measures the actual saving certified by the response tables. -/
+theorem full_tradeoff {p : ℕ} [Fact p.Prime] (r : Routes p) {t m g M : ℕ}
+    (hp : 4 ≤ p) (hB : 2 ^ (m - 2) ≤ p ^ 2) (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : (full r).patched t m ∈ l) (hn : zs.length = m - 1) (hg : NotProfile zs g M) :
+    min (2 ^ g) (2 ^ (m - 2)) ≤ allowance (target (l.length + zs.length)) := by
+  let u := target (l.length + zs.length)
+  have hu : 2 ≤ u := by unfold u target; omega
+  by_cases hbig : p ≤ u
+  · apply (min_le_right _ _).trans
+    apply hB.trans
+    have hpow : p ^ 2 ≤ u ^ 4 :=
+      (Nat.pow_le_pow_left hbig 2).trans (Nat.pow_le_pow_right (by omega) (by norm_num))
+    have hc : u ^ 4 ≤ 65536 * u ^ 4 := Nat.le_mul_of_pos_left _ (by norm_num)
+    unfold allowance
+    exact hpow.trans (hc.trans (Nat.le_mul_of_pos_right _ (by positivity)))
+  let i : ZMod p := ((u - 2 : ℕ) : ZMod p)
+  have hi : width i = u := by
+    unfold width i
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+    omega
+  rcases full_budget r hpm h hF hn hg i with hs | ⟨_, hk⟩
+  · rw [hi] at hs
+    exact False.elim ((target_large (l.length + zs.length)).not_ge hs)
+  have hspec := field_spec (width i) (width_ge i)
+  have hq : 0 < modulus i := hspec.1.pos
+  have hq' : modulus i ≤ 128 * u ^ 2 * (Nat.log 2 u + 1) := by
+    rw [← hi]
+    exact hspec.2.2
+  apply (capacity_bound hp hq hB hk).trans
+  calc
+    _ ≤ 4 * (128 * u ^ 2 * (Nat.log 2 u + 1)) ^ 2 :=
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hq' _)
+    _ = allowance u := by unfold allowance; ring
+
 end PolyBank
 
 end MonoCircuit
