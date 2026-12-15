@@ -15,6 +15,7 @@ The [companion note](A5_joint_thresholds.md) studies exact image membership unde
 threshold queries and votes of modular gates. Section E summarizes its bounds. Sections F and G examine dense pair interactions.
 Section H uses field inversion on a separate family of designed hosts.
 Section I returns to random hosts and arbitrary balanced partitions of the input.
+Section J treats overlapping blocks, matrix products and repeated reads.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -232,6 +233,37 @@ quadratic-size circuits. The [nonabelian control](A5_balanced_rectangles.md#7-co
 uses $S_3\times D_5$, a group of order 60 with trivial centre and polynomial-time
 membership on typical hosts. The unrestricted size question remains open.
 
+## J. Overlapping blocks and repeated reads
+
+[Block products](A5_block_products.md) gives a proposed exponential
+indistinguishability bound for the planted and uniform laws on the
+regular triples. Each test is a product of an arbitrary fixed number
+of bounded functions, each on at most $\delta n$ rows. The blocks may
+overlap and can be chosen after seeing the host. A quantitative version
+allows $c\log\log n$ blocks with error $\exp(-n^{1-o(1)})$.
+The character test in Section 6 separates this property from the
+nonabelian control in I.
+
+[Repeated reads](A5_repeated_reads.md) gives the consequences.
+
+- Products of fixed-dimensional matrix phases reading $O(n)$ letters
+  in any fixed order have exponentially small correlation with a
+  balanced bit of an omitted row. Repetitions are allowed.
+- Syntactic read-$r$ branching programs for membership need exponential
+  size for fixed $r$, and size $\exp(n^{1-o(1)})$ for $r\le c'\log\log n$.
+  The proof allows nondeterminism for sound recognition and applies
+  to a larger class of AND/OR circuits under the stated restriction on
+  syntactic proofs.
+- For a general fan-in-two circuit, [Section 4](A5_repeated_reads.md#4-a-tradeoff-for-every-bounded-fan-in-circuit)
+  relates the entropy of selected gate values to the raw input occurrences
+  needed to verify them by unfolding. This leaves unrestricted size open.
+
+[Note 03](../2026-12-12-witness-search/notes/03-restricted-circuit-lower-bounds.md)
+already discusses read-once words on triples, block products for a sparse
+core of higher arity and the circuit decomposition. Here we use
+[the earlier interpolation](mixing.md#interpolation) and a separate
+continuation of the masks for each block to handle repeated reads on triples.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -257,6 +289,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_high_rank_votes.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_inverse_restrictions.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_balanced_cuts.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_block_products.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -301,5 +334,9 @@ arithmetic and compares two counts on all 34,650 slot assignments of a small
 model. It tests 10,800 settings of four row maps over $A_5$, 1,752 accepting
 proofs and 16,612 crossing records. On one simple regular host it also tests
 all balanced row choices for 32 pairs of planted words.
+
+[The block checker](check_block_products.py) tests the directed incidence bound
+on 17,115 expanding blocks, 687,120 escape decisions, 559,440 masked row
+comparisons, 1,643 proof descriptions and 31,104 candidate gate records.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
