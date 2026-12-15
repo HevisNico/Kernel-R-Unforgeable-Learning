@@ -1,0 +1,279 @@
+\input{../layout}
+\hypersetup{pdftitle={Deterministic setup for optimal candidate-first exposure},
+ pdfsubject={Affine counting, conditional expectations and public permutations}}
+\renewcommand{\running}{Deterministic setup for candidate-first exposure}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\walkurl}{\Repo/blob/2090eb2fb287c3ad28a0a21bf03cfe3fce921a20/papers/randomized-boolean-branching-programs/candidate-first/walk.pdf}
+\newcommand{\Trank}{\operatorname{rank}}
+\newcommand{\cost}{\operatorname{cost}}
+\pdfbookmark[1]{Results and scope}{results}
+\mast{Pseudorandomness and complexity}{Deterministic setup for optimal\\candidate-first exposure}
+\noindent\textbf{Abstract.} A proposed failure of the public construction in the
+\href{\walkurl}{walk note} can be checked by solving polynomially many binary linear
+systems. We use this calculation to select a permutation deterministically. With
+quadratic storage for its parameters, the setup takes $2^{(2+\delta)n}$ time for any
+fixed $\delta>0$. We also give a selection algorithm for the shorter public string.
+Both algorithms separate the cost of choosing parameters from the cost of evaluation.
+\ruleend
+
+\sub{Theorem H}
+As in \href{\srcurl\#L359-L444}{Theorem 13 of PR 94}, a computationally unbounded observer
+gets $f(X)$ for uniform $X\in\bits^n$ or an independent uniform $m$-bit word. It may
+then read $d=n-k$ coordinates of $X$ adaptively. It knows all parameters. Denote the
+largest absolute acceptance gap by $\adv_k(f)$. Logs are binary.
+
+\boxnote{Fix $0<\eps<1$ and an integer $B\ge2$. For all sufficiently large $n$, one
+deterministically chosen permutation works simultaneously for every $k$ with
+$k,d\ge n^{1/3}$. Its first $m$ bits form a balanced function with
+\[
+  \adv_k(f)\le\eps,\quad k-m=\ell=\left\lceil\log(4096B g/\eta^4)\right\rceil,\quad
+ g=\lceil\log(2(k+2))\rceil ,
+\]
+where $\eta$ is a fixed power of two in $(\eps/8,\eps/4]$. Evaluation takes polynomial
+time after setup. The two setup algorithms have the following bounds for fixed $B,\eps$.}
+
+\begin{center}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Construction & Parameter bits & Time up to polynomial factors & Working space\\
+\midrule
+Block matrices & $O(n^2)$ & $2^{(2+3/B)n}$ & polynomial\\
+Expander walk & $O(n)$ & $2^{(4+2/B)n}$ & $2^{2n}n^{O(1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two rows use different permutations. Taking $B>3/\delta$ absorbs the polynomial
+factor in the first time bound. Both give loss $\log\log k+O_{\eps,B}(1)$, including
+at $k=\lfloor n/2\rfloor$. For $k<n^{1/3}$ use the projected inverse of PR 94. For
+$1\le d<n^{1/3}$ use Theorem D of the walk note, and for $d=0$ use projection.
+Truncate the outputs if needed. These outer cases need no setup.
+
+\sub{Scope}
+The exponential cost is paid once per input length. A uniform polynomial-time
+choice of parameters in the middle range remains open. Page 6 gives a sufficient
+promise problem. Neither algorithm in the table needs an oracle.
+
+\topic{A polynomial-time test for a fixed witness}
+Put $N=2^S$ equal to the least power of two at least $16n/\eta$, and $r=n-S$. Use
+\[
+ h=\lceil\log(n/(Bg))\rceil,\quad L=2^h,\quad
+ \mu=L2^\ell,\quad M=\mu/N\ge128/\eta^3 .
+\]
+Eventually $1\le h\le d$ and $0<m\le r$. Write a raw input as $(b,t)$ with $S$ and $r$
+bits. As on \href{\walkurl}{page 6 of the walk note}, use
+\[
+     s=b+\sigma(t),\qquad \sigma(t)=\operatorname{Ext}(Ht)
+\]
+where $H$ has $O(\log n)$ rows. The seedless affine extractor makes $s$ within
+$n^{-5}$ of uniform on every $k$-face for $k\ge n^{1/3}$. The same $H,\sigma$ work
+throughout this range. On uniform input $s$ and $t$ are independent uniform words.
+For each group $s$ choose an affine permutation of $t$. Output its first $m$ bits.
+The full permutation puts all $r$ transformed bits first and then $s$.
+
+\sub{What is checked}
+A test $T$ specifies $k$, a candidate $y$, an unordered set of $d-h$ prefix coordinates
+with answers, and a labelled depth-$h$ tree on the remaining coordinates with distinct
+queries along each path. Write $p$ for the accepting leaf fraction. Let $W_s(T)$
+consist of the $t$ for which $(s+\sigma(t),t)$ matches the prefix and accepts.
+Let $C_s(T)$ count those elements whose first $m$ transformed bits equal $y$.
+The test requires
+\[
+                     \sum_s C_s(T)\ge(p-2\eta)\mu .               \tag{1}
+\]
+If all tests pass, fix a candidate and the observer's coins, remove repeats and pad to
+$d$ reads. Sum (1) over its actual prefixes. The fibre size is $2^{n-m}=2^{d-h}\mu$
+by balance. The conditional acceptance is at least the ideal value minus $2\eta$.
+Complement the leaf labels to reverse the bound and average over candidates and coins.
+This proves the advantage claim.
+
+\sub{Counting without listing inputs}
+Enumerate the $O(n)$ leaves and the $2^{O(\log n)}$ possible syndromes $Ht=w_0$.
+For each accepting leaf and syndrome the word $b=s+\operatorname{Ext}(w_0)$ is fixed.
+Check its queried bits. The remaining queried bits of $t$, together with $Ht=w_0$,
+are affine equations. These systems are disjoint. Adding the first $m$ output
+equations gives $C_s(T)$ by binary elimination. The same procedure without the
+output equations gives $|W_s(T)|$. Since the accepted event is a disjoint union of
+$k$-faces of total mass $p2^{h-d}$, we have
+\[
+          \nu_s(T)=|W_s(T)|2^{-m}\in (1\pm N n^{-5})pM .           \tag{2}
+\]
+A violation of (1) therefore has a polynomial-time checkable witness. This certifies
+failure of the sufficient test, which need not imply a distinguishing gap above $\eps$.
+
+\topic{Choosing a matrix for one group}
+\sub{The number of constraints}
+For each $k$ the prefix sets cost at most $n$ bits, their answers and the candidate
+cost $d-h+m\le n$ bits, and the labelled suffixes cost at most $gL<2n/B$ bits.
+For the last bound there are $L/2^i$ nodes at height $i$ with $k+i$ possible addresses.
+Use $\sum_{i\ge1}2^{-i}\log(k+i)\le\log(k+2)$ and add $L$ labels. Thus
+\[
+                      |\mathcal T|\le(n+1)2^{(2+2/B)n}.          \tag{3}
+\]
+All tests can be enumerated in polynomial space with polynomial delay using these
+choices. Their descriptions need only $O(n)$ bits.
+
+\sub{Random block matrices}
+Let $w=\lceil r/B\rceil$, $Q=\F_{2^w}$ in a fixed binary basis. Pad $t$ with zeros to
+$\widetilde t\in Q^B$. For one group start with a uniform independent matrix $D\in Q^{B\times B}$
+and vector $c\in Q^B$. Use the first $m$ bits of $D\widetilde t+c$ in the counts.
+For distinct inputs these field vectors are pairwise independent and uniform, since
+a nonzero difference maps to a uniform vector and the offset is independent. Thus
+$\E C_s=\nu_s$ and $\operatorname{Var} C_s\le\nu_s\le2M$ for each fixed test.
+
+We only need full row rank on the first $m_*=\max_k m$ binary rows restricted to the
+$r$ unpadded input bits. Call this matrix $P$. The nonnegative quantity
+\[
+                 J(D)=2^{m_*-r}|\ker P|-1
+\]
+is at least one for deficient rank. Its expectation is $(1-2^{-m_*})2^{m_*-r}$ by
+counting nonzero vectors in the kernel. This is at most $\eta/16$ eventually since
+$r-m_*\ge n^{1/3}-S$. A successful $P$ can be completed to a binary basis without
+changing any output used in a test. Keep its first $m_*$ offsets and use zero for
+the added rows. This step avoids any divisibility restriction on $n-S$.
+\sub{A cost that controls all candidates}
+Call group $s$ bad for $T$ if $C_s(T)<(p-\eta)M$. Given positive weights $a_T$ and
+$V=\sum_T a_T$, consider
+\[
+ \cost(D,c)=V J(D)+
+     \sum_T a_T\,\frac{4(C_s(T)-\nu_s(T))^2}{\eta^2 M^2}.            \tag{4}
+\]
+By (2) each bad test contributes at least $a_T$ eventually. The expected cost is at most
+$V(\eta/16+8/(\eta^2 M))\le V\eta/8$. Thus it is enough to choose a matrix and offset
+with no more than this cost. The next page makes that choice deterministically.
+
+\topic{Computing the conditional costs}
+Fix $D,c$ in row order, choosing all $B$ field coefficients of a row and then its
+offset, one field symbol at a time. At each step enumerate the $2^w$ possible next
+symbols and choose the first minimizer of the expected cost over the unchosen
+symbols. This conditional expectation cannot increase. We show that for each
+test the required expectations take polynomial time for fixed $B$.
+
+\sub{Pairs of affine systems}
+Write $C_s^2$ as a sum over ordered pairs $t,t'\in W_s(T)$ including the diagonal.
+Use all pairs of the disjoint affine systems on page 2. In an output row let $l$
+be the number of its bits among the first $m$. Skip rows with $l=0$.
+Completed rows impose the two affine output conditions directly. For a row whose
+offset is still uniform, let $I$ be the set of coefficient indices still unchosen.
+\begin{itemize}
+\item If $\widetilde t-\widetilde t'$ is nonzero on $I$, the difference in this row is
+uniform in $Q$. The offset makes the two values independent, so the probability
+of both matches is $2^{-2l}$.
+\item Otherwise the known coefficients determine the difference. Its first $l$ bits
+must be zero, an affine condition on the pair. Given this condition, the match
+probability is $2^{-l}$ by the uniform offset.
+\end{itemize}
+These probabilities multiply over rows. An equality on $I$ imposes binary linear
+equations. Its negation is handled by subtraction, or by partitioning according to
+the first differing bit. There are at most $B$ rows. Thus polynomially many binary
+eliminations give the conditional second moment. For the first moment use just one
+input and a factor $2^{-l}$ for each unfinished row.
+
+\sub{Rank cost}
+For $|\ker P|$ count single $r$-bit vectors with zero difference in the first $m_*$
+rows of the binary matrix. For each field row use the same split, with $t'=0$ and
+no offset. A nonzero restriction on $I$ gives probability $2^{-l}$ of zero in the
+required bits. Otherwise impose the known zero equations. Here $l$ is computed
+with $m_*$ in place of $m$. This gives the conditional expectation of $J(D)$.
+
+\boxnote{The comparisons can be exact. $M$ is an integer power of two, $\eta$ is dyadic,
+and all probabilities in the counts are dyadic with polynomial bit length. The
+weights on page 5 have $O(N)$ bits. The calculation never enumerates the elements
+of an affine cell.}
+
+\topic{Finishing the selection}
+\sub{The matrix algorithm}
+Start all weights at one. Process groups in order. On choosing each group by (4)
+its matrix has full required rank and the total current weight of tests bad for it
+is at most $\eta V/8$. Double the weights of precisely those tests. Thus at the end
+\[
+                V_{\rm end}\le|\mathcal T|(1+\eta/8)^N<2^{\eta N}.
+\]
+Indeed $\log|\mathcal T|\le3n+\log(n+1)$, $\eta N\ge16n$ and
+$\log(1+\eta/8)\le\eta/4$. Each test has fewer than $\eta N$ bad groups. Counting
+only the others gives at least $(1-\eta)(p-\eta)NM\ge(p-2\eta)\mu$ for $p\ge\eta$.
+For smaller $p$ nonnegativity suffices. This proves (1).
+
+Store only the chosen matrices and offsets. Recompute the weight of each test
+from earlier choices as needed. There are polynomially many symbol choices, each
+trying $2^w$ values against (3) with polynomial work per test. This gives the first
+row of Theorem H. Store the field descriptions of the maps and complete the
+binary bases on evaluation. Fixed-characteristic fields can be constructed by
+\href{https://www.shoup.net/papers/detirred.pdf}{Shoup's algorithm}.
+
+\sub{The short public string}
+Alternatively use the walk of \href{\walkurl}{Proposition E, pages 3--7}. The seed
+specifies a uniform starting vertex on $2r$ bits and $R=32\lceil\log(32/\eta)\rceil$
+lazy steps between consecutive groups, with four bits per step. Invert the affine
+map at each group as there, repairing a zero multiplier to one. Project onto the
+first $m$ bits throughout. The proof there needs only (2), $M\ge128/\eta^3$
+and $N\ge16n/\eta$ for a fixed test. It gives failure probability at most $2^{-16n}$.
+Hence the expected number of failed tests is below one by (3).
+
+For each test flag a walk if it visits at least $\lceil\eta N\rceil$ bad vertices, using
+the bad sets from the walk proof, including zero multipliers. Its flag probability
+is at most $2^{-16n}$. Fix the seed bits in order by minimizing the conditional
+expected number of flags. This starts below one, cannot increase, and ends at an
+integer, so no test fails. Compute each conditional expectation by propagating
+counts indexed by vertex and number of bad visits, capped at the threshold. During
+the starting word use all consistent vertices. At each lazy step use all step labels
+consistent with the fixed bits, retaining multiplicities. At recorded times use page 2
+to determine badness for each vertex. The resulting integer counts have $O(n)$ bits.
+Two layers suffice, with $2^{2r}$ vertices and polynomial overhead per test and
+choice. This gives the second row.
+
+\topic{A sufficient promise problem for polynomial setup}
+\sub{Only an upper bound on the number of flags is needed}
+Let $a=2r+4R(N-1)$ be the length of the walk string and choose a fixed integer
+$C$ with $a\le Cn$ for all large $n$. For a prefix $u$ of that string define
+\[
+ F(u)=\#\{(v,T): |v|=a-|u|,\ T\in\mathcal T,\ uv
+             \text{ is flagged for }T\},\qquad
+ q(u)=F(u)/2^{a-|u|}.
+\]
+Each pair is checkable in polynomial time by page 2. Use a single canonical
+description of each test. The normalization is by the number of completions alone,
+so $q$ is a conditional expected number of flags. In particular
+$q(\varnothing)\le |\mathcal T|2^{-16n}\le2^{-12n}$ eventually.
+
+Split the first $a-n$ bits into successive blocks of length $\lceil 2C\log n\rceil$,
+shortening just the last block as needed. Let $J$ be the number of blocks. Eventually
+$J\le n/\log n$. Define $\theta_i=2^{-4n}n^i$ for $0\le i\le J$.
+
+\boxnote{\textbf{Conditional reduction.} Suppose a deterministic polynomial-time
+procedure, for a prefix $u$ ending at block $i+1$, returns \emph{low} whenever
+$q(u)\le\theta_i$ and \emph{high} whenever $q(u)\ge n\theta_i$. Either answer is
+allowed in the gap. Then a uniform deterministic polynomial-time construction
+achieves loss $\log\log k+O_\eps(1)$ for every sufficiently large $k\le n$. Here one
+may fix $B=2$. This procedure is a hypothesis.}
+
+\sub{Why the reduction works}
+Starting with the empty prefix, maintain $q(u)\le\theta_i$ after $i$ blocks. Average
+over all extensions by one block. Their mean is $q(u)$, so at least one must receive
+the answer \emph{low}. Enumerate the extensions in order and take the first such
+answer. There are at most $2n^{2C}$ extensions per step. Even if the selected
+extension lies in the gap, its conditional expectation is below
+$n\theta_i=\theta_{i+1}$. The invariant follows.
+
+At the last block, $q(u)\le2^{-3n}$. Only $n$ bits remain, so
+$F(u)\le2^n2^{-3n}<1$. Every completion works. Fill the remaining bits with zeros
+and apply the walk evaluation. Together with the outer cases on page 1 this proves
+the conditional reduction.
+
+The gap avoids an exact counting requirement. The thresholds are exponentially
+small. Near the end of the string the two promises can still distinguish zero flags
+from one, so ordinary sampling does not supply the stated procedure.
+\end{document}

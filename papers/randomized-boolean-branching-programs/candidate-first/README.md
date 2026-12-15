@@ -8,7 +8,19 @@
 
 [Successive projections, 5 pages (PDF)](origins.pdf) · [LaTeX source](origins.tex) · [Finite checks](check_origins.py) · [Recorded output](origins-results.txt)
 
+[Deterministic setup, 6 pages (PDF)](setup.pdf) · [LaTeX source](setup.tex) · [Finite checks](check_setup.py) · [Recorded output](setup-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Deterministic setup in the middle range
+
+**Theorem H, [deterministic setup](setup.pdf).** For fixed $\varepsilon>0$ and any fixed $\delta>0$, one can choose a permutation deterministically in time $O(2^{(2+\delta)n})$ and polynomial space. The parameters take $O_{\varepsilon,\delta}(n^2)$ bits. A second algorithm chooses an $O_\varepsilon(n)$-bit public walk in time $O(2^{(4+\delta)n})$. For either algorithm the resulting permutation works simultaneously for every $k$ with $k,n-k\ge n^{1/3}$, including the midpoint. Evaluation after setup takes polynomial time and the loss is $\log\log k+O_{\varepsilon,\delta}(1)$.
+
+- **Checking a single test, p. 2.** Fix the candidate, prefix and labelled suffix. Enumerate the syndrome values and accepting leaves to reduce the count to disjoint affine systems. A violation of the sufficient test has a polynomial-time checkable witness.
+- **Choosing matrices, pp. 3–5.** The cost in (4) includes both a rank penalty and a weighted second moment. Sum over pairs of affine systems, including the diagonal, to choose each field coefficient. Recompute the weights of earlier groups as needed to keep the space polynomial.
+- **Choosing a walk, pp. 5–6.** A dynamic program counts completions reaching a threshold of bad visits. Page 6 shows what an approximate count would have to distinguish for polynomial setup. The thresholds are exponentially small. This last result is conditional.
+
+The setup still takes exponential time. The theorem leaves the uniform polynomial-time question open.
 
 ## Optimal loss for a linear number of reads
 
@@ -69,7 +81,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All three scripts use the standard library. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All four scripts use the standard library. The setup checks also import the neighbour function from the walk checks. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -77,19 +89,23 @@ cd papers/randomized-boolean-branching-programs/candidate-first
 python3 -B check_rank.py | diff -u results.txt -
 python3 -B check_walk.py | diff -u walk-results.txt -
 python3 -B check_origins.py | diff -u origins-results.txt -
+python3 -B check_setup.py | diff -u setup-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
   pdflatex -interaction=nonstopmode -halt-on-error walk.tex
   pdflatex -interaction=nonstopmode -halt-on-error origins.tex
+  pdflatex -interaction=nonstopmode -halt-on-error setup.tex
 done
 ~~~
 
-All three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
 The successive projection tests check 75 parameter choices including the largest admissible $k$ at each tested size and error, 2,025 stages, all 98,304 translated conjugates in a cubic extension of $\mathbb F_{256}$, and 1,024 parities averaged over every origin of that field.
+
+The setup checks compare affine counts, conditional first and second moments, and kernel sizes with exhaustive completion in 168 examples over $\mathbb F_4$. They verify all six field choices of a small weighted example and compare the walk dynamic program with enumeration at all 15 visited prefixes.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
