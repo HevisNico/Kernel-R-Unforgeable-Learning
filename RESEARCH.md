@@ -2,25 +2,47 @@
 
 **[Manuscripts and proof status](#manuscripts)** · [Open problems](#open-problems) · [Run Lean](#verification)
 
-[Time and space](#time-and-space-for-branching-programs) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
+[Time and space](#time-and-space-for-branching-programs) · [Adaptive exposure](#adaptive-exposure) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
 
 ## Time and space for branching programs
 
-**How many reads does it take to predict one bit?** A randomized branching program has $S$ bits of memory and a uniform $N$-bit input. It can choose each address adaptively and revisit any position. For [one explicit Boolean function](papers/randomized-boolean-branching-programs/main.pdf), success at least $1/2+\epsilon$ for any fixed $0<\epsilon<1/2$ requires
+**How much time does it take to predict one bit?** A randomized branching program has $S$ bits of memory and a uniform $N$-bit input. It can choose each address adaptively and revisit any position. Each layer costs one step, even if it reads no bit. The layer index costs no memory. For [one explicit Boolean function](papers/randomized-boolean-branching-programs/main.pdf), success at least $1/2+\epsilon$ for any fixed $0<\epsilon<1/2$ requires
 
 $$
 T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
 $$
 
-Theorem 1 bounds the worst-case number of probes. Truncating long runs gives the same order for the expected count. [Lean verifies both bounds](#verification) up to constant factors. With $\sqrt N$ bits of memory, even 51% accuracy costs $\Omega(N\log N)$ reads. The function itself is computable in polynomial time.
+Theorem 1 bounds the worst-case time. Truncating long runs gives the same order for expected time under a width cap. [Lean verifies both statements](#verification). With $\sqrt N$ bits of memory, even 51% accuracy costs $\Omega(N\log N)$ time steps. The function itself is computable in polynomial time.
 
 **How the proof works.** Two input blocks specify a polynomial of degree at most four in the remaining bits. The [construction](papers/randomized-boolean-branching-programs/quartics.tex) controls its correlation with a product of two adaptive decision trees. The [time–space reduction](papers/randomized-boolean-branching-programs/programs.tex) turns a short computation with little memory into pairs of such trees. The proof still works if the program receives the two coefficient blocks for free.
 
-**Arithmetic problems.** The [supplement proposed in PR #94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) gives the same order of lower bound for predicting a nonzero binary linear functional of $x^{-1}$ or $x^{31}$ for uniform $x\in\mathbb F_{2^n}$, and for deciding quadratic residuosity modulo a public prime. These results have separate proofs and finite checks.
+**Arithmetic problems.** The [supplement in PR #94][arithPDF] obtains the same order of lower bound for predicting a nonzero binary linear functional of $x^{-1}$ or $x^{31}$ for uniform $x\in\mathbb F_{2^n}$, and for deciding quadratic residuosity modulo a public prime. See the [proofs and checks][arithNotes] for the input models.
 
-**Application to training.** In [M2 safe deletion](papers/randomized-boolean-branching-programs/application.tex), the last writer has been removed. Which blocked lesson can also be dropped while keeping a repair possible? Corollary 12 uses a separate family of instances with a unique repair. With $L$ lessons, $1\le S=o(L)$ and a fixed positive advantage over $1/2$, the bound is $\Omega(L\log(L/S))$ probes. One probe now reveals an entire lesson's set of ports.
+**Application to training.** In [M2 safe deletion](papers/randomized-boolean-branching-programs/application.tex), one writer has been removed. Which blocked lesson can also be dropped while keeping a repair possible? In the ternary construction of Corollary 12 the repair is unique. At least one of two fixed overlapping lessons is safe, so choosing uniformly between them succeeds with probability at least $1/2$. A solver may return **any** safe blocked lesson. Beating $1/2$ by a fixed positive amount requires $\Omega(L\log_2(L/S))$ steps for $L$ lessons and $1\le S=o(L)$. One step can reveal a whole lesson's set of ports. [Lean proof][deletionLean]
 
 [Proof notes and finite checks](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md) · [Lean formalisation](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) · [Comparison with earlier work](papers/randomized-boolean-branching-programs/priority.pdf)
+
+## Adaptive exposure
+
+[Paper, pp. 1–20][expPDF] · [Proofs and finite checks][expNotes] · [Priority review][expPrior] · [PR #94][pr94]
+
+A public function maps a uniform $n$-bit word $X$ to $r$ bits. An observer can read $n-k$ coordinates adaptively and has unlimited computation. It must distinguish $f(X)$ from an independent uniform $r$-bit string. The order of events determines which information the observer can use to choose its next address.
+
+**Read first.** The observer keeps the entire transcript and then sees the candidate. For a fixed advantage cap $0<\varepsilon<1$, the maximum output length is $k+O_\varepsilon(1)$ as $k$ grows. Lemma 4 with $K=n$ gives existence at $r=k-O_\varepsilon(1)$. Conversely, after $n-k$ distinct reads at most $2^k$ outputs remain possible. Testing membership in that set gives advantage at least $1-2^{k-r}$.
+
+Theorem 1 gives two polynomial-time constructions for growing $k\le\lfloor(\log_2 n)/2\rfloor$. One evaluates a polynomial. The other projects the inverse in $\mathbb F_{2^n}$ onto $r$ independent linear coordinates, with $0^{-1}=0$. Taking $k=\lfloor(\log_2\log_2 n)/2\rfloor$ meets the adaptive requirement of [Question 2 of Reshef and Vadhan][rv]. Static reading is a special case, which gives the explicit construction in Question 3. The guarantee averages over exposed values. Section 5 shows how a particular fixing can fail.
+
+**See the candidate first.** The observer can now use the candidate to choose every address. For fixed $0<\varepsilon<1$ and $k,n-k\to\infty$, [Theorem 13, pp. 10–12][expLength] gives the optimum
+
+$$
+R_\varepsilon(n,k)=k-\log_2\log_2 k+O_\varepsilon(1).
+$$
+
+The upper bound on length applies to every function. After reading a fixed prefix, the observer lists completions consistent with the candidate and looks for identical columns. Random tables give the matching existence bound. The projected inverse attains it up to an additive constant in the range $k\le\frac1{16}\sqrt{n/\lceil\log_2 n\rceil}$.
+
+**The same function in both experiments.** For growing $k=o(n)$ and $r=k-\lfloor(\log_2\log_2 k)/2\rfloor$, Theorem 15 gives limiting advantages of zero and one for the same projected inverse. This separation holds beyond the explicit range of Theorem 13. Section 8.4 discusses the earlier separations of Dodis, Sahai and Smith and of Reshef.
+
+After an observer has finished reading, it may choose a new circuit or branching program based on its transcript. Theorems 17 and 19 bound the size and time needed to predict a prescribed bit of the inverse in this second stage.
 
 ## Training histories
 
@@ -41,7 +63,7 @@ See also the [proposal on history authentication](https://github.com/HevisNico/K
 
 Suppose an update would raise a counter that never decreases. Reading zero rules out that update. The test can fail on [signed weights](learning-manufacture/lean/ZeroPort.lean), which can return to zero. For [certain guarded learners](learning-manufacture/lean/PresenceAbsence.lean), the same state also forces a different example to contribute. Proving its necessity can take exponentially many lines in resolution over parities, $\mathrm{Res}(\oplus)$.
 
-- **Lean** — [Bounded-degree expanders](learning-manufacture/lean/Statement.lean) · [Random wirings](learning-manufacture/lean/PangBridge.lean) · [Individual lessons](learning-manufacture/lean/PresenceTypical.lean)
+- **Lean** — [Bounded-degree expanders](learning-manufacture/lean/Statement.lean) · [Random wirings](learning-manufacture/lean/PangBridge.lean) · [Individual lessons](learning-manufacture/lean/PresenceTypical.lean) · [Braun’s Lean code and Attia Ahmed’s formalisation of the relevant case of Pang’s degree–size relation](learning-manufacture/OVERVIEW.md#related-work)
 - **Research notes** — [Which lesson can safely be deleted?](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/safe-deletion/README.md) · [Which lessons can we rule out when only one repair exists?](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/residual/README.md)
 
 ## Group products
@@ -93,7 +115,7 @@ At $c=1/3$, Gaussian elimination finds a quadratic that is constant on generated
 
 The note asks what a decoder gains from extra information on a random simple 4-regular host. A formal identity must hold in the free group. A predictor can exploit the actual distribution of products over $A_5$.
 
-- **Formal identities (A and B).** Adjoin a set $S$ of seed letters to the $m$ triple products in a free group. Let $d(S)$ be $m+|S|$ minus the rank of the subgroup they generate. The note proposes a proof of $P_{\rm rel}$ with a sharp error term. With high probability, $\max_{|S|\le s}(d(S)-|S|/2)$ has order $s/\log(n/s)$ for $C\log n\le s\le\varepsilon n$, with $C$ large and $\varepsilon$ small. For small enough $k/n$, if $k$ auxiliary words recover $k$ erased products, they cannot also recover a seed letter by a formal identity, regardless of word length.
+- **Formal identities (A and B).** Adjoin a set $S$ of seed letters to the $m$ triple products in a free group. Let $d(S)$ be $m+|S|$ minus the rank of the subgroup they generate. The note proposes a proof of $P_{\mathrm{rel}}$ with a sharp error term. With high probability, $\max_{|S|\le s}(d(S)-|S|/2)$ has order $s/\log(n/s)$ for $C\log n\le s\le\varepsilon n$, with $C$ large and $\varepsilon$ small. For small enough $k/n$, if $k$ auxiliary words recover $k$ erased products, they cannot also recover a seed letter by a formal identity, regardless of word length.
 - **Prediction over $A_5$ (C and D).** Each predictor reads up to $q$ outputs and tries to recover one coordinate of the original random seed. The note bounds the probability of beating the $1/60$ baseline by a fixed amount across the coordinates. It allows a small linear number of revealed seed values. With $q=\lfloor n^\alpha\rfloor$ and fixed $0<\alpha<1$, the bound also allows a small multiple of $n^{1-\alpha}\log n$ arbitrary shared bits. For shared answers to majority tests of fixed degree, the budget reaches a small multiple of $n/\log\log n$.
 
 Under the query budget in D, an exact OR of computations recognising the image requires exponentially many terms. Each computation can see the input only through the specified tests and receives no arbitrary advice. The [general advice problem](#open-problems) is still open.
@@ -118,7 +140,9 @@ Each title opens the paper's overview, sources and reproduction instructions. Th
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
-| [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ bit probes for one explicit Boolean function | [Lean, worst-case and expected probes](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
+| [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
+| [Adaptive exposure][expNotes] · [PDF][expPDF] | Optimal output length when the candidate comes first | [Manuscript and finite checks, PR #94][pr94] |
+| [Arithmetic supplement][arithNotes] · [PDF][arithPDF] | Prediction of inverse bits, powers and quadratic residuosity | [Manuscript and finite checks, PR #94][pr94] |
 | [Local generators of growing degree](papers/local-generators-growing-degree/README.md) · [PDF](papers/local-generators-growing-degree/main.pdf) | Polynomial tests after fixing one seed coordinate | [Lean, Theorems A–C](learning-manufacture/lean/notes/GrowingDegree.md) |
 | [One-bit prediction](papers/one-bit-prediction/README.md) · [PDF](papers/one-bit-prediction/main.pdf) | Proposed $n^{4/3}$ transition for a freely chosen target in Tri-Sum-And | [Draft for review](papers/one-bit-prediction/README.md#scope-and-dependencies) |
 | [Image membership](papers/image-hardness/README.md) · [PDF](papers/image-hardness/main.pdf) | Modular circuit lower bounds and $\mathrm{NC}^1$-hardness on regular hosts | Lean for local lemmas and gadgets |
@@ -135,13 +159,25 @@ Each title opens the paper's overview, sources and reproduction instructions. Th
 
 The [learning systems manuscript](archive/PAPER-learning-systems.md) contains the original circuit embedding and history recovery arguments. See the [proof overview](learning-manufacture/OVERVIEW.md) for the individual reductions and assumptions.
 
+[expPDF]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
+[expNotes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md
+[expPrior]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/priority.pdf
+[expLength]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/output-length.md
+[arithPDF]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/arithmetic.pdf
+[arithNotes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/README.md
+[pr94]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94
+[pr92]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92
+[deletionLean]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Theorem.lean#L56-L68
+[rv]: https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf#page=13
+
 ## Verification
 
-- **Branching programs.** [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92) proves the $\Omega(N\log_2(N/S))$ lower bound on the full $N$-bit input at width at most $2^S$. The two theorems cover [worst-case time](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L90-L103) and [expected time](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/TimeInput.lean#L141-L153). The [formal proof](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/notes/TwoTreeBound.md#randomized-boolean-branching-programs) uses a different sampling argument. The sharper coefficient in Theorem 1, the entropy and small-correlation bounds, and the M2 application remain [outside its scope](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92/learning-manufacture/lean/notes/TwoTreeBound.md#remaining-work).
+- **Branching programs and M2.** [PR #92][pr92] formalises the full-input worst-case and expected time bounds, the leading coefficient for bounded time, the average conditional entropy version, the small-correlation estimate and safe deletion for the ternary M2 family. The [theorem map](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) links each statement to its Lean source and lists the assumptions. It also covers [linear-size circuits over both fields](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L34-L40), [rank at each admissible integer size](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#rank-at-every-integer-size) and the [degree-three obstruction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/CubicObstruction.lean).
+- **Adaptive exposure and arithmetic.** [PR #94][pr94] supplies manuscript proofs and [finite checks][expNotes]. Its asymptotic statements have no Lean proof in #92.
 - **Growing degree.** [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/88) proves [A](learning-manufacture/lean/GrowingTheoremA.lean), [B](learning-manufacture/lean/GrowingTheoremB.lean) and [C](learning-manufacture/lean/GrowingTheoremC.lean). Some proof steps differ from the manuscript. The [theorem map](learning-manufacture/lean/notes/GrowingDegree.md) records the differences.
 - **Boolean quadratic tests.** [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/76) proves the Tri-Sum-And threshold for all linear tests and for quadratic tests of arbitrary support with polar rank at most $R(n)$ when $R(n)^{960}\le n$ eventually. [TriSum.high_suffices](learning-manufacture/lean/RankThreshold.lean) isolates the high-rank estimate still needed for unrestricted quadratic tests.
 
-To reproduce the [Lean build and axiom audit for PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49401685469), use [revision `be8b2c0`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/be8b2c0bb52296955b2d2475dcdc4cc2a94cfd92). To build the proofs and run the [axiom audit](learning-manufacture/lean/Audit.lean) in any checkout, start at its root.
+[PR #92][pr92] reports 2,329 declarations in the targeted audit of its 115 modules. On [revision `169f112`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/169f112bc3a4f2a7d53b442ecea2e2c28178bb24) the [full Lean build and axiom audit](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) passed. The project audit checked 25,585 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. To reproduce the check, start at the repository root on that revision.
 
 ~~~sh
 cd learning-manufacture/lean
@@ -152,10 +188,8 @@ lake env lean Audit.lean
 
 [Proof status and assumptions](learning-manufacture/OVERVIEW.md) · [Experiment log](learning-manufacture/RESULTS.md) · [Python repair experiment](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/README.md#6-reproduction)
 
+The [Lean workflow](.github/workflows/lean.yml) runs the [axiom audit](learning-manufacture/lean/Audit.lean) on the list of modules in the revision being built.
+
 ## Credits
 
-Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation.
-
-Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-The [proof credits](learning-manufacture/OVERVIEW.md#related-work) include Braun’s Lean code and Attia Ahmed’s formalization of the relevant case of Pang’s degree–size relation.
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
