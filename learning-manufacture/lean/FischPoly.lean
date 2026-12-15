@@ -3483,4 +3483,139 @@ theorem Trace.realizes {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bo
 
 end NotTrace
 
+/-! ## Counting full binary subtrees on specified levels
+
+Read the gates here in the order in which the tree branches. A zero in a
+mask chooses just one child, which may depend on the selected prefix.
+A one requires both children with the very same remaining mask. Thus each
+unselected output is determined by the selected outputs preceding it.
+For a program pass zs.reverse so the earliest NOT branches first.
+-/
+
+namespace NotTrace
+
+private def prependMasks (A B : Finset (List Bool)) : Finset (List Bool) :=
+  A.image (List.cons false) ∪ B.image (List.cons true)
+
+private theorem card_prependMasks (A B : Finset (List Bool)) :
+    (prependMasks A B).card = A.card + B.card := by
+  have hd : Disjoint (A.image (List.cons false)) (B.image (List.cons true)) := by
+    rw [disjoint_left]
+    intro i hi hj
+    obtain ⟨a, _, rfl⟩ := mem_image.1 hi
+    obtain ⟨b, _, he⟩ := mem_image.1 hj
+    cases he
+  have hi (b : Bool) : Function.Injective (List.cons b : List Bool → List Bool) :=
+    fun _ _ he => (List.cons.inj he).2
+  rw [prependMasks, card_union_of_disjoint hd,
+    card_image_of_injective _ (hi false), card_image_of_injective _ (hi true)]
+
+/-- Masks of full binary subtrees with prescribed branching positions.
+At a skipped position either child suffices. At a selected position
+both children must admit the same suffix mask. -/
+def countdowns : List ((X → Bool) → Bool) → Finset (X → Bool) → Finset (List Bool)
+  | [], S => if S.card = 0 then ∅ else {[]}
+  | z :: zs, S =>
+    let A := countdowns zs (S.filter fun x => z x = false)
+    let B := countdowns zs (S.filter fun x => z x = true)
+    prependMasks (A ∪ B) (A ∩ B)
+
+theorem countdown_skip (z : (X → Bool) → Bool) (zs : List ((X → Bool) → Bool))
+    (S : Finset (X → Bool)) (w : List Bool) :
+    false :: w ∈ countdowns (z :: zs) S ↔
+      w ∈ countdowns zs (S.filter fun x => z x = false) ∨
+      w ∈ countdowns zs (S.filter fun x => z x = true) := by
+  simp [countdowns, prependMasks]
+
+theorem countdown_split (z : (X → Bool) → Bool) (zs : List ((X → Bool) → Bool))
+    (S : Finset (X → Bool)) (w : List Bool) :
+    true :: w ∈ countdowns (z :: zs) S ↔
+      w ∈ countdowns zs (S.filter fun x => z x = false) ∧
+      w ∈ countdowns zs (S.filter fun x => z x = true) := by
+  simp [countdowns, prependMasks]
+
+/-- Exact count, including the empty mask on a nonempty family.
+Different witnesses for the same mask are counted only once. -/
+theorem card_countdowns (zs : List ((X → Bool) → Bool)) (S : Finset (X → Bool)) :
+    (countdowns zs S).card = (S.image (notVal zs)).card := by
+  induction zs generalizing S with
+  | nil =>
+    by_cases h : S.card = 0
+    · have he := Finset.card_eq_zero.1 h
+      simp [countdowns, he]
+    obtain ⟨x, hx⟩ := card_pos.1 (Nat.pos_of_ne_zero h)
+    have hm : 0 ∈ S.image (notVal []) := mem_image.2 ⟨x, hx, rfl⟩
+    have he := Finset.Subset.antisymm (nil_words S) (singleton_subset_iff.2 hm)
+    simp only [countdowns, if_neg h, he, card_singleton]
+  | cons z zs ih =>
+    simp only [countdowns, card_prependMasks, card_union_add_card_inter, split_words, ih,
+      halfWords]
+
+def maskSize : List Bool → ℕ
+  | [] => 0
+  | false :: w => maskSize w
+  | true :: w => maskSize w + 1
+
+private def shortMasks : ℕ → ℕ → Finset (List Bool)
+  | _, 0 => ∅
+  | 0, _ + 1 => {[]}
+  | h + 1, d + 1 => prependMasks (shortMasks h (d + 1)) (shortMasks h d)
+
+private theorem card_shortMasks (h d : ℕ) : (shortMasks h d).card = smallSets h d := by
+  induction h generalizing d with
+  | zero => cases d <;> simp [shortMasks, smallSets]
+  | succ h ih =>
+    cases d with
+    | zero => simp [shortMasks, smallSets]
+    | succ d => rw [shortMasks, card_prependMasks, smallSets, ih, ih]
+
+private theorem countdown_short (zs : List ((X → Bool) → Bool)) (S : Finset (X → Bool))
+    (w : List Bool) (d : ℕ) (hw : w ∈ countdowns zs S) (hs : maskSize w < d) :
+    w ∈ shortMasks zs.length d := by
+  induction zs generalizing S w d with
+  | nil =>
+    rw [countdowns] at hw
+    split at hw
+    · exact False.elim (notMem_empty _ hw)
+    cases d with
+    | zero => omega
+    | succ d => exact hw
+  | cons z zs ih =>
+    cases d with
+    | zero => omega
+    | succ d =>
+      rw [List.length_cons, shortMasks, prependMasks]
+      cases w with
+      | nil => simp [countdowns, prependMasks] at hw
+      | cons b w =>
+        cases b with
+        | false =>
+          refine mem_union_left _ (mem_image.2 ⟨w, ?_, rfl⟩)
+          rcases (countdown_skip z zs S w).1 hw with h | h <;> exact ih _ w _ h hs
+        | true =>
+          refine mem_union_right _ (mem_image.2 ⟨w, ?_, rfl⟩)
+          exact ih _ w _ ((countdown_split z zs S w).1 hw).1 (Nat.lt_of_succ_lt_succ hs)
+
+/-- For a trace of a program, order the gates from earliest to latest.
+A mask of size at least d gives a binary countdown in that order. -/
+theorem Trace.countdown {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bool)}
+    (ht : Trace zs S) {d : ℕ} (h : smallSets zs.length d < S.card) :
+    ∃ w ∈ countdowns zs.reverse S, d ≤ maskSize w := by
+  have hinj : Set.InjOn (notVal zs.reverse) (S : Set (X → Bool)) := by
+    intro x hx y hy he
+    apply ht.2 x hx y hy
+    exact eq_notVal_of_agree (fun z hz => agree_of_value zs.reverse x y he z
+      (List.mem_reverse.2 hz))
+  have hc : (countdowns zs.reverse S).card = S.card := by
+    rw [card_countdowns, card_image_of_injOn hinj]
+  by_contra hn
+  have hsub : countdowns zs.reverse S ⊆ shortMasks zs.reverse.length d := by
+    intro w hw
+    exact countdown_short _ _ _ _ hw (lt_of_not_ge (fun hd => hn ⟨w, hw, hd⟩))
+  have hle := card_le_card hsub
+  rw [hc, card_shortMasks, List.length_reverse] at hle
+  exact h.not_ge hle
+
+end NotTrace
+
 end MonoCircuit
