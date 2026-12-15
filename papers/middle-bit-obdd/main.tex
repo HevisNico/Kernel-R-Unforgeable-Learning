@@ -1,0 +1,337 @@
+\input{layout}
+\hypersetup{pdftitle={The middle bit of multiplication requires Omega(2 to the n) OBDD nodes},pdfsubject={An unconditional lower bound for every variable order},pdfkeywords={ordered binary decision diagrams, integer multiplication, branching programs, residual functions, lower bounds}}
+\begin{document}
+\mast{Preprint\enspace /\enspace Computational complexity}{The middle bit of multiplication\\requires \(\boldsymbol{\Omega(2^n)}\) OBDD nodes}
+\noindent{\color{sea}\caps{Abstract}}\par
+{\small\noindent
+For every order of the bits of two \(n\)-bit integers, we find a prefix whose assignments induce \(\Omega(2^n)\) distinct functions of the remaining bits when the output is bit \(n-1\) of the product. This proves the asymptotic lower bound for ordered binary decision diagrams recorded as a conjecture by Bollig and Wegener in 1999. Woelfel obtained the exponent \(1/2\) by choosing a hard fixed multiplier for each order. We let both factors vary. At a suitable cut, flipping a few unread bits reveals overlapping windows of digits in the opposite factor. To recover these windows from a single output bit, we compare two products that give the same answers on a common subcube. An exact second moment supplies points on both sides of the output threshold. These points bound the difference of the products to within a constant times the reciprocal of the subcube size, after normalization.\par}
+\ruleend
+
+\section{The lower bound}\label{intro}
+Number the bits of two unsigned \(n\)-bit integers \(x,y\) from zero at the low end. Put \(N=2^n\) and identify \(G=\Z/N\Z\) with the residues in \([0,N)\). The lower of the two middle bits of the ordinary product is
+\[
+  \M_n(x,y)=\sigma(xy\bmod N),\qquad \sigma(s)=\ind_{[N/2,N)}(s).
+\]
+For an order \(\pi\) of the \(2n\) input bits, a \emph{cut} separates a prefix from the unread suffix. Each assignment to the prefix leaves a Boolean function of the suffix, called a \emph{residual}.
+
+\begin{theorem}\label{main}
+For every \(n\ge1\) and every order \(\pi\), some cut has at least \(2^{n-6638}\) distinct residuals of \(\M_n\). In particular, every deterministic ordered binary decision diagram for \(\M_n\) has size \(\Omega(2^n)\).
+\end{theorem}
+
+An ordered binary decision diagram (OBDD) is a rooted acyclic binary branching program in which every path queries a subsequence of one fixed order. Follow a prefix assignment up to the first unread query or a terminal. The reached node determines the residual. Distinct residuals thus require distinct nodes, even if paths skip variables. Counting only internal nodes loses at most two.
+
+Equivalently, if \(R_\pi(h)\) counts the different rows of the truth table with the first \(h\) variables in \(\pi\) indexing the rows and all remaining variables indexing the columns, the assertion is
+\[
+                        \min_\pi\ \max_{0\le h\le 2n} R_\pi(h) \ \ge\ 2^{n-6638}.
+\]
+The exponent uses the word length \(n\) of \emph{each} factor. The cut may depend on the order. The explicit constant is deliberately small. It gives no useful estimate at \(n=32\) or \(64\), two cases also discussed by Bollig and Wegener~\cite[p.~3]{bw}.
+
+\newpage
+\section{Why both factors matter}\label{context}
+If the order reads all of \(x\) first, the first \(n\) queries already give \(2^n\) distinct residuals. For each index \(i\), setting \(y=2^{n-1-i}\) recovers \(x_i\). When the order interleaves the factors, some of the bits needed to set \(y\) have already been read. The difficulty is to recover information about \emph{both} partially specified integers using only the remaining choices.
+
+\subsection{Earlier bounds}
+Bryant~\cite[Theorem~4]{bryant} gave an exponential lower bound for every order. Bollig and Wegener~\cite[p.~3]{bw} recorded the conjecture that the order of growth is at least \(2^n\). Woelfel's report~\cite[Theorem~1]{w0} reached the exponent \(1/2\). The journal version~\cite[Theorem~3]{w} gives the bound
+\[
+                 2^{\lfloor n/2\rfloor}/61-4 .
+\]
+For each order, his lower bound uses a restriction fixing one whole factor. There is also a single order in which \emph{every} such fixed-multiplier problem has an OBDD of size below \(3\cdot 2^{n/2}\)~\cite[Theorem~13]{w}. This limits the exponent obtainable for all orders by counting the nodes required by a single fixed multiplier.
+
+Amano and Maruoka~\cite{am} constructed diagrams of size \(O(2^{6n/5})\). Sauerhoff~\cite{s} proved a matching lower bound for the pairwise ascending order \(x_0,y_0,x_1,y_1,\ldots,x_{n-1},y_{n-1}\). The minimum over all orders is the subject of Knuth's stronger question~\cite[exercise~179]{knuth}. Theorem~\ref{main} leaves a gap between \(1\) and \(6/5\) in the exponent.
+
+The surveys of Bollig~\cite{surveyB} and Amano~\cite{surveyA} give further context. Two related bounds concern different functions. Bollig~\cite{bollig} studies the most significant product bit and the relation \(xy=z\). Qin~\cite[Definition~3.2]{qin} studies a variant that returns zero whenever \(y\) has Hamming weight other than two. Here \(x,y\) range over all \(n\)-bit words, and only bit \(n-1\) is requested.
+
+\subsection{From one bit to windows of digits}
+Changing \(y_i\) from zero to one adds \(2^ix\) to the product. If we could estimate this increment modulo \(N\) to within \(O(N/2^t)\), its leading \(t+1\) bits would have only a bounded number of possibilities. These bits form a window in \(x\). The same observation applies with the factors exchanged.
+
+\lead{Choosing the cut}
+At a cut after \(n+j\) bits, we will vary \(t\) unread bits of one factor. Lemma~\ref{cut} ensures that the windows leave at most \(t\) read bits uncovered in one factor and at most \(j+1\) in the other. We can afford the latter loss because the prefix contains \(j\) extra bits.
+
+\lead{Comparing products}
+Equal residuals give equal answers on an entire cube of \(2^t\) completions. A coarse estimate first lets us compare the products as integers, without ambiguity from reduction modulo \(N\). Then witnesses close to zero on both sides force the desired accuracy. Lemmas~\ref{moment}--\ref{good} produce these witnesses and Lemma~\ref{rigid} uses them. Section~\ref{counting} then controls the uncovered positions by averaging over the other factor before fixing a common suffix.
+
+\lead{What has to be counted}
+A residual need not determine a unique prefix. We will bound its multiplicity by \(O(2^j)\) among a positive fraction of the \(2^{n+j}\) prefixes. This suffices even when \(j\) is proportional to \(n\).
+
+\newpage
+\section{A cut with few uncovered positions}\label{choosing}
+Let \(I=\{0,\ldots,n-1\}\). At a cut after \(n+j\) bits, \(0\le j\le n\), write \(a,b\) for the numbers of unread bits of \(x,y\), respectively. Define
+\[
+ a+b=n-j,\qquad
+ t=\min\{\lfloor n/2\rfloor,\max(a,b)\},\qquad
+ W_i=[n-1-i-t,n-1-i]\cap I .
+\]
+Intervals of indices include both endpoints. An unread position \(i\) of either factor marks \(W_i\) in the opposite factor. Call a read position \emph{visible} if marked and \emph{hidden} otherwise. Let \(H_x,H_y\) be the hidden sets. These definitions depend only on the order and the cut.
+
+\begin{lemma}[Cut]\label{cut}
+For \(n\ge 2\) there is a cut as above with
+\[
+ t\ge n/3,\qquad
+ \min\{|H_x|,|H_y|\}\le j+1,\qquad
+ \max\{|H_x|,|H_y|\}\le t .
+\]
+\end{lemma}
+\begin{proof}
+Reflect \(y\)-indices by \(i\mapsto n-1-i\). Let \(U\) be the unread \(x\)-positions and \(V\) the reflected unread \(y\)-positions. In this proof \(H_y\) also uses reflected coordinates. Put \(r=|U\cap V|\). Then
+\[
+ H_x=I\setminus\bigl(U\cup(V-[0,t])\bigr),\qquad
+ H_y=I\setminus\bigl(V\cup(U+[0,t])\bigr).
+\]
+Both hidden sets lie in the \(j+r\) positions outside \(U\cup V\). As \(j\) increases, the sets \(U,V\) shrink and \(t\) never increases. Thus the hidden sets can only grow.
+
+Suppose both hidden counts exceed \(j\). We claim that their maximum is at most \(t\) and \(3t\ge n\). If \(\max(a,b)>\lfloor n/2\rfloor\), then \(j+r\le n-\max(a,b)\le t\), and \(t=\lfloor n/2\rfloor\ge n/3\).
+
+Otherwise \(t=\max(a,b)\), and \(r>0\). Put \(E=(V-[0,t])\cap I\). Since \(|H_x|>j\), we have \(|E\setminus U|<n-a-j=b\). Thus \(|E|<a+b\) and \(|E\setminus V|<a\le t\). If a position \(p\le\max V\) were outside \(E\), take the first \(v\in V\) to its right. Then \(v-p>t\), and all \(t\) positions \(v-t,\ldots,v-1\) belong to \(E\setminus V\), a contradiction. Reversing the argument, \(U+[0,t]\) covers every position from \(\min U\) onward.
+
+Hence \(H_x\) lies beyond \(\max V\) and \(H_y\) before \(\min U\). They are disjoint since \(r>0\). Their sizes sum to at most \(j+r\), so the larger is less than \(r\le t\). Also \(j<t\), proving \(n=j+a+b\le3t\).
+
+Take the first \(j_*\) where the smaller count is at most \(j_*\). This occurs by \(j_*=n\). If \(j_*=0\), use this cut, where \(r\le t=\lfloor n/2\rfloor\). Otherwise use \(j=j_*-1\). The claim applies there and monotonicity bounds the smaller count by \(j_*=j+1\).
+\end{proof}
+
+\lead{An example of the moving cut}
+Let \(n=8\) and leave positions \(2,3,4,5\) of each factor unread at \(j=0\). Read \(x_2\) next. In ordinary coordinates the two cuts give
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.93\linewidth}{@{\extracolsep{\fill}}ccccccc@{}}
+\toprule
+\(j\)&\(a\)&\(b\)&\(t\)&\(H_x\)&\(H_y\)&\key{Smaller count \(\le j+1\)}\\
+\midrule
+0&4&4&4&\(\{6,7\}\)&\(\{6,7\}\)&No\\
+1&3&4&4&\(\{6,7\}\)&\(\{6,7\}\)&Yes\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The two hidden sets do not change, but the second prefix has room for the extra bit.
+
+\lead{Why the extra bit is needed}
+For \(n=2m+1\), \(m\ge1\), leave \(x_m,\ldots,x_{2m}\) and \(y_0,\ldots,y_{m-1}\) unread at \(j=0\). The hidden counts are \(1,m\). Read \(x_m\) next. From then on at least \(m+1\) bits of \(y\) are hidden while \(t\le m\). Replacing \(j+1\) by \(j\) would rule out every cut in this order.
+
+
+\newpage
+\section{A second moment for random multiples}\label{averaging}
+For \(s\in G\) write \(\absn{s}=\min_{m\in\Z}|s-mN|\). Unless specified otherwise, an average over a finite set uses the uniform measure. For a set of positions \(D\subseteq I\), define
+\[
+ \mc(D)=\Big\{\sum_{i\in D}2^iu_i:\ u_i\in\{0,1\}\Big\},
+ \qquad d(s)=|D\cap[0,s)|\quad(s\ge0).
+\]
+Write \(\vnu(h)\) for the exponent of two dividing a nonzero residue \(h\) and put \(\vnu(0)=\infty\). Let \(Y\) be uniform among the residues of valuation \(e\in\{0,1\}\), with \(n\ge2\). For fixed \(h\), if \(v=\vnu(h)+e<n\), then \(Yh\) is uniform among the \(N/2^{v+1}\) odd multiples of \(2^v\). Indeed, reduction to a smaller power of two preserves uniformity on odd residues, and multiplication by an odd number permutes them.
+
+For \(1\le k\le n\), let \(w=2^{n-k}\). Smoothing the image of the free bits by an interval of length \(w\) gives the density
+\[
+ K(z)=\frac{N}{w}\ind_{[0,w)}(z),\qquad
+ g_{D,Y}(z)=\E_{u\in\mc(D)}K(z-Yu),\qquad \E_z g_{D,Y}(z)=1.
+\]
+\begin{lemma}[Exact second moment]\label{moment}
+For every \(D\subseteq I\),
+\begin{equation}\label{variance}
+ \E_{Y,z}\big(g_{D,Y}(z)-1\big)^2
+   =2^{k-d(n-e)}-2^{-d(\max\{0,n-k-e\})}
+   \le 2^{k+e-|D|}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Expand \(g_{D,Y}^2\) using independent \(u,u'\in\mc(D)\). The average over \(z\) of the product of the kernels is their normalized overlap
+\[
+       \frac{N}{w^2}\big(w-\absn{Y(u-u')}\big)_+ .
+\]
+Put \(v=\vnu(u-u')+e\). If \(v\ge n\) this equals \(2^k\). If \(n-k\le v<n\), the displacement has distance at least \(w\), and the overlap vanishes.
+
+For \(v<n-k\) put \(M=w/2^{v+1}\). Summing the unnormalized overlaps over the two sides of zero gives
+\[
+ 2\sum_{j=0}^{M-1}\big(w-(2j+1)2^v\big)=w^2/2^{v+1}.
+\]
+Divide by \(N/2^{v+1}\) and multiply by \(N/w^2\) to obtain mean one. Thus \(\E g_{D,Y}^2=2^k\Prob(v\ge n)+\Prob(v<n-k)\). For \(0\le s\le n\), the event \(v\ge s\) requires agreement exactly on the free positions below \(\max\{0,s-e\}\). Its probability is \(2^{-d(\max\{0,s-e\})}\). Subtracting one proves the identity, and \(d(n-e)\ge |D|-e\) gives the bound.
+\end{proof}
+
+\lead{Uniform control of intervals}
+For a fixed \(Y\) and every cyclic interval \(J\subseteq G\),
+\begin{equation}\label{coarse}
+ \left|\Prob_{u\in\mc(D)}(Yu\in J)-|J|/N\right|
+ \le 2w/N+\|g_{D,Y}-1\|_2 .
+\end{equation}
+Here the norm uses uniform \(z\). Adding an independent uniform integer in \([0,w)\) gives density \(g_{D,Y}\). Enlarge \(J\) by \(w\) at each end for an upper bound and shrink it for a lower bound, allowing the full or empty set. Cauchy--Schwarz bounds the error for each smoothed probability by the displayed norm. The bound holds simultaneously for all translates.
+
+\newpage
+\section{Hitting a short interval}\label{hitting}
+A uniform interval estimate at coarse resolution will determine the approximate sizes of the product shifts. It would be too weak to guarantee a hit in an interval of relative length \(O(2^{-t})\). At this finer scale we also average over the bits outside the free set.
+
+\begin{lemma}[Small target]\label{small}
+Take disjoint \(D,B\subseteq I\). Choose \(A\) uniformly from \(\mc(B)\), independently of \(Y\) as in Lemma~\ref{moment}. For any function \(q=q(Y)\in G\),
+\begin{align}
+ &\Prob\big(\{Y(A+u)+q:u\in\mc(D)\}\cap [0,2w)=\varnothing\big)
+ \notag\\[-2pt]
+ &\hspace{35mm}\le \big(2^{k+e-|D|}(1+2^{k+e-|B|})\big)^{1/2} .\label{hit}
+\end{align}
+The same estimate holds for every fixed translate of the target.
+\end{lemma}
+
+\begin{proof}
+Take \(R\) uniform on the integers in \([0,w)\), independently of \(A,Y\), and set \(Z=YA+q-R\) in \(G\). If \(g_{D,-Y}(Z)>0\), some \(u\in\mc(D)\) satisfies \(Z+Yu\in[0,w)\). Adding back \(R\) gives \(Y(A+u)+q\in[0,2w)\). A miss therefore forces \(g_{D,-Y}(Z)=0\) for every \(R\).
+
+Conditional on \(Y\), the density of \(Z\) relative to uniform \(z\) is \(g_{B,Y}(z-q+w-1)\), since \(w-1-R\) is uniform on the same interval as \(R\). It follows that
+\begin{align*}
+ \Prob(\text{miss})
+ &\le \E_{Y,z}\ind_{\{g_{D,-Y}(z)=0\}}\,g_{B,Y}(z-q+w-1)\\
+ &\le \big(\E_{Y,z}(g_{D,-Y}(z)-1)^2\big)^{1/2}
+       \big(\E_{Y,z}g_{B,Y}(z)^2\big)^{1/2}.
+\end{align*}
+The second line uses Cauchy--Schwarz, \(\ind_{\{g=0\}}\le(g-1)^2\), and translation invariance in \(z\) for fixed \(Y\). The laws of \(Y\) and \(-Y\) coincide. Lemma~\ref{moment} gives~\eqref{hit}. Subtracting the left endpoint of a translated target from \(q\) proves the last assertion.
+\end{proof}
+
+\lead{Which translations are allowed}
+The shift \(q\) may incorporate prescribed digits multiplied by \(Y\). Its value must be fixed once \(Y\) is given. If the shift also used \(A\), the density formula for \(Z\) could fail, for instance through cancellation of the term \(YA\).
+
+\subsection{The resolution needed in the proof}
+From now on take \(n\ge2048\) and the cut of Lemma~\ref{cut}. Use ordinary indices again. After exchanging the factors if necessary, choose \(t\) unread positions \(L\) of \(x\). The application of Lemma~\ref{small} will prescribe at most 24 of these free positions, leaving \(|D|\ge t-24\). The outside positions form \(B=I\setminus L\), so \(|B|=n-t\ge t\). Take
+\begin{equation}\label{fine}
+         k=t-128,\qquad w=2^{n-t+128}.
+\end{equation}
+These parameters give \(1\le k\le n\) and \(2w<N/6\). The right side of~\eqref{hit} is at most \(\sqrt{2^{-103}(1+2^{-127})}<2^{-50}\). This leaves room to ask for hits on both sides of zero for every prescribed pattern in a bounded number of subcubes.
+
+More explicitly, if \(c\) is the integer contributed by the prescribed free digits, use \(q(Y)=Yc\) for the target \([0,2w)\) and \(q(Y)=Yc+2w\) for the target \([-2w,0)\). The latter shift moves the negative interval exactly onto the positive one. The two completions may differ on every unprescribed free bit.
+
+\newpage
+\section{A common family of subcubes}\label{probes}
+Partition \(I\) into twelve consecutive blocks of lengths differing by at most one. For each factor in each block, select the least and greatest unread positions if any. Call these positions \emph{probes}. There are at most 48. Their windows cover every visible bit. Indeed, the separation of the two extremes in a block is at most \(\lceil n/12\rceil-1\le t\). Their windows overlap and cover all intermediate windows, a property preserved by clipping to \(I\).
+
+Given a full input, free \(L\) while keeping all other bits unchanged. Call this the \emph{base section}. For each probe outside \(L\), also form the section obtained by toggling that probe and freeing \(L\). There are at most 49 sections. In each, the product has the form
+\begin{equation}\label{section}
+ P(z)=Y\left(A+\sum_{i\in L}2^iz_i\right)\pmod N,\qquad z\in\{0,1\}^{L},
+\end{equation}
+where \(Y\) is the value of \(y\) on this section and \(A\) is the value of \(x\) with the free bits zeroed.
+
+In every block meeting \(L\), mark its least member of \(L\) as a \emph{start}. Put its two greatest members of \(L\), or its only member, in \(T\). Thus there are at most 12 starts and \(|T|\le24\). Use \(w\) from~\eqref{fine} and put \(\eps=4\cdot2^{-n/10}\).
+
+\begin{lemma}[Good inputs]\label{good}
+More than \(1/16\) of full inputs have both factors odd and satisfy the following two conditions in every section.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For uniform \(z\), the probability that \(P(z)\) lies in any cyclic interval differs from its relative length by at most \(\eps\). This also holds with any one start fixed to zero.
+\item For each assignment to \(T\), some completion gives \(P(z)\in[0,2w)\) and some completion gives \(P(z)\in[-2w,0)\), with intervals interpreted modulo \(N\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+All positions have been chosen independently of the bit values. Sample uniform independent \(x,y\). Let \(E=\{x\text{ odd},\ y\equiv3\pmod4\}\), of probability \(1/8\). On \(E\) every section has \(\vnu(Y)\in\{0,1\}\), even after toggling bit zero of \(y\).
+
+For each section separately, condition only on \(\vnu(Y)=e\). Each prescribed toggle is a bijection on full inputs, so \(A\) is uniform on \(\mc(I\setminus L)\) and independent of \(Y\). Conditioning on \(E\) at this stage could bias \(A\). For each failure \(F\) we use
+\[
+  \Prob(F\cap E)\le\sum_{e=0}^1\Prob(\vnu(Y)=e)\Prob(F\mid\vnu(Y)=e).
+\]
+
+For (i), apply~\eqref{coarse} at \(k=\lfloor n/9\rfloor\) with \(D=L\) or \(D=L\setminus\{i\}\) for a start \(i\). By~\eqref{variance} the expected squared norm of \(g_{D,Y}-1\) is at most \(2^{2-2n/9}\). Markov's inequality bounds the probability of a norm above \(2^{-n/10}\) by \(2^{2-n/45}\). On success, \(2^{1-\lfloor n/9\rfloor}+2^{-n/10}\le\eps\). Translation by \(YA\) preserves the interval estimate.
+
+For (ii), use Lemma~\ref{small} at~\eqref{fine} with \(D=L\setminus T\) and \(B=I\setminus L\). The prescribed pattern contributes a shift depending only on \(Y\). Each miss has conditional probability below \(2^{-50}\). A union bound leaves a fraction of good inputs at least
+\[
+ \tfrac18-49\cdot13\cdot2^{2-n/45}-49\cdot2^{24}\cdot2\cdot2^{-50}>\tfrac1{16} .
+ \qedhere
+\]
+\end{proof}
+
+\newpage
+\section{What equal residuals reveal}\label{compare}
+For a good input, record one bit per start \(i\), indicating which half of \(G\) contains \(2^iy\bmod N\) in the base section. This \emph{label} uses at most twelve bits. The label distinguishes the two directions of a shift. The output alone has a reflection symmetry, since \(\sigma(N/2-1-s)=\sigma(s)\) for every residue \(s\).
+
+\begin{lemma}[Product differences]\label{rigid}
+Take two good inputs with the same unread assignment, label and residual. For their products \(P,P'\) on corresponding sections, every section and every free assignment \(z\) satisfy
+\begin{equation}\label{close}
+                     \absn{P'(z)-P(z)}<4w .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Corresponding sections use the same suffix for each \(z\). Hence \(\sigma(P(z))=\sigma(P'(z))\) throughout, including at assignments that need not themselves be good.
+
+\lead{The coefficients}
+In the base section, toggle a start \(i\) from zero to one. The shift is \(s=2^iy\bmod N\). The symmetric difference of a semicircle and its translate consists of at most two cyclic intervals of total length \(2\absn{s}\). By Lemma~\ref{good}(i) with \(z_i=0\), the fraction of changes in the output differs from \(2\absn{s}/N\) by at most \(2\eps\). The second input has the identical fraction, so for \(s'=2^iy'\bmod N\),
+\[
+ \big|\,\absn{s'}-\absn{s}\,\big|\le2\eps N .
+\]
+The common label puts \(s,s'\) in the same half, where distance to zero is affine with slope \(1\) or \(-1\). Choose \(d_i=s'-s\) in ordinary representatives. Then \(|d_i|\le2\eps N\).
+
+For every \(\ell\in L\) in the block with start \(i\), put \(d_\ell=2^{\ell-i}d_i\). These integers represent the differences of the coefficients in~\eqref{section} in every section. A toggled \(y\)-probe changes both multipliers by the same amount. For \(n\ge2048\),
+\[
+ \frac1N\sum_{\ell\in L}|d_\ell|
+ \le 2n\eps\,2^{\lceil n/12\rceil}\le 16n\,2^{-n/60}<1/32 .
+\]
+The last bound holds at \(2048\) and the expression decreases thereafter.
+
+\lead{An integer representative}
+Fix a section. Let \(d_*\in[-N/2,N/2)\) represent \(P'(0)-P(0)\) and write \(D(z)=d_*+\sum_{\ell\in L}d_\ell z_\ell\). If \(d_*\ge N/4\), take \(P(z)\in[-N/8,-N/16)\). Then \(P(z)+D(z)\) in signed coordinates lies strictly between \(0\) and \(N/2\), changing the answer. For \(d_*\le-N/4\), use \(P(z)\in[N/16,N/8)\) to obtain the opposite contradiction. Both intervals have mass at least \(1/16-\eps>0\). Thus \(|d_*|<N/4\) and \(|D(z)|<N/3\).
+
+\lead{The fine estimate}
+Write \(D=d_*+S+R\) using \(T\) for \(S\) and \(L\setminus T\) for \(R\). Their range lengths \(B_0,R_0\) are the respective sums of absolute coefficients. In a block with two largest magnitudes \(a\ge b\), we have \(a\ge2b\) and the remaining magnitudes sum to at most \(b\le(a+b)/3\) by geometric decay. A block with fewer terms has no remainder. Thus \(R_0\le B_0/3\).
+
+For every pattern on \(T\), the two witnesses of Lemma~\ref{good}(ii) give \(D\ge-2w\) somewhere and \(D<2w\) somewhere. Indeed, \(|D|<N/3\) and \(2w<N/6\) rule out reaching the other discontinuity. At patterns minimizing and maximizing \(S\), respectively,
+\[
+ d_*+\min S+\max R\ge-2w,\qquad d_*+\max S+\min R<2w .
+\]
+Subtracting yields \(B_0-R_0<4w\), hence \(R_0<2w\). The inequalities now give \(\min D\ge-2w-R_0\) and \(\max D<2w+R_0\), proving~\eqref{close}.
+\end{proof}
+
+\newpage
+\section{Counting distinct residuals}\label{counting}
+\begin{proof}[Proof of Theorem~\ref{main}]
+For \(n<2048\), a single residual suffices. For \(n\ge2048\), fix the cut, sections and probes chosen above. We first bound the number of possibilities for the visible bits. We then discard a small set of full inputs before choosing a common suffix.
+
+\lead{Visible positions}
+Consider good inputs with a common suffix, label and residual. For a probe \(i\) of \(y\), compare the products before and after toggling the probe. The toggle adds \(\pm2^ix\), with the same sign for both inputs. By~\eqref{close} at the two assignments and the triangle inequality,
+\[
+ \absn{2^i(x'-x)}<8w .
+\]
+For an \(x\)-probe the analogous bound is \(\absn{2^i(y'-y)}<8w\). A probe in \(L\) uses two points of the base section. Each other probe uses the base section and its toggled section.
+
+The top \(t+1\) bits of \(2^ix\bmod N\) give the digits of \(x\) in \(W_i\), with zero padding if needed. Relative to one reference input the shifted residues lie in a cyclic interval of at most \(16w+1\) points. Partition the circle into bins of length \(2^{n-t-1}\). The interval meets at most
+\[
+             C=4+16\cdot2^{129}
+\]
+bins, allowing for partial bins at both ends, since \(w=2^{n-t+128}\). For example, at \(n=12,t=4,i=3\) the five digits in question are \(x_8,x_7,\ldots,x_4\), in decreasing order. The probe windows cover every visible bit, so the number of joint assignments to the visible positions is at most \(C^{48}\).
+
+\lead{Hidden positions}
+Call the factor with the larger hidden set \(p\), the other \(q\), breaking ties using the order alone. Write \(H\) for the hidden set of \(p\). By Lemma~\ref{cut}, \(|H|\le t\), while \(q\) has at most \(j+1\) hidden bits. For each full input count the \(n\)-bit alternatives
+\[
+ M(p,q)=\#\{\widetilde p:\ \widetilde p=p\text{ outside }H,\
+                      \absn{q(\widetilde p-p)}\le4w\}.
+\]
+Sample independent uniform factors and condition only on \(q\) being odd. Fix \(p\) and a nonzero difference \(\widetilde p-p\) of valuation \(v<n\). The product with \(q\) is uniform among the \(N/2^{v+1}\) odd multiples of \(2^v\). At most \(2\lfloor4w/2^v\rfloor\) are within distance \(4w\) of zero. The probability is at most \(16w/N\). Including the zero difference gives
+\[
+ \E[M\mid q\text{ odd}]\le1+2^t\,16w/N=1+16\cdot2^{128}=:C_1 .
+\]
+At most \(1/128\) of all inputs have \(q\) odd and \(M>64C_1\), by Markov's inequality. Discard these from the good inputs of Lemma~\ref{good}. More than \(1/32\) of all inputs remain.
+
+\lead{Fixing the suffix}
+By averaging, some unread assignment retains at least \(2^{n+j}/32\) prefixes. For a given residual, choose the label, the visible bits and the hidden bits of \(q\). These choices fix \(q\) and \(p\) outside \(H\). Pick a retained representative of any nonempty group. At the common suffix Lemma~\ref{rigid} puts every member among its \(M\le64C_1\) alternatives. The number of residuals is at least
+\[
+ \frac{2^{n+j}/32}{2^{12}C^{48}2^{j+1}64C_1}>2^{n-6638},
+\]
+using \(C<2^{135}\), \(C_1<2^{134}\) and \(5+12+48\cdot135+1+6+134=6638\).
+\end{proof}
+
+\newpage
+\section{Consequences and scope}\label{consequences}
+The restriction used by Bryant~\cite[Corollary~1]{bryant} and Woelfel~\cite[Corollary~12]{w} transfers the estimate to other product bits. Here \(i\) is still numbered from zero.
+
+\begin{corollary}[Other product bits]\label{others}
+Let \(0\le i\le2n-2\) and put \(m=\min\{i+1,\,2n-i-1\}\). For every order, every OBDD computing bit \(i\) of the product of two \(n\)-bit integers needs \(\Omega(2^m)\) nodes as \(m\) grows, with an absolute implied constant.
+\end{corollary}
+\begin{proof}
+If \(i<n\), set all but the low \(m\) bits of each factor to zero. Then \(i=m-1\). If \(i\ge n\), retain the high \(m\) bits and zero the rest, so \(x=2^{n-m}u\) and \(y=2^{n-m}v\). Now \(i-2(n-m)=m-1\). In both cases the remaining function is \(\M_m\). Removing fixed queries preserves the relative order and cannot increase size. Apply Theorem~\ref{main}.
+\end{proof}
+
+\lead{A communication interpretation}
+For each order, give the prefix of Theorem~\ref{main} to Alice and its complement to Bob. In any deterministic one-way protocol with a fixed message length, Alice must send at least \(n-6638\) bits for Bob to compute \(\M_n\) exactly. Prefixes that induce different residuals must send different messages. The choice of the partition is essential, since a prefix of one input bit could always be sent in one bit.
+
+\lead{Limits of the model}
+The proof uses a single set of unread variables common to every prefix assignment. The count gives a lower bound on the total number of nodes even when different paths first reach different query levels after the cut. For a fully levelled diagram the same count bounds the width at that cut. The proof gives no comparable conclusion here for input-dependent orders, approximate computation or unrestricted Boolean circuits.
+
+\lead{Remaining question}
+For the minimum size \(S_n\) over all orders, Theorem~\ref{main} and the construction of Amano and Maruoka~\cite{am} give
+\[
+  1\le\liminf_{n\to\infty}\frac{\log_2 S_n}{n}
+    \le\limsup_{n\to\infty}\frac{\log_2 S_n}{n}\le\frac65 .
+\]
+The last step of the proof pays \(j+1\) bits for one hidden set, using up the extra \(j\) bits in the prefix. One possible route to a better exponent is to bound the number of joint assignments to the two hidden sets directly.
+
+\lead{Finite checks}
+The accompanying \texttt{audit\_checks.py} tests Lemma~\ref{cut} through \(n=12\) by merging orders that reach the same unread set. It verifies all \(3{,}072\) instances of~\eqref{variance} for \(2\le n\le7\). Through \(n=8\) it also maximizes the miss probability separately over each allowed shift for each multiplier in the \(14{,}175\) parameter choices for which~\eqref{hit} is below one. It also checks the flip and collision counts through \(n=10\). The proof is independent of these finite checks.
+
+\input{disclosure}
+\input{references}
+\end{document}
