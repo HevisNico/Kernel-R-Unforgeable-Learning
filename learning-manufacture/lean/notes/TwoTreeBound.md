@@ -298,7 +298,41 @@ absorbs the polynomial factors as n/S grows.
    2^(−a−1). [SmallBoolean](../SmallBoolean.lean) averages over
    the coefficients and tape.
 
+## Ternary templates and safe deletion
+
+[M2Reduction](../M2Reduction.lean) proves
+`Time.Deletion.safe_deletion_reduction`. Given a linear-size ternary
+computation for a tensor satisfying the rank window, the compiler
+produces a public template of length n ≤ L ≤ Kn. For each fixed ε > 0
+the bound T > b L log₂(L/S) holds for success at least 1/2 + ε
+once L/S exceeds a constant. The constants are uniform in the finite
+state space, the independent tape law and the solver.
+
+- [M2Circuit](../M2Circuit.lean), [M2Table](../M2Table.lean) and
+  [M2Rails](../M2Rails.lean) encode each two-input operation by a
+  nine-way choice and implications to the three wire values. Prefix
+  sums enforce one choice. The slack bits are uniquely determined.
+  [M2Compile](../M2Compile.lean) runs independent copies in parallel.
+- [M2Cycle](../M2Cycle.lean), [M2Switch](../M2Switch.lean) and
+  [M2Physical](../M2Physical.lean) prove that the correct output vector
+  indexes the only open edge. All switches and paired signals are forced.
+- [M2System](../M2System.lean) ties the occurrences of each signal
+  directly in a cycle. Each occurrence uses one equation port and
+  two link ports. A link writer occupies both ports unless displaced.
+  This removes the need for separate copy lessons.
+  [M2Ports](../M2Ports.lean), [M2Cover](../M2Cover.lean) and
+  [M2Template](../M2Template.lean) prove distinct supports, arity and
+  incidence at most three, a full reference cover, a blocked conflict,
+  unique repair after singleton loss and the label bound for safe outputs.
+- [M2Probe](../M2Probe.lean) simulates a whole support probe by one
+  trit read. [M2Phase](../M2Phase.lean), [M2Fourier](../M2Fourier.lean)
+  and [M2Deletion](../M2Deletion.lean) bound success by
+  1/2 + 1/(2p) + pδ for p = 3^e labels and single-word correlation δ.
+  [M2Lower](../M2Lower.lean) supplies the correlation estimate.
+  [M2Size](../M2Size.lean) transfers the logarithmic bound to lesson count.
+
 ## Remaining work
 
-The ternary M2 construction and the safe-deletion reduction remain open here. The separate cubic result
+The existence of a linear-size computation for a good ternary tensor
+is still needed to instantiate the reduction. The separate cubic result
 assumes simultaneous mixed rank.
