@@ -12,7 +12,7 @@ is allowed to do with them. We start with two questions from
   and give bounds for other kinds of shared advice. The full arbitrary advice case remains open.
 
 The [companion note](A5_joint_thresholds.md) studies exact image membership under real
-threshold queries and votes of modular gates. Section E summarizes its bounds. Section F examines dense pair interactions.
+threshold queries and votes of modular gates. Section E summarizes its bounds. Sections F and G examine dense pair interactions.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -166,6 +166,22 @@ gives a separate test that survives affine restrictions. An
 illustrates why these necessary rank conditions alone leave the full dense model open.
 The result for nine-letter rows in Section 6 of the note concerns a separate experiment.
 
+## G. Near-full polar rank
+
+[The three-block projection](A5_high_rank_votes.md) turns membership into the sign
+of a generalized inner product on three $N$-bit inputs. For a real threshold of
+$T$ quadratic signs, the data polar matrices must include ranks within
+$O(\log(2T))$ of full rank on every data subspace. The selector bits can be
+chosen to make a target frequency miss all the smaller Walsh supports at once.
+
+[Theorem 4](A5_high_rank_votes.md#4-allowing-an-arbitrary-lower-rank-part) gives
+an exponential lower bound in $N$ under conditions on the higher ranks and
+their overlap with the lower ranks. The smaller forms need no separation among
+themselves. The [example in Section 6](A5_high_rank_votes.md#6-separating-the-tests)
+realizes every even rank. [Theorem 6](A5_high_rank_votes.md#7-complete-chains-in-different-bases)
+handles complete chains of prefixes in different bases subject to two conditions
+between bases. The general dense case remains open.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -188,6 +204,7 @@ From the repository root, with Python 3.10 or later and the standard library, ru
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_rank.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_joint_thresholds.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_dense_rank_scales.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_high_rank_votes.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -217,5 +234,9 @@ lists the checks and their counts.
 binary restrictions and rank loss after edits. The
 [dense note, Section 8](A5_dense_rank_scales.md#8-verification-and-dependencies)
 gives the counts and proof dependencies.
+
+[The high-rank checker](check_high_rank_votes.py) tests the word program,
+selector shifts, frequency projections and the conditions between bases.
+[Section 8](A5_high_rank_votes.md#8-verification) gives the finite checks.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
