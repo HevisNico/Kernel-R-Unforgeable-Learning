@@ -36,8 +36,10 @@ how to obtain them by cutting the earlier NOT outputs in a circuit.
 
 **Three parallel final NOTs suffice.** If the last three NOTs cannot reach one
 another, the second misses at least one predecessor and the third misses at least
-two. This forces $M_r\le B$. Section 3 constructs circuits with exactly this
-restriction, so the lower bound has examples to which it applies.
+two. This forces $M_r\le B$. The Lean theorem `fisch_parallel_three_sharp` takes
+a program computing the three inputs with only the prefix NOTs. It constructs
+the tables and charges only the size of the circuit computing FischPoly.
+Section 3 also constructs examples with this restriction.
 
 **For review, start with Sections 4–6.** For $0\le G\le r-1$, the paper gives
 conversions in both directions between a padded circuit with at least $G$ missing
@@ -137,7 +139,8 @@ xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
 
 [FischPoly.lean](../../../lean/FischPoly.lean) proves the rank bound, constancy on
 the upper region when the budget is exhausted, and the conditional size bound using
-[MonoPoly.lean](../../../lean/MonoPoly.lean). The extraction of tables from wiring,
+[MonoPoly.lean](../../../lean/MonoPoly.lean). It builds the profile for three parallel
+final NOTs from a common program. The translation from wiring diagrams to programs,
 the circuit conversions, the packing argument and the two reductions to POLY remain
 paper arguments. See also [Proposition C in the last-gate notes](../../README.md)
 and [the slice and band arguments](../../TOPDOWN.md).

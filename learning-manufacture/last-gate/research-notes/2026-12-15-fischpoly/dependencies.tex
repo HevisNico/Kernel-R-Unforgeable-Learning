@@ -75,8 +75,9 @@ If \(M_r\le B\), a circuit for \(F\) yields a monotone circuit of the same size 
 In particular, \textbf{three parallel final NOTs suffice to retain the lower bound}
 \(8^t/2\) for FischPoly. Section 3 gives the precise condition and a nonvacuity example.}
 
-The Lean proof takes monotone response tables as input. Sections 4--7 give additional
-paper arguments, including a converse for a prescribed number of missing pairs.
+Lean proves a general theorem for monotone response tables and constructs the tables
+for three parallel final NOTs. Sections 4--7 give additional paper arguments, including
+a converse for a prescribed number of missing pairs.
 The unrestricted bound at \(m-1\) NOT gates remains open.
 
 \ptitle{02 \quad / \quad THE RANK}{Counting the cost of a missing dependency}
@@ -143,8 +144,8 @@ incomparable points. Freezing the NOTs at that vector and setting the padding to
 leaves a monotone circuit for \(H\). Replacing a gate by a constant and a variable by
 a constant preserves the gate count in the straight-line model.
 
-\krbold{Lean statement.} The theorem \texttt{fisch\_profile\_sharp} uses the given
-\texttt{NSeqZ} program and \texttt{NotProfile} witness. If \(M_r\le B\) or \(G\ge r\),
+\krbold{Lean statement.} The theorem \texttt{fisch\_profile\_sharp} uses a
+\texttt{NSeqZ} program and a \mbox{\texttt{NotProfile}} witness. If \(M_r\le B\) or \(G\ge r\),
 then \(8^t\le 2s\) for its size \(s\), by the existing \texttt{poly\_exp\_sharp}.
 For \(G\ge r\), the integer bound on page 1 already gives \(M_r\le B\).
 
@@ -157,7 +158,10 @@ applies. In the case of a complete prefix feeding all three, the successive budg
                  2^{r-3},\quad 2\cdot2^{r-3},\quad
                  3\cdot2^{r-3},\quad4\cdot2^{r-3}=B.
 \]
-Thus this restriction gives a size lower bound at \(m-1\) NOTs.
+The Lean theorem \texttt{fisch\_parallel\_three\_sharp} asks for a common program
+computing the three inputs with only the prefix NOT outputs. It constructs the tables
+itself and charges only the size of the original circuit. A circuit with three parallel
+final NOTs supplies such a program by moving their input cones ahead of them.
 
 \krsub{Why the restriction is nonvacuous}
 For monotone \(H\), choose a monotone DNF. Use the parity rank
@@ -356,9 +360,14 @@ its numerical upper bound. \texttt{NotProfile.high} proves that the upper vector
 agrees with the one at the top. \texttt{NSeqZ.freezeAt} substitutes that vector,
 and \texttt{fisch\_profile\_sharp} transfers the existing monotone lower bound.
 
-Extracting tables from a syntactic dependency graph, proving the two circuit conversions,
-and combining the rank with the packing argument are paper steps. The new formalization
-does not assume the orbit reduction or the packing argument.
+For the parallel case \texttt{NSeqZ.profileStep} uses a program computing a NOT input
+\(f\) with prefix outputs \(z\). Set \(A_u(x)=1\) if some \(w\le x\) has \(z(w)=u\)
+and \(f(w)=1\). This table is monotone. At \(u=z(x)\) it agrees with \(f(x)\) by
+\texttt{NSeqZ.lex}. The proof of \mbox{\texttt{NSeqZ.parallelThreeProfile}} starts from
+\mbox{\texttt{NSeqZ.fullProfile}} and uses this step three times with the same prefix.
+
+The translation from wiring diagrams to programs, the circuit conversions and the
+packing argument are paper steps. Neither reduction to POLY is used in Lean.
 
 \krsub{Exhaustive small checks}
 Run \texttt{python3 check\_dependencies.py} in this directory with assertions enabled.

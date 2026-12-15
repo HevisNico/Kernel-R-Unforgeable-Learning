@@ -829,15 +829,16 @@ A NOT input is given by a table of monotone functions of the primary inputs.
 A selector determined by the previous NOT values chooses the entry. A gate at
 position i (starting at 0) using a table of size 2^d saves i - d bits. In a
 syntactic circuit one can use the d earlier NOT outputs reaching the gate
-through AND/OR gates only. The results here take the semantic table witnesses
-as hypotheses. They do not extract wiring from the extensional NSeqZ relation.
+through AND/OR gates only. We work with semantic tables or programs computing
+NOT inputs. We do not extract wiring from the extensional NSeqZ relation.
 
 * NotProfile.rank gives a monotone rank with at most M levels, where
   2 M 2^g ≤ 2^r (2^g + 1) for r NOTs and g saved bits in total. Equal ranks
   at comparable inputs force equality of every NOT value.
 * fisch_profile_sharp retains the monotone lower bound with m - 1 NOTs
   if M ≤ 2^(m-2), in particular when the profile saves at least m - 1 bits.
-  No unrestricted bound is claimed.
+* fisch_parallel_three_sharp constructs the tables from a program computing
+  the last three NOT inputs with the prefix NOTs. No unrestricted bound is claimed.
 -/
 
 namespace MonoCircuit
@@ -1101,5 +1102,77 @@ theorem fisch_profile_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
     polyFn p t fun e => x (.inl e)) ∘ (padSubst p m).apply) l.length at hc
   rw [polyFn_padSubst] at hc
   exact poly_exp_sharp t _ _ ht hL htL hp1 hp2 hc
+
+/-- A program computing a prospective NOT input with just the outputs in zs
+yields a table indexed by their binary value. The current program can already
+have u more NOTs. Extend each fibre monotonically by upward closure. No bound
+on the size of these auxiliary tables is needed for the rank argument. -/
+theorem NSeqZ.profileStep {l zs ys : List ((X → Bool) → Bool)} {f : (X → Bool) → Bool}
+    {g M u : ℕ} (h : NSeqZ l zs) (hf : f ∈ l) (prev : NotProfile ys g M)
+    (sub : ∀ a ∈ zs, a ∈ ys) (len : ys.length = zs.length + u) :
+    NotProfile ((fun x => !f x) :: ys) (g + u)
+      (if u = 0 then 2 * M else M + 2 ^ zs.length) := by
+  classical
+  let tab : (X → Bool) → Fin (2 ^ zs.length) → Bool := fun x k =>
+    decide (∃ w, Le w x ∧ notVal zs w = k.val ∧ f w = true)
+  refine NotProfile.step prev len (fun x => ⟨notVal zs x, notVal_lt zs x⟩) tab ?_ ?_ ?_
+  · intro x y he
+    exact Fin.ext (eq_notVal_of_agree (fun a ha => he a (sub a ha)))
+  · intro x y hxy k hk
+    simp only [tab, decide_eq_true_eq] at hk ⊢
+    obtain ⟨w, hw, hv, hwf⟩ := hk
+    exact ⟨w, fun i hi => hxy i (hw i hi), hv, hwf⟩
+  · intro x
+    have e : tab x ⟨notVal zs x, notVal_lt zs x⟩ = f x := by
+      apply Bool.eq_iff_iff.2
+      simp only [tab, decide_eq_true_eq]
+      constructor
+      · rintro ⟨w, hw, hv, hwf⟩
+        exact h.lex.2 f hf w x hw hv hwf
+      · exact fun hx => ⟨x, fun _ hi => hi, rfl, hx⟩
+    exact congrArg Bool.not e.symm
+
+/-- Every program admits the full profile, using all prior NOTs at each step. -/
+theorem NSeqZ.fullProfile {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs) :
+    NotProfile zs 0 (2 ^ zs.length) := by
+  induction h with
+  | nil => exact .nil
+  | var _ _ ih => exact ih
+  | const _ _ ih => exact ih
+  | and _ _ _ ih => exact ih
+  | or _ _ _ ih => exact ih
+  | neg h hf ih =>
+    rw [List.length_cons, pow_succ']
+    exact h.profileStep (u := 0) hf ih (fun _ ha => ha) rfl
+
+/-- If three NOT inputs are all available before the first of the three
+inversions, together they multiply the prefix budget by four. -/
+theorem NSeqZ.parallelThreeProfile {l zs : List ((X → Bool) → Bool)}
+    {a b c : (X → Bool) → Bool} (h : NSeqZ l zs) (ha : a ∈ l) (hb : b ∈ l) (hc : c ∈ l) :
+    NotProfile ((fun x => !c x) :: (fun x => !b x) :: (fun x => !a x) :: zs)
+      3 (2 ^ (zs.length + 2)) := by
+  have h₁ := h.profileStep (u := 0) ha h.fullProfile (fun _ hz => hz) rfl
+  have h₂ := h.profileStep (u := 1) hb h₁ (fun _ hz => List.mem_cons_of_mem _ hz) rfl
+  have h₃ := h.profileStep (u := 2) hc h₂
+    (fun _ hz => List.mem_cons_of_mem _ (List.mem_cons_of_mem _ hz)) rfl
+  rw [show 2 ^ (zs.length + 2) = 2 * 2 ^ zs.length + 2 ^ zs.length + 2 ^ zs.length by
+    rw [pow_add]; ring]
+  exact h₃
+
+/-- Last-negation lower bound with three parallel final NOTs. Their inputs
+a, b, c must be computable from a common program using just the prefix NOTs.
+Only the length of the circuit computing FischPoly is charged. -/
+theorem fisch_parallel_three_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l pre zs : List ((FischIn p m → Bool) → Bool)} {a b c : (FischIn p m → Bool) → Bool}
+    (hpre : NSeqZ pre zs) (ha : a ∈ pre) (hb : b ∈ pre) (hc : c ∈ pre)
+    (h : NSeqZ l ((fun x => !c x) :: (fun x => !b x) :: (fun x => !a x) :: zs))
+    (hF : fischFn p t m ∈ l) (hn : zs.length + 3 = m - 1) :
+    8 ^ t ≤ 2 * l.length := by
+  refine fisch_profile_sharp t L m ht hL htL hp1 hp2 hpm h hF hn
+    (hpre.parallelThreeProfile ha hb hc) (Or.inl ?_)
+  exact Nat.pow_le_pow_right (by norm_num) (by omega)
 
 end MonoCircuit
