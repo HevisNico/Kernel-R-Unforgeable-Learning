@@ -1,6 +1,6 @@
 # A logarithmic time–space lower bound for randomized Boolean branching programs
 
-**Nicolas Breuillaud** · 14 December 2026
+**Nicolas Breuillaud** · 15 December 2026
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Search log](priority-searches.csv)
 
