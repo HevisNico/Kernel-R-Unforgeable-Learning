@@ -2,7 +2,8 @@
 
 from collections import Counter
 from fractions import Fraction
-from itertools import product
+from functools import cache
+from itertools import combinations, product
 from math import comb
 from random import Random
 
@@ -211,6 +212,96 @@ def shifted_pairs():
     print("Point-specific shifts preserve all ordered pairs in 12 tests.")
 
 
+def affine_predictions():
+    """Test (5) with candidate-dependent lines and an imperfect prediction."""
+    n, t, L = 8, 7, 3
+    cube = range(1 << n)
+
+    def parity(z):
+        return z.bit_count() & 1
+
+    def choices(line, previous):
+        # C_y is the hyperplane orthogonal to the line direction. For the
+        # second check take the complement that vanishes at a pivot.
+        pivot = previous & -previous
+        vertices = [v for v in cube if not parity(v & line) and not v & pivot]
+        assert len(vertices) == 1 << (t - int(bool(previous)))
+        radius = (n - previous.bit_count()) // 2
+
+        def short(v):
+            return (v & ~previous).bit_count() <= radius
+
+        # A translate of a clique can always include zero.
+        u, v = next((u, v) for u, v in combinations(vertices[1:], 2)
+                    if short(u) and short(v) and short(u ^ v))
+        return (u, v, u ^ v)
+
+    for j in (1, 2):
+        assert 1 << (t - j + 1) >= comb(n + L, L - 1)
+        d = n - (n >> j)
+        hits = 0
+        correct = 0
+        for x in cube:
+            y = x if x % 4 else x ^ 255
+            line = (37 * y) % 254 + 1
+            correct += (x ^ y) in (0, line)
+            for u in choices(line, 0):
+                for v in choices(line, u) if j == 2 else (0,):
+                    assert (u | v).bit_count() <= d
+                    # Count ideal matches to the same equations directly.
+                    hits += not (parity((x ^ y) & u) or parity((x ^ y) & v))
+                    assert sum(not (parity((z ^ y) & u) or parity((z ^ y) & v))
+                               for z in cube) == len(cube) >> j
+        beta = Fraction(correct, len(cube))
+        real = Fraction(hits, len(cube) * comb(L, 2)**j)
+        assert beta == Fraction(3, 4)
+        assert real >= beta + (1 - beta) * Fraction(L - 2, 2 * (L - 1))**j
+    print("Candidate-dependent affine predictions verified at beta = 3/4 for j = 1, 2.")
+
+
+def linear_thresholds():
+    """Optimize over adaptive trees for the eight-column binary simplex example."""
+    n = 8
+    # The columns of H are all three-bit vectors, including zero.
+    def header(x):
+        y = 0
+        for i in range(n):
+            if (x >> i) & 1:
+                y ^= i
+        return y
+
+    values = [header(x) for x in range(1 << n)]
+    assert Counter(values) == {a: 32 for a in range(8)}
+
+    @cache
+    def sums(mask, word):
+        if mask == 255:
+            # Density of X given H(X)=a, minus its unconditional density,
+            # measured in units of one uniform atom.
+            return tuple(8 * int(values[word] == a) - 1 for a in range(8))
+        bit = (mask + 1) & ~mask
+        return tuple(x + y for x, y in zip(sums(mask | bit, word),
+                                          sums(mask | bit, word | bit)))
+
+    @cache
+    def optimum(mask, word, d):
+        if mask.bit_count() == d:
+            return tuple(max(0, x) for x in sums(mask, word))
+        branches = []
+        for i in range(n):
+            bit = 1 << i
+            if not mask & bit:
+                left = optimum(mask | bit, word, d)
+                right = optimum(mask | bit, word | bit, d)
+                branches.append(tuple(x + y for x, y in zip(left, right)))
+        return tuple(map(max, zip(*branches)))
+
+    for d, j in enumerate((0, 0, 0, 0, 1, 1, 2, 3)):
+        scores = optimum(0, 0, d)
+        assert all(Fraction(v, 1 << n) == 1 - Fraction(1, 1 << j) for v in scores)
+    print("Exact adaptive advantages on eight bits for d = 0 to 7: 0 0 0 0 1/2 1/2 3/4 7/8.")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run without -O.")
@@ -220,3 +311,5 @@ if __name__ == "__main__":
     walk_check()
     public_permutation()
     shifted_pairs()
+    affine_predictions()
+    linear_thresholds()

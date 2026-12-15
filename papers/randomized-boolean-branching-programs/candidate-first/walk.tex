@@ -26,6 +26,7 @@
 additive constant when an observer sees a candidate before reading a sufficiently small fixed
 fraction of the input. Part of the candidate specifies a walk on an expander. A separate
 construction with a public random string works for all sufficiently large output parameters.
+We also determine the sharp advantage thresholds for positive-rate linear outputs.
 \ruleend
 
 \sub{Model and result}
@@ -57,7 +58,8 @@ For example, $\eps=1/8$ permits $\eta=1/32$ and $c_\eps=2^{-28}$ with the conser
 cutoff on page 2. At linear $d$ the fibre has a linear number of affine pieces, consistent
 with \href{\rankurl}{Proposition C in the companion note}. The explicit optimum at
 $k=\lfloor n/2\rfloor$ remains open here. Pages 6--7 give a full-range result with public
-parameters. Page 8 is conditional on a separate sampling property.
+parameters. Page 8 is conditional on a separate sampling property. Pages 9--11 quantify
+the cost of revealing linear information in a candidate.
 
 \topic{Enough room for the walk}
 Put $\lambda=2^\ell$. Choose $R=32\lceil\log(32/\eta)\rceil$, so $(31/32)^R\le\eta/32$.
@@ -369,4 +371,152 @@ exceptional probability over $X$ is $o(1)$. Rerooting a suffix at $X$ only swaps
 Thus the prefix selected on a uniform input has at least $(p-2\eta)2^h\lambda$ matches
 except with probability $o(1)$. Sum over ideal prefixes and uniform candidates, using
 $2^m2^{d-h}2^h\lambda=2^n$, and complement labels. This proves the conditional bound.
+
+\topic{How much linear information can a candidate reveal?}
+A natural way to choose the walk would be to expose linear functions of the input, as
+in (2). The following obstruction allows even the equations to depend on the candidate.
+
+\sub{Proposition F}
+For each $y$ choose an affine space $A_y=x_y+C_y^\perp$ of codimension $t$ in $\bits^n$.
+Put $\beta=\Pr[X\in A_{f(X)}]$. No balance assumption on $f$ is needed. Let $j\ge1$ and
+$L\ge2$ be integers such that
+\[
+ d\ge n-\lceil n/2^j\rceil,\qquad
+ 2^{t-j+1}\ge\binom{n+L}{L-1}.
+\]
+Then
+\[
+  \adv_k(f)\ \ge\ \beta+(1-\beta)
+         \left(\frac{L-2}{2(L-1)}\right)^j-2^{-j}.                 \tag{5}
+\]
+For fixed $j$ and $t/\log n\to\infty$ one can take $L\to\infty$, giving
+$\adv_k(f)\ge(1-2^{-j})\beta-o(1)$. For $\beta=1$ the exact bound $1-2^{-j}$
+already follows with $L=2$ once $2^{t-j+1}\ge n+2$.
+
+\sub{Choosing the equations}
+Fix $y$. We choose $j$ linearly independent checks in $C_y$ before reading any bits of $X$.
+After $i<j$ choices take a linear complement of their span in $C_y$. On its $2^{t-i}$
+vectors draw an edge whenever the two vectors differ on at most $\lfloor r/2\rfloor$
+of the $r$ coordinates still outside the union of the chosen supports.
+
+An independent set has size at most $r+1$. Indeed the sum of pairwise distances on
+these coordinates for $b$ vectors is at most $rb^2/4$ by counting disagreeing pairs at
+each coordinate. In an independent set it is at least $\binom b2(\lfloor r/2\rfloor+1)$.
+Comparing gives the claim, even when some projections coincide. Thus the graph has a
+clique of size $L$ by $R(L,n+2)\le\binom{L+n}{L-1}$. This elementary Ramsey bound
+follows by splitting at one vertex into neighbours and non-neighbours and using Pascal's
+identity, starting with $R(1,b)=R(b,1)=1$.
+
+Choose two distinct clique vertices uniformly and use their sum as the next parity.
+It is nonzero in the complement and covers at most half the remaining coordinates.
+At least $\lceil n/2^j\rceil$ coordinates remain unread after all $j$ choices.
+\sub{The acceptance probabilities}
+Accept when every chosen parity agrees with $x_y$. In the ideal experiment the probability
+is $2^{-j}$ by independence of the equations. Every $x\in A_y$ passes. For any fixed
+$x$, colour each clique vertex $c$ by $c\cdot(x+x_y)$. At most $L^2/4$ unordered
+pairs have different colours. Thus even given all previous choices the next check passes
+with probability at least $(L-2)/(2(L-1))$. Multiplication and averaging prove (5).
+\boxnote{At $k=\lfloor n/2\rfloor$, an exact linear header of rank $t\ge\lceil\log(n+2)\rceil$
+forces advantage at least $1/2$. This applies to any decoder of the header from the
+candidate. An arbitrary nonlinear description of a walk need not reveal such a header.}
+
+\topic{Sharp thresholds for linear outputs}
+\sub{The matching construction}
+Fix $j\ge1$ and a constant $\alpha$ with
+\[
+          1-2^{-j}\le\alpha<1-2^{-(j+1)}.
+\]
+Let $d=\lfloor\alpha n\rfloor$. The same proof allows any sequence with
+$d\ge n-\lceil n/2^j\rceil$ and $d/n$ bounded away from the next threshold from below.
+For all sufficiently large $n$ there is a uniform polynomial-time binary linear map
+$H:\bits^n\to\bits^t$, with $t=\Omega(n)$, having
+\[
+                 \adv_k(H)=1-2^{-j}.                             \tag{6}
+\]
+The output rate can be small. This is sharp for the class of positive-rate linear outputs.
+On page 11 we keep the header and extend the total output using public parameters.
+
+Choose fixed rational numbers
+\[
+              \frac{\alpha}{2-2^{-j}}<\delta<\delta'<1/2
+\]
+using an upper bound on $d/n$ in place of $\alpha$ for the sequence version. Construct
+a binary linear code of positive rate and relative distance at least $\delta$. To see
+uniformity, put $b=\lceil\log n\rceil$, take a fixed rational $0<\nu<1-H_2(\delta')$
+and set $a=\lceil b/\nu\rceil$. The greedy construction on page 2 gives an $[a,b]$
+inner code of distance at least $\lceil\delta'a\rceil$. Take a Reed--Solomon outer code
+of length $\lfloor n/a\rfloor$ with small fixed positive rate $\omega$ rounded down in
+dimension, where $(1-\omega)\delta'>\delta$. Concatenation and zero padding give the
+claimed distance eventually. Take $H$ to have independent rows from the code, reducing
+the rate if necessary so that $t\le k/2$ and $t=\Omega(n)$.
+
+\sub{Every leaf fixes at most $j$ equations}
+A subspace of dimension $j+1$ in the row space would have support size at least
+\[
+       \frac{(2^{j+1}-1)\delta n}{2^j}=(2-2^{-j})\delta n>d.
+\]
+Indeed each coordinate in its support is nonzero on exactly $2^j$ codewords. Thus for
+any queried set $I$ of size $d$ the space of row combinations supported on $I$ has
+dimension $e_I\le j$. Equivalently $H$ has rank $t-e_I$ on the unqueried coordinates.
+
+Fix a candidate $a_0$. Under a uniform input conditioned on $HX=a_0$, the likelihood
+ratio of any leaf with queried set $I$, relative to the uniform input, is zero if inconsistent
+and $2^{e_I}$ otherwise. This holds for adaptive trees because a leaf specifies exactly
+a coordinate face. Every ratio is at most $2^j$, so the common probability mass of the
+two leaf distributions is at least $2^{-j}$. Their total variation distance is at most
+$1-2^{-j}$. The candidate is uniform in both experiments. Proposition F with
+$A_y=H^{-1}(y)$ proves the matching lower bound.
+\boxnote{In particular, when $k=\lfloor n/2\rfloor$ the value $1/2$ is attained with a linear
+number of output bits. Equation (6) alone gives no near-optimal output length.}
+
+\topic{Keeping the header at near-optimal output length}
+\sub{An extension with public parameters}
+For the $H$ on page 10 and any fixed $0<\zeta<1$, one can append bits to $Hx$ to give
+a balanced output with loss $k-m=\log\log k+O_{\alpha,\zeta}(1)$
+and
+\[
+                1-2^{-j}\le\adv_k(f)\le1-2^{-j}+\zeta .           \tag{7}
+\]
+This construction uses $O_{\alpha,\zeta}(n)$ public bits. The lower bound follows from
+Proposition F. We detail the upper bound because a leaf can contradict the header.
+
+Fix $a_0$ and use a common linear change of coordinates to write the fibre $Hx=a_0$
+in $n-t$ bits. Let $U_{a_0}$ be uniform on it. Use the middle-range parameters from
+page 6 with a fixed dyadic $0<\eta<1/4$ satisfying $(1+2^j)\eta\le\zeta$, increasing
+the loss to
+\[
+                 \ell=\lceil\log(4096\cdot 2^j g/\eta^4)\rceil,\qquad m=k-\ell .
+\]
+On these $n-t$ bits split off $S$ bits $b$ and form $s=b+\sigma(w)$ from the remaining
+$n-t-S$ bits $w$. For $\sigma$ use Bourgain's affine extractor directly on $w$, at a
+sufficiently small fixed positive rate, truncated to $S$ bits. On every compatible
+$k$-face, conditioning further on any supported $b$ leaves an affine source of dimension
+at least $k-t-S=\Omega(n)$. Thus $s$ is within $n^{-5}$ of uniform on each such
+intersection. It is exactly uniform under $U_{a_0}$.
+
+Use the same public walk for all headers, over the field of dimension $n-t-S$. As
+on page 7, append the final $m-t$ bits of $\bar a_s^{-1}(w-b_s)$ to $a_0$. The position
+length is still $v=d+\ell-S$ since $(m-t)+v=n-t-S$. The output is balanced for every walk.
+\sub{Comparison with the intermediate law}
+For a prefix and labelled suffix write its acceptance probability under $U_{a_0}$ as
+$p_{a_0}2^{h-d}$. By the leaf ratios on page 10 we have $0\le p_{a_0}\le2^j$. The fixed-test
+mean of page 7 now lies in $(1\pm Nn^{-5})p_{a_0}M$, and the variance is at most the
+mean. Since $M\ge128\cdot 2^j/\eta^3$, the bad probability for the threshold
+$(p_{a_0}-\eta)M$, including a zero multiplier, is at most $\eta/32$ eventually.
+Equation (3) and the union bound of page 7 apply to all complete candidates, including
+their headers. With probability at least $1-2^{-10n}$ every test therefore has count
+at least
+\[
+            \big(p_{a_0}-(1+2^j)\eta\big)\mu .
+\]
+Sum over the actual prefixes and complement the labels. For each candidate the
+acceptance probability differs from that under $U_{a_0}$ by at most $\zeta$. Under
+$U_{a_0}$ it differs from uniform input by at most $1-2^{-j}$ by page 10. This proves
+(7). The public walk still needs to be selected. In particular (7) gives no way to
+reach error below $1/2$ at the midpoint using a long exact linear header.
+\sub{Finite checks for the thresholds}
+The accompanying script tests (5) with candidate-dependent affine lines and $\beta=3/4$.
+For the matrix with all eight binary columns of height three, it optimizes over adaptive
+trees by recursion on partial assignments. At depths $0$ through $7$ the resulting
+advantages are $0,0,0,0,1/2,1/2,3/4,7/8$.
 \end{document}
