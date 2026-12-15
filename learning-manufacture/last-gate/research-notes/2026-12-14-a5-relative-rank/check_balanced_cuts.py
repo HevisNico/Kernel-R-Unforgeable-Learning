@@ -181,6 +181,104 @@ def check_stars(rng):
     assert min(valid, invalid, disagreements) > 0
     print("A5 contexts:", contexts, "valid splices:", valid, "malformed:", invalid,
           "inconsistent mixed splices:", disagreements)
+    check_host(mul)
+
+
+def check_host(mul):
+    """Solve every balanced splice of each pair on one simple regular A5 host."""
+    rows = [(0, 1, 2), (0, 1, 3), (2, 0, 4), (4, 3, 5), (2, 5, 6), (3, 6, 7),
+            (1, 7, 8), (8, 5, 9), (7, 9, 10), (10, 8, 4), (6, 10, 9), (9, 8, 10),
+            (0, 1, 11), (2, 11, 3), (11, 4, 5), (6, 7, 11)]
+    assert len({frozenset(r) for r in rows}) == 16 and all(len(set(r)) == 3 for r in rows)
+    assert Counter(i for r in rows for i in r) == Counter({i: 4 for i in range(12)})
+    inv = [r.index(0) for r in mul]
+    assert all(mul[0][i] == mul[i][0] == i for i in range(60))
+
+    def encode(z):
+        return tuple(mul[mul[z[a]][z[b]]][z[c]] for a, b, c in rows)
+
+    # Pin vertices 8 and 10. Process the twelve exterior rows first,
+    # then the four rows at centre 11. Check a row as soon as possible.
+    schedule = []
+    known = {8, 10}
+    for i in (9, 11, 10, 8, 7, 5, 3, 6, 1, 2, 4, 0, 12, 13, 14, 15):
+        missing = set(rows[i]) - known
+        assert len(missing) <= 1
+        schedule.append((i, *rows[i], next(iter(missing), None)))
+        known.update(missing)
+    assert known == set(range(12))
+    assert sorted(s[0] for s in schedule[:12]) == list(range(12))
+
+    def solve(u, v, stop):
+        z = [None] * 12
+        options = [(a,) if a == b else (a, b) for a, b in zip(u, v)]
+        found = set()
+
+        def walk(j):
+            if j == stop:
+                found.add(tuple(z[:11] if stop == 12 else z))
+                return
+            i, a, b, c, missing = schedule[j]
+            if missing is None:
+                if mul[mul[z[a]][z[b]]][z[c]] in options[i]:
+                    walk(j + 1)
+                return
+            if missing == a:
+                left, right = 0, mul[z[b]][z[c]]
+            elif missing == b:
+                left, right = z[a], z[c]
+            else:
+                left, right = mul[z[a]][z[b]], 0
+            for g in options[i]:
+                z[missing] = mul[mul[inv[left]][g]][inv[right]]
+                walk(j + 1)
+
+        for first, second in product(range(60), repeat=2):
+            z[8], z[10] = first, second
+            walk(0)
+        return found
+
+    def balanced(t, u, v):
+        assert all(c in (a, b) for a, b, c in zip(u, v, t))
+        # Rows where the words agree can go to either side.
+        force_u = sum(a != b for a, b in zip(t, v))
+        force_v = sum(a != b for a, b in zip(t, u))
+        return max(force_u, force_v) <= 10
+
+    # Positive control. Change only the centre. Both original words
+    # are balanced splices since twelve letters agree.
+    x = tuple(range(12))
+    y = x[:-1] + (12,)
+    u, v = encode(x), encode(y)
+    assert sum(a != b for a, b in zip(u, v)) == 4
+    assert {x, y} <= {w for w in solve(u, v, 16) if balanced(encode(w), u, v)}
+
+    # A two-element exterior fibre in the same fixture. Letters are
+    # indexed in the lexicographic order of even permutations.
+    r = (12, 1, 14, 10, 36, 12, 25, 49, 22, 53, 40)
+    s = (35, 49, 6, 41, 33, 37, 51, 48, 26, 50, 30)
+    word = encode(r + (0,))
+    assert word[:12] == encode(s + (0,))[:12]
+    assert solve(word, word, 12) == {r, s}
+
+    rng = Random(20261215)
+    unique = hits = candidates = 0
+    pairs = 32
+    for _ in range(pairs):
+        x, y = [tuple(rng.randrange(60) for _ in range(12)) for _ in range(2)]
+        u, v = encode(x), encode(y)
+        for word, seed in [(u, x), (v, y)]:
+            exterior = solve(word, word, 12)
+            assert seed[:11] in exterior
+            assert all(encode(z + (0,))[:12] == word[:12] for z in exterior)
+            unique += len(exterior) == 1
+        witnesses = solve(u, v, 16)
+        assert x in witnesses and y in witnesses
+        candidates += len(witnesses)
+        hits += sum(balanced(encode(w), u, v) for w in witnesses)
+    cuts = sum(comb(16, j) for j in range(6, 11))
+    print("Pair/cut cases:", pairs * cuts, "compatible seeds:", candidates,
+          "balanced hits:", hits, "unique exterior fibres:", unique, "of", 2 * pairs)
 
 
 def check_circuits(rng):

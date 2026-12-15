@@ -228,7 +228,9 @@ The following two notes return to the random simple 4-regular triple host.
   circuit cut and linear treewidth for bounded fan-in.
 
 Both arguments also work for addition modulo 59, where membership has
-quadratic-size circuits. The unrestricted size question remains open.
+quadratic-size circuits. The [nonabelian control](A5_balanced_rectangles.md#7-control-and-limitations)
+uses $S_3\times D_5$, a group of order 60 with trivial centre and polynomial-time
+membership on typical hosts. The unrestricted size question remains open.
 
 ## Relation to earlier work in this repository
 
@@ -297,6 +299,7 @@ lists the checks.
 [The cut checker](check_balanced_cuts.py) certifies the scalar estimates by rational
 arithmetic and compares two counts on all 34,650 slot assignments of a small
 model. It tests 10,800 settings of four row maps over $A_5$, 1,752 accepting
-proofs and 16,612 crossing records.
+proofs and 16,612 crossing records. On one simple regular host it also tests
+all balanced row choices for 32 pairs of planted words.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)

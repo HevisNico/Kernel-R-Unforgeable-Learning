@@ -24,7 +24,7 @@ $$
 $$
 
 In fact the host failure probability is exponentially small for this theorem.
-The same estimates hold for the additive group of order 59. The proof uses
+The same estimates hold for every group of order 59 or 60. The proof uses
 only the alphabet size and the ability to solve a row uniquely for any one
 entry given the other two and the output.
 
@@ -218,7 +218,9 @@ For the additive group of order 59, membership is a linear system over
 $\mathbb F_{59}$. Precompute a basis of the left nullspace of the incidence
 matrix and test its equations. This takes $O(m^2)$ bounded-fan-in Boolean
 gates with the fixed alphabet. Even the simultaneous splice bound is
-therefore compatible with polynomial-size circuits.
+therefore compatible with polynomial-size circuits. The [group of order
+60 in Section 7 of the companion note](A5_balanced_rectangles.md#7-control-and-limitations)
+gives a centreless nonabelian example on random hosts.
 
 The proof here leaves a separate issue for the actual encoding. A partition
 of indicator bits can separate two bits of a letter. Splicing two strings

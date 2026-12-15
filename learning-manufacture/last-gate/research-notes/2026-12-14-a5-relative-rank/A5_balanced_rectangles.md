@@ -34,7 +34,8 @@ $$
 The cut and both factors may depend on $H$. A union covering planted mass
 $\rho$ needs at least $\rho e^{cn}$ such rectangles, even if each uses a
 different partition. The conclusion also holds over $\mathbb F_{59}$
-with addition. Constants can be taken common to the two groups.
+with addition and over the group of order 60 in Section 7. Constants can
+be taken common to these groups.
 
 **Circuit consequences.** Decomposable negation normal forms (DNNFs)
 require exponential size, even for the gap problem. Section 5 extends the
@@ -87,7 +88,7 @@ to zero for each fixed $d$. Such a set has at least $3d/2$ rows meeting
 it exactly once by counting its $4d$ incidences.
 
 For larger differences, use [pair rigidity](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/papers/image-hardness/main.tex#L1252-L1334).
-Neither group has a central element of order three. For the empirical law
+None of these groups has a central element of order three. For the empirical law
 $Q$ of triples of vertex labels $(z_v,w_v)$ and its mean marginal $\pi$,
 the exponent $\frac43H(Q)-3H(\pi)$ is strictly below $\log q$ by a fixed
 gap when $\pi$ has off-diagonal mass at least $\kappa$ and all row products
@@ -364,9 +365,25 @@ can choose its own two large parts after seeing the host.
 
 All arguments above also apply to addition modulo 59, including the positive
 saving in (3). On that alphabet the left nullspace test gives size $O(n^2)$
-on every host. Thus even the conjunction of the proof and cut conditions
-is consistent with efficient circuits. A general circuit can have linear
-treewidth and can reuse a linear number of indicators inside a proof.
+on every host.
+
+There is also a **nonabelian control of the same order**. Let $D_5$ denote
+the dihedral group of order 10 and set $G_0=S_3\times D_5$. Both factors
+have trivial centre, so $G_0$ has trivial centre and size 60. The pair
+rigidity hypothesis holds, and (3) has exactly the same saving as for $A_5$.
+The whole-row proof also applies verbatim.
+
+On the other hand $F_H$ over $G_0$ acts separately in the two coordinates.
+A word belongs to its image exactly when both projections belong to their
+respective images, since two witnesses can be paired vertex by vertex.
+Apply the [solvable twins theorem](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/papers/image-hardness/main.tex#L2097-L2138) to $S_3=D_3$ and $D_5$ on
+the same random host. With high probability both tests take polynomial
+time. Reading both projected one-hot encodings takes only linear size.
+
+Thus even the conjunction of the proof and cut conditions, noncommutativity,
+trivial centre and the alphabet size is consistent with efficient circuits.
+A general circuit can have linear treewidth and can reuse a linear number
+of indicators inside a proof.
 
 The rectangles in (1) must be sound on every correctly encoded input.
 No two-sided distributional error bound follows. The [whole-row estimate](A5_balanced_splices.md)
@@ -385,3 +402,18 @@ noncommuting $A_5$ stars, and verifies the proof-context cover on small
 circuits with sharing. It also tests crossing transcripts and the handling
 of malformed encodings. The checks concern finite steps. The random-host
 and asymptotic statements require the arguments above.
+
+For an additional check on a fixed simple regular $A_5$ host with $n=12$
+and $m=16$, the script tries 32 pairs of seeds. It covers all 51,766
+balanced cuts per pair without iterating over cuts. Pin two vertex letters
+in all $60^2$ ways. Whenever a row has only one unknown, solve it for each
+of the two proposed outputs. Check fully determined rows against the same
+two options. The schedule reaches all vertices. A compatible word admits
+a balanced selector exactly when neither side is forced on more than ten
+rows. As a positive control, changing only one centre allows a balanced hit.
+
+On Python 3.12 the 32 pairs gave 65 compatible witnesses in total and no
+balanced hit. After removing the four rows around vertex 11, 63 of the 64
+individual seeds had unique exterior completion. The exception illustrates
+why we check the exterior condition. This particular host and sample give
+no estimate of the asymptotic constants.
