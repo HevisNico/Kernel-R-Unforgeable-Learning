@@ -18,7 +18,19 @@
 
 [One permutation, 9 pages (PDF)](path.pdf) · [LaTeX source](path.tex) · [Finite checks](check_path.py) · [Recorded output](path-results.txt)
 
+[A linear range of k, 8 pages (PDF)](slots.pdf) · [LaTeX source](slots.tex) · [Finite checks](check_slots.py) · [Recorded output](slots-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Optimal loss in polynomial time for a linear range of k
+
+**Theorem M, [a linear range of k](slots.pdf).** Fix $0<\varepsilon<1$. There are constants $c_\varepsilon,\rho_\varepsilon>0$ such that a uniform deterministic polynomial-time family attains $m=k-\log\log k-O_\varepsilon(1)$ for every sufficiently large $k\le c_\varepsilon n$ with unrestricted adaptive reads. This covers all growing $k=o(n)$ and a positive fraction of $n$. Theorem D covers the other end, $n-k\le c'_\varepsilon n$.
+
+For all sufficiently large $k\le n$, the same loss holds with at most $2^{\rho_\varepsilon n}$ final read sets per candidate and coin fixing. This extends the range of $T$ in Theorem I from order $n/\log\log n$ to order $n$, including its midpoint entropy corollary with an adjusted constant. The unrestricted midpoint remains open. The construction depends on $k$ and makes no balance claim.
+
+- **Replicated checks, pp. 3–4.** Each fine block receives a copy of every coordinate of one code. The partition can change while its local checks remain functions of the same global tag. This reserves independent coordinates for later use.
+- **Identifiers, pp. 5–6.** Rank failures are charged separately on each leaf, as in the [affine partition argument of PR 102](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.pdf#page=2). A separate injectivity test controls repetitions across leaves. Translations preserve the linear coefficient of each irreducible quadratic. A moment bound for every subset of slots controls the total count after capping.
+- **Short lists, pp. 7–8.** A polynomial specified by the output prefix works for every short list with arbitrary fixed shifts. The reserved coordinates give independent trials across slots. The final union bound covers $2^U$ sets with $U=\lfloor\gamma n/P^2\rfloor$ and $P=O_\varepsilon(\log(4n/k))$. This absorbs $\binom nk$ for sufficiently small $k/n$.
 
 ## A deterministic permutation for all read budgets
 
@@ -30,7 +42,7 @@ $$
 
 For zero reads take $m=n$. Every candidate has exactly $2^{n-m}$ preimages. For each fixed candidate, the uniform law on its fibre fools every adaptive observer with the given read budget, even with no computational restriction. The bound also holds when averaged over candidates.
 
-Forward and inverse evaluation take deterministic time $O((3+\zeta)^n)$ and polynomial space with no setup. Restricting the requirements to $k\ge\lfloor n/2\rfloor$ gives a variant with time $O((2\sqrt{2}+\zeta)^n)$. These are exponential bounds per call. Uniform polynomial time at optimal loss for unrestricted observers remains open here.
+Forward and inverse evaluation take deterministic time $O((3+\zeta)^n)$ and polynomial space with no setup. Restricting the requirements to $k\ge\lfloor n/2\rfloor$ gives a variant with time $O((2\sqrt{2}+\zeta)^n)$. These are exponential bounds per call. Uniform polynomial time at optimal loss for unrestricted observers remains open in the middle range.
 
 - **Groups and ranks, pp. 2–5.** Partition the input cube into equal groups. Small faces need only a bound on the mass above twice the uniform group weight. On larger faces, direction tests keep the early rows surjective on almost all groups.
 - **Choosing a path, pp. 6–7.** Introduce a count test only when the target is within $O_C(\log^2 n)$ bits. A product of positive quadratic factors bounds the total deficit using the first two moments. The bit choice is the same for both children until the algorithm takes a branch.
@@ -49,7 +61,7 @@ The problem of finding a missing word in deterministic polynomial time remains o
 
 ## Optimal length with a bound on the number of read sets
 
-**Theorem I, [read sets](choices.pdf).** Fix a candidate and the observer's coins. Suppose all paths together use at most $2^T$ distinct unordered sets of $d=n-k$ coordinates. The sets may depend on the entire candidate. Query order and the final decision may depend on the answers. Equation (1) gives the optimal length up to $O_\varepsilon(1)$ for every sufficiently large $k\le n$ and every integer $0\le T\le\rho_\varepsilon n/\lceil\log\lceil\log n\rceil\rceil$. Its constructions run in uniform deterministic polynomial time without setup.
+**Theorem I, [read sets](choices.pdf).** Fix a candidate and the observer's coins. Suppose all paths together use at most $2^T$ distinct unordered sets of $d=n-k$ coordinates. The sets may depend on the entire candidate. Query order and the final decision may depend on the answers. Equation (1) gives the optimal length up to $O_\varepsilon(1)$ for every sufficiently large $k\le n$ and every integer $0\le T\le\rho_\varepsilon n/\lceil\log\lceil\log n\rceil\rceil$. Its constructions run in uniform deterministic polynomial time without setup. Combining this result with [Theorem M, p. 8](slots.pdf#page=8) extends the same formula to $0\le T\le\rho'_\varepsilon n$.
 
 At $k=\lfloor n/2\rfloor$ the loss is $\log(1+\min(T,\log k))+O_\varepsilon(1)$. Choosing a single set after seeing the candidate costs only a constant number of bits. Allowing $\Theta(\log k)$ bits to name the set already requires the full $\log\log k+O_\varepsilon(1)$ loss. Page 9 gives the same tradeoff under a conditional entropy bound in the ideal experiment, with a possibly smaller constant in the cutoff.
 
@@ -135,7 +147,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All eight scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All nine scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -148,6 +160,7 @@ python3 -B check_choices.py | diff -u choices-results.txt -
 python3 -B check_avoidance.py | diff -u avoidance-results.txt -
 python3 -B check_linear.py | diff -u linear-results.txt -
 python3 -B check_path.py | diff -u path-results.txt -
+python3 -B check_slots.py | diff -u slots-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -158,10 +171,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error avoidance.tex
   pdflatex -interaction=nonstopmode -halt-on-error linear.tex
   pdflatex -interaction=nonstopmode -halt-on-error path.tex
+  pdflatex -interaction=nonstopmode -halt-on-error slots.tex
 done
 ~~~
 
-All eight notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All nine notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -174,6 +188,8 @@ The read-set checks compare 6,480 trees against an independent recursion. They c
 The linear-length checks compare 131,068 prefix counts and 1,672 decoded words with enumeration for four walks, including an empty flagged set. They also check 120 input pairs, 12,288 affine counts, 24 moments, 115,600 capped targets and 30 length budgets.
 
 The permutation checks cover 65,536 label tables, 310 pairs of conditional moments, 120 rank calculations and 24 parity Gram matrices. They reconstruct a five-bit permutation and its inverse from separate paths, check all six prefix lengths and compare the final hypergeometric counts with exhaustive completions. The small example uses a larger weight for row dependence because the asymptotic constants do not fit.
+
+The checks for Theorem M cover 512 cluster cases, 8,960 translated tests of conditional ranks and identifiers, 240 shifted denominators and 512 parity sums over $\mathbb F_{16}$. They also check 2,048 interpolation and list cases, 5,625 cap identities including fractional caps, and 60 illustrative sets of length and moment budgets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 

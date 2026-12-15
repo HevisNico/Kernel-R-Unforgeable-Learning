@@ -1,0 +1,428 @@
+\input{../layout}
+\hypersetup{pdftitle={Optimal candidate-first exposure for a linear range of k},
+ pdfsubject={Replicated codes, shifted evaluations and short lists}}
+\renewcommand{\running}{Candidate-first exposure for a linear range of \(k\)}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\base}{\Repo/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\expurl}{\Repo/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem M and scope}{results}
+\mast{Pseudorandomness and complexity}{Optimal candidate-first exposure\\for a linear range of \(k\)}
+\noindent\textbf{Abstract.} A replicated code leaves the same independent coordinates available
+under many different partitions of the input. We use two field elements to reduce the
+remaining output to a small fraction of $\log n$ bits. Short lists of possible inputs then
+allow a single polynomial chosen by the candidate to handle the last bits. This removes
+the factor $\log\log n$ in the sufficient conditions of Theorems G and I.
+\ruleend
+
+\sub{Theorem M}
+Let $X$ be uniform on $\bits^n$. An observer sees either $f(X)$ or an independent
+uniform $m$-bit word. Knowing $f$, it then reads $d=n-k$ coordinates of $X$ adaptively,
+with unrestricted computation. The advantage is the absolute acceptance gap. Count
+distinct unordered sets of $d$ reads over all paths for each fixed candidate and coin
+string. Remove repeated reads and pad shorter paths before counting. Logs are binary.
+
+\boxnote{Fix $0<\eps<1$. There are constants $c_\eps,\rho_\eps>0$ and a uniform
+deterministic polynomial-time construction for all sufficiently large $k\le n$, with
+\[
+             m=k-\log\log k-O_\eps(1).
+\]
+Its advantage is at most $\eps$ in either of the following cases.
+\begin{enumerate}
+\item $k\le c_\eps n$, with no restriction on the observer's sets.
+\item At most $2^{\rho_\eps n}$ sets occur for each candidate and coin string.
+\end{enumerate}
+There are no public parameters to select. For $d=0$ one may return all $n$ bits.}
+
+For $k,d\to\infty$ the first length is optimal up to a constant by
+\href{\expurl\#L359-L444}{Theorem 13 of PR 94}. The same holds at the stated set
+budget in the second case by \href{\base/choices.pdf\#page=2}{Theorem I, p.~2}.
+Page 8 extends its full tradeoff and entropy corollary.
+
+\sub{Scope at the midpoint}
+The constants can be very small. At $k=\lfloor n/2\rfloor$ the second case allows
+a linear number of bits to specify the set. A tree can use $\lfloor d/2\rfloor$
+answers to choose one coordinate from each of as many fresh pairs, exceeding
+our cutoff. Uniform polynomial time at the optimal loss for this unrestricted
+midpoint remains open here.
+
+\topic{Tests and the two uses of independent coordinates}
+Use \href{\expurl\#L425-L444}{projected inversion} for $k<n^{1/3}$ and
+\href{\base/walk.pdf}{Theorem D} for $1\le d\le\delta n$, taking a sufficiently small
+fixed dyadic $\delta>0$ for the given error. These work without restrictions.
+Assume $k\ge n^{1/3}$ and $d\ge\delta n$. Put
+\[
+ \eta=2^{-\lceil\log(32/\eps)\rceil},\quad D=\lceil\log n\rceil,\quad
+ g=\lceil\log(2(k+2))\rceil,\quad J=\lceil 4/\delta\rceil .
+\]
+Let $P$ be the least power of two at least $\max(B_0,10^5\lceil\log(4n/k)\rceil)$,
+with $B_0$ a sufficiently large fixed power of two as on pages 3--4. Set
+\[
+ U=\lfloor\gamma n/P^2\rfloor,\quad h=\lceil\log(U/g)\rceil,\quad
+ K=k+h,\quad L=2^h,\quad N=2^{\lfloor\log(U/D)\rfloor}.
+\]
+Here $\gamma>0$ is a sufficiently small fixed dyadic constant. In particular
+$U\gg D^j$ for every fixed $j$, $1\le h\le D\le d$ eventually and
+$U/2<ND\le U\le Lg<2U$. For an integer $C$ sufficiently large in terms of
+$\eta,J$, put
+\[
+ \ell=\lceil\log(Cg)\rceil,\quad m=k-\ell,\quad
+ \mu=L2^\ell,\quad M=\mu/N,\qquad CD\le M<8CD .
+\]
+
+\sub{The test at a uniform origin}
+Stop after $d-h$ reads. Fix a candidate $y$, a free set of size $K$ with coordinate
+space $V$, and a labelled depth-$h$ suffix tree on those coordinates with no
+repetitions along a path. Run it on $v\in V$. If it accepts a fraction $p$ of
+leaves, its accepted points $X+v$ form $pL$ disjoint $k$-faces. We seek at least
+$(p-5\eta)\mu$ accepted points mapping to $y$, except with probability
+at most $2^{-12U}$ over a uniform origin $X$ for each fixed test and good $y$.
+
+\sub{Evaluation on an input \(x\)}
+\begin{enumerate}
+\item Compute $m_0=k-O_\eps(PD)$ bits, a slot $i\in[N]$ and a short identifier,
+all from $Zx$. The linear map $Z$ leaves $\Omega_\eps(n/P)$ other coordinates in
+a basis. Their values at $X$ are uniform and independent given $ZX$.
+\item Use two blocks of these coordinates to append $b=m-m_0-a$ bits, with
+$a=\lfloor D/32\rfloor$. This leaves short lists in the analysis after capping.
+\item Use the block for slot $i$, the identifier and a polynomial specified by the
+first $m_0$ output bits to append the last $a$ bits.
+\end{enumerate}
+The lists and the observer's tests are never constructed during evaluation.
+
+\sub{Why stop at \(a\) bits?}
+The first projection has a cost proportional to $b$ times its moment order.
+Stopping with $2^a$ times the required mean allows order $O(U/D)$, so even
+$b=O_\eps(PD)$ costs only $O_\eps(PU)$ independent coordinates. The last
+projection sees lists of length at most $2^aM$ after capping. This is small
+enough to control many shifts by interpolation using only a fraction of the
+candidate. Applying the first projection all the way to zero would lose the
+factor $D$ in the moment order.
+
+\topic{One code for all the partitions}
+\sub{A copy in every block}
+Write $q=\lfloor n/P\rfloor$. Take a binary linear code $\mathcal C$ of length $q$,
+dimension at least $\kappa q$ and distance at least $(1-\delta/4)q/2$, for some
+fixed $\kappa>0$. Use the uniform concatenation on
+\href{\base/walk.pdf\#page=10}{p.~10 of the walk note}, at length $q$.
+Replicate each coordinate $P$ times in one cluster, padding the last $n-Pq$
+positions by zeros. Write $\mathcal D$ for the resulting code.
+Let $H$ be the syndrome of page 4 and let $Z$ have as rows a basis of the parity
+checks of $\mathcal D$ together with the rows of $H$, removing dependencies.
+Then $\ker Z=\mathcal D\cap\ker H$ has dimension at least $\kappa q-\operatorname{rows}(H)$.
+
+Assign the $P$ positions in every cluster bijectively to $P$ fine blocks, one per
+block. Assign padding positions to distinct blocks. In a block, let $D_i$ return
+the parity checks of $\mathcal C$ on its $q$ ordered positions and the padding
+bit if present. Each $D_ix_i$ is a linear function of $Zx$ for any allowed assignment,
+because it vanishes on $\mathcal D$. The same independent coordinates thus remain
+available under every assignment.
+
+\sub{Few collisions}
+A dimension-$j$ subcode of distance $\Delta$ has support size at least
+$2(1-2^{-j})\Delta$, by summing weights. Hence on a $K$-face each value of $Z$
+occurs at most $J$ times, since $K\le(1-\delta)n+D$ and $Pq=n-O(P)$.
+Likewise $D_i$ loses at most $\log J$ dimensions on any free set of size
+at most $(1-\delta/2)q$ in its block. In both cases the support bound forces
+$2^{-j}\ge\delta/4$ eventually.
+
+For example, in the local case a subcode supported on these free positions
+would satisfy $(1-2^{-j})(1-\delta/4)\le 1-\delta/2$. In the global case
+the right side is at most $((1-\delta)n+D)/(Pq)\le 1-\delta/2$ eventually.
+Intersecting the replicated code with $\ker H$ only decreases each kernel.
+
+\sub{Balancing a fixed free set}
+Use four-wise independent uniform affine permutations $z\mapsto uz+w$ of
+$\F_P$ across clusters, $u\ne0$. At each level $B$ of
+\href{\base/main.pdf\#page=5}{Theorem B, p.~5}, take prefixes of block labels.
+In one block let $S$ count selected free positions outside the padding, for a
+fixed $k$-set. Pairwise uniformity within a cluster gives nonpositive covariances.
+The sum of cluster variances is at most $k/B$. Each centered term has magnitude
+at most $P$. Four-wise independence gives
+\[
+ \E(S-\E S)^4\le P^2 k/B+3(k/B)^2\le4(k/B)^2.
+\]
+The mean differs from $k/B$ by at most $P$, and padding adds at most $P$.
+With $\Delta_B=\lceil\sqrt k\,B^{-1/5}\rceil$, deviations above $\Delta_B/4$
+anywhere have probability at most $\sum_{B\ge B_0} 4\cdot8^4 B^{-1/5}$
+over dyadic levels, less than $\eta/8$ for large $B_0$. An $O(D)$-bit seed
+suffices up to $o(1)$ error by cubic evaluation over $\F_{2^{8D}}$ on distinct
+cluster labels and reduction modulo $P(P-1)$. The total variation cost is at most
+$qP(P-1)2^{-8D}$ for this estimate. Couple each rounded index to a uniform one
+with independent correction coins. The corrected indices remain four-wise
+independent. Only the rounded indices are used by the algorithm.
+
+\topic{A long prefix computed from the checks}
+\sub{Adapting the rank construction}
+Use \href{\base/main.pdf\#page=4}{Theorem B, pp.~4--8}, at error parameter
+$\eta/4$, with finest level $P$, and increase $B_0$ as on page 3. Use its
+Vandermonde syndrome $H$ on the original input, with $h_0=2t_0D$ rows,
+$t_0$ a sufficiently large constant times the number of levels rounded up.
+The affine extractor on $Hx$ supplies the partition, the rank seeds, an independent
+slot index and one more condenser seed in the uniform seed calculation.
+The last two need $O(D)$ extra bits. As on pp.~3 and 5 of that note, on each
+$k$-face the joint seed is within $n^{-3}$ of uniform, and $h_0=O_\eps(PD)$.
+All lengths can be fixed before choosing $\gamma$ using $h,\log N\le D$.
+
+In the finest blocks use $D_i x_i$ in place of the raw input for all linear maps
+including the candidate header. Keep the same permanent lengths
+$p_B=\lfloor k/B\rfloor-2\Delta_B$ and temporary widths $4\Delta_B$.
+At the final graph only, decrease each output group to
+\[
+ v=2\Delta_{B_0}-h_0-b_0-JP,\qquad m_0=B_0(p_{B_0}+v),
+\]
+where $b_0=O(D)$ is the rank margin on p.~4 of that note. Thus $b=m-m_0-a$
+is positive eventually and at most $C_0 PD$, with $C_0$ independent of $\gamma$.
+
+\sub{Rank on one leaf}
+Fix a $k$-face with direction $V_F$. On the balance event each fine block has
+at most $(1-\delta/2)q$ free positions eventually. For the proof keep a maximal
+independent set of their columns under $D_i$. At most $J$ positions are lost per
+block. At every level the retained counts $k_i$ are within $\Delta_B/2$ of $k/B$,
+since $JP=o(\min_B\Delta_B)$. On these directions the checks are injective,
+so the original block syndrome is a linear function on their images.
+This is all that the two invariants (7) of Theorem B require. Restricting a
+direction in the proof never fixes any extra bits in the algorithm.
+
+The finest rank tests use the partition seed and free positions as before.
+Select columns in fixed order. The changed checks need no extra description.
+Parent tests use the same child images and syndrome maps, since
+$h_0=o(\min_B\Delta_B)$. For the final capacities $c_i$ in (8) we have
+\[
+ \sum_i c_i\ge k-JP-B_0(p_{B_0}+h_0+b_0)\ge B_0v .
+\]
+The ranges $c_i\in[\Delta_{B_0},3\Delta_{B_0}]$ and
+$v\in[\Delta_{B_0},2\Delta_{B_0}]$ still hold. Thus the same subset inequalities,
+test counts and quotient argument apply. Outside an $o(1)$ fraction of uniform
+headers, on every fixed $F$ the fixed-header matrix $A$ is onto $m_0$ bits on
+$V_F\cap\ker H$ except with uniform seed probability at most $\eta/4$
+eventually, including the partition error. Write $f_0(x)$ for the actual prefix.
+
+\sub{Where the syndrome is used}
+For a retained fine direction $E_i$ the map $D_i|_{E_i}$ has an inverse on
+its image. In the first rank test use the image of $E_i\cap\ker H_i$, where
+$H_i$ restricts $H$ to that block. In the temporary test use the image of
+$E_i$ intersected with the kernel of the permanent rows. On this latter
+space the syndrome factors through the temporary map by injectivity.
+At the parent, sum the child syndromes before the next permanent test.
+These inverses and individual syndrome values are only used in the analysis.
+The encoder needs $Hx$ and the checks $D_ix_i$, all available from $Zx$.
+
+\topic{Short identifiers and the mass in each slot}
+\sub{Identifying the remaining tags}
+Use the extra independent seed for the binary linear lossless condenser on
+\href{\base/main.pdf\#page=2}{p.~2 of the rank note}, with dimension
+$k+D-m_0$ and error parameter as there with $u=1$. Denote the linear map by
+$Q$. It uses $O(D)$ seed bits and $O_\eps(PD)$ output bits.
+The identifier is
+\[
+                       I(x)=(Hx,QZx).
+\]
+Fix a test from page 2 and a target $y$ with good header. Retain a seed if $Q$
+is injective on $Z(V\cap\ker H\cap\ker A)$, with $A$ the linear map at that seed
+and target header. We may discard seeds where the dimension before applying
+$Z$ exceeds $k+D-m_0$. On any accepting leaf, rank success on $V_F\cap\ker H$
+implies the required dimension bound since $V_F\subseteq V$ and $K\le k+D$.
+Conditional on the earlier uniform seeds, the new failure probability in that
+case is $o(1)$ by (2) of the rank note. Use a fixed subspace extension for
+smaller dimensions when needed.
+
+Among retained points matching the first $m_0$ bits of $y$, equal identifiers
+imply equal syndromes, hence the same seed and $A$. The difference of the two
+points belongs to $V\cap\ker H\cap\ker A$. It follows that the $Z$ values agree.
+Every identifier therefore occurs at most $J$ times by page 3.
+
+\sub{A bound for every subset of slots}
+Condition only on $ZX$. All the tests just described, the slot and the prefix
+value at each $X+v$ are now fixed. Write $W_i$ for the accepted $v$ in slot $i$
+matching the prefix and passing the retention test. For all $S\subseteq[N]$,
+\[
+              \sum_{i\in S}|W_i|\ \ge\
+                 (p|S|/N-\eta)\,2^{a+b}\mu .                    \tag{1}
+\]
+Indeed, on each accepting leaf the syndrome-derived seed places mass at least
+$|S|/N-\eta$ on slots in $S$ with both rank and retention success, by page 4
+and the joint seed approximation. Given any such syndrome value on that leaf,
+the input there is uniform on a translate of $V_F\cap\ker H$. The probability
+of the requested prefix is exactly $2^{-m_0}$. Its header equations ensure the
+algorithm uses the prescribed matrices. Thus the leaf contributes at least
+$(|S|/N-\eta)2^{k-m_0}$ points. Sum over $pL$ leaves.
+
+\boxnote{This counts points on each face, for every translate. The exceptional
+seeds for rank may differ from one leaf to the next. No distributional assertion
+about a seed conditioned on observing the candidate is used.}
+
+This is the same leafwise accounting as in the
+\href{\Repo/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.pdf\#page=2}{affine partition argument of PR 102}.
+Here the retention test has a separate role. It uses the direction of the
+whole $K$-face, so that identifiers on different leaves can also be compared.
+The rank test on a single leaf would only control pairs within that leaf.
+
+\topic{A single projection down to short lists}
+Complete $Z$ to a basis. For this step take two disjoint $r$-bit blocks $Y_1,Y_2$
+of the added rows. Put $t=\lceil2048U/D\rceil$ and take $r$ the least power of two
+at least
+\[
+           100U+4t\big(b+\lceil\log(J/\eta)\rceil+1\big).
+\]
+Use $Q_0=\F_{2^r}$ and choose $\theta$ with absolute trace one. Pad identifiers
+injectively to nonzero field labels $z$ by adding a marker bit. Append $b$ fixed
+binary coordinates of
+\[
+       \frac{Y_2x}{F_z(Y_1x)},\qquad F_z(T)=T^2+zT+\theta z^2 .
+\]
+Here $r\gg D^3$ eventually. The quadratics are irreducible since $W^2+W+\theta$
+has no root. Translation preserves irreducibility and the coefficient $z$ of $T$.
+
+\sub{Bias under arbitrary shifts}
+Condition on $ZX$ as before. At distinct identifiers the field values have the
+form $(B+d_i)/F_{z_i}(A+c_i)$ for independent uniform $A,B$ and fixed shifts.
+A parity with $s$ nonzero entry masks has bias at most $2s\,2^{-r}$. In the
+absolute trace pairing its coefficient of $B$ is
+$\sum_i \gamma_i/F_{z_i}(A+c_i)$ with all $\gamma_i\ne0$. Clearing denominators
+gives a nonzero polynomial of degree at most $2s-2$, as seen by reduction modulo
+each distinct irreducible. Averaging over $B$ gives zero unless that numerator
+vanishes.
+
+\sub{One moment for a subset of slots}
+Fix $S$. Take at most $2^{a+b}\mu$ points in its union, keeping the smaller
+of this cap and the available count. Split into at most $J$ classes of distinct
+identifiers. Put $\nu=2^a\mu$. Within a class, the probability of falling below
+its size times $2^{-b}$ by more than $\eta\nu/J$ is at most
+\[
+       \left(\frac{4\exp(1)tJ^2}{\eta^2\nu}\right)^t
+            +4t\,2^{-r}(2^b J/\eta)^{2t}\ \le\ 2^{1-32U}.      \tag{2}
+\]
+As in \href{\base/origins.pdf\#page=4}{Theorem G, p.~4}, expand the centered
+$2t$-moment. Independent indicators give at most $(4\exp(1)t\nu)^t$ since
+$t\le\nu$. Each ordered tuple contributes at most $4t\,2^{-r}$ extra, by the
+parity bound and Fourier norm at most one for a centered equality indicator.
+Combine repeated masks first, so that terms with zero total mask at every
+point agree exactly with the independent law. Apply Markov's inequality.
+Since $\nu\ge 2^a CU$ and $t\le2049U/D$ eventually, the first base is at
+most $2^{-D/64}$. The second term uses the choice of $r$.
+
+Let $w_i$ count all surviving matches in $W_i$ after these $b$ bits.
+By (1), a union over $J2^N$ choices gives, except with probability $2^{-24U}$,
+$\sum_{i\in S} w_i\ge(p|S|/N-2\eta)2^a\mu$ for all $S$. Taking $S$ to be the
+slots below $2^apM$ gives $\sum_i\min(w_i,2^apM)\ge(p-2\eta)2^a\mu$.
+
+Indeed the total deficit under the cap is
+$\max_{S\subseteq[N]}\sum_{i\in S}(2^apM-w_i)$. A lower bound on the
+total count alone would allow one large slot to mask many empty ones.
+
+\topic{A polynomial that works for every short list}
+Take $N$ further disjoint blocks $T_i$ of $R=R_0D$ rows each from the basis
+completion, with $R_0=\lceil128/\eta\rceil$. Use
+$C\ge 16R_0J^2/\eta^2$ on page 2. In slot $i$ the last $a$ output bits are
+\[
+                        G_{f_0(x)}(I(x),T_ix).
+\]
+Here is the property required of $G_{y_0}$ for a target prefix $y_0$.
+
+\sub{A list with arbitrary shifts}
+Put $P_1=2^{\lfloor D/12\rfloor}$ and $P_2=2^{\lfloor D/8\rfloor}$.
+For any list of $l\le 2^aM\le P_1$ distinct identifiers $z_j$, arbitrary
+$R$-bit shifts $d_j$, and an $a$-bit target $w$, fewer than $P_2$ values
+$u\in\bits^R$ should have
+\[
+             \#\{j:G_{y_0}(z_j,u+d_j)=w\}
+                       < l2^{-a}-\eta M/J .                     \tag{3}
+\]
+The identifiers have length at most $D^3$ eventually. Embed each argument pair
+by padding into a binary field of degree $s$ the least power of two at least
+$D^3+R$. Use the first $P_1P_2s$ bits of $y_0$ as coefficients of a polynomial
+of degree below $P_1P_2$, and project its value onto $a$ coordinates.
+The coefficients fit since $2^{(1/12+1/8)D}O_\eps(D^3)=o(n^{1/3})$.
+The same polynomial is used in every slot. No slot label is required in its
+argument.
+
+\sub{Why most uniform prefixes work}
+Fix the list, shifts, target and $P_2$ different values of $u$. All $lP_2$
+arguments are distinct. Under a uniform prefix, interpolation gives independent
+uniform values on these arguments. For one $u$, the mean is $l2^{-a}\le M$.
+The binomial lower tail bounds (3) by
+$\exp(-\eta^2 M/(2J^2))\le 2^{-4R}$, taking probability zero if the threshold
+is nonpositive. For all $P_2$ values the bound is $2^{-4RP_2}$.
+Listing those values costs at most $RP_2$ bits. Specifying all other data costs
+$O(P_1(D^3+R)+D)=o(RP_2)$ bits. A union bound proves (3) with the stated
+exception count for all lists simultaneously, outside an $o(1)$ fraction of
+uniform prefixes.
+
+\boxnote{These coefficients can overlap the header. Require both the rank
+property of page 4 and the list property here, discarding the union of the two
+exceptional sets of candidates. Lists may depend on the entire candidate,
+including the coefficients.}
+
+\sub{Which pairs are distinct?}
+At fixed $u$, distinct identifiers distinguish the evaluation points regardless
+of the shifts. For the same identifier at two different values of $u$ the
+shift is the same in both arguments, so they still differ. The proof would
+fail if shifts could be chosen after observing $u$. This is why the lists
+are fixed before exposing any of the $T_iX$ on the next page. If an identifier
+occurs several times, we apply the guarantee to separate lists. We make no
+independence claim between these lists.
+
+\topic{Independent slots and the adaptive observer}
+Fix a good candidate and condition on $ZX,Y_1X,Y_2X$ satisfying page 6.
+In slot $i$ keep $\min(w_i,\lceil2^apM\rceil)$ points in a fixed order.
+The count is at most $2^aM$ since $M$ is an integer. Split these points into
+at most $J$ lists of distinct identifiers. Their shifts $T_iv$ are fixed.
+The $T_iX$ are still independent and uniform. By (3) the probability of any
+list failing in one slot is at most $JP_2\,2^{-R}\le 2^{-R/2}$. The probability
+that at least $\eta N$ slots fail is at most
+\[
+                     2^{N-\eta NR/2}\le 2^{-24U}
+\]
+eventually. Each such slot can cost at most $M$ in normalized expected count,
+and each successful slot loses at most $\eta M$. By the capped bound on page 6
+we get at least $(p-4\eta)\mu$ accepted matches except with probability
+at most $2^{1-24U}$. This implies the test guarantee of page 2.
+
+\sub{Returning to actual paths}
+For at most $2^U$ final sets, at most $2^U\binom dh$ prefix sets occur per
+candidate and coin fixing. For each, the labelled continuations number at most
+$2^{gL}$ by \href{\base/walk.pdf\#page=5}{the address count}. Thus there are
+at most $2^{4U}$ tests. Translating the origin just swaps children in suffix
+trees. If the actual prefix is deficient, every origin on it fails some test.
+Consequently deficient prefixes cost at most $2^{-8U}$ in ideal probability.
+Sum over the other prefixes and good candidates as on
+\href{\base/choices.pdf\#page=3}{p.~3 of Theorem I}. Each real acceptance
+contribution is at least $2^{-n}(p-5\eta)\mu$ against the corresponding
+ideal $2^{-m-(d-h)}p$. Since $2^m2^{d-h}\mu=2^n$, complementing labels
+gives advantage at most $5\eta+2^{-8U}+o(1)<\eps$.
+
+\sub{Resources and range}
+The added rows needed number $2r+NR=O_\eps(PU)$, with constant independent
+of $\gamma$. This fits $\kappa q-h_0$ by choosing $\gamma$ small.
+The two field degrees can be built by quadratic towers, finding trace one
+by testing basis vectors. All operations are uniform polynomial time, using
+the same rank algorithms as Theorem B. All test counts are for the proof.
+
+For $x=k/n$, $P^2x\log(4/x)=O_\eps(x\log^3(4/x))$ tends to zero as
+$x\to0$. Thus $\log\binom nk\le k\log(4n/k)\le U$ for $k\le c_\eps n$
+with small enough $c_\eps>0$. Otherwise $P$ is bounded and $U\ge\rho_\eps n$
+for some $\rho_\eps>0$.
+This proves M.
+
+\sub{Smaller budgets and entropy}
+In \href{\base/choices.pdf}{Theorem I}, retain the old proof
+for $T<g$ and use M for $g\le T\le\rho_\eps n$ since then $F=\Theta(g)$.
+The entropy corollary at the midpoint extends to a sufficiently small linear
+cutoff. As on p.~9 there, for entropy at most $T$ keep the sets with ideal
+conditional probability at least $2^{-\lceil 2T/\eps\rceil}$, using construction
+error $\eps/2$. For $T>0$ the ideal list miss probability is at most $\eps/2$
+by Markov. At $T=0$ the set is fixed given the candidate and coins.
+Count only prefixes contained in listed sets, allowing every continuation
+there. The factor $2/\eps$ changes the optimal length by $O_\eps(1)$.
+\end{document}
