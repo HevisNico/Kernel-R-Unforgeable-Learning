@@ -269,6 +269,49 @@ def test_counts():
     print("Record budget: 9 parameter sets. Ambiguity example: 1 through 7 pairs.")
 
 
+def test_clock(n, poly):
+    """Time is the number of layers. A free layer index can encode a full tree."""
+    size, _, power, _ = field(n, poly)
+    target = [power(x, size-2) & 1 for x in range(size)]
+    # State 0 is active. States 1..n wait for a right child at that depth.
+    # The two terminal states carry the result through every remaining layer.
+    terminal = n + 1
+    width = n + 3
+    schedule = []
+
+    def preorder(depth, prefix, right):
+        schedule.append((depth, right, target[prefix] if depth == n else None))
+        if depth < n:
+            preorder(depth+1, prefix, False)
+            preorder(depth+1, prefix | (1 << depth), True)
+
+    preorder(0, 0, False)
+    assert len(schedule) == 2*size - 1
+    # Compile a nonuniform transition table. Only the layer index and state
+    # select the transition. No prefix, stack or input index is stored at run time.
+    layers = []
+    for depth, right, out in schedule:
+        transitions = [(None, state, state) for state in range(width)]
+        active = (depth, 0, depth+1) if depth < n else (None, terminal+out, terminal+out)
+        transitions[0] = active
+        if right:
+            transitions[depth] = active
+        layers.append(transitions)
+
+    for x in range(size):
+        state = reads = 0
+        for layer in layers:
+            addr, left, right = layer[state]
+            if addr is None:
+                state = left
+            else:
+                reads += 1
+                state = right if x >> addr & 1 else left
+        assert reads == n and state == terminal + target[x]
+    print(f"clock n={n}: {(width-1).bit_length()} bits, {n} reads, "
+          f"{len(layers)} layers, {size}/{size} correct")
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Enable assertions for the finite checks")
@@ -276,6 +319,7 @@ if __name__ == "__main__":
     test_translations(4, 1, 3)
     for n, poly in ((9, 0x211), (10, 0x409), (11, 0x805)):
         test_field(n, poly)
+        test_clock(n, poly)
     test_legendre(8, 257)
     test_legendre(11, 2053)
     test_digits(8)

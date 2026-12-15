@@ -5,6 +5,7 @@ No dependencies beyond the standard library. Use with assertions enabled.
 """
 
 from collections import Counter
+from fractions import Fraction
 from functools import cache
 from itertools import combinations, product
 from math import comb, exp, log, log2, sqrt
@@ -424,11 +425,37 @@ def challenge_tests():
     split.cache_clear()
 
 
+def projected_inverse(n, r):
+    """Use the same field map for the small cases and the discriminating case."""
+    size = 1 << n
+    result = []
+    for x in range(size):
+        if x % 4096 == 0:
+            mul.cache_clear()
+        result.append(power(x, size-2, n) & ((1 << r)-1))
+    mul.cache_clear()
+    return result
+
+
+def moment_gap(hists, N, q, y, t):
+    """Exact absolute gap between the field and independent centered moments."""
+    observed = sum((q*hist[y]-N)**(2*t) for hist in hists)
+    ideal = sum(comb(N, j)*(q-1)**(N-j)*(q*j-N)**(2*t) for j in range(N+1))
+    assert ideal <= t**(2*t+1)*(N*q)**t*q**N
+    gap = abs(observed*q**N - ideal*len(hists))
+    return Fraction(gap, len(hists)*q**N*(q*N)**(2*t))
+
+
+def comparison_bound(n, t):
+    # Upper bound for beta(2t) used in the centered moment comparison.
+    assert n % 2 == 0
+    return Fraction(4*t*(1 << (n//2)) + 2*t, 1 << n)
+
+
 def symbol_moments():
-    # Compare exact scaled central moments with the independent binomial law.
     n, r = 8, 2
     size, q = 1 << n, 1 << r
-    f = [power(x, size-2, n) & (q-1) for x in range(size)]
+    f = projected_inverse(n, r)
     checked = 0
     for k in (2, 3):
         N = 1 << k
@@ -437,14 +464,31 @@ def symbol_moments():
             hists = [Counter(f[x ^ v] for v in V) for x in range(size)]
             for y in range(q):
                 for t in (1, 2, 3):
-                    observed = sum((q*hist[y]-N)**(2*t) for hist in hists)
-                    ideal = sum(comb(N, j)*(q-1)**(N-j)*(q*j-N)**(2*t)
-                                for j in range(N+1))
-                    assert ideal <= t**(2*t+1)*(N*q)**t*q**N
-                    delta = abs(observed*q**N - ideal*size)
-                    assert delta <= (4*t*16+2*t)*(q*N)**(2*t)*q**N
+                    assert moment_gap(hists, N, q, y, t) <= comparison_bound(n, t)
                     checked += 1
     print(f"centered symbol moments: {checked} comparisons with the binomial law")
+
+    # The 8-bit bounds are loose. Vary bits 2, 3, 4 and observe bits 0, 1.
+    # Projected identity is constant on each of these faces.
+    n, k, t, y = 16, 3, 1, 0
+    V = span([1 << i for i in (2, 3, 4)])
+    fixed_mask = sum(1 << i for i in (2, 3, 4))
+
+    def gap(table):
+        # Equal face sizes let one origin per face replace all translated origins.
+        hists = [Counter(table[x ^ v] for v in V)
+                 for x in range(1 << n) if not (x & fixed_mask)]
+        assert len(hists) == 1 << (n-k)
+        return moment_gap(hists, 1 << k, q, y, t)
+
+    inverse_gap = gap(projected_inverse(n, r))
+    identity_gap = gap([x & (q-1) for x in range(1 << n)])
+    # p(1-p) - p(1-p)/8 = 21/128 for p=1/4.
+    assert identity_gap == Fraction(21, 128)
+    bound = comparison_bound(n, t)
+    assert inverse_gap <= bound < identity_gap
+    print(f"negative control n={n} k={k} r={r} y={y} t={t}: "
+          f"inverse gap {inverse_gap} <= {bound} < identity gap {identity_gap}")
 
 
 if __name__ == "__main__":

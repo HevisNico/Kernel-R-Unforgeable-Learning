@@ -6,7 +6,7 @@
 
 ## Results under review
 
-Use the [randomized bit-probe model](../programs.md) with $1\le S=o(n)$ bits of working memory. Let $X$ be uniform in $\mathbb F_{2^n}$ in any fixed binary basis. The target is $F(X)=(-1)^{\mathrm{Tr}(\lambda X^{-1})}$ for any fixed $\lambda\ne0$, with $0^{-1}=0$. Write $J$ for the output sign and $u=\log_2(n/S)$.
+Use the [randomized bit-probe model](../programs.md) with $1\le S=o(n)$ bits of working memory. Time counts every traversed layer, including idle steps. The layer index costs no storage. Let $X$ be uniform in $\mathbb F_{2^n}$ in any fixed binary basis. The target is $F(X)=(-1)^{\mathrm{Tr}(\lambda X^{-1})}$ for any fixed $\lambda\ne0$, with $0^{-1}=0$. Write $J$ for the output sign and $u=\log_2(n/S)$.
 
 - **With local stability**, predicting this bit with fixed positive advantage requires $\Omega(nu^2)$ steps. The order of queries can depend on the input. The condition below also permits exceptional paths.
 - **For arbitrary adaptive programs** running within $n\lfloor u/40\rfloor^2$ steps, fixed advantage requires substantial uncertainty about the set of addresses read in a random block, even given the random tape, every boundary state, the output and the block index. The quantitative bound is below. An unrestricted squared-logarithmic time lower bound remains open.

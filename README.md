@@ -4,13 +4,13 @@
 
 **[Research guide](RESEARCH.md)** · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
 
-**How many reads does it take to predict one bit?**
+**How much time does it take to predict one bit?**
 
-Give a program $\sqrt{N}$ bits of memory and a uniformly random $N$-bit input. It reads one bit at a time. It can use randomness, choose where to look next based on earlier answers and revisit any position.
+Give a program $\sqrt{N}$ bits of memory and a uniformly random $N$-bit input. At each step it reads one bit or makes an idle transition. It can use randomness, choose where to look next based on earlier answers and revisit any position.
 
-For [an explicit Boolean function][function] computable in polynomial time, even **51% accuracy** requires $\Omega(N\log N)$ bit reads. Two blocks of the input specify a polynomial of degree at most four in the remaining bits. The bound holds even if the program gets both blocks for free.
+For [an explicit Boolean function][function] computable in polynomial time, even **51% accuracy** requires $\Omega(N\log N)$ time steps. Two blocks of the input specify a polynomial of degree at most four in the remaining bits. The bound holds even if the program gets both blocks for free.
 
-More generally, let $S$ be the number of bits of working memory and $T$ the expected number of bit reads, including repeats. For any fixed $0<\epsilon<1/2$, a randomized branching program that succeeds with probability at least $1/2+\epsilon$ on uniform inputs must satisfy
+More generally, let $S$ be the number of bits of working memory and $T$ the expected number of elapsed steps. The layer index is available without storage. Every step counts, including idle steps and repeated reads. For any fixed $0<\epsilon<1/2$, a randomized branching program that succeeds with probability at least $1/2+\epsilon$ on uniform inputs must satisfy
 
 $$
 T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
@@ -35,7 +35,7 @@ For the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss 
 
 In [one construction](RESEARCH.md#proof-size), a zero counter proves that an example never contributed. Proving that another was indispensable can require exponentially many lines in resolution over parities.
 
-In [M2][deletion], a lesson either writes to all its ports or is blocked. Remove the last writer. Which blocked lesson can we also discard and still fill all ports in some order? On [a family of records with a unique repair][repair], even 51% success requires $\Omega(L\log(L/S))$ reads for $L$ lessons and $1\le S=o(L)$. Each read reveals all the ports of one lesson.
+In [M2][deletion], a lesson either writes to all its ports or is blocked. Remove the last writer. Which blocked lesson can we also discard and still fill all ports in some order? On [a family of records with a unique repair][repair], even 51% success requires $\Omega(L\log(L/S))$ time steps for $L$ lessons and $1\le S=o(L)$. Each step reveals at most one lesson support. Idle steps count.
 
 ## What can an observer detect?
 

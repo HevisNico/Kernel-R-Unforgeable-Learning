@@ -2,7 +2,7 @@
 
 **Nicolas Breuillaud** · [Arithmetic time–space bounds](README.md)
 
-All logarithms are binary. The input $X$ is uniform on $\mathbb F_2^n$. Independent coins fix a nonuniform layered branching program of width at most $2^S$. The layer, state and coins determine a bit address or an idle step. The reply may induce an arbitrary transition. Addresses may repeat. The final prediction is a sign. Time $T$ counts the worst-case horizon. For field problems the address may index a bit in any one fixed binary basis.
+All logarithms are binary. The input $X$ is uniform on $\mathbb F_2^n$. Independent coins fix a nonuniform layered branching program of width at most $2^S$. The layer, state and coins determine a bit address or an idle step. The reply may induce an arbitrary transition. Addresses may repeat. The final prediction is a sign. The worst-case horizon $T$ counts all elapsed layers, including idle transitions. The layer index is available without storage. For field problems the address may index a bit in any one fixed binary basis.
 
 ## 1. A direct bound with an explicit error term
 
@@ -22,7 +22,7 @@ $$
 \tag{10}
 $$
 
-In particular any fixed success advantage for $F$ on uniform inputs requires at least $(1/70-o(1))n\log(n/S)$ probes. The same order holds for the mean number of probes under the width cap. Truncating at twice the mean divided by the advantage loses at most half that advantage by Markov's inequality. One may add a constant number of terminal states when padding.
+At least $(1/70-o(1))n\log(n/S)$ elapsed steps are necessary for fixed advantage. The same order holds for mean elapsed time under a width cap. Truncating at twice the mean divided by the advantage loses at most half that advantage by Markov's inequality. One may add a constant number of terminal states when padding.
 
 **Proof.** Fix the coins and pad to $kn$ steps. Divide the run into $R$ consecutive blocks as equal as possible. Since $R\le n^{4/70}$, each has length at most $2kn/R$ for large $n$. Colour each block red or blue independently with equal probabilities. These auxiliary colours are invisible to the program.
 
@@ -46,21 +46,27 @@ $$
 
 Thus $b\to\infty$ and $R(S+2)=o(b)$. Summing the contributions and restoring (11) gives (10). The constants favour a short proof. No optimality is asserted.
 
+### Why count idle layers?
+
+A nonuniform clock can traverse any full $n$-bit decision tree in preorder using $2^{n+1}-1$ layers. Each layer represents one node. State zero is active. States $1,\ldots,n$ wait for a right child at the indicated depth. Two further states retain the output. At an active internal node of depth $d$, read bit $d$ in zero-based order. A zero keeps the program active for the left child. A one makes it wait for the next right child at depth $d+1$. The first such layer is precisely the desired child, and the program acts on that layer. An active leaf supplies its hardwired label.
+
+Thus $\lceil\log_2(n+3)\rceil$ bits suffice with exactly $n$ actual reads. A time bound on traversed layers cannot be interpreted as a bound on actual reads when waiting is uncharged. The [clock test](check_arithmetic.py) implements these transitions for an inverse bit.
+
 ## 2. Extra access to polynomials
 
 Two extensions specify how much extra information can be obtained from the entire input.
 
-**A free preliminary computation.** Before ordinary probing, allow an adaptive binary decision tree of depth $a$ whose questions are arbitrary Boolean polynomials of degree at most four in all $n$ bits. The entire answer string can be retained free of charge. Each leaf may choose a new width-bounded program and, in the field cases, its input basis. Set $D=S+a$ and $k=\lfloor\log(n/D)/70\rfloor$. For $D=o(n)$, bound (10) still holds with this $k$ and the associated $b$.
+**A free preliminary computation.** Before the timed layers, allow an adaptive binary decision tree of depth $a$ whose questions are arbitrary Boolean polynomials of degree at most four in all $n$ bits. The entire answer string can be retained free of charge. Each leaf may choose a new width-bounded program and, in the field cases, its input basis. Set $D=S+a$ and $k=\lfloor\log(n/D)/70\rfloor$. For $D=o(n)$, bound (10) still holds with this $k$ and the associated $b$.
 
 Indeed, at a fixed leaf the path condition is a product of factors $(1\pm(-1)^Q)/2$. It expands as a linear combination of signs of degree-at-most-four polynomials with sum of absolute coefficients at most one. Adaptive choices are fixed along the proposed path. The expansion pays no factor per question within a leaf. Summing the record estimate over all leaves costs at most $2^a$. Now $R(S+2)+a=o(b)$. Charge colouring failures only once on the actual run using (11), before the expansion. This proves an $\Omega(n\log(n/(S+a)))$ bound even with these preliminary answers.
 
-**Interleaved questions.** One can instead allow up to $a$ additional degree-at-most-four probes during a run with at most $T$ ordinary probes, choosing each polynomial from the current state, step, coins and previous polynomial replies. The replies may again be kept for free. For
+**Interleaved questions.** Allow at most $a$ polynomial queries of degree at most four, chosen using the state, layer, coins and earlier polynomial replies. The replies may be retained for free. Write $T_0$ for the worst-case number of bit-query and idle slots combined. Every polynomial query takes one additional slot, so the total horizon satisfies $T_0\le T\le T_0+a$. For
 
 $$
  D=S+a(S+\lceil 3\log(n+2)\rceil+3)=o(n)
 $$
 
-the ordinary probes alone require $\Omega(n\log(n/D))$ for fixed advantage. To see this, suppose $T\le kn$ with $k=\lfloor\log(n/D)/70\rfloor$. Use a clock with at most $kn+a$ slots, counting either kind of query or an idle step. Record each extra query time, entering state and reply, and pad missing entries by sentinels. There are at most $2^{D-S}$ such records for large $n$. The recorded data fix all the polynomials. Split the whole clock into $R$ blocks. Their lengths are at most $2kn/R$ eventually since $a=o(n)$. In each verifier check the extra query schedule and entering states and feed in the recorded replies. Enforce their correctness by the same polynomial expansion. The two verifiers then make only ordinary bit probes. The sum of ordinary block incidences on a true path is at most $kn$, so (11) holds as before. This argument places no charge on polynomial evaluation time. It does limit the number of such probes.
+fixed advantage requires $T_0=\Omega(n\log(n/D))$. Suppose $T_0\le kn$, where $k=\lfloor\log(n/D)/70\rfloor$. Pad the full clock to $kn+a$ slots. Record the layer, entering state and reply of each polynomial query, using sentinels for absent queries. Since $kn+a<n^3$ eventually, these data cost at most $D-S$ bits and determine all the polynomials. Split the clock into $R$ blocks of length at most $2kn/R$ for large $n$. The verifiers check the recorded schedule and entry states and use the proposed replies. Enforce the replies by the polynomial expansion above. The sum of bit-query block incidences is at most $kn$, so (11) applies. The record cost $R(S+2)+D-S=o(b)$ is absorbed as before. The bound includes all idle slots in $T_0$.
 
 ## 3. Several changes of basis
 

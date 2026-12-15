@@ -96,7 +96,7 @@ For $m=n$ this gives $\Omega(n^2/\log^2 n)$ vertices for one inverse bit. [Caval
 
 ## 4. A time bound after arbitrary adaptive exposure
 
-Give a second stage a free clock and width at most $2^S$, with $1\le S=o(m)$. It can depend on the complete first-stage transcript. At each step it may probe any residual bit, repeat a probe, or idle. Allow independent random coins, arbitrary nonuniform transitions and a final binary prediction. Exposed bits are constants. The following two bounds hold together for fixed positive advantage over random guessing,
+Give a second stage a layer index available without storage and width at most $2^S$, with $1\le S=o(m)$. It can depend on the complete first-stage transcript. At each step it may probe any residual bit, repeat a probe, or idle. Allow independent random coins, arbitrary nonuniform transitions and a final binary prediction. The worst-case time $T$ counts every traversed second-stage layer, including idle transitions. Exposed bits are constants. The following two bounds hold together for fixed positive advantage over random guessing,
 
 $$
 T=\Omega\left(\max\left\{ m\log(m/S),
@@ -106,7 +106,7 @@ $$
 
 The second term follows immediately from (6) by unrolling the layers. For $m\le B$ it alone dominates the first term eventually because $S=o(m)$. We give the remaining calculation for $m>B$.
 
-Leave $l=\min(m,\lfloor n/1024\rfloor)$ bits. If $l<m$, fix the coins and reveal another $m-l$ coordinates for free after the first stage. On the resulting restriction, fixed queries of the original program can be simulated by transitions without increasing the width or time. Here $l=\Theta(m)$ and $S=o(l)$.
+Leave $l=\min(m,\lfloor n/1024\rfloor)$ bits. If $l<m$, fix the coins and reveal another $m-l$ coordinates for free after the first stage. On the resulting restriction, fixed queries of the original program can be simulated by transitions in the original time slots without increasing the width or horizon. Here $l=\Theta(m)$ and $S=o(l)$.
 
 **Four differences.** Fix an $l$-set $J$ and four linearly independent directions in $V_J$. Write $W$ for their span, of size $D=16$. The fourth multiplicative difference averaged over the face is
 
@@ -147,7 +147,7 @@ $$
 2\exp(-2^{2p}/(8p^2))+2^{R(S+2)-b_0}=o(1),
 $$
 
-since $b_0/(RS)\to\infty$. The exceptional faces cost $o(1)$ in the original uniform measure. This proves the first term of (7). Truncation by Markov's inequality at a constant multiple of mean time depending on the advantage gives the same order for expected time under a width cap.
+since $b_0/(RS)\to\infty$. The exceptional faces cost $o(1)$ in the original uniform measure. This proves the first term of (7). Truncation by Markov's inequality at a constant multiple of mean elapsed time depending on the advantage gives the same order for expected time under a width cap.
 
 When $m=n$, (7) includes the usual counting consequence for small widths. At $S=\log n$ its time scale is still $n\log n$. The calculation does not establish an unrestricted $n\log^2(n/S)$ lower bound. If $m=\lfloor\sqrt n\rfloor$ and $S=\lfloor\log m\rfloor$, the second term is $\Omega(m^2/\log^2 m)$ for the residual computation. The first stage in this example has already seen $n-m$ bits.
 

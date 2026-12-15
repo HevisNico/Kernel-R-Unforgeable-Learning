@@ -2,7 +2,7 @@
 
 **Author** — Nicolas Breuillaud
 
-*Research note for review. One output bit, one bit per probe.*
+*Research note for review. One output bit, at most one bit per time step.*
 
 There is a [polynomial-time uniform Boolean function](forms.md#3-an-explicit-boolean-problem)
 on $N$ bits for which fixed positive advantage over $1/2$ on the
@@ -47,8 +47,8 @@ $p=2$ or $3$. An independent tape $R$ fixes a deterministic layered
 program and may include independent public parameters. Its only
 access to $X$ is by individual probes. Write $Z_t$ for the
 persistent state after step $t$ and $J$ for a final label in a
-fixed finite alphabet. Count worst-case steps $T$, allowing idle
-steps. A halted computation may carry just its output. Use either
+fixed finite alphabet. The worst-case horizon $T$ counts every layer,
+including idle transitions. The clock index uses no storage. A halted computation may carry just its output. Use either
 a bit cap $S$ or the information budget
 
 $$
@@ -84,8 +84,8 @@ $$
 $$
 
 Consequently fixed advantage in predicting the bit or in avoiding
-the trit requires at least $(1/8-o(1))n\log(n/S)$ probes in data
-coordinates. Indeed take $v=(-1)^J$ for the bit. For the trit,
+the trit requires at least $(1/8-o(1))n\log(n/S)$ time steps on
+the data coordinates. Indeed take $v=(-1)^J$ for the bit. For the trit,
 expand $\mathbf1[J=f(X)]$ into the three characters. Its probability
 below the threshold is $1/3+o(1)$. The coefficient $1/8$ is a
 lower bound. No matching upper bound is claimed.
@@ -94,7 +94,7 @@ lower bound. No matching upper bound is claimed.
 with any fixed integer $c\ge4$. For a total of $N$ bits it has
 $n\ge(1-2/c)N$ data bits and two input words that determine the
 coefficients. On uniform inputs give both words to the program
-on its tape and simulate their reads by fixed answers. If the
+on its tape and simulate their reads by counted idle steps with fixed answers. If the
 original tape is $R_0$, the conditional state entropy averaged
 over the enlarged tape is at most $H(Z_t\mid R_0)$. Thus the
 original budget remains an upper bound. The exceptional parameter
@@ -102,7 +102,7 @@ choices have probability $o(1)$. Equation (3) implies (1), with
 coefficient at least $(1-2/c)/8-o(1)$ in total input bits.
 
 **Expected time.** Under a bit cap, (1) also holds for expected
-probes with a constant depending on the advantage. If the mean
+elapsed steps with a constant depending on the advantage. If the mean
 is $T_0$ and advantage is $\epsilon$, truncate after
 $\lceil2T_0/\epsilon\rceil$ steps, giving any fixed answer on
 timeout. This loses at most $\epsilon/2$ by Markov's inequality.
@@ -292,7 +292,8 @@ threshold. There are a fixed number of terms, so their sum
 cannot account for the required advantage. This proves the
 same order with a family and constant depending on $\epsilon$.
 
-The measurement is in physical support probes and stored bits.
+Time counts all layers, including idle steps. Each layer reads at most
+one lesson support. Space counts stored bits.
 One support can occupy several machine words in a binary encoding.
 
 ## 6. Comparisons and verification
@@ -344,9 +345,9 @@ small physical M2 circuit.
 
 ## AI disclosure and verification
 
-### [Kernel R project statement](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/main/RESEARCH.md#credits)
+### [Kernel R project statement](../../../../../../../../RESEARCH.md#credits)
 
-Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
 
 ### Contributions to the M2 study
 
