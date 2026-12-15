@@ -1928,7 +1928,8 @@ private theorem cut_step (zs : List ((X → Bool) → Bool)) (j : ℕ)
       cut zs (j / 2) (fun x => if j % 2 = 0 then f' x && u x else f' x || u x) := by
   funext x
   apply Bool.eq_iff_iff.2
-  simp only [cut, decide_eq_true_eq, notVal]
+  simp only [cut, decide_eq_true_eq]
+  rw [notVal]
   by_cases he : notVal zs x = j / 2
   · rw [hf x he]
     split <;> cases f' x <;> cases u x <;> simp <;> omega
@@ -2185,5 +2186,299 @@ theorem fisch_distribution_cut {t m : ℕ} (ht : 2 ≤ t) (hpm : p ^ 2 ≤ 2 ^ (
   exact ⟨j, hj.trans (hpad _).2, hrest⟩
 
 end CutDistributions
+/-! ## Forcing changes while the answer remains false -/
+
+namespace NotTrace
+
+variable {X Y I : Type} [DecidableEq X] [DecidableEq Y] [DecidableEq I]
+
+/-- A chain starting at x with k strict decreases of the NOT number.
+The output is false at every vertex, including the last one. -/
+inductive RejectPath (zs : List ((X → Bool) → Bool)) (F : (X → Bool) → Bool) :
+    (X → Bool) → ℕ → Prop
+  | stop {x} (hx : F x = false) : RejectPath zs F x 0
+  | step {x y k} (hx : F x = false) (hle : Le x y) (hd : notVal zs y < notVal zs x)
+      (tail : RejectPath zs F y k) : RejectPath zs F x (k + 1)
+
+theorem RejectPath.budget {zs : List ((X → Bool) → Bool)} {F : (X → Bool) → Bool}
+    {x : X → Bool} {k : ℕ} (h : RejectPath zs F x k) : k ≤ notVal zs x := by
+  induction h with
+  | stop => exact Nat.zero_le _
+  | step _ _ hd _ ih => omega
+
+private theorem subst_le (σ : Subst X Y) {a b : Y → Bool} (hle : Le a b) :
+    Le (σ.apply a) (σ.apply b) := by
+  intro i hi
+  cases h : σ i with
+  | inl v =>
+    simp only [Subst.apply, h] at hi ⊢
+    exact hle v hi
+  | inr c =>
+    simp only [Subst.apply, h] at hi ⊢
+    exact hi
+
+/-- A monotone-hard projection above its zero input forces a rejected
+point whose NOT number is strictly smaller. -/
+theorem reject_step {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X Y)
+    {H : (Y → Bool) → Bool} (hσ : ∀ y, F (σ.apply y) = H y)
+    (hard : ¬ HasMonoCircuit H (l.length + zs.length)) :
+    ∃ y, H y = false ∧ notVal zs (σ.apply y) < notVal zs (σ.apply (fun _ => false)) := by
+  let j := notVal zs (σ.apply (fun _ => false))
+  by_contra hn
+  apply hard
+  have hc := (h.cut_mono hF (notVal_lt zs (σ.apply (fun _ => false)))).subst σ
+  have he : cut zs j F ∘ σ.apply = H := by
+    funext y
+    have hle : notVal zs (σ.apply y) ≤ j :=
+      h.lex.1 _ _ (subst_le σ (fun _ hbad => by cases hbad))
+    apply Bool.eq_iff_iff.2
+    simp only [Function.comp, cut, decide_eq_true_eq, hσ]
+    constructor
+    · rintro (hlt | ⟨_, hy⟩)
+      · cases hy : H y
+        · exact False.elim (hn ⟨y, hy, hlt⟩)
+        · rfl
+      · exact hy
+    · intro hy
+      rcases lt_or_eq_of_le hle with hlt | heq
+      · exact Or.inl hlt
+      · exact Or.inr ⟨heq, hy⟩
+  rw [← he]
+  exact hc
+
+/-- A monotone projection onto a disjunction of independent copies. -/
+def Packs (F : (X → Bool) → Bool) (σ : Subst X (I × Y)) (H : (Y → Bool) → Bool) : Prop :=
+  ∀ a, F (σ.apply a) = true ↔ ∃ i : I, H (fun y => a (i, y)) = true
+
+private def fill (a : I × Y → Bool) (i : I) (b : Y → Bool) (v : I × Y) : Bool :=
+  if v.1 = i then b v.2 else a v
+
+private def slot (σ : Subst X (I × Y)) (a : I × Y → Bool) (i : I) : Subst X Y :=
+  fun x => match σ x with
+    | .inl v => if v.1 = i then .inl v.2 else .inr (a v)
+    | .inr c => .inr c
+
+private theorem slot_apply (σ : Subst X (I × Y)) (a : I × Y → Bool) (i : I) (b : Y → Bool) :
+    (slot σ a i).apply b = σ.apply (fill a i b) := by
+  funext x
+  cases hx : σ x with
+  | inl v =>
+    by_cases hv : v.1 = i <;> simp [Subst.apply, slot, fill, hx, hv]
+  | inr c => simp [Subst.apply, slot, hx]
+
+private theorem slot_value {F : (X → Bool) → Bool} {σ : Subst X (I × Y)}
+    {H : (Y → Bool) → Bool} (hp : Packs F σ H)
+    (a : I × Y → Bool) (ha : ∀ i, H (fun y => a (i, y)) = false) (i : I) (b : Y → Bool) :
+    F ((slot σ a i).apply b) = H b := by
+  rw [slot_apply]
+  apply Bool.eq_iff_iff.2
+  rw [hp]
+  constructor
+  · rintro ⟨j, hj⟩
+    by_cases he : j = i
+    · subst j
+      simpa [fill] using hj
+    · simp [fill, he, ha j] at hj
+  · exact fun hb => ⟨i, by simpa [fill] using hb⟩
+
+private theorem from_context {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) {σ : Subst X (I × Y)} {H : (Y → Bool) → Bool}
+    (hp : Packs F σ H) (hard : ¬ HasMonoCircuit H (l.length + zs.length)) (S : Finset I)
+    (a : I × Y → Bool) (ha : ∀ i, H (fun y => a (i, y)) = false)
+    (fresh : ∀ i ∈ S, ∀ y, a (i, y) = false) :
+    RejectPath zs F (σ.apply a) S.card := by
+  induction S using Finset.induction_on generalizing a with
+  | empty =>
+    apply RejectPath.stop
+    cases he : F (σ.apply a)
+    · rfl
+    · obtain ⟨i, hi⟩ := (hp a).1 he
+      simp [ha i] at hi
+  | @insert i S hi ih =>
+    obtain ⟨b, hb, hd⟩ := reject_step h hF (slot σ a i) (slot_value hp a ha i) hard
+    have hz : fill a i (fun _ => false) = a := by
+      funext v
+      obtain ⟨j, y⟩ := v
+      by_cases hj : j = i
+      · subst j
+        simp [fill, fresh i (mem_insert_self _ _) y]
+      · simp [fill, hj]
+    have hle : Le a (fill a i b) := by
+      intro v hv
+      obtain ⟨j, y⟩ := v
+      by_cases hj : j = i
+      · subst j
+        rw [fresh i (mem_insert_self _ _) y] at hv
+        cases hv
+      · simpa [fill, hj] using hv
+    have hr : F (σ.apply a) = false := by
+      cases he : F (σ.apply a)
+      · rfl
+      · obtain ⟨j, hj⟩ := (hp a).1 he
+        simp [ha j] at hj
+    rw [slot_apply, slot_apply, hz] at hd
+    rw [card_insert_of_notMem hi]
+    refine .step hr (subst_le σ hle) hd (ih (fill a i b) ?_ ?_)
+    · intro j
+      by_cases hj : j = i
+      · subst j
+        simpa [fill] using hb
+      · simpa [fill, hj] using ha j
+    · intro j hj y
+      have hne : j ≠ i := fun he => hi (he ▸ hj)
+      simpa [fill, hne] using fresh j (mem_insert_of_mem hj) y
+
+/-- With no restrictions on wiring, each independent copy costs one
+strict change on a single chain of rejected inputs. -/
+theorem Packs.path [Fintype I] {l zs : List ((X → Bool) → Bool)} {F : (X → Bool) → Bool}
+    {σ : Subst X (I × Y)} {H : (Y → Bool) → Bool} (hp : Packs F σ H)
+    (h : NSeqZ l zs) (hF : F ∈ l) (h0 : H (fun _ => false) = false)
+    (hard : ¬ HasMonoCircuit H (l.length + zs.length)) :
+    RejectPath zs F (σ.apply (fun _ => false)) (Fintype.card I) :=
+  from_context h hF hp hard univ _ (fun _ => h0) (fun _ _ _ => rfl)
+
+end NotTrace
+
+section PackedPoly
+
+open NotTrace
+
+variable {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+
+/-- Lift a projection on the matrix to the padded input. -/
+def padLift {Y : Type} (m : ℕ) (σ : Subst (Ent p) Y) : Subst (FischIn p m) Y
+  | .inl e => σ e
+  | .inr _ => .inr true
+
+theorem padLift_apply {Y : Type} (m : ℕ) (σ : Subst (Ent p) Y) (a : Y → Bool) :
+    (padLift m σ).apply a = (padSubst p m).apply (σ.apply a) := by
+  funext x
+  cases x <;> rfl
+
+/-- A size bound or a single chain with K strict decreases, even for
+complete NOT dependency graphs. Packing is an explicit hypothesis. -/
+theorem fisch_packed_path {t m K u L : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    (hu : 2 ≤ u) (hL : 2 ≤ L) (huL : u ≤ 2 ^ L)
+    (hq1 : 64 * u ^ 2 * L < q) (hq2 : q ≤ 128 * u ^ 2 * L)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : fischFn p t m ∈ l) (hn : zs.length = m - 1)
+    {σ : Subst (Ent p) (Fin K × Ent q)} (pack : Packs (polyFn p t) σ (polyFn q u)) :
+    8 ^ u ≤ 2 * (l.length + zs.length) ∨
+      (RejectPath zs (fischFn p t m) ((padLift m σ).apply (fun _ => false)) K ∧
+        K ≤ 2 ^ (m - 2)) := by
+  by_cases hc : HasMonoCircuit (polyFn q u) (l.length + zs.length)
+  · exact Or.inl (poly_exp_sharp u L _ hu hL huL hq1 hq2 hc)
+  have hpad := fisch_pad_range hpm h hF hn
+  have hp : Packs (fischFn p t m) (padLift m σ) (polyFn q u) := by
+    intro a
+    rw [padLift_apply, (hpad _).1]
+    exact pack a
+  have hpath := hp.path h hF (polyFn_false u) hc
+  rw [Fintype.card_fin] at hpath
+  refine Or.inr ⟨hpath, ?_⟩
+  apply hpath.budget.trans
+  rw [padLift_apply]
+  exact (hpad _).2
+
+end PackedPoly
+section QuantitativeCuts
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- The positive allowance is small throughout the sharp prime range. -/
+theorem graphError_small {t L s : ℕ} (ht : 2 ≤ t) (hL : 2 ≤ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hs : s ≤ 4 ^ t) :
+    4 * graphError p t s < p ^ t := by
+  have ht2 : t ≤ t ^ 2 := Nat.le_self_pow (by norm_num) t
+  have hscale : 64 * t ^ 2 ≤ 64 * t ^ 2 * L := Nat.le_mul_of_pos_right _ (by omega)
+  have hp : 64 * t < p := by omega
+  have ha : 8 * (s * (2 * (t - 1)) ^ t) < p ^ t := by
+    calc 8 * (s * (2 * (t - 1)) ^ t)
+        ≤ 8 ^ t * (4 ^ t * (2 * (t - 1)) ^ t) :=
+          Nat.mul_le_mul (Nat.le_self_pow (by omega) 8) (Nat.mul_le_mul_right _ hs)
+      _ = (8 * (4 * (2 * (t - 1)))) ^ t := by rw [← mul_pow, ← mul_pow]
+      _ < p ^ t := Nat.pow_lt_pow_left (by omega) (by omega)
+  have hb : 8 * ((t - 1) * p ^ (t - 1)) ≤ p ^ t := by
+    calc 8 * ((t - 1) * p ^ (t - 1)) = (8 * (t - 1)) * p ^ (t - 1) := by ring
+      _ ≤ p * p ^ (t - 1) := Nat.mul_le_mul_right _ (by omega)
+      _ = p ^ t := by rw [← pow_succ', show t - 1 + 1 = t by omega]
+  unfold graphError
+  omega
+
+/-- At M = 8t, dense test errors and accidental polynomial witnesses
+together occupy at most a 2^(1-t) fraction of all labellings. -/
+theorem denseError_scale {t L s : ℕ} (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L) (hs : s ≤ 4 ^ t) :
+    2 ^ t * (denseError p t (8 * t) s + p ^ t * ((8 * t - 1) ^ p * (8 * t) ^ (p ^ 2 - p))) ≤
+      2 * (8 * t) ^ (p ^ 2) := by
+  have htt : t ≤ t ^ 2 := Nat.le_self_pow (by norm_num) t
+  have hscale : 64 * t ^ 2 ≤ 64 * t ^ 2 * L := Nat.le_mul_of_pos_right _ (by omega)
+  have hpp : p ≤ p ^ 2 := Nat.le_self_pow (by norm_num) p
+  have hp : p ≤ 2 ^ (7 + 3 * L) := by
+    have hL2 : L ≤ 2 ^ L := Nat.lt_two_pow_self.le
+    calc p ≤ 128 * t ^ 2 * L := hp2
+      _ ≤ 2 ^ 7 * (2 ^ L) ^ 2 * 2 ^ L :=
+          Nat.mul_le_mul (Nat.mul_le_mul (by norm_num) (Nat.pow_le_pow_left htL 2)) hL2
+      _ = 2 ^ (7 + 3 * L) := by rw [← pow_mul, ← pow_add, ← pow_add]; ring_nf
+  have hpt : 2 ^ t * p ^ t ≤ 2 ^ (t * (3 * L + 8)) := by
+    calc 2 ^ t * p ^ t ≤ 2 ^ t * (2 ^ (7 + 3 * L)) ^ t :=
+          Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hp t)
+      _ = 2 ^ (t * (3 * L + 8)) := by rw [← pow_mul, ← pow_add]; ring_nf
+  have hMj : 8 * t * (t * (3 * L + 8)) ≤ p := by
+    have h1 : 8 * t * (t * (3 * L + 8)) = t ^ 2 * (24 * L + 64) := by ring
+    have h2 : t ^ 2 * (24 * L + 64) ≤ t ^ 2 * (64 * L) := Nat.mul_le_mul_left _ (by omega)
+    have h3 : t ^ 2 * (64 * L) = 64 * t ^ 2 * L := by ring
+    omega
+  have hmiss : 2 ^ t * p ^ t * (8 * t - 1) ^ p ≤ (8 * t) ^ p :=
+    (Nat.mul_le_mul_right _ hpt).trans (pow_pred_le _ _ _ (by omega) hMj)
+  have hsmall : 2 ^ t * (s * (t - 1) ^ t) ≤ (8 * t) ^ t := by
+    calc 2 ^ t * (s * (t - 1) ^ t) ≤ 2 ^ t * (4 ^ t * t ^ t) :=
+          Nat.mul_le_mul_left _ (Nat.mul_le_mul hs (Nat.pow_le_pow_left (by omega) _))
+      _ = (8 * t) ^ t := by rw [← mul_pow, ← mul_pow]; congr 1; ring
+  unfold denseError
+  rw [Nat.mul_add, two_mul]
+  apply Nat.add_le_add
+  · calc
+      _ = (2 ^ t * (s * (t - 1) ^ t)) * (8 * t) ^ (p ^ 2 - t) := by ring
+      _ ≤ (8 * t) ^ t * (8 * t) ^ (p ^ 2 - t) := Nat.mul_le_mul_right _ hsmall
+      _ = _ := by rw [← pow_add, Nat.add_sub_of_le (show t ≤ p ^ 2 by omega)]
+  · calc
+      _ = (2 ^ t * p ^ t * (8 * t - 1) ^ p) * (8 * t) ^ (p ^ 2 - p) := by ring
+      _ ≤ (8 * t) ^ p * (8 * t) ^ (p ^ 2 - p) := Nat.mul_le_mul_right _ hmiss
+      _ = _ := by rw [← pow_add, Nat.add_sub_of_le hpp]
+
+/-- At most a 2^(1-t) fraction of random labellings fail to give both a
+rejection and a strict decrease from the zero matrix. This holds under
+every projection computing the stated copy of POLY. -/
+theorem NSeqZ.poly_rare_stalls {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X (Ent p)) {t L : ℕ}
+    (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hσ : ∀ Y, F (σ.apply Y) = polyFn p t Y) (hs : l.length + zs.length ≤ 4 ^ t) :
+    2 ^ t * (univ.filter fun ψ : Ent p → Fin (8 * t) =>
+      polyFn p t (negT ψ) = true ∨
+      notVal zs (σ.apply (fun _ => false)) ≤ notVal zs (σ.apply (negT ψ))).card ≤
+      2 * (8 * t) ^ (p ^ 2) := by
+  classical
+  have he := graphError_small ht hL hp1 hs
+  obtain ⟨j, hj, _, htail⟩ := h.poly_cut hF σ ht hσ (by omega)
+  have hc := (card_union_le _ _).trans (Nat.add_le_add (htail (8 * t) (by omega))
+    (bad_card (p := p) (M := 8 * t) t))
+  apply le_trans _ (denseError_scale ht hL htL hp1 hp2 hs)
+  apply Nat.mul_le_mul_left
+  apply le_trans _ hc
+  apply card_le_card
+  intro ψ hψ
+  have hor := (mem_filter.1 hψ).2
+  cases hval : polyFn p t (negT ψ)
+  · apply mem_union_left
+    apply mem_filter.2
+    exact ⟨mem_univ _, hval, hj.trans (hor.resolve_left (by simp [hval]))⟩
+  · exact mem_union_right _ (mem_filter.2 ⟨mem_univ _, hval⟩)
+
+end QuantitativeCuts
 
 end MonoCircuit
