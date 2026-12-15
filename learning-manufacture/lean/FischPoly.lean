@@ -1672,6 +1672,114 @@ theorem local_bound {ps : List ℕ} (h : ps ∈ forbidden) (S : Finset ℕ)
   rw [compatible, Bool.or_eq_true]
   exact hp a ha b hb
 
+/-! ### Exhaustion of the ordered triples
+
+Use zero-based indices, oldest first. Pick three different pairs in the
+order in which they occur in the list of all possible pairs. Keep precisely
+the triples in which every vertex is an endpoint. -/
+
+private def withTail {α : Type} : List α → List (α × List α)
+  | [] => []
+  | a :: xs => (a, xs) :: withTail xs
+
+private def visibleMasks (k : ℕ) (es : List (ℕ × ℕ)) : List ℕ :=
+  ((List.range k).map fun j =>
+    es.foldl (fun m e => if e.2 = j then m - 2 ^ (j - 1 - e.1) else m) (2 ^ j - 1)).reverse
+
+/-- Visibility masks on k ordered endpoints with exactly three missing pairs
+and no unused gate. The position of a bit in a prefix counts from its right. -/
+def tripleMasks (k : ℕ) : List (List ℕ) :=
+  let vs := List.range k
+  let pairs := vs.flatMap fun j => (List.range j).map fun i => (i, j)
+  let triples := (withTail pairs).flatMap fun a =>
+    (withTail a.2).flatMap fun b => b.2.map fun c => [a.1, b.1, c]
+  (triples.filter fun es => vs.all fun i => es.any fun e => e.1 == i || e.2 == i).map
+    (visibleMasks k)
+
+/-- All words are in range and every pair in the given order is strictly
+descending and passes the transition test. -/
+def legal (ps : List ℕ) : List ℕ → Bool
+  | [] => true
+  | a :: xs => decide (a < 2 ^ ps.length) &&
+    (xs.all fun b => decide (b < a) && passes ps a b) && legal ps xs
+
+private def examples : List (List ℕ × List ℕ) := [
+  -- 0-1  0-2  0-3
+  ([3,1,0,0], [15,14,13,12,11,3,2,1,0]),
+  -- 0-1  0-2  1-3
+  ([5,1,0,0], [15,14,13,12,10,3,2,1,0]),
+  -- 0-1  0-3  1-2
+  ([3,2,0,0], [15,14,13,12,9,3,2,1,0]),
+  -- 0-1  1-2  1-3
+  ([5,2,0,0], [15,14,13,12,8,3,2,1,0]),
+  -- 0-2  0-3  1-2
+  ([3,0,1,0], [15,14,11,10,9,5,4,1,0]),
+  -- 0-2  1-2  2-3
+  ([6,0,1,0], [15,14,11,10,8,5,4,1,0]),
+  -- 0-3  1-3  2-3
+  ([0,3,1,0], [15,13,11,9,8,6,4,2,0]),
+  -- 0-2  0-3  1-4
+  ([11,3,1,1,0], [31,30,29,28,27,26,25,24,22,9,7,6,5,4,3,2,1,0]),
+  -- 0-2  0-4  1-3
+  ([7,5,1,1,0], [31,30,29,28,27,26,25,24,21,10,7,6,5,4,3,2,1,0]),
+  -- 0-2  1-3  1-4
+  ([11,5,1,1,0], [31,30,29,28,27,26,25,24,20,11,7,6,5,4,3,2,1,0]),
+  -- 0-3  0-4  1-2
+  ([7,3,2,1,0], [31,30,29,28,27,26,25,24,19,12,7,6,5,4,3,2,1,0]),
+  -- 0-3  1-2  1-4
+  ([11,3,2,1,0], [31,30,29,28,27,26,25,24,18,13,7,6,5,4,3,2,1,0]),
+  -- 0-3  1-2  2-4
+  ([13,3,2,1,0], [31,30,29,28,23,22,21,20,18,13,11,10,9,8,3,2,1,0]),
+  -- 0-4  1-2  1-3
+  ([7,5,2,1,0], [31,30,29,28,27,26,25,24,17,14,7,6,5,4,3,2,1,0]),
+  -- 0-4  1-2  2-3
+  ([7,6,2,1,0], [31,30,29,28,23,22,21,20,17,14,11,10,9,8,3,2,1,0]),
+  -- 0-4  1-3  2-3
+  ([7,4,3,1,0], [31,30,27,26,23,22,19,18,17,14,13,12,9,8,5,4,1,0])
+  ]
+
+private def aboveHalf (ps : List ℕ) (xs : List ℕ) : Bool :=
+  decide (2 ^ (ps.length - 1) < xs.length) && legal ps xs
+
+private def classified (ps : List ℕ) : Bool :=
+  forbidden.contains ps || examples.any fun e => e.1 == ps && aboveHalf ps e.2
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+theorem triple_counts :
+    ([3, 4, 5, 6].map fun k =>
+      ((tripleMasks k).length, ((tripleMasks k).filter fun ps => forbidden.contains ps).length)) =
+    [(1, 1), (16, 9), (30, 21), (15, 15)] := by decide +kernel
+
+set_option maxHeartbeats 6000000 in
+set_option maxRecDepth 8192 in
+private theorem classified_all :
+    ([3, 4, 5, 6].flatMap tripleMasks).all classified = true := by decide +kernel
+
+/-- Every enumerated mask has either the verified upper bound or an explicit
+legal sequence longer than half the cube. -/
+theorem triple_cases {k : ℕ} (hk : k ∈ [3, 4, 5, 6]) {ps : List ℕ}
+    (hm : ps ∈ tripleMasks k) :
+    ps ∈ forbidden ∨ ∃ xs, 2 ^ (ps.length - 1) < xs.length ∧ legal ps xs = true := by
+  have hc := List.all_eq_true.1 classified_all ps (List.mem_flatMap.2 ⟨k, hk, hm⟩)
+  simp only [classified, Bool.or_eq_true, List.contains_iff_mem, List.any_eq_true,
+    Bool.and_eq_true, beq_iff_eq, aboveHalf, decide_eq_true_eq] at hc
+  rcases hc with h | ⟨⟨ms, xs⟩, _, he, hl⟩
+  · exact Or.inl h
+  · change ms = ps at he
+    subst ms
+    exact Or.inr ⟨xs, hl⟩
+
+/-- Missing pairs 03, 15, 24. A trace of exactly half the cube is legal
+even with a visible edge between each two consecutive gates. -/
+theorem six_gate_example :
+    [23, 13, 3, 3, 1, 0] ∈ forbidden ∧
+    ∃ xs, xs.length = 32 ∧ legal [23, 13, 3, 3, 1, 0] xs = true := by
+  refine ⟨by decide +kernel,
+    [63,62,61,60,59,58,57,56,53,46,39,38,37,36,27,26,
+     23,22,21,19,18,17,14,13,12,10,9,8,5,4,1,0], rfl, ?_⟩
+  decide +kernel
+
 /-- Partition the NOT outputs into a block of interest and the remaining bits.
 For two comparable inputs agreeing outside the block, every rise in the block
 must have a visible earlier drop. No adjacency of the selected gates is required. -/
