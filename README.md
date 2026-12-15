@@ -2,7 +2,7 @@
 
 [![Lean proofs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml)
 
-**[Research guide](RESEARCH.md)** · [Manuscripts](RESEARCH.md#manuscripts) · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
+**[Research guide](RESEARCH.md)** · [Manuscripts](RESEARCH.md#manuscripts) · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification) · [AI disclosure](#research-roles-and-ai-use)
 
 **How many reads does it take to predict one bit?**
 
@@ -46,7 +46,13 @@ Can a test tell the output of a generator from uniform bits? In both examples, e
 
 For [group products](RESEARCH.md#group-products), we can translate “Could any seed produce this output?” into “Could any training run reach this state?” In [one explicit construction](RESEARCH.md#hidden-inputs) over $A_5$, the output determines a hidden bit exactly. Polynomial-size constant-depth circuits with parity gates predict it with probability at most $1/2+o(1)$.
 
-A companion to [kernel-R](https://github.com/HevisNico/kernel-R) by Nicolas Breuillaud. [AI assistance and credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)
+## Research roles and AI use
+
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation.
+
+Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+Companion to [kernel-R](https://github.com/HevisNico/kernel-R) · [Credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)
 
 [bp-paper]: papers/randomized-boolean-branching-programs/main.pdf
 [bp-sources]: papers/randomized-boolean-branching-programs/README.md
