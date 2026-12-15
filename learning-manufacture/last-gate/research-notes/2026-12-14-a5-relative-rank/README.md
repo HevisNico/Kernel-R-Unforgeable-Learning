@@ -16,6 +16,7 @@ threshold queries and votes of modular gates. Section E summarizes its bounds. S
 Section H uses field inversion on a separate family of designed hosts.
 Section I returns to random hosts and arbitrary balanced partitions of the input.
 Section J treats overlapping blocks, matrix products and repeated reads.
+Section K tests the limits of this method on a replacement label.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -264,6 +265,21 @@ core of higher arity and the circuit decomposition. Here we use
 [the earlier interpolation](mixing.md#interpolation) and a separate
 continuation of the masks for each block to handle repeated reads on triples.
 
+## K. An easy replacement for the erased letter
+
+[An equivariant control](A5_relabelled_completion.md) keeps the true
+visible letters and changes only the target. For every omitted position
+there is a replacement label computable by linear-size logarithmic-depth
+circuits that commutes with every automorphism of $A_5$. Even the joint
+law of the original word and this extra letter passes the block tests
+from J, with adjusted constants. The replacement agrees with the true
+letter with probability $1/60\pm e^{-\Omega(n)}$.
+
+The replacement is a global function. This example shows why block
+correlation and equivariance alone do not prove a circuit lower bound
+for the real completion problem. Section 5 gives the cost in the
+acyclic advice model.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -290,6 +306,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_inverse_restrictions.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_balanced_cuts.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_block_products.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_relabelled_completion.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -338,5 +355,9 @@ all balanced row choices for 32 pairs of planted words.
 [The block checker](check_block_products.py) tests the directed incidence bound
 on 17,115 expanding blocks, 687,120 escape decisions, 559,440 masked row
 comparisons, 1,643 proof descriptions and 31,104 candidate gate records.
+
+[The replacement checker](check_relabelled_completion.py) tests 174,531
+spacing cases, 600 transpose identities, 120 disjoint basis choices,
+11,456 polynomial corners and 4,320 changes of frame.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
