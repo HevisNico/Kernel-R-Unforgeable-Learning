@@ -2,11 +2,27 @@
 
 **Nicolas Breuillaud** · Preprint and calculations · 15 December 2026
 
-[Paper (PDF, 16 pages)](exposure.pdf) · [LaTeX source](exposure.tex) · [Shared layout](../../layout.tex)
+[Paper (PDF, 20 pages)](exposure.pdf) · [LaTeX source](exposure.tex) · [Shared layout](../../layout.tex)
 
-[Table argument](tables.md) · [Output shown first](challenge.md) · [Restrictions and branching programs](restrictions.md) · [Finite checks](check_exposure.py) · [Recorded output](results.txt) · [Literature comparison](prior-work.md)
+[Priority review (PDF, 10 pages)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [Literature comparison](prior-work.md)
 
-Theorem 1 on page 1 states the transcript guarantee. Lemma 5 on page 4 handles the adaptive choice of the remaining coordinates. Pages 5–6 give separate explicit constructions. Theorem 2 concerns the experiment in which the observer sees a candidate output first. Theorems 14 and 16 concern the complexity of the remaining function. The time bound counts all second-stage layers, including idle transitions.
+[Table argument](tables.md) · [Candidate shown first](challenge.md) · [Optimal length](output-length.md) · [Restrictions and branching programs](restrictions.md) · [Original checks](check_exposure.py) · [Output-length checks](check_output.py)
+
+## Optimal length when the candidate is given first
+
+Let $R_\varepsilon(n,k)$ be the largest output length of a deterministic function of $n$ uniform bits for which every observer distinguishing the true output from an independent uniform candidate has advantage at most $\varepsilon$. The observer sees the candidate before reading up to $n-k$ bits adaptively and has unrestricted computation.
+
+**Theorem 13, pp. 10–12.** At fixed $0<\varepsilon<1$ and $k,n-k\to\infty$ the manuscript gives
+
+$$
+R_\varepsilon(n,k)=k-\log_2\log_2 k+O_\varepsilon(1).
+$$
+
+The upper bound on length holds for every function. It uses equal columns in a list of compatible inputs. Random tables give existence. Projected field inversion attains the claimed length in deterministic polynomial time for growing $k\le\frac1{16}\sqrt{n/\lceil\log_2 n\rceil}$.
+
+**Theorem 15, pp. 12–13.** For any growing $k=o(n)$, take $r=k-\lfloor(\log_2\log_2 k)/2\rfloor$. For a single fixed projection of the inverse at each length, the transcript distance tends to zero and the candidate-first advantage tends to one. The [proof and calculations](output-length.md) include [exact checks](check_output.py) and [recorded output](output-results.txt).
+
+Theorem 1 on page 1 states the transcript guarantee. Lemma 5 on page 4 handles adaptive selection. Pages 5–6 give two explicit constructions. Theorem 2 gives further candidate-first tradeoffs. Theorems 17 and 19 concern the remaining computation. The time bound counts all second-stage layers, including idle transitions.
 
 ## Two questions from 2013
 
@@ -27,7 +43,7 @@ Take $k=\lfloor(\log_2\log_2 n)/2\rfloor$. The result gives affirmative answers,
 | 2 | Existence against adaptive reading for some growing $k<\log_2\log_2 n$, linear output and constant error | [The exact tree count](tables.md#2-counting-and-concentration) already proves existence. Both constructions are explicit. |
 | 3 | An explicit function against static reading for some growing $k<\log_2 n$, linear output and constant error | A static observer is a special case. [Interpolation](tables.md#4-exact-tables-by-polynomial-evaluation) and [inversion](tables.md#5-arithmetic-realization) give separate realizations. |
 
-**Scope.** The statistical distance averages over the transcript of a uniform input. Arbitrary assignments of the exposed coordinates can select exceptional faces. The argument leaves the worst-case bit-fixing question, Open Question 1, unresolved. The [literature comparison](prior-work.md) establishes no priority claim.
+**Scope.** The statistical distance averages over the transcript of a uniform input. Arbitrary assignments of the exposed coordinates can select exceptional faces. [Cohen and Shinkar, Theorem 1.3](https://eccc.weizmann.ac.il/report/2014/160/) meet the separate existence requirement of Question 1 in quasipolynomial time. The [priority review](priority.pdf) gives a short static argument using a classical multiplication map and distinguishes the quantitative separation from earlier qualitative results. Historical priority remains unconfirmed.
 
 ## Why the transfer works
 
@@ -48,10 +64,17 @@ For $m=n$ and $S=\log_2 n$ the time estimate remains on the scale of the [arithm
 Compile from this directory in a checkout with TeX Live. The source imports the [shared layout](../../layout.tex). Run the tests with Python 3.10 or later and assertions enabled.
 
 ~~~sh
-pdflatex -interaction=nonstopmode -halt-on-error exposure.tex
-pdflatex -interaction=nonstopmode -halt-on-error exposure.tex
+for document in exposure priority
+do
+  for pass in 1 2 3
+  do
+    pdflatex -interaction=nonstopmode -halt-on-error "$document.tex" || exit 1
+  done
+done
 python3 -B check_exposure.py > observed.txt
 diff -u results.txt observed.txt
+python3 -B check_output.py > observed-output.txt
+diff -u output-results.txt observed-output.txt
 ~~~
 
 The [recorded output](results.txt) includes exact optimization over all 65,536 binary tables on four bits, all 65,536 four-valued tables on three bits, and a comparison of the two orders of exposure. In 11,712 of the latter tables the observer benefits strictly from seeing the candidate first. Exact interpolation checks include all 4,096 origins for each of 12 one-dimensional directions. Matrix checks include all 3,160 pairs at length 80 and 2,048 sampled triples at length 600. These lengths use test dimensions chosen to fit the coefficient budget.

@@ -1,10 +1,18 @@
 # Scope of the literature comparison
 
-**Nicolas Breuillaud** · 15 December 2026 · [Results and checks](README.md) · [Search log](searches.csv)
+**Nicolas Breuillaud** · 15 December 2026 · [Results and checks](README.md) · [Preliminary search log](searches.csv)
+
+[Full review (PDF)](priority.pdf) · [LaTeX source](priority.tex) · [Extended search log](priority-searches.csv) · [Output-length calculation](output-length.md)
+
+## Assessment of the candidate-first result
+
+At fixed error the manuscript gives an optimal length of $k-\log_2\log_2 k+O_\varepsilon(1)$ for growing $k$ and $n-k$. A random function suffices for existence. The explicit projected inverse meets this length for growing $k\le\frac1{16}\sqrt{n/\lceil\log_2 n\rceil}$. The converse applies to any function, including functions with very uneven preimage sizes. The search did not locate an earlier matching converse and construction in this precise experiment.
+
+[Dodis, Sahai and Smith, Section 4.1 and Lemma 5](https://web.cs.ucla.edu/~sahai/work/web/2001%20Publications/Eurocrypt2001.pdf) already separate the two orders of observation. [Reshef's thesis, Lemmas 4.2 and 4.4](https://www.math.harvard.edu/media/reshef.pdf) gives a detailed quantitative treatment. The comparison in Theorem 15 of the manuscript concerns a single projection of inversion at a common output length approaching $k$, with the two advantages tending to zero and one.
 
 ## Questions and definitions
 
-[Yakir Reshef and Salil Vadhan, *On Extractors and Exposure-Resilient Functions for Sublogarithmic Entropy*](https://doi.org/10.1002/rsa.20424), Random Structures & Algorithms 42 (2013), 386–401, is the source of the questions. This comparison uses the [published numbering](https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf). The [preprint](https://arxiv.org/abs/1003.4029) uses different numbers.
+[Yakir Reshef and Salil Vadhan, *On Extractors and Exposure-Resilient Functions for Sublogarithmic Entropy*](https://doi.org/10.1002/rsa.20424), Random Structures & Algorithms 42 (2013), 386–401, is the source of the questions. This comparison uses the [published numbering](https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf). The [preprint](https://arxiv.org/abs/1003.4029) uses the same question numbers.
 
 | Published reference | Relevant distinction |
 | --- | --- |
@@ -12,7 +20,9 @@
 | Theorems 4.6 and 4.7 | The random-function arguments count possible observers. In Theorem 4.7 the entropy condition includes $\log\log n$. The [count here](tables.md#2-counting-and-concentration) uses the number of eligible coordinates at each depth. |
 | Section 5, Question 2 | Existence in the adaptive experiment for a growing $k<\log\log n$, with linear output and fixed error. The count alone gives this conclusion. |
 | Section 5, Question 3 | Explicit construction for the static experiment for a growing $k<\log n$, with linear output and fixed error. The [two realizations](tables.md#4-exact-tables-by-polynomial-evaluation) meet the adaptive requirement as well. |
-| Section 5, Question 1 | An oblivious bit-fixing source permits every fixed string on the exposed coordinates. The exceptional-set step in the present argument averages over that string. |
+| Section 5, Question 1 | [Cohen and Shinkar, Theorem 1.3](https://eccc.weizmann.ac.il/report/2014/160/) handle arbitrary fixed assignments at $k>\log\log n+2\log\log\log n+O_\varepsilon(1)$ in quasipolynomial time. This meets the existence condition of Question 1. |
+
+The [static comparison on page 3](priority.pdf#page=3) derives Question 3 directly from a classical vectorial bent function with uniform nonzero differences. It gives a quantitative example showing why the same proof fails with adaptive reads. [Pudlák and Rödl, Theorem 4.1](https://arxiv.org/abs/1904.07949) reach triply logarithmic entropy with zero-fixing sources. Those sources require every exposed bit to be zero.
 
 ## Other models and ingredients
 
@@ -25,9 +35,11 @@
 
 ## Search coverage and limits
 
-The [log](searches.csv) records 75 web search expressions in 28 groups and three scholarly searches. Search terms included the original title and DOI, static and adaptive exposure, the order in which the challenge is shown, entropy below a logarithm, bit-fixing sources, field inversion, restrictions and branching-program size. Citation-index coverage was incomplete. Terminology differs across extraction, coding and cryptography, and some unpublished results may be absent from the indices.
+The [extended review](priority.pdf) records 288 web expressions, 48 full-text literature expressions and eight academic searches in [a separate log](priority-searches.csv). The eight searches returned 480 records with 432 distinct identifiers. Only selected works received a theorem-level comparison. A complete forward-citation graph was unavailable. The comparisons are provisional.
 
-The review located no earlier explicit construction with the two low-entropy guarantees in the exact experiments of Questions 2 and 3. This finding is provisional. Neither current open status nor historical priority follows from a search. Evaluation of the arguments and verification of antecedents are separate tasks.
+The [preliminary log](searches.csv) records 75 web search expressions in 28 groups and three scholarly searches. Search terms included the original title and DOI, static and adaptive exposure, the order in which the challenge is shown, entropy below a logarithm, bit-fixing sources, field inversion, restrictions and branching-program size. Citation-index coverage was incomplete. Terminology differs across extraction, coding and cryptography, and some unpublished results may be absent from the indices.
+
+No earlier explicit polynomial-time construction for the adaptive transcript experiment throughout the arbitrarily slowly growing regime was located. The multiplication argument for the static question is a deduction from an existing construction. Neither the priority of that deduction nor the current status of an open problem follows from a search.
 
 ## AI disclosure
 

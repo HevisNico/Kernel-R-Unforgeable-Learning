@@ -140,7 +140,7 @@ For both realizations with $K=\lfloor(\log n)/2\rfloor$, the logarithm of the nu
 
 In particular $k=\lfloor(\log\log n)/2\rfloor$ and $r=\lfloor k/2\rfloor$ give a single explicit adaptive family meeting both [Open Questions 2 and 3](https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf#page=13) in their asymptotic ranges. For finite initial lengths one can use one parity bit whenever at least one bit remains hidden, taking $k\ge1$ throughout. Strict upper bounds such as $k<\log\log n$ are interpreted for sufficiently large $n$.
 
-Open Question 1 asks for control for **every** fixed assignment outside the live coordinates. The exceptional prefixes allowed in (1) prevent that inference.
+Open Question 1 asks for control for **every** fixed assignment outside the live coordinates. The exceptional prefixes allowed in (1) prevent that inference. [Cohen and Shinkar, Theorem 1.3](https://eccc.weizmann.ac.il/report/2014/160/) meet this separate existence requirement in quasipolynomial time.
 
 ## AI disclosure
 

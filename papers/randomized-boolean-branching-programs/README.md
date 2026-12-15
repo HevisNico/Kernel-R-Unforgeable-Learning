@@ -22,7 +22,7 @@ The [companion review](priority.tex) compares earlier results by query alphabet,
 
 The [supplement on simultaneous translations](arithmetic/README.md) studies one output bit of field inversion, the power map $x\mapsto x^{31}$ and quadratic residuosity modulo a public prime. The [supplementary PDF](arithmetic/arithmetic.pdf) gives the proofs. The [finite checks](arithmetic/check_arithmetic.py) use the Python standard library. The original paper and priority review retain their original scope.
 
-The 16-page [adaptive exposure paper](arithmetic/exposure/exposure.pdf) and its [proofs and checks](arithmetic/exposure/README.md) give two proposed explicit constructions for Questions 2 and 3 of Reshef and Vadhan and bounds on the remaining computation after an arbitrary adaptive exposure. The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
+The 20-page [adaptive exposure paper](arithmetic/exposure/exposure.pdf) addresses Questions 2 and 3 of Reshef and Vadhan. It also gives an optimal output length up to a fixed additive constant when the candidate is shown first. See the [proofs and checks](arithmetic/exposure/README.md) and [exposure priority review](arithmetic/exposure/priority.pdf). The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
 
 ## Compilation
 

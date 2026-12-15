@@ -27,6 +27,8 @@ The field results hold separately for every prescribed $\ell\ne0$. They give the
 
 The [exposure paper](exposure/exposure.pdf) and [accompanying calculations](exposure/README.md) study an observer that reads all but $k$ bits of a uniform input and keeps the full transcript. Even for growing $k<\log_2\log_2 n$, a fixed projection of the field inverse to $\lfloor k/2\rfloor$ bits has joint statistical distance $O(2^{-k/4})$ from independent uniform output given the transcript. A separate interpolation construction gives exactly uniform translated tables. These arguments address Questions 2 and 3 of Reshef and Vadhan, subject to verification.
 
+When the observer sees a candidate output first, the [output-length argument](exposure/output-length.md) gives $k-\log_2\log_2 k+O_\varepsilon(1)$ at fixed error for $k,n-k\to\infty$. Projected inversion attains this length up to an additive constant in the stated explicit range. The [priority review](exposure/priority.pdf) distinguishes this claim from earlier separations and near-full output results.
+
 The [remaining computation](exposure/restrictions.md) may be chosen after seeing all the revealed bits. The calculations cover circuits, branching-program size and time under a width cap. They include [independent finite tests](exposure/check_exposure.py) and a [literature comparison](exposure/prior-work.md).
 
 ## What changes in the proof

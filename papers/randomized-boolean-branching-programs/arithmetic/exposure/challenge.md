@@ -21,6 +21,8 @@ $$
 
 The expectation in each summand uses uniform $X$ without conditioning on $f(X)=y$. This distinction permits different prefix choices for different symbols.
 
+The [optimal-length argument](output-length.md) gives a converse for every function and matches it by weighted moments. At fixed error the loss is $\log\log k+O_\varepsilon(1)$ when $k,n-k\to\infty$. The bounds below also treat vanishing error.
+
 ## The small range
 
 Take $1\le r\le k\le K=\lfloor(\log n)/2\rfloor$, $M=2^K$, $L=2^{K-k}$, and write
