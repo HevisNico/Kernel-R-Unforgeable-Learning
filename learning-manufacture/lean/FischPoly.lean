@@ -1211,14 +1211,14 @@ private theorem extend {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bo
     Trace zs (insert x S) ∧ (insert x S).card = S.card + 1 := by
   have hn : x ∉ S := fun h => (Nat.lt_irrefl _) (hx x h).2
   refine ⟨⟨?_, ?_⟩, card_insert_of_notMem hn⟩
-  · intro a ha b hb
-    rcases mem_insert.1 ha with rfl | ha <;> rcases mem_insert.1 hb with rfl | hb
+  · intro a hia b hib
+    rcases mem_insert.1 hia with rfl | ha <;> rcases mem_insert.1 hib with rfl | hb
     · exact Or.inl (fun _ h => h)
     · exact Or.inr (hx _ hb).1
     · exact Or.inl (hx _ ha).1
     · exact hs.1 _ ha _ hb
-  · intro a ha b hb he
-    rcases mem_insert.1 ha with rfl | ha <;> rcases mem_insert.1 hb with rfl | hb
+  · intro a hia b hib he
+    rcases mem_insert.1 hia with rfl | ha <;> rcases mem_insert.1 hib with rfl | hb
     · rfl
     · exact False.elim ((hx _ hb).2.ne he)
     · exact False.elim ((hx _ ha).2.ne he.symm)
@@ -1396,8 +1396,8 @@ private theorem check_sound {ps : List ℕ} {limit : ℕ} (c : Cover) (live : Li
     have := ok.2 g hg a hag b hbg
     simpa [hp a ha b hb] using this
   | split v yes no ihy ihn =>
-    rw [check] at ok
-    obtain ⟨hy, hn⟩ := Bool.and_eq_true.1 ok
+    rw [check, Bool.and_eq_true] at ok
+    obtain ⟨hy, hn⟩ := ok
     by_cases hv : v ∈ S
     · exact ihy _ hy (fun a ha => List.mem_filter.2 ⟨hl a ha, hp v hv a ha⟩)
     · apply ihn _ hn
@@ -1667,8 +1667,10 @@ theorem local_bound {ps : List ℕ} (h : ps ∈ forbidden) (S : Finset ℕ)
   subst ms
   have hc := List.all_eq_true.1 certificates_ok _ hm
   change check ps (2 ^ (ps.length - 1)) c (List.range (2 ^ ps.length)) = true at hc
-  exact check_sound c _ hc S (fun a ha => List.mem_range.2 (hr a ha))
-    (fun a ha b hb => Bool.or_eq_true.2 (hp a ha b hb))
+  refine check_sound c _ hc S (fun a ha => List.mem_range.2 (hr a ha)) ?_
+  intro a ha b hb
+  rw [Bool.or_eq_true]
+  exact hp a ha b hb
 
 /-- Partition the NOT outputs into a block of interest and the remaining bits.
 For two comparable inputs agreeing outside the block, every rise in the block
