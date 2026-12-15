@@ -14,7 +14,19 @@
 
 [Range avoidance, 4 pages (PDF)](avoidance.pdf) · [LaTeX source](avoidance.tex) · [Finite checks](check_avoidance.py) · [Recorded output](avoidance-results.txt)
 
+[Linear length, 6 pages (PDF)](linear.pdf) · [LaTeX source](linear.tex) · [Finite checks](check_linear.py) · [Recorded output](linear-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Linear length for the unrestricted parameter search
+
+**Theorem K, [linear length](linear.pdf).** A single circuit with $\Theta_\varepsilon(n)$ output bits suffices for all sufficiently large $k\le n$. Every word outside its image gives public parameters attaining loss $\log\log k+O_\varepsilon(1)$ against unrestricted adaptive observers. For $k\ge\delta n$ with fixed $\delta>0$ the difference between the output and input lengths of the circuit is linear. The full range has the saving on page 1. The parameters are shared across $k$. The functions can depend on $k$ and need not be balanced.
+
+The problem of finding a missing word in deterministic polynomial time remains open here. A direct selection algorithm uses polynomial space, linear parameter storage and time $O(2^{(2+\zeta)n})$ for each fixed $\zeta>0$. Evaluation after setup takes polynomial time.
+
+- **Rank walks, pp. 2–3.** Move the short seeds of Theorem B to separate walks. The tests at one step can depend on all earlier walks. The first tests need only a free set and a target header. Their shorter descriptions allow the later walks to be shorter when there are many levels.
+- **The last bits, pp. 4–5.** Only logarithmically many output bits remain. Polynomial evaluation followed by a random affine function supplies the last bits. Capping the targets prevents large groups from compensating for missing mass elsewhere.
+- **Decoding, p. 6.** A dynamic program counts flagged continuations of any partial walk word. Since each graph has polynomially many vertices, this gives a polynomial-time decoder by lexicographic rank. One flagged walk suffices to shorten the entire table.
 
 ## Optimal length with a bound on the number of read sets
 
@@ -104,7 +116,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All six scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All seven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -115,6 +127,7 @@ python3 -B check_origins.py | diff -u origins-results.txt -
 python3 -B check_setup.py | diff -u setup-results.txt -
 python3 -B check_choices.py | diff -u choices-results.txt -
 python3 -B check_avoidance.py | diff -u avoidance-results.txt -
+python3 -B check_linear.py | diff -u linear-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -123,10 +136,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error setup.tex
   pdflatex -interaction=nonstopmode -halt-on-error choices.tex
   pdflatex -interaction=nonstopmode -halt-on-error avoidance.tex
+  pdflatex -interaction=nonstopmode -halt-on-error linear.tex
 done
 ~~~
 
-All six notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All seven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -135,6 +149,8 @@ The successive projection tests check 75 parameter choices including the largest
 The setup checks compare affine counts, conditional first and second moments, and kernel sizes with exhaustive completion in 168 examples over $\mathbb F_4$. They verify all six field choices of a small weighted example and compare the walk dynamic program with enumeration at all 15 visited prefixes.
 
 The read-set checks compare 6,480 trees against an independent recursion. They check the entropy cutoff, repeated tags, bin counts, support sizes and 84 coefficient budgets. The range-avoidance checks compare all 8,189 prefixes of three small parameter spaces with enumeration, then verify 540 code round trips and 25 subset budgets.
+
+The linear-length checks compare 131,068 prefix counts and 1,672 decoded words with enumeration for four walks, including an empty flagged set. They also check 120 input pairs, 12,288 affine counts, 24 moments, 115,600 capped targets and 30 length budgets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
