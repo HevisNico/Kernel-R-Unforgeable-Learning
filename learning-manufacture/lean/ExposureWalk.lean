@@ -175,7 +175,7 @@ variable {eta M v p : ℝ} {j : ℕ}
 /-- At least 48 free labels per clean interval and up to three
 quarters of the hit budget spent on other observations. -/
 theorem prefix_tail (h : Run (eta / 32) (1/16) 3 n s e) (heta : 0 ≤ eta)
-    (hv : 0 ≤ v) (hn : (n : ℝ) * eta ≤ M) (hM : 16 * v ≤ M)
+    (hn : (n : ℝ) * eta ≤ M) (hM : 16 * v ≤ M)
     (hj : M / 4 ≤ j) (hm : p * (1 + (3 : ℝ)) ^ j ≤ s n) :
     p * exp ((33/8 * v) * log 2) ≤ 1 := by
   refine h.tail (by norm_num) (by norm_num) (eta/128) (15/128 * eta)
@@ -183,7 +183,8 @@ theorem prefix_tail (h : Run (eta / 32) (1/16) 3 n s e) (heta : 0 ≤ eta)
   apply cost_bound (c := 15/128) (d := 2) (by norm_num) heta hn
   · rw [show (1 : ℝ) + 3 = 2 ^ 2 by norm_num, log_pow]
     norm_num
-  · linarith
+  · have hpos : 0 ≤ M := (by positivity : 0 ≤ (n : ℝ) * eta).trans hn
+    linarith only [hpos, hM, hj]
 
 /-- Five free labels per clean interval. The fixed start and other
 unclean records may together spend up to one fortieth of the budget. -/
@@ -204,13 +205,14 @@ theorem thin_tail (h : Run (eta / 32) (3/4) (1/4) n s e) (heta : 0 ≤ eta)
 /-- The first partition test has much smaller density. This pays for
 a prescribed fraction 1 - 2^(-60) of its hit budget. -/
 theorem partition_tail (h : Run (eta / 2^61) (1/16) 1 n s e) (heta : 0 ≤ eta)
-    (hv : 0 ≤ v) (hn : (n : ℝ) * eta ≤ M) (hM : 2^66 * v ≤ M)
+    (hn : (n : ℝ) * eta ≤ M) (hM : 2^66 * v ≤ M)
     (hj : M / 2^60 ≤ j) (hm : p * (1 + (1 : ℝ)) ^ j ≤ s n) :
     p * exp ((33/8 * v) * log 2) ≤ 1 := by
   refine h.tail (by norm_num) (by norm_num) (eta / 2^61 / 14) (15/(14*2^61) * eta)
     (by positivity) (by positivity) (by linarith) (by linarith) _ _ _ hm ?_
   apply cost_bound (c := 15/(14*2^61)) (d := 1) (by norm_num) heta hn
   · norm_num
-  · linarith
+  · have hpos : 0 ≤ M := (by positivity : 0 ≤ (n : ℝ) * eta).trans hn
+    linarith only [hpos, hM, hj]
 
 end ExposureWalk
