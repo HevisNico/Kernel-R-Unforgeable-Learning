@@ -16,7 +16,7 @@
 \fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
 \fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 15 December 2026}
 \fancyfoot[L]{\sffamily\footnotesize\color{gray}Theorem K \quad / \quad First missing words}
-\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 13}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 14}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
 \setlength{\emergencystretch}{2em}
@@ -69,7 +69,7 @@ where \(a_1\) is the initial vertex length. In particular
 \krbold{Theorem 3.} For the task of finding \emph{any} missing word, a second reduction needs at most \(A/64\) output bits. Both reductions retain the original difference between output and input lengths.
 
 \krsub{Scope}
-These results concern the test schedule in PR~100, subject to its stated hypotheses. They leave deterministic polynomial-time selection open. Pages 11--12 explain the conditional implication for \(P\) versus \(NP\) and how a change to the decoder's unused descriptions can change the difficulty of the minimum.
+These results concern the test schedule in PR~100, subject to its stated hypotheses. They leave deterministic polynomial-time selection open. Pages 11--12 discuss \(P\) versus \(NP\) and the decoder's unused codes. Page 13 assumes Theorem M as well. A different search can then meet the exposure goal entirely inside \(\img G_n\).
 
 \ptitle{02 \quad / \quad THE CIRCUIT}{Fix the image and the word order}
 Let a table be the concatenation of the rank walks in step order, followed by the final hash walk. Each walk starts with its vertex, then its four-bit labels in chronological order. Within a label use the low bit first as in \href{\Kref/check_linear.py}{the finite decoder}. Take the origin as the all-zero vertex. Use the label permutations of \href{\Kref/check_walk.py}{the walk code}. In particular, label zero fixes the origin. Compare the resulting bit strings from left to right with \(0<1\).
@@ -138,7 +138,7 @@ Use \(\rho^{48}<1/16\) and \(\rho^5<3/4\). Fixed moves before the first clean re
 \begin{tabular}{lrrrrrrr}
 Case & \(g\)&\(q/\eta\)&\(\theta\)&\(z\)&\(c/q\)&\(a/q\)& Required \(j\)\\ \hline
 Prefix &48& \(1/32\)&\(1/16\)&3&\(1/4\)&\(15/4\)&\(\ge M/4\)\\
-Five labels &5& \(1/32\)&\(3/4\)&\(1/4\)&3&1&\(\ge M-1\)\\
+Five labels &5& \(1/32\)&\(3/4\)&\(1/4\)&3&1&\(\ge39M/40\)\\
 Partition &48& \(2^{-61}\)&\(1/16\)&1&\(1/14\)&\(15/14\)&\(\ge M/2^{60}\)
 \end{tabular}
 \end{center}
@@ -151,7 +151,7 @@ Indeed Markov's inequality gives \(V(1+a)^h/(1+z)^j\). Using \(\ln 2>2/3\), it s
  j\log(1+z)-\tfrac32(a/\eta)M\ge33v/8 .
 \]
 In the first row the left side is at least \((1/2-45/256)M\).
-In the second, \((5/4)^{16}>2^5\) gives at least \(5(M-1)/16-3M/64\).
+In the second, \((5/4)^{16}>2^5\) gives at least \((5/16)(39/40)M-3M/64=33M/128\).
 In the third it is at least \((2-45/28)M/2^{61}\).
 Each meets the claim. Summing over the headers of page 3 and the polynomially many lengths and steps costs at most \(2^{-b/8+O_\eps(\log n)}\) in total failure probability.
 
@@ -213,7 +213,7 @@ Suppose the first missing word violates one of these zero prefixes. Keep the pre
 The final walk alone removes \(\Omega_\eps(n)\) bits since \(N\ge16n/\alpha\). Inserting fixed bits preserves lexicographic order, so the shorter decoder of page 9 gives Theorem 2.
 
 \krsub{An alternative for finding any missing word}
-Independently of the preceding reduction, fix every initial vertex. In every interval leave any five labels free and set all others to fixed values. The choices can vary by interval. Only the initial record of any test is unclean. The five-label row on page 5 applies. Since \(R\ge320\), the number of remaining bits \(A'\) is at most \(5A/320=A/64\).
+Independently of the preceding reduction, fix every initial vertex. In every interval leave any five labels free and set all others to fixed values. The choices can vary by interval. Only the initial record is unclean, so \(j\ge M-1\ge39M/40\) since \(M\ge128\). The five-label row on page 5 applies. Since \(R\ge320\), the number of remaining bits \(A'\) is at most \(5A/320=A/64\).
 
 \boxnote{These two restrictions serve different purposes. The second can fix positions where the first missing word has ones. Any missing word of its shorter decoder still lifts to a missing word of K. We make no claim that the two deletions can be combined.}
 
@@ -295,27 +295,47 @@ Use any excess bits as padding. For each \(u\) with a counterexample, the branch
 
 For a quantified Boolean instance choose \(n\) polynomial in its size so \(p,q\le b\), using page 7. The displayed bit therefore encodes a two-block quantified decision problem in this varying-instance family. This gives no hardness result for the fixed unary family in Theorem 1. Every missing word of the modified decoder is still valid for the original search.
 
-\ptitle{13 \quad / \quad REPRODUCIBILITY}{What to verify}
+\ptitle{13 \quad / \quad A DIFFERENT SEARCH}{When every lifted table is in the image}
+A later revision of PR~100 proposes \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/008ee97b820757c3cc9b8987a44eef8f90371244/papers/randomized-boolean-branching-programs/candidate-first/slots.tex\#L28-L45}{Theorem M}. Its first case supplies the same output guarantee without public parameters for all sufficiently large \(k\le c_\eps n\), with unrestricted adaptive reads. The result here assumes this case in addition to K.
+
+\boxnote{\krbold{Theorem 4.} There is a polynomial-time constructible circuit with at most \(A/64\) output bits and a linear difference between output and input lengths. Every missing word gives parameters attaining the target on page 2 over the full range. Yet \emph{every} word in its output space, missing or otherwise, lifts to a table in \(\img G_n\).}
+
+\krsub{Change the tests, keep the table coordinates}
+Fix a dyadic \(0<\delta<\min(c_\eps,1/2)\). Use M for \(k<\delta n\) and K otherwise. Keep all original walks and omit the tests with \(k<\delta n\), as allowed on \href{\Kref/linear.tex\#L248-L251}{K, page 6}. For retained tests \(v\ge\delta n\). Put \(b'=\lfloor\delta n\rfloor\). The decoder on the original table with these tests has saving \(b'\). Its first missing word has at least \(b'-1\) leading zeros by counting. This exceeds the full decoder's upper bound \(u=o(n)\) on page 7 for large \(n\).
+
+\krsub{Force a discarded flag while reducing the search}
+Set every initial vertex to zero. Set all labels in the first \(t=\lfloor b'/4\rfloor\) intervals of the first walk to zero. In every remaining interval of every walk leave five labels free and set the others to zero. There are enough intervals since a retained middle length has \(P_k\ge16\delta n\). For any retained test the number of unclean records is at most
+\[
+           1+t\le1+v/4\le 2v/5\le M/40.
+\]
+Thus \(j\ge39M/40\). The five-label estimate on page 5 applies. Recompile as on page 9 with \(b'\) in place of \(b\). The last walk still contributes \(20(N-1)>b'\) free bits. Missing words avoid all retained flags.
+
+For the original tests the stationary prefix has \(1+t\ge T\) records eventually, since \(T=o(n)\) by page 7. It forces the discarded partition flag of page 6 on every lift. This separates the two sets of solutions in the same coordinates.
+
+\krsub{Consequence for the contrapositive}
+The new search still needs a selector. A proof that no uniform construction meets the exposure target would have to rule out this route too. Hardness of computing \(\canonical\) alone would imply \(P\ne NP\) by page 11, but the new reduction never asks for a table outside the old image.
+
+\ptitle{14 \quad / \quad REPRODUCIBILITY}{What to verify}
 \raggedright
 \krsub{Formal part}
 The module \texttt{ExposureWalk.lean} in \texttt{learning-manufacture/lean}
 separates the real inner product argument from the numerical bounds.
 Theorem \texttt{spectral\_step} derives the two recurrences on page 4 from a unit vector, a hit operator and the mean and contraction assumptions. Theorem \texttt{Run.moment} iterates the invariant. Theorems \texttt{prefix\_tail}, \texttt{thin\_tail} and \texttt{partition\_tail} give the three exponents on page 5 under the scalar run and Markov hypotheses, before charging \(V\).
 
-Applying the operator argument to walks, the eigenvalue estimate, the construction and count of tests, uniform decoding, the asymptotic claims and the reductions on pages 6--12 remain paper arguments. In particular this module does not formalize K.
+Applying the operator argument to walks, the eigenvalue estimate, the construction and count of tests, uniform decoding, the asymptotic claims and the reductions on pages 6--13 remain paper arguments. In particular this module does not formalize K.
 
 \krsub{Independent checks}
 Run \texttt{python3 -B check\_first\_word.py} with Python 3.10 or later and assertions enabled. The script uses the standard library. See \texttt{results.txt} for the expected output.
 \begin{itemize}
 \setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
 \item Rational inequalities check all three choices of constants. Path counts test the moments on twelve lazy Margulis walks with fixed and free moves.
-\item A toy decoder with two dependent walks enumerates 139,264 codes for 64 pairs of full and shortened images. It compares their exact minima.
+\item A toy decoder with two dependent walks enumerates 139,264 codes for 64 pairs of full and shortened images. It compares their exact minima. Dropping one test puts all 945 escapes of the restricted examples inside the old images.
 \item The averaging inequality is checked on 20,480 small partition examples. The reserved branch is tested on all 65,536 relations on two plus two bits.
 \end{itemize}
 The examples test the mechanisms outside the asymptotic schedule.
 
 \krsub{Sources and review priorities}
-The base documents are frozen at \href{\Kref/README.md}{PR~100, commit \texttt{2c2cdef}}. Read \href{\Kref/linear.tex}{the linear-length note} for the walk schedule and decoder, \href{\Kref/main.tex}{the rank note} for the partition parameters, and \href{\Kref/walk.tex}{the walk note} for the graph. The spectral input is \href{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}{Construction 7.1 and Theorem 7.2} in the expander notes. The original length question is \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94}{PR~94, Theorem 13}.
+The base documents for pages 1--12 are frozen at \href{\Kref/README.md}{PR~100, commit \texttt{2c2cdef}}. Read \href{\Kref/linear.tex}{the linear-length note} for the walk schedule and decoder, \href{\Kref/main.tex}{the rank note} for the partition parameters, and \href{\Kref/walk.tex}{the walk note} for the graph. The spectral input is \href{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}{Construction 7.1 and Theorem 7.2} in the expander notes. The original length question is \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94}{PR~94, Theorem 13}.
 
 The decisive checks are the ordering of the tests, the treatment of fixed labels before the first clean record and the saving after the header is restored. The unresolved algorithmic question concerns the remaining free labels.
 \end{document}

@@ -32,7 +32,10 @@ def constants():
         assert z*(q+c) == a
     target = F(33, 8)
     assert 16*(F(2, 4) - F(3, 2)*F(15, 128)) > target
-    assert 16*(F(5, 16) - F(3, 2)*F(1, 32)) - F(5, 16*8) > target
+    assert 16*(F(5, 16)*F(39, 40) - F(3, 2)*F(1, 32)) == target
+    # At v >= 8, the forced start and floor(v/4) stationary intervals
+    # together fit the unclean-record budget M/40.
+    assert F(1, 8) + F(1, 4) <= F(16, 40)
     assert 2**66 * (F(1, 2**60) - F(3, 2)*F(15, 14*2**61)) > target
     print("All rational margins passed.")
 
@@ -57,7 +60,7 @@ def moments():
         trans = [[neighbour(i, a, side) for i in range(size)] for a in range(16)]
         assert all(sorted(t) == list(range(size)) for t in trans)
         assert trans[0][0] == 0
-        # The two tilted moments start at the uniform law. We track each
+        # The tilted moments start at the uniform law. We track each
         # hit count as well, so all thresholds can be checked afterwards.
         for free, theta, z, scale in (
             (5, F(3, 4), F(1, 4), F(1)),
@@ -114,7 +117,7 @@ def check_decoder():
     bad = {t: [w for w in range(64) if vertices[w] == t] for t in templates}
     assert max(map(len, bad.values())) == 4
     first = (0, 0, 0)
-    cases = codes = 0
+    cases = codes = lifts = escapes = 0
     for offset in range(64):
         def second(x):
             return templates[(offset + 7*vertices[x][2] + x) % 64]
@@ -149,8 +152,22 @@ def check_decoder():
                                  if pair not in image)
             minima.append((x, y))
         assert minima[0] == minima[1]
+        # Drop the first test, pin its entire walk to zero and keep
+        # the initial vertex of the second walk fixed. Rank the second
+        # test's completions in two bits, defaulting to zero.
+        bad_y = [v for v in bad[second(0)] if v < 16]
+        assert len(bad_y) <= 4
+        restricted = {bad_y[i] if i < len(bad_y) else 0 for i in range(4)}
+        assert len(restricted) < 16
+        for y in range(16):
+            assert (0, y) in image  # The width-four full decoder above.
+            if y not in restricted:
+                assert vertices[y] != second(0)
+                escapes += 1
+            lifts += 1
         cases += 1
     print(f"Dependent walks: {cases} exact minima, {codes:,} descriptions.")
+    print(f"Discarded test: {lifts:,} lifts in the original image, {escapes:,} restricted escapes.")
 
 
 def check_faces():
@@ -161,7 +178,7 @@ def check_faces():
     n, k = 6, 3
     faces = [x for x in range(1 << n) if x.bit_count() == k]
     # For k=3 and B=2 the permitted counts are 1 and 2.
-    assert 1 < k**5 // 4 < 2**10  # ceiling of sqrt(k)*2^(-1/5) is two here
+    assert 4 < k**5 < 4*2**10  # ceiling of sqrt(k)*2^(-1/5) is two here
     tail = F(comb(n//2, 3), comb(n, k))
     misses = []
     for part in range(1 << n):

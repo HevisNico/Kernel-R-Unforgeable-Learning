@@ -16,6 +16,7 @@ of the decoder or the exposure theorem.
 namespace ExposureWalk
 
 open Real
+open scoped InnerProductSpace
 
 /-- Scalar inequalities for the mean and scaled residual norm. -/
 structure Step (q theta z s e t f : ℝ) : Prop where
@@ -179,19 +180,20 @@ theorem prefix_tail (h : Run (eta / 32) (1/16) 3 n s e) (heta : 0 ≤ eta)
     p * exp ((33/8 * v) * log 2) ≤ 1 := by
   refine h.tail (by norm_num) (by norm_num) (eta/128) (15/128 * eta)
     (by positivity) (by positivity) (by linarith) (by linarith) _ _ _ hm ?_
-  apply cost_bound (d := 2) (by norm_num) heta hn
+  apply cost_bound (c := 15/128) (d := 2) (by norm_num) heta hn
   · rw [show (1 : ℝ) + 3 = 2 ^ 2 by norm_num, log_pow]
     norm_num
   · linarith
 
-/-- Only five free labels per transition. The start can be fixed. -/
+/-- Five free labels per clean interval. The fixed start and other
+unclean records may together spend up to one fortieth of the budget. -/
 theorem thin_tail (h : Run (eta / 32) (3/4) (1/4) n s e) (heta : 0 ≤ eta)
-    (hv : 8 ≤ v) (hn : (n : ℝ) * eta ≤ M) (hM : 16 * v ≤ M)
-    (hj : M - 1 ≤ j) (hm : p * (1 + (1/4 : ℝ)) ^ j ≤ s n) :
+    (hn : (n : ℝ) * eta ≤ M) (hM : 16 * v ≤ M)
+    (hj : 39 / 40 * M ≤ j) (hm : p * (1 + (1/4 : ℝ)) ^ j ≤ s n) :
     p * exp ((33/8 * v) * log 2) ≤ 1 := by
   refine h.tail (by norm_num) (by norm_num) (3*eta/32) (1/32 * eta)
     (by positivity) (by positivity) (by linarith) (by linarith) _ _ _ hm ?_
-  apply cost_bound (d := 5/16) (by norm_num) heta hn
+  apply cost_bound (c := 1/32) (d := 5/16) (by norm_num) heta hn
   · have hb := Real.log_le_log (by norm_num : (0 : ℝ) < 2 ^ 5)
       (by norm_num : (2 : ℝ) ^ 5 ≤ (1 + 1/4) ^ 16)
     rw [log_pow, log_pow] at hb
@@ -207,7 +209,7 @@ theorem partition_tail (h : Run (eta / 2^61) (1/16) 1 n s e) (heta : 0 ≤ eta)
     p * exp ((33/8 * v) * log 2) ≤ 1 := by
   refine h.tail (by norm_num) (by norm_num) (eta / 2^61 / 14) (15/(14*2^61) * eta)
     (by positivity) (by positivity) (by linarith) (by linarith) _ _ _ hm ?_
-  apply cost_bound (d := 1) (by norm_num) heta hn
+  apply cost_bound (c := 15/(14*2^61)) (d := 1) (by norm_num) heta hn
   · norm_num
   · linarith
 
