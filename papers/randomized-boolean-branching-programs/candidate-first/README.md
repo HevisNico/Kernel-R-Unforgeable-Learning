@@ -1,14 +1,26 @@
-# Shorter seeds for candidate-first exposure
+# Candidate-first adaptive exposure
 
 **Nicolas Breuillaud** · 15 December 2026
 
-[Research note, 9 pages (PDF)](main.pdf) · [LaTeX source](main.tex) · [Finite checks](check_rank.py) · [Recorded output](results.txt)
+[Rank bounds, 9 pages (PDF)](main.pdf) · [LaTeX source](main.tex) · [Finite checks](check_rank.py) · [Recorded output](results.txt)
+
+[Expander walk, 8 pages (PDF)](walk.pdf) · [LaTeX source](walk.tex) · [Finite checks](check_walk.py) · [Recorded output](walk-results.txt)
 
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
-## Results
+## Optimal loss for a linear number of reads
 
-The note proposes two uniform deterministic polynomial-time constructions. Both compute their seeds from the input. The first targets small error. The second uses a prefix of the output to reduce the loss at fixed error.
+The [walk note](walk.pdf) reaches the loss $\log\log k+O_\varepsilon(1)$ from [Theorem 13 of PR 94][exposure] in two different settings. The observer sees the whole candidate and knows the construction before choosing a tree.
+
+- **Theorem D, pp. 1–5.** For fixed $0<\varepsilon<1$ and sufficiently large $n$, there is a uniform deterministic polynomial-time construction for $1\le d=n-k\le c_\varepsilon n$. It is balanced and has advantage at most $\varepsilon$. This covers $d=o(n)$ and a small positive fraction of reads. For instance, the sufficient cutoff for $\varepsilon=1/8$ is $2^{-28}n$. At $d=0$ a coordinate projection works directly.
+- **Proposition E, pp. 6–7.** A single public string of $O_\varepsilon(n)$ bits suffices for every sufficiently large $k\le n$ simultaneously. A uniform choice succeeds with probability at least $1-2^{-10n}$. The observer may use this string. The middle range uses different output lengths of one permutation. Choosing a working string deterministically in uniform polynomial time remains open.
+- **Conditional result, p. 8.** Equation (4) gives a sufficient linear sampling property for the small-$k$ range $k\le cn$ for some $c>0$. This is a hypothesis. The walk in Theorem D has nonlinear vertex maps.
+
+In Theorem D, a part of the candidate supplies the walk. Its bits also affect a translation of the input. The proof first considers every restriction of that translation to the coordinates touched by a test. It bounds the number of deficient groups for all such tests before inserting the actual translation. In Proposition E, a nonlinear mask distributes every coordinate face nearly evenly among groups. The proof then takes a union bound over candidates and lengths as well.
+
+## Rank bounds
+
+The [rank note](main.pdf) proposes two uniform deterministic polynomial-time constructions. Both compute their seeds from the input. The first targets small error. The second uses a prefix of the output to reduce the loss at fixed error.
 
 | Result | Parameters | Advantage at most | Output loss |
 | --- | --- | --- | --- |
@@ -18,11 +30,11 @@ The note proposes two uniform deterministic polynomial-time constructions. Both 
 
 For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixed error. For error $k^{-c}$ with fixed $c>0$, taking $u=\lceil c\log k\rceil$ in Theorem A gives loss $O_c(\log^2 k)$. The constants in Theorem B can be very large. Its final graph search has constant size only after the error is fixed.
 
-**Open question.** Can a uniform polynomial-time family achieve loss $\log\log k+O_\varepsilon(1)$ for every growing $k$ with $n-k\to\infty$? [Theorem 13 of the exposure paper][exposure] gives this loss without a computation bound on the construction and achieves it explicitly for $k\le\frac{1}{16}\sqrt{n/\lceil\log n\rceil}$. The present note leaves the explicit optimum open in the middle of the range.
+**Open question.** Can a uniform polynomial-time family achieve loss $\log\log k+O_\varepsilon(1)$ for every growing $k$ with $n-k\to\infty$? [Theorem 13 of the exposure paper][exposure] gives this loss without a computation bound on the construction and achieves it explicitly for $k\le\frac{1}{16}\sqrt{n/\lceil\log n\rceil}$. These notes leave the explicit optimum open in the middle of the range.
 
 **Proposition C, p. 9.** At $k=\lfloor n/2\rfloor$ and loss $O(\log n)$, if each fibre is a union of $o(\log^2 k)$ affine spaces, an adaptive observer has advantage tending to one. The observer tests short parities forced by the pieces that remain compatible with its answers. The proposition only constrains families with such covers.
 
-## Points to check in the proofs
+## Points to check in the rank proofs
 
 1. **One-sided estimate, p. 1.** The exceptional fraction is measured under a uniform candidate. Every other candidate must pass the lower bound on every coordinate face. Summing over the accepting leaves, then repeating for rejection, allows the tree to depend on the candidate.
 2. **Rank and conditioning, pp. 2–3.** A first linear condenser preserves the input direction. A second one preserves the orthogonal complement of its image. The kernel of the second supplies independent rows on the first image. After fixing the linear syndrome, the remaining direction is the same for every supported syndrome value.
@@ -31,6 +43,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Expander graphs lecture notes, Construction 7.1 and Theorem 7.2](https://www.boazbarak.org/expandercourse/allnotes.pdf#page=43) for the Margulis graph in Theorem D and Proposition E.
 - [Exposure paper, Theorem 13 and equation (21)][exposure], pinned to the revision of [PR 94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) used for the small-$k$ case.
 - [Cheraghchi and Indyk, Corollary 38](https://arxiv.org/pdf/1504.07648#page=35) and [ECCC TR21-075, Lemma 4.7](https://eccc.weizmann.ac.il/report/2021/075/download/#page=17) for the binary linear lossless condenser.
 - [Rao, Theorem 2.14](https://www.ias.edu/sites/default/files/math/csdm/08-09/arao_extractors_for_low_weight_affine_sources.pdf) for Bourgain's affine extractor.
@@ -39,18 +52,24 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. The script uses the standard library. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. Both scripts use the standard library. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
 cd papers/randomized-boolean-branching-programs/candidate-first
 python3 -B check_rank.py | diff -u results.txt -
+python3 -B check_walk.py | diff -u walk-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
+  pdflatex -interaction=nonstopmode -halt-on-error walk.tex
 done
 ~~~
 
-The source uses the existing [shared layout](../layout.tex). The tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities. The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
+Both notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+
+The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument.
+
+The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
 [exposure]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex#L359-L444

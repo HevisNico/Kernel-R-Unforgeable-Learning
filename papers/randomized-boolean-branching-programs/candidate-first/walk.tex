@@ -1,0 +1,372 @@
+\input{../layout}
+\hypersetup{pdftitle={Optimal candidate-first exposure for a linear number of reads},
+ pdfsubject={Balanced functions, affine permutations and an expander walk}}
+\renewcommand{\running}{Candidate-first exposure by an expander walk}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\rankurl}{\Repo/blob/cf85e2ae89dbecab3434f7d42f53150836a15b0d/papers/randomized-boolean-branching-programs/candidate-first/main.pdf}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\rao}{https://www.ias.edu/sites/default/files/math/csdm/08-09/arao_extractors_for_low_weight_affine_sources.pdf}
+\newcommand{\mgg}{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and setting}{results}
+\mast{Pseudorandomness and complexity}{Optimal candidate-first exposure\\for a linear number of reads}
+\noindent\textbf{Abstract.} We construct balanced functions with optimal output length up to an
+additive constant when an observer sees a candidate before reading a sufficiently small fixed
+fraction of the input. Part of the candidate specifies a walk on an expander. A separate
+construction with a public random string works for all sufficiently large output parameters.
+\ruleend
+
+\sub{Model and result}
+An observer receives either $f(X)$ for uniform $X\in\bits^n$ or an independent uniform
+$m$-bit word. After seeing this candidate, it may read $d=n-k$ coordinates of $X$ adaptively.
+It knows $f$ and has unlimited computation. Write $\adv_k(f)$ for the largest absolute
+difference of acceptance probabilities. All logarithms are binary.
+\boxnote{\textbf{Theorem D.} Fix $0<\eps<1$ and a dyadic $\eps/8<\eta\le\eps/4$. There is an
+explicit constant $c_\eps>0$ such that for every sufficiently large $n$ and $1\le d\le c_\eps n$,
+a uniform deterministic polynomial-time family of balanced functions satisfies
+\[
+  \adv_k(f)\le\eps,\quad m=k-\ell,\quad
+  \ell=\left\lceil\log(4096 g/\eta^4)\right\rceil,\quad
+  g=\left\lceil\log(2(k+2))\right\rceil .
+\]
+Thus $\ell=\log\log k+O_\eps(1)$. For growing $d$ this matches the converse of
+\href{\srcurl\#L359-L444}{Theorem 13 of the exposure paper} up to an additive constant.
+The range includes every $d=o(n)$.}
+\sub{Why the walk helps}
+Each candidate has the same number of preimages. We index them by a group and a
+position in the group. In the variance calculation a random affine map makes the images
+of two distinct positions independent. We count a zero multiplier as a failure so the
+actual map can be inverted. A walk then controls how many groups fail for the same test.
+The observer can reconstruct the whole walk. The proof covers all continuation trees
+simultaneously before selecting one in response to the candidate.
+
+\sub{Scope}
+For example, $\eps=1/8$ permits $\eta=1/32$ and $c_\eps=2^{-28}$ with the conservative
+cutoff on page 2. At linear $d$ the fibre has a linear number of affine pieces, consistent
+with \href{\rankurl}{Proposition C in the companion note}. The explicit optimum at
+$k=\lfloor n/2\rfloor$ remains open here. Pages 6--7 give a full-range result with public
+parameters. Page 8 is conditional on a separate sampling property.
+
+\topic{Enough room for the walk}
+Put $\lambda=2^\ell$. Choose $R=32\lceil\log(32/\eta)\rceil$, so $(31/32)^R\le\eta/32$.
+Use
+\[
+ D=\lceil\log(4n/d)\rceil,\quad T=dD,\quad
+ h=\min\{d,\lfloor\log(2T/g)\rfloor\},\quad L=2^h,\;
+ N=2^S=2^{\lceil\log(16T/\eta)\rceil}.
+\]
+Thus $L$ is the number of leaves below one prefix and $N$ is the number of groups.
+For $d\le n/2$ and $n$ sufficiently large, $T\ge\log(4n)$, $D\le2g$ and $2^d\ge2d$.
+Hence
+\[
+ T\le gL\le2T,\quad L\le 4d,\quad
+ 16T/\eta\le N<32T/\eta,\quad
+ \mu=L\lambda,\quad M=\mu/N\ge128/\eta^3 .                     \tag{1}
+\]
+Indeed rounding down the logarithm loses at most a factor two. If $h=d$, the bound
+$2^d g\ge2dg\ge T$ suffices for the lower bound. We have $v=d+\ell-S\ge0$, since
+$2^v=2^{d-h}M$. The quantities $\mu$ and $M$ will normalize the total count and
+the count within a group.
+\sub{An explicit cutoff}
+Let $c_\eps=2^{-j}$ for the first integer $j\ge14$ such that
+\[
+                  128R\,2^{-j}(j+3)/\eta\le 1/4 .
+\]
+For $d\le c_\eps n$ we have $T\le d\log(8n/d)\le n\,2^{-j}(j+3)$ by monotonicity.
+Thus $4R(N-1)\le n/4$. In this range $S=O_\eps(\log n)$.
+\sub{The projection space}
+We need a binary subspace $W\le\bits^n$ of dimension $n/10\le r\le n/6$ whose projection
+on every $d$ coordinates is onto. It is enough for its orthogonal complement $C$ to have
+distance greater than $d$. Indeed any dependence on the projected coordinates gives a
+nonzero vector of $C$ supported there.
+
+Here is a uniform construction. Let $b=\lceil\log n\rceil$, $a=b+\lceil b/16\rceil$,
+$q=\lfloor n/a\rfloor$. Use a Reed--Solomon code of length $q$ and dimension
+$\lfloor 15q/16\rfloor$ over $\F_{2^b}$, concatenated with a binary linear $[a,b]$ inner
+code of distance at least $\lceil a/256\rceil$. Pad by zero coordinates to length $n$ to form $C$.
+Its rate tends to $15/17$, so $r/n\to2/17$. Its distance is at least $qa/4096>n/8192$
+eventually.
+
+Construct the inner code by adjoining the first vector outside the balls of radius
+$\lceil a/256\rceil-1$ around the current span. The number of excluded words is at most
+$2^{b+a H_2(1/256)}<2^a$ since binary entropy $H_2(1/256)<1/17$. Exhaustive search costs
+polynomial time as $a=O(\log n)$.
+\boxnote{Eventually $0\le v\le r$ and $n-r-S\ge2r+4R(N-1)$. The first bound uses
+$d\le n/2^{14}$ and $\ell=O_\eps(\log\log n)$. The second follows from $3r\le n/2$
+and the cutoff.}
+
+\topic{One permutation, with the candidate as input}
+Put $E=\F_{2^r}$ in a fixed binary basis. Fix linear embeddings $B:E\to W$ onto $W$ and
+$J:\bits^{n-r}\to\bits^n$ onto a complementary subspace. Use fixed Gaussian elimination
+order throughout. The field is available in deterministic polynomial time by
+\href{https://www.shoup.net/papers/detirred.pdf}{Shoup's fixed-characteristic algorithm}.
+\sub{Coordinates}
+Split the $m$ candidate bits and the other $n-m$ bits as
+\[
+ y=(Y,y_0),\quad |Y|=n-r-S,\quad |y_0|=r-v,\qquad
+ z=(s,u),\quad |s|=S,\quad |u|=v .
+\]
+Identify $s$ with an integer from $0$ to $N-1$. The word $(u,y_0)$ represents an element
+of $E$. Use $Y$ to generate a walk $(a_s,b_s)_{0\le s<N}$ on $E^2$ as described below.
+Put $\bar a=a$ for $a\ne0$, $\overline{0}=1$, and set
+\[
+ \Phi(y,z)=J(s,Y)+B\big(\bar a_s\,(u,y_0)+b_s\big).              \tag{2}
+\]
+Here the operations inside $B$ are field operations.
+\sub{Evaluation on an input}
+From $x$, take the two components of the direct sum to recover $(s,Y)$ and $w\in E$.
+Compute the walk through vertex $s$ using $Y$. Read $(u,y_0)=\bar a_s^{-1}(w-b_s)$
+and output $f(x)=(Y,y_0)$. Thus (2) is bijective, and $X$ given $f(X)=y$ is exactly
+uniform over the $2^{d+\ell}$ choices of $z$. Even the longest walk has polynomial length.
+No external randomness or advice is used. Below the fixed size threshold one may return
+the empty word.
+\sub{The explicit walk}
+Interpret the $2r$ bits of a vertex as two integers modulo $2^r$. Use the eight neighbours
+\[
+ (x+2y+i,y),\quad (x,y+2x+i),\qquad i=0,1,
+\]
+and their four inverses. This is the \href{\mgg}{Margulis graph, Construction 7.1 and
+Theorem 7.2}. Its normalized second eigenvalue is at most $5\sqrt{2}/8$. Make the walk
+lazy by holding with probability $1/2$. Each lazy step uses four fresh bits, and the
+nonconstant eigenvalues lie in $[0,31/32]$ since $(1+5\sqrt{2}/8)/2<31/32$.
+
+Use the first $2r$ bits of $Y$ for the starting vertex. Between successive recorded vertices
+take $R$ lazy steps, consuming $4R$ new bits. Ignore any unused bits for this purpose.
+Under a uniform candidate the walk is stationary, with transition matrix $P$ satisfying
+\[
+             \|P-\Pi\|_{2\to2}\le\theta=\eta/32 ,
+\]
+where $\Pi$ averages over the vertices. Integer arithmetic modulo $2^r$ here is separate
+from the field arithmetic in (2).
+
+\topic{A fixed test and one group}
+Fix $d-h$ distinct prefix coordinates with prescribed answers. Below them put a labelled
+binary decision tree of depth $h$ on the $k+h$ remaining coordinates, with no repeats on
+a path. Write $p$ for the fraction of accepting leaves and $A$ for the event of matching
+the prefix and accepting. Under uniform input its probability is $p2^{h-d}$. The coordinates
+touched across the whole test form a set $I$ of size at most $d-h+L-1$.
+\sub{Decoupling the walk from the offset}
+Fix $y_0$. The unknown $Y$ affects both the walk and the shift
+$J(s,Y)=J(s,0)+J(0,Y)$. For now substitute an arbitrary fixed word $w$ on $I$ for the
+restriction of $J(0,Y)$. Keep the walk drawn from an unconditioned uniform $Y$. We will
+take a union bound over all such $w$, then use the actual one. The same $w$ applies
+to every $s$, so we pay for this choice only once. Equivalently one can translate the test,
+changing the prefix values and swapping children at nodes that read a flipped coordinate.
+\sub{Two evaluations}
+For a given $s$ let $D_s(a,b)$ count the $u$ that pass $A$ with the substituted offset
+and the multiplier $a$ in place of $\bar a$ in (2). For uniform $(a,b)\in E^2$, every point
+$a(u,y_0)+b$ is uniform in $E$. For distinct $u,u'$ the pair of evaluations is uniform in
+$E^2$ since its two-by-two coefficient matrix is nonsingular.
+
+For each point, projection of $W$ onto the $d$ coordinates of any leaf is onto. Summing
+the disjoint accepted leaves gives probability $p2^{h-d}$, for every offset. The acceptance
+indicators for two different positions are independent since each is a function of its own
+field evaluation. Consequently
+\[
+          \E D_s=2^v p2^{h-d}=pM,\qquad
+          \operatorname{Var}D_s\le pM\le M .
+\]
+This is a calculation with a single uniform vertex. No independence across groups is used.
+\sub{Bad vertices}
+For group $s$ declare a vertex bad if $a=0$ or $D_s(a,b)<(p-\eta)M$. This also handles
+the convention $\overline{0}=1$ in the actual permutation, since we discard bad groups entirely
+in a lower bound. By Chebyshev and (1) the bad fraction is at most
+\[
+           q_0=2^{-r}+1/(\eta^2 M)\le \eta/32
+\]
+eventually. The sets may differ from one time to the next.
+\boxnote{If fewer than $\eta N$ groups are bad, the total number of accepted matches is
+at least $(p-2\eta)\mu$. Indeed, for $p\ge\eta$ it is at least $(1-\eta)(p-\eta)NM$.
+For $p<\eta$ nonnegativity suffices.}
+
+\topic{One candidate must work against every tree}
+\sub{The walk bound}
+For any specified $j$ recorded times, the probability of hitting the respective bad sets at
+all these times is at most $q_0(q_0+\theta)^{j-1}$. Write the probability as a product of
+transition operators and diagonal indicator projections, between constant unit vectors in
+normalized $\ell_2$. The endpoint vectors after projection have norm at most $\sqrt{q_0}$.
+Between two projections at distance $t\ge1$ write $P^t=\Pi+(P^t-\Pi)$. For indicator
+projections $D,D'$ onto the two bad sets,
+\[
+     \|D P^t D'\|\le \|D\Pi D'\|+\theta^t
+      =\|D\mathbf 1\|_2\,\|D'\mathbf 1\|_2+\theta^t\le q_0+\theta .
+\]
+This proves the bound, including $j=1$. For $j=\lceil\eta N\rceil$, summing over sets of
+times gives
+\[
+ \Pr[\text{at least }\eta N\text{ bad groups}]
+ \le \binom Nj(q_0+\theta)^j
+ \le \big(\exp(1)/16\big)^j\le 2^{-16T}.                    \tag{3}
+\]
+\sub{The simultaneous event}
+The prefix locations cost at most $\log\binom n{d-h}\le T$ bits by the binomial bound,
+with zero cost for an empty prefix. Their order does not affect the event. Prefix values
+cost $d-h$ bits. Suffixes with leaf labels cost at most $gL$ bits. Indeed at height $i$
+above the leaves each of the $L/2^i$ nodes has $k+i$ possible addresses. Jensen's inequality
+gives $\sum_{i\ge1}2^{-i}\log(k+i)\le\log(k+2)$, and leaf labels add $L$ bits.
+
+Allowing all offset words adds at most $d+L$ bits. The total is at most
+$T+2d+L+gL\le6T$ by (1). Thus for each fixed $y_0$, except on a fraction at most
+$2^{-10T}$ of $Y$, every test has at least $(p-2\eta)\mu$ accepted matches, simultaneously
+for every offset. In particular this holds for the actual restriction of $J(0,Y)$. Averaging
+over $y_0$ gives the same exceptional fraction among uniform candidates.
+\sub{The whole tree}
+Fix a good candidate and the observer's coins. Remove repeats and pad the tree to depth
+$d$. For each of its $2^{d-h}$ prefixes apply the bound to its actual continuation. The real
+conditional acceptance probability is the total count divided by $2^{d+\ell}=2^{d-h}\mu$.
+Hence it is at least the ideal conditional acceptance probability minus $2\eta$. The same
+event covers all complemented leaf labels and therefore gives the reverse inequality.
+
+Both experiments have a uniform candidate by the permutation. Accounting for the
+exceptional candidates and averaging over coins proves
+\[
+                        \adv_k(f)\le2\eta+2^{-10T}\le\eps .
+\]
+\boxnote{The order of the quantifiers matters. The simultaneous event includes all continuation
+trees and all restrictions of the common offset. Only after establishing that event do we select
+the candidate-dependent observer and the actual offset.}
+
+\topic{One public string for all output lengths}
+\sub{Proposition E}
+For each fixed $0<\eps<1$ and all sufficiently large $n$, there is a uniform polynomial-time
+algorithm with an additional public string of $O_\eps(n)$ bits. A uniform choice of this
+string works simultaneously for every sufficiently large $k\le n$ with probability at least
+$1-2^{-10n}$. For a working string, every function is balanced, has loss
+$\log\log k+O_\eps(1)$ and has advantage at most $\eps$ even against observers who know
+the string. Balance holds for every string. This is an existence result for the choice of
+parameters.
+
+For $k<n^{1/3}$ use \href{\srcurl\#L425-L444}{projected inversion}, with the same $\ell$ as here.
+The projected inverse is balanced and $\sqrt{96g/\lambda}\le\eps$. For $1\le d<n^{1/3}$ use
+Theorem D. For $d=0$ output the first $k-\ell$ coordinates. None of these cases needs the
+public string.
+\sub{The middle range}
+Assume $k,d\ge n^{1/3}$. Now use $T=n$, $h=\lceil\log(n/g)\rceil$, $L=2^h$, $N=2^S$ the
+least power of two at least $16n/\eta$, and $v=d+\ell-S$. Then $gL<2n$, $h\le d$ eventually
+and $M=L\lambda/N\ge128/\eta^3$. The number of groups and the field dimension $n-S$
+are independent of $k$.
+
+Split a raw input as $(b,t)$ with $|b|=S$. We construct $\sigma(t)$ such that $s=b+\sigma(t)$
+is exactly uniform on the full cube and within $n^{-5}$ of uniform on every $k$-face.
+A $k$-face fixes $d$ coordinates. We use the syndrome from the
+\href{\rankurl}{companion note, page 3}.
+\sub{The group assignment}
+Take $D_0=\lceil\log n\rceil$ and a large fixed integer $t_0$. Let $H$ have $2t_0D_0$ rows,
+with columns the binary expansions of $(1,\alpha_i,\ldots,\alpha_i^{2t_0-1})^\top$ at
+distinct points of $\F_{2^{D_0}}$. Every $2t_0$ columns are independent by Vandermonde.
+There are at least $k-S$ free positions of $t$ on a face. All sums of $t_0$ distinct free
+columns differ, so $Ht$ has affine dimension at least
+\[
+       \log\binom{k-S}{t_0}\ge t_0\log((k-S)/t_0)\ge 2t_0D_0/32
+\]
+eventually. Apply Bourgain's affine extractor at rate $1/32$ and truncate to $S$ bits to
+obtain $\sigma(t)$. By \href{\rao}{Rao, Theorem 2.14}, a sufficiently large $t_0$ gives the desired
+error. The independent $b$ on a face can only decrease this distance by averaging translates.
+On the full cube it supplies an exact uniform mask.
+\boxnote{The map $D_s(t)=(s+\sigma(t),t)$ is a bijection from $n-S$ bits to group $s$.
+Each group has relative mass between $(1-Nn^{-5})/N$ and $(1+Nn^{-5})/N$ on every
+$k$-face.}
+
+\topic{Permuting the groups and checking all candidates}
+Let the public string encode the start and steps of the page 3 walk on $E^2$ for
+$E=\F_{2^{n-S}}$. It has $2(n-S)+4R(N-1)$ bits. Denote the vertices by $(a_s,b_s)$.
+Given a candidate $y$ and hidden string $(s,u)$ with $|u|=v$, let
+\[
+          x=D_s\big(\bar a_s\,(u,y)+b_s\big).
+\]
+Here $v+m=n-S$. The raw input first recovers $s$ by page 6, then the field value $t$
+from its last $n-S$ bits. Undo the affine permutation and output its $y$ component.
+This gives balanced functions for every possible walk. In fact
+$x\mapsto(s,\bar a_s^{-1}(t-b_s))$ is a \emph{single permutation independent of $k$}.
+Every function in the middle range returns the final $m$ bits of that permutation.
+\sub{A fixed candidate and test}
+Fix $k$, $y$ and a prefix with a labelled suffix as on page 4. The accepted inputs have
+uniform probability $p2^{h-d}$. As they form a disjoint union of $k$-faces, the page 6
+estimate implies that within any one group their fraction belongs to
+\[
+           (1\pm Nn^{-5})p2^{h-d}.
+\]
+For a uniform vertex of the walk, count the accepted positions $u$ using the unmodified
+multiplier $a_s$. Its count has mean $(1\pm Nn^{-5})pM$ and variance at most the mean,
+by pairwise independence. With $\delta=Nn^{-5}$, the probability of a zero multiplier or
+a count below $(p-\eta)M$ is bounded by
+\[
+           2^{-(n-S)}+\frac{1+\delta}{(\eta-\delta)^2M}\le\eta/32
+\]
+eventually. Equation (3) gives failure probability at most $2^{-16n}$ for this test and candidate.
+\sub{One choice for every length}
+There are at most $3^n$ prefix faces, $2^{gL}$ suffixes for each prefix and $2^m$ candidates.
+Together these number at most $2^{5n}$ for each $k$. A union bound over $k$ costs at
+most an additional factor $n+1$. Thus, except with probability at most $2^{-10n}$,
+every count on every test is at least $(p-2\eta)\mu$ whenever required. The argument
+for the whole tree on page 5 applies unchanged.
+
+\boxnote{Proposition E does not supply a uniform polynomial-time rule to select the public
+string. Its probability bound concerns a random choice made before the observer selects
+a strategy. Theorem D needs no such choice.}
+\sub{Finite checks}
+\texttt{check\_walk.py} runs with standard Python 3.10 or later. It checks 210 parameter
+sets, all $2^{20}$ inputs of a small permutation, the exact variance on 192 labelled tests,
+and a walk at four nonconsecutive times. It also checks one public permutation at five
+output lengths and the shifted pairs on page 8. The examples test identities. The asymptotic
+bounds require the proofs above.
+
+\topic{A sufficient linear sampling property}
+\sub{A hypothesis, unproved here}
+Suppose for each fixed $\eta$ there are constants $0<\rho,\gamma<1$ and $C>0$ with the
+following uniform polynomial-time construction for all large $a$. It gives $N=2^S\le Ca$
+binary linear maps $L_s$ from $a$ bits to $\lfloor\gamma a\rfloor$ bits. For any sets $B_s$, each
+of uniform density at most $\eta/32$, a uniform $U$ on $a$ bits satisfies
+\[
+         \Pr_U[\#\{s:L_s U\in B_s\}\ge\eta N]\le 2^{-\rho a}.         \tag{4}
+\]
+A strong seeded extractor linear in the source at min-entropy $\lfloor(1-\rho)a\rfloor$,
+error $\eta/2$ and the indicated lengths would suffice. If (4) failed, use a uniform source
+on the exceptional inputs and test membership in the seed-dependent sets. The expander
+walk above gives a related tail bound but its vertex maps are nonlinear.
+\sub{Conditional conclusion}
+Under (4), for some $c>0$ the optimal loss holds uniformly also for $k\le cn$. It suffices
+to handle $k\ge n^{1/3}$. Put $\tau=\rho/16$, $h=\lceil\log(\tau n/g)\rceil$ and $K=k+h$.
+Take a linear map $Z$ of rank $r\le\gamma n/8$ injective on the direction of every
+$K$-face. Its row space should include the syndrome of page 6 on all $n$ coordinates.
+To do this, start with the parity check matrix of a code of rate greater than
+$1-\gamma/16$ and positive relative distance. The construction on page 2 works with both
+component rates sufficiently close to one and a sufficiently small fixed inner distance.
+Append the syndrome rows, then take a row basis. Choose $c$ small enough that the
+distance exceeds $K$, $K\le n/2$ and $\log\binom nK\le\tau n$ eventually.
+
+Complete $Z$ by a linear map $Y$ to a basis, with $a=n-r$. Define $s(x)$ by extracting
+$S$ bits from the syndrome alone, omitting the mask of page 6. This depends only on
+$Zx$ and is within $n^{-5}$ of uniform on every $k$-face. Read the first $2r$ bits of
+$L_{s(x)}Yx$ as $(A_x,B_x)\in\F_{2^r}^2$. Output the first $m$ bits of $A_x Zx+B_x$.
+Choose $\lambda=2^{k-m}$ the least power of two at least $\max(1,128C/(\tau\eta^3))g$,
+so $M=2^h\lambda/N\ge128/\eta^3$.
+
+\sub{Where linearity enters}
+Fix a candidate, a direction and a labelled suffix, indexing the $K$-face by $X+v$ at a
+uniform origin. Conditional on $ZX$, all tags $Z(X+v)$ are fixed and distinct, and $U=YX$
+is uniform. In group $s$ the vertex at $X+v$ is $L_s U+L_s Yv$. Thus the shifts add fixed
+offsets to the field evaluations. For a uniform vertex, distinct tags still give pairwise
+independence. The count calculation on page 7 applies, now with hit probability $2^{-m}$
+for each accepted point. In (4) take $B_s$ to be the vertices with count below $(p-\eta)M$
+in group $s$. The test has fewer than $(p-2\eta)NM$ matches with probability at most
+$2^{-\rho a}$.
+
+Union over directions and suffixes costs at most $2^{3\tau n}$. For a fixed candidate the
+exceptional probability over $X$ is $o(1)$. Rerooting a suffix at $X$ only swaps children.
+Thus the prefix selected on a uniform input has at least $(p-2\eta)2^h\lambda$ matches
+except with probability $o(1)$. Sum over ideal prefixes and uniform candidates, using
+$2^m2^{d-h}2^h\lambda=2^n$, and complement labels. This proves the conditional bound.
+\end{document}
