@@ -57,14 +57,14 @@ theorem safe_deletion {ε : ℝ} (he : 0 < ε) :
     ∃ e K : ℕ, 0 < e ∧ ∃ b R : ℝ, 0 < b ∧ 0 < R ∧
       ∀ t : ℕ, ∃ (C : Tensor (Fin (4^t)) Trit) (V G : Type) (_ : Fintype V) (_ : Fintype G)
         (M : Template V G e (4^t) (3^e) (form C)),
-        Good C ∧ 4^t ≤ M.length ∧ M.length ≤ K*4^t ∧ M.Pair ∧
+        AllRanks C ∧ 4^t ≤ M.length ∧ M.length ≤ K*4^t ∧ M.Pair ∧
         (∀ x, ∃! w, M.net.Repair (rotation (M.route x)) w) ∧ M.Lower ε b R := by
   obtain ⟨h,hh⟩ := linear_ternary
   obtain ⟨e,K,pe,b,R,pb,pr,reduce⟩ := safe_deletion_reduction h he
   refine ⟨e,K,pe,b,R,pb,pr,?_⟩
   intro t
   obtain ⟨C,good,W,A,fw,fa,P,correct,sz⟩ := hh t
-  obtain ⟨M,lo,hi,lower⟩ := reduce P good correct sz
+  obtain ⟨M,lo,hi,lower⟩ := reduce P good.ranks correct sz
   exact ⟨C,_,_,inferInstance,inferInstance,M,good,lo,hi,M.safe_pair,M.unique,lower⟩
 
 end ProbeBounds.Time.Deletion

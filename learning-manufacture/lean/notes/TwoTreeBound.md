@@ -1,10 +1,21 @@
-# Two adaptive trees and cubic differences
+# Time–space lower bounds for randomized branching programs
 
-This is a partial Lean companion to [PR #87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87).
-The namespace is `ProbeBounds`. The main entry points are
-[`two_tree_character`](../TwoTreeBound.lean),
-[`Cubic.two_tree_cubic`](../ProbeDerivative.lean) and
-[`Quartic.two_tree_character`](../QuarticBound.lean).
+This guide follows [the article in PR #87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/a264b4abd7968761f1dc5733597d0edbfdc3b6fb/papers/randomized-boolean-branching-programs).
+Names in the table are relative to `ProbeBounds`. The asymptotic statements
+use explicit finite thresholds or quantify over every positive slack.
+
+| Result | Lean entry point |
+| --- | --- |
+| One final bit | [Time.Full.leading_time_space](../SharpTime.lean) |
+| Expected probe count | [Time.Full.expected_time_space](../TimeInput.lean) |
+| Average state entropy | [Time.Full.information_time_space](../EntropyTime.lean) |
+| Small correlation | [Time.Full.small_correlation](../SmallInput.lean) |
+| Four translations | [Quartic.two_tree_character](../QuarticBound.lean) |
+| Mixed rank and subcube bias | [Quartic.two_tree_of_rank](../QuarticRank.lean) |
+| Rank at every integer size | [Quartic.AllSizes.simultaneous](../RankInterval.lean) |
+| Degree-three obstruction | [Obstruction.degree_three](../CubicObstruction.lean) |
+| Linear circuits over both fields | [Time.Deletion.linear_circuit](../M2Existence.lean) |
+| Safe deletion | [Time.Deletion.safe_deletion](../M2Theorem.lean) |
 
 ## Finite correlation estimate
 
@@ -36,7 +47,7 @@ a finite abelian group. The application takes both to be the same prime field.
 
 ## From mixed rank to character bias
 
-The second entry point combines the tree estimate with
+The auxiliary theorem `Cubic.two_tree_cubic` combines the tree estimate with
 [section 1 of forms.md](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/0419fb30de2b5231c42592cddb88fd48d06487f5/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/cubic/forms.md).
 
 [ProbeShift](../ProbeShift.lean) proves character cancellation by translation.
@@ -51,6 +62,26 @@ columns outside the selected sets. [ProbeDerivative](../ProbeDerivative.lean)
 chooses disjoint 8b-sets inside any 16b or more free positions. Under
 `Cubic.Strong C b`, their mixed map has rank at least 4b, which yields
 bias at most p⁻²ᵇ for every nontrivial character.
+
+## Degree-three obstruction
+
+The article asks whether a polynomial of degree at most three can have
+small bias on **every** large coordinate subcube after four translations.
+This question uses no mixed-rank assumption.
+
+- [CubicFlat](../CubicFlat.lean) represents the polynomial by ordered
+  cubic, quadratic, linear and constant coefficients. Repeated indices
+  are allowed. Its third difference is the cubic polarization. For a
+  fixed distinct first pair of panels, the coefficient of each coordinate
+  vanishes when the two remaining panels have the same field value under
+  that coordinate’s linear test.
+- [CubicCollision](../CubicCollision.lean) proves a collision probability
+  of at least 1/p and bounds the two remaining exceptional events by 2/M,
+  where M is the number of panels.
+- [CubicObstruction](../CubicObstruction.lean) proves that with probability
+  at least 1/(2p) − 2/M the tuple is nonexceptional and the difference
+  is constant on a subcube with at least n/(2p) free positions.
+  `bias_barrier` forces β ≥ 1 when M > 4p and 2pa ≤ n.
 
 ## Four translations
 
@@ -331,18 +362,40 @@ state space, the independent tape law and the solver.
   [M2Lower](../M2Lower.lean) supplies the correlation estimate.
   [M2Size](../M2Size.lean) transfers the logarithmic bound to lesson count.
 
-### Closing the circuit hypothesis
+### Rank at every integer size
 
-[M2Existence](../M2Existence.lean) proves `Time.Deletion.linear_ternary`.
-For every n = 4^t a single good tensor has a ternary circuit with at
-most h n wires and gates combined. The constant h is independent of t.
+[RankArbitrary](../RankArbitrary.lean) tests failure by the strict
+inequality 2 rank < h. This handles odd dimensions without rounding
+the required rank down. [RankInteger](../RankInteger.lean) takes the
+union bound over legal directions and panels of size h.
+
+[RankInterval](../RankInterval.lean) assumes character bias at most
+p^(−q), n ≤ Dq and n ≤ p^L. For every integer h with 128L ≤ h and
+2D(512D + 24)h ≤ n, `single_size` bounds failure by p^(−r), where
+
+  r = max(h, min(⌊h²/16⌋, ⌊q/4⌋)).
+
+The proof reserves part of the bias budget for extra kernel tests.
+The probability of any failure over the interval is at most p^(−L).
+[M2Tensor](../M2Tensor.lean) specializes to D = 3, q = n and
+L = ⌊log₂ n⌋ + 1. For n ≥ 2, `AllRanks.half` covers every integer
+256⌊log₂ n⌋ ≤ h ≤ n/9360. The earlier multiples-of-four window used by
+the time bound follows from `AllRanks.ranks`.
+
+### Linear circuits over the binary and ternary fields
+
+[M2Existence](../M2Existence.lean) proves `Time.Deletion.linear_binary`
+and `Time.Deletion.linear_ternary` by specializing one construction.
+For p in {2, 3} and every n = 4^t, one fixed good tensor has a circuit
+over the field of size p with at most h n wires and gates combined.
+The constant h is independent of t.
 
 - [M2Random](../M2Random.lean), [M2Sparse](../M2Sparse.lean) and
   [M2Compress](../M2Compress.lean) scatter eight entries per column.
   More than four distinct neighbours per column on average suffice
   for a singleton row on each light nonempty support.
 - [M2Spread](../M2Spread.lean) bounds the probability that a sampled
-  row vanishes by 3/8. [M2Amplify](../M2Amplify.lean) bounds the
+  row vanishes by 13/24 in the binary case and 3/8 in the ternary case. [M2Amplify](../M2Amplify.lean) bounds the
   probability of too few nonzero rows using the expectation of
   16 raised to the negative output weight. A union bound fixes one
   matrix for all dense words.
@@ -352,7 +405,7 @@ most h n wires and gates combined. The constant h is independent of t.
   least 1/8192 on every nonzero input.
 - [M2Product](../M2Product.lean) tests a nonzero functional on four
   independent encoder rows. [M2Bias](../M2Bias.lean) gives bias at most
-  3^(-n) for a linear number of scaled products. This suffices for
+  p^(-n) for a linear number of scaled products. This suffices for
   [M2Tensor](../M2Tensor.lean) to fix a single list meeting all rank
   tests. [M2Evaluate](../M2Evaluate.lean) evaluates the encoder once
   and adds three multiplications and one weighted addition per term.
@@ -362,9 +415,3 @@ by instantiating the reduction. Each template has a unique exact cover
 after the loss, and the same conflicting pair works for every input.
 At least one member of that pair is safe. The lower bound applies to
 solvers returning any safe blocked lesson.
-
-### Scope
-
-The linear circuit theorem here covers the ternary field used in the
-application. The binary case of the linear circuit proposition is
-separate. The cubic specialization assumes simultaneous mixed rank.

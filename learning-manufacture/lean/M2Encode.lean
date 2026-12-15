@@ -9,20 +9,22 @@ namespace ProbeBounds.Time.Deletion
 open Binary Quartic
 open scoped BigOperators Classical
 
-abbrev Encoder (n : ℕ) := Vec n →ₗ[Trit] Vec (2*n)
+variable {q : ℕ} [Fact q.Prime]
+
+abbrev Encoder (q n : ℕ) := Word q n →ₗ[ZMod q] Word q (2*n)
 variable {n d : ℕ}
 
-def Code (E : Encoder n) := ∀ x, x ≠ 0 → Dense (E x)
+def Code (E : Encoder q n) := ∀ x, x ≠ 0 → Dense (E x)
 
-def Efficient (d : ℕ) (E : Encoder n) :=
-  ∀ {N : ℕ} (G : Graph N) (x : Vec N → Vec n), G.Has (fun _ => 0) →
+def Efficient (d : ℕ) (E : Encoder q n) :=
+  ∀ {N : ℕ} (G : Graph q N) (x : Word q N → Word q n), G.Has (fun _ => 0) →
     (∀ i, G.Has (fun z => x z i)) →
     ∃ H, Within G H ((100+10*d)*n) ∧ ∀ j, H.Has (fun z => E (x z) j)
 
 def joinIndex (m : ℕ) : Fin m ⊕ Fin m ≃ Fin (2*m) :=
   finSumFinEquiv.trans (finCongr (by omega))
 
-def joinWords (A B : Vec n →ₗ[Trit] Vec n) : Encoder n where
+def joinWords (A B : Word q n →ₗ[ZMod q] Word q n) : Encoder q n where
   toFun x i := Sum.elim (A x) (B x) ((joinIndex n).symm i)
   map_add' x y := by
     funext i
@@ -31,7 +33,7 @@ def joinWords (A B : Vec n →ₗ[Trit] Vec n) : Encoder n where
     funext i
     cases h : (joinIndex n).symm i <;> simp [h]
 
-theorem weight_le {m : ℕ} (x : Vec n) (y : Vec m) (i : Fin n → Fin m)
+theorem weight_le {m : ℕ} (x : Word q n) (y : Word q m) (i : Fin n → Fin m)
     (inj : Function.Injective i) (eq : ∀ j, y (i j) = x j) :
     (support x).card ≤ (support y).card := by
   rw [← Finset.card_image_of_injective _ inj]
@@ -40,12 +42,12 @@ theorem weight_le {m : ℕ} (x : Vec n) (y : Vec m) (i : Fin n → Fin m)
   obtain ⟨j,h,rfl⟩ := Finset.mem_image.mp hk
   simpa [support,eq] using h
 
-theorem encoder_step [NeZero n] (gd : rate^d ≤ 1/24) (E : Encoder n)
+theorem encoder_step (hq : q = 2 ∨ q = 3) [NeZero n] (gd : rate^d ≤ 1/24) (E : Encoder q n)
     (codeE : Code E) (fast : Efficient d E) :
-    ∃ A : Encoder (4*n), Code A ∧ Efficient d A := by
+    ∃ A : Encoder q (4*n), Code A ∧ Efficient d A := by
   obtain ⟨b,hb⟩ := scatter_exists n
-  obtain ⟨g,hg⟩ := rows_exist n gd
-  let B := (amplify g).comp (E.comp (compress b))
+  obtain ⟨g,hg⟩ := rows_exist hq n gd
+  let B := (amplify g).comp (E.comp (compress (q := q) b))
   let A := joinWords LinearMap.id B
   refine ⟨A,?_,?_⟩
   · intro x nz
@@ -60,7 +62,7 @@ theorem encoder_step [NeZero n] (gd : rate^d ≤ 1/24) (E : Encoder n)
       ((joinIndex _).injective.comp Sum.inl_injective) (by intro i; simp [A,joinWords])
     omega
   intro N G x z hx
-  obtain ⟨H,u,hy⟩ := build_compress b x z hx
+  obtain ⟨H,u,hy⟩ := build_compress (q := q) b x z hx
   obtain ⟨J,v,hj⟩ := fast H _ (u.1 z) hy
   obtain ⟨U,w,hu⟩ := build_amplify g _ (v.1 (u.1 z)) hj
   have t := (u.trans v).trans w
@@ -71,13 +73,15 @@ theorem encoder_step [NeZero n] (gd : rate^d ≤ 1/24) (E : Encoder n)
   | inl j => simpa [A,joinWords] using t.1 (hx j)
   | inr j => simpa [A,joinWords,B] using hu j
 
-theorem encoder (gd : rate^d ≤ 1/24) (t : ℕ) :
-    ∃ E : Encoder (4^t), Code E ∧ Efficient d E := by
+theorem encoder (hq : q = 2 ∨ q = 3) (gd : rate^d ≤ 1/24) (t : ℕ) :
+    ∃ E : Encoder q (4^t), Code E ∧ Efficient d E := by
   induction t with
   | zero =>
     rw [pow_zero]
-    let E : Encoder 1 := { toFun := fun x _ => x 0, map_add' := by intros; rfl
-                           map_smul' := by intros; rfl }
+    let E : Encoder q 1 := {
+      toFun := fun x _ => x 0
+      map_add' := by intros; rfl
+      map_smul' := by intros; rfl }
     refine ⟨E,?_,?_⟩
     · intro x nz
       have h : x 0 ≠ 0 := fun u => nz (funext fun i => by rw [Subsingleton.elim i 0]; exact u)
@@ -87,6 +91,6 @@ theorem encoder (gd : rate^d ≤ 1/24) (t : ℕ) :
   | succ t ih =>
     rw [pow_succ']
     obtain ⟨E,h,f⟩ := ih
-    exact encoder_step gd E h f
+    exact encoder_step hq gd E h f
 
 end ProbeBounds.Time.Deletion

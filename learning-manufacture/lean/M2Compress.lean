@@ -9,9 +9,12 @@ namespace ProbeBounds.Time.Deletion
 open Binary Quartic
 open scoped BigOperators Classical
 
-def support {n : ℕ} (x : Vec n) := Finset.univ.filter fun i => x i ≠ 0
+variable {q : ℕ} [Fact q.Prime]
+
+def support {n : ℕ} (x : Word q n) := Finset.univ.filter fun i => x i ≠ 0
 variable {n : ℕ}
 
+omit [Fact q.Prime] in
 theorem singleton_row {X Y : Type} [DecidableEq Y] (s : Finset X) (b : X → Y)
     (many : s.card < 2*(s.image b).card) :
     ∃ j ∈ s.image b, (s.filter fun i => b i = j).card = 1 := by
@@ -29,7 +32,7 @@ theorem singleton_row {X Y : Type} [DecidableEq Y] (s : Finset X) (b : X → Y)
   rw [z,Finset.sum_const,smul_eq_mul] at v
   omega
 
-def compress (b : Scatter n) : Vec (4*n) →ₗ[Trit] Vec n where
+def compress (b : Scatter n) : Word q (4*n) →ₗ[ZMod q] Word q n where
   toFun x j := ∑ i : Edges n, if b i = j then x i.1 else 0
   map_add' x y := by
     funext j
@@ -40,8 +43,8 @@ def compress (b : Scatter n) : Vec (4*n) →ₗ[Trit] Vec n where
     funext j
     simp [Finset.mul_sum,mul_ite]
 
-theorem survives {b : Scatter n} (h : Expands b) {x : Vec (4*n)} (nz : x ≠ 0)
-    (light : 1024*(support x).card ≤ n) : compress b x ≠ 0 := by
+theorem survives {b : Scatter n} (h : Expands b) {x : Word q (4*n)} (nz : x ≠ 0)
+    (light : 1024*(support x).card ≤ n) : compress (q := q) b x ≠ 0 := by
   have ne : (support x).Nonempty := by
     obtain ⟨i,e⟩ := Function.ne_iff.mp nz
     exact ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,e⟩⟩
@@ -55,7 +58,7 @@ theorem survives {b : Scatter n} (h : Expands b) {x : Vec (4*n)} (nz : x ≠ 0)
   obtain ⟨i,eq⟩ := Finset.card_eq_one.mp z
   have hi := Finset.mem_filter.mp (show i ∈ s.filter fun t => b t = j by simp [eq])
   intro bad
-  have e : (compress b x) j = x i.1 := by
+  have e : (compress (q := q) b x) j = x i.1 := by
     change (∑ t : Edges n, if b t = j then x t.1 else 0) = _
     rw [Finset.sum_eq_single i,ite_eq_left hi.2]
     · intro t _ ht

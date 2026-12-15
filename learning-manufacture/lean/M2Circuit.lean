@@ -17,23 +17,32 @@ def code (a : Trit) := digits.symm (a,0)
 theorem code_inj : Function.Injective code := fun _ _ h =>
   congrArg Prod.fst (digits.symm.injective h)
 
-structure Circuit (n : ℕ) (W R : Type) where
+abbrev Word (q n : ℕ) := Fin n → ZMod q
+
+structure Network (q n : ℕ) (W R : Type) where
   input : Fin n → W
   output : W
   left : R → W
   right : R → W
   dest : R → W
-  op : R → Trit → Trit → Trit
+  op : R → ZMod q → ZMod q → ZMod q
 
-namespace Circuit
-variable {n : ℕ} {W R : Type} (C : Circuit n W R)
+namespace Network
+variable {q n : ℕ} {W R : Type} (C : Network q n W R)
 
-def Holds (x : Vec n) (w : W → Trit) :=
+def Holds (x : Word q n) (w : W → ZMod q) :=
   (∀ i, w (C.input i) = x i) ∧
   ∀ r, w (C.dest r) = C.op r (w (C.left r)) (w (C.right r))
 
-def Computes (f : Vec n → Trit) := ∀ x, ∃ w, C.Holds x w ∧
+def Computes (f : Word q n → ZMod q) := ∀ x, ∃ w, C.Holds x w ∧
   w C.output = f x ∧ ∀ u, C.Holds x u → u = w
+
+end Network
+
+abbrev Circuit (n : ℕ) (W R : Type) := Network 3 n W R
+
+namespace Circuit
+variable {n : ℕ} {W R : Type} (C : Circuit n W R)
 
 abbrev Test (W R : Type) := (W ⊕ R × Option Bool) × Digit
 

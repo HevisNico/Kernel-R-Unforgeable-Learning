@@ -1,6 +1,7 @@
 module
 
 public import M2Bias
+public import RankInterval
 
 /-! One fixed linear-length list of products meets the entire rank window. -/
 @[expose] public section
@@ -9,44 +10,55 @@ namespace ProbeBounds.Time.Deletion
 open Binary Quartic
 open scoped BigOperators Classical
 
-variable {n k : ℕ} {E : Encoder n}
+variable {q : ℕ} [Fact q.Prime]
 
-theorem fix_series [NeZero n] (codeE : Code E) (small : slack^k ≤ 1/3) :
-    ∃ p : Fin (k*n) → Pick n, Good (series E p) := by
-  let s := admissible n 3 (Binary.scale n)
-  have length : n ≤ Fintype.card Trit ^ Binary.scale n := by
+variable {n k : ℕ} {E : Encoder q n}
+
+/-- All integer sizes, without divisibility restrictions on h. -/
+def AllRanks {F : Type} [Field F] (C : Tensor (Fin n) F) :=
+  ∀ h ∈ AllSizes.interval n 3 (Binary.scale n), AllSizes.Full C h
+
+/-- For n ≥ 2 the interval covers the paper's lower threshold even
+with the logarithm rounded down, and an explicit upper threshold. -/
+theorem AllRanks.half {F : Type} [Field F] {C : Tensor (Fin n) F}
+    (good : AllRanks C) (hn : 2 ≤ n) {h : ℕ}
+    (lo : 256 * Nat.log 2 n ≤ h) (hi : 9360 * h ≤ n)
+    {v w : Fin n → F} {U W : Finset (Fin n)}
+    (sv : (Cubic.support v).card ≤ h) (sw : (Cubic.support w).card ≤ h)
+    (u : U.card = h) (z : W.card = h) (legal : AllSizes.Legal v w U W) :
+    h ≤ 2 * Module.finrank F (mixed C v w U W).range := by
+  have lg := Nat.log_pos (by decide : 1 < 2) hn
+  have mem : h ∈ AllSizes.interval n 3 (Binary.scale n) := by
+    unfold Binary.scale
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,hi⟩
+  exact (good h mem).half sv sw u z legal
+
+theorem AllRanks.ranks {F : Type} [Field F] {C : Tensor (Fin n) F}
+    (good : AllRanks C) : Ranks C := by
+  intro j hj v w hv hw ne sv sw U W u z dis hu hw'
+  obtain ⟨_,lo,hi⟩ := Finset.mem_filter.mp hj
+  have a : 4*j ∈ AllSizes.interval n 3 (Binary.scale n) := by
+    have := Nat.succ_pos (Nat.log 2 n)
+    unfold Binary.scale at *
+    norm_num [denominator,trials] at hi
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),by omega,hi⟩
+  have t := (good _ a).half sv sw u z ⟨hv,hw,ne,dis,hu,hw'⟩
+  omega
+
+theorem fix_series [NeZero n] (codeE : Code E) (small : slack^k ≤ 1/(q:ℝ)) :
+    ∃ p : Fin (k*n) → Pick q n, AllRanks (series E p) := by
+  have length : n ≤ Fintype.card (ZMod q) ^ Binary.scale n := by
     exact (Nat.lt_pow_succ_log_self (by decide : 1 < 2) n).le.trans
       (Nat.pow_le_pow_left Fintype.one_lt_card _)
-  have hp : 2 ≤ Fintype.card Trit := Fintype.one_lt_card
-  obtain ⟨l,w⟩ := make_window (L := Binary.scale n) hp (by decide : 0 < 3) (Nat.succ_pos _) length
-    (by omega : n ≤ 3*n)
-  have bad (j : ℕ) (hj : j ∈ s) :
-      prob (fun p : Fin (k*n) → Pick n => ¬ Strong (series E p) j) ≤
-        failureRate n (Fintype.card Trit) j (trials (l j)) := by
-    have count := restriction_count (I := Fin n) (F := Trit) (k := j)
-      (by rw [Fintype.card_fin]; exact w.upper j hj)
-    rw [Fintype.card_fin] at count
-    have tiny : ((3:ℝ)^n)⁻¹ ≤ ((Fintype.card Trit:ℝ)^(4*j*trials (l j)))⁻¹ := by
-      rw [show Fintype.card Trit = 3 from ZMod.card 3,Nat.cast_ofNat]
-      exact inv_anti₀ (by positivity)
-        (pow_le_pow_right₀ (by norm_num) (by have := w.seed j hj; omega))
-    exact (strong_failure faithful (series_bias codeE small) (by positivity)
-      (w.columns j hj) tiny).trans
-      (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr count) (by positivity))
-  have cover' (p : Fin (k*n) → Pick n) (h : ¬ Good (series E p)) :
-      ∃ j : ↥s, ¬ Strong (series E p) j.val := by
-    unfold Good at h
-    push Not at h
-    obtain ⟨j,hj,h⟩ := h
-    exact ⟨⟨j,hj⟩,h⟩
-  have t := Sampling.union_bound _ (fun j : ↥s => fun p => ¬ Strong (series E p) j.val) cover'
-  have u := window_sum hp w
-  rw [← Finset.sum_attach s] at u
-  have v := ((t.trans (Finset.sum_le_sum fun j _ => bad j.val j.property)).trans u).trans_lt
-    (inv_lt_one_of_one_lt₀ (one_lt_pow₀ (by exact_mod_cast Fintype.one_lt_card (α := Trit))
-      w.positive.ne'))
+  have lp : 0 < Binary.scale n := Nat.succ_pos _
+  have v := AllSizes.simultaneous (psi_ne q) (series_bias codeE small)
+    (by have := (Fact.out : q.Prime).pos; positivity) (by decide : 0 < 3) lp length
+    (by omega : n ≤ 3*n) (by rw [ZMod.card])
+  have t := v.trans_lt (inv_lt_one_of_one_lt₀
+    (one_lt_pow₀ (by exact_mod_cast Fintype.one_lt_card (α := ZMod q)) lp.ne'))
   by_contra! h
-  rw [Sampling.indicator] at v
-  simp [h] at v
+  unfold AllRanks at h
+  rw [Sampling.indicator] at t
+  simp [h] at t
 
 end ProbeBounds.Time.Deletion

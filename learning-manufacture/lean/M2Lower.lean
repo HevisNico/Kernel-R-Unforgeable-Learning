@@ -11,7 +11,9 @@ open scoped BigOperators Classical
 
 variable {n k l S a T : ℕ}
 
-def Good (C : Tensor (Fin n) Trit) := ∀ j ∈ admissible n 3 (Binary.scale n), Strong C j
+def Ranks {F : Type} [Field F] (C : Tensor (Fin n) F) := ∀ j ∈ admissible n 3 (Binary.scale n), Strong C j
+
+abbrev Good (C : Tensor (Fin n) Trit) := Ranks C
 
 theorem at_size [NeZero n] {C : Tensor (Fin n) Trit} (good : Good C)
     (u : Small.Regime k l n a S) (den : denominator 3 ≤ k) :

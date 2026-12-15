@@ -9,21 +9,23 @@ namespace ProbeBounds.Time.Deletion
 open Binary Quartic
 open scoped BigOperators Classical
 
-variable {n : ℕ} {E : Encoder n}
-def entry (E : Encoder n) (i : Fin (2*n)) : Vec n := fun j => E (Pi.single j 1) i
+variable {q : ℕ} [Fact q.Prime]
 
-theorem entry_sum (E : Encoder n) (x : Vec n) (i : Fin (2*n)) :
+variable {n : ℕ} {E : Encoder q n}
+def entry (E : Encoder q n) (i : Fin (2*n)) : Word q n := fun j => E (Pi.single j 1) i
+
+theorem entry_sum (E : Encoder q n) (x : Word q n) (i : Fin (2*n)) :
     E x i = ∑ j, entry E i j * x j :=
   Power.expand ((LinearMap.proj i).comp E) x
 
-def hit (v : Trit) : ℝ := if v = 0 then 0 else 1
+def hit (v : ZMod q) : ℝ := if v = 0 then 0 else 1
 def density : ℝ := 1/8192
 
-theorem test_row [NeZero n] (codeE : Code E) (x : Vec n) (f : Vec n → Trit)
-    (add : ∀ a b, f (a+b) = f a + f b) (mul : ∀ r : Trit, ∀ a, f (r • a) = r*f a) :
+theorem test_row [NeZero n] (codeE : Code E) (x : Word q n) (f : Word q n → ZMod q)
+    (add : ∀ a b, f (a+b) = f a + f b) (mul : ∀ r : ZMod q, ∀ a, f (r • a) = r*f a) :
     density * hit (f x) ≤ 𝔼 i, hit (f (entry E i)) := by
-  let L : Vec n →ₗ[Trit] Trit := ⟨⟨f,add⟩,mul⟩
-  let w : Vec n := fun j => L (Pi.single j 1)
+  let L : Word q n →ₗ[ZMod q] (ZMod q) := ⟨⟨f,add⟩,mul⟩
+  let w : Word q n := fun j => L (Pi.single j 1)
   by_cases z : f x = 0
   · rw [hit,ite_eq_left z,mul_zero]
     exact Finset.expect_nonneg fun i _ => by unfold hit; split <;> norm_num
@@ -47,11 +49,11 @@ theorem test_row [NeZero n] (codeE : Code E) (x : Vec n) (f : Vec n → Trit)
     div_le_div_iff₀ (by norm_num) (by positivity),one_mul,mul_comm _ (8192:ℝ)]
   exact_mod_cast (show 2*n ≤ 8192*(support (E w)).card from codeE w nz)
 
-def outer (a b c d : Vec n) : Tensor (Fin n) Trit :=
+def outer (a b c d : Word q n) : Tensor (Fin n) (ZMod q) :=
   fun t => a t.1 * b t.2.1 * c t.2.2.1 * d t.2.2.2
 
-abbrev TestMap (n : ℕ) := Tensor (Fin n) Trit →ₗ[Trit] Trit
-theorem witness (L : TestMap n) (ne : L ≠ 0) :
+abbrev TestMap (q n : ℕ) := Tensor (Fin n) (ZMod q) →ₗ[ZMod q] (ZMod q)
+theorem witness (L : TestMap q n) (ne : L ≠ 0) :
     ∃ a b c d, L (outer a b c d) ≠ 0 := by
   by_contra! h
   apply ne
@@ -61,7 +63,7 @@ theorem witness (L : TestMap n) (ne : L ≠ 0) :
   rw [Power.expand]
   refine Finset.sum_eq_zero ?_
   rintro ⟨i,j,k,l⟩ _
-  have e : (Pi.single (i,j,k,l) 1 : Tensor (Fin n) Trit) =
+  have e : (Pi.single (i,j,k,l) 1 : Tensor (Fin n) (ZMod q)) =
       outer (Pi.single i 1) (Pi.single j 1) (Pi.single k 1) (Pi.single l 1) := by
     funext t
     simp only [outer,Pi.single_apply,Prod.ext_iff]
@@ -69,10 +71,10 @@ theorem witness (L : TestMap n) (ne : L ≠ 0) :
   rw [e,h,zero_mul]
 
 abbrev Addr (n : ℕ) := Quartic.Index (2*n)
-def sample (E : Encoder n) (i : Addr n) :=
+def sample (E : Encoder q n) (i : Addr n) :=
   outer (entry E i.1) (entry E i.2.1) (entry E i.2.2.1) (entry E i.2.2.2)
 
-theorem test_four [NeZero n] (codeE : Code E) (L : TestMap n) (ne : L ≠ 0) :
+theorem test_four [NeZero n] (codeE : Code E) (L : TestMap q n) (ne : L ≠ 0) :
     density^4 ≤ 𝔼 i, hit (L (sample E i)) := by
   obtain ⟨a,b,c,d,h⟩ := witness L ne
   have p : 0 ≤ density := by unfold density; norm_num
