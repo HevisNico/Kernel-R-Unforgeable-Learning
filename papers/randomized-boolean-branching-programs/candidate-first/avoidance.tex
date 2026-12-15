@@ -1,0 +1,189 @@
+\input{../layout}
+\hypersetup{pdftitle={Selecting exposure parameters by range avoidance},
+ pdfsubject={Toeplitz matrices, conditional moments and short descriptions}}
+\renewcommand{\running}{Selecting exposure parameters by range avoidance}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\setupurl}{\Repo/blob/53ea45d434d90ce363f0dd689ce8982fd4ede054/papers/randomized-boolean-branching-programs/candidate-first/setup.pdf}
+\newcommand{\kort}{https://arxiv.org/pdf/2106.00875\#page=8}
+\newcommand{\rank}{\operatorname{rank}}
+\pdfbookmark[1]{Theorem J and scope}{results}
+\mast{Pseudorandomness and complexity}{Selecting exposure parameters\\by range avoidance}
+\noindent\textbf{Abstract.} We give a polynomial-time reduction from choosing optimal-length
+candidate-first exposure functions to a single instance of circuit range avoidance.
+We construct a decoder whose image covers every unsuitable parameter table. Its
+description of a table saves at least $16n$ bits. Toeplitz multiplication lets the decoder
+compute conditional second moments after every bit, using only linear algebra.
+\ruleend
+
+\sub{Theorem J}
+Fix $0<\eps<1$. A computationally unbounded observer gets either $f(X)$ for uniform
+$X\in\bits^n$ or an independent uniform $m$-bit word. It knows all parameters and
+can make $d=n-k$ adaptive coordinate reads. Let $\adv_k(f)$ be its largest absolute
+acceptance gap. Logs are binary.
+
+\boxnote{For all sufficiently large $n$, given $1^n$ one can construct in deterministic
+polynomial time a Boolean circuit
+\[
+             G_n:\bits^{A-16n}\longrightarrow\bits^A,
+             \qquad A=\Theta_\eps(n^2).
+\]
+Every word outside its image gives, by a polynomial-time transformation, one
+permutation whose prefixes satisfy simultaneously for $k,d\ge n^{1/3}$
+\[
+       \adv_k(f)\le\eps,\qquad m=k-\log\log k-O_\eps(1).
+\]
+There is no restriction on the number of read sets. The remaining lengths use
+the parameter-free constructions on page 1 of the \href{\setupurl}{setup note}.}
+
+\sub{Computational meaning}
+Range avoidance asks for a word missed by a given circuit with more output bits than
+input bits. See \href{\kort}{Korten, The Hardest Explicit Construction, Section 2} for
+the problem \emph{Empty} and the class $\mathsf{APEPP}$. Theorem J puts this
+parameter search in that class by a direct reduction. A polynomial-time solution
+just for the displayed family would suffice to obtain uniform polynomial time at
+optimal loss throughout the range. The theorem does not give that solution.
+
+For the converse direction of the length bound when $k,d$ grow, see
+\href{\srcurl\#L359-L444}{Theorem 13 of PR 94}. Page 4 below also gives an
+unconditional deterministic setup bound by direct enumeration of tests. Finding a
+missing output of $G_n$ is sufficient, and is not required by that enumeration.
+
+\topic{A table and its local costs}
+Use the \href{\setupurl}{setup note, pages 1--3}, with any fixed integer $B\ge2$,
+say $B=2$. Choose a power of two $\eta\in(\eps/8,\eps/4]$ and write $u=-\log\eta$.
+Put $N=2^S$ the least power of two at least $16n/\eta$, and $r=n-S$. Set
+\[
+ g=\lceil\log(2(k+2))\rceil,\quad h=\lceil\log(n/(Bg))\rceil,\quad
+ \ell=\lceil\log(4096B g/\eta^4)\rceil,\quad m=k-\ell .
+\]
+Let $m_*$ be the largest such $m$ in the middle range. Split the raw input into
+$(b_0,t)$ with $|t|=r$. Set $s=b_0+\operatorname{Ext}(Ht)$ as in the setup note.
+Within each group $s$, we use a permutation of $t$ and output its first $m$ bits.
+The full permutation appends $s$ after the transformed $t$.
+
+\sub{The new parametrization}
+Regard $t$ as a binary polynomial of degree less than $r$ in increasing coefficient
+order. A group word consists of $r-1+m_*$ coefficients of $a$ followed by $m_*$
+offset bits $c$. Its length is $b=r-1+2m_*$. Use
+\[
+       P_a(t)=\big([X^{r-1+i}]\,a(X)t(X)\big)_{0\le i<m_*}
+\]
+and add $c$. When $P_a$ has full row rank, complete the rows to a basis in fixed
+order and set the added offsets to zero. Otherwise use the identity permutation.
+All tests and costs below refer to the original rows before this repair.
+
+\sub{One test}
+A test $T$ fixes $k$, a candidate, a prefix set of $d-h$ coordinates with answers,
+and a labelled suffix tree of depth $h$. Let $p$ be its accepting leaf fraction,
+$M=2^{h+\ell}/N\ge128/\eta^3$, and $W_s$ the set of $t$ in group $s$ matching
+the prefix and accepting. This set is a disjoint union of polynomially many affine
+systems by page 2 of the setup note. Let $C_s$ count members of $W_s$ matching
+the candidate in the first $m$ rows after the offset. Write $\nu_s=|W_s|2^{-m}$.
+Then $|\nu_s-pM|\le Nn^{-5}M$. Define
+\[
+ Z_{s,T}(a,c)=2^{m_*-r}|\ker P_a|-1+
+                         \frac{4(C_s-\nu_s)^2}{\eta^2M^2}.        \tag{1}
+\]
+Both terms are nonnegative. Deficient rank makes the first at least one.
+If $C_s<(p-\eta)M$, the second is at least one eventually. Thus $Z_{s,T}<1$
+guarantees that the original rows are kept and contribute enough matches.
+
+\topic{Computing the cost after any prefix of bits}
+\sub{Triangularity of multiplication}
+For a nonzero binary polynomial $v$ of degree less than $r$, let $j$ be the least
+index with $v_j=1$. Suppose the first $i$ coefficients of $a$ have been fixed.
+The coefficients of $av$ below $i+j$ are known. Those from $i+j$ through
+$r+m_*-2$ are independent uniform bits. Indeed the coefficient of degree
+$j+l$ is $a_l$ plus a function of earlier coefficients. We only use this assertion
+for $l\ge i$.
+
+For $i=0$ the whole projection of $av$ is uniform since $j\le r-1$.
+With a uniform offset, distinct inputs therefore have pairwise independent uniform
+images. The same calculation as on page 3 of the setup note gives
+\[
+ \E Z_{s,T}\le 2^{m_*-r}+\frac{8}{\eta^2 M}\le\eta/8=2^{-u-3} .   \tag{2}
+\]
+Here $r-m_*\ge n^{1/3}-S$, and the expectation is over just one group word.
+
+\sub{A partially fixed multiplier}
+To compute $\E[C_s^2]$ conditionally, sum over pairs of systems for $t,t'\in W_s$.
+For $v=t+t'=0$ require equality of the inputs and use probability $2^{-m}$.
+Otherwise split into $r$ cases for $j$. Each case is specified by affine equations
+$v_0=\cdots=v_{j-1}=0$ and $v_j=1$. Let
+\[
+              l=\min(m,\max(0,i+j-(r-1))).
+\]
+The first $l$ projected difference bits must vanish. Given $j$ and the fixed
+coefficients of $a$, these are binary linear equations on $v$. The remaining $m-l$
+bits vanish with probability $2^{-(m-l)}$. The independent offset matches the
+candidate on the first input with probability $2^{-m}$. Thus the pair contributes
+the solution count of the augmented system times $2^{-2m+l}$. The first
+moment is still $\nu_s$. For the expected kernel size use the single vector $v$,
+replace $m$ by $m_*$ and omit the offset factor. The zero vector contributes one.
+
+\sub{A partially fixed offset}
+Now all of $a$ is known. Impose the known output bits on the first input and
+all projected difference equations on the pair. Each unfixed offset bit among
+the first $m$ costs one factor $1/2$. For the first moment use only the first input.
+The kernel size is known. These formulas compute the conditional expectation of
+(1) given any prefix of a group word, in deterministic polynomial time. All
+quantities are dyadic of polynomial bit length.
+
+\topic{A decoder for every unsuitable table}
+\sub{One group}
+Fix $s,T$. In lexicographic order give each group word $w$ a half-open interval of
+length $Z_{s,T}(w)$, starting the first at zero and placing consecutive intervals
+end to end. Their total length is at most $2^{b-u-3}$ by (2). Every word with
+cost at least one contains an integer in its interval, so it can be specified by
+$b-u-3$ bits. Given an integer, descend the binary prefix tree. A prefix of length
+$i$ occupies exactly $2^{b-i}\E[Z_{s,T}\mid\text{prefix}]$ units. Page 3 evaluates
+this quantity without listing the words. Subtract the left length when entering
+the right child. Use the zero word on unused integers. This gives a total
+polynomial-time decoder. Conversely the ceiling of a word's left endpoint is a
+valid index whenever the word has cost at least one.
+
+\sub{The entire table}
+Set $A=Nb$ and $j=\eta N$, an integer with $j\ge16n$. If a test has fewer than
+$j$ groups with cost at least one, the other groups give at least
+$(p-2\eta)NM$ matches, by nonnegativity for $p<\eta$ and
+$(1-\eta)(p-\eta)\ge p-2\eta$ otherwise. If this holds for every test, summing over
+prefixes and complementing labels proves the advantage bound exactly as on
+page 2 of the setup note.
+
+Consequently any unsuitable table has a test and $j$ distinct groups of cost at
+least one for that test. Use $4n$ bits to name the test. This fits by the count
+$(n+1)2^{(2+2/B)n}$ in the setup note. Index prefix sets by binomial rank,
+then use the prefix answers, candidate bits, and mixed radix choices of suffix
+addresses in tree order followed by the leaf bits. Each index can be decoded in
+polynomial time. Encode the $j$ groups by subset rank, their words by the short
+indices above, and all other words verbatim. The total is at most
+\[
+ A+4n+\left\lceil\log\binom Nj\right\rceil-j(u+3)
+ \le A+4n+1-\tfrac32 j\le A-16n
+\]
+since $\log\binom Nj\le j(u+\log(\exp(1)))$. Pad to $A-16n$ bits, mapping
+invalid descriptions to a fixed table. Compiling this polynomial-time decoder
+into a circuit proves Theorem J. The image may also contain suitable tables.
+
+\sub{A direct setup bound}
+For a deterministic alternative initialize all test weights to one. In each group
+minimize the weighted conditional expectation of (1) bit by bit. Double the weights
+of tests with realized cost at least one. By (2) total weight increases by a factor
+at most $1+\eta/8$, so it ends below $2^j$ by the test count. Recompute the weights
+from earlier words when needed. This takes polynomial space and
+$2^{(2+2/B)n}n^{O(1)}$ time with the same loss as Theorem H.
+\end{document}

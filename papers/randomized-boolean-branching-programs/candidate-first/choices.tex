@@ -1,0 +1,415 @@
+\input{../layout}
+\hypersetup{pdftitle={Candidate-first exposure with a limited number of read sets},
+ pdfsubject={Optimal length, adaptive observation and coordinate sets}}
+\renewcommand{\running}{Candidate-first exposure with a limited number of read sets}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\rankurl}{\Repo/blob/cf85e2ae89dbecab3434f7d42f53150836a15b0d/papers/randomized-boolean-branching-programs/candidate-first/main.pdf}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\walkurl}{\Repo/blob/2090eb2fb287c3ad28a0a21bf03cfe3fce921a20/papers/randomized-boolean-branching-programs/candidate-first/walk.pdf}
+\newcommand{\origurl}{\Repo/blob/52fb916375854f00c777f74aed6469c14cf02124/papers/randomized-boolean-branching-programs/candidate-first/origins.pdf}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\labelset}{\mathcal I}
+\pdfbookmark[1]{Theorem I and its scope}{results}
+\mast{Pseudorandomness and complexity}{Candidate-first exposure with a\\limited number of read sets}
+\noindent\textbf{Abstract.} An observer sees a candidate before choosing which coordinates
+to read. We bound the number of different sets of coordinates it may end up reading
+for each candidate. At the midpoint our uniform construction attains the optimal
+length up to an additive constant even with exponentially many choices in
+$n/\log\log n$. For one set per candidate we determine the optimal length to this
+precision across the full range of growing $k$.
+\ruleend
+\sub{The observer}
+Let $X$ be uniform on $\bits^n$ and $d=n-k$. An observer knows $f$ and receives either
+$f(X)$ or an independent uniform $m$-bit word. It reads $d$ distinct coordinates
+adaptively. With the candidate and coins fixed, the sets of coordinates on its paths
+must number at most $2^T$, for an integer $T\ge0$. The sets may be completely different
+for different candidates. Query order is unrestricted. Write $\adv_{k,T}(f)$ for the
+largest absolute acceptance gap. Logs are binary. Put
+\begin{gather*}
+ D=\lceil\log n\rceil,\quad A=\lceil\log D\rceil,\quad
+ g=\lceil\log(2(k+2))\rceil,\\
+ j=\max(0,d-T),\qquad F=1+\min(T,g)+(j+1)2^{-j}g .
+\end{gather*}
+\boxnote{\textbf{Theorem I.} Fix $0<\eps<1$. There is $\rho_\eps>0$ such that for every
+sufficiently large $k\le n$ and $0\le T\le\rho_\eps n/A$, the largest $m$ at advantage
+at most $\eps$ is
+\[
+ \begin{cases}
+ k+O_\eps(1), & d=0\text{ or }\eps\ge1-2^{1-d},\\
+ k-\log F+O_\eps(1), &\text{otherwise}.
+ \end{cases}                                                     \tag{1}
+\]
+Uniform deterministic polynomial time suffices to attain these lengths. The upper
+bounds on $m$ hold for every $T$, with no computational restriction.}
+
+\sub{What this gives at the midpoint}
+At $k=\lfloor n/2\rfloor$ the loss in (1) is $\log(1+\min(T,g))+O_\eps(1)$.
+A fixed set chosen after seeing the candidate costs only a constant number of bits.
+For $g\le T\le\rho_\eps n/A$ the loss is $\log\log k+O_\eps(1)$. For example, after
+seeing the candidate the observer may fix its first $d-t$ addresses, then choose the
+last $t$ adaptively using all replies, provided $\binom{k+t}{t}\le 2^T$. The unrestricted midpoint
+remains open. For instance, read $\lfloor d/2\rfloor$ selector bits, then use each to
+choose one bit from a fresh pair. With one padding query for odd $d$, this gives
+$2^{\lfloor d/2\rfloor}$ different sets. Page 9 also treats a bound on the entropy
+of the set in place of its number of possible values.
+
+\topic{Three limits on the output length}
+Write $\lambda=2^{k-m}$. For any fixed $d$ positions, each assignment leaves at most
+$2^k$ possible outputs. Testing consistency gives $\lambda\ge1-\eps$.
+For $d=0$ use the identity. For $d\ge1$ a rank-$k$ linear map whose kernel contains
+the all-ones vector gives advantage at most $1-2^{1-d}$. Indeed its candidate is uniform.
+Each leaf projects the conditional input to an assignment of $d$ coordinates of
+probability at most $1/2$, by pairing complementary inputs. Thus each likelihood ratio
+on the leaves is at most $2^{d-1}$, giving common probability mass at least $2^{1-d}$.
+
+\sub{A short final choice}
+Choose a constant integer $l\ge2$ with $1-2^{1-l}>\eps$. Suppose $d\ge l$. Read a
+fixed prefix of $d-l$ positions. For a uniform candidate and independent uniform prefix
+answers, the mean number of consistent inputs is $2^l\lambda$, regardless of balance.
+Inspect their columns on a fixed pool of
+$P=\min(k+l,\lfloor 2^{T/l}\rfloor)$ remaining coordinates.
+If there are $s$ rows and $P>(l-1)2^s$, some $l$ columns agree. Read these columns
+and accept if their values are not all equal. Otherwise reject after dummy reads from
+the pool. For $P\ge l$ at most $P^l\le2^T$ sets suffice. Real acceptance is zero and
+ideal acceptance on success is $1-2^{1-l}$. The ideal failure probability is therefore
+at least $1-\eps/(1-2^{1-l})>0$. On failure $s\ge\log(P/(l-1))$, so Markov forces
+$\lambda=\Omega_\eps(\min(T,g))$ when that minimum is large. Bounded minima
+already follow from $\lambda\ge1-\eps$.
+
+\sub{Many reads after a short prefix}
+Fix $q$ with $1-2^{-q}>\eps$ and take $d\ge\max(l,2q)$. Put $b=\max(j,2q)$.
+Read $d-b\le T$ fixed coordinates. The mean number of consistent rows is now
+$2^b\lambda$. For $b\le2\log g+2q$ let $a=\lfloor b/(2q)\rfloor$. The
+$\binom{k+b}{a}$ sums of $a$ columns take at most $2^s$ values on $s$ rows.
+If $\log\binom{k+b}{a}\ge s+q$, some class has at least $2^q$ different masks.
+Subtract one of them from all masks in the class. The resulting vectors span at
+least $q$ dimensions and each has weight at most $2a$. Read the union of the
+supports of $q$ independent ones, padding to $b$ reads. Reject unless at least one
+parity is nonzero, and always reject when the search fails. The final set is determined
+by the prefix, so at most $2^T$ sets occur.
+
+Ideal acceptance on success is $1-2^{-q}$ and real acceptance is zero. Since
+$\log\binom{k+b}{a}=\Omega_\eps(bg)$, Markov gives $\lambda=\Omega_\eps(bg/2^b)$.
+This covers the last term of $F$. For larger $b$ that term is bounded eventually.
+For the remaining bounded $d$ with $\eps<1-2^{1-d}$, take no prefix and find $d$
+identical columns among all $n$, as in the first argument with pool size $n$.
+This forces $\lambda=\Omega_\eps(g)$ and completes the converse.
+
+\topic{A count at a uniform origin}
+We prove attainability in the second case of (1). Fix $\eta=2^{-u}$ in
+$(\eps/32,\eps/16]$, and take $\lambda=2^\ell$ the least power of two at least
+$C_\eps F$, with $C_\eps$ a sufficiently large fixed integer. Put $m=k-\ell$.
+Enlarging the loss by truncating an existing output is harmless. An observer of
+the shorter word can ignore the extra bits in the longer experiment.
+
+\sub{Prefix sets and continuations}
+Stop after $d-h$ queries, where $0\le h\le d$, and put $K=k+h$, $L=2^h$ and
+$\mu=L\lambda$. For each candidate $y$ and choice of coins there are at most
+$2^T\binom dh$ possible prefix sets, since each is obtained from a final set by
+removing $h$ elements. Each prefix fixes a $K$-face. Its suffix is a labelled tree of
+depth $h$ with accepting leaf fraction $p$. For a fixed free set the number of these
+trees is at most $2^{gL}$, by the address count on
+\href{\walkurl}{page 5 of the walk note}.
+
+Fix $y$ and represent a face at a uniform origin $X$ by the points $X+v$ for $v$
+supported on its free set. Test a fixed suffix on the free bits of $v$. Let $C$ count
+the accepted points with output $y$. Call the test deficient if
+\[
+                         C<(p-\gamma)\mu .                       \tag{2}
+\]
+Translation by $X$ just swaps children in the set of possible suffix trees. If for
+this $y$ the probability of any deficiency over the indicated sets and suffixes is
+at most $\xi$, the actual deficient prefixes have total ideal mass at most $\xi$.
+Indeed every origin on such a prefix is exceptional. When $h=0$ only the accepting
+label needs checking and only $2^T$ tests occur.
+
+If this holds for every $y$, then $\adv_{k,T}(f)\le\gamma+\xi$. For the real acceptance
+sum $2^{-n} C$ over the actual prefixes and candidates. On each nondeficient prefix
+this is at least its ideal contribution minus $2^{-m}2^{h-d}\gamma$, since
+$\mu=2^{K-m}$. Drop the other prefixes, and apply the same bound to complemented
+labels. This reasoning does not condition the origin on its output.
+
+\sub{The parameter ranges}
+For $T\ge g$ and $d\le c_\eps n$ use \href{\walkurl}{Theorem D} at error $\eps$,
+including all positive $d=o(n)$. For $k<n^{1/3}$ and $T\ge g$ use
+\href{\srcurl\#L425-L444}{projected inversion}. Both losses are covered by increasing
+$C_\eps$ since $F\ge g$. Put $\delta=c_\eps$. Pages 4--6 handle the remaining
+cases with $d\ge n^{2/3}$, and pages 7--8 handle $d<n^{2/3}$ with $T<g$.
+All constants can be fixed in this order. The cutoff on $T$ may be decreased to
+a dyadic constant times $n/A$. Use fixed Gaussian elimination orders and
+\href{https://www.shoup.net/papers/detirred.pdf}{deterministic binary field constructions}.
+
+\topic{Tags with a controlled number of collisions}
+Suppose $k\ge n^{1/3}$. We first output $m_0=k-D^3$ bits using the method of
+\href{\rankurl}{Theorem A of the rank note, pages 2--3}. We require only that the
+linear tag $Zx$ have kernel dimension at most $D+2$ on the direction of every
+relevant $K$-face. Include the syndrome $H$ of that theorem in the row space of
+$Z$, taking the constant error exponent $u$ and exponent parameter $1/2$.
+This requires $O_\eps(D^2)$ rows.
+
+Indeed on a $k$-face $F_0$ with direction $V$, conditioned on $HX=w$, the remaining
+tag direction $Z(V\cap\ker H)$ has dimension at least
+$k-\operatorname{rows}(H)-(D+2)$. It is identical for every supported $w$.
+Apply the seeded rank map to the tag with this lower bound on dimension.
+The same syndrome extractor supplies the seed. The proof of Theorem A gives
+$k-O_\eps(D^2)$ available bits and failure probability at most $\eta$.
+Truncating gives, for every target prefix $y_0$,
+\[
+       \Pr[f_0(ZX)=y_0\mid X\in F_0]\ge(1-\eta)2^{-m_0}.           \tag{3}
+\]
+\sub{Two choices of kernel}
+A $b$-dimensional binary subcode of minimum distance $\Delta$ has support size
+at least $2(1-2^{-b})\Delta$, by summing weights. In each construction below
+start with a parity check matrix of the code, append $H$, then take a row basis as $Z$.
+This can only shrink the kernel.
+
+\textbf{When $d\ge n^{2/3}$ and $h=0$}, take $Q$ the least power of two above or equal
+to $\sqrt n$. Evaluate a polynomial with $\lceil D^6/\log Q\rceil$ coefficients over
+$\F_Q$ at $\lfloor n/Q\rfloor$ distinct points. Encode each value by its binary
+Hadamard word of length $Q$ (all binary linear functionals), and pad with zeros.
+The dimension is at least $D^6$ and the distance is at least
+$(n-O(QD^6))/2\ge(n-d/2)/2$ eventually. A subcode supported on $k=n-d$
+coordinates therefore satisfies $2^b\le2n/d$. At least $D^5$ independent coordinates
+remain outside the row space of $Z$.
+
+\textbf{When $d\ge\delta n$ and $h=O(D)$}, use a positive-rate code of relative
+distance at least $(1-\delta/4)/2$, by the concatenation on
+\href{\walkurl}{page 10 of the walk note}. Eventually $K\le(1-\delta/2)n$.
+The support bound gives $2^b\le4/\delta$. Thus each tag occurs at most
+$J=\lceil4/\delta\rceil$ times per face, and at least $\kappa n$ independent
+coordinates remain for some fixed $\kappa>0$.
+
+\topic{A single projection when the number of sets is small}
+Assume $T<g$ and $d\ge n^{2/3}$, so $\lambda\ge C_\eps(1+T)$. Use $h=0$.
+For $k\ge n^{1/3}$ take the first code of page 4 and complete $Z$ to a basis
+$(Z,Y)$, with $r=\operatorname{rows}(Y)\ge D^5$. After the first $m_0$ bits,
+append $a=D^3-\ell$ bits as follows. In $Q=\F_{2^r}$ use the extension $E/Q$
+and tag encoding $\alpha$ from \href{\origurl}{page 3 of the successive projections note}.
+For a projection $P_a$ onto $a$ coordinates, the next bits are
+\[
+            P_a\Tr_{E/Q}\big((Yx+\alpha(Zx))^{-1}\big).          \tag{4}
+\]
+The extension degree $e$ is the least odd integer at least three with
+$(e-2)(r-1)\ge\operatorname{rows}(Z)$. In a normal basis summing to one, the
+encoding has one marked bit in the first position, a zero second symbol and tag
+data with the marked bit zero thereafter. Conjugation rotates positions, and a
+base-field translation adds the same symbol everywhere.
+
+\sub{Repeated tags do not merge poles}
+Fix $ZX$ and index a face by $X+v$ as on page 3. Now $YX$ is uniform.
+Two poles in the character calculation can coincide only if both the tags and
+the shifts $Yv$ agree. The marker determines the rotation, and the zero symbol
+determines the translation. Even when $Z(X+v)=Z(X+v')$, equality of the shifts
+forces $v=v'$ since $(Z,Y)$ is a basis. Consequently the simple-pole argument of
+the successive projections note gives bias at most $4et\,2^{-r/2}$ for every
+nontrivial parity on at most $2t$ distinct points.
+
+\sub{The moment estimate}
+Fix a candidate. By (3) at least $(1-\eta)2^a\lambda$ points match its first bits.
+Keep at most $2^a\lambda$ of these in a fixed order. With $t=8(T+u+1)$, the
+probability of fewer than $(1-2\eta)\lambda$ complete matches is at most
+\[
+   \left(\frac{4\exp(1)t}{\eta^2\lambda}\right)^t+
+            4et\,2^{-r/2}(2^a/\eta)^{2t}.                      \tag{5}
+\]
+This is the centered $2t$-moment estimate of \href{\origurl}{page 4}, with upper
+mean $\lambda$ and deviation $\eta\lambda$. For independent entries the moment
+is at most $(4\exp(1)t\lambda)^t$ since $t\le\lambda$. In each ordered tuple of
+the actual expansion combine repeated masks. Each centered equality indicator
+has Fourier norm at most one, so the parity bias bounds the error per tuple.
+The first term is at most $2^{-2t}$ for large $C_\eps$, and the second is smaller
+eventually since $ta=O_\eps(D^4)$.
+
+For $k<n^{1/3}$ use the projected inverse directly. The same calculation starts
+with all $2^k$ points, $a=m$, $r=n$ and bias at most $8t\,2^{-n/2}$ by
+\href{\srcurl\#L199-L213}{PR 94}. Here $ta=o(n)$. Union over the $2^T$ sets
+for this candidate and apply page 3 with $\gamma=2\eta$ and $\xi\le\eta$.
+
+\topic{Many possible sets, including at the midpoint}
+Now assume $k\ge n^{1/3}$, $d\ge\delta n$ and $T\ge g$. Use the second code of
+page 4. Choose a sufficiently small fixed $\rho_\eps>0$, set
+\[
+ U=\lfloor\rho_\eps n/A\rfloor,\quad h=\lceil\log(U/g)\rceil,\quad
+ L=2^h,\quad \mu=L\lambda\ge C_\eps U .
+\]
+Then $T\le U$, $h=O(D)$ and $gL<2U$. Starting with $b=D^3-\ell$ remaining
+bits, halve to $b'=\lfloor b/2\rfloor$ until zero, as in
+\href{\origurl}{Theorem G}. Give each stage a disjoint block $Y_b$ of
+$r=1024(1+u+\lceil\log J\rceil)U$ fresh coordinates from a basis completing $Z$.
+There are at most $4A$ stages, so $4Ar\le\kappa n$ for sufficiently small $\rho_\eps$.
+Append $a=b-b'$ bits by (4) using $Y_b$.
+
+\sub{Partition before estimating a moment}
+Fix $y$, a free set, a labelled suffix and $ZX$. The accepted points on the face
+are a union of $pL$ disjoint $k$-faces. By (3) the initial match count is at least
+$(p-\eta)2^{D^3-\ell}\mu$. At a stage condition on all prior origin blocks. The
+surviving points are fixed while $Y_bX$ remains uniform. Cap their number at
+$2^b\mu$ for the estimate, and split them into at most $J$ classes, each containing
+at most one point per tag. This partition is a proof device and uses no fresh bits.
+
+Put $\nu=2^{b'}\mu$, $\xi_b=\eta/(b+1)$ and $t=\lceil64U/(b+1)\rceil$.
+In any one class the upper mean is at most $\nu$ and the tags are distinct.
+The probability of falling below the class size times $2^{-a}$ by more than
+$\xi_b\nu/J$ is bounded as in (5) by
+\[
+ \left(\frac{4\exp(1)tJ^2}{\xi_b^2\nu}\right)^t+
+             4et\,2^{-r/2}(2^a J/\xi_b)^{2t}\le 2^{1-16U}.       \tag{6}
+\]
+Indeed $t\le65U/(b+1)$ eventually. Take $C_\eps\ge2^{24}J^2/\eta^2$ and use
+$\log(b+1)\le b/4+2$ to bound the first base by $2^{-(b+1)/4}$. For the second,
+$a+\log(J/\xi_b)\le(2+u+\lceil\log J\rceil)(b+1)$ and $\log(4et)=o(U)$.
+
+\sub{Returning to the tree}
+Except for probability at most $4AJ\,2^{1-16U}$, summing over classes costs
+at most $\xi_b$ at each stage in normalized count. The cap at one preserves every
+lower bound used here. Since $\sum_b\xi_b\le2\eta$, the final count is at least
+$(p-3\eta)\mu$. By page 3 the logarithm of the number of tests per candidate
+is at most $T+hD+gL\le4U$ eventually. Thus (2) holds with $\gamma=3\eta$
+outside probability at most $\eta$. This proves the midpoint claim.
+
+\topic{Fewer reads and a short list of sets}
+It remains to consider $1\le d<n^{2/3}$ and $T<g$. If $T\ge g/4$ use Theorem D
+since $d=o(n)$ and $F\ge g/4$. Henceforth $P=2^T=O(n^{1/4})$, $D\le2g$ and
+$q=2^d$. We explain how to use bits of the candidate to choose a polynomial.
+
+\sub{The random polynomial in the analysis}
+Take a space $W$ of dimension $r=(d+2)D$ projecting onto every $d$ coordinates.
+The binary expansion of the first $d$ Vandermonde rows over $\F_{2^D}$ at $n$
+distinct points has row space with this property. Extend a basis to $r$ rows.
+Use fixed linear coordinates $x=J_0 Y+B_0 w$ on complementary spaces with
+$B_0$ onto $W$, $w\in\F_{2^r}$ and $|Y|=n-r$. Output
+\[
+               f(x)=(Y,\ P_{r-d-\ell} R_Y(w)).
+\]
+Here $P$ with a subscript denotes binary projection, and $R_Y$ is the polynomial
+whose coefficients are consecutive $r$-bit blocks of $Y$, starting with the constant.
+Use $\lfloor(n-r)/r\rfloor$ coefficients. For a uniform candidate the coefficients
+are independent uniform field elements. Fix the final candidate bits and call
+their matches among $w$ the hits. Any collection of points of size at most the
+coefficient count has independent hit indicators of mean $2^{-(r-d-\ell)}$.
+Each assignment on a fixed $d$-set defines a bin of $2^{r-d}$ points, with expected
+hit count $\lambda$. The actual offset $J_0Y$ only flips answer bits. The classes
+of trees or bins below are closed under every such translation.
+
+It suffices, outside an $\eta$ fraction of uniform candidates, to show that every
+tree with accepting fraction $p$ has at least $(p-2\eta)q\lambda$ accepted hits.
+Sum over candidates and complement labels as on page 3, using $q\lambda=2^{n-m}$.
+
+\sub{Short trees}
+Let $Q$ be the least power of two at least $P dD$. Suppose $d\le D^3$ and $q\le Q$.
+The number of possible acceptance events costs at most
+\[
+                  H_0=10\big(2^a(1+d-a)D+q(1+T)\big)           \tag{7}
+\]
+bits, where $a=\min(T,d)$. Record the addresses in the first $a$ levels. For each
+of at most $2^a$ final sets, specify a representative $a$-bit path and the $d-a$
+other addresses. Then select at most $q$ accepting leaves from at most $2^a q$
+set--assignment pairs, costing at most $q\log(\exp(1)2^a)$ bits by the binomial
+sum bound. This description ignores order inside each leaf.
+
+Here $q\lambda\ge C_\eps H_0/30$ by (1), and $H_0=O(PdD^2)$, so there are
+enough coefficients for moments of order $2t$ with $t=4(H_0+u)$. The independent
+term of (5), using upper mean $q\lambda$, bounds deficiency by $2^{-2t}$ for
+large $C_\eps$. Union over (7) proves the required claim.
+
+\topic{Controlling the proportion of deficient bins}
+For a $d$-set call a bin deficient if it has fewer than $(1-\eta)\lambda$ hits.
+Suppose the deficient fraction is at most $\eta/P$ on every $d$-set. Any tree uses
+at most $P$ sets and has $q$ leaves, each a distinct bin for its own set. At most
+$\eta q$ leaves can therefore be deficient. The others supply at least
+$(p-2\eta)q\lambda$ accepted hits. We prove this criterion in the two remaining
+ranges. Only the fraction over all bins matters, so translations of answers still
+cause no problem.
+
+\sub{When $d\le D^3$ and $q>Q$}
+Partition the $q$ bins for each set into blocks of $Q$ bins. If the criterion fails,
+one block contains at least $j_0=\lfloor\eta Q/P\rfloor+1$ deficient bins.
+For a specified collection of $j_0$ bins the total hits have mean $j_0\lambda$.
+The collection, block and read set together cost at most
+\[
+     H_1=dD+d+j_0\lceil\log(\exp(1)P/\eta)\rceil
+\]
+bits. Indeed $Q/j_0\le P/\eta$. Since $j_0\ge\eta dD$, we have
+$H_1=O_\eps(j_0(1+T))$. As on page 7 take $t=4(H_1+u)$, using
+$2t$ coefficients. This fits since $H_1=O_\eps(dD^2)$ and $r=O(D^4)$.
+The independent moment bound gives probability at most $2^{-2t}$ of fewer
+than $(1-\eta)j_0\lambda$ hits. A union bound suffices.
+
+\sub{When $D^3<d<n^{2/3}$}
+Put $a=8(T+u+1)$ and $t=4D$. For fixed read set and bin $i$ let $C_i$ be the hit
+count and put $V_i=((C_i-\lambda)/(\eta\lambda))^{2a}$. Each deficient bin
+contributes at least one. Under independent hits,
+$\E V_i\le(4\exp(1)a/(\eta^2\lambda))^a\le2^{-2a}\le\eta/(2P)$.
+Also $\E |V_i-\E V_i|^{2t}\le2^{O_\eps(D^2\log D)}$.
+Indeed $\E\exp(C_i)\le\exp(2\lambda)$, $\lambda=O_\eps(D)$ and
+$C_i^{4at}\le(4at)!\exp(C_i)$. These moments transfer exactly because
+$4at=O_\eps(D^2)$ fits the available coefficient count.
+
+In the $2t$-th moment of $\sum_i(V_i-\E V_i)$, tuples with a singleton vanish
+under independence. The others use at most $t$ distinct bins, so there are at most
+$q^t(2t)^{2t}$ such tuples. H\"older bounds each contribution by the displayed
+absolute moment. The entire expansion has degree at most $4at$ in the point
+indicators, so the same bound holds for the actual polynomial. Markov at
+$\eta q/(2P)$ gives probability at most
+\[
+                 2^{-td+O_\eps(D^2\log D)}\le2^{-2dD}.
+\]
+There are at most $2^{dD}$ read sets. This proves the criterion outside probability
+$\eta$ and completes Theorem I.
+\topic{An entropy bound at the midpoint}
+Let $k=\lfloor n/2\rfloor$. In the ideal experiment denote the independent uniform
+candidate by $Y$, the observer's coins by $R$, and its final unordered set of read
+coordinates by $I$. The next statement allows the full support of $I$ to be large.
+The conditional entropy is computed under the ideal law, in bits.
+
+\boxnote{\textbf{Corollary.} For a fixed $0<\eps<1$ there is $c_\eps>0$ such that
+for any integer $0\le T\le c_\eps n/A$, against observers satisfying
+$H(I\mid Y,R)\le T$, the optimal length is
+\[
+               k-\log(1+\min(T,g))+O_\eps(1).
+\]
+The lower bound on achievable length holds in uniform deterministic polynomial
+time. There is no bound on the number of paths in the observer's tree beyond
+the number allowed by its depth.}
+
+\sub{A short list that can miss some paths}
+The converse follows from page 2 since a set with at most $2^T$ possible values
+for every candidate and coin fixing has conditional entropy at most $T$.
+For attainability, put $T'=\max(1,\lceil T/(4\eta)\rceil)$ with $\eta$ as on
+page 3. Choose $c_\eps$ sufficiently small that $T'\le\rho_\eps n/A$.
+For each fixed $y,r$ list those final sets with ideal conditional probability at
+least $2^{-T'}$ given $Y=y,R=r$. This list has size at most $2^{T'}$.
+The ideal probability that the observed set misses its list, averaged over
+the candidate and coins, is at most $T/T'\le4\eta$. Indeed the nonnegative
+random variable $-\log\Pr[I=I_{\rm obs}\mid Y,R]$, evaluated at the observed
+set $I_{\rm obs}$, has expectation $H(I\mid Y,R)$.
+
+\sub{Why the exceptional probability is charged only once}
+Use the midpoint construction on page 5 or 6 with parameter $T'$. At the
+stopping depth $d-h$, consider only those prefix sets contained in some listed
+final set. For fixed $y,r$ their number is at most $2^{T'}\binom dh$, exactly
+the bound used in the proof. A prefix outside this collection cannot lead to
+a listed final set, so its total ideal mass is already covered by the list miss
+probability. At a retained prefix test the actual continuation, including paths
+that might later leave the list. The argument on page 3 covers all its labels.
+
+Summing the lower bounds and complementing labels costs at most
+$3\eta+\eta+4\eta\le\eps$. No estimate under the real law was needed for
+the probability of missing the list. Finally $1+\min(T',g)$ differs from
+$1+\min(T,g)$ by at most a fixed factor depending on $\eps$. This gives
+the claimed length. The selector example on page 1 has conditional entropy
+$\lfloor d/2\rfloor$ under the ideal law and lies outside this guarantee.
+\end{document}

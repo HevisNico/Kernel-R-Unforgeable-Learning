@@ -10,7 +10,29 @@
 
 [Deterministic setup, 6 pages (PDF)](setup.pdf) · [LaTeX source](setup.tex) · [Finite checks](check_setup.py) · [Recorded output](setup-results.txt)
 
+[Read sets, 9 pages (PDF)](choices.pdf) · [LaTeX source](choices.tex) · [Finite checks](check_choices.py) · [Recorded output](choices-results.txt)
+
+[Range avoidance, 4 pages (PDF)](avoidance.pdf) · [LaTeX source](avoidance.tex) · [Finite checks](check_avoidance.py) · [Recorded output](avoidance-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Optimal length with a bound on the number of read sets
+
+**Theorem I, [read sets](choices.pdf).** Fix a candidate and the observer's coins. Suppose all paths together use at most $2^T$ distinct unordered sets of $d=n-k$ coordinates. The sets may depend on the entire candidate. Query order and the final decision may depend on the answers. Equation (1) gives the optimal length up to $O_\varepsilon(1)$ for every sufficiently large $k\le n$ and every integer $0\le T\le\rho_\varepsilon n/\lceil\log\lceil\log n\rceil\rceil$. Its constructions run in uniform deterministic polynomial time without setup.
+
+At $k=\lfloor n/2\rfloor$ the loss is $\log(1+\min(T,\log k))+O_\varepsilon(1)$. Choosing a single set after seeing the candidate costs only a constant number of bits. Allowing $\Theta(\log k)$ bits to name the set already requires the full $\log\log k+O_\varepsilon(1)$ loss. Page 9 gives the same tradeoff under a conditional entropy bound in the ideal experiment, with a possibly smaller constant in the cutoff.
+
+- **Converse, p. 2.** After fixed reads, find equal columns or independent parities among the compatible inputs. The observer must respect the number of sets across all reply sequences for a given candidate.
+- **Large read budgets, pp. 3–6.** A code with large minimum distance limits tag collisions. With one projection the shifts separate repeated tags. With several projections split the survivors into classes of distinct tags before using a fresh origin. Count the possible prefix sets separately for each candidate.
+- **Small read budgets, pp. 7–8.** Polynomial evaluations supply limited independence. Short trees admit a count by their final sets and leaves. For longer trees it suffices to control the fraction of deficient assignments on each set.
+
+The unrestricted observer can use more sets even at the midpoint. For instance, each of $\lfloor d/2\rfloor$ initial answers can select one coordinate from a different pair.
+
+## Selecting parameters by range avoidance
+
+**Theorem J, [range avoidance](avoidance.pdf).** For unrestricted observers, one polynomial-time constructible circuit maps $A-16n$ bits to $A=\Theta_\varepsilon(n^2)$ bits. Every word outside its image gives suitable parameters at the optimal loss for the entire middle range. The construction uses Toeplitz multiplication so that one can compute a conditional second moment after each bit. A decoder uses these moments to describe every unsuitable table with a saving of at least $16n$ bits.
+
+This is a direct reduction to circuit range avoidance. The problem of finding a missing output in deterministic polynomial time remains open here. The alternative enumeration on page 4 takes $2^{(2+2/B)n}n^{O(1)}$ time and polynomial space with the same loss as Theorem H for fixed $B\ge2$.
 
 ## Deterministic setup in the middle range
 
@@ -71,6 +93,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Korten, The Hardest Explicit Construction, Section 2](https://arxiv.org/pdf/2106.00875#page=8) for circuit range avoidance and the definition of APEPP.
 - [Cochrane and Pinner, equations (1.7) and (1.9)](https://www.math.ksu.edu/~cochrane/research/stepmix.pdf#page=2) for the rational character sum in Theorem G.
 - [Expander graphs lecture notes, Construction 7.1 and Theorem 7.2](https://www.boazbarak.org/expandercourse/allnotes.pdf#page=43) for the Margulis graph in Theorem D and Proposition E.
 - [Exposure paper, Theorem 13 and equation (21)][exposure], pinned to the revision of [PR 94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) used for the small-$k$ case.
@@ -81,7 +104,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All four scripts use the standard library. The setup checks also import the neighbour function from the walk checks. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All six scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -90,22 +113,28 @@ python3 -B check_rank.py | diff -u results.txt -
 python3 -B check_walk.py | diff -u walk-results.txt -
 python3 -B check_origins.py | diff -u origins-results.txt -
 python3 -B check_setup.py | diff -u setup-results.txt -
+python3 -B check_choices.py | diff -u choices-results.txt -
+python3 -B check_avoidance.py | diff -u avoidance-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
   pdflatex -interaction=nonstopmode -halt-on-error walk.tex
   pdflatex -interaction=nonstopmode -halt-on-error origins.tex
   pdflatex -interaction=nonstopmode -halt-on-error setup.tex
+  pdflatex -interaction=nonstopmode -halt-on-error choices.tex
+  pdflatex -interaction=nonstopmode -halt-on-error avoidance.tex
 done
 ~~~
 
-All four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All six notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
 The successive projection tests check 75 parameter choices including the largest admissible $k$ at each tested size and error, 2,025 stages, all 98,304 translated conjugates in a cubic extension of $\mathbb F_{256}$, and 1,024 parities averaged over every origin of that field.
 
 The setup checks compare affine counts, conditional first and second moments, and kernel sizes with exhaustive completion in 168 examples over $\mathbb F_4$. They verify all six field choices of a small weighted example and compare the walk dynamic program with enumeration at all 15 visited prefixes.
+
+The read-set checks compare 6,480 trees against an independent recursion. They check the entropy cutoff, repeated tags, bin counts, support sizes and 84 coefficient budgets. The range-avoidance checks compare all 8,189 prefixes of three small parameter spaces with enumeration, then verify 540 code round trips and 25 subset budgets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
