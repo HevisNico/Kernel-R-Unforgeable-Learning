@@ -219,9 +219,41 @@ time theorem above still gives the order bound.
    sufficiently large. Use n ≥ (1 − 2/c)N and log₂(N/S) ≤ (8K+51)t
    to conclude.
 
+### Average conditional state entropy
+
+[EntropyTime](../EntropyTime.lean) proves
+`ProbeBounds.Time.Full.information_time_space` with the same leading
+coefficient for a real budget S ≥ 1 and horizon T ≥ 1. This version
+allows any finite state space. Its hypothesis is
+
+  1 + (1/T) ∑_{i=1}^T H(Zᵢ | R₀) ≤ S,
+
+where R₀ is the independent private tape. [EntropyBits](../EntropyBits.lean)
+defines Shannon entropy as the mean negative binary logarithm of the
+state probability on the full uniform word. [EntropyCuts](../EntropyCuts.lean)
+defines `Full.information` by averaging over tapes.
+
+1. For each tape choose one offset h < B. Across all offsets the block
+   exits jB+h+1 cover each original layer exactly once. Averaging gives
+   an offset whose sum of exit entropies is at most the tape's total
+   divided by B. [EntropyShift](../EntropyShift.lean) adds B−h−1 idle
+   steps at the start and stores just the answer after T.
+2. Keep states with probability at least 2^(-W), where W = 2^(8t)⌊S⌋.
+   There are at most 2^W such states per exit. A discarded execution
+   incurs at least W bits of surprise across its exits.
+   [EntropyRecords](../EntropyRecords.lean) and
+   [EntropyAverage](../EntropyAverage.lean) restrict the sum of records
+   while keeping the data distribution uniform.
+3. [EntropyCost](../EntropyCost.lean) transfers the charge from the full
+   word to the seed and data split. [EntropyLimit](../EntropyLimit.lean)
+   averages over tapes before using the information budget. The cost
+   is at most 1/C since 2r⌊S⌋C ≤ W and T ≤ rB.
+4. Use the preceding rank and record bounds at K+1 and width parameter
+   W. Taking t = floor(log₂(N/⌊S⌋)/(8K+66)) leaves one block for
+   padding. The resulting coefficient K/(8K+67) tends to 1/8.
+
 ## Remaining work
 
-The entropy-budget version,
-the small-correlation refinement, the ternary M2 construction and the
+The small-correlation refinement, the ternary M2 construction and the
 safe-deletion reduction remain open here. The separate cubic result
 assumes simultaneous mixed rank.
