@@ -12,7 +12,7 @@ is allowed to do with them. We start with two questions from
   and give bounds for other kinds of shared advice. The full arbitrary advice case remains open.
 
 The [companion note](A5_joint_thresholds.md) studies exact image membership under real
-threshold queries and votes of modular gates. Section E below summarizes its bounds.
+threshold queries and votes of modular gates. Section E summarizes its bounds. Section F examines dense pair interactions.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -151,6 +151,21 @@ host. Each of the following models allows arbitrary real weights at its threshol
 
 The last bound allows polynomially many gates when all pairs are available.
 
+## F. Dense quadratic votes
+
+[Dense modular votes](A5_dense_rank_scales.md) asks what the preceding model requires
+when every gate can use every pair. For a fixed prime modulus, the note measures the
+cut rank of differences between quadratic phase exponents. It proposes an exponential
+bound when the exponents lie in groups of small cut radius around centres separated
+by linear cut distance. An exact polynomial-size score must realize differences at
+$\Omega_p(\log n/\log\log n)$ distinct positive cut ranks.
+
+The [binary projection](A5_dense_rank_scales.md#5-a-binary-test-surviving-every-small-affine-restriction)
+gives a separate test that survives affine restrictions. An
+[explicit family](A5_dense_rank_scales.md#7-a-family-that-fills-every-binary-rank-interval)
+illustrates why these necessary rank conditions alone leave the full dense model open.
+The result for nine-letter rows in Section 6 of the note concerns a separate experiment.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -172,6 +187,7 @@ From the repository root, with Python 3.10 or later and the standard library, ru
 ```sh
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_rank.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_joint_thresholds.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_dense_rank_scales.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -196,5 +212,10 @@ threshold for the asymptotic statements.
 the change of basis and the restrictions with shared supports. The
 [companion note, Section 10](A5_joint_thresholds.md#10-finite-checks-and-dependencies)
 lists the checks and their counts.
+
+[The dense rank checker](check_dense_rank_scales.py) tests the product expansion,
+binary restrictions and rank loss after edits. The
+[dense note, Section 8](A5_dense_rank_scales.md#8-verification-and-dependencies)
+gives the counts and proof dependencies.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
