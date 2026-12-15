@@ -836,7 +836,8 @@ as hypotheses. They do not extract wiring from the extensional NSeqZ relation.
   2 M 2^g ≤ 2^r (2^g + 1) for r NOTs and g saved bits in total. Equal ranks
   at comparable inputs force equality of every NOT value.
 * fisch_profile_sharp retains the monotone lower bound with m - 1 NOTs
-  if the profile saves at least m - 1 bits. No unrestricted bound is claimed.
+  if M ≤ 2^(m-2), in particular when the profile saves at least m - 1 bits.
+  No unrestricted bound is claimed.
 -/
 
 namespace MonoCircuit
@@ -849,16 +850,16 @@ variable {X : Type} [DecidableEq X]
 
 /-- The order on the list is newest first, as in NSeqZ. The selector may be
 any function of the previous NOT outputs, with no monotonicity requirement. -/
-inductive NotProfile : List ((X → Bool) → Bool) → ℕ → Prop
-  | nil : NotProfile [] 0
-  | step {zs : List ((X → Bool) → Bool)} {g d u : ℕ} {z : (X → Bool) → Bool}
-      (prev : NotProfile zs g) (len : zs.length = d + u)
+inductive NotProfile : List ((X → Bool) → Bool) → ℕ → ℕ → Prop
+  | nil : NotProfile [] 0 1
+  | step {zs : List ((X → Bool) → Bool)} {g M d u : ℕ} {z : (X → Bool) → Bool}
+      (prev : NotProfile zs g M) (len : zs.length = d + u)
       (key : (X → Bool) → Fin (2 ^ d))
       (tab : (X → Bool) → Fin (2 ^ d) → Bool)
       (dep : ∀ x y, (∀ a ∈ zs, a x = a y) → key x = key y)
       (mono : ∀ x y, Le x y → Le (tab x) (tab y))
       (eval : ∀ x, z x = !(tab x (key x))) :
-      NotProfile (z :: zs) (g + u)
+      NotProfile (z :: zs) (g + u) (if u = 0 then 2 * M else M + 2 ^ d)
 
 private theorem profile_add_bound (M g d u : ℕ) (hu : 1 ≤ u)
     (ih : 2 * M * 2 ^ g ≤ 2 ^ (d + u) * (2 ^ g + 1)) :
@@ -867,15 +868,15 @@ private theorem profile_add_bound (M g d u : ℕ) (hu : 1 ≤ u)
   have hb : 2 ^ 1 ≤ 2 ^ u := Nat.pow_le_pow_right (by norm_num) hu
   have h : 2 ^ u * (2 ^ g + 1) + 2 * 2 ^ g ≤ 2 * (2 ^ g * 2 ^ u + 1) := by
     nlinarith
-  rw [pow_add d u] at ih
+  rw [pow_add 2 d u] at ih
   calc
     _ = (2 * M * 2 ^ g) * 2 ^ u + 2 ^ d * 2 ^ u * (2 * 2 ^ g) := by
-      rw [pow_add g u]; ring
+      rw [pow_add 2 g u]; ring
     _ ≤ (2 ^ d * 2 ^ u * (2 ^ g + 1)) * 2 ^ u + 2 ^ d * 2 ^ u * (2 * 2 ^ g) :=
       Nat.add_le_add (Nat.mul_le_mul_right _ ih) (le_refl _)
     _ = 2 ^ d * 2 ^ u * (2 ^ u * (2 ^ g + 1) + 2 * 2 ^ g) := by ring
     _ ≤ 2 ^ d * 2 ^ u * (2 * (2 ^ g * 2 ^ u + 1)) := Nat.mul_le_mul_left _ h
-    _ = _ := by rw [pow_succ, pow_add d u, pow_add g u]; ring
+    _ = _ := by rw [pow_succ, pow_add 2 d u, pow_add 2 g u]; ring
 
 private theorem eq_of_same_weight {Y : Type} [Fintype Y] [DecidableEq Y]
     {x y : Y → Bool} (hle : Le x y) (hw : weight x = weight y) : x = y := by
@@ -889,24 +890,27 @@ private theorem eq_of_same_weight {Y : Type} [Fintype Y] [DecidableEq Y]
 
 /-- At a full table double the rank. At a smaller table add its Hamming weight.
 The second construction charges a fixed table entry at most once on a chain. -/
-theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g : ℕ} (h : NotProfile zs g) :
-    ∃ (M : ℕ) (R : (X → Bool) → ℕ),
+theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g M : ℕ} (h : NotProfile zs g M) :
+    ∃ R : (X → Bool) → ℕ,
       2 * M * 2 ^ g ≤ 2 ^ zs.length * (2 ^ g + 1) ∧ (∀ x, R x < M) ∧
       ∀ x y, Le x y → R x ≤ R y ∧ (R x = R y → ∀ a ∈ zs, a x = a y) := by
   induction h with
-  | nil => exact ⟨1, fun _ => 0, by simp, fun _ => by decide, by simp⟩
-  | @step zs g d u z _ len key tab dep mono ev ih =>
-    obtain ⟨M, R, bound, lt, step⟩ := ih
+  | nil => exact ⟨fun _ => 0, by simp, by simp, by simp⟩
+  | @step zs g M d u z _ len key tab dep mono ev ih =>
+    obtain ⟨R, bound, lt, step⟩ := ih
     rcases Nat.eq_zero_or_pos u with hu | hu
     · subst u
-      refine ⟨2 * M, fun x => 2 * R x + (tab x (key x)).toNat, ?_, ?_, ?_⟩
+      rw [if_pos (rfl : (0 : ℕ) = 0)]
+      refine ⟨fun x => 2 * R x + (tab x (key x)).toNat, ?_, ?_, ?_⟩
       · rw [List.length_cons, Nat.add_zero, pow_succ]
         linarith
       · intro x
+        dsimp only
         have := lt x
         have := Bool.toNat_le (tab x (key x))
         omega
       · intro x y hxy
+        dsimp only
         obtain ⟨hle, he⟩ := step x y hxy
         have bx := Bool.toNat_le (tab x (key x))
         rcases lt_or_eq_of_le hle with hlt | hr
@@ -923,16 +927,19 @@ theorem NotProfile.rank {zs : List ((X → Bool) → Bool)} {g : ℕ} (h : NotPr
             rw [ev, ev, hk]
             cases hx : tab x (key y) <;> cases hy : tab y (key y) <;> simp [hx, hy] at ht ⊢
           · exact hz _ ha
-    · refine ⟨M + 2 ^ d, fun x => R x + weight (tab x), ?_, ?_, ?_⟩
+    · rw [if_neg (Nat.ne_of_gt hu)]
+      refine ⟨fun x => R x + weight (tab x), ?_, ?_, ?_⟩
       · rw [List.length_cons, len]
         rw [len] at bound
         exact profile_add_bound M g d u hu bound
       · intro x
+        dsimp only
         have ht := weight_le_card (tab x)
         rw [Fintype.card_fin] at ht
         have := lt x
         omega
       · intro x y hxy
+        dsimp only
         obtain ⟨hle, he⟩ := step x y hxy
         have hw := weight_mono (mono x y hxy)
         refine ⟨Nat.add_le_add hle hw, fun heq a ha => ?_⟩
@@ -1028,18 +1035,20 @@ private theorem profile_parity {l zs : List ((X → Bool) → Bool)} (h : NSeqZ 
       omega
     · omega
 
-/-- At least r saved bits leave at most 2^(r-1) levels. Parity uses them all. -/
-theorem NotProfile.high {l zs : List ((X → Bool) → Bool)} {g r : ℕ}
-    (hg : NotProfile zs g) (hr : zs.length = r + 1) (hs : r + 1 ≤ g)
+/-- For r + 1 NOTs, parity uses up any budget of at most 2^r levels. -/
+theorem NotProfile.high {l zs : List ((X → Bool) → Bool)} {g M r : ℕ}
+    (hg : NotProfile zs g M) (hr : zs.length = r + 1) (hs : M ≤ 2 ^ r ∨ r + 1 ≤ g)
     (h : NSeqZ l zs) {F : (X → Bool) → Bool} (hF : F ∈ l)
     (hpar : ∀ x, weight x ≤ 2 ^ (r + 1) - 3 → (F x = true ↔ weight x % 2 = 0))
     {x : X → Bool} (hx : 2 ^ (r + 1) - 3 ≤ weight x) :
     ∀ z ∈ zs, z x = z (fun _ => true) := by
-  obtain ⟨M, R, bound, lt, step⟩ := hg.rank
+  obtain ⟨R, bound, lt, step⟩ := hg.rank
   rw [hr, pow_succ] at bound
-  have hp : 2 ^ (r + 1) ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hs
-  rw [pow_succ] at hp
   have hm : M ≤ 2 ^ r := by
+    rcases hs with hbudget | hs
+    · exact hbudget
+    have hp : 2 ^ (r + 1) ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hs
+    rw [pow_succ] at hp
     by_contra! hcon
     have hmul := Nat.mul_le_mul_right (2 ^ g) (show 2 ^ r + 1 ≤ M by omega)
     have hpos : 0 < 2 ^ g := by positivity
@@ -1059,9 +1068,9 @@ theorem fisch_profile_sharp {p : ℕ} [Fact p.Prime] (t L m : ℕ)
     (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
     (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
     (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
-    {l zs : List ((FischIn p m → Bool) → Bool)} {g : ℕ}
+    {l zs : List ((FischIn p m → Bool) → Bool)} {g M : ℕ}
     (h : NSeqZ l zs) (hF : fischFn p t m ∈ l)
-    (hn : zs.length = m - 1) (hg : NotProfile zs g) (hs : m - 1 ≤ g) :
+    (hn : zs.length = m - 1) (hg : NotProfile zs g M) (hs : M ≤ 2 ^ (m - 2) ∨ m - 1 ≤ g) :
     8 ^ t ≤ 2 * l.length := by
   have hm := three_le_of_sq_le hpm
   have hr : m - 1 = m - 2 + 1 := by omega
