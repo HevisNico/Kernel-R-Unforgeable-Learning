@@ -181,4 +181,56 @@ theorem middle_bit_obdd [Fintype Node] (hn : 1 ≤ n) (D : OBDD π Node)
   obtain ⟨k,_,hk⟩ := middle_bit_rows hn π
   exact transfer_loss hk (D.rows_le hn hd k)
 
+/-- A fully levelled diagram starts at level zero and advances by one
+on each edge. All its terminals are at level 2*n. -/
+def OBDD.Levelled (D : OBDD π Node) : Prop :=
+  stage π (D.query D.root) = 0 ∧
+  ∀ s i b, D.query s = some i → stage π (D.query (D.child s b)) = (π i).val + 1
+
+private theorem OBDD.reaches_level (D : OBDD π Node) (hl : D.Levelled)
+    (x : Bits n) (k : ℕ) (hk : k ≤ 2*n) :
+    ∃ a : Node, stage π (D.query a) = k ∧
+      ∀ y, D.eval D.root (merge π k x y) = D.eval a y := by
+  induction k with
+  | zero =>
+    refine ⟨D.root,hl.1,fun y => ?_⟩
+    exact D.after _ _ _ _ (Nat.zero_le _)
+  | succ k ih =>
+    obtain ⟨a,ha,he⟩ := ih (by omega)
+    cases hq : D.query a with
+    | none =>
+      rw [hq,stage] at ha
+      omega
+    | some i =>
+      rw [hq,stage] at ha
+      have hb := hl.2 a i (x i) hq
+      rw [ha] at hb
+      refine ⟨D.child a (x i),hb,fun y => ?_⟩
+      have hm : merge π k x (merge π (k+1) x y) = merge π (k+1) x y := by
+        funext j
+        simp only [merge]
+        split <;> split <;> first | rfl | omega
+      rw [← hm,he,OBDD.eval]
+      split
+      · grind
+      next j hj =>
+        obtain rfl := Option.some.inj (hq.symm.trans hj)
+        rw [show merge π (k+1) x y i = x i from ite_eq_left (by omega)]
+        exact D.after _ _ _ _ hb.ge
+
+/-- For fully levelled OBDDs the same lower bound holds at one level. -/
+theorem levelled_width [Fintype Node] (hn : 1 ≤ n) (D : OBDD π Node)
+    (hd : D.Computes (n-1)) (hl : D.Levelled) :
+    ∃ k ≤ 2*n, 2^n ≤ (univ.filter (fun a => stage π (D.query a) = k)).card * 2^6638 := by
+  obtain ⟨k,hk,hc⟩ := middle_bit_rows hn π
+  refine ⟨k,hk,transfer_loss hc ?_⟩
+  rw [← Fintype.card_coe (univ.filter (fun a => stage π (D.query a) = k))]
+  refine row_transfer (fun s b => D.eval s.val (bits n b)) ?_
+  intro z hz
+  obtain ⟨a,ha,he⟩ := D.reaches_level hl (bits n z) k hk
+  refine ⟨⟨a,mem_filter.mpr ⟨mem_univ _,ha⟩⟩,fun b => ?_⟩
+  change high (product n (combined π k z b)) = _
+  rw [high_iff hn,← hd _ (combined_mem π k hz b),combined_bits]
+  exact he _
+
 end MiddleBit
