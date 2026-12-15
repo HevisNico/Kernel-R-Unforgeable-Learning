@@ -2,6 +2,8 @@
 
 **Research note for review · 15 December 2026**
 
+[Which entries must affect the NOT gates?](cuts.pdf) · [LaTeX source](cuts.tex) · [Comparison and moment checks](check_cuts.py) · [Lean proofs](../../../lean/FischPoly.lean)
+
 [The half-cube threshold for NOT traces](traces.pdf) · [LaTeX source](traces.tex) · [Independent search](check_traces.py) · [Lean proofs](../../../lean/FischPoly.lean)
 
 [Which NOT gates must depend on each other?](dependencies.pdf) · [LaTeX source](dependencies.tex) · [Dependency checks](check_dependencies.py) · [Lean theorem](../../../lean/FischPoly.lean)
@@ -12,9 +14,47 @@
 
 For $n=2^m-1$, can the superpolynomial size bound in
 [FischGap](../../../lean/notes/FischGap.md) survive one more NOT gate?
-**The unrestricted size bound at $m-1$ NOT gates remains open.** The Lean results
-retain the bound under explicit conditions on the NOT outputs. The four papers
-develop further arguments for independent review.
+**The unrestricted size bound at $m-1$ NOT gates remains open.** The five papers
+separate the Lean results from further arguments for independent review.
+
+## What if every NOT can reach every later NOT?
+
+Start with [the new supplement](cuts.pdf), especially Sections 4–7. Set the
+padding bits to one so that the output is POLY on the whole matrix cube.
+An entry is **inactive** if turning it on never changes the NOT vector when
+both endpoints reject. The witnessing edges for different active entries
+may occur at different matrices. There is no assumption about missing wires.
+
+**Theorem 1, for review.** Write $S=s+r$ for program size plus the number of
+NOT gates. Assume $p$ prime, $t,L\ge2$, $t\le 2^L$ and
+$64t^2L<p\le128t^2L$. For $2\le k\le t/4$, if at least $4kp^2/t$ entries
+are inactive, then $S>8^k$. For fixed integer $d\ge1$, a circuit with
+$S\le p^d$ must have fewer than $8(d+1)p^2/t$ inactive entries for all
+sufficiently large $t$.
+
+For **any** set of at least $4kp^2/t$ free entries, Section 7 also gives a
+single assignment to the other entries for which the restricted function
+has no monotone circuit of size at most $8^k$. This assignment works for all
+circuits at once. Section 9 gives a limitation. A single weight threshold
+can make every entry active using just two NOT vectors on this cube.
+
+**In Lean.** Read the NOT outputs as a binary integer $Z$, earliest first.
+For any $j<2^r$, `NSeqZ.cut_mono` builds a monotone test of size at most $S$
+that accepts below $j$ and uses the original output at equality.
+`fisch_distribution_cut` gives one threshold for every dense label size
+under the graph count hypothesis. For $S\le4^t$, include each entry
+independently with probability $1-1/(8t)$. By `NSeqZ.poly_rare_stalls`, the
+probability of acceptance or no strict decrease from the zero matrix is at
+most $2^{1-t}$. These results allow all connections between the NOT gates.
+
+**Where the paper proof begins.** Fix the complement of an arbitrary set
+of free entries. The Lean lemma `NSeqZ.stalls_of_fibers` bounds failed
+changes on rejected trials from counts of positive labels through one and
+$k$ free entries. `NSeqZ.active_edge_of_fibers` gives an edge under finite
+count hypotheses. Sections 5–7 use random restrictions and fourth moments
+to supply the counts. In Section 8, `fisch_packed_path` formalizes the
+deterministic chain argument assuming a packing. The packing construction
+and the simultaneous bound for many orders remain paper arguments.
 
 ## Which triples of missing dependencies force a lower bound?
 
@@ -137,6 +177,7 @@ python3 check_fischpoly.py
 python3 check_orbits.py
 python3 check_dependencies.py
 python3 check_traces.py
+python3 check_cuts.py
 ~~~
 
 Use Python 3.10 or later with assertions enabled. All scripts use the standard library.
@@ -165,7 +206,13 @@ through seven gates, including an exact comparison on all 154 surviving graphs
 through five gates. Run it in the repository so it can find the Lean file.
 The last line should read **All local trace checks passed.**
 
-To rebuild the four PDFs in the same directory, run each command twice with
+The comparison checker tests 1,088,640 cut tables across 604,800 programs.
+It computes moments for 137 fibers over 512 backgrounds, checks the fourth
+moments for pairs of entries against 60,625 ordered tuples and counts
+successful samples for four ways of grouping three blocks. The last line
+should read **All cut checks passed.**
+
+To rebuild the five PDFs in the same directory, run each command twice with
 XeLaTeX, Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math installed.
 
 ~~~sh
@@ -173,6 +220,7 @@ xelatex -halt-on-error -interaction=nonstopmode fischpoly.tex
 xelatex -halt-on-error -interaction=nonstopmode orbits.tex
 xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
 xelatex -halt-on-error -interaction=nonstopmode traces.tex
+xelatex -halt-on-error -interaction=nonstopmode cuts.tex
 ~~~
 
 ## Relation to the Lean results
