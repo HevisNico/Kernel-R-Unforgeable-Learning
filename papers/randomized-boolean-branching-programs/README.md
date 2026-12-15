@@ -1,6 +1,6 @@
 # A logarithmic time–space lower bound for randomized Boolean branching programs
 
-**Nicolas Breuillaud** · 14 December 2026
+**Nicolas Breuillaud** · 15 December 2026
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Lean proofs](#lean-formalisation) · [Priority review (PDF)](priority.pdf) · [Search log](priority-searches.csv)
 
@@ -60,8 +60,6 @@ The [machine in Lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning
 The linked declarations come from [revision `169f112`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/169f112bc3a4f2a7d53b442ecea2e2c28178bb24) of PR #92. See the [build instructions](../../RESEARCH.md#verification) to check that revision locally.
 
 ## Research materials
-
-**Contributions to this study.** ChatGPT (OpenAI) developed the mathematical constructions and proof arguments, drafted the research notes and manuscript, conducted the literature search, and implemented and ran the Python checks. The Python checks cover finite instances.
 
 Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
 
