@@ -1,0 +1,368 @@
+\input{../layout}
+\hypersetup{pdftitle={Fooling near-maximal parity decision trees},
+ pdfsubject={Pseudorandom generators for affine partitions and linear-size Boolean circuits}}
+\renewcommand{\running}{Fooling near-maximal parity decision trees}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{53ea45d434d90ce363f0dd689ce8982fd4ede054}
+\newcommand{\prior}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/candidate-first/main.pdf}
+\newcommand{\hl}{https://eccc.weizmann.ac.il/report/2025/003/revision/1/download/}
+\newcommand{\ck}{https://www2.cs.sfu.ca/~kabanets/papers/linsize-eccc.pdf}
+\newcommand{\ci}{https://arxiv.org/pdf/1504.07648}
+\newcommand{\lin}{https://eprint.iacr.org/2018/746.pdf}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\ceil}[1]{\lceil #1\rceil}
+\newcommand{\floor}[1]{\lfloor #1\rfloor}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and setting}{results}
+\mast{Pseudorandomness and complexity}{Fooling near-maximal\\parity decision trees}
+\noindent\textbf{Abstract.} A parity decision tree can choose each linear query after seeing the
+previous answers. We construct a pseudorandom generator that approximates the distribution of
+the entire leaf reached by such a tree. For $M$ leaves the seed length is at most
+$\log M+O(\log^2 n)$ at inverse polynomial error.
+The same generator works for arbitrary partitions into affine spaces. Combined with the simulation
+of Chen and Kabanets, it fools general Boolean circuits with $2.49n$ gates using a linear saving
+in randomness and exponentially small error.
+\ruleend
+
+\sub{The question}
+Hoza and Lv give a generator for ordinary decision trees and a hitting set for parity decision
+trees. In \href{\hl\#page=26}{Section 8 of their full paper} they ask for an explicit generator
+that fools near-maximal parity trees and $B_2$-circuits of size $2.49n$ with seed length
+$(1-\Omega(1))n$. We give a quantitative answer in terms of the number of leaves.
+
+Write $U_n$ for the uniform law on $\bits^n$. All logarithms are binary. A parity tree
+queries one linear form at each internal node and branches on its value. Its size is the number
+of leaves. For an affine partition
+$\mathcal P$ let $\mathcal P(x)$ denote the unique cell containing $x$. We measure error by total
+variation of the cell distributions under the generator and $U_n$. This controls every labelling
+of the cells by output bits. The generator is independent of the partition.
+
+\boxnote{\textbf{Theorem A.} For integers $n,M,u\ge1$, put
+\[
+  k=\min\{n,\ceil{\log M}+u\},\qquad L=u+3\ceil{\log n}+6 .
+\]
+There is an explicit generator with error at most $2^{-u}$ for every partition of $\bits^n$
+into at most $M$ affine spaces. Its seed length is at most
+\[
+  \min\!\left\{n,\; k+O\!\left(L\log\!\left(2+\frac{\min\{k,n-k\}}{L}\right)\right)\right\}.
+\]
+For every fixed $\alpha>0$ and every $0<\eps<1$, the seed length for error $\eps$ is at most
+\[
+             (1+\alpha)\log M+O_\alpha(\log(n/\eps)).
+\]
+\textbf{Corollary B.} For each fixed $0<\delta<1$, seed length $(1-\Omega_\delta(1))n$
+and error $2^{-\Omega_\delta(n)}$ suffice for all parity decision trees with at most
+$2^{(1-\delta)n}$ leaves and all $B_2$-circuits of size at most $(2.5-\delta)n$.}
+
+\sub{Why transpose a condenser?}
+For independent uniform strings $s,z$, use $s$ to select a binary matrix $C_s$ and output $C_s^\top z$.
+If $C_s$ is injective on the span of the queries defining a leaf, that leaf gets its exact
+uniform probability for this $s$. Different leaves may have different exceptional seeds.
+We charge each exception to the uniform mass of its leaf.
+
+\topic{From a rank guarantee to a distribution on leaves}
+Let $C_s$ have $t$ rows and $n$ columns, with a uniform $d$-bit index $s$. Suppose that for
+each fixed $k$-dimensional subspace $W\le\bits^n$,
+\[
+                 \Pr_s[\ker C_s\cap W\ne\{0\}]\le\eta .                 \tag{1}
+\]
+Extending a basis gives (1) in smaller dimensions. Identify rows with their transposes.
+Sample $X=C_s^\top z$ with $z\sim U_t$ independent of $s$, using $d+t$ bits.
+
+\sub{One affine cell}
+Write a nonempty cell as $F=\{x:Ax=b\}$ with $A$ of full row rank $r$. Its uniform
+mass is $p_F=2^{-r}$. If $r\le k$, apply (1) to the row space of $A$. For each good $s$,
+\[
+  \rk(AC_s^\top)=\rk(C_sA^\top)=r,\qquad
+  \Pr_z[AC_s^\top z=b]=2^{-r}.
+\]
+Dropping all other indices gives the one-sided estimate
+\[
+                         q_F:=\Pr[X\in F]\ge(1-\eta)p_F.               \tag{2}
+\]
+A symmetric relative bound can fail. Mixing $I_n$ with a fraction $\eta$ of zero
+matrices gives mass $(1-\eta)2^{-r}+\eta$ to a cell containing zero.
+
+\sub{A partition}
+Sum the positive deficits $(p_F-q_F)_+=\max\{p_F-q_F,0\}$. Apply (2) when the
+codimension $r_F$ is at most $k$. Otherwise charge the full uniform mass. This gives
+\[
+  \TV(p,q)=\sum_F(p_F-q_F)_+
+  \le \eta\!\!\sum_{r_F\le k}p_F+\sum_{r_F>k}p_F
+  \le \eta+M\,2^{-k-1}\ind_{\{k<n\}} .                                \tag{3}
+\]
+With $\eta=2^{-u-1}$ and $k$ from Theorem A this is at most $2^{-u}$. For $k=n$ use $U_n$.
+This extends \href{\hl\#page=16}{Hoza and Lv's Lemma 5.2} from subcubes to affine cells.
+
+Each path fixes its own equations, even for adaptive queries. Discard inconsistent paths
+and redundant equations. The resulting affine cells partition the cube. For depth at most
+$k$ the tail in (3) vanishes. The tree has no separate access to $s$.
+
+\sub{An example with no common good index}
+Ask $x_1$, then $x_2$ if $x_1=0$ and $x_3$ otherwise. Choose four equally likely rank-two
+maps on $\bits^3$ with respective kernel generators $e_2,e_1+e_2,e_3,e_1+e_3$.
+Each fails on one query span. Any three generators are independent, so (1) holds for
+$k=2$, $\eta=1/2$. In path order $00,01,10,11$ the masses are $3/8,1/8,1/4,1/4$.
+
+\sub{A lower bound from the last query}
+Let an $a$-bit generator fool depth-$m$ parity trees with error $\eps<1/2$, $1\le m\le n$.
+Read $m-1$ coordinates. For each prefix with at most $n-m+1$ seeds, all possible suffixes
+lie in an affine hyperplane of $\bits^{n-m+1}$. Accept on the other half by one parity
+query. Reject on heavier prefixes. No generated input is accepted, so at most a $2\eps$
+fraction of prefixes are light. Counting seeds on the others gives
+\[
+                   2^a\ge(1-2\eps)\,2^{m-1}(n-m+2).
+\]
+
+\topic{A binary linear condenser suffices}
+We use the Guruswami--Umans--Vadhan construction with Cheraghchi's choice of a
+power of two. We include the interpolation argument to track the constants and the
+running time for exponentially small error. See \href{\ci\#page=35}{Cheraghchi and
+Indyk, Appendix A, Construction 1 and Corollary 38}.
+
+\sub{The map}
+For ambient dimension $1\le w\le 2n$, target dimension $1\le j\le\min(w,n)$ and
+an integer $h\ge1$, put
+\[
+ d=h+L,\qquad Q=2^d,\qquad H=2^h,\qquad \ell=\ceil{j/h}.
+\]
+Fix a monic irreducible $g\in\F_Q[Y]$ of degree $w$. Regard a binary input as the
+coefficient vector of $f\in\F_Q[Y]$ of degree below $w$. Set $f_0=f$ and
+$f_{i+1}=f_i^H\bmod g$. For $s\in\F_Q$ use the map
+\[
+                 D_s(f)=(f_0(s),\ldots,f_{\ell-1}(s))\in\F_Q^\ell .
+\]
+In a fixed binary basis this is a $d\ell$-by-$w$ binary matrix. Frobenius powers,
+reduction modulo $g$ and evaluation are all $\bits$-linear.
+
+\sub{The rank estimate}
+Fix a binary $j$-space $W$ and put $K=2^j$. We claim that
+\[
+ \sum_{s\in\F_Q}|D_s(W)|\ge K(Q-B),\qquad B=(w-1)(H-1)\ell .          \tag{4}
+\]
+Otherwise there is a nonzero polynomial
+\[
+ R(Y,T_0,\ldots,T_{\ell-1})=\sum_{a=0}^{K-1}p_a(Y)\prod_{i=0}^{\ell-1}T_i^{a_i},
+ \qquad a=\sum_{i=0}^{\ell-1}a_iH^i,\quad 0\le a_i<H,
+\]
+with $\deg p_a<Q-B$, vanishing on all pairs $(s,D_s(f))$ for $f\in W$. Indeed
+$K\le H^\ell$, and the $K(Q-B)$ unknown coefficients outnumber the distinct constraints.
+For each $f\in W$, $R(Y,f_0(Y),\ldots,f_{\ell-1}(Y))$ has degree below $Q$ and
+vanishes on $\F_Q$, so it vanishes identically.
+
+Divide all $p_a$ by their largest common power of $g$. The identities still hold. Reducing
+them modulo $g$ gives a nonzero polynomial $\sum_{a<K}\bar p_a Z^a$ over the field
+$\F_Q[Y]/(g)$ with the $K$ distinct residues of $f\in W$ as roots, which is impossible.
+This proves (4). Each bad seed contributes at least $K/2$ to the sum of the
+deficits $K-|D_s(W)|$. This sum is at most $KB$. Since $w\le2n$, $\ell\le n$
+and $H/Q=2^{-L}$, we obtain
+\[
+       \Pr_s[D_s|_W\text{ is not injective}]\le 2B/Q\le 4n^2\,2^{-L}. \tag{5}
+\]
+
+\sub{The direct construction}
+Use $w=n$, $j=k$, and $h=\ceil{L/\alpha}$ for a fixed positive rational $\alpha$.
+The map $G(s,z)=D_s^\top z$ uses
+\[
+  d+d\ell\le 2d+(d/h)k\le(1+\alpha)k+2d
+\]
+bits. Equations (3) and (5) give the stated fixed-$\alpha$ bound with $u=\ceil{\log(1/\eps)}$,
+since $d=O_\alpha(L)$. A smaller rational constant suffices for arbitrary $\alpha>0$.
+A one-cell partition needs no bits, and for $n=1$, $M\ge2$ one uniform bit suffices.
+
+\lead{Explicit evaluation}\href{https://www.shoup.net/papers/detirred.pdf}{Shoup's
+algorithm} constructs both fields deterministically in polynomial time in $w,d$.
+Use $h$ modular squarings per step and evaluate on the binary basis to obtain the matrix.
+The interpolation polynomial is only used in the proof.
+
+\topic{Reducing the excess number of rows}
+We now prove the sharper bound in Theorem A. Every call to (5) uses $h=4L$, costs $5L$
+index bits and returns $5L\ceil{j/(4L)}\le5j/4+5L$ rows. All calls use fresh, independent
+indices. The following projection step is from
+\href{\prior\#page=2}{the rank argument in Kernel R, PR 100, p.~2}.
+
+\sub{Projecting half of a fixed space}
+For $20L\le r\le w\le n$, we construct a matrix with $\floor{r/2}$ rows that has full
+row rank on any fixed $r$-space $V\le\bits^w$, provided two calls succeed.
+\begin{enumerate}
+\item Apply (5) at dimension $r$ and pad with zero rows to $b=\ceil{3r/2}$ rows.
+Call the resulting matrix $D$. On success $U=DV$ has dimension $r$.
+\item Apply (5) in ambient dimension $b$ at target dimension $b-r$, obtaining $E$.
+Conditional on the first index, success on $U^\perp$ gives $\ker E\cap U^\perp=\{0\}$.
+The row count is at most $5(b-r)/4+5L\le b-\floor{r/2}$.
+\item Take as rows of $B$ the first $\floor{r/2}$ vectors of a canonical basis of $\ker E$.
+Return $BD$. A nontrivial row combination vanishing on $V$ would give a nonzero
+vector in $\ker E\cap U^\perp$.
+\end{enumerate}
+The row counts hold for every index. The evaluator never tests success or uses $V$.
+
+\sub{Compressing the orthogonal complement}
+Set $q=\min\{n,5L\ceil{k/(4L)}\}$. Use $A=I_n$ if $q=n$, and otherwise take $A$ from (5)
+at dimension $k$ in $\bits^n$. Fix a $k$-space $W$. When $A$ succeeds, $V=(AW)^\perp$
+has dimension $R=q-k$. Construct a matrix $P$ on $\bits^q$ by the following rule.
+\begin{itemize}
+\item Start with no rows and $r=R$. While $r\ge20L$, append a fresh block from the
+projection step in ambient dimension $q$ and replace $r$ by $\ceil{r/2}$.
+\item After $J$ steps let $a$ be the remaining $r$. Take as rows of $T$ the first $k+a$
+vectors of a canonical basis of $\ker P$. Return $C=TA$.
+\end{itemize}
+The block sizes depend only on $q,k,L$. The space $V$ is used
+only in the analysis. Conditional on the indices so far and their success, $V\cap\ker P$
+is a fixed space of dimension $r$ before each step.
+Full rank there reduces this dimension by exactly the number of appended rows. Hence
+$P$ ends with $R-a$ independent rows on $V$. In particular $\dim\ker P=k+a$, and
+\[
+  \ker T=\row(P),\qquad \row(P)\cap V^\perp=\{0\},\qquad V^\perp=AW.
+\]
+It follows that $C$ is injective on $W$. Even on failure $\dim\ker P\ge k+a$,
+and the same rule defines $T$. Use reduced row echelon form with free columns in increasing order.
+
+\sub{Accounting for all indices}
+There are at most $1+2J\le1+2n$ calls, each with conditional failure probability bounded
+by (5) given previous successes. The probability of any failure is at most
+$(1+2n)4n^2\,2^{-L}<2^{-u-1}$.
+With $a<20L$, the final transpose generator uses at most
+\[
+           k+a+5L(1+2J)\le k+(25+10J)L                                  \tag{6}
+\]
+bits. Here $R\le\min\{n-k,k/4+5L\}$ and $r=\ceil{R/2^i}$ after $i$ steps. Thus
+$J=O(\log(2+\min\{k,n-k\}/L))$. Use the identity generator whenever it is shorter.
+All dimensions are fixed before sampling. For $k<n$ we have $u<n$, so evaluation takes
+polynomial time in $n$. This proves Theorem A.
+
+\topic{A linear saving for general Boolean circuits}
+\sub{From a leaf bound to a seed length}
+Let $g$ be an integer with $2^{16}(1+\ceil{\log n})\le g\le n$. For all parity trees with
+at most $2^{n-g}$ leaves, use the generator for $M=2^{n-g}$, even for smaller trees. Take
+\[
+        u=\floor{g/4096},\qquad k=n-g+u,\qquad
+        g/4096\le L=u+3\ceil{\log n}+6\le g/2048.
+\]
+Since $R\le n-k\le g$, after at most twelve halvings the residual dimension is below
+$20L$. Equation (6) bounds the seed length by $n-g+u+145L\le n-g/2$. Consequently
+\[
+ \boxed{\quad \text{seed length}\le n-g/2,\qquad
+               \text{error}\le 2^{-g/8192}.\quad}                      \tag{7}
+\]
+The bound applies to affine partitions as well. In particular we may take
+$g=\floor{\delta n}$ for any fixed $0<\delta<1$ and sufficiently large $n$.
+
+\sub{The simulation}
+A $B_2$-circuit has arbitrary two-input Boolean gates and unrestricted fan-out. Size counts
+gates. By \href{\ck\#page=11}{Chen and Kabanets, Lemma 4.6}, a circuit with $s<2.5n$
+gates has an equivalent parity decision tree with at most
+$2^{n-\Omega((2.5n-s)^2/n)}$ leaves. For $s\le(2.5-\delta)n$ this permits
+$g=\Omega(\delta^2 n)$ in (7). Taking a common lower bound on the two gaps proves
+Corollary B. The generator needs only the leaf bound.
+
+\sub{An explicit choice for $2.49n$ gates}
+Here are details giving one numerical choice of $g$. Use the generalized tree of
+\href{\ck\#page=10}{Chen and Kabanets, Section 4.1}. A query eliminates one free variable
+for a parity, or two for a \emph{twig}, a two-variable gate of AND type up to negations.
+A path of depth $d$ with $t$ twigs therefore satisfies $d+t\le n$. If $l$ of these twigs
+take the outcome admitting three assignments, the path has uniform mass
+\[
+                 2^{-(d-t)}(3/4)^l(1/4)^{t-l}=3^l2^{-d-t}.
+\]
+Indeed, a parity fixes one pivot as a function of the remaining free variables. Both inputs
+of a twig leave the circuit, so its outcome imposes no condition on the remaining variables.
+Expanding a twig into variable tests that stop as soon as its value is known gives two
+branches for its three-assignment outcome and one for the other. The path has $2^l$ copies.
+
+Put $b=\floor{n/700}$ and $D=n-b$. The initial number of gates plus variables is at most
+$3.49n$. With independent fair branch choices, \href{\ck\#page=10}{Lemma 4.2} bounds
+the probability of still being internal at depth $D$ by
+$\exp(-(n/200)^2/(2D))\le 2^{-n/80000}$, since $3.5D-3.49n\ge n/200$.
+Thus at most $2^{D-n/80000}$ internal prefixes survive. Each gives at most
+$2^t2^{n-D-t}=2^b$ expanded leaves, by the remaining free variables.
+
+Among leaves of depth at most $D$, those with $l\le b/2$ give at most $2^{D+b/2}$
+copies altogether. For the others the ratio of copies to uniform mass is
+$2^{d+t}(2/3)^l\le2^n(2/3)^{b/2}$. Summing their disjoint masses bounds the total leaf
+count after expansion by
+\[
+             2^{n-n/80000}+2^{n-b/2}+2^n(2/3)^{b/2}\le 2^{n-\floor{n/160000}}
+\]
+for all sufficiently large $n$. Indeed $b\ge n/1400$ for $n\ge1400$ and
+$(2/3)^{b/2}\le 2^{-b/4}$, so the sum is at most $3\cdot 2^{n-n/80000}$.
+Thus $g=\floor{n/160000}$ works in (7) once its size condition holds. For smaller $n$
+use uniform bits.
+
+\topic{What follows from earlier work?}
+\sub{A second proof for a fixed gap}
+The qualitative saving for a fixed gap also follows from older affine extractor results.
+We give the deduction to separate that consequence from the dependence on $M$ in Theorem A.
+
+Fix $0<\gamma<1$. By Bourgain's affine extractor theorem, in the form of
+\href{\lin\#page=8}{Lin et al., Lemma 5}, on $N$ bits an explicit function $F$ extracts
+$\Omega_\gamma(N)$ bits with error $2^{-\Omega_\gamma(N)}$ from any affine source
+of dimension at least $\gamma N/4$. Set $N=n-m$ for $m=\floor{c_\gamma n}$ with
+$c_\gamma>0$ small enough that $m\le\gamma n/4$, $F$ can be truncated to $m$ bits,
+and its error $\rho$ satisfies $2^m\rho=2^{-\Omega_\gamma(n)}$. Here an affine source
+is uniform on an affine space. Extraction error is measured in total variation.
+
+Use the graph generator $x\mapsto(x,F(x))$ on $N$ uniform bits, the zero-message
+instance of \href{\lin\#page=21}{Lin et al., Lemma 22}. In an affine cell $A$ of
+dimension at least $\gamma n/2$, fix the last $m$ bits $y$. Every nonempty slice
+is affine of dimension at least $\gamma n/2-m\ge\gamma N/4$. For $(X,Y)$ uniform on $A$,
+averaging over $Y$ gives $|\Pr[F(X)=Y]-2^{-m}|\le\rho$. The graph distribution is the ambient
+uniform law conditioned on membership in the graph, an event of probability $2^{-m}$.
+Bayes' rule therefore gives
+\[
+  \left|\frac{\Pr_{x\sim U_N}[(x,F(x))\in A]}{\Pr[U_n\in A]}-1\right|
+  \le 2^m\rho .
+\]
+In a partition with at most $2^{(1-\gamma)n}$ cells the smaller cells have total uniform
+mass at most $2^{-\gamma n/2}$. Summing deficits as on page 2 gives exponential accuracy.
+This argument gives a linear saving for each fixed $\gamma$. It does not give the
+near-$\log M$ bound uniformly across sizes.
+
+\sub{The quantitative distinction}
+For instance, take $M=2^{\floor{\sqrt n}}$ and $u=\ceil{\log n}$. Theorem A uses
+$\sqrt n+O(\log^2 n)$ bits. The last-query argument on page 2 requires
+$\floor{\sqrt n}+\log n-O(1)$ bits. The graph argument above still uses a linear number
+of bits in this regime. Closing the gap between the two overheads remains a question for this construction.
+
+\sub{Sources and scope}
+\begingroup\small\raggedright
+\textbf{Decision trees.} W.~M. Hoza and Z.~Lv, \href{\hl}{\emph{Fooling Near-Maximal
+Decision Trees}}, RANDOM 2025, full version TR25-003, revision 1, Sections 5, 6 and 8.
+Their Remark 6.2 distinguishes existence of a good matrix from control of the fraction of bad
+matrices. R.~Chen and V.~Kabanets, \href{\ck}{\emph{Correlation Bounds and \#SAT Algorithms for
+Small Linear-Size Circuits}}, TCS 654 (2016), 2--10. Lemma numbers refer to the linked preprint.\par
+\textbf{Linear maps.} V.~Guruswami, C.~Umans and S.~Vadhan,
+\href{https://people.seas.harvard.edu/~salil/research/PVcondenser-abs.html}{\emph{Unbalanced Expanders and Randomness
+Extractors from Parvaresh--Vardy Codes}}, JACM 56 (2009).
+M.~Cheraghchi, \arx{1107.4709}, Section 5.5 on duality.
+M.~Cheraghchi and P.~Indyk, \emph{Nearly Optimal Deterministic Algorithm for Sparse Walsh-Hadamard
+Transform}, \arx{1504.07648}, Appendix A.
+V.~Shoup, \emph{New Algorithms for Finding Irreducible Polynomials over Finite Fields},
+Math. Comp. 54 (1990), 435--447.
+N.~Breuillaud, \href{\prior}{\emph{Shorter seeds for candidate-first exposure}}, p.~2.\par
+\textbf{Affine extraction.} J.~Bourgain, \emph{On the Construction of Affine Extractors},
+GAFA 17 (2007), 33--57. F.~Lin, M.~Cheraghchi, V.~Guruswami, R.~Safavi-Naini and H.~Wang,
+\href{\lin}{\emph{Secret Sharing with Binary Shares}}, ePrint 2018/746, Lemmas 5, 20 and 22.\par
+\endgroup
+
+\sub{Research roles and AI use}
+\begingroup\small
+\noindent Nicolas Breuillaud coordinates the Kernel R research programme and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the technical
+and mathematical work, including model development, proof construction, implementation and
+manuscript preparation.
+
+\noindent Lean checks formal proofs against their definitions and hypotheses. Physical assumptions,
+informal arguments and experimental claims remain subject to independent review.\par
+\endgroup
+\end{document}
