@@ -1,0 +1,442 @@
+\input{../layout}
+\hypersetup{pdftitle={Shorter seeds for candidate-first exposure},
+ pdfsubject={Explicit adaptive exposure-resilient functions and affine covers}}
+\renewcommand{\running}{Shorter seeds for candidate-first exposure}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\rankmap}{\mathcal R}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\ci}{https://arxiv.org/pdf/1504.07648\#page=35}
+\newcommand{\rao}{https://www.ias.edu/sites/default/files/math/csdm/08-09/arao_extractors_for_low_weight_affine_sources.pdf}
+\newcommand{\guv}{https://eccc.weizmann.ac.il/report/2006/134/download/\#page=4}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and setting}{results}
+\mast{Pseudorandomness and complexity}{Shorter seeds for\\candidate-first exposure}
+\noindent\textbf{Abstract.} An observer sees a candidate output before reading all but $k$ bits of a
+uniform input. We construct explicit functions with logarithmic output loss at fixed error when $k$
+is a constant fraction of the input length. We use a prefix of the output and an internal seed to
+select linear maps for groups of coordinates. We also give a bound for smaller error and a test for
+fibres covered by few affine spaces.
+\ruleend
+
+\sub{Setting and results}
+Let $X$ be uniform on $\bits^n$ and $f:\bits^n\to\bits^m$. An observer knows $f$ and gets $f(X)$ or
+an independent uniform $m$-bit word. It then reads at most $d=n-k$ coordinates of $X$ adaptively.
+Let $\adv_k(f)$ be the largest absolute difference of acceptance probabilities. Computation is
+unbounded. Logs are binary. A $k$-face fixes $d$ coordinates.
+\boxnote{\textbf{Theorem A.} Fix $0<\eta<1$. For sufficiently large $k\le n$ and integer $1\le u\le
+k^{1-\eta}$ there is a uniform deterministic polynomial-time family with
+\[
+ \adv_k(f)\le 2^{-u},\qquad k-m=O_\eta\big(\log k\,(\log k+u)\big).
+\]
+\textbf{Theorem B.} Fix $0<\eps,\delta<1$. For sufficiently large $n$ and $\delta n\le k\le n$,
+there is a uniform deterministic polynomial-time family with
+\[
+ \adv_k(f)\le\eps,\qquad k-m=O_{\eps,\delta}(\log k).
+\]
+In particular B covers $k=\lfloor n/2\rfloor$. Its extension on page 4 gives a loss of $O_\eps(\log
+k\,(1+\log\log\log k))$ for all large $k\le n$ at fixed error. Neither result requires advice.}
+
+\sub{Relation to the optimum}
+For fixed error and $k,n-k\to\infty$, \href{\srcurl\#L359-L444}{Theorem 13 of the exposure paper (PR
+94)} gives an optimal loss of $\log\log k+O_\eps(1)$ without a running time bound. Its projected
+inverse attains this loss when $k\le\frac{1}{16}\sqrt{n/\lceil\log n\rceil}$. The explicit optimum
+at $k=\lfloor n/2\rfloor$ remains open here.
+
+\sub{A one-sided bound for adaptive trees}
+Call a candidate $y$ good if, on \emph{every} coordinate face $F$ of dimension $k$,
+\[
+           \Pr[f(X)=y\mid X\in F]\ge (1-\tau)2^{-m}.                    \tag{1}
+\]
+If at most a fraction $\xi$ of the \emph{uniform} candidates are bad then $\adv_k(f)\le\tau+\xi$.
+Indeed, fix the candidate and the observer's coins, remove repeats and pad to $d$ reads. The
+accepting set is a disjoint union of such faces. Sum (1) with their input masses and then over good
+candidates. Dropping bad candidates costs at most $\xi$ of ideal acceptance. Apply the same argument
+to rejection. The tree may depend on the entire candidate.
+
+\topic{Two condensers give a full-rank projection}
+Put $D=\lceil\log n\rceil$, $L=D+u+4$ and $e=2^{-4L}$. Ambient dimensions below are at most $2n$. We
+use the linear version of the Guruswami--Umans--Vadhan lossless condenser. See
+\href{\ci}{Cheraghchi--Indyk, Appendix A, Corollary 38} and the strong formulation in
+\href{https://eccc.weizmann.ac.il/report/2021/075/download/\#page=17}{Lemma 4.7 of ECCC TR21-075}.
+\sub{Injectivity on a fixed subspace}
+For entropy $j$ in ambient dimension $w$, there is an explicit family of binary linear maps $C_s$
+with seed length $O(L)$, output length at most $5j/4+c_0L$, and
+\[
+           \Pr_s[C_s\text{ is not injective on }U]\le 2e                  \tag{2}
+\]
+for each fixed $j$-dimensional subspace $U\le\bits^w$. Use the lossless condenser at error $e$ and
+parameter $1/4$. For a uniform input on $U$, the joint seed and output are $e$-close to a
+distribution of min-entropy at least $|s|+j$. For any seed with rank below $j$ the true output has
+support size at most $2^{j-1}$. On the union of the corresponding seed--support pairs the comparison
+law has at most half the true mass. This proves (2).
+\sub{Extracting half in one round}
+There is an absolute $C$ such that for $r\ge CL$ and $r\le n$, a family $P_s$ with $O(L)$ seed bits
+and $\lfloor r/2\rfloor$ rows has full row rank on any fixed $r$-space $V\le\bits^w$ except with
+probability $4e$. Take $C$ large enough for both length inequalities below.
+\begin{enumerate}
+\item Apply (2) to $V$ and pad its output with zeros to $q=\lceil3r/2\rceil$ bits. Call the map
+$C_1$. With probability $1-2e$ or more, $U=C_1V$ has dimension $r$.
+\item With fresh bits apply (2) on $q$ bits at entropy $q-r$, producing $C_2$. Its length is at most
+$5(q-r)/4+c_0L\le q-\lfloor r/2\rfloor$. Conditional on a successful first map, $\ker C_2\cap
+U^\perp=0$ except with probability at most $2e$.
+\item Let $B$ have as rows the first $\lfloor r/2\rfloor$ vectors of a canonical basis of $\ker
+C_2$. Set $P_s=BC_1$. If a nonzero row combination of $P_s$ vanishes on $V$, that combination of
+rows of $B$ is a nonzero vector in $\ker C_2\cap U^\perp$, a contradiction.
+\end{enumerate}
+Neither map uses $V$ in its evaluation. The same guarantee applies to a larger subspace by fixing
+any $r$-space inside it.
+\sub{Concatenating rounds}
+Given a lower bound $r_0\le n$ on the initial dimension of $V$, append the rows of $P_s$ on the
+original ambient space using fresh seed bits at each round. Replace $r$ by $\lceil r/2\rceil$ until
+$r<CL$. Conditional on previous successful maps, the original subspace intersected with their
+kernels is fixed and has dimension at least the current $r$. Full rank on this intersection adds
+exactly the new number of rows to the rank. Write $\rankmap_s$ for the concatenated matrix, $S$ for
+the seed length and $m_0$ for the number of rows. With at most $D+1$ rounds we obtain
+\[
+ S=O((D+1)L),\qquad m_0>r_0-CL,\qquad
+ \Pr_s[\rk(\rankmap_s|_V)<m_0]\le4(D+1)e.                         \tag{3}
+\]
+Truncating rows preserves the guarantee. Padding seed lengths allows a common budget.
+
+\topic{Generating all rounds from the input}
+Assume first that $k\ge n^{1/3}$, so $D\le4\log k$ eventually. To generate the seed in (3), take
+\[
+ t=\lceil C_1 L\rceil,\qquad h=2tD,\qquad r_0=k-h .
+\]
+Here $C_1$ is a sufficiently large constant depending on $\eta$. For $n$ distinct
+$\alpha_i\in\F_{2^D}$ form $H$ with $h$ binary rows by expanding the columns
+\[
+                (1,\alpha_i,\alpha_i^2,\ldots,\alpha_i^{2t-1})^\top .
+\]
+Any $2t$ columns are independent by Vandermonde. In any set of $k$ columns the sums of $t$ distinct
+columns are all different, as a collision would give a nonempty dependence of size at most $2t$.
+Writing $V_F$ for the direction of a $k$-face,
+\[
+  \rk(H|_{V_F})\ge\log\binom kt\ge t\log(k/t)\ge (\eta/16)h .
+\]
+Indeed $t\le k^{1-\eta/2}$ eventually, and $h=o(k)$. This order of choosing the constants avoids any
+dependence of the required entropy rate on $C_1$.
+\sub{An internal seed}
+On any fixed face $HX$ is uniform on an affine space. By Bourgain's binary affine extractor, as
+stated in \href{\rao}{Rao, Theorem 2.14}, the constant rate $\eta/16$ gives $\beta h$ output bits
+within $2^{-\gamma h}$ of uniform for constants $\beta,\gamma>0$. Choose $C_1$ large enough to have
+$\beta h\ge S$ in (3) and $\gamma h\ge u+2$. Truncate the extractor to $S$ bits and call its output
+$s(HX)$. Set
+\[
+                  f(x)=\rankmap_{s(Hx)}x,\qquad m=m_0 .
+\]
+Condition on $HX=w$ in the support on $F$. The remaining distribution is uniform on an affine space
+of direction $V_F\cap\ker H$, independent of $w$ and of dimension at least $r_0$. Thus the total
+mass of $w$ for which the rows fail to have full rank is at most
+\[
+                  4(D+1)2^{-4L}+2^{-\gamma h}\le2^{-u}.
+\]
+All other $w$ give the uniform output exactly. Keeping only those terms proves (1) with
+$\tau=2^{-u}$, $\xi=0$. The loss is at most $h+CL$. In particular $u=D^2$ gives loss $O(\log^3 k)$
+and error $2^{-D^2}$ in this branch.
+\sub{Small $k$ and uniformity}
+For $k<n^{1/3}$ use equation (21) of the \href{\srcurl\#L359-L444}{exposure paper}. With
+$g=\lceil\log(2(k+2))\rceil$, take
+\[
+        m=k-\lceil\log(96g)\rceil-2u .
+\]
+Output the first $m$ bits of the inverse in $\F_{2^n}$ in a fixed binary basis, mapping zero to
+zero. The range in Theorem 13 holds eventually and $2^{k-m}\ge g$, so (21) gives
+$\adv_k(f)\le\sqrt{96g\,2^{m-k}}\le2^{-u}$. This completes Theorem A.
+
+Compute all ranks, kernels and bases using a fixed Gaussian elimination order. A seeded linear map
+can be materialized by evaluation on the standard basis. All fields are of fixed characteristic and
+admit deterministic polynomial-time arithmetic, including
+\href{https://www.shoup.net/papers/detirred.pdf}{Shoup's construction} for large degrees. Only the
+selected seeds are evaluated. Below a fixed size threshold one may return the empty word.
+
+\topic{Using a prefix of the candidate}
+We prove a version that also covers sublinear $k$. For $n^{1/3}\le k\le n$, at any fixed $0<\eps<1$,
+the loss is
+\[
+ O_\eps\!\left(\log k\left[1+\log\log\big(4+\log(4n/k)\big)\right]\right).       \tag{4}
+\]
+For $k\ge\delta n$ this is B. For $k<n^{1/3}$ use the projected inverse as on page 3. Thus for all
+$k$ at fixed error the loss is at most $O_\eps(\log k\,(1+\log\log\log k))$ for large $k$.
+
+\sub{Evaluation}
+Generate a short seed from $Hx$. Use it to partition the coordinates and produce a linear output
+header $a$ block by block. The header and fresh portions of the seed select the maps below. In each
+block, emit permanent bits and pass temporary bits to the next level. Replace each group of blocks
+by its parent until only a constant number remain. Append one last sum of linear images of their
+temporary bits. Only the analysis uses the free coordinates of the face.
+\sub{A sampler for the rank tests}
+Write $a$ for the first $A$ bits of the candidate, where $k/5\le A\le k/4$. Use the ordinary seeded
+extractor of \href{\guv}{Guruswami--Umans--Vadhan, Theorem 1.3} on $A$ bits at min-entropy $\lceil
+A/2\rceil$, error $n^{-6}$ and output length $\lfloor A/8\rfloor$ (truncate). Its seed $z$ has
+length $O(\log n)$. For example, take $\alpha=\gamma=1/2$ in that theorem. The error exceeds
+$\exp(-\sqrt A)$ eventually and $A\ge n^{1/3}/5$ dominates the seed length. Denote the output by
+$E(a,z)$.
+
+For a set $T$ of extractor outputs of uniform density $p_T$, fewer than $2^{\lceil A/2\rceil}$
+headers $a$ can satisfy $\Pr_z[E(a,z)\in T]>p_T+n^{-6}$. Otherwise the uniform source on that many
+exceptional headers would contradict extraction. Consequently for any \emph{fixed collection} of at
+most $2^{A/4}$ tests there is a set of good headers of uniform mass at least $1-2^{1-A/4}$ on which
+\[
+          \Pr_z[E(a,z)\in T]\le p_T+n^{-6}\quad\text{for every test }T.         \tag{5}
+\]
+A test can ignore trailing bits. We count the tests below, including all possible earlier linear
+maps when needed. Fixing a good candidate header before analyzing the fresh seeds is essential.
+
+\sub{Two tests for processing a block}
+Take $u=1$ in (3) and set $b=\lceil C(D+5)\rceil+2$. For a fixed subspace $V\le\bits^w$, $w\le n$,
+and a prescribed $l$ we have two tests on strings of $O(D^2)$ bits. Each has uniform failure
+probability at most $4(D+1)2^{-4(D+5)}$.
+\begin{itemize}
+\item If $\dim V\ge l+b$, use (3) with $r_0=l+b$, truncated to $l$ rows. Test failure is lack of
+surjectivity on $V$.
+\item If $\dim V\le l-b$, apply the preceding map to target $w-l$ rows, using $V^\perp$ in the
+analysis. Take as the new $l$ rows a basis of its kernel, using a fixed fallback if the first matrix
+lacks full row rank. Surjectivity on $V^\perp$ implies that $V$ meets the first row space trivially.
+Hence the new map is injective on $V$. If $l\ge w$, use zero-padded identity.
+\end{itemize}
+The encoder never needs to know $V$. On good headers (5) makes each failure probability at most
+$n^{-5}$ for large $n$. We can use the same short $z$ in all blocks at one step, by a union bound.
+Distinct steps use independent $z$ in the uniform seed analysis.
+
+\topic{Partitions and the internal seed}
+Choose a sufficiently large constant $B_0=2^{j_0}$ depending only on $\eps$, with $j_0\ge
+320+5\lceil\log(1/\eps)\rceil$. Let $B_*$ be the least power of two at least
+$\max(B_0,10^5\log(4n/k))$. Starting with $B=B_*$, replace $B=2^j$ by
+$B'=2^{\max(j_0,\lceil4j/5\rceil)}$ until reaching $B_0$. Write $J$ for the number of levels,
+including both ends. Then
+\[
+ J=O(1+\log\log(4+\log(4n/k))),\qquad B_* = O_\eps(\log n).
+\]
+\sub{Random partitions in the analysis}
+At level $B$, the first $\log B$ bits of the hash of each coordinate specify its block. For
+four-wise independence, evaluate a uniform polynomial of degree at most three over $\F_{2^D}$ at
+distinct points using $4D$ seed bits. Blocks at finer levels are nested inside coarser blocks. For
+each level let
+\[
+ \Delta_B=\lceil \sqrt{k}\,B^{-1/5}\rceil,\quad
+ p_B=\lfloor k/B\rfloor-2\Delta_B,\quad W_B=4\Delta_B.
+\]
+For any fixed $k$-face let $k_i$ be the number of its free coordinates in block $i$ at that level.
+With probability at least $1-\eps/4$ every block on every level satisfies
+\[
+                          |k_i-k/B|\le\Delta_B/2 .                        \tag{6}
+\]
+Indeed for $\mu=k/B\ge1$, the fourth centered moment is at most $\mu+3\mu^2\le4\mu^2$ by expanding
+and using four-wise independence. A union bound at level $B$ costs at most $64 B^{-1/5}$. Sum over
+dyadic $B\ge B_0$ and choose $B_0$ large enough.
+\sub{Seed budget and header}
+The algorithm uses the hash, one half-rank seed from page 2, two sampler seeds per level, and $B_0$
+final sampler seeds. The total is $O_\eps(JD)$ bits. Use the syndrome $H$ and Bourgain extractor of
+page 3 with $t=\lceil C_2 J\rceil$ and $h=2tD$. For fixed sufficiently large $C_2=C_2(\eps)$ the
+seed fits and has distance at most $n^{-3}$ from uniform on every face. The syndrome has constant
+rate since $t\le k^{1/2}$ eventually. All seed portions have predetermined lengths, using padding
+for any dimension-dependent choices. In particular $h+b=o(\min_B\Delta_B)$.
+
+For block $i$ write $H_i$ for $H$ restricted to its columns, and $V_i$ for the coordinate direction
+on the free positions in that block. At the finest level form a header of $t_0=\lfloor
+k/(4B_*)\rfloor$ linear bits per block, $A=B_*t_0$ total. Apply the half-rank construction with
+$r=2t_0$ to each block, reusing one seed. On (6), $\dim(V_i\cap\ker H_i)\ge2t_0$. A union bound
+gives simultaneous full rank there except with probability $o(1)$.
+
+\boxnote{Fix a target header $a$. For each seed, analyze the linear map obtained by supplying this
+fixed $a$ to every sampler. The function emits all header bits first, followed by the other
+permanent bits in level and block order. Whenever the linear equations give $a$, the actual function
+uses exactly these maps. We never assume the seed stays uniform conditional on the observed header.}
+
+\topic{Preserving rank across blocks}
+For a fixed seed and target header, every block $i$ at level $B$ has two linear outputs on its own
+coordinates. The $p_B$ permanent bits $P_i$ include all earlier permanent bits in the block. The
+$W_B$ temporary bits $Q_i$ are used at the next level. Our simultaneous invariants are
+\[
+ P_i(V_i\cap\ker H_i)=\bits^{p_B},\qquad
+ Q_i\text{ is injective on }U_i=V_i\cap\ker P_i.                       \tag{7}
+\]
+The second invariant uses the direction \emph{before} conditioning on $H_i$. In particular $\dim
+U_i=k_i-p_B\in[1.5\Delta_B,2.5\Delta_B+1]$ by (6). The syndrome on $U_i$ is a linear function of
+$Q_i$ on its image.
+\sub{Finest blocks}
+Start with the $t_0$ permanent header rows per block. Use the first test on page 4 to add
+$p_{B_*}-t_0$ permanent bits on the raw block input, using the direction in $V_i\cap\ker H_i$
+annihilated by the header. The available margin is at least $1.5\Delta_{B_*}-h>b$. With a fresh
+sampler seed use the second test to produce $Q_i$ from the raw input on the resulting $U_i$, again
+with margin greater than $b$.
+
+Counting possible tests requires the partition and header seeds, the block index, the possible first
+map seed and the free positions inside this block. Only $O(D^2)$ bits besides the free positions are
+needed. There are at most $2k/B_*$ free positions, so the logarithm of the number of tests is
+bounded by
+\[
+ O(D^2)+(2k/B_*)\log(e_{\rm nat} n B_*/(2k))< k/100
+\]
+eventually, by the choice of $B_*$, where $e_{\rm nat}=\exp(1)$. Here we used the usual binomial sum
+bound. The fixed coordinate values do not occur in a rank test.
+\sub{From $B$ blocks to $B'$ parents}
+Each parent has $q=B/B'$ children. Concatenate their permanent bits. These are jointly onto even on
+the kernel of the parent syndrome, since one can set every child syndrome to zero. On the kernel of
+these permanent rows in the free direction, the child temporary bits identify the remaining space
+with the product $R=\bigoplus_i Q_i U_i$. On $R$, the parent syndrome is $(z_i)_i\mapsto\sum_i T_i
+z_i$ for linear maps $T_i$ on the child images. Extend each $T_i$ arbitrarily to $W_B$ bits.
+
+Apply the surjectivity test on the concatenated temporary bits for $l=p_{B'}-q p_B$ new permanent
+bits, with test direction $R\cap\ker(\sum T_i)$. Here $l\ge0$ since $q\ge2$ and $\Delta_{B'}\le
+q^{1/5}\Delta_B+1$. The available margin is at least $1.5\Delta_{B'}-h$. Apply the injectivity test
+with a fresh seed on $R$ intersected with the kernel of the new rows, for $W_{B'}$ temporary bits.
+This proves (7) for the parent whenever the two tests pass. Indeed any old output has a preimage
+with parent syndrome zero. Moving inside the old kernel while keeping this syndrome zero sets the
+new permanent bits arbitrarily. On the old kernel the child maps jointly preserve the whole
+direction. Thus the new temporary map preserves the remaining direction even before imposing the
+parent syndrome.
+
+Each child image has a padded basis description of $W_B^2$ bits and each $T_i$ uses $hW_B$ bits.
+Including the first map seed, the test description costs at most
+\[
+ q(W_B^2+hW_B)+O(D^2)\le 64k B^{-1/5}+O(D^2)< k/100
+\]
+for large $B_0,n$, since $B'\ge B^{4/5}$. This counts all prior outcomes, even if they depend on
+$a$. The temporary input lengths are $o(n)$. On inputs where a prescribed linear dimension is
+infeasible, the algorithm may use zero rows as a fallback.
+
+\topic{Capacity of the final groups}
+Write $B=B_0$, $\Delta=\Delta_B$. In the top blocks now impose the separate syndrome constraints,
+keeping $R_i=Q_i(U_i\cap\ker H_i)$ of dimensions $r_i\ge k_i-p_B-h$. There will be $B$ output groups
+of $v=2\Delta-h-b$ bits each, in a space $Y$ of dimension $M=Bv$.
+\sub{A finite graph}
+Fix a bipartite graph on $B+B$ vertices of degree at most $256$ with $|N(S)|\ge4|S|$ on either side
+for $|S|\le B/8$, and with an edge between every pair of $B/8$-sets on opposite sides. Use the first
+such graph in exhaustive order. This is a constant-size search for fixed $\eps$.
+
+For existence take the union of 256 independent uniform perfect matchings. On one side the expansion
+failure probability is at most
+$\sum_{s=1}^{B/8}\binom Bs\binom B{4s}(4s/B)^{256s}$.
+Each summand is bounded by $[(8\exp(1))^5 2^{-256}]^s$, using $(\exp(1)B/s)^5(4s/B)^{256}$ as a
+base. Empty rectangles cost at most $4^B\exp(-256 B/64)$. The total for both sides and rectangles is
+below one. Repeated edges may be collapsed.
+\sub{Capacity inequalities}
+Let $E_i\le Y$ consist of the output groups adjacent to input $i$, and $E_S=\sum_{i\in S}E_i$. Put
+$c_i=r_i-b$. Then $\Delta\le c_i\le3\Delta$, $\Delta\le v\le2\Delta$, and $\sum_i c_i\ge
+k-Bp_B-B(h+b)\ge M$. For every subset $S$ of inputs,
+\[
+                   \dim E_S+\sum_{i\notin S}c_i\ge M.                   \tag{8}
+\]
+For $|S|\le B/8$, expansion gives $\dim E_S\ge\sum_{i\in S} c_i$. Otherwise fewer than $B/8$ output
+groups are untouched. Their neighbors all lie outside $S$ and number at least four times the
+untouched count. Their capacities therefore cover the missing output dimension.
+\sub{Sampling the last matrices}
+Let $x_i$ denote the input in block $i$. Use a fresh $z_i$ to read a binary matrix
+$M_i:\bits^{W_B}\to E_i$ from $E(a,z_i)$ in row order. Append $\sum_i M_i Q_i x_i$ to the permanent
+bits. For a fixed $R_i$ and any $K\le E_i$, a truly uniform matrix has rank modulo $K$ on $R_i$ at
+least $\min(c_i,\dim(E_i/K))$ except with probability at most $2^{-b}$. Indeed project the quotient
+further onto this many rows. They form a uniform matrix with at least $b$ more columns than rows, so
+use a union bound over nonzero row combinations.
+
+The matrix needs at most $W_B(512\Delta)$ bits. A description of $R_i,K$ costs at most
+$W_B^2+(512\Delta)^2$ bits plus indices. Each budget is below $k/100$ for large $B_0$. Thus across
+this and the preceding page there are fewer than $2^{A/4}$ tests altogether. The matrix fits within
+$\lfloor A/8\rfloor$ bits. Apply (5) to their entire collection. The descriptions enumerate possible
+tests in the proof. The encoder evaluates only the selected matrices.
+
+\topic{The final rank and the adaptive bound}
+\sub{Why all output groups fill}
+Use the uniform seed experiment at a fixed good $a$ and a fixed face. Condition on the preceding
+successful steps. Write $L_0=0$ and $L_i=\sum_{j\le i}M_j R_j$. After fixing earlier matrices, use
+the test of page 7 for each $S\subseteq\{i+1,\ldots,B\}$, with
+\[
+                K=E_i\cap(L_{i-1}+E_S).
+\]
+The seed $z_i$ is still uniform. The fraction failing any of these tests over all steps is at most
+$B2^B(2^{-b}+n^{-6})=o(1)$, since $B=B_0$ is fixed. With $d_i(S)=\dim(L_i+E_S)$, success gives
+\[
+ d_i(S)\ge\min\{d_{i-1}(S)+c_i,\ d_{i-1}(S\cup\{i\})\}.
+\]
+This follows because $\dim(E_i/K)=d_{i-1}(S\cup\{i\})-d_{i-1}(S)$. Unrolling from $d_B(\varnothing)$
+to $d_0(S)=\dim E_S$ and applying (8) gives $\dim L_B\ge M$. Thus the sum of the last matrices is
+onto all $M$ bits.
+\sub{Why a single syndrome suffices}
+All permanent rows at the top are onto on $\bigoplus_i(V_i\cap\ker H_i)$ by (7). On their kernel in
+this space the last matrices are onto by the previous paragraph. Consequently the entire
+fixed-header linear map is onto on that direct sum. This space is contained in $V_F\cap\ker H$,
+which suffices. Only the final $B_0$ blocks incur a separate syndrome loss in the output length.
+\sub{Transferring the seed calculation}
+For every good target $a$ and every face $F$, at most $\eps/4+o(1)$ of uniform seed strings fail.
+This accounts for (6), the header ranks, at most $2JB_*$ intermediate tests of failure probability
+$n^{-5}$ each, and the final constant number of quotient tests. Within one step there is no
+independence assumption across blocks. Conditional on prior steps the next sampler seed is fresh.
+
+Return to $X$ on this face. The seed generated from $HX$ differs from uniform by at most $n^{-3}$.
+For a fixed value $HX=w$, all matrices at the target header are fixed. When the ranks succeed, every
+complete candidate with this header occurs with probability exactly $2^{-m}$ conditional on $w$. The
+fixed-header linear map agrees with the actual algorithm on the entire preimage of that header.
+Discarding unsuccessful $w$ proves (1) with $\tau\le\eps/4+o(1)$. The exceptional uniform candidate
+fraction is at most $2^{1-A/4}$. This proves the claimed advantage.
+\boxnote{The output length is
+\[
+ m=Bp_B+Bv=B\lfloor k/B\rfloor-B(h+b)\quad (B=B_0).
+\]
+Thus $k-m<B_0(1+h+b)=O_\eps(J\log k)$. The constants depend strongly on the fixed error. This
+construction gives no uniform bound as the error tends to zero.}
+\sub{Finite checks}
+\texttt{check\_rank.py} uses standard Python. It checks all $5{,}079{,}040$ pairs of a
+three-dimensional subspace in five bits and a binary $3\times5$ matrix for the duality step. It also
+checks the merge recurrence, syndrome conditioning and a seven-bit example with three good
+candidates out of four and exact advantage $1/4$. The asymptotic theorems require the arguments
+above.
+
+\topic{A test for small unions of affine spaces}
+\noindent\textbf{Proposition C.} Let $a_0=\min(k,d)\to\infty$, $l=\log a_0$ and $N=\lfloor
+l^2/256\rfloor$. Suppose that, for each candidate $y$, we are given at most $N/4$ affine spaces of
+dimension $\le d+D_0$ with $0\le D_0\le a_0^{1/5}$. Suppose the union associated with $f(X)$
+contains $X$ with probability at least $1-\nu$. Then
+\[
+                          \adv_k(f)\ge 1-\nu-2^{-\Omega(l^2)}.               \tag{9}
+\]
+The spaces may depend arbitrarily on the candidate and need not be disjoint.
+The observer knows the proposed cover for each $y$. Its aim is to eliminate one piece with
+probability at least $1/2$ using only an $O(1/\log a_0)$ fraction of the reads still available.
+\sub{The observer}
+First read fixed coordinates until $u=\lfloor\sqrt{a_0}\rfloor$ reads remain. At each subsequent
+round retain spaces compatible with the answers, restricting them to the unread coordinates. Reject
+if none remain. Accept immediately if some remaining dimension exceeds $u+D_0+T$, with $T=\lceil
+l^2\rceil$. Otherwise choose one compatible piece and test a parity it forces. After $N$ tests
+accept if a piece remains. Covered real inputs are always accepted.
+
+For any fixed original piece the ideal probability of the high-dimension stop is at most $2^{-T}$.
+The first such stopping cylinders are disjoint. A cylinder with $u$ reads left has ideal mass
+$2^{u-d}$ and contains more than $2^{u+D_0+T}$ points of the piece, which has at most $2^{d+D_0}$
+points in total. Sum and then take a union bound over the pieces.
+\sub{A short parity at every round}
+As long as $u\ge a_0^{1/4}$, a selected piece has dimension at most $2u$ for large $a_0$.
+Parametrize it by free binary parameters. The $k+u$ unread bits are affine forms in those
+parameters. Put $p=\lceil8u/l\rceil$. There are more $p$-subsets of coordinates than possible linear
+parts of their sums, since
+\[
+     \log\binom{k+u}{p}\ge p\log((k+u)/p)\ge p\,l/2>2u .
+\]
+Two distinct subsets give equal linear parts. Their nonempty symmetric difference gives a parity
+with prescribed value at a cost of at most $2p\le18u/l$ reads. For all $N$ rounds the budget stays
+above $a_0^{1/4}$, since eventually $-\log(1-18/l)\le54/l$ and $54/256<1/4$.
+
+Under independent input, each tested parity uses fresh bits and disagrees with its prescription with
+conditional probability $1/2$. Every disagreement removes at least one piece. Extend by fair coins
+after a stop. Surviving all $N$ tests requires at most $N/4$ disagreements, an event of probability
+$2^{-\Omega(N)}$ by the binomial tail bound. This proves (9).
+\sub{Consequence at the target length}
+If every fibre is a union of $o(\log^2 a_0)$ affine pieces, accept immediately on candidates whose
+fibre has size above $2^{d+D_0}$. Their ideal fraction is at most $2^{k-m-D_0}$ by counting. Take
+$D_0=\lfloor a_0^{1/5}\rfloor$. Thus at $k=\lfloor n/2\rfloor$ and $k-m=O(\log n)$, such functions
+have advantage tending to one. In particular a selector of $\log\log k+O(1)$ bits with one affine
+piece per selector value and candidate cannot suffice. This does not rule out nonlinear fibres or
+more pieces.
+\end{document}
