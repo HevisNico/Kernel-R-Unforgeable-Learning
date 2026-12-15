@@ -29,6 +29,8 @@ Under either hypothesis, if $\tau\le 2D$ the gap tends to zero exactly when $m=o
 
 For the XOR of $a$ parity bits and $b$ disjoint products on distinct slots, $\tau=a$. When $a=4$ the exact criterion is $m=o(n^2)$ by Theorem B. For fixed $a\ge5$ both parts of Theorem C apply. In particular, four products give convergence at $m=\lfloor n^2/10\rfloor$.
 
+The [joint response analysis](../quadratic-bias-and-joint-responses/README.md#density-bounds) improves the sufficient coefficients to $0.230371$ and $0.202850$, respectively. The obstruction coefficients above still apply.
+
 ### How the constants arise
 
 Section 9.1 certifies convergence by rounding each iterate upwards. The exact boundary of the sufficient recursion lies between $0.2175834319639756$ and $0.2175834319639757$ for three products, and between $0.1901824712685231$ and $0.1901824712685232$ for four. Failure of the recursion alone gives no distinguishing test.

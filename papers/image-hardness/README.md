@@ -20,7 +20,7 @@ host-level arguments are on paper.
 
 ## Version notes
 
-This paper supersedes the [earlier draft](../../PAPER.md). It corrects two points.
+This paper supersedes the [earlier draft](../../archive/PAPER-erased-bit.md). It corrects two points.
 
 - **Proposition P (§7.2).** For $A_5$, the corrected constant is
   $c_2 = 1/(1.5 \cdot 92^2) \approx 7.876 \times 10^{-5}$.

@@ -1,25 +1,69 @@
 # Research guide
 
-[Training histories](#training-histories) · [Proof size](#proof-size) · [Group products](#group-products) · [Random bits](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Open problems](#open-problems) · [Verification](#verification)
+**[Manuscripts and proof status](#manuscripts)** · [Open problems](#open-problems) · [Run Lean](#verification)
+
+[Time and space](#time-and-space-for-branching-programs) · [Adaptive exposure](#adaptive-exposure) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
+
+## Time and space for branching programs
+
+**How much time does it take to predict one bit?** A randomized branching program has $S$ bits of memory and a uniform $N$-bit input. It can choose each address adaptively and revisit any position. Each layer costs one step, even if it reads no bit. The layer index costs no memory. For [one explicit Boolean function](papers/randomized-boolean-branching-programs/main.pdf), success at least $1/2+\epsilon$ for any fixed $0<\epsilon<1/2$ requires
+
+$$
+T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
+$$
+
+Theorem 1 bounds the worst-case time. Truncating long runs gives the same order for expected time under a width cap. [Lean verifies both statements](#verification). With $\sqrt N$ bits of memory, even 51% accuracy costs $\Omega(N\log N)$ time steps. The function itself is computable in polynomial time.
+
+**How the proof works.** Two input blocks specify a polynomial of degree at most four in the remaining bits. The [construction](papers/randomized-boolean-branching-programs/quartics.tex) controls its correlation with a product of two adaptive decision trees. The [time–space reduction](papers/randomized-boolean-branching-programs/programs.tex) turns a short computation with little memory into pairs of such trees. The proof still works if the program receives the two coefficient blocks for free.
+
+**Arithmetic problems.** The [supplement in PR #94][arithPDF] obtains the same order of lower bound for predicting a nonzero binary linear functional of $x^{-1}$ or $x^{31}$ for uniform $x\in\mathbb F_{2^n}$, and for deciding quadratic residuosity modulo a public prime. See the [proofs and checks][arithNotes] for the input models.
+
+**Application to training.** In [M2 safe deletion](papers/randomized-boolean-branching-programs/application.tex), one writer has been removed. Which blocked lesson can also be dropped while keeping a repair possible? In the ternary construction of Corollary 12 the repair is unique. At least one of two fixed overlapping lessons is safe, so choosing uniformly between them succeeds with probability at least $1/2$. A solver may return **any** safe blocked lesson. Beating $1/2$ by a fixed positive amount requires $\Omega(L\log_2(L/S))$ steps for $L$ lessons and $1\le S=o(L)$. One step can reveal a whole lesson's set of ports. [Lean proof][deletionLean]
+
+[Proof notes and finite checks](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md) · [Lean formalisation](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) · [Comparison with earlier work](papers/randomized-boolean-branching-programs/priority.pdf)
+
+## Adaptive exposure
+
+[Paper, pp. 1–20][expPDF] · [Proofs and finite checks][expNotes] · [Priority review][expPrior] · [PR #94][pr94]
+
+A public function maps a uniform $n$-bit word $X$ to $r$ bits. An observer can read $n-k$ coordinates adaptively and has unlimited computation. It must distinguish $f(X)$ from an independent uniform $r$-bit string. The order of events determines which information the observer can use to choose its next address.
+
+**Read first.** The observer keeps the entire transcript and then sees the candidate. For a fixed advantage cap $0<\varepsilon<1$, the maximum output length is $k+O_\varepsilon(1)$ as $k$ grows. Lemma 4 with $K=n$ gives existence at $r=k-O_\varepsilon(1)$. Conversely, after $n-k$ distinct reads at most $2^k$ outputs remain possible. Testing membership in that set gives advantage at least $1-2^{k-r}$.
+
+Theorem 1 gives two polynomial-time constructions for growing $k\le\lfloor(\log_2 n)/2\rfloor$. One evaluates a polynomial. The other projects the inverse in $\mathbb F_{2^n}$ onto $r$ independent linear coordinates, with $0^{-1}=0$. Taking $k=\lfloor(\log_2\log_2 n)/2\rfloor$ meets the adaptive requirement of [Question 2 of Reshef and Vadhan][rv]. Static reading is a special case, which gives the explicit construction in Question 3. The guarantee averages over exposed values. Section 5 shows how a particular fixing can fail.
+
+**See the candidate first.** The observer can now use the candidate to choose every address. For fixed $0<\varepsilon<1$ and $k,n-k\to\infty$, [Theorem 13, pp. 10–12][expLength] gives the optimum
+
+$$
+R_\varepsilon(n,k)=k-\log_2\log_2 k+O_\varepsilon(1).
+$$
+
+The upper bound on length applies to every function. After reading a fixed prefix, the observer lists completions consistent with the candidate and looks for identical columns. Random tables give the matching existence bound. The projected inverse attains it up to an additive constant in the range $k\le\frac1{16}\sqrt{n/\lceil\log_2 n\rceil}$.
+
+**The same function in both experiments.** For growing $k=o(n)$ and $r=k-\lfloor(\log_2\log_2 k)/2\rfloor$, Theorem 15 gives limiting advantages of zero and one for the same projected inverse. This separation holds beyond the explicit range of Theorem 13. Section 8.4 discusses the earlier separations of Dodis, Sahai and Smith and of Reshef.
+
+After an observer has finished reading, it may choose a new circuit or branching program based on its transcript. Theorems 17 and 19 bound the size and time needed to predict a prescribed bit of the inverse in this second stage.
 
 ## Training histories
 
-In the [opening example](README.md), two individual updates replace one joint update. This is the key to the reduction from **Exact Cover**. In the constructed instances, the examples that update must cover each active feature exactly once.
+In the [perceptron example](README.md#can-we-omit-the-only-example-that-changed-the-weights), two individual updates replace one joint update. This is the key to the reduction from **Exact Cover**. In the constructed instances, the examples that update must cover each active feature exactly once.
 
 | Question | Result and source |
 | --- | --- |
 | Can an example be omitted? | NP-complete even given the original run. Lean checks the reductions for the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss SGD](learning-manufacture/lean/HingeSGD.lean). [Running time and NP membership](learning-manufacture/OVERVIEW.md#what-is-proved-what-is-checked-what-is-not-done) are argued on paper. |
 | What did the experiments find? | With a 500-word vocabulary, the [SMS audit](learning-manufacture/sgd-forgery/sms/results.md#robustness-three-datasets-three-seeds) left 41 of 50 cases undecided. With all 8,745 words, it ruled out a [one-epoch forgery](learning-manufacture/sgd-forgery/sms/results.md#limits) in all 50 sampled cases. |
 | Does the order of batches matter to a neural network? | A [proposed theorem and Digits experiment](learning-manufacture/sgd-order/README.md) separate exact class probabilities from rounded observations. For specified analytic networks and prescribed rates, a fixed exact probability distinguishes normalized SGD histories at almost every common initialization. [Sharp restart counts](learning-manufacture/sgd-order/restarts.md) address rates allowed to vary. |
-| What can a history encode? | Under [local composition](learning-manufacture/lean/Universal.lean), copies of a deterministic system can encode every Boolean circuit exactly when some lesson changes a reachable state. The [manuscript](archive/PAPER-learning-systems.md) shows that recovering a history can be hard on average in this model if and only if one-way functions exist. |
+| What can a history encode? | Under [local composition](learning-manufacture/lean/Universal.lean), copies of a deterministic system can encode every Boolean circuit exactly when some lesson changes a reachable state. The [archived manuscript](archive/PAPER-learning-systems.md) shows that recovering a history can be hard on average in this model if and only if one-way functions exist. |
 
 [Privacy after repeated deletions](learning-manufacture/deletion-privacy/README.md) asks how much a sequence of releases can disclose about one record. The proposed bound separates the cost for a person who stays from the additional cost after a person leaves. The analysis covers fixed sums and [contributions that change during retraining](learning-manufacture/deletion-privacy/trainable/README.md), with separate experiments on frozen and trainable attention models. The proofs await independent review.
+
+See also the [proposal on history authentication](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/85).
 
 ## Proof size
 
 Suppose an update would raise a counter that never decreases. Reading zero rules out that update. The test can fail on [signed weights](learning-manufacture/lean/ZeroPort.lean), which can return to zero. For [certain guarded learners](learning-manufacture/lean/PresenceAbsence.lean), the same state also forces a different example to contribute. Proving its necessity can take exponentially many lines in resolution over parities, $\mathrm{Res}(\oplus)$.
 
-- **Lean** — [Bounded-degree expanders](learning-manufacture/lean/Statement.lean) · [Random wirings](learning-manufacture/lean/PangBridge.lean) · [Individual lessons](learning-manufacture/lean/PresenceTypical.lean)
+- **Lean** — [Bounded-degree expanders](learning-manufacture/lean/Statement.lean) · [Random wirings](learning-manufacture/lean/PangBridge.lean) · [Individual lessons](learning-manufacture/lean/PresenceTypical.lean) · [Braun’s Lean code and Attia Ahmed’s formalisation of the relevant case of Pang’s degree–size relation](learning-manufacture/OVERVIEW.md#related-work)
 - **Research notes** — [Which lesson can safely be deleted?](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/safe-deletion/README.md) · [Which lessons can we rule out when only one repair exists?](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/residual/README.md)
 
 ## Group products
@@ -28,10 +72,10 @@ Each output is the ordered product of three hidden group elements. The public li
 
 For the alternating group $A_5$ on random simple 4-regular hosts, the papers establish two results with high probability for each fixed prime $p$.
 
-- [Image membership](papers/image-hardness/README.md) is $\mathrm{NC}^1$-hard under nonuniform projections and requires superpolynomial size in $\mathrm{AC}^0[p]$. This paper corrects the [earlier draft](PAPER.md).
+- [Image membership](papers/image-hardness/README.md) is $\mathrm{NC}^1$-hard under nonuniform projections. By Theorem A, exact membership requires superpolynomial size in $\mathrm{AC}^0[p]$, and polynomial-size circuits in this class invert a random output $F_H(Z)$ with probability at most $\exp(-n^{\Omega(1)})$ for a uniform seed $Z$. The [version notes](papers/image-hardness/README.md#version-notes) distinguish the erased-bit bound and explain the corrections to the [earlier draft](archive/PAPER-erased-bit.md).
 - [Quadratic tests](papers/quadratic-tests/README.md) over $\mathbb F_p$ have exponentially small distinguishing advantage.
 
-[Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates.
+[Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. The [unrestricted circuit question](#open-problems) remains open.
 
 ## Parity and quadratic tests
 
@@ -55,26 +99,85 @@ At $c=1/3$, Gaussian elimination finds a quadratic that is constant on generated
 
 ## Hidden inputs
 
+### Fixing a coordinate or choosing a target
+
 [Local generators for polynomials of growing degree](papers/local-generators-growing-degree/README.md) studies what changes when one seed coordinate is fixed.
 
 - **Theorems A and B.** With high probability, tests over $\mathbb F_2$ of degree up to $n^\eta$ have gap at most $\exp(-n^\gamma)$ for some $\eta,\gamma>0$, uniformly over those fixings. This holds for Tri-Sum-And at $m=2n$ and $A_5$ products on random simple 4-regular hosts at $m=4n/3$ using one-hot indicators.
-- **Theorem C and §8.** On an explicit family of $A_5$ hosts, a fair coin selects between two values of a seed element $z$ with different cubes. The output determines $z^3$, hence the coin. Polynomial-size constant-depth circuits with parity gates have vanishing advantage in predicting it.
+- **Theorem C.** On an explicit family of $A_5$ hosts, the output determines the cube of a designated seed element $z$. Two choices of $z$ give disjoint images exactly when their cubes differ.
+- **Circuit application (§8).** A fair coin selects between two such values with distinct cubes. Polynomial-size constant-depth circuits with parity gates have vanishing advantage in predicting the coin. This step uses polynomial approximation in addition to the [Lean proofs of A, B and C](learning-manufacture/lean/notes/GrowingDegree.md).
 
-[One-bit prediction in Tri-Sum-And](papers/one-bit-prediction/README.md) asks what changes when the observer chooses the target after seeing the public lists. Three jointly uniform outputs can predict one seed bit with probability $9/16$. The draft gives a parity argument for the $n^{4/3}$ threshold and proposes an extension to all quadratic tests.
+[One-bit prediction in Tri-Sum-And](papers/one-bit-prediction/README.md) lets the observer choose a target after seeing the public lists but before reading the output values. Three jointly uniform outputs can predict a seed bit with probability $9/16$. The draft gives the $n^{4/3}$ parity threshold when every position is eligible. If the target is fixed before sampling the lists, every parity predictor has vanishing advantage throughout $m=o(n^{3/2})$. The proposed extension to [unrestricted quadratic tests](papers/one-bit-prediction/README.md#scope-and-dependencies) awaits independent review.
+
+### Local decoding with shared advice
+
+[Research note for review (PR #93)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/93) · [Model and statements](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e305654272d6a85307f87a5f955e7ee7decb32ce/learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/README.md)
+
+The note asks what a decoder gains from extra information on a random simple 4-regular host. A formal identity must hold in the free group. A predictor can exploit the actual distribution of products over $A_5$.
+
+- **Formal identities (A and B).** Adjoin a set $S$ of seed letters to the $m$ triple products in a free group. Let $d(S)$ be $m+|S|$ minus the rank of the subgroup they generate. The note proposes a proof of $P_{\mathrm{rel}}$ with a sharp error term. With high probability, $\max_{|S|\le s}(d(S)-|S|/2)$ has order $s/\log(n/s)$ for $C\log n\le s\le\varepsilon n$, with $C$ large and $\varepsilon$ small. For small enough $k/n$, if $k$ auxiliary words recover $k$ erased products, they cannot also recover a seed letter by a formal identity, regardless of word length.
+- **Prediction over $A_5$ (C and D).** Each predictor reads up to $q$ outputs and tries to recover one coordinate of the original random seed. The note bounds the probability of beating the $1/60$ baseline by a fixed amount across the coordinates. It allows a small linear number of revealed seed values. With $q=\lfloor n^\alpha\rfloor$ and fixed $0<\alpha<1$, the bound also allows a small multiple of $n^{1-\alpha}\log n$ arbitrary shared bits. For shared answers to majority tests of fixed degree, the budget reaches a small multiple of $n/\log\log n$.
+
+Under the query budget in D, an exact OR of computations recognising the image requires exponentially many terms. Each computation can see the input only through the specified tests and receives no arbitrary advice. The [general advice problem](#open-problems) is still open.
 
 ## Open problems
 
-1. **Which local rules fool quadratic tests?** [Applebaum’s Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks for all Boolean predicates and output lengths $m(n)$ for which $D_2$ tends to zero in probability. Even for quadratic predicates, the [classification at fixed powers](papers/quadratic-predicates-subquadratic-lengths/README.md#scope) leaves lengths such as $m=\lfloor n^2/\log n\rfloor$ open.
+1. **Which local rules fool quadratic tests?** [Applebaum’s Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks for all Boolean predicates and output lengths $m(n)$ for which $D_2$ tends to zero in probability. The [finite counting criterion](papers/quadratic-fooling-thresholds/README.md#a-criterion-for-all-predicates) still requires asymptotic estimates. At $m=\lfloor n^2/\log n\rfloor$, [some families are settled](papers/quadratic-fooling-thresholds/README.md#sharp-thresholds), while the [general degree-two classification](papers/quadratic-predicates-subquadratic-lengths/README.md#scope) covers fixed powers.
 
 2. **What is the quadratic threshold for the eleven-bit rule?** For the [rule in the table](#parity-and-quadratic-tests) at $m=\lfloor cn^2\rfloor$, the [known bounds](papers/parity-threshold-quadratic-relations/README.md#scope-of-the-dichotomy) give $D_2\to0$ at $c=0.230371$ and $D_2\to1/2$ at $c=0.282630$. What happens between them, for instance at $c=1/4$?
 
 3. **Can Tri-Sum-And fool tests of growing degree at superlinear lengths?** [Theorem A](papers/local-generators-growing-degree/README.md) gives the bound $\exp(-n^\gamma)$ at $m=2n$. Does the same bound hold with high probability at $m=\lfloor n^{1+\delta}\rfloor$ for some $\delta,\eta,\gamma>0$, uniformly over tests of degree at most $n^\eta$ and all fixings of one seed bit?
 
-4. **How hard is image membership for unrestricted circuits?** Is there a family of $A_5$ hosts for which deciding whether a given output has a preimage requires Boolean circuits of superpolynomial size? The [reduction for designed hosts](learning-manufacture/OVERVIEW.md#why-the-unrestricted-question-stays-open) makes this question equivalent to asking whether $\mathrm{NP}\not\subseteq\mathrm{P/poly}$.
+4. **Can shared advice recover almost the whole seed?** [Lemma C in HOST-MAP, §8](learning-manufacture/last-gate/HOST-MAP.md#8-open) asks whether, for some fixed $\alpha>0$ and sufficiently large $C$, one can rule out reliable recovery of almost all seed coordinates from $n^\alpha$ local output reads per coordinate and $n/(C\log\log n)$ shared bits. The bits may be arbitrary functions of the full output. The [structured tests above](#local-decoding-with-shared-advice) cover only some such functions.
+
+5. **How hard is image membership for unrestricted circuits?** Is there a family of $A_5$ hosts for which deciding whether a given output has a preimage requires Boolean circuits of superpolynomial size? The [reduction for designed hosts](learning-manufacture/OVERVIEW.md#why-the-unrestricted-question-stays-open) makes this question equivalent to asking whether $\mathrm{NP}\not\subseteq\mathrm{P/poly}$.
+
+6. **How sharp is the time–space bound?** For the explicit Boolean function with parameter $c\ge4$, [Theorem 1](papers/randomized-boolean-branching-programs/main.pdf) gives a worst-case lower bound of $((1-2/c)/8-o(1))N\log_2(N/S)$. Can the [leading constant](papers/randomized-boolean-branching-programs/verification.tex) be improved?
+
+## Manuscripts
+
+Each title opens the paper's overview, sources and reproduction instructions. The last column lists what Lean verifies. **Paper** identifies results for which the manuscript supplies the proof. Finite checks cover examples and identities.
+
+| Manuscript | Main result | Verification |
+| --- | --- | --- |
+| [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
+| [Adaptive exposure][expNotes] · [PDF][expPDF] | Optimal output length when the candidate comes first | [Manuscript and finite checks, PR #94][pr94] |
+| [Arithmetic supplement][arithNotes] · [PDF][arithPDF] | Prediction of inverse bits, powers and quadratic residuosity | [Manuscript and finite checks, PR #94][pr94] |
+| [Local generators of growing degree](papers/local-generators-growing-degree/README.md) · [PDF](papers/local-generators-growing-degree/main.pdf) | Polynomial tests after fixing one seed coordinate | [Lean, Theorems A–C](learning-manufacture/lean/notes/GrowingDegree.md) |
+| [One-bit prediction](papers/one-bit-prediction/README.md) · [PDF](papers/one-bit-prediction/main.pdf) | Proposed $n^{4/3}$ transition for a freely chosen target in Tri-Sum-And | [Draft for review](papers/one-bit-prediction/README.md#scope-and-dependencies) |
+| [Image membership](papers/image-hardness/README.md) · [PDF](papers/image-hardness/main.pdf) | Modular circuit lower bounds and $\mathrm{NC}^1$-hardness on regular hosts | Lean for local lemmas and gadgets |
+| [Quadratic tests of group products](papers/quadratic-tests/README.md) · [PDF](papers/quadratic-tests/main.pdf) | Quadratic indistinguishability or a linear distinguisher, depending on the prime | Lean for local lemmas |
+| [Quadratic tests of random local functions](papers/boolean-quadratic-tests/README.md) · [PDF](papers/boolean-quadratic-tests/main.pdf) | Sharp $n^{3/2}$ threshold for Tri-Sum-And | [Partial Lean proofs](learning-manufacture/lean/notes/BooleanQuadratic.md) |
+| [Two sharp thresholds](papers/quadratic-fooling-thresholds/README.md) · [PDF](papers/quadratic-fooling-thresholds/main.pdf) | Exact criteria for a majority rule and a family of disjoint products | Paper |
+| [Quadratic tests at the degree bound](papers/quadratic-tests-at-positive-density/README.md) · [PDF](papers/quadratic-tests-at-positive-density/main.pdf) | Density bounds for three and four disjoint products | Paper |
+| [Quadratic bias without exact relations](papers/quadratic-bias-and-joint-responses/README.md) · [PDF](papers/quadratic-bias-and-joint-responses/main.pdf) | An optimal six-output test and improved density bounds | Paper |
+| [The three-halves exponent](papers/quadratic-fooling-three-halves/README.md) · [PDF](papers/quadratic-fooling-three-halves/main.pdf) | Classification of all fixed Boolean predicates up to $s=3/2$ | Paper |
+| [Parity selectors](papers/quadratic-fooling-parity-selectors/README.md) · [PDF](papers/quadratic-fooling-parity-selectors/main.pdf) | A direct proof beyond $s=3/2$ for selectors | Paper |
+| [Quadratic predicates](papers/quadratic-predicates-subquadratic-lengths/README.md) · [PDF](papers/quadratic-predicates-subquadratic-lengths/main.pdf) | Classification at every fixed power for predicates of degree two | Paper |
+| [When parity tests miss quadratic relations](papers/parity-threshold-quadratic-relations/README.md) · [PDF](papers/parity-threshold-quadratic-relations/main.pdf) | Vanishing parity gap with quadratic gap approaching $1/2$ | Paper |
+| [Sharp parity bias](papers/sharp-parity-bias/README.md) · [PDF](papers/sharp-parity-bias/main.pdf) | Optimal leading constant for quadratic rules on eleven slots at $m=\lfloor n^2/3\rfloor$ | Paper |
+
+The [learning systems manuscript](archive/PAPER-learning-systems.md) contains the original circuit embedding and history recovery arguments. See the [proof overview](learning-manufacture/OVERVIEW.md) for the individual reductions and assumptions.
+
+[expPDF]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
+[expNotes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md
+[expPrior]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/priority.pdf
+[expLength]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/output-length.md
+[arithPDF]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/arithmetic.pdf
+[arithNotes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/README.md
+[pr94]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94
+[pr92]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92
+[deletionLean]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Theorem.lean#L56-L68
+[rv]: https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/salil/files/random2013.pdf#page=13
 
 ## Verification
 
-Build the Lean proofs and run the [axiom audit](learning-manufacture/lean/Audit.lean) from the repository root.
+- **Branching programs and M2.** [PR #92][pr92] formalises the full-input worst-case and expected time bounds, the leading coefficient for bounded time, the average conditional entropy version, the small-correlation estimate and safe deletion for the ternary M2 family. The [theorem map](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) links each statement to its Lean source and lists the assumptions. It also covers [linear-size circuits over both fields](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L34-L40), [rank at each admissible integer size](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#rank-at-every-integer-size) and the [degree-three obstruction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/CubicObstruction.lean).
+- **Adaptive exposure and arithmetic.** [PR #94][pr94] supplies manuscript proofs and [finite checks][expNotes]. Its asymptotic statements have no Lean proof in #92.
+- **Growing degree.** [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/88) proves [A](learning-manufacture/lean/GrowingTheoremA.lean), [B](learning-manufacture/lean/GrowingTheoremB.lean) and [C](learning-manufacture/lean/GrowingTheoremC.lean). Some proof steps differ from the manuscript. The [theorem map](learning-manufacture/lean/notes/GrowingDegree.md) records the differences.
+- **Boolean quadratic tests.** [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/76) proves the Tri-Sum-And threshold for all linear tests and for quadratic tests of arbitrary support with polar rank at most $R(n)$ when $R(n)^{960}\le n$ eventually. [TriSum.high_suffices](learning-manufacture/lean/RankThreshold.lean) isolates the high-rank estimate still needed for unrestricted quadratic tests.
+
+[PR #92][pr92] reports 2,329 declarations in the targeted audit of its 115 modules. On [revision `169f112`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/169f112bc3a4f2a7d53b442ecea2e2c28178bb24) the [full Lean build and axiom audit](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) passed. The project audit checked 25,585 declarations and found only `propext`, `Classical.choice` and `Quot.sound`. To reproduce the check, start at the repository root on that revision.
 
 ~~~sh
 cd learning-manufacture/lean
@@ -85,10 +188,8 @@ lake env lean Audit.lean
 
 [Proof status and assumptions](learning-manufacture/OVERVIEW.md) · [Experiment log](learning-manufacture/RESULTS.md) · [Python repair experiment](learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/README.md#6-reproduction)
 
-The Boolean papers include Python checks of finite cases. Their asymptotic proofs are in the manuscripts. [Draft PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/76) includes a Lean proof for tests on a fixed number of outputs. The superlinear Tri-Sum-And upper bound for tests using all outputs remains to be formalized.
+The [Lean workflow](.github/workflows/lean.yml) runs the [axiom audit](learning-manufacture/lean/Audit.lean) on the list of modules in the revision being built.
 
 ## Credits
 
-Nicolas Breuillaud directs the work with assistance from **Claude** (Anthropic) and **ChatGPT** (OpenAI) on models, code, proofs and documentation. Lean checks the proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
-
-The [proof credits](learning-manufacture/OVERVIEW.md#related-work) include Braun’s Lean code and Attia Ahmed’s formalization of the relevant case of Pang’s degree–size relation.
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.

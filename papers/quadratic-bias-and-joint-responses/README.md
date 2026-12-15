@@ -16,7 +16,7 @@ $$
 
 Choose three pairs of rows. Within each pair, match the unordered triple of parity positions. With high probability the three pairs can be chosen with no further overlaps. Form each output XOR and take the majority of the three results. Majority is quadratic on three bits. Section 5 proves that no quadratic using any number of outputs does better. For three products the two gaps are $1/128$ and $12287/1048576$.
 
-No nonconstant quadratic is constant on the image in this range. Linear tests already have a nonvanishing gap, so this separation leaves open what can happen when $D_1$ tends to zero.
+No nonconstant quadratic is constant on the image in this range. Linear tests already have a nonvanishing gap here. [When parity tests miss quadratic relations](../parity-threshold-quadratic-relations/README.md) gives a different example with $D_1\to0$ and $D_2\to1/2$.
 
 ## The two limiting distributions
 

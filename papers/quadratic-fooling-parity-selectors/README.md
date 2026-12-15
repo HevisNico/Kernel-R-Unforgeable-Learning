@@ -24,7 +24,7 @@ For every fixed integer $a\ge4$ and fixed $0<s<2-3/(2a+2)$, the largest acceptan
 
 For example, the nine-input selector fools quadratic tests at $m=\lfloor n^{8/5}\rfloor$. This is the example in Section 10 of [Quadratic fooling up to the three-halves exponent](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/786bd46b8c7d189e0d3c0998a03d7765a0588b0f/papers/quadratic-fooling-three-halves/main.pdf), where the earlier separation property fails.
 
-The exponent is a sufficient bound. The theorem leaves open the sharp transition for each fixed selector and the classification at larger lengths for general predicates in [Applebaum's Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/).
+The [general degree-two classification](../quadratic-predicates-subquadratic-lengths/README.md#the-classification) subsequently extended convergence for these selectors to every fixed $0<s<2$ at $m=\lfloor n^s\rfloor$. The sharp transition for lengths approaching $n^2$ remains outside this fixed-power result, as does the full classification in [Applebaum's Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/).
 
 ## Proof
 

@@ -40,6 +40,8 @@ Section 5 counts sets of rows by testing linear dependence, membership in lists 
 
 The counts can be expensive to estimate asymptotically. For instance, for **five** parity positions and four disjoint products, Theorem B proves convergence for $m=o(n^2)$ and Proposition 5.2 forces gap at least $1/4$ with high probability at $m\sim0.288n^2$. Theorem C of [Quadratic tests of random local functions at the degree bound](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/309c61de8a346d0383af47373b5e4f87fa4b3a49/papers/quadratic-tests-at-positive-density/main.pdf) gives convergence for $m\le0.1901824n^2$, including $m=\lfloor n^2/10\rfloor$. By removing dependent quartic equations, that paper obtains a gap of at least $1/2-2^{-\Omega(n^2)}$ with high probability at $m\sim0.287640n^2$. For five parity bits and three products, the corresponding coefficients are $0.2175834$ and $0.282630$. The sharp transition constant remains open.
 
+The [joint response analysis](../quadratic-bias-and-joint-responses/README.md#density-bounds) raises the sufficient coefficients for five parity bits to $0.230371$ for three products and $0.202850$ for four. See [the eleven-bit example](../parity-threshold-quadratic-relations/README.md#scope-of-the-dichotomy) for the corresponding parity and quadratic gaps.
+
 ## Reproducibility
 
 Run the following commands in this directory with Python 3.10 or later. The program uses only the standard library and exact arithmetic. The recorded run used Python 3.12.16.

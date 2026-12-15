@@ -1,10 +1,15 @@
 \input{layout}
-\hypersetup{pdftitle={A logarithmic time-space lower bound for randomized Boolean branching programs},pdfsubject={A fourth-moment bound for two adaptive decision trees},pdfkeywords={branching programs, time-space tradeoffs, decision trees, quartic polynomials, average-case complexity}}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\LeanSha}{169f112bc3a4f2a7d53b442ecea2e2c28178bb24}
+\newcommand{\LeanSources}{\Repo/blob/\LeanSha/learning-manufacture/lean}
+\newcommand{\LeanPR}{\Repo/pull/92}
+\newcommand{\LeanAudit}{\Repo/actions/runs/49485754019}
+\hypersetup{pdftitle={A logarithmic time-space lower bound for randomized Boolean branching programs},pdfsubject={A fourth-moment bound for two adaptive decision trees},pdfkeywords={branching programs, time-space tradeoffs, decision trees, quartic polynomials, average-case complexity, Lean 4, formal verification}}
 \begin{document}
 \mast{Preprint\enspace /\enspace Computational complexity}{\fontsize{21.4}{25.4}\selectfont A logarithmic time--space lower bound\\for randomized Boolean branching programs}
 \noindent{\color{sea}\caps{Abstract}}\par
 {\small\noindent
-We give a polynomial-time computable Boolean function on \(N\) bits for which a randomized branching program of width \(2^S\), with \(1\le S=o(N)\), needs \(\Omega(N\log(N/S))\) bit probes to achieve any fixed positive advantage on a uniform input. The program may choose its next address adaptively, repeat queries without restriction and output only one final bit. The proof bounds the correlation of a quartic phase with the product of two decision trees, each of which can read almost the entire input. Two random translations on a leaf of the first tree turn the correlation into a fourth moment involving four paths of the second tree. A shared sample measures their common unread positions. A mixed-rank argument gives cancellation on the resulting subcubes. We also obtain a bound in terms of average retained information, a stretched-exponential correlation estimate under a width bound, and an application to safe deletion in the Kernel R model.\par}
+We give a polynomial-time computable Boolean function on \(N\) bits for which a randomized branching program of width \(2^S\), with \(1\le S=o(N)\), needs \(\Omega(N\log(N/S))\) time steps to achieve any fixed positive advantage on a uniform input. Each step reads one bit or idles. Both cost one unit of time. Addresses are adaptive, repetitions unrestricted and only the final bit is tested. The proof bounds the correlation of a quartic phase with the product of two decision trees, each of which can read almost the entire input. Two random translations on a leaf of the first tree turn the correlation into a fourth moment involving four paths of the second tree. A shared sample measures their common unread positions. A mixed-rank argument gives cancellation on the resulting subcubes. We also obtain a bound in terms of average retained information, a stretched-exponential correlation estimate under a width bound, and an application to safe deletion in the Kernel R model. Lean~4 verifies the main lower bound, including its leading coefficient (Section~\ref{sec:check}).\par}
 \ruleend
 
 \section{The Boolean problem}\label{sec:intro}
@@ -18,13 +23,13 @@ Fix an integer \(c\ge4\). Take the largest \(q=2\cdot3^j\le N/c\), \(j\ge0\), an
 The two coefficient words form part of the input. With these words fixed the degree in \(x\) is at most four. Section~\ref{sec:explicit} verifies the field and the uniform evaluation algorithm.
 
 \begin{theorem}[One final bit]\label{th:main}
-Fix \(0<\eps<1/2\). Suppose a randomized branching program of width at most \(2^S\) computes \(F_{N,c}\) with success at least \(1/2+\eps\) on the uniform distribution. For \(1\le S=o(N)\), its worst-case number of bit probes satisfies
+Fix \(0<\eps<1/2\). Suppose a randomized branching program of width at most \(2^S\) computes \(F_{N,c}\) with success at least \(1/2+\eps\) on the uniform distribution. For \(1\le S=o(N)\), its worst-case time horizon satisfies
 \begin{equation}\label{eq:time}
  T\ \ge\ \left(\frac{1-2/c}{8}-o(1)\right) N\log_2(N/S).
 \end{equation}
 \end{theorem}
 
-\noindent In particular, \(S\le N^{1-\gamma}\) for fixed \(0<\gamma<1\) entails \(\Omega_\gamma(N\log N)\) probes. The lower bound applies also to worst-case error at most \(1/2-\eps\).
+\noindent In particular, \(S\le N^{1-\gamma}\) for fixed \(0<\gamma<1\) entails \(\Omega_\gamma(N\log N)\) time steps. The bound counts idle layers and applies also to worst-case error at most \(1/2-\eps\).
 \newpage
 \linespread{1.145}\selectfont
 \section{Context and proof strategy}\label{sec:work}
@@ -58,7 +63,7 @@ The \kref{}~\cite{kernel} contain a previous cubic construction with a \(\log\lo
 Unless marked otherwise, logarithms are binary. Write \([n]=\{0,\ldots,n-1\}\).
 Let \(X\) be a uniform word in \(\F_p^n\) for \(p\in\{2,3\}\). An independent random tape \(R\) fixes a deterministic layered program. It can include public parameters independent of \(X\). At each step the layer, tape and current state determine a coordinate or an idle step. The reply, state, layer and tape determine the next state. There is no restriction on computation within a transition. All history used later must be available in the state or the independent tape. The program may be nonuniform and may revisit any coordinate. Only a final label \(J\) in a fixed finite set is tested.
 
-Write \(Z_t\) for the state after step \(t\), and count a worst-case horizon \(T\ge1\). A halted computation may carry only its output. We use either a cap of \(S\) bits at each layer or an upper bound \(S\) on
+Write \(Z_t\) for the state after step \(t\), and let \(T\ge1\) count all layers in the worst case, including idle transitions. The layer index costs no storage. A halted computation may carry only its output. We use either a cap of \(S\) bits at each layer or an upper bound \(S\) on
 \begin{equation}\label{eq:information}
  1+\frac1T\sum_{t=1}^T I(X;Z_t\mid R)
  =1+\frac1T\sum_{t=1}^T H(Z_t\mid R).
