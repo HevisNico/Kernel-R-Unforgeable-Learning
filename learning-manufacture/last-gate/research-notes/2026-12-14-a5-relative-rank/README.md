@@ -13,6 +13,7 @@ is allowed to do with them. We start with two questions from
 
 The [companion note](A5_joint_thresholds.md) studies exact image membership under real
 threshold queries and votes of modular gates. Section E summarizes its bounds. Sections F and G examine dense pair interactions.
+Section H uses field inversion on a separate family of designed hosts.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -189,6 +190,24 @@ $q$ of two matrices, the number of terms satisfies
 $\log_2 T+q\ge(N/4)\log_2(8/5)$ in the three-block projection, counting any
 intercept. The general dense case remains open.
 
+## H. Formula size and information retained across circuit cuts
+
+[The inverse-bit note](A5_inverse_restrictions.md) uses the boundary argument from
+[PR 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87) and the arithmetic estimates of
+[PR 94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94). It studies a bit of binary field
+inversion on $m$ free bits after adaptive exposure, including the case with no exposure.
+
+- A fixed but arbitrary final function of $\lfloor0.99m\rfloor$ De Morgan formulas
+  still requires $m^{3-o(1)}$ leaves in total for exact computation on a typical
+  face in the stated regimes. Section 3 gives the consequence for restricted
+  reuse of internal gates.
+- For a fixed read order and mean entropy budget $S=o(m)$, Section 4 gives a
+  lower bound of order $m\log^2(m/S)$ on input deliveries at fixed advantage.
+- [Section 5](A5_inverse_restrictions.md)
+  gives a literal substitution on explicitly constructed simple 4-regular triple
+  hosts. The near-cubic bound in the formula model concerns these hosts.
+  The random-host and unrestricted circuit questions remain open.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -212,6 +231,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_joint_thresholds.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_dense_rank_scales.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_high_rank_votes.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_inverse_restrictions.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -245,5 +265,10 @@ gives the counts and proof dependencies.
 [The high-rank checker](check_high_rank_votes.py) tests the word program,
 selector shifts, frequency projections and the conditions between bases.
 [Section 9](A5_high_rank_votes.md#9-verification) gives the finite checks.
+
+[The inverse checker](check_inverse_restrictions.py) tests field operations, circuit
+decomposition, crossing records, and a regular two-bit example.
+[Section 6 of the inverse note](A5_inverse_restrictions.md#6-verification-and-limitations)
+lists the checks.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
