@@ -235,6 +235,62 @@ With $g$ nonaffine binary gates there are at most $2^g$ pieces.
 Apply (4a). This is a linear gate bound even though the number of
 pieces is exponential.
 
+### Sharp gate count with odd witness multiplicity
+
+For a deterministic circuit and $0\le R<N$ one can strengthen the
+bound to $2(N-R)-1$ nonaffine binary gates. More generally suppose
+a circuit uses $w$ existential bits and every image word has an odd
+number of accepting guesses. Unambiguous verification is one example.
+Still allowing any number of accepting guesses within the distance
+gap, we have
+
+$$
+g\ \ge\ 2(N-R)+w-1. \tag{4b}
+$$
+
+The deterministic case takes $w=0$. The argument uses algebraic
+degree on a particular slice, so it does not require the circuit
+to compute an exact indicator throughout the gap.
+
+**Proof.** Substitute (2) with $t=0$. Work in the Boolean polynomial
+ring over $\mathbb F_2$, reducing squares by idempotence. The circuit
+output $P(x,y,z)$ on guesses $z$ has degree at most $g+1$. To see
+this even in the presence of sharing, give each nonaffine gate a
+formal variable. Until substitution the output is affine. Substitute
+these variables in reverse topological order, multilinearizing after
+each step. A substituted variable has degree at most two in the
+original inputs and remaining gate variables. Each monomial contains
+it at most once, so each substitution raises degree by at most one.
+
+Put $H(x,y)=\sum_{z\in\mathbb F_2^w}P(x,y,z)$ over $\mathbb F_2$.
+Only monomials containing all $w$ guesses survive summation, and
+those lose $w$ degrees. Thus $\deg H\le g+1-w$. By hypothesis
+$H=1$ when $x\odot y=0$, and $H=0$ when $|x\odot y|>R$.
+
+To remove the unspecified values let
+
+$$
+M_R(x,y)=\sum_{\substack{J\subseteq[N]\\ |J|\le R}}\prod_{j\in J}x_jy_j .
+$$
+
+At Hamming weight $a=|x\odot y|\le R$ this is the parity of all
+$2^a$ subsets of the support. Hence
+
+$$
+H M_R=\mathbf1[x\odot y=0]=\prod_{j=1}^N(1+x_jy_j).
+$$
+
+The right side has degree $2N$ and the mask has degree at most
+$2R$. Therefore $g+1-w+2R\ge2N$, proving (4b).
+
+The lower bound is attained **on the projected task**. Ignore $R$
+checks, compute the $N-R$ remaining bits $1+t_j+x_jy_j$, and take
+their conjunction together with the $w$ requirements $z_i=0$.
+This uses $(N-R)+(N-R+w-1)$ nonaffine gates. Every accepted word
+has exactly one accepting guess. The construction is an upper
+bound for the projected task only. The original host problem
+still needs a separate size argument.
+
 ### Consequences and controls
 
 - A Boolean circuit over AND and NOT with fewer than $N$ AND gates
@@ -466,6 +522,10 @@ constructor from [the neighbouring script](check_semantic_proofs.py).
   points covered at radii zero, one and two are 4, 8 and 16. It
   checks the odd count of simultaneous errors for all 2,098,184
   affine output lists on one to three independent input pairs.
+- It checks the degree bound for all assignments of the free output
+  bits in the gap at radii zero and one on the two-check zero slice.
+  Together with all choices of a unique one-bit witness on each
+  positive input this gives 33,280 tests.
 - The script computes the graph transform, the 256 entries of the
   Gram matrix for the two branches of (7) together, and 1,168 output
   amplitudes for one to three successive conversions. It checks inner

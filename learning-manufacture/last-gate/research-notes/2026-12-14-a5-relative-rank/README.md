@@ -311,7 +311,9 @@ comparisons**. In particular one can check $N=\Omega(n)$ equations
 $t_j=x_j y_j$ at once. Acceptance out to distance $R$ still
 requires at least $2^{N-R}$ affine pieces, sharp on the projected
 problem. This forces at least $N-R$ nonaffine binary gates with
-affine operations and existential bits free.
+affine operations and existential bits free. For deterministic circuits
+and $R<N$, the stronger bound is $2(N-R)-1$ nonaffine gates. This
+is also optimal on the projection.
 
 [Section 5](A5_parallel_checks.md#5-a-conditional-exponential-bound-for-complex-linear-combinations)
 is conditional on a separate stabilizer fidelity estimate. Under that
@@ -421,8 +423,8 @@ and 271 combinations of proof fragments.
 
 [The parallel check script](check_parallel_checks.py) tests 7,680
 one-bit row tables, 32,768 exterior change sets, 26,387 affine spaces,
-2,098,184 affine output lists and 1,168 output amplitudes using
-exact phase arithmetic.
+2,098,184 affine output lists, 33,280 degree cases and 1,168 output
+amplitudes using exact phase arithmetic.
 
 [The two-read checker](check_two_reads.py) verifies the sampling
 margin exactly and tests 216 private-row cases, 80,352 colourings

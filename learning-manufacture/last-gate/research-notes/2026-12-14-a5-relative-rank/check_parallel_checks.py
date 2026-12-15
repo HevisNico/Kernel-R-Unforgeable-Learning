@@ -182,6 +182,53 @@ def check_graph():
     print("Affine sections with simultaneous errors:", checks)
 
 
+def check_degree():
+    # Exhaust every assignment in the gap on the t=0 slice of two checks,
+    # including a free choice of one unique witness on each positive point.
+    n = 2
+    inputs = 1 << (2 * n)
+    weights = [((u >> n) & u).bit_count() for u in range(inputs)]
+
+    def degree(values):
+        coefficients = list(values)
+        step = 1
+        while step < len(values):
+            for i in range(len(values)):
+                if i & step:
+                    coefficients[i] ^= coefficients[i ^ step]
+            step *= 2
+        return max(i.bit_count() for i, c in enumerate(coefficients) if c)
+
+    tested = 0
+    for radius in range(n):
+        positive = [u for u in range(inputs) if weights[u] == 0]
+        free = [u for u in range(inputs) if 0 < weights[u] <= radius]
+        mask = []
+        for u in range(inputs):
+            active = (u >> n) & u
+            mask.append(sum((subset & active) == subset and subset.bit_count() <= radius
+                            for subset in range(1 << n)) % 2)
+        assert degree(mask) == 2 * radius
+        optimum = 2 * n
+        for pattern in product(range(2), repeat=len(free)):
+            h = [int(a == 0) for a in weights]
+            for i, value in zip(free, pattern):
+                h[i] = value
+            assert degree([a * b for a, b in zip(mask, h)]) == 2 * n
+            optimum = min(optimum, degree(h))
+            # The two lists are the truth tables at witness 0 and 1.
+            # At unspecified points choose (h,0), preserving the parity h.
+            for selection in product(range(2), repeat=len(positive)):
+                left, right = h.copy(), [0] * inputs
+                for i, w in zip(positive, selection):
+                    left[i], right[i] = 1-w, w
+                assert [a ^ b for a, b in zip(left, right)] == h
+                assert degree(left + right) >= 2 * (n - radius) + 1
+                tested += 1
+        assert optimum == 2 * (n - radius)
+    print("Gap tables and witness selections:", tested)
+
+
 # Integer coefficients on 1, omega, omega^2, omega^3 where omega^4 = -1.
 ONE = (1, 0, 0, 0)
 ZERO = (0, 0, 0, 0)
@@ -286,4 +333,5 @@ if __name__ == "__main__":
     check_trees(random)
     check_boundary()
     check_graph()
+    check_degree()
     check_transfer(random)
