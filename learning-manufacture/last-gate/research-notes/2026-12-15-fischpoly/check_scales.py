@@ -145,6 +145,62 @@ def small_sets(h, d):
     return sum(comb(h, i) for i in range(d))
 
 
+@cache
+def countdown_masks(r, code):
+    """Bit m records a full subtree branching on exactly the positions of m."""
+    if r == 0:
+        return int(code != 0)
+    half = 1 << (r-1)
+    left = countdown_masks(r-1, code >> half)
+    right = countdown_masks(r-1, code & ((1 << half)-1))
+    return (left | right) | ((left & right) << half)
+
+
+def check_countdowns():
+    """Compare the recursion with an exhaustive search over subsequences."""
+    r = 4
+    words = 1 << r
+    count = 1 << words
+    direct = [0]*count
+    for sub in range(1, count):
+        # A first difference in the full order has to be in the mask.
+        seq = [x for x in reversed(range(words)) if sub >> x & 1]
+        mask = 0
+        for a, b in zip(seq, seq[1:]):
+            mask |= 1 << ((a ^ b).bit_length()-1)
+        if len(seq) == 1 << mask.bit_count():
+            assert [v & mask for v in seq] == [
+                v for v in reversed(range(words)) if v & mask == v
+            ]
+            # Even non-adjacent words have their first difference in the mask.
+            assert all(mask >> ((a ^ b).bit_length()-1) & 1
+                       for i, a in enumerate(seq) for b in seq[i+1:])
+            direct[sub] = 1 << mask
+    # Propagate each witness to every family containing it.
+    for i in range(words):
+        flag = 1 << i
+        for code in range(count):
+            if code & flag:
+                direct[code] |= direct[code ^ flag]
+    for code, masks in enumerate(direct):
+        assert masks == countdown_masks(r, code)
+        assert masks.bit_count() == code.bit_count()
+        # The number of masks ending at each gate equals the number
+        # of times it leads a transition of the original sequence.
+        seq = [x for x in reversed(range(words)) if code >> x & 1]
+        starts = [(a ^ b).bit_length()-1 for a, b in zip(seq, seq[1:])]
+        for j in range(r):
+            last = sum((masks >> m) & 1 for m in range(1, words)
+                       if (m & -m) == 1 << j)
+            assert last == starts.count(j)
+        for probe in range(words):
+            inside = sum((masks >> m) & 1 for m in range(words) if m & probe == m)
+            assert code.bit_count() <= inside * (1 << (r-probe.bit_count()))
+    # With just 10 and 01 the low bit varies but cannot lead a transition.
+    assert countdown_masks(2, 0b0110) == (1 << 0) | (1 << 2)
+    print(f"All {count:,} countdown families and {count*words:,} group bounds passed")
+
+
 def check_shattering():
     """Compute every projection of every family on four gates."""
     r = 4
@@ -231,5 +287,6 @@ if __name__ == "__main__":
     check_cube()
     check_projections()
     check_shattering()
+    check_countdowns()
     check_bounds()
     print("All scale checks passed.")

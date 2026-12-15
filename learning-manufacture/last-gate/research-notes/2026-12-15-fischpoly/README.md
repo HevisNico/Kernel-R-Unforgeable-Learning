@@ -58,6 +58,23 @@ Read Sections 7–8 for the limits of the comparison. The proposed equivalence
 of polynomial size across the two families does not preserve wiring, and
 the stronger trace bound has only been proved for the variant.
 
+## Can the gates run through the assignments in order?
+
+Yes. The same numerical guarantees hold with an extra requirement. On a
+subsequence of the chain, the selected gates count down from all ones to
+all zeros. For any two words on that subsequence, the first NOT to differ
+in the **whole program** belongs to the selected group. This excludes, for
+example, using the second bit of $10,01$ just because both bit values occur.
+
+Pages 10–11 give an exact count. A family of $L$ distinct words supports
+exactly $L$ such groups, including the empty group when $L>0$. Lean proves
+the count for branching positions of the binary tree in
+`NotTrace.card_countdowns` and extracts a large group in
+`NotTrace.Trace.countdown`. The paper relates these trees to subsequences
+and to the number of times each gate changes first. At $m=52$ under the
+size hypothesis on page 9, at least 4,427 groups of three or more NOTs
+in the variant must support such a countdown on a single rejecting chain.
+
 ## What if every NOT can reach every later NOT?
 
 Start with [the comparison supplement](cuts.pdf), especially Sections 4–7. Set the
@@ -256,7 +273,9 @@ should read **All cut checks passed.**
 
 The scale checker counts all 33,554,432 matrices of a toy layout, checks
 4,194,272 trace and probe pairs, and enumerates all 65,536 families of
-four-bit words. It also reproduces the six numerical examples on page 9.
+four-bit words. It compares the branching masks with all subsequence
+witnesses, checks the counts by first changed gate and tests 1,048,576
+group bounds. It also reproduces the six numerical examples on page 9.
 The last line should read **All scale checks passed.**
 
 To rebuild the six PDFs in the same directory, run each command twice with

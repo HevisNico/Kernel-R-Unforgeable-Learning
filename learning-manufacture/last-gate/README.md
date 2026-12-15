@@ -64,6 +64,8 @@ edges. The moment argument awaits review.
 The [rejecting-chain supplement](research-notes/2026-12-15-fischpoly/scales.pdf)
 connects packed copies to the profile budget and proves a finite criterion
 for some NOT gates to realize all their joint assignments on one chain.
+An exact count of branching patterns shows that the chosen gates can
+count down in order on a subsequence and lead each change there.
 For a variant that differs only when every padding bit is one, Lean constructs
 the packing at each scale. This forces a near-linear number of distinct NOT
 vectors in any polynomial-size family for the variant. The unrestricted size

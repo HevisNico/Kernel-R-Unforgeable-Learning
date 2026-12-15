@@ -16,7 +16,7 @@
 \fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
 \fancyhead[R]{\sffamily\footnotesize\color{gray} Research supplement \enspace · \enspace 15 December 2026}
 \fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Rejecting chains}
-\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 10}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 12}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
 \setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
 \setlength{\emergencystretch}{2em}
@@ -73,7 +73,7 @@ the output stays zero while the NOT vector takes
  \Omega\!\left(\frac{n}{(\log n)^4(\log\log n)^2}\right)
 \]
 distinct values. On this same chain some \(r/2-O(\sqrt{r\log r})\) gates jointly
-realize every word. The choice of gates may depend on the circuit.}
+realize every word in descending order on a subsequence. The choice of gates may depend on the circuit.}
 
 \krsub{What follows for wiring and for the original function}
 The number of missing NOT connections, defined on page 3, is at most
@@ -84,7 +84,7 @@ For the original \(F\), Lean now derives a profile bound from a packing and prov
 a general result about subsets of gates. With the earlier paper construction,
 the resulting chain realizes every word on at least \(\lfloor r/5\rfloor\) gates
 eventually. The larger bound for \(\patchedF\) does not transfer by agreement outside \(Q\).
-The unrestricted size problem at \(m-1\) NOTs remains open.
+Pages 10--11 prove the ordering property. The unrestricted size problem at \(m-1\) NOTs remains open.
 
 \ptitle{02 \quad / \quad THE VARIANT}{Use the same cells at every scale}
 For \(u\ge2\) let \(L_u=\lfloor\log u\rfloor+1\), and take \(q_u\) to be the least
@@ -405,7 +405,81 @@ The extra tests change 13,794,039 of the \(2^{63}\) inputs, all with the 38 padd
 bits equal to one. This example tests the construction outside the prime range
 of the lower bound.
 
-\ptitle{10 \quad / \quad VERIFICATION}{Proof map and remaining questions}
+\ptitle{10 \quad / \quad ORDERED PATTERNS}{Which gates can lead a countdown?}
+List the distinct NOT words of a trace \(T\) in descending order, earliest gate
+first. We ask for more than shattering. For a set \(D\) of positions, seek
+\(2^{|D|}\) words of the trace such that the first difference between any two
+of these words lies in \(D\). Projection onto \(D\) is then injective and preserves
+lexicographic order. The selected bits run from all ones to all zeros, in order,
+with no value omitted. Call \(D\) a \emph{countdown mask}.
+
+For example, the words \(10,01\) shatter each bit separately. The second bit
+cannot lead a change. The only masks are the empty set and the first bit.
+
+\boxnote{\krbold{Exact count.} Any family of binary words has exactly as many
+countdown masks as distinct words. This includes the empty mask once if
+the family is nonempty. Different subsequences may realize the same mask.}
+
+\krsub{The binary tree of the words}
+Write \(T_b\) for the suffixes of words starting with bit \(b\). Let \(A_b\)
+be the masks for \(T_b\), retaining the original position numbers on the suffix.
+If a mask omits the first position, all its witnesses must start with the same
+bit. Either child works. Thus the masks omitting the position are \(A_0\cup A_1\).
+
+If a mask includes the first position, each child supplies exactly half the
+words. In each child the remaining positions distinguish at most
+\(2^{|D|-1}\) words, and both bounds must be attained. Conversely, combine
+two witnesses for the same suffix mask by taking the one child before the
+zero child. These masks are counted by \(A_0\cap A_1\).
+
+Induction on the number of positions gives the exact count
+\[
+ |A_0\cup A_1|+|A_0\cap A_1|=|A_0|+|A_1|=|T_0|+|T_1|=|T|.
+\]
+At zero positions there is either no word or just the empty word.
+
+\krsub{From a mask to the chain}
+An unselected bit is fixed within each previously selected prefix. It may
+differ between prefixes. Hence the first changed NOT in the full program
+between successive chosen inputs is exactly the leading change in the
+countdown. The chosen inputs may skip points of the original chain.
+
+\ptitle{11 \quad / \quad COUNTING FIRST CHANGES}{What the order buys}
+Let \(J\) be any \(h\) of the \(r\) NOT positions. Every subset of a countdown mask
+is a mask. Indeed, fix the removed bits to zero and keep just the resulting
+words. The first difference of a retained pair cannot be a removed bit.
+
+Intersect every mask with \(J\). Each resulting mask has at most \(2^{r-h}\)
+preimages. Page 10 thus gives at least \(|T|/2^{r-h}\) masks contained in \(J\).
+Of these, at most \(\gatecount(h,d)\) have size below \(d\).
+\boxnote{\krbold{Consequence.} Every shattering guarantee on pages 5--7 from the
+binomial count holds with the extra requirement of a countdown. The leading
+change is measured in the full circuit, including positions outside \(J\).
+The chain is common to all groups. The chosen subsequence can depend on \(J\).}
+
+\krsub{How often does one gate lead?}
+Let \(P_i\) be the number of distinct prefixes of length \(i\) in \(T\), with
+\(P_0=1\) for nonempty \(T\). The masks contained in the first \(i\) positions
+are exactly the masks of this prefix family. Project the witnessing words,
+or pick any one extension of each witnessing prefix. Their first differences
+are preserved.
+
+It follows that \(P_i-P_{i-1}\) counts masks whose last selected position is
+\(i\), numbering from one. It also counts adjacent steps of \(T\) first changing
+at gate \(i\). Each length-\((i-1)\) prefix occupies one contiguous interval,
+with one such step just when it has both children. In particular, if this
+gate is the \(j\)-th selected gate of a countdown, it leads at least
+\(2^{j-1}\) steps in \(T\), since each subset of the preceding \(j-1\) selected
+gates gives a mask ending there.
+
+\krsub{Revisiting the example at \(m=52\)}
+Take the 5,754 words from page 9. There are exactly 5,754 masks, including
+the empty mask. At least \(5\,754-1\,327=4\,427\) different groups of three
+or more gates support countdowns. A three-gate witness reads
+\(111,110,101,100,011,010,001,000\). Its three gates lead at least one, two
+and four steps respectively, all while the circuit rejects.
+
+\ptitle{12 \quad / \quad VERIFICATION}{Proof map and remaining questions}
 \raggedright
 \krsub{Lean statements}
 All names below are in \texttt{MonoCircuit} in
@@ -428,19 +502,24 @@ The trace theorem assumes the size-dependent selector fits.
 \krbold{Groups of gates.} In \texttt{NotTrace}, \texttt{RejectPath.projections}
 retains one trace for all projections. The recursive count \texttt{smallSets}
 and theorems \texttt{realizes\_of\_many} and \texttt{Trace.realizes} prove the
-finite shattering result on page 5.
+finite shattering result on page 5. For page 10, \texttt{card\_countdowns}
+counts the masks exactly. The theorem \texttt{Trace.countdown} extracts a
+large mask in topological order, reversing the stored list of NOT outputs.
 
 \krsub{Independent checks}
 Run \texttt{python3 check\_scales.py} in this directory with Python 3.10 or later
 and assertions enabled. It uses only the standard library. In addition to page 9,
 it checks all 4,194,272 pairs of a nonempty descending trace within the 17 upper
 levels of five NOTs and a group of these gates. It enumerates all 65,536 word
-families on four gates, checks 511 dyadic projections numerically and tests
+families on four gates, compares the recursive masks with a search over
+subsequences and checks 1,048,576 bounds for groups of gates.
+It checks 511 dyadic projections numerically and tests
 76,504 rounded capacity inequalities. The final line is
 \texttt{All scale checks passed.}
 
 \krsub{Scope}
-The passage from wiring to a profile, the asymptotic estimates, the original
+The interpretation of masks as subsequences, the refinements on page 11,
+the passage from wiring to a profile, the asymptotic estimates, the original
 field-theoretic packing and the language and simulation arguments remain on
 paper. The variant provides a setting in which the choice of scale is free.
 The question for the original function is whether comparable changes can

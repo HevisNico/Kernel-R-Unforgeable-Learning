@@ -3546,7 +3546,7 @@ theorem card_countdowns (zs : List ((X → Bool) → Bool)) (S : Finset (X → B
     obtain ⟨x, hx⟩ := card_pos.1 (Nat.pos_of_ne_zero h)
     have hm : 0 ∈ S.image (notVal []) := mem_image.2 ⟨x, hx, rfl⟩
     have he := Finset.Subset.antisymm (nil_words S) (singleton_subset_iff.2 hm)
-    simp only [countdowns, if_neg h, he, card_singleton]
+    simp only [countdowns, ite_eq_right h, he, card_singleton]
   | cons z zs ih =>
     simp only [countdowns, card_prependMasks, card_union_add_card_inter, split_words, ih,
       halfWords]
