@@ -2541,5 +2541,91 @@ theorem NSeqZ.stalls_of_fibers {l zs : List ((X → Bool) → Bool)} (h : NSeqZ 
     exact False.elim (hmass.not_ge (hC.trans (Nat.add_le_add_left hcl _)))
 
 end RestrictedTests
+section RejectingEdges
+
+open NotTrace
+
+variable {Y : Type} [DecidableEq Y]
+
+/-- A single free input changes the NOT number while both endpoints reject. -/
+def NotTrace.RejectEdge (H : (Y → Bool) → Bool) (Z : (Y → Bool) → ℕ) : Prop :=
+  ∃ (y z : Y → Bool) (e : Y), y e = false ∧ z e = true ∧
+    (∀ i, i ≠ e → y i = z i) ∧ H y = false ∧ H z = false ∧ Z z < Z y
+
+/-- On the down-set of rejected inputs, a strict drop from zero implies
+a strict drop on some edge. This part needs no circuit assumption. -/
+theorem NotTrace.RejectEdge.of_drop [Fintype Y] {H : (Y → Bool) → Bool} (hm : Mono H)
+    {Z : (Y → Bool) → ℕ} (y : Y → Bool) (hy : H y = false) (hz : Z y < Z (fun _ => false)) :
+    RejectEdge H Z := by
+  let vec (D : Finset Y) := fun i => decide (i ∈ D)
+  have aux (D : Finset Y) : H (vec D) = false → Z (vec D) < Z (fun _ => false) →
+      RejectEdge H Z := by
+    induction D using Finset.induction_on with
+    | empty => simp [vec]
+    | @insert e D he ih =>
+      intro hD hlt
+      have hsub : Le (vec D) (vec (insert e D)) := by
+        intro i hi
+        simp only [vec, decide_eq_true_eq, mem_insert] at hi ⊢
+        exact Or.inr hi
+      have hsmall : H (vec D) = false := by
+        cases hh : H (vec D) with
+        | false => rfl
+        | true =>
+          have := hm _ _ hsub hh
+          rw [hD] at this
+          contradiction
+      by_cases h : Z (vec (insert e D)) < Z (vec D)
+      · refine ⟨vec D, vec (insert e D), e, by simp [vec, he], by simp [vec], ?_,
+          hsmall, hD, h⟩
+        intro i hi
+        simp [vec, hi]
+      · exact ih hsmall (lt_of_le_of_lt (Nat.le_of_not_gt h) hlt)
+  have hv : vec (univ.filter fun i => y i = true) = y := by
+    funext i
+    cases hi : y i <;> simp [vec, hi]
+  have h := aux (univ.filter fun i => y i = true)
+  rw [hv] at h
+  exact h hy hz
+
+/-- Any monotone-hard restriction forces a change on a single rejecting edge. -/
+theorem NSeqZ.active_edge_of_hard [Fintype Y] {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X Y)
+    {H : (Y → Bool) → Bool} (hσ : ∀ y, F (σ.apply y) = H y) (hm : Mono H)
+    (hard : ¬ HasMonoCircuit H (l.length + zs.length)) :
+    RejectEdge H (notVal zs ∘ σ.apply) := by
+  obtain ⟨y, hy, hz⟩ := reject_step h hF σ hσ hard
+  exact RejectEdge.of_drop (Z := notVal zs ∘ σ.apply) hm y hy hz
+
+variable {P Q : Type} [Fintype P] [Fintype Q] [DecidableEq P] [DecidableEq Q]
+
+/-- Finite certificate for an active input. The positive labels have small
+fibers and there are more rejected trials than the comparison can reject. -/
+theorem NSeqZ.active_edge_of_fibers [Fintype Y] {l zs : List ((X → Bool) → Bool)} (h : NSeqZ l zs)
+    {F : (X → Bool) → Bool} (hF : F ∈ l) (σ : Subst X Y)
+    (a : P → Y → Bool) (b : Q → Y → Bool) {w α β γ : ℕ} (hw : 1 ≤ w)
+    (hpos : ∀ i, F (σ.apply (a i)) = true)
+    (hpoint : ∀ e, (univ.filter fun i => a i e = true).card ≤ γ)
+    (ha : ∀ D : Finset Y, w + 1 ≤ D.card →
+      (univ.filter fun i => ∀ e ∈ D, a i e = true).card ≤ α)
+    (hb : ∀ D : Finset Y, w + 1 ≤ D.card →
+      (univ.filter fun i => ∀ e ∈ D, b i e = false).card ≤ β)
+    (hmass : (l.length + zs.length) * ((w + w) ^ (w + 1) * α) + w * γ < Fintype.card P)
+    (hm : Mono (F ∘ σ.apply))
+    (hrej : (l.length + zs.length) * (w ^ (w + 1) * β) <
+      (univ.filter fun i => F (σ.apply (b i)) = false).card) :
+    RejectEdge (F ∘ σ.apply) (notVal zs ∘ σ.apply) := by
+  have hc := h.stalls_of_fibers hF σ a b hw hpos hpoint ha hb hmass
+  by_contra hn
+  apply hrej.not_ge
+  apply le_trans _ hc
+  apply card_le_card
+  intro i hi
+  have hf := (mem_filter.1 hi).2
+  refine mem_filter.2 ⟨mem_univ _, hf, le_of_not_gt ?_⟩
+  intro hlt
+  exact hn (RejectEdge.of_drop (Z := notVal zs ∘ σ.apply) hm (b i) hf hlt)
+
+end RejectingEdges
 
 end MonoCircuit
