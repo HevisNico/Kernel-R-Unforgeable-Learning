@@ -2,15 +2,49 @@
 
 **Research note for review · 15 December 2026**
 
+[Which NOT gates must depend on each other?](dependencies.pdf) · [LaTeX source](dependencies.tex) · [Dependency checks](check_dependencies.py) · [Lean theorem](../../../lean/FischPoly.lean)
+
 [Original note](fischpoly.pdf) · [LaTeX source](fischpoly.tex) · [Finite checks](check_fischpoly.py)
 
 [Deterministic reductions for prime-field POLY](orbits.pdf) · [Supplement source](orbits.tex) · [Orbit checks](check_orbits.py)
 
 For $n=2^m-1$, can the superpolynomial size bound in
 [FischGap](../../../lean/notes/FischGap.md) survive one more NOT gate?
-The size bound at $m-1$ NOT gates remains open. This note proposes a converse for a
-specific subfamily, a constraint on the NOT outputs of small circuits and a restriction
-to a single weight layer. Both papers await independent mathematical review.
+**The unrestricted size bound at $m-1$ NOT gates remains open.** The new Lean theorem
+retains the lower bound for circuits satisfying an additional hypothesis on the NOT
+outputs. The three papers give further arguments for independent review.
+
+## What makes the last NOT useful?
+
+The [dependency supplement](dependencies.pdf) counts how many different NOT vectors
+an increasing chain can visit. Number the $r=m-1$ NOTs from zero in topological order.
+Count an earlier gate as a predecessor of gate $i$ if some path between them contains
+no other NOT. Let $d_i$ count such predecessors, $g_i=i-d_i$ and $G=\sum_i g_i$.
+Put $B=2^{m-2}$. Start at $M_0=1$, double the budget for a gate with $g_i=0$,
+and otherwise add $2^{d_i}$. The rank constructed in Lean satisfies
+
+$$
+0\le R(x)<M_r\le B+\lfloor B/2^G\rfloor.
+$$
+
+Parity already uses $B$ levels. If $M_r\le B$, the NOT vector is constant on the
+upper region, and freezing it gives a monotone circuit of the same size for POLY.
+The theorem `fisch_profile_sharp` proves $8^t\le 2s$ for size $s$ under the
+parameter assumptions and a `NotProfile` witness satisfying $M_r\le B$ or $G\ge r$.
+The witness gives the monotone response tables for the NOTs. Section 2 explains
+how to obtain them by cutting the earlier NOT outputs in a circuit.
+
+**Three parallel final NOTs suffice.** If the last three NOTs cannot reach one
+another, the second misses at least one predecessor and the third misses at least
+two. This forces $M_r\le B$. Section 3 constructs circuits with exactly this
+restriction, so the lower bound has examples to which it applies.
+
+**For review, start with Sections 4–6.** For $0\le G\le r-1$, the paper gives
+conversions in both directions between a padded circuit with at least $G$ missing
+pairs and a circuit for the upper function with at most $B/2^G$ parallel NOTs.
+Both conversions have polynomial size overhead. Section 7 combines the rank with
+the original packing argument. The resulting bound on missing pairs depends on
+that argument.
 
 ## Follow-up · Can we construct the matrices deterministically?
 
@@ -67,9 +101,10 @@ From the repository root, run
 cd learning-manufacture/last-gate/research-notes/2026-12-15-fischpoly
 python3 check_fischpoly.py
 python3 check_orbits.py
+python3 check_dependencies.py
 ~~~
 
-Use Python 3.10 or later with assertions enabled. Both scripts use the standard library.
+Use Python 3.10 or later with assertions enabled. All scripts use the standard library.
 The original checker uses fixed random seeds. It checks all 531,441 candidate interpolations in a small
 example, compares the 36 monomials of a four-copy OR, and tests both odd prime
 residue classes modulo four for the equal-row-weight construction. It also checks
@@ -84,18 +119,25 @@ OR gate at orbit size nine and the selected parameters $m=52$, $p=43{,}046{,}749
 $t=273$. The last two examples check factors and assignments without materializing
 the full matrices. The last line should read **All orbit checks passed.**
 
-To rebuild both PDFs in the same directory, run each command twice with
-XeLaTeX, Noto Serif, Open Sans and Latin Modern Math installed.
+The dependency checker exhausts 4,196,313 nonempty state subsets across all
+75 ordered dependency graphs with one through four NOTs. It tests rank monotonicity
+and equal-rank agreement on 643,165 increasing edges. It also checks the converse
+construction through eight NOTs. The last line should read **All NOT dependency checks passed.**
+
+To rebuild the three PDFs in the same directory, run each command twice with
+XeLaTeX, Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math installed.
 
 ~~~sh
 xelatex -halt-on-error -interaction=nonstopmode fischpoly.tex
 xelatex -halt-on-error -interaction=nonstopmode orbits.tex
+xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
 ~~~
 
 ## Relation to the Lean results
 
-The note uses the existing lower bounds in
-[FischPoly.lean](../../../lean/FischPoly.lean) and [MonoPoly.lean](../../../lean/MonoPoly.lean).
-The proposed extensions have no Lean formalization. The finite checks test examples
-and leave the general proofs for review. See also [Proposition C in the last-gate
-notes](../../README.md) and [the slice and band arguments](../../TOPDOWN.md).
+[FischPoly.lean](../../../lean/FischPoly.lean) proves the rank bound, constancy on
+the upper region when the budget is exhausted, and the conditional size bound using
+[MonoPoly.lean](../../../lean/MonoPoly.lean). The extraction of tables from wiring,
+the circuit conversions, the packing argument and the two reductions to POLY remain
+paper arguments. See also [Proposition C in the last-gate notes](../../README.md)
+and [the slice and band arguments](../../TOPDOWN.md).

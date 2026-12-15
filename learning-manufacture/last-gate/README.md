@@ -45,7 +45,11 @@ and a proposed restriction to matrices with the same number of ones per row.
 Its [orbit supplement](research-notes/2026-12-15-fischpoly/orbits.pdf) proposes a
 deterministic reduction that preserves the number of satisfying assignments on a
 different sequence of primes. Both arguments await independent review.
-The size lower bound at Fisch(n) − 1 NOT gates remains open.
+The [dependency supplement](research-notes/2026-12-15-fischpoly/dependencies.pdf)
+explains the new theorem `fisch_profile_sharp` in [FischPoly.lean](../lean/FischPoly.lean).
+It retains the lower bound at Fisch(n) − 1 NOT gates under a hypothesis on the
+monotone response tables. The paper derives this condition for three parallel final
+NOTs and gives two circuit conversions for review. The unrestricted case remains open.
 
 ## 0. Where this starts
 
