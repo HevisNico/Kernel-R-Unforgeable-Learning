@@ -180,7 +180,14 @@ their overlap with the lower ranks. The smaller forms need no separation among
 themselves. The [example in Section 6](A5_high_rank_votes.md#6-separating-the-tests)
 realizes every even rank. [Theorem 6](A5_high_rank_votes.md#7-complete-chains-in-different-bases)
 handles complete chains of prefixes in different bases subject to two conditions
-between bases. The general dense case remains open.
+between bases.
+
+[Theorem 7](A5_high_rank_votes.md#8-a-separate-bound-for-interactions-between-blocks)
+takes a different cut through the votes. It allows arbitrary real functions on
+each side of a partition. If the binary interaction matrices are within rank
+$q$ of two matrices, the number of terms satisfies
+$\log_2 T+q\ge(N/4)\log_2(8/5)$ in the three-block projection, counting any
+intercept. The general dense case remains open.
 
 ## Relation to earlier work in this repository
 
@@ -237,6 +244,6 @@ gives the counts and proof dependencies.
 
 [The high-rank checker](check_high_rank_votes.py) tests the word program,
 selector shifts, frequency projections and the conditions between bases.
-[Section 8](A5_high_rank_votes.md#8-verification) gives the finite checks.
+[Section 9](A5_high_rank_votes.md#9-verification) gives the finite checks.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)

@@ -322,6 +322,51 @@ def test_bases():
     return count
 
 
+def test_selector_fibres():
+    # Every mask and every pair of subspaces on two data bits and four
+    # selector bits. Also test a single data bit with two selector pairs.
+    checks = 0
+    for n, t in ((2, 1), (1, 2)):
+        width = 2*t*n
+        size = 1 << width
+        blocks = [(1 << (2*t))-1 << (2*t*j) for j in range(n)]
+        alpha = [sum((sum((a >> (2*t*j + 2*i)) & 3 == 3 for i in range(t)) % 2) << j
+                     for j in range(n)) for a in range(size)]
+        for k in range(n + 1):
+            for v in rref_subspaces(n, k):
+                pivots = [sum(1 << j for j in cols) for cols in combinations(range(n), k)]
+                pivots = [bits for bits in pivots if rank([u & bits for u in v]) == k]
+                for dim in range(width + 1):
+                    for w in rref_subspaces(width, dim):
+                        directions = span(w)
+                        fibre_size = len(directions)
+                        reps = []
+                        unseen = set(range(size))
+                        while unseen:
+                            rep = min(unseen)
+                            reps.append(rep)
+                            unseen.difference_update(rep ^ d for d in directions)
+                        for mask in product(range(size), repeat=n):
+                            masked = [act(v, alpha[a] ^ act(mask, a)) for a in range(size)]
+                            linear = [act(v, act(mask, a)) for a in range(size)]
+                            images = 1 << rank(linear[d] for d in w)
+                            collisions = largest = 0
+                            for rep in reps:
+                                counts = Counter(masked[rep ^ d] for d in directions)
+                                collisions += sum(c*c for c in counts.values())
+                                largest = max(largest, len(counts))
+                                assert len({linear[rep ^ d] for d in directions}) == images
+                            for bits in pivots:
+                                keep = sum(blocks[j] for j in range(n) if bits >> j & 1)
+                                d = rank(a & keep for a in w)
+                                top, bottom = 2 << (2*t), (1 << (2*t)) + 1
+                                assert collisions**(2*t) * top**d <= (
+                                    (size*fibre_size)**(2*t) * bottom**d)
+                                assert largest**(2*t) * bottom**d >= top**d
+                                checks += 1
+    return checks
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise SystemExit("Run with assertions enabled.")
@@ -335,3 +380,4 @@ if __name__ == "__main__":
     print("Maps for radical counts", test_radical_counts())
     print("Coset projections (total, zero residual)", test_whole_cosets())
     print("Pairs of centres across bases", test_bases())
+    print("Selector fibres and bilinear masks", test_selector_fibres())

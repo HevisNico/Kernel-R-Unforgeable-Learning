@@ -20,6 +20,7 @@ Let $T$ count the signs including the intercept. Let $B_i$ be the polar matrix o
 - Suppose all the $B_i$ have rank at most $(1-\delta)N$ or have full rank, for a fixed $0<\delta<1$. If distinct full-rank matrices have pairwise difference rank at least $\delta N$, then $T=2^{\Omega_\delta(N)}$. Equal matrices can occur with arbitrary multiplicity. **Nothing is assumed about the mutual positions of the matrices below the cutoff.** They can cover every smaller even rank and use every pair.
 - Theorem 4 allows neighbourhoods of separated centres and, under a condition on the images of the polar maps, **no missing ranks at the cutoff**. It applies on any data subspace. A second projection gives the same tests after adding any common alternating matrix to the restricted list, at a cost in the number of projected bits.
 - Theorem 6 covers complete chains of prefixes in different bases, including individual perturbations of sublinear rank, under two conditions between bases. It permits arbitrary quadratics on the first half of each basis. Polynomially many independent uniform bases satisfy the conditions with high probability.
+- Theorem 7 gives a separate bound with arbitrary within-block functions. For two common interaction matrices with individual rank-$q$ perturbations it gives $\log_2 T+q\ge (N/4)\log_2(8/5)$.
 
 For the first projection $N=n^{(\log_6 2)/2-o(1)}$, so the second conclusion is superpolynomial in the host size. The rank hypotheses concern the projected circuit. The argument does not bound every dense quadratic threshold or unrestricted Boolean circuits.
 
@@ -414,7 +415,79 @@ Indeed graphs of linear maps give at least $2^{d(k-d)}$ choices of radical, and 
 
 Only this existence argument samples the bases. Theorem 6 is deterministic for every list satisfying (13). A circuit chosen after seeing the host need not use such bases.
 
-## 8. Verification
+## 8. A separate bound for interactions between blocks
+
+The argument here allows arbitrary real functions on each side of a partition. Only the interaction between the two sides is constrained. All ranks of binary pairings in this section are over $\mathbb F_2$. The rank of a score matrix is over $\mathbb R$. We use [Forster's spectral bound on sign rank](https://doi.org/10.1016/S0022-0000(02)00019-3), in the [rectangular form of Theorem 4.42](https://paperman.name/biblio/Jukna12.pdf#page=141).
+
+Choose an integer $t\ge1$ with $10tN\le L$. Use the same ten-letter program for each of $t$ pairs of selectors per data bit. For $a=(y_{ji},z_{ji})_{j\le N,i\le t}$ put
+
+$$
+\alpha_j(a)=\sum_{i=1}^t y_{ji}z_{ji}\pmod 2,\qquad
+g_t(x,a)=(-1)^{x\cdot\alpha(a)},\qquad
+\gamma_t=\frac{2}{1+2^{-2t}} .
+$$
+
+For $t=1$ this is the original three-block projection. Consider a strictly signed real score
+
+$$
+\operatorname{sign} F=g_t,\qquad
+F(x,a)=\sum_{i=1}^T f_i(x)h_i(a)(-1)^{x\cdot B_i a}. \tag{15}
+$$
+
+Here $B_i$ is an $N$ by $2tN$ binary interaction matrix, **not** a data polar form. The functions $f_i,h_i$ are arbitrary real functions. Every projected quadratic vote has this form by collecting terms on the two sides. Include the intercept with matrix zero if needed.
+
+Choose arbitrary subspaces $V\le\mathbb F_2^N$ and $W\le\mathbb F_2^{2tN}$. Let $I$ be any set of $\dim V$ data coordinates identifying $V$ bijectively with a cube. Project $W$ onto the corresponding selector blocks of $2t$ coordinates each, and call the dimension of this projection $D$. For any binary interaction matrix $B$ put
+
+$$
+r_i=\operatorname{rank}\big((B_i+B)|_{V\times W}\big)
+$$
+
+using the rank of the restricted bilinear pairing.
+
+**Theorem 7.** Every representation (15) satisfies, simultaneously for these choices,
+
+$$
+\boxed{\sum_{i=1}^T 2^{r_i}\ge \gamma_t^{D/(4t)}.} \tag{16}
+$$
+
+**Proof.** Multiply the score and its required sign by $(-1)^{x\cdot Ba}$. Restrict rows to $x\in V$. A column of the masked target is the Walsh character of frequency $\beta(a)=(\alpha(a)+Ba)|_V$. We first find a translate of $W$ on which there are many distinct frequencies.
+
+Take $a$ uniform in the whole selector space and an independent uniform $w\in W$. Conditioned on their common translate of $W$, $a$ and $a+w$ are independent uniform points there. For fixed $w$, the derivative $\alpha_j(a+w)+\alpha_j(a)$ is a fair bit when the $j$th block of $w$ is nonzero. Indeed it is an affine function with nonzero linear part. The fair bits for different blocks are independent. If $s_I(w)$ of the blocks in $I$ are nonzero, at least $s_I(w)$ independent directions survive in $V^*$ because the coordinate functionals indexed by $I$ are a basis. Thus
+
+$$
+\Pr[\beta(a+w)=\beta(a)\mid w]\le 2^{-s_I(w)} .
+$$
+
+Choose $D$ pivot bits of the projected $W$, of which $d_j$ lie in block $j\in I$. They are independent fair bits under uniform $w$. Counting only blocks activated by pivots gives
+
+$$
+\mathbb E_w 2^{-s_I(w)}
+\le \prod_{j\in I}\frac{1+2^{-d_j}}2
+\le \gamma_t^{-D/(2t)} .
+$$
+
+The last step uses convexity of $\log((1+2^{-u})/2)$ and its chord on $[0,2t]$. Some translate therefore has collision probability at most this bound. If $M$ is the number of distinct frequencies on that translate, Cauchy–Schwarz gives $M\ge\gamma_t^{D/(2t)}$.
+
+Keep one column per distinct frequency. The resulting sign matrix has orthogonal columns and operator norm $|V|^{1/2}$. Its sign rank, the minimum real rank of a strictly signed representative, is at least $\sqrt{M}$ by Forster's bound. On this same rectangle the $i$th term of the masked score has real rank at most $2^{r_i}$. Its character columns take at most that many distinct values before row and column scaling. Subadditivity proves (16).
+
+### Several interaction matrices of arbitrary rank
+
+Suppose each $B_i$ differs by rank at most $q$ from one of $p$ matrices $A_1,\ldots,A_p$. Take $V$ equal to the full data space, $B=A_1$, and
+
+$$
+W=\bigcap_{j=2}^p\ker(A_j+A_1).
+$$
+
+Then $D=\dim W\ge (2t-p+1)N$, and $r_i\le q$. Consequently
+
+$$
+\log_2 T+q\ge
+\frac{(2t-p+1)N}{4t}\log_2\gamma_t . \tag{17}
+$$
+
+Already for $t=1$ this permits two arbitrary interaction matrices with separate perturbations of rank $q$, giving $\log_2 T+q\ge (N/4)\log_2(8/5)$. For $t=p$ and $N=\lfloor L/(10p)\rfloor$ the right side is at least $(N/4)\log_2(8/5)$. Thus for $N$ growing faster than $\log n$ and $q=o(N)$ this yields a superpolynomial bound in $n$. The assumption is on the interaction matrices **in the chosen projection**, including any intercept. The number of available projected bits decreases with $t$. A general circuit has no prescribed representation of this kind.
+
+## 9. Verification
 
 Run [check_high_rank_votes.py](check_high_rank_votes.py) alongside [check_dense_rank_scales.py](check_dense_rank_scales.py) with Python 3.10 or later and assertions enabled. The script uses integer arithmetic. A run on Python 3.12 gave the following counts.
 
@@ -430,5 +503,6 @@ Run [check_high_rank_votes.py](check_high_rank_votes.py) alongside [check_dense_
 | Linear maps in the radical count | 69,904 |
 | Projections onto whole cosets, including 104 zero residuals | 320 |
 | Pairs of centres across eight bases on twelve bits | 1,792 |
+| Selector subspaces, pivot choices and bilinear masks with four selector bits | 105,056 |
 
 The signed function in the fifth check is an exact certificate for one twelve-bit slice. The script removes eight shared frequencies, solves a two-dimensional orthogonal projection using integers, and checks strict signs and all six orthogonality equalities. These finite checks do not certify the asymptotic statements or the host theorem.
