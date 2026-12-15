@@ -18,6 +18,7 @@ Section I returns to random hosts and arbitrary balanced partitions of the input
 Section J treats overlapping blocks, matrix products and repeated reads.
 Section K tests the limits of this method on a replacement label.
 Section L counts reads on individual accepting computations.
+Section M relates distance to the number of failed word comparisons.
 
 These are paper arguments with finite checks. They await independent review. This directory
 leaves the status entries in [HOST-MAP](../../HOST-MAP.md) and the Lean development unchanged.
@@ -300,6 +301,25 @@ allows a different selection of intermediate gates for each input.
 Addition modulo 59 also satisfies this bound and has polynomial-size
 circuits. The unrestricted size question remains open.
 
+## M. Parallel checks and exact distance
+
+[Parallel word programs](A5_parallel_checks.md) gives a literal
+projection for linearly many simultaneous comparisons of fixed-length
+group words. Distance to the image is **exactly the number of failed
+comparisons**. In particular one can check $N=\Omega(n)$ equations
+$t_j=x_j y_j$ at once. This gives a $2^N$ lower bound on the number
+of pieces in an exact affine cover and at least $2^{N-4R}$ pieces
+when acceptance is allowed out to distance $R$.
+
+[Section 5](A5_parallel_checks.md#5-a-conditional-exponential-bound-for-complex-linear-combinations)
+is conditional on a separate stabilizer fidelity estimate. Under that
+hypothesis, a complex linear combination of dense quadratic signs,
+even with affine support restrictions and fourth-root phases, requires
+exponentially many terms to compute the membership indicator. The
+projected AND graph itself has an easy threshold of quadratic signs.
+The argument leaves thresholds with arbitrary scores and unrestricted
+Boolean circuits open.
+
 ## Relation to earlier work in this repository
 
 [RESULTS](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fd7193cf46e7a4280a4596e975e20dc7ddc7e77b/learning-manufacture/RESULTS.md#L1699-L1701)
@@ -328,6 +348,7 @@ python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_block_products.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_relabelled_completion.py
 python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_semantic_proofs.py
+python3 -B learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/check_parallel_checks.py
 ```
 
 [The rank checker](check_rank.py) uses seed 501209. A run with Python 3.12 gave the counts below.
@@ -384,5 +405,9 @@ spacing cases, 600 transpose identities, 120 disjoint basis choices,
 [The proof checker](check_semantic_proofs.py) tests 29,990 star
 colourings, 67,600 pairs of words over $A_5$, 750 perturbations
 and 271 combinations of proof fragments.
+
+[The parallel check script](check_parallel_checks.py) tests 7,680
+one-bit row tables, 32,768 exterior change sets, 172 affine subspaces
+in the graph, 51 single-triple sets and 1,168 output amplitudes using exact phase arithmetic.
 
 [AI assistance and credits](../../../../RESEARCH.md#credits)
