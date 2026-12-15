@@ -252,8 +252,53 @@ defines `Full.information` by averaging over tapes.
    W. Taking t = floor(log₂(N/⌊S⌋)/(8K+66)) leaves one block for
    padding. The resulting coefficient K/(8K+67) tends to 1/8.
 
+### Small correlation under a width cap
+
+[SmallAdvantage](../SmallAdvantage.lean) gives two results for fixed
+0 < α < 1/9, arbitrary η > 0 and T ≤ α n log₂(n/S), once n/S is
+large enough. In both results the width is at most 2^S.
+
+- `Time.Small.tensor_correlation` bounds absolute correlation by
+  2^(−n^(1−9α−η)) for any finite field, nontrivial character and
+  fixed tensor with the stated mixed rank at the selected size.
+- `Time.Small.small_correlation` gives the same bound for the binary
+  construction, averaging the absolute correlation over both uniform
+  coefficient words and the private tape.
+
+[SmallInput](../SmallInput.lean) proves `Time.Full.small_correlation`.
+For each 0 < β < (1−2/c)/9, some γ > 0 satisfies
+|2 Pr[correct] − 1| ≤ 2^(−N^γ) when T ≤ β N log₂(N/S) and N/S is
+sufficiently large. The program can probe all N bits.
+
+#### Finite estimates
+
+Write k = ⌈α log₂(n/S)⌉, d = 2^(9k+104) k^72 and a = ⌊n/d⌋.
+[SmallRate](../SmallRate.lean) gives correlation at most 2^(−a)
+for the binary construction if k ≥ max(16, denominator(3c)),
+d k^8 S ≤ n and T ≤ kn. [SmallGrowth](../SmallGrowth.lean)
+absorbs the polynomial factors as n/S grows.
+
+1. [SmallWitness](../SmallWitness.lean) uses 8(k+2) candidates per side
+   to prove existence of a colouring leaving at least 4m unread positions
+   on each side. [SmallChernoff](../SmallChernoff.lean) proves exponential
+   tails for a fresh sample of H coordinates with replacement.
+2. [SmallSelection](../SmallSelection.lean) chooses a colouring from
+   the sample visit vectors. Both counts must reach 2Hm/n if such a
+   colouring exists. The union over colours and sides costs at most
+   2^(r+1) exp(−Hm/(3n)), with r = k^8.
+3. [SmallRecords](../SmallRecords.lean) supplies the same sample to
+   both verifier inputs. [SmallCorrelation](../SmallCorrelation.lean)
+   counts both copies of the visit bits, so at most (2^S 2^(2H))^r
+   records contribute. [SmallScale](../SmallScale.lean) and
+   [SmallError](../SmallError.lean) bound each of the sampling and
+   record errors by 2^(−a−2).
+4. [SmallTime](../SmallTime.lean) applies the two-tree estimate.
+   [SmallRank](../SmallRank.lean) uses the rank window with parameter
+   2b for panel size b, making the exceptional probability at most
+   2^(−a−1). [SmallBoolean](../SmallBoolean.lean) averages over
+   the coefficients and tape.
+
 ## Remaining work
 
-The small-correlation refinement, the ternary M2 construction and the
-safe-deletion reduction remain open here. The separate cubic result
+The ternary M2 construction and the safe-deletion reduction remain open here. The separate cubic result
 assumes simultaneous mixed rank.
