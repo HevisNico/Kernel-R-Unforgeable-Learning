@@ -2730,4 +2730,241 @@ theorem fisch_packed_profile {t m K u L g M : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) 
 
 end MatrixBudget
 
+/-! ## A variant supported on the all-padding-one subcube
+
+The original function remains available when one padding bit is zero.
+When all padding bits are one, row 1 can also select ORs of smaller
+POLY instances. Their locations may overlap between different selectors.
+This is a new function on the same input type, not a packing hypothesis
+on the original matrix predicate.
+-/
+
+namespace PolyBank
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- Row 0 is available to disable the original matrix predicate. Row 1
+selects a block size. The remaining cells carry all the data. -/
+def cells (p : ℕ) [Fact p.Prime] : Finset (Ent p) :=
+  univ \ (({0, 1} : Finset (ZMod p)) ×ˢ univ)
+
+theorem cells_card : (cells p).card = p ^ 2 - 2 * p := by
+  unfold cells
+  rw [card_sdiff_of_subset (subset_univ _), card_univ, card_ent, card_product,
+    card_univ, ZMod.card]
+  simp
+
+/-- Each selector has its own field, coefficient count and layout. -/
+structure Plan (p : ℕ) [Fact p.Prime] where
+  q : ZMod p → ℕ
+  prime : ∀ i, (q i).Prime
+  degree : ZMod p → ℕ
+  copies : ZMod p → ℕ
+  loc : ∀ i, (Fin (copies i) × Ent (q i)) ↪ ↥(cells p)
+
+/-- The capacity bound suffices for a layout. No simultaneous disjointness
+between selectors is needed. -/
+noncomputable def layout {q K : ℕ} [Fact q.Prime] (hfit : K * q ^ 2 ≤ p ^ 2 - 2 * p) :
+    (Fin K × Ent q) ↪ ↥(cells p) := by
+  let A := Fin K × Ent q
+  let B := ↥(cells p)
+  have hc : Fintype.card A ≤ Fintype.card B := by
+    dsimp only [A, B]
+    rw [Fintype.card_prod, Fintype.card_fin, card_ent, Fintype.card_coe, cells_card]
+    exact hfit
+  exact (Fintype.equivFin A).toEmbedding.trans
+    ((Fin.castLEEmb hc).trans (Fintype.equivFin B).symm.toEmbedding)
+
+namespace Plan
+
+variable (A : Plan p)
+
+/-- One selected disjunction, read from the shared data entries. -/
+def test (i : ZMod p) (j : Fin (A.copies i)) (Y : Ent p → Bool) : Bool :=
+  @polyFn (A.q i) (A.degree i) ⟨A.prime i⟩ (fun e => Y (A.loc i (j, e)).val)
+
+def extra (Y : Ent p → Bool) : Bool :=
+  decide (∃ i : ZMod p, Y (1, i) = true ∧ ∃ j, A.test i j Y = true)
+
+theorem extra_mono : Mono A.extra := by
+  intro Y Z hyz hY
+  simp only [extra, decide_eq_true_eq] at hY ⊢
+  obtain ⟨i, hi, j, hj⟩ := hY
+  letI : Fact (A.q i).Prime := ⟨A.prime i⟩
+  refine ⟨i, hyz _ hi, j, ?_⟩
+  exact polyFn_mono (p := A.q i) (A.degree i)
+    (fun e => Y (A.loc i (j, e)).val) (fun e => Z (A.loc i (j, e)).val) (fun _ he => hyz _ he) hj
+
+def upper (t m : ℕ) (x : FischIn p m → Bool) : Bool :=
+  polyFn p t (fun e => x (.inl e)) ||
+    (decide (∀ j, x (.inr j) = true) && A.extra (fun e => x (.inl e)))
+
+def patched (t m : ℕ) : (FischIn p m → Bool) → Bool :=
+  kardesFn (2 ^ (m - 1) - 3) (A.upper t m)
+
+theorem upper_mono (t m : ℕ) : Mono (A.upper t m) := by
+  intro x y hxy hx
+  simp only [upper, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq] at hx ⊢
+  rcases hx with h | ⟨hpad, h⟩
+  · exact Or.inl (polyFn_mono t _ _ (fun e he => hxy (.inl e) he) h)
+  · exact Or.inr ⟨fun j => hxy _ (hpad j), A.extra_mono _ _ (fun e he => hxy (.inl e) he) h⟩
+
+/-- Equality with the original on every input outside the distinguished subcube. -/
+theorem off_cube {t m : ℕ} (x : FischIn p m → Bool) (j : Fin (2 ^ m - 1 - p ^ 2))
+    (hj : x (.inr j) = false) : A.patched t m x = fischFn p t m x := by
+  have hn : ¬ ∀ i, x (.inr i) = true := fun h => by have := h j; simp [hj] at this
+  simp [patched, fischFn, kardesFn, upper, hn]
+
+theorem on_cube {t m : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1) (Y : Ent p → Bool) :
+    A.patched t m ((padSubst p m).apply Y) = (polyFn p t Y || A.extra Y) := by
+  unfold patched
+  rw [kardesFn_high _ _ _ (matrix_pad_high hpm Y)]
+  simp [upper, Subst.apply, padSubst]
+
+/-- The selected projection fixes two rows, routes one entire product of
+matrices, and sets unused cells to zero. -/
+noncomputable def select (i : ZMod p) :
+    Subst (Ent p) (Fin (A.copies i) × Ent (A.q i)) := by
+  classical
+  exact fun e =>
+    if h : ∃ a, (A.loc i a).val = e then .inl h.choose
+    else .inr (decide (e = (1, i)))
+
+private theorem select_rows (i : ZMod p)
+    (a : Fin (A.copies i) × Ent (A.q i) → Bool) (x y : ZMod p) (hx : x = 0 ∨ x = 1) :
+    (A.select i).apply a (x, y) = decide ((x, y) = (1, i)) := by
+  classical
+  have hn : ¬ ∃ b, (A.loc i b).val = (x, y) := by
+    rintro ⟨b, hb⟩
+    have hm := (A.loc i b).property
+    rw [hb] at hm
+    rcases hx with rfl | rfl <;> simp [cells] at hm
+  simp [select, Subst.apply, hn]
+
+private theorem select_data (i : ZMod p)
+    (a : Fin (A.copies i) × Ent (A.q i) → Bool) (b : Fin (A.copies i) × Ent (A.q i)) :
+    (A.select i).apply a (A.loc i b).val = a b := by
+  classical
+  have he : ∃ c, (A.loc i c).val = (A.loc i b).val := ⟨b, rfl⟩
+  have hc : he.choose = b := (A.loc i).injective (Subtype.ext he.choose_spec)
+  simp only [Subst.apply, select, dif_pos he, hc]
+
+/-- On this projection the original POLY predicate always rejects. -/
+theorem select_rejects (t : ℕ) (i : ZMod p)
+    (a : Fin (A.copies i) × Ent (A.q i) → Bool) :
+    polyFn p t ((A.select i).apply a) = false := by
+  rw [polyFn, decide_eq_false_iff_not]
+  rintro ⟨c, hc⟩
+  have h := hc 0
+  rw [A.select_rows i a 0 _ (Or.inl rfl)] at h
+  simp at h
+
+/-- An actual packing for the variant, with no projection assumption. -/
+theorem select_packs {t m : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1) (i : ZMod p) :
+    Packs (A.patched t m) (padLift m (A.select i))
+      (@polyFn (A.q i) (A.degree i) ⟨A.prime i⟩) := by
+  intro a
+  rw [padLift_apply, A.on_cube hpm, A.select_rejects, Bool.false_or]
+  simp only [extra, decide_eq_true_eq]
+  have htag (k : ZMod p) : (A.select i).apply a (1, k) = true ↔ k = i := by
+    rw [A.select_rows i a 1 _ (Or.inr rfl)]
+    simp
+  have hread (j : Fin (A.copies i)) : A.test i j ((A.select i).apply a) =
+      @polyFn (A.q i) (A.degree i) ⟨A.prime i⟩ (fun e => a (j, e)) := by
+    simp only [test, A.select_data]
+  constructor
+  · rintro ⟨k, hk, h⟩
+    obtain rfl := (htag k).1 hk
+    simpa only [hread] using h
+  · intro h
+    exact ⟨i, (htag i).2 rfl, by simpa only [hread] using h⟩
+
+end Plan
+end PolyBank
+
+namespace PolyBank
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+/-- Keep the matrix free, leaving exactly one bit of padding at zero. -/
+def base (p m : ℕ) (j : Fin (2 ^ m - 1 - p ^ 2)) : Subst (FischIn p m) (Ent p)
+  | .inl e => .inl e
+  | .inr i => .inr (decide (i ≠ j))
+
+theorem base_high {m : ℕ} (hpm : p ^ 2 ≤ 2 ^ (m - 1))
+    (j : Fin (2 ^ m - 1 - p ^ 2)) (Y : Ent p → Bool) :
+    2 ^ (m - 1) - 3 < weight ((base p m j).apply Y) := by
+  have hm := three_le_of_sq_le (p := p) (m := m) (by omega)
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  unfold weight
+  calc
+    _ < 2 ^ m - 1 - p ^ 2 - 1 := by omega
+    _ = (((univ : Finset (Fin (2 ^ m - 1 - p ^ 2))).erase j).map
+        (Function.Embedding.inr (α := Ent p))).card := by simp
+    _ ≤ _ := by
+      apply card_le_card
+      intro i hi
+      obtain ⟨k, hk, rfl⟩ := mem_map.1 hi
+      exact mem_filter.2 ⟨mem_univ _, by simpa [Subst.apply, base] using (mem_erase.1 hk).1⟩
+
+namespace Plan
+
+variable (A : Plan p)
+
+/-- The upper function retains a projection of the full original POLY. -/
+theorem base_upper (t m : ℕ) (j : Fin (2 ^ m - 1 - p ^ 2)) :
+    A.upper t m ∘ (base p m j).apply = polyFn p t := by
+  funext Y
+  have hn : ¬ ∀ i, (base p m j).apply Y (.inr i) = true := by
+    intro h
+    have := h j
+    simp [base, Subst.apply] at this
+  simp only [Function.comp, upper, decide_eq_false hn, Bool.false_and, Bool.or_false]
+  rfl
+
+/-- The m-2 lower bound for the variant is inherited from the original seed. -/
+theorem patched_sharp {t L m s : ℕ} (ht : 2 ≤ t) (hL : 2 ≤ L) (htL : t ≤ 2 ^ L)
+    (hp1 : 64 * t ^ 2 * L < p) (hp2 : p ≤ 128 * t ^ 2 * L)
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1))
+    (hc : HasNegCircuit (A.patched t m) s (m - 2)) : 8 ^ t ≤ 2 * s := by
+  have hm := three_le_of_sq_le (p := p) (m := m) (by omega)
+  have hr : m - 1 = m - 2 + 1 := by omega
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  let j : Fin (2 ^ m - 1 - p ^ 2) := ⟨0, by omega⟩
+  have hh := base_high hpm j
+  rw [hr] at hh
+  unfold patched at hc
+  rw [hr] at hc
+  have hc' := kardesFn_restrict hc (base p m j) hh
+  rw [A.base_upper] at hc'
+  exact poly_exp_sharp t L _ ht hL htL hp1 hp2 hc'
+
+/-- The extra tests do not alter the minimum number of inversions. -/
+theorem patched_inversions (t m : ℕ) (hpm : p ^ 2 ≤ 2 ^ (m - 1)) :
+    (∃ s, HasNegCircuit (A.patched t m) s (m - 2)) ∧
+    ∀ s k, HasNegCircuit (A.patched t m) s k → m - 2 ≤ k := by
+  have hm := three_le_of_sq_le (p := p) (m := m) (by omega)
+  have hr : m - 1 = m - 2 + 1 := by omega
+  have h2 : 2 ^ m = 2 * 2 ^ (m - 1) := by rw [← pow_succ', show m - 1 + 1 = m by omega]
+  have h3 : 2 ^ 2 ≤ 2 ^ (m - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have hcard := card_fischIn (p := p) (m := m) (by omega)
+  constructor
+  · obtain ⟨l, hl, hF⟩ := kardesFn_circuit (A.upper_mono t m) (r := m - 2) (by omega)
+    refine ⟨l.length, l, m - 2, hl, ?_, le_rfl, le_rfl⟩
+    unfold patched
+    rwa [hr]
+  · intro s k hc
+    unfold patched at hc
+    rw [hr] at hc
+    exact kardesFn_not_count (by omega) (by rw [hcard, ← hr]; omega) hc
+
+end Plan
+end PolyBank
+
 end MonoCircuit
