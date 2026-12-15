@@ -1669,7 +1669,7 @@ theorem local_bound {ps : List ℕ} (h : ps ∈ forbidden) (S : Finset ℕ)
   change check ps (2 ^ (ps.length - 1)) c (List.range (2 ^ ps.length)) = true at hc
   refine check_sound c _ hc S (fun a ha => List.mem_range.2 (hr a ha)) ?_
   intro a ha b hb
-  rw [Bool.or_eq_true]
+  rw [compatible, Bool.or_eq_true]
   exact hp a ha b hb
 
 /-- Partition the NOT outputs into a block of interest and the remaining bits.
