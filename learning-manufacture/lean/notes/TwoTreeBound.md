@@ -331,8 +331,40 @@ state space, the independent tape law and the solver.
   [M2Lower](../M2Lower.lean) supplies the correlation estimate.
   [M2Size](../M2Size.lean) transfers the logarithmic bound to lesson count.
 
-## Remaining work
+### Closing the circuit hypothesis
 
-The existence of a linear-size computation for a good ternary tensor
-is still needed to instantiate the reduction. The separate cubic result
-assumes simultaneous mixed rank.
+[M2Existence](../M2Existence.lean) proves `Time.Deletion.linear_ternary`.
+For every n = 4^t a single good tensor has a ternary circuit with at
+most h n wires and gates combined. The constant h is independent of t.
+
+- [M2Random](../M2Random.lean), [M2Sparse](../M2Sparse.lean) and
+  [M2Compress](../M2Compress.lean) scatter eight entries per column.
+  More than four distinct neighbours per column on average suffice
+  for a singleton row on each light nonempty support.
+- [M2Spread](../M2Spread.lean) bounds the probability that a sampled
+  row vanishes by 3/8. [M2Amplify](../M2Amplify.lean) bounds the
+  probability of too few nonzero rows using the expectation of
+  16 raised to the negative output weight. A union bound fixes one
+  matrix for all dense words.
+- [M2Build](../M2Build.lean) and [M2Sum](../M2Sum.lean) count the
+  gates and wires added by each operation. [M2Encode](../M2Encode.lean)
+  builds a systematic encoder of length 2n with relative weight at
+  least 1/8192 on every nonzero input.
+- [M2Product](../M2Product.lean) tests a nonzero functional on four
+  independent encoder rows. [M2Bias](../M2Bias.lean) gives bias at most
+  3^(-n) for a linear number of scaled products. This suffices for
+  [M2Tensor](../M2Tensor.lean) to fix a single list meeting all rank
+  tests. [M2Evaluate](../M2Evaluate.lean) evaluates the encoder once
+  and adds three multiplications and one weighted addition per term.
+
+[M2Theorem](../M2Theorem.lean) proves `Time.Deletion.safe_deletion`
+by instantiating the reduction. Each template has a unique exact cover
+after the loss, and the same conflicting pair works for every input.
+At least one member of that pair is safe. The lower bound applies to
+solvers returning any safe blocked lesson.
+
+### Scope
+
+The linear circuit theorem here covers the ternary field used in the
+application. The binary case of the linear circuit proposition is
+separate. The cubic specialization assumes simultaneous mixed rank.
