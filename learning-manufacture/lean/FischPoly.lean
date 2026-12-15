@@ -3142,4 +3142,189 @@ theorem full_tradeoff {p : ℕ} [Fact p.Prime] (r : Routes p) {t m g M : ℕ}
 
 end PolyBank
 
+/-! ## Simultaneous projections of one rejecting trace -/
+
+namespace NotTrace
+
+/-- View any rejecting path as a set of comparable inputs, preserving both
+its cardinality and its starting point. -/
+theorem RejectPath.trace {zs : List ((X → Bool) → Bool)} {F : (X → Bool) → Bool}
+    {x : X → Bool} {k : ℕ} (hp : RejectPath zs F x k) :
+    ∃ S : Finset (X → Bool), Trace zs S ∧ S.card = k + 1 ∧ x ∈ S ∧
+      ∀ a ∈ S, Le x a ∧ F a = false ∧ notVal zs a ≤ notVal zs x := by
+  classical
+  induction hp with
+  | @stop a ha =>
+    refine ⟨{a}, ?_, by simp, by simp, ?_⟩
+    · constructor
+      · intro x hx y hy
+        obtain rfl := mem_singleton.1 hx
+        obtain rfl := mem_singleton.1 hy
+        exact Or.inl (fun _ h => h)
+      · intro x hx y hy _
+        exact (mem_singleton.1 hx).trans (mem_singleton.1 hy).symm
+    · intro x hx
+      obtain rfl := mem_singleton.1 hx
+      exact ⟨fun _ h => h, ha, le_rfl⟩
+  | @step a b n ha hab hd _ ih =>
+    obtain ⟨S, ht, hc, _, hall⟩ := ih
+    have hlt (x) (hx : x ∈ S) : Le a x ∧ notVal zs x < notVal zs a :=
+      ⟨fun i hi => (hall x hx).1 i (hab i hi), lt_of_le_of_lt (hall x hx).2.2 hd⟩
+    have hn : a ∉ S := fun h => (Nat.lt_irrefl _) (hlt a h).2
+    refine ⟨insert a S, ?_, by rw [card_insert_of_notMem hn, hc], mem_insert_self _ _, ?_⟩
+    · constructor
+      · intro x hx y hy
+        rcases mem_insert.1 hx with rfl | hx <;> rcases mem_insert.1 hy with rfl | hy
+        · exact Or.inl (fun _ h => h)
+        · exact Or.inl (hlt _ hy).1
+        · exact Or.inr (hlt _ hx).1
+        · exact ht.1 _ hx _ hy
+      · intro x hx y hy he
+        rcases mem_insert.1 hx with rfl | hx <;> rcases mem_insert.1 hy with rfl | hy
+        · rfl
+        · exact False.elim ((hlt _ hy).2.ne he.symm)
+        · exact False.elim ((hlt _ hx).2.ne he)
+        · exact ht.2 _ hx _ hy he
+    · intro x hx
+      rcases mem_insert.1 hx with rfl | hx
+      · exact ⟨fun _ h => h, ha, le_rfl⟩
+      · exact ⟨(hlt _ hx).1, (hall x hx).2.1, (hlt _ hx).2.le⟩
+
+/-- A set of outputs must realize many distinct words on the same trace.
+The complementary outputs have at most 2^length possible values. -/
+theorem Trace.projection {zs : List ((X → Bool) → Bool)} {S : Finset (X → Bool)}
+    (ht : Trace zs S) (block rest : List ((X → Bool) → Bool))
+    (cover : ∀ z ∈ zs, z ∈ block ∨ z ∈ rest) :
+    S.card ≤ 2 ^ rest.length * (S.image (notVal block)).card := by
+  classical
+  refine count_fibres S (notVal rest) _ _ (fun x _ => notVal_lt _ x) ?_
+  intro i
+  let T := S.filter fun x => notVal rest x = i
+  have hm : ∀ x ∈ T, x ∈ S ∧ notVal rest x = i := fun _ hx => mem_filter.1 hx
+  have hi : Set.InjOn (notVal block) (T : Set (X → Bool)) := by
+    intro x hx y hy he
+    have hr := (hm x hx).2.trans (hm y hy).2.symm
+    apply ht.2 x (hm x hx).1 y (hm y hy).1
+    apply eq_notVal_of_agree
+    intro z hz
+    rcases cover z hz with hb | ho
+    · exact agree_of_value _ _ _ he z hb
+    · exact agree_of_value _ _ _ hr z ho
+  change T.card ≤ _
+  rw [← card_image_of_injOn hi]
+  exact card_le_card (image_mono (filter_subset _ _))
+
+/-- The order of quantifiers matters. One chain works for every group
+of NOT gates, even when the group is chosen after seeing the chain. -/
+theorem RejectPath.projections {zs : List ((X → Bool) → Bool)} {F : (X → Bool) → Bool}
+    {x : X → Bool} {k : ℕ} (hp : RejectPath zs F x k) :
+    ∃ S : Finset (X → Bool), Trace zs S ∧ S.card = k + 1 ∧ x ∈ S ∧
+      (∀ a ∈ S, Le x a ∧ F a = false) ∧
+      ∀ block rest : List ((X → Bool) → Bool), (∀ z ∈ zs, z ∈ block ∨ z ∈ rest) →
+        k + 1 ≤ 2 ^ rest.length * (S.image (notVal block)).card := by
+  obtain ⟨S, ht, hc, hx, hall⟩ := hp.trace
+  refine ⟨S, ht, hc, hx, fun a ha => ⟨(hall a ha).1, (hall a ha).2.1⟩, ?_⟩
+  intro block rest cover
+  rw [← hc]
+  exact ht.projection block rest cover
+
+end NotTrace
+
+namespace PolyBank
+
+open NotTrace
+
+variable {p : ℕ} [Fact p.Prime]
+
+private theorem long_trace (i : ZMod p) (hp : 4 ≤ p) {B : ℕ} (hB : B ≤ p ^ 2) :
+    2 * B < (capacity p (modulus i) + 1) * allowance (width i) := by
+  have hd : B ≤ 2 * (p ^ 2 - 2 * p) := by
+    have : 4 * p ≤ p ^ 2 := by nlinarith
+    omega
+  have hspec := field_spec (width i) (width_ge i)
+  have hq : 0 < modulus i := hspec.1.pos
+  have hdiv : p ^ 2 - 2 * p < (capacity p (modulus i) + 1) * (modulus i) ^ 2 :=
+    (Nat.div_lt_iff_lt_mul (by positivity : 0 < (modulus i) ^ 2)).1 (Nat.lt_succ_self _)
+  have hq' : 4 * (modulus i) ^ 2 ≤ allowance (width i) := by
+    calc
+      _ ≤ 4 * (128 * (width i) ^ 2 * (Nat.log 2 (width i) + 1)) ^ 2 :=
+        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hspec.2.2 _)
+      _ = _ := by unfold allowance; ring
+  calc
+    _ < 4 * ((capacity p (modulus i) + 1) * (modulus i) ^ 2) := by omega
+    _ = (capacity p (modulus i) + 1) * (4 * (modulus i) ^ 2) := by ring
+    _ ≤ _ := Nat.mul_le_mul_left _ hq'
+
+/-- One high, rejecting chain works simultaneously for every group of NOTs.
+No profile or missing connection assumption. The target must fit in the
+selector range, which holds eventually for polynomial-size programs. -/
+theorem full_trace (r : Routes p) {t m : ℕ}
+    (hp : 4 ≤ p) (hB : 2 ^ (m - 2) ≤ p ^ 2) (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1)
+    {l zs : List ((FischIn p m → Bool) → Bool)} (h : NSeqZ l zs)
+    (hF : (full r).patched t m ∈ l) (hn : zs.length = m - 1)
+    (hfit : target (l.length + zs.length) ≤ p + 1) :
+    ∃ S : Finset (FischIn p m → Bool), Trace zs S ∧
+      (∀ a ∈ S, (∀ j, a (.inr j) = true) ∧ (full r).patched t m a = false) ∧
+      2 ^ zs.length < S.card * allowance (target (l.length + zs.length)) ∧
+      ∀ block rest : List ((FischIn p m → Bool) → Bool),
+        block.length + rest.length = zs.length → (∀ z ∈ zs, z ∈ block ∨ z ∈ rest) →
+        2 ^ block.length < (S.image (notVal block)).card * allowance (target (l.length + zs.length)) := by
+  let u := target (l.length + zs.length)
+  have hu : 2 ≤ u := by unfold u target; omega
+  let i : ZMod p := ((u - 2 : ℕ) : ZMod p)
+  have hi : width i = u := by
+    unfold width i
+    rw [ZMod.val_natCast, Nat.mod_eq_of_lt (by omega)]
+    omega
+  have hw := width_ge i
+  have hL : 2 ≤ Nat.log 2 (width i) + 1 := by
+    have := Nat.log_pos (by norm_num : 1 < 2) hw
+    omega
+  have hwL : width i ≤ 2 ^ (Nat.log 2 (width i) + 1) :=
+    (Nat.lt_pow_succ_log_self (by norm_num) _).le
+  obtain ⟨_, h1, h2⟩ := field_spec (width i) hw
+  rcases (full r).selected_budget hpm h hF hn h.fullProfile i hw hL hwL h1 h2 with hs | ⟨path, _⟩
+  · change 8 ^ width i ≤ _ at hs
+    rw [hi] at hs
+    exact False.elim ((target_large (l.length + zs.length)).not_ge hs)
+  obtain ⟨S, ht, hc, _, hall⟩ := path.trace
+  have hm := three_le_of_sq_le hpm
+  have hcount : 2 ^ zs.length < S.card * allowance u := by
+    rw [hn, show m - 1 = m - 2 + 1 by omega, pow_succ', hc, ← hi]
+    exact long_trace i hp hB
+  refine ⟨S, ht, ?_, hcount, ?_⟩
+  · intro a ha
+    exact ⟨fun j => (hall a ha).1 (.inr j) rfl, (hall a ha).2.1⟩
+  · intro block rest hlen cover
+    have hproj := ht.projection block rest cover
+    have he := lt_of_lt_of_le hcount (Nat.mul_le_mul_right (allowance u) hproj)
+    rw [← hlen, pow_add, Nat.mul_comm (2 ^ block.length), Nat.mul_assoc] at he
+    exact Nat.lt_of_mul_lt_mul_left he
+
+end PolyBank
+
+namespace PolyBank
+
+open NotTrace
+
+/-- A single copy survives when all other blocks of the selected scale
+are zero. This projection may be used for ordinary circuit size as well. -/
+theorem full_projects {p : ℕ} [Fact p.Prime] (r : Routes p) {t m : ℕ}
+    (hpm : p ^ 2 ≤ 2 ^ (m - 1) + 1) (i : ZMod p)
+    (hfit : (modulus i) ^ 2 ≤ p ^ 2 - 2 * p) :
+    ∃ σ : Subst (FischIn p m) (Ent (modulus i)), ∀ Y,
+      (full r).patched t m (σ.apply Y) =
+        @polyFn (modulus i) (width i) ⟨(field_spec _ (width_ge i)).1⟩ Y := by
+  have : Fact (modulus i).Prime := ⟨(field_spec (width i) (width_ge i)).1⟩
+  have hq : 0 < modulus i := (field_spec (width i) (width_ge i)).1.pos
+  have hk : 1 ≤ capacity p (modulus i) := by
+    exact (Nat.le_div_iff_mul_le (by positivity : 0 < (modulus i) ^ 2)).2 (by simpa using hfit)
+  let a : Fin (capacity p (modulus i)) × Ent (modulus i) → Bool := fun _ => false
+  let j : Fin (capacity p (modulus i)) := ⟨0, hk⟩
+  refine ⟨slot (padLift m ((full r).select i)) a j, fun Y => ?_⟩
+  exact slot_value ((full r).select_packs (t := t) hpm i) a
+    (fun _ => polyFn_false (p := modulus i) (width i)) j Y
+
+end PolyBank
+
 end MonoCircuit
