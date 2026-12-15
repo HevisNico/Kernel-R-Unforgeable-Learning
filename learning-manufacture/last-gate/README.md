@@ -60,7 +60,14 @@ allows every NOT connection. Lean proves a common threshold for dense tests,
 a bound on the chance of no change, and a finite criterion for a change on
 one rejecting edge. The paper uses random restrictions to argue that a
 polynomial-size circuit must respond to almost every matrix entry on such
-edges. The moment argument awaits review. The unrestricted case remains open.
+edges. The moment argument awaits review.
+The [rejecting-chain supplement](research-notes/2026-12-15-fischpoly/scales.pdf)
+connects packed copies to the profile budget and proves a finite criterion
+for some NOT gates to realize all their joint assignments on one chain.
+For a variant that differs only when every padding bit is one, Lean constructs
+the packing at each scale. This forces a near-linear number of distinct NOT
+vectors in any polynomial-size family for the variant. The unrestricted size
+bound remains open for both functions.
 
 ## 0. Where this starts
 

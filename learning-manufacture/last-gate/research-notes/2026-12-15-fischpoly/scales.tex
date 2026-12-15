@@ -1,0 +1,450 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={How many NOT patterns can one chain force?},pdfsubject={A finite tradeoff for FischPoly and a variant with selectable copies}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research supplement \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Rejecting chains}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 10}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\ind}[1]{\left[#1\right]}
+\newcommand{\graph}{\mathcal G}
+\newcommand{\err}{\mathcal E}
+\newcommand{\patchedF}{\widehat F}
+\newcommand{\gatebits}{\operatorname{bits}}
+\newcommand{\gatepat}{\operatorname{pat}}
+\newcommand{\gatecost}{\mathcal A}
+\newcommand{\gatecount}{\mathcal B}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULTS}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont How many NOT patterns can one chain force?\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}A small circuit must realize every binary word on a large set of NOT gates along a single chain of rejected inputs.\par}
+
+\krsub{Two functions on exactly the same inputs}
+Write \(n=2^m-1\), \(r=m-1\), \(B=2^{m-2}\), \(a=2B-3\).
+FischPoly \(F\) returns even parity up to total weight \(a\). Above that it tests
+whether a \(p\times p\) Boolean matrix contains the graph of a polynomial
+of degree \(<t\) over the prime field \(\F_p\). Take \(B\le p^2<2B\).
+Let \(Q\) be the subcube with all \(n-p^2\) padding bits set to one.
+
+Our variant \(\patchedF\) allows extra polynomial tests on \(Q\). It agrees with \(F\)
+on every input outside \(Q\). Thus the fraction of inputs where the functions
+differ is at most \(2^{-(n-p^2)}\le 2^{-(n+1)/2}\).
+The new function preserves the minimum of \(m-2\) NOT gates and the exponential
+size lower bound at that minimum. Its extra tests make the following result
+independent of the original packing argument.
+
+\boxnote{\krbold{Theorem A.} Every polynomial-size family for \(\patchedF\) with \(r=m-1\)
+NOTs has, at sufficiently large lengths, one increasing chain in \(Q\) on which
+the output stays zero while the NOT vector takes
+\[
+ \Omega\!\left(\frac{n}{(\log n)^4(\log\log n)^2}\right)
+\]
+distinct values. On this same chain some \(r/2-O(\sqrt{r\log r})\) gates jointly
+realize every word. The choice of gates may depend on the circuit.}
+
+\krsub{What follows for wiring and for the original function}
+The number of missing NOT connections, defined on page 3, is at most
+\(4\log m+2\log\log m+O(1)\) for such a family. All logs are base two unless
+marked otherwise.
+
+For the original \(F\), Lean now derives a profile bound from a packing and proves
+a general result about subsets of gates. With the earlier paper construction,
+the resulting chain realizes every word on at least \(\lfloor r/5\rfloor\) gates
+eventually. The larger bound for \(\patchedF\) does not transfer by agreement outside \(Q\).
+The unrestricted size problem at \(m-1\) NOTs remains open.
+
+\ptitle{02 \quad / \quad THE VARIANT}{Use the same cells at every scale}
+For \(u\ge2\) let \(L_u=\lfloor\log u\rfloor+1\), and take \(q_u\) to be the least
+prime greater than \(64u^2 L_u\). The prime interval used in \texttt{MonoPoly.lean}
+gives \(q_u\le128u^2 L_u\). Write \(P_{q,u}\) for the polynomial graph test at these
+parameters. For the main family choose \(p=q_t\) and \(m=\lfloor\log(p^2)\rfloor+2\).
+
+\krsub{A selector is an ordinary matrix entry}
+Index rows and columns by \(0,\ldots,p-1\). Reserve row 0 so it can be left empty,
+and use the \(p\) entries of row 1 as selectors. The remaining \(D=p^2-2p\) cells
+form the data area. Selector \(i\) refers to \(u=i+2\). At that scale put
+\[
+ K_u=\left\lfloor D/q_u^2\right\rfloor .
+\]
+Read \(K_u\) consecutive square matrices \(Y_{u,j}\) in row-major order from the
+data area. Discard the unused suffix. Any fixed injection for each scale works.
+Different scales may read the same cells. Within one scale copies are disjoint.
+
+Write \(x=(Y,z)\), where \(Y\) is the original matrix and \(z\) the padding. Define
+\[
+ E(Y)=\bigvee_{i=0}^{p-1}
+ \left(Y(1,i)\ \land\!
+ \bigvee_{0\le j<K_{i+2}} P_{q_{i+2},i+2}(Y_{i+2,j})\right).
+\]
+Use the original parity prefix. The new upper function is
+\[
+ H^*(Y,z)=P_{p,t}(Y)\ \lor\ \big(\ind{z=1^{n-p^2}}\land E(Y)\big).
+\]
+Every test in this expression is monotone. No promise on the selector row
+is made. With several selectors on, take the indicated disjunction.
+
+\krsub{Two restrictions}
+Set just one padding bit to zero and the rest to one. The weight is at least
+\(2B-1>a\), so the output is \(P_{p,t}\) on the entire free matrix. This transfers
+the lower bound \(8^t/2\) at \(m-2\) NOTs. The parity prefix and monotone upper
+function give the same minimum inversion count by the existing rank theorem.
+
+On \(Q\), empty row 0 and turn on only selector \(u-2\). The original predicate
+rejects because every graph meets row 0. What remains is exactly an OR of
+\(K_u\) independent copies. This is the restriction used below.
+
+\ptitle{03 \quad / \quad COUNTING CHANGES}{Parity and copies spend the same budget}
+Consider a straight-line program of size \(s\) with \(r\) NOTs. Count input and
+constant entries, and put \(S=s+r\). Read the NOT outputs as a binary integer \(Z\)
+in topological order, earliest bit first. On an increasing pair of inputs, the first
+NOT to change must fall. When \(Z\) stays equal every wire is nondecreasing.
+
+\krsub{One change per copy}
+With all other blocks fixed to rejected inputs, varying a fresh block computes
+\(P_{q_u,u}\). Take \(j\) to be the NOT value with this block zero. The monotone
+comparison from \href{cuts.pdf}{the previous supplement}, of size at most \(S\), accepts if
+\(Z<j\) or if \(Z=j\) and the circuit accepts. It accepts all positives. If
+\(2S<8^u\) it cannot compute \(P_{q_u,u}\), by the monotone size theorem.
+Some rejected choice therefore strictly decreases \(Z\).
+
+Start with all blocks zero. Insert one such choice at a time. This gives
+\(K_u+1\) pairwise comparable rejected inputs with distinct vectors. Each step
+may turn on several cells. Every intermediate point also rejects if one inserts
+these cells separately, by monotonicity on \(Q\).
+
+\krsub{A second rank can have fewer levels}
+A connection \(ij\) between two NOTs with \(i<j\) is missing if no path from
+\(i\) to \(j\) has only AND and OR gates between them. Let \(G\) count missing pairs.
+As in \href{dependencies.pdf}{the profile argument}, the inputs of the NOTs then have monotone response
+tables indexed by their visible predecessors. Lean takes these tables as a
+\texttt{NotProfile} witness. The translation from a wiring diagram is a paper step.
+
+Its rank \(R\) has \(M\) levels, is nondecreasing, and strictly increases whenever
+the NOT vector changes on a comparable pair. Parity forces \(B-1\) changes before
+the selected starting point. The path thus requires \(B+K_u\) levels.
+The profile bound gives \(M\le B+B/2^G\).
+
+\boxnote{\krbold{Finite theorem.} For every scale \(2\le u\le p+1\), on the same program,
+\[
+ 8^u\le 2S \quad\text{or}\quad B+K_u\le M\quad\text{and}\quad K_u\,2^G\le B .
+\]
+Even with every connection present, \(2S<8^u\) forces the same path.}
+
+\ptitle{04 \quad / \quad A FINITE TRADEOFF}{Choose the scale after seeing the circuit}
+Define
+\[
+ u=\lfloor\log_8(2S)\rfloor+2,\qquad
+ \gatecost(u)=65\,536\,u^4 L_u^2 .
+\]
+This choice ensures \(8^u>2S\). It depends only on the program size and its NOT
+count. The function itself has already been fixed.
+
+\krsub{A bound without a hidden asymptotic constant}
+Assume \(p\ge4\), \(B\le p^2<2B\). If \(u<p\), take the corresponding selector.
+Put \(q=q_u\), \(K=K_u\) and note \(D\ge p^2/2\ge B/2\). If \(B\le4q^2\),
+then \(\min(2^G,B)\le4q^2\) immediately. Otherwise the rounding in \(K\)
+gives \(Kq^2>D-q^2\ge B/2-q^2>B/4\). Since \(K\,2^G\le B\), we have
+\(2^G\le4q^2\). In either case \(4q^2\le\gatecost(u)\).
+When \(u\ge p\) we already have \(B\le p^2\le u^2\).
+
+\boxnote{\krbold{Lean theorem \texttt{PolyBank.full\_tradeoff}.}
+For every full layout and every program with the stated profile,
+\[
+ \min\{2^G,B\}\le\gatecost\big(\lfloor\log_8(2S)\rfloor+2\big).
+\]
+This includes programs too large to fit the chosen scale.}
+
+\krsub{A lower bound on the number of patterns}
+Whenever \(u\le p+1\) the selector exists. The exact rounding inequality
+\(D<(K+1)q^2\) gives
+\[
+ 2^r=2B\le4D<4(K+1)q^2\le(K+1)\gatecost(u).
+\]
+This bound applies even to the full profile. Let \(T\) be the set of NOT vectors
+on the selected chain. It has cardinality \(K+1\).
+Fix any group \(J\) of \(h\) NOT gates, and let \(\gatepat_J(T)\) be the set of
+their joint outputs. Each pattern can extend to at most \(2^{r-h}\) full vectors.
+Consequently
+\[
+ \left|\gatepat_J(T)\right|>2^h/\gatecost(u).
+\]
+The same \(T\) works for every \(J\), including a group chosen after seeing \(T\).
+The order of these quantifiers is part of \texttt{PolyBank.full\_trace}.
+
+\ptitle{05 \quad / \quad REALIZING ALL WORDS}{From many patterns to a full projection}
+A set of words \emph{shatters} a group of positions if every binary assignment to
+those positions occurs in the projection. No order of appearance is prescribed.
+In particular, gates outside the group are allowed to change.
+
+For integers \(h,d\ge0\), let
+\[
+ \gatecount(h,d)=\sum_{j=0}^{d-1}\binom hj.
+\]
+Use \(\binom hj=0\) for \(j>h\). The empty sum is zero.
+\krbold{Sauer--Shelah lemma.} Any family of more than \(\gatecount(h,d)\) distinct
+words on \(h\) positions shatters some \(d\) of those positions.
+
+\krsub{The induction implemented in Lean}
+For \(d=0\) any nonempty family works. For \(h=0\) there is at most one word.
+In the remaining case consider \(h+1\) positions and a target of \(d+1\).
+Split the words by one bit and erase it, obtaining two families \(A_0,A_1\).
+The original cardinality is
+\[
+ |A_0\cup A_1|+|A_0\cap A_1|,
+ \qquad
+ \gatecount(h+1,d+1)=\gatecount(h,d+1)+\gatecount(h,d).
+\]
+If the union exceeds its allowance, use the other positions alone. Otherwise
+the intersection exceeds its allowance. It shatters \(d\) positions, and each
+word in the intersection has both extensions at the erased bit. Adding that
+bit yields the required \(d+1\) positions.
+
+The implementation keeps the inputs from the zero half whose tails also
+occur in the one half. It works with actual
+gate lists, including repeated functions. Distinct positions computing identical
+functions cannot both be in a shattered sublist.
+
+\boxnote{\krbold{Finite consequence.} For a trace with \(K+1\) words on \(r\) gates,
+any chosen group of \(h\) gates contains \(d\) shattered positions whenever
+\[
+ 2^{r-h}\gatecount(h,d)< K+1 .
+\]
+For the chain on page 4 it suffices to have \(\gatecost(u)\gatecount(h,d)\le2^h\).}
+
+Counting the gates which vary is weaker. Three words \(00,01,10\) make both
+bits vary while missing one joint assignment. The family of all words of weight
+below \(d\) shows why the strict inequality in the lemma is necessary.
+
+\ptitle{06 \quad / \quad ASYMPTOTIC CONSEQUENCES}{Almost every gate must vary}
+Assume \(S\le n^c\) for a fixed \(c\). The chosen \(u\) is \(O_c(m)\) and fits
+eventually because \(p\ge\sqrt B\). Then
+\(\gatecost(u)=O_c(m^4(\log m)^2)\).
+The bound on \(K+1\) gives the length claimed in Theorem A.
+
+\krsub{Wiring, variation and oscillation}
+Since \(B\) eventually exceeds \(\gatecost(u)\), the profile theorem forces
+\[
+ G\le\log\gatecost(u)\le 4\log m+2\log\log m+O_c(1).
+\]
+The same bound holds for the number of gates constant on the chosen chain.
+Indeed their joint output has only one pattern, so page 4 applies with that
+group. These are separate bounds on missing pairs and on constant gates.
+
+If a group of \(h\) gates changes its joint value \(b\) times on the chain, it
+realizes at most \(b+1\) patterns. In particular, if each of these gates changes at
+most once, then \(2^h<(h+1)\gatecost(u)\). Thus even the number of gates that
+change at most once is \(O_c(\log m)\).
+
+\krsub{A group realizing all assignments}
+For a uniformly random \(h\)-bit word let \(W\) be its number of ones. For \(x>0\),
+\[
+ \Pr[W\le h/2-x]\le \exp(-2x^2/h).
+\]
+Indeed, for \(\lambda>0\), the expectation of \(e^{\lambda(h/2-W)}\) equals
+\(\cosh(\lambda/2)^h\le e^{h\lambda^2/8}\), by the power series. Apply Markov's
+inequality with \(\lambda=4x/h\).
+
+Choose \(x=\sqrt{h\ln\gatecost(u)/2}\) and \(d=\max(0,\lfloor h/2-x\rfloor)\).
+If \(d>0\), then \(\gatecount(h,d)/2^h=\Pr[W<d]\le1/\gatecost(u)\).
+Page 5 now gives \(d\) shattered gates in every group of size \(h\).
+For \(h=r\) this gives \(r/2-O_c(\sqrt{r\log r})\), proving Theorem A.
+
+\boxnote{These conclusions constrain a hypothetical small program. They allow many
+changes on a single chain while leaving room below the \(B+1\) levels available on
+the upper subcube.}
+
+\ptitle{07 \quad / \quad THE ORIGINAL FUNCTION}{What transfers to FischPoly?}
+Return to \(F\), with no extra tests. Suppose \(P_{p,t}\) admits a substitution
+of variables and constants computing an OR of \(K\) independent copies of
+\(P_{q,u}\) at parameters of the sharp monotone size theorem. No such assumption
+is needed for the variant on page 2.
+
+\krsub{The formal implication}
+The previous supplement \href{cuts.pdf}{on monotone comparisons} proved that \(2S<8^u\)
+forces a rejecting path of \(K\) strict drops in \(Q\).
+The new Lean theorem \texttt{fisch\_packed\_profile} charges all \(K\) drops
+to the profile. It gives \(B+K\le M\) and \(K2^G\le B\).
+The same path gives a set of \(K+1\) inputs and the shattering criterion
+of page 5. All these steps apply to \(F\) without changing any truth-table entry.
+
+\krsub{With the earlier packing argument}
+Sections 2, 3 and 6 of \href{fischpoly.pdf}{the original paper} propose a substitution with
+\(K\ge n^{3/4}/(\log n)^8\) eventually and a size threshold above every fixed
+polynomial. This construction needs independent review. Assuming it, the
+number of missing pairs in any polynomial-size family is bounded by
+\[
+ G\le \tfrac14\log n+8\log\log n+O(1).
+\]
+There is also a consequence with no wiring condition. For \(d=\lfloor r/5\rfloor\),
+the binomial expansion at \(1/4\) gives
+\[
+ \gatecount(r,d)\le 4^{r/5}(1+1/4)^r
+ =2^{(\log 5-8/5)r}.
+\]
+The exponent coefficient is less than \(3/4\), since \(5^{20}<2^{47}\).
+As \(r=\log(n+1)-1\), this count is eventually smaller than \(K+1\).
+Thus the original chain realizes all configurations on some \(\lfloor r/5\rfloor\)
+NOTs. This is a joint statement even for a fully connected program.
+
+\boxnote{\krbold{Why the two bounds differ.} Every changed input of \(\patchedF\)
+lies on \(Q\). That is exactly where the extra tests force the long chain.
+A small disagreement fraction under the uniform distribution does not preserve
+the length of a worst-case rejecting chain. The near-linear length for the
+original function remains unproved.}
+
+\ptitle{08 \quad / \quad A SINGLE NP LANGUAGE}{Polynomial size is preserved across scales}
+The index \(t\) can give repeated lengths. To specify one language, use only
+outer degrees \(t=2^j\), \(j\ge1\), in the variant. Keep every inner degree.
+Set the function to zero at unused lengths. Since \(q_{2t}>2q_t\), the selected
+lengths strictly increase. Use the row-major layout from page 2.
+
+Membership is in NP. The length determines the outer parameters by a polynomial
+search. The least primes can be found by trial division up to the stated upper
+bounds. For example, it suffices to try dyadic \(t\le n\), and all tested prime
+bounds are polynomial in \(n\). On the upper region a witness specifies either
+a base polynomial or an enabled selector, a block and its polynomial. Checking
+the selected entries and the padding condition takes polynomial time.
+
+\krsub{Two reductions for review}
+Consider these two size assertions, with one polynomial bound over the indicated
+indices. Each program counts its input entries.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{3pt}
+\item All \(P_{q_u,u}\), \(u\ge2\), have general circuits polynomial in \(q_u^2\).
+\item The dyadic variant has polynomial-size circuits with at most \(m-1\)
+NOTs at the selected lengths.
+\end{itemize}
+
+From the first assertion build a general circuit for \(H^*\) using the displayed
+OR on page 2. There are at most \(pD\) nonempty blocks across selectors, each
+with at most \(D\) inputs. Apply the weight simulation in
+\href{fischpoly.pdf}{Section 5 of the original note}. It uses only monotonicity of the upper
+function on the full input, so it allows the padding test in \(H^*\).
+The resulting circuit uses \(m-1\) NOTs with polynomial overhead.
+
+Conversely, given \(u\), take the least power of two \(t\ge2u\), so \(t<4u\).
+Then \(p=q_t>2q_u\), \(u-2<p\), and \(q_u^2\le p^2-2p\).
+Select the corresponding scale, leave one copy free and fix all others to zero.
+This projects onto \(P_{q_u,u}\). The outer length is \(O(q_u^2)\) by the two
+prime intervals and \(L_t\le L_u+2\).
+
+The same first assertion is equivalent to polynomial size at \(m-1\) NOTs for
+the original indexed family at \emph{all} \(t\), by restriction and the same weight
+simulation. These reductions preserve polynomial size. They give no guarantee
+on the number of missing connections after simulation.
+
+\ptitle{09 \quad / \quad NUMERICAL CHECKS}{What the finite bounds say}
+Here are exact examples with a common hypothesis \(S=s+r\le n^2\).
+Use \(u=\lfloor\log_8(2n^2)\rfloor+2\) in every program at that length.
+The upper bound on \(S\) ensures \(2S<8^u\).
+The table uses the exact copy count \(K=K_u\) and the finite criterion on page 5.
+\begin{center}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.27}
+\begin{tabular}{rrr|r|rrr}
+\multicolumn{3}{c|}{\krbold{Parameters}} & \krbold{Copies} &
+\multicolumn{3}{c}{\krbold{Bounds on gates and pairs}}\\
+\(t\)&\(m\)&\(u\)&\(K\)&\(G\) at most& Varying & Shattered\\ \hline
+64&43&30&40&35&6&1\\
+256&52&36&5,753&37&13&3\\
+1,024&60&42&1,187,603&37&21&5\\
+4,096&69&48&248,915,634&39&28&7\\
+16,384&77&53&57,076,257,799&39&36&9\\
+65,536&86&59&12,220,550,586,375&40&44&11
+\end{tabular}
+\end{center}
+The last two columns are lower bounds. Varying requires at least
+\(\lceil\log(K+1)\rceil\) gates. Shattered uses the largest \(d\) such that
+\(\gatecount(m-1,d)<K+1\). These are implications for programs meeting the size
+hypothesis. There is no assumption that such programs exist.
+
+\krsub{A worked row}
+For \(t=256\) the exact primes are \(p=37\,748\,743\) and \(q_{36}=497\,671\).
+The 5,754 distinct words imply at least 13 varying NOTs. Since
+\(1+51+1\,275=1\,327<5\,754\), three gates realize all eight patterns.
+The next binomial term alone is \(20\,825\), so this count cannot certify four.
+For the profile, \(K2^{37}\le2^{50}<K2^{38}\).
+
+\krsub{A truth table small enough to check}
+The separate toy layout uses \(p=5,\ t=2,\ n=63\). Its five selectors use
+\((q,u)=(2,1),(2,2),(3,1),(3,2),(2,1)\) with five different cell orders.
+All \(2^{25}\) matrices were counted using bit-parallel evaluation of row 0.
+The extra tests change 13,794,039 of the \(2^{63}\) inputs, all with the 38 padding
+bits equal to one. This example tests the construction outside the prime range
+of the lower bound.
+
+\ptitle{10 \quad / \quad VERIFICATION}{Proof map and remaining questions}
+\raggedright
+\krsub{Lean statements}
+All names below are in \texttt{MonoCircuit} in
+\texttt{learning-manufacture/lean/FischPoly.lean}.
+
+\krbold{Original function.} \texttt{NotProfile.path\_budget} combines the
+parity bound with \texttt{NotTrace.RejectPath.rank\_lt}.
+The theorem \texttt{fisch\_packed\_profile} takes an explicit projection of the
+original matrix predicate to an OR of smaller copies.
+
+\krbold{Variant.} In \texttt{PolyBank.Plan}, \texttt{off\_cube} proves equality off
+\(Q\), \texttt{select\_packs} constructs the selected projection,
+\texttt{patched\_sharp} keeps the size bound at \(m-2\), and
+\texttt{patched\_inversions} gives the exact inversion count.
+In \texttt{PolyBank}, \texttt{routes} witnesses that the layouts exist.
+Theorems \texttt{full\_projects}, \texttt{full\_budget},
+\texttt{full\_tradeoff} and \texttt{full\_trace} hold for every such layout.
+The trace theorem assumes the size-dependent selector fits.
+
+\krbold{Groups of gates.} In \texttt{NotTrace}, \texttt{RejectPath.projections}
+retains one trace for all projections. The recursive count \texttt{smallSets}
+and theorems \texttt{realizes\_of\_many} and \texttt{Trace.realizes} prove the
+finite shattering result on page 5.
+
+\krsub{Independent checks}
+Run \texttt{python3 check\_scales.py} in this directory with Python 3.10 or later
+and assertions enabled. It uses only the standard library. In addition to page 9,
+it checks all 4,194,272 pairs of a nonempty descending trace within the 17 upper
+levels of five NOTs and a group of these gates. It enumerates all 65,536 word
+families on four gates, checks 511 dyadic projections numerically and tests
+76,504 rounded capacity inequalities. The final line is
+\texttt{All scale checks passed.}
+
+\krsub{Scope}
+The passage from wiring to a profile, the asymptotic estimates, the original
+field-theoretic packing and the language and simulation arguments remain on
+paper. The variant provides a setting in which the choice of scale is free.
+The question for the original function is whether comparable changes can
+be forced without allocating independent copies. A second question is how
+to exploit the cost of the monotone circuits between changes. Counting
+positions alone still leaves a gap to the full budget.
+\end{document}

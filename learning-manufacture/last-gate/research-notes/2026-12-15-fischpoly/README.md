@@ -2,6 +2,8 @@
 
 **Research note for review · 15 December 2026**
 
+[How many NOT patterns can one chain force?](scales.pdf) · [LaTeX source](scales.tex) · [Scale and trace checks](check_scales.py) · [Lean proofs](../../../lean/FischPoly.lean)
+
 [Which entries must affect the NOT gates?](cuts.pdf) · [LaTeX source](cuts.tex) · [Comparison and moment checks](check_cuts.py) · [Lean proofs](../../../lean/FischPoly.lean)
 
 [The half-cube threshold for NOT traces](traces.pdf) · [LaTeX source](traces.tex) · [Independent search](check_traces.py) · [Lean proofs](../../../lean/FischPoly.lean)
@@ -14,12 +16,51 @@
 
 For $n=2^m-1$, can the superpolynomial size bound in
 [FischGap](../../../lean/notes/FischGap.md) survive one more NOT gate?
-**The unrestricted size bound at $m-1$ NOT gates remains open.** The five papers
+**The unrestricted size bound at $m-1$ NOT gates remains open.** The six papers
 separate the Lean results from further arguments for independent review.
+
+## How many gates jointly realize every pattern?
+
+On one increasing chain, look only at inputs where the program rejects.
+A group of gates is **shattered** if its outputs realize every binary word on
+the chain. Other gates may vary freely. The [new supplement](scales.pdf)
+distinguishes two results.
+
+**Original FischPoly.** If the matrix predicate projects onto an OR of $K$
+independent smaller POLY tests, the earlier rejecting path can be charged to
+the rank of the actual NOT profile. For a program with $r=m-1$ NOTs and size
+$s$, set $S=s+r$ and $B=2^{m-2}$. Below the size threshold for the smaller
+test, `fisch_packed_profile` gives $B+K\le M$ and $K2^G\le B$ for profile
+parameters $M,G$. The theorem `NotTrace.Trace.realizes` proves a finite
+shattering criterion. With the packing proposed in the original paper, a
+polynomial-size family would have to shatter at least $\lfloor r/5\rfloor$
+gates on a rejecting chain eventually. The construction of this packing
+still requires review.
+
+**A variant at the same input length.** The function `PolyBank.Plan.patched`
+agrees with FischPoly whenever even one padding bit is zero. When all are
+one, row 1 can select extra tests using the remaining data rows. Each
+scale reuses the same cells. The minimum NOT count and the original size
+bound at $m-2$ are preserved. In the variant Lean constructs the projection
+at every scale, with no packing assumption.
+
+For the full layout, put $u=\lfloor\log_8(2S)\rfloor+2$ and
+$A=65536u^4(\lfloor\log_2u\rfloor+1)^2$. At the dimensions on page 2,
+`PolyBank.full_tradeoff` gives $\min(2^G,B)\le A$. When the selector fits,
+`PolyBank.full_trace` gives a single rejecting chain with more than $2^h/A$
+patterns on **every** group of $h$ NOTs, with all connections allowed.
+For polynomial size this forces a shattered group of
+$r/2-O(\sqrt{r\log r})$ gates and at most
+$4\log_2 m+2\log_2\log_2 m+O(1)$ missing pairs. The asymptotic estimates
+and translation from wiring to profiles are paper arguments.
+
+Read Sections 7–8 for the limits of the comparison. The proposed equivalence
+of polynomial size across the two families does not preserve wiring, and
+the stronger trace bound has only been proved for the variant.
 
 ## What if every NOT can reach every later NOT?
 
-Start with [the new supplement](cuts.pdf), especially Sections 4–7. Set the
+Start with [the comparison supplement](cuts.pdf), especially Sections 4–7. Set the
 padding bits to one so that the output is POLY on the whole matrix cube.
 An entry is **inactive** if turning it on never changes the NOT vector when
 both endpoints reject. The witnessing edges for different active entries
@@ -178,6 +219,7 @@ python3 check_orbits.py
 python3 check_dependencies.py
 python3 check_traces.py
 python3 check_cuts.py
+python3 check_scales.py
 ~~~
 
 Use Python 3.10 or later with assertions enabled. All scripts use the standard library.
@@ -212,7 +254,12 @@ moments for pairs of entries against 60,625 ordered tuples and counts
 successful samples for four ways of grouping three blocks. The last line
 should read **All cut checks passed.**
 
-To rebuild the five PDFs in the same directory, run each command twice with
+The scale checker counts all 33,554,432 matrices of a toy layout, checks
+4,194,272 trace and probe pairs, and enumerates all 65,536 families of
+four-bit words. It also reproduces the six numerical examples on page 9.
+The last line should read **All scale checks passed.**
+
+To rebuild the six PDFs in the same directory, run each command twice with
 XeLaTeX, Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math installed.
 
 ~~~sh
@@ -221,6 +268,7 @@ xelatex -halt-on-error -interaction=nonstopmode orbits.tex
 xelatex -halt-on-error -interaction=nonstopmode dependencies.tex
 xelatex -halt-on-error -interaction=nonstopmode traces.tex
 xelatex -halt-on-error -interaction=nonstopmode cuts.tex
+xelatex -halt-on-error -interaction=nonstopmode scales.tex
 ~~~
 
 ## Relation to the Lean results
