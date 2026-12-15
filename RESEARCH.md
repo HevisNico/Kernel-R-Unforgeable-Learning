@@ -141,6 +141,7 @@ Each title opens the paper's overview, sources and reproduction instructions. Th
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
 | [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
+| [Middle bit of multiplication](papers/middle-bit-obdd/README.md) · [PDF](papers/middle-bit-obdd/main.pdf) | $\Omega(2^n)$ nodes for every OBDD order on two $n$-bit factors | [Manuscript and finite checks](papers/middle-bit-obdd/README.md#finite-checks) |
 | [Adaptive exposure][expNotes] · [PDF][expPDF] | Optimal output length when the candidate comes first | [Manuscript and finite checks, PR #94][pr94] |
 | [Arithmetic supplement][arithNotes] · [PDF][arithPDF] | Prediction of inverse bits, powers and quadratic residuosity | [Manuscript and finite checks, PR #94][pr94] |
 | [Local generators of growing degree](papers/local-generators-growing-degree/README.md) · [PDF](papers/local-generators-growing-degree/main.pdf) | Polynomial tests after fixing one seed coordinate | [Lean, Theorems A–C](learning-manufacture/lean/notes/GrowingDegree.md) |
