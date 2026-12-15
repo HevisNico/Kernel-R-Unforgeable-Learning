@@ -38,6 +38,12 @@ Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slo
 uses coefficients of Boolean polynomials to reduce the number of pulse slots.
 The unrestricted lower bound remains open.
 
+[FischPoly and the last negation](research-notes/2026-12-15-fischpoly/README.md)
+proposes a nonuniform reduction to Andreev's polynomial problem and counts changes
+of the NOT vector on a chain of rejected inputs. The note includes finite checks
+and a proposed restriction to matrices with the same number of ones per row.
+The size lower bound at Fisch(n) − 1 NOT gates remains open.
+
 ## 0. Where this starts
 
 `lean/FischPoly.lean` proves an exponential lower bound for an explicit NP function at Fisch(n) − 2
