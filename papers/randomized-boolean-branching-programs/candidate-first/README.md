@@ -6,6 +6,8 @@
 
 [Expander walk, 11 pages (PDF)](walk.pdf) · [LaTeX source](walk.tex) · [Finite checks](check_walk.py) · [Recorded output](walk-results.txt)
 
+[Successive projections, 5 pages (PDF)](origins.pdf) · [LaTeX source](origins.tex) · [Finite checks](check_origins.py) · [Recorded output](origins-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
 ## Optimal loss for a linear number of reads
@@ -17,6 +19,14 @@ The [walk note](walk.pdf) reaches the loss $\log\log k+O_\varepsilon(1)$ from [T
 - **Conditional result, p. 8.** Equation (4) gives a sufficient linear sampling property for the small-$k$ range $k\le cn$ for some $c>0$. This is a hypothesis. The walk in Theorem D has nonlinear vertex maps.
 
 In Theorem D, a part of the candidate supplies the walk. Its bits also affect a translation of the input. The proof first considers every restriction of that translation to the coordinates touched by a test. It bounds the number of deficient groups for all such tests before inserting the actual translation. In Proposition E, a nonlinear mask distributes every coordinate face nearly evenly among groups. The proof then takes a union bound over candidates and lengths as well.
+
+## Optimal loss for small and sublinear k
+
+**Theorem G, pp. 1–5 of the [successive projections note](origins.pdf).** A uniform deterministic polynomial-time family achieves loss $\log\log k+O_\varepsilon(1)$ and advantage at most $\varepsilon$ whenever $k\log(4n/k)\log\log n=o(n)$ and $k$ grows. This includes $k\le n^{1-\delta}$ for every fixed $\delta>0$. The sufficient finite inequality for large $k$ is equation (1) on page 1. This result uses no public string and does not assume the sampling property on page 8 of the walk note.
+
+1. **First bits, p. 2.** Run the rank map of Theorem A on a linear tag that separates every point on a face with $k+h$ free coordinates. Keep the original syndrome. This leaves independent input coordinates for later stages.
+2. **Translations, p. 3.** A marked coordinate in a normal basis ensures that distinct tags have disjoint sets of conjugates, even after arbitrary translations by elements of the base field. This is the hypothesis needed for the character bound.
+3. **Stage lengths, pp. 4–5.** Halve the number of missing bits at each step. The moment order increases as the number of bits in a stage decreases. The exceptional set is measured over a uniform input for each candidate, which lets the observer choose the prefix adaptively.
 
 ## A limit on linear information in a candidate
 
@@ -49,6 +59,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Cochrane and Pinner, equations (1.7) and (1.9)](https://www.math.ksu.edu/~cochrane/research/stepmix.pdf#page=2) for the rational character sum in Theorem G.
 - [Expander graphs lecture notes, Construction 7.1 and Theorem 7.2](https://www.boazbarak.org/expandercourse/allnotes.pdf#page=43) for the Margulis graph in Theorem D and Proposition E.
 - [Exposure paper, Theorem 13 and equation (21)][exposure], pinned to the revision of [PR 94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) used for the small-$k$ case.
 - [Cheraghchi and Indyk, Corollary 38](https://arxiv.org/pdf/1504.07648#page=35) and [ECCC TR21-075, Lemma 4.7](https://eccc.weizmann.ac.il/report/2021/075/download/#page=17) for the binary linear lossless condenser.
@@ -58,23 +69,27 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. Both scripts use the standard library. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All three scripts use the standard library. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
 cd papers/randomized-boolean-branching-programs/candidate-first
 python3 -B check_rank.py | diff -u results.txt -
 python3 -B check_walk.py | diff -u walk-results.txt -
+python3 -B check_origins.py | diff -u origins-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
   pdflatex -interaction=nonstopmode -halt-on-error walk.tex
+  pdflatex -interaction=nonstopmode -halt-on-error origins.tex
 done
 ~~~
 
-Both notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
+
+The successive projection tests check 75 parameter choices including the largest admissible $k$ at each tested size and error, 2,025 stages, all 98,304 translated conjugates in a cubic extension of $\mathbb F_{256}$, and 1,024 parities averaged over every origin of that field.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
