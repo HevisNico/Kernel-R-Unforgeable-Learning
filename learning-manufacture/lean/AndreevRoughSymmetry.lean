@@ -1,15 +1,15 @@
 module
 
 public import AndreevPairSymmetry
-public import AndreevRoughTransfer
+public import AndreevRoughMass
+public import Mathlib.NumberTheory.Harmonic.Bounds
 public import AndreevTowerSelberg
 
 /-! # Sufficient estimates on integers without small prime factors
 
 This separates the distribution of rough integers from the global main
-term, the absolute mass of the outer weights and the contribution of
-proper prime powers. None of the four estimates assumes a prime in the
-target class.
+term, and the contribution of proper prime powers. The absolute mass of the
+outer weights is bounded here by multiplying harmonic sums.
 -/
 
 @[expose] public section
@@ -39,26 +39,61 @@ structure RoughBounds (k Y : ℕ) (C : ℝ) : Prop where
   distribution : ∀ (n : ℕ) (a b : GroupAt k),
     |classCount k * logarithmicSum Y n a - classCount k * logarithmicSum Y n b| ≤
       C * logStep k * min (logStep k) (Real.log n)
-  mass : ∀ n : ℕ, totalVariation k n (outer Y) * logStep k ≤ C * (logStep k + Real.log n)
+  large : step k ≤ Y
   main : ∀ n : ℕ, |(∑ a : GroupAt k, harmonic Y n a twoFactors) - (Real.log n)^2| ≤
     C * logStep k * Real.log n
   powers : ∀ (n : ℕ) (a : GroupAt k),
     |classCount k * harmonic Y n a primesOnly - classCount k * harmonic Y n a twoFactors| ≤
       C * logStep k * Real.log n
 
-theorem RoughBounds.compare (h : RoughBounds k Y C) (hc : 0 ≤ C) (n : ℕ)
+theorem initial_real (n : ℕ) : initial ℝ n = (_root_.harmonic n : ℝ) := by
+  simp only [initial, harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
+
+theorem logStep_one (k : ℕ) : 1 ≤ logStep k := by
+  have large : (12 : ℝ) ≤ step k := by
+    exact_mod_cast (show 12 ≤ 12 * 3^k from Nat.le_mul_of_pos_right _ (Nat.pow_pos (by decide)))
+  apply (Real.le_log_iff_exp_le (show 0 < (step k : ℝ) by linarith only [large])).mpr
+  linarith only [Real.exp_one_lt_d9, large]
+
+theorem mass_bound (large : step k ≤ Y) (n : ℕ) :
+    totalVariation k n (outer Y) * logStep k ≤ 2 * (logStep k + Real.log n) := by
+  have small (m : ℕ) : |(ArithmeticFunction.moebius m : ℝ)| ≤ 1 := by
+    exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := m))
+  have aux := variation_product k n large (fun m => (ArithmeticFunction.moebius m : ℝ)) small
+  rw [initial_real, initial_real] at aux
+  have low : logStep k ≤ (_root_.harmonic (step k) : ℝ) :=
+    (Moments.log_rise (Nat.le_succ (step k))).trans (log_add_one_le_harmonic _)
+  have nonneg : 0 ≤ totalVariation k n (outer Y) :=
+    sum_nonneg fun _ _ => sum_nonneg fun _ _ => abs_nonneg _
+  have bound := (mul_le_mul_of_nonneg_left low nonneg).trans (aux.trans (harmonic_le_one_add_log _))
+  have upper : Real.log ((n * step k : ℕ) : ℝ) ≤ Real.log n + logStep k := by
+    rcases Nat.eq_zero_or_pos n with eq|pos
+    · simp only [eq, zero_mul, Nat.cast_zero, Real.log_zero, zero_add]
+      exact log_nat _
+    · rw [Nat.cast_mul, Real.log_mul (Nat.cast_ne_zero.mpr pos.ne')
+        (Nat.cast_ne_zero.mpr (NeZero.ne (step k)))]
+      exact le_rfl
+  change totalVariation k n (outer Y) * logStep k ≤ 1 + Real.log ((n * step k : ℕ) : ℝ) at bound
+  linarith only [bound, upper, logStep_one k, log_nat n]
+
+theorem RoughBounds.mass (h : RoughBounds k Y C) (hc : 2 ≤ C) (n : ℕ) :
+    totalVariation k n (outer Y) * logStep k ≤ C * (logStep k + Real.log n) :=
+  (mass_bound h.large n).trans (mul_le_mul_of_nonneg_right hc (add_nonneg (log_nat _) (log_nat _)))
+
+theorem RoughBounds.compare (h : RoughBounds k Y C) (hc : 2 ≤ C) (n : ℕ)
     (a b : GroupAt k) :
     |classCount k * harmonic Y n a twoFactors - classCount k * harmonic Y n b twoFactors| ≤
       2 * C^2 * logStep k * Real.log n := by
   have pos : 0 ≤ logStep k := log_nat _
+  have cp : 0 ≤ C := by linarith only [hc]
   rw [divisor_transform, divisor_transform]
-  apply le_trans _ (transfer_size hc pos (log_nat n) (h.mass n))
+  apply le_trans _ (transfer_size cp pos (log_nat n) (h.mass hc n))
   apply transform_bound
   intro i hi x y
   exact (h.distribution i x y).trans (mul_le_mul_of_nonneg_left
-    (min_le_min_left _ (Moments.log_rise hi)) (mul_nonneg hc pos))
+    (min_le_min_left _ (Moments.log_rise hi)) (mul_nonneg cp pos))
 
-theorem RoughBounds.formula (h : RoughBounds k Y C) (hc : 0 ≤ C)
+theorem RoughBounds.formula (h : RoughBounds k Y C) (hc : 2 ≤ C)
     (a : GroupAt k) (n : ℕ) :
     |Q Y a n - (Real.log n)^2| ≤ (2*C^2 + 2*C) * logStep k * Real.log n := by
   have mid := mean_bound (fun b : GroupAt k => harmonic Y n b twoFactors) _
@@ -71,12 +106,12 @@ theorem RoughBounds.formula (h : RoughBounds k Y C) (hc : 0 ≤ C)
   constructor <;> linarith only [g₁,g₂,p₁,p₂,m₁,m₂]
 
 def RoughEstimates : Prop :=
-  ∃ (C : ℝ) (j : ℕ), 0 ≤ C ∧ ∀ k ≥ j, ∃ Y, RoughBounds k Y C
+  ∃ (C : ℝ) (j : ℕ), 2 ≤ C ∧ ∀ k ≥ j, ∃ Y, RoughBounds k Y C
 
 theorem RoughEstimates.symmetry (h : RoughEstimates) : Symmetry := by
   obtain ⟨C,j,hc,bounds⟩ := h
   refine ⟨2*C^2 + 2*C,j,add_nonneg (mul_nonneg (by norm_num) (sq_nonneg _))
-    (mul_nonneg (by norm_num) hc),fun k hk => ?_⟩
+    (mul_nonneg (by norm_num) (by linarith only [hc])),fun k hk => ?_⟩
   obtain ⟨Y,good⟩ := bounds k hk
   exact ⟨Y,good.formula hc⟩
 
