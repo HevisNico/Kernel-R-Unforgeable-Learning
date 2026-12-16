@@ -1,0 +1,1146 @@
+% Compile twice from this directory. The parent paper supplies the typesetting.
+\input{../layout}
+\renewcommand{\running}{Two reference runs and adaptive queries}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\fancyfoot[L]{\sffamily\color{soft}\footnotesize Kernel R}
+\hypersetup{pdfauthor={Kernel R},pdftitle={Two reference runs and adaptive queries},
+ pdfsubject={Lower bounds for predicting a bit of field inversion}}
+\newcommand{\B}{\mathbb F_2}
+\newcommand{\p}{\Pr}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\red}{\operatorname{red}}
+\newcommand{\ed}{\operatorname{ed}}
+\newcommand{\prlink}[1]{\href{\Repo/pull/#1}{PR~#1}}
+\newcommand{\note}{\href{\Repo/blob/d7cf6df975bcae33bbf3bdfbd1ce8ba296752c18/papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf}{the disjoint-segment note}}
+\newcommand{\Arith}[2]{\href{\Repo/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/#1}{#2}}
+\newcommand{\inv}{\href{\Repo/blob/d29c071c9ee603cfff52aa7ea80546c62ebb5257/learning-manufacture/last-gate/research-notes/2026-12-14-a5-relative-rank/A5_inverse_restrictions.md}{inverse restrictions}}
+\newcommand{\cfix}{c_{\mathrm f}}
+\begin{document}
+\thispagestyle{start}
+\noindent{\color{sea}\caps{Kernel R\enspace / \enspace Research note for review}}\hfill
+{\small\sffamily\color{soft}\stamp}\par
+\noindent{\color{ink}\rule{\linewidth}{.9pt}}\par\vspace{7pt}
+{\raggedright\noindent\fontsize{23}{26}\selectfont\bfseries\color{ink}
+Two reference runs and adaptive queries\par}
+\vspace{5pt}
+\noindent{\large\color{soft}When does changing one input bit disrupt other reads?}\par
+\vspace{7pt}
+\noindent
+A sufficiently fast predictor for a bit of field inversion must change
+many other reads when a single input bit is flipped. We quantify this
+on every large set of coordinates. We also obtain a time bound when relatively few
+reads choose the addresses of the others. A construction tests the
+limits of both methods. \textbf{The unrestricted time bound remains open.}
+\ruleend
+
+\section{What the two tests measure}
+Write $L=\log_2 n$. Logs are binary unless specified otherwise. The
+input $X$ is uniform in $\B^n$, identified in a fixed binary basis with
+$\F_{2^n}$. As in \prlink{94} and \prlink{97}, the target is
+\[
+ F(x)=(-1)^{\tr(\lambda_0/x)},\qquad \lambda_0\ne0,\qquad 0^{-1}=0 .
+\]
+Here $\tr$ is the absolute trace. The program has polynomial width
+and a polynomial time horizon. It uses an independent random tape
+and returns one sign $J$. Each layer can query
+any input bit or wait. All layers count. The tape fixes a deterministic
+program. We ask for $\E FJ\ge 2\eps$ with $\eps>0$ fixed.
+
+\lead{Changes in other reads}
+Take any partition of time fixed by the tape into segments of length
+at most $n^{1-\gamma}$, for fixed $0<\gamma<1$. If $T=o(nL^2)$, then
+for each fixed $\xi>0$, all but $o(n)$ choices of the flipped bit $k$
+must have the following property. On average, at least $n^{1-\xi}$
+pairs consisting of a segment and a different bit read in it disappear.
+The same conclusion holds for short certificates of the actual exits.
+Section~\ref{cert} gives the quantitative statement.
+
+\lead{Changes of order}
+A trace can be padded, or its timing rearranged, provided the actual
+address word still occurs as a subsequence. Section~\ref{words} proves
+an obstruction even for such words, using insertion and deletion distance.
+
+\lead{Reads choosing addresses}
+In a block, first use a decision tree to choose a set of possible remaining
+queries. If the total number of reads in these trees is
+$o(nL/\log L)$ and the sum of the set sizes is $O(T)$, then the time
+bound $\Omega(nL^2)$ follows under the block sizes of
+Section~\ref{choose}. The trees and the chosen sets can depend on the
+incoming state. A bit can play different roles in different blocks.
+
+\lead{Immediate feedback}
+Section~\ref{feedback} allows the preceding answer to choose the next
+query. A decomposition at the last reset handles arbitrarily many
+such steps when the two possible updates have low binary degree.
+
+\lead{The unrestricted case}
+Section~\ref{back} counts independent equations obtained from the suffix
+and proves a bound on actual prefix reads at a cut chosen during the
+backward calculation.
+
+\newpage
+\section{Cancellation on a random face}\label{fixed}
+For a support $V\subseteq[n]$, a face fixes the bits outside $V$. A fixed
+schedule is a list of positions known before seeing the free bits. Its
+program may ignore an answer and may update the state arbitrarily at each
+step. Auxiliary information independent of the free bits, given the face,
+can determine the whole schedule and all transitions.
+
+We record the estimates of \note\ (Lemmas 2 and 3) in the form needed
+here. They use the arithmetic estimate of \prlink{94}, the cut records
+of \prlink{87} and the colouring argument in \prlink{93}.
+
+\begin{lemma}[Fixed schedules]\label{fixedlemma}
+Let $n^{a}\le m\le n^{1-a}$ for fixed $a>0$. Choose $V$ of size $m$
+independently of $X$ and expose $X_{[n]\setminus V}$. On this face
+use any polynomial-width fixed schedule of length at most
+$\cfix m\log^2 m$, with $\cfix=2^{-18}$, and output $H$ of modulus at
+most one. Then $|\E FH|=o(1)$, uniformly over these choices.
+\end{lemma}
+\begin{proof}
+Put $s=\lfloor m/2\rfloor$ and keep the $s$ least frequent positions
+free, breaking ties by index. Expose the others. Each retained position
+occurs at most $2\cfix\log^2 m$ times. The schedule can incorporate
+the exposed answers as constants. The selection depends only on the
+first exposure and the independent choices, so this is a partition
+into ordinary faces.
+
+For clarity, let $\Delta_hG(x)=G(x)\overline{G(x+h)}$ and iterate for
+tuples. With $v=\lfloor s^{3/4}\rfloor$, outside a set $\mathcal B_v$
+of measure at most $2^{-n/20}$ all averages
+\begin{equation}\label{uniform}
+ \left|\E_{z\in\B^A}\Delta_{\boldsymbol h}F(x+z)\right|
+ \le 2^{-v/8},\qquad |A|=v,
+\end{equation}
+hold simultaneously for independent tuples of length at most $3L+20$
+with each direction of weight at most $v$. Here independent means
+linearly independent, and the empty tuple is allowed.
+This is the uniform face estimate of \prlink{97}. It holds for every
+$v$ polynomially large and polynomially smaller than $n$. On any face
+$C$ of dimension at least $v$, subdivision into parallel $v$-faces
+gives the bound $2^{-v/8}+\eta_C$, where
+$\eta_C=\p[X\in\mathcal B_v\mid X\in C]$. In a partition into faces,
+leaves with $\eta_C>2^{-v/8}$ have total measure at most
+$2^{v/8-n/20}$.
+
+On each other $s$-face set $K=\lfloor\log^2(s)/4096\rfloor$.
+Each retained bit occurs at most $2K$ times. For completeness, cut
+the schedule into pieces of length $\lceil\sqrt s\rceil$ or less
+and give them independent uniform colours among
+$q=\lfloor(\log s)/16\rfloor$ colours. Each colour misses at least
+$s(1-1/q)^{2K}\ge s^{15/16}$ positions in expectation. The variance
+is at most $2Ks\lceil\sqrt s\rceil$ by bounded differences. Thus a
+colouring exists with at least $s^{15/16}/2$ omissions per colour,
+enough to select disjoint $v$-sets successively.
+
+Propose all cut states in $O(\sqrt s\,L^3)$ bits. Each colour can
+check its pieces without reading its assigned set. Successive coset
+squares as in Section~\ref{frozencolours} bound each signed contribution
+by $(q2^{-v}+2^{-v/8}+\eta_C)^{1/2^q}$. Since $v/2^q\gg\sqrt s\,L^3$,
+summing over the records gives $2^{-\Omega(s^{11/16})}$. Integrate
+over the faces.
+\end{proof}
+
+\newpage
+\section{Certificates of the actual exits}\label{cert}
+For a fixed tape let $p_i(x)$ and $p_{i+1}(x)$ be the actual entry and
+exit states of segment $i$. Choose any sets $B_i(x)$ satisfying
+\begin{equation}\label{certificate}
+ p_i(y)=p_i(x),\quad y|_{B_i(x)}=x|_{B_i(x)}
+ \quad\Longrightarrow\quad p_{i+1}(y)=p_{i+1}(x).
+\end{equation}
+Only inputs reaching that entry are compared. The set of positions
+actually read is one choice. Smaller sets can ignore irrelevant reads.
+No algorithm for finding these certificates is required. They must be
+chosen before sampling the face.
+
+For $U\subseteq[n]$ with $N=|U|$, write $x^k$ for a flip at $k$.
+All quantities below average over both input and tape.
+\begin{align*}
+ C_U&=\E\sum_i |B_i(X)\cap U|,\qquad
+ P_U=\E\sum_i \binom{|B_i(X)\cap U|}{2},\\
+ D_U&=\E\sum_{k\in U}\sum_i
+   \big| \big(B_i(X)\setminus B_i(X^k)\big)\cap(U\setminus\{k\})\big|.
+\end{align*}
+In particular, $D_U$ ignores the flipped position itself.
+
+\begin{theorem}[Two reference runs]\label{two}
+Let $m\le N$ be in the range of Lemma~\ref{fixedlemma} and put
+$\theta=m(m-1)/(N(N-1))$. Then
+\begin{equation}\label{bound}
+ |\E FJ|\ \le\ \frac{2 C_U}{\cfix N\log^2 m}
+                 +\theta(2P_U+D_U)+o(1).
+\end{equation}
+At most polynomially many segments are allowed. Their lengths do not
+appear in the estimate.
+\end{theorem}
+
+\begin{proof}
+Choose a uniform $m$-subset $V$ of $U$. Expose the bits outside $V$.
+Draw a uniform reference $Y$ on this face independently of the actual
+free bits. The other reference $\bar Y$ flips all $V$-bits of $Y$.
+Both have uniform marginal distribution for each fixed $V$.
+Use in segment $i$ the list
+\[
+ S_i=\big(B_i(Y)\cup B_i(\bar Y)\big)\cap V.
+\]
+The combined expected length is at most $2m C_U/N$. Return zero if
+it exceeds $\cfix m\log^2m$. Markov's inequality gives the first term
+of~\eqref{bound}. Return zero also if either reference ever has two
+distinct free positions in one certificate. This event has probability
+at most $2\theta P_U$. Otherwise $|S_i|\le2$ for every $i$.
+The references supply a schedule independent of $X_V$ given the face.
+
+\newpage
+\lead{Why each retained bit has a matching reference}
+Couple the references as $Y=X+1_A$, $\bar Y=X+1_{V\setminus A}$,
+where each position of $V$ independently belongs to $A$ with probability
+one half. Follow the two paths starting at $X$, flipping the corresponding
+sets in increasing order. Each $k\in V$ occurs on exactly one path.
+
+Fix $i$ and $j\in B_i(X)\cap V$. Use the path that does not flip $j$.
+If $j$ is missing from its endpoint certificate, some edge of this
+path deletes it. Conditional on $V,A$, the starting point of the edge
+flipping $k$ is uniform, since it is a fixed translate of $X$. A union
+bound over deletions of other live positions on both paths gives
+\begin{equation}\label{lost}
+ \p[\exists i:\ B_i(X)\cap V\not\subseteq S_i]\le\theta D_U .
+\end{equation}
+Indeed, for each ordered pair $j\ne k$ the inclusion probability is
+$\theta$. There is no factor for the number of possible entry states.
+
+\lead{Why no verification of the certificates is needed}
+For an incoming state $p$ and a reply pattern on $S_i$, consider all
+points of the face reaching $p$ with these replies. When their exits
+agree, use that exit. Otherwise reject. These tables are fixed by the
+face and references. When the incoming state is correct and
+$B_i(X)\cap V\subseteq S_i$, condition~\eqref{certificate} forces
+agreement with the actual exit. Induction therefore succeeds outside
+the exceptional events. Even on the exceptional inputs, an agreed exit
+from the actual state is correct.
+
+There are at most two answers to store per segment. Compose stretches
+without scheduled reads into the adjoining transitions. This gives
+polynomial width and output $H$ equal to $J$ or zero. Lemma~\ref{fixedlemma}
+and the exceptional probabilities prove~\eqref{bound}.
+\end{proof}
+
+\begin{corollary}[Almost all flipped bits]\label{almost}
+Assume $\E FJ\ge2\eps$, $\E\sum_i|B_i|=o(nL^2)$ and
+$\max_i |B_i|\le n^{1-\gamma}$ on every run. For every fixed $\xi>0$,
+all but $o(n)$ bits $k$ satisfy
+\[
+ \E\sum_i |(B_i(X)\setminus B_i(X^k))\setminus\{k\}|
+       \ \ge\ n^{1-\xi}.
+\]
+\end{corollary}
+\begin{proof}
+Otherwise take $U$ consisting of a linear number of violating bits
+along a subsequence. Then $D_U\le N n^{1-\xi}$ and
+$2P_U\le n^{1-\gamma} C_U$. Use
+$m=\lfloor n^{\min(\gamma,\xi)/4}\rfloor$ in~\eqref{bound}.
+All terms tend to zero.
+\end{proof}
+
+The conclusion is an expectation for each bit. It need not hold at
+a typical input for every bit at once. Choosing actual reads as the
+certificates proves the claim of Section~1.
+
+\newpage
+\section{Allowing the timing to change}\label{words}
+Let $w(x)$ be the word of actual addresses in their original order,
+omitting idle layers. For each tape and input we may supply any
+finite word $W(x)$ over $[n]$ containing $w(x)$ as a subsequence.
+The extra addresses may be chosen with full knowledge of $x$.
+For example, every cyclic rotation of a scan fits in two copies
+of the original scan. Define
+\[
+ A=\E |W(X)|,\qquad
+ D=\E\sum_{k=1}^n\ed(W(X),W(X^k)),
+\]
+where $\ed$ counts single-letter insertions and deletions. Let
+$\red_V(w)$ project an address word onto $V$ and then collapse each
+maximal constant run to one letter.
+
+\begin{lemma}[Order of the surviving queries]\label{order}
+Choose $V,Y,\bar Y$ as in Theorem~\ref{two} with $U=[n]$.
+For any integer $b\ge1$ there is a word $H$ determined by the two
+references, $V$ and the tape, of expected length at most $6mA/n$.
+Writing $\preceq$ for subsequence containment, we have
+\begin{equation}\label{edit}
+ \p[\red_V(w(X))\not\preceq H]
+ \le \theta D+\frac{mD}{nb}+\theta b A .
+\end{equation}
+This assertion also holds for $m$ smaller than the range of
+Lemma~\ref{fixedlemma}.
+\end{lemma}
+\begin{proof}
+Fix an optimal alignment on every oriented edge of the input cube.
+Use the two paths of Section~\ref{cert}. The expected total edit cost
+along them is $(m/n)D$. Apart from risk $mD/(nb)$ their combined
+cost is at most $b$. Also, except with probability at most $\theta D$,
+no edge flipping $k$ deletes a letter in $V\setminus\{k\}$. This is
+the counting argument of~\eqref{lost}, applied to deleted occurrences.
+
+It follows that each occurrence of a live letter $j$ in $W(X)$ can
+be followed to the reference reached without flipping $j$. Along
+the chain of alignments its index moves by at most $b$ in total.
+Different letters can use different references.
+
+Divide $W(X)$ into consecutive chunks of $b$ letters, with a possible
+short last chunk. The expected number of pairs of distinct live labels
+in the same chunk, counting occurrences, is at most $\theta b A$.
+Outside this last exception every chunk has at most one distinct
+live label. The positions of the actual trace inside $W(X)$ inherit
+that property. The projected trace, once consecutive repetitions
+are collapsed, can thus be represented using at most one position
+in each chunk.
+
+\newpage
+Construct $H$ without knowing $W(X)$. For chunk index $r=0,1,\ldots$,
+take from each reference word the live letters at indices
+\[
+      rb+1-b\ \le t\ \le (r+1)b+b
+\]
+that lie within the word. Concatenate the two lists in a fixed order
+and then concatenate over $r$. Stop once the interval is beyond both
+words. Each reference occurrence is used at most three times.
+The index displacement bound puts each required letter in the
+corresponding list. A single required letter per chunk suffices,
+so there is no ordering conflict between the references.
+Each reference contributes $mA/n$ live letters in expectation before
+repetitions. This proves~\eqref{edit}.
+\end{proof}
+
+\begin{theorem}[A time bound under mean edit distance]\label{editthm}
+Suppose $\E FJ\ge2\eps$. For fixed $0<\xi<1$, if $D\le n^{2-\xi}$
+then $A=\Omega_{\eps,\xi}(n L^2)$. In particular the same lower
+bound holds for $T$ if $A=O(T)$, with the corresponding change of
+constant.
+\end{theorem}
+\begin{proof}
+We may assume $A\le nL^2$. Choose $m=\lfloor n^{\xi/10}\rfloor$ and
+$b=\lceil n^{1-\xi/3}\rceil$. All three terms in~\eqref{edit} are
+$o(1)$. Truncate by returning zero when the length of $H$ exceeds
+$\cfix m\log^2m$.
+
+On the remaining faces simulate the original program greedily in the
+order $H$. Use exposed answers for free and cache the last live
+address and its bit. Run until a different live address is required.
+Ignore scheduled letters until it appears, then replace the cache.
+Return zero if the schedule ends too early. If the reduced trace
+embeds, greedy matching succeeds. Each intervening computation can
+be tabulated given the state, original layer and cache. This is
+polynomial width, even if a scheduled step accounts for many real
+layers. The original layer number uses logarithmic space under the
+polynomial time horizon.
+
+Lemma~\ref{fixedlemma} and Markov's inequality now give
+\[
+ 2\eps\le o(1)+\frac{6A}{\cfix n\log^2m}.
+\]
+\end{proof}
+
+\lead{What the rotations teach}
+For the two-scan parity example of \prlink{97}, choose three ordinary
+scans as the common word. This gives $A=3n$ and $D=0$, even though a
+large fraction of the literal layer addresses can change. Padding
+only helps when the resulting words are both short and stable.
+
+\newpage
+\section{Reads that choose subsequent addresses}\label{choose}
+The second method does not assume stability. Let $0<\delta<1/2$
+be fixed. On each tape use at most $n^{1-\delta}$ blocks.
+For each block and proposed incoming state use the following exact
+description of its exit.
+
+\begin{enumerate}[leftmargin=1.6em]
+\item Run a decision tree. Write $B_i$ for the distinct positions on
+the path actually taken. We call these the control reads.
+\item At the leaf select a set $U_i$ disjoint from $B_i$. The exit is
+any function of the path and $x_{U_i}$. It suffices that this be true
+for inputs reaching the proposed entry. Assume $|B_i|+|U_i|\le
+n^{1-\delta}$ on every path.
+\end{enumerate}
+
+For a block of length at most $n^{1-\delta}$ one can take the full
+computation as the tree and $U_i$ empty. Another choice is to run only
+the part that determines a list of remaining addresses. These reads
+can be interleaved with data reads in real time if they can be
+evaluated first in the description.
+
+Write $a_j=\#\{i:j\in B_i\}$ and $d_j=\#\{i:j\in U_i\}$ on the true
+execution. Put
+\[
+ \lambda=\delta/1024,\qquad k=\lfloor\lambda L\rfloor,\qquad
+ h=\lfloor k^2/64\rfloor,\qquad \sigma=\lambda/16 .
+\]
+For nonnegative integer thresholds $a,d$ set
+\[
+ G(a,d)=a+a\log(1+d/a)+d\log(1+a/d)
+\]
+by continuous extension. In particular $G(0,d)=0$ and $G(a,0)=a$.
+
+\begin{theorem}[Control and data]\label{price}
+For any fixed choice of thresholds, possibly depending on $n$, if
+$d\le h$ and $G(a,d)\le \sigma L$, then
+\begin{equation}\label{pricebound}
+ \p\big[\,|\{j:a_j\le a,\ d_j\le d\}|< n^{1-\sigma}\,\big]
+ \ \ge\ 2\eps-o(1).
+\end{equation}
+\end{theorem}
+
+\lead{Consequence for time}
+Choose $d=h$ and $a=\lfloor\sigma L/(8\log L)\rfloor$. These meet
+the hypotheses for large $n$, since $h=O(L^2)$ and
+$d\log(1+a/d)\le a\log\mathrm e$. On the event in~\eqref{pricebound},
+\[
+ \frac{\sum_i |B_i|}{a+1}+\frac{\sum_i |U_i|}{h+1}
+ \ \ge\ n-n^{1-\sigma}.
+\]
+Thus $\E\sum_i |B_i|=o(nL/\log L)$ and
+$\E\sum_i|U_i|=O(T)$ imply $T=\Omega(nL^2)$.
+The overhead allowed in each block concerns only its description.
+
+\newpage
+\subsection{Freezing some of the address choices}\label{expose}
+To prove Theorem~\ref{price}, set $p=a/(a+d)$ for $a+d>0$,
+and $p=0$ otherwise. Independently for each block choose one of
+the following actions. Choices are for the proof alone.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l c X@{}}
+\toprule
+Action & Probability & Bits exposed before verification\\
+\midrule
+Freeze & $1-p$ & The control path. Retain the resulting fixed set $U_i$.\\
+Expose & $p/2$ & The control path and every bit of its selected set.\\
+Keep & $p/2$ & None. Use the full adaptive tree at verification.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Fix the actual input and tape first. A position with $a_j\le a$ and
+$d_j\le d$ survives if every controlling block is kept and every data
+block is frozen. This sufficient event has probability
+\[
+ (p/2)^{a_j}(1-p)^{d_j}\ge(p/2)^a(1-p)^d=2^{-G(a,d)}
+ \ge n^{-\sigma},
+\]
+using $0^0=1$. The choice of $p$ maximises the middle expression.
+The entropy cost comes from the two different roles of the same
+coordinate in different blocks.
+
+If there are at least $n^{1-\sigma}$ such positions, the number
+satisfying the sufficient event has mean $\mu\ge n^{1-2\sigma}$.
+Each indicator shares blocks with at most $(a+d)n^{1-\delta}$ others.
+Bounding each covariance by the first indicator's mean gives variance
+at most $\mu(1+(a+d)n^{1-\delta})=o(\mu^2)$. With probability $1-o(1)$
+there are at least $\mu/2$ successes.
+
+Also expose every remaining position in more than $h$ frozen sets.
+This preserves all the successes. Let $M$ be the remaining free set,
+$m=|M|$, and $t_i$ the number of distinct positions of $M$ in the
+full path of a kept block, including its whole selected set.
+With probability $1-o(1)$,
+\begin{equation}\label{mass}
+ m\ge n^{1-\lambda/4},\qquad \sum_{\text{kept }i} t_i\le km .
+\end{equation}
+For the second assertion, first decide which blocks are frozen.
+A position occurring in $\ell$ other blocks must have all $\ell$ kept
+to remain free. The expected total contribution from $\ell>k/2$ is
+at most $n(k+1)2^{-k/2}=o(k\mu)$. Use Markov's inequality and
+charge the others at most $km/2$. This argument includes the endpoint
+choices $p=0,1$.
+
+\newpage
+\subsection{Verifying the selected paths}\label{verify}
+We give the details because exposing bits using the \emph{actual}
+boundary states and then treating the remaining bits as uniform
+would be invalid.
+
+\lead{Proposals}
+Propose the entry and exit states of all blocks, checking consistency
+at cuts and the initial state. For each kept block also propose $t_i$.
+The cost is $O(n^{1-\delta}L)$ bits. Fix the tape, the actions and a
+proposal. Use the proposed entries to make all exposures described
+in Section~\ref{expose}. They form a decision tree on the full cube.
+Discard leaves failing~\eqref{mass} with the proposed counts.
+The exposed blocks can now be checked. Each frozen test depends only
+on the remaining part of its selected set. Each kept test checks its
+exit and its proposed count by a full adaptive tree, reading all of
+its selected set. A first incorrect exit has a correct entry, so
+the product of tests is zero. Correct exits and counts give a
+unique proposal.
+
+\lead{Two groups of kept blocks}
+Colour kept blocks independently red or blue. Require each colour
+to miss at least $u=\lfloor m2^{-k}/2\rfloor$ positions of $M$.
+On a true path satisfying~\eqref{mass}, each colour misses at least
+$m2^{-k}$ in expectation by convexity. Changing one colour affects
+at most $t_i$ positions, so the variance is at most
+$\sum_i t_i^2\le n^{1-\delta} km$. The failure probability is
+$O(n^{1-\delta}k2^{2k}/m)=o(1)$. For fixed colours the red and blue
+tests, including the respective omission checks, are two adaptive
+trees $D_1,D_2$ with at least $u$ missed positions on accepting leaves.
+
+\lead{Removing the two trees}
+On an exposure leaf $C$ let $G_0$ be $F$ times all frozen tests.
+Take $r=\lfloor m n^{-128\lambda}\rfloor$, $Q=\binom mr$ and
+$\pi=\binom ur/Q$. The simultaneous translations of \prlink{94} give
+\begin{equation}\label{mask}
+ |\E_C G_0D_1D_2|^{16}
+ \le\pi^{-64}\left(15/Q+
+      \sup_{\boldsymbol h}|\E_C\Delta_{\boldsymbol h}G_0|\right)
+\end{equation}
+over linearly independent four-tuples supported on $M$, each direction
+of weight at most $2r$.
+
+Indeed, mark two uniform $r$-sets per tree in a designated $u$-set
+missed on its accepting leaf, costing $\pi^4$ in the mean.
+Translate by all four masks. Each tree can remove its own pair of
+translations since both preserve that leaf. Its two marks split into
+factors, each missing one mask index. Four Cauchy--Schwarz steps
+remove them. Each resulting direction is the sum of two independent
+masks, with maximum atom $1/Q$. Dependence costs at most
+$(1+2+4+8)/Q$.
+
+\newpage
+\subsection{Removing the frozen tests}\label{frozencolours}
+Fix a tuple from~\eqref{mask}. Each frozen factor, even after
+translation, depends only on its fixed set intersected with $M$.
+Each position occurs in at most $h$ such sets. Colour the frozen
+blocks independently with $k$ new colours. For one colour the
+expected number of positions missed is at least
+\[
+ m(1-1/k)^h\ge m 2^{-k/16}.
+\]
+The variance is at most $\sum_i |U_i\cap M|^2\le n^{1-\delta}mh$
+over frozen blocks. A union bound at half the stated mean costs
+$O(kh n^{1-\delta}2^{k/8}/m)=o(1)$.
+
+Take $v=\lfloor n^{1-2\lambda}\rfloor$. There are disjoint $v$-sets,
+one missed by each colour and all avoiding the first four directions,
+because $kv+8r=o(m2^{-k/16})$. At each colour use Cauchy--Schwarz
+over cosets of the corresponding free subspace. The factor of this
+colour is constant on each coset, so it drops before squaring.
+Expanding the square introduces a uniform shift in that subspace.
+The remaining translated factors still ignore their assigned sets.
+
+Except when one is zero, the new shifts together with the four
+initial shifts are linearly independent.
+The exceptional probability is at most $k2^{-v}$. The initial directions
+have weight at most $2r\le v$, so~\eqref{uniform} gives
+\[
+ \sup_{\boldsymbol h}|\E_C\Delta_{\boldsymbol h}G_0|
+ \le\left(k2^{-v}+2^{-v/8}+\eta_C\right)^{1/2^k}.
+\]
+For each proposal the leaves with $\eta_C>2^{-v/8}$ have total
+mass at most $2^{v/8-n/20}$. Elsewhere use
+\[
+ \log Q\ge 128kr,\qquad
+ \log(1/\pi)\le(k+3)r,\qquad
+ v/2^k\gg kr.
+\]
+The middle estimate follows from $r=o(u)$ and the product formula
+for the binomial ratio. Thus~\eqref{mask} bounds the correlation
+by $2^{-kr}$ for large $n$. As
+$r\ge n^{1-(128+1/4)\lambda}/2$, both errors absorb the count of
+proposals. No factor for the number of exposure leaves is needed.
+
+\lead{End of proof}
+Average over all auxiliary choices. The signed contribution of the
+unique successful records is $o(1)$. On every actual input with at
+least $n^{1-\sigma}$ cheap positions the record succeeds with probability
+$1-o(1)$. The contribution of all failures is bounded by their
+probability. This proves~\eqref{pricebound}.\hfill$\square$
+
+\newpage
+\section{A program that tests both approaches}\label{stress}
+The following nonuniform example is an adaptation of the prefix
+sums and lookups in the earlier work on adaptive windows. It uses
+a smaller address register and different numbers of passes and
+lookups. It separates the two tests and shows where charging the
+time still fails.
+
+Take $n=2^L$ and
+\[
+ w=\lfloor L/2\rfloor,\quad s=2^w,\quad
+ P=\left\lceil16 L/\log L\right\rceil,\quad
+ D_0=\left\lceil L^{3/2}/P\right\rceil .
+\]
+In each of $P$ passes use a permutation $\pi_\ell$ of the input
+positions. Reset $z\in\B^w$ to zero. At step $t$ of pass $\ell$,
+read the control bit and update
+\[
+ z\leftarrow z+v_{\ell,t}\,x_{\pi_\ell(t)}.
+\]
+Then read the $D_0$ bits at addresses $g_{\ell,t,a}(z)$,
+$1\le a\le D_0$, and add them modulo two to a separate accumulator
+which persists across passes. Its final parity gives the output
+sign. The time is $nP(1+D_0)=O(nL^{3/2})$ and memory is $O(L)$.
+The permutation, vectors and tables are fixed in the layers. A block
+comprises $s$ consecutive control steps with their lookups.
+
+\begin{proposition}\label{hard}
+There are choices of the constants in these programs for which the
+following statements hold.
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+\item For every covering word of Section~\ref{words} with
+$A=O(nL^2)$, one has $D=\Omega(n^2/L^{40})$.
+This also holds for the single pass variant keeping just the first
+lookup at each step of the first pass.
+\item With probability $1-o(1)$ over the input, no choice of active
+blocks leaves $n^{3/4}$ positions whose controls are all active
+and which have at most $L$ active blocks with an odd number of
+lookups outside the block's controls. The choice of active blocks
+can use the entire input.
+\item For every choice of tables and permutations, the output has
+absolute correlation at most $2^{-\Omega(\sqrt n)}$ with $F$.
+\end{enumerate}
+\end{proposition}
+
+Part (ii) concerns the indicated control description. It does not
+exclude a different description of the same function. The single
+pass variant has $a_j=1$ and $\sum_j d_j\le n$, so
+Theorem~\ref{price} rules out a fixed advantage for it, despite (i).
+
+\newpage
+\subsection{No short stable covering word}
+Draw independent uniform permutations, independent uniform vectors
+and independent uniform table entries in $[n]$. Let
+\[
+ m=\lceil L^{10}\rceil,\qquad H_0=\lceil m L^3\rceil,\qquad
+ q=\lceil L^5\rceil .
+\]
+For a uniform $m$-face we show that, with high probability, no word
+of length $H_0$ covers the reduced projected traces of a quarter
+of the face. The word can depend on the face, including all exposed
+bits, and on the entire program.
+
+Consider just the first lookup per step in the last three quarters
+of pass one. These form a subsequence in both variants. Projection
+and subsequent collapsing of repetitions preserve the subsequence
+relation. With high probability the vectors at live control positions
+in the first quarter span $\B^w$. Indeed there are at least $m/8$
+such positions with high probability by sampling without replacement,
+and the remaining failure probability is at most $2^{w-m/8}$.
+Hence at every step considered, the state $z_t$ is uniform over
+$\B^w$ for a uniform point of the face. The accumulator is irrelevant.
+
+For each fixed point of the face, over the tables, the indicated
+addresses are independent uniform positions. Their projected length
+lies in $[m/2,2m]$ except with probability $\exp(-\Omega(m))$.
+Conditional on that length the letters are independent uniform
+members of $V$. The expected number of equal neighbouring pairs
+for length at most $2m$ is at most two. By Markov's inequality and
+averaging, with high probability fewer than $1/16$ of the face points
+fail the length test or have more than $m/16$ equal neighbouring
+pairs.
+
+Suppose a word covers at least $1/4$ of the face. Choose in succession
+$q$ covered points passing both tests. For each new point require at
+most $m/16$ live hits at table entries $(t,z_t)$ already used by the
+earlier points. At most $2mq$ previously used entries gave live hits,
+and for a uniform new point the expected number of matches with these
+is at most $2mq/2^w$. Thus the excluded fraction is $o(1)$. This
+selection argument uses uniform points of the whole face and is
+valid even if the covered subset depends on the tables.
+
+Each selected point contributes at least $r=\lfloor m/4\rfloor$
+letters in order from fresh entries. Indeed one can remove consecutive
+duplicates and then discard shared entries. The surviving letters
+must embed into the covering word.
+
+\newpage
+For a fixed ordered tuple of points the fresh entries are determined
+before the tables are drawn, because the accumulator never feeds into
+$z_t$. For a fixed word and this tuple the probability of the required
+embeddings is at most
+\[
+ \left(\binom nr\binom{H_0}r n^{-r}\right)^q
+ \le \left(\frac{\mathrm e^2 H_0}{r^2}\right)^{rq}.
+\]
+We have ignored all conditions except the equalities at the selected
+positions. The choices of ordered tuple and word cost at most
+$2^{mq}m^{H_0}$, padding shorter words with live letters. Their
+product with the last bound tends to zero since $H_0/r^2=O(L^{-7})$
+and $H_0\log m=o(mq)$. This proves the claimed property on a random
+face, jointly over the program and face.
+
+For a fixed program with the property on a $1-o(1)$ fraction of
+faces, apply Lemma~\ref{order} at this $m$ and
+$b=\lfloor n/m^3\rfloor$. For any covering word with $A=O(nL^2)$
+the constructed schedule has length at most $H_0$ except with
+probability $O(1/L)$. It is independent of the actual free input.
+Its failure probability must therefore be at least $3/4-o(1)$.
+Yet~\eqref{edit} bounds it by
+\[
+ O(m^4 D/n^2)+O(L^2/m).
+\]
+This proves part (i) of Proposition~\ref{hard}, uniformly over all
+the proposed ways of padding or retiming the trace.
+
+\subsection{Limits of choosing the active blocks}
+Fix the input before sampling the construction. Write $R=Pn/s$,
+let $\mathcal A$ be a candidate set of active blocks, and set
+$f=|\mathcal A|/R$. Take a set $S$ of $r_0=\lceil n^{3/4}\rceil$
+positions. We bound the probability that every member of $S$
+meets the two requirements of part (ii).
+
+\lead{Few active blocks}
+For $f<L^{-1/4}$ let $f_\ell$ be the active fraction of pass $\ell$.
+By sampling without replacement in the independent permutations the
+probability that all controls of $S$ fall in active blocks is at most
+\[
+ \prod_{\ell=1}^P f_\ell^{r_0}\le f^{Pr_0}\le n^{-4r_0}.
+\]
+This absorbs $2^R\binom n{r_0}$ since $R=O(\sqrt n L)$.
+
+\newpage
+\lead{Many active blocks}
+Now take $f\ge L^{-1/4}$ and condition on all permutations and vectors.
+The input is fixed. Each active block makes $sD_0$ independent uniform
+lookups, independently between blocks. For the calculation, give
+each position in each active block an independent Poisson count of
+mean $\mu=sD_0/n$. Conditioning the block totals to be $sD_0$ restores
+the exact joint law. By Stirling's bound the conditioning costs at most
+$\exp(O(R L))$ in probability.
+
+For a given position omit its $P$ controlling blocks. Among the
+remaining active blocks the indicators of odd counts are independent,
+each of mean $(1-\exp(-2\mu))/2\ge\mu/2$ for large $n$. The expected
+number of odd counts is at least
+\[
+ (f R-P)\mu/2\ \ge\ f P D_0/4\ \ge\ L^{5/4}/4 .
+\]
+The probability of at most $L$ is $\exp(-\Omega(L^{5/4}))$.
+Before conditioning, the counts for different positions are independent.
+The union bound over the two sets is at most
+\[
+ 2^R\binom n{r_0}
+ \exp\big(O(R L)-\Omega(r_0 L^{5/4})\big)=o(1).
+\]
+An odd count outside the controls matters for the exit from the
+specified entry. Flipping that bit preserves every address in the
+block and changes its accumulator. Averaging over the input and
+using Markov's inequality gives fixed choices for which both (i)
+and (ii) hold with the stated probabilities.
+
+\lead{Implication for the exposure proof}
+Take as active the blocks kept in Section~\ref{expose}. To remain
+free, a position must have every controlling block kept. Its number
+of kept blocks with an odd lookup outside the controls is at most its
+total number of kept visits. If~\eqref{mass} holds, at least $m/2$
+free positions have at most $2k\le L$ kept visits. For large $n$
+this contradicts (ii). The argument rules out this particular
+sampling criterion even with full knowledge of the paths.
+
+\subsection{Why the answer is still easy to exclude}
+On the full cube, each indicator $z_t=z$ is a product over $\B$
+of $w$ affine forms in the input bits. Each lookup bit is a sum
+over $z$ of this indicator times $x_{g_{\ell,t,a}(z)}$. Hence
+$J=(-1)^Q$ for a binary polynomial $Q$ of degree at most $w+1$.
+This holds for both variants and for every choice of the constants.
+
+\newpage
+With $d=w+2$ independent uniform draws of directions, the $d$-fold
+multiplicative difference kills $J$. Dependence of the directions
+has probability at most $2^{d-n}$. Otherwise the translates at the
+$2^d$ corners are distinct. By repeated Cauchy--Schwarz and the
+simple-pole character estimate in \prlink{94},
+\[
+ |\E FJ|^{2^d}\le 2^{d-n}+3\cdot 2^{d-n/2}.
+\]
+Since $2^d=O(\sqrt n)$ this proves part (iii).\hfill$\square$
+
+\section{When the previous answer selects the next query}\label{feedback}
+The preceding example stores one accumulator bit. Allow that bit to
+feed back at every step. It may now change both the next address
+and the update rule. The bound on the degree of the entire output
+need no longer hold. We instead expand the output according to the
+last time the two possible incoming bits lead to the same outgoing bit.
+
+For a fixed entry of a block write $z_t\in\B$ for the bit after step $t$.
+For each fixed $b\in\B$, suppose that the update evaluated at
+$z_{t-1}=b$ is a binary polynomial $f_{t,b}(x)$ of degree at most $d$.
+These polynomials need only describe the two candidate actions.
+For instance, an external register $y_t$ can consist of $w$ affine
+functions of $x$ determined by the block entry and time. Conditional
+on $y_t$ and $b$, one may choose any address and any Boolean function
+of the reply. The two candidate functions then have degree at most
+$w+1$ by expanding the indicators of $y_t$. The register $y_t$ in
+this example evolves independently of $z_t$.
+
+\begin{lemma}[Binary feedback]\label{reset}
+On a block of $B$ steps with a specified initial bit, the indicator
+of either final bit is a linear combination of signs $(-1)^Q$
+with $\deg Q\le d$ and total absolute coefficient sum at most $B+1$.
+\end{lemma}
+\begin{proof}
+Set $\beta_t=f_{t,0}$ and $\alpha_t=f_{t,0}+f_{t,1}$ in $\B$.
+For fixed $x$, the update is
+$z_t=\alpha_t(x)z_{t-1}+\beta_t(x)$.
+If there is no reset, all $\alpha_t=1$ and the final bit is
+$z_0+\sum_{t=1}^B\beta_t$. Otherwise, for the last reset $r$,
+\[
+ \alpha_r=0,\qquad \alpha_t=1\ (r<t\le B),\qquad
+ z_B=\sum_{t=r}^B\beta_t .
+\]
+Each of the $B+1$ disjoint cases, including the requested final
+bit, is a conjunction of equations $Q_j(x)=b_j$ of degree at most $d$.
+Use
+\[
+ \ind_{\forall j\,Q_j(x)=b_j}
+   =\E_{\omega}(-1)^{\sum_j\omega_j(Q_j(x)+b_j)}
+\]
+for a uniform binary vector $\omega$. Each case costs at most one
+in absolute coefficient sum. Earlier resets need no tests.
+\end{proof}
+
+The same proof allows extra equations of degree at most $d$ on the
+other exit registers. It also permits any decision based on the
+final bit, by summing at most two such expansions.
+
+\newpage
+\subsection{Many blocks and arbitrary information at the cuts}
+Suppose every exit test from a prescribed entry has such an expansion
+of polynomial mass. With $R$ blocks and polynomially many states at
+each cut, proposing all states and multiplying the expansions gives
+\begin{equation}\label{feedbackbound}
+ |\E FJ|\le 2^{O(RL)}
+  \left(2^{d+1-n}+3\cdot 2^{d+1-n/2}\right)^{1/2^{d+1}}.
+\end{equation}
+Indeed, for each term the product of signs still has degree at most
+$d$ in its binary exponent. Take $d+1$ differences as in
+Section~\ref{stress}. The true cut record is unique before expansion.
+The entry and the proposed exit can both affect the representation.
+
+In particular, $R L2^d=o(n)$ suffices for vanishing correlation.
+For the construction of Section~\ref{stress}, allow \emph{every}
+lookup to depend on the current accumulator. After the lookup, update
+the accumulator by any function of its previous value, the current
+selector and the reply. Treat the whole computation as one block.
+The selector still evolves by the specified parity updates, so
+$d=w+1$ applies. Equation~\eqref{feedbackbound} gives
+$2^{-\Omega(\sqrt n)}$ even with this immediate feedback.
+
+\subsection{Combining feedback with adaptive control trees}
+Theorem~\ref{price} still holds if a prescribed subset of the blocks
+is replaced by tests with expansions of polynomial mass and degree
+$d_*\le\lfloor\delta L/2\rfloor$. Count no incidences for these
+blocks. The cut count is unchanged. The classification of a block
+may be fixed by its index and proposed incoming state.
+
+To see this, expand these additional tests after fixing each proposed
+record. They have no effect on the exposures. For true records the
+classification is already fixed before drawing the auxiliary actions.
+For the other blocks all estimates of Section~\ref{expose} still apply.
+The product of the new signs is a single sign of degree at most $d_*$.
+Change the mask size in~\eqref{mask} to
+$r=\lfloor m n^{-3\delta/4}\rfloor$. Both the bound
+$\log Q\ge128kr$ and the upper bound on $\log(1/\pi)$ still hold.
+
+After removing the $k$ frozen colours, take $d_*+1$ additional
+uniform differences in any fixed $v$-dimensional coordinate subspace
+of the remaining face. Jensen's inequality and coset squaring allow
+these additional steps. The extra phase disappears. Conditional on
+independence so far, the risk of a new linear dependence is at most
+$2^{4+k+d_*+1-v}$ in total, by exposing directions successively.
+
+\newpage
+The number of shifts is still at most $3L+20$ and each has weight at
+most $v$. Thus the bound following~\eqref{mask} now uses
+\[
+ \left(k2^{-v}+2^{4+k+d_*+1-v}+2^{-v/8}+\eta_C\right)^{1/2^{k+d_*+1}} .
+\]
+On ordinary leaves its negative binary logarithm is
+$\Omega(n^{1-3\lambda-\delta/2})\gg kr$. The mask size satisfies
+$r\ge n^{1-\lambda/4-3\delta/4}/2$, so the exponent $kr$ still
+absorbs $O(n^{1-\delta}L)$ bits for both the proposals and the
+coefficient mass. Bad leaves can be bounded before expansion.
+This proves the claimed extension.
+
+\lead{Scope}
+This allows two kinds of dependence in one computation. At some
+blocks many bits may be used to select lists through a decision tree.
+At the other blocks, the feedback bit can select every address with
+no charge to either incidence count, provided the two candidate
+updates have the required degree and the other exit tests admit the
+same representation. Both kinds may transmit the full logarithmic
+state at their boundaries.
+
+\subsection{Partial resets of several bits}
+A useful extension handles $a=O(L)$ bits even when different parts
+of the register forget the past at different times. Suppose that,
+in known binary coordinates for each layer, the update for each
+output coordinate has the form
+\[
+ z_{t,i}=\alpha_{t,i}(x)\,z_{t-1,\nu(t,i)}+\beta_{t,i}(x)
+       \quad\text{over }\B .
+\]
+Here the predecessor map $\nu$ is fixed once the block entry and
+tape are given. It may permute or duplicate wires. The two
+coefficients can depend on the input and have degree at most $d$.
+The maps need not be invertible. No simultaneous reset is assumed.
+
+Trace one requested output bit backwards through the fixed predecessor
+maps. On this chain Lemma~\ref{reset} gives a representation with
+degree $d$ and mass $B+1$. For a prescribed exit word, multiply
+the $a$ indicators. Even if chains coincide, multiplication of signs
+adds their binary exponents, so the degree remains at most $d$ and the
+mass is at most $(B+1)^a$. Thus~\eqref{feedbackbound} holds with
+$O(RL^2)$ in place of $O(RL)$. The mixed proof also works, because
+$O(n^{1-\delta}L^2)=o(kr)$ for its modified mask size. This handles
+partial loss of information when a surviving bit has a prescribed
+predecessor. An input-dependent choice between two distinct surviving
+predecessors is a further problem.
+
+\newpage
+\section{Working backwards from the output}\label{back}
+We now return to unrestricted branching programs. At any intermediate
+time we will have some equations about the input, a sign common to
+all states and one bit per state that is still reachable. The equations
+will have the form
+\begin{equation}\label{edge}
+ x_i=c\qquad\text{or}\qquad x_i+x_j=c\quad\text{in }\B.
+\end{equation}
+They can be chosen adaptively. This backward procedure has no bound
+on its computational cost. All its information about the particular
+input must come from the answers to the equations.
+
+\lead{The invariant}
+Write $p_t(x)$ for the state after $t$ layers. On a transcript cell $C$
+at time $t$ maintain
+\[
+ J(x)=\chi_C(x)\,u_C(p_t(x)),\qquad x\in C ,
+\]
+where $\chi_C$ is a signed parity and $u_C$ assigns signs to states
+reachable at $t$ from points of $C$. Start at $t=T$ with the output
+labelling and the constant parity one.
+
+For each state $p$ reachable at $t-1$ on this cell, let $f_p(x)$ be the
+label of the successor of $p$ at layer $t$. Assign arbitrary signs
+to unused successors. Each $f_p$ is a constant or a signed input bit
+in sign notation, since this layer asks at most one question from $p$.
+More generally, any such literal agreeing whenever $p_{t-1}(x)=p$
+on $C$ may replace it.
+
+Pick a reachable reference state $p_*$ and query the relative signs
+$f_p f_{p_*}$, omitting those already determined. These are
+tests of type~\eqref{edge} or constants. On each resulting subcell
+take the answers as the new labels and multiply the common parity by
+$f_{p_*}$. Their product on the actual state is unchanged.
+The choices of representatives, replacements and order may depend on
+the transcript. A label that becomes irrelevant after refinement
+need not be used by a later step.
+
+\lead{The free components}
+Add a vertex $0$ with $x_0=0$ and regard each equation as an edge,
+using $0$ for an individual bit. In a nonempty cell, each component
+disjoint from $0$ has one independent fair bit left. Its two possible
+assignments are complements. The component containing $0$ is fixed.
+Let $M_t$ denote the number of free components. The rank accumulated
+from time $T$ back to time $t$ is exactly $n-M_t$.
+
+\newpage
+\subsection{How far the rank must grow}
+\begin{theorem}[Backward rank]\label{backrank}
+There is an absolute $C_0$ such that for every fixed strategy above,
+\[
+ \p\left[M_0<C_0 L\log L\right]\ \ge\ 2\eps-o(1).
+\]
+In fact the signed contribution of the cells with
+$M_0\ge C_0 L\log L$ is $o(1)$.
+\end{theorem}
+
+\begin{proof}
+We first prove a uniform estimate for directions that need not be
+coordinate vectors. Let $v=\lceil128L\rceil$ and consider $v$ disjoint
+nonempty supports with union of size at most $a=\lfloor n/(512\log L)\rfloor$.
+Let $H$ be the space spanned by their indicators. For a character
+$\psi$ of $H$, set
+\[
+ Y(x)=\E_{z\in H} F(x+z)\psi(z),\qquad
+ \ell=\lfloor n/(8v)\rfloor .
+\]
+Expand the $2\ell$-th moment. If every translate occurs an even
+number of times, the indices can be paired. There are at most
+$(2\ell)^\ell$ pairings and a specified pairing costs $2^{-v\ell}$.
+Otherwise the surviving poles are distinct and the simple-pole
+estimate gives
+\[
+ \E |Y|^{2\ell}\le (2\ell)^\ell 2^{-v\ell}+6\ell 2^{-n/2}.
+\]
+Markov's inequality at $2^{-v/8}$ costs $2^{v\ell/4}$. Since
+$\log(2\ell)\le L\le v/128$, failure has probability at most
+$2^{-n/16}$ for large $n$. The count of support lists and characters
+is at most
+\[
+ 2^v\sum_{j\le a}\binom nj v^j
+ \le 2^{\,v+O(\log n)+a\log(\mathrm e n v/a)}
+ \le 2^{n/32}.
+\]
+Thus one exceptional set of measure $2^{-n/32}$ works for all choices.
+The magnitude of $Y$ is constant on every coset of $H$.
+
+When $M_0\ge C_0L\log L$, the $v$ smallest free components have
+combined size at most $vn/M_0\le a$ for a sufficiently large
+absolute $C_0$. Fix all other free components. On each resulting
+coset the initial state is fixed and $J$ is a signed parity.
+Its restriction corresponds to one of the characters just considered.
+The cosets partition the relevant cells. A coset with large correlation
+lies wholly in the exceptional set, so their total cost is at most
+$2^{-n/32}$. The others cost at most $2^{-v/8}$. This proves the claim.
+\end{proof}
+
+\newpage
+\subsection{Stopping early and charging reads on the actual prefix}
+The same calculation can be combined with a time lower bound before
+the backward computation finishes. Fix $0<\eta<1$. Choose a stopping
+time $t$ by any rule using only the tape and the backward transcript.
+When $M=M_t\ge n^\eta$, take the $m=\lfloor M/2\rfloor$ smallest
+free components, breaking ties by index. Write $b(M)=\lfloor m\log m/4096\rfloor$.
+Let $R_t(x)$ count queries
+of the actual first $t$ layers to positions of these components,
+including repeated queries.
+
+\begin{theorem}[A cost before the cut]\label{prefix}
+For each such rule,
+\[
+ \p\left[M_t<n^\eta\ \ \text{or}\ \
+ R_t(X)>b(M_t)\right]\ \ge\ 2\eps-o(1),
+\]
+where the second alternative is used only when $M_t\ge n^\eta$.
+Consequently, with probability at least $2\eps-o(1)$, \emph{every}
+time $t$ with $M_t\ge n^\eta$ satisfies
+$t>b(M_t)$.
+\end{theorem}
+\begin{proof}
+On the stopped cell also expose the other components. Each of the
+$m$ remaining bits controls at most $2n/M$ original positions.
+Knowing the cell, simulate the prefix by skipping all queries to
+fixed bits, keeping time and state in logarithmic space. A query
+inside a free component asks for its representative, possibly
+complemented. Stop with value zero just before the first query
+beyond $B=\lfloor m\log m/4096\rfloor$. Use the actual state label
+if the prefix finishes. Multiply by $\chi_C$ in the integral.
+The resulting sign or zero is exactly $J\ind_{R_t\le B}$.
+
+We need~\eqref{uniform} on the new coordinates. Set
+$v=\lfloor m^{7/8}\rfloor$, $r=\lfloor m^{3/4}\rfloor$.
+Use any $v$ component indicators as basis of a space $H$.
+Also allow a linearly independent four-tuple of shifts, each a
+sum of at most $2r$ component indicators. The union of the original
+supports involved has size at most $(v+8r)2n/M=O(n^{1-\eta/8})$.
+All the spaces, tuples and possible $m$ can therefore be described
+in $o(n)$ bits by listing the original positions and their component
+and shift memberships.
+
+For each such tuple, the product of the sixteen translates of $F$
+has sixteen distinct poles. In the $2\ell$-th moment over shifts
+from $H$, with $\ell=\lfloor n/(8v)\rfloor$, any surviving pole
+costs at most $96\ell\,2^{-n/2}$ by the character estimate.
+
+\newpage
+If all poles cancel, each of the $2\ell$ sets of sixteen poles
+intersects another. A spanning forest of the intersection graph
+has at most $\ell$ roots. Each child has at most $16^2$ choices of
+its shift given its parent's shift. The moment contribution is at
+most
+\[
+ (2\ell+1)^{2\ell}\,16^{4\ell}\,2^{-v\ell}.
+\]
+Markov's inequality at $2^{-v/8}$ and the preceding count give one
+exceptional set of measure $2^{-\Omega(n)}$. On a stopped and further
+exposed cell, subdividing into cosets of $H$ gives the bound
+$2^{-v/8}$ plus the conditional exceptional mass. As in
+Section~\ref{fixed}, discard cells whose conditional exceptional
+mass exceeds $2^{-v/8}$, at cost $2^{-\Omega(n)}$ in total.
+
+\lead{Two groups suffice for the prefix}
+Pad to $B$ queries with idle steps. Cut into pieces of length
+$\lceil\sqrt m\rceil$ or less and colour them independently red or
+blue. On a fixed run, if $d_j$ pieces visit component $j$, the mean
+number missed by a colour is $\sum_j2^{-d_j}\ge m2^{-B/m}$.
+The variance is at most $B\lceil\sqrt m\rceil$ by bounded differences.
+Except with probability $o(1)$, both groups miss at least
+$u=\lfloor m^{1-1/4096}/2\rfloor$ components.
+
+Propose all cut states and the final output, costing $O(\sqrt m L^2)$
+bits. Each group checks its pieces and the omission threshold. Use
+\eqref{mask} in component coordinates, with $Q=\binom mr$ and
+$\pi=\binom ur/Q$. Four differences remove the common signed parity.
+The new uniform estimate applies because each mask difference uses
+at most $2r$ components. As
+\[
+ \log Q\ge (r/4)\log m,\qquad
+ \log(1/\pi)\le r\big((\log m)/4096+3\big),
+\]
+the correlation per record is at most $2^{-\Omega(r\log m)}$.
+This absorbs the proposed states. Integrating over the partition
+and the colours shows that the contribution with $M_t\ge n^\eta$
+and $R_t\le B$ is $o(1)$.
+
+For the simultaneous conclusion, stop at the first time encountered
+backwards violating the stated bound on $t$, or at zero if none
+exists. On any violation $R_t\le t\le B$. The first conclusion
+therefore bounds the probability of any violation by $1-2\eps+o(1)$.
+\end{proof}
+
+This is a cost for a prefix. A single query may be in many such
+prefixes. The simultaneous statement does not sum those costs.
+
+\newpage
+\section{What remains to prove}
+Theorem~\ref{two} works with certificates at the actual entry, even
+when computing the transformation on all entries would be expensive.
+Theorem~\ref{editthm} permits changes of timing, and
+Theorem~\ref{price} lets the run itself determine which addresses
+matter. The example shows that a proof using either a short stable
+cover or the indicated selection of active blocks needs an additional
+argument about the computed function.
+
+Theorem~\ref{prefix} charges actual prefix reads and
+Theorem~\ref{backrank} forces an almost complete system of equations.
+The rank can increase very quickly. For instance, suppose the last
+layer is entered with an address $i$ and returns $x_i$, with all $n$
+addresses reachable. Using the literal extension from the program
+and reference address $1$, this single layer asks for $x_i+x_1$ for
+every $i>1$ and can have rank $n-1$. The actual last layer makes
+one query. An address formed by the first $\log n$ bits for $n$
+a power of two realises this situation. The example limits a direct
+charge of the equations to time.
+
+For a bit, an update either forgets the old value or permutes it by
+an XOR. Section~\ref{feedback} extends this to several bits with
+fixed predecessor chains. In a general program the input may also
+select which part of the old state survives and controls future
+addresses. Bounding the cost of changing those dependencies would
+address a case still missing from the argument. The example of
+Section~\ref{stress} already rules out a purely combinatorial
+inference from time to either of its two tests.
+
+\section*{Proof inputs and reproducibility}
+\begin{itemize}
+\item \prlink{87} supplies the cut records. The fixed-order
+colouring is from \inv\ in \prlink{93}.
+\item \prlink{94} supplies the \Arith{characters.md}{simple-pole
+estimate}, the \Arith{translations.md}{mask identity} and a prior
+\Arith{stability/README.md}{local stability criterion}.
+\item Lemma~\ref{fixedlemma} uses \note\ in \prlink{97}, at commit
+\href{\Repo/commit/d7cf6df975bcae33bbf3bdfbd1ce8ba296752c18}{\texttt{d7cf6df}}.
+Sections~\ref{expose}--\ref{verify} adapt its Appendix A to a
+control tree followed by a selected set.
+\end{itemize}
+The accompanying \texttt{check\_references.py} checks finite instances
+with exact counts, including the two complementary paths,
+alignments with insertions and deletions, and the block selection
+probability. It checks the last-reset identity and reconstructs
+the feedback cases by their polynomial equations. It tests the backward
+invariant on every input of a small program. Run
+\texttt{python3 -B check\_references.py} with Python 3.10 or later.
+These experiments do not establish the asymptotic estimates.
+The arguments here require independent review.
+\end{document}

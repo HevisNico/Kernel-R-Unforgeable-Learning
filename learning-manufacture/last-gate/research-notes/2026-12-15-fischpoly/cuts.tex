@@ -1,0 +1,468 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Which matrix entries must affect the NOT gates?},pdfsubject={Monotone comparisons and random restrictions for FischPoly}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research supplement \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Monotone comparisons}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 10}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\newcommand{\E}{\mathbb E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\ind}[1]{\left[#1\right]}
+\newcommand{\graph}{\mathcal G}
+\newcommand{\err}{\mathcal E}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULT}
+{\sffamily\bfseries\fontsize{21pt}{25pt}\selectfont Which entries must affect the NOT gates?\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}A small FischPoly circuit must change its NOT vector on a rejecting edge in almost every matrix direction, even with all connections available.\par}
+
+\krsub{The question on the upper part of the cube}
+Let \(p\) be prime and \(P=\Poly_{p,t}\). An input \(Y\subseteq\F_p^2\) is accepted if it
+contains the graph \(G_c\) of some polynomial with \(t\) coefficients in \(\F_p\).
+For \(n=2^m-1\), let \(p^2\le 2^{m-1}+1\). FischPoly returns even parity through total
+weight \(2^{m-1}-3\), then returns \(P(Y)\) on the distinguished matrix bits. Set all
+padding bits to one. The resulting subcube \(Q\) computes \(P\) everywhere.
+
+Consider a program of \(s\) entries, including inputs and constants, with \(r\) NOT gates.
+Write \(S=s+r\). Read the NOT outputs in topological order as a binary integer \(Z\),
+earliest bit first. On \(Q\) call an entry \(e\) \emph{inactive} if
+\[
+ Z(Y)=Z(Y\cup\{e\})\quad\text{whenever } e\notin Y
+ \text{ and }P(Y\cup\{e\})=0 .
+\]
+Both ends reject by monotonicity of \(P\). The NOTs may still respond
+to \(e\) on other inputs. Each active entry may have its own witnessing edge.
+
+\boxnote{\krbold{Theorem 1 (paper proof).} Assume \(t,L\ge2,\ t\le2^L\) and
+\(64t^2L<p\le128t^2L\). For any integer \(2\le k\le t/4\), if at least
+\(4kp^2/t\) entries are inactive, then \(S>8^k\). Moreover, for fixed integer \(d\ge1\),
+if \(S\le p^d\), fewer than \(8(d+1)p^2/t\) entries are inactive for all sufficiently
+large \(t\). Both conclusions hold at \(r=m-1\) and for arbitrary \(r\).}
+
+\krsub{What this changes}
+For example, if one tenth of the matrix entries are inactive and \(t\ge80\), the theorem
+gives \(S>8^{\lfloor t/40\rfloor}\). The earlier trace argument needs missing connections between NOTs. Here any specified
+set of sufficiently many entries must admit a change on a rejecting edge. The proof
+randomly fills its complement and counts polynomial graphs still possible. The same background can work for all small circuits at once. The result also
+applies under any substitution of variables and constants computing \(P\).
+
+Lean proves the comparison, distributional bounds on full matrices and the deterministic
+step for restrictions. Sections 5–7 supply a probabilistic argument for review.
+A circuit may respond to every entry. The unrestricted size bound remains open.
+
+\ptitle{02 \quad / \quad A MONOTONE CIRCUIT}{Reading the NOT vector at any threshold}
+Use binary AND and OR gates and unary NOT gates. Wires may feed several gates and
+the output \(F\) may be any entry. Write \(Z(x)\) for the value on the original input
+\(x\). For \(x\le y\), the first NOT to change has a nondecreasing input because all
+earlier NOTs agree. Thus \(Z(x)\ge Z(y)\). If the two values agree, every wire is
+nondecreasing between the two inputs.
+
+\krsub{A comparison with the output as tie breaker}
+For any \(0\le j<2^r\) define
+\[
+ C_j(x)=\ind{Z(x)<j}\ \lor\ \big(\ind{Z(x)=j}\land F(x)\big).
+\]
+\krbold{Lemma 2.} There is a monotone program for \(C_j\) with at most \(S\) entries,
+even if the circuit never attains \(j\).
+
+Write the \(r\) bits of \(j\) as \(b_1,\ldots,b_r\), most significant first. Replace each
+NOT by its corresponding constant, preserving the program length. Keep the wire
+\(a_i\) that fed each NOT in this frozen program and denote the frozen output by
+\(F^*\). Start at \(T_{r+1}=F^*\). In reverse order append one gate per NOT,
+\[
+ T_i=\begin{cases}
+ a_i\land T_{i+1}& b_i=0,\\
+ a_i\lor T_{i+1}& b_i=1 .
+ \end{cases}
+\]
+As long as the actual bits agree with the prescribed prefix, the frozen wire \(a_i\)
+is the true input of NOT \(i\). Agreement at \(i\) passes the suffix result through.
+At the first mismatch, a prescribed zero gives \(a_i=0\) and forces rejection.
+A prescribed one gives \(a_i=1\) and forces acceptance. These are precisely the two
+strict comparisons. If every bit agrees, \(F^*=F\). Hence \(T_1=C_j\).
+
+\boxnote{\krbold{Example.} For \(j=5\) with three NOTs the result is
+\(a_1\lor(a_2\land(a_3\lor F^*))\). On actual bits \(110\) the second wire is zero,
+so the whole expression rejects. The third frozen wire may be wrong and is irrelevant.}
+
+\krsub{Two uses of the same circuit}
+Under a substitution \(\sigma\), each original input is a variable or a constant. Then
+\(Z(\sigma y)\le Z(\sigma 0)\). At \(j=Z(\sigma 0)\) the comparison accepts every
+positive and every strict decrease. At a smaller \(j\) it can also discard some
+positives. Section 3 bounds the number discarded. No cost is charged for composing
+a substitution with a straight-line program.
+
+\ptitle{03 \quad / \quad FULL MATRICES}{One threshold for all label sizes}
+Suppose \(F(\sigma Y)=P(Y)\). In this section abbreviate \(Z(\sigma Y)\) to \(Z(Y)\).
+The positive labels are the \(p^t\) coefficient vectors \(c\). On a dense test \(N\),
+each entry has an independent uniform label in \(\{0,\ldots,M-1\}\) and is included
+unless its label is zero. Counts are over labels, including multiplicities. Set
+\[
+ \alpha=S(2(t-1))^t+(t-1)p^{t-1},\qquad
+ \beta_M=S(t-1)^t M^{p^2-t}.
+\]
+\krbold{Lemma 3 (Lean).} If \(\alpha<p^t\), some \(j\le Z(0)\) satisfies
+\[
+ \#\{c:Z(G_c)<j\}\le\alpha,\qquad
+ \#\{N:P(N)=0,\ Z(N)\ge j\}\le\beta_M\quad\text{for all }M\ge1 .
+\]
+For \(Q\) and \(r=m-1\), parity forces \(2^{m-2}-1\) previous drops, so
+\(Z(0)\le B=2^{m-2}\).
+
+\krsub{Choose the threshold before looking at dense tests}
+Take the least \(j\) with more than \(\alpha\) graphs at \(Z\le j\). This gives the first
+bound. On graph inputs \(C_j\) accepts exactly those at \(Z\le j\). The approximation
+dichotomy of \texttt{NegPoly.lean}, in the form on page 4, now bounds all its dense
+rejections by \(\beta_M\). Indeed, \(t\) distinct entries lie on at most one graph,
+one entry lies on \(p^{t-1}\), and \(t\) labels are all zero in \(M^{p^2-t}\) tests.
+A rejected \(N\) with \(Z(N)\ge j\) is among the rejections of \(C_j\). The argument
+pays no factor for the number of possible NOT vectors.
+
+\krsub{An explicit error rate}
+In the prime range on page 1, suppose \(S\le4^t\). Then
+\(\alpha/p^t\le(8t/p)^t+(t-1)/p<1/4\). Take \(M=8t\).
+The fraction \(\beta_M/M^{p^2}\) is at most \(2^{-t}\).
+The chance that any graph survives is at most \(p^t(1-1/M)^p\le 2^{-t}\), using
+\(p\le2^{7+3L}\), \(Mt(8+3L)\le p\) and \((1-1/M)^M\le1/2\).
+Consequently
+\[
+ \Pr[P(N)=1\ \text{or}\ Z(N)\ge j]\le 2^{1-t}.
+\]
+The same estimate holds with \(Z(0)\) in place of \(j\), since \(j\le Z(0)\).
+This is the content of \texttt{NSeqZ.poly\_rare\_stalls}.
+
+\boxnote{\krbold{A consequence for individual gates.} For independent \(c,N\), with
+probability at least \(1-\alpha/p^t-2^{1-t}\) we have
+\(Z(G_c)\ge j>Z(N)\) and \(P(N)=0\). Some fixed NOT is the first differing bit
+on at least this fraction divided by \(r\), for \(r>0\). On those pairs its output
+is one on the graph and zero on the dense matrix.}
+
+\ptitle{04 \quad / \quad THE DETERMINISTIC STEP}{What remains after fixing some entries?}
+Let \(U\) be any set of free entries and \(A\subseteq\F_p^2\setminus U\) the ones fixed
+outside \(U\). All other outside entries are zero. Abbreviate \(F(\sigma y)\) to
+\(H(y)=P(A\cup y)\), where the substitution includes any padding. Use \(Z_A(y)\) for
+the resulting NOT value. We allow any list of positive labels \(i\) with
+\(H(a_i)=1\) and \(a_i\subseteq U\). Repetitions count separately.
+
+For \(D\subseteq U\) let \(R_D\) count the positive labels with \(D\subseteq a_i\).
+Write \(R=R_\varnothing\) and \(M_b=\max_{|D|=b} R_D\), taking an empty maximum as
+zero. Fix \(k\ge2\) and \(w=k-1\). Let \(N_U\) include each free entry independently
+with probability \(\rho\).
+
+\boxnote{\krbold{Lemma 4.} If
+\(R>S(2w)^k M_k+wM_1\), then
+\[
+ \Pr[H(N_U)=0,\ Z_A(N_U)\ge Z_A(0)]\le S\big(w(1-\rho)\big)^k .
+\]
+This bound concerns the joint event. There is no conditioning on rejection.}
+
+\krsub{Proof by the approximation dichotomy}
+For a monotone test with at most \(S\) entries, the dichotomy at width \(w\) gives
+at least one of the following conclusions, for arbitrary positive and trial labels.
+
+\krbold{Few rejections.} The number of rejected trial labels is at most \(S w^k\)
+times the maximum number of trial labels missing every entry of a given \(k\)-set.
+
+\krbold{Few acceptances.} The number of accepted positive labels is at most
+\(S(2w)^k M_k\) plus the number meeting some clause of at most \(w\) entries.
+This last number is at most \(wM_1\). The bounds for larger sets follow by taking
+any \(k\)-subset.
+
+Use the comparison of page 2 with \(j=Z_A(0)\). Since it accepts all \(R\) labels,
+only the first conclusion can hold. Every outcome in the displayed event rejects
+the comparison. For rational \(\rho\), a product of finite uniform label sets realizes
+the distribution and the probability of missing a given \(k\)-set is \((1-\rho)^k\).
+The general case follows by continuity of a finite sum.
+
+\begingroup\raggedright
+Lean proves the finite count implication as \texttt{NSeqZ.stalls\_of\_fibers}.
+If the restriction is monotone and the number of rejected trials exceeds the
+allowance, \mbox{\texttt{NSeqZ.active\_edge\_of\_fibers}} gives a rejecting edge.
+The positive labels may depend on \(A\), before exposing \(N_U\).\par\endgroup
+
+\ptitle{05 \quad / \quad A RANDOM RESTRICTION}{Keeping enough polynomial graphs}
+Fix \(2\le k\le t/4\) and \(|U|\ge 4kp^2/t\). Write \(V=\F_p^2\setminus U\).
+Choose a random background \(A\subseteq V\) with inclusion probability
+\[
+ \rho=p^{-(t+k)/p},\qquad \lambda=-\ln\rho\le 1/(10t).
+\]
+Indeed \(\ln p\le(7+3L)\ln2<5L\), \(t+k\le5t/4\) and \(p>64t^2L\).
+Fill \(U\) independently with the same probability to obtain \(N_U\).
+A union bound over all graphs gives
+\[
+ \Pr[P(A\cup N_U)=1]\le p^t\rho^p=p^{-k}.
+\]
+We want a rejection for the full input but many ways to complete the background
+to a positive. The distribution of \(A\) supplies both.
+
+\krsub{Count graphs that use the free entries often}
+For a uniform polynomial let \(h_c=|G_c\cap U|\). The values in two distinct rows are
+independent and uniform, by interpolation at two points. Hence \(\mu=\E h_c=|U|/p\)
+and \(\V h_c\le\mu\). Keep as candidates only graphs in
+\[
+ \graph=\{c:h_c\ge 2kp/t\}.
+\]
+Since \(\mu\ge4kp/t\ge16\), Chebyshev gives
+\(|\graph|\ge(1-4/\mu)p^t\ge 3p^t/4\).
+
+\krsub{Equalize the probabilities}
+Let \(B_c=G_c\cap V\). For \(c\in\graph\), survival means \(B_c\subseteq A\). Its
+probability is \(\rho^{|B_c|}\ge p^{k-t}=\tau\), since
+\((t+k)(1-2k/t)\le t-k\). Independently for each candidate and independently of
+the matrix, toss a coin with probability \(\tau/\rho^{|B_c|}\). Include label \(c\) if
+it survives and its coin succeeds. Let \(I_c\) be this indicator.
+Then \(\E I_c=\tau\) and \(a_c=G_c\cap U\) is a positive label whenever included.
+
+\boxnote{For \emph{distinct} candidates \(c_1,\ldots,c_b\), the joint probability is
+\[
+ \E\prod_i I_{c_i}
+ =\tau^b\rho^{-\Delta},\qquad
+ \Delta=\sum_i|B_{c_i}|-\left|\bigcup_i B_{c_i}\right| .
+\]
+The shared entries of the background are sampled only once. Repeated indices in
+a moment must also use the same coin.}
+
+\ptitle{06 \quad / \quad CONTROLLING THE FIBERS}{The fourth moment of a fiber}
+Use \(R_D=\sum_{c\in\graph:\,D\subseteq G_c} I_c\) for the labels on page 5.
+We need the total count to be large and both maxima on page 4 to be small.
+All expectations here include the background and the auxiliary coins.
+
+\krsub{The total count}
+We have \(\E R\ge 3p^k/4\). For distinct polynomials the two graphs meet in at
+most \(t-1\) places by the root bound. If \(b=|B_c\cap B_{c'}|\), then
+\[
+ \operatorname{Cov}(I_c,I_{c'})=\tau^2(e^{\lambda b}-1)
+ \le \tau^2 b/(9t).
+\]
+The inequality follows by convexity on \([0,t]\) and \(e^{1/10}-1<1/9\).
+Sum the intersection sizes over \emph{all} ordered polynomial pairs, including
+equal ones. Every entry lies on \(p^{t-1}\) graphs, so this sum for full graphs is
+\(p^2(p^{t-1})^2=p^{2t}\). Bounding the diagonal variances separately gives
+\[
+ \V R\le p^k+p^{2k}/(9t),\qquad
+ \Pr[R<p^k/2]\le16(p^{-k}+1/(9t)).
+\]
+
+\krsub{A fiber and its maximum}
+Take \(a\in\{1,k\}\) and \(|D|=a\). There are at most \(p^{t-a}\) candidate
+polynomials through \(D\), by interpolation in distinct rows. Conflicting entries
+in one row give zero. In the expansion of \(R_D^4\), group the four positions by
+equality of their polynomial indices. There are 15 partitions. For a partition
+with \(b\) distinct indices, at most \(p^{b(t-a)}\) ordered choices occur.
+
+For each choice the overlap \(\Delta\) of page 5 is at most the sum of all pair
+intersections, hence at most \(6(t-1)\). Therefore
+\[
+ \E R_D^4\le 15e^{6/10}p^{4(k-a)}<30p^{4(k-a)} .
+\]
+Indeed each partition contributes at most \(e^{6/10}p^{b(k-a)}\), since the
+coin factor is \(\tau^b\). The repeat terms obey the same bound because \(a\le k\).
+
+There are at most \(p^{2a}\) choices of \(D\). The maximum fourth power is bounded
+by their sum. Taking fourth roots yields the needed estimate
+\[
+ \E M_a\le (\E M_a^4)^{1/4}\le 30^{1/4}p^{k-a/2}<3p^{k-a/2}.
+\]
+
+\ptitle{07 \quad / \quad PROOF OF THEOREM 1}{From a random fill to a single edge}
+Let failure mean that \(P(A\cup N_U)=1\) or that \(Z_A(N_U)\ge Z_A(0)\).
+The estimates give an explicit upper bound on its probability,
+\[
+ \err=17p^{-k}+\frac{16}{9t}
+   +6S\left(\frac{2w}{\sqrt p}\right)^k
+   +\frac{6w}{\sqrt p}+S\big(w(1-\rho)\big)^k,\qquad w=k-1.
+\]
+To see this, discard outcomes with \(R<p^k/2\) by page 6. For
+\(D_*=S(2w)^k M_k+wM_1\), Markov's inequality and the same page give
+\[
+ \Pr[D_*\ge p^k/2]\le 6S(2w/\sqrt p)^k+6w/\sqrt p .
+\]
+On every remaining background and coin outcome, Lemma 4 applies. Its bound is
+conditional on these choices, as the free cells have yet to be exposed. Finally add
+the \emph{unconditional} acceptance probability \(p^{-k}\) from page 5.
+The failure event ignores the auxiliary coins, so the estimate holds for the two
+matrix samples alone.
+
+\krsub{An exponential size threshold}
+If \(S\le8^k\), use \(w\le t/4\), \(t\ge8\), \(L\ge3\), \(\sqrt p>8t\sqrt L\) and
+\(1-\rho\le1/(10t)\). The last three terms of \(\err\) are bounded respectively by
+\[
+ 6(1/(2\sqrt L))^k\le1/2,\qquad 3/(16\sqrt L),\qquad (1/5)^k\le1/25 .
+\]
+Together with the first two terms this gives \(\err<9/10\). On success, insert the
+ones of \(N_U\) into \(A\) one by one. Every intermediate matrix rejects because
+the final one rejects. The strict decrease between endpoints witnesses at least
+one active entry of \(U\). Thus a set of \(4kp^2/t\) or more inactive entries is
+impossible at this size.
+
+\krsub{Polynomial size}
+If \(S\le p^d\), take \(k=2d+2\) for fixed \(d\) and sufficiently large \(t\).
+The third term is \(O_d(p^{-1})\). For the last term use
+\(1-\rho\le(t+k)\ln p/p=O(\ln p/\sqrt p)\), giving
+\(O_d((\ln p)^k/p)\). Hence \(\err=O_d(1/t)\), proving the second claim.
+For any fixed fraction \(\delta>0\) of inactive entries, the first claim with
+\(k=\lfloor\delta t/4\rfloor\) gives \(S>8^{\lfloor\delta t/4\rfloor}\) eventually.
+
+\krsub{One background for all circuits}
+In fact \(\Pr_A[H_A\text{ has a monotone circuit of size }\le S]\le\err\), where
+\(H_A(y)=P(A\cup y)\). On every good background and coin outcome, Lemma 4 would
+bound all rejections of any such circuit, since its NOT vector is empty. Thus the
+probability of an easy background, good counts and a rejection is at most the last
+term of \(\err\). The discarded counts and acceptances cost the other terms. This
+gives a common hard restriction without a union bound over circuits.
+
+\ptitle{08 \quad / \quad INDEPENDENT COPIES}{Many orders can share one sample}
+Suppose a substitution in \(Q\) gives an OR of \(K\) independent copies of
+\(H=\Poly_{q,u}\) with \(q,u,L\) satisfying the prime range of page 1.
+The original note [1, Sections 2, 3 and 6] proposes such a packing.
+The results here assume the substitution as a hypothesis.
+
+\krsub{A deterministic path in Lean}
+For any fresh block with all other blocks fixed to rejected inputs, the output is \(H\).
+Use the comparison at the NOT value of the current point with that block zero.
+If no rejecting choice decreases the value, this comparison computes \(H\) exactly.
+The monotone lower bound \texttt{poly\_exp\_sharp} rules this out for \(2S<8^u\).
+Set the fresh block to a rejecting choice with a strict decrease and repeat.
+Starting at all zeros works since \(H(0)=0\).
+
+Thus \texttt{fisch\_packed\_path} gives \(8^u\le 2S\) or a chain of \(K\) strict drops
+through rejected inputs, with \(K\le B\) at \(r=m-1\).
+The induction in \texttt{NotTrace.Packs.path} works for any such monotone-hard
+function vanishing at zero.
+
+\krsub{A probabilistic strengthening for review}
+Now assume \(S\le4^u\). Draw the \(K\) block matrices independently, each by the
+dense test with \(M=8u\). A step inserts one sampled matrix in place of its zero
+block. In any fixed order the probability of any failure is at most \(K2^{1-u}\)
+by page 3, conditional at each step on a successful past.
+
+More generally, divide the blocks into ordered batches of sizes \(b_i\le v\). Allow
+arbitrary permutations within each batch. Each edge of a batch cube has earlier
+batches filled, a subset of the current batch filled and all later batches zero.
+Call an edge bad if its start rejects and the step either accepts or fails to decrease
+\(Z\). Expose only its filled blocks. If the start rejects, the new block is fresh,
+so page 3 bounds the conditional probability by \(2^{1-u}\). Otherwise the bad event
+is empty. A union bound gives
+\[
+ \Pr[\text{some bad edge}]\le 2^{1-u}\sum_i b_i2^{b_i-1}\le K2^{v-u}.
+\]
+\boxnote{On success, the same sample works for all \(\prod_i b_i!\) orders.
+For \(u=64,\ K=2^{20},\ v=32\) the bound is \(1/4096\), conditional on such a
+packing. Incomparable vertices may share a value of \(Z\).}
+
+\ptitle{09 \quad / \quad LIMITS}{Two values can cover every entry}
+Theorem 1 forces many distinct entries to matter. It does not force the witnessing
+edges to lie on one chain. One weight threshold can have an edge in every direction.
+
+\krsub{A control example on the original padded function}
+Put \(B=2^{m-2}\), \(a=2B-3\) and \(T=\lceil(1-1/t)p^2\rceil\).
+Write \(x\) for the full input with matrix \(Y\). Consider the monotone integer
+\[
+ J(x)=\begin{cases}
+ \lceil|x|/2\rceil & |x|\le a,\\
+ B-1+\ind{|Y|\ge T} & |x|>a .
+ \end{cases}
+ \qquad Z(x)=2B-1-J(x).
+\]
+On \(Q\) this gives just \(B\) and \(B-1\). Every matrix entry \(e\) is active.
+Choose a row avoiding \(e\), leave it empty and put \(T-1\) ones elsewhere, avoiding
+\(e\). This is possible since \(p\ge t\) gives \(T\le p^2-p\). Adding \(e\)
+crosses the threshold while the empty row prevents acceptance.
+
+\krsub{Why this can be a NOT vector}
+For each bit of \(J\), most significant first, build its value by monotone gates from the inputs and the
+complements of earlier bits. On this domain, comparable augmented inputs have
+equal earlier bits of \(J\). Indeed, \(J\) increases weakly, while the complemented
+prefix increases weakly too. With that prefix fixed the next bit is nondecreasing.
+A monotone DNF extends this partial function to the full augmented cube. Negate
+the bit, then continue. Exactly \(m-1\) gates suffice to produce \(Z\).
+
+The output is also nondecreasing on comparable inputs of equal \(J\). Below the
+boundary, an equal level can only go from an odd weight to the next even weight
+or stay at the same weight. Across the boundary, equality requires the lower
+input to have weight \(a\), where the output is zero. Above it the output is \(P\).
+The same extension therefore realizes FischPoly. These DNFs can be very large.
+
+\krsub{What the random test sees}
+Any \(U\) of page 5 leaves the background below threshold. The expected number
+of holes after filling is at most \(p^2/(10t)\). Its variance is at most its mean,
+so by Chebyshev the chance of missing the threshold is \(O(t/p^2)\).
+Acceptance contributes at most \(p^{-k}\). Thus the control also passes the
+random change test on the original matrix with high probability. A size proof
+must exploit more than the set of active entries or this one distribution.
+
+\ptitle{10 \quad / \quad VERIFICATION}{Proof map and reproducible checks}
+\krsub{Formal results in the repository}
+\raggedright
+The Lean files below are in \texttt{learning-manufacture/lean/}. All cost bounds
+refer to the straight-line model defined there.
+
+\krbold{Monotone comparisons.} In \texttt{FischPoly.lean}, \texttt{NSeqZ.cut\_mono}
+constructs the comparison. The proof freezes the program and saves enough input
+wires to append the comparison in reverse order. The lexicographic property
+comes from \texttt{NSeqZ.lex}.
+
+\krbold{Full matrices.} The common threshold comes from \texttt{NSeqZ.poly\_cut}
+and its padded version \texttt{fisch\_distribution\_cut}. The explicit failure rate
+at \(8t\) follows in \texttt{NSeqZ.poly\_rare\_stalls}. The counting lemmas and the
+monotone size theorem come from \texttt{MonoPoly.lean}.
+
+\krbold{Restrictions and paths.} \texttt{NSeqZ.stalls\_of\_fibers} is the finite counting
+step on page 4, using \texttt{approx\_dichotomy} from \texttt{NegPoly.lean}.
+See \texttt{NSeqZ.active\_edge\_of\_hard} for a single rejecting edge under any
+monotone-hard projection. The separate result \texttt{fisch\_packed\_path} assumes a packing.
+Theorem 1, the thinning and moment estimates, the batch argument and the
+control example remain paper arguments.
+
+\krsub{Independent checks}
+Run \texttt{python3 check\_cuts.py} in this note's directory with Python 3.10 or
+later and assertions enabled. It uses only the standard library.
+
+\krbold{Comparisons.} Enumerate all 604,800 programs starting with three inputs,
+appending four gates and returning the last gate. Allow repeated operands and
+enumerate commutative pairs once. All 1,088,640 cut tables agree on all eight inputs,
+including 101,898 thresholds absent from their program's actual NOT values.
+
+\krbold{Restrictions.} On \(\F_5\) with \(t=3\), use a nine-cell background,
+\(\rho=2/3\) and \(\tau=1/5\). Average the coin moments over 512 backgrounds.
+Check all 137 fibers of sizes zero through two, comparing the two-entry fourth
+moments with 60,625 ordered tuples. This tests the counting identities outside
+the asymptotic range. A three-block example over \(\F_3\) counts the
+samples that work in every allowed order by grouping all \(512^3\) samples by acceptance and weight.
+
+\krsub{Related work in this directory}
+[1] \href{fischpoly.pdf}{\emph{FischPoly and the last negation}}, Sections 6–7, on packing and paths.
+See also \href{dependencies.pdf}{\emph{Which NOT gates must depend on each other?}} and
+\href{traces.pdf}{\emph{The half-cube threshold for NOT traces}} for wiring restrictions.
+\end{document}

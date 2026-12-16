@@ -1,0 +1,510 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={FischPoly and the last negation},pdfsubject={Nonuniform projections and changes in the NOT vector}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Proposed arguments for review}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 9}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.08}\raggedbottom
+\newcommand{\bodytype}{\fontsize{10.7pt}{13.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\newcommand{\urlrepo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/daedb94d99896520171e05044ac3cc001c13c19f/learning-manufacture/}
+\newcommand{\repofile}[2]{\href{\urlrepo#1}{\texttt{#2}}}
+\begin{document}
+\color{ink}\bodytype
+\kk{01 \quad / \quad QUESTION AND SCOPE}
+{\sffamily\bfseries\fontsize{25pt}{29pt}\selectfont FischPoly and the last negation\par}
+\vspace{3pt}
+{\sffamily\fontsize{12.4pt}{16pt}\selectfont\color{gray}Can parity still force a large circuit
+when the circuit has one extra NOT gate? We study what happens on inputs above the parity
+cutoff.\par}
+\krsub{The family in the Lean development}
+For a prime \(p\), Andreev's function \(H=\Poly_{p,t}\) accepts a Boolean matrix \(Y\) if some
+\(f\in\GF[X]\) of degree \(<t\) satisfies \(Y(x,f(x))=1\) for every \(x\in\GF\). All logarithms
+are base two. We take the parameters from \texttt{fisch\_poly\_exponential} [1],
+\[
+ t\ge 2,\quad L_t=\lfloor\log t\rfloor+1,\quad 64t^2 L_t<p\le128t^2L_t,\quad
+ m=\lfloor\log(p^2)\rfloor+2.
+\]
+Let \(n=2^m-1,\ B=2^{m-2}\) and \(a=2B-3\). Then \(B\le p^2<2B\). The \(n\) inputs \(x\) consist
+of \(Y\) and \(n-p^2\) padding bits. Writing \(w=|x|\) for their total Hamming weight, define
+\[
+ F(x)=\begin{cases}
+ [w\text{ is even}] & w\le a,\\
+ H(Y)& w>a.
+ \end{cases}
+\]
+On the subcube \(Q\) with all padding bits set to one we have \(w\ge n-p^2\ge 2B\), so
+\(F|_Q=H\). By \texttt{fisch\_poly\_sharp} [1], every circuit for \(F\) with at most \(m-2\) NOT
+gates has size at least \(8^t/2\). At \(m-1\) NOT gates, Kardeş's Theorem 6.3 [2] gives the
+implication from a superpolynomial size bound to \(\NP\not\subseteq\PP\).
+\krsub{Three claims for review}
+\boxnote{\krbold{A \quad A converse for this particular family.} On the explicit subsequence in
+Section 4, we propose
+\[
+ \NP\not\subseteq\PP
+ \ \Longleftrightarrow\
+ L(H)\text{ has no polynomial bound}
+ \ \Longleftrightarrow\
+ L_{\le m-1}(F)\text{ has no polynomial bound}.
+\]
+Here \(L\) is unrestricted circuit size and \(L_{\le r}\) allows at most \(r\) NOT gates.
+Sections 2--4 use nonuniform projections. Section 5 gives an explicit size bound for the
+simulation.}
+
+\krbold{B \quad Changes on a rejecting chain.} For any fixed polynomial size bound and all
+sufficiently large \(t\), a circuit for \(F\) within that bound using at most \(m-1\) NOT gates
+must change its vector of NOT outputs at least \(n^{3/4}/(\log n)^8\) times on one increasing
+chain in \(Q\) on which \(F=0\). Sections 6 and 7 give a finite inequality.
+
+\krbold{C \quad A single weight layer.} On the subsequence of A, the separation would also be
+equivalent to the absence of a polynomial size bound for monotone circuits required to compute
+\(H\) only on matrices with exactly \(\lceil p/4\rceil\) ones per row. Section 8 gives the
+reduction.
+\krsub{What remains open}
+A lack of a polynomial bound means that for each fixed exponent the size exceeds the
+corresponding power of \(n\) at infinitely many lengths. Parity still leaves \(B+1\) possible
+states on \(Q\), about \(n/4\). Claim B falls short of exhausting this budget. \textbf{The
+proposed arguments leave both the superpolynomial size bound at \(m-1\) NOT gates and the
+separation of P from NP open.} The new arguments are informal. Section 9 records finite checks.
+
+\ptitle{02 \quad / \quad FINITE FIELDS}{Irreducible factors with prescribed values}
+We will use several distinct irreducible polynomials in \(\GF[X]\) whose values we prescribe at
+the same set of points. Both lemmas below follow from the multiplicative character bound of Weil
+[4].
+\krsub{From square values to a polynomial square}
+For a multiplicative character \(\chi\) of order \(k>1\) on \(\F_q^\times\), put \(\chi(0)=0\).
+If a polynomial \(P\) has \(r\) distinct roots over the algebraic closure and is not a constant
+times a \(k\)-th power, then
+\[
+ \left|\sum_{x\in\F_q}\chi(P(x))\right|\le (r-1)\sqrt q.
+\]
+\krbold{Lemma 1.} Suppose \(t\ge2\), \(p\) is odd and \(p-(t-1)>(t-2)\sqrt p\). If \(\deg f<t\)
+and every value of \(f\) on \(\GF\) is a square, including zero, then \(f\) is a square in
+\(\GF[X]\).
+
+\krbold{Proof.} The zero polynomial is immediate. Otherwise the quadratic character sum is at
+least \(p-(t-1)\), since \(f\) has at most \(t-1\) roots. The bound forces \(f=cG^2\). A nonzero
+value shows that \(c\) is a square. The parameters in Section 1 satisfy the numerical
+hypothesis.
+\krsub{Counting factors when the number of prescriptions grows}
+\krbold{Lemma 2.} Let \(p\ge37,\ 1\le d\le p\), let \(\alpha_1,\ldots,\alpha_d\) be distinct
+elements of \(\GF\), and fix \(u_j\in\GF^\times\). Set \(D=2d+4\). At least \(p^{D-d}/(2D)\)
+monic irreducible polynomials \(R\) of degree \(D\) satisfy \(R(\alpha_j)=u_j\) for all \(j\).
+
+\krbold{Proof.} In \(E=\F_{p^D}\) with \(q=p^D\), count the \(\theta\) such that
+\(\mathrm{N}_{E/\GF}(\alpha_j-\theta)=u_j\) for every \(j\). The norm maps \(E^\times\) onto
+\(\GF^\times\). Composing a generator of the character group of \(\GF^\times\) with the norm
+gives a character \(\psi\) of order \(p-1\) on \(E^\times\).
+
+For \(\theta\) outside the \(d\) points, expand the product of the \(d\) indicators by character
+orthogonality. The trivial term contributes \((q-d)/(p-1)^d\). Up to a scalar of modulus one and
+the common normalization, every other term sums the expression
+\[
+ \psi\left(\prod_{j=1}^d(\alpha_j-\theta)^{e_j}\right),
+ \qquad 0\le e_j\le p-2,\qquad (e_1,\ldots,e_d)\ne0.
+\]
+At least one root has multiplicity nonzero modulo \(p-1\). The sum over \(E\) thus has modulus
+at most \((d-1)\sqrt q\). Excluding the \(d\) points adds at most \(d\). The total error after
+normalization obeys the same bound, since fewer than \((p-1)^d\) nontrivial terms occur.
+
+Every element of degree below \(D\) lies in a proper subfield, so their number is at most
+\(\sum_{i=1}^{D/2}p^i\le2\sqrt q\). The number of remaining elements is at least
+\[
+ \frac{q-d}{(p-1)^d}-(d+1)\sqrt q-d
+ \ \ge\ p^{D-d}-(d+1)p^{D/2}-2d
+ \ \ge\ \tfrac12 p^{D-d},
+\]
+using \(p^{D-d}=p^2p^{D/2}\) and \(d\le p\). For an element of degree \(D\), its monic minimal
+polynomial is \(\prod_{i=0}^{D-1}(X-\theta^{p^i})\). Its value at \(\alpha_j\) is the prescribed
+norm. Dividing by the \(D\) conjugates of each element proves the claim.
+
+\ptitle{03 \quad / \quad PROJECTION}{Encoding an assignment with two squares}
+Let \(b_1,\ldots,b_v\) be existential bits. Each of \(d-1\) Boolean tables is read at an integer
+linear form in these bits. An additive offset can be absorbed by shifting the table. The
+function of the table entries that we want to compute is
+\[
+ \exists b\in\{0,1\}^v\quad\bigwedge_{j=1}^{d-1} A_j[\lambda_j(b)],
+ \qquad \lambda_j(b)=\sum_{i=1}^{v}c_{ji}b_i,\qquad W_j=\sum_i|c_{ji}|.
+\]
+\boxnote{\krbold{Lemma 3.} The displayed function is a monotone projection of \(\Poly_{p,t}\)
+under the hypotheses of Lemmas 1 and 2, provided
+\[
+ v+1\le p,\qquad 2(v+1)D<t,\qquad 4W_j+2<p-1\quad\text{for all }j .
+\]
+Each matrix entry receives a constant or one of the table bits.}
+\krsub{Constructing the matrix}
+Choose an anchor \(\alpha_0\) and \(d-1\) read points \(\alpha_j\), all distinct. Fix a
+generator \(g\) of \(\GF^\times\). Set \(c_{j0}=W_j+1\). By Lemma 2 choose \(v+1\) pairwise
+distinct monic irreducibles \(R_0,\ldots,R_v\) of degree \(D\) with
+\[
+ R_i(\alpha_0)=1,\qquad R_i(\alpha_j)=g^{c_{ji}}\quad (j\ge1).
+\]
+There are more than \(p\) choices per factor even if some prescriptions coincide. Put
+\(P=\prod_{i=0}^vR_i\). At every row \(x\), allow only columns \(y\) such that \(y\) and
+\(y+P(x)\) are squares. At \(\alpha_0\) require \(y=0\). At \(\alpha_j\), let \(a_-\) and
+\(a_+\) be the sums of the negative and positive coefficients of \(\lambda_j\). For each
+\(\lambda\in[a_-,a_+]\) with \(A_j[\lambda]=1\), keep the column given below. Exclude all other
+columns at this point.
+\[
+ y_j(\lambda)=\frac14\left(g^{c_{j0}+\lambda}-g^{\sum_{i=1}^v c_{ji}-\lambda}\right)^2 .
+\]
+\krbold{Why the columns are distinct.} Write \(u,z\) for the two powers of \(g\). Then
+\(uz=P(\alpha_j)\) and \(y_j+P(\alpha_j)=(u+z)^2/4\). The sum \(4y_j+2P(\alpha_j)\) and product
+\(P(\alpha_j)^2\) recover the unordered pair \(\{u^2,z^2\}\). The exponents lie respectively in
+\([c_{j0}+a_-,c_{j0}+a_+]\) and \([a_-,a_+]\). The first interval lies strictly above the
+second. Together they span \(2W_j+1<(p-1)/2\), so squaring a power of \(g\) still identifies the
+exponent in that range. The larger exponent gives \(\lambda\).
+\krsub{Completeness and soundness}
+Given an assignment, put \(U=R_0\prod_{i:b_i=1}R_i\) and \(V=\prod_{i:b_i=0}R_i\), with \(1\le
+i\le v\) in both products. Then \(f=(U-V)^2/4\) has degree \(<t\), and \(f+P=(U+V)^2/4\). The
+anchor gives zero and each read gives the desired table column.
+
+Conversely, an accepted \(f\) and \(f+P\) both have degree \(<t\). Lemma 1 gives \(f=A^2\) and
+\(f+P=C^2\). Thus \((C+A)(C-A)=P\). Unique factorization places each \(R_i\) in exactly one
+factor. Order them so that the first contains \(R_0\). The scalar multipliers are inverses and
+must be equal since \(A(\alpha_0)=0\) and all \(R_i(\alpha_0)=1\). Both are \(1\) or both are
+\(-1\). Squaring removes the common sign. The partition gives the bits, and injectivity enforces
+all the table reads.
+
+\boxnote{\krbold{Example.} For \(p=37,\ g=2,\ (c_{j0},c_{j1},c_{j2})=(4,1,2)\), the indices
+\(b_1+2b_2=0,1,2,3\) give columns \(16,11,36,27\), respectively. Keeping only \(11\) and \(36\)
+enforces \(b_1\ne b_2\).}
+
+\ptitle{04 \quad / \quad NONUNIFORM CIRCUITS}{A converse for the repository's family}
+Section 4 of \texttt{FischGap.md} leaves the converse open for its specific choice of POLY.
+Lemma 3 would suffice in the nonuniform circuit setting. The key is that the factors may depend
+on the input length and the verifier, but have to work for \emph{every input} of that length.
+\krsub{Specifying one function per length}
+Take \(t=2^h\) with \(h\ge1\) and the least prime in the interval of Section 1. Bertrand's
+postulate ensures existence. On doubling \(t\), the new prime exceeds twice the previous one, so
+\(m\) and \(n\) increase strictly. At all other lengths define \(F_n=0\). This picks an explicit
+subfamily of the parameterized theorem.
+
+The ratio of successive lengths is bounded by an absolute constant, using both endpoints of the
+prime interval. To recover the parameters, enumerate the powers of two and use trial division
+until the length reaches or passes the requested one. This takes polynomial time in the input
+length. Weight and parity are easy to compute. In the upper region we can check the \(t\)
+coefficients of a proposed polynomial at all \(p\) points in polynomial time. Thus the resulting
+language is in \(\NP\).
+\krsub{Encoding a verifier}
+Let \(A\in\NP\). At length \(N\) write its verifier as a polynomial-size circuit of fan-in at
+most two on input \(x\) and a witness. Use one existential bit per wire, including inputs and
+constants. Encode the computation by the following local tables.
+
+\krbold{Gates.} A three-bit table enforces the input-output relation for a binary gate, using
+the index \(b_i+2b_j+4b_k\). Use smaller tables for unary gates and constants.
+
+\krbold{Boundary conditions.} Require the output to equal one. Give the bit representing the
+\(i\)-th input a unary table with entries \((\neg x_i,x_i)\) in index order \(0,1\). Leave the
+witness bits free.
+
+Each form has \(W_j\le7\). The number \(v\) of bits and the number \(d-1\) of reads are
+polynomial in \(N\). Choose the least power of two \(t>2(v+1)(2d+4)\). Then \(n=O(t^4\log^2t)\)
+is polynomial in \(N\) and all conditions of Lemma 3 hold. The projection from tables uses no
+negations. Composing with the verifier's input tables makes each matrix entry a constant or a
+literal of \(x\). Setting every padding bit to one gives the same reduction to \(F\).
+
+\boxnote{\krbold{Consequence.} A polynomial bound on \(L(H)\) along this subsequence would put
+every \(A\in\NP\) in \(\PP\). Conversely, \(\NP\subseteq\PP\) gives polynomial circuits for
+\(F\) and therefore for \(H=F|_Q\). Section 5 completes claim A.}
+
+\krsub{Uniformity of the construction}
+Interpolate the desired values with a polynomial of degree \(<d\). Add the product of the
+\(X-\alpha_j\) over all \(d\) points times a uniformly random monic polynomial of degree
+\(D-d\). Test irreducibility and exclude factors already chosen. Among \(p^{D-d}\) candidates,
+Lemma 2 leaves a fraction at least \(1/(4D)\) after the exclusions, since \(v+1\le p\) and
+\(p^{D-d}\ge4Dp\).
+
+This yields a Las Vegas construction in expected polynomial time for the parameter choices
+above. Existence alone suffices for the circuit implication. A deterministic polynomial-time
+many-one reduction for Andreev's problem [3] would require a further argument.
+
+\ptitle{05 \quad / \quad CIRCUIT SIMULATION}{What one more NOT gate buys}
+The repository's Proposition C [1] applies since \(F(1^n)=1\). Here is a specialized simulation
+with explicit overhead. For any monotone \(H\) on the matrix entries and the cutoff from Section
+1,
+\[
+ \boxed{\quad L(H)\ \le\ L_{\le m-1}(F)\ \le\ O\bigl(nL(H)+n^4\bigr).\quad}
+\]
+As in the Lean programs, count inputs and constants as gates. The lower bound follows by
+restricting to \(Q\). For the upper bound regard \(H\) as a function of all \(n\) inputs that
+ignores the padding.
+\krsub{A rank determined by weight}
+Let \(r=m-1\), so \(2^r=2B\). The nondecreasing rank
+\[
+ R(w)=\begin{cases}\lceil w/2\rceil &w\le a,\\ \lfloor w/2\rfloor&w>a\end{cases}
+ \quad\text{satisfies}\quad 0\le R\le 2B-1 .
+\]
+At and below the cutoff, \(w\ge2R\) recognizes even weights. Above it, \(w\) equals \(2R\) or
+\(2R+1\). At the boundary, weights \(a,a+1,a+2\) share rank \(B-1\). The first has output zero.
+
+The tests \([R\ge i]\) are monotone weight thresholds. Compute the bits \(R_j\) from most to
+least significant, numbering from bit zero at the low end. For each possible value \(u\) of the
+prefix above bit \(j\), form
+\[
+ [R\ge(2u+1)2^j]\ \wedge\
+ \bigwedge_{\substack{k>j\\\text{bit }k-j-1\text{ of }u=0}}\neg R_k .
+\]
+The OR over \(u\) equals \(R_j\). Too large a guess fails the threshold. Too small a guess fails
+the conjunction at the first differing bit. One NOT per bit yields \(\neg R_j\). Monotone
+comparisons of \(2^r-1-R\) with constants now give all tests \([R\le i]\).
+\krsub{Sharing one copy per coordinate across all upper layers}
+For \(|S|\le2\) and \(\delta=0,1\), form without further negations
+\[
+ T_\delta(S)=[|x_{\setminus S}|\ge 2R+\delta]
+ =\bigvee_{i=0}^{2B-1} \bigl([R\le i]\wedge[|x_{\setminus S}|\ge2i+\delta]\bigr).
+\]
+Let \(C^+(x,z)\) be the monotone dual-rail simulation of a circuit for \(H\), correct when
+\(z_i=\neg x_i\). Computing a value and its complement in parallel by De Morgan's laws costs
+\(O(L(H)+n)\). For each \(i\), evaluate \(C^+\) with \(x_i=0,\ z_i=1\) and \(z_j=T_0(\{i,j\})\)
+for \(j\ne i\). Call this \(E_i\). If \(|x_{\setminus i}|=2R\), these complements are exact. Put
+\[
+ Z_i=T_1(\{i\})\vee(T_0(\{i\})\wedge E_i).
+\]
+On the upper layers, if \(H(x)=1\) and \(x_i=0\), either \(T_1=1\) or \(E_i=1\) at equality, so
+\(Z_i=1\). If \(H(x)=0\) and \(x_i=1\), the remaining weight is at most \(2R\), and at equality
+\(E_i=0\) by monotonicity of \(H\). Thus \(Z\ge\neg x\) on positives and \(Z\le\neg x\) on
+negatives. Monotonicity in \(Z\) gives \(C^+(x,Z)=H(x)\) above the cutoff. The final output is
+\[
+ T_0(\varnothing)\wedge\bigl([R\le B-2]\vee C^+(x,Z)\bigr).
+\]
+Dynamic programming shares all weight thresholds in \(O(n^2)\) gates per set \(S\). There are
+\(O(n^2)\) such sets and \(n+1\) dual-rail copies, giving the stated bound.
+
+\ptitle{06 \quad / \quad INDEPENDENT COPIES}{Packing smaller problems into one matrix}
+The signed coefficients in Lemma 3 let us project an OR of \(K\) copies of \(\Poly_{q,u}\) on
+disjoint inputs into \(H\). A witness selects one copy and a polynomial for it. The table
+indices let us reuse the same coefficient bits regardless of which copy the witness selects.
+\krsub{Parameters of the projection}
+Take a prime \(q\), \(u\ge2\), \(e=\lceil\log q\rceil\), \(J=2^b\) and \(M=2^c\). Each copy has
+a group \(j\in\{0,\ldots,J-1\}\) and an address \(l\in\{0,\ldots,M-1\}\). Denote its matrix by
+\(Y_{j,l}\). The witness has bits for the chosen group \(j_*\), the address \(l_*\), and \(ue\)
+bits \(z_{ik}\) for the coefficients modulo \(q\). Set
+\[
+ v=b+c+ue,\qquad d=1+Jq,\qquad T=1+ue(q-1).
+\]
+For \(x\in\F_q\), define the integer
+\[
+ E_x=\sum_{i=0}^{u-1}\sum_{k=0}^{e-1} (2^k x^i\bmod q)\,z_{ik}.
+\]
+It lies in \([0,T-1]\) and its residue is the value of the encoded polynomial at \(x\). Every
+polynomial of degree \(<u\) has at least one representation. Duplicate representations are
+harmless.
+\krsub{One read for each pair \((j,x)\)}
+The row for \((j,x)\) uses the integer index
+\[
+ I_{j,x}=l_*+M\bigl(E_x+T\,\mathrm{dist}_{\rm Ham}(j_*,j)\bigr).
+\]
+For fixed \(j\), the distance is a sum of bits and complemented bits. After shifting out the
+constant, the absolute coefficients sum to at most
+\((M-1)+M(T-1)+MTb=M(b+1)T-1\).
+The table returns one for \(I_{j,x}\ge MT\). Otherwise it returns
+\[
+ Y_{j,\ I_{j,x}\bmod M}\bigl(x,\ \lfloor I_{j,x}/M\rfloor\bmod q\bigr).
+\]
+Only group \(j_*\) imposes checks, all at the same address \(l_*\). Quantifying the witness
+therefore gives \(\bigvee_{j,l}\Poly_{q,u}(Y_{j,l})\). Lemma 3 realizes this function as a
+monotone projection of \(H\).
+\krsub{How many copies fit?}
+Take \(L=\lceil\log p\rceil,\ \ell=\lfloor\log L\rfloor+1,\ u=L\ell\), and a prime \(64u^2
+L_u<q\le128u^2 L_u\) with \(L_u=\lfloor\log u\rfloor+1\). Write \(\lfloor x\rfloor_2\) for the
+largest power of two at most \(x\). Let \(V=ue+2L\). For all sufficiently large \(t\), put
+\[
+ J=\left\lfloor\frac{t}{32(V+1)q}\right\rfloor_2,\qquad
+ M=\left\lfloor\frac{p}{8(L+1)T}\right\rfloor_2 .
+\]
+Both quotients tend to infinity. Then \(b,c\le L\), \(v\le V\), \(d\le p\), \(v+1\le p\) and
+\(2(v+1)(2d+4)\le t/8+12(V+1)<t\). Also \(4W_j+2\le4M(L+1)T-2<p-1\).
+Since \(q=O(L^2\ell^3),\ V=O(L\ell^2)\) and \(T=O(L^3\ell^5)\), rounding down costs at most a
+factor of four in the product and
+\[
+ K=JM=\Omega\left(\frac{pt}{L^7\ell^{10}}\right)
+ =\Omega\left(\frac{n^{3/4}}{L^{15/2}\ell^{10}}\right).
+\]
+Here \(p=\Theta(\sqrt n)\), \(t=\Theta(\sqrt{p/L})\) and \(\ell^{10}=o(\sqrt L)\). Thus \(K\ge
+n^{3/4}/(\log n)^8\) eventually. For finite parameters the relevant quantity is \(JM\).
+
+\ptitle{07 \quad / \quad A RESTRICTED LOWER BOUND}{Forcing drops while the output stays zero}
+Let \(C\) have size \(s\) and \(r\) NOT gates. Write \(z(x)\) for their outputs in topological
+order, earliest first. If \(x\le y\), the first NOT gate to differ has a nondecreasing input
+between these points, since all earlier NOT outputs agree. Hence \(z(x)\ge_{\rm lex}z(y)\). If
+the vectors agree, the circuit's output cannot decrease between the two points [1, 2].
+\krsub{Comparing with a fixed starting state}
+Fix \(x_0\) and \(z^*=z(x_0)\). Replace each NOT gate by the constant \(z_i^*\). Write \(C^*\)
+for the resulting output and \(a_i^*\) for the wire that fed gate \(i\), evaluated after these
+replacements. The monotone circuit
+\[
+ G(x)=C^*(x)\ \vee\ \bigvee_{i:\ z_i^*=1} a_i^*(x)
+\]
+has size at most \(s+r\). For every \(x\ge x_0\) it computes exactly
+\[
+ [z(x)<_{\rm lex}z^*]\ \vee\ C(x).
+\]
+If the vector is unchanged, every added term vanishes. Otherwise the first disagreement changes
+\(z_i^*=1\) to zero. Since all preceding replacements still agree with the actual outputs,
+\(a_i^*(x)=1\).
+\krsub{One strict drop per copy}
+Apply the projection of Section 6 inside \(Q\). It replaces inputs by variables or constants and
+costs no extra gates. We get a circuit for the OR of \(K\) copies of \(h=\Poly_{q,u}\), with
+\(h(0)=0\). Suppose
+\[
+ s+r<8^u/2.
+\]
+Start with all blocks zero. At each step keep the blocks already treated at their rejecting
+inputs, vary one unused block and keep later blocks zero. The restricted output equals \(h\).
+Take the current point as \(x_0\). All variations of the fresh block lie above it, so \(G\)
+accepts every positive of \(h\). Rejecting all negatives as well would contradict
+\texttt{poly\_exp\_sharp} [1]. Thus some negative is accepted by \(G\), forcing a strict drop in
+\(z\). Fix the block to this input and repeat.
+
+The projection preserves the coordinatewise order. The strict drops ensure that the lifted
+points in \(Q\) are distinct. This tracks the NOT vector in a disjunction of independent copies,
+related to the gate-count argument in [5].
+
+\boxnote{\krbold{Finite conclusion.} Either \(s+r\ge 8^u/2\) or there is a chain of \(K+1\)
+rejected inputs in \(Q\) with strictly decreasing NOT vectors. At least
+\(\lceil\log(K+1)\rceil\) NOT gates must vary along such a chain. Since \(u=L\ell\), the size
+threshold eventually exceeds every polynomial in \(n\).}
+\krsub{Where the argument stops}
+Extend the chain down to \(0^n\) one weight at a time. Before the chain begins, parity has
+already forced \(B-1\) drops at even-to-odd steps through weight \(a=2B-3\). Thus \(2^r\ge B+K\)
+below the size threshold. For \(r=m-1\), we have \(2^r=2B\). A contradiction would require
+\(K>B\).
+
+Yet on \(Q\) a projection by variables and constants to \(K\) disjoint copies with at least two
+essential bits each requires \(2K\le p^2<2B\). Each essential bit must occupy a matrix entry.
+One drop per disjoint copy cannot exhaust this budget.
+
+\ptitle{08 \quad / \quad A SINGLE WEIGHT LAYER}{The same number of ones in every row}
+Let \(k=\lceil p/4\rceil\) and let \(\mathcal R\) be the set of matrices with exactly \(k\) ones
+per row. Write \(S_{\mathcal R}(H)\) for the minimum size of a monotone circuit correct on
+\(\mathcal R\), with arbitrary behavior elsewhere. On the subsequence of Section 4, we propose
+\[
+ \boxed{\quad \NP\not\subseteq\PP
+ \quad\Longleftrightarrow\quad S_{\mathcal R}(H)\text{ has no polynomial bound}.\quad}
+\]
+To see why this restriction could suffice, modify the verifier matrices from Section 4 so that
+they lie in \(\mathcal R\) without changing the existence of an admissible polynomial.
+\krsub{How many symbols pass both tests?}
+The product \(P\) in Section 3 is square-free, has degree \(<t/2\), and has no root in \(\GF\)
+because all its irreducible factors have degree \(D>1\). Let \(\chi\) be the quadratic character
+and \(c=P(x)\ne0\). The number of \(y\) such that \(y\) and \(y+c\) are both squares is
+\[
+ N(c)=\frac{p+1+\chi(c)+\chi(-c)}4 .
+\]
+Indeed, the indicator of squares is \((1+\chi(y)+[y=0])/2\) and \(\sum_y\chi(y(y+c))=-1\). For
+the second identity, \(y\mapsto y/(y+c)\) maps the field minus \(-c\) bijectively to the field
+minus 1. On this domain \(y(y+c)=(y+c)^2\cdot y/(y+c)\), so the characters agree.
+\krsub{Adding entries without introducing new witnesses}
+For \(p\equiv3\bmod4\), \(N(c)=k\). For \(p\equiv1\bmod4\), we have \(N(c)=k\) for square \(c\)
+and \(k-1\) otherwise. Applying Weil's bound to \(P\) gives at most \((p+(\deg P-1)\sqrt
+p)/2<17p/32\) deficient rows.
+
+On ordinary deficient rows alternate between two choices. On one row add a nonsquare \(y\) with
+\(y+c\) square. On the next add a square \(y\) with \(y+c\) nonsquare. Both choices exist
+because either test alone admits \((p+1)/2\) symbols. On the \(d\) special rows, keep the
+allowed codes and fill to \(k\) with symbols failing at least one test. Each verifier row has at
+most eight codes, and the complement of the set passing both tests has at least \(p-k\)
+elements. On each row encoding an input bit, exactly one of two codes is present. The filler
+symbols can therefore be fixed independently of that input bit.
+
+For each test separately, at most \(d+\lceil17p/64\rceil<p/3\) rows allow failure, by
+\(2(v+1)(2d+4)<t\) and \(p>64t^2L_t\). For either nonzero polynomial \(f\) or \(f+P\), the
+character sum is then at least \(p-2p/3-(t-1)>(t-2)\sqrt p\). The proof of Lemma 1 still forces
+both polynomials to be squares. No added symbol can occur on a witness. Every original witness
+survives. The literal projection of Section 4 thus has the promised row weights.
+\krsub{Returning to monotone circuits}
+If \(\NP\subseteq\PP\), \(H\) has polynomial-size circuits. On \(\mathcal R\), the complement of
+an entry equals the threshold at \(k\) of the other entries in its row. The dual-rail simulation
+of Section 5 gives a polynomial-size monotone circuit on this promise. Conversely, composing any
+such circuit with the reduction above decides the original language with polynomial-size general
+circuits.
+
+All matrices in \(\mathcal R\) have weight \(pk\), so distinct matrices are pairwise
+incomparable. The repository's monotone lower bound on the full cube does not automatically
+transfer to this promise.
+
+\ptitle{09 \quad / \quad CHECKS AND SOURCES}{Reproducing the finite checks}
+Run \texttt{python3 check\_fischpoly.py} with Python 3.10 or later and assertions enabled. The
+script uses the standard library and fixed random seeds. It checks finite instances of the
+arguments. The asymptotic claims require independent review.
+\krsub{Searching for unintended polynomials}
+Over \(\F_{37}\), take \(t=7,\ g=2\), points 0 and 1, and linear factors \(R_i=1+(g^{c_i}-1)X\)
+for \(c_i=4,1,2\). These factors take value one at zero. This toy instance satisfies Lemma 1
+outside the asymptotic range of Section 1. It does not need Lemma 2.
+
+With \(P=R_0R_1R_2\), impose \(f(0)=0\) and both square tests everywhere. The seven rows
+\(0,1,2,4,7,10,11\) leave \(531\,441\) interpolations to check. Every admissible polynomial of
+degree \(<7\) occurs exactly once. Filtering on the other rows leaves four. Their values at 1
+are \(16,36,11,27\) in bit tuple order \((0,0),(0,1),(1,0),(1,1)\). Each of the sixteen
+subtables selects exactly its intended candidates.
+\krsub{Projections and circuits}
+\krbold{OR projection.} For \(q=3,\ u=2,\ J=M=2,\ D=18,\ t=253\), the script finds
+\(p=32\,772\,629\) in the repository's interval and \(m=51\). It checks seven factors for
+irreducibility and both polynomial identities for all 64 assignments. The resulting 36 distinct
+monomials agree with those of the OR of four copies of \(\Poly_{3,2}\). The test compares
+monomial families without materializing the large matrix. The small inner pair \((3,2)\) tests
+only the projection.
+
+\krbold{Regular rows.} For \(t=31\) and \(p=307\,529\) and \(307\,523\), the script checks a
+two-input XOR reduction. It finds degree-five factors directly and checks all \(p\) rows in
+compact form. The respective row weights are \(76\,883\) and \(76\,881\). At most \(76\,772\)
+and 4 rows respectively permit a failure of each square test.
+
+\krbold{Circuit simulation.} For all 168 monotone four-bit functions, implemented by full DNF
+with negative literals, the script tests Section 5 on all \(2^7\) and \(2^{15}\) inputs. All
+\(5\,526\,528\) evaluations agree. The comparison identity in Section 7 also passes on
+\(746\,496\) pairs \(x_0\le x\) across \(1\,024\) six-input circuits. Two arithmetic checks
+exercise the parameter inequalities from Section 6.
+\krsub{References and proof status}
+{\fontsize{9.7pt}{12.3pt}\selectfont\raggedright
+[1] \krbold{HevisNico, Kernel-R-Unforgeable-Learning}, revision \texttt{daedb94d}.
+\repofile{lean/notes/FischGap.md}{FischGap.md}, \repofile{lean/FischPoly.lean}{FischPoly.lean},
+\repofile{lean/MonoPoly.lean}{MonoPoly.lean},
+\repofile{last-gate/README.md}{last-gate/README.md} (Section 2, Proposition C) and
+\repofile{last-gate/TOPDOWN.md}{TOPDOWN.md} (Sections 1--2). The new arguments have no Lean
+formalization. The existing Lean files were read without rebuilding them.
+
+[2] \krbold{Gülce Kardeş}, \href{https://arxiv.org/pdf/2612.00464}{\emph{Nearly Optimal Negation
+Bounds for Monotone Boolean Functions}}, 2026, Lemmas 5.1 and 6.2, Theorem 6.3 and Corollary
+6.4. The corollary quantifies over families.
+
+[3] \krbold{Aditya Potukuchi}, \href{https://arxiv.org/pdf/1907.07969}{\emph{On the
+\(\mathrm{AC}^0[\oplus]\) complexity of Andreev's Problem}}, 2019, Section 1. The decision
+problem allows arbitrary lists.
+
+[4] \krbold{László Babai, Anna Gál and Avi Wigderson},
+\href{https://people.cs.uchicago.edu/~laci/papers/span1.pdf}{\emph{Superpolynomial Lower Bounds
+for Monotone Span Programs}}, Theorem 3.7, Weil's multiplicative character bound.
+
+[5] \krbold{Darío Gabriel Cruz}, \href{https://eccc.weizmann.ac.il/report/2026/361/}{\emph{A
+single-output reduction for circuits with few negations}}, ECCC TR26-361, 2026. Section 7 above
+gives the argument used here in full.\par}
+\end{document}
