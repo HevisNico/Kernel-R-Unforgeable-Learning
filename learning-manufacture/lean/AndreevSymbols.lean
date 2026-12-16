@@ -106,8 +106,9 @@ theorem hyperbola_count (h₂ : (2 : K) ≠ 0) {c : K} (hc : c ≠ 0) :
       _ = (2 * a + u) * u := by ring
       _ = c := by rw [he, sub_add_cancel, div_mul_cancel₀ _ hn]
 
-theorem simultaneous_count (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) {c : K} (hc : c ≠ 0) :
-    4 * (simultaneous c).card = Fintype.card K - 1 + (if Sq c then 4 else 0) := by
+theorem simultaneous_raw (h₂ : (2 : K) ≠ 0) {c : K} (hc : c ≠ 0) :
+    4 * (simultaneous c).card = Fintype.card K - 1 +
+      (if Sq c then 2 else 0) + (if Sq (-c) then 2 else 0) := by
   have maps : Set.MapsTo (fun z : K × K => z.1 ^ 2) ↑(hyperbola c) ↑(simultaneous c) := by
     intro z hz
     have e : z.2 ^ 2 - z.1 ^ 2 = c := (mem_filter.mp hz).2
@@ -132,12 +133,25 @@ theorem simultaneous_count (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) {c : K} (hc
     · simp [hn, hc]
     · simp [hz, hn]
   have zero : (0 : K) ∈ simultaneous c ↔ Sq c := by simp [Both, sq_zero]
-  have neg : -c ∈ simultaneous c ↔ Sq c := by
-    simp only [mem_simultaneous, Both, neg_add_cancel, sq_zero, and_true]
-    exact ⟨fun h => by simpa using sq_neg hm h, sq_neg hm⟩
+  have neg : -c ∈ simultaneous c ↔ Sq (-c) := by simp [Both, sq_zero]
   have e := sum_const_nat fiber
   rw [sum_add_distrib, sum_add_distrib, ← card_eq_sum_card_fiberwise maps,
     hyperbola_count h₂ hc, sum_ite_eq', sum_ite_eq'] at e
-  by_cases h : Sq c <;> simp only [zero, neg, h, ↓reduceIte] at e ⊢ <;> omega
+  simpa only [zero, neg, mul_comm 4] using e.symm
+
+theorem minus_one_square (h₂ : (2 : K) ≠ 0) (hp : Fintype.card K % 4 = 1) :
+    Sq (-1 : K) := by
+  have h := simultaneous_raw h₂ (one_ne_zero : (1 : K) ≠ 0)
+  have ho : Sq (1 : K) := ⟨1, by simp⟩
+  by_contra hn
+  rw [ite_eq_left ho, ite_eq_right hn] at h
+  omega
+
+theorem simultaneous_count (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) {c : K} (hc : c ≠ 0) :
+    4 * (simultaneous c).card = Fintype.card K - 1 + (if Sq c then 4 else 0) := by
+  have hn : Sq (-c) ↔ Sq c := ⟨fun h => by simpa using sq_neg hm h, sq_neg hm⟩
+  rw [simultaneous_raw h₂ hc]
+  simp only [hn]
+  split <;> omega
 
 end Andreev
