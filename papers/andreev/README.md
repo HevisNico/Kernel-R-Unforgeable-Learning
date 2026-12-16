@@ -31,7 +31,7 @@ The [earlier orbit construction](../../learning-manufacture/last-gate/research-n
 
 ## Lean proofs
 
-[PR #107][pr107] formalizes both restrictions in the paper. [`AndreevMain.lean`][main] gives the following entry points in the `Andreev` namespace.
+The Lean proofs for both restrictions are on `main` ([PR #107][pr107]). [`AndreevMain.lean`][main] gives the following entry points in the `Andreev` namespace.
 
 | Paper | Decision | Counting | Reduction with a witness bijection |
 | --- | --- | --- | --- |
@@ -45,12 +45,12 @@ The [circuit reductions][circuit] include the field-size bounds. Lean proves the
 [Build and axiom audit][audit] · [Reproduce the build](../../RESEARCH.md#reproduce-a-build)
 
 [pr107]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/107
-[main]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMain.lean#L169-L196
-[machine]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachine.lean
-[classes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachineClasses.lean
-[problem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachineProblem.lean
-[circuit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMain.lean#L139-L155
-[audit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49848709935
+[main]: ../../learning-manufacture/lean/AndreevMain.lean#L168-L195
+[machine]: ../../learning-manufacture/lean/AndreevMachine.lean
+[classes]: ../../learning-manufacture/lean/AndreevMachineClasses.lean
+[problem]: ../../learning-manufacture/lean/AndreevMachineProblem.lean
+[circuit]: ../../learning-manufacture/lean/AndreevMain.lean#L143-L153
+[audit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880165779
 
 ## Reproduce Section 11
 
