@@ -14,9 +14,11 @@ Headline statements of consensus.tex with every interface of the shared model di
 
 * **Theorem 2** (th:upper, recovery at `2t + O_τ(√t)`): `recovery_theorem`, unconditional.
 * **Theorem 1** (th:local, cubic projections) for balanced tables: `cubic_projections_theorem`
-  (eq:multi), (eq:fiber), with `err → 0` (`err_tendsto`); (eq:trace): `trace_theorem`.
-  Consequences: the cubic word is a valid answer of consensus avoidance
-  (`cubic_word_avoids`), Shamir sharing with leaked share bits (`shamir_theorem`).
+  (eq:multi), (eq:fiber), with `err → 0` (`err_tendsto`) and satisfiable hypotheses
+  (`cubic_hypotheses_satisfiable`); (eq:trace): `trace_theorem`.
+  Consequences: at most one word fails (`consensus_at_most_one_fails`), the cubic word is a
+  valid answer of consensus avoidance (`cubic_word_avoids`), Shamir sharing with leaked share
+  bits (`shamir_theorem`).
 * **Theorem 3** (th:reduce): the easy direction (`reduce_easy_direction`) and the converse
   chain of §§15–22 (`valid_answers_prevent_recovery`, `adaptive_reduction_separates`), with
   the facts the paper states without proof or delegates to the construction as named
@@ -76,6 +78,29 @@ theorem cubic_projections_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 
           K * 2 ^ j * Vector.err τ d (2 ^ n)) :=
   Vector.cubic_projections Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
 
+/-- The hypotheses of Theorem 1 on the system are satisfiable for every `n ≥ 1`, every width
+`t` and every number `b` of reads (in particular `b = 2t`): one seed block per read,
+`M_j u = u_j`, and the first index bit as the (balanced) table of every read. -/
+theorem cubic_hypotheses_satisfiable {n : ℕ} (hn : 1 ≤ n) (t b : ℕ) :
+    ∃ S : System (Fin b) (Fin n → F) (Fin b → Fin n → F),
+      (∀ i, Balanced (S.table i)) ∧ RankPromise S.shift t := by
+  refine ⟨⟨fun _ y => y ⟨0, hn⟩, fun j => LinearMap.proj j⟩, fun i => ?_, fun s _ w => ?_⟩
+  · unfold Balanced
+    set f : (Fin n → F) → ℝ := fun y => sign (y ⟨0, hn⟩) with hf
+    set δ : Fin n → F := Pi.single (⟨0, hn⟩ : Fin n) (1 : F) with hδ
+    have h1 : 𝔼 y, f (y + δ) = 𝔼 y, f y :=
+      Fintype.expect_equiv (Equiv.addRight δ) _ _ (fun _ => rfl)
+    have h2 : ∀ y, f (y + δ) = -f y := by
+      intro y
+      simp only [hf, hδ, Pi.add_apply, Pi.single_eq_same, sign_add, Vector.sign_one]
+      ring
+    simp only [h2, Finset.expect_neg_distrib] at h1
+    show 𝔼 y, f y = 0
+    linarith
+  · refine ⟨fun j : Fin b => if h : j ∈ s then w ⟨j, h⟩ else 0, ?_⟩
+    funext j
+    simp [j.2]
+
 /-- The error term of Theorem 1 tends to zero when `τ(d + 1/2) < 1`. -/
 theorem err_tendsto {τ : ℝ} {d : ℕ} (hτd : τ * (d + 1 / 2) < 1) :
     Filter.Tendsto (fun n : ℕ => Vector.err τ d (2 ^ n)) Filter.atTop (nhds 0) := by
@@ -116,6 +141,14 @@ theorem cubic_word_avoids {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
       (b : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
       C.Avoids r fun x => Algebra.trace F E (e x ^ 7) :=
   Vector.cubic_avoids Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ hτd
+
+/-- **At most one word fails** (§task): with `2^r` seeds, `r ≥ 2`, two words that are not valid
+answers coincide. -/
+theorem consensus_at_most_one_fails {X U : Type} [AddCommGroup X] [Module F X] [AddCommGroup U]
+    [Module F U] [Fintype X] [Fintype U] {L b : ℕ} (C : Consensus X U L b) {r : ℕ}
+    (hU : Fintype.card U = 2 ^ r) (hr : 2 ≤ r) {y y' : X → F} (hy : ¬ C.Avoids r y)
+    (hy' : ¬ C.Avoids r y') : y = y' :=
+  Vector.Consensus'.at_most_one_fails C hU hr hy hy'
 
 /-- **Shamir sharing with leaked share bits** (§vector), for one balanced Boolean function per
 share: the message `a = A((x')^7)` is uniform and the output laws of any two messages are
