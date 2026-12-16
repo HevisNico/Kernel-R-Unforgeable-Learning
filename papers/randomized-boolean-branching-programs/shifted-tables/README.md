@@ -4,6 +4,8 @@
 
 [**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
 
+[**Quantified derandomization for polynomials and depth-three circuits** · 18 pages](quantified.pdf) · [LaTeX source](quantified.tex) · [Prior work](quantified-prior-work.md) · [Search log](quantified-searches.csv)
+
 Earlier notes · [Cubic word, 12 pages](square-root.pdf) · [Quadratic word and reduction, 19 pages](main.pdf) · [Review questions](#review-questions)
 
 Can we write down one word that a collection of voters fails to reproduce with overwhelming agreement? Each voter reads $b$ balanced binary tables at index $x$ shifted by linear functions of the same seed. Any $t$ shifts are jointly uniform. A seed witnesses a word if **at least one** position has at most $60\%$ support for its prescribed bit. The task asks for at least $2^{\lfloor\sqrt r\rfloor}$ witness seeds out of $2^r$.
@@ -39,27 +41,17 @@ See [page 3 of the preprint](consensus.pdf#page=3) for the full input promises. 
 
 In the last two rows the bound on total size is replaced by a polynomial group count and a bound per voter. The note leaves the original selection problem open.
 
-## A selector for parities of affine subspaces
+## Quantified derandomization for polynomials and depth-three circuits
 
-[Research note, 7 pages](flats.pdf) · [LaTeX source](flats.tex) · [Selector and finite checks](check_flats.py)
+The [unified preprint](quantified.pdf) treats [Open Problems 6 and 7 in Roei Tell's survey](https://eccc.weizmann.ac.il/report/2021/120/download/#page=52) using one sampling theorem. The [literature comparison](quantified-prior-work.md) identifies earlier versions of the individual techniques and the parameter ranges that matter for each question. The proofs await independent review.
 
-[Theorem 1](flats.pdf#page=1) gives a fixed query set for XOR–AND–XOR circuits. Suppose that at most $n^c$ middle AND gates are used and at most $2^{n^\alpha}$ inputs disagree with a bit $b$, for fixed $0<\alpha<1$. For any fixed integer $k>c/(1-\alpha)$, the majority on inputs of weight at most $k$ recovers $b$ for all sufficiently large $n$. This addresses [Open Problem 7 in Tell's 2021 survey](https://eccc.weizmann.ac.il/report/2021/120/download/). The proof awaits independent review.
+- [Pages 2–3](quantified.pdf#page=2) give the sampler, its stability under changes on a set of small evaluation rank, and the two applications. For fixed $C$, a list indexed by $O_C(\log(n+1))$ bits hits every nonzero polynomial function of degree at most $d$ whose zero fraction is at most $Cq^{-d}$. The bound is $o(d\log n)$ when $d$ grows. The lower bound on page 2 explains the restriction.
+- [Pages 4–8](quantified.pdf#page=4) compare prior bounds and prove the general result. Two moment matrices detect the origin even if the field sum cancels. Multiplying by a polynomial that vanishes on the changed positions reduces the problem to two applications of the same sampler.
+- [Pages 9–12](quantified.pdf#page=9) give a direct algorithm for XOR–AND–XOR. With at most $n^c$ middle gates and at most $2^{n^\alpha}$ exceptions to a common bit, a majority over the Hamming ball of any fixed radius $k>c/(1-\alpha)$ recovers the bit for all sufficiently large $n$. The paper gives a finite criterion, matching term counts for a fixed ball, and a selector allowing a dense polynomial part.
+- [Pages 13–16](quantified.pdf#page=13) separate a single test from a majority of its linear images. They also show that selecting a label for amplified first Walsh comparisons in full generality is equivalent to $\mathsf{prP}=\mathsf{prBPP}$. The equality remains open here.
+- [Pages 17–18](quantified.pdf#page=17) summarize the checks, references and manuscript history.
 
-[Page 2](flats.pdf#page=2) bounds the number of exceptions in the ball using the rank of low-degree evaluations on the small affine subspaces. [Page 3](flats.pdf#page=3) gives a three-label selector without any promise of bias when one specified nonconstant binary projection of the output has this form. [Page 4](flats.pdf#page=4) matches the order of the term bound for a fixed radius.
-
-[Pages 5–7](flats.pdf#page=5) show why the argument stops at the vote. For every fixed radius, we construct linear maps satisfying the extraction parameters of the preprint and one shared test with a constant number of affine terms. The majority gives the rare answer on the entire ball despite at least 99% agreement at every input. This construction changes the maps and the test. The Walsh estimator with the specific extractor of the reduction remains to be studied.
-
-## Sampling sparse polynomial supports over finite fields
-
-[Research note, 8 pages](moments.pdf) · [LaTeX source](moments.tex) · [Finite checks](check_moments.py)
-
-[Theorem 1](moments.pdf#page=1) gives a single explicit list over $\mathbb F_q^n$ for every degree $d$. For fixed $c>1$, if a polynomial of degree at most $d$ vanishes on a fraction at most $c q^{-d}\le 1/2$, at least a quarter of the list gives a nonzero value. Indexing the list takes $O_c(\log(n+1))$ bits, uniformly in the field size. This addresses [Open Problem 6 in Tell's 2021 survey](https://eccc.weizmann.ac.il/report/2021/120/download/#page=52). [Page 8](moments.pdf#page=8) discusses bounded degrees and the zero function. The proof awaits independent review.
-
-[Pages 2–4](moments.pdf#page=2) use moments on a random affine parametrization. Two matrix ranks reveal whether the origin contributes, even when the field sum cancels. For bounded fields the argument uses a shorter parametrization and Viola's small-bias construction.
-
-[Pages 5–6](moments.pdf#page=5) extend the three-label selector to a binary projection that is a polynomial of degree at most $n-\lfloor\sqrt n\rfloor+O(1)$ plus a polynomial number of affine indicators. The polynomial may be dense. One explicit example requires exponentially many terms if represented solely as a parity of affine indicators.
-
-[Page 7](moments.pdf#page=7) shows that the first Walsh comparison already encodes arbitrary three-label circuits, even when fixing the tail leaves a linear function of just three bits. Applying the selector would require control of the output after amplification. This step remains open.
+Earlier versions of the two arguments remain available in the [affine subspace note](flats.pdf) and the [finite-field moments note](moments.pdf).
 
 ## A cubic word beyond twice the independence
 
@@ -130,7 +122,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Reproduction
 
-Run from this directory. All six manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. All manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
 pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
@@ -139,6 +131,9 @@ python3 check_projections.py | diff -u projections-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode voters.tex
 pdflatex -halt-on-error -interaction=nonstopmode voters.tex
 python3 check_voters.py | diff -u voter-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode quantified.tex
+pdflatex -halt-on-error -interaction=nonstopmode quantified.tex
+python3 check_common.py | diff -u common-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -160,13 +155,14 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Cubic projections](check_projections.py) | All nonzero trace multipliers in five fields, joint and conditional distances, inversion and high moments | [projections-results.txt](projections-results.txt) |
 | [Voters](check_voters.py) | Restricted tables, shared test points, pairwise trials, mixed-group rank, witness counts, representative selection and Walsh energies | [voter-results.txt](voter-results.txt) |
 | [Affine subspaces](check_flats.py) | Low-degree closure, affine pairs, three labels, common query points, both lower bounds, hash collisions and prefix rank | [flat-results.txt](flat-results.txt) |
+| [Common points](check_common.py) | All pairs of four-bit flats, all admissible degree and threshold pairs, both fibers and all outer coefficient vectors | [common-results.txt](common-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
 | [Triples](check_triples.py) | All four-bit truth tables, quadratic sign sums, grouped cubic spectra and one four-block quartic | [triples-results.txt](triples-results.txt) |
 
-These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 of the original note (Proposition 4 of the preprint) are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The preprint and the notes await independent review. There is no Lean verification of the new statements.
+These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 of the original note (Proposition 4 of the preprint) are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The preprints and the notes await independent review. There is no Lean verification of the new statements.
 
 ## Research roles and AI use
 
