@@ -1,0 +1,109 @@
+\newpage
+\section{An integer certificate for the cut lemma}\label{sec:cert}
+
+\begin{proof}[Proof of Lemma~\ref{le:cut}]
+The two assertions correspond to two types of impossible configuration.
+At $P$ it suffices to rule out failure of \eqref{eq:24} alone.
+In the rest of the argument we rule out its simultaneous failure with all
+listed tests. Each type has eight cases. We give the precise reduction to
+inequalities and the rule for checking the contradictions in
+\href{\ArtFile/cut.json}{\texttt{cut.json}} using \href{\ArtFile/check_cut.py}{\texttt{check\_cut.py}}.
+
+Each row requires a homogeneous linear form to be nonnegative or strictly positive.
+An equality gives two weak rows. A clause is a list of alternatives, each a
+conjunction of rows. The following conditions are necessary for a counterexample.
+\begin{enumerate}
+\item Choose a row and flag combination from Table~\ref{tab:cases}. Impose $G>0$, $a,b,u,w,q\ge0$, $u\le D$, $G\le p\le P$, $d\ge q$, $u\ge q$, and the case bound on $w$, allowing equality in either case. For the endpoint check use $p=P$ and impose no conditions on the analytic tests. For the other check use $a,b\le p$ or $p$ at least the cap in the definition of $p_0$.
+\item Impose $U(0)=V(0)=U(u)=0$, $U(n)=a$, $V(n)=V(D)=b$, and \eqref{eq:21}. The value of either cumulative function lies between zero and its total. At any pair of requested points $x,x'$ with values $y,y'$, either $0\le y'-y\le x'-x$ or $0\le y-y'\le x-x'$. These alternatives also allow the true constant extensions. For the initial evaluation points (knots) known to lie in $[0,n]$, include $y\le x$ and $\mathrm{total}-y\le n-x$.
+\item For flag x use $0\le r<z$, $v\le D$, $V(v)=V(r)$, $s_i>0$. For flag y use $u\le l$, $m<t\le n$, $U(t)=U(l)$, $h_j>0$. Include \eqref{eq:22}, \eqref{eq:23} and the strict reverse of all three comparisons in \eqref{eq:24}.
+\item Some redundant inequalities shorten the proof. We have $s,h\ge0$, $s_i\le i$, $h_j\le j$, $F+b\le D$ by disjointness in $[0,D)$, $4G-d-b\ge0$ and $u\le b+G$ since $U(R)\le R-u$. For flag x, $i+p\le D-b$ and $b-V(v)\le D-v$. For flag y, $j+p\le n-u-a$ and $h+p+a+V(u)\le n$. For the latter, $U+\{0,\dots,p\}$ contains all of $U$ and $p$ additional positions in the indicated gap. It avoids both the $V(u)$ positions below $u$ and all $h$ hidden positions, which are themselves disjoint.
+\item For each indicated orientation impose failure of the indicated tests. In the code \texttt{P}, \texttt{U} and \texttt{T} represent \stest{H} at $p$, the first minimum $u_0$, and $p/2$. For \texttt{U} the cases are $2u_0<p$, or $u_0\le p$ and failure with lower endpoint $2p-u_0$, or $u_0\ge p$ and failure with lower endpoint $u_0$. For $2u_0<p$ the test is skipped. \texttt{X} encodes the negation of \eqref{eq:7} and \texttt{E} the negation of \eqref{eq:6}, multiplying through by 1000 where needed. In the exchanged orientation the cumulative counts are exactly $b-V(n-x)$ and $a-U(n-x)$.
+\end{enumerate}
+For example, write $X,Y$ for the cumulative counts in the chosen orientation and
+$\alpha,\beta$ for their totals. Failure of \texttt{P} is the single strict row
+$p-\alpha+X(p)-Y(2p)+Y(p)>0$. For \texttt{T}, the second range is empty at $p/2$
+and failure gives $p-\alpha+X(p/2)>0$. The variable \texttt{half} satisfies
+$2\,\texttt{half}=p$. For \texttt{E}, failure of the last line of~\eqref{eq:6}
+requires \emph{both} strict inequalities in the opposite direction.
+
+This formulation permits real variables. The checker constructs the rows and clauses
+independently of the certificate. Each internal node selects a clause and supplies a
+child for every alternative, adding its rows to the available ones. At a leaf,
+positive integer multipliers on selected rows, including a strict row, sum to the
+zero form. The checker compares each coefficient with zero. Thus a leaf proves
+$0>0$. Induction from the leaves rules out all sixteen systems, proving the lemma.
+\end{proof}
+
+\newpage
+\subsection{An example of the last failed precision}
+Take $n=20$, $G=4$, $U=[3,10)$ and $V=[11,18)$ in reflected coordinates.
+Here $a=b=7$, $u=3$, $w=2$. The two counts on the right of \eqref{eq:20} are
+$2$ and $3$, so $q=2$. This is case R with $D=R=18$ and $p_0=7$.
+The example illustrates the integer geometry only.
+
+\begin{center}
+\begin{tikzpicture}[x=.60cm,y=.61cm,font=\footnotesize]
+\foreach \row/\lab in {3/{$x$},2/{$y$},.65/{$x$},-.35/{$y$}}{
+ \node[left,ink] at (-.15,\row+.38) {\lab};
+ \draw[ruleblue] (0,\row) rectangle (20,\row+.76);
+}
+\foreach \row in {3,.65}{
+ \fill[ink] (3,\row) rectangle (10,\row+.76);
+ \fill[sea!64] (0,\row) rectangle (3,\row+.76);
+ \fill[soft!24] (18,\row) rectangle (20,\row+.76);
+}
+\foreach \row in {2,-.35}{
+ \fill[ink] (11,\row) rectangle (18,\row+.76);
+ \fill[sea!64] (0,\row) rectangle (3,\row+.76);
+ \fill[sea!64] (18,\row) rectangle (20,\row+.76);
+}
+\foreach \row in {3,2,.65,-.35}{
+ \foreach \i in {1,...,19}{\draw[ruleblue,thin] (\i,\row)--(\i,\row+.76);}
+}
+\foreach \i in {0,3,7,10,11,17,18,20}{\node[above,text=soft] at (\i,3.8) {\i};}
+\draw[sea,very thick] (0,2.87)--(4,2.87);
+\draw[sea,very thick] (17,1.87)--(20,1.87);
+\draw[sea,very thick] (0,.52)--(3,.52);
+\draw[sea,very thick] (18,-.48)--(20,-.48);
+\node[right,ink] at (20.2,2.87) {$p=7$};
+\node[right,ink] at (20.2,.52) {$p=8$};
+\foreach \coord/\shade/\lab in {0/ink/Unread,4/sea!64/Hidden,8/soft!24/Described}{
+ \fill[\shade] (\coord,-1.75) rectangle (\coord+.55,-1.2);
+ \node[right] at (\coord+.62,-1.48) {\lab};
+}
+\draw[sea,very thick] (13.7,-1.48)--(14.55,-1.48);
+\node[right] at (14.6,-1.48) {Gap interval};
+\end{tikzpicture}
+\end{center}
+\tabcap{Figure 2}{Each column represents one index, with $y$ reflected. The underlined
+intervals shrink although the hidden sets stay fixed. White cells are visible read digits.}
+
+At $p=7$ the gaps $[0,11)$ and $[10,20)$ give $i=4$ and $j=3$.
+We have $s=3$, $h=5$. The costs in \eqref{eq:24} are $11,9,9$.
+Test \stest{L} applies at $z=11$, with $A=B=7$ and $u=3$.
+At $p=8$ the same sets have covers with $i=3$, $j=2$ and the costs become
+$11,8,8$. The second cost can only decrease here as $p$ grows further, so $7$ is the last failure. The one-digit slack in Section~\ref{sec:mult} is precisely what
+allows this change of precision. The cost $h+2s$ alone misses this step.
+
+\subsection{Reproducing the certificate}
+Run \texttt{python3 -B check\_cut.py} with Python 3.10 or later in the
+\href{\Art}{proof directory}. No numerical solver is used for verification.
+Linear programming was used to find the case splits and multipliers.
+\begin{center}\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+\key{Leaves}&\texttt{R--}&\texttt{Rx-}&\texttt{R-y}&\texttt{Rxy}&\texttt{C--}&\texttt{Cx-}&\texttt{C-y}&\texttt{Cxy}&\key{Total}\\
+\midrule
+Tests & 35 &151&90&1690&27&13&34&12&2052\\
+Endpoint & 1 &1&1&1&2&1&1&1&9\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The 2,061 contradictions certify the finite inequalities only. Two supplementary
+scripts test the reduction on examples. With assertions enabled,
+\texttt{python3 -B test\_cuts.py} checks all 123,692 crossing pairs at $n=10$,
+3,000 block orders and eight scaled interval cases.
+The NumPy script \texttt{python3 -B test\_energies.py} compares the identities
+behind \eqref{eq:10}, \eqref{eq:16}, \eqref{eq:17} and common-digit orthogonality
+with direct complex averages in 500 small configurations.
+The analytic estimates require separate mathematical review.

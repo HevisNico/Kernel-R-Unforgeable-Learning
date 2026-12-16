@@ -1,0 +1,341 @@
+% More general certificates for the state at a cut.
+\newpage
+\appendix
+\section{Replacing a window while preserving the answer}\label{windows}
+The disjoint-segment theorem concerns the state reached by a real
+computation. A complementary test asks which parts of an execution
+can be replaced while preserving its final answer. This appendix
+records the test and two limits of counting the windows that fail it.
+
+Fix the tape. Let $J_{a,p}(x)$ be the sign returned by the original
+program starting at time $a$ in state $p$. One can skip a window
+$(a,a+b]$ by selecting an exit $z$ and a sign $e$ such that
+\begin{equation}\label{skip}
+ J_{a,p}(x)= e(x)\,J_{a+b,z(x)}(x).
+\end{equation}
+The actual exit with $e=1$ always works. Other choices allow the
+simulation to forget internal computations. Multiplying the signs
+along a path preserves the final answer by telescoping.
+
+Take $T\le nL^2$. Pad with idle steps up to the smallest power of two
+$N\ge\max(n,T)$. Fix $\delta,\theta>0$ with $\delta+\theta<1$.
+Use aligned dyadic windows of length $n^\delta\le b\le n^{1-\theta}$.
+The smallest windows are blocks, of length $b_0<2n^\delta$. Set
+\[
+ \lambda=\min(\delta,\theta)/4096,\quad k=\lfloor\lambda L\rfloor,\quad
+ h_0=\lfloor k^2/64\rfloor,\quad \sigma=\lambda/16,\quad
+ 0\le\alpha\le\delta-256\lambda.
+\]
+An initial decision tree may expose any bits, leaving a face of
+support $V$. From there a procedure partitions the time into successive
+windows. Each outcome specifies a window and an $O(L)$-bit label,
+including any sign. The next outcome is a deterministic function of
+the input and history. For a proposed history and outcome, the
+corresponding test must equal its indicator on inputs with that
+history. Outside this domain the extension can be arbitrary.
+There are two types of tests.
+
+\lead{Expansion}
+For a length-$b$ window fix a control set $U\subseteq V$ and write
+$u=x_U$. The test on the whole initial face must have a finite expansion
+\begin{equation}\label{expand}
+ \sum_\nu c_\nu\,\e^{\ii R_\nu(x)} f_\nu(u)
+                  (-1)^{P_{\nu,u}(x)}\,\e^{\ii B_{\nu,u}(x)} .
+\end{equation}
+Here $|f_\nu|\le1$. The binary and real polynomials $P_{\nu,u},B_{\nu,u}$
+in the remaining variables have degree at most $r$. The real Walsh sum
+$R_\nu$ has its coefficients and frequencies fixed before $u$ is known.
+For $1\le K_0\le L^2$ require
+\begin{equation}\label{budget}
+ r+1\le (k+1)/2,\quad (r+1)|U|\le K_0 b,\quad
+ |\supp\widehat R_\nu|\le b n^\alpha,\quad
+ \sum_\nu |c_\nu|\le 2^{b n^{-\alpha-256\lambda}} .
+\end{equation}
+
+\lead{Decision tree}
+On a block, a test may instead be an arbitrary adaptive tree of
+depth at most $b_0$. Repeated reads within it count once per position.
+
+\newpage
+\subsection{Which positions must be read again?}
+For the realised outcomes only, let $c_j$ sum $r+1$ over expansion
+tests with $j\in U$. Let $d_j$ count selected decision-tree tests
+reading $j$. The procedure returns a sign $\widetilde J$ determined
+by its history. Its error relative to $J$ is at most $\beta$.
+Using~\eqref{skip} throughout gives $\beta=0$.
+
+\begin{proposition}\label{mixed}
+Under the prediction assumption of Section~\ref{main},
+\begin{equation}\label{mixedbound}
+ \Pr\big[\,|\{j\in V:c_j\le h_0,\ d_j<k/8\}|<n^{1-\sigma}\,\big]
+ \ge 2\eps-2\beta-o(1).
+\end{equation}
+\end{proposition}
+
+For instance, start with the largest windows. For each incoming state
+seek a rule satisfying~\eqref{skip} on the face with expansion tests
+for every outcome. Use a fixed such rule if it exists. Otherwise descend
+into the two halves in order, executing an unsimplified block at the
+finest level. With $V=[n]$, $K_0$ constant and $T=o(nL^2)$, the bound
+$\sum_j c_j\le K_0N$ leaves only $o(n)$ positions of price above $h_0$.
+On a fraction at least $2\eps-o(1)$ of runs, almost every bit is then
+read in $\Omega(L)$ distinct blocks for which every ancestor failed the
+test at its own incoming state. The same read can occur at many scales.
+
+\subsection{Proof of Proposition~\ref{mixed}}
+\lead{First exposure}
+On a true run with at least $n^{1-\sigma}$ positions in the set in
+\eqref{mixedbound}, expose the positions of price above $h_0$. Choose
+each tree test independently with probability $1/2$ and reveal its
+entire path. Write $M$ for the remaining free set and $m=|M|$.
+With conditional probability $1-o(1)$,
+\begin{equation}\label{charges}
+ m\ge n^{1-\lambda/4},\qquad \sum_{j\in M}d_j\le km .
+\end{equation}
+Indeed, among the indicated positions the expected number of survivors
+is $\mu\ge n^{1-\sigma}2^{-k/8}\ge n^{1-3\lambda/16}$.
+A position has at most $kb_0$ neighbours sharing a tree test.
+Each covariance is bounded above by its own survival probability, so
+the variance is at most $\mu(1+kb_0)=o(\mu^2)$.
+The expected total charge from surviving positions of $d_j>k/2$ is at most
+$n(k+1)2^{-k/2}=o(k\mu)$. With high probability at least $\mu/2$
+positions survive and this extra charge is at most $k\mu/4$.
+This proves~\eqref{charges}.
+
+\lead{Records}
+Propose the path of windows and labels. For each remaining tree propose
+its count $t_i$ of distinct free positions. This takes $O(n^{1-\delta}L^3)$
+bits. With a fixed proposal and auxiliary coins, all ordinary exposures
+partition the input into faces. The counts are checked by stopping before
+the first excess query and requiring equality at termination. Discard
+records failing~\eqref{charges}, using $\sum_i t_i$ for the second check.
+
+\newpage
+A first false outcome has a true prefix, so its test vanishes even
+when later extensions take arbitrary complex values. The added checks
+only discard records. The true path and counts are unique before
+expansion. This is why the analysis can use the uniform measure on each
+face before summing over proposals.
+
+\lead{Two colours for the remaining trees}
+Colour them red or blue independently. On a true path
+passing~\eqref{charges}, each colour misses at least $m2^{-k}$
+positions in expectation by convexity. The variance is bounded by
+$\sum_i t_i^2\le b_0km$. With probability $1-o(1)$ each misses at least
+$u_0=\lfloor m2^{-k}/2\rfloor$, since $b_0 k2^{2k}/m=o(1)$.
+For fixed colours let $D_1,D_2$ check the trees and the omission
+thresholds of their respective colours. Each accepting leaf has
+at least $u_0$ free positions.
+
+On a face $C$ of support $M$ expand~\eqref{expand}. For one term let
+$H$ be $F$ times its factors without scalar coefficients. Put
+$a=\lfloor m n^{-\alpha-128\lambda}\rfloor$, $B=\binom ma$ and
+$\pi=\binom{u_0}a/B$. Then $\log(1/\pi)\le(k+3)a$ and
+$\log B\ge128ka$. The \arithnote{translations.md}{simultaneous translations}
+of \prlink{94}{PR~94} give
+\begin{equation}\label{translate}
+  |\E_C H D_1D_2|^{16}
+       \le \pi^{-64}\left(15/B+\sup_{\HH}|\E_C\Delta_{\HH} H|\right)
+\end{equation}
+over independent four-tuples supported on $M$ with weights at most $2a$.
+
+To check the loss, fix $u_0$ missed positions on each accepting leaf.
+Insert two independent uniform $a$-subsets of $M$ per colour, requiring
+both subsets to lie in its missed set. This multiplies the mean by
+$\pi^4$. Translate the base point by the sum of all four indicator
+vectors. For each colour one may remove its own pair from the argument
+of its tree, since the two inclusions preserve the same leaf in both
+directions. The acceptance and two inclusions then split into two
+bounded factors, each omitting one mask index. Four successive
+Cauchy--Schwarz steps over the mask indices drop these factors,
+doubling the copies of $H$ with conjugation at each step.
+Translating the base point back leaves four directions, each the XOR of
+two independent masks. Their maximum atom is $1/B$. A dependence costs
+at most $(1+2+4+8)/B$, giving~\eqref{translate}.
+
+\lead{Control sets}
+Assign to each expansion test an independent uniform subset of $r+1$
+colours from $q=k+1$. For a fixed colour each free position is missed
+by the control sets of that colour with probability
+\[
+ \prod_{U\ni j}(1-(r+1)/q)\ge\exp(-2h_0/q)\ge2^{-k/16}.
+\]
+The variance of the number missed is bounded by
+$\sum_U |U\cap M|^2\le n^{1-\theta/2}mh_0$. The risk over all colours
+at half the mean is $O(qh_0n^{1-\theta/2}2^{k/8}/m)=o(1)$.
+
+\newpage
+Take $q$ disjoint sets of $v=\lfloor n^{1-2\lambda}\rfloor$ positions,
+each missed by its colour and avoiding the four previous directions.
+This is possible since $qv+8a=o(m2^{-k/16})$. Apply the coset
+Cauchy--Schwarz steps of Lemma~\ref{schedule}. The factor $f_\nu$ in
+each translated copy drops at its first assigned colour. The $r+1$
+assigned differences preserve the control value. Each monomial in a
+degree-$r$ polynomial misses one of these disjoint supports. Its phase
+therefore disappears. Other differences may change the control value,
+but the differences on each unit phase commute, so one can take the
+assigned ones first.
+
+\lead{The final rank}
+Translation only changes the sign of a Walsh character. Hence in the
+exponent of the remaining phase the number of frequencies never exceeds
+$W=Nn^\alpha\le n^2$ for large $n$. The only loss of independence now
+comes from a zero direction. Since $2a\le v$, Theorem~\ref{ranktheorem}
+gives
+\[
+ |\E_C\Delta_{\HH}H|
+ \le \left(q2^{-v}+\eta_C+2^{-\Omega(v^2/(v+W))}\right)^{1/2^q}.
+\]
+For each proposal discard leaves with $\eta_C>2^{-v/8}$ at total
+measure at most $2^{v/8-n/20}$. Elsewhere
+$v^2/((v+W)2^q)=\Omega(n^{1-\alpha-5\lambda}/L^2)\gg ka$.
+Equation~\eqref{translate} gives a correlation at most $2^{-ka}$.
+The total mass including proposals is at most
+\[
+ 2^{O((n^{1-\delta}+n^{1-\alpha-256\lambda})L^3)}.
+\]
+Both errors absorb this mass since
+$a\ge n^{1-\alpha-(128+1/4)\lambda}/2$ for large $n$.
+The signed contribution from all certified paths is $o(1)$.
+Except with probability $o(1)$ these include every true path with at
+least $n^{1-\sigma}$ indicated positions. Now use
+$\E F\widetilde J\ge2\eps-2\beta$ to obtain~\eqref{mixedbound}.
+\hfill$\square$
+
+\section{Two tests of the window criterion}\label{examples}
+We give two $O(nL)$ programs. Both defeat direct counting of failed
+windows on the unexposed cube. The first is handled by the sparse
+exponent in~\eqref{expand}, the second by exposing a small part of the
+input. Fix $\theta=\delta<1/4$, $\alpha=\delta/16=256\lambda$ and
+$n=2^L$ with $L$ a growing power of two. Put
+\[
+ D=2^{\lfloor\delta L/128\rfloor},\qquad B=2^{\lceil(1-3\delta/4)L\rceil}.
+\]
+For each of $L$ passes and each of $B$ types, reserve a disjoint table
+of $D$ rows of $r_0$ input bits. Reserve two adjustment bits per pass.
+These use $O(L^2 B D)=o(n)$ bits for $r_0\le8L$. The remaining bits
+give $G$ words $Y_g$ of $L$ bits, $0\le g<G$, ignoring a final partial word.
+
+\newpage
+Each pass has $n/L$ slots of $32L$ layers. The first uses two adjustment
+bits to apply any desired group increment to the register. Next, in order,
+each word selects one row of type $g\bmod B$ in this pass. Its index is
+a surjective linear map on the word with no zero column, for instance
+the parities of a partition into $\log D$ nonempty classes. Only the register is retained
+at slot boundaries. Idle layers fill the slots and the remaining
+time. Every window made entirely of word slots contains
+$a=b/(32L)<B$ distinct types. Discarding the largest windows that
+meet the ends of the word region costs $o(n)$ word bits. All eligible ancestors
+of the other slots are interior in every pass. We test rules that must
+work on all inputs reaching a given entry state, as in the procedure
+after Proposition~\ref{mixed}.
+
+\subsection{A three-state calculation}
+Take $r_0=k+1$. Starting from zero add the selected row parity sign
+$\chi(y)=(-1)^{\sum_j y_j}$ modulo three. After fixing the word, three
+states suffice. Reflect the register at each one in the row, add one,
+then repeat those reflections. The final sign is positive exactly at zero.
+
+First disallow $R_\nu$ in~\eqref{expand}. For any incoming register,
+suppose that all six possible exit and sign indicators in a rule
+\eqref{skip} have such expansions. The union of their controls has
+size at most $6L^2 b$. At most $6L^2b/D=o(a)$ types have every row hit.
+For each remaining type choose an untouched row and fix the word to
+select it. Fix other words to avoid those rows when their type recurs
+during this pass. Other passes use separate tables. Fix everything
+except the $h\ge a/2$ retained rows. The initial adjustment allows any
+prescribed entry. Each possible suffix sign is constant on this face.
+The desired answer has the form
+\[
+ f=2\ind_{\{c+\sum_{j=1}^h\chi(y_j)=0\bmod3\}}-1 .
+\]
+With $\omega=\exp(2\pi\ii/3)$ and $G_*=\omega^{\sum_j\chi(y_j)}$
+we have $|\E f\ol{G_*}|\ge1/2$ for large $h$, since $\E G_*=(-1/2)^h$
+and each residue has probability tending to $1/3$.
+
+Apply one coset square per column of the rows. Each degree-$k$ monomial
+misses a column, so the polynomial phases disappear. A row contributes a nonzero
+difference of its parity sign exactly when the two samples differ in
+every bit. This has probability $2^{-r_0}$. Conditional on this event,
+the difference is equally likely to be $2^{r_0}$ or $-2^{r_0}$.
+Raising $\omega$ to that power gives mean $-1/2$. Thus the bound per term is
+\[
+ (1-\tfrac32\,2^{-r_0})^{h/2^{r_0}}\le\exp(-3h/(2\cdot4^{r_0})).
+\]
+It absorbs six times the allowed mass $2^{bn^{-\delta/8}}$.
+This contradicts~\eqref{skip}. The same argument for one prescribed
+exit uses the correlation of its indicator, tending to $1/3$.
+With $R_\nu$ allowed, the increment has at most $D^2$ Walsh terms
+by expanding each of the $D$ index indicators. Each exit now has
+an expansion of mass one by Fourier inversion modulo three,
+since $aD^2\le b n^\alpha$.
+
+\newpage
+\subsection{A product of small inversions}
+Take $r_0=8L$ and multiply a sign register by $F_{r_0}$ of each
+selected row, where $F_{r_0}$ denotes a nonzero signed linear output
+of inversion in dimension $r_0$. A stored row and nonuniform table
+use logarithmic space and polynomial width. The adjustment now
+multiplies by a free sign. On the restriction just constructed, the
+answer is, up to sign, $G=\prod_{j=1}^h F_{r_0}(y_j)$.
+
+Allow all of~\eqref{expand}. For each restricted term the exponent
+has at most $w=bn^\alpha$ frequencies. Use $q=k+1$ distinct columns
+for the first differences, killing the polynomial phases. Each row
+has all $q$ directions nonzero on it with probability $2^{-q}$,
+independently between rows. These directions on that row are then
+linearly independent. Except with probability $\exp(-\Omega(E_0))$,
+at least $E_0/2$ rows qualify, where $E_0=h2^{-q}$.
+
+Take $s=\lceil E_0/64\rceil$ and $d=\lceil\log(16(1+w/s))\rceil$
+additional uniform differences on the entire free space.
+By~\eqref{survival} the surviving rank is below $s$ except with
+probability $2^{-\Omega(E_0)}$. On each qualifying row the risk of
+linear dependence is at most $2^{q+d-8L}$, with $q+d\le L$ for large
+$n$. Conditional on the first shifts, these events are independent
+between rows. At least $E_0/4$ rows retain independence outside a
+further exception of probability $\exp(-\Omega(E_0))$.
+
+The full-cube Walsh estimate in the proof of Theorem~\ref{ranktheorem}
+in dimension $8L$ bounds the correlation on each such row by $2^{-L}$.
+Characters factor by rows. Even with the mass $2^{s/2}$ the bound is
+$2^{-\Omega(E_0)}$ before roots. As $2^{q+d}=O(L n^{\alpha+2\lambda})$,
+the final bound per term is
+\[
+       2^{-\Omega(b/(L^2 n^{\alpha+3\lambda}))}.
+\]
+It absorbs all four masses in~\eqref{budget}. The four tests in a
+skip rule would have to recover $G$ up to sign. A single genuine exit
+indicator would already have absolute correlation $1/2$ with $G$,
+since the row signs are balanced. Both are impossible on this restriction.
+
+\lead{Why these failures can reuse a read}
+Flip a bit of an interior word. In the first example, conditional on
+the words, the resulting differences of its increments are independent
+across passes with probabilities $1/2,1/4,1/4$ on $0,1,-1$. If the sum of
+previous differences vanishes and the current one is nonzero, the two
+inputs have the same block entry but different exits. Any decision tree computing
+the exit on inputs with this entry must read that bit on both paths.
+
+\newpage
+The walk modulo three has eigenvalues $1,1/4,1/4$. The event has
+probability at least $1/6$ in each pass. Its indicators at passes
+$i<j$ have covariance $O(4^{-(j-i-1)})$ by conditioning on the register
+difference after pass $i$. Hence the count has variance $O(L)$.
+In the second example the differences are independent uniform binary
+values, and the walk mixes in one step. Chebyshev's inequality followed
+by Markov's inequality on the exceptional fraction of bits shows that
+with high probability $n-o(n)$ bits each require a read in at least
+$L/12$ blocks in both examples. Every such block has $\Theta(L)$
+ancestors failing the respective test. These are $\Omega(nL^2)$
+read--scale pairs in $32nL$ layers.
+
+Both programs have negligible correlation with the target on all
+$n$ input bits. For the first, the exponent of the global residue
+character has $O(nD^2)$ Walsh terms, so~\eqref{rankbound} gives
+$2^{-\Omega(n/D^2)}$. For the second, expose the tables and adjustment
+bits. Each block exit now depends only on the words it reads. Take
+$r=0$, $K_0=1$, $R_\nu=0$ and use a local factor in~\eqref{expand}.
+The control cost is at most $N$, with $n-o(n)$ positions free and
+no decision-tree tests. Proposition~\ref{mixed} rules out fixed advantage.
+

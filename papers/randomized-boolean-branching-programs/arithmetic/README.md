@@ -2,7 +2,7 @@
 
 **Nicolas Breuillaud** · Research supplement · 14 December 2026
 
-[Arithmetic supplement (PDF)](arithmetic.pdf) · [Exposure paper (PDF)](exposure/exposure.pdf) · [LaTeX source](arithmetic.tex) · [Main paper](../main.pdf) · [Simultaneous translations](translations.md) · [Arithmetic estimates](characters.md) · [Branching programs](programs.md) · [Finite checks](check_arithmetic.py)
+[Arithmetic supplement (PDF)](arithmetic.pdf) · [Exposure paper (PDF)](exposure/exposure.pdf) · [LaTeX source](arithmetic.tex) · [Lean proofs and assumptions](#lean-proofs) · [Main paper](../main.pdf) · [Simultaneous translations](translations.md) · [Arithmetic estimates](characters.md) · [Branching programs](programs.md) · [Finite checks](check_arithmetic.py)
 
 ## One bit of a specified arithmetic function
 
@@ -22,6 +22,23 @@ The [same proof](programs.md#1-a-direct-bound-with-an-explicit-error-term) appli
 - **Quadratic residuosity.** For any public odd prime $2^n<p<2^{n+1}$, decide whether a uniform nonzero residue modulo $p$ is a square. Each probe reads one ordinary binary digit of the argument. A related interval result covers every public interval of $2^n$ consecutive integers contained in $[0,p)$, with random access to the binary digits of the offset within the interval.
 
 The field results hold separately for every prescribed $\ell\ne0$. They give the same asymptotic threshold for all output coordinates. The Legendre statement uses the usual binary representation. Arbitrary dense changes of basis are justified here only for the two field maps.
+
+## Lean proofs
+
+[Draft PR #101](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/101) · [Build and axiom audit at `1c72ff5`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49617848472) · [Reproduce this revision](../../../RESEARCH.md#verification)
+
+The bound for $x^{31}$ uses a determinant and a root count. Lean proves it without a character-sum assumption. For the other two problems, the theorem statements name the analytic estimate they require.
+
+| Problem | Lean declarations in `Arithmetic` | Character-sum input |
+| --- | --- | --- |
+| A nonzero linear bit of $x^{31}$ | [`power_time`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithPowerTime.lean#L18) · [`power_lower`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithAdvantage.lean#L19) · [`power_expected`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithExpected.lean#L18) | None |
+| A nonzero linear bit of $x^{-1}$ | [`inverse_time`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithInversion.lean#L18) · [`inverse_lower`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithAdvantage.lean#L32) · [`inverse_expected`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithExpected.lean#L35) | [`SimplePoleBound`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithPoles.lean#L19) |
+| Quadratic residuosity on uniform nonzero residues | [`residue_is_square`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithScore.lean#L17) · [`nonzero_residues`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithNonzero.lean#L17) · [`residue_lower`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithResidueLower.lean#L17) | [`MixedBound`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithMixed.lean#L28) for the correlation and time bounds |
+
+- **Inversion.** `SimplePoleBound` controls a complete additive character sum with the poles removed. The same estimate enters the [projected inverse in the exposure paper](exposure/README.md#lean-proofs).
+- **Quadratic residuosity.** `MixedBound` controls a product of translated quadratic characters twisted by an additive character on the prime field. Lean proves the [Fourier norm estimate](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithRestriction.lean#L41) for restricting binary digits. The final bound uses sixteen-bit windows and accounts for the omitted zero.
+
+Lean gives finite time bounds with explicit parameter conditions. The expected-time arguments require stable output after halting. The [preliminary-query bound](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithPreTime.lean#L46) allows polynomial questions before bit probes. The support bounds for [powering](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithSupport.lean#L34) and [inversion](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ArithInverseSupport.lean#L44) start from a block representation of the program. Fully interleaved polynomial queries and adaptive changes of basis across multiple epochs remain outside this formalization.
 
 ## Adaptive exposure and the remaining computation
 

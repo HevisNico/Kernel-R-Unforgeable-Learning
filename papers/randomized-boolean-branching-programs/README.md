@@ -24,6 +24,8 @@ The [supplement on simultaneous translations](arithmetic/README.md) studies one 
 
 The 20-page [adaptive exposure paper](arithmetic/exposure/exposure.pdf) addresses Questions 2 and 3 of Reshef and Vadhan. It also gives an optimal output length up to a fixed additive constant when the candidate is shown first. See the [proofs and checks](arithmetic/exposure/README.md) and [exposure priority review](arithmetic/exposure/priority.pdf). The [local stability estimates](arithmetic/stability/README.md) specify a separate hypothesis for the squared-logarithmic time bound.
 
+The [exposure proof guide](arithmetic/exposure/README.md#lean-proofs) separates the optimal length in Theorem 13 from the explicit inverse construction. The [arithmetic proof guide](arithmetic/README.md#lean-proofs) lists the hypotheses for each of the three prediction problems. Both guides link to the companion proofs in [PR #101](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/101).
+
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.
@@ -61,15 +63,17 @@ The [machine in Lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning
 
 **M2 construction.** The [ternary circuit theorem](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L38-L40) supplies the linear-size circuits needed by the [reduction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Reduction.lean#L61). After the loss of a singleton, each input has a unique exact cover. For every input, at least one member of a fixed pair of overlapping blocked lessons is safe to discard. The [lower bound](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Reduction.lean#L35-L40) allows the solver to return any safe blocked lesson. The proof uses [cyclic links between occurrences](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#ternary-templates-and-safe-deletion).
 
-**Rank and scope.** The [rank estimate](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/RankInterval.lean#L87) covers all admissible integer sizes. For the linear-size construction, [AllRanks.half](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Tensor.lean#L23-L29) gives rank at least $h/2$ for every admissible choice with $256\lfloor\log_2 n\rfloor\le h\le n/9360$ and $n\ge2$, including odd $h$. Proposition 8 rules out one subcube condition for cubics. It leaves open arguments using only the leaves actually reached. The [arithmetic and exposure manuscripts](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) have separate proofs and finite checks.
+**Rank and scope.** The [rank estimate](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/RankInterval.lean#L87) covers all admissible integer sizes. For the linear-size construction, [AllRanks.half](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Tensor.lean#L23-L29) gives rank at least $h/2$ for every admissible choice with $256\lfloor\log_2 n\rfloor\le h\le n/9360$ and $n\ge2$, including odd $h$. Proposition 8 rules out one subcube condition for cubics. It leaves open arguments using only the leaves actually reached.
 
-The linked declarations come from [revision `169f112`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/169f112bc3a4f2a7d53b442ecea2e2c28178bb24) of PR #92. See the [build instructions](../../RESEARCH.md#verification) to check that revision locally.
+The declarations in this table come from [revision `169f112`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/169f112bc3a4f2a7d53b442ecea2e2c28178bb24) of PR #92. See the [build instructions](../../RESEARCH.md#verification) to check that revision locally.
 
 ## Research materials
 
 Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
+
+The related research note [Disjoint segments and bit prediction](disjoint-segments/README.md) studies how often a bit can change a segment transition when predicting a bit of field inversion. It explains why counting such transitions on nearby runs still leaves the general $\Omega(n\log^2 n)$ time bound open.
 
 ## AI disclosure
 

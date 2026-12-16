@@ -1,0 +1,406 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Which NOT gates must depend on each other?},pdfsubject={A restricted lower bound at the last negation}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research supplement \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad NOT dependencies}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 8}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.08}\raggedbottom
+\newcommand{\bodytype}{\fontsize{10.7pt}{13.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\begin{document}
+\color{ink}\bodytype
+
+
+\kk{01 \quad / \quad RESTRICTED LOWER BOUND}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont Which NOT gates must depend on each other?\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}To beat the monotone lower bound at \(m-1\) NOT gates, almost every pair of NOTs must be connected by a path with no other NOT.\par}
+
+\krsub{The setting}
+Write \(n=2^m-1,\ r=m-1,\ B=2^{r-1}\), with \(m\ge3\), and \(a=2B-3\).
+On \(n\) inputs \(x\) let \(Y\) denote a distinguished set of \(N<2B\) bits and put
+\[
+ F(x)=\begin{cases}
+ [|x|\text{ is even}] & |x|\le a,\\
+ H(Y)& |x|>a .
+ \end{cases}
+\]
+Setting the other bits to one gives a subcube \(Q\) on which \(F=H\).
+For FischPoly, \(N=p^2\), and \(H=\Poly_{p,t}\) tests whether a Boolean matrix contains
+the graph of a polynomial over \(\F_p\) of degree \(<t\). We take a prime \(p\) with
+\(B\le p^2<2B\) and \(64t^2 L_t<p\le128t^2 L_t\), where \(t\ge2\) and
+\(L_t=\lfloor\log_2 t\rfloor+1\).
+
+\krsub{What counts as a dependency?}
+Order the \(r\) NOT gates topologically, starting at index zero. Count the pair \(j<i\)
+if a directed path leads from the output of NOT \(j\) to the input of NOT \(i\) using only
+AND and OR gates in between. A direct wire counts. Let \(d_i\) be the number of such
+predecessors and \(g_i=i-d_i\). Put \(G=\sum_i g_i\). Thus \(G\) counts missing pairs.
+It is independent of the chosen topological order.
+
+\boxnote{\krbold{Main bound.} Set \(M_0=1\). Before gate \(i\) there are \(M_i\) levels
+available. Update by
+\[
+ M_{i+1}=\begin{cases}2M_i&g_i=0,\\ M_i+2^{d_i}&g_i>0.\end{cases}
+ \qquad M_r\le B+\lfloor B/2^G\rfloor .
+\]
+If \(M_r\le B\), a circuit for \(F\) yields a monotone circuit of the same size for \(H\).
+In particular, \textbf{three parallel final NOTs suffice to retain the lower bound}
+\(8^t/2\) for FischPoly. Section 3 gives the precise condition and a nonvacuity example.}
+
+Lean proves a general theorem for monotone response tables and constructs the tables
+for three parallel final NOTs. Sections 4--7 give additional paper arguments, including
+a converse for a prescribed number of missing pairs.
+The unrestricted bound at \(m-1\) NOT gates remains open.
+
+\ptitle{02 \quad / \quad THE RANK}{Counting the cost of a missing dependency}
+
+For gate \(i\), cut its input cone at every earlier NOT it encounters. Substituting a
+constant for each of the \(d_i\) exposed outputs leaves a monotone circuit on the primary inputs.
+Write \(A_{i,u}(x)\) for its value under pattern \(u\). Let \(k_i(x)\) be the actual
+pattern. The gate outputs \(z_i(x)=1-A_{i,k_i(x)}(x)\).
+
+\krbold{Semantic version.} The argument needs only \(2^{d_i}\) monotone entries and a
+selector determined by the previous NOT values. The selector may use any encoding.
+This is the hypothesis of \texttt{NotProfile} in \texttt{FischPoly.lean}. A physical
+wiring diagram supplies one such encoding by the cut above.
+
+\krsub{Constructing the rank}
+Start at \(R_0=0\). For the first \(i\) gates we maintain \(0\le R_i<M_i\),
+monotonicity in \(x\), and the property that comparable inputs of equal rank have
+identical first \(i\) NOT outputs. Use the update
+\[
+ R_{i+1}(x)=\begin{cases}
+ 2R_i(x)+A_{i,k_i(x)}(x)&g_i=0,\\
+ R_i(x)+\sum_u A_{i,u}(x)&g_i>0 .
+ \end{cases}
+\]
+In the first case a strict rank increase outweighs the last bit. On comparable inputs
+of the same old rank the selector agrees and that bit cannot decrease. In the second
+case every summand is monotone. Equality forces equality of the old ranks and of
+\emph{every} table entry, hence of the selected bit. This proves all three assertions
+and yields the recurrence on page 1.
+
+\krsub{A bound using only the number of missing pairs}
+Put \(G_i=\sum_{j<i}g_j\) and \(s_i=2M_i/2^i-1\). Initially \(s_0=1\). A full gate
+preserves \(s_i\). If \(g_i=u\ge1\) then
+\[
+ s_{i+1}=\tfrac12s_i-\tfrac12+2^{-u}\le 2^{-u}s_i .
+\]
+The difference between right and left is \((1-s_i)(1/2-2^{-u})\ge0\), since the
+recurrence gives \(M_i\le2^i\). Thus \(s_r\le2^{-G}\), giving the stated integer bound.
+
+\boxnote{\krbold{Order matters for the sharper recurrence.} Once any gate misses a
+predecessor we have \(s_i\le1/2\) at all subsequent stages. If a later gate misses
+two or more, the next value is at most zero. It stays nonpositive. This forces
+\(M_r\le B\) even if just three pairs are missing.}
+
+\krsub{Example with four NOTs}
+The missing counts \(0,0,1,2\) give budgets \(1,2,4,6,8\).
+Moving all three omissions to the last gate gives \(0,0,0,3\) and budgets
+\(1,2,4,8,9\). The first pattern leaves no unused level above parity. The second
+can leave one. Thus counting only the total \(G\) can discard decisive information.
+
+\ptitle{03 \quad / \quad PARITY}{When all upper NOT values are fixed}
+
+\krsub{The transfer}
+If \(x\le y\) and \(R_r(x)=R_r(y)\), all NOT outputs agree. Replacing them by their
+common constants leaves only monotone gates. In particular \(F(x)=1,\ F(y)=0\)
+forces a strict rank increase. Every chain from zero increasing the weight one at a time
+through weight \(a\) has \(B-1\) even-to-odd decreases. It follows that
+\[
+                       R_r(x)\ge B-1\qquad (|x|\ge a).
+\]
+If \(M_r\le B\), the rank is constant throughout this region. Comparing each point
+to the all-ones input shows that the entire NOT vector is constant there, even at
+incomparable points. Freezing the NOTs at that vector and setting the padding to one
+leaves a monotone circuit for \(H\). Replacing a gate by a constant and a variable by
+a constant preserves the gate count in the straight-line model.
+
+\krbold{Lean statement.} The theorem \texttt{fisch\_profile\_sharp} uses a
+\texttt{NSeqZ} program and a \mbox{\texttt{NotProfile}} witness. If \(M_r\le B\) or \(G\ge r\),
+then \(8^t\le 2s\) for its size \(s\), by the existing \texttt{poly\_exp\_sharp}.
+For \(G\ge r\), the integer bound on page 1 already gives \(M_r\le B\).
+
+\krsub{An architecture with exactly enough levels}
+Suppose \(r\ge3\) and no two of the final three NOTs feed one another. Each can see at
+most the first \(r-3\) NOTs. At the second of these three gates there is at least one
+missing pair, and at the third there are at least two. The last observation on page 2
+applies. In the case of a complete prefix feeding all three, the successive budgets are
+\[
+                 2^{r-3},\quad 2\cdot2^{r-3},\quad
+                 3\cdot2^{r-3},\quad4\cdot2^{r-3}=B.
+\]
+The Lean theorem \texttt{fisch\_parallel\_three\_sharp} asks for a common program
+computing the three inputs with only the prefix NOT outputs. It constructs the tables
+itself and charges only the size of the original circuit. A circuit with three parallel
+final NOTs supplies such a program by moving their input cones ahead of them.
+
+\krsub{Why the restriction is nonvacuous}
+For monotone \(H\), choose a monotone DNF. Use the parity rank
+\(J=\min(\lceil|x|/2\rceil,B-1)\). Enumerate the first \(r-3\) NOT outputs as the
+descending binary words. Within each prefix traverse \(111,110,100,000\) on the final
+three outputs. This gives \(B\) states. Section 5 implements this schedule by monotone
+gates feeding each NOT. The last three need only the prefix, since they only fall
+within a fixed prefix. On level \(j<B-1\) return \([|x|\ge2j]\). On the last level
+return \([|x|>a]\land H(Y)\). This computes \(F\) with the restricted architecture.
+
+\ptitle{04 \quad / \quad CIRCUIT CONVERSION}{Recovering the upper function with one layer of NOTs}
+
+Call a circuit \emph{flat} if no NOT output feeds any other NOT, even indirectly. Its
+negations invert monotone functions of the inputs in parallel. From here on we use actual
+circuits and their syntactic dependencies. The abstract tables in the Lean theorem
+carry no size guarantee.
+
+\boxnote{\krbold{Forward conversion.} A size-\(s\) circuit with \(r=m-1\) NOT gates
+computing \(F\) gives a flat circuit for \(H\) using at most \(M_r-B\) NOT gates.
+Its size is polynomial in \(n+s\).}
+
+\krsub{Computing all rank thresholds monotonically}
+Maintain \(T_j=[R_i\ge j]\) for \(0\le j\le M_i\), including the constant endpoints.
+For each level \(j<M_i\), maintain monotone circuits for both polarities of every
+earlier NOT output, correct when \(R_i=j\). The initial case is constant.
+
+\krbold{When \(g_i=0\).} Plug the earlier positive outputs at level \(j\) into the
+cut input cone, obtaining a monotone \(A_j\) correct there. The new thresholds are
+\[
+       T'_{2j}=T_j,\qquad
+       T'_{2j+1}=T_{j+1}\vee(T_j\wedge A_j),\qquad T'_{2M_i}=0.
+\]
+At either new level \(2j+b\), reuse all the old level-\(j\) outputs. The new NOT
+value is the constant \(1-b\) on this level.
+
+\krbold{When \(g_i>0\).} Collect the \(M_i-1\) interior threshold bits \(T_j\) and
+all \(2^{d_i}\) entries \(A_{i,u}\) as a list \(W\). The sum of \(W\) is \(R_{i+1}\).
+Compute its thresholds by monotone dynamic programming. On the new level \(k\)
+the complement of any bit of \(W\) equals the threshold at \(k\) on all other bits.
+Thus \(T_j\wedge\neg T_{j+1}\) selects the old level on this promise. Gate each stored
+old output by its level selector and take the OR. With both polarities available,
+select the table entry by matching the visible bits to \(u\). Its complement gives the
+new NOT output. All these circuits are monotone on the full cube and correct on their
+specified levels.
+
+\krsub{Spending only the remaining inversions}
+At the end compute the original output at every level using the stored NOT outputs.
+On \(Q\), thresholds through \(B-1\) are one. Invert only \(T_B,\ldots,T_{M_r-1}\)
+to select the correct output. All inversions are parallel. Every stage uses polynomially
+many gates since \(M_i,2^{d_i}\le2^r\le n\). Earlier level circuits are shared as DAG
+nodes, so the costs add across stages.
+
+\ptitle{05 \quad / \quad CONVERSE}{Implementing a prescribed sequence of NOT values}
+
+Let \(v(0),\ldots,v(M-1)\) be distinct \(r\)-bit words in decreasing lexicographic
+order. For NOT \(i\) fix a set \(P_i\) of allowed earlier gates. The necessary condition
+on a chain of inputs is
+\[
+ j<k,\quad v_i(j)=0,\quad v_i(k)=1
+ \quad\Longrightarrow\quad
+ \exists h\in P_i:\ v_h(j)=1,\ v_h(k)=0 .
+ \tag{1}
+\]
+Otherwise the primary inputs and the visible inputs to NOT \(i\) have only increased,
+so its output cannot rise.
+
+\krsub{Sufficiency given monotone thresholds}
+Suppose \(J\) is a monotone rank with values in \(\{0,\ldots,M-1\}\) and its thresholds
+are available by monotone circuits. Feed the following expression to NOT \(i\),
+in topological order, writing \(z_h\) for the actual earlier NOT outputs.
+\[
+      \bigvee_{j:\,v_i(j)=0}
+      \left([J\ge j]\ \wedge\
+       \bigwedge_{\substack{h\in P_i\\v_h(j)=1}} z_h\right).
+\]
+On level \(k\), if \(v_i(k)=0\), the term \(j=k\) fires by induction. If \(v_i(k)=1\),
+every earlier term fails by (1), and later terms fail their threshold. Thus \(z=v(J)\).
+The cost beyond the thresholds is \(O(Mr^2)\).
+
+For output selection, \([J\ge j]\wedge\bigwedge_{h:v_h(j)=1}z_h\) is true exactly
+when \(J=j\). Earlier words have a one where the actual word has a zero at the first
+difference. Thus monotone level-specific outputs can be combined with no further NOTs.
+
+\krsub{A schedule attaining the bound for each \(0\le G\le r-1\)}
+Give each of the first \(r-1\) NOTs access to every predecessor. The last sees only
+the first \(r-1-G\). List all \(B\) prefixes in decreasing binary order. Within each
+group of \(2^G\) consecutive prefixes with the same visible bits, give the first prefix
+both last-bit values, one then zero. Give the others only zero. The last bit can rise
+only as the visible word strictly decreases. All earlier bits satisfy (1) by lexicographic
+order. The number of words is exactly \(B+B/2^G\).
+
+\boxnote{\krbold{Example.} With four NOTs and two missing pairs the last gate sees
+only the first. The ten words, read as binary numbers, are
+\(15,14,12,10,8,7,6,4,2,0\). The reset from 8 to 7 is possible because the first bit
+falls.}
+
+\ptitle{06 \quad / \quad EXACT TRADEOFF}{How many inversions fit above parity?}
+
+\krbold{Reverse conversion.} Suppose \(H\) has a flat circuit of size \(s\) with \(l\)
+NOTs, each negating a monotone function \(A_j(Y)\). Cut these NOTs out. The rest is
+a monotone circuit \(C(Y,z)\) computing \(H\) for \(z_j=\neg A_j(Y)\). Put
+\(D(Y)=\sum_{j=1}^l A_j(Y)\). If \(l\le B/2^G\) for some integer \(0\le G\le r-1\),
+use the schedule of Section 5 with rank
+\[
+ J(x)=\begin{cases}
+ \lceil|x|/2\rceil & |x|\le a,\\
+ B-1+D(Y) & |x|>a .
+ \end{cases}
+\]
+The rank fits in \(B+l\) levels. Its thresholds through \(B-1\) are
+\([|x|\ge2j-1]\) for \(1\le j\le B-1\). Above these use
+\([|x|>a]\wedge[D\ge j-(B-1)]\). Unused levels have constant zero thresholds.
+
+On level \(j<B-1\), return \([|x|\ge2j]\). On level \(B-1+k\) use
+\[
+ [|x|>a]\ \wedge\
+ C\left(Y,\left(\left[\sum_{h\ne i} A_h(Y)\ge k\right]\right)_{1\le i\le l}\right).
+\]
+The threshold is the correct complement whenever \(D=k\). The weight test handles
+weight \(a\), which is odd and shares a level with upper inputs of \(D=0\).
+Each expression uses monotone gates. Section 5 selects the expression for the current
+level. There are exactly \(r\) NOT gates and at least \(G\) missing pairs. The size is
+polynomial in \(n+s\).
+
+\boxnote{\krbold{Equivalence up to polynomial size.} For \(0\le G\le r-1\), the two
+resources below simulate one another with polynomial overhead, uniformly in \(G\).
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+\item A circuit for \(F\) with \(r=m-1\) NOTs and at least \(G\) missing pairs.
+\item A flat circuit for \(H\) with at most \(2^{m-2-G}\) NOTs.
+\end{itemize}
+The forward direction uses Section 4 with the numerical bound of Section 2.}
+
+\krsub{Why fixed savings are compatible with small circuits}
+If \(H\) is monotone and has polynomial-size general circuits, then for every fixed \(G\)
+it has polynomial-size flat circuits within this budget. Partition its
+\(N+1\le2B\) weight layers, including weight zero, into consecutive groups of \(2^{G+1}\) layers. Use one
+parallel NOT at each boundary to select the group. The bounded-width monotone simulation
+of Kardeş [1, Lemma 5.1] supplies each group's output. A growing \(G\) requires a
+separate size analysis.
+
+\ptitle{07 \quad / \quad REJECTING CHAINS}{A density bound for small circuits}
+
+This section combines the rank theorem with the packing argument of the first
+FischPoly note [2, Sections 2--3 and 6--7]. Its conclusions depend on that paper argument.
+They apply to the original prime interval without the extra congruences of the orbit
+supplement.
+
+\krsub{The finite inequality}
+Suppose \(H\) projects by constants and variables onto the OR of \(K\) disjoint copies
+of \(\Poly_{q,u}\) at parameters giving monotone size at least \(8^u/2\).
+A circuit of size \(s\) for \(F\) with \(r=m-1\) NOT gates satisfies
+\[
+  \boxed{\quad s+r\ge 8^u/2\qquad\text{or}\qquad
+          K\le M_r-B\le\lfloor B/2^G\rfloor .\quad}
+\]
+Indeed, below the size threshold there is an increasing chain of \(K+1\) rejected
+points in \(Q\) with a different NOT vector at each step. For each fresh block, freeze
+the NOTs at the current vector and OR the resulting output with the frozen inputs of the
+NOTs currently outputting one. This monotone circuit has size at most \(s+r\). It accepts
+all positives of the fresh block, since the first change of a NOT on an increasing pair
+is from one to zero. It must also accept some negative. That negative forces a change
+and can be fixed before proceeding. The rank starts at least at \(B-1\) and increases
+at each change. This proves the inequality.
+
+\krsub{Two consequences}
+The packing in [2] has \(K\ge n^{3/4}/(\log_2 n)^8\) eventually with a superpolynomial
+size threshold. For any polynomial-size family the number of missing pairs must satisfy
+\[
+ G\le\log_2(B/K)\le \tfrac14\log_2 n+8\log_2\log_2 n+O(1).
+\]
+Thus all but \(O(m)\) of the \(\binom{m-1}{2}\) pairs need a path free of intermediate
+NOTs. This is a bound on pairs of gates, independent of how many paths connect them.
+
+For fixed \(0<\epsilon<1/2\), requiring \(G\ge(1/4+\epsilon)m\) gives a
+\(2^{\Omega(n^{\epsilon/7})}\) size lower bound. To check the parameters, set
+\(u=\lceil n^{\epsilon/7}\rceil,\ L=\lceil\log_2 p\rceil\).
+In the notation of [2, Section 6], \(q=O(u^2L)\), \(V=O(uL)\), \(T=O(u^3L^2)\).
+The two rounding arguments for \(J\) and \(M\) tend to infinity since
+\(u^3L^2=o(t)\). Their product gives
+\[
+ K=\Omega\left(\frac{pt}{u^6 L^5}\right)
+   =\Omega\left(\frac{n^{3/4-6\epsilon/7}}{L^{11/2}}\right)
+   > B/2^G
+\]
+eventually. The finite inequality now forces \(s+r\ge8^u/2\).
+
+\ptitle{08 \quad / \quad VERIFICATION}{What is proved and what is tested}
+
+\krsub{Scope of the Lean proof}
+The new section at the end of \texttt{learning-manufacture/lean/FischPoly.lean}
+uses the repository's \texttt{NSeqZ} semantics. The constructor \texttt{NotProfile.step}
+takes a selector, a table monotone in the primary input, and the equation for the
+actual NOT output. \texttt{NotProfile.rank} constructs the rank of Section 2 with
+its numerical upper bound. \texttt{NotProfile.high} proves that the upper vector
+agrees with the one at the top. \texttt{NSeqZ.freezeAt} substitutes that vector,
+and \texttt{fisch\_profile\_sharp} transfers the existing monotone lower bound.
+
+For the parallel case \texttt{NSeqZ.profileStep} uses a program computing a NOT input
+\(f\) with prefix outputs \(z\). Set \(A_u(x)=1\) if some \(w\le x\) has \(z(w)=u\)
+and \(f(w)=1\). This table is monotone. At \(u=z(x)\) it agrees with \(f(x)\) by
+\texttt{NSeqZ.lex}. The proof of \mbox{\texttt{NSeqZ.parallelThreeProfile}} starts from
+\mbox{\texttt{NSeqZ.fullProfile}} and uses this step three times with the same prefix.
+
+The translation from wiring diagrams to programs, the circuit conversions and the
+packing argument are paper steps. Neither reduction to POLY is used in Lean.
+
+\krsub{Exhaustive small checks}
+Run \texttt{python3 check\_dependencies.py} in this directory with assertions enabled.
+The checker enumerates all 75 topologically ordered dependency graphs with one through
+four NOTs. For each graph it enumerates all nonempty subsequences of the descending
+state list and checks (1) on every ordered pair by a subset recurrence. This covers
+4,196,313 graph and sequence combinations. Each row gives the maximum length at each
+exact number of missing pairs.
+
+\begin{center}
+\begin{tabular}{@{}c|rrrrrrr@{}}
+\(r\) by \(G\)&0&1&2&3&4&5&6\\ \hline
+1&2&&&&&&\\
+2&4&3&&&&&\\
+3&8&6&5&4&&&\\
+4&16&12&10&9&7&6&5
+\end{tabular}
+\end{center}
+
+The script also treats all table entries as independent Boolean inputs and checks
+99,542 assignments and 643,165 increasing edges. Finally it tests the schedule and
+monotone selectors through eight gates, including the boundary at weight \(a\).
+It checks the active minterm for arbitrary truth tables on up to three bits.
+
+\krsub{Sources and remaining question}
+[1] G. Kardeş, \href{https://arxiv.org/abs/2612.00464}{\emph{Nearly Optimal Negation
+Bounds for Monotone Boolean Functions}}, 2026, Sections 5--6.
+
+[2] \emph{FischPoly and the last negation}, \texttt{fischpoly.pdf} in this directory,
+Sections 2--3 and 6--7. The underlying monotone theorem is
+\texttt{poly\_exp\_sharp} in \texttt{MonoPoly.lean}.
+
+\boxnote{A circuit with all pairs present has \(G=0\) and can use all \(2B\) levels.
+The argument supplies no superpolynomial bound for this case. The gap at \(m-1\)
+NOT gates therefore remains open.}
+\end{document}

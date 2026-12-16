@@ -1,0 +1,542 @@
+\input{../layout}
+\hypersetup{pdftitle={A permutation before the last translation},
+ pdfsubject={Balanced outputs in the full range and a uniform address at the midpoint}}
+\renewcommand{\running}{A permutation before the last translation}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/8eb6aea29f5cb85c6e7b562f34b123105e693beb/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\avref}[1]{\href{\base/symbols.pdf\#page=#1}{AV, p.~#1}}
+\newcommand{\uref}[1]{\href{\base/condense.pdf\#page=#1}{U, p.~#1}}
+\newcommand{\mref}[1]{\href{\base/slots.pdf\#page=#1}{M, p.~#1}}
+\newcommand{\GG}{\mathcal G}
+\begin{document}
+\linespread{1.25}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{Theorems CB and CC}{results}
+\mast{Pseudorandomness and complexity}{A permutation before\\the last translation}
+\noindent\textbf{Abstract.} We turn the constructions of U and AV
+into prefixes of efficiently invertible permutations. In the central
+range a single such permutation also supplies a uniform address
+and the word to translate there. Only the translation table needs
+a public choice to reach the optimal output length.
+\ruleend
+
+\sub{The experiment}
+For uniform $X\in\bits^n$ an observer receives $f(X)$ or a uniform
+independent candidate. It knows all parameters and may read
+$d=n-k$ individual bits of $X$ adaptively with unrestricted
+computation. Write $\adv(f)$ for the maximum absolute acceptance
+gap. Logs are binary. Fix $0<\eps<1$.
+
+\boxnote{\textbf{Theorem CB.} For sufficiently large $k\le n$
+we construct permutations of the $n$ bits in uniform deterministic
+polynomial time in both directions. Their first $m$ bits have
+$\adv\le\eps$ without advice and
+\[
+  k-m=O_\eps(\sqrt{\log k}) .
+\]
+For every fixed $\lambda>0$, whenever $|k/n-1/2|\ge\lambda$
+and $d>0$, we can take $k-m=\log\log k+O_{\eps,\lambda}(1)$.
+At $d=0$ use the identity.}
+
+In the central range $.49n\le k\le .51n$ the permutation version
+also preserves the variable-error bound of \href{\base/symbols.pdf}{AV}.
+With $D=\lceil\log(4n)\rceil$ and integers $1\le z\le D/\lceil\log D\rceil^2$
+it achieves advantage at most $2^{-z}$ at loss
+$O(\sqrt D+z\log D)$, uniformly in $z$.
+
+These statements give exact balance for the indicated lengths.
+The advantage is averaged over candidates. The permutation may
+depend on $k$. The optimal loss without advice at $n=2k$ remains open.
+
+\topic{A table that acts on two output fields}
+\sub{Theorem CC}
+In the central range there is a uniform deterministic polynomial-time
+permutation, with a uniform polynomial-time inverse,
+\[
+                 \Phi(x)=(F(x),G(x),A(x),R(x)).
+\]
+Write $|F|=k-e$. For fixed $\eps$ we have
+\[
+ e=\Theta_\eps(\sqrt D),\quad |G|=a=e-\ell,\quad
+ \ell=\log\log k+O_\eps(1),\qquad |A|=\log n+O_\eps(1).
+\]
+The prefix $F$ alone satisfies $\adv(F)\le\eps$.
+For every function $b:\bits^{|A|}\to\bits^a$, replace the second
+field by $G+b(A)$, keeping all other fields. This is a permutation
+with inverse given by the same addition followed by $\Phi^{-1}$.
+
+\boxnote{A public word of $O_\eps(n)$ bits specifies $b$ with
+\[
+             \adv\big(F,\,G+b(A)\big)\le\eps .
+\]
+A $1-2^{-\Omega_\eps(n)}$ fraction of words work, simultaneously
+for all central $k$ at a fixed $n$ by taking initial segments.
+Evaluation and inversion use just one block of
+$O_\eps(\sqrt{\log n})$ public bits.}
+
+All four fields before the addition are mutually independent and
+uniform on the uniform input. In particular neither the address
+nor the unmodified suffix is computed from the public word.
+Unlike the linear sketch in \href{\base/offsets.pdf}{BZ}, $A$
+is a field of an explicit permutation and can be nonlinear in $x$.
+
+\sub{Proof plan}
+Pages 3--4 reserve input directions for inverting the final
+projections and check their effect on the targets.
+Pages 5--6 give the result outside the central range.
+Pages 7--10 treat the central construction at two stopping times.
+Pages 11--12 prove the table bound and express the remaining
+choice as one additive counting condition.
+
+The address length is within a constant of the minimum for the
+distinctness criterion on page 7 at our chosen stopping time.
+This is a statement about that criterion. We do not prove an
+address lower bound for arbitrary encoders.
+
+\topic{Reserving directions for inversion}
+Let $H$ be a full row rank syndrome matrix of rank $p$.
+After fixing $Hx$ and a visible header, suppose the first $m_0$
+output coordinates have affine form $A_0x+c$, including the header.
+Its rows are onto on $\ker H$. The header rows and their constants
+are chosen using the syndrome alone. Let $I_0x$ be the additional
+linear part of the identifier, of length $q_I$.
+
+\sub{The linear choices}
+Let $S=V\oplus W\subseteq\ker H$ be the space of translations.
+Assume $A_0$ kills $W$ and is injective on $V$. Put
+$K=\ker H\cap\ker A_0\cap\ker I_0$. We can choose a space
+$D_*$ of dimension $b$ in $K$ disjoint from $S$ whenever
+\[
+            n-p-m_0-q_I-\dim W\ \ge\ b .                         \tag{1}
+\]
+Indeed $K\cap S\subseteq W$. Extend a basis of the intersection
+inside $K$. Write $D_*=\operatorname{im} E$ for its basis matrix.
+Choose a linear map $\Gamma$ with $\Gamma E=1_b$ and
+$\Gamma S=0$ by basis extension. Define
+\[
+                       P=1_n+E\Gamma .
+\]
+Then $P$ fixes $S$ pointwise, kills $D_*$ and preserves $Hx$,
+the preliminary coordinates and the identifier.
+
+\sub{Evaluation and inversion}
+If $B(x)$ denotes the next $b$ bits in the old construction,
+use instead
+\[
+                         \Gamma x+B(Px).                         \tag{2}
+\]
+Here $B$ may also include extra marker coordinates. With the
+syndrome and preliminary output fixed, take any solution $x_0$
+to their equations. Replace it by $Px_0$. Then all $x$ giving
+those values have unique expressions
+\[
+       x=Px_0+c'+Ew,\quad c'\in\ker H\cap\ker A_0\cap\ker\Gamma,
+       \quad w\in\bits^b .
+\]
+Output the coordinates of $c'$ in a fixed basis along with the
+syndrome and previously specified fields. Recover $Px=Px_0+c'$
+first, then $w$ by (2), and finally $x$. All bases and particular
+solutions use a fixed elimination order. The bases may depend on the
+syndrome and header. The particular solution also uses the
+preliminary value. Neither computation needs a read set.
+
+\topic{Why the old counts survive}
+\sub{Transport}
+At a translated test let $x'$ be a representative and write
+$x=x^0+x'+u$, with $x^0\in S$. In U take $u=0$. In AV it is
+a pure shift in $W$ killed by the linear quotient $D_i$ used for
+the last projections. The particular translation $x^0$ can
+depend on the arrangement. The paired inputs have identical
+syndrome and header. In (2) we have
+\[
+ \Gamma x=\Gamma x',\qquad Px=x^0+Px'+u .
+\]
+Thus the common word contributed by $x^0$ is unchanged. The
+individual shifts now come from $Px'$. The targets for the last
+bits change at each point by the fixed vector $\Gamma x'$.
+This does not require the matrices $P,\Gamma$ to be shared
+across the list. Each must be identical at corresponding points.
+
+\sub{Different targets at different points}
+In the shifted quadratic calculation of \mref{6}, a hit at point
+$j$ asks for a prescribed value $a_j$ on $l$ bits. Its centered
+indicator has the expansion
+\[
+  2^{-l}\!\!\sum_{0\ne t\in\bits^l}(-1)^{t\cdot a_j}
+                                      (-1)^{t\cdot B_j}.
+\]
+The coefficient norm is at most one. In a product, reduce repeated
+parities modulo two. The sum of absolute coefficients is still at
+most one. The
+constant Fourier term still gives the independent benchmark,
+since every target has probability $2^{-l}$ in that experiment.
+The same shifted parity estimate applies to every other term.
+This proves the same moment bounds for pointwise targets.
+
+For the final polynomial of \mref{7}, prescribe a different target
+for each entry of a list of distinct identifiers. At any number
+of different common words the arguments remain pairwise distinct.
+Interpolation still gives independent uniform evaluations within
+the stated degree budget. Describing targets adds at most
+$O(P_1 D)$ bits for $P_1=2^{\lfloor D/12\rfloor}$ entries.
+This is $o(P_2D)$ for $P_2=2^{\lfloor D/8\rfloor}$. Thus the union
+bound works simultaneously for the new targets, including those
+depending on the header. In every use, the list and the targets
+are fixed before exposing the current common word.
+
+\topic{Inverting the construction away from the midpoint}
+First suppose $k,d\ge\delta n$ for fixed small $\delta>0$.
+Use \href{\base/condense.pdf}{Theorem U} with its original
+accuracy and advice parameters. In the zero-advice application
+choose $0<\sigma<\min(1/8,1-H_2(1/2-\lambda))$ for
+$0<\lambda<1/2$, where $H_2$ is binary entropy.
+
+\sub{Which inputs to retain}
+At each syndrome compute the original header rows. Use a basis of
+the syndrome row space as the $p$ coordinates saved on page 3,
+reconstructing dependent rows before running the original algorithm.
+Require the header rows to be independent on $\ker H$. At the
+prescribed header require successful normalization and the full
+preliminary row rank on $\ker H$. Require these tests also for
+retention on \uref{10}. They cost nothing on the rank successes
+already counted there, since surjectivity on a leaf with syndrome
+fixed implies global surjectivity on $\ker H$.
+
+For a failed header rank test replace the entire branch by linear
+coordinates on the syndrome slice. For a later failure complete
+the independent header by linear coordinates there, keeping its
+value. Include the unused coordinates in the output permutation.
+All tests used for these fallbacks are computable from the
+syndrome, then the header. No computed branch depends on $J$.
+
+\sub{The remaining projections}
+Use $S=V\oplus W$ from \uref{6}, $I_0=Q'Z$ from \uref{9},
+and $b=m-m_0=O_\eps(D)$ with constants also depending on
+$\delta,\sigma$. The left side of (1) is at least
+$\gamma n-O_{\eps,\delta,\sigma}(D)$ since $\dim W\le d-\gamma n$,
+$p,q_I=O_{\eps,\delta,\sigma}(D)$ and $m_0\le k$.
+Apply (2) to all the remaining bits together.
+
+The two translations on \uref{12} leave the common input to the
+merger equal to $(y_T,w_0,\pi,0,\ldots,0)$, including any advice
+$\pi$. Page 4 justifies the individual shifts and targets in the
+two estimates on \uref{11}. The count of exceptional triples and
+the sum over reached prefixes are unchanged. Hence this is a
+permutation version of U with the same advice bound in this range.
+In particular no advice is needed at the stated fixed gap.
+
+\topic{The two ends of the range}
+For $d=0$ use the identity. For sufficiently small positive $d/n$
+use the permutation in \href{\base/walk.pdf}{D}. For $k<n^{1/3}$
+use the projected field inverse cited on \mref{2}, keeping the unused
+field coordinates after the output. Inversion with zero fixed is
+itself a permutation. It remains to cover
+$n^{1/3}\le k\le c_\eps n$ with $c_\eps$ as in M, decreasing
+the constant if necessary. These ranges allow a fixed $\delta$
+on page 5.
+
+\sub{Keeping the independent coordinates of M}
+Use the notation of \href{\base/slots.pdf}{M} on this page.
+The common check matrix $Z$ determines the syndrome, all preliminary
+rows, the identifier and the slot. The additional coordinates
+$Y_1,Y_2,T_1,\ldots,T_N$ in a basis completion supply the two
+projections. Reserve $a+b$ further coordinates $J_*x$ disjoint
+from them in the same completion.
+Indeed $\dim\ker Z\ge\kappa\lfloor n/P\rfloor-O_\eps(PD)$
+on \mref{3}. The projections take $O_\eps(PU)$ coordinates,
+where $U=\lfloor\gamma n/P^2\rfloor$. Decrease the fixed
+$\gamma$ to leave at least half the available dimension, enough
+for $a+b=O_\eps(PD)$ as $P=O_\eps(\log n)$. The small-$k$
+cutoff of M can be decreased accordingly.
+
+Add $J_*x$ to the last $a+b$ output bits. At fixed syndrome require
+full preliminary row rank as on page 5. All these rows factor
+through $Z$. Use linear completions within $Z$ for the preliminary
+bits, including fallbacks and the unused check coordinates.
+Here too we store a basis for the syndrome rows.
+Output the other basis coordinates except $J_*x$. Once they are
+known the old projections can be evaluated, so the modified final
+bits determine $J_*x$ exactly.
+
+\sub{The random origin}
+Condition on $ZX$ and now also on $J_*X$. At each test point
+$X+v$ the additional target shift is the fixed $J_*X+J_*v$.
+The common projection coordinates at $X$ are still independent
+uniform. Apply page 4 separately within each class of distinct
+identifiers on \mref{6} and \mref{8}. The first rank successes
+on \mref{5} still contribute. Thus the original failure bound,
+averaging over origins and the adaptive conclusion all hold.
+
+\topic{Two stopping times in the central range}
+Use the parameters and construction of \href{\base/symbols.pdf}{AV}
+with error parameter $z$ as on page 1. In particular let
+\[
+ s=\lceil\sqrt D\rceil+z+8,\quad u=30s,\quad
+ \gamma=2^{-u},\quad\eta=2^{-z-8},
+\]\[
+ g=\lceil\log(2(k+2))\rceil,\quad r=\lceil\log(n/g)\rceil,\quad h=r-u .
+\]
+Thus $h$ is the original stop parameter of AV and $g2^h<2\gamma n$.
+Denote its arrangement count by $A_0'$, its merger count by $Q$
+and its number of slots by $N_*$. All are powers of two.
+Use AV's loss $e$ and set
+\[
+ e=\lceil\log(C_0A_0'Qg/(\gamma\eta^3))\rceil,\quad
+ \mu_\tau=2^{\tau+e},\qquad M_\tau=\frac{\mu_\tau}{A_0' QN_*}
+                   \quad(\tau=h,r).
+\]
+Here $C_0$ is a sufficiently large absolute integer. In this
+notation $r$ denotes a stopping depth, not the field degree on
+\avref{3}. From
+\avref{15}, $M_h\ge C_0 D/(2\eta^2)$ and
+$M_r=2^u M_h\le D2^{O(s)}$. Both are integers.
+Let $L_0=64/\eta$. Use a marker of length $\log(L_0M_r)$.
+The tag $Z_*$ consists of the arrangement, merger index, slot
+and marker, and has exactly $r+e+\log L_0$ bits.
+
+\sub{Claim needed at the two stops}
+There is a permutation with initial fields $(F,Z_*)$ where
+$|F|=k-e$ and
+\[
+ \adv(F)\le 16\eta,\qquad
+ \E_{\rm id}\big|\{Z_*(x): x\in P,\ F(x)=Y\}\big|
+                                 \ge(1-16\eta)\mu_r .              \tag{3}
+\]
+Here $Y$ is uniform independent of $X$. Pad to distinct reads.
+The prefix face $P$ results from any $d-r$ adaptive reads given
+$Y$, possibly with independent coins. As in \href{\base/lookup.pdf\#page=2}{BY}, the expected number
+of inputs before identifying equal tags is exactly $\mu_r$, since
+the reached prefixes at a fixed candidate partition the cube.
+In particular a tag for this estimate needs at least
+$r+e+\log(1-16\eta)$ bits.
+
+The later stop at $d-h$ reads uses a labelled continuation of
+depth $h$. At the earlier stop the entire face accepts.
+
+\topic{Making the tag part of the permutation}
+\sub{Reversible indices}
+Use the full rank $p=h_0=C_1D^2$ syndrome of \avref{5}.
+Write it as two field elements $(l,v)$ of equal bit length.
+On \avref{11} replace their product by
+\[
+       v'=\bar l v,\qquad \bar l=l\ (l\ne0),\qquad \bar 0=1 .
+\]
+Use the prescribed bits of $v'$ for the seeds. Save the raw index
+bits in $Z_*$ and save $l$ and every remaining bit of $v'$ in the
+unused output. This recovers the syndrome by division, even at
+$l=0$. A layout label means the index string itself, even when
+two indices produce identical layouts.
+
+On every syndrome slice used on \avref{11} the codimension is
+at most one. The change costs at most $2^{1-h_0/2}$ in variation
+since it is confined to $l=0$. With large $C_1$ the original
+$n^{-4}$ seed error still holds using the exponential estimate
+there. As in AV, prescribe the header and arrangement and fix
+the parity quotient before applying the estimate on that slice.
+
+\sub{The remaining fields}
+Take the preliminary output of \avref{12}, of length
+$m_0=k-h_0-C_2D$. Impose the global rank tests and linear
+fallbacks of page 5. On a counted rank success all rows are
+onto on $\ker H$. Indeed the parity quotient can be set on the
+pairs and $H,T$ corrected on the unpaired region, and the last
+rows are onto with these values fixed. This uses the global
+$(H,T)$ test and the leaf rank on \avref{12}.
+
+Apply page 3 with $I_0=Q'Z$ as on \avref{13}, increasing the
+condenser dimension to $k+r-m_0$. Include both the remaining
+$k-e-m_0$ bits of $F$ and the marker in (2). The bound (1)
+holds since $q_I,b=O(D^2)$ and
+$\dim W=\lfloor d-\gamma n\rfloor-h_0-a_0$, where $a_0$ is
+the header length. The surplus is at least $\gamma n-O(D^2)$.
+
+On fallback, assign the marker its own coordinates after the
+output on the syndrome slice. Reorder all fields as on page 7.
+The tag contains the index bits on all branches. To invert,
+use them and the remaining syndrome fields to obtain $Hx$,
+then read the header from $F$. This determines the branch and
+all matrices before recovering the coordinates of page 3.
+
+\topic{Counting different markers}
+Use \avref{13} at a representative with $j=d-\tau$ assigned
+positions. Let $p_i$ be the accepting fraction passing the
+unpaired header test in a passing arrangement $i$. At $\tau=r$
+test that one face. The layout estimates on
+\href{\base/symbols.pdf\#page=6}{AV, pp.~6--10} only use
+$j=d-O(D)$ and, at the later stop, at most $h$ additional
+double hits. The larger face needs no enlargement. Its extra
+$r$ free bits increase the retention dimension to at most
+$k+r-m_0$ by restriction to a $k$-face with successful ranks,
+or directly by the free dimension calculation on \avref{12}.
+The rank and seed bounds apply on the larger face as well.
+
+\sub{Before the last polynomial}
+Write $\nu_\tau=\mu_\tau/(A_0'Q)$. For any subset of slots $S'$
+the starting count for a fixed merger index is at least
+\[
+  (p_i |S'|/N_*-\eta^2)\,2^{k-e-m_0}\nu_\tau
+\]
+by AV, equation (9), on the $2^{k+\tau}$ available inputs.
+At each retained point the common word has its own shift computed
+from $Px'$ and the prescribed output changes by $\Gamma x'$.
+Use the moment bound on \avref{15} as justified on page 4.
+Increasing $\nu_h$ to $\nu_r$ only improves the bound.
+Except with probability $2^{-24U_*}$ the capped lists with
+cap $2^{a_1}M_\tau$, $a_1=\lfloor D/32\rfloor$, contain at least
+$(p_i-3\eta)2^{a_1}\nu_\tau$ points. Here $U_*=\lfloor\beta M\rfloor$
+is the budget on \avref{15}. Identifiers remain distinct.
+
+\sub{The marker bits}
+Use the header polynomial of \avref{16} with $\log(L_0M_r)$
+additional output coordinates. At each entry add the corresponding
+marker part of $\Gamma x'$. For a fixed slot word and list of
+length $l'\le 2^{a_1}M_\tau$, a uniform polynomial gives at least
+$l'2^{-a_1}-\eta M_\tau$ hits except with probability
+$\exp(-\eta^2M_\tau/2)$. Keep the first at most $M_\tau$ hits.
+Their translated markers are still independent uniform.
+The chance of at least $v=\lceil\eta M_\tau\rceil$ repeats is
+at most $\binom{M_\tau}v L_0^{-v}\le(\mathrm e/64)^v$,
+by exposing them successively.
+
+\topic{Transporting the two counts}
+The combined error on page 9 is at most $2^{-4R_*}$ for
+$R_*=256D$ by increasing $C_0$. As on \avref{16},
+$2^{a_1}M_r=2^{D/32+o(D)}\le P_1$. For $P_2$ proposed failing
+words the interpolation points are all distinct. Besides those
+words the data cost $O(P_1(D^3+R_*))=o(P_2R_*)$ bits, including
+the varying targets and marker shifts. Outside $o(\eta)$ of
+headers both list guarantees hold simultaneously, with fewer
+than $P_2$ bad common words per list.
+
+\sub{Counting slots}
+Any $K_*=\eta N_*$ slot words are independent under a uniform
+common word after fixing the preceding blocks. Thus the chance
+of $K_*$ failing slots is at most
+$\binom{N_*}{K_*}2^{-K_*R_*/2}\le 2^{-24U_*}$.
+Charge failures $M_\tau$ each and other slots $2\eta M_\tau$
+each. This leaves $(p_i-6\eta)\nu_\tau$ distinct tags or more for that merger index.
+By AV, equation (10), fewer than $2^{\gamma n}$ common inputs
+fail to give at least $(p_i-7\eta)\mu_\tau/A_0'$ distinct tags
+after summing merger indices. Tags distinguish all their indices.
+
+\sub{Recovering two deficient modes}
+Use the same swaps as on \avref{17}. The added displacement
+$u=g_ex'-x'$ lies in the pure shifts, killed by $D_i$. Hence
+$D_iPx=D_ix^0+D_iPx'$ by page 4. The record still contains the
+original exceptional word $D_ix^0$. Neither $P$ nor the marker
+needs to be decoded to recover the answers and translated target.
+By \avref{18} the ideal mass of two deficiencies is at most
+\[
+ (A_0')^2 2^{n-t-t_V+2(j-c_W)+2B_\tau+2\gamma n-j}
+       \le 2^{-t+12\gamma n+O(D)}=o(\eta),
+\]
+where $t\ge100\gamma n$ is the swap dimension,
+$B_h=g2^h<2\gamma n$ and $B_r=0$.
+In particular the masks are decoded using the two original pure
+shift quotients. The map $P$ does not have to commute with the
+swaps on arbitrary inputs. It fixes every pure shift.
+Set $p_i=0$ on failures. By AV, p.~18 the average $p_i$ is at
+least $p_{\rm acc}-2\eta$. Dropping one mode costs at most $\eta$. At $h$ sum the resulting lower bound
+$(p_{\rm acc}-10\eta)\mu_h$ over reached prefixes, then repeat
+for rejection. At $r$ take $p_{\rm acc}=1$ and average the
+distinct counts. Including discarded ideal mass gives (3).
+Since $16\eta\le2^{-z}$ this completes CB.
+
+\topic{One translation at each address}
+Fix $z$ with $64\eta<\eps$, and use
+$\ell=\lceil\log g\rceil+C_\eps$ for a large fixed integer
+$C_\eps$. Now $e=\Theta_\eps(\sqrt D)$, so $a=e-\ell$ is positive
+eventually. Put $\mu=2^{r+\ell}\ge 2^{C_\eps}n$.
+Split the tag $Z_*$ into an address $A$ followed by its last
+$a$ bits $G$. Then
+\[
+           2^{|A|}=L_0\mu=:N,\qquad
+           |A|=\log n+O_\eps(1).
+\]
+Reorder fields as on page 2. Thus the public operation on the
+suffix is addition of just one $a$-bit word. Any translation
+preserves the permutation.
+
+\sub{One row of the selection problem}
+Fix an initial target $y$ for $F$, a prefix $P$ of $d-r$ reads
+with answers and an arbitrary labelled continuation of depth $r$.
+Let $\mathcal T$ be the inputs agreeing with the prefix and
+accepting below it with $F(x)=y$. Put
+\[
+   S_i=\{G(x):x\in\mathcal T,\ A(x)=i\}\quad(0\le i<N).
+\]
+Each $S_i$ is a set. We seek the following inequalities simultaneously
+for all these rows and all $a$-bit suffix targets $y'$,
+\[
+   \sum_{i<N}\ind_{\{b(i)+y'\in S_i\}}
+       \ \ge\ 2^{-a}\sum_{i<N}|S_i|-\eta\mu .                      \tag{4}
+\]
+A hit is witnessed by an actual accepting input. An address
+contributes at most one hit, even if it has several suffixes.
+There is no need to specify a slope or any other affine coefficient.
+
+\sub{Generating the table}
+Divide the $N$ addresses into consecutive batches of $a$, padding
+the last. In each batch use the stationary lazy walk on the square
+of side $2^a$ from \href{\base/windows.pdf\#page=4}{BV, p.~4},
+with 128 steps between observations. Use the first coordinate as
+$b(i)$. Blocks are independent, each taking
+$2a+512(a-1)$ bits. The total is $O_\eps(n)$. To evaluate at $i$,
+division by $a$ determines both the block and the stopping point
+inside it. No walk needs to be followed across block boundaries.
+For any one $k$ this also defines a deterministic evaluation
+procedure for every possible public word, successful or not.
+
+\topic{Returning to adaptive reads}
+\sub{A single choice works for all rows}
+In (4) subtract $2^{-a}|S_i|$ from each indicator. Under the uniform
+vertex law the result has mean zero and absolute value at most
+one. By \href{\base/windows.pdf\#page=4}{BV, equation (2)}
+the probability of failure for a fixed row and target is at most
+\[
+        2\exp(-c_0\eta^2\mu^2/N)=2\exp(-c_0\eta^2\mu/L_0).
+\]
+Use $V=N$ there. The bound holds across restarts since the
+moment generating functions multiply, or by taking the transition
+between batches to be uniform averaging. There are fewer than
+$2^{k-\ell}3^n n^{2^r}2^{2^r}<2^{8n}$ tests for large $n$.
+Choose $C_\eps$ large enough to beat this count, with an exponential
+margin for a union over all central $k$.
+
+\sub{Charging duplicate tags once}
+Fix any table satisfying (4). At the actual prefix define
+\[
+ B(P,y)=|\{x\in P:F(x)=y\}|-
+                   |\{Z_*(x):x\in P,\ F(x)=y\}| .
+\]
+An accepting subset loses at most this many entries by counting
+each tag just once. Therefore (4) supplies at least
+$2^{-a}(|\mathcal T|-B(P,y))-\eta\mu$ accepting inputs at
+$(y,y')$. The prefix and its continuation may depend on the
+whole public word and both candidate fields.
+
+Sum with factor $2^{-n}$ over candidates and reached prefixes.
+The first term gives acceptance with $F(X)$ and an independent
+uniform suffix. By (3) it is within $16\eta$ of ideal. The cost
+of duplicates is $\E_{\rm id} B(P,Y)/\mu_r\le16\eta$ by (3),
+since the independent suffix can serve as observer coins. The
+last term costs $\eta$ as $\mu 2^{-n}=2^{-(k-\ell)-(d-r)}$.
+Complement the labels for the reverse bound. This proves CC.
+The average here is over the ideal experiment, so it allows
+the decision tree to change with the candidate.
+
+\boxnote{Finding a deterministic polynomial-time $b$ satisfying
+(4) would suffice for the uniform optimum. Compared with
+\href{\base/offsets.pdf}{BZ} the lists here have a shorter
+address and a shorter suffix. They are defined from a permutation
+with nonlinear projections. We do not obtain BZ's polynomial-time
+row enumeration for these lists or a uniform selection rule.}
+\end{document}

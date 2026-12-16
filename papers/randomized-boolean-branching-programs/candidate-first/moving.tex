@@ -1,0 +1,654 @@
+\input{../layout}
+\hypersetup{pdftitle={Changing the cut for each rectangle},
+ pdfsubject={Multi-partition covers and read-once verification}}
+\renewcommand{\running}{Changing the cut for each rectangle}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/b7ddeffba59ebaeac47d21e6ab5b7e171352b5f5/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.19}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BM to BP}{results}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\Real}{\mathrm{real}}
+\mast{Pseudorandomness and complexity}{Changing the cut\\for each rectangle}
+\noindent\textbf{Abstract.} A candidate may have many explanations,
+each separating different input positions into two independent
+tests. We determine the leading constant in the number of bits
+needed to index disjoint explanations in the linear regime.
+For a deterministic verifier reading each input bit at most once,
+we obtain an exponential size lower bound even when the verifier
+can depend on the entire candidate.
+\ruleend
+
+\sub{Midpoint results}
+Let $X$ be uniform on $n$ bits. An observer knows the encoder $f$,
+gets $y=f(X)$ or an independent uniform $m$-bit word, and then
+reads $d=n-k$ individual input bits adaptively. Write $\adv(f)$
+for the maximum absolute acceptance gap. Computation is unlimited.
+Put $\ell=k-m$, $D=\log k$ and $g=\lceil\log D\rceil$ with
+binary logs. Fix $0<\eps<1$ and let $z_\eps=\Phi^{-1}(1-\eps/2)$
+for the standard normal distribution function $\Phi$.
+
+For $n=2k$ cover each fibre by at most $R$ rectangles
+$U\times V$, each using its own partition into halves.
+The rectangles must cover exactly the fibre. At $\ell=g+O(1)$
+and $\adv(f)\le\eps$ we obtain the following bounds.
+
+\boxnote{\textbf{BM and BN.} If the covers are disjoint then
+\[
+                  \log R\ge (z_\eps/\sqrt2-o(1))\sqrt k .
+\]
+Every larger leading constant is attainable by balanced encoders
+with polynomial evaluation given $O(k^2)$ public bits. With
+arbitrary overlaps the lower bound holds with half the constant.
+
+\smallskip
+\textbf{BO.} If every fibre has a deterministic read-once
+branching program of size at most $S$, then for each fixed
+positive integer $p$ with $\eps<p/(p+1)$,
+\[
+                 \log S\ge (1-2^{-1/p})k-O_{p,\eps}(\sqrt k).
+\]}
+
+The lower bounds allow any choice of the sets and programs.
+Pages 2--4 and 10--12 treat general $k,d$. Page 13 applies the
+rectangle bound to decomposable circuits. The unrestricted
+uniform optimum at the midpoint remains open.
+
+\topic{Trading interval length for false positives}
+\sub{The setting for BM}
+Fix $0<\alpha\le1/2$. Assume cuts exist. Allow any partition $A,B$ of the $n$
+positions with both sides of size at least $\alpha n$. For each
+candidate take up to $R$ nonempty rectangles on such partitions.
+Let $\beta$ be the real probability of belonging to their union
+for the observed candidate. Put
+\[
+ b=\log R,\quad
+ L=\max\left(1,2^{-n}\sum_{y,i}|U_{yi}|\,|V_{yi}|\right).
+\]
+For exact covers $L\le R$, and for disjoint exact covers $L=1$.
+Let $Q_j(w)$ be the largest probability of an interval of length
+$w$ for $|J\cap A|$, maximizing over allowed cuts, when $J$ is
+a uniform $j$-set. Put $Q_j(w)=0$ for $w<0$.
+
+\sub{A single batch}
+For $\tau>0$ we have
+\[
+ \adv(f)\ge \beta\big(1-Q_d(\ell+b+\log L+2\tau)\big)
+                                      -4\,2^{-\tau}.                \tag{1}
+\]
+For each rectangle, suppressing the indices, assign weight
+\[
+               w=\max\{1/R,\ |U||V|/(L2^{d+\ell})\}.
+\]
+The mean sum of these weights under a uniform candidate is
+at most two. Read a uniform $d$-set $J$ and put $j_A=|J\cap A|$.
+Check the $A$ side if
+\[
+             j_A\ge\log|U|-\log w+\tau .
+\]
+Accept if the answers on this side agree with some word in $U$.
+Use the same rule for $B$ and accept on any match in any
+rectangle. Under the ideal law each check costs at most
+$w2^{-\tau}$. This proves the total error term.
+
+On a covered real input fix any containing rectangle before
+sampling $J$. Either check accepts if performed. Missing both
+places $j_A$ in an interval of length at most
+\[
+ \log(|U||V|)-d-2\log w+2\tau
+   \le \ell+\log L-\log w+2\tau
+   \le \ell+\log L+b+2\tau .
+\]
+This proves (1).
+
+\boxnote{Weighting by volume handles large rectangles. Charging
+each check the same error budget would lose a factor two in
+the leading lower bound for disjoint covers.}
+
+\topic{A second batch shared by all cuts}
+\sub{A shorter interval}
+For each fixed $\alpha$ and $\rho>0$ there is a constant $C$
+such that for all large $k,d$ and some fixed integer $t$,
+\[
+ \adv(f)\ge \beta\big(1-Q_{d-t}(\ell+b+\log L-2g+C)\big)
+                                              -\rho .             \tag{2}
+\]
+First read a uniform $(d-t)$-set $J$. Use the check thresholds
+of page 2 with $\tau$ replaced by $\tau-g$, where $\tau>0$
+will be a large constant. The same missed interval calculation
+works with $C=2\tau+t$. On each side passing its threshold,
+list all words compatible with the answers on that side.
+
+Under the ideal law the expected total length of these lists
+is at most $4\cdot2^{g-\tau}$ by the weight calculation. Accept
+immediately if there are more than $D/4$ listed words. This
+costs at most $32\cdot2^{-\tau}$ since $2^g<2D$.
+
+\sub{Keeping the domains of the words}
+Each word is defined on its own side only. At each unread
+position write a column of symbols $0,1,*$, one per listed
+word, using $*$ outside its domain. There are at most
+$3^{D/4}\le\sqrt k$ column patterns. For positive integers
+$u,h$ let $t=uh$. Independently choose $u$ uniform positions
+among the $k+t$ unread ones, with replacement. For each chosen
+position whose pattern class has at least $h$ elements,
+select $h$ distinct members of that class. Read the selected
+positions in one batch, caching repeats. Accept if at least
+one group of $h$ answers is constant.
+
+Conditional on the first answers and the selections, this costs
+at most $u2^{1-h}$ under the ideal law. For a fixed covered real
+input and its chosen rectangle, with probability $1-o(1)$ each
+side occupies at least $\alpha/2$ of the unread positions,
+by the variance bound for sampling without replacement. This
+estimate is unconditional on the thresholds. At most $h\sqrt k$
+positions belong to small classes.
+
+If a side is checked, its correct word is listed. Selecting
+a position in that side in a large class forces the entire
+group to lie in the same side and have equal answers, by the
+three-symbol columns. The miss probability on this event is
+at most $(1-\alpha/3)^u$ for large $k$. Choose $u$, then $h$,
+then $\tau$ large enough to give (2). The $*$ symbols allow a
+single second batch even when every partition differs.
+
+\topic{The normal quantile in the lower bound}
+\sub{Theorem BM}
+Let $k,d\to\infty$ at arbitrary relative rates. Define
+\[
+           \sigma=\sqrt{\alpha(1-\alpha)kd/(n-1)} .
+\]
+For exact covers and $\adv(f)\le\eps$,
+\[
+           b+\log L\ \ge\ 2g-\ell+(2z_\eps-o(1))\sigma.           \tag{3}
+\]
+In particular at $\ell=g+O(1)$ a disjoint cover requires
+$g+(2z_\eps-o(1))\sigma$ bits. The same lower bound applies
+to $2b$ for arbitrary exact covers.
+
+\sub{An interval estimate}
+Take any $j$ with $j,n-j\to\infty$. If $|A|=an$ then the
+mean and variance of $H=|J\cap A|$ are
+\[
+                 aj,\qquad v^2=a(1-a)j(n-j)/(n-1).
+\]
+The variance follows by summing the indicator covariances.
+Uniformly for $\alpha\le a\le1-\alpha$ the standardized
+variable has distribution function $\Phi+o(1)$. To see this,
+for bounded $|q-aj|/v$ expand
+\[
+ \Pr[H=q]=
+ \frac{\binom j q\binom{n-j}{an-q}}{\binom n{an}}
+ =\frac{1+o(1)}{v\sqrt{2\pi}}\,
+             \exp\left(-\frac{(q-aj)^2}{2v^2}\right).
+\]
+Indeed Stirling's formula in natural logs gives the entropy
+terms at $a+(q-aj)/j$ and $a-(q-aj)/(n-j)$. The linear terms
+cancel. The quadratic terms use the second derivative
+$-1/(a(1-a))$ and the cubic remainder is
+$O_\alpha(v^3(j^{-2}+(n-j)^{-2}))=o(1)$ on each fixed
+standardized window. Sum on this window and use Chebyshev
+outside it, then increase the window.
+
+For $j=d-t$ with fixed $t$, or $j=k+O(\log k)$ when
+$k,d=\Theta(n)$, we have $v\ge(1-o(1))\sigma$. Thus the
+largest interval mass at
+length $2z\sigma$ is at most $2\Phi(z)-1+o(1)$ for fixed
+$z\ge0$, by symmetry and unimodality of the normal density.
+For $a=\lceil\alpha n\rceil/n$ when feasible, the central
+interval attains this limit.
+
+\sub{Conclusion}
+If (3) fails on a subsequence, take $z<z_\eps$ close enough
+that the length in (2) is at most $2z\sigma$ eventually for any
+fixed $C$. Choose $\rho<2(1-\Phi(z))-\eps$ in (2), a
+contradiction. The single batch (1) already gives the same
+leading constant when $g=o(\sigma)$.
+
+\topic{A matching construction with disjoint covers}
+\sub{Theorem BN}
+Fix $\xi>0$, $0<\alpha\le1/2$ and $\kappa>0$. Assume
+$k,d\ge\kappa n$ and take $n$ even if $\alpha=1/2$. For all
+large $n$ there is a balanced encoder at loss $\ell=g+C$
+with disjoint covers satisfying
+\[
+                \log R\le 2(z_\eps+\xi)\sigma.                   \tag{4}
+\]
+It has advantage at most $\eps$ separately for each candidate,
+even with unrestricted feedback. Evaluation takes polynomial
+time given $O(n^2)$ public bits. Constants may depend on the
+fixed parameters. The additive loss constant can increase when
+$\xi$ decreases.
+
+\sub{Three choices made from the input}
+Put $s=\lceil(z_\eps+\xi/2)\sigma\rceil$, $M=2^a$ the least
+power of two above $C_1 n$, and $r=\lfloor\log(k/D)\rfloor$.
+The constants $C_1,C$ will be large. Each of the $M$ indices
+$z$ specifies a cut $A_z,B_z$ with $|A_z|=\lceil\alpha n\rceil$.
+We use operations over $\bits$.
+
+\begin{enumerate}
+\item Choose the cut by $z=Gx$, where $G$ has $a$ rows.
+Write $x_A,x_B$ for the two parts in the chosen cut.
+\item Compute $u=I_z x_A$ and $v=J_z x_B$, each of $s$ bits.
+Together $i=(z,u,v)$ specifies two affine maps.
+\item Output the concatenation
+\[
+                       F_{i,A}(x_A),\quad F_{i,B}(x_B).
+\]
+The output lengths are $m_A=\lfloor m|A_z|/n\rfloor$ and
+$m_B=m-m_A$. The maps may depend on the entire index $i$.
+\end{enumerate}
+
+\sub{The extra cost of the cut}
+For a fixed $y$ and $i$ split the equation $Gx=z$ by guessing
+$G_A x_A=w$ and requiring $G_B x_B=z+w$, where the subscripts
+restrict the columns. For fixed $i,w$, all tests on the input
+are now separate on the two sides. This gives a rectangle.
+All these rectangles are disjoint because each input determines
+$i,w$ uniquely. There are at most $2^{2s+2a}$, proving (4)
+since $a=O(\log n)=o(\sigma)$.
+
+\boxnote{The first choice needs only logarithmically many bits.
+The larger indices are computed on the two sides separately.
+This allows the same $2s$ bits to select both output maps
+without paying twice for them in the rectangle count.}
+
+\topic{Keeping enough cuts at every prefix}
+\sub{Prefix faces}
+Fix $0<\eta<\eps/12$ sufficiently small that
+$2(1-\Phi(z_\eps+\xi/2))<\eps-10\eta$.
+A prefix after $d-r$ distinct reads leaves a face with free
+set $P$ of size $k+r$. On every such face we want a proportion
+at least $1-\eps+8\eta$ of the inputs to select good cuts.
+
+First choose $G$ of full row rank, losing fewer than $c$ ranks
+on every $k$-set, where $c>2/\kappa$ is a fixed integer.
+For uniform rows the failure probability is at most
+$2^{a-n}+2^{n+ca-ck}=o(1)$, by considering $c$ independent
+combinations on any one set. On the prefix face the probabilities
+$w_z$ of the indices $z$ are therefore at most $2^c/M$.
+
+\sub{Independent choices across cuts}
+Choose cuts uniformly and independently. For each cut take
+independent uniform binary Toeplitz matrices $I_z,J_z$ with
+$s$ rows each. In a Toeplitz matrix the entries on one diagonal
+are equal and the diagonals are independent fair bits. Any
+nonzero combination of rows is uniform on the full row length.
+Indeed across successive columns a fixed extreme nonzero row
+introduces a fresh diagonal bit each time.
+
+Call the cut good for $P$ if, with $p_A=|P\cap A_z|$,
+\[
+  \left|p_A-(k+r)|A_z|/n\right|\le s-6\log n,
+\]
+and its $2s$ local rows add $2s$ ranks modulo $G$ on $P$,
+extending each row by zero on the other side. The first
+condition fails with probability at most $\eps-10\eta$ for
+large $n$ by page 4, using the strict slack in the choice of
+$\eta$. On that condition both free side sizes are linear.
+Failure of the rank test costs at most
+$2^{a+2s-\min(p_A,k+r-p_A)}$ by the row observation and a
+union bound on combinations.
+
+For each face the expected bad weight is at most $\eps-9\eta$.
+Hoeffding's inequality bounds the probability it exceeds
+$\eps-8\eta$ by
+$\exp(-2\eta^2/\sum_z w_z^2)\le\exp(-2\eta^2 M/2^c)$.
+Take $C_1$ large enough to union over all $3^n$ faces.
+Also require full joint rank $a+2s$ on the whole input at
+every cut. The same rank test on the full sides costs $o(1)$
+even after summing over $M$ cuts. Fix successful choices.
+The cuts and Toeplitz matrices take $O(n^2)$ bits.
+
+\topic{Sampling the affine maps}
+\sub{Storage and independence}
+Pad each input side into the binary field of degree the next
+power of two at least $n$. Use four independent random
+polynomials over this field of degree less than $2n$. Evaluate
+them at the distinct padded indices $i=(z,u,v)$ to obtain two
+pairs $(a_{i,A},c_{i,A})$, $(a_{i,B},c_{i,B})$. Set
+\[
+             F_{i,A}(x_A)=\pi_{m_A}(a_{i,A}x_A+c_{i,A})
+\]
+and similarly on $B$, with $\pi$ denoting truncation. Evaluation
+on any $2n$ indices gives independent uniform pairs by polynomial
+interpolation. Across two distinct inputs on one side at a given
+index the affine outputs are independent uniform, since the two
+field evaluations determine the pair. Field operations can use
+the quadratic towers of \href{\base/translate.pdf\#page=10}{R}.
+The four coefficient lists take $O(n^2)$ bits in total.
+
+\sub{Balance}
+With probability $1-o(1)$, for every index, the $m$ linear
+parts add $m$ ranks to the $a+2s$ selector rows. For example
+each nonzero combination of the $A$ output rows is uniform on
+$|A|$ bits. Its sign at every nonzero vector has mean zero
+by uniform field multiplication. This proves uniformity by
+character orthogonality. Using independence between sides,
+the failure probability for a given index is at most
+\[
+          2^{a+2s}\left(2^{m_A-|A|}+2^{m_B-|B|}
+                                      +2^{m-n}\right).
+\]
+Each exponent after multiplication is negative of linear order,
+whereas the number of indices is $2^{a+2s}=2^{o(n)}$.
+Full rank makes the output uniform conditional on each index.
+
+\sub{Fixed tests}
+Fix a prefix face as on page 6, a candidate $y$ and a labelled
+continuation of depth $r$ using fresh positions. Let $T$ be
+the inputs at accepting leaves and $q$ their fraction of the
+prefix face. There are fewer than
+\[
+                 2^m3^n n^{2^r}2^{2^r}<2^{6n}
+\]
+tests eventually. Keep only indices good for this prefix,
+writing $T_i$ for the points of $T$ with such an index $i$.
+The discarded inputs occupy at most an $\eps-8\eta$ fraction
+of the \emph{whole prefix face}. We allow all of them to fall
+in $T$. Estimates below use the original random affine maps
+before any conditioning on balance.
+
+\topic{Counting one hit per index}
+\sub{An index rarely contributes twice}
+Put $\mu=2^{\ell+r}$. For a retained index let $Z_i$ count
+the points of $T_i$ giving $y$. Its mean is
+$\lambda_i=2^{-m}|T_i|$. By the prefix ranks,
+\[
+ \lambda_i\le \mu\,2^{c-a-2s},\qquad
+ (q-\eps+8\eta)\mu\le\sum_i\lambda_i\le\mu .
+\]
+In fact the input fraction of index $i$ on the entire face
+is at most $w_z2^{-2s}$. Write $p_B=k+r-p_A$.
+We claim
+\[
+ \E[Z_i(Z_i-1)]\le
+        \lambda_i\left(\lambda_i+
+                    2^{p_A-s-m_A}+2^{p_B-s-m_B}\right).            \tag{5}
+\]
+For ordered pairs differing on both sides the two hits are
+independent. If the $B$ side is fixed, each first point has
+at most $2^{p_A-s}$ possible partners, since the $A$ selector
+has rank $s$ on the free $A$ positions. For a distinct partner
+the extra hit has conditional probability $2^{-m_A}$.
+Interchange the sides for the other case. This proves (5).
+
+For both sides the exponents in (5) are at most
+$r+\ell+1-6\log n$ by the good cut condition. Also
+$\mu=O_C(k)$ and $s$ grows as $\sqrt n$. Thus the parenthesis
+is $o(1)$ uniformly in the test. For $Y_i=\ind\{Z_i\ge1\}$,
+\[
+            \E Y_i\ge \E Z_i-\tfrac12\E[Z_i(Z_i-1)]
+                       \ge (1-o(1))\lambda_i .
+\]
+The bounded variables $Y_i$ are $2n$-wise independent. In
+particular $Y=\sum_i Y_i$ has mean $\lambda$ with
+$(q-\eps+7\eta)\mu\le\lambda\le\mu$ for all large $n$.
+
+\boxnote{Each side may receive more free positions than its
+proportional share. The local selector removes $s$ degrees of
+freedom on that side. The margin of $6\log n$ in the definition
+of a good cut pays for the prefix length correction and the
+loss. Distinct indices can now be counted even if each has
+very small expected mass.}
+
+For example, with $p_A$ near its upper limit, conditioning
+on $x_B$ leaves at most $2^{p_A-s}$ possible $A$ words. The
+excess from this side in (5) is bounded by
+$2^{(r+\ell)|A_z|/n+1-6\log n}$, even if the accepting leaves
+read different positions.
+
+\topic{One choice for every observer}
+\sub{A moment with limited independence}
+For $0<z\le1$ let $Y'$ be a sum of fully independent Bernoulli
+variables with the individual means of the $Y_i$. Both
+exponential moments of $Y'-\lambda$ at $z,-z$ are at most
+$\exp(\mu z^2)$, using $1+u\le \exp(u)$ and
+$\exp(\pm z)-1\mp z\le z^2$. The centred moment of order $2n$
+agrees for $Y$ and $Y'$ by the stated independence. Bounding
+the even term in the sum of the two exponential series yields
+\[
+              \E(Y-\lambda)^{2n}
+                  \le (2n)!\,z^{-2n}\exp(\mu z^2).
+\]
+Take $z=\sqrt{n/\mu}$ and increase $C$ so that
+$\mu\ge2^{C-1}k\ge2^{C-1}\kappa n$ makes $z\le1$ and
+\[
+       \Pr[|Y-\lambda|\ge\eta\mu]\le
+                \left(\frac{4\mathrm e n}{\eta^2\mu}\right)^n
+                    \le 2^{-10n}.
+\]
+Union over all tests and impose balance as on page 7.
+The probability of joint success tends to one. For every
+test the count of accepted points producing $y$ is then at
+least $(q-\eps+6\eta)\mu$ since it dominates $Y$.
+
+\sub{From the prefix to the root}
+Pad the observer to $d$ distinct reads, caching repeats,
+and fix the candidate and the observer's coins. Multiply
+the accepted count at each depth-$(d-r)$ prefix by $2^{m-n}$.
+By balance this is the prefix contribution to conditional
+real acceptance. Since
+\[
+                       2^{m-n}\mu=2^{-(d-r)},
+\]
+summing gives at least the ideal acceptance minus $\eps-6\eta$.
+Complement the leaf labels for the opposite inequality.
+This completes BN.
+
+\sub{Meaning of the leading constant}
+For fixed $\alpha,\kappa,\eps$, first allow any fixed additive
+constant in $\ell=g+O(1)$. The infimum over such families of
+$\limsup (\log R)/(2\sigma)$ for disjoint covers is $z_\eps$.
+The parameter $\xi$ is fixed during each construction.
+At the exact midpoint with equal halves,
+$2\sigma=(1+o(1))\sqrt{k/2}$. Compare the linear cost for a
+single cut per candidate in
+\href{\base/cuts.pdf\#page=1}{AW and AX}. The proof gives no uniform
+polynomial-time algorithm to choose the public word in BN.
+
+\topic{Following a verifier before sampling}
+\sub{Theorem BO}
+Assume $k,d\to\infty$ and fix a positive integer $p$ with
+$\eps<p/(p+1)$. Let $\adv(f)\le\eps$. Suppose that for each
+candidate $y$ a deterministic read-once branching program of
+size at most $S$ decides $f(x)=y$. The next position and state
+may depend on every reply through the state. Size counts nodes,
+including sinks. Each path from the source tests each position
+at most once. Then
+\[
+ \log S\ge k\big(1-(k/n)^{1/p}\big)-\ell
+                        -O_{p,\eps}\big(\sqrt{\min(k,d)}\big).     \tag{6}
+\]
+Only the final decision is required. In particular the bound
+applies if a program computes the entire output. For $p=1$
+at the midpoint and target loss it requires at least
+$k/2-O_\eps(\sqrt k)$ bits to index the nodes.
+
+\sub{A stronger statement with rereads}
+Allow a terminating deterministic verifier to query old bits
+again. Count time by first visits to positions. After stopping,
+one may pad with the remaining positions in increasing order
+and retain the decision. Put
+\[
+ \theta=(k/n)^{1/p},\qquad r_j=\lfloor n(1-\theta^j)\rfloor
+ \quad(0\le j\le p),\qquad r_p=d .
+\]
+At each positive checkpoint $r_j$, record the state immediately
+after the new bit and the set of seen positions $P$. The state
+contains all control information, including a terminal decision
+in the case of padding. Suppose at most $B$ such pairs occur per
+candidate at each checkpoint. Suppose the future on every
+accepting input uses at most $h$ distinct old positions from
+$P$, with unlimited repeats. Define
+\[
+                   K_h=\sum_{i=0}^{\min(h,d)}\binom di 2^i .
+\]
+Then (6) holds with $\log(BK_h)$ in place of $\log S$.
+
+\boxnote{At $n=2k$ and target loss, if $h=o(k)$ and the number
+of seen sets per state at each checkpoint is $2^{o(k)}$,
+the same leading coefficient applies to $\log S$. Indeed
+$\log K_h=o(k)$ by the binomial bound. This extension has a
+condition on the seen sets. The ordinary read-once case needs
+no extra assumption, by the padding argument on page 12.}
+
+\topic{When a suffix has few possible values}
+\sub{Small prefix classes}
+Fix a candidate $y$ and a positive checkpoint $r=r_j$.
+For each possible pair $(v,P)$ let $U_{v,P}$ consist of the
+assignments on $P$ leading to it. Each such assignment defines
+a full cylinder, since no other bit has been seen. The
+cylinders at this checkpoint partition the cube.
+
+Refine each $U_{v,P}$ in all ways by specifying the values on
+any set of up to $h$ positions in $P$. Include the empty
+specification. This gives at most $BK_h$ sets in total, with
+overlaps allowed. Fix a constant $a>0$. Flag a prefix if it
+belongs to any one of these sets of size less than
+\[
+                            H_r=2^{r-a}/(BK_h).
+\]
+The ideal probability of a flag is at most $2^{-a}$ by summing
+the sizes times $2^{-r}$. The flag can be tested using only
+the answers so far.
+
+\sub{A union count with no extra state factor}
+For each pair let $V_{v,P}$ be the assignments on the complementary
+positions that give acceptance with some unflagged prefix in
+$U_{v,P}$. Write $E_y$ for the accepting set of the verifier.
+Then
+\[
+                       \sum_{v,P}|V_{v,P}|\le |E_y|/H_r.          \tag{7}
+\]
+Indeed for such a suffix, take a witnessing prefix and record
+the old positions actually used afterwards and their values.
+This specification is among the refinements. Every prefix in
+the same refined set has the same state and repeats the same
+continuation on the fixed suffix. Induct along that continuation,
+using the specified old replies and the common suffix.
+There are at least $H_r$ such prefixes.
+
+Different suffixes at one pair count disjoint inputs. Different
+pairs count disjoint inputs by determinism of the prefix. This
+proves (7) even though a single prefix can belong to many
+refinements.
+
+\sub{The observer at checkpoint $i$}
+Choose $i$ uniformly in $\{0,\ldots,p\}$. Follow the verifier
+up to $r_i$ distinct reads. Accept if flagged, omitting this
+test at $i=0$. Otherwise sample a uniform set $J$ of $d-r_i$
+new positions. For each later checkpoint $j$ and every pair
+there, test the suffix on $S'=P^c$ if $|J\cap S'|$ reaches the
+threshold on page 12. Accept on any agreement there with the
+projection of $V_{v,P}$. The simulated reads and sample together
+cost at most $d$ bits.
+
+\topic{Why two missed checkpoints are unlikely}
+\sub{Thresholds}
+For $j>i$ put $u=\min(k,d)$ and use threshold
+\[
+        T_{ij}=\frac{(n-r_j)(d-r_i)}{n-r_i}-C_2\sqrt u.
+\]
+For a fixed accepted real input, the actual suffix positions
+at $j$ have not been seen at $i$. Conditional on choosing $i$,
+the intersection of the sample with this fixed suffix has the
+displayed mean before subtraction, and variance at most $u$.
+Indeed we sample at most $d$ positions, leaving exactly $k$ out.
+Hence missing the threshold costs at most $C_2^{-2}$.
+
+Count checkpoint zero as unflagged. If the actual prefix is
+flagged at $i$ the test there succeeds.
+Otherwise any later unflagged checkpoint supplies the real
+suffix in its list by definition. Thus, except possibly at the
+last unflagged checkpoint, the real acceptance probability
+at each $i$ is at least $1-C_2^{-2}$. The mean over $i$ is at
+least $p/(p+1)-C_2^{-2}$.
+
+\sub{Ideal acceptance}
+Conditional on the candidate, simulated replies and sample set,
+the sampled answers are fresh fair bits. By (7), the mean cost
+of the suffix test for $i,j$ is at most
+\[
+      2^{-T_{ij}}2^{d+\ell-r_j+a}BK_h ,
+\]
+using $\E_{\Id}|E_y|=2^{d+\ell}$. The threshold saving satisfies
+\[
+  T_{ij}-(d-r_j)
+   =k\frac{r_j-r_i}{n-r_i}-C_2\sqrt u
+   \ge k(1-\theta)-1-C_2\sqrt u.
+\]
+The last step uses $n-r_i\ge n\theta^i$ and
+$n-r_j\le n\theta^j+1$. Choose $C_2$ and $a$ large in terms
+of $p/(p+1)-\eps$, so $C_2^{-2}+2^{-a}$ uses less than half
+this gap. Summing at most $p$ suffix costs proves (6) for $BK_h$.
+
+\sub{Padding a read-once program}
+For each node $v$ take the union $P_v$ of positions queried
+strictly before it on all paths to it. No continuation can read
+any of them. On the edge from $v$ to $w$ insert ignored reads
+to fill $P_w$ after reading the bit at $v$. At sinks complete
+to the full input. Thus all paths arriving at an original node
+have the same seen set. At any depth at most one inserted node
+per original edge can occur, counting the sink completions
+separately. Hence $B=O(S)$ and $h=0$. This gives (6) for arbitrary
+adaptive read order in a read-once program.
+
+\topic{Circuits with disjoint inputs at AND gates}
+\sub{Corollary BP}
+At $n=2k$, $\ell=g+O(1)$ and $\adv(f)\le\eps$, suppose every
+fibre has a binary circuit of size at most $S$ in decomposable
+negation normal form (DNNF). Leaves are literals or constants.
+Gates are AND and OR, and the two inputs to any AND gate use
+disjoint sets of variables. Then
+\[
+             \log S\ge (z_\eps/3-o(1))\sqrt k .
+\]
+When OR gates are deterministic, meaning the two inputs cannot
+both be true, the coefficient improves to $2z_\eps/3$.
+
+\sub{The rectangle reduction}
+We give the reduction for clarity. For the general connection see
+Bova, Capelli, Mengel and Slivovsky,
+\href{https://florent.capelli.me/publi/kc_meets_cc.pdf\#page=3}
+{\emph{Knowledge Compilation Meets Communication Complexity}},
+especially Theorem 1 and the balanced cover argument.
+
+Make both children of each OR mention the same variables by
+conjoining tautologies $x_i\lor\neg x_i$ on variables missing
+from that child. Make the root mention all variables in the
+same way. This keeps decomposability and any OR determinism,
+and costs $O(nS)$ gates.
+
+From the true root on a satisfying input descend through a true
+child at OR gates and a child of largest variable set at AND
+gates, with fixed ties at AND gates. Stop when the current
+gate first has at most $2n/3$ variables. It has at least $n/3$
+because an OR step loses none and an AND step keeps at least
+half.
+
+For a fixed stopping gate, a path there requires truth of the
+gate and truth of all skipped siblings at AND steps. These
+conditions suffice by induction back to the root. The sibling
+conditions involve only variables outside the gate. Taking the
+union over paths to the same stopping gate preserves the
+rectangle since its inside condition is unchanged. For deterministic
+OR gates the descent is unique, so the cover is disjoint.
+Apply (3) with $\alpha=1/3$ and $\log R\le\log S+O(\log n)$.
+
+\boxnote{These restrictions concern the representation of the
+fibres, including representations chosen separately for every
+candidate. An arbitrary polynomial-time encoder need not have
+a small read-once verifier or a small decomposable circuit.
+The bounds do not refute an unrestricted uniform optimum.}
+\end{document}

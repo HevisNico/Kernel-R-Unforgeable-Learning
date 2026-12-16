@@ -1,0 +1,417 @@
+\input{../layout}
+\hypersetup{pdftitle={One permutation for all read budgets},
+ pdfsubject={Adaptive exposure, conditional probabilities and balanced fibres}}
+\renewcommand{\running}{One permutation for all read budgets}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\base}{\Repo/blob/d3e2d5e2fad09e5e6df0d08c87e9425a866fbdf2/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem L and scope}{results}
+\mast{Pseudorandomness and complexity}{One permutation for all\\read budgets}
+\noindent\textbf{Abstract.} We construct a permutation one output bit at a time.
+Only a short interval of future targets has to be considered at any node.
+Both evaluation and inversion follow a single path. This gives a deterministic
+polynomial-space algorithm with no advice, at the optimal loss up to a constant
+when both the number of hidden bits and the number of reads grow. The time
+bound is exponential.
+\ruleend
+
+\sub{Theorem L}
+Let $X$ be uniform on $\bits^n$, $d=n-k$, and $0\le k\le n$. An observer sees
+a candidate $y$ before reading up to $d$ coordinates of $X$ adaptively. It knows
+the function and has unbounded computation. Logs are binary.
+
+\boxnote{Fix $C,\zeta>0$. For all sufficiently large $n$ and
+$n^{-C}\le\eps<1$ there is one permutation $\Phi_n$ of $\bits^n$ with the following simultaneous guarantees.
+For $d>0$ take the first $m$ bits of $\Phi_n$ as $f_k$, where
+\[
+ m=\max(0,k-\ell),\qquad \ell=\log\log(k+2)+2\log(1/\eps)+O_\zeta(1).
+\]
+For $d=0$ take $m=n$. For every candidate $y$, any such observer has acceptance
+probabilities differing by at most $\eps$ on
+\[
+            X\mid f_k(X)=y \qquad\text{and}\qquad X .
+\]
+Both $\Phi_n$ and its inverse are uniformly computable in deterministic time
+$O((3+\zeta)^n)$ and polynomial space, with no setup or public parameters.}
+
+For each length, every candidate has exactly $2^{n-m}$ preimages. Averaging the conditional
+statement gives the usual advantage bound for a real candidate versus an
+independent uniform one. Page 2 specifies the integer loss parameter and uses only the rounded error
+exponent as input. For fixed error and $k,d\to\infty$ this matches the converse of
+\href{\Repo/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex\#L359-L444}{Theorem 13 of PR 94} up to a constant. Page 9 gives a converse for decreasing error.
+
+\sub{The computational distinction}
+\href{\base/linear.pdf}{Theorem K} gives polynomial evaluation after choosing
+public parameters. Here the time is charged on each call. Uniform polynomial
+time against unrestricted observers at this loss remains open here.
+
+\topic{Tests along a path}
+Take $e=\lceil\log(16/\eps)\rceil$, $\eta=2^{-e}$ and a fixed integer $B\ge2$ with
+$3\cdot2^{2/B}<3+\zeta$. Put
+\[
+ D=\lceil\log n\rceil,\quad N=2^S=2^{\lceil\log(16n/\eta)\rceil},
+ \quad c=n-2S-3D .
+\]
+The main construction runs down to depth $c$. Each remaining fibre then has
+$2^{2S+3D}$ points, polynomial in $n$. For $d>0$ put $g=\lceil\log(2(k+2))\rceil$ and
+$\ell=\lceil\log(4096B g/\eta^2)\rceil$. Ignore the trivial cases $d=0$ and $m=0$.
+For each remaining $k$ use
+\begin{gather*}
+ h=\min(d,\lceil\log(n/(Bg))\rceil),\quad
+ L=2^h,\qquad K=k+h,\\
+ q=\min(m,c),\qquad \mu=2^{K-q},\qquad M=\mu/N\ge128/\eta .
+\end{gather*}
+Indeed if $h<d$, then $\mu\ge L2^\ell\ge4096n/\eta^2$. Otherwise
+$K=n$ and $\mu\ge 2^{n-c}$, which also exceeds $4096n/\eta^2$ eventually.
+
+\sub{One test}
+Prescribe a set of $d-h$ coordinates and their values, giving a $K$-face $F$.
+On its free coordinates take a binary decision tree of depth $h$ with labelled
+leaves and no repeated address on a path. Let $A$ be the accepted part of $F$.
+It is a disjoint union of $pL$ distinct $k$-faces for an accepting fraction $p$.
+For a target $y$ of length $q$ we shall obtain
+\[
+       |\{x\in A:\Phi_n(x)_{1:q}=y\}|\ \ge\ (p-5\eta)\mu .       \tag{1}
+\]
+There are at most $3^n$ choices of $F$ and $2^{gL}$ suffix trees. At height $i$
+there are $L/2^i$ nodes with $k+i$ addresses. Use
+$\sum_{i\ge1}2^{-i}\log(k+i)\le\log(k+2)$ and add the $L$ labels.
+In particular $gL<2n/B$.
+
+\sub{When to introduce a test}
+Put $u'=\lceil\log(4096n/\eta^4)\rceil$, $a=u'D$, $R=a+S$ and $j_0=\max(0,q-R)$. At a node $z$ of depth
+$j_0$, introduce the tests for this $k$ and only the targets extending $z$.
+Until depth $q$ maintain their conditional expectations. After emitting one
+bit only the tests on its branch remain. Thus for a fixed face and suffix the
+algorithm sees at most $2^R$ targets at a node. Rank conditions maintained
+from the root will justify starting each test so late.
+
+\topic{Balanced groups on the input cube}
+Partition the cube into $N$ equal groups. Write $\pi_s$ for the probability of
+group $s$ on a given coordinate face, and $z_+=\max(z,0)$. We require
+\[
+  \sum_s(\pi_s-2/N)_+\le3\eta\quad\text{in dimension at least }
+        u=\lceil\log(4096n/\eta^2)\rceil .
+\]
+This covers every $K$-face. In dimensions at least $u'$ we also require total
+variation at most $2\eta$ from the uniform group law.
+
+\sub{Syndromes and coordinates}
+Use a binary matrix $H$ with $a$ independent rows such that every $u'$ columns
+are independent. Expand $u'$ Vandermonde rows at $n$ distinct points of
+$\F_{2^D}$ in a binary basis. Keep a row basis and extend to $a$ independent
+rows. Thus on a face of dimension $b$ the syndrome $Hx$ is uniform on an
+affine space of dimension at least $\min(b,u')$.
+
+Page 4 gives a balanced $E:\bits^a\to\bits^S$ meeting both requirements on
+affine spaces of the respective dimensions. Put $s=E(Hx)$. Complete $H$
+to an invertible linear transformation $(H,J)$. Write $i(w)$ for the zero-based
+index of $w$ in the lexicographically ordered fibre of $E(w)$. Use coordinates
+\[
+                   x\longleftrightarrow(s,t),\qquad
+                   t=(i(Hx),Jx)\in\bits^{n-S}.                   \tag{2}
+\]
+This is a bijection. The index and its inverse can be computed by scanning
+$2^a$ syndromes with polynomial space. On a fixed syndrome the remaining
+coordinates in (2) are affine in $x$.
+
+\sub{One row at a time}
+At every node $z$ of depth $j<c$ choose, for each group $s$, a row $r_s$ on
+$t$ and an offset $b_s$. The next bit on this group is $r_s t+b_s$. Require the
+rows on each group along the path to be independent. Each node at depth $j$
+therefore contains exactly $2^{n-S-j}$ points per group. The node's choices
+are functions of $n,z$ and the earlier choices alone. Ties are settled by taking
+zero first in a fixed bit order.
+
+For the conditional calculations use independent uniform rows and offsets in
+the future, without requiring independence of the rows as vectors in this
+random experiment. At the end of each actual step we enforce the rank
+requirement by including the probability of a dependence in the quantity
+being minimized. This leaves an elementary probability law for the counts.
+
+\topic{Constructing the balanced syndrome map}
+Give each syndrome a label $(s,b)$ of $S+e$ bits by projecting the value there
+of a polynomial over $\F_{2^a}$ with $4t_0$ coefficients, $t_0=a^2+2a$.
+Uniform coefficients give $4t_0$-wise independent uniform labels by interpolation.
+On every affine space of size $Q$ require the following.
+\begin{itemize}
+\item For $Q\ge2^u$ the frequencies $p_i$ of $s$ satisfy
+$\sum_i(p_i-1/N)^2\le\eta/N$ and the fraction with $b=0$ is at most $2\eta$.
+\item For $Q\ge2^{u'}$ the joint label law has total variation at most $\eta$
+from uniform. On the whole space require also distance at most $\eta/(2N)$.
+\end{itemize}
+\sub{Collision count}
+For alphabet size $P=N$ or $N/\eta$, let $n_i$ be the counts of labels $L(v)$
+and put
+\[
+ Z=\sum_{v<w}({\bf1}_{L(v)=L(w)}-1/P),\qquad
+ \sum_i(n_i-Q/P)^2=Q(1-1/P)+2Z .
+\]
+For the marginal use
+$\tau=\sqrt\eta/2$ and for the joint law use the indicated variation tolerance
+$\tau$. A squared deviation of frequencies above $4\tau^2/P$ implies
+$Z>\tau^2 Q^2/P$ since $Q\ge P/\tau^2$. By Cauchy--Schwarz this also bounds
+the chance of variation above $\tau$.
+
+Expand the $2t_0$-th moment using ordered lists of edges. A vertex occurring
+once gives zero by independence and centering. With $v$ vertices left we
+have $v\le2t_0$ and at most $v/2$ connected components. Each product has
+expectation in absolute value at most $2^{2t_0}P^{-v/2}$. Indeed imposing all
+equalities costs one factor $1/P$ per edge of a spanning forest. Omitting one
+edge reduces the forest size by at most one and contributes $1/P$ from
+centering. There are at most $(4t_0)^{4t_0}$ endpoint patterns and $Q^v$
+assignments each. Thus the failure probability is at most
+\[
+ \left(\frac{2(4t_0)^2\sqrt P}{\tau^2 Q}\right)^{2t_0}\le 2^{-2t_0}
+\]
+eventually. The flag count for $b=0$ has mean $\eta Q$. Its centered moment
+is at most $(4\exp(1)t_0\eta Q)^{t_0}$ by
+\href{\base/origins.pdf}{page 4 of the projections note}, so its failure probability
+is also at most $2^{-2t_0}$. There are at most $2^{a^2+a}$ spaces.
+
+\sub{Balancing}
+Find the first satisfactory polynomial by enumeration. Keep $s$ when $b\ne0$.
+For fixed $s$ the retained global fraction is at most $(1-\eta)/N+\eta/(2N)$.
+Assign flagged points in order to fill all groups equally. The first requirement
+on page 3 follows from $\sum_i(p_i-2/N)_+\le N\sum_i(p_i-1/N)^2$ and the
+flag bound. On larger spaces each subset of groups retains at least its uniform
+mass minus $2\eta$. The searches use $2^{\operatorname{polylog} n}$ time and
+polynomial space, including field construction.
+
+\topic{Rank conditions from the root}
+For each $k$ with $j_0>0$ and each coordinate direction $V$ of dimension $k$,
+set
+\[
+            U=\{(0,Jv):v\in V\cap\ker H\}\ \le\ \bits^{n-S}.
+\]
+It has dimension $w\ge k-a\ge j_0+S$, since $q\le k$. Write $R_s$ for the
+matrix of the first $j_0$ rows in group $s$ along the current path, including
+future rows in the random experiment. For this direction use the quantity
+\[
+       2^{-\eta N}\prod_s 2^{j_0-\rk(R_s|_U)} .                 \tag{3}
+\]
+If at least $\eta N$ groups lack full rank, (3) is at least one.
+Here $\eta N$ is an integer. The number of direction tests over all lengths
+is at most $(n+1)2^n$.
+
+\sub{A potential along either branch}
+At the root, the expectation of one factor is
+$1+(2^{j_0}-1)2^{-w}\le1+2^{-S}$. Indeed it counts row combinations vanishing
+on $U$, and each nonzero combination is uniform on the dual of $U$. The
+expectation of (3) is at most $2^{-\eta N}(1+2^{-S})^N\le 2^{-\eta N/2}$
+eventually. At depth $j<j_0$ keep the conditional expectation of (3)
+under the actual rows to date. It does not depend on the target bits.
+We have only one copy per direction along the path. On completing a row
+the same numerical value passes to either child. This is possible because
+the random continuation for a single path just uses fresh rows regardless
+of the branch taken.
+
+At depth $j_0$ the condition is checked and retired. Page 7 keeps the sum of
+all current nonnegative terms strictly below one, hence fewer than $\eta N$
+groups fail for each direction when checked.
+
+\sub{What this implies on a leaf}
+Fix the actual prefix $z$ of length $j_0$ and a $k$-face of direction $V$.
+For any group passing the test and any supported syndrome assigned to it,
+the fraction matching $z$ conditional on the syndrome on this face is
+exactly $2^{-j_0}$. Indeed the remaining direction in (2) is $U$ and the
+equations have full rank. Imposing all row equations along the prescribed
+path is equivalent to reaching that path. The identity of failed groups
+may vary from one leaf to another.
+
+\boxnote{The rank test uses only the direction, even though row choices can depend
+on the entire output prefix. The fixed coordinate values enter on the next page.}
+
+\topic{A count condition introduced near its target}
+At depth $j_0$ fix one of the new tests of page 2 and a target $y$ extending
+the current node. In group $s$ write $W_s$ for the points of $A$ reaching this
+node, and put $\nu_s=2^{j_0-q}|W_s|$. We first show
+\[
+                       \sum_s\min(\nu_s,2M)\ge(p-3\eta)\mu .       \tag{4}
+\]
+If $j_0=0$ then $\sum_s\nu_s=p\mu$, and each term is at most
+$\mu\Pr[s(X)=s\mid X\in F]$ since $A\subseteq F$. Capping at $2M$ loses
+at most $3\eta\mu$ by page 3. Only the first estimate on the larger
+$K$-face is needed here.
+
+If $j_0>0$ then $k\ge R\ge u'$. On each accepting $k$-face $F'$ a successful
+group contributes $2^{k-q}\Pr[s(X)=s\mid X\in F']$ by page 5.
+The sum of shortfalls below $2^{k-q}/N$ is at most $3\eta\,2^{k-q}$,
+charging $2\eta$ for the group law and at most $\eta$ for failed groups at
+their uniform weight. Sum the capped contributions over the $pL$ leaves.
+Their caps per group sum to $pM\le M$, proving (4).
+
+\sub{Independent completions on a prescribed path}
+Let $C_s$ count members of $W_s$ reaching $y$. Under the random remaining
+rows its mean is $\nu_s$ and variance at most $\nu_s$. Two distinct members
+have distinct $t$ in (2), so their next bits under a uniform affine row are
+independent. Apply this to all remaining rows on the prescribed path.
+Before applying this calculation, keep just the first
+$\min(|W_s|,2M\,2^{q-j_0})$ points of each group in lexicographic order.
+Redefine $W_s,C_s,\nu_s$ on these retained sets. The new means are exactly
+the capped terms in (4), and the actual counts can only be larger.
+
+\sub{A quadratic upper bound for the exponential}
+Use the following quantity in the sum of conditional expectations,
+\[
+  2^{-\eta N}\prod_s(1+Z_s+Z_s^2),\qquad
+                   Z_s=\frac{\nu_s-C_s}{2M}.                    \tag{5}
+\]
+Every factor is positive. Since $Z_s\le1$, we have $1+Z_s+Z_s^2\ge\exp(Z_s)$
+by Taylor's formula for negative arguments and the power series on $[0,1]$.
+Initially $\E Z_s=0$ and $\E Z_s^2\le1/(2M)\le\eta/256$. Independence
+across groups bounds the initial expectation of (5) by $2^{-\eta N/2}$.
+
+At depth $q$ a total shortfall $\sum_s(\nu_s-C_s)\ge2\eta\mu$ would force
+(5) to be at least $2^{-\eta N}\exp(\eta N)>1$. Thus a value below one
+gives (1) by (4). Controlling the sum of signed deviations here gives the
+inverse-square dependence on error in $2^\ell$.
+
+\topic{Computing the next bit}
+Use the sum of the active conditional expectations in (3) and (5).
+Before choosing each row add the conditional probability of a dependence
+on the full $t$-space for each group at this step. At depth $j$ the total
+addition is $N2^{j-(n-S)}$. Summed over $0\le j<c$ this is less than
+$2^{-3D}=o(1)$. The total introduced by all rank and count tests on one
+path is at most
+\[
+        (n+1)\left(2^n+3^n 2^{2n/B+R}\right)2^{-\eta N/2}=o(1).
+\]
+Here (4) is justified at each introduction by the earlier rank conditions.
+
+Choose the row and offset bits in fixed order, each time minimizing the
+sum conditional on the next bit. Its two possible values average to the
+current sum. On completion a dependence would cost one, so all groups
+keep full rank. Check and retire tests due at this depth, and discard
+targets incompatible with the new output bit. These operations only
+decrease the sum. Induction using the two budgets above keeps it below
+one throughout either path. In particular the row is chosen before the
+algorithm learns which child to follow.
+
+\sub{Exact computation without storing the tests}
+Regenerate each test in turn. Its introduction data follow from the stored
+path. For (3) use $2^{j_0-w}|\ker(R_s|_U)|$ for a factor. Count vectors in
+$U$ satisfying the fixed rows. Every remaining untouched row costs a
+factor $1/2$ on a nonzero vector. A partially fixed row is uniform if the
+vector is nonzero on its unfixed positions and otherwise has a known dot
+product. All cases reduce to binary linear systems by subtraction. For the
+dependence probability count extensions of the current row in the span
+of earlier rows.
+
+For (5) enumerate accepting leaves and syndromes, obtaining disjoint affine
+systems by (2). Find the truncation point by prefix counts. An initial
+interval of the binary order splits into at most $n+1$ disjoint prefix sets.
+Count single points and pairs after imposing fixed rows.
+Each untouched row costs $1/2$ on a single point or equal pair and $1/4$
+on a distinct pair. For a partially fixed row write the one or two required
+equations as $M'v=b'$ on its remaining bits $v$. With $a'=1$ or $2$ equations
+the probability is
+\[
+       2^{-a'}\sum_{\lambda\in\bits^{a'}}{\bf1}_{\lambda^TM'=0}
+                                    (-1)^{\lambda^Tb'} .
+\]
+Each summand uses affine constraints and a sign on the points. Split signs
+and subtract the diagonal where needed. This computes both moments.
+All potentials are dyadic of polynomial bit length since $M$ is a power of two.
+
+\topic{Completing the last fibres}
+It remains to reach targets $m>c$ on a fibre of size $P_0=2^{n-c}$.
+Enumerate its points by solving the path equations on $t$ in each group
+and inverting (2). Consider a uniform bijection of these points to the
+remaining suffix words. For a target of length $m$ extending the current
+prefix, its $2^{n-m}$ points are a uniform subset. For one test on page 2
+the count $C$ in $A$ has mean at least $(p-5\eta)\mu'$ by (1), where
+$\mu'=2^{K-m}$. We claim
+\[
+               \Pr[C<(p-6\eta)\mu']\le\exp(-\eta^2\mu'/2).       \tag{6}
+\]
+Indeed for $0<t\le1$, $\E\exp(-t C)\le\exp((e^{-t}-1)\E C)$.
+The average product of a fixed number of sampled weights without
+replacement is at most the corresponding power of their mean. To see
+this, average the weights of any two points, which cannot decrease the
+elementary symmetric sum, and iterate to equality. Apply this with weights
+$\exp(-t{\bf1}_A)$. Take $t=\eta$ and use $e^{-t}\le1-t+t^2/2$.
+The case $p\le6\eta$ is immediate.
+
+Here $d<n-c=2S+3D$, so sets, answers, lengths and target suffixes together
+cost $O(D^2)$ bits. If $h<d$, then $\mu'\ge4096n/\eta^2$ and $gL<2n/B$.
+If $h=d$, there is no prefix to specify. Only $O(D)$ bits besides the tree
+are needed and $\mu'=L2^\ell\ge4096B gL/\eta^2$, with $g\ge D$ eventually.
+Thus the sum of (6) is less than one for all lengths together. Assign images
+in order, minimizing the conditional expected number of violations.
+Hypergeometric counts on the remaining points compute this exactly, with
+the common denominator given by the factorial of their number. This yields
+a deterministic completion with no violations.
+
+\sub{Security, inversion and cost}
+Fix any candidate and coins, remove repeats and pad to $d$ reads. Sum the
+count bounds at length $m$ over the $2^{d-h}$ actual prefixes and divide
+by $2^{n-m}=2^{d-h}\mu'$. This gives the ideal acceptance minus at most
+$6\eta$. Complement labels for the reverse bound. When $d=0$ there is no
+observation. For inversion follow the supplied output bits and invert the
+same completion. Every step uses polynomial space and at most
+$3^n2^{2n/B+\operatorname{polylog} n}$ time by pages 2 and 7, including the
+syndrome search and final comparisons. There are polynomially many steps.
+The choice of $B$ gives Theorem L.
+
+If only $k\ge\lfloor n/2\rfloor$ is needed, omit the other tests. There are then
+at most $2^n 2^{\lceil n/2\rceil}$ prefix faces since $d-h\le\lceil n/2\rceil$.
+Taking $B$ sufficiently large gives time $O((2\sqrt{2}+\zeta)^n)$ for this variant.
+
+\topic{A converse for decreasing error}
+The argument on this page is independent of the construction. It applies to
+the usual advantage averaged over candidates, without a balance assumption.
+Write $\lambda=2^{k-m}$. Fix an integer $a_0\ge1$ with $h=2a_0\le d$.
+If $0<\eps\le1/128$, $\adv_k(f)\le\eps$ and
+$P=\binom{k+h}{a_0}\ge(16\eps)^{-2}$, then
+\[
+             \lambda\ \ge\
+           \frac{c_0\log P}{2^h\eps^2\log(1/\eps)}                \tag{7}
+\]
+for an absolute $c_0>0$.
+
+\sub{One list with small parity biases}
+Read $d-h$ fixed positions after seeing the candidate. At the resulting
+prefix list the consistent inputs giving the candidate. With $s$ rows in the
+list put $\rho=s/(2^h\lambda)$, the likelihood ratio of the candidate and
+prefix in the real experiment relative to the ideal one. Under the ideal law
+$\E\rho=1$ and $\E(1-\rho)_+\le\eps$ since the observer can test the prefix alone.
+
+For a nonempty list let $\Delta$ be the maximum absolute mean of a nonempty
+parity sign on at most $h$ remaining coordinates. Set it to zero on the empty
+list. Choose a maximizing parity and its sign from the list. Its signed mean
+is zero under the ideal continuation and $\Delta$ under the real one.
+Testing for the positive sign gives $\E_{\rm ideal}\rho\Delta\le2\eps$.
+Thus there exists a list with $1/2\le\rho\le4$ and $\rho\Delta\le8\eps$,
+since the three excluded probabilities sum to at most $2\eps+1/4+1/4<1$.
+
+\sub{A rank calculation}
+For this list form a unit vector of length $s$ from the parity signs of each
+$a_0$-subset, dividing by $\sqrt s$. Inner products of different vectors have
+absolute value at most $\delta=16\eps$ by symmetric difference. Put
+$b=\lfloor\log P/(2\log(1/\delta))\rfloor\ge1$. The Gram matrix of their
+$b$-fold tensor powers has trace $P$ and squared Frobenius norm at most
+$P+P^2\delta^{2b}$. By Cauchy--Schwarz on the eigenvalues and by counting
+degree-$b$ monomials,
+\[
+  (2\delta^{2b})^{-1}\le\frac{P^2}{P+P^2\delta^{2b}}
+       \le\binom{s+b-1}{b}\le(\exp(1)(s+b)/b)^b .
+\]
+It follows that $s=\Omega(b/\delta^2)$. Combine $s\le4\cdot 2^h\lambda$
+with $b\ge\log P/(4\log(1/\delta))$ to get (7).
+
+For $k^{-A}\le\eps\le1/128$ and fixed $A>0$, take a fixed $a_0>2A$ and
+$d\ge2a_0$. The gap to Theorem L in output length is at most
+$\log\log(1/\eps)+O_{A,\zeta}(1)$. No constant-gap claim is made here
+for vanishing error.
+\end{document}
