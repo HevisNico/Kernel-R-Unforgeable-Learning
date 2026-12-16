@@ -68,7 +68,7 @@ theorem search
   have dvd : D ∣ Fintype.card (ZMod p) - 1 := by
     rw [ZMod.card]
     exact dvd_trans (dvd_mul_left _ 4) div
-  obtain ⟨r⟩ := Roots.exists_roots t three dvd large
+  obtain ⟨r⟩ := Roots.exists_roots t Tableau.covers three dvd large
   have twelve : 12 ∣ p - 1 := dvd_trans (Nat.mul_dvd_mul (dvd_refl 4) three) div
   have hm : p % 12 = 1 := ((Nat.modEq_iff_dvd' hp.out.one_lt.le).mpr twelve).symm
   have hl := hp.out.one_lt

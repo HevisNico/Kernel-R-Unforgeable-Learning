@@ -20,10 +20,6 @@ open scoped Classical
 variable {K : Type} [Field K] {v D h : ℕ} {t : Coord K 3} {c : Coord K 2}
   {r : Roots v D t} (b : r.Parameters c)
 
-def slots (v : ℕ) : Fin (2 * (v+1)) ≃ Aux v :=
-  (finCongr (two_mul (v+1))).trans
-    (finSumFinEquiv.symm.trans (Equiv.sumCongr (finSuccEquiv v) (finSuccEquiv v)))
-
 def row (x : K) : Row (v+1) := fun j => c.val (1 - b.u (slots v j) * x ^ D)
 
 theorem orthogonal {ι : Type} [Fintype ι] {S : Set (ι → Bit)} (full : span Bit S = ⊤)
@@ -151,19 +147,20 @@ theorem controls [DecidableEq K] [∀ i, DecidableEq (E i)] {xs : List K} (cover
     test (fun j s => (Rank.test_spec _ _ _ cover b.rootRows_span j s).1)
     (Rank.test_cost _ _ _ cover b.rootRows_span (v+1))
   obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
-  let e : Var v ≃ ↥S := Fintype.equivOfCardEq (by simp [Var, p.size])
-  let x (i : Var v) := (e i).val
-  have range : Set.range x = (S : Set K) := by
-    ext y
-    exact ⟨by rintro ⟨i, rfl⟩; exact (e i).property,
-      fun hy => ⟨e.symm ⟨y, hy⟩, by simp [x]⟩⟩
+  let x := Ordered.enumerate (finSuccEquiv v).symm cover S p.size
+  have range : Set.range x = (S : Set K) :=
+    (Ordered.enumerate_spec (finSuccEquiv v).symm cover S p.size).2
+  have mem (i : Var v) : x i ∈ S := by
+    change x i ∈ (S : Set K)
+    rw [← range]
+    exact ⟨i, rfl⟩
   obtain ⟨proj, aux⟩ := Rank.full _ p
   refine ⟨b.sites x, r.nz, r.distinct, r.outside, r.mass, fun i => (b.good i).1,
     fun i => (b.good i).2, ?_, ?_, b.basis x ?_, certificate P c hz _ ?_⟩
   · intro k
-    exact avoids hz (p.good (x k) (e k).property).1
+    exact avoids hz (p.good (x k) (mem k)).1
   · intro k
-    exact (p.good (x k) (e k).property).2
+    exact (p.good (x k) (mem k)).2
   · rw [range]
     exact aux
   · intro i

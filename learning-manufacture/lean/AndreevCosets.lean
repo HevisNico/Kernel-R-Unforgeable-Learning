@@ -1,6 +1,7 @@
 module
 
 public import AndreevCorrelation
+public import AndreevOrdered
 
 /-! # Choosing the variable cosets without a Weil estimate
 
@@ -126,27 +127,41 @@ theorem enough (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
   exact (not_le_of_gt hi) (sparse t hz _ (by omega)
     (fun _ hx => many t three hx (by omega)))
 
+theorem good_spec {y : K} (hy : y ∈ good t D) :
+    y ∈ subgroup K D ∧ y ≠ 1 ∧ t.val (1 - y⁻¹) ≠ 0 :=
+  mem_filter.mp hy
+
+variable [DecidableEq K]
+
+def admissible (χ : K → ZMod 3) (D : ℕ) (a : K) : Bool :=
+  decide (a ≠ 0 ∧ a^D ≠ 1 ∧ χ (1 - (a⁻¹)^D) ≠ 0)
+
+def scan (xs : List K) (χ : K → ZMod 3) (D n : ℕ) :=
+  Ordered.take xs (admissible χ D) (fun a => a^D) n
+
+theorem scan_spec {xs : List K} (cover : ∀ x, x ∈ xs)
+    (size : v + 1 ≤ (good t D).card) :
+    let r := scan xs t.val D (v+1)
+    r.1.length = v+1 ∧ (r.1.map fun a => a^D).Nodup ∧
+      (∀ a ∈ r.1, admissible t.val D a = true) ∧ r.2 ≤ (v+1) * xs.length := by
+  apply Ordered.take_spec _ _ _ _ size
+  intro y hy
+  obtain ⟨mem, ne, mass⟩ := good_spec t hy
+  obtain ⟨x, nz, rfl⟩ := mem_subgroup.mp mem
+  exact ⟨x, cover x, decide_eq_true ⟨nz, ne, by rw [inv_pow]; exact mass⟩, rfl⟩
+
 /-- Representatives have distinct D-th powers. Each supplies a nonzero
 convolution mass, and none lies on the orbit used for clause tests. -/
-theorem representatives (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
+theorem representatives {xs : List K} (cover : ∀ x, x ∈ xs)
+    (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
     (size : modulus (v+1) D < Fintype.card K) :
     ∃ a : Var v → K, (∀ i, a i ≠ 0) ∧ Function.Injective (fun i => a i ^ D) ∧
       (∀ i, a i ^ D ≠ 1) ∧ ∀ i, t.val (1 - (a i)⁻¹ ^ D) ≠ 0 := by
-  obtain ⟨f⟩ : Nonempty (Var v ↪ ↥(good t D)) :=
-    Function.Embedding.nonempty_of_card_le (by simpa [Var] using enough t three div size)
-  have goodAt (i) := mem_filter.mp (f i).property
-  choose a ha he using fun i => mem_subgroup.mp (goodAt i).1
-  refine ⟨a, ha, ?_, ?_, ?_⟩
-  · intro i j h
-    apply f.injective
-    apply Subtype.ext
-    rw [← he, ← he]
-    exact h
-  · intro i
-    rw [he]
-    exact (goodAt i).2.1
-  · intro i
-    rw [inv_pow, he]
-    exact (goodAt i).2.2
+  obtain ⟨len, nd, good, _⟩ := scan_spec t cover (enough t three div size)
+  let a := Ordered.index (finSuccEquiv v).symm (scan xs t.val D (v+1)).1 len
+  have ha (i : Var v) : a i ≠ 0 ∧ a i ^ D ≠ 1 ∧ t.val (1 - (a i)⁻¹ ^ D) ≠ 0 :=
+    of_decide_eq_true (good _ (List.get_mem _ _))
+  exact ⟨a, fun i => (ha i).1, Ordered.index_map _ _ len (fun x => x^D) nd,
+    fun i => (ha i).2.1, fun i => (ha i).2.2⟩
 
 end Andreev.Cubic

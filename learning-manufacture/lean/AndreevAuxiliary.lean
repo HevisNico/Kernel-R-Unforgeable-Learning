@@ -48,15 +48,20 @@ structure Parameters (r : Roots v D t) (c : Coord K 2) where
   good : ∀ i, valid t (u i)
   full : span (ZMod 2) (Set.range (r.column c ∘ u)) = ⊤
 
+def Parameters.slots (v : ℕ) : Fin (2 * (v+1)) ≃ Aux v :=
+  (finCongr (two_mul (v+1))).trans
+    (finSumFinEquiv.symm.trans (Equiv.sumCongr (finSuccEquiv v) (finSuccEquiv v)))
+
 def Fresh : Prop := ∀ (S : Finset K), S.card < 2 * (v+1) → ∀ f : Form v, f ≠ 0 →
   ∃ u, u ∉ S ∧ valid t u ∧ f (r.column c u) ≠ 0
 
 section
 variable [Fintype K]
 
-theorem exists_roots (t : Coord K 3) (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
+theorem exists_roots [DecidableEq K] (t : Coord K 3) {xs : List K} (cover : ∀ x, x ∈ xs)
+    (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
     (size : modulus (v+1) D < Fintype.card K) : Nonempty (Roots v D t) := by
-  obtain ⟨a, hn, hd, ho, hm⟩ := Cubic.representatives t three div size
+  obtain ⟨a, hn, hd, ho, hm⟩ := Cubic.representatives t cover three div size
   exact ⟨⟨a, hn, hd, ho, hm⟩⟩
 
 def exclude := insert 0 (insert 1 (univ.image fun i => (r.a i ^ D)⁻¹))
@@ -182,13 +187,13 @@ theorem auxiliary : Nonempty (r.Parameters c) := by
     rw [finrank_pi]
     simp only [Var, Fintype.card_option, Fintype.card_fin]
     omega
-  let e : Aux v ≃ ↥S := Fintype.equivOfCardEq (by simp [Aux, Var, he, two_mul])
-  let u (j : Aux v) := (e j).val
-  refine ⟨⟨u, fun i j h => e.injective (Subtype.ext h), fun i => good _ (e i).property, ?_⟩⟩
-  have range : Set.range u = (S : Set K) := by
-    ext x
-    exact ⟨by rintro ⟨i, rfl⟩; exact (e i).property,
-      fun hx => ⟨e.symm ⟨x, hx⟩, by simp [u]⟩⟩
+  let u := Ordered.enumerate (Parameters.slots v).symm cover S he
+  obtain ⟨inj, range⟩ := Ordered.enumerate_spec (Parameters.slots v).symm cover S he
+  have mem (i : Aux v) : u i ∈ S := by
+    change u i ∈ (S : Set K)
+    rw [← range]
+    exact ⟨i, rfl⟩
+  refine ⟨⟨u, inj, fun i => good _ (mem i), ?_⟩⟩
   rw [Set.range_comp, range]
   exact full
 
