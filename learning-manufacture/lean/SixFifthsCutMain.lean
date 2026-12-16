@@ -8,8 +8,8 @@ precision at which a test of Proposition `pr:tests` succeeds while counting
 (Lemma `le:cost`) succeeds at the same precision or one digit later. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 variable {G : ℕ} {U V : Finset ℕ}
 
@@ -65,4 +65,4 @@ theorem cut_q (π : Order (5 * G)) {h : ℕ} (hh : h ≤ 2 * (5 * G)) :
   have := unread_card π h
   omega
 
-end SixFifths
+end SixFifths.Cut

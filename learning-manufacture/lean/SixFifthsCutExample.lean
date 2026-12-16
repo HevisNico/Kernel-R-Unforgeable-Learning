@@ -10,8 +10,8 @@ public import Mathlib.Tactic.IntervalCases
 for `8 ≤ p ≤ P = 16`; at `p = 7` test L (code `X`) succeeds with `z = v = 11`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 theorem iOf_dec {G : ℕ} {U V : Finset ℕ} {p : ℕ} :
     iOf G U V p = if (xLow (5 * G) p (DOf V) U V).Nonempty then
@@ -74,4 +74,4 @@ theorem last : ¬CountAt 4 U V 7 ∧ (∀ p, 8 ≤ p → p ≤ POf 4 V → Count
 
 end Example
 
-end SixFifths
+end SixFifths.Cut

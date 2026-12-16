@@ -14,8 +14,8 @@ from the set-level definitions; the certificate itself is checked in
 `SixFifthsCutCert*`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 variable {G : ℕ} {U V : Finset ℕ} {p : ℕ}
 
@@ -627,4 +627,4 @@ theorem finite_cut_endpoint (hc : Cut20 G U V) (hov : uOf G U < DOf V) :
   · rw [ite_eq_right hR] at hnc
     exact caseC_end hc hov (by omega) hnc
 
-end SixFifths
+end SixFifths.Cut

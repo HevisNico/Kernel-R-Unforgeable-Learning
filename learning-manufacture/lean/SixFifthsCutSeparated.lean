@@ -10,8 +10,8 @@ orientation), there is no hidden `x` digit below `D` and no hidden reflected
 Lemma `le:cost`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 variable {G : ℕ} {U V : Finset ℕ}
 
@@ -243,4 +243,4 @@ theorem sep_counts : CountsAt G U V (2 * G) := by
 
 end Sep
 
-end SixFifths
+end SixFifths.Cut

@@ -7,8 +7,8 @@ the interval covers behind the counting condition (24), and the conclusion of
 the overlapping case (last precision at which (24) fails). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 /-- A cover of `S` by the two intervals `[a₁,b₁)` and `[a₂,b₂)`. -/
 def Cover2 (S : Finset ℕ) (a1 b1 a2 b2 : ℕ) : Prop :=
@@ -244,4 +244,4 @@ theorem overlap_last (hc : Cut20 G U V) (hov : uOf G U < DOf V) :
   have := hle _ this
   omega
 
-end SixFifths
+end SixFifths.Cut

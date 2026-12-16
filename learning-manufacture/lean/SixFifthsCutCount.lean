@@ -14,8 +14,8 @@ integer arguments, extended constantly outside `[0,n]` and by linear
 interpolation on unit intervals. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 /-- `S(t) = |S ∩ [0,t)|`. -/
 def cnt (S : Finset ℕ) (t : ℕ) : ℕ := (S.filter (· < t)).card
@@ -251,4 +251,4 @@ theorem cum_eq_of_le {S : Finset ℕ} {n : ℕ} (hS : S ⊆ range n) (k : ℕ) :
   · rw [min_eq_left h, cum_of_le hS le_rfl, cum_of_le hS (by exact_mod_cast h)]
   rw [min_eq_right h]
 
-end SixFifths
+end SixFifths.Cut

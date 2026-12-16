@@ -8,8 +8,8 @@ positions of `x` and `V` the unread positions of `y` reflected by
 `i ↦ n-1-i`, as in (1). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 /-- `min S`, or `dflt` for the empty set. -/
 def minD (S : Finset ℕ) (dflt : ℕ) : ℕ := if h : S.Nonempty then S.min' h else dflt
@@ -347,4 +347,4 @@ theorem yHigh_card (hUn : U ⊆ range n) (hu : u ∈ U) (huU : ∀ x ∈ U, u �
 
 end GapY
 
-end SixFifths
+end SixFifths.Cut

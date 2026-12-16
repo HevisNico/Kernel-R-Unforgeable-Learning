@@ -8,8 +8,8 @@ intermediate value argument, and the facts (21). The words are exchanged so that
 the first count of (20) realizes the minimum. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 section Counts
 
@@ -322,4 +322,4 @@ theorem eq21 (hc : Cut20 G U V) :
       _ = uOf G U := card_range _
   omega
 
-end SixFifths
+end SixFifths.Cut

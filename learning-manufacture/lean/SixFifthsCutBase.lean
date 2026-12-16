@@ -11,7 +11,7 @@ rational arithmetic. The clause shapes mirror the constructors of
 `U(t)`, `V(t)` of the paper, extended constantly outside `[0,n]` and
 interpolated linearly. -/
 @[expose] public section
-namespace SixFifths
+namespace SixFifths.CutCert
 
 /-- The two alternatives of `check_cut.py` for a pair of knots: values `y,y'`
 at points `x,x'` are nondecreasing and 1-Lipschitz in one direction. -/
@@ -132,4 +132,4 @@ structure CountFail (p u w d s h i j : ℚ) : Prop where
 
 theorem leaf (h : (0 : ℚ) < 0) : False := lt_irrefl 0 h
 
-end SixFifths
+end SixFifths.CutCert

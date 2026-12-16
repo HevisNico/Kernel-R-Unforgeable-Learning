@@ -9,8 +9,8 @@ certificate (steps 1 to 4 of the proof of Lemma `le:cut`). Throughout `n = 5G`,
 `y` reflected by `i ↦ n-1-i`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 section Defs
 
@@ -242,4 +242,4 @@ theorem frameC (hc : Cut20 G U V) (hov : uOf G U < DOf V) (hC : 2 * G < wOf G V)
 
 end Facts
 
-end SixFifths
+end SixFifths.Cut

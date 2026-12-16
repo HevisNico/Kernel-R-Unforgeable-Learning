@@ -6,8 +6,8 @@ public import SixFifthsCutFrame
 case of the six-fifths paper, and the counting condition (24). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 section Defs
 
@@ -338,4 +338,4 @@ theorem countFail (hc : Cut20 G U V) (hov : uOf G U < DOf V) (hn : ¬CountAt G U
 
 end Facts
 
-end SixFifths
+end SixFifths.Cut

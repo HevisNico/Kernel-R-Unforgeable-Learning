@@ -10,8 +10,8 @@ reflected by `i ↦ n-1-i`. The exchanged orientation is
 `(reflect n V, reflect n U)`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
-open Finset
+namespace SixFifths.Cut
+open Finset SixFifths.CutCert
 
 /-- The one-word test: `p ≤ min(a, n/2)`. -/
 def OneWord (n p : ℕ) (U : Finset ℕ) : Prop := p ≤ U.card ∧ 2 * p ≤ n
@@ -196,4 +196,4 @@ theorem failE {L w Q : ℕ} (hU : U ⊆ range n) (hV : V ⊆ range n) (hpL : p �
 
 end Fail
 
-end SixFifths
+end SixFifths.Cut
