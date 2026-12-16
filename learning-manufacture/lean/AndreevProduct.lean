@@ -268,7 +268,7 @@ def Realization.data (o : Realization F D K) (h : dim (v + 1) D ≤ t) : OrbitDa
   factors := o.family.factors o.reject o.rows
 
 theorem triple_reduction_of_realization
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (build : ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
       Parameters (w+1) G.length d k p → Nonempty (Realization G d (ZMod p))) :
     TripleReduction := by

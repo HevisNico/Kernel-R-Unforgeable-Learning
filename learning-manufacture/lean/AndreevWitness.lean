@@ -181,7 +181,7 @@ theorem OrbitData.uniform_equiv (o : OrbitData F D t K) (h₂ : (2 : K) ≠ 0)
 
 /-- Discharge the finite proposition using the orbit data and the character bound. -/
 theorem triple_reduction
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (orbits : ∀ {v : ℕ} (F : List (Triple v)) {D t p : ℕ} [NeZero D] [Fact p.Prime],
       Parameters (v+1) F.length D t p → Nonempty (OrbitData F D t (ZMod p))) :
     TripleReduction := by
@@ -197,13 +197,13 @@ theorem triple_reduction
     have := Nat.le_of_dvd (by decide : 0 < 2) ((ZMod.natCast_eq_zero_iff 2 p).mp he')
     omega
   have neg := minus_one_square h₂ (by rw [ZMod.card]; omega)
-  obtain ⟨Y, count, e⟩ := o.uniform_equiv h₂ neg (bound p) (by rw [ZMod.card]; exact h.upper)
+  obtain ⟨Y, count, e⟩ := o.uniform_equiv h₂ neg (bound p hm) (by rw [ZMod.card]; exact h.upper)
   exact ⟨Y, fun x => by simpa [quota, ZMod.card] using count x, e⟩
 
 /-- The finite conclusion of Theorem 1 with all remaining inputs named.
 The variable count v includes input wires and gates. -/
 theorem equal_lists_of_orbits {n c L : ℕ} (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (orbits : ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
       Parameters (w+1) G.length d k p → Nonempty (OrbitData G d k (ZMod p)))
     (circuit : Circuit n v) :

@@ -1,16 +1,16 @@
 module
 
-public import AndreevRows
+public import AndreevAssembly
 public import AndreevRate
 public import AndreevVerifier
 
 /-! # The two finite reductions with their explicit outstanding inputs
 
-Both statements use the same local construction. It provides field
-parameters, control and clause positions, ranks, and identities relating
-the three families of field tests to their equations. It supplies neither
-a target matrix nor a witness correspondence. Bounds for the nonzero
-search modes and the existence of all the local data remain to be proved.
+The common field search asks for orbit representatives and auxiliary
+parameters with two rank conditions and the required character values.
+The search depends only on the number of blocks and the orbit length.
+The construction of the exponents and rows, all evaluation identities
+and the witness correspondence follow from these data.
 
 The conclusions include bounds on output size, exact witness counts and
 Boolean verification. They do not assert polynomial-time construction.
@@ -21,10 +21,36 @@ namespace Andreev
 
 variable {a b c L n v : ℕ}
 
-/-- The field search still to be supplied for the reduction of triples. -/
+/-- The outstanding search is independent of the literals and the clauses. -/
+def OrbitSearch : Prop :=
+  ∀ (v D p : ℕ) [NeZero D] [Fact p.Prime],
+    (∃ h : ℕ, D = 3 ^ h) → 3 ≤ D → 4 * D ∣ p - 1 → modulus (v + 1) D < p →
+    ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
+      ∃ s : Sites v (ZMod p), s.Valid ζ c t D
+
+/-- Intermediate interface for the field construction. -/
 def LocalConstruction : Prop :=
   ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
     Parameters (w+1) G.length d k p → Nonempty (LocalData G d (ZMod p))
+
+theorem OrbitSearch.construct (find : OrbitSearch) : LocalConstruction := by
+  intro w G d k p _ hp h
+  have div : d ∣ Fintype.card (ZMod p) - 1 := by
+    rw [ZMod.card]
+    exact dvd_trans (dvd_mul_left _ 4) h.divides
+  obtain ⟨ζ, hz⟩ := primitive div
+  have three : 3 ∣ d := by
+    obtain ⟨m, hm⟩ := h.power
+    have ne : m ≠ 0 := by
+      intro he
+      have := h.three
+      simp [hm, he] at this
+    exact hm ▸ dvd_pow_self 3 ne
+  obtain ⟨c⟩ := Coord.exists_coord (K := ZMod p) (by decide : 0 < 2)
+    (by rw [ZMod.card]; exact dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 4) d) h.divides)
+  obtain ⟨t⟩ := Coord.exists_coord (by decide : 0 < 3) (dvd_trans three div)
+  obtain ⟨s, ok⟩ := find w d p h.power h.three h.divides h.large ζ hz c t
+  exact Sites.assemble ok hz h.power three h.enough
 
 theorem LocalConstruction.realizations (build : LocalConstruction)
     {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [hp : Fact p.Prime]
@@ -41,8 +67,8 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
-    (build : LocalConstruction) (circuit : Circuit n v) :
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
+    (find : OrbitSearch) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
         t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
@@ -50,7 +76,8 @@ theorem equal_lists (primes : PrimeBound c L)
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
-  have reduce : TripleReduction := triple_reduction_of_realization bound build.realizations
+  have reduce : TripleReduction :=
+    triple_reduction_of_realization bound (LocalConstruction.realizations find.construct)
   obtain ⟨p, t, hp, A, hm, hy, lo, hi, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
   have : Fact p.Prime := ⟨hp⟩
@@ -61,8 +88,8 @@ theorem equal_lists (primes : PrimeBound c L)
 
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
-    (build : LocalConstruction) (circuit : Circuit n v) :
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
+    (find : OrbitSearch) (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
@@ -71,7 +98,7 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
   obtain ⟨p, hp, A, size, lo, hi, iffSat, count, bij⟩ :=
-    fixed_rate ha hab primes bound build.realizations circuit
+    fixed_rate ha hab primes bound (LocalConstruction.realizations find.construct) circuit
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨p, hp, matrixOf A, size, lo, hi, ?_⟩
   rw [marked_matrixOf]

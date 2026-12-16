@@ -68,7 +68,7 @@ theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : �
 /-- Finite witness and matrix-size statements for every positive proper
 rational rate, with the same external inputs as in the equal-list case. -/
 theorem fixed_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], QuadraticBound (ZMod p))
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (build : ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
       Parameters (w+1) G.length d k p → Nonempty (Realization G d (ZMod p)))
     (circuit : Circuit n v) :
@@ -95,7 +95,7 @@ theorem fixed_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
     exact (show Odd (3 : ℕ) from ⟨1, rfl⟩).pow
   have lo := floor_large params.positive ha hab hd params.large
   have hi := floor_room ha hab hd p
-  obtain ⟨Y, ⟨e⟩⟩ := o.larger_dimension h₂ (bound p) (by rw [ZMod.card]; exact params)
+  obtain ⟨Y, ⟨e⟩⟩ := o.larger_dimension h₂ (bound p (params.mod_twelve hp)) (by rw [ZMod.card]; exact params)
     odd (dvd_refl d) lo (by rw [ZMod.card]; exact hi)
   let w := circuit.solutionEquiv.trans e
   exact ⟨p, hp, Y, size, params.valid.1.trans lo, (Nat.le_add_right _ _).trans hi,
