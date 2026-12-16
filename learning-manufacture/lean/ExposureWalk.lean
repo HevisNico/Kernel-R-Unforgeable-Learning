@@ -305,3 +305,106 @@ theorem mixed_budget (hit early removed : I → ℝ) (eta c err fresh : ℝ)
     mul_le_mul_of_nonneg_left hearly hc, mul_nonneg hc herr.le]
 
 end ExposureWalk.Deadline
+
+/-!
+# Searching for an overloaded face
+
+The tests and vertices below are finite. The cost at a face is the
+sum of the masses of vertices failing that face. The arguments work
+with unnormalized weights and with any conditional population of faces.
+-/
+
+namespace ExposureWalk
+
+open Real
+
+namespace Separation
+
+/-- Average the load over a nonempty population of faces. The pointwise
+lower bound on the column sums is independent of the vertex weights. -/
+theorem witness_of_columns {F V : Type*} [Fintype F] [Nonempty F] [Fintype V]
+    (w : V → ℝ) (cost : F → V → ℝ) (q threshold : ℝ)
+    (hw : ∀ v, 0 ≤ w v)
+    (hcol : ∀ v, (Fintype.card F : ℝ) * q ≤ ∑ f, cost f v)
+    (hgap : threshold < (∑ v, w v) * q) :
+    ∃ f, threshold < ∑ v, w v * cost f v := by
+  by_contra! h
+  have hu : (∑ f, ∑ v, w v * cost f v) ≤ ∑ _f : F, threshold :=
+    Finset.sum_le_sum fun f _ => h f
+  rw [Finset.sum_comm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hu
+  have hm : (∑ v, w v * ((Fintype.card F : ℝ) * q)) ≤ ∑ v, ∑ f, w v * cost f v := by
+    refine Finset.sum_le_sum fun v _ => ?_
+    rw [← Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (hcol v) (hw v)
+  rw [← Finset.sum_mul] at hm
+  have hn : (0 : ℝ) < Fintype.card F := by exact_mod_cast Fintype.card_pos
+  exact (not_lt_of_ge (hm.trans hu)) (by
+    linarith [mul_lt_mul_of_pos_left hgap hn])
+
+/-- Split sums of scores and counts when deciding on one coordinate.
+A strict excess survives in a nonempty child, even if the other is empty. -/
+theorem descend (a b x y threshold : ℝ)
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hx : a = 0 → x = 0) (hy : b = 0 → y = 0)
+    (h : threshold * (a+b) < x+y) :
+    (0 < a ∧ threshold * a < x) ∨ (0 < b ∧ threshold * b < y) := by
+  by_cases hu : threshold * a < x
+  · left
+    refine ⟨lt_of_le_of_ne ha ?_, hu⟩
+    intro he
+    rw [hx he.symm, ← he, mul_zero] at hu
+    exact (lt_irrefl _ hu)
+  · have hv : threshold * b < y := by linarith
+    right
+    refine ⟨lt_of_le_of_ne hb ?_, hv⟩
+    intro he
+    rw [hy he.symm, ← he, mul_zero] at hv
+    exact (lt_irrefl _ hv)
+
+/-- A signed parity imbalance survives both rounding operations. Every
+passing block count would imply the opposite bound on the signed sum. -/
+theorem imbalance (k M B root before after : ℝ)
+    (hm : 0 < M) (hsize : 8*M*(B*root + 2*M) < k)
+    (hbefore : k/(8*M) ≤ |before|) (hchange : |after-before| ≤ 2*M) :
+    B*root < |after| := by
+  have h : B*root + 2*M < k/(8*M) := by
+    rw [lt_div_iff₀ (by positivity : 0 < 8*M)]
+    linarith
+  have hu : |before| ≤ |after| + |after-before| := by
+    conv_lhs => rw [show before = after - (after-before) by ring]
+    exact abs_sub _ _
+  linarith
+
+end Separation
+
+/-- An additive upper tail for a walk observed after a prescribed prefix.
+Here p is charged under a uniform start. The fixed-start factor is external. -/
+theorem Run.additive_tail {n j : ℕ} {s e : ℕ → ℝ} {q delta p : ℝ}
+    (h : Run q (1/16) (delta/8) n s e)
+    (hq : 0 ≤ q) (hd : 0 ≤ delta) (hcap : q + delta ≤ 1)
+    (hj : (n : ℝ) * (q + delta) ≤ j)
+    (hm : p * (1 + delta/8) ^ j ≤ s n) :
+    p * exp (((n : ℝ) * delta^2 / 16) * log 2) ≤ 1 := by
+  let z := delta/8
+  have hz : 0 ≤ z := by unfold z; positivity
+  have hc : 1 + z + q ≤ 16 := by unfold z; linarith
+  refine h.tail (by norm_num) hz z (z*(q+z)) hz (by positivity) ?_ le_rfl _ _ _ hm ?_
+  · linarith [mul_le_mul_of_nonneg_left hc hz]
+  · have hlog : 0 ≤ log (1+z) := Real.log_nonneg (by linarith)
+    have htwo : log 2 ≤ 1 := by
+      linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
+    have hstep : z*(q+z) + delta^2 / 16 ≤ (q+delta)*log (1+z) := by
+      have hl := mul_le_mul_of_nonneg_left
+        (Deadline.log_update z (by linarith)) (add_nonneg hq hd)
+      have hu := mul_le_mul_of_nonneg_right hcap (sq_nonneg z)
+      unfold z at *
+      linarith [sq_nonneg delta]
+    calc
+      _ ≤ (n : ℝ) * (z*(q+z)) + ((n : ℝ) * delta^2 / 16) * 1 := by
+        exact add_le_add le_rfl (mul_le_mul_of_nonneg_left htwo (by positivity))
+      _ = (n : ℝ) * (z*(q+z) + delta^2/16) := by ring
+      _ ≤ (n : ℝ) * ((q+delta)*log (1+z)) :=
+        mul_le_mul_of_nonneg_left hstep (Nat.cast_nonneg _)
+      _ = (n : ℝ) * (q+delta) * log (1+z) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right hj hlog
+
+end ExposureWalk
