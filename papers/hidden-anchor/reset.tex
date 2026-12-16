@@ -74,7 +74,7 @@ Four  & $+,+,-,-$ & Every triple               & $\Theta(p^{-4})$\\
 \bottomrule
 \end{tabular}
 \end{center}
-These are observation costs. The device has access to uniform colorings. Computing the probabilities from a graph is a separate problem. Appendix~\ref{extension} treats the existence of a population given local counts alone.
+These are observation costs. The device has access to uniform colorings. Computing the probabilities from a graph is a separate problem. Appendices~\ref{extension}--\ref{realize} treat existence from local counts. Appendices~\ref{cap}--\ref{sharp} give a sharp bound on the number of hidden positions needed to recover higher marginals.
 
 \newpage
 \section{The experiment and its observable}\label{experiment}
@@ -470,4 +470,74 @@ It remains to multiply two additional signs. In the same notation $[YZ]=[C]$ by 
 \textbf{Uniqueness.} Any four binary columns have a missing cell since $M<16$. Its indicator vanishes on every realizing support. Expanding it expresses the product of those four bits by lower-degree terms. Repeating inside longer products determines all moments and hence all word masses, even for real nonnegative extensions. With fewer than four bits the full table is given. This completes Theorem~\ref{nine}.\hfill\qedsymbol
 
 \textbf{Finite checks.} The script enumerates all ten possibilities on four reduced columns at each mass. On five such columns it finds 312 consistent families at each mass. The 60 passing positivity agree exactly with those obtained independently from five distinct nonconstant cube characters with arbitrary signs, adding the all-plus row at nine. It also checks the signed example of mass 24.
+\newpage
+\section{What a single anchor cannot recover}\label{cap}
+Theorem~\ref{trace} identifies the complete two-position law. Can more draws disclose a linear relation involving many positions? With one common anchor, \emph{no block length} can distinguish two populations with identical pair tables. The relevant resource is how much of any one draw enters the experiment.
+
+\subsection{Counting the hidden positions}
+Start with independent words from a law $\mu$ on $\F^n$. A device makes at most $h$ hidden coordinate reads in each word. It may keep the answers, choose later addresses adaptively, and condition the experiment on an event of positive probability computed from its observations and independent coins. The reader can see one coordinate of each word. We count the hidden positions used by the conditioning rule, including those in the last word. No other access to the words is allowed.
+
+\begin{lemma}\label{upper}
+Equal marginal tables on sets of at most $h+1$ positions imply equal transcript laws for all such experiments, including any finite adaptive sequence of fresh blocks.
+\end{lemma}
+\begin{proof}
+Fix the coins and a complete path of the device and reader before conditioning. On this path the addresses are fixed. The event is a prescription on at most $h+1$ positions per word. Its probability is a product of the corresponding marginal entries. Sum over hidden paths and average over the coins. Both the joint probability with acceptance and the acceptance probability agree. Divide and iterate over histories of earlier blocks.
+\end{proof}
+
+The experiments on page 1 have $h=1$. The argument uses the same fixed-path observation as \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf#page=2}{Uniform marginals of proper 3-colorings, p. 2}. In particular the table and its closure in \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf#page=1}{The rank of the pairwise closure, Theorem 1} have equal pair tables. Even when their ranks differ by a linear amount, every common-anchor transcript has the same law under uniform sampling from either population.
+
+\textbf{Three positions.} Compare all 27 ternary words with the nine satisfying $x_1+x_2+x_3=0$, uniformly in both cases. Every pair is uniform. Their spans have dimensions three and two. The common-anchor experiment cannot tell which population was sampled. Both laws are invariant under global color permutations. Only the first is uniform on all proper colorings of the empty graph.
+
+\textbf{Scope.} We are comparing sampling laws. If each law is promised uniform on \emph{all} proper colorings of some graph on the same labels, the pair supports already determine the set of words. Every original edge forbids equal colors, and every actual word passes all the pair tests. Enumerating this set may be expensive.
+
+\newpage
+\section{Recovering higher marginals with hidden addresses}\label{linked}
+Assume again invariance under all global color permutations. Fix $r\ge2$ and signs $b_1,\ldots,b_r$ with $\sum_j b_j=0$ in $\F$. Sample $r-1$ independent uniform addresses $A_j$ with replacement, hidden from the reader. Instead of one common vertex, link each earlier draw to the last draw at its own address. Condition on
+\begin{equation}\label{star}
+            \sum_{j<r} b_j(X^j_{A_j}-X^r_{A_j})=0 .
+\end{equation}
+The device consults one hidden position per earlier word and at most $r-1$ in the last word. It keeps the address list and a ternary sum. Every $r-1$ complete draws are still independent, even given the list. Indeed translating the omitted word by one changes the left side by its nonzero sign, also for the last word since $-\sum_{j<r} b_j=b_r$. Acceptance has probability $1/3$ given the list and any $r-1$ words. A common translation of the last word can again enforce the condition.
+
+\begin{theorem}\label{hierarchy}
+For $2\le k\le n$, all exact readout laws in~\eqref{star} through length $k$, allowing every such sign list, determine precisely the marginals through order $k$. The hidden budget $k-1$ is optimal even among the more general devices of Lemma~\ref{upper}.
+\end{theorem}
+
+\begin{proof}
+Write $Y_j=X^j_{i_j}$ for the readout at fixed addresses $i=(i_1,\ldots,i_r)$. Put
+\[
+  S_b(i)=\E_{\rm conditioned}\om^{\sum b_jY_j},\qquad
+  M_b(i)=\E_{X\sim\mu}\om^{\sum b_j X_{i_j}} .
+\]
+Reflection makes these means real. With $G$ from~\eqref{gram}, we claim
+\begin{equation}\label{filter}
+        S_b=[(G/n)^{\otimes(r-1)}\otimes I]M_b .
+\end{equation}
+For $Q$ the left side of~\eqref{star}, multiply the unconditioned character by $1+\om^Q+\om^{-Q}$. Translation of the first word kills the first two terms. Each earlier word in the last term gives $G_{i_j A_j}$ and the last word gives $M_b(A_1,\ldots,A_{r-1},i_r)$. Averaging proves~\eqref{filter}.
+
+At $r=2$, $S_b=G^2/n$, giving $G$ by the positive square root. In each index a fiber of $M_b$ is a linear combination of possible phase vectors $f$ or their conjugates. All belong to the complexified range of the real $G$ by Section~\ref{three}. Let $G^+$ invert $G$ on its range and vanish on the kernel. Applying $nG^+$ in each of the first $r-1$ indices of~\eqref{filter} acts on $M_b$ by orthogonal projections that fix every fiber. This recovers $M_b$ even for singular $G$.
+
+For example, at $r=3$ each slice with last index $i$ fixed is an ordinary matrix. For all plus signs, writing $S_i$ and $M_i$ for these slices, the two steps are
+\[
+              S_i=G M_i G/n^2,\qquad M_i=n^2G^+ S_i G^+ .
+\]
+The protocol retains two addresses for this calculation. A single common address gives the different array in~\eqref{tensor}.
+
+\newpage
+\section{The sharp budget and the cost of seeing it}\label{sharp}
+On any set of at most $k$ positions, drop zero coefficients of a Fourier character. If the remaining coefficients do not sum to zero, translation gives expectation zero. Otherwise the character is constant or has just been recovered. Fourier inversion gives each requested probability. Conversely Lemma~\ref{upper} gives all the readout laws from these marginals.
+
+For necessity take $k$ nonzero signs summing to zero, using opposite pairs and a triple of plus signs for odd $k$. Compare uniform words in $\F^n$ with uniform words satisfying this one equation on the first $k$ positions. Both laws have the required symmetry. Every $k-1$ positions have the same law, since one unobserved variable can solve the equation. Lemma~\ref{upper} rules out $h\le k-2$ even with arbitrarily many draws. Their order-$k$ marginals differ.
+\end{proof}
+
+\textbf{A graph instance.} In \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf#page=1}{Uniform marginals of proper 3-colorings, Theorem 1}, take $2d$ terminals with $d\ge2$, observation order $2d-1$ and a colorable source. The full law and its zero-sum section agree through order $2d-1$ and differ on those terminals. The section is invariant since the defining coefficients sum to zero. Thus $2d-1$ hidden positions are necessary and sufficient in the present model. The section is a restriction of the law on the same graph.
+
+\begin{corollary}\label{costlinked}
+For the two word populations in the necessity proof, $3\le k\le n$, the optimal block count for error at most $1/3$ under each law using~\eqref{star} through length $k$ is $\Theta(n^{2(k-1)})$.
+\end{corollary}
+\begin{proof}
+Both have $G=I$. Shorter blocks agree. For $r=k$, $S_b=n^{1-k}M_b$ and $M_b$ is zero or one by character orthogonality on subspaces. Reading the defining positions with their coefficients gives zero versus $n^{1-k}$, so averaging the real character suffices.
+
+At any adaptive leaf $y$ the probability is $3^{-k}(1+2S_b(i)\operatorname{Re}\om^{\sum b_j y_j})$. Indeed the answer law is invariant under translations by vectors orthogonal to $b$, and reflection exchanges the two nonzero sums. Apply this fixed-list formula along the leaf as in Lemma~\ref{output}. Every probability is at least $3^{-k}/2$ and changes by at most $2\cdot3^{-k}n^{1-k}$. Thus the divergence per block is at most $8n^{2-2k}$. Section~\ref{sampling} gives the matching lower bound.
+\end{proof}
+For the 27 and nine words on page~\pageref{cap}, reading $1,2,3$ with all plus signs yields zero sums with probabilities $1/3$ and $11/27$. The checker counts the conditional answers directly and recovers 570 character means across these two populations and the four-vertex example. The bound is specific to~\eqref{star}. Exact inversion gives no general efficiency guarantee for sampling or deciding full rank from a graph.
 \end{document}

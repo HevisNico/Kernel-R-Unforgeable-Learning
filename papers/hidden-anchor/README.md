@@ -2,7 +2,7 @@
 
 **Kernel R** · Research preprint for review · 16 December 2026
 
-[Paper (PDF, 16 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
+[Paper (PDF, 19 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
 
 **Can three separate readings reveal that two vertices always agree when any two complete draws are independent?**
 
@@ -55,6 +55,20 @@ The proof removes determined rows, reduces mass nine to a balanced eight-row pro
 
 The checker compares all 312 consistent families on five reduced columns at each of masses eight and nine. At either mass the 60 passing the matrix test agree exactly with a separate enumeration using cube characters.
 
+## When more draws stop helping
+
+[Lemma 9, p. 17](reset.pdf#page=17) gives the limit of one common anchor. Each draw contributes just the observed color and the color at the hidden vertex. Even with many adaptive blocks, two populations with the same pair tables yield identical observations. This applies to the distinct ranks in [The rank of the pairwise closure](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf). The populations are a table and its closure. If both populations were promised to be all proper colorings of graphs on the same labels, equal pair supports would already force equal populations.
+
+[Theorem 10, pp. 18–19](reset.pdf#page=18) changes the hidden reads. For a block of $r$ words, independently choose one uniform hidden address $A_j$ per earlier word and consult all those addresses in the last word. Use signs $b_j$ summing to zero modulo three and condition on
+
+$$
+\sum_{j<r} b_j(X^j_{A_j}-X^r_{A_j})=0 \pmod 3 .
+$$
+
+Every $r-1$ complete draws are independent. For a population invariant under global color permutations, the exact readout laws for all such experiments through length $k$ recover every marginal through order $k$. The maximum number of hidden reads per word is $k-1$, in addition to the one visible read. No smaller budget works in general. The lower bound permits adaptive tests and arbitrary positive-probability conditioning events based on the permitted observations.
+
+On three positions compare all 27 words with the nine satisfying $x_1+x_2+x_3=0$. Every common-anchor experiment agrees. With two separate hidden addresses and visible reads at positions 1, 2 and 3, the chance of a zero sum becomes $1/3$ versus $11/27$. [Corollary 11](reset.pdf#page=19) gives the sharp sample cost on the corresponding family of one-equation examples. Computing the readouts from a graph remains a separate problem.
+
 ## Reproduction and limits
 
 In this directory with Python 3.10 or later and assertions enabled, run
@@ -64,7 +78,7 @@ python3 -B check_reset.py > actual.txt
 diff -u expected.txt actual.txt
 ~~~
 
-The standard-library checker uses integers and rational arithmetic. It enumerates the joint experiments for the four-vertex example. It checks all 1,099 labeled simple graphs on one to five vertices, including 593 colorable graphs with singular $G$. It enumerates both graphs of Theorem 5 through $m=5$. See [p. 11](reset.pdf#page=11) for the limits of the checks.
+The standard-library checker uses integers and rational arithmetic. It enumerates the joint experiments for the four-vertex example. It checks all 1,099 labeled simple graphs on one to five vertices, including 593 colorable graphs with singular $G$. It enumerates both graphs of Theorem 5 through $m=5$. For the separate-address rule the script counts answers by convolution and inverts the resulting arrays on their ranges. It verifies 570 character means, including the singular four-vertex example. The finite checks cover examples and algebraic steps.
 
 Rebuild the PDF with TeX Live and Latin Modern.
 

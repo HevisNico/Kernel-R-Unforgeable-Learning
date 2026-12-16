@@ -321,9 +321,115 @@ def appendix():
     five_columns(tables)
 
 
+def mm(a, b):
+    return [[sum(x*y for x, y in zip(row, col)) for col in zip(*b)]
+            for row in a]
+
+
+def gram_inverse_on_range(g):
+    """L G v = v on the range, using independent columns and exact arithmetic."""
+    idx = []
+    for j in range(len(g)):
+        if rank([g[i] for i in idx + [j]]) > len(idx):
+            idx.append(j)
+    cols = [[Q(row[i]) for i in idx] for row in g]
+    # If v=Cx, restricting Gv to idx gives C^T Cx.
+    a = mm(list(zip(*cols)), cols)
+    extract = [[Q(i == j) for j in range(len(g))] for i in idx]
+    aug = [r + s for r, s in zip(a, extract)]
+    for i in range(len(idx)):
+        aug[i] = [x/aug[i][i] for x in aug[i]]
+        for j in range(len(idx)):
+            if j != i:
+                aug[j] = [x-aug[j][i]*y for x, y in zip(aug[j], aug[i])]
+    left = mm(cols, [row[len(idx):] for row in aug])
+    assert mm(left, mm(g, g)) == g
+    return left
+
+
+def read_law(rows, i, b, separate):
+    """Count outputs directly, eliminating leaves by convolution over F_3."""
+    n, m = len(rows[0]), len(rows)
+    r = len(b)
+    # For each hidden list and each last row, count the leaf answers and
+    # their signed anchor sum. Condition on the required value of that sum.
+    anchors = (product(range(n), repeat=r-1) if separate
+               else [(a,)*(r-1) for a in range(n)])
+    out = Counter()
+    for a in anchors:
+        leaf = {((), 0): 1}
+        for j, v in enumerate(a):
+            local = Counter((x[i[j]], b[j]*x[v] % 3) for x in rows)
+            tmp = Counter()
+            for (prev, z), ways in leaf.items():
+                for (y, t), count in local.items():
+                    tmp[prev + (y,), (z+t) % 3] += ways*count
+            leaf = tmp
+        for x in rows:
+            required = sum(s*x[v] for s, v in zip(b, a)) % 3
+            for (prev, z), ways in leaf.items():
+                if z == required:
+                    out[prev + (x[i[-1]],)] += ways
+    total = sum(out.values())
+    assert total * 3 == m**r * n**(r-1 if separate else 1)
+    return {y: Q(c, total) for y, c in out.items()}
+
+
+def residue(i, b):
+    return sum(x*y for x, y in zip(i, b)) % 3
+
+
+def character(y, b):
+    return Q(1) if residue(y, b) == 0 else Q(-1, 2)
+
+
+def recover(rows, b):
+    r, n = len(b), len(rows[0])
+    g, den = gram(rows)
+    g = [[Q(x, den) for x in row] for row in g]
+    left = gram_inverse_on_range(g)
+    lists = list(product(range(n), repeat=r))
+    moments = {}
+    for i in lists:
+        law = read_law(rows, i, b, True)
+        moments[i] = sum(v*character(y, b) for y, v in law.items())
+        for y in product(range(3), repeat=r):
+            assert law.get(y, 0) == (1 + 2*moments[i]*character(y, b))/3**r
+    for axis in range(r-1):
+        moments = {i: n*sum(left[i[axis]][j]*moments[i[:axis]+(j,)+i[axis+1:]]
+                            for j in range(n)) for i in lists}
+    for i in lists:
+        target = sum(character(tuple(x[t] for t in i), b) for x in rows)/len(rows)
+        assert moments[i] == target
+    return len(lists)
+
+
+def hidden_addresses():
+    print("Limits of a common anchor and separate hidden addresses")
+    full = list(product(range(3), repeat=3))
+    plane = [x for x in full if sum(x) % 3 == 0]
+    diamond_rows = list(colorings(4, set(combinations(range(4), 2)) - {(2, 3)}))
+    for r, b in SIGNS.items():
+        total = 0
+        for i in product(range(3), repeat=r):
+            assert read_law(full, i, b, False) == read_law(plane, i, b, False)
+            total += 1
+        print(f"  common anchor, r={r}: {total} identical answer laws")
+    for rows in [full, plane]:
+        law = read_law(rows, (0, 1, 2), (1, 1, 1), True)
+        zero = sum(p for y, p in law.items() if sum(y) % 3 == 0)
+        assert zero == (Q(1, 3) if rows == full else Q(11, 27))
+        print(f"  separate addresses: rows={len(rows)}, zero sum={zero}")
+    for name, rows in [("all triples", full), ("plane", plane),
+                       ("diamond", diamond_rows)]:
+        total = sum(recover(rows, b) for b in SIGNS.values())
+        print(f"  {name}: {total} recovered character means")
+
+
 if __name__ == "__main__":
     diamond()
     small_graphs()
     print("Two graphs from each chain of triangles")
     family()
     appendix()
+    hidden_addresses()
