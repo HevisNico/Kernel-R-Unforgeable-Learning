@@ -52,7 +52,7 @@ def OrbitSearch : Prop :=
   ∀ (v D p : ℕ) [NeZero D] [Fact p.Prime],
     (∃ h : ℕ, D = 3 ^ h) → 3 ≤ D → 4 * D ∣ p - 1 → modulus (v + 1) D < p →
     ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
-      ∃ s : Sites v (ZMod p), s.Valid ζ c t D
+      (Sites.compute v D (Tableau.elems p) ζ c t).Valid ζ c t D
 
 open scoped _root_.Andreev.Cyclotomic in
 theorem search
@@ -68,7 +68,7 @@ theorem search
   have dvd : D ∣ Fintype.card (ZMod p) - 1 := by
     rw [ZMod.card]
     exact dvd_trans (dvd_mul_left _ 4) div
-  obtain ⟨r⟩ := Roots.exists_roots t Tableau.covers three dvd large
+  obtain ⟨r, hr⟩ := Roots.exists_roots t Tableau.covers three dvd large
   have twelve : 12 ∣ p - 1 := dvd_trans (Nat.mul_dvd_mul (dvd_refl 4) three) div
   have hm : p % 12 = 1 := ((Nat.modEq_iff_dvd' hp.out.one_lt.le).mpr twelve).symm
   have hl := hp.out.one_lt
@@ -78,10 +78,13 @@ theorem search
     omega
   have h₂ : (2 : ZMod p) ≠ 0 := by simpa using hn 2 (by decide) (by decide)
   have h₃ : (3 : ZMod p) ≠ 0 := by simpa using hn 3 (by decide) (by decide)
-  obtain ⟨b⟩ := r.auxiliary c Tableau.covers
+  obtain ⟨b, hb⟩ := r.auxiliary c Tableau.covers
     (r.fresh_quadratic c (bound p hm) h₂ h₃ (dvd_trans three dvd) large lo)
   have : ∀ i, FiniteDimensional Rank.Bit (Cyclotomic.Fields h i) :=
     Cyclotomic.finite_component
+  unfold Sites.compute
+  dsimp only
+  rw [← hr, ← hb]
   exact b.controls P (Cyclotomic.stable v hd) Cyclotomic.component_degree Tableau.covers
     hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
 
@@ -110,7 +113,7 @@ theorem OrbitSearch.construct (find : OrbitSearch) : LocalConstruction := by
   let c := Coord.ofGenerator (by decide : 0 < 2)
     (by rw [ZMod.card]; exact dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 4) d) h.divides) g hg
   let t := Coord.ofGenerator (by decide : 0 < 3) (dvd_trans three div) g hg
-  obtain ⟨s, ok⟩ := find w d p h.power h.three h.divides h.large _ hz c t
+  have ok := find w d p h.power h.three h.divides h.large _ hz c t
   exact Sites.assemble ok hz h.power three h.enough
 
 theorem LocalConstruction.realizations (build : LocalConstruction)

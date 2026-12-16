@@ -34,7 +34,10 @@ variable {t : Coord K 3} (r : Roots v D t) (c : Coord K 2)
 abbrev Column (v : ℕ) := Var v → ZMod 2
 abbrev Form (v : ℕ) := Column v →ₗ[ZMod 2] ZMod 2
 
-def column (u : K) : Column v := fun i => c.val (1 - u * r.a i ^ D)
+def columnOf (D : ℕ) (a : Var v → K) (c : Coord K 2) (u : K) : Column v :=
+  fun i => c.val (1 - u * a i ^ D)
+
+def column := columnOf D r.a c
 
 def residual (f : Form v) (u : K) : Search.Modes 1 2 :=
   (fun _ => f (r.column c u) - 1, Fin.cons (t.val u - 1) (fun _ => t.val (1-u)))
@@ -61,9 +64,10 @@ variable [Fintype K]
 
 theorem exists_roots [DecidableEq K] (t : Coord K 3) {xs : List K} (cover : ∀ x, x ∈ xs)
     (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
-    (size : modulus (v+1) D < Fintype.card K) : Nonempty (Roots v D t) := by
-  obtain ⟨a, hn, hd, ho, hm⟩ := Cubic.representatives t cover three div size
-  exact ⟨⟨a, hn, hd, ho, hm⟩⟩
+    (size : modulus (v+1) D < Fintype.card K) :
+    ∃ r : Roots v D t, r.a = Cubic.bases v D xs t.val := by
+  obtain ⟨hn, hd, ho, hm⟩ := Cubic.representatives t cover three div size
+  exact ⟨⟨_, hn, hd, ho, hm⟩, rfl⟩
 
 def exclude := insert 0 (insert 1 (univ.image fun i => (r.a i ^ D)⁻¹))
 def domain := (univ : Finset K) \ r.exclude
@@ -128,10 +132,17 @@ theorem valid_iff (u : K) : validTest t u = true ↔ valid t u := by
     have nz : u ≠ 0 := fun h => nc 0 (by rw [h]; simp)
     exact ⟨nz, fun h => by obtain ⟨y, he⟩ := (t.kernel nz).mp h; exact nc y he.symm, good⟩
 
-def test (xs : List K) (k : ℕ) (S : Finset K) : Bool × ℕ :=
-  let m := Elimination.measure (finSuccEquiv v).symm xs S [] (r.column c)
+def testOf (D : ℕ) (a : Var v → K) (c : Coord K 2) (t : Coord K 3)
+    (xs : List K) (k : ℕ) (S : Finset K) : Bool × ℕ :=
+  let m := Elimination.measure (finSuccEquiv v).symm xs S [] (columnOf D a c)
   let ok := (Elimination.select xs S).all (validTest t)
   (decide (S.card = k) && ok && decide (min k (v+1) ≤ m.1), m.2)
+
+def test := testOf D r.a c t
+
+def auxiliaries (D : ℕ) (xs : List K) (a : Var v → K) (c : Coord K 2) (t : Coord K 3) :=
+  let s := Scan.preferred (firstClass t) (testOf D a c t xs) (2 * (v+1)) xs
+  Ordered.enumerate (Parameters.slots v).symm xs s.1
 
 variable {xs : List K} (cover : ∀ x, x ∈ xs)
 include cover
@@ -139,9 +150,9 @@ include cover
 theorem test_spec (k : ℕ) (S : Finset K) :
     ((r.test c xs k S).1 = true ↔ r.Stage c k S) ∧
     (r.test c xs k S).2 ≤ Elimination.cost S.card (v+1) := by
-  have h := Elimination.measure_empty (finSuccEquiv v).symm cover S (r.column c)
+  have h := Elimination.measure_empty (finSuccEquiv v).symm cover S (columnOf D r.a c)
   refine ⟨?_, h.2⟩
-  simp only [test, Bool.and_eq_true, decide_eq_true_eq, Elimination.all_iff cover, valid_iff,
+  simp only [test, testOf, Bool.and_eq_true, decide_eq_true_eq, Elimination.all_iff cover, valid_iff,
     h.1, Stage, space, and_assoc]
   rfl
 
@@ -186,26 +197,23 @@ theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
     rw [Rank.gain out]
     omega
 
-theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
-    ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
-      min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
-  exact ⟨_, (r.counted c cover supply k hk).1⟩
-
-theorem auxiliary : Nonempty (r.Parameters c) := by
-  obtain ⟨S, he, good, rank⟩ := r.grow c cover supply (2 * (v+1)) le_rfl
+theorem auxiliary : ∃ b : r.Parameters c, b.u = auxiliaries D xs r.a c t := by
+  let S := (Scan.preferred (firstClass t) (r.test c xs) (2 * (v+1)) xs).1
+  obtain ⟨he, good, rank⟩ : r.Stage c (2 * (v+1)) S :=
+    (r.counted c cover supply (2 * (v+1)) le_rfl).1
   have full : r.space c S = ⊤ := by
     apply eq_top_of_finrank_eq
     refine le_antisymm (finrank_le _) ?_
     rw [finrank_pi]
     simp only [Var, Fintype.card_option, Fintype.card_fin]
     omega
-  let u := Ordered.enumerate (Parameters.slots v).symm cover S he
+  let u := Ordered.enumerate (Parameters.slots v).symm xs S
   obtain ⟨inj, range⟩ := Ordered.enumerate_spec (Parameters.slots v).symm cover S he
   have mem (i : Aux v) : u i ∈ S := by
     change u i ∈ (S : Set K)
     rw [← range]
     exact ⟨i, rfl⟩
-  refine ⟨⟨u, inj, fun i => good _ (mem i), ?_⟩⟩
+  refine ⟨⟨u, inj, fun i => good _ (mem i), ?_⟩, rfl⟩
   rw [Set.range_comp, range]
   exact full
 

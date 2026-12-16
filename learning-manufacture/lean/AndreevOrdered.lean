@@ -39,15 +39,24 @@ theorem index_map (E : ι ≃ Fin n) (xs : List X) (len : xs.length = n)
   apply inj
   simpa [index, List.get_eq_getElem] using h
 
-/-- Turn the result of an ordered set scan into an indexed family. -/
-def enumerate [DecidableEq X] (E : ι ≃ Fin n) {xs : List X} (cover : ∀ x, x ∈ xs)
-    (s : Finset X) (card : s.card = n) :=
-  index E (Elimination.select xs s) ((Elimination.length cover s).trans card)
+/-- The fallback is unreachable once the length has been proved. -/
+def lookup [Zero X] (E : ι ≃ Fin n) (xs : List X) (i : ι) :=
+  xs[(E i).val]?.getD 0
 
-theorem enumerate_spec [DecidableEq X] (E : ι ≃ Fin n) {xs : List X} (cover : ∀ x, x ∈ xs)
-    (s : Finset X) (card : s.card = n) :
-    Function.Injective (enumerate E cover s card) ∧
-      Set.range (enumerate E cover s card) = (s : Set X) := by
+theorem lookup_eq [Zero X] (E : ι ≃ Fin n) (xs : List X) (len : xs.length = n) :
+    lookup E xs = index E xs len := by
+  subst n
+  funext i
+  simp [lookup, index]
+
+/-- Turn the result of an ordered set scan into an indexed family. -/
+def enumerate [Zero X] [DecidableEq X] (E : ι ≃ Fin n) (xs : List X) (s : Finset X) :=
+  lookup E (Elimination.select xs s)
+
+theorem enumerate_spec [Zero X] [DecidableEq X] (E : ι ≃ Fin n) {xs : List X}
+    (cover : ∀ x, x ∈ xs) (s : Finset X) (card : s.card = n) :
+    Function.Injective (enumerate E xs s) ∧ Set.range (enumerate E xs s) = (s : Set X) := by
+  rw [enumerate, lookup_eq E _ ((Elimination.length cover s).trans card)]
   exact ⟨index_inj _ _ _ (List.nodup_dedup _),
     (index_range _ _ _).trans (Elimination.selected cover s)⟩
 

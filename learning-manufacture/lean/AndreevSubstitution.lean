@@ -73,7 +73,7 @@ theorem selected (c : Coord K 2) (f : Form v) {z : K} (hz : z ∈ bad (r.maskPol
   rw [maskPoly, eval_prod] at hn ne
   rw [c.product _ _ (prod_ne_zero_iff.mp hn)] at ne
   rw [Binary.mask f]
-  simpa only [shifted_eval, column, ne_eq] using ne
+  simpa only [shifted_eval, column, columnOf, ne_eq] using ne
 
 theorem slack {p : ℕ} (size : modulus (v+1) D < p) (hd : 3 ≤ D) :
     (16 * (136 * (4 * (v + 1)))) ^ 2 < p ∧ 58752 * (v+1) < p ∧ 6528 * (p.sqrt + 1) < p := by

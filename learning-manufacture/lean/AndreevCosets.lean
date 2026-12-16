@@ -150,18 +150,23 @@ theorem scan_spec {xs : List K} (cover : ∀ x, x ∈ xs)
   obtain ⟨x, nz, rfl⟩ := mem_subgroup.mp mem
   exact ⟨x, cover x, decide_eq_true ⟨nz, ne, by rw [inv_pow]; exact mass⟩, rfl⟩
 
+def bases (v D : ℕ) (xs : List K) (χ : K → ZMod 3) : Var v → K :=
+  Ordered.lookup (finSuccEquiv v).symm (scan xs χ D (v+1)).1
+
 /-- Representatives have distinct D-th powers. Each supplies a nonzero
 convolution mass, and none lies on the orbit used for clause tests. -/
 theorem representatives {xs : List K} (cover : ∀ x, x ∈ xs)
     (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
     (size : modulus (v+1) D < Fintype.card K) :
-    ∃ a : Var v → K, (∀ i, a i ≠ 0) ∧ Function.Injective (fun i => a i ^ D) ∧
+    let a := bases v D xs t.val
+    (∀ i, a i ≠ 0) ∧ Function.Injective (fun i => a i ^ D) ∧
       (∀ i, a i ^ D ≠ 1) ∧ ∀ i, t.val (1 - (a i)⁻¹ ^ D) ≠ 0 := by
   obtain ⟨len, nd, good, _⟩ := scan_spec t cover (enough t three div size)
+  rw [bases, Ordered.lookup_eq _ _ len]
   let a := Ordered.index (finSuccEquiv v).symm (scan xs t.val D (v+1)).1 len
   have ha (i : Var v) : a i ≠ 0 ∧ a i ^ D ≠ 1 ∧ t.val (1 - (a i)⁻¹ ^ D) ≠ 0 :=
     of_decide_eq_true (good _ (List.get_mem _ _))
-  exact ⟨a, fun i => (ha i).1, Ordered.index_map _ _ len (fun x => x^D) nd,
+  exact ⟨fun i => (ha i).1, Ordered.index_map _ _ len (fun x => x^D) nd,
     fun i => (ha i).2.1, fun i => (ha i).2.2⟩
 
 end Andreev.Cubic

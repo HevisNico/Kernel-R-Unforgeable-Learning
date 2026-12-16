@@ -44,7 +44,7 @@ theorem root_rank : finrank Bit (span Bit (Set.range (b.row ∘ r.a))) = v+1 := 
     apply orthogonal b.full g
     rintro _ ⟨j, rfl⟩
     have e := congrFun hg ((slots v).symm j)
-    simpa [Finset.sum_apply, row, rowOf, column] using e
+    simpa [Finset.sum_apply, row, rowOf, column, columnOf] using e
   rw [finrank_span_eq_card indep]
   simp [Var]
 
@@ -148,12 +148,20 @@ theorem rootRows_span :
     rintro ⟨i, rfl⟩
     exact ⟨(finSuccEquiv v).symm i, by simp⟩⟩
 
+def selectControls [DecidableEq K] (D : ℕ) [NeZero D] (xs : List K)
+    (a : Var v → K) (u : Aux v → K) (ζ : K) (c : Coord K 2) : Var v → K :=
+  let rows := List.ofFn ((rowOf D c u ∘ a) ∘ finSuccEquiv v)
+  let A : K → Block v D := raw ζ c a
+  let check := ControlTest.check A (rowOf D c u) (parityOf D c a u) (eligible D a ζ) rows xs
+  let s := (Scan.run xs check (v+1)).1
+  Ordered.enumerate (finSuccEquiv v).symm xs s
+
 theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     (stable : Stable P) (deg : ∀ i, finrank Bit (E i) = 2 * 3 ^ i.val)
     {xs : List K} (cover : ∀ x, x ∈ xs)
     (hz : IsPrimitiveRoot ζ D) (hd : D = 3 ^ h) (lo : 3 ≤ D)
     (size : modulus (v+1) D < Fintype.card K) (est : b.Estimate P ζ) :
-    ∃ s : Sites v K, s.Valid ζ c t D := by
+    (b.sites (selectControls D xs r.a b.u ζ c)).Valid ζ c t D := by
   let A : K → Block v D := raw ζ c r.a
   let test := ControlTest.check A b.row b.parity (eligible D r.a ζ) b.rootRows xs
   have res := Rank.counted (b.samples P ζ) (U := allowed r ζ)
@@ -163,8 +171,9 @@ theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     test (ControlTest.check_spec A _ b.rootRows P stable hd deg (b.samples P ζ)
       (fun _ => rfl) (eligible_iff ζ r) cover b.rootRows_span)
     (ControlTest.check_cost _ _ _ _ _ cover (v+1))
-  obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
-  let x := Ordered.enumerate (finSuccEquiv v).symm cover S p.size
+  let S := (Scan.run xs test (v+1)).1
+  have p : Progress (b.samples P ζ) (allowed r ζ) S (v+1) := res.1
+  let x := Ordered.enumerate (finSuccEquiv v).symm xs S
   have range : Set.range x = (S : Set K) :=
     (Ordered.enumerate_spec (finSuccEquiv v).symm cover S p.size).2
   have mem (i : Var v) : x i ∈ S := by
@@ -172,7 +181,8 @@ theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     rw [← range]
     exact ⟨i, rfl⟩
   obtain ⟨proj, aux⟩ := Rank.full _ p
-  refine ⟨b.sites x, r.nz, r.distinct, r.outside, r.mass, fun i => (b.good i).1,
+  change (b.sites x).Valid ζ c t D
+  refine ⟨r.nz, r.distinct, r.outside, r.mass, fun i => (b.good i).1,
     fun i => (b.good i).2, ?_, ?_, b.basis x ?_, certificate P c hz _ ?_⟩
   · intro k
     exact avoids hz (p.good (x k) (mem k)).1
@@ -186,3 +196,15 @@ theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     exact proj i
 
 end Andreev.Roots.Parameters
+
+namespace Andreev.Sites
+
+/-- Site selection is independent of the triples and of all extension-field
+operations. The caller supplies the field enumeration and coordinates. -/
+def compute {K : Type} [Field K] [DecidableEq K] (v D : ℕ) [NeZero D] (xs : List K)
+    (ζ : K) (c : Coord K 2) (t : Coord K 3) : Sites v K :=
+  let a := Cubic.bases v D xs t.val
+  let u := Roots.auxiliaries D xs a c t
+  ⟨a, u, Roots.Parameters.selectControls D xs a u ζ c⟩
+
+end Andreev.Sites
