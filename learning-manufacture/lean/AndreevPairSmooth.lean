@@ -21,6 +21,7 @@ def kernel (s : ℝ) (i : ℕ) := Real.exp (-(point s i))
 
 theorem log_rise : Monotone (fun i : ℕ => Real.log i) := by
   intro i j hij
+  change Real.log i ≤ Real.log j
   rcases Nat.eq_zero_or_pos i with he|hi
   · rw [he, Nat.cast_zero, Real.log_zero]
     exact Tower.log_nat j

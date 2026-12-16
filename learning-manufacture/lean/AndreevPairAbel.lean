@@ -114,4 +114,22 @@ theorem Mesh.transfer (m : Mesh x w s) (n : ℕ) (hi : x n ≤ 202) (f : ℕ →
   rw [abs_le]
   constructor <;> linarith only [a, b, upper, lower]
 
+theorem Mesh.upper (m : Mesh x w s) (n : ℕ) (hi : x n ≤ 202) (f : ℕ → K) (e : K)
+    (partial_bound : ∀ i ≤ n, ∑ j ∈ range i, f j ≤ x i^2 + e) :
+    ∑ i ∈ range n, w (i+1) * f i ≤ 2 + e + 405 * s * x n := by
+  let g (i : ℕ) := x (i+1)^2 - x i^2
+  have sum (i : ℕ) : ∑ j ∈ range i, g j = x i^2 := by
+    unfold g
+    rw [sum_range_sub (fun j => x j^2), m.start, zero_pow (by decide : 2 ≠ 0), sub_zero]
+  have drop (i : ℕ) : w (i+1+1) ≤ w (i+1) := m.drop (Nat.le_succ _)
+  have bd := abel f g (fun i => w (i+1)) e n (m.positive _) drop fun i hi' => by
+    rw [sum]
+    exact partial_bound i hi'
+  rw [m.next, one_mul] at bd
+  unfold g at bd
+  have pos : 0 ≤ primitive (x n) (w n) :=
+    mul_nonneg (mul_nonneg (by norm_num)
+      (add_nonneg zero_le_one (m.start ▸ m.rise (Nat.zero_le n)))) (m.positive _)
+  linarith only [pos, bd, (abs_le.mp (m.main n hi)).2]
+
 end Andreev.Moments
