@@ -1,0 +1,337 @@
+% Build twice with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={The last dimension of the 3-coloring span},
+ pdfauthor={Kernel R},pdfsubject={Robust coloring, linear identities and polynomial calculus}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}The last dimension of the 3-coloring span}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\Sp}{\mathcal P}
+\newcommand{\sy}{\sigma}
+\newcommand{\lbl}[1]{\textcolor{deep}{\sffamily\bfseries #1}}
+\newcommand{\pc}{\mathrm{PC}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{24}{27}\selectfont The last dimension of the\\[2pt]3-coloring span\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Give each vertex of a graph one of the values $0,1,2$ and take the linear span of all proper colorings over $\F$. Suppose we already have $N-1$ independent colorings on $N$ vertices. Can one more coloring increase the rank? We prove NP-completeness even on triangle-free graphs supplied with extensions of every legal two-vertex precoloring. If a linear identity exists, it is unique up to scaling and involves $\Theta(N)$ vertices. Every assignment on a proper subset of these vertices has an efficiently constructible extension. For an explicit family the identity has degree one and its minimum derivation degree in polynomial calculus over $\F$ is $\Theta(N)$.
+
+\section{The missing direction}
+Let $H$ be a finite simple graph on $N$ vertices. Write $\Col(H)$ for its proper colorings into $\F$ and $\Sp(H)=\operatorname{span}_{\F}\Col(H)$. A linear identity is a vector $a$ with $a\cdot f=0$ for every $f\in\Col(H)$. For instance, two nonadjacent vertices that share two adjacent neighbors must agree. Their difference gives an identity on two vertices.
+
+What remains when every pair is understood? Call $H$ \emph{2-robust} if every assignment on two distinct vertices respecting their possible edge extends to a proper coloring of $H$. This rules out every forced equality of distinct vertices. It also rules out forced differences on nonedges. A triangle still gives a linear identity since $0+1+2=0$. We exclude triangles as well.
+
+\begin{theorem}\label{thm:main}
+For a graph $G$ on $n$ vertices with $m$ edges and any integer $k\ge 2$ given in unary, there is a construction of a triangle-free, 2-robust graph $H$ with
+\[
+  N=854k+3n+282m+7,\qquad |E(H)|=1800k+600m+3.
+\]
+There are $2k$ distinct terminals $T=(x_1,y_1,\ldots,x_k,y_k)$ forming an independent set. Write $\sy$ for the same linear form on terminal words and on full colorings, given by
+\[\sy(f)=\sum_{i=1}^{k}\big(f(x_i)-f(y_i)\big).\]
+The two cases are
+\[
+\begin{array}{c|c|c}
+ & \Col(H)|_T & \Sp(H) \\ \hline
+ G\text{ is 3-colorable} & \F^{T} & \F^{V(H)} \\
+ G\text{ is not 3-colorable} & \ker\sy\subseteq\F^T & \ker\sy\subseteq\F^{V(H)}
+\end{array}
+\]
+The construction uses $O(n+m+k)$ vertices and edges. In polynomial time one can supply $N-1$ independent proper colorings spanning $\ker\sy$ and extensions of every legal precoloring on two vertices, all with $\sy=0$. Any assignment on fewer than $2k$ terminals has such an extension on demand.
+\end{theorem}
+
+\textbf{What one more coloring tells us.}
+A single coloring with nonzero sum certifies that every vector is a linear combination of proper colorings. If no such coloring exists, every proper coloring satisfies the same equation, even though no pair of nonadjacent vertices has a fixed relation.
+\newpage
+\subsection{Consequences and proof plan}
+Choose $k=n+m+2$. Then $2k=\Theta(N)$. Even after projecting to \emph{any} set of fewer than $2k$ vertices, including auxiliary vertices, the supplied colorings span the entire coordinate space there. Indeed, one omitted terminal suffices to adjust the sum. This is a statement about projected spans. The stronger assertion that arbitrary values extend to a coloring concerns subsets of $T$, and legal pairs anywhere in $H$.
+
+\begin{corollary}\label{cor:decision}
+Deciding whether $\dim\Sp(H)=N$ is NP-complete with the data of Theorem~\ref{thm:main}. Deciding whether $H$ admits any nonzero linear identity is coNP-complete under the same restrictions.
+\end{corollary}
+\begin{proof}
+A further coloring of nonzero sum certifies full rank. One can check the graph, terminals, independent list, and pair witnesses in polynomial time. For a total decision problem reject malformed data in the full-rank language and take its complement for the second language. The reduction from 3-colorability~\cite{rao} always supplies valid data. Without any list, $N$ independent colorings also certify full rank.
+\end{proof}
+
+\textbf{The algebraic obstruction.}
+Section~\ref{sec:degree} uses the non-3-colorable graphs of Lauria and Nordstr\"om~\cite{ln}. The resulting $H$ are colorable. Their only linear identity up to scale needs linear degree in an explicit polynomial proof system. Neither result settles P versus NP.
+
+\textbf{Proof plan.}
+We first construct a graph $B$ realizing the required terminal assignments. It has many unwanted linear identities. We then replace $B$ by a triangle-free graph which keeps exactly its terminal restrictions and frees every other coordinate in the span. The replacement uses a fixed graph with thirteen vertices. Section~\ref{sec:finite} gives all finite checks for it.
+
+\subsection{A four-terminal example}
+Take $k=2$. The potential identity reads $x_1-y_1+x_2-y_2=0$. All 27 assignments on the first three terminals can be realized without solving the source instance. For instance, if their values are $(0,1,2)$, the fourth terminal can take 1. Whether it can take 0 as well depends on the source graph. The construction will allow every one of the 81 terminal words when $G$ is 3-colorable and exactly 27 otherwise.
+
+\section{Realizing a single equation on the terminals}\label{sec:base}
+Write $I(a,b;c)$ for the following classical construction~\cite{erickson}. Use fresh vertices $p,q$, put a triangle on $p,q,c$, and add $ap,bq$. If $a,b$ have the same color, both $p,q$ avoid it, forcing that color on $c$. Either order of the other colors works. If $a,b$ differ, each prescribed color at $c$ leaves exactly one order of the other two colors for $p,q$.
+
+Use three independent copies
+\[
+ I(a,b;c),\qquad I(b,c;a),\qquad I(c,a;b).
+\]
+They allow the three colors to be all equal or all distinct. These are precisely the solutions of $a+b+c=0$ in $\F$, writing a vertex for its color. This realizes a ternary equation with six new vertices and fifteen edges.
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(218,70)
+\linethickness{0.85pt}\color{graytext}
+\put(24,16){\line(1,0){170}}
+\put(69,16){\line(1,1){40}}
+\put(149,16){\line(-1,1){40}}
+\color{deep}
+\put(24,16){\circle*{5}}\put(194,16){\circle*{5}}\put(109,56){\circle*{5}}
+\color{ink}
+\put(69,16){\circle*{5}}\put(149,16){\circle*{5}}
+\put(24,4){\makebox(0,0){$a$}}\put(194,4){\makebox(0,0){$b$}}
+\put(69,4){\makebox(0,0){$p$}}\put(149,4){\makebox(0,0){$q$}}
+\put(109,66){\makebox(0,0){$c$}}
+\end{picture}\\[3pt]
+{\small\color{graytext}One copy of $I(a,b;c)$. The vertices $p,q$ belong only to this copy.}
+\end{center}
+
+\newpage
+\subsection{An accumulator with two free endpoints}
+Introduce $s_0,\ldots,s_k$ and $r_1,\ldots,r_k$. For $1\le i\le k$ impose the two ternary equations
+\[
+ s_{i-1}+x_i+r_i=0,\qquad r_i+y_i+s_i=0.
+\]
+Thus $s_i=s_{i-1}+x_i-y_i$ and $s_k-s_0=\sy$. A choice of $s_0$ and all terminals determines every $r_i,s_i$. Each step extends by the triangle construction.
+
+Add $n$ new vertices representing $V(G)$. For each edge $uv$ of $G$, put in the two copies
+\[
+                 I(u,v;s_0),\qquad I(u,v;s_k)
+\]
+with fresh private vertices. Omit the edge $uv$ itself. This finishes $B$.
+
+If the endpoints differ, every original edge must have differently colored ends. Conversely, a proper coloring of $G$ permits any values for the endpoints. When the endpoints agree, put their common color on all the original vertices. In particular, every zero-sum terminal word has an explicit extension with $s_0=0$ whether or not $G$ is colorable. We obtain the terminal column of Theorem~\ref{thm:main} for $B$. The terminals form an independent set and
+\[
+             |V(B)|=16k+1+n+4m,\qquad |E(B)|=30k+10m.
+\]
+
+\section{A switch for one edge}\label{sec:switch}
+The following graph $J$ has four independent boundary vertices $0,1,2,3$ with respective colors $x,y,a,b$. Call the first two vertices selectors and the next two data vertices. All remaining vertices are internal. The table gives the neighbors of higher index, specifying every edge once.
+\begin{center}
+\begin{tabular}{c l @{\hskip 15mm} c l @ {\hskip 15mm} c l}
+\toprule
+Vertex & Neighbors & Vertex & Neighbors & Vertex & Neighbors\\
+\midrule
+0 & 8, 11 & 4 & 7, 9 & 8 & 12\\
+1 & 4, 6  & 5 & 6, 9, 11 & 9 & 12\\
+2 & 5, 8  & 6 & 7, 10 & 10 & 12\\
+3 & 4, 10 & 7 & 12 & 11 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+The graph is triangle-free. Identifying 0 with 1 and 2 with 3 recovers the Mycielski graph of the five-cycle. We use the table directly.
+
+\begin{lemma}\label{lem:gate}
+The boundary extends precisely when $x\ne y$ or $a\ne b$. Call the switch \emph{off} for $x\ne y$ and \emph{on} for $x=y$. While off, the following properties hold.
+\begin{enumerate}[label=(\roman*)]
+\item Each internal coordinate can change alone between two colorings with identical boundary. The boundary may depend on the coordinate.
+\item With $(x,y)=(0,1)$, every nonedge except the selector pair can be made equal. Every internal vertex can also take color $2$.
+\item In two separate switches, give the selector pairs values $(0,1)$ and either $(0,1)$ or $(1,0)$. Identify any one data vertex of the first with any one of the second, leaving the other two data vertices free. Any specified internal vertex in each switch can receive the same color as the other.
+\end{enumerate}
+\end{lemma}
+
+\newpage
+\subsection{Verifying the switch}\label{sec:finite}
+\begin{proof}[Proof of Lemma~\ref{lem:gate}]
+Here is a finite proof with reproducible loops. Permuting colors reduces the selector pair to $00$ or $01$. In each case enumerate the $3^{11}$ words on vertices 2 through 12 and discard a word if any edge in the table has equal entries. Group the survivors by $a,b$. The counts, with rows indexed by $a$ and columns by $b$ in increasing order, are
+\[
+  M_{00}=\begin{pmatrix}0&3&3\\6&0&3\\6&3&0\end{pmatrix},
+  \qquad M_{01}=\begin{pmatrix}6&12&11\\4&3&6\\4&5&9\end{pmatrix}.
+\]
+This proves the extension criterion. For (i), the following words are in the $01$ list. Changing just the indicated digit, indexed from zero, to the replacement gives a second word on the list.
+\begin{center}
+\begin{tabular}{c c c @ {\hskip 12mm} c c c}
+\toprule
+Index & Word & Replacement & Index & Word & Replacement \\
+\midrule
+4 & \texttt{0101020111210} & 2 & 9 & \texttt{0122002111110} & 2 \\
+5 & \texttt{0122002112120} & 1 & 10 & \texttt{0122002111012} & 1 \\
+6 & \texttt{0102010112120} & 2 & 11 & \texttt{0122002111110} & 2 \\
+7 & \texttt{0102010112120} & 2 & 12 & \texttt{0101010222220} & 1 \\
+8 & \texttt{0102010112120} & 2 & & & \\
+\bottomrule
+\end{tabular}
+\end{center}
+For (ii), in the list of 60 words count agreements in each of the $\binom{13}{2}-20-1=57$ required pairs. The minimum is 2. Count occurrences of color 2 at each internal position. The minimum is 10.
+
+For (iii), let $S_{i,j}(c)$ be the set of possible values at internal position $i$ among these 60 words with digit $c$ at position $j\in\{2,3\}$. Write $\tau$ for the identity or the transposition of 0 and 1. For each of the $9^2\cdot 2^2\cdot 2=648$ choices of $i,i',j,j',\tau$, compute
+\[
+ \#\{c\in\F: S_{i,j}(c)\cap
+             \tau(S_{i',j'}(\tau(c)))\ne\varnothing\}.
+\]
+The minima over $i,i'$ for $(j,j')=(2,2),(2,3),(3,2),(3,3)$ are respectively $1,2,2,1$ for the identity and $2,1,1,2$ for the transposition. A positive entry supplies a consistent shared value and a common internal color. This also covers disjoint data pairs by voluntarily using a common value. The function \texttt{gate\_table} in the accompanying checker performs the enumeration starting with all $3^{13}$ words.
+\end{proof}
+
+\textbf{Why the two-switch check matters.}
+Two internal vertices can belong to distinct switches whose data pairs share a vertex. Coloring each switch separately could assign that vertex two different values. In (iii) the shared value is chosen before the two completions. No assumption of independence between these data pairs is used.
+
+\newpage
+\section{Preserving the terminals and freeing the rest}\label{sec:wrapper}
+We give the replacement independently of the accumulator. Let $B$ be any simple graph, let $T$ be an independent set in it, and let $R=\Col(B)|_T$ be nonempty. Suppose every prescription on at most two terminals occurs in $R$.
+
+Make a star with center $h$ and three leaves $p_0,p_1,p_2$. Make three copies of the vertex set of $B$, identifying only the corresponding terminals. Call the copies branches. Branch $i$ uses the ordered selectors $p_i,p_{i+1}$, with indices modulo 3. Replace each edge of this copy of $B$ by a separate switch $J$ using those selectors and its endpoints as data, in either fixed order. Only the star edges and the switch edges remain. Internal vertices are always private. Write $H$ for the resulting graph and $\pi_T$ for coordinate restriction.
+
+\begin{theorem}\label{thm:wrap}
+The graph $H$ is triangle-free and 2-robust, and
+\[
+ \Col(H)|_T=R,\qquad
+ \Sp(H)=\pi_T^{-1}(\operatorname{span}_{\F} R).
+\]
+More generally, for any $R_0\subseteq R$ closed under permutations of colors that still realizes every prescription on at most two terminals, the colorings with terminal word in $R_0$ witness 2-robustness and span exactly $\pi_T^{-1}(\operatorname{span}_{\F} R_0)$. Given extensions in $B$ of a spanning list from $R_0$ and of the terminal prescriptions within $R_0$, the corresponding lists for $H$ can be constructed in polynomial time in the size of the input lists and graph.
+\end{theorem}
+
+\begin{proof}
+A triangle involving a private vertex would belong to its own switch, since its boundary is independent in $H$. The remaining edges form a star. This proves triangle-freeness.
+
+\lbl{Which branch must work?}
+The leaves use at most two colors, since all avoid $h$. Some pair agrees. Every switch in its branch is on, so this branch gives a coloring of $B$. Conversely, choose any one branch to be on by giving its two leaves a common color, the third leaf a different color and the center the remaining color. Put a coloring of $B$ on the on branch and arbitrary values on all nonterminal data vertices of the off branches. Lemma~\ref{lem:gate} completes every switch independently. This gives exactly the desired terminal relation.
+
+\lbl{Which linear equations survive?}
+Use only terminal words in $R_0$. An arbitrary switch can be turned off and its two data values chosen freely. At most one data vertex is a terminal. Extend that terminal value using $R_0$ in the on branch. Part (i) of the lemma now gives, by subtraction, a nonzero multiple of each private coordinate vector. All other switches can be held fixed in this subtraction.
+
+Next, change a single nonterminal data vertex in an off branch. Only the internal vertices of incident switches need adjustment. Subtracting the private directions already obtained gives the desired data direction. It remains to check the star and the terminals.
+
+\newpage
+Fix a word in $R_0$ with one extension in $B$ and use this extension in all three branches. Every proper coloring of the star works. The star admits a two-coloring, in which any one vertex can switch alone to the third color. Subtraction, followed again by removal of private directions, gives all four star directions.
+
+All coordinate vectors outside $T$ are now in the span. Lifting a spanning list of $R_0$ proves the equality of spaces, since restriction to $T$ gives the reverse inclusion. This argument constructs actual colorings. Keep both members of each difference pair, then perform row elimination to extract an independent sublist of the original rows.
+
+\lbl{Which pairs can agree?}
+Every pair can be separated. For two terminals this follows from $R_0$. For any other pair it follows from the individual coordinate vectors outside $T$. To prove 2-robustness it remains to realize equality on every nonedge. A global permutation of colors then gives every legal ordered prescription. Such permutations preserve $R_0$.
+
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{No private vertices.}
+Any two nonterminal data vertices can lie in off branches simultaneously, since at most two branches are involved. Their values there are free. Terminal pairs are handled by $R_0$. Any two leaves can agree. To match a data vertex with a star vertex, fix the star so the data branch is off, or, for a terminal, first choose the star and then prescribe that terminal. These cases include every nonedge among star and data vertices.
+\item \textbf{Two private vertices.}
+For a single switch use part (ii) in an off branch. For different switches turn off both branches, or their common branch. Use two leaf colors, normalized to 0 and 1. The two data pairs share at most one vertex. Within a branch this follows from simplicity, and between branches it follows from independence of $T$. Part (iii) gives agreement. At most two terminals have been prescribed, so the remaining on branch can realize these values.
+\item \textbf{One private vertex.}
+Turn its branch off, with selectors colored $0,1$. For a nonneighbor in the same switch use (ii). The center has color 2 and can be matched by (ii). For the third leaf, take any off completion where the private vertex has color 0 or 1. Such a completion exists by (i). The third leaf can take that value, choosing which of the other branches is on. For a data vertex outside the switch, keep its branch off too if it is a nonterminal, and give it the private vertex's color. For an outside terminal, prescribe this color along with the possible one terminal on the switch.
+\end{enumerate}
+Each construction uses a constant-size table per switch and at most one supplied on-branch extension per coloring. A polynomial list suffices for all pairs. The span argument supplies separating witnesses by looking for different columns in the list. This proves the theorem.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Apply Theorem~\ref{thm:wrap} to the graph in Section~\ref{sec:base} with $R_0$ the zero-sum terminal words. A permutation of $\F$ has the form $z\mapsto az+b$ with $a\ne0$, so it preserves zero sum of the differences. Any proper subset of the terminals can be prescribed by setting all but one free entry arbitrarily and solving for that last entry. A basis of $R_0$ is obtained by eliminating the last terminal. Section~\ref{sec:base} lifts all these words without a coloring of $G$. The counts follow from
+\[
+ |V(H)|=4+2k+3(|V(B)|-2k)+27|E(B)|,\qquad
+ |E(H)|=3+60|E(B)|.
+\]
+\end{proof}
+
+\newpage
+\section{A linear identity requiring linear degree}\label{sec:degree}
+We now ask how hard it is to prove the missing equation using polynomial identities. Work in the ordinary polynomial ring over $\F$, with one variable $X_v$ per vertex of $H$. Use the axioms
+\begin{equation}\label{eq:phase}
+ X_v^3-X_v=0,\qquad (X_u-X_v)^2-1=0\quad (uv\in E(H)).
+\end{equation}
+Polynomial calculus takes linear combinations and multiplies a line by a variable. Degree means the largest total degree of a line, before any use of field equations to reduce exponents. We use no extra variables or extra axioms extracted from the construction.
+
+Every identity vanishing on the proper colorings does have a derivation. Modulo $X_v^3-X_v$, polynomials represent all functions on the finite cube, uniquely in individual degrees at most two. Uniqueness follows by univariate interpolation, one variable at a time. The product $Q=\prod_{uv\in E(H)}(X_u-X_v)^2$ is the indicator of proper colorings. For a vanishing identity $L$, the product $LQ$ reduces to zero by the field equations, while $L-LQ$ belongs to the ideal of the edge axioms by telescoping. Ideal combinations can be derived by successive multiplications and additions.
+
+\begin{theorem}\label{thm:degree}
+There is an efficiently constructible infinite family of graphs as in Theorem~\ref{thm:main} with $2k=\Theta(N)$ and $\Sp(H)=\ker\sy$ for which deriving any nonzero linear identity from~\eqref{eq:phase} requires degree $\Omega(N)$. This holds even for refuting~\eqref{eq:phase} with the terminals pinned to a prescribed word of sum one.
+\end{theorem}
+\begin{proof}
+Use Theorem 3.7 of Lauria and Nordstr\"om~\cite{ln} with three colors. It supplies explicit non-3-colorable graphs $G_d$ with $O(d)$ vertices, bounded degree and polynomial calculus refutation degree $\Omega(d)$ over $\F$ in the following Boolean encoding. For each vertex $u$ use three indicator variables $Z_{u,j}$ with $j\in\F$, and axioms
+\[
+ Z_{u,j}^2=Z_{u,j},\quad \sum_j Z_{u,j}=1,\quad
+ Z_{u,i}Z_{u,j}=0\ (i\ne j),\quad Z_{u,j}Z_{v,j}=0\ (uv\in E(G_d)).
+\]
+We use the Boolean encoding of their theorem. Primitive cube roots of unity are neither needed nor available in characteristic three.
+
+Take $k=d$ for $d\ge2$. The new graph has $N=\Theta(d)$ vertices. Fix any terminal word of sum one. We describe a substitution that turns a low-degree derivation of $\sy$ into a low-degree refutation of the displayed source system. The same substitution respects all terminal pins.
+
+\lbl{Local substitution.}
+Set one branch on, the others off, with constant star colors. In the on branch choose $s_0=0$ and use the fixed accumulator values and completions, so $s_k=1$. At an original vertex $u$ use the color encoded by $Z_{u,j}$. On an original edge $uv$ choose the two endpoint triangle completions by a fixed table on the six legal ordered colors for $u,v$.
+\newpage
+All data of the two off branches outside the terminals can be fixed to zero. For every switch choose one completion for each legal boundary, using the table of Lemma~\ref{lem:gate}. Each data edge of the on branch belongs either to the constant part of the accumulator or to one module for a single edge $uv$ of $G_d$. Hence every new vertex color depends on at most the two endpoints of one source edge. Moreover every new edge axiom uses just one such local set, a singleton, or no source vertices.
+
+For a table $g$ on the two endpoints, substitute the polynomial
+\[
+            \sum_{i,j\in\F}g(i,j) Z_{u,i}Z_{v,j}
+\]
+with arbitrary values on equal colors. For singleton tables use $\sum_i g(i)Z_{u,i}$, and for constants use the constant itself. Each substitution has degree at most two and is fixed once per vertex.
+
+\lbl{Deriving the substituted axioms.}
+Every substituted axiom has degree at most six and vanishes on the legal local assignments. Here is a direct local derivation. Multiply the polynomial by each of the at most two sums $\sum_i Z_{u,i}$, using the normalization axioms to preserve it modulo derivable lines. After expansion, remove terms with distinct indicators at one vertex, collapse repeated indicators by idempotence, and remove equal-color edge terms. The remaining monomials select legal assignments on the local set. Each coefficient is the value of the original polynomial there, hence zero. Each reduction subtracts a monomial multiple of a source axiom. This uses degree at most eight, including the two sums. A constant zero axiom needs no derivation.
+
+\lbl{Simulating a proof.}
+A line of degree at most $D$ becomes a polynomial of degree at most $2D$. A linear combination is unchanged as a rule. To multiply by a substituted variable, form the monomial multiples of the substituted premise and add them. A nonzero premise of an original multiplication step had degree at most $D-1$. Thus the simulation has degree at most $\max(8,2D)$. A proof of $\sy=0$ now ends with $1=0$. A refutation with the chosen terminal pins gives the same conclusion since the pins substitute to zero. The source lower bound implies $D=\Omega(d)=\Omega(N)$. Theorem~\ref{thm:main} says that every nonzero linear identity is a scalar multiple of $\sy$.
+\end{proof}
+
+\textbf{Matching degree upper bound.}
+For a linear identity $L$, the derivation via $Q$ uses degree at most $1+2|E(H)|$. Expand the product in $LQ$ and reduce each monomial by the field equations. Every reduction lowers degree. The telescoping derivation of $L-LQ$ also stays within this bound. The graphs here have $O(N)$ edges, so the minimum degree for a nonzero linear identity is $\Theta(N)$. This argument allows the number of monomials to grow exponentially.
+
+\textbf{Scope.}
+The lower bound concerns degree in~\eqref{eq:phase}. It does not bound the running time of all algorithms for the span. In particular, the source family in~\cite{ln} has short cutting-planes refutations. Nor do we infer a size lower bound for this ternary presentation from a size-degree theorem for Boolean axioms.
+
+\newpage
+\section{Context and verification}
+\textbf{Earlier questions.}
+Frozen pairs and implicit identities ask when all colorings agree on a pair~\cite{cg,martin}. Robust coloring asks whether permitted partial assignments extend~\cite{agk}. Ham and Jackson~\cite{hj} study gaps between unsatisfiability and robust satisfiability. Here both sides of the reduction have explicit solutions and all legal pair extensions. The unresolved property concerns the full linear span. The transfer in Section~\ref{sec:degree} uses the source degree theorem and the local substitution method of~\cite{ln}.
+
+\textbf{Interpretation.}
+In Kernel R, a record can admit several compatible histories. If a reader retains linear equations holding across all histories, a list of independent compatible vectors certifies a lower bound on the dimension. Theorem~\ref{thm:main} isolates the last possible increase. The result concerns graph colorings. Translations to other history models must account for the extra coordinates introduced by their encodings.
+
+\textbf{Finite checks.}
+The accompanying \texttt{check\_span.py} exhausts the switch table, the linear changes, the two-switch tests and the small arithmetic relations. As a separate implementation check it builds the whole graph for $k=2$ on the following inputs.
+\begin{center}
+\begin{tabular}{lrrrr}
+\toprule
+Source & Vertices & Edges & Supplied rank & Rank witnessed \\
+\midrule
+$K_4$ minus an edge & 3,137 & 6,603 & 3,136 & 3,137\\
+$K_4$ & 3,419 & 7,203 & 3,418 & 3,418\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each example the checker uses 4,096 reproducible zero-sum colorings. It verifies all edges, tests distinct columns and checks for agreement on every nonedge. One further coloring increases the first rank. The upper bound for the second comes from the proof. The examples illustrate the construction and do not test an asymptotic degree lower bound.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{agk} S. Abramsky, G. Gottlob and P. G. Kolaitis.
+\href{https://ijcai.org/proceedings/2013/73}{Robust Constraint Satisfaction and Local Hidden Variables in Quantum Mechanics}. IJCAI 2013, 440--445.
+\bibitem{cg} J. Culberson and I. Gent.
+\href{https://doi.org/10.1016/S0304-3975(01)00164-5}{Frozen development in graph coloring}.
+Theoretical Computer Science 265 (2001), 227--264.
+\bibitem{erickson} J. Erickson. \href{https://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE-2up.pdf}{Algorithms}, Section 12.10, Graph Coloring (from 3SAT).
+\bibitem{hj} L. Ham and M. Jackson. \href{https://arxiv.org/abs/1611.00886}{All or nothing: toward a promise problem dichotomy for constraint problems}. arXiv:1611.00886.
+\bibitem{ln} M. Lauria and J. Nordstr\"om. \href{https://arxiv.org/abs/2306.00125}{Graph Colouring is Hard for Algorithms Based on Hilbert's Nullstellensatz and Gr\"obner Bases}. arXiv:2306.00125, Theorem 3.7 and equations (2.2a)--(2.2c).
+\bibitem{martin} J. A. Mart\'in H. \href{https://arxiv.org/abs/1104.0510}{Minimal non-extensible precolorings and implicit-relations}. arXiv:1104.0510.
+\bibitem{rao} A. Rao. \href{https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf}{Lecture 7: NP-Complete Problems}. CSE 431, University of Washington, 2021, Theorem 3.
+\end{thebibliography}}
+
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the construction, proofs, checker and manuscript from the proposed span question. The mathematical arguments await independent review.}
+\end{document}
