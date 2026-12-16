@@ -1,0 +1,163 @@
+\input{layout}
+\hypersetup{pdftitle={Optimal OBDD size for the middle bit of multiplication},
+ pdfsubject={An all-orders residual lower bound matching the Amano--Maruoka upper bound},
+ pdfkeywords={ordered binary decision diagrams, integer multiplication, subfunctions, variable ordering, Fourier analysis},
+ pdflang={en-GB}}
+\begin{document}
+\mast{Preprint\enspace /\enspace Computational complexity}{Optimal OBDD size for the middle bit\\of multiplication}
+\noindent{\color{sea}\caps{Abstract}}\par
+{\small\noindent
+Consider bit $n-1$ of the product of two unsigned $n$-bit integers, counting from zero.
+For every order of the $2n$ input bits we prove that some prefix induces
+$\Omega(2^{6n/5})$ distinct functions of the remaining bits.
+Together with the upper bound of Amano and Maruoka, this gives minimum
+ordered binary decision diagram size $\Theta(2^{6n/5})$ and answers a question of Knuth.
+The main difficulty is that reading more bits makes more prefixes available but
+can prevent the remaining bits from distinguishing them.
+We choose a cut by counting high digits that no unread bit of the opposite factor can reach.
+Near a change of the output bit, agreement of residuals recovers windows of digits in both factors.
+We count simultaneous changes in the uncovered digits using the product itself.
+Two estimates for trigonometric sums give the resolution needed for this count.
+A finite case analysis of the windows is certified by integer linear combinations of inequalities.\par}
+\ruleend
+
+\section{The optimal size}\label{sec:main}
+Let $N=2^n$. The function under consideration is the lower of the two middle bits,
+\[
+ f_n(x,y)=\ind_{[N/2,N)}(xy\bmod N),\qquad 0\le x,y<N .
+\]
+An ordered binary decision diagram (OBDD) is a deterministic acyclic branching program
+whose queries along every path form a subsequence of one fixed permutation $\pi$.
+Let $S_\pi(n)$ be the minimum number of internal nodes for $f_n$ in this order.
+For $0\le k\le 2n$, let $R_\pi(k)$ count the distinct \emph{residuals}, the Boolean functions
+of the suffix obtained by assigning the first $k$ bits.
+
+\begin{theorem}\label{th:main}
+There is an absolute constant $c>0$ such that, for every $n\ge1$ and every $\pi$,
+\[
+                      \max_k R_\pi(k)\ \ge\ c\,2^{6n/5}.
+\]
+Consequently $\min_\pi S_\pi(n)=\Theta(2^{6n/5})$.
+The same asymptotic estimate holds for the minimum possible maximum residual count.
+\end{theorem}
+
+Follow a prefix assignment up to the first unread query or a terminal. The reached state determines
+the residual, even when the path skips queries. Thus $S_\pi(n)\ge\max_k R_\pi(k)-2$.
+In a diagram that queries every bit, the residual count also bounds the width from below
+at the corresponding level. We give the upper bound next and prove the lower bound in
+Sections~\ref{sec:recovery}--\ref{sec:cert}.
+
+\newpage
+\subsection{Where the exponent comes from}\label{sec:upper}
+We recall the counting argument of Amano and Maruoka~\cite{am05,am}.
+Read pairs of digits in increasing order of significance, $x_i$ immediately before $y_i$.
+At depth $2k$ there are at most $2^{2k}$ prefixes. When $2k\ge n$, write
+$x=A+2^k X$ and $y=B+2^k Y$ with $A,B<2^k$. For $k<n$,
+\[
+ \left\lfloor\frac{xy}{2^k}\right\rfloor
+ \equiv \left\lfloor\frac{AB}{2^k}\right\rfloor+AY+BX\pmod{2^{n-k}} .
+\]
+The three coefficients on the right, reduced modulo $2^{n-k}$, determine the residual.
+Thus the number of residuals is at most $2^{\min(2k,3(n-k))}$ for all $k<n$,
+since the prefix bound is the smaller one when $2k<n$.
+The next level has at most twice as many. Placing one node per residual at each
+nonterminal level gives a complete diagram. The two geometric sums on either
+side of $k=3n/5$ have total $O(2^{6n/5})$.
+
+\begin{center}
+\begin{tikzpicture}[x=11cm,y=2.24cm,>=Latex,font=\small]
+\draw[->,soft] (0,0)--(1.055,0) node[right] {$k/n$};
+\draw[->,soft] (0,0)--(0,1.58) node[above right,anchor=south west,font=\footnotesize] {logarithmic bound divided by $n$};
+\draw[ruleblue,dashed] (0,1.2) node[left,text=ink] {$6/5$}--(.6,1.2)--(.6,0) node[below,text=ink] {$3/5$};
+\draw[ruleblue,thin] (.6,1.2)--(.757,1.514);
+\draw[ruleblue,thin] (.5,1.5)--(.6,1.2);
+\draw[ink,very thick] (0,0)--(.6,1.2) node[pos=.48,above left] {$2k/n$};
+\draw[sea,very thick] (.6,1.2)--(1,0) node[pos=.44,above right] {$3(1-k/n)$};
+\fill[sea] (.6,1.2) circle (2pt);
+\node[below] at (0,0) {$0$};
+\node[below] at (1,0) {$1$};
+\end{tikzpicture}
+\end{center}
+\tabcap{Figure 1}{Two counts in the pairwise ascending order. The rising line counts assignments.
+The falling line counts triples of residues. The lower bound must find a cut in \emph{every} order,
+where the two low parts need not even have the same length.}
+
+\subsection{The question of variable order}
+Bryant~\cite{bryant} proved an exponential lower bound for every order.
+Bollig and Wegener~\cite[p.~3]{bw} recorded the conjecture that $\Omega(2^n)$ nodes are necessary.
+Woelfel~\cite{w0,wSTACS,w} obtained the exponent $1/2$ by choosing a hard fixed multiplier
+for each order. The same paper~\cite[Theorem~13]{w} gives one order in which \emph{every}
+fixed multiplier needs fewer than $3\cdot 2^{n/2}$ nodes. The earlier Kernel R
+preprint~\cite{kernel} proves $\Omega(2^n)$ by keeping both words variable.
+
+Amano and Maruoka's 2005 paper~\cite[Sections~2--3]{am05} already suggested exponent
+$6/5$ for complete diagrams. Knuth~\cite[Section~7.1.4, exercise~179]{knuth} asked
+whether the minimum BDD size for this bit is $\Theta(2^{6n/5})$.
+Sauerhoff~\cite{s} proved a matching lower bound for the pairwise ascending order.
+Amano's survey~\cite{surveyA} distinguishes that result from the minimum over orders.
+Theorem~\ref{th:main} permits arbitrary interleaving and skipped variables.
+It leaves open the exact best order at finite $n$.
+
+\newpage
+\subsection{How to count more functions than there are values of one factor}
+Reading all of $x$ gives $2^n$ distinct rows against $y$, since a suitable power of two
+selects any digit of $x$. To exceed this count we need prefixes carrying information
+about \emph{both} factors. Merely moving the cut deeper can destroy the information.
+For instance, in the preceding order, reading the low $2n/3$ digits of each word
+already leaves at most $2^n$ residuals when $3\mid n$.
+
+Our cut has length $6n/5+q$. It is chosen so that $q$ specified digits beyond the
+reach of all opposite unread bits may be given away. The aim is to bound the number
+of remaining prefixes per residual by a constant on a positive fraction of prefixes.
+The argument separates three tasks.
+
+\begin{enumerate}
+\item \emph{Recover windows.} At precision $p$ we need two products within
+$O(2^{n-p})$ of zero on opposite sides, even after prescribing a bounded set
+of unread digits. These products constrain the difference of two prefixes with equal residuals.
+Toggling individual unread digits then reveals windows of length $p+1$.
+\item \emph{Count the hidden digits.} The same comparison constrains the product
+at a common suffix. An average multiplicity bound charges changes in \emph{both}
+hidden sets to this one constraint. A short interval in one set can pay for many
+arbitrarily placed digits in the other.
+\item \emph{Find enough precision.} We use several choices of which unread digits
+to vary. Common high digits separate frequency classes. A smoothed second moment
+handles the remaining pairs. For a different configuration we count small odd
+representatives of ratios modulo a power of two. The last precision at which the
+multiplicity estimate fails determines which estimate to use.
+\end{enumerate}
+
+\lead{Proof structure}
+Sections~\ref{sec:recovery} and~\ref{sec:cost} turn a statement about products
+into the required residual count. Proposition~\ref{pr:tests} gives four sufficient
+conditions on the unread sets. Sections~\ref{sec:high} and~\ref{sec:low} prove its two-word estimates.
+Section~\ref{sec:choose} selects the cut and uses the proposition.
+Section~\ref{sec:cert} proves the last geometric lemma with the
+\href{\Art}{accompanying integer certificate}. The certificate concerns the
+geometry only. No probabilistic experiment enters the proof.
+
+\lead{Scope}
+The order is fixed globally. Our argument uses a common unread set at a cut.
+It does not cover adaptive read-once or unrestricted branching programs
+\cite{bwRead,wegenerWoelfel}. Related bounds for a different product bit or a
+restricted multiplier~\cite{bollig,qin} address different functions.
+
+\lead{Conventions}
+We work with $n=5G$ and $G$ even. For general $n$ put $n'=10\lfloor n/10\rfloor$,
+fix $x=2^{n-n'}x'$ and $y=y'$ with $n'$-bit $x',y'$, and use the induced order.
+Bit $n-1$ becomes bit $n'-1$. Each cut of the induced order lifts to an original cut,
+and restrictions of the suffix cannot increase the number of distinct residuals.
+The loss in the exponent is bounded. Finitely many small $n$ are covered by decreasing $c$.
+
+Intervals of digit indices are half-open. Write $\nu=\nu_2$, $\nu(0)=\infty$,
+$|t|_m=\min_{j\in\Z}|t-jm|$, $r_+=\max(r,0)$ and $\e(t)=\exp(2\pi\mathrm i t)$.
+We use base two for $\log$ and the natural logarithm for $\ln$.
+\input{recovery}
+\input{targets}
+\input{high}
+\input{ratios}
+\input{cut}
+\input{verification}
+\input{disclosure}
+\input{references}
+\end{document}
