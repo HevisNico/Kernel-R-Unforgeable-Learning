@@ -4,8 +4,9 @@ public import Mathlib
 
 /-! # A square of translated inputs
 
-Formalizes the sections "A function hidden by one bit per address", "A square of translated
-inputs" and "Why opposite corners suffice" of the note on one-bit leakage from shifted tables.
+Formalizes the sections "A function hidden by one bit per address", "Signed measures on the
+read bits", "A square of translated inputs" and "Why opposite corners suffice" of the note on
+one-bit leakage from shifted tables.
 
 The index space `X` and the seed space `U` are finite abelian groups (the note takes
 `X = 𝔽₂ⁿ`, `U = 𝔽₂ʳ`), the matrices are homomorphisms `M j : U →+ X`, the addresses are
@@ -14,7 +15,11 @@ onto. The main result is `square_lemma`: for `4M ≤ t`, `|H| ≤ 3t - 8M` and a
 degree at most `M` in the reads, `|E g(x) χ_H(Z) P(Z)|⁴ ≤ η(g) ‖P‖_{2,ρ}⁴`. The proof follows
 the note: two Cauchy--Schwarz steps with uniformly random lifts (`eq_square`), the index
 average taken first (`index_average`), conditioning on the translations (`lift_average`) and
-pairing opposite corners (`corners_le`). -/
+pairing opposite corners (`corners_le`).
+
+For sign tables, `eq_top` is (eq:top) with `η(g)` as a parameter, `density` and `sup_corr` are
+(eq:density), `normRho_Vminus_sq` identifies the quantity of (eq:bottom), and `vplus_bound` is
+the bound on `V₊` for balanced tables. `fixed_lifts_fail` shows that the lifts must be random. -/
 
 @[expose] public section
 noncomputable section
