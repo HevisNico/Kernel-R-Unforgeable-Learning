@@ -1548,4 +1548,61 @@ theorem eq_top_binary [Fintype ι] [DecidableEq ι]
 
 end Binary
 
+/-! ### Why the lifts must be random
+
+The opposite-corner identity averages over *all* lifts `p ∈ L_I(h)`, `q ∈ L_J(k)`.  A fixed
+choice of lifts is not enough: in the smallest example (one index, `X = U = 𝔽₂`, `M = id`,
+`T(y) = (-1)^y`, `P(z) = 1 + z`, `I = {()}`, `J = ∅`, `h = k = 1`) the random-lift average is
+`‖P‖⁴ = 4`, while the admissible fixed choice `p = q = (1, 1)` gives `𝔼 P(w)⁴ = 8`. -/
+
+section BoxNote
+
+/-- A fixed choice of lifts breaks the opposite-corner identity, while random lifts satisfy it. -/
+theorem fixed_lifts_fail :
+    let M : Unit → ZMod 2 →+ ZMod 2 := fun _ => AddMonoidHom.id _
+    let T : Unit → ZMod 2 → ℝ := fun _ y => if y = 0 then 1 else -1
+    let c : Finset Unit → ℝ := fun _ => 1
+    let p : ZMod 2 × ZMod 2 := (1, 1)
+    RankPromise M 4 ∧ DegLE c 1 ∧ p ∈ liftsOf M {()} 1 ∧ p ∈ liftsOf M ∅ 1 ∧
+      (𝔼 w : ZMod 2 × ZMod 2, 𝔼 p' ∈ liftsOf M {()} 1, 𝔼 q ∈ liftsOf M ∅ 1,
+        poly c (reads T (addr M w)) ^ 2 * poly c (reads T (addr M (w + p' + q))) ^ 2) = 4 ∧
+      𝔼 w : ZMod 2 × ZMod 2, poly c (reads T (addr M w)) ^ 2 *
+        poly c (reads T (addr M (w + p + p))) ^ 2 = 8 := by
+  intro M T c p
+  have hU : (Finset.univ : Finset (Finset Unit)) = {∅, {()}} := by decide
+  have hZ : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
+  have hpoly : ∀ z : Unit → ℝ, poly c z = 1 + z () := by
+    intro z
+    simp [poly, chi, hU, c]
+  have hrank : RankPromise M 4 := fun S _ y => ⟨y (), fun j _ => by cases j; rfl⟩
+  have hdeg : DegLE c 1 := by
+    intro S hS
+    exfalso
+    have : S.card ≤ 1 := by
+      calc S.card ≤ (Finset.univ : Finset Unit).card := Finset.card_le_univ S
+        _ = 1 := rfl
+    omega
+  have hnorm : normSq T c = 2 := by
+    rw [normSq, Fintype.expect_equiv (Equiv.funUnique Unit (ZMod 2))
+      (fun y => poly c (reads T y) ^ 2) (fun x => poly c (reads T (fun _ => x)) ^ 2)
+      (fun y => by congr)]
+    rw [Fintype.expect_eq_sum_div_card, hZ, Finset.sum_pair (by decide : (0 : ZMod 2) ≠ 1)]
+    simp [hpoly, reads, T]
+    norm_num
+  have h2 : (1 + 1 : ZMod 2) = 0 := by decide
+  refine ⟨hrank, hdeg, ?_, ?_, ?_, ?_⟩
+  · simp [liftsOf, p, M, h2]
+  · simp [liftsOf, p]
+  · rw [(opposite_corners M hrank (by norm_num) (Finset.disjoint_empty_right _) (by simp)
+      (by simp) T c hdeg 1 1).1, hnorm]
+    norm_num
+  · have hpp : p + p = 0 := by simp [p, Prod.ext_iff, h2]
+    simp only [add_assoc, hpp, add_zero]
+    simp only [Fintype.expect_eq_sum_div_card, Fintype.sum_prod_type, hZ, hpoly, reads, T, M,
+      addr_apply, add_zero, Finset.sum_pair (by decide : (0 : ZMod 2) ≠ 1), zero_add,
+      AddMonoidHom.id_apply, h2, ite_true, Fintype.card_prod, ZMod.card]
+    norm_num
+
+end BoxNote
+
 end Leak.Square
