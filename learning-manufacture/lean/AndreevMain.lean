@@ -2,7 +2,7 @@ module
 
 public import AndreevControlBound
 public import AndreevRate
-public import AndreevVerifier
+public import AndreevDecomposition
 
 /-! # The two finite reductions with their explicit outstanding inputs
 
@@ -20,12 +20,6 @@ namespace Andreev
 
 variable {a b c L n v : ℕ}
 
-/-- Separation and interpolation in the binary rotation algebra. -/
-def Decomposition : Prop :=
-  ∀ (v D h : ℕ) [NeZero D], D = 3 ^ h → 3 ≤ D →
-    ∃ (E : Fin h → Type) (_ : ∀ i, Field (E i)) (_ : ∀ i, Algebra Rank.Bit (E i))
-      (P : Rotation.Components E v D), Rotation.Onto P
-
 /-- Only the search for auxiliary columns uses mixed character sums. -/
 def MixedBound : Prop :=
   ∀ (v D h p : ℕ) [NeZero D] [Fact p.Prime],
@@ -39,14 +33,16 @@ def OrbitSearch : Prop :=
     ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
       ∃ s : Sites v (ZMod p), s.Valid ζ c t D
 
-theorem search (rot : Decomposition) (mixed : MixedBound)
+open scoped Cyclotomic in
+theorem search (mixed : MixedBound)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p)) : OrbitSearch := by
   intro v D p _ hp power lo div size ζ hz c t
   obtain ⟨h, hd⟩ := power
   have three : 3 ∣ D := by
     have ne : h ≠ 0 := by intro e; simp [hd, e] at lo
     exact hd ▸ dvd_pow_self 3 ne
-  obtain ⟨E, field, alg, P, onto⟩ := rot v D h hd lo
+  let P := Cyclotomic.decomposition v hd
+  have onto := Cyclotomic.onto v hd
   have large : modulus (v+1) D < Fintype.card (ZMod p) := by rw [ZMod.card]; exact size
   have dvd : D ∣ Fintype.card (ZMod p) - 1 := by
     rw [ZMod.card]
@@ -97,7 +93,7 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (primes : PrimeBound c L)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
-    (rot : Decomposition) (mixed : MixedBound) (circuit : Circuit n v) :
+    (mixed : MixedBound) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
         t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
@@ -105,7 +101,7 @@ theorem equal_lists (primes : PrimeBound c L)
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
-  have data : LocalConstruction := OrbitSearch.construct (search rot mixed bound)
+  have data : LocalConstruction := OrbitSearch.construct (search mixed bound)
   have reduce : TripleReduction := triple_reduction_of_realization bound (LocalConstruction.realizations data)
   obtain ⟨p, t, hp, A, hm, hy, lo, hi, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
@@ -118,7 +114,7 @@ theorem equal_lists (primes : PrimeBound c L)
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
-    (rot : Decomposition) (mixed : MixedBound) (circuit : Circuit n v) :
+    (mixed : MixedBound) (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
@@ -126,7 +122,7 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
-  have data : LocalConstruction := OrbitSearch.construct (search rot mixed bound)
+  have data : LocalConstruction := OrbitSearch.construct (search mixed bound)
   obtain ⟨p, hp, A, size, lo, hi, iffSat, count, bij⟩ :=
     fixed_rate ha hab primes bound (LocalConstruction.realizations data) circuit
   have : Fact p.Prime := ⟨hp⟩
