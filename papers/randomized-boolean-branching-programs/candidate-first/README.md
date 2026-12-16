@@ -40,7 +40,37 @@
 
 [How many reads can be moved? 9 pages (PDF)](layouts.pdf) · [LaTeX source](layouts.tex) · [Finite checks](check_layouts.py) · [Recorded output](layouts-results.txt)
 
+[First and second reads of a pair, 12 pages (PDF)](pairs.pdf) · [LaTeX source](pairs.tex) · [Finite checks](check_pairs.py) · [Recorded output](pairs-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## First and second reads of a pair
+
+**Unrestricted midpoint, Theorem AK, [pp. 11–12](pairs.pdf#page=11).** Write $n=2N$, $k=d=N$, $X=(A,B)$. Any function $f(A,B)=F(A+P(B))$ over the binary field, even for **arbitrary** $F,P$, requires
+
+$$
+N-m\ \ge\ \log\log N+\log\log\log N-O_\varepsilon(1).
+$$
+
+For fixed degree $s\ge2$ of $P$ the lower bound rises to $(1+1/(s-1))\log\log N-O_{\varepsilon,s}(1)$. For affine $P$ it is $\log N-O_\varepsilon(1)$. Read all but $t$ bits of $B$. A short parity can annihilate both the preimages of the candidate under $F$ and all possible values of $P(B)$. The number of constraints adds even when the number of possible sums multiplies. Two rounds suffice.
+
+The argument extends to a hidden input-dependent choice of $H$ branches with $A=\phi_{y,z}(U)+P_{y,z}(B)$ and $y=C_z(F_z(U),G_z(B))$, $|U|=N$. Write $r\ge0$ for an upper bound on the excess of the two component lengths over $m$ and $\ell=N-m$. For bounded $H,r$ at the target loss, advantage tends to one. For $\varepsilon<1/2$ one needs $\ell+r+2\log H\ge\log\log N+\log\log\log N-O_\varepsilon(1)$. **The unrestricted optimum for general functions remains open.**
+
+**Construction for a completion window, Theorem AG, [pp. 1–4](pairs.pdf).** Fix a pairing of $2N$ positions, where $n=2N+e$ and $e\in\{0,1\}$. Write the pairs as $(B_i,A_i)$. A uniform polynomial-time encoder without advice returns two global outputs $F(A+B),G(B)$ over the binary field. Let $.98N\le d=n-k\le1.02N$. Suppose the observer completes between $a$ and $b$ pairs on every path of $d$ distinct reads, with $.20N\le a\le b\le .30N$. With arbitrary feedback the loss is at most $b-a+2\log\log N+O_\varepsilon(1)$.
+
+Replacing $G$ first lets the simulation read one bit per touched pair. Once that component is uniform, the first answer in each pair is a fresh fair bit and only a second visit costs a query to $A+B$. With the conditional entropy bound $T$ on the padded completion set defined on [p. 2](pairs.pdf#page=2), the sharp loss for separate outputs is
+
+$$
+(b-a)+\log\log N+\log(1+\min\{T,\log N\})+O_\varepsilon(1).
+$$
+
+For bounded $b-a,T$ this is optimal up to a constant among **all** encoders. In particular at $d=N$ take exactly $\lfloor N/4\rfloor$ completions determined by the candidate, coins and first replies. The loss is $\log\log N+O_\varepsilon(1)$ even though a deterministic observer can realize the maximum $2^{N-1}$ final read sets per candidate for large $4\mid N$. The observer can also test any prescribed $a$ positions, including the first blocks used against AE.
+
+**Theorem AH, [pp. 5–7](pairs.pdf#page=5).** For unrestricted reads at the midpoint, take any encoder at the target loss and fix $0<\delta<1-\varepsilon$. Outside candidate mass $\varepsilon+\delta$ under either law, the following holds simultaneously for every split into $k$ and $d$ bits. Try to flip one of the $d$ bits and match each row injectively to a row of the same fibre, preserving the other $d-1$ bits. Charge the number of changes in the first $k$ bits, or $k$ for an unmatched row. For all but $O_\delta(\log\log k)$ directions the minimum mean charge is $\Omega_\delta(k/\log\log k)$. Composing partial injections prevents mass from accumulating at any row. There is also a mean change bound for short lists of decoders.
+
+**Theorem AI, [pp. 8–9](pairs.pdf#page=8).** One round defeats any input-dependent choice among $2^{o(N)}$ encoders of the separate form in AG with a common physical split, even with arbitrary final recombination and different permutations of the $B$ side, if the loss and excess total component length over $m$ are both $o(N)$. The proof uses the conditional entropy of the unobserved part of one word as seen through the other. It requires no test on a short block.
+
+**Theorem AJ, [p. 10](pairs.pdf#page=10).** In the same branch model, suppose each $A_i$ is an arbitrary function of $U$ and $w$ degree-$s$ polynomials of $B$, with these functions and polynomials allowed to depend on $y,z,i$. Matching their nonconstant coefficients after the first answers gives a two-round test. At the target loss it achieves advantage tending to one for $r,w=O(\log\log N)$, $s=o(\log\log N)$ and $H\le(\log N)^{1-\alpha}$ for fixed $0<\alpha<1$. Degree one needs only one round.
 
 ## A wider range for the advice tradeoff
 
@@ -339,7 +369,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All nineteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -363,6 +393,7 @@ python3 -B check_power.py | diff -u power-results.txt -
 python3 -B check_lists.py | diff -u lists-results.txt -
 python3 -B check_swaps.py | diff -u swaps-results.txt -
 python3 -B check_layouts.py | diff -u layouts-results.txt -
+python3 -B check_pairs.py | diff -u pairs-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -384,10 +415,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error lists.tex
   pdflatex -interaction=nonstopmode -halt-on-error swaps.tex
   pdflatex -interaction=nonstopmode -halt-on-error layouts.tex
+  pdflatex -interaction=nonstopmode -halt-on-error pairs.tex
 done
 ~~~
 
-All nineteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -422,6 +454,8 @@ The [list checks](check_lists.py) reproduce the [recorded output](lists-results.
 The [swap checks](check_swaps.py) reproduce the [recorded output](swaps-results.txt). They cover 181,248 two-mode decodings, 2,048 translated records, 7,168 matches with a further two queries, 512 matrix and offset choices, 65,536 two-block sets, 2,498 variance bounds and 1,888 exact replay inequalities.
 
 The [layout checks](check_layouts.py) reproduce the [recorded output](layouts-results.txt). They cover 4,096 cubics, 36,864 column pairs, 8,000 overlap bounds, 512,000 change counts, 356 conditional laws, 21,628 marginal comparisons and 93,380 entropy inequalities.
+
+The [pair checks](check_pairs.py) reproduce the [recorded output](pairs-results.txt). They compare 36,864 interleaved paths and 36 exact variation bounds, enumerate maximal branching for $N=12,16$, check 3,145,728 matching paths across all 65,535 nonempty four-bit fibres and test 756 conditional laws for nonlinear branch selection. They also check 672 partitions by polynomial coefficients, 8,960 conditional lists and 64 parity systems on 29,056 real sums and 1,624 ideal assignments.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
