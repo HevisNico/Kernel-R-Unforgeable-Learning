@@ -198,7 +198,8 @@ theorem num_sub_of_low {a a' : Finset ℕ} {j : ℕ} (hlow : a ∩ range j = a' 
     ring
 
 theorem num_sub_odd {a a' : Finset ℕ} (hne : a ≠ a') :
-    ∃ j ∈ symmDiff a a', ∃ m : ℤ, Odd m ∧ (num a : ℤ) - num a' = 2^j * m := by
+    ∃ j ∈ symmDiff a a', (∀ i ∈ symmDiff a a', j ≤ i) ∧
+      ∃ m : ℤ, Odd m ∧ (num a : ℤ) - num a' = 2^j * m := by
   have hD : (symmDiff a a').Nonempty := by
     rw [nonempty_iff_ne_empty]
     intro h
@@ -219,7 +220,7 @@ theorem num_sub_odd {a a' : Finset ℕ} (hne : a ≠ a') :
       have : i ∈ symmDiff a a' := mem_symmDiff.mpr (Or.inr ⟨hi,fun h => hn ⟨h,hij⟩⟩)
       have := min'_le _ _ this
       omega
-  refine ⟨j,hjm,?_⟩
+  refine ⟨j,hjm,fun i hi => min'_le _ _ hi,?_⟩
   rcases mem_symmDiff.mp hjm with ⟨ha,ha'⟩ | ⟨ha',ha⟩
   · exact num_sub_of_low hlow ha ha'
   · obtain ⟨m,hm,he⟩ := num_sub_of_low hlow.symm ha' ha
@@ -280,7 +281,7 @@ theorem orth {T Yb : Finset ℕ} {n v : ℕ} {h' : ℤ} (hodd : Odd h')
     · subst he
       simp only [sub_self,mul_zero,zero_mul,e_zero,one_mul,avgE]
       exact expect_const (powerset_nonempty _) _
-    · obtain ⟨j,hjD,m,hm,hΔ⟩ := num_sub_odd he
+    · obtain ⟨j,hjD,-,m,hm,hΔ⟩ := num_sub_odd he
       have hjT : j ∈ T := by
         rcases mem_symmDiff.mp hjD with ⟨h,_⟩ | ⟨h,_⟩
         · exact ha h
