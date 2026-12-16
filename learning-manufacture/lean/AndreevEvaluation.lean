@@ -135,7 +135,7 @@ theorem check_image {ι : Type} [Fintype ι] {P : K[X]} (q : Pair P)
 quantification over assignments or factor pairs in the input data. -/
 def of_coordinates (d : Family v D K) (T : Table F D) (c : Coord K 2) (t : Coord K 3)
     (ctrl : Var v → Fin D → K) (cl : Fin F.length → K)
-    (len : F.length ≤ D) (ranks : T.Ranks)
+    (len : F.length ≤ D) (ranks : T.Ranks) (inj : Function.Injective cl)
     (hn : ∀ k j, d.poly.eval (ctrl k j) ≠ 0)
     (even : ∀ k j, c.val (d.poly.eval (ctrl k j)) = 0)
     (hl : ∀ k j i l, c.val ((d.factor (.inl (i,l))).eval (ctrl k j)) = T.L k j i l)
@@ -163,9 +163,9 @@ def of_coordinates (d : Family v D K) (T : Table F D) (c : Coord K 2) (t : Coord
     rw [d.all_roots, check_image, Prod.forall]
     exact ⟨fun h i => (d.root_test T c i 0 (hr i 0) (ha i 0) b s).mp (h i 0),
       fun h i l => (d.root_test T c i l (hr i l) (ha i l) b s).mpr (h i)⟩
-  ternary := by
-    intro b s
-    rw [check_image, Table.Clauses]
-    exact forall_congr' fun j => d.clause_iff T t j (hc j) (ht j) (hz j) _ s
+  address := cl
+  distinct := inj
+  addresses := rfl
+  atClause b s j := d.clause_iff T t j (hc j) (ht j) (hz j) (repeatBits b) s
 
 end Andreev

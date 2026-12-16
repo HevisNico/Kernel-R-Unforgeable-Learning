@@ -174,6 +174,7 @@ theorem assemble : Nonempty (LocalData F D K) := by
     rw [show ctrl k j = _ from rfl, mul_pow, phase_pow hz, mul_one]
     exact ok.avoid k i
   refine ⟨of_coordinates d T c t ctrl cl len rank
+    ((phase_inj hz).comp (Fin.castLE_injective len))
     (fun k j => nonzero ok hz ⟨h, hd⟩ three w hw (hc k j))
     (even ok hz ⟨h, hd⟩ three w hw)
     (fun k j i l => lin_log ok hz ⟨h, hd⟩ three w hw (hc k j i) l)

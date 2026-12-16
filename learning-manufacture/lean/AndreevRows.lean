@@ -135,7 +135,18 @@ structure LocalData (F : List (Triple v)) (D : ℕ) [NeZero D] (K : Type)
   binary : ∀ z s, checkOn (d.pair z s) B Control ↔ T.Controls z s
   roots : ∀ b s, checkOn (d.pair (repeatBits b) s) (zeros d.poly) Root ↔
     ∀ i, T.matrix s (.inl i) = T.root b i
-  ternary : ∀ b s, checkOn (d.pair (repeatBits b) s) C Clause ↔ T.Clauses (repeatBits b)
+  address : Fin F.length → K
+  distinct : Function.Injective address
+  addresses : C = univ.image address
+  atClause : ∀ b s j, let q := d.pair (repeatBits b) s
+    Clause (q.u.eval (address j)) (q.v.eval (address j)) ↔ T.ratio j (repeatBits b) ≠ 0
+
+theorem LocalData.ternary (o : LocalData F D K) (b : Choice v) (s : Vector v) :
+    checkOn (o.d.pair (repeatBits b) s) o.C Clause ↔ o.T.Clauses (repeatBits b) := by
+  rw [o.addresses]
+  simp only [checkOn, mem_image, mem_univ, true_and, forall_exists_index,
+    forall_apply_eq_imp_iff, Table.Clauses]
+  exact forall_congr' (o.atClause b s)
 
 def LocalData.realize (o : LocalData F D K) (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) :
     Realization F D K where
