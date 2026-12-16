@@ -1,0 +1,338 @@
+% Build twice with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Local observations and the 3-coloring span},
+ pdfauthor={Kernel R},pdfsubject={Partial colorings, terminal projections and polynomial calculus}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Local observations and the 3-coloring span}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.07}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\Sp}{\mathcal P}
+\newcommand{\sy}{\sigma}
+\newcommand{\lbl}[1]{\textcolor{deep}{\sffamily\bfseries #1}}
+\newcommand{\pc}{\mathrm{PC}}
+\newcommand{\ext}{\operatorname{Ext}}
+\newcommand{\res}[2]{#1\!\restriction_{#2}}
+\newcommand{\supp}{\operatorname{supp}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{24}{27}\selectfont Local observations and the\\[2pt]3-coloring span\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Can a list of proper colorings realize every possible observation of bounded size and still miss a linear dimension? We prove that detecting the missing dimension is NP-hard for every fixed observation size, even with exact projection tables and a full coloring for every listed tuple. In another regime, any observation on fewer positions than the support of a proposed equation is compatible with every attainable value of the linear form. On a related family, deriving the equation in polynomial calculus requires high degree even with every valid equation on fewer variables as an axiom. The key step factors observations on auxiliary vertices through a bounded number of terminal coordinates.
+
+\section{What does an observation reveal?}
+A graph $H$ has vertex set $V$ of size $N$. Regard its proper 3-colorings $\Col(H)$ as vectors in $\F^V$ and write $\Sp(H)$ for their linear span. An observation on $S\subseteq V$ gives the actual colors $\rho\in\F^S$. It is feasible if some $f\in\Col(H)$ restricts to $\rho$. A pin specifies the color at one vertex.
+
+Fix independent terminals $T\subseteq V$ and put $R=\Col(H)|_T$. For any observation let
+\[
+  \ext_H(\rho)=\{f|_T:f\in\Col(H),\ f|_S=\rho\}.
+\]
+The goal is to preserve $R$ while controlling what an observation anywhere in the graph reveals about $T$. Our construction starts with any graph $B$ realizing $R$.
+
+\begin{theorem}[Terminal factorization]\label{main}
+Let $B$ be a simple graph with independent terminals $T$ and nonempty $R=\Col(B)|_T$. Given $t\ge1$ in unary we can construct in polynomial time a triangle-free graph $H$ preserving $R$, of size
+\[
+ |V(H)|+|E(H)|=O\big(t^2(1+|E(B)|)+t|V(B)|\big).
+\]
+For each $S\subseteq V(H)$ of size $s\le t$ there is a set $U(S)\subseteq T$ of size at most $s$, determined by the positions alone. For any colors $\rho$ on $S$, one can compute a set $A_\rho\subseteq\F^{U(S)}$ such that
+\begin{equation}\label{factor}
+ \ext_H(\rho)=\{w\in R:w|_{U(S)}\in A_\rho\}.
+\end{equation}
+The algorithm uses $2^{O(s)}N^{O(1)}$ time with the construction labels. Given any accepted word $w$ and a coloring of $B$ realizing it, it also constructs the joint extension in $H$ within this bound.
+\end{theorem}
+
+The only additional test on a terminal word is membership in a table on at most $s$ terminals. The requirement on positions in Theorem~\ref{main} matters here. Changing the colors on the same positions leaves $U(S)$ unchanged.
+
+\newpage
+\section{One global equation and all local projections}\label{result}
+Let $G$ have $n$ vertices and $m$ edges. Take $k\ge2$ with $2k>t$, with both parameters in unary. On the ordered terminal set $T=(x_1,y_1,\ldots,x_k,y_k)$ use the linear form
+\[
+               \sy(f)=\sum_{i=1}^k(f(x_i)-f(y_i)).
+\]
+Write $\Col_c=\{f\in\Col(H):\sy(f)=c\}$. A graph is 2-robust if every two-vertex prescription respecting a possible edge extends. We use $N$ for the number of vertices of the output graph.
+
+\begin{theorem}\label{rank}
+There is a triangle-free, 2-robust graph $H$ with $N=\Theta(t^2(k+m)+tn)$ vertices, independent terminals $T$ and the following properties.
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+Source $G$ & $\Col(H)|_T$ & $\dim\Sp(H)$ & Attainable sums\\
+\midrule
+3-colorable & $\F^T$ & $N$ & $0,1,2$\\
+Not 3-colorable & $\ker\sy$ on $T$ & $N-1$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both cases we can construct $N-1$ independent colorings in $\Col_0$ in polynomial time. For every $S\subseteq V(H)$ of size $s\le t$ and every attainable $c$,
+\begin{equation}\label{equal}
+               \Col_c|_S=\Col_0|_S=\Col(H)|_S .
+\end{equation}
+One can decide feasibility on $S$ and return a full zero-sum witness when feasible in time $2^{O(s)}N^{O(1)}$, without a coloring of $G$.
+\end{theorem}
+
+\textbf{Reading the equality.}
+When all sums occur, observing even the internal vertices of a calculation cannot exclude any of the three sums within this budget. This is equality of sets of possible outcomes. It says nothing about their probabilities. Some tuples may be impossible for every sum. For example, the three leaves of a star cannot display all three colors.
+
+\begin{corollary}\label{hard}
+For every fixed $t\ge2$ deciding full rank remains NP-hard with the independent list, the exact projections of $\Col(H)$ on every set of size at most $t$, and a full witness of sum zero for each feasible tuple. With these data promised correct, a positive instance has a polynomially verifiable certificate.
+\end{corollary}
+\begin{proof}
+Use 3-colorability~\cite{rao} and $k=n+m+t+2$. There are at most $\sum_{j=0}^t\binom Nj3^j$ queries, so Theorem~\ref{rank} produces the data on either input type in polynomial time. One more coloring of nonzero sum certifies full rank. We do not require a verifier to certify completeness of arbitrary input tables.
+\end{proof}
+
+For fixed $t$, the support $2k$ is linear in $N$. Choosing $t=\lceil\log_2(n+m+2)\rceil$ instead gives $t=\Theta(\log N)$ and a polynomial-time procedure for individual queries. It does not give a polynomial bound on the size of the full table in this regime. In both regimes the graph comes with its construction labels.
+
+\textbf{A sharp observation threshold.}
+Set $t=2k-1$ and suppose $G$ is 3-colorable. Given access to the colors of an unknown proper coloring, even an adaptive procedure needs $2k$ distinct positions before it can rule out one sum with certainty. Every shorter transcript agrees with colorings of all three sums by~\eqref{equal}, and the same answers reproduce the same adaptive choices. Reading the $2k$ terminals suffices. This statement concerns queries to a coloring, independently of the rank decision problem.
+
+\newpage
+\section{How to leave one copy active}\label{rows}
+We first build an intermediate graph $D$ from $B,T$. It retains the terminal relation and allows us to change which copies enforce $B$. We will apply a final transformation on page~\pageref{outer} to obtain the span and triangle guarantees.
+
+\subsection{Two elementary relations}
+The standard graph $I(a,b;c)$~\cite{erickson} puts a triangle on fresh $p,q$ and $c$, and adds $ap,bq$. If $a=b$ in color then $c$ must have that color. If $a\ne b$ every $c$ works, by ordering the other two colors on $p,q$. We use vertex names also for their colors. Three copies with cyclic permutations of $a,b,c$ allow exactly the all-equal and all-distinct triples. Denote this relation by $Z(a,b,c)$, equivalently $a+b+c=0$ in $\F$.
+
+A link from $u$ to $v$ with control vertices $l,h$ has fresh $d,w$ and the relations
+\[
+            I(l,h;d),\qquad Z(u,d,w),\qquad Z(v,l,w).
+\]
+Its 16 private vertices include $d,w$ and the fourteen triangle auxiliaries. The 35 edges enforce $u+d=v+l$. If $l=h$, then $d=l$ forces $u=v$. If $l\ne h$ choose $d=v+l-u$ freely and put $w=-u-d$. Thus a change of control color releases the equality completely.
+
+\subsection{Rows and copies}
+Set $r=8t$ and $q=r+1$. Make $q$ copies of the vertex set of $B$, identifying corresponding terminals only. Call these the data vertices. Keep no edges of $B$ directly. Add a separate palette triangle $P_0,P_1,P_2$. Each of $r$ rows has its own sequence
+\[
+ b_0=P_0,\ b_1,\ldots,b_{q-1},\ b_q=P_1 .
+\]
+Join its internal bits to $P_2$. For $2\le i\le q-1$ impose $I(b_{i-1},P_1;b_i)$. Thus each row starts with color $P_0$ and changes once to color $P_1$. Its label is the unique index $i\in[ q ]$ of this change. Every label is possible independently in every row.
+
+\begin{center}
+\begin{tabular}{@{}c c c c c c c l@{}}
+\toprule
+Row & $b_0$ & $b_1$ & $b_2$ & $b_3$ & $b_4$ & $b_5$ & Released copy\\
+\midrule
+1 & 0 & 0 & \textcolor{deep}{\bfseries 1} & 1 & 1 & 1 & 2\\
+2 & 0 & \textcolor{deep}{\bfseries 1} & 1 & 1 & 1 & 1 & 1\\
+3 & 0 & 0 & \textcolor{deep}{\bfseries 1} & 1 & 1 & 1 & 2\\
+4 & 0 & 0 & 0 & 0 & \textcolor{deep}{\bfseries 1} & 1 & 4\\
+\bottomrule
+\end{tabular}\\[4pt]
+{\small\color{graytext}Illustration with four rows. Copies 3 and 5 still enforce every edge.}
+\end{center}
+For each edge $ab$ in copy $i$, take a separate chain $z_0=a,z_1,\ldots,z_r$ of $r$ links, followed by the edge $z_rb$. Link $j$ connects $z_{j-1}$ to $z_j$ and uses $b_{i-1},b_i$ of row $j$ as controls. All internal nodes and link auxiliaries are private to this chain. The controls are shared across chains. This completes $D$.
+
+\newpage
+\section{Extending observations inside the chains}\label{inner}
+A copy whose index never appears as a row label enforces $a=z_r\ne b$ on each edge. At least one such copy exists since $q>r$. In every other copy a row with its label permits a change from $a$ to any color different from $b$ on every chain. Conversely, put any coloring of $B$ in every copy and keep each chain constant through $z_r$. This works with all label sequences. Hence $\Col(D)|_T=R$.
+
+Consider $p\le 2t$ pins in $D$. Mark a chain if a pin occurs at $z_j$ for $j>0$ or on a private vertex of a link. Mark a copy if it contains a marked chain or a pinned nonterminal data vertex. A terminal pin alone marks no copy. Record the following data.
+\begin{enumerate}[label=\arabic*.]
+\item Keep the palette, any pinned row vertices and all data pins. Include both data endpoints of every marked chain, guessing any unspecified colors consistently at shared vertices.
+\item On a marked chain keep $z_0,z_r$, all pinned nodes, and both nodes of every link with a private pin. Call such a link marked. Retain the pins inside it as well.
+\item Check $z_r\ne b$. Choose a label for each row so that the row pins and marked links extend. Between consecutive kept nodes with different colors require a row carrying this copy's label in the intervening links. For a marked link this requirement already follows from its check.
+\end{enumerate}
+Call a successful choice a \emph{local record}. The palette is always fixed in the record. A row pin means a pin on a bit or a row implication helper, excluding palette vertices. It does not test the unmarked chains. Write $U_D$ for the terminals among the kept data vertices. Each chain contains at most one terminal among its two endpoints. Consequently $|U_D|\le p$.
+
+\begin{lemma}\label{move}
+Any local record extends to every $w\in R$ agreeing with its values on $U_D$. The extension may change unpinned row entries. Conversely, any coloring extending the pins supplies such a record.
+\end{lemma}
+\begin{proof}
+Keep the labels on rows with row pins and rows of marked links. For each gap of unmarked links between successive kept nodes with different colors, keep one witnessing label in that gap. Equal endpoints need no such witness. On a chain with $a'$ pinned nodes among $z_1,\ldots,z_r$ and $b'$ marked links, deleting the marked links and splitting at pinned nodes gives at most $1+a'+b'$ nonempty gaps. There are at most $p$ marked chains and the sum of all $a'+b'$ is at most $p$. At most $2p$ labels are kept for gaps and at most $p$ for row pins and marked links.
+
+Since $r=8t\ge4p$, at least $p$ rows remain. Use one different free row for every marked copy, setting its label to that copy's index. All other labels may be chosen arbitrarily. Refill the rows and marked links, keeping their pins. Fill each gap with a constant color or change once at its retained witness. These choices do not conflict since the intervening nodes are private.
+
+In marked copies keep the recorded data, use $w$ on the terminals and fill other data arbitrarily. Every unmarked chain there has a released link. In every unmarked copy use a coloring of $B$ realizing $w$. This proves sufficiency. Necessity follows by restriction.
+\end{proof}
+
+\newpage
+\subsection{Computing the record without a global coloring}\label{algorithm}
+The record specifies a test that can be run on $D$ without evaluating $R$. We detail the running time because enumerating a label sequence would cost $(r+1)^r$ even on a small query.
+
+\lbl{Colors.}
+Enumerate the six palettes and the values at all kept data vertices and chain nodes. There are $O(p)$ of these. Reject pin conflicts and failed final inequalities. For every row $j$ and label $i$, the bit sequence is determined. Test all pins on the row, including its triangle auxiliaries, and all marked links in that row with their guessed endpoint values. Each test is a constant-size table lookup, repeated once per relevant gadget. Unmarked links at this stage contribute only gap requirements.
+
+\lbl{Intervals.}
+For each nonempty gap of unmarked links between unequal kept nodes, make a request $(L,R',i)$ for a row in $[L,R']$ with label $i$, the index of the copy. Include a request $(1,r,i)$ for every marked copy as well. This last condition is harmless by the proof of Lemma~\ref{move}. There are at most $3p$ requests in total.
+
+\lbl{Dynamic program.}
+For each row and each allowed label, form the set of requests it meets. Starting at the empty set, process rows in order. From every reachable set take its union with the set for each allowed label of the next row. After $j$ rows the reachable sets are exactly the request sets met by allowed prefixes of length $j$, by induction. Accept if the full set is reachable. Predecessors recover the labels.
+
+Collect the restrictions to $U_D$ of accepted guesses and store one successful choice for each restriction. The test uses $2^{O(p)}|V(D)|^{O(1)}$ time. Lemma~\ref{move} gives~\eqref{factor} for $D$, including reconstruction from an extension of the terminal word. This reasoning also applies when there are no marked copies.
+
+\section{The final graph}\label{outer}
+We recall the transformation of \cite[Theorem 4]{span}. Add a star with center $h$ and leaves $p_0,p_1,p_2$. Take three copies of the vertex set of $D$, identifying only corresponding terminals. Replace each edge $ab$ in copy $i$ by a switch $J$ with ordered boundary $(p_i,p_{i+1},a,b)$, reading indices modulo three. All nine internal vertices of each switch are fresh. The table gives neighbors of higher index, with boundary indices $0,1,2,3$.
+\begin{center}
+\begin{tabular}{c l @{\hskip 15mm} c l @ {\hskip 15mm} c l}
+\toprule
+Vertex & Neighbors & Vertex & Neighbors & Vertex & Neighbors\\
+\midrule
+0 & 8, 11 & 4 & 7, 9 & 8 & 12\\
+1 & 4, 6  & 5 & 6, 9, 11 & 9 & 12\\
+2 & 5, 8  & 6 & 7, 10 & 10 & 12\\
+3 & 4, 10 & 7 & 12 & 11 & 12\\
+\bottomrule
+\end{tabular}
+\end{center}
+A boundary $(x,y,a,b)$ extends exactly when $x\ne y$ or $a\ne b$, by enumeration. At least one leaf pair agrees, so its entire copy must color $D$. The other copies can use the same coloring. The switch is triangle-free with independent boundary, and only star edges remain outside the switches.
+
+\newpage
+\subsection{Transferring the factorization to every vertex}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Call a copy of $D$ active if its leaf colors agree. Enumerate the star colors. For each switch with an internal pin, guess the colors of its two data endpoints, checking consistency with other guesses and direct pins. Require a switch completion matching its pins. This leaves at most $2s$ distinct prescribed data vertices overall, counting shared terminals once. Pass all prescribed terminals into every active copy. Each active copy has at most $2s\le2t$ pins.
+
+For an active copy use the record algorithm. For an inactive copy accept its data pins freely, retaining its terminal prescriptions. The record algorithms must agree on any shared terminals they keep. A common word $w\in R$ then extends everywhere by Lemma~\ref{move}. The switches with pins were checked, and all other switches extend by the boundary rule. This argument works if all three copies are active. A genuine coloring supplies every guess by restriction.
+
+\phantomsection\label{terminalcount}\lbl{Counting the terminals.}
+Associate a terminal to itself and to the internal nodes and private vertices of any chain incident with it. All other vertices of $D$ have no associated terminal. No $D$ edge meets two distinct associations. Indeed, each edge is inside a row or the palette, in a single link, or at the end of one chain. The independence of $T$ in $B$ is used here. Give each private switch vertex the possible association of the data edge it replaces. The star has none.
+
+Let $U(S)$ contain the associated terminals of all observed positions. It includes every directly prescribed terminal and every terminal kept by the record algorithms, including those exposed through switch endpoints. Its size is at most $s$. For each candidate word on $U(S)$, test the guesses above and require that each kept or prescribed terminal agrees with this word. Unused entries are free. The accepted words give $A_\rho$ in time $2^{O(s)}N^{O(1)}$. This proves~\eqref{factor} in both directions. The choices kept by the algorithm and any one realization of $w$ in $B$ give a joint witness.
+
+Write $v=|V(B)|$, $e=|E(B)|$, $\ell=|T|$. Counting vertices and edges gives
+\begin{align*}
+ v_D&=\ell+q(v-\ell)+3+r(3q-5)+17rqe,\\
+ e_D&=3+r(6q-11)+(35r+1)qe,\\
+ N&=4+\ell+3(v_D-\ell)+27e_D,\qquad |E(H)|=3+60e_D.
+\end{align*}
+Each row has $q-1$ bits and $q-2$ implications. Each chain has $r$ new nodes and $r$ links. These counts give the stated bound.
+\end{proof}
+
+\textbf{Why the extra layer is needed.}
+The palette and the triangles in $D$ create linear identities. The final transformation keeps the terminal relation and removes these unwanted identities from the span. We use its span and pair properties from~\cite[Theorem 4]{span} on the next page. The new factorization proof above only needs the switch boundary rule.
+
+\newpage
+\section{The rank reduction}
+\begin{proof}[Proof of Theorem~\ref{rank}]
+We recall the base graph $B$ from~\cite[Section 2]{span}. With $s_0,\ldots,s_k$ and $a_1,\ldots,a_k$ fresh, impose
+\[
+ Z(s_{i-1},x_i,a_i),\qquad Z(a_i,y_i,s_i)
+ \qquad(1\le i\le k).
+\]
+Then $s_k-s_0=\sy$. Use a vertex for each source vertex and replace each source edge $uv$ by $I(u,v;s_0)$ and $I(u,v;s_k)$, omitting $uv$. If the two ends of the accumulator differ, every original edge must have different colors. Conversely, a proper coloring of $G$ permits all terminal words. At sum zero, choose $s_0=0$ and all original vertices zero. Every triangle can be completed directly. The graph has $16k+1+n+4m$ vertices, $30k+10m$ edges and independent terminals.
+
+Use Theorem~\ref{main}. If an observation is feasible, some accepted assignment on $U(S)$ occurs. Since $|U(S)|\le t<2k$, a free terminal remains. Set the other free entries arbitrarily and solve for that last one to attain any allowed sum. Equation~\eqref{factor} now gives~\eqref{equal}. In particular, feasibility is equivalent to $A_\rho\ne\varnothing$ since a zero-sum completion always exists for a member. Its realization in $B$ gives the promised witness.
+
+\lbl{The inherited span calculation.}
+The part of~\cite[Theorem 4]{span} we use is as follows. In the final three-copy construction let $R_0\subseteq\Col(D)|_T$ be closed under color permutations and realize every two-terminal prescription. The colorings with words in $R_0$ witness 2-robustness and span
+\[
+                    \{z\in\F^{V(H)}:z|_T\in\operatorname{span} R_0\}.
+\]
+The cited proof constructs the list from lifts of a spanning set and pair prescriptions. Its mechanism is that every private switch coordinate can change alone with unequal selectors. Subtracting these directions allows changes to each nonterminal data coordinate in an inactive copy. With a fixed proper coloring in all copies, the star supplies its own four directions. Keeping the original coloring rows and eliminating dependent ones yields genuine independent witnesses. The pair assertion also uses the shared-data check of~\cite[Lemma 3]{span}.
+
+Take $R_0=\ker\sy$ on the terminals. All six permutations are affine over $\F$ and preserve this set. Every pair can be prescribed since $2k\ge4$. Solve for the last coordinate to lift a basis, or any two-terminal prescription, to $B$ and then to $D$. This gives the list spanning $\ker\sy$ on the full vertex set and all pair extensions. Any coloring of nonzero sum adds the remaining dimension. The counts on the previous page give the claimed order.
+\end{proof}
+
+\textbf{Example.}
+Take $k=2$, $t=3$, and a 3-colorable $G$. No feasible triple of positions anywhere in $H$ can pin down the sum. A triple that could otherwise expose the accumulator endpoints is handled by moving the active copies. Observing the four terminals determines the sum exactly.
+
+\newpage
+\section{Granting every valid local equation}\label{degree}
+Consider polynomial calculus over $\F$ with field and edge axioms
+\[
+ X_v^3-X_v=0,\qquad (X_u-X_v)^2-1=0\quad(uv\in E(H)).
+\]
+Lines are polynomials asserted to vanish. The rules are linear combination and multiplication by a variable. Degree is maximum total degree of a line before reduction by any field equation. Grant as extra axioms \emph{all} polynomials vanishing on $\Col(H)$ whose set of variables has size at most $b$. This includes the indicator of each impossible $b$-tuple. No bound on the number of these axioms is imposed. Derivations of vanishing identities exist already from the field and edge axioms by finite interpolation~\cite[Section 5]{span}.
+
+\begin{theorem}\label{pc}
+Let $G_d$ be the non-3-colorable graphs of Lauria and Nordstr\"om~\cite[Theorem 3.7]{ln}. Let $\Delta_d=\Omega(d)$ be their Boolean indicator refutation degree over $\F$. Build $H$ with $k\ge 2$ and $1\le b\le t<2k$. Every derivation of a nonzero linear identity of $H$ in this enlarged system has degree $D$ satisfying
+\[
+                    \Delta_d\ \le\ \max(6,2D)+2b .
+\]
+In particular, put $b=t=2k-1$. We have granted \emph{every valid equation on fewer variables than the unique linear identity up to scale}. For fixed $k$ the required degree is $\Omega(N)$. Taking $d=k^2$ gives identity support $\Theta(N^{1/4})$ and degree $\Omega(N^{1/2})$. Taking $k=\lfloor\epsilon d\rfloor$ for sufficiently small constant $\epsilon>0$ gives support $\Theta(N^{1/3})$ and degree $\Omega(N^{1/3})$.
+\end{theorem}
+
+\begin{proof}
+The source uses Boolean indicators $Y_{u,i}$ for $i\in\F$, with idempotence, $\sum_iY_{u,i}=1$, products of different colors at a vertex zero and equal-color products on an edge zero~\cite[(2.2a)--(2.2c)]{ln}. The source graphs have $O(d)$ vertices and bounded degree. We describe a substitution by local tables. The only possible nonzero linear identity up to scale is $\sy$. Set its terminal sum to one, so a derivation will yield a refutation.
+
+\lbl{Defining the tables.}
+Fix one terminal word of sum one, $s_0=0$ and all accumulator values and completions. A source vertex reads its own color. For each original edge $uv$ choose the two triangle completions by a deterministic table of the six proper ordered pairs. Give each data vertex a set of source vertices, called its scope. This is empty for constants, a singleton for a source vertex and $\{u,v\}$ for an auxiliary in this edge module. The union of the scopes on any edge of $B$ has size at most two and is either empty or contained in a single source edge.
+
+Use these tables identically in all copies in $D$. Take constant palette and rows. Along each chain use the initial color through $z_r$ and a fixed completion of every link. Give its new vertices the union of the scopes of the two ends of the original $B$ edge. The final inequality is respected on proper assignments to this union. All control vertices have empty scope.
+
+Use the same tables in the three copies of $D$ in $H$. Give the leaves one common color and the center another. Fill the switches by fixed tables, giving each internal vertex the union of the two data scopes. Every resulting scope still has at most two source vertices. Complete all tables arbitrarily on improper inputs.
+
+\newpage
+\lbl{Why every granted axiom survives.}
+Consider a set of at most $b$ target vertices and let $W$ be the union of their scopes, so $|W|\le 2b$. Assign any proper colors to $G_d[W]$. The resulting observations need to extend to $H$ even though this source assignment cannot extend to $G_d$.
+
+For each observed switch interior take both endpoint colors from its table inputs. Direct data observations use their own tables. This gives at most $2b$ pins per active $D$ copy. The fixed rows and palette in the substitution witness all the row pins. If a chain is marked, a pin on its nodes or private vertices has brought the scopes of \emph{both} corresponding $B$ endpoints into $W$. Their values therefore satisfy that $B$ edge. The whole constant chain, including its last inequality and all link completions, is available. The shared data agree because the tables were fixed per vertex. Together these choices give local records, without checking any unmarked chain.
+
+All terminals kept in these records agree with the fixed sum-one word. There are at most $b$ distinct associated terminals by the count on page~\pageref{terminalcount}. Change an unkept terminal to make the sum zero. This new word lies in $R$ and Lemma~\ref{move} realizes it simultaneously with the records. The observed switches keep their inputs. Thus the original observations really do occur in a coloring of $H$. Every granted polynomial vanishes after substitution on all proper assignments to $W$. This step uses the record proof, since one cannot begin with a global coloring of the source graph.
+
+\lbl{Deriving the substituted equations.}
+Represent a table on $A$ by
+\[
+      \sum_{\eta\in\F^A} g(\eta)\prod_{u\in A} Y_{u,\eta(u)}.
+\]
+It has degree at most two. A granted axiom used by the proof becomes a polynomial of degree at most $2D$. For ordinary field or edge axioms the degree is at most six and at most two source vertices suffice, by the construction of the tables on adjacent vertices. These axioms vanish locally by the tables themselves.
+
+For any of these substituted polynomials $P$ multiply by $\prod_{u\in W}(\sum_iY_{u,i})$ on its relevant scope. The difference from $P$ follows by telescoping the normalization axioms. Expand and remove conflicting indicators, repeated powers and equal-color products on edges using the source axioms. Each remaining monomial selects a proper assignment on $W$. Its coefficient equals the value of $P$ there, hence zero. Each step subtracts monomial multiples of axioms and uses degree at most $\deg P+|W|$. This proves the required local equations, also when the set of proper assignments on $W$ is empty.
+
+Linear combinations simulate directly. For multiplication by a variable, expand its table and multiply the substituted premise by the individual monomials. A nonzero original premise has degree at most $D-1$, giving degree at most $2D$ in this step. The final line becomes a nonzero constant. The refutation degree is therefore at most $\max(6,2D)+2b$.
+
+The source has $\Theta(d)$ edges. For the lower bound apply the local normalization argument to $P=1$ on all nonisolated source vertices. They have no proper assignment, so $\Delta_d\le 2|E(G_d)|$. The upper bound follows from bounded degree. Hence $N=\Theta(k^2d)$ for $b=t=2k-1$ and $k=O(d)$. In all three regimes $2b\le\Delta_d/2$ for large $d$, taking $\epsilon$ sufficiently small in the last. Substitution gives the stated bounds.
+\end{proof}
+
+\newpage
+\section{Context, limits and finite checks}
+\textbf{What the information buys.}
+Minimal constraint networks store projections of the solution relation~\cite{gottlob}. Robust satisfiability asks which partial assignments extend~\cite{agk,hj}. Here every instance has an explicit supply of solutions, including witnesses for all reported tuples at fixed $t$. The decision concerns a further linear direction. The graph itself is given. Its edge structure already specifies the whole solution set, so this is a computational question.
+
+The earlier span construction~\cite{span} gives all legal pairs and full projections of the \emph{linear span} onto small coordinate sets. In that construction, observing the two selectors of a copy in agreement and its two accumulator endpoints reveals the sum. The new rows let us release copies touched by the observation. This makes~\eqref{equal} hold for projections of actual colorings. A separate gain is that Theorem~\ref{pc} allows every valid equation on a small set of variables as an axiom. Its lower bound applies to the specified polynomial calculus. P versus NP remains open.
+
+\textbf{Reproduction.}
+The accompanying \texttt{check\_profiles.py} independently enumerates the link from its 35 edges and checks the switch boundary. It compares the interval algorithm with exhaustive search for every nonempty choice of allowed labels on two rows with three labels and every subset of the nine interval requests. It also checks 800 seeded changes of records. On $K_4$ it tests the partial-source step for each of the 73 proper assignments on at most three vertices and each choice of a terminal to change.
+\begin{center}
+\begin{tabular}{lrrr}
+\toprule
+Source, $k=2,\ t=3$ & $N$ & Edges & Terminal words\\
+\midrule
+$K_4$ minus one edge & 65,909,435 & 138,965,343 & 81\\
+$K_4$ & 71,892,485 & 151,580,343 & 27\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first graph the checker holds two sample triples fixed while realizing all three sums. It checks full witnesses by counting repeated blocks and verifying each template with its boundary. It does not enumerate every observation of the large graphs or verify an asymptotic lower bound.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{agk} S. Abramsky, G. Gottlob and P. G. Kolaitis.
+\href{https://ijcai.org/proceedings/2013/73}{Robust Constraint Satisfaction and Local Hidden Variables in Quantum Mechanics}. IJCAI 2013, 440--445.
+\bibitem{erickson} J. Erickson. \href{https://jeffe.cs.illinois.edu/teaching/algorithms/book/12-nphard.pdf}{Algorithms}, Section 12.10, Graph Coloring (from 3SAT).
+\bibitem{gottlob} G. Gottlob. \href{https://www.cs.ox.ac.uk/files/4439/GottlobMinimalCP11.pdf}{On Minimal Constraint Networks}. CP 2011.
+\bibitem{hj} L. Ham and M. Jackson. \href{https://arxiv.org/abs/1611.00886}{All or nothing: toward a promise problem dichotomy for constraint problems}. arXiv:1611.00886.
+\bibitem{span} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/98c83a33287ac551512752ee09b3ae416fe1a63b/papers/three-coloring-span/span.pdf}{The last dimension of the 3-coloring span}. Research preprint, commit \texttt{98c83a3}, Sections 2--5. Awaiting independent review.
+\bibitem{ln} M. Lauria and J. Nordstr\"om. \href{https://arxiv.org/abs/2306.00125}{Graph Colouring is Hard for Algorithms Based on Hilbert's Nullstellensatz and Gr\"obner Bases}. arXiv:2306.00125, Theorem 3.7.
+\bibitem{rao} A. Rao. \href{https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf}{Lecture 7: NP-Complete Problems}. CSE 431, University of Washington, 2021, Theorem 3.
+\end{thebibliography}}
+
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proofs, checker and manuscript from the proposed question. These arguments await independent review.}
+\end{document}
