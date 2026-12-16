@@ -6,7 +6,7 @@ public import AndreevRate
 public import AndreevDecomposition
 public import AndreevLevels
 public import ArithWeilTranslate
-public import AndreevNonuniform
+public import AndreevTowerFamilies
 public import Mathlib.NumberTheory.PrimesCongruentOne
 
 /-! # The two finite reductions and the conditional field-size bound
@@ -207,28 +207,25 @@ namespace Families
 
 variable {c L : ℕ}
 
-/-- Nonuniform version of the first reduction. Apply
-`Reduction.counting` or `Reduction.decision` for the two characterizations. -/
-theorem equal_reduction (bound : PrimeBound c L) : Reduction Instance.equalLists := by
-  intro V
-  apply of_pointwise V (V.size.field 0 c L)
-  intro i
-  obtain ⟨p, t, hp, Y, hm, unif, lo, hi, slack, _, size, ok⟩ :=
-    equal_projection (V.circuit i)
-  have : Fact p.Prime := ⟨hp⟩
-  exact ⟨⟨p, hp, t, lo, hi, Y⟩, by simpa only [Nat.add_zero] using size c L bound,
-    ⟨hm, slack, unif⟩, ok⟩
+/-- Only residue one modulo 12 times a power of three is needed. -/
+theorem equal_on_tower (bound : Tower.Estimate c L) : Reduction Instance.equalLists := by
+  refine Tower.equal ?_ quadratic_bound bound
+  intro w d k p _ _ F h
+  exact OrbitSearch.construct (search quadratic_bound) F h
 
-/-- At every fixed proper rational rate, the same statement holds with
-unrestricted rows and the prescribed dimension. -/
-theorem rate_reduction (bound : PrimeBound c L) (ha : 0 < a) (hab : a < b) :
+theorem rate_on_tower (bound : Tower.Estimate c L) (ha : 0 < a) (hab : a < b) :
     Reduction (Instance.rate a b) := by
-  intro V
-  apply of_pointwise V (V.size.field b c L)
-  intro i
-  obtain ⟨p, hp, Y, _, lo, hi, size, ok⟩ := rate_projection ha hab (V.circuit i)
-  have : Fact p.Prime := ⟨hp⟩
-  exact ⟨⟨p, hp, a*p/b, lo, hi, Y⟩, size c L bound, rfl, ok⟩
+  refine Tower.rate ?_ quadratic_bound bound ha hab
+  intro w d k p _ _ F h
+  exact OrbitSearch.construct (search quadratic_bound) F h
+
+/-- Apply `Reduction.counting` or `Reduction.decision` for the two characterizations. -/
+theorem equal_reduction (bound : PrimeBound c L) : Reduction Instance.equalLists :=
+  equal_on_tower (Tower.of_general bound)
+
+theorem rate_reduction (bound : PrimeBound c L) (ha : 0 < a) (hab : a < b) :
+    Reduction (Instance.rate a b) :=
+  rate_on_tower (Tower.of_general bound) ha hab
 
 end Families
 end Andreev
