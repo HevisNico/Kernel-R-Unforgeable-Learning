@@ -126,7 +126,7 @@ theorem equal_lists_of_triples {c L : ℕ} (primes : PrimeBound c L)
     (reduce : TripleReduction) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Rows (ZMod p), p % 12 = 1 ∧ Uniform p Y ∧ 1 ≤ t ∧ t ≤ p ∧
-        t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
         (Nonempty (Witness t Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t Y) := by
@@ -134,7 +134,7 @@ theorem equal_lists_of_triples {c L : ℕ} (primes : PrimeBound c L)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨Y, hY, ⟨e⟩⟩ := reduce circuit.formula params
   let w := circuit.solutionEquiv.trans e
-  exact ⟨p, t, hp, Y, params.mod_twelve hp, hY, params.valid.1, params.valid.2, ht, hsize,
+  exact ⟨p, t, hp, Y, params.mod_twelve hp, hY, params.valid.1, params.valid.2, params.upper, ht, hsize,
     w.symm.nonempty_congr.trans nonempty_subtype, Nat.card_congr w.symm, ⟨w⟩⟩
 
 end Andreev

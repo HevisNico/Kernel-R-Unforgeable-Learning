@@ -5,6 +5,7 @@ public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
 public import AndreevWeil
+public import AndreevTableau
 
 /-! # The two finite reductions with their explicit outstanding inputs
 
@@ -102,22 +103,23 @@ theorem equal_lists (primes : PrimeBound c L)
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
-        t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
         (Nonempty (Witness t (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
+        Nat.card (Tableau.Accepting t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
   have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
   have data : LocalConstruction := OrbitSearch.construct (search bound)
   have reduce : TripleReduction :=
     triple_reduction_of_realization bound (LocalConstruction.realizations data)
-  obtain ⟨p, t, hp, A, hm, hy, lo, hi, dimBound, fieldBound, iffSat, count, bij⟩ :=
+  obtain ⟨p, t, hp, A, hm, hy, lo, hi, slack, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨p, t, hp, matrixOf A, hm, ?_⟩
   rw [marked_matrixOf]
-  exact ⟨hy, lo, hi, dimBound, fieldBound, iffSat, count,
-    (certificate_count lo A).trans count, bij⟩
+  exact ⟨hy, lo, hi, slack, dimBound, fieldBound, iffSat, count,
+    (certificate_count lo A).trans count, (Tableau.count_rows lo A).trans count, bij⟩
 
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
@@ -129,6 +131,7 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         (Nonempty (Witness (a * p / b) (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
+        Nat.card (Tableau.Accepting (a * p / b) Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
   have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
   have data : LocalConstruction := OrbitSearch.construct (search bound)
@@ -137,6 +140,6 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨p, hp, matrixOf A, size, lo, hi, ?_⟩
   rw [marked_matrixOf]
-  exact ⟨iffSat, count, (certificate_count lo A).trans count, bij⟩
+  exact ⟨iffSat, count, (certificate_count lo A).trans count, (Tableau.count_rows lo A).trans count, bij⟩
 
 end Andreev
