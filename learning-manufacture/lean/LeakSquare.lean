@@ -1264,6 +1264,223 @@ theorem sup_corr [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fint
     exact le_ciSup (Set.finite_range (fun f : (ι → ℤˣ) → ℤˣ =>
       |𝔼 w : X × U, g w.1 * sgn (f (signReads M T w))|)).bddAbove f0
 
+/-! #### Orthonormality of `ψ_S` under `ρ` -/
+
+lemma sum_readLaw [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (j : ι) : ∑ s, readLaw M T j s = 1 := by
+  rw [sum_units_int, readLaw_eq_beta, readLaw_eq_beta, sgn_one, sgn_neg_one]
+  ring
+
+lemma sum_readLaw_psi [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (j : ι) : ∑ s, readLaw M T j s * psi M T j s = 0 := by
+  rw [sum_units_int, readLaw_eq_beta, readLaw_eq_beta]
+  unfold psi
+  rw [sgn_one, sgn_neg_one]
+  ring
+
+lemma sum_readLaw_psi_sq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) {j : ι} (hβ : |beta M T j| < 1) :
+    ∑ s, readLaw M T j s * (psi M T j s * psi M T j s) = 1 := by
+  have ha2 := alpha_sq M T hβ
+  have hb := abs_lt.mp hβ
+  rw [sum_units_int, readLaw_eq_beta, readLaw_eq_beta]
+  unfold psi
+  have hprod : ∀ x y : ℝ, x / alpha M T j * (y / alpha M T j) = x * y / (1 - beta M T j ^ 2) := by
+    intro x y; rw [div_mul_div_comm, ← sq, ha2]
+  have h1 : 1 - beta M T j ≠ 0 := by linarith
+  have h2 : 1 + beta M T j ≠ 0 := by linarith
+  have hq : (1 : ℝ) - beta M T j ^ 2 = (1 - beta M T j) * (1 + beta M T j) := by ring
+  rw [hprod, hprod, sgn_one, sgn_neg_one, hq]
+  field_simp
+  ring
+
+/-- `{ψ_S}` is orthonormal in `L²(ρ)`. -/
+theorem psi_orthonormal [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (hβ : ∀ j, |beta M T j| < 1)
+    (S S' : Finset ι) :
+    ∑ z, rho M T z * (psiS M T S z * psiS M T S' z) = if S = S' then 1 else 0 := by
+  have e : ∀ z : ι → ℤˣ, rho M T z * (psiS M T S z * psiS M T S' z) =
+      ∏ j, readLaw M T j (z j) * ((if j ∈ S then psi M T j (z j) else 1) *
+        (if j ∈ S' then psi M T j (z j) else 1)) := by
+    intro z
+    rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Fintype.prod_ite_mem,
+      Fintype.prod_ite_mem]
+    rfl
+  simp only [e]
+  rw [← Fintype.prod_sum (fun j s => readLaw M T j s * ((if j ∈ S then psi M T j s else 1) *
+    (if j ∈ S' then psi M T j s else 1)))]
+  by_cases hS : S = S'
+  · subst hS
+    rw [show (if S = S then (1 : ℝ) else 0) = 1 by simp]
+    refine Finset.prod_eq_one (fun j _ => ?_)
+    by_cases hj : j ∈ S
+    · simp only [hj, ite_true]; exact sum_readLaw_psi_sq M T (hβ j)
+    · simp only [hj, ite_false, mul_one]; exact sum_readLaw M T j
+  · rw [show (if S = S' then (1 : ℝ) else 0) = 0 by simp [hS]]
+    obtain ⟨j, hj⟩ : ∃ j, ¬ (j ∈ S ↔ j ∈ S') := by
+      by_contra h
+      exact hS (Finset.ext (not_exists_not.mp h))
+    refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
+    by_cases h1 : j ∈ S
+    · have h2 : j ∉ S' := fun h2 => hj ⟨fun _ => h2, fun _ => h1⟩
+      simp only [h1, h2, ite_true, ite_false, mul_one]; exact sum_readLaw_psi M T j
+    · have h2 : j ∈ S' := by by_contra h2; exact hj ⟨fun h => absurd h h1, fun h => absurd h h2⟩
+      simp only [h1, h2, ite_true, ite_false, one_mul]; exact sum_readLaw_psi M T j
+
+/-- `E_ρ (∑_{S ∈ s} a_S ψ_S)² = ∑_{S ∈ s} a_S²`. -/
+lemma sum_rho_combo_sq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (hβ : ∀ j, |beta M T j| < 1)
+    (s : Finset (Finset ι)) (a : Finset ι → ℝ) :
+    ∑ z, rho M T z * (∑ S ∈ s, a S * psiS M T S z) ^ 2 = ∑ S ∈ s, a S ^ 2 := by
+  have e : ∀ z, rho M T z * (∑ S ∈ s, a S * psiS M T S z) ^ 2 =
+      ∑ S ∈ s, ∑ S' ∈ s, a S * a S' * (rho M T z * (psiS M T S z * psiS M T S' z)) := by
+    intro z
+    rw [sq, Finset.sum_mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun S _ => ?_)
+    rw [Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun S' _ => by ring)
+  simp only [e]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun S hS => ?_)
+  rw [Finset.sum_comm]
+  simp only [← Finset.mul_sum, psi_orthonormal M T hβ, mul_ite, mul_one, mul_zero]
+  rw [Finset.sum_ite_eq s S]
+  simp [hS, sq]
+
+/-- `E g(x) (∑_{S ∈ s} a_S ψ_S)(Z) = ∑_{S ∈ s} a_S C_g(S)`. -/
+lemma corr_combo [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (g : X → ℝ) (s : Finset (Finset ι))
+    (a : Finset ι → ℝ) :
+    𝔼 w : X × U, g w.1 * (∑ S ∈ s, a S * psiS M T S (signReads M T w)) =
+      ∑ S ∈ s, a S * coef M T g S := by
+  simp only [Finset.mul_sum]
+  rw [Finset.expect_sum_comm]
+  refine Finset.sum_congr rfl (fun S _ => ?_)
+  rw [coef, Finset.mul_expect]
+  exact Finset.expect_congr rfl (fun w _ => by ring)
+
+/-! #### Two ranges of supports -/
+
+/-- `V₊`: the terms of `V` with `b - |S| ≤ m`. -/
+def Vplus [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (g : X → ℝ) (m : ℕ) (z : ι → ℤˣ) : ℝ :=
+  ∑ S ∈ Finset.univ.filter (fun S : Finset ι => Fintype.card ι - S.card ≤ m),
+    coef M T g S * psiS M T S z
+
+/-- `V₋ = V - V₊`: the terms of `V` with `b - |S| > m`. -/
+def Vminus [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (g : X → ℝ) (m : ℕ) (z : ι → ℤˣ) : ℝ :=
+  ∑ S ∈ Finset.univ.filter (fun S : Finset ι => ¬ Fintype.card ι - S.card ≤ m),
+    coef M T g S * psiS M T S z
+
+lemma V_eq_add [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (g : X → ℝ) (m : ℕ) (z : ι → ℤˣ) :
+    V M T g z = Vplus M T g m z + Vminus M T g m z :=
+  (Finset.sum_filter_add_sum_filter_not _ _ _).symm
+
+/-- `‖V₋‖²_{2,ρ} = ∑_{b-|S|>m} C_g(S)²`, the quantity of (eq:bottom). -/
+theorem normRho_Vminus_sq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ)
+    (hβ : ∀ j, |beta M T j| < 1) (g : X → ℝ) (m : ℕ) :
+    normRho M T (Vminus M T g m) ^ 2 =
+      ∑ S ∈ Finset.univ.filter (fun S : Finset ι => ¬ Fintype.card ι - S.card ≤ m),
+        coef M T g S ^ 2 := by
+  rw [normRho, Real.sq_sqrt (Finset.sum_nonneg (fun z _ => mul_nonneg (rho_nonneg M T z)
+    (sq_nonneg _)))]
+  exact sum_rho_combo_sq M T hβ _ _
+
+lemma chi_sgnv_mul_self [Fintype ι] (S : Finset ι) (z : ι → ℤˣ) :
+    chi S (sgnv z) * chi S (sgnv z) = 1 := by
+  rw [chi, ← Finset.prod_mul_distrib]
+  exact Finset.prod_eq_one (fun j _ => sgn_mul_self (z j))
+
+lemma chi_univ_mul [Fintype ι] [DecidableEq ι] (S : Finset ι) (z : ι → ℤˣ) :
+    chi Finset.univ (sgnv z) * chi S (sgnv z) = chi Sᶜ (sgnv z) := by
+  have h : chi Finset.univ (sgnv z) = chi S (sgnv z) * chi Sᶜ (sgnv z) :=
+    (Finset.prod_mul_prod_compl S _).symm
+  rw [h, mul_right_comm, chi_sgnv_mul_self, one_mul]
+
+/-- **The bound on `V₊` for balanced tables.** If every read is balanced, then `ψ_j(z_j) = z_j`,
+`χ_{[b]} V₊` has degree at most `m`, and (eq:top) applied to it gives
+`‖V₊‖²_{2,ρ} ≤ η₀^{1/4} ‖V₊‖_{2,ρ}` whenever `η(g) ≤ η₀`, `m ≤ M`, `4M ≤ t` and `b ≤ 3t - 8M`. -/
+theorem vplus_bound [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) {t m Mdeg : ℕ} (hrank : RankPromise M t)
+    (hmM : m ≤ Mdeg) (hM : 4 * Mdeg ≤ t) (hb : Fintype.card ι + 8 * Mdeg ≤ 3 * t)
+    (T : ι → X → ℤˣ) (hbal : ∀ j, beta M T j = 0) (g : X → ℝ) {η₀ : ℝ}
+    (hη : eta g ≤ η₀) :
+    normRho M T (Vplus M T g m) ^ 2 ≤ η₀ ^ (1 / 4 : ℝ) * normRho M T (Vplus M T g m) := by
+  have hβ : ∀ j, |beta M T j| < 1 := fun j => by rw [hbal j]; norm_num
+  have hpsi : ∀ S z, psiS M T S z = chi S (sgnv z) := by
+    intro S z
+    refine Finset.prod_congr rfl (fun j _ => ?_)
+    simp [psi, alpha, hbal j, sgnv]
+  set s := Finset.univ.filter (fun S : Finset ι => Fintype.card ι - S.card ≤ m) with hs
+  set P : (ι → ℤˣ) → ℝ := fun z => chi Finset.univ (sgnv z) * Vplus M T g m z with hP
+  -- `χ_{[b]} V₊` has degree at most `m`
+  have hPdeg : IsDegLE P Mdeg := by
+    refine ⟨fun R => if R.card ≤ m then coef M T g Rᶜ else 0, ?_, fun z => ?_⟩
+    · intro R hR
+      have : ¬ R.card ≤ m := by omega
+      simp [this]
+    · let e : Finset ι ≃ Finset ι :=
+        { toFun := compl, invFun := compl, left_inv := compl_compl, right_inv := compl_compl }
+      calc P z = ∑ S ∈ s, coef M T g S * (chi Finset.univ (sgnv z) * chi S (sgnv z)) := by
+            simp only [hP, Vplus, hpsi, Finset.mul_sum]
+            exact Finset.sum_congr rfl (fun S _ => by ring)
+        _ = ∑ S, if Fintype.card ι - S.card ≤ m then coef M T g S * chi Sᶜ (sgnv z) else 0 := by
+            rw [hs, Finset.sum_filter]
+            simp only [chi_univ_mul]
+        _ = ∑ R, if R.card ≤ m then coef M T g Rᶜ * chi R (sgnv z) else 0 := by
+            refine Fintype.sum_equiv e _ _ (fun S => ?_)
+            simp only [e, Equiv.coe_fn_mk, Finset.card_compl, compl_compl]
+        _ = poly (fun R => if R.card ≤ m then coef M T g Rᶜ else 0) (sgnv z) := by
+            simp only [poly, ite_mul, zero_mul]
+  have htop := eq_top M hrank hM hb T g hη P hPdeg
+  -- the left side is `‖V₊‖²`
+  have hL : 𝔼 w : X × U, g w.1 * (∏ j, sgn (signReads M T w j)) * P (signReads M T w) =
+      normRho M T (Vplus M T g m) ^ 2 := by
+    have e : ∀ w : X × U, g w.1 * (∏ j, sgn (signReads M T w j)) * P (signReads M T w) =
+        g w.1 * Vplus M T g m (signReads M T w) := by
+      intro w
+      have h1 := chi_sgnv_mul_self Finset.univ (signReads M T w)
+      simp only [hP]
+      calc g w.1 * (∏ j, sgn (signReads M T w j)) *
+            (chi Finset.univ (sgnv (signReads M T w)) * Vplus M T g m (signReads M T w))
+          = g w.1 * (chi Finset.univ (sgnv (signReads M T w)) *
+              chi Finset.univ (sgnv (signReads M T w))) * Vplus M T g m (signReads M T w) := by
+            simp only [chi, sgnv]; ring
+        _ = _ := by rw [h1, mul_one]
+    simp only [e]
+    rw [show (fun w : X × U => g w.1 * Vplus M T g m (signReads M T w)) =
+      fun w => g w.1 * ∑ S ∈ s, coef M T g S * psiS M T S (signReads M T w) from rfl]
+    rw [corr_combo, normRho, Real.sq_sqrt (Finset.sum_nonneg (fun z _ =>
+      mul_nonneg (rho_nonneg M T z) (sq_nonneg _)))]
+    rw [show ∑ z, rho M T z * Vplus M T g m z ^ 2 =
+      ∑ z, rho M T z * (∑ S ∈ s, coef M T g S * psiS M T S z) ^ 2 from rfl]
+    rw [sum_rho_combo_sq M T hβ]
+    simp only [sq]
+  have hR : normRho M T P = normRho M T (Vplus M T g m) := by
+    unfold normRho
+    congr 1
+    refine Finset.sum_congr rfl (fun z _ => ?_)
+    have h1 := chi_sgnv_mul_self Finset.univ z
+    simp only [hP]
+    rw [mul_pow, sq (chi Finset.univ (sgnv z)), h1, one_mul]
+  rw [hL, hR] at htop
+  exact (le_abs_self _).trans htop
+
+/-- The bound on `V₊` with the constants of the note: `m = ⌊t/2048⌋`, `M = ⌊t/10⌋`,
+`b ≤ 2t + c√t` with `t ≥ 25c²`, and `η(g) ≤ 34/N`. -/
+theorem vplus_bound_params [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t : ℕ} (hrank : RankPromise M t) {c : ℝ}
+    (hc : 0 ≤ c) (ht : 25 * c ^ 2 ≤ t)
+    (hb : (Fintype.card ι : ℝ) ≤ 2 * t + c * Real.sqrt t) (T : ι → X → ℤˣ)
+    (hbal : ∀ j, beta M T j = 0) (g : X → ℝ) (hη : eta g ≤ 34 / Fintype.card X) :
+    normRho M T (Vplus M T g (t / 2048)) ^ 2 ≤
+      (34 / Fintype.card X : ℝ) ^ (1 / 4 : ℝ) * normRho M T (Vplus M T g (t / 2048)) := by
+  obtain ⟨h1, h2⟩ := params_ok hc ht hb
+  exact vplus_bound M hrank (by omega) h1 h2 T hbal g hη
+
 end Density
 
 end Leak.Square
