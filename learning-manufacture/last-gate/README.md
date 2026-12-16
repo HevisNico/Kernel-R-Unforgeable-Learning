@@ -38,6 +38,12 @@ Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slo
 uses coefficients of Boolean polynomials to reduce the number of pulse slots.
 The unrestricted lower bound remains open.
 
+[The NP-completeness of Andreev’s problem](../../papers/andreev/Andreev.pdf)
+gives a deterministic reduction from Circuit SAT to prime-field POLY with an
+explicit matrix. The number of admissible polynomials equals the number of
+satisfying inputs. The [proof guide and finite checks](../../papers/andreev/README.md)
+cover the construction with one control orbit per variable. This is a paper proof.
+
 [FischPoly and the last negation](research-notes/2026-12-15-fischpoly/README.md)
 proposes a nonuniform reduction to Andreev's polynomial problem and counts changes
 of the NOT vector on a chain of rejected inputs. The note includes finite checks

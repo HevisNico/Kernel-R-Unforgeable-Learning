@@ -1,0 +1,563 @@
+% Compile twice with XeLaTeX. Fonts: Noto Serif, Open Sans, Latin Modern Math.
+% This is a self-contained source. The bibliography is at the end.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=6mm,footskip=11.5mm]{geometry}
+\usepackage{amsmath,amsthm,fontspec,unicode-math}
+\usepackage{booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\setmainfont{Noto Serif}[Scale=.951]
+\setsansfont{Open Sans}[Scale=.96]
+\setmonofont{Latin Modern Mono}[Scale=.98]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{4A6274}
+\definecolor{linecol}{HTML}{A9C6C8}
+\definecolor{pale}{HTML}{EDF6F4}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={The NP-completeness of Andreev's problem},
+ pdfauthor={Nicolas Breuillaud},
+ pdfsubject={A parsimonious reduction over prime fields},
+ pdfkeywords={NP-completeness, Andreev, Reed-Solomon, list recovery, character sums}}
+\title{The NP-completeness of Andreev's problem}
+\author{Nicolas Breuillaud}
+\date{16 December 2026}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Nicolas Breuillaud}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}The NP-completeness of Andreev’s problem}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{17.2pt}{21pt}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12pt}{15pt}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2.6pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.46em}{\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.54em}{.54em}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.65em,topsep=2.2pt,itemsep=2.2pt,parsep=0pt}
+\clubpenalty=7000 \widowpenalty=7000
+\lefthyphenmin=3 \righthyphenmin=3 \hyphenpenalty=650
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\Fp}{\mathbb F_p}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\sharpP}{\#\mathsf{P}}
+\newcommand{\NAE}{\operatorname{NAE}}
+\newcommand{\Span}{\operatorname{span}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\lb}{\lambda_2}
+\newcommand{\ltx}{\lambda_3}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\lead}[1]{\textbf{\color{deep}#1.}\enspace}
+\newcommand{\newsec}[1]{\clearpage\section{#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\data}{\repo/blob/22e215f1c53abfe1a215d2ff6619fe67b5e5f773/learning-manufacture/last-gate/research-notes/2026-12-15-fischpoly}
+\newcommand{\articletext}{\fontsize{11pt}{15.0pt}\selectfont
+  \setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+  \setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+  \setlength{\abovedisplayshortskip}{2pt}
+  \setlength{\belowdisplayshortskip}{3pt}}
+\begin{document}
+\color{ink}\articletext
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Preprint\enspace / \enspace 16 December 2026}
+{\sffamily\bfseries\fontsize{20.5pt}{25pt}\selectfont The NP-completeness of Andreev’s problem\par}
+{\sffamily\fontsize{15pt}{19pt}\selectfont\color{deep}A parsimonious reduction over prime fields\par}
+\vspace{2pt}
+{\sffamily\large Nicolas Breuillaud\par}
+\vspace{6pt}
+\begingroup\setlength{\fboxsep}{10pt}
+\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}
+\fontsize{11pt}{14.8pt}\selectfont\color{ink}
+\lead{Abstract}Given \(S\subseteq\F_q^2\) and an integer \(d\), does \(S\) contain the entire graph of a polynomial of degree at most \(d\)? We prove NP-completeness even over prime fields with exactly \((p+3)/4\) allowed values at each argument. The reduction preserves solution counts, giving \(\sharpP\)-completeness. It deterministically encodes an assignment by a factorization \(UV=P\), recovered from two polynomial squares. Cubic characters encode clauses on a cyclic group of order \(D=3^h\). Quadratic characters enforce agreement within each variable block. One orbit of control points per variable suffices, giving a quadratic degree bound in the size of the source circuit. With unrestricted list sizes, we also obtain hardness at every fixed rational rate strictly between zero and one.
+\end{minipage}}\par\endgroup
+
+\section{The decision and counting problems}\label{sec:begin}
+Let \(q\) be a prime power. At \(x\in\F_q\) a Boolean matrix \(Y\) gives the list
+\(A_x=\{y\in\F_q:Y(x,y)=1\}\). For \(1\le t\le q\), put
+\[
+  \mathcal W(q,t,Y)=\{f\in\F_q[X]:\deg f<t,\quad f(x)\in A_x\ \text{for every }x\in\F_q\}.
+\]
+We take \(\deg 0=-\infty\). Andreev’s problem asks whether \(\mathcal W\) is nonempty. The degree bound in the formulation of Potukuchi \cite[§1]{Pot} is \(d=t-1\). The input includes the full \(q^2\)-bit matrix. A bound \(d\ge q-1\) can be capped at \(q-1\) for decision by interpolation. We count coefficient vectors in the stated range \(t\le q\), where evaluation is injective.
+
+\begin{theorem}[Equal list sizes]\label{th:main}
+Andreev’s problem is \(\NP\)-complete for primes \(p\equiv1\pmod{12}\) with every list of size \((p+3)/4\). Counting the polynomials is \(\sharpP\)-complete under parsimonious reductions. From a fan-in-two Boolean circuit \(C\) of size \(n\), including its inputs, a deterministic algorithm constructs such an instance in polynomial time with
+\[
+ p=n^{O(1)},\qquad t=O(n^2),\qquad
+ \abs{\mathcal W(p,t,Y)}=\#\{a:C(a)=1\}.
+\]
+\end{theorem}
+
+\begin{theorem}[Fixed rate]\label{th:fixed}
+For every fixed rational \(0<\rho<1\), the same decision and counting completeness results hold over prime fields with \(t=\lfloor\rho p\rfloor\) and unrestricted list sizes.
+\end{theorem}
+
+The restrictions in the two theorems are separate. The second construction uses singleton lists. In both cases the code is evaluated at every field element, including zero. Theorem~\ref{th:main} also gives NP-completeness for general finite fields with the usual explicit representation. Prime fields are a subclass, and polynomial evaluation over a supplied field takes polynomial time.
+
+To see how sparse the solutions can be, choose lists independently and uniformly at the size in Theorem~\ref{th:main}. The expected number of admissible polynomials is
+\[
+   p^t\left(\frac{p+3}{4p}\right)^p .
+\]
+In Theorem~\ref{th:main} our parameters satisfy \(t<\sqrt p/8\), so this expectation decays exponentially in \(p\). The reduction correlates the lists to preserve precisely the circuit’s solutions.
+
+\clearpage
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Nicolas Breuillaud}
+\section{Where the difficulty lies}\label{sec:history}
+Andreev’s work on monotone circuits \cite{And} motivated the problem. Johnson’s retrospective \cite[Table I and §3]{J05} identifies it as an open problem from his seventeenth column \cite{J86}. Potukuchi \cite{Pot} states the NP-hardness question for the graph-containment formulation of Section~\ref{sec:begin} and proves a lower bound against \(\mathsf{AC}^0[\oplus]\) circuits. Our result addresses that decision question.
+
+\subsection{The size of the field matters}
+The univariate \emph{PolyAgree} reduction of Goldreich, Rubinfeld and Sudan \cite[§6.1]{GRS} already has the form of a list problem. At \(d+1\) abscissae there are two choices each, and at one more abscissa there is a prescribed value. Its threshold \(d+2\) asks for agreement at every represented abscissa. The finite-field argument takes a prime larger than the total magnitude of the integers used in a Subset Sum instance, to avoid wraparound. That prime can be exponentially large in the input length. Giving all other abscissae unrestricted lists and writing the full matrix can therefore take exponential time.
+
+There is a useful reason to look beyond that construction. On \(d+2\) distinct abscissae, values of a polynomial of degree at most \(d\) satisfy just one linear constraint, say \(\sum_i\alpha_i y_i=0\). Over \(\Fp\) one can start with \(S_0=\{0\}\) and compute the reachable partial sums \(S_i=S_{i-1}+\alpha_i A_i\). Each \(S_i\) has at most \(p\) elements. This algorithm takes polynomial time in the size of a full matrix. The reduction below instead imposes many simultaneous constraints over a polynomial-size field.
+
+\subsection{Related coding and optimization problems}
+In coding terms the question is whether a full-length Reed--Solomon code meets the Cartesian product \(\prod_x A_x\). List recovery may require enumerating all such codewords. Large output lists \cite{GR} can rule out efficient enumeration without settling the complexity of emptiness. Noisy polynomial interpolation \cite{BN} studies recovery from lists generated around a hidden polynomial. Hardness results for Reed--Solomon decoding \cite{GV,GGG,WZ} concern a distance threshold about a received word, with the evaluation set and field playing a different role.
+
+Optimal polynomial intersection asks to maximize the number of satisfied lists \cite{DQI,SW1}. Our question is whether the optimum is exactly \(p\). Quantum algorithms for variants of this problem \cite{RS} and query lower bounds with membership oracles \cite{SW2} address different guarantees. Hardness for general max-LINSAT \cite{KSE} allows arbitrary linear forms. Here the forms are precisely the Vandermonde rows \((1,x,\ldots,x^{t-1})\) for \(x\in\Fp\). We obtain no constant gap for approximation.
+
+\subsection{Strategy}
+Two square conditions convert one polynomial into a choice of divisors. We program ternary tests by varying multiplicities modulo three while keeping them odd. This preserves the binary tests used to force agreement. The cyclic symmetry has two uses. In characteristic three a single nonzero character value makes a convolution invertible. In characteristic two a carefully chosen orbit supplies \(D-1\) independent equations. This last step reduces the auxiliary degree from \(vD^2\) in the earlier construction \cite{KR} to \(2vD\).
+
+
+\newsec{From circuits to signed triples}\label{sec:compilation}
+A literal is a bit or its complement. A triple passes the not-all-equal predicate \(\NAE\) if its three literal values are not all the same. We allow repeated variables. Complementing every variable preserves every triple. We exploit this symmetry to account for the two possible orders of a factorization.
+
+\subsection{One complementary pair per satisfying input}
+Introduce a reference variable \(r\) and orient a complementary pair by \(r=0\). Use \(r,\neg r\) for the constants zero and one. Encode negations by signs. For an OR gate with input literals \(a,b\) and output wire \(z\), impose
+\begin{equation}\label{eq:gate}
+ \NAE(a,b,\neg z),\qquad \NAE(\neg a,z,r),\qquad \NAE(\neg b,z,r).
+\end{equation}
+With \(r=0\), the last two triples force \(z=1\) if either input is one. If both are zero, the first forces \(z=0\). Conversely the correct output satisfies all three constraints. De Morgan’s law implements AND using an OR and signed wires. Add \(\NAE(r,r,\mathrm{out})\) and retain every input variable, including unused ones. Each satisfying input extends uniquely in the orientation \(r=0\). Thus a circuit of size \(n\) gives \(v=O(n)\) variables and \(m=O(n)\) triples with exactly \(2\#\{a:C(a)=1\}\) solutions.
+
+Number the triples from \(0\) to \(m-1\). Let \(c_{ji}\in\F_3\) count positive occurrences of variable \(i\) in triple \(j\) minus negative occurrences. For \(b\in\bits^v\),
+\begin{equation}\label{eq:tri}
+  \NAE_j(b)\quad\Longleftrightarrow\quad
+  \sum_{i=1}^{v}c_{ji}(2b_i-1)\ne0 \quad\text{in }\F_3.
+\end{equation}
+Before collecting occurrences the three summands are signs. Their sum is a multiple of three precisely when the three signs agree.
+
+\begin{proposition}[Reduction of triples]\label{prop:reduction}
+Take \(v\ge1\), \(D=3^h\ge\max\{3,m\}\) and put \(T=14vD+1\). Let \(p\) be prime and \(t\) an integer with
+\begin{equation}\label{eq:parameters}
+ 4D\mid p-1,\qquad \sqrt p>48vD^2,\qquad T\le t<\sqrt p/8 .
+\end{equation}
+In time polynomial in \(p\) we can construct lists of size \((p+3)/4\) whose degree-\(<t\) witnesses are in bijection with complementary pairs of solutions of the triples.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} from Proposition~\ref{prop:reduction}]
+Choose the least such power \(D\) and set \(t=T\). The interval in \eqref{eq:parameters} contains \(T\) since \(8T=112vD+8<48vD^2\). Search for a prime \(p>(48vD^2)^2\) congruent to \(1\bmod 4D\). Linnik’s theorem \cite[§1]{Lin} for the progression \(1\bmod M\), \(M=(48vD^2)^2\), gives a prime at most \(O(M^L)\) for an absolute \(L\). This prime exceeds \(M\), and \(4D\mid M\). Trial division, exhaustive field searches and writing \(p^2\) bits all have polynomial cost in \(n\). The two bijections give the required count.
+
+A verifier guesses exactly \(t\) canonical field elements, evaluates by Horner’s rule and checks every list. Invalid encodings are rejected. Each guessed coefficient uses \(\lceil\log_2 p\rceil\) bits with out-of-range values rejected. This proves membership in \(\NP\) and \(\sharpP\). Conversely, any polynomial-time witness predicate can be compiled with the instance fixed into a polynomial-size circuit on its witness bits, preserving the count \cite{Val}. Thus circuit satisfiability suffices for both hardness claims.
+\end{proof}
+
+\newsec{Recovering a factorization from row tests}\label{sec:local}
+Let \(P\in\Fp[X]\) have \(P(0)=1\) and \(2\deg P<t\). We construct the factors of \(P\) in Sections~\ref{sec:trits} and~\ref{sec:aux}. For each \(x\) put \(c=P(x)\). Our initial list always requires
+\begin{equation}\label{eq:two}
+                    y\ \text{and}\ y+c\ \text{to be squares in }\Fp .
+\end{equation}
+Squares include zero. At \(x=0\) we also require \(y=0\). We call this the anchor. Section~\ref{sec:fill} proves that even after enlarging lists, a witness \(f\) has both \(f\) and \(f+P\) square in \(\Fp[X]\).
+
+\begin{lemma}[Normalized pairs]\label{lem:pair}
+Polynomials \(f\) with \(f(0)=0\), \(f\) and \(f+P\) squares, and \(\deg f<t\), correspond bijectively to unordered factorizations
+\[
+        UV=P,\qquad U(0)=V(0)=1,\qquad f=(U-V)^2/4 .
+\]
+\end{lemma}
+\begin{proof}
+Write \(f=A^2\), \(f+P=C^2\). Then \(A(0)=0\) and \(C(0)=\pm1\). Choose \(C(0)=1\), and put \(U=C+A,\ V=C-A\). The sign of \(A\) only exchanges \(U,V\). These exhaust the choices because square roots in the integral domain \(\Fp[X]\) differ by at most sign. Conversely every such factorization gives \(f+P=(U+V)^2/4\) and \(\deg f\le 2\deg P<t\).
+\end{proof}
+
+\subsection{What can be tested using only a symbol?}
+Fix a generator \(g\) of \(\Fp^\times\). For \(r=2,3\) let \(\lambda_r(g^a)=a\bmod r\). We call these the bit and trit of a nonzero element. They are additive on products. Both maps are undefined at zero. Trying generators and tabulating their powers costs polynomial time in \(p\).
+
+For \(c\ne0\), enumerate \(u\in\Fp^\times\), put \(w=c/u\), and list \(y=(u-w)^2/4\). This gives exactly the symbols satisfying \eqref{eq:two}, by taking square roots of \(y+c\) and \(y\). Moreover
+\[
+       u^2+w^2=4y+2c,\qquad u^2w^2=c^2 .
+\]
+So \(y,c\) determine \(\{u^2,w^2\}\). The only ambiguity with \(uw=c\) is exchange and simultaneous sign change. The extra tests in the table are therefore well defined.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}p{.17\linewidth}p{.30\linewidth}p{.45\linewidth}@{}}
+\toprule
+\textbf{Row} & \textbf{Extra requirement} & \textbf{Effect on the factorization}\\
+\midrule
+Control, \(c\ne0\) & \(\lb(u)=\lb(w)=0\) & Both factors evaluate to squares.\\
+Clause, \(c\ne0\) & \(\ltx(u/w)\ne0\) & The ratio is a noncube.\\
+Root, \(c=0\) & \(4y\) a nonzero fourth power & One factor vanishes. The other is a nonzero square.\\
+\bottomrule
+\end{tabular}
+\end{center}
+For controls, \(-1\) is a square because \(4\mid p-1\). For clauses, exchanging the factors negates the trit. At a root, \(4y=(U(x)-V(x))^2\) and \(U(x)V(x)=0\). The nonzero condition excludes any split of a repeated linear factor between the two sides. The fourth-power condition is equivalent to squareness of the surviving value, again because \(-1\) is a square. This keeps the root list small, at the cost of one binary equation per root orbit.
+
+\subsection{Why repeated factors matter}
+For example, if \((1-X/a)^5\) occurs in \(P\), splitting it with exponents two and three makes \(f(a)=0\), which passes both square tests. The nonzero root condition eliminates this split. If all five copies lie on one side, the root test observes only the value of the opposite side. The auxiliary factors let us satisfy these equations without altering the clauses.
+
+\newsec{Programming the clauses}\label{sec:trits}
+We use Weil’s bound \cite{LN,Weil} to prove that our exhaustive searches succeed. If \(\psi\) is a multiplicative character of order \(r>1\), extended by \(\psi(0)=0\), and \(F\in\Fp[X]\) has \(s\) distinct geometric roots with some multiplicity not divisible by \(r\), then
+\begin{equation}\label{eq:weil}
+       \left|\sum_{x\in\Fp}\psi(F(x))\right|\le (s-1)\sqrt p .
+\end{equation}
+The leading scalar has character of absolute value one. The root count is taken in a splitting field as in \cite[Theorem 5.41]{LN}.
+
+\begin{lemma}[Character constraints]\label{lem:fourier}
+Prescribe \(a\) binary and \(b\) ternary linear tests of character values, excluding \(e\) field points including all zeros at which a value is undefined. Suppose every Fourier mode with nonzero index gives a character sum satisfying \eqref{eq:weil} with at most \(s\) roots. The number of solutions is at least
+\[
+             \frac{p}{2^a3^b}-(s-1)\sqrt p-e .
+\]
+\end{lemma}
+\begin{proof}
+For a test \(H(x)=z\) modulo \(r\), expand its indicator as \(r^{-1}\sum_{k=0}^{r-1}\exp(2\pi\mathrm i k(H(x)-z)/r)\). In the product the zero mode contributes \((p-e)/(2^a3^b)\). Each other sum before division has absolute value at most \((s-1)\sqrt p+e\) by restoring and then removing the excluded points. Summing the errors gives the claim.
+\end{proof}
+
+In all three searches \(2^a3^b\le6D\), \(s\le3vD\) and \(e\le3vD\). Thus a common lower bound, using \eqref{eq:parameters}, is
+\begin{equation}\label{eq:slack}
+       \frac p{6D}-3vD\sqrt p-3vD>5vD\sqrt p-3vD>2vD .
+\end{equation}
+
+\subsection{A cyclic convolution in characteristic three}
+Let \(\zeta=g^{(p-1)/D}\), \(\mu=\langle\zeta\rangle\). Use \(\zeta^j\) for clause \(j\), with unused positions in \(\mu\) left ordinary. Choose \(v\) distinct cosets \(a_i\mu\) outside \(\mu\) such that \(\ltx(1-a_i^{-D})\ne0\). In the variable \(z=a^{-1}\), even the test \(\ltx(1-z^D)=1\) has more than \(2vD\) solutions by Lemma~\ref{lem:fourier} and \eqref{eq:slack}. The \(D\) roots are simple, the nonzero modes use exponents one and two, and we exclude \(\{0\}\cup\mu\). Each used coset costs just \(D\) candidates.
+
+Write \(R_{i\ell}(X)=1-X/(a_i\zeta^\ell)\) for \(0\le\ell<D\). Pad \(c_{ji}\) by zeros for \(m\le j<D\). For each \(i\) solve over \(\F_3\) for \(e_{i\ell}\) modulo three,
+\begin{equation}\label{eq:conv}
+    \sum_{\ell=0}^{D-1} e_{i\ell}\ltx(1-\zeta^{j-\ell}/a_i)=c_{ji}
+                     \qquad(0\le j<D).
+\end{equation}
+The matrix is cyclic convolution by the coefficients of \(H_i(Z)=\sum_j\ltx(1-\zeta^j/a_i)Z^j\), with \(0\le j<D\). In \(\F_3[Z]/(Z^D-1)=\F_3[Z]/((Z-1)^D)\) this multiplier is a unit since
+\[
+  H_i(1)=\ltx\!\left(\prod_{j=0}^{D-1}(1-\zeta^j/a_i)\right)=\ltx(1-a_i^{-D})\ne0 .
+\]
+Lift residues \(0,1,2\) to \(3,1,5\), respectively. These positive odd multiplicities implement \eqref{eq:conv} while leaving every quadratic character unchanged off the roots.
+
+
+\newsec{Auxiliary factors and control equations}\label{sec:aux}
+We need the \(D\) factors belonging to a variable to choose the same side of \(UV=P\). We also need the surviving factor at each root to be a square. We introduce \(2v\) binary choices to absorb the latter conditions and the equations that remain after taking differences on control orbits.
+
+\subsection{Factors that are invisible to the clauses}
+Choose distinct parameters \(u_1,\ldots,u_{2v}\) with
+\begin{equation}\label{eq:aux}
+      Q_s(X)=1-u_s X^D,\qquad \ltx(u_s)=1,\qquad \ltx(1-u_s)=0 .
+\end{equation}
+The value of \(Q_s\) is constant on every multiplicative \(\mu\)-orbit. On \(\mu\) itself it is a nonzero cube. Each \(Q_s\) is irreducible. Indeed, if \(\alpha^D=1/u_s\), then
+\[
+             \alpha^p=\alpha\,u_s^{-(p-1)/D}.
+\]
+The multiplier lies in \(\Fp\) and has order \(D\), since the exponent of \(u_s\) to base \(g\) is prime to three and \(D\) is a power of three. Successive Frobenius powers give \(D\) distinct conjugates of \(\alpha\), proving irreducibility. In particular these factors have no field roots.
+
+Define \(B(x)=(\lb(Q_s(x)))_{s=1}^{2v}\in\F_2^{2v}\). We choose the parameters so the \(v\) rows \(B(a_i)\) are independent. If the columns chosen so far fail to span \(\F_2^v\), take a nonzero binary vector \(w\) orthogonal to them. Require the next column to satisfy
+\begin{equation}\label{eq:column}
+                   \sum_i w_i\lb(1-a_i^D u)=1 .
+\end{equation}
+This increases the column rank. Once the rank is \(v\), take any remaining distinct parameters satisfying \eqref{eq:aux}.
+
+To justify the search, combine the two trit tests and \eqref{eq:column} using a character of order six. The factors \(u,1-u,1-a_i^D u\) have distinct roots by the coset choices. A nontrivial mode has exponent \(2\) or \(4\) at a trit factor, or exponent \(3\) at a bit factor since \(w\ne0\). Indeed, for \(\psi(g)=\exp(2\pi\mathrm i/6)\) the trit and bit characters are \(\psi^2\) and \(\psi^3\). No such product is a sixth power up to a scalar. Exclude all \(v+2\) roots. Lemma~\ref{lem:fourier} and \eqref{eq:slack} give more than \(2vD\) candidates, enough for all \(2v\) choices even if an extra test is imposed throughout.
+
+\subsection{The required ranks}
+For \(x\) outside the linear roots put
+\[
+ L(x)=(\lb(R_{i\ell}(x)))_{i,\ell}\in\F_2^{vD},\qquad
+ \Delta(x)=L(x)+L(\zeta x),\qquad
+ E=\{z\in\F_2^{vD}:\textstyle\sum_\ell z_{i\ell}=0\ \forall i\}.
+\]
+Multiplication by \(\zeta\) rotates each block, so \(\Delta(x)\in E\). We seek \(v\) pairwise disjoint orbits \(x_k\mu\) avoiding the anchor, \(\mu\), and the root orbits, with the following three properties.
+\begin{align}
+  &\Span_{\F_2}\{\Delta(\zeta^j x_k):0\le j<D,\ 1\le k\le v\}=E, \label{eq:rankD}\\
+  & B(a_1),\ldots,B(a_v),B(x_1),\ldots,B(x_v)\ \text{form a basis of }\F_2^{2v},\label{eq:rankB}\\
+  &\one\cdot L(x_k)+\one\cdot B(x_k)=0 \qquad(1\le k\le v).\label{eq:parity}
+\end{align}
+Here \(\one\) has all entries one in the indicated dimension. The parity condition holds on a whole orbit as soon as it holds at its representative.
+
+\newsec{One control orbit per variable}\label{sec:orbit}
+\begin{lemma}[Simultaneous rank growth]\label{lem:rank}
+There is a deterministic search for representatives satisfying \eqref{eq:rankD}--\eqref{eq:parity}. Each selected orbit increases the binary rank of the differences by exactly \(D-1\).
+\end{lemma}
+
+\begin{proof}
+\lead{The rotation module}Write \(\tau\) for the rotation \(L(\zeta x)=\tau L(x)\). Identify each block with \(A=\F_2[Z]/(Z^D-1)\) by its coefficients, so \(\tau\) acts by multiplication by \(Z\). Then \(\Delta(x)=(1+\tau)L(x)\). The kernel of \(1+\tau\) consists of the block-constant vectors. Its image is contained in \(E\) and has dimension \(v(D-1)\), hence equals \(E\).
+
+The cyclotomic factorization and the Chinese remainder theorem give
+\begin{equation}\label{eq:crt}
+ A\simeq\F_2\times\prod_{\nu=1}^h K_\nu,\qquad
+ K_\nu=\F_2[Z]/(\Phi_{3^\nu}(Z)),\qquad E\simeq\prod_{\nu=1}^h K_\nu^{\,v}.
+\end{equation}
+Indeed, \(Z^D-1\) is squarefree in characteristic two. Its first component is evaluation at one, the sum of the coefficients. To see that \(K_\nu\) is a field, note that \(4-1=3\) and cubing an integer \(1+3^k a\) with \(3\nmid a,\ k\ge1\) increases the 3-adic valuation of its difference from one by exactly one. Thus \(4\) has order \(3^{\nu-1}\) modulo \(3^\nu\), and \(2\) has even order \(2\cdot3^{\nu-1}\). Frobenius squaring is transitive on the primitive \(3^\nu\)-th roots. This proves irreducibility and gives \([K_\nu:\F_2]=2\cdot3^{\nu-1}\).
+
+The binary span of all rotations of any chosen vectors is precisely their \(A\)-span. In \eqref{eq:crt} its component spans can be taken independently because scalar coefficients can be prescribed separately by the Chinese remainder theorem. Consequently a gain of one in every component rank gives \(\sum_\nu [K_\nu:\F_2]=D-1\) new binary dimensions. This is maximal since all \(D\) differences around an orbit sum to zero.
+
+\lead{Simultaneous choices}Suppose \(j<v\) orbits have been chosen. In each \(K_\nu^v\) the previous vectors span a \(j\)-dimensional \(K_\nu\)-space. Choose a nonzero \(\F_2\)-linear functional killing that space and require value one on the projection of \(\Delta(x)\). Require also value one for a nonzero binary functional on \(B(x)\) killing the \(v+j\) previous root and control rows. Finally impose \eqref{eq:parity} at \(x\).
+
+These \(h+2\) linear forms on the formal pair \((L,B)\) are independent. The first \(h\) pull back through a surjection onto the product in \eqref{eq:crt}. They vanish on a vector constant in each block. Setting one block to all ones and everything else to zero separates parity since \(D\) is odd. The remaining nonzero form uses \(B\) alone.
+
+\lead{Realizing the tests}Every nontrivial mode uses a nonempty product of distinct factors \(R_{i\ell}\) and \(Q_s\). They are separable and pairwise coprime. The product has at most \(3vD\) geometric roots and is a nonsquare. Exclude \(1+D+vD\) points. Since \(2^{h+2}\le4D\), \eqref{eq:slack} applies. A new \(B\) row excludes old orbits. Scanning \(x\) and testing parity and both rank gains by binary elimination suffices, as a gain of \(D-1\) forces growth in every component. Induction completes the proof.
+\end{proof}
+
+\subsection{The number of orbits}
+Since \(\dim E=v(D-1)\) and each orbit supplies at most \(D-1\) independent differences, at least \(v\) orbits are needed to span \(E\). For \(D=9\), the two fields in \eqref{eq:crt} have binary degrees two and six. Each selected orbit adds eight independent differences and costs one auxiliary row.
+
+\newsec{The witness bijection}\label{sec:bijection}
+Set
+\begin{equation}\label{eq:P}
+ P=\prod_{i=1}^{v}\prod_{\ell=0}^{D-1}R_{i\ell}^{\,e_{i\ell}}\prod_{s=1}^{2v}Q_s,\qquad
+ P(0)=1,\quad \deg P\le5vD+2vD=7vD .
+\end{equation}
+In particular \(2\deg P<T\). Impose \eqref{eq:two} everywhere, the anchor at zero, the root test at every \(a_i\zeta^\ell\), the control test at every point of each \(x_k\mu\), and the clause test at \(\zeta^j\) for \(0\le j<m\). These four types of special rows are disjoint.
+
+\begin{lemma}\label{lem:bijection}
+Among normalized pairs \(UV=P\), the ordered pairs passing the special rows correspond bijectively to the satisfying bit vectors. Exchange of the factors corresponds to complementation.
+\end{lemma}
+
+\begin{proof}
+\lead{Agreement within each block}By the root test each entire linear power goes to one side. Write \(z_{i\ell}=1\) when it goes to \(U\), and zero otherwise. Write \(s\in\F_2^{2v}\) for the analogous choices of the irreducible auxiliary factors. The constant-term normalization leaves no scalar choices. At every control point \(x\), squareness of \(U(x)\) gives
+\begin{equation}\label{eq:binary}
+                     L(x)\cdot z+B(x)\cdot s=0,
+\end{equation}
+because every \(e_{i\ell}\) is odd. Adding the equation at \(\zeta x\) cancels \(B\). By \eqref{eq:rankD} this forces \(z\in E^\perp\). Hence \(z_{i\ell}=b_i\) is constant on block \(i\).
+
+\lead{Clauses}At \(\zeta^j\) all auxiliary trits vanish by \eqref{eq:aux}. Equations \eqref{eq:conv} and \eqref{eq:tri} give
+\[
+     \ltx\!\left(\frac{U(\zeta^j)}{V(\zeta^j)}\right)
+       =\sum_i(2b_i-1)c_{ji}.
+\]
+The required nonzero trits enforce exactly the given triples.
+
+\lead{The unique completion}Fix a satisfying \(b\). For block-constant \(z\), one equation \eqref{eq:binary} per representative suffices, since both terms are constant on the orbit. By \eqref{eq:parity}, \(\lb(P(x))=0\) there. Thus if \(U(x)\) is a square then \(V(x)\) is also a square.
+
+At a root in block \(i\), the nonvanishing side is \(U\) if \(b_i=0\) and \(V\) if \(b_i=1\). Its choices from other blocks are \(b_j+b_i\) in \(\F_2\), and its auxiliary choices are \(s+b_i\one\). Since \(\prod_\ell R_{j\ell}(X)=1-(X/a_j)^D\) and all multiplicities are odd, the square condition throughout the root orbit is the single equation
+\begin{equation}\label{eq:root}
+ B(a_i)\cdot s=b_i\, B(a_i)\cdot\one+
+          \sum_{j\ne i}(b_j+b_i)\lb\!\left(1-(a_i/a_j)^D\right).
+\end{equation}
+All arguments here are nonzero. The \(v\) root equations and \(v\) control equations form an invertible system by \eqref{eq:rankB}. Its unique solution works on every special row. Exchanging \(U,V\) flips all choices and preserves the tests. Lemma~\ref{lem:pair} identifies precisely these two orders.
+\end{proof}
+
+
+\subsection{Recovering an assignment efficiently}
+The bijection also admits a polynomial-time inverse on the instances constructed here. Given a witness, recover \(C\) from \(C^2=f+P\) and \(C(0)=1\) by comparing coefficients successively. At each positive degree the next unknown coefficient has multiplier \(2\). For \(f\ne0\), factor off its even power of \(X\) and find either square root of the remaining constant term by scanning \(\Fp\). The same recurrence recovers \(A\). The case \(f=0\) gives \(A=0\). Evaluate \(U=C+A\) at each \(a_i\) to read which blocks it contains. If needed, complement the bits to make the reference zero.
+
+\newsec{Equalizing the list sizes}\label{sec:fill}
+The initial lists consist of the symbols passing the row tests of Section~\ref{sec:bijection}. We enlarge them using symbols that fail at least one of the two square tests. A character bound will rule out the use of any of these symbols by a low-degree polynomial.
+
+\subsection{How many symbols are missing?}
+Put \(k=(p+3)/4\) and let \(\chi\) denote the quadratic character, with \(\chi(0)=0\). For \(c\ne0\), the number of symbols passing \eqref{eq:two} is
+\begin{equation}\label{eq:N}
+ N(c)=\frac{p+1+\chi(c)+\chi(-c)}4
+    =\begin{cases}
+           k&\text{if }\chi(c)=1,\\
+           k-1&\text{if }\chi(c)=-1 .
+      \end{cases}
+\end{equation}
+Indeed, use the square indicator \((1+\chi(y)+[y=0])/2\) and its translate. The mixed sum \(\sum_y\chi(y)\chi(y+c)=-1\) follows by the bijection \(y\mapsto y/(y+c)\) from \(\Fp\setminus\{-c\}\) to \(\Fp\setminus\{1\}\). Also \(\chi(-1)=1\).
+
+At a root the fourth-power test retains \((p-1)/4=k-1\) symbols. The other special lists are subsets of the simultaneous squares counted in \eqref{eq:N}. Fill each special list to \(k\) using symbols that fail at least one square test. There are at least \((p-1)/2\) such symbols even at a root.
+
+Ordinary rows have \(P(x)\ne0\). Each deficient one needs a single extra symbol. In increasing order of these rows, alternate between a symbol failing only the first test and one failing only the second. Both types exist since each individual test accepts \((p+1)/2>N(c)\) symbols. All choices may use the least eligible field representative.
+
+\subsection{Why every added symbol is unusable}
+Since \(P\) has a root of odd multiplicity, \eqref{eq:weil} bounds the number of deficient ordinary rows by
+\[
+  \frac{p+(\deg P-1)\sqrt p}{2}<\frac{17p}{32},
+\]
+using \(\deg P<t/2\) and \(\sqrt p>8t\). There are \(1+2vD+m\le4vD<t/3\) special rows. For either test, the number of rows where failure is possible is at most
+\[
+       4vD+\left\lceil17p/64\right\rceil<p/3 .
+\]
+For the last inequality, \(4vD+1\le t\) and \(p>64t^2\) suffice.
+
+Let \(f\) meet the enlarged lists with \(\deg f<t\). For \(G=f\) or \(G=f+P\), either \(G=0\) or it has at most \(t-1\) zeros. In the latter case
+\begin{equation}\label{eq:force}
+   \sum_{x\in\Fp}\chi(G(x))\ge p-2p/3-(t-1)>(t-2)\sqrt p .
+\end{equation}
+Indeed \(t\sqrt p<p/8\) and \(t<p/64\). By \eqref{eq:weil}, every root of a nonconstant \(G\) has even multiplicity. Unique factorization gives \(G=aH^2\) over \(\Fp\), and positivity supplies a nonzero square value, forcing \(a\) to be a square. Positivity also handles nonzero constants.
+
+\begin{proof}[Conclusion of Proposition~\ref{prop:reduction}]
+Both polynomials are squares, so none of the added symbols can occur. The anchor and both square conditions now give Lemma~\ref{lem:pair}. Lemma~\ref{lem:bijection} identifies the exact solutions and its converse preserves all of them. The searches, rank tests and list construction take polynomial time in \(p\).
+\end{proof}
+
+\newsec{Fixed rates and degree dependence}\label{sec:corollaries}
+\subsection{Preserving enough square tests}
+\begin{proof}[Proof of Theorem~\ref{th:fixed}]
+Fix a power \(q_0\) of three with \(1/q_0\le 1-\rho\). In the construction of Section~\ref{sec:compilation}, increase \(D\) if necessary so that \(D\ge q_0\). Set \(t'=\lfloor\rho p\rfloor\) and ensure \(t'\ge T\). For Linnik’s theorem, round the larger of \((48vD^2)^2\) and \(T/\rho\) up to a multiple of \(4D\). This modulus is polynomial in the circuit size for fixed \(\rho\). Since \(q_0\mid D\), the nonzero \(q_0\)-th powers form a subgroup of index \(q_0\).
+
+Use the original lists \(A_x\) of Section~\ref{sec:bijection} before enlarging them. Reserve all special rows and all \(q_0\)-th powers, including zero. The number reserved is at most
+\[
+            4vD+1+(p-1)/q_0 \le T+p-t' .
+\]
+Choose a set \(Z_0\) of \(t'-T\) unreserved points and write \(J(X)=\prod_{a\in Z_0}(X-a)\). Put
+\[
+            A'_x=\begin{cases}
+                 \{0\} & x\in Z_0,\\
+                 J(x)A_x & x\notin Z_0 .
+                 \end{cases}
+\]
+Every witness for the new lists is uniquely \(Jf\) with \(\deg f<T\). In all reserved rows \(f\) must meet the original lists. Consequently \(G(X^{q_0})\) takes square values on all of \(\Fp\) for \(G=f\) and \(G=f+P\). The degrees are at most \(q_0(T-1)\le14vD^2<\sqrt p/3\). A nonzero polynomial of such a degree \(e\) has character sum at least \(p-e>(e-1)\sqrt p\) if it is square-valued everywhere. The argument of \eqref{eq:force} therefore makes both compositions polynomial squares.
+
+If \(G(X^{q_0})\) is a square then \(G\) is a square. Each nonzero root has separable preimages of unchanged multiplicity since \(p\nmid q_0\), the multiplicity at zero is multiplied by odd \(q_0\), and the leading coefficient is unchanged. The zero polynomial is immediate. The anchor and all special rows survive. Lemmas~\ref{lem:pair} and~\ref{lem:bijection} apply, and conversely every intended witness gives \(Jf\). The correspondence is one-to-one.
+\end{proof}
+
+\subsection{Two consequences for equal lists}
+\begin{corollary}\label{cor:degree}
+Theorem~\ref{th:main} still gives both completeness statements when the dimension is determined by the field via \(t=\lfloor\sqrt p/8\rfloor\). For the problem with supplied \(t\), a deterministic algorithm in time \(2^{o(\sqrt t)}p^{O(1)}\) would refute the Exponential Time Hypothesis.
+\end{corollary}
+\begin{proof}
+For the first assertion \(p\) is nonsquare, so the stated dimension belongs to the interval in \eqref{eq:parameters}. For the second, a sparse 3-CNF on \(N\) variables has a circuit with \(O(N)\) inputs and gates. Taking \(t=T\) gives \(t=O(N^2)\) and \(p=N^{O(1)}\). The algorithm would run in \(2^{o(N)}\) time on these formulas, contradicting the sparse form of ETH by the sparsification lemma of Impagliazzo, Paturi and Zane \cite[§2]{IPZ}.
+\end{proof}
+
+
+\subsection{Dependence on the input of a fixed verifier}
+Fix a verifier circuit with external bits \(x_i\) and witness bits. Introduce a wire \(b_i\) for each external bit and add the triple \((r,r,b_i)\). At that row use the nonzero trit test when \(x_i=1\) and the zero trit test when \(x_i=0\). By \eqref{eq:tri} this fixes \(b_i=x_i\) at \(r=0\). All factors, row positions and other lists depend only on the circuit. Fill each such row separately in its two versions. Every entry is a constant or a literal in the external bits. The count is preserved.
+
+\newsec{A worked example and finite checks}\label{sec:checks}
+Use \(p=65\,521\), \(D=3\), \(v=2\), \(t=127\). The least positive generator is \(17\) and \(\zeta=16\,673\). Consider two systems in which a negative index denotes complementation,
+\[
+       \mathrm A:\ (1,1,2),\ (-2,1,-1)
+       \qquad\qquad \mathrm B:\ (1,1,2),\ (1,1,-2).
+\]
+The first triple forces different bits. The second triple in A holds identically, whereas the second in B forces equal bits.
+
+\subsection{Following the satisfying case}
+Scanning candidates in increasing order and accepting the first that meet the rank conditions gives \(a_1=2,\ a_2=3\), auxiliary parameters \(21,40,48,51\), and control representatives \(4,5\). For A, the convolution systems and odd lifts are
+\[
+  \begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}
+  \begin{pmatrix}3\\1\\1\end{pmatrix}\equiv
+  \begin{pmatrix}2\\0\\0\end{pmatrix},\qquad
+  I_3\begin{pmatrix}1\\5\\3\end{pmatrix}\equiv
+  \begin{pmatrix}1\\2\\0\end{pmatrix}\pmod3 .
+\]
+Below, the first two consecutive differences of each control orbit form the left matrix. The third is their sum. The right matrix has rows \(B(2),B(3),B(4),B(5)\).
+\[
+ \begin{pmatrix}
+  0&0&0&1&0&1\\0&0&0&1&1&0\\1&1&0&0&0&0\\0&1&1&0&0&0
+ \end{pmatrix}
+ \qquad\qquad
+ \begin{pmatrix}
+ 0&1&0&1\\1&1&1&1\\0&0&0&1\\1&0&0&1
+ \end{pmatrix}
+\]
+Both ranks are four. For \(b=(0,1)\) the auxiliary solution is \(s=(1,1,1,1)\). The resulting polynomial has degree \(42\) and takes values \(50\,912\) and \(44\,695\) at \(1,\zeta\). Complementing all choices gives the same polynomial.
+
+\subsection{Scope of the computation}
+This prime is below the sufficient threshold \eqref{eq:parameters}. The script \texttt{check\_andreev.py} verifies the actual searches and equal lists of size \(16\,381\). Each test can fail on at most \(16\,362\) rows. The lower bound \(65\,521-2(16\,362)-126=32\,671>125\sqrt{65\,521}\) justifies exhausting normalized divisors, including every interior multiplicity. For A and B the script checks \(12\,288\) and \(18\,432\) ordered divisors, respectively, and evaluates each surviving polynomial on the entire field.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+System & \(p\)& \(D\)& \(v\)& Ranks \(\Delta,B\)& \(\deg P\)& Witnesses\\
+\midrule
+A & \(65\,521\)&3&2& \(4,4\)&26&1\\
+B & \(65\,521\)&3&2& \(4,4\)&28&0\\
+C & \(43\,046\,749\)&3&3& \(6,6\)&49&1\\
+C+2 & \(4\,665\,673\)&3&5& \(10,10\)&79&4\\
+OR & \(1\,853\,020\,188\,851\,977\)&9&4& \(32,8\)&188&3\\
+OR & \(79\,766\,443\,076\,872\,509\,864\,793\)&27&4& \(104,8\)&552&3\\
+\bottomrule
+\end{tabular}
+\end{center}
+C uses \((1,2,-3),(-1,3,2),(-2,3,1)\). C+2 adds two unused variables. OR uses \eqref{eq:gate} on \(1,2,3,4\) and the output constraint \((4,4,3)\). The last four rows check ranks and all block assignments only. For A the script also checks the fixed-rate padding at \(\rho=2/3\), \(T=85\), with \(43\,595\) forced zeros and all 15 special points retained.
+
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\begingroup
+\fontsize{9.5pt}{11.55pt}\selectfont
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{1.95pt}
+\setlength{\parsep}{0pt}
+\raggedright
+\bibitem{And} A. E. Andreev.
+\href{https://www.mathnet.ru/eng/dan9107}{A method for obtaining lower bounds on the complexity of individual monotone functions}.
+\emph{Dokl. Akad. Nauk SSSR} \textbf{282}(5), 1033--1037, 1985. In Russian.
+
+\bibitem{BN} D. Bleichenbacher and P. Q. Nguyen.
+\doi{10.1007/3-540-45539-6_4}{Noisy polynomial interpolation and noisy Chinese remaindering}.
+\emph{EUROCRYPT}, LNCS \textbf{1807}, 53--69, 2000.
+
+\bibitem{GGG} V. Gandikota, B. Ghazi and E. Grigorescu.
+\doi{10.1137/16M110349X}{NP-hardness of Reed--Solomon decoding, and the Prouhet--Tarry--Escott problem}.
+\emph{SIAM J. Comput.} \textbf{47}(4), 1547--1584, 2018.
+
+\bibitem{GRS} O. Goldreich, R. Rubinfeld and M. Sudan.
+\doi{10.1137/S0895480198344540}{Learning polynomials with queries: The highly noisy case}.
+\emph{SIAM J. Discrete Math.} \textbf{13}(4), 535--570, 2000. See §6.1 and Theorem 6.1.
+
+\bibitem{GR} V. Guruswami and A. Rudra.
+\doi{10.1109/TIT.2006.878164}{Limits to list decoding Reed--Solomon codes}.
+\emph{IEEE Trans. Inf. Theory} \textbf{52}(8), 3642--3649, 2006.
+
+\bibitem{GV} V. Guruswami and A. Vardy.
+\doi{10.1109/TIT.2005.850102}{Maximum-likelihood decoding of Reed--Solomon codes is NP-hard}.
+\emph{IEEE Trans. Inf. Theory} \textbf{51}(7), 2249--2256, 2005.
+
+\bibitem{IPZ} R. Impagliazzo, R. Paturi and F. Zane.
+\doi{10.1006/jcss.2001.1774}{Which problems have strongly exponential complexity?}
+\emph{J. Comput. Syst. Sci.} \textbf{63}(4), 512--530, 2001.
+
+\bibitem{J86} D. S. Johnson.
+\doi{10.1016/0196-6774(86)90011-8}{The NP-completeness column: An ongoing guide}.
+\emph{J. Algorithms} \textbf{7}(2), 289--305, 1986. Column 17.
+
+\bibitem{J05} D. S. Johnson.
+\doi{10.1145/1077464.1077476}{The NP-completeness column}.
+\emph{ACM Trans. Algorithms} \textbf{1}(1), 160--176, 2005.
+
+\bibitem{DQI} S. P. Jordan, N. Shutty, M. Wootters, A. Zalcman, A. Schmidhuber, R. King, S. V. Isakov, T. Khattar and R. Babbush.
+\doi{10.1038/s41586-025-09527-5}{Optimization by decoded quantum interferometry}.
+\emph{Nature} \textbf{646}, 831--836, 2025.
+
+\bibitem{KR} Kernel R.
+\href{\data/orbits.pdf}{Deterministic reductions for prime-field POLY}.
+Research supplement, 15 December 2026. \href{\repo/commit/b69979abe8f16c448ec2e17704bf560d3446a14a}{Original commit \texttt{b69979a}}. \href{\data/orbits.tex}{Source at \texttt{22e215f}}.
+
+\bibitem{KSE} M. J. Kramer, C. Schubert and J. Eisert.
+Tight inapproximability of max-LINSAT and implications for decoded quantum interferometry. \arxiv{2603.04540}, 2026.
+
+\bibitem{LN} R. Lidl and H. Niederreiter.
+\doi{10.1017/CBO9780511525926}{\emph{Finite Fields}}, 2nd ed. Encyclopedia of Mathematics and its Applications \textbf{20}, Cambridge University Press, 1997. Theorem 5.41.
+
+\bibitem{Pot} A. Potukuchi.
+\doi{10.4230/LIPIcs.FSTTCS.2019.25}{On the \(\mathsf{AC}^{0}[\oplus]\) complexity of Andreev’s problem}.
+\emph{FSTTCS}, LIPIcs \textbf{150}, 25:1--25:14, 2019.
+
+\bibitem{RS} S. Ragavan and N. Shutty.
+Quantum algorithms for OPI variants beyond locality and classical decodability. \arxiv{2610.00502}, 2026.
+
+\bibitem{SW1} Y. Sun and M. Wootters. On worst-case optimal polynomial intersection. \arxiv{2604.09533}, 2026.
+
+\bibitem{SW2} Y. Sun and M. Wootters. Improved local leakage resilience of Shamir secret sharing and worst-case optimal polynomial intersection. \arxiv{2610.12357}, 2026.
+
+\bibitem{Val} L. G. Valiant.
+\doi{10.1137/0208032}{The complexity of enumeration and reliability problems}.
+\emph{SIAM J. Comput.} \textbf{8}(3), 410--421, 1979.
+
+\bibitem{WZ} D. Wan and J. Zhang.
+NP-hardness of bounded distance decoding for Reed--Solomon codes. \arxiv{2609.29120}, 2026.
+
+\bibitem{Weil} A. Weil. \doi{10.1073/pnas.34.5.204}{On some exponential sums}.
+\emph{Proc. Natl. Acad. Sci. USA} \textbf{34}(5), 204--207, 1948.
+
+\bibitem{Lin} T. Xylouris.
+\doi{10.4064/aa150-1-4}{On the least prime in an arithmetic progression and estimates for the zeros of Dirichlet \(L\)-functions}.
+\emph{Acta Arithmetica} \textbf{150}(1), 65--91, 2011.
+\end{thebibliography}
+\endgroup
+
+\subsection*{Research roles and AI use}
+\begingroup\fontsize{9.55pt}{11.7pt}\selectfont\raggedright\hyphenpenalty=10000
+Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation.
+
+Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+\par\endgroup
+\end{document}

@@ -1,6 +1,16 @@
-# FischPoly and the last negation
+# Andreev’s problem and the last negation
 
-**Research note for review · 15 December 2026**
+**[The NP-completeness of Andreev’s problem](../../../../papers/andreev/Andreev.pdf)** · [Proof guide and checks](../../../../papers/andreev/README.md) · [LaTeX source](../../../../papers/andreev/Andreev.tex)
+
+The 16 December preprint develops the [orbit supplement](orbits.pdf) into a
+standalone proof. It preserves the exact solution count, keeps $(p+3)/4$ entries
+per row and uses one control orbit per variable to obtain a quadratic degree
+bound. Sections 7–9 give the rank argument, the bijection and the proof that
+filling the lists adds no witnesses. These arguments await independent review.
+
+## FischPoly and the last negation
+
+**Research notes for review · 15 December 2026**
 
 [How many NOT patterns can one chain force?](scales.pdf) · [LaTeX source](scales.tex) · [Scale and trace checks](check_scales.py) · [Lean proofs](../../../lean/FischPoly.lean)
 
@@ -197,7 +207,7 @@ Sections 3–5 work through an example over $\mathbb F_{65\,521}$. Section 6 han
 extra symbols in the lists. Section 7 explains the deterministic prime search.
 The fixed-rate variant in Section 8 allows arbitrary list sizes.
 
-If correct, the reduction would establish NP-completeness for the selected language.
+The [standalone paper](../../../../papers/andreev/Andreev.pdf) gives the full NP-completeness argument for Andreev’s problem.
 The size question at $m-1$ NOT gates still requires a general circuit lower bound.
 
 ## Reviewing the original note

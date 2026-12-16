@@ -1,4 +1,14 @@
-# Kernel R — Unforgeable Learning
+# Kernel R — The NP-completeness of Andreev’s problem
+
+**[Read the preprint (PDF, 12 pages)](papers/andreev/Andreev.pdf)** · [Proof guide and checks](papers/andreev/README.md) · [LaTeX source](papers/andreev/Andreev.tex) · [Review in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
+
+Mark some points of the grid $\mathbb F_p^2$ and choose a degree bound $d$. **Can the entire graph of a polynomial of degree at most $d$ fit inside the marked set?** The input gives a bit for every point of the grid.
+
+The preprint proves **NP-completeness** even when each $x$ has exactly $(p+3)/4$ marked values of $y$. It answers the NP-hardness question in [Potukuchi’s 2019 paper](https://doi.org/10.4230/LIPIcs.FSTTCS.2019.25). The reduction keeps $p$ polynomial in the circuit size, so it can write all $p^2$ bits. Each satisfying input gives exactly one admissible polynomial and vice versa. Counting the polynomials is therefore **#P-complete**.
+
+The proof is on paper and open for independent review. The [Python checks](papers/andreev/check_andreev.py) reproduce the examples in Section 11.
+
+## Unforgeable Learning and other results
 
 [![Lean proofs on main](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml) · [Manuscripts](RESEARCH.md#manuscripts) · [AI disclosure](#research-roles-and-ai-use)
 
