@@ -1,6 +1,6 @@
 # Kernel R — Unforgeable Learning
 
-[![Lean proofs on main](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml) · [Papers](RESEARCH.md#manuscripts) · [Verify the proofs](RESEARCH.md#verification) · [AI disclosure](#research-roles-and-ai-use)
+[![Lean proofs on main](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml) · [Papers](RESEARCH.md#manuscripts) · [Verify the proofs](RESEARCH.md#verification) · [AI disclosure](#research-roles-and-ai-use) · [Independent review](#independent-review)
 
 **Can a model reach the same weights without a particular training example?** In the [perceptron example](#can-we-omit-the-only-example-that-changed-the-weights) below, two updates reproduce the effect of one omitted example. Kernel R studies when such a history exists, how hard it is to find, and what an observer with limited memory or access can infer.
 
@@ -80,6 +80,14 @@ For [group products](RESEARCH.md#group-products), we can translate “Could any 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation.
 
 Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
+
+## Independent review
+
+Independent mathematical review is warmly encouraged. Feedback on individual lemmas, proof correctness, and potential prior work is particularly valuable.
+
+Please [open an issue](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/issues/new) or comment on the relevant [pull request](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pulls), specifying which result you have examined.
+
+Reviewers wishing to be publicly acknowledged are welcome to include their name and institutional affiliation.
 
 Companion to [kernel-R](https://github.com/HevisNico/kernel-R) · [Credits](RESEARCH.md#credits) · [Code under MIT](LICENSE) · [Documents, proofs and data under CC BY 4.0](LICENSE-docs.md)
 
