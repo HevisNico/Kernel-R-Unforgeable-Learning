@@ -470,4 +470,378 @@ theorem cross_single {n m k v : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) {X Y : 
     _ = _ := by
         rw [expect_mul_expect]
 
+/-! ### From the congruences (17) to the ratio weight `f` -/
+
+theorem range_sdiff_hiPos {m n : ℕ} (hmn : m ≤ n) : range n \ hiPos m n = range m := by
+  unfold hiPos
+  ext t
+  simp only [mem_sdiff, mem_range]
+  omega
+
+/-- The low part of a uniform `n`-bit word is a uniform `m`-bit word. -/
+theorem expect_low {m n : ℕ} (hmn : m ≤ n) (g : Word → β) :
+    𝔼 x0 ∈ words n, g (x0 \ hiPos m n) = 𝔼 w ∈ words m, g w := by
+  rw [expect_split (hiPos_sub m n) (fun x => g (x \ hiPos m n)), range_sdiff_hiPos hmn]
+  refine expect_congr rfl fun w hw => ?_
+  have hw' := mem_powerset.mp hw
+  have : ∀ r ∈ (hiPos m n).powerset, g ((w ∪ r) \ hiPos m n) = g w := by
+    intro r hr
+    have hr' := mem_powerset.mp hr
+    congr 1
+    ext t
+    simp only [mem_sdiff, mem_union]
+    constructor
+    · rintro ⟨h | h, ht⟩
+      · exact h
+      · exact absurd (hr' h) ht
+    · intro h
+      refine ⟨Or.inl h, ?_⟩
+      have := hw' h
+      unfold hiPos
+      simp only [mem_sdiff, mem_range] at this ⊢
+      omega
+  rw [expect_congr rfl this, expect_const (powerset_nonempty _)]
+
+/-- The low part of a uniform word, re-randomised on the varying set `X`,
+is a uniform `m`-bit word. -/
+theorem expect_low_pattern {m n : ℕ} (hmn : m ≤ n) {X : Word} (hX : X ⊆ range m) (g : Word → β) :
+    𝔼 x0 ∈ words n, 𝔼 a ∈ X.powerset, g ((x0 \ hiPos m n) \ X ∪ a) = 𝔼 w ∈ words m, g w := by
+  rw [expect_low hmn (fun x => 𝔼 a ∈ X.powerset, g (x \ X ∪ a))]
+  exact expect_rerand hX g
+
+theorem patt_inter {X w a : Word} (ha : a ⊆ X) : ((w \ X) ∪ a) ∩ X = a := by
+  ext t
+  simp only [mem_inter, mem_union, mem_sdiff]
+  constructor
+  · rintro ⟨h | h, ht⟩
+    · exact absurd ht h.2
+    · exact h
+  · intro h
+    exact ⟨Or.inr h, ha h⟩
+
+theorem patt_sub {m : ℕ} {X w a : Word} (hX : X ⊆ range m) (hw : w ⊆ range m) (ha : a ⊆ X) :
+    (w \ X) ∪ a ⊆ range m :=
+  union_subset (sdiff_subset.trans hw) (ha.trans hX)
+
+theorem coprime_two_pow {k : ℕ} {y : ℤ} (hy : Odd y) : IsCoprime ((2:ℤ)^k) y := by
+  rw [Int.isCoprime_iff_nat_coprime]
+  simp only [Int.natAbs_pow]
+  exact Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr (Int.natAbs_odd.mpr hy))
+
+/-- **Uniqueness of the alternative low word.** Given the first low word, a
+pattern satisfying the congruence (17) is unique. -/
+theorem alt_unique {m : ℕ} {X w a' a'' : Word} (hX : X ⊆ range m) (hw : w ⊆ range m)
+    (ha' : a' ⊆ X) (ha'' : a'' ⊆ X) {i j : ℤ} (hj : Odd j)
+    (h1 : (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a'))
+    (h2 : (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a'')) : a' = a'' := by
+  have hd : (2:ℤ)^m ∣ j * ((num ((w \ X) ∪ a'') : ℤ) - num ((w \ X) ∪ a')) := by
+    have := dvd_sub h1 h2
+    have he : i * num w - j * num ((w \ X) ∪ a') - (i * num w - j * num ((w \ X) ∪ a'')) =
+        j * ((num ((w \ X) ∪ a'') : ℤ) - num ((w \ X) ∪ a')) := by ring
+    rwa [he] at this
+  have hd' : (2:ℤ)^m ∣ (num ((w \ X) ∪ a'') : ℤ) - num ((w \ X) ∪ a') :=
+    (coprime_two_pow hj).dvd_of_dvd_mul_left hd
+  have b1 : num ((w \ X) ∪ a') < 2^m := num_lt (patt_sub hX hw ha')
+  have b2 : num ((w \ X) ∪ a'') < 2^m := num_lt (patt_sub hX hw ha'')
+  have hb1 : ((num ((w \ X) ∪ a') : ℤ)) < 2^m := by exact_mod_cast b1
+  have hb2 : ((num ((w \ X) ∪ a'') : ℤ)) < 2^m := by exact_mod_cast b2
+  have hn1 : (0:ℤ) ≤ ((num ((w \ X) ∪ a') : ℤ)) := Int.natCast_nonneg _
+  have hn2 : (0:ℤ) ≤ ((num ((w \ X) ∪ a'') : ℤ)) := Int.natCast_nonneg _
+  have hp : (0:ℤ) < 2^m := by positivity
+  obtain ⟨c, hc⟩ := hd'
+  have hc0 : c = 0 := by nlinarith
+  have heq : num ((w \ X) ∪ a') = num ((w \ X) ∪ a'') := by
+    rw [hc0, mul_zero] at hc
+    have : ((num ((w \ X) ∪ a') : ℤ)) = ((num ((w \ X) ∪ a'') : ℤ)) := by linarith
+    exact_mod_cast this
+  have hu : (w \ X) ∪ a' = (w \ X) ∪ a'' := num_inj heq
+  calc a' = ((w \ X) ∪ a') ∩ X := (patt_inter ha').symm
+    _ = ((w \ X) ∪ a'') ∩ X := by rw [hu]
+    _ = a'' := patt_inter ha''
+
+/-- The prescribed alternative low word agrees with the first one outside the
+varying set, so it is the residue `ρ w` as in (18). -/
+theorem agree_of_cong {m : ℕ} {X w a' : Word} (hX : X ⊆ range m) (hw : w ⊆ range m)
+    (ha' : a' ⊆ X) {i j : ℤ} (hj : Odd j)
+    (h1 : (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a')) :
+    AgreeOff X ((ratio m (i, j) * (num w : ZMod (2^m))).val) (num w) := by
+  have hcast : ((i : ZMod (2^m))) * (num w : ZMod (2^m)) =
+      (j : ZMod (2^m)) * (num ((w \ X) ∪ a') : ZMod (2^m)) := by
+    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (2^m)).mpr (by exact_mod_cast h1)
+    push_cast at this
+    linear_combination this
+  have hval : ratio m (i, j) * (num w : ZMod (2^m)) = ((num ((w \ X) ∪ a') : ℕ) : ZMod (2^m)) := by
+    rw [ratio]
+    simp only
+    calc (i : ZMod (2^m)) * ((j : ZMod (2^m))⁻¹) * (num w : ZMod (2^m))
+        = ((j : ZMod (2^m))⁻¹) * ((i : ZMod (2^m)) * (num w : ZMod (2^m))) := by ring
+      _ = ((j : ZMod (2^m))⁻¹) * ((j : ZMod (2^m)) * (num ((w \ X) ∪ a') : ZMod (2^m))) := by
+          rw [hcast]
+      _ = ((num ((w \ X) ∪ a') : ℕ) : ZMod (2^m)) := by
+          rw [← mul_assoc, ZMod.inv_mul_of_unit _ (odd_isUnit hj), one_mul]
+  rw [hval, ZMod.val_natCast_of_lt (num_lt (patt_sub hX hw ha'))]
+  intro t ht
+  rw [Bool.eq_iff_iff, num_bit, num_bit]
+  simp only [mem_union, mem_sdiff]
+  constructor
+  · rintro (h | h)
+    · exact h.1
+    · exact absurd (ha' h) ht
+  · intro h
+    exact Or.inl ⟨h, ht⟩
+
+theorem num_eq_zero_iff {x : Word} : num x = 0 ↔ x = ∅ := by
+  constructor
+  · intro h
+    apply num_inj
+    rw [h, num]
+    simp
+  · intro h
+    rw [h, num]
+    simp
+
+/-- The valuation indicator of a low word in terms of its value. -/
+theorem lowFlag_num {m : ℕ} {w : Word} (hw : w ⊆ range m) :
+    lowFlag w = if ¬ 4 ∣ ((num w : ZMod (2^m))).val then 1 else 0 := by
+  have hvl : ((num w : ZMod (2^m))).val = num w := ZMod.val_natCast_of_lt (num_lt hw)
+  have hl : num w % 2^2 = num (w ∩ range 2) := low_num w 2
+  have h44 : num w % 4 = num (w ∩ range 2) := by rw [← hl]; norm_num
+  have hint : w ∩ range 2 = ∅ ↔ ¬ (0 ∈ w ∨ 1 ∈ w) := by
+    constructor
+    · intro h
+      rintro (h0 | h1)
+      · have h2 : 0 ∈ w ∩ range 2 := mem_inter.mpr ⟨h0, mem_range.mpr (by norm_num)⟩
+        rw [h] at h2
+        simp at h2
+      · have h2 : 1 ∈ w ∩ range 2 := mem_inter.mpr ⟨h1, mem_range.mpr (by norm_num)⟩
+        rw [h] at h2
+        simp at h2
+    · intro h
+      push Not at h
+      ext t
+      simp only [mem_inter, mem_range]
+      constructor
+      · rintro ⟨ht, ht2⟩
+        interval_cases t
+        · exact absurd ht h.1
+        · exact absurd ht h.2
+      · intro ht
+        simp at ht
+  have h4 : (4 ∣ num w) ↔ ¬ (0 ∈ w ∨ 1 ∈ w) := by
+    rw [Nat.dvd_iff_mod_eq_zero, h44, num_eq_zero_iff, hint]
+  have hiff : (0 ∈ w ∨ 1 ∈ w) ↔ ¬ 4 ∣ num w := by
+    rw [h4]
+    tauto
+  rw [hvl, lowFlag]
+  simp only [hiff]
+
+open Classical in
+/-- The summand of `f(ρ)`: the valuation condition and the agreement (18). -/
+noncomputable def fInd (m : ℕ) (D : Finset ℕ) (ρ : ZMod (2^m)) (x : ZMod (2^m)) : ℝ :=
+  if ¬ 4 ∣ x.val ∧ AgreeOff D (ρ * x).val x.val then 1 else 0
+
+theorem fRatio_eq_expect (m : ℕ) (D : Finset ℕ) (ρ : ZMod (2^m)) :
+    fRatio m D ρ = 𝔼 x : ZMod (2^m), fInd m D ρ x := by
+  classical
+  rw [expect_eq_sum_div_card, card_univ, ZMod.card, fRatio, Nat.cast_pow]
+  norm_num
+  rw [← sum_boole]
+  refine sum_congr rfl fun x _ => ?_
+  unfold fInd
+  congr 1
+
+/-- Words of `m` digits enumerate the residues modulo `2^m`. -/
+theorem expect_words_eq {m : ℕ} (g : ZMod (2^m) → ℝ) :
+    𝔼 w ∈ words m, g (num w) = 𝔼 x : ZMod (2^m), g x := by
+  have hinj : ∀ w ∈ words m, ∀ w' ∈ words m,
+      ((num w : ZMod (2^m))) = ((num w' : ZMod (2^m))) → w = w' := by
+    intro w hw w' hw' h
+    apply num_inj
+    have h1 : ((num w : ZMod (2^m))).val = num w :=
+      ZMod.val_natCast_of_lt (num_lt (mem_powerset.mp hw))
+    have h2 : ((num w' : ZMod (2^m))).val = num w' :=
+      ZMod.val_natCast_of_lt (num_lt (mem_powerset.mp hw'))
+    rw [← h1, ← h2, h]
+  have himg : (words m).image (fun w => ((num w : ZMod (2^m)))) = Finset.univ := by
+    apply eq_univ_of_card
+    rw [card_image_of_injOn hinj, ZMod.card, words, card_powerset, card_range]
+  rw [← expect_image (f := g) hinj, himg]
+
+/-- The congruence (17) as a function of the first low word. -/
+def congW (m : ℕ) (X : Word) (i j : ℤ) (w a' : Word) : ℝ :=
+  if (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a') then 1 else 0
+
+theorem congW_nn (m : ℕ) (X : Word) (i j : ℤ) (w a' : Word) : 0 ≤ congW m X i j w a' := by
+  unfold congW; split_ifs <;> norm_num
+
+theorem fInd_nn (m : ℕ) (D : Finset ℕ) (ρ x : ZMod (2^m)) : 0 ≤ fInd m D ρ x := by
+  unfold fInd; split_ifs <;> norm_num
+
+theorem cong_eq_congW {n m : ℕ} {X a a' x0 : Word} (ha : a ⊆ X) (i j : ℤ) :
+    cong n m X i j a a' x0 = congW m X i j ((x0 \ hiPos m n) \ X ∪ a) a' := by
+  have hset : (((x0 \ hiPos m n) \ X ∪ a) \ X) ∪ a' = (x0 \ hiPos m n) \ X ∪ a' := by
+    congr 1
+    ext t
+    simp only [mem_sdiff, mem_union]
+    constructor
+    · rintro ⟨h | h, ht⟩
+      · exact h
+      · exact absurd (ha h) ht
+    · intro h
+      exact ⟨Or.inl h, h.2⟩
+  unfold cong congW
+  rw [hset]
+
+/-- **The alternative pattern is unique and costs the ratio weight.** For a
+fixed first low word, the patterns satisfying (17) contribute at most
+`f(i/j)`'s summand. -/
+theorem sum_congW_le {m : ℕ} {X : Word} (hX : X ⊆ range m) {w : Word} (hw : w ⊆ range m)
+    {i j : ℤ} (hj : Odd j) :
+    ∑ a' ∈ X.powerset, lowFlag w * congW m X i j w a' ≤
+      fInd m X (ratio m (i, j)) (num w) := by
+  have hvl : ((num w : ZMod (2^m))).val = num w := ZMod.val_natCast_of_lt (num_lt hw)
+  by_cases hex : ∃ a' ∈ X.powerset, (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a')
+  · obtain ⟨a0, ha0, hd0⟩ := hex
+    have h1 : ∑ a' ∈ X.powerset, congW m X i j w a' = 1 := by
+      rw [sum_eq_single_of_mem a0 ha0 ?_]
+      · unfold congW
+        rw [ite_eq_left (by exact hd0)]
+      · intro b hb hne
+        unfold congW
+        rw [ite_eq_right ?_]
+        intro hdb
+        exact absurd (alt_unique hX hw (mem_powerset.mp hb) (mem_powerset.mp ha0) hj hdb hd0) hne
+    have hag : AgreeOff X (ratio m (i, j) * (num w : ZMod (2^m))).val
+        ((num w : ZMod (2^m))).val := by
+      rw [hvl]
+      exact agree_of_cong hX hw (mem_powerset.mp ha0) hj hd0
+    have hfi : fInd m X (ratio m (i, j)) (num w) =
+        if ¬ 4 ∣ ((num w : ZMod (2^m))).val then 1 else 0 := by
+      unfold fInd
+      simp only [and_iff_left hag]
+    rw [← mul_sum, h1, mul_one, lowFlag_num hw, hfi]
+  · push Not at hex
+    have hz : ∑ a' ∈ X.powerset, lowFlag w * congW m X i j w a' = 0 := by
+      refine sum_eq_zero fun a' ha' => ?_
+      have : congW m X i j w a' = 0 := by
+        unfold congW
+        rw [ite_eq_right ?_]
+        intro h
+        exact absurd h (hex a' ha')
+      rw [this, mul_zero]
+    rw [hz]
+    exact fInd_nn _ _ _ _
+
+theorem sum_expect_comm {ι κ : Type*} (s : Finset ι) (t : Finset κ) (F : ι → κ → ℝ) :
+    ∑ a ∈ s, 𝔼 x ∈ t, F a x = 𝔼 x ∈ t, ∑ a ∈ s, F a x := by
+  simp only [expect_eq_sum_div_card]
+  rw [← sum_div, Finset.sum_comm]
+
+/-- **The weight of one frequency pair.** Averaging over the reference word
+and the patterns of `x`, the congruence (17) for `x` holds with probability
+at most `f(i/j)` of (18), the ratio being taken modulo `2^m`. -/
+theorem x_factor {m n : ℕ} (hmn : m ≤ n) (hm : 2 ≤ m) {X : Word} (hX : X ⊆ range m)
+    (h01 : 0 ∉ X ∧ 1 ∉ X) {i j : ℤ} (hj : Odd j) :
+    𝔼 a ∈ X.powerset, ∑ a' ∈ X.powerset,
+        (𝔼 x0 ∈ words n, lowFlag x0 * cong n m X i j a a' x0) ≤
+      fRatio m X (ratio m (i, j)) := by
+  have h1 : ∀ a ∈ X.powerset,
+      ∑ a' ∈ X.powerset, (𝔼 x0 ∈ words n, lowFlag x0 * cong n m X i j a a' x0) =
+        𝔼 x0 ∈ words n, ∑ a' ∈ X.powerset, lowFlag x0 * cong n m X i j a a' x0 :=
+    fun a _ => sum_expect_comm _ _ _
+  rw [expect_congr rfl h1, expect_comm]
+  have h2 : ∀ x0 : Word, ∀ a ∈ X.powerset,
+      (∑ a' ∈ X.powerset, lowFlag x0 * cong n m X i j a a' x0) =
+        ∑ a' ∈ X.powerset, lowFlag ((x0 \ hiPos m n) \ X ∪ a) *
+          congW m X i j ((x0 \ hiPos m n) \ X ∪ a) a' := by
+    intro x0 a ha
+    have e1 : lowFlag ((x0 \ hiPos m n) \ X ∪ a) = lowFlag (x0 \ hiPos m n) :=
+      lowFlag_replace (x0 \ hiPos m n) X a h01 (mem_powerset.mp ha)
+    have e2 : lowFlag (x0 \ hiPos m n) = lowFlag x0 := by
+      have h := lowFlag_replace x0 (hiPos m n) ∅ (hiPos_01 hm) (empty_subset _)
+      rwa [union_empty] at h
+    refine sum_congr rfl fun a' _ => ?_
+    rw [e1, e2, cong_eq_congW (mem_powerset.mp ha)]
+  rw [expect_congr rfl (fun x0 _ => expect_congr rfl (h2 x0))]
+  rw [expect_low_pattern hmn hX (fun w => ∑ a' ∈ X.powerset, lowFlag w * congW m X i j w a'),
+    fRatio_eq_expect, ← expect_words_eq (fun x => fInd m X (ratio m (i, j)) x)]
+  exact expect_le_expect fun w hw => sum_congW_le hX (mem_powerset.mp hw) hj
+
+theorem sum_congW_le_one {m : ℕ} {X : Word} (hX : X ⊆ range m) {w : Word} (hw : w ⊆ range m)
+    {i j : ℤ} (hj : Odd j) : ∑ a' ∈ X.powerset, congW m X i j w a' ≤ 1 := by
+  by_cases hex : ∃ a' ∈ X.powerset, (2:ℤ)^m ∣ i * num w - j * num ((w \ X) ∪ a')
+  · obtain ⟨a0, ha0, hd0⟩ := hex
+    rw [sum_eq_single_of_mem a0 ha0 ?_]
+    · unfold congW
+      rw [ite_eq_left (by exact hd0)]
+    · intro b hb hne
+      unfold congW
+      rw [ite_eq_right ?_]
+      intro hdb
+      exact absurd (alt_unique hX hw (mem_powerset.mp hb) (mem_powerset.mp ha0) hj hdb hd0) hne
+  · push Not at hex
+    have hz : ∑ a' ∈ X.powerset, congW m X i j w a' = 0 := by
+      refine sum_eq_zero fun a' ha' => ?_
+      unfold congW
+      rw [ite_eq_right ?_]
+      intro h
+      exact absurd h (hex a' ha')
+    rw [hz]
+    norm_num
+
+/-- **The cost of the alternative pattern of `y`.** The congruence (17) for
+`y` holds with probability at most one. -/
+theorem y_factor {k n : ℕ} (hkn : k ≤ n) {Y : Word} (hY : Y ⊆ range k) {i j : ℤ} (hj : Odd j) :
+    𝔼 b ∈ Y.powerset, ∑ b' ∈ Y.powerset, (𝔼 y0 ∈ words n, cong n k Y i j b b' y0) ≤ 1 := by
+  have h1 : ∀ b ∈ Y.powerset,
+      ∑ b' ∈ Y.powerset, (𝔼 y0 ∈ words n, cong n k Y i j b b' y0) =
+        𝔼 y0 ∈ words n, ∑ b' ∈ Y.powerset, cong n k Y i j b b' y0 :=
+    fun b _ => sum_expect_comm _ _ _
+  rw [expect_congr rfl h1, expect_comm]
+  have h2 : ∀ y0 : Word, ∀ b ∈ Y.powerset,
+      (∑ b' ∈ Y.powerset, cong n k Y i j b b' y0) =
+        ∑ b' ∈ Y.powerset, congW k Y i j ((y0 \ hiPos k n) \ Y ∪ b) b' := by
+    intro y0 b hb
+    exact sum_congr rfl fun b' _ => cong_eq_congW (mem_powerset.mp hb) i j
+  rw [expect_congr rfl (fun y0 _ => expect_congr rfl (h2 y0)),
+    expect_low_pattern hkn hY (fun w => ∑ b' ∈ Y.powerset, congW k Y i j w b')]
+  calc 𝔼 w ∈ words k, ∑ b' ∈ Y.powerset, congW k Y i j w b'
+      ≤ 𝔼 _w ∈ words k, (1:ℝ) :=
+        expect_le_expect fun w hw => sum_congW_le_one hY (mem_powerset.mp hw) hj
+    _ = 1 := expect_const (powerset_nonempty _) 1
+
+/-- **The cross terms of one frequency pair.** Summing over the prescribed
+alternative patterns and averaging over the first ones, the cross terms of
+the pair `(2^v i, 2^v j)` contribute at most the ratio weight `f(i/j)`
+of (18). -/
+theorem cross_pattern_sum {n m k v : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) {X Y : Word}
+    (hX : X ⊆ range m) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X) {i j : ℤ} (hj : Odd j) :
+    𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖ ≤
+      fRatio m X (ratio m (i, j)) := by
+  set Px : Word → Word → ℝ :=
+    fun a a' => 𝔼 x0 ∈ words n, lowFlag x0 * cong n m X i j a a' x0 with hPx
+  set Py : Word → Word → ℝ := fun b b' => 𝔼 y0 ∈ words n, cong n k Y i j b b' y0 with hPy
+  have hxnn : ∀ a a', 0 ≤ Px a a' := fun a a' =>
+    expect_nonneg fun x0 _ => mul_nonneg (lowFlag_nn x0) (cong_nn n m X i j a a' x0)
+  have hynn : ∀ b b', 0 ≤ Py b b' := fun b b' =>
+    expect_nonneg fun y0 _ => cong_nn n k Y i j b b' y0
+  calc 𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖
+      ≤ 𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+          Px a a' * Py b b' := by
+        refine expect_le_expect fun a ha => expect_le_expect fun b hb => ?_
+        refine sum_le_sum fun a' ha' => sum_le_sum fun b' hb' => ?_
+        exact cross_single hn hm hX hY i j (mem_powerset.mp ha) (mem_powerset.mp ha')
+          (mem_powerset.mp hb) (mem_powerset.mp hb')
+    _ = (𝔼 a ∈ X.powerset, ∑ a' ∈ X.powerset, Px a a') *
+          (𝔼 b ∈ Y.powerset, ∑ b' ∈ Y.powerset, Py b b') := by
+        rw [expect_mul_expect]
+        refine expect_congr rfl fun a _ => expect_congr rfl fun b _ => ?_
+        rw [sum_mul_sum]
+    _ ≤ fRatio m X (ratio m (i, j)) * 1 := by
+        refine mul_le_mul (x_factor (by omega) hm hX h01 hj) (y_factor (by omega) hY hj)
+          (expect_nonneg fun b _ => sum_nonneg fun b' _ => hynn b b') (fRatio_nonneg _ _ _)
+    _ = fRatio m X (ratio m (i, j)) := mul_one _
+
 end SixFifths.Lattice
