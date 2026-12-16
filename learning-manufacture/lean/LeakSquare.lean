@@ -634,9 +634,62 @@ theorem lift_average [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
   rw [e1, Finset.expect_comm]
   simp only [Finset.mul_expect]
 
+lemma junta_poly_sq [AddCommGroup X] [Fintype ι] [DecidableEq ι] (T : ι → X → ℝ)
+    {c : Finset ι → ℝ} {m : ℕ} (hc : DegLE c m) :
+    (fun y => poly c (reads T y) ^ 2) ∈ Junta ι X (m + m) := by
+  have h := junta_mul (junta_poly T hc) (junta_poly T hc)
+  have e : (fun y => poly c (reads T y) ^ 2) =
+      (fun y => poly c (reads T y)) * (fun y => poly c (reads T y)) := by
+    funext y; simp only [Pi.mul_apply, sq]
+  rw [e]; exact h
+
+/-- **Opposite corners, first pair**: with random lifts, the corners `0` and `p+q` carry
+independent uniform address lists, so `E P₀² P_{p+q}² = ‖P‖_{2,ρ}⁴`. Here the base point is
+uniform in `ι → X`. -/
+lemma corner_identity₀ [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ} (hrank : RankPromise M t) (T : ι → X → ℝ)
+    (c : Finset ι → ℝ) (hc : DegLE c m) {I J : Finset ι} (hIJ : Disjoint I J)
+    (hI : I.card + 2 * m ≤ t) (hJ : J.card + 2 * m ≤ t) [Fintype (kerS M I)]
+    [Fintype (kerS M J)] (σ : ι → X) :
+    𝔼 d : (kerS M I) × (kerS M J), 𝔼 y,
+        poly c (reads T y) ^ 2 * poly c (reads T (y + σ + pairShift M I J d)) ^ 2 =
+      normSq T c * normSq T c :=
+  corner_avg (pairShift M I J) (pairShift_onto M hrank hIJ (d := m + m) (by omega) (by omega))
+    (fun y => poly c (reads T y) ^ 2) (fun y => poly c (reads T y) ^ 2) (junta_poly_sq T hc) σ
+
+/-- **Opposite corners, second pair**: `E P_p² P_q² = ‖P‖_{2,ρ}⁴`, by translating the base
+point by `p`. -/
+lemma corner_identity₁ [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ} (hrank : RankPromise M t) (T : ι → X → ℝ)
+    (c : Finset ι → ℝ) (hc : DegLE c m) {I J : Finset ι} (hIJ : Disjoint I J)
+    (hI : I.card + 2 * m ≤ t) (hJ : J.card + 2 * m ≤ t) [Fintype (kerS M I)]
+    [Fintype (kerS M J)] (σ1 σ2 : ι → X) :
+    𝔼 d : (kerS M I) × (kerS M J), 𝔼 y,
+        poly c (reads T (y + (σ1 + stack M d.1))) ^ 2 *
+          poly c (reads T (y + (σ2 + stack M d.2))) ^ 2 =
+      normSq T c * normSq T c := by
+  have e : ∀ d : (kerS M I) × (kerS M J), 𝔼 y,
+      poly c (reads T (y + (σ1 + stack M d.1))) ^ 2 *
+        poly c (reads T (y + (σ2 + stack M d.2))) ^ 2 =
+      𝔼 y, poly c (reads T y) ^ 2 * poly c (reads T (y + (σ2 - σ1) + pairShift' M I J d)) ^ 2 := by
+    intro d
+    rw [← expect_sub_right (fun y => poly c (reads T (y + (σ1 + stack M d.1))) ^ 2 *
+        poly c (reads T (y + (σ2 + stack M d.2))) ^ 2) (σ1 + stack M d.1)]
+    refine Finset.expect_congr rfl (fun y _ => ?_)
+    have e1 : y - (σ1 + stack M d.1) + (σ1 + stack M d.1) = y := sub_add_cancel _ _
+    have e2 : y - (σ1 + stack M d.1) + (σ2 + stack M d.2) =
+        y + (σ2 - σ1) + pairShift' M I J d := by
+      simp only [pairShift'_apply]; abel
+    simp only [e1, e2]
+  simp only [e]
+  exact corner_avg (pairShift' M I J)
+    (pairShift'_onto M hrank hIJ (d := m + m) (by omega) (by omega))
+    (fun y => poly c (reads T y) ^ 2) (fun y => poly c (reads T y) ^ 2) (junta_poly_sq T hc)
+    (σ2 - σ1)
+
 /-- **Bounding the polynomial factors** by pairing opposite corners: averaged over the random
 lifts `a, a'` of fixed translations, the four corners give at most `‖P‖_{2,ρ}^4`. -/
-theorem corners_le [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+theorem corners_le [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype ι]
     [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ} (hrank : RankPromise M t) (T : ι → X → ℝ)
     (c : Finset ι → ℝ) (hc : DegLE c m) {I J : Finset ι} (hIJ : Disjoint I J)
     (hI : I.card + 2 * m ≤ t) (hJ : J.card + 2 * m ≤ t) [Fintype (kerS M I)]
@@ -646,15 +699,6 @@ theorem corners_le [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fi
       normSq T c ^ 2 := by
   set P : (ι → X) → ℝ := fun y => poly c (reads T y) with hP
   set N := normSq T c with hN
-  have hN0 : 0 ≤ N := normSq_nonneg T c
-  have hP2 : (fun y => P y ^ 2) ∈ Junta ι X (m + m) := by
-    have h := junta_mul (junta_poly T hc) (junta_poly T hc)
-    have e : (fun y => P y ^ 2) =
-        (fun y => poly c (reads T y)) * (fun y => poly c (reads T y)) := by
-      funext y; simp only [hP, Pi.mul_apply, sq]
-    rw [e]; exact h
-  have hon := pairShift_onto M hrank hIJ (d := m + m) (by omega) (by omega)
-  have hon' := pairShift'_onto M hrank hIJ (d := m + m) (by omega) (by omega)
   set A : (kerS M I) × (kerS M J) → (ι → X) → ℝ :=
     fun d y => |P y| * |P (y + (σ1 + σ2) + pairShift M I J d)| with hA
   set B : (kerS M I) × (kerS M J) → (ι → X) → ℝ :=
@@ -669,23 +713,11 @@ theorem corners_le [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fi
       simp only [pairShift_apply]; abel
     simp only [hA, hB, e]
   have hA2 : 𝔼 d, 𝔼 y, A d y ^ 2 = N * N := by
-    have e : ∀ d y, A d y ^ 2 = P y ^ 2 * P (y + (σ1 + σ2) + pairShift M I J d) ^ 2 := by
-      intro d y; simp only [hA, mul_pow, sq_abs]
-    simp only [e]
-    exact corner_avg (pairShift M I J) hon (fun y => P y ^ 2) (fun y => P y ^ 2) hP2 (σ1 + σ2)
+    simp only [hA, mul_pow, sq_abs]
+    exact corner_identity₀ M hrank T c hc hIJ hI hJ (σ1 + σ2)
   have hB2 : 𝔼 d, 𝔼 y, B d y ^ 2 = N * N := by
-    have e : ∀ d, 𝔼 y, B d y ^ 2 =
-        𝔼 y, P y ^ 2 * P (y + (σ2 - σ1) + pairShift' M I J d) ^ 2 := by
-      intro d
-      rw [← expect_sub_right (fun y => B d y ^ 2) (σ1 + stack M d.1)]
-      refine Finset.expect_congr rfl (fun y _ => ?_)
-      have e1 : y - (σ1 + stack M d.1) + (σ1 + stack M d.1) = y := sub_add_cancel _ _
-      have e2 : y - (σ1 + stack M d.1) + (σ2 + stack M d.2) =
-          y + (σ2 - σ1) + pairShift' M I J d := by
-        simp only [pairShift'_apply]; abel
-      simp only [hB, mul_pow, sq_abs, e1, e2]
-    simp only [e]
-    exact corner_avg (pairShift' M I J) hon' (fun y => P y ^ 2) (fun y => P y ^ 2) hP2 (σ2 - σ1)
+    simp only [hB, mul_pow, sq_abs]
+    exact corner_identity₁ M hrank T c hc hIJ hI hJ σ1 σ2
   have hcs := nested_cs A B
   rw [hA2, hB2] at hcs
   rw [hL]
@@ -746,6 +778,135 @@ theorem square_lemma [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [
     _ = eta g * normSq T c ^ 2 := by
         rw [eta_eq, Finset.expect_mul]
         simp only [Finset.expect_mul]
+
+/-! #### The opposite-corner identity with the base point `w` -/
+
+/-- All lifts of the translation `h` whose addresses vanish on `I`: the pairs `(h, v)` with
+`h + M_i v = 0` for `i ∈ I`. Averaging over this set takes `v` uniform over all solutions. -/
+def liftsOf [AddCommGroup X] [Fintype X] [DecidableEq X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (I : Finset ι) (h : X) : Finset (X × U) :=
+  Finset.univ.filter (fun p => p.1 = h ∧ ∀ i ∈ I, addr M p i = 0)
+
+lemma expect_liftsOf [AddCommGroup X] [Fintype X] [DecidableEq X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (I : Finset ι) [Fintype (kerS M I)] (h : X) (v : U)
+    (hv : ∀ i ∈ I, h + M i v = 0) (f : X × U → ℝ) :
+    𝔼 p ∈ liftsOf M I h, f p = 𝔼 a : kerS M I, f ((h, v) + (0, (a : U))) := by
+  symm
+  refine Finset.expect_bij (fun a _ => (h, v) + (0, (a : U))) ?_ (fun _ _ => rfl) ?_ ?_
+  · intro a _
+    simp only [liftsOf, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨by simp, fun i hi => ?_⟩
+    have ha := a.2 i hi
+    simp only [addr_apply, Prod.fst_add, Prod.snd_add, add_zero, map_add]
+    rw [← add_assoc, hv i hi, zero_add]
+    exact ha
+  · intro a _ b _ hab
+    have := congrArg Prod.snd hab
+    simp only [Prod.snd_add, add_right_inj] at this
+    exact Subtype.ext this
+  · intro p hp
+    simp only [liftsOf, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    obtain ⟨hp1, hp2⟩ := hp
+    have hmem : p.2 - v ∈ kerS M I := by
+      intro i hi
+      have h1 : h + M i p.2 = 0 := by simpa [hp1] using hp2 i hi
+      rw [map_sub, add_left_cancel (h1.trans (hv i hi).symm), sub_self]
+    refine ⟨⟨p.2 - v, hmem⟩, Finset.mem_univ _, ?_⟩
+    ext
+    · simp [hp1]
+    · simp
+
+/-- Under the rank promise, the base addresses of a function of at most `t` coordinates are
+jointly uniform. -/
+lemma expect_base [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) {t : ℕ} (hrank : RankPromise M t) {F : (ι → X) → ℝ}
+    (hF : F ∈ Junta ι X t) : 𝔼 w : X × U, F (addr M w) = 𝔼 y, F y := by
+  rw [expect_prod_type]
+  rw [Finset.expect_congr rfl (fun x _ => expect_addr_junta M hrank hF x)]
+  exact Fintype.expect_const _
+
+/-- **Opposite corners** (the second-moment identity of the note): fix the translations
+`h, k`, take `w` uniform and the lifts `p, q` uniform over all solutions. Then
+`E P₀² P_{p+q}² = ‖P‖_{2,ρ}⁴ = E P_p² P_q²`, even when the address sets of the expanded terms
+overlap. -/
+theorem opposite_corners [AddCommGroup X] [Fintype X] [DecidableEq X] [AddCommGroup U]
+    [Fintype U] [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ}
+    (hrank : RankPromise M t) (hm : 4 * m ≤ t) {I J : Finset ι} (hIJ : Disjoint I J)
+    (hI : I.card + 2 * m ≤ t) (hJ : J.card + 2 * m ≤ t) (T : ι → X → ℝ)
+    (c : Finset ι → ℝ) (hc : DegLE c m) (h k : X) :
+    (𝔼 w : X × U, 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k,
+        poly c (reads T (addr M w)) ^ 2 * poly c (reads T (addr M (w + p + q))) ^ 2 =
+      normSq T c ^ 2) ∧
+    (𝔼 w : X × U, 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k,
+        poly c (reads T (addr M (w + p))) ^ 2 * poly c (reads T (addr M (w + q))) ^ 2 =
+      normSq T c ^ 2) := by
+  classical
+  obtain ⟨v, hv⟩ : ∃ v : U, ∀ i ∈ I, h + M i v = 0 := by
+    obtain ⟨u, hu⟩ := hrank I (by omega) (fun _ => -h)
+    exact ⟨u, fun i hi => by rw [hu i hi, add_neg_cancel]⟩
+  obtain ⟨v', hv'⟩ : ∃ v : U, ∀ j ∈ J, k + M j v = 0 := by
+    obtain ⟨u, hu⟩ := hrank J (by omega) (fun _ => -k)
+    exact ⟨u, fun j hj => by rw [hu j hj, add_neg_cancel]⟩
+  set Q : (ι → X) → ℝ := fun y => poly c (reads T y) with hQ
+  have hQ2 : (fun y => Q y ^ 2) ∈ Junta ι X (m + m) := junta_poly_sq T hc
+  have hJ1 : ∀ s1 s2 : ι → X, (fun y => Q (y + s1) ^ 2 * Q (y + s2) ^ 2) ∈ Junta ι X t := by
+    intro s1 s2
+    exact junta_mono (by omega) (junta_mul (junta_translate hQ2 s1) (junta_translate hQ2 s2))
+  have hσ : ∀ a : kerS M I, addr M ((h, v) + (0, (a : U))) = addr M (h, v) + stack M a := by
+    intro a; rw [map_add, addr_zero_fst]
+  have hσ' : ∀ a : kerS M J, addr M ((k, v') + (0, (a : U))) = addr M (k, v') + stack M a := by
+    intro a; rw [map_add, addr_zero_fst]
+  constructor
+  · have e1 : ∀ p q : X × U, 𝔼 w : X × U,
+        Q (addr M w) ^ 2 * Q (addr M (w + p + q)) ^ 2 =
+        𝔼 y, Q (y + 0) ^ 2 * Q (y + (addr M p + addr M q)) ^ 2 := by
+      intro p q
+      rw [← expect_base M hrank (hJ1 0 (addr M p + addr M q))]
+      refine Finset.expect_congr rfl (fun w _ => ?_)
+      simp only [map_add, add_zero, add_assoc]
+    calc 𝔼 w : X × U, 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k,
+          Q (addr M w) ^ 2 * Q (addr M (w + p + q)) ^ 2
+        = 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k, 𝔼 w : X × U,
+          Q (addr M w) ^ 2 * Q (addr M (w + p + q)) ^ 2 := by
+          rw [Finset.expect_comm]
+          exact Finset.expect_congr rfl (fun p _ => Finset.expect_comm _ _ _)
+      _ = 𝔼 a : kerS M I, 𝔼 a' : kerS M J, 𝔼 y,
+          Q y ^ 2 * Q (y + (addr M (h, v) + addr M (k, v')) +
+            pairShift M I J (a, a')) ^ 2 := by
+          simp only [e1, add_zero, expect_liftsOf M I h v hv, expect_liftsOf M J k v' hv', hσ,
+            hσ', pairShift_apply]
+          refine Finset.expect_congr rfl (fun a _ => Finset.expect_congr rfl
+            (fun a' _ => Finset.expect_congr rfl (fun y _ => ?_)))
+          congr 3
+          abel
+      _ = normSq T c * normSq T c := by
+          rw [← expect_prod_type (fun d : (kerS M I) × (kerS M J) => 𝔼 y,
+            Q y ^ 2 * Q (y + (addr M (h, v) + addr M (k, v')) + pairShift M I J d) ^ 2)]
+          exact corner_identity₀ M hrank T c hc hIJ hI hJ _
+      _ = normSq T c ^ 2 := (sq _).symm
+  · have e1 : ∀ p q : X × U, 𝔼 w : X × U,
+        Q (addr M (w + p)) ^ 2 * Q (addr M (w + q)) ^ 2 =
+        𝔼 y, Q (y + addr M p) ^ 2 * Q (y + addr M q) ^ 2 := by
+      intro p q
+      rw [← expect_base M hrank (hJ1 (addr M p) (addr M q))]
+      refine Finset.expect_congr rfl (fun w _ => ?_)
+      simp only [map_add]
+    calc 𝔼 w : X × U, 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k,
+          Q (addr M (w + p)) ^ 2 * Q (addr M (w + q)) ^ 2
+        = 𝔼 p ∈ liftsOf M I h, 𝔼 q ∈ liftsOf M J k, 𝔼 w : X × U,
+          Q (addr M (w + p)) ^ 2 * Q (addr M (w + q)) ^ 2 := by
+          rw [Finset.expect_comm]
+          exact Finset.expect_congr rfl (fun p _ => Finset.expect_comm _ _ _)
+      _ = 𝔼 a : kerS M I, 𝔼 a' : kerS M J, 𝔼 y,
+          Q (y + (addr M (h, v) + stack M (a : U))) ^ 2 *
+            Q (y + (addr M (k, v') + stack M (a' : U))) ^ 2 := by
+          simp only [e1, expect_liftsOf M I h v hv, expect_liftsOf M J k v' hv', hσ, hσ']
+      _ = normSq T c * normSq T c := by
+          rw [← expect_prod_type (fun d : (kerS M I) × (kerS M J) => 𝔼 y,
+            Q (y + (addr M (h, v) + stack M (d.1 : U))) ^ 2 *
+              Q (y + (addr M (k, v') + stack M (d.2 : U))) ^ 2)]
+          exact corner_identity₁ M hrank T c hc hIJ hI hJ _ _
+      _ = normSq T c ^ 2 := (sq _).symm
 
 end SquareLemma
 
