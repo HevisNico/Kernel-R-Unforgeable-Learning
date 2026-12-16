@@ -2,8 +2,10 @@
 
 from collections import Counter
 from fractions import Fraction as Q
-from itertools import combinations, combinations_with_replacement, product
-from math import prod
+from functools import reduce
+from itertools import combinations, combinations_with_replacement, permutations, product
+from math import gcd, prod
+from operator import xor
 
 if not __debug__:
     raise RuntimeError("Run with Python assertions enabled.")
@@ -212,9 +214,116 @@ def family():
                   f" maximum change={delta}")
 
 
+def psd(matrix):
+    """Integer Schur complements, normalizing each to keep numbers small."""
+    a = [list(row) for row in matrix]
+    while a:
+        pivot, row = a[0][0], a[0][1:]
+        if pivot < 0 or (not pivot and any(row)):
+            return False
+        rest = [r[1:] for r in a[1:]]
+        if pivot:
+            rest = [[pivot * v - x * y for v, y in zip(r, row)]
+                    for r, x in zip(rest, row)]
+            scale = gcd(*(x for r in rest for x in r)) or 1
+            rest = [[x // scale for x in r] for r in rest]
+        a = rest
+    return True
+
+
+def masks(n, k):
+    return [sum(1 << i for i in u) for u in combinations(range(n), k)]
+
+
+def sign(a, x):
+    return 1 - 2 * ((x & a).bit_count() % 2)
+
+
+def moment_matrix(n, moments):
+    labels = [0] + masks(n, 1) + masks(n, 2)
+    return [[moments[a ^ b] for a in labels] for b in labels]
+
+
+def four_cells(m):
+    # All-minus inclusive counts on subsets of four columns.
+    high = masks(4, 3) + [15]
+    tables = {}
+    for trial in product(range(3), repeat=len(high)):
+        inc = {x: (m, 4, 2)[x.bit_count()] for x in range(16)
+               if x.bit_count() <= 2}
+        inc.update(zip(high, trial))
+        counts = [sum((-1)**((u ^ x).bit_count()) * c for u, c in inc.items()
+                      if (u & x) == x) for x in range(16)]
+        if min(counts) < 0:
+            continue
+        counts[0] -= m - 8
+        assert min(counts) >= 0 and sum(counts) == 8
+        mu = [sum(c * sign(s, x) for x, c in enumerate(counts)) for s in high]
+        assert mu == [8 * (1 - t) for t in trial[:4]] + [
+            8 * (3 - sum(trial[:4]) + 2 * trial[4])]
+        assert sorted(map(abs, mu)) == [0, 0, 0, 0, 8]
+        tables[tuple(mu)] = counts
+    assert len(tables) == 10
+    return tables
+
+
+def five_columns(options):
+    # Glue the five four-position tables on their common triple moments.
+    scopes = masks(5, 4)
+    triples = masks(5, 3)
+    keys = triples + scopes
+    accepted = {8: set(), 9: set()}
+    tested = 0
+
+    def visit(i, mu):
+        nonlocal tested
+        if i < len(scopes):
+            scope = scopes[i]
+            positions = [t for t in triples if (scope & t) == t] + [scope]
+            for t in options:
+                new = dict(zip(positions, t))
+                if all(mu.get(s, val) == val for s, val in new.items()):
+                    visit(i + 1, {**mu, **new})
+            return
+        tested += 1
+        for m in (8, 9):
+            original = {s: val + m - 8 for s, val in mu.items()}
+            if psd(moment_matrix(5, original)):
+                accepted[m].add(tuple(mu[s] for s in keys))
+
+    visit(0, {s: 8 if s == 0 else 0 for s in range(32) if s.bit_count() <= 2})
+    # Independently generate all choices of five distinct nonconstant
+    # characters of the three-bit cube, with arbitrary sign orientations.
+    realizable = set()
+    for labels in permutations(range(1, 8), 5):
+        supports = [s for s in keys if reduce(
+            xor, (v for i, v in enumerate(labels) if (s >> i) & 1)) == 0]
+        for flip in range(32):
+            realizable.add(tuple(8 * sign(s, flip) if s in supports else 0
+                                 for s in keys))
+    assert accepted[8] == accepted[9] == realizable
+    print(f"  five columns: {tested} consistent families per mass,"
+          f" {len(realizable)} pass PSD at each mass, exactly the cube families")
+
+
+def appendix():
+    print("Four-position tables before sampling")
+    weights = [(-1, 3, 1, 1, 3)[x.bit_count()] for x in range(16)]
+    mu = [sum(c * sign(s, x) for x, c in enumerate(weights)) for s in range(16)]
+    k = moment_matrix(4, mu)
+    assert mu[0] == 24 and psd(k) and rank(k) == 10
+    assert all((h*h - 5*h + 5)**2 == 1 + 24*(h == 0) for h in range(5))
+    print("  signed example: mass=24, minimum entry=-1, PSD rank=10")
+    tables = four_cells(8)
+    assert tables == four_cells(9)
+    assert rank(moment_matrix(3, [8] + [0]*7)) == 7
+    print("  four columns: 10 tables at each mass, identical after subtraction")
+    five_columns(tables)
+
+
 if __name__ == "__main__":
     diamond()
     small_graphs()
     print("Two graphs from each chain of triangles")
     family()
-
+    appendix()

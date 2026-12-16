@@ -2,7 +2,7 @@
 
 **Kernel R** · Research preprint for review · 16 December 2026
 
-[Paper (PDF, 12 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
+[Paper (PDF, 16 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
 
 **Can three separate readings reveal that two vertices always agree when any two complete draws are independent?**
 
@@ -44,6 +44,16 @@ In the graph with every edge except $CD$ on four vertices, the chance of a zero 
 | 4 | $+,+,-,-$ | All triples | $\Theta(p^{-4})$ |
 
 The rare colorings come from one factor of a graph product. In the cubic array, every mixed term contains a single factor with mean zero. Four draws allow a term with two factors of each kind. This accounts for the change in sample cost. The lower bounds allow adaptive choices within and across blocks.
+
+## Can the population be certified before sampling?
+
+[Theorem 8, pp. 13–16](reset.pdf#page=13) extends the four-position existence and uniqueness result in [When local counts determine a population](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.pdf) from seven rows to **nine**. It starts with consistent integer counts on at most four positions. For a pin $A$ specifying letters at some positions, let $n(A)$ be its count. The required matrix has entries $K[A,B]=n(A\cup B)$ for pins of size at most two, using zero for conflicts.
+
+If $K$ is positive semidefinite and the total is at most nine, a unique population realizes the tables. The conclusion even allows signed input entries and guarantees uniqueness among nonnegative measures. The rank need no longer equal the number of distinct rows. On the full three-bit cube it is seven for eight distinct rows.
+
+The proof removes determined rows, reduces mass nine to a balanced eight-row problem and glues local tables by their sign products. A separate calculation gives an exact threshold of 24 for the first possible **negative table entry** under the matrix and integer conditions. The maximum total guaranteeing a population remains open.
+
+The checker compares all 312 consistent families on five reduced columns at each of masses eight and nine. At either mass the 60 passing the matrix test agree exactly with a separate enumeration using cube characters.
 
 ## Reproduction and limits
 
