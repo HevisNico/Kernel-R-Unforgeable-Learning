@@ -1,6 +1,7 @@
 module
 
 public import AndreevControlBound
+public import AndreevBitTime
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
@@ -46,13 +47,6 @@ theorem weil_bound (K : Type) [Field K] [Fintype K] (odd : ringChar K ≠ 2) : W
 
 theorem quadratic_bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) : QuadraticBound (ZMod p) :=
   WeilBound.quadratic hm (weil_bound _ (by rw [ZMod.ringChar_zmod_n]; omega))
-
-/-- Obtaining the field sites required by the finite construction. -/
-def OrbitSearch : Prop :=
-  ∀ (v D p : ℕ) [NeZero D] [Fact p.Prime],
-    (∃ h : ℕ, D = 3 ^ h) → 3 ≤ D → 4 * D ∣ p - 1 → modulus (v + 1) D < p →
-    ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
-      (Sites.compute v D (Tableau.elems p) ζ c t).Valid ζ c t D
 
 open scoped _root_.Andreev.Cyclotomic in
 theorem search
@@ -122,6 +116,16 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
   obtain ⟨o⟩ := build G params
   obtain ⟨h₂, hm⟩ := field_tests (params.mod_twelve hp.out)
   exact ⟨o.realize h₂ hm⟩
+
+open BitProgram in
+/-- The actual matrix returned by the deterministic forward function.
+No time bound on either search is needed for this statement. -/
+theorem equal_computed (g : Circuit n v) :
+    let z := Forward.reduce (Gates.encode g)
+    ∃ hp : z.1.Prime, letI : Fact z.1.Prime := ⟨hp⟩
+      z.1 % 12 = 1 ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧ (8*z.2.1)^2 < z.1 ∧
+      z.2.1 ≤ 127*(v+1)^2 ∧ Forward.Correct g z.1 z.2.1 z.2.2 :=
+  Forward.sound (search quadratic_bound) quadratic_bound g
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :
