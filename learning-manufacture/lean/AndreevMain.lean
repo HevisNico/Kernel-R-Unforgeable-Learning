@@ -92,7 +92,11 @@ theorem OrbitSearch.construct (find : OrbitSearch) : LocalConstruction := by
   have div : d ∣ Fintype.card (ZMod p) - 1 := by
     rw [ZMod.card]
     exact dvd_trans (dvd_mul_left _ 4) h.divides
-  obtain ⟨ζ, hz⟩ := primitive div
+  let m := Fintype.card (ZMod p) - 1
+  let g := Generator.generator (Tableau.elems p) m
+  have hg : IsPrimitiveRoot g m := (Generator.generator_spec Tableau.covers (dvd_refl m)).1
+  have hm : 0 < m := Nat.sub_pos_of_lt Fintype.one_lt_card
+  have hz : IsPrimitiveRoot (g ^ (m / d)) d := hg.pow hm (Nat.div_mul_cancel div).symm
   have three : 3 ∣ d := by
     obtain ⟨m, hm⟩ := h.power
     have ne : m ≠ 0 := by
@@ -100,10 +104,10 @@ theorem OrbitSearch.construct (find : OrbitSearch) : LocalConstruction := by
       have := h.three
       simp [hm, he] at this
     exact hm ▸ dvd_pow_self 3 ne
-  obtain ⟨c⟩ := Coord.exists_coord (K := ZMod p) (by decide : 0 < 2)
-    (by rw [ZMod.card]; exact dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 4) d) h.divides)
-  obtain ⟨t⟩ := Coord.exists_coord (by decide : 0 < 3) (dvd_trans three div)
-  obtain ⟨s, ok⟩ := find w d p h.power h.three h.divides h.large ζ hz c t
+  let c := Coord.ofGenerator (by decide : 0 < 2)
+    (by rw [ZMod.card]; exact dvd_trans (dvd_mul_of_dvd_left (by decide : 2 ∣ 4) d) h.divides) g hg
+  let t := Coord.ofGenerator (by decide : 0 < 3) (dvd_trans three div) g hg
+  obtain ⟨s, ok⟩ := find w d p h.power h.three h.divides h.large _ hz c t
   exact Sites.assemble ok hz h.power three h.enough
 
 theorem LocalConstruction.realizations (build : LocalConstruction)

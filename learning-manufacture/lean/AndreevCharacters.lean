@@ -2,7 +2,7 @@ module
 
 public import AndreevProduct
 public import AndreevLocal
-public import AndreevPowers
+public import AndreevGenerator
 
 /-! # Character coordinates for local tests
 
@@ -26,30 +26,22 @@ structure Coord (K : Type) [Field K] (r : ℕ) where
 
 namespace Coord
 
-theorem exists_coord [Fintype K] (hr : 0 < r) (div : r ∣ Fintype.card K - 1) :
-    Nonempty (Coord K r) := by
+/-- Both character coordinates can be computed with one generator.
+Each lookup takes at most |K| - 1 field multiplications. -/
+def ofGenerator [Fintype K] [DecidableEq K] (hr : 0 < r)
+    (div : r ∣ Fintype.card K - 1) (g : K) (hg : IsPrimitiveRoot g (Fintype.card K - 1)) :
+    Coord K r := by
   let m := Fintype.card K - 1
   have pos : 0 < m := Nat.sub_pos_of_lt Fintype.one_lt_card
-  have : NeZero m := ⟨pos.ne'⟩
-  obtain ⟨g, hg⟩ := primitive (K := K) (dvd_refl m)
-  have ex (x : K) : ∃ n : ℕ, x ≠ 0 → g ^ n = x := by
-    by_cases h : x = 0
-    · exact ⟨0, fun ne => (ne h).elim⟩
-    have e : (Units.mk0 x h) ^ Nat.card Kˣ = 1 := pow_card_eq_one'
-    rw [Nat.card_units, Nat.card_eq_fintype_card] at e
-    have he : x ^ m = 1 := by
-      simpa only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one]
-        using congrArg Units.val e
-    obtain ⟨n, _, hn⟩ := hg.eq_pow_of_pow_eq_one he
-    exact ⟨n, fun _ => hn⟩
-  choose log hlog using ex
+  let log := Generator.log m g
+  have hlog (x : K) (hx : x ≠ 0) : g ^ log x = x := (Generator.log_spec hg hx).2
   have same {a b : ℕ} (e : g ^ a = g ^ b) : (a : ZMod r) = (b : ZMod r) := by
     apply (ZMod.natCast_eq_natCast_iff a b r).mpr
     apply Nat.ModEq.of_dvd div
     change a % m = b % m
     apply hg.pow_inj (Nat.mod_lt _ pos) (Nat.mod_lt _ pos)
     rw [hg.eq_orderOf, pow_mod_orderOf, pow_mod_orderOf, e]
-  refine ⟨⟨fun x => (log x : ZMod r), ?_, ?_⟩⟩
+  refine ⟨fun x => (log x : ZMod r), ?_, ?_⟩
   · intro x y hx hy
     rw [← Nat.cast_add]
     exact same (by rw [hlog _ (mul_ne_zero hx hy), pow_add, hlog _ hx, hlog _ hy])
@@ -63,6 +55,11 @@ theorem exists_coord [Fintype K] (hr : 0 < r) (div : r ∣ Fintype.card K - 1) :
       have e : g ^ log (y ^ r) = g ^ (log y * r) := by
         rw [hlog _ hx, pow_mul, hlog _ hy]
       rw [same e, Nat.cast_mul, ZMod.natCast_self, mul_zero]
+
+theorem exists_coord [Fintype K] (hr : 0 < r) (div : r ∣ Fintype.card K - 1) :
+    Nonempty (Coord K r) := by
+  obtain ⟨g, hg⟩ := primitive (K := K) (dvd_refl (Fintype.card K - 1))
+  exact ⟨ofGenerator hr div g hg⟩
 
 variable (c : Coord K r)
 
