@@ -166,9 +166,12 @@ theorem restrict (hm : 1 ≤ m) (ha : m + a = n) (π : Order n) :
 end Restrict
 
 /-- **The residual bound for every large `n`.** With `n' = 10⌊n/10⌋ = 5G`,
-`G = 2⌊n/10⌋` even: `2^{⌊6n/5⌋} ≤ 2^{11} 2^{6G} ≤ 2^{c₀+11} R_π(k)`. -/
+`G = 2⌊n/10⌋` even: `2^{⌊6n/5⌋} ≤ 2^{11} 2^{6G} ≤ 2^{c₀+11} R_π(k)`, where
+`c₀ = cExp (2^20 + 1)`. -/
 theorem residualBound : ResidualBound := by
-  obtain ⟨c0, G0, hG⟩ := rows_five
+  obtain ⟨c0, G0, hG⟩ : ∃ c0 G0 : ℕ, ∀ G ≥ G0, Even G → ∀ π : Order (5 * G),
+      ∃ h ≤ 2 * (5 * G), 2^(6 * G) ≤ 2^c0 * (rows (5 * G) (left π h) (right π h)).card :=
+    ⟨_, rows_five⟩
   refine residualBound_of_nat (c0 + 11) (10 * G0 + 10) fun n hn π => ?_
   obtain ⟨ρ, hρ⟩ := Restrict.restrict (m := 5 * (2 * (n / 10))) (a := n - 10 * (n / 10))
     (by omega) (by omega) π

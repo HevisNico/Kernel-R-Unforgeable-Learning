@@ -282,25 +282,25 @@ theorem rows_of_cut_yx {G P C h : ℕ} {π : Order (5 * G)} (hh : h ≤ 2 * (5 *
 
 /-! ### Theorem 1 for `n = 5G`, `G` even -/
 
-/-- **Theorem 1 for `n = 5G` with `G` even and large.** There is an absolute
-constant `c₀` such that for every reading order `π` of the `2n` input bits
-there is a cut `h ≤ 2n` with `2^{6G} ≤ 2^{c₀} R_π(h)`, where `R_π(h)` counts
-the distinct residuals. One may take `c₀ = cExp (2^20 + 1)`
-(`countConst_le`). -/
-theorem rows_five : ∃ c0 G0 : ℕ, ∀ G ≥ G0, Even G → ∀ π : Order (5 * G),
-    ∃ h ≤ 2 * (5 * G), 2^(6 * G) ≤ 2^c0 * (rows (5 * G) (left π h) (right π h)).card := by
+/-- **Theorem 1 for `n = 5G` with `G` even and large.** For every reading
+order `π` of the `2n` input bits there is a cut `h ≤ 2n` with
+`2^{6G} ≤ 2^{c₀} R_π(h)`, where `R_π(h)` counts the distinct residuals and
+`c₀ = cExp (2^20 + 1)` is absolute. -/
+theorem rows_five : ∃ G0 : ℕ, ∀ G ≥ G0, Even G → ∀ π : Order (5 * G),
+    ∃ h ≤ 2 * (5 * G),
+      2^(6 * G) ≤ 2^(cExp (Cabs + 1)) * (rows (5 * G) (left π h) (right π h)).card := by
   obtain ⟨G0, hT⟩ := someTest_target
-  generalize Cabs = A at hT
-  obtain ⟨K, hK⟩ : ∃ K : ℕ, ∀ C ≤ A + 1, countConst C ≤ K :=
-    ⟨_, fun C hC => countConst_mono hC⟩
-  obtain ⟨c0, hc0⟩ : ∃ c0 : ℕ, K ≤ 2^c0 := ⟨K, Nat.lt_two_pow_self.le⟩
-  refine ⟨c0, max G0 (2 * A + 3278), fun G hG hGe π => ?_⟩
+  generalize Cabs = A at hT ⊢
+  have hK : ∀ C ≤ A + 1, countConst C ≤ 2^(cExp (A + 1)) :=
+    fun C hC => (countConst_mono hC).trans (countConst_le (A + 1))
+  generalize cExp (A + 1) = c0 at hK ⊢
+  refine ⟨max G0 (2 * A + 3278), fun G hG hGe π => ?_⟩
   have hG0 : G0 ≤ G := le_of_max_le_left hG
   have hG1 : 2 * A + 3278 ≤ G := le_of_max_le_right hG
   have hfin : ∀ C ≤ A + 1, ∀ h, 2^(6 * G) ≤ countConst C *
       (rows (5 * G) (left π h) (right π h)).card →
       2^(6 * G) ≤ 2^c0 * (rows (5 * G) (left π h) (right π h)).card :=
-    fun C hC h hr => hr.trans (Nat.mul_le_mul_right _ ((hK C hC).trans hc0))
+    fun C hC h hr => hr.trans (Nat.mul_le_mul_right _ (hK C hC))
   obtain ⟨h, hh, ⟨hc, p, hGp, hp4, hst, hcnt⟩ | ⟨hc, p, hGp, hp4, hst, hcnt⟩⟩ :=
     Cut.choose_cut (by omega) hGe π
   · have ht := hT G hG0 p hGp hp4 (left π h) (right π h) (left_sub π h) (right_sub π h) hst
