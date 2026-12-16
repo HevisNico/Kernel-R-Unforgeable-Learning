@@ -1,0 +1,515 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={When local counts determine a population},
+ pdfauthor={Kernel R},pdfsubject={Integer marginals, positive moments and 3-colorings}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}When local counts determine a population}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+
+
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\calA}{\mathcal A}
+
+
+\newcommand{\loc}{\widetilde\mu}
+
+
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{22}{26}\selectfont When local counts determine a population\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Can one describe a population by counts alone, without identifying any individual row across observations? Suppose the counts agree on overlaps through order $2d$ and their degree-$d$ moment matrix is positive semidefinite. If the total count is less than $2^{d+1}$, the data determine a unique multiset of complete rows. We give an adaptive reconstruction using counts through order $d+1$ under this promise. For graph colorings, a rare local pattern has a separate extension guarantee requiring no matrix test.
+
+We also construct triangle-free graphs on which the true number of proper 3-colorings, consistent integer counts through linear order, a positive moment matrix and all true triple frequencies except those including both endpoints of one pair still permit a false disagreement probability of $1/8$. Each local table counts all colorings of a graph with the same total that differs only away from the positions in that table. No global distribution on the given graph can realize the tables.
+
+\section{Starting from counts}\label{intro}
+Take $N$ positions with finite alphabet $\calA$ and $1\le d\le N$. A \emph{pin} $A$ prescribes a letter at each position of a set $I$ and has size $|I|$. For each pin of size at most $2d$ we have a nonnegative integer $n(A)$. The empty pin has count $M>0$. For any new position $i$ and $|A|<2d$ we require
+\[
+                n(A)=\sum_{a\in\calA}n(A\cup\{i=a\}).
+\]
+Write $n(A\cup B)=0$ for conflicting prescriptions. Form the matrix
+\begin{equation}\label{moment}
+       K_d[A,B]=n(A\cup B),\qquad |A|,|B|\le d .
+\end{equation}
+Any population gives a positive semidefinite matrix, written $K_d\succeq0$. Indeed its columns are represented by the vectors of zeros and ones telling which rows meet each pin. We assume no correspondence between individuals in different tables.
+
+\begin{theorem}\label{small}
+If $K_d\succeq0$ and $M<2^{d+1}$, a unique multiset of $M$ full words has these counts. Even among nonnegative real measures of total mass $M$ the extension is unique. Its number of distinct words is $\rk K_d$.
+
+Under the promise, one can list the words with their multiplicities using $O(|\calA|NM(d+1))$ adaptive count queries of order at most $d+1$ and time polynomial in $N,|\calA|,M$.
+\end{theorem}
+The query bound concerns reconstruction once the hypotheses hold. Testing positivity of the entire matrix or computing the counts from constraints may require much more work.
+
+\newpage
+\section{Two small populations}\label{examples}
+\textbf{Why a matrix across observations?}
+Take three binary positions with total count two. At each position the counts are one zero and one one. On each pair put one copy of $01$ and one of $10$. Every overlap agrees. There is no binary word whose three pairs all disagree.
+
+The matrix $K_1$ detects this using all three pairs together. Write $X_i$ for the indicator of a one at position $i$. Extend the counts linearly to a functional $L$ on products of at most two indicators by using the count of their joint assignment. The constant has value $L(1)=2$. Then
+\[
+                   L\big[(X_1+X_2+X_3-1)^2\big]=3-6+2=-1 .
+\]
+Thus consistency under deletion of coordinates can hold even when the collective test fails.
+
+\textbf{Why a bound on the total?}
+With four binary positions take total count four. Every pair has one copy of each of $00,01,10,11$. The matrix $K_1$ is positive semidefinite. The independent fair bits with total mass four realize these moments as a real measure. But the five functions
+\[
+                     1,\quad 2X_i-1\quad (1\le i\le4)
+\]
+are pairwise orthogonal with positive squared norms. A population of four rows would give five such vectors in $\R^4$. Thus Theorem~\ref{small} cannot include $M=2^{d+1}$ for $d=1$. We make no claim of a sharp threshold for each larger $d$.
+
+\subsection{The form of the positive result}
+Use a real variable $x_{ia}$ for the indicator that position $i$ has letter $a$. We use the identities
+\[
+     x_{ia}^2=x_{ia},\qquad x_{ia}x_{ib}=0\ (a\ne b),\qquad \sum_a x_{ia}=1.
+\]
+The monomial $x_A$ is the product of the indicators of a pin $A$. The functional $L(x_A)=n(A)$ respects the identities through degree $2d$ by consistency. Positive semidefiniteness means $L(f^2)\ge0$ for every polynomial $f$ of degree at most $d$.
+
+We prove a stronger sufficient condition. For each choice of $d$ distinct positions choose one distinguished letter at each. These $d$ yes-or-no tests partition the local table into $2^d$ cells. It suffices that \emph{each such partition has at least one cell with count zero or one}. This holds when $M<2^{d+1}$. A zero removes a degree-$d$ monomial. A one first identifies a complete word that can be removed from every table at once.
+
+\newpage
+\section{Removing uniquely identified rows}\label{peel}
+Represent $K_d$ as a Gram matrix of vectors $v_A$, so $\langle v_A,v_B\rangle=n(A\cup B)$. Let $v_f$ be the corresponding linear combination for a polynomial $f$ of degree at most $d$.
+
+\begin{lemma}\label{one}
+Each pin $A$ of size at most $d$ with $n(A)=1$ determines a full word $w$. Distinct words so obtained give orthogonal unit vectors. Subtracting one copy of each such word leaves a positive semidefinite matrix of the form~\eqref{moment}.
+\end{lemma}
+\begin{proof}
+For each position $i$, exactly one possible value extends $A$ with count one, by nonnegativity and integrality. Write it as $w_i$. In the table on the union of $A$ and any pin $B$ of size at most $d$, the unit mass on $A$ must therefore be at the restriction of $w$. Consequently
+\begin{equation}\label{unit}
+           \langle v_A,v_B\rangle=\ind\{w\text{ meets }B\}.
+\end{equation}
+Two count-one pins giving the same word have unit vectors with inner product one, hence the same vector. If two such pins have nonzero intersection count, that count is one. Their vectors then agree, so~\eqref{unit} applied to each single position gives identical words. The distinct vectors are orthogonal.
+
+Project every vector off their span. Its new inner products subtract exactly the indicated row contributions by~\eqref{unit}. Each count through order $2d$ is an entry of the matrix by splitting the pin into two parts. Thus the new matrix comes from the same subtraction in every table.
+\end{proof}
+Write $L'$ for the residual functional. It still respects the indicator identities. We do not need to assume that all its entries are nonnegative. Every nonnegative global extension of $L$ must give mass exactly one to each removed word, by the conditional argument just used.
+
+\subsection{Why the rank stops growing}
+In any partition of page~\pageref{examples}, take a cell with count zero or one. Its indicator $f$ is a product of the selected $x_{ia}$ or $1-x_{ia}$. A count-one cell contains exactly one exact pin on those positions of count one. It loses that unit under projection. For a zero cell the original vector already vanishes. Thus in either case $L'(f^2)=0$.
+
+The highest-degree term of $f$ is, up to sign, the product of the $d$ selected indicators. Its vector in the residual Gram matrix is therefore a linear combination of vectors of degree at most $d-1$. This applies to every degree-$d$ pin. The rank is \emph{flat}, meaning the vectors through degree $d-1$ already span the entire space.
+
+\newpage
+\section{Recovering an integer measure}\label{flat}
+We give the finite alphabet version of the flat extension argument~\cite{laurent,lm} and then recover integrality. Write $[f]$ for the residual vector of $f$, and let $V$ be the span of these vectors through degree $d$. For $\deg f\le d-1$ put
+\[
+                          T_{ia}[f]=[x_{ia}f].
+\]
+These maps are defined on $V$ by flatness. They are well-defined since
+\[
+               \norm{[x_{ia}f]}^2=L'(x_{ia}f^2)=\langle[f],[x_{ia}f]\rangle
+\]
+vanishes if $[f]=0$. Each map is self-adjoint by the product formula. For $\deg f,\deg g\le d-1$,
+\[
+      \langle T_{ia}T_{jb}[f],[g]\rangle=L'(x_{ia}x_{jb}fg).
+\]
+Hence these maps commute, are projections, and are pairwise orthogonal for distinct letters at a position. At every position they sum to the identity.
+
+The simultaneous eigenspaces are labeled by full words $w$, with just one selected letter at each position. The vector $[1]$ is cyclic since applying the maps gives every pin vector. Thus each nonzero joint eigenspace is one-dimensional and the squared norm $m_w$ of the projection of $[1]$ there is positive. For any pin of size at most $2d$, split it in two and take the inner product of the pin vectors. This gives
+\[
+                        L'(x_A)=\sum_{w\text{ meets } A} m_w .
+\]
+The zero space gives the zero measure.
+
+For uniqueness, in any realizing nonnegative measure the same polynomial vectors are the indicator functions in its $L^2$ space. Flatness makes their span closed under multiplication by every letter indicator. As it contains the constant, it contains all point indicators. The same operators therefore recover precisely the atoms and weights of this measure.
+
+\subsection{Integer weights and rank}
+All the residual cell polynomials chosen on page~\pageref{peel} vanish on the residual support by positivity. Solve each for its top monomial. The coefficients are integers because the leading coefficient is $1$ or $-1$. On the support, repeatedly replace any $d$ factors of a full point indicator by the lower-degree expression. Each step reduces the total degree. Integrating the final integer combination of pins of size below $d$ gives an integer, since the residual low-order counts are integers. This proves $m_w\in\mathbb Z$.
+
+Add back the removed words. None occurs in the residual support since its defining pin now has count zero. The number of removed words is exactly the dimension projected away. Adding $\dim V$ gives $\rk K_d$. This proves the existence, uniqueness and rank claims of Theorem~\ref{small}.
+
+\newpage
+\section{Reading the population and extending a rare pattern}\label{extract}
+\textbf{Listing the words.}
+Under Theorem~\ref{small}, start with the empty pin and the remaining population. Query every one-position refinement. If all positions are determined, output the resulting word with the entire mass of this pin. Otherwise choose a position that splits the mass and follow a smallest positive part. Its count is at most half the parent count. Repeat until all positions are determined.
+
+After at most $\lfloor\log_2 M\rfloor\le d$ splits the count is one or the word was already determined. Queries use at most $d+1$ positions. Subtract the emitted words from subsequent answers, restarting from the empty pin each time. Existence of the integral population just proved guarantees correct residual answers. There are at most $M$ iterations, proving the query and time bounds. The procedure needs no eigenvectors and never enumerates the ambient word space.
+
+\textbf{A rank variant.}
+With real nonnegative tables, $\rk K_d<2^d$ also suffices for a unique nonnegative global measure if $K_d\succeq0$. Indeed the cell vectors of any partition on page~\pageref{examples} are mutually orthogonal. One must vanish, giving flatness without removing any words. The weights may now be real.
+
+\subsection{A separate guarantee for graph colorings}
+Let the positions be vertices of a graph $H$. Suppose equal colors on adjacent vertices have count zero. This condition is inherited by every table containing the two endpoints. The next assertion uses just consistency of the nonnegative integer tables.
+
+\begin{theorem}\label{rare}
+Let $A$ be a positive pin of size $s\le 2d-2$. If
+\[
+                              n(A)<2^{2d-1-s},
+\]
+then $A$ extends to a proper coloring of $H$. Such a coloring can be found with $O(|\calA|Nd)$ count queries.
+\end{theorem}
+\begin{proof}
+Condition on the current pin. If every vertex has a color of conditional probability strictly greater than $1/2$, choose those colors. The choices agree with the pin. Adjacent vertices cannot choose the same color since the conditional pair table would put positive mass on that agreement.
+
+Otherwise pick a vertex with no strict majority. Append any positive color there, at most halving the count. After at most $2d-2-s$ such steps, the count is strictly below two, so all conditional choices are deterministic. At every step the current pin leaves room for the two positions of the pair argument. All requested tables therefore exist.
+\end{proof}
+For instance, a positive count on $C=0,D=1$ that cannot be extended must be at least $2^{2d-3}$. Reading a positive pin alone gives no such witness when its count is large.
+
+\textbf{Limits of this test.}
+The constructed extension respects the graph. It need not occur in any prescribed empirical sample. Conversely, reconstructing a sample gives the forced equalities of the entire graph only if the population includes all proper colorings, or if coverage of the relevant pairs is known.
+
+\newpage
+\section{High-order counts with a false separation}\label{negative}
+Return to three colors. Write $\Col(H)$ for all proper colorings with labeled colors $\F$, and let $\mu$ denote their uniform law. We ask about the two endpoints $C,D$ of~\cite{pair}. Call a set \emph{allowed} if it has size at most three and does not contain both endpoints. A family of local laws means one probability table on every specified set, agreeing under marginalization. It need not have a global realization.
+
+\begin{theorem}\label{large}
+There is a constant $c>0$ and an efficiently constructible infinite family of triangle-free graphs $H$ on $N$ vertices, with $d=\lfloor cN\rfloor$, having the following properties.
+\begin{enumerate}[label=(\roman*)]
+\item $C,D$ are nonadjacent with exactly the same four neighbors. Every proper coloring has $C=D$. The colorings have rank $N-1$ over $\F$.
+\item Let $M=|\Col(H)|$. There are consistent nonnegative integer tables $n$ on all sets of at most $2d$ positions, of total $M$, with $K_d\succeq0$. The associated local laws $\loc=n/M$ agree with $\mu$ on every allowed set. Yet
+\[
+                      \loc(C\ne D)=1/8,\qquad \mu(C\ne D)=0 .
+\]
+\item For each $|I|\le 2d$, the table on $I$ counts the restrictions of \emph{all} proper colorings of a graph $H_I$ on the same vertex set with exactly $M$ colorings. This graph differs from $H$ by a bounded number of edge edits, none incident to $I$.
+\item One can supply $M$ in binary and a polynomial-size set $S$ of distinct actual colorings of $H$, of rank $N-1$, giving the true frequencies on all allowed sets. Both outputs are deterministic and take polynomial time.
+\end{enumerate}
+\end{theorem}
+
+The graph $H_I$ can depend on $I$. If one graph on the same labeled vertices agreed on incidences at all positions, it would equal $H$. No global law can realize $\loc$, since every edge constraint has probability one while disagreement of the forced pair has positive probability.
+
+On page~\pageref{mix} we give a variant retaining every supplied sample count as a lower bound through order $2d$, with separation $1/8-2^{-\Omega(N)}$. The original value $1/8$ is optimal even among the local laws satisfying the uniform conditional rule on the endpoints and the exact allowed frequencies. That upper bound uses only six positions.
+
+The first part of the paper concerns small integer totals. In this example $M=2^{\Theta(N)}$. The two regimes are consistent with one another. We do not determine the minimum possible total for a false separation.
+
+\newpage
+\section{Moving one parity defect}\label{source}
+We give a self-contained version of the parity construction underlying sum-of-squares lower bounds~\cite{grig,bs}. Let $X$ be a connected loopless multigraph on $n$ vertices with $m$ edges, maximum degree eight and
+\begin{equation}\label{exp}
+                |\delta U|\ge (2/5)|U|\qquad (|U|\le n/2),
+\end{equation}
+where $\delta U$ is the edge cut, parallel edges counted individually. Such graphs are available explicitly. Use the eight moves on $\mathbb Z_s^2$ of~\cite[Construction 8.1 and Theorem 8.2]{hlw}, namely $(x,y)\mapsto(x+2y+j,y)$ and $(x,y)\mapsto(x,y+2x+j)$ for $j=0,1$ and their inverses. The adjacency eigenvalue bound off the constants is $5\sqrt2$. Applying the Laplacian to the indicator of $U$ bounds the cut below by
+\[
+              (8-5\sqrt2)|U|(1-|U|/n)\ge (2/5)|U|
+\]
+for $n=s^2$ and $|U|\le n/2$. Removing loops changes no cut.
+
+Choose a root $o$. Let $\tau_o=-1$ and $\tau_v=+1$ elsewhere. Put a sign $z_e$ on each edge. The equations
+\[
+                         \prod_{e\ni v} z_e=\tau_v
+\]
+are inconsistent by multiplying them all. For each vertex $w$, flip the required sign at $w$. Now there are exactly $2^{m-n+1}$ solutions. Choose all signs off a spanning tree freely and determine the tree signs from the leaves inward. The last equation follows from the total sign. Denote the uniform law on this corrected system by $\pi^w$.
+
+\subsection{Local restrictions}
+Let $L_*=\lfloor n/40\rfloor$. For $F\subseteq E(X)$ of size at most $L_*$, the graph $X-F$ has a unique component $B_F$ of size greater than $n/2$. Otherwise summing~\eqref{exp} over the components gives $(2/5)n\le2|F|$. The complement of $B_F$ has size at most $(5/2)|F|\le n/16$ by its cut.
+
+Define the local law $\pi_F$ by restricting $\pi^w$ to $F$ for any $w\in B_F$. To see independence of $w$, take a path in $X-F$ between two choices of defect and negate every edge sign on the path. This maps one full solution set bijectively to the other without changing $F$. If $F\subseteq F'$, then $B_{F'}\subseteq B_F$, giving consistency.
+
+Each individual vertex equation holds within its own star table. Deleting the entire star isolates that vertex, so the defect must lie elsewhere. Thus the local laws satisfy all original equations even though their product is impossible.
+
+\newpage
+\section{A single positive moment matrix}\label{psd}
+Consistency on overlaps ensures positivity of functions of one small set. A polynomial can add many monomials using different sets, so nonnegativity of the expected square of the sum requires a separate argument.
+
+For $A\subseteq E(X)$ put $\chi_A(z)=\prod_{e\in A} z_e$. Define $\mathcal L(\chi_A)$ by the local law $\pi_A$ for $|A|\le L_*$ and extend linearly with $z_e^2=1$. Then
+\begin{equation}\label{cutmom}
+ \mathcal L(\chi_A)=
+ \begin{cases}
+ 0 & A\text{ is not a cut},\\
+ \prod_{v\in U}\tau_v & A=\delta U,\quad |U|< n/2 .
+ \end{cases}
+\end{equation}
+
+Indeed a noncut meets a cycle oddly. To check this, label each vertex by the parity of $A$ along a tree path from the root. If no fundamental cycle meets $A$ oddly, the resulting vertex labels realize $A$ as their cut. Negating the signs on an odd-intersection cycle preserves each corrected system and reverses the character. For a cut, its smaller side $U$ lies outside $B_A$, so it has size at most $n/16$. Multiplication of the corrected equations on $U$ gives the displayed sign, since the flipped vertex is outside $U$.
+
+\begin{lemma}\label{positive}
+For every real multilinear polynomial $f$ in the edge signs of degree at most $\lfloor L_*/2\rfloor$, $\mathcal L(f^2)\ge0$.
+\end{lemma}
+\begin{proof}
+Index a matrix by edge sets of size at most $\lfloor L_*/2\rfloor$, with entries $\mathcal L(\chi_{A\triangle B})$. Partition the indices by $A\sim B$ if $A\triangle B$ is a cut. This is an equivalence relation because cuts add by symmetric difference. Entries between different classes are zero.
+
+Within a class choose a reference $A_0$. Write $A\triangle A_0=\delta U_A$ with $|U_A|\le n/16$. Then $A\triangle B=\delta(U_A\triangle U_B)$ with the indicated side of size at most $n/8$, so it is still the smaller side. By~\eqref{cutmom} this block is $ss^\top$, where $s_A=\prod_{v\in U_A}\tau_v$. Every block is positive semidefinite.
+\end{proof}
+A function of $l$ signs has a multilinear expansion of degree at most $l$ by expanding its point indicators $\prod_e(1\pm z_e)/2$. Therefore any real linear combination of functions each depending on at most $\lfloor L_*/2\rfloor$ signs has nonnegative expected square. There is no bound on the number of terms in this linear combination.
+
+This last observation will allow all target pins of size at most $d$ to appear in the \emph{same} quadratic form. A separate defect choice for each matrix entry would by itself give no such guarantee.
+
+\newpage
+\section{Four terminals and two endpoints}\label{interface}
+Use four terminal vertices $T=(W_1,\ldots,W_4)$ and two endpoints $C,D$ adjacent to all four terminals and to no other vertices. We use the two laws of~\cite[page 2]{pair}. Each list entry has a flag $b\in\{0,1\}$ and a labeled terminal word $W$. Entries with the same word have distinct indices. The following table specifies the entire list.
+
+\begin{center}
+\begin{tabular}{@{}clrrr@{}}
+\toprule
+$b$ & Split on $T$ & Words & Entries per word & Endpoint choices per entry\\
+\midrule
+0 & Three and one & 24 & 2 & 1\\
+1 & All four alike & 3 & 1 & 4\\
+1 & Two and two & 18 & 2 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each branch has exactly 48 choices of a list index together with endpoint values. Uniform choice among them gives disagreement zero in branch zero and $6/48=1/8$ in branch one.
+
+The two uniform laws agree on every allowed subset of these six positions. To check this, the number $Y$ of unequal pairs within $T$ has mean three under both laws. By permutation symmetry a triple has $3/2$ unequal pairs on average. A triple has either zero or two such pairs, so this determines its splitting probabilities. Color and position symmetries give the full triple law. If one endpoint is observed, conditional on the observed terminals its color is uniform on the colors absent from them, by symmetry.
+
+\subsection{Binding the flag to a parity system}
+Use a sign label $\beta_v$ for each source vertex. In the original graph all labels are $+1$. In a modified graph one label at $w$ is $-1$. Require
+\begin{equation}\label{charges}
+             \prod_{e\ni v}z_e=\beta_v(-1)^{b\ind\{v=o\}} .
+\end{equation}
+Multiplication shows that the original graph allows only branch zero and every single-defect graph only branch one. Both cases have exactly $2^{m-n+1}$ source solutions per compatible index. In the modified graph they have law $\pi^w$. For fixed branch the signs are independent of the index and endpoint values under uniform choice.
+
+We next realize these choices by ordinary graph colorings. The following two features will be important. First, every index and sign assignment has the same number of lifts before endpoint choices. Second, after the remaining randomness is fixed, each output color reads at most 16 source signs. We specify which signs it reads even at the sites where the graph changes.
+
+\newpage
+\section{Realizing the choices by colorings}\label{arrays}
+We restate the necessary construction from~\cite{uniform,pair} and track locality with respect to the source graph. The intermediate graph $D_\beta$ has a palette triangle naming three colors $0,1,2$. Arithmetic in this section is over $\F$, with signs represented by $1,-1$.
+
+\subsection{Hidden trits and visible terminals}
+For the list of page~\pageref{interface} introduce trits $h_l$ for the indices $(b_l,W^l)$. Impose
+\[
+ h_l^2=h_l,\quad h_lh_{l'}=0\ (l\ne l'),\quad
+ \sum_l h_l=1,\quad b=\sum_l b_lh_l,\quad W_i=\sum_l W^l_i h_l .
+\]
+Exactly one flag $h_l$ is one. Require $z_e^2=1$ for each sign. At vertex $v$ compute its product of incident signs by successive binary products, each result a new trit. At the root multiply the result also by $1+b$, which equals $(-1)^b$ in $\F$. Call the final result $g_v$. Require $g_v+p_v=0$ for the constant $p_v=-\beta_v$. All prefix values are determined uniquely.
+
+Use a vertex for each terminal and each $p_v$. To pin the latter make two private vertices $a_v^1,a_v^2$ with the respective colors 1 and 2, using edges to the other two palette colors. Join $p_v$ to palette zero and to $a_v^1$ for $\beta_v=1$, or to $a_v^2$ for $\beta_v=-1$. This replacement of one edge is the only change in $D_\beta$ when a label flips. Both ends of the old and new edges belong to this vertex's calculation.
+
+All other trits, including the signs, index flags, $b$ and product values, are hidden. Represent each by the sum of 13 trits called shares. Only the shares get vertices. Expand each equation after substitution into a list of terms $(u_1,\ldots,u_l)$ required to sum to zero. A term uses at most two shares, a single terminal, or a constant. Each terminal occurs in one term. All list lengths are bounded independently of $n$.
+
+\subsection{Lifts with constant multiplicity}
+Use a separate seven-row array of trits for each list. Require
+\[
+                     \sum_j F_{ij}=0,\qquad \sum_i F_{ij}=u_j .
+\]
+A filling exists exactly when the demands sum to zero. All cells outside a designated row and column are free. Finish the other rows to sum zero, then the designated row from the column sums. For each prescribed scalar the first 12 shares are free. For $h$ hidden trits and lists of lengths $l_\nu$, the number of choices is therefore
+\begin{equation}\label{free}
+                      3^f,\qquad f=12h+6\sum_\nu(l_\nu-1).
+\end{equation}
+This number is independent of the sign labels and assignments. All these free choices can be taken independently of the source signs.
+
+\newpage
+\subsection{Local graph checks}\label{checks}
+Make a vertex for each cell, term and successive prefix sum in each row and column. The term relations, addition steps and final totals use checks of fixed arity with private vertices. Here is the finite implementation from~\cite{uniform}. For a trit $x$ and distinct palette values $l,h$, the pair $P(x;l,h)=(u,v)$ puts a triangle on $x,u,v$ with fresh $u,v$ and forbids $l$ at $u$ and $h$ at $v$ by palette edges. If $j$ is the third value, inputs $l,h,j$ respectively force $(h,j),(j,l),(h,l)$. Thus the first output tests $x=h$. Recode a range $\{2,i\}$ as a bit by applying the first output with parameters $(2,i)$. A bit avoids palette color 2 and a single edge between bits gives negation.
+
+For bits $x,y$ take $u=P_2(x;0,1)$, $v=P_1(1-y;0,1)$ and make $c$ adjacent to $u,v,y$. On $00,01,10,11$, respectively, $c$ is forced to $1,0,1,2$. Then $P_1(P_1(c;0,2);2,1)$ is NAND. Check any fixed truth table by a Boolean formula and force its output to one. All private vertices are uniquely determined. Thus~\eqref{free} counts the lifts exactly at a fixed palette. Remove duplicate edges.
+
+\subsection{Preserving an observation}\label{arraylaw}
+Associate each terminal to itself and to the term and column calculation of its one occurrence. Include private check vertices in their respective calculations. Shares, cells, row calculations, constants and palette vertices have no association. No edge of $D_\beta$ meets two different associations. No terminals are adjacent.
+
+\begin{lemma}\label{preserve}
+Fix the labels $\beta$, the palette and at most six positions of $D_\beta$. Conditional on a prescribed valid assignment, the law on these positions in a uniform lift depends only on the associated terminal values.
+\end{lemma}
+\begin{proof}
+Mark directly observed shares and terminals. For a cell or row calculation mark the entire row of cells. For a term or column calculation mark the entire column and its term inputs. At most six rows per array and twelve shares per scalar are marked.
+
+Take two assignments agreeing on the associated terminals. Choose by position one unmarked share per scalar and one unmarked row per array. Add the change of each hidden scalar to its chosen share. Replace the terminals. In the chosen row add to each cell the change in its column demand. Both demand lists sum to zero. This preserves all row sums and gives the new column totals. No marked column changes since its term inputs stay fixed. All marked rows stay fixed as well. Recompute the unique local checks. The reverse change inverts these operations, proving the claim.
+\end{proof}
+We will use this lemma within the original graph. The defect graph has different sign pins. A separate locality argument on page~\pageref{scope} will compare the positions left unchanged by that edit.
+
+\newpage
+\section{The output graph and its count}\label{wrapper}
+We use the selector and switch from~\cite[Sections 6--7]{uniform}. The accompanying script includes the finite edge lists and verifies the counts and ranks used here.
+
+\textbf{Selector.}
+Join a center to three leaves $p_0,p_1,p_2$ (selector notation local to this paragraph) and attach the vertices of a disjoint five-cycle by one edge each to the sequence of leaves $p_0,p_1,p_0,p_1,p_2$. The leaves avoid the center color and cannot all agree, since the cycle is odd. Exactly one cyclic pair of leaves agrees. Every nonconstant binary pattern extends. The selector has 84 colorings of rank nine over $\F$, by direct enumeration.
+
+\textbf{Switch.}
+The switch $J(x,y;u,v)$ has an independent boundary and 124 private vertices. Its number of completions is zero when $x=y$ and $u=v$. Otherwise it is
+\[
+ A=25\,600\,000\,000\quad(x=y),\qquad
+ B=4\,299\,816\,960\,000\quad(x\ne y).
+\]
+When $x,y$ have colors $0,1$, differences of extensions with identical boundary, pooled over data $u,v$, span the 124 private directions.
+
+For verification, take the seven lists in \texttt{PIECES} in the checker in four orientations obtained by independently swapping selectors and data. Identify only the boundary. Enumerate all proper colorings of each piece of at most 13 vertices and multiply the 28 counts at each of the 81 boundaries. Within each inactive boundary subtract the first private word from all the others. At selectors $01$ the seven resulting pooled ranks are $9,1,4,3,3,5,6$ per orientation. Every other piece permits the same inactive boundary. Both selector and switch are triangle-free.
+
+\subsection{Putting the pieces together}
+Take three copies of the vertex set of $D_\beta$ identifying only corresponding terminals. Keep the selector edges. Replace each edge $uv$ in copy $i$ by a fresh $J$ with selectors the cyclic leaf pair $i,i+1$ and data $u,v$. Finally join $C,D$ to every terminal. The result $H_\beta$ is triangle-free. The switch boundaries are independent and the terminals have no edges between them.
+
+Exactly one copy is active and must properly color $D_\beta$. Write $v_0,e_0$ for the vertex and edge counts of $D_\beta$. For given selector colors and active coloring, the other two copies have free nonterminal data. The number of completions before the endpoints is $3^{2(v_0-4)}(AB^2)^{e_0}$. Thus for the original graph $H$ and each single-defect graph $H^w$,
+\begin{align}
+ N&=15+3(v_0-4)+372e_0,\label{order}\\
+ M&=84\cdot 6\cdot 48\cdot 2^{m-n+1}\cdot 3^{f+2(v_0-4)}(AB^2)^{e_0}.\label{total}
+\end{align}
+The factors count selectors, palettes, indices with endpoints, source signs, free trits and switch completions. All gadgets have fixed size and $N=\Theta(n)$. In particular $\log_2 M=\Theta(N)$.
+
+\newpage
+\section{A coherent family on a linear number of positions}\label{scope}
+Fix the correspondence between the vertices of $H$ and $H^w$. For the replaced edge of $D_\beta$, keep the same private switch labels, connecting the changed data input to the other anchor. Only a constant number of edges changes, in the three switches of this one edge. Use a fixed ordering for all the other edges.
+
+\subsection{One common source of randomness}
+To sample the uniform law of $H^w$, first select the source signs with law $\pi^w$. Use independent extra randomness $\omega$ to choose the selector, palette, one of the 48 choices of a branch-one index and the two endpoint colors, free shares and rectangles, inactive data and a uniform switch index per boundary. The last index ranges over $A$ or $B$ possibilities depending only on the selector. For example, order the completions at each boundary lexicographically in the same private coordinates. The law of $\omega$ is independent of $w$ and of the source signs. Formula~\eqref{total} proves uniformity. The original graph has the same procedure with branch zero and the all-positive source equations.
+
+For each output position $i$ designate a set $F_i$ of at most 16 source edges as follows. The set may include arguments that are ignored.
+\begin{itemize}
+\item Give sign shares and sign tests their own edge. Give all prefix products, arrays and computations for a source vertex its entire incident star, including the sign pin and its two private anchors. The largest star has size eight.
+\item Give the palette, index and terminal calculations, $b$ shares, terminals, endpoints and selector empty sets. A shared input keeps its own set. Each copy uses the same sets, even when inactive.
+\item Give a private switch position the union of the sets of its two data inputs. For either version of a replaced edge both data inputs carry the same star.
+\end{itemize}
+Use the original positive sign labels and branch one to define local functions $g_i(\omega,z|_{F_i})$. Evaluate the displayed computations with all free choices fixed. On illegal local inputs complete the functions arbitrarily, for instance by a default color when a check fails. For each array its entire calculation uses only its assigned signs. No computed check is needed as an input to another array, since scalar shares are assigned directly from their values. In particular a failure elsewhere need not stop evaluation.
+
+Whenever $F_i$ does not contain the full star of $w$, $g_i$ on a sample from $\pi^w$ gives precisely the sampled color of $i$ in $H^w$. Indeed any dependence on the changed pin, any failed vertex equation at $w$ in the original computation, and every changed switch incidence were assigned that entire star. Every other calculation sees legal inputs with the original pins. Both ends of every changed graph edge carry the star of $w$.
+
+\newpage
+\subsection{Defining and checking the local laws}\label{local}
+Take $d=\lfloor cN\rfloor$ with $c>0$ sufficiently small that $32d\le L_*$ in the family. We use sufficiently large graphs so $d\ge3$. For $|I|\le2d$ put $F(I)=\bigcup_{i\in I}F_i$. Choose any $w\in B_{F(I)}$. This vertex cannot have its whole star in $F(I)$, since it is in a component with more than one vertex. For every such $I$ define
+\begin{equation}\label{pseudo}
+ \loc_I=\law_{\omega,\ z\sim\pi_{F(I)}}[(g_i(\omega,z|_{F_i}))_{i\in I}],
+ \qquad n_I=M\loc_I .
+\end{equation}
+The preceding page proves that $\loc_I$ is the restriction of the uniform law of $H^w$, and no edge incident to $I$ was changed. Thus every entry of $n_I$ is a nonnegative integer with the true denominator $M$. The consistent source laws and the common functions give consistency on all overlaps. This proves part (iii) of Theorem~\ref{large}.
+
+\textbf{Positivity across different sets.}
+Fix $\omega$. A pin on at most $d$ output positions becomes a function of at most $16d$ signs. Let $P$ be any real linear combination of these pin indicators. Its substitution $P_\omega$ has a multilinear expansion of degree at most $16d$. For each pair of pins the union of their source sets has size at most $32d$, so~\eqref{pseudo} gives their product expectation by $\mathcal L$ on that union. By linearity and Lemma~\ref{positive},
+\[
+               \sum_{A,B} P_A P_B K_d[A,B]
+                   =M\,\E_\omega\mathcal L(P_\omega^2)\ge0 ,
+\]
+where $P_A$ are the coefficients. This proves positivity of the entire matrix.
+
+\textbf{Equality on allowed observations.}
+Fix the selector and palette in the original graph and the defect graph chosen for $I$. Keep observed data positions and expose both data inputs of any switch with an observed private vertex. The resulting at most six data positions have unchanged labels and incidences. Inactive nonterminals are independent uniform trits. Shared terminals are read in the active copy. One active switch exposes at most one terminal association by page~\pageref{arraylaw}. An inactive switch can expose at most one terminal.
+
+Consequently the associated terminals together with the possible observed endpoint form an allowed set. Their laws coincide by page~\pageref{interface}, even at a fixed palette. For fixed assignments agreeing there, compare the two lifts by the change on page~\pageref{arraylaw}. The sign pin at $w$ also changes, along with its incident anchor edge. No retained position uses this changed value, since any such position would carry its entire star. The retained set has unchanged associations and check types. Fill the unobserved array for the changed pin from the same free rectangle using its new demands. Changing the pin does not affect the free share count. All retained rows and columns elsewhere are preserved by the bijection. Thus the exposed data agree in law. The observed switches then have the same conditional completion tables. Averaging proves part (ii), since the endpoint law itself is branch one in~\eqref{pseudo} and branch zero in $H$.
+
+\newpage
+\section{Supplying genuine colorings}\label{sample}
+\subsection{The span in characteristic three}
+All proper colorings of $H$ have $C=D$ by~\eqref{charges}. The real moment matrix used in the earlier sections and the following ternary row span have different index sets and fields.
+
+At $C=D=0$ the four terminal words with one 2 and three 1s give the matrix $I+\mathbf1\mathbf1^\top$, with determinant $5\ne0$ over $\F$. A word with common endpoint color 1 supplies the remaining direction on these six positions. All these words extend. Choose a list index and set every source sign to $+1$, then fill the prescribed lifts. In particular any one terminal can take any color.
+
+Turn a specified switch off with selector colors $0,1$. Its data may be prescribed jointly, since at most one is a terminal and the rest are inactive. Fix the active coloring and endpoints for this boundary. Differences of completions on page~\pageref{wrapper} give all private directions. Varying one inactive nonterminal data vertex gives its direction after subtracting the private changes. Every data copy can be inactive. Finally use one fixed active coloring of $D_\beta$ in all copies and vary the selector. Its differences span all nine coordinates, since the selector list has rank nine and twice any row is again a row. Subtract the private changes again.
+
+These directions and the lifts on the six positions give the full hyperplane $C=D$. The number of actual rows needed in the operations is polynomial, using constant lists per switch. Retain the original rows in each difference and apply elimination to obtain $N-1$ independent colorings. This establishes part (i) of Theorem~\ref{large}.
+
+\subsection{Retaining a basis in a small set with exact frequencies}
+We extend the sampling method of~\cite{closure} to linear forms in the random digits. Partition the full population by selector coloring, palette and branch-zero list index. These are a constant number of classes of equal size. The endpoints are determined. Each class is in efficient bijection with a common product of vector spaces
+\[
+                    \Omega=\prod_{p\in\{2,3,5\}}\mathbb F_p^{a_p}.
+\]
+The free signs off a spanning tree give independent binary digits. The sign of any edge is a linear form in these digits in the exponent of $-1$, by the tree solution of the all-positive equations. Free shares, array cells and inactive data give independent trits. The switch indices use independent mixed-radix digits since
+\[
+                     A=2^{16}5^8,\qquad B=2^{20}3^8 5^4.
+\]
+Order indices by mode to keep the dimensions independent of the selector. The inverse reads the decoded sign shares, free choices and ranks of private completions at their actual boundaries. Within each class any single output depends on a bounded number of specified linear forms over these three fields. This permits a sign to depend on many free digits.
+
+\newpage
+\subsection{Matching specified linear forms}\label{forms}
+For a prime $p$, consider all sets of forms used in each class by any group of at most three output positions. There are $O(N^3)$ such sets of bounded size. List the nonzero elements of each span in the dual of $\mathbb F_p^{a_p}$. Call their union $B_p$, still of size $O(N^3)$. We require a subspace $U_p$ on which none of these nonzero forms vanishes identically.
+
+Choose the least $h\ge0$ with $p^h>|B_p|$. Build an $h$ by $a_p$ matrix $R$ one column at a time. When reaching the last nonzero coordinate of a form $v\in B_p$, exclude the unique column that would make $Rv=0$, writing $v$ as a column. Fewer than $p^h$ choices are excluded. Enumeration is polynomial and the row space $U_p$ has size $O(N^3)$.
+
+On $U_p$ each designated tuple of forms has exactly the same linear dependencies as in the entire seed space. Its image is therefore the same, and uniform input gives the same distribution by equal fiber sizes. A translate of $U_p$ gives the same image and law. This argument also covers dependent tuples and the empty list.
+
+In each class, every coset of $U=\prod_p U_p$ now gives the correct joint law on at most three output positions. Its size is $O(N^9)$. Invert the prescribed basis rows to seeds. Keep each coset they meet once per class. Pad each class to the maximum number retained in any one class by adding unused cosets. This is possible since all classes have the same number of cosets. Complements from elimination allow us to enumerate just the needed representatives.
+
+The images of the retained cosets are disjoint by bijectivity and the partition into classes. The same number of rows per class restores the uniform class weights. We obtain a set $S$ of size $O(N^{10})$ containing the basis. It has the true joint frequencies even on triples containing both endpoints. Only the frequencies on allowed sets are imposed on the alternative local laws.
+
+Together with the binary count from~\eqref{total}, this proves part (iv) and completes the proof of Theorem~\ref{large}.\hfill\qedsymbol
+
+\textbf{What the data determine.}
+Every row of $S$ has $C=D$, and the equality is the unique homogeneous linear relation up to scale in its ternary span. The verification problem is whether the equality continues to hold on the entire coloring set. The constructed graph does force it. Yet replacing a global probability law by the consistent positive tables of~\eqref{pseudo} gives a different answer. The construction is an obstruction for those tests. An algorithm using the source parity structure directly can multiply the charges on page~\pageref{interface} and settle the equality.
+
+\newpage
+\section{Additional tests of uniformity}\label{mix}
+\subsection{Reserving the observed counts}
+At a set $I$ of size at most $2d$ the pure alternative table in Theorem~\ref{large} need not include all tuples displayed by $S$ when $I$ is large. The next variant retains their counts. Write $n^*_I=M\mu_I$ for the true counts and $n_I=M\loc_I$ for the alternative counts. Define
+\[
+               n'_I=2^{-n}n^*_I+(1-2^{-n})n_I,
+\]
+where $n$ counts source vertices. Then $n'$ is consistent with $K_d\succeq0$ by convexity and has all the exact allowed frequencies. It is also integer-valued.
+
+To see this, in $H$ or in any graph $H_I$ fix the selector, data and endpoints, then the private completions in switches where a private position is observed. At least $3e_0-2d$ switches have all their private positions unobserved. Each contributes a factor $A$ or $B$ divisible by $2^{16}$. We have $e_0\ge n$ from the local anchors and $32d\le n/40$, so every entry of both original count tables is divisible by $2^{2n}$. Hence $n'_I$ has integer entries. Where $n^*_I$ is positive, $n'_I\ge2^n\ge |S|$ for sufficiently large $n$. In particular, $n'_I$ dominates the exact number of supplied rows realizing each pin. Its disagreement probability is
+\[
+                           (1-2^{-n})/8.
+\]
+We do not assert that this mixture is the uniform table of a single nearby graph on each set.
+
+\subsection{A sharp upper bound for these tests}
+For a set $I$ containing a subset $B$ and every neighbor of each vertex in $B$, a uniform coloring has the following rule. Given a positive assignment on $I\setminus B$, all legal fillings of $B$ have equal probability. Each filling leaves exactly the same choices outside $I$. By Theorem~\ref{large}(iii) this holds for $\loc_I$ whenever $|I|\le2d$. It holds for the mixture too because equalities of the joint probabilities are linear.
+
+Use this rule on the six positions of page~\pageref{interface} with $B=\{C,D\}$. Any local laws satisfying this rule, properness, and the true neighbor pair frequencies have $\E Y=3$. The number $Y$ of unequal neighbor pairs is at most four, so $\Pr[Y=0]\le1/4$. The uniform endpoint rule gives
+\[
+                       \Pr[C\ne D]=\tfrac12\Pr[Y=0]\le1/8.
+\]
+The pure alternative attains this bound. The endpoint rule matters. Positivity alone does not impose conditional uniformity.
+
+\newpage
+\section{A finite model of the obstruction}\label{finite}
+The graph on page~\pageref{source} is used for the asymptotic result. To test its mechanism with explicit populations we use the ten edges of $K_5$ and the same odd sign pattern with a single negative vertex. Each of the five corrections permits exactly $2^{10-5+1}=64$ assignments. Deleting any four or fewer edges leaves a component of size at least four. The only nonempty cuts of size at most four are the five stars.
+
+The checker enumerates all five populations and matches their restrictions for every admissible defect choice on all $386$ edge sets of size at most four. It checks all $1,300$ single-edge deletions among those sets. The sign moment matrix indexed by edge sets of size at most two has order $1+10+45=56$. Each star gives three complementary pairs of two-edge subsets. They give 15 disjoint rank-one blocks of order two. All other indices are singleton blocks. The matrix has rank $41$, also verified by exact rational elimination. The five star constraints have product $-1$ but every edge occurs twice. No global law can have these local tables.
+
+\subsection{Binary counts with no global measure}
+A small example of the same distinction between positive moments and genuine probabilities uses three binary positions with total count eight. On each pair take
+\begin{center}
+\begin{tabular}{@{}crr@{}}
+\toprule
+ & 0 & 1\\
+\midrule
+0 & 1 & 3\\
+1 & 3 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+The single bits are fair and the pair correlations of their signs are $-1/2$. This gives a positive semidefinite matrix $K_1$ of rank three. The three pairs together request 18 disagreements across eight units of mass. Every binary triple contributes at most two, giving a maximum of 16. Even a nonnegative real extension is impossible.
+
+\subsection{What the tests cover}
+The companion script also checks every consistent binary pair table on three positions with total one, two or three. Of 192 possibilities, exactly 164 pass positivity, each with a unique integer population. It reconstructs 357 generated ternary populations through count queries, verifies the two laws on the six positions, and repeats the logic, switch and selector checks. It also checks 190 extensions on a seven-cycle and the linear-form sampler over each of the three prime fields. The code tests finite pieces and examples. It does not construct an entire asymptotic graph or enumerate the matrix in Theorem~\ref{large}.
+
+
+\newpage
+\section{Relation to prior work and scope}\label{references}
+\textbf{From counts to complete rows.}
+The flat extension principle of Curto and Fialkow is classical. See Laurent~\cite{laurent} and Laurent and Mourrain~\cite{lm}. The step particular to our sufficient condition is removing all distinct unit-count words by one orthogonal projection. It lets us use a cell of count one as well as an empty cell. The unit leading coefficients then recover integer weights. Existence matters here since the input consists of separate tables. Uniqueness results that assume an underlying population would address only part of the question.
+
+\textbf{From parity to an equality.}
+The parity obstruction is based on the degree lower bounds of Grigoriev~\cite{grig} and the signed cut construction described by Barak and Steurer~\cite{bs}. For work on adding constraints to pseudoexpectations see Kothari, O'Donnell and Schramm~\cite{kos}. In our graph the solution set is nonempty and we know its cardinality. The alternative tables have that same integer total, every small set inherits the uniform law of an incidence-preserving modification, and the moment matrix is positive across all the sets simultaneously.
+
+\textbf{What is tested.}
+The local laws impose the true frequencies only on allowed observations. A true two-position table on $C,D$ itself would immediately settle the equality. The global distribution cannot be recovered in general just from positivity, overlap consistency, the total and these particular frequency tests. On the other hand, Theorem~\ref{small} is an exact reconstruction theorem under a size promise. Neither statement gives a general polynomial-time method for producing the tables from a graph, or a lower bound against all algorithms.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{bs} B. Barak and D. Steurer. \href{https://www.sumofsquares.org/public/lec03-2_lowerbounds_csp.pdf}{Higher-degree integrality gaps: from computational hardness to limitations of sum-of-squares}. Lecture notes, Lemma 24.
+\bibitem{grig} D. Grigoriev. \href{https://doi.org/10.1016/S0304-3975(00)00157-2}{Linear lower bound on degrees of Positivstellensatz calculus proofs for the parity}. Theoretical Computer Science 259 (2001), 613--622.
+\bibitem{hlw} S. Hoory, N. Linial and A. Wigderson. \href{https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/LinialHooryWigderson_expander_survey.pdf#page=65}{Expander Graphs and their Applications}. Bulletin of the AMS 43 (2006), Construction 8.1 and Theorem 8.2.
+\bibitem{uniform} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf}{Uniform marginals of proper 3-colorings}. Research preprint, commit \texttt{62d9e4c}.
+\bibitem{closure} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf}{The rank of the pairwise closure}. Research preprint, commit \texttt{d8fb8a8}.
+\bibitem{pair} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c948549e2680be083b1ab8313d51fb3aa03485c/papers/one-missing-pair/pair.pdf}{One missing pair in a 3-coloring}. Research preprint, commit \texttt{6c94854}.
+\bibitem{kos} P. K. Kothari, R. O'Donnell and T. Schramm. \href{https://doi.org/10.4230/LIPIcs.ITCS.2019.49}{SOS Lower Bounds with Hard Constraints: Think Global, Act Local}. ITCS 2019.
+\bibitem{laurent} M. Laurent. \href{https://ir.cwi.nl/pub/11668/11668D.pdf}{Revisiting Two Theorems of Curto and Fialkow on Moment Matrices}. Proceedings of the AMS 133 (2005), 2965--2976.
+\bibitem{lm} M. Laurent and B. Mourrain. \href{https://doi.org/10.1007/s00013-009-0007-6}{A generalized flat extension theorem for moment matrices}. Archiv der Mathematik 93 (2009), 87--98.
+\end{thebibliography}}
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proofs, checker and manuscript from the proposed question. Independent review is pending. P versus NP remains open.}
+\end{document}
