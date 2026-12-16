@@ -1,0 +1,634 @@
+\input{../layout}
+\hypersetup{pdftitle={The price of reading an input again},
+ pdfsubject={Distinct repeated positions, total probes and verification}}
+\renewcommand{\running}{The price of reading an input again}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/179539d54120d0f0e9157366fbf0ffe3cf258e66/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.19}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BQ to BU}{results}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\Real}{\mathrm{real}}
+\mast{Pseudorandomness and complexity}{The price of reading\\an input again}
+\noindent\textbf{Abstract.} A small program writing an optimal
+output must return to nearly half the input positions at the
+midpoint. The count applies to actual executions, with no
+restriction on the order of the probes. Counting total probes
+gives a separate lower bound strictly above three probes per
+output bit. We also study programs that only verify a candidate.
+\ruleend
+
+\sub{Setting}
+For uniform $X$ on $n$ bits the observer gets $f(X)$ or an
+independent uniform $m$-bit candidate. It can then read
+$d=n-k$ individual input bits adaptively and knows all public
+parameters. Let $\adv(f)$ be the largest absolute acceptance
+gap. The observer has unlimited computation. Put $\ell=k-m$
+and $g=\lceil\log\log k\rceil$ with binary logarithms.
+
+An encoder has $S$ states including its control location. It
+writes bits in order on a write-only output. On input $x$ let
+$H(x)$ count distinct input positions probed at least twice and
+$T(x)$ count all probes including repeats.
+
+\boxnote{Let $n=2k$, $\ell=g+O(1)$ and $\adv(f)\le\eps<1/2$
+for fixed $\eps$. For polynomially many states we obtain
+
+\smallskip
+\textbf{BQ.} The worst-case $H$ is at least $k-O(\log k)$.
+
+\smallskip
+\textbf{BR.} For $S\le n^A$ there is $c_A>0$ such that the
+worst-case $T$ exceeds $(3+c_A)k$.
+
+\smallskip
+\textbf{BS.} For any fixed $c>0$ one can attain
+$H\le k-c\log k$ with polynomially many states at a suitable
+additive loss constant, using $O(n^2)$ public bits. The program
+may make many passes over the repeated positions.}
+
+\sub{When the candidate controls the program}
+For separate verification programs a rank argument removes
+the cost of recording the set of past positions under a structural
+restriction on rereads (BT). For a fixed set of repeatable bits,
+BU gives a sharper bound. The unrestricted uniform optimum
+remains open.
+
+\topic{Testing a segment from an unknown state}
+\sub{The output model}
+Each state specifies the next input position if a probe is
+made, the transition from its answer, and any emission. Allow
+steps without probes and at most one output bit per step.
+The program is deterministic and terminates on every input.
+It computes $f$ without seeing the candidate. A program
+counter, a clock if used and any readable storage are included
+in the state. Fixed tables may be built into the transitions.
+
+Suppose the observer has finished reading $d$ positions.
+Let $U$ be the remaining $k$ positions. For a state $v$ run
+the program from $v$ on all completions of the observed bits.
+If an unreachable continuation loops, it suffices to discard
+it upon repetition of its configuration. The observer may
+do this by enumeration.
+
+\sub{A counting rule}
+Fix a segment consisting of the next $b$ emitted bits from
+$v$, starting at a specified place in the candidate. Count
+only continuations that use at most $q$ distinct positions
+of $U$ up to and including that emission. At most $2^q$
+different strings can result. To see this, branch only on the
+first visit to each unknown position, keeping its value for
+later probes. The successful partial transcripts are leaves of
+a binary decision tree of depth at most $q$.
+
+Suppose the read strategy is independent of the candidate.
+Then conditional on the observed transcript the ideal candidate
+is still uniform. Put $s=\log S$. The probability of a match
+for some state with $q\le b-w$ is at most $2^{s-w}$. Allowing
+any starting place and any length costs at most
+\[
+                          (m+1)^2 2^{s-w}.                        \tag{1}
+\]
+For negative budgets there are no qualifying continuations.
+
+\sub{A test for the end of the output}
+One may instead run to the end and compare the emitted string
+with the end of the candidate. For any positive integer $a$,
+use continuations emitting at least $m-a$ bits and probing
+at most $m-a-w$ unknown positions, with integer $w$.
+There are at most $2^{m-a-w}$ strings per state, including all
+lengths together, by the same tree argument. Ignore lengths
+above $m$. The ideal cost is at most $2^{s-w}$.
+
+\boxnote{In the real experiment the actual state and actual
+completion are among the possibilities. The observer need not
+infer which positions the encoder visited before that state.
+The independence from the candidate in (1) is essential.}
+
+\topic{How many positions must be revisited?}
+\sub{Theorem BQ}
+Fix a positive integer $p$, $0<\delta<1$ and $0\le h\le d$.
+Put $a=\lceil\log(1/\delta)\rceil$, $w=\lceil s\rceil+a$,
+$b_*=\max(1,\ell+a+w)$. Suppose
+\[
+ M=\frac{k}{n}\left(\lfloor d/p\rfloor-h\right)
+                 \ge b_*+2\sqrt{b_*/\delta}+2/\delta .            \tag{2}
+\]
+For $\beta=\Pr[H(X)\le h\ \text{or}\ T(X)\le n+h]$ we have
+\[
+                       \adv(f)\ge\frac{p}{p+1}\beta-3\delta.       \tag{3}
+\]
+The condition is only on the executions counted by $\beta$.
+
+\sub{Choosing when to stop following the encoder}
+Choose $i$ uniformly from $0,\ldots,p$ and simulate through
+$r_i=\lfloor id/p\rfloor$ distinct probes, caching repeats,
+or until termination. At zero take the initial state. If at
+least $a$ bits have been written, compare the first $a$ with
+the candidate. Otherwise fill the remaining read budget uniformly
+among unseen positions and use the end test of page 2. Pad all
+reads independently of the candidate. The ideal cost is at
+most $2^{-a}+2^{s-w}\le2\delta$.
+
+Fix a real execution counted by $\beta$. Call a checkpoint
+early if fewer than $a$ bits have been written there. We may
+assume $m\ge a$ in the nontrivial range, since the right side
+of (2) exceeds $k$ if $m<a$. At every checkpoint except
+possibly the last early one, either the direct comparison
+succeeds or there is a later early checkpoint $j$.
+
+In the latter case the continuation after $j$ uses at most
+$n-r_j+h$ distinct positions. This follows by counting fresh
+positions and revisits, or by subtracting at least $r_j$
+probes from the total. Among positions unseen at $i$, at least
+$r_j-r_i-h$ are therefore absent from that continuation.
+The uniform hidden $k$-set contains a number of them with
+mean $\mu\ge M$ and variance at most $\mu$. By (2) and
+Chebyshev it contains at least $b_*$ except with probability
+at most $\delta$. Then the continuation probes at most
+$k-b_*\le m-a-w$ unknown bits. The end test succeeds.
+Averaging proves (3).
+
+At $\ell=g+O(1)$ and fixed $\eps<p/(p+1)$, a worst-case bound
+on $H$ must thus be at least
+$d/p-(n/k)(s+g+O_{p,\eps}(\sqrt{s+g+1}))$, with dependence
+on the loss constant understood.
+
+\topic{A strict excess in total probes}
+\sub{Theorem BR}
+Let $n=2k$, $\ell=g+O(1)$ and $S\le n^A$ for a fixed positive
+integer $A$. Put $B=1024$, $a=A+10$ and $\gamma=1/(64Ba)$.
+Put $D=\lceil\log n\rceil$, $v=aD$. Stop just after the
+$k$th distinct position is probed, or at termination if earlier.
+Let $E$ count bits emitted so far, $T_+$ count subsequent probes
+and $W$ count positions absent from all subsequent probes. Then
+\[
+ \Pr[E\ge D\ \text{or}\ W\ge4v\ \text{or}\ T_+\le n+\gamma n]
+                     \le 2\adv(f)+o(1).                           \tag{4}
+\]
+Outside this event $H>k-4v$ and $T>3k+\gamma n$. Thus both
+bounds hold on the same inputs and $c_A=2\gamma$ works on page 1.
+
+\sub{Two observers}
+Let $w=(A+4)D$ and
+$b=Ba^2D$. The first observer follows the encoder through
+$k$ distinct probes or termination. It compares the first $D$
+output bits if present, rejecting otherwise. Its ideal cost is
+at most $2^{-D}$. The second reads a uniform $k$-set and uses
+both (1) with margin $w$ and the end test with parameters $D,w$.
+Its ideal cost is $o(1)$. Choose either observer with probability
+one half.
+
+Fix a real execution counted on the left of (4) where the
+first comparison is unavailable. Fewer than $D$ bits have been
+emitted at the checkpoint of $k$ distinct probes, which must
+have been reached since $m>D$. If $W\ge4v$, the uniform hidden set
+contains at least $v$ of those absent positions with probability
+$1-o(1)$.
+Indeed the mean number is at least $2v$ with variance at most
+the mean. Since $v\ge\ell+D+w$, the end test then succeeds.
+
+\sub{Partitioning the remaining output}
+It remains to consider $W<4v$ and $T_+\le n+\gamma n$.
+Divide the remaining output into $N$ consecutive full blocks
+of $b$ bits and a possible shorter part. Cut just after each
+$b$th new output, so all probes of successive blocks belong
+to disjoint time intervals. For each full block let $Q_i$ be
+the set of positions probed during its interval and $q_i=|Q_i|$.
+We have
+\[
+                    2bN=n-O(b),\qquad N\sim n/(2b).
+\]
+If any $q_i<2b-4v$, the uniform hidden set meets $Q_i$ in at
+most $b-v$ places with probability $1-o(1)$, by the mean bound
+$b-2v$ and variance $O(b)=o(v^2)$. This suffices for (1).
+
+\topic{Many chances with one sample}
+\sub{Discarding overlaps}
+It remains to consider $q_i\ge2b-4v$ throughout. Since the
+total probe count in this part is at most $n+\gamma n$,
+\[
+       \sum_i(q_i-2b+4v)\le 4vN+\gamma n+O(b).
+\]
+Also put $D_i=Q_i\setminus\bigcup_{j<i} Q_j$. The sum of
+$q_i-|D_i|$ is at most $\gamma n+4v$. Indeed each removed
+position accounts for a repeat within the rest of the computation,
+whose full distinct count is at least $n-4v$, including the
+possible shorter part.
+
+Since $\gamma n/(vN)\to1/32$, for large $n$ at least $N/2$
+indices satisfy both
+\[
+                 q_i\le2b+12v,\qquad q_i-|D_i|\le v.
+\]
+To see this, divide the first sum by $16v$ and the second by
+$v$ to bound the numbers excluded. For any retained index, if
+the hidden set meets $D_i$ in at most $b-2v$ places then it
+meets $Q_i$ in at most $b-v$ places. The second observer
+therefore accepts by (1).
+
+\sub{An independent experiment}
+Hide each position independently with probability one half.
+The retained $D_i$ are disjoint. Each of the desired events
+has probability at least the mass at $b-2v$ of a binomial
+variable with $l=2b+12v$ fair trials, by adding dummy trials.
+That mass is at least
+\[
+       \frac{2^{-256v^2/l}}{l+1}
+                   \ \ge\ \frac{2^{-D/8}}{l+1}.                 \tag{5}
+\]
+Indeed at $p_*=(b-2v)/l=1/2-8v/l$ the mass at the mean
+for $l$ trials with probability $p_*$ is a maximum, hence
+at least $1/(l+1)$. Change to fair trials and apply
+$1-H_2(1/2-x)\le4x^2$ for $0\le x\le1/4$, by the second
+derivative of binary entropy. Finally $l\ge2Ba^2D$.
+
+The probability all the events fail is at most
+$\exp(-N2^{-D/8}/(2(l+1)))=o(1/n)$. Conditioning on exactly
+$k$ hidden positions costs a factor at most $n+1$, since this
+is a mode. The bounds are uniform over the chosen real execution.
+This proves (4).
+
+\boxnote{The extra linear term uses the polynomial bound on
+the number of states. It concerns total probes. A program
+may return to the same small set many times.}
+
+\topic{Revisit a fixed set and write one bit at a time}
+\sub{Theorem BS}
+For $n=2k$ and fixed $0<\eps<1$ we construct a balanced encoder
+with $\ell=g+C_\eps$ and advantage at most $\eps$ for each
+candidate separately. For any $0\le L\le k$ there is an
+implementation with
+\[
+            H(x)\le k-L,\qquad \log S\le L+\ell+O(\log n).
+\]
+A random choice of $O(n^2)$ public bits succeeds with high
+probability. The construction specializes the systematic form of
+\href{\base/systematic.pdf\#page=4}{AQ}. We give a direct argument
+to control the space used when computing one output bit.
+
+\sub{A polynomial on the larger side}
+Split $X=(A,B)$ into lengths $m$ and $k+\ell$. In a binary field
+of degree $q$ between $k+\ell$ and $3(k+\ell)$, pad $B$ to a
+field element. Take a polynomial $P$ of degree less than $2n$
+with independent uniform coefficients. Write
+\[
+                         f(A,B)=A+\pi_m P(B)
+\]
+where $\pi_m$ truncates to the first $m$ bits. The output is
+balanced. Given $y$, $B$ stays uniform and determines $A$.
+
+Put $D=\log k$, $r=\lfloor\log(k/D)\rfloor$ and
+$\mu=2^{\ell+r}$. Fix a candidate, a face after $k-r$ distinct
+reads and a labelled continuation of depth $r$ using fresh
+positions. Let $T$ be the inputs in accepting leaves and $p$
+their fraction of the face. The number of points of $T$ giving
+$y$ is a sum of indicators indexed by $B$, testing whether
+$(y+\pi_m P(B),B)$ belongs to $T$. Its mean is $p\mu$.
+Any $2n$ indicators are independent by interpolation.
+
+As on \href{\base/moving.pdf\#page=9}{page 9 of BN}, the chance
+of a deviation of $\eps\mu$ is at most
+$(4\mathrm e n/(\eps^2\mu))^n$ for $\mu\ge n$. This follows
+by matching the centred moment of order $2n$ to independent
+indicators. Since $\mu\ge2^{C_\eps-1}k$, a large enough constant
+makes this at most $2^{-10n}$. There are fewer than
+$2^m3^n n^{2^r}2^{2^r}<2^{6n}$ tests eventually. Thus one
+choice works for all tests. Scale each prefix contribution by
+$2^{m-n}$ and sum as in BN, using
+$2^{m-n}\mu=2^{-(k-r)}$, to obtain the conditional bound.
+
+\topic{Small storage for a polynomial evaluation}
+\sub{A second field for interpolation}
+The polynomial on page 6 has large field coefficients. We explain
+how to evaluate a specified output bit using logarithmic working
+storage beyond the bits of $B$ retained by the program.
+
+Represent the degree-$q$ field by binary polynomials modulo
+an irreducible polynomial of degree $q$ as chosen below. Write $c_j(Z)$ and $b(Z)$ for representatives
+of the coefficients and the padded input. Before reduction,
+\[
+                 W(Z)=\sum_{j=0}^{2n-1} c_j(Z)b(Z)^j
+\]
+has degree at most $2n(q-1)$. Choose another binary field $E$
+of size $N$ the least power of two greater than this bound.
+At its $N$ elements the values of $W$ determine it by Lagrange
+interpolation. The desired bit after reduction is a binary
+linear functional of the coefficients of $W$. Apply the same
+linear rule over $E$ to the interpolated polynomial.
+
+Concretely, for each point $z\in E$ compute the linear rule on
+the Lagrange polynomial
+\[
+                         \prod_{t\in E,\ t\ne z}\frac{Z-t}{z-t}.
+\]
+In characteristic two this polynomial equals
+$1+(Z-z)^{N-1}$, by evaluation at all $N$ points. Each
+coefficient of $(Z-z)^{N-1}$ is the corresponding power of
+$z$, since $N-1$ is all ones in binary and the product
+$\prod_{i<\log N}(Z^{2^i}+z^{2^i})$ uses each exponent once.
+For indices above the degree bound, extend the rule by zero.
+
+\sub{An easy reduction}
+Take $q=2t$ with $t$ the least power of three satisfying
+$2t\ge k+\ell$. The polynomial $Z^{2t}+Z^t+1$ is irreducible
+over $\bits$. Its roots have order $3t$, and the order of two
+modulo $3t$ is $2t$. Indeed $4-1$ contains exactly one factor
+of three and cubing a number congruent to one modulo three
+adds exactly one such factor to its difference from one, by
+factoring the difference of cubes. Together with the order
+two modulo three this gives the claim. The Frobenius orbit of
+a root therefore has length $2t$.
+
+Reduce the exponent of $Z^i$ modulo $3t$ first. For a residue
+$2t+j$ use $Z^{t+j}+Z^j$. The linear rule can thus be applied
+one coefficient at a time with logarithmic storage. The next
+page finishes the implementation.
+
+\topic{From evaluations to a program}
+\sub{Finish BS}
+To produce a specified bit of $\pi_mP(B)$, loop over $z$ in
+the small field. Evaluate $b(z)$ and the successive $c_j(z)$
+by scanning their binary coefficients. Compute $W(z)$ with
+Horner's rule in the outer degree, then multiply by the weight
+from page 7 and add to the running sum. The result belongs to
+the embedded binary field. Arithmetic in the small field uses
+a modulus of degree $\log N$ included in the parameters.
+All loops have polynomial length, including the repeated scans
+of $B$. The number of simultaneous small field registers and
+counters is constant. The large-field outputs are never
+needed all at once.
+
+Store $L+\ell$ fixed bits of $B$ at the start. Read the other
+$k-L$ bits afresh as often as needed. After evaluating one mask
+bit, read the corresponding $A$ bit once, add it and emit the
+result. This uses $L+\ell+O(\log n)$ bits including control.
+Unrolling the polynomial-time control costs only a polynomial
+factor in the number of states. It also gives a verifier for
+each $y$ by comparing successive bits and retaining any
+disagreement. This proves BS.
+
+\sub{The scale for polynomial size}
+At fixed $0<\eps<1/2$ and $\ell=g+O(1)$, BQ gives
+$k-\max_x H(x)=O(\log k)$ as an upper bound on the possible
+saving for polynomial-size writers at the midpoint. Taking
+$L=\lceil c\log k\rceil$ above realizes this order for any
+fixed $c>0$, with a polynomial degree that may depend on $c$.
+
+\boxnote{The results compare the number of \emph{distinct}
+revisited positions and the cost of all probes. The BS
+implementation has polynomial total cost. It makes no claim
+to approach the total-probe lower bound of BR.}
+
+\sub{Why we separate verification}
+A verifier may use the proposed output even to select its first
+probe. In (1) the candidate was independent of the program
+and of the observer's sampling rule under the ideal law.
+The next argument instead counts pairs of compatible paths.
+It handles separate verifiers without recording the set of
+positions at each state.
+
+\topic{Compatibility across a verification state}
+\sub{Theorem BT}
+For each $y$ let a deterministic acyclic branching program of
+size at most $S$ accept exactly $E_y=f^{-1}(y)$. Suppose every
+graph path to acceptance tests at most $h$ distinct positions
+more than once, including paths with inconsistent answers.
+Let $k,d\to\infty$ and fix $p\ge1$ with $\adv(f)\le\eps<p/(p+1)$.
+Then
+\[
+  \log S+\log R_h+h\ge k\big(1-(k/n)^{1/p}\big)
+       -\ell-O_{p,\eps}\big(\sqrt{\min(k,d)}\big),\qquad
+           R_h=\sum_{i=0}^{\min(h,n)}\binom ni .                  \tag{6}
+\]
+In particular at the midpoint $h=o(k)$ preserves the leading
+coefficient of the read-once lower bound of
+\href{\base/moving.pdf\#page=10}{BO}, without a bound on the
+number of past position sets at a state.
+
+\sub{A matrix at a checkpoint}
+Fix $y$ and stop after $r$ distinct probes. At one state $v$
+the rows are consistent histories $\pi$ reaching $v$ at this
+checkpoint. Each specifies $r$ positions $P_\pi$ and has
+uniform probability $2^{-r}$. The columns are internally
+consistent accepting paths $\gamma$ from $v$, specifying
+positions $Q_\gamma$. The entry is one if the two partial
+assignments agree on their intersection, zero otherwise.
+
+Multiply each entry by $2^{|P_\pi\cap Q_\gamma|}$. This new
+matrix has the same support and rank at most $R_h$ over the
+reals. Indeed the entry equals
+\[
+  \prod_{j\in P_\pi\cap Q_\gamma}
+         (1+(-1)^{\pi_j+\gamma_j})
+  =\sum_{\substack{T\subseteq P_\pi\cap Q_\gamma\\|T|\le h}}
+         (-1)^{\sum_{j\in T}\pi_j}(-1)^{\sum_{j\in T}\gamma_j}.
+\]
+Each $T$ contributes an outer product by using zero off the
+corresponding domains. The intersection has size at most $h$
+on \emph{every} row-column pair by concatenation in the graph.
+
+Call a column light if the mass of its compatible rows is
+below $\lambda=2^{-a}/(S R_h)$. Flag histories in the support
+of any light column. A basis of light columns of the scaled
+matrix covers the union of their supports. Summing over states
+costs at most $S R_h\lambda=2^{-a}$ in ideal probability.
+
+\topic{Counting paths without storing the past sets}
+\sub{A weighted list of continuations}
+At one checkpoint, over all states and columns that are not
+light, we have
+\[
+               \sum_{v,\gamma}2^{-|Q_\gamma|}
+                    \le 2^{-n}|E_y|/\lambda.                     \tag{7}
+\]
+Every compatible pair gives a set of uniform probability
+$2^{-r-|Q_\gamma|+|P_\pi\cap Q_\gamma|}$ inside $E_y$.
+The sets are disjoint by determinism, including across states.
+Dropping the nonnegative overlap in the exponent and summing
+over compatible rows proves (7).
+
+\sub{The observer}
+Use the checkpoints $r_j=\lfloor n(1-\theta^j)\rfloor$ of
+BO with $\theta=(k/n)^{1/p}$ and $r_p=d$. Choose $i$ uniformly
+from zero through $p$ and follow the verifier through $r_i$
+distinct reads. If it has already stopped, return its decision.
+At positive checkpoints accept on a flag. Treat zero as
+unflagged. Sample a uniform $d-r_i$ fresh positions $J$.
+For each later checkpoint $j$ and nonlight path $\gamma$ there,
+accept on agreement with its assignment on $Q_\gamma\cap J$ if
+\[
+ |Q_\gamma\setminus J|\le
+           h+\frac{(n-r_j)k}{n-r_i}+C_0\sqrt{\min(k,d)}=B_{ij}.
+\]
+
+Fix a real execution. Count checkpoint zero
+as unflagged and each checkpoint at or after termination as
+flagged. At any checkpoint after termination the direct
+decision succeeds. Thus except possibly for
+the last unflagged checkpoint, either the direct or flag test
+succeeds or there is a later unflagged checkpoint with a real
+continuation in (7).
+
+At most $h$ of that continuation's positions were seen by $j$.
+Among the remaining at most $n-r_j$ positions, the number
+outside $J$ has mean at most $(n-r_j)k/(n-r_i)$ and variance
+at most $\min(k,d)$. Chebyshev gives real acceptance at least
+$p/(p+1)-C_0^{-2}$. The ideal costs are at most $2^{-m}$ for
+early acceptance, $2^{-a}$ for flags and, by (7), at most
+$2^{B_{ij}-m}/\lambda$ per later checkpoint on average.
+Use $k-(n-r_j)k/(n-r_i)\ge k(1-\theta)-1$.
+Taking $a,C_0$ large proves (6) when $m$ grows. For bounded
+$m$ the bound follows from $\ell=k-m$.
+
+\topic{The difference between two reread conditions}
+\sub{A linear-size example with exponential rank}
+The restriction to graph paths in BT cannot be dropped from
+its rank argument. Take four $t$-bit words $a,b,x,z$. In the
+first phase, for each $i$ read $a_i$, then read $x_i$ if
+$a_i=0$ and $z_i$ otherwise. Require the selected bit to be
+zero, rejecting immediately on failure. Merge all surviving
+paths at a single state.
+
+In the second phase read $b_i$ at step $i$ and use the opposite
+choice, reading $z_i$ if $b_i=0$ and $x_i$ otherwise.
+Require that bit to be one, again rejecting on the first failure.
+Accept after all tests. The program has $O(t)$ nodes.
+
+Every actual execution repeats at most one position. If the
+second phase ever reads an old bit, that bit must be zero and
+the program stops. Every accepting execution reads each bit
+exactly once. Yet at the middle state take the $2^t$ surviving
+histories specified by $a$ and the $2^t$ internally consistent
+accepting continuations specified by $b$. They are compatible
+exactly when $a=b$. Their matrix is the identity. Even changing
+its nonzero entries arbitrarily to other nonzero values keeps
+rank $2^t$.
+
+\boxnote{This example concerns a proof method. It gives no
+encoding at the target loss. BQ and BR, for a writer, impose
+no restriction at all on inconsistent paths.}
+
+\sub{Related program models}
+For background on the restriction to a bounded number of
+positions tested more than once along consistent paths, see
+Jukna and Razborov,
+\href{https://eccc.weizmann.ac.il/report/1996/037/}
+{\emph{Neither Reading Few Bits Twice nor Reading Illegally
+Helps Much}}. Their code criterion uses minimum distances.
+The arguments here use the exposure experiment and make no
+distance assumption.
+
+\sub{A different restriction}
+A set of positions on which repeats are allowed may itself be
+large but fixed for a given candidate. An observer can then
+spend part of its budget learning that set's entire assignment.
+The next two pages quantify the resulting space bound when
+the number of remaining reads is small.
+
+\topic{A prescribed set of repeatable positions}
+\sub{Theorem BU}
+Let $n=2k$, $\ell=g+O(1)$ and $\adv(f)\le\eps<1/2$.
+For each candidate allow any prescribed set of $k-L$ input
+positions to be probed arbitrarily often in a deterministic
+verifier of size $S$. On the rest require at most one probe
+per position along any actual execution. If $0\le L\le k$, then
+\[
+             \log S\ge \frac{kL}{k+L}-\ell-O_\eps(\sqrt{L+1}).
+                                                                    \tag{8}
+\]
+For $L\le C\sqrt k$ and any fixed $C$, the stronger estimate is
+\[
+                     \log S\ge L+g-\ell-O_{\eps,C}(1).             \tag{9}
+\]
+In particular for $\log k\ll L\ll k$, (8) and BS determine
+the minimum log size up to a factor $1+o(1)$.
+
+\sub{Fix the repeatable positions}
+Read all $k-L$ positions of the prescribed set, obtaining $z$.
+Hardwire these replies in the verifier and shortcut the
+resulting fixed transitions. The remaining reachable program
+is read-once. Indeed a first repeat on a graph path would be
+reached on some actual input since all earlier tested positions
+are distinct. Pad as on \href{\base/moving.pdf\#page=12}{page 12
+of BO}. At depth $L$ there are at most $S'=O(S)$ possible
+pairs of state and seen set. Each gives a rectangle
+$U_i\times V_i$ with sides of lengths $L,k$. The first factor
+specifies the histories reaching that state and the second
+the accepting suffix assignments. These rectangles are disjoint.
+
+Write $E_{y,z}$ for the accepting inputs on the remaining
+$k+L$ bits. Under the ideal law $y$ and $z$ give
+\[
+                    \E_{\Id}|E_{y,z}|=2^{L+\ell}.
+\]
+This holds even for sets chosen separately for each $y$, by
+summing over the first replies and then over candidates.
+The real law of $z$ need not be uniform.
+
+\sub{Two tests}
+The first follows the program for $L$ fresh reads and accepts
+on reaching a rectangle with $|U_i|<2^{L-a}/S'$, where $a$
+is a large constant. Its ideal cost is at most $2^{-a}$.
+For all other rectangles combined,
+\[
+                 \E_{\Id}\sum_i |V_i|\le S'2^{a+\ell}.           \tag{10}
+\]
+The second test uses only these remaining rectangles.
+
+\topic{Saving the last few reads}
+\sub{A one-batch suffix test}
+Sample $L$ of the remaining $k+L$ positions uniformly.
+For a rectangle with second side positions $Q_i$ check for
+agreement with some word in $V_i$ if at least
+$kL/(k+L)-C_1\sqrt{L+1}$ samples are in $Q_i$. The real
+rectangle, when among the remaining ones, passes with
+probability at least $1-C_1^{-2}$ by the sampling variance
+bound. The ideal cost is at most the right side of (10) times
+two to the negative threshold. Mix the two tests equally.
+Choosing $a,C_1$ sufficiently large proves (8).
+
+\sub{A short final batch}
+For $L\le C\sqrt k$ fix an integer $t\ge2$ and take $L>t$,
+since (9) is trivial for bounded $L$ at the target loss.
+Sample $L-t$ positions instead. Ignore every rectangle for
+which more than $b$ sampled positions fall outside $Q_i$.
+The expected number outside the real second side is at most
+$L^2/(k+L)\le C^2$. The probability of ignoring the real
+rectangle is therefore at most $C^2/b$.
+
+List all words on retained second sides agreeing with the
+sample. By (10), the ideal expected list size is at most
+$S'2^{a+\ell-L+t+b}$. Accept immediately if the list exceeds
+$(\log k)/4$ words. Otherwise, among the remaining $k+t$
+positions, take those that are defined for every listed word.
+There are at least
+\[
+                   k+t-L(\log k)/4\ge k/2
+\]
+for large $k$. They have at most $k^{1/4}$ different columns
+in the list. Read $t$ positions with identical columns and
+accept on equality. This works also for an empty list.
+A retained real word passes automatically. The ideal cost
+of this second test is at most
+\[
+            2^{1-t}+\frac{4S'2^{a+\ell-L+t+b}}{\log k}.
+\]
+Mix equally as above. First choose $a,t,b$ so the constant
+errors fit inside $1/2-\eps$. The displayed term involving
+$S'$ must then be bounded below by a positive constant.
+Taking logarithms proves (9).
+
+\boxnote{The parameters in BS are public. The lower bounds
+exclude certain resource budgets even with unlimited setup.
+General uniform polynomial time at optimal loss remains open.}
+\end{document}

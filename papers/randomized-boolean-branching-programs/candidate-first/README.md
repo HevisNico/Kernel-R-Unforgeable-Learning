@@ -62,7 +62,28 @@
 
 [Changing the cut for each rectangle, 13 pages (PDF)](moving.pdf) · [LaTeX source](moving.tex) · [Finite checks](check_moving.py) · [Recorded output](moving-results.txt)
 
+[The price of reading an input again, 13 pages (PDF)](rereads.pdf) · [LaTeX source](rereads.tex) · [Finite checks](check_rereads.py) · [Recorded output](rereads-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## The price of reading an input again
+
+Consider a deterministic encoder with $S$ states, including control, that emits bits in order on a write-only output. Addresses may depend on the input. It never sees the candidate. On each execution let $H$ count the distinct input positions touched at least twice and $T$ count all probes.
+
+**Theorems BQ–BR, [pp. 1–5](rereads.pdf).** At $n=2k$, loss $g+O(1)$ for $g=\lceil\log\log k\rceil$ and advantage at most $\varepsilon<1/2$, let $S\le n^A$ for a fixed positive integer $A$. With probability at least $1-2\varepsilon-o(1)$ over the uniform input, the same execution satisfies
+
+$$
+ H> k-4(A+10)\lceil\log n\rceil,\qquad
+ T>(3+c_A)k,\qquad c_A=\frac1{32768(A+10)}.
+$$
+
+In fact at the checkpoint of $k$ distinct probes fewer than $\lceil\log n\rceil$ bits have been emitted on these executions. Almost every position is probed after the checkpoint. The proof tests possible output segments from all states using one sample of the input. BQ also gives a bound for general $k,d$ and larger fixed errors.
+
+**Theorem BS, [pp. 6–8](rereads.pdf#page=6).** For any fixed $c>0$, a balanced polynomial-size writer with $O(n^2)$ public bits attains $H\le k-c\log k$ at a suitable constant additive loss. Polynomial evaluation over a large field is performed one output bit at a time by interpolation in a small field. This matches the logarithmic order of the possible saving in $H$. It may use many passes and gives no matching upper bound on $T$.
+
+**Theorems BT–BU, [pp. 9–13](rereads.pdf#page=9).** A verifier may depend on the whole candidate. If at most $h=o(k)$ positions repeat on every graph path to acceptance, the exponential lower bound of BO retains its leading coefficient at the midpoint. This includes inconsistent paths. Page 11 shows why the rank proof needs this qualification. When each candidate has a prescribed set of $k-L$ repeatable positions, the minimum log size is $(1+o(1))L$ for $\log k\ll L\ll k$ at a suitable additive loss constant.
+
+These are restrictions on particular implementations. The unrestricted uniform midpoint optimum remains open.
 
 ## Changing the cut for each rectangle
 
@@ -562,6 +583,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Jukna and Razborov](https://eccc.weizmann.ac.il/report/1996/037/) for background on branching programs with a bounded number of repeatedly tested positions. Page 11 of the rereads note distinguishes the two path conditions used here.
 - [Bova, Capelli, Mengel and Slivovsky, Theorem 1 and the balanced cover argument](https://florent.capelli.me/publi/kc_meets_cc.pdf#page=3) for the DNNF reduction used in BP. The last page includes a proof.
 
 - [Guruswami, pp. 7–8](https://www.cs.cmu.edu/~venkatg/pubs/papers/list-decoding-ICM.pdf#page=8) for the coding theory background on erasure list size in BE. The finite estimates are included on page 3.
@@ -618,6 +640,7 @@ python3 -B check_quadratics.py | diff -u quadratics-results.txt -
 python3 -B check_periods.py | diff -u periods-results.txt -
 python3 -B check_batches.py | diff -u batches-results.txt -
 python3 -B check_moving.py | diff -u moving-results.txt -
+python3 -B check_rereads.py | diff -u rereads-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -650,10 +673,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error periods.tex
   pdflatex -interaction=nonstopmode -halt-on-error batches.tex
   pdflatex -interaction=nonstopmode -halt-on-error moving.tex
+  pdflatex -interaction=nonstopmode -halt-on-error rereads.tex
 done
 ~~~
 
-All thirty notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-one notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -710,6 +734,8 @@ The [period checks](check_periods.py) reproduce the [recorded output](periods-re
 The [parity query checks](check_batches.py) reproduce the [recorded output](batches-results.txt). They enumerate all unions of lines, planes and hyperplanes in four bits and test 247,680 quotient collisions. They count 65,536 pairs of tables with exact probability $925/1024$ of a common half supporting nonzero kernel vectors for both tables. They also check 57,660 parity trees, including 3,600 with variable depth, and 5,760 group variances.
 
 The [checks for moving cuts](check_moving.py) reproduce the [recorded output](moving-results.txt). They enumerate 506 hypergeometric laws, 531,441 pairs of partially defined words and 256 disjoint rectangles across 16 fibres. The one-batch example gives an exact gap of $1231/2016$ over 252 read sets. The script also checks the affine hit count on 512 subsets, 2,048 suffix tests with rereads and 59,885 rounded checkpoint inequalities.
+
+The [reread checks](check_rereads.py) reproduce the [recorded output](rereads-results.txt). They enumerate 17,692 output lists, 65,536 samples on overlapping blocks, 59,049 compatibility entries and 4,096 runs of the identity example. They also compare 1,024 polynomial evaluations against direct field arithmetic, check 16 balanced maps and test 10,752 projections of suffix lists.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
