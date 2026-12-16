@@ -1,0 +1,220 @@
+"""Exact finite checks for What survives a reset with a hidden anchor?"""
+
+from collections import Counter
+from fractions import Fraction as Q
+from itertools import combinations, combinations_with_replacement, product
+from math import prod
+
+if not __debug__:
+    raise RuntimeError("Run with Python assertions enabled.")
+
+SIGNS = {2: (1, -1), 3: (1, 1, 1), 4: (1, 1, -1, -1)}
+
+
+def colorings(n, edges):
+    """Enumerate from the edge list alone. Use a fixed connected ordering."""
+    adj = [set() for _ in range(n)]
+    for i, j in edges:
+        adj[i].add(j)
+        adj[j].add(i)
+    order = []
+    left = set(range(n))
+    while left:
+        v = max(left, key=lambda a: (len(adj[a] - left), len(adj[a]), -a))
+        order.append(v)
+        left.remove(v)
+    x = [-1] * n
+
+    def visit(t):
+        if t == n:
+            yield tuple(x)
+            return
+        i = order[t]
+        banned = {x[j] for j in adj[i]}
+        for a in range(3):
+            if a not in banned:
+                x[i] = a
+                yield from visit(t + 1)
+        x[i] = -1
+
+    yield from visit(0)
+
+
+def gram(rows):
+    # Return the integer numerator matrix and one common denominator.
+    cols = list(zip(*rows))
+    m = len(rows)
+    return tuple(tuple(3 * sum(x == y for x, y in zip(a, b)) - m
+                       for b in cols) for a in cols), 2 * m
+
+
+def numerator(g, t):
+    return sum(map(prod, zip(*(g[i] for i in t))))
+
+
+def entry(g, den, *t):
+    return Q(numerator(g, t), len(g) * den ** len(t))
+
+
+def rank(rows):
+    pivots = {}
+    for row in rows:
+        a = list(map(Q, row))
+        for i in range(len(a)):
+            if not a[i]:
+                continue
+            if i not in pivots:
+                pivots[i] = [x / a[i] for x in a]
+                break
+            c = a[i]
+            a = [x - c * y for x, y in zip(a, pivots[i])]
+    return len(pivots)
+
+
+def diamond():
+    n = 4
+    edges = set(combinations(range(n), 2)) - {(2, 3)}
+    rows = list(colorings(n, edges))
+    g, den = gram(rows)
+    assert len(rows) == 6 and g[2] == g[3] and rank(g) == 2
+    for r, signs in SIGNS.items():
+        # Condition actual independent colorings on the hidden relation.
+        kept = []
+        for a in range(n):
+            conditional = [z for z in product(rows, repeat=r)
+                           if sum(s * x[a] for s, x in zip(signs, z)) % 3 == 0]
+            assert len(conditional) == 6 ** r // 3
+            for i in range(r):
+                short = Counter(z[:i] + z[i+1:] for z in conditional)
+                assert len(short) == 6 ** (r - 1) and set(short.values()) == {2}
+            kept.extend(conditional)
+
+        for t in product(range(n), repeat=r):
+            law = Counter(tuple(x[i] for i, x in zip(t, z)) for z in kept)
+            v = entry(g, den, *t)
+            for b in product(range(3), repeat=r):
+                zero = sum(s * a for s, a in zip(signs, b)) % 3 == 0
+                expected = (1 + (2 if zero else -1) * v) / 3 ** r
+                assert Q(law[b], len(kept)) == expected
+        print(f"Diamond r={r}: {len(kept)} anchor and coloring tuples,"
+              f" {n**r} ordered queries, {3**r} outcomes each")
+    for t in [(2, 2, 2), (3, 2, 2), (0, 2, 2)]:
+        print(f"  {''.join('ABCD'[i] for i in t)}: T={entry(g, den, *t)},"
+              f" zero sum={(1 + 2 * entry(g, den, *t)) / 3}")
+
+
+def small_graphs():
+    totals = Counter()
+    seen = {}
+    for n in range(1, 6):
+        pairs = list(combinations(range(n), 2))
+        for mask in range(1 << len(pairs)):
+            totals['graphs'] += 1
+            es = [e for k, e in enumerate(pairs) if mask >> k & 1]
+            rows = list(colorings(n, es))
+            if not rows:
+                continue
+            totals['colorable'] += 1
+            totals['rows'] += len(rows)
+            g, den = gram(rows)
+            r = rank(g)
+            totals['singular'] += r < n
+            flat = [[entry(g, den, i, j, k) for j in range(n) for k in range(n)]
+                    for i in range(n)]
+            assert rank(flat) == r
+            key = tuple(map(tuple, flat))
+            value = tuple(tuple(Q(x, den) for x in row) for row in g)
+            assert seen.setdefault(key, value) == value
+            for i, j in pairs:
+                totals['pairs'] += 1
+                p = Q(sum(x[i] != x[j] for x in rows), len(rows))
+                assert value[i][j] == 1 - 3 * p / 2
+                d = [x - y for x, y in zip(value[i], value[j])]
+                sq = sum(x*x for x in d)
+                profile = [flat[i][k*n+k] - flat[j][k*n+k] for k in range(n)]
+                assert (max(map(abs, profile)) == 0) == (p == 0)
+                assert sum(x*y for x, y in zip(d, profile)) >= sq**2 / (3*r*n)
+                assert max(map(abs, profile))**2 >= sq**3 / (9*r*r*n**3)
+                for tail in [(), (i, i)]:
+                    a = entry(g, den, i, i, *tail) + entry(g, den, j, j, *tail)
+                    gap = a - 2*entry(g, den, i, j, *tail)
+                    assert gap >= (1 - value[i][j])**2 / n
+                    assert (gap == 0) == (p == 0)
+    print("All labeled simple graphs on 1 to 5 vertices")
+    print("  " + ", ".join(f"{k}={v}" for k, v in totals.items()))
+    print(f"  cubic tensors={len(seen)}, distinct Gram matrices={len(set(seen.values()))}")
+
+
+def hard_graph(m):
+    base = set()
+    for i in range(0, 3*m, 3):
+        base.update(combinations(range(i, i + 3), 2))
+        if i:
+            base.update({(i-2, i), (i-1, i)})
+    vertices = list(product(range(3*m), range(3), range(2)))
+    es = {(i, j) for i, j in combinations(range(len(vertices)), 2)
+          if (vertices[i][0], vertices[j][0]) in base
+          and vertices[i][1] != vertices[j][1]}
+    assert max(Counter(v for e in es for v in e).values()) <= 16
+    swap = list(range(len(vertices)))
+    swap[1], swap[3] = 3, 1
+    other = {tuple(sorted((swap[x], swap[y]))) for x, y in es}
+    return base, vertices, es, other
+
+
+def family():
+    for m in range(1, 6):
+        base, vertices, es, other = hard_graph(m)
+        n = len(vertices)
+        common = list(colorings(3*m, base))
+        assert len(common) == 3 * 2**m
+        frequent = {tuple(x[a] for a, b, t in vertices) for x in common}
+        rare = {tuple(x[b] for a, b, t in vertices)
+                for x in colorings(3, combinations(range(3), 2))}
+        x0, x1 = [set(colorings(n, e)) for e in (es, other)]
+        assert x0 == frequent | rare
+        assert x1 == {x[:1] + x[3:4] + x[2:3] + x[1:2] + x[4:] for x in x0}
+        assert x0 & x1 == frequent
+        assert all(x.count(0) == x.count(1) == x.count(2) for x in x0 | x1)
+        p = Q(1, 1 + 2 ** (m-1))
+        assert all(x[0] == x[1] for x in x0)
+        assert Q(sum(x[0] != x[1] for x in x1), len(x1)) == p
+        g0, den = gram(x0)
+        g1, den1 = gram(x1)
+        assert den == den1
+        gaps = []
+        for g in [g0, g1]:
+            e = lambda *t: entry(g, den, *t)
+            gaps.append((e(0, 0) - e(0, 1), e(0, 0, 0) - e(1, 0, 0),
+                         e(0, 0, 0, 0) + e(1, 1, 0, 0) - 2*e(0, 1, 0, 0)))
+        assert gaps[0] == (0, 0, 0)
+        assert gaps[1] == (3*p*p/4, 3*p**3/8,
+                           p*p*(3*(1-p)**2/4 + 15*p*p/16))
+        print(f"  m={m}, n={n}, colorings per graph={len(x0)}, p={p},"
+              " contrasts=" + ", ".join(map(str, gaps[1])))
+
+        for r in SIGNS:
+            if m > {2: 5, 3: 3, 4: 2}[r]:
+                continue
+            lim = n * den ** r
+            total, largest = 0, 0
+            for t in combinations_with_replacement(range(n), r):
+                u, v = numerator(g0, t), numerator(g1, t)
+                if r == 2:
+                    assert 4 * min(u, v) >= -lim and 2 * max(u, v) <= lim
+                else:
+                    assert 12 * max(abs(u), abs(v)) <= 5 * lim
+                largest = max(largest, abs(u - v))
+                total += 1
+            delta = Q(largest, lim)
+            assert delta <= {2: 2 * p**2, 3: 2 * p**3, 4: 14 * p**2}[r]
+            print(f"    r={r}, unordered queries with repetition={total},"
+                  f" maximum change={delta}")
+
+
+if __name__ == "__main__":
+    diamond()
+    small_graphs()
+    print("Two graphs from each chain of triangles")
+    family()
+
