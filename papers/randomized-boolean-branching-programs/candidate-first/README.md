@@ -1,6 +1,6 @@
 # Candidate-first adaptive exposure
 
-**Nicolas Breuillaud** · 15 December 2026
+**Nicolas Breuillaud** · 16 December 2026
 
 [Rank bounds, 9 pages (PDF)](main.pdf) · [LaTeX source](main.tex) · [Finite checks](check_rank.py) · [Recorded output](results.txt)
 
@@ -24,7 +24,29 @@
 
 [One more round at optimal output length, 11 pages (PDF)](hierarchy.pdf) · [LaTeX source](hierarchy.tex) · [Finite checks](check_hierarchy.py) · [Recorded output](hierarchy-results.txt)
 
+[Translations and output sampling, 15 pages (PDF)](translate.pdf) · [LaTeX source](translate.tex) · [Finite checks](check_translate.py) · [Recorded output](translate-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Optimal loss for unrestricted reads when $k\ge 0.773n$
+
+**Theorem T, [pp. 12–15](translate.pdf#page=12).** For fixed $0<\varepsilon<1$ and rational $0<\sigma<1/8$, put
+
+$$
+s_k=\max\left(0,\left\lceil\log_2\binom nk\right\rceil-k+\lceil\sigma n\rceil\right).
+$$
+
+If $s_k=0$, a uniform deterministic polynomial-time permutation with polynomial-time inverse gives advantage at most $\varepsilon$ at length $k-\log\log k+O_{\varepsilon,\sigma}(1)$ for every sufficiently large $n$ and positive read budget. There is no bound on rounds or possible read sets. A sufficient condition is $k\ge0.773n$ with $\sigma=1/10000$. The observer may therefore read up to $\lfloor0.227n\rfloor$ coordinates, independently of the fixed error. For zero reads take the identity.
+
+The first output bits choose the last hash through a strong seeded extractor. Fix their value before translating the target to zero. This preserves the fibre and gives the same sets of bad hash choices for all targets. The exceptional set bound applies before the observer selects a tree. The guarantee is averaged over candidates.
+
+For general $k$, $s_k$ public bits of advice suffice. A $1-o(1)$ fraction of words work for all $k$ by taking initial segments, with at most $(\log_2(3/2)+\sigma)n+2$ bits total. At $k=\lfloor n/2\rfloor$ the bound still uses about $(1/2+\sigma)n$ bits. **Uniform polynomial time at optimal loss for the unrestricted midpoint remains open.**
+
+## Faster deterministic setup for every candidate
+
+**Theorem R, [pp. 1–10](translate.pdf).** For any fixed $\zeta>0$, deterministic setup takes $O_{\varepsilon,\zeta}(2^{(1+\zeta)n})$ time and polynomial space. One public string of $O_{\varepsilon,\zeta}(n)$ bits gives a permutation for each $k$ with polynomial-time forward and inverse evaluation. For each fixed candidate the uniform law on its fibre fools every adaptive observer at the optimal loss up to a constant. Translating the target and then the prefix answers leaves at most $\binom nk 2^{\zeta n}$ tests up to a constant for one middle length.
+
+**Proposition S, [pp. 10–11](translate.pdf#page=10).** If a uniform set of $K=n/2+o(n)$ columns of a binary matrix is independent with probability $1-o(1)$, any constant fraction of the $K$-sets generates $2^{n-o(n)}$ different spans. This limits how much one can save by merging equal spans. It does not bound the cost of other algorithms.
 
 ## Why a fixed round bound matters
 
@@ -34,7 +56,7 @@ $$
 \Delta_q(f)\le\varepsilon,\qquad \Delta_{q+1}(f)\ge1-\gamma,
 $$
 
-where $\Delta_j$ denotes the best advantage with at most $j$ rounds. The extra round recovers a short part of the output by following a sequence of addresses. The attack uses only a constant number of different final read sets across all candidates. This separates guarantees for a given function. Whether a different explicit family can handle unrestricted feedback at optimal length remains open.
+where $\Delta_j$ denotes the best advantage with at most $j$ rounds. The extra round recovers a short part of the output by following a sequence of addresses. The attack uses only a constant number of different final read sets across all candidates. This separates guarantees for a given function. Whether a different explicit family can handle unrestricted feedback at optimal length throughout the middle range remains open.
 
 **Theorem P, [pp. 5–8](hierarchy.pdf#page=5).** Give an observer with at most $q$ rounds a further $r\ge1$ adaptive parity queries, where $r$ is fixed. After seeing the candidate and before receiving any replies it can choose a list of at most $2^T$ allowed masks. For $\varepsilon<1-2^{-r}$ and $0\le T\le\sigma n$ with a sufficiently small fixed $\sigma$, the optimal length is $k-\log(\log k+T)+O(1)$. A polynomial list preserves the ordinary optimal loss. For $\varepsilon>1-2^{-r}$, even arbitrary masks preserve that loss. The threshold itself for large lists is left open.
 
@@ -59,7 +81,7 @@ The proof reserves randomness after an arbitrary early transcript. Pages 3–6 c
 
 ## Optimal loss in polynomial time for a linear range of k
 
-**Theorem M, [a linear range of k](slots.pdf).** Fix $0<\varepsilon<1$. There are constants $c_\varepsilon,\rho_\varepsilon>0$ such that a uniform deterministic polynomial-time family attains $m=k-\log\log k-O_\varepsilon(1)$ for every sufficiently large $k\le c_\varepsilon n$ with unrestricted adaptive reads. This covers all growing $k=o(n)$ and a positive fraction of $n$. Theorem D covers the other end, $n-k\le c'_\varepsilon n$.
+**Theorem M, [a linear range of k](slots.pdf).** Fix $0<\varepsilon<1$. There are constants $c_\varepsilon,\rho_\varepsilon>0$ such that a uniform deterministic polynomial-time family attains $m=k-\log\log k-O_\varepsilon(1)$ for every sufficiently large $k\le c_\varepsilon n$ with unrestricted adaptive reads. This covers all growing $k=o(n)$ and a positive fraction of $n$. Theorem T now covers the other end for $k\ge0.773n$.
 
 For all sufficiently large $k\le n$, the same loss holds with at most $2^{\rho_\varepsilon n}$ final read sets per candidate and coin fixing. This extends the range of $T$ in Theorem I from order $n/\log\log n$ to order $n$, including its midpoint entropy corollary with an adjusted constant. The unrestricted midpoint remains open. The construction depends on $k$ and makes no balance claim.
 
@@ -171,6 +193,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Zuckerman, Linear Degree Extractors and Inapproximability, Theorem 4.4](https://theoryofcomputing.org/articles/v003a006/v003a006.pdf#page=12) for the strong seeded extractor of linear degree in Theorem T.
 - [Ershov and Jaikin-Zapirain, Theorem 1.1 and (6.2)](https://arxiv.org/pdf/0809.4095#page=34) for the uniform gap on the elementary matrix walk used by Theorem N.
 - [Korten, The Hardest Explicit Construction, Section 2](https://arxiv.org/pdf/2106.00875#page=8) for circuit range avoidance and the definition of APEPP.
 - [Cochrane and Pinner, equations (1.7) and (1.9)](https://www.math.ksu.edu/~cochrane/research/stepmix.pdf#page=2) for the rational character sum in Theorem G.
@@ -183,7 +206,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All eleven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twelve scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -199,6 +222,7 @@ python3 -B check_path.py | diff -u path-results.txt -
 python3 -B check_slots.py | diff -u slots-results.txt -
 python3 -B check_rounds.py | diff -u rounds-results.txt -
 python3 -B check_hierarchy.py | diff -u hierarchy-results.txt -
+python3 -B check_translate.py | diff -u translate-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -212,10 +236,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error slots.tex
   pdflatex -interaction=nonstopmode -halt-on-error rounds.tex
   pdflatex -interaction=nonstopmode -halt-on-error hierarchy.tex
+  pdflatex -interaction=nonstopmode -halt-on-error translate.tex
 done
 ~~~
 
-All eleven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twelve notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -234,6 +259,8 @@ The checks for Theorem M cover 512 cluster cases, 8,960 translated tests of cond
 The checks for Theorem N include 36,288 labelled edges, 65,536 cubics, 512 masks, 512 pairs of read sets, 384 affine character sums and 30,856 schedules. They also test the sum over changing sets of passing labels in 1,920 conditional cases, the pair example at 55 cuts and five logarithmic budgets. The small graph tests do not establish the uniform spectral gap.
 
 The checks for the round separation compare all 1,000 two-round policies on a five-bit example with an exact recursion. The best advantage is $3/8$ with two rounds and $1/2$ with three. They also cover 233 table faces, 15,498 conditional tag slices, 16,739 vectors of completion times, 3,072 restricted rank checks, 32,768 translated parity runs and 33,825 lists for the annihilator test.
+
+The [translation checks](check_translate.py) reproduce the [recorded output](translate-results.txt) for 768 inversions, 12,288 shifts, 31,488 group histograms, 13,440 rank completions, 127 lists with repeated arguments, 2,047 walk prefixes, 2,958 column multisets and 4,044 length budgets. The rational cutoff $773/1000$ is checked with exact integers. In the toy example omitting the freezing step loses 384 translated hits.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
