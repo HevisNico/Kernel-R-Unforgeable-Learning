@@ -1,0 +1,426 @@
+\input{../layout}
+\hypersetup{pdftitle={Quantified derandomization for parities of affine subspaces},
+ pdfsubject={A Hamming ball for XOR-AND-XOR circuits}}
+\renewcommand{\running}{Quantified derandomization for parities of affine subspaces}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\class}{\mathord{\oplus}\circ\mathrm{AND}\circ\mathord{\oplus}}
+\newcommand{\oldvote}{\Repo/blob/ea98fb1b35eaaa931962a9c523c8793472acc9aa/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf}
+\newcommand{\preprint}{\Repo/blob/d3602841796074f15212536673f1c072a855ed2c/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf}
+\newcommand{\tell}{https://eccc.weizmann.ac.il/report/2021/120/download/}
+\newcommand{\ball}{H_k}
+\newcommand{\cl}{\operatorname{cl}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Result and algorithm}{overview}
+\mast{Circuit complexity}{Quantified derandomization for\\parities of affine subspaces}
+\noindent Suppose a Boolean circuit agrees with some bit $b$ on all but
+$2^{n^\alpha}$ of its $2^n$ inputs, for a fixed $0<\alpha<1$. Can we
+recover $b$ in polynomial time? We give a fixed set of queries for
+$\class$ circuits of arbitrary polynomial size. The order of gates
+is from the output to the inputs.
+
+\begin{theorem}\label{main}
+Fix $c>0$, $0<\alpha<1$ and an integer $k>c/(1-\alpha)$.
+Let $f\colon\bin^n\to\bin$ be a constant plus the parity of at most
+$n^c$ indicators of affine subspaces. If $f$ differs from $b$ on at most
+$2^{n^\alpha}$ points, its fraction of disagreements on
+$\ball=\{x:\wt(x)\le k\}$ is
+\[
+                 O_k\bigl(n^{c-k(1-\alpha)}\bigr).
+\]
+The bound holds on every invertible affine image of $\ball$.
+\end{theorem}
+
+\boxnote{\textbf{Algorithm.} Evaluate $f$ on all strings of weight at most
+$k$ and return the strict majority bit for sufficiently large $n$.
+One can also return an input attaining that bit. The same list of
+$O_k(n^k)$ queries works for every circuit within the bound.}
+
+We call an affine subspace a flat. Each middle AND tests a system of affine equations over $\bin$.
+An inconsistent system contributes zero. Complemented terms only
+change the outer constant. The number of independent equations can
+vary freely from one term to the next.
+
+\sub{Why the small ball works}
+Separate the terms according to the dimension of their solution sets.
+Large subspaces have indicators of low enough degree for a distance
+argument. For the small ones we count how many conditions they impose
+on a polynomial of degree at most $k$. Multiplying by such a polynomial
+lets us transfer the same count to the entire exceptional set, including
+points outside all the small subspaces.
+
+\sub{A limit for voting}
+We also construct a linear extractor with the output length, seed
+budget and error used for three labels. One shared test with a constant
+number of affine terms, followed by majority over the extractor seeds,
+can give the rare answer at \emph{every} query in the ball.
+
+\lead{Scope} This gives an affirmative answer to
+\href{\tell}{Open Problem 7 in Tell's 2021 survey} as stated there.
+Page 2 proves the bound. Page 3 applies it to three labels.
+Pages 4--6 give limits on the radius and on adding a majority gate.
+The general selector and $\mathsf P=\mathsf{RP}$ remain open here.
+
+\topic{Transferring the exceptional set}
+\noindent For nonnegative integers $u,k$ put $D(u,k)=\sum_{j=0}^k\binom uj$,
+with $\binom uj=0$ for $j>u$. Write $v_k(x)$ for the row of all squarefree
+monomials through degree $k$ at $x$, including $1$. For a set $U$ define
+\[
+ V_k(U)=\mathrm{span}_{\bin}\{v_k(x):x\in U\},\qquad
+ \cl_k(U)=\{x:v_k(x)\in V_k(U)\}.
+\]
+Thus $x\in\cl_k(U)$ exactly when every degree-at-most-$k$ polynomial
+vanishing on $U$ vanishes at $x$. This follows by linear duality.
+
+\begin{lemma}\label{transfer}
+Let $1\le h$ and $0\le k\le n-h$. Suppose $g\colon\bin^n\to\bin$
+has support $E$ of size strictly below $2^h$ and agrees off $U$ with
+a polynomial $p$ of degree at most $n-h-k$. Then $E\subseteq\cl_k(U)$.
+\end{lemma}
+
+\begin{proof}
+Take any polynomial $q$ of degree at most $k$ vanishing on $U$.
+Everywhere on the cube, $qg=qp$. The product on the right has
+degree at most $n-h$ after multilinearization. The product on the
+left has support of size less than $2^h$. Hence both vanish identically.
+
+Indeed, a nonzero multilinear polynomial of degree $d$ has at least
+$2^{n-d}$ ones. Fix a degree-$d$ monomial with coefficient one.
+For every assignment outside its variables the coefficient survives.
+The parity of the values on the remaining $d$-cube equals that
+coefficient, giving at least one nonzero value per assignment. Consequently
+$q$ vanishes on $E$, proving the inclusion.
+\end{proof}
+
+\sub{Proof of Theorem~\ref{main}}
+Let $g=f+b$. A flat of dimension $u$ has an indicator of degree at
+most $n-u$, by multiplying the satisfaction bits of independent
+equations. Take $U$ to be the union of the flats of dimension $u<h+k$.
+Deleting their terms from $g$ leaves a polynomial as in Lemma~\ref{transfer}.
+On a $u$-flat every degree-$k$ test restricts to degree at most $k$
+in $u$ affine parameters. Its evaluation matrix therefore has rank at
+most $D(u,k)$. With $m$ terms and $|E|<2^h$ we obtain
+\[
+ \abs{E\cap\ball}\ \le\ \dim V_k(E)\ \le\ \dim V_k(U)
+ \ \le\ \sum_{u_i<h+k}D(u_i,k)\ \le\ mD(h+k-1,k).                 \tag{1}
+\]
+The first inequality holds because the rows on $\ball$ are independent.
+Index rows and columns by subsets of size at most $k$, ordered by size.
+The entry in row $S$ and column $T$ is $\ind[T\subseteq S]$, giving
+a unit triangular matrix. An invertible affine substitution preserves
+the test space in both directions, so it preserves row independence.
+
+Set $h=\lfloor n^\alpha\rfloor+1$, ensuring strict inequality even at
+an integral exponent. For large $n$, $h+k\le n$. Divide (1) by
+$D(n,k)$ and use $D(h+k-1,k)=O_k(n^{\alpha k})$.
+This proves the claim.\hfill$\square$
+
+\sub{Why both steps matter}
+The strict inequality in the lemma is necessary. For $k=0$ the
+indicator of an $h$-flat has degree $n-h$ and weight exactly $2^h$,
+yet $\cl_0(\varnothing)=\varnothing$.
+
+Also, the exceptional points need not belong to $U$. On three bits,
+let $g$ be one plus the indicators of the disjoint sets $x_1=1$,
+$x_1=0,x_2=1$ and $\{001\}$. With $h=k=1$ the last two sets form $U$.
+The support of $g$ is $\{000\}$, outside $U$ but in its affine span.
+The multiplier controls precisely this possibility.
+
+\topic{A selector without a promise of bias}
+\noindent A polynomial bound on the number of terms is enough for the
+algorithm. No decomposition is needed to evaluate a supplied circuit.
+For finite parameters use integers $h\ge1$ and $0\le k\le n-h$ with
+\[
+                        2m D(h+k-1,k)<D(n,k).                  \tag{2}
+\]
+For example, with $h=\lfloor\sqrt n\rfloor$ and $m\le n^2$, radius
+$5$ suffices for all sufficiently large $n$.
+
+\begin{corollary}\label{selector}
+Let $F\colon\bin^n\to\{0,1,2\}$ be given with a nonconstant map
+$\pi\colon\{0,1,2\}\to\bin$. Suppose $f=\pi\circ F$ is a parity of
+at most $m$ affine indicators plus a constant. Under (2) we can
+choose a label missed by $F$ on at least $2^h$ inputs using
+$D(n,k)$ evaluations.
+\end{corollary}
+
+\begin{proof}
+Take a most frequent bit $b$ of $f$ on $\ball$, breaking ties arbitrarily.
+If $f=b$ on fewer than $2^h$ inputs globally, apply (1) to the
+indicator $1+f+b$. Its support meets at least half the ball, contradicting
+(2). Return any label $i$ with $\pi(i)\ne b$. Every input where $f=b$
+witnesses $F\ne i$.
+\end{proof}
+
+For the target in \href{\oldvote\#page=11}{the previous note} take
+$h=\lfloor\sqrt n\rfloor$ and any fixed $k>2c$ when $m\le n^c$.
+If (2) fails at a bounded input length, enumerate the cube and take
+a least frequent label. This works for $n\ge2$ since $2\cdot2^n/3\ge2^{\lfloor\sqrt n\rfloor}$.
+For the decision promise of Theorem~\ref{main}, at bounded lengths
+use exact majority whenever the two promises are disjoint.
+
+\sub{One point for all outer parities}
+Given the flats explicitly, even $mD(h+k-1,k)<D(n,k)$ suffices.
+Find a nonzero polynomial $q$ of degree at most $k$ vanishing on
+their small union $U$ from page 2. Use Gaussian elimination with
+$D(n,k)$ unknowns. For each small flat of dimension $u$, evaluate at
+the images of the $D(u,k)$ parameter strings of weight at most $k$
+under an affine parametrization. The triangular matrix argument proves
+these constraints force vanishing on the whole flat.
+
+Choose $x\in\ball$ with $q(x)=1$, which exists by the same argument.
+For \emph{every} choice of the parity coefficients, the bit attained
+at $x$ occurs at least $2^h$ times. Otherwise apply Lemma~\ref{transfer}
+to that bit's indicator, contradicting $q(x)=1$. This assertion concerns
+each parity separately. It supplies no common set of $2^h$ witnesses
+for a vector of parities.
+
+\sub{Using the finite bound}
+An implementation can try successive radii using the binomial sums
+in (2), given the term bound $m$ and the strict support bound $2^h$.
+At the first successful radius it enumerates the corresponding ball.
+If there is no such radius it enumerates the cube. For each fixed
+$c,\alpha$ in Theorem~\ref{main} the fallback occurs at only finitely
+many lengths when $m\le n^c$ and $h=\lfloor n^\alpha\rfloor+1$.
+For any fixed $a>0$, taking $k>(c+a)/(1-\alpha)$ makes the error
+fraction on the ball at most $n^{-a}$ for sufficiently large $n$.
+
+\topic{Two lower bounds on the queries}
+\sub{The exponent for a fixed radius}
+\begin{proposition}
+Fix $k\ge1$ and $0<\alpha<1$. For $h=\lfloor n^\alpha\rfloor$
+and sufficiently large $n$, there is a parity of $O_k((n/h)^k)$
+affine indicators which is one on $\ball$ and has fewer than $2^h$
+ones in total.
+\end{proposition}
+
+\begin{proof}
+Partition the coordinates into $t=\lceil n/d\rceil$ blocks of size
+at most $d=\lfloor h/(2k)\rfloor$. For $S\subseteq[t]$ let $A_S$
+be the coordinate subspace supported on blocks in $S$. Use the union
+of $A_S$ over $|S|\le k$. This set contains $\ball$ and has size at most
+\[
+                   D(t,k)\,2^{kd}\le O_k((n/h)^k)\,2^{h/2}<2^h .
+\]
+Its indicator is a parity of at most $D(t,k)$ of the same indicators.
+Indeed, for each possible set $T$ of occupied blocks, the indicator
+of $A_S$ equals $\ind[T\subseteq S]$. For $|T|\le k$ choose coefficients
+in decreasing order of $|T|$ so their sum over $S\supseteq T$ equals
+one. For $|T|>k$ the sum is empty.
+\end{proof}
+
+By (1), covering the entire ball with the support of such a rare
+parity requires $\Omega_k((n/h)^k)$ terms. The construction matches
+that order, including after any invertible affine coordinate change.
+This comparison counts middle AND gates, with unrestricted bottom
+parities. It leaves open the best choice of a more general query set.
+
+\lead{Example} With $n=40$, $h=20$ and $k=2$, use eight blocks of
+five bits. The union contains $1+8\cdot31+\binom82 31^2=27157$
+points, including all $821$ queries. It is the parity of the $28$
+two-block subspaces and the singleton at the origin. Each input with
+exactly one occupied block belongs to seven of the subspaces.
+
+\sub{Any deterministic evaluation algorithm}
+Let $m\ge1$ and $a=h-\lceil\log_2 m\rceil\ge4$, with $h<n$.
+Any set of at most $ma/4$ queries fits in a disjoint union of at most
+$m$ flats of dimension at most $a-1$. To see this, split any current
+set of $s>a$ queries by an affine bit that puts more than $s/4$
+points on each side. A uniform affine bit gives a count of mean $s/2$
+and variance $s/4$ by pairwise independence. Chebyshev bounds the
+failure probability by $4/s<1$.
+
+After the first split each leaf has more than $a/4$ queries, so
+there are at most $m$ leaves. If no split is needed one leaf suffices.
+Take each nonempty leaf's affine span. It stays in its cell and has
+dimension at most $a-1$. Their union has size at most
+$m2^{a-1}\le2^{h-1}$, and disjointness makes its indicator a parity.
+
+Answer every query by zero. The zero function and the complement of
+this union give identical replies and opposite near-constant bits.
+For a three-label selector, put its chosen label outside the union
+and zero inside. The chosen label then has fewer than $2^h$ witnesses.
+The argument allows adaptivity and a free outer constant.
+
+\topic{A majority can fail with one shared test}
+\noindent The voting step in \href{\oldvote\#page=11}{the three-label reduction}
+uses the same circuit on many linear images of one input. We show why
+the numerical extraction guarantee alone does not extend Theorem~\ref{main}
+through that step. Put $H=\lfloor\sqrt n/2\rfloor$ and $M=\lfloor n^{1/10}\rfloor$.
+
+\begin{theorem}\label{vote}
+Fix $k\ge1$. For all sufficiently large $n$ there is an explicit list of
+at most $2n^{256}$ linear maps $L_i\colon\bin^n\to\bin^M$ and a single
+$\class$ test $T$ with $O_k(1)$ middle gates such that
+\begin{enumerate}
+\item For every $X$ of maximum point mass at most $2^{-H}$, the law of
+$L_I(X)$ for uniform independent $I$ is within $1/12$ of uniform in
+total variation. The index is hidden.
+\item On every $x$, at least $99\%$ of the votes $T(L_i x)$ equal
+$\ind[x\in\ball]$. On $\ball$ the agreement is unanimous.
+\end{enumerate}
+\end{theorem}
+
+\sub{A short prefix that detects the ball}
+Use the least powers of two $q=2^\ell\ge1000\binom{k+1}{2}$ and
+$2^s\ge1000(k+1)$. Hash coordinates $i=0,\ldots,n-1$, written on
+$d=\lceil\log_2 n\rceil$ bits, to bins $Ai+c$ with a uniform binary
+$\ell\times d$ Toeplitz matrix $A$ and independent uniform $\ell$-bit $c$.
+There are $2^{d+2\ell-1}=O_k(n)$ choices. The labels of distinct coordinates are pairwise
+independent. Indeed, for nonzero $v$ with first one at $j$, row $r$
+of $Av$ uses a fresh fair bit $a_{r-j}$ of $A_{ru}=a_{r-u}$. All
+other contributing indices in that row and earlier rows are smaller.
+The shift makes either label uniform given the difference.
+
+Choose a binary field of size $Q$, the least power of two at least
+$1000\cdot 2^{qs}ns$. For independent uniform field elements $a,b$,
+the prefix consists of $s$ bits per bin $B$, given by
+\[
+           Y_{B,t}=\Big\langle b,\sum_{i\in B}x_i a^{si+t}\Big\rangle,
+           \qquad 0\le t<s ,
+\]
+using binary coordinates for the inner product. These $O_k(n^3)$ maps
+are linear in $x$. For fixed $x$ and bins, the bits of occupied bins
+(those containing a one) are jointly uniform over $b$ except for at
+most a $1/1000$ fraction of $a$. Each nonempty sum of their field
+coefficients is a nonzero polynomial in $a$ by distinct exponents.
+Use the root bound $ns/Q$ and a union bound over fewer than $2^{qs}$
+sums. Full row rank then gives uniformity.
+
+Let $T$ test whether at most $k$ prefix bins are nonzero, ignoring
+the suffix. Page 4 represents $T$ with at most $D(q,k)$ affine terms.
+On $\ball$ it always accepts. Otherwise fix $k+1$ ones. If they
+land in distinct bins and the rank is full, all $k+1$ bins read
+nonzero except with probability at most $(k+1)2^{-s}$. Hence
+\[
+  \Pr[T(Y)=1]\ \le\
+  \underbrace{\binom{k+1}{2}/q}_{\text{collision}}
+  +\underbrace{1/1000}_{\text{rank loss}}
+  +\underbrace{(k+1)2^{-s}}_{\text{a zero bin}}
+  \ \le\ 3/1000 .
+\]
+This gives the vote margin. To obtain the full maps, concatenate the
+prefix with the independently seeded suffix on page 6, using every
+pair of seed choices with its multiplicity.
+
+\topic{Matching the extraction parameters}
+\sub{Prefix uniformity away from low weights}
+Fix $x$ of weight $w\ge1000q^2$. The number of ones landing in any
+given bin has mean $w/q$ and variance at most $w/q$. By Chebyshev and
+a union bound, some bin is empty with probability at most $q^2/w$.
+Thus the prefix law is within $2/1000$ of uniform at every such $x$.
+The remaining inputs have mass at most $D(n,1000q^2)2^{-H}=o(1)$
+under $X$. Since the prefix seed is independent, its output can be
+replaced by independent uniform bits at cost at most $3/1000$ even
+given $X$ and any independently seeded suffix, in joint distance.
+
+\sub{Making room for the prefix seed}
+Use $m=M-qs$ suffix bits. Here are the constants for the
+\href{\preprint\#page=20}{preprint's extractor proof} with a shorter
+seed. Encode $x$ by the signs $(-1)^{\langle b,P_x(a)\rangle}$,
+where $P_x(a)=\sum_{i=0}^{n-1}x_i a^i$ and $a,b$ range over the
+binary field of size $Q'$ obtained by rounding $n^{4/3}$ up to a power of
+two. Distinct sign words have normalized inner product at most $n/Q'$
+by root counting. Both fields here and on page 5 can be constructed
+in polynomial time by exhaustive search for an irreducible polynomial.
+
+Use $D=\lceil240\log_2 n\rceil$ seed bits. Read each of the $m$ code
+bits at an index given by a subset of $l=2\log_2 Q'\le3\log_2 n$ seed
+positions. Choose the subsets greedily with pairwise intersection
+below $j=\lceil0.30\log_2 n\rceil$. For a fixed set, the probability
+a random $l$-set meets it in at least $j$ places is at most
+$\binom lj(l/D)^j\le(\mathrm e l^2/(jD))^j<n^{-0.4}$.
+A union bound suffices, and all subsets can be enumerated.
+
+For a fixed Boolean test on the suffix, suppose a fixed $x$ has
+absolute bias from uniform above $1/32$. Replace outputs by uniform
+bits from right to left. At a step of gap above $1/(32m)$ in magnitude,
+fix the seed bits outside the current index and the random suffix
+preserving this gap. Earlier bits are now tables on fewer than $j$
+current index bits. For current index
+$u$ let $W(u)$ be the difference of the test values on current bits
+zero and one, with those tables and suffix. Write $C_x(u)$ for the
+code sign. The gap condition becomes
+\[
+    \left|\E_u\big[C_x(u)W(u)/2\big]\right|>1/(32m),
+    \qquad |W(u)|\le 1 .
+\]
+Indeed, subtracting the average of the two test values from the one
+at the true bit gives the signed half-difference. Thus the absolute
+normalized correlation with $W$ is at least $\zeta=1/(16m)$.
+
+The step, tables and suffix specify $W$ using $O(m2^j+\log n)=O(n^{0.4})$
+bits. The fixed outside seed bits are absorbed into the tables.
+For a fixed vector orient all $A$ correlated codewords toward it.
+Cauchy--Schwarz gives $A^2\zeta^2\le A+A^2n/Q'$, so $A\le2/\zeta^2$
+eventually. All exceptional words together have source mass at most
+$2^{O(n^{0.4})-H}\,2/\zeta^2=o(1)$. Hence the suffix costs at most
+$1/16$ in total variation. Combining independent seeds gives error
+at most $1/16+3/1000<1/12$ with $O_k(n^3)2^D\le2n^{256}$ maps.
+This proves Theorem~\ref{vote}.\hfill$\square$
+
+\topic{Scope, checks and sources}
+\sub{What the counterexample establishes}
+For fixed $k$, $|\ball|<2^H$ eventually. Theorem~\ref{vote} makes every
+query in the ball return the rare majority value, even with one common
+test and the extraction parameters of \href{\preprint\#page=20}{the preprint}.
+It changes the maps and uses a bin test. Whether the particular maps
+and Walsh estimator in the reduction admit an efficient selector
+remains open here.
+
+\sub{If the maps are fixed in advance}
+For any list with the parameters of Theorem~\ref{vote}, an arbitrary
+test could accept exactly $\bigcup_i L_i(\ball)$. Under the uniform
+distribution its acceptance is at most $2n^{256}D(n,k)/2^M=o(1)$.
+Yet on every point of the ball all votes accept. Fewer than $2^H$
+points can have at least half the votes accepting, since a uniform
+source on those points would contradict extraction. This test is a
+parity of singleton indicators, but the exponent in its size bound
+grows with $k$. Theorem~\ref{vote} changes the maps to keep that
+exponent independent of the radius.
+
+\sub{Finite checks}
+Run \texttt{python3 check\_flats.py} and compare the output with
+\texttt{flat-results.txt}. The script checks closure, the finite bound,
+selection, both query constructions and parts of the prefix argument.
+The small binary field example checks rank loss with reduced parameters.
+These tests illustrate the arguments. The proof awaits independent
+review and has no formal verification.
+
+\sub{Relation to earlier work}
+\begin{itemize}\bibformat
+\item R. Tell, \href{\tell}{How to Find Water in the Ocean}, ECCC TR21-120
+(2021), Definition 2.5, Theorem 2.11 and Open Problem 7.
+The parameter counts exceptional inputs. The problem asks for every
+polynomial size bound and a positive exponent that can depend on it.
+We make no priority claim relative to subsequent work.
+\item R. Tell, \doi{10.4230/LIPIcs.CCC.2017.13}{Improved Bounds for
+Quantified Derandomization of Constant-Depth Circuits and Polynomials},
+CCC 2017, Theorem 6. The affine restrictions there use bounds on
+circuit size or on the numbers of gates in individual layers.
+\item Z. Nie and A. Y. Wang, \href{https://arxiv.org/abs/1402.3018}{Hilbert
+Functions and the Finite Degree Zariski Closure in Finite Field Combinatorial
+Geometry}. See also \href{https://www.wisdom.weizmann.ac.il/~oded/PDF/roei-phd.pdf}{Tell's thesis},
+Section 3.6.1.3, on closure and hitting sets for polynomials.
+\item N. Breuillaud, \href{\oldvote}{One voter, a list of voters and
+derandomization}, PR 109, revision \texttt{ea98fb1}, page 11. See also
+\href{\preprint}{One-bit leakage from shifted tables and adaptive
+derandomization}, revision \texttt{d360284}, page 20, for the suffix
+construction with the original constants.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

@@ -39,6 +39,16 @@ See [page 3 of the preprint](consensus.pdf#page=3) for the full input promises. 
 
 In the last two rows the bound on total size is replaced by a polynomial group count and a bound per voter. The note leaves the original selection problem open.
 
+## A selector for parities of affine subspaces
+
+[Research note, 7 pages](flats.pdf) · [LaTeX source](flats.tex) · [Selector and finite checks](check_flats.py)
+
+[Theorem 1](flats.pdf#page=1) gives a fixed query set for XOR–AND–XOR circuits. Suppose that at most $n^c$ middle AND gates are used and at most $2^{n^\alpha}$ inputs disagree with a bit $b$, for fixed $0<\alpha<1$. For any fixed integer $k>c/(1-\alpha)$, the majority on inputs of weight at most $k$ recovers $b$ for all sufficiently large $n$. This addresses [Open Problem 7 in Tell's 2021 survey](https://eccc.weizmann.ac.il/report/2021/120/download/). The proof awaits independent review.
+
+[Page 2](flats.pdf#page=2) bounds the number of exceptions in the ball using the rank of low-degree evaluations on the small affine subspaces. [Page 3](flats.pdf#page=3) gives a three-label selector without any promise of bias when one specified nonconstant binary projection of the output has this form. [Page 4](flats.pdf#page=4) matches the order of the term bound for a fixed radius.
+
+[Pages 5–7](flats.pdf#page=5) show why the argument stops at the vote. For every fixed radius, we construct linear maps satisfying the extraction parameters of the preprint and one shared test with a constant number of affine terms. The majority gives the rare answer on the entire ball despite at least 99% agreement at every input. This construction changes the maps and the test. The Walsh estimator with the specific extractor of the reduction remains to be studied.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -95,6 +105,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the affine subspace note, check the strict distance bound on page 2 and the independent prefix and suffix seeds on pages 5–6.
 - In the preprint, check the uniformity in the nonzero trace multiplier on page 7 and the two different losses in Fourier inversion on page 13.
 - Can a prior result yield the same guarantees under the precise quantifiers in [the comparison](prior-work.md)?
 - In the cubic note, does conditioning on both index directions leave enough randomness for the two opposite-corner identities on page 4?
@@ -106,7 +117,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Reproduction
 
-Run from this directory. All four manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. All five manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
 pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
@@ -115,6 +126,9 @@ python3 check_projections.py | diff -u projections-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode voters.tex
 pdflatex -halt-on-error -interaction=nonstopmode voters.tex
 python3 check_voters.py | diff -u voter-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode flats.tex
+pdflatex -halt-on-error -interaction=nonstopmode flats.tex
+python3 check_flats.py | diff -u flat-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
@@ -129,6 +143,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | --- | --- | --- |
 | [Cubic projections](check_projections.py) | All nonzero trace multipliers in five fields, joint and conditional distances, inversion and high moments | [projections-results.txt](projections-results.txt) |
 | [Voters](check_voters.py) | Restricted tables, shared test points, pairwise trials, mixed-group rank, witness counts, representative selection and Walsh energies | [voter-results.txt](voter-results.txt) |
+| [Affine subspaces](check_flats.py) | Low-degree closure, affine pairs, three labels, common query points, both lower bounds, hash collisions and prefix rank | [flat-results.txt](flat-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
