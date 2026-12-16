@@ -1,0 +1,450 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Finding overloaded faces in the walk decoder},pdfsubject={Partition tests, sparse weights and a sharp limit for the stationary prefix}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 16 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}First missing words \quad / \quad Overloaded faces}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 19}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\img}{\operatorname{Im}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\K}{\href{\Kref/linear.tex}{Theorem K}}
+\newcommand{\prefixLen}{\mathcal Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\canonical}{y_n^\star}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\old}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/bd809b515e6aa7c97bee11d39bb2ceee88a71381/papers/randomized-boolean-branching-programs/first-missing-word/first-word.tex}
+\newcommand{\FW}{\href{\old}{the first-word note}}
+\newcommand{\un}{\mathrm{unif}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\cert}{s_{\rm c}}
+\newcommand{\obs}{\mathcal C}
+\newcommand{\allp}{S_{\rm all}}
+\newcommand{\szer}{S_0}
+\newcommand{\pt}{P_*}
+\newcommand{\loss}{\ell}
+\newcommand{\pre}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ea6e19a36b865835321af35eb73d0c6390f1af03/papers/randomized-boolean-branching-programs/first-missing-word/prefix.tex}
+\newcommand{\PC}{\href{\pre}{the prefix note}}
+\newcommand{\repoMain}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/cca89efaf1cfa49809cc4bb3aa1cff3aa4c01a12/learning-manufacture/lean}
+\newcommand{\Kp}{\mathrm K'}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\indlaw}{\mathrm{iid}}
+\newcommand{\tv}{\operatorname{TV}}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULTS}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont Finding overloaded faces in the walk decoder\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}The separation question on \href{\pre}{page 9 of the prefix note}\par}
+
+\krsub{For the original cubic partition of Theorem K}
+A trial prefix leaves a distribution over partition seeds. We seek a set of \(k\) coordinates for which too much probability falls on unbalanced partitions. This is the separation step in the computation of the first missing word.
+
+\boxnote{\krbold{Theorem 1, pp. 3--6.} A polynomial-time algorithm finds an overloaded face whenever the average load exceeds the threshold. For early lengths it also decides the problem exactly when the supported seeds have at most \(c_\eps k/\log n\) distinct first-bit signs up to negation, with the usual binary placement of the coordinates. Both algorithms apply to explicitly given rational weights.}
+
+The first algorithm counts all nested levels at once. The second forces many prescribed cubic seeds to fail on a single face. We give additional sufficient tests for general weights. Separation on all distributions reached by the original updates remains open.
+
+\krsub{An upper bound and a matching change of sampler}
+Let \(S_0\) be the longest extendible zero prefix in recorded vertices and \(\pt\) the shortest deadline. Pages 7--8 compute a rational \(R\) from the distribution of independent balls in nested boxes.
+
+\boxnote{\krbold{Theorem 2, pp. 7--13.} For K, and for every replacement using the same nested tests with common failure at the origin and no density cutoff removing them,
+\[
+                 S_0/\pt\le R+o((\log n)^{-C})
+\]
+for every fixed \(C>0\). Changing the first partition generator to a four-wise independent family with \(12\lceil\log n\rceil\) seed bits gives a decoder \(\Kp\) for which \(|S_0/\pt-R|\le4/ \lfloor(\lceil\log n\rceil)^{1/200}\rfloor\) eventually.}
+
+\krsub{The obstruction for the original decoder}
+\krbold{Theorem 3, pp. 14--18.} At the smallest middle length we find a face of fixed positive load for \emph{every} rational distribution and every injective placement. A single list of \(O_\eps(\log n)\) faces works against all seeds. This forces \(S_0(\Kp)-S_0(\mathrm K)\ge c\pt\) for a fixed \(c>0\). The proof uses the ranks of quadratic forms on affine subspaces.
+
+All results use fixed error and sufficiently large \(n\). The polynomial-time estimate and shorter search for \(\Kp\) leave complete selection open.
+
+\ptitle{02 \quad / \quad THE INPUT}{Which face would violate the bound?}
+Use the full schedule of \href{\Kref/linear.tex\#L59-L137}{Theorem K} and the exact flag image of \FW. All logs are binary except \(\ln\). Put \(D=\lceil\log n\rceil\), \(\eta=\alpha/2\) as in K. A middle length has \(k,n-k\ge n^{1/3}\). Its first test examines \(P_k\) records, with a flag at \(\lceil\eta P_k\rceil\) failures. Write \(\pt=\min_k P_k\). Deadlines are powers of two.
+
+\krsub{The nested test}
+A face is given by its free set \(F\subseteq[n]\) of size \(k\). A vertex \(v\) supplies a \(D\)-bit label at each coordinate. Prefixes give the nested partitions in \href{\Kref/main.tex\#L214-L239}{equation (6) of the rank note}. Write \(\mathcal B_F\) for the vertices failing at least one of the conditions
+\[
+  \left|\,|F\cap A|-k/B\,\right|\le \Delta_B/2,\qquad
+  \Delta_B=\lceil\sqrt k\,B^{-1/5}\rceil,
+\]
+over every block \(A\) at each tested size \(B\). The coarsest size \(B_0\) is fixed, the finest \(B_*=O_\eps(D)\). The origin always fails. For a uniform seed the failure probability is at most \(q_0=\eta/2^{61}\) by \href{\old}{the fourth-moment calculation on p. 6}. The cutoff leaves all these tests intact.
+
+\krsub{Collapse the distributions to one row of weights}
+In (3) of \PC, fix \(k\), a trial \(0\le s<\pt\), and the free block distributions \(p_i\) and lengths \(m_i\). Pool only the blocks up to \(P_k\). Set
+\[
+ w_v=\frac{\sum_{i:D_i\le P_k}m_i p_i(v)}{P_k-s},
+ \qquad
+ u=\frac{aP_k-s}{P_k-s}.
+\]
+The problem is to find \(F\) with \(w(\mathcal B_F)>u\). In the update rule \(a=\eta+\xi\), whereas extension uses \(a=\eta\) and requires strict passing. At the latter threshold even equality prevents passing. The weights sum to one. The endpoint \(s=P_k\) is decided directly. Try the polynomially many relevant lengths. By \href{\pre}{p. 3 of the prefix note}, every early \(k\) is \(o(n/D^C)\) for every fixed \(C\).
+
+\ptitle{03 \quad / \quad EXACT AVERAGING}{Count extensions of a partial face}
+At a vertex \(v\) fix disjoint coordinate sets \(I,E\) required in and out of \(F\). Give every leaf of the partition tree a polynomial. If it contains \(i\) required and \(r\) undecided positions, start with
+\[
+                         X^i(1+X)^r.
+\]
+At each internal node multiply its children's polynomials. At every tested node including leaves discard coefficients of degrees outside its allowed interval on page 2. Truncate above \(k\) throughout. The coefficient of \(X^k\) at the root counts passing completions, since every selected point belongs to one child at each split. Use a binary tree, imposing no constraint at skipped depths. All counts have \(O(n)\) bits.
+
+\krsub{When the mean is high}
+With \(M=\binom{n-|I|-|E|}{k-|I|}\), subtract the root coefficient from \(M\) to obtain the number \(b_v\) of failing completions. If
+\[
+                          \sum_v w_v b_v > u M ,                 \tag{1}
+\]
+one of the two decisions on the next coordinate preserves strict excess, by addition. Empty children have zero excess. Continue down that child to get a witness. This is deterministic polynomial time in \(n\) and the input bit length. A common denominator can be formed by multiplying the supplied denominators once.
+
+\boxnote{\krbold{A bound without knowing the weights.} At the root let \(\rho_k=\min_v b_v/\binom nk\). Then \(u<\rho_k\) triggers (1) for every law. In an actual walk average over faces at this deadline. Passing forces
+\[
+          S_0+(P_k-S_0)\rho_k<\eta P_k .
+\]
+This computable upper bound for the original decoder counts the joint failure event across all levels.}
+
+There is also a quick certificate of no violation. Every \(\mathcal B_F\) has at most \(\lfloor q_0 V\rfloor\) of the \(V\) vertices. If that many largest weights sum to at most \(u\), all faces pass. The gap between these two tests motivates the next three pages.
+
+\ptitle{04 \quad / \quad THE CUBIC PARTITION}{Find one face that defeats many seeds}
+For this section evaluate the original cubic at the first \(n\) elements of \(\F_{2^D}\) in binary basis order. More generally the coordinate set may contain a full affine hyperplane. Restrict attention to such a hyperplane \(X\) of size \(N=2^{D-1}\), which suffices for early lengths. Write \(Q=2^D\).
+
+\krsub{A short list of signs}
+For each selected vertex choose any nonzero binary parity on its first \(\log B_0\) output bits. The resulting sign on \(X\) has the form
+\[
+        f(x)=(-1)^{\tr(a x^3+b x)+c} .
+\]
+Indeed each linear functional is a trace, and a quadratic monomial inside the trace is linear over \(\F_2\). A constant sign already forces failure for every \(F\subseteq X\), since half the blocks are empty. Remove constants and duplicates up to sign. Suppose the remaining count \(t\ge1\) satisfies
+\[
+                        t\le k/(2^{16} B_0^2 D).                 \tag{2}
+\]
+There can be arbitrarily many original vertices sharing one sign.
+
+\krsub{Why distinct signs are nearly orthogonal}
+For nonzero \(a\), square the unnormalized full-field character sum and group by the difference \(z\) between two arguments. The trace of the difference has linear coefficient \((az)^{2^{D-1}}+az^2\) in \(x\). The sum over \(x\) vanishes unless this coefficient is zero. Squaring the coefficient equation gives \(az+a^2z^4=0\), with at most four roots. Thus the original sum has absolute value at most \(2\sqrt Q\).
+
+An affine hyperplane indicator is half of one plus a signed linear character. For \(a=0\) a nonconstant linear sign on \(X\) sums to zero. Products have the same form. With brackets denoting averages on \(X\), this proves
+\[
+         |\langle f_i\rangle|\le4/\sqrt Q,\qquad
+         |\langle f_i f_j\rangle|\le4/\sqrt Q\quad(i\ne j).
+\]
+This is the quadratic character calculation behind the use of \href{\repoMain/QuadraticSpectrum.lean}{Walsh spectra} here. It uses no randomness of the selected vertices.
+
+\ptitle{05 \quad / \quad CONSTRUCTIVE ROUNDING}{Preserve all the signed imbalances}
+Put \(M=\lceil4\sqrt{tD}\rceil\). Choose signs \(\sigma_i\) so that
+\[
+  \left|T(x)\right|\le M\ (x\in X),\qquad
+  \left|\sum_{j\ne i}\sigma_j\langle f_i f_j\rangle\right|\le1/4
+     \ (1\le i\le t),\qquad T=\sum_i\sigma_i f_i .
+\]
+For independent fair signs, the tail bound and page 4 give an expected number of violations at most \(2N\exp(-M^2/(2t))+2t\exp(-Q/(512t))<1\). To choose signs deterministically, minimize the conditional expected number of violations one sign at a time. After multiplication by \(N\) the coefficients are integers bounded by \(N\). Convolving the two-point laws of remaining signs computes every tail exactly in polynomial time.
+
+\krsub{A fractional set}
+Select coordinate \(x\) with fractional weight
+\[
+         p_x=\frac{k}{N}\left(1+\frac{T(x)-\langle T\rangle}{4M}\right).
+\]
+These weights lie in \([0,1]\) and sum to \(k\). For each sign,
+\[
+  \frac1k\left|\sum_x p_x f_i(x)\right|
+     \ge \frac{3}{16M}-\frac6{\sqrt Q}\ge\frac1{8M},
+\]
+using \(M=o(\sqrt Q)\) for early \(k\). Preserve the sum and these \(t\) linear forms. While over \(t+1\) entries are fractional, move along a nonzero kernel vector on \(t+2\) of them until one reaches 0 or 1. Integer kernel vectors of polynomial bit length follow from minors. Each step multiplies a common denominator by at most one absolute nonzero component, so bit length stays polynomial.
+
+\krsub{An exact set}
+Round the remaining entries independently. By Hoeffding, the probability of any error exceeding \(M\) is at most \(2(t+1)\exp(-2M^2/(t+1))<1\). Use the same conditional procedure, then repair cardinality by at most \(M\) flips. Each final imbalance exceeds \(B_0\sqrt k\) since \(k/(8M)-2M>B_0\sqrt k\) by (2). Passing would give at most \(B_0\Delta_{B_0}/2\le B_0\sqrt k\). Thus every chosen vertex fails.
+
+\ptitle{06 \quad / \quad APPLICATION TO SEPARATION}{What the two searches decide}
+For each supported vertex take its first bit, identify signs on \(X\) up to negation and total the weights in each class. Include all constant signs for free. Take the heaviest classes up to (2). If their combined weight including constants exceeds \(u\), pages 4--5 give an overloaded face. In particular if all nonconstant classes fit, the maximum load is exactly one. This proves Theorem 1. One may also assign a different nonzero parity to each vertex before grouping.
+
+\krsub{A diffuse example where the mean misses}
+Take \(n=2^D\), \(k=\lceil n^{1/3}\rceil\) and a binary subspace \(S\) of dimension \(\lceil\log k\rceil\). This length is early by the estimate at the smallest middle length in \FW. Write the first output bit as \(\tr(\mu y)\), \(\mu\ne0\). For each nonzero \(w\) in the trace annihilator of \(S\), use the seed
+\[
+                       P_w(x)=\mu^{-1}wx .
+\]
+Give half the weight to their uniform law and half to the uniform law on all seeds. Every weight is positive. Any \(k\)-set inside \(S\) has load at least \(1/2\), exceeding the trial threshold at \(s=0\).
+
+Each \(P_w\) is a permutation, so the blocks are balanced. For a random face its failure probability is at most \(q_0+o(1)\), by the sampling comparison on page 8 and the same fourth moment for independent balls. Thus (1) at the root misses the violation. On \(X\) a first-bit class contains at most two of these \(w\)'s. Under the uniform seed law every class has mass \(O(1/n)\) by varying just the linear coefficient. Consequently the heaviest classes in (2) also have total weight \(o(1)\).
+
+\krsub{Recovering this face}
+For linear first bits, intersect their kernels by binary elimination. A collection of weight greater than \(u\) whose common kernel contains \(k\) coordinates immediately gives a witness. In this example the heavy individual seeds are identifiable by weight. This illustrates both the limitation of the two sufficient tests and the gain from using algebra. We do not assert that the example occurs along a multiplicative-weights run.
+
+\ptitle{07 \quad / \quad THE BENCHMARK}{Which law on the leaves is best?}
+Fix \(k\). Throw \(k\) independent balls at the finest leaves, with the same leaf law at every draw. Among \emph{all} such laws, uniform maximizes the probability of passing every tested node. Write \(\tau_k\) for the corresponding failure probability. It is rational and polynomial-time computable. Below, the allowed intervals always use the original \(k\), even within subtrees.
+
+\krsub{A convolution fact}
+For nonnegative log-concave sequences \(a,b\) with interval supports, \(z_r=\sum_i\binom ri a_i b_{r-i}\) is log-concave. Here is a proof of the \href{https://arxiv.org/pdf/math/0504164\#page=2}{binomial convolution property}. First take positive entries. Give \(I=i\) probability proportional to the summand at \(r\). Pascal's rule gives
+\[
+  z_{r+1}/z_r=\E_r\big[a_{I+1}/a_I+b_{r-I+1}/b_{r-I}\big].
+\]
+Both \(I\) and \(r-I\) increase stochastically when \(r\) increases. For \(I\) the likelihood ratio is proportional to
+\((r+1)b_{r+1-i}/((r+1-i)b_{r-i})\), increasing in \(i\), with one possible new point at the top. Hence the probability difference changes sign at most once, from negative to positive. Exchange the sequences for the other variable. Both expected ratios thus decrease. For zeros, extend the finite positive interval at both ends by geometrically decreasing tails with sufficiently small ratio and take the limit. The identically zero case is immediate.
+
+\krsub{Induction up the binary tree}
+A leaf has pass probability equal to its interval indicator as a function of its count. Given \(r\) balls at a parent, let its left probability be \(p\). The identical children have optimal pass sequence \(a\). Thus the best conditional probability before the parent test is bounded by
+\[
+        \sum_{i=0}^r\binom ri p^i(1-p)^{r-i} a_i a_{r-i}.
+\]
+The product sequence is symmetric and increasing to the middle. Differentiating gives \(r\) times the binomial average at size \(r-1\) of its forward differences. Pairing \(i\) with \(r-1-i\) gives a nonnegative derivative up to \(1/2\). The optimum is at \(1/2\) for every \(r\). The convolution fact and truncation preserve log-concavity. Uniform splits therefore attain all optima simultaneously.
+
+\ptitle{08 \quad / \quad A UNIVERSAL UPPER BOUND}{The cost of a random face}
+The recursion on page 7 uses dyadic probabilities with \(O(k\log B_*)\) bits. Independent uniform labels also give \(\tau_k\le q_0\) by the fourth moment of the rank note.
+
+\krsub{Sampling without replacement}
+At a fixed vertex let \(\pi\) be the leaf proportions. Compare the ordered labels in a uniform sample of \(k\) distinct coordinates with \(k\) independent draws from \(\pi\). Omit zero-probability leaves. After \(t\) draws with counts \(C_j\), the next probability is \(p_j=(n\pi_j-C_j)/(n-t)\). Using \(\ln x\le x-1\) and the hypergeometric variance,
+\[
+ \E\sum_j p_j\ln(p_j/\pi_j)
+ \le\E\sum_j (p_j-\pi_j)^2/\pi_j
+ \le\frac{(B_*-1)t}{(n-1)(n-t)} .
+\]
+The variance used here is \(t\pi_j(1-\pi_j)(n-t)/(n-1)\) by pairwise covariance. Sum the conditional log ratios to bound total relative entropy. Total variation is at most its square root, by applying \(-\ln x\ge1-x\) to the square root likelihood ratio and then Cauchy--Schwarz. Thus for \(k\le n/2\) the comparison costs at most \(2\sqrt{B_*}\,k/n\).
+
+\krsub{A limit shared across generators}
+Put \(\tau=\max_{k:P_k=\pt}\tau_k\), \(R(a)=(a-\tau)/(1-\tau)\) and \(R=R(\eta)\). At a maximizing \(k\), the probability of a random face failing is at least \(\tau-2\sqrt{B_*}\,k/n\) at \emph{every} vertex by page 7. The error is \(o(D^{-C})\) for every fixed \(C\) by the early-length bound. Page 3 proves Theorem 2's upper bound. This uses only the nested tests and common failure at the origin.
+
+\boxnote{For any \(a\in[\eta,5\eta/4]\) and \(e=1/\lfloor D^{1/200}\rfloor\), a trial \(s/\pt\ge R(a)+4e\) gives a strict violation by (1) eventually. This provides a polynomial-time witness even for a diffuse law. In particular it applies at \(a=\eta+\xi\) in the original algorithm.}
+
+\ptitle{09 \quad / \quad A DIFFERENT FIRST SEED}{A longer seed with four-wise independence}
+For \(\Kp\) change only the first rank seed, the corresponding vertex size and the resulting decoder lengths and tests. The outer walk still uses the lazy Margulis graph, with the original number of moves per interval. Later predicates use the new partitions. We make no identification of the two circuit images.
+
+\krsub{One seed supplies all levels and lengths}
+Put \(u_0=\lfloor D^{1/36}\rfloor\) and let \(m\) be the least power of two at least \(u_0^{32}\). Independently sample the following three objects.
+\begin{enumerate}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{3pt}
+\item A uniform affine polynomial over \(\F_{2^D}\). Its first \(\log m\) bits give a pairwise independent bucket index \(j(x)\) for each coordinate.
+\item A uniform polynomial \(A\) of degree at most three over this field.
+\item A uniform \(4D\)-bit seed followed by \(m-1\) groups of \(u_0^2\) independent four-bit labels. Use these to run an \emph{inner} lazy Margulis walk, reading its \(m\) recorded vertices as coefficient lists of cubic or lower-degree polynomials \(C_1,\ldots,C_m\).
+\end{enumerate}
+At coordinate \(x\) return the field word
+\[
+                            A(x)+C_{j(x)}(x).                   \tag{4}
+\]
+The seed cost is \(10D+4(m-1)u_0^2\le12D\) eventually. Pad to \(12D\) bits and use the original cubic with padding at any exceptional small size. The all-zero seed is still the zero function since label 0 fixes the origin. Conditional on the buckets and the inner walk, \(A\) ensures exact four-wise independence at distinct coordinates by interpolation.
+
+\boxnote{\krbold{Claim.} For every fixed \(k\)-set, the probability of failing the nested partition test under (4) differs from \(\tau_k\) by \(O(u_0^{-1/5})=o(e)\), uniformly in the middle lengths. Pages 10--11 prove this comparison. The four-wise law alone was sufficient for the density cutoff but does not supply this comparison.}
+
+\ptitle{10 \quad / \quad INDEPENDENT BUCKETS}{Comparison with independent labels}
+First give the \(C_j\) independent uniform seeds. Ignore levels with \(B>u_0\) temporarily. Their total failure probability is at most \(\sum_{B>u_0}64B^{-1/5}=O(u_0^{-1/5})\), summing over dyadic sizes, by four-wise independence as in \FW. This applies to (4), the independent version and independent balls. At most \(p\le 2u_0\) block counts remain.
+
+\krsub{A smooth comparison}
+Fix a \(k\)-set. Center its counts at \(k/B\) and divide by \(\sqrt k\). The truncated pass event is a box. Approximate its indicator above and below by products of smooth one-dimensional cutoffs of transition width \(h=u_0^{-4}\). One may integrate the probability density proportional to \(x^4(1-x)^4\) on \([0,1]\) and rescale at the two ends. Third partial derivatives of the products are bounded by \(O(h^{-3})\). Under independent balls a boundary strip costs \(O((h+k^{-1/2})\sqrt B)\) by the binomial maximum atom bound from Stirling's formula. Summing costs \(O(u_0^{-1})\).
+
+With probability at least \(1-m^2/k\) over the hash all bucket sizes \(b_j\) on the face are at most \(2k/m\), by pairwise independence and Chebyshev. Fix a good hash and \(A\). Replace one bucket at a time by independent labels. Its centered vector \(Y_j\) has matching first and second moments in the two models by four-wise independence conditional on \(A\). Each component has fourth moment \(O(b_j^2/k^2)\) by expansion, including for a single point. Thus
+\[
+ \E\|Y_j\|_1^3\le O\big(p^3(b_j/k)^{3/2}\big)
+\]
+by the third absolute moment bound and the power mean inequality.
+
+Expanding to order two about the sum of the other independent vectors cancels all terms up to that order. The total remainder for either cutoff is \(O(h^{-3}p^3/\sqrt m)=O(u_0^{-1})\). The exceptional hash probability is smaller still since \(k\ge n^{1/3}\). This proves the claim with independent bucket seeds.
+
+\ptitle{11 \quad / \quad REUSING RANDOMNESS}{Why a short inner walk suffices}
+Fix the face, bucket assignment and \(A\). Work with the unscaled integer counts at the retained levels. Take \(M=2^{D+1}>n\) and view these counts modulo \(M\), without wraparound. Write the pass indicator as the product of the \(p\) interval indicators on \((\mathbb Z/M\mathbb Z)^p\).
+
+\krsub{Every frequency is a product over buckets}
+For one frequency its character on the sum of the counts factors as \(\prod_{j=1}^m f_j(C_j)\), where the \(f_j\)'s have modulus one. If \(P\) is the inner transition between successive observations and \(U\) projects to the constants, the graph bound on \href{\old}{p. 4 of the first-word note} gives
+\[
+              \|P-U\|_{2\to2}\le(471/500)^{u_0^2}.
+\]
+It holds also over the complex numbers by applying it to real and imaginary parts. Write the expectation as a product of transition operators and diagonal multipliers between the two constant unit vectors in normalized \(L_2\). Replace each \(P\) by \(U\) in turn. Every other factor has norm at most one. Thus the difference from independent bucket seeds is at most
+\[
+                        (m-1)(471/500)^{u_0^2}.                 \tag{5}
+\]
+
+\krsub{Return to the threshold event}
+With coefficients normalized by \(1/M\), an interval's constant coefficient is at most one in modulus. At nonzero frequency \(a\) the geometric sum gives the bound \(1/(2\min(a,M-a))\) for \(1\le a<M\), using \(\sin x\ge 2x/\pi\) up to \(\pi/2\). Thus the sum of absolute coefficients of the entire box is at most \((C D)^p\) for an absolute \(C\). Multiply (5) by this sum. The product is \(o(u_0^{-1})\) since \(p\log D=O(u_0\log u_0)\).
+
+The estimate is uniform over the conditioned objects. Average and restore the discarded levels using page 10. This proves the claim. The inner trajectory is sampled afresh in the analysis of a uniform outer vertex. We do not assume independence of successive outer vertices.
+
+\ptitle{12 \quad / \quad THE POLYNOMIAL BRACKET}{Which trials still need a search?}
+For \(\Kp\), if \(s/\pt\le R(a)-4e\), the uniform distributions satisfy (3) of \PC{} strictly with its right side set to \(aP_k\). Indeed at each shortest deadline the expected fraction is at most
+\[
+       s/\pt+(1-s/\pt)(\tau+e)\le a-4e(1-\tau)+e<a-2e.
+\]
+At longer deadlines \(s/P_k\le a/2\) while the density is at most \(q_0\). Above \(R(a)+4e\) page 8 finds a violating face for every proposed law. This suffices to bypass the separation step for the bracket. It does not decide the exact threshold for arbitrary proposed laws in the transition interval.
+
+\krsub{A passing walk for the lower endpoint}
+Set \(a=\eta\). Prescribe any prefix through \(s=\lfloor\pt(R-4e)\rfloor\) records. For a shortest test put \(r=\pt-s\ge\pt/2\) and let \(q\) be its uniform density. Even charging every prescribed record, a flag needs at least \(r(q+e)\) more hits. For \(r\) random records after a fixed vertex the probability is at most
+\[
+                            V\,2^{-re^2/16},                   \tag{6}
+\]
+where \(V=2^{12D}\) pays for conditioning the preceding vertex. To see this, in the moment estimate of \href{\old}{the first-word note, p. 4}, take \(z=e/8\), contraction \(1/16\) and residual coefficient \(c=z\). The invariant holds since \(1+z+q\le16\). The moment is at most \(\exp(rz(q+z))\). Now use \(\ln(1+z)\ge z-2z^2\), \(q+e\le1\) and Markov's inequality.
+
+The log of the number of shortest tests is \(o(\pt e^2)\) by \href{\pre}{the early-length estimate on p. 3}. At longer deadlines charge the prefix as hits and apply the prefix row on \href{\old}{p. 5}, exactly as in the previous extension argument. The union bound is below one. Later walks admit continuations by K. Thus every such prefix extends. For the stated bound on \(S_0/\pt\), the same proof with \(3e\) in place of \(4e\) absorbs the floor.
+
+\krsub{The first nonzero bit}
+Let \(Z'\) count initial zeros of the least missing word of \(\Kp\), and \(R_1\) be the number of moves per interval. As on \href{\pre}{p. 8 of the prefix note},
+\[
+        12D+4R_1(S_0-1)\le Z'<12D+4R_1S_0 .
+\]
+Thus \(R\) gives a polynomial-time relative \(O_\eps(e)\) estimate of this bit position. This error is \(o(L^{-C})\) for each fixed \(C>0\), since \(L=\Theta_\eps(1+\log\log\log n)\).
+
+\ptitle{13 \quad / \quad RETURN TO EXPOSURE}{Keeping the input saving}
+The rank proof in \href{\Kref/main.tex\#L214-L251}{the rank note} uses the partition seed through its nested block counts and four-wise independence. Formula (4) has both properties. Its length stays \(O(D)\). The later rank and hash arguments of \href{\Kref/linear.tex\#L99-L251}{K} depend on the partition through the supplied blocks and their tests. The vertex space stays polynomial and the first labels, block matrices and all bad sets remain polynomial-time computable. Subject to those arguments, K's exposure implication carries over to \(\Kp\). This makes no balance claim.
+
+\krsub{Deleting a provable prefix}
+The narrow bracket on page 12 proves existence. For recompiling the decoder with the original saving, leave more slack. Put \(W=\max_{P_k=\pt}v_k\), \(L=\max_k l_k\), where \(l_k\) is the number of rank steps and \(v_k\) is K's test budget. Choose the least dyadic power \(\delta\ge32\sqrt{W/\pt}\). Since \(\pt=\Theta_\eps(n/L^2)\) and
+\[
+  16v_kl_k^2/\eta\le P_k<32v_kl_k^2/\eta,\qquad v_k\ge n/l_k^4 ,
+\]
+each shortest length has \(l_k=\Theta_\eps(L)\), so \(\delta=\Theta_\eps(1/L)\) and \(e=o(\delta)\).
+
+Delete the zero prefix through \(\lfloor\pt(R-4\delta)\rfloor\) records. By (6) with \(\delta\), each shortest test has probability at most \(V2^{-32W}\) on free bits. All longer tests and all subsequent walks have the bound \(V_i2^{-33v/8}\) from the first note, with their own polynomial vertex counts and budgets.
+
+Use the restricted decoder of \href{\old}{the first-word note, p. 9}. It counts offending continuations by vertex and capped hit count, retains the original saving \(b=\min(n,\min_k v_k)\), and defaults to zero. The inserted bits are zero and the all-zero table flags. The image is exactly the restricted flag set. This deletion preserves the minimum of \(\Kp\) and leaves only \(O_\eps(\pt/L)\) uncertainty in the number of initial zero records. Finding the shorter minimum remains open.
+
+\ptitle{14 \quad / \quad A STRICT GAP FOR K}{The cubic family cannot reach the limit}
+Return to the \emph{original} cubic, with \emph{any} injective placement of the coordinates in the field of size \(Q=2^D\). Set \(j_0=\log B_0\),
+\[
+ k=\lceil n^{1/3}\rceil,\qquad T=2j_0+17,\qquad
+                  \gamma=2^{-2T^2}.
+\]
+\boxnote{\krbold{Theorem 3.} Given any rational distribution on seeds, a deterministic polynomial-time algorithm finds a \(k\)-set with failure mass at least \(\gamma\). Consequently
+\[
+  S_0(\mathrm K)/\pt < (\eta-\gamma)/(1-\gamma),\qquad
+  S_0(\Kp)-S_0(\mathrm K)\ge\gamma\pt/4
+\]
+eventually. The two counts use their respective flag images.}
+
+\krsub{Why this length and this constant suffice}
+In fact \(P_k=\pt\). Here \(l_k=L\) and \(v_k=\lceil n/L^4\rceil\) by \href{\old}{p. 7 of the first-word note}. A smaller step count \(l\) gives \(vl^2\ge n/(L-1)^2>n/L^2+L^2\) eventually. For the same \(L\) no budget can be smaller. Rounding the deadlines up preserves this order.
+
+Apply the algorithm to the empirical law of the remaining visits of a passing walk at that deadline. The face it produces costs at least \(S_0+(\pt-S_0)\gamma\) hits. This proves the first inequality. It also gives a witness for page 2 whenever \(u<\gamma\) at this length.
+
+For independent balls, the two-sided binomial tail bound at deviation \(\sqrt{k}\,B^{-1/5}/2\) costs at most \(2\exp(-B^{3/5}/12)\) per block, since the deviation is below the mean eventually. This holds at every middle length. Hence
+\[
+ \tau\le \sum_{j\ge j_0}2^{j+1}\exp(-2^{3j/5}/12)<\gamma/4 .
+\]
+Indeed \(2^{3j/5}/12>10j^2\) for \(j\ge320\), and the terms drop by at least a factor two. Thus \(R-(\eta-\gamma)/(1-\gamma)\ge(1-\eta)(\gamma-\tau)\ge3\gamma/8\). Apply page 12 with \(4e\le\gamma/8\). The gap is asymptotic and its constant is extremely small.
+
+\krsub{One explicit list for every seed}
+Start every vertex with unit weight. Repeat the search \(M=8\lceil\log V\rceil/\gamma\) times on normalized weights, halving weights of vertices failing each returned face. A vertex failing \(h\) faces satisfies
+\[
+             2^{-h}\le V(1-\gamma/2)^M\le V\exp(-M\gamma/2),
+\]
+so \(h\ge M\gamma/2\). This polynomial-time list of \(O_\eps(\log n)\) entries certifies (2) of \PC{} whenever the residual threshold \(u\) at \(a=\eta\) is at most \(\gamma/2\). The list fits the length cap on p. 5 of that note eventually, as its update rate tends to zero. It depends only on the placement and schedule.
+
+\ptitle{15 \quad / \quad QUADRATIC FIRST BITS}{Track the rank of a restriction}
+Write \(A\subseteq\F_Q\) for the coordinate set, of density \(\rho=n/Q>1/2\). In the trace expression on page 4 for the first bit, split the seeds into \(a=0\) and \(a\ne0\). Treat a class of mass at least \(1/2\). Page 18 handles \(a=0\). For the other class write \(f=(-1)^g\) and
+\[
+ H(x,y)=g(x+y)+g(x)+g(y)+g(0)
+\]
+over \(\F_2\). This alternating bilinear form has rank at least \(D-2\). Its radical has at most four elements by the coefficient equation on page 4.
+
+If at least half the class has \(|\E_{x\in A} f(x)|>4B_0/\sqrt{k}\), use page 3. A random \(k\)-subset has signed sum of variance at most \(k\) and absolute mean above \(4B_0\sqrt k\) for each such sign. Hence it fails with probability at least \(1/2\). Otherwise retain and renormalize the low-bias signs. Their original mass is at least \(1/4\).
+
+\krsub{An ideal process for a single form}
+Put \(d=\lfloor\log k\rfloor\) and choose \(t\in\{T-1,T\}\) of the parity of \(d\). Expose a uniform alternating \(d\)-by-\(d\) matrix one principal extension at a time. At dimension \(i\) and rank \(r\), the next column above the diagonal is uniform. Rank stays \(r\) with probability \(2^{r-i}\), otherwise it rises by two. A column in the image can be cleared by a basis change. A column outside the image pairs the new vector with a radical vector, adding a nonsingular plane.
+
+Let \(h_i(r)\) be the probability of finishing at rank \(d-t\). Compute it backwards by these transitions. With \(\kappa=2^{-T(T-1)/2}/3\),
+\[
+                         h_0(0)\ge 2^{-t(t-1)/2}/3\ge\kappa .
+\]
+The leading even block of size \(d-t\) is nonsingular with probability \(\prod_{j=1}^{(d-t)/2}(1-2^{1-2j})\ge1/3\). At size \(2j\) the first off-diagonal row must be nonzero. Pair the first vector with a partner and clear this plane. The remaining alternating block is uniform since its entries are translated by fixed bits after exposing those two rows in the adapted basis. The sum of the failure bounds is \(2/3\). For the last \(t\) columns just require no rank increase.
+
+\ptitle{16 \quad / \quad ARBITRARY COORDINATES}{Choose directions without losing the bias}
+A low rank on a flat of the full field need not give a large sum on its intersection with \(A\). We track the correlation between the two sums and penalize the square of the restricted sum. All expectations in \(x,y,z\) below are uniform on the full field. Brackets average the retained signs with their normalized weights.
+
+After choosing \(i\) directions with span \(U\), put \(m=2^i\), \(b={\bf1}_A f\) and
+\[
+ F_U(y)=\sum_{u\in U}f(y+u),\qquad G_U(y)=\sum_{u\in U}b(y+u).
+\]
+Call a form active if these directions are independent modulo its radical. Give it multiplier \(p=h_i(\operatorname{rank}(H|_U))\) if active and zero otherwise. Use
+\[
+ \Phi_i=\left\langle p\left(\E_x b(x)F_U(x)-\tfrac14\right)
+                 -\lambda\,\E_y G_U(y)^2/m\right\rangle,\qquad
+                  \lambda=\kappa/(512 B_0^2).
+\]
+At the start \(\Phi_0\ge\kappa/4-\lambda\).
+
+\krsub{Cost of adjoining a direction}
+First take \(z\) uniform. For a dependent choice use the two translates with multiplicities and set all new multipliers to zero. For an active form the column of pairings with \(z\) is uniform by independence modulo the radical. Temporarily retain the form even on loss of this independence. Its provisional next multiplier \(p'\) has mean \(p\). Hence the old part of the correlation term is preserved in expectation.
+
+Moreover \(p'\) is a constant plus a multiple of the indicator that the column lies in the image, both coefficients of absolute value at most one. That condition is a subspace in \(z\). Its indicator is the average of the characters in its annihilator. Page 4 therefore gives
+\[
+      \left|\E_z p' f(x+u+z)\right|\le 4/\sqrt Q
+\]
+for each \(x,u\), since a translate and a linear twist preserve the nonzero cubic coefficient. Thus the new translate costs at most \(4m/\sqrt Q\). Finally loss of independence has probability at most \(4m/Q\) and changes the provisional correlation score by at most \(2m+1\). Inactive forms remain inactive.
+
+\ptitle{17 \quad / \quad FROM THE SCORE TO A FACE}{Recover a large signed sum}
+The expected new square term before multiplication by \(\lambda\) is
+\[
+ \E_{y,z}\frac{(G_U(y)+G_U(y+z))^2}{2m}
+     =\E_y G_U(y)^2/m+m(\E_x b(x))^2 .
+\]
+The last summand is at most \(16mB_0^2/k\) by the bias cutoff. Try every \(z\) and maximize the new score. The sum over the \(d\) steps of page 16's losses is \(O(k/\sqrt Q+k^2/Q)=o(1)\). The square penalty costs at most \(16\lambda B_0^2\) in all. Hence every chosen score is at least \(\kappa/8\) eventually. A dependent choice has nonpositive score, so the resulting space really has dimension \(d\). This search takes polynomial time by enumeration, binary elimination and the dyadic recursion with \(O(d^2)\)-bit entries.
+
+\krsub{Use the rank defect}
+Now \(m=2^d\), \(p\) is an indicator and
+\[
+     \E_x b(x)F_U(x)=\E_y G_U(y)F_U(y)/m .
+\]
+For \(p=1\), \(F_U(y)\) has magnitude \(J=\sqrt{m2^t}\) on a \(2^{-t}\) fraction of translates and is zero elsewhere. Indeed its square is \(m\) times the sum of \((-1)^{g(y+z)+g(y)}\) over radical vectors \(z\) of the restriction, by differencing. There the exponent is linear. Translating adds the uniform functional \(H(y,\cdot)|_U\) by activity. It cancels the linear part on the radical with probability \(2^{-t}\).
+
+Let \(w\) be the joint probability of \(p=1\) and \(|G_U(y)|>16B_0\sqrt k\). Outside this event the positive contribution of \(pG_U F_U/m\) in expectation is at most
+\[
+   \langle p\rangle\,16B_0\sqrt k\,J\,2^{-t}/m\le \langle p\rangle/8 ,
+\]
+since \(t\ge2j_0+16\) and \(m>k/2\). On the event, completing the square gives \((G_U F_U-\lambda G_U^2)/m\le 2^t/(4\lambda)\). Including the subtraction of \(\langle p\rangle/4\) yields
+\[
+             \kappa/8\le\Phi_d\le w\,2^t/(4\lambda),
+             \qquad w\ge\lambda\kappa/2^{T+1}.
+\]
+
+\ptitle{18 \quad / \quad FINISHING THE SEARCH}{Pad a flat or select whole groups}
+\krsub{Complete the quadratic case}
+Choose the best translate \(y\) on page 17 by enumeration. At least weight \(w\) satisfies the event there. Include all \(s\le k\) coordinates of \(A\cap(y+U)\) and pad uniformly to \(k\) from the remaining coordinates. For each of these forms put \(G=G_U(y)\). The mean signed sum is
+\[
+           \frac{n-k}{n-s}\,G+\frac{k-s}{n-s}\sum_{x\in A}f(x).
+\]
+Its magnitude exceeds \(10 B_0\sqrt k\) eventually, since \(|G|>16B_0\sqrt k\), \(k=o(n)\) and the original mean has magnitude at most \(4B_0/\sqrt{k}\). The variance is at most \(k\). Hence with probability at least \(1/2\) it violates the parity bound on page 5. Including the class weight gives failure mass in expectation at least \(w/8>\gamma\) by the displayed constants. Page 3 with those \(s\) required coordinates finishes the search.
+
+\krsub{When at least half the mass has affine first bit}
+This case includes constants. Put \(C=64B_0^2\). Choose a subspace \(W\) of size \(C\) such that at least \(1/(2C)\) of the normalized class has linear part zero on it. For each basis choice a uniform vector keeps at least half the remaining weight in expectation. Excluding the current span costs \(o(1)\). Maximize retained weight each time. There are only \(\log C\) choices.
+
+At least \(Q/(3C)\) cosets contain at least \(c=C/4\) coordinates since \(\rho>1/2\). Keep \(c\) fixed coordinates from each such coset as a group. Take \(b=\lfloor k/c\rfloor\) independent uniform groups. For each retained sign the sum divided by \(c\) is a sum \(Z\) of \(b\) independent signs with a common mean \(\mu\). Expanding gives
+\[
+ \E Z^2=b+b(b-1)\mu^2,\qquad \E Z^4\le3(\E Z^2)^2.
+\]
+Indeed the coefficients of \(1,\mu^2,\mu^4\) in the fourth moment are \(3b^2-2b,\ (6b-8)b(b-1),\ b(b-1)(b-2)(b-3)\).
+
+Cauchy--Schwarz gives \(\Pr(Z^2\ge b/2)\ge1/12\). Repetitions cost \(O(Cb^2/Q)=o(1)\). Thus under sampling without replacement the event has probability at least \(1/13\). Choose groups by conditional hypergeometric counts, preserving the expected successful weight. Even adding the remaining \(<c\) points arbitrarily leaves magnitude \(>B_0\sqrt k\) on the event. The load is at least \(1/(52C)>\gamma\).
+
+\ptitle{19 \quad / \quad SCOPE AND CHECKS}{What remains on page 9}
+\raggedright
+\krsub{The unresolved input}
+For the original cubic family a block law after updates has weights proportional to \((1-\beta)^{c(v)}\), where \(c(v)\) counts earlier faces failing at that vertex among the active updates. It would suffice to solve separation on just these laws and their deadline mixtures, or to bound the maximum load to the accuracy needed by the bracket. Theorem 3 rules out reaching the independent limit for any placement in K. It leaves open a matching algorithm below that limit. In particular we obtain no complexity separation.
+
+The new sampler resolves the bracket question for a different decoder. It leaves the polynomial-time setup question of \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94}{PR 94} open. The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/0d4e388f0b16d1f37ce94b525d33334e408855af/papers/randomized-boolean-branching-programs/candidate-first/translate.tex}{output sampling approach of PR 100} chooses a later hash from the candidate. Here we change a partition before the first rank computation.
+
+\krsub{What is checked}
+In \texttt{ExposureWalk.lean}, \texttt{Separation.witness\_of\_columns} and \texttt{Separation.descend} formalize the aggregate lower bound and the branch choice. \texttt{Separation.imbalance} formalizes the final rounding inequality. \texttt{Run.additive\_tail} derives the numerical estimate in (6) before the fixed-start cost, under the scalar moment and Markov hypotheses. The lemmas \texttt{penalized\_product} and \texttt{prefix\_gap} verify the square estimate on page 17 and the last comparison of normalized prefixes. The algorithms, field estimates, probability comparisons and application to K are paper proofs.
+
+Run \texttt{python3 -B check\_faces.py} and compare with \texttt{faces-results.txt}. The script checks finite versions of the count recursion, sign construction, balanced splitting, sampler, rank recursion, affine restrictions, irregular coordinate sets, the common list and numerical margins. It does not run at the asymptotic threshold of the theorems.
+
+\krsub{Sources}
+Read \href{\pre}{the prefix note} for the oracle and \href{\old}{the first-word note} for conventions and extension bounds. The character calculation is related to the repository's \href{\repoMain/WalshFamily.lean}{Walsh analysis}. For the general techniques see \href{https://arxiv.org/abs/math/0504164}{Wang and Yeh} on log-concavity, \href{https://arxiv.org/abs/0910.4122}{Meka and Zuckerman} on hashing and invariance, and \href{https://arxiv.org/abs/1506.04350}{Gopalan, Kane and Meka} on Fourier products. Pages 7--12 give the comparisons used here.
+\end{document}
