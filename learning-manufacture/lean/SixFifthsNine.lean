@@ -679,4 +679,133 @@ theorem nine_testL {n k u p C z A B s g : ℕ} {X Y : Word} {z0 : G n}
       norm_lowFlag_sq w.1 (groupSum n X Y (2^(p-C)) v z0 w))
   exact testL_final (expect_nonneg fun w _ => mul_nonneg (lowFlag_nn _) (sq_nonneg _)) hsplit hQ
 
+/-! ### From (9) to the target condition -/
+
+/-- **Interface** to the remaining glue of the second-moment argument (the
+`SixFifthsMiss` part of the tests: density at most two for a multiplier of
+valuation at most one, removal of the pins at a cost of two per pinned digit,
+and the equivalence between a miss and a cyclic distance at least `W/2` from
+the centre). It states that a miss of an admissible specification is paid for
+by the second moment (9) for test L, with the Markov factor four of
+`fejer_reduction`, plus a tail `T`, which collects the `O(N/(HW)) = O(2^{-C})`
+of the inverse-square sum, the factor at most `2^1024` of the removed pins and
+the part of `𝒢` discarded in `targets.tex`. -/
+def MissGlue (n p C : ℕ) (uu vv X Y : Word) (T : ℝ) : Prop :=
+  ∀ sp : Spec, sp.Admissible uu vv X Y → ∀ t : Bool, ∃ z0 : G n,
+    ((prob (space n) (MissEvent n (targetW n p C) X Y sp t) : ℚ) : ℝ) ≤
+      4 * (𝔼 w ∈ space n, lowFlag w.1 *
+        ‖∑ h ∈ ((Ioo (-((2^(p-C) : ℕ):ℤ)) ((2^(p-C) : ℕ):ℤ)).erase 0),
+          coef (2^(p-C)) z0 h * Mfam (pats X Y) (prodPat n X Y w) h‖^2) + T
+
+/-- The glue is a statement about the size of its tail: with a tail of one it
+holds trivially, since a probability is at most one and (9) is nonnegative.
+All of its content is therefore in a tail below `2^{-4002}`, as required by
+`testL_smallness`. -/
+theorem missGlue_trivial {n p C : ℕ} {uu vv X Y : Word} : MissGlue n p C uu vv X Y 1 := by
+  intro sp _ t
+  refine ⟨0, ?_⟩
+  have hne : (space n).Nonempty := ⟨(∅, ∅), by simp [space, words]⟩
+  have hle : prob (space n) (MissEvent n (targetW n p C) X Y sp t) ≤ 1 := by
+    refine (prob_mono (Q := fun _ => True) fun _ _ _ => trivial).trans ?_
+    unfold prob
+    simp [flag, expect_const hne]
+  have h1 : ((prob (space n) (MissEvent n (targetW n p C) X Y sp t) : ℚ) : ℝ) ≤ 1 := by
+    exact_mod_cast hle
+  have h2 : (0:ℝ) ≤ 𝔼 w ∈ space n, lowFlag w.1 *
+      ‖∑ h ∈ ((Ioo (-((2^(p-C) : ℕ):ℤ)) ((2^(p-C) : ℕ):ℤ)).erase 0),
+        coef (2^(p-C)) (0 : G n) h * Mfam (pats X Y) (prodPat n X Y w) h‖^2 :=
+    expect_nonneg fun w _ => mul_nonneg (lowFlag_nn _) (sq_nonneg _)
+  linarith
+
+/-- **The miss probability of test L.** Given the glue, the hypotheses (7)
+bound the miss probability of every admissible specification. -/
+theorem miss_prob_testL {n k u p C z A B sl g : ℕ} {X Y uu vv : Word} {T : ℝ}
+    (hglue : MissGlue n p C uu vv X Y T)
+    (hk : z + k = n) (hC : 2 ≤ C) (hp : p ≤ z)
+    (hXz : X ⊆ range z) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) (hA : X.card = A) (hB : Y.card = B)
+    (h1 : 2 * p ≤ z + B + sl) (h2 : p + g ≤ A + B + sl)
+    (h4 : 2 * p ≤ A + 2 * B + min u z + sl) :
+    ∀ sp : Spec, sp.Admissible uu vv X Y → ∀ t : Bool,
+      ((prob (space n) (MissEvent n (targetW n p C) X Y sp t) : ℚ) : ℝ) ≤
+        4 * (300 * t2 sl * t2 (-(C:ℝ)) * (49 + ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)))) + T := by
+  intro sp hsp t
+  obtain ⟨z0, hz0⟩ := hglue sp hsp t
+  refine hz0.trans (add_le_add ?_ (le_refl _))
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+  exact nine_testL (z0 := z0) hk hC hp hXz hY h01 hXu hA hB h1 h2 h4
+
+/-- The smallness regime of `targetCondition_of_testL`: the paper's choice of
+a large `C` and then a large `n`. The gain `g` only has to beat twice the
+logarithm of the number of groups, and the tail `T` has to be below
+`2^{-4002}`. -/
+theorem testL_smallness {sl C p g : ℕ} {T : ℝ} (hC : sl + 4017 ≤ C)
+    (hXg : ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)) ≤ 1) (hT : T ≤ t2 (-(4002:ℝ))) :
+    4 * (300 * t2 sl * t2 (-(C:ℝ)) * (49 + ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)))) + T
+      < 1/2^4000 := by
+  have hXg0 : 0 ≤ ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)) := mul_nonneg (sq_nonneg _) (t2_pos _).le
+  have hprod : t2 (sl:ℝ) * t2 (-(C:ℝ)) ≤ t2 (-(4017:ℝ)) := by
+    rw [← t2_add]
+    refine t2_le ?_
+    have : (sl:ℝ) + 4017 ≤ (C:ℝ) := by exact_mod_cast hC
+    linarith
+  have hpos : 0 < t2 (sl:ℝ) * t2 (-(C:ℝ)) := mul_pos (t2_pos _) (t2_pos _)
+  have hmain : 4 * (300 * t2 sl * t2 (-(C:ℝ)) * (49 + ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ))))
+      ≤ 60000 * t2 (-(4017:ℝ)) := by nlinarith [t2_pos (-(4017:ℝ))]
+  have h16 : (60000:ℝ) ≤ t2 (16:ℝ) := by
+    rw [show (16:ℝ) = ((16:ℕ):ℝ) by norm_num, ← t2_nat]; norm_num
+  have hstep : 60000 * t2 (-(4017:ℝ)) ≤ t2 (-(4001:ℝ)) := by
+    refine (mul_le_mul_of_nonneg_right h16 (t2_pos _).le).trans ?_
+    rw [← t2_add]
+    exact t2_le (by norm_num)
+  have hE : t2 (-(4000:ℝ)) = 1/2^4000 := by
+    rw [t2_neg, show (4000:ℝ) = ((4000:ℕ):ℝ) by norm_num, ← t2_nat, inv_eq_one_div]
+  have h4001 : t2 (-(4001:ℝ)) = t2 (-(4000:ℝ)) / 2 := by
+    rw [show -(4001:ℝ) = -(4000:ℝ) + -1 by ring, t2_add, t2_neg 1, t2_one]; ring
+  have h4002 : t2 (-(4002:ℝ)) = t2 (-(4000:ℝ)) / 4 := by
+    rw [show -(4002:ℝ) = -(4000:ℝ) + -2 by ring, t2_add, t2_neg 2, t2_two]; ring
+  have hp0 := t2_pos (-(4000:ℝ))
+  rw [← hE]
+  rw [h4001] at hstep
+  rw [h4002] at hT
+  linarith
+
+/-- **The target condition from test L.** Once `C` is large enough and `n`
+large enough for the smallness hypothesis (the paper's "choosing `C` large and
+then `n` sufficiently large"), the free sets `X, Y` of test L satisfy the
+target condition (2). -/
+theorem targetCondition_of_testL {n k u p C z A B sl g : ℕ} {X Y uu vv : Word} {T : ℝ}
+    (hfree : FreeSets n uu vv X Y) (hglue : MissGlue n p C uu vv X Y T)
+    (hk : z + k = n) (hC : 2 ≤ C) (hp : p ≤ z)
+    (hXz : X ⊆ range z) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) (hA : X.card = A) (hB : Y.card = B)
+    (h1 : 2 * p ≤ z + B + sl) (h2 : p + g ≤ A + B + sl)
+    (h4 : 2 * p ≤ A + 2 * B + min u z + sl)
+    (hsmall : 4 * (300 * t2 sl * t2 (-(C:ℝ)) * (49 + ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)))) + T
+      < 1/2^4000) :
+    TargetCondition n p C uu vv := by
+  refine ⟨X, Y, hfree, fun sp hsp t => ?_⟩
+  have hbound := miss_prob_testL hglue hk hC hp hXz hY h01 hXu hA hB h1 h2 h4 sp hsp t
+  have hlt : ((prob (space n) (MissEvent n (targetW n p C) X Y sp t) : ℚ) : ℝ) <
+      ((1/2^4000 : ℚ) : ℝ) := by
+    refine lt_of_le_of_lt hbound ?_
+    push_cast
+    exact hsmall
+  exact_mod_cast hlt
+
+/-- **Test L implies the target condition.** The same statement with the
+smallness hypothesis replaced by the regime of `testL_smallness`. -/
+theorem targetCondition_of_testL' {n k u p C z A B sl g : ℕ} {X Y uu vv : Word} {T : ℝ}
+    (hfree : FreeSets n uu vv X Y) (hglue : MissGlue n p C uu vv X Y T)
+    (hk : z + k = n) (hp : p ≤ z)
+    (hXz : X ⊆ range z) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) (hA : X.card = A) (hB : Y.card = B)
+    (h1 : 2 * p ≤ z + B + sl) (h2 : p + g ≤ A + B + sl)
+    (h4 : 2 * p ≤ A + 2 * B + min u z + sl)
+    (hC : sl + 4017 ≤ C) (hXg : ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ)) ≤ 1)
+    (hT : T ≤ t2 (-(4002:ℝ))) :
+    TargetCondition n p C uu vv :=
+  targetCondition_of_testL (u := u) (A := A) (B := B) (g := g) hfree hglue hk
+    (by omega) hp hXz hY h01 hXu hA hB h1 h2 h4 (testL_smallness hC hXg hT)
+
 end SixFifths.Lattice
