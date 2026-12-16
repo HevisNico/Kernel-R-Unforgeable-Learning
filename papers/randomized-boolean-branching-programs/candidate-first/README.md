@@ -38,6 +38,8 @@
 
 [Counting read sets up to swaps, 10 pages (PDF)](swaps.pdf) · [LaTeX source](swaps.tex) · [Finite checks](check_swaps.py) · [Recorded output](swaps-results.txt)
 
+[How many reads can be moved? 9 pages (PDF)](layouts.pdf) · [LaTeX source](layouts.tex) · [Finite checks](check_layouts.py) · [Recorded output](layouts-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
 ## A wider range for the advice tradeoff
@@ -58,6 +60,20 @@ The main gain is for $(\log D)/512<v=o(D)$. At $v$ comparable with $D$, Theorem 
 A short output header samples the matrix used in all columns. Direct sums control its rank after fixing the syndrome, and averaging over accepting leaves allows different header labels to fail on different leaves. The unrestricted zero-advice midpoint at loss $\log\log k+O_\varepsilon(1)$ remains open.
 
 **Theorem AB, [p. 9](power.pdf#page=9).** For $q$ rounds, even at the midpoint, the uniform loss without advice is at most $\log\log k+O_\varepsilon(1+q\log(q+2))$. Each round announces its positions before receiving its answers. Both its size and its positions may depend on the full candidate and all prior replies. At the midpoint this gives double-logarithmic loss for $q=O(\log\log n/\log\log\log n)$ and leading coefficient one for $q=o(\log\log n/\log\log\log n)$.
+
+## How many reads can be moved?
+
+**Theorem AE and Corollary AF, [pp. 1–9](layouts.pdf).** Put $D=\lceil\log(4n)\rceil$, $.49n\le d=n-k\le .51n$ and $0\le s\le n/D^{50}$. Let $R$ be the final unordered set in the ideal experiment. A uniform deterministic polynomial-time family without advice achieves advantage at most $\varepsilon$ and loss
+
+$$
+k-m\le\log(s+1)+O_\varepsilon(\log\log n)
+$$
+
+whenever $R$ can be coupled to a $d$-set $R_0$ with **both** $\log\binom nd-H(R_0)\le s$ and $\mathbb E|R\setminus R_0|\le s$. Here $H$ is Shannon entropy in bits. The observer may use full feedback. A separate local version on [p. 2](layouts.pdf#page=2) only compares small marginals with uniform ones.
+
+For example, one can change any polylogarithmic number of positions of a uniform set and still get double-logarithmic loss. The first-block attack on AD falls in this class. A short visible part of the candidate places many layouts. The input selects one of them internally. Bounding overlaps uniformly prevents a few changes from spoiling too many layouts, even when the changes depend on that visible part.
+
+**Limit.** For $s\ge D^6$ a one-round observer can break this same encoder with $O_\varepsilon(s)$ replacements and advantage $1-o(1)$ by testing one block per layout. The radius is sharp up to constants for this construction. The unrestricted midpoint remains open.
 
 ## Counting positions up to swaps
 
@@ -323,7 +339,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All eighteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All nineteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -346,6 +362,7 @@ python3 -B check_shrinking.py | diff -u shrinking-results.txt -
 python3 -B check_power.py | diff -u power-results.txt -
 python3 -B check_lists.py | diff -u lists-results.txt -
 python3 -B check_swaps.py | diff -u swaps-results.txt -
+python3 -B check_layouts.py | diff -u layouts-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -366,10 +383,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error power.tex
   pdflatex -interaction=nonstopmode -halt-on-error lists.tex
   pdflatex -interaction=nonstopmode -halt-on-error swaps.tex
+  pdflatex -interaction=nonstopmode -halt-on-error layouts.tex
 done
 ~~~
 
-All eighteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All nineteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -402,6 +420,8 @@ The [advice and round checks](check_power.py) reproduce the [recorded output](po
 The [list checks](check_lists.py) reproduce the [recorded output](lists-results.txt). A ten-bit parity example has one-round gap $117/512$ and adaptive gap $1/2$. The tests enumerate its 210 prefix sets and check 450 compressed trees and residual counts, 8,562 read sets, 4,080 suffix pairs and 10,080 split cases.
 
 The [swap checks](check_swaps.py) reproduce the [recorded output](swaps-results.txt). They cover 181,248 two-mode decodings, 2,048 translated records, 7,168 matches with a further two queries, 512 matrix and offset choices, 65,536 two-block sets, 2,498 variance bounds and 1,888 exact replay inequalities.
+
+The [layout checks](check_layouts.py) reproduce the [recorded output](layouts-results.txt). They cover 4,096 cubics, 36,864 column pairs, 8,000 overlap bounds, 512,000 change counts, 356 conditional laws, 21,628 marginal comparisons and 93,380 entropy inequalities.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 

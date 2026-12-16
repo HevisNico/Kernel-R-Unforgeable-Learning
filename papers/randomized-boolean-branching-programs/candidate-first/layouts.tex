@@ -1,0 +1,444 @@
+\input{../layout}
+\hypersetup{pdftitle={How many reads can be moved?},
+ pdfsubject={A robust bound for adaptive candidate-first exposure}}
+\renewcommand{\running}{How many reads can be moved?}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/b1cd52ca02e6ce7e2ce643fce5d8b6c4fc49f8c2/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem AE and scope}{results}
+\mast{Pseudorandomness and complexity}{How many reads can be moved?}
+\noindent\textbf{Abstract.} One specified block of logarithmic size
+breaks the fixed pairing in the preceding construction. We use a
+hidden choice among many pairings. A short part of the candidate
+places them so that one local failure per pairing would need many
+different positions. This works even if the observer knows the whole
+family before reading. We bound the number of arbitrary changes to
+a uniform read set that the construction tolerates and give an attack
+within a constant factor of that number.
+\ruleend
+
+\sub{Theorem AE}
+For uniform $X\in\bits^n$ the observer gets $f(X)$ or an independent
+uniform $m$-bit word. It knows $f$, has unlimited computation and
+reads $d=n-k$ distinct positions adaptively. Advantage is the absolute
+acceptance gap. In the ideal experiment with independent candidate
+let $R$ be its final unordered set, including any randomness of the
+observer. For two $d$-sets let $\Delta(R,S)=|R\setminus S|$ count
+replacements. Write $U_d$ for the uniform law on $d$-sets.
+Let $D=\lceil\log(4n)\rceil$. Logs are binary.
+
+\boxnote{Fix $0<\eps<1$. For all sufficiently large $n$,
+$.49n\le d\le .51n$ and every integer $0\le s\le n/D^{50}$,
+a uniform deterministic polynomial-time construction without advice
+has loss
+\[
+                    k-m\le\log(s+1)+O_\eps(\log\log n).
+\]
+For \emph{every} coupling of the ideal final set $R$ with a $d$-set
+$R_0$ satisfying $\Pr[R_0=S]\le 2^s U_d(S)$ for all $S$,
+\[
+       \operatorname{adv}(f;\text{observer})
+          \le \eps/2+\Pr[\Delta(R,R_0)>s].
+\]
+The bound only needs the density comparison on small marginals,
+as specified on page 2. Page 9 also gives advantage at most $\eps$
+if both the Shannon entropy deficit of $R_0$ and the expected
+number of replacements are at most $s$.}
+
+\sub{The scale}
+One can take $R_0$ uniform and change $s$ reads arbitrarily, or take
+$R_0=R$ when the final set has lost at most $s$ bits of min-entropy.
+The changes may depend on the candidate and replies. The statement
+places no limit on rounds. For $s\ge D^6$ a one-round attack on
+this encoder needs only $O_\eps(s)$ replacements to reach advantage
+$1-o(1)$. Unrestricted loss $\log\log k+O_\eps(1)$ remains open.
+
+\linespread{1.15}\selectfont
+\topic{A local condition and the choice of parameters}
+Fix dyadic $\eta<\eps/256$ and a small positive dyadic constant
+$\theta=\theta(\eta)$ chosen on page 5. Let $w,B$ be the least
+powers of two at least $D^2,D^{10}$ respectively. Let $T$ be
+the least power of two satisfying
+\[
+                T\ge D^4,\qquad \theta T w\ge s .
+\]
+Then $T\le n/D^{50}$ eventually, since $w\to\infty$ and
+$\theta$ is fixed. The construction uses $T$ layouts, each
+with the same number of blocks and the same output format.
+
+\sub{The version used in the proof}
+For every $S\subseteq[n]$ with $|S|\le TB$ and $Z\subseteq S$
+we only require
+\[
+         \Pr[R_0\cap S=Z]\le 2^s\Pr_{U\sim U_d}[U\cap S=Z].        \tag{1}
+\]
+A global density bound implies (1) by summation. The coupling can be
+chosen just for the analysis. It need not describe how the observer
+computes its positions. In particular any law within total variation
+$\tau$ of a law satisfying (1) incurs at most $\tau$ extra error by a
+maximal coupling. The test size $TB$ is $o(n)$ throughout the range.
+
+\sub{Examples at the midpoint}
+\begin{itemize}
+\item Prescribe any $s$ positions after seeing the candidate, then
+complete the set uniformly. Start with an independent uniform half-set
+and insert the missing positions by deleting as many uniformly chosen
+nonprescribed members. Conditional symmetry gives the required law.
+The observer may also use any other rule within this distance.
+\item For $s=(\log n)^C$ rounded down, fixed $C>0$, the loss
+is $O_{\eps,C}(\log\log n)$. The complete block attack against
+\href{\base/swaps.pdf\#page=10}{AD, page 10} uses $O(\log n)$
+changes and is covered, for instance, by $s=D^2$.
+\item For $s=\lfloor n^\alpha\rfloor$ with $0<\alpha<1$ fixed,
+the loss is at most $\alpha\log n+O_\eps(\log\log n)$. For any
+$s=n^{o(1)}$ the loss is $o_\eps(\log n)$.
+\end{itemize}
+
+\sub{Other values of the read budget}
+Outside the displayed central interval,
+\href{\base/condense.pdf\#page=1}{Theorem U} already gives
+$\log\log k+O_\eps(1)$ loss with no condition on $R$ for large $k$
+and $d>0$. Use the identity for $d=0$.
+
+\sub{What has to be proved}
+A layout fails if just one of its local tests fails. The header, which
+is visible, will specify all $T$ layouts. We need an exceptional set
+of $R_0$ that works \emph{simultaneously} for every good specification,
+because $R_0$ and the candidate can be correlated. Pages 3--5 prove
+this assertion. Pages 6--7 control the cost of the hidden choice.
+
+\topic{The visible placement and the hidden choice}
+Use $B$ rows of $N=\lfloor n/B\rfloor$ physical positions, with
+columns numbered modulo $N$. Leave fewer than $B$ extras aside.
+The first $N_p=\lfloor n/(8B)\rfloor$ columns form a fixed paired
+region. Within each region (paired and remaining), a layout translates
+each row cyclically, using a separate shift for that region. A bundle
+is one resulting column, a block in the paired region consists of
+$2w$ consecutive rows within one bundle, paired in order.
+All layouts leave the same physical positions unpaired.
+
+\sub{A short specification}
+Put $u=T\lceil D/\lceil\log D\rceil\rceil$. Use a polynomial of
+degree below $2u$ over $\F_{2^{2D}}$ with $2u$ coefficients from the
+output header. Evaluate at distinct field points indexed by layout,
+region and row. Reduce the binary integer value modulo the region's
+width. Under a uniform header any $2u$ evaluations are independent
+by interpolation, and each individual placement has probability
+at most $32B/n$ at any specified position. The polynomial uses
+$4uD=o(Tw)$ bits. A field modulus can be found by enumeration in
+degree $2D$. All prescriptions here are deterministic once the
+header is known.
+
+\sub{An overlap bound uniform over local choices}
+In each layout choose nothing, one block, or one bundle. Call these
+pieces. Count repeats as the sum of their sizes minus the size of
+their union. With probability $1-o(1)$ over the specification,
+\emph{every} choice has fewer than $2u$ repeats.
+
+Indeed fix the choices in layout coordinates before the shifts.
+The at most $TB$ selected positions all have different evaluation
+indices, since one piece uses any given row at most once.
+If there are at least $2u$ repeats then there are $u$ disjoint
+pairs of equal positions, by pairing within each group of copies.
+Each prescribed matching has probability at most $(32B/n)^u$.
+This also covers pairs in different rows or regions, which cannot
+coincide. A union over matchings costs at most
+\[
+  \frac{(TB)^{2u}}{u!}(32B/n)^u
+     \le \left(\frac{32\exp(1)T^2 B^3}{un}\right)^u
+     \le D^{-15u}.
+\]
+The final inequality uses $T\le n/D^{50}$ and $B<2D^{10}$.
+There are at most $(1+2n)^T$ choices. Their union has probability
+$o(1)$ since $u\log D\ge (1-o(1))TD$. No search for good
+specifications is performed. The encoder uses the layout index
+supplied internally on page 6.
+
+\topic{Local failures and their neighbourhoods}
+Mark physical positions independently with probability $p=d/n$.
+Use the block tests of \href{\base/swaps.pdf\#page=2}{AD, pages 2--4}.
+For clarity, let $c=\lfloor .30w\rfloor$ and let $I\ge1/\eta$ be
+the least such power of two. Use $I$ modes with
+\[
+ P_i=\{(a,A_i a):a\in\bits^c\},\qquad Gz=(0,z),\qquad
+ b_i\in\operatorname{im}G .
+\]
+Use fresh header bits for the entries of all $A_i$ and tails of
+$b_i$, shared across layouts and blocks. This costs $O_\eps(w^2)$
+bits, which is $o(Tw)$. Write $D_R,H_R$ for the pairs hit twice
+and at least once within a block.
+
+\sub{Passing tests}
+Require $|D_R|\le .275w$, $|H_R|\ge .72w$.
+Require $P_i$ onto each enlargement of $D_R$ by up to $D$ positions.
+On every $H$ obtained by deleting up to $D$ positions from $H_R$,
+require injectivity for $i\ne l$ of
+\[
+     (a,a',e)\mapsto (a+a'+e(b_i+b_l))|_H,\quad
+          (a,a',e)\in P_i\times P_l\times\bits .                    \tag{2}
+\]
+Require also at least $(p-1/(2D^3))B$ marks per bundle.
+
+With probability $1-o(1)$ over the matrix bits the independent
+marking probability of block failure is at most $2^{-\xi w}$ for
+an absolute $\xi>0$. Indeed the size tails are exponentially small
+by the bounded-variable inequality. For passing sizes, the failure
+bounds with random matrices for each fixed enlargement and deletion
+are $2^{.28w-c}$ and $2^{2c+1-.71w}$ respectively, by the systematic
+row argument of AD, page 4. There are $2^{o(w)}$ modifications
+because $D/w=o(1)$. Average and apply Markov. This use of the header
+allows a larger $w$ without enumerating all block patterns.
+
+\sub{Allow changes before testing}
+Choose an absolute constant $\rho>0$ small enough. Call a piece
+fragile if changing at most $\lfloor\rho w\rfloor$ of its physical
+marks can cause failure. At good matrix bits every piece is fragile
+with probability at most $2^{-\zeta w}$ for a fixed $\zeta>0$.
+For a block, each change of $r$ marks changes the probability of
+a pattern by a factor at most $2^r$, so the union costs at most
+$2^{(2H_2(\rho/2)+\rho)w}$ where $H_2$ is binary entropy.
+For a bundle, $\rho w<B/(4D^3)$ eventually. Its lower tail at
+$p-1/(4D^3)$ is $\exp(-\Omega(B/D^6))$.
+
+\topic{A single exceptional family for all visible choices}
+A good specification consists of shifts obeying page 3 and matrix
+bits obeying page 4. Denote the number of bits specifying them by
+$r_0=4uD+O_\eps(w^2)=o(Tw)$. Bad specifications occupy an $o(1)$ fraction of
+uniform headers. Fix such a specification temporarily.
+
+\sub{One witness in each of many layouts}
+For a prescribed collection of $t\ge\eta T$ layouts with one
+prescribed piece in each, the independent marking probability that
+all those pieces are fragile is at most
+\[
+                         2^{-\zeta wt+4u}.                          \tag{3}
+\]
+Expose the pieces in order. If $v$ marks of the next piece have been
+fixed already, each possible assignment on them has probability at
+least $.49^v\ge 2^{-2v}$ under independent marking. Conditional on
+the past, the remaining marks are still independent. Hence the next
+test costs at most $2^{2v}$ times its unconditional bound. The sum
+of $v$ is below $2u$. This proves (3) without independence between
+the tests.
+
+Conditioning the marking on exactly $d$ positions costs at most
+$n+1$ since $d$ is a mode. The event uses at most $TB$ marks,
+so (1) costs another factor $2^s$ for $R_0$. Union over the
+pieces and \emph{all} good specifications. The probability that
+any such choice has at least $\eta T$ fragile layouts is at most
+\[
+         2^{r_0}(1+2n)^T(n+1)\,2^{s-\zeta w\eta T+4u}=o(1)          \tag{4}
+\]
+for $\theta<\zeta\eta/4$. Here $TD=o(Tw)$.
+The union does not include the full header or the candidate.
+
+\sub{A change can spoil only a few more layouts}
+On the complement of (4), fix any good specification and any
+$R$ within $s$ replacements of $R_0$. In each newly failing layout
+choose a failing piece. It needs more than $\rho w$ changed marks
+because the layout had no fragile piece. If $a'$ such layouts fail,
+\[
+                     a'\rho w\le 2s+2u .
+\]
+Indeed at most $2s$ physical marks changed, and page 3 bounds the
+repetitions. Take also $\theta<\eta\rho/8$. Thus fewer than $2\eta T$
+layouts in total fail on $R$ eventually. This is a deterministic
+simultaneous statement for all the allowed changes. The specification
+and the altered set may both depend on the same candidate.
+
+\topic{Inserting the layout into the encoder}
+Here and on page 7 use the construction and count of
+\href{\base/swaps.pdf\#page=5}{AD, pages 5--9} with the following
+parameters. Set
+\[
+ \gamma=1/(4096w),\quad g=\lceil\log(2(k+2))\rceil,\quad
+ h=\lceil\log(\gamma n/g)\rceil,\quad L=2^h,\quad j=d-h .
+\]
+Then $h\le D$ and $\gamma n\le gL<2\gamma n$. A passing $R$ in
+a layout has only good $j$-subsets $J$ there. For this prefix test
+use AD's block conditions and require $(p-D^{-3})B$ hits per bundle.
+Indeed removing $h$ positions causes at most $D$ deletions per block
+and $D<B/(2D^3)$ eventually.
+
+\sub{Order of evaluation}
+Use AD's common syndrome $H_0x$ of $h_0=O_\eps(D^2)$ bits on the
+unpaired region. Extract the joint seed as there, adding $\log T\le D$
+bits for the layout. There are still at least $n/3$ free unpaired
+bits on every leaf. Use the header label alone to compute the
+header on that region, now of length $a=\lfloor n/D^7\rfloor$.
+The $D^4$ groups rounded up to a power of two in the direct sum
+argument still fit since $aD^4=o(n)$. On each leaf the fraction
+of labels failing header rank after fixing the syndrome is at most
+$2\eta$. The joint seed error is at most $n^{-4}$ by increasing
+the syndrome constant.
+
+Use $r_0$ bits of this output header for the visible specification.
+The remaining bits suffice for the matrix sampler and last polynomial
+of AD since $r_0=o(a)$ and $a-r_0\gg\sqrt n$.
+The hidden layout index selects the permutation, which only rearranges
+positions within the two regions. The rank sampler uses a separate
+index from this layout choice. The header map and syndrome are
+unchanged. A header failing any of the probabilistic guarantees may
+be dropped in the proof. The encoder does not test the guarantees.
+
+\sub{The space of answer translations}
+In each bundle take $\lfloor(p-\gamma/2)B\rfloor$ directions as in
+AD, page 5, including the pure shifts by $P_i$. The rank margin is
+at least $\gamma B/4$ on a good prefix. The same sampler at input
+length $B^3$ and error $D^{-24}$ works for all local patterns and
+modes. Its local tests refer to ordered rows, independent of the
+layout once the pattern is specified. The fraction of failing matrix
+indices per mode and header label is at most $\eta$ after the
+$D^{-8}$ fraction of outer checks as in AD. The dimension losses
+$O(BD+n/B+nD^{-7})$ and $a+h_0$ are both $o(\gamma n)$.
+
+\topic{The price of the hidden index}
+Write $A=T A_0$ for the number of arrangements, with $A_0$ counting
+the mode, header label and matrix index. Use the quotient bits,
+normalized linear rows and last projections of
+\href{\base/swaps.pdf\#page=6}{AD, pages 6--7}. In particular the
+quotient bits are always emitted, including on fallback. Write $Q$
+for the number of merger indices. For a sufficiently large $C_0$ use
+\[
+ \ell=\lceil\log(C_0AQg/\gamma)\rceil,\quad
+ m=k-\ell,\quad \mu=L2^\ell .
+\]
+We have $A_0,Q,1/\gamma\le D^{O_\eps(1)}$, so
+$\ell=\log T+O_\eps(\log D)\le\log(s+1)+O_\eps(\log D)$.
+
+\sub{Why the exceptional word bound survives}
+The merger maps in \href{\base/power.pdf\#page=6}{AA, pages 6--8}
+use $\log(1/\gamma)=O(\log D)$. They are independent of $T$.
+The parameter $A$ itself can now be large. The relevant mean
+$\mu/(AQ)$ lies between $C_0 n$ and $4C_0 n$, so its slot mean
+remains polynomial in $D$ with the same lower margin as in AA.
+The number of bits left after the preliminary output is
+$h_0+C_2D-\ell=\Theta_\eps(D^2)$, and $n^{-4}=o(1/(AQ))$.
+Thus the halving steps, identifier and slot tests of AD still apply.
+For each fixed translated test and passing arrangement the count
+falls below $(p_i-5\eta)\mu/A$ for fewer than $2^{\gamma n}$
+common words. Here $p_i$ is the fraction of all leaves accepting
+and passing that arrangement's header rank test.
+
+\sub{Count within one layout at a time}
+The number of paired blocks is $t=N_p B/(2w)\ge n/(17w)$.
+Fix the untranslated candidate bits first. They include the entire
+header, hence the placement. Within any one layout the orbit argument
+of \href{\base/swaps.pdf\#page=8}{AD, pages 8--9} applies. A swap
+leaves the unpaired region fixed. Two deficient arrangements of
+distinct modes in that layout recover the actual prefix, answers
+and candidate by (2). The bound on their ideal mass, summed over
+layouts, is at most
+\[
+        T A_0^2\, 2^{-t+12\gamma n+O(D)}=o(1).
+\]
+Indeed the free target coordinates and answer shifts have dimensions
+at least $k-2\gamma n$ and $d-2\gamma n$, respectively. Both
+translated trees and both exceptional words are paid for as in AD.
+There is no need to identify a swap shared by different layouts.
+
+\topic{Return to the observer and test the radius}
+Fix the observer's coins and a prefix reached after $j$ reads. Write
+$p_*$ for its continuation's ideal acceptance fraction. Apart from
+the exceptional headers and pairs of page 7, discard a whole mode at
+most once per layout, at cost at most $1/I\le\eta$ in total.
+Also discard prefixes with at least $2\eta T$ failing layouts,
+using the prefix test on page 6.
+
+\sub{The prefix event is charged before the continuation}
+If a prefix was discarded by the latter test, every completion $R$
+fails on at least those same layouts. For a good header, page 5
+therefore bounds the probability of discarding such a prefix by
+$\Pr[\Delta(R,R_0)>s]+o(1)$ in the joint ideal law, after averaging
+the coins. This uses the coupling only for the probability of an
+event determined at the prefix. It makes no assumption on the
+conditional law of the future replies under the coupling.
+
+With $p_i=0$ on failing layouts and matrix indices, averaging first
+on each accepting leaf gives $A^{-1}\sum_i p_i\ge p_*-5\eta$.
+This charges $2\eta$ for layouts, $\eta$ for matrix indices and
+$2\eta$ for header labels. The counts from page 7 now give at least
+$(p_*-11\eta)\mu$ accepted matches at each retained prefix.
+Sum using $\mu 2^{-n}=2^{-m-j}$ and repeat for rejection.
+The remaining error is $11\eta+o(1)<\eps/2$. This proves AE.
+
+\sub{A one-round attack within a constant factor}
+Given the candidate, compute all layouts. Prescribe the first
+paired block of each, taking the union $F$ of at most $2Tw=o(n)$
+positions. Complete uniformly to $d$ reads. Test whether in some
+layout and mode the vector of pair parities on its first block lies
+in $Gy_*+b_i+P_i$, where $y_*$ denotes the first block's quotient
+bits. Real acceptance is one. Conditional on the ideal candidate
+the set $F$ is fixed, and a union bound gives ideal acceptance at
+most $TI2^{c-w}=o(1)$.
+
+This read set can be coupled to $U_d$ within $2Tw$ replacements
+as on page 2. Its unconditional density relative to $U_d$ is at
+most $2^{O(Tw)}$, since a uniform $d$-set contains any prescribed
+$F$ with probability at least $(.49-o(1))^{|F|}$.
+For $s\ge D^6$ we have $Tw=O_\eps(s)$. Thus both radii have the
+right order for \emph{this encoder}. This is no general lower bound
+for other constructions.
+
+\topic{A criterion using two averages}
+Write $H$ for Shannon entropy in bits. For a law $P$ on the $d$-sets
+the entropy deficit $K(P)=\log\binom nd-H(P)$ is its relative
+entropy with respect to $U_d$. This quantity can be much smaller
+than the worst pointwise log density.
+
+\boxnote{\textbf{Corollary AF.} With $\theta$ chosen sufficiently
+small in terms of $\eps$, the same encoder in AE has advantage
+at most $\eps$ whenever there is a coupling with
+\[
+           K(\mathcal L(R_0))\le s,\qquad
+           \E\Delta(R,R_0)\le s .
+\]
+There is no density or tail assumption here. Both bounds concern
+the ideal experiment, with no conditioning on the candidate.}
+
+\sub{Proof}
+Take the union in (4) as a fixed event $\mathcal B$ on $d$-sets
+and use the uniform law directly, omitting the density factor.
+Then
+\[
+               U_d(\mathcal B)\le 2^{-\lambda Tw},\qquad
+               \lambda=\zeta\eta/2 .
+\]
+For $P=\mathcal L(R_0)$ and $p_0=P(\mathcal B)$, grouping terms in
+the relative entropy on the two parts of this event gives
+\[
+  K(P)\ge p_0\log(1/U_d(\mathcal B))-H_2(p_0)
+       \ge p_0\lambda Tw-1 .
+\]
+The case of an empty event is immediate. Outside $\mathcal B$ the
+deterministic change estimate on page 5 applies up to
+$r=\eta\rho Tw/8$ replacements. Markov's inequality and page 8 now
+give the more general bound
+\[
+ \operatorname{adv}
+   \le 11\eta+o(1)+\frac{K(P)+1}{\lambda Tw}
+                     +\frac{8\E\Delta(R,R_0)}{\eta\rho Tw}.
+\]
+Take $\theta$ also small enough that
+$\theta(1/\lambda+8/(\eta\rho))<\eps/4$. This proves AF.
+
+\sub{What prevents an unrestricted conclusion}
+For the attack on page 8 both average costs are $O_\eps(s)$ when
+$s\ge D^6$, by taking either the uniform reference set or the actual
+law. More generally, suppose a visible candidate specifies $T$
+tests each on at most $b$ positions, at least one must pass in the
+real experiment, and for each fixed candidate every test passes on
+uniform bits with probability at most $\delta$. When $Tb\le d$,
+prescribing the union gives gap at least $1-T\delta$ within $Tb$
+replacements. The obstacle applies to any encoder with these local
+tests, even if the hidden choice is uneven or depends on the input.
+\end{document}
