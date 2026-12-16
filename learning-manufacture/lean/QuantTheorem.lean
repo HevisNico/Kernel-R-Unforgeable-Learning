@@ -1,7 +1,7 @@
-module
-
-public import QuantBridgeBall
-public import QuantBallRemarks
+import QuantBridgeBall
+import QuantBallRemarks
+import QuantLimitsNegative
+import QuantLimitsEquiv
 
 /-! # Quantified derandomization for polynomials and depth-three circuits: main results
 
@@ -32,10 +32,22 @@ indices landing in `E` and `Small.probU E` the density of `E`. `Small.IsPolyFn D
   (`oracle_query_lower_bound`, `oracle_query_lower_bound_selector`, `oracle_query_rate`).
 * Section `critical`: Corollary `labels` (`critical_degree_labels`) and the explicit separation
   of representations (`explicit_separation`).
+* Sections `vote`, `ext`: Theorem `negative` with explicit finite parameters
+  (`negative_maps_linear`, `negative_tv`, `negative_votes`, `negative_test_size`,
+  `negative_design`).
+* Section `walsh`: Proposition `first` (`first_reduction`, and `first_reduction_suffix` with the
+  extractor interface discharged by the suffix construction).
+* Section `prbpp`: the finite content of Theorem `equiv` (`equiv_gap_answer`,
+  `equiv_exists_valid`, `equiv_descent_prefix`, `equiv_restrict_avg`, `equiv_drift`,
+  `equiv_drift_decides`, `equiv_enumeration_cost`).
 
-The last section proves that the nontrivial hypotheses of these statements can be met. -/
+A further section proves that the nontrivial hypotheses of these statements can be met.
 
-@[expose] public section
+Not formalized (by instruction or as recorded in the reports of the parts): running times,
+explicitness and field construction; the asymptotic choice of parameters in Theorem `negative`
+("for all sufficiently large `n`": at most `2n^{256}` maps, error below `1/12`); and the converse
+direction of Theorem `equiv` as one statement about `prP = prBPP` (its finite steps are stated
+below). -/
 
 noncomputable section
 
@@ -412,6 +424,207 @@ theorem explicit_separation {n m' M : ℕ} (hmn : m' ≤ n) (hm : 16 ≤ m')
     ((16 : ℝ) / 9) ^ (m' / 16) ≤ ((m' / 16 : ℕ) + 1) * M :=
   Ball.separation hmn hm A a hrep
 
+/-! ## Sections `vote` and `ext`: a majority can fail with one shared test
+
+Theorem `negative` with explicit finite parameters. A map is indexed by a prefix seed
+`σ = (hash, a, b)` (a Toeplitz hash of the `n` indices into `q = 2^ℓ` bins, and `a, b ∈ K`) and
+a suffix seed `y ∈ F_2^{Dseed}`; on `x ∈ F_2^n` it outputs the `s`-bit sketches
+`Y_{B,t} = ⟨b, ∑_{i ∈ B} x_i a^{si+t}⟩` of the bins, followed by the `m` code bits
+`⟨b', P_x(a')⟩` (`(a', b') ∈ K'²`, `P_x(a) = ∑ x_i a^i`) read from `y` through the design `S`.
+The test `T` accepts iff at most `k` bins have a nonzero sketch. Not formalized: the choice of
+the parameters as functions of `n` (`H = ⌊√n/2⌋`, `M = ⌊n^{1/10}⌋`, `D = ⌈240 log₂ n⌉`, ...),
+the resulting count of at most `2n^{256}` maps, and the limit of the error terms below
+(`1/16 + 3/1000 < 1/12` for large `n`). -/
+
+/-- **Theorem `negative`: the maps are linear**, Section `vote`. -/
+theorem negative_maps_linear {K : Type*} [Field K] [Algebra Limits.F2 K] {ι : Type*} [Fintype ι]
+    (bK : Module.Basis ι Limits.F2 K) {K' : Type*} [Field K'] [Algebra Limits.F2 K']
+    {ι' : Type*} [Fintype ι'] (bK' : Module.Basis ι' Limits.F2 K') {ℓ d s n l Dseed m : ℕ}
+    (e : (Fin l → Limits.F2) ≃ K' × K') (S : Fin m → Fin l → Fin Dseed)
+    (p : (Limits.HSeed ℓ d × K × K) × (Fin Dseed → Limits.F2)) (x x' : Fin n → Limits.F2)
+    (c : Limits.F2) :
+    Limits.negMap bK (s := s) (Limits.codeE bK' e) S p (x + c • x') =
+      Limits.negMap bK (Limits.codeE bK' e) S p x +
+        c • Limits.negMap bK (Limits.codeE bK' e) S p x' :=
+  Limits.negMap_linear bK bK' e S p x x' c
+
+/-- **Theorem `negative`, part 1 (the index is hidden), with explicit parameters**, Sections
+`vote` and `ext`. Let `n ≤ 2^d`, `|K| ≥ 1000 · 2^{qs} n s` (`q = 2^ℓ`), let the design `S`
+consist of `m ≥ 1` injective maps any two of which share at most `j` seed positions, and let
+`2n/|K'| ≤ ζ²` with `ζ = 1/(16m)`. For every source `μ` with point masses at most `2^{-H}` and
+every test `g` with values in `[0,1]`, the law of `L_I X` (`I` a uniform prefix and suffix seed)
+is within `2/1000 + D(n, 1000q²)/2^H + 1/32 + 2m(2^{2^j})^m/(ζ² 2^H)` of uniform on `g`. -/
+theorem negative_tv {K : Type*} [Field K] [Fintype K] [DecidableEq K] [Algebra Limits.F2 K]
+    {ι : Type*} [Fintype ι] (bK : Module.Basis ι Limits.F2 K)
+    {K' : Type*} [Field K'] [Fintype K'] [DecidableEq K'] [Algebra Limits.F2 K']
+    {ι' : Type*} [Fintype ι'] (bK' : Module.Basis ι' Limits.F2 K')
+    {ℓ d s n H l Dseed m j : ℕ} (hn : n ≤ 2 ^ d)
+    (hK : 1000 * 2 ^ (2 ^ ℓ * s) * n * s ≤ Fintype.card K)
+    (e : (Fin l → Limits.F2) ≃ K' × K') (S : Fin m → Fin l → Fin Dseed)
+    (hS : ∀ r, Function.Injective (S r))
+    (hSj : ∀ i r : Fin m, i ≠ r → #(Limits.shared S i r) ≤ j)
+    (hρ : 2 * ((n : ℝ) / Fintype.card K') ≤ (1 / (16 * m)) ^ 2) (hm : 0 < m)
+    (μ : (Fin n → Limits.F2) → ℝ) (hμ0 : ∀ x, 0 ≤ μ x) (hμ1 : ∑ x, μ x = 1)
+    (hμH : ∀ x, μ x * 2 ^ H ≤ 1)
+    (g : ((Fin ℓ → Limits.F2) → Fin s → Limits.F2) × (Fin m → Limits.F2) → ℝ)
+    (hg0 : ∀ w, 0 ≤ g w) (hg1 : ∀ w, g w ≤ 1) :
+    |∑ x, μ x * Limits.avg (fun p : (Limits.HSeed ℓ d × K × K) × (Fin Dseed → Limits.F2) =>
+        g (Limits.negMap bK (Limits.codeE bK' e) S p x)) - Limits.avg g| ≤
+      2 / 1000 + Limits.D n (1000 * (2 ^ ℓ * 2 ^ ℓ)) / 2 ^ H +
+        (1 / 32 + 2 * ((m * (2 ^ 2 ^ j) ^ m : ℕ) : ℝ) / ((1 / (16 * m)) ^ 2 * 2 ^ H)) :=
+  Limits.negative_tv bK hn hK (Limits.codeE bK' e) S hS hSj ((n : ℝ) / Fintype.card K')
+    (fun _ _ h => Limits.codeE_corr bK' e h) hρ hm μ hμ0 hμ1 hμH g hg0 hg1
+
+/-- **Theorem `negative`, part 2, with explicit parameters**, Section `vote`. The test `T` (a
+`⊕∘AND∘⊕` circuit reading the prefix only) accepts every vote on the Hamming ball of radius
+`k`; off the ball, if `n ≤ 2^d`, `q = 2^ℓ ≥ 1000 binom(k+1, 2)`, `2^s ≥ 1000(k+1)` and
+`|K| ≥ 1000 · 2^{qs} n s`, at most `3/1000` of the votes accept. -/
+theorem negative_votes {K : Type*} [Field K] [Fintype K] [DecidableEq K] [Algebra Limits.F2 K]
+    {ι : Type*} [Fintype ι] (bK : Module.Basis ι Limits.F2 K) {ℓ d s k n l Dseed m : ℕ}
+    (cb : (Fin n → Limits.F2) → (Fin l → Limits.F2) → Limits.F2)
+    (S : Fin m → Fin l → Fin Dseed) (x : Fin n → Limits.F2) :
+    (Limits.wt x ≤ k → ∀ p : (Limits.HSeed ℓ d × K × K) × (Fin Dseed → Limits.F2),
+      (Limits.binTest (Fin ℓ → Limits.F2) s k).eval (Limits.negMap bK cb S p x).1 = 1) ∧
+    (k < Limits.wt x → n ≤ 2 ^ d → 1000 * (k + 1).choose 2 ≤ 2 ^ ℓ → 1000 * (k + 1) ≤ 2 ^ s →
+      1000 * 2 ^ (2 ^ ℓ * s) * n * s ≤ Fintype.card K →
+      1000 * #{p : (Limits.HSeed ℓ d × K × K) × (Fin Dseed → Limits.F2) |
+        (Limits.binTest (Fin ℓ → Limits.F2) s k).eval (Limits.negMap bK cb S p x).1 = 1} ≤
+        3 * Fintype.card ((Limits.HSeed ℓ d × K × K) × (Fin Dseed → Limits.F2))) :=
+  Limits.negative_votes bK cb S x
+
+/-- **Theorem `negative`: the test has `O_k(1)` middle gates**, Section `vote`: the bin test on
+`q` bins uses at most `D(q, k)` AND gates. -/
+theorem negative_test_size (ℓ s k : ℕ) :
+    (Limits.binTest (Fin ℓ → Limits.F2) s k).size ≤ Limits.D (Fintype.card (Fin ℓ → Limits.F2)) k :=
+  Limits.binTest_size k
+
+/-- **The greedy design of Section `ext`**: if `m · binom(l, j) binom(D-j, l-j) < binom(D, l)`,
+there are `m` injective maps `Fin l → Fin D` any two of which share fewer than `j` positions. -/
+theorem negative_design {D l j m : ℕ}
+    (h : m * (l.choose j * (D - j).choose (l - j)) < D.choose l) :
+    ∃ S : Fin m → Fin l → Fin D, (∀ r, Function.Injective (S r)) ∧
+      ∀ i r : Fin m, i ≠ r → #(Limits.shared S i r) < j :=
+  Limits.design_maps h
+
+/-! ## Section `walsh`: what the first Walsh comparison can encode -/
+
+/-- **Proposition `first`, the reduction**, Section `walsh`. Let `F : F_2^n → {0,1,2}` with
+`n ≥ 10` and `λ` injective. Let the energy estimator use `N ≥ 10^5 γ^{-4}` samples per child
+(`0 < γ ≤ 1`) and return a label of largest average (`sel0`); let its coins be produced from an
+`R`-bit word by an extractor `L` with error `ε < 0.49` for point mass `2^{-H}`, `H ≤ ⌊√R⌋`,
+and let `plur` be a plurality of the estimator's answers over all maps of `L`. Then every valid
+label of the amplified circuit `plur` (missed on at least `2^{⌊√R⌋}` words) is a valid label of
+`F` (missed on at least `2^{⌊√n⌋}` inputs). -/
+theorem first_reduction {n R H N : ℕ} (hn : 10 ≤ n) (F : (Fin n → Limits.F2) → Fin 3)
+    (lam : Fin 3 → Fin 2 → Limits.F2) (hlam : Function.Injective lam) {γ : ℝ} (hγ : 0 < γ)
+    (hγ1 : γ ≤ 1) (hN : 10 ^ 5 * γ⁻¹ ^ 4 ≤ N) {I U : Type*} [Fintype I] [Nonempty I]
+    [Fintype U] (e : U ≃ (Fin 3 → Fin N → Limits.Trip n))
+    (sel0 : (Fin 3 → Fin N → Limits.Trip n) → Fin 3)
+    (hsel0 : ∀ ω k, Limits.estimate F lam ω k ≤ Limits.estimate F lam ω (sel0 ω))
+    (L : I → (Fin R → Limits.F2) → U) {ε : ℝ} (hε : ε < 49 / 100)
+    (hL : Limits.IsExtractor L H ε) (hHR : H ≤ Nat.sqrt R) (plur : (Fin R → Limits.F2) → Fin 3)
+    (hplur : ∀ w k, #{j : I | sel0 (e (L j w)) = k} ≤ #{j : I | sel0 (e (L j w)) = plur w})
+    {k : Fin 3} (hk : 2 ^ Nat.sqrt R ≤ #{w | plur w ≠ k}) :
+    2 ^ Nat.sqrt n ≤ #{z | F z ≠ k} :=
+  Limits.first_reduction hn F lam hlam hγ hγ1 hN e sel0 hsel0 L hε hL hHR plur hplur hk
+
+/-- **Proposition `first` with the suffix extractor**, Sections `walsh` and `ext`: the extractor
+interface of `first_reduction` is discharged by the suffix construction of Section `ext` alone
+(the code `⟨b', P_w(a')⟩` on `R`-bit words read through a design `S` of `m ≥ 1` injective maps
+sharing at most `j` positions, `2R/|K'| ≤ ζ²`, `ζ = 1/(16m)`), when its error
+`1/32 + 2m(2^{2^j})^m/(ζ² 2^H)` is below `0.49`, for any identification `e` of its `m` output
+bits with the estimator's coins (one exists when `m = 3N(n+6)`,
+`first_reduction_coins_exist`). -/
+theorem first_reduction_suffix {n R H N : ℕ} (hn : 10 ≤ n) (F : (Fin n → Limits.F2) → Fin 3)
+    (lam : Fin 3 → Fin 2 → Limits.F2) (hlam : Function.Injective lam) {γ : ℝ} (hγ : 0 < γ)
+    (hγ1 : γ ≤ 1) (hN : 10 ^ 5 * γ⁻¹ ^ 4 ≤ N)
+    {K' : Type*} [Field K'] [Fintype K'] [DecidableEq K'] [Algebra Limits.F2 K']
+    {ι' : Type*} [Fintype ι'] (bK' : Module.Basis ι' Limits.F2 K') {l Dseed m j : ℕ}
+    (e' : (Fin l → Limits.F2) ≃ K' × K') (S : Fin m → Fin l → Fin Dseed)
+    (hS : ∀ r, Function.Injective (S r))
+    (hSj : ∀ i r : Fin m, i ≠ r → #(Limits.shared S i r) ≤ j)
+    (hρ : 2 * ((R : ℝ) / Fintype.card K') ≤ (1 / (16 * m)) ^ 2) (hm : 0 < m)
+    (hsmall : 1 / 32 + 2 * ((m * (2 ^ 2 ^ j) ^ m : ℕ) : ℝ) / ((1 / (16 * m)) ^ 2 * 2 ^ H) <
+      49 / 100) (hHR : H ≤ Nat.sqrt R)
+    (e : (Fin m → Limits.F2) ≃ (Fin 3 → Fin N → Limits.Trip n))
+    (sel0 : (Fin 3 → Fin N → Limits.Trip n) → Fin 3)
+    (hsel0 : ∀ ω k, Limits.estimate F lam ω k ≤ Limits.estimate F lam ω (sel0 ω))
+    (plur : (Fin R → Limits.F2) → Fin 3)
+    (hplur : ∀ w k,
+      #{y : Fin Dseed → Limits.F2 | sel0 (e (Limits.ext (Limits.codeE bK' e') S w y)) = k} ≤
+        #{y : Fin Dseed → Limits.F2 |
+          sel0 (e (Limits.ext (Limits.codeE bK' e') S w y)) = plur w})
+    {k : Fin 3} (hk : 2 ^ Nat.sqrt R ≤ #{w | plur w ≠ k}) :
+    2 ^ Nat.sqrt n ≤ #{z | F z ≠ k} :=
+  Limits.first_reduction hn F lam hlam hγ hγ1 hN e sel0 hsel0
+    (fun y w => Limits.ext (Limits.codeE bK' e') S w y) hsmall
+    (Limits.suffix_isExtractor (Limits.codeE bK' e') S hS hSj ((R : ℝ) / Fintype.card K')
+      (fun _ _ h => Limits.codeE_corr bK' e' h) hρ hm) hHR plur hplur hk
+
+/-! ## Section `prbpp`: the cost of unrestricted selection (finite content of Theorem `equiv`)
+
+The class statement `prP = prBPP` and running times are not formalized; the converse direction
+is given by its finite steps (descent along the prefix tree, restriction, drift and the
+enumeration cost), not composed into one theorem. -/
+
+/-- **Theorem `equiv`, first direction**, Section `prbpp`: for `F : F_2^r → {0,1,2}`, `r ≥ 2`,
+any answer `b` of a procedure for the promise problem "`Pr[F = 0] ≥ 3/4` (answer `true`) versus
+`Pr[F = 0] ≤ 1/4` (answer `false`)", arbitrary in the gap, yields a label missed on at least
+`2^{⌊√r⌋}` inputs: `1` for `true`, `0` for `false`. -/
+theorem equiv_gap_answer {r : ℕ} (F : (Fin r → Limits.F2) → Fin 3) (hr : 2 ≤ r) (b : Bool)
+    (hhi : 3 * 2 ^ r ≤ 4 * #{z | F z = 0} → b = true)
+    (hlo : 4 * #{z | F z = 0} ≤ 2 ^ r → b = false) :
+    2 ^ Nat.sqrt r ≤ #{z | F z ≠ if b then 1 else 0} :=
+  Limits.gap_answer F hr b hhi hlo
+
+/-- Every labelling on `r ≥ 2` bits has a label missed on at least `2^{⌊√r⌋}` inputs. -/
+theorem equiv_exists_valid {r : ℕ} (F : (Fin r → Limits.F2) → Fin 3) (hr : 2 ≤ r) :
+    ∃ k, 2 ^ Nat.sqrt r ≤ #{z | F z ≠ k} :=
+  Limits.exists_valid F hr
+
+/-- **Theorem `equiv`, converse direction: the descent**, Section `prbpp`. For an acceptance
+function `C : F_2^d → [0,1]`, start from a prefix of length `1` and at step `k` pass to a
+two-bit child `c_k`, never choosing a child with more than `3/4` of its parent's energy while
+the parent's energy is at least `γ²` (the selector avoids the dominant label). After
+`J = ⌈log_{4/3}(1/γ²)⌉ + 1` steps every frequency `a` extending the prefix has `|Ĉ(a)| < γ`. -/
+theorem equiv_descent_prefix {d : ℕ} (C : (Fin d → Limits.F2) → ℝ)
+    (hC : ∀ x, 0 ≤ C x ∧ C x ≤ 1) {γ : ℝ} (hγ : 0 < γ) (hd : 1 + 2 * Limits.Jsteps γ ≤ d)
+    (p : ℕ → Fin d → Limits.F2) (c : ℕ → Fin 2 → Limits.F2)
+    (hp : ∀ k, p (k + 1) = Limits.child (p k) (1 + 2 * k) (c k))
+    (havoid : ∀ k < Limits.Jsteps γ, γ ^ 2 ≤ Limits.En C (1 + 2 * k) (p k) → ∀ c',
+      3 / 4 * Limits.En C (1 + 2 * k) (p k) <
+          Limits.En C (1 + 2 * k + 2) (Limits.child (p k) (1 + 2 * k) c') →
+        c k ≠ c')
+    {a : Fin d → Limits.F2} (ha : Limits.Ext (1 + 2 * Limits.Jsteps γ) (p (Limits.Jsteps γ)) a) :
+    |Limits.hatF C a| < γ :=
+  Limits.descent_prefix C hC hγ hd p c hp havoid ha
+
+/-- **Theorem `equiv`, converse direction: the restriction**, Section `prbpp`. Substituting
+`x₀ = ∑_{j>0} a_j x_j` (with `a₀ = 1`, one fewer coin) changes the acceptance probability by
+exactly `Ĉ(a)`. -/
+theorem equiv_restrict_avg {d : ℕ} {a : Fin (d + 1) → Limits.F2} (ha : a 0 = 1)
+    (C : (Fin (d + 1) → Limits.F2) → ℝ) :
+    (Limits.avg fun y => C (Limits.sub a y)) = Limits.avg C + Limits.hatF C a :=
+  Limits.restrict_avg ha C
+
+/-- **Theorem `equiv`, converse direction: the drift**, Section `prbpp`. At most `s` rounds,
+each moving the acceptance probability by less than `1/(32s)`, move it by at most `1/32`. -/
+theorem equiv_drift (P : ℕ → ℝ) {m s : ℕ} (hm : m ≤ s) (hs : 0 < s)
+    (hstep : ∀ k < m, |P (k + 1) - P k| < 1 / (32 * s)) : |P m - P 0| ≤ 1 / 32 :=
+  Limits.drift P hm hs hstep
+
+/-- **Theorem `equiv`, converse direction: the decision**, Section `prbpp`. A drift of at most
+`1/32` separates the promise `2/3` versus `1/3` at threshold `1/2`. -/
+theorem equiv_drift_decides {P P' : ℝ} (h : |P' - P| ≤ 1 / 32) :
+    (2 / 3 ≤ P → 1 / 2 < P') ∧ (P ≤ 1 / 3 → P' < 1 / 2) :=
+  Limits.drift_decides h
+
+/-- **Theorem `equiv`, converse direction: the enumeration cost is polynomial**, Section
+`prbpp`: for `γ = 1/(32s)`, `2^{1+2J} ≤ 32 (1024 s²)^5`. -/
+theorem equiv_enumeration_cost {s : ℕ} (hs : 1 ≤ s) :
+    (2 : ℝ) ^ (1 + 2 * Limits.Jsteps (1 / (32 * s))) ≤ 32 * (1024 * (s : ℝ) ^ 2) ^ 5 :=
+  Limits.two_pow_J_le hs
+
 /-! ## The hypotheses can be met -/
 
 namespace Assembly
@@ -523,5 +736,15 @@ theorem critical_degree_labels_satisfiable (a k : ℕ) (F : Type u) [Field F] [F
       _ ≤ (Fintype.card F : ℝ) ^ (n - 1) := pow_le_pow_left₀ (by norm_num) hq _
   · rw [Small.rhok, Small.Vk, Set.image_empty, Submodule.span_empty, finrank_bot]
     norm_num
+
+/-- **The coins of the estimator can be identified with the suffix output** of
+`first_reduction_suffix` when `m = 3N(n+6)`. -/
+theorem first_reduction_coins_exist (n N : ℕ) :
+    Nonempty ((Fin (3 * N * (n + 6)) → Limits.F2) ≃ (Fin 3 → Fin N → Limits.Trip n)) := by
+  refine ⟨Fintype.equivOfCardEq ?_⟩
+  simp only [Fintype.card_fun, Fintype.card_prod, Fintype.card_fin, ZMod.card]
+  rw [show (2 : ℕ) ^ 3 * 2 ^ 3 = 2 ^ 6 by norm_num, ← pow_add, ← pow_mul, ← pow_mul]
+  congr 1
+  ring
 
 end Quant
