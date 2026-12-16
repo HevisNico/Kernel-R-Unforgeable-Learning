@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # A Hamming ball for parities of affine indicators: polynomials, closure and transfer
@@ -17,6 +19,8 @@ circuits*, for functions `𝔽₂ⁿ → 𝔽₂`.
   vanishes at `x` (linear duality).
 * `transfer`: Lemma `transfer` of the note.
 -/
+
+@[expose] public section
 
 namespace Quant.Ball
 
