@@ -9,7 +9,7 @@ public import Mathlib.Data.Nat.ModEq
 that `ν(x) ≤ 1` and `ρ x mod 2^m` agrees with `x` outside the varying
 positions `D`. -/
 @[expose] public section
-namespace SixFifths
+namespace SixFifths.Lattice
 open Finset
 
 /-- `a` and `b` have the same binary digits outside `D`. -/
@@ -200,4 +200,4 @@ theorem fRatio_supp {m u : ℕ} (hu : u ≤ m) {D : Finset ℕ} (hD : ∀ i ∈ 
     exact hx4 (by exact_mod_cast h4)
   exact dvd_of_dvd_mul_lowval hx' hdvd
 
-end SixFifths
+end SixFifths.Lattice

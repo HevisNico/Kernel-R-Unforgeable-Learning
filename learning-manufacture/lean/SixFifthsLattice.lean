@@ -21,7 +21,7 @@ lattice vectors it carries `O(H^2/2^m)` lattice points; otherwise the odd
 points lie on one line and their number is `O(H/M)` for the sup norm `M`
 of the shortest odd point. -/
 @[expose] public section
-namespace SixFifths
+namespace SixFifths.Lattice
 open Finset
 
 /-- The closed integer square `|i|, |j| ≤ H`. -/
@@ -743,4 +743,4 @@ theorem weighted_sum {m e : ℕ} (he : e ≤ m) {H : ℤ} (hH : 0 ≤ H) (f : ZM
   rw [hPeq]
   linarith
 
-end SixFifths
+end SixFifths.Lattice

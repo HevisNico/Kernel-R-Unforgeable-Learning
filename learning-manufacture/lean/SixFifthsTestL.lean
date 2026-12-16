@@ -19,6 +19,11 @@ The middle inequality is multiplied by `1000`. -/
 def TestL (n p z u A B G : ℕ) : Prop :=
   p ≤ z ∧ z ≤ n ∧ 2 * p ≤ z + B ∧ 1000 * p + G ≤ 1000 * (A + B) ∧ 2 * p ≤ A + 2 * B + u
 
+end SixFifths
+
+namespace SixFifths.Lattice
+open Finset
+
 /-- `2^x` for real `x`. -/
 noncomputable def t2 (x : ℝ) : ℝ := (2:ℝ)^x
 
@@ -196,4 +201,4 @@ theorem sum_sqrt_groups (s C g V : ℕ) :
         nlinarith [sq_nonneg (7 - V * t2 (-(g:ℝ) / 2))]
     _ = 300 * t2 s * t2 (-(C:ℝ)) * (49 + (V:ℝ)^2 * t2 (-(g:ℝ))) := by rw [hK]; ring
 
-end SixFifths
+end SixFifths.Lattice
