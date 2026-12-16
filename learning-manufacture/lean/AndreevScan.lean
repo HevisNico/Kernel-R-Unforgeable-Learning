@@ -96,22 +96,4 @@ theorem run_spec (xs : List α) (cover : ∀ x, x ∈ xs) (test : ℕ → Finset
     rw [run, eq, Nat.succ_mul]
     exact ⟨(spec _ _).mp hy, Nat.add_le_add cost hi⟩
 
-/-- Logical specialization to a given invariant. The order and predicate
-can be supplied explicitly to `run_spec` for an executable search. -/
-noncomputable def check (P : ℕ → Finset α → Prop) (k : ℕ) (s : Finset α) : Bool := by
-  classical
-  exact decide (P k s)
-
-variable [Fintype α]
-
-noncomputable def greedy (P : ℕ → Finset α → Prop) (n : ℕ) :=
-  run (Finset.univ : Finset α).toList (check P) n
-
-theorem greedy_spec (P : ℕ → Finset α → Prop) (init : P 0 ∅) {n : ℕ}
-    (step : ∀ k < n, ∀ s, P k s → ∃ x, P (k+1) (insert x s)) :
-    P n (greedy P n).1 ∧ (greedy P n).2 ≤ n * Fintype.card α := by
-  have bound := run_spec (Finset.univ : Finset α).toList (by simp) (check P) P
-    (by intros; simp [check]) init step
-  simpa [greedy] using bound
-
 end Andreev.Scan

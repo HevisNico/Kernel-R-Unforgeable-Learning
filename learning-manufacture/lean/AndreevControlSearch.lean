@@ -21,7 +21,8 @@ variable {K : Type} [Field K] {v D h : ℕ} {t : Coord K 3} {c : Coord K 2}
   {r : Roots v D t} (b : r.Parameters c)
 
 def slots (v : ℕ) : Fin (2 * (v+1)) ≃ Aux v :=
-  Fintype.equivOfCardEq (by simp [Aux, Var, two_mul])
+  (finCongr (two_mul (v+1))).trans
+    (finSumFinEquiv.symm.trans (Equiv.sumCongr (finSuccEquiv v) (finSuccEquiv v)))
 
 def row (x : K) : Row (v+1) := fun j => c.val (1 - b.u (slots v j) * x ^ D)
 
@@ -125,13 +126,31 @@ theorem avoids (hz : IsPrimitiveRoot ζ D) {x : K} (hx : x ∈ allowed r ζ) (i 
   exact (mem_sdiff.mp hx).2 (mem_insert_of_mem
     (mem_union_right _ (mem_image.mpr ⟨(i,j), mem_univ _, hj'.symm⟩)))
 
-theorem controls (hz : IsPrimitiveRoot ζ D) (hd : D = 3 ^ h) (lo : 3 ≤ D)
+def rootRows : List (Row (v+1)) := List.ofFn ((b.row ∘ r.a) ∘ finSuccEquiv v)
+
+omit [NeZero D] [Fintype K] in
+theorem rootRows_span :
+    Elimination.space b.rootRows = span Bit (Set.range (b.row ∘ r.a)) := by
+  unfold Elimination.space
+  congr 1
+  ext x
+  rw [Set.mem_ofPred, rootRows, List.mem_ofFn]
+  exact ⟨fun ⟨i, he⟩ => ⟨finSuccEquiv v i, he⟩, by
+    rintro ⟨i, rfl⟩
+    exact ⟨(finSuccEquiv v).symm i, by simp⟩⟩
+
+theorem controls [DecidableEq K] [∀ i, DecidableEq (E i)] {xs : List K} (cover : ∀ x, x ∈ xs)
+    (hz : IsPrimitiveRoot ζ D) (hd : D = 3 ^ h) (lo : 3 ≤ D)
     (size : modulus (v+1) D < Fintype.card K) (est : b.Estimate P ζ) :
     ∃ s : Sites v K, s.Valid ζ c t D := by
-  obtain ⟨S, p⟩ := Rank.grow (b.samples P ζ) (U := allowed r ζ)
+  let test := Rank.test (b.samples P ζ) (allowed r ζ) b.rootRows xs
+  have res := Rank.counted (b.samples P ζ) (U := allowed r ζ)
     (W := 136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
     (Nat.succ_pos v) (hd ▸ lo) (hd ▸ size) b.root_rank (by rw [← hd]; exact excluded ζ r)
-    (by rw [← hd]) est (v+1) le_rfl
+    (by rw [← hd]) est (v+1) le_rfl cover
+    (fun j s => (test j s).1)
+    (fun j s => (Rank.test_spec _ _ _ cover b.rootRows_span j s).1)
+  obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
   let e : Var v ≃ ↥S := Fintype.equivOfCardEq (by simp [Var, p.size])
   let x (i : Var v) := (e i).val
   have range : Set.range x = (S : Set K) := by

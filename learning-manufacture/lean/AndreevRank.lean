@@ -69,7 +69,7 @@ structure Progress (U s : Finset X) (k : ℕ) : Prop where
   ranks : ∀ i, finrank (K i) (component d s i) = k
   auxRank : finrank Bit (combined d s) = v + k
 
-theorem step {U s : Finset X} {k : ℕ} (p : Progress d U s k) (hk : k < v)
+theorem step [DecidableEq X] {U s : Finset X} {k : ℕ} (p : Progress d U s k) (hk : k < v)
     (find : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
       ∃ x ∈ U, residual d f g x = 0) :
     ∃ x, x ∉ s ∧ Progress d U (insert x s) (k+1) := by
@@ -110,16 +110,17 @@ theorem step {U s : Finset X} {k : ℕ} (p : Progress d U s k) (hk : k < v)
 
 variable [Fintype X]
 
-theorem counted {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
+theorem counted [DecidableEq X] {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
     (size : modulus v (3 ^ h) < Fintype.card X)
     (roots : finrank Bit d.roots = v)
     (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
     (error : W ≤ 136 * (3 * v * 3 ^ h) * ((Fintype.card X).sqrt + 1))
     (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
-      Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
-    let P := fun j s => Progress d U s j
-    P k (Scan.greedy P k).1 ∧ (Scan.greedy P k).2 ≤ k * Fintype.card X := by
-  refine Scan.greedy_spec (fun j s => Progress d U s j) ?_ (n := k) ?_
+      Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v)
+    {xs : List X} (cover : ∀ x, x ∈ xs) (check : ℕ → Finset X → Bool)
+    (ok : ∀ j s, check j s = true ↔ Progress d U s j) :
+    Progress d U (Scan.run xs check k).1 k ∧ (Scan.run xs check k).2 ≤ k * xs.length := by
+  refine Scan.run_spec xs cover check (fun j s => Progress d U s j) ok ?_ (n := k) ?_
   · refine ⟨by simp, by simp, ?_, ?_⟩
     · intro i
       rw [component, Finset.coe_empty, Set.image_empty, span_empty, finrank_bot]
@@ -135,17 +136,6 @@ theorem counted {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
       obtain ⟨x, hx⟩ := card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) hn)
       exact ⟨x, mem_filter.mp hx⟩)
     exact ⟨x, q⟩
-
-theorem grow {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
-    (size : modulus v (3 ^ h) < Fintype.card X)
-    (roots : finrank Bit d.roots = v)
-    (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
-    (error : W ≤ 136 * (3 * v * 3 ^ h) * ((Fintype.card X).sqrt + 1))
-    (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
-      Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
-    ∃ s, Progress d U s k := by
-  have res := counted d hv hd size roots excluded error bounds k hk
-  exact ⟨_, res.1⟩
 
 omit [Fintype X] [∀ i, Algebra Bit (K i)] in
 theorem full {U s : Finset X} (p : Progress d U s v) :

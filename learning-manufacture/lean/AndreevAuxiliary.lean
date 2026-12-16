@@ -1,6 +1,6 @@
 module
 
-public import AndreevRank
+public import AndreevRankTests
 public import AndreevCosets
 
 /-! # Choosing the auxiliary binomials of Section 6
@@ -105,13 +105,38 @@ end
 def Stage (k : ℕ) (S : Finset K) : Prop :=
   S.card = k ∧ (∀ u ∈ S, valid t u) ∧ min k (v+1) ≤ finrank (ZMod 2) (r.space c S)
 
-variable [Fintype K] (supply : r.Fresh c)
+variable [DecidableEq K]
+
+def validTest (t : Coord K 3) (xs : List K) (u : K) :=
+  (xs.all fun y => decide (y ^ 3 ≠ u)) && decide (t.val (1-u) = 0)
+
+def test (xs : List K) (k : ℕ) (S : Finset K) : Bool × ℕ :=
+  let m := Elimination.measure (finSuccEquiv v).symm xs S [] (r.column c)
+  let ok := (Elimination.select xs S).all (validTest t xs)
+  (decide (S.card = k) && ok && decide (min k (v+1) ≤ m.1), m.2)
+
+variable {xs : List K} (cover : ∀ x, x ∈ xs)
+include cover
+
+theorem test_spec (k : ℕ) (S : Finset K) :
+    ((r.test c xs k S).1 = true ↔ r.Stage c k S) ∧
+    (r.test c xs k S).2 ≤ Elimination.cost S.card (v+1) := by
+  have valid_iff (u : K) : validTest t xs u = true ↔ valid t u := by
+    simp [validTest, valid, List.all_eq_true, cover]
+  have h := Elimination.measure_empty (finSuccEquiv v).symm cover S (r.column c)
+  refine ⟨?_, h.2⟩
+  simp only [test, Bool.and_eq_true, decide_eq_true_eq, Elimination.all_iff cover, valid_iff,
+    h.1, Stage, space, and_assoc]
+  rfl
+
+variable (supply : r.Fresh c)
 include supply
 
 theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
-    r.Stage c k (Scan.greedy (r.Stage c) k).1 ∧
-      (Scan.greedy (r.Stage c) k).2 ≤ k * Fintype.card K := by
-  refine Scan.greedy_spec (r.Stage c) ?_ (n := k) ?_
+    let check := fun j s => (r.test c xs j s).1
+    r.Stage c k (Scan.run xs check k).1 ∧ (Scan.run xs check k).2 ≤ k * xs.length := by
+  refine Scan.run_spec xs cover _ (r.Stage c) (fun j s => (r.test_spec c cover j s).1)
+    ?_ (n := k) ?_
   · exact ⟨card_empty, by simp, by simp⟩
   · intro j hj S prev
     obtain ⟨he, good, rank⟩ := prev
@@ -144,10 +169,10 @@ theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
 theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
     ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
       min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
-  exact ⟨_, (r.counted c supply k hk).1⟩
+  exact ⟨_, (r.counted c cover supply k hk).1⟩
 
 theorem auxiliary : Nonempty (r.Parameters c) := by
-  obtain ⟨S, he, good, rank⟩ := r.grow c supply (2 * (v+1)) le_rfl
+  obtain ⟨S, he, good, rank⟩ := r.grow c cover supply (2 * (v+1)) le_rfl
   have full : r.space c S = ⊤ := by
     apply eq_top_of_finrank_eq
     refine le_antisymm (finrank_le _) ?_

@@ -78,9 +78,9 @@ theorem search
     omega
   have h₂ : (2 : ZMod p) ≠ 0 := by simpa using hn 2 (by decide) (by decide)
   have h₃ : (3 : ZMod p) ≠ 0 := by simpa using hn 3 (by decide) (by decide)
-  obtain ⟨b⟩ := r.auxiliary c
+  obtain ⟨b⟩ := r.auxiliary c Tableau.covers
     (r.fresh_quadratic c (bound p hm) h₂ h₃ (dvd_trans three dvd) large lo)
-  exact b.controls P hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
+  exact b.controls P Tableau.covers hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
 
 /-- Intermediate interface for the field construction. -/
 def LocalConstruction : Prop :=
