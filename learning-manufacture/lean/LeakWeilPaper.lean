@@ -129,4 +129,22 @@ theorem phase_bounds {K : Type} [Field K] [Fintype K] [Algebra F K] {n n' : ℕ}
   · have := index_eta_N hπ hl hc
     rwa [hV] at this
 
+/-- The binary Walsh character `x ↦ a·x` on `F₂ⁿ`. -/
+def dotMask {n : ℕ} (a : Fin n → F) : Mask (Fin n → F) where
+  toFun x := ∑ i, a i * x i
+  map_add' x y := by simp only [Pi.add_apply,mul_add,sum_add_distrib]
+  map_smul' t x := by
+    simp only [Pi.smul_apply,smul_eq_mul,RingHom.id_apply,mul_sum]
+    exact sum_congr rfl fun i _ => by ring
+
+/-- `|ĝ(a)| = |E_x (-1)^{Tr(λ (x')⁷) + a·x}| ≤ 6/√N'` for every frequency `a ∈ F₂ⁿ`. -/
+theorem phase_walsh_dot {K : Type} [Field K] [Fintype K] [Algebra F K] {n n' : ℕ}
+    (hK : Fintype.card K = 2^n') (h1 : n' ≤ n) (e : (Fin n' → F) ≃ₗ[F] K) {l : K} (hl : l ≠ 0)
+    (a : Fin n → F) :
+    |𝔼 x, indexPhase (readIndex h1 e) l x * sign (∑ i, a i * x i)| ≤ 6 / Real.sqrt (2^n') := by
+  have h := index_walsh (readIndex_surjective h1 e) hl (dotMask a)
+  have hK' : ((Fintype.card K : ℕ) : ℝ) = 2^n' := by rw [hK]; push_cast; ring
+  rw [hK'] at h
+  exact h
+
 end Leak.Weil
