@@ -1,43 +1,51 @@
 # Kernel R — Unforgeable Learning
 
-[![Lean proofs on main](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml) · [Manuscripts](RESEARCH.md#manuscripts) · [AI disclosure](#research-roles-and-ai-use)
+[![Lean proofs on main](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/workflows/lean.yml) · [Papers](RESEARCH.md#manuscripts) · [Verify the proofs](RESEARCH.md#verification) · [AI disclosure](#research-roles-and-ai-use)
 
-Kernel R studies [what a model’s weights reveal about its training](#can-we-omit-the-only-example-that-changed-the-weights), [how long a program needs to predict one bit][bp-paper] and [how much randomness survives adaptive reads](#does-it-matter-when-the-observer-sees-the-output).
+**Can a model reach the same weights without a particular training example?** In the [perceptron example](#can-we-omit-the-only-example-that-changed-the-weights) below, two updates reproduce the effect of one omitted example. Kernel R studies when such a history exists, how hard it is to find, and what an observer with limited memory or access can infer.
 
-**[Research guide](RESEARCH.md)** · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md) · [Run Lean](RESEARCH.md#verification)
+[Research guide](RESEARCH.md) · [Open problems](RESEARCH.md#open-problems) · [Experiments on three datasets](learning-manufacture/sgd-forgery/sms/results.md)
 
-**How much time does it take to predict one bit?**
+## Results and Lean proofs
 
-Give a program $\sqrt{N}$ bits of memory and a uniformly random $N$-bit input. At each step it reads one bit or makes an idle transition. It can use randomness, choose where to look next based on earlier answers and revisit any position.
+| Paper | Result | Lean coverage |
+| --- | --- | --- |
+| [Predicting one bit][bp-paper] | Time–space lower bound for randomized branching programs | [Worst-case and expected time, M2 safe deletion][lean-map] |
+| [Middle bit of multiplication](papers/middle-bit-obdd/main.pdf) | $\Omega(2^n)$ nodes for every fixed OBDD variable order | [Theorem 1 and consequences](papers/middle-bit-obdd/README.md#lean-proofs) |
+| [Adaptive exposure][exposure] | Optimal output length when the observer sees the candidate first | [Theorem 13, existence and upper bound][exposure-lean] in [PR #101][pr101] |
+| [Arithmetic prediction][arithmetic] | Time lower bounds for predicting a single bit | [$x^{31}$ unconditional, inversion and residuosity conditional][arithmetic-lean] in [PR #101][pr101] |
+| [Local generators](papers/local-generators-growing-degree/main.pdf) | Polynomial tests of growing degree | [Theorems A–C](papers/local-generators-growing-degree/README.md#lean-proofs) |
 
-For [an explicit Boolean function][function] computable in polynomial time, even **51% accuracy** requires $\Omega(N\log N)$ time steps. Two blocks of the input specify a polynomial of degree at most four in the remaining bits. The bound holds even if the program gets both blocks for free.
+The exposure and arithmetic proofs are in [draft PR #101][pr101]. Its [build and axiom audit][audit101] passed at `1c72ff5`. The other three rows link to proofs on `main`. The [full list of papers](RESEARCH.md#manuscripts) also covers partial formalizations and manuscript proofs.
 
-More generally, let $S$ be the number of bits of working memory and $T$ the expected number of elapsed steps. The layer index is available without storage. Every step counts, including idle steps and repeated reads. For any fixed $0<\epsilon<1/2$, a randomized branching program that succeeds with probability at least $1/2+\epsilon$ on uniform inputs must satisfy
+## How much time does it take to predict one bit?
+
+A randomized program reads one bit at a time from a uniform $N$-bit input. It can revisit any position and choose the next address from earlier answers. With $\sqrt N$ bits of memory, even **51% accuracy** on [one explicit polynomial-time function][function] requires $\Omega(N\log N)$ expected steps.
+
+Two input blocks specify a polynomial of degree at most four in the remaining bits. The lower bound holds even if the program gets both blocks for free. For $S$ bits of memory and any fixed advantage over $1/2$, the expected number of steps satisfies
 
 $$
 T=\Omega\!\left(N\log_2(N/S)\right),\qquad 1\le S=o(N).
 $$
 
-[Paper (PDF)][bp-paper] · [Sources and prior work][bp-sources] · [Proof notes][bound] · [Python evaluator][evaluate] · [Finite checks][checks] · [Arithmetic supplement (PDF)][arithmetic]
+Idle steps and repeated reads count. The layer index is available without storage.
 
-**[Lean proofs in PR #92][pr92]** · [Build and axiom audit passed][lean-audit]
-
-The [theorem map][lean-map] links the worst-case and expected time bounds to their Lean proofs. It also covers the leading coefficient for bounded time, the entropy bound, small correlation, the obstruction for cubics, linear-size circuits over $\mathbb F_2$ and $\mathbb F_3$, and [safe deletion in M2][lean-m2].
+[Sources and prior work][bp-sources] · [Proof notes][bound] · [Python evaluator][evaluate] · [Finite checks][checks] · [Lean audit][lean-audit]
 
 ## Does it matter when the observer sees the output?
 
-An observer gets a candidate string. Is it the output $f(X)$ of a public function on a uniform $n$-bit input $X$, or an independent uniform string of the same length? The observer may read all but $k$ bits of $X$, choosing each position after seeing the earlier answers.
+An observer can read up to $n-k$ bits of a uniform $n$-bit input $X$, choosing each address adaptively. It must distinguish $f(X)$ from an independent uniform string of the same length. Seeing the candidate first lets the observer use it to choose each address. This costs $\log_2\log_2 k$ output bits up to an additive constant.
 
-**Seeing the candidate first costs $\log_2\log_2 k$ output bits**, up to an additive constant. The [preprint in PR #94][pr94] gives the following limits on output length as $k$ and $n-k$ grow, for any fixed bound $0<\varepsilon<1$ on distinguishing advantage.
-
-| When the observer sees the candidate | Maximum output length |
+| Candidate available | Maximum output length for fixed advantage cap $0<\varepsilon<1$ |
 | --- | --- |
 | After all reads | $k+O_\varepsilon(1)$ |
 | Before the first read | $k-\log_2\log_2 k+O_\varepsilon(1)$ |
 
-For growing $k=o(n)$, the **same function** gives a particularly sharp example. Take the first $k-\lfloor(\log_2\log_2 k)/2\rfloor$ bits of $X^{-1}$ in $\mathbb F_{2^n}$, with $0^{-1}=0$. The best distinguishing advantage tends to **zero** if the candidate comes last and **one** if it comes first.
+Here $k$ and $n-k$ both grow. For the second row, Lean verifies [existence and the universal upper bound][optimal]. The theorem puts no limit on evaluation time. A uniform polynomial-time construction for [the full range of $k$](RESEARCH.md#adaptive-exposure) remains open in this work.
 
-[Paper (PDF, 20 pages)][exposure] · [Proofs and finite checks][exposure-notes] · [Prior work][exposure-priority] · [Explicit range and Reshef–Vadhan questions](RESEARCH.md#adaptive-exposure)
+For growing $k=o(n)$, the best distinguishing advantage for the [same projected inverse](RESEARCH.md#adaptive-exposure) tends to **zero** when the candidate comes last and **one** when it comes first. The formal bounds behind this separation assume a character-sum estimate. The optimal length theorem requires no such estimate.
+
+[Proofs and finite checks][exposure-notes] · [Prior work][exposure-priority] · [Reshef–Vadhan questions](RESEARCH.md#adaptive-exposure)
 
 ## Can we omit the only example that changed the weights?
 
@@ -52,11 +60,11 @@ The second run is an **exact forgery**. It reaches the same weights without ever
 
 For the [perceptron](learning-manufacture/lean/Perceptron.lean) and [hinge-loss SGD](learning-manufacture/lean/HingeSGD.lean) models studied here, deciding whether the remaining examples can reproduce the weights in some order is NP-complete, even given the original run.
 
-[Training order and rounding](learning-manufacture/sgd-order/README.md) · [Privacy after repeated deletions](learning-manufacture/deletion-privacy/README.md)
+[Scope of the Lean reductions](RESEARCH.md#training-histories) · [Training order and rounding](learning-manufacture/sgd-order/README.md) · [Privacy after repeated deletions](learning-manufacture/deletion-privacy/README.md)
 
 In [one construction](RESEARCH.md#proof-size), a zero counter proves that an example never contributed. Proving that another was indispensable can require exponentially many lines in resolution over parities.
 
-In [M2][deletion], a lesson either writes to all its ports or is blocked. Remove the last writer. Which blocked lesson can we also discard and still fill all ports in some order? On [a family of records with a unique repair][repair], even 51% success requires $\Omega(L\log(L/S))$ time steps for $L$ lessons and $1\le S=o(L)$. Each step reveals at most one lesson support. Idle steps count.
+In [M2][deletion], a lesson either writes to all its ports or is blocked. Remove the last writer. Which blocked lesson can we also discard and still fill all ports in some order? On [a family of records with a unique repair][repair], even 51% success requires $\Omega(L\log(L/S))$ time steps for $L$ lessons and $1\le S=o(L)$. Each step reveals at most one lesson support. Idle steps count. [Lean proof][lean-m2]
 
 ## What can an observer detect?
 
@@ -84,12 +92,15 @@ Companion to [kernel-R](https://github.com/HevisNico/kernel-R) · [Credits](RESE
 [deletion]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/safe-deletion/README.md
 [repair]: learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic/README.md#5-safe-deletion
 
-[exposure]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
-[exposure-notes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md
-[exposure-priority]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/exposure/priority.pdf
-[arithmetic]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4b1a6a93281e0e883503808100e9117f12e10b2d/papers/randomized-boolean-branching-programs/arithmetic/arithmetic.pdf
-[pr94]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94
-[pr92]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/92
+[exposure]: papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
+[exposure-notes]: papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md
+[exposure-priority]: papers/randomized-boolean-branching-programs/arithmetic/exposure/priority.pdf
+[arithmetic]: papers/randomized-boolean-branching-programs/arithmetic/arithmetic.pdf
+[pr101]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/101
+[audit101]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49617848472
+[exposure-lean]: papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md#lean-proofs
+[arithmetic-lean]: papers/randomized-boolean-branching-programs/arithmetic/README.md#lean-proofs
+[optimal]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1c72ff570cce75a335773c9f4d805744cc4ac485/learning-manufacture/lean/ExposureOptimal.lean#L63
 [lean-map]: papers/randomized-boolean-branching-programs/README.md#lean-formalisation
 [lean-m2]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Theorem.lean#L56-L68
 [lean-audit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019
