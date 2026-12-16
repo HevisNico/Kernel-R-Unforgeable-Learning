@@ -120,8 +120,8 @@ theorem start_coeff (hn : 1 ≤ n) (hX : X ⊆ u) {i : ℕ} (hi : i ∈ X) {z z'
     (hrow : row n u v z = row n u v z') (hβ : base u v z = base u v z')
     (hlab : high ((2:G n)^i * val n z.2) ↔ high ((2:G n)^i * val n z'.2)) {e : ℕ}
     (hen : e ≤ n)
-    (he : Even ((X.erase i).powerset) (fun P => F n u v z (subX X (base u v z) P)) (1/2^e))
-    (he' : Even ((X.erase i).powerset) (fun P => F n u v z' (subX X (base u v z) P)) (1/2^e)) :
+    (he : Discrepancy ((X.erase i).powerset) (fun P => F n u v z (subX X (base u v z) P)) (1/2^e))
+    (he' : Discrepancy ((X.erase i).powerset) (fun P => F n u v z' (subX X (base u v z) P)) (1/2^e)) :
     cabs ((2:G n)^i * (val n z'.2 - val n z.2)) ≤ 2^(n-e+1) := by
   set s := (X.erase i).powerset
   set c : G n := (2:G n)^i * val n z.2
@@ -195,8 +195,8 @@ theorem sect_affine (hX : X ⊆ u) (z z' b : Pair) {d : ℕ → ℤ}
 theorem sect_bound (hX : X ⊆ u) {z z' : Pair} (hrow : row n u v z = row n u v z') (b : Pair)
     {d : ℕ → ℤ} (hd : ∀ s ∈ X, (d s : G n) = 2^s * dy n v z z') {D₁ : ℕ}
     (hD : ∑ s ∈ X, |d s| ≤ D₁) {e : ℕ} (hen : e ≤ n)
-    (he : Even X.powerset (fun P => F n u v z (subX X b P)) (1/2^e))
-    (he' : Even X.powerset (fun P => F n u v z' (subX X b P)) (1/2^e)) :
+    (he : Discrepancy X.powerset (fun P => F n u v z (subX X b P)) (1/2^e))
+    (he' : Discrepancy X.powerset (fun P => F n u v z' (subX X b P)) (1/2^e)) :
     |(F n u v z' (subX X b ∅) - F n u v z (subX X b ∅)).valMinAbs| ≤ 2*D₁ + 3*2^(n-e) := by
   set g := F n u v z' (subX X b ∅) - F n u v z (subX X b ∅)
   set r := g.valMinAbs

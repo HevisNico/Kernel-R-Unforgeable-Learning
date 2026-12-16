@@ -37,7 +37,7 @@ theorem two_pow_half (hn : 1 ≤ n) : 2^n = 2 * 2^(n-1) := by
   rw [← pow_succ']; congr 1; omega
 
 /-- Discrepancy at most `η` on every cyclic interval `[a,a+L)`. -/
-def Even {α : Type} (s : Finset α) (f : α → G n) (η : ℚ) : Prop :=
+def Discrepancy {α : Type} (s : Finset α) (f : α → G n) (η : ℚ) : Prop :=
   ∀ a : G n, ∀ L ≤ 2^n,
     |((s.filter fun P => (f P - a).val < L).card : ℚ) / s.card - L / 2^n| ≤ η
 
@@ -70,7 +70,7 @@ theorem change_arcs (hn : 1 ≤ n) (c : G n) : ∃ a₁ a₂ : G n, ∀ t : G n,
 
 /-- The fraction of output changes is within `2η` of `2|c|_N/N`. -/
 theorem change_fraction {α : Type} (hn : 1 ≤ n) {s : Finset α} {f : α → G n} {η : ℚ}
-    (he : Even s f η) (c : G n) :
+    (he : Discrepancy s f η) (c : G n) :
     |((s.filter fun P => ¬ (high (f P) ↔ high (f P + c))).card : ℚ) / s.card -
       2 * cabs c / 2^n| ≤ 2*η := by
   obtain ⟨a₁,a₂,h⟩ := change_arcs hn c
@@ -115,7 +115,7 @@ theorem exists_rep (g : G n) : ∃ r : ℤ, (r : G n) = g ∧ |r| = cabs g := by
 outputs agree and the products have discrepancy at most `η`: otherwise
 the arc `[-d+D₁,-D₁)` is hit, and adding the difference crosses the
 half circle. -/
-theorem interval_excl {α : Type} {s : Finset α} {f Δ : α → G n} {η : ℚ} (he : Even s f η)
+theorem interval_excl {α : Type} {s : Finset α} {f Δ : α → G n} {η : ℚ} (he : Discrepancy s f η)
     (hagree : ∀ P ∈ s, (high (f P) ↔ high (f P + Δ P)))
     {d D₁ : ℕ} (L : α → ℤ) (hΔ : ∀ P ∈ s, Δ P = ((d + L P : ℤ) : G n))
     (hL : ∀ P ∈ s, |L P| ≤ D₁) (hd : 2*d ≤ 2^n) :
