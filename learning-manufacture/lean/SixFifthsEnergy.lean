@@ -864,4 +864,46 @@ theorem group_cross_sum {n m k v u : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) (h
   rw [oddPairs, mem_filter] at hw
   exact cross_pattern_sum hn hm hX hY h01 hw.2.2
 
+/-- **The squared norm of one valuation group, under the hypotheses (7).**
+The cross terms of the group of frequencies `2^v i`, `|i| < 2^(p-C-v)`,
+weighted by the cost `2^(-A'-B)` of the prescribed alternative patterns,
+are at most `150 * 2^s * 2^(-C) * (2^(-v/2) + 2^(-g))`: this is (19)
+combined with the three conditions of (7), the loss `s` accounting for the
+`O(1)` digits of the hypotheses and `g = G/1000`. -/
+theorem group_bound {n k v u p C z A B A' s g : ℕ} {X Y : Word}
+    (hzv : v ≤ z) (hn : z - v + k + v = n) (hm : 2 ≤ z - v) (hCv : C + v ≤ p)
+    (hu : u ≤ z - v) (hX : X ⊆ range (z - v)) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) (hA' : X.card = A')
+    (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s) (hAA : A ≤ A' + v)
+    (h3 : A + min u z ≤ A' + (u - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    t2 (-((A':ℝ) + B)) * (∑ w ∈ oddPairs ((2:ℤ)^(p - C - v)),
+        (𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+          ‖𝔼 z0 ∈ space n, (lowFlag z0.1 : ℂ) *
+            crossPhase n X Y v w.1 w.2 a b a' b' z0‖)) ≤
+      150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
+  have hHcast : (((2:ℤ)^(p - C - v) : ℤ) : ℝ) = t2 ((p:ℝ) - C - v) := by
+    have e1 : ((p - C - v : ℕ) : ℝ) = (p:ℝ) - C - v := by
+      rw [Nat.cast_sub (show v ≤ p - C by omega), Nat.cast_sub (show C ≤ p by omega)]
+    push_cast
+    rw [t2_nat, e1]
+  have hAcast : (2:ℝ)^(X.card + 1) = t2 ((A':ℝ) + 1) := by
+    rw [hA', t2_nat]
+    congr 1
+    push_cast
+    ring
+  have hmcast : (2:ℝ)^(z - v) = t2 ((z:ℝ) - v) := by
+    rw [t2_nat]
+    congr 1
+    rw [Nat.cast_sub hzv]
+  have hτcast : (((2:ℤ)^((A' + (u - 1) + 1)/2) : ℤ) : ℝ) = t2 (((A' + (u-1) + 1)/2 : ℕ) : ℝ) := by
+    push_cast
+    rw [t2_nat]
+  have key := group_cross_sum (n := n) (m := z - v) (k := k) (v := v) (u := u) hn hm hu hX hY
+    h01 hXu (H := (2:ℤ)^(p - C - v)) (τ := (2:ℤ)^((A' + (u - 1) + 1)/2)) (by positivity)
+    (one_le_pow₀ (by norm_num))
+  rw [hHcast, hAcast, hmcast, hτcast, t2_nat (u - 1)] at key
+  refine le_trans (mul_le_mul_of_nonneg_left key (le_of_lt (t2_pos _))) ?_
+  exact group_le (p := p) (C := C) (v := v) (z := z) (A := A) (B := B) (A' := A') (u := u)
+    (e := u - 1) (s := s) (g := g) h1 h2 hAA h3 h4
+
 end SixFifths.Lattice
