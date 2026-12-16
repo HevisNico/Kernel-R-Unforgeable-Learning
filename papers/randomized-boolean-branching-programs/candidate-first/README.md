@@ -50,7 +50,23 @@
 
 [A limit for Reed–Solomon swap masks, 6 pages (PDF)](multipliers.pdf) · [LaTeX source](multipliers.tex) · [Finite checks](check_multipliers.py) · [Recorded output](multipliers-results.txt)
 
+[Vanishing error at the midpoint, 18 pages (PDF)](symbols.pdf) · [LaTeX source](symbols.tex) · [Finite checks](check_symbols.py) · [Recorded output](symbols-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Vanishing error at the midpoint
+
+**Theorem AV, [pp. 1–18](symbols.pdf).** Put $D=\lceil\log(4n)\rceil$ and $d_0=\lceil\log D\rceil$. For all sufficiently large $n$, $.49n\le n-k\le .51n$ and integers $1\le z\le D/d_0^2$, a single deterministic polynomial-time construction with **no advice** achieves
+
+$$
+ \operatorname{adv}_k(f)\le 2^{-z},\qquad k-m=O(\sqrt D+z\log D).
+$$
+
+Taking $z=\lfloor\sqrt D/d_0\rfloor$ makes the error tend to zero at the same $O(\sqrt{\log n})$ loss as AS. The observer retains unrestricted adaptive bit reads. The bound averages over candidates. The order of loss for fixed error stays unchanged.
+
+- **[Pages 5–10](symbols.pdf#page=5)** fix a short syndrome and impose its equations on the change of basis at each column. The rank estimates use the actual bit positions read within each symbol. One list index works across all groups.
+- **[Pages 11–14](symbols.pdf#page=11)** fix the parity quotient before counting syndrome values and track the merger cost at decreasing error.
+- **[Pages 15–18](symbols.pdf#page=15)** control subsets of exactly $K_*$ slots, an $\eta$ fraction of the total. A single Reed–Solomon polynomial makes any such subset independent. Two-mode recovery then pays for the exceptional inputs.
 
 ## Sublogarithmic loss at the midpoint
 
@@ -451,7 +467,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-four scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-five scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -480,6 +496,7 @@ python3 -B check_threshold.py | diff -u threshold-results.txt -
 python3 -B check_systematic.py | diff -u systematic-results.txt -
 python3 -B check_sublog.py | diff -u sublog-results.txt -
 python3 -B check_multipliers.py | diff -u multipliers-results.txt -
+python3 -B check_symbols.py | diff -u symbols-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -506,10 +523,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error systematic.tex
   pdflatex -interaction=nonstopmode -halt-on-error sublog.tex
   pdflatex -interaction=nonstopmode -halt-on-error multipliers.tex
+  pdflatex -interaction=nonstopmode -halt-on-error symbols.tex
 done
 ~~~
 
-All twenty-four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-five notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -554,6 +572,8 @@ The [systematic checks](check_systematic.py) reproduce the [recorded output](sys
 The [sublogarithmic checks](check_sublog.py) reproduce the [recorded output](sublog-results.txt). They test 64 products and all 32,768 shortened supports in a small field, 589,824 decodings with distinct lifts on nine passing hit sets, 576 double-hit recoveries, 256 incidence profiles, 888,832 joint vote histories, 1,024 pointwise comparisons and 342 nonzero Toeplitz combinations. The toy parameters test the algebra and counting identities.
 
 The [multiplier checks](check_multipliers.py) reproduce the [recorded output](multipliers-results.txt). They test 4,473 minimizing subspaces with operator choices, 799,604 digit combinations, 136 growth inequalities over a punctured field, 324 choices of blocks and linear forms and 672 changes of quotient coordinates. In a two-arrangement example the observer accepts 256/256 real inputs and 896/2,048 ideal pairs.
+
+The [vanishing-error checks](check_symbols.py) reproduce the [recorded output](symbols-results.txt). They cover 98,304 projections under partial reads, 73,728 distinct two-mode decodings, 147,456 transports and 511 affine syndrome laws. Among 64 patterns hitting three pairs per column, 12 allow recovery for both lifts. They also check 382,891 count profiles, all 70 four-slot projections of a polynomial on eight slots, 4,096 shifts and 1,296 budget comparisons.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
