@@ -42,7 +42,27 @@
 
 [First and second reads of a pair, 12 pages (PDF)](pairs.pdf) · [LaTeX source](pairs.tex) · [Finite checks](check_pairs.py) · [Recorded output](pairs-results.txt)
 
+[A threshold for additive encoders, 13 pages (PDF)](threshold.pdf) · [LaTeX source](threshold.tex) · [Finite checks](check_threshold.py) · [Recorded output](threshold-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## A threshold for additive encoders
+
+**Theorems AL and AM, [pp. 1–12](threshold.pdf).** Put $D=\lceil\log n\rceil$, $g=\lceil\log D\rceil$, $k\ge\sqrt n$ and $d=n-k\ge2D$. Allow **all adaptive observers**. Split the input into $|A|=k-h$ and $|B|=d+h$ positions and take $f(A,B)=F(A+P(B))$ over the binary field. For fixed error $\varepsilon$ and large $n$ we obtain the following comparison.
+
+| Split | Loss $k-m$ |
+| --- | --- |
+| $0\le h\le g-C_\varepsilon$ | $2\log\log k+O_\varepsilon(1)$ is optimal within this form. |
+| $0\le h\le g$ | The upper bound $2g+O_\varepsilon(1)$ holds throughout. |
+| $g+C_\varepsilon\le h\le k$ | Taking $F$ to be the identity gives loss $h$. At the left endpoint this matches the general optimum up to a constant. |
+
+At $n=2k$ and $h=0$ the lower bound sharpens AK and matches the new construction. It applies to arbitrary $F,P$. The observer groups columns where the mask agrees for every completion of the unread $B$ bits. It then uses some of those columns to shorten the outer list before choosing the last reads. For quadratic $P$ this already costs $\Omega_\varepsilon(\sqrt{\log k})$ bits.
+
+Both encoders are balanced, extend to permutations and give a separate guarantee for every candidate. When few positions of $A$ have been read, the proof first estimates the expected maximum deficit over continuations. A single concentration bound then handles the prefix. This permits observers to switch between the two words at any time.
+
+**Setup.** Evaluation and inversion with the remaining bits take deterministic polynomial time given $O_\varepsilon(n\log^4 n)$ public bits. Most such words work simultaneously by initial segments across the stated $k,h$. The construction does not choose a working word in uniform polynomial time. The zero-advice optimum at the unrestricted midpoint remains open, as does the constant-width transition in this comparison.
+
+**Corollary AN, [p. 13](threshold.pdf#page=13).** In the hidden additive branch model of AK, advantage at most $\varepsilon<1/2$ requires $\ell+r_0+3\lceil\log H\rceil\ge2g-O_\varepsilon(1)$, with $H$ branches and excess length at most $r_0$. At the target loss with bounded overhead, at least $\Omega_\varepsilon((\log k)^{1/3})$ branches are necessary.
 
 ## First and second reads of a pair
 
@@ -369,7 +389,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-one scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -394,6 +414,7 @@ python3 -B check_lists.py | diff -u lists-results.txt -
 python3 -B check_swaps.py | diff -u swaps-results.txt -
 python3 -B check_layouts.py | diff -u layouts-results.txt -
 python3 -B check_pairs.py | diff -u pairs-results.txt -
+python3 -B check_threshold.py | diff -u threshold-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -416,10 +437,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error swaps.tex
   pdflatex -interaction=nonstopmode -halt-on-error layouts.tex
   pdflatex -interaction=nonstopmode -halt-on-error pairs.tex
+  pdflatex -interaction=nonstopmode -halt-on-error threshold.tex
 done
 ~~~
 
-All twenty notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-one notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -456,6 +478,8 @@ The [swap checks](check_swaps.py) reproduce the [recorded output](swaps-results.
 The [layout checks](check_layouts.py) reproduce the [recorded output](layouts-results.txt). They cover 4,096 cubics, 36,864 column pairs, 8,000 overlap bounds, 512,000 change counts, 356 conditional laws, 21,628 marginal comparisons and 93,380 entropy inequalities.
 
 The [pair checks](check_pairs.py) reproduce the [recorded output](pairs-results.txt). They compare 36,864 interleaved paths and 36 exact variation bounds, enumerate maximal branching for $N=12,16$, check 3,145,728 matching paths across all 65,535 nonempty four-bit fibres and test 756 conditional laws for nonlinear branch selection. They also check 672 partitions by polynomial coefficients, 8,960 conditional lists and 64 parity systems on 29,056 real sums and 1,624 ideal assignments.
+
+The [threshold checks](check_threshold.py) reproduce the [recorded output](threshold-results.txt). They test 65,536 final choices, compute exact adaptive optima on 96 fibres, and compare 4,096 maximum continuation deficits under 57,344 changes of one shift. They also cover 8,192 truncations, 41,088 coset laws and 16,248 joint parities.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
