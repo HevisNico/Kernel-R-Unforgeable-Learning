@@ -49,6 +49,18 @@ In the last two rows the bound on total size is replaced by a polynomial group c
 
 [Pages 5–7](flats.pdf#page=5) show why the argument stops at the vote. For every fixed radius, we construct linear maps satisfying the extraction parameters of the preprint and one shared test with a constant number of affine terms. The majority gives the rare answer on the entire ball despite at least 99% agreement at every input. This construction changes the maps and the test. The Walsh estimator with the specific extractor of the reduction remains to be studied.
 
+## Sampling sparse polynomial supports over finite fields
+
+[Research note, 8 pages](moments.pdf) · [LaTeX source](moments.tex) · [Finite checks](check_moments.py)
+
+[Theorem 1](moments.pdf#page=1) gives a single explicit list over $\mathbb F_q^n$ for every degree $d$. For fixed $c>1$, if a polynomial of degree at most $d$ vanishes on a fraction at most $c q^{-d}\le 1/2$, at least a quarter of the list gives a nonzero value. Indexing the list takes $O_c(\log(n+1))$ bits, uniformly in the field size. This addresses [Open Problem 6 in Tell's 2021 survey](https://eccc.weizmann.ac.il/report/2021/120/download/#page=52). [Page 8](moments.pdf#page=8) discusses bounded degrees and the zero function. The proof awaits independent review.
+
+[Pages 2–4](moments.pdf#page=2) use moments on a random affine parametrization. Two matrix ranks reveal whether the origin contributes, even when the field sum cancels. For bounded fields the argument uses a shorter parametrization and Viola's small-bias construction.
+
+[Pages 5–6](moments.pdf#page=5) extend the three-label selector to a binary projection that is a polynomial of degree at most $n-\lfloor\sqrt n\rfloor+O(1)$ plus a polynomial number of affine indicators. The polynomial may be dense. One explicit example requires exponentially many terms if represented solely as a parity of affine indicators.
+
+[Page 7](moments.pdf#page=7) shows that the first Walsh comparison already encodes arbitrary three-label circuits, even when fixing the tail leaves a linear function of just three bits. Applying the selector would require control of the output after amplification. This step remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -105,6 +117,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the finite-field note, check the change of rank at the origin on page 2 and the order of the pointwise and distributional estimates on page 3.
 - In the affine subspace note, check the strict distance bound on page 2 and the independent prefix and suffix seeds on pages 5–6.
 - In the preprint, check the uniformity in the nonzero trace multiplier on page 7 and the two different losses in Fourier inversion on page 13.
 - Can a prior result yield the same guarantees under the precise quantifiers in [the comparison](prior-work.md)?
@@ -117,7 +130,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Reproduction
 
-Run from this directory. All five manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. All six manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
 pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
@@ -129,6 +142,9 @@ python3 check_voters.py | diff -u voter-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode moments.tex
+pdflatex -halt-on-error -interaction=nonstopmode moments.tex
+python3 check_moments.py | diff -u moment-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
@@ -144,6 +160,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Cubic projections](check_projections.py) | All nonzero trace multipliers in five fields, joint and conditional distances, inversion and high moments | [projections-results.txt](projections-results.txt) |
 | [Voters](check_voters.py) | Restricted tables, shared test points, pairwise trials, mixed-group rank, witness counts, representative selection and Walsh energies | [voter-results.txt](voter-results.txt) |
 | [Affine subspaces](check_flats.py) | Low-degree closure, affine pairs, three labels, common query points, both lower bounds, hash collisions and prefix rank | [flat-results.txt](flat-results.txt) |
+| [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
