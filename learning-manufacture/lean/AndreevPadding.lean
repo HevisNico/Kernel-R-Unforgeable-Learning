@@ -102,12 +102,11 @@ theorem recover_reserved (bound : QuadraticBound K) (hq : Odd q) (hz : IsPrimiti
     exact ⟨⟨a.eval x, by rw [ha, eval_pow]⟩, ⟨b.eval x, by rw [← eval_add, hb, eval_pow]⟩⟩
   exact h x hx
 
-theorem pad_dimension {k : ℕ} (bound : QuadraticBound K) (hq : Odd q)
-    (div : q ∣ Fintype.card K - 1) (size : (3 * (136 * (t * q))) ^ 2 < Fintype.card K)
-    (hd : P.natDegree < t) (layout : Layout P A S) (limit : S.card + 1 ≤ t)
-    (lo : t ≤ k) (hi : k + (Fintype.card K - 1) / q ≤ Fintype.card K) :
-    ∃ Y : Rows K, Nonempty (Witness t A ≃ Witness k Y) := by
-  obtain ⟨z, hz⟩ := primitive div
+/-- The padding set is independent of the contents of the special rows. -/
+theorem padding_set {k : ℕ} (hq : Odd q) (hz : IsPrimitiveRoot ζ q)
+    (limit : S.card + 1 ≤ t) (lo : t ≤ k)
+    (hi : k + (Fintype.card K - 1) / q ≤ Fintype.card K) :
+    ∃ Z : Finset K, t + Z.card = k ∧ ∀ x ∈ Z, x ∉ S ∪ powers K q := by
   have pos : 0 < q := by have := Nat.odd_iff.mp hq; omega
   have count := powers_bound pos hz
   have room : k - t ≤ (univ \ (S ∪ powers K q)).card := by
@@ -116,9 +115,18 @@ theorem pad_dimension {k : ℕ} (bound : QuadraticBound K) (hq : Odd q)
     omega
   obtain ⟨Z, sub, hz'⟩ := le_card_iff_exists_subset_card.mp room
   have reserve : ∀ x ∈ Z, x ∉ S ∪ powers K q := fun _ hx => (mem_sdiff.mp (sub hx)).2
+  exact ⟨Z, by omega, reserve⟩
+
+theorem pad_dimension {k : ℕ} (bound : QuadraticBound K) (hq : Odd q)
+    (div : q ∣ Fintype.card K - 1) (size : (3 * (136 * (t * q))) ^ 2 < Fintype.card K)
+    (hd : P.natDegree < t) (layout : Layout P A S) (limit : S.card + 1 ≤ t)
+    (lo : t ≤ k) (hi : k + (Fintype.card K - 1) / q ≤ Fintype.card K) :
+    ∃ Y : Rows K, Nonempty (Witness t A ≃ Witness k Y) := by
+  obtain ⟨z, hz⟩ := primitive div
+  obtain ⟨Z, hz', reserve⟩ := padding_set hq hz limit lo hi
   have e := padding_equiv (show 0 < t by omega)
     (recover_reserved bound hq hz size hd layout reserve)
-  rw [show t + Z.card = k by omega] at e
+  rw [hz'] at e
   exact ⟨_, e⟩
 
 omit [Field K] in

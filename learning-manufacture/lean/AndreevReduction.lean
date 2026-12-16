@@ -110,13 +110,14 @@ def TripleReduction : Prop :=
     Parameters (v + 1) F.length D t p →
       ∃ Y : Rows (ZMod p), Uniform p Y ∧ Nonempty (Solutions F ≃ Witness t Y)
 
-theorem choose_parameters (primes : PrimeSupply) (circuit : Circuit n v) :
-    ∃ D t p : ℕ, p.Prime ∧ Parameters (v + 1) circuit.formula.length D t p ∧
-      t ≤ 127 * (v + 1) ^ 2 ∧
-        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) := by
-  obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length circuit.formula.length
-  have he := circuit.length
-  have hd' : d ≤ 9 * (v + 1) := by omega
+/-- A common choice for arbitrary clause lists, including input pins.
+The extra lower bound b on the orbit length is used for fixed rates. -/
+theorem parameters_for (primes : PrimeSupply) (he : m ≤ 3*v + 1) (b : ℕ) :
+    ∃ D p : ℕ, p.Prime ∧ b ≤ D ∧ D ≤ 9 * (v + b + 1) ∧
+      Parameters (v+1) m D (dim (v+1) D) p ∧
+      (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) := by
+  obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length (max m b)
+  have hd' : d ≤ 9 * (v + b + 1) := by omega
   have hr := room (v := v + 1) (by omega) hd
   have hM : 1 < modulus (v + 1) d := by
     have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
@@ -125,20 +126,33 @@ theorem choose_parameters (primes : PrimeSupply) (circuit : Circuit n v) :
   have hbig : modulus (v + 1) d < q := by
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
     omega
-  refine ⟨d, dim (v + 1) d, q, hq,
-    ⟨by omega, hpow, hd, hm, dvd_trans (modulus_dvd _ _) hdiv, hbig,
-      le_rfl, hr.trans hbig⟩, ?_, ?_⟩
-  · unfold dim
-    nlinarith [Nat.mul_le_mul_left (v + 1) hd']
-  · intro c L estimate
-    apply (least c L estimate).trans
-    apply Nat.mul_le_mul_left
-    apply Nat.pow_le_pow_left
-    apply Nat.pow_le_pow_left
-    calc
-      _ ≤ 6528 * (v + 1) * (9 * (v + 1)) ^ 2 :=
-        Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hd' _)
-      _ = _ := by ring
+  refine ⟨d, q, hq, by omega, hd', ⟨by omega, hpow, hd, by omega, dvd_trans (modulus_dvd _ _) hdiv,
+    hbig, le_rfl, hr.trans hbig⟩, ?_⟩
+  intro c L estimate
+  apply (least c L estimate).trans
+  apply Nat.mul_le_mul_left
+  apply Nat.pow_le_pow_left
+  apply Nat.pow_le_pow_left
+  calc
+    _ ≤ 6528 * (v + b + 1) * (9 * (v + b + 1)) ^ 2 :=
+      Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) (Nat.pow_le_pow_left hd' _)
+    _ = _ := by ring
+
+theorem equal_parameters (primes : PrimeSupply) (he : m ≤ 3*v + 1) :
+    ∃ D t p : ℕ, p.Prime ∧ Parameters (v + 1) m D t p ∧
+      t ≤ 127 * (v + 1) ^ 2 ∧
+      (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) := by
+  obtain ⟨d, p, hp, _, hd, params, size⟩ := parameters_for primes he 0
+  simp only [Nat.add_zero] at hd size
+  refine ⟨d, dim (v+1) d, p, hp, params, ?_, size⟩
+  unfold dim
+  nlinarith [Nat.mul_le_mul_left (v + 1) hd]
+
+theorem choose_parameters (primes : PrimeSupply) (circuit : Circuit n v) :
+    ∃ D t p : ℕ, p.Prime ∧ Parameters (v + 1) circuit.formula.length D t p ∧
+      t ≤ 127 * (v + 1) ^ 2 ∧
+      (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) := by
+  exact equal_parameters primes (by have := circuit.length; omega)
 
 /-- The decision, counting and size conclusions of Theorem 1 from the
 two stated inputs. The count is of polynomials, with no factor of two. -/

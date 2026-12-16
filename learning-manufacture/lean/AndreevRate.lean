@@ -43,28 +43,9 @@ theorem rate_parameters (primes : PrimeSupply) (circuit : Circuit n v) (b : ℕ)
     ∃ D p : ℕ, p.Prime ∧ b ≤ D ∧
       Parameters (v+1) circuit.formula.length D (dim (v+1) D) p ∧
       (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) := by
-  obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length (max circuit.formula.length b)
-  have he := circuit.length
-  have hd' : d ≤ 9 * (v + b + 1) := by omega
-  have hr := room (v := v + 1) (by omega) hd
-  have hM : 1 < modulus (v + 1) d := by
-    have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
-    exact lt_of_le_of_lt (by nlinarith) hr
-  obtain ⟨q, hq, hdiv, least⟩ := primes.least _ hM
-  have hbig : modulus (v + 1) d < q := by
-    have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
-    omega
-  refine ⟨d, q, hq, by omega, ⟨by omega, hpow, hd, by omega, dvd_trans (modulus_dvd _ _) hdiv,
-    hbig, le_rfl, hr.trans hbig⟩, ?_⟩
-  intro c L estimate
-  apply (least c L estimate).trans
-  apply Nat.mul_le_mul_left
-  apply Nat.pow_le_pow_left
-  apply Nat.pow_le_pow_left
-  calc
-    _ ≤ 6528 * (v + b + 1) * (9 * (v + b + 1)) ^ 2 :=
-      Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) (Nat.pow_le_pow_left hd' _)
-    _ = _ := by ring
+  obtain ⟨d, p, hp, hd, _, params, size⟩ := parameters_for (v := v)
+    (m := circuit.formula.length) primes (by have := circuit.length; omega) b
+  exact ⟨d, p, hp, hd, params, size⟩
 
 /-- Finite witness and matrix-size statements for every positive proper
 rational rate, with the same external inputs as in the equal-list case. -/

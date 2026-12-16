@@ -99,19 +99,14 @@ theorem balance (ht : 1 ≤ t) (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hs
   · have := card_union_le S (bad P \ J)
     omega
 
-/-- Enlarging the rows preserves membership for every polynomial in range. -/
-theorem equalize (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) (bound : QuadraticBound K)
+/-- The same exceptional sets work for every filling between the
+given rows and the allowed pools. -/
+theorem meets_of_pool {L R : Finset K} {Y : Rows K} (bound : QuadraticBound K)
     (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
-    (hp : ¬ScalarSquare P) (hs : S.card ≤ t) (layout : Layout P A S) :
-    ∃ Y : Rows K, (∀ x, (Y x).card = quota K) ∧ (∀ x, A x ⊆ Y x) ∧
-      ∀ f : K[X], f.natDegree < t → (Meets Y f ↔ Meets A f) := by
-  obtain ⟨L, R, sl, sr, cover, hl, hr⟩ := balance (by omega) size hs (few_bad bound size hd hp)
-  have hlarge : 5 ≤ Fintype.card K := by have := degree_slack size; omega
-  have extend (x : K) : ∃ U, A x ⊆ U ∧ U ⊆ allowed P A L R x ∧ U.card = quota K := by
-    obtain ⟨sub, lo, hi⟩ := available h₂ hm hlarge layout sl sr cover x
-    exact exists_subsuperset_card_eq sub lo hi
-  choose Y sub pool count using extend
-  refine ⟨Y, count, sub, fun f hf => ⟨fun hy => ?_, fun ha x => sub x (ha x)⟩⟩
+    (hl : 3 * L.card < Fintype.card K) (hr : 3 * R.card < Fintype.card K)
+    (sub : ∀ x, A x ⊆ Y x) (pool : ∀ x, Y x ⊆ allowed P A L R x)
+    (f : K[X]) (hf : f.natDegree < t) : Meets Y f ↔ Meets A f := by
+  refine ⟨fun hy => ?_, fun ha x => sub x (ha x)⟩
   have pass (x : K) := (mem_filter.mp (pool x (hy x))).2
   have left : bad f ⊆ L := by
     intro x hx
@@ -130,5 +125,19 @@ theorem equalize (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) (bound : QuadraticBou
   intro x
   apply (pass x).1
   exact ⟨⟨a.eval x, by rw [ha, eval_pow]⟩, ⟨b.eval x, by rw [← eval_add, hb, eval_pow]⟩⟩
+
+/-- Enlarging the rows preserves membership for every polynomial in range. -/
+theorem equalize (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) (bound : QuadraticBound K)
+    (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
+    (hp : ¬ScalarSquare P) (hs : S.card ≤ t) (layout : Layout P A S) :
+    ∃ Y : Rows K, (∀ x, (Y x).card = quota K) ∧ (∀ x, A x ⊆ Y x) ∧
+      ∀ f : K[X], f.natDegree < t → (Meets Y f ↔ Meets A f) := by
+  obtain ⟨L, R, sl, sr, cover, hl, hr⟩ := balance (by omega) size hs (few_bad bound size hd hp)
+  have hlarge : 5 ≤ Fintype.card K := by have := degree_slack size; omega
+  have extend (x : K) : ∃ U, A x ⊆ U ∧ U ⊆ allowed P A L R x ∧ U.card = quota K := by
+    obtain ⟨sub, lo, hi⟩ := available h₂ hm hlarge layout sl sr cover x
+    exact exists_subsuperset_card_eq sub lo hi
+  choose Y sub pool count using extend
+  exact ⟨Y, count, sub, meets_of_pool bound size hd hl hr sub pool⟩
 
 end Andreev
