@@ -42,11 +42,12 @@ theorem expansion (h : Small) {s : ℝ} (hs : 0 < s) :
     · rw [seriesTerm, LSeries.term_of_ne_zero hn, ofReal_div,
         ofReal_cpow (Nat.cast_nonneg n), ofReal_natCast]
   apply ofReal_injective
-  rw [bridge, ofReal_add, ← LFunctionResidueClassAux_real h.isUnit large,
-    eqOn_LFunctionResidueClassAux h.isUnit (show 1 < ((1+s : ℝ) : ℂ).re from large),
+  conv_rhs => rw [ofReal_add]
+  rw [bridge, ← LFunctionResidueClassAux_real h.isUnit large,
+    eqOn_LFunctionResidueClassAux h.isUnit (show ((1+s : ℝ) : ℂ) ∈ {z : ℂ | 1 < z.re} from large),
     show Nat.totient 12 = 4 by decide]
   push_cast
-  rw [add_sub_cancel_left, one_div, sub_add_cancel]
+  ring
 
 theorem remainder_bound (h : Small) : ∃ C : ℝ, ∀ s : ℝ, 0 < s → s ≤ 1 →
     ∑' n, seriesTerm h s n ≤ C + (1/4) / s := by
