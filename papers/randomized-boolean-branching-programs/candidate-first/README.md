@@ -64,7 +64,25 @@
 
 [The price of reading an input again, 13 pages (PDF)](rereads.pdf) · [LaTeX source](rereads.tex) · [Finite checks](check_rereads.py) · [Recorded output](rereads-results.txt)
 
+[How close can a writer get to three reads per output bit? (PDF, 13 pages)](windows.pdf) · [LaTeX source](windows.tex) · [Finite checks](check_windows.py) · [Recorded output](windows-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## How close can a writer get to three reads per output bit?
+
+Fix $0<\theta<1/2$, $\theta n\le k\le(1-\theta)n$, $d=n-k$, and $g=\lceil\log\log k\rceil$. A deterministic writer never sees the candidate and emits bits in order on a write-only output. Count control and memory in $S$, the number of states. Let $T$ count input probes with multiplicity.
+
+**Theorem BV, [pp. 1–11](windows.pdf).** For fixed $0<\varepsilon<1$ and any reciprocal power of two $0<\rho<\theta/4$ there is a balanced writer with loss $g+C_{\theta,\varepsilon}$, advantage at most $\varepsilon$ for each candidate and
+
+$$
+ T(x)\le n+d+3\rho n+1,\qquad \log S=O_\theta((\log n)/\rho).
+$$
+
+The first $d+\lceil\rho n\rceil$ input bits select a group and the entire remaining probe schedule. A sliding window and a few distant reads suffice. No position is read more than three times. The schedule can be constructed in uniform deterministic polynomial time without advice. Only the affine combinations of the probed bits use a public word. One word of $O_{\theta,\varepsilon,\rho}(n)$ bits works simultaneously throughout this interval of $k$ with probability $1-2^{-\Omega(n)}$. Given it, the writer can be constructed in polynomial time and its output extended to a permutation with efficient inverse.
+
+**Theorem BW, [pp. 12–13](windows.pdf#page=12).** For loss $g+O(1)$, advantage at most $\varepsilon<1/2$ and $S\le n^A$, at least $1-2\varepsilon-o(1)$ of uniform inputs take more than $n+d+c_\theta n/(A+10)$ probes. Thus for sufficiently large fixed $A$ the optimal worst-case count with public parameters is $n+d+\Theta_\theta(n/A)$. At $n=2k$ this gives $3k+\Theta(k/A)$. This determines the order of the excess in BR.
+
+The remaining uniform construction problem is to eliminate the public coefficients or find another encoder. The result gives no deterministic polynomial-time choice of a successful word at the midpoint.
 
 ## The price of reading an input again
 
@@ -605,7 +623,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-eight scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-two scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -641,6 +659,7 @@ python3 -B check_periods.py | diff -u periods-results.txt -
 python3 -B check_batches.py | diff -u batches-results.txt -
 python3 -B check_moving.py | diff -u moving-results.txt -
 python3 -B check_rereads.py | diff -u rereads-results.txt -
+python3 -B check_windows.py | diff -u windows-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -674,10 +693,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error batches.tex
   pdflatex -interaction=nonstopmode -halt-on-error moving.tex
   pdflatex -interaction=nonstopmode -halt-on-error rereads.tex
+  pdflatex -interaction=nonstopmode -halt-on-error windows.tex
 done
 ~~~
 
-All thirty-one notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-two notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -736,6 +756,8 @@ The [parity query checks](check_batches.py) reproduce the [recorded output](batc
 The [checks for moving cuts](check_moving.py) reproduce the [recorded output](moving-results.txt). They enumerate 506 hypergeometric laws, 531,441 pairs of partially defined words and 256 disjoint rectangles across 16 fibres. The one-batch example gives an exact gap of $1231/2016$ over 252 read sets. The script also checks the affine hit count on 512 subsets, 2,048 suffix tests with rereads and 59,885 rounded checkpoint inequalities.
 
 The [reread checks](check_rereads.py) reproduce the [recorded output](rereads-results.txt). They enumerate 17,692 output lists, 65,536 samples on overlapping blocks, 59,049 compatibility entries and 4,096 runs of the identity example. They also compare 1,024 polynomial evaluations against direct field arithmetic, check 16 balanced maps and test 10,752 projections of suffix lists.
+
+The [sliding window checks](check_windows.py) reproduce the [recorded output](windows-results.txt). They test 1,001 selector ranks, 2,040 product counts, 65,534 directed cuts and 762 unions of blocks. They compare 4,032 collision sums and 16,384 hit counts with exact calculations, verify 1,024 small permutations including 832 rank repairs and check 753 fixed-size conditioning bounds. A scaled eight-bit example gives all 256 distinct images after completing the output to a permutation. Its exact worst conditional advantage at four reads is $21/32$. It checks the computation at toy sizes where the asymptotic error guarantee does not apply.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
