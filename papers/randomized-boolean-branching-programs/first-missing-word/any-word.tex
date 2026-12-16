@@ -1,0 +1,254 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Finding any missing word of the walk decoder},pdfsubject={Locality, degree, depth and routing short block indices}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 16 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}Range avoidance \quad / \quad The walk decoder}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 10}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\img}{\operatorname{Im}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\K}{\href{\Kref/linear.tex}{Theorem K}}
+\newcommand{\prefixLen}{\mathcal Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\canonical}{y_n^\star}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\old}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f3ce4e4bcd45064ce9cdd3e2d5bf46df6879be03/papers/randomized-boolean-branching-programs/first-missing-word/first-word.tex}
+\newcommand{\FW}{\href{\old}{the first-word note}}
+\newcommand{\un}{\mathrm{unif}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\cert}{s_{\rm c}}
+\newcommand{\obs}{\mathcal C}
+\newcommand{\allp}{S_{\rm all}}
+\newcommand{\szer}{S_0}
+\newcommand{\pt}{P_*}
+\newcommand{\loss}{\ell}
+\newcommand{\pre}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ea6e19a36b865835321af35eb73d0c6390f1af03/papers/randomized-boolean-branching-programs/first-missing-word/prefix.tex}
+\newcommand{\PC}{\href{\pre}{the prefix note}}
+\newcommand{\repoMain}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/cca89efaf1cfa49809cc4bb3aa1cff3aa4c01a12/learning-manufacture/lean}
+\newcommand{\Kp}{\mathrm K'}
+\newcommand{\Ind}{\mathbf 1}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\indlaw}{\mathrm{iid}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\cost}{\mathcal R}
+\newcommand{\cir}{\mathcal D}
+\newcommand{\name}{\mathsf H}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULTS}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont Finding any missing word of the walk decoder\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}Locality, degree and depth for the search in \K\par}
+
+\krsub{Which circuit are we trying to avoid?}
+The exposure application needs one table that passes all tests. We can freeze earlier walks as we go and allow extra outputs in the image of each decoder. The order of missing words plays no role.
+
+\boxnote{\krbold{Proposition, page 2.} In the indexing rule of K with a zero default, one output bit has Boolean locality and degree over \(\F_2\) both \(\Theta_\eps(n)\). Bounded fan-in depth is at least logarithmic. A copied bit alone witnesses the problem. The bound is specific to the representation.}
+
+\krsub{Keep the flags and change the decoder}
+Write \(A\) for the original table length and \(b\) for K's saving in input bits. For each walk take \(a\) free bits as on page 3. Put \(\cost=a/b\).
+
+\boxnote{\krbold{Theorem, pages 3--8.} A deterministic polynomial-time reduction finds a word missing from the original decoder using one adaptive range avoidance query per walk. Each query has \(a-b\) inputs and \(a\) outputs. The output lengths sum to at most \(A/64\).
+
+Each circuit has fewer than \(a/3000\) shared inputs. Outside these, every output depends on a fixed set of at most
+\[
+               O_\eps\big((1+\cost)^{O(1)}\log n\big)
+\]
+inputs, even before assigning the shared ones. On the full range this is \((\log n)^{1+o(1)}\). On the linear range \(k\ge\delta n\) it is \(O_{\eps,\delta}(\log n)\). In the latter range the entire first query admits polynomial-size constant-depth threshold circuits.}
+
+The shared inputs name a test and can have linear length. Page 9 compares this with known avoidance algorithms. The reduction does not give a deterministic polynomial-time selector. We work at fixed error and sufficiently large \(n\), subject to the walk and test assumptions of K.
+
+\ptitle{02 \quad / \quad A REPRESENTATION BOUND}{One copied bit can read a linear input}
+Use the decoder of \href{\Kref/linear.tex\#L220-L251}{K, page 6}, with invalid descriptions returning zero as on \href{\old}{page 2 of the first-word note}. It specifies one test, copies the other walks and indexes the words of the tested walk that cause its flag. Take the stated \(a_0-16v\) index bits for a walk of \(a_0\) bits, setting padding to zero. An index beyond the actual count is invalid. All logs are binary unless indicated.
+
+\krsub{A restriction to a rare, nonempty support}
+Take \(k=\lfloor n/2\rfloor\) and a first partition test. Its budget \(v\ge k\) is linear. Fix a legal test name and set one copied bit of the final walk to one. Fix the rest of the description except the index. The selected output bit now recognizes precisely the valid indices.
+
+The all-zero first walk flags since the partition puts all \(k\) coordinates in one block. The test survives the density cutoff by the fourth moment on \href{\old}{page 6 of the first-word note}. Its fraction of flagging words is at most
+\[
+   (\exp(1)/16)^{\lceil\eta P\rceil}\le 2^{-32v}
+\]
+by \href{\Kref/linear.tex\#L99-L138}{K's walk estimate}, since \(\eta P\ge16v\). Thus among the \(2^{a_0-16v}\) indices the support fraction is positive and at most \(2^{-16v}\).
+
+\krsub{Consequences}
+A nonzero multilinear polynomial of degree \(d\) over \(\F_2\) is nonzero on at least a \(2^{-d}\) fraction of the cube. Fix all variables outside a degree-\(d\) monomial. Its coefficient survives every fixing, leaving at least one nonzero entry per fiber. Restrictions cannot raise degree, and degree is at most the number of essential inputs. Thus both quantities are at least \(16v\) for the copied output and at most \(A-b=O_\eps(n)\). Fan-in two needs depth at least \(\lceil\log(16v)\rceil\).
+
+This gives no bound for all circuits with the same image. We used the zero default and the unused indices. Replacing the default or allowing extra words in the image can remove the rare-support argument.
+
+\ptitle{03 \quad / \quad THE REDUCTION}{Freeze the completed walks}
+Use the full schedule of \href{\Kref/linear.tex\#L59-L219}{K}. Process the rank walks in order and the final hash walk last. The earlier walks are constants in each query. A test name fixes a deadline \(P\), threshold fraction \(\eta\), budget \(v\) and a bad vertex set at each record. It flags at \(\lceil\eta P\rceil\) hits. Here are the inputs from K and \href{\old}{the first-word note, pp. 3--5 and 8}.
+\begin{itemize}
+\setlength{\itemsep}{3pt}\setlength{\topsep}{3pt}
+\item In a walk of \(Q\) records, \(Q\ge P\), \(\eta\le1/32\), \(\eta P\ge16v\), \(v\ge b\). Each density is at most \(\eta/32\) for every past, using the cutoff. Vertex counts are polynomial.
+\item Fix the starting vertex and all but five four-bit labels per interval to zero. Use the same five free locations throughout. There are \(a=20(Q-1)\) free bits. As there were at least 320 labels per interval, the total is at most \(A/64\).
+\item For each test the number of flagging free words is bounded by
+\[
+                       2^{a-33v/8+O_\eps(\log n)} .               \tag{1}
+\]
+This is the five-label row, including the cost of the fixed vertex. Given \(k\), a test name needs at most \(H_k=3v+O_\eps(\log n)\) bits. The extra choice of \(k\) uses \(O(\log n)\) bits.
+\end{itemize}
+
+\krsub{A sufficient image condition}
+For this past, construct \(\cir:\bits^{a-b}\to\bits^a\) whose image contains all flagging free words. Choose \emph{any} missing word and insert the zeros. All tests on this walk pass. No later decision changes that. By induction the resulting table has no flag and lies outside K's original image, whose default table already flags.
+
+The number of calls is at most \(1+L\), with \(L=\max_k l_k=\Theta_\eps(1+\log\log\log n)\). Since \(A=O_\eps(n)\) and \(b=\Theta_\eps(n/L^4)\), every \(\cost=a/b\) is \(O_\eps(L^4)\). Restricting to \(k\ge\delta n\) and using the corresponding saving gives bounded \(\cost\). Only the full construction guarantees a word missing from the full K.
+
+\ptitle{04 \quad / \quad LOCAL COUNTS}{Cut the computation into blocks}
+For a fixed test and past, reading the free word in order is a deterministic layered branching program of polynomial width. The state records the current vertex and the number of hits capped at the threshold. Include a partial four-bit label and absorb fixed moves into the transitions. The layer determines the record number. Count the initial hit at the start. Only records through the deadline contribute. Future suffix bits can still be read.
+
+\krsub{How to separate pieces of one word}
+Choose \(m\) nearly equal consecutive blocks of at most \(q=\lceil a/m\rceil\) bits each. For one flagging word, record both boundary states of every block. Let \(N_j\) be the number of bit strings taking block \(j\) between its two states. Count by the usual dynamic program. Given an index of \(\ell_j=\lceil\log N_j\rceil\) bits, decode by comparing to zero-child counts inside this block alone. One possibility needs no bits.
+
+Any choices among the specified paths concatenate to a flagging word because the recorded boundaries came from one accepting computation. The blocks occupy different bit positions. Thus (1) gives
+\[
+  \prod_j N_j\le 2^{a-33v/8+O_\eps(\log n)},\qquad
+  \sum_j\ell_j\le a-33v/8+O_\eps(\log n)+m,\qquad
+  0\le \ell_j\le q.                                              \tag{2}
+\]
+This product bound uses the specified boundaries only. No independence of different bad sets is required.
+
+\krsub{Why direct packing misses the locality goal}
+Putting the indices end to end would leave the offset of a block dependent on the other lengths. Even a supplied offset into a long array may make a single output depend on every location. We instead fix a small set of possible input locations for each block, independently of the test name. Their capacities can be assigned after the lengths are known.
+
+\boxnote{The allocation only has to exist for every flagging word. The decoder will read short local instructions that describe it. It need not verify their consistency across blocks. This use of extra image points is legitimate for finding any missing word.}
+
+\ptitle{05 \quad / \quad INPUT ACCOUNTING}{Make room for the name and instructions}
+Choose \(m\) as the largest power of four at most \(b/(C\lceil\log n\rceil)\), for a sufficiently large fixed \(C\). In particular
+\[
+       q=O_\eps(\cost\log n),\qquad m=\Theta_\eps(b/\log n).
+\]
+Use \(g=O_\eps(\log n)\) bits for the length choice and \(w\) instruction bits per block. Divide the remaining input into \(m\) equal bins of size
+\[
+          s=\left\lfloor(a-b-g)/m\right\rfloor-w .
+\]
+Ignore the final residue. Reserve the first \(h_k=\lceil H_k/m\rceil\) bits in each bin for a stripe of the test name. For this length each bin supplies \(r=s-h_k\) data bits.
+
+\krsub{Overheads}
+Page 6 uses a fixed bipartite graph of degree \(D_g=(1+\cost)^{O(1)}\) between blocks and bins. Each block specifies two states and an offset and length in each neighboring bin. Thus
+\[
+      w=O_\eps(\log n)+O(D_g\log(q+1)).
+\]
+The second term is \(o(\log n)\) at every fixed \(C\), since \(\cost=O_\eps(L^4)\). The coefficient for the two states is independent of \(C\). Hence choose \(C\) first so that, eventually, all rounding, instruction and header overheads together cost at most \(b/32\) for the two bounds below.
+\[
+       mr\ge a-b-3v-b/32,\qquad
+       \sum_j\ell_j\le a-33v/8+b/32.                            \tag{3}
+\]
+Here the first loses fewer than \(2m\) bits to the two floors or ceilings in addition to the cost of the named fields. The second follows from (2).
+
+\krsub{Uniform slack}
+Since \(v\ge b\), the difference in (3) is at least \(b/16\). Also \(320v\le\eta(a+20)\) by page 3, so \(mr>a/2\) by a fixed margin and \(q/r\le2\) eventually. With \(\sigma=b/(32a)\),
+\[
+                \ell_j\le 2r,\qquad \sum_j\ell_j\le(1-\sigma)mr.
+\]
+
+\ptitle{06 \quad / \quad FIXED NEIGHBORHOODS}{Route variable numbers of bits}
+Use the lazy Margulis graph on \(m\) vertices from \href{\old}{page 4 of the first-word note}. Its side is a power of two. Take the bipartite graph between two copies consisting of all labelled walks of \(t\) moves, where \(t\) is the smallest positive integer with
+\[
+    \rho^{2t}\le\sigma/2,\qquad \rho=471/500 .
+\]
+Keep parallel edges. Its degree \(D_g=16^t\) has the bound in page 5. All edges can be generated in deterministic polynomial time. This graph is used for wiring and is independent of the graph trajectory being decoded.
+
+\krsub{A neighborhood bound}
+For a set of blocks of relative size \(x>0\), let \(y\) be the relative size of its neighborhood. The normalized transition applied to the indicator has mean \(x\), support within this neighborhood and squared norm at most \(x^2+\rho^{2t}x(1-x)\). By Cauchy--Schwarz,
+\[
+   y\ge\frac{x}{x+\rho^{2t}(1-x)}
+       \ge\min(2x,1-\sigma).                                    \tag{4}
+\]
+Indeed up to \(x=(1-\sigma)/2\) the denominator is at most \(1/2\). Thereafter the fraction is increasing.
+
+\krsub{A matching for every demand profile}
+The blocks in the set need at most \(\min(2x,1-\sigma)mr\) bits by page 5. Their neighbors have \(ymr\) slots. Make one left copy per requested bit and one right copy per available slot, joining copies on every edge. The inequality for full sets of blocks implies Hall's condition for any subset of left copies by taking all the blocks it touches. A matching serves every bit.
+
+Group the assigned slots in each bin by receiving block, making each group contiguous. This can be done by permuting the slots within that bin. Store the offset and length of each group at the receiving block, using one edge for each distinct neighbor and zero lengths on duplicates. Write each local index in neighbor order. No routing switch or global matching computation needs to be evaluated on the circuit inputs.
+
+\ptitle{07 \quad / \quad THE CIRCUIT}{What each bit actually reads}
+Use the length choice to recover the striped test name. Given the earlier walks, compute the bad sets from this name. For each block, use its specified boundary states to count its paths. Concatenate the slices indicated by its own instructions in neighbor order. Interpret these bits as the local index and decode inside the block.
+
+\krsub{Default locally}
+An invalid name can return zero everywhere. An invalid pair of states, empty path set, wrong slice length, bad offset or out-of-range index within a block can return zero in that block. Do not compare adjacent states, check disjointness between requests or require a global hit count. Pages 4--6 encode every flagging word with all instructions valid. The local decoder therefore covers the required set.
+
+\krsub{The shared inputs}
+Put the \(g\) bits and the first \(\max_k h_k\) positions in each bin into the shared set. It includes every name position, even when some shorter names leave a part available for indices. With \(v_{\max}\) the largest budget in this walk, the shared count is at most
+\[
+    3v_{\max}+O_\eps(\log n)+m
+    \ \le\ (3/10240+o(1))a < a/3000
+\]
+by page 5 and \(\eta\le1/32\). Other inputs visible to any output are its own block's \(w\) bits and at most \(D_gs\) bin bits. These wires are fixed in advance. This proves the claimed locality outside the shared set. Each bin can feed at most \(D_g\) blocks outside the shared positions.
+
+\krsub{Degree and the order of quantifiers}
+After any fixing of the shared inputs, each output's \(\F_2\)-degree is at most \(w+D_gs\). The same bound holds on the number of nonshared variables in any monomial before fixing, by the wiring. Total locality and total degree have the larger upper bound obtained by adding the shared count. It would be insufficient to solve avoidance separately for each fixed name. The chosen output must avoid the union over all names.
+
+\ptitle{08 \quad / \quad DEPTH}{Separate the test from the path counts}
+Let \(d_{\rm test}\) denote bounded fan-in depth for validating a name and computing every requested bad-set bit for the frozen history. Use polynomial-size circuits. The reduction can be built in deterministic polynomial time with depth
+\[
+                        d_{\rm test}+O_\eps(q\log n).
+\]
+Inside a block, reverse dynamic programming on the layers computes suffix counts in \(O(q)\) rounds. At each state add two integers of at most \(q+1\) bits. Forward decoding takes \(O(q)\) more rounds. Table selection by a state, integer operations, and assembly of the local slices all fit depth \(O(\log n)\) per round by parallel comparisons, binary addition and multiplexing. In particular the wiring overhead in depth is polylogarithmic. K supplies polynomial time for the test. This alone gives no polylogarithmic depth bound for the later tests.
+
+\krsub{The first walk}
+Here the name only needs the length and free set. The test ignores the target header and survives the cutoff. The following encoding keeps \(H_k\le3v+O(\log n)\). For the sorted zero-based coordinates, store the low \(u=\lfloor\log(n/k)\rfloor\) bits of each. Encode the multiplicities of the high parts by runs of ones terminated by zeros. There are at most \(2k\) high parts. This uses at most \(k(u+3)\) bits. Prefix counts select the high part of each entry. Check the encoding, strict order and range. For each vertex, hardwire the labels on the coordinates and use threshold gates to count the free coordinates in each block. This has polynomial size and constant threshold depth by parallel tests for all possible counts and positions. The dependency on \(k\) can be selected in parallel.
+
+\krsub{Constant threshold depth for the linear range}
+For bounded \(\cost\) enumerate all \(2^q=\poly(n)\) local bit strings and all starting states. Their trajectories before counting hits are fixed. Threshold gates compute capped end counts for each path from its bad-set bits. For each possible endpoint and index, count earlier local strings reaching that endpoint and select by equality. Local instructions and neighboring data use only \(O(\log n)\) bits, so slices can be assembled by truth tables. Thus the first query here is in polynomial-time constructible \(\mathrm{TC}^0\), also giving an \(O(\log n)\) fan-in two upper bound by carry-save addition followed by a final comparison. For the full first walk the general bound gives depth \((\log n)^{2+o(1)}\).
+
+\ptitle{09 \quad / \quad EXISTING ALGORITHMS}{Which hypotheses do we meet?}
+Let \(N=a-b\) be the query input length and \(M=a\) the output length. Always \(M/N=O(1)\). A bounded fan-in constant-depth circuit has constant locality. A constant-depth threshold circuit need not have this property. The distinction matters even for the first query on the linear range.
+
+\krsub{Three concrete comparisons}
+\begin{itemize}
+\setlength{\itemsep}{6pt}\setlength{\topsep}{3pt}
+\item \href{https://eccc.weizmann.ac.il/report/2022/102/}{Range avoidance for low-depth circuits and connections to pseudorandomness} gives a polynomial-time algorithm when each output depends on at most two inputs. The bound on page 7 does not imply this, even upon fixing the name.
+\item \href{https://doi.org/10.4230/LIPIcs.ITCS.2026.79}{Huang, Li and Zhong} give, among other results, an algorithm in the regime of constant locality \(t\ge3\) and sufficiently large stretch of order \(N^{t-1}/(\log N)^{t-2}\). Even a three-input version of this sufficient bound would require superlinear output length here.
+\item \href{https://eccc.weizmann.ac.il/report/2025/030/}{Korten, Pitassi and Impagliazzo} give a polynomial-time regime for even constant locality \(t\) at sufficiently large stretch above the \(N^{t/2}\) scale. For \(t\ge4\) this also exceeds our output length. These are sufficient conditions, not impossibility results.
+\end{itemize}
+
+\krsub{The remaining problem}
+The input to the next search consists of a frozen history, one test described by shared bits, and many small decoders attached to a fixed sparse graph. For example, on the linear range each fixed name gives blocks with polynomial-size tables. The name ranges over exponentially many possibilities. All blocks must use the \emph{same} name. Giving independent names to the blocks loses the counting argument behind (1).
+
+The general reduction in \href{https://arxiv.org/abs/2106.00875}{Korten's The Hardest Explicit Construction} concerns arbitrary circuits. Our reduction gives a more specific target. It does not show hardness for K. A useful next algorithm would exploit how one free set generates all the first-walk tests, or how the later rank tests reuse one header.
+
+\ptitle{10 \quad / \quad CHECKS AND SCOPE}{How to review the reduction}
+\raggedright
+\krsub{Two separate claims}
+The lower bound on page 2 uses the original full-index convention, with a single default for invalid indices. The positive reduction uses the five-label restriction, one circuit per walk and a separate default for each block. Every answer lifts through the adaptive construction. No algorithm is assumed for recognizing whether a proposed lifted word is a correct answer.
+
+The proof is for fixed error, at sufficiently large lengths. The constants in the choice of graph power and in the block lengths can be very large. The linear-range depth claim uses the saving for that restricted schedule. For the exposure application one may also combine a restricted schedule with Theorem M under the additional hypotheses on \href{\old}{page 13 of the first-word note}. That is a different target from escaping the full image of K.
+
+\krsub{Reproduction}
+Run \texttt{python3 -B check\_locality.py} in this directory with assertions enabled and compare with \texttt{locality-results.txt}. The script checks the support argument by Boolean transforms, the free-set encoding, the matching for all short demand profiles, and encoding and decoding on small layered graphs. It also checks the expansion estimate on a small powered Margulis graph.
+
+The tests cover all 65,535 nonzero functions on four bits, all 150 allowed demand profiles of the toy graph and 640 flagging test-word pairs. The examples isolate the individual steps. They do not measure performance at K's asymptotic constants. The arguments in this note are paper proofs. The Lean estimates used in the five-label bound are identified on \href{\old}{page 14 of the first-word note}. The new routing and degree claims have no Lean formalization here.
+
+\krsub{Sources}
+Read \href{\Kref/linear.tex}{Theorem K} for the unranking convention, test budgets and image guarantee, and \href{\old}{the first-word note} for the five-label row and fixed-vertex cost. Page 9 links the algorithmic comparisons. For a review of the circuit construction, check the \(v/8\) spare bits in (3), the neighborhood estimate in (4), and the places where extra outputs are allowed.
+\end{document}

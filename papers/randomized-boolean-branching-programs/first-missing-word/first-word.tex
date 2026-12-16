@@ -14,7 +14,7 @@
 \hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={The first missing word of the walk decoder},pdfsubject={Prefix extension, shorter circuits and lexicographic search in Theorem K}}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
-\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 15 December 2026}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 16 December 2026}
 \fancyfoot[L]{\sffamily\footnotesize\color{gray}Theorem K \quad / \quad First missing words}
 \fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 14}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
@@ -69,7 +69,7 @@ where \(a_1\) is the initial vertex length. In particular
 \krbold{Theorem 3.} For the task of finding \emph{any} missing word, a second reduction needs at most \(A/64\) output bits. Both reductions retain the original difference between output and input lengths.
 
 \krsub{Scope}
-These results concern the test schedule in PR~100, subject to its stated hypotheses. They leave deterministic polynomial-time selection open. Pages 11--12 discuss \(P\) versus \(NP\) and the decoder's unused codes. Page 13 assumes Theorem M as well. A different search can then meet the exposure goal entirely inside \(\img G_n\).
+These results concern the test schedule in PR~100, subject to its stated hypotheses. They leave deterministic polynomial-time selection open. Pages 11--12 separate the task of finding any word from the choice of a particular minimum. Page 13 assumes Theorem M as well. A different search can then meet the exposure goal entirely inside \(\img G_n\).
 
 \ptitle{02 \quad / \quad THE CIRCUIT}{Fix the image and the word order}
 Let a table be the concatenation of the rank walks in step order, followed by the final hash walk. Each walk starts with its vertex, then its four-bit labels in chronological order. Within a label use the low bit first as in \href{\Kref/check_linear.py}{the finite decoder}. Take the origin as the all-zero vertex. Use the label permutations of \href{\Kref/check_walk.py}{the walk code}. In particular, label zero fixes the origin. Compare the resulting bit strings from left to right with \(0<1\).
@@ -257,23 +257,22 @@ Throughout the shift \(j\le\mu+8\sqrt k\) and, for large \(n\),
 \]
 Indeed the denominator is at least \(kn/(4B)\) and exceeds the numerator by at most \(12n\sqrt k\), by expansion. All shifted indices lie in the support. Using \(1-x\ge e^{-2x}\) for \(0\le x\le1/2\) gives \(\tau\ge(3/4)e^{-640B}\) eventually. Hence \(s/P_*\) stays strictly below \(\eta_1\) by a positive constant depending on \(\eps\).
 
-\ptitle{11 \quad / \quad THE COMPLEXITY QUESTION}{Where a separation would follow}
-For the fixed, polynomial-time constructible family \(G_n\), consider
+\ptitle{11 \quad / \quad SELECTING ANY WORD}{One search per walk}
+For the exposure guarantee it suffices to find \emph{any} missing word. This permits an adaptive reduction. Each search can use the answers of the earlier ones. It never needs a decision about the extendibility of a partially specified word.
+
+\krsub{Freeze only the completed past}
+Use the five free labels per interval on page 8. At walk \(i\), hardwire the earlier words that have already been chosen. Write \(a_i'\) for the number of free bits of the current walk. The tests now have a fixed bad set at each record. By the page 5 estimate and the header count, the page 9 encoding applied to this walk alone gives
 \[
- E(1^n,p)\ \Longleftrightarrow\
- \exists z\in\bits^{A-|p|}\ \forall x\in\bits^{A-b},\quad G_n(x)\ne pz .
+             D_{i,\mathrm{past}}:\bits^{a_i'-b}\longrightarrow\bits^{a_i'}.
 \]
-Reject overlong prefixes. This predicate belongs to \(\Sigma_2^P\). The unary input matters because the circuit and witnesses have polynomial size in \(n\). It differs from counting completions of one fixed test as on page 9.
+Indeed every nonempty step has a deadline \(P\) with \(a_i'\ge20(P-1)\) and \(\eta P\ge16v\ge16b\). The circuit can default to zero on every invalid description. The image contains every assignment causing a flag on this walk.
 
-\krsub{The conditional construction}
-If \(P=NP\), membership in the image is in \(P\) by guessing \(x\), and so is nonmembership by complement. Guessing \(z\) then puts \(E\) in \(P\). Starting from the empty prefix, append zero when the zero child admits a missing extension and one otherwise. The positive length difference guarantees an initial extension. At most \(A\) calls give the lexicographic minimum.
+\boxnote{\krbold{Induction.} Choose any word outside this image and insert the prescribed bits. No test on this walk flags. Later choices cannot change this fact. Continue through the hash walk. The assembled table has no flag and therefore lies outside the original image by page 2.}
 
-Consequently any proof that \(1^n\mapsto\canonical\) lies outside \(\mathrm{FP}\) would imply \(P\ne NP\). This direction uses only a uniform circuit and its positive length difference. Subject to K's exposure implication, impossibility of \emph{any} uniform polynomial-time construction meeting the target on page 2 would also imply \(P\ne NP\).
+\krsub{What this changes in the circuit}
+Each query needs the data for one walk. It can treat the past as constants. The output lengths sum to at most \(A/64\), and every query retains the saving \(b\). This removes the need to copy earlier and later walks in a single query. It does not remove the test identifier, which can still have linear length. A single query may cover more than the offending words.
 
-\boxnote{\krbold{A single decision language.} Encode \((n,i)\) as the unary length \((n+i)^2+i\), with \(1\le i\le A(n)\). Accept exactly when bit \(i\) of \(\canonical\) is one. The code is injective and polynomially decodable. This tally language lies in \(P^{\Sigma_2^P}\), and it is in \(P\) exactly when the function is in \(\mathrm{FP}\). Any finite initial exceptions can be fixed in advance.}
-
-\krsub{Limits of this argument}
-Difficulty of computing the least word need not imply difficulty of finding some missing word. Even a selector that works at every length could evade this canonical choice. No direction here establishes a separation. The next page shows why a precise decoding convention is essential when using the minimum as a research target.
+The minimum has a different sensitivity to the encoding. On the next page, a small addition to the image changes what its first missing word describes. Any missing word still suffices for the original search. This is why the adaptive reduction can use a covering decoder.
 
 \ptitle{12 \quad / \quad A CONTROL EXPERIMENT}{What can unused descriptions encode?}
 This section changes the decoder. Keep the arities \(A-b,A\), the evaluation of exposure functions and all the original flags. K's original descriptions before padding have length at most \(A-12v\). Reserve a leading zero for them and let the leading-one branch initially return the default table. This represents the image of page 2 exactly.
@@ -313,7 +312,7 @@ Thus \(j\ge39M/40\). The five-label estimate on page 5 applies. Recompile as on 
 For the original tests the stationary prefix has \(1+t\ge T\) records eventually, since \(T=o(n)\) by page 7. It forces the discarded partition flag of page 6 on every lift. This separates the two sets of solutions in the same coordinates.
 
 \krsub{Consequence for the contrapositive}
-The new search still needs a selector. A proof that no uniform construction meets the exposure target would have to rule out this route too. Hardness of computing \(\canonical\) alone would imply \(P\ne NP\) by page 11, but the new reduction never asks for a table outside the old image.
+This search still needs a selector. The disjoint solution sets show why a lower bound for computing the minimum of one particular decoder would say little about the exposure task.
 
 \ptitle{14 \quad / \quad REPRODUCIBILITY}{What to verify}
 \raggedright

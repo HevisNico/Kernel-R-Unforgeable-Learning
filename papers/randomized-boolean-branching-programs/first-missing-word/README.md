@@ -1,14 +1,29 @@
-# The first missing word of the walk decoder
+# Finding any missing word of the walk decoder
 
 **Research notes for review · 15–16 December 2026**
+
+[Start here · Finding any missing word, 10 pages](any-word.pdf) · [LaTeX source](any-word.tex) · [Finite checks](check_locality.py) · [Expected output](locality-results.txt)
+
+The goal in [PR #94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94) is uniform polynomial-time setup at optimal output length. Under [Theorem K of PR #100](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first/linear.tex#L27-L57), any table passing the tests suffices. We study which circuits have to be avoided to find one. The selector for K remains open.
+
+## What makes the search special?
+
+For fixed past walks and one named test, a deterministic branching program of polynomial width reads the current walk once. Its state is a vertex, a capped hit count and any partial label. A small fraction of words flag. This lets us split a computation into blocks and route their variable-length path indices through a sparse graph.
+
+- **K's indexing rule, p. 2.** With invalid indices sent to zero, one copied bit has locality and degree over $\mathbb F_2$ both $\Theta_\varepsilon(n)$. This requires depth $\Omega(\log n)$ at fan-in two. The argument depends on the invalid-index convention.
+- **New covering circuits, pp. 3–7.** Solve one avoidance instance at a time with the earlier answers fixed. Each circuit takes $a-b$ bits to $a$ bits, where $b$ is K's original saving. All output lengths together are at most $A/64$. Every flagging word is covered. Extra outputs are safe because we can use any missing word.
+- **Locality and degree.** Fewer than $a/3000$ shared input positions contain the test name and the choice of length. Outside this set, each output depends on a fixed set of at most $(\log n)^{1+o(1)}$ inputs. This also bounds the degree after any fixing of the shared inputs. The shared set can have linear size.
+- **Depth, p. 8.** If the depth of the test computation is $d_{\rm test}$, the remaining decoding uses depth $O_\varepsilon((a/b)\log^2 n)$ at fan-in two. In the restricted range $k\ge\delta n$ with its own saving, locality outside the shared set is $O_{\varepsilon,\delta}(\log n)$ and the entire first query admits polynomial-size constant-depth threshold circuits. The full range and the later steps have different guarantees.
+
+**The unresolved step is to avoid the union over test names.** Separate answers for each name need not agree. Page 9 compares the actual parameters with algorithms for bounded locality and large stretch. A constant-depth threshold circuit can still depend on many inputs. The first query uses one free set to generate all its tests, which gives a specific target for further work.
+
+## Supporting notes on the same decoder
 
 [First missing words, 14 pages](first-word.pdf) · [LaTeX source](first-word.tex) · [Finite checks](check_first_word.py) · [Expected output](results.txt) · [Lean estimates](../../../learning-manufacture/lean/ExposureWalk.lean)
 
 [Short certificates, 11 pages](prefix.pdf) · [LaTeX source](prefix.tex) · [Finite checks](check_prefix.py) · [Expected output](prefix-results.txt)
 
 [Finding overloaded faces, 19 pages](faces.pdf) · [LaTeX source](faces.tex) · [Finite checks](check_faces.py) · [Expected output](faces-results.txt)
-
-These notes study [Theorem K in PR #100](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first/linear.tex#L27-L57), a proposed reduction for the candidate-first exposure problem in [PR #94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94). The notes pin their sources and can be read independently of either branch.
 
 For a fixed error tolerance, K builds a circuit from $A-b$ bits to $A$ bits. Its image covers all tables failing a test. We fix its image to be exactly that set. Walks are ordered by rank step, then by the final hash. An invalid description returns the all-zero table, which already fails the first test. Page 2 of the first note specifies the bit conventions.
 
@@ -53,7 +68,7 @@ $$
 $$
 
 - **From lists to walks, pp. 4–8.** If the updates cannot produce a certificate, they give distributions over vertices. Replace increasing fractions by the uniform law, then route between chosen targets. This pays for the moves that the certificate ignored.
-- **Complexity, p. 9.** A deterministic algorithm computes the bounds and an extendible initial piece in polynomial space and time $2^{o(n/(\log n)^C)}$ for every fixed $C>0$. An estimate to relative error $O_\varepsilon(\lambda)$ uses $O(\log L)$ queries to a single tally language in NP. Ruling out all polynomial-time estimates at that precision would imply both $\mathrm E\ne\mathrm{NE}$ and $P\ne NP$.
+- **Complexity, p. 9.** A deterministic algorithm computes the bounds and an extendible initial piece in polynomial space and time $2^{o(n/(\log n)^C)}$ for every fixed $C>0$. An estimate to relative error $O_\varepsilon(\lambda)$ uses $O(\log L)$ queries to a single tally language in NP.
 - **Limit, p. 10.** Changing only the bad sets can leave an additive gap of $\Omega(n^{1/3})$ even with unbounded lists. The example uses the same graph, face labels, deadlines and density bound. It gives no such lower bound for K's partition tests.
 
 The logarithmic bound compares the two true stopping points. It gives no logarithmic accuracy guarantee for computing either one. These are asymptotic statements with very large constants. The deterministic algorithm stops before the end of the first walk. The polynomial-time question for the complete word remains open.
@@ -77,8 +92,6 @@ To see why, hold the first walk at the origin for a linear number of records. Th
 
 ## Why the first word depends on the circuit
 
-Under $P=NP$ an extendible prefix can be recognized in polynomial time, so one can compute the first word bit by bit. The converse implication for hardness is precise. A proof that this fixed unary sequence is outside FP would separate P from NP.
-
 The circuit convention matters. Page 12 changes only a reserved input branch of a padded decoder. It retains all original flagged tables and adds at most a $2^{-2b-2}$ fraction of outputs. A designated bit of the modified minimum then answers an arbitrary two-block quantified question for a varying public instance. This gives no hardness claim for the original decoder.
 
 ## Reproduction
@@ -89,6 +102,7 @@ From this directory, use Python 3.10 or later with assertions enabled.
 python3 -B check_first_word.py | diff -u results.txt -
 python3 -B check_prefix.py | diff -u prefix-results.txt -
 python3 -B check_faces.py | diff -u faces-results.txt -
+python3 -B check_locality.py | diff -u locality-results.txt -
 ~~~
 
 The first script uses exact rational inequalities and counts labelled paths on the lazy Margulis graph. It compares all codes and both minima for 64 small pairs of dependent walks, verifies that 945 escapes after dropping one test lie in the original images, checks a finite version of the face average, and tests the reserved branch on all 65,536 relations on two plus two bits. The small examples do not instantiate K at its asymptotic threshold.
@@ -97,7 +111,9 @@ The second script checks the aggregate bound against exhaustive continuations, e
 
 The third script compares 52,488 partial face counts with enumeration. It checks 38,820 leaf laws and lengths, small cubic spectra, rounding, the inner walk, 33,867 alternating matrices, translations, 6,144 extensions of the score on irregular coordinate sets and a common list on 15 seeds. It imports the labelled move from `check_prefix.py`.
 
-For all three PDFs, use XeLaTeX with Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math.
+The locality checker tests 65,535 nonzero Boolean functions of four bits, 65,519 free-set names, the powered graph, 150 short demand profiles, 4,801 index tuples and 640 flagging test-word pairs. It imports the labelled move from `check_prefix.py`. These are finite checks of individual steps. The new circuit results are paper proofs.
+
+For all four PDFs, use XeLaTeX with Noto Serif, Open Sans, DejaVu Sans Mono and Latin Modern Math.
 
 ~~~sh
 xelatex -interaction=nonstopmode -halt-on-error first-word.tex
@@ -106,6 +122,8 @@ xelatex -interaction=nonstopmode -halt-on-error prefix.tex
 xelatex -interaction=nonstopmode -halt-on-error prefix.tex
 xelatex -interaction=nonstopmode -halt-on-error faces.tex
 xelatex -interaction=nonstopmode -halt-on-error faces.tex
+xelatex -interaction=nonstopmode -halt-on-error any-word.tex
+xelatex -interaction=nonstopmode -halt-on-error any-word.tex
 ~~~
 
 From the repository root, use the Lean toolchain pinned in the project.
