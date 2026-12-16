@@ -1,0 +1,148 @@
+module
+
+public import AndreevRank
+public import AndreevCosets
+
+/-! # Choosing the auxiliary binomials of Section 6
+
+Each search imposes two ternary conditions and one binary linear form.
+After full column rank has been attained an arbitrary nonzero form can
+be retained. The candidate count still lets us avoid every previous
+choice. Only estimates on individual nonzero Fourier modes are assumed.
+-/
+
+@[expose] public section
+noncomputable section
+namespace Andreev
+open Finset Submodule Module
+open scoped Classical
+
+variable {K : Type} [Field K] {v D : ℕ}
+
+structure Roots (v D : ℕ) (t : Coord K 3) where
+  a : Var v → K
+  nz : ∀ i, a i ≠ 0
+  distinct : Function.Injective fun i => a i ^ D
+  outside : ∀ i, a i ^ D ≠ 1
+  mass : ∀ i, t.val (1 - (a i)⁻¹ ^ D) ≠ 0
+
+namespace Roots
+variable {t : Coord K 3} (r : Roots v D t) (c : Coord K 2)
+
+abbrev Column (v : ℕ) := Var v → ZMod 2
+abbrev Form (v : ℕ) := Column v →ₗ[ZMod 2] ZMod 2
+
+def column (u : K) : Column v := fun i => c.val (1 - u * r.a i ^ D)
+
+def residual (f : Form v) (u : K) : Search.Modes 1 2 :=
+  (fun _ => f (r.column c u) - 1, Fin.cons (t.val u - 1) (fun _ => t.val (1-u)))
+
+def valid (t : Coord K 3) (u : K) := (∀ y : K, y ^ 3 ≠ u) ∧ t.val (1-u) = 0
+
+def space (S : Finset K) := span (ZMod 2) (r.column c '' (S : Set K))
+
+structure Parameters (r : Roots v D t) (c : Coord K 2) where
+  u : Aux v → K
+  inj : Function.Injective u
+  good : ∀ i, valid t (u i)
+  full : span (ZMod 2) (Set.range (r.column c ∘ u)) = ⊤
+
+variable [Fintype K]
+
+theorem exists_roots (t : Coord K 3) (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
+    (size : modulus (v+1) D < Fintype.card K) : Nonempty (Roots v D t) := by
+  obtain ⟨a, hn, hd, ho, hm⟩ := Cubic.representatives t three div size
+  exact ⟨⟨a, hn, hd, ho, hm⟩⟩
+
+def exclude := insert 0 (insert 1 (univ.image fun i => (r.a i ^ D)⁻¹))
+def domain := (univ : Finset K) \ r.exclude
+
+def Estimate : Prop := ∀ f : Form v, f ≠ 0 →
+  Search.ModeBound r.domain (r.residual c f) (3 * (v+1) * D * ((Fintype.card K).sqrt + 1))
+
+theorem excluded (hd : 3 ≤ D) : Fintype.card K - r.domain.card ≤ 3 * (v+1) * D := by
+  have he : (univ.image fun i => (r.a i ^ D)⁻¹).card ≤ v+1 := card_image_le.trans (by simp [Var])
+  have hs : r.exclude.card ≤ v+1+1+1 :=
+    (card_insert_le _ _).trans (Nat.add_le_add_right ((card_insert_le _ _).trans
+      (Nat.add_le_add_right he 1)) 1)
+  have := Nat.mul_le_mul_left (3 * (v+1)) hd
+  rw [domain, card_sdiff_of_subset (subset_univ _), card_univ]
+  omega
+
+variable (hd : 3 ≤ D) (size : modulus (v+1) D < Fintype.card K) (est : r.Estimate c)
+include hd size est
+
+theorem fresh (S : Finset K) (small : S.card < 2 * (v+1)) (f : Form v) (nf : f ≠ 0) :
+    ∃ u, u ∉ S ∧ valid t u ∧ f (r.column c u) ≠ 0 := by
+  have modes : Search.count 1 2 ≤ 6 * D := by unfold Search.count; omega
+  have hits := Search.candidates (Nat.succ_pos v) hd size modes (r.excluded hd)
+    le_rfl (est f nf)
+  have outside : ¬ Search.hits r.domain (r.residual c f) ⊆ S := by
+    intro sub
+    have high := hits.trans_le (card_le_card sub)
+    exact (not_lt_of_ge ((Nat.le_mul_of_pos_right _ (by omega : 0 < D)).trans high.le)) small
+  obtain ⟨u, hu, new⟩ := not_subset.mp outside
+  obtain ⟨mem, h⟩ := mem_filter.mp hu
+  have hn : u ≠ 0 := fun e => (mem_sdiff.mp mem).2 (e ▸ mem_insert_self _ _)
+  have ht : t.val u - 1 = 0 := by simpa [residual] using congrFun (congrArg Prod.snd h) 0
+  have hf : f (r.column c u) - 1 = 0 := congrFun (congrArg Prod.fst h) 0
+  refine ⟨u, new, ⟨?_, ?_⟩, ?_⟩
+  · intro y e
+    exact one_ne_zero ((sub_eq_zero.mp ht).symm.trans ((t.kernel hn).mpr ⟨y, e.symm⟩))
+  · simpa [residual] using congrFun (congrArg Prod.snd h) (0 : Fin 1).succ
+  · rw [sub_eq_zero.mp hf]
+    exact one_ne_zero
+
+theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
+    ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
+      min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
+  induction k with
+  | zero => exact ⟨∅, card_empty, by simp, by simp⟩
+  | succ k ih =>
+    obtain ⟨S, he, good, rank⟩ := ih (by omega)
+    have step : ∃ f : Form v, f ≠ 0 ∧
+        (r.space c S ≠ ⊤ → r.space c S ≤ LinearMap.ker f) := by
+      by_cases h : r.space c S = ⊤
+      · refine ⟨LinearMap.proj none, ?_, fun h' => (h' h).elim⟩
+        intro hz
+        have h1 := LinearMap.congr_fun hz (fun _ => 1)
+        exact one_ne_zero h1
+      obtain ⟨f, nf, kill⟩ := exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr h)
+      exact ⟨f, nf, fun _ => kill⟩
+    obtain ⟨f, nf, kill⟩ := step
+    obtain ⟨x, nx, gx, fx⟩ := r.fresh c hd size est S (by omega) f nf
+    refine ⟨insert x S, by rw [card_insert_of_notMem nx, he], ?_, ?_⟩
+    · intro u hu
+      rcases mem_insert.mp hu with rfl | old
+      · exact gx
+      exact good u old
+    have eq : r.space c (insert x S) = r.space c S ⊔ (ZMod 2) ∙ r.column c x := by
+      rw [space, space, coe_insert, Set.image_insert_eq, span_insert, sup_comm]
+    rw [eq]
+    by_cases h : r.space c S = ⊤
+    · rw [h, top_sup_eq, finrank_top, finrank_pi]
+      simp [Var]
+    have out : r.column c x ∉ r.space c S := fun hu => fx (LinearMap.mem_ker.mp (kill h hu))
+    rw [Rank.gain out]
+    omega
+
+theorem auxiliary : Nonempty (r.Parameters c) := by
+  obtain ⟨S, he, good, rank⟩ := r.grow c hd size est (2 * (v+1)) le_rfl
+  have full : r.space c S = ⊤ := by
+    apply eq_top_of_finrank_eq
+    refine le_antisymm (finrank_le _) ?_
+    rw [finrank_pi]
+    simp only [Var, Fintype.card_option, Fintype.card_fin]
+    omega
+  let e : Aux v ≃ ↥S := Fintype.equivOfCardEq (by simp [Aux, Var, he, two_mul])
+  let u (j : Aux v) := (e j).val
+  refine ⟨⟨u, fun i j h => e.injective (Subtype.ext h), fun i => good _ (e i).property, ?_⟩⟩
+  have range : Set.range u = (S : Set K) := by
+    ext x
+    exact ⟨by rintro ⟨i, rfl⟩; exact (e i).property,
+      fun hx => ⟨e.symm ⟨x, hx⟩, by simp [u]⟩⟩
+  rw [Set.range_comp, range]
+  exact full
+
+end Roots
+end Andreev
