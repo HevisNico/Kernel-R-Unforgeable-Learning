@@ -699,4 +699,160 @@ theorem comparison_large {p C : ℕ} (hu : u ⊆ range n) (hv : v ⊆ range n)
   · intro z hz z' hz' hk
     exact (hcls (mem_filter.mp hz).2 (mem_filter.mp hz').2 hk).1
 
+/-! Interchanging the words. -/
+
+/-- The flip of a specification after interchanging the words. -/
+def swapFlip (f : Option (Bool × ℕ)) : Option (Bool × ℕ) := f.map fun g => (!g.1,g.2)
+
+/-- A specification after interchanging the words. -/
+def Spec.swap (s : Spec) : Spec := ⟨swapFlip s.flip,s.pinY,s.pinX,s.valY,s.valX⟩
+
+theorem applyFlip_swap (f : Option (Bool × ℕ)) (z : Pair) :
+    applyFlip (swapFlip f) z.swap = (applyFlip f z).swap := by
+  rcases f with _ | ⟨_ | _,i⟩ <;> rfl
+
+theorem product_swap (z : Pair) : product n z.swap = product n z := mul_comm _ _
+
+theorem tested_swap (s : Spec) (z : Pair) (a b : Word) :
+    tested Y X s.swap z.swap a b = (tested X Y s z b a).swap := by
+  simp only [tested,Spec.swap,applyFlip_swap]
+  rfl
+
+theorem missed_swap {W : ℕ} (s : Spec) (t : Bool) (z : Pair) :
+    Missed n W Y X s.swap t z.swap ↔ Missed n W X Y s t z := by
+  unfold Missed
+  constructor
+  · intro h a ha b hb
+    have := h b hb a ha
+    rwa [tested_swap,product_swap] at this
+  · intro h a ha b hb
+    rw [tested_swap,product_swap]
+    exact h b hb a ha
+
+theorem missEvent_swap {W : ℕ} (s : Spec) (t : Bool) (z : Pair) :
+    MissEvent n W Y X s.swap t z.swap ↔ MissEvent n W X Y s t z := by
+  unfold MissEvent
+  rw [missed_swap]
+  simp only [Spec.swap,applyFlip_swap,Prod.fst_swap,Prod.snd_swap]
+  tauto
+
+theorem adm_swap {s : Spec} (h : s.Admissible v u Y X) : s.swap.Admissible u v X Y where
+  flipX i hi := by
+    rcases s with ⟨_ | ⟨_ | _,j⟩,a,b,c,d⟩ <;> simp [Spec.swap,swapFlip] at hi
+    cases hi
+    exact h.flipY _ rfl
+  flipY i hi := by
+    rcases s with ⟨_ | ⟨_ | _,j⟩,a,b,c,d⟩ <;> simp [Spec.swap,swapFlip] at hi
+    cases hi
+    exact h.flipX _ rfl
+  pinX := h.pinY
+  pinY := h.pinX
+  pins := by have := h.pins; simp only [Spec.swap]; omega
+  valX := h.valY
+  valY := h.valX
+
+/-- Condition (2) is symmetric in the two words. -/
+theorem targets_swap {W : ℕ} (ht : Targets n W u v X Y) : Targets n W v u Y X := by
+  obtain ⟨hF,h⟩ := ht
+  refine ⟨⟨hF.subY,hF.subX,hF.zeroY,hF.oneY,hF.zeroX,hF.oneX,hF.large.symm⟩,fun s hs t => ?_⟩
+  have he : prob (space n) (MissEvent n W Y X s t) =
+      prob (space n) (fun z => MissEvent n W X Y s.swap t z.swap) := by
+    congr 1
+    funext z
+    rw [← missEvent_swap (X := Y) (Y := X)]
+  rw [he,swap_prob]
+  exact h s.swap (adm_swap hs) t
+
+theorem row_swap (z b : Pair) : row n v u z.swap b = row n u v z b.swap := by
+  simp only [row,product,Prod.fst_swap,Prod.snd_swap,mul_comm]
+
+theorem key_swap {label : Pair → Word} {z z' : Pair}
+    (hk : key n u v (fun w => label w.swap) z = key n u v (fun w => label w.swap) z') :
+    key n v u label z.swap = key n v u label z'.swap := by
+  obtain ⟨h1,h2,h3,h4⟩ := key_eq hk
+  have hr : row n v u z.swap = row n v u z'.swap := by
+    funext b
+    rw [row_swap,row_swap,h1]
+  simp only [key,Prod.fst_swap,Prod.snd_swap,hr,h2,h3,h4]
+
+theorem vis_swap {Hx Hy : Word} (z : Pair) : vis n u v Hy Hx z = (vis n v u Hx Hy z.swap).swap := rfl
+
+/-- The conclusion of Lemma "Comparison" is symmetric in the two words. -/
+def Comparison.swap {W K : ℕ} {Hx Hy : Word} (c : Comparison n W v u Hx Hy K) :
+    Comparison n W u v Hy Hx K where
+  keep := c.keep.image Prod.swap
+  sub := by
+    intro z hz
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hz
+    obtain ⟨h1,h2⟩ := mem_product.mp (c.sub hw)
+    exact mem_product.mpr ⟨h2,h1⟩
+  large := by rw [card_image_of_injective _ Prod.swap_injective]; exact c.large
+  odd := by
+    intro z hz
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hz
+    exact ⟨(c.odd w hw).2,(c.odd w hw).1⟩
+  label := fun z => c.label z.swap
+  label_sub := fun z => c.label_sub z.swap
+  patterns := by
+    intro κ
+    set S := (c.keep.image Prod.swap).filter fun z => key n u v (fun w => c.label w.swap) z = κ
+    rcases S.eq_empty_or_nonempty with hS | ⟨z₀,hz₀⟩
+    · rw [hS,image_empty,card_empty]
+      exact Nat.zero_le _
+    have hsub : S.image (vis n u v Hy Hx) ⊆
+        ((c.keep.filter fun w => key n v u c.label w = key n v u c.label z₀.swap).image
+          (vis n v u Hx Hy)).image Prod.swap := by
+      intro a ha
+      obtain ⟨z,hz,rfl⟩ := mem_image.mp ha
+      obtain ⟨hzk,hzκ⟩ := mem_filter.mp hz
+      obtain ⟨w,hw,rfl⟩ := mem_image.mp hzk
+      refine mem_image.mpr ⟨vis n v u Hx Hy w,mem_image.mpr ⟨w,mem_filter.mpr ⟨hw,?_⟩,rfl⟩,?_⟩
+      · have := key_swap (hzκ.trans (mem_filter.mp hz₀).2.symm)
+        rwa [Prod.swap_swap] at this
+      · rw [vis_swap,Prod.swap_swap]
+    exact (card_le_card hsub).trans (card_image_le.trans (c.patterns _))
+  near := by
+    intro z hz z' hz' hk
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hz
+    obtain ⟨w',hw',rfl⟩ := mem_image.mp hz'
+    have := c.near w hw w' hw' (by have := key_swap hk; rwa [Prod.swap_swap,Prod.swap_swap] at this)
+    unfold Within at this ⊢
+    rwa [product_swap,product_swap]
+
+/-- Lemma "Comparison" (recovery.tex, le:compare): if the cut satisfies
+the target condition at precision `p` with `W = 2^(n-p+2C)`, there are at
+least `2^(2n)/32` retained reference pairs, both words odd, with labels of
+at most 256 bits, with at most `K = (2^(2C+4)+1)^1024` visible patterns
+for fixed suffix, residual and labels, and any two of them with equal
+suffix, residual and labels satisfy (3). Standing assumptions: `n ≥ 2^14`,
+block length `n/256+1 ≤ p+1`, `p < n` and `2C+3 ≤ p`. -/
+theorem comparison {p C : ℕ} (hu : u ⊆ range n) (hv : v ⊆ range n)
+    (hn : 16384 ≤ n) (hp : n/256 ≤ p) (hpn : p < n) (hC : 2*C+3 ≤ p)
+    (ht : TargetCondition n p C u v) :
+    Nonempty (Comparison n (targetW n p C) u v (hiddenX n p u v) (hiddenY n p u v)
+      ((2^(2*C+4)+1)^1024)) := by
+  obtain ⟨X,Y,ht⟩ := ht
+  rcases ht.1.large with h | h
+  · exact comparison_large hu hv hn hp hpn hC ht h
+  · obtain ⟨c⟩ := comparison_large hv hu hn hp hpn hC (targets_swap ht) h
+    have h1 : hiddenY n p v u = hiddenX n p u v := by
+      rw [hiddenY_eq hv hu,hiddenX_eq hv]
+    have h2 : hiddenX n p v u = hiddenY n p u v := by
+      rw [hiddenX_eq hu,hiddenY_eq hu hv]
+    rw [← h1,← h2]
+    exact ⟨c.swap⟩
+
+/-- Inequality (4) at a cut satisfying the target condition, given a cost
+bound of the form of Lemma "Cost" for the remaining hidden sets. -/
+theorem residuals_of_target {π : Order n} {k p C k' lam c : ℕ} (hk : k ≤ 2*n)
+    (hn : 16384 ≤ n) (hp : n/256 ≤ p) (hpn : p < n) (hC : 2*C+3 ≤ p)
+    (ht : TargetCondition n p C (left π k) (right π k)) {Qx Qy : Word}
+    (hcost : oddMean n (targetW n p C) (hiddenX n p (left π k) (right π k) \ Qx)
+      (hiddenY n p (left π k) (right π k) \ Qy) ≤ 1 + 2^(2*C+4+k') * 2^lam / 2^p)
+    (hlam : lam ≤ p + c) :
+    2^k ≤ 2^268 * (1 + 2^(2*C+4+k'+c)) * (2^(2*C+4)+1)^1024 * 2^(Qx.card + Qy.card) *
+      (rows n (left π k) (right π k)).card := by
+  obtain ⟨cmp⟩ := comparison (left_sub π k) (right_sub π k) hn hp hpn hC ht
+  exact residuals_of_cost hk cmp hcost hlam
+
 end SixFifths
