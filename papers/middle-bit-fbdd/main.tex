@@ -1,0 +1,878 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Research draft prepared with ChatGPT},
+pdftitle={The middle product bit with adaptive read-once queries},
+pdfsubject={Size versus error under the uniform input distribution}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{3.5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.225}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\hypersetup{citecolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape The middle product bit with adaptive read-once queries}
+\fancyhead[R]{\color{teal}\caps{Research draft}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R research discussion \enspace / \enspace 16 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dist}[1]{\lvert #1\rvert_N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Hbin}{H_2}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\snap}{\repo/blob/c0f7ffc686ead1122556d8cdf06cf989f18199e5/papers}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathcal L}
+\newcommand{\thetaSet}{\Theta_0}
+\newcommand{\pins}{\mathcal T}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\Rho}{\rho}
+\newcommand{\cbase}{\repo/blob/0f5e86505f0ee27ed494a07affc3266d757bf058/papers/randomized-boolean-branching-programs}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+{\color{teal}\caps{Kernel R \enspace / \enspace Research draft \enspace / \enspace 16 December 2026}}\par
+\vspace{6pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries The middle product bit with\\adaptive read-once queries\par}
+\vspace{4pt}
+{\color{slate}\large The size required for exponentially small uniform error}\par
+\vspace{9pt}
+For two independent uniform $n$-bit words, how small can a branching program be if it may
+choose the next bit after each answer, can read each bit at most once, and can tolerate
+an exponentially small fraction of mistakes?
+
+Write $N=2^n$ and $f_n(x,y)=\ind\{xy\bmod N\ge N/2\}$. This is bit $n-1$, counted from zero.
+Let $S_{\rm free}(n,\eps)$ be the minimum internal node count at uniform error at most $\eps$
+in a deterministic syntactic read-once branching program (FBDD).
+Let $S_{\rm ord}$ impose a common variable order (OBDD). Both models allow skipped variables.
+
+\band{\textbf{Theorem.} For every fixed $0<\alpha\le 1/3$ and $\eps=2^{-\alpha n}$,
+\[
+  2\alpha n-O_\alpha(\log n)
+  \ \le\ \log_2 S_{\rm free}(n,\eps)
+  \ \le\ \log_2 S_{\rm ord}(n,\eps)
+  \ \le\ 2\alpha n+O(\log n).
+\]
+In particular, every exact FBDD for $f_n$ has size $\Omega(2^{2n/3})$.}
+
+
+Equivalently, for this range of error the smallest ordered and adaptive diagrams agree
+up to a polynomial factor in size. The proof gives a small margin past $1/3$,
+which absorbs the polynomial loss in the exact corollary.
+For example, at error $2^{-n/4}$, both sizes are $2^{n/2+O(\log n)}$.
+
+\sub{Why multiple cuts help}
+Bollig and Woelfel proved a read-once lower bound of $\Omega(2^{n/4})$~\cite{bw}.
+For exact computation in one global order, Kernel R obtained the optimal exponent
+$6/5$~\cite{six}. A cut of a free diagram can involve different read sets on every path.
+A rare exception for each fixed set could then occur frequently in the computation.
+
+We use the product comparison of~\cite{early,six} at several depths.
+A count of aligned free digits gives a first estimate that holds at every node.
+For the remaining nodes, we expose a few intervals and bound the queries outside
+them by projecting onto low-degree Walsh characters. When this still falls short,
+the read positions include long runs at the ends of the words. Those runs persist
+at later cuts. An integer certificate verifies the finite case analysis.
+
+{\small\color{slate}\textit{Status.} Research draft with a proposed proof.
+The certificate verifies the stated inequalities. The analytical arguments and
+their connection to the certificate await independent review.}
+
+\pg{Adaptive cuts and the counting objective}
+Fix $0<\alpha\le10000/29999$. Put $q=1000\lfloor \alpha n/1000\rfloor$ and $K=3q$.
+We prove the lower bound for error at most $2^{-q}$. Let $n$ be sufficiently large
+depending on $\alpha$. In particular,
+\[
+   n\ge (29999/30000)K,\qquad n-1\ge \rho K,\qquad \rho=9999/10000 .
+\]
+All logarithms are binary. Polynomial factors may depend on $\alpha$.
+The rounding makes all depths integral and costs a bounded number of bits.
+
+\sub{Why we can count at a given depth}
+A syntactic read-once program is a directed acyclic graph in which no variable is queried
+twice on any root-to-terminal path. Remove unreachable nodes. At an internal node $v$ let
+$L(v)$ be the union of all query sets strictly before $v$ on paths from the root.
+At a terminal take the full set of variables. No continuation of $v$ queries a member of
+$L(v)$, by concatenation. For each arc $u\to v$ insert tests with identical successors
+for the variables in $L(v)\setminus(L(u)\cup\{\mathrm{var}(u)\})$. The resulting paths to
+each node have the same set of previous queries. All paths read every variable.
+A constant program can likewise be completed. This costs $O(n(S+1))$ nodes for initial size $S$.
+
+Stop after $h$ tests in this completed program. A node has a fixed read set and a single
+continuation function. Every read assignment reaching it gives a full cylinder of
+$2^{2n-h}$ inputs. Conditional on such an assignment the suffix is uniform, since
+it has played no part in reaching the node. Different nodes may use different read sets.
+
+\sub{Notation at a node}
+Use $I=\{0,\ldots,n-1\}$. Draw the $x$ positions in ordinary coordinates and reflect
+the $y$ positions by $i\mapsto n-1-i$. Write $A,B\subset I$ for the read positions in
+these coordinates, $U=I\setminus A$ and $V=I\setminus B$ for the free positions.
+Thus $|A|+|B|=h$. A suffix fixes every bit in $U,V$.
+
+
+\band{\textbf{Counting objective.} Retain at least a constant fraction of the full
+input pairs. For each of them find a depth $h$ among eight choices where, at its node
+and fixed suffix, at most $2^{h-2q}n^{O_\alpha(1)}$ retained prefixes qualify.
+Each node then accounts for at most $2^{2n-2q}n^{O_\alpha(1)}$ full inputs.}
+
+This counting argument also works if a qualifying input is counted at more than one
+of the depths. No choice of a common depth for all inputs is needed.
+The resulting lower bound for the completed program gives
+$S_{\rm free}\ge 2^{2q}/n^{O_\alpha(1)}$ for the original one.
+Write $|z|_N=\min_{j\in\Z}|z-jN|$ and $\nu_2(0)=\infty$.
+
+\pg{What product comparisons reveal}\label{sec:count}
+For integer precision $r=\Omega_\alpha(n)$ with $r\le q$ define the sets
+\[
+ E=I\setminus(V-\{0,\ldots,r\}),\qquad F=I\setminus(U+\{0,\ldots,r\}),
+ \qquad H_x=A\cap E,\quad H_y=B\cap F .
+\]
+Write $e,f,a,b$ for their sizes, respectively. A free $y$ bit in reflected position $j$
+exposes the window $[j-r,j]\cap I$ in $x$. A free $x$ bit exposes a rightward window
+of the same length in reflected $y$. The hidden read positions are $H_x,H_y$.
+The set $E$ keeps the right edge run of $B$ and removes the last $r$ places of each
+other run, discarding short runs. The rule for $F$ reflects this one.
+Both are unions of $O_\alpha(1)$ intervals.
+
+Let $i$ be the length of the right edge run of $B$ and $j$ the length of the left
+edge run of $A$, allowing zero. Put
+\[
+ w=|A\cap[n-i,n)|,\qquad g=|B\cap[0,j)|.
+\]
+These four parameters do not decrease along any computation.
+In ordinary coordinates let $u,v$ be the numbers of hidden positions \emph{below}
+$n-r$ in $x,y$. The remaining hidden positions lie in the two edge runs and
+number at most $w,g$, respectively.
+
+\sub{Counting lemma}
+Say a class at a fixed node and common suffix has precision $r$ if for any two members
+\begin{equation}\label{eq:close}
+             \dist{x'y'-xy}\le n^8N2^{-r}
+\end{equation}
+at this suffix and after toggling each single free bit in both members.
+Outside a single exceptional set of relative size $o(1)$ among pairs of odd words,
+every such class has at most $n^{O_\alpha(1)}2^{\cost(r)}$ members, where
+\begin{equation}\label{eq:cost}
+\begin{aligned}
+\cost(r)=\min\{\,&a+b,\ b+(e-r)_+,\ a+(f-r)_+,\ b+u,\ a+v,\\
+                &\max(e+f-r,\min(w,g))\,\}.
+\end{aligned}
+\end{equation}
+Here $t_+=\max(t,0)$. We use $r\ge 0.004K$ throughout.
+
+\key{Visible positions} Subtract the comparisons before and after toggling a free $y_i$
+in ordinary coordinates. This gives
+$\dist{2^i(x'-x)}\le 2n^8 N2^{-r}$. The leading $r+1$ digits of $2^ix\bmod N$
+specify the corresponding window, with zeros where needed.
+The allowed arc meets $O(n^8)$ bins of width $N2^{-r-1}$. In each consecutive block of
+$r$ indices the two extreme free positions suffice to cover all windows from that block.
+There are $O_\alpha(1)$ blocks. Applying this to both words leaves polynomially many
+visible patterns, with the unread bits fixed.
+
+
+\pg{Counting simultaneous changes}
+After fixing the visible pattern, changes are supported on $E,F$.
+For any union of $c$ disjoint intervals of total length $e$, the number of possible
+integer changes supported there is at most $2^{e+c}$. Each interval of length $\ell$
+contributes fewer than $2^{\ell+1}$ signed changes. Reflect the $y$ indices back
+before converting to integers. There are polynomially many possible interval unions
+of bounded complexity, even as the read sets vary adaptively.
+
+\sub{Changes in one word}
+For uniform odd $y$ and $0<|D|<N$, $Dy$ is uniform over the residues of valuation
+$\nu_2(D)$. Counting odd multiples gives probability $O(n^8 2^{-r})$ of
+$\dist{Dy}\le n^8N2^{-r}$, including when none fit.
+Markov's inequality and a union bound over interval endpoints and $r$ show that
+simultaneously at most $n^{O_\alpha(1)}2^{(e-r)_+}$ changes work, including zero.
+Use both orientations. Throughout this proof the polynomial in Markov's inequality
+can exceed the number of choices by a factor $n^2$.
+
+Thus after specifying the $b$ hidden $y$ bits and comparing to one member of the
+group, we obtain the second cost in~\eqref{eq:cost}. Alternatively specify the $u$
+lower hidden bits in $x$ too. Remaining values of $x$ differ by multiples of
+$2^{n-r}$ and multiplication by odd $y$ permutes this grid. At most $O(n^8)$
+grid points fit in the comparison arc. This gives $b+u$. Exchange words for
+the two symmetric costs. Specifying all hidden bits always costs $a+b$.
+
+\sub{A single comparison for both changes}
+Fix a pair of integer changes $D_x,D_y$. For independent uniform words the quantity
+\[
+             D_xy+D_yx+D_xD_y \pmod N
+\]
+is uniform on a translate of the multiples of $2^\ell$, where
+$\ell=\min(\nu_2(D_x),\nu_2(D_y))$. If $\ell<n-r$, its probability of lying in the
+comparison arc is $O(n^8 2^{-r})$. Restricting to odd references costs at most four.
+Enumerating changes in both unions and applying the same simultaneous Markov argument
+bounds the number of these alternatives per retained reference by
+$n^{O_\alpha(1)}2^{(e+f-r)_+}$.
+
+All other alternatives to that reference agree below $n-r$ in both words.
+Specify the smaller group of remaining high hidden digits and apply the grid argument
+to the other word, comparing within each group. This costs at most $\min(w,g)$.
+Adding the two counts gives the last cost of~\eqref{eq:cost}. This proves the lemma.
+\hfill$\square$
+
+\pg{The initial precision and its geometry}\label{sec:initial}
+Let $H=h/K$ and $T=h-2q$. Our ordinary depths are the following multiples of $K$,
+in the indicated order.
+\[
+      H\in\{0.862,\ 0.875,\ 0.890,\ 0.900,\ 0.920,\ 0.945,\ 0.970,\ 1\}.
+\]
+The last depth is needed only if one of $w,g$ has already reached $0.19K$.
+For the other depths $h<n$. In every case used, $i+j\le n$. Indeed if $i+j>n$
+the two edge runs cover $I$, so $|A\cap B|=h-n<0.19K$,
+impossible at the last depth. The disjoint ends imply $2(w+g)\le h$.
+
+\sub{A bound at every prefix}
+Write $R_l=|U\cap(V-l)|$ for the number of matches with shift $l$. Set
+\begin{equation}\label{eq:p}
+ p=\min\left(q,\ \min_{0\le l<n}\big(l+\lfloor R_l/2\rfloor\big)\right).
+\end{equation}
+If $p<q$ choose a minimizing $l$, necessarily $l\le p$.
+For any $p\le r\le q$, both $H_x$ and $H_y-l$ avoid $U\cup(V-l)$ by the definitions
+of the windows. The latter union lies in $[-l,n)$ and the two free sets have
+total size $2n-h$. Hence
+\[
+ 2p+1\ge 2l+R_l\ge n-h+l+|H_x\cup(H_y-l)|.
+\]
+The two edge contributions of sizes $w,g$ are disjoint even after shifting the left
+one to the left. Consequently
+\begin{equation}\label{eq:shift}
+       2r\ge \rho K-h+\max(a,b,w+g).
+\end{equation}
+Taking $r=p$ shows $p\ge0.004K$ at all the indicated cuts, including the last
+under its entry condition. When $p=q$ this lower bound holds directly.
+
+\sub{Plan of the comparison}
+First, the matched free digits give precision $p$ on the entire suffix cube after
+a bounded number of labels. If $\cost(p)\le T$, this is sufficient.
+Otherwise we may improve the precision by holding one word fixed and running a
+shorter decision tree on the other. When neither argument immediately succeeds,
+the finite cut lemma in Section~\ref{sec:cuts} moves us to a later depth.
+
+\pg{A Fourier estimate uniform in the prefix}\label{sec:fourier}
+Use $p$ from~\eqref{eq:p}. Fix any values of the read bits and vary the free bits independently and uniformly.
+A fixed number of free positions may also be pinned to arbitrary values. Here and below
+a fixed number may depend on $\alpha$. For a cyclic interval $J$ the discrepancy is
+the absolute difference between the probability of landing in $J$ and $|J|/N$.
+
+\band{\textbf{Uniform estimate.} The discrepancy of $xy\bmod N$ on every cyclic
+interval is $O_\alpha(n^2 2^{-p})$. The same bound holds for the expected maximum
+interval discrepancy when only the free $x$ bits vary, averaged over the free $y$ bits.
+The words may be interchanged.}
+
+\sub{Matched positions at a frequency}
+Write $\mathrm e(t)=\exp(2\pi\mathrm i t)$ and take $0<k<N$, $v=\nu_2(k)$.
+A match joins a free $x_i$ to the ordinary free $y_{n-1-i-v}$.
+After the pins there are $m_k\ge R_v-O_\alpha(1)$ matches.
+We claim that
+\begin{equation}\label{eq:orth}
+  \E_y\left|\E_x\,\mathrm e(kxy/N)\right|^2\le 2^{-m_k}.
+\end{equation}
+Use Jensen's inequality to fix the unmatched free $x$ bits outside the square.
+On expanding the square over two assignments of the matched $x$ bits, equal assignments
+contribute $2^{-m_k}$. If the assignments first differ at their least differing position
+$i$, the difference has valuation $i$. Averaging over the matched $y$ bit at $n-1-i-v$
+cancels the term exactly, because toggling this bit contributes a factor $-1$.
+This argument works for every setting of the other bits.
+
+\sub{Intervals}
+By summing a geometric progression, the normalized nonconstant Fourier coefficient of
+any interval at $k$ has modulus at most $1/\dist{k}$. This bound is independent of the
+endpoints, so it works for the maximum discrepancy before we average over $y$.
+Cauchy--Schwarz and~\eqref{eq:orth} give an upper bound
+\[
+  O_\alpha(1)\sum_{0<k<N}\frac{2^{-R_{\nu_2(k)}/2}}{\dist{k}}
+  \ \le\ O_\alpha(n)\sum_{v=0}^{n-1}2^{-v-R_v/2}
+  \ \le\ O_\alpha(n^2 2^{-p}).
+\]
+Here the harmonic sum over frequencies of valuation $v$ is $O(n2^{-v})$.
+The joint discrepancy follows by averaging.
+No probability over the read bits occurs in this calculation.
+
+\sub{Error within a node}
+For now compare two read assignments reaching the same node, each with conditional
+error at most $n^2 2^{-q}$ on the uniform suffix. Their true Boolean residuals can
+disagree on at most $2n^2 2^{-q}$ of that suffix cube. Prescribing $c$ free digits
+increases this bound by a factor at most $2^c$.
+
+
+
+\pg{Turning agreement into product comparisons}\label{sec:compare}
+Partition each word in ordinary coordinates into blocks of length at most
+$\lfloor p/3\rfloor$, using $O_\alpha(1)$ blocks. In every nonempty block of free
+positions take the first free position as a start. Record one label bit per start $i$
+giving the half of the circle containing $2^i$ times the opposite word, modulo $N$.
+This is one digit of the opposite word. If it is free, no label is needed because
+it agrees at every common suffix. Compare only read assignments with the same labels.
+
+\sub{A small affine representative}
+Vary the free $x$ bits with the start $i$ pinned to zero. At fixed $y$, the probability
+that turning this bit on changes the answer differs from $2\dist{2^iy}/N$ by at most
+twice the interval discrepancy. Indeed the symmetric difference of the two semicircles
+is a union of at most two arcs. Averaging the discrepancy costs $O_\alpha(n^2 2^{-p})$.
+For a common assignment of the other bits, the change indicators can differ only if
+the true residuals disagree at one of the two endpoints. Thus the mean absolute
+difference of the change probabilities over the free $y$ bits is $O(n^2 2^{-q})$.
+
+The increments lie on the same half-circle by the labels, where distance to zero is affine
+with slope $1$ or $-1$. Their difference modulo $N$ is independent of the suffix.
+More explicitly, on each common choice of the free $y$ bits,
+\[
+  \big|\dist{2^iy'}-\dist{2^iy}\big|=\dist{2^i(y'-y)} .
+\]
+The right side is constant, so it is $O_\alpha(n^2 N2^{-p})$. Apply the same reasoning to $y$ starts.
+For every later free digit $s$ of a block, double the centered start representative
+$s-i$ times to represent its coefficient. The sum $B_*$ of all absolute coefficients is
+$O_\alpha(n^3N2^{-2p/3})=o(N)$.
+
+For common suffix $w$, the product difference is affine modulo $N$ in its free digits,
+since $\Delta x,\Delta y$ are fixed and the difference is
+$\Delta x\,y+\Delta y\,x+\Delta x\Delta y$. Center the constant term $c$ at the
+all-zero suffix. Its modulus is $<N/4$ for large $n$. Otherwise adding $c$ changes
+the output on arcs of total length at least $N/2$. Removing points within $B_*+1$
+of a shifted boundary still leaves a constant fraction by the joint discrepancy.
+The actual difference changes the output there, contradicting the error bound.
+We have obtained a real affine lift $D(w)$ with $|D(w)|<N/3$ everywhere.
+
+\sub{Two targets suffice for a sharper lift}
+We use this argument on the full cube and on sections where one word is fixed.
+Use all the blocks in the varying words and mark the last two free digits of each
+block, or the only one. Split $D=c_*+S_T+S_0$ into its constant and the sums over
+marked and unmarked digits. Their ranges have lengths $B_T,B_0$.
+Doubling within a block gives $B_0\le B_T/3$, since the terms before the second
+largest sum in modulus to at most the second largest, and the largest is at least twice as large.
+
+\pg{Finding witnesses despite errors}\label{sec:witness}
+Suppose every prescription on the marks admits two common suffixes where the true
+outputs agree, with the first product respectively in $[0,W)$ and $[-W,0)$ modulo $N$,
+for $W<N/6$. The lift at those points satisfies $D\ge-W$ and $D<W$, respectively.
+Applying this to the minimizing and maximizing marked patterns gives
+\[
+ c_*+\min S_T+\max S_0\ge-W,\qquad
+ c_*+\max S_T+\min S_0<W .
+\]
+Thus $B_T-B_0<2W$ and $B_0<W$. The same inequalities imply $|D(w)|<2W$
+throughout the section. In particular the unmarked digits can have arbitrary values.
+
+\sub{The first comparison works at every cut}
+Use the full suffix cube and $W=n^5N2^{-p}$. After fixing the marks, each target
+has probability at least $W/N-O_\alpha(n^2 2^{-p})$. The disagreement probability
+is at most $O_\alpha(n^2 2^{-q})$. Each target therefore has an agreeing witness.
+This proves the comparison bound at precision $p$ on the entire cube.
+
+
+
+\sub{Which errors must be small?}
+At each of the eight depths discard references for which the conditional program error
+on the full suffix exceeds $n^2 2^{-q}$. The loss is at most $1/n^2$ per depth by Markov.
+We also use sections where all free $x$ digits vary and the free $y$ digits keep their
+reference values, with one optional flip of a free $y$ digit. Use both orientations.
+
+For any specified flip, including none, the expected section error is at most $2^{-q}$.
+Indeed conditional on the reached read assignment, rerandomizing the free bits of
+one word and flipping a specified free bit of the other preserves the uniform law
+of the suffix. Charge zero for unavailable flips. Summing the Markov bounds over
+$2(n+1)$ choices and eight depths loses $O(1/n)$ of the inputs.
+Every remaining section therefore has error at most $n^2 2^{-q}$. Prescribing
+a bounded number of free bits multiplies the error by at most a constant.
+
+\key{For the finer comparison} Restrict the existing affine lift to one such section.
+Mark the last two free digits of each block in the varying word, or the only one.
+The same doubling argument applies. The two compared inputs have a common suffix,
+so the section uses the same free digits, with the same flip and the same assignments
+to the marks for both. It suffices to find enough mass near both sides of zero in
+the first product. We prove this next for the sections selected by the cut argument.
+
+\pg{A spectral test for an adaptive read set}\label{sec:core}
+Call the varying word $x$ locally and use ordinary bit indices. A \emph{core} $C$
+is a union of at most 2,000 intervals of positions in that word. It may include
+unread positions. Let $d$ bound the number of actual reads in this word outside $C$.
+The number of possible cores is polynomial in $n$. We never enumerate the
+choices of the $d$ other positions.
+
+For a proposed improvement from $r$ to $r+1$, $p\le r<q$, use
+\[
+ L=\min(n-|C|,n-r),\qquad \eta=10^{-5},\qquad
+ \thetaSet=\{1/4,1/8,1/6,1/5,1/16,9/40,1/12\}.
+\]
+\band{\textbf{Adaptive test.} A core qualifies if for some $\theta\in\thetaSet$,
+\begin{equation}\label{eq:test}
+ L\log(2(1-\theta))-d\log((1-\theta)/\theta)>r+\eta K.
+\end{equation}
+Outside $o(1)$ of all inputs, simultaneously at the selected depths on inputs with
+both words $3\bmod 4$, any qualifying choice gives the finer comparison
+at $r+1$ for pairs of retained inputs at a node, with common suffix and labels.}
+
+\sub{The target probability}
+Set $k=r+1-\lceil5\log n\rceil$, $D=2^{n-k}$, $W=2D$. Take either target
+$[0,W)$ or $[-W,0)$ modulo $N$. With a bounded set of marks prescribed, we
+will show that its probability on each section in the selected orientation is at
+least $D/(4N)$. This dominates $O_\alpha(n^2 2^{-q})$. Section~\ref{sec:witness}
+then gives $|D(w)|<2W$ for the affine lift on each section, enough for
+\eqref{eq:close} at $r+1$. The unflipped section covers the original point and
+all flips in the varying word. The other sections cover the remaining single flips.
+Here $D$ without an argument denotes an interval length.
+
+\sub{Why the decision tree matters}
+Freeze the other word and some positions of $x$. Until the program reads more than
+$d$ further bits of $x$, its leaf indicators are polynomials of degree at most $d$ in
+the remaining bits. This lets one sum squares of low-degree coefficients for a
+single cube, even when the program makes different choices on every path.
+The projection therefore controls the adaptive choice of the read set.
+
+\sub{An example of the test}
+Take $K=n$, $r=0.33n$, a core of $0.40n$ bits and $d=0.04n$ additional queries,
+ignoring rounding. With $\theta=1/12$, the left side of~\eqref{eq:test} is
+\[
+ n\left(0.60\log(11/6)-0.04\log 11\right)>0.386n .
+\]
+Thus every tree choosing those additional queries is covered by the same
+second-moment calculation. The exceptional set can depend on the program.
+We fix the program before drawing the reference input.
+
+\pg{Second moments for individual Walsh coefficients}
+Fix the candidate core, marks and prescribed pattern, the orientation, a depth, a target
+starting at $u_0$ and an optional flip in the multiplier.
+Call the multiplier after this flip $y$. For a fixed flip it is uniform before
+any conditioning. We work with $y$ uniform of valuation $\ell=0$ or $1$.
+These cover all required cases since the original multiplier is $3\bmod4$ on
+the references we keep. In the probability estimates drop the other restrictions.
+
+For a digit set $J$, let $X_J(z)$ be the word with bits $z$ on $J$ and zero elsewhere.
+For $t$ uniform modulo $N$ independent of $y$ define
+\[
+ G_{y,t}(z)=2^k\ind\{t+yX_J(z)\bmod N\in[0,D)\}-1.
+\]
+Write $\chi_S(z)=(-1)^{\sum_{i\in S} z_i}$,
+$\widehat G(S)=\E_z G(z)\chi_S(z)$ with uniform $z$.
+For every $S\subseteq J$ we have
+\begin{equation}\label{eq:walsh}
+        \E_{y,t}\widehat G_{y,t}(S)^2\le 2^{1+k+\ell-|J|}.
+\end{equation}
+
+\key{Proof} Expand using independent patterns $z,z'$. Put
+$v=\ell+\nu_2(X_J(z)-X_J(z'))$.
+The average of $G(z)G(z')$ over $t,y$ is the normalized overlap of two
+intervals minus one. For $v\ge n$ the overlap is $2^k$. For $n-k\le v<n$
+it is zero. For $v<n-k$ the shift is uniform among odd multiples of $2^v$.
+The sum of overlap lengths over such shifts equals
+\[
+ 2\sum_{a=0}^{D/2^{v+1}-1}(D-(2a+1)2^v)=D^2/2^{v+1}.
+\]
+Thus dividing by $N/2^{v+1}$ and multiplying by $N/D^2$ gives one.
+Taking absolute values after this average, the signs $\chi_S(z)\chi_S(z')$ cost
+nothing. The events $v\ge n$ and $v\ge n-k$ have probabilities at most
+$2^{\ell-|J|}$ and $2^{k+\ell-|J|}$, by agreement of the lower digits.
+This proves~\eqref{eq:walsh}, including the constant coefficient. \hfill$\square$
+
+\sub{Projecting onto a decision tree}
+Let $\mathcal T$ be a partition given by a binary decision tree of depth at most $d$
+on $z$. Its leaf indicators are products of at most $d$ single-bit indicators.
+Consequently conditional expectation onto this partition is orthogonal projection
+onto a subspace of the span of $\chi_S$ for $|S|\le d$. In particular
+\begin{equation}\label{eq:proj}
+   \E_z\big|\E[G(z)\mid\mathcal T]\big|^2
+       \le\sum_{|S|\le d}\widehat G(S)^2 .
+\end{equation}
+The right side is independent of which depth-$d$ tree is used.
+
+\pg{Freezing a core without changing the claim}
+Let $P$ be the set of prescribed marks, with prescribed word $c$ supported on $P$.
+First enlarge $C$ deterministically to size at least $r$ by adding the first missing
+positions if necessary. Remove $P$ from this enlarged set to obtain $C'$, and put
+$J=I\setminus(C'\cup P)$. Then $m=|J|=L-O_\alpha(1)$ and
+$|C'|\ge r-O_\alpha(1)$. Fix the original multiplier, the reference bits in $C'$
+and the original bits in $P$. The simulated program uses their actual values.
+The product in the test uses the prescribed bits and the optionally flipped multiplier.
+
+Run the simulation to the chosen depth, stopping immediately before any $(d+1)$st
+query in $J$. The simulation is a depth-$d$ decision tree on the bits in $J$.
+Every path of interest reaches the chosen depth since at most $d$ reads of $x$
+are outside $C$ and the marks are free there. The conditional law of $X_J$ at such a
+leaf is exactly uniform on its remaining coordinates.
+
+\sub{A low probability on the original section persists}
+Condition on a reached prefix and the other full word and suppose the marks are free.
+If the target has probability below $D/(4N)$ on its prescribed section, then with
+probability at least $1/2$ over the reference bits of the still free positions in $C'$,
+the restricted probability is below $D/(2N)$. This follows by averaging and Markov.
+Those positions are uniform under this conditioning, even though the simulation
+uses them as fixed bits. Thus it suffices to bound the latter bad leaf mass and
+multiply by two. This step permits the core to contain bits the program skips.
+
+\sub{A bound independent of the simulated tree}
+Take an auxiliary uniform integer $Z\in[0,D)$ and let
+\[
+       t=y X_{C'}+yc-u_0-Z\pmod N.
+\]
+For every $Z$, $t+yX_J\in[0,D)$ modulo $N$ implies that the tested product lies
+in the target of length $2D$. A leaf with restricted probability below $D/(2N)$
+therefore has conditional mean of $G_{y,t}$ below $-1/2$.
+Equation~\eqref{eq:proj} bounds the probability of such leaves, for each fixed choice
+of the exposed data and $Z$, by
+\[
+       B(y,t)=\min\left(1,4\sum_{|S|\le d}\widehat G_{y,t}(S)^2\right).
+\]
+The bound holds pointwise even though $t$ and the simulated tree can both depend on
+the exposed data. In particular $B$ has no dependence on that data beyond $y,t$.
+
+\pg{Transferring the spectral estimate to the computation}\label{sec:transfer}
+With $t$ initially uniform and independent of $y$, let $\delta=\E_{y,t}B(y,t)$.
+For $\theta\in\thetaSet$,
+\[
+ \sum_{j=0}^{\min(m,d)}\binom mj
+  \le (1-\theta)^{-m}\big((1-\theta)/\theta\big)^d .
+\]
+This follows by weighting the subsets with independent inclusion probability $\theta$.
+Use integer $d$, rounding a bound down if needed. Combining~\eqref{eq:walsh} and
+\eqref{eq:test} yields
+\[
+ \delta\le O_\alpha(1)\,2^{k-m}(1-\theta)^{-m}
+                 \big((1-\theta)/\theta\big)^d
+         \le O_\alpha(1)2^{-\eta K}.
+\]
+
+\sub{The actual shift}
+The conditional density $G_0$ of the actual $t$ relative to uniform, given $y$, is
+\[
+ G_0(y,t)=2^k\Pr_{X_{C'}}\{yX_{C'}+yc-u_0-t\bmod N\in[0,D)\}.
+\]
+This formula averages over the original uniform bits of $C'$ and $Z$.
+We have made no conditioning on a successful path when taking this average.
+Applying~\eqref{eq:walsh} to the empty coefficient on $C'$ with a translated
+and reflected uniform shift gives
+$\E (G_0-1)^2\le 2^{1+k+\ell-|C'|}=O_\alpha(1)$.
+Since $0\le B\le1$, Cauchy--Schwarz gives
+\[
+     \E_{y,t} B(y,t) G_0(y,t)
+          \le\delta+\sqrt{\delta\,\E_{y,t}(G_0-1)^2}
+          \le O_\alpha(1)\,2^{-\eta K/2}.
+\]
+The factor two from removing the extra conditioning on $C'$ is harmless.
+
+\sub{Simultaneous use}
+Sum over the polynomially many choices of core endpoints, orientation, depth,
+$r,d$, flips, valuation, target, marked positions and prescriptions.
+The mark count is bounded for each fixed $\alpha$. This costs $o(1)$ in all.
+The simulation used the actual program in every term. The choices of positions
+outside the core were absorbed by the decision tree projection, with no union
+over those sets or trees. This proves the adaptive test. \hfill$\square$
+
+As a result, if $\cost(r+1)\le T$ and the test succeeds at $r$, the counting
+objective holds at this node for the retained inputs. We next show why a
+suitable node is reached on every path.
+
+\pg{The cut lemma}\label{sec:cuts}
+At every candidate node put $T=h-2q$. A cut succeeds if $\cost(p)\le T$, or if for
+some $p\le r<q$ the adaptive test qualifies at $r$ and $\cost(r+1)\le T$.
+Success depends only on the read set. We prove that every complete path has a
+successful cut.
+
+\sub{Information carried to later depths}
+Define two conditions on the edge runs. Each persists when additional bits are read.
+\[
+ \begin{aligned}
+ P_\lambda:\quad&
+ (w\ge0.19K\ \text{and}\ i+g\ge\lambda K)
+ \quad\text{or}\quad
+ (g\ge0.19K\ \text{and}\ j+w\ge\lambda K),\\
+ Q:\quad&\min(w,g)\ge0.19K.
+ \end{aligned}
+\]
+Start at row 1. In rows 1 and 2, if $\min(w,g)>T$, go directly to row 9,
+which is later in depth and satisfies $Q$. In every other case $\min(w,g)\le T$.
+Indeed $2(w+g)\le h$ and at $H\ge0.890$ we have $h/4\le T$.
+For each remaining row we will prove that failure forces the indicated output.
+Move to the next row with that condition. Rows 8 and 9 must succeed.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}crlcr@{}}
+\toprule
+Row & $H=h/K$ & Entry condition & If unsuccessful & Systems\\
+\midrule
+1 & .862 & none & $P_{.400}$ &16\\
+2 & .875 & $P_{.400}$ & $P_{.430}$ &32\\
+3 & .890 & $P_{.430}$ & $P_{.460}$ &32\\
+4 & .900 & $P_{.460}$ & $P_{.490}$ &32\\
+5 & .920 & $P_{.490}$ & $P_{.543}$ &32\\
+6 & .945 & $P_{.543}$ & $P_{.570}$ &32\\
+7 & .970 & $P_{.570}$ & $P_{.600}$ &32\\
+8 & 1 & $P_{.600}$ & impossible &24\\
+9 & .890 & $Q$ & impossible &12\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Reducing to a critical precision}
+An internal run means a run that contributes to $E$ or $F$ after losing $r$ digits.
+Call the configuration a tail case if there is no internal run.
+Whenever $\cost(r)>T$ and $\min(w,g)\le T$, we have
+\begin{equation}\label{eq:failed}
+ a+b>T,\quad e+f-r>T,\quad b+(e-r)_+>T,\quad a+(f-r)_+>T.
+\end{equation}
+The second inequality uses the simultaneous count.
+If $\cost(q)\le T$ and the node fails, take the largest $p\le r<q$ with
+$\cost(r)>T$. Then $\cost(r+1)\le T$, so every proposed core fails the test
+at $r$. We handle $\cost(q)>T$ separately on the next page.
+
+\pg{Terminal precision and choices of core}\label{sec:options}
+\sub{When even precision $q$ is insufficient}
+If $\cost(q)>T$, \eqref{eq:failed} gives $e+f>h-q$, so there is no internal run.
+In a tail case $A$ contains $F$ and $H_x$ disjointly and $B$ contains $E$ and $H_y$
+disjointly. Thus $e+f+a+b\le h$ and $(i,j,w,g)=(e,f,a,b)$.
+If $e,f\le q$, then $\cost(q)\le\min(a,b)=\min(w,g)\le T$.
+If both exceed $q$, adding the last two inequalities of~\eqref{eq:failed}
+gives $2T<h-2q=T$, impossible. Orient so $e>q\ge f$.
+Then $w=a>T$ and $i+g=e+b>T+q$. In rows 1--7 these give the indicated
+output since $T/K>.19$ and $H-1/3$ exceeds the next threshold.
+In row 8, $2T<a+e+b-q\le h-q=2T$, impossible.
+In row 9, $a,b\ge.19K$ and $e+b>T+q$, so
+$h\ge a+e+b+f>2T+q+.19K>h$.
+
+\sub{Cores at a critical $r<q$}
+Return to the largest failing precision and set $X=|A|$, $Y=|B|=h-X$.
+Let $I_x$ indicate an internal run in $A$ contributing to $F$, and $I_y$ one in $B$
+contributing to $E$. Use
+\[
+             U_*=f+I_x r,\qquad V_*=e+I_y r .
+\]
+An $x$ core of size $U_*$ consists of $F$ and the $r$ trimmed positions of
+\emph{one} contributing internal run of $A$ if present. It lies in $A$.
+The reflected construction gives a $y$ core of size $V_*$.
+We also try $E$ as a core for $x$, since it contains $a$ read bits, and $F$ for $y$.
+All are unions of fewer than 2,000 intervals since $h\le K$ and $r\ge0.004K$.
+
+In a tail case orient so $e\ge r$. This is possible since otherwise both sets would
+be short and the cost would be at most $\min(w,g)$. Besides $E\cup F$ in each word,
+try $F\cup(E\cap[0,n-r))$ for $x$. This core has size $e+f-r$ and contains $f+u$
+read digits. By~\eqref{eq:cost}, $u>T-b$. Thus it leaves at most $X-f-T+b$
+queries outside. When $f\ge r$ try the reflected choice for $y$ as well.
+
+\sub{Why disjointness matters}
+For example, in the $x$ word every position of the left end $F$ has been read.
+All $a$ hidden read positions of $x$ lie in the disjoint right end $E$.
+Adding $X\ge f+a$ and its counterpart $Y\ge e+b$ gives $e+f+a+b\le h$.
+The disjointness of the two ends is essential here.
+It also lets the shorter cores above include the entire opposite end with
+no double counting. These two uses are recorded separately in the certificate.
+
+\pg{Exact certificate for the cut lemma}\label{sec:cert}
+For the rest of this section divide all counts, including $T$ and $r$, by $K$.
+Thus $T=H-2/3$, $Y=H-X$. The ten coordinates
+$X,r,e,f,a,b,i,j,w,g$ belong to $[0,1]$.
+For each row and each orientation check the following weak inequalities.
+\[
+\begin{aligned}
+ &Y\ge0,\quad r\le1/3,\quad a\le\min(e,X,Y),\quad b\le\min(f,X,Y),\\
+ &2r\ge\rho-H+\max(a,b,w+g),\qquad X\ge U_*,\quad Y\ge V_*,\\
+ &w\le\min(i,a),\quad g\le\min(j,b),\quad
+       0\le a-w\le e-i,\quad 0\le b-g\le f-j,\\
+ &X\ge j+w,\quad Y\ge i+g .
+\end{aligned}
+\]
+These follow from the sets above and~\eqref{eq:shift}. When $I_x=0$ impose
+$(j,g)=(f,b)$ and when $I_y=0$ impose $(i,w)=(e,a)$.
+Add~\eqref{eq:failed} with strict inequalities relaxed, splitting at $e=r,f=r$.
+
+\sub{Testing every proposed core}
+For a pair $(c_0,d)$ of normalized core size and query bound put
+$L_0=\rho-\max(c_0,r)$. This lower bounds the actual $L/K$. The following
+table lists the pairs from Section~\ref{sec:options} in the common coordinates.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Use & $x$ choice & $y$ choice\\
+\midrule
+Always & $(U_*, X-U_*)$ & $(V_*,Y-V_*)$\\
+Always & $(e,X-a)$ & $(f,Y-b)$\\
+Tail case & $(e+f,X-f-a)$ & $(e+f,Y-e-b)$\\
+Tail case, respective length $\ge r$ & $(e+f-r,X-f-T+b)$ & $(e+f-r,Y-e-T+a)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every pair and $\theta\in\thetaSet$, failure of~\eqref{eq:test} implies
+\[
+              r+\eta+k_\theta d-c_\theta L_0\ge0.
+\]
+Use $c_\theta$ equal to $\log(2(1-\theta))$ rounded down to a multiple of
+$10^{-4}$ and $k_\theta$ equal to $\log((1-\theta)/\theta)$ rounded down and
+then increased by $10^{-4}$. The first coefficient is positive, and $d\ge0$.
+Split at $e+f=2r$ for the last line. The line above it has $e+f\ge r$ by orientation.
+The verifier computes these logarithm bounds exactly using integer powers and bit lengths.
+
+\sub{One example of the encoding}
+If only the read set $B$ has an internal run and $f<r$, then $I_x=0,I_y=1$.
+For the first pair in the $x$ column, $U_*=f$ and the verifier uses $L_0=\rho-r$.
+For the corresponding $y$ choice it uses $L_0=\rho-e-r$ and $d=Y-e-r$.
+Each possible value of $\theta$ contributes one inequality per choice.
+
+\pg{Coverage, verification and conclusion}
+\sub{Which systems are checked?}
+By symmetry it suffices to take $(I_x,I_y)=(0,0),(0,1),(1,1)$, exchanging words
+and reflecting the axis if needed. In a tail case $e\ge r$, with both possible signs
+of $f-r$ and $e+f-2r$. In each other case use all four signs of $e-r,f-r$.
+The verifier includes the two alternatives of each entry condition $P_\lambda$
+separately. For $Q$ both inequalities are imposed at once.
+
+For an internal run the certificate rules out failure using only the entry condition.
+For a tail case in rows 1--7 we need to force $w\ge .19$ and $i+g\ge\lambda$
+in the chosen orientation. Check the contrary possibilities $w\le.19$ and
+$i+g\le\lambda$ separately. For rows 8 and 9 impose no extra condition.
+All these relaxations include their endpoints. This gives the 244 systems of
+Section~\ref{sec:cuts}.
+
+\sub{The certificate}
+Every row is an affine form $R_s(z)\ge0$ in the ten coordinates.
+The file \texttt{cuts.json} supplies positive integer weights on a subset of rows
+for each system. The verifier computes the sum
+\[
+    \sum_s m_s R_s(z)=b_0+\sum_{j=1}^{10} b_j z_j
+    \qquad\text{and checks}\qquad b_0+\sum_{j=1}^{10}\max(b_j,0)<0 .
+\]
+The right expression is the maximum over the entire unit box, a contradiction.
+The verifier regenerates the systems and checks all identifiers and the 1,828
+multipliers with integer and rational operations. A numerical optimizer was used
+only to discover the weights. This proves the claimed finite implications and
+completes the cut lemma. \hfill$\square$
+
+\sub{Finishing the lower bound}
+Keep references with both words $3\bmod4$, initially a fraction $1/16$.
+Discard exceptions in the counting lemma, the section and prefix error estimates,
+and the simultaneous adaptive test. At least $1/16-o(1)$ remain.
+At any successful node separate these inputs by suffix and the bounded number
+of labels. The first comparison supplies precision $p$ or the adaptive test
+supplies $r+1$ for a qualifying core. The counting lemma now bounds every class
+by $n^{O_\alpha(1)}2^{h-2q}$. Every retained input meets such a node, so the
+counting objective of Section~1 proves the lower bound.
+
+\pg{A matching ordered approximation}
+See Gronemeier~\cite{gr} for constant error and Sauerhoff and Woelfel~\cite{sw}
+for a read-once approximation. We track the two register lengths explicitly.
+Read $x_i$ followed by $y_{n-1-i}$ for $i=0,\ldots,n-1$. Modulo one,
+\[
+ \frac{xy}{N}\equiv\sum_{i=0}^{n-1}y_{n-1-i}u_i,\qquad
+ u_i=\frac{x\bmod 2^{i+1}}{2^{i+1}} .
+\]
+Indeed the higher digits of $x$ contribute only integers to the $i$th term.
+
+\sub{Two registers}
+Use $w=\lceil\alpha n\rceil+\lceil\log n\rceil+4$ and initialize $R=C=0$.
+On reading $x_i$ set $R\leftarrow\lfloor R/2\rfloor+2^{w-1}x_i$.
+On reading $y_{n-1-i}$ set $C\leftarrow C+y_{n-1-i}R\bmod 2^w$.
+Return the high bit of $C$. The first register holds $\lfloor 2^wu_i\rfloor$ at the
+addition, by induction. At most $2^{2w}$ states per level suffice, for overall
+size $O(n^3 2^{2\alpha n})$.
+
+The total discarded amount is nonnegative and less than $n2^{-w}$.
+An error requires the true fractional part to lie in the two intervals of that
+length immediately after $0$ or $1/2$. For fixed $x$, put $v=\min(\nu_2(x),n)$.
+The product is uniform on the multiples of $2^v$ modulo $N$.
+The two intervals have total probability at most $2n2^{-w}+2^{v+1-n}$.
+Since $\E 2^v=1+n/2$, the error is at most
+\[
+  2n2^{-w}+(n+2)2^{-n}\le 2^{-\alpha n}
+\]
+for all sufficiently large $n$. This proves the matching upper bound. \hfill$\square$
+
+\sub{Scope and two consequences}
+\key{Exact computation} Apply the lower bound with $\alpha=10000/29999$ to an exact program.
+The factor $2^{(20000/29999-2/3)n}$ absorbs every fixed polynomial loss,
+giving $\Omega(2^{2n/3})$. The exact adaptive exponent is still open.
+The ordered construction of~\cite{six} gives an upper bound $O(2^{6n/5})$
+here too. The proof uses $n$ close to or above $K$ when lower bounding
+the shifted matches and the number of digits left after exposing a core.
+Extending the same cut table past that range would require new estimates.
+
+\key{Randomness under the same loss} A distribution over deterministic FBDDs of size
+at most $S$ and average error at most $\eps$ under independent uniform inputs has a
+member with at most that error. The lower bound therefore applies to this type of
+randomization. The ordered upper bound controls the fraction of erroneous inputs.
+It gives no per-input error guarantee. Repeated reads fall outside the proof.
+
+
+\pg{Reproduction and sources}
+\sub{Reproduce the checks}
+Run \texttt{python3 -I -S certificate.py} and then \texttt{python3 -I -S checks.py}
+with Python 3.10 or later. Both use the standard library only. The first command
+verifies the geometric implications of the proof. The second runs finite consistency
+tests that can detect implementation errors. It exhausts the following ranges.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.16}
+\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Test & Instances\\
+\midrule
+Shifted matches and edge counts, $3\le n\le9$, $h\le n$, all applicable precisions & 1,559,649\\
+Individual Walsh second moments, $2\le n\le5$ & 3,276\\
+Best decision tree projection by exact recursion, $2\le n\le4$ & 39,936\\
+Antipodal cancellations in matched positions, $1\le n\le7$ & 279,443\\
+Ordered scan over every precision and input, $1\le n\le8$ & 669,924\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\sub{Relationship to Kernel R}
+The comparison and smoothing estimates build on~\cite{early,six}.
+The decision tree argument is motivated by adaptive exposure and the use of
+leaf cylinders in~\cite{exposure,trees}. The spectral test and the finite
+cut argument in this draft require separate review. The Lean files in
+\href{\repo/pull/110}{PR \#110} cover the earlier fixed-order result.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{4}
+\setlength{\itemsep}{2pt}
+\bibitem{bw} B. Bollig and P. Woelfel.
+\href{https://doi.org/10.1145/380752.380835}{A read-once branching program lower bound of
+$\Omega(2^{n/4})$ for integer multiplication using universal hashing}.
+STOC 2001, pp.~419--424.
+\bibitem{gr} A. Gronemeier.
+\href{https://doi.org/10.1016/j.dam.2006.04.037}{Approximating Boolean functions by OBDDs}.
+\textit{Discrete Applied Mathematics} 155 (2007), 194--209.
+\bibitem{sw} M. Sauerhoff and P. Woelfel.
+\href{https://dblp.org/rec/conf/stoc/SauerhoffW03.html}{Time-space tradeoff lower bounds for
+integer multiplication and graphs of arithmetic functions}.
+STOC 2003, pp.~186--195, Theorem 3 and its proof sketch.
+\bibitem{early} Kernel R. \href{\snap/middle-bit-obdd/main.pdf}{The middle bit of multiplication
+requires $\Omega(2^n)$ OBDD nodes}. Preprint, 2026.
+\bibitem{six} Kernel R. \href{\snap/middle-bit-obdd-six-fifths/main.pdf}{Optimal OBDD size
+for the middle bit of multiplication}. Preprint, 2026, especially Sections 2--4.
+
+\bibitem{exposure} Kernel R.
+\href{\cbase/arithmetic/exposure/exposure.tex}{Adaptive exposure, source manuscript}.
+See the sections on counting choices near a leaf and selected faces.
+\bibitem{trees} Kernel R.
+\href{\cbase/trees.tex}{Two adaptive decision trees}. Proof of the four translations lemma.
+\end{thebibliography}
+\endgroup
+{\footnotesize\color{slate}ChatGPT (OpenAI) developed the proposed proof and the verification
+scripts in response to Nicolas Breuillaud's question about extending Kernel R PR \#110.}
+\end{document}
