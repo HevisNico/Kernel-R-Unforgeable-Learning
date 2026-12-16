@@ -4,13 +4,15 @@ public import AndreevControlBound
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
-public import AndreevWeil
+public import AndreevLevels
+public import ArithWeilTranslate
 public import AndreevTableau
 
-/-! # The two finite reductions with their explicit outstanding inputs
+/-! # The two finite reductions from a least-prime bound
 
-The only external inputs are a least-prime bound and the quadratic
-character bound for monic squarefree polynomials of positive degree.
+The quadratic character estimate follows from the quadratic level counts
+in the arithmetic library of this project. The construction uses a larger
+constant in the field threshold to accommodate the loss in that estimate.
 The proof constructs the rotation decomposition and
 uses a second moment to choose the variable cosets. A cubic substitution
 reduces the auxiliary search to quadratic discrepancy, which also supplies
@@ -24,6 +26,18 @@ Boolean verification. They do not assert polynomial-time construction.
 namespace Andreev
 
 variable {a b c L n v : ℕ}
+
+/-- The two quadratic levels are controlled by the multiplicity argument
+at a simple root in the splitting field. -/
+theorem weil_bound (K : Type) [Field K] [Fintype K] (odd : ringChar K ≠ 2) : WeilBound K := by
+  classical
+  apply Weil.of_levels
+  intro f a ha hu ht u hn
+  let : Fintype f.SplittingField := Fintype.ofFinite _
+  exact Arithmetic.Weil.level_count odd (le_refl f.natDegree) ha hu ht (Nat.sqrt_le' _) hn
+
+theorem quadratic_bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) : QuadraticBound (ZMod p) :=
+  WeilBound.quadratic hm (weil_bound _ (by rw [ZMod.ringChar_zmod_n]; omega))
 
 /-- Obtaining the field sites required by the finite construction. -/
 def OrbitSearch : Prop :=
@@ -99,7 +113,6 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (primes : PrimeBound c L)
-    (weil : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → WeilBound (ZMod p))
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
@@ -109,10 +122,9 @@ theorem equal_lists (primes : PrimeBound c L)
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nat.card (Tableau.Accepting t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
-  have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
-  have data : LocalConstruction := OrbitSearch.construct (search bound)
+  have data : LocalConstruction := OrbitSearch.construct (search quadratic_bound)
   have reduce : TripleReduction :=
-    triple_reduction_of_realization bound (LocalConstruction.realizations data)
+    triple_reduction_of_realization quadratic_bound (LocalConstruction.realizations data)
   obtain ⟨p, t, hp, A, hm, hy, lo, hi, slack, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
   have : Fact p.Prime := ⟨hp⟩
@@ -123,7 +135,6 @@ theorem equal_lists (primes : PrimeBound c L)
 
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
-    (weil : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → WeilBound (ZMod p))
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
@@ -133,10 +144,9 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nat.card (Tableau.Accepting (a * p / b) Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
-  have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
-  have data : LocalConstruction := OrbitSearch.construct (search bound)
+  have data : LocalConstruction := OrbitSearch.construct (search quadratic_bound)
   obtain ⟨p, hp, A, size, lo, hi, iffSat, count, bij⟩ :=
-    fixed_rate ha hab primes bound (LocalConstruction.realizations data) circuit
+    fixed_rate ha hab primes quadratic_bound (LocalConstruction.realizations data) circuit
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨p, hp, matrixOf A, size, lo, hi, ?_⟩
   rw [marked_matrixOf]
