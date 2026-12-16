@@ -844,4 +844,24 @@ theorem cross_pattern_sum {n m k v : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) {X
           (expect_nonneg fun b _ => sum_nonneg fun b' _ => hynn b b') (fRatio_nonneg _ _ _)
     _ = fRatio m X (ratio m (i, j)) := mul_one _
 
+/-- **The cross terms of one valuation group.** Summing the cross terms of
+all odd frequency pairs in the square `|i|,|j| ≤ H` over the prescribed
+alternative patterns gives the bound (19), with `f` summing to at most
+`2^(A'+1)` by (18). Here `u` bounds the varying positions of `x` from
+below. -/
+theorem group_cross_sum {n m k v u : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) (hu : u ≤ m)
+    {X Y : Word} (hX : X ⊆ range m) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) {H τ : ℤ} (hH : 0 ≤ H) (hτ : 1 ≤ τ) :
+    ∑ w ∈ oddPairs H, (𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ∑ a' ∈ X.powerset,
+        ∑ b' ∈ Y.powerset,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v w.1 w.2 a b a' b' z‖) ≤
+      18 * (H:ℝ)^2 * 2^(X.card + 1) / 2^m + 3 * H +
+        3 * H * ((2:ℝ)^(X.card + 1) / τ + 16 * τ / 2^(u-1)) := by
+  classical
+  refine le_trans (sum_le_sum fun w hw => ?_)
+    (weighted_sum (e := u - 1) (by omega) hH (fRatio m X) (fRatio_nonneg m X)
+      (fRatio_le_one m X) (sum_fRatio_le m X) (fun _ hf => fRatio_supp hu hXu hf) hτ)
+  rw [oddPairs, mem_filter] at hw
+  exact cross_pattern_sum hn hm hX hY h01 hw.2.2
+
 end SixFifths.Lattice
