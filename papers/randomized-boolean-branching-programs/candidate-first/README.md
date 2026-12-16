@@ -66,7 +66,23 @@
 
 [How close can a writer get to three reads per output bit? (PDF, 13 pages)](windows.pdf) · [LaTeX source](windows.tex) · [Finite checks](check_windows.py) · [Recorded output](windows-results.txt)
 
+[One short lookup for the last output bits, 12 pages (PDF)](lookup.pdf) · [LaTeX source](lookup.tex) · [Finite checks](check_lookup.py) · [Recorded output](lookup-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## One short lookup for the last output bits
+
+**Theorem BX, [pp. 1–5](lookup.pdf).** For fixed error $\varepsilon$ and $.49n\le d=n-k\le .51n$, write
+
+$$
+ f_\pi(x)=(F(x),C(Z(x),\pi_{j(Z(x))})).
+$$
+
+The prefix $F(x)$ of length $k-O_\varepsilon(\sqrt{\log k})$, the tag $Z(x)$ of length $\log k+O_\varepsilon(\sqrt{\log k})$ and the block address are computed uniformly in deterministic polynomial time without advice. One block of $O_\varepsilon(\sqrt{\log k})$ public bits supplies the remaining parameters for loss $\log\log k+O_\varepsilon(1)$ against unrestricted adaptive reads. Short walks restart at block boundaries. A uniform table of $O_\varepsilon(n)$ bits succeeds with probability $1-2^{-\Omega(n)}$ simultaneously throughout the central range. Use U outside this range.
+
+**Theorem BY, [p. 2](lookup.pdf#page=2) and [pp. 6–12](lookup.pdf#page=6).** Put $e=k-|F(x)|$ and $r=\lceil\log(n/\lceil\log(2(k+2))\rceil)\rceil$. Stop after $d-r$ reads in the ideal experiment. The expected number of distinct tags among matching inputs is at least $(1-16\eta)2^{r+e}$ for a fixed sufficiently small $\eta$. The tag length is within a constant of the minimum for this bound. Keeping one input per tag loses at most the same number of duplicates on every accepting subset, even when the remaining decisions use the entire public table.
+
+This result localizes access to public parameters. Its guarantee averages over candidates and it does not assert the input probe bound of BV. The total advice remains linear. A uniform polynomial-time rule generating suitable blocks consistently at every address remains open.
 
 ## How close can a writer get to three reads per output bit?
 
@@ -623,7 +639,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-two scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-three scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -660,6 +676,7 @@ python3 -B check_batches.py | diff -u batches-results.txt -
 python3 -B check_moving.py | diff -u moving-results.txt -
 python3 -B check_rereads.py | diff -u rereads-results.txt -
 python3 -B check_windows.py | diff -u windows-results.txt -
+python3 -B check_lookup.py | diff -u lookup-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -694,10 +711,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error moving.tex
   pdflatex -interaction=nonstopmode -halt-on-error rereads.tex
   pdflatex -interaction=nonstopmode -halt-on-error windows.tex
+  pdflatex -interaction=nonstopmode -halt-on-error lookup.tex
 done
 ~~~
 
-All thirty-two notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -758,6 +776,8 @@ The [checks for moving cuts](check_moving.py) reproduce the [recorded output](mo
 The [reread checks](check_rereads.py) reproduce the [recorded output](rereads-results.txt). They enumerate 17,692 output lists, 65,536 samples on overlapping blocks, 59,049 compatibility entries and 4,096 runs of the identity example. They also compare 1,024 polynomial evaluations against direct field arithmetic, check 16 balanced maps and test 10,752 projections of suffix lists.
 
 The [sliding window checks](check_windows.py) reproduce the [recorded output](windows-results.txt). They test 1,001 selector ranks, 2,040 product counts, 65,534 directed cuts and 762 unions of blocks. They compare 4,032 collision sums and 16,384 hit counts with exact calculations, verify 1,024 small permutations including 832 rank repairs and check 753 fixed-size conditioning bounds. A scaled eight-bit example gives all 256 distinct images after completing the output to a permutation. Its exact worst conditional advantage at four reads is $21/32$. It checks the computation at toy sizes where the asymptotic error guarantee does not apply.
+
+The [lookup checks](check_lookup.py) reproduce the [recorded output](lookup-results.txt). They verify 43,272 joint counts, 1,024 exact variances and 7,680 single-block evaluations. The marker checks enumerate 1,024 interpolation images. In a six-bit example the script tests 8,448 accepting subsets and computes optimal adaptive gaps for 16 toy tables. The gaps range from $1/4$ to $1/2$ at this scale, outside the asymptotic guarantee.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
