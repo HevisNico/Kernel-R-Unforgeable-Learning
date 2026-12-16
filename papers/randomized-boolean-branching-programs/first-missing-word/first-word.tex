@@ -1,0 +1,340 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={The first missing word of the walk decoder},pdfsubject={Prefix extension, shorter circuits and lexicographic search in Theorem K}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 16 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}Theorem K \quad / \quad First missing words}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 14}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\img}{\operatorname{Im}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\K}{\href{\Kref/linear.tex}{Theorem K}}
+\newcommand{\prefixLen}{\mathcal Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\canonical}{y_n^\star}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULTS}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont The first missing word of the walk decoder\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}Which bits of the lexicographic minimum can we determine before we solve the search problem?\par}
+
+\krsub{Two searches with different answers}
+In \K{} of \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/100}{PR~100}, a polynomial-time decoder \(G_n\) enumerates public parameters that fail one or more tests. Its \(A\) output bits describe several walks in order. Fix the encoding on page 2. We study
+\[
+  \canonical=\min_{\rm lex}\big(\bits^A\setminus\img G_n\big)
+\]
+and the related task of finding any word in this complement. The claims below are for fixed \(0<\eps<1\) and sufficiently large \(n\), on K's full range of tests.
+
+\boxnote{\krbold{Theorem 1.} In the first walk let \(P_*\) be the shortest tested length, \(\eta_1\) its hit threshold as a fraction of length, and \(4R_1\) the bits per transition between records. The number \(\prefixLen\) of leading zeros of \(\canonical\) satisfies
+\[
+ (1-2^{-60})\eta_1P_*-1
+ \ \le\ \frac{\prefixLen-a_1}{4R_1}+1
+ \ <\ \lceil\eta_1P_*\rceil ,
+\]
+where \(a_1\) is the initial vertex length. In particular
+\(\prefixLen=\Theta_\eps(n/(1+\log\log\log n)^2)\).}
+
+\krbold{Theorem 2.} Deleting known zero prefixes in \emph{each} walk gives a polynomial-time reduction to a shorter decoder with \(A-\Omega_\eps(n)\) output bits. Reinserting the zeros recovers the exact minimum from the shorter minimum.
+
+\krbold{Theorem 3.} For the task of finding \emph{any} missing word, a second reduction needs at most \(A/64\) output bits. Both reductions retain the original difference between output and input lengths.
+
+\krsub{Scope}
+These results concern the test schedule in PR~100, subject to its stated hypotheses. They leave deterministic polynomial-time selection open. Pages 11--12 separate the task of finding any word from the choice of a particular minimum. Page 13 assumes Theorem M as well. A different search can then meet the exposure goal entirely inside \(\img G_n\).
+
+\ptitle{02 \quad / \quad THE CIRCUIT}{Fix the image and the word order}
+Let a table be the concatenation of the rank walks in step order, followed by the final hash walk. Each walk starts with its vertex, then its four-bit labels in chronological order. Within a label use the low bit first as in \href{\Kref/check_linear.py}{the finite decoder}. Take the origin as the all-zero vertex. Use the label permutations of \href{\Kref/check_walk.py}{the walk code}. In particular, label zero fixes the origin. Compare the resulting bit strings from left to right with \(0<1\).
+
+\krsub{Flags and invalid descriptions}
+A test of one walk is specified by a header. It can use completed earlier walks. For each of the first \(P\) recorded vertices it specifies a set of bad vertices. The sets are fixed once the earlier walks and test are fixed. A test flags if at least \(\lceil\eta P\rceil\) of these records hit their respective sets.
+
+Take the decoder of \href{\Kref/linear.tex\#L220-L251}{K, page 6}. For each test it copies the other walks and indexes the flagged words of this walk in lexicographic order. Use the all-zero table for invalid descriptions. This table flags by page 6 below. Thus the image is \emph{exactly} the union of the flagged tables. All word lengths and the orders of the maps inside K are fixed before searching.
+
+\boxnote{\krbold{The prefix issue.} A decoder that merely covers the unsuitable tables can contain additional words. Such words can change \(\canonical\). Our two reductions use the exact flag image. Their search guarantees do not require that a flag be necessary for a violation of the exposure bound.}
+
+\krsub{Relation to the original exposure question}
+In the \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94}{candidate-first experiment of PR~94}, an observer sees a candidate before reading \(n-k\) adaptively chosen coordinates of a uniform input. It has unrestricted computation. The target advantage is at most \(\eps\), at output length \(k-\log\log k-O_\eps(1)\). Logs are binary unless written \(\ln\).
+
+K proposes that any missing word supplies polynomial-time functions with this guarantee simultaneously for all sufficiently large \(k\le n\). The functions may depend on \(k\). The present arguments need no converse to that implication. They also make no claim of balance or of one permutation working at all lengths.
+
+\ptitle{03 \quad / \quad INPUTS TO THE PROOF}{A test budget for each walk}
+Here are the facts used from \href{\Kref/linear.tex\#L59-L140}{K, pages 2--3} and \href{\Kref/linear.tex\#L141-L251}{pages 4--6}. They are hypotheses for applying the bounds below. Put \(D=\lceil\log n\rceil\), fix the dyadic \(\alpha\in(\eps/64,\eps/32]\) of K, and use the middle lengths \(k,n-k\ge n^{1/3}\). For each \(k\), write \(l_k\) for the number of rank steps and put
+\[
+ U_k=k\lceil\log(4n/k)\rceil,\quad
+ v_k=\max(U_k,\lceil n/l_k^4\rceil),\quad
+ \eta_i=\alpha/(2i^2).
+\]
+Following K, use the least power of two \(P_k\ge16v_k/\eta_{l_k}\).
+Rank walk \(i\) has \(\max_{k:l_k\ge i}P_k\) records. A test at \(k\) uses the first \(P=P_k\) of them, with \(\eta=\eta_i\) and \(v=v_k\). The hash walk uses \(P=N\ge16n/\alpha\) records with \(\eta=\alpha,\ v=n\).
+In all cases \(M=\eta P\ge16v\).
+
+\krsub{What is known before revealing this walk}
+For every earlier history, the density of each bad set is at most \(q=\eta/32\). Rank tests replace larger sets by the empty set. The hash test bound holds even on arbitrary earlier tables. All vertex spaces have polynomial size. The graph takes
+\(R=32\lceil\log(32/\eta)\rceil\ge320\)
+independent four-bit labels between records.
+
+A rank header takes at most \(3U_k\) bits including the choice of test. A hash header takes at most \(3n+O(\log n)\). Indeed the prefix set costs at most \(n\) bits, the answers and candidate at most \(n\), and the labelled suffix less than \(2n/B\le n\) for the fixed \(B\ge2\) of K. These are counts of tests, independent of the earlier history. In particular \(3v+O(\log n)\) bits suffice, with \(v\ge n^{1/3}\) eventually.
+
+\krsub{A useful distinction}
+K saves \(b=\min(n,\min_k v_k)\) bits in a table of length \(A=\Theta_\eps(n)\).
+Counting alone ensures that every prefix of length less than \(b\) has a missing extension. The issue is what happens farther down the lexicographic order.
+
+\ptitle{04 \quad / \quad MOMENTS}{Mixing between prescribed moves}
+The eight moves on pairs modulo a power of two are
+\((x+2y+j,y)\), \((x,y+2x+j)\) for \(j=0,1\), and the four inverses. Eight more labels hold. Each label is a permutation. By the \href{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}{Gabber--Galil eigenvalue bound, Theorem 7.2}, the uniform lazy transition on the mean-zero space has norm at most
+\[
+   \rho_0=(1+5\sqrt{2}/8)/2<471/500=\rho .
+\]
+Laziness puts all eigenvalues in \([0,1]\). A prescribed label has norm one. A product with \(g\) free labels contracts the mean-zero space by at most \(\rho^g\), even if fixed permutations separate all the free labels.
+
+\krsub{An estimate for time-dependent hit sets}
+Select \(h\) records so that each transition between successive selected records contracts by at most \(\theta\). Begin with the uniform distribution at the first selected record. Let \(H\) count hits there and at all later selected records. For \(z>0\), use the weight \((1+z)^H\).
+
+In normalized real \(L_2\), let \(u\) be the constant one, \(x\) the current weighted density, \(s=\langle u,x\rangle\), \(e=\sqrt q\,\norm{x-su}\). Initially \((s,e)=(1,0)\). Multiply \(x\) by \(1+zD\), with \(D\) the indicator of the current hit set, then move to the next record. After the last record one can average. The next values obey
+\[
+ s\le s'\le s+z(qs+e),\qquad
+ e'\le\theta\big((1+z)e+zqs\big).
+\]
+Indeed \(\norm{Du}\le\sqrt q\), so \(\langle u,Dx\rangle\le qs+e\) by Cauchy--Schwarz. Also \(\norm{Dx}\le s\sqrt q+\norm{x-su}\). Removing the constant component cannot increase norm. Contract the remaining component after the update.
+
+\boxnote{For \(c,a\ge0\) with \(\theta((1+z)c+zq)\le c\) and \(z(q+c)\le a\), induction gives \(e\le cs\) and \(\E(1+z)^H\le(1+a)^h\). This estimate uses the density and contraction separately.}
+
+\ptitle{05 \quad / \quad FREE LABELS}{A bound uniform over the fixed bits}
+Prescribe whole labels anywhere, by a fixed pattern independent of the free bits. The initial vertex can be fixed. Call a record clean if the immediately preceding interval contains at least \(g\) free labels. Always treat the initial record as unclean. In a test of \(P\) records let \(h\) be the number of clean records, \(M=\eta P\), and charge all \(P-h\) others as hits. A flag then needs at least \(j=\lceil M\rceil-(P-h)\) clean hits.
+
+\krsub{Three sufficient conditions}
+Use \(\rho^{48}<1/16\) and \(\rho^5<3/4\). Fixed moves before the first clean record do not need to mix. A walk starting uniformly stays uniform until that record. Conditioning the initial vertex costs a factor of at most the number \(V\) of vertices.
+\begin{center}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.32}
+\begin{tabular}{lrrrrrrr}
+Case & \(g\)&\(q/\eta\)&\(\theta\)&\(z\)&\(c/q\)&\(a/q\)& Required \(j\)\\ \hline
+Prefix &48& \(1/32\)&\(1/16\)&3&\(1/4\)&\(15/4\)&\(\ge M/4\)\\
+Five labels &5& \(1/32\)&\(3/4\)&\(1/4\)&3&1&\(\ge39M/40\)\\
+Partition &48& \(2^{-61}\)&\(1/16\)&1&\(1/14\)&\(15/14\)&\(\ge M/2^{60}\)
+\end{tabular}
+\end{center}
+The last case needs \(M\ge2^{66}v\). Page 6 checks this and its density. All cases use \(v\ge8\). The constants satisfy the invariant on page 4.
+
+\boxnote{\krbold{Tail bound.} The probability of a given flag under these restrictions is at most \(V2^{-33v/8}\), for every earlier history.}
+
+Indeed Markov's inequality gives \(V(1+a)^h/(1+z)^j\). Using \(\ln 2>2/3\), it suffices to check
+\[
+ j\log(1+z)-\tfrac32(a/\eta)M\ge33v/8 .
+\]
+In the first row the left side is at least \((1/2-45/256)M\).
+In the second, \((5/4)^{16}>2^5\) gives at least \((5/16)(39/40)M-3M/64=33M/128\).
+In the third it is at least \((2-45/28)M/2^{61}\).
+Each meets the claim. Summing over the headers of page 3 and the polynomially many lengths and steps costs at most \(2^{-b/8+O_\eps(\log n)}\) in total failure probability.
+
+\ptitle{06 \quad / \quad THE FIRST WALK}{Locating the first nonzero label}
+The first rank step tests the random partition in \href{\Kref/main.tex\#L214-L239}{equation (6) of the rank note}. Write \(B_0=2^{j_0}\) for its fixed coarsest block count, with
+\(j_0\ge320+5\lceil\log(128/\alpha)\rceil\).
+The \(4D\) seed bits specify a polynomial of degree at most three over \(\F_{2^D}\). Use \(a_1=4D\) vertex bits. For a face with \(k\) free coordinates the test checks every block of every chosen partition size \(B\). The allowed deviation from \(k/B\) is \(\lceil\sqrt k\,B^{-1/5}\rceil/2\).
+
+\krsub{Why the special bound applies}
+At level \(B\), four-wise independence bounds the fourth central moment for one block by \(4(k/B)^2\) since \(k/B\ge1\) eventually. Markov's inequality and a union over the blocks cost \(64 B^{-1/5}\). Summing over \emph{all} dyadic \(B\ge B_0\) gives
+\[
+ q\le 512\,2^{-j_0/5}\le 2^{-55}\alpha/128
+      = 2^{-61}\eta_1 .
+\]
+Here \(2^{-1/5}<7/8\). No set is removed by K's density cutoff. Moreover \(\eta_1P_k\ge16l_k^2v_k\ge2^{66}v_k\), since \(l_k\ge B_0\).
+Let \(P_*=\min_k P_k\) and \(s_*=\lfloor(1-2^{-60})\eta_1P_*\rfloor\).
+
+\krsub{The two ends of the interval}
+Fix the starting vertex and all moves up to and including record \(s_*\), numbering records from one. Every assignment of these bits extends to a missing word. Indeed page 5 applies to each first-step test, and the later walks admit continuations for any past. Thus the lexicographic minimum starts with at least \(a_1+4R_1(s_*-1)\) zeros.
+
+On the other hand, zeros through record \(T=\lceil\eta_1P_*\rceil\) keep the walk at the origin. The zero polynomial puts all free coordinates into one block, violating the coarsest test for every sufficiently large \(k\). At a minimizing \(k\) these \(T\) hits flag regardless of the remaining bits. This proves Theorem 1 and verifies the default table on page 2.
+
+\ptitle{07 \quad / \quad THE SCALE OF THE GAP}{What the length schedule forces}
+Put \(L=\max_k l_k\). The rank note takes the smallest power of two satisfying
+\[
+ B\ge \max(B_0,10^5\log(4n/k)).
+\]
+It replaces \(j=\log B\) by \(\max(j_0,\lceil4j/5\rceil)\) until reaching \(j_0\). There are \(J\) levels and \(l_k=2+2J+B_0\).
+At \(k_0=\lceil n^{1/3}\rceil\) the starting exponent is maximal, so \(l_{k_0}=L\). This exponent grows as \(\log\log n+O(1)\). While above the fixed cutoff the update shrinks by a factor between \(4/5\) and \(9/10\), apart from the last update. Thus
+\[
+ L=\Theta_\eps(1+\log\log\log n).
+\]
+
+\krsub{A difference of two powers}
+Since \(U_{k_0}=O(n^{1/3}\log n)=o(n/L^4)\), the lower bound \(v_k\ge n/l_k^4\) is tight up to rounding at \(k_0\). Further, \(P_k\) lies between \(16v_k l_k^2/\eta_1\) and twice this quantity. Consequently
+\[
+ b=\Theta_\eps(n/L^4),\qquad
+ \eta_1 P_*=\Theta_\eps(n/L^2),\qquad
+ \prefixLen=\Theta_\eps(n/L^2).
+\]
+The ratio between the leading zero count and the counting guarantee grows as \(L^2\). The asymptotic threshold can be extremely large because \(B_0\) is fixed but large. These formulas are not practical estimates at small \(n\).
+
+\krsub{An obstruction to compressing the very same flags}
+The upper endpoint on page 6 gives a whole subcube of flagged words. Put \(u=a_1+4R_1(T-1)\). Every table starting with \(0^u\) belongs to the image, so
+\[
+          2^{-u}\le |\img G_n|/2^A\le 2^{-b}.
+\]
+Any decoder whose image covers these same flagged tables must therefore have at least \(A-u\) input bits. Its saving on this table space is \(O_\eps(n/L^2)=o(n)\). This leaves open a linear saving for a different test, representation or restricted range. It does not bound the number of parameters actually violating the exposure condition.
+
+\ptitle{08 \quad / \quad A SHORTER SEARCH}{Removing a linear number of bits}
+For every walk other than the first let \(P_{\min}\) be its smallest tested record count. Prescribe its first
+\(s=\lfloor3\eta P_{\min}/4\rfloor\) records by setting the initial vertex and all labels through that record to zero. On the first walk use \(s_*\) of page 6. These are fixed bit positions computed from the schedule alone.
+
+\krsub{Why the least word survives}
+After any completed history, there is a continuation of this walk with that zero prefix avoiding every one of its tests. The prefix or partition row on page 5 applies because every later interval has at least 48 free labels. Repeat with the next walk. Future tests use only the completed past and their current walk.
+
+Suppose the first missing word violates one of these zero prefixes. Keep the preceding walks unchanged. They have no flags. Replace this walk by a permissible one with the prescribed zeros and continue as above. The new word is smaller, a contradiction. This argument uses the order of the walks in the word.
+
+The final walk alone removes \(\Omega_\eps(n)\) bits since \(N\ge16n/\alpha\). Inserting fixed bits preserves lexicographic order, so the shorter decoder of page 9 gives Theorem 2.
+
+\krsub{An alternative for finding any missing word}
+Independently of the preceding reduction, fix every initial vertex. In every interval leave any five labels free and set all others to fixed values. The choices can vary by interval. Only the initial record is unclean, so \(j\ge M-1\ge39M/40\) since \(M\ge128\). The five-label row on page 5 applies. Since \(R\ge320\), the number of remaining bits \(A'\) is at most \(5A/320=A/64\).
+
+\boxnote{These two restrictions serve different purposes. The second can fix positions where the first missing word has ones. Any missing word of its shorter decoder still lifts to a missing word of K. We make no claim that the two deletions can be combined.}
+
+\ptitle{09 \quad / \quad RECOMPILING THE DECODER}{Keep the input saving}
+Both constructions fix positions in advance. Use \(A'\) for the number of free bits and \(I\) for the map that inserts the fixed bits. We construct in polynomial time a circuit
+\[
+             G'_n:\bits^{A'-b}\longrightarrow\bits^{A'} .
+\]
+In each construction the last walk has at least \(20(N-1)\) free bits for large \(N\), so \(A'>b\).
+
+\krsub{Indexing the offending completions}
+For one test, fix every earlier walk and let \(a\) count the free bits of the tested walk, including any unused suffix. By page 5 the number of flagging completions is at most \(2^a V2^{-33v/8}\). As \(\log V=O_\eps(\log n)\), this is at most \(2^{a-t}\) for \(t=4v+\lfloor v/16\rfloor\) eventually. If \(a<t\) it is zero.
+
+Encode a flagging table by its test header, the earlier free bits, an index of \(a-t\) bits and the later free bits. The header length is at most \(3v+O_\eps(\log n)\). Make it self-delimiting by reading the type, length and step first, then the test fields at known widths. Thus the total length is at most \(A'-b\) for large \(n\), since \(v\ge b\). Pad remaining positions.
+
+For each prefix of free bits, propagate counts of paths by current vertex and hits capped at the threshold. Only labels compatible with both the pins and that prefix are allowed. Parallel edges count separately. Vertex counts, record counts and integer bit lengths are polynomial. The bad sets are computable for the decoded earlier history by K. Comparing the index with the zero-child count at each position recovers exactly the desired completion.
+
+\krsub{What invalid inputs return}
+Use \(0^{A'}\) for invalid codes. Every word \(w\) for which \(I(w)\) flags is in the image. Therefore any missing word lifts. For Theorem 2 the inserted bits are all zero, so \(I(0^{A'})\) flags and the image is exactly the required preimage under \(I\). For Theorem 3 an extra default output is harmless. Neither construction supplies a polynomial-time algorithm for finding a missing word.
+
+\ptitle{10 \quad / \quad A STRICT UPPER BOUND}{The stationary prefix spends too much}
+This refinement of Theorem 1 concerns the first walk only. Fix a minimizing length \(k\), so \(P_k=P_*\). Since \(k\le U_k\le v_k\le\eta_1P_*/16\), we have \(k=o(n)\), while \(k\ge n^{1/3}\). Write \(B=B_0\) and \(m=\lceil n/B\rceil\).
+
+For a uniform \(k\)-set, let \(X\) be its intersection size with a fixed set of size \(m\). Define the hypergeometric tail
+\[
+ \tau=\Pr\!\left[X> k/B+\lceil\sqrt{k}\,B^{-1/5}\rceil/2\right].
+\]
+At every recorded vertex some coarsest block contains at least \(m\) coordinates. Thus even a completely arbitrary continuation fails the partition test for at least a \(\tau\) fraction of faces at each record. If \(s\) records are forced to the origin by the leading zeros, averaging over faces gives
+\[
+           s+(P_*-s)\tau\le \lceil\eta_1P_*\rceil-1 .
+\]
+Every face is tested and none of the partition sets is discarded by the cutoff.
+
+\krsub{Why the correction stays positive}
+The constant can be very small. Here is an elementary estimate. Put \(\mu=km/n\) and \(p_j=\Pr[X=j]\). Sampling without replacement gives \(\operatorname{Var}X\le k\) by nonpositive pairwise covariance. The interval \(|j-\mu|\le2\sqrt k\) has mass at least \(3/4\). Shift these indices up by \(4\lceil\sqrt k\rceil\) to reach the displayed tail.
+
+Throughout the shift \(j\le\mu+8\sqrt k\) and, for large \(n\),
+\[
+ \frac{p_{j+1}}{p_j}=\frac{(m-j)(k-j)}{(j+1)(n-m-k+j+1)}
+             \ge 1-\frac{64B}{\sqrt k}.
+\]
+Indeed the denominator is at least \(kn/(4B)\) and exceeds the numerator by at most \(12n\sqrt k\), by expansion. All shifted indices lie in the support. Using \(1-x\ge e^{-2x}\) for \(0\le x\le1/2\) gives \(\tau\ge(3/4)e^{-640B}\) eventually. Hence \(s/P_*\) stays strictly below \(\eta_1\) by a positive constant depending on \(\eps\).
+
+\ptitle{11 \quad / \quad SELECTING ANY WORD}{One search per walk}
+For the exposure guarantee it suffices to find \emph{any} missing word. This permits an adaptive reduction. Each search can use the answers of the earlier ones. It never needs a decision about the extendibility of a partially specified word.
+
+\krsub{Freeze only the completed past}
+Use the five free labels per interval on page 8. At walk \(i\), hardwire the earlier words that have already been chosen. Write \(a_i'\) for the number of free bits of the current walk. The tests now have a fixed bad set at each record. By the page 5 estimate and the header count, the page 9 encoding applied to this walk alone gives
+\[
+             D_{i,\mathrm{past}}:\bits^{a_i'-b}\longrightarrow\bits^{a_i'}.
+\]
+Indeed every nonempty step has a deadline \(P\) with \(a_i'\ge20(P-1)\) and \(\eta P\ge16v\ge16b\). The circuit can default to zero on every invalid description. The image contains every assignment causing a flag on this walk.
+
+\boxnote{\krbold{Induction.} Choose any word outside this image and insert the prescribed bits. No test on this walk flags. Later choices cannot change this fact. Continue through the hash walk. The assembled table has no flag and therefore lies outside the original image by page 2.}
+
+\krsub{What this changes in the circuit}
+Each query needs the data for one walk. It can treat the past as constants. The output lengths sum to at most \(A/64\), and every query retains the saving \(b\). This removes the need to copy earlier and later walks in a single query. It does not remove the test identifier, which can still have linear length. A single query may cover more than the offending words.
+
+The minimum has a different sensitivity to the encoding. On the next page, a small addition to the image changes what its first missing word describes. Any missing word still suffices for the original search. This is why the adaptive reduction can use a covering decoder.
+
+\ptitle{12 \quad / \quad A CONTROL EXPERIMENT}{What can unused descriptions encode?}
+This section changes the decoder. Keep the arities \(A-b,A\), the evaluation of exposure functions and all the original flags. K's original descriptions before padding have length at most \(A-12v\). Reserve a leading zero for them and let the leading-one branch initially return the default table. This represents the image of page 2 exactly.
+
+\krsub{Changing just the reserved branch}
+Let \(R(w,u,v)\) be a polynomial-time relation with \(|u|=p, |v|=q\) and \(p,q\le b\). The instance \(w\) is public and of polynomial length in \(n\). Write \(D=2b+2\). For large \(n\), every prefix
+\[
+                  0^D a,\qquad |a|=1+p ,
+\]
+admits a missing extension in the original decoder by page 6, since \(D+1+p\le3b+3\) and \(\eta_1P_*\ge16B_0^2 b\).
+
+On the reserved branch read \(a,v\) and an arbitrary suffix \(z\) of length \(A-D-1-p\). If \(a=0u\) and \(R(w,u,v)\) is false, output \(0^Daz\). Otherwise return the default. This fits because
+\[
+            1+(1+p)+q+(A-D-1-p)=A+1+q-D\le A-b.
+\]
+Use any excess bits as padding. For each \(u\) with a counterexample, the branch fills its whole prefix class. For each \(u\) without one, some extension still survives. The class \(a=10^p\) always has an extension.
+
+\boxnote{The bit at position \(D+1\) of the modified first missing word is zero exactly when \(\exists u\,\forall v\,R(w,u,v)\). In the yes case the next \(p\) bits give the least such \(u\). All newly covered outputs together occupy at most a \(2^{-D}\) fraction of the table space.}
+
+For a quantified Boolean instance choose \(n\) polynomial in its size so \(p,q\le b\), using page 7. The displayed bit therefore encodes a two-block quantified decision problem in this varying-instance family. This gives no hardness result for the fixed unary family in Theorem 1. Every missing word of the modified decoder is still valid for the original search.
+
+\ptitle{13 \quad / \quad A DIFFERENT SEARCH}{When every lifted table is in the image}
+A later revision of PR~100 proposes \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/008ee97b820757c3cc9b8987a44eef8f90371244/papers/randomized-boolean-branching-programs/candidate-first/slots.tex\#L28-L45}{Theorem M}. Its first case supplies the same output guarantee without public parameters for all sufficiently large \(k\le c_\eps n\), with unrestricted adaptive reads. The result here assumes this case in addition to K.
+
+\boxnote{\krbold{Theorem 4.} There is a polynomial-time constructible circuit with at most \(A/64\) output bits and a linear difference between output and input lengths. Every missing word gives parameters attaining the target on page 2 over the full range. Yet \emph{every} word in its output space, missing or otherwise, lifts to a table in \(\img G_n\).}
+
+\krsub{Change the tests, keep the table coordinates}
+Fix a dyadic \(0<\delta<\min(c_\eps,1/2)\). Use M for \(k<\delta n\) and K otherwise. Keep all original walks and omit the tests with \(k<\delta n\), as allowed on \href{\Kref/linear.tex\#L248-L251}{K, page 6}. For retained tests \(v\ge\delta n\). Put \(b'=\lfloor\delta n\rfloor\). The decoder on the original table with these tests has saving \(b'\). Its first missing word has at least \(b'-1\) leading zeros by counting. This exceeds the full decoder's upper bound \(u=o(n)\) on page 7 for large \(n\).
+
+\krsub{Force a discarded flag while reducing the search}
+Set every initial vertex to zero. Set all labels in the first \(t=\lfloor b'/4\rfloor\) intervals of the first walk to zero. In every remaining interval of every walk leave five labels free and set the others to zero. There are enough intervals since a retained middle length has \(P_k\ge16\delta n\). For any retained test the number of unclean records is at most
+\[
+           1+t\le1+v/4\le 2v/5\le M/40.
+\]
+Thus \(j\ge39M/40\). The five-label estimate on page 5 applies. Recompile as on page 9 with \(b'\) in place of \(b\). The last walk still contributes \(20(N-1)>b'\) free bits. Missing words avoid all retained flags.
+
+For the original tests the stationary prefix has \(1+t\ge T\) records eventually, since \(T=o(n)\) by page 7. It forces the discarded partition flag of page 6 on every lift. This separates the two sets of solutions in the same coordinates.
+
+\krsub{Consequence for the contrapositive}
+This search still needs a selector. The disjoint solution sets show why a lower bound for computing the minimum of one particular decoder would say little about the exposure task.
+
+\ptitle{14 \quad / \quad REPRODUCIBILITY}{What to verify}
+\raggedright
+\krsub{Formal part}
+The module \texttt{ExposureWalk.lean} in \texttt{learning-manufacture/lean}
+separates the real inner product argument from the numerical bounds.
+Theorem \texttt{spectral\_step} derives the two recurrences on page 4 from a unit vector, a hit operator and the mean and contraction assumptions. Theorem \texttt{Run.moment} iterates the invariant. Theorems \texttt{prefix\_tail}, \texttt{thin\_tail} and \texttt{partition\_tail} give the three exponents on page 5 under the scalar run and Markov hypotheses, before charging \(V\).
+
+Applying the operator argument to walks, the eigenvalue estimate, the construction and count of tests, uniform decoding, the asymptotic claims and the reductions on pages 6--13 remain paper arguments. In particular this module does not formalize K.
+
+\krsub{Independent checks}
+Run \texttt{python3 -B check\_first\_word.py} with Python 3.10 or later and assertions enabled. The script uses the standard library. See \texttt{results.txt} for the expected output.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+\item Rational inequalities check all three choices of constants. Path counts test the moments on twelve lazy Margulis walks with fixed and free moves.
+\item A toy decoder with two dependent walks enumerates 139,264 codes for 64 pairs of full and shortened images. It compares their exact minima. Dropping one test puts all 945 escapes of the restricted examples inside the old images.
+\item The averaging inequality is checked on 20,480 small partition examples. The reserved branch is tested on all 65,536 relations on two plus two bits.
+\end{itemize}
+The examples test the mechanisms outside the asymptotic schedule.
+
+\krsub{Sources and review priorities}
+The base documents for pages 1--12 are frozen at \href{\Kref/README.md}{PR~100, commit \texttt{2c2cdef}}. Read \href{\Kref/linear.tex}{the linear-length note} for the walk schedule and decoder, \href{\Kref/main.tex}{the rank note} for the partition parameters, and \href{\Kref/walk.tex}{the walk note} for the graph. The spectral input is \href{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}{Construction 7.1 and Theorem 7.2} in the expander notes. The original length question is \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94}{PR~94, Theorem 13}.
+
+The decisive checks are the ordering of the tests, the treatment of fixed labels before the first clean record and the saving after the header is restored. The unresolved algorithmic question concerns the remaining free labels.
+\end{document}

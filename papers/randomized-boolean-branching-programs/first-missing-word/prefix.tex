@@ -1,0 +1,292 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Short certificates for the first nonzero bit},pdfsubject={Approximating the stationary prefix of the first missing word}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad RANGE AVOIDANCE}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research note \enspace · \enspace 16 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}First missing words \quad / \quad Prefix certificates}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 11}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6.2pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.10}\raggedbottom
+\newcommand{\bodytype}{\fontsize{11.8pt}{15.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\F}{\mathbb F}
+\newcommand{\img}{\operatorname{Im}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Kref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\K}{\href{\Kref/linear.tex}{Theorem K}}
+\newcommand{\prefixLen}{\mathcal Z}
+\newcommand{\poly}{\operatorname{poly}}
+\newcommand{\canonical}{y_n^\star}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\old}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/bd809b515e6aa7c97bee11d39bb2ceee88a71381/papers/randomized-boolean-branching-programs/first-missing-word/first-word.tex}
+\newcommand{\FW}{\href{\old}{the first-word note}}
+\newcommand{\un}{\mathrm{unif}}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\nn}{\mathcal N}
+\newcommand{\cert}{s_{\rm c}}
+\newcommand{\obs}{\mathcal C}
+\newcommand{\allp}{S_{\rm all}}
+\newcommand{\szer}{S_0}
+\newcommand{\pt}{P_*}
+\newcommand{\loss}{\ell}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULT}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont Short certificates for the first nonzero bit\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}How far can we prescribe a walk before the decoder covers every continuation?\par}
+
+\krsub{Two stopping points}
+Use the full schedule of \K{} with the exact image and bit order of \FW. Fix the error tolerance and take \(n\) sufficiently large. Let \(\szer\) be the largest number of initial records through which the all-zero prefix extends to a missing word. Let \(\allp\) be the largest number through which \emph{every} prefix has such an extension. Prefixes include the start and all moves up to the indicated record.
+
+\boxnote{\krbold{Theorem.} There is an integer \(\cert\) specified by a monotone test for the existence of a short list of faces. With \(L\) the maximum number of rank steps and \(d=\log_2(2/\eta)\) for the first hit threshold \(\eta\),
+\[
+ \left\lfloor(1-\lambda)\cert\right\rfloor
+ \ \le\ \allp\ \le\ \szer\ \le\ \cert,\qquad
+ \lambda=L^{-118/d+o(1)} .
+\]
+A list proving the upper bound has at most \((\log n)^{1+o(1)}\) entries and can be verified in polynomial time. Each entry specifies one face, possibly at a different deadline. Independently of this approximation, \(0\le \szer-\allp\le\lceil\log_2 n\rceil+1\).}
+
+The first-word note located the first one to within a small fixed fraction. Here the relative uncertainty tends to zero for the \emph{same} decoder. Page 8 translates the bounds to bit positions. The large constants in K make this an asymptotic result.
+
+\krsub{What can be computed}
+In polynomial space and time \(2^{o(n/(\log n)^C)}\) for every fixed \(C>0\), we can find \(\cert\), its upper certificate and an extendible initial piece of the first walk. Alternatively, \(O(\log L)\) queries to one tally language in \(\mathrm{NP}\) suffice for a relative \(O(\lambda)\) estimate. The exact first word and a deterministic polynomial-time selector remain open.
+
+\krsub{Why the certificate is nearly sharp}
+Dropping the edges between visits makes it easy to certify impossibility by adding up hit counts. In the converse direction we first spread visits across vertices. We gradually replace these distributions by uniform ones to pay for connecting paths. Page 10 shows why these counts can still miss a growing number of positions when the test sets change.
+
+\ptitle{02 \quad / \quad SETUP}{Why the first walk can be isolated}
+Use the versions of \href{\Kref/linear.tex\#L59-L137}{K, pp. 2--3} and \href{\Kref/main.tex\#L214-L239}{the partition test} pinned in the previous note. We assume their schedule, computability and walk hypotheses. All logs are binary except \(\ln\). For \(k,n-k\ge n^{1/3}\), put
+\[
+ U_k=k\lceil\log(4n/k)\rceil,\quad v_k=\max(U_k,\lceil n/l_k^4\rceil),
+ \qquad 16v_k l_k^2/\eta\le P_k<32v_k l_k^2/\eta .
+\]
+Here \(l_k\) counts rank steps, \(\eta=\alpha/2\) is a fixed power of two and \(P_k\) is a power of two. Write \(\pt=\min_k P_k\), \(L=\max_k l_k\). By \href{\old}{the schedule calculation on p. 7},
+\[
+ L=\Theta_\eps(1+\log\log\log n),\qquad \pt=\Theta_\eps(n/L^2).
+\]
+
+\krsub{The tests seen by the first walk}
+A face is specified by its \(k\) free coordinates. Its partition test uses one fixed set \(\bad_f\) of bad vertices, independent of the record number. A vertex supplies the coefficients of a cubic or lower-degree polynomial. Its values on the coordinates give nested partitions. The test checks the block counts in equation (6) of the rank note. At deadline \(P_f=P_k\) the test passes precisely when
+\[
+     \sum_{t=1}^{P_f} {\bf1}_{\bad_f}(x_t)<\eta P_f .
+\]
+We can ignore duplicate copies indexed by candidate headers. The origin belongs to every \(\bad_f\), since the zero polynomial puts all coordinates in one block. By \href{\old}{the fourth-moment estimate on p. 6}, the uniform density of each set is at most \(q=\eta/2^{61}\), so none is discarded by the cutoff.
+
+\krsub{Extension to the rest of the table}
+The decoder image is exactly the union of flagged tables. After any passing first walk, every subsequent walk admits a passing choice given its past, by the conditional bounds of K. We may therefore study the first walk alone. This argument needs neither the exposure implication nor Theorem M.
+
+\krsub{The two true stopping points differ by very little}
+Put \(b=\lceil\log n\rceil+1\). Take a passing first walk beginning with \(\szer\) origin records. Prescribe any prefix through record \(\szer-b\). From its endpoint return to the origin in exactly \(b\) record intervals, possible by the graph bound on page 7. Copy the reference walk's moves after record \(\szer\). Before the join, the reference hit every test at every record, so no count can increase. After the join the recorded vertices coincide. Consequently
+\[
+                        \szer-b\le\allp\le\szer .
+\]
+The return path may depend on the endpoint. Later walks may depend on the entire modified first walk.
+
+\ptitle{03 \quad / \quad WHICH TESTS MATTER}{A short initial part has few tests}
+Define \(J\) to be the greatest nonnegative integer with
+\[
+     2^J\le \frac{L^2}{(1+\lceil\log L\rceil)^4}.
+\]
+We work eventually, so \(J\ge d\). Put \(D_j=2^j\pt\) for \(0\le j\le J\), \(H=D_J\). The first block \(I_0\) consists of positions \(1,\ldots,\pt\). For \(j>0\) take \(I_j=(D_{j-1},D_j]\). Empty test families at some deadlines cause no difficulty. We have \(H=o(n)\), while the first walk has at least a constant times \(n\) records by taking \(k=\lfloor n/2\rfloor\).
+
+\krsub{A bound on the number of early faces}
+Use as constraints the faces with \(P_f\le H\). For rounding we also inspect the faces with \(H<P_f\le4H/\eta\). Let \(\nn\) count both groups combined. Then for \emph{every} fixed \(C>0\),
+\[
+                     \log \nn=o\big(n/(\log n)^C\big).                 \tag{1}
+\]
+Indeed \(P_k\ge16n/(\eta l_k^2)\), so a counted length has \(l_k=\Omega_\eps((\log L)^2)\). The schedule bound
+\(l_k=O_\eps(1+\log\log(4+\log(4n/k)))\)
+forces
+\[
+ \log(4n/k)\ \ge\ 2^{\,2^{\,\Omega_\eps((\log L)^2)}} .
+\]
+This grows faster than \(\log\log n=2^{O_\eps(L)}\). Thus \(k=o(n/(\log n)^A)\) for every fixed \(A\), uniformly here. Bound the number of free sets by \(n^k\) at each of at most \(n\) lengths. This proves (1).
+
+\krsub{The precision used below}
+Set \(g=59\) and define
+\[
+ r_i=2^{-g\lfloor(J-i)/d\rfloor},\qquad
+ \lambda=r_0,\qquad \xi=\eta\lambda/2^{g+4}.
+\]
+Since \(J=2\log L-O(\log\log L)\), this gives the rate on page 1. Both \(1/\xi\) and \(H/\pt\) grow at most as fixed powers of \(L\). The number \(r_i\) is the fraction of block \(i\) that we will replace by the uniform law.
+
+\ptitle{04 \quad / \quad THE UPPER CERTIFICATE}{A list that rules out a prefix}
+Fix \(0\le s\le\pt\) and reserve the first \(s\) records for the origin. Write \(m_i\) for the remaining length of \(I_i\). A certificate is a nonempty list \(F\) of tests with deadlines at most \(H\), allowing repetitions. Define the load of vertex \(v\) in block \(i\) by
+\[
+        a_i(v)=\sum_{f\in F:\ P_f\ge D_i}{\bf1}_{\bad_f}(v).
+\]
+The verifier checks membership in the test family and the inequality
+\[
+       s|F|+\sum_{i=0}^J m_i\min_v a_i(v)
+                  \ \ge\ \eta\sum_{f\in F}P_f .                    \tag{2}
+\]
+The vertex space has size \(V=2^{4\lceil\log n\rceil}\). Enumerating it and evaluating the block tests takes polynomial time per list entry.
+
+\boxnote{\krbold{Soundness.} Each reserved record contributes one hit to every test in the list. Every other position in \(I_i\) contributes at least \(\min_v a_i(v)\) hits. Passing every test would give a sum strictly below the right side of (2). The bound holds even if the remaining vertices can be chosen independently.}
+
+Increasing \(s\) by one adds \(|F|-\min_v a_0(v)\ge0\) to the left side. For the length cap \(T\) on page 5 let \(\obs(n,s)\) mean that some list of at most \(T\) entries verifies. Define \(\cert=\max\{s:\neg\obs(n,s)\}\). For \(s=0\) uniform independent vertices give expected cost at most \(q\sum_f P_f\), so no list verifies. At \(s=\pt\) a single shortest test verifies.
+
+\krsub{Why combine different deadlines?}
+Take three symbols \(o,a,b\), threshold \(13/32\) and bad sets \(\{o,a\}\) at time 8 and \(\{o,b\}\) at time 16. After two initial \(o\)'s either test alone is feasible. Together they cost at least \(4+6=10\) hits against an allowance of \(39/4\). One initial \(o\) works, followed by two \(a\)'s, five \(b\)'s and eight \(a\)'s. This finite illustration uses no density bound.
+
+\ptitle{05 \quad / \quad THE CONVERSE}{A plan when no short list verifies}
+In each block assign the \(m_i\) free records a common distribution \(p_i\) on the vertices. Initially all distributions are uniform. The following update is a feasibility algorithm by \href{https://theoryofcomputing.org/articles/v008a006/}{multiplicative weights}. Take
+\[
+            \beta=\frac{\xi\pt}{4H},\qquad
+            T=\left\lceil\frac{\lceil\log V\rceil}{\beta^2}\right\rceil .
+\]
+This is at most \((\log n)^{1+o(1)}\). If every early face satisfies
+\[
+      s+\sum_{i:D_i\le P_f}m_i\,p_i(\bad_f)
+               \ \le\ (\eta+\xi)P_f,                            \tag{3}
+\]
+return these distributions. Otherwise choose a violated test \(f_t\). In each active block multiply each bad vertex's weight by \(1-\beta\), then normalize. Inactive blocks stay unchanged.
+
+\krsub{If there are \(T\) violations}
+For block \(i\), let \(u_t\) be its current bad probability in round \(t\), zero if inactive. Starting with unit weights, the sum of weights after \(T\) rounds is at most \(V\exp(-\beta\sum_t u_t)\). A vertex of minimum load has weight \((1-\beta)^{\min_v a_i(v)}\). Since \(\ln(1+x)\ge x-2x^2\) for \(x\ge-1/2\), comparison gives
+\[
+     \sum_t u_t-\min_v a_i(v)
+       \le 2\beta T+\frac{\ln V}{\beta}\le3\beta T .
+\]
+The log bound follows from \(\ln y\ge1-1/y\) for \(y>0\). Multiply by \(m_i\) and sum over blocks. The total difference is at most \(3\beta HT<\xi\pt T\). Summing the violations of (3) therefore gives (2) for the list of the \(T\) chosen tests.
+
+\boxnote{Consequently \(\neg\obs(n,s)\) supplies a plan satisfying (3). There is no need to identify an optimal distribution. A plan alone still ignores the edges between consecutive recorded vertices.}
+
+\ptitle{06 \quad / \quad MAKING ROOM}{Different replacement rates at each scale}
+Take a plan at \(s=\cert\). In block \(i\) replace fraction \(r_i\) of its entire mass by the uniform law. This includes the reserved origins. Keep \(s'=\lfloor(1-\lambda)s\rfloor\) of the surviving origins at the start. We can prescribe any legal walk through these \(s'\) records. Charging each as a hit can only overestimate the cost. The leftover fractional origin mass belongs to the free part of the first block. Normalize each remaining block's mass by its remaining length.
+
+\krsub{A loss that pays for rounding}
+Consider a test with \(P_f=D_j\le H\). In units of \(P_f\), let \(h\) be its original expected hits. We have \(h\le\eta+\xi\). The first \(2^{-d}P_f=\eta P_f/2\) records can contribute at most \(\eta/2\). Beyond them, every block has
+\[
+         r_i\ge c:=2^{-g}r_j .
+\]
+Indeed \(i\ge j-d\), and the exponents on page 3 differ by at most \(g\). If the cutoff falls inside the first block, use its actual order with the reserved origins first. The removed hits are at least \(c(h-\eta/2)\). The fresh uniform hits are at most \(qr_j\le c\eta/4\), since \(g=59\). Even allowing an extra \(\xi\) for the realization on page 7, the cost is at most
+\[
+   (1-c)h+c\eta/2+c\eta/4+\xi
+            \le\eta+2\xi-c\eta/4 <\eta .                         \tag{4}
+\]
+The last step uses \(16\xi\le c\eta\).
+
+\krsub{Why it is safe to stop at \(H\)}
+The last \(d\) blocks have \(r_i=1\). Every position after \(2^{-d}H\) is therefore uniform in the plan. For any test with \(H<P_f\le4H/\eta\) the first \(H\) positions after rounding contribute at most
+\[
+              (\eta/2+q+\xi)H<3\eta H/4 .                       \tag{5}
+\]
+The gradual increase in the replacement fraction lets the final blocks forget the plan while retaining almost all of the prescribed prefix.
+
+\ptitle{07 \quad / \quad REALIZATION}{From distributions to a legal walk}
+By (3) at a shortest deadline, \(s\le(\eta+\xi)\pt<\pt/2\). We construct the part after the prescribed records through time \(H\), controlling each of the \(\nn\) tests up to \(D=\min(P_f,H)\).
+
+\krsub{Travel and holding}
+The uniform transition between records has norm at most \(1/16\) on the mean-zero space by \href{\old}{the walk estimate on p. 4}. Thus after \(b=\lfloor(\log V)/4\rfloor+1=\lceil\log n\rceil+1\) record intervals each matrix entry differs from \(1/V\) by at most \(16^{-b}<1/V\). Every ordered pair is connected. A path with labels can be found by propagating reachable vertices for exactly this many intervals, each of \(R_1\) moves. Holding labels allow waiting.
+
+Cut the free part of each block into pieces of \(B=\lceil4b/\xi\rceil\) records with one shorter remainder. Choose a target vertex for each full piece. Spend the first \(b\) records reaching it and hold there. Charge all travel records and all remainders as hits. Their total cost through \(D\) is at most \(bD/B+(J+1)B\le\xi D/2\) eventually. If there is no prescribed start one can start at the first target.
+
+\krsub{Simultaneous choice of targets}
+Give each test weight one and use \(\gamma=\xi/8\). In a full piece with planned law \(p\) let \(z_f(v)={\bf1}_{\bad_f}(v)-p(\bad_f)\) for active tests, zero otherwise. Choose \(v\) minimizing \(\sum_f w_f z_f(v)\). This sum is nonpositive by averaging over \(p\). Update \(w_f\) by the factor \(1+\gamma z_f(v)\), so the total weight never exceeds \(\nn\).
+
+For each test the log estimate on page 5 gives
+\[
+       B\sum z_f(v)\le 2\gamma D+B\ln(\nn)/\gamma\le\xi D/2 .
+\]
+Indeed \(B\ln(\nn)\le\xi^2\pt/32\) eventually by (1). Each deadline ends a block. Counting all positions at their target and adding the travel and remainder allowance thus costs at most \(\xi D\) above the plan.
+
+\ptitle{08 \quad / \quad EXTENSION}{Finishing the proof and locating the bit}
+The constructed first \(H\) records pass every test ending by then, by (4). A test ending later has spent at most \(\eta P_f/2\) hits. For \(P_f\le4H/\eta\) use (5) and \(P_f\ge2H\). Beyond that, even charging every one of the \(H\) records costs less than \(\eta P_f/4\).
+
+\krsub{A random suffix is sufficient for existence}
+Fix the entire constructed past. Every later transition is free. For a test with \(P_f>H\), a flag requires at least \(\eta P_f/2\) further hits among \(P_f-H\) records. Use the prefix estimate of \href{\old}{the first-word note, pp. 4--5} with this actual remaining requirement. The density is at most \(\eta/32\), the number of free labels per interval exceeds 48 and \(\eta P_f\ge16v_k\). Starting at the fixed vertex at time \(H\) costs at most a factor \(V\) by comparison with a uniform start there. The probability of a flag is at most \(V2^{-33v_k/8}\).
+
+For each \(k\) there are at most \(2^{3U_k}\) tests and \(U_k\le v_k\), \(v_k\ge n^{1/3}\). Summing gives a probability below one eventually. The next walks admit continuations by page 2. This proves \(\allp\ge s'\). Equation (2) at \(s=\cert+1\) proves \(\szer\le\cert\).
+
+\krsub{Bit positions}
+Put \(A(t)=4\lceil\log n\rceil+4R_1(t-1)\) for \(t\ge1\). This many bits describe the first \(t\) records. Let \(Z\) count the initial zeros of the lexicographically first missing word. Then
+\[
+                 A(s')\le Z<A(\cert+1) .
+\]
+Indeed \(A(\szer)\le Z<A(\szer+1)\). Also \(\szer=\Theta_\eps(\pt)\) by the previous note. With the \href{\Kref/check_walk.py\#L15-L23}{low-bit-first labels}, \(Z-A(\szer)\) is a multiple of four. At the origin every even label and every holding label can be replaced by zero without changing any recorded vertex. The first nonzero label must be one of \(1,3,5,7\), all starting with a one.
+
+\krsub{Resolution and a promise problem}
+The bit interval has width \(O_\eps(1+\lambda\pt)\), which is \(o(n/L^4)\) when \(d<59\). In this regime it is narrower than the input saving of K. Also, consider the promise of distinguishing an extendible zero prefix through \(s\) records from the existence of a prefix with no extension through \(\lfloor(1-\lambda)s\rfloor\) records. The first case excludes \(\obs(n,s)\). The second forces it by pages 5--8. With extendibility as the yes case this gives a \(\mathrm{coNP}\) verifier on the promise. A zero-record prefix is empty.
+
+\ptitle{09 \quad / \quad COMPLEXITY}{A tally question about short lists}
+The test \(\obs(n,s)\) is monotone in \(s\) on \(0\le s\le\pt\). Encode a pair by the unary length \((n+s)^2+s\). This code is injective and polynomially decodable. Reject invalid codes. All parameters use integers or fixed dyadic constants. The schedule and the list verifier are polynomial time in \(n\), so the resulting tally language is in \(\mathrm{NP}\). Finite initial exceptions can be set in advance.
+
+\krsub{Two algorithms}
+Binary search locates \(\cert\) with \(O(\log n)\) queries. Stop instead at a bracket \(a\le\cert\le b\) of width at most \(\lceil\lambda\pt\rceil\). This uses \(O(\log L)\) queries. Using \(\lfloor(1-\lambda)a\rfloor\) and \(b\) on page 8 leaves relative uncertainty \(O_\eps(\lambda)\) about the first one.
+
+Without an oracle enumerate lists of lengths 1 through \(T\). By (1), \(T\log\nn=o(n/(\log n)^C)\) for every fixed \(C\), since \(T\) is at most a fixed power of \(\log n\). This gives the time and space claims on page 1. To construct the piece through \(H\), run page 5 at \(\cert\) and page 7 at any prescribed prefix of length \(s'\) records. Enumerate faces by free set. Store only the chosen tests, vertex laws and targets. Recompute one face's weight from its past updates whenever needed. There are polynomially many factors, each rational with polynomial bit length. In each piece all faces use the same denominator for their planned probabilities, obtained from the vertex weights, so summing over faces still uses polynomial space.
+
+\krsub{A sufficient algorithmic target}
+A polynomial-time routine returning a violated face in (3) or correctly reporting none would also give a polynomial-time bracket. At a midpoint, \(T\) violations give a sound upper cut by (2). A returned plan at \(s\) gives the lower bound \(\lfloor(1-\lambda)s\rfloor\) by pages 6--8. Bisect on the trial values, keeping one of each kind. No monotonicity of the routine's choices is needed. Start with zero and \(\pt\) as the two trial values.
+
+\boxnote{\krbold{Which input distributions matter?} At a fixed deadline \(P\), pool the free blocks in (3) with weights \(m_i/(P-s)\). The resulting law \(w\) on vertices needs a witness \(f\) with
+\[
+              w(\bad_f)>\frac{(\eta+\xi)P-s}{P-s}.
+\]
+It suffices to solve this on the mixtures actually reached by the updates. Each constituent starts uniformly and has weights proportional to \((1-\beta)^{c(v)}\), where \(c(v)\) counts hits on the active updates.}
+
+This question measures the accuracy of the prefix estimate. For the exposure application a different option is to choose any passing walk and then continue to the next walk. That search has no prescribed initial string.
+
+\ptitle{10 \quad / \quad LIMIT OF THE METHOD}{When no list detects the obstruction}
+We now \emph{change the bad sets}. Keep K's first graph, face indices, deadlines, threshold and bit order. The new tests are still computable in polynomial time, have density at most \(q\) and hit the origin. Yet even unbounded lists in (2) overestimate the true stopping point by \(\Omega(n^{1/3})\) records.
+
+\krsub{Encode a tuple by a face}
+Choose \(k_*\) with \(P_{k_*}=\pt\), and put \(h=\eta\pt\), an integer eventually. Let
+\[
+ t=\left\lfloor\frac{\lfloor\log\binom{n}{k_*}\rfloor}{\log V}\right\rfloor .
+\]
+Then \(V^t\le\binom n{k_*}\). Both \(k_*\) and \(n-k_*\) are at least \(n^{1/3}\). By symmetry and monotonicity, the binomial coefficient is at least \(\binom n{\lceil n^{1/3}\rceil}\), whose log is \(\Omega(n^{1/3}\log n)\). Hence \(t=\Omega(n^{1/3})\). By (1), \(t=o(\pt)\).
+
+Use the first \(V^t\) free sets of size \(k_*\) in lexicographic order. Read the zero-based rank as \(t\) base-\(V\) digits specifying vertices. The bad set consists of those vertices and the origin. Every other face tests the origin alone. Binomial counts compute the rank, and \((t+1)/V\le q\) eventually.
+
+\krsub{Two different answers}
+At \(s=h-1\), put the remaining mass uniformly on nonzero vertices. Each tuple test then costs at most \(h-1+\pt\,t/(V-1)<h\). Every other test also passes in expectation. Thus no list certifies failure, by averaging (2). A single tuple test certifies failure at \(s=h\), so \(\cert=h-1\).
+
+In a real continuation with \(h-t\) origin records at the start, choose the next \(t\) vertices as the tuple. This gives \(h\) hits. Conversely, after \(h-t-1\) origin records, move to \((0,1)\) with label 3, then use label 0 once per interval, holding at all other moves. The successive nonzero vertices \((2j,1)\) are distinct throughout the \(O_\eps(n)\) records since the modulus is at least \(n^2\). Thus \(\szer=h-t-1\). This gap of \(t\) records concerns the modified tests only.
+
+\ptitle{11 \quad / \quad VERIFICATION}{Scope and checks}
+\raggedright
+\krsub{Which features matter}
+The proof uses the fixed set of bad vertices for each first-walk face, common failure at the origin, the small density and the dyadic deadlines. For later walks, failures may depend on the record number. Then the positions in a block are no longer interchangeable. Equation (2) still has a position-wise version, but the realization on page 7 needs that interchangeability.
+
+The same calculation works with any fixed positive integer \(g\) for which \(q\le2^{-(g+2)}\eta\). It gives uncertainty \(L^{-2g/d+o(1)}\). For any desired fixed power of \(1/L\) one may choose \(g\) first and then increase the coarsest partition parameter \(j_0\) in K, since \(q\le512\cdot2^{-j_0/5}\). This changes the family. The statement on page 1 uses the original bound \(g=59\).
+
+\krsub{Formal part}
+The namespace \texttt{ExposureWalk.Deadline} in \texttt{ExposureWalk.lean} proves the following finite implications.
+\begin{itemize}
+\setlength{\itemsep}{2pt}\setlength{\topsep}{2pt}
+\item \texttt{obstruction} rules out simultaneous strict inequalities from aggregate load. \texttt{certificate\_of\_regret} derives the required inequality from per-round overload and a total regret bound.
+\item \texttt{log\_update} and \texttt{update\_sum} justify the log estimate and its accumulation. \texttt{mixed\_budget} proves the normalized inequality behind (4) from the lost and added masses.
+\end{itemize}
+The algorithms, schedule asymptotics, graph realization, probability argument and complexity consequences are paper proofs. The earlier part of the module covers the conditional tail estimate used on page 8.
+
+\krsub{Reproduction and sources}
+Run \texttt{python3 -B check\_prefix.py} with assertions enabled. Compare with \texttt{prefix-results.txt}. Finite examples test the verifier, block updates, rounding, returns to the origin and the discrepancy on page 10. They do not measure K at its asymptotic threshold.
+
+See \href{\old}{the first-word note}, \href{\Kref/linear.tex}{Theorem K} and \href{\Kref/main.tex}{the rank note}. The weight update follows \href{https://theoryofcomputing.org/articles/v008a006/}{Arora, Hazan and Kale (2012)}. The list verifier and the walk reconstruction are given here in full.
+\end{document}
