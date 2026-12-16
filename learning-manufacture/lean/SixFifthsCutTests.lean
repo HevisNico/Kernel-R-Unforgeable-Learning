@@ -114,7 +114,7 @@ theorem failT (hU : U ⊆ range n) (hpn : p ≤ n) (h : ¬TestH n p ((p + 1) / 2
 
 /-- Code `U`: test H at the first minimum `u0 = min U`, skipped if `2u0 < p`. -/
 theorem failU {u0 : ℕ} (hU : U ⊆ range n) (hV : V ⊆ range n) (hu0 : u0 ≤ n)
-    (hmin : ∀ x ∈ U, u0 ≤ x) (h : ∀ R, ¬TestH n p R U V) :
+    (hmin : ∀ x ∈ U, u0 ≤ x) (h : ¬TestH n p u0 U V) :
     FailU p U.card u0 (cum V (u0 + p)) (cum V (2 * p - u0)) (cum V u0) := by
   unfold FailU
   rcases Nat.lt_or_ge (2 * u0) p with h2 | h2
@@ -126,7 +126,7 @@ theorem failU {u0 : ℕ} (hU : U ⊆ range n) (hV : V ⊆ range n) (hu0 : u0 ≤
     unfold cnt
     rw [card_eq_zero, filter_eq_empty_iff]
     intro x hx; have := hmin x hx; omega
-  have := failH (V := V) hU h2 hu0 (h u0)
+  have := failH (V := V) hU h2 hu0 h
   rw [cum_nat U, h0, cum_min hV] at this
   rcases le_total u0 p with h3 | h3
   · left
