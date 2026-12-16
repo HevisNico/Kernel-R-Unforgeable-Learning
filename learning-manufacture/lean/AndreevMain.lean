@@ -4,11 +4,13 @@ public import AndreevControlBound
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
+public import AndreevWeil
 
 /-! # The two finite reductions with their explicit outstanding inputs
 
 The only external inputs are a least-prime bound and the quadratic
-character bound. The proof constructs the rotation decomposition and
+character bound for monic squarefree polynomials of positive degree.
+The proof constructs the rotation decomposition and
 uses a second moment to choose the variable cosets. A cubic substitution
 reduces the auxiliary search to quadratic discrepancy, which also supplies
 the control estimates and the forcing argument for the enlarged lists.
@@ -96,7 +98,7 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
+    (weil : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → WeilBound (ZMod p))
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
@@ -105,8 +107,10 @@ theorem equal_lists (primes : PrimeBound c L)
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
+  have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
   have data : LocalConstruction := OrbitSearch.construct (search bound)
-  have reduce : TripleReduction := triple_reduction_of_realization bound (LocalConstruction.realizations data)
+  have reduce : TripleReduction :=
+    triple_reduction_of_realization bound (LocalConstruction.realizations data)
   obtain ⟨p, t, hp, A, hm, hy, lo, hi, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
   have : Fact p.Prime := ⟨hp⟩
@@ -117,7 +121,7 @@ theorem equal_lists (primes : PrimeBound c L)
 
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
-    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
+    (weil : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → WeilBound (ZMod p))
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
@@ -126,6 +130,7 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
+  have bound (p : ℕ) [Fact p.Prime] (hm : p % 12 = 1) := WeilBound.quadratic hm (weil p hm)
   have data : LocalConstruction := OrbitSearch.construct (search bound)
   obtain ⟨p, hp, A, size, lo, hi, iffSat, count, bij⟩ :=
     fixed_rate ha hab primes bound (LocalConstruction.realizations data) circuit
