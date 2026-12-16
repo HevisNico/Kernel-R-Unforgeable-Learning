@@ -1,0 +1,461 @@
+% Build twice with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={The rank of the pairwise closure},
+ pdfauthor={Kernel R},pdfsubject={Ternary data, exact marginals and a linear rank gap}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}The rank of the pairwise closure}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.07}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\Sp}{\mathcal P}
+\newcommand{\sy}{\sigma}
+\newcommand{\lbl}[1]{\textcolor{deep}{\sffamily\bfseries #1}}
+\newcommand{\pc}{\mathrm{PC}}
+\newcommand{\ext}{\operatorname{Ext}}
+\newcommand{\res}[2]{#1\!\restriction_{#2}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\tv}{d_{\mathrm{TV}}}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\given}{\,\middle|\,}
+\newcommand{\cl}{\mathcal J}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\unif}{\operatorname{Unif}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{24}{27}\selectfont The rank of the pairwise closure\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Given a table of distinct ternary rows, admit a new row whenever each of its pairs of entries occurs in the corresponding two columns. We prove that it is NP-hard to distinguish preservation of the row span from an increase to full rank by a linear number of dimensions. The input table reproduces the exact joint frequencies of the enlarged table on every set of columns up to any fixed order. Every nonzero linear equation of the input involves a linear number of coordinates. In the full-rank case, only an exponentially small fraction of admitted rows lie in the original span. In a family where all the equations survive, each nonzero equation requires linear degree in polynomial calculus even with all valid local equations as axioms.
+
+\section{Recombining rows}
+Let $S\subseteq\F^N$ be a nonempty table with distinct rows. Write $S|_I$ for the set of restrictions to columns $I$. Its \emph{pairwise closure} is the join of all its two-column projections,
+\[
+ \cl(S)=\{z\in\F^N:z|_{\{i,j\}}\in S|_{\{i,j\}}\text{ for every }i<j\}.
+\]
+Write $V=\lin_{\F} S$, $V'=\lin_{\F}\cl(S)$ and $V^\perp$ for the equations $a\cdot z=0$ satisfied by all input rows. Always $V\subseteq V'$. Does every equation of the observed table survive recombination?
+
+\begin{theorem}\label{main}
+Fix $t\ge2$. There are constants $\gamma,\delta,\epsilon>0$ depending only on $t$ such that the following promise problem is NP-hard. The sole input is $S$, with $|S|=O_t(N^{3t+1})$. It satisfies
+\begin{enumerate}[label=(\roman*)]
+\item $d=\dim V^\perp\ge\gamma N$ and $\wt(a)\ge\delta N$ for all $0\ne a\in V^\perp$.
+\item For every $|I|\le t$ and $u\in\F^I$, the exact frequencies agree,
+\begin{equation}\label{match}
+ \frac{|\{x\in S:x|_I=u\}|}{|S|}
+ =
+ \frac{|\{x\in\cl(S):x|_I=u\}|}{|\cl(S)|}.
+\end{equation}
+\item Every pair projection is either all nine ordered pairs or the six unequal pairs. The column pairs of the latter type form a triangle-free graph.
+\end{enumerate}
+Distinguish the following two cases.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Case & Span after recombination & Fraction of $\cl(S)$ inside $V$\\
+\midrule
+Preservation & $V'=V$ & $1$\\
+Full rank & $V'=\F^N$ & at most $2^{-\epsilon N}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{theorem}
+The reduction supplies the table alone. It uses no weights, repeated rows or auxiliary labels.
+
+\newpage
+\section{Consequences and a small example}
+\textbf{What is hard?}
+Elimination on the input rows computes $V$ and all $d$ independent candidate equations. In one case they all hold throughout the closure. In the other, no nonzero linear combination survives. An algorithm estimating $\dim V'$ to additive error less than $\gamma N/2$ distinguishes the cases by comparison with $N-\gamma N/2$. For the full-rank side a certificate consists of $N$ independent admitted words. Membership of each word in $\cl(S)$ is directly verifiable.
+
+The same dichotomy holds if the rule for admitting a word checks every projection of size at most $t$. Indeed,~\eqref{match} ensures that each word in $\cl(S)$ passes the larger tests, while the tests include every pair. In particular, increasing the observation size to any prescribed constant before constructing the instances still gives hardness.
+
+\textbf{Six columns.}
+Over $\F$ take the two equations with coefficient rows
+\[
+ c_1=(1,1,-1,-1,0,0),\qquad
+ c_2=(0,0,1,-1,1,-1).
+\]
+Let $S$ contain all their common solutions. Its 81 rows have rank four. Every nonzero combination of the equations has weight at least four. Hence any projection onto three coordinates is onto, since a proper image would give a nonzero equation on those coordinates. All fibers of a linear projection have the same size on its image.
+
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+ & Observed table & Pairwise closure\\
+\midrule
+Distinct rows & 81 & 729\\
+Rank & 4 & 6\\
+Occurrences of each fixed triple on three columns & 3 & 27\\
+Frequency of that triple & $1/27$ & $1/27$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Here every word is admitted. This illustrates the frequency phenomenon. The hardness proof must arrange that the same kind of observation also occurs when all the equations survive. In particular, testing whether the input already equals the closure would be insufficient.
+
+\textbf{Plan.}
+A sparse check matrix $P$ provides many equations, every nonzero combination having large support. A source graph decides whether the terminal words belong to $\row P$ or can be arbitrary. We hide the intermediate values using the arrays and counted graph switches of~\cite{uniform}. The final step chooses a small \emph{set} of genuine colorings whose uniform distribution has the required marginals. We include prescribed witnesses to keep the rank of the sample from dropping.
+
+The reduction is deterministic. Its constants are large. The explicit code below serves as an asymptotic construction and is not intended for direct implementation at the displayed degree.
+
+\newpage
+\section{A sparse matrix with many dense dependencies}\label{code}
+We use the edge version of the expander code construction~\cite{ss}. We spell out the parameters to specify the field, sparsity, length and uniformity of the reduction. Hamming weight counts nonzero coordinates.
+
+\begin{lemma}\label{ldpc}
+For each integer $b\ge 2$ we can construct in time polynomial in $b$ a ternary matrix $P$ with $L=\Theta(b)$ columns, $L\ge b$, $O(L)$ rows, bounded column weight and the all-ones vector in its row space. Its kernel $C$ satisfies
+\[
+          d=\dim C\ge L/8,\qquad
+          \min_{0\ne c\in C}\wt(c)\ge L/512 .
+\]
+\end{lemma}
+\begin{proof}
+Take $s=\lceil\sqrt b\rceil$ and the eight-regular graph on $\mathbb Z_s^2$ of~\cite[Construction 8.1 and Theorem 8.2]{hlw}. Its moves are $(x,y)\mapsto(x+2y+j,y)$ and $(x,y)\mapsto(x,y+2x+j)$ for $j=0,1$, and their inverses. Count parallel moves and loops with multiplicity. For its adjacency matrix $M$, the largest eigenvalue off the constant vector is at most $5\sqrt 2$. The lazy matrix $(8I+M)/16$ has nonnegative eigenvalues. Take as a bipartite graph between two copies of these $v=s^2$ vertices the multigraph with biadjacency matrix $(8I+M)^{64}$. Its degree is $D=16^{64}$ and the normalized operator on the orthogonal complement of constants has norm at most
+\[
+               \eta=((8+5\sqrt2)/16)^{64}<1/32 .
+\]
+
+Fix a ternary check matrix of size $(3D/8)\times D$ whose kernel has no nonzero word of weight at most $D/16$. A uniform random matrix has expected number of such words bounded above by
+\[
+ 3^{-3D/8}\sum_{j\le D/16}\binom Dj2^j
+ \ \le\ 3^{-3D/8}32^{D/16}(1+2/32)^D<1 .
+\]
+The bound follows by weighting degree $j$ by $32^{-j}$. The final inequality uses $32(17/16)^{16}<3^6$. Fix the first successful matrix in lexicographic order by a finite search independent of $b$.
+
+Use one coordinate per edge, including parallel copies, so $L=Dv$. At each vertex on each side put this check matrix on its incident edges in a fixed order. Append one check row of all ones. The resulting $P$ has at most $3L/4+1$ rows and each column has at most $3D/4+1$ nonzeros. Thus $d\ge L/4-1\ge L/8$.
+
+Let a nonzero word of $C$ have $f$ supported edges with incident sets of sizes $l,r$ on the two sides. Write $u=\sqrt{lr}/v>0$. Each incident vertex sees at least $D/16$ such edges. Also $f$ is at most the number of edges between the two sets. Decomposing their indicator vectors into constant and mean-zero parts gives
+\[
+           Dvu/16\ \le\ f\ \le\ Dlr/v+\eta D\sqrt{lr}=Dv(u^2+\eta u).
+\]
+Thus $u\ge1/16-\eta>1/32$ and $f>L/512$. The dense last row cannot decrease this distance. Its inclusion makes the row space closed under global color translations.
+\end{proof}
+
+\newpage
+\section{Letting one graph control the entire kernel}\label{algebra}
+Start from an instance $G_0$ of 3-colorability~\cite{rao} with at least one vertex, of size $n_0+m_0$ counting vertices and edges. Put $B=n_0+m_0+1$. Attach $B$ leaves to one vertex and call the resulting graph $G$. Write $n,m,a,Z$ for its numbers of vertices, edges, connected components and labeled proper 3-colorings. This preserves colorability. If $G_0$ is colorable, translating a fixed coloring independently in each component and choosing each new leaf gives
+\begin{equation}\label{pad}
+                          Z\ge 3^a 2^B.
+\end{equation}
+
+Take the matrix of Lemma~\ref{ldpc} for $b=B+512(t+1)$ and write $h$ for its row count. Let $A=\row P=C^\perp\subseteq\F^L$. Any set of at most $t$ coordinates is uniform on every coset of $A$ under the uniform law there. A failure of surjectivity of the linear projection of $A$ would give a nonzero vector of $C$ supported on those coordinates. All fibers of a surjective linear map have the same size.
+
+\subsection{The terminal word}
+Use a scalar $\lambda$, a vector $X$ on the vertices of $G$, $Y\in\F^h$ and $Z'\in\F^L$. The terminal word $w\in\F^L$ is determined by the equations
+\begin{equation}\label{base}
+      (X_u-X_v)^2=\lambda^2\quad(uv\in E(G)),\qquad
+                  w=P^\top Y+\lambda Z'.
+\end{equation}
+We call a tuple $(\lambda,X,Y,Z',w)$ satisfying them an assignment. The normalizing palette used below identifies labeled colors with $\F$.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Value & Possible $X$ & Assignments & Law of $w$ for this value\\
+\midrule
+$\lambda=0$ & Componentwise constant & $3^a3^{h+L}$ & Uniform on $A$\\
+$\lambda=1$ & Proper coloring & $Z3^{h+L}$ & Uniform on $\F^L$ if $Z>0$\\
+$\lambda=2$ & Proper coloring & $Z3^{h+L}$ & Uniform on $\F^L$ if $Z>0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For zero, the map $Y\mapsto P^\top Y$ has equal fibers on $A$. For either nonzero value, fixing $Y$ leaves a bijection from $Z'$ to $w$. The fraction of assignments with $w\in A$ is therefore
+\begin{equation}\label{mass}
+                    \frac{3^a+2Z\,3^{-d}}{3^a+2Z}.
+\end{equation}
+
+Our sample uses only the easy assignments $\lambda=0$, $X=0$, with $Y,Z'$ free. They are available without solving the source graph. The next step ensures that the uniform law on this special family gives exactly the right frequencies even at the positions needed to check the equations.
+
+\newpage
+\section{A graph whose internal calculations preserve the law}\label{inside}
+We adapt the arrays in~\cite[Sections 3--5]{uniform}. Let $q=4t+1$ and $r=2t+1$. Keep the $L$ terminal coordinates as individual vertices. Every other scalar in~\eqref{base} is represented by $q$ trits, called shares, whose sum defines the scalar. No vertex displays their sum directly.
+
+\subsection{Lists of terms}
+Write each equation as a sum of terms required to vanish. For an edge, if $U_i,V_i,S_i$ are the respective shares of $X_u,X_v,\lambda$, use the four terms
+\[
+             U_iU_j,\qquad V_iV_j,\qquad U_iV_j,\qquad -S_iS_j
+             \qquad(1\le i,j\le q)
+\]
+for each ordered pair. This works since $-2=1$ in $\F$. For terminal $w_j$, use the single term $w_j$, all terms $-P_{ij}Y_{i,l}$ for nonzero $P_{ij}$ and $1\le l\le q$, and all terms $-S_l Z'_{j,l'}$ for $1\le l,l'\le q$. Here subscripts after the comma index shares. Each list has bounded length for fixed $t$ by the column bound, even though the last row of $P$ is dense. Each term reads one terminal or at most two shares.
+
+For each list $(d_1,\ldots,d_b)$ use an independent $r$ by $b$ array $F$ of trits with
+\[
+                  \sum_j F_{ij}=0,\qquad \sum_i F_{ij}=d_j.
+\]
+There are no fillings if the total demand is nonzero. Otherwise the entries outside one row and one column are free. Finish the other rows to sum zero and the remaining row from the column sums. There are exactly $3^{(r-1)(b-1)}$ fillings.
+
+\subsection{A graph with a labeled palette}
+A triangle specifies the colors called $0,1,2$. Make a vertex per terminal, share, term, cell and prefix sum of any row or column. Test the term calculations, prefix steps and final totals by constant-size relations. Use fresh private vertices per test. With the palette fixed a valid test must have exactly one completion. We give the elementary implementation from~\cite[Section 4]{uniform} to make the counting convention explicit.
+
+For distinct palette values $l,h$, the operation $P_*(x;l,h)=(u,v)$ puts a triangle on $x,u,v$ with fresh $u,v$ and forbids $l$ at $u$ and $h$ at $v$ by palette edges. If $m$ is the third value, inputs $l,h,m$ respectively give $(h,m),(m,l),(h,l)$ uniquely. The first output tests $x=h$ by taking the value $m$ exactly then. An output with range $\{2,j\}$ is converted to a bit by taking the first output with $l=2,h=j$. A bit avoids palette value 2. Negation uses an edge between bits.
+
+\newpage
+For bits $x,y$ take $u$ the second output on $(x;0,1)$ and $v$ the first on $(1-y;0,1)$. Make $c$ adjacent to $u,v,y$. On inputs $00,01,10,11$ it is forced to $1,0,1,2$, respectively. Take the first output on $(c;0,2)$, followed by the first on that value with parameters $(2,1)$. The resulting bit is NAND. A fixed truth table can now be checked by testing input values and forcing the output of a Boolean formula to one. All auxiliary values are determined. The tests in the checker exhaust the triangle and this NAND.
+
+Let $D$ be the resulting simple graph, removing duplicate edges. With a fixed palette every assignment has the same number of lifts, namely
+\[
+  3^{(1+n+h+L)(q-1)+(r-1)\sum_\nu(b_\nu-1)}
+\]
+where $\nu$ ranges over the lists. Every proper coloring decodes to an assignment by reading its palette and summing the shares. All six palette permutations have the form $z\mapsto\alpha z+\beta$, $\alpha\ne0$, and preserve $A$ since $\mathbf 1\in A$. Terminals are independent. There are $O_t(n+m+L)$ vertices and edges.
+
+\subsection{Moving an assignment without moving an observation}\label{move}
+Associate a terminal to itself and to the term and column calculation of its single occurrence. Include their private vertices. Cells, row calculations, palette vertices and shares have no association. No edge of $D$ meets two different associations.
+
+\begin{lemma}\label{bij}
+At a fixed palette, take at most $2t$ observed positions of $D$. The uniform law on lifts of a prescribed assignment gives these positions a law depending only on the associated terminal values.
+\end{lemma}
+\begin{proof}
+Mark directly observed terminals and shares. For an observed cell or row calculation mark its whole row. For an observed term or column calculation mark the column and the inputs to its term. A calculation includes its prefix values and private vertices. There are at most $2t$ marked rows per array and $4t$ marked shares of any scalar.
+
+Given two assignments agreeing on the associated terminals, select one unmarked share per scalar and one unmarked row per array by position alone. Add each scalar change to its chosen share and replace the terminal word. All marked term inputs are fixed. In each array add the vector of new demands minus old demands to the selected row. Its total is zero and its entries vanish on the marked columns. All marked rows and columns are unchanged.
+
+Recompute the unique local completions. All observations are preserved. Reversing the two assignments inverts the operation, so the two finite sets of lifts have identical observed frequencies.
+\end{proof}
+For at most $t$ associated terminals the values are uniform in the full assignment law and in the easy law by Section~\ref{algebra}. This remains true conditional on any attainable coset of $A$ for the actual terminal word. Indeed, for each fixed palette the normalized word is uniform on the corresponding coset. The zero coset has the same probability for every palette, as does each nonzero coset. Thus this conditioning leaves the palette uniform.
+
+\newpage
+\section{Restoring the rank without biasing the counts}\label{wrapper}
+Triangles in $D$ would give unwanted equations. We use the finite switch and selector of~\cite[Sections 6--7]{uniform}. The facts needed here are listed below. The accompanying checker includes the seven edge lists and verifies these facts directly.
+
+\lbl{Selector.}
+Join a center to three leaves $p_0,p_1,p_2$. Attach the five vertices of a disjoint five-cycle by one edge each to the sequence of leaves $p_0,p_1,p_0,p_1,p_2$. The leaves use two colors. They cannot all agree since an odd cycle cannot use only the two remaining colors. Exactly one cyclic pair $(p_i,p_{i+1})$ agrees. All nonconstant binary patterns extend. The 84 selector colorings have rank nine.
+
+\lbl{Switch.}
+The switch $J(x,y;u,v)$ has an independent boundary and 124 private vertices. The colors of $x,y$ select the mode. Its numbers of completions are
+\[
+\begin{array}{c|c|r}
+ \text{Mode}&\text{Data}&\text{Count}\\ \hline
+ x=y&u=v&0\\
+ x=y&u\ne v&M_1=25\,600\,000\,000\\
+ x\ne y&\text{any}&M_0=4\,299\,816\,960\,000 .
+\end{array}
+\]
+When $x,y$ have colors $0,1$, differences of extensions with identical boundary span the 124 private directions, pooling differences over the possible data. For verification, the seven pieces each have at most 13 vertices. Use four copies of each, independently swapping the selectors and the data. Identify only the boundary. Multiply counts at each of the 81 boundaries. Elimination of the within-boundary differences gives ranks $9,1,4,3,3,5,6$ per orientation. Every other piece permits the same inactive boundary. This verifies the span assertion. Both the selector and the switch are triangle-free.
+
+\subsection{Sampling the output graph}
+Take three copies of the vertex set of $D$ identifying only the corresponding terminals. Replace each edge $uv$ in copy $i$ by a fresh $J(p_i,p_{i+1};u,v)$, using cyclic indices. Keep only the selector and switch edges. Denote the resulting triangle-free graph by $H$. Its order for $v_D=|V(D)|$ and $e_D=|E(D)|$ is
+\[
+        N=9+L+3(v_D-L)+372e_D=\Theta_t(B),
+\]
+using also $N\ge L\ge B$. For each selector coloring exactly one copy, called active, must color $D$ properly. Given that coloring, the remaining number of choices equals
+\[
+                    3^{2(v_D-L)}(M_1 M_0^2)^{e_D}.
+\]
+Thus a uniform coloring of $H$ results from a uniform selector, a uniform active coloring of $D$, independent uniform colors for inactive nonterminal data, and independent uniform completions of all switches conditional on their boundaries.
+
+\newpage
+\subsection{The easy family of rows}\label{easy}
+Let $E\subseteq\Col(H)$ consist of colorings with $\lambda=0$ and $X=0$ decoded in the active copy. Its uniform law uses exactly the same procedure with the easy assignments of Section~\ref{algebra}. Put
+\[
+           V_A=\{f\in\F^{V(H)}:f|_T\in A\},
+\]
+where $T$ denotes the $L$ terminal positions. Write $\mu$ for the uniform law on $\Col(H)$.
+
+\begin{lemma}\label{spanlaw}
+The uniform distributions on $E$ and $\Col(H)$ agree on every set of at most $t$ positions. This is also the marginal law under $\mu$ conditional on each attainable terminal coset of $A$. Moreover, $\lin E=V_A$, and $N-d$ independent rows of $E$ can be constructed deterministically in polynomial time.
+\end{lemma}
+\begin{proof}
+Fix the selector colors. For an observation retain the observed data vertices and the two data ends of each switch with a private observation. This exposes at most $2t$ data positions. Shared terminals are read in the active copy. Inactive nonterminals are independent and uniform. A switch on an inactive edge can expose at most one terminal, since terminals are independent. In the active copy its two endpoints together have at most one terminal association. Thus at most $t$ terminals are associated overall.
+
+Apply Lemma~\ref{bij} and the coset argument on page~\pageref{move}. The exposed active data have the same joint law in all the stated experiments. Given the boundaries, the observed private coordinates are generated by the same completion tables. The selector distribution is unchanged even on conditioning, by the constant count on the preceding page. Averaging proves the first assertion.
+
+\lbl{Constructing the span.}
+Every word of $A$ lifts to $E$ by solving $P^\top Y=w$ with identity palette, taking $Z'=0$, then filling shares and arrays. Any single terminal can take any value since $\mathbf1\in A$. Turn a chosen switch off with selector colors $0,1$. Its data can be prescribed arbitrarily, because at most one data vertex is a terminal. The within-boundary differences on page~\pageref{wrapper} give all private directions. Varying one inactive nonterminal data vertex now gives its direction after subtracting private changes. Every data copy can be made inactive.
+
+Use one fixed easy coloring of $D$ in all copies and vary the selector. The differences span all nine selector coordinates since the selector rows span and twice any row is again a row. Remove private changes as before. Lifting a basis of $A$ supplies the remaining directions. Conversely all rows in $E$ restrict to $A$, which proves the equality.
+
+Each operation uses a polynomial number of actual rows, with constant lists per switch. The differences producing nonterminal directions keep the same terminal word within each pair. Retain the original rows in each difference and apply elimination to obtain $N-d$ independent rows from their union.
+\end{proof}
+
+\newpage
+\section{Replacing an exponential family by distinct rows}\label{compress}
+We require an unweighted set of rows, prescribed ranks and exact frequencies. We first give a general sampling lemma. It will be applied to the independent random digits that generate the easy family.
+
+\begin{lemma}\label{sample}
+Let $p$ be a fixed prime. On $\mathbb F_p^m$ prescribe a family of at most $M\ge1$ sets of positions of size at most $b$, where $b$ is constant. In deterministic polynomial time one can find a linear subspace $U$ of size at most $Mp^b$ which projects onto every prescribed set. The uniform law on any translate of $U$ gives independent uniform digits on each of these sets.
+\end{lemma}
+\begin{proof}
+The empty requirements are immediate. For $b\ge1$, take the smallest $e\ge0$ such that $p^e>Mp^{b-1}$. Assign a column in $\mathbb F_p^e$ to each of the $m$ positions, in order. For each prescribed set containing the current position, forbid the span of its already assigned columns. The union forbids at most $Mp^{b-1}$ choices. Enumerate the $p^e\le Mp^b$ columns and take the first permissible one. Inductively every prescribed set has independent columns. The row space of the resulting matrix has the required projections. Uniformity follows from equal fiber sizes, and translation preserves it.
+\end{proof}
+
+\subsection{Several alphabets and prescribed witnesses}
+Suppose a finite population is partitioned into a constant number of disjoint classes. Each class is given by an efficient bijection with the same product
+\[
+                         \Omega=\prod_{p\in\mathcal P}\mathbb F_p^{m_p}
+\]
+and its inverse on class members. Here $\mathcal P$ is a fixed finite set of primes. Suppose that within each class every one of $N$ output columns is a function of at most $b_0$ specified seed digits, for fixed $b_0$. Dependencies may differ between classes. We assume they are constructible.
+
+For each prime, collect the unions of the digit sets needed by every group of at most $t$ output columns, over all classes. Each union has size at most $tb_0$, and their number is $O_t(N^t)$. Apply Lemma~\ref{sample} separately for each prime, using the same product $U=\prod_p U_p$ across classes. Thus $|U|=O_t(N^{t|\mathcal P|})$ for fixed dependency bound and class count. Every coset of $U$ in $\Omega$ reproduces every requested output marginal within its class, including for nonlinear output functions.
+
+Now prescribe $R$ population rows to retain. In each class invert the prescribed rows to seeds. Keep each coset they meet once. Let $K$ be the maximum number of retained cosets in a class, or one if there are no prescriptions. Pad every class to $K$ distinct cosets. This is possible since every class has the same coset count. Use complements of $U_p$ from elimination to enumerate canonical representatives, taking only as many as needed.
+
+\newpage
+The union of the resulting images contains the prescribed rows. Each row occurs once, since different cosets are disjoint, the maps are injective and the classes are disjoint. The same number $K|U|$ of rows is taken per class. This restores the original uniform class probabilities, regardless of how the prescribed rows were distributed. The size is $O_t((R+1)N^{t|\mathcal P|})$. To list each coset exactly once, enumerate coefficients in a basis of each $U_p$, discarding redundant generators.
+
+\subsection{Applying the lemma to the easy family}\label{digits}
+Use the $84\cdot 6$ classes of $E$ given by exact selector coloring and active palette. Within each class use the following independent choices, in a fixed order.
+\begin{enumerate}[label=\arabic*.]
+\item Take uniform trits for $Y,Z'$. Set $\lambda=X=0$ and $w=P^\top Y$.
+\item Use $q-1$ free shares per scalar and the free rectangles of the arrays. Complete the remaining cells and all local computations deterministically.
+\item Fill every inactive nonterminal data vertex with an independent uniform color.
+\item At a switch, order the completions at its boundary lexicographically. Choose an index in that list, using independent digits according to the factorizations
+\[
+                 M_1=2^{16}5^8,\qquad M_0=2^{20}3^8 5^4.
+\]
+Use any fixed mixed-radix order. One active and two inactive copies always occur. Hence the counts of digits of each prime are independent of the selector and palette.
+\end{enumerate}
+These choices are bijective. Read sums of shares to recover the free source variables, then the free shares and rectangles, inactive colors, and the index of each private completion at its actual boundary. The factors are constant, and indices can also be implemented by the product of the 28 individual piece lists. Each class therefore uses the same dimensions after ordering the switch indices by mode.
+
+\lbl{Local dependence on random digits.}
+The column weight of $P$ bounds the number of $Y$ digits read for one terminal. Each share reads at most $q$ digits, including the underlying scalar when it is random. Each array has bounded size for fixed $t$, and its entire list depends on a bounded number of shares and at most one terminal. Thus any one row or column calculation, including any Boolean helper, reads at most a constant number of digits. Inactive data read one digit. A private switch coordinate depends only on its own index digits and the two data endpoints, since selectors are fixed. These bounds are independent of $N$. A high number of uses of a digit does not increase the number needed for a single output.
+
+Use the $R=N-d$ independent rows of Lemma~\ref{spanlaw} as the prescribed rows with $\mathcal P=\{2,3,5\}$. This gives a deterministic list $S\subset E$ of size $O_t(N^{3t+1})$ with distinct rows. It spans $V_A$ and has the exact marginals of $\mu$ on all sets of at most $t$ columns.
+
+\newpage
+\section{Eliminating the graph from the input}\label{finish}
+\begin{proof}[Proof of Theorem~\ref{main}]
+The algorithm outputs only $S$. We first show
+\begin{equation}\label{pair}
+                             \cl(S)=\Col(H).
+\end{equation}
+For each pair the projections of $S$ and $\Col(H)$ coincide since the positive probabilities agree and $t\ge2$. Hence every coloring belongs to the join. Conversely, an admitted row must have unequal entries on every edge of $H$, as every sample row does. These constraints suffice to make it a proper coloring of $H$. This proves~\eqref{pair} and gives~\eqref{match}.
+
+Since $\lin S=V_A$, all equations of $S$ are precisely the vectors of $C=\ker P$ on the terminals, extended by zeros elsewhere. Hence $d\ge L/8$ and every nonzero equation has weight greater than $L/512$. Both lower bounds are linear in $N$ since $L=\Theta_t(N)$. Also every pair can differ, as an always-equal pair would yield a weight-two equation. The colorings of $H$ are closed under every permutation of the three colors. Thus each pair projection is the six unequal pairs, possibly with all three equal pairs added.
+
+The six-pair projections cannot contain a triangle of column pairs. That would give three distinct colors in each row, and their sum is zero in $\F$, a weight-three equation. Here $L/512>3$ by the choice of length. This proof allows for extra inequalities implicit in $H$. It does not need to recover the particular graph used in the reduction.
+
+If $G_0$ is not 3-colorable then $Z=0$, so all terminal words lie in $A$ and $V'=V_A$. If $G_0$ is 3-colorable, every terminal word occurs by taking $\lambda=1$ in~\eqref{base}. Every nonterminal direction is already in $V_A$. Therefore $V'=\F^N$. By~\eqref{mass} and the constant completion counts, in this case
+\[
+      \frac{|\cl(S)\cap V_A|}{|\cl(S)|}
+          \le \frac{3^a}{2Z}+3^{-d}
+          \le 2^{-B-1}+3^{-d}.
+\]
+This is at most $2^{-\epsilon N}$ for a sufficiently small fixed $\epsilon>0$ since $N=\Theta_t(B)$ and $d=\Omega_t(N)$. The entire reduction takes polynomial time for each fixed $t$. This completes the proof.
+\end{proof}
+
+\textbf{The whole vector of equation values.}
+Choose a basis of $C$ and evaluate all $d$ equations on a uniform admitted row. Two terminal words give the same vector exactly when they belong to the same coset of $A$. By Lemma~\ref{spanlaw} \emph{the joint vector of all equation values} is independent of every observation on at most $t$ columns. In the full-rank case all $3^d$ vectors occur. Each nonzero vector has the same probability. The zero vector has probability given by~\eqref{mass}. This also gives independence from an adaptive transcript of at most $t$ queries to one row, since after fixing the random coins each transcript specifies values on at most $t$ positions.
+
+\newpage
+\section{What the frequencies do determine}\label{real}
+\subsection{Real equations}
+Use representatives $0,1,2$ as real numbers. Suppose any two finite populations agree on all marginal laws through order $t$. If $p$ is a real polynomial of total degree at most $\lfloor t/2\rfloor$ in the coordinates or their color indicators, then
+\[
+                            \E_1[p^2]=\E_2[p^2].
+\]
+Indeed each monomial of the square uses at most $t$ distinct positions. Since the expectations use positive weights, vanishing on one population is equivalent to vanishing on the other. In particular exact pair frequencies determine the real affine span. Over the three-element field a sum of squares can vanish with nonzero summands, and a sample size divisible by three cannot be inverted.
+
+In fact the input and closure of Theorem~\ref{main} both have full real affine span in the displayed numerical coordinates. In Lemma~\ref{spanlaw} the differences used for nonterminal directions keep the terminal word fixed. Their integer lifts, restricted to nonterminal coordinates, have a minor of order $N-L$ nonzero modulo three, hence nonzero over the reals. Their terminal differences are still exactly zero. On the terminals the easy law has uniform pair marginals, so its real covariance matrix there is $(2/3)I_L$. Thus $E$ has full real affine span. Transfer by the square argument gives the assertion for both tables.
+
+\subsection{A lower bound on the number of sample rows}
+Put $u=\lfloor t/2\rfloor$. On the $L$ terminal coordinates of our graph every projection of size at most $t$ is uniform for the exact sample law. Any unweighted sample matching these projections has at least
+\begin{equation}\label{rao}
+                             \sum_{j=0}^u 2^j\binom Lj
+\end{equation}
+rows. This is the even-strength orthogonal array bound~\cite{crrao} applied at strength $2u$. To see it directly, take a primitive complex cube root of unity $\omega$. Use the functions
+\[
+                w\longmapsto\omega^{c\cdot w}
+                \qquad(c\in\F^L,\ \wt(c)\le u).
+\]
+Distinct functions in this list are orthogonal under the empirical inner product. The quotient of two of them is a nontrivial character supported on at most $2u$ coordinates, which has mean zero by uniformity. Each has norm one. The dimension of functions on the sample bounds the list length, giving~\eqref{rao}.
+
+Thus the construction uses polynomially many rows for each fixed order, and any such sample on these instances already needs $\Omega_t(N^{\lfloor t/2\rfloor})$ rows. The exponents in these two bounds need not be optimal. In the six-column example on page 2, the pair frequencies force the same real affine span despite the increase of two dimensions over $\F$.
+
+\newpage
+\section{Proving the surviving equations}\label{degree}
+The preservation case supplies a proof-complexity consequence. The observer knows which equations hold on $S$ by elimination. The question here is the degree needed to derive one of them from the constraints on admitted rows.
+
+Use polynomial calculus over $\F$ with variables $R_i$ representing entries of an admitted row. Start with the field equations $R_i^3-R_i=0$ and edge equations $(R_i-R_j)^2-1=0$ for every six-pair projection. Grant also every polynomial equation on at most $t$ positions that holds on $S$. All these extra equations are valid on the closure by~\eqref{match}. The rules are linear combination and multiplication by a variable. Degree is maximum total degree of a line before any reductions by field equations.
+
+\begin{theorem}\label{pc}
+For each fixed $t\ge2$ an efficiently constructible infinite family of preservation instances of Theorem~\ref{main} has minimum degree $\Theta_t(N)$ for deriving \emph{any} nonzero linear equation of $S$ in this system. This holds simultaneously for all $3^d-1$ nonzero coefficient vectors.
+\end{theorem}
+\begin{proof}
+Use the bounded-degree non-3-colorable graphs $G_0$ of Lauria and Nordstr\"om~\cite[Theorem 3.7]{ln}. With their parameter $j$, the graphs have $O(j)$ vertices and refutation degree $\Omega(j)$ in the Boolean indicator encoding over $\F$. We have $N=O_t(j)$. The source axioms are idempotence of $\xi_{v,i}$, $\sum_i\xi_{v,i}=1$, zero products for distinct colors at the same vertex and zero products for equal colors on adjacent vertices. We adapt the local substitution of~\cite{profiles}.
+
+Choose a nonzero equation with terminal coefficients $c\in C$. Choose a terminal word $w$ with $c\cdot w=1$. Fix the identity palette, $\lambda=1$, the source vector $Y=0$ in~\eqref{base} and $Z'=w$. For original vertices let $X$ in~\eqref{base} read the source colors, and for each added leaf read its neighbor's color plus one. We now specify local functions of the source colors. Each function has a designated set of source vertices, called its scope, which can include arguments it ignores.
+
+\lbl{Tables.}
+Store each scalar in its first share and set the others to zero. Use constant tables for the terminal equations and the palette. Give shares of original vertex values the corresponding singleton scope, and those of a new leaf the singleton of its neighbor. For an edge calculation use the union of its endpoint scopes throughout its array and all its private checks. Fill the free rectangle by zeros and complete the array and tests on legal local assignments. For an original edge this needs just its two distinct endpoint colors. A leaf edge always works.
+
+Use these same tables in all copies, fix a legal selector coloring and fill each switch by its first legal completion. Give every private switch vertex the union of the data scopes. Each $D$ edge lies in one calculation or the palette, hence each scope still has size at most two. Define all functions arbitrarily on improper inputs.
+
+\newpage
+\lbl{Every local observation is genuine.}
+Consider at most $t$ target positions and take the union $W$ of their scopes, so $|W|\le 2t$. Take any proper assignment on the induced graph $G_0[W]$. We show that the colors from the tables at those positions occur in an actual coloring of $H$, although $G_0$ itself has no proper coloring.
+
+Retain the data endpoints of every observed switch interior as well as direct data observations. Since all three copies use identical tables, identify the corresponding data positions in $D$ for this argument. At most $2t$ remain, with at most $t$ terminal associations. Every array with an observed row, column or calculation has proper local inputs because its full scope was included in $W$. In particular its old demands sum to zero. Observations of a share alone do not require a valid array on each incident edge.
+
+Choose a word $w'\in A$ agreeing on all associated terminals, possible by the distance of $C$. Choose an easy assignment giving $w'$. Preserve the marked shares, changing unmarked shares to obtain the desired sums. More explicitly, extend the partial source coloring arbitrarily to define old shares everywhere, then use the rule of Lemma~\ref{bij} to adjust one free share per scalar. In every observed array change a free row by the demand differences exactly as in that lemma. All marked cells and calculations are preserved. Fill every unobserved array directly for the new assignment, with no reference to its old demands.
+
+Use this resulting proper coloring of $D$ in all copies and keep the selector. Each observed switch still has its prescribed inputs, hence can keep the indicated completion. This proves the claimed extension. It follows that every granted equation, including the pair constraints, vanishes after substitution on every proper assignment to its scope union.
+
+\lbl{Simulating the derivation.}
+Represent a table $g$ on scope $U$ by
+\[
+             \sum_{\eta\in\F^U}g(\eta)\prod_{v\in U}\xi_{v,\eta(v)} .
+\]
+This substitutes polynomials of degree at most two. A substituted initial equation $P$ of original degree at most $D_0$ has degree at most $2D_0$. Multiply by $\prod_{v\in W}(\sum_i\xi_{v,i})$. The difference from $P$ follows by telescoping the normalization axioms. Expand and use the indicator axioms to remove conflicting choices, repeated powers and illegal edge terms. Remaining monomials select proper assignments on $W$ and have coefficient equal to the value of $P$ there, hence zero. Each step uses monomial multiples of axioms and degree at most $2D_0+2t$, including when no proper assignment on $W$ exists.
+
+Linear combinations simulate immediately. A variable multiplication in a degree-$D_0$ derivation has a nonzero premise of degree at most $D_0-1$, or is trivial. Multiply the substituted premise termwise by the variable's table and add. This stays within degree $2D_0$. The final equation becomes $1=0$, so $2D_0+2t=\Omega(j)$ and $D_0=\Omega_t(N)$.
+
+For the upper bound put $Q=\prod_{uv\in E(H)}(R_u-R_v)^2$. For a linear identity $L_0$, the function $L_0Q$ is zero everywhere on the ternary cube. Reduction by the field equations gives zero by uniqueness of interpolation in individual degrees at most two. Meanwhile $L_0(1-Q)$ follows by telescoping the edge axioms of $H$, all of which are available. Both derivations use degree at most $1+2|E(H)|=O_t(N)$.
+\end{proof}
+
+\newpage
+\section{Context and verification}
+\textbf{Relation to earlier questions.}
+Gottlob~\cite{gottlob} studies minimal constraint networks and deciding whether projections recover a relation. Here the join can contain many more rows in either case. The property is preservation of the \emph{linear span}. The graph construction builds on the equal completion counts of~\cite{uniform}. The additional ingredients are a sparse code giving a linear gap and a small set of equally weighted rows retaining both the prescribed witnesses and exact frequencies. The sampling argument uses the classical small sample space principle~\cite{alon}. Section~\ref{degree} extends the local substitution argument of~\cite{profiles} to a space of equations of linear dimension.
+
+\textbf{What was checked.}
+The companion script \texttt{check\_closure.py} reproduces the finite selector, switch and logic checks from~\cite{uniform}. It tests the sampling procedure on nine digits over each of the three prime fields, using three classes with different required rows. Each observed output in this test depends on two consecutive digits cyclically. The checker verifies joint uniformity on every union of two such input sets, inclusion of the prescribed rows, equal class sizes and absence of duplicate seeds.
+
+For the six-column code it checks all 180 choices of a coset and three positions. It enumerates the assignments of~\eqref{base} by multiplicity for the two unpadded graphs $K_4$ and $K_4$ minus an edge. On the latter, $13/45$ of the terminal words by assignment mass lie in $A$. It also constructs two small pairwise closures exhaustively. The second sample consists of $(x,y,z,u,v,x+y+z+uv)$ for all five inputs. Its row count increases from 243 to 729 while rank stays six. These examples test separate steps. The checks cover the finite pieces. They do not instantiate the asymptotic expander, enumerate the large graph or formalize the hardness proofs.
+
+\textbf{Scope.}
+Theorem~\ref{main} is a promise reduction. Theorem~\ref{pc} concerns degree for specified algebraic rules. Neither settles P versus NP.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{alon} N. Alon. \href{https://web.math.princeton.edu/~nalon/PDFS/swat.pdf}{Derandomization via small sample spaces}.
+\bibitem{gottlob} G. Gottlob. \href{https://www.cs.ox.ac.uk/files/4802/GottlobMinimalAIJ.pdf}{On Minimal Constraint Networks}. Artificial Intelligence 191--192 (2012).
+\bibitem{hlw} S. Hoory, N. Linial and A. Wigderson. \href{https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/LinialHooryWigderson_expander_survey.pdf}{Expander Graphs and their Applications}. Bulletin of the AMS 43 (2006), 439--561. Construction 8.1 and Theorem 8.2.
+\bibitem{profiles} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e39372590f92026b97a242d86048eef050974c8d/papers/local-coloring-profiles/profiles.pdf}{Local observations and the 3-coloring span}. Preprint, commit \texttt{e393725}.
+\bibitem{uniform} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf}{Uniform marginals of proper 3-colorings}. Preprint, commit \texttt{62d9e4c}.
+\bibitem{ln} M. Lauria and J. Nordstr\"om. \href{https://arxiv.org/abs/2306.00125}{Graph Colouring is Hard for Algorithms Based on Hilbert's Nullstellensatz and Gr\"obner Bases}. arXiv:2306.00125, Theorem 3.7.
+\bibitem{rao} A. Rao. \href{https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf}{Lecture 7: NP-Complete Problems}. CSE 431, University of Washington, 2021, Theorem 3.
+\bibitem{crrao} C. R. Rao. \href{https://doi.org/10.2307/2983576}{Factorial Experiments Derivable from Combinatorial Arrangements of Arrays}. Supplement to the Journal of the Royal Statistical Society 9 (1947), 128--139.
+\bibitem{ss} M. Sipser and D. A. Spielman. \href{https://cs-www.cs.yale.edu/homes/spielman/PAPERS/expandersIT.pdf}{Expander Codes}. IEEE Transactions on Information Theory 42 (1996).
+\end{thebibliography}}
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the construction, proof, checker and manuscript from the proposed question. Independent review is pending.}
+\end{document}
