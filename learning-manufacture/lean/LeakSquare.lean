@@ -749,4 +749,188 @@ theorem square_lemma [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [
 
 end SquareLemma
 
+/-! ### Sign tables, the product law and (eq:top) -/
+
+section Signs
+
+variable {X U ι : Type*}
+
+/-- The real value of a sign `±1`. -/
+def sgn (s : ℤˣ) : ℝ := ((s : ℤ) : ℝ)
+
+lemma abs_sgn (s : ℤˣ) : |sgn s| = 1 := by
+  rcases Int.units_eq_one_or s with rfl | rfl <;> simp [sgn]
+
+lemma sgn_mul_self (s : ℤˣ) : sgn s * sgn s = 1 := by
+  rcases Int.units_eq_one_or s with rfl | rfl <;> simp [sgn]
+
+/-- The real vector of a sign vector. -/
+def sgnv (z : ι → ℤˣ) : ι → ℝ := fun j => sgn (z j)
+
+/-- The read signs `Z_j(w) = T_j(Y_j(w))` for sign tables `T_j : X → {±1}`. -/
+def signReads [AddCommGroup X] [AddCommGroup U] (M : ι → U →+ X) (T : ι → X → ℤˣ)
+    (w : X × U) : ι → ℤˣ :=
+  fun j => T j (addr M w j)
+
+/-- The law of the read `Z_j` under uniform `w = (x,u)`. -/
+def readLaw [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (j : ι) (s : ℤˣ) : ℝ :=
+  𝔼 w : X × U, if signReads M T w j = s then 1 else 0
+
+/-- `ρ`: the product of the individual laws of the reads. -/
+def rho [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (z : ι → ℤˣ) : ℝ :=
+  ∏ j, readLaw M T j (z j)
+
+/-- `‖P‖_{2,ρ}` for a real function `P` on the sign cube. -/
+def normRho [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (P : (ι → ℤˣ) → ℝ) : ℝ :=
+  Real.sqrt (∑ z, rho M T z * P z ^ 2)
+
+/-- `P` is a polynomial of degree at most `m` on the sign cube. -/
+def IsDegLE [Fintype ι] (P : (ι → ℤˣ) → ℝ) (m : ℕ) : Prop :=
+  ∃ c : Finset ι → ℝ, DegLE c m ∧ ∀ z, P z = poly c (sgnv z)
+
+/-- Independent coordinates: the average of a product over `ι → X` is the product of averages. -/
+lemma expect_pi_prod [Fintype ι] [DecidableEq ι] [Fintype X] (f : ι → X → ℝ) :
+    𝔼 y : ι → X, ∏ j, f j (y j) = ∏ j, 𝔼 x, f j x := by
+  calc 𝔼 y : ι → X, ∏ j, f j (y j) = (∑ y : ι → X, ∏ j, f j (y j)) / Fintype.card (ι → X) :=
+        Fintype.expect_eq_sum_div_card _
+    _ = (∏ j, ∑ x, f j x) / ∏ _j : ι, (Fintype.card X : ℝ) := by
+        rw [Fintype.prod_sum, Fintype.card_pi, Nat.cast_prod]
+    _ = ∏ j, ((∑ x, f j x) / Fintype.card X) := by rw [Finset.prod_div_distrib]
+    _ = ∏ j, 𝔼 x, f j x := by simp only [Fintype.expect_eq_sum_div_card]
+
+/-- Each single address is uniform. -/
+lemma expect_addr_single [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (j : ι) (f : X → ℝ) : 𝔼 w : X × U, f (addr M w j) = 𝔼 x, f x := by
+  have : Nonempty U := ⟨0⟩
+  rw [expect_prod_type, Finset.expect_comm]
+  simp only [addr_apply]
+  rw [← Fintype.expect_const (ι := U) (𝔼 x, f x)]
+  exact Finset.expect_congr rfl (fun u _ => expect_add_right f (M j u))
+
+lemma readLaw_eq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (j : ι) (s : ℤˣ) :
+    readLaw M T j s = 𝔼 x, if T j x = s then 1 else 0 :=
+  expect_addr_single M j (fun x => if T j x = s then 1 else 0)
+
+/-- Integrating against `ρ` is averaging over independent uniform addresses. -/
+lemma sum_rho_mul [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (F : (ι → ℤˣ) → ℝ) :
+    ∑ z, rho M T z * F z = 𝔼 y : ι → X, F (fun j => T j (y j)) := by
+  have h1 : ∀ y : ι → X, F (fun j => T j (y j)) =
+      ∑ z, (∏ j, if T j (y j) = z j then (1 : ℝ) else 0) * F z := by
+    intro y
+    simp only [Fintype.prod_boole, ite_mul, one_mul, zero_mul]
+    rw [Finset.sum_eq_single (fun j => T j (y j))]
+    · simp
+    · intro z _ hz
+      have hz' : ¬ ∀ j, T j (y j) = z j := fun h => hz (funext h).symm
+      simp [hz']
+    · simp
+  simp only [h1]
+  rw [Finset.expect_sum_comm]
+  refine Finset.sum_congr rfl (fun z _ => ?_)
+  rw [← Finset.expect_mul, expect_pi_prod (fun j x => if T j x = z j then (1 : ℝ) else 0), rho]
+  congr 1
+  refine Finset.prod_congr rfl (fun j _ => ?_)
+  rw [readLaw_eq]
+
+/-- The real tables `sgn ∘ T_j`. -/
+def realT (T : ι → X → ℤˣ) : ι → X → ℝ := fun j x => sgn (T j x)
+
+lemma realT_abs_le (T : ι → X → ℤˣ) (j : ι) (x : X) : |realT T j x| ≤ 1 :=
+  (abs_sgn _).le
+
+lemma normRho_sq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (P : (ι → ℤˣ) → ℝ) :
+    normRho M T P ^ 2 = 𝔼 y : ι → X, P (fun j => T j (y j)) ^ 2 := by
+  rw [normRho, Real.sq_sqrt, sum_rho_mul]
+  rw [sum_rho_mul]
+  exact Finset.expect_nonneg (fun _ _ => sq_nonneg _)
+
+lemma normRho_nonneg [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (P : (ι → ℤˣ) → ℝ) :
+    0 ≤ normRho M T P := Real.sqrt_nonneg _
+
+/-- **Square lemma** for sign tables, with `‖P‖_{2,ρ}` taken under the product `ρ` of the
+individual laws of the reads, `P` any polynomial of degree at most `M` on the sign cube and
+`g` any real function on the index space. -/
+theorem square_lemma_signs [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ} (hrank : RankPromise M t)
+    (hm : 4 * m ≤ t) (T : ι → X → ℤˣ) (g : X → ℝ) (H : Finset ι)
+    (hH : H.card + 8 * m ≤ 3 * t) (P : (ι → ℤˣ) → ℝ) (hP : IsDegLE P m) :
+    |𝔼 w : X × U, g w.1 * (∏ j ∈ H, sgn (signReads M T w j)) * P (signReads M T w)| ^ 4 ≤
+      eta g * normRho M T P ^ 4 := by
+  obtain ⟨c, hc, hPc⟩ := hP
+  have key := square_lemma M hrank hm (realT T) (realT_abs_le T) g H hH c hc
+  have hE : 𝔼 w : X × U, g w.1 * (∏ j ∈ H, sgn (signReads M T w j)) * P (signReads M T w) =
+      𝔼 w : X × U, g w.1 * chi H (reads (realT T) (addr M w)) *
+        poly c (reads (realT T) (addr M w)) := by
+    refine Finset.expect_congr rfl (fun w _ => ?_)
+    rw [hPc]; rfl
+  have hN : normRho M T P ^ 4 = normSq (realT T) c ^ 2 := by
+    rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, normRho_sq]
+    congr 1
+    refine Finset.expect_congr rfl (fun y _ => ?_)
+    rw [hPc]; rfl
+  rw [hE, hN, Even.pow_abs ⟨2, rfl⟩]
+  exact key
+
+/-- **(eq:top)** with `η(g)` as a parameter: if `η(g) ≤ η₀`, `4M ≤ t` and `b ≤ 3t - 8M`, then
+`|E g(x) χ_{[b]}(Z) P(Z)| ≤ η₀^{1/4} ‖P‖_{2,ρ}` for every `P` of degree at most `M`. -/
+theorem eq_top [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t m : ℕ} (hrank : RankPromise M t)
+    (hm : 4 * m ≤ t) (hb : Fintype.card ι + 8 * m ≤ 3 * t) (T : ι → X → ℤˣ) (g : X → ℝ)
+    {η₀ : ℝ} (hη : eta g ≤ η₀) (P : (ι → ℤˣ) → ℝ) (hP : IsDegLE P m) :
+    |𝔼 w : X × U, g w.1 * (∏ j, sgn (signReads M T w j)) * P (signReads M T w)| ≤
+      η₀ ^ (1 / 4 : ℝ) * normRho M T P := by
+  have h := square_lemma_signs M hrank hm T g Finset.univ (by simpa using hb) P hP
+  have hη0 : 0 ≤ η₀ := (eta_nonneg g).trans hη
+  have hN := normRho_nonneg M T P
+  have hroot : (η₀ ^ (1 / 4 : ℝ)) ^ 4 = η₀ := by
+    rw [show (1 / 4 : ℝ) = ((4 : ℕ) : ℝ)⁻¹ by norm_num]
+    exact Real.rpow_inv_natCast_pow hη0 (by norm_num)
+  have h4 : |𝔼 w : X × U, g w.1 * (∏ j, sgn (signReads M T w j)) * P (signReads M T w)| ^ 4 ≤
+      (η₀ ^ (1 / 4 : ℝ) * normRho M T P) ^ 4 := by
+    rw [mul_pow, hroot]
+    exact h.trans (mul_le_mul_of_nonneg_right hη (pow_nonneg hN 4))
+  exact (pow_le_pow_iff_left₀ (abs_nonneg _)
+    (mul_nonneg (Real.rpow_nonneg hη0 _) hN) (by norm_num)).mp h4
+
+/-- The parameters of the note: `M = ⌊t/10⌋` and `b ≤ 2t + c√t` with `t ≥ 25c²` satisfy
+`4M ≤ t` and `b ≤ 3t - 8M`. -/
+lemma params_ok {t b : ℕ} {c : ℝ} (hc : 0 ≤ c) (ht : 25 * c ^ 2 ≤ t)
+    (hb : (b : ℝ) ≤ 2 * t + c * Real.sqrt t) : 4 * (t / 10) ≤ t ∧ b + 8 * (t / 10) ≤ 3 * t := by
+  refine ⟨by omega, ?_⟩
+  have hs : 5 * c ≤ Real.sqrt t := by
+    rw [show 5 * c = Real.sqrt ((5 * c) ^ 2) by rw [Real.sqrt_sq (by positivity)]]
+    exact Real.sqrt_le_sqrt (by nlinarith)
+  have hst : Real.sqrt t * Real.sqrt t = t := Real.mul_self_sqrt (Nat.cast_nonneg t)
+  have hcs : c * Real.sqrt t ≤ t / 5 := by nlinarith [Real.sqrt_nonneg (t : ℝ)]
+  have h10 : ((8 * (t / 10) : ℕ) : ℝ) ≤ 4 * t / 5 := by
+    have : 8 * (t / 10) * 5 ≤ 4 * t := by omega
+    have : ((8 * (t / 10) * 5 : ℕ) : ℝ) ≤ ((4 * t : ℕ) : ℝ) := by exact_mod_cast this
+    push_cast at this ⊢
+    linarith
+  have : ((b + 8 * (t / 10) : ℕ) : ℝ) ≤ ((3 * t : ℕ) : ℝ) := by
+    push_cast at h10 ⊢
+    linarith
+  exact_mod_cast this
+
+/-- **(eq:top)** with the constants of the note: `M = ⌊t/10⌋`, `b ≤ 2t + c√t`, `t ≥ 25c²` and
+`η(g) ≤ 34/N` give `|E g(x) χ_{[b]}(Z) P(Z)| ≤ (34/N)^{1/4} ‖P‖_{2,ρ}` for `deg P ≤ M`. -/
+theorem eq_top_params [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t : ℕ} (hrank : RankPromise M t) {c : ℝ}
+    (hc : 0 ≤ c) (ht : 25 * c ^ 2 ≤ t)
+    (hb : (Fintype.card ι : ℝ) ≤ 2 * t + c * Real.sqrt t) (T : ι → X → ℤˣ) (g : X → ℝ)
+    (hη : eta g ≤ 34 / Fintype.card X) (P : (ι → ℤˣ) → ℝ) (hP : IsDegLE P (t / 10)) :
+    |𝔼 w : X × U, g w.1 * (∏ j, sgn (signReads M T w j)) * P (signReads M T w)| ≤
+      (34 / Fintype.card X : ℝ) ^ (1 / 4 : ℝ) * normRho M T P := by
+  obtain ⟨h1, h2⟩ := params_ok hc ht hb
+  exact eq_top M hrank h1 h2 T g hη P hP
+
+end Signs
+
 end Leak.Square
