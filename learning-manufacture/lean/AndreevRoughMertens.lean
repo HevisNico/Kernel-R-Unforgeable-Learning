@@ -88,7 +88,7 @@ theorem retained_le (Y n : ℕ) : retained Y n ≤ unrestricted n := by
 
 theorem retained_upper (Y n : ℕ) : partialSum (retained Y) n ≤ ell n + 7 :=
   (show partialSum (retained Y) n ≤ partialSum unrestricted n from
-    sum_le_sum fun i _ => retained_le _ _).trans (unrestricted_bounds n).2
+    sum_le_sum fun i _ => retained_le Y i).trans (unrestricted_bounds n).2
 
 end Andreev.Tower
 end
