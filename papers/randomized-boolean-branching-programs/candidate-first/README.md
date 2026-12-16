@@ -48,6 +48,8 @@
 
 [Sublogarithmic loss at the midpoint, 15 pages (PDF)](sublog.pdf) · [LaTeX source](sublog.tex) · [Finite checks](check_sublog.py) · [Recorded output](sublog-results.txt)
 
+[A limit for Reed–Solomon swap masks, 6 pages (PDF)](multipliers.pdf) · [LaTeX source](multipliers.tex) · [Finite checks](check_multipliers.py) · [Recorded output](multipliers-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
 ## Sublogarithmic loss at the midpoint
@@ -65,6 +67,26 @@ The new case is $.49n\le n-k\le .51n$, including $n=2k$. The observer can choose
 - **[Pages 10–15](sublog.pdf#page=10)** combine the quantitative projections of AA with two-mode recovery. The lifts can differ on a short tail. Counting prefix sets up to swaps pays for both exceptions.
 
 The construction improves B at the midpoint. The unrestricted uniform target $\log\log k+O_\varepsilon(1)$ there remains open.
+
+## A limit for Reed–Solomon swap masks
+
+**Theorem AT, [pp. 2–3](multipliers.pdf#page=2).** Let $B$ be a generalized Reed–Solomon code of dimension $r$ on $N$ distinct nonzero points of $\mathbb F_q$ with $q=2^a$. Suppose every subcode of $C$ supported on $S$ has dimension at most $\lambda |S|$ for a fixed $0<\lambda<1$. If $E$ is any binary space of masks with $eB\subseteq C$ for all $e\in E$, then
+
+$$
+ \dim_{\mathbb F_2} E\le N\lambda^{\lfloor a/\lceil\log(2q/r)\rceil\rfloor}.
+$$
+
+No cyclic symmetry is required. The proof fills the complementary exponent digits after choosing a subspace of minimum dimension growth. A Frobenius power puts the complementary sum inside $C$.
+
+**Theorem AU, [pp. 4–6](multipliers.pdf#page=4).** Keep the parity quotient, lane counts and two-mode recovery of AS. With $A$ possible arrangements per header and $s$ independent swaps, any fixed advantage bound below one requires
+
+$$
+ \log A+\log(n/s)\ge (2\sqrt{\log(7/5)}-o(1))\sqrt{\lceil\log(4n)\rceil}.
+$$
+
+Two-mode recovery implies the required dimension bound with $\lambda=5/7$. When $r$ is too small, an observer reads $r+1$ blocks in each of a few copies for every possible arrangement. The header alone suffices to select all the positions.
+
+**Scope.** AS charges at least this sum in output loss. The square-root order is therefore sharp for this component code and accounting scheme. The bound leaves the unrestricted uniform optimum for general encoders open.
 
 ## Systematic generators for adaptive reads
 
@@ -411,6 +433,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Lecouvey, Proposition 3.1](https://arxiv.org/pdf/1109.0134#page=8) for the minimum-growth argument in AT. Page 2 of the note gives the proof for commuting invertible operators.
 - [Li, Theorem 1.8](https://eccc.weizmann.ac.il/report/2015/125/revision/2/download/#page=5) for the short seed from an affine source in AP.
 - [Li and Zhong, Theorem 23 and Section 5](https://eccc.weizmann.ac.il/report/2023/058/download/#page=18) for dimension expanders and the linear split and sum construction. Theorem U includes the transpose argument for the upper half of the rate range.
 - [Gowers, Green, Manners and Tao, Theorem 1.2](https://arxiv.org/pdf/2311.05762#page=2) for the polynomial Freiman–Ruzsa theorem in characteristic two.
@@ -428,7 +451,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-three scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-four scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -456,6 +479,7 @@ python3 -B check_pairs.py | diff -u pairs-results.txt -
 python3 -B check_threshold.py | diff -u threshold-results.txt -
 python3 -B check_systematic.py | diff -u systematic-results.txt -
 python3 -B check_sublog.py | diff -u sublog-results.txt -
+python3 -B check_multipliers.py | diff -u multipliers-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -481,10 +505,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error threshold.tex
   pdflatex -interaction=nonstopmode -halt-on-error systematic.tex
   pdflatex -interaction=nonstopmode -halt-on-error sublog.tex
+  pdflatex -interaction=nonstopmode -halt-on-error multipliers.tex
 done
 ~~~
 
-All twenty-three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -527,6 +552,8 @@ The [threshold checks](check_threshold.py) reproduce the [recorded output](thres
 The [systematic checks](check_systematic.py) reproduce the [recorded output](systematic-results.txt). They cover 131,328 rank updates, 197,376 scale states, 2,384 seed cells, 42,933 distinct cubic pairs, 10,080 leaf lower bounds, 128 adaptive prefix optima, 256 identifier forests and 65,536 list selections. The prefix rank test discards 784 cases that passed the leaf test alone. The shifted sampling checks also cover 1,024 polynomial profiles, 25,200 reciprocal tests, 16,384 nested selections and 249,600 relative continuations representing 3,993,600 labelled tests.
 
 The [sublogarithmic checks](check_sublog.py) reproduce the [recorded output](sublog-results.txt). They test 64 products and all 32,768 shortened supports in a small field, 589,824 decodings with distinct lifts on nine passing hit sets, 576 double-hit recoveries, 256 incidence profiles, 888,832 joint vote histories, 1,024 pointwise comparisons and 342 nonzero Toeplitz combinations. The toy parameters test the algebra and counting identities.
+
+The [multiplier checks](check_multipliers.py) reproduce the [recorded output](multipliers-results.txt). They test 4,473 minimizing subspaces with operator choices, 799,604 digit combinations, 136 growth inequalities over a punctured field, 324 choices of blocks and linear forms and 672 changes of quotient coordinates. In a two-arrangement example the observer accepts 256/256 real inputs and 896/2,048 ideal pairs.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
