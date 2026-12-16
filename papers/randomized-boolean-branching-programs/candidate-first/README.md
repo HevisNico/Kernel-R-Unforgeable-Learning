@@ -68,7 +68,23 @@
 
 [One short lookup for the last output bits, 12 pages (PDF)](lookup.pdf) · [LaTeX source](lookup.tex) · [Finite checks](check_lookup.py) · [Recorded output](lookup-results.txt)
 
+[Only the offsets need a public choice, 9 pages (PDF)](offsets.pdf) · [LaTeX source](offsets.tex) · [Finite checks](check_offsets.py) · [Recorded output](offsets-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Only the offsets need a public choice
+
+**Theorem BZ, [pp. 1–8](offsets.pdf).** For fixed error $\varepsilon$ and $.49n\le k\le .51n$, a uniform deterministic polynomial-time algorithm computes $H,F,G$ in
+
+$$
+ f_b(x)=(F(x),G(x)+b(Hx)).
+$$
+
+Here $H$ is a fixed linear map of rank $p=O_\varepsilon(\log n)$, and $G$ and $b$ have $t=O_\varepsilon(\log n)$ output bits. For **every** $b$, the output is uniform even conditional on $Hx$. For each syndrome and candidate, the compatible inputs form a single affine space of dimension $n-p-m$. Its direction is fixed before choosing $b$. A public word of $O_\varepsilon(n)$ bits specifying the offsets gives loss $\log\log k+O_\varepsilon(1)$ and advantage at most $\varepsilon$ against unrestricted adaptive reads. One evaluation needs one block of $O_\varepsilon(\log n)$ bits.
+
+**Theorem CA, [pp. 2–8](offsets.pdf#page=2).** With $p,t$ and block length $O_\varepsilon(\log^2 n)$, the guarantee holds separately for every candidate. Within each syndrome the affine direction is independent even of the candidate. Both constructions extend to efficiently invertible permutations. BX has a shorter lookup and a longer uniform prefix.
+
+**The remaining choice, [pp. 6–9](offsets.pdf#page=6).** For BZ, each specified test gives polynomially many explicit lists $S_z$ of offsets. One rank gives enough preliminary matches on each leaf. Another ensures that distinct retained matches in the whole prefix give distinct entries within a list. Inequality (6) asks for one function $b$ that hits enough of these lists for every test. Each row, including those at exceptional headers, is computable in polynomial time. Most public words succeed. Selecting offsets in uniform deterministic polynomial time remains open.
 
 ## One short lookup for the last output bits
 
@@ -639,7 +655,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-three scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-four scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -677,6 +693,7 @@ python3 -B check_moving.py | diff -u moving-results.txt -
 python3 -B check_rereads.py | diff -u rereads-results.txt -
 python3 -B check_windows.py | diff -u windows-results.txt -
 python3 -B check_lookup.py | diff -u lookup-results.txt -
+python3 -B check_offsets.py | diff -u offsets-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -712,10 +729,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error rereads.tex
   pdflatex -interaction=nonstopmode -halt-on-error windows.tex
   pdflatex -interaction=nonstopmode -halt-on-error lookup.tex
+  pdflatex -interaction=nonstopmode -halt-on-error offsets.tex
 done
 ~~~
 
-All thirty-three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -778,6 +796,8 @@ The [reread checks](check_rereads.py) reproduce the [recorded output](rereads-re
 The [sliding window checks](check_windows.py) reproduce the [recorded output](windows-results.txt). They test 1,001 selector ranks, 2,040 product counts, 65,534 directed cuts and 762 unions of blocks. They compare 4,032 collision sums and 16,384 hit counts with exact calculations, verify 1,024 small permutations including 832 rank repairs and check 753 fixed-size conditioning bounds. A scaled eight-bit example gives all 256 distinct images after completing the output to a permutation. Its exact worst conditional advantage at four reads is $21/32$. It checks the computation at toy sizes where the asymptotic error guarantee does not apply.
 
 The [lookup checks](check_lookup.py) reproduce the [recorded output](lookup-results.txt). They verify 43,272 joint counts, 1,024 exact variances and 7,680 single-block evaluations. The marker checks enumerate 1,024 interpolation images. In a six-bit example the script tests 8,448 accepting subsets and computes optimal adaptive gaps for 16 toy tables. The gaps range from $1/4$ to $1/2$ at this scale, outside the asymptotic guarantee.
+
+The [offset checks](check_offsets.py) reproduce the [recorded output](offsets-results.txt). They check 16,384 affine cells across all 256 tables on an eight-bit example, 71,680 labelled tests and 121,344 comparisons with direct hit counts. They verify the group variances and the count of bad completions. With four reads the exact optimal adaptive advantage is $33/64$ at zero offsets, $123/256$ for the best table and $67/128$ for the worst. This tests the finite identities at a scale outside the asymptotic guarantee.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
