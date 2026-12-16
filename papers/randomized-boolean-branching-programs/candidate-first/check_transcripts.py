@@ -172,8 +172,131 @@ def budgets():
     print(f"Thresholds: {checks} cuts, four quarter-length budgets")
 
 
+def edges_and_paths():
+    # Feasibility in (5), directly from every three-query tree.
+    n, d = 5, 3
+    u = (0, 0, 0)
+    keys = [(i, (), a) for i in range(d) for a in words(i)]
+    vertices = [(R, a) for R in combinations(range(n), d) for a in words(d)]
+    realized = [set() for _ in range(d)]
+    trees = 0
+    for table in product(*(range(n-i) for i, y, a in keys)):
+        rows = []
+        for y, a, path, assigned in histories(n, u, dict(zip(keys, table))):
+            rows.append((a, (tuple(sorted(path)), tuple(v for j, v in assigned))))
+        for (a, v), (b, w) in combinations(rows, 2):
+            for r in range(1, d+1):
+                if a[:d-r] == b[:d-r]:
+                    realized[r-1].add((v, w))
+                    realized[r-1].add((w, v))
+        trees += 1
+    for r in range(1, d+1):
+        assert realized[r-1] == edge_set(vertices, r)
+    print(f"Two-path feasibility: {trees} trees, "
+          f"{d*len(vertices)**2} ordered tests")
+
+
+def edge_set(vertices, r):
+    ans = {v: dict(zip(*v)) for v in vertices}
+    pairs = set()
+    for v, w in combinations(vertices, 2):
+        a, b = ans[v], ans[w]
+        u = len(a.keys()-b.keys())
+        c = sum(a[i] != b[i] for i in a.keys() & b.keys())
+        if 1 <= c <= r-u:
+            pairs.update(((v, w), (w, v)))
+    return pairs
+
+
+def max_hits(n, d, vertices):
+    """Unrestricted recursion for one fixed candidate, counting hits."""
+    from functools import lru_cache
+
+    @lru_cache(None)
+    def visit(prefix):
+        if not prefix:
+            return 0
+        # The next query must lie in at least one surviving set.
+        remaining = set(i for v in prefix for i, b in v)
+        if not remaining:
+            return 1
+        best = 0
+        for i in remaining:
+            children = [[] for _ in range(2)]
+            for v in prefix:
+                a = dict(v)
+                if i in a:
+                    bit = a.pop(i)
+                    children[bit].append(tuple(a.items()))
+            best = max(best, sum(visit(tuple(sorted(g))) for g in children))
+        return best
+
+    assert all(len(R) == len(a) == d and max(R) < n for R, a in vertices)
+    return visit(tuple(sorted(tuple(zip(*v)) for v in vertices)))
+
+
+def flips():
+    from check_choices import gf8_mul as mul
+
+    n, d = 5, 3
+    sets = list(combinations(range(n), d))
+    entries = [(R, (i % 2, (i//2) % 2, 0)) for i, R in enumerate(sets)]
+    base = max_hits(n, d, entries)
+    base_edges = [edge_set(entries, r) for r in range(1, d+1)]
+    for w in words(n):
+        rename = {(R, a): (R, tuple(b ^ w[i] for i, b in zip(R, a)))
+                  for R, a in entries}
+        moved = list(rename.values())
+        assert max_hits(n, d, moved) == base
+        for r, edges in enumerate(base_edges, 1):
+            assert {(rename[v], rename[x]) for v, x in edges} == edge_set(moved, r)
+
+    def evaluate(R, z):
+        x = 0
+        for i in reversed(range(n)):
+            x = mul(x, z) ^ (i in R)
+        return x
+
+    tests = pairs = 0
+    for z in range(8):
+        value = {R: evaluate(R, z) for R in sets}
+        hist = defaultdict(Counter)
+        for s, t in product(range(8), repeat=2):
+            masks = {R: mul(s, value[R]) ^ t for R in sets}
+            for R, S in combinations(sets, 2):
+                hist[R, S][masks[R], masks[S]] += 1
+            L = [(R, tuple(b ^ ((masks[R] >> i) & 1) for i, b in enumerate(a)))
+                 for R, a in entries]
+            h = max_hits(n, d, L)
+            for r in range(1, d+1):
+                e = len(edge_set(L, r))
+                assert h*h*2**r <= 2**d*(h+e)
+                tests += 1
+        for (R, S), counter in hist.items():
+            if value[R] != value[S]:
+                assert len(counter) == 64 and set(counter.values()) == {1}
+                pairs += 1
+    print(f"Translations: {2**n} global flips, {pairs} uniform mask pairs, "
+          f"{tests} bounds against exact maxima")
+
+    # Read one index per pair, choosing the side by the previous answer.
+    # Mask all but the last answer to zero, using the final set alone.
+    for d in range(2, 9):
+        L = []
+        for a in words(d):
+            R = (0,) + tuple(2*i+a[i-1] for i in range(1, d))
+            L.append((R, a))
+        shifted = [(R, (0,)*(d-1)+(a[-1],)) for R, a in L]
+        assert Counter(R for R, a in L) == Counter(R for R, a in shifted)
+        assert max_hits(2*d, d, L) == 2**d
+        assert max_hits(2*d, d, shifted) == 2
+    print("Pair schedules at depths 2 through 8: full hit count falls to 2")
+
+
 if __name__ == "__main__":
     all_small_schedules()
     lift_and_cut()
     affine()
     budgets()
+    edges_and_paths()
+    flips()

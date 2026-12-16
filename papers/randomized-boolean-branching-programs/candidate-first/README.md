@@ -28,7 +28,7 @@
 
 [Optimal explicit loss away from the midpoint, 12 pages (PDF)](condense.pdf) · [LaTeX source](condense.tex) · [Finite checks](check_condense.py) · [Recorded output](condense-results.txt)
 
-[Information in the final read set, 6 pages (PDF)](transcripts.pdf) · [LaTeX source](transcripts.tex) · [Finite checks](check_transcripts.py) · [Recorded output](transcripts-results.txt)
+[Information in the final read set, 9 pages (PDF)](transcripts.pdf) · [LaTeX source](transcripts.tex) · [Finite checks](check_transcripts.py) · [Recorded output](transcripts-results.txt)
 
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
@@ -42,6 +42,14 @@ An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$
 At $n=2d$ this includes $2^{0.999d}$ sets per candidate, or $0.06n$ candidate bits through read $\lfloor n/4\rfloor$ with unrestricted feedback afterwards. The two-round converse applies to both classes at the midpoint. For each final set the proof bounds a single list of exceptional candidate-assignment pairs. This also allows the successful prediction and cut to vary by path under the ideal law.
 
 **Theorem W, [pp. 5–6](transcripts.pdf#page=5).** At $n=2d$, an online schedule can use at most $F_j+O(\log n)$ candidate bits through every read $j$ while making the final set $o(1)$ from uniform in total variation. Lists chosen for this schedule with just $\lceil 2^{m+d}/\binom nd\rceil$ entries per set can capture $1-o(1)$ of ideal paths. This shows the limit of counting alone. Whether the actual exceptional lists allow such a schedule remains open.
+
+**Theorem X, [pp. 7–9](transcripts.pdf#page=7).** Count ordered pairs of listed entries with the same candidate, whose two sets differ by $u$ replacements and whose assignments disagree on $c$ common positions. Keep exactly $1\le c\le r-u$ and call the count $e_r$. These are precisely the pairs realizable on distinct paths with $d-r$ shared initial reads. For every schedule the ideal list-hit probability $p$ satisfies
+
+$$
+p^2\le 2^{-r}p+\frac{e_r}{2^{m+d+r}}.
+$$
+
+At the midpoint, one can keep all candidate counts at each set in Theorem W and translate just $O(\log^2 n)$ answer positions per set to bring the maximum hit probability down from $1-o(1)$ to at most $n^{-4}$. A single global translation would preserve it exactly. These set-dependent translations are a separation for abstract lists. The encoder has no access to the eventual read set. Proving $e_r=o(2^{m+d+r})$ at one growing scale for the actual lists would suffice to remove the remaining observer restriction.
 
 ## Optimal explicit loss outside any fixed neighbourhood of the midpoint
 
@@ -306,7 +314,7 @@ The [translation checks](check_translate.py) reproduce the [recorded output](tra
 
 The [joint translation checks](check_condense.py) reproduce the [recorded output](condense-results.txt). They cover 8,192 dimension gains, 16,384 pairs of cosets, 32,768 four-edge walks, 4,096 projection identities, 1,820 sets, 1,470 simultaneous rank cases and 3,845 advice budgets. Direct counting and joint translation agree on 69,632 point contributions across 34 read sets.
 
-The [transcript checks](check_transcripts.py) reproduce the [recorded output](transcripts-results.txt). They compare the collision formula with exhaustive enumeration of 47,700 schedules and 381,600 paths, then check 2,240 final sets, 8,163 conditional list bounds, 196 pairs of affine rank choices, 2,090 cuts and four quarter-length budgets.
+The [transcript checks](check_transcripts.py) reproduce the [recorded output](transcripts-results.txt). They compare the collision formula with exhaustive enumeration of 47,700 schedules and 381,600 paths, then check 2,240 final sets, 8,163 conditional list bounds, 196 pairs of affine rank choices, 2,090 cuts and four quarter-length budgets. The two-path criterion is checked against 6,480 trees and 19,200 ordered tests, with 32 global flips, 276 uniform mask pairs and 1,536 bounds compared to exact optimal hit counts. For one example at depths 2 through 8, the maximum number of hits drops from every path to two.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
