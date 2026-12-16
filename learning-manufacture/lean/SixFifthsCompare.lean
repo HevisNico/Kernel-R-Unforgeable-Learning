@@ -190,11 +190,6 @@ theorem sect_affine (hX : X ⊆ u) (z z' b : Pair) {d : ℕ → ℤ}
   simp [MiddleBit.val,num]
   ring
 
-theorem valMinAbs_bound (g : G n) : 2 * g.valMinAbs.natAbs ≤ 2^n := by
-  have := ZMod.natAbs_valMinAbs_le g
-  have h2 : 2 * (2^n / 2) ≤ 2^n := Nat.mul_div_le _ _
-  omega
-
 /-- The constant difference of a first-word section is at most
 `2D₁ + 3ηN` once the first-word coefficients sum to at most `D₁`. -/
 theorem sect_bound (hX : X ⊆ u) {z z' : Pair} (hrow : row n u v z = row n u v z') (b : Pair)
@@ -241,5 +236,100 @@ theorem sect_bound (hX : X ⊆ u) {z z' : Pair} (hrow : row n u v z = row n u v 
     have : (r.natAbs : ℤ) ≤ 2*D₁ + 3*2^(n-e) := by exact_mod_cast hc
     rw [Int.natCast_natAbs] at this
     exact this
+
+/-- A target witness of one reference signs the difference, once the lift
+is below `N/3` and `6W ≤ N`: if the output agrees, the other reference
+would otherwise cross the half circle. -/
+theorem target_sign {W : ℕ} {g gD : G n} {r : ℤ} (hr : (r : G n) = gD)
+    (h3 : 3*|r| ≤ ((2^n : ℕ) : ℤ)) (hW : 6*W ≤ 2^n) (hagree : high g ↔ high (g + gD)) :
+    (g.val < W → -(W:ℤ) ≤ r) ∧ (2^n ≤ g.val + W → r < W) := by
+  have hp : (0:ℕ) < 2^n := Nat.two_pow_pos n
+  have hg := ZMod.val_lt g
+  have h3' : 3*r ≤ ((2^n : ℕ) : ℤ) ∧ -((2^n : ℕ) : ℤ) ≤ 3*r := by
+    rcases abs_cases r with ⟨he,_⟩ | ⟨he,_⟩ <;> rw [he] at h3 <;> omega
+  have hvd : (gD.val : ℤ) = if 0 ≤ r then r else ((2^n : ℕ) : ℤ) + r := by
+    split_ifs with h0
+    · obtain ⟨k,rfl⟩ := Int.eq_ofNat_of_zero_le h0
+      have hk : k < 2^n := by
+        rw [abs_of_nonneg h0] at h3
+        omega
+      rw [← hr]
+      have : ((k:ℤ) : G n) = ((k : ℕ) : G n) := by push_cast; rfl
+      rw [this,ZMod.val_natCast_of_lt hk]
+    · push Not at h0
+      obtain ⟨k,hk⟩ : ∃ k : ℕ, r = -(k:ℤ) := ⟨(-r).toNat,by omega⟩
+      have hkb : k < 2^n := by
+        rw [hk,abs_of_nonpos (by omega)] at h3
+        omega
+      have he : ((r:ℤ) : G n) = ((2^n - k : ℕ) : G n) := by
+        have hc : ((2^n - k : ℕ) : G n) = ((2^n : ℕ) : G n) - ((k : ℕ) : G n) := by
+          rw [Nat.cast_sub hkb.le]
+        rw [hc,ZMod.natCast_self,hk]
+        push_cast
+        ring
+      rw [← hr,he,ZMod.val_natCast_of_lt (by omega),hk]
+      omega
+  have hvs := ZMod.val_lt gD
+  simp only [high,val_add'] at hagree
+  split_ifs at hagree with hlt
+  · split_ifs at hvd with h0 <;> constructor <;> intro h <;> omega
+  · split_ifs at hvd with h0 <;> constructor <;> intro h <;> omega
+
+/-- Inequality (3) for two retained references, from the affine lift and
+the two target witnesses. `T` carries the marked digits, `K` is the
+constant term of the lift and `d` its coefficients. -/
+theorem near_of_targets {T : Word} (hT : T ⊆ X) (hX : X ⊆ u)
+    {z z' : Pair} (hrow : row n u v z = row n u v z') (b : Pair)
+    {K : ℤ} (hK : (K : G n) = F n u v z' (subX X b ∅) - F n u v z (subX X b ∅))
+    {d : ℕ → ℤ} (hd : ∀ s ∈ X, (d s : G n) = 2^s * dy n v z z')
+    (hB : 3 * ∑ s ∈ X \ T, |d s| ≤ ∑ s ∈ T, |d s|)
+    (hthird : ∀ P ⊆ X, 3 * |K + ∑ s ∈ P, d s| ≤ ((2^n : ℕ) : ℤ))
+    {W : ℕ} (hW : 6*W ≤ 2^n)
+    (ht₁ : ∀ τ ⊆ T, ∃ σ ⊆ X \ T, (F n u v z (subX X b (τ ∪ σ))).val < W)
+    (ht₂ : ∀ τ ⊆ T, ∃ σ ⊆ X \ T, 2^n ≤ (F n u v z (subX X b (τ ∪ σ))).val + W) :
+    ∀ P ⊆ X, cabs (F n u v z' (subX X b P) - F n u v z (subX X b P)) < 2*W := by
+  -- the representative of the difference at a pattern
+  have hrep : ∀ P ⊆ X, ((K + ∑ s ∈ P, d s : ℤ) : G n) =
+      F n u v z' (subX X b P) - F n u v z (subX X b P) := by
+    intro P hP
+    rw [sect_affine hX z z' b hd hP,Int.cast_add,hK]
+  have hsign : ∀ P ⊆ X, ((F n u v z (subX X b P)).val < W → -(W:ℤ) ≤ K + ∑ s ∈ P, d s) ∧
+      (2^n ≤ (F n u v z (subX X b P)).val + W → K + ∑ s ∈ P, d s < W) := by
+    intro P hP
+    refine target_sign (hrep P hP) (hthird P hP) hW ?_
+    have hc : F n u v z (subX X b P) +
+        (F n u v z' (subX X b P) - F n u v z (subX X b P)) = F n u v z' (subX X b P) := by ring
+    rw [hc]
+    exact F_agree hrow _
+  have hdisj : ∀ τ ⊆ T, ∀ σ ⊆ X \ T, ∑ s ∈ τ ∪ σ, d s = ∑ s ∈ τ, d s + ∑ s ∈ σ, d s :=
+    fun τ hτ σ hσ => sum_union (disjoint_of_subset_left hτ
+      (disjoint_of_subset_right hσ disjoint_sdiff))
+  have hsub : ∀ τ ⊆ T, ∀ σ ⊆ X \ T, τ ∪ σ ⊆ X :=
+    fun τ hτ σ hσ => union_subset (hτ.trans hT) (hσ.trans sdiff_subset)
+  have h₁ : ∀ τ ⊆ T, ∃ σ ⊆ X \ T, -(W:ℤ) ≤ K + ∑ s ∈ τ, d s + ∑ s ∈ σ, d s := by
+    intro τ hτ
+    obtain ⟨σ,hσ,hit⟩ := ht₁ τ hτ
+    refine ⟨σ,hσ,?_⟩
+    have := (hsign _ (hsub τ hτ σ hσ)).1 hit
+    rwa [hdisj τ hτ σ hσ,← add_assoc] at this
+  have h₂ : ∀ τ ⊆ T, ∃ σ ⊆ X \ T, K + ∑ s ∈ τ, d s + ∑ s ∈ σ, d s < W := by
+    intro τ hτ
+    obtain ⟨σ,hσ,hit⟩ := ht₂ τ hτ
+    refine ⟨σ,hσ,?_⟩
+    have := (hsign _ (hsub τ hτ σ hσ)).2 hit
+    rwa [hdisj τ hτ σ hσ,← add_assoc] at this
+  have hall := two_targets (T := T) (S := X \ T) d K W hB h₁ h₂
+  intro P hP
+  have hsplit : ∑ s ∈ P, d s = ∑ s ∈ P ∩ T, d s + ∑ s ∈ P \ T, d s :=
+    (sum_inter_add_sum_sdiff P T d).symm
+  obtain ⟨hlo,hhi⟩ := hall (P ∩ T) inter_subset_right (P \ T)
+    (sdiff_subset_sdiff hP (subset_refl T))
+  have hb : |K + ∑ s ∈ P, d s| < 2*W := by
+    rw [abs_lt]
+    rw [hsplit,← add_assoc]
+    exact ⟨by linarith,by linarith⟩
+  have := cabs_le_abs (hrep P hP)
+  have h2 : ((2*W : ℕ) : ℤ) = 2*(W:ℤ) := by push_cast; ring
+  omega
 
 end SixFifths

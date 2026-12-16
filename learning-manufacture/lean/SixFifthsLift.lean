@@ -187,7 +187,7 @@ theorem sum_neg_le {α : Type} [DecidableEq α] {c : α → ℤ} {A σ : Finset 
 two target witnesses for every pattern on `T`. -/
 theorem two_targets {α : Type} [DecidableEq α] {T S : Finset α} (c : α → ℤ) (d W : ℤ)
     (hB : 3 * ∑ i ∈ S, |c i| ≤ ∑ i ∈ T, |c i|)
-    (h₁ : ∀ τ ⊆ T, ∃ σ ⊆ S, -W < d + ∑ i ∈ τ, c i + ∑ i ∈ σ, c i)
+    (h₁ : ∀ τ ⊆ T, ∃ σ ⊆ S, -W ≤ d + ∑ i ∈ τ, c i + ∑ i ∈ σ, c i)
     (h₂ : ∀ τ ⊆ T, ∃ σ ⊆ S, d + ∑ i ∈ τ, c i + ∑ i ∈ σ, c i < W) :
     ∀ τ ⊆ T, ∀ σ ⊆ S,
       -(2*W) < d + ∑ i ∈ τ, c i + ∑ i ∈ σ, c i ∧ d + ∑ i ∈ τ, c i + ∑ i ∈ σ, c i < 2*W := by
@@ -250,5 +250,41 @@ theorem top_two {S : Finset ℕ} {m₁ m₂ : ℕ} (h₁₂ : m₂ < m₁)
     rw [← pow_succ]; exact pow_le_pow_right₀ (by norm_num) h₁₂
   rw [← hnum]
   linarith
+
+theorem valMinAbs_bound (g : G n) : 2 * g.valMinAbs.natAbs ≤ 2^n := by
+  have := ZMod.natAbs_valMinAbs_le g
+  have h2 : 2 * (2^n / 2) ≤ 2^n := Nat.mul_div_le _ _
+  omega
+
+/-- The cyclic distance is at most the modulus of any representative. -/
+theorem cabs_le_abs {g : G n} {r : ℤ} (hr : (r : G n) = g) : (cabs g : ℤ) ≤ |r| := by
+  set w := g.valMinAbs with hw
+  have hv : ((cabs g : ℕ) : ℤ) = |w| := by rw [cabs_eq,Int.abs_eq_natAbs]
+  have hd : ((2:ℤ)^n) ∣ (r - w) := by
+    have h0 : ((r - w : ℤ) : G n) = 0 := by
+      rw [Int.cast_sub,hr,hw,ZMod.coe_valMinAbs,sub_self]
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
+    simpa using h0
+  obtain ⟨m,hm⟩ := hd
+  have hb : 2 * |w| ≤ (2:ℤ)^n := by
+    have := valMinAbs_bound g
+    rw [Int.abs_eq_natAbs]
+    exact_mod_cast this
+  have hp : (0:ℤ) < 2^n := by positivity
+  rw [hv]
+  rcases eq_or_ne m 0 with rfl | hm0
+  · rw [mul_zero,sub_eq_zero] at hm
+    rw [hm]
+  have h1 : (1:ℤ) ≤ |m| := by
+    rcases hm0.lt_or_gt with h | h
+    · rw [abs_of_neg h]; omega
+    · rw [abs_of_pos h]; omega
+  have h2 : (2:ℤ)^n ≤ |2^n * m| := by
+    rw [abs_mul,abs_of_pos hp]
+    exact le_mul_of_one_le_right hp.le h1
+  have h5 : |2^n * m| ≤ |r| + |w| := by
+    rw [← hm,sub_eq_add_neg]
+    exact (abs_add_le r (-w)).trans_eq (by rw [abs_neg])
+  omega
 
 end SixFifths
