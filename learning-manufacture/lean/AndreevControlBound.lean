@@ -97,7 +97,7 @@ variable [Fintype K]
 
 theorem coords_total {x : K} (hx : x ∈ allowed r ζ) :
     ∑ i, b.coords hz hd three x i = b.parity x := by
-  rw [Fintype.sum_sum_type, Fintype.sum_prod_type, parity]
+  rw [Fintype.sum_sum_type, Fintype.sum_prod_type, parity, parityOf]
   congr 1
   · apply sum_congr rfl
     intro i _

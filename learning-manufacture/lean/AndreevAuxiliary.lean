@@ -1,6 +1,7 @@
 module
 
 public import AndreevRankTests
+public import AndreevPreferred
 public import AndreevCosets
 
 /-! # Choosing the auxiliary binomials of Section 6
@@ -112,12 +113,24 @@ def Stage (k : ℕ) (S : Finset K) : Prop :=
 
 variable [DecidableEq K]
 
-def validTest (t : Coord K 3) (xs : List K) (u : K) :=
-  (xs.all fun y => decide (y ^ 3 ≠ u)) && decide (t.val (1-u) = 0)
+def validTest (t : Coord K 3) (u : K) :=
+  decide (u ≠ 0 ∧ t.val u ≠ 0 ∧ t.val (1-u) = 0)
+
+def firstClass (t : Coord K 3) (u : K) :=
+  decide (u ≠ 0 ∧ t.val u = 1 ∧ t.val (1-u) = 0)
+
+theorem valid_iff (u : K) : validTest t u = true ↔ valid t u := by
+  rw [validTest, decide_eq_true_eq, valid]
+  constructor
+  · rintro ⟨nz, nc, good⟩
+    exact ⟨fun y he => nc ((t.kernel nz).mpr ⟨y, he.symm⟩), good⟩
+  · rintro ⟨nc, good⟩
+    have nz : u ≠ 0 := fun h => nc 0 (by rw [h]; simp)
+    exact ⟨nz, fun h => by obtain ⟨y, he⟩ := (t.kernel nz).mp h; exact nc y he.symm, good⟩
 
 def test (xs : List K) (k : ℕ) (S : Finset K) : Bool × ℕ :=
   let m := Elimination.measure (finSuccEquiv v).symm xs S [] (r.column c)
-  let ok := (Elimination.select xs S).all (validTest t xs)
+  let ok := (Elimination.select xs S).all (validTest t)
   (decide (S.card = k) && ok && decide (min k (v+1) ≤ m.1), m.2)
 
 variable {xs : List K} (cover : ∀ x, x ∈ xs)
@@ -126,8 +139,6 @@ include cover
 theorem test_spec (k : ℕ) (S : Finset K) :
     ((r.test c xs k S).1 = true ↔ r.Stage c k S) ∧
     (r.test c xs k S).2 ≤ Elimination.cost S.card (v+1) := by
-  have valid_iff (u : K) : validTest t xs u = true ↔ valid t u := by
-    simp [validTest, valid, List.all_eq_true, cover]
   have h := Elimination.measure_empty (finSuccEquiv v).symm cover S (r.column c)
   refine ⟨?_, h.2⟩
   simp only [test, Bool.and_eq_true, decide_eq_true_eq, Elimination.all_iff cover, valid_iff,
@@ -138,11 +149,12 @@ variable (supply : r.Fresh c)
 include supply
 
 theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
-    let res := Scan.run xs (r.test c xs) k
-    r.Stage c k res.1 ∧ res.2.1 ≤ k * xs.length ∧
-      res.2.2 ≤ k * xs.length * Elimination.cost k (v+1) := by
-  refine Scan.run_spec xs cover (r.test c xs) (r.Stage c) (fun j s => (r.test_spec c cover j s).1)
-    (fun _ _ h => h.1) (B := Elimination.cost k (v+1)) ?_ ?_ ?_
+    let res := Scan.preferred (firstClass t) (r.test c xs) k xs
+    r.Stage c k res.1 ∧ res.2.1 ≤ (k+1) * xs.length ∧
+      res.2.2 ≤ (k+1) * xs.length * Elimination.cost k (v+1) := by
+  refine Scan.preferred_spec (firstClass t) (r.test c xs) (r.Stage c)
+    (fun j s => (r.test_spec c cover j s).1) (fun _ _ h => h.1)
+    (B := Elimination.cost k (v+1)) ?_ xs cover ?_ ?_
   · intro j hj S hs
     exact (r.test_spec c cover j S).2.trans (Elimination.cost_mono (hs.trans hj) _)
   · exact ⟨card_empty, by simp, by simp⟩

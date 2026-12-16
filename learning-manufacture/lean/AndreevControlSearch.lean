@@ -20,7 +20,10 @@ open scoped Classical
 variable {K : Type} [Field K] {v D h : ℕ} {t : Coord K 3} {c : Coord K 2}
   {r : Roots v D t} (b : r.Parameters c)
 
-def row (x : K) : Row (v+1) := fun j => c.val (1 - b.u (slots v j) * x ^ D)
+def rowOf (D : ℕ) (c : Coord K 2) (u : Aux v → K) (x : K) : Row (v+1) :=
+  fun j => c.val (1 - u (slots v j) * x ^ D)
+
+def row := rowOf D c b.u
 
 theorem orthogonal {ι : Type} [Fintype ι] {S : Set (ι → Bit)} (full : span Bit S = ⊤)
     (a : ι → Bit) (kill : ∀ x ∈ S, ∑ i, a i * x i = 0) : ∀ i, a i = 0 := by
@@ -41,7 +44,7 @@ theorem root_rank : finrank Bit (span Bit (Set.range (b.row ∘ r.a))) = v+1 := 
     apply orthogonal b.full g
     rintro _ ⟨j, rfl⟩
     have e := congrFun hg ((slots v).symm j)
-    simpa [Finset.sum_apply, row, column] using e
+    simpa [Finset.sum_apply, row, rowOf, column] using e
   rw [finrank_span_eq_card indep]
   simp [Var]
 
@@ -74,8 +77,10 @@ theorem basis (x : Var v → K)
 variable [NeZero D] {E : Fin h → Type} [∀ i, Field (E i)] [∀ i, Algebra Bit (E i)]
   (P : Components E v D) (ζ : K)
 
-def parity (x : K) :=
-  (∑ i, c.val (1 - (x / r.a i) ^ D)) + ∑ j, c.val (1 - b.u j * x ^ D)
+def parityOf (D : ℕ) (c : Coord K 2) (a : Var v → K) (u : Aux v → K) (x : K) :=
+  (∑ i, c.val (1 - (x / a i) ^ D)) + ∑ j, c.val (1 - u j * x ^ D)
+
+def parity := parityOf D c r.a b.u
 
 def samples : Samples K (v+1) E where
   proj i := P.proj i ∘ raw ζ c r.a
@@ -90,6 +95,14 @@ def forbidden (r : Roots v D t) (ζ : K) : Finset K :=
     univ.image fun q : Slot v D => r.a q.1 * phase ζ q.2)
 
 def allowed (r : Roots v D t) (ζ : K) := (univ : Finset K) \ forbidden r ζ
+
+def eligible [DecidableEq K] (D : ℕ) [NeZero D] (a : Var v → K) (ζ x : K) :=
+  decide (x ≠ 0 ∧ (∀ j : Fin D, phase ζ j ≠ x) ∧
+    ∀ q : Slot v D, a q.1 * phase ζ q.2 ≠ x)
+
+theorem eligible_iff [DecidableEq K] (r : Roots v D t) (x : K) :
+    eligible D r.a ζ x = true ↔ x ∈ allowed r ζ := by
+  simp [eligible, allowed, forbidden, not_or]
 
 def Estimate : Prop :=
   ∀ (f : Forms (v+1) E) (g : Row (v+1) →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
@@ -142,13 +155,13 @@ theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     (size : modulus (v+1) D < Fintype.card K) (est : b.Estimate P ζ) :
     ∃ s : Sites v K, s.Valid ζ c t D := by
   let A : K → Block v D := raw ζ c r.a
-  let test := ControlTest.check A b.row b.parity (allowed r ζ) b.rootRows xs
+  let test := ControlTest.check A b.row b.parity (eligible D r.a ζ) b.rootRows xs
   have res := Rank.counted (b.samples P ζ) (U := allowed r ζ)
     (W := 136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
     (Nat.succ_pos v) (hd ▸ lo) (hd ▸ size) b.root_rank (by rw [← hd]; exact excluded ζ r)
     (by rw [← hd]) est (v+1) le_rfl cover
     test (ControlTest.check_spec A _ b.rootRows P stable hd deg (b.samples P ζ)
-      (fun _ => rfl) cover b.rootRows_span)
+      (fun _ => rfl) (eligible_iff ζ r) cover b.rootRows_span)
     (ControlTest.check_cost _ _ _ _ _ cover (v+1))
   obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
   let x := Ordered.enumerate (finSuccEquiv v).symm cover S p.size
