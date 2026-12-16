@@ -8,7 +8,8 @@ public import Mathlib.Tactic.NormNum
 
 /-! # The finite reduction in Theorem 1 from the proposition of Section 3
 
-The field-size hypothesis is the least-prime bound for residue one.
+Existence of primes in residue one suffices for the finite construction.
+The quantitative bound enters only the upper estimate on field size.
 The construction of rows for triples is a separate premise here.
 Neither a polynomial bound on the output size nor an equivalence of witness
 types by itself asserts a running-time bound.
@@ -85,6 +86,21 @@ theorem PrimeBound.scan {c L : ℕ} (h : PrimeBound c L) (M : ℕ) (hm : 1 < M) 
       p.Prime ∧ M ∣ p - 1 ∧ p ≤ c * M ^ L ∧ ∀ q : ℕ, q.Prime → M ∣ q - 1 → p ≤ q :=
   Scan.prime_spec (h M hm)
 
+/-- Qualitative existence, supplied by the cyclotomic argument. -/
+def PrimeSupply : Prop :=
+  ∀ M : ℕ, 1 < M → ∃ p : ℕ, p.Prime ∧ M ∣ p - 1
+
+/-- Select the prime independently of any constants in the quantitative
+bound. Every bound on the least prime then applies to this same choice. -/
+theorem PrimeSupply.least (primes : PrimeSupply) (M : ℕ) (hm : 1 < M) :
+    ∃ p : ℕ, p.Prime ∧ M ∣ p - 1 ∧ ∀ c L, PrimeBound c L → p ≤ c * M ^ L := by
+  obtain ⟨r, hr, dr⟩ := primes M hm
+  obtain ⟨p, _, _, _, hp, dp, _, least⟩ := Scan.prime_spec (M := M) (B := r) ⟨r, hr, dr, le_rfl⟩
+  refine ⟨p, hp, dp, ?_⟩
+  intro c L estimate
+  obtain ⟨q, _, _, _, hq, dq, size, _⟩ := estimate.scan M hm
+  exact (least q hq dq).trans size
+
 def Uniform (p : ℕ) (Y : Rows (ZMod p)) : Prop :=
   ∀ x, (Y x).card = (p + 3) / 4
 
@@ -94,9 +110,10 @@ def TripleReduction : Prop :=
     Parameters (v + 1) F.length D t p →
       ∃ Y : Rows (ZMod p), Uniform p Y ∧ Nonempty (Solutions F ≃ Witness t Y)
 
-theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circuit n v) :
+theorem choose_parameters (primes : PrimeSupply) (circuit : Circuit n v) :
     ∃ D t p : ℕ, p.Prime ∧ Parameters (v + 1) circuit.formula.length D t p ∧
-      t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L := by
+      t ≤ 127 * (v + 1) ^ 2 ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) := by
   obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length circuit.formula.length
   have he := circuit.length
   have hd' : d ≤ 9 * (v + 1) := by omega
@@ -104,7 +121,7 @@ theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circu
   have hM : 1 < modulus (v + 1) d := by
     have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
     exact lt_of_le_of_lt (by nlinarith) hr
-  obtain ⟨q, _, _, _, hq, hdiv, hq', _⟩ := primes.scan _ hM
+  obtain ⟨q, hq, hdiv, least⟩ := primes.least _ hM
   have hbig : modulus (v + 1) d < q := by
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
     omega
@@ -113,7 +130,8 @@ theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circu
       le_rfl, hr.trans hbig⟩, ?_, ?_⟩
   · unfold dim
     nlinarith [Nat.mul_le_mul_left (v + 1) hd']
-  · apply hq'.trans
+  · intro c L estimate
+    apply (least c L estimate).trans
     apply Nat.mul_le_mul_left
     apply Nat.pow_le_pow_left
     apply Nat.pow_le_pow_left
@@ -124,11 +142,12 @@ theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circu
 
 /-- The decision, counting and size conclusions of Theorem 1 from the
 two stated inputs. The count is of polynomials, with no factor of two. -/
-theorem equal_lists_of_triples {c L : ℕ} (primes : PrimeBound c L)
+theorem equal_lists_of_triples (primes : PrimeSupply)
     (reduce : TripleReduction) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Rows (ZMod p), p % 12 = 1 ∧ Uniform p Y ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) ∧
         (Nonempty (Witness t Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t Y) := by

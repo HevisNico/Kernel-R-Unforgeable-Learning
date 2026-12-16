@@ -7,8 +7,9 @@ public import AndreevDecomposition
 public import AndreevLevels
 public import ArithWeilTranslate
 public import AndreevTableau
+public import Mathlib.NumberTheory.PrimesCongruentOne
 
-/-! # The two finite reductions from a least-prime bound
+/-! # The two finite reductions and the conditional field-size bound
 
 The quadratic character estimate follows from the quadratic level counts
 in the arithmetic library of this project. The construction uses a larger
@@ -18,14 +19,21 @@ uses a second moment to choose the variable cosets. A cubic substitution
 reduces the auxiliary search to quadratic discrepancy, which also supplies
 the control estimates and the forcing argument for the enlarged lists.
 
-The conclusions include bounds on output size, exact witness counts and
-Boolean verification. They do not assert polynomial-time construction.
+The matrices, degree restrictions, exact counts and Boolean verification
+are unconditional. Only the polynomial upper bound on the prime uses
+the quantitative least-prime hypothesis. Polynomial-time construction
+is a separate question.
 -/
 
 @[expose] public section
 namespace Andreev
 
-variable {a b c L n v : ℕ}
+variable {a b n v : ℕ}
+
+theorem primes : PrimeSupply := by
+  intro M hm
+  obtain ⟨p, hp, _, h⟩ := Nat.exists_prime_gt_modEq_one M (show M ≠ 0 by omega)
+  exact ⟨p, hp, (Nat.modEq_iff_dvd' hp.one_lt.le).mp h.symm⟩
 
 /-- The two quadratic levels are controlled by the multiplicity argument
 at a simple root in the splitting field. -/
@@ -112,11 +120,11 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
   exact ⟨o.realize h₂ (minus_one_square h₂ (by rw [ZMod.card]; omega))⟩
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
-theorem equal_lists (primes : PrimeBound c L)
-    (circuit : Circuit n v) :
+theorem equal_lists (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) ∧
         (Nonempty (Witness t (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
@@ -134,10 +142,11 @@ theorem equal_lists (primes : PrimeBound c L)
     (certificate_count lo A).trans count, (Tableau.count_rows lo A).trans count, bij⟩
 
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
-theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
+theorem rational_rate (ha : 0 < a) (hab : a < b)
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
-      ∃ Y : Matrix p, p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
+      ∃ Y : Matrix p,
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
         (Nonempty (Witness (a * p / b) (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧

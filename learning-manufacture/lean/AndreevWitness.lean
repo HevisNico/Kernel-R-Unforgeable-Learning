@@ -202,14 +202,15 @@ theorem triple_reduction
 
 /-- The finite conclusion of Theorem 1 with all remaining inputs named.
 The variable count v includes input wires and gates. -/
-theorem equal_lists_of_orbits {n c L : ℕ} (primes : PrimeBound c L)
+theorem equal_lists_of_orbits {n : ℕ} (primes : PrimeSupply)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (orbits : ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
       Parameters (w+1) G.length d k p → Nonempty (OrbitData G d k (ZMod p)))
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Rows (ZMod p), p % 12 = 1 ∧ Uniform p Y ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) ∧
         (Nonempty (Witness t Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t Y) :=

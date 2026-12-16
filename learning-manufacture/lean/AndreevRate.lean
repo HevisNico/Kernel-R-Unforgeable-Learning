@@ -12,7 +12,7 @@ prime threshold already dominates b times the unpadded dimension.
 @[expose] public section
 namespace Andreev
 
-variable {a b v n D p c L : ℕ}
+variable {a b v n D p : ℕ}
 
 theorem floor_room (ha : 0 < a) (hab : a < b) (hD : b ≤ D) (p : ℕ) :
     a * p / b + (p - 1) / D ≤ p := by
@@ -39,10 +39,10 @@ theorem floor_large (hv : 1 ≤ v) (ha : 0 < a) (hab : a < b) (hd : b ≤ D)
     _ ≤ p := size.le
     _ ≤ a * p := Nat.le_mul_of_pos_left _ ha
 
-theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : ℕ) :
+theorem rate_parameters (primes : PrimeSupply) (circuit : Circuit n v) (b : ℕ) :
     ∃ D p : ℕ, p.Prime ∧ b ≤ D ∧
       Parameters (v+1) circuit.formula.length D (dim (v+1) D) p ∧
-      p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L := by
+      (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) := by
   obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length (max circuit.formula.length b)
   have he := circuit.length
   have hd' : d ≤ 9 * (v + b + 1) := by omega
@@ -50,13 +50,14 @@ theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : �
   have hM : 1 < modulus (v + 1) d := by
     have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
     exact lt_of_le_of_lt (by nlinarith) hr
-  obtain ⟨q, _, _, _, hq, hdiv, hq', _⟩ := primes.scan _ hM
+  obtain ⟨q, hq, hdiv, least⟩ := primes.least _ hM
   have hbig : modulus (v + 1) d < q := by
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
     omega
   refine ⟨d, q, hq, by omega, ⟨by omega, hpow, hd, by omega, dvd_trans (modulus_dvd _ _) hdiv,
     hbig, le_rfl, hr.trans hbig⟩, ?_⟩
-  apply hq'.trans
+  intro c L estimate
+  apply (least c L estimate).trans
   apply Nat.mul_le_mul_left
   apply Nat.pow_le_pow_left
   apply Nat.pow_le_pow_left
@@ -67,13 +68,14 @@ theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : �
 
 /-- Finite witness and matrix-size statements for every positive proper
 rational rate, with the same external inputs as in the equal-list case. -/
-theorem fixed_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
+theorem fixed_rate (ha : 0 < a) (hab : a < b) (primes : PrimeSupply)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (build : ∀ {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [Fact p.Prime],
       Parameters (w+1) G.length d k p → Nonempty (Realization G d (ZMod p)))
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
-      ∃ Y : Rows (ZMod p), p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
+      ∃ Y : Rows (ZMod p),
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
         (Nonempty (Witness (a * p / b) Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness (a * p / b) Y) = Nat.card {x // circuit.Accept x} ∧
