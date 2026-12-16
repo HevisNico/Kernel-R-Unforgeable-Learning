@@ -82,7 +82,7 @@ theorem search
     (r.fresh_quadratic c (bound p hm) h₂ h₃ (dvd_trans three dvd) large lo)
   have : ∀ i, FiniteDimensional Rank.Bit (Cyclotomic.Fields h i) :=
     Cyclotomic.finite_component
-  unfold Sites.compute
+  rw [Sites.compute_eq]
   dsimp only
   rw [← hr, ← hb]
   exact b.controls P (Cyclotomic.stable v hd) Cyclotomic.component_degree Tableau.covers

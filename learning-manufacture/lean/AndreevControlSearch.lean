@@ -148,13 +148,16 @@ theorem rootRows_span :
     rintro ⟨i, rfl⟩
     exact ⟨(finSuccEquiv v).symm i, by simp⟩⟩
 
-def selectControls [DecidableEq K] (D : ℕ) [NeZero D] (xs : List K)
-    (a : Var v → K) (u : Aux v → K) (ζ : K) (c : Coord K 2) : Var v → K :=
+def scanControls [DecidableEq K] (D : ℕ) [NeZero D] (xs : List K)
+    (a : Var v → K) (u : Aux v → K) (ζ : K) (c : Coord K 2) :=
   let rows := List.ofFn ((rowOf D c u ∘ a) ∘ finSuccEquiv v)
   let A : K → Block v D := raw ζ c a
   let check := ControlTest.check A (rowOf D c u) (parityOf D c a u) (eligible D a ζ) rows xs
-  let s := (Scan.run xs check (v+1)).1
-  Ordered.enumerate (finSuccEquiv v).symm xs s
+  Scan.run xs check (v+1)
+
+def selectControls [DecidableEq K] (D : ℕ) [NeZero D] (xs : List K)
+    (a : Var v → K) (u : Aux v → K) (ζ : K) (c : Coord K 2) : Var v → K :=
+  Ordered.enumerate (finSuccEquiv v).symm xs (scanControls D xs a u ζ c).1
 
 theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
     (stable : Stable P) (deg : ∀ i, finrank Bit (E i) = 2 * 3 ^ i.val)
@@ -203,8 +206,22 @@ namespace Andreev.Sites
 operations. The caller supplies the field enumeration and coordinates. -/
 def compute {K : Type} [Field K] [DecidableEq K] (v D : ℕ) [NeZero D] (xs : List K)
     (ζ : K) (c : Coord K 2) (t : Coord K 3) : Sites v K :=
-  let a := Cubic.bases v D xs t.val
-  let u := Roots.auxiliaries D xs a c t
-  ⟨a, u, Roots.Parameters.selectControls D xs a u ζ c⟩
+  let bases := (Cubic.scan xs t.val D (v+1)).1
+  let a := Ordered.lookup (finSuccEquiv v).symm bases
+  let p := Scan.preferred (Roots.firstClass t) (Roots.testOf D a c t xs) (2 * (v+1)) xs
+  let us := Elimination.select xs p.1
+  let u := Ordered.lookup (Roots.Parameters.slots v).symm us
+  let q := Roots.Parameters.scanControls D xs a u ζ c
+  let ctr := Elimination.select xs q.1
+  ⟨a, u, Ordered.lookup (finSuccEquiv v).symm ctr⟩
+
+/-- Each selection is materialized before its entries are used by the
+next stage. The resulting fields agree with the separate selectors. -/
+theorem compute_eq {K : Type} [Field K] [DecidableEq K] (v D : ℕ) [NeZero D] (xs : List K)
+    (ζ : K) (c : Coord K 2) (t : Coord K 3) :
+    compute v D xs ζ c t =
+      let a := Cubic.bases v D xs t.val
+      let u := Roots.auxiliaries D xs a c t
+      ⟨a, u, Roots.Parameters.selectControls D xs a u ζ c⟩ := rfl
 
 end Andreev.Sites
