@@ -70,7 +70,25 @@
 
 [Only the offsets need a public choice, 9 pages (PDF)](offsets.pdf) · [LaTeX source](offsets.tex) · [Finite checks](check_offsets.py) · [Recorded output](offsets-results.txt)
 
+[A permutation before the last translation, 12 pages (PDF)](shear.pdf) · [LaTeX source](shear.tex) · [Finite checks](check_shear.py) · [Recorded output](shear-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## A permutation before the last translation
+
+**Theorem CB, [pp. 1–10](shear.pdf).** For fixed error $\varepsilon$ and sufficiently large $k\le n$, a uniform deterministic polynomial-time permutation of the $n$ bits, with a uniform polynomial-time inverse, has a prefix of loss $O_\varepsilon(\sqrt{\log k})$ and advantage at most $\varepsilon$. No public choice is needed. Away from the midpoint by any fixed gap $|k/n-1/2|\ge\lambda>0$, the loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $d=n-k>0$. Use the identity at $d=0$. The permutation can depend on $k$. The variable-error bound in AV also survives in the central range.
+
+The key is to reserve directions invisible to the preliminary output, the syndrome and the identifier. A projection $P$ removes these directions while fixing the translations used in the counts. Replacing the last bits $B(x)$ by $\Gamma x+B(Px)$ lets the inverse recover the removed coordinates. On a translated list this changes individual shifts and targets. The pointwise estimates on [page 4](shear.pdf#page=4) allow both changes.
+
+**Theorem CC, [pp. 2 and 7–12](shear.pdf#page=2).** For $.49n\le k\le .51n$ the explicit permutation supplies four uniform independent fields $(F,G,A,R)$ on a uniform input. The prefix $F$ has length $k-\Theta_\varepsilon(\sqrt{\log n})$. For every table $b$, the operation
+
+$$
+ (F,G,A,R)\longmapsto (F,G+b(A),A,R)
+$$
+
+is its own inverse. Thus the first two fields remain uniform even given the address. The address has $\log n+O_\varepsilon(1)$ bits. A public word of $O_\varepsilon(n)$ bits suffices to attain loss $\log\log k+O_\varepsilon(1)$ and advantage at most $\varepsilon$ with those two fields. Access uses one block of $O_\varepsilon(\sqrt{\log n})$ bits in either direction. A fraction $1-2^{-\Omega_\varepsilon(n)}$ of words work for all central $k$ at that $n$ by initial segments.
+
+Both bounds average over candidates. [Equation (4)](shear.pdf#page=11) is a sufficient condition for the single table. Compared with BZ, the address can be nonlinear and we do not get polynomial-time counting of a specified row. The open question at $n=2k$ is still to reach the optimal loss in uniform deterministic polynomial time without advice.
 
 ## Only the offsets need a public choice
 
@@ -655,7 +673,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-four scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-five scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -694,6 +712,7 @@ python3 -B check_rereads.py | diff -u rereads-results.txt -
 python3 -B check_windows.py | diff -u windows-results.txt -
 python3 -B check_lookup.py | diff -u lookup-results.txt -
 python3 -B check_offsets.py | diff -u offsets-results.txt -
+python3 -B check_shear.py | diff -u shear-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -730,10 +749,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error windows.tex
   pdflatex -interaction=nonstopmode -halt-on-error lookup.tex
   pdflatex -interaction=nonstopmode -halt-on-error offsets.tex
+  pdflatex -interaction=nonstopmode -halt-on-error shear.tex
 done
 ~~~
 
-All thirty-four notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-five notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -798,6 +818,8 @@ The [sliding window checks](check_windows.py) reproduce the [recorded output](wi
 The [lookup checks](check_lookup.py) reproduce the [recorded output](lookup-results.txt). They verify 43,272 joint counts, 1,024 exact variances and 7,680 single-block evaluations. The marker checks enumerate 1,024 interpolation images. In a six-bit example the script tests 8,448 accepting subsets and computes optimal adaptive gaps for 16 toy tables. The gaps range from $1/4$ to $1/2$ at this scale, outside the asymptotic guarantee.
 
 The [offset checks](check_offsets.py) reproduce the [recorded output](offsets-results.txt). They check 16,384 affine cells across all 256 tables on an eight-bit example, 71,680 labelled tests and 121,344 comparisons with direct hit counts. They verify the group variances and the count of bad completions. With four reads the exact optimal adaptive advantage is $33/64$ at zero offsets, $123/256$ for the best table and $67/128$ for the worst. This tests the finite identities at a scale outside the asymptotic guarantee.
+
+The [permutation checks](check_shear.py) reproduce the [recorded output](shear-results.txt). They test all 2,048 inversions of an eleven-bit example and 32,768 transports including 8,192 active swaps. They also enumerate 16,384 translated evaluations with individual targets and marker shifts. On a separate six-bit permutation the script checks 61,440 hit counts across all 16 tables. Every table preserves exact balance. At three reads the optimal adaptive advantage ranges from $13/32$ to $7/16$ in this small example.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
