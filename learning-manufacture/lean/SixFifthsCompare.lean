@@ -332,4 +332,19 @@ theorem near_of_targets {T : Word} (hT : T ⊆ X) (hX : X ⊆ u)
   have h2 : ((2*W : ℕ) : ℤ) = 2*(W:ℤ) := by push_cast; ring
   omega
 
+theorem subX_self (X : Word) (b : Pair) : subX X b (b.1 ∩ X) = b := by
+  simp only [subX,split_word]
+
+/-- At the base pattern the bound of `near_of_targets` is inequality (3). -/
+theorem within_of_near {W : ℕ} {z z' : Pair} (hβ : base u v z = base u v z')
+    (h : ∀ P ⊆ X, cabs (F n u v z' (subX X (base u v z) P) -
+      F n u v z (subX X (base u v z) P)) < 2*W) :
+    Within (n := n) W z z' := by
+  have hb := h ((base u v z).1 ∩ X) inter_subset_right
+  rw [subX_self] at hb
+  have h1 : F n u v z (base u v z) = product n z := by rw [F,comp_base]
+  have h2 : F n u v z' (base u v z) = product n z' := by rw [hβ,F,comp_base]
+  rw [h1,h2] at hb
+  exact hb
+
 end SixFifths
