@@ -2,13 +2,31 @@
 
 **Nicolas Breuillaud** · 16 December 2026
 
-[Research note, 19 pages](main.pdf) · [LaTeX source](main.tex) · [Reproduction](#reproduction) · [Review questions](#review-questions)
+[Cubic word, 12 pages](square-root.pdf) · [Quadratic word and reduction, 19 pages](main.pdf) · [Original LaTeX source](main.tex) · [Reproduction](#reproduction) · [Review questions](#review-questions)
 
 Can we write down one word that a collection of voters fails to reproduce with overwhelming agreement? Each voter reads $b$ balanced binary tables at index $x$ shifted by linear functions of the same seed. Any $t$ shifts are jointly uniform. A seed witnesses a word if **at least one** position has at most $60\%$ support for its prescribed bit. The task asks for at least $2^{\lfloor\sqrt r\rfloor}$ witness seeds out of $2^r$.
 
 For the full model and parameter bounds see [page 1](main.pdf#page=1). At most one word fails. Even a word that occurs in the image may qualify.
 
-## One word and its limits
+## A cubic word beyond twice the independence
+
+[Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
+
+Write $N=2^n$ and $t=\lfloor N^\tau\rfloor$ for fixed $0<\tau<2/3$. Identify the index with a field element in any binary basis. The word
+
+$$
+y_x=\operatorname{Tr}_{\mathbb F_{2^n}/\mathbb F_2}(x^7)
+$$
+
+gives at least a $1/6-o(1)$ fraction of witness seeds through **$b\le 2t+\sqrt t$**. The tables may be biased and the voters arbitrary. Any set of at most $t$ shifts within each group must be jointly uniform. No additional seed masks are required.
+
+[Theorem 1](square-root.pdf#page=1) allows $b\le 2t+c\sqrt t$ for every fixed $0<c<\sqrt{2d}$ and positive integer $d$ with $\tau(d+1/2)<1$.
+
+- [Pages 3–4](square-root.pdf#page=3) pair opposite corners of a square of translated inputs. This bounds the correlation with a parity times a low-degree polynomial in all the reads.
+- [Pages 5–8](square-root.pdf#page=5) bound the remaining Fourier coefficients by counting weighted codewords. [Page 9](square-root.pdf#page=9) covers biased tables.
+- [Page 10](square-root.pdf#page=10) gives a sufficient condition for wider voters using a cover of their Walsh support. [Page 11](square-root.pdf#page=11) constructs affine reads that recover the entire index on every seed at $2t+O_\tau(\sqrt t)$. This matches the order of the additive term for a fixed word against unrestricted voters. The constants differ.
+
+## The earlier quadratic word
 
 For sufficiently large sizes, take the same word for every instance in the following ranges.
 
@@ -46,18 +64,23 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
-- In Theorem 1, does the random choice of the projected set cover every fixed support with the claimed probability?
+- In the cubic note, does conditioning on both index directions leave enough randomness for the two opposite-corner identities on page 4?
+- On pages 6–9, check the two distance cutoffs and the change of measure for biased reads.
+- In Theorem 1 of the original note, does the random choice of the projected set cover every fixed support with the claimed probability?
 - In Proposition 2, do the balancing error and the joint-rank union bounds hold for the same choice of matrices?
 - In Theorem 3, check the use of a shared anchor, the independence of the next slice test, and the cost of generating mask blocks across **all** groups.
 - Can a selector use the low binary degree of the voter when the rank test is inconclusive and the width is large?
 
 ## Reproduction
 
-Run from this directory. The paper uses the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. Both papers use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
+pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
+pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
+python3 check_square.py | diff -u square-results.txt -
 python3 check.py | diff -u results.txt -
 python3 check_sampler.py | diff -u sampler-results.txt -
 python3 check_triples.py | diff -u triples-results.txt -
@@ -65,11 +88,12 @@ python3 check_triples.py | diff -u triples-results.txt -
 
 | Check | What is compared | Output |
 | --- | --- | --- |
+| [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
 | [Triples](check_triples.py) | All four-bit truth tables, quadratic sign sums, grouped cubic spectra and one four-block quartic | [triples-results.txt](triples-results.txt) |
 
-These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The paper is submitted for independent review. There is no Lean verification of the new statements.
+These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. Both notes await independent review. There is no Lean verification of the new statements.
 
 ## Research roles and AI use
 
