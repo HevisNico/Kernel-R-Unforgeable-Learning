@@ -37,3 +37,22 @@ After reduction, the columns at mass eight have the local balance of a binary or
 The new issue in Theorem 10 is the converse with **hidden** addresses and just one visible color per draw. Equation (4) makes each earlier word contribute one factor of the phase matrix. The resulting operator can be inverted on the range even when the matrix is singular. The last word has to supply up to $k-1$ hidden colors. Sharing a single vertex for all terms would lose this property.
 
 For background, [Rubinfeld and Xie](https://people.csail.mit.edu/ningxie/papers/RX09.pdf) use low-weight Fourier coefficients to characterize limited independence. [Song, Fukumizu and Gretton](https://www.gatsby.ucl.ac.uk/~gretton/papers/SonFukGre13.pdf) discuss conditional distributions and kernel operators. Fourier inversion and restriction to the range are standard tools. The sharp sample count in Corollary 11 concerns the specific experiment (4) on two uniform subspace laws.
+
+## Predicting one probability across three resets
+
+[Follow-up paper](stitch.pdf) · [Predictor and finite checks](check_stitch.py)
+
+The original [Theorem 10](reset.pdf#page=18) recovers marginals from a collection of exact readouts. Its three-draw formula is Lemma 2 of the follow-up. Here the available data are the input rows and their pair frequencies. The output is one readout probability for the closure. The device that supplies samples in the first paper is absent.
+
+### Earlier constructions in Kernel R
+
+- [Uniform marginals of proper 3-colorings](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf#page=3) supplies the shares, arrays, parsimonious gates, selector, counted switch and private rank calculation. We take three positive terminal terms in place of its even signed list. Pages 6–10 of the follow-up track how each observed pair depends on the full terminal word. This is what makes the third moments in the readout scale by a single factor.
+- [The rank of the pairwise closure](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf#page=9) gives the finite digit and coset construction. Here we retain a basis and match the conditional triple frequencies over polynomially many equally weighted classes. The unconditional pair frequencies are then exact.
+- [One missing pair in a 3-coloring](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c948549e2680be083b1ab8313d51fb3aa03485c/papers/one-missing-pair/pair.pdf#page=2) and [When local counts determine a population](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.pdf#page=17) concern a target pair omitted from the supplied data. There $1/8$ is a disagreement gap and $1/16$ the corresponding additive error. Here **all** pairs are supplied, the observable uses three draws, and the limiting separation in that probability is $1/4$. The new role of the balanced guards is to give nearly equal colors at many addresses while retaining independent coordinate directions. The vertex cover argument controls the time needed when the midpoint estimate falls short.
+
+### Counting and running time
+
+[Approximating observables is as hard as counting](https://arxiv.org/abs/2206.11606) studies reductions for spin-system observables. The follow-up uses an explicit identity between the counting parameter and one readout on a graph whose uniform pair laws are already given. Its exact counting consequence uses the graph homomorphism classification of [Dyer and Greenhill](https://pages.cs.wisc.edu/~jyc/880/Dyer-Greenhill.pdf) and their [corrigendum](https://doi.org/10.1002/rsa.20036). Proper 3-colorings are homomorphisms to the loopless triangle.
+
+The decision reduction uses [NP-completeness of 3-colorability](https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf#page=3). The converse on page 16 gives the isolation and Cartesian-power argument explicitly in the setting of [Stockmeyer's approximate counting](https://doi.org/10.1137/0214060). The additional time lower bounds use ETH and the [sparsification lemma of Impagliazzo, Paturi and Zane](https://doi.org/10.1006/jcss.2001.1774). The reduction on page 15 includes the time to write the table when its size is subexponential in the source size. None of these comparisons establishes priority.
+
