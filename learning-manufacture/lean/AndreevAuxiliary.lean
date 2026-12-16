@@ -133,10 +133,13 @@ variable (supply : r.Fresh c)
 include supply
 
 theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
-    let check := fun j s => (r.test c xs j s).1
-    r.Stage c k (Scan.run xs check k).1 ∧ (Scan.run xs check k).2 ≤ k * xs.length := by
-  refine Scan.run_spec xs cover _ (r.Stage c) (fun j s => (r.test_spec c cover j s).1)
-    ?_ (n := k) ?_
+    let res := Scan.run xs (r.test c xs) k
+    r.Stage c k res.1 ∧ res.2.1 ≤ k * xs.length ∧
+      res.2.2 ≤ k * xs.length * Elimination.cost k (v+1) := by
+  refine Scan.run_spec xs cover (r.test c xs) (r.Stage c) (fun j s => (r.test_spec c cover j s).1)
+    (fun _ _ h => h.1) (B := Elimination.cost k (v+1)) ?_ ?_ ?_
+  · intro j hj S hs
+    exact (r.test_spec c cover j S).2.trans (Elimination.cost_mono (hs.trans hj) _)
   · exact ⟨card_empty, by simp, by simp⟩
   · intro j hj S prev
     obtain ⟨he, good, rank⟩ := prev

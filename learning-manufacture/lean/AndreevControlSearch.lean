@@ -148,8 +148,8 @@ theorem controls [DecidableEq K] [∀ i, DecidableEq (E i)] {xs : List K} (cover
     (W := 136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
     (Nat.succ_pos v) (hd ▸ lo) (hd ▸ size) b.root_rank (by rw [← hd]; exact excluded ζ r)
     (by rw [← hd]) est (v+1) le_rfl cover
-    (fun j s => (test j s).1)
-    (fun j s => (Rank.test_spec _ _ _ cover b.rootRows_span j s).1)
+    test (fun j s => (Rank.test_spec _ _ _ cover b.rootRows_span j s).1)
+    (Rank.test_cost _ _ _ cover b.rootRows_span (v+1))
   obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
   let e : Var v ≃ ↥S := Fintype.equivOfCardEq (by simp [Var, p.size])
   let x (i : Var v) := (e i).val

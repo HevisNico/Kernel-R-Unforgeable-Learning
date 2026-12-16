@@ -117,10 +117,13 @@ theorem counted [DecidableEq X] {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 
     (error : W ≤ 136 * (3 * v * 3 ^ h) * ((Fintype.card X).sqrt + 1))
     (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
       Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v)
-    {xs : List X} (cover : ∀ x, x ∈ xs) (check : ℕ → Finset X → Bool)
-    (ok : ∀ j s, check j s = true ↔ Progress d U s j) :
-    Progress d U (Scan.run xs check k).1 k ∧ (Scan.run xs check k).2 ≤ k * xs.length := by
-  refine Scan.run_spec xs cover check (fun j s => Progress d U s j) ok ?_ (n := k) ?_
+    {xs : List X} (cover : ∀ x, x ∈ xs) (check : ℕ → Finset X → Bool × ℕ)
+    (ok : ∀ j s, (check j s).1 = true ↔ Progress d U s j) {B : ℕ}
+    (cost : ∀ j ≤ k, ∀ s : Finset X, s.card ≤ j → (check j s).2 ≤ B) :
+    Progress d U (Scan.run xs check k).1 k ∧ (Scan.run xs check k).2.1 ≤ k * xs.length ∧
+      (Scan.run xs check k).2.2 ≤ k * xs.length * B := by
+  refine Scan.run_spec xs cover check (fun j s => Progress d U s j) ok
+    (fun _ _ h => h.size) cost ?_ ?_
   · refine ⟨by simp, by simp, ?_, ?_⟩
     · intro i
       rw [component, Finset.coe_empty, Set.image_empty, span_empty, finrank_bot]

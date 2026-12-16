@@ -109,5 +109,12 @@ theorem test_spec {xs : List X} (cover : ∀ x, x ∈ xs) (roots : space rs = d.
   exact ⟨fun ⟨⟨⟨he, good⟩, ranks⟩, aux⟩ => ⟨he, good, hc.mp ranks, aux⟩,
     fun p => ⟨⟨⟨p.size, p.good⟩, hc.mpr p.ranks⟩, p.auxRank⟩⟩
 
+theorem test_cost {xs : List X} (cover : ∀ x, x ∈ xs) (roots : space rs = d.roots)
+    (m : ℕ) (k : ℕ) (hk : k ≤ m) (s : Finset X) (hs : s.card ≤ k) :
+    (test d U rs xs k s).2 ≤ h * cost m v + cost (rs.length + m) (2*v) := by
+  have le := hs.trans hk
+  exact (test_spec d U rs cover roots k s).2.trans (Nat.add_le_add
+    (Nat.mul_le_mul_left _ (cost_mono le _)) (cost_mono (Nat.add_le_add_left le _) _))
+
 end Rank
 end Andreev

@@ -121,6 +121,9 @@ def run (rs : List (ι → K)) := eliminate E rs.length rs
 
 def cost (m n : ℕ) := m * n + m^2 * (1 + 2*n)
 
+theorem cost_mono {a b : ℕ} (h : a ≤ b) (n : ℕ) : cost a n ≤ cost b n :=
+  Nat.add_le_add (Nat.mul_le_mul_right _ h) (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left h _))
+
 theorem cost_step (m n : ℕ) :
     n + m * (1 + 2*n) + cost m n ≤ cost (m+1) n := by
   unfold cost
