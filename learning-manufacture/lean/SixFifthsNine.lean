@@ -432,4 +432,59 @@ theorem group_cross_fRatio {n m k v V : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m)
         obtain ⟨q, hq, rfl⟩ := mem_image.mp hw
         exact hmaps q hq
 
+/-! ### The bound (19) for one group of (9) -/
+
+/-- The bound (19) for the weighted sum of the ratio function over the odd
+pairs of the group square, under the conditions of (7). -/
+theorem group_bound_f {v u p C z A B A' s g : ℕ} {X : Word}
+    (hzv : v ≤ z) (hm : 2 ≤ z - v) (hCv : C + v ≤ p)
+    (hu : u ≤ z - v) (hXu : ∀ t ∈ X, u ≤ t) (hA' : X.card = A')
+    (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s) (hAA : A ≤ A' + v)
+    (h3 : A + min u z ≤ A' + (u - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    t2 (-((A':ℝ) + B)) * (∑ w ∈ oddPairs ((2:ℤ)^(p - C - v)),
+        fRatio (z - v) X (ratio (z - v) w)) ≤
+      150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
+  have hHcast : (((2:ℤ)^(p - C - v) : ℤ) : ℝ) = t2 ((p:ℝ) - C - v) := by
+    have e1 : ((p - C - v : ℕ) : ℝ) = (p:ℝ) - C - v := by
+      rw [Nat.cast_sub (show v ≤ p - C by omega), Nat.cast_sub (show C ≤ p by omega)]
+    push_cast
+    rw [t2_nat, e1]
+  have hAcast : (2:ℝ)^(X.card + 1) = t2 ((A':ℝ) + 1) := by
+    rw [hA', t2_nat]
+    congr 1
+    push_cast
+    ring
+  have hmcast : (2:ℝ)^(z - v) = t2 ((z:ℝ) - v) := by
+    rw [t2_nat]
+    congr 1
+    rw [Nat.cast_sub hzv]
+  have hτcast : (((2:ℤ)^((A' + (u - 1) + 1)/2) : ℤ) : ℝ) = t2 (((A' + (u-1) + 1)/2 : ℕ) : ℝ) := by
+    push_cast
+    rw [t2_nat]
+  have key := weighted_sum (m := z - v) (e := u - 1) (by omega) (H := (2:ℤ)^(p - C - v))
+    (by positivity) (fRatio (z - v) X) (fRatio_nonneg _ _) (fRatio_le_one _ _)
+    (sum_fRatio_le _ _) (fun _ hf => fRatio_supp hu hXu hf)
+    (τ := (2:ℤ)^((A' + (u - 1) + 1)/2)) (one_le_pow₀ (by norm_num))
+  rw [hHcast, hAcast, hmcast, hτcast, t2_nat (u - 1)] at key
+  refine le_trans (mul_le_mul_of_nonneg_left key (le_of_lt (t2_pos _))) ?_
+  exact group_le (p := p) (C := C) (v := v) (z := z) (A := A) (B := B) (A' := A') (u := u)
+    (e := u - 1) (s := s) (g := g) h1 h2 hAA h3 h4
+
+/-- **One group of (9) under the hypotheses (7).** The average over the
+reference pairs with `ν(x) ≤ 1` of the squared modulus of the group of
+frequencies of valuation `v` is at most
+`150 * 2^s * 2^(-C) * (2^(-v/2) + 2^(-g))`. -/
+theorem group_sq_le {n k v u p C z A B A' s g V : ℕ} {X Y : Word} {z0 : G n}
+    (hV : V = p - C) (hzv : v ≤ z) (hn : z - v + k + v = n) (hm : 2 ≤ z - v)
+    (hCv : C + v ≤ p) (hu : u ≤ z - v) (hX : X ⊆ range (z - v)) (hY : Y ⊆ range k)
+    (h01 : 0 ∉ X ∧ 1 ∉ X) (hXu : ∀ t ∈ X, u ≤ t) (hA' : X.card = A') (hB' : Y.card = B)
+    (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s) (hAA : A ≤ A' + v)
+    (h3 : A + min u z ≤ A' + (u - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    𝔼 w ∈ space n, lowFlag w.1 * ‖groupSum n X Y (2^V) v z0 w‖^2 ≤
+      150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
+  refine (group_expand n X Y (2^V) v z0).trans ?_
+  refine (group_cross_fRatio (m := z - v) hn hm hX hY h01).trans ?_
+  rw [hA', hB', hV]
+  exact group_bound_f hzv hm hCv hu hXu hA' h1 h2 hAA h3 h4
+
 end SixFifths.Lattice
