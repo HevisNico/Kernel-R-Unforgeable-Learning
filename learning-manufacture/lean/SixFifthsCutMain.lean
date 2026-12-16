@@ -43,7 +43,7 @@ open MiddleBit in
 reading order `π` of the `2n` input bits, there is a step `h` at which the cut
 `(U,V)` (unread `x`, reflected unread `y`) or its exchange (unread `y`,
 reflected unread `x`) satisfies (20) with the first count realizing the minimum,
-and admits a precision at which a target test succeeds while counting succeeds
+and has a precision at which a target test succeeds while counting succeeds
 at that precision or one digit later. -/
 theorem choose_cut (hG : 0 < G) (hGe : Even G) (π : Order (5 * G)) :
     ∃ h ≤ 2 * (5 * G),

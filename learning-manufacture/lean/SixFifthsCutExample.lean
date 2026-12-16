@@ -54,6 +54,19 @@ theorem testL7 : TestL 20 4 7 11 3 U V := by unfold TestL; decide
 theorem test7 : SomeTest (5 * 4) 4 7 U V :=
   Or.inl (Or.inr (Or.inr (Or.inr ⟨11, 3, testL7⟩)))
 
+/-- At `p = 7` the cut is in case R with both flags, and code `X` of the row
+`PXE` of Table 1 succeeds in the original orientation. -/
+theorem table7 : TableTests 4 U V 7 := by
+  have hR : wOf 4 V ≤ 2 * 4 := by decide
+  have hfx : FlagXAt 4 U V 7 := by unfold FlagXAt; decide
+  have hfy : FlagYAt 4 U V 7 := by unfold FlagYAt; decide
+  have hv : vOf 4 U V 7 = 11 := by decide
+  unfold TableTests
+  rw [ite_eq_left hR, ite_eq_left hfx, ite_eq_left hfy]
+  refine Or.inr (Or.inl (Or.inl ⟨hfx, ?_⟩))
+  rw [hv, show uOf 4 U = 3 by decide]
+  exact testL7
+
 /-- The last failed precision is `k = 7 = p₀`, as `overlap_last` predicts. -/
 theorem last : ¬CountAt 4 U V 7 ∧ (∀ p, 8 ≤ p → p ≤ POf 4 V → CountAt 4 U V p) ∧
     SomeTest (5 * 4) 4 7 U V :=
