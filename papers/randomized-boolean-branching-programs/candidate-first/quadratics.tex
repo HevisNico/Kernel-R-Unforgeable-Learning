@@ -1,0 +1,553 @@
+\input{../layout}
+\hypersetup{pdftitle={Quadratic maps under adaptive exposure},
+ pdfsubject={A logarithmic loss for separate affinity and the optimal loss for quadratics}}
+\renewcommand{\running}{Quadratic maps under adaptive exposure}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/89076404779efbf118dd389ef2171e5421ed1db3/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.14}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BA to BD}{results}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\im}{\operatorname{im}}
+\mast{Pseudorandomness and complexity}{Quadratic maps under\\adaptive exposure}
+\noindent\textbf{Abstract.} Affine dependence on half the input
+forces logarithmic loss, even when the other half specifies an
+arbitrary matrix. This bound is attained by functions affine in
+each half separately. General quadratic maps attain the optimal
+double logarithmic loss. The constructions use public parameters.
+The proofs count dependencies between evaluations in a high
+centred moment.
+\ruleend
+
+\sub{Setting}
+Write $X=(A,B)$ for a uniform input of $2k$ bits. An observer
+knows $f$ and any parameters, sees either $f(X)$ or an independent
+uniform $m$-bit word, and reads up to $k$ bits of $X$ adaptively.
+Its computation is unrestricted. Write $\adv_k(f)$ for the maximum
+absolute acceptance gap. Put $\ell=k-m$, $D=\log k$ and
+$g=\lceil\log D\rceil$ with binary logs. Operations are over
+$\bits$. Fix $0<\eps<1$ and take $k$ sufficiently large.
+
+\boxnote{\textbf{BA.} Suppose that for each $b$ one can relabel
+the outputs by a permutation so that the first $m-s$ bits of
+$f(A,b)$ become affine in $A$. At $\adv_k(f)\le\eps$,
+\[
+                         \ell+s=\Omega_\eps(D).
+\]
+Two rounds of bit reads suffice. No condition is imposed on the
+other $s$ bits, the matrices or their dependence on $b$.
+
+\smallskip
+\textbf{BB.} A quadratic map on all the input bits attains
+$\ell=g+O_\eps(1)$.
+
+\smallskip
+\textbf{BC and BD.} A map affine in each half separately attains
+$\ell=O_\eps(D)$. Keeping this form on all but $O_\eps(D)$ output
+bits suffices for $\ell=g+O_\eps(1)$.}
+
+BB, BC and BD allow unrestricted feedback. Evaluation takes
+deterministic polynomial time given $O_\eps(k^2)$ public bits.
+The positive results give no polynomial-time rule to select those
+bits. Page 10 examines the randomness used by the moment argument.
+Page 11 gives a separate obstruction for output bits computed
+from a small number of parities.
+
+\topic{Testing a union of small affine spaces}
+\sub{A bound using the hull of each column}
+For each candidate $y$ choose any ordered split into halves.
+In its coordinates write
+\[
+           E_{y,b}=\{a:f(a,b)=y\},\qquad C_{y,b}=\aff(E_{y,b}),
+\]
+taking the empty hull to be empty. It is enough for the
+$C_{y,b}$ to be affine supersets. Assume
+\[
+                   \sum_{y,b}|C_{y,b}|\le 2^{2k+s}.                \tag{1}
+\]
+For integers $t\ge2$ and $H\ge0$ satisfying
+\[
+                       k>(t-1)2^{2^t(H+1)},                       \tag{2}
+\]
+we claim
+\[
+     \adv_k(f)\ge 1-2^{1-t}-2^{t+\ell+s-H}.                        \tag{3}
+\]
+
+\sub{The observer}
+Read all but $t$ bits of $B$. For each of the $2^t$ completions
+look up the corresponding hull. Accept immediately if any has
+size greater than $2^H$. Otherwise all possible $A$ words lie
+in a linear span of dimension at most $2^t(H+1)$, by taking a
+point and a direction basis from each nonempty hull.
+
+In a basis matrix of this span, columns take at most $2^{2^t(H+1)}$
+different values. By (2) some $t$ positions have identical columns.
+Read these bits of $A$ and accept exactly when they are all equal.
+Every real input passes. In the ideal experiment, conditional
+on the candidate and the first replies, the last $t$ bits are
+independent and fair. Their equality costs $2^{1-t}$.
+
+Under the ideal law, each fixed completion of the missing positions
+can be counted by summing over the first replies. More directly,
+the mean sum of the $2^t$ hull sizes is
+\[
+                2^{-m-(k-t)}\sum_{y,b}|C_{y,b}|
+                          \le 2^{t+\ell+s}.
+\]
+Markov's inequality bounds the early acceptance probability,
+proving (3). The counting uses the cut specified by each $y$.
+The observer never needs to know which completion is real.
+
+\boxnote{Fix $t$ with $1-2^{1-t}>\eps$ and set
+$H=\lfloor D/2^{t+1}\rfloor$. Condition (2) holds eventually.
+Thus (3) requires $\ell+s\ge 2^{-t-1}D-O_\eps(1)$.
+If $\ell+s=o(D)$ the advantage tends to one.}
+
+\sub{A quantitative choice}
+When $0\le \ell+s=o(D)$ put $H=\ell+s+2g$ and take
+$t=\lfloor\log(D/(4H))\rfloor$. Eventually $2\le t\le g$ and
+$2^t(H+1)\le D/2$, so (2) holds. The equality test costs at most
+$16H/D$ and the early stop at most $2^{-g}\le1/D$. Thus the
+gap is at least $1-(16H+1)/D$ using only $O(D)$ completions.
+
+\topic{Which encoders does the test exclude?}
+\sub{Proof of BA}
+Fix one cut. For each $b$ let $\pi_b$ be a permutation of the
+$m$-bit words, with
+\[
+                 \pi_b(f(A,b))=(M_b A+c_b,\,Z(A,b)),\qquad |Z|=s.
+\]
+Use as $C_{y,b}$ the solutions of the first $m-s$ equations for
+the relabelled candidate. For each $a,b$ exactly $2^s$ candidates
+satisfy these equations. Thus (1) holds with equality. This
+argument permits singular matrices and arbitrary relabellings,
+even when the missing bits change the entire description.
+
+For a specified cut, with efficient relabellings and an efficient
+encoder, the quantitative attack on page 2 takes polynomial time.
+For each completion evaluate the relabelled prefix on zero and
+the $k$ unit vectors to recover its affine map. Solve its equations
+by elimination. No enumeration of the fibre is needed.
+
+\sub{A condition on every half of a quadratic map}
+Write the quadratic terms of the map as
+$\sum_{i<j}v_{ij}x_i x_j$, with $v_{ij}\in\bits^m$. For a
+$k$-set $A$ of input positions put
+\[
+              s_A=\dim\operatorname{span}\{v_{ij}:i,j\in A,\ i<j\}.
+\]
+Change the output basis to put this span in the last $s_A$
+coordinates. After fixing the other half, the first $m-s_A$
+coordinates are affine. Hence BA gives
+\[
+                       \min_{|A|=k}s_A+\ell=\Omega_\eps(\log k).
+                                                                    \tag{4}
+\]
+At the target loss every half must contain products whose output
+vectors span logarithmically many dimensions. Arbitrarily many
+products crossing one cut cannot replace its internal products.
+
+\sub{Comparison with fixed directions}
+When $M_b$ is a fixed matrix and no relabelling is needed,
+\href{\base/cuts.pdf\#page=14}{AY--AZ} give cost
+$\Theta_\eps(Dg)$ in the last part at target loss. There the
+directions of all columns lie in one kernel. The present attack
+allows them to change completely across the completions.
+BD shows that this freedom lowers the cost to $\Theta_\eps(D)$.
+
+\sub{A circuit consequence}
+After fixing $B=b$, suppose a circuit over XOR, constants and AND
+has at most $s$ AND gates still needed, with arbitrary sharing
+and depth. Each output is an affine function of $A$ and the
+$s$ gate values, by treating the latter as extra inputs. Project
+away their coefficient span, extending it to dimension $s$ if
+needed when $s\le m$. BA applies, even if a different circuit is
+chosen for each $b$. Thus at the target loss some restriction
+requires $\Omega_\eps(D)$ AND gates.
+
+\topic{Centred moments of polynomial counts}
+\sub{Evaluation vectors}
+Consider either of the following random maps with $m$ output bits.
+Each scalar output uses independent fair coefficients on the
+given monomials, independently across outputs.
+\begin{itemize}
+\item All binary monomials of degree at most two, including the
+constant. The evaluation vector at $x$ can equivalently be written
+as $\bar x\bar x^\top$ for $\bar x=(1,x)$.
+\item Constants, single variables and all cross products of two
+specified halves. Write the evaluation vector as
+$\bar A\bar B^\top$. These are precisely the monomials for a
+map affine in each half separately.
+\end{itemize}
+A repeated entry in the first representation has no effect on
+row dependencies. On any coordinate face, restriction to the free
+variables gives the same random model in the remaining dimensions.
+Indeed the monomials using only free variables retain independent
+coefficients after all other coefficients have been fixed.
+
+\sub{Expansion}
+Fix any set $S$ of inputs and target $y$. Let $Z$ count inputs of
+$S$ hitting $y$. Expand $\E(Z-\E Z)^{2t}$ over ordered tuples of
+$2t$ inputs of $S$, allowing repetitions. Each factor is a hit
+indicator minus $2^{-m}$. Let $l$ be the rank of the evaluation
+vectors of one tuple. Its contribution vanishes if any vector
+lies outside the span of the others, by independence and centring.
+Otherwise its absolute contribution is at most
+\[
+                            2^{2t}2^{-ml}.                          \tag{5}
+\]
+Indeed omitting $j$ indicators costs $2^{-mj}$ and leaves rank
+at least $l-j$. The remaining hits require at least that many
+independent systems of $m$ bits.
+
+\sub{The two side ranks}
+Write each evaluation as $u_i v_i^\top$. If no row is outside
+the span of the others, some linear relation involves every row
+with nonzero coefficient over an extension field. To see this,
+choose one binary relation through each index and combine them
+with distinct formal indeterminates as coefficients. Each coordinate
+is then a nonzero polynomial. Work over the rational function field.
+
+With $U,V$ the matrices of columns $u_i,v_i$, we have
+$U\Lambda V^\top=0$ for an invertible diagonal $\Lambda$. Hence
+\[
+                       \rk U+\rk V\le 2t.                          \tag{6}
+\]
+Binary ranks are unchanged by extension. In the first model
+$U=V$ and $\rk U\le t$.
+
+\topic{Counting dependencies of general quadratics}
+Consider the first model on a cube of dimension $u$, with $S$ any
+subset. Use $Q=2^{u-m}$ even when $S$ is small or empty. Put
+$r=\rk U$ and $e=l-r\ge0$. The evaluation includes its input
+vector as one column, so any $r$ independent input vectors give
+$r$ independent evaluations.
+
+\sub{The extra rows are inexpensive}
+Mark $r$ tuple positions giving a basis of the augmented inputs.
+Mark a further $e$ positions extending their evaluations to a
+basis of all evaluations. There are at most $3^{2t}$ markings.
+The first choices cost at most $2^{ur}$ and the next at most
+$2^{re}$ since the augmented inputs are already in a known span.
+
+Use the $r$ basis vectors as coordinate vectors on this span.
+An input with coordinate vector $w$ has evaluation $ww^\top$
+in this basis. This follows by applying a left inverse on both
+sides of the outer product. The first $r$ basis evaluations are
+diagonal. The off-diagonal part of any other evaluation therefore
+has at most $2^e$ possibilities. For weight at least two, that
+part determines $w$ since its nonzero indices give the support.
+For the zero off-diagonal part there are at most $r$ choices,
+as the augmented input is nonzero. Overall each remaining place
+has at most $(t+1)2^e$ choices, by (6).
+
+\sub{Moment bound}
+For $t\ge1$, $2t\le m$ and $Q\ge t+1$ this gives
+\[
+       \frac{\E(Z-\E Z)^{2t}}{Q^{2t}}
+                   \le 6^{2t}\left(\frac{t+1}{Q}\right)^t .         \tag{7}
+\]
+Indeed, for each marking, after removing $2^{2t}$ from (5), the
+normalized bound is at most
+\[
+ \frac{2^{ur+re-ml}\big((t+1)2^e\big)^{2t-l}}{Q^{2t}}
+  =\frac{(t+1)^{2t-l}}{Q^{2t-r}}\,2^{(2t-e-m)e}
+  \le \left(\frac{t+1}{Q}\right)^t .
+\]
+There is no additional factor for summing over ranks since
+the counts of marks specify them.
+
+\boxnote{The choices for the last $2t-l$ inputs matter at optimal
+loss. Using all $2^r$ vectors in the span at every such place
+would introduce a factor exponential in $t^2$.}
+
+\topic{Optimal length with quadratic outputs}
+\sub{Theorem BB}
+Take $\ell=g+C$ for a sufficiently large fixed integer $C$.
+Set $r=\lfloor\log(k/D)\rfloor$ and fix $0<\eta<\eps/6$.
+Pad any tree to $k$ distinct reads per path by caching old replies
+and adding unused positions, retaining each final label.
+
+Fix a candidate, a prefix face at depth $k-r$ and an arbitrary
+labelled continuation of depth $r$ using free positions. If $z$
+is the fraction of accepting leaves, its accepted set has size
+$z2^{k+r}$. For a random quadratic map the number $Z$ of accepted
+inputs mapping to the candidate has mean $zQ$ where
+\[
+                      Q=2^{\ell+r}\ge2^{C-1}k .
+\]
+Use (7) on the face with $u=k+r$ and $t=\lfloor k/8\rfloor$.
+By Markov's inequality,
+\[
+ \Pr[|Z-zQ|>\eta Q]\le
+           \left(\frac{36(t+1)}{\eta^2 Q}\right)^t\le 2^{-14k},    \tag{8}
+\]
+choosing $C$ large enough. This estimate is uniform in $z$.
+
+\sub{Every candidate and tree}
+There are at most
+\[
+             2^m\,3^{2k}\,(2k)^{2^r}2^{2^r}<2^{7k}
+\]
+tests for large $k$, counting candidates, faces, addresses and
+labels. Thus with probability $1-o(1)$ all tests pass. Fix one
+successful map. For any candidate $y$ and any tree $T$ selected
+for it, sum the bounds over its prefixes. Since
+$2^{m-2k}Q=2^{-(k-r)}$, we obtain
+\[
+   \left|2^m\Pr[f(X)=y,\ T(X)=1]-\Pr[T(X)=1]\right|\le\eta .
+\]
+Averaging over uniform $y$ proves BB. In fact taking constant
+labels shows the scaled fibre sizes are within $\eta$ of one,
+so even conditional on any particular candidate the gap is at
+most $2\eta/(1-\eta)$.
+
+\sub{What this rules out}
+An impossibility proof based only on binary degree at most two
+would exclude these successful maps. The coefficient selection
+is the unresolved part for uniform polynomial time. Page 10
+reduces the number of public bits from cubic to quadratic without
+changing the degree of the map evaluated on the input.
+
+\topic{Products crossing a cut}
+Now use the second model of page 4 on a full coordinate face
+with $a$ and $b$ free bits on the two sides. Take $a+b=k$,
+$a\ge b$, $m=k-h$ and $h=\lceil C_1D\rceil$ for a large fixed
+$C_1$. Let $Z$ count the inputs hitting a given target, so
+$\E Z=2^h$. For $b>h/4$ take $t=\lfloor b/8\rfloor$.
+
+\sub{Mark the tensor basis first}
+Mark $l$ positions forming a basis of the evaluations
+$u_iv_i^\top$. Within these positions mark bases of the two
+sets of augmented vectors, of sizes $r_A,r_B$. These span both
+sides of the full tuple, since the evaluation includes both
+vectors. Put $e_A=l-r_A$, $e_B=l-r_B$ and $e=e_A+e_B$.
+There are at most $5^{2t}$ markings. The $l$ pairs cost at most
+\[
+                  2^{a r_A+b r_B+r_Ae_A+r_Be_B}
+\]
+choices, by specifying the two bases and then their linear
+combinations on the other marked positions.
+
+\sub{The remaining positions}
+The two side bases have at least $l-e$ positions in common. Fix
+the coefficients outside this intersection in a representation
+by the $l$ basis tensors. This costs at most $2^e$ choices.
+Two rank-one tensors with these same coefficients differ by
+a sum on the intersection. Its rank is the number of differing
+coefficients there, by independence on each side and the use of
+left inverses. The difference has rank at most two. Relative to
+any one admissible choice, there are at most $(2t+1)^2$ possibilities.
+Each tensor specifies both input vectors via their leading ones.
+
+\sub{The resulting tail}
+Writing $j=2t-l$, (5) bounds the normalized moment by $10^{2t}$
+times the maximum over markings of
+\[
+       (2t+1)^{2j}\,2^{-hj-(a-2t)e_A-(b-2t)e_B}.
+\]
+Indeed the factors involving the free coordinates give
+$2^{a r_A+b r_B-ml-2th}=2^{-hj-a e_A-b e_B}$. The additional
+exponents on $e_A,e_B$ are $r_A+j,r_B+j\le2t$. Now $2\log(2t+1)\le h/2$ and
+$b-2t\ge 3h/16$. By (6), $2l-e\le2t$, so $j+e/2\ge t$.
+The displayed quantity is at most $2^{-ht/4}$. For any fixed
+$\eta>0$ and all large $k$,
+\[
+           \Pr[|Z-2^h|>\eta2^h]\le2^{-ht/8}\le 2^{-hb/128}.         \tag{9}
+\]
+
+\topic{The unbalanced faces and all adaptive paths}
+\sub{Few free bits on the smaller side}
+Continue with the second model. For $0\le b\le h/4$, fix one
+assignment of the $b$ free bits. The linear part on the $a$
+remaining bits is a uniform $m$ by $a$ matrix. A union bound over
+nonzero row combinations gives failure of surjectivity with
+probability at most $2^{m-a}=2^{b-h}$. Each surjective assignment
+contributes exactly $2^{a-m}$ solutions for every target.
+
+If more than $\eta 2^b$ assignments fail, they contain
+\[
+                  d=\max(1,\lfloor b+\log\eta\rfloor+1)
+\]
+affinely independent points. For $d\ge2$, a span of $d-1$ affinely
+independent points has only $2^{d-2}$ elements.
+The matrices there are independent, since each entry is an
+independent uniform affine function of the $b$ bits. Counting
+ordered choices bounds the probability of this event by
+\[
+                     2^{bd}2^{(b-h)d}\le2^{-hd/2}.                 \tag{10}
+\]
+Outside this event $Z\ge(1-\eta)2^h$.
+
+\sub{Theorem BC}
+Fix an input $x$ and target $y$. For a given smaller dimension
+$b$, at most $2\binom{k}{b}^2\le2^{1+2bD}$ faces of the required
+dimensions contain $x$. Their fixed values are determined by $x$.
+Use (9) or (10) as appropriate. Since $d\ge c_\eta(b+1)$ for a
+constant $c_\eta>0$, choose $C_1$ sufficiently large. Summing
+over $b$ shows that the probability of any deficient face through
+this pair is $o(1)$, where deficient means $Z<(1-\eta)2^h$.
+
+Average over an independent uniform input and candidate and fix a
+map for which the exceptional mass is at most $\eta$. For every
+adaptive tree, the ideal mass reaching deficient leaves is at most
+$\eta$, since every such pair has a deficient face through it.
+On a remaining leaf, the real mass is at least $1-\eta$ times its
+ideal mass, including the candidate. Hence the deficit on any
+accepting event is at most $2\eta$. Complement the event to bound
+the opposite gap. This proves BC.
+
+\boxnote{A map affine in each half separately has optimal loss
+$\Theta_\eps(\log k)$ within that class. BA gives the lower bound
+even if only one half is required to be affine.}
+
+\topic{The number of unrestricted output bits}
+\sub{Theorem BD}
+Fix $\eta<\eps/6$, positive. Use the map of BC as the first
+$k-h$ output bits. Append $s=h-\ell$ bits, with $\ell=g+C$
+as on page 6 and $k$ sufficiently large. We show that the
+resulting loss is attainable with a single choice of the appended
+function for all candidates and paths.
+
+Use a uniform polynomial of degree below $2k$ over a binary
+field of degree the next power of two at least $2k$. Evaluate on
+the padded input and retain $s$ coordinates. Interpolation gives
+$2k$-wise independent uniform output words. Its coefficients take
+$O(k^2)$ public bits. As a function of the input bits this part
+has binary degree at most $\lceil\log(2k)\rceil$, since squaring
+is linear and the binary expansion of each exponent uses at most
+that many bits.
+
+\sub{A test with the first map fixed}
+Use the prefix length and $Q$ of page 6. Write the candidate
+as $(v,w)$ with $v$ the target for the first map. Keep only the
+accepting leaves of the suffix which are not deficient for $v$.
+Let $z$ be their fraction among all $2^r$ suffix leaves. On each
+kept leaf select exactly $\lceil(1-\eta)2^h\rceil$ inputs mapping
+to $v$, in lexicographic order. The selected inputs are distinct
+and fixed before choosing the polynomial.
+
+The number also hitting $w$ has mean between $(1-\eta)zQ$ and
+$zQ$. By \href{\base/cuts.pdf\#page=5}{the moment bound on page 5
+of AW--AZ}, the probability that the count is below $(z-2\eta)Q$
+is at most
+\[
+                 2\left(\frac{4\mathrm e k}{\eta^2 Q}\right)^k
+                        \le 2^{-14k}
+\]
+for sufficiently large $C$. Union over the tests of page 6.
+
+\sub{The full comparison}
+Fix a successful polynomial. Sum over prefixes with scaling
+$2^{m-2k}$, then average over the full ideal candidate. The ideal
+mass of deficient leaves is at most $\eta$ because the marginal
+$(X,v)$ is exactly the one used on page 8. This remains true
+when the tree depends on $w$. The deficit is at most $3\eta$.
+Complement the labels as before. Together with BA this proves
+that $\Theta_\eps(D)$ unrestricted bits are necessary and
+sufficient at the target loss within this form.
+
+\topic{Public bits and a limitation of moment matching}
+\sub{Quadratic description length}
+For BB and BC let $N=O(k^3)$ count all binary coefficients.
+Use a binary field of degree the next power of two at least
+$32k^2$ and independent uniform elements $u,v$. For a fixed
+nonzero binary linear functional $L_0$, take the $j$th coefficient
+to be $L_0(vu^j)$, $0\le j<N$. Every nonempty parity of the
+coefficient list has bias at most
+\[
+                        N2^{-32k^2}\le \rho=2^{-24k^2}.
+\]
+Indeed, except at roots of the corresponding nonzero polynomial
+in $u$, the argument of $L_0$ is uniform over the field.
+
+The probability of any binary affine system on these coefficients
+changes by at most $\rho$. For a consistent system expand its
+indicator as the signed average of the characters of its independent
+equations and their sums. For an inconsistent system both
+probabilities are zero. The fields here and on page 9 can use
+successive quadratic extensions as in
+\href{\base/translate.pdf\#page=10}{R, page 10}.
+
+\sub{Transfer of the estimates}
+Expand the moment around its original mean, even if the new
+mean changes. Each product of hit indicators is an affine system.
+The absolute change of a moment is at most
+$(2|S|)^{2t}\rho\le 2^{-20k^2}$ here. This covers even those tuples
+whose original contribution vanished. In (10), for each ordered
+list of points, specify a nonzero row combination witnessing
+failure at each point. The added cost is at most
+$2^{(b+m)d}\rho\le2^{-20k^2}$. These additive errors preserve
+the union bounds, including after Markov's inequality. Use
+independent coefficients for the final polynomial of BD.
+
+\sub{Why direct joint hit bounds need randomness}
+Suppose an ensemble satisfies the pointwise upper bound $2^{-mt}$
+on the probability of hitting any one target on any $t$ affinely
+independent inputs. For $t=\lfloor k/8\rfloor$ and $m=k-O(D)$
+it needs $\Omega(k^2)$ random bits. Every supported map has a
+fibre of size at least $2^{2k-m}$, hence containing $t$ affinely
+independent inputs. Using this tuple and its target bounds the
+mass of that map by $2^{-mt}$. The same order follows with
+$2^{-mt}+\rho$.
+
+This concerns direct matching on arbitrary tuples. A successful
+individual map need only pass the exposure tests. No lower bound
+on the advice for that task follows from this argument.
+
+\topic{A test using a few output parities}
+\sub{A finite restriction on computation}
+Let $\mathcal L$ be a set of $M>k+1$ distinct binary masks on
+the $m$ output bits. Suppose each $\lambda\cdot f(X)$ for
+$\lambda\in\mathcal L$ can be computed by a decision tree of
+depth at most $q$ whose queries are arbitrary input parities.
+The trees may be completely different. Then
+\[
+                          \adv_k(f)\ge 2^{-2q-1}.                  \tag{11}
+\]
+The observer itself reads only bits, in one round.
+
+\sub{Finding a light coefficient}
+For distinct masks $\lambda,\mu$ put
+$F(x)=(-1)^{(\lambda+\mu)\cdot f(x)}$. With normalized Walsh
+coefficients $\widehat F(S)=\E_x F(x)(-1)^{\sum_{j\in S}x_j}$,
+orthogonality gives
+\[
+ \sum_S |S|\widehat F(S)^2
+   = \sum_{j=1}^{2k}\Pr[F(X)\ne F(X+e_j)] .
+\]
+Indeed the contribution of coordinate $j$ is one quarter of
+the mean squared difference there. For fixed $x,j$, colour the
+$M$ masks by $\lambda\cdot(f(x)+f(x+e_j))$. A uniform distinct
+pair has different colours with probability at most $M/(2(M-1))$.
+The mean of the display over pairs is at most
+$kM/(M-1)<k+1$. For some pair a nonzero coefficient therefore
+has $|S|\le k$, since the squared coefficients sum to one.
+
+\sub{Quantization and the test}
+Compute $F$ by concatenating its two trees. Each nonempty leaf
+is an affine space of codimension at most $2q$, with constant
+sign. The character average there is zero or a sign, so every
+Walsh coefficient is a multiple of $2^{-2q}$. Read the positions
+of $S$ and compare their parity with $(\lambda+\mu)\cdot y$,
+flipping the expected sign if needed. The ideal comparison is
+fair, while the real bias in signs is at least $2^{-2q}$.
+This proves (11).
+
+In particular, at the target length take the zero mask, singletons
+and pairs. If each output bit takes $w$ parity queries, then
+$q=2w$ suffices and the gap is at least $2^{-4w-1}$.
+This restricts small errors. The test makes no assertion that
+constant error requires $w$ to diverge.
+\end{document}

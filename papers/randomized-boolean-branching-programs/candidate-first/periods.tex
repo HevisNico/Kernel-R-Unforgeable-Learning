@@ -1,0 +1,541 @@
+\input{../layout}
+\hypersetup{pdftitle={The cost of linear periods},
+ pdfsubject={Linear sketches, hidden directions and two batches of parity queries}}
+\renewcommand{\running}{The cost of linear periods}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/6396495ee06e720d2eabaf34ad50943a66b04b99/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.16}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BE to BH}{results}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\Real}{\mathrm{real}}
+\newcommand{\prf}{\sigma}
+\mast{Pseudorandomness and complexity}{The cost of linear periods}
+\noindent\textbf{Abstract.} We determine the extra loss forced by
+a prescribed space of translations preserving every output, up
+to an additive constant in a range including bounded loss from
+translations. In particular, even an arbitrary nonlinear function
+of a sublinear number of linear measurements cannot correct a
+linear encoder at the optimal length. We also separate one batch
+of parity queries from two for computing an encoder.
+\ruleend
+
+\sub{Which periods matter?}
+Let $X$ be uniform on $2k$ bits. An observer knows the encoder and
+any parameters, sees either $f(X)$ or an independent uniform
+$m$-bit word, and reads up to $k$ input bits adaptively. Its
+computation is unrestricted. Write $\adv_k(f)$ for the maximum
+absolute acceptance gap, $\ell=k-m$, $D=\log k$ and
+$g=\lceil\log D\rceil$ with binary logs.
+
+A subspace $W\le\bits^{2k}$ consists of periods if $f(x+w)=f(x)$
+for every $w\in W$ and $x$. Write $V_A$ for the vectors supported
+on positions in $A$. The relevant parameter is
+\[
+             \prf(W)=\max_{|A|=k}\dim(W\cap V_A).
+\]
+
+\boxnote{\textbf{BE and BF.} Fix $0<\eps,\delta<1$. For every
+prescribed $W$ with $s=\prf(W)\le(1-\delta)D$, the minimum loss
+at $\adv_k(f)\le\eps$ among maps having these periods is
+\[
+                        \ell=s+g+O_{\eps,\delta}(1).                \tag{1}
+\]
+The lower bound takes two rounds of bit reads. The upper bound
+is balanced and works for every candidate separately. Given the
+subspace and $s$, evaluation takes deterministic polynomial time
+with $O_\eps(k)$ additional public bits.}
+
+\sub{Consequences at the optimal length}
+At loss $g+O(1)$, a representation $f(x)=Lx+P(Hx)$ needs
+$\rk H=\Omega(k)$ even for arbitrary $P$. The constant can be
+arbitrarily small if the additive loss constant can increase.
+Pages 8--11 prove this statement, compare parity query budgets
+and give a quadratic construction and a quantitative attack. The uniform polynomial-time
+choice of the public bits is open.
+
+\topic{Quotient the list before choosing the last reads}
+\sub{Theorem BE}
+For each candidate $y$ choose a split into halves $A,B$, a
+subspace $U_y\le V_A$ of dimension $s$, and a set $C_y$ which
+is a union of cosets of $U_y$. All choices may depend on $y$.
+Let
+\[
+  \beta=\Pr_{\Real}[X\in C_{f(X)}],\qquad
+  \sum_y|C_y|\le L_0\,2^{2k}.
+\]
+For $2\le t\le k$ put $J=\log(k/(t-1))-s$. If $J>0$ then
+\[
+             \adv_k(f)\ge \beta-2^{1-t}
+                          -\frac{L_0\,2^{\ell+t-s}}{J}.             \tag{2}
+\]
+For exact fibres and a common period space take a maximizing
+$A$ in the definition of $\prf(W)$, $U_y=W\cap V_A$ and
+$\beta=L_0=1$.
+
+\sub{One representative per coset}
+Read all but $t$ bits of $B$. The compatible part of $C_y$
+still consists of whole cosets. Take one representative of
+each. If $Z$ is the number of these representatives then
+\[
+             \E_{\Id} Z
+               =2^{-m-(k-t)-s}\sum_y |C_y|
+               \le L_0\,2^{\ell+t-s}.
+\]
+Indeed each coset contributes to exactly one assignment of the
+first replies, since all its changes are confined to $A$.
+
+Use the $A$ parts of the representatives as rows, together with
+a basis of $U_y$ on $A$. If $Z\ge J$, accept, charging this
+event by Markov's inequality. Otherwise the $k$ columns have at
+most $2^{Z+s}$ patterns. Since $k>(t-1)2^{Z+s}$, some $t$
+columns have the same pattern.
+
+Read those positions of $A$ and accept
+when the answers are all equal. Every covered real input passes.
+Conditional on the first replies the fresh ideal bits are fair
+and independent, so equality costs $2^{1-t}$. This proves (2).
+
+\boxnote{The extra $s$ rows describe all changes within the
+cosets. They save a factor $2^s$ in the number of rows used to
+describe different cosets. This is the final choice of
+\href{\base/choices.pdf\#page=2}{Theorem I} applied after
+identifying the translations.}
+
+\sub{Approximate periods}
+For any proposed $U_y$, call $x$ covered if a fraction at least
+$\tau>0$ of $x+U_{f(x)}$ has the same output as $x$. Use as $C_y$
+the union of cosets with density at least $\tau$ of the fibre.
+Then $L_0=1/\tau$ suffices by counting fibre points, and $\beta$
+is the coverage probability. Thus (2) also tests partial agreement
+on the proposed translations.
+
+\topic{From short supports to a rate gap}
+\sub{The additive lower bound}
+For $s\le(1-\delta)D$ and fixed $t$, eventually $J\ge\delta D/2$.
+Choose $t$ with $1-2^{1-t}>\eps$. Applying (2) to exact fibres
+gives $\ell\ge s+g-O_{\eps,\delta}(1)$. In particular at
+$\ell\le g+C$ the admissible $s$ is bounded in terms of $C,\eps$.
+For this last conclusion one can always use just
+$\min(\prf(W),\lfloor D/2\rfloor)$ directions.
+
+\sub{Two facts about linear codes}
+Let $N=2k-\dim W$ and $s=\prf(W)$. With $a=\lceil D\rceil$,
+\[
+                    N\ge k+\frac{k}{2^{s+1}-1}-(s+a+2).            \tag{3}
+\]
+Also, if $s\le(1-\delta)D$ then, for large $k$,
+\[
+               |A|\le k+\lceil D\rceil
+               \quad\Longrightarrow\quad \dim(W\cap V_A)\le s+1.      \tag{4}
+\]
+
+For (3) put $r=s+1+a$. If $\dim W<r$ the inequality follows
+from $N>2k-r$. Otherwise impose zeros at $\dim W-r$ coordinates
+and take an $r$-space inside the result. It uses at most $N+r$
+positions. A uniform $(s+1)$-space inside it vanishes on each
+nonzero coordinate functional with probability
+\[
+      p=\frac{2^{r-s-1}-1}{2^r-1}.
+\]
+Indeed its annihilator is a uniform $(r-s-1)$-space in the dual.
+Every such subspace of dimension $s+1$ in the original code
+uses more than $k$ positions. Hence $k<(N+r)(1-p)$. Use
+$1/(1-p)=1+(1-2^{-a})/(2^{s+1}-1)$ to get (3).
+
+For (4), suppose an $(s+2)$-space is supported on $A$. Its
+support exceeds $k$. Some nonzero column in a basis matrix
+occurs more than $a$ times, since $k/(2^{s+2}-1)>a$ eventually.
+Imposing zero on that column costs one dimension and leaves an
+$(s+1)$-space on at most $k$ positions, a contradiction. The
+extra dimension in (4) will cost at most a factor two.
+
+\sub{Erasure interpretation}
+After any $k$ positions are erased, a fixed reply on the rest
+has at most $2^s$ completions in $W$, with equality somewhere.
+For background on this rate versus list size question see
+\href{https://www.cs.cmu.edu/~venkatg/pubs/papers/list-decoding-ICM.pdf\#page=8}{Guruswami,
+pp.~7--8}. The finite estimates used here were proved above.
+
+\topic{Coordinates on the quotient}
+\sub{Parameters for BF}
+Let $W$ and $s$ be as in (1). Choose a dyadic $0<\eta<\eps/8$
+and set
+\[
+  \ell=s+g+C,\quad m=k-\ell,\quad h=N-m,\quad
+  r=\lfloor\log(k/D)\rfloor,\quad \mu=2^{\ell+r}.
+\]
+The fixed integer $C$ will be large in terms of $\eta$.
+Equation (3) gives $h=\Omega(k^\delta)$. Let $G=2^S$ be the
+least power of two at least $32k/\eta$. Use a linear quotient
+$Q:\bits^{2k}\to\bits^N$ of kernel $W$, computed by elimination.
+
+We choose coordinates $(Hx,Lx)$ of $Qx$ with respective lengths
+$h,m$. Write $p=\min(h,\lfloor k/8\rfloor)$. The first $p$
+rows of $H$ will lose at most two ranks on every $V_A$, $|A|=k$.
+The same is then true of every shorter prefix of these rows.
+
+\sub{A short random description}
+We use the following elementary sampler. Over a binary field of
+degree the next power of two at least $2k$, a polynomial
+\[
+                    R(X)=\sum_{j=0}^{t-1}c_j X^{2^j}
+\]
+with independent uniform coefficients is binary linear. On any
+$t$ binary independent arguments its values are independent
+uniform field elements. Indeed a nonzero polynomial of this
+form cannot vanish on a binary span of size $2^t$, by its degree.
+The square evaluation matrix is therefore invertible. This also
+gives independence for fewer arguments by extending the list.
+
+Use $t=3$. Pad each $p$-bit word as a field element and truncate
+its image to $N$ bits to obtain a row combination on the quotient.
+Take the images of the unit vectors as the $p$ rows. The probability
+of dependence globally is at most $2^{p-N}$. On one $k$-set $A$
+the image $Q(V_A)$ has dimension at least $k-s$. Three independent
+combinations vanish there with probability at most $2^{-3(k-s)}$.
+Union over the triples and all sets costs at most
+\[
+                         2^{2k+3p-3(k-s)}=o(1).
+\]
+Thus $O(k)$ public bits suffice. Complete the rows to a basis of
+the quotient dual, first forming the rest of $H$ and then $L$.
+Only the existence argument tests all sets. Field operations use
+the quadratic towers of \href{\base/translate.pdf\#page=10}{R}.
+
+\topic{A small first batch and balanced outputs}
+\sub{Choosing a group}
+Take $b$ the least power of two at least $16\lceil D\rceil$.
+The first $2b$ bits of $z=Hx$ are available within the first
+$p$ rows for large $k$. View them as $u,v$ in $\F_{2^b}$.
+Let $j(z)$ be the first $S$ bits of $uv$, interpreted as one of
+the $G$ group indices.
+
+On every coordinate $k$-face these $2b$ bits are uniform on an
+affine space of codimension at most two. The probability of each
+group is
+\[
+                          G^{-1}\pm 4\,2^{-b}.                      \tag{5}
+\]
+Indeed a nonzero binary functional $\lambda$ of $uv$, even with
+an arbitrary linear form on $u,v$ added, has absolute sign mean
+$2^{-b}$ on the full product. For fixed $u$ the sum over $v$
+vanishes unless $\lambda(u\,\cdot)$ cancels the given linear
+form on $v$, and precisely one $u$ does so. Expand the normalized
+density of the affine space into at most four signed characters.
+Every nontrivial output parity then has absolute bias at most
+$4\,2^{-b}$. Expanding a specified value of the $S$ bits proves (5).
+
+\sub{The encoder}
+Identify padded $h$-bit words with elements of a field $E$ of
+degree the next power of two at least $\max(h,m)$. For each
+group use a pair $(a_j,c_j)\in E^2$. With $\pi_m$ denoting
+truncation, set
+\[
+            f(x)=Lx+P(Hx),\qquad
+            P(z)=\pi_m(a_{j(z)}z+c_{j(z)}).                        \tag{6}
+\]
+Every such map has periods $W$. For uniform input $Lx$ is uniform independently of $Hx$, giving exact balance.
+The map $(z,v')\mapsto(z,v'+P(z))$ is an involution on the
+quotient. Thus the encoder also extends to a permutation by
+retaining coordinates within $W$.
+
+\boxnote{To evaluate (6) by parity queries, the encoder first
+requests the $2b$ bits selecting the group. With that group fixed,
+each output is affine in the original input. One further batch
+of $m$ parities suffices. These are queries of the encoder.
+The observer is still restricted to individual bits.}
+
+\topic{Counting inputs rather than distinct images}
+\sub{A fixed test}
+Pad the observer to $k$ distinct reads per path. Fix a candidate
+$y$, a face at depth $k-r$ and a labelled continuation of depth
+$r$ reading unused positions. If a fraction $\alpha$ of the leaves
+accept, let $T$ be the set of inputs in these accepting leaves.
+Thus $|T|=\alpha 2^{k+r}$. Each leaf is a $k$-face and (5)
+applies to each of them.
+
+For a fixed group $j$ and one uniform pair $(a_j,c_j)$ let $Z_j$
+count points of $T$ in that group giving $f(x)=y$. Put $M=\mu/G$
+and $\xi=4G2^{-b}$. Since each fixed image is uniform,
+\[
+               \E Z_j=(1\pm\xi)\alpha M.
+\]
+Contributions from distinct values of $z=Hx$ are pairwise
+independent. In fact for $z\ne z'$ the two affine field
+evaluations are jointly uniform. Inputs with the same $z$ can
+have identical evaluations and must be treated together.
+
+\sub{A bound on each contribution}
+For one $z$ and the sampled pair, a hit forces a single value of
+$Lx$, namely $y+\pi_m(a_j z+c_j)$. All hits with this $z$ thus
+belong to one coset of $W$. Inside the prefix face the coset has
+at most $B=2^{s+1}$ points by (4), since its free set has size
+$k+r$. The same bound holds in $T$, regardless of the labels and
+the changing read sets. A nonnegative variable bounded by $B$
+has second moment at most $B$ times its mean. Summing variances
+over the distinct values of $z$ gives
+\[
+                     \operatorname{Var}Z_j\le B(1+\xi)M.           \tag{7}
+\]
+Call a pair bad at $j$ if $Z_j<(\alpha-\eta)M$. For large $k$
+we have $\xi\le\eta/2$. By Chebyshev the bad fraction is at most
+$8B/(\eta^2M)$, including the trivial case $\alpha<\eta$.
+Since $G<64k/\eta$ and $\mu\ge2^{s+C-1}k$, taking $C$ large
+enough makes this fraction at most $\eta/32$.
+
+\boxnote{The extra $s$ bits of loss increase the mean by $2^s$.
+This pays for the repeated contributions in (7). No sampling
+step needs to recognize the cosets or to test the rank condition.}
+
+\topic{One choice for all candidates and paths}
+\sub{Sharing the public bits}
+Use the lazy walk described on
+\href{\base/walk.pdf\#page=3}{page 3 of the walk note} on $E^2$.
+Start at a uniform vertex. Between recorded vertices take a fixed
+number of steps, depending only on $\eta$, so that
+$\|P_0-\Pi\|_{2\to2}\le\eta/32$ for the resulting transition
+operator $P_0$ and uniform averaging $\Pi$. The underlying
+constant-degree walk has norm at most $31/32$ off constants.
+The pairs for the $G$ groups take $O_\eps(k)$ public bits in all.
+
+For one fixed test let $q=\eta/32$. If $j_1<\cdots<j_u$ are
+specified groups, the probability of bad visits at all of them is
+at most $q(2q)^{u-1}$. Indeed the endpoint indicator projections
+applied to the constant unit vector have norm at most $\sqrt q$.
+Between any two bad-set projections, the averaging part of a
+positive power of $P_0$ has norm at most $q$ after restriction,
+and the remaining part has norm at most $q$. This is the estimate
+of \href{\base/walk.pdf\#page=5}{the walk note, page 5}.
+With $u=\lceil\eta G\rceil$, the probability of at least $u$ bad
+groups is at most
+\[
+              \binom Gu(2q)^u\le(\mathrm e/16)^u\le 2^{-32k}.
+\]
+There are at most $2^m3^{2k}(2k)^{2^r}2^{2^r}<2^{7k}$ tests,
+including candidate, face, suffix addresses and labels. Fix one
+successful walk. The count on every test is at least
+$(\alpha-2\eta)\mu$ by summing just the good groups when
+$\alpha\ge\eta$, and by nonnegativity otherwise.
+
+\sub{Return to the observer}
+For every candidate and full tree, scale each prefix count by
+$2^{m-2k}$. By balance the result is its contribution to conditional
+real acceptance. Since $2^{m-2k}\mu=2^{-(k-r)}$, summing over
+prefixes gives at least the ideal acceptance minus $2\eta$.
+Complement the labels for the opposite inequality. This proves BF,
+including the per-candidate bound.
+
+The public bits for the rows and the walk can be chosen independently.
+Their joint success probability is $1-o(1)$. A dependent initial
+list of rows can be replaced by fixed independent rows during
+evaluation, charging this event to the failure probability.
+
+\topic{Why sublinear sketches fail}
+\sub{Theorem BG}
+Suppose $\ell\le g+C_0$ with $C_0$ fixed. For all sufficiently
+large $k$, $\adv_k(f)\le\eps<1$ implies
+\[
+  f(x)=Lx+P(Hx)\quad\Longrightarrow\quad
+                    \rk H\ge c_{\eps,C_0}k                          \tag{8}
+\]
+for a positive constant, with arbitrary linear maps $L,H$ and
+arbitrary $P$. Indeed $\ker L\cap\ker H$ consists of periods and
+has codimension at most $m+\rk H$. Its parameter $s$ is bounded
+by BE, so (3) gives (8). Here $m\le k+O_\eps(1)$ follows by reading
+a fixed half and testing the at most $2^k$ possible outputs.
+
+More strongly, if $\rk H=o(k)$ the advantage tends to one.
+Otherwise take a subsequence bounded away from one and apply
+(8). The same holds for any encoder obtained by arbitrary
+postprocessing of $k+o(k)$ fixed input parities, using their
+common kernel.
+
+The attack tolerates errors in the proposed computation. If $F$
+is any map with $k+o(k)$ fixed parity queries, use
+$C_y=F^{-1}(y)$ in (2). The coverage is $\Pr[F(X)=f(X)]$ and
+$L_0=1$. The argument below gives
+\[
+             \Pr[F(X)=f(X)]\le \adv_k(f)+o(1).
+\]
+For randomized computations with the same query bound, fix
+coins attaining at least the mean success. In particular this
+applies to approximate computations of the form (8) with
+sublinear rank when $m=k+O(g)$.
+
+\sub{Individual verification procedures}
+Even if the candidate is known, suppose membership in its fibre
+can be decided from $q$ nonadaptive input parities followed by
+unlimited computation. Each fibre has its own period space
+given by the kernel of those parities. If $q\le k+o(k)$ for all
+candidates, (3) forces the minimum of their parameters to diverge.
+Use this minimum capped at $\lfloor D/2\rfloor$ in (2) and then
+let the fixed $t$ grow. Again advantage tends to one.
+
+For a quantitative version fix $\rho>0$. Choose $t$ large and
+then a fixed $s$ large so the two error terms of (2) are at most
+$\rho$ in total when $L_0=1$. Take the exact fibres for candidates
+admitting at most $(1+c)k$ queries and the empty set elsewhere.
+For $c>0$ small enough in terms of $s$, (3) ensures that each
+selected kernel has $s$ directions supported on some half.
+The proof of (2), rejecting off this set, gives real candidate
+mass at most $\eps+\rho$. Accepting off the set instead gives
+the same bound on ideal mass.
+
+\boxnote{Formula (6) with $W=0$ computes the entire output
+using $m+O(\log k)$ parity queries in two batches, with public
+parameters. The lower bound concerns the number of parities
+needed before any answers are available.}
+
+\topic{Keeping the encoder quadratic}
+\sub{Theorem BH}
+For any fixed upper bound $s_0$ on $s$, (1) can also be attained
+by a balanced quadratic of the form $Lx+P(Hx)$ with $P$ quadratic
+and $O_{\eps,s_0}(k^2)$ public bits in addition to the prescribed
+subspace. Keep page 4, with $C$ now allowed to depend on $s_0$.
+Choose $P$ initially with independent uniform binary coefficients
+on all monomials of degree at most two, including the constant.
+
+Fix the test of page 6. The $z$ values on its prefix face form an
+affine space of dimension $u\ge p-2=\Omega_{s_0}(k)$ by (3)
+and page 4. In affine coordinates the restricted $P$ is again a
+uniform quadratic map, since restriction is a surjective linear
+map on coefficient spaces. Let $Y_z$ be the number of accepted
+hits at $z$ divided by $B=2^{s+1}$. As on page 6, $0\le Y_z\le1$.
+It is a function of $P(z)$ alone. Each $z$ has $2^{k+r-u}$
+preimages on the prefix face, so, putting $Q_*=\mu/B$,
+\[
+           \E Y_z\le Q_*2^{-u},\qquad \E\sum_z Y_z=\alpha Q_* .
+\]
+
+\sub{A weighted form of the quadratic moment}
+Write $m_*=u-\log Q_*$. For $2t\le m_*$ and $Q_*\ge t+1$,
+\[
+    \E\left(\frac{\sum_z(Y_z-\E Y_z)}{Q_*}\right)^{2t}
+           \le 6^{2t}\left(\frac{t+1}{Q_*}\right)^t .               \tag{9}
+\]
+Here is why the count on
+\href{\base/quadratics.pdf\#page=5}{page 5 of BB} applies.
+Write $\bar z=(1,z)$ in the affine coordinates. For a tuple of
+$2t$ indices let $l$ be the rank of the tensors $\bar z\bar z^\top$.
+A tensor outside the span of the others gives a zero centred
+contribution by independence. Otherwise the augmented inputs
+have rank $d\le t$ by
+\href{\base/quadratics.pdf\#page=4}{equation (6) there}.
+In the expansion, replacing $j$ factors by their means costs
+at most $2^{-m_*j}$. Of the remaining factors at least $l-j$
+are independent. Bound all others by one. This gives
+$2^{2t}2^{-m_*l}$ in place of (5) there.
+
+To see the independence explicitly, condition on the other
+evaluations. This imposes linear constraints on the random
+coefficient table. A tensor outside their span gives a fresh uniform output
+word. Any function of that word, after centring, has conditional
+mean zero. For an independent subset of tensors the corresponding
+words are jointly uniform, so the weighted factors have product
+expectation equal to the product of their means.
+
+\topic{The cost of a small positive rate}
+\sub{Finish BH}
+For completeness mark $d$ independent augmented inputs and then
+$e=l-d$ additional tensor basis positions. There are at most
+$3^{2t}$ markings. Per marking there are at most
+\[
+                  2^{ud+de}\big((t+1)2^e\big)^{2t-l}
+\]
+tuples. In the first basis the off-diagonal entries of a tensor
+lie in a space of dimension at most $e$. They determine its
+vector unless its weight is one, with at most $d$ such vectors.
+Multiplying by the preceding moment estimate and dividing by
+$Q_*^{2t}$ gives (9), since $2t\le m_*$.
+
+Take $t=\lfloor c k\rfloor$ for a sufficiently small fixed
+$c=c(s_0)>0$. Since $Q_*\ge2^{C-2}k$, increase $C$ so that
+Markov's inequality at deviation $\eta Q_*$ costs at most
+$2^{-14k}$. Union over the tests of page 7 and sum over prefixes
+as there. To reduce the coefficient description use the
+\href{\base/quadratics.pdf\#page=10}{small-bias table of BB}.
+Indeed expand the unscaled hit count over inputs of the prefix
+face around its original mean. Each joint hit is an affine system
+on the coefficients. The moment changes by at most
+$(2\cdot 2^{k+r})^{2t}2^{-24k^2}\le2^{-20k^2}$, which preserves
+the tail estimate up to this additive term.
+
+\sub{An arbitrarily small fixed fraction}
+Fix $0<\lambda<1$. Put $N=k+\lceil\lambda k\rceil$. Use the
+linearized polynomial sampler of page 4 with
+$t=\lceil 4/\lambda\rceil$ coefficients to map $2k$ bits to
+$N$ bits. The probability of $t$ independent kernel elements
+on a common $k$-set is at most
+\[
+                    2^{2k+kt-Nt}\le2^{-2k}.
+\]
+Retain independent rows and complete to full row rank, only
+shrinking the kernel. Thus a space $W$ of codimension $N$ with
+$\prf(W)<t$ is available with $O_\lambda(k)$ public bits. Use
+$t-1$ as an upper bound in place of $s$ throughout BF or BH.
+The nonlinear part then reads $h=\lceil\lambda k\rceil+\ell$
+linear measurements with $\ell=g+O_{\eps,\lambda}(1)$.
+
+This matches the linear order in (8). It leaves open whether
+an unrestricted uniform optimum exists, including for quadratic
+maps. These results rule out passing only $o(k)$ input parities to
+the nonlinear part at constant additive loss.
+
+\topic{Finding an attack from the encoder}
+\sub{A quantitative version of BG}
+Suppose $0\le\ell\le g+C_0$ and $f(x)=Lx+P(Hx)$ with
+$h=\rk H=o(k)$. Use independent output coordinates for $H$,
+absorbing the reconstruction map into $P$. There is a two-round
+bit test with
+\[
+  \adv_k(f)\ge 1-O_{C_0}\!\left(\sqrt{h/k}+k^{-1/4}\right).          \tag{10}
+\]
+Given the representation, the work is $2^h\operatorname{poly}(k)$
+for polynomial-time $P$. In particular the attack is polynomial
+when $h=O(\log k)$.
+
+Put $s=\lfloor\log(k/(8(h+\lceil\sqrt k\rceil)))\rfloor$,
+$r=s+1+\lceil D\rceil$. Eventually $s\to\infty$ and $s\le D/2$.
+The common kernel has dimension $d\ge k-h$. As on page 3, impose
+$d-r$ zeros and take an $r$-space inside the result. A uniform
+$s$-space inside this space vanishes on each nonzero coordinate
+functional with probability at least $2^{-s-1}$. Its expected
+support is at most
+\[
+               (k+h+r)(1-2^{-s-1})\le k
+\]
+for large $k$. Find such a space greedily. Given the vectors
+chosen, try every vector outside their span and minimize the
+expected final support after completing the basis uniformly.
+A coordinate already used stays used. A nonzero functional that
+still vanishes on the chosen vectors descends to the quotient,
+where the same annihilator count gives its exact probability.
+There are only $2^r=k^{O(1)}$ vectors to try.
+
+Use this space in (2) with $t=\lfloor s/2\rfloor$. Then $J\ge D/3$
+eventually and both errors are $O_{C_0}(2^{-s/2})$, giving (10).
+For each completion and each $z$, solve $Hx=z$, $Lx=y+P(z)$
+with the fixed replies. These disjoint systems contain whole
+cosets of the chosen space. Elimination gives their counts and
+representatives, stopping as soon as $Z\ge J$.
+
+\sub{Quadratic inputs to the test}
+For a quadratic $f$ its polar form
+$B(x,v)=f(x+v)+f(x)+f(v)+f(0)$ is bilinear. The intersection
+$R$ of the kernels of $B(e_i,\cdot)$ contains $\ker H$ for every
+representation above. Conversely $f(v)+f(0)$ is linear on $R$.
+Extend it to $L$, and take $H$ of kernel $R$. Then $f+L$ is
+constant on cosets of $R$, giving $P$ by a linear section.
+Thus the least $h$ is computable by elimination from evaluations
+on inputs of weight at most two.
+\end{document}

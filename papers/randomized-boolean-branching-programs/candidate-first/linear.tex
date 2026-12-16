@@ -1,0 +1,261 @@
+\input{../layout}
+\hypersetup{pdftitle={Linear length for the exposure parameter search},
+ pdfsubject={Conditional walks, rank tests and exact decoding}}
+\renewcommand{\running}{Linear length for the exposure parameter search}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\base}{\Repo/blob/814879acd168792b0d2ca4997670a6181eb2b8e6/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem K and scope}{results}
+\mast{Pseudorandomness and complexity}{Linear length for the exposure\\parameter search}
+\noindent\textbf{Abstract.} We reduce the length of the missing word in
+\href{\base/avoidance.pdf}{Theorem J} from quadratic to linear. We use a sequence
+of walks on graphs with polynomially many vertices. They first select rank maps
+and then a short hash. For each fixed test, a dynamic program counts the offending
+walks exactly even after all earlier walks have been chosen.
+\ruleend
+
+\sub{Theorem K}
+An observer sees either $f(X)$ for uniform $X\in\bits^n$ or an independent uniform
+$m$-bit word. It knows all parameters and may then read $d=n-k$ coordinates
+adaptively, with unbounded computation. Its largest absolute acceptance gap is
+$\adv_k(f)$. Logs are binary. Fix $0<\eps<1$.
+\boxnote{For all sufficiently large $n$, given $1^n$ one can construct in deterministic
+polynomial time a Boolean circuit
+\[
+           G_n:\bits^{A-b}\longrightarrow\bits^A,\qquad
+           A=\Theta_\eps(n),\qquad b=\Omega_\eps\!\left(\frac{n}{(1+\log\log\log n)^4}\right).
+\]
+Every word outside its image gives public parameters for polynomial-time functions
+satisfying simultaneously for all sufficiently large $k\le n$
+\[
+       \adv_k(f)\le\eps,\qquad m=k-\log\log k-O_\eps(1).
+\]
+For the restricted range $k\ge\delta n$ with any fixed $\delta>0$, one can take
+$b=\Omega_{\eps,\delta}(n)$. This includes the midpoint. The observer has no
+restriction on its read sets.}
+
+\sub{What changes}
+Theorem J uses one permutation for the middle range. Here the parameters are
+shared and the functions can depend on $k$. We make no balance claim. In exchange,
+the entire search word has linear length. The walks of
+\href{\base/walk.pdf}{Proposition E} also use linear space, but have exponentially
+many vertices. Counting completions there by the method on
+\href{\base/setup.pdf}{page 6 of the setup note} takes exponential space.
+
+Finding a missing word for the new circuit in deterministic polynomial time remains
+open. Page 6 gives an unconditional selection algorithm using polynomial space and
+$O(2^{(2+\zeta)n})$ time for any fixed $\zeta>0$.
+
+\topic{A rank map controlled by short seeds}
+It suffices to handle $k,d\ge n^{1/3}$. Use the outer cases on
+\href{\base/setup.pdf}{page 1 of the setup note} elsewhere. Take a power of two
+$\alpha\in(\eps/64,\eps/32]$, let $D=\lceil\log n\rceil$, and put
+\[
+     U_k=k\lceil\log(4n/k)\rceil,\qquad \beta_i=\alpha/(2i^2).
+\]
+Use the construction of \href{\base/main.pdf}{Theorem B, pages 4--8}, at error
+$\alpha/128$, with the following change. The syndrome $H$ has $h_0=2tD$ rows
+for a sufficiently large \emph{constant} $t$. Use it only to obtain a group number
+$s$ by affine extraction. The seeds for the rank map will come from walks. As on
+page 3 of that note, on every $k$-face the group is within $n^{-5}$ of uniform for
+any required length at most $2D$. The syndrome has constant entropy rate.
+
+\sub{Individual rank tests}
+Keep the blocks, widths, graph, sampler and candidate header $a$ of Theorem B.
+There are $l=l_k=2+2J+B_0$ steps. Each uses $O_\eps(D)$ bits, with a fixed
+padding convention. For fixed seeds and target header the output is a linear map.
+For a $k$-face of direction $V$ require success on $V\cap\ker H$. The address
+set and header suffice to define the following failures.
+\begin{enumerate}
+\item Test all partition sizes in (6) of the rank note, then the header ranks.
+\item At each level test the permanent rows and then the temporary rows as in
+(7) of that note, using a seed per step shared across blocks.
+\item In the final $B_0$ steps test the quotient bounds on page 8 of that note,
+including every indicated subset of later groups.
+\end{enumerate}
+At the first failure stop testing that group. Otherwise the proof on page 8 gives
+full row rank on $V\cap\ker H$. The resulting number $m_0$ of output bits satisfies
+$k-m_0=\Theta_\eps(D)$ since the width penalty there is $B_0(h_0+b_0)$ up to
+rounding, with $b_0$ the rank margin of that note. Using $h_0=O_\eps(D)$ syndrome rows preserves all width inequalities. The header has length between $k/5$ and $k/4$.
+
+\sub{What is uniform in the past}
+Outside at most an $\alpha$ fraction of uniform headers, each step $i$ has failure
+probability at most $\beta_i/32$ under its own uniform seed, for every direction
+and every successful history. Indeed (5) of the rank note covers all earlier
+outcomes in its test count. The partition fails with probability at most $\alpha/512$. The others
+are $o(1/l^2)$ by the polynomially small rank errors and the union bounds there.
+We use this conclusion only for good headers. The decoder need never recognize them.
+
+\topic{Sharing rank walks across lengths}
+For each $k$ put $v_k=\max(U_k,\lceil n/l_k^4\rceil)$ and let $P_k$ be the least power of two at least $16v_k/\beta_{l_k}$.
+At step $i$ take one walk of length $Q_i=\max_{k:l_k\ge i} P_k$, omitting empty
+maxima. Let $N=2^S$ be the least power of two at least $\max(16n/\alpha,\max_k P_k)$.
+The group $s\in\{0,\ldots,N-1\}$ uses vertex number $s\bmod P_k$ of each of its
+rank walks, numbered from zero. Each position of the first $P_k$ therefore occurs
+equally often, with the same earlier seeds at each occurrence.
+
+\sub{Lengths and random bits}
+From the level bound of Theorem B,
+$l_k=O_\eps(1+\log\log(4+\log(4n/k)))$. Thus $l_k^6 U_k=O_\eps(n)$,
+since $(1+\log\log(4+\log(4x)))^6\lceil\log(4x)\rceil/x$ is bounded on $x\ge1$.
+Hence $Q_i=O_\eps(n/i^2)$, $N=O_\eps(n)$ and $S\le 2D$ eventually.
+
+Use independent walks as on \href{\base/walk.pdf}{pages 3--5 of the walk note},
+each with a uniform initial vertex. Use an even number of vertex bits, padding
+each seed to the maximum needed at that step over $k$. The lazy Margulis walk
+takes $R_i=32\lceil\log(32/\beta_i)\rceil$ four-bit steps between recorded
+vertices. Its nonconstant operator norm between records is at most $\beta_i/32$.
+The total bit count is $O_\eps(D\max_k l_k+\sum_i R_i Q_i)=O_\eps(n)$.
+All vertex spaces have polynomial size.
+
+\sub{A test even on an arbitrary header}
+Fix the earlier walk words, $k$, the free set of a $k$-face, a header and step $i$.
+For each of the first $P_k$ positions take the set of vertices failing this step,
+empty after an earlier failure. If its density exceeds $\beta_i/32$, replace that
+set by the empty set. This rule is polynomial time by enumeration. On good
+headers it changes nothing. Flag the walk if at least $\lceil\beta_iP_k\rceil$
+positions hit their respective sets.
+
+By the walk bound (3) on page 5 of the walk note the conditional probability of
+a flag is at most $(\exp(1)/16)^{\lceil\beta_i P_k\rceil}\le 2^{-16v_k}$.
+The proof permits different sets at each time. It does not condition on other
+vertices of this walk. If no such test flags, for every good header and direction
+the fraction of groups failing rank is at most $\sum_i\beta_i\le\alpha$.
+
+\boxnote{The rank tests use no fixed coordinate values. For fixed $k$ they cost at most
+$3U_k$ bits including the header, step and $k$, by
+$\log\binom nk\le U_k$ and $U_k\ge k\ge n^{1/3}$.}
+
+\topic{The final test on each group}
+Fix an integer $B\ge2$ for the setup time bound, taking $B=2$ by default. Write
+\begin{gather*}
+ g=\lceil\log(2(k+2))\rceil,\quad h=\lceil\log(n/(Bg))\rceil,\quad L=2^h,\\
+ \ell=\lceil\log(128 B g N/(n\alpha^3))\rceil,\quad
+ m=k-\ell,\quad r=m-m_0,\quad M=L2^\ell/N .
+\end{gather*}
+Then $M\ge128/\alpha^3$, $1\le h\le d$ and $1\le r=O_\eps(D)$ eventually.
+The first $m_0$ bits are from the rank map of the input's group. Evaluation computes the
+header before using it. Append $r$ bits with the last walk, using one vertex per group.
+
+\sub{Which inputs reach this test}
+A test specifies $k$, a candidate $y=(y_0,y_1)$ with $|y_0|=m_0$, a set of $d-h$
+read positions with answers, and a labelled depth-$h$ suffix tree with no repeated
+position on a path. Write $p$ for its fraction of accepting leaves. In group $s$
+let $W_s$ consist of the inputs satisfying this prefix, accepting in the suffix and
+matching $y_0$. Put $\nu_s=2^{-r}|W_s|$. Suppose all rank tests have passed and
+the header inside $y_0$ is good. We claim
+\[
+                   \sum_s\min(\nu_s,pM)\ge(p-2\alpha)NM .         \tag{1}
+\]
+Consider one accepting leaf, a $k$-face $F$. For each successful group $s$,
+conditioning on any supported syndrome assigned to that group leaves direction
+$V_F\cap\ker H$. The full rank on this space gives conditional probability
+$2^{-m_0}$ of $y_0$. The fixed-header calculation is exact because matching
+$y_0$ already imposes the actual header. Thus after scaling by $2^{-r}$ this
+leaf contributes $2^\ell\Pr[s(X)=s\mid X\in F]$ for a successful group.
+The sum of shortfalls below $2^\ell/N$ is at most
+$2^\ell(\alpha+n^{-5})$ by page 3 and the syndrome estimate. Add over the
+$pL$ leaves, using that shortfalls cannot increase under addition. This gives (1).
+
+\sub{Counting with an arbitrary earlier table}
+Even without either hypothesis of (1), the set $W_s$ is a disjoint union of
+polynomially many affine systems. Enumerate the $O(n)$ leaves and all $2^{h_0}$
+syndromes mapping to $s$. Impose the syndrome equations, the leaf and the
+linear output equations with the target header. Different leaves or syndromes
+are disjoint. The same description counts the hits after appending any prescribed
+affine hash. This is why the syndrome length was kept logarithmic.
+
+\topic{A polynomial number of hash choices}
+Let $w$ be the least integer large enough for $w\ge r$ and
+$n2^{-w}\le2^{-r}\alpha^3/128$ for every middle $k$. We have $w=O_\eps(D)$.
+A uniform vertex gives three independent uniform words $a,b,c$ in $\F_{2^w}$
+with an unused padding bit if needed. Use a fixed binary basis and let $\pi_r$
+project onto the first $r$ bits. For $x=(x_0,\ldots,x_{n-1})$ append
+\[
+       H_{a,b,c}(x)=\pi_r\left(b\sum_{j=0}^{n-1} x_j a^j+c\right).
+\]
+This is affine in $x$ for every vertex. Binary field arithmetic is available in
+deterministic polynomial time, even by searching for an irreducible polynomial
+at this logarithmic degree.
+
+\sub{A bound without an upper bound on the group size}
+Fix the rank walks and one test of page 4. For a uniform vertex let $C_s$ count
+the members of $W_s$ hashing to $y_1$. Each hits with probability $2^{-r}$.
+For two distinct inputs the polynomials differ at a uniform $a$ except with
+probability at most $n2^{-w}$. When their evaluations differ the two images are
+independent uniform by the invertible two-by-two system in $(b,c)$. Otherwise
+the joint hit probability is $2^{-r}$. Hence
+\[
+       \E C_s=\nu_s,\qquad
+       \operatorname{Var} C_s\le\nu_s+(\alpha^3/128)\nu_s^2 .
+\]
+Call a vertex bad for group $s$ when $C_s<\min(\nu_s,pM)-\alpha M$.
+For $\nu_s\le M$ the deviation is at least $\alpha M$. For $\nu_s>M$ it
+is at least $\nu_s-(1-\alpha)M\ge\alpha\nu_s$. Either way Chebyshev bounds
+the bad fraction by $(1/M+\alpha^3/128)/\alpha^2\le\alpha/32$.
+The bound applies even to headers excluded from the rank guarantee.
+
+\sub{The last walk}
+Use the same walk as on page 3, with $N$ vertices and parameter $\alpha$ in
+place of $\beta_i$. Flag a test if at least $\lceil\alpha N\rceil$ vertices are bad.
+Its conditional probability is at most $2^{-16n}$. This walk uses $\Theta_\eps(n)$
+bits. With no flags and a good header, (1) gives at least $(p-4\alpha)NM$
+accepted matches, since each bad group can lose at most $pM$ from its capped
+target. Sum over the actual prefixes for each good candidate and drop at most
+$\alpha$ of the ideal candidate mass. Since $NM=2^{k+h-m}$, complementing
+labels bounds advantage by $5\alpha\le\eps$, as on
+\href{\base/choices.pdf}{page 3 of the read-set note}. This includes arbitrary
+candidate-dependent address choices.
+
+\topic{Encoding a flag and selecting the walks}
+\sub{Counting and decoding}
+Let $A$ be the total number of walk bits. For a single flag, hold all earlier
+words fixed. Read the initial vertex and transition labels in fixed bit order.
+For any prefix of this word count the flagged completions by dynamic programming.
+Store the vertex and the number of hits capped at the flag threshold. Count only
+recorded vertices in the tested interval. Propagate integer counts over the
+sixteen labelled choices, respecting any fixed bits, including a partial label.
+Parallel edges count separately. Vertex sets are polynomial, hit counts are $O(n)$,
+and all integers have $O(A)$ bits. The bad sets of pages 3 and 5 are computable
+in polynomial time. This also handles unused suffixes of rank walks.
+
+For a rank flag put $v=v_k$ and for a final flag put $v=n$. If the walk word has
+length $a$, at most $2^{a-16v}$ words flag by the conditional bounds. If $a<16v$
+there is no flag. Otherwise a flagged word can be decoded from $a-16v$ bits by
+lexicographic rank. At each bit compare the index with the number of flagged
+completions of the zero child, subtracting this count on entering the one child.
+Reject out-of-range indices.
+
+\sub{One circuit}
+Name the test first, then copy all earlier walks, give the shortened index for the
+flagged walk and copy all later walks. The test header takes at most $4v$ bits.
+Include the type and $k$ first to determine the length. For rank tests use page 3.
+For final tests the prefix set costs at most $n$ bits, answers and candidate at
+most $n$, and the suffix at most $gL<2n/B$ by
+\href{\base/setup.pdf}{page 3 of the setup note}. This leaves room for the type,
+length and rounding. Use binomial and mixed radix indexing as in Theorem J.
+Thus every flagged table has a description of length at most $A-12v$.
+Pad to $A-b$ with $b=\min(n,\min_k v_k)$ over the middle lengths considered. Since $\max_k l_k=O_\eps(1+\log\log\log n)$, this gives the claimed saving.
+Invalid descriptions decode to a fixed table. Compiling this polynomial-time
+decoder gives Theorem K. For a restricted range omit the other tests and retain
+the same walks, so $b$ can be linear.
+
+\sub{An unconditional alternative}
+In order of the walks, choose each bit to minimize the sum of conditional flag
+probabilities for tests of this walk. Its initial sum is less than one for any earlier
+words by the test counts and flag bounds. At the end it is an integer and hence
+zero. Recompute the dynamic program for each test in turn. The rank tests number
+at most $2^{n+n/4}n^{O(1)}$ by their free sets and headers. The final tests number
+at most $2^{(2+2/B)n}n^{O(1)}$. This gives the stated time by taking $B>2/\zeta$,
+with polynomial space and linear parameter storage.
+\end{document}

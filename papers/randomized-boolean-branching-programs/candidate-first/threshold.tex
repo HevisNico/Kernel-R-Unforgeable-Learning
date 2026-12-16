@@ -1,0 +1,623 @@
+\input{../layout}
+\hypersetup{pdftitle={A threshold for additive encoders},
+ pdfsubject={Matching loss bounds under unrestricted candidate-first exposure}}
+\renewcommand{\running}{A threshold for additive encoders}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/6ba460a02bd715d36d7e9edc83c40a0bb9753076/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems AL and AM}{results}
+\newcommand{\gap}{\operatorname{adv}}
+\newcommand{\real}{\mathrm{real}}
+\newcommand{\id}{\mathrm{id}}
+\mast{Pseudorandomness and complexity}{A threshold for additive encoders}
+\noindent\textbf{Abstract.} At the midpoint, compressing a sum of two
+equal words costs twice the optimal leading loss. Moving about
+$\log\log k$ bits from the first word to the second makes the
+optimal loss possible. We prove both bounds against fully adaptive
+observers. The constructions have polynomial evaluation with
+public parameters and give a separate guarantee for every candidate.
+\ruleend
+
+\sub{Theorems AL and AM}
+Let $X=(A,B)$ be uniform on $n=k+d$ bits. An observer knows the
+encoder, sees either $f(X)$ or an independent uniform candidate
+and adaptively reads up to $d$ bits. Its advantage is the absolute
+acceptance gap. Computation is unbounded. Take $k\ge\sqrt n$,
+$d\ge 2D$, $D=\lceil\log n\rceil$, $g=\lceil\log D\rceil$.
+All logs are binary. Consider
+\[
+ |A|=k-h,\quad |B|=d+h,\quad f(A,B)=F(A+P(B)),\quad \ell=k-|f|.
+\]
+Here $P$ takes values in $\bits^{k-h}$ and $|f|$ is output length.
+
+\boxnote{Fix $0<\eps<1$. For large $n$ and integer $0\le h\le g-C_\eps$,
+the minimum loss at advantage $\le\eps$ in this family is
+\[
+                         2\log\log k+O_\eps(1).
+\]
+The lower bound (AL) allows arbitrary $F,P$. For the upper bound
+(AM) one can take $\ell=2g+O_\eps(1)$ for every $0\le h\le g$.
+For $g+C_\eps\le h\le k$ one can take $F$ to be the identity
+and $\ell=h$. In particular $h=g+C_\eps$ gives the unrestricted
+optimum up to a constant.}
+
+Each map in the upper bounds is balanced. The constructions use $O_\eps(n\log^4 n)$ public bits. A
+$1-o(1)$ fraction of words work simultaneously by initial segments.
+Evaluation, including inversion with the remaining permutation bits, is
+deterministic polynomial time. We give no uniform polynomial-time
+choice of a working word. Our two conclusions leave a constant-width window
+around $g$. See page 13 for a lower bound with hidden branches.
+The main comparison is at $n=2k$, $h=0$,
+where \href{\base/pairs.pdf\#page=11}{AK} gave only
+$\log\log k+\log\log\log k-O_\eps(1)$.
+
+\topic{A second choice after matching columns}
+\sub{Theorem AL}
+Fix $l\ge2$ so that $1-2^{1-l}>\eps$. Take
+$t=g-h-4\ge l$. Leave any $t+h$ bits of $B$ unread.
+Reading all other bits of $B$ costs $d-t$.
+As the missing bits vary, each position of $P(B)$ gives a truth
+table with $2^{t+h}$ entries. Among the $k-h$ positions there are
+at least
+\[
+              M=(k-h)2^{-2^{t+h}}\ge k^{1/2}
+\]
+identical columns for large $n$, since $2^g<2D$ and $k\ge\sqrt n$.
+All further reads are in $A$ at these positions.
+
+\sub{Filter the outer list}
+For the candidate $y$ list $u\in F^{-1}(y)$. Read any $t-l$ of
+the chosen positions, fixed using only the observed $B$ bits. Keep
+the words whose restrictions equal the new answers or their bitwise
+complements. The actual $u=A+P(B)$ always survives in the real law.
+For the remaining number $Z$ of rows we have
+\[
+                    \E_{\id} Z\le 2^{1+\ell-h-t+l}.
+\]
+Indeed the ideal candidate gives mean list size $2^{\ell-h}$.
+The new answers are independent fair bits even after the column choice.
+
+Among the remaining chosen columns look for $l$ identical ones in
+the filtered list. If found, read them and accept if their values
+are not all equal. Otherwise reject. In the real law the mask is
+constant on these columns and the surviving true row is constant
+there as well. In the ideal law acceptance on success has probability
+$1-2^{1-l}$. Thus failure has probability at least
+$1-\eps/(1-2^{1-l})>0$. Failure implies
+$M-t\le(l-1)2^Z$, so $\E_{\id} Z=\Omega_\eps(\log k)$. Hence
+\[
+                 \ell\ge h+t+\log\log k-O_\eps(1)
+                          =2\log\log k-O_\eps(1).
+\]
+This is the short final choice of
+\href{\base/choices.pdf\#page=2}{Theorem I} applied after two
+successive reductions. Three rounds suffice.
+
+\sub{A stronger obstruction at bounded degree}
+If each coordinate of $P$ has binary degree at most a fixed $s\ge1$,
+use $t+h=\lfloor\kappa D^{1/s}\rfloor$ with small fixed $\kappa$.
+Only $\sum_{i=0}^s\binom{t+h}i\le D/8$ coefficient bits are needed
+per column. The same proof gives
+$\ell\ge\lfloor\kappa D^{1/s}\rfloor+\log\log k-O_\eps(1)$
+whenever $t\ge l$. For example, at $h=0$ even quadratic maps cost
+$\Omega_\eps(\sqrt{\log k})$ bits.
+
+Even at loss $2g+O(1)$ and $h=0$ the degree must be at least
+$(1/2-o(1))g$. Otherwise take $t=g+\lceil\sqrt g\rceil$ on a
+subsequence with $s/t\le1/2-\delta$ for fixed $\delta>0$. The
+coefficient count is at most $2^{tH_2(1/2-\delta)}=o(D)$, using
+binary entropy $H_2$. The same lower bound $\ell\ge t+g-O_\eps(1)$
+contradicts this loss.
+
+\topic{Sampling a fibre with a short list}
+\sub{The construction for $0\le h\le g$}
+We first use independent uniform values of $P$ and later shorten
+its description. Fix a dyadic $0<\eta<\eps/20$. Put
+\[
+ W=2^g,\quad q=g-h,\quad L=CW2^q,\quad
+ \ell=h+\log L=2g+\log C,\quad m=k-\ell .
+\]
+The constant $C$ is a sufficiently large power of two. Give each
+index $i\in\bits^{\log L}$ an independent uniform word
+$R_i\in\bits^m$. Write $U_i=(i,R_i)$ and set
+\[
+                    F(i,v)=v+R_i.
+\]
+Every fibre is a translate in the last $m$ bits of $A$ of the zero
+fibre. Sampling that fibre uniformly means taking $B,i$ independently
+uniform and returning
+\[
+                         A=U_i+P(B).
+\]
+In particular $X\leftrightarrow (f(X),i,B)$ is a permutation.
+It suffices to fool every depth-$d$ coordinate tree on the zero fibre.
+Flip the known positions of the answers to handle any other candidate.
+The uniform input law is preserved by these flips.
+
+\sub{Two scales of the proof}
+Let $c,c_0$ be large fixed integers and put
+\[
+                  s_0=q+c,\qquad r=D+c_0 .
+\]
+Cache repetitions and pad to $d$ distinct reads. Call a leaf short
+if it makes at most $s_0$ reads of $A$. For each fixed $B$ these
+leaves need only a depth-$s_0$ test of the list $U_i$. For the
+other leaves stop at depth $d-r$, writing $s$ for the number of
+$A$ bits already read.
+
+\begin{itemize}
+\item For $s\ge s_0$ a bounded number of list entries can contribute
+for each $B$ after discarding a small fraction of indices. This
+pays for all depth-$r$ continuations at once by a union bound.
+\item For $s<s_0$ we bound the expected largest deficit over all
+continuations first. Concentration of this single quantity pays for
+the prefix. Counting every tree at this step would be too expensive.
+\end{itemize}
+
+Choose $c$ first in terms of $\eta$, then $c_0$ in terms of $\eta$,
+then $C$ sufficiently large. Constants can always be increased
+in this order. All estimates are uniform in the indicated lengths.
+
+\topic{Four properties of the outer list}
+For $j$ positions in $A$, put $\nu_j=L2^{-j}$. Each of the $2^j$
+bins counts rows of $U$ giving a prescribed word on these positions.
+For any fixed set of bins the count is a sum of independent indicators
+of mean $\nu_j$ times the number of bins. The index bits are deterministic
+but range equally often over all their possible restrictions.
+
+\sub{Shallow trees and individual bins}
+With probability $1-o(n^{-4})$ the following hold simultaneously.
+\begin{enumerate}
+\item All depth-$s_0$ coordinate trees on a uniform row of $U$ have
+acceptance within $\eta$ of uniform. Indeed, for each fixed test the
+mean acceptance agrees exactly. The failure probability is at most
+$2\exp(-2\eta^2 L)$ by Hoeffding, against at most $2^{(D+1)2^{s_0}}$
+trees including leaf decisions.
+\item On all $j\le s_0$ positions each bin contains at most
+$8(j+1)\nu_j$ rows. The probability of exceeding this is at most
+$\exp(-4(j+1)\nu_j)$ by the binomial tail bound. Use
+$\nu_j\ge CW/2^c$ and at most $(2n)^j$ choices.
+\end{enumerate}
+
+\sub{Few deficient bins}
+\noindent\textbf{3.} For $s_0<j<3q/2$, the fraction of bins of
+size below $(1-\eta)\nu_j$ is at most $2^{-q/2}$ on every projection.
+Indeed $q>2c$. If this fails, take
+$b=\lceil 2^{j-q/2}\rceil$ such bins together. Their probability of
+deficiency is at most $\exp(-\eta^2 b\nu_j/2)$ per choice.
+There are at most $n^j2^{(q/2+2)b}$ choices. We have
+\[
+ b\nu_j\ge CW2^{q/2},\qquad \nu_j\ge CW2^{-q/2}\ge C\sqrt W .
+\]
+These dominate the two costs with room for $n^{-6}$ per $j$.
+
+\sub{Truncating heavy bins}
+\noindent\textbf{4.} On any $s_0$ positions we can delete at most
+$\eta L$ rows and leave bin sizes at most $K_0=8L2^{-s_0}$.
+For $s_0<j\le r+s_0$ with $j\ge3q/2$ we can instead use
+\[
+                           K_j=K_* W/(j+1)
+\]
+with $K_*=C2^{-c/16}$ and the same deletion
+budget. The deletions may be different for different projections.
+The next page verifies both statements.
+
+\topic{A count for heavy bins}
+\sub{At the cut}
+Delete rows beyond the floor of a proposed cap in each bin.
+At $s_0$ the expected fraction deleted is at most $\eta/2$
+for large $n$. Indeed, condition on any one row. The count of
+\emph{other} rows in its bin is a sum of independent indicators
+of mean at most $\nu_{s_0}$, so the probability that this row is
+in an overflowing bin is $o(1)$. The total deleted changes by at
+most one if a single row changes. The bounded differences inequality
+bounds failure by $\exp(-\eta^2 L/2)$. This is below $n^{-s_0-6}$
+in the union bound since $C$ can dominate $(q+c+6)/2^q$ uniformly.
+The same retained rows satisfy the cap on every larger projection
+containing these positions.
+
+\sub{Larger projections}
+Suppose more than $\eta L$ rows were deleted at $j$ positions.
+All overflowing bins together contain at least $\eta L$ rows
+and there are fewer than $L/K_j$ such bins. For a fixed set of
+$n_0\le L/K_j$ bins the expected count is at most $L\nu_j/K_j$.
+Here
+\[
+             \frac{K_j}{\nu_j}=\frac{K_*}{C}\frac{2^{j-q}}{j+1}.
+\]
+Since $j\ge c$ and $j-q\ge j/3$, our choice $K_*/C=2^{-c/16}$ gives
+$\log(\eta K_j/(\mathrm e\nu_j))\ge j/5$ for large $c$.
+The binomial tail therefore costs at most $2^{-\eta Lj/5}$ per
+choice. There are at most $2^{(j+1)L/K_j}$ choices of the bins
+by encoding at most $\lfloor L/K_j\rfloor$ entries with padding.
+Use $j\le r+s_0\le2D$ and increase $C$ so $K_j\ge 100/\eta$.
+A union over at most $n^j$ projections now proves property 4.
+
+\sub{Choosing the ratio}
+On page 7 the exponent in the concentration bound for large
+projections is proportional to $C/K_*$. This explains the choice
+of a small ratio $K_*/C$ here. Increasing $C$ later preserves both
+the tail bound and that exponent.
+The four properties hold with failure $o(n^{-4})$.
+
+\boxnote{These estimates only use random rows in an array of
+$O_\eps(\log^2 n)$ words. We next fix any array satisfying all four
+properties. The shifts on the $B$ side are still random.}
+
+\topic{The cost of a long continuation}
+Consider the ideal uniform input and a prefix at depth $d-r$.
+It specifies $s$ positions of $A$ and $d-r-s$ positions of $B$.
+For any continuation let $p$ be the fraction of its $2^r$ leaves
+that accept and have more than $s_0$ total $A$ reads. Call these
+the selected leaves. With uniform independent $P(b)$ the expected
+number of pairs $(b,i)$ reaching selected leaves is $p\mu$, where
+\[
+                    \mu=2^{r+h}L=2^r C W^2 .
+\]
+Indeed each individual row $U_i$ with a uniform shift gives uniform
+$A$ at every $b$. Equivalently a final leaf with $j$ reads of $A$
+leaves $j+h$ bits of $B$ free and has mean $2^h L$ pairs.
+
+\sub{When $s\ge s_0$}
+Use property 4 on the first $s_0$ of the specified positions in
+increasing order. Count only retained indices. The expectation is
+at least $(1-\eta)p\mu$. The contribution for any one $b$ is at
+most $K_0$ because the prefix fixes these $s_0$ answers. These
+contributions are independent over $b$. A lower tail by $\eta\mu$
+costs at most
+\[
+                \exp(-\eta^2\mu/(2K_0)),\qquad
+             \mu/K_0=2^{r+c}W/8 .
+\]
+For example, divide by the cap and apply the multiplicative
+Chernoff bound, using mean at most $\mu/K_0$ after division.
+
+There are at most $3^n$ prefixes as partial assignments and at
+most $2^{(D+1)2^r}$ labelled continuations each. The order used
+to reach a prefix can affect which continuation is used, but the
+count includes them all. For large $c$ the union bound gives at
+least $(p-2\eta)\mu$ matches simultaneously with probability
+$1-o(n^{-4})$.
+
+\sub{When $s<s_0$}
+Only $2^{r+h+s}\le 2^{r+c}W$ values of $b$ agree with this prefix.
+Fix the prefix, keeping all these independent random shifts.
+Let $Z_{\rm cut}$ be the maximum, over continuations, of $p$ minus the
+number of selected matches divided by $\mu$. It lies in $[0,1]$
+since one may always reject. We will first show $\E Z_{\rm cut}\le3\eta$.
+This step takes a union over individual possible final leaves
+inside the prefix, before considering the actual continuation.
+
+\topic{A late switch between the two words}
+Fix a prefix with $s<s_0$. For $s_0<j\le r+s_0$ there are at most
+\[
+                3^{r+h+s}(2n)^j\le 2^{8(j+1)D}
+\]
+possible leaves with $j$ reads of $A$ inside it. Here $h+s<g+c$
+and $r=D+c_0$. On a fixed leaf the count is the sum of the bin
+sizes for $2^{j+h}$ independent uniform choices of a bin on its
+$j$ positions. Its mean is $2^h L=CW^2$.
+
+\sub{If $j<3q/2$}
+Property 3 shows that the probability of choosing more than
+an $\eta$ fraction of deficient bins, counting repetitions, is at most
+\[
+    2^{(1-\eta q/2)2^{j+h}}\le 2^{-\eta q 2^{j+h}/4}.
+\]
+We used $q>2c$ and large $c$. Since $2^{j+h}\ge 2^c W$ and
+$j<3q/2$, this bound pays for every leaf above. All remaining
+counts are at least $(1-\eta)^2 2^h L$.
+
+\sub{If $j\ge3q/2$}
+Use property 4 with cap $K_j$. After the deletions the mean
+is at least $(1-\eta)2^h L$. The lower tail by $\eta 2^h L$ costs
+at most
+\[
+             \exp(-\eta^2 CW^2/(2K_j))
+                 =\exp(-\eta^2 2^{c/16}(j+1)W/2).
+\]
+Choose $c$ large enough that this also pays for every leaf.
+Thus except with probability $o(1)$ all these individual counts
+are at least $(1-2\eta)2^h L$. Summing disjoint selected leaves
+gives $\E Z_{\rm cut}\le3\eta$.
+
+\sub{Concentration for the best continuation}
+Changing one shift $P(b)$ changes $Z_{\rm cut}$ by at most
+$8(s+1)/(2^{r+h+s})$ by property 2 on the prefix bins, even if a
+different continuation realizes the new maximum. Bounded differences
+gives
+\[
+ \Pr[Z_{\rm cut}>4\eta]\le
+       \exp\left(-\frac{\eta^2 2^{r+h+s}}{32(s+1)^2}\right).
+\]
+The ratio $2^s/(s+1)^2$ is bounded below by an absolute positive
+constant. Taking $c_0$ large beats the $3^n$ possible prefixes with
+failure $o(n^{-4})$.
+
+\topic{From local counts to all adaptive reads}
+\sub{Reassembling the tree}
+Fix a tree at the zero candidate. For each fixed $b$, simulate all
+$B$ replies and absorb the shift $P(b)$ by flipping $A$ replies.
+Reject branches that try to make more than $s_0$ reads of $A$.
+Property 1 gives a difference of at most $\eta$ on short accepting
+leaves after averaging over $b$. This holds for every $P$.
+
+On longer accepting leaves use pages 6--7 at each of the $2^{d-r}$
+prefixes. The counts there are unconditional numbers of pairs
+$(b,i)$, although $p$ is a conditional fraction. The conversion is
+\[
+                  \mu/(2^{d+h}L)=2^{-(d-r)}.
+\]
+Thus the total deficit is at most $5\eta$. Repeat for rejection
+to bound the absolute gap. No restriction was put on the last read
+set, the order or the number of alternations.
+
+\sub{The case $g+C_\eps\le h\le k$}
+Set $F$ to the identity, $L=1$, $U_1=0$ and use all accepting
+leaves at every prefix. The calculation on page 6 applies with
+cap one, $\mu=2^{r+h}$. Taking $C_\eps$ sufficiently large pays
+for the same union bound. There are no short leaves to treat
+separately. This proves both existence statements with random tables.
+
+\sub{What remains to implement}
+We will use
+\[
+                     P(b)=M_{z(Hb)}b+G Z(b).                       \tag{1}
+\]
+Here $H$ has $O(D^2)$ rows, $G$ has $w=O(D^3)$ columns, and
+$Z(b)$ is a $w$-bit word. The first term provides the required
+rank on large projections modulo the image of the second.
+The matrix $G$ alone projects onto any $O(D)$ positions needed
+on page 7. We use near independence of $Z$ on only $O_\eps(nD)$
+inputs at a time.
+
+\boxnote{The public parameters are sampled once and may be inspected
+in full by the observer. The counts below are simultaneous for all
+trees. The public word is separate from the input, including its
+unread part.}
+
+\topic{A coarse linear map on each syndrome}
+\sub{The required test}
+A leaf specifies $j$ positions $S$ of $A$ and leaves $j+h$
+positions $T$ of $B$ free. Denote by $E_T$ their coordinate
+subspace. Write $G_S$ for the rows of $G$ on $S$, and set
+\[
+ V_T=E_T\cap\ker H,\qquad
+ Q_S:\bits^j\longrightarrow\bits^j/\operatorname{im}G_S .
+\]
+We want, on each such $B$ face, all but an $\eta$ fraction of
+its words $b$ to have
+\[
+              Q_S (M_{z(Hb)})_{S}|_{V_T}\ \text{onto}.             \tag{2}
+\]
+The condition is constant at fixed $Hb$. If $Z(b)$ is a fresh
+uniform word, then for each index $i$ and good syndrome, averaging
+over uniform $b$ on that syndrome in the face makes
+$(U_i+P(b))_S$ uniform. Indeed (2) fills the quotient and the
+second term fills each coset. Thus each retained index has at least
+$1-\eta$ times its original expected contribution to each leaf.
+
+\sub{Choosing $M$}
+For a uniform binary Toeplitz matrix $M$ of size $(k-h)\times(d+h)$,
+a nonzero linear combination of rows is uniform because the first
+nonzero coefficient gives a triangular system on consecutive diagonals. Hence for $\dim V_T\ge\dim\operatorname{im} Q_S+4D$,
+a union bound over nonzero linear forms on the quotient gives
+failure at most $2^{-4D}$.
+
+Use the sampler on \href{\base/main.pdf\#page=4}{page 4 of the rank
+note}, from \href{https://eccc.weizmann.ac.il/report/2006/134/download/\#page=4}{Guruswami,
+Umans and Vadhan, Theorem 1.3}. Take a public string of $16n$ bits,
+min-entropy $8n$, error $n^{-6}$ and both theorem parameters
+$1/2$. Truncate the output to $n-1$ bits for the diagonals. The sampler index has $v=O(D)$ bits. The seed length
+is fixed before $H,G$ are chosen. For each test, fewer than $2^{8n}$
+strings increase failure by more than $n^{-6}$ under a uniform
+index. Otherwise the uniform source on those strings contradicts
+extraction. Union over at most $2^n$ choices of $S,T$.
+
+\sub{Choosing $H,G$}
+Let $a=v+10D$. Expand $a$ Vandermonde rows at distinct field
+points in $\F_{2^D}$ into $aD$ binary rows of $H$. For $G^\top$
+do the same with $aD+4D$ field rows. Consequently $w=(aD+4D)D$.
+If $j\le aD+4D$ the quotient is zero. Otherwise $H$ has rank
+at least $a$ on $T$, and $\dim V_T\ge j+h-aD$ gives the required
+margin. This also covers every $j$ on page 7 by the zero quotient.
+
+\topic{Short random descriptions}
+\sub{The index $z$}
+Take a binary extension field whose degree is the least power of two
+at least $aD$. At the padded point $Hb$ use the first $v$ bits of a
+uniform polynomial of degree below $2n$. Distinct arguments give $2n$-wise
+independent uniform indices by interpolation. On every face needing
+a nonzero quotient, $Hb$ is uniform on at least $2^{v+10D}$ values.
+For each index the expected number of hits on this support is
+at least $2^{10D}$. The probability of a relative error above
+$\eta/4$ is $o(2^{-3n})$ by the moment estimate below at order
+$2n$. Union over at most $3^n 2^v$ tests gives variation at most
+$\eta/4$ simultaneously. Together with the sampler this proves (2)
+for all faces except with probability $o(n^{-4})$ over the public
+choices. This part takes $O_\eps(nD^2)$ bits.
+
+\sub{The moment estimate}
+For independent variables in $[0,1]$ with sum $Y$ and mean at
+most $m_*$, the order-$2p$ centered moment obeys
+\[
+             \E |Y-\E Y|^{2p}
+                 \le [C_1 p(m_*+p)]^p                              \tag{3}
+\]
+for an absolute $C_1$. For instance the two-sided Bernstein bound
+is at most $2\exp(-x^2/(4m_*))+2\exp(-x/4)$ at deviation $x$.
+Integrating against $2p x^{2p-1}$ gives (3) by the factorial bound.
+The calculation is unchanged with $2p$-wise independence.
+
+\sub{The last word $Z$}
+Take $K=2\lceil C_2 nD\rceil$, with $C_2$ a large fixed constant,
+and $\Delta=2^{-20K(w+D)}$. Use a binary field of degree $u$, the
+least power of two at least $40K(w+D)$. Embed $b$ by padding. Take
+independent public field elements $X_0,Y_0$ and the first $w$ bits of
+\[
+                 Y_0\sum_{j=0}^{K-1} X_0^j b^j .                   \tag{4}
+\]
+For every $K$ or fewer distinct arguments, their joint outputs have
+variation at most $\Delta$ from independent uniform words. Indeed
+any nonzero collection of binary masks gives, by trace duality,
+a linear form in $Y_0$ whose coefficient is a nonzero polynomial
+in $X_0$. Its first coefficients cannot all vanish by Vandermonde.
+The bias is at most $K2^{-u}$. Fourier inversion and a sum over
+at most $2^{Kw}$ masks suffice. The two elements cost
+$O_\eps(nD^4)$ bits.
+
+\topic{Why the shorter word still works}
+Fix successful choices through (2) and the list properties when
+applicable. First consider the small prefixes on page 7. They use
+at most $2^{r+c}W\le K$ values of $b$ for large $C_2$. With
+independent $Z(b)$, every projection used in an individual leaf
+there is uniform since $G_S$ is onto. Independence between leaves
+was never needed. Bounded differences holds for the whole shifts
+as before. With (4) the failure probability for each prefix increases
+by at most $\Delta$, which pays for the union over prefixes.
+
+\sub{Large prefixes and the identity case}
+Fix a prefix and continuation on page 6 or page 8. Count retained
+indices on selected leaves only on good syndromes of each leaf.
+Put $K'=K_0$ or $1$ respectively. Divide the contribution of
+each $b$ by $K'$ so it lies in $[0,1]$. In the independent model
+the mean of the sum is between $(p-2\eta)m_*$ and $m_*$,
+where $m_*=\mu/K'$. This uses the conditional uniformity on
+page 9 and discards whole syndromes within a leaf.
+
+Set the even moment order $p_0=100\cdot2^r D\le K$, enlarging $C_2$
+if needed. There are at most $2^w\mu$ nonzero summands to consider. For a
+fixed leaf and index, each $b$ that can contribute does so with
+probability at least $2^{-w}$. Sum this inequality over leaves
+and indices before dividing by $K'$. Thus replacing independence
+by (4) changes the centered moment about the independent mean of
+order $p_0$ by at most $2\Delta(2^w\mu)^{p_0}$. Expand the power as
+a sum of products of centered contributions, each bounded by one
+in absolute value and using at most $p_0$ distinct arguments. At deviation
+$\eta m_*$ this adds at most
+\[
+                    2\Delta(2^w K'/\eta)^{p_0}
+\]
+to the tail bound. By (3) the independent term is at most
+$[C_1 p_0(m_*+p_0)/(\eta^2 m_*^2)]^{p_0/2}$.
+
+\sub{Constants}
+The order $p_0$ is fixed independently of $c$ once $r$ is given.
+In the first regime $m_*/p_0\ge2^c/800$. In the identity case
+$m_*/p_0\ge2^{C_\eps}/100$. Increase $c$ and the identity threshold
+$C_\eps$ so $m_*/p_0$ is large enough that the bracket is below
+$1/4$. The union on page 6 now succeeds with deficit at most
+$3\eta$. The overall gap is at most $5\eta$ as before.
+
+\topic{Parameters, degree and scope}
+\sub{Computing the encoder}
+Only polynomially many operations on words of polynomial length
+are needed. Field choices can use quadratic towers as on
+\href{\base/translate.pdf\#page=10}{page 10 of Theorem R}, with
+exhaustive search for the degree-$D$ field. The total public length
+is $O_\eps(n\log^4 n)$, including $O_\eps(n\log^2 n)$ bits for the
+array. Each run uses disjoint portions of its public word. Each
+failure bound is $o(n^{-4})$, so the same word works with probability
+$1-o(1)$ via initial segments for all the stated $k,h$ at fixed $n$.
+This proves AM.
+
+\sub{Finite checks}
+The companion script checks exact adaptive gaps on 96 small fibres.
+For a prefix leaving four shifts, it maximizes the deficit over all
+continuations for each of 4,096 tables. The mean is $5/16$ in that
+small model. It also checks the column filter, the quotient rank test
+and the joint parity estimate for (4). These calculations illustrate
+individual steps in the proof.
+
+\sub{Boolean degree}
+The term $M_{z(Hb)}b$ has binary degree at most $aD+1$, since each
+matrix entry is a Boolean function of $aD$ linear forms. In (4) a
+fixed power $b^j$ has degree at most the number of set bits of $j$.
+Indeed squaring is binary linear and field multiplication is bilinear.
+Thus $P$ has coordinate degree $O_\eps(\log^2 n)$. The final addition
+of $R_i$ uses a lookup on $O_\eps(g)$ bits of $A+P(B)$, giving
+degree $O_\eps(g\log^2 n)$ for the whole map.
+
+Alternatively use the first $k-h$ bits of a random field polynomial
+of degree below $K$ on $b$ itself, with field degree a power of two
+in $[n,2n)$. This gives exact $K$-wise independence of $P(b)$.
+Use page 7 unchanged and (3) directly on page 6 at order $p_0$ of
+page 11. This reduces the Boolean degree of $P$ to $O_\eps(D)$
+with $O_\eps(n^2D)$ public bits.
+
+\sub{What the comparison says}
+At $n=2k$ and $h=0$, a public parameter now attains the optimal
+loss within this family up to a constant. For $h=g+C_\eps$ the
+same proof samples the zero fibre by keeping the seed as part of the output,
+\[
+                       B\longmapsto(P(B),B).
+\]
+Its seed length is $d+g+C_\eps$. Every other fibre is a fixed
+translation of this one. The short final choice on
+\href{\base/choices.pdf\#page=2}{page 2 of Theorem I} shows the
+general lower bound $\log\log k-O_\eps(1)$ when $d$ grows.
+
+The new upper bound concerns the additive form and the transition
+as its two lengths change. For unrestricted forms
+\href{\base/condense.pdf}{Theorem U} already uses fewer public bits,
+and \href{\base/translate.pdf}{Theorem R} already gives a permutation
+with a guarantee for every candidate. At the midpoint a deterministic
+polynomial-time construction without advice and with loss
+$\log\log k+O_\eps(1)$ is still open here.
+
+\topic{Several hidden additive branches}
+At $n=2k$ split the input into two $k$-bit words. Suppose, as in
+\href{\base/pairs.pdf\#page=11}{AK}, the input may choose any of $H$
+labels $z$ with
+\[
+  y=f(A,B)=C_z(F_z(U),G_z(B)),\qquad
+  A=\phi_{y,z}(U)+P_{y,z}(B),\quad |U|=k .
+\]
+The word $U$ can depend on the input. All functions are arbitrary.
+Let $p_z,q_z$ be the two component lengths with $p_z+q_z\le m+r_0$,
+$r_0\ge0$. Write $a=\lceil\log H\rceil$, $\ell=k-m\ge0$.
+
+\boxnote{\textbf{Corollary AN.} For fixed $\eps<1/2$, advantage at
+most $\eps$ requires
+\[
+                    \ell+r_0+3a\ge 2g-O_\eps(1).
+\]
+In particular at the target loss with bounded overhead, at least
+$\Omega_\eps((\log k)^{1/3})$ branches are necessary. If all $q_z=0$,
+then $\ell+2a\ge 2g-O_\eps(1)$ for every fixed $\eps<1$.}
+
+\sub{Proof}
+Take $c_1,l$ fixed with $1-2^{1-l}>2\eps+2^{-c_1}$. A first
+observer reads all of $B$. For $q_z>Q=\lceil r_0+a+c_1\rceil$
+accept if $y=C_z(v,G_z(B))$ for some $p_z$-bit word $v$ and
+any such label. The ideal cost is at most $H2^{-a-c_1}$ by counting.
+Thus the real probability of selecting any such label is at most
+$\eps+2^{-c_1}$.
+
+A second observer uses page 2 with $t=g-a-4$. If $t<l$ the result
+already holds. Record the truth tables jointly across all small
+labels $q_z\le Q$ for the given candidate. Their total length per
+position is at most $H2^t\le D/8$, so there are at least $\sqrt k$
+identical columns. Use the same filter and final choice, listing all
+$\phi_{y,z}(u)$ such that $C_z(F_z(u),v)=y$ for a small label and
+some $v$. Before filtering, the ideal mean size is at most
+$H2^{\ell+Q}$ by counting $(z,u,v)$. The filter still gains a factor
+$2^{1-t+l}$ since it sees independent fair answers.
+
+Real acceptance is at most $\eps+2^{-c_1}$. Thus the ideal probability
+of finding no $l$ equal columns is bounded below by a positive constant.
+As on page 2 we get
+$2^{a+\ell+Q+1-t+l}=\Omega_\eps(\log k)$, proving the claim.
+When $q_z=0$ throughout, use $Q=0$, skip the first observer and
+choose $1-2^{1-l}>\eps$. Real acceptance of the second observer
+is zero. This yields the second bound.
+\end{document}

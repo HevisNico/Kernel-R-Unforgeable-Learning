@@ -1,0 +1,313 @@
+\input{../layout}
+\hypersetup{pdftitle={Which table tests are necessary?},
+ pdfsubject={Adaptive trees, rare prefix faces and universal lists of translations}}
+\renewcommand{\running}{Which table tests are necessary?}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/41a733ac81dc2c5639b59310782d761211a3c557/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\ccref}[1]{\href{\base/shear.pdf\#page=#1}{CC, p.~#1}}
+\newcommand{\tagset}{\mathcal Z}
+\begin{document}
+\linespread{1.22}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{Results and quantifiers}{results}
+\mast{Pseudorandomness and complexity}{Which table tests\\are necessary?}
+\noindent\textbf{Abstract.} The simultaneous inequalities in
+\href{\base/shear.pdf}{Theorem CC} suffice for the optimal output
+length. We separate them from adaptive advantage. Every candidate
+can fail one of these inequalities even when the advantage is small.
+We also determine the leading term of the index length for a list
+that must supply a solution to the inequalities for every permutation.
+\ruleend
+
+\sub{Question}
+Given a permutation $\Phi=(F,G,A,R)$ of $n=2k$ bits, choose a table
+$b$ and output $f_b=(F,G+b(A))$ over $\bits$. A computationally
+unrestricted observer sees this output on uniform $X$ or an independent
+uniform candidate, then reads $k$ bits of $X$ adaptively. Its maximum
+absolute acceptance gap is $\adv(f_b)$. Logs are binary.
+
+\boxnote{\textbf{CD.} There is an exact test for $b$ using one
+nonnegative potential per candidate and partial assignment, with
+two children per possible next read. It uses no labelled continuation
+trees. The number of partial assignments is exponential.}
+
+\boxnote{\textbf{CE.} For any prescribed short list of tables we
+construct a permutation defeating the simultaneous test for every
+member. The construction is uniform given uniform indexed access
+to the list. Even a single choice of the table can fail a row for
+every candidate and still attain the target advantage.}
+
+\boxnote{\textbf{CF.} A universal list for the simultaneous test
+requires $n-O_\eps(\log n)$ index bits and exists with $n$ bits.
+The upper bound is existential. The list is fixed before the
+permutation, and its successful member may depend on the permutation.}
+
+The bound concerns the simultaneous test. The advice needed
+for the original experiment remains open, including the case
+of a table designed for the specific permutation of CC.
+
+\topic{Two tests for one table}
+\sub{Parameters}
+Take the midpoint parameters of \ccref{7} and \ccref{11}.
+For fixed $0<\eps<1$, use $\eta=2^{-z-8}$ with $64\eta<\eps$,
+$L_0=64/\eta$, and write
+\[
+ \begin{split}
+ g&=\lceil\log(2(k+2))\rceil,\quad r=\lceil\log(n/g)\rceil,\quad j=k-r,\\
+ \ell&=\lceil\log g\rceil+C_\eps,\quad m=k-\ell,\quad
+ a=e-\ell,\quad M=k-e,\\
+ \mu&=2^{r+\ell},\qquad \mu_*=2^{r+e}=2^a\mu,\qquad
+ N=L_0\mu,\quad q=j-\log L_0 .
+ \end{split}
+\]
+Here $e=\Theta_\eps(\sqrt{\log n})$ is the prefix loss of CC.
+Take $C_\eps$ as large as needed there and $n$ sufficiently large.
+The field lengths of $\Phi$ are $(M,a,\log N,q)$.
+Thus $b$ has $N$ entries of $a$ bits. The candidate is $(y,z')$
+of lengths $M,a$. Every choice of $b$ preserves balance.
+
+\sub{The simultaneous test}
+Fix $j$ positions and their answers, giving a face $P$. Use any
+labelled depth-$r$ continuation with fresh reads. For address $i$
+let $S_i$ be the set of values of $G$ on accepting inputs in $P$
+with $F=y$ and $A=i$. The row from \ccref{11} asks for
+\[
+       \sum_i\ind_{\{b(i)+z'\in S_i\}}
+              \ge 2^{-a}\sum_i|S_i|-\eta\mu .                      \tag{1}
+\]
+Call a table successful for the simultaneous test if (1) holds
+for every such row and every candidate. A constant decision can
+always be padded to depth $r$.
+
+\sub{The class of permutations}
+For CE and CF we can impose both of the following bounds,
+where $Y$ is uniform independent of $X$ and $\tagset=(A,G)$,
+\[
+ \adv(F)\le17\eta,\qquad
+ \E_{\rm id}|\{\tagset(x): x\in P,\ F(x)=Y\}|
+                             \ge (1-17\eta)\mu_* .                 \tag{2}
+\]
+The expectation uses the face reached after any $j$ adaptive
+reads given $Y$, allowing independent coins. By the argument on
+\ccref{12}, (1) and (2) give $\adv(f_b)\le35\eta$. The next page
+works for arbitrary permutations even without (2).
+
+\topic{A criterion using both children}
+\sub{Proposition CD}
+For a partial assignment $P$ of $h\le k$ bits let $C_b(P,y,z')$
+count the inputs in that face with output $(y,z')$. For each
+candidate take nonnegative variables $V(P)$, suppressing the
+candidate in the notation. Impose
+\[
+ \begin{aligned}
+ V(P)&\ge 2^{k-m}-C_b(P,y,z') && (h=k),\\
+ V(P)&\ge V(P_{i,0})+V(P_{i,1}) &&(h<k,\ i\text{ unassigned}).
+ \end{aligned}                                                    \tag{3}
+\]
+Here $P_{i,t}$ fixes bit $i$ to $t$. Then
+\[
+  \adv(f_b)=\min_V 2^{-n}\sum_{y,z'}V(\bits^n).                    \tag{4}
+\]
+The leaf counts are linear in the table indicators
+$u_{i,v}=\ind_{\{b(i)=v\}}$. Indeed, if $c_{P,y,i,w}$ counts
+the inputs of the face with $(F,A,G)=(y,i,w)$, then
+\[
+      C_b(P,y,z')=\sum_{i,v}c_{P,y,i,v+z'}u_{i,v}.
+\]
+Thus (3) and an upper bound on (4) characterize feasible tables
+when $u_{i,v}\in\{0,1\}$ and $\sum_v u_{i,v}=1$ for each $i$.
+
+\sub{Proof}
+Fix coins, remove repeated reads and pad to $k$ distinct positions.
+At a leaf the ideal mass minus the real mass for this candidate,
+in units of $2^{-n}$, is $2^{k-m}-C_b(P,y,z')$. Choose the positive
+part by accepting or rejecting. An internal node chooses a single
+coordinate before seeing its answer. Both children then contribute
+and can be optimized separately. Backward induction gives exactly
+the smallest potentials in (3). All candidates can choose their
+own trees. Complementing the decisions reverses the sign of the
+gap, proving (4). Randomization cannot increase the maximum.
+
+At depth $j$, the optimal continuation already appears in $V(P)$.
+Replacing a uniform bound there by the recursion above it charges
+only faces that one tree can reach together. There are at most
+$3^n$ faces per candidate. This is an exact reformulation with
+exponential size. Fractional table indicators would allow a fresh
+uniform suffix and would change the problem.
+
+\topic{A prescribed family of tables}
+\sub{Theorem CE}
+Let $0\le p\le M$ and $0\le u\le q-1$ be integers and put
+$\Delta=2^{u+2-j}$. Prescribe any family
+\[
+             b_{\rho,\sigma},\qquad \rho\in\bits^u,\quad
+                       \sigma\in\bits^p .
+\]
+There is a permutation $\Psi$ satisfying (2) with the following
+property. For each $(\rho,\sigma)$ and each $y$ starting with
+$\sigma$, every suffix $z'$ has an all-accepting row for which
+\[
+ \sum_i\ind_{\{b_{\rho,\sigma}(i)+z'\in S_i\}}=0,\qquad
+                       2^{-a}\sum_i|S_i|=\mu .                     \tag{5}
+\]
+Even the actual count of matching inputs in this row is zero.
+It suffices to prescribe the \emph{first bit} of each table entry
+on the same $2\mu$ addresses. The rest can be arbitrary.
+
+The permutation and its inverse take uniform deterministic
+polynomial time if the parameters and these prescribed bits do.
+For arbitrary families the same construction gives a permutation
+using indexed access. It changes at most a $\Delta$ fraction of
+the inputs of the permutation of CC, where
+$\Delta\le 2/L_0<\eta$. With $p=0$ the failure applies to every
+candidate. With $u\le j-\alpha n$ for constant $\alpha>0$ the
+changed fraction is exponentially small.
+
+\sub{A bit that separates the two sets}
+Start from $\Phi$ in \ccref{8}. We need one bit of $R$ equal
+to a nonzero linear form $H_*x$ supported on at most $j$ positions.
+The first half of the syndrome is saved unchanged on every branch.
+Order its coordinates to include the row for the monomial $X$
+in \href{\base/symbols.pdf\#page=5}{AV, p.~5}. At one of $q_0$
+field points its value vanishes, and at every other point exactly
+half the linear forms are one. Repetition and zero padding thus give
+\[
+       0<|\operatorname{supp} H_*|\le (1-1/q_0)n/2\le j .
+\]
+Here $q_0=O(\log^2 n)$ and $r=O(\log n)$. The ordering can
+be chosen before splitting the syndrome in CC. The rank and
+seed estimates are unchanged.
+
+\topic{Exchanging two disjoint sets}
+\sub{Input faces}
+Choose one $j$-set $J$ containing the support of $H_*$. Among
+the $2^{j-1}$ assignments there with $H_*x=0$, take distinct
+ones indexed by $(\rho,t)$ with $t\in\bits$. This fits since
+$u+1\le j-1$. Use $u+1$ nonpivot bits, fill other nonpivot bits
+with zeros and solve for the pivot. Denote the resulting faces
+by $P_{\rho,t}$. Each has $2^{k+r}$ points. Write $P_*$ for
+their union.
+
+\sub{Output sets}
+Take a fixed set $I$ of $2\mu$ addresses, say the first ones.
+Fix a different $q$-bit word $R_\rho$ for each $\rho$, with the
+distinguished syndrome bit equal to one, followed in the other
+positions by $\rho$ and zeros. For a given $(\rho,t)$ form $O_{\rho,t}$
+from all tuples $(y,w,i,R_\rho)$ with $i\in I$ and
+\[
+                  w_1=t+(b_{\rho,y_{[p]}}(i))_1 ,                  \tag{6}
+\]
+where $y_{[p]}$ denotes the first $p$ bits and subscript $1$
+selects a single bit. The sets are disjoint, including for the
+two values of $t$. Each has size
+$2^M(2\mu)2^{a-1}=2^{k+r}$. Write $O_*$ for their union.
+It is disjoint from $\Phi(P_*)$ by the syndrome bit.
+
+\sub{The new permutation}
+Use a bijection $T:P_*\to O_*$ matching the indices. Parse the
+free bits of $x$ as $y$, the index in $I$, and the last $a-1$
+bits of $w$. Equation (6) supplies the remaining bit. The inverse
+reads $\rho$ from $R_\rho$ and recovers $t$ by (6).
+Exchange $\Phi(x)$ and $T(x)$ for every $x\in P_*$. These are
+disjoint transpositions, so the resulting map $\Psi$ differs from
+$\Phi$ on exactly $2|P_*|/2^n=\Delta$ of its inputs.
+For an output tuple $v$ the exchange sends it to $\Phi(T^{-1}v)$
+if $v\in O_*$, to $T(\Phi^{-1}v)$ if $\Phi^{-1}v\in P_*$, and
+otherwise fixes it. Apply this involution after $\Phi$ for evaluation
+and before $\Phi^{-1}$ for inversion. No list scan is needed.
+
+\topic{What the observer can actually gain}
+\sub{Failure of the simultaneous test}
+Fix $\rho,\sigma$ and a candidate $(y,z')$ with $y_{[p]}=\sigma$.
+Use the face $P_{\rho,1+z'_1}$ and accept all its continuations.
+At every address in $I$ there are exactly $2^{a-1}$ different
+values of $G$ at this $y$. Their first bits after translation
+are all $1+z'_1$. Other addresses have no occurrences.
+This proves (5) with no duplicate tags. The prescribed assignment
+on $J$ has ideal probability $2^{-j}$ for this candidate.
+A tree which chooses the positions of $J$ in an arbitrary order
+still has to see all these answers to reach that face.
+
+\sub{Stability under the exchange}
+A change on a fraction $\Delta$ of inputs increases the advantage
+of $F$, or that of the full output for \emph{any fixed table}, by
+at most $\Delta$. Couple the two real experiments on the same
+uniform input, using the same observer. Any observer for the new
+function is also an allowed algorithm for the old one.
+For the second inequality in (2) let $B$ be the changed input set.
+A lost tag needs an old matching point in $B$. Fix the coins.
+For each target the reached faces partition the cube, so
+\[
+ \E_{\rm id}|\{x\in B\cap P:F_{\rm old}(x)=Y\}|
+      =2^{-M-j}|B|=\Delta\mu_* .
+\]
+Apply (3) of \ccref{7} and $\Delta<\eta$. This proves (2)
+and completes CE.
+
+\sub{Working tables which fail a row for every candidate}
+Take $p=0$ and fix any $\rho$. Start with a successful word of CC
+for the original permutation, of advantage at most $33\eta$
+by \ccref{12}. Correct the first bit of each entry on $I$ to
+the prescription for $\rho$. This changes the output on at most
+$2\mu/N=2/L_0$ of all inputs by uniformity of the address.
+After the exchange the advantage is at most
+\[
+                      33\eta+2/L_0+\Delta<\eps .
+\]
+Yet (5) holds for every candidate. A single original word works
+for all the corrections, which may give different tables.
+The original word here is still a public choice. This example
+does not require a uniform rule for finding that word.
+
+\topic{How long must a universal list be?}
+\sub{Theorem CF}
+At each sufficiently large even $n$, use the field lengths on
+page 2. A list of tables is universal if for every permutation
+satisfying (2) at least one member passes (1) on every row.
+Let $s_n$ be the minimum ceiling of the binary log of the list
+size. For $C_\eps$ large enough,
+\[
+                 n-r-e-\log L_0\ \le\ s_n\ \le\ n .                \tag{7}
+\]
+The lower bound concerns any list, even one chosen by an unlimited
+computation. The upper bound allows exponential storage.
+
+\sub{Lower bound}
+Take $p=M$ and $u=q-1$ in CE. A nonempty list of size at most
+$2^{M+q-1}$ can be padded by repetitions and indexed by
+$(\rho,\sigma)$. Each member has a failed row on the same resulting
+permutation, so this list is not universal. Now $M+q=n-e-r-\log L_0$.
+For each family indexed by $M+q-1$ bits with uniform polynomial-time
+access, the resulting permutation and inverse also run in uniform
+polynomial time. The algorithm for the family is fixed first.
+
+\sub{Upper bound}
+Fix any permutation, without requiring (2). The proof on
+\ccref{12} applies to any prescribed sets $S_i$. It bounds
+the failure probability for one row of a random walk table by
+\[
+                  2\exp(-c_0\eta^2\mu/L_0).
+\]
+There are fewer than $2^{8n}$ rows including candidates, since
+a partial assignment takes at most $3^n$ choices, a continuation
+at most $(2n)^{2^r}$ and the candidate at most $2^n$.
+Increase $C_\eps$ so that the probability of failing any row is
+below $2^{-2n}$. Take $2^n$ independent tables. The probability
+all fail for this permutation is below $2^{-2n2^n}$.
+There are at most $(2^n)!\le 2^{n2^n}$ permutations.
+A union bound proves (7).
+
+\boxnote{The order of choices is essential. For a known permutation
+one good table is enough. An algorithm using its particular structure
+need not choose from any short list fixed in advance. Even for a fixed
+permutation, CD allows the rare failures of CE. The uniform optimal
+construction for the original adaptive experiment remains open.}
+\end{document}

@@ -1,0 +1,478 @@
+\input{../layout}
+\hypersetup{pdftitle={How many parity queries does the encoder need?},
+ pdfsubject={Simultaneous kernels and adaptive parity decisions}}
+\renewcommand{\running}{Parity queries for the encoder}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/bc4d8ec6ecb7739c2d786849493e001034fe5bc8/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.18}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BI to BL}{results}
+\newcommand{\adv}{\operatorname{adv}^{(2)}_k}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\Real}{\mathrm{real}}
+\mast{Pseudorandomness and complexity}{How many parity queries\\does the encoder need?}
+\noindent\textbf{Abstract.} Many different linear maps can have
+large kernels on the same half of the input. We use this to bound
+the number of branches of a nonlinear encoder and the expected
+depth of an adaptive parity computation. For independent random
+matrices we locate a threshold for simultaneous kernels and obtain
+the leading term of the first batch size.
+\ruleend
+
+\sub{Two separate query models}
+An encoder maps $2k$ uniform bits $X$ to $m$ bits. It may query
+parities of the input. An observer gets either $f(X)$ or an
+independent uniform candidate and then reads at most $k$
+individual input bits. Write $a=\adv(f)$ for the maximum absolute
+acceptance gap with two batches of bit reads. Our lower bounds
+use this restricted observer. The upper bounds allow unrestricted
+adaptive bit reads. Computation by the observer is unlimited.
+
+Put $D=\log k$, $g=\lceil\log D\rceil$ and $\ell=k-m=g+O(1)$
+with binary logs. Let $0<\eps<1$ be fixed.
+
+\boxnote{\textbf{BI.} Suppose an encoder uses at most $k+h$
+parities and can follow one of $M$ lists of parities, with
+arbitrary computation on the replies. For $0\le h=o(k)$ and
+$a\le\eps$, it needs
+\[
+             M=\Omega\left(\log^2\frac{k}{h+1}\right).
+\]
+The bound applies even to different lists for verifying each
+candidate. Pages 2--4 specify the branch condition.
+
+\smallskip
+\textbf{BJ.} For a balanced encoder with $a\le\eps$, even fully
+adaptive parity queries take on average at least
+$m+2(1-\eps)g-O(1)$ queries and in the worst case at least
+$m+2g-O_\eps(1)$.}
+
+\sub{One batch followed by another}
+\textbf{BK and BL.} Fix $b$ first parities and store a table
+of $m$ further parities for each possible reply. With independent
+uniform tables, $b\le D-g-\omega(1)$ forces $a\to1$ with high
+probability for \emph{every} postprocessing. With a suitable
+first batch, $b=D+O_\eps(1)$ suffices with high probability at
+$\ell=g+C_\eps$. The lower bound for random tables allows for
+exceptional deterministic choices.
+
+\topic{Overlapping affine spaces}
+\sub{Counting the rank of the union}
+Let $S$ be a union of affine spaces of dimension at least $s$
+over $\bits$. Directions may differ between the pieces and each
+point may lie in many pieces. Write $r(S)$ for the dimension
+of the span of $(1,x)$ for $x\in S$. Then
+\[
+                         r(S)\le(s+1)2^{-s}|S|.                    \tag{1}
+\]
+Split larger pieces into $s$-flats and add them one at a time.
+If adding a flat raises the rank by $j$, the old span intersects
+its augmented span in dimension $s+1-j$. For $1\le j\le s$
+at most $2^{s-j}$ points of the flat can already belong to the
+union, by taking the slice with first coordinate one.
+At least a fraction
+$1-2^{-j}\ge j/(j+1)\ge j/(s+1)$ is new. For $j=s+1$ all
+points are new. This proves (1), with equality for one flat.
+
+\sub{The two batches}
+For each $y$ choose a set $C_y$ of inputs and a split into halves
+$A,B$. Suppose each $C_y$ is a union of affine spaces of dimension
+at least $s$ whose directions are supported on $A$. Put
+\[
+ \beta=\Pr[X\in C_{f(X)}],\qquad L=2^{-2k}\sum_y |C_y|.
+\]
+For $2\le t\le k$ put $J=\log(k/(t-1))$. We have
+\[
+              a\ge\beta-2^{1-t}
+                     -\frac{L(s+1)2^{\ell+t-s}}{J}.              \tag{2}
+\]
+Read $k-t$ bits of $B$. The set $S$ of compatible points of
+$C_y$ retains whole flats. Under the ideal law its mean size
+is $L2^{\ell+t}$. If $r(S)\ge J$ accept immediately, paying
+at most the last term of (2) by (1) and Markov's inequality.
+
+Otherwise the $k$ columns on $A$ in a basis matrix of the
+augmented span have fewer than $k/(t-1)$ patterns. Some $t$
+columns coincide. Read the corresponding positions and accept
+if all answers agree. All covered real points pass. The fresh
+ideal bits agree with probability $2^{1-t}$. This proves (2).
+
+\boxnote{Reading all of $B$ and accepting if a point is compatible
+also gives $a\ge\beta-L2^{\ell-s}$ in one batch. A nonempty
+compatible set then has size at least $2^s$. The two-batch test
+saves almost a factor $\log k$ for bounded $s$.}
+
+\sub{Why allow different directions?}
+For example, the union of two distinct lines through zero in
+$\bits^2$ has three points. It has no nonzero period, since a
+union of cosets of a nonzero space has even size. Yet the rank
+in (1) is three and attains equality at $s=1$.
+
+Formula (2) uses the rank of the union once. In
+\href{\base/periods.pdf\#page=2}{BE} there is just one space
+of directions for each candidate.
+
+\topic{One half works for many matrices}
+\sub{Simultaneous kernels}
+Let $W_1,\ldots,W_M\le\bits^{2k}$ have codimension at most
+$k+h$ with $h\ge0$. Write $D_h=\log(k/(h+1))$ and suppose
+$D_h\to\infty$. For all sufficiently large $k$, any choice of
+nonnegative integers $s_i$ satisfying
+\[
+                        \sum_i s_i\le D_h^2/256                    \tag{3}
+\]
+admits a single $k$-set $A$ with $\dim(W_i\cap V_A)\ge s_i$
+for every $i$. Here $V_A$ is the space supported on $A$.
+
+The proof uses the short dependencies of
+\href{\base/main.pdf\#page=9}{Proposition C} in a different
+order. We choose all the positions before seeing any replies.
+A dependency created for one matrix survives every subsequent
+enlargement of the set.
+
+\sub{Adding a dependency}
+Choose an arbitrary initial set of size $k-u_0$, with
+$u_0=\lfloor k2^{-D_h/3}\rfloor$. At a current set $A'$ write
+$u=k-|A'|$. Maintain $u\ge k2^{-2D_h/3}$. Pick any unsatisfied
+$i$ and put $r_i=\dim(W_i\cap V_{A'})<s_i$.
+Take a matrix of kernel $W_i$. Its columns on $A'$ have rank
+$|A'|-r_i$. Modulo their span, the $k+u$ remaining columns
+have rank at most
+\[
+                       u+h+r_i\le 2u .
+\]
+Indeed $h/u\le2^{-D_h/3}$ and $D_h^2=o(k^{1/3})$ while
+$u\ge k^{1/3}$.
+
+Put $p=\lceil 8u/D_h\rceil$. For large $D_h$, $p\le u$, so
+\[
+ \log\binom{k+u}{p}\ge p\log(k/u)\ge pD_h/3>2u .
+\]
+Two different $p$-sets have the same sum in the quotient.
+Add their nonempty symmetric difference to $A'$. Its sum lifts
+to a combination of the old columns. The resulting kernel
+vector uses at least one new position and raises $r_i$ by at
+least one.
+
+\sub{The budget}
+Each addition costs at most $2p\le18u/D_h$ positions. Since
+$-\log(1-18/D_h)\le54/D_h$ eventually, at every step
+\[
+                 u\ge u_0 2^{-54D_h/256}\ge k2^{-2D_h/3}.
+\]
+This proves the maintained bound by induction. At most
+$\sum_i s_i$ additions suffice. Fill the unused positions
+arbitrarily to reach size $k$. The argument is existential and
+makes no efficiency assumption about finding the collisions.
+
+\topic{Arbitrary functions on each list}
+\sub{Theorem BI}
+For each candidate $y$ suppose $C_y$ is the union of at most
+$M$ sets, each determined by at most $k+h$ nonadaptive parities
+followed by any Boolean function. All lists and functions may
+depend on $y$. For $h\ge0$, $D_h\to\infty$ and
+$Ms\le D_h^2/256$, inequality (2) holds.
+
+Indeed, membership in each piece is constant on cosets of the
+kernel of its list. Page 3 gives one $A$ for all of that
+candidate's lists. Intersect each kernel with $V_A$ and partition
+the piece into cosets of an $s$-space in the intersection. This
+is the hypothesis of (2). The bound on $L$ uses the actual union,
+regardless of multiplicity.
+
+At $\ell\le g+C$ with $C$ fixed, if $L=O(1)$ and $M=o(D_h^2)$
+we have $a\ge\beta-o(1)$. Choose $s\to\infty$ slowly subject
+to (3) and take $t=\lfloor s/2\rfloor$. Then $J\ge D/2$ and
+$2^\ell\le2^{C+1}D$. For exact fibres $\beta=L=1$. Fixing
+large constant $t$ and then $s$ in (2) gives the stated
+$\Omega_{\eps,C}(D_h^2)$ bound on $M$.
+
+\sub{What counts as a branch?}
+For a parity computation, group all terminal paths whose
+queried rows lie in the same one of $M$ prescribed row spaces,
+each of dimension at most $k+h$. Assign each path to just one
+such space. A path is determined by the answers in its assigned
+space, since every condition along the path is. For each output,
+the union of the assigned paths in one group is thus determined
+by a single list. This includes a first batch of $b$ parities
+and a second batch chosen from its answers, with $M\le2^b$.
+For $h\le k^{1-\delta}$ and fixed $\delta>0$ this forces
+$b\ge2g-O_{\eps,C,\delta}(1)$.
+
+For an approximation $F$ of this form take $C_y=F^{-1}(y)$.
+Then $\beta=\Pr[F(X)=f(X)]$ and $L=1$. Randomized approximations
+obey the same bound by fixing their coins.
+
+\sub{Choosing a branch without revealing it}
+Suppose $f(x)$ always equals one of $F_1(x),\ldots,F_M(x)$.
+Here the choice may use all input bits and need not be
+recoverable from the parity replies. If each $F_i$ uses one
+fixed list, the covering sets can still be defined by
+$C_y=\bigcup_i F_i^{-1}(y)$. Overlaps only reduce the total
+size in the ideal calculation.
+
+\boxnote{Even an arbitrary hidden choice among $M$ functions
+of $k+h$ parities gives $a\to1$ if
+$M\log(M+1)=o(D_h^2)$. Take the union of all their fibres, so
+$\beta=1$ and $L\le M$. One can choose $s$ with
+$s/\log(M+1)\to\infty$ and $Ms\le D_h^2/256$, and again take
+$t=\lfloor s/2\rfloor$.}
+
+\topic{Fully adaptive parity decisions}
+\sub{Theorem BJ}
+A parity decision tree computing $f$ may change the next query
+and stop at any time using all earlier replies. Let $T$ be the
+number of queries on uniform input and let $\tau$ be the total
+variation distance of $f(X)$ from uniform. For $\ell=g+O(1)$,
+\[
+                 \E T\ge (1-\tau)m+2(1-a)g-O(1).                  \tag{4}
+\]
+The worst-case depth at $a\le\eps<1$ is at least
+$m+2g-O_\eps(1)$, with dependence on the loss constant understood.
+These bounds allow arbitrary adaptive computation between queries.
+
+\sub{The lower tail}
+For $1\le j\le2g$ let $d=m+2g-j$. We claim
+\[
+           \Pr[T\le d]\le a+O\big((j+1)2^{-j/2}\big).              \tag{5}
+\]
+There are at most $2^d$ terminal paths of length at most $d$,
+by prefix freeness. Set $h=\max(0,d-k)$, $s=j+4$ and
+$M=\lfloor D_h^2/(256s)\rfloor$. Here $D_h\ge D/2$ eventually
+and $M=\Omega(D^2/(j+1))$ uniformly in $j$.
+
+Call a candidate heavy if more than $M$ of those paths end with
+that output. Its class has ideal mass at most
+\[
+                      2^{d-m}/M=O((j+1)2^{-j}).
+\]
+Accept heavy candidates immediately. Else use as $C_y$ the
+union of the short paths ending with $y$. Each path is specified
+by at most $k+h$ parities. The light sets have $L\le1$ in total.
+Apply (2) to them with $t=\lfloor s/2\rfloor$. This accepts
+every short real path and costs $O((j+1)2^{-j/2})$ on the
+ideal side, including the heavy candidates. This proves (5)
+and gives the worst-case bound by choosing a large fixed $j$.
+
+\sub{Averaging}
+For $0\le d<m$, the set of outputs reached in at most $d$
+queries has uniform mass at most $2^{d-m}$, hence
+$\Pr[T\le d]\le\tau+2^{d-m}$. Sum $\Pr[T>d]$ from $d=0$ to
+$m+2g-1$. The first $m$ terms contribute at least
+$(1-\tau)m-1$. The rest contribute at least $2(1-a)g-O(1)$
+by (5), since the errors are summable.
+
+For balanced $f$ we have $\tau=0$. In particular, when
+$a<1/2$ is bounded away from $1/2$, the expected depth exceeds
+$k$ by a growing amount. Equation (5) also bounds the probability
+of a \emph{correct} short computation in a tree allowed to err,
+since the test only needs to cover those paths on correct inputs.
+
+\topic{Independent random tables}
+\sub{Theorem BK}
+Fix any full row rank $b$-by-$2k$ binary matrix $G$ with
+$b=o(k)$. Put $v=k-b$. Independently sample $M$ uniform
+$(v+h)$-by-$2k$ matrices $R_i$, with $h\ge0$. Use
+\[
+             W_i=\ker G\cap\ker R_i,\qquad
+             U_A=V_A\cap\ker G.
+\]
+Call a $k$-set eligible if $G$ has rank $b$ there. Let $p_s$ be
+the probability that a uniform $(v+h)$-by-$v$ binary matrix
+has nullity at least $s$. Thus for every eligible $A$, where
+$\dim U_A=v$, the probability that $\dim(W_i\cap V_A)\ge s$
+for all $i$ is $p_s^M$.
+
+Fix $0<\gamma<1$. Suppose $s\ge1$ and $s(h+s)=o(k)$. As
+$k\to\infty$ the probability of some eligible $A$ satisfying
+all these conditions tends to
+\[
+ \begin{cases}
+  1 &\text{if } M\log(1/p_s)\le(2-\gamma)k,\\
+  0 &\text{if } M\log(1/p_s)\ge(2+\gamma)k.
+ \end{cases}                                                       \tag{6}
+\]
+The second statement follows by counting fewer than $2^{2k}$
+sets. It only excludes this simultaneous property on eligible
+sets. It gives no security guarantee.
+
+\sub{The price of one restriction}
+Writing $c_*=\prod_{j\ge1}(1-2^{-j})>0$, we have
+\[
+        c_*2^{-s(h+s)}\le p_s\le c_*^{-1}2^{-s(h+s)}.              \tag{7}
+\]
+For the lower bound require the first $v-s$ columns to be
+independent and the rest in their span. For the upper bound
+there are at most $c_*^{-1}2^{s(v-s)}$ subspaces of dimension
+$s$ in $\bits^v$, by counting ordered independent lists and
+dividing by the number of ordered bases of one space.
+Each is killed with probability $2^{-s(v+h)}$. Full rank also
+has probability at least $c_*$. In the first case of (6)
+we therefore have $M=O(k)$ and $p_s=2^{-o(k)}$.
+
+\sub{Packing eligible sets}
+Fix $b$ pivot positions of $G$. The $k$-sets containing them
+number $2^{2k-o(k)}$, since each required position costs a
+bounded factor when $b=o(k)$. Choose greedily a family
+$\mathcal A$ with $|A\setminus A'|\ge\delta k$ for distinct
+members. Each choice removes at most
+$\sum_{j\le\delta k}\binom{k}{j}^2\le
+(k+1)(\mathrm e/\delta)^{2\delta k}$ sets. For sufficiently
+small fixed $\delta>0$ this leaves a packing of size at least
+$2^{(2-\gamma/2)k}$.
+
+\topic{A second moment on the packing}
+\sub{Shared and private columns}
+For $A\ne A'$ in the packing, $U_A\cap U_{A'}$ has dimension
+$w\le(1-\delta)k$. Start with a basis of this intersection and
+extend separately to bases of $U_A,U_{A'}$. The combined list,
+counting the shared basis once, is independent. For one $R_i$,
+all images in the list are therefore independent uniform words.
+
+The chance $\theta$ that the first $w$ images are dependent
+is at most $2^{w-v-h}\le2^{-\delta k/2}$ eventually. Given
+independent shared images, the two private extensions are
+independent, and their probabilities of nullity at least $s$
+are the same constant $p'$ for all such shared images, by
+invariance under invertible changes of output coordinates.
+Since $(1-\theta)p'\le p_s$, the joint probability is at most
+\[
+            \theta+\frac{p_s^2}{1-\theta}
+             \le p_s^2\big(1+2^{-\Omega_\delta(k)}\big).
+\]
+Here (7) permits the relative error even for growing $s,h$.
+Raising to the power $M=O(k)$ gives at most $(1+o(1))p_s^{2M}$
+uniformly. The number of successful sets in $\mathcal A$ has
+mean at least $2^{\gamma k/2}$ in the first case of (6). Its
+variance divided by the squared mean is at most the reciprocal
+mean plus $o(1)$. This proves (6).
+
+\sub{The two-batch consequence}
+If $M(h+1)=o(k)$ we can take $s\to\infty$ slowly with
+$Ms(h+s)=o(k)$. By (6) the same half then works for all $M$
+tables with high probability. Conditional on such a draw,
+(2) gives $a\to1$ at $\ell=g+O(1)$ for every function whose
+fibres are unions of pieces determined by $(G,R_i)$, as in BI.
+The same $A$ works for all candidates and all postprocessings.
+
+In particular take $M=2^b$ and query $Gx$ first. Its value
+selects a table of $m$ further parities. Put $h=\max(0,b-\ell)$,
+padding each table with unused independent rows if necessary.
+For $b\le D-g-\omega(1)$ we have $M(h+1)=o(k)$. This proves
+the random lower bound on page 1. Extra rows only shrink the
+kernel. If the first rows are dependent, extend a basis of them
+to $b$ independent rows before applying the argument. Each old
+first reply can be recovered from these new answers.
+
+\boxnote{At $b=0$ in (6) one may still take many independent
+tables. Even an arbitrary selector among $M$ independent lists
+of $k$ parities fails with high probability if
+$M\log^2(M+1)=o(k)$. Choose $s/\log(M+1)\to\infty$ slowly with
+$Ms^2=o(k)$ and use the hidden-choice argument on page 4.}
+
+\topic{A linear first batch suffices}
+\sub{Theorem BL}
+Fix $0<\eta<\eps/8$ dyadic. Let $M=2^b$ be the least power
+of two at least $32k/\eta$, and take $\ell=g+C$ for a large
+constant $C=C(\eta)$. Choose $G$ of full row rank $b$ with
+rank at least $b-2$ on every $k$-set. A uniform $G$ works
+with high probability, since dependence costs at most $2^{b-2k}$
+and three independent row combinations vanishing on some
+$k$-set cost at most $2^{3b+2k-3k}$.
+
+For $i=Gx$ output $R_i x+c_i$ with independent uniform
+$m$-by-$2k$ matrices and uniform offsets. This uses $b$ queries
+then $m$ queries. With high probability every stacked matrix
+has full row rank, by the bound $M2^{m+b-2k}$ on failure.
+Then the output is uniform even given the first replies.
+
+\sub{Tests near the leaves}
+Put $r=\lfloor\log(k/D)\rfloor$, $\mu=2^{\ell+r}$ and
+$K=\mu/M$. Fix a candidate $y$, a face after $k-r$ distinct
+reads and a labelled continuation of depth $r$ using fresh
+positions. Let $T$ be the inputs in accepting leaves and let
+$\alpha$ be their fraction of the prefix face.
+There are fewer than
+$2^m3^{2k}(2k)^{2^r}2^{2^r}<2^{7k}$ such tests for large $k$.
+
+For $T_i=\{x\in T:Gx=i\}$ let $Z_i$ count points of $T_i$
+giving $y$. Then
+\[
+  \lambda_i=\E Z_i=2^{-m}|T_i|\le4K,\quad
+  \sum_i\lambda_i=\alpha\mu,\quad
+  \operatorname{Var} Z_i\le\lambda_i .                             \tag{8}
+\]
+Indeed each $k$-face gives each first reply probability at most
+$4/M$. For distinct inputs the two random affine evaluations are
+independent. The expectations need not be equal.
+
+Call a table bad if $Z_i<\lambda_i-\eta K$. Its probability
+is at most $4/(\eta^2 K)\le\eta/32$ by Chebyshev, since
+$\mu\ge2^{C-1}k$ and $M<64k/\eta$. For $u=\lceil\eta M\rceil$
+the probability of at least $u$ bad tables is bounded by
+\[
+                  \binom Mu(\eta/32)^u
+                   \le(\mathrm e/32)^u\le2^{-32k}.
+\]
+Thus with high probability every test has fewer than $\eta M$
+bad tables. The lost mean on those tables is at most $4\eta\mu$.
+On the others the total deficit is at most $\eta\mu$.
+
+The random offsets are part of the postprocessing. Since the
+joint draw succeeds with high probability, with high probability
+over the matrices there is also a successful choice of offsets.
+
+\topic{Returning to the full observer}
+\sub{From counts to conditional acceptance}
+For every test the count of accepted inputs giving $y$ is at
+least $(\alpha-5\eta)\mu$. Fix any full observer and candidate,
+padding to $k$ distinct reads per path. Multiply each prefix
+count by $2^{m-2k}$ to get its contribution to real acceptance
+conditional on $y$, using balance. Since
+$2^{m-2k}\mu=2^{-(k-r)}$, summing over all prefixes bounds
+conditional acceptance below by ideal acceptance minus $5\eta$.
+Complementing labels gives the opposite inequality. This proves
+BL for the independent tables, also after fixing the observer's
+coins. The guarantee holds separately for each candidate.
+
+\sub{A version with linear public storage}
+The two-batch computation can be retained using $O_\eps(k)$
+public bits. Choose $G$ by the three-coefficient linearized
+polynomial of \href{\base/periods.pdf\#page=4}{BF, page 4},
+on the identity quotient with $b$ rows. The same rank argument
+applies. Complete its rows to invertible coordinates $(Hx,Lx)$
+of lengths $2k-m,m$, with $G$ first in $H$. For $i=Gx$ use
+\[
+               f(x)=Lx+\pi_m(a_i Hx+c_i).
+\]
+Here the pair is in a binary field of degree the next power of
+two at least $2k-m$, inputs are padded and $\pi_m$ truncates.
+Once the first reply is known the output is affine in $x$.
+Balance is automatic by independence of $Lx$ and $Hx$.
+
+For a uniform pair, different $Hx$ values give pairwise
+independent evaluations. At one fixed $Hx$ there is at most
+one hit, since $y$ determines $Lx$ once the pair is known.
+Summing the variances over $Hx$ proves (8) again.
+Generate the pairs by the constant-degree lazy walk of
+\href{\base/periods.pdf\#page=7}{BF, page 7}, started uniformly
+and spaced to norm at most $\eta/32$ off constants. The
+probability of bad visits at $u$ specified times is at most
+$(\eta/16)^u$ by the projection estimate there. Hence the
+same union bound with $(\mathrm e/16)^u$ suffices. Evaluation
+takes polynomial time given the public word.
+
+\boxnote{BI rules out too few lists for every choice of rows.
+BK gives a larger obstruction for independent tables. BL reaches
+the leading term $\log k$ for that random model and separately
+gives a short public description. Choosing successful parameters
+in uniform polynomial time at the target loss remains open.}
+\end{document}

@@ -1,0 +1,583 @@
+\input{../layout}
+\hypersetup{pdftitle={Optimal candidate-first exposure in a fixed number of rounds},
+ pdfsubject={A batch of reads, binary codes under restrictions and affine conditioning}}
+\renewcommand{\running}{Candidate-first exposure in a fixed number of rounds}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\base}{\Repo/blob/008ee97b820757c3cc9b8987a44eef8f90371244/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\expurl}{\Repo/blob/58c432c4bcb7c9b573e5816178aabd0b9475e027/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\ej}{https://arxiv.org/pdf/0809.4095\#page=34}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.04}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem N and the last batch}{results}
+\mast{Pseudorandomness and complexity}{Optimal candidate-first exposure\\in a fixed number of rounds}
+\noindent\textbf{Abstract.} An observer sees a candidate output, submits a list of positions,
+sees their values, and can repeat. For any fixed number of rounds at least two we give
+a polynomial-time construction with optimal output length up to a constant. A large
+final batch allows constant loss even with arbitrary earlier feedback. A binary code
+keeps randomness available after the earlier reads and preserves checks through
+the partitions used by the rank construction.
+\ruleend
+
+\sub{The experiment}
+Let $X$ be uniform on $\bits^n$ and $d=n-k$. An observer knows $f$ and receives either
+$f(X)$ or an independent uniform $m$-bit word. It reads $d$ distinct positions, with
+unlimited computation. Advantage is the absolute gap in acceptance probabilities.
+In each round it announces the whole batch before seeing any answer in that batch.
+Both the length and the positions can depend on the candidate, coins and all earlier
+answers. Logs are binary.
+
+\boxnote{\textbf{Theorem N.} Fix $0<\eps<1$ and an integer $q\ge2$. As $k,d\to\infty$,
+the maximum output length at advantage at most $\eps$ against all observers using
+at most $q$ rounds is
+\[
+                 k-\log\log k+O_{\eps,q}(1).
+\]
+Uniform deterministic polynomial time suffices for the construction, with no setup.
+It can depend on $n,k,\eps,q$ and is independent of the schedule.}
+
+\sub{A different guarantee for a large final batch}
+Fix $\delta,\tau>0$ with $k,d\ge\delta n$. If the last batch has at least $\tau n$
+positions on every path, one can attain $m=k-O_{\eps,\delta,\tau}(1)$, even
+with fully adaptive reads before that batch. This is optimal up to a constant.
+At the midpoint one may read $\lfloor 3d/4\rfloor$ fixed positions,
+then use their values to choose $2^{\lfloor 3d/4\rfloor}$ different final sets
+since $\binom{k+\lceil d/4\rceil}{\lceil d/4\rceil}$ exceeds this for large $n$
+by Stirling's formula.
+
+Page 12 gives the full tradeoff when the last set can still change after
+an arbitrary adaptive prefix. The proofs concern the usual advantage averaged over candidates. The constants
+are large and the estimates asymptotic. The unrestricted midpoint, with feedback
+after every read, remains open here.
+
+\topic{A place to condition on the past}
+For Theorem N use \href{\base/slots.pdf}{Theorem M} at the small-$k$ end and
+\href{\base/walk.pdf}{Theorem D} at the small-$d$ end. Thus fix a sufficiently small
+dyadic $\delta>0$ and take $k,d\ge\delta n$. Set
+$\eta=2^{-\lceil\log(64/\eps)\rceil}$. The one-batch-at-the-end result uses the
+same proof in its stated range. We may decrease $\delta,\tau$ and take
+$0<\tau\le\delta$ dyadic.
+
+\sub{One scale}
+For a fixed $\tau$ choose a sufficiently large integer $z$ and put
+\[
+ w=2^z,\qquad P=w^{16},\qquad U=\lfloor n/w^{64}\rfloor,\qquad
+ \rho=w^{-80}.
+\]
+After a prefix with queried set $S$, suppose the observer has at least $\tau n$
+reads left. It now announces a batch leaving at most $\rho n$ further reads.
+Call this a usable batch. Earlier and later queries may be fully adaptive.
+For any fixed candidate and coins the prefix transcript fixes the answers on $S$, and
+all other positions are uniform under the ideal law. This remains true at
+the first usable batch, since its announcement precedes its answers.
+
+\sub{The main count}
+The input selects one of a constant number $A$ of labels from a syndrome.
+Each label specifies a scale and a choice of code. The function itself does
+not output the label. For a fixed scale we show that at any such prefix, all
+but an $\eta$ fraction of its code choices give the required lower bound on
+acceptance from inputs carrying that label, up to $O(\eta)$ in units of $1/A$.
+We count using an ideal origin conditioned only on the prefix. There is no
+conditioning cost for the number of earlier paths.
+
+\sub{Where the randomness comes from}
+There are two sets of positions. $S$ is already fixed. A larger set $J$ includes
+most or all of the announced batch. Our code must leave many independent
+coordinates after fixing $S$. At the same time its checks have to distinguish
+all differences supported outside $J$, even after dividing the input into $P$
+blocks. Pages 3--6 give these properties. Pages 7--9 adapt the short lists of
+Theorem M. Page 10 gives a shorter finish when no reads follow the batch.
+Page 11 chooses several scales to cover changing schedules.
+
+\boxnote{A visible label could affect the choice of $S$ and $J$. Instead the proof
+fixes the tree for a given candidate, then adds lower bounds on disjoint parts of
+the real input cube.}
+
+\topic{A graph whose incident labels have small span}
+We need a high-rate binary code that still has distance after a prescribed family
+of restrictions. The graph below gives many edges at each vertex. Their binary
+labels lie in a space of dimension only $O(w)$. This will make it inexpensive to
+impose checks for all restrictions at once.
+
+\sub{The walk}
+Over the polynomial ring $\bits[t]$ take the twelve elementary matrices
+$e_{ij}(a)=I+aE_{ij}$ for $1\le i\ne j\le3$ and $a\in\{1,t\}$.
+Use the lazy walk with twelve additional identity labels. Evaluate $t$ at a
+generator of the field extension $\F_{2^m}/\bits$ of degree $m$ (here $m$
+temporarily denotes the field degree). Act on its nonzero triples, numbering
+$V=2^{3m}-1$. These permutations have a uniform spectral gap.
+
+Indeed, \href{\ej}{Ershov and Jaikin-Zapirain, Theorem 1.1 and (6.2)}, give
+Kazhdan constant at least $2^{-10}$ (their $n=3,d=1$) for these generators of
+$\operatorname{EL}_3(\bits[t])$. The evaluated group acts transitively. Elementary
+commutators give products of coefficients, addition gives sums, and elementary
+row operations over the field suffice. On functions of mean zero there are
+therefore no invariant vectors. For each unit vector some generator moves it
+by at least $2^{-10}$. By the identity
+$\langle f,(I-M)f\rangle=\sum_a\|f-af\|^2/48$ for the lazy average $M$,
+and positivity from laziness, the nonconstant norm is at most $1-2^{-26}$.
+
+\sub{The bipartite graph}
+Take left and right copies of the triples. Each length-$w$ word of moves at a
+left vertex gives an edge to its endpoint on the right. Keep all multiplicities.
+The degree is $D_*=24^w$ on both sides and the nonconstant norm is at most
+$\lambda_*=(1-2^{-26})^w$. For left and right vertex fractions $x,y$ the edge
+fraction between them is at most $xy+\lambda_*\sqrt{xy}$ by subtracting means.
+
+Label an edge by the binary source coordinates and the move word in five-bit
+symbols. At a left vertex these labels span dimension at most $1+5w$.
+At a right vertex the sources are inverse products applied to the same endpoint.
+Every entry of an inverse product is a polynomial in $t$ of degree at most $w$,
+since the generators are involutions. The possible source vectors thus lie in a
+binary space of dimension at most $9(w+1)$, by multiplying endpoint coordinates
+by $1,t,\ldots,t^w$ in each output coordinate. The extra $5w$ word bits
+distinguish even parallel edges.
+
+\topic{Checks that survive block restrictions}
+For any sufficiently large length $E$, use the largest $m$ with $VD_*\le E$
+in the previous graph. Take $\lceil E/(VD_*)\rceil\le10$ copies and use a
+constant-size copy label as well. Shorten to $E$ edges at the end by requiring
+zeros on the excess edges and deleting them. For large $n$ here $E=\Theta(n/w)$.
+Each edge label is distinct and has $O(\log n)$ bits for fixed $w$.
+In this section a restriction means multiplying by a binary mask, keeping the
+original length with zeros outside the chosen block.
+
+\sub{Four-wise independent block labels}
+Embed the binary edge labels by zero padding into a binary extension field of
+sufficient degree $O(\log n)$. Evaluate a uniform cubic (degree at most three)
+and use the first $\log P$ bits as the block. Four-wise independence follows
+by interpolation. Each bit is a binary polynomial of degree at most two in the
+edge label since squaring is linear. For each block its indicator is consequently
+a binary polynomial of degree at most $2\log P=32z$.
+
+\sub{Two nested binary codes}
+Write $a_*=2^{-z^3}$. Choose a local binary parity matrix of length $D_*$
+with at most $\lceil D_*2^{-\lfloor z^3/2\rfloor}\rceil$ rows whose kernel has
+distance at least $a_*D_*$. Independent uniform rows work with positive
+probability by the union bound on words of weight below $a_*D_*$, since binary
+entropy $H_2(a_*)=O(z^3 2^{-z^3})$. Use a fixed exhaustive search of constant
+size. At every vertex apply this matrix in move-word order on incident edges.
+Write $\mathcal B$ for the resulting code.
+
+For $\mathcal A$ impose each local row also after multiplying it entrywise by
+every monomial of degree at most $32z$ in the coordinates of the incident labels
+in a basis of their span. Include the constant. At a vertex this costs a factor
+at most
+\[
+  \sum_{j=0}^{32z}\binom{20w+20}{j}
+       \le \left(\frac{64w}{32z}\right)^{32z}=2^{O(z^2)}
+\]
+by the binomial sum bound for large $z$. After both sides and shortening,
+$\operatorname{codim}\mathcal A\le E w^{-120}$ for sufficiently large $z$.
+By construction, zeroing all but one block of any word of $\mathcal A$ gives
+a word of $\mathcal B$ for every allowed partition.
+
+\sub{Distance}
+For a nonzero component of a word in $\mathcal B$, let $x,y$ be the fractions
+of incident vertices on each side of its support and $e$ the fraction of edges
+in its support. Then $a_*\max(x,y)\le e\le xy+\lambda_*\sqrt{xy}$. Hence
+$\min(x,y)\ge a_*-\lambda_*\ge a_*/2$ for large $z$. Even after shortening,
+the distance is at least $a_*^2 E/20$. All matrices are computable in polynomial
+time for fixed $z$ by the local description and linear algebra.
+
+\boxnote{The order of parameters is useful here. The cost of the monomials is
+$2^{O(z^2)}$, the local check fraction is about $2^{-z^3/2}$ and the spectral
+error is at most $\exp(-2^{-26}2^z)$. Thus one can first fix $z$ large
+enough for both the rate and distance estimates, then let $n$ grow.}
+
+\topic{A constant list of arrangements}
+Set $E=\lfloor\sqrt{n/w}\rfloor^2$. Lay out $w$ rows of $E$ positions each,
+leaving $o(n)$ extra coordinates. Each column will be a chunk, indexed by one
+edge of page 4. We first permute the positions independently within each row.
+Take
+\[
+           b_*=\lfloor(d/n-\tau/2)w\rfloor,\qquad
+           v_*=\lfloor\tau w/8\rfloor.
+\]
+Use one common binary $w$ by $b_*$ matrix $G$ of full column rank. An
+arrangement consists of the row permutations and $G$.
+
+\sub{The two tests}
+For any fixed $S\subseteq J\subseteq[n]$ with $|S|\le d-\tau n$ and
+$|J|\ge d-U$, require both of the following outside at most $E w^{-120}$
+chunks for the first test and $Ea_*^2/40$ for the second.
+\begin{enumerate}
+\item On the rows of a chunk belonging to $S$, the last $b_*-v_*$ columns
+of $G$ have full row rank.
+\item On the rows belonging to $J$, all $b_*$ columns have full column rank.
+\end{enumerate}
+A uniform index of a constant power-of-two list passes these requirements
+with probability at least $1-\eta$. This is a separate assertion for each
+pair $S,J$.
+
+\sub{Proof of the list guarantee}
+In each row take the permutation given by a length-$w^2$ word of independent
+lazy Margulis moves on the square of size $E$, as on
+\href{\base/walk.pdf\#page=3}{p.~3 of the walk note}. Each move uses four
+bits, including eight identity labels. For a fixed position set, write $p_i$
+for its density in row $i$ and $p_{ij}$ for the probability of membership at
+column $j$ after permutation. The mean over $j$ of $(p_{ij}-p_i)^2$ is at
+most $(31/32)^{2w^2}$. By averaging and Jensen, outside an
+$O_\tau((31/32)^{2w^2})$ fraction of columns, the average of $p_{ij}$ over
+rows differs from the overall density by at most $\tau/16$ for large $n$.
+This includes the effect of the unused positions.
+
+For each such column the $w$ membership bits are independent. Hoeffding's
+inequality, for $S$ and $J$ separately, places the counts respectively below
+$b_*-v_*-\tau w/8$ and above $b_*+\tau w/8$ except with probability
+$\exp(-\Omega_\tau(w))$. Use an independent uniform matrix, replacing
+deficient matrices by a fixed injection. Each local rank failure and the
+replacement event have probability $O(2^{-\tau w/8})$ under the count bounds
+by a union over nonzero linear combinations. For instance the expected
+counts in one typical column are at most $(d/n-15\tau/16)w$ for $S$ and
+at least $(d/n-w^{-64}-\tau/16)w$ for $J$. Both have linear slack.
+The expected exceptional fractions
+are thus $\exp(-\Omega_\tau(w))$. Markov gives both requirements since
+$w=2^z$ and $a_*=2^{-z^3}$. Repeated arrangements in the list are allowed.
+
+\topic{Which linear information to retain}
+\sub{The global tag}
+For each arrangement take the following binary code $\mathcal C$. A chunk $e$
+has word $G u_e$, with $u_e\in\bits^{b_*}$. Each of the $b_*$ component
+strings across chunks belongs to $\mathcal A$. All extra positions are zero.
+For a syndrome matrix $H$ with $h_0=O(\log n)$ rows to be fixed on page 7,
+let $Z$ be a row basis of the checks of $\mathcal C$ together with $H$.
+Define $Y$ by taking the first $v_*$ coordinates of a fixed left inverse of $G$
+in every chunk, in edge order. Both $Z$ and $Y$ depend on the arrangement.
+
+\sub{Checks in a block}
+Partition the chunks as on page 4. Give each extra position a new distinct label
+for the same cubic. All chunk and extra labels together give four-wise
+independent block assignments. In each block take the checks of the code with the same inner
+matrix and zero extra positions, requiring each component string, extended by
+zeros on all other chunks, to belong to $\mathcal B$. These local checks $D_i$
+are computable from $Zx$ by the mask property on page 4. They can be
+materialized by elimination, using a row basis.
+
+For an arrangement passing page 5, $D_i$ is injective on the block direction
+outside $J$. Indeed a kernel vector there vanishes on the positions in $J$.
+Only the chunks failing the second test can have nonzero $u_e$. Their number
+is below the distance of $\mathcal B$, forcing all component strings to vanish.
+The same reasoning applies to $Z$ globally. This holds for every partition.
+
+\sub{Conditional randomness}
+Fix values of $X$ on $S$ and any supported value of $ZX$. The vector $YX$
+is uniform on an affine space of codimension at most
+\[
+                  v_*Ew^{-120}+b_*Ew^{-120}+h_0\le U .             \tag{1}
+\]
+To see this, first allow arbitrary inner words $G u_e$ as differences vanishing
+on $S$, with zeros at extra positions. In every chunk passing the first test,
+any first $v_*$ bits of $u_e$ can be completed using the other columns.
+Each failing chunk loses at most $v_*$ bits. Imposing the outer checks then
+costs at most $b_*\operatorname{codim}\mathcal A$ dimensions and imposing
+$H$ costs at most $h_0$. These remaining differences lie in $\ker Z$.
+The bound follows for fixed sufficiently large $w$ and then large $n$.
+
+\boxnote{Consequently any event depending on $YX$ with this conditioning costs
+at most $2^U$ times its probability for independent uniform bits. We use this
+factor once for the complete event, before summing over tests.}
+
+\topic{The first output bits and the label}
+\sub{Choosing the label internally}
+Take a fixed finite collection of scales (page 11), with a uniform power-of-two
+index, and the same number of arrangement indices at each scale by repetition.
+Write $A$ for the total number of labels. It is constant as $n$ grows.
+Use the Vandermonde syndromes and affine extraction on
+\href{\base/main.pdf\#page=3}{p.~3 of the rank note}. The target law on
+every $k$-face is a uniform label followed by independent uniform seeds of
+the lengths for its scale, to total variation error $n^{-3}$. The rank
+procedure needs $O(PD)$ seed bits, where $D=\lceil\log n\rceil$.
+The row budget at one scale must not depend on the largest $P$ elsewhere.
+
+\sub{Syndrome lengths}
+For each scale use its own syndrome $H$ of $h_0=O(PD)$ rows.
+Include the common syndrome $H_c$ in each $H$. The label comes from $H_c$
+with error $n^{-4}$. To obtain the further seeds on a face, even after fixing
+$H_c$, increase the number of Vandermonde rows by a sufficiently large
+constant multiple of $PD$. Indeed the full rank lower bound from sums of
+distinct columns is at least $h_0/4$ eventually for fixed $P$ and linear $k$.
+Fixing $H_c$ costs at most its row count $O(D)$, so an affine extractor at
+rate $1/8$ on the longer syndrome suffices. Here the common coefficient of
+$D$ is absolute for large enough $n$ because $A$ is fixed. This gives
+the stated joint error, with the appropriate length at each label.
+
+\sub{Applying the rank bound}
+For the selected label use one level $B_0=P$ in
+\href{\base/slots.pdf\#page=4}{Theorem M, pp.~4--5}, with the checks $D_i$
+of page 6. For fixed $k$ free positions, the number in one block is a sum
+of four-wise independent indicators weighted by chunk counts at most $w$.
+Its mean is $k/P$ and its fourth centered moment is at most
+$w^3 k/P+3(wk/P)^2$. Thus the union probability of any deviation over
+$\Delta/2$, $\Delta=\lceil\sqrt{k}P^{-1/5}\rceil$, is $O(w^2P^{-1/5})<\eta/8$
+for large $w,n$. All retained directions are injective outside $J$.
+
+The permanent and temporary rows and the final graph of Theorem M now give
+$m_0=k-O(P^2 D)$ bits. In detail the width loss is $P(h_0+O(D)+O(P))$.
+The rank seeds use one $O(D)$ string per graph input and a constant number
+of other $O(D)$ strings. The constants here can be taken independent of $w$,
+since the underlying condensers and header sampler have fixed parameters.
+The finite graph search depends only on $P$. The number of header tests has
+only a constant extra factor for the arrangements.
+
+In particular take $p_P=\lfloor k/P\rfloor-2\Delta$ permanent rows,
+$4\Delta$ temporary rows, and $2\Delta-h_0-b_0-P$ final rows per
+block, with the margin $b_0$ of the rank note. For faces that fix the positions $J$, every local
+check map in that argument is injective on the free direction by page 6.
+The fixed target header can therefore be used exactly as in Theorem M.
+The tests for the final graph use at most $O(\Delta^2)$ bits each to
+describe a local space and quotient, with $O_\delta(1)$ absolute factors
+from the fixed degree. They fit the header budget for large $P$.
+
+\topic{A count for one label}
+Use the following parameters from \href{\base/slots.pdf\#page=2}{Theorem M}.
+Here $U$ is from page 2 of the present note. Write $g=\lceil\log(2(k+2))\rceil$,
+$h=\lceil\log(U/g)\rceil$, $L=2^h$, $N=2^{\lfloor\log(U/D)\rfloor}$. Take
+\[
+ m=k-\log A-\lceil\log(Cg)\rceil,\qquad
+ \mu=L2^{k-m}/A,\qquad M=\mu/N,\qquad CD\le M<8CD
+\]
+with a sufficiently large integer $C$ depending on $\eta$. For a label at this
+scale, divide the output after its prefix of length $m_0$ into $b=m-m_0-a$
+and $a=\lfloor D/32\rfloor$ further bits. These lengths are positive eventually.
+
+\sub{Fix the test before varying the origin}
+Fix $S$, its answers, a set $J$ as on page 5 and a passing arrangement.
+At depth $d-h$ fix a set of positions containing $J$, a labelled continuation
+of depth $h$ and a target candidate. With $V$ the free direction here, run
+the continuation on $v\in V$ and test $X+v$ at a uniform origin consistent
+with $S$. Let $p$ be the accepting fraction. Condition on $ZX$.
+This fixes the label, first $m_0$ bits and identifiers at every $X+v$ for
+which this label is selected, regardless of the label of $X$ itself. In detail the common syndrome
+at each point determines whether it carries the chosen label. At points
+that do, the relevant checks are functions of $ZX+Zv$. No checks for a
+different label are needed.
+
+Use the identifier $(Hx,QZx)$ and slot of
+\href{\base/slots.pdf\#page=5}{Theorem M, p.~5}. The extra seed for $Q$ is
+included on page 7. Retain the points of the chosen label passing that page's
+injectivity test on the whole $V$ at the target header. Their identifiers
+are distinct among prefix matches since $Z$ is injective on $V$. For all but
+$o(1)$ of uniform candidates, the same rank bound holds for every label by
+a finite union, even if their prefix lengths differ.
+
+\sub{Mass before the last two projections}
+Let $W_i$ count retained, accepted prefix matches in slot $i$. For every
+$B\subseteq[N]$ we have
+\[
+                  \sum_{i\in B} W_i\ge(p|B|/N-\eta)2^{a+b}\mu .    \tag{2}
+\]
+Indeed on each accepting leaf the mass of this label, the indicated slots
+and successful rank and retention seeds is at least $(|B|/N-\eta)/A$.
+The error $n^{-3}$ in the seed calculation is $o(1/A)$. Given a successful
+syndrome on the leaf, the requested output prefix has probability $2^{-m_0}$
+by surjectivity on the kernel of $H$. Summing gives (2). The bound holds
+for every translate. The factor $1/A$ is already in $\mu$.
+
+\boxnote{An input in a leaf with a different label contributes zero for this
+calculation. We do not assume that fixing the prefix of the candidate leaves
+the labels uniform. We first count on each leaf under the uniform input
+measure and only then sum the counts over the passing labels.}
+
+\topic{Before and after the announced batch}
+\sub{The two projections}
+Apply \href{\base/slots.pdf\#page=6}{Theorem M, pp.~6--8} to (2), with
+multiplicity one. For clarity, take $t=\lceil2048U/D\rceil$ and let $r$ be
+the least power of two at least $100U+4t(b+\lceil\log(1/\eta)\rceil+1)$.
+Split $Yx$ into two $r$-bit words and $N$ words of $R=\lceil128/\eta\rceil D$
+bits, ignoring the rest. This fits since
+\[
+                   2r+NR=O(P^2 U)=O(n/w^{32})<v_*E .
+\]
+The constants are independent of $w$ by page 7. Evaluate the shifted quadratic
+denominator projection for the $b$ bits, then the short-list polynomial for
+the $a$ bits using the word of the selected slot. Its coefficients are taken
+from the actual output prefix. Discard the $o(1)$ fraction of uniform targets
+failing the list guarantee for any label.
+
+For independent uniform $YX$ the calculation on those pages gives at least
+$(p-5\eta)\mu$ accepted matches of this label except with probability
+$2^{-12U}$. Indeed (2) is precisely the initial subset bound. The moment
+estimate controls the sum after capping each slot at $2^apM$. The short-list
+argument uses at most
+$2^aM$ entries per slot after rounding up that cap. For all points the shifts
+$Yv$ are fixed. Hence (1) costs only a single factor $2^U$. This proof does
+not assume independence of the actual slots after conditioning. Average out $ZX$.
+
+\sub{Which sets occur?}
+At the first usable batch, order its announced positions in a fixed order.
+If it leaves $t'$ reads, take $J$ through the first $d-\max(t',h)$ reads,
+a set determined at announcement and of size at least $d-U$. Every actual
+set at depth $d-h$ contains $J$. Given the earlier prefix the number of such
+sets is at most $\sum_{j\le \rho n}\binom nj\le 2^U$ eventually, since
+$\rho\log(4/\rho)<w^{-64}$. This includes the case where the stopping depth
+is inside the announced batch.
+
+As in \href{\base/slots.pdf\#page=8}{Theorem M, p.~8}, allow every labelled
+suffix, at most $2^{gL}$ choices per set. Translating an origin merely swaps
+children. Thus the conditional ideal mass of deficient prefixes is at most
+$2^{-8U}$. For a passing label, summing over the other prefixes gives its
+real acceptance contribution at least the ideal acceptance less $6\eta$,
+in units of $1/A$, within this earlier prefix. This uses
+$2^m 2^{d-h}\mu=2^n/A$. A fraction at most $\eta$ of arrangements can be
+discarded at this announcement.
+
+In more detail, for a prefix on $S$ of size $s$, a given depth-$(d-h)$
+descendant has conditional ideal weight $2^{-(d-h-s)}$. The scaled count
+of its accepted points of the chosen label is at least
+$2^{m-(n-s)}(p-5\eta)\mu=2^{-(d-h-s)}(p-5\eta)/A$ when sufficient.
+The deficient descendants cost their ideal weight divided by $A$.
+This accounting uses the actual candidate-dependent tree.
+
+\topic{Constant loss when the announced batch finishes}
+Suppose every path ends with a batch of at least $\tau n$ positions. Use
+one scale and $m=k-\log A-\lceil\log C'\rceil$, where $C'$ is a sufficiently
+large integer depending on $\eta$. Put $h=0$ and $J$ equal to the full read
+set announced at the last batch, including the earlier reads. Use the same
+prefix and identifiers as on pages 7--8, with one slot. Only the accepting
+label on the resulting $k$-face needs to be tested. For each passing label,
+there are at least $(1-\eta)2^b\mu$ distinct retained prefix matches where
+$b=m-m_0$ and $\mu=2^{k-m}/A$. Keep at most $2^b\mu$ as before.
+
+\sub{A second moment on an affine space}
+Use the first $2r$ bits of $Yx$, with $r$ the largest power of two at most
+$v_*E/2$. Interpret them as $u,v$ in $\F_{2^r}$. Append $b$ fixed coordinates of
+\[
+                 \frac{v}{u^2+zu+\theta z^2},
+\]
+where $z$ here is the nonzero field encoding of the identifier and $\theta$
+has absolute trace one. These are the quadratics of Theorem M.
+Given $ZX$ and the earlier answers, the two words at the origin are uniform
+on an affine subspace of codimension at most $U$ by (1).
+
+A nontrivial parity on one or two distinct entries has bias at most
+$4\cdot2^{U-r}$. To see this, expand the density of the affine space into at
+most $2^U$ characters with coefficients of modulus one. Against each character
+average first over the second field word. The coefficient in its trace pairing is
+\[
+                 \beta+\sum_i \gamma_i/F_{z_i}(u+c_i),
+             \qquad F_z(T)=T^2+zT+\theta z^2 .
+\]
+At least one $\gamma_i$ is nonzero. After clearing denominators the numerator
+is nonzero by reduction modulo the corresponding irreducible, and has degree
+at most four even with the constant $\beta$. The first-word character cannot
+increase the bound.
+
+For the centered match count about the independent mean, the second moment
+is at most $\mu+(2^b\mu)^2\,4\cdot2^{U-r}$ by the same Fourier norm calculation
+as on p.~6 of Theorem M. The second term is $o(1)$ since $b=O_w(D)$ and
+$r\ge v_*E/4>2U$. The chance of fewer than $(1-2\eta)\mu$ matches is at most
+$\eta$ for large $C'$. Thus the transfer on page 9 applies with one set and no
+suffix cost. This proves the claimed constant loss after summing and complementing
+as on the next page. Testing whether the candidate is among the at most $2^k$
+possible values after fixed reads gives the matching upper bound $m\le k+O_\eps(1)$.
+
+\topic{One construction for every schedule}
+\sub{A list of scales}
+Take a power of two $B\ge q/\eta$. Start at $\tau_1=\delta$ and choose $w_i$
+and $\rho_i$ for each scale as on page 2. Choose the next positive dyadic
+$\tau_{i+1}<\rho_i$. Use the uniform index of these $B$ scales and the
+equally padded arrangement lists on page 7. All choices depend only on the
+fixed parameters. Each threshold remains positive as $n$ tends to infinity.
+
+On a fixed path let $d=r_0\ge r_1\ge\cdots\ge r_q=0$ be the reads left after
+successive batches, allowing empty batches. For scale $i$, consider the first
+$j$ with $r_j\le\rho_i n$. If $r_{j-1}\ge\tau_i n$, this is a usable batch.
+Otherwise one of the path's remaining lengths lies in
+$(\rho_i n,\tau_i n)$. The intervals are disjoint, so at most $q$ scales
+fail on this path. This argument allows the whole schedule to depend on
+answers. It involves no union over schedules.
+
+\sub{Adding the contributions}
+Fix good $y$ and the coins. For a fixed scale the prefixes just before its
+first usable batch are disjoint. Let $p_i$ be the ideal probability of acceptance
+on paths reaching one, and $p$ the full ideal acceptance for this candidate.
+Averaging the path count above gives $\sum_i p_i/B\ge p-\eta$.
+Sum the page 9 estimates within each such prefix, weighting by its ideal
+mass. After dropping the failing arrangements this gives
+\[
+   2^{m-n}\#\{x:f(x)=y,\ \text{the tree for }y\text{ accepts }x\}
+          \ \ge\ \frac1B\sum_i(p_i-7\eta)\ \ge\ p-8\eta .
+\]
+Here each input uses only its selected label. The left side is a scaled count,
+so the argument does not require balanced fibres. Averaging over uniform
+candidates, dropping the $o(1)$ exceptional fraction, and complementing the
+leaf labels gives advantage at most $8\eta+o(1)<\eps$. For the final-batch
+case use one scale and $p_1=p$.
+
+\sub{Sharpness and scope}
+The equal-column argument of
+\href{\expurl\#L359-L444}{Theorem 13 of PR 94} already uses two rounds.
+After $d-l$ fixed reads, $l$ a sufficiently large constant, choose $l$ equal
+columns among the compatible inputs when possible and read them together.
+Thus two rounds suffice to force the $\log\log k$ loss. Such a short last
+batch is excluded on page 10. For unrestricted feedback the remaining lengths
+can visit every scale. The proof gives no uniform optimum in that case.
+
+\sub{Uniformity}
+For fixed parameters the scale list, local matrix searches and number of
+arrangement indices are bounded independently of $n$. An input uses a single
+label, with Gaussian elimination and the same polynomial-time primitives
+as Theorem M. The fields of logarithmic degree can be built by searching for
+irreducible polynomials. The power-of-two degrees on pages 9--10 admit
+quadratic towers. Round lengths, earlier replies and the passing indices
+never enter the function. Below the asymptotic thresholds it may output
+the empty word.
+
+\topic{How many choices remain after an adaptive prefix?}
+Fix $k,d\ge\delta n$ and $0<\tau\le\delta$. Stop after $s=d-\lceil\tau n\rceil$
+fully adaptive reads. There is no batch requirement on either side of this cut.
+Let $I$ be the final unordered set and $\Pi$ the candidate, coins and transcript
+through the cut, under the ideal law.
+
+\boxnote{For some $\sigma_{\eps,\delta,\tau}>0$, for each integer
+$0\le T\le\sigma_{\eps,\delta,\tau}n$ the optimum is
+\[
+             k-\log(1+\min(T,\log k))+O_{\eps,\delta,\tau}(1)
+\]
+under either of two restrictions. One permits at most $2^T$ final sets per
+fixed $\Pi$. The other requires only $H(I\mid\Pi)\le T$. Uniform deterministic
+polynomial time suffices.}
+
+\sub{Allowing the passing arrangements to change}
+For the list bound use one scale with $T\le U/2$. For $T\ge g$ take pages 7--9.
+After fixing $\Pi$, at depth $d-h$ there are at most $2^T\binom dh\le2^U$
+possible sets. For each such set use that set itself as $J$ on page 5.
+For each arrangement take the union on page 9 only over tests whose $J$
+passes for that arrangement. The exceptional conditional mass is at most
+$2^{-8U}$ per arrangement. At the actual descendant, the fraction of arrangements
+discarded for its own $J$ is at most $\eta$. Sum these costs in the ideal law,
+first over arrangements for the discarded fraction and first over descendants
+for the exceptional mass. Thus the same lower count applies. No single
+arrangement must pass every possible $J$.
+
+For $T<g$ use page 10 with $J=I$, $\mu$ the least power of two at least
+$C''(1+T)$ and $m=k-\log A-\log\mu$. Take $t=8(T+\lceil\log(1/\eta)\rceil+1)$.
+For up to $2t$ distinct entries the affine parity bound is $4t\,2^{U-r}$
+by the same numerator degree argument. The centered moment calculation
+of \href{\base/slots.pdf\#page=6}{Theorem M, p.~6} gives failure at most
+\[
+ (4\exp(1)t/(\eta^2\mu))^t+4t\,2^{U-r}(2^b/\eta)^{2t}\le 2^{1-2t}
+\]
+for large $C''$, since $tb=O_w(D^2)$ and $r-U=\Omega_\tau(n)$. Union over
+the at most $2^T$ passing sets per arrangement and sum as above.
+
+\sub{Entropy and the converse}
+Use error $\eps/2$ and keep sets of conditional mass at least
+$2^{-\lceil 2T/\eps\rceil}$ as on \href{\base/choices.pdf\#page=9}{p.~9 of Theorem I}.
+The ideal miss costs at most $\eps/2$, and the list calculation still covers all
+continuations at retained prefixes. Decrease $\sigma_{\eps,\delta,\tau}$ accordingly.
+Conversely the observers on p.~2 of that note using a pool of columns have at
+most $2^T$ choices even before the cut and already force the displayed loss.
+
+At $n=2d$, query one position of each successive pair, choosing the side by
+the previous reply. At the cut above the remaining set has conditional entropy
+$\lceil\tau n\rceil-1$ bits for $s\ge1$. This illustrates the remaining case.
+\end{document}
