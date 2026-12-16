@@ -4,6 +4,7 @@ import LeakAvoid
 import LeakShamir
 import LeakUpper
 import LeakReduceMain
+import LeakBiasTheorem
 
 /-! # One-bit leakage from shifted tables and adaptive derandomization: main results
 
@@ -13,12 +14,14 @@ Headline statements of consensus.tex with every interface of the shared model di
 `TraceFacts` (`Leak.Bridge.traceFacts`, from part `weil`).
 
 * **Theorem 2** (th:upper, recovery at `2t + O_τ(√t)`): `recovery_theorem`, unconditional.
-* **Theorem 1** (th:local, cubic projections) for balanced tables: `cubic_projections_theorem`
-  (eq:multi), (eq:fiber), with `err → 0` (`err_tendsto`) and satisfiable hypotheses
+* **Theorem 1** (th:local, cubic projections) for arbitrary tables, balanced or not (from part
+  `bias`, `Leak.Bias.cubic_projections_any`): `cubic_projections_theorem` (eq:multi),
+  (eq:fiber), with `err → 0` (`err_tendsto`) and satisfiable hypotheses
   (`cubic_hypotheses_satisfiable`); (eq:trace): `trace_theorem`.
-  Consequences: at most one word fails (`consensus_at_most_one_fails`), the cubic word is a
-  valid answer of consensus avoidance (`cubic_word_avoids`), Shamir sharing with leaked share
-  bits (`shamir_theorem`).
+  Consequences: at most one word fails (`consensus_at_most_one_fails`), the cubic word has a
+  fraction `≥ 1/6 - K err` of witness seeds (`cubic_word_range`) and is a valid answer of
+  consensus avoidance for all large `N` (`cubic_word_avoids`), Shamir sharing with leaked
+  share bits (`shamir_theorem`); none of them assumes balanced tables.
 * **Theorem 3** (th:reduce): the easy direction (`reduce_easy_direction`) and the converse
   chain of §§15–22 (`valid_answers_prevent_recovery`, `adaptive_reduction_separates`), with
   the facts the paper states without proof or delegates to the construction as named
@@ -48,16 +51,16 @@ theorem recovery_theorem {τ : ℝ} (hτ : 0 < τ) {n : ℕ} (hn : 1 ≤ n) :
       ∃ H : (Fin b → F) →ₗ[F] (Fin n → F), ∀ x u, H (S.read x u) = x :=
   Vector.recovery hτ hn
 
-/-! ## Theorem 1 (Cubic projections) for balanced tables -/
+/-! ## Theorem 1 (Cubic projections) for arbitrary tables -/
 
 section Cubic
 open scoped Classical
 
-/-- **Theorem 1 (th:local)** for balanced tables, all interfaces discharged. Fix `τ > 0`,
-an integer `d ≥ 1` and `c < √(2d)`. There is `K` such that for every `n`, `n' ∈ {n, n - 1}`,
-every binary basis `e` of `F_{2^{n'}}`, every surjective binary linear `A : F_{2^{n'}} → F^j`,
-every system of balanced tables with the rank promise for `t = ⌊N^τ⌋` and `b ≤ 2t + c√t`,
-and `D = A((x')^7)` with `x'` the first `n'` bits of `x`:
+/-- **Theorem 1 (th:local)**, all interfaces discharged. Fix `τ > 0`, an integer `d ≥ 1` and
+`c < √(2d)`. There is `K` such that for every `n`, `n' ∈ {n, n - 1}`, every binary basis `e`
+of `F_{2^{n'}}`, every surjective binary linear `A : F_{2^{n'}} → F^j`, every system of
+arbitrary bit tables (balanced or not, constant tables allowed) with the rank promise for
+`t = ⌊N^τ⌋` and `b ≤ 2t + c√t` reads, and `D = A((x')^7)` with `x'` the first `n'` bits of `x`:
 (eq:multi) `TV((D, Z), (U_j, Z)) ≤ K 2^{j/2} err`, and if `3 ∤ n'`, `D` is uniform and
 (eq:fiber) `TV(L(Z | D = a), L(Z)) ≤ K 2^j err`, where `err = N^{-1/4} + N^{-1/2} t^{d/2+1/4}`.
 `err → 0` when `τ(d + 1/2) < 1` (`err_tendsto`). -/
@@ -67,7 +70,7 @@ theorem cubic_projections_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 
       [Field E] [Fintype E] [Algebra F E] (n n' : ℕ) (h : n' ≤ n), n ≤ n' + 1 →
       ∀ (e : (Fin n' → F) ≃ₗ[F] E) (j : ℕ) (A : E →ₗ[F] (Fin j → F))
       (S : System ι (Fin n → F) U),
-      Function.Surjective A → (∀ i, Balanced (S.table i)) →
+      Function.Surjective A →
       RankPromise S.shift (width τ (2 ^ n)) →
       (Fintype.card ι : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
       tv (S.jointLaw fun x => A (e (Vector.firstBits h x) ^ 7)) (fun p => S.law p.2 / 2 ^ j) ≤
@@ -76,11 +79,12 @@ theorem cubic_projections_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 
         (∀ a, prob (fun x (_ : U) => A (e (Vector.firstBits h x) ^ 7) = a) = 1 / 2 ^ j) ∧
         ∀ a, tv (S.condLaw (fun x => A (e (Vector.firstBits h x) ^ 7)) a) S.law ≤
           K * 2 ^ j * Vector.err τ d (2 ^ n)) :=
-  Vector.cubic_projections Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
+  Bias.cubic_projections_any Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
 
 /-- The hypotheses of Theorem 1 on the system are satisfiable for every `n ≥ 1`, every width
-`t` and every number `b` of reads (in particular `b = 2t`): one seed block per read,
-`M_j u = u_j`, and the first index bit as the (balanced) table of every read. -/
+`t` and every number `b` of reads (in particular `b = 2t`, which satisfies `b ≤ 2t + c√t` for
+every `c ≥ 0`): one seed block per read, `M_j u = u_j`, and the first index bit as the table of
+every read. The tables are even balanced, so the consensus instances of §task exist too. -/
 theorem cubic_hypotheses_satisfiable {n : ℕ} (hn : 1 ≤ n) (t b : ℕ) :
     ∃ S : System (Fin b) (Fin n → F) (Fin b → Fin n → F),
       (∀ i, Balanced (S.table i)) ∧ RankPromise S.shift t := by
@@ -115,32 +119,118 @@ theorem err_tendsto {τ : ℝ} {d : ℕ} (hτd : τ * (d + 1 / 2) < 1) :
   linarith
 
 /-- **(eq:trace).** For the original `n`-bit index viewed in `F_{2^n}` through any binary
-basis, `sup_f |E_{x,u} (-1)^{Tr(x^7) + f(Z)}| ≤ K err` for balanced tables in the range of
+basis, `sup_f |E_{x,u} (-1)^{Tr(x^7) + f(Z)}| ≤ K err` for arbitrary tables in the range of
 Theorem 1. -/
 theorem trace_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
     (hcd : c < Real.sqrt (2 * d)) :
     ∃ K : ℝ, ∀ (ι U E : Type) [Fintype ι] [AddCommGroup U] [Module F U] [Fintype U]
       [Field E] [Fintype E] [Algebra F E] (n : ℕ) (e : (Fin n → F) ≃ₗ[F] E)
       (S : System ι (Fin n → F) U) (f : (ι → F) → F),
-      (∀ i, Balanced (S.table i)) → RankPromise S.shift (width τ (2 ^ n)) →
+      RankPromise S.shift (width τ (2 ^ n)) →
       (Fintype.card ι : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
       |𝔼 x, 𝔼 u, sign (Algebra.trace F E (e x ^ 7) + f (S.read x u))| ≤
         K * Vector.err τ d (2 ^ n) :=
-  Vector.trace_projection Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
+  Bias.trace_projection_any Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
+
+/-- **An unconditional range for the cubic word** (§task): applying (eq:trace) in each group,
+the word `y_x = Tr(x^7)` has a fraction `p ≥ 1/6 - K err` of witness seeds in the range of
+Theorem 1, for arbitrary tables. -/
+theorem cubic_word_range {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
+    (hcd : c < Real.sqrt (2 * d)) :
+    ∃ K : ℝ, ∀ (U E : Type) [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E]
+      [Algebra F E] (n L b : ℕ) (e : (Fin n → F) ≃ₗ[F] E) (C : Consensus (Fin n → F) U L b),
+      1 ≤ L → RankPromise C.shifts (width τ (2 ^ n)) →
+      (b : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
+      1 / 6 - K * Vector.err τ d (2 ^ n) ≤
+        ((C.witnesses fun x => Algebra.trace F E (e x ^ 7)).card : ℝ) / Fintype.card U := by
+  obtain ⟨K, hK⟩ := trace_theorem hτ hd hcd
+  refine ⟨5 * K / 6, ?_⟩
+  intro U E _ _ _ _ _ _ n L b e C hL hS hb
+  set y : (Fin n → F) → F := fun x => Algebra.trace F E (e x ^ 7)
+  have hgroup : ∀ i : Fin L, 𝔼 x, 𝔼 u, sign (y x + C.vote i x u) ≤
+      K * Vector.err τ d (2 ^ n) := by
+    intro i
+    have := hK (Fin b) U E n e (C.group i) C.voter (Vector.group_rank C hS i)
+      (by rwa [Fintype.card_fin])
+    exact (le_abs_self _).trans this
+  have hagree : C.agreement y ≤ K * Vector.err τ d (2 ^ n) := by
+    unfold Consensus.agreement
+    have hswap : (𝔼 x, 𝔼 u, 𝔼 i : Fin L, sign (y x + C.vote i x u)) =
+        𝔼 i : Fin L, 𝔼 x, 𝔼 u, sign (y x + C.vote i x u) := by
+      simp_rw [expect_comm (s := (univ : Finset U)) (t := (univ : Finset (Fin L)))]
+      rw [expect_comm]
+    have : Nonempty (Fin L) := ⟨⟨0, hL⟩⟩
+    rw [hswap]
+    calc 𝔼 i : Fin L, 𝔼 x, 𝔼 u, sign (y x + C.vote i x u)
+        ≤ 𝔼 _i : Fin L, K * Vector.err τ d (2 ^ n) := expect_le_expect fun i _ => hgroup i
+      _ = K * Vector.err τ d (2 ^ n) := Fintype.expect_const _
+  have hw := Vector.Consensus'.witness_fraction C hL y
+  linarith
 
 /-- **The cubic word avoids consensus** (§task, "An unconditional range"). For `τ > 0`,
 `d ≥ 1`, `τ(d + 1/2) < 1` and `c < √(2d)`, for all large `N` the word `y_x = Tr(x^7)` is a
-valid answer of every instance with balanced tables, the rank promise for `t` across all
-groups, `t ≤ Lb` and `b ≤ 2t + c√t`, whatever the common voter. -/
+valid answer of every instance with the rank promise for `t` across all groups, `t ≤ Lb` and
+`b ≤ 2t + c√t`, whatever the common voter and whatever the tables (§task asks for balanced
+tables; this is not needed). The hypotheses on `r`, `L(b + |f|)` and `deg f` of §task are not
+needed either. -/
 theorem cubic_word_avoids {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
     (hτd : τ * (d + 1 / 2) < 1) (hcd : c < Real.sqrt (2 * d)) :
     ∃ N₂ : ℕ, ∀ (U E : Type) [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E]
       [Algebra F E] (n r L b : ℕ) (e : (Fin n → F) ≃ₗ[F] E) (C : Consensus (Fin n → F) U L b),
       N₂ ≤ 2 ^ n → Fintype.card U = 2 ^ r → width τ (2 ^ n) ≤ L * b →
-      (∀ i j, Balanced (C.table i j)) → RankPromise C.shifts (width τ (2 ^ n)) →
+      RankPromise C.shifts (width τ (2 ^ n)) →
       (b : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
-      C.Avoids r fun x => Algebra.trace F E (e x ^ 7) :=
-  Vector.cubic_avoids Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ hτd
+      C.Avoids r fun x => Algebra.trace F E (e x ^ 7) := by
+  obtain ⟨K, hK⟩ := cubic_word_range hτ hd hcd
+  set K' := max K 1 with hK'
+  have hK'0 : 0 < K' := lt_of_lt_of_le one_pos (le_max_right _ _)
+  obtain ⟨N₀, hN₀⟩ := Vector.err_small hτd (ε := 1 / (12 * K')) (by positivity)
+  refine ⟨max (max N₀ ⌈(16:ℝ) ^ (1/τ)⌉₊) 2, ?_⟩
+  intro U E _ _ _ _ _ _ n r L b e C hN hU htL hS hb
+  set N := 2 ^ n with hNdef
+  set t := width τ N with htdef
+  have ht : 16 ≤ t := by
+    have h1 : ((16:ℝ) ^ (1/τ)) ≤ N :=
+      (Nat.le_ceil _).trans (by exact_mod_cast le_of_max_le_right (le_of_max_le_left hN))
+    have h2 : (16:ℝ) ≤ (N:ℝ) ^ τ := by
+      calc (16:ℝ) = ((16:ℝ) ^ (1/τ)) ^ τ := by
+            rw [← Real.rpow_mul (by norm_num), one_div_mul_cancel hτ.ne', Real.rpow_one]
+        _ ≤ (N:ℝ) ^ τ := Real.rpow_le_rpow (by positivity) h1 hτ.le
+    exact Nat.le_floor (by exact_mod_cast h2)
+  have hL : 1 ≤ L := by
+    rcases Nat.eq_zero_or_pos L with h0 | h0
+    · rw [h0, zero_mul] at htL; omega
+    · exact h0
+  have hX : 2 ≤ Fintype.card (Fin n → F) := by
+    rw [Vector.card_index]; exact le_of_max_le_right hN
+  have hr : t ≤ r := Vector.seed_length C hS htL hX hU
+  have hr16 : 16 ≤ r := ht.trans hr
+  have herr : K * Vector.err τ d N ≤ 1 / 12 := by
+    have h1 := hN₀ N (le_of_max_le_left (le_of_max_le_left hN))
+    have h2 : K * Vector.err τ d N ≤ K' * Vector.err τ d N :=
+      mul_le_mul_of_nonneg_right (le_max_left _ _) (Vector.err_nonneg τ d N)
+    calc K * Vector.err τ d N ≤ K' * Vector.err τ d N := h2
+      _ ≤ K' * (1 / (12 * K')) := mul_le_mul_of_nonneg_left h1 hK'0.le
+      _ = 1 / 12 := by field_simp
+  have hp := hK U E n L b e C hL hS hb
+  rw [hU] at hp
+  have hfrac : (1:ℝ) / 12 * 2 ^ r ≤
+      (C.witnesses fun x => Algebra.trace F E (e x ^ 7)).card := by
+    have : (1:ℝ) / 12 ≤ ((C.witnesses fun x => Algebra.trace F E (e x ^ 7)).card : ℝ) /
+        ((2 ^ r : ℕ) : ℝ) := by linarith
+    rw [le_div_iff₀ (by positivity)] at this
+    push_cast at this
+    linarith
+  unfold Consensus.Avoids
+  have hsq : 12 * 2 ^ Nat.sqrt r ≤ 2 ^ r := by
+    calc 12 * 2 ^ Nat.sqrt r ≤ 2 ^ 4 * 2 ^ Nat.sqrt r := by norm_num
+      _ = 2 ^ (Nat.sqrt r + 4) := by ring
+      _ ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) (Vector.sqrt_add_four hr16)
+  have hsq' : ((2 ^ Nat.sqrt r : ℕ) : ℝ) ≤ 1 / 12 * 2 ^ r := by
+    have : ((12 * 2 ^ Nat.sqrt r : ℕ) : ℝ) ≤ ((2 ^ r : ℕ) : ℝ) := by exact_mod_cast hsq
+    push_cast at this ⊢
+    linarith
+  exact_mod_cast hsq'.trans hfrac
 
 /-- **At most one word fails** (§task): with `2^r` seeds, `r ≥ 2`, two words that are not valid
 answers coincide. -/
@@ -150,9 +240,9 @@ theorem consensus_at_most_one_fails {X U : Type} [AddCommGroup X] [Module F X] [
     (hy' : ¬ C.Avoids r y') : y = y' :=
   Vector.Consensus'.at_most_one_fails C hU hr hy hy'
 
-/-- **Shamir sharing with leaked share bits** (§vector), for one balanced Boolean function per
-share: the message `a = A((x')^7)` is uniform and the output laws of any two messages are
-within `TV ≤ K 2^j err`. -/
+/-- **Shamir sharing with leaked share bits** (§vector), for one arbitrary Boolean function
+per share (balanced or not): the message `a = A((x')^7)` is uniform and the output laws of any
+two messages are within `TV ≤ K 2^j err`. -/
 theorem shamir_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
     (hcd : c < Real.sqrt (2 * d)) :
     ∃ K₀ : ℝ, ∀ (K E : Type) [Field K] [Fintype K] [Algebra F K] [Field E] [Fintype E]
@@ -160,7 +250,6 @@ theorem shamir_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
       (T : Fin b → K → F),
       Function.Surjective π → Fintype.card K ≤ 2 * Fintype.card E → Function.Surjective A →
       ¬ 3 ∣ Module.finrank F E → Function.Injective α → (∀ k, α k ≠ 0) →
-      (∀ k, Balanced (T k)) →
       (b : ℝ) ≤ 2 * width τ (Fintype.card K) + c * Real.sqrt (width τ (Fintype.card K)) →
       (∀ a, prob (fun x (_ : Fin (width τ (Fintype.card K)) → K) => A (π x ^ 7) = a) =
         1 / 2 ^ j) ∧
@@ -168,7 +257,7 @@ theorem shamir_theorem {τ c : ℝ} {d : ℕ} (hτ : 0 < τ) (hd : 1 ≤ d)
           (fun x => A (π x ^ 7)) a)
           ((Vector.shamir (width τ (Fintype.card K)) α T).condLaw (fun x => A (π x ^ 7)) a') ≤
         K₀ * 2 ^ j * Vector.err τ d (Fintype.card K) :=
-  Vector.shamir_security Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
+  Bias.shamir_any Bridge.topBound (Bridge.bottomBound hτ hd hcd) Bridge.traceFacts hτ
 
 end Cubic
 
