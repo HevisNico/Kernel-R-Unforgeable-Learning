@@ -906,4 +906,33 @@ theorem group_bound {n k v u p C z A B A' s g : ℕ} {X Y : Word}
   exact group_le (p := p) (C := C) (v := v) (z := z) (A := A) (B := B) (A' := A') (u := u)
     (e := u - 1) (s := s) (g := g) h1 h2 hAA h3 h4
 
+/-! ### The final summation over valuations -/
+
+/-- Interface to the second-moment part of the argument: the step
+"bound the square root of (9) by the sum of the `L²` norms for the separate
+valuations `v`" of ratios.tex. Here `E` is the quantity (9) and `Q v` the
+squared norm of the group of frequencies of valuation `v`, for `v < V`. -/
+def MinkowskiSplit (E : ℝ) (Q : ℕ → ℝ) (V : ℕ) : Prop :=
+  Real.sqrt E ≤ ∑ v ∈ range V, Real.sqrt (Q v)
+
+/-- **Smallness of (9) from the group bounds.** Given the Minkowski split
+and the bound (19) for each valuation group, the quantity (9) is at most
+`300 * 2^s * 2^(-C) * (49 + V^2 * 2^(-g))`: with `V = p - C ≤ n` and
+`g = G/1000` this tends to zero by choosing `C` large and then `n` large,
+since `G` grows with `n`. -/
+theorem testL_final {V C s g : ℕ} {E : ℝ} {Q : ℕ → ℝ} (hE : 0 ≤ E)
+    (hsplit : MinkowskiSplit E Q V)
+    (hQ : ∀ v ∈ range V, Q v ≤ 150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ)))) :
+    E ≤ 300 * t2 s * t2 (-(C:ℝ)) * (49 + (V:ℝ)^2 * t2 (-(g:ℝ))) := by
+  have hstep : Real.sqrt E ≤
+      ∑ v ∈ range V, Real.sqrt (150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ)))) :=
+    hsplit.trans (sum_le_sum fun v hv => Real.sqrt_le_sqrt (hQ v hv))
+  have hsq : E ≤ (∑ v ∈ range V,
+      Real.sqrt (150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ)))))^2 := by
+    calc E = Real.sqrt E ^ 2 := (Real.sq_sqrt hE).symm
+      _ ≤ _ := by
+          have h0 := Real.sqrt_nonneg E
+          nlinarith [Real.sqrt_nonneg E, hstep]
+  exact hsq.trans (sum_sqrt_groups s C g V)
+
 end SixFifths.Lattice
