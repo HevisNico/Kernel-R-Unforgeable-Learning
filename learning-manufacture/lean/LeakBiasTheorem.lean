@@ -198,6 +198,12 @@ theorem tv_cond_live {Y : Type} (D : X → Y) (a : Y) :
 
 end Live
 
+/-- `TV` does not depend on the `Fintype` instance (used to match the instance of the
+subsystem of live reads with the one of the inversion step). -/
+theorem tv_inst {α : Type} (i₁ i₂ : Fintype α) (P Q : α → ℝ) :
+    @tv α i₁ P Q = @tv α i₂ P Q := by
+  rw [Subsingleton.elim i₁ i₂]
+
 /-! ### Signs against a split density -/
 
 section Sign
@@ -398,6 +404,301 @@ theorem trace_split (htop : TopBound) (hbot : BottomBound τ c d) (hfacts : Trac
       _ ≤ ((6 + 2 * A) + Cr * (3 + A)) * (e1 + e2) := by
           linarith [mul_nonneg hA0 he1, mul_nonneg hA0 he2, mul_nonneg hCr0 he2,
             mul_nonneg (mul_nonneg hCr0 hA0) he1]
+
+/-- (eq:trace) for arbitrary tables: `sup_f |E (-1)^{Tr(λ (x')^7) + f(Z)}| = O(err)` for every
+nonzero `λ`, uniformly in the tables (balanced or not), the shifts and the seed length. -/
+theorem trace_any (htop : TopBound) (hbot : BottomBound τ c d) (hfacts : TraceFacts)
+    (hτ : 0 < τ) :
+    ∃ K : ℝ, ∀ (ι X U E : Type) [Fintype ι] [AddCommGroup X] [Module F X] [Fintype X]
+      [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E] [Algebra F E]
+      (S : System ι X U) (π : X →ₗ[F] E) (lam : E) (f : (ι → F) → F),
+      Function.Surjective π → Fintype.card X ≤ 2 * Fintype.card E → lam ≠ 0 →
+      RankPromise S.shift (width τ (Fintype.card X)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) →
+      |𝔼 x, 𝔼 u, sign (cubicTrace E lam (π x) + f (S.read x u))| ≤
+        K * err τ d (Fintype.card X) := by
+  obtain ⟨K, hK, N₁, hN₁, hmain⟩ := trace_split htop hbot hfacts hτ
+  refine ⟨2 * K + (N₁:ℝ) ^ (1/4:ℝ), ?_⟩
+  intro ι X U E _ _ _ _ _ _ _ _ _ _ S π lam f hπ hcard hlam hS hι
+  have he := err_nonneg τ d (Fintype.card X)
+  have hq : 0 ≤ (N₁:ℝ) ^ (1/4:ℝ) := by positivity
+  by_cases hN : N₁ ≤ Fintype.card X
+  · have hι' : (Fintype.card {i // IsLive S i} : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) :=
+      le_trans (by exact_mod_cast live_card S) hι
+    obtain ⟨Fs, Rs, hsplit, hF, hR⟩ := hmain _ X U E (liveSys S) π lam hπ hcard hlam
+      (live_nonconstant S) hN (live_rank S hS) hι'
+    have hb := sign_bound (liveSys S) (live_nonconstant S) (fun x => cubicTrace E lam (π x))
+      (fun z => f (embed S z)) Fs Rs hsplit
+    have hread : ∀ x u, f (S.read x u) = f (embed S ((liveSys S).read x u)) :=
+      fun x u => by rw [read_eq S x u]
+    simp_rw [hread]
+    have hsN : 1 ≤ Real.sqrt (Fintype.card X) := by
+      rw [show (1:ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
+      exact Real.sqrt_le_sqrt (by exact_mod_cast Fintype.card_pos)
+    have hR' : (liveSys S).norm1 Rs ≤ K * err τ d (Fintype.card X) :=
+      le_trans (le_mul_of_one_le_left (norm1_nonneg _ (live_nonconstant S) Rs) hsN) hR
+    refine hb.trans ?_
+    nlinarith [mul_nonneg hq he]
+  · refine (abs_expect_sign_le _).trans ?_
+    have := one_le_err τ d (N := Fintype.card X) (N₁ := N₁) Fintype.card_pos (by omega)
+    nlinarith [mul_nonneg hK he]
+
+/-- The signed densities of all nonzero characters of `D = A((x')^7)` split, for the
+nonconstant reads. -/
+theorem character_split (hdual : TraceDual) {K : ℝ} {N₁ : ℕ}
+    (hmain : ∀ (ι X U E : Type) [Fintype ι] [AddCommGroup X]
+      [Module F X] [Fintype X] [AddCommGroup U] [Module F U] [Fintype U] [Field E]
+      [Fintype E] [Algebra F E] (S : System ι X U) (π : X →ₗ[F] E) (lam : E),
+      Function.Surjective π → Fintype.card X ≤ 2 * Fintype.card E → lam ≠ 0 →
+      S.Nonconstant → N₁ ≤ Fintype.card X →
+      RankPromise S.shift (width τ (Fintype.card X)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) →
+      ∃ Fs Rs : (ι → F) → ℝ,
+        (∀ z, S.density (fun x => cubicTrace E lam (π x)) z = Fs z + Rs z) ∧
+        S.norm2 Fs ≤ K * err τ d (Fintype.card X) ∧
+        Real.sqrt (Fintype.card X) * S.norm1 Rs ≤ K * err τ d (Fintype.card X))
+    {ι X U E : Type} [Fintype ι] [AddCommGroup X] [Module F X] [Fintype X]
+    [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E] [Algebra F E]
+    (S : System ι X U) (π : X →ₗ[F] E) {j : ℕ} (A : E →ₗ[F] (Fin j → F))
+    (hπ : Function.Surjective π) (hcard : Fintype.card X ≤ 2 * Fintype.card E)
+    (hA : Function.Surjective A) (hN : N₁ ≤ Fintype.card X)
+    (hS : RankPromise S.shift (width τ (Fintype.card X)))
+    (hι : (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X))) (s : Finset (Fin j)) :
+    ∃ Fs Rs : ({i // IsLive S i} → F) → ℝ, s ≠ ∅ →
+      (∀ z, (liveSys S).density (charSign (fun x => A (π x ^ 7)) s) z = Fs z + Rs z) ∧
+      (liveSys S).norm2 Fs ≤ K * err τ d (Fintype.card X) ∧
+      Real.sqrt (Fintype.card X) * (liveSys S).norm1 Rs ≤ K * err τ d (Fintype.card X) := by
+  by_cases hs : s = ∅
+  · exact ⟨0, 0, fun h => (h hs).elim⟩
+  · obtain ⟨lam, hlam, hlam'⟩ := character_trace hdual E A hA (nonempty_iff_ne_empty.2 hs)
+    have hcs : charSign (fun x => A (π x ^ 7)) s = fun x => cubicTrace E lam (π x) := by
+      funext x; exact hlam' _
+    have hι' : (Fintype.card {i // IsLive S i} : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) :=
+      le_trans (by exact_mod_cast live_card S) hι
+    obtain ⟨Fs, Rs, h1, h2, h3⟩ := hmain _ X U E (liveSys S) π lam hπ hcard hlam
+      (live_nonconstant S) hN (live_rank S hS) hι'
+    exact ⟨Fs, Rs, fun _ => ⟨by rw [hcs]; exact h1, h2, h3⟩⟩
+
+/-- (eq:multi) for arbitrary tables: `TV((D,Z),(U_j,Z)) = O(2^{j/2} err)` for
+`D = A((x')^7)` and every surjective binary linear `A : F_{2^{n'}} → F^j`. -/
+theorem multi_any (htop : TopBound) (hbot : BottomBound τ c d) (hfacts : TraceFacts)
+    (hτ : 0 < τ) :
+    ∃ K : ℝ, ∀ (ι X U E : Type) [Fintype ι] [AddCommGroup X] [Module F X] [Fintype X]
+      [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E] [Algebra F E]
+      (S : System ι X U) (π : X →ₗ[F] E) (j : ℕ) (A : E →ₗ[F] (Fin j → F)),
+      Function.Surjective π → Fintype.card X ≤ 2 * Fintype.card E → Function.Surjective A →
+      RankPromise S.shift (width τ (Fintype.card X)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) →
+      tv (S.jointLaw fun x => A (π x ^ 7)) (fun p => S.law p.2 / 2 ^ j) ≤
+        K * Real.sqrt (2 ^ j) * err τ d (Fintype.card X) := by
+  have hdual := hfacts.2.2.1
+  obtain ⟨K, hK, N₁, hN₁, hmain⟩ := trace_split htop hbot hfacts hτ
+  refine ⟨K + (N₁:ℝ) ^ (1/4:ℝ), ?_⟩
+  intro ι X U E _ _ _ _ _ _ _ _ _ _ S π j A hπ hcard hA hS hι
+  set e := err τ d (Fintype.card X)
+  have he : 0 ≤ e := err_nonneg τ d (Fintype.card X)
+  have hq : 0 ≤ (N₁:ℝ) ^ (1/4:ℝ) := by positivity
+  have hj : 1 ≤ Real.sqrt (2 ^ j) := by
+    rw [Real.le_sqrt (by norm_num) (by positivity)]; simp [one_le_pow₀]
+  by_cases hN : N₁ ≤ Fintype.card X
+  · rw [tv_joint_live S]
+    choose Fs Rs hFR using
+      character_split hdual hmain S π A hπ hcard hA hN hS hι
+    have hNpos : (0:ℝ) < Real.sqrt (Fintype.card X) :=
+      Real.sqrt_pos.2 (by exact_mod_cast Fintype.card_pos)
+    have hinv := (inversion_of_split (liveSys S) (live_nonconstant S) _ Fs Rs
+      (fun s hs => (hFR s hs).1) (δ := K * e) (κ := K * e / Real.sqrt (Fintype.card X))
+      (mul_nonneg hK he) (by positivity) (fun s hs => (hFR s hs).2.1)
+      (fun s hs => by rw [le_div_iff₀ hNpos, mul_comm]; exact (hFR s hs).2.2)).1
+    have h2j : (2:ℝ) ^ j ≤ Fintype.card X := by
+      have h1 := Fintype.card_le_of_surjective A hA
+      have h2 := Fintype.card_le_of_surjective π hπ
+      rw [card_index] at h1
+      exact_mod_cast h1.trans h2
+    have hsj : Real.sqrt (2 ^ j) ≤ Real.sqrt (Fintype.card X) := Real.sqrt_le_sqrt h2j
+    have hk : (2:ℝ) ^ j / Real.sqrt (Fintype.card X) ≤ Real.sqrt (2 ^ j) := by
+      rw [div_le_iff₀ hNpos]
+      calc (2:ℝ) ^ j = Real.sqrt (2 ^ j) * Real.sqrt (2 ^ j) :=
+            (Real.mul_self_sqrt (by positivity)).symm
+        _ ≤ Real.sqrt (2 ^ j) * Real.sqrt (Fintype.card X) :=
+            mul_le_mul_of_nonneg_left hsj (Real.sqrt_nonneg _)
+    have hk2 : (2:ℝ) ^ j * (K * e / Real.sqrt (Fintype.card X)) ≤
+        Real.sqrt (2 ^ j) * (K * e) := by
+      calc (2:ℝ) ^ j * (K * e / Real.sqrt (Fintype.card X)) =
+            (2 ^ j / Real.sqrt (Fintype.card X)) * (K * e) := by ring
+        _ ≤ Real.sqrt (2 ^ j) * (K * e) := mul_le_mul_of_nonneg_right hk (mul_nonneg hK he)
+    refine le_trans (le_of_eq (tv_inst _ _ _ _)) (hinv.trans ?_)
+    nlinarith [mul_nonneg hq (mul_nonneg (Real.sqrt_nonneg (2 ^ j)) he)]
+  · refine (tv_multi_le_one S _).trans ?_
+    have := one_le_err τ d (N := Fintype.card X) (N₁ := N₁) Fintype.card_pos (by omega)
+    have h1 : (N₁:ℝ) ^ (1/4:ℝ) * e ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * e := by nlinarith
+    have h2 : (K + (N₁:ℝ) ^ (1/4:ℝ)) * e ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * Real.sqrt (2 ^ j) * e := by
+      have : 0 ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * e := by positivity
+      nlinarith
+    linarith
+
+/-- (eq:fiber) for arbitrary tables: if `3 ∤ n'` then `D = A((x')^7)` is uniform and
+`TV(L(Z | D = a), L(Z)) = O(2^j err)` for every `a`. -/
+theorem fiber_any (htop : TopBound) (hbot : BottomBound τ c d) (hfacts : TraceFacts)
+    (hτ : 0 < τ) :
+    ∃ K : ℝ, ∀ (ι X U E : Type) [Fintype ι] [AddCommGroup X] [Module F X] [Fintype X]
+      [AddCommGroup U] [Module F U] [Fintype U] [Field E] [Fintype E] [Algebra F E]
+      (S : System ι X U) (π : X →ₗ[F] E) (j : ℕ) (A : E →ₗ[F] (Fin j → F)),
+      Function.Surjective π → Fintype.card X ≤ 2 * Fintype.card E → Function.Surjective A →
+      ¬ 3 ∣ Module.finrank F E →
+      RankPromise S.shift (width τ (Fintype.card X)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card X) +
+        c * Real.sqrt (width τ (Fintype.card X)) →
+      (∀ a, prob (fun x (_ : U) => A (π x ^ 7) = a) = 1 / 2 ^ j) ∧
+      ∀ a, tv (S.condLaw (fun x => A (π x ^ 7)) a) S.law ≤
+        K * 2 ^ j * err τ d (Fintype.card X) := by
+  have hdual := hfacts.2.2.1
+  have hseven := hfacts.2.2.2
+  obtain ⟨K, hK, N₁, hN₁, hmain⟩ := trace_split htop hbot hfacts hτ
+  refine ⟨K + (N₁:ℝ) ^ (1/4:ℝ), ?_⟩
+  intro ι X U E _ _ _ _ _ _ _ _ _ _ S π j A hπ hcard hA h3 hS hι
+  have hunif := uniform_of_seventh (U := U) hseven π hπ A hA h3
+  refine ⟨hunif, fun a => ?_⟩
+  set e := err τ d (Fintype.card X)
+  have he : 0 ≤ e := err_nonneg τ d (Fintype.card X)
+  have hq : 0 ≤ (N₁:ℝ) ^ (1/4:ℝ) := by positivity
+  have hj : (1:ℝ) ≤ 2 ^ j := one_le_pow₀ (by norm_num)
+  by_cases hN : N₁ ≤ Fintype.card X
+  · rw [tv_cond_live S]
+    choose Fs Rs hFR using
+      character_split hdual hmain S π A hπ hcard hA hN hS hι
+    have hsN : 1 ≤ Real.sqrt (Fintype.card X) := by
+      rw [show (1:ℝ) = Real.sqrt 1 from Real.sqrt_one.symm]
+      exact Real.sqrt_le_sqrt (by exact_mod_cast Fintype.card_pos)
+    have hinv := (inversion_of_split (liveSys S) (live_nonconstant S) _ Fs Rs
+      (fun s hs => (hFR s hs).1) (δ := K * e) (κ := K * e) (mul_nonneg hK he)
+      (mul_nonneg hK he) (fun s hs => (hFR s hs).2.1)
+      (fun s hs => le_trans (le_mul_of_one_le_left
+        (norm1_nonneg _ (live_nonconstant S) _) hsN) (hFR s hs).2.2)).2 a (hunif a)
+    refine le_trans (le_of_eq (tv_inst _ _ _ _)) (hinv.trans ?_)
+    nlinarith [mul_nonneg hq (mul_nonneg (by positivity : (0:ℝ) ≤ 2 ^ j) he)]
+  · refine (tv_fiber_le_one S _ a (hunif a)).trans ?_
+    have := one_le_err τ d (N := Fintype.card X) (N₁ := N₁) Fintype.card_pos (by omega)
+    have h1 : (N₁:ℝ) ^ (1/4:ℝ) * e ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * e := by nlinarith
+    have h2 : (K + (N₁:ℝ) ^ (1/4:ℝ)) * e ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * 2 ^ j * e := by
+      have : 0 ≤ (K + (N₁:ℝ) ^ (1/4:ℝ)) * e := by positivity
+      nlinarith
+    linarith
+
+/-- **Theorem 1 (Cubic projections)** for arbitrary tables, in the form of the paper:
+`N = 2^n`, `x'` the first `n' ∈ {n, n-1}` bits of `x` viewed in `F_{2^{n'}}` through any
+binary basis `e`, `D = A((x')^7)` for a surjective binary linear `A : F_{2^{n'}} → F^j`.
+Then (eq:multi) `TV((D,Z),(U_j,Z)) ≤ K 2^{j/2} err`, and if `3 ∤ n'`, `D` is uniform and
+(eq:fiber) `TV(L(Z | D = a), L(Z)) ≤ K 2^j err`. No balance or nonconstancy is assumed of
+the tables; `K` depends only on the interfaces, i.e. on `τ, c, d`. -/
+theorem cubic_projections_any (htop : TopBound) (hbot : BottomBound τ c d)
+    (hfacts : TraceFacts) (hτ : 0 < τ) :
+    ∃ K : ℝ, ∀ (ι U E : Type) [Fintype ι] [AddCommGroup U] [Module F U] [Fintype U]
+      [Field E] [Fintype E] [Algebra F E] (n n' : ℕ) (h : n' ≤ n), n ≤ n' + 1 →
+      ∀ (e : (Fin n' → F) ≃ₗ[F] E) (j : ℕ) (A : E →ₗ[F] (Fin j → F))
+      (S : System ι (Fin n → F) U),
+      Function.Surjective A →
+      RankPromise S.shift (width τ (2 ^ n)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
+      tv (S.jointLaw fun x => A (e (firstBits h x) ^ 7)) (fun p => S.law p.2 / 2 ^ j) ≤
+        K * Real.sqrt (2 ^ j) * err τ d (2 ^ n) ∧
+      (¬ 3 ∣ n' →
+        (∀ a, prob (fun x (_ : U) => A (e (firstBits h x) ^ 7) = a) = 1 / 2 ^ j) ∧
+        ∀ a, tv (S.condLaw (fun x => A (e (firstBits h x) ^ 7)) a) S.law ≤
+          K * 2 ^ j * err τ d (2 ^ n)) := by
+  obtain ⟨K₁, h₁⟩ := multi_any htop hbot hfacts hτ
+  obtain ⟨K₂, h₂⟩ := fiber_any htop hbot hfacts hτ
+  refine ⟨max K₁ K₂, ?_⟩
+  intro ι U E _ _ _ _ _ _ _ n n' h hn e j A S hA hS hι
+  set π : (Fin n → F) →ₗ[F] E := e.toLinearMap ∘ₗ firstBits h with hπdef
+  have hπ : Function.Surjective π := e.surjective.comp (firstBits_surjective h)
+  have hcardE : Fintype.card E = 2 ^ n' := by
+    rw [← Fintype.card_congr e.toEquiv, card_index]
+  have hcard : Fintype.card (Fin n → F) ≤ 2 * Fintype.card E := by
+    rw [card_index, hcardE, ← pow_succ']
+    exact Nat.pow_le_pow_right (by norm_num) hn
+  have hX := card_index n
+  have he := err_nonneg τ d (2 ^ n)
+  have hS' : RankPromise S.shift (width τ (Fintype.card (Fin n → F))) := by rwa [hX]
+  have hι' : (Fintype.card ι : ℝ) ≤ 2 * width τ (Fintype.card (Fin n → F)) +
+      c * Real.sqrt (width τ (Fintype.card (Fin n → F))) := by rwa [hX]
+  constructor
+  · have := h₁ ι (Fin n → F) U E S π j A hπ hcard hA hS' hι'
+    rw [hX] at this
+    refine this.trans ?_
+    have : 0 ≤ Real.sqrt (2 ^ j) * err τ d (2 ^ n) := by positivity
+    rw [mul_assoc, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_max_left _ _) this
+  · intro h3
+    have h3' : ¬ 3 ∣ Module.finrank F E := by
+      rwa [← e.finrank_eq, Module.finrank_fin_fun]
+    obtain ⟨hu, htv⟩ := h₂ ι (Fin n → F) U E S π j A hπ hcard hA h3' hS' hι'
+    refine ⟨hu, fun a => ?_⟩
+    have := htv a
+    rw [hX] at this
+    refine this.trans ?_
+    have : 0 ≤ (2:ℝ) ^ j * err τ d (2 ^ n) := by positivity
+    rw [mul_assoc, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_max_right _ _) this
+
+/-- (eq:trace) in the form of the paper, for arbitrary tables: for the original `n`-bit index
+viewed in `F_{2^n}` through any binary basis `e`, `sup_f |E (-1)^{Tr(x^7)} f(Z)| ≤ K err`. -/
+theorem trace_projection_any (htop : TopBound) (hbot : BottomBound τ c d)
+    (hfacts : TraceFacts) (hτ : 0 < τ) :
+    ∃ K : ℝ, ∀ (ι U E : Type) [Fintype ι] [AddCommGroup U] [Module F U] [Fintype U]
+      [Field E] [Fintype E] [Algebra F E] (n : ℕ) (e : (Fin n → F) ≃ₗ[F] E)
+      (S : System ι (Fin n → F) U) (f : (ι → F) → F),
+      RankPromise S.shift (width τ (2 ^ n)) →
+      (Fintype.card ι : ℝ) ≤ 2 * width τ (2 ^ n) + c * Real.sqrt (width τ (2 ^ n)) →
+      |𝔼 x, 𝔼 u, sign (Algebra.trace F E (e x ^ 7) + f (S.read x u))| ≤
+        K * err τ d (2 ^ n) := by
+  obtain ⟨K, hK⟩ := trace_any htop hbot hfacts hτ
+  refine ⟨K, ?_⟩
+  intro ι U E _ _ _ _ _ _ _ n e S f hS hι
+  have hX := card_index n
+  have hcardE : Fintype.card E = 2 ^ n := by
+    rw [← Fintype.card_congr e.toEquiv, card_index]
+  have := hK ι (Fin n → F) U E S e.toLinearMap 1 f e.surjective
+    (by rw [hX, hcardE]; omega) one_ne_zero (by rwa [hX]) (by rwa [hX])
+  rw [hX] at this
+  simpa [cubicTrace] using this
+
+/-- **Shamir sharing with leaked share bits**, for every choice of one Boolean function per
+share (balanced or not): in the width range of Theorem 1 the output laws of any two messages
+`a, a'` are within `TV ≤ K 2^j err` (if `3 ∤ n'`); the message `a = A((x')^7)` is uniform. -/
+theorem shamir_any (htop : TopBound) (hbot : BottomBound τ c d) (hfacts : TraceFacts)
+    (hτ : 0 < τ) :
+    ∃ K₀ : ℝ, ∀ (K E : Type) [Field K] [Fintype K] [Algebra F K] [Field E] [Fintype E]
+      [Algebra F E] (π : K →ₗ[F] E) (j b : ℕ) (A : E →ₗ[F] (Fin j → F)) (α : Fin b → K)
+      (T : Fin b → K → F),
+      Function.Surjective π → Fintype.card K ≤ 2 * Fintype.card E → Function.Surjective A →
+      ¬ 3 ∣ Module.finrank F E → Function.Injective α → (∀ k, α k ≠ 0) →
+      (b : ℝ) ≤ 2 * width τ (Fintype.card K) + c * Real.sqrt (width τ (Fintype.card K)) →
+      (∀ a, prob (fun x (_ : Fin (width τ (Fintype.card K)) → K) => A (π x ^ 7) = a) =
+        1 / 2 ^ j) ∧
+      ∀ a a', tv ((shamir (width τ (Fintype.card K)) α T).condLaw (fun x => A (π x ^ 7)) a)
+          ((shamir (width τ (Fintype.card K)) α T).condLaw (fun x => A (π x ^ 7)) a') ≤
+        K₀ * 2 ^ j * err τ d (Fintype.card K) := by
+  obtain ⟨K₁, h₁⟩ := fiber_any htop hbot hfacts hτ
+  refine ⟨2 * K₁, ?_⟩
+  intro K E _ _ _ _ _ _ π j b A α T hπ hcard hA h3 hα hα0 hb
+  set t := width τ (Fintype.card K)
+  obtain ⟨hu, htv⟩ := h₁ (Fin b) K (Fin t → K) E (shamir t α T) π j A hπ hcard hA h3
+    (shamir_rank t α hα hα0 T) (by rwa [Fintype.card_fin])
+  refine ⟨hu, fun a a' => ?_⟩
+  refine (tv_triangle _ ((shamir t α T).law) _).trans ?_
+  rw [tv_comm ((shamir t α T).law)]
+  have ha : ∀ a, tv ((shamir t α T).condLaw (fun x => A (π x ^ 7)) a) (shamir t α T).law ≤
+      K₁ * 2 ^ j * err τ d (Fintype.card K) := fun a => by
+    convert htv a using 2
+  have := add_le_add (ha a) (ha a')
+  linarith
 
 end Trace
 
