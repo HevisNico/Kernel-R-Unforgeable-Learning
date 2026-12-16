@@ -120,4 +120,74 @@ theorem log_spec [Fintype K] {g x : K} (hg : IsPrimitiveRoot g (Fintype.card K -
   rw [eq]
   exact ⟨hi, h⟩
 
+/-- Repeated squaring with a counter for field products. -/
+def square (x : K) : ℕ → ℕ → K × ℕ
+  | 0, _ => (1, 0)
+  | k+1, n =>
+    let r := square x k (n/2)
+    let y := r.1 * r.1
+    if n % 2 = 0 then (y, r.2+1) else (x*y, r.2+2)
+
+omit [DecidableEq K] in
+theorem square_spec (x : K) (k n : ℕ) (hn : n < 2^k) :
+    (square x k n).1 = x^n ∧ (square x k n).2 ≤ 2*k := by
+  induction k generalizing n with
+  | zero =>
+    rw [pow_zero] at hn
+    simp [square, Nat.eq_zero_of_le_zero (Nat.le_of_lt_succ hn)]
+  | succ k ih =>
+    rw [pow_succ] at hn
+    obtain ⟨eq, bound⟩ := ih (n/2) ((Nat.div_lt_iff_lt_mul (by decide : 0 < 2)).mpr hn)
+    have step : x^n = x^(n%2) * (x^(n/2) * x^(n/2)) := by
+      rw [← sq, ← pow_mul, mul_comm (n/2), ← pow_add, Nat.mod_add_div]
+    rw [square, step]
+    rcases Nat.mod_two_eq_zero_or_one n with he | ho
+    · simp only [he, ↓reduceIte, eq, pow_zero, one_mul, true_and]
+      omega
+    · simp only [ho, Nat.one_ne_zero, ↓reduceIte, eq, pow_one, true_and]
+      omega
+
+def power (x : K) (n : ℕ) := square x (n.log2+1) n
+
+omit [DecidableEq K] in
+theorem power_spec (x : K) (n : ℕ) :
+    (power x n).1 = x^n ∧ (power x n).2 ≤ 2*(n.log2+1) :=
+  square_spec _ _ _ Nat.lt_log2_self
+
+/-- Project to the subgroup of order r before taking a logarithm. -/
+def residue (m r : ℕ) (g x : K) : ℕ × ℕ :=
+  let a := power g (m/r)
+  let b := power x (m/r)
+  let k := log r a.1 b.1
+  (k, a.2 + b.2 + k)
+
+theorem residue_cost (m r : ℕ) (g x : K) :
+    (residue m r g x).2 ≤ 4*((m/r).log2+1) + r := by
+  have ha := (power_spec g (m/r)).2
+  have hb := (power_spec x (m/r)).2
+  have hc := (bounds (power g (m/r)).1 (power x (m/r)).1 r 1 0).2
+  simp only [residue, log]
+  omega
+
+theorem log_power {g : K} (hg : IsPrimitiveRoot g m) (hm : 0 < m) (k : ℕ) :
+    log m g (g^k) = k % m := by
+  have ht := Nat.mod_lt k hm
+  have eq : g ^ (k % m) = g ^ k := by rw [hg.eq_orderOf, pow_mod_orderOf]
+  have h := seek_iff g (g^k) m 1 0 (k % m) ht
+  simp only [one_mul, zero_add] at h
+  exact h.mpr ⟨eq, fun j hj e => hj.ne (hg.pow_inj (hj.trans ht) ht (e.trans eq.symm))⟩
+
+theorem residue_spec [Fintype K] {r : ℕ} (hr : 0 < r)
+    (div : r ∣ Fintype.card K - 1) {g x : K} (hg : IsPrimitiveRoot g (Fintype.card K - 1))
+    (hx : x ≠ 0) : let m := Fintype.card K - 1
+      (residue m r g x).1 = log m g x % r := by
+  let m := Fintype.card K - 1
+  have hm : 0 < m := Nat.sub_pos_of_lt Fintype.one_lt_card
+  have hz : IsPrimitiveRoot (g ^ (m/r)) r := hg.pow hm (Nat.div_mul_cancel div).symm
+  have eq : x^(m/r) = (g^(m/r))^(log m g x) := by
+    conv => lhs; lhs; rw [← (log_spec hg hx).2]
+    rw [← pow_mul, ← pow_mul, mul_comm]
+  change (residue m r g x).1 = log m g x % r
+  simp only [residue, (power_spec _ _).1, eq, log_power hz hr]
+
 end Andreev.Generator

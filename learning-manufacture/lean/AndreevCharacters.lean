@@ -27,7 +27,7 @@ structure Coord (K : Type) [Field K] (r : ℕ) where
 namespace Coord
 
 /-- Both character coordinates can be computed with one generator.
-Each lookup takes at most |K| - 1 field multiplications. -/
+Use two powers by repeated squaring and at most r additional products. -/
 def ofGenerator [Fintype K] [DecidableEq K] (hr : 0 < r)
     (div : r ∣ Fintype.card K - 1) (g : K) (hg : IsPrimitiveRoot g (Fintype.card K - 1)) :
     Coord K r := by
@@ -41,11 +41,16 @@ def ofGenerator [Fintype K] [DecidableEq K] (hr : 0 < r)
     change a % m = b % m
     apply hg.pow_inj (Nat.mod_lt _ pos) (Nat.mod_lt _ pos)
     rw [hg.eq_orderOf, pow_mod_orderOf, pow_mod_orderOf, e]
-  refine ⟨fun x => (log x : ZMod r), ?_, ?_⟩
+  let value := fun x => ((Generator.residue m r g x).1 : ZMod r)
+  have heq (x : K) (hx : x ≠ 0) : value x = (log x : ZMod r) := by
+    unfold value
+    rw [Generator.residue_spec hr div hg hx, ZMod.natCast_mod]
+  refine ⟨value, ?_, ?_⟩
   · intro x y hx hy
-    rw [← Nat.cast_add]
+    rw [heq _ (mul_ne_zero hx hy), heq _ hx, heq _ hy, ← Nat.cast_add]
     exact same (by rw [hlog _ (mul_ne_zero hx hy), pow_add, hlog _ hx, hlog _ hy])
   · intro x hx
+    rw [heq x hx]
     constructor
     · intro h
       obtain ⟨k, hk⟩ := (ZMod.natCast_eq_zero_iff (log x) r).mp h
