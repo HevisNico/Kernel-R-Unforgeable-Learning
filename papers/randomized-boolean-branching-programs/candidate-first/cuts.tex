@@ -1,0 +1,678 @@
+\input{../layout}
+\hypersetup{pdftitle={The rank of a candidate fibre},
+ pdfsubject={Sharp thresholds for matrix rank and rectangle covers at the midpoint}}
+\renewcommand{\running}{The rank of a candidate fibre}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/64f59efb0a307bce31cce6263061182dee9879c7/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.21}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems AW to AZ}{results}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\Real}{\mathrm{real}}
+\newcommand{\Id}{\mathrm{id}}
+\newcommand{\cP}{\mathcal P}
+\mast{Pseudorandomness and complexity}{The rank of a candidate fibre}
+\noindent\textbf{Abstract.} How much information must cross a cut
+of the input? We determine the minimum log rank of the matrices
+for individual candidates up to an additive constant at each fixed
+error strictly between successive thresholds. The lower bound
+allows a different cut for every candidate. A matching construction
+uses two independent families of functions on the two halves and
+a hidden choice among a constant number of ways to combine them.
+We also determine the order of the dimension needed to vary
+one half of the input while keeping the other half and the
+candidate fixed.
+\ruleend
+
+\sub{Model}
+Let $X$ be uniform on $2k$ bits. An observer knows $f$, sees
+$y=f(X)$ or an independent uniform $m$-bit word, then reads up
+to $k$ bits of $X$ adaptively. Write $\adv_k(f)$ for its maximum
+absolute acceptance gap. Computation is unrestricted. Put
+$\ell=k-m$, $D=\log k$ and $g=\lceil\log D\rceil$ with binary logs.
+
+Split the positions into two sets of size $k$, writing $X=(A,B)$.
+The candidate matrix has entries $M_y(A,B)=\ind\{f(A,B)=y\}$.
+Let $R(f)$ be the maximum over $y$ of the minimum rank of $M_y$
+over such cuts, working over any fixed field.
+
+\boxnote{Fix an integer $p\ge1$ and $1-1/p<\eps<1-1/(p+1)$.
+Take $\ell=g+C$ for any sufficiently large fixed integer
+$C\ge C_*(p,\eps)$. As $k$ grows,
+\[
+ \min_{f:\,\adv_k(f)\le\eps}\log R(f)
+    =\frac{k}{p}-\ell+2(1-1/p)g+O_{p,\eps}(1).                    \tag{1}
+\]
+The same formula holds with rank replaced by the minimum
+number of rectangles covering exactly the ones, even requiring
+a disjoint cover. The lower bound (AW)
+uses two rounds of bit reads. The upper bound (AX) works with one
+fixed cut for all $y$ and polynomial evaluation given $O_{p,\eps}(k^2)$
+public bits.}
+
+For $\eps<1/2$ this gives $m-O_\eps(1)$ bits of necessary
+communication in a deterministic protocol for testing membership
+in a fibre, even with the candidate known. In this case the upper
+bound takes the form $f(A,B)=H(A)+H'(B)$ with $m$-bit summands.
+Page 9 gives the finite bound $\adv_k(f)\ge(1-R(f)/2^m)/2$.
+Pages 11--14 give the separate dimension threshold
+$\Theta_\eps(\log k\log\log k)$ for differences within columns.
+The uniform choice of public parameters remains open.
+
+\topic{Testing a sequence of read allocations}
+\sub{Theorem AW}
+For each $y$ choose a cut and a relation $E_y$ on its two sides.
+Suppose
+\[
+  \beta=\Pr_{\Real}[(A,B)\in E_y],\qquad
+  \sum_y|E_y|\le L2^{2k}.
+\]
+Suppose each relation is the support of a matrix of rank at most
+$R$ over a field, or is covered exactly by at most $R$ rectangles
+$U\times V\subseteq E_y$. The alternatives can vary with $y$.
+Put $W=k/p+2(1-1/p)g$. For fixed integers $p\ge1$, $a\ge2$,
+any $T>0$ and all sufficiently large $k$,
+\[
+ \adv_k(f)\ \ge\ \frac{p\beta}{p+1}
+     -2^{2-a}-\frac{8L2^a}{T}-pRT^2\,2^{\ell-W}.                  \tag{2}
+\]
+In particular even approximate relations are useful if they cover
+enough of the true pairs at bounded total cost.
+
+\sub{Allocating the reads}
+Set $e_0=e_p=0$ and $e_i=1$ for $0<i<p$. Starting at zero, add
+$W-(e_i+e_{i+1})g$ for $i=0,\ldots,p-1$. Round each cumulative
+sum down, giving
+\[
+ 0=t_0<t_1<\cdots<t_p=k .
+\]
+For $i<j$ this gives
+\[
+ t_j-t_i+(e_i+e_j)g\ge(j-i)W-2(j-i-1)g-1\ge W-1.                \tag{3}
+\]
+Choose $j$ uniformly from $0,\ldots,p$. Allocate $t_j$ reads to
+$A$ and $k-t_j$ to $B$. A row is heavy for this choice if its
+degree in $E_y$ exceeds $U_j$, and a column if its degree exceeds
+$V_j$, where
+\[
+ U_j=T2^{k+\ell-t_j-e_jg},\qquad V_j=T2^{\ell+t_j-e_jg}.
+\]
+At either endpoint read the entire allocated side and accept
+if the word there is heavy. For $i<j$ we will need only the column
+test at $i$ and the row test at $j$. Both are present, including at the endpoints.
+
+\sub{Interior allocations}
+Test both sides, accepting if either test passes. On a side with
+$u$ reads, first read $u-a$ fixed positions. List all heavy words
+on this side agreeing with the answers. Use the last $a$ reads
+as on the next page.
+
+\topic{What two missed tests imply}
+\sub{Cost under the independent law}
+If the list has more than $D/2$ words, accept on this side.
+Otherwise there are at most $2^{D/2}=\sqrt k$ column patterns
+in the list and at least $k/(2p)$ positions still available for
+large $k$. Read $a$ positions of identical pattern. Accept on
+this side if their answers are all equal. A heavy word always
+passes. This is the final choice in
+\href{\base/choices.pdf\#page=2}{Theorem I}, applied to two lists.
+
+For a uniform candidate the mean size of $E_y$ is at most
+$L2^{k+\ell}$. On an interior side of budget $u$ the mean number
+of heavy words is thus at most $L2^{u+g}/T$. The first replies
+leave at most $L2^{a+g}/T$ words in expectation. By Markov's
+inequality the long list costs at most $4L2^a/T$, since $2^g<2D$.
+The fresh answers agree with probability $2^{1-a}$. At an endpoint
+the exact membership test costs at most $L/T$ by the same count.
+This proves the two ideal error terms in (2).
+
+\sub{Counting pairs missed at two allocations}
+Fix $i<j$. On a covered pair missed at both indices, the row
+has degree at most $U_j$ and the column at most $V_i$.
+Restrict to these rows and columns. A basis of at most $R$ rows
+meets every nonzero column. Thus there are at most $R U_j$
+nonzero columns and at most $R U_j V_i$ pairs. For a rectangle
+cover, each surviving rectangle has at most $U_j$ columns and
+$V_i$ rows, giving the same estimate even with overlaps.
+
+Sum over candidates and divide by $2^{2k}$. By (3) the real mass
+missed at both indices inside the relations is at most
+\[
+          2^{-k-\ell} R U_j V_i\le 2RT^2\,2^{\ell-W}.
+\]
+If a covered pair fails at $b$ indices, use $b\le1+\binom b2$.
+Sum over the $\binom{p+1}2$ pairs of indices and divide by $p+1$
+to obtain (2). Fixing the random index can only improve the
+signed gap for some choice.
+
+\boxnote{For exact fibres take $\beta=L=1$. Fix $a$ and then
+$T$ large enough in terms of $p/(p+1)-\eps$. Equation (2) gives
+$R\ge c_{p,\eps}2^{W-\ell}$. For $p=1$ only the two endpoint
+tests occur, so one round suffices.}
+
+\topic{A different combination for each interval}
+\sub{Theorem AX}
+Fix $p\ge1$ and $0<\delta<1/p$. We construct functions with
+$\adv_k(f)\le1-1/p+\delta$ and disjoint rectangle counts at
+most $2^{W-\ell+O_{p,\delta}(1)}$ on one cut. Take $\eta>0$ small
+with $10p\eta<\delta$. Use $\ell=g+C$ for a sufficiently large
+fixed integer $C$ depending on $p,\eta$, or any larger fixed
+integer. Assume $k$ sufficiently large. Keep the $t_i$ of page 2.
+
+\sub{Three parts of the output}
+Use the same split $A,B$ into halves throughout. For each
+$i=0,\ldots,p-1$ put
+\[
+ \alpha_i=k-t_{i+1}-e_{i+1}(g+C_0),\qquad
+ \beta_i=t_i-e_i(g+C_0),\qquad s_i=m-\alpha_i-\beta_i .
+\]
+Here $C_0$ is a sufficiently large fixed integer depending only
+on $p,\eta$. All lengths are nonnegative for large $k$ and
+\[
+ s_i=W-\ell+(e_i+e_{i+1})C_0+O(1).
+\]
+Choose two maps $F_i,G_i$ on $k$ bits with respective output
+lengths $\alpha_i,\beta_i$, and maps $H_i,H'_i$ each returning
+$s_i$ bits. Let $J,J'$ take values in $\mathbb Z/p\mathbb Z$.
+The encoder computes
+\[
+ i=J(A)+J'(B)\pmod p,\qquad
+ f(A,B)=\big(F_i(A),\,G_i(B),\,H_i(A)+H'_i(B)\big),              \tag{4}
+\]
+using binary addition in the last part. The index is omitted.
+
+For fixed $y$ and $i$ parse the candidate at these lengths.
+Specify $J(A)$ and $H_i(A)$. Then $J'(B)$ and $H'_i(B)$ are
+forced. All remaining conditions concern one half each, giving
+one rectangle. Distinct choices give disjoint rectangles since
+every pair fixes the index and both specified values. The total
+is at most $p\sum_i2^{s_i}$. This also bounds rank over every field.
+
+\sub{Why the index is hidden}
+Assign a complete path with $t$ reads in $A$ to the unique
+interval $t_i\le t<t_{i+1}$, putting $t=k$ in the last interval.
+On such paths we will recover nearly $1/p$ of the ideal mass
+from (4) using just index $i$. Indeed $t\le t_{i+1}$ and $k-t\le k-t_i$ are exactly the
+caps for the two separate targets on page 6. The allocation can
+depend on all answers. We assign paths only in the proof.
+
+For example, at $p=2$ the dividing point is $\lfloor k/2\rfloor$.
+The first interval has no separate target on $B$, and the second
+has none on $A$. Each uses $k/2-\ell+g+O(1)$ mixed bits.
+
+\topic{Random tables with short descriptions}
+\sub{A moment estimate}
+Let $Z$ be the sum of $2k$-wise independent variables in $[0,1]$
+and $\E Z\le N$ with $N\ge k$. For any $0<\gamma<1$,
+\[
+ \Pr[|Z-\E Z|\ge\gamma N]\le
+                  2\left(\frac{4\mathrm e k}{\gamma^2N}\right)^k.    \tag{5}
+\]
+Indeed the centred moment of order $2k$ is unchanged by replacing
+the variables by mutually independent copies with the same marginals.
+For independent variables and $|\theta|\le1$, convexity on
+$[0,1]$ and $\exp(\theta)-1-\theta\le\theta^2$ give
+\[
+          \E\exp(\theta(Z-\E Z))\le\exp(N\theta^2).
+\]
+Add the inequalities for both signs at $\theta=\sqrt{k/N}$ and
+keep the term of degree $2k$. Use $(2k)!\le(2k)^{2k}$ and Markov's
+inequality. In particular $N\ge 2^{20}\gamma^{-2}k$ makes the
+right side of (5) smaller than $2^{-14k}$.
+
+\sub{The tables}
+Take all maps in (4) independently, each with $2k$-wise
+independent uniform binary values. For $J,J'$ reduce a constant
+number $b$ of bits modulo $p$ with $2^{-b}\le\eta$. The probability
+of any one residue differs from $1/p$ by at most $\eta$.
+This also handles $p=1$.
+
+Use independent polynomials of degree below $2k$ over a binary
+field of degree the next power of two at least $\max(k,b)$.
+Evaluate at distinct padded arguments and truncate in a fixed
+basis. Interpolation gives the asserted independence. The field
+can be built by successive quadratic extensions as in
+\href{\base/translate.pdf\#page=10}{R, page 10}. Alternatively
+include a defining irreducible polynomial in the public data.
+The coefficients cost $O_{p,\delta}(k^2)$ bits and evaluation
+takes deterministic polynomial time.
+
+\sub{How many tests are needed?}
+Put $r=\lfloor\log(k/D)\rfloor$. A test fixes a coordinate face,
+then a labelled binary decision tree of depth $r$ on the free
+positions. There are at most $3^{2k}(2k)^{2^r}2^{2^r}$ choices.
+Even including an $m$-bit candidate and the index, or the
+single-side tests below, the total is below $2^{7k}$ for large $k$.
+All the maps will be fixed before the observer chooses any test.
+
+\topic{Controlling the first two parts}
+\sub{A measure for each target}
+Fix $i$ and abbreviate $\alpha=\alpha_i$, $\beta=\beta_i$, $s=s_i$.
+Parse $y=(u,v,w)$ as in (4). On the first half let $P_A$ be
+uniform and define $\nu_A$ by density $2^\alpha\ind\{F_i=u\}$
+relative to $P_A$. Define $P_B,\nu_B$ with $G_i=v$ in the same
+way. The measures $\nu_A,\nu_B$ need not be normalized.
+
+For every event $E$ decided with at most $t_{i+1}$ reads on $A$,
+we can ensure
+\[
+                    |\nu_A(E)-P_A(E)|\le\eta .                     \tag{6}
+\]
+Indeed for $\alpha=0$ it holds identically. Otherwise pad a tree
+to depth $t_{i+1}$ using distinct positions on each path. Fix a
+prefix face at depth $t_{i+1}-r$, positive for large $k$. For
+each labelled suffix let $z$ be its accepted fraction of the
+face. The number of accepted inputs hitting $u$ has mean $zN$,
+where
+\[
+        N=2^{k-t_{i+1}+r-\alpha}=2^{g+C_0+r}\ge 2^{C_0-1}k .
+\]
+By (5) it is within $\eta N$ of this mean simultaneously on all
+tests except with probability $o(1)$ over the tables, taking
+$C_0$ large enough. Multiply by $2^{\alpha-k}$ and sum over the
+prefixes. The errors sum to at most $\eta$. The proof on $B$ uses
+cap $k-t_i$ and length $\beta$. Fix successful first tables for
+all indices and targets.
+
+\sub{Reading both halves}
+Let $P=P_A P_B$ and $\nu=\nu_A\nu_B$. On events decided by a
+tree respecting both caps on every path,
+\[
+                       |\nu(E)-P(E)|\le 3\eta .                     \tag{7}
+\]
+With $B$ fixed, simulate its replies for free and apply (6).
+Integrating against $\nu_B$ costs at most $(1+\eta)\eta$ since
+(6) on the whole second space bounds its mass. Change the
+second measure in the same way with $P_A$ fixed.
+
+Any union of leaves assigned to $i$ satisfies this rule. Reject
+when the next read would exceed either cap, since such a path
+cannot end in an assigned leaf. The same applies to a selection
+of prefix faces still within both caps, stopping at their depth.
+
+In particular, the caps are enforced in the analysis even if the
+original tree makes a highly unbalanced allocation on other
+paths. Only the events being estimated must be recognizable
+within the caps.
+
+\topic{Mixing the two halves on a prefix}
+Consider a prefix face $P_0$ at depth $k-r$ respecting both caps.
+Write it as $A_0\times B_0$. Call it good if
+\[
+  \nu_A(A_0)\le2 P_A(A_0),\qquad \nu_B(B_0)\le2P_B(B_0).
+\]
+In any tree, the ideal mass of eligible prefixes violating the first
+condition is at most $\eta$. Indeed their union is decided within
+the caps, and $\nu_A P_B$ gives it at least twice its ideal mass.
+Apply (6) at fixed $B$ and integrate. The same holds for the second
+condition. Prefixes outside the caps have no leaf assigned to $i$.
+
+\sub{The smaller list}
+On a good face form the two lists of words meeting the first two
+targets, one in each half. Let $Q=2^{\ell+r}$, so $Q\ge2^{C-1}k$.
+The product of list sizes is at most
+\[
+                 4\cdot 2^{k+r-\alpha-\beta}=4\cdot 2^s Q .
+\]
+In particular the smaller list has size at most $2\sqrt{2^sQ}$. Since
+$s=k/p+O_{p,\delta,C}(\log\log k)$, this is at most $2^{2s/3}$
+eventually. Ties are settled by side. With the first tables fixed, expose $H_i,J$ on
+the smaller side, exchanging primes if needed.
+
+Except with probability at most $2^{-14k}$, no value of $H_i$
+occurs more than $b_0=120p$ times on the smaller list. Indeed
+the probability of even $b_0$ equal values is at most
+\[
+               2^{2sb_0/3}\,2^{-s(b_0-1)}\le2^{-14k}
+\]
+for large $k$ since $s\ge k/(2p)$. We used only independence on
+$b_0\le 2k$ distinct arguments. Empty lists require no estimate.
+
+\sub{One score for each word of the larger list}
+Fix any labelled suffix. Let $M$ count accepted pairs of list
+entries and $Z$ count those also giving $H_i+H'_i=w$ and
+$J+J'=i$. Conditional on the smaller side tables, each word of
+the larger list contributes a score between zero and $b_0$ to $Z$,
+because its value forces a single hash value on the smaller side.
+These scores are $2k$-wise independent. No independence between
+different pairs using the same word is required.
+
+\topic{From the scores to a bound for every tree}
+\sub{Completing the count}
+Conditional on the exposed tables, each accepted pair contributes
+with probability at least $(1/p-\eta)2^{-s}$ and at most $2^{-s}$.
+In particular
+\[
+            (1/p-\eta)2^{-s}M\le \E Z\le 4Q.
+\]
+Use (5) for $Z/b_0$ with $N=4Q/b_0$, $\gamma=\eta/4$. For
+sufficiently large $C$ this gives
+\[
+                  Z\ge(1/p-\eta)2^{-s}M-\eta Q                     \tag{8}
+\]
+except with probability at most $2^{-14k}$ on the remaining
+tables. This argument conditions separately for each test.
+Including the multiplicity event, the union bound of page 5
+fixes one choice satisfying (8) on every good prefix and suffix.
+
+\sub{All paths and candidates}
+Fix a candidate and the observer's coins. Cache repeated reads
+and pad each path to $k$ distinct reads, retaining its label. Let $E_i$ denote the event of an accepting leaf assigned to $i$ and
+$E'_i$ its intersection with the good prefix event. The latter is a union of assigned
+leaves too. By (7) and the discarded ideal mass,
+\[
+                 \nu(E'_i)\ge P(E_i)-5\eta .
+\]
+Label each good prefix's suffix to accept precisely those leaves
+in $E'_i$. Multiply (8) by $2^{m-2k}$. The term with $M$ now
+uses weight $2^{\alpha+\beta-2k}$ per pair, exactly its weight
+under $\nu$. The error is $\eta 2^{-(k-r)}$, so it sums to at
+most $\eta$ over these prefixes. Writing $I$ for the index in (4),
+\[
+ 2^m P[f(X)=y,\ I=i,\ E_i]
+        \ge (1/p-\eta)\nu(E'_i)-\eta
+        \ge P(E_i)/p-7\eta .
+\]
+Sum in $i$, then average over uniform $y$, allowing the whole
+tree to depend on $y$. Real acceptance is at least ideal acceptance
+divided by $p$, less $7p\eta$. The deficit is at most
+$1-1/p+7p\eta$. Complement the labels for the opposite direction.
+This proves AX and hence (1).
+
+\boxnote{The slack $g+C_0$ is charged only on sides with a nonempty
+first or second target. Each interior boundary contributes twice,
+and the two endpoints contribute nothing. This gives the same
+$2(p-1)g$ total as in the read allocations on page 2.}
+
+\topic{An exact bound from the two endpoints}
+At small error a weighted argument dispenses with all constants
+in the collision estimate. Use any cut for each $y$. Let $R_y$ be
+the rank of any matrix with support exactly $f^{-1}(y)$ on that
+cut, or the number of rectangles in any exact cover of this
+support. Write $\overline R=2^{-m}\sum_y R_y$.
+
+\boxnote{\textbf{Endpoint bound.} At every length, with no balance
+or computation hypothesis,
+\[
+           \adv_k(f)\ge \frac12\left(1-\frac{\overline R}{2^m}\right).
+                                                                    \tag{9}
+\]
+The two tests each read one entire side selected by the candidate.
+The bound also applies when each candidate takes the smallest
+of the permitted costs across cuts and fields.}
+
+\sub{A weighted count of edges}
+Fix $y$. Write $d_a,d'_b$ for the degrees at the endpoints of
+an edge $(a,b)$ in its bipartite graph. Then
+\[
+               \sum_{(a,b)\in f^{-1}(y)}\frac1{d_a d'_b}\le R_y .
+\]
+Indeed order the rows uniformly at random. Assign every nonempty
+column to its earliest incident row. Give this row credit $1/d_a$
+for that column. Its total credit is at most one. From every row
+receiving credit select one assigned column. In the induced square
+matrix, ordered by the selected rows, each selected column has a
+nonzero diagonal entry and zeros above it. This proves the rank
+bound. No rectangle in the support can cover two of these diagonal
+entries. The expected total credit is the displayed sum, since
+each incident row has probability $1/d'_b$ of being first.
+
+\sub{Clipping the two marginals}
+Let $\lambda=2^\ell$. Read the row and accept if $d_a>\lambda$.
+The signed gap is $2^{-2k}\sum_{y,a}(d_a-\lambda)_+$, since
+the independent candidate and row have mass $2^{-m-k}$ per pair.
+The column test gives the analogous gap. Give each edge weight
+$\min(1,\lambda/d_a)\min(1,\lambda/d'_b)$. The total loss from
+unit weights is at most the sum of the two excess counts, by
+$1-uv\le(1-u)+(1-v)$ for $u,v\in[0,1]$. Thus
+\[
+     2^{2k}(1-2\adv_k(f))\le\text{total weight}
+                        \le\lambda^2\sum_y R_y .
+\]
+This gives (9). In particular $h$-bit membership certificates
+force advantage at least $(1-2^{h-m})/2$.
+
+\topic{Consequences and limits of the obstruction}
+\sub{How often can a cheap cut exist?}
+Let $\mathcal B$ contain the candidates for which some cut has
+rank or rectangle count below $c2^{W-\ell}$. Use their exact
+fibres in (2) and the empty relation elsewhere. For each fixed
+$\rho>0$, choose $a,T$ and then $c>0$ so that the error terms
+total at most $\rho$. Write $b,b'$ for the real and ideal
+probabilities of $\mathcal B$. Rejecting off $\mathcal B$ gives
+a gap at least $pb/(p+1)-\rho$. Accepting off it adds $b'-b$.
+Taking the larger bound gives
+\[
+             \max(b,b')\le (1+1/p)(\adv_k(f)+\rho).
+\]
+Thus the high rank conclusion holds across all cuts simultaneously
+for the remaining candidates, including for fields chosen by $y$.
+
+\sub{Communication and memory}
+A deterministic protocol testing a candidate uses at most $2^h$
+accepting transcripts if at most $h$ bits are exchanged. Each
+transcript fixes a rectangle, since the decisions with a fixed
+history constrain just the speaker's side. The same count holds
+for a cover certified by an $h$-bit index with separate local
+checks. Thus for $\eps<1/2$, page 9 requires
+$h\ge m+\log(1-2\eps)$ in the worst case, even if each candidate
+selects a different cut and protocol.
+
+For a one-pass evaluator returning the output at the end, suppose
+only $h$ state bits pass from the first fixed half to the second.
+There is an even simpler test. Read the second half and check
+whether some state produces the candidate. At most $2^h$ outputs
+are possible, giving advantage at least $1-2^{h-m}$. Thus
+$\eps<1/2$ requires $h\ge m$. In (4) with $p=1$, sending $H_0(A)$
+suffices. This counts only the state carried across the cut.
+
+\sub{What a general negative answer would require}
+The construction permits public parameters. No choice of a
+particular low rank representation is imposed on a general uniform
+algorithm. By \href{\base/linear.pdf\#page=1}{Theorem K}, for fixed
+error a polynomial-time constructible circuit on $A-b$ bits has
+$A=\Theta(k)$ output bits and $b=\Omega(k)$ at the midpoint.
+Every missing word supplies working parameters for evaluation.
+Thus a general impossibility would also exclude polynomial-time
+selection of a missing word even for this one circuit per length.
+
+For precision, a prefix $v$ extends to a missing word exactly when
+$\exists z\,\forall x\ [G_{2k}(x)\ne vz]$ at the prescribed lengths.
+Trying the zero child first finds a word with $A$ queries to this
+one predicate. A general refutation would therefore place the
+predicate outside polynomial time. This does not follow from AW.
+The positive transition errors $1-1/p$ are also left open by (1).
+
+\topic{Differences within columns}
+A fibre can have high matrix rank even when the allowed changes
+in one half lie in a small linear space. For any ordered cut into
+halves define
+\[
+ V_y=\operatorname{span}_{\bits}\{a+a':\ \exists b,\quad
+                       f(a,b)=f(a',b)=y\}.
+\]
+The column $b$ can change between generators. Let $h_y$ be the
+minimum dimension of $V_y$ over cuts. This quantity is zero for
+an empty fibre.
+
+\boxnote{\textbf{Theorems AY and AZ.} For every fixed $0<\eps<1$
+and $\ell=g+C$ with $C$ a sufficiently large fixed integer,
+\[
+              \min_{f:\,\adv_k(f)\le\eps}\max_y h_y
+                         =\Theta_\eps(Dg).                          \tag{10}
+\]
+The lower bound holds without a length hypothesis. The upper
+bound uses one cut and $O_\eps(k^2)$ public bits.}
+
+\sub{Proof of AY}
+Fix an integer $a\ge1$. On candidates with $h_y\le h$ choose
+a witnessing cut. Read all but $g$ bits of $B$. Each completion
+specifies at most one coset of $V_y$ containing the possible
+values of $A$. List a representative for each nonempty column.
+The possible $A$ words therefore lie in a linear space of dimension
+at most $h+2^g$. This bound adds the number of columns to the
+dimension of the common direction.
+
+Take $j=\lfloor g/(2a)\rfloor$. Whenever
+\[
+                    h+2^g+a<\log\binom{k}{j},                      \tag{11}
+\]
+more than $2^a$ masks of weight $j$ give identical parities on
+a basis of this space. Add one such mask to the others. The
+differences span at least $a$ dimensions and annihilate every
+possible word. Choose $a$ independent differences. Their combined
+support has size at most $2aj\le g$. Read those positions and
+accept if all checks vanish, as in
+\href{\base/pairs.pdf\#page=11}{AK}. Conditional on the first
+replies and $y$, ideal acceptance is exactly $2^{-a}$.
+
+Rejecting or accepting on all remaining candidates shows that
+the mass of $\{y:h_y\le h\}$ in either law is at most
+$\adv_k(f)/(1-2^{-a})$. Indeed for real and ideal masses $b,b'$
+the two gaps are $b-2^{-a}b'$ and $(1-2^{-a})b'$.
+Choose $1-2^{-a}>\eps$. Since $\log\binom{k}{j}\ge j\log(k/j)$
+and $2^g<2D$, (11) holds at $h=\lfloor Dg/(8a)\rfloor$ for
+large $k$. This proves the lower bound.
+
+\topic{Keeping almost all output bits linear in one half}
+\sub{Proof of AZ}
+Put $h=4g\lceil D\rceil$ and take a binary $h$ by $k$ matrix
+$H$ of full row rank in which every $4g$ columns are independent.
+Use the first $4g$ powers starting at zero on $k$ distinct points
+of $\mathbb F_{2^{\lceil D\rceil}}$. Expand each row in a binary
+basis, discard dependent rows and extend to $h$ independent rows.
+The Vandermonde determinant gives the column property. This part
+is uniform, since the field degree is $O(\log k)$.
+
+Take $L$ of rank $k-h$ with kernel the row space of $H$. Use
+\[
+            f(A,B)=(LA+P(B),\,Z(A,B)),                             \tag{12}
+\]
+where the two output lengths are $k-h$ and $h-\ell$. Take $P,Z$
+independently from the polynomial families on page 5, with field
+degree at least $2k$ for the second map. Every $V_y$ lies in
+$\ker L$. It remains to show that some choice works for all trees.
+
+\sub{A leaf and its column count}
+Fix a complete leaf with $u$ reads on $A$, on a set $S$, and
+$k-u$ reads on $B$, leaving a free set $T$ of size $u$ there.
+Write $v$ for the first target. The solutions of
+$LA=v+P(B)$ for one completion of $B$ form a coset of $\ker L$.
+Their restrictions to $S$ form a coset of the row space of
+$H_S$, of dimension $q=\rk H_S$. If the observed $A$ bits
+belong to this coset, exactly $2^{h-q}$ words on the first
+side work. Otherwise none do.
+
+Fix the $B$ face, $S$ and $q$. As $v$ and the observed $A$ bits
+vary, the test on $P(B)$ asks for one of just $2^{u-q}$ values
+of a fixed quotient map. Indeed choose a linear right inverse $R$
+of $L$. The condition is
+\[
+             (RP(B))_S \equiv A_S+(Rv)_S
+                              \pmod{\operatorname{row}(H_S)} .
+\]
+This quotient map is onto because the image of $R$ plus $\ker L$
+is the whole space. Thus the mean number of successful completions
+is $2^q$. For $u\le4g$ the count is identically $2^q$.
+
+\boxnote{It suffices to control the counts for all free sets $T$
+through a typical uniform $B$. This saves the cost of specifying
+the other $k-u$ replies when $u$ is small.}
+
+\topic{All choices through a typical input}
+\sub{Rank from the column property}
+Take $u>4g$. All sums of at most $2g$ columns of $H_S$ are
+distinct, since a collision would use at most $4g$ columns.
+Consequently
+\[
+  2^q\ge\sum_{j=0}^{2g}\binom uj
+      \ge \frac{u}{4g}\sum_{j=1}^{2g}\binom{4g}j
+      \ge \frac{u\,2^{4g}}{8g}.                                    \tag{13}
+\]
+The middle inequality uses $\binom uj/u$ nondecreasing for
+$j\ge1$. In particular $2^q/(uD)$ tends to infinity uniformly
+over these sets.
+
+\sub{Fix the first table}
+Fix $0<\eta<\eps/5$ and any word $b$ on the second side.
+For given $S,T$ consider the $B$ face through $b$ leaving $T$
+free. For a given quotient value its count is a sum of $2k$-wise
+independent indicators with mean $2^q$. Put
+$j_*=\min(k,\lceil uD\rceil)$. Apply (5) with $j_*$ in place
+of $k$ and $N=2^q$. By (13) the probability of relative error
+above $\eta$ is at most $2^{-14j_*}$ for large $k$.
+
+There are at most $\binom ku^2 2^u\le 2^{3j_*}$ choices of sets
+and quotient values, using both $\binom ku\le k^u$ and
+$\binom ku\le2^k$. Summing over $u>4g$ gives failure probability
+$o(1)$ for this $b$. Average over $b$ and fix $P$ with at most
+$\eta$ exceptional mass under uniform $B$.
+
+\sub{Which leaves can be lost?}
+Call a complete leaf regular if the quotient count for its sets,
+second-side face and required value is within the stated relative
+error. Every path through a nonexceptional $B$ ends in a regular
+leaf, for every first target and every adaptive tree. Hence the
+ideal mass of all irregular leaves is at most $\eta$ for each
+candidate and tree. On each regular leaf the number of inputs
+meeting the first target is
+\[
+                (1\pm\eta)2^q\,2^{h-q}=(1\pm\eta)2^h .
+\]
+This count depends only on the leaf and the first table.
+No assumptions on the distribution of $B$ in the real experiment
+are used in discarding irregular leaves.
+
+\topic{Filling the remaining output positions}
+\sub{One choice for all continuations}
+Fix the candidate $(v,w)$ and a face at depth $k-r$, where
+$r=\lfloor\log(k/D)\rfloor$ as on page 5. Fix any labelled
+depth-$r$ continuation. Keep only regular accepting leaves.
+Let $z$ be their fraction among all $2^r$ leaves. Collect the
+inputs in these leaves meeting the first target. There are
+$(1\pm\eta)z2^{h+r}$ distinct inputs, fixed independently of $Z$.
+
+Each collected input also hits $Z=w$ with probability
+$2^{-(h-\ell)}$. Their indicators are $2k$-wise independent.
+The mean count belongs to $(1\pm\eta)zQ$ for $Q=2^{\ell+r}$.
+Apply (5) with $N=2Q$ and $\gamma=\eta/2$. Taking $C$ sufficiently
+large gives a count at least $(z-2\eta)Q$ except with probability
+at most $2^{-14k}$. As on page 5, fewer than $2^{7k}$ tests suffice.
+Fix $Z$ working for all of them.
+
+\sub{Sum over prefixes}
+For every candidate and full tree, multiply the last count by
+$2^{m-2k}$. Since $2^{m-2k}Q=2^{-(k-r)}$, summing over the
+prefixes gives at least the ideal mass of regular accepting leaves
+minus $2\eta$. The irregular ideal mass is at most $\eta$. Thus
+\[
+ 2^m\Pr[f(X)=y,\ \text{tree accepts}]
+              \ \ge\ \Pr[\text{tree accepts}]-3\eta .
+\]
+The tree here is the one chosen for $y$. Average over uniform
+$y$ and complement the labels to obtain $\adv_k(f)\le3\eta$.
+This proves AZ.
+
+\sub{How many arbitrary output bits are necessary?}
+More generally suppose an invertible linear change of output
+coordinates gives $(MA+P(B),Z(A,B))$ with $s$ bits in the last
+part. If $M$ has rank $r_0$, reading all of $B$ and testing
+consistency of the first part gives advantage at least
+$1-2^{r_0-(m-s)}$. At fixed error below one, every fibre therefore
+has $h_y\le k-r_0\le \ell+s+O_\eps(1)$ on this cut.
+By AY at the target loss,
+\[
+                          s=\Omega_\eps(\log k\log\log k).
+\]
+Equation (12) attains this order with public parameters. No
+degree or complexity bound is assumed on $P$ or $Z$ in the
+lower bound.
+\end{document}
