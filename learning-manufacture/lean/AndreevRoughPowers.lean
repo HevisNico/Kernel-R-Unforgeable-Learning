@@ -72,7 +72,7 @@ theorem prime_factors : primesOnly = factors ell (primePart ell) := by
   funext n
   unfold primesOnly primeTerms factors
   change primePart (fun p => ell p * ell p) n + _ = primePart ell n * ell n + _
-  by_cases hp : n.Prime <;> simp [primePart, hp]
+  by_cases hp : n.Prime <;> simp [primePart, hp, ell]
 
 theorem classCount_le (k : ℕ) : classCount k ≤ step k := by
   have bound := Fintype.card_le_of_injective (fun a : GroupAt k => a.val)
