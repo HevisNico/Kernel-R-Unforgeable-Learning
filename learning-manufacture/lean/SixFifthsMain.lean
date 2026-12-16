@@ -204,6 +204,30 @@ theorem pow_le_six_fifths (n : ℕ) : (n:ℝ) < (2:ℝ)^((6*n:ℝ)/5) := by
   have : (0:ℝ) ≤ n := Nat.cast_nonneg n
   linarith
 
+theorem six_fifths_le_floor (n : ℕ) : (2:ℝ)^((6*n:ℝ)/5) ≤ 2 * (2:ℝ)^(6*n/5 : ℕ) := by
+  rw [← pow_succ',← Real.rpow_natCast]
+  apply Real.rpow_le_rpow_of_exponent_le (by norm_num)
+  have h : 6*n < 5*(6*n/5+1) := by omega
+  have h' : ((6*n : ℕ) : ℝ) < ((5*(6*n/5+1) : ℕ) : ℝ) := by exact_mod_cast h
+  push_cast at h' ⊢
+  linarith
+
+/-- The residual bound in the denominator-free form `2^⌊6n/5⌋ ≤ R·2^C`
+gives the interface `ResidualBound`. -/
+theorem residualBound_of_nat (C N : ℕ)
+    (h : ∀ n, N ≤ n → ∀ π : Order n, ∃ k,
+      2^(6*n/5) ≤ (rows n (left π k) (right π k)).card * 2^C) : ResidualBound := by
+  refine ⟨1/(2*2^C),by positivity,N,fun n hn π => ?_⟩
+  obtain ⟨k,hk⟩ := h n hn π
+  refine ⟨k,?_⟩
+  have hk' : (2:ℝ)^(6*n/5 : ℕ) ≤ (rows n (left π k) (right π k)).card * 2^C := by
+    exact_mod_cast hk
+  have hp : (0:ℝ) < 2^C := by positivity
+  calc 1/(2*2^C) * (2:ℝ)^((6*n:ℝ)/5) ≤ 1/(2*2^C) * (2 * (2:ℝ)^(6*n/5 : ℕ)) :=
+        mul_le_mul_of_nonneg_left (six_fifths_le_floor n) (by positivity)
+    _ = (2:ℝ)^(6*n/5 : ℕ) / 2^C := by field_simp
+    _ ≤ (rows n (left π k) (right π k)).card := by rwa [div_le_iff₀ hp]
+
 /-- The residual bound with `k ≤ 2n` and for every `n ≥ 1`, as stated in Theorem 1. -/
 theorem residual_bound_all (hr : ResidualBound) :
     ∃ c : ℝ, 0 < c ∧ ∀ n, 1 ≤ n → ∀ π : Order n, ∃ k ≤ 2*n,
