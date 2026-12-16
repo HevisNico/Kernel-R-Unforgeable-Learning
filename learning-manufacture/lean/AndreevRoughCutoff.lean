@@ -33,7 +33,8 @@ theorem excluded_cover (Y n : ℕ) :
   have bad : ¬m.Coprime Y.factorial := by
     intro co
     apply nz
-    simp [w, unrestricted, retained, coefficient, co]
+    unfold w unrestricted retained coefficient
+    rw [ite_eq_left co, sub_self]
   have val : w m = vonMangoldt m / m := by
     simp [w, unrestricted, retained, coefficient, bad]
   have ne : vonMangoldt m ≠ 0 := by
@@ -97,7 +98,7 @@ theorem quotient_log {m n : ℕ} (hp : 0 < m) (le : m ≤ n) :
   have h : Real.log ((2:ℕ) : ℝ) ≤ 1 := by
     push_cast
     linarith only [Real.log_two_lt_d9]
-  linarith only [top,h]
+  exact sub_le_iff_le_add'.mpr (top.trans (add_le_add_left h _))
 
 end Andreev.Tower
 end

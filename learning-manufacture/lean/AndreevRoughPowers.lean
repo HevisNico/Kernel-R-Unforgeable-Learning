@@ -48,7 +48,8 @@ theorem proper_cover {Y : ℕ} (hy : 0 < Y) (n : ℕ) :
     apply nz
     simp [w, onPrimes_zero Y m composite, retained, coefficient, bad]
   have val : w m = vonMangoldt m / m := by
-    simp [w, onPrimes_zero Y m composite, retained, coefficient, co]
+    unfold w
+    rw [onPrimes_zero Y m composite, sub_zero, retained, coefficient, ite_eq_left co]
   have ne : vonMangoldt m ≠ 0 := by
     intro e
     apply nz
