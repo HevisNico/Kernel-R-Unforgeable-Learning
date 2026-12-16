@@ -1040,6 +1040,64 @@ import QuantLimitsDesign
 import QuantLimitsWalsh
 import QuantLimitsEquiv
 import QuantLimitsNegative
+import LeakWeilStepanov
+import LeakWeilPowerSums
+import LeakWeilOdd
+import LeakWeilEta
+import LeakWeilIndex
+import LeakWeilProjection
+import LeakWeilPaper
+import LeakSquare
+import LeakDefs
+import LeakRecovery
+import LeakBlocks
+import LeakUpper
+import LeakConsensus
+import LeakCube
+import LeakBalanced
+import LeakPullback
+import LeakInversion
+import LeakLocal
+import LeakAvoid
+import LeakSplit
+import LeakShamir
+import LeakDensity
+import LeakCodesLP
+import LeakCodesWords
+import LeakCodesWindow
+import LeakCodesSum
+import LeakCodesGoal
+import LeakCodesModel
+import LeakCodesBias
+import LeakReduceBase
+import LeakReduceHybrid
+import LeakReduceSudan
+import LeakReduceAnchor
+import LeakReduceCorrect
+import LeakReduceLocal
+import LeakReduceSlices
+import LeakReduceExtract
+import LeakReduceCompile
+import LeakReduceConsensus
+import LeakReduceBudget
+import LeakReduceMain
+import LeakBridgeTrace
+import LeakBridgeSquare
+import LeakBridgeBottom
+import LeakBiasCube
+import LeakBiasLaw
+import LeakBiasMoment
+import LeakBiasSplit
+import LeakBiasTheorem
+import LeakTheorem
+import LeakVotersBasic
+import LeakVotersCode
+import LeakVotersReads
+import LeakVotersWitness
+import LeakVotersTrials
+import LeakVotersLabels
+import LeakVotersLimit
+import LeakVotersDesign
 
 /-! # Axiom audit
 
@@ -1271,7 +1329,18 @@ def auditedModules : List Name := [
   `QuantSmallHit, `QuantSmallNorm, `QuantSampler, `QuantBridgeLarge, `QuantBridgeBall,
   `QuantTheorem, `QuantLimitsBins, `QuantLimitsUniform, `QuantLimitsSketch, `QuantLimitsVote,
   `QuantLimitsPrefix, `QuantLimitsCode, `QuantLimitsHybrid, `QuantLimitsDesign, `QuantLimitsWalsh,
-  `QuantLimitsEquiv, `QuantLimitsNegative
+  `QuantLimitsEquiv, `QuantLimitsNegative,
+  `LeakWeilStepanov, `LeakWeilPowerSums, `LeakWeilOdd, `LeakWeilEta, `LeakWeilIndex,
+  `LeakWeilProjection, `LeakWeilPaper, `LeakSquare, `LeakDefs, `LeakRecovery, `LeakBlocks,
+  `LeakUpper, `LeakConsensus, `LeakCube, `LeakBalanced, `LeakPullback, `LeakInversion, `LeakLocal,
+  `LeakAvoid, `LeakSplit, `LeakShamir, `LeakDensity, `LeakCodesLP, `LeakCodesWords,
+  `LeakCodesWindow, `LeakCodesSum, `LeakCodesGoal, `LeakCodesModel, `LeakCodesBias,
+  `LeakReduceBase, `LeakReduceHybrid, `LeakReduceSudan, `LeakReduceAnchor, `LeakReduceCorrect,
+  `LeakReduceLocal, `LeakReduceSlices, `LeakReduceExtract, `LeakReduceCompile,
+  `LeakReduceConsensus, `LeakReduceBudget, `LeakReduceMain, `LeakBridgeTrace, `LeakBridgeSquare,
+  `LeakBridgeBottom, `LeakBiasCube, `LeakBiasLaw, `LeakBiasMoment, `LeakBiasSplit,
+  `LeakBiasTheorem, `LeakTheorem, `LeakVotersBasic, `LeakVotersCode, `LeakVotersReads,
+  `LeakVotersWitness, `LeakVotersTrials, `LeakVotersLabels, `LeakVotersLimit, `LeakVotersDesign
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
