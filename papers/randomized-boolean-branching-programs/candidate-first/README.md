@@ -28,7 +28,20 @@
 
 [Optimal explicit loss away from the midpoint, 12 pages (PDF)](condense.pdf) · [LaTeX source](condense.tex) · [Finite checks](check_condense.py) · [Recorded output](condense-results.txt)
 
+[Information in the final read set, 6 pages (PDF)](transcripts.pdf) · [LaTeX source](transcripts.tex) · [Finite checks](check_transcripts.py) · [Recorded output](transcripts-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Information in the final read set
+
+**Theorem V, [pp. 1–4](transcripts.pdf).** Write $d=n-k$. Fix $0<\varepsilon<1$ and rational $0<\rho<1/8$. For sufficiently large $k\le n$ and $d>0$, one uniform deterministic polynomial-time family with no advice gives advantage at most $\varepsilon$ and length $k-\log\log k+O_{\varepsilon,\rho}(1)$ under either condition below. Apply the conditions after fixing coins and padding to $d$ distinct reads.
+
+- For each candidate, at most $2^{d-\rho n}$ final unordered sets occur.
+- For some $j$, the first $j$ addresses use at most $F_j-\rho n$ candidate bits, where $F_j=n-j-\log\binom{n-j}k$. More generally, for fixed first $j$ replies the first $j$ positions as a set take at most $2^{F_j-\rho n}$ values as the candidate varies. Later reads and the decision may use the whole candidate.
+
+At $n=2d$ this includes $2^{0.999d}$ sets per candidate, or $0.06n$ candidate bits through read $\lfloor n/4\rfloor$ with unrestricted feedback afterwards. The two-round converse applies to both classes at the midpoint. For each final set the proof bounds a single list of exceptional candidate-assignment pairs. This also allows the successful prediction and cut to vary by path under the ideal law.
+
+**Theorem W, [pp. 5–6](transcripts.pdf#page=5).** At $n=2d$, an online schedule can use at most $F_j+O(\log n)$ candidate bits through every read $j$ while making the final set $o(1)$ from uniform in total variation. Lists chosen for this schedule with just $\lceil 2^{m+d}/\binom nd\rceil$ entries per set can capture $1-o(1)$ of ideal paths. This shows the limit of counting alone. Whether the actual exceptional lists allow such a schedule remains open.
 
 ## Optimal explicit loss outside any fixed neighbourhood of the midpoint
 
@@ -231,7 +244,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All fourteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -249,6 +262,7 @@ python3 -B check_rounds.py | diff -u rounds-results.txt -
 python3 -B check_hierarchy.py | diff -u hierarchy-results.txt -
 python3 -B check_translate.py | diff -u translate-results.txt -
 python3 -B check_condense.py | diff -u condense-results.txt -
+python3 -B check_transcripts.py | diff -u transcripts-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -264,10 +278,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error hierarchy.tex
   pdflatex -interaction=nonstopmode -halt-on-error translate.tex
   pdflatex -interaction=nonstopmode -halt-on-error condense.tex
+  pdflatex -interaction=nonstopmode -halt-on-error transcripts.tex
 done
 ~~~
 
-All thirteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All fourteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -290,6 +305,8 @@ The checks for the round separation compare all 1,000 two-round policies on a fi
 The [translation checks](check_translate.py) reproduce the [recorded output](translate-results.txt) for 768 inversions, 12,288 shifts, 31,488 group histograms, 13,440 rank completions, 127 lists with repeated arguments, 2,047 walk prefixes, 2,958 column multisets and 4,044 length budgets. The rational cutoff $773/1000$ is checked with exact integers. In the toy example omitting the freezing step loses 384 translated hits.
 
 The [joint translation checks](check_condense.py) reproduce the [recorded output](condense-results.txt). They cover 8,192 dimension gains, 16,384 pairs of cosets, 32,768 four-edge walks, 4,096 projection identities, 1,820 sets, 1,470 simultaneous rank cases and 3,845 advice budgets. Direct counting and joint translation agree on 69,632 point contributions across 34 read sets.
+
+The [transcript checks](check_transcripts.py) reproduce the [recorded output](transcripts-results.txt). They compare the collision formula with exhaustive enumeration of 47,700 schedules and 381,600 paths, then check 2,240 final sets, 8,163 conditional list bounds, 196 pairs of affine rank choices, 2,090 cuts and four quarter-length budgets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 

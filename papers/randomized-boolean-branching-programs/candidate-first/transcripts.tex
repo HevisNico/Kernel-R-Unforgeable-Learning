@@ -1,0 +1,307 @@
+\input{../layout}
+\hypersetup{pdftitle={Information in the final read set},
+ pdfsubject={Candidate-first exposure and adaptive address selection}}
+\renewcommand{\running}{Information in the final read set}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/fcb3c714d24da6543ff04e38767eb54c7dba14aa/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems V and W}{results}
+\mast{Pseudorandomness and complexity}{Information in the final read set}
+\noindent\textbf{Abstract.} For each possible final set of positions, we give
+a short list of pairs consisting of a candidate and the answers at those
+positions. A successful observer must hit the lists with appreciable
+probability. This gives a uniform construction at optimal loss even when
+the number of possible read sets is close to the number of paths on an
+exponential scale. At the midpoint we determine how soon an online
+schedule can encode the candidate and replies together in its final set.
+\ruleend
+
+\sub{The model}
+An observer sees $f(X)$ for uniform $X\in\bits^n$, or an independent
+uniform $m$-bit candidate $Y$ in the ideal experiment. It knows $f$ and
+may read $d=n-k$ coordinates of $X$ adaptively. Advantage is the
+absolute acceptance gap. Fix the coins, cache repeats and pad to $d$
+distinct reads. Apply the hypotheses below to this padded schedule.
+Write $A_1,\ldots,A_d$ for the replies in time order, $S_j$ for the
+first $j$ positions as a set and $R=S_d$. Logs are binary.
+
+\sub{Theorem V}
+\boxnote{Fix $0<\eps<1$ and rational $0<\rho<1/8$. For sufficiently
+large $k\le n$ there is a uniform deterministic polynomial-time family
+with no advice, advantage at most $\eps$ and, for $d>0$,
+\[
+                 m=k-\log\log k+O_{\eps,\rho}(1)
+\]
+under either of the following conditions, for each coin fixing.
+\begin{enumerate}
+\item For each candidate, at most $2^{d-\rho n}$ final sets are possible.
+\item For some $j$, the first $j$ addresses use at most
+$n-j-\log\binom{n-j}k-\rho n$ bits from the candidate in the sense of
+page 4. All later choices and the final decision are unrestricted.
+\end{enumerate}
+For $d=0$ use the identity. Page 3 gives a joint version with
+path-dependent cuts.}
+
+At $n=2d$ this includes $2^{0.999d}$ sets per candidate, or access to
+$0.06n$ candidate bits through read $\lfloor n/4\rfloor$, with suitable
+fixed $\rho$. The loss is optimal up to a constant at the midpoint by
+the \href{\base/rounds.pdf\#page=11}{two-round converse} (see page 4).
+
+\sub{Theorem W}
+An online schedule can attain the counting threshold at every cut
+within $O(\log n)$ candidate bits. Its final set is nearly uniform.
+Even lists at the average bucket size can then capture almost every
+path. This shows why list size alone leaves the unrestricted midpoint open.
+
+\topic{A single list per final set}
+Fix any rational $0<\xi<\rho$. We show that the family can be chosen
+with sets
+\[
+   \mathcal B_R\subseteq\bits^m\times\bits^R,\qquad
+   |\mathcal B_R|\le 2^{\xi n}\qquad (|R|=d)
+\]
+independent of the observer, with
+\[
+  \operatorname{adv}(f;\text{observer})\le
+  \eps/2+\Pr_{\rm id}\big[(Y,X|_R)\in\mathcal B_R\big].             \tag{1}
+\]
+Here $X|_R$ is indexed by position. The lists only enter the proof.
+For $k$ or $d$ below a sufficiently small fixed multiple of $n$, use
+\href{\base/slots.pdf}{Theorem M} or \href{\base/walk.pdf}{Theorem D}
+at error $\eps/2$ and take empty lists.
+
+\sub{Keep the exceptional strings before the union bound}
+In the remaining linear range use \href{\base/condense.pdf\#page=2}{Theorem U,
+pages 2--11}, with $\eta<\eps/100$, $5\gamma+2/B<\xi/2$ and all
+advice positions set to zero. Recall its parameters
+\[
+ g=\lceil\log(2(k+2))\rceil,\quad h=\lceil\log(n/(Bg))\rceil,\quad
+ L=2^h,\qquad \mu=L2^{k-m}.
+\]
+Fix a set $J$ of $d-h$ positions and a passing arrangement. For good
+headers, fix the other $m-t$ candidate bits, representative answers
+and a translated labelled continuation tree. By the
+\href{\base/condense.pdf\#page=12}{translation argument on page 12},
+fewer than $2^{\gamma n}$ strings $(y_T,w_0,0,\ldots,0)$ fail the
+arrangement estimate. This is a bound on cardinality before any
+averaging over advice. For each fixed representative the change of
+variables is bijective. Taking all trees and arrangements, we obtain
+a list $\mathcal D_J$ of pairs of candidates and answers on $J$ of size
+\[
+ |\mathcal D_J|\le A\,2^{gL+\gamma n+(m-t)+(d-h-c)}
+      \le A\,2^{(5\gamma+2/B)n}.
+\]
+Here $A$ is constant, $t\ge k-2\gamma n$ and $c\ge d-2\gamma n$.
+Outside this list, at a good header, every continuation accepting
+fraction $p$ of its leaves has at least $(p-10\eta)\mu$ accepted
+inputs mapping to the specified candidate.
+
+\sub{Lift to the end of the path}
+Include every extension of $\mathcal D_J$ to $R$ for every $J\subseteq R$
+of the specified size. The factor $\binom dh2^h=2^{O(\log^2 n)}$
+fits the slack. Every path below a listed prefix is now covered.
+Elsewhere sum the lower bounds, using $\mu2^{-n}=2^{-m-(d-h)}$.
+Drop the $o(1)$ ideal mass of excluded headers and apply the same
+argument to the complementary decision. This gives (1).
+
+\topic{A test that can use every cut at once}
+All probabilities on this page refer to the ideal law with coins fixed.
+The word $(Y,A^d)$ is uniform on $2^{m+d}$ possibilities. For each
+fixed $R$, a pair $(y,x|_R)$ can come from at most one such word.
+Indeed, one can replay the deterministic schedule from the assignment
+on $R$, rejecting if the replay asks for a position outside $R$.
+Thus among the words with a given final set, at most $2^{\xi n}$ hit
+its list. Write $E$ for a hit and $r=d-j$ at cut $j$.
+
+\sub{Two families of predictions}
+Allow arbitrary collections of sets obeying
+\begin{align*}
+ \mathcal L_j(y,a^j)&\subseteq\tbinom{[n]}d,&
+ |\mathcal L_j(y,a^j)|&\le 2^{r-\rho n},\\
+ \mathcal P_j(a^j)&\subseteq\tbinom{[n]}j,&
+ |\mathcal P_j(a^j)|&\le 2^{n-j-\rho n}/\tbinom{n-j}k .
+\end{align*}
+Here $a^j$ denotes the first $j$ replies. The first collection predicts
+the final set from the candidate and replies. The second predicts
+the current set from the replies alone. Let $G$ be the event that
+\emph{at some cut} one of the two predictions succeeds.
+
+Given $Y,A^j$, there are $2^r$ equally likely suffixes. At most
+$2^{r-\rho n}2^{\xi n}$ both end in the first collection and hit a
+list. Given just $A^j$, there are $2^{m+r}$ equally likely completions.
+Each member of the second collection has $\binom{n-j}k$ possible
+extensions to a final set. Consequently
+\[
+ \Pr(E\cap G)\le(d+1)(1+2^{k-m})\,2^{-(\rho-\xi)n}.              \tag{2}
+\]
+This allows the successful cut and type of prediction to depend on
+the entire path, including later replies. The collections themselves
+use only the displayed information and the coins.
+
+\boxnote{Averaging over the coins, (1) and (2) give advantage at most
+$\eps/2+\Pr_{\rm id}(G^c)+o(1)$. In particular, an ideal miss probability
+at most $\eps/3$ suffices for Theorem V.}
+
+\sub{Probabilities in place of collections}
+For either prediction take all sets of conditional ideal probability
+at least the reciprocal of its size budget. This gives a sufficient
+condition involving only the conditional probabilities of the realized
+sets. For example, on a path where
+\[
+  \Pr_{\rm id}(R=R_{\rm path}\mid Y,A^j,\text{coins})\ge 2^{-r+\rho n}
+\]
+at even one cut, the first prediction succeeds. At $j=0$ we can instead
+use the support itself under the first hypothesis on page 1.
+
+\topic{How many candidate bits have reached the addresses?}
+For a fixed reply prefix $a^j$, suppose the set $S_j$ can take at most
+$2^{b_j}$ values as the candidate varies. This is the meaning of
+using at most $b_j$ bits on page 1. It suffices that the address
+algorithm receive at most $b_j$ binary answers to questions about the
+candidate through read $j$. Questions may depend on the earlier
+answers of either kind. For fixed replies and coins the communication
+is a binary tree of depth at most $b_j$. Any extra information
+transmitted through timing must also be counted.
+
+\sub{A curve for the whole schedule}
+Define
+\[
+          F_j=n-j-\log\binom{n-j}k,\qquad 0\le j\le d .
+\]
+When $b_j\le F_j-\rho n$, the second prediction can use all possible
+sets at cut $j$. This proves the second assertion of Theorem V.
+In particular $F_d=k$, so all reads can be interactive and use
+$k-\rho n$ candidate bits altogether. The decision still sees all of $Y$.
+At $n=2d$ and $j=\lfloor\alpha n\rfloor$,
+\[
+ F_j/n=(1-\alpha)\left[1-H_2\left(\frac{1/2-\alpha}{1-\alpha}\right)\right]
+       +O(\log n/n).
+\]
+Here $H_2$ is binary entropy. The limit is positive for every fixed
+$0<\alpha\le1/2$. It equals $0.061278\ldots$ at $\alpha=1/4$.
+An initial linear number of candidate-independent adaptive reads
+therefore suffices, even with full access afterwards.
+
+\sub{Necessary information on the exceptional paths}
+For a fixed coin string with $p=\Pr_{\rm id}(E)>0$, use subscript $E$
+for entropy or mutual information under the law conditioned on a hit.
+Uniformity on the selected words and the replay argument give
+\begin{align*}
+ H_E(R)&\ge m+d+\log p-\xi n,\\
+ H_E(R\mid Y,A^j)&\ge d-j+\log p-\xi n,\\
+ I_E(Y;S_j)&\ge F_j-(k-m)+\log p-\xi n.
+\end{align*}
+Indeed $H_E(Y,A^j)\le m+j$, $H_E(S_j\mid Y)\le j$ and
+$H_E(R\mid S_j)\le\log\binom{n-j}k$. The inequalities concern a
+selected event. They need not hold on the entire ideal distribution.
+
+\sub{Optimality at the midpoint}
+The \href{\base/choices.pdf\#page=2}{equal-column observer} starts with
+$d-l$ fixed reads, $l$ a constant depending on $\eps$, then chooses
+$l$ columns from $k+l$ positions. It has polynomially many final sets
+and uses no candidate bits through read $d-l$. Thus it belongs to
+both classes on page 1 at the midpoint and forces the stated loss.
+
+\topic{A schedule close to the counting limit}
+Let $n=2d$, $m=d-\log\log d+O(1)$ be integral and put
+\[
+           T=2^{m+d},\qquad C=\binom{2d}d,\qquad
+           \lambda=T/C=\Theta(\sqrt d/\log d).
+\]
+For a deterministic schedule let $N_R$ count words $(y,a^d)$ giving
+the final set $R$. These words are equally likely in the ideal law.
+
+\sub{Theorem W}
+\boxnote{There are deterministic online schedules reading $d$
+distinct positions, using only the first
+\[
+  u_i=\min\{m,\lceil F_i\rceil+\lceil 2\log(n+1)\rceil\}
+\]
+candidate bits through read $i$, for which
+\[
+            \frac1C\sum_R(N_R-\lambda)^2\le(2+o(1))\lambda.        \tag{3}
+\]
+They can be implemented with polynomial-size tables of coefficients.
+This is an existence claim about the schedule.}
+
+The sequence $u_i$ is nondecreasing since
+$F_{i+1}-F_i=\log((n-i)/(d-i))-1\ge0$. At each time $i$ and each
+pair of visible words $(y^{u_i},a^{i-1})$, choose a uniform rank among
+the $n-i+1$ unused positions, in increasing order. The pair determines
+all earlier ranks. Take the random ranks independent between times
+and pairwise independent within each time.
+
+\sub{Two paths}
+Take two independent uniform words, allowing equality. Let $I$ be
+the number of initial queries with identical visible words. Once
+the two visible words differ, they remain different forever.
+Conditional on the words and their common choices through $I$, the
+two remaining samples are independent uniform samples without
+replacement. An accidental equality of addresses does not reunite
+the visible words. Thus for $p_0=1$, $p_{d+1}=0$ and
+$p_i=2^{-u_i-i+1}$ for $1\le i\le d$,
+\[
+ \E\sum_R (N_R/T)^2
+   = \sum_{i=0}^d\frac{p_i-p_{i+1}}{\binom{n-i}k}.                 \tag{4}
+\]
+Indeed $\Pr(I\ge i)=p_i$ for $i\le d$ and the remaining sets have
+$\binom{n-i}k$ equally likely values. The last reply has no influence
+on the addresses. In particular the $i=d$ term is $2/T$.
+
+\topic{What the list sizes can and cannot prove}
+Multiply (4) by $T$. The term $i=0$ costs at most $\lambda$.
+For $1\le i\le d$ with $u_i<m$, each contribution is at most
+\[
+  \frac{T\,2^{1-i-F_i}}{(n+1)^2\binom{n-i}k}
+       =\frac{2^{1+m-d}}{(n+1)^2}.
+\]
+The remaining terms, putting $r=d-i$, cost in total at most
+\[
+              2\sum_{r=0}^{d-1}\frac{2^r}{\binom{d+r}r}
+                    =2+O(1/d).
+\]
+After the initial term one has $2/(d+1)$. The ratio of consecutive
+terms is $2(r+1)/(d+r+1)$, bounded by $3/4$ through the first half
+for large $d$ and at most one thereafter. Subtracting $\lambda$
+from the bound for $T\,\E\sum_R(N_R/T)^2$ gives (3) after multiplying
+by $\lambda$ and fixing a schedule at most at the mean.
+
+\sub{Finite descriptions}
+At time $i$ choose a random affine function of the visible binary word
+with coefficients uniform and independent modulo $n-i+1$. Use its
+value plus one for the rank. Distinct words differ by a unit in at
+least one coordinate. The coefficient there and the constant term
+give a uniform pair of values even for composite moduli. Fresh
+coefficients at each time therefore suffice. The description uses
+$O(n^2\log n)$ bits and evaluation takes polynomial time.
+
+\sub{Arbitrary lists at the mean size}
+By (3) and Cauchy--Schwarz, the total variation distance of the final
+set from a uniform $d$-set is at most
+\[
+    \frac{1}{2T}\sum_R|N_R-\lambda|
+           \le\frac12\sqrt{(2+o(1))/\lambda}=o(1).
+\]
+For this schedule keep up to $\lceil\lambda\rceil$ realized
+candidate-assignment pairs per set. Replay gives exactly $N_R$
+distinct pairs there. The lost fraction is at most
+$T^{-1}\sum_R(N_R-\lambda)_+$, the same total variation distance.
+Conversely lists of size $q$ have hit probability at most $q/\lambda$
+for every schedule.
+
+\boxnote{The lists in this last argument are chosen for the schedule.
+They need not be the exceptional lists of page 2. Thus this is a
+sharp obstruction to a counting argument, with no distinguishing
+attack on the constructed family. To use (1) without a restriction,
+one needs additional information about which pairs are exceptional.}
+
+\end{document}
