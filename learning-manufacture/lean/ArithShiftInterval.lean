@@ -1,0 +1,59 @@
+module
+
+public import ArithShiftOffset
+
+/-! Unconditional interval estimate with all digits of the offset
+available for bit queries and with interleaved polynomial access. -/
+@[expose] public section
+noncomputable section
+namespace Arithmetic
+open Finset
+open scoped BigOperators Classical
+
+open Exposure
+open Polynomial
+namespace CharacterSum
+open Interleaved
+variable {n d p a S T k : ℕ} [Fact p.Prime] {Q Ω : Type} [Fintype Q] [Fintype Ω]
+
+theorem interval (a₀ : ZMod p) (hp : 2^(64*d) < p)
+    (hupp : p ≤ 2^(65*d)) (hlow : k*2^(64*d) ≤ 2^n)
+    (P : Ω → Interleaved (Fin n) Q) (out : Ω → Q × Tape Q T a → ℝ) (unit : ∀ c q, |out c q| ≤ 1)
+    (hk : 129 ≤ k) (hS : 0 < Interleaved.budget (64*d) S a)
+    (hn : 2^(70*k)*(2*Interleaved.budget (64*d) S a) ≤ 64*d)
+    (hd : Fintype.card Q ≤ 2^S) (ht : T ≤ k*(64*d))
+    (μ : Ω → ℝ) (hu : ∀ c, 0 ≤ μ c) (hμ : ∑ c, μ c = 1) :
+    |(∑ i ∈ range (2^n), offsetScore P out a₀ μ i)/(2:ℝ)^n| ≤ 18/k := by
+  let b := 64*d/2^shiftBits k
+  have hb : b = 64*d/2^shiftBits k := rfl
+  have hj : 0 < 64*d := lt_of_lt_of_le (by positivity) hn
+  obtain ⟨_,hb',hs⟩ := program_scale hk (by positivity) hn rfl hb
+  have he : 2^shiftBits k*b ≤ 64*d := by rw [hb,mul_comm]; exact Nat.div_mul_le_self _ _
+  have hx : k ≤ b := by
+    have := Nat.le_mul_of_pos_left (2^(4*k)) (by positivity : 0 < 2*Interleaved.budget (64*d) S a)
+    have := Nat.lt_two_pow_self (n := 4*k)
+    omega
+  have hwords (z : ℕ) :
+      |∑ i ∈ range (2^(64*d)), offsetScore P out a₀ μ (2^(64*d)*z+i)| ≤ (↑(2^(64*d):ℕ):ℝ)*error k b := by
+    rw [Nat.cast_pow,Nat.cast_ofNat,mul_comm ((2:ℝ)^(64*d)),← div_le_iff₀ (by positivity),
+      ← abs_of_pos (by positivity : 0 < (2:ℝ)^(64*d)),← abs_div,offset_block P out a₀ μ hj z]
+    refine random (fun c => (P c).restrictWord hj z a) out unit
+      (fun x => by simp [residueBit,residue_abs]) hk (by rw [Fintype.card_fin]; exact hS)
+      (by rw [Fintype.card_fin]; exact hn) hd (by rw [Fintype.card_fin]; exact ht)
+      (by rw [Fintype.card_fin]) ?_ μ hu hμ
+    exact twisted hp hupp hb' he _
+  have hunit := offset_unit P out a₀ unit μ hu hμ
+  have ht' := initial_interval _ hunit (show 0 ≤ error k b by unfold error; positivity)
+    (by positivity : 0 < 2^(64*d)) hwords (2^n)
+  simp only [Nat.cast_pow,Nat.cast_ofNat] at ht'
+  have hkp : (0:ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have he' := (le_div_iff₀ hkp).mp (error_rate (by omega : 4 ≤ k) hx)
+  have htail : (k:ℝ)*2^(64*d) ≤ 2^n := by exact_mod_cast hlow
+  rw [abs_div,abs_of_pos (by positivity : 0 < (2:ℝ)^n)]
+  refine (div_le_div_of_nonneg_right ht' (by positivity : 0 ≤ (2:ℝ)^n)).trans ?_
+  rw [div_le_div_iff₀ (by positivity) hkp]
+  linarith only [mul_le_mul_of_nonneg_left he' (by positivity : 0 ≤ (2:ℝ)^n),htail]
+
+end CharacterSum
+
+end Arithmetic
