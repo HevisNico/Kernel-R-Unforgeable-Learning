@@ -23,6 +23,22 @@ See [page 3 of the preprint](consensus.pdf#page=3) for the full input promises. 
 
 [Theorem 3](consensus.pdf#page=3) and [Corollary 5](consensus.pdf#page=23) give the adaptive reductions for consensus and for an explicit multi-output circuit. The queries can be much wider than the unconditional range. **A polynomial-time selector for all widths remains open.**
 
+## One voter, a list of voters and derandomization
+
+[Follow-up note, 12 pages](voters.pdf) · [LaTeX source](voters.tex) · [Finite checks](check_voters.py)
+
+[Page 11](voters.pdf#page=11) gives a short, separate reduction. Given a circuit on $r$ bits with three possible outputs, find a label it misses on at least $2^{\lfloor\sqrt r\rfloor}$ inputs. A deterministic polynomial-time algorithm for this task is equivalent to $\mathsf{prP}=\mathsf{prBPP}$. Each call rules out a child carrying more than three quarters of the current Walsh energy whenever that energy is still large. The reduction needs a selector for arbitrary circuits.
+
+[Pages 2–6](voters.pdf#page=2) compare a single small randomized circuit with a polynomial list of them. The sampler draws a list member and a private tape once for the whole word. Avoiding any word of probability at least $19/20$ for the list suffices for promise derandomization. A shared set of sampled points checks previous answers.
+
+| Affine reads | Width | Consequence of a polynomial-time selector |
+| --- | --- | --- |
+| Original total size bound, common voter | $2t+C_\tau\sqrt t$ | [Local hardness on almost all inputs](voters.pdf#page=9). The reverse direction can require a smaller size exponent. |
+| Larger group budget, separate voters | $2t+C_\tau\sqrt t$ | [Full promise derandomization](voters.pdf#page=10), even for coordinate reads |
+| Larger group budget, common voter | $2t+t^{1/2+\varepsilon}$ | [Full promise derandomization](voters.pdf#page=10) for every fixed $\varepsilon>0$ |
+
+In the last two rows the bound on total size is replaced by a polynomial group count and a bound per voter. The note leaves the original selection problem open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -90,12 +106,15 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Reproduction
 
-Run from this directory. All three manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. All four manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
 pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
 pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
 python3 check_projections.py | diff -u projections-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode voters.tex
+pdflatex -halt-on-error -interaction=nonstopmode voters.tex
+python3 check_voters.py | diff -u voter-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
@@ -109,12 +128,13 @@ python3 check_triples.py | diff -u triples-results.txt -
 | Check | What is compared | Output |
 | --- | --- | --- |
 | [Cubic projections](check_projections.py) | All nonzero trace multipliers in five fields, joint and conditional distances, inversion and high moments | [projections-results.txt](projections-results.txt) |
+| [Voters](check_voters.py) | Restricted tables, shared test points, pairwise trials, mixed-group rank, witness counts, representative selection and Walsh energies | [voter-results.txt](voter-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
 | [Triples](check_triples.py) | All four-bit truth tables, quadratic sign sums, grouped cubic spectra and one four-block quartic | [triples-results.txt](triples-results.txt) |
 
-These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 of the original note (Proposition 4 of the preprint) are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The preprint and both notes await independent review. There is no Lean verification of the new statements.
+These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 of the original note (Proposition 4 of the preprint) are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The preprint and the notes await independent review. There is no Lean verification of the new statements.
 
 ## Research roles and AI use
 
