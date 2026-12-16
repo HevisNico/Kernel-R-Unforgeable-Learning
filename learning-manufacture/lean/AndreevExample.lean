@@ -185,5 +185,130 @@ theorem points : pair.graph.eval 1 = 50912 ∧ pair.graph.eval 16673 = 44695 := 
     eval_sub, eval_X, eval_one, inv]
   decide
 
+theorem exponent {x : F} (h : x ≠ 0) : x^65520 = 1 := by
+  have hg : IsPrimitiveRoot (17 : F) (Fintype.card F - 1) := by
+    rw [ZMod.card]
+    exact generator
+  have he := (Generator.log_spec hg h).2
+  rw [← he, ← pow_mul, mul_comm, pow_mul, generator.pow_eq_one, one_pow]
+
+theorem cubic_nonzero {u : F} (h : (Generator.power u 21840).1 ≠ 1) (x : F) :
+    (binomial u 3).eval x ≠ 0 := by
+  rw [binomial, eval_sub, eval_one, eval_mul, eval_C, eval_pow, eval_X]
+  intro hz
+  have he := (sub_eq_zero.mp hz).symm
+  have hx : x ≠ 0 := fun h0 => by simp [h0] at he
+  apply h
+  have e := congrArg (fun y : F => y^21840) he
+  rw [(Generator.power_spec _ _).1]
+  simpa only [mul_pow, ← pow_mul, show 3 * 21840 = 65520 by decide, exponent hx,
+    mul_one, one_pow] using e
+
+theorem clause {u v : F} (hv : v ≠ 0)
+    (test : (Generator.power u 21840).1 ≠ 0 ∧
+      (Generator.power u 21840).1 ≠ (Generator.power v 21840).1) : Clause u v := by
+  simp only [Generator.power_spec] at test
+  rintro ⟨y, hy⟩
+  have eq := (div_eq_iff hv).mp hy
+  have hn : y ≠ 0 := by
+    intro he
+    apply test.1
+    simp [eq, he]
+  apply test.2
+  rw [eq, mul_pow, ← pow_mul, show 3 * 21840 = 65520 by decide, exponent hn, one_mul]
+
+def controls : Finset F := {4, 1171, 64346, 5, 17844, 47672}
+def clausesAt : Finset F := {1, 16673}
+
+theorem roots {x : F} (hx : x ∈ zeros (U * V)) :
+    x = 3 ∨ x = 50019 ∨ x = 15499 ∨ x = 2 ∨ x = 33346 ∨ x = 32173 := by
+  have hz : (U*V).eval x = 0 := by simpa only [zeros, Finset.mem_filter, Finset.mem_univ, true_and] using hx
+  rw [factors.1, factors.2, show (3*16673 : F) = 50019 by decide,
+    show (3*16673^2 : F) = 15499 by decide, show (2*16673 : F) = 33346 by decide,
+    show (2*16673^2 : F) = 32173 by decide] at hz
+  have lin (a : F) (ha : a ≠ 0) : (line a).eval x = 0 ↔ x = a := by
+    rw [line_eval ha, sub_eq_zero, eq_comm, div_eq_one_iff_eq ha]
+  simp only [eval_mul, eval_pow, mul_eq_zero, pow_eq_zero_iff (by decide : 3 ≠ 0),
+    pow_eq_zero_iff (by decide : 5 ≠ 0),
+    cubic_nonzero (u := 21) (by decide), cubic_nonzero (u := 40) (by decide),
+    cubic_nonzero (u := 48) (by decide), cubic_nonzero (u := 51) (by decide),
+    lin 3 (by decide), lin 50019 (by decide), lin 15499 (by decide),
+    lin 2 (by decide), lin 33346 (by decide), lin 32173 (by decide), or_false, or_assoc] at hz
+  exact hz
+
+def leftValue (x : F) :=
+  (1-43681*x) * (1-59963*x)^5 * (1-27398*x)^3 *
+    (1-21*x^3) * (1-40*x^3) * (1-48*x^3) * (1-51*x^3)
+
+def rightValue (x : F) :=
+  (1-32761*x)^3 * (1-57184*x) * (1-41097*x)
+
+theorem values (x : F) :
+    pair.u.eval x = leftValue x ∧ pair.v.eval x = rightValue x := by
+  simp only [pair, U, V, binomial, eval_pow, eval_mul, eval_C, eval_sub, eval_X, eval_one,
+    pow_one, leftValue, rightValue, and_self]
+
+theorem passes_controls : checkOn pair controls Control := by
+  intro x hx
+  rw [(values x).1, (values x).2]
+  simp only [controls, Finset.mem_insert, Finset.mem_singleton] at hx
+  rcases hx with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact ⟨⟨12739, by decide⟩, ⟨31982, by decide⟩⟩
+  · exact ⟨⟨14511, by decide⟩, ⟨19994, by decide⟩⟩
+  · exact ⟨⟨7677, by decide⟩, ⟨16880, by decide⟩⟩
+  · exact ⟨⟨15723, by decide⟩, ⟨14803, by decide⟩⟩
+  · exact ⟨⟨5295, by decide⟩, ⟨21832, by decide⟩⟩
+  · exact ⟨⟨22777, by decide⟩, ⟨720, by decide⟩⟩
+
+theorem passes_roots : checkOn pair (zeros (U * V)) Root := by
+  intro x hx
+  rw [(values x).1, (values x).2]
+  rcases roots hx with rfl | rfl | rfl | rfl | rfl | rfl
+  · exact Or.inl ⟨by decide, by decide, 25519, by decide⟩
+  · exact Or.inl ⟨by decide, by decide, 30778, by decide⟩
+  · exact Or.inl ⟨by decide, by decide, 16813, by decide⟩
+  · exact Or.inr ⟨by decide, by decide, 7376, by decide⟩
+  · exact Or.inr ⟨by decide, by decide, 27976, by decide⟩
+  · exact Or.inr ⟨by decide, by decide, 10522, by decide⟩
+
+theorem passes_clauses : checkOn pair clausesAt Clause := by
+  intro x hx
+  rw [(values x).1, (values x).2]
+  simp only [clausesAt, Finset.mem_insert, Finset.mem_singleton] at hx
+  rcases hx with rfl | rfl <;> apply clause <;> decide
+
+/-- Admissibility at all field positions follows from the factorization
+and the exceptional-row certificates. -/
+theorem witness : Meets (initial (U*V) controls clausesAt) pair.graph := by
+  have two : (2 : F) ≠ 0 := by decide
+  have minus := minus_one_square two (by rw [ZMod.card])
+  exact (initial_iff two minus controls clausesAt pair).mpr
+    ⟨passes_controls, passes_roots, passes_clauses⟩
+
+theorem extend {p : ℕ} [Fact p.Prime] (hp : 5 ≤ p) (two : (2 : ZMod p) ≠ 0)
+    (minus : Sq (-1 : ZMod p)) {P : (ZMod p)[X]} {S : Finset (ZMod p)}
+    {R : Rows (ZMod p)} (layout : Layout P R S) :
+    ∃ Y : Rows (ZMod p), Uniform p Y ∧ ∀ x, R x ⊆ Y x := by
+  have room (x : ZMod p) : ∃ T : Finset (ZMod p), R x ⊆ T ∧ T.card = (p+3)/4 := by
+    obtain ⟨_, lo, _⟩ := available two minus (by rw [ZMod.card]; exact hp) layout
+      (Finset.subset_univ _) (Finset.subset_univ _) (by simp) x
+    rw [quota, ZMod.card] at lo
+    obtain ⟨T, sub, _, card⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ _) lo
+      (by rw [Finset.card_univ, ZMod.card]; omega)
+    exact ⟨T, sub, card⟩
+  choose Y sub count using room
+  exact ⟨Y, count, sub⟩
+
+/-- Every enlargement of the initial lists still contains the displayed
+polynomial. In particular, one can reach the required list size. -/
+theorem equal_rows :
+    ∃ Y : Rows F, Uniform 65521 Y ∧ (∀ x, initial (U*V) controls clausesAt x ⊆ Y x) ∧
+      pair.graph.natDegree < 127 ∧ Meets Y pair.graph := by
+  have two : (2 : F) ≠ 0 := by decide
+  have minus := minus_one_square two (by rw [ZMod.card])
+  have layout := initial_layout two minus (U*V) controls clausesAt
+  obtain ⟨Y, count, sub⟩ := extend (p := 65521) (by decide) two minus layout
+  exact ⟨Y, count, sub, by rw [graph_degree.2]; decide, fun x => sub x (witness x)⟩
+
 end
 end Andreev.Example
