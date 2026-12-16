@@ -19,6 +19,29 @@ The middle inequality is multiplied by `1000`. -/
 def TestL (n p z u A B G : ℕ) : Prop :=
   p ≤ z ∧ z ≤ n ∧ 2 * p ≤ z + B ∧ 1000 * p + G ≤ 1000 * (A + B) ∧ 2 * p ≤ A + 2 * B + u
 
+/-- The third condition of (7) with `u` replaced by `min u z`, and the
+middle one divided by `1000`. If `u > z` the first condition already gives
+`2p ≤ A + 2B + z`, so no appeal to `A = 0` is needed. -/
+theorem testL_min {n p z u A B G : ℕ} (h : TestL n p z u A B G) :
+    2 * p ≤ z + B ∧ p + G / 1000 ≤ A + B ∧ 2 * p ≤ A + 2 * B + min u z := by
+  obtain ⟨-, -, h1, h2, h3⟩ := h
+  refine ⟨h1, by omega, ?_⟩
+  rcases le_total u z with hu | hu
+  · rw [min_eq_left hu]
+    omega
+  · rw [min_eq_right hu]
+    omega
+
+/-- (7) for nominal counts `A₀,B₀` exceeding the actual counts `A,B` by at
+most `d` gives the three conditions with a slack `s = 3d`, as used in the
+proof ("losing `O(1)` in the hypotheses"). -/
+theorem testL_slack {n p z u A B G A0 B0 d : ℕ} (h : TestL n p z u A0 B0 G)
+    (hA : A0 ≤ A + d) (hB : B0 ≤ B + d) :
+    2 * p ≤ z + B + 3 * d ∧ p + G / 1000 ≤ A + B + 3 * d ∧
+      2 * p ≤ A + 2 * B + min u z + 3 * d := by
+  obtain ⟨k1, k2, k3⟩ := testL_min h
+  exact ⟨by omega, by omega, by omega⟩
+
 end SixFifths
 
 namespace SixFifths.Lattice
