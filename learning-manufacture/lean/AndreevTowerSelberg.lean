@@ -18,7 +18,7 @@ open Finset ArithmeticFunction
 theorem log_rule (f g : ArithmeticFunction ℝ) :
     (f*g).pmul log = f.pmul log * g + f * g.pmul log := by
   ext n
-  rw [pmul_apply, mul_apply, add_apply, mul_apply, mul_apply, sum_mul, ← sum_add_distrib]
+  rw [pmul_apply, mul_apply, ArithmeticFunction.add_apply, mul_apply, mul_apply, sum_mul, ← sum_add_distrib]
   apply sum_congr rfl
   intro z hz
   have eq := (Nat.mem_divisorsAntidiagonal.mp hz).1
@@ -44,7 +44,7 @@ def twoFactors (n : ℕ) :=
 theorem divisor_identity (n : ℕ) :
     twoFactors n = ∑ z ∈ n.divisorsAntidiagonal, (moebius z.1 : ℝ) * (Real.log z.2)^2 := by
   have key := congrArg (fun f : ArithmeticFunction ℝ => f n) second_identity
-  simp only [add_apply, pmul_apply, mul_apply, log_apply, intCoe_apply] at key
+  simp only [ArithmeticFunction.add_apply, pmul_apply, mul_apply, log_apply, intCoe_apply] at key
   simpa only [twoFactors, sq] using key.symm
 
 def logarithmicSum {k : ℕ} (Y X : ℕ) (a : GroupAt k) :=
