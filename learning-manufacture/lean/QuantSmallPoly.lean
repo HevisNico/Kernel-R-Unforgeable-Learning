@@ -237,7 +237,8 @@ theorem sum_prod_pow_eq_zero [Fintype τ] [DecidableEq τ] (e : τ → ℕ)
 
 /-- Summing a function of degree at most `D` over all values of the parameters in `τ`
 lowers the degree by `(q - 1) |τ|`. -/
-theorem sum_params [Fintype σ] [Fintype τ] [DecidableEq τ] {G : (σ ⊕ τ → F) → F} (hG : IsPolyFn D G) :
+theorem sum_params [Fintype σ] [Fintype τ] [DecidableEq τ] {G : (σ ⊕ τ → F) → F}
+    (hG : IsPolyFn D G) :
     IsPolyFn (D - (Fintype.card F - 1) * Fintype.card τ)
       (fun x : σ → F => ∑ t : τ → F, G (Sum.elim x t)) := by
   classical

@@ -251,11 +251,12 @@ def gateFlat {n : ℕ} (L : List ((Fin n → ZMod 2) × ZMod 2)) :
     linear_combination t * h1 - t * h2 + h3
 
 /-- A `⊕∘AND∘⊕` circuit over `F_2`, written from output to input: an output constant `b₀`
-(complemented AND gates only change it) and `m` middle AND gates, the `i`-th one testing the
-affine forms of `L i`. -/
-def xorAndXor {n m : ℕ} (b₀ : ZMod 2) (L : Fin m → List ((Fin n → ZMod 2) × ZMod 2))
-    (x : Fin n → ZMod 2) : ZMod 2 :=
-  b₀ + ∑ i, ((L i).map fun p => p.1 ⬝ᵥ x + p.2).prod
+(`1` for a complemented output gate), and `m` middle AND gates, the `i`-th one complemented when
+`ν i = 1` and testing the affine forms of `L i` (inner XOR gates; complemented inputs are
+absorbed in the constants of the forms). -/
+def xorAndXor {n m : ℕ} (b₀ : ZMod 2) (ν : Fin m → ZMod 2)
+    (L : Fin m → List ((Fin n → ZMod 2) × ZMod 2)) (x : Fin n → ZMod 2) : ZMod 2 :=
+  b₀ + ∑ i, (ν i + ((L i).map fun p => p.1 ⬝ᵥ x + p.2).prod)
 
 theorem zmod2_eq_zero_or_one (z : ZMod 2) : z = 0 ∨ z = 1 := by
   fin_cases z
@@ -292,17 +293,18 @@ recovers the bit `b` by strict majority whenever the circuit differs from `b` on
 theorem binary_of_sampler (c : ℝ) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
     ∃ k n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → ∀ {ι : Type*} [Fintype ι] [Nonempty ι]
       (S : ι → Fin n → ZMod 2), SamplerProp 1 k (1 / 64) S →
-      ∀ (m : ℕ) (b₀ : ZMod 2) (L : Fin m → List ((Fin n → ZMod 2) × ZMod 2)) (b : ZMod 2),
+      ∀ (m : ℕ) (b₀ : ZMod 2) (ν : Fin m → ZMod 2)
+        (L : Fin m → List ((Fin n → ZMod 2) × ZMod 2)) (b : ZMod 2),
         (m : ℝ) ≤ (n : ℝ) ^ c →
-        ((Finset.univ.filter fun x => xorAndXor b₀ L x ≠ b).card : ℝ) ≤
+        ((Finset.univ.filter fun x => xorAndXor b₀ ν L x ≠ b).card : ℝ) ≤
           (2 : ℝ) ^ ((n : ℝ) ^ α) →
-        1 / 2 < prob S {x | xorAndXor b₀ L x = b} := by
+        1 / 2 < prob S {x | xorAndXor b₀ ν L x = b} := by
   obtain ⟨k, n₀, h⟩ := general_of_sampler.{0} c hα0 hα1 0
-  refine ⟨k, n₀, fun n hn ι _ _ S hS m b₀ L b hm hcount => ?_⟩
+  refine ⟨k, n₀, fun n hn ι _ _ S hS m b₀ ν L b hm hcount => ?_⟩
   rw [zero_add] at h
-  refine h n hn (ZMod 2) S hS (xorAndXor b₀ L) (fun _ => b₀) b m (fun _ => 1)
-    (fun i => gateFlat (L i)) (IsPolyFn.const b₀) hm (fun x => ?_) ?_
-  · simp only [xorAndXor, one_mul, andGate_eq_flatInd]
+  refine h n hn (ZMod 2) S hS (xorAndXor b₀ ν L) (fun _ => b₀ + ∑ i, ν i) b m (fun _ => 1)
+    (fun i => gateFlat (L i)) (IsPolyFn.const _) hm (fun x => ?_) ?_
+  · simp only [xorAndXor, one_mul, andGate_eq_flatInd, Finset.sum_add_distrib, add_assoc]
   · rw [ZMod.card]
     exact_mod_cast hcount
 
