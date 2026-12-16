@@ -30,7 +30,29 @@
 
 [Information in the final read set, 9 pages (PDF)](transcripts.pdf) · [LaTeX source](transcripts.tex) · [Finite checks](check_transcripts.py) · [Recorded output](transcripts-results.txt)
 
+[Sublinear public advice at the midpoint, 15 pages (PDF)](shrinking.pdf) · [LaTeX source](shrinking.tex) · [Finite checks](check_shrinking.py) · [Recorded output](shrinking-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Sublinear public advice at the midpoint
+
+**Theorem Y, [pp. 1–12](shrinking.pdf).** The observer has unrestricted feedback and sees all public parameters. Fix $0<\varepsilon<1$ and put $D=\lceil\log(4n)\rceil$. For sufficiently large $k\le n$ and every integer $1\le v\le\lfloor(\log D)/512\rfloor$, one polynomial-time algorithm achieves advantage at most $\varepsilon$ with
+
+$$
+s_{k,v}=\max\left(0,\left\lceil\log\binom nk\right\rceil-n+\lceil n2^{-v}\rceil\right)
+\quad\text{public bits},\qquad
+k-m=\log\log k+O_\varepsilon(1+v)
+$$
+
+for positive read budgets. Use the identity at zero reads. The polynomial degree is independent of $v$. For fixed $n,v$, a $1-o(1)$ fraction of the words of length $\lceil n2^{-v}\rceil$ work simultaneously by initial segments across the stated range of $k$.
+
+- At the midpoint, $v=\lfloor\sqrt{\log D}\rfloor$ once admissible gives **sublinear advice and loss $(1+o(1))\log\log k$**. At the maximum $v$, advice falls to $O(n/(\log n)^{1/512})$ with $O_\varepsilon(\log\log k)$ loss.
+- No advice is needed when $x=|k/n-1/2|\ge 2D^{-1/1024}$. Choosing the smallest admissible $v$ with zero advice then gives loss at most $\log\log k+O_\varepsilon(1+\log(1/x))$.
+- Even at $n=2d$, with $d=n-k$, zero advice suffices at the displayed loss for up to $2^{d-n2^{-v}}$ possible final sets per candidate and coin fixing.
+
+The proof shortens the arrangement list, amplifies the rate in stages and halves the number of unfilled output bits at each quadratic projection. The constants are large. Finding a good nonempty advice word in deterministic polynomial time remains open here, as does zero advice at the unrestricted midpoint with constant additive loss.
+
+**Proposition Z, [pp. 13–15](shrinking.pdf#page=13).** The pair condition from Theorem X is sufficient and can fail even for genuinely empty prefixes. There are functions at optimal loss with polynomial-size public parameters for which every prefix set has polynomially many deficient entries and every schedule hits a deficient prefix with exponentially small probability. At every scale the ordered pair count is still at least a constant times the threshold in X, even before extending the prefixes. The example uses a separate family of functions.
 
 ## Information in the final read set
 
@@ -69,7 +91,7 @@ $$
 
 A $1-o(1)$ fraction of words of length $\lceil\sigma n\rceil$ work simultaneously by initial segments. The construction uses the candidate and the prefix answers together. A family of linear maps preserves the different translations seen at different inputs, so one can apply a counting bound to both sources of variation at once. The result concerns average candidate advantage and makes no balance claim.
 
-**The unrestricted midpoint remains open.** Every fixed $\sigma$ gives linear advice at $k=\lfloor n/2\rfloor$. The construction constants depend on $\sigma$, so taking it to zero with $n$ would require another argument. The same issue arises for ratios approaching $1/2$.
+**The unrestricted zero-advice midpoint remains open.** Every fixed $\sigma$ in Theorem U gives linear advice at $k=\lfloor n/2\rfloor$. Theorem Y controls the dependence on the rate, allowing it to tend to zero at a quantified additional cost in output length.
 
 ## Balanced permutations for unrestricted reads when $k\ge 0.773n$
 
@@ -252,7 +274,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All fourteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All fifteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -271,6 +293,7 @@ python3 -B check_hierarchy.py | diff -u hierarchy-results.txt -
 python3 -B check_translate.py | diff -u translate-results.txt -
 python3 -B check_condense.py | diff -u condense-results.txt -
 python3 -B check_transcripts.py | diff -u transcripts-results.txt -
+python3 -B check_shrinking.py | diff -u shrinking-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -287,10 +310,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error translate.tex
   pdflatex -interaction=nonstopmode -halt-on-error condense.tex
   pdflatex -interaction=nonstopmode -halt-on-error transcripts.tex
+  pdflatex -interaction=nonstopmode -halt-on-error shrinking.tex
 done
 ~~~
 
-All fourteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All fifteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -315,6 +339,8 @@ The [translation checks](check_translate.py) reproduce the [recorded output](tra
 The [joint translation checks](check_condense.py) reproduce the [recorded output](condense-results.txt). They cover 8,192 dimension gains, 16,384 pairs of cosets, 32,768 four-edge walks, 4,096 projection identities, 1,820 sets, 1,470 simultaneous rank cases and 3,845 advice budgets. Direct counting and joint translation agree on 69,632 point contributions across 34 read sets.
 
 The [transcript checks](check_transcripts.py) reproduce the [recorded output](transcripts-results.txt). They compare the collision formula with exhaustive enumeration of 47,700 schedules and 381,600 paths, then check 2,240 final sets, 8,163 conditional list bounds, 196 pairs of affine rank choices, 2,090 cuts and four quarter-length budgets. The two-path criterion is checked against 6,480 trees and 19,200 ordered tests, with 32 global flips, 276 uniform mask pairs and 1,536 bounds compared to exact optimal hit counts. For one example at depths 2 through 8, the maximum number of hits drops from every path to two.
+
+The [shrinking-rate checks](check_shrinking.py) reproduce the [recorded output](shrinking-results.txt). They cover 44,070 Vandermonde column sets, 1,280 rank tests, 64 greedy steps, 4,096 cubics, 9,261 deficit transitions, 135,744 projection steps, 4,097 merger stages and 82,211 advice budgets. The small prefix models check 58,304 deficits, 123 matchings and 1,920 ordered edges across scales.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
