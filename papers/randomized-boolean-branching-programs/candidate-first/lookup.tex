@@ -1,0 +1,552 @@
+\input{../layout}
+\hypersetup{pdftitle={One short lookup for the last output bits},
+ pdfsubject={Uniform tags, adaptive exposure and local access to public parameters}}
+\renewcommand{\running}{One short lookup for the last output bits}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/1c2be6be4e5d4f1c0fbf692ce9a1497f6c486ca0/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\AS}[2]{\href{\base/sublog.pdf\#page=#1}{AS, #2}}
+\begin{document}
+\linespread{1.23}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BX and BY}{results}
+\mast{Pseudorandomness and complexity}{One short lookup for\\the last output bits}
+\noindent\textbf{Abstract.} We compute a long output prefix and a short
+tag from the input alone. To reach the optimal output length, one
+block of a public table suffices. The input selects that block before
+any table bit is read. The main step is a distinctness estimate for
+tags on the histories of an adaptive observer.
+\ruleend
+
+\sub{The experiment}
+For uniform $X\in\bits^n$ the observer gets $f(X)$ or a uniform
+independent candidate. It knows all parameters and may adaptively
+read $d=n-k$ coordinates of $X$ with unlimited computation. Write
+$\adv(f)$ for the maximum absolute acceptance gap. Logs are binary.
+
+\boxnote{\textbf{Theorem BX.} Fix $0<\eps<1$. For sufficiently
+large $k\le n$ with $d>0$ we achieve
+\[
+             k-m=\log\log k+O_\eps(1),\qquad \adv(f)\le\eps .
+\]
+In the central range $.49n\le d\le .51n$ the algorithm has the form
+\[
+       f_\pi(x)=\big(F(x),\,C(Z(x),\pi_{j(Z(x))})\big).
+\]
+The maps $F,Z,j,C$ are uniform deterministic polynomial time.
+The prefix has length $k-O_\eps(\sqrt{\log k})$. The tag has
+length $\log k+O_\eps(\sqrt{\log k})$. The public table $\pi$ has
+$O_\eps(n)$ bits. Each evaluation reads one block of
+$O_\eps(\sqrt{\log k})$ bits. Most tables work even simultaneously
+over the central range.}
+
+Outside this range use \href{\base/condense.pdf}{Theorem U} without
+advice, truncating if necessary. For $d=0$ use the identity.
+
+The bound averages over candidates. The total table length is still
+linear and its deterministic polynomial-time selection remains open.
+The input probe bound of \href{\base/windows.pdf}{BV} is a separate
+result. Here only access to the public table is localized.
+
+\topic{Distinct tags before the last reads}
+Fix a dyadic $0<\eta<\eps/128$ and work in the central range.
+Set
+\[
+ D=\lceil\log(4n)\rceil,\quad g=\lceil\log(2(k+2))\rceil,\qquad
+ r=\lceil\log(n/g)\rceil .
+\]
+A deterministic observer can always be padded to distinct reads.
+Stop after $d-r$ of them. A prefix $P$ specifies the resulting
+set and answers. Write $x\in P$ for agreement with those answers.
+
+\sub{Theorem BY}
+There are uniform deterministic polynomial-time functions $F,Z$
+and integers $e=\Theta_\eta(\sqrt D)$, $m_*=k-e$, with $F$ taking
+$m_*$ bits of output. Write
+\[
+                 \mu_*=2^{r+e},\qquad L_\eta=2^{O_\eta(1)} .
+\]
+The tag $Z$ has exactly $r+e+\log L_\eta$ bits, with $L_\eta$
+a fixed power of two. We have $\adv(F)\le 16\eta$ at the full
+budget $d$. For every observer stopped as above,
+\[
+ \E_{\rm id}\,\frac{|\{Z(x):x\in P,\ F(x)=Y\}|}{\mu_*}
+                         \ \ge\ 1-16\eta .                         \tag{1}
+\]
+Here $Y$ is the ideal uniform $m_*$-bit candidate. The prefix
+may depend on it. The observer may also use independent coins.
+
+\sub{What the normalization means}
+For each fixed $Y$ and fixed coins, all reached prefixes partition
+the inputs. In the ideal experiment each has mass $2^{-(d-r)}$.
+Consequently
+\[
+        \E_{\rm id}\,|\{x\in P:F(x)=Y\}|=2^{n-m_*-(d-r)}=\mu_*.
+\]
+Thus (1) bounds the average number lost by retaining just one
+input for each distinct tag. It does not impose a separate
+regularity condition on every prefix.
+
+\boxnote{A tag satisfying (1) needs at least
+$r+e+\log(1-16\eta)$ bits just by the size of its range.
+BY is within a constant of this bound. This lower bound concerns
+the distinctness property itself.}
+
+We first deduce BX from BY. Pages 6--12 construct the two
+uniform functions and prove (1).
+
+\topic{A small random function of a tag}
+Write $\ell=\lceil\log g\rceil+C_\eps$ for a large fixed integer
+choice of $C_\eps$, $m=k-\ell$, $a=e-\ell$ and
+$\mu=2^{r+\ell}=\mu_*2^{-a}$. Eventually $a=\Theta_\eta(\sqrt D)$.
+Set $\lambda=\eta/L_\eta$ and let $P_0$ be the least power of two
+at least $64n/\lambda$. Split a tag into the first $\log P_0$ bits,
+called its group, and a remaining word $w$. Put $K=\mu/P_0$.
+There are exactly $L_\eta K2^a$ possible words per group.
+Here $K$ is bounded above and below by constants depending on
+$\eps$ and can be made arbitrarily large by increasing $C_\eps$.
+
+\sub{The evaluation within a group}
+Put $b=\max(a,|w|)$. Embed $w$ by zero padding in $\F_{2^b}$.
+The word for a group specifies two field elements $u,v$ and the
+last $a$ output bits are
+\[
+                            \pi_a(uw+v),                          \tag{2}
+\]
+where $\pi_a$ takes the first $a$ binary coordinates.
+For independent uniform $u,v$ these values are uniform and
+pairwise independent on distinct words by interpolation.
+We specify how to share the parameters on page 4.
+
+\sub{A test requiring no independence of the observer}
+Fix a candidate $(y,y')$, a prefix $P$, and any labelled
+continuation of $r$ fresh reads. Let $\mathcal T$ be the inputs
+of $P$ reaching an accepting leaf with $F(x)=y$. Put
+$T=\{Z(x):x\in\mathcal T\}$ and write $T_i$ for its part in
+group $i$. These sets are fixed independently of the table.
+
+With a uniform group word let $N_i$ count tags in $T_i$ giving
+$y'$ in (2). Its mean is $\alpha_i=2^{-a}|T_i|\le L_\eta K$
+and its variance is at most $\alpha_i$. The group is bad if
+$N_i<\alpha_i-\eta K$. By Chebyshev,
+\[
+      \Pr[\text{bad}]\le L_\eta/(\eta^2 K)\le\lambda/32 .
+\]
+Indeed $\mu\ge2^{C_\eps}n$ and $P_0<128n/\lambda$.
+This argument needs only the length of the tag. Distinctness
+enters when we return to the actual observer.
+
+\topic{A single block of the public table}
+Use the lazy walk on a square of side $2^b$ in
+\href{\base/windows.pdf\#page=4}{BV, page 4}. Each vertex gives
+the two field elements of (2). The moves on the square use
+integer arithmetic modulo $2^b$. They are separate from the
+field computation. Each step uses four bits and the transition
+norm off constants is at most $31/32$.
+
+\sub{Restart the walk}
+Partition the $P_0$ groups in order into batches of $b$, padding
+the last batch. One table block consists of a uniform $2b$-bit
+start and $b-1$ strings of $4s$ bits for $s$ steps each, where
+$s$ is the least positive integer with $(31/32)^s\le q=\lambda/32$.
+Use independent blocks. The vertex for the first group in the
+batch is its start. Run just to the requested group.
+
+The block length is $2b+4s(b-1)=O_\eps(\sqrt D)$. There are
+$\lceil P_0/b\rceil$ blocks, so their total length is $O_\eps(n)$.
+The binary group number divided by $b$ gives the block address.
+The remainder gives the number of transitions. All computations
+before this lookup depend only on $n,k,x$ and fixed constants.
+
+\sub{A simultaneous estimate}
+For any $u$ specified visits within a batch, the probability all
+are bad is at most $q(2q)^{u-1}$, allowing different bad sets.
+As in \href{\base/periods.pdf\#page=7}{BF, page 7}, the endpoint
+indicator vectors have norms at most $\sqrt q$. Between successive
+bad-set projections the uniform averaging operator has restricted
+norm at most $q$ and the remainder norm at most $q$. Independence
+across batches gives the bound $(2q)^u$ for any $u$ visits overall.
+
+For $u=\lceil\lambda P_0\rceil$ the chance that this many groups
+are bad is at most $\binom{P_0}u(2q)^u\le(\mathrm e/16)^u\le
+2^{-64n}$. There are at most
+$2^m3^n n^{2^r}2^{2^r}<2^{8n}$ tests for large $n$, counting every
+candidate, prefix and labelled continuation. Hence one uniform
+table works with probability $1-2^{-\Omega(n)}$, simultaneously
+over all central $k$ by reading initial segments of one long word.
+
+For every test and such a table the bad groups lose at most
+$\lambda P_0 L_\eta K=\eta\mu$ and the other groups at most
+$\eta P_0K=\eta\mu$. The real count is therefore at least
+$2^{-a}|T|-2\eta\mu$, using one input per successful tag.
+
+\topic{Why the final decisions may depend on the table}
+Fix a successful table. Fix the observer's coins and choose its
+actual continuation at every prefix. The uniform estimate on
+page 4 includes this choice. Write
+\[
+   B(P,y)=|\{x\in P:F(x)=y\}|-|\{Z(x):x\in P,\ F(x)=y\}|.
+\]
+For every subset of these inputs the number discarded when
+keeping one per tag is at most $B(P,y)$. Indeed each tag of
+multiplicity $l>0$ contributes at most $l-1$ even after taking
+a subset. Thus the accepting count at the full candidate $(y,y')$
+is at least
+\[
+                 2^{-a}(|\mathcal T|-B(P,y))-2\eta\mu .           \tag{3}
+\]
+
+\sub{Three terms with different meanings}
+Sum (3) over candidates and reached prefixes with factor $2^{-n}$.
+\begin{enumerate}
+\item The first term is real acceptance when the observer sees
+$F(X)$ with a fresh independent $a$-bit word. By BY this differs
+from ideal acceptance by at most $16\eta$. The fresh word can be
+supplied as independent coins of a tester for $F$.
+\item The subtracted multiplicity term is
+$\E_{\rm id} B(P,Y)/\mu_*\le16\eta$ by (1) and the identity on
+page 2. Here the fresh word can select the strategy up to the
+prefix. No assumption on how the continuation uses it is needed.
+\item The last term costs $2\eta$, since $2^{-n}\mu=2^{-m-(d-r)}$.
+\end{enumerate}
+Real acceptance is at least ideal acceptance minus $34\eta$.
+Complement the leaf labels for the opposite inequality and
+average over any coins. This proves BX given BY.
+
+\boxnote{The statement (1) involves no continuation trees.
+We can first count all distinct tags at a prefix. Inequality
+(3) pays for duplicates once, regardless of which inputs the
+remaining adaptive reads select.}
+
+\sub{What is still public}
+For fixed $n,k$ the first output and the entire tag are computed
+without the table. The table changes only the last $a$ bits.
+The proof gives a short access pattern for a good table but
+does not give a uniform deterministic rule for its contents.
+
+\topic{One uniform map at two different stopping times}
+\sub{Proof of BY}
+Use the construction of \AS{2}{pp.~2--13} with accuracy parameter
+$\eta$, including its vote, layouts, two translation spaces and
+shifted projections. We give the changes and the estimates needed
+at both stopping times. All invocations of earlier notes refer
+to the pinned versions linked here.
+
+Keep the scales of AS,
+\[
+ t=2^{C\lceil\sqrt D\rceil},\quad
+ \gamma=t^{-19/2},\quad u=\log(1/\gamma),\quad
+ h=\lceil\log(\gamma n/g)\rceil .
+\]
+Here $C$ is a sufficiently large even integer. Thus $r=h+u$
+exactly, $h,r\le D$ and $g2^h<2\gamma n$ for large $n$.
+Use $A$ arrangements, $Q$ merger indices and $N$ slots per
+index, where $N$ denotes $N_*$ of AS. These are powers of two.
+In the notation of \AS{12}{pp.~12--13},
+\[
+ \log(AQ)=O_\eta(u),\qquad
+ N=2^{\lfloor\log(U/D)\rfloor},\qquad
+ U=\lfloor\beta M_L\rfloor=n/2^{O_\eta(u)} .
+\]
+Here $M_L$ is the merger output length, and
+$\beta=2^{-c_2-\lceil\log u\rceil}$. The constants are chosen
+as in AS. Put
+\[
+ e=\lceil\log(C_0AQg/\gamma)\rceil,\quad
+ a_1=\lfloor D/32\rfloor,\quad R=R_0D,\quad R_0=\lceil128/\eta\rceil .
+\]
+For $\tau=h,r$ let $\mu_\tau=2^{\tau+e}$ and
+$M_\tau=\mu_\tau/(AQN)$. Then $\mu_r=\mu_*$ and
+\[
+ \mu_h/(AQ)\ge C_0n,\qquad
+ 16R/\eta^2\le M_h\le M_r=2^uM_h\le D2^{O_\eta(u)} .
+\]
+Take $C_0$ large enough as in AS. In particular $M_\tau$ are
+integers and $2^{a_1}M_r\le 2^{\lfloor D/12\rfloor}$ eventually.
+
+\sub{Two requirements on the same output}
+At $d-h$ reads we count matches for a given labelled continuation
+of depth $h$, exactly as in AS. At $d-r$ reads we count matches
+with different tags on the whole remaining face. There is no
+tree to describe in this second count. We never multiply the
+orbit bound of AS by the number of depth-$r$ continuations.
+
+\topic{Output bits and tags}
+\sub{Uniform evaluation}
+Keep the arrangement selection and preliminary output of
+\AS{10}{pp.~10--11}. The arrangement $i$ includes a mode, the
+coarse label and the other layout choices. Write $H_0x$ for
+the syndrome outside the selected region, $T x$ for the header,
+$m_0$ for the preliminary length and $A_0$ for its linear part
+at a fixed syndrome and header.
+
+Use the identifier $(H_0x,Q'Z_0x)$ of AS, with $Z_0$ denoting
+its quotient by $V+W_i$. In the lossless condenser $Q'$ change
+the dimension parameter from $k+h-m_0$ to $k+r-m_0$. This
+adds $O(D)$ to the dimension budget and keeps the seed and
+length bounds of AS. The identifier still has length
+$O_\eta(t^{22})=n^{o(1)}$.
+Use the same quadratic projections through output length
+$m_*-a_1$. They take the word $L_q(D_i x)$ for the chosen
+merger index $q$, where $D_i$ is the padded quotient by the
+pure shifts of the arrangement.
+
+\sub{The last polynomial}
+In the last slot step of \AS{13}{p.~13}, evaluate a polynomial
+on the identifier and the $R$ bits of the selected slot $j$ in
+the word. Keep the first $a_1$ coordinates for $F$, and also
+take a marker $v$ of $\log(L_\eta M_r)$ further coordinates.
+Choose $L_\eta$ to be a power of two at least $64/\eta$.
+Page 9 specifies the polynomial and proves the additional property
+of its markers. The complete tag is
+\[
+                         Z(x)=(i,q,j,v).
+\]
+Its range has size $AQN L_\eta M_r=L_\eta\mu_*$. The only
+polynomial coefficients used here come from $Tx$. They are
+computed from the input itself.
+
+\boxnote{The two stopping times change only the proof.
+Both use this same identifier, slot polynomial, prefix $F$
+and tag $Z$. There is no evaluation step that asks which positions
+the observer has read.}
+
+All exceptional headers, failed tests and discarded inputs below
+are used only to estimate counts. The deterministic fallbacks and
+field implementations are those of \AS{15}{p.~15}.
+
+\topic{The larger free face}
+Here are the changes to the estimates before the final slot
+step. For $\tau=h,r$ let $J$ have size $d-\tau$ and let $E_J$
+consist of vectors zero on $J$. At $\tau=h$ the contributing
+faces are accepting leaves. At $\tau=r$ there is just the whole
+prefix face, with direction $E_J$ of dimension $k+r$.
+
+\sub{Layouts and ranks}
+The layout calculation in \AS{5}{pp.~5--7} uses
+$|J|=d-O(D)$, so its density errors still fit. The tests on
+doubly hit pairs can retain their enlargement by $h$. At the
+earlier stop no additional pair needs to be prescribed.
+For each fixed good header and each $J$, a $1-o(1)$ fraction
+of layouts pass in all modes. In particular $W_i$ projects
+injectively onto $J$.
+
+The vote and header estimates in \AS{8}{pp.~8--10} hold also on
+the larger face by partitioning into $k$-faces and averaging
+the vote bound. Header rank on any one of these directions
+implies rank on the larger one. For each arrangement let $p_i$
+be the fraction of all leaves that accept and pass the header
+rank test, zero for failed layouts. At $\tau=r$ this is a
+zero or one value. If $p$ is the accepting fraction, with $p=1$
+at $\tau=r$, the bound is
+\[
+                          A^{-1}\sum_i p_i\ge p-3\eta .
+\]
+
+\sub{Retention and distinct identifiers}
+For the larger face, the rank calculation on \AS{11}{p.~11}
+only gains dimension. At either stop rank on one contributing
+face with fixed syndrome bounds
+$\dim(E_J\cap\ker H_0\cap\ker A_0)$ by $k+\tau-m_0$.
+Retain only successful normalization and injection by $Q'$ on
+the image under $Z_0$ of this intersection, rejecting excessive
+dimension. The fresh condenser failure is $o(1)$ at either stop
+by \href{\base/main.pdf\#page=2}{A, equation (2)}, extending
+smaller spaces if needed.
+
+Equal retained identifiers on preliminary matches give the same
+syndrome. The difference is in $V+W_i$ by injection, then in
+$W_i$ by the output coordinates for $V$, then zero by projection
+to $J$. Thus the identifiers in one slot are distinct even at
+the earlier stop.
+
+\topic{A polynomial that also separates the matches}
+Set $P_1=2^{\lfloor D/12\rfloor}$ and $P_2=2^{\lfloor D/8\rfloor}$.
+As on \href{\base/slots.pdf\#page=7}{page 7 of M}, pad an
+identifier and an $R$-bit word injectively into a binary field
+of degree the least power of two covering the input and output
+lengths. Take $P_1P_2$ field coefficients from the header, in
+increasing degree order. They cost $2^{5D/24+o(D)}$ bits, within
+the header of length $\lfloor n/t^{40}\rfloor$. They may overlap
+all earlier uses of the header.
+
+Fix either $M=M_h$ or $M=M_r$. Take $l\le2^{a_1}M$ distinct
+identifiers, each with a fixed $R$-bit shift $d_j$, and an
+$a_1$-bit target. At common word $w$, evaluate at each identifier
+paired with $w+d_j$. Call an evaluation a hit if its first
+$a_1$ output bits equal the target.
+
+\boxnote{Outside an $o(1)$ fraction of uniform headers, for every
+such list and target, fewer than $P_2$ words $w$ give fewer than
+$l2^{-a_1}-2\eta M$ distinct markers among the hits.}
+
+\sub{Proof for a fixed word}
+Under uniform coefficients the evaluations are independent
+uniform values by interpolation. The hit count has mean
+$\nu=l2^{-a_1}\le M$. Its chance of falling below $\nu-\eta M$
+is at most $\exp(-\eta^2M/2)$ by the binomial lower tail, or zero
+if the threshold is nonpositive.
+
+Keep the first at most $M$ hits in list order. Given their indices
+the markers are independent uniform among $L_\eta M_r$ values.
+At each step the conditional chance of a repeat is at most
+$1/L_\eta$. For $v=\lceil\eta M\rceil$, the chance of $v$ or
+more repeats is at most
+\[
+               \binom Mv L_\eta^{-v}
+                   \le(\mathrm e/(\eta L_\eta))^v .
+\]
+Together the two errors are at most $2^{-4R}$ by page 6.
+
+\sub{Simultaneity}
+For $P_2$ different words all evaluation points are distinct, even
+at repeated identifiers across words, since the shifts are fixed.
+The joint failure probability is at most $2^{-4RP_2}$.
+Specifying the words costs $RP_2$ bits. Specifying all other
+data costs $2^{D/12+o(D)}=o(RP_2)$ bits. A union bound proves
+the claim, including lists selected using the header.
+
+\topic{Retaining a large set of tags in each arrangement}
+Work at a representative as in \AS{12}{pp.~12--13}, fixing the
+header and translated answers and target. On a retained point
+$x'$ replace the word by $L_q(s)+L_q(D_i x')$ for common
+$s\in\bits^{2n}$. Fix a passing arrangement $i$ and merger
+index $q$. Put $M=M_\tau$.
+
+\sub{Before the slot polynomial}
+For each subset $S$ of the $N$ slots the initial count is at least
+\[
+           (p_i|S|/N-\eta)\,2^{m_*-m_0}\mu_\tau/(AQ) .
+\]
+Indeed, apply (4) of AS to activity and the fine labels, rank and
+retention tests. Their joint contributing mass per eligible face
+is at least $(|S|/N-o(1))/(AQ)$, using page 8. At each successful
+syndrome the preliminary target then has probability $2^{-m_0}$.
+The larger face at $\tau=r$ contributes $2^{k+r}$ inputs before
+any of these restrictions.
+
+For a uniform common $M_L$-bit word in place of $L_q(s)$,
+apply the quadratic projection estimate of \AS{13}{p.~13}.
+Identifiers are distinct. Its moment bound only improves as
+$\mu_\tau/(AQ)$ increases from the value at $h$. Thus, except
+with probability $2^{-24U}$, after capping each slot at
+$\lceil p_i2^{a_1}M\rceil$ the surviving count is at least
+$(p_i-2\eta)2^{a_1}\mu_\tau/(AQ)$. Choose the capped lists
+before viewing the common word's remaining slot bits.
+
+\sub{After the slot polynomial}
+By page 9 the chance of failure in one slot is at most
+$P_2 2^{-R}\le2^{-R/2}$. The slot words are independent.
+The chance of at least $\eta N$ failures is at most
+$2^{N-\eta NR/2}\le2^{-24U}$. Charge failed slots $M$ each
+and other slots $2\eta M$ each. At least
+$(p_i-5\eta)\mu_\tau/(AQ)$ distinct tags remain on success.
+
+The combined exceptional set has size at most $2^{(1-\beta)M_L}$.
+By \href{\base/power.pdf\#page=6}{AA, equation (2)}, fewer
+than $2^{\gamma n}$ choices of $s$ lose an $\eta$ fraction or
+more of merger indices. Tags contain the index and slot, so
+summing gives at least $(p_i-6\eta)\mu_\tau/A$ distinct tags
+for every other $s$.
+
+\topic{The cost of two exceptional modes}
+We detail how the representative count applies at both stops.
+Use the swaps and decoding of \AS{14}{pp.~14--15}.
+Fix all arrangement labels except mode and a good header.
+The product of the mask spaces has dimension $s_E\ge20\gamma n$.
+Its action on passing sets $J$ is free since each nonzero mask
+moves a singly hit pair. There are at most $2^{n-s_E}$ orbits.
+
+\sub{Transporting markers}
+Let $g_e$ denote the swap carrying a representative set to the
+actual set, with the subscript here denoting a mask. AS chooses
+$x_i^0\in V+W_i$ to reduce the target and the answer coset.
+Under $x'=g_e(x+x_i^0)$ the identifier, arrangement, merger
+and slot indices are preserved. Indeed the swap difference on
+the translated constraint space is a pure shift and belongs to
+$W_i$. The retention condition on $E_J$ transports by the
+same identity. The actual word is
+$L_q(D_i x_i^0)+L_q(D_i x')$. Consequently the marker, which
+uses the actual slot word, agrees exactly with its value in the
+representative test at $s=D_i x_i^0$.
+
+\sub{Counting pairs}
+Put $j=d-\tau$. If two modes with all other labels equal both
+fail the count on page 10, record their two exceptional words,
+answer representatives and any required continuations.
+The exceptional words recover the common translated target
+coordinates. The injectivity test (3) of AS then recovers the mask
+and the answers on the touched pairs. This decoding uses the
+prefix only. The markers never need to be recorded.
+
+Write $t_V,c_W$ for the dimensions of $V,W_i$. The cost in ideal
+probability of two such failures is at most
+\[
+ A^2\,2^{n-s_E+m_*-t_V+2(j-c_W)+2B_\tau+2\gamma n}\,
+                         2^{-m_*-j},
+ \qquad B_h=g2^h,\quad B_r=0 .
+\]
+Indeed each translated depth-$h$ labelled continuation costs
+at most $g2^h$ bits by \href{\base/power.pdf\#page=8}{AA, page 8}.
+At $r$ the entire prefix face is counted, with no choices of
+leaves. Reaching the specified prefix costs $2^{-j}$ for the
+given candidate.
+
+Using $t_V\ge k-2\gamma n$, $c_W\ge d-2\gamma n$ and
+$B_\tau<2\gamma n$, the bound is at most
+$2^{-s_E+12\gamma n+O_\eta(D)}=o(1)$.
+
+\topic{From the auxiliary counts to the uniform map}
+Discard the $o(1)$ ideal mass of bad headers or double failures
+at the stop under consideration. For every choice of the other
+arrangement labels, discard at most one deficient mode. Its cost
+in the average is at most $1/I\le\eta$, where $I$ is the number
+of modes. The estimate for $p_i$ on page 8 and the loss on
+page 10 leave at least
+\[
+                        (p-10\eta)\mu_\tau
+\]
+distinct tags among matches counted by the active variants.
+Different arrangements, including their coarse labels, have
+disjoint tags.
+
+\sub{Removing the variants}
+In the notation of \AS{9}{p.~9}, the actual coarse choice is
+$P(X)$. Variant $b$ omits its own region from the vote and is
+active when $P_b(X)=b$. Remove every counted point for which
+the actual choice differs from the active one. Each removal
+decreases the number of distinct tags by at most one.
+Over all targets and reached prefixes the normalized cost is at most
+\[
+              \sum_b\Pr[P_b(X)=b,\ P(X)\ne b]=o(1).
+\]
+To see the normalization, each prefix with its candidate has
+ideal mass $2^{-m_*-(d-\tau)}$. Dividing that mass by $\mu_\tau$
+gives $2^{-n}$. Each input in a fixed variant determines one
+candidate for that variant, hence one reached prefix for the
+fixed strategy and coins. The displayed sum is (5) of AS.
+Every remaining tag is produced by the actual encoder.
+
+\sub{Two conclusions}
+At $\tau=h$ the number of accepting inputs is at least the number
+of distinct tags. Average the bound over candidates and reached
+prefixes, then repeat for rejection. This gives
+$\adv(F)\le10\eta+o(1)$. At $\tau=r$ we have $p=1$ and obtain
+the normalized distinctness bound $1-10\eta-o(1)$. Both estimates
+imply BY for sufficiently large $n$.
+
+\boxnote{The uniform part supplies the long prefix and nearly
+as many different tags as there are matching inputs on average.
+The remaining choice in BX is a table with
+$O_\eps(n/\sqrt{\log n})$ blocks of $O_\eps(\sqrt{\log n})$
+bits. A deterministic polynomial-time rule generating just the
+requested block consistently for every address would suffice
+if the resulting table meets the count on page 4.}
+\end{document}

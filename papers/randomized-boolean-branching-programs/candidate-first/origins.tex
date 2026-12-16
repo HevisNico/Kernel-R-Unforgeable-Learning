@@ -1,0 +1,240 @@
+\input{../layout}
+\hypersetup{pdftitle={Optimal candidate-first exposure by successive projections},
+ pdfsubject={Independent origins, rational character sums and adaptive exposure}}
+\renewcommand{\running}{Successive projections for candidate-first exposure}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\renewcommand{\Sha}{58c432c4bcb7c9b573e5816178aabd0b9475e027}
+\newcommand{\srcurl}{\Repo/blob/\Sha/papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.tex}
+\newcommand{\rankurl}{\Repo/blob/cf85e2ae89dbecab3434f7d42f53150836a15b0d/papers/randomized-boolean-branching-programs/candidate-first/main.pdf}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\adv}{\operatorname{adv}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+
+\begin{document}
+\linespread{1.01}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\newcommand{\walkurl}{\Repo/blob/2090eb2fb287c3ad28a0a21bf03cfe3fce921a20/papers/randomized-boolean-branching-programs/candidate-first/walk.pdf}
+\newcommand{\cpurl}{https://www.math.ksu.edu/~cochrane/research/stepmix.pdf\#page=2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\pdfbookmark[1]{Theorem G and construction}{results}
+\mast{Pseudorandomness and complexity}{Optimal candidate-first exposure\\by successive projections}
+\noindent\textbf{Abstract.} We obtain the optimal loss up to an additive constant in a range that
+includes $k\le n^{1-\delta}$ for every fixed $\delta>0$. A short linear description of the input
+suffices for the first output bits. We use independent remaining coordinates to produce
+the last bits in stages. A field extension separates the poles of rational functions even
+after a different translation at each point of a coordinate face.
+\ruleend
+
+\sub{Theorem G}
+An observer sees either $f(X)$ for uniform $X\in\bits^n$ or an independent uniform
+$m$-bit word. It then reads at most $d=n-k$ coordinates of $X$ adaptively. It knows $f$
+and has unbounded computation. Write $\adv_k(f)$ for the maximum absolute difference
+in acceptance probabilities. All logs are binary. Fix $0<\eps<1$, and put
+\begin{gather*}
+ u=\lceil\log(8/\eps)\rceil,\quad \eta=2^{-u},\quad
+ D=\lceil\log n\rceil,\quad A=\lceil\log D\rceil,\\
+ g=\lceil\log(2(k+2))\rceil,\quad T=k\lceil\log(4n/k)\rceil .
+\end{gather*}
+\boxnote{For all sufficiently large $k\le n$ satisfying
+\[
+                    (1+u)TA\le 2^{-16}n,                            \tag{1}
+\]
+a uniform deterministic polynomial-time family with no public parameters satisfies
+\[
+    \adv_k(f)\le\eps,\qquad m=k-\ell,\qquad
+    \ell=\lceil\log(2^{24}g/\eta^2)\rceil=\log\log k+O_\eps(1).
+\]
+In particular $k\log(4n/k)\log\log n=o(n)$ suffices.}
+This matches the converse in \href{\srcurl\#L359-L444}{Theorem 13 of PR 94} up to a constant.
+For $k<n^{1/3}$ its projected inverse already suffices since
+$\sqrt{96g/2^\ell}\le\eps$. Assume henceforth $k\ge n^{1/3}$. The theorem gives no
+uniform optimum at $k=\lfloor n/2\rfloor$. It does not require the linear sampler
+hypothesized on page 8 of the \href{\walkurl}{walk note}.
+
+\sub{What the construction computes}
+Obtain $k-D^3$ bits from a tag $Zx$ by a rank argument. Starting with $B=D^3-\ell$
+output bits still to produce, replace the remaining length $b$ by $b'=\lfloor b/2\rfloor$
+until zero. At each stage append $b-b'$ bits of a projected reciprocal evaluated at
+a new block of input coordinates and the same tag. The input blocks are independent
+under a uniform origin. Their shifts across a face are fixed by its direction.
+The number of stages is at most $1+3\log D\le4A$.
+
+\topic{A tag and independent origins}
+\sub{Separating points on every relevant face}
+Let $h=\lceil\log(T/g)\rceil$, $L=2^h$, $K=k+h$, $\lambda=2^\ell$ and $\mu=L\lambda$.
+Eventually $T\le gL<2T$, $K\le2k$ and $\mu\ge2^{24}T/\eta^2$. A $K$-face fixes $n-K$
+coordinates. By (1), $K<n/8192$. Take the parity check matrix of the code on
+\href{\walkurl}{page 2 of the walk note}. It has at most $n/6$ independent rows and
+kernel distance greater than $K$. Thus it is injective on the direction of every $K$-face.
+
+Append the syndrome $H$ of \href{\rankurl}{Theorem A of the rank note, pages 2--3} at
+constant $u$ as above and exponent parameter $1/2$. This adds $O_\eps(D^2)$ rows.
+Take a row basis $Z$ of the combined matrix. Write $z=\operatorname{rank}Z\le n/5$.
+The syndrome is a fixed linear function of the tag $Zx$.
+
+\sub{The first bits depend only on the tag}
+There is a polynomial-time function $f_0(Zx)$ with $m_0=k-D^3$ bits such that, on
+every $k$-face $F$ and for every target $y_0$,
+\[
+   \Pr[f_0(ZX)=y_0\mid X\in F]\ge(1-\eta)2^{-m_0}.              \tag{2}
+\]
+For clarity, keep the original syndrome on $x$ and use the seeded rank map of
+Theorem A on $Zx$. On $F$ conditioned on $HX=w$, the remaining direction is
+$Z(V_F\cap\ker H)$, with $V_F$ the free direction. Its dimension is at least
+$k-\operatorname{rows}(H)$ by injectivity. This direction is the same for every supported
+$w$. Equation (3) of the rank note applies to this subspace in ambient dimension $z$.
+With the same syndrome extractor the failure probability is at most $2^{-u}$, and the
+available length is at least $k-O_\eps(D^2)\ge m_0$. Truncate to $m_0$. Each successful $w$
+gives a uniform output, proving (2).
+\sub{Budget for the remaining bits}
+Complete the rows of $Z$ to a basis. For every stage $b$ take a disjoint block $Y_b$
+of the added rows of length
+\[
+                       r=1024(1+u)T .
+\]
+This fits since $4Ar\le n/16$ by (1). For a uniform origin $X$, all the $Y_bX$ are
+independent uniform words even after $ZX$ is fixed. Interpret each as an element of
+$Q=\F_{2^r}$. On a face indexed by $X+v$ the value becomes $Y_bX+Y_bv$.
+\boxnote{The shift $Y_bv$ can be different at every point. The tag is fixed once $ZX$
+and $v$ are fixed. The next page makes distinct tags sufficient for a character bound
+that holds for all choices of these shifts.}
+
+\topic{Separating the poles under all translations}
+Let $q=2^r$ and take the least odd $e\ge3$ such that $(e-2)(r-1)\ge z$.
+Use $E=\F_{q^e}$ with a normal basis over $Q$ scaled to sum to $1$.
+Then $\sigma:w\mapsto w^q$ rotates the coordinates, while adding a scalar from $Q$
+adds it to every coordinate. Encode a tag $w$ by $\alpha(w)\in E$ as follows.
+Fix a binary coordinate on $Q$. Put a fixed symbol with that bit one in the first
+position and zero in the second position. Fill positions $3$ through $e$ with the
+bits of $w$, using the other $r-1$ bits of each symbol and padding with zeros.
+The distinguished bit is zero at all those positions.
+
+If $\sigma^i\alpha(w)+c=\alpha(w')$ for $c\in Q$, comparison of distinguished bits
+forces that bit of $c$ to be zero since $e\ge3$. The single one forces $i=0$ modulo
+$e$, the second position forces $c=0$, and then $w=w'$. This also proves that no
+conjugate is in $Q$.
+\sub{One evaluation and its bias}
+For stage $b$ let $a=b-b'$ and let $P_a:Q\to\bits^a$ be projection onto the first
+$a$ bits. Append
+\[
+             P_a\Tr_{E/Q}\big((Y_bx+\alpha(Zx))^{-1}\big).        \tag{3}
+\]
+Here $a\le D^3\le r$ eventually. For $s$ distinct tags and arbitrary shifts $c_i\in Q$,
+consider (3) at the common uniform argument $U\in Q$ shifted by $c_i$ for tag $w_i$.
+Every parity with $s$ nonzero entry masks has bias at most $2es\,2^{-r/2}$.
+Indeed each nonzero mask is represented by some $\gamma_i\in Q^\times$ via the
+absolute trace pairing. The resulting sign is the canonical additive character of
+\[
+             R(U)=\sum_{i=1}^{s}\sum_{l=0}^{e-1}
+                   \frac{\gamma_i}{U+c_i+\sigma^l\alpha(w_i)} .
+\]
+This rational function is defined over $Q$, vanishes at infinity and has $es$ distinct
+simple poles, all outside $Q$. It cannot be of the form $h^2-h+c$ because of the simple
+poles. The \href{\cpurl}{Cochrane--Pinner bound, (1.7) and (1.9)}, with polynomial
+parameter zero and pole parameter $2es$, proves the claim.
+
+\sub{Uniform implementation}
+Construct $E$ by \href{https://www.shoup.net/papers/detirred.pdf}{Shoup's algorithm},
+obtain $Q$ as the fixed space of $\sigma$, and use linear algebra over these fields.
+The degree $re$ is $O(n)$. The minimal polynomial of $\sigma$ over $Q$ is $X^e-1$
+since a nonzero relation of lower degree would give a nonzero polynomial of degree
+at most $q^{e-1}$ vanishing on $E$. It is square-free since $e$ is odd.
+
+Start with the zero vector of annihilator $f=1$. For each vector $v$ of a $Q$-basis
+compute its monic minimal annihilator $g_v$ by elimination. Add $\gcd(f,g_v)(\sigma)v$
+to the current vector. This adds a vector of annihilator $g_v/\gcd(f,g_v)$ coprime
+to $f$, so the new annihilator is $\operatorname{lcm}(f,g_v)$. At the end it is $X^e-1$.
+The conjugates form a basis, with nonzero sum in $Q$, allowing the stated normalization.
+
+\topic{Counting survivors in one stage}
+Fix a candidate, a set of $K$ free coordinates and a labelled depth-$h$ suffix tree
+on those coordinates. Index the points by $X+v$ for a uniform $X$ and the $2^K$
+directions $v$ supported on those coordinates. The tree acts on the free bits of $v$.
+No path repeats a query. Write $p$ for the accepting leaf fraction. Fix $ZX$. The
+accepted points form $pL$ disjoint $k$-faces. By (2) at least
+$(p-\eta)2^B\mu$ accepted points match the requested first $m_0$ bits.
+
+\sub{A conditional count}
+Suppose $b$ bits are still needed and condition on all previous origin blocks. The
+surviving points are fixed. If there are more than $2^b\mu$, keep just that many in
+a fixed order for this estimate. Write $W$ for this set, $\nu=2^{b'}\mu$, $\xi_b=\eta/(b+1)$
+and $t=\lceil64T/(b+1)\rceil$. Count in $W$ the matches to the next $a=b-b'$ bits.
+Write $S$ for the count minus $|W|2^{-a}$. The tags in $W$ are distinct. We claim
+\[
+       \E S^{2t}\le(4\exp(1)t\nu)^t+|W|^{2t}\,4et\,2^{-r/2}.     \tag{4}
+\]
+For independent uniform entries the sum of the success probabilities is at most
+$\nu$. At $0<\theta\le1$ both exponential moments are bounded by
+$\exp(\nu\theta^2)$ using $\exp(\pm\theta)-1\mp\theta\le\theta^2$. Apply
+$(\theta S)^{2t}/(2t)!\le\cosh(\theta S)$ at $\theta=\sqrt{t/\nu}\le1$.
+This gives the first term. In the actual expansion each centered indicator has
+Fourier coefficient sum in absolute value at most one. For each ordered tuple combine
+the masks at repeated points. The constant term agrees with the independent law.
+Every other parity uses at most $2t$ distinct tags and has the page 3 bias bound.
+Summing gives the second term.
+
+\sub{Paying for a failure}
+By Markov's inequality at $\xi_b\nu$ the first contribution is at most
+\[
+ \left(\frac{4\exp(1)t}{\xi_b^2\nu}\right)^t
+ \le \left(\frac{4\exp(1)\cdot65(b+1)}{2^{24+b'}}\right)^t
+ \le 2^{-t(b+1)/4}\le2^{-16T}.
+\]
+Here $t\le65T/(b+1)$ eventually, and $\log(b+1)\le b/4+2$ for $b\ge1$.
+The second contribution is at most
+\[
+     4et\,2^{-r/2}\big(2^a/\xi_b\big)^{2t}\le2^{-16T}.
+\]
+Indeed $a+\log(b+1)+u\le(2+u)(b+1)$, and $\log(4et)=o(T)$.
+Thus outside conditional probability $2^{1-16T}$ the count divided by $2^{b'}\mu$
+is at least the previous normalized count capped at one, minus $\xi_b$.
+
+\topic{From translated tests to adaptive observations}
+\sub{All stages}
+Only the fixed test has been used so far. The probabilities above hold conditionally
+for every earlier history. Since the strictly positive remaining lengths at least double
+in reverse order, $\sum_b\xi_b\le2\eta$. The cap at one cannot hurt the induction
+starting from the lower bound $p-\eta\le1$. Consequently, for each fixed candidate
+and test, the probability over $X$ of fewer than $(p-3\eta)\mu$ matches is at most
+$4A\,2^{1-16T}\le2^{-15T}$ eventually. This also holds after averaging out $ZX$.
+
+\sub{Every possible continuation}
+There are at most $\binom nK$ free sets, with
+\[
+          \log\binom nK\le K\log(\exp(1)n/K)\le2T .
+\]
+For each set, the labelled suffixes cost at most $gL<2T$ bits. At height $i$ there
+are $L/2^i$ nodes with $k+i$ choices of address each. Use
+$\sum_{i\ge1}2^{-i}\log(k+i)\le\log(k+2)$ and add the $L$ labels.
+Hence for fixed $y$ the exceptional probability over a uniform origin is at most
+$2^{-11T}$, simultaneously over all free sets and suffixes. Using the actual values
+of $X+v$ in place of $v$ merely swaps children at appropriate nodes.
+
+\sub{The prefix chosen by the observer}
+Fix the candidate and the observer's coins, remove repeats and pad to $d$ reads.
+Stop after $d-h$ queries. Each prefix $\pi$ specifies a $K$-face. Write $p_\pi$ for
+its ideal conditional acceptance and $C_\pi$ for the number of inputs on it that
+both match this candidate and accept. Call $\pi$ deficient if
+$C_\pi<(p_\pi-3\eta)\mu$. Every origin reaching a deficient prefix is exceptional by
+the preceding paragraph. Each prefix has ideal mass $2^{h-d}$, so the deficient ones
+together have ideal mass at most $2^{-11T}$.
+
+Let $P_{\rm real}$ and $P_{\rm ideal}$ denote acceptance in the two experiments.
+The trees, hence the prefixes, may be different for every candidate. Since
+$\mu=2^{K-m}$, summing over the other prefixes yields
+\[
+ P_{\rm real}=2^{-n}\sum_y\sum_{\pi} C_\pi
+ \ \ge\ 2^{-m}\sum_y\sum_{\pi}2^{h-d}p_\pi-3\eta-2^{-11T}
+ \ =\ P_{\rm ideal}-3\eta-2^{-11T}.
+\]
+Complement the labels and average over coins. Thus $\adv_k(f)\le3\eta+2^{-11T}\le\eps$,
+proving Theorem G. This calculation requires no balance assumption on $f$.
+\boxnote{The independence budget is the restriction in (1). The number of stages
+grows as $\log\log n$ and each uses $O_\eps(T)$ fresh bits. Applying the same argument
+at the midpoint would exceed the available input length.}
+\end{document}

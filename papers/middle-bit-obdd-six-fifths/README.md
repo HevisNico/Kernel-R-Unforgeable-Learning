@@ -2,11 +2,11 @@
 
 **Nicolas Breuillaud** · 16 December 2026
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [BibTeX](references.bib)
+[Paper (PDF)](main.pdf) · [Zenodo](https://zenodo.org/records/25278471) · [Lean proofs](#lean-proofs) · [LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [BibTeX](references.bib)
 
 For **every** order of the $2n$ inputs, some prefix induces $\Omega(2^{6n/5})$ distinct residuals of product bit $n-1$. The upper bound of [Amano and Maruoka](https://doi.org/10.1016/j.dam.2006.11.010) then gives minimum exact OBDD size $\Theta(2^{6n/5})$. The paper includes the upper-bound argument, an illustrated cut and the exact reduction to the [certificate](cut.json). The Markdown proof follows below.
 
-**Research manuscript for review.** This is a computer-assisted proof. The finite geometric lemma has a standalone integer certificate. The analytic estimates and the reduction to that lemma are mathematical arguments subject to review. The earlier Lean development for the exponent $1$ does not check this strengthening.
+**Lean 4.** [Theorem 1](#lean-proofs) covers the lower bound for every order and a matching upper bound in ascending order. The [integer certificate](cut.json) also lets readers check the finite cut lemma separately.
 
 ## 1. Statement
 
@@ -546,6 +546,22 @@ python3 -B test_energies.py
 ```
 
 The first script tests all 123,692 crossing pairs of unread masks for $n=10$, 3,000 block orders at larger lengths and eight scaled configurations for L and E. It computes the hidden masks directly by shifts. The second compares the matching identity in (16), the vanishing frequencies in (10), the common-digit orthogonality and the two congruences in (17) with direct complex averages on 500 small configurations. Floating-point comparisons are confined to the supplementary energy checks. These tests do not establish the analytic bounds.
+
+## Lean proofs
+
+[PR #110](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/110) formalizes Theorem 1 using the [same OBDD model](../middle-bit-obdd/README.md#lean-proofs) as the earlier $\Omega(2^n)$ bound. [`SixFifthsTheorem.lean`](../../learning-manufacture/lean/SixFifthsTheorem.lean) contains these statements in the `SixFifths` namespace.
+
+| Lean theorem | Scope |
+| --- | --- |
+| `middle_bit_residuals_six_fifths` | Every order has a cut with at least $c\,2^{6n/5}$ residuals for every $n\ge 1$. |
+| `middle_bit_obdd_six_fifths` | Every diagram has at least $c\,2^{6n/5}$ nodes for every $n\ge 1$. |
+| `middle_bit_obdd_six_fifths_internal` | The lower bound holds for internal nodes alone for all sufficiently large $n$. |
+| `middle_bit_obdd_theta` | The minimum size is $\Theta(2^{6n/5})$. The upper bound uses a levelled diagram. |
+| `middle_bit_residuals_theta` | The minimum over all orders of the maximum residual count is $\Theta(2^{6n/5})$. |
+
+For the lower bound, [the cut lemma](../../learning-manufacture/lean/SixFifthsCutMain.lean) selects a test and a precision. [`residualBound`](../../learning-manufacture/lean/SixFifthsRestrict.lean) combines the counting argument with a restriction to multiples of ten. This discharges the hypothesis in [the reduction from residuals to diagrams](../../learning-manufacture/lean/SixFifthsMain.lean). For the upper bound, [`upper_bound`](../../learning-manufacture/lean/SixFifthsUpper.lean) constructs the ascending diagram with at most $14\cdot 2^{\lfloor 6n/5\rfloor}$ nodes.
+
+[Build and axiom audit on `main`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49843237405) · [Reproduce the build](../../RESEARCH.md#reproduce-a-build)
 
 ## Building the PDFs
 

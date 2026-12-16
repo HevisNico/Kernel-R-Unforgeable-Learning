@@ -4,6 +4,8 @@
 
 [Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Lean proofs](#lean-proofs) · [Priority review (PDF)](priority.pdf) · [Bibliography](references.bib) · [Finite checks](#finite-checks)
 
+**Follow-up.** The [optimal size paper](../middle-bit-obdd-six-fifths/main.pdf) and its [Lean proofs](../middle-bit-obdd-six-fifths/README.md#lean-proofs) establish $\Theta(2^{6n/5})$ for the minimum size over all orders.
+
 ## Main result
 
 An ordered binary decision diagram (OBDD) reads bits in one fixed order, possibly skipping variables. Give it two unsigned $n$-bit integers $x,y$ and ask for bit $n-1$ of $xy$, counting from zero at the low end.

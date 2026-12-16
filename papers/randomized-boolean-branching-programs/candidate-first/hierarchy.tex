@@ -1,0 +1,519 @@
+\input{../layout}
+\hypersetup{pdftitle={One more round at optimal output length},
+ pdfsubject={Candidate-first exposure, adaptive reads and additional parity queries}}
+\renewcommand{\running}{One more round at optimal output length}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{15 December 2026}
+\newcommand{\base}{\Repo/blob/fc8fcad6b4fd732fbce2c974d59a3378e6d181d5/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.04}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem O}{results}
+\mast{Pseudorandomness and complexity}{One more round at\\optimal output length}
+\noindent\textbf{Abstract.} At the midpoint and throughout the linear range, each
+fixed round bound admits an optimal-length function that fails almost completely
+with just one more round. The attack uses only a constant number of possible
+read sets. We also obtain the optimal length when the observer can ask a few
+extra parity questions from a list chosen after seeing the candidate.
+With unlimited rounds we give a tradeoff in terms of the remaining uncertainty
+about the positions and masks after an adaptive prefix.
+\ruleend
+
+\sub{The experiment}
+Let $X$ be uniform on $\bits^n$, $d=n-k$. An observer knows the function
+and receives either $f(X)$ or an independent uniform word of the same length.
+It may then read $d$ distinct positions of $X$. Within a round it must
+announce the entire batch before receiving any reply. All subsequent choices
+can depend on every reply so far. The advantage is the absolute difference
+in acceptance probabilities. Write $\Delta_q(f)$ for its supremum with at most
+$q$ rounds and unrestricted computation. Logs are binary.
+
+\boxnote{\textbf{Theorem O.} Fix $q\ge2$ an integer, $0<\delta\le1/2$ and
+$0<\eps,\gamma<1$. For all sufficiently large $n$ and $k,d\ge\delta n$ there
+is a uniform deterministic polynomial-time family with
+\[
+ m=k-\log\log k+O_{\delta,q,\eps,\gamma}(1),\qquad
+ \Delta_q(f)\le\eps,\qquad \Delta_{q+1}(f)\ge1-\gamma .
+\]
+The witnessing attack makes its first query batch independently of the
+candidate. Across all inputs and candidates it uses only $O_{q,\eps}(1)$
+different final read sets.}
+
+\sub{What this separates}
+The equal-column bound in
+\href{\base/rounds.pdf\#page=11}{Theorem N, p.~11} already applies in two
+rounds. Thus the length is optimal up to a constant for the smaller class.
+Even at that length, security for $q$ rounds alone need not give any useful
+guarantee for the next round. The construction below deliberately exposes
+a short value that can be recovered in $q+1$ rounds.
+
+The theorem concerns a particular family. It leaves open whether a different
+uniform polynomial-time construction attains the same length with unrestricted
+feedback. The constants in our construction can be very large.
+
+\topic{A value computed along one path}
+Take $b\ge1$ with $2^{-b}\le\gamma$. Let $B$ be the least power of two at
+least $16q^2/\eps$. Take a dyadic $0<\zeta\le\eps/64$.
+There are $q+1$ layers. Layer 1 has one block and each later layer has $B$ disjoint
+blocks. Each block has length
+\[
+ l=\left\lfloor\min\left(\frac{d}{2(q+1)},\frac{k}{2q(B-1)}\right)\right\rfloor .
+\]
+A further common block has length $d-(q+1)l\ge d/2$. All these blocks are
+disjoint and use $d+q(B-1)l\le n$ positions. Ignore leftovers for this value.
+Fix a dyadic $c>0$ with $l\ge cn$ eventually and put $\beta=c/8$.
+
+\sub{The table in a block}
+Split each block, including the common one, into $a$ nonempty parts as equal
+in size as possible. Take the parity in each part, obtaining a word in
+$\bits^a$. Apply one fixed table
+\[
+        D:\bits^a\longrightarrow [B]\times\bits^b .
+\]
+Call its two outputs the address and the tag. On every coordinate face of
+dimension at least $\beta a/2$ of the table input, every output must have
+probability between $(1-\zeta)/(B2^b)$ and $(1+\zeta)/(B2^b)$.
+
+A constant $a$ suffices. For independent uniform table entries the probability
+of any violation is at most
+\[
+  2\cdot 3^a B2^b \exp\left(-\frac{\zeta^2 2^{\beta a/2}}{3B2^b}\right)
+\]
+by the binomial tail bound. Choose the first usable table by increasing $a$
+and exhaustive search with rational comparisons. This depends only on fixed
+parameters. If at least a $\beta$ fraction of a block is unread, at least
+$\beta a/2$ parts contain an unread position since the largest part has length
+at most twice the mean. On a coordinate face the parities of these parts are
+independent fair bits.
+
+\sub{Following the addresses}
+Select the unique block at layer 1. Its address selects a block at layer 2,
+and so on. Let $P(X)$ be the sum over $\bits^b$ of the $q+1$ selected tags and
+the common tag. Its computation uses a fixed list of $r=a(2+qB)$ linear
+forms if we evaluate all blocks. Following just the selected blocks instead
+costs exactly $d$ coordinate reads in $q+1$ rounds. Read the common block
+in the first round. There are at most $B^q$ possible read sets.
+
+\topic{Why a batch must anticipate an address}
+Fix any deterministic $q$-round strategy on uniform input. Its external
+parameters, including a proposed value of $P$, can be arbitrary constants.
+Pad with empty rounds. A block is ready when strictly fewer than a
+$\beta$ fraction of its positions remain unread. Readiness in a round
+is determined immediately upon announcement, before the replies arrive.
+
+\sub{The cost of a wrong choice}
+Let $E$ be the event that the common block and every selected block are
+ready at the end. On $E$, fewer than $\beta d\le l/8$ positions in their
+union have been missed. The budget of $d$ reads leaves fewer than $l/8$
+reads outside that union. No unselected block can be ready, since readiness
+there costs more than $(1-\beta)l$ positions. By monotonicity no unselected block
+was ready at an earlier announcement either.
+
+\sub{The cost of a correct guess}
+For layer $i$ let $t_i$ be the first round in which its selected block becomes
+ready, or infinity if none. On $E$ the $q+1$ finite times in $[q]$ cannot
+increase strictly. For some $i\in\{2,\ldots,q+1\}$ and $j\in[q]$ we have
+$t_i=j\le t_{i-1}$.
+
+Fix $i,j$ and condition on the transcript through round $j-1$ and the
+identities of the selected blocks through layer $i-1$. Given the transcript
+alone, all unread bits are independent and uniform. The additional identities
+impose constraints only on layers strictly before $i-1$. If the selected
+block at layer $i-1$ is already ready, the event in question is impossible.
+Otherwise its address gives every index probability at most $(1+\zeta)/B$.
+The batch in round $j$ is already specified by the transcript.
+
+For $E$ and $t_i=j$ to hold, there must be exactly one ready block in
+layer $i$ just after that announcement. If so its index must equal the
+address above. Thus, without conditioning on $E$ or on any later replies,
+\[
+                 \Pr(E)\le q^2(1+\zeta)/B.                    \tag{1}
+\]
+The argument allows partial advance reads from every alternative.
+
+\sub{A tag stays random}
+Now fix a complete transcript and the selected indices on all layers with
+positive conditional probability. The transcript fixes a coordinate face.
+The selected indices condition each selected block before the last on one
+address, separately in disjoint blocks. The block inputs therefore remain
+independent across blocks. Outside $E$ one relevant block still has at least
+a $\beta$ fraction unread. Its tag assigns each word probability at least
+$(1-\zeta)2^{-b}/(1+\zeta)$, even with its own address fixed, by page 2.
+Adding the other independent tags preserves this lower bound for $P$.
+
+\topic{Reaching the optimal output length}
+\sub{A short candidate}
+First compare the real value $P(X)$ to an independent uniform $b$-bit word.
+For a fixed proposed word $u$ let $A_u$ be the event that the strategy run
+with $u$ accepts. This experiment runs on a uniform input without conditioning
+on $P$. The bound on page 3, averaged over transcripts and indices, gives
+\[
+  2^b\Pr[P(X)=u,\ A_u]\ \ge\
+  \Pr[A_u]-2\zeta-q^2(1+\zeta)/B .
+\]
+This follows by keeping only $A_u\cap E^c$. In particular the cost of dropping
+$E$ is measured separately in the ideal experiment for each proposed word.
+Average over $u$ and apply the same bound to rejection. The advantage for the
+short candidate is at most $\eps/2$. This still holds with extra independent
+public randomness and random coins, by fixing them first.
+
+\sub{A long candidate}
+Apply Theorem P on page 5 with error $\eps/2$, the constant $r$ from page 2
+and $T=\lceil\log r\rceil$. It gives a function $G$ of length
+$k-\log\log k+O_{\delta,q,\eps,\gamma}(1)$ secure even if the observer may
+read all $r$ prescribed parities in addition to its ordinary $q$ rounds.
+Define
+\[
+                          f(x)=(P(x),G(x)).
+\]
+To compare this candidate to $(P(X),U)$ for a fresh uniform word $U$, an
+observer of the challenge for $G$ asks for the prescribed parities. It computes
+$P(X)$ and runs the proposed observer on the resulting pair. The extra parity
+queries occur before the first coordinate batch. This comparison therefore
+costs at most $\eps/2$ by Theorem P.
+
+For the comparison from $(P(X),U)$ to an independent uniform pair, fix $U$
+and apply the short-candidate estimate above. The total advantage is at most
+$\eps$. The additional $b$ bits are a constant.
+
+\sub{One more round}
+Recompute $P$ by following the path on page 2 and accept exactly when
+the proposed first $b$ bits agree. A real candidate always passes. An
+independent one passes with probability $2^{-b}$, regardless of the law of
+$P$. This proves Theorem O.
+
+\boxnote{The attack has few possible sets. The constructions in
+\href{\base/choices.pdf}{Theorem I} can protect against such a restriction
+even with arbitrary feedback. What fails is the inference that any
+optimal-length function protected for a fixed number of rounds must already
+be protected for more rounds.}
+
+\topic{Extra parity queries from a list}
+Fix integers $q\ge2$ and $r\ge1$ and constants $0<\delta\le1/2$ and
+$0<\epsilon<1$. As before $k,d\ge\delta n$. After seeing its candidate,
+the observer may choose a list of at most $2^T$ binary linear forms on the
+input. It may ask for the values of at most $r$ of them, adaptively, before,
+between or after the $q$ coordinate batches. These parity answers are extra.
+They cannot be used to change an already announced batch.
+The list can depend on the coins and candidate. It is fixed before any reply.
+
+\boxnote{\textbf{Theorem P.} There is a constant $\sigma>0$ depending only
+on the four fixed parameters above such that, for every integer
+$0\le T\le\sigma n$, a uniform deterministic polynomial-time family attains
+advantage at most $\epsilon$ and length
+\[
+           k-\log(\log k+T)+O_{\delta,q,r,\epsilon}(1).
+\]
+The family works simultaneously for every allowed list at this budget.
+If $\epsilon<1-2^{-r}$ the displayed length is optimal up to a constant.}
+
+In particular any fixed polynomial bound on list size preserves the
+$\log\log k+O(1)$ loss. A list can contain a parity of arbitrary weight.
+
+\sub{Two lower bounds on the loss}
+The observer can ignore the parities. The two-round
+\href{\base/rounds.pdf\#page=11}{equal-column test} forces
+$2^{k-m}=\Omega_\epsilon(\log k)$. For the other bound decrease $\sigma$
+so $T\le k$. Read $d$ fixed coordinates. List all $2^T$ parities of $T$
+designated unread coordinates, choosing the list in advance.
+
+For $T\ge 2r$ enumerate all inputs consistent with the coordinate answers
+and the candidate. Accept if the number exceeds $T-r$. Otherwise their
+projections on the designated bits span at most $T-r$ dimensions. Query
+$r$ independent masks annihilating the span and accept if all answers vanish.
+A true candidate always passes. Under an independent candidate the mean
+number of consistent inputs is $2^{k-m}$. In the second case the masks are
+chosen independently of the actual unread bits given the candidate and the
+coordinate replies. The ideal acceptance probability is at most
+\[
+                        \frac{2^{k-m}}{T-r+1}+2^{-r}.
+\]
+Thus $2^{k-m}=\Omega_{\epsilon,r}(T)$ in the stated error range. The maximum
+of the two lower bounds is within a factor two of their sum.
+
+\topic{Rank after imposing extra equations}
+We give the changes to the construction and count in
+\href{\base/rounds.pdf}{Theorem N}. Use its linear range, with
+$\eta=2^{-\lceil\log(64\cdot 2^r/\epsilon)\rceil}$. The symbols $P,w,U$
+on the following pages are the block and scale parameters of that proof.
+Here $P$ denotes the block count, distinct from the short tag on pages 2--4.
+Set $D=\lceil\log n\rceil$.
+
+\sub{The required rank statement}
+Fix any $k$-face $F$ with direction $V_F$ and any matrix $R$ with at most
+$r$ rows on the $n$ coordinates. For the arrangement under consideration
+assume the checks are injective on the relevant block directions as on
+\href{\base/rounds.pdf\#page=6}{p.~6 of N}. Require that the first $m_0$
+output rows, evaluated with a fixed target header, are onto on
+\[
+                       V_F\cap\ker H\cap\ker R,                \tag{2}
+\]
+where $H$ is the usual syndrome at this scale. The rows of $R$ are used
+only in the analysis. Keep the same encoder except for decreasing the final
+width per block by $r$.
+
+\sub{Why the rank argument is uniform in the masks}
+In the proof of \href{\base/slots.pdf\#page=4}{Theorem M, p.~4}, apply
+the invariants of \href{\base/main.pdf\#page=6}{the rank note, pp.~6--8}
+with the local restriction of $(H,R)$ in place of that of $H$. There is
+just one partition level. In each block the permanent rows must be onto
+on the local joint kernel. The temporary map is still injective on the
+free direction killed by the permanent rows, before any syndrome equations.
+The initial half-rank and permanent tests have room for the $r$ extra rows
+since $h_0+r+O(D)=o(\Delta)$ in the notation of N.
+
+For a block with $k_i$ free coordinates, the final capacity is at least
+$k_i-p_P-h_0-r-b_0$. Use final width
+$2\Delta-h_0-r-b_0-P$. The same subset inequalities apply since the
+capacities and widths stay in their previous intervals and the total
+capacity covers the total width. Being onto on the direct sum of the
+local joint kernels implies (2).
+
+The finest tests now also describe up to $r k_i\le 2rk/P$ bits of mask
+restrictions on the selected free columns of one block. Increase the fixed
+minimum $P$ until the tests still fit the header sampler budget on
+\href{\base/main.pdf\#page=4}{p.~4 of the rank note}. The final tests
+already enumerate all local images and quotients. The half-rank seed is
+tested directly on any fixed subspace. Thus outside an $o(1)$ fraction of
+headers the seed failure bound holds separately for every $F,R$, including
+choices made using that header. The output satisfies $k-m_0=O(P^2D)$.
+
+\topic{A suffix with different masks on every leaf}
+\sub{Fix the parity replies temporarily}
+Fix the candidate and coins, hence the whole list. Pad unused parity queries
+with the zero mask. For each of the $2^r$ hypothetical answer strings run
+the observer with those replies supplied whenever requested. This gives
+a coordinate strategy with at most $q$ rounds. Keep an accepting leaf only
+on the part where its actual masks have precisely the prescribed answers.
+Each input contributes to exactly one consistent run. One can complete
+inconsistent histories with rejection and dummy queries, so that every run
+makes $d$ distinct coordinate reads. We work with one run at a time.
+
+\sub{Shortening the suffix}
+Take
+\[
+  g=\lceil\log(2(k+2))\rceil+r(T+2),\qquad h=\lceil\log(U/g)\rceil,\quad
+  L=2^h,\quad N=2^{\lfloor\log(U/D)\rfloor}.
+\]
+After choosing the finitely many scales as in
+\href{\base/rounds.pdf\#page=11}{N, p.~11}, choose $\sigma>0$ small enough
+that $g\le U/2$ at each scale. Indeed $U=\lfloor n/w^{64}\rfloor$ there,
+with fixed $w$. We have $1\le h\le D$ and $U\le gL<2U$.
+The number of possible coordinate suffix trees with accepting labels and
+arbitrary mask equations on each leaf is at most $2^{gL}$. Use the tree
+count on \href{\base/walk.pdf\#page=5}{p.~5 of the walk note} and, per
+leaf, at most $r(T+2)$ bits for mask indices, including zero, and right
+sides. Translation only swaps children and changes right sides.
+
+\sub{The affine slices}
+With $V$ the free direction after $d-h$ reads, fix a tree and equations on
+$v\in V$. Let $p$ be the fraction of $V$ both accepted and satisfying them.
+Count the matching points $X+v$ at a translated origin $X$ as on
+\href{\base/rounds.pdf\#page=8}{p.~8 of N}. On each nonempty retained
+slice of a leaf the direction is $V_F\cap\ker R$ and the dimension is
+at least $k-r$. The common and scale syndromes lose at most $r$ in the
+respective rank lower bounds on p.~7 of N, including after fixing the common
+syndrome. The original slack, or a fixed increase in the row constants,
+gives the same $n^{-3}$ approximation to the joint seed law. Given a
+successful syndrome, the prescribed prefix has probability $2^{-m_0}$ by (2).
+
+The identifier test still uses the entire $V$. Success of (2) implies the
+required dimension bound on $V\cap\ker H\cap\ker A_0$ for the prefix map
+$A_0$, since $\dim V=k+h\le k+D$ and $A_0$ has rank $m_0$ on
+$V\cap\ker H$ by (2). The extra condenser seed and
+the separation of identifiers therefore work as before.
+
+\topic{Counting with the actual ideal mass}
+Let $A$ be the number of internal labels as in N. Use the same length rule
+with the new $g$, for a sufficiently large integer $C$,
+\[
+   m=k-\log A-\lceil\log(Cg)\rceil,\qquad
+   \mu=L2^{k-m}/A,\qquad M=\mu/N .
+\]
+Then $CU\le\mu<4CU$ and $CD\le M<8CD$. In particular $M$ is an integer
+since it is a power of two greater than one. The loss is at most $D+O(1)$.
+The prefix width in (2) leaves room for $a'=\lfloor D/32\rfloor$ final
+bits and $b'=m-m_0-a'>0$ intermediate bits, with $b'=O(P^2D)$.
+One may increase the rank margin by $3D$ throughout to ensure this.
+
+\sub{The count in the slots}
+For any subset $I$ of the $N$ slots, let $W_i$ count accepted retained
+prefix matches in slot $i$ for one passing label. On each slice the seed mass
+of this label, the indicated slots and successful tests is at least
+$(|I|/N-\eta)/A$. Multiplying by the size of that slice and by $2^{-m_0}$,
+then summing over slices of total size $p2^{k+h}$, gives
+\[
+             \sum_{i\in I} W_i\ge(p|I|/N-\eta)2^{a'+b'}\mu .
+\]
+This is exactly (2) of N. The slice tests are fixed on $v$ before varying
+the origin. Thus the lists are fixed given the global checks of the origin,
+as required by the two projections on \href{\base/rounds.pdf\#page=9}{p.~9
+of N}. The resource bound $O(P^2U)$ and the exceptional probability
+$2^{-12U}$ under independent bits are unchanged. The affine conditioning
+costs at most $2^U$. The at most $2^U$ sets and $2^{gL}$ suffix tests leave
+exceptional mass at most $2^{-8U}$. These bounds include every shift of the
+equations, so they apply to the actual masks even when the path selects them.
+
+\sub{Adding the runs}
+The fraction $p$ is the actual ideal fraction in the descendant, including the
+parity test. A sufficient descendant supplies at least $(p-5\eta)\mu$ matches
+of this label. Use $2^{m+d-h}\mu=2^n/A$, drop deficient descendants and
+failing arrangements, and average over the scales as on pp.~9 and 11
+of N. For each run, the real acceptance mass at a good target, scaled by
+$2^m$, is at least its ideal acceptance probability less $8\eta$.
+Sum over the consistent runs, average over uniform targets and apply the
+same proof to rejection. The total error is at most $2^r8\eta+o(1)<\epsilon$.
+All the added mask choices are in the proof. Evaluation uses the uniform
+algorithm of N with the changed widths and lengths. This proves Theorem P.
+
+\topic{Two budgets with no limit on rounds}
+Keep $k,d\ge\delta n$. Fix $0<\tau\le\delta$ and $r\ge1$. Allow all $d$
+coordinate reads and $r$ extra parity queries in arbitrary adaptive order.
+Stop just after $s=d-\lceil\tau n\rceil$ coordinate reads, before any reads
+if $s=0$. Let $\Pi$ consist of the candidate, coins and transcript through
+this cut. Write $I$ for the final coordinate set and $R$ for the ordered
+tuple of all parity masks, padded with zero masks. There is no advance list.
+
+\boxnote{\textbf{Corollary Q.} Fix $0<\epsilon<1-2^{-r}$. For a sufficiently
+small $\sigma>0$ depending only on $\epsilon,\delta,\tau,r$ and integers
+$0\le S,T\le\sigma n$, impose
+\[
+             H(I\mid\Pi)\le S,\qquad H(R\mid\Pi)\le T
+\]
+under the ideal law. The optimal length up to an additive constant is
+\[
+   k-\log\big(1+\min(S,\log k)+T\big)+O_{\epsilon,\delta,\tau,r}(1).
+\]
+Uniform deterministic polynomial time suffices. The same result holds for
+support sizes at most $2^S,2^T$ given each $\Pi$.}
+
+\sub{Proof for support sizes}
+Use one scale at $\tau$ and the forced runs of page 7. Given the earlier
+coordinate transcript in one run, the parity answers already used are
+specified. If that transcript has no consistent completion, its contribution
+is zero. Otherwise it determines $\Pi$. Complete each run as a coordinate
+tree. Keep only the consistent portions of accepting leaves.
+The estimates below need only the sets and tuples on those portions.
+Indeed every consistent completion has positive probability for its
+candidate and fixed strategy in the ideal experiment. The fictitious runs
+do not have to obey any set bound on their inconsistent branches.
+
+For $S\ge\log k$ or $T\ge\log k$, use pages 6--8. At depth $d-h$ there
+are at most $2^S\binom dh\le 2^U$ relevant sets for sufficiently small
+$\sigma$, since $h=O(\log n)$. The leaf labels need at most $T+r$ extra
+bits for the tuple and translated right sides, covered by the same $g$.
+For each set at depth $d-h$ take that set itself as $J$ in
+\href{\base/rounds.pdf\#page=5}{the arrangement tests of N}. It contains
+the earlier reads, and $h\le U$. Use the union bound for each arrangement
+only on the sets it passes. At an actual descendant at most an $\eta$
+fraction of arrangements fail its own test. Summing this cost over descendants
+and the exceptional mass over arrangements gives the same error bound as
+on page 8. This is the change of order on
+\href{\base/rounds.pdf\#page=12}{p.~12 of N}. The loss $\log(\log k+T)+O(1)$
+has the asserted size in this range.
+
+\topic{Small budgets, entropy and the error threshold}
+\sub{The remaining range of Corollary Q}
+For $S,T<\log k$ take $h=0$. There are at most $2^{S+T}$ relevant pairs
+$(I,R)$ in each forced run at the cut. Allow all $2^r$ translated right sides.
+For each passing arrangement use the single projection on
+\href{\base/rounds.pdf\#page=10}{p.~10 of N}, with the rank change on
+page 6 here. Take $\mu=2^{k-m}/A$ the least power of two at least
+$C(1+S+T)$ and $t=8(S+T+r+\lceil\log(1/\eta)\rceil+1)$.
+
+For an affine slice of relative size $p$, the prefix count after capping at
+$2^{b'}\mu$ is at least $(p-\eta)2^{b'}\mu$ by page 8, now with one slot
+and $b'=m-m_0$. With field degree $u$ from p.~10 of N, a parity on up to
+$2t$ distinct entries has bias at most $4t\,2^{U-u}$. Indeed each affine
+character adds a constant to the rational coefficient, giving numerator
+degree at most $4t$, as on that page. The centered moment bound on
+\href{\base/slots.pdf\#page=6}{p.~6 of M} bounds the chance of fewer than
+$(p-2\eta)\mu$ matches by
+\[
+   (4\exp(1)t/(\eta^2\mu))^t+
+   4t\,2^{U-u}(2^{b'}/\eta)^{2t}\le 2^{1-2t}.
+\]
+Here $u-U$ grows linearly, $tb'=O((\log n)^2)$ with fixed parameters
+and $C$ is sufficiently large. Union over the pairs and shifts, and sum
+as on page 9. The union costs at most $2^{S+T+r+1-2t}\le\eta$
+in exceptional mass per arrangement.
+
+\sub{Passing to entropy and proving sharpness}
+For conditional entropy, run at error $\epsilon/2$ and retain the sets with
+conditional probability at least $2^{-\lceil4S/\epsilon\rceil}$, and the tuples
+at least $2^{-\lceil4T/\epsilon\rceil}$. The ideal miss costs at most
+$\epsilon/2$ by Markov's inequality applied to the two negative log conditional
+probabilities. Zero entropy gives a single value almost surely. Only these retained parts are needed in
+the one-sided count. Decrease $\sigma$ accordingly. Conversely the pool test
+on \href{\base/choices.pdf\#page=2}{p.~2 of Theorem I} forces
+$2^{k-m}=\Omega(1+\min(S,\log k))$ with no parities. The test on page 5
+using $\lfloor T/r\rfloor$ designated coordinates uses one fixed read set and
+at most $2^T$ tuples. It forces $2^{k-m}=\Omega(T)$ for large $T$.
+
+\sub{For Theorem P above the threshold}
+If $\epsilon>1-2^{-r}$ even arbitrary masks cost only a constant extra loss
+with fixed $q$. Use N at error $\xi<\epsilon-1+2^{-r}$. In each forced run
+keep the entire coordinate leaves where acceptance is consistent with the
+parity equations. Their summed real mass dominates real acceptance. By N
+their summed ideal mass is at least this real mass minus $2^r\xi$. At least
+$2^{-r}$ of each retained ideal leaf is consistent, and consistent runs are
+disjoint. Thus ideal acceptance is at least $2^{-r}$ times real acceptance
+minus $\xi$. Complement the test. The two-round converse still applies.
+We do not settle the equality case for large lists.
+
+\topic{A five-bit example and reproducible checks}
+For a small example write the input as $(a,b_0,b_1,c_0,c_1)$ and return
+the bit $c_{b_a}$. Three reads in three rounds recover it. The exact best
+advantage with three reads and at most two rounds is $3/8$.
+The table reports this example and two related ones. Each extra layer is
+a pair of fresh bits indexed by the value at the preceding layer. Return the
+last bit reached.
+
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Input bits & Reads & 1 round & 2 rounds & 3 rounds & 4 rounds\\
+\midrule
+3 & 2 & $1/4$ & $1/2$ & & \\
+5 & 3 & $3/8$ & $3/8$ & $1/2$ & \\
+7 & 4 & $3/8$ & $7/16$ & $7/16$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Exact optimization}
+For each candidate bit $y$ and terminal transcript let $M$ be the number of
+compatible inputs and $C_y$ the number of those inputs with output $y$.
+The optimal accepting label contributes
+$\max(2C_y-M,0)$ in units of $2^{-n-1}$. At an internal node maximize
+the sum of the child values over allowed batches of unused positions.
+The observer knows the proposed bit, so optimize the two candidate trees
+separately and add their scores. Complementing all decisions reverses the sign.
+
+On five bits one can also enumerate the policies directly. With one position
+in the first batch there are $5\binom42^2$ choices. With two there are
+$\binom52 3^4$, and with three there are $\binom53$. This gives 1,000
+policies per candidate after removing irrelevant order inside a batch.
+Their optimum agrees with the recursion.
+
+\sub{Other checks}
+The accompanying Python script also checks a two-bit table on all 233
+qualifying faces of six bits. In a separate nine-bit example it verifies
+the conditional tag calculation in all 15,498 qualifying slices. A timing
+check covers 16,739 possible vectors of completion times through five rounds.
+
+For the additional parity queries it compares restricted rank and direct
+counts in 3,072 cases. It checks unique consistency of the simulated parity
+replies on 32,768 translated examples, and the annihilator test on all
+33,825 lists of up to three five-bit rows.
+
+\boxnote{These examples check finite identities. The small pointer functions
+are different from the block construction of Theorem O. The asymptotic
+conclusions rely on the proofs and on the cited rank and projection results.}
+\end{document}

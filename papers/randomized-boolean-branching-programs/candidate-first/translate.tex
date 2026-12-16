@@ -1,0 +1,699 @@
+\input{../layout}
+\hypersetup{pdftitle={Translations and output sampling for candidate-first exposure},
+ pdfsubject={Translation symmetry, rank extraction and public parameters}}
+\renewcommand{\running}{Translations and output sampling for candidate-first exposure}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/f6d28d6313ccc74845cbed8a7618232a2751a4e6/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems R and T}{results}
+\mast{Pseudorandomness and complexity}{Translations and output sampling\\for candidate-first exposure}
+\noindent\textbf{Abstract.} For unrestricted adaptive reads we attain optimal
+loss up to a constant in uniform polynomial time when $k\ge0.773n$
+(Theorem T, page 12). The first output bits choose the final hash.
+For all budgets, two translations reduce the time to find one shared
+public string with a guarantee for every candidate (Theorem R).
+\ruleend
+
+\sub{Theorem R}
+Let $X$ be uniform on $\bits^n$, $0\le k\le n$, and $d=n-k$. An observer
+sees a candidate and may then read up to $d$ coordinates of $X$, choosing
+each position using all preceding answers. It knows all parameters and has
+unlimited computation. Logs are binary.
+
+\boxnote{Fix $0<\eps<1$ and $\zeta>0$. For every sufficiently large $n$ one
+can compute a public string of $O_{\eps,\zeta}(n)$ bits in deterministic time
+\[
+                        O_{\eps,\zeta}(2^{(1+\zeta)n})
+\]
+and polynomial space. For each $k$ this same string specifies a permutation
+$\Phi_{n,k}$ with polynomial-time forward and inverse evaluation.
+For $d>0$ take its first $m$ bits as $f_k$, where
+\[
+ m=\max(0,k-\ell),\qquad \ell=\log\log(k+2)+O_{\eps,\zeta}(1).
+\]
+For $d=0$ take the identity. For every fixed $y\in\bits^m$, the acceptance
+gap between uniform input on $f_k^{-1}(y)$ and uniform input on $\bits^n$
+is at most $\eps$ for every such observer given $y$.}
+
+\sub{Scope}
+The fibres have equal size. Thus the usual experiment comparing $f_k(X)$
+to an independent uniform word also has advantage at most $\eps$.
+For $k,d\to\infty$ the length matches the
+\href{\base/rounds.pdf\#page=11}{two-round converse} up to a constant.
+For a single middle length the setup bound sharpens to
+$\binom nk 2^{\zeta n}$ up to a constant.
+
+The search for a linear-size string in \href{\base/linear.pdf\#page=6}{Theorem K}
+takes $O(2^{(2+\zeta)n})$ time. The permutation in
+\href{\base/path.pdf}{Theorem L} is shared across $k$. Here the permutation
+may depend on $k$. Uniform polynomial time including setup at the
+unrestricted midpoint remains open.
+
+\topic{A test and two translations}
+Fix a dyadic $\eta\in(\eps/64,\eps/32]$, a dyadic $0<\tau<\min(1/8,\zeta/8)$
+and an integer $B\ge4$ with $2/B<\zeta/4$. Put
+\[
+ D=\lceil\log(4n)\rceil,\quad g=\lceil\log(2(k+2))\rceil,\qquad
+ \ell=\lceil\log(Cg)\rceil .
+\]
+The integer $C$ is fixed on page 6. The length $m$ is as on page 1. First take $k,d\ge\lceil n^{1/3}\rceil$.
+The remaining budgets are handled on page 9. Here set
+\[
+ h=\lceil\log(n/(Bg))\rceil,\quad L=2^h,\quad K=k+h,\quad
+ \mu=L2^\ell .
+\]
+Eventually $1\le h\le D<d$ and $n/B\le gL<2n/B$.
+
+\sub{The sufficient count}
+Prescribe a set $J$ of $d-h$ positions with answers $a$. Below this prefix
+take a labelled depth-$h$ tree on the remaining $K$ positions with no repeats
+on a path. Write $p$ for the accepting leaf fraction, and $E$ for the set of
+inputs matching the prefix and accepting. It consists of $pL$ disjoint
+$k$-faces. For each target $y$ we seek
+\[
+                 \#\{x\in E:f_k(x)=y\}\ge(p-6\eta)\mu .       \tag{1}
+\]
+Indeed, fix $y$ and the coins of the observer, remove repeated reads and
+pad its strategy to depth $d$. Apply (1) at each of its $2^{d-h}$ prefixes
+with the actual continuation. Divide the sum by the fibre size
+$2^{n-m}=2^{d-h}\mu$. Complement the leaf labels to reverse the bound.
+
+\sub{The two symmetries}
+The input chooses one of a constant number $A$ of labels by a syndrome.
+For each label $j$ the encoding will satisfy
+\[
+        f_k(x+T_j y+c)=f_k(x)+y,\qquad c\in C_j,               \tag{2}
+\]
+whenever $x$ has label $j$. These shifts preserve the label and the
+internal group used to count matches. The linear map $T_j$ and subspace
+$C_j$ depend only on $n,k,j$ and the fixed constants.
+
+For each $J$, projection to $J$ is injective on $C_j$ for all but an
+$\eta$ fraction of labels. A passing label has
+$\dim C_j=\max(0,d-\lceil\tau n\rceil)$. Translate first to target zero,
+then to a representative of the prefix answers modulo $C_j|_J$.
+At most $2^{\lceil\tau n\rceil}$ representatives remain. Translation swaps
+the two children at each affected suffix query, preserving the allowed tree
+class and $p$. We will bound contributions separately for each passing label,
+so the translations need not agree across labels.
+
+\topic{Codes with almost full projection rank}
+We construct a constant power-of-two list of $A$ binary codes, with repetitions
+allowed. For every $J$ as on page 2 all but an $\eta$ fraction must project
+injectively to $J$. We may also require the codes to lie in the kernel of any
+prescribed matrix $H$ with $O(D^2)$ rows. If $d\le\lceil\tau n\rceil$ take
+zero codes. Otherwise construct codes of dimension at least $d-3\tau n/4$
+before intersecting with $\ker H$ and trimming to $d-\lceil\tau n\rceil$.
+
+\sub{An outer code}
+There is a polynomial-time binary code of any sufficiently large length
+$e$ with rate at least $1-\tau/16$ and relative distance at least a constant
+$\omega>0$. For completeness, take $b_*=\lceil\log e\rceil$,
+$a_*=\lceil(1+\tau/128)b_*\rceil$ and $q_*=\lfloor e/a_*\rfloor$.
+Use a Reed--Solomon code of dimension $\lfloor(1-\tau/128)q_*\rfloor$
+at distinct points in $\F_{2^{b_*}}$. Its nonzero words have weight at
+least $(\tau/128)q_*$ by the root bound. Concatenate with a binary
+$[a_*,b_*]$ code of distance $\lceil\xi a_*\rceil$ for a sufficiently
+small fixed $\xi>0$. The greedy construction on
+\href{\base/walk.pdf\#page=2}{p.~2 of the walk note} works since
+$H_2(\xi)<1-1/(1+\tau/128)$, where $H_2$ is binary entropy.
+Pad with zeros. The rate tends to $(1-\tau/128)/(1+\tau/128)$, and
+$\omega=\xi\tau/256$ suffices eventually.
+
+\sub{Arrangements}
+Use the second test on \href{\base/rounds.pdf\#page=5}{p.~5 of Theorem N}.
+For a sufficiently large fixed $w$ lay out $w$ rows of
+$e=\lfloor\sqrt{n/w}\rfloor^2$ positions. Put
+$b_0=\lfloor(d/n-\tau/2)w\rfloor$. Permute each row by an independent
+length-$w^2$ word of lazy Margulis moves on the square, then take a common
+$w$ by $b_0$ binary matrix $G$ of full column rank. Enumerate uniform
+matrix bits, replacing deficient choices by a fixed injection.
+
+For fixed $J$ the expected fraction of columns where the rows in $J$ fail
+to span $\bits^{b_0}$ is $\exp(-\Omega_\tau(w))$ for large $n$. Indeed the
+squared mixing error for the indicator of each row, averaged over columns, is at most
+$(31/32)^{2w^2}$. Outside an $O_\tau((31/32)^{2w^2})$ fraction of columns,
+the mean count in $J$ exceeds $b_0+\tau w/4$, since $h=o(n)$.
+Independence of the row words and Hoeffding give at least $b_0+\tau w/8$
+rows except with exponentially small probability. Union over nonzero
+column combinations bounds the remaining rank error by $2^{-\tau w/8}$
+plus the replacement probability. Choose $w$ so Markov bounds the chance
+of at least $\omega e$ failures by $\eta$.
+
+\sub{The resulting code}
+Column $i$ holds $G u_i$ and each component string across columns belongs
+to the outer code. Unused positions are zero. A word vanishing on $J$
+can have nonzero $u_i$ only in failing columns. Fewer than $\omega e$
+force it to vanish. The dimension is at least $b_0e(1-\tau/16)\ge
+d-3\tau n/4$ for large $w,n$. Pad the list to a common size by repeating
+entries equally, using the maximum bit budget of the arrangements.
+
+\topic{A syndrome, a label and a linear map}
+Let $N$ be the least power of two at least $16n/\eta$. Use the syndrome
+and seed generation on \href{\base/main.pdf\#page=3}{p.~3 of the rank
+note}, with the following budgets.
+
+\sub{Seed distribution on each face}
+Use $t_0=\lceil c_0D\rceil$ for a sufficiently large constant $c_0$ and
+expand $2t_0$ Vandermonde rows at $n$ distinct points of $\F_{2^D}$.
+Write $a_0=2t_0D$. On every $k$-face the syndrome has rank at least
+$\log\binom{k}{t_0}\ge t_0\log(k/t_0)\ge a_0/8$ eventually.
+Indeed the sums of $t_0$ distinct free columns are all different by
+Vandermonde independence. Take a row basis $H$ of rank $a\le a_0$
+and write $z=Hx$. The original syndrome is a fixed linear function of $z$.
+
+Use the affine extractor cited on that page on the original syndrome.
+On each $k$-face its output is within $n^{-5}$ of the uniform law on
+\[
+            (j,i,\theta)\in[A]\times[N]\times\bits^{s_0}.
+\]
+Here $j$ selects a code, $i$ a group and $\theta$ a rank seed of
+$s_0=O(D^2)$ bits. The seed bound below has an absolute coefficient,
+so $c_0$ can be chosen to supply all the bits. In particular $A$ was
+fixed independently of $n$ on page 3. No assumption is made about these
+seeds after the observer sees a candidate.
+
+\sub{Coordinates inside each label}
+Write $c=\max(0,d-\lceil\tau n\rceil)$. For label $j$ choose linear
+coordinates
+\[
+               x\longleftrightarrow (z,v,u,w'),\quad
+      |v|=m,\quad |w'|=c,\quad |u|=n-a-m-c.
+\]
+Use a right inverse of $H$ for $z$ and complete a basis of $C_j$ to a
+basis of $\ker H$. The coordinates $w'$ parametrize $C_j$ and $v$ gives
+the shift $T_j$ of page 2. These lengths fit since $d-c\ge
+\min(d,\tau n)$ and $a_0=O(D^2)$. The label is known before using its
+basis.
+
+\sub{Rank seed}
+Put $r_0=k-a_0$. Apply (3) on \href{\base/main.pdf\#page=2}{p.~2 of the
+rank note} with parameter $u=1$ there and ambient space $(v,u)$ here.
+Truncate to $m_0=r_0-c_1D$ rows for a sufficiently large fixed integer
+$c_1$. For any fixed subspace of dimension at least $r_0$ the map
+$R_\theta$ is onto except with probability $o(1)$ over a uniform
+$\theta$. This uses the concatenation of at most $D+1$ half-rank maps.
+Eventually $0<m_0<r_0\le m$ and $b=m-m_0=O(D^2)$.
+
+\topic{Normalizing the target without a search over targets}
+Write $R_\theta(v,u)=P_\theta v+Q_\theta u$. If the first matrix lacks
+full row rank, replace the pair by projection on the first $m_0$ bits of
+$v$, with zero coefficient on $u$. This repair is recorded as a failure
+in the rank estimate. Complete the rows of $P_\theta$ to an invertible
+$m$ by $m$ matrix $B_\theta$ in fixed order. For a table of functions
+$G_i:\bits^{a+|u|}\to\bits^b$ to be specified below, set
+\[
+              f_k(x)=v+B_\theta^{-1}
+                  \begin{pmatrix} Q_\theta u\\G_i(z,u)\end{pmatrix}.
+                                                               \tag{3}
+\]
+The seed $\theta$ and both indices are determined by $z$ alone.
+
+\sub{What the normalization buys}
+The full permutation returns $(f_k(x),z,u,w')$. To invert, recover the
+label, group and seed from $z$, recover $v$ by (3), then use the inverse
+coordinate change. Every target has exactly $2^{n-m}$ preimages for
+every choice of the table. Adding $T_j y$ to a point of label $j$
+adds $y$ to its output, for every seed, and adding $C_j$ changes nothing.
+Thus (2) holds even at repaired seeds. Using the raw output rows without
+the inverse in (3) would give a seed-dependent shift of the target.
+
+\sub{First equations at target zero}
+The first $m_0$ equations of $B_\theta f_k(x)=0$ are the rank equations
+$P_\theta v+Q_\theta u=0$. Fix $J$ and a passing $j$. For any $k$-face
+below this prefix, let $V$ denote its direction. On $V\cap\ker H$ the
+map to $(v,u)$ is injective. Its kernel would otherwise give a nonzero
+codeword in $C_j$ vanishing on $J$. Its image has dimension at least
+$k-a_0=r_0$. The $v$-space alone also has dimension at least $r_0$.
+
+For a uniform seed both restrictions of the original rank map are onto
+except with probability at most $\eta$ eventually, by applying page 4
+twice. This estimate is separate for each face. Given any supported $z$
+with these successes and label $j$, the input on the face is uniform on
+a translate of $V\cap\ker H$. Exactly a fraction $2^{-m_0}$ then satisfy
+the first equations. The remaining $b$ equations require $G_i(z,u)$ to
+equal the last $b$ coordinates of $B_\theta v$.
+
+\boxnote{The rank calculation makes the last hash short. In (3) the
+coefficient of $v$ is always the identity, even though the first equations
+can use completely different matrices at different syndromes.}
+
+\topic{One count for each group}
+Fix a passing label $j$, a representative prefix assignment on $J$, a
+suffix with accepting fraction $p$, and target zero. For group $i$ let
+$W_i$ consist of the points in $E$ with this label and group that satisfy
+the first $m_0$ equations. Write
+\[
+        \nu_i=2^{-b}|W_i|,\qquad M=\frac{\mu}{AN}.
+\]
+Choose $C\ge 8192 BA/\eta^4$ in the definition of $\ell$. Since
+$N<32n/\eta$ and $gL\ge n/B$, this ensures $M\ge128/\eta^3$.
+
+\sub{Enough mass after capping}
+On each accepting face the mass of label $j$, group $i$ and good seeds
+for that face is at least $(1-\eta)/(AN)-n^{-5}\ge(1-2\eta)/(AN)$.
+Conditional on each such syndrome the first equations hold with
+probability $2^{-m_0}$. There are $pL$ accepting faces. Hence
+\[
+                  \nu_i\ge(1-2\eta)pM.                         \tag{4}
+\]
+Any extra points from other seeds are harmless. We need a lower count
+in each of most groups, even if an exceptional group is very large.
+
+\sub{A short random vertex}
+Choose a power of two $w_0=O(D^2)$ large enough throughout the middle
+range that $w_0\ge b$ and $n2^{-w_0}\le2^{-b}\eta^3/128$.
+Take a uniform vertex of $4w_0$ bits. Interpret three of its words as
+$\alpha,\beta,\gamma\in\F_{2^{w_0}}$ and ignore the fourth.
+For the bit vector $t=(z,u)$ use the first $b$ binary coordinates of
+\[
+                         \beta\sum_{j'=0}^{|t|-1}t_{j'}\alpha^{j'}
+                               +\gamma
+\]
+as $G_i(t)$. A fixed input gives a uniform result. Distinct arguments
+have joint probability at most $2^{-2b}+n2^{-w_0-b}$ of two prescribed
+results, by the root bound followed by the independent affine map.
+
+\sub{Repeated arguments}
+For two distinct points of $W_i$ with the same $(z,u)$, the vectors $v$
+must differ by injectivity on the prefix direction. Their first
+$m_0$ coordinates under $B_\theta$ agree by the first equations, so
+the last $b$ differ. They cannot both hit. If $C_i$ counts all hits, then
+\[
+          \E C_i=\nu_i,\qquad
+          \operatorname{Var} C_i\le \nu_i+(\eta^3/128)\nu_i^2 .
+\]
+This handles repetitions without imposing a bound on their multiplicity.
+
+\topic{A single walk for all middle lengths}
+Use the same sequence of $N$ vertices for every label and every middle
+$k$. Group $i$ uses vertex $i$. For a fixed test from page 6 call the
+vertex bad at time $i$ if
+\[
+                    C_i<\min(\nu_i,pM)-\eta M .
+\]
+If $\nu_i\le M$, badness requires a drop of at least $\eta M$. Otherwise
+it requires a drop of at least $\eta\nu_i$. Chebyshev and page 6 give
+a bad fraction at most $(1/M+\eta^3/128)/\eta^2\le\eta/32$ at each time.
+
+\sub{The flag probability}
+Use the stationary lazy Margulis walk on the square of side $2^{2w_0}$
+from \href{\base/walk.pdf\#page=3}{pp.~3--5 of the walk note}. Between
+recorded vertices take $R=32\lceil\log(32/\eta)\rceil$ steps of four
+bits each. The transition norm off the constants is at most $\eta/32$.
+The public word consists of the starting vertex and the step labels.
+Its length is $4w_0+4R(N-1)=O_\eps(n)$ for large $n$.
+
+Flag the test if at least $j_*=\lceil\eta N\rceil$ times are bad.
+The sets of bad vertices may depend on the time. For prescribed times,
+the probability that all are bad is at most $(\eta/16)^{j_*}$.
+Indeed between two indicator projections split the transition into its
+averaging part, contributing norm at most $\eta/32$, and the remainder
+of norm at most $\eta/32$. The two endpoints together cost at most
+$\eta/32$. The union bound gives
+\[
+            \Pr[\text{flag}]\le\binom N{j_*}(\eta/16)^{j_*}
+                 \le(\exp(1)/16)^{j_*}\le2^{-16n}.             \tag{5}
+\]
+
+\sub{What absence of flags implies}
+By (4), each good time contributes at least $(p-3\eta)M$ points. Dropping
+fewer than $\eta N$ times costs at most $\eta NM$ against the capped
+targets. Thus this label supplies at least $(p-4\eta)\mu/A$ points.
+The translation argument on page 2 gives the same lower count for every
+candidate and every assignment, provided no representative test is flagged.
+
+At most $\eta A$ labels fail the code test for the actual $J$. Sum the
+remaining contributions on their disjoint input sets. We obtain at least
+$(p-5\eta)\mu$ points, which implies (1). The argument is separate for
+each prefix. In particular neither the earlier choice of $J$ nor the
+continuation below it has a restriction on the number of rounds.
+
+\topic{Deterministic search with polynomial space}
+For each middle length enumerate the $\binom n{d-h}$ prefix sets. For
+each passing label enumerate a linear complement of $C_j|_J$ in the
+answer space by elimination. For each representative enumerate the labelled
+suffix trees. A node at height $i$ above its leaves has $k+i$ available
+positions, and there are $L/2^i$ such nodes. By concavity of the logarithm
+the total address cost is at most $L\log(k+2)$. Leaf labels add $L$ bits.
+The number of tests for this $k$ is therefore at most
+\[
+       A\binom n{d-h}2^{\lceil\tau n\rceil+gL}
+           \le\binom nk\,2^{(\tau+2/B)n+O(D^2)}.              \tag{6}
+\]
+The right inequality follows from changing the binomial index by $h\le D$.
+Use the left side with $\binom n{d-h}\le2^n$ to see that (5) sums to
+less than one over all lengths, even with one shared walk.
+
+\sub{Testing one vertex}
+Enumerate the $O(n)$ accepting leaves and $2^a$ syndromes. For fixed $z$,
+the label, group, seed and all matrices in (3) are known. With a fixed
+vertex, polynomial evaluation in the last hash is binary linear in its
+input coefficients, followed by an affine map. Thus the counts for $W_i$
+and $C_i$ are sums of sizes of disjoint affine systems, computable by
+Gaussian elimination in $2^{O(D^2)}$ time and polynomial space.
+For evaluation on one input only its own syndrome is used.
+
+\sub{Counting walk completions}
+For any bit prefix of the public word, count completions flagging one
+test. Use a layered graph with state equal to the vertex and the bad-visit
+count capped at $j_*$. Respect the fixed bits even inside a step label.
+Count a visit only at a recorded vertex. Count parallel labels separately.
+A first transition can choose any starting vertex consistent with the fixed
+bits, including a partial starting word.
+
+There are $2^{O(D^2)}$ states per layer. To save space, count paths between
+two states over an interval by splitting at its midpoint, summing over
+intermediate states the products of the two shorter counts. At length one
+use the transition rule above. Recursion depth is $O(D)$ and the counts
+have $O(n)$ bits. This takes $2^{O(D^3)}$ time and polynomial space per
+test, including summation over terminal states.
+
+Choose each bit minimizing the sum of conditional flag probabilities,
+regenerating tests as needed. The average over the two choices is the
+previous sum. The final sum is an integer below one. This proves the
+claimed time by (6), since $\tau+2/B<\zeta$ and $D^3=o(n)$.
+
+\topic{Both ends from one shorter word}
+Put $s=\lceil n^{1/3}\rceil$ and take $k<s$ or $d<s$. Omit $d=0$ and
+$m=0$, which use the identity permutation. Set
+\[
+ T=8(s+D)D,\qquad h=\min(d,\lceil\log(T/g)\rceil),\quad
+ L=2^h,\qquad t=4gL.
+\]
+Use the tests of page 2 with this $h$. In both cases the permutation
+adds a function of $u$ to the first $m$ coordinates $v$ and retains the
+remaining coordinates. Translation in $v$ reduces every target to zero.
+
+\sub{Small $k$}
+Let $K=k+h$. Take $K$ Vandermonde rows over $\F_{2^D}$ at distinct
+points, expand and retain a row basis $Z$. Thus $Z$ is injective on
+every $K$-face direction. Write $Zx=(v,u)$ with $|v|=m$ and complete to
+coordinates of the input. Take $f_k(x)=v+G(u)$. For a fixed test, on
+its accepted points each $u$ can yield at most one hit, since the $v$
+are distinct for that $u$. A uniform $G(u)$ therefore gives a Bernoulli
+count with mean equal to the multiplicity times $2^{-m}$. It suffices to
+enumerate the $\binom nK$ free sets, an arbitrary offset in the $Z$-space
+and all suffixes on the free direction. Shifting the origin swaps children.
+The set and offset together cost at most $2KD\le T$ bits eventually.
+
+\sub{Small $d$}
+Write the raw input as $(v,u)$ with $|v|=m$. Take $f_k(x)=v+G(u)$ where
+$G(u)$ is a linear expansion of $dD$ random bits whose projection on any
+$d$ positions is onto. Use the transpose of the expanded $d$ Vandermonde
+rows on the $m$ positions. At target zero, each $u$ gives one point
+$(G(u),u)$. The expected number accepted is $p\mu$ by summing the leaf
+probabilities, since on each leaf at most $d$ positions of $v$ are tested.
+The prefix set and answers cost at most $d(D+1)\le T$ bits.
+
+\sub{One shared polynomial}
+In both cases the count has mean $p\mu$. Use the required bits of a
+polynomial of degree below $2t$ on padded $u$ over a binary field of
+degree $O(T)$, supplying the random bits before expansion in the second
+case. Use one field and initial segments of one coefficient word for all
+these $k$. Interpolation gives $2t$-wise independence. The centered moment
+of order $2t$ is at most $(4\exp(1)t\mu)^t$ by the independent Bernoulli
+bound on \href{\base/origins.pdf\#page=4}{p.~4 of the projections note}.
+Thus a deficit of $\eta\mu$ has probability at most $2^{-4t}$ by the choice
+of $C$. There are at most $2^{2gL}$ tests per $k$ since $T\le gL$ if $h<d$,
+and no prefix data if $h=d$. In the latter case use the zero origin.
+The union bound succeeds since $gL\ge D-1$ eventually.
+
+\topic{Search costs and the remaining directions}
+\sub{Finishing the setup}
+The shared polynomial on page 9 has $O(T^2)=o(n)$ coefficient bits.
+Enumerate these words and tests, counting explicitly over $2^K$ free
+vectors in the small-$k$ case and $2^{d+\ell}$ words $u$ in the small-$d$
+case. Each enumeration costs $2^{o(n)}$ time with polynomial space.
+Store the first passing word next to the walk. All binary fields may use
+degrees rounded up to powers of two for the large fields, with the size
+bounds changed by constant factors. Quadratic towers suffice, choosing a
+trace-one element by testing basis vectors at each step. For logarithmic
+degrees one can search for irreducibles directly.
+
+The two words together prove Theorem R. The expensive part left in (6)
+is the choice of $J$. The next result quantifies one limitation of trying
+to identify directions by equality of their images.
+
+\sub{Proposition S}
+Let $Z$ be any linear map over $\bits$, with $n$ columns and
+$1\le K\le n-2$. Suppose a uniform $K$-subset of columns is independent
+except with probability $e$. For a $K$-set $F$ let $B_F$ be the span of
+its columns. Set
+\[
+           \alpha=\sqrt{3e+2/(K+1)} .
+\]
+For $0<\lambda<1$, any collection of $K$-sets of uniform mass $p$ has at
+least
+\[
+ \frac{(p-e-\alpha/\lambda)_+\binom nK}
+      {\binom{K+\lfloor\lambda(n-K)\rfloor}K}                 \tag{7}
+\]
+distinct spans. In particular at $K=n/2+o(n)$, if $e=o(1)$ and $p$ is
+bounded below by a positive constant, this is $2^{n-o(n)}$ for
+$\lambda=\sqrt{\alpha}$. Here $x_+=\max(x,0)$.
+
+\sub{Why distinct spans matter}
+For a linear quotient $Z$ with kernel $C_j$, injectivity of $C_j|_J$
+is precisely independence of the $K$ columns off $J$. The image of the
+free direction is their span. Equality of spans is a possible extra test
+identification after quotienting translations. The estimate applies to
+this specific approach. It gives no running time lower bound for other
+ways to aggregate the tests. For fixed error the quantitative bound is (7).
+
+\topic{Counting the spans}
+\sub{One more column}
+Sample a uniform set of $K+2$ columns and independently order it uniformly.
+Let $E_i$ denote dependence of its first $i$ columns. We know
+$\Pr(E_K)=e$. If the whole set has rank below $K$, the first $K$ columns
+are dependent. If it has rank $K$, the space of dependencies has dimension
+two. Keeping $K$ columns leaves them independent exactly when the two
+deleted positions induce independent functionals on this space. There are
+only three nonzero types. With $m=K+2$ positions, the probability of two
+different nonzero types is at most $2m/(3(m-1))$ by balancing the three
+class sizes.
+
+If the rank is $K+1$, let $a$ be the fraction of positions outside
+the support of the unique nonzero dependency. The conditional probability
+of $E_{K+1}$ is $a$, and that of $E_K$ is
+$a(ma-1)/(m-1)\ge a^2-1/(4(m-1))$. At rank $K+2$ both probabilities
+are zero. Thus in every case, writing $z$ for the conditional probability
+of $E_{K+1}$ given the unordered set,
+\[
+                 \Pr(E_K\mid\text{set})\ge z^2/3-2/(3(K+1)).
+\]
+Average and use Jensen to conclude $\Pr(E_{K+1})\le\alpha$.
+
+\sub{From extensions to different spans}
+For an independent $F$, count the fraction of columns off $F$ contained
+in $B_F$. The expectation of this fraction times the independence indicator
+is at most $\Pr(E_{K+1})$. Markov therefore removes at most
+$\alpha/\lambda$ of all $K$-sets to make that fraction at most $\lambda$.
+Remove the dependent $K$-sets as well. Each remaining span contains at
+most $K+\lfloor\lambda(n-K)\rfloor$ of the original columns, counting
+indices with multiplicity. Counting its possible generating sets yields
+(7). At the midpoint the numerator is $2^{n-o(n)}$ and the denominator
+$2^{o(n)}$ for the indicated vanishing parameters.
+
+\sub{Application to several labels}
+Suppose every $J$ passes for all but an $e$ fraction of labels. Averaging
+over $J$ gives at least one label whose quotient has dependence probability
+at most $e$. Thus for small $e$ the exact enumeration on page 8 may still
+encounter many distinct images even if it merges equal ones.
+
+\boxnote{Translations act on answers and targets. At the midpoint they
+reduce the setup exponent to arbitrarily close to one. Passing from this
+search to uniform polynomial time requires another argument.}
+
+\topic{Using the output itself to select the hashes}
+The next construction moves the entire choice of hash functions into the
+first part of the output whenever there are sufficiently few directions.
+It uses a strong seeded extractor on a \emph{set of exceptional strings}.
+This changes the guarantee from pointwise in the candidate to the usual
+advantage in the candidate-first experiment.
+
+\sub{Theorem T}
+Fix $0<\eps<1$ and a positive rational $\sigma<1/8$. Write
+\[
+             b_k=\left\lceil\log\binom nk\right\rceil,\qquad
+             s_k=(b_k-k+\lceil\sigma n\rceil)_+ .
+\]
+\boxnote{For all sufficiently large $n$, if $s_k=0$ there is a uniform
+deterministic polynomial-time permutation, with polynomial-time inverse,
+whose first $m$ bits have advantage at most $\eps$ against unrestricted
+adaptive reads. For $d>0$ the length is
+\[
+      m=\max(0,k-\lceil\log(Cg)\rceil),\qquad C=C_{\eps,\sigma}.
+\]
+Take $m=n$ at $d=0$. For every $k$ the same conclusion holds with
+$s_k$ public bits of advice. One word of length $\max_k s_k$ supplies all
+the advice by initial segments. A $1-o(1)$ fraction of words work
+simultaneously. The permutation may depend on $k$.}
+
+For example, $k\ge0.773n$ needs no advice with $\sigma=1/10000$.
+Indeed $b_k\le nH_2(k/n)+1$, and $H_2(x)-x$ is decreasing for
+$x\ge1/2$ and below $-0.00025$ at $0.773$. More generally any fixed
+margin $k/n-H_2(k/n)>0$ bounded away from zero suffices with a suitable
+$\sigma$. The two-round converse applies when both $k,d$ grow.
+
+\sub{Advice across lengths}
+Since $\sum_k\binom nk 2^{-k}=(3/2)^n$, at most
+$(\log(3/2)+\sigma)n+2$ bits suffice for the whole range. At the midpoint
+the bound is $(1/2+\sigma)n+O(1)$. The theorem supplies no polynomial-time
+choice of that word. Theorem R gives a different tradeoff with deterministic
+setup and a guarantee for every candidate.
+
+\sub{Why normalization needs to change}
+We want to choose the vertex for group $i$ from the target itself while
+keeping the test for that vertex independent of the target. In (3) the last
+hash can affect every output bit. We first make a long fixed prefix of
+the output computable before evaluating the hash.
+
+\topic{A systematic rank map}
+Keep $\eta$ as on page 2. Choose $\tau,2/B<\sigma/8$, with $\tau$ also
+smaller than the cutoff in \href{\base/walk.pdf}{Theorem D} at error
+$\eps$. For now take $k\ge\lceil n^{1/3}\rceil$ and $d>\lceil\tau n\rceil$.
+Use pages 2--4 with $N=O_{\eps,\sigma}(n)$ specified on page 14.
+Write $c=d-\lceil\tau n\rceil$, $r_0=k-a_0$,
+$q=c_1D$, $m_0=r_0-q$, $b=m-m_0$.
+
+\sub{Reserve the last output coordinates}
+Use page 3 to choose a code of dimension $c+b$ inside $\ker H$
+for each label. This fits since the dimension before intersection is
+at least $d-3\tau n/4$ and $a_0+b=o(n)$. Require this entire code
+to inject into $J$ at a passing label. Use coordinates
+$(z,v_0,v_1,u,w')$ with $|v_0|=m_0$, $|v_1|=b$, $|w'|=c$.
+The directions of $(v_1,w')$ span the code. The $w'$ directions alone
+give $C_j$ for translation of the answers. On each face below this prefix,
+the image $V$ of its direction intersected with $\ker H$ in $(v_0,u)$
+has dimension at least $r_0$ by injectivity.
+
+\sub{Fix the coefficient of the first word}
+We construct a map $v_0+F_\theta u$ onto $\bits^{m_0}$ on any such
+fixed $V$ except with probability $o(1)$ over the seed. Apply the rank
+procedure of page 4 with initial dimension $m_0$ and truncate to
+$m_0-q$ rows. These rows have full rank on $V$ and on the $v_0$ space
+except with probability $o(1)$. If the latter fails take $F_\theta=0$.
+Otherwise complete the restrictions to $v_0$ to an invertible matrix.
+For the new $q$ rows use fresh coefficients on $u$ from a distribution
+with parity bias at most $2^{-2q}$. Multiply all the rows on the left
+by the inverse of their $v_0$ coefficient matrix.
+
+To see the rank guarantee, condition on the successful old rows.
+Their kernel in $V$ has dimension $r\ge2q$. Its part with $u=0$ has
+dimension $l\le q$. A nonzero combination of the new rows vanishing
+on the kernel must annihilate this part, leaving at most $2^{q-l}$
+choices by invertibility. For each, the other $r-l$ independent
+conditions on the fresh coefficients hold with probability at most
+$2^{-(r-l)}+2^{-2q}$ by expanding their indicator in parities.
+The union costs at most $2^{1-q}$.
+
+For $t=q|u|$ coefficients take $\operatorname{Tr}(\beta\alpha^i)$ for
+$0\le i<t$ in a binary field of size at least $(t+1)2^{2q}$, with
+independent uniform $\alpha,\beta$. A nonempty parity has bias at most
+$t$ divided by the field size by the root bound. This uses $O(D)$
+extra seed bits, within the syndrome budget on page 4.
+
+\topic{A sampler on the first output bits}
+Set $\delta=\sigma/8$. Use
+\href{https://theoryofcomputing.org/articles/v003a006/v003a006.pdf\#page=12}{Zuckerman,
+\emph{Linear Degree Extractors and Inapproximability}, Theorem 4.4}.
+On $2n$ source bits at min-entropy at least $\delta n$ it gives a
+polynomial-time strong seeded extractor $\mathcal E$ of error at most
+$\eta/8$, with $N=2^{\text{seed length}}\le C_* n$ and $\Omega(n)$
+output bits. Keep $4w_0$ output bits as on page 6. A uniform independent
+index $i\in[N]$ together with the result is within $\eta/8$ of the
+uniform pair. No linearity of this extractor is required.
+
+\sub{A bound on exceptional strings}
+Let $B_i$ be arbitrary sets of vertices of density at most $\eta/32$,
+one per group. Fewer than $2^{\delta n}$ source strings $e$ satisfy
+\[
+            \#\{i:\mathcal E(e,i)\in B_i\}\ge\eta N .          \tag{8}
+\]
+Otherwise the uniform law on those strings has the required min-entropy.
+The event that a pair $(i,v)$ satisfies $v\in B_i$ would then have
+probability at least $\eta$, compared with at most $\eta/32$ under
+the uniform law, contradicting strong extraction.
+
+\sub{The permutation}
+With advice $\pi$ of length $s_k$, let $e(y_0,\pi)$ be the zero-padded
+concatenation of $y_0$ and $\pi$ on $2n$ bits. This is injective for
+fixed lengths. Use the group and the rank seed from the syndrome, and
+the single-vertex hash of page 6, writing $G_v$ for the hash at vertex $v$.
+Compute
+\[
+ \begin{split}
+       y_0&=v_0+F_\theta u,\\
+       y_1&=v_1+G_{\mathcal E(e(y_0,\pi),i)}(z,u).
+ \end{split}                                                     \tag{9}
+\]
+Return $(y_0,y_1,z,u,w')$. Inversion uses the supplied $y_0$ and
+recovers both words by addition. All evaluations take polynomial time.
+In particular the candidate is exactly uniform for each advice string.
+
+Choose $C\ge128BAC_*/\eta^3$ so $M=\mu/(AN)\ge128/\eta^3$.
+The sizes of the codes' label set and the sampler constant are independent
+of $C$. The same rank seed budget as before, enlarged by $O(D)$, suffices.
+
+\boxnote{The extractor index comes from the input. The source string in
+(8) is an analytical device. Its use does not require independence
+between the actual index and the output of the permutation.}
+
+\topic{Freezing the hash before translating}
+For a fixed target $(y_0,y_1)$, replace $e$ in the second line of (9)
+by the constant $e(y_0,\pi)$ throughout the cube. This leaves the entire
+target fibre unchanged, since points in the fibre must already satisfy
+the first line. In this frozen map, adding $(y_0,y_1)$ to $(v_0,v_1)$
+brings the target to zero. Adding $C_j$ reduces the prefix answers to a
+representative. Both shifts keep $(z,u)$ fixed.
+
+\sub{The same sets of vertices for all targets}
+Fix a representative test as on page 6. For group $i$ form $W_i$ using
+the first equation $v_0+F_\theta u=0$. Define $B_i$ by the bad count
+on page 7 with last equation $G_v(z,u)=v_1$, using a variable vertex $v$.
+These sets are independent of the target and the advice. Distinct points
+of $W_i$ have distinct $(z,u)$, since $v_0$ is fixed given $(z,u)$ and
+the directions of $(v_1,w')$ inject into $J$. The rank argument on
+page 13 gives (4), and the variance calculation gives density at most
+$\eta/32$ for every $B_i$.
+
+If a source string avoids (8) for every representative test, page 7
+gives (1) for its $y_0$, \emph{all} $y_1$ and every adaptive observer.
+Apply (8) separately to each test, then (6). The fraction of exceptional
+pairs under independent uniform $y_0,\pi$ is at most
+\[
+ \begin{split}
+  2^{b_k+(\tau+2/B+\delta)n+O(D^2)-m_0-s_k}
+      &\le 2^{-(\sigma-\tau-2/B-\delta)n+O(D^2)}\\
+      &\le 2^{-\sigma n/2}
+ \end{split}
+\]
+eventually. This order of quantifiers permits all choices of addresses
+and leaf labels to depend on the whole candidate and the public word.
+
+\sub{Completing the ranges}
+For each $k$ except with probability at most $2^{-\sigma n/4}$ over
+the advice, the exceptional fraction of candidates is at most
+$2^{-\sigma n/4}$ by Markov. Dropping these candidates costs at most
+that fraction in advantage. The remaining gap is at most $6\eta$.
+This also works for empty advice. Union over lengths using nested prefixes.
+
+For $0<d\le\lceil\tau n\rceil$ use the permutation of Theorem D.
+For $k<\lceil n^{1/3}\rceil$ the word on page 9 fits within $s_k$
+and works with probability $1-o(1)$ simultaneously by its union bound.
+Enlarge $C$ if needed. Prefix truncation in Theorem D preserves the
+guarantee since an observer given the longer word can ignore its suffix.
+At $d=0$ use the identity.
+This proves Theorem T.
+
+\end{document}
