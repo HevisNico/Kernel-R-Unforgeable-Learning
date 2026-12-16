@@ -6,7 +6,7 @@ public import AndreevRate
 public import AndreevDecomposition
 public import AndreevLevels
 public import ArithWeilTranslate
-public import AndreevTableau
+public import AndreevVerifierProjection
 public import Mathlib.NumberTheory.PrimesCongruentOne
 
 /-! # The two finite reductions and the conditional field-size bound
@@ -28,7 +28,7 @@ is a separate question.
 @[expose] public section
 namespace Andreev
 
-variable {a b n v : ℕ}
+variable {a b e n v : ℕ}
 
 theorem primes : PrimeSupply := by
   intro M hm
@@ -110,14 +110,8 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
     {w : ℕ} (G : List (Triple w)) {d k p : ℕ} [NeZero d] [hp : Fact p.Prime]
     (params : Parameters (w+1) G.length d k p) : Nonempty (Realization G d (ZMod p)) := by
   obtain ⟨o⟩ := build G params
-  have hm := params.mod_twelve hp.out
-  have hl := hp.out.one_lt
-  have h₂ : (2 : ZMod p) ≠ 0 := by
-    intro he
-    have e : ((2 : ℕ) : ZMod p) = 0 := by simpa using he
-    have := Nat.le_of_dvd (by decide : 0 < 2) ((ZMod.natCast_eq_zero_iff 2 p).mp e)
-    omega
-  exact ⟨o.realize h₂ (minus_one_square h₂ (by rw [ZMod.card]; omega))⟩
+  obtain ⟨h₂, hm⟩ := field_tests (params.mod_twelve hp.out)
+  exact ⟨o.realize h₂ hm⟩
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :
@@ -160,5 +154,43 @@ theorem rational_rate (ha : 0 < a) (hab : a < b)
   refine ⟨p, hp, matrixOf A, size, lo, hi, ?_⟩
   rw [marked_matrixOf]
   exact ⟨iffSat, count, (certificate_count lo A).trans count, (Tableau.count_rows lo A).trans count, bij⟩
+
+/-- A single matrix of literals works for all external inputs. Each
+specialization has equal list sizes and preserves the witness count. -/
+theorem equal_projection (circuit : Circuit (e+n) v) :
+    ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
+      ∃ Y : Projection e p, p % 12 = 1 ∧ (∀ x, Uniform p (marked (Y.eval x))) ∧
+        1 ≤ t ∧ t ≤ p ∧ (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L) ∧
+        Pins.Realizes circuit t Y := by
+  obtain ⟨d, t, p, hp, params, dimBound, fieldBound⟩ := equal_parameters
+    (v := v) (m := (Pins.full circuit).length) primes (by have := Pins.length circuit; omega)
+  have : Fact p.Prime := ⟨hp⟩
+  have : NeZero d := ⟨by have := params.three; omega⟩
+  have build : LocalConstruction := OrbitSearch.construct (search quadratic_bound)
+  obtain ⟨o⟩ := build (Pins.full circuit) params
+  have hm := params.mod_twelve hp
+  obtain ⟨Y, unif, ok⟩ := Pins.equal circuit o params (quadratic_bound p hm)
+  exact ⟨p, t, hp, Y, hm, unif, params.valid.1, params.valid.2,
+    lt_of_le_of_lt (Nat.pow_le_pow_left (by omega) _) params.upper, dimBound, fieldBound, ok⟩
+
+/-- At a prescribed rational rate the padding positions are independent
+of the external input, so the very same projection property holds. -/
+theorem rate_projection (ha : 0 < a) (hab : a < b) (circuit : Circuit (e+n) v) :
+    ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
+      ∃ Y : Projection e p, p % 12 = 1 ∧ 1 ≤ a*p/b ∧ a*p/b ≤ p ∧
+        (∀ c L, PrimeBound c L → p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L) ∧
+        Pins.Realizes circuit (a*p/b) Y := by
+  obtain ⟨d, p, hp, hd, _, params, size⟩ := parameters_for
+    (v := v) (m := (Pins.full circuit).length) primes (by have := Pins.length circuit; omega) b
+  have : Fact p.Prime := ⟨hp⟩
+  have : NeZero d := ⟨by have := params.three; omega⟩
+  have build : LocalConstruction := OrbitSearch.construct (search quadratic_bound)
+  obtain ⟨o⟩ := build (Pins.full circuit) params
+  have hm := params.mod_twelve hp
+  obtain ⟨Y, ok⟩ := Pins.rate circuit o params (quadratic_bound p hm) ha hab hd
+  have lo := floor_large params.positive ha hab hd params.large
+  have hi := floor_room ha hab hd p
+  exact ⟨p, hp, Y, hm, params.valid.1.trans lo, (Nat.le_add_right _ _).trans hi, size, ok⟩
 
 end Andreev
