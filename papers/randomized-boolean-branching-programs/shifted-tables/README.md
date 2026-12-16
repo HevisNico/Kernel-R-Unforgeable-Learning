@@ -84,6 +84,17 @@ The partition used for the reversible corrections can be chosen **before seeing 
 - [Pages 9–11](partitions.pdf#page=9) combine the two estimates for Boolean functions given by weighted sums of bounded-degree polynomial signs with polynomial total absolute weight, allowing the sparse changes on page 8. The three copies give the dominant label over $60\%$ of the votes at every nonzero word. The same tools directly simulate an $\mathsf{RP}$ machine in deterministic polynomial time if its acceptance test on the random bits has this structure on yes inputs. The simulator needs no decomposition of the test.
 - [Page 12](partitions.pdf#page=12) shows that even one successful word in a fixed publicly enumerable part for every unrestricted test with a dominant label would imply an exponential circuit lower bound for $\mathsf E$. The general $\mathsf P=\mathsf{RP}$ question remains open.
 
+## Binary polynomials of small weight
+
+[Research note, 13 pages](weight.pdf) · [LaTeX source](weight.tex) · [Finite checks](check_weight.py)
+
+A nonzero binary polynomial of degree at most $d$ on $n$ variables has weight at least $2^h$, where $h=n-d$. Fix $C\ge 1$. What if its weight is at most $C2^h$?
+
+- [Theorem 1](weight.pdf#page=2) writes it as a sum modulo two of at most $\lfloor C\rfloor$ pieces. Each piece has global degree at most $d$ and is supported on a flat of dimension $h+O_C(1)$, with bounded degree in its local coordinates. [Pages 6–8](weight.pdf#page=6) use additive energy and a common choice of coordinates to handle intersections.
+- [Pages 3–5](weight.pdf#page=3) give a separate elementary argument. Projecting onto $h-2$ bits forces an affine dependence through every support point. Counting them yields a pointwise Fourier bound. For polynomials with at most $C2^h$ **zeros**, explicit hitting sets have optimal size up to constant factors, $\Theta_C(h+1)$, for all sufficiently large $d$. This addresses one range of [Tell's Open Problem 5](https://eccc.weizmann.ac.il/report/2021/120/download/#page=51).
+- [Pages 8–9](weight.pdf#page=8) give sharp affine rank for integer $C$ and large $h$, an exact sequence of minimum sizes for full-rank zero-sum sets, and the leading constant for hitting sets when $C$ is a power of two, $h$ grows and $n\ge C(h+1)$.
+- [Pages 10–12](weight.pdf#page=10) give inverse-polynomial accuracy for arbitrary Boolean combinations of logarithmically many small-weight polynomials at fixed ratio. A logarithmically growing ratio is allowed in the parity-sum theorem and in the exceptional sets of the one-sided simulation. These results require structure on the tests. The unrestricted problem remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -140,6 +151,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [small-weight note](weight.pdf#page=3), check the collision cost for minimal subsets, the heavy cosets on page 6 and the cancellation of degrees on the charts on page 7.
 - In the [partition note](partitions.pdf#page=3), check degree in the exposed seed, the cost of the changed rows on page 6, the radius on page 8 and the two orders of averaging on page 11.
 - In the [reversible correction note](repairs.pdf#page=2), check the shared choice of each row across all tags, the second moment in each coset, and the degree in the tail coordinate index on page 8.
 - In the [rank-two note](changes.pdf#page=3), check the translated average at every nonzero intermediate word, the common direction space and the quantifiers in the adaptive transcript on page 7.
@@ -177,6 +189,9 @@ python3 check_repairs.py | diff -u repair-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode partitions.tex
 pdflatex -halt-on-error -interaction=nonstopmode partitions.tex
 python3 check_partitions.py | diff -u partition-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode weight.tex
+pdflatex -halt-on-error -interaction=nonstopmode weight.tex
+python3 check_weight.py | diff -u weight-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -202,6 +217,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Rank-two changes](check_changes.py) | Products of transvections, image laws, block deletion, score moments, shifted templates, fixed points and adaptive transcripts | [change-results.txt](change-results.txt) |
 | [Reversible corrections](check_repairs.py) | Affine partitions, disjoint exchanges, pairwise score moments, tail parity and common fixed points | [repair-results.txt](repair-results.txt) |
 | [Partitions](check_partitions.py) | Visible seeds, quadratic discrepancies, support ranks, variable radii, curve blocks, combined parts and swaps | [partition-results.txt](partition-results.txt) |
+| [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
