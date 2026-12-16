@@ -8,29 +8,29 @@
 
 These notes study [Theorem K in PR #100](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2cdef5eeb1d082dc8aac43393e0ad7779775dd/papers/randomized-boolean-branching-programs/candidate-first/linear.tex#L27-L57), a proposed reduction for the candidate-first exposure problem in [PR #94](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/94). Both notes pin their sources and can be read independently of either branch.
 
-For a fixed error tolerance, K builds a circuit from $A-b$ bits to $A$ bits. Its image covers all tables failing a test. We fix its image to be exactly that set. Walks are ordered by rank step, then by the final hash. An invalid description returns the all-zero table, which already fails the first test. Page 2 specifies the bit conventions.
+For a fixed error tolerance, K builds a circuit from $A-b$ bits to $A$ bits. Its image covers all tables failing a test. We fix its image to be exactly that set. Walks are ordered by rank step, then by the final hash. An invalid description returns the all-zero table, which already fails the first test. Page 2 of the first note specifies the bit conventions.
 
-## How close is a short certificate to the first one?
+## How precisely can we locate the first nonzero bit?
 
 The [second note](prefix.pdf) studies the same full decoder. Let $S_0$ be the greatest number of initial records through which the all-zero prefix admits a missing extension. Define $S_{\rm all}$ by requiring an extension for every prefix of that length. At fixed error and sufficiently large $n$,
 
-$
+$$
 0\le S_0-S_{\rm all}\le\lceil\log_2 n\rceil+1.
-$
+$$
 
 A return path from the last prescribed vertex to the origin lets us copy the rest of a passing first walk. Up to the join, the all-zero reference already hit every test at every record.
 
 The two stopping points can also be estimated without knowing a passing walk. A certificate adds the hit counts of several tests and checks whether even the cheapest choice of vertex at each record would cost too much. Keep the list length at most $T=(\log n)^{1+o(1)}$ as specified on page 5. Let $s_{\rm c}$ be the last trial value for which no such list proves failure. With $L$ the maximum rank step count, $\eta$ the first threshold and $d=\log_2(2/\eta)$,
 
-$
+$$
 \lfloor(1-\lambda)s_{\rm c}\rfloor\le S_{\rm all}\le S_0\le s_{\rm c},\qquad \lambda=L^{-118/d+o(1)}.
-$
+$$
 
 - **From lists to walks, pp. 4–8.** If the updates cannot produce a certificate, they give distributions over vertices. Replace increasing fractions by the uniform law, then route between chosen targets. This pays for the moves that the certificate ignored.
 - **Complexity, p. 9.** A deterministic algorithm computes the bounds and an extendible initial piece in polynomial space and time $2^{o(n/(\log n)^C)}$ for every fixed $C>0$. An estimate to relative error $O_\varepsilon(\lambda)$ uses $O(\log L)$ queries to a single tally language in NP. Ruling out all polynomial-time estimates at that precision would imply both $\mathrm E\ne\mathrm{NE}$ and $P\ne NP$.
 - **Limit, p. 10.** Changing only the bad sets can leave an additive gap of $\Omega(n^{1/3})$ even with unbounded lists. The example uses the same graph, face labels, deadlines and density bound. It gives no such lower bound for K's partition tests.
 
-These are asymptotic statements with very large constants. The deterministic algorithm stops before the end of the first walk. The polynomial-time question for the complete word remains open.
+The logarithmic bound compares the two true stopping points. It gives no logarithmic accuracy guarantee for computing either one. These are asymptotic statements with very large constants. The deterministic algorithm stops before the end of the first walk. The polynomial-time question for the complete word remains open.
 
 ## What can be determined before solving the search problem?
 
