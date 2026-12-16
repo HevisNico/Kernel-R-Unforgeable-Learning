@@ -26,11 +26,33 @@
 
 [Translations and output sampling, 15 pages (PDF)](translate.pdf) · [LaTeX source](translate.tex) · [Finite checks](check_translate.py) · [Recorded output](translate-results.txt)
 
+[Optimal explicit loss away from the midpoint, 12 pages (PDF)](condense.pdf) · [LaTeX source](condense.tex) · [Finite checks](check_condense.py) · [Recorded output](condense-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
-## Optimal loss for unrestricted reads when $k\ge 0.773n$
+## Optimal explicit loss outside any fixed neighbourhood of the midpoint
 
-**Theorem T, [pp. 12–15](translate.pdf#page=12).** For fixed $0<\varepsilon<1$ and rational $0<\sigma<1/8$, put
+**Theorem U, [pp. 1–12](condense.pdf).** Fix $0<\varepsilon<1$ and any $0<\lambda<1/2$. For all sufficiently large $k\le n$ with
+
+$$
+\left|\frac{k}{n}-\frac12\right|\ge\lambda,
+$$
+
+a uniform deterministic polynomial-time construction gives advantage at most $\varepsilon$ and length $k-\log\log k+O_{\varepsilon,\lambda}(1)$ for positive read budgets. It allows unrestricted feedback and computation, with no advice or setup. For zero reads take the identity. The two-round converse gives optimality up to a constant when both $k$ and $n-k$ grow.
+
+For any fixed rational $0<\sigma<1/8$, the full range has the same loss up to $O_{\varepsilon,\sigma}(1)$ with public advice of length
+
+$$
+s_k=\max\left(0,\left\lceil\log_2\binom nk\right\rceil-n+\lceil\sigma n\rceil\right).
+$$
+
+A $1-o(1)$ fraction of words of length $\lceil\sigma n\rceil$ work simultaneously by initial segments. The construction uses the candidate and the prefix answers together. A family of linear maps preserves the different translations seen at different inputs, so one can apply a counting bound to both sources of variation at once. The result concerns average candidate advantage and makes no balance claim.
+
+**The unrestricted midpoint remains open.** Every fixed $\sigma$ gives linear advice at $k=\lfloor n/2\rfloor$. The construction constants depend on $\sigma$, so taking it to zero with $n$ would require another argument. The same issue arises for ratios approaching $1/2$.
+
+## Balanced permutations for unrestricted reads when $k\ge 0.773n$
+
+**Theorem T, [pp. 12–15](translate.pdf#page=12).** This version keeps a polynomial-time inverse and uses a different advice budget. For fixed $0<\varepsilon<1$ and rational $0<\sigma<1/8$, put
 
 $$
 s_k=\max\left(0,\left\lceil\log_2\binom nk\right\rceil-k+\lceil\sigma n\rceil\right).
@@ -40,7 +62,7 @@ If $s_k=0$, a uniform deterministic polynomial-time permutation with polynomial-
 
 The first output bits choose the last hash through a strong seeded extractor. Fix their value before translating the target to zero. This preserves the fibre and gives the same sets of bad hash choices for all targets. The exceptional set bound applies before the observer selects a tree. The guarantee is averaged over candidates.
 
-For general $k$, $s_k$ public bits of advice suffice. A $1-o(1)$ fraction of words work for all $k$ by taking initial segments, with at most $(\log_2(3/2)+\sigma)n+2$ bits total. At $k=\lfloor n/2\rfloor$ the bound still uses about $(1/2+\sigma)n$ bits. **Uniform polynomial time at optimal loss for the unrestricted midpoint remains open.**
+For general $k$, $s_k$ public bits of advice suffice. A $1-o(1)$ fraction of words work for all $k$ by taking initial segments, with at most $(\log_2(3/2)+\sigma)n+2$ bits total. At $k=\lfloor n/2\rfloor$ the balanced construction still uses about $(1/2+\sigma)n$ bits. **Uniform polynomial time at optimal loss for the unrestricted midpoint remains open.**
 
 ## Faster deterministic setup for every candidate
 
@@ -56,7 +78,7 @@ $$
 \Delta_q(f)\le\varepsilon,\qquad \Delta_{q+1}(f)\ge1-\gamma,
 $$
 
-where $\Delta_j$ denotes the best advantage with at most $j$ rounds. The extra round recovers a short part of the output by following a sequence of addresses. The attack uses only a constant number of different final read sets across all candidates. This separates guarantees for a given function. Whether a different explicit family can handle unrestricted feedback at optimal length throughout the middle range remains open.
+where $\Delta_j$ denotes the best advantage with at most $j$ rounds. The extra round recovers a short part of the output by following a sequence of addresses. The attack uses only a constant number of different final read sets across all candidates. This separates guarantees for a given function. Theorem U covers unrestricted feedback away from the midpoint.
 
 **Theorem P, [pp. 5–8](hierarchy.pdf#page=5).** Give an observer with at most $q$ rounds a further $r\ge1$ adaptive parity queries, where $r$ is fixed. After seeing the candidate and before receiving any replies it can choose a list of at most $2^T$ allowed masks. For $\varepsilon<1-2^{-r}$ and $0\le T\le\sigma n$ with a sufficiently small fixed $\sigma$, the optimal length is $k-\log(\log k+T)+O(1)$. A polynomial list preserves the ordinary optimal loss. For $\varepsilon>1-2^{-r}$, even arbitrary masks preserve that loss. The threshold itself for large lists is left open.
 
@@ -99,7 +121,7 @@ $$
 
 For zero reads take $m=n$. Every candidate has exactly $2^{n-m}$ preimages. For each fixed candidate, the uniform law on its fibre fools every adaptive observer with the given read budget, even with no computational restriction. The bound also holds when averaged over candidates.
 
-Forward and inverse evaluation take deterministic time $O((3+\zeta)^n)$ and polynomial space with no setup. Restricting the requirements to $k\ge\lfloor n/2\rfloor$ gives a variant with time $O((2\sqrt{2}+\zeta)^n)$. These are exponential bounds per call. Uniform polynomial time at optimal loss for unrestricted observers remains open in the middle range.
+Forward and inverse evaluation take deterministic time $O((3+\zeta)^n)$ and polynomial space with no setup. Restricting the requirements to $k\ge\lfloor n/2\rfloor$ gives a variant with time $O((2\sqrt{2}+\zeta)^n)$. These are exponential bounds per call. Uniform polynomial time at optimal loss for unrestricted observers remains open at the midpoint.
 
 - **Groups and ranks, pp. 2–5.** Partition the input cube into equal groups. Small faces need only a bound on the mass above twice the uniform group weight. On larger faces, direction tests keep the early rows surjective on almost all groups.
 - **Choosing a path, pp. 6–7.** Introduce a count test only when the target is within $O_C(\log^2 n)$ bits. A product of positive quadratic factors bounds the total deficit using the first two moments. The bit choice is the same for both children until the algorithm takes a branch.
@@ -180,7 +202,7 @@ The [rank note](main.pdf) proposes two uniform deterministic polynomial-time con
 
 For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixed error. For error $k^{-c}$ with fixed $c>0$, taking $u=\lceil c\log k\rceil$ in Theorem A gives loss $O_c(\log^2 k)$. The constants in Theorem B can be very large. Its final graph search has constant size only after the error is fixed.
 
-**Open question.** Can a uniform polynomial-time family achieve loss $\log\log k+O_\varepsilon(1)$ for every growing $k$ with $n-k\to\infty$? [Theorem 13 of the exposure paper][exposure] gives this loss without a computation bound on the construction and achieves it explicitly for $k\le\frac{1}{16}\sqrt{n/\lceil\log n\rceil}$. These notes leave the explicit optimum open in the middle of the range.
+**Open question.** Can a uniform polynomial-time family achieve loss $\log\log k+O_\varepsilon(1)$ for every growing $k$ with $n-k\to\infty$? [Theorem 13 of the exposure paper][exposure] gives this loss without a computation bound on the construction and achieves it explicitly for $k\le\frac{1}{16}\sqrt{n/\lceil\log n\rceil}$. Theorem U covers all ratios bounded away from the midpoint.
 
 **Proposition C, p. 9.** At $k=\lfloor n/2\rfloor$ and loss $O(\log n)$, if each fibre is a union of $o(\log^2 k)$ affine spaces, an adaptive observer has advantage tending to one. The observer tests short parities forced by the pieces that remain compatible with its answers. The proposition only constrains families with such covers.
 
@@ -193,6 +215,9 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Li and Zhong, Theorem 23 and Section 5](https://eccc.weizmann.ac.il/report/2023/058/download/#page=18) for dimension expanders and the linear split and sum construction. Theorem U includes the transpose argument for the upper half of the rate range.
+- [Gowers, Green, Manners and Tao, Theorem 1.2](https://arxiv.org/pdf/2311.05762#page=2) for the polynomial Freiman–Ruzsa theorem in characteristic two.
+- [Dvir, Kopparty, Saraf and Sudan, Theorem 18](https://arxiv.org/pdf/0901.2529#page=16) for the curve merger. See also [Li, Section 3](https://arxiv.org/abs/2611.32086) for combining a linear condenser with the merger.
 - [Zuckerman, Linear Degree Extractors and Inapproximability, Theorem 4.4](https://theoryofcomputing.org/articles/v003a006/v003a006.pdf#page=12) for the strong seeded extractor of linear degree in Theorem T.
 - [Ershov and Jaikin-Zapirain, Theorem 1.1 and (6.2)](https://arxiv.org/pdf/0809.4095#page=34) for the uniform gap on the elementary matrix walk used by Theorem N.
 - [Korten, The Hardest Explicit Construction, Section 2](https://arxiv.org/pdf/2106.00875#page=8) for circuit range avoidance and the definition of APEPP.
@@ -206,7 +231,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twelve scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -223,6 +248,7 @@ python3 -B check_slots.py | diff -u slots-results.txt -
 python3 -B check_rounds.py | diff -u rounds-results.txt -
 python3 -B check_hierarchy.py | diff -u hierarchy-results.txt -
 python3 -B check_translate.py | diff -u translate-results.txt -
+python3 -B check_condense.py | diff -u condense-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -237,10 +263,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error rounds.tex
   pdflatex -interaction=nonstopmode -halt-on-error hierarchy.tex
   pdflatex -interaction=nonstopmode -halt-on-error translate.tex
+  pdflatex -interaction=nonstopmode -halt-on-error condense.tex
 done
 ~~~
 
-All twelve notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -261,6 +288,8 @@ The checks for Theorem N include 36,288 labelled edges, 65,536 cubics, 512 masks
 The checks for the round separation compare all 1,000 two-round policies on a five-bit example with an exact recursion. The best advantage is $3/8$ with two rounds and $1/2$ with three. They also cover 233 table faces, 15,498 conditional tag slices, 16,739 vectors of completion times, 3,072 restricted rank checks, 32,768 translated parity runs and 33,825 lists for the annihilator test.
 
 The [translation checks](check_translate.py) reproduce the [recorded output](translate-results.txt) for 768 inversions, 12,288 shifts, 31,488 group histograms, 13,440 rank completions, 127 lists with repeated arguments, 2,047 walk prefixes, 2,958 column multisets and 4,044 length budgets. The rational cutoff $773/1000$ is checked with exact integers. In the toy example omitting the freezing step loses 384 translated hits.
+
+The [joint translation checks](check_condense.py) reproduce the [recorded output](condense-results.txt). They cover 8,192 dimension gains, 16,384 pairs of cosets, 32,768 four-edge walks, 4,096 projection identities, 1,820 sets, 1,470 simultaneous rank cases and 3,845 advice budgets. Direct counting and joint translation agree on 69,632 point contributions across 34 read sets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
