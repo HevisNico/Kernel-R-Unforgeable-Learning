@@ -56,7 +56,27 @@
 
 [Quadratic maps under adaptive exposure, 11 pages (PDF)](quadratics.pdf) · [LaTeX source](quadratics.tex) · [Finite checks](check_quadratics.py) · [Recorded output](quadratics-results.txt)
 
+[The cost of linear periods, 11 pages (PDF)](periods.pdf) · [LaTeX source](periods.tex) · [Finite checks](check_periods.py) · [Recorded output](periods-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## The cost of linear periods
+
+Let $n=2k$ and require $f(x+w)=f(x)$ for every $w$ in a prescribed binary linear space $W$. Write $s$ for the largest dimension of a subspace of $W$ supported on a common set of $k$ positions.
+
+**Theorems BE–BF, [pp. 1–7](periods.pdf).** At fixed $0<\varepsilon,\delta<1$ and $s\le(1-\delta)\log k$, the optimal loss subject to these periods is
+
+$$
+ k-m=s+\log\log k+O_{\varepsilon,\delta}(1).
+$$
+
+The bit observer counts one representative per coset before choosing its last reads. The upper bound is balanced and works for every candidate separately. It uses $O_\varepsilon(k)$ additional public bits given $W$ and $s$. A prefix with a short continuation can lose one more dimension to periods than a complete leaf. The variance calculation pays for this extra factor of two.
+
+**Theorem BG, [pp. 8 and 11](periods.pdf#page=8).** At the target loss, any map $Lx+P(Hx)$ with linear $L,H$ and $\operatorname{rank} H=o(k)$ has advantage tending to one, even for arbitrary $P$. The observer takes $2^{\operatorname{rank} H}\operatorname{poly}(k)$ time given this form and efficient $P$. For quadratic maps the minimum possible rank is computable by elimination from evaluations at inputs of weight at most two.
+
+An encoder computed from $k+o(k)$ fixed input parities cannot even agree with a secure map on more than an $\varepsilon+o(1)$ fraction of inputs. Conversely the balanced construction needs only $m+O(\log k)$ parity queries in two batches. These queries are for computing the encoder. The observer retains ordinary adaptive bit reads.
+
+**Theorem BH, [pp. 9–10](periods.pdf#page=9).** For bounded $s$, a balanced quadratic attains the stated loss with $O_{\varepsilon,s}(k^2)$ additional public bits. For any fixed $0<\lambda<1$ one can take $\operatorname{rank} H=\lceil\lambda k\rceil+k-m$ at loss $\log\log k+O_{\varepsilon,\lambda}(1)$ by choosing the period space too. The unrestricted uniform midpoint optimum remains open.
 
 ## Quadratic maps under adaptive exposure
 
@@ -490,6 +510,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Guruswami, pp. 7–8](https://www.cs.cmu.edu/~venkatg/pubs/papers/list-decoding-ICM.pdf#page=8) for the coding theory background on erasure list size in BE. The finite estimates are included on page 3.
 - [Lecouvey, Proposition 3.1](https://arxiv.org/pdf/1109.0134#page=8) for the minimum-growth argument in AT. Page 2 of the note gives the proof for commuting invertible operators.
 - [Li, Theorem 1.8](https://eccc.weizmann.ac.il/report/2015/125/revision/2/download/#page=5) for the short seed from an affine source in AP.
 - [Li and Zhong, Theorem 23 and Section 5](https://eccc.weizmann.ac.il/report/2023/058/download/#page=18) for dimension expanders and the linear split and sum construction. Theorem U includes the transpose argument for the upper half of the rate range.
@@ -508,7 +529,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-seven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-eight scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -540,6 +561,7 @@ python3 -B check_multipliers.py | diff -u multipliers-results.txt -
 python3 -B check_symbols.py | diff -u symbols-results.txt -
 python3 -B check_cuts.py | diff -u cuts-results.txt -
 python3 -B check_quadratics.py | diff -u quadratics-results.txt -
+python3 -B check_periods.py | diff -u periods-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -569,10 +591,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error symbols.tex
   pdflatex -interaction=nonstopmode -halt-on-error cuts.tex
   pdflatex -interaction=nonstopmode -halt-on-error quadratics.tex
+  pdflatex -interaction=nonstopmode -halt-on-error periods.tex
 done
 ~~~
 
-All twenty-seven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-eight notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -623,6 +646,8 @@ The [vanishing-error checks](check_symbols.py) reproduce the [recorded output](s
 The [fibre checks](check_cuts.py) reproduce the [recorded output](cuts-results.txt). They test 1,048,576 degree bounds and 196,608 clipping inequalities on all binary four-by-four matrices, 5,136 read schedules, 87,490 lists and 6,912 labelled continuations. For a six-bit example the exact advantage is $25/64$ by both enumeration of 153,600 candidate/tree pairs and a separate recursion. They also compare 32,256 leaf counts with the quotient formula and check 640 spans across two columns.
 
 The [quadratic checks](check_quadratics.py) reproduce the [recorded output](quadratics-results.txt). They compare centred moments from the rank expansion with direct enumeration on 16,384 quadratic maps and 262,144 maps affine in each half separately. They test 4,096 relabelled fibres, 16,384 independent triples of matrices, 5,040 Walsh spectra and all 511 nonempty coefficient parities in a small field.
+
+The [period checks](check_periods.py) reproduce the [recorded output](periods-results.txt). They enumerate 56,500 erasure tests on all 2,825 binary subspaces in dimension six, 65,536 candidate/prefix pairs and 3,840 exact variances. They also check 4,096 balanced maps and the weighted moments through order eight on 16,384 quadratic maps. A separate enumeration reconstructs 4,096 quadratic examples from their polar maps and linear parts.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
