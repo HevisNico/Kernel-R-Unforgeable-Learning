@@ -1,0 +1,534 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={One missing pair in a 3-coloring},
+ pdfauthor={Kernel R},pdfsubject={Implicit identities with every other local marginal supplied}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}One missing pair in a 3-coloring}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.07}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\unif}{\operatorname{Unif}}
+\newcommand{\Err}{E_{k,t}}
+\newcommand{\ind}{\mathbf 1}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{24}{27}\selectfont One missing pair in a 3-coloring\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+Two vertices $C,D$ have the same color in every row of a table of proper 3-colorings. For every set of at most $t$ vertices that does not contain both of them, the table gives the \emph{exact} joint distribution under the uniform law on all proper colorings. Must $C$ and $D$ always agree?
+
+For $t=2$ or $3$, one can decide this exactly if the vertices have the same neighborhood of at most three vertices. With four common neighbors and no others, the decision becomes coNP-hard. We give the exact additive approximation threshold for the probability of disagreement for every fixed neighborhood size and observation order, assuming $\mathrm P\ne\mathrm{NP}$ for optimality.
+
+\section{The missing probability}
+Let $H$ be a finite simple 3-colorable graph on $N$ vertices. Write $\Col(H)$ for its proper colorings with labeled colors $\F$, and $\mu$ for their uniform law. Let $C,D$ be nonadjacent vertices with the same $k\ge 1$ neighbors $T$. Our target is
+\[
+                      p=\mu\{f(C)\ne f(D)\}.
+\]
+We are given $H,C,D$ and the marginal laws of $\mu$ on all \emph{allowed} sets $I$, meaning $|I|\le t$ and $\{C,D\}\nsubseteq I$. Equivalently for our algorithms, a table can supply these laws by its empirical frequencies. Define
+\begin{equation}\label{err}
+ m=\lfloor k/2\rfloor,\quad r=\lfloor t/2\rfloor,\quad y_j=j(k-j),\quad
+ \Err=\min_{\deg q\le r}\ \max_{0\le j\le m}
+              |\ind_{j=0}-q(y_j)|.
+\end{equation}
+The minimum is over real polynomials. We give a rational formula on page~\pageref{formula}.
+
+\begin{theorem}\label{main}
+Fix $k\ge1$ and $t\ge2$.
+\begin{enumerate}[label=(\roman*)]
+\item There is a polynomial-time estimate of $p$ with absolute error at most $\Err/2$. The bound is zero precisely when $k\le 2\lfloor t/2\rfloor+1$.
+\item If $\Err>0$, then for each fixed $0<\varepsilon<\Err$ it is NP-hard to distinguish
+\[
+                   p=0\qquad\text{from}\qquad p>\Err-\varepsilon.
+\]
+This holds on triangle-free graphs even with a table of polynomially many distinct proper colorings, all satisfying $C=D$, with rank $N-1$ over $\F$ and the exact frequencies on every allowed set. The table alone determines the graph and the pair.
+\end{enumerate}
+\end{theorem}
+In particular any fixed improvement on the error in (i) would give a polynomial-time algorithm for 3-colorability. The input data describe each graph separately. They need not be identical for two graphs with different answers.
+
+\textbf{Relation to forced equality.}
+An implicit identity, also called a frozen pair~\cite{gent,martin}, means $p=0$. One coloring witnesses $p>0$. The reduction proves NP-hardness for finding whether a disagreement exists and coNP-hardness for deciding forced equality, with the respective promises. On the constructed inputs every other pair already realizes every color prescription allowed by its edge status.
+
+\newpage
+\section{Four neighbors}\label{four}
+Color the neighbors of $C$ and $D$ first. They can use at most two colors. If two occur, both endpoints must take the remaining color. If just one occurs, the endpoints independently choose between two colors under $\mu$. This gives
+\begin{equation}\label{p}
+                p=\tfrac12\,\mu\{T\text{ is monochromatic}\}.
+\end{equation}
+The same formula holds for all $k\ge1$. With three neighbors the number $Y$ of unordered differently colored pairs in $T$ is either zero or two. Thus $p=1/2-\E_\mu Y/4$, computable from pair probabilities. With four neighbors the possible values of $Y$ are $0,3,4$.
+
+\subsection{Two laws on six positions}
+Here are two experiments on the four neighbors. Within each split of the colors take every labeled word equally often. Choose the endpoint colors independently and uniformly from the unused colors.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Split on $T$ & Words & $Y$ & Law 0 & Law 1\\
+\midrule
+All four alike & 3 & 0 & 0 & $1/4$\\
+Three and one & 24 & 3 & 1 & 0\\
+Two and two & 18 & 4 & 0 & $3/4$\\
+\midrule
+$\Pr(C\ne D)$ & & & 0 & $1/8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Both laws give $\E Y=3$. A triple of neighbors is either constant or has a unique minority position. The expected number of unequal pairs within that triple is $3/2$ by symmetry, so the three neighbors agree with probability $1/4$ under both laws. Permutations of positions and colors fix the other probabilities. If a single endpoint is also observed, its conditional color is uniform on the colors absent from the observed neighbors by color symmetry. Thus the two laws agree on all 36 nonempty allowed sets through order three.
+
+\subsection{A sharp estimate}
+The polynomial $q(y)=7/8-y/4$ misses the indicator of zero by $1/8$ at each of $0,3,4$. Hence
+\[
+                 \widehat p=7/16-\E_\mu Y/8
+\]
+has error at most $1/16$. Because their means agree and their answers differ by $1/8$, the two experiments certify optimality for estimates from the split moments. They are small probability tables. To prove hardness for an algorithm that can use the \emph{entire graph}, we must make the second experiment available precisely when another graph can be colored, while preserving all allowed observations inside the construction.
+
+For the resulting graph with source $G$ and $Z$ labeled 3-colorings of $G$, the exact answer in this example is $p=Z/(8(1+Z))$. For $K_4$ minus one edge it is $3/28$. For $K_4$ it is zero.
+
+\newpage
+\section{What can be recovered}\label{upper}
+Let $j$ be the smaller color count in the neighborhood, with $j=0$ for a constant word. Then $Y=y_j$. If $q$ is optimal in~\eqref{err}, the estimator
+\begin{equation}\label{est}
+                     \widehat p=\tfrac12\E_\mu q(Y)
+\end{equation}
+has absolute error at most $\Err/2$ by~\eqref{p}. Each power $Y^a$ expands into products of $a$ pair indicators, each product using at most $2a\le t$ neighbors for $a\le r$. The supplied laws evaluate these expectations. With a table one can just average $q(Y)$ over its rows.
+
+The nodes $y_0,\ldots,y_m$ are distinct. If $r\ge m$, interpolation gives zero error. If $r<m$, a polynomial vanishing at all $m$ positive nodes and equal to one at zero needs degree at least $m$. Page~\pageref{formula} gives a positive lower bound in this case. This proves part (i) of Theorem~\ref{main}. In fact the missing joint distribution puts probability $(1-p)/3$ on each diagonal entry and $p/6$ on each off-diagonal entry by color symmetry. Clipping the estimate to $[0,1/2]$ gives the same error bound in total variation for that distribution.
+
+\subsection{When the table is the only input}
+Let $S\subseteq\F^N$ be a nonempty set of distinct rows. Join two columns by an edge of $H(S)$ when they differ in every row. Suppose $C,D$ are identical columns. Their neighborhoods are automatically equal and they are nonadjacent. Assume the frequency promise
+\begin{equation}\label{freq}
+    \Pr_{f\sim\unif(S)}[f|_I=u]=\Pr_{f\sim\unif(\Col(H(S)))}[f|_I=u]
+    \quad\text{for all allowed }I\text{ and all }u\in\F^I .
+\end{equation}
+The lower bound will use precisely these inputs. At rank $N-1$ there is exactly one pair of identical columns. Their equality is the only nonzero homogeneous linear identity up to scaling. One disagreement would raise the rank of the full coloring set to $N$.
+
+\textbf{A strict endpoint for the decision gap.}
+Suppose no sample row is monochromatic on $T$. If $S=\Col(H(S))$ then $p=0$. Otherwise let $\eta$ be uniform on its complement within the coloring set. The promise and the decomposition of $\mu$ over $S$ and its complement imply that $\eta$ has the same allowed marginals as $S$, so the expectations of $q(Y)$ coincide. Approximating the indicator in both laws gives $\Pr_\eta[Y=0]\le 2\Err$. Therefore
+\begin{equation}\label{strict}
+                        p\le (1-|S|/|\Col(H(S))|)\Err.
+\end{equation}
+If some row is monochromatic on $T$, recoloring just $C$ gives a disagreement. Thus for $\Err>0$ the promise $p=0$ versus $p\ge\Err$ is decidable by a scan of $S$. The strict slack in part (ii) matters. The table in the reduction has no monochromatic neighborhood.
+
+\textbf{Pairs without identical neighborhoods.}
+For a general nonedge inspect the known pair laws between $D$ and each neighbor of $C$. If some such pair can agree, then $C$ and $D$ can differ. Otherwise $D$ always avoids the colors used by the neighbors of $C$. Condition on every color except $C$. The latter is uniform on the unused colors, one of which is the color of $D$. This proves~\eqref{p} with $T$ the neighborhood of $C$ whenever it is nonempty. An isolated endpoint is independent and uniform. Thus the exact decision on the small-degree side needs only one endpoint of the stated degree.
+
+\newpage
+\section{An exact finite formula}\label{formula}
+Assume $r<m$. Choose $r+1$ positive nodes indexed by $B\subseteq\{1,\ldots,m\}$. Write
+\[
+   L_i(y)=\prod_{h\in B\setminus\{i\}}\frac{y-y_h}{y_i-y_h},
+   \qquad a_i=L_i(0),\qquad A_B=\sum_{i\in B}|a_i|.
+\]
+For every polynomial $u$ of degree at most $r$ we have $u(0)=\sum_{i\in B}a_i u(y_i)$.
+\begin{lemma}\label{dual}
+Take $B$ minimizing $A_B$ and put $A=A_B$. Then $\Err=1/(1+A)$. There are rational probability laws $P_0,P_1$ on $\{0,\ldots,m\}$ with equal moments of $y_j$ through order $r$, such that $P_0(0)=0$ and $P_1(0)=2\Err$.
+\end{lemma}
+\begin{proof}
+If an approximant has error $e$, interpolation gives $1-e\le Ae$, so $e\ge1/(1+A)$. Put $u(y)=\sum_{i\in B}\operatorname{sign}(a_i)L_i(y)$. It has $u(0)=A$ and $|u(y_i)|=1$ on $B$.
+
+Suppose $|u(y_j)|>1$ at another positive node. Insert coefficient $h$ there and replace each $a_i$ by $a_i-hL_i(y_j)$. These coefficients still represent evaluation at zero through degree $r$. Choose the sign of $h$ to agree with $u(y_j)$. Until an old coefficient first reaches zero the sum of absolute values is
+\[
+                       A+|h|-h u(y_j)<A\qquad(h\ne0).
+\]
+Such a first zero exists, since the displayed expression cannot stay nonnegative forever. At that point at most $r+1$ coefficients are nonzero. Fewer are impossible by testing the product of the linear factors vanishing at those positive nodes. The new representation is therefore interpolation on another set of $r+1$ nodes, contradicting minimality. It follows that $q=u/(1+A)$ attains the claimed error.
+
+Finally take the signed measure
+\[
+             \Delta=\frac{2}{1+A}\left(\delta_0-\sum_{i\in B}a_i\delta_i\right).
+\]
+It annihilates the stated moments, has total mass zero and sum of absolute masses two. Its positive and negative parts are $P_1$ and $P_0$ respectively, with the required masses at zero.
+\end{proof}
+This gives the following values. Each row also applies to the next odd observation order.
+\begin{center}
+\begin{tabular}{@{}crrrrrrr@{}}
+\toprule
+$\Err$ & $k=4$ & $5$ & $6$ & $7$ & $8$ & $9$ & $10$\\
+\midrule
+$t=2$ & $1/8$ & $1/6$ & $2/9$ & $1/4$ & $9/32$ & $3/10$ & $8/25$\\
+$t=4$ & $0$ & $0$ & $1/32$ & $1/20$ & $5/66$ & $9/98$ & $7/64$\\
+$t=6$ & $0$ & $0$ & $0$ & $0$ & $1/128$ & $1/70$ & $2/85$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+When $t=2$ or $3$ and $k\ge 2$, the two extreme positive nodes $k-1$ and $\lfloor k^2/4\rfloor$ give
+\[
+              \Err=\tfrac12\left(1-\frac{k-1}{\lfloor k^2/4\rfloor}\right).
+\]
+Indeed for two distinct nodes $u<v$ the error from this pair is $(v-u)/(2v)$, maximized at the extremes. A single positive node gives zero error by interpolation.
+
+\newpage
+\section{From moments to local color distributions}\label{laws}
+Write $W=(W_1,\ldots,W_k)$ for the word on $T$. For a law $P$ on the split sizes $0,\ldots,m$ choose $j\sim P$, then a uniform labeled word with this split, then the two endpoint colors independently and uniformly from those absent in $W$. Write $\rho$ for the resulting law on words alone.
+
+\begin{lemma}\label{views}
+Two split laws with equal moments of $y_j$ through order $r$ give the same distribution on every allowed subset of $T\cup\{C,D\}$.
+\end{lemma}
+\begin{proof}
+Choose an ordered pair of distinct colors uniformly and assign them according to a binary word, uniform at weight $j$ or $k-j$ with equal probability. By color and position symmetry this produces the required uniform ternary word at each split, including zero and the balanced tie.
+
+For a prescribed binary pattern of length $s\le t$ with $a$ ones, the probability given $j$ is
+\[
+     \frac{(j)_a(k-j)_{s-a}+(k-j)_a(j)_{s-a}}{2(k)_s},
+       \qquad (x)_d=x(x-1)\cdots(x-d+1).
+\]
+Here $s\le k$ and $(x)_0=1$. The numerator is a polynomial in $j$ of degree at most $s$, invariant under $j\mapsto k-j$. It is a polynomial in $(j-k/2)^2=k^2/4-y_j$ of degree at most $\lfloor s/2\rfloor$. Equal moments therefore suffice. Averaging over the ordered colors proves the assertion on $T$.
+
+A single endpoint must avoid all observed neighbor colors. Conditional on the observed word, permutations fixing its colors act transitively on the remaining colors. The endpoint is uniform there. This includes the empty word and proves the lemma.
+\end{proof}
+
+\textbf{The first hard neighborhood size.}
+If $k=2r+2$, the smallest hard neighborhood size, then $\Err=2^{1-k}$. In fact, take uniform binary words of odd and even parity respectively. All restrictions to fewer than $k$ bits are uniform in both laws. Their split distributions match the required moments because $Y^a$ reads at most $2a$ positions per monomial. Only the even law has constant words, of total mass $2^{2-k}$. The signed difference on splits has disjoint positive and negative supports and annihilates $1,y,\ldots,y^r$. There are $r+2$ nodes, so this nullspace has dimension one by interpolation. The normalization and positive sign at zero identify the difference with $\Delta$ in Lemma~\ref{dual}.
+
+\textbf{Scope of the approximation problem.}
+Symmetrizing a degree-$t$ polynomial on binary words by permutations and complementation gives exactly polynomials of degree at most $r$ in $Y$. The forward direction follows by the same falling factorial argument on monomials. The reverse uses $Y=\sum_{a<b}(x_a-x_b)^2$ for bits. Thus~\eqref{err} is the usual uniform approximation error for the all-equal predicate. The use of matching moments here is an instance of polynomial approximation duality~\cite{bmtw}. The next steps realize the gap under the uniform law of an ordinary graph.
+
+\newpage
+\section{Making the second law depend on a graph}\label{flags}
+Fix $r<m$ and let $P_0,P_1$ be as in Lemma~\ref{dual}. For the rank proof we want every two-color word using both colors available in the first law. Mix both split laws with the same small rational weight $\lambda\in(0,1)$ of the split law induced by uniform words using exactly two colors. In the notation of page~\pageref{laws}, let $\rho_b$ be the word law after mixing for $b=0,1$. All allowed observations still agree. The two separation probabilities are now zero and $(1-\lambda)\Err$.
+
+\subsection{Accounting for endpoint choices}
+For a word $w$ in the union of the supports let $a(w)=3-|\{w_1,\ldots,w_k\}|$. Form a list of entries $(b,w)$ in which the number of copies is
+\begin{equation}\label{copies}
+                   n_b(w)=\frac{M\rho_b(w)}{a(w)^2}.
+\end{equation}
+Use a common positive integer $M$ clearing the denominators. Give each copy a different index. The list depends only on the fixed parameters. Each entry leads to $a(w)^2$ choices for the ordered colors of $C,D$. Thus each branch has exactly $M$ choices after the endpoints are included. In particular a monochromatic word has four completions, a factor essential to the uniform law.
+
+For the example on page~\pageref{four} we can omit mixing. With $M=48$ use two entries for each three-and-one word in branch zero, and one entry for each constant word and two per balanced word in branch one. These give $48$ and $3\cdot4+18\cdot2=48$ completions. The rank check for this choice is given on page~\pageref{rank}.
+
+\subsection{A system over the three colors}
+Let $G$ have $n$ vertices, $e$ edges and $Z$ labeled proper 3-colorings. Index the list by $l$, with entries $(b_l,w^l)$. Introduce trits $h_l,b,X_v$ and terminal trits $W_i$. Impose
+\begin{align}
+ h_l^2=h_l,\qquad h_lh_{l'}=0\quad(l\ne l'),\qquad
+ \sum_l h_l&=1,\qquad b=\sum_l b_l h_l,\label{pick}\\
+                     W_i&=\sum_l w^l_i h_l,\label{word}\\
+          (1-b)X_v&=0,\qquad (X_u-X_v)^2=b\quad(uv\in E(G)).\label{source}
+\end{align}
+Exactly one index has flag one. If $b=0$, the only source vector is zero. If $b=1$, the vectors are precisely the $Z$ colorings. Call a solution of these equations an assignment. The endpoints will be adjacent to every $W_i$ and to nothing else.
+
+Granting each assignment the same number of lifts before the endpoint choices, the resulting separation probability is
+\begin{equation}\label{mix}
+                      p=\frac{Z}{1+Z}(1-\lambda)\Err .
+\end{equation}
+We will build such lifts and ensure that the other coordinates, even inside the calculations, respect Lemma~\ref{views}. Repeated entries in~\eqref{copies} correspond to different flags and therefore to different colorings. No multiplicity will be attached to a sample row.
+
+\newpage
+\section{Encoding the assignments}\label{encode}
+We give the details needed from the array construction of~\cite{uniform}. Let $D_0$ denote an intermediate graph, with one palette triangle naming the values $0,1,2$. Fix its palette for now. Keep the $W_i$ as single terminal vertices. Each other scalar in~\eqref{pick}--\eqref{source} is the sum of $q=4t+1$ trits called shares. Only the shares receive vertices.
+
+\subsection{Arrays and checks}
+Move each equation to the left and expand after replacing hidden scalars by sums of shares. The resulting list $(d_1,\ldots,d_s)$ of terms must sum to zero. A term uses at most two shares, a constant, or one terminal. Each terminal occurs in just one term. For each list allocate a separate $R$ by $s$ array $F$ of trits with $R=2t+1$ and require
+\[
+                     \sum_j F_{ij}=0,\qquad \sum_i F_{ij}=d_j .
+\]
+When the demands total zero, all cells outside a designated row and column are free. Finish the other rows to sum zero, then the designated row from the column sums. Otherwise there is no filling. All list lengths are constant for fixed $k,t,\lambda$.
+
+Make a vertex for each cell, each term and each successive row or column prefix sum. Check the term computations, prefix steps and final totals by separate relations of bounded arity. Use fresh private vertices per relation. The following gadgets ensure exactly one extension for legal inputs and none otherwise.
+
+\textbf{Finite logic.}
+For distinct palette values $l,h$, let $P(x;l,h)$ add a triangle on $x,u,v$ with fresh $u,v$ and forbid $l$ at $u$ and $h$ at $v$ by palette edges. If $m'$ is the third color, inputs $l,h,m'$ respectively give $(u,v)=(h,m'),(m',l),(h,l)$. Thus $P_1$, the first output, tests $x=h$. Recode a range $\{2,j\}$ as a bit by applying $P_1$ with parameters $(2,j)$. A bit avoids palette color 2. Negation uses one edge between bits.
+
+For bits $x,y$ let $u=P_2(x;0,1)$, $v=P_1(1-y;0,1)$ and make $c$ adjacent to $u,v,y$. On $00,01,10,11$ the value of $c$ is forced to $1,0,1,2$ respectively. Then $P_1(P_1(c;0,2);2,1)$ gives NAND. A Boolean formula can now check any fixed truth table by forcing its output to one. All intermediate values are unique, including unused outputs of triangles.
+
+For a fixed palette, each assignment has exactly
+\[
+           3^{(q-1)d+(R-1)\sum_\nu(s_\nu-1)}
+\]
+lifts, with $d$ hidden scalars and list lengths $s_\nu$. The free shares and rectangles determine all other positions. Conversely every coloring decodes by reading the palette and summing shares. Remove duplicate edges. Both the order and size of $D_0$ are $O_{k,t,\lambda}(1+n+e)$.
+
+\newpage
+\subsection{Which observations can depend on a terminal?}\label{couple}
+Apply the following rule to a position of $D_0$. Include the private vertices of a check in its calculation. At a shared input, classify the input itself by its own row in the table.
+
+\begin{center}
+\begin{tabular}{@{}p{.32\linewidth}p{.58\linewidth}@{}}
+\toprule
+Observed position & What to retain\\
+\midrule
+Palette & Fixed palette permutation\\
+Share or terminal & Its own value\\
+Cell or row calculation & Entire row of cells\\
+Term or column calculation & Entire column of cells and inputs to its term\\
+\bottomrule
+\end{tabular}
+\end{center}
+Associate $W_i$ to itself and to the term and column calculation of its single occurrence. Other positions have no association. No edge of $D_0$ meets two different associations, since each check uses at most one terminal column. No two terminals are adjacent.
+
+\begin{lemma}\label{change}
+For a fixed palette and at most $2t$ observed positions of $D_0$, the uniform law on lifts of any prescribed assignment gives these positions a law depending only on the associated terminal values.
+\end{lemma}
+\begin{proof}
+Mark individual shares and terminals, whole rows and whole columns as in the table. Mark the inputs to each marked term. At most $2t$ rows of any array and at most $4t$ shares of any scalar are marked.
+
+Consider two assignments agreeing on the associated terminals. Choose by position one unmarked share per scalar and one unmarked row per array. Add the change of each hidden scalar to its chosen share and replace the terminal word. Every marked term keeps its inputs.
+
+In the chosen row $i_*$ of each array change the entries by
+\[
+                    F'_{i_*j}=F_{i_*j}+d'_j-d_j
+\]
+using the old and new demands. Both demand lists sum to zero. This preserves the row sum and gives the required column totals. No marked row changes. In every marked column $d_j=d'_j$, so no entry there changes either. Recompute the prefixes and the unique check completions. All observations are preserved. Reversing the assignments inverts the operations, proving equality of the observed laws.
+\end{proof}
+
+\textbf{Why the endpoints stay outside.}
+If the endpoints were put through the same encoding, one observation could expose the equality test itself. We add $C,D$ only at the end by ordinary edges to $T$. For fixed $W$, these vertices contribute exactly the factor $a(W)^2$ of page~\pageref{flags}. The rest of the graph will contribute a constant number of completions per lift. We will condition on each palette separately. All permutations of the three colors preserve the two word laws $\rho_b$, since each is uniform within each split.
+
+\newpage
+\section{Freeing the other linear directions}\label{wrap}
+The auxiliary calculations in $D_0$ have many linear dependencies. We use the selector and switch of~\cite[Sections 6--7]{uniform}, reproduced with the finite checks in \texttt{check\_pair.py}.
+
+\textbf{Selector.}
+Join a center to three leaves $p_0,p_1,p_2$. Attach the five vertices of a disjoint five-cycle by one edge each to the sequence of leaves $p_0,p_1,p_0,p_1,p_2$. The leaves avoid the center color and cannot all agree, since the cycle is odd. Exactly one cyclic pair $(p_i,p_{i+1})$ agrees. All nonconstant binary patterns extend. The selector has 84 colorings of rank nine. These statements follow by trying the $3^9$ words, testing the edges and eliminating over $\F$.
+
+\textbf{Switch.}
+The switch $J(x,y;u,v)$ has independent boundary $x,y,u,v$ and 124 private vertices. Its numbers of completions are
+\[
+\begin{array}{llr}
+ \text{Mode}&\text{Data}&\text{Completions}\\ \hline
+ x=y&u=v&0\\
+ x=y&u\ne v&A=25\,600\,000\,000\\
+ x\ne y&\text{any}&B=4\,299\,816\,960\,000.
+\end{array}
+\]
+When $x,y$ have colors $0,1$, differences of completions with identical boundary, pooled over data pairs, span the full private space.
+
+Here is a finite verification convention. Use each of the seven edge lists in \texttt{PIECES} in the checker in four orientations obtained by independently swapping selectors and data. Identify only the boundary. For each piece enumerate all proper colorings, sorting them by the four boundary colors. Multiply the 28 counts at each of the 81 boundaries. For $01$ selectors subtract the first private word of each nonempty block from the rest and pool the differences. The seven ranks are $9,1,4,3,3,5,6$ per orientation. Every other piece permits the same inactive boundary, so each difference extends with zero change elsewhere. This verifies the span assertion.
+
+\subsection{The graph before recovering edges from the sample}
+Use three copies of the vertex set of $D_0$, identifying only corresponding terminals. Call the resulting vertices data. Add the selector. Replace every edge $uv$ in copy $i$ by a fresh $J(p_i,p_{i+1};u,v)$, using cyclic indices. Add $C,D$, each adjacent exactly to $T$. Denote this graph by $H_0$. If $D_0$ has $v_0$ vertices and $e_0$ edges, then
+\[
+        N=11+k+3(v_0-k)+372e_0,\qquad |E(H_0)|=13+792e_0+2k .
+\]
+Exactly one copy is active, with equal selectors, so it must color $D_0$ properly. Given a selector coloring and an active coloring, the number of completions before choosing $C,D$ is
+\[
+                        3^{2(v_0-k)}(AB^2)^{e_0}.
+\]
+This proves the counting assumption of~\eqref{mix}. The endpoints use the actual terminal colors.
+
+\newpage
+\section{The easy colorings}\label{easy}
+Let $\mathcal E$ be the set of colorings of $H_0$ decoding to $b=0$ in the active copy. Every such coloring has $C=D$ and uses two colors on $T$. We first compare the uniform laws on $\mathcal E$ and $\Col(H_0)$.
+
+\begin{lemma}\label{agree}
+The uniform distributions on $\mathcal E$ and $\Col(H_0)$ coincide on every allowed set, including observations in the private switches, checks and inactive copies.
+\end{lemma}
+\begin{proof}
+By the constant counts on page~\pageref{wrap}, conditional on each attainable branch the selector is uniform over its 84 colorings and the active palette is uniform over six choices. Fix these two choices. Select a list index and endpoint values together, uniformly among their $M$ possibilities in this branch. Select a source vector uniformly among the choices in~\eqref{source}. Take a uniform lift in the active copy. Assign independent uniform colors to inactive nonterminal data. Complete the switches independently and uniformly at their boundaries. Each coloring has just one description, so this is exactly the conditional law.
+
+For each observation of a private switch vertex expose both data endpoints of its switch. Also expose directly observed data. This leaves at most $2t$ data positions. Shared terminals are read in the active copy. Inactive nonterminals are independent of it. An active switch exposes the ends of one $D_0$ edge, with at most one associated terminal. An inactive switch can expose at most one shared terminal since terminals are independent in $D_0$.
+
+Thus the associated terminals, together with the directly observed endpoints among $C,D$, form an allowed set. Their joint law is the same in both branches by Lemma~\ref{views}. This holds for the fixed palette, since the two word laws are invariant under all palette permutations and the endpoint choices are uniform on the unused colors. By Lemma~\ref{change} the exposed active data have a conditional law depending only on those terminal values. A lift is uniform even after the endpoint choices, which depend only on $W$.
+
+Given these data and the selector, each observed switch interior uses the same completion tables in both branches. Averaging proves equality across attainable branches and hence with their mixture. When $Z=0$ there is only one branch.
+\end{proof}
+
+\textbf{What is being conditioned on?}
+The easy law is the conditioning on a decoded flag. If $Z>0$, the second branch also contains colorings with equal endpoints. Conditioning the whole graph on $C=D$ would in general change even the frequencies of some neighbor pairs. The factor of four in~\eqref{copies} and the second branch's nonconstant words are both needed for the law just proved.
+
+\textbf{Adaptive readings.}
+The same equality holds for any adaptive procedure reading at most $t$ colors of a single row and never reading both endpoints on the same path. Fix its coins. Each feasible transcript prescribes values on one allowed set, so its probability agrees under the two laws.
+
+\newpage
+\subsection{A spanning list and the exact neighborhood}\label{rank}
+\begin{lemma}\label{ranklemma}
+The easy colorings span the hyperplane $f(C)=f(D)$ over $\F$. A basis of $N-1$ easy colorings can be produced deterministically in polynomial time. Each vertex outside $T\cup\{C,D\}$ can agree with $C$ in an easy coloring.
+\end{lemma}
+\begin{proof}
+\textbf{Terminals and endpoints.}
+Every word using two colors on $T$ occurs in branch zero by the common mixture. Fix $C=D=0$. On $T$ every nonconstant word in $\{1,2\}^k$ occurs. Changing one entry with two other entries fixed at distinct values gives its coordinate direction. This argument needs only $k\ge3$. Taking a row with $C=D=1$ gives the remaining direction on these $k+2$ positions. A given terminal can have any prescribed color different from a prescribed common endpoint color.
+
+For the unmixed case $k=4$ on page~\pageref{four}, take the four words with one 2 and three 1s. Their matrix is $I+\mathbf1\mathbf1^\top$ of determinant $5\ne0$ in $\F$. Relabeling the colors supplies the common endpoint direction and all the stated single-terminal choices.
+
+\textbf{All other coordinates.}
+Choose selectors making a specified switch inactive with selector colors $0,1$. Either data value can be prescribed freely, jointly with the other, since at most one is a terminal and the other data are inactive. Fix the active coloring and endpoints for this boundary. Differences on page~\pageref{wrap} now supply all private directions. Varying a single inactive nonterminal data vertex gives its direction after subtracting the private changes. Every data copy can be inactive.
+
+Use one fixed easy coloring of $D_0$ in all copies and keep the endpoints fixed while varying the selector. The differences span all nine selector coordinates since the selector list has rank nine and twice any row is again a row. Remove private changes as before. Lifting the terminal basis now gives the entire hyperplane. Each step uses polynomially many actual rows, taking a fixed number per switch and per data coordinate. Retain the original rows in each difference and extract a basis by elimination.
+
+\textbf{Agreement with the endpoints.}
+A selector vertex can match $C$ by choosing the easy terminal word. A nonterminal data vertex can simply be inactive. For a private vertex turn off its switch. The private span ensures there is a fixed boundary with at least two possible colors at that vertex. Choose one different from the possible terminal in the boundary. Set $C=D$ to this color and realize the prescribed terminal if present. All other data in the boundary are free. This gives the required agreement.
+\end{proof}
+
+Consequently adding all inequalities valid on the easy family cannot create a new edge incident to $C$ or $D$. This step keeps the parameter $k$ exact when the graph is reconstructed. It avoids any need to determine which additional inequalities between auxiliary vertices were implicit.
+
+\newpage
+\section{A table of distinct actual colorings}\label{table}
+We use the sampling argument of~\cite[Section 7]{closure}. Its purpose is to give a polynomial-size set with equal row weights and with prescribed rows present. We include the details since the endpoints and the choice of index must be counted exactly.
+
+\subsection{The independent choices}
+Partition $\mathcal E$ into classes by selector coloring, active palette and list index in branch zero. This is a fixed number of classes. They have the same size, since $X=0$, the endpoints are uniquely determined and all lifts and switches have the counts above.
+
+Within each class choose independent uniform trits for the free shares and rectangles, and for all inactive nonterminal data. Order the switch completions at each boundary lexicographically. Choose independent uniform indices using mixed-radix digits with
+\[
+                     A=2^{16}5^8,\qquad B=2^{20}3^8 5^4.
+\]
+There is one active copy and two inactive copies, so the numbers of digits of each prime are the same in all classes. Each class is in efficient bijection with
+\[
+                      \Omega=\prod_{p'\in\{2,3,5\}}\mathbb F_{p'}^{d_{p'}}.
+\]
+Indeed, read off the free shares, free cells, inactive data and the private completion index at each actual boundary. All completion lists here have constant size. They can also be factored into the 28 individual piece lists.
+
+Within a fixed class each vertex color depends on at most a constant number of specified digits. All hidden scalars, terminals and endpoints are fixed. Each array has bounded size and uses boundedly many shares. A switch reads only its index digits and two data values once the selector is fixed. These dependencies are computable. How often a digit is used elsewhere does not affect the bound for a single color.
+
+\subsection{Matching every prescribed observation}
+For a prime $p'$ collect the unions of digit positions needed for every set of at most $t$ output columns, over all classes. There are $M'=O_{k,t,\lambda}(N^t)$ sets, each of bounded size $s'$. We can use upper bounds $M',s'\ge1$ throughout.
+
+Take the smallest $a\ge0$ with $(p')^a>M'(p')^{s'-1}$. In order, give each digit position a column in $\mathbb F_{p'}^a$. For each requested set containing this position forbid the span of its already assigned columns. The union excludes at most $M'(p')^{s'-1}$ choices. Enumerate the at most $M'(p')^{s'}$ possible columns to choose one outside it.
+
+Every requested set has linearly independent columns by induction. Hence the row space $U_{p'}$ of this matrix projects onto each requested set. Uniform measure on any translate has independent uniform digits there by equality of the fiber sizes.
+
+\newpage
+The product $U=\prod_{p'} U_{p'}$ has size $O_{k,t,\lambda}(N^{3t})$. In every class each coset of $U$ therefore gives exactly the class frequencies on all sets of at most $t$ positions, even for nonlinear functions of the digits.
+
+\textbf{Retaining witnesses.}
+Invert the $N-1$ prescribed basis rows from Lemma~\ref{ranklemma} in their respective classes. Retain each coset they meet once. Take the maximum number retained in any one class and pad every class to that number of different cosets. Every class has the same number of available cosets. Complements from elimination give canonical representatives, so we need enumerate only polynomially many. Enumerate each coset by a basis of each factor to avoid repeating rows.
+
+Let $S$ be the resulting union of images. Distinct cosets within a class are disjoint, the maps are injective and different classes are disjoint. The same number of rows per class restores the original class weights. Thus $|S|=O_{k,t,\lambda}(N^{3t+1})$, $\rk_{\F}S=N-1$, and its empirical frequencies agree with the easy law through order $t$. Lemma~\ref{agree} gives the allowed frequencies of $\Col(H_0)$.
+
+\section{Recovering the graph and proving hardness}\label{finish}
+\begin{proof}[Proof of Theorem~\ref{main}(ii)]
+Put $H=H(S)$ as on page~\pageref{upper}. Every edge of $H_0$ occurs in $H$. Conversely an added edge has zero agreement probability in $S$. It cannot be $CD$, so its pair is allowed. The same zero therefore holds throughout $\Col(H_0)$ by the frequency promise just proved. Thus
+\[
+                           \Col(H)=\Col(H_0).
+\]
+By Lemma~\ref{ranklemma} and the preserved pair frequencies, $C,D$ have exactly the original $k$ neighbors. A triangle in $H$ would give an equation of weight three over $\F$, since the three colors sum to zero. This contradicts the rank and the unique equation up to scale, $C-D=0$. Every other pair can differ by rank. On a nonedge some row agrees by definition of $H$. Global permutations of colors preserve $\Col(H)$, so every legal ordered pair away from $CD$ occurs and is represented in $S$.
+
+Start from an arbitrary instance of 3-colorability~\cite{rao}. Take $\lambda$ so small that $(1-\lambda)\Err>\Err-\varepsilon$. Add a fixed number $a$ of isolated vertices to the source before applying the construction. If it is colorable, $Z\ge 3^a$. Choose $a$ so that~\eqref{mix} then exceeds $\Err-\varepsilon$. Otherwise $Z=0$ and $p=0$. All choices depend only on the fixed parameters, and the algorithm outputs $S$ without knowing $Z$. This proves the claimed reduction.
+
+If an estimate has worst-case error $c<\Err/2$, choose $\varepsilon$ with $2c<\Err-\varepsilon$. Comparing with $(\Err-\varepsilon)/2$ distinguishes the cases. A fixed rational threshold strictly between the two estimate ranges suffices.
+\end{proof}
+
+\newpage
+\section{Which tuples occur, and how often?}\label{support}
+There is a different boundary if we supply only the sets of possible tuples on allowed observations. A table can still witness all of them. The promise is now
+\begin{equation}\label{sup}
+                   S|_I=\Col(H)|_I\quad \text{for every allowed }I .
+\end{equation}
+The algorithm can use the full rows of $S$, including their frequencies, but only the sets of tuples are guaranteed correct.
+
+\begin{theorem}\label{supportthm}
+Fix $k\ge1$ and $t\ge2$. With the support promise, $p=0$ is decidable in polynomial time when $k\le t$. For $k>t$ and each fixed $0<\varepsilon<1/2$, it is NP-hard to distinguish $p=0$ from $p>1/2-\varepsilon$. The table, rank, triangle and neighborhood conclusions of Theorem~\ref{main}(ii) still hold under~\eqref{sup}.
+\end{theorem}
+\begin{proof}
+When $k\le t$, inspect the projection on $T$ for a constant word and use~\eqref{p}. For $k>t$, change the word laws in Section~\ref{flags}. In branch zero choose uniformly among all words using exactly two colors. In branch one choose uniformly among the three constant words. Use the same endpoint rule and multiplicities~\eqref{copies}. The new probability is
+\[
+                              p=\frac{Z}{2(1+Z)} .
+\]
+For any allowed observation from branch one, keep the seen constant neighbor colors and the one possible observed endpoint. Choose a common endpoint color different from the constant color, honoring the endpoint if observed. Change one unobserved neighbor to the third color. This gives a word of branch zero realizing the observation. There is an unobserved neighbor since $k>t$, and at least one other neighbor remains since $k\ge3$.
+
+The same argument applies to the associated terminals in Lemma~\ref{agree}. Given a branch-one observation, first fix its selector, palette and exposed inactive data. Match the associated terminals and observed endpoint as above. Lemma~\ref{change} supplies the exposed active data in a branch-zero lift. Retain the observed switch completions. Thus every allowed tuple occurs in the easy family. The reverse inclusion holds since the easy colorings are actual colorings.
+
+The rank argument works for every $k\ge3$ with all two-color words. Sample the easy law by Section~\ref{table}. Exact class frequencies there ensure the required supports. Recover $H(S)$ using the equality of pair supports in place of equal probabilities. Padding with isolates as before finishes the proof.
+\end{proof}
+
+\textbf{The odd neighborhood size.}
+For even $t$ and $k=t+1$, knowing all allowed supports leaves the decision hard, whereas knowing their exact frequencies gives the exact answer. For example, with three neighbors and $t=2$, all three neighbor pairs can each agree somewhere while the three neighbors never agree simultaneously. The expected number of unequal pairs determines whether a simultaneous agreement occurs.
+
+\newpage
+\section{The degree of a proof of equality}\label{proofsystem}
+Use polynomial calculus over $\F$ with variables $R_v$ for the vertex colors. The initial equations are $R_v^3-R_v=0$ and $(R_u-R_v)^2-1=0$ on edges of $H$. Grant also \emph{every} polynomial equation on an allowed set valid on the table $S$. These hold on all colorings by~\eqref{sup}. The rules are linear combination and multiplication by a variable. Degree is maximum total degree of a line before any reductions by the field equations.
+
+\begin{theorem}\label{pcdegree}
+If $p=0$ and $k\le t$, the equation $R_C-R_D=0$ has a derivation of degree at most $6k+1$. For every fixed $k>t\ge2$, there is an efficiently constructible infinite family with $p=0$ and minimum derivation degree $\Theta_{k,t}(N)$. These tables even satisfy the exact frequency promise~\eqref{freq}.
+\end{theorem}
+\begin{proof}
+For the upper bounds write $L=R_C-R_D$. For a graph $F$ let $Q_F$ be the product of $(R_u-R_v)^2$ over its edges. On the ternary cube $Q_F$ indicates proper coloring. The equation $1-Q_F=0$ follows by telescoping the edge axioms if the edges are available. Any polynomial vanishing on the whole cube follows from the field equations within its degree by reducing exponents to at most two and using uniqueness of interpolation.
+
+If $k\le t$, take $F$ to be just the $2k$ edges from $C,D$ to $T$. The indicator
+\[
+                      U=\sum_{a\in\F}\prod_{i\in T}(1-(R_i-a)^2)
+\]
+of a constant neighborhood is an allowed polynomial with $U=0$ on $S$ by~\eqref{p}. Thus $(1-U)Q_F=1$ is derivable. The product $L(1-U)Q_F$ vanishes everywhere. Subtracting the consequences gives $L=0$ in degree at most $6k+1$.
+
+For $k>t$ use the non-3-colorable graphs $G$ of Lauria and Nordstr\"om~\cite[Theorem 3.7]{ln}. With their parameter $j$, the graphs have $O(j)$ vertices, bounded degree and polynomial calculus refutation degree $\Omega(j)$ in the Boolean color indicator encoding over $\F$. Use the construction of Theorem~\ref{supportthm} without padding. Since $Z=0$, all colorings are easy. Thus the sampling procedure gives exact frequencies even though we used the support construction. Here $N=O_{k,t}(j)$ and $H_0$ has $O_{k,t}(N)$ edges. Since $LQ_{H_0}$ vanishes on the cube, the same telescoping gives the linear upper bound using only the edges of $H_0\subseteq H$.
+
+The lower bound below uses the Boolean source axioms $\xi_{v,i}^2=\xi_{v,i}$, $\sum_i\xi_{v,i}=1$, $\xi_{v,i}\xi_{v,i'}=0$ for different colors at a vertex and $\xi_{u,i}\xi_{v,i}=0$ on each edge. We use the indicator version of the source theorem, which applies in characteristic three.
+
+\textbf{Local substitution.}
+We adapt the substitution in~\cite{closure}. Pretend to choose a branch-one index with $W$ constant at color 2, the identity palette and $(C,D)=(1,0)$. Fix a selector coloring. Give each target vertex a table of colors on a designated set of at most two source vertices, called its scope. The source has no full coloring. The tables will be needed only on small induced subgraphs.
+
+\newpage
+Take $X_v$ to read the source color at $v$. Store each scalar in its first share with the other shares zero. Give the shares of $X_v$ singleton scope $\{v\}$. The other scalar shares, terminals, endpoints, palette and selector are constant. For every array and its calculations give all cells and calculated vertices the union of the source scopes of its input shares. This is at most two by~\eqref{pick}--\eqref{source}. Use a zero free rectangle and complete the array and tests on every proper local assignment. Each edge of $D_0$ belongs to one calculation or the palette, so the union of its endpoint scopes still has size at most two. Use the same tables in all copies. For every switch use the first legal completion at its data values and give its private vertices the union of the data scopes. The switches from a properly evaluated calculation always have a legal completion. Define all tables arbitrarily on improper inputs.
+
+\textbf{Why the local tables are genuine.}
+Consider an allowed set of at most $t$ target positions and a proper coloring of the induced graph on the union $V'$ of their scopes. We have $|V'|\le 2t$. Retain direct data observations and the data ends of observed switches. The three copies have identical tables, so we can identify corresponding retained positions inside $D_0$. There are at most $2t$ such positions and at most $t$ associated terminals. Any observed calculation or cell includes the full scope of its array. An observed share alone need not make all its incident edge arrays legal.
+
+Change one unassociated terminal as on page~\pageref{support}, keeping the possible observed endpoint. Choose the corresponding easy assignment. Extend the old partial source coloring arbitrarily to define old shares everywhere. Apply the share change of Lemma~\ref{change}. In every observed array the old demands sum to zero by local propriety, so the row change in that lemma preserves all marked positions. Fill every unobserved array directly from the easy assignment. Use the resulting proper coloring of $D_0$ in all copies, keep the selector and retain the prescribed completions of observed switches. This is a coloring of $H_0$, hence of $H$. Thus every granted equation, including every added edge equation, is valid after substitution on every proper assignment to its scope union.
+
+\textbf{Simulating a degree-$d$ derivation.}
+For a table $g$ on scope $U'$ substitute
+\[
+                    \sum_{\eta\in\F^{U'}}g(\eta)\prod_{v\in U'}\xi_{v,\eta(v)}
+\]
+in the source color indicators. A substituted initial line $P$ has degree at most $2d$. Multiply by $\prod_{v\in V'}(\sum_i\xi_{v,i})$. The difference from $P$ follows by telescoping the normalization axioms. Expand and use idempotence, conflicting-color products and edge products to remove repeated powers, contradictions and improper assignments. Each remaining monomial selects a proper assignment with coefficient the value of $P$ there, hence zero. This derives $P$ within degree $2d+2t$, including when there is no proper assignment.
+
+Linear combinations simulate directly. A nontrivial multiplication step has premise degree at most $d-1$. Multiply its substitution termwise by the table polynomial and add, within degree $2d$. The final line becomes $1=0$. Hence $2d+2t=\Omega(j)$, proving the lower bound.
+\end{proof}
+
+The proof separates two kinds of access at $k=t+1$ for even $t$. An algorithm can average pair products using the supplied frequencies. A derivation from valid local equations can use only identities that hold on each allowed observation. The argument does not bound the degree of systems augmented with a rule for averaging over all solutions.
+
+\newpage
+\section{Context and checks}\label{checks}
+\textbf{The three thresholds.}
+For clarity, fix $k\ge 1$ and $t\ge 2$. The decision is whether any proper coloring separates $C,D$. The proof question concerns graphs on which the pair is forced equal.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Information or rules & Easy range & Hard range\\
+\midrule
+Exact allowed frequencies & $k\le 2\lfloor t/2\rfloor+1$ & NP-hard above it\\
+Allowed tuple supports & $k\le t$ & NP-hard above it\\
+Polynomial calculus with local equations & $k\le t$ & Linear degree possible above it\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $t=2$, $k=3$ the probability is a linear function of three observed pair probabilities. On the family from Theorem~\ref{pcdegree} even all valid local polynomial equations leave a linear degree requirement. The calculus receives equations true on individual rows. The probability calculation uses frequencies across rows.
+
+\textbf{Relation to earlier work.}
+Robust 3-colorability~\cite{robust} asks about extending legal assignments. We supply a table witnessing every legal pair except possibly $CD$. Earlier Kernel R preprints~\cite{uniform,closure} hid equations involving many coordinates while supplying all local marginals. A two-coordinate equation would be visible immediately in those data. Here only observations containing both endpoints are excluded. The split moment problem controls the optimal additive error, and the graph construction preserves it through the auxiliary observations.
+
+\textbf{Finite checks.}
+The Python checker tests 275 parameter pairs through $k=22$, including rational interpolation certificates in the positive-error cases. It compares all 36 allowed nonempty views on page~\pageref{four} and tests the support boundary for $3\le k\le8$. It also takes every simple graph on five labeled vertices and adds two nonadjacent twins with the first $k$ vertices as neighbors for $1\le k\le5$. Of the 5,120 graphs, 3,805 are colorable. Direct enumeration gives 245,628 proper colorings and 2,217 graphs with forced equality among the colorable cases. The tests include the finite switch, logic and sampling checks. They do not build a complete large reduction or certify the asymptotic proofs.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{robust} S. Abramsky, G. Gottlob and P. G. Kolaitis. \href{https://ijcai.org/proceedings/2013/73}{Robust Constraint Satisfaction and Local Hidden Variables in Quantum Mechanics}. IJCAI 2013, Theorem 3.3.
+\bibitem{bmtw} A. Bogdanov, N. S. Mande, J. Thaler and C. Williamson. \href{https://arxiv.org/abs/1906.00326}{Approximate degree, secret sharing, and concentration phenomena}. arXiv:1906.00326.
+\bibitem{gent} J. Culberson and I. Gent. \href{https://doi.org/10.1016/S0304-3975(01)00164-5}{Frozen development in graph coloring}. Theoretical Computer Science 265 (2001), 227--264.
+\bibitem{uniform} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf}{Uniform marginals of proper 3-colorings}. Research preprint, commit \texttt{62d9e4c}.
+\bibitem{closure} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf}{The rank of the pairwise closure}. Research preprint, commit \texttt{d8fb8a8}.
+\bibitem{ln} M. Lauria and J. Nordstr\"om. \href{https://arxiv.org/abs/2306.00125}{Graph Colouring is Hard for Algorithms Based on Hilbert's Nullstellensatz and Gr\"obner Bases}. arXiv:2306.00125, Theorem 3.7.
+\bibitem{martin} J. A. Mart\'in H. \href{https://arxiv.org/abs/1104.0510}{Minimal non-extensible precolorings and implicit-relations}. arXiv:1104.0510.
+\bibitem{rao} A. Rao. \href{https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf}{Lecture 7: NP-Complete Problems}. CSE 431, University of Washington, 2021, Theorem 3.
+\end{thebibliography}}
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proof, checker and manuscript from the proposed question. Independent review is pending. P versus NP remains open.}
+\end{document}
