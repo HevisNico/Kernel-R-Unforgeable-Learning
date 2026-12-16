@@ -44,7 +44,27 @@
 
 [A threshold for additive encoders, 13 pages (PDF)](threshold.pdf) · [LaTeX source](threshold.tex) · [Finite checks](check_threshold.py) · [Recorded output](threshold-results.txt)
 
+[Systematic generators for adaptive reads, 15 pages (PDF)](systematic.pdf) · [LaTeX source](systematic.tex) · [Finite checks](check_systematic.py) · [Recorded output](systematic-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Systematic generators for adaptive reads
+
+Let $|A|=k-h$, $|B|=d+h$, $d=n-k$. For $f(A,B)=A+P(B)$ each candidate has a fibre distributed as a translate of $(P(B),B)$ for uniform $B$. The following bounds hold **separately for every candidate**, with unrestricted feedback. Put $D=\lceil\log n\rceil$.
+
+**Theorem AQ, [pp. 4–10](systematic.pdf#page=4), completed by AR.** For fixed error $\varepsilon$ and all sufficiently large $k\le n$, the loss
+
+$$
+h=\lceil\log\lceil\log(2(k+2))\rceil\rceil+c_\varepsilon=\log\log k+O_\varepsilon(1)
+$$
+
+takes **$O_\varepsilon(n)$ public bits**. Most words work simultaneously by initial segments across $k$. Evaluation and inversion given $B$ take deterministic polynomial time. At the midpoint this reduces the $O_\varepsilon(n\log^4 n)$ description of AM in this form. A cubic syndrome supplies quadratically many distinct values even on small faces. The proof controls prefix mass before choosing the continuation.
+
+**Theorem AR, [pp. 11–15](systematic.pdf#page=11).** This loss takes **no public bits** if $(k+D)\lceil\log(4n/(k+D))\rceil(1+\lceil\log D\rceil)\le c'_\varepsilon n$, including $k\le n^{1-\delta}$ for every fixed $\delta>0$. The seed itself supplies successive choices from shorter lists. A translated polynomial retains both its label and its shift. This extends the order of loss in G to systematic generators in a comparable range.
+
+**Lemma AO and Theorem AP, [pp. 2–3](systematic.pdf#page=2).** With no setup, $h=\lceil C D^2\rceil\le k$ gives error $o(1)$ even for parity queries on $A$ and bit queries on $B$. Successive rank corrections use neither restricted subspace nor its dimension. Two linear sketches of $B$ supply their seed.
+
+Theorem B already gives smaller uniform loss for general encoders and bit queries at the midpoint. The parity extension itself requires $2^{h+1}\ge k-h$ at error below $1/2$ when $d>0$. Choosing the parameters of AQ in uniform polynomial time at the midpoint remains open.
 
 ## A threshold for additive encoders
 
@@ -373,6 +393,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Li, Theorem 1.8](https://eccc.weizmann.ac.il/report/2015/125/revision/2/download/#page=5) for the short seed from an affine source in AP.
 - [Li and Zhong, Theorem 23 and Section 5](https://eccc.weizmann.ac.il/report/2023/058/download/#page=18) for dimension expanders and the linear split and sum construction. Theorem U includes the transpose argument for the upper half of the rate range.
 - [Gowers, Green, Manners and Tao, Theorem 1.2](https://arxiv.org/pdf/2311.05762#page=2) for the polynomial Freiman–Ruzsa theorem in characteristic two.
 - [Dvir, Kopparty, Saraf and Sudan, Theorem 18](https://arxiv.org/pdf/0901.2529#page=16) for the curve merger. See also [Li, Section 3](https://arxiv.org/abs/2611.32086) for combining a linear condenser with the merger.
@@ -389,7 +410,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-one scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-two scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -415,6 +436,7 @@ python3 -B check_swaps.py | diff -u swaps-results.txt -
 python3 -B check_layouts.py | diff -u layouts-results.txt -
 python3 -B check_pairs.py | diff -u pairs-results.txt -
 python3 -B check_threshold.py | diff -u threshold-results.txt -
+python3 -B check_systematic.py | diff -u systematic-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -438,10 +460,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error layouts.tex
   pdflatex -interaction=nonstopmode -halt-on-error pairs.tex
   pdflatex -interaction=nonstopmode -halt-on-error threshold.tex
+  pdflatex -interaction=nonstopmode -halt-on-error systematic.tex
 done
 ~~~
 
-All twenty-one notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-two notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -480,6 +503,8 @@ The [layout checks](check_layouts.py) reproduce the [recorded output](layouts-re
 The [pair checks](check_pairs.py) reproduce the [recorded output](pairs-results.txt). They compare 36,864 interleaved paths and 36 exact variation bounds, enumerate maximal branching for $N=12,16$, check 3,145,728 matching paths across all 65,535 nonempty four-bit fibres and test 756 conditional laws for nonlinear branch selection. They also check 672 partitions by polynomial coefficients, 8,960 conditional lists and 64 parity systems on 29,056 real sums and 1,624 ideal assignments.
 
 The [threshold checks](check_threshold.py) reproduce the [recorded output](threshold-results.txt). They test 65,536 final choices, compute exact adaptive optima on 96 fibres, and compare 4,096 maximum continuation deficits under 57,344 changes of one shift. They also cover 8,192 truncations, 41,088 coset laws and 16,248 joint parities.
+
+The [systematic checks](check_systematic.py) reproduce the [recorded output](systematic-results.txt). They cover 131,328 rank updates, 197,376 scale states, 2,384 seed cells, 42,933 distinct cubic pairs, 10,080 leaf lower bounds, 128 adaptive prefix optima, 256 identifier forests and 65,536 list selections. The prefix rank test discards 784 cases that passed the leaf test alone. The shifted sampling checks also cover 1,024 polynomial profiles, 25,200 reciprocal tests, 16,384 nested selections and 249,600 relative continuations representing 3,993,600 labelled tests.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
