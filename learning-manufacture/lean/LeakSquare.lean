@@ -1094,4 +1094,176 @@ theorem eq_top_params [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
 
 end Signs
 
+/-! ### Signed measures on the read bits -/
+
+section Density
+
+variable {X U ι : Type*}
+
+lemma univ_units_int : (Finset.univ : Finset ℤˣ) = {1, -1} := by
+  ext s
+  simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+  exact Int.units_eq_one_or s
+
+lemma sum_units_int (f : ℤˣ → ℝ) : ∑ s, f s = f 1 + f (-1) := by
+  rw [univ_units_int, Finset.sum_pair (by decide)]
+
+@[simp] lemma sgn_one : sgn 1 = 1 := by simp [sgn]
+
+@[simp] lemma sgn_neg_one : sgn (-1) = -1 := by simp [sgn]
+
+/-- `β_j = E Z_j`. -/
+def beta [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (j : ι) : ℝ :=
+  𝔼 w : X × U, sgn (signReads M T w j)
+
+/-- `a_j = √(1 - β_j²)`. -/
+def alpha [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (j : ι) : ℝ :=
+  Real.sqrt (1 - beta M T j ^ 2)
+
+/-- `ψ_j(z_j) = (z_j - β_j)/a_j`. -/
+def psi [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (j : ι) (s : ℤˣ) : ℝ :=
+  (sgn s - beta M T j) / alpha M T j
+
+/-- `ψ_S(z) = ∏_{j ∈ S} ψ_j(z_j)`. -/
+def psiS [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (S : Finset ι) (z : ι → ℤˣ) : ℝ :=
+  ∏ j ∈ S, psi M T j (z j)
+
+/-- `C_g(S) = E_{x,u} g(x) ψ_S(Z)`. -/
+def coef [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] (M : ι → U →+ X)
+    (T : ι → X → ℤˣ) (g : X → ℝ) (S : Finset ι) : ℝ :=
+  𝔼 w : X × U, g w.1 * psiS M T S (signReads M T w)
+
+/-- `V(z) = ∑_S C_g(S) ψ_S(z)`. -/
+def V [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (g : X → ℝ) (z : ι → ℤˣ) : ℝ :=
+  ∑ S, coef M T g S * psiS M T S z
+
+lemma ite_sign (a s : ℤˣ) : (if a = s then (1 : ℝ) else 0) = (1 + sgn a * sgn s) / 2 := by
+  have h : (1 : ℤˣ) ≠ -1 := by decide
+  rcases Int.units_eq_one_or a with rfl | rfl <;> rcases Int.units_eq_one_or s with rfl | rfl <;>
+    simp [h, h.symm]
+
+lemma readLaw_eq_beta [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (j : ι) (s : ℤˣ) :
+    readLaw M T j s = (1 + sgn s * beta M T j) / 2 := by
+  have : Nonempty (X × U) := ⟨0⟩
+  unfold readLaw beta
+  simp only [ite_sign]
+  rw [← Finset.expect_div, Finset.expect_add_distrib, Fintype.expect_const, ← Finset.expect_mul]
+  ring
+
+lemma readLaw_nonneg [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (j : ι) (s : ℤˣ) : 0 ≤ readLaw M T j s :=
+  Finset.expect_nonneg (fun _ _ => by split_ifs <;> norm_num)
+
+lemma rho_nonneg [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (z : ι → ℤˣ) : 0 ≤ rho M T z :=
+  Finset.prod_nonneg (fun j _ => readLaw_nonneg M T j (z j))
+
+lemma alpha_sq [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) {j : ι} (hβ : |beta M T j| < 1) :
+    alpha M T j ^ 2 = 1 - beta M T j ^ 2 := by
+  have := abs_lt.mp hβ
+  exact Real.sq_sqrt (by nlinarith)
+
+/-- The reproducing kernel of one coordinate. -/
+lemma readLaw_kernel [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) {j : ι} (hβ : |beta M T j| < 1) (s s' : ℤˣ) :
+    readLaw M T j s * (1 + psi M T j s' * psi M T j s) = if s = s' then 1 else 0 := by
+  have ha2 := alpha_sq M T hβ
+  have hb := abs_lt.mp hβ
+  rw [readLaw_eq_beta]
+  unfold psi
+  set β := beta M T j
+  set a := alpha M T j
+  have h1 : 1 - β ≠ 0 := by linarith
+  have h2 : 1 + β ≠ 0 := by linarith
+  have hprod : ∀ x y : ℝ, x / a * (y / a) = x * y / (1 - β ^ 2) := by
+    intro x y; rw [div_mul_div_comm, ← sq, ha2]
+  have hne : (1 : ℤˣ) ≠ -1 := by decide
+  have hq : (1 : ℝ) - β ^ 2 = (1 - β) * (1 + β) := by ring
+  rcases Int.units_eq_one_or s with rfl | rfl <;> rcases Int.units_eq_one_or s' with rfl | rfl <;>
+    simp only [hprod, sgn_one, sgn_neg_one, hne, hne.symm, ite_true, ite_false, hq] <;>
+    field_simp <;> ring
+
+/-- The reproducing kernel of the product law: `ρ(z) ∑_S ψ_S(z') ψ_S(z) = 1[z = z']`. -/
+lemma rho_kernel [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (hβ : ∀ j, |beta M T j| < 1)
+    (z z' : ι → ℤˣ) :
+    rho M T z * ∑ S, psiS M T S z' * psiS M T S z = if z = z' then 1 else 0 := by
+  have hsum : ∑ S, psiS M T S z' * psiS M T S z =
+      ∏ j, (1 + psi M T j (z' j) * psi M T j (z j)) := by
+    rw [Finset.prod_one_add, Finset.powerset_univ]
+    refine Finset.sum_congr rfl (fun S _ => ?_)
+    rw [psiS, psiS, ← Finset.prod_mul_distrib]
+  rw [hsum, rho, ← Finset.prod_mul_distrib]
+  simp only [readLaw_kernel M T (hβ _)]
+  rw [Fintype.prod_boole]
+  by_cases h : z = z'
+  · simp [h]
+  · have h' : ¬ ∀ j, z j = z' j := fun h'' => h (funext h'')
+    simp [h, h']
+
+/-- **(eq:density)**: for every real `F` on the sign cube, `E g(x) F(Z) = E_ρ V F`. This holds
+for the true joint law of the reads, whatever it is, provided no read is constant. -/
+theorem density [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (hβ : ∀ j, |beta M T j| < 1)
+    (g : X → ℝ) (F : (ι → ℤˣ) → ℝ) :
+    𝔼 w : X × U, g w.1 * F (signReads M T w) = ∑ z, rho M T z * V M T g z * F z := by
+  have hpt : ∀ w : X × U, g w.1 * F (signReads M T w) =
+      ∑ z, ∑ S, rho M T z * (g w.1 * psiS M T S (signReads M T w)) * psiS M T S z * F z := by
+    intro w
+    have e : ∀ z, ∑ S, rho M T z * (g w.1 * psiS M T S (signReads M T w)) * psiS M T S z * F z =
+        g w.1 * F z * (rho M T z * ∑ S, psiS M T S (signReads M T w) * psiS M T S z) := by
+      intro z
+      rw [Finset.mul_sum, Finset.mul_sum]
+      exact Finset.sum_congr rfl (fun S _ => by ring)
+    simp only [e, rho_kernel M T hβ]
+    simp
+  simp only [hpt]
+  rw [Finset.expect_sum_comm]
+  refine Finset.sum_congr rfl (fun z _ => ?_)
+  rw [Finset.expect_sum_comm, V, Finset.mul_sum, Finset.sum_mul]
+  refine Finset.sum_congr rfl (fun S _ => ?_)
+  rw [coef, Finset.expect_mul, Finset.mul_expect, Finset.expect_mul]
+  exact Finset.expect_congr rfl (fun w _ => by ring)
+
+/-- `sup_f |E g(x) f(Z)| = ‖V‖_{1,ρ}` over all sign functions `f` on the sign cube. -/
+theorem sup_corr [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U] [Fintype ι]
+    [DecidableEq ι] (M : ι → U →+ X) (T : ι → X → ℤˣ) (hβ : ∀ j, |beta M T j| < 1)
+    (g : X → ℝ) :
+    ⨆ f : (ι → ℤˣ) → ℤˣ, |𝔼 w : X × U, g w.1 * sgn (f (signReads M T w))| =
+      ∑ z, rho M T z * |V M T g z| := by
+  have hle : ∀ f : (ι → ℤˣ) → ℤˣ,
+      |𝔼 w : X × U, g w.1 * sgn (f (signReads M T w))| ≤ ∑ z, rho M T z * |V M T g z| := by
+    intro f
+    rw [density M T hβ g (fun z => sgn (f z))]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans (le_of_eq ?_)
+    refine Finset.sum_congr rfl (fun z _ => ?_)
+    rw [abs_mul, abs_mul, abs_sgn, abs_of_nonneg (rho_nonneg M T z), mul_one]
+  set f0 : (ι → ℤˣ) → ℤˣ := fun z => if 0 ≤ V M T g z then 1 else -1 with hf0
+  have heq : |𝔼 w : X × U, g w.1 * sgn (f0 (signReads M T w))| =
+      ∑ z, rho M T z * |V M T g z| := by
+    rw [density M T hβ g (fun z => sgn (f0 z))]
+    have e : ∀ z, rho M T z * V M T g z * sgn (f0 z) = rho M T z * |V M T g z| := by
+      intro z
+      by_cases h : 0 ≤ V M T g z
+      · simp [hf0, h, abs_of_nonneg h]
+      · simp [hf0, h, abs_of_neg (not_le.mp h)]
+    simp only [e]
+    exact abs_of_nonneg (Finset.sum_nonneg (fun z _ => mul_nonneg (rho_nonneg M T z)
+      (abs_nonneg _)))
+  have : Nonempty ((ι → ℤˣ) → ℤˣ) := ⟨fun _ => 1⟩
+  apply le_antisymm
+  · exact ciSup_le hle
+  · rw [← heq]
+    exact le_ciSup (Set.finite_range (fun f : (ι → ℤˣ) → ℤˣ =>
+      |𝔼 w : X × U, g w.1 * sgn (f (signReads M T w))|)).bddAbove f0
+
+end Density
+
 end Leak.Square
