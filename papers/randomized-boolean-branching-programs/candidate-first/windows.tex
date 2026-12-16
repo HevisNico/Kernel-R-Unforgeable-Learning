@@ -1,0 +1,607 @@
+\input{../layout}
+\hypersetup{pdftitle={How close can a writer get to three reads per output bit?},
+ pdfsubject={Uniform probe schedules, sparse affine maps and the cost of small memory}}
+\renewcommand{\running}{How close can a writer get to three reads per output bit?}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/ec5acbbec84ae26b07bc304634f424b4fb34b42a/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.26}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorems BV and BW}{results}
+\newcommand{\adv}{\operatorname{adv}_k}
+\mast{Pseudorandomness and complexity}{How close can a writer get\\to three reads per output bit?}
+\noindent\textbf{Abstract.} A writer first reads slightly more than the
+observer's budget. Those answers select the entire remaining schedule.
+A sliding window reuses most of the data. A small fraction of extra reads
+connect distant windows. This attains the order of the excess probe cost
+in \href{\base/rereads.pdf\#page=4}{BR} as a function of the state exponent.
+The schedule is uniform. The affine coefficients still use public bits.
+\ruleend
+
+\sub{The experiment}
+For uniform $X\in\bits^n$ the observer sees $f(X)$ or an independent
+uniform $m$-bit word. It may read $d=n-k$ coordinates of $X$ adaptively
+with unlimited computation. It knows all parameters. Write $\adv(f)$
+for the largest absolute acceptance gap. Logs are binary. Fix
+$0<\theta<1/2$ and $\theta n\le k\le(1-\theta)n$. Put
+$g=\lceil\log\log k\rceil$.
+
+The writer is deterministic, never sees the candidate, and emits
+the output bits in order on a write-only tape. Its $S$ states include
+the control location and all readable memory. Count every probe of
+the input, including repeats, in $T(x)$.
+
+\boxnote{\textbf{At $n=2k$.} Fix $0<\eps<1/2$. For sufficiently
+large fixed $A$, among writers with $S\le n^A$, $\adv(f)\le\eps$
+and $k-m=g+O(1)$, the optimal worst-case cost with public parameters
+is
+\[
+                        3k+\Theta(k/A).
+\]
+Take a fixed interval, for instance $\theta=1/4$. Here $k$ tends to infinity for each fixed $A$. The upper bound
+uses $O_{\eps,A}(n)$ public bits. The lower bound allows arbitrary
+fixed tables in the transitions.}
+
+\sub{Scope}
+BV constructs balanced maps and works separately for each candidate.
+BW extends the lower bound to the same range of $k$.
+Finding a suitable public word in uniform deterministic polynomial
+time remains open.
+
+\topic{A uniform schedule and a public word}
+\sub{Theorem BV}
+Fix $0<\eps<1$ and a reciprocal power of two $0<\rho<\theta/4$.
+For all sufficiently large $n$ there are balanced maps with
+\[
+ k-m=g+C_{\theta,\eps},\qquad \adv(f)\le\eps,\qquad
+ T(x)\le n+d+3\rho n+1,\qquad \log S=O_\theta((\log n)/\rho).
+\]
+The bound on advantage holds even conditional on any one
+candidate in the two experiments. The additive loss constant
+is independent of $\rho$. A uniform polynomial-time algorithm
+given $n,k$ and a public word of $O_{\theta,\eps,\rho}(n)$ bits
+constructs the writer. A $1-2^{-\Omega(n)}$ fraction of words work,
+even simultaneously throughout this interval of $k$.
+
+\sub{What can be computed without the public word}
+Read the first $d+\lceil\rho n\rceil$ positions once. They give a
+group $i$ and a schedule index $z$. The rest of the addresses depend
+only on $z$. Every input position occurs once in this second part
+and at most $2\rho n$ positions occur one more time. Thus each
+position is read at most three times in the whole computation.
+
+The schedule, including the first index computation, can be built
+deterministically in polynomial time without any public bits.
+Only how to combine the probed bits in the second part uses the
+public word. Given $i,z$, that combination is affine. Completing
+rows to a basis will also give polynomial-time inversion with the
+remaining coordinates supplied.
+
+\sub{Why overlap is useful}
+An output interval needs enough free input bits even if the
+observer fixes about $d$ positions. Short intervals borrow data
+from their neighbours at no extra probe cost. For long intervals a
+small fraction of distant probes suffices. We prove one inequality
+for all unions of intervals. It controls collisions on arbitrary
+subsets of a face, including those cut out by adaptive suffixes.
+
+The group argument comes from \href{\base/batches.pdf\#page=8}{BL}.
+Here the support of a row is much smaller. An extra index $z$ from
+the input chooses these supports. The same data for the coefficients
+will be reused across all its polynomially many values.
+
+\sub{Which randomness is left?}
+\begin{tabularx}{\linewidth}{@{}P{.28\linewidth}Y@{}}
+\toprule
+Source & Use in the construction \\
+\midrule
+First scan & The product of two field elements selects $(i,z)$.\\
+Index $z$ & Two deterministic walks give the bucket permutations
+and the additional addresses.\\
+Public word & One more walk supplies the linear maps and offsets
+for all groups $i$. It reuses the same coefficients across $z$
+within each group.\\
+\bottomrule
+\end{tabularx}
+
+\topic{Selecting the addresses from the input}
+Choose a dyadic $\eta<\eps/16$. Let $M=2^b$ be the least power
+of two at least $64n/\eta$. The index $i$ has $b$ bits, while
+$z$ has $s=O_\theta((\log n)/\rho)$ bits specified on page 5.
+Put $a=b+s$ and $p=4a$.
+
+\sub{A short linear map}
+Let $h=\lceil\rho n\rceil$. Construct a full row rank binary
+$p$ by $(d+h)$ matrix $G$ losing at most $c$ ranks on every
+$h$ columns, for a constant $c=c_\rho$. For independent uniform
+columns, the probability that a fixed $c$-space of row combinations
+vanishes on at least $h$ columns is at most
+\[
+           \binom{d+h}h 2^{-ch}\le(\mathrm e2^{-c}/\rho)^h.
+\]
+Choose $c$ so the base is below $1/2$. There are at most $2^{pc}$
+ordered independent tuples to test. Their expected failure count
+is less than one. Fix the columns one at a time without increasing
+the conditional expectation. For each trial column and tuple
+this only needs a binomial tail on the remaining columns.
+The number of trials, tuples and the bit lengths in this computation
+are polynomial for fixed parameters. If necessary extend the
+resulting row space to dimension $p$, preserving the rank bound.
+
+\sub{A nearly uniform pair of indices}
+Extend $G$ by zeros. Interpret $Gx$ as two elements $u,v$ in the
+binary field of degree $2a$. Use the first $a$ bits of $uv$ for
+$(i,z)$. On any coordinate face with at least $k$ free bits, at
+least $h$ bits in the first part are free. Thus $Gx$ is uniform
+on an affine space of codimension at most $c$.
+
+Each nonzero binary functional of $uv$, even with a linear form in
+$u,v$ added, has absolute sign average at most $2^{-2a}$ on the
+whole space. Indeed summing first over $v$ gives zero except at
+one $u$, by nondegeneracy of field multiplication. Expand the
+affine constraints in characters and divide by their probability.
+Each bias on the face is at most $2^{c-2a}$. Fourier inversion gives
+for every $i,z$, uniformly on these faces,
+\[
+                 \Pr[i,z]=2^{-a}(1+o(1)).                         \tag{1}
+\]
+The computation takes one scan with $O(p)$ bits. A fixed sequence
+of linear register updates suffices for $G$ and the indices can be
+tabulated on the $2^p$ states.
+
+\boxnote{Equation (1) is a statement on an entire coordinate face.
+After restriction to its accepting leaves the indices may have a
+different distribution. We use (1) only for upper bounds on how
+many inputs can be lost when we discard schedules or groups.}
+
+\topic{A short walk for the rows}
+We use the lazy eight-neighbour walk of
+\href{\base/walk.pdf\#page=3}{D, page 3} on a square of power-of-two
+side. On pairs modulo the side the moves are $(x+2y+j,y)$,
+$(x,y+2x+j)$ for $j=0,1$ and their inverses. Hold with probability
+one half. Each step takes four bits. By the
+\href{https://www.boazbarak.org/expandercourse/allnotes.pdf\#page=43}{Margulis graph bound, Construction 7.1 and Theorem 7.2},
+the lazy norm off constants is at most
+$(1+5\sqrt{2}/8)/2<31/32$. Use $128$ steps per transition to have norm at most
+$1/8$ off constants. Start uniformly.
+
+\sub{An estimate for different functions of successive states}
+At recorded state $j$ evaluate a real function $Z_j$ of mean zero
+under the uniform law, with $|Z_j|\le H$ and second moment $v_j$.
+For $V\ge\sum_j v_j$ and $x>0$,
+\[
+       \Pr\big[|\textstyle\sum_j Z_j|\ge x\big]\le 2\exp\left(-c_0\min\{x^2/V,x/H\}\right)                    \tag{2}
+\]
+for an absolute $c_0>0$. Zero variables may be omitted from
+the sum without changing the observation times.
+
+\sub{Proof}
+Take $|t|H\le1/2$. Starting with the constant one, multiply by
+$\exp(t Z_j)$ and apply the transition after each multiplication.
+The final mean is the moment generating function by symmetry.
+Write $a_0,u_0$ for the absolute mean and the norm of the
+orthogonal part just before a step, in uniform $L^2$. With
+$q=|t|\sqrt{v_j}\le1/2$, the next values satisfy
+\[
+ a_1\le(1+2q^2)a_0+2qu_0,\qquad
+ u_1\le(2qa_0+2u_0)/8 .
+\]
+Indeed the multiplier has mean at most $1+2q^2$ by Taylor's
+formula, distance at most $2q$ from one in $L^2$ and maximum
+at most two. Apply Cauchy--Schwarz and the norm bound.
+
+For $|t|H\le1/8$, squaring gives
+$a_1^2+u_1^2\le(1+64q^2)(a_0^2+u_0^2)$, using
+$6qa_0u_0\le36q^2a_0^2+u_0^2/4$.
+The moment generating function is at most $\exp(32t^2 V)$.
+Apply Markov's inequality at
+$|t|=\min(1/(8H),x/(64V))$ with both signs. This proves (2).
+
+\topic{The sliding window}
+Put $D=\lceil\log n\rceil$ and take $N$ to be the largest power
+of four at most $\rho n/(K_0 D)$ for a large constant $K_0$
+depending on $\theta$. Write $w=n/N$ and $R=\lceil 2^{22}/\theta\rceil$.
+Thus $K_0D/\rho\le w<4K_0D/\rho$. Split the $m$ output positions
+in order into $N$ blocks with lengths $l_j$ differing by at most
+one. View block indices in cyclic order. Identify the $N$ indices
+also with the vertices of the square on page 4, using any fixed
+bijection.
+
+\sub{One primary assignment and an optional second one}
+Place the $n$ inputs in $\lceil w\rceil$ rows of $N$ positions,
+padding the last row with dummy positions. The index $z$ supplies
+two independent walks in the analysis where $z$ is uniform.
+Record one vertex of each walk per row.
+\begin{itemize}
+\item The first walk is on a square of side $N$. Read its pair
+as field elements $(a',b')$ in $\F_N$. Send column $x$ to primary
+bucket $\bar a' x+b'$, with a zero multiplier replaced by one.
+\item On a second square of side $8/\rho$, use the first coordinate.
+Its first eight values mark the row, one for each of the eight
+moves on the $N$ buckets. For a marked row send each input also
+to the neighbour of its primary bucket by that move.
+\end{itemize}
+The two initial vertices and the transitions take
+$s=2\log N+2\log(8/\rho)+1024(\lceil w\rceil-1)$ bits.
+If more than $2\rho n$ real positions are marked, remove all
+secondary assignments. Omit dummies throughout.
+
+\sub{Output supports}
+Block $j$ uses the primary buckets $j-R,\ldots,j$ and the
+secondary assignments to $j$. Repeated occurrences are permitted.
+Each primary bucket and each secondary list has at most
+$\lceil w\rceil$ entries because the moves are permutations.
+Read the last $R$ primary buckets first and keep them to the end.
+Process the other primary buckets in order with a sliding window,
+reading each secondary list when its output block is due.
+This supplies every support with $O_\theta(w)$ bits of storage
+and at most $n+2\rho n$ probes after the first scan.
+
+\boxnote{A secondary read can revisit a bit already in the
+window. We count the probe anyway. The proof uses distinct
+positions in the union of supports and accounts for any overlap
+on page 7.}
+
+\topic{What a fixed set of free positions sees}
+Fix any set $F$ of at least $k$ free positions. This set is
+fixed before choosing a uniform $z$. Let $P(I)$ count free
+positions in primary buckets indexed by $I$, and put
+$\kappa=\theta/2^{15}$. With probability $1-o(1)$ all the
+following properties hold. The error bound is uniform in $F$.
+The exceptional schedules can depend on $F$.
+
+\sub{Counts on intervals}
+For every cyclic interval $I$ of length $t>0$,
+\[
+       \big|P(I)-|F|t/N\big|\le\kappa w(1+\rho t).                \tag{3}
+\]
+First take $t\le1/\rho$. In one row of $f$ free positions the
+count has mean $ft/N$ and variance at most $2t$. With a uniform
+nonzero multiplier the permutation sends each ordered distinct
+pair to a uniform distinct pair, giving variance at most $t$ by
+negative covariance. The zero case has the same mean by translation
+and contributes at most $t^2/N$.
+
+Use (2) with $H=t$, $V=4wt$, $x=\kappa w$. The failure is
+at most $2\exp(-\Omega_\theta(\rho w))$. A union over at most $N^2$
+intervals costs $o(1)$ for large enough $K_0$. Split a longer
+interval into $\lceil\rho t\rceil$ pieces of length at most
+$1/\rho$ to obtain (3).
+
+\sub{Counts on directed edges}
+Every primary bucket sends at least $\theta\rho w/16$ free
+positions along each of its eight labelled moves. Indeed the count
+for one edge has mean $\rho |F|/(8N)$ before the cutoff.
+The product of the two independent transitions has the same norm
+bound off constants, by tensoring eigenbases. Apply (2) with
+$H=1$, $V$ the mean and $x$ half the mean. Sum the resulting
+$2\exp(-\Omega_\theta(\rho w))$ bounds over $8N$ edges.
+For the cutoff, apply (2) to the row mark times the fraction
+of real positions in that row. The total has mean $\rho w$,
+$V\le\rho w$ and $H=1$, so discarding the marks costs $o(1)$.
+
+For any proper nonempty set $J$ of buckets, at least
+$\min(|J|,N-|J|)/8$ directed moves go from outside to inside.
+In fact the lazy one-step gap $1/32$ gives flow at least
+$|J|(N-|J|)/(32N^2)$ by testing its centered indicator.
+Each crossing move has flow $1/(16N)$.
+
+\topic{Expansion for every union of blocks}
+For $J$ a set of output blocks let $l(J)=\sum_{j\in J}l_j$
+and let $U(J)$ be the set of input coordinates used by them,
+without multiplicities. Call $z$ good for $F$ when page 6 holds.
+For every such $z$ and every nonempty $J$ for which $U(J)\ne[n]$,
+we claim
+\[
+  |U(J)\cap F|\ \ge\ l(J)+p+8D\min(|J|,N-|J|).                   \tag{4}
+\]
+Only sets of blocks covering all $n$ positions are exempt.
+Thus (4) also holds with $F$ replaced by $[n]$ for this same
+$z$, since the left side only increases.
+
+\sub{The boundary of a union}
+Write $t=\min(|J|,N-|J|)$ and let $q$ count the runs in $J$ on
+the cycle. Both $J$ and its complement have $q$ runs. By (3)
+applied on the smaller side,
+\[
+              P(J)\ge |F||J|/N-\kappa w(q+\rho t).
+\]
+Also $l(J)\le m|J|/N+t$ by rounding on that same side.
+
+Enlarge $J$ backwards by $R$ buckets. This adds $a_0$ buckets
+in at most $q$ intervals. Each gap contributes at least one.
+Some gap has length greater than $R$, since otherwise the primary
+buckets already contain all $n$ positions. Thus $a_0\ge\max(q,R)$.
+By (3) the new buckets add at least
+$\theta w a_0-\kappa w(q+\rho a_0)\ge\theta w a_0/2$
+free positions.
+
+\sub{The distant reads}
+The incoming edges from outside $J$ add at least
+$\theta\rho wt/128$ free positions beyond $P(J)$.
+These are distinct since a position receives at most one mark.
+They can overlap the enlargement. Use half the sum of the two gains
+as a lower bound for their union. It follows that
+\[
+       |U(J)\cap F|-l(J)
+       \ge \theta w a_0/8+\theta\rho wt/512.
+\]
+Here $|F|\ge m$, $q\le a_0$ and $t$ is absorbed for large $K_0$.
+The first term covers $p\le 5000w$ for large $n$ by the choice
+of $R$ and $s$ on page 5. The second covers $8Dt$. This proves (4).
+
+\boxnote{The window pays once per run. Distant reads pay for
+the length of the smaller side. Together they need only
+$w=O_\theta(D/\rho)$, even for sets with many components.}
+
+\topic{Applying the same random bits to many schedules}
+\sub{One word for one group}
+For now fix $i$ and use a uniform binary word. For each block $j$
+multiply its list of input bits by a binary Toeplitz matrix with
+$l_j$ rows, using independent uniform diagonals. Pad the input
+list with zeros to length $(R+2)\lceil w\rceil$.
+The blocks use disjoint randomness. Denote the concatenated
+linear output by $B_z x$. Add $c_z=c+Lz$ where $c$ is uniform
+on $m$ bits and $L$ is a fresh $m$ by $s$ Toeplitz matrix.
+This takes $O_\theta(n)$ bits in all. Reuse exactly the same word
+for \emph{every} $z$ in this group.
+
+On a fixed nonzero input a uniform Toeplitz matrix gives a uniform
+vector. Use the first nonzero input coordinate as the pivot in
+each successive row to get a triangular system on distinct
+diagonals. Consequently offsets for two different $z$ are
+pairwise independent and uniform, even given every $B_z$.
+
+\sub{A weighted collision estimate}
+Let $E_F$ be the vectors supported on $F$. For good $z$ and
+$0\ne v\in E_F$, let $b(v)$ be the total length of blocks that
+miss its support. Then $\Pr[B_z v=0]=2^{-m+b(v)}$. For a
+linear subspace $V\le E_F$ of codimension at most $p$ there,
+\[
+ \frac1{|V|}\sum_{0\ne v\in V}(2^{b(v)}-1)
+ \ \le\ \sum_{J}2^{l(J)+p-|U(J)\cap F|}\le n^{-6}.               \tag{5}
+\]
+Indeed expand the product over missed blocks using
+$2^{l_j}=1+(2^{l_j}-1)$. The sum runs over nonempty $J$ not
+covering $F$, since the zero difference is excluded.
+A uniform vector in $V$ vanishes on the specified positions
+with probability at most $2^{p-|U(J)\cap F|}$. By (4) the last
+sum is bounded by $2\sum_{t\ge1}N^t2^{-8Dt}$.
+
+\sub{Guaranteeing balance}
+Apply (5) with $V=\ker G$ and the whole coordinate set.
+The same $z$ satisfies (4) for this larger set by page 7. The expected kernel size
+of $B_z$ on $V$ is at most $1+2^{-m}|V|(1+n^{-6})$.
+A rank drop gives at least twice the minimum $2^{-m}|V|$. Its probability
+is at most $n^{-6}+2^{m+p-n}=o(1)$.
+
+\topic{Testing a candidate and a continuation}
+If $B_z$ loses rank on $\ker G$, replace its rows by $m$
+coordinate projections independent modulo $G$, chosen greedily
+in the order of primary probes. This never requires another probe.
+Keep the offset. This test takes polynomial time at construction,
+separately for each $i,z$. Since $n-p\ge m$, the repair always
+exists. Given $Gx$, a uniform input on the corresponding affine
+space now gives a uniform output. This gives exact balance.
+Complete $G$ and the selected rows to an invertible matrix for
+each $i,z$. Given $Gx$ and the extra coordinates one can compute
+the indices, subtract the offset and invert. Thus one may extend
+the encoder to a permutation.
+
+\sub{A fixed test}
+Pad the observer to $d$ distinct reads. Put
+\[
+ r=\lfloor\log(k/\log k)\rfloor,\quad
+ \mu=2^{k-m+r},\quad K=\mu/M .
+\]
+Fix a candidate $y$, a face after $d-r$ reads with free set
+$F$, and a labelled continuation of depth $r$ using fresh positions.
+Let $\mathcal T$ be the inputs in the accepting leaves, a fraction
+$\alpha$ of the face. The expected count under a uniform independent
+output is $\alpha\mu$. There are at most
+$2^m3^n n^{2^r}2^{2^r}<2^{6n}$ tests for large $n$.
+
+Split the entire face by $(i,z)$, writing $\mathcal H_{iz}$ for
+the parts, each of size $H_{iz}$. By (1),
+\[
+  2^{-m}H_{iz}\le 2K/2^s,\qquad
+  \sum_z 2^{-m}H_{iz}\le2K.
+\]
+Use only $z$ good for $F$. This drops $o(K)$ expected points per
+group. Before any rank replacement let $Z_{iz}$ count the matches
+in $\mathcal T$ in a good part, with mean
+$\lambda_{iz}=2^{-m}|\mathcal T\cap\mathcal H_{iz}|$.
+
+\sub{Conditioning on a nonlinear index}
+Each part is a union of cosets of $E_F\cap\ker G$.
+Use (5) first on all of $E_F$. For each fixed first input, summing
+$2^{b(v)}-1$ over all other inputs of the part costs at most
+$2^{|F|}\cdot 2^{-p} n^{-6}$. Indeed for $E_F$ itself we can
+omit the factor $2^p$ in the middle sum of (5), which before this
+improvement was at most $n^{-6}$ by (4). This bound is at most
+$H_{iz}n^{-6}$ since a nonempty part contains at least one coset.
+No uniformity on differences within the nonlinear part is assumed.
+
+\topic{One public word works against every tree}
+\sub{The variance in a group}
+Two distinct inputs of the same part hit $y$ with joint probability
+$2^{-2m+b(v)}$ for their difference $v$. By page 9 the variance
+of $Z_{iz}$ is at most $\lambda_{iz}+n^{-6}(2^{-m}H_{iz})^2$.
+Across different $z$ the hit indicators are pairwise independent
+by the offsets. Thus $Z_i=\sum_{z\ {\rm good}}Z_{iz}$ has variance
+at most $2K+4n^{-6}K^2$.
+
+Let $\lambda_i^*=2^{-m}\sum_z|\mathcal T\cap\mathcal H_{iz}|$
+include even the omitted schedules. Call the group bad if its actual count after
+replacements is below $\lambda_i^*-3\eta K$.
+Before replacement the mean loses $o(K)$ by omitting bad schedules.
+The expected number of hits discarded by replacement on good
+schedules is $o(K)$ by page 8, since the rank test is independent
+of the uniform offset for each schedule. Charge all such hits,
+ignoring any new ones. For large $n$ the omitted mean is below
+$\eta K$. Apply Markov to discarded hits and Chebyshev to
+$Z_i$, each at threshold $\eta K$. The bad probability is at most
+\[
+                   o(1)+2/(\eta^2 K)+4n^{-6}/\eta^2\le\eta/32 .
+\]
+Indeed $\mu\ge2^{C_{\theta,\eps}-1}k$ and $M<128n/\eta$, so a
+large enough loss constant works independently of $\rho$.
+
+\sub{Sharing randomness across groups}
+Use the same lazy walk as on page 4, padding a group word to
+even length and taking the vertex as two equal halves. From
+a uniform start record $M$ vertices at constant spacings giving
+norm at most $q=\eta/32$ off constants. This uses $O_{\theta,\eps,\rho}(n)$
+public bits. For any $u$ specified visits the probability all
+are bad is at most $q(2q)^{u-1}$. The endpoint indicator vectors
+have norms at most $\sqrt q$. Between consecutive bad-set
+projections the averaging operator has restricted norm at most
+$q$ and the remainder norm at most $q$, as in
+\href{\base/periods.pdf\#page=7}{BF, page 7}.
+
+For $u=\lceil\eta M\rceil$ the union bound gives
+$\binom Mu(2q)^u\le(\mathrm e/16)^u\le2^{-64n}$.
+Sum over all tests and all eligible $k$, using prefixes of a single
+public word. This proves the claimed probability of success.
+
+\topic{From the counts to a small writer}
+\sub{Completion of BV}
+For a successful public word, each test has fewer than
+$\eta M$ bad groups. They cost at most $2\eta\mu$ since
+$\lambda_i^*\le2K$. The remaining groups lose at most
+$3\eta\mu$ together. Hence at least $(\alpha-5\eta)\mu$ inputs
+of the accepting set give $y$.
+
+Condition on $y$ and fix the observer's coins. Each prefix
+contributes its real count times $2^{m-n}$ by balance.
+Since $\mu 2^{m-n}=2^{-(d-r)}$, summing over prefixes bounds
+real acceptance below by ideal acceptance minus $5\eta$.
+Complement the leaf labels to bound the other direction.
+These tests allow addresses chosen using the public word,
+the candidate and every preceding answer.
+
+\sub{Program size}
+All $2^p$ first-scan results and the resulting schedules can be
+tabulated in polynomial time for fixed parameters. Binary fields
+here have degree $O_{\theta,\rho}(\log n)$, so an irreducible
+modulus can be found by enumeration and trial division in polynomial
+time. The walks, matrix generation and rank repairs are part of
+construction. They require no probes of the actual input.
+
+In the second part keep the schedule and group labels, the cyclic
+boundary, the window, a secondary list and the current output block.
+The unrepaired rule can be a table on these bits. For a repaired
+rule output the selected primary bits as encountered, including
+the early boundary buckets, adding their fixed offsets.
+Both rules make exactly the same probes. Their emission times
+may differ. The number of stored
+bits including control is $O_\theta(w+\log n)$.
+This proves BV. All bounds are asymptotic, with an empty output
+available below a fixed size threshold.
+
+\boxnote{For large fixed $A$, choose a reciprocal power of two
+$\rho$ between $C_\theta/A$ and $2C_\theta/A$, with $C_\theta$
+large enough for the state count. This gives $S\le n^A$ and
+$T\le n+d+O_\theta(n/A)$. In particular the loss constant need
+not grow as the allowed state exponent increases.}
+
+\sub{What remains to choose}
+The two walks that determine the probes already come from the
+input. The remaining public word specifies the walk for the
+affine coefficients, including the offsets. A polynomial-time rule
+that produces a successful word would suffice to remove this advice
+in the central range.
+
+\topic{A lower bound throughout the central range}
+\sub{Theorem BW}
+Write $D=\lceil\log n\rceil$. Let $A$ be a fixed positive integer and $S\le n^A$. For loss
+$g+O(1)$ and $\adv(f)\le\eps<1/2$, there is $c_\theta>0$ such that
+\[
+  \Pr_X[T(X)>n+d+c_\theta n/(A+10)]\ge1-2\eps-o(1).
+\]
+Here is the extension of \href{\base/rereads.pdf\#page=4}{BR}
+to unequal read and hidden fractions. Write
+\[
+ \lambda=k/n,\quad a=A+10,\quad v=aD,\quad
+ B=\lceil8192/\theta\rceil,\quad b=Ba^2D,\quad \gamma=\theta/(128Ba).
+\]
+Stop just after the $d$th distinct probe, or earlier at termination.
+Let $E$ be the number of bits written so far, $W$ the number of
+positions never probed afterwards, and $T_+$ the subsequent probe
+count. Outside the following event the first $d$ distinct probes and
+the later probes give $T> d+n+\gamma n$. We bound its probability
+\[
+               E\ge D\quad\text{or}\quad W\ge4v/\lambda
+                        \quad\text{or}\quad T_+\le n+\gamma n .    \tag{6}
+\]
+
+\sub{A test using two choices of reads}
+With probability one half simulate to this point using cached
+answers and compare the first $D$ output bits if available.
+With the other half of the probability observe a uniform $d$-set and use the two tests of
+\href{\base/rereads.pdf\#page=2}{BQ, page 2} with margin
+$w_0=(A+4)D$. From every state enumerate possible output segments
+of length $l$ using at most $l-w_0$ distinct hidden positions,
+comparing at every starting place in the candidate. Also compare
+terminating suffixes of length at least $m-D$ using at most
+$m-D-w_0$ hidden positions. A budget of $q$ hidden positions
+allows at most $2^q$ words by branching on first visits. Thus
+the ideal cost is at most
+$2^{-D}+((m+1)^2+1)S2^{-w_0}=o(1)$.
+
+Fix a real execution in (6) with $E<D$. It must have reached
+the checkpoint. For $W\ge4v/\lambda$, the uniform hidden set
+contains at least $v$ absent positions except with probability
+$o(1)$, by mean at least $4v$ and variance at most the mean.
+Since $v\ge k-m+D+w_0$, the suffix test succeeds.
+
+\topic{The cost of too few extra probes}
+For $W<4v/\lambda$ and $T_+\le n+\gamma n$, cut after every $b$
+new output bits. There are $N$ full blocks with $bN=k-O(b)$.
+Let $Q_i$ be the positions hit in the time interval of block $i$
+and $q_i=|Q_i|$. If $q_i<(b-4v)/\lambda$ for some $i$, the
+hidden count there has mean below $b-4v$ and variance $O_\theta(b)$.
+Since $b=o(v^2)$, the segment test succeeds with probability
+$1-o(1)$.
+
+\sub{Disjoint subsets of positions}
+Otherwise set $D_i=Q_i\setminus\bigcup_{j<i} Q_j$. As in BR,
+\[
+ \sum_i(q_i-(b-4v)/\lambda)\le4vN/\lambda+\gamma n+O_\theta(b),
+ \quad\sum_i(q_i-|D_i|)\le\gamma n+4v/\lambda .
+\]
+The second inequality counts repeats even allowing the unfinished
+part. Since $\gamma n/(vN)=(1+o(1))\theta/(128\lambda)$,
+at least $N/2$ indices have both $q_i\le(b+12v)/\lambda$
+and $q_i-|D_i|\le v$. Indeed divide the sums by
+$16v/\lambda$ and $v$, respectively.
+
+For an independent hidden set of density $\lambda$, it suffices
+to have at most $b-2v$ hidden positions in some retained $D_i$.
+Then $Q_i$ contains at most $b-v$ hidden positions and the segment
+test succeeds.
+
+\sub{The lower tail}
+These events are independent. Each probability is at least the mass
+at $b-2v$ for $l=\lceil(b+12v)/\lambda\rceil$ trials by adding
+trials. With $x=(b-2v)/l$ this is at least
+\[
+ \frac{2^{-lD_2(x\Vert\lambda)}}{l+1}\ge\frac{2^{-D/8}}{l+1}.
+\]
+Indeed use the mode at parameter $x$, then change measure.
+Binary relative entropy satisfies $D_2(x\Vert\lambda)\le
+(x-\lambda)^2/(\lambda(1-\lambda)\ln2)$ by $\ln t\le t-1$.
+Thus the exponent is at most $225v^2/(b\theta\ln2)\le D/8$.
+Since $N=\Theta_{\theta,A}(n/D)$, all events fail with probability
+at most $\exp(-N2^{-D/8}/(2(l+1)))=o(1/n)$. Conditioning on exactly
+$k$ hidden bits costs at most $n+1$ by the mode. Hence the observer
+accepts with probability at least half the mass of (6) minus $o(1)$.
+This proves BW with $c_\theta=\theta/(128B)$.
+\end{document}

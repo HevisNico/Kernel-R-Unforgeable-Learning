@@ -1,0 +1,790 @@
+\input{../layout}
+\hypersetup{pdftitle={Systematic generators for adaptive reads},
+ pdfsubject={Rank correction and a linear public description at optimal loss}}
+\renewcommand{\running}{Systematic generators for adaptive reads}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/b7bc7280386f700e347f068a03a501fe6a56d6a8/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Systematic generators and their overhead}{results}
+\newcommand{\im}{\operatorname{im}}
+\mast{Pseudorandomness and complexity}{Systematic generators for\\adaptive reads}
+\noindent\textbf{Abstract.} We leave the random seed visible as part
+of the generated word. Successive rank corrections give a uniform
+construction with quadratic logarithmic overhead. At the optimal
+double logarithmic overhead we reduce the public description to
+linear length. For a sublinear range we remove the public bits
+by sampling successively shorter lists from the seed itself.
+\ruleend
+
+\sub{The problem}
+Write $n=k+d$, $D=\lceil\log n\rceil$, $g=\lceil\log D\rceil$.
+All logs are binary. For an integer $0\le h\le k$ put
+\[
+ |A|=k-h,\quad |B|=d+h,\quad
+ f(A,B)=A+P(B),\qquad \mathcal G(B)=(P(B),B).
+\]
+On a uniform input compare a candidate $f(A,B)$ with an independent
+uniform word. After receiving it an observer of unrestricted
+computational power adaptively reads up to $d$ input bits.
+Advantage is the absolute gap in acceptance probabilities.
+
+\boxnote{\textbf{AP, uniform.} For $h=\lceil C D^2\rceil\le k$
+and an absolute constant $C$, there is a uniform deterministic
+polynomial-time construction of advantage $o(1)$. It even allows
+parity queries on $A$ interleaved with bit queries on $B$.
+
+\smallskip
+\textbf{AQ, linear public description.} Fix $0<\eps<1$. Put
+$u=\lceil\log(2(k+2))\rceil$. For all sufficiently large $k\le n$
+one can attain advantage at most $\eps$ for bit queries with
+$h=\lceil\log u\rceil+c_\eps$ and $O_\eps(n)$ public bits. A
+$1-o(1)$ fraction of words work for all such $k$ by initial segments.
+Evaluation takes deterministic polynomial time given the word.
+
+\smallskip
+\textbf{AR, uniform at the same loss.} No public bits are needed if
+\[
+  (k+D)\lceil\log(4n/(k+D))\rceil (1+g)\le c'_\eps n ,
+\]
+for a sufficiently small positive constant $c'_\eps$. This includes
+$k\le n^{1-\delta}$ for every fixed $\delta>0$.}
+
+All guarantees hold separately at every candidate. Indeed $f$ is
+balanced and inversion given $B$ just adds $P(B)$. At candidate
+$y$ the true input is $\mathcal G(B)+(y,0)$ for uniform $B$.
+Translate the tree by flipping the appropriate replies. It suffices
+to compare $\mathcal G(B)$ with uniform input at $y=0$.
+
+At $k=\lfloor n/2\rfloor$, AQ improves the
+$O_\eps(n\log^4 n)$ description of
+\href{\base/threshold.pdf\#page=8}{AM} in this form, at the same
+optimal loss up to a constant.
+Choosing a successful word for AQ in uniform polynomial time remains open.
+
+\topic{A matrix without a prescribed target rank}
+\sub{Lemma AO}
+For $a,b\le n$ there is an explicit sampler of binary $a$ by $b$
+matrices $M$ with $O(D^2)$ seed bits. Fix subspaces of the two
+coordinate spaces and a fixed additive matrix offset. Restrict
+the resulting bilinear form to these spaces. With probability at
+least $1-n^{-3}$, its rank is at least the smaller dimension minus
+$O(D)$, and equals the smaller dimension if the dimensions differ
+by at least $C_0D$. The sampler receives neither subspace, neither
+dimension nor the offset.
+
+\sub{One correction}
+In chosen bases let the current restriction be $K$, with kernel
+dimensions $t,t+\delta$ on its two sides, $\delta\ge0$. Add $L^\top R$
+in the ambient spaces, where $L,R$ each have $i$ rows. Use the same
+letters for their restrictions to the two spaces. If their ranks on
+the respective kernels are $\lambda,\rho$, the new rank is at least
+\[
+                    \rk K+\lambda+\rho-i.                          \tag{1}
+\]
+Indeed $\left(\begin{smallmatrix} K&L^\top\\R&I_i\end{smallmatrix}\right)$
+has rank $i+\rk(K+L^\top R)$ by elimination. Instead first eliminate
+the pivots of $K$. The remaining top left block is zero and the two
+off-diagonal blocks have ranks $\lambda,\rho$. Pivots from these
+two blocks contribute at least their sum.
+
+\sub{Scales}
+Start at the offset and $i=n$. While $i\ge b_0=C_1D$, use two
+fresh independent linear lossless condensers at dimension
+$l=\lceil3i/4\rceil$ from
+\href{\base/main.pdf\#page=2}{A, equation (2)}, padding the ambient
+space when needed. For large integer $C_1$, $5l/4+O(D)\le i$,
+so pad the outputs with zeros. Each uses $O(D)$ bits. On each
+fixed kernel it preserves at least $\min(t,l)$ dimensions except
+with probability $O(n^{-4})$, by extending or restricting to
+dimension $l$. Condition here on all previous rounds.
+
+If $t\le 3i/2$ then $t'\le t+i-2\min(t,l)\le i$.
+Replace $i$ by $\lceil3i/4\rceil$, maintaining the hypothesis.
+After $O(D)$ rounds $t\le 2b_0$. Include one final correction in all
+cases. It can cost at most $4b_0$ rank even at smaller gaps.
+
+\sub{Exact rank}
+Use $i=4b_0$ and fresh matrices of parity bias at most $2^{-12b_0}$
+as on page 4. For $\delta\ge8b_0$ the smaller kernel maps injectively
+and the larger maps onto except with probability at most
+\[
+  2^{2b_0}(2^{-4b_0}+2^{-12b_0})+2^{4b_0}(2^{-8b_0}+2^{-12b_0}).
+\]
+Union over nonzero vectors on the small side and over nonzero row
+combinations on the large side. Independent linear equations have
+joint probability at most their uniform probability plus the bias
+by Fourier expansion. Now (1) gives $t'=0$. Union over the rounds
+proves AO.
+
+\topic{Growing a seed inside a face}
+\sub{Proof of AP}
+Cache dependent parity replies on $A$ and repeated bits on $B$,
+then pad to $d$ independent queries, using unused bits of $B$.
+A leaf prescribes $j$ independent linear equations $U A=y$ and
+fixes all but $j+h$ bits of $B$. Write $E$ for the direction of
+the resulting $B$ face. We will give each leaf mass at least
+$(1-o(1))2^{-d}$ under $\mathcal G$, uniformly in the leaf.
+
+\sub{A short first seed}
+Let $s=C_2D^2$ be an integer budget for AO, independent of $C$ in
+AP. Use $t=g^{C_3}$ and take $H_1,H_2$ with
+$t,2s$ Vandermonde rows respectively on distinct field elements
+of $\F_{2^D}$, expanded in a binary basis. They have $tD=o(D^2)$
+and $2sD$ binary rows. At least $2s$ columns are free for large $C$.
+The ranks on $E$ are at least $t,2s$ respectively, by independence
+over the larger field.
+
+Use \href{https://eccc.weizmann.ac.il/report/2015/125/revision/2/download/\#page=5}{Li,
+Theorem 1.8} on $H_1 B$. The source is uniform on an affine space
+of dimension at least $t$ in $tD$ bits. For sufficiently large fixed
+$C_3$ we meet its polylogarithmic entropy threshold and
+$t^{\Omega(1)}$ supplies $O((\log D)^2)$ bits with error $o(1)$.
+Only the prescribed number of bits is kept. This seed selects a
+matrix $R$ with $s$ rows by \href{\base/main.pdf\#page=2}{A, equation (3)}
+on ambient size $2sD$ at dimension $\lfloor3s/2\rfloor$,
+truncating rows. It is onto on $H_2(E\cap\ker H_1)$ except with
+probability $o(1)$, since that space is fixed and its dimension is
+at least $2s-tD$. This event is determined by $H_1B$.
+
+\sub{The full seed}
+Use $z=R H_2 B$ to sample $M_z$ by AO with zero offset. Output
+$P(B)=M_z B$. Conditional on a successful first value $H_1B$, the
+seed $z$ is exactly uniform. Fixing $z$ as well leaves a uniform
+affine source with direction
+\[
+         E'=E\cap\ker H_1\cap\ker(RH_2),\qquad
+         \dim E'\ge j+h-tD-s\ge j+C_0D.
+\]
+This direction can depend on the first value but is independent
+of $z$ given that value. Apply AO with the row space of $U$ and
+$E'$. Off a fraction $o(1)$ of seed choices, $U M_z$ maps $E'$
+onto, so the conditional chance of the prescribed answers is
+$2^{-j}$. Multiplication by $2^{-(d-j)}$ proves the leaf bound.
+
+Sum over accepting leaves and over rejecting leaves. This proves
+AP. Only $s$ rows of the second syndrome are fixed, even though
+$H_2$ itself has $\Theta(D^3)$ rows. No part of the evaluation uses
+the tree.
+
+\sub{Mixed queries}
+In fact the $j$ equations can be $UA+WB=y$, where the $A$ parts
+are independent along the path and $W$ is arbitrary. Write $W=UK$
+by a right inverse of $U$. The last step applies AO with offset
+$K$. Translation still changes only the replies. Independence on
+the $A$ side ensures each such question has a fair ideal reply
+even given the earlier bit queries on $B$. This includes the stated
+parity model after caching dependent replies.
+
+\topic{At double logarithmic overhead}
+\sub{Proof of AQ}
+Assume $k\ge n^{1/3}$, using AR below this range. At $d=0$ balance
+suffices. Fix a dyadic $\eta<\eps/32$ and a sufficiently large integer $c=c_\eps$.
+Put
+\[
+ r=\min(d,D-g),\quad N=2^r,\quad F=ND,\quad a=\lfloor D/32\rfloor ,
+\]
+\[
+ h=\lceil\log u\rceil+c,\quad M=2^h=\Theta_\eps(D),\quad \mu=NM .
+\]
+We have $D\le F\le2n$ and either $F\ge n/2$ or the prefix is
+empty. Cache repeats and pad the tree to $d$
+distinct reads. A test fixes a prefix of $d-r$ positions with
+answers and an arbitrary labelled continuation of depth $r$.
+If fraction $p$ of the $N$ leaves accept, we want at least
+$(p-O(\eta))\mu$ seeds $B$ realizing this prefix and acceptance.
+There are at most
+\[
+                     \min(3^n,3^{2F}) n^{N-1}2^N\le 2^{6F}
+\]
+tests, since the empty prefix has one assignment, and node addresses and decisions suffice after fixing
+the partial assignment. This count includes continuations that
+depend on every public bit. Some prefixes will be charged separately.
+
+\sub{The construction}
+For $b$ a seed value, let $s=Hb$, where the $d+h$ columns of $H$
+are $(x,x^3)$ at distinct nonzero $x\in\F_{2^{D+1}}$ in fixed order,
+expanded to $2(D+1)$ binary rows. With
+$w=24D$ use
+\[
+                   P(b)=L_s b+G_s Z(b),                            \tag{2}
+\]
+where $L_s$ has $d+h$ columns, $G_s$ has $w$ columns and both have
+$k-h$ rows. We choose these matrices first. Treat $Z(b)$ temporarily
+as a uniform $w$-bit word. The last steps assign $b$ an identifier
+and a slot, sample a list of $2^a$ possible words and use the slot
+to select a list entry. Only the chosen entry is evaluated.
+
+\sub{Short random descriptions}
+For later use put $q=8192N$. For any specified constant $C_4$ we
+can hash inputs of length $O(n)$ into $O(D)$ bits, with variation
+at most $\Delta=2^{-C_4qD}$ from uniform independent outputs on
+every set of at most $4q$ distinct inputs, using $O(n)$ random bits.
+Each new hash uses fresh bits.
+
+Indeed, to give bits numbered $j$ parity bias $\le 2^{-v}$, use
+$\operatorname{Tr}(YX^j)$ for independent uniform binary field
+elements $X,Y$. For indices below $2^l$ use extension degree the
+next power of two at least $v+l+1$. Every nonempty parity has a
+nonzero coefficient polynomial of degree below $2^l$, giving the
+claim by the root bound. Index by the input and bit position.
+For $u$ output bits take $v=C_4qD+4qu+2$ and use Fourier inversion
+on at most $4qu$ bits. Here $l=O(n)$ and $qD=O(n)$.
+On page 2 the same construction takes $l=O(D)$ and $v=12b_0$.
+
+\topic{A rank test with few syndrome values}
+On a leaf let $S$ be the $j$ queried positions of $A$, $S_0\subseteq S$
+those in the prefix, and $T$ the $j+h$ free positions of $B$.
+Let $E_T$ be their coordinate space and $V_T=E_T\cap\ker H$.
+For any row set $U$ use $Q_U$ for the quotient map by $\im (G_s)_U$.
+Call a matrix pair successful if
+\[
+ \rk (G_s)_U\ge\min(|U|,10D)\quad(U=S_0,S),\qquad
+                  Q_S(L_s)_S|_{V_T}\ \text{is onto}.                 \tag{3}
+\]
+For $j\le10D$ the first condition makes the quotient zero.
+For $j>10D$, when the first condition holds, the last test has margin
+\[
+  \dim V_T-\dim\im Q_S
+        \ \ge\ j+h-2(D+1)-(j-10D)=8D+h-2.
+\]
+
+\sub{A short random index}
+For independent uniform binary Toeplitz matrices, failure is at most
+$n^{-7}$ for large $n$. Indeed test the first $\min(|U|,10D)$
+selected rows for independence. Each nonzero row combination of
+a Toeplitz matrix is uniform, by solving for consecutive diagonals
+from the first nonzero coefficient. Union bound gives $2^{-14D}$
+per row test. Given $G_s$, union over nonzero linear forms on the
+quotient costs at most $2^{-8D-h+2}$ for the last test.
+
+As in \href{\base/main.pdf\#page=4}{the rank note, page 4}, apply
+\href{https://eccc.weizmann.ac.il/report/2006/134/download/\#page=4}{Guruswami,
+Umans and Vadhan, Theorem 1.3} with input $32n$ bits, entropy $16n$,
+error $n^{-7}$ and both constants $1/2$. Truncate to the diagonals,
+at most $3n$ bits eventually. For each test fewer than $2^{16n}$
+inputs have failure above $2n^{-7}$ over the uniform $O(D)$-bit
+index, by applying extraction to the exceptional inputs.
+There are at most $3^n$ choices of $S_0,S,T$. Fix a successful
+public input, losing probability at most $3^n2^{-16n}$.
+
+\sub{Choosing indices at the syndromes}
+Use a public random polynomial of degree below $q$ at padded
+points $s$ over a binary field of degree $O(D)$ large enough
+for both points and indices. Truncate to the index. This costs
+$O(qD)=O(n)$ bits and gives exact $q$-wise independence.
+
+On a fixed $B$ face, $Hb$ is uniform on a coset of size $m'\ge j+h+1$
+since it includes translates of zero and the distinct free columns.
+Put $t=\min(q,\lfloor\eta m'/2\rfloor)$. If more than an $\eta$
+fraction fail, $t$ random distinct members all fail with probability
+at least $(\eta/2)^t$. Averaging bounds this event by
+$(4n^{-7}/\eta)^t$. If $t=q$ this pays for all $2^{6F}$ tests.
+For $t<q$ the next page gives the smaller union that is essential here.
+
+\topic{Retaining a whole prefix before sampling}
+\sub{Counting the small tests}
+A direct union on the $B$ face assignments would be too costly.
+For fixed $S_0,S,T$, only the coset of $H E_T$ matters.
+There are at most $2^{2(D+1)}$ cosets. A lower bound linear in
+$j+h$ would give little room for small $\eta$. The cubic part of $H$
+provides a quadratic lower bound at a cost of $D+1$ extra rows.
+
+All unordered sums of two distinct columns are different. The
+first component gives $v=x+y\ne0$, and the second gives
+$x^3+y^3=v^3+vxy$, hence also the product. Thus
+$m'\ge\binom{j+h}{2}$. The log count at fixed $j$ is at most
+$(2j+h)D+j+2(D+1)$, by listing $S,T,S_0$ and the coset.
+For $t<q$ the failure exponent is $\Omega_\eta((j+h)^2D)$.
+Since $h\to\infty$, summing over $j$ gives $o(n^{-5})$.
+Fix the successful matrix choices for all subsequent calculations.
+
+\sub{An envelope shared by all continuations}
+Write $j_0=|S_0|$ and $T_0$ for the free $B$ positions at the prefix.
+Keep a syndrome if
+\[
+ \rk(G_s)_{S_0}\ge\min(j_0,10D),\qquad
+          Q_{S_0}(L_s)_{S_0}|_{V_{T_0}}\ \text{is onto}.
+\]
+Success in (3) implies both conditions by restriction of rows and
+enlargement of the domain. Indeed the full span on $S$ of the
+two images restricts to the full span on $S_0$, and $V_T$ lies
+inside $V_{T_0}$. The rank of $(G_s)_{S_0}$ is tested separately
+in (3). For example a zero row followed by $10D$ independent rows
+passes the rank requirement on the whole set and fails on the first
+row. Using just the final rank could invalidate the last bound in
+(4).
+
+For each $b$ in the prefix $B$ face with
+kept syndrome let $e_b(z)$ indicate that (2) with $Z(b)=z$ matches
+the prefix. Use zero elsewhere. Let $f_b(z)\le e_b(z)$ further require
+acceptance. Write $u_b=\E_z e_b(z)$ and $v_b=\E_z f_b(z)$ for uniform $z$.
+
+For a fixed kept syndrome, varying $b$ in its prefix fibre fills the
+quotient uniformly and $G_s z$ fills each coset uniformly.
+The same reasoning on successful leaf syndromes gives
+\[
+ \sum_b u_b\le\mu,\qquad \sum_b v_b\ge(p-\eta)\mu,\qquad
+ u_b\le 2^{-\min(j_0,10D)}.                                       \tag{4}
+\]
+Indeed the prefix has $2^{j_0+r+h}$ possible $b$, and each accepting
+leaf contributes at least $(1-\eta)2^{j+h}2^{-j}$. These leaf counts
+are disjoint in $(b,z)$. The last bound is the rank test at fixed $b$.
+
+\topic{Distributing the mass among slots}
+From here take $C_4=1000$ in the hashes on page 4. Only seeds
+with $u_b>0$ matter. There are at most $2^w\mu\le 2^{26D}$,
+since each such seed has $u_b\ge2^{-w}$. This set depends only
+on the prefix and the already fixed matrices.
+
+\sub{Distinct names}
+Hash $b$ into a $100D$-bit identifier. In the proof keep the first
+$b$ per identifier in this set. Losing $q$ or more seeds would give
+$q$ equalities on the edges of a forest, by joining discarded
+vertices to their retained centres. For a fixed forest the endpoints
+number at most $2q$. For independent identifiers the probability
+is $2^{-100Dq}$ by deleting leaves. Thus the failure probability
+per prefix is at most
+\[
+                        2^{52Dq}(2^{-100Dq}+\Delta).
+\]
+Union over all prefixes. Since $q/\mu=8192/M=o(1)$, the remaining
+sum of $v_b$ is at least $(p-2\eta)\mu$ eventually. Restrict all
+subsequent sums to the retained seeds. This restriction is never
+computed by the generator.
+
+\sub{A second hash}
+Use a fresh hash $\sigma(b)$ into $N$ slots for a nonempty prefix.
+For an empty prefix use the first $r$ bits of $b$. Call a prefix balanced
+if for every subset $I$ of slots
+\[
+             \sum_{\sigma(b)\in I} u_b\le |I|M+\eta\mu .           \tag{5}
+\]
+For the empty prefix this is automatic since at most $M$ seeds
+are in each slot. Otherwise $F\ge n/2$. To estimate the tail, recall that a sum of independent variables
+in $[0,1]$ of mean at most $m_*$ has centered moment of order $2q$
+at most $[C_5q(m_*+q)]^q$ by
+\href{\base/threshold.pdf\#page=10}{AM, equation (3)}.
+Expand the same centered moment about the independent mean under
+the hash. For unscaled summands in $[0,1]$, each product of centered
+terms has absolute value at most one. On $K$ summands the replacement
+cost is thus at most $2\Delta K^{2q}$, even with repeated indices.
+
+Set $l=\min(j_0,10D)$. At fixed $I$ the independent mean is at
+most $|I|M$ by (4). Scale the summands up by $2^l$ for the
+independent bound, using $m_*=2^l\mu$. At deviation $\eta\mu$
+the failure probability is at most
+\[
+ \left(\frac{2C_5q}{\eta^2 2^l\mu}\right)^q+
+                    2\Delta(2^{26D})^{2q}.                          \tag{6}
+\]
+Here $q\le\mu$ and $\eta\mu\ge1$ eventually. For $j_0\ge a$ the
+first term is at most $2^{-Dq/40}$ eventually. This covers all
+prefixes and $2^N$ subsets at a total cost $o(n^{-5})$.
+
+\topic{A different count for light prefixes}
+\sub{When fewer than $a$ positions of $A$ have been read}
+For a nonempty prefix with $j_0<a$ the union over subsets in (6) costs at most
+$2^N[(C_6/D)^q+2^{-900qD}]=2^{-\Omega(N\log D)}$
+for fixed $c,\eta$. This is a per-assignment bound. We need (5)
+before the choice of continuation. There are at most
+\[
+            \sum_{j<a}\binom{k-h}j\binom{d+h}{r+h+j}
+                               =2^{O(D^2)}
+\]
+possible prefix sets, by specifying the queried $A$ positions and
+the \emph{unqueried} $B$ positions. For each set average the indicator
+of failure over its $2^{d-r}$ assignments, and sum these averages
+over the sets. Its expectation is $o(n^{-10})$. By Markov the sum
+is at most $\eta$ except with probability $o(n^{-5})$.
+
+\boxnote{For any adaptive tree the ideal probability of reaching
+a particular prefix assignment is at most $2^{-(d-r)}$. Hence the
+sum just bounded controls the cost of dropping all unbalanced
+prefixes, even if the tree is chosen after seeing all public bits.
+No union over continuations occurs in this step.}
+
+\sub{One sampled list per seed}
+Use another hash on $(b,i)$, $i\in\bits^a$, with $w$-bit output
+$Z_{b,i}$. For a test with balanced prefix define
+\[
+                 W_j=2^{-a}\sum_{\sigma(b)=j}\sum_i f_b(Z_{b,i}).
+\]
+For uniform independent entries, $\E\sum_j W_j\ge(p-2\eta)\mu$,
+and $\E\sum_{j\in I}W_j\le |I|M+\eta\mu$ by (5).
+Simultaneously for all such tests and all $I$, the subset sums
+are within $\eta\mu$ of their independent means except with
+probability $o(n^{-5})$. Indeed apply the same moment calculation
+to the unnormalized count at mean at most $2^a\mu$ and deviation
+$\eta 2^a\mu$. There are at most $2^{27D}$ summands and any
+$2q$ distinct hash inputs have error at most $\Delta$. The two
+terms are bounded by $2^{-Dq/40}$ and $2\Delta 2^{54Dq}$, paying
+for $2^{6F+N}$ tests and subsets.
+
+Use the full set for a lower bound and the set with $W_j>M$
+for an upper bound on the excess. This gives
+\[
+               \sum_j\min(W_j,M)\ge(p-5\eta)\mu .                  \tag{7}
+\]
+The entries $(b,i)$ can repeat a word value. Selection in the next
+step is by index, preserving its multiplicity.
+
+\topic{A single choice per seed}
+\sub{A table that works for all short lists}
+Put $R=C_7D$ for a large fixed integer $C_7$ and
+$P_1=2^{\lfloor D/12\rfloor}$, $P_2=2^{\lfloor D/8\rfloor}$.
+We use the interpolation argument of
+\href{\base/slots.pdf\#page=7}{M, page 7}, allowing a set of
+successful indices for each identifier. Choose a polynomial of
+degree below $P_1P_2$ with fresh uniform coefficients over a binary
+field of degree the next power of two at least $100D+R$. Let
+$J(e,u)$ be its first $a$ output bits at the padded concatenation
+of identifier $e$ and $R$-bit word $u$.
+
+Consider any list of distinct identifiers $e_i$ with nonempty
+sets $I_i\subseteq\bits^a$ satisfying $\sum_i |I_i|\le 2^aM$.
+Thus the number of identifiers is at most $2^aM\le P_1$.
+For all but fewer than $P_2$ values of $u$ we require
+\[
+             \sum_i\ind\{J(e_i,u)\in I_i\}
+                      \ge 2^{-a}\sum_i |I_i|-\eta M .              \tag{8}
+\]
+For a fixed list and $P_2$ distinct words all evaluations are
+independent by interpolation. The failure probability per word
+is at most $\exp(-\eta^2 M/2)\le 2^{-4R}$ by the lower Chernoff
+bound, choosing $c$ after $C_7$. Specifying the words costs $RP_2$
+bits. Specifying the list costs $O(P_1(100D+2^a))=o(RP_2)$ bits.
+Thus (8) holds simultaneously except with probability $o(n^{-5})$.
+The coefficients cost $O(P_1P_2 D)=o(n)$ bits.
+
+\sub{Finishing the generator}
+Choose $N$ fresh independent $R$-bit words $u_j$. With $e(b)$ the
+identifier, use in (2)
+\[
+                     Z(b)=Z_{b,J(e(b),u_{\sigma(b)})}.
+\]
+For a fixed balanced test in slot $j$, retain up to $2^aM$
+successful pairs $(b,i)$, taking as many as possible. Group by $b$.
+This gives a list as in (8) with mean exactly $\min(W_j,M)$
+by distinctness of the names. The list is fixed before $u_j$.
+For each slot, failure costs at most $M$ against its cap and has
+probability at most $P_2 2^{-R}\le 2^{-R/2}$.
+
+The probability of at least $\eta N$ failures is bounded by
+$2^{N-\eta NR/2}$. Choose $C_7$ so this is at most $2^{-12F}$,
+using $ND=F$. This pays for all $2^{6F}$ tests. By (7) the
+number of accepted seeds at every balanced prefix is at least
+$(p-7\eta)\mu$. Dropping any discarded seeds in this lower bound
+is harmless.
+
+\sub{Why the lists are grouped}
+For example, two successful entries for the same $b$ with different
+indices give a single event of probability $2/2^a$ under a uniform
+selection. They need no independence from each other. Formula (8)
+uses independence across distinct identifiers only. Its union bound
+pays for the complete sets of successful indices, so the sets may
+depend on the continuation and the earlier hashes.
+
+\topic{Returning to all adaptive trees}
+\sub{Conclusion for the large range}
+Fix any tree, its coins and the candidate. At the zero candidate
+the contribution of each balanced prefix to real acceptance is at
+least $(p-7\eta)2^{-(d-r)}$, since $\mu 2^{-(d+h)}=2^{-(d-r)}$.
+Its ideal contribution is $p2^{-(d-r)}$. The dropped ideal prefix
+mass is at most $\eta$ by pages 7--8. Sum over the tree to get
+a deficit at most $8\eta$. Repeat with accepting and rejecting
+labels exchanged. Translations on page 1 prove the assertion for
+every candidate with no additional exceptional choices.
+
+\sub{Accounting for the public bits}
+\begin{tabularx}{\linewidth}{@{}Yl@{}}
+\toprule
+Part of the description & Bits\\
+\midrule
+Extractor input and polynomial giving the indices & $32n+O(qD)$\\
+Identifier, slot and list hashes & $O(qD+n)$\\
+Polynomial selecting an index & $O_\eps(P_1P_2D)$\\
+Independent words for the slots & $C_7ND$\\
+\bottomrule
+\end{tabularx}
+
+Each row uses disjoint public bits. Each exceptional probability is
+$o(n^{-4})$ or smaller, so taking initial segments of one word
+and applying a union bound over $k$ proves the simultaneous
+statement. The word can be inspected before any read. The encoder
+computes a single syndrome, one matrix pair and a single entry in
+a single list. Field operations are deterministic polynomial time
+using exhaustive search at degree $O(D)$ and quadratic towers as on
+\href{\base/translate.pdf\#page=10}{page 10 of R} at larger degrees.
+The exponentially many tests are used only in the proof.
+
+\sub{What separates the two guarantees}
+In AP we condition on linear forms of the seed to expose the entire
+matrix choice. In AQ the smaller overhead prevents this argument
+from paying for all those forms. The extra columns of $G_s$ supply
+the missing rank in expectation. Pages 7--9 turn that expectation
+into simultaneous counts, spending public bits.
+
+The extension of AP to parities has its own cost. If $d\ge1$ and
+$k-h>2^{h+1}$, read $d-1$ bits of $B$. The possible $P(B)$ span
+at most $2^{h+1}$ dimensions. A last query of a nonzero annihilating
+parity of $A$ gives advantage $1/2$ at candidate zero, and translations
+give the same test at every candidate. Thus an argument retaining
+this extra freedom cannot establish AQ for small fixed error at
+the midpoint.
+
+\boxnote{These proofs leave open a uniform polynomial-time construction
+at loss $\log\log k+O_\eps(1)$ for unrestricted bit reads at the
+midpoint, even allowing general encoders.}
+
+
+\topic{Supplying the choices from the seed}
+\sub{Proof of AR}
+Keep $u,h$ from page 1. We now use
+\[
+  T=(k+D)\lceil\log(4n/(k+D))\rceil,\quad
+  r=\lceil\log(T/u)\rceil,\quad N=2^r,\quad \mu=N2^h .
+\]
+For the stated sufficiently small $c'_\eps$ and large $k$,
+$r\le D<d$, $T\le uN<2T$ and
+$2^c T\le\mu<2^{c+2}T$. Take $c=c_\eps$ large enough for both
+constructions. We use $T=\Omega(D^2)$, by monotonicity at $k+D\ge D$
+of $x\log(4n/x)$ in the range concerned.
+
+\sub{A tag on the visible seed}
+Let $m_B=d+h$. Use on $B$ the binary parity checks of
+\href{\base/walk.pdf\#page=2}{D, page 2} at length $m_B$. Their
+rank is at most $m_B/6$ and their kernel has distance above
+$m_B/8192>k+r$ for sufficiently small $c'_\eps$. Append both
+sketches of AP from page 3 and take a row basis $Z$.
+Then $Z$ has at most $m_B/5$ rows, is injective on any coordinate
+space of dimension at most $k+r$, and determines both sketches.
+
+Set $l=\lceil C D^2\rceil$ with the large constant of AP. If
+$k-h\le lD$, take $G$ to be the identity and $P_0=0$.
+Otherwise take $G^\top$ to consist of $l$ Vandermonde rows on
+$k-h$ distinct field points expanded over $\bits$, with $lD$
+binary rows. Compute the seed $z$ of page 3 from the sketches, and
+use the AO matrix of the appropriate dimensions to set
+\[
+           P_0(b)=M_z Zb,\qquad P(b)=P_0(b)+G\,W(b).
+\]
+In both cases $G$ has $w=\min(k-h,lD)\le T$ columns.
+The word $W(b)$ will use further linear coordinates of $b$.
+Both sketches on page 3 can be evaluated from the tag by linear
+maps obtained in the row reduction.
+
+\sub{Rank averaged over one leaf}
+On a leaf with $j$ positions $S$ of $A$ read, $j+h$ positions of
+$B$ are free. If $G_S$ is onto, every $b$ there passes.
+Otherwise $j>l$ and $\rk G_S\ge l$. Use AP on the free direction
+$E$ with $j+h$ in place of its dimension on page 3. There are at
+least $2s$ free positions. After the two seed values are fixed
+the direction $E'$ there has
+\[
+            \dim Z E'=\dim E'\ge j+h-tD-s\ge j-l+C_0D .
+\]
+Use AO on $Z E'$ and the space of forms supported on $S$ annihilating
+$\im G_S$, of dimension at most $j-l$. These are fixed spaces once the first sketch is given. Thus except on an $o(1)$
+fraction of $b$ on this face the two seed values pass both tests,
+and $P_0$ fills the quotient uniformly conditional on those values.
+
+\topic{A test relative to a uniform origin}
+\sub{Counting possible descriptions}
+Stop the tree at $d-r$ queries. For a uniform origin $b_*$ in the
+$B$ space, the remaining positions consist of $k+r$ coordinates.
+Let $T_0$ denote the remaining $B$ positions. On these positions
+use the replies of $v$ when evaluating at $b=b_*+v$, $v\in E_{T_0}$.
+Thus the continuation tree on relative replies can differ from the
+original by swaps of children. The prefix replies on $B$ are those
+of $b_*$. List the actual prefix replies on $A$ separately.
+
+There are at most $2^{4T}$ tests of this kind. Listing the remaining
+coordinates costs at most $T$ bits in the logarithmic count by
+$\binom n{k+r}\le(\mathrm e n/(k+r))^{k+r}$ and monotonicity.
+The $A$ replies cost at most $k$ bits. A labelled continuation has
+at most $2^{uN}$ choices by
+\href{\base/power.pdf\#page=8}{AA, page 8}. Indeed the log count is at most
+$N(1+\sum_{i=1}^r 2^{-i}\log(k+i))\le uN$ by concavity, adding
+the missing weight at $i=0$.
+
+\sub{The initial count}
+Fix a test and condition on $Zb_*$. For each $v$ let $f_v(x)$ be
+the indicator of matching the $A$ prefix and accepting with
+$A=P_0(b_*+v)+Gx$ and relative $B$ replies $v$. Count a match only
+if the leaf's tests on page 11 pass. Here $x$ is a temporary $w$-bit word. All these functions are
+fixed under the conditioning. In particular $Z(b_*+v)$ gives both sketches,
+and each tested direction depends on the path rather than on any
+unrecorded absolute $B$ reply. If $p$ is the accepting leaf fraction,
+\[
+                  (p-\eta)\mu\le
+        \sum_{v\in E_{T_0}} 2^{-w}\sum_{x\in\bits^w} f_v(x)
+                   \le p\mu .                                     \tag{9}
+\]
+Indeed each accepting leaf gives at most $2^{j+h}2^{-j}=2^h$
+and at least $(1-\eta)2^h$ by page 11. For fixed successful
+seed values, uniform $x$ fills the coset while the free $B$
+positions fill the quotient. Count disjoint pairs $(v,x)$.
+
+\boxnote{These are the initial tables for the analysis. Their size
+can be exponential. We sample shorter lists of entries and evaluate
+only one nested sequence of indices. The family of all tests is
+fixed before exposing the remaining coordinates of the origin.}
+
+\topic{Sampling with different translations}
+Complete $Z$ to a linear coordinate system on $B$. Each sampling
+step takes three unused blocks of $J=C_8T$ bits, viewed as elements
+of $\F_{2^J}$. At $b_*+v$ each block is a common uniform field
+element plus a translation depending only on $v$. Conditioning on
+the tag and all earlier blocks leaves the three new ones independent.
+
+\sub{Separating long identifiers}
+In the next two sections $b$ denotes a table width and $b'$ a
+shorter index length. Label a point by
+$\lambda=(Z(b_*+v),i)$, $i\in\bits^{b'}$. These labels are distinct
+over $(v,i)$ by injectivity of $Z$. Use a fixed injective padding
+to $2n$ bits for $b'\le w$. With bits $\lambda_j$ form
+\[
+      D_\lambda(X)=X^{2n+1}+\sum_{j=0}^{2n-1}\lambda_j X^j .
+\]
+For distinct labels and arbitrary shifts $\alpha,\alpha'$ the polynomials
+$D_\lambda(X+\alpha)$ and $D_{\lambda'}(X+\alpha')$ are distinct.
+The coefficient of $X^{2n}$ recovers the shift since $2n+1$ is odd.
+Undo it to recover the label. Thus, for $m$ labels the evaluations
+at the first translated block are all nonzero and distinct except
+with probability at most $(m+1)^2(2n+1)2^{-J}$.
+
+\sub{The other two blocks}
+For one such evaluation $e$ and the remaining translated blocks
+$U,V$, use the first $b$ binary coordinates of
+\[
+                      \frac{V}{U^2+eU+\theta e^2},                  \tag{10}
+\]
+where $\theta$ has absolute trace one. Output zeros for $e=0$.
+Conditional on separation, every nonempty parity of the $m$ outputs
+has bias at most $2m\,2^{-J}$, as on
+\href{\base/condense.pdf\#page=10}{U, page 10}. In detail, the shifted
+denominators are irreducible since $X^2+X+\theta$ has no root,
+and are distinct since translation preserves their linear coefficients.
+By trace duality a nonzero mask gives a nonzero field weight.
+Clear the denominators in the coefficient of the common last block.
+Reducing modulo any denominator with nonzero weight shows a nonzero
+numerator of degree below $2m$. Average the last block and use the
+root bound on the second.
+
+Consequently any $m$ distinct labels with predetermined translations
+give variation from independent uniform $b$-bit words at most
+\[
+        \big((m+1)^2(2n+1)+2^{mb}\,2m\big)2^{-J}.                   \tag{11}
+\]
+We need this only on short tuples. Full separation on the whole
+initial table is unnecessary. The first polynomial permits tags
+longer than one block.
+
+\topic{Reducing the list length}
+At current width $b$, starting at $w$, let $b'=\lfloor b/2\rfloor$.
+Use page 13 to map each $(v,i)$, $i\in\bits^{b'}$, to a $b$-bit
+entry index. Replace the table at $v$ by the entries so indexed,
+allowing repeats. More explicitly the new table at $v$ is
+$i\mapsto f_v(H_{v,i})$, where $H_{v,i}$ is the output of (10)
+and $f_v$ here denotes the current table. Define the total mean $S$ to be the sum over
+$v$ of the fraction of ones in its current table. For each fixed
+test we start with (9). Let
+\[
+             \tau_b=\eta/(4(b+1)),\qquad q_b=\lceil128T/(b+1)\rceil .
+\]
+Since $\sum_b\tau_b\le\eta$ over these successive widths $b\ge1$,
+it suffices to control the change in total mean by $\tau_b\mu$
+at each step. The sum bound follows by reading the widths backwards,
+at least doubling each time.
+
+\sub{A single step conditional on earlier success}
+We have $S\le 2\mu$. With independent index draws the new
+unnormalized count has mean $2^{b'}S$. The moment estimate of
+page 7 at order $2q_b$ gives failure probability at most
+\[
+       \left(\frac{3C_5 q_b}{\tau_b^2\mu 2^{b'}}\right)^{q_b}
+                     \le 2^{-(b+1)q_b/4}\le2^{-32T}.               \tag{12}
+\]
+Indeed $q_b\le130T/(b+1)$ for $b\le T$, and increasing $c$ ensures
+$q_b\le\mu$ and bounds the base by $2^{-(b+1)/4}$ uniformly,
+since $(b+1)2^{(b+1)/4-b'}$ is bounded.
+
+Only $2^{b}S$ or fewer tables are nonzero. Hence at most
+$2^{b+b'+1}\mu$ summands occur. For $m\le 2q_b$ we have
+$mb\le260T$, so (11) is at most $2^{-C_8 T/2}$ for sufficiently
+large $C_8$. Expanding the centered moment about the independent
+mean as on page 7 adds to (12) at most
+\[
+          2\cdot 2^{-C_8T/2}
+                   (2^{b+1}/\tau_b)^{2q_b}\le2^{-32T}
+\]
+for a sufficiently large fixed $C_8$ depending on $\eta$. This uses
+$q_b(b+1+\log(1/\tau_b))=O_\eta(T)$.
+
+\sub{Final count}
+There are $O(1+g)$ stages since $w=O(D^3)$. A union bound over
+steps and tests shows that except for $o(1)$ of uniform origins,
+every test has final count at least $(p-2\eta)\mu$ at width zero.
+The bound was uniform in the tag of the origin. Only the choice
+of origin was random in this argument.
+
+\topic{From origins to paths without advice}
+\sub{Which prefixes can be dropped?}
+For a fixed observer and candidate zero, a prefix with a continuation
+accepting fraction $p$ is deficient if it has fewer than
+$(p-2\eta)\mu$ accepted seeds. Every origin $b_*$ agreeing with
+its $B$ replies then fails some test on page 12. Indeed translate
+the continuation to relative $B$ replies for that origin and list the
+actual $A$ prefix. Translation preserves $p$ and gives a bijection
+between seeds matching the $B$ prefix and the offsets $v$. The final count in
+page 14's test is at most the actual count because of the discarded
+rank failures.
+
+In the ideal experiment use the actual uniform $B$ as the origin.
+Reaching a deficient prefix therefore has probability $o(1)$.
+This implication uses the event on the whole uniform origin space,
+before conditioning on the adaptive path. Summing contributions
+$2^{-(d+h)}(p-2\eta)\mu$ on the other prefixes and complementing
+decisions as on page 10 gives advantage at most $2\eta+o(1)$.
+Translation gives the same conclusion for each candidate.
+
+\sub{Uniform evaluation}
+Choose $c'_\eps$ sufficiently small that the $O(1+g)$ triples of
+$C_8T$-bit blocks fit outside the tag, and the distance inequality
+on page 11 holds. All constants in the block count are independent
+of $c'_\eps$. Round $J$ up to the next power of two for quadratic
+tower arithmetic if desired, allowing a factor two in this budget.
+A trace-one element exists by trace duality and may be found by
+testing basis vectors.
+
+On seed $b_{\rm in}$ compute $Zb_{\rm in}$ and each reserved block
+directly. Start with the empty index and evaluate the index maps of
+page 13 in \emph{reverse} stage order. Each step lengthens the
+index until we obtain $W(b_{\rm in})$ of length $w$. Use page 11
+to finish $P$. The blocks and labels are exactly those in the
+analysis with $b_{\rm in}=b_*+v$. There is no origin argument in
+the algorithm. The matrix constructions, field operations and
+number of evaluations all take deterministic polynomial time.
+
+\sub{Scope}
+This proves AR and completes AQ, since the range $k<n^{1/3}$
+eventually satisfies AR. The projection method of
+\href{\base/origins.pdf}{Theorem G} gives this order of loss for
+general encoders on a comparable range. Here the generator keeps
+the entire seed in the output, and a sampled list can represent
+an arbitrary subset of entry indices. This flexibility allows
+one mask to work with all projections of $A$.
+
+At the midpoint $T=\Theta(n)$ and this allocation of disjoint
+blocks does not fit. Pages 4--10 supply a linear public word in
+that case. The uniform midpoint question remains open.
+\end{document}

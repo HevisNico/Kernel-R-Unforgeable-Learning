@@ -1,0 +1,423 @@
+\input{../layout}
+\hypersetup{pdftitle={Only the offsets need a public choice},
+ pdfsubject={Fixed linear measurements, affine fibres and a finite selection problem}}
+\renewcommand{\running}{Only the offsets need a public choice}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/fd9d5703f9095584960afa04667e1288128caede/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\adv}{\operatorname{adv}_k}
+\newcommand{\ranknote}[2]{\href{\base/main.pdf\#page=#1}{#2}}
+\begin{document}
+\linespread{1.31}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{5pt}
+\pdfbookmark[1]{Theorems BZ and CA}{results}
+\mast{Pseudorandomness and complexity}{Only the offsets need a public choice}
+\noindent\textbf{Abstract.} Fix a short list of input parities. After
+their values are known, the public word only translates the last
+output coordinates. We construct all the directions of the affine pieces
+of each candidate fibre in uniform polynomial time. This reduces the
+remaining choice to selecting one offset per syndrome so that
+each test hits sufficiently many of its lists.
+\ruleend
+
+\sub{The experiment}
+Let $X$ be uniform on $\bits^n$, $d=n-k$. The observer gets either
+$f(X)$ or a uniform independent candidate, knows all parameters
+and may adaptively read $d$ individual coordinates of $X$ with
+unlimited computation. Write $\adv(f)$ for the maximum absolute
+acceptance gap. Logs are binary. Fix $0<\eps<1$ and take $n$ large,
+$.49n\le k\le .51n$.
+
+\boxnote{\textbf{Theorem BZ.} There are uniform deterministic
+polynomial-time maps $H,F,G$ with $H$ linear of rank $p=O_\eps(\log n)$
+and
+\[
+  f_b(x)=(F(x),G(x)+b(Hx)),\qquad k-m=\log\log k+O_\eps(1).
+\]
+Here $|F|=m-t$ and $|G|=t=O_\eps(\log n)$. Every choice of $b:\bits^p\to\bits^t$ gives a balanced map, even
+conditional on $Hx$. A public word of $O_\eps(n)$ bits suffices to
+specify $b$ with $\adv(f_b)\le\eps$. Each input reads one block
+of $O_\eps(\log n)$ public bits.}
+
+For each candidate and each $z$, its preimages with $Hx=z$
+form one affine space of dimension $n-p-m$. Its direction is
+computable before choosing $b$. With $p,t=O_\eps(\log^2 n)$,
+\textbf{Theorem CA} uses one $O_\eps(\log^2 n)$-bit block of a
+public word of $O_\eps(n)$ bits and gives the advantage guarantee for every candidate
+separately. The directions are independent even of the candidate.
+
+The public word can be drawn once with exponentially small failure
+probability. Choosing it in uniform deterministic polynomial time
+remains open. Outside this interval \href{\base/condense.pdf}{U}
+already gives the target loss without advice for the original experiment.
+
+\topic{Two ranks at different depths}
+Fix dyadic $0<\eta<\eps/64$. Write
+\[
+ D=\lceil\log(4n)\rceil,\quad g=\lceil\log(2(k+2))\rceil,\quad
+ r=\lceil\log(n/g)\rceil,\quad \ell=\lceil\log g\rceil+C,
+ \qquad m=k-\ell .
+\]
+Here $C$ is a sufficiently large integer depending on $\eta$.
+Fix the coins, cache repeats and pad to $d$ distinct reads.
+Stop after $d-r$ distinct reads. A prefix is a $(k+r)$-face $P$.
+Each leaf below it is a $k$-face $L$. Let $E_S$ be the direction
+of a face $S$. We give the conditions on $H,F,G$ used in the proof.
+
+\sub{Fix the header first}
+Let $z=Hx$ and let $a$ be a header at the start of $F$, possibly
+empty. At prescribed $z,a$ use a linear map
+\[
+              x\longmapsto (A_{z,a}x,B_{z,a}x)
+\]
+of $m_0=m-t$ and $t$ rows. The header rows depend only on $z$.
+Evaluation computes them first, then uses their actual value $a$.
+For every $z,a$ the stacked rows are onto on $\ker H$. Thus
+each target with that header, shifted or unshifted, has exactly
+$2^{n-p-m}$ preimages for each $z$. The direction is
+$\ker H\cap\ker A_{z,a}\cap\ker B_{z,a}$. Linear elimination with
+fixed basis choices gives a permutation by retaining $z$ and the
+free variables. Inversion has the same access to $b$ as evaluation. The free
+positions are determined from $z$ and the header, so the inverse
+can locate them from the permuted word.
+
+\sub{The two tests}
+For each good header, every $P$ and every $L\subset P$ as above,
+require all but an $\eta$ fraction of \emph{uniform} $z$ to pass both
+\begin{align}
+ A_{z,a}(E_L\cap\ker H)&=\bits^{m_0},                              \tag{1}\\
+ E_P\cap\ker H\cap\ker A_{z,a}\cap\ker B_{z,a}&=0.                  \tag{2}
+\end{align}
+Also require $\rk(H|_{E_L})\ge p-1$. The syndrome on $L$ is
+therefore uniform on a coset of size at least $2^{p-1}$, so at most
+$2\eta$ of its mass is lost. No rank test uses the answers.
+
+For BZ the exceptional header fraction is $2^{-\Omega_\eps(n)}$.
+CA takes the empty header, which always qualifies. Pages 3--5
+construct these data. Pages 6--9 choose the offsets.
+
+\topic{A short syndrome and the first rows}
+\sub{One missing syndrome bit at most}
+Take $p=C_1D$ in BZ or $p=C_1D^2$ in CA, for a sufficiently
+large fixed integer $C_1$. Put $q=2^{\lfloor D/4\rfloor}$.
+For $u\in\bits^p$ form the polynomial with those coefficients over
+$\F_q$. Evaluate at all $q$ points and apply all $q$ binary linear
+forms to each value. Repeat this $q^2$-bit word to length $n$,
+truncating the last repetition. This encodes $u$ as $u^\top H$.
+
+Every nonzero $u$ has relative weight $1/2+o(1)$ uniformly, by
+the root bound $p-1=o(q)$ and $q^2=o(n)$. Thus $H$ has full
+row rank. Two independent row combinations have only
+$(1/4+o(1))n$ common zeros, by averaging the four characters
+of their span. They cannot vanish together on $k$ positions.
+The rank bound on page 2 follows. In particular
+the entire $z$ serves as the index in the rank calculations.
+Those calculations start with the uniform law and tolerate a
+factor of two on failure probabilities when restricted to a face.
+
+\sub{The first rows in CA}
+For $m_0=k-p-b_0$ with $b_0=C_2D$ and a sufficiently large
+absolute integer $C_2$, use \ranknote{2}{A, equation (3)} with
+error parameter $u=1$ there and starting dimension $k-p$.
+It supplies $m_0$ rows using $O(D^2)$ bits of a uniform $z$.
+For every fixed $L$ the direction $E_L\cap\ker H$ has dimension
+at least $k-p$. Hence (1) holds except on an $o(1)$ fraction of
+uniform syndromes. Reserve disjoint bits for page 5.
+Here no header is used.
+
+\sub{The first rows in BZ}
+Use the constant number $B$ of blocks of
+\ranknote{5}{Theorem B, pp.~5--8}, at accuracy $\eta$,
+increasing $B$ if necessary. There is only one level since $k/n$
+is bounded below. Replace its syndrome by our $p$ rows and
+take its partition, header and sampler seeds directly from
+disjoint coordinates of $z$. The preliminary length is
+\[
+                m_0=B\lfloor k/B\rfloor-B(p+b_0)
+\]
+with $b_0=C_2D$ large enough for the margins of B. The next
+page checks the use of this result before any conditioning on
+the actual syndrome or header.
+
+\topic{Checking the header argument in BZ}
+Fix a $k$-face $L$. In this calculation $z$ is uniform, regardless
+of which syndromes are supported on $L$. The fixed accuracy in
+\ranknote{5}{B, equation (6)} makes the partition failure probability
+at most $\eta/4$. The number of blocks $B$ is a fixed power of two.
+Write $\Delta=\lceil\sqrt k\, B^{-1/5}\rceil$, $v_0=\lfloor k/B\rfloor-2\Delta$.
+On a successful partition each block has $k/B\pm\Delta/2$ free bits.
+
+\sub{Fixing the linear rows}
+The first $\lfloor k/(4B)\rfloor$ rows in each block supply the
+header. They use no header value. For each fixed partition the
+half-rank test of \ranknote{2}{A, page 2} makes them jointly onto on
+the separate block syndrome kernels except with probability $o(1)$.
+Only $p=O_\eps(D)=o(\Delta)$ dimensions per block are charged.
+
+For a prescribed header $a$, use the two sampled tests of
+\ranknote{4}{B, pp.~4--6} to reach $v_0$ permanent rows in each
+block, and to retain $4\Delta$ temporary bits injective on the
+remaining free direction there. The kernel of the block syndrome
+costs at most $p$ dimensions. On those kernels the remaining images
+have dimensions $r_i\ge k_i-v_0-p$, with $k_i$ the block free counts.
+
+\sub{Combining the temporary bits}
+The final $B$ groups each have $2\Delta-p-b_0$ bits. The capacities
+$r_i-b_0$ lie in $[\Delta,3\Delta]$ and their sum covers the total
+group length since $\sum k_i=k$. The graph in
+\ranknote{7}{B, p.~7} connects every set of at most $B/8$ blocks to
+at least four times as many output groups. The reverse expansion
+and the absence of empty $B/8$ by $B/8$ rectangles give the
+capacity bound for larger sets. Thus \ranknote{7}{B, equation (8)} and its quotient
+rank recurrence give (1) on the direct sum of the separate kernels,
+hence on $E_L\cap\ker H$.
+
+The full collection of local tests in \ranknote{4}{B, equation (5)}
+still fits. The free sets, partition and earlier seeds use
+$O((k/B)\log(\mathrm e nB/k))+O_\eps(D^2)$ bits per local test.
+Final image and quotient tests use $O(\Delta^2)+O_\eps(D^2)$
+bits with absolute leading constant. For large fixed $B$ these
+costs are below $k/100$. Thus outside a $2^{-\Omega(n)}$ fraction
+of headers the remaining total failure is $o(1)$ for every face.
+All seeds together use $O_\eta(D)$ bits independently of $C_1$.
+This proves (1) with failure at most $\eta/4+o(1)$.
+
+\topic{Completing the rows before choosing any offset}
+Fix a good header $a$, a prefix $P$ and a leaf $L\subset P$.
+In either construction, first expose just the bits of a uniform
+$z$ used for $A_{z,a}$. When (1) holds, the space
+\[
+           V=E_P\cap\ker H\cap\ker A_{z,a}
+\]
+has dimension at most $j=k+r-p+1-m_0$, since the kernel
+of $H$ on $E_P$ has dimension at most $k+r-p+1$. We have
+\[
+        t-j=p-1-r-\ell\ge p/2,\qquad j\le 2(B+1)p
+\]
+eventually for large $C_1$, using $B=1$ for CA.
+Thus the remaining rows can separate every element of $V$.
+
+\sub{A short seed even when the slack is a small fraction}
+Use fresh bits of $z$. For a fixed $j$-space append rows of the
+half-rank construction of \ranknote{2}{A, page 2}, starting at $j$
+and updating the dimension to its rounded-up half until at most
+$p/2$ remains. Extend a smaller space to dimension $j$ for the
+analysis. This takes $O_\eta(1)$ rounds. At the start of every such
+round the dimension is above $p/2$, large enough for the half-rank
+lemma on increasing $C_1$. At each step the current
+kernel is fixed conditional on the values of the earlier successful rows. All steps succeed
+except with probability $o(1)$.
+
+For the remaining dimension $q'$ use the injective condenser of
+\ranknote{2}{A, equation (2)} with at most $5q'/4+O(D)$ rows.
+The total is at most $j+p/8+O(D)\le t$. Pad if needed.
+All seed lengths together here are $O_\eta(D)$, with constants
+independent of $C_1$. Thus one can first fix $B,C_2$ and then
+take $C_1$ large enough for both parts of the construction.
+This proves (2) jointly with (1) at the claimed failure probability.
+
+\sub{Making balance exact}
+For every $z$, first repair dependent header rows on $\ker H$
+by replacing them with independent ones. For each $a$ separately
+complete the preliminary rows and then the last rows, retaining
+an original row whenever it increases rank on $\ker H$, and
+filling the vacant places by basis extension. Retain all independent
+original rows before filling each part. On (1) no preliminary row
+changes. On (1)--(2) the final row span on $\ker H$ only increases.
+The repairs use no face or acceptance test.
+
+\topic{Lists of permissible offsets}
+Fix a candidate $(y,y')$ with good header $a$ at the start of $y$,
+a prefix $P$, and a labelled continuation of $r$ fresh reads.
+Write $\alpha$ for its accepting leaf fraction. For a syndrome $z$
+discard every accepting leaf $L$ for which either (1) or (2) fails,
+using the repaired matrices. Take the list
+\[
+ S_z=\{y'+B_{z,a}x:\ x\text{ lies in a retained leaf},\
+                        Hx=z,\ A_{z,a}x=y\}\ \subseteq\bits^t .
+\]
+These are sets, independent of all public choices. For prescribed
+$b(z)$ they charge one hit precisely if $b(z)\in S_z$.
+
+\sub{No loss from merging entries}
+Two contributing points giving the same offset differ by a vector
+of $E_P\cap\ker H\cap\ker A_{z,a}\cap\ker B_{z,a}$. It is zero
+by (2), even if the two leaves differ. Thus the list size equals
+the number of preliminary matches. In BZ there are polynomially
+many syndromes and offsets. All lists for one test can be produced
+in polynomial time by solving linear systems on the leaves. In CA
+their explicit enumeration takes $2^{O_\eps(D^2)}$ time.
+
+\sub{Total demand and demand in a group}
+Put $\mu=2^{r+\ell}$ and $\lambda_z=2^{-t}|S_z|$. Let $N$ be
+the least power of two at least $64n/\eta$. Use the first $\log N$
+bits of $z$ as the group $i$. Write $K=\mu/N$ and
+$\lambda_i^*=\sum_{z\text{ in }i}\lambda_z$. Then
+\[
+           \sum_i\lambda_i^*\ge(\alpha-2\eta)\mu,\qquad
+           \lambda_i^*\le 2K .                                    \tag{3}
+\]
+Indeed each accepting leaf has $2^k$ points. At least $1-2\eta$
+of their mass has a passing syndrome. For each such supported
+syndrome a fraction exactly $2^{-m_0}$ matches $y$ by (1).
+Multiplication by $2^{-t}$ gives the lower bound. On any leaf
+the group has mass at most $2/N$ by the rank of $H$, even before
+discarding any failures. This proves the upper bound.
+
+Both inequalities concern the fixed lists. They do not require
+the group to be uniform after disclosure of the candidate. The two ranks have different
+jobs. The first gives the size on each leaf. The second justifies
+adding these sizes across leaves without any collision correction.
+
+\topic{Choosing one offset per syndrome}
+Let $w$ be the least power of two at least $\max(p,t)$. Work
+in the field of size $2^w$, built by the quadratic extensions of
+\href{\base/translate.pdf\#page=10}{R, p.~10}.
+Write $z=(i,s)$ and pad $s$ injectively into the field.
+With two field elements $u_i,v_i$ per group, take
+\[
+                    b(z)=\pi_t(u_i s+v_i),                          \tag{4}
+\]
+where $\pi_t$ keeps the first $t$ binary coordinates.
+In particular the adjustment is affine in the remaining syndrome
+bits at a fixed group. Its value has no dependence on the candidate
+or on any other input coordinate once the syndrome is known.
+
+\sub{A fixed test}
+For a uniform pair $u_i,v_i$ let $C_i$ count the words $z$ in the
+group for which (4) belongs to $S_z$. Distinct arguments have
+independent uniform values by the invertible two-point evaluation
+matrix. Consequently
+\[
+           \E C_i=\lambda_i^*,\qquad
+           \operatorname{Var} C_i
+           =\sum_{z\text{ in }i}\lambda_z(1-\lambda_z)
+           \le\lambda_i^*\le 2K .
+\]
+Call a pair bad at group $i$ if $C_i<\lambda_i^*-\eta K$.
+Its bad fraction is at most $2/(\eta^2 K)\le\eta/32$ by Chebyshev.
+Indeed $\mu\ge2^C n$ and $N<128n/\eta$. Fix $C$ large enough
+that $2^C\eta/128\ge64/\eta^3$.
+
+\sub{What the selection must accomplish}
+If fewer than $\eta N$ groups are bad, the others lose at most
+$\eta NK$ in total, and the bad groups lose at most $2\eta NK$.
+Thus at least $(\alpha-5\eta)\mu$ of this test's entries are hit.
+Each hit gives a different accepting input with the prescribed
+candidate.
+
+\boxnote{It therefore suffices to find a function of $p$ bits
+selecting an offset in $\bits^t$ for each $z$, with
+\[
+      \sum_z \ind_{\{b(z)\in S_z\}}\ \ge\ (\alpha-5\eta)\mu       \tag{5}
+\]
+for the tests on page 6 at good headers. The affine formula (4)
+gives a short public representation. A uniform solution of (5)
+need not have that form.}
+
+\sub{Finite check}
+The eight-bit example in \texttt{check\_offsets.py} uses two groups
+of four syndromes and all $16^2$ pairs of affine maps over $\F_4$.
+Every table preserves balance. With four reads the exact optimal
+adaptive advantage is $33/64$ at zero offsets and $123/256$ for
+the best table. This illustrates the selection issue at small
+parameters outside the asymptotic guarantee.
+
+\topic{One public word and no test of header quality}
+Generate the pairs of (4) by the restarted walk of
+\href{\base/lookup.pdf\#page=4}{BX, p.~4}, with batch size $w$.
+In a block choose a uniform $2w$-bit start in the integer square
+of side $2^w$, then use $s_0$ lazy Margulis moves (four bits per move) per new group,
+where $(31/32)^{s_0}\le q_0=\eta/32$. Interpret the vertex
+coordinates as field elements only after walking. Restart with
+independent bits after $w$ groups, padding the last batch. This
+uses $\lceil N/w\rceil$ blocks of $2w+4s_0(w-1)$ bits each.
+One evaluation uses only its own block, addressed by the first
+$\log N$ parities and division by $w$.
+
+\sub{A stronger simultaneous test}
+Form lists even at bad headers by exactly the same rank checks.
+The upper bound in (3) still holds since contributions are retained
+only where both ranks pass. The walk estimate therefore applies at
+\emph{every} header. For any specified $l$ groups the probability
+all are bad is at most $(2q_0)^l$. Indeed within a batch the
+endpoint norms are at most $\sqrt{q_0}$ and every intervening
+transition has norm at most $q_0+q_0$ between bad sets, by splitting
+off uniform averaging. Multiply over batches.
+
+With $l=\lceil\eta N\rceil$ the chance that so many groups are
+bad is at most $\binom Nl(2q_0)^l\le(\mathrm e/16)^l\le 2^{-64n}$.
+There are at most $2^m3^n n^{2^r}2^{2^r}<2^{8n}$ tests for large
+$n$, including candidates, prefixes and labelled trees. Thus with
+probability $1-2^{-\Omega(n)}$ the word satisfies
+\[
+  \sum_z\left(2^{-t}|S_z|-\ind_{\{b(z)\in S_z\}}\right)
+                                     \le 3\eta\mu                 \tag{6}
+\]
+for every test. This implies (5) at good headers by (3). For fixed $n$, a union
+over central $k$ permits initial segments of one word.
+
+\sub{Why all continuations are covered}
+At a good candidate sum (5) over reached prefixes, using the
+actual continuations. Divide by the fibre size
+$2^{n-m}=2^{d-r}\mu$. Real acceptance conditional on this
+candidate is at least ideal acceptance minus $5\eta$. Complement
+the labels for the reverse bound. Average over coins and charge
+exceptional candidates their uniform mass, zero for CA. This
+proves both theorems. In CA the empty header also means each
+fixed syndrome selects a single linear part for all candidates.
+
+\linespread{1.18}\selectfont
+\topic{What remains to compute}
+\sub{A selection problem with explicit input lists}
+In BZ, inequality (6) has a polynomial-time check for each
+specified test. One can even list all block choices violating the
+local inequality $C_i\ge\lambda_i^*-\eta K$ in polynomial time.
+A block has $O_\eps(\log n)$ bits and covers only $w$ groups.
+These lists depend on the test and the block address alone.
+
+In detail, for each test $T$, block index $j$ and possible block
+word $v$, let $d_{T,j}(v)$ count bad groups in the block, ignoring
+padding. A sufficient condition on the chosen words $v_j$ is
+\[
+               \sum_j d_{T,j}(v_j)<\eta N
+                       \quad\text{for every }T .                  \tag{7}
+\]
+This is one system of sums of functions of single variables.
+The domains, numbers of variables and time to generate any one
+row are polynomial. There are exponentially many rows. Every
+entry lies in $\{0,\ldots,w\}$.
+
+\sub{A deterministic baseline}
+After fixing some blocks, the number of completions violating (7)
+for one test is computed by multiplying the polynomials
+\[
+         \prod_{j\ {\rm unfixed}}\left(\sum_v X^{d_{T,j}(v)}\right)
+\]
+and summing coefficients from $\lceil\eta N\rceil$ minus the
+already incurred cost upwards. Degrees are at most $N$, with
+$O_\eps(n)$-bit counts. Sum over tests. The expected number
+of violated rows starts below one by page 8. Fix each block to
+minimize that conditional expectation, so it ends at zero.
+This takes $2^{O_\eps(n)}$ time and polynomial space, regenerating
+one row at a time. Nothing here improves the general setup
+exponent of \href{\base/translate.pdf}{R}.
+
+\boxnote{The open step is a deterministic polynomial-time choice
+of offsets. Either (6) directly or (7) for the short blocks would
+suffice. Checking one row efficiently does not yet select words
+for all rows.}
+
+\sub{Comparison with the previous lookup}
+\href{\base/lookup.pdf}{BX} reads fewer public bits and has a longer
+uniform prefix. Here the index is a fixed linear measurement,
+every public choice preserves exact balance, and the same affine
+directions work for all public choices. In particular $f_b(x)+f_0(x)$
+is constant on each of the $2^p$ syndrome classes.
+\end{document}
