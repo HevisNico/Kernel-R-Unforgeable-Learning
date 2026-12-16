@@ -211,4 +211,153 @@ theorem norm_expect_mfam_cross {n m k v : ℕ} (hn : m + k + v = n) (hm : 2 ≤ 
   rw [hc]
   exact mul_le_mul_of_nonneg_left (cross_pattern_sum hn hm hX hY h01 hj) (by positivity)
 
+/-! ### Grouping the frequencies by valuation -/
+
+/-- The `2`-adic valuation of a nonzero integer. -/
+def val2 (h : ℤ) : ℕ := h.natAbs.factorization 2
+
+/-- The odd part of a nonzero integer. -/
+def odd2 (h : ℤ) : ℤ := h.sign * ((h.natAbs / 2^(val2 h) : ℕ) : ℤ)
+
+theorem val2_spec {h : ℤ} (hh : h ≠ 0) :
+    h = 2^(val2 h) * odd2 h ∧ Odd (odd2 h) ∧
+      (odd2 h).natAbs * 2^(val2 h) = h.natAbs := by
+  have hn : h.natAbs ≠ 0 := Int.natAbs_ne_zero.mpr hh
+  have hsplit : 2^(val2 h) * (h.natAbs / 2^(val2 h)) = h.natAbs :=
+    Nat.ordProj_mul_ordCompl_eq_self h.natAbs 2
+  have hMo : Odd (h.natAbs / 2^(val2 h)) := by
+    have hnd : ¬ 2 ∣ (h.natAbs / 2^(val2 h)) := Nat.not_dvd_ordCompl Nat.prime_two hn
+    exact Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hnd)
+  have hsign : h.sign * (h.natAbs : ℤ) = h := Int.sign_mul_natAbs h
+  have hsgn : h.sign = 1 ∨ h.sign = -1 := by
+    rcases lt_trichotomy h 0 with hlt | heq | hgt
+    · exact Or.inr (Int.sign_eq_neg_one_of_neg hlt)
+    · exact absurd heq hh
+    · exact Or.inl (Int.sign_eq_one_of_pos hgt)
+  refine ⟨?_, ?_, ?_⟩
+  · rw [odd2]
+    calc h = h.sign * (h.natAbs : ℤ) := hsign.symm
+      _ = h.sign * ((2^(val2 h) * (h.natAbs / 2^(val2 h)) : ℕ) : ℤ) := by rw [hsplit]
+      _ = 2^(val2 h) * (h.sign * ((h.natAbs / 2^(val2 h) : ℕ) : ℤ)) := by push_cast; ring
+  · rw [odd2]
+    have hM : Odd (((h.natAbs / 2^(val2 h) : ℕ) : ℤ)) := by
+      obtain ⟨c, hc⟩ := hMo
+      exact ⟨(c : ℤ), by rw [hc]; push_cast; ring⟩
+    rcases hsgn with h1 | h1 <;> rw [h1]
+    · rwa [one_mul]
+    · obtain ⟨c, hc⟩ := hM
+      exact ⟨-c - 1, by rw [hc]; ring⟩
+  · rw [odd2, Int.natAbs_mul]
+    have : (h.sign).natAbs = 1 := by rcases hsgn with h1 | h1 <;> rw [h1] <;> rfl
+    rw [this, one_mul, Int.natAbs_natCast, mul_comm, hsplit]
+
+theorem val2_lt {V : ℕ} {h : ℤ} (hh : h ≠ 0) (hlt : h.natAbs < 2^V) : val2 h < V := by
+  obtain ⟨-, -, hab⟩ := val2_spec hh
+  have h1 : 1 ≤ (odd2 h).natAbs := by
+    rcases Nat.eq_zero_or_pos (odd2 h).natAbs with h0 | h0
+    · rw [h0, zero_mul] at hab
+      exact absurd hab.symm (Int.natAbs_ne_zero.mpr hh)
+    · exact h0
+  have h2 : 2^(val2 h) ≤ h.natAbs := by
+    calc 2^(val2 h) = 1 * 2^(val2 h) := (one_mul _).symm
+      _ ≤ (odd2 h).natAbs * 2^(val2 h) := Nat.mul_le_mul_right _ h1
+      _ = h.natAbs := hab
+  exact (Nat.pow_lt_pow_iff_right (by norm_num)).mp (lt_of_le_of_lt h2 hlt)
+
+theorem odd2_le {V : ℕ} {h : ℤ} (hh : h ≠ 0) (hlt : h.natAbs < 2^V) :
+    (odd2 h).natAbs ≤ 2^(V - val2 h) := by
+  obtain ⟨-, -, hab⟩ := val2_spec hh
+  have hv := val2_lt hh hlt
+  have hpow : (2:ℕ)^V = 2^(V - val2 h) * 2^(val2 h) := by
+    rw [← pow_add]
+    congr 1
+    omega
+  rw [hpow, ← hab] at hlt
+  exact le_of_lt (Nat.lt_of_mul_lt_mul_right hlt)
+
+/-- The frequencies of valuation `v` among `0 < |h| < H`. -/
+def freqs (H : ℕ) (v : ℕ) : Finset ℤ :=
+  ((Ioo (-(H:ℤ)) (H:ℤ)).erase 0).filter fun h => val2 h = v
+
+theorem mem_freqs {H v : ℕ} {h : ℤ} :
+    h ∈ freqs H v ↔ (h ≠ 0 ∧ h.natAbs < H) ∧ val2 h = v := by
+  rw [freqs, mem_filter, mem_erase, mem_Ioo]
+  constructor
+  · rintro ⟨⟨hne, h1, h2⟩, hv⟩
+    exact ⟨⟨hne, by omega⟩, hv⟩
+  · rintro ⟨⟨hne, hab⟩, hv⟩
+    refine ⟨⟨hne, ?_, ?_⟩, hv⟩ <;> omega
+
+/-- The frequencies split into the groups of each valuation. -/
+theorem sum_freqs {V : ℕ} (f : ℤ → ℂ) :
+    ∑ v ∈ range V, ∑ h ∈ freqs (2^V) v, f h =
+      ∑ h ∈ ((Ioo (-((2^V : ℕ):ℤ)) ((2^V : ℕ):ℤ)).erase 0), f h := by
+  refine sum_fiberwise_of_maps_to (fun h hh => ?_) f
+  rw [mem_erase, mem_Ioo] at hh
+  refine mem_range.mpr (val2_lt hh.1 ?_)
+  omega
+
+/-- The part of the error term of the Fejér mean carried by the frequencies
+of valuation `v`. -/
+def groupSum (n : ℕ) (X Y : Word) (H v : ℕ) (z0 : G n) (z : Pair) : ℂ :=
+  ∑ h ∈ freqs H v, coef H z0 h * Mfam (pats X Y) (prodPat n X Y z) h
+
+/-- **Expansion of one group into cross terms.** Since `‖c_h‖ ≤ 1`, the
+squared norm of a group is at most the sum of the moduli of the averages of
+`M_h conj M_{h'}`. -/
+theorem group_expand (n : ℕ) (X Y : Word) (H v : ℕ) (z0 : G n) :
+    𝔼 z ∈ space n, lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 ≤
+      ∑ h ∈ freqs H v, ∑ h' ∈ freqs H v,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+          conj (Mfam (pats X Y) (prodPat n X Y z) h'))‖ := by
+  have hnn : 0 ≤ 𝔼 z ∈ space n, lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 :=
+    expect_nonneg fun z _ => mul_nonneg (lowFlag_nn _) (sq_nonneg _)
+  have hpt : ∀ z : Pair, ((lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 : ℝ) : ℂ) =
+      ∑ h ∈ freqs H v, ∑ h' ∈ freqs H v,
+        (coef H z0 h * conj (coef H z0 h')) * ((lowFlag z.1 : ℂ) *
+          (Mfam (pats X Y) (prodPat n X Y z) h *
+            conj (Mfam (pats X Y) (prodPat n X Y z) h'))) := by
+    intro z
+    have h1 : ((lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 : ℝ) : ℂ) =
+        (lowFlag z.1 : ℂ) * (groupSum n X Y H v z0 z * conj (groupSum n X Y H v z0 z)) := by
+      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
+      push_cast
+      ring
+    rw [h1, groupSum, map_sum, sum_mul_sum, mul_sum]
+    refine sum_congr rfl fun h _ => ?_
+    rw [mul_sum]
+    refine sum_congr rfl fun h' _ => ?_
+    rw [map_mul]
+    ring
+  have hswap : ((𝔼 z ∈ space n, lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 : ℝ) : ℂ) =
+      ∑ h ∈ freqs H v, ∑ h' ∈ freqs H v, (coef H z0 h * conj (coef H z0 h')) *
+        (𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+          conj (Mfam (pats X Y) (prodPat n X Y z) h'))) := by
+    rw [SixFifths.Lattice.ofReal_expect, expect_congr rfl (fun z _ => hpt z), expect_sum_comm]
+    refine sum_congr rfl fun h _ => ?_
+    rw [expect_sum_comm]
+    refine sum_congr rfl fun h' _ => ?_
+    exact (mul_expect _ _ _).symm
+  calc 𝔼 z ∈ space n, lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2
+      = ‖((𝔼 z ∈ space n, lowFlag z.1 * ‖groupSum n X Y H v z0 z‖^2 : ℝ) : ℂ)‖ := by
+        rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnn]
+    _ ≤ ∑ h ∈ freqs H v, ∑ h' ∈ freqs H v, ‖(coef H z0 h * conj (coef H z0 h')) *
+          (𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+            conj (Mfam (pats X Y) (prodPat n X Y z) h')))‖ := by
+        rw [hswap]
+        exact (norm_sum_le _ _).trans (sum_le_sum fun h _ => norm_sum_le _ _)
+    _ ≤ _ := by
+        refine sum_le_sum fun h _ => sum_le_sum fun h' _ => ?_
+        rw [norm_mul, norm_mul, RCLike.norm_conj]
+        have hc1 := norm_coef_le H z0 h
+        have hc2 := norm_coef_le H z0 h'
+        have hc0 : (0:ℝ) ≤ ‖coef H z0 h‖ := norm_nonneg _
+        have hc0' : (0:ℝ) ≤ ‖coef H z0 h'‖ := norm_nonneg _
+        have hn0 : (0:ℝ) ≤ ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) *
+            (Mfam (pats X Y) (prodPat n X Y z) h *
+              conj (Mfam (pats X Y) (prodPat n X Y z) h'))‖ := norm_nonneg _
+        have hprod : ‖coef H z0 h‖ * ‖coef H z0 h'‖ ≤ 1 := by
+          nlinarith [mul_nonneg (sub_nonneg.mpr hc1) hc0']
+        exact (mul_le_mul_of_nonneg_right hprod hn0).trans_eq (one_mul _)
+
 end SixFifths.Lattice
