@@ -1483,4 +1483,69 @@ theorem vplus_bound_params [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintyp
 
 end Density
 
+/-! ### Binary matrices -/
+
+section Binary
+
+variable {ι : Type*} {n r : ℕ}
+
+/-- The stack of the binary `n × r` matrices indexed by `S`, an `(|S| n) × r` matrix. -/
+def stackMatrix (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) (S : Finset ι) :
+    Matrix (S × Fin n) (Fin r) (ZMod 2) :=
+  Matrix.of fun p c => Mat p.1 p.2 c
+
+/-- The rank promise of the note: every stack of at most `t` distinctly indexed matrices has
+full row rank. -/
+def FullRowRank (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) (t : ℕ) : Prop :=
+  ∀ S : Finset ι, S.card ≤ t → (stackMatrix Mat S).rank = S.card * n
+
+/-- The map `u ↦ M_j u` of a binary matrix. -/
+def matHom (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) (j : ι) :
+    (Fin r → ZMod 2) →+ (Fin n → ZMod 2) :=
+  (Matrix.mulVecLin (Mat j)).toAddMonoidHom
+
+lemma matHom_apply (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) (j : ι) (u : Fin r → ZMod 2) :
+    matHom Mat j u = Matrix.mulVec (Mat j) u := rfl
+
+lemma rankPromise_of_fullRowRank (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) {t : ℕ}
+    (h : FullRowRank Mat t) : RankPromise (matHom Mat) t := by
+  intro S hS y
+  have hsurj : Function.Surjective (stackMatrix Mat S).mulVecLin := by
+    rw [← LinearMap.range_eq_top]
+    apply Submodule.eq_top_of_finrank_eq
+    rw [Module.finrank_fintype_fun_eq_card, Fintype.card_prod, Fintype.card_coe,
+      Fintype.card_fin]
+    exact h S hS
+  obtain ⟨u, hu⟩ := hsurj (fun p => y p.1 p.2)
+  refine ⟨u, fun j hj => ?_⟩
+  funext a
+  have := congrFun hu (⟨j, hj⟩, a)
+  rw [matHom_apply]
+  simpa [stackMatrix, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct] using this
+
+/-- **Square lemma for binary matrices.** `x ∈ 𝔽₂ⁿ`, `u ∈ 𝔽₂ʳ`, addresses `x + M_j u`, sign
+tables, every stack of at most `t` matrices of full row rank, `4M ≤ t`, `|H| ≤ 3t - 8M`, and
+`P` of degree at most `M` on the sign cube. -/
+theorem square_lemma_binary [Fintype ι] [DecidableEq ι]
+    (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) {t m : ℕ} (hrank : FullRowRank Mat t)
+    (hm : 4 * m ≤ t) (T : ι → (Fin n → ZMod 2) → ℤˣ) (g : (Fin n → ZMod 2) → ℝ)
+    (H : Finset ι) (hH : H.card + 8 * m ≤ 3 * t) (P : (ι → ℤˣ) → ℝ) (hP : IsDegLE P m) :
+    |𝔼 w : (Fin n → ZMod 2) × (Fin r → ZMod 2), g w.1 *
+        (∏ j ∈ H, sgn (T j (w.1 + Matrix.mulVec (Mat j) w.2))) * P (fun j => T j (w.1 + Matrix.mulVec (Mat j) w.2))| ^ 4
+      ≤ eta g * normRho (matHom Mat) T P ^ 4 :=
+  square_lemma_signs (matHom Mat) (rankPromise_of_fullRowRank Mat hrank) hm T g H hH P hP
+
+/-- **(eq:top) for binary matrices**, with `η(g) ≤ η₀` as a parameter. -/
+theorem eq_top_binary [Fintype ι] [DecidableEq ι]
+    (Mat : ι → Matrix (Fin n) (Fin r) (ZMod 2)) {t m : ℕ} (hrank : FullRowRank Mat t)
+    (hm : 4 * m ≤ t) (hb : Fintype.card ι + 8 * m ≤ 3 * t) (T : ι → (Fin n → ZMod 2) → ℤˣ)
+    (g : (Fin n → ZMod 2) → ℝ) {η₀ : ℝ} (hη : eta g ≤ η₀) (P : (ι → ℤˣ) → ℝ)
+    (hP : IsDegLE P m) :
+    |𝔼 w : (Fin n → ZMod 2) × (Fin r → ZMod 2), g w.1 *
+        (∏ j, sgn (T j (w.1 + Matrix.mulVec (Mat j) w.2))) * P (fun j => T j (w.1 + Matrix.mulVec (Mat j) w.2))| ≤
+      η₀ ^ (1 / 4 : ℝ) * normRho (matHom Mat) T P :=
+  eq_top (matHom Mat) (rankPromise_of_fullRowRank Mat hrank) hm hb T g hη P hP
+
+end Binary
+
 end Leak.Square
