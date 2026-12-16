@@ -1,7 +1,8 @@
 module
 
 public import AndreevControlBound
-public import AndreevBitComplexity
+public import AndreevParsimonious
+public import AndreevTowerBound
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
@@ -10,7 +11,7 @@ public import ArithWeilTranslate
 public import AndreevTowerFamilies
 public import Mathlib.NumberTheory.PrimesCongruentOne
 
-/-! # The two finite reductions and the conditional field-size bound
+/-! # Polynomial-time parsimonious reductions over prime fields
 
 The quadratic character estimate follows from the quadratic level counts
 in the arithmetic library of this project. The construction uses a larger
@@ -20,11 +21,10 @@ uses a second moment to choose the variable cosets. A cubic substitution
 reduces the auxiliary search to quadratic discrepancy, which also supplies
 the control estimates and the forcing argument for the enlarged lists.
 
-The matrices, degree restrictions, exact counts and Boolean verification
-are unconditional. Only the polynomial upper bound on the prime uses
-the quantitative least-prime hypothesis. The two forward programs
-have polynomial bit cost exactly under the restricted tower estimate
-as proved in AndreevBitComplexity.
+Theorems equal_program and rate_program combine the exact witness
+bijections with the cost and output bounds for the same two programs.
+The least-prime theorem in AndreevTowerBound suffices for both and
+for the polynomial-size projections at the end of this file.
 -/
 
 @[expose] public section
@@ -136,6 +136,19 @@ theorem rate_computed (g : Circuit n v) (ha : 0 < a) (hab : a < b) :
       Nonempty ({x // g.Accept x} ≃ Forward.Accepted z.1 z.2.1 z.2.2) :=
   Pad.sound (search quadratic_bound) quadratic_bound g ha hab
 
+open BitProgram in
+/-- The equal-list reduction from fan-in-two circuits. The target includes
+the precise list sizes and both inequalities on the dimension. -/
+theorem equal_program : Parsimonious equalTarget Forward.reduce :=
+  equal_of_estimate (search quadratic_bound) quadratic_bound Tower.linnik
+
+open BitProgram in
+/-- The parsimonious reduction for every fixed rational rate in (0,1).
+Each fixed pair of parameters gives one program for all circuit sizes. -/
+theorem rate_program (ha : 0 < a) (hab : a < b) :
+    Parsimonious (rateTarget a b) (Pad.reduce a b) :=
+  rate_of_estimate (search quadratic_bound) quadratic_bound Tower.linnik ha hab
+
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
@@ -239,6 +252,15 @@ theorem equal_reduction (bound : PrimeBound c L) : Reduction Instance.equalLists
 theorem rate_reduction (bound : PrimeBound c L) (ha : 0 < a) (hab : a < b) :
     Reduction (Instance.rate a b) :=
   rate_on_tower (Tower.of_general bound) ha hab
+
+/-- Polynomial-size projections, with no arithmetic hypotheses. -/
+theorem equal : Reduction Instance.equalLists := by
+  obtain ⟨_,_,bound⟩ := Tower.linnik
+  exact equal_on_tower bound
+
+theorem rate (ha : 0 < a) (hab : a < b) : Reduction (Instance.rate a b) := by
+  obtain ⟨_,_,bound⟩ := Tower.linnik
+  exact rate_on_tower bound ha hab
 
 end Families
 end Andreev

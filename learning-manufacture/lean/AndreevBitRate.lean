@@ -22,14 +22,25 @@ theorem fast_render : Fast (fun x : Product.Input × ℕ => render x.1 x.2) :=
 
 variable {p t k D v n : ℕ}
 
-theorem correct [Fact p.Prime] [NeZero D] (g : Circuit n v) (s : Sites v (ZMod p))
+def RowsSpec (g : Circuit n v) (p k : ℕ) [Fact p.Prime] (Y : Verifier.Table) : Prop :=
+  ∃ A : Rows (ZMod p), Y = Verifier.matrix (matrixOf A) ∧
+    Nonempty ({x // g.Accept x} ≃ Witness k A)
+
+theorem RowsSpec.accepted [Fact p.Prime] {g : Circuit n v} {Y : Verifier.Table}
+    (h : RowsSpec g p k Y) (lo : 1 ≤ k) (hi : k ≤ p) :
+    Nonempty ({x // g.Accept x} ≃ Accepted p k Y) := by
+  obtain ⟨A,rfl,⟨e⟩⟩ := h
+  obtain ⟨cert⟩ := certificate lo hi A
+  exact ⟨e.trans cert⟩
+
+theorem correct_rows [Fact p.Prime] [NeZero D] (g : Circuit n v) (s : Sites v (ZMod p))
     (h : 3 ∣ p-1) {ζ : ZMod p} (hz : Units.root p D = ζ.val)
     (prim : IsPrimitiveRoot ζ D) {c : Coord (ZMod p) 2}
     (ok : s.Valid ζ c (Units.coord (by decide) h) D)
     (params : Parameters (v+1) g.formula.length D (dim (v+1) D) p) (three : 3 ∣ D)
     (h₂ : (2 : ZMod p) ≠ 0) (hm : Sq (-1 : ZMod p)) (bound : QuadraticBound (ZMod p))
     (lo : dim (v+1) D ≤ k) (hi : k + (p-1)/D ≤ p) :
-    Nonempty ({x // g.Accept x} ≃ Accepted p k (render (Product.encode D g s) (k-dim (v+1) D))) := by
+    RowsSpec g p k (render (Product.encode D g s) (k-dim (v+1) D)) := by
   obtain ⟨o,rep⟩ := Product.construction g s h hz prim ok params.power three params.enough
   let t := dim (v+1) D
   let r := o.realize h₂ hm
@@ -60,9 +71,18 @@ theorem correct [Fact p.Prime] [NeZero D] (g : Circuit n v) (s : Sites v (ZMod p
   rw [num] at e
   have W : render (Product.encode D g s) (k-t) = Verifier.matrix (matrixOf (pad Z r.A)) :=
     matrix_spec rep D (k-t)
-  obtain ⟨cert⟩ := certificate (params.valid.1.trans lo) ((Nat.le_add_right _ _).trans hi) (pad Z r.A)
-  rw [W]
-  exact ⟨g.solutionEquiv.trans (eq.trans (e.trans cert))⟩
+  exact ⟨pad Z r.A,W,⟨g.solutionEquiv.trans (eq.trans e)⟩⟩
+
+theorem correct [Fact p.Prime] [NeZero D] (g : Circuit n v) (s : Sites v (ZMod p))
+    (h : 3 ∣ p-1) {ζ : ZMod p} (hz : Units.root p D = ζ.val)
+    (prim : IsPrimitiveRoot ζ D) {c : Coord (ZMod p) 2}
+    (ok : s.Valid ζ c (Units.coord (by decide) h) D)
+    (params : Parameters (v+1) g.formula.length D (dim (v+1) D) p) (three : 3 ∣ D)
+    (h₂ : (2 : ZMod p) ≠ 0) (hm : Sq (-1 : ZMod p)) (bound : QuadraticBound (ZMod p))
+    (lo : dim (v+1) D ≤ k) (hi : k + (p-1)/D ≤ p) :
+    Nonempty ({x // g.Accept x} ≃ Accepted p k (render (Product.encode D g s) (k-dim (v+1) D))) := by
+  exact (correct_rows g s h hz prim ok params three h₂ hm bound lo hi).accepted
+    (params.valid.1.trans lo) ((Nat.le_add_right _ _).trans hi)
 
 noncomputable def reduce (a b : ℕ) (g : Gates.Input) : Output :=
   let u := parameters g b
@@ -72,12 +92,13 @@ noncomputable def reduce (a b : ℕ) (g : Gates.Input) : Output :=
 
 variable {a b : ℕ}
 
-theorem sound (find : OrbitSearch)
+theorem sound_rows (find : OrbitSearch)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
     (g : Circuit n v) (ha : 0 < a) (hab : a < b) :
     let z := reduce a b (Gates.encode g)
-    z.1.Prime ∧ z.1 % 12 = 1 ∧ z.2.1 = a*z.1/b ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧
-      Nonempty ({x // g.Accept x} ≃ Accepted z.1 z.2.1 z.2.2) := by
+    ∃ hp : z.1.Prime, letI : Fact z.1.Prime := ⟨hp⟩
+      z.1 % 12 = 1 ∧ z.2.1 = a*z.1/b ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧
+      RowsSpec g z.1 z.2.1 z.2.2 := by
   let p := Tower.field v b
   let D := Tower.orbit v b
   have hp : p.Prime := (Tower.correct v b).1
@@ -92,7 +113,17 @@ theorem sound (find : OrbitSearch)
   have hi := floor_room ha hab db p
   simp only [reduce, data, config, parameter_spec, e]
   exact ⟨hp, hm, trivial, param.valid.1.trans lo, (Nat.le_add_right _ _).trans hi,
-    correct g s h hz prim ok param three h₂ neg (bound p hm) lo hi⟩
+    correct_rows g s h hz prim ok param three h₂ neg (bound p hm) lo hi⟩
+
+theorem sound (find : OrbitSearch)
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
+    (g : Circuit n v) (ha : 0 < a) (hab : a < b) :
+    let z := reduce a b (Gates.encode g)
+    z.1.Prime ∧ z.1 % 12 = 1 ∧ z.2.1 = a*z.1/b ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧
+      Nonempty ({x // g.Accept x} ≃ Accepted z.1 z.2.1 z.2.2) := by
+  obtain ⟨hp,hm,e,lo,hi,rows⟩ := sound_rows find bound g ha hab
+  have : Fact (reduce a b (Gates.encode g)).1.Prime := ⟨hp⟩
+  exact ⟨hp,hm,e,lo,hi,RowsSpec.accepted rows lo hi⟩
 
 open Fast in
 theorem fast_reduce {c L : ℕ} (estimate : Tower.Estimate c L) (cost : Fast sites) (a b : ℕ) :
