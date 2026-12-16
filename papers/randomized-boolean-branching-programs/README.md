@@ -73,6 +73,8 @@ Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/Hevi
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
 
+The related research note [Disjoint segments and bit prediction](disjoint-segments/README.md) studies how often a bit can change a segment transition when predicting a bit of field inversion. It explains why counting such transitions on nearby runs still leaves the general $\Omega(n\log^2 n)$ time bound open.
+
 ## AI disclosure
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. Claude (Anthropic) and ChatGPT (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation. Lean checks formal proofs against their definitions and hypotheses. Physical assumptions, informal arguments and experimental claims remain subject to independent review.
