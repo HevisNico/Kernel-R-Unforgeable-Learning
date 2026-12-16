@@ -159,11 +159,16 @@ theorem trit_eval (j : Fin F.length) (i : Var v) (l : Fin D) :
 variable [Fintype K]
 
 include ok hz power three len in
-theorem assemble : Nonempty (LocalData F D K) := by
+theorem assemble_spec : ∃ o : LocalData F D K,
+    o.d.a = s.point ζ ∧ o.d.u = s.u ∧
+    o.d.e = Function.uncurry (exponents F (s.values ζ t)) ∧
+    o.B = univ.image (fun i : Slot v D => s.x i.1 * phase ζ i.2) ∧
+    o.C = univ.image (fun i : Fin F.length => phase ζ (Fin.castLE len i)) := by
   obtain ⟨h, hd⟩ := power
   have nz (i : Var v) : ∑ j : ZMod D, s.values ζ t i j ≠ 0 :=
     (mass hz t (ok.nz i) (ok.outside i)).trans_ne (ok.mass i)
-  obtain ⟨w, hw, prog⟩ := program_triples F h hd len (s.values ζ t) nz
+  let w := exponents F (s.values ζ t (D := D))
+  obtain ⟨hw, prog⟩ := exponent_spec F h hd len (s.values ζ t) nz
   let d := family ok hz ⟨h, hd⟩ three w hw
   let T := s.table ζ c t w len
   have rank : T.Ranks := ranks ok hz w len prog
@@ -178,7 +183,7 @@ theorem assemble : Nonempty (LocalData F D K) := by
     (fun k j => nonzero ok hz ⟨h, hd⟩ three w hw (hc k j))
     (even ok hz ⟨h, hd⟩ three w hw)
     (fun k j i l => lin_log ok hz ⟨h, hd⟩ three w hw (hc k j i) l)
-    ?_ ?_ ?_ ?_ (trit_eval ok hz ⟨h, hd⟩ three w hw len) ?_⟩
+    ?_ ?_ ?_ ?_ (trit_eval ok hz ⟨h, hd⟩ three w hw len) ?_, rfl, rfl, rfl, rfl, rfl⟩
   · intro k j i
     unfold d ctrl
     rw [aux_eval, mul_pow, phase_pow hz, mul_one]
@@ -204,6 +209,11 @@ theorem assemble : Nonempty (LocalData F D K) := by
   · intro j i
     unfold d cl
     rw [aux_eval, phase_pow hz, mul_one, ok.invisible]
+
+include ok hz power three len in
+theorem assemble : Nonempty (LocalData F D K) := by
+  obtain ⟨o, _⟩ := assemble_spec ok hz power three len
+  exact ⟨o⟩
 
 end Sites
 end Andreev

@@ -25,8 +25,8 @@ def kernel (a : ZMod D → ZMod 3) : Cyclic D := ∑ j, single j (a j)
 theorem kernel_coeff (a : ZMod D → ZMod 3) (i : ZMod D) : (kernel a).coeff i = a i := by
   simp [kernel, coeff_sum, Finsupp.finsetSum_apply, coeff_single, Finsupp.single_apply]
 
-theorem cyclic_unit (h : ℕ) (hd : D = 3 ^ h) (a : ZMod D → ZMod 3)
-    (nonzero : ∑ i, a i ≠ 0) : IsUnit (kernel a) := by
+theorem kernel_period (h : ℕ) (hd : D = 3 ^ h) (a : ZMod D → ZMod 3)
+    (nonzero : ∑ i, a i ≠ 0) : kernel a ^ (D*2) = 1 := by
   let c : ZMod 3 →+* Cyclic D := singleZeroRingHom
   have inj : Function.Injective c := by
     intro x y he
@@ -44,9 +44,13 @@ theorem cyclic_unit (h : ℕ) (hd : D = 3 ^ h) (a : ZMod D → ZMod 3)
     intro i _
     rw [single_pow, killed]
     rfl
-  apply (isUnit_pow_iff (pow_ne_zero h (by decide : (3 : ℕ) ≠ 0))).mp
-  rw [e]
-  exact ((isUnit_iff_ne_zero.mpr nonzero).pow _).map c
+  have square : ∀ x : ZMod 3, x ≠ 0 → x^2 = 1 := by decide
+  rw [pow_mul, show kernel a ^ D = c ((∑ i, a i) ^ D) by simpa only [← hd] using e,
+    ← map_pow, square _ (pow_ne_zero _ nonzero), map_one]
+
+theorem cyclic_unit (h : ℕ) (hd : D = 3 ^ h) (a : ZMod D → ZMod 3)
+    (nonzero : ∑ i, a i ≠ 0) : IsUnit (kernel a) :=
+  IsUnit.of_pow_eq_one (kernel_period h hd a nonzero) (Nat.mul_ne_zero (NeZero.ne D) (by decide))
 
 def convolution (a e : ZMod D → ZMod 3) (j : ZMod D) := ∑ l, e l * a (j - l)
 
@@ -70,6 +74,30 @@ theorem program_unique (h : ℕ) (hd : D = 3 ^ h) (a : ZMod D → ZMod 3)
     rw [← kernel_coeff e j, ← kernel_coeff f j, eq]
   exact ⟨inj, Finite.surjective_of_injective inj⟩
 
+theorem kernel_iterate (a c : ZMod D → ZMod 3) (n : ℕ) :
+    kernel ((convolution a)^[n] c) = kernel c * kernel a ^ n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', pow_succ, ← mul_assoc, ← ih]
+    apply AddMonoidAlgebra.ext
+    ext j
+    rw [kernel_coeff, kernel_mul]
+
+/-- In characteristic three, applying the same convolution 2D-1
+times solves a whole block. Only one intermediate vector is needed. -/
+def solveColumn (a c : ZMod D → ZMod 3) := (convolution a)^[D*2-1] c
+
+theorem solveColumn_spec (h : ℕ) (hd : D = 3^h) (a c : ZMod D → ZMod 3)
+    (nz : ∑ i, a i ≠ 0) : convolution a (solveColumn a c) = c := by
+  have pos : 0 < D*2 := Nat.mul_pos (NeZero.pos D) (by decide)
+  have e : kernel (convolution a (solveColumn a c)) = kernel c := by
+    rw [solveColumn, ← Function.iterate_succ_apply' (convolution a), kernel_iterate,
+      Nat.succ_eq_add_one, Nat.sub_add_cancel (show 1 ≤ D*2 from pos),
+      kernel_period h hd a nz, mul_one]
+  funext j
+  rw [← kernel_coeff (convolution a (solveColumn a c)) j, e, kernel_coeff]
+
 def liftTrit (r : ZMod 3) : ℕ := if r = 0 then 3 else if r = 1 then 1 else 5
 
 theorem lift_spec (r : ZMod 3) :
@@ -83,34 +111,54 @@ theorem program (h : ℕ) (hd : D = 3 ^ h) (a c : ZMod D → ZMod 3)
     (nonzero : ∑ i, a i ≠ 0) :
     ∃ e : ZMod D → ℕ, (∀ l, Odd (e l) ∧ e l ≤ 5) ∧
       ∀ j, (∑ l, (e l : ZMod 3) * a (j - l)) = c j := by
-  obtain ⟨b, hb⟩ := (program_unique h hd a nonzero).2 c
+  let b := solveColumn a c
+  have hb : convolution a b = c := solveColumn_spec h hd a c nonzero
   refine ⟨fun l => liftTrit (b l), fun l => ⟨(lift_spec _).1, (lift_spec _).2.1⟩, ?_⟩
   intro j
   simp only [(lift_spec _).2.2]
   exact congrFun hb j
 
-/-- Pad each signed column by zeros, then solve the cyclic system in
-that block. The equality at the used positions supplies the program
-condition in the rank and completion theorem. -/
+/-- Zero padding uses the ordinary representatives in the prime-to-two
+cyclic index set. -/
+def target {v : ℕ} (F : List (Triple v)) (i : Var v) (x : ZMod D) : ZMod 3 :=
+  if h : x.val < F.length then (F.get ⟨_,h⟩).coeff i else 0
+
+def exponents {v : ℕ} (F : List (Triple v)) (a : Var v → ZMod D → ZMod 3)
+    (i : Var v) (l : Fin D) := liftTrit (solveColumn (a i) (target F i) (ZMod.finEquiv D l))
+
+theorem fin_value (i : Fin D) : (ZMod.finEquiv D i).val = i.val := by
+  cases D with
+  | zero => exact Fin.elim0 i
+  | succ n => rfl
+
+/-- The solved columns give all the bounded odd multiplicities and
+the system of trit equalities used by the local rank certificate. -/
+theorem exponent_spec {v : ℕ} (F : List (Triple v)) (h : ℕ) (hd : D = 3 ^ h)
+    (len : F.length ≤ D) (a : Var v → ZMod D → ZMod 3)
+    (nz : ∀ i, ∑ j, a i j ≠ 0) :
+    (∀ i l, Odd (exponents F a i l) ∧ exponents F a i l ≤ 5) ∧
+      ∀ (j : Fin F.length) (i : Var v),
+        (∑ l, (exponents F a i l : ZMod 3) * a i (ZMod.finEquiv D (Fin.castLE len j) -
+          ZMod.finEquiv D l)) = (F.get j).coeff i := by
+  refine ⟨fun i l => ⟨(lift_spec _).1, (lift_spec _).2.1⟩, ?_⟩
+  intro j i
+  let ψ := ZMod.finEquiv D
+  let x := ψ (Fin.castLE len j)
+  let c : ZMod D → ZMod 3 := target F i
+  simp only [exponents, (lift_spec _).2.2]
+  calc
+    _ = convolution (a i) (solveColumn (a i) c) x :=
+      ψ.toEquiv.sum_comp (fun l => solveColumn (a i) c l * a i (x - l))
+    _ = c x := congrFun (solveColumn_spec h hd _ _ (nz i)) x
+    _ = _ := by simp [c, target, x, ψ, fin_value, j.isLt]
+
 theorem program_triples {v : ℕ} (F : List (Triple v)) (h : ℕ) (hd : D = 3 ^ h)
     (len : F.length ≤ D) (a : Var v → ZMod D → ZMod 3)
     (nz : ∀ i, ∑ j, a i j ≠ 0) :
     ∃ e : Var v → Fin D → ℕ, (∀ i l, Odd (e i l) ∧ e i l ≤ 5) ∧
       ∀ (j : Fin F.length) (i : Var v),
         (∑ l, (e i l : ZMod 3) * a i (ZMod.finEquiv D (Fin.castLE len j) -
-          ZMod.finEquiv D l)) = (F.get j).coeff i := by
-  let ψ := ZMod.finEquiv D
-  let c (i : Var v) (x : ZMod D) : ZMod 3 :=
-    if hj : (ψ.symm x).val < F.length then (F.get ⟨_, hj⟩).coeff i else 0
-  choose b spec eq using fun i => program h hd (a i) (c i) (nz i)
-  refine ⟨fun i l => b i (ψ l), fun i l => spec i (ψ l), ?_⟩
-  intro j i
-  let x := ψ (Fin.castLE len j)
-  calc
-    _ = ∑ l, (b i l : ZMod 3) * a i (x - l) :=
-      ψ.toEquiv.sum_comp (fun l => (b i l : ZMod 3) * a i (x - l))
-    _ = _ := by
-      rw [eq]
-      simp [c, x, j.isLt]
+          ZMod.finEquiv D l)) = (F.get j).coeff i :=
+  ⟨exponents F a, exponent_spec F h hd len a nz⟩
 
 end Andreev
