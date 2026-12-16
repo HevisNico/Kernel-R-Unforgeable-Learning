@@ -360,4 +360,76 @@ theorem group_expand (n : ℕ) (X Y : Word) (H v : ℕ) (z0 : G n) :
           nlinarith [mul_nonneg (sub_nonneg.mpr hc1) hc0']
         exact (mul_le_mul_of_nonneg_right hprod hn0).trans_eq (one_mul _)
 
+theorem freqs_spec {V v : ℕ} {h : ℤ} (hh : h ∈ freqs (2^V) v) :
+    h = 2^v * odd2 h ∧ Odd (odd2 h) ∧ |odd2 h| ≤ (2:ℤ)^(V - v) := by
+  rw [mem_freqs] at hh
+  obtain ⟨⟨hne, hab⟩, hvh⟩ := hh
+  obtain ⟨he, ho, -⟩ := val2_spec hne
+  have hle := odd2_le hne hab
+  rw [hvh] at he hle
+  refine ⟨he, ho, ?_⟩
+  rw [Int.abs_eq_natAbs]
+  exact_mod_cast hle
+
+/-- **The cross terms of one group are weighted by the ratio function.** -/
+theorem group_cross_fRatio {n m k v V : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) {X Y : Word}
+    (hX : X ⊆ range m) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X) :
+    ∑ h ∈ freqs (2^V) v, ∑ h' ∈ freqs (2^V) v,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+          conj (Mfam (pats X Y) (prodPat n X Y z) h'))‖ ≤
+      t2 (-((X.card : ℝ) + Y.card)) *
+        ∑ w ∈ oddPairs ((2:ℤ)^(V - v)), fRatio m X (ratio m w) := by
+  classical
+  set F := freqs (2^V) v with hFdef
+  set Φ : ℤ × ℤ → ℤ × ℤ := fun q => (odd2 q.1, odd2 q.2) with hΦ
+  -- each term is at most the weight of the ratio of the odd parts
+  have hterm : ∀ h ∈ F, ∀ h' ∈ F,
+      ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+        conj (Mfam (pats X Y) (prodPat n X Y z) h'))‖ ≤
+        t2 (-((X.card : ℝ) + Y.card)) * fRatio m X (ratio m (odd2 h, odd2 h')) := by
+    intro h hh h' hh'
+    obtain ⟨he, -, -⟩ := freqs_spec hh
+    obtain ⟨he', ho', -⟩ := freqs_spec hh'
+    have key := norm_expect_mfam_cross (i := odd2 h) (j := odd2 h') hn hm hX hY h01 ho'
+    rwa [← he, ← he'] at key
+  -- the odd parts of a pair of frequencies form an odd pair of the square
+  have hmaps : ∀ q ∈ F ×ˢ F, Φ q ∈ oddPairs ((2:ℤ)^(V - v)) := by
+    intro q hq
+    obtain ⟨h1, h2⟩ := mem_product.mp hq
+    obtain ⟨-, ho1, hb1⟩ := freqs_spec h1
+    obtain ⟨-, ho2, hb2⟩ := freqs_spec h2
+    rw [oddPairs, mem_filter]
+    exact ⟨mem_square.mpr ⟨hb1, hb2⟩, ho1, ho2⟩
+  have hinj : Set.InjOn Φ ↑(F ×ˢ F) := by
+    intro q hq q' hq' hqq
+    rw [Finset.mem_coe] at hq hq'
+    obtain ⟨h1, h2⟩ := mem_product.mp hq
+    obtain ⟨h1', h2'⟩ := mem_product.mp hq'
+    obtain ⟨e1, -, -⟩ := freqs_spec h1
+    obtain ⟨e2, -, -⟩ := freqs_spec h2
+    obtain ⟨e1', -, -⟩ := freqs_spec h1'
+    obtain ⟨e2', -, -⟩ := freqs_spec h2'
+    have hq1 : odd2 q.1 = odd2 q'.1 := congrArg Prod.fst hqq
+    have hq2 : odd2 q.2 = odd2 q'.2 := congrArg Prod.snd hqq
+    refine Prod.ext ?_ ?_
+    · rw [e1, e1', hq1]
+    · rw [e2, e2', hq2]
+  calc ∑ h ∈ F, ∑ h' ∈ F,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) h *
+          conj (Mfam (pats X Y) (prodPat n X Y z) h'))‖
+      ≤ ∑ h ∈ F, ∑ h' ∈ F, t2 (-((X.card : ℝ) + Y.card)) *
+          fRatio m X (ratio m (odd2 h, odd2 h')) :=
+        sum_le_sum fun h hh => sum_le_sum fun h' hh' => hterm h hh h' hh'
+    _ = t2 (-((X.card : ℝ) + Y.card)) *
+          ∑ q ∈ F ×ˢ F, fRatio m X (ratio m (Φ q)) := by
+        rw [mul_sum, ← sum_product']
+    _ ≤ t2 (-((X.card : ℝ) + Y.card)) *
+          ∑ w ∈ oddPairs ((2:ℤ)^(V - v)), fRatio m X (ratio m w) := by
+        refine mul_le_mul_of_nonneg_left ?_ (le_of_lt (t2_pos _))
+        rw [← sum_image (f := fun w => fRatio m X (ratio m w)) hinj]
+        refine sum_le_sum_of_subset_of_nonneg ?_ fun w _ _ => fRatio_nonneg _ _ _
+        intro w hw
+        obtain ⟨q, hq, rfl⟩ := mem_image.mp hw
+        exact hmaps q hq
+
 end SixFifths.Lattice
