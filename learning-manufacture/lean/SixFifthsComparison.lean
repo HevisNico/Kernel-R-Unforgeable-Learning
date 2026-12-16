@@ -403,4 +403,300 @@ theorem Setup.class_bounds (st : Setup n q m u v X Y) (hF : FreeSets n u v X Y) 
   exact sect_lift st.tx st.ty hX hY hrow _ hd hc hD1 hD2 hB hen df.1 df'.1 h3 hW
     (fun τ hτ τ' hτ' => hwit false τ hτ τ' hτ') (fun τ hτ τ' hτ' => hwit true τ hτ τ' hτ')
 
+/-! Inequality (3) at the reference patterns and at the probes. -/
+
+/-- The completion of a section by the free digits of a pair `c` that
+agrees with the section outside the free digits is `c` itself. -/
+theorem F_complete {z w c : Pair} (h1 : w.1 \ u = z.1 \ u) (h2 : w.2 \ v = z.2 \ v)
+    (hX : X ⊆ u) (hY : Y ⊆ v) (hc1 : c.1 \ X = w.1 \ X) (hc2 : c.2 \ Y = w.2 \ Y) :
+    F n u v z (subXY X Y (base u v w) (c.1 ∩ X) (c.2 ∩ Y)) = product n c := by
+  rw [F_sect h1 h2 hX hY inter_subset_right inter_subset_right,← hc1,← hc2,split_word,split_word]
+
+theorem inter_free {x x' : Word} (h : x ∩ u = x' ∩ u) (hX : X ⊆ u) : x ∩ X = x' ∩ X := by
+  rw [← inter_eq_right.mpr hX,← inter_assoc,h,inter_assoc]
+
+/-- A pair `c` completing a tested section of the first reference, and the
+pair `c'` with the same free digits completing it for the second, obey (3). -/
+theorem Setup.near_at (st : Setup n q m u v X Y) (hF : FreeSets n u v X Y) {W : ℕ} {z z' : Pair}
+    (hsx : z.1 ∩ u = z'.1 ∩ u) (hsy : z.2 ∩ v = z'.2 ∩ v)
+    (hb : ∀ f ∈ st.flips, ∀ P ⊆ X, ∀ Q ⊆ Y,
+      cabs (F n u v z' (subXY X Y (base u v (applyFlip f z)) P Q) -
+        F n u v z (subXY X Y (base u v (applyFlip f z)) P Q)) < 2*W)
+    {f : Option (Bool × ℕ)} (hf : f ∈ st.flips) {c c' : Pair}
+    (hc1 : c.1 \ X = (applyFlip f z).1 \ X) (hc2 : c.2 \ Y = (applyFlip f z).2 \ Y)
+    (hc1' : c'.1 \ X = (applyFlip f z').1 \ X) (hc2' : c'.2 \ Y = (applyFlip f z').2 \ Y)
+    (he1 : c.1 ∩ X = c'.1 ∩ X) (he2 : c.2 ∩ Y = c'.2 ∩ Y) :
+    cabs (product n c' - product n c) < 2*W := by
+  have hX := hF.subX
+  have hY := hF.subY
+  have hin := (st.flips_spec hf).1
+  obtain ⟨ho1,ho2⟩ := flip_out hin z
+  obtain ⟨ho1',ho2'⟩ := flip_out hin z'
+  have h := hb f hf (c.1 ∩ X) inter_subset_right (c.2 ∩ Y) inter_subset_right
+  rw [F_complete ho1 ho2 hX hY hc1 hc2,flip_base hsx hsy,he1,he2,
+    F_complete ho1' ho2' hX hY hc1' hc2'] at h
+  exact h
+
+theorem toggle_sdiff {i : ℕ} {x : Word} (hi : i ∈ X) : toggle i x \ X = x \ X :=
+  toggle_out' hi
+
+/-- The outcome of the comparison for two retained references with equal
+key: (3) itself, and (3) after toggling any probe of either word. -/
+theorem Setup.class_out (st : Setup n q m u v X Y) (hF : FreeSets n u v X Y) {W e : ℕ}
+    (he : e + 1 ≤ n)
+    (hs1 : 2 * (2:ℤ)^m * 2^(n-e+1) < ↑(2^n : ℕ))
+    (hs2 : 2 * (2:ℤ)^m * (4 * ((512 * 2^m * 2^(n-e+1) : ℕ) : ℤ) + 6 * 2^(n-e)) < ↑(2^n : ℕ))
+    (h3 : 3 * (3 * (512 * 2^m * 2^(n-e+1)) + 3 * 2^(n-e) +
+      2 * (512 * 2^m * (4 * (512 * 2^m * 2^(n-e+1)) + 6 * 2^(n-e)))) ≤ 2^n)
+    (hW : 6 * W ≤ 2^n)
+    {z z' : Pair} (hz : st.Keep W e z) (hz' : st.Keep W e z')
+    (hk : key n u v st.label z = key n u v st.label z') :
+    Within (n := n) W z z' ∧
+      (∀ i ∈ st.Qx, cabs (product n (flipX i z') - product n (flipX i z)) < 2*W) ∧
+      (∀ j ∈ st.Qy, cabs (product n (flipY j z') - product n (flipY j z)) < 2*W) := by
+  have hb := st.class_bounds hF he hs1 hs2 h3 hW hz hz' hk
+  obtain ⟨-,hsx,hsy,-⟩ := key_eq hk
+  have hX := hF.subX
+  have hY := hF.subY
+  have hnone : (none : Option (Bool × ℕ)) ∈ st.flips := mem_insert_self _ _
+  have hxX := inter_free hsx hX
+  have hyY := inter_free hsy hY
+  refine ⟨st.near_at hF hsx hsy hb hnone rfl rfl rfl rfl hxX hyY,fun i hi => ?_,fun j hj => ?_⟩
+  · by_cases hiX : i ∈ X
+    · exact st.near_at hF hsx hsy hb hnone (toggle_sdiff hiX) rfl (toggle_sdiff hiX) rfl
+        (toggle_in' hxX) hyY
+    · have hf : some (false,i) ∈ st.flips :=
+        mem_insert_of_mem (mem_union_left _ (mem_image_of_mem _ (mem_sdiff.mpr ⟨hi,hiX⟩)))
+      exact st.near_at hF hsx hsy hb hf rfl rfl rfl rfl (toggle_in' hxX) hyY
+  · by_cases hjY : j ∈ Y
+    · exact st.near_at hF hsx hsy hb hnone rfl (toggle_sdiff hjY) rfl (toggle_sdiff hjY)
+        hxX (toggle_in' hyY)
+    · have hf : some (true,j) ∈ st.flips :=
+        mem_insert_of_mem (mem_union_right _ (mem_image_of_mem _ (mem_sdiff.mpr ⟨hj,hjY⟩)))
+      exact st.near_at hF hsx hsy hb hf rfl rfl rfl rfl hxX (toggle_in' hyY)
+
+/-- Subtracting (3) before and after toggling a probe `j` of the second
+word bounds `|2^j (x - x₀)|_N` by `4W`. -/
+theorem close_flipY {W : ℕ} {z₀ z : Pair} {j : ℕ} (hj : j ∈ v) (hs : z₀.2 ∩ v = z.2 ∩ v)
+    (h0 : cabs (product n z - product n z₀) < 2*W)
+    (h1 : cabs (product n (flipY j z) - product n (flipY j z₀)) < 2*W) :
+    cabs (val n z.1 * 2^j - val n z₀.1 * 2^j) < 4*W := by
+  have ha := agree_on hs hj
+  simp only [product,flipY,val_toggle] at h1
+  simp only [product] at h0
+  by_cases hz : j ∈ z.2
+  · have hz₀ : j ∈ z₀.2 := ha.mpr hz
+    simp only [hz,hz₀,↓reduceIte] at h1
+    have he : val n z.1 * 2^j - val n z₀.1 * 2^j =
+        (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2) -
+        (val n z.1 * (val n z.2 + -2^j) - val n z₀.1 * (val n z₀.2 + -2^j)) := by ring
+    rw [he]
+    have := cabs_sub_le (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2)
+      (val n z.1 * (val n z.2 + -2^j) - val n z₀.1 * (val n z₀.2 + -2^j))
+    omega
+  · have hz₀ : j ∉ z₀.2 := fun h => hz (ha.mp h)
+    simp only [hz,hz₀,↓reduceIte] at h1
+    have he : val n z.1 * 2^j - val n z₀.1 * 2^j =
+        (val n z.1 * (val n z.2 + 2^j) - val n z₀.1 * (val n z₀.2 + 2^j)) -
+        (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2) := by ring
+    rw [he]
+    have := cabs_sub_le (val n z.1 * (val n z.2 + 2^j) - val n z₀.1 * (val n z₀.2 + 2^j))
+      (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2)
+    omega
+
+/-- The same for a probe `i` of the first word: `|2^i (y - y₀)|_N < 4W`. -/
+theorem close_flipX {W : ℕ} {z₀ z : Pair} {i : ℕ} (hi : i ∈ u) (hs : z₀.1 ∩ u = z.1 ∩ u)
+    (h0 : cabs (product n z - product n z₀) < 2*W)
+    (h1 : cabs (product n (flipX i z) - product n (flipX i z₀)) < 2*W) :
+    cabs (val n z.2 * 2^i - val n z₀.2 * 2^i) < 4*W := by
+  have ha := agree_on hs hi
+  simp only [product,flipX,val_toggle] at h1
+  simp only [product] at h0
+  by_cases hz : i ∈ z.1
+  · have hz₀ : i ∈ z₀.1 := ha.mpr hz
+    simp only [hz,hz₀,↓reduceIte] at h1
+    have he : val n z.2 * 2^i - val n z₀.2 * 2^i =
+        (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2) -
+        ((val n z.1 + -2^i) * val n z.2 - (val n z₀.1 + -2^i) * val n z₀.2) := by ring
+    rw [he]
+    have := cabs_sub_le (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2)
+      ((val n z.1 + -2^i) * val n z.2 - (val n z₀.1 + -2^i) * val n z₀.2)
+    omega
+  · have hz₀ : i ∉ z₀.1 := fun h => hz (ha.mp h)
+    simp only [hz,hz₀,↓reduceIte] at h1
+    have he : val n z.2 * 2^i - val n z₀.2 * 2^i =
+        ((val n z.1 + 2^i) * val n z.2 - (val n z₀.1 + 2^i) * val n z₀.2) -
+        (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2) := by ring
+    rw [he]
+    have := cabs_sub_le ((val n z.1 + 2^i) * val n z.2 - (val n z₀.1 + 2^i) * val n z₀.2)
+      (val n z.1 * val n z.2 - val n z₀.1 * val n z₀.2)
+    omega
+
+/-! Numerics for `e = n/64` (so `η = 2^(-e)`) and blocks of length
+`m = n/256 + 1`. -/
+
+theorem pow_split {n m e : ℕ} (he : 2*m+26 ≤ e) (hen : e ≤ n) :
+    2^n = 2^(n-e) * (2^(e-(2*m+26)) * (2^m * 2^m * 2^26)) := by
+  rw [← pow_add,← pow_add,← pow_add,← pow_add]
+  congr 1
+  omega
+
+theorem num_s1 {n m e : ℕ} (he : 2*m+26 ≤ e) (hen : e ≤ n) :
+    2 * (2:ℤ)^m * 2^(n-e+1) < ↑(2^n : ℕ) := by
+  have key : 2 * 2^m * 2^(n-e+1) < 2^n := by
+    rw [pow_split he hen,pow_succ]
+    have hA : 1 ≤ 2^(n-e) := Nat.one_le_two_pow
+    have hM : 1 ≤ 2^m := Nat.one_le_two_pow
+    have hR : 1 ≤ 2^(e-(2*m+26)) := Nat.one_le_two_pow
+    have h1 : 2^m * 2^(n-e) ≤ 2^m * 2^m * 2^(n-e) := Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hM)
+    have h2 : 2^m * 2^m * 2^(n-e) ≤ 2^(e-(2*m+26)) * (2^m * 2^m * 2^(n-e)) :=
+      Nat.le_mul_of_pos_left _ hR
+    have h3 : 1 ≤ 2^m * 2^(n-e) := Nat.one_le_iff_ne_zero.mpr (by positivity)
+    nlinarith
+  exact_mod_cast key
+
+theorem num_s2 {n m e : ℕ} (he : 2*m+26 ≤ e) (hen : e ≤ n) :
+    2 * (2:ℤ)^m * (4 * ((512 * 2^m * 2^(n-e+1) : ℕ) : ℤ) + 6 * 2^(n-e)) < ↑(2^n : ℕ) := by
+  have key : 2 * 2^m * (4 * (512 * 2^m * 2^(n-e+1)) + 6 * 2^(n-e)) < 2^n := by
+    rw [pow_split he hen,pow_succ]
+    have hM : 1 ≤ 2^m := Nat.one_le_two_pow
+    have hR : 1 ≤ 2^(e-(2*m+26)) := Nat.one_le_two_pow
+    have h1 : 2^m * 2^(n-e) ≤ 2^m * 2^m * 2^(n-e) := Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hM)
+    have h2 : 2^m * 2^m * 2^(n-e) ≤ 2^(e-(2*m+26)) * (2^m * 2^m * 2^(n-e)) :=
+      Nat.le_mul_of_pos_left _ hR
+    have h3 : 1 ≤ 2^m * 2^(n-e) := Nat.one_le_iff_ne_zero.mpr (by positivity)
+    nlinarith
+  exact_mod_cast key
+
+theorem num_3_aux (A M R : ℕ) (hM : 1 ≤ M) (hR : 1 ≤ R) :
+    3 * (3 * (512 * M * (A * 2)) + 3 * A +
+      2 * (512 * M * (4 * (512 * M * (A * 2)) + 6 * A))) ≤ A * (R * (M * M * 2^26)) := by
+  have h0 : A ≤ M * A := Nat.le_mul_of_pos_left _ hM
+  have h1 : M * A ≤ M * M * A := Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ hM)
+  have h2 : M * M * A ≤ R * (M * M * A) := Nat.le_mul_of_pos_left _ hR
+  nlinarith
+
+theorem num_3 {n m e : ℕ} (he : 2*m+26 ≤ e) (hen : e ≤ n) :
+    3 * (3 * (512 * 2^m * 2^(n-e+1)) + 3 * 2^(n-e) +
+      2 * (512 * 2^m * (4 * (512 * 2^m * 2^(n-e+1)) + 6 * 2^(n-e)))) ≤ 2^n := by
+  rw [pow_split he hen,pow_succ]
+  exact num_3_aux _ _ _ Nat.one_le_two_pow Nat.one_le_two_pow
+
+theorem num_W {n p C : ℕ} (hC : 2*C+3 ≤ p) (hpn : p < n) : 6 * targetW n p C ≤ 2^n := by
+  have h : 2^n = targetW n p C * 2^(p-2*C) := by
+    rw [targetW,← pow_add]; congr 1; omega
+  have h8 : 8 ≤ 2^(p-2*C) := by
+    calc 8 = 2^3 := by norm_num
+      _ ≤ 2^(p-2*C) := Nat.pow_le_pow_right two_pos (by omega)
+  rw [h]
+  nlinarith [Nat.zero_le (targetW n p C)]
+
+theorem coarse_small {k s c e : ℕ} (hk : k ≤ 769) (hs : s ≤ 256) (hc : 3*e+30 ≤ c) :
+    ((k * (s+1) : ℕ) : ℚ) * (2 * (2^(3*e+4) / 2^(c-1))) ≤ 1/64 := by
+  have h1 : (2:ℚ)^(c-1) = 2^(3*e+4) * 2^(c-1-(3*e+4)) := by
+    rw [← pow_add]; congr 1; omega
+  have h2 : (2:ℚ)^(3*e+4) / 2^(c-1) = 1 / 2^(c-1-(3*e+4)) := by
+    rw [h1]; field_simp
+  have h3 : (2:ℚ)^25 ≤ 2^(c-1-(3*e+4)) := pow_le_pow_right₀ (by norm_num) (by omega)
+  have h4 : ((k*(s+1) : ℕ) : ℚ) ≤ 769*257 := by
+    have : k*(s+1) ≤ 769*257 := Nat.mul_le_mul hk (by omega)
+    exact_mod_cast this
+  rw [h2]
+  have h5 : (1:ℚ) / 2^(c-1-(3*e+4)) ≤ 1/2^25 := one_div_le_one_div_of_le (by positivity) h3
+  have h6 : 0 ≤ (1:ℚ) / 2^(c-1-(3*e+4)) := by positivity
+  calc ((k*(s+1) : ℕ) : ℚ) * (2 * (1/2^(c-1-(3*e+4)))) ≤ 769*257 * (2 * (1/2^25)) :=
+        mul_le_mul h4 (by linarith) (by positivity) (by norm_num)
+    _ ≤ 1/64 := by norm_num
+
+theorem bins_exact {n p C : ℕ} (hpn : p < n) :
+    2 * (4 * targetW n p C) = 2^(n-p-1) * 2^(2*C+4) := by
+  rw [targetW,← pow_add,show 2 * (4 * 2^(n-p+2*C)) = 2^(n-p+2*C+3) by ring]
+  congr 1
+  omega
+
+/-! Lemma "Comparison" when the first word has at least `n/20` free digits. -/
+
+/-- Lemma "Comparison" when the first word has at least `n/20` free
+digits: hidden sets at precision `p`, `W = 2^(n-p+2C)` and
+`K = (2^(2C+4)+1)^1024`. -/
+theorem comparison_large {p C : ℕ} (hu : u ⊆ range n) (hv : v ⊆ range n)
+    (hn : 16384 ≤ n) (hp : n/256 ≤ p) (hpn : p < n) (hC : 2*C+3 ≤ p)
+    (ht : Targets n (targetW n p C) u v X Y) (hlarge : n ≤ 20 * X.card) :
+    Nonempty (Comparison n (targetW n p C) u v (hiddenX n p u v) (hiddenY n p u v)
+      ((2^(2*C+4)+1)^1024)) := by
+  have hF := ht.1
+  obtain ⟨st⟩ := setup_exists hu hv hF.subX hF.subY hp
+  have he : n/64 + 1 ≤ n := by omega
+  have hme : 2*(n/256+1)+26 ≤ n/64 := by omega
+  have hen : n/64 ≤ n := by omega
+  have hM : ∀ m ∈ st.mults, ∀ j, m = some j → j < n := by
+    intro m hm j hj
+    subst hj
+    rcases mem_insert.mp hm with h | h
+    · cases h
+    obtain ⟨j',hj',hjj⟩ := mem_image.mp h
+    cases hjj
+    rcases mem_union.mp hj' with h | h
+    · exact mem_range.mp (hv (st.qy (mem_sdiff.mp h).1))
+    · exact mem_range.mp (hv (hF.subY (st.sy h)))
+  have hcoarse : prob (words n)
+      (fun y => Mod4 y ∧ ¬ CoarseAll n (n/64) X st.Sx st.mults y) ≤ 1/64 :=
+    (coarse_fail he (hF.subX.trans hu) st.mults hM).trans
+      (coarse_small st.mults_card st.sxc (by omega))
+  have hlg := retain_all (by omega) ht st.specs st.specs_adm st.specs_card _ hcoarse
+  have hcls : ∀ {z z' : Pair}, st.Keep (targetW n p C) (n/64) z →
+      st.Keep (targetW n p C) (n/64) z' → key n u v st.label z = key n u v st.label z' → _ :=
+    fun hz hz' hk => st.class_out hF he (num_s1 hme hen) (num_s2 hme hen) (num_3 hme hen)
+      (num_W hC hpn) hz hz' hk
+  have hbins := bins_exact (C := C) hpn
+  have hR : 2 * (4 * targetW n p C) ≤ 2^n := by
+    rw [hbins,← pow_add]
+    exact Nat.pow_le_pow_right two_pos (by omega)
+  refine ⟨{
+    keep := _
+    sub := filter_subset _ _
+    large := hlg
+    odd := ?_
+    label := st.label
+    label_sub := st.label_sub
+    patterns := ?_
+    near := ?_ }⟩
+  · intro z hz
+    obtain ⟨⟨⟨h1,h2⟩,-⟩,-⟩ := (mem_filter.mp hz).2
+    exact ⟨h1.1,h2.1⟩
+  · intro κ
+    set S := ((space n).filter fun z => ((Mod4 z.1 ∧ Mod4 z.2) ∧
+      ∀ s ∈ st.specs, ∀ t : Bool, ¬ Missed n (targetW n p C) X Y s t z) ∧
+        CoarseAll n (n/64) X st.Sx st.mults z.2).filter
+      (fun z => key n u v st.label z = κ) with hSdef
+    rcases S.eq_empty_or_nonempty with hS | ⟨z₀,hz₀⟩
+    · rw [hS,image_empty,card_empty]
+      exact Nat.zero_le _
+    obtain ⟨hz₀k,hz₀κ⟩ := mem_filter.mp hz₀
+    have hout : ∀ z ∈ S, _ := fun z hz => by
+      obtain ⟨hzk,hzκ⟩ := mem_filter.mp hz
+      exact hcls (mem_filter.mp hz₀k).2 (mem_filter.mp hzk).2 (hz₀κ.trans hzκ.symm)
+    have hkey : ∀ z ∈ S, key n u v st.label z₀ = key n u v st.label z := fun z hz =>
+      hz₀κ.trans (mem_filter.mp hz).2.symm
+    have hx : ∀ z ∈ S, ∀ j ∈ st.Qy,
+        cabs (val n z.1 * 2^j - val n z₀.1 * 2^j) < 4 * targetW n p C := by
+      intro z hz j hj
+      obtain ⟨h0,-,h2⟩ := hout z hz
+      exact close_flipY (st.qy hj) (key_eq (hkey z hz)).2.2.1 h0 (h2 j hj)
+    have hy : ∀ z ∈ S, ∀ i ∈ st.Qx,
+        cabs (val n z.2 * 2^i - val n z₀.2 * 2^i) < 4 * targetW n p C := by
+      intro z hz i hi
+      obtain ⟨h0,h1,-⟩ := hout z hz
+      exact close_flipX (st.qx hi) (key_eq (hkey z hz)).2.1 h0 (h1 i hi)
+    have hc := vis_count hpn hu hv st.covx st.covy hR ⟨2^(2*C+4),hbins⟩ S z₀ hx hy
+    rw [hbins,Nat.mul_div_cancel_left _ (by positivity)] at hc
+    have hpow : ∀ k : ℕ, st.Qy.card + st.Qx.card ≤ k →
+        (2^(2*C+4)+1)^(st.Qy.card + st.Qx.card) ≤ (2^(2*C+4)+1)^k :=
+      fun k hk => Nat.pow_le_pow_right (by positivity) hk
+    have := st.qxc
+    have := st.qyc
+    exact hc.trans (hpow 1024 (by omega))
+  · intro z hz z' hz' hk
+    exact (hcls (mem_filter.mp hz).2 (mem_filter.mp hz').2 hk).1
+
 end SixFifths
