@@ -808,4 +808,28 @@ theorem targetCondition_of_testL' {n k u p C z A B sl g : ℕ} {X Y uu vv : Word
   targetCondition_of_testL (u := u) (A := A) (B := B) (g := g) hfree hglue hk
     (by omega) hp hXz hY h01 hXu hA hB h1 h2 h4 (testL_smallness hC hXg hT)
 
+/-- A concrete instance, to show that the arithmetic hypotheses of
+`targetCondition_of_testL'` are jointly satisfiable: `n = 100000`,
+`p = 20000 ≥ n/5`, `C = 5026`, the cut at `z = 50000`, free sets
+`X = Y = [2,50000)` and a gain `g = 30`. Only the glue is assumed. -/
+theorem targetCondition_instance {uu vv : Word} (huu : Ico 2 50000 ⊆ uu)
+    (hvv : Ico 2 50000 ⊆ vv)
+    (hglue : MissGlue 100000 20000 5026 uu vv (Ico 2 50000) (Ico 2 50000)
+      (t2 (-(4002:ℝ)))) :
+    TargetCondition 100000 20000 5026 uu vv := by
+  have hXg : (((20000 - 5026 : ℕ)):ℝ)^2 * t2 (-((30:ℕ):ℝ)) ≤ 1 := by
+    have h30 : t2 (-((30:ℕ):ℝ)) = ((2:ℝ)^(30:ℕ))⁻¹ := by rw [t2_neg, ← t2_nat]
+    rw [h30]; norm_num
+  have hsub : Ico 2 50000 ⊆ range 50000 := by
+    intro i hi; simp only [mem_Ico] at hi; simp only [mem_range]; omega
+  have hfree : FreeSets 100000 uu vv (Ico 2 50000) (Ico 2 50000) :=
+    { subX := huu, subY := hvv, zeroX := by simp, oneX := by simp,
+      zeroY := by simp, oneY := by simp, large := Or.inl (by simp) }
+  exact targetCondition_of_testL' (k := 50000) (u := 2) (z := 50000)
+    (A := 49998) (B := 49998) (sl := 0) (g := 30) hfree hglue
+    (by norm_num) (by norm_num) hsub hsub (by simp)
+    (by intro t ht; simp only [mem_Ico] at ht; omega)
+    (by simp) (by simp) (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) hXg (le_refl _)
+
 end SixFifths.Lattice
