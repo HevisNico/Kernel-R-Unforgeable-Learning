@@ -1,4 +1,10 @@
-# A universal $2^{6n/5-O(1)}$ residual bound for the middle bit of multiplication
+# Optimal OBDD size for the middle bit of multiplication
+
+**Nicolas Breuillaud** · 16 December 2026
+
+[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [BibTeX](references.bib)
+
+For **every** order of the $2n$ inputs, some prefix induces $\Omega(2^{6n/5})$ distinct residuals of product bit $n-1$. The upper bound of [Amano and Maruoka](https://doi.org/10.1016/j.dam.2006.11.010) then gives minimum exact OBDD size $\Theta(2^{6n/5})$. The paper includes the upper-bound argument, an illustrated cut and the exact reduction to the [certificate](cut.json). The Markdown proof follows below.
 
 **Research manuscript for review.** This is a computer-assisted proof. The finite geometric lemma has a standalone integer certificate. The analytic estimates and the reduction to that lemma are mathematical arguments subject to review. The earlier Lean development for the exponent $1$ does not check this strengthening.
 
@@ -227,9 +233,9 @@ $$
 
 Here $x_{\mathcal A}$ has zeros off $\mathcal A$. More explicitly, writing $x=x_0+x_c+x_{\mathcal A}$ with $x_c$ the common part at indices at least $R$, the full average is
 
-$
+$$
 M_h=2^{-B}\sum_{y\ \mathrm{patterns}}\mathrm e(h(x_0+x_c)y/N) P(hy),
-$
+$$
 
 where each $y$ in the sum includes the common digits. For $\nu(h)=v$,
 $\mathbb E_y |P(hy)|^2=2^{-A+D_v}$ by orthogonality for uniform $y$. We need a summability observation. On $\nu(y)=e\in\{0,1\}$, $P(hy)$ vanishes if $n-1-v-e\in\mathcal A$, by averaging that digit. Restrict sums to the other, admissible, valuations **before** removing this event. Then
@@ -540,6 +546,19 @@ python3 -B test_energies.py
 ```
 
 The first script tests all 123,692 crossing pairs of unread masks for $n=10$, 3,000 block orders at larger lengths and eight scaled configurations for L and E. It computes the hidden masks directly by shifts. The second compares the matching identity in (16), the vanishing frequencies in (10), the common-digit orthogonality and the two congruences in (17) with direct complex averages on 500 small configurations. Floating-point comparisons are confined to the supplementary energy checks. These tests do not establish the analytic bounds.
+
+## Building the PDFs
+
+From this directory, use pdfLaTeX with the standard mathematics and font packages, TikZ and the packages in [layout.tex](layout.tex).
+
+```sh
+pdflatex -halt-on-error main.tex
+pdflatex -halt-on-error main.tex
+pdflatex -halt-on-error priority.tex
+pdflatex -halt-on-error priority.tex
+```
+
+[references.tex](references.tex) supplies the typeset bibliography. The matching [references.bib](references.bib) is available for citation managers. Both documents include [disclosure.tex](disclosure.tex).
 
 ## Research roles and AI use
 
