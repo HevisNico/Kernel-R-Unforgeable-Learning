@@ -374,6 +374,32 @@ theorem imbalance (k M B root before after : ℝ)
     exact abs_sub _ _
   linarith
 
+/-- The penalty controls even a large signed sum on the intersection
+of a flat with the coordinate set. Here t is the full sum on the flat
+of size m and s is the restricted sum. -/
+theorem penalized_product (s t penalty m q : ℝ)
+    (hp : 0 < penalty) (hm : 0 < m) (ht : t^2 ≤ m*q) :
+    (s*t - penalty*s^2) / m ≤ q / (4*penalty) := by
+  rw [div_le_div_iff₀ hm (by positivity)]
+  linarith only [sq_nonneg (2*penalty*s - t), ht]
+
+/-- Compare two prefix fractions at a common threshold. A lower bound
+on the residual failure mass for the first decoder and an achievable
+benchmark for the second force a gap even with a small additive loss. -/
+theorem prefix_gap (x y eta gamma tau : ℝ)
+    (hx : x ≤ 1) (heta : eta ≤ 1/2)
+    (hg : 0 ≤ gamma) (ht : 0 ≤ tau) (ht1 : tau < 1) (hsmall : tau ≤ gamma/4)
+    (hupper : x + (1-x)*gamma ≤ eta)
+    (hlower : eta ≤ y + (1-y)*tau + gamma/8) :
+    gamma/4 ≤ y-x := by
+  have hx' : x ≤ 1/2 := by
+    linarith only [heta, hupper, mul_nonneg (sub_nonneg.mpr hx) hg]
+  have hdiff : 0 ≤ gamma-tau := by linarith only [hg, hsmall]
+  by_contra! h
+  have hbound := mul_lt_mul_of_pos_right h (sub_pos.mpr ht1)
+  linarith only [hbound, hupper, hlower, hsmall, mul_nonneg hg ht,
+    mul_nonneg (sub_nonneg.mpr hx') hdiff]
+
 end Separation
 
 /-- An additive upper tail for a walk observed after a prescribed prefix.
