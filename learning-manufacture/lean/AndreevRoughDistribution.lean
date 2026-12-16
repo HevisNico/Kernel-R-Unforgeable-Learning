@@ -24,6 +24,7 @@ def Distribution : Prop :=
 variable {k Y n : ℕ}
 
 theorem logarithmicSum_zero (a : GroupAt k) (h : n ≤ Y) : logarithmicSum Y n a = 0 := by
+  unfold logarithmicSum harmonic
   apply sum_eq_zero
   intro m hm
   obtain ⟨⟨mp,ml⟩,_⟩ := mem_progression.mp hm
