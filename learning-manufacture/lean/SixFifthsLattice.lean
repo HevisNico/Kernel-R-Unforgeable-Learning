@@ -4,11 +4,16 @@ public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Int.Interval
 public import Mathlib.Data.Int.GCD
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.GCongr
 
 /-! Lattice points of `i ≡ ρ j (mod 2^m)` in the square `|i|,|j| ≤ H`
 (ratios.tex, proof of test L). If the square contains two independent
@@ -406,5 +411,336 @@ theorem card_poor {m : ℕ} {ρ : ZMod (2^m)} {H : ℤ} (hp : ¬ Rich m ρ H) {w
     zify at hcard
     linarith
   nlinarith
+
+/-! ### Non-diagonal directions -/
+
+/-- Directions `(a,b) ≠` diagonal with `a ≡ b (mod 2^e)` and sup norm `≤ τ`. -/
+def dirs (e : ℕ) (τ : ℤ) : Finset (ℤ × ℤ) :=
+  (square τ).filter fun w => (2:ℤ)^e ∣ w.1 - w.2 ∧ w.1 ≠ w.2
+
+/-- At most `16 t / 2^e` directions have sup norm exactly `t`. -/
+theorem card_dirs_sup (e : ℕ) (τ : ℤ) {t : ℤ} (ht : 1 ≤ t) :
+    (((dirs e τ).filter fun w => sup w = t).card : ℤ) * 2^e ≤ 16 * t := by
+  have hpow : (0:ℤ) < 2^e := by positivity
+  set K := 2 * t / 2^e with hK
+  have hK0 : 0 ≤ K := Int.ediv_nonneg (by linarith) hpow.le
+  let φ : ℤ × ℤ → ℕ × ℤ × ℤ := fun w =>
+    if |w.1| = t then (0, w.1, (w.2 - w.1) / 2^e) else (1, w.2, (w.1 - w.2) / 2^e)
+  let T : Finset (ℕ × ℤ × ℤ) := ({0, 1} : Finset ℕ) ×ˢ (({t, -t} : Finset ℤ) ×ˢ (Icc (-K) K).erase 0)
+  have hquot : ∀ c d : ℤ, |c| ≤ t → |d| ≤ t → (2:ℤ)^e ∣ c - d → c ≠ d →
+      (c - d) / 2^e ∈ (Icc (-K) K).erase 0 := by
+    intro c d hc hd hdvd hne
+    obtain ⟨k, hk⟩ := hdvd
+    have hkd : (c - d) / 2^e = k := by rw [hk]; exact Int.mul_ediv_cancel_left _ hpow.ne'
+    rw [hkd, mem_erase, mem_Icc]
+    have hk0 : k ≠ 0 := by
+      rintro rfl
+      apply hne
+      linarith [hk]
+    have habs : |k| * 2^e ≤ 2 * t := by
+      have : |c - d| ≤ 2 * t := by
+        rw [abs_le] at hc hd ⊢
+        constructor <;> linarith
+      rw [hk, abs_mul, abs_of_pos hpow] at this
+      linarith
+    have : |k| ≤ K := by rw [hK, Int.le_ediv_iff_mul_le hpow]; exact habs
+    exact ⟨hk0, abs_le.mp this⟩
+  have hmaps : Set.MapsTo φ ((dirs e τ).filter fun w => sup w = t) (T : Set _) := by
+    intro w hw
+    rw [Finset.mem_coe, mem_filter] at hw
+    obtain ⟨hwd, hsw⟩ := hw
+    obtain ⟨hsq, hdvd, hne⟩ := mem_filter.mp hwd
+    have h1 : |w.1| ≤ t := hsw ▸ le_max_left _ _
+    have h2 : |w.2| ≤ t := hsw ▸ le_max_right _ _
+    rw [Finset.mem_coe]
+    simp only [φ, T]
+    split_ifs with h
+    · refine mem_product.mpr ⟨by simp, mem_product.mpr ⟨?_, ?_⟩⟩
+      · rcases abs_eq (by linarith : (0:ℤ) ≤ t) |>.mp h with h' | h' <;> simp [h']
+      · exact hquot _ _ h2 h1 (by rw [← neg_sub]; exact (dvd_neg).mpr hdvd) (Ne.symm hne)
+    · have h2' : |w.2| = t := by
+        rcases max_choice |w.1| |w.2| with hm | hm
+        · exact absurd (hm ▸ hsw) h
+        · exact hm ▸ hsw
+      refine mem_product.mpr ⟨by simp, mem_product.mpr ⟨?_, ?_⟩⟩
+      · rcases abs_eq (by linarith : (0:ℤ) ≤ t) |>.mp h2' with h' | h' <;> simp [h']
+      · exact hquot _ _ h1 h2 hdvd hne
+  have hinj : Set.InjOn φ ((dirs e τ).filter fun w => sup w = t) := by
+    intro w hw w' hw' he
+    rw [Finset.mem_coe, mem_filter] at hw hw'
+    have hd := (mem_filter.mp hw.1).2.1
+    have hd' := (mem_filter.mp hw'.1).2.1
+    simp only [φ] at he
+    split_ifs at he with h h' h'
+    · simp only [Prod.mk.injEq] at he
+      obtain ⟨-, e1, e2⟩ := he
+      have hd2 : (2:ℤ)^e ∣ w.2 - w.1 := by rw [← neg_sub]; exact (dvd_neg).mpr hd
+      have hd2' : (2:ℤ)^e ∣ w'.2 - w'.1 := by rw [← neg_sub]; exact (dvd_neg).mpr hd'
+      have : w.2 - w.1 = w'.2 - w'.1 := by
+        rw [← Int.ediv_mul_cancel hd2, ← Int.ediv_mul_cancel hd2', e2]
+      exact Prod.ext e1 (by linarith)
+    · simp at he
+    · simp at he
+    · simp only [Prod.mk.injEq] at he
+      obtain ⟨-, e1, e2⟩ := he
+      have : w.1 - w.2 = w'.1 - w'.2 := by
+        rw [← Int.ediv_mul_cancel hd, ← Int.ediv_mul_cancel hd', e2]
+      exact Prod.ext (by linarith) e1
+  have hcard := card_le_card_of_injOn φ hmaps hinj
+  have hT : (T.card : ℤ) ≤ 8 * K := by
+    simp only [T, card_product]
+    have c1 : ({0, 1} : Finset ℕ).card = 2 := by decide
+    have c2 : ({t, -t} : Finset ℤ).card ≤ 2 := card_insert_le _ _
+    have c3 : ((Icc (-K) K).erase 0).card = 2 * K.toNat := by
+      rw [card_erase_of_mem (by simp; omega), Int.card_Icc]
+      omega
+    rw [c1, c3]
+    push_cast
+    have := Int.toNat_of_nonneg hK0
+    have c2' : (({t, -t} : Finset ℤ).card : ℤ) ≤ 2 := by exact_mod_cast c2
+    nlinarith
+  have hKe : K * 2^e ≤ 2 * t := Int.ediv_mul_le _ hpow.ne'
+  have : (((dirs e τ).filter fun w => sup w = t).card : ℤ) ≤ 8 * K := by
+    have : (((dirs e τ).filter fun w => sup w = t).card : ℤ) ≤ T.card := by exact_mod_cast hcard
+    linarith
+  nlinarith
+
+/-- **Direction sum.** `∑ 1/sup w` over the non-diagonal directions with
+`a ≡ b (mod 2^e)` and sup norm at most `τ` is at most `16 τ / 2^e`. -/
+theorem sum_dirs (e : ℕ) {τ : ℤ} (hτ : 0 ≤ τ) :
+    ∑ w ∈ dirs e τ, (1 / (sup w : ℝ)) ≤ 16 * τ / 2^e := by
+  have hmaps : ∀ w ∈ dirs e τ, sup w ∈ Icc 1 τ := by
+    intro w hw
+    obtain ⟨hsq, -, hne⟩ := mem_filter.mp hw
+    rw [mem_square] at hsq
+    have h0 : w ≠ 0 := by
+      intro h0
+      apply hne
+      rw [h0]
+      rfl
+    exact mem_Icc.mpr ⟨sup_pos h0, sup_le_iff.mpr hsq⟩
+  rw [← sum_fiberwise_of_maps_to hmaps]
+  have hpow : (0:ℝ) < 2^e := by positivity
+  calc ∑ t ∈ Icc 1 τ, ∑ w ∈ dirs e τ with sup w = t, (1 / (sup w : ℝ))
+      = ∑ t ∈ Icc 1 τ, (((dirs e τ).filter fun w => sup w = t).card : ℝ) / t := by
+        refine sum_congr rfl fun t _ => ?_
+        rw [sum_congr rfl (fun w hw => by rw [(mem_filter.mp hw).2]), sum_const,
+          nsmul_eq_mul, mul_one_div]
+    _ ≤ ∑ t ∈ Icc 1 τ, (16 / 2^e : ℝ) := by
+        refine sum_le_sum fun t ht => ?_
+        have ht1 : (1:ℤ) ≤ t := (mem_Icc.mp ht).1
+        have htr : (0:ℝ) < t := by exact_mod_cast (show (0:ℤ) < t by linarith)
+        have hc := card_dirs_sup e τ ht1
+        have hc' : (((dirs e τ).filter fun w => sup w = t).card : ℝ) * 2^e ≤ 16 * t := by
+          exact_mod_cast hc
+        rw [div_le_div_iff₀ htr hpow]
+        linarith
+    _ = 16 * τ / 2^e := by
+        rw [sum_const, Int.card_Icc, nsmul_eq_mul]
+        have : ((τ + 1 - 1).toNat : ℝ) = τ := by
+          rw [show τ + 1 - 1 = τ by ring]
+          exact_mod_cast Int.toNat_of_nonneg hτ
+        rw [this]
+        ring
+
+/-! ### The weighted sum over odd frequency pairs -/
+
+/-- Odd frequency pairs in the square. -/
+def oddPairs (H : ℤ) : Finset (ℤ × ℤ) := (square H).filter fun w => Odd w.1 ∧ Odd w.2
+
+/-- The ratio `i/j mod 2^m` of a pair with odd second entry. -/
+def ratio (m : ℕ) (w : ℤ × ℤ) : ZMod (2^m) := (w.1 : ZMod (2^m)) * (w.2 : ZMod (2^m))⁻¹
+
+theorem oddPts_eq (m : ℕ) (ρ : ZMod (2^m)) (H : ℤ) :
+    oddPts m ρ H = (oddPairs H).filter fun w => ratio m w = ρ := by
+  ext w
+  rw [oddPts, latt, oddPairs, Finset.mem_filter, Finset.mem_filter, Finset.mem_filter,
+    Finset.mem_filter, ratio]
+  constructor
+  · rintro ⟨⟨hsq, hρ⟩, h1, h2⟩
+    refine ⟨⟨hsq, h1, h2⟩, ?_⟩
+    rw [hρ, mul_assoc, ZMod.mul_inv_of_unit _ (odd_isUnit h2), mul_one]
+  · rintro ⟨⟨hsq, h1, h2⟩, hρ⟩
+    refine ⟨⟨hsq, ?_⟩, h1, h2⟩
+    rw [← hρ, mul_assoc, ZMod.inv_mul_of_unit _ (odd_isUnit h2), mul_one]
+
+/-- Grouping odd pairs by their ratio. -/
+theorem sum_ratio (m : ℕ) (H : ℤ) (f : ZMod (2^m) → ℝ) :
+    ∑ w ∈ oddPairs H, f (ratio m w) = ∑ ρ, f ρ * (oddPts m ρ H).card := by
+  rw [← sum_fiberwise' (oddPairs H) (ratio m) f]
+  refine sum_congr rfl fun ρ _ => ?_
+  rw [sum_const, nsmul_eq_mul, oddPts_eq, mul_comm]
+
+/-- The odd lattice point of least sup norm (`0` if there is none). -/
+noncomputable def short (m : ℕ) (ρ : ZMod (2^m)) (H : ℤ) : ℤ × ℤ :=
+  if h : (oddPts m ρ H).Nonempty then
+    Classical.choose ((oddPts m ρ H).exists_min_image sup h)
+  else 0
+
+theorem short_spec {m : ℕ} {ρ : ZMod (2^m)} {H : ℤ} (h : (oddPts m ρ H).Nonempty) :
+    short m ρ H ∈ oddPts m ρ H ∧ ∀ w ∈ oddPts m ρ H, sup (short m ρ H) ≤ sup w := by
+  unfold short
+  split
+  · exact Classical.choose_spec ((oddPts m ρ H).exists_min_image sup h)
+  · contradiction
+
+/-- A lattice point of a residue `ρ ≡ 1 (mod 2^e)` has coordinates congruent
+modulo `2^e`. -/
+theorem dvd_of_latt {m e : ℕ} (he : e ≤ m) {ρ : ZMod (2^m)} {a b : ℤ}
+    (hab : (a : ZMod (2^m)) = ρ * b) (hρ : (2:ℤ)^e ∣ (ρ.val : ℤ) - 1) :
+    (2:ℤ)^e ∣ a - b := by
+  have h0 : ((a - (ρ.val : ℤ) * b : ℤ) : ZMod (2^m)) = 0 := by
+    push_cast
+    rw [ZMod.natCast_zmod_val, hab, sub_self]
+  have h1 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h0
+  push_cast at h1
+  have h2 : (2:ℤ)^e ∣ a - (ρ.val : ℤ) * b := (pow_dvd_pow 2 he).trans h1
+  have : a - b = (a - (ρ.val : ℤ) * b) + ((ρ.val : ℤ) - 1) * b := by ring
+  rw [this]
+  exact dvd_add h2 (dvd_mul_of_dvd_left hρ b)
+
+/-- **The weighted sum (ratios.tex).** Let `0 ≤ f ≤ 1` on residues modulo
+`2^m`, with total mass at most `F` and support in `ρ ≡ 1 (mod 2^e)`. Then
+the sum of `f(i/j)` over odd pairs in the square `|i|,|j| ≤ H` is at most
+`18 H^2 F / 2^m + 3H + 3H (F/τ + 16 τ / 2^e)` for every `τ ≥ 1`: residues
+with two independent short lattice vectors, the diagonal, and the other
+single directions split at sup norm `τ`. -/
+theorem weighted_sum {m e : ℕ} (he : e ≤ m) {H : ℤ} (hH : 0 ≤ H) (f : ZMod (2^m) → ℝ)
+    (f0 : ∀ ρ, 0 ≤ f ρ) (f1 : ∀ ρ, f ρ ≤ 1) {F : ℝ} (hF : ∑ ρ, f ρ ≤ F)
+    (hsupp : ∀ ρ, 0 < f ρ → (2:ℤ)^e ∣ (ρ.val : ℤ) - 1) {τ : ℤ} (hτ : 1 ≤ τ) :
+    ∑ w ∈ oddPairs H, f (ratio m w) ≤
+      18 * (H:ℝ)^2 * F / 2^m + 3 * H + 3 * H * (F / τ + 16 * τ / 2^e) := by
+  classical
+  rw [sum_ratio]
+  have hpm : (0:ℝ) < 2^m := by positivity
+  have hHr : (0:ℝ) ≤ H := by exact_mod_cast hH
+  have hτr : (1:ℝ) ≤ τ := by exact_mod_cast hτ
+  have hsub : ∀ s : Finset (ZMod (2^m)), ∑ ρ ∈ s, f ρ ≤ F := fun s =>
+    le_trans (sum_le_sum_of_subset_of_nonneg (subset_univ s) fun ρ _ _ => f0 ρ) hF
+  rw [← sum_filter_add_sum_filter_not univ (fun ρ => Rich m ρ H)]
+  have hrich : ∑ ρ ∈ univ.filter (fun ρ => Rich m ρ H), f ρ * (oddPts m ρ H).card ≤
+      18 * (H:ℝ)^2 * F / 2^m := by
+    calc _ ≤ ∑ ρ ∈ univ.filter (fun ρ => Rich m ρ H), f ρ * (18 * (H:ℝ)^2 / 2^m) := by
+          refine sum_le_sum fun ρ hρ => mul_le_mul_of_nonneg_left ?_ (f0 ρ)
+          have hr := card_rich (mem_filter.mp hρ).2
+          have hs : (oddPts m ρ H).card ≤ (latt m ρ H).card := card_filter_le _ _
+          rw [le_div_iff₀ hpm]
+          have : ((latt m ρ H).card : ℝ) * 2^m ≤ 18 * (H:ℝ)^2 := by exact_mod_cast hr
+          have : ((oddPts m ρ H).card : ℝ) ≤ (latt m ρ H).card := by exact_mod_cast hs
+          nlinarith
+      _ = (∑ ρ ∈ univ.filter (fun ρ => Rich m ρ H), f ρ) * (18 * (H:ℝ)^2 / 2^m) := by
+          rw [sum_mul]
+      _ ≤ F * (18 * (H:ℝ)^2 / 2^m) :=
+          mul_le_mul_of_nonneg_right (hsub _) (by positivity)
+      _ = _ := by ring
+  -- single directions
+  set P := (univ.filter fun ρ => ¬ Rich m ρ H).filter
+    (fun ρ => (oddPts m ρ H).Nonempty ∧ 0 < f ρ) with hP
+  have hPeq : ∑ ρ ∈ univ.filter (fun ρ => ¬ Rich m ρ H), f ρ * (oddPts m ρ H).card =
+      ∑ ρ ∈ P, f ρ * (oddPts m ρ H).card := by
+    rw [hP]
+    refine (sum_filter_of_ne fun ρ _ hne => ?_).symm
+    refine ⟨?_, lt_of_le_of_ne (f0 ρ) (fun h => hne (by rw [← h, zero_mul]))⟩
+    rw [Finset.nonempty_iff_ne_empty]
+    intro h
+    apply hne
+    rw [h, card_empty, Nat.cast_zero, mul_zero]
+  set M : ZMod (2^m) → ℤ := fun ρ => sup (short m ρ H) with hM
+  have hterm : ∀ ρ ∈ P, f ρ * (oddPts m ρ H).card ≤
+      (if ρ = 1 then 3 * (H:ℝ) else 0) + 3 * H * (f ρ / τ) +
+        3 * H * (if ρ ≠ 1 ∧ M ρ ≤ τ then 1 / (M ρ : ℝ) else 0) := by
+    intro ρ hρ
+    obtain ⟨hρ1, hne, hfpos⟩ := mem_filter.mp hρ
+    have hpoor := (mem_filter.mp hρ1).2
+    obtain ⟨hmem, hmin⟩ := short_spec hne
+    have hc := card_poor hpoor hmem hmin
+    have hM1 : 1 ≤ M ρ := by
+      apply sup_pos
+      intro h0
+      have := (mem_filter.mp hmem).2.1
+      rw [h0] at this
+      exact (Int.not_even_iff_odd.mpr this) ⟨0, by norm_num⟩
+    have hMr : (1:ℝ) ≤ M ρ := by exact_mod_cast hM1
+    have hcr : ((oddPts m ρ H).card : ℝ) * M ρ ≤ 3 * H := by exact_mod_cast hc
+    have hN : ((oddPts m ρ H).card : ℝ) ≤ 3 * H / M ρ := by
+      rw [le_div_iff₀ (by linarith)]; exact hcr
+    have hfN : f ρ * (oddPts m ρ H).card ≤ f ρ * (3 * H / M ρ) :=
+      mul_le_mul_of_nonneg_left hN (f0 ρ)
+    have hA : 0 ≤ 3 * (H:ℝ) * (f ρ / τ) := by
+      have := f0 ρ; positivity
+    have hB : 0 ≤ 3 * (H:ℝ) * (if ρ ≠ 1 ∧ M ρ ≤ τ then 1 / (M ρ : ℝ) else 0) := by
+      split_ifs
+      · positivity
+      · simp
+    by_cases h1 : ρ = 1
+    · rw [ite_eq_left h1]
+      have : f ρ * (3 * H / M ρ) ≤ 3 * H := by
+        calc f ρ * (3 * H / M ρ) ≤ 1 * (3 * H / 1) := by
+              apply mul_le_mul (f1 ρ) _ (by positivity) (by norm_num)
+              exact div_le_div_of_nonneg_left (by positivity) (by norm_num) hMr
+          _ = 3 * H := by ring
+      linarith
+    · rw [ite_eq_right h1]
+      by_cases hMτ : M ρ ≤ τ
+      · rw [ite_eq_left (show ρ ≠ 1 ∧ M ρ ≤ τ from ⟨h1, hMτ⟩)]
+        have : f ρ * (3 * H / M ρ) ≤ 3 * H * (1 / M ρ) := by
+          rw [mul_one_div]
+          calc f ρ * (3 * H / M ρ) ≤ 1 * (3 * H / M ρ) :=
+                mul_le_mul_of_nonneg_right (f1 ρ) (by positivity)
+            _ = _ := one_mul _
+        linarith
+      · have hτM : (τ:ℝ) < M ρ := by exact_mod_cast (not_le.mp hMτ)
+        have : f ρ * (3 * H / M ρ) ≤ 3 * H * (f ρ / τ) := by
+          rw [mul_div_assoc', mul_div_assoc', mul_comm (f ρ)]
+          apply div_le_div_of_nonneg_left (by have := f0 ρ; positivity) (by linarith)
+          linarith
+        linarith
+  have hpoor : ∑ ρ ∈ P, f ρ * (oddPts m ρ H).card ≤
+      3 * H + 3 * H * (F / τ + 16 * τ / 2^e) := by
+    refine le_trans (sum_le_sum hterm) ?_
+    rw [sum_add_distrib, sum_add_distrib, ← mul_sum, ← mul_sum, ← sum_div]
+    have s1 : ∑ ρ ∈ P, (if ρ = 1 then 3 * (H:ℝ) else 0) ≤ 3 * H := by
+      rw [sum_ite_eq']
+      split_ifs <;> linarith
+    have s2 : (∑ ρ ∈ P, f ρ) / τ ≤ F / τ :=
+      div_le_div_of_nonneg_right (hsub P) (by linarith)
+    have s3 : ∑ ρ ∈ P, (if ρ ≠ 1 ∧ M ρ ≤ τ then 1 / (M ρ : ℝ) else 0) ≤ 16 * τ / 2^e := by
+      rw [← sum_filter]
+      set Q := P.filter fun ρ => ρ ≠ 1 ∧ M ρ ≤ τ with hQ
+      have hinj : Set.InjOn (fun ρ => short m ρ H) Q := by
+        intro ρ hρ ρ' hρ' he
+        have a := (short_spec (mem_filter.mp (mem_filter.mp hρ).1).2.1).1
+        have a' := (short_spec (mem_filter.mp (mem_filter.mp hρ').1).2.1).1
+        rw [oddPts_eq] at a a'
+        simp only at he
+        rw [← (mem_filter.mp a).2, ← (mem_filter.mp a').2, he]
+      calc ∑ ρ ∈ Q, 1 / (M ρ : ℝ) = ∑ w ∈ Q.image (fun ρ => short m ρ H), 1 / (sup w : ℝ) := by
+            rw [sum_image hinj]
+        _ ≤ ∑ w ∈ dirs e τ, 1 / (sup w : ℝ) := by
+            apply sum_le_sum_of_subset_of_nonneg
+            · intro w hw
+              obtain ⟨ρ, hρ, rfl⟩ := mem_image.mp hw
+              obtain ⟨hρP, hρ1, hMτ⟩ := mem_filter.mp hρ
+              obtain ⟨-, hne, hfpos⟩ := mem_filter.mp hρP
+              obtain ⟨hmem, -⟩ := short_spec hne
+              obtain ⟨hl, h1, h2⟩ := mem_filter.mp hmem
+              obtain ⟨-, hlat⟩ := mem_latt.mp hl
+              refine mem_filter.mpr ⟨mem_square.mpr (sup_le_iff.mp hMτ),
+                dvd_of_latt he hlat (hsupp ρ hfpos), ?_⟩
+              intro heq
+              apply hρ1
+              rw [heq] at hlat
+              have hu := odd_isUnit (m := m) h2
+              exact (hu.mul_right_cancel (by rw [one_mul]; exact hlat)).symm
+            · intro w _ _
+              have : (0:ℝ) ≤ sup w := by
+                have : (0:ℤ) ≤ sup w := le_trans (abs_nonneg _) (le_max_left _ _)
+                exact_mod_cast this
+              positivity
+        _ ≤ 16 * τ / 2^e := sum_dirs e (by linarith)
+    have : 0 ≤ 3 * (H:ℝ) := by positivity
+    nlinarith
+  rw [hPeq]
+  linarith
 
 end SixFifths
