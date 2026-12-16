@@ -18,8 +18,6 @@ Theorem 1 states the bound on page 1. Lemma 3 on pages 4–5 controls two adapti
 
 The [companion review](priority.tex) compares earlier results by query alphabet, permissible read schedules and error guarantee. The [search log](priority-searches.csv) records 150 search expressions in 57 groups. The assessment concerns the branching-program theorem and does not establish priority.
 
-The related research note [Disjoint segments and bit prediction](disjoint-segments/README.md) studies how often a bit can change a segment transition when predicting a bit of field inversion. It explains why counting such transitions on nearby runs still leaves the general $\Omega(n\log^2 n)$ time bound open.
-
 ## Compilation
 
 Run the following commands in this directory with a full TeX Live installation.
@@ -66,6 +64,8 @@ The linked declarations come from [revision `169f112`](https://github.com/HevisN
 Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
+
+The related research note [Disjoint segments and bit prediction](disjoint-segments/README.md) studies how often a bit can change a segment transition when predicting a bit of field inversion. It explains why counting such transitions on nearby runs still leaves the general $\Omega(n\log^2 n)$ time bound open.
 
 ## AI disclosure
 
