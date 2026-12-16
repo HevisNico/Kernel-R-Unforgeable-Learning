@@ -1,7 +1,7 @@
 module
 
 public import AndreevControlBound
-public import AndreevBitRate
+public import AndreevBitComplexity
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
@@ -22,8 +22,9 @@ the control estimates and the forcing argument for the enlarged lists.
 
 The matrices, degree restrictions, exact counts and Boolean verification
 are unconditional. Only the polynomial upper bound on the prime uses
-the quantitative least-prime hypothesis. Polynomial-time construction
-is a separate question.
+the quantitative least-prime hypothesis. The two forward programs
+have polynomial bit cost exactly under the restricted tower estimate
+as proved in AndreevBitComplexity.
 -/
 
 @[expose] public section
