@@ -38,6 +38,31 @@ structure Comparison (n W : ℕ) (u v Hx Hy : Word) (K : ℕ) where
   patterns : ∀ κ, ((keep.filter fun z => key n u v label z = κ).image (vis n u v Hx Hy)).card ≤ K
   near : ∀ z ∈ keep, ∀ z' ∈ keep, key n u v label z = key n u v label z' → Within (n := n) W z z'
 
+/-- Outside the remaining hidden digits a pair is determined by its
+suffix, its visible digits and the described digits. -/
+theorem agree_outside {a b U Q H : Word} (ha : a ⊆ range n) (hb : b ⊆ range n)
+    (h1 : a ∩ U = b ∩ U) (h2 : a ∩ ((range n \ U) \ H) = b ∩ ((range n \ U) \ H))
+    (h3 : a ∩ Q = b ∩ Q) : b \ (H \ Q) = a \ (H \ Q) := by
+  ext i
+  simp only [mem_sdiff]
+  constructor
+  · rintro ⟨hi,hiH⟩
+    have hin : i ∈ range n := hb hi
+    by_cases hU : i ∈ U
+    · exact ⟨(agree_on h1 hU).mpr hi,hiH⟩
+    by_cases hQ : i ∈ Q
+    · exact ⟨(agree_on h3 hQ).mpr hi,hiH⟩
+    have hH : i ∉ H := fun h => hiH ⟨h,hQ⟩
+    exact ⟨(agree_on h2 (mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨hin,hU⟩,hH⟩)).mpr hi,hiH⟩
+  · rintro ⟨hi,hiH⟩
+    have hin : i ∈ range n := ha hi
+    by_cases hU : i ∈ U
+    · exact ⟨(agree_on h1 hU).mp hi,hiH⟩
+    by_cases hQ : i ∈ Q
+    · exact ⟨(agree_on h3 hQ).mp hi,hiH⟩
+    have hH : i ∉ H := fun h => hiH ⟨h,hQ⟩
+    exact ⟨(agree_on h2 (mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨hin,hU⟩,hH⟩)).mp hi,hiH⟩
+
 /-- Markov's inequality for the multiplicity: few odd pairs have more than
 `64 B` alternatives. -/
 theorem few_heavy {B : ℕ} (hB : oddMean n W Hx Hy ≤ B) :
@@ -131,31 +156,8 @@ theorem multiplicity {Qx Qy : Word} (c : Comparison n W u v Hx Hy K) {B : ℕ}
         have hy1 := mem_powerset.mp (mem_product.mp hsp).2
         have hx2 := mem_powerset.mp (mem_product.mp hsp').1
         have hy2 := mem_powerset.mp (mem_product.mp hsp').2
-        have agree : ∀ {a b U V Q H : Word}, a ⊆ range n → b ⊆ range n →
-            a ∩ U = b ∩ U → a ∩ ((range n \ U) \ H) = b ∩ ((range n \ U) \ H) →
-            a ∩ Q = b ∩ Q → b \ (H \ Q) = a \ (H \ Q) := by
-          intro a b U V Q H ha hb h1 h2 h3
-          ext i
-          simp only [mem_sdiff]
-          constructor
-          · rintro ⟨hi,hiH⟩
-            have hin : i ∈ range n := hb hi
-            by_cases hU : i ∈ U
-            · exact ⟨(agree_on h1 hU).mpr hi,hiH⟩
-            by_cases hQ : i ∈ Q
-            · exact ⟨(agree_on h3 hQ).mpr hi,hiH⟩
-            have hH : i ∉ H := fun h => hiH ⟨h,hQ⟩
-            exact ⟨(agree_on h2 (mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨hin,hU⟩,hH⟩)).mpr hi,hiH⟩
-          · rintro ⟨hi,hiH⟩
-            have hin : i ∈ range n := ha hi
-            by_cases hU : i ∈ U
-            · exact ⟨(agree_on h1 hU).mp hi,hiH⟩
-            by_cases hQ : i ∈ Q
-            · exact ⟨(agree_on h3 hQ).mp hi,hiH⟩
-            have hH : i ∉ H := fun h => hiH ⟨h,hQ⟩
-            exact ⟨(agree_on h2 (mem_sdiff.mpr ⟨mem_sdiff.mpr ⟨hin,hU⟩,hH⟩)).mp hi,hiH⟩
-        refine mem_filter.mpr ⟨hsp',agree (V := u) hx1 hx2 hsu hvx hqx,
-          agree (V := u) hy1 hy2 hsv hvy hqy,?_⟩
+        refine mem_filter.mpr ⟨hsp',agree_outside hx1 hx2 hsu hvx hqx,
+          agree_outside hy1 hy2 hsv hvy hqy,?_⟩
         exact c.near z hzk' z' hz'k' (hzk.trans hz'k.symm)
       · rw [not_nonempty_iff_eq_empty.mp hF,card_empty]
         exact Nat.zero_le _)
@@ -221,5 +223,93 @@ theorem residuals_of_cost {π : Order n} {k p C k' lam c : ℕ} (hk : k ≤ 2*n)
     2^k ≤ 2^268 * (1 + 2^(2*C+4+k'+c)) * K * 2^(Qx.card + Qy.card) *
       (rows n (left π k) (right π k)).card :=
   multiplicity_cut hk cmp (hcost.trans (cost_nat hlam))
+
+/-! The hypotheses of the counting step in the shape used by the general
+form of equation (4): a retained set, auxiliary data (labels and the
+described digits), and visible digits. -/
+
+/-- The retained references: at most `64 B` alternatives. -/
+def retained (n W : ℕ) (Hx Hy : Word) (keep : Finset Pair) (B : ℕ) : Finset Pair :=
+  keep.filter fun z => (alts n W Hx Hy z).card ≤ 64*B
+
+/-- Labels together with the described digits. -/
+def auxData (label : Pair → Word) (Qx Qy : Word) (z : Pair) : Word × Word × Word :=
+  (label z,z.1 ∩ Qx,z.2 ∩ Qy)
+
+theorem retained_subset {keep : Finset Pair} (hk : keep ⊆ space n) {B : ℕ} :
+    retained n W Hx Hy keep B ⊆ space n := (filter_subset _ _).trans hk
+
+/-- Markov: the retained references are at least a sixty-fourth of all pairs. -/
+theorem retained_large {Qx Qy : Word} (c : Comparison n W u v Hx Hy K) {B : ℕ}
+    (hB : oddMean n W (Hx \ Qx) (Hy \ Qy) ≤ B) :
+    2^(2*n) ≤ 64 * (retained n W (Hx \ Qx) (Hy \ Qy) c.keep B).card := by
+  have hbad := few_heavy hB
+  have h1 : c.keep ⊆ retained n W (Hx \ Qx) (Hy \ Qy) c.keep B ∪
+      (space n).filter fun z => OddPair z ∧ 64*B < (alts n W (Hx \ Qx) (Hy \ Qy) z).card := by
+    intro z hz
+    by_cases h : (alts n W (Hx \ Qx) (Hy \ Qy) z).card ≤ 64*B
+    · exact mem_union_left _ (mem_filter.mpr ⟨hz,h⟩)
+    · exact mem_union_right _ (mem_filter.mpr ⟨c.sub hz,c.odd z hz,by omega⟩)
+  have h2 := (card_le_card h1).trans (card_union_le _ _)
+  have h3 := c.large
+  omega
+
+/-- At one suffix the auxiliary data take at most `2^(q+256)` values. Here
+`suf` is any map constant on a suffix class. -/
+theorem aux_card {Qx Qy : Word} (c : Comparison n W u v Hx Hy K) {B : ℕ} {z : Pair}
+    (suf : Pair → Pair) :
+    (((retained n W (Hx \ Qx) (Hy \ Qy) c.keep B).filter fun z' => suf z' = suf z).image
+      (auxData c.label Qx Qy)).card ≤ 2^(Qx.card + Qy.card + 256) := by
+  have hcard : ((range 256).powerset ×ˢ Qx.powerset ×ˢ Qy.powerset).card =
+      2^(Qx.card + Qy.card + 256) := by
+    rw [card_product,card_product,card_powerset,card_powerset,card_powerset,card_range,
+      pow_add,pow_add]
+    ring
+  refine le_trans (card_le_card (image_subset_iff.mpr fun z' _ => ?_)) hcard.le
+  simp only [auxData,mem_product,mem_powerset]
+  exact ⟨c.label_sub z',inter_subset_right,inter_subset_right⟩
+
+/-- At one suffix, residual and auxiliary datum the visible digits take at
+most `K` values. -/
+theorem vis_card {Qx Qy : Word} (c : Comparison n W u v Hx Hy K) {B : ℕ} {z : Pair}
+    {suf : Pair → Pair} (hsuf : ∀ a b : Pair, suf a = suf b →
+      a.1 ∩ u = b.1 ∩ u ∧ a.2 ∩ v = b.2 ∩ v) :
+    (((retained n W (Hx \ Qx) (Hy \ Qy) c.keep B).filter fun z' =>
+        suf z' = suf z ∧ row n u v z' = row n u v z ∧
+        auxData c.label Qx Qy z' = auxData c.label Qx Qy z).image
+      (vis n u v Hx Hy)).card ≤ K := by
+  refine le_trans (card_le_card (image_subset_image fun z' hz' => ?_))
+    (c.patterns (key n u v c.label z))
+  obtain ⟨hz',hs,hr,ha⟩ := mem_filter.mp hz'
+  obtain ⟨hs1,hs2⟩ := hsuf _ _ hs
+  simp only [auxData,Prod.mk.injEq] at ha
+  exact mem_filter.mpr ⟨(mem_filter.mp hz').1,by simp only [key,hr,hs1,hs2,ha.1]⟩
+
+/-- Each class with suffix, residual, auxiliary datum and visible digits
+fixed has at most `64 B` members. -/
+theorem class_card {Qx Qy : Word} (c : Comparison n W u v Hx Hy K) {B : ℕ} {z : Pair}
+    {suf : Pair → Pair} (hsuf : ∀ a b : Pair, suf a = suf b →
+      a.1 ∩ u = b.1 ∩ u ∧ a.2 ∩ v = b.2 ∩ v)
+    (hz : z ∈ retained n W (Hx \ Qx) (Hy \ Qy) c.keep B) :
+    ((retained n W (Hx \ Qx) (Hy \ Qy) c.keep B).filter fun z' =>
+      suf z' = suf z ∧ row n u v z' = row n u v z ∧
+      auxData c.label Qx Qy z' = auxData c.label Qx Qy z ∧
+      vis n u v Hx Hy z' = vis n u v Hx Hy z).card ≤ 64*B := by
+  obtain ⟨hzk,hzT⟩ := mem_filter.mp hz
+  refine le_trans (card_le_card fun z' hz' => ?_) hzT
+  obtain ⟨hz'r,hs,hr,ha,hvis⟩ := mem_filter.mp hz'
+  have hz'k := (mem_filter.mp hz'r).1
+  obtain ⟨hs1,hs2⟩ := hsuf _ _ hs
+  simp only [auxData,Prod.mk.injEq] at ha
+  simp only [vis,Prod.mk.injEq] at hvis
+  have hsp := c.sub hzk
+  have hsp' := c.sub hz'k
+  have hx1 := mem_powerset.mp (mem_product.mp hsp).1
+  have hy1 := mem_powerset.mp (mem_product.mp hsp).2
+  have hx2 := mem_powerset.mp (mem_product.mp hsp').1
+  have hy2 := mem_powerset.mp (mem_product.mp hsp').2
+  refine mem_filter.mpr ⟨hsp',agree_outside hx1 hx2 hs1.symm hvis.1.symm ha.2.1.symm,
+    agree_outside hy1 hy2 hs2.symm hvis.2.symm ha.2.2.symm,?_⟩
+  exact c.near z hzk z' hz'k (by simp only [key,hr,hs1,hs2,ha.1])
 
 end SixFifths
