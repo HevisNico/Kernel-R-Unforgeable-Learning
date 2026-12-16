@@ -6,7 +6,7 @@ public import AndreevRate
 public import AndreevDecomposition
 public import AndreevLevels
 public import ArithWeilTranslate
-public import AndreevVerifierProjection
+public import AndreevNonuniform
 public import Mathlib.NumberTheory.PrimesCongruentOne
 
 /-! # The two finite reductions and the conditional field-size bound
@@ -193,4 +193,32 @@ theorem rate_projection (ha : 0 < a) (hab : a < b) (circuit : Circuit (e+n) v) :
   have hi := floor_room ha hab hd p
   exact ⟨p, hp, Y, hm, params.valid.1.trans lo, (Nat.le_add_right _ _).trans hi, size, ok⟩
 
+namespace Families
+
+variable {c L : ℕ}
+
+/-- Nonuniform version of the first reduction. Apply
+`Reduction.counting` or `Reduction.decision` for the two characterizations. -/
+theorem equal_reduction (bound : PrimeBound c L) : Reduction Instance.equalLists := by
+  intro V
+  apply of_pointwise V (V.size.field 0 c L)
+  intro i
+  obtain ⟨p, t, hp, Y, hm, unif, lo, hi, slack, _, size, ok⟩ :=
+    equal_projection (V.circuit i)
+  have : Fact p.Prime := ⟨hp⟩
+  exact ⟨⟨p, hp, t, lo, hi, Y⟩, by simpa only [Nat.add_zero] using size c L bound,
+    ⟨hm, slack, unif⟩, ok⟩
+
+/-- At every fixed proper rational rate, the same statement holds with
+unrestricted rows and the prescribed dimension. -/
+theorem rate_reduction (bound : PrimeBound c L) (ha : 0 < a) (hab : a < b) :
+    Reduction (Instance.rate a b) := by
+  intro V
+  apply of_pointwise V (V.size.field b c L)
+  intro i
+  obtain ⟨p, hp, Y, _, lo, hi, size, ok⟩ := rate_projection ha hab (V.circuit i)
+  have : Fact p.Prime := ⟨hp⟩
+  exact ⟨⟨p, hp, a*p/b, lo, hi, Y⟩, size c L bound, rfl, ok⟩
+
+end Families
 end Andreev
