@@ -2,6 +2,7 @@ module
 
 public import AndreevControlBound
 public import AndreevUniform
+public import AndreevMachineComplete
 public import AndreevTowerBound
 public import AndreevSubstitution
 public import AndreevRate
@@ -21,6 +22,8 @@ uses a second moment to choose the variable cosets. A cubic substitution
 reduces the auxiliary search to quadratic discrepancy, which also supplies
 the control estimates and the forcing argument for the enlarged lists.
 
+Theorems equal_complete and rate_complete give NP-completeness and
+parsimonious counting completeness on finite-control binary stack machines.
 Theorems equal_program and rate_program combine the exact witness
 bijections with the cost and output bounds for the same two programs.
 The least-prime theorem in AndreevTowerBound suffices for both and
@@ -160,6 +163,36 @@ open BitProgram in
 theorem rate_uniform (ha : 0 < a) (hab : a < b) :
     UniformReduction (rateTarget a b) (Verifier.rate a b) (Pad.reduce a b) :=
   (rate_program ha hab).uniform (rate_allows a b) (Verifier.fast_rate a b)
+
+open BitProgram in
+/-- Theorem 1 on binary strings. Every source checker has one polynomial-time
+transducer and a bijection from its certificates to the graph polynomials. -/
+theorem equal_complete : Machine.Complete equalTarget Verifier.equal :=
+  Machine.complete equal_program equal_allows Verifier.fast_equal
+
+open BitProgram in
+/-- Theorem 2 for each fixed rational rate strictly between zero and one. -/
+theorem rate_complete (ha : 0 < a) (hab : a < b) :
+    Machine.Complete (rateTarget a b) (Verifier.rate a b) :=
+  Machine.complete (rate_program ha hab) (rate_allows a b) (Verifier.fast_rate a b)
+
+open BitProgram Machine in
+theorem equal_np_complete : NPComplete (Decision Verifier.equal) :=
+  equal_complete.decision
+
+open BitProgram Machine in
+theorem equal_sharpP_complete : SharpPComplete (Counting Verifier.equal) :=
+  equal_complete.counting
+
+open BitProgram Machine in
+theorem rate_np_complete (ha : 0 < a) (hab : a < b) :
+    NPComplete (Decision (Verifier.rate a b)) :=
+  (rate_complete ha hab).decision
+
+open BitProgram Machine in
+theorem rate_sharpP_complete (ha : 0 < a) (hab : a < b) :
+    SharpPComplete (Counting (Verifier.rate a b)) :=
+  (rate_complete ha hab).counting
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :

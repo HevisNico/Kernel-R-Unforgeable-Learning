@@ -64,9 +64,6 @@ abbrev Answers (allow : Output → Bool) (x : Tape) :=
   {s : BitProgram.Verifier.Table // publish (parse (raw x)) = x ∧
     validate allow (parse (raw x),s) = true}
 
-def Language (allow : Output → Bool) (x : Tape) := Nonempty (Answers allow x)
-noncomputable def Count (allow : Output → Bool) (x : Tape) := Nat.card (Answers allow x)
-
 theorem published (allow : Output → Bool) (hs : shape z.1 z.1 z.2.2 = true) :
     Nonempty (AcceptedTables allow z ≃ Answers allow (publish z)) := by
   refine ⟨Equiv.subtypeEquivRight fun s => ?_⟩
