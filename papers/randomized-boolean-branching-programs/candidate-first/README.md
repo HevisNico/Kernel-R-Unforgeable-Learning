@@ -54,7 +54,31 @@
 
 [The rank of a candidate fibre, 14 pages (PDF)](cuts.pdf) · [LaTeX source](cuts.tex) · [Finite checks](check_cuts.py) · [Recorded output](cuts-results.txt)
 
+[Quadratic maps under adaptive exposure, 11 pages (PDF)](quadratics.pdf) · [LaTeX source](quadratics.tex) · [Finite checks](check_quadratics.py) · [Recorded output](quadratics-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Quadratic maps under adaptive exposure
+
+For $n=2k$ write $X=(A,B)$ in halves. Put $\ell=k-m$. All bounds below concern unrestricted adaptive reads at fixed error $0<\varepsilon<1$.
+
+**Theorem BA, [pp. 2–3](quadratics.pdf#page=2).** Suppose that for each $b$ one can permute the output labels to write the first $m-s$ bits as $M_b A+c_b$ on the restriction $B=b$. The matrices, translations and relabellings may vary arbitrarily with $b$. Then
+
+$$
+\ell+s=\Omega_\varepsilon(\log k).
+$$
+
+For $\ell+s=o(\log k)$ a two-round observer has advantage tending to one. It leaves a few bits of $B$ unread, spans the affine solution spaces for all completions and reads matching positions of $A$. For a specified cut and efficient relabellings it runs in polynomial time given an efficient encoder. In a quadratic encoder at the target loss, the coefficient vectors of products entirely within **every** $k$-set must span $\Omega_\varepsilon(\log k)$ dimensions.
+
+**Theorems BB–BD, [pp. 4–10](quadratics.pdf#page=4).** The following upper bounds use $O_\varepsilon(k^2)$ public bits with deterministic polynomial-time evaluation.
+
+| Class | Achievable loss |
+| --- | --- |
+| General binary quadratics | $\log\log k+O_\varepsilon(1)$ |
+| Affine in each half separately | $\Theta_\varepsilon(\log k)$ |
+| Affine in each half separately on all but $O_\varepsilon(\log k)$ output bits | $\log\log k+O_\varepsilon(1)$ |
+
+The proof of BB counts dependencies between quadratic evaluations in a centred moment of order linear in $k$. The estimate works on an arbitrary subset of a prefix face and handles all candidates. For BC a separate count of rank-one tensors controls balanced faces. On unbalanced faces it suffices to count onto matrices on the larger side. BD appends a short polynomial hash. [Page 10](quadratics.pdf#page=10) explains the randomness cost of matching joint hits on arbitrary independent tuples. The uniform midpoint optimum remains open.
 
 ## The rank of a candidate fibre
 
@@ -484,7 +508,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-six scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-seven scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -515,6 +539,7 @@ python3 -B check_sublog.py | diff -u sublog-results.txt -
 python3 -B check_multipliers.py | diff -u multipliers-results.txt -
 python3 -B check_symbols.py | diff -u symbols-results.txt -
 python3 -B check_cuts.py | diff -u cuts-results.txt -
+python3 -B check_quadratics.py | diff -u quadratics-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -543,10 +568,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error multipliers.tex
   pdflatex -interaction=nonstopmode -halt-on-error symbols.tex
   pdflatex -interaction=nonstopmode -halt-on-error cuts.tex
+  pdflatex -interaction=nonstopmode -halt-on-error quadratics.tex
 done
 ~~~
 
-All twenty-six notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-seven notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -595,6 +621,8 @@ The [multiplier checks](check_multipliers.py) reproduce the [recorded output](mu
 The [vanishing-error checks](check_symbols.py) reproduce the [recorded output](symbols-results.txt). They cover 98,304 projections under partial reads, 73,728 distinct two-mode decodings, 147,456 transports and 511 affine syndrome laws. Among 64 patterns hitting three pairs per column, 12 allow recovery for both lifts. They also check 382,891 count profiles, all 70 four-slot projections of a polynomial on eight slots, 4,096 shifts and 1,296 budget comparisons.
 
 The [fibre checks](check_cuts.py) reproduce the [recorded output](cuts-results.txt). They test 1,048,576 degree bounds and 196,608 clipping inequalities on all binary four-by-four matrices, 5,136 read schedules, 87,490 lists and 6,912 labelled continuations. For a six-bit example the exact advantage is $25/64$ by both enumeration of 153,600 candidate/tree pairs and a separate recursion. They also compare 32,256 leaf counts with the quotient formula and check 640 spans across two columns.
+
+The [quadratic checks](check_quadratics.py) reproduce the [recorded output](quadratics-results.txt). They compare centred moments from the rank expansion with direct enumeration on 16,384 quadratic maps and 262,144 maps affine in each half separately. They test 4,096 relabelled fibres, 16,384 independent triples of matrices, 5,040 Walsh spectra and all 511 nonempty coefficient parities in a small field.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
