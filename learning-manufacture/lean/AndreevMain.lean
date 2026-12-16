@@ -1,7 +1,7 @@
 module
 
 public import AndreevControlBound
-public import AndreevBitTime
+public import AndreevBitRate
 public import AndreevSubstitution
 public import AndreevRate
 public import AndreevDecomposition
@@ -126,6 +126,14 @@ theorem equal_computed (g : Circuit n v) :
       z.1 % 12 = 1 ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧ (8*z.2.1)^2 < z.1 ∧
       z.2.1 ≤ 127*(v+1)^2 ∧ Forward.Correct g z.1 z.2.1 z.2.2 :=
   Forward.sound (search quadratic_bound) quadratic_bound g
+
+open BitProgram in
+/-- Fixed-rate counterpart for the matrix built by ordered padding. -/
+theorem rate_computed (g : Circuit n v) (ha : 0 < a) (hab : a < b) :
+    let z := Pad.reduce a b (Gates.encode g)
+    z.1.Prime ∧ z.1 % 12 = 1 ∧ z.2.1 = a*z.1/b ∧ 1 ≤ z.2.1 ∧ z.2.1 ≤ z.1 ∧
+      Nonempty ({x // g.Accept x} ≃ Forward.Accepted z.1 z.2.1 z.2.2) :=
+  Pad.sound (search quadratic_bound) quadratic_bound g ha hab
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :
