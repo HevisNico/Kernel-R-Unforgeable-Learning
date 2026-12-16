@@ -72,7 +72,25 @@
 
 [A permutation before the last translation, 12 pages (PDF)](shear.pdf) · [LaTeX source](shear.tex) · [Finite checks](check_shear.py) · [Recorded output](shear-results.txt)
 
+[Which table tests are necessary? 7 pages (PDF)](rare.pdf) · [LaTeX source](rare.tex) · [Finite checks](check_rare.py) · [Recorded output](rare-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Which table tests are necessary?
+
+At $n=2k$ use the field lengths of CC and write $f_b=(F,G+b(A))$. Its [simultaneous test](shear.pdf#page=11) asks for enough distinct hits for every prefix assignment, candidate and labelled continuation. The next three results distinguish this test from the advantage of an actual observer.
+
+**Proposition CD, [p. 3](rare.pdf#page=3).** For each candidate take the positive part of the ideal count minus the real count on each leaf. At an internal node maximize the sum of the two child values over a single choice of the next coordinate. The sum of the roots over candidates, divided by $2^n$, equals the exact adaptive advantage. Using binary indicators for the entries of $b$ gives a system of linear inequalities of exponential size with integer choices. A single tree must reach the charged faces together.
+
+**Theorem CE, [pp. 4–6](rare.pdf#page=4).** There is an efficiently invertible explicit permutation with CC's prefix and distinctness bounds up to a change from $16\eta$ to $17\eta$, and a public table at the optimal loss and advantage at most $\varepsilon$, for which **every candidate has a row with zero hits** at benchmark $\mu$. There are no duplicate tags in those rows. Each prescribed answer string has ideal probability $2^{-(k-r)}$, where $r$ is the continuation depth. The example uses an exchange of disjoint sets and a correction of the first bit of the table on a $2/L_0$ fraction of addresses.
+
+**Theorem CF, [p. 7](rare.pdf#page=7).** Fix a list of tables before the permutation is known. Require that for every permutation satisfying [the two bounds (2)](rare.pdf#page=2), some list member passes the simultaneous test on all rows. For sufficiently large fixed output-loss constant the minimum index length $s_n$ satisfies
+
+$$
+ n-r-e-\log L_0\le s_n\le n ,
+$$
+
+where $e=\Theta_\varepsilon(\sqrt{\log n})$, $r=\log n-\log\log n+O(1)$ and $L_0$ is constant. The upper bound allows exponential storage. Given indexed polynomial-time access to a prescribed family on $n-r-e-\log L_0-1$ bits, the lower bound constructs its counterexample permutation and inverse in uniform polynomial time. This leaves open a selection rule exploiting the specific permutation in CC or working directly with CD.
 
 ## A permutation before the last translation
 
@@ -673,7 +691,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-five scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All thirty-six scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -713,6 +731,7 @@ python3 -B check_windows.py | diff -u windows-results.txt -
 python3 -B check_lookup.py | diff -u lookup-results.txt -
 python3 -B check_offsets.py | diff -u offsets-results.txt -
 python3 -B check_shear.py | diff -u shear-results.txt -
+python3 -B check_rare.py | diff -u rare-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -750,10 +769,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error lookup.tex
   pdflatex -interaction=nonstopmode -halt-on-error offsets.tex
   pdflatex -interaction=nonstopmode -halt-on-error shear.tex
+  pdflatex -interaction=nonstopmode -halt-on-error rare.tex
 done
 ~~~
 
-All thirty-five notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty-six notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -820,6 +840,8 @@ The [lookup checks](check_lookup.py) reproduce the [recorded output](lookup-resu
 The [offset checks](check_offsets.py) reproduce the [recorded output](offsets-results.txt). They check 16,384 affine cells across all 256 tables on an eight-bit example, 71,680 labelled tests and 121,344 comparisons with direct hit counts. They verify the group variances and the count of bad completions. With four reads the exact optimal adaptive advantage is $33/64$ at zero offsets, $123/256$ for the best table and $67/128$ for the worst. This tests the finite identities at a scale outside the asymptotic guarantee.
 
 The [permutation checks](check_shear.py) reproduce the [recorded output](shear-results.txt). They test all 2,048 inversions of an eleven-bit example and 32,768 transports including 8,192 active swaps. They also enumerate 16,384 translated evaluations with individual targets and marker shifts. On a separate six-bit permutation the script checks 61,440 hit counts across all 16 tables. Every table preserves exact balance. At three reads the optimal adaptive advantage ranges from $13/32$ to $7/16$ in this small example.
+
+The [checks for rare prefixes](check_rare.py) reproduce the [recorded output](rare-results.txt). They compare the potential recursion with 576 labelled trees per target on four bits. On ten bits they check 3,072 inversions and 96 rows with zero hits at benchmark four. The adaptive gap in this small example changes from $45/64$ to $5/8$ under each of two corrections and the exchange. These dimensions test identities outside the asymptotic error guarantee.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
