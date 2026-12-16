@@ -124,7 +124,7 @@ end Factors
 variable [Fintype K] {S : Finset K}
 
 theorem extract_pair (h₂ : (2 : K) ≠ 0) (bound : QuadraticBound K)
-    (size : (8 * t) ^ 2 < Fintype.card K) (hp : P.eval 0 = 1)
+    (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hp : P.eval 0 = 1)
     (hd : 2 * P.natDegree < t) (layout : Layout P A S) (anchor : ∀ y ∈ A 0, y = 0)
     (f : Witness t A) : ∃ q : Pair P, q.graph = f.val := by
   have tests (x : K) := mem_simultaneous.mp (layout.tests x (f.property.2 x))
@@ -137,7 +137,7 @@ theorem extract_pair (h₂ : (2 : K) ≠ 0) (bound : QuadraticBound K)
 
 /-- The bijection before enlarging the rows. -/
 theorem witness_equiv (h₂ : (2 : K) ≠ 0) (bound : QuadraticBound K)
-    (size : (8 * t) ^ 2 < Fintype.card K) (hp : P.eval 0 = 1)
+    (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hp : P.eval 0 = 1)
     (hd : 2 * P.natDegree < t) (layout : Layout P A S) (anchor : ∀ y ∈ A 0, y = 0)
     (r : T.Ranks) (d : Factors T P A) : Nonempty (Solutions F ≃ Witness t A) := by
   let g : d.Oriented → Witness t A := fun q =>
@@ -169,7 +169,7 @@ structure OrbitData (F : List (Triple v)) (D t : ℕ) [NeZero D] (K : Type)
   factors : Factors T P A
 
 theorem OrbitData.uniform_equiv (o : OrbitData F D t K) (h₂ : (2 : K) ≠ 0)
-    (hm : Sq (-1 : K)) (bound : QuadraticBound K) (size : (8 * t) ^ 2 < Fintype.card K) :
+    (hm : Sq (-1 : K)) (bound : QuadraticBound K) (size : (8 * (136 * t)) ^ 2 < Fintype.card K) :
     ∃ Y : Rows K, (∀ x, (Y x).card = quota K) ∧ Nonempty (Solutions F ≃ Witness t Y) := by
   obtain ⟨e⟩ := witness_equiv h₂ bound size o.atZero o.degree o.layout o.anchor o.ranks o.factors
   have hd := o.degree
@@ -209,7 +209,7 @@ theorem equal_lists_of_orbits {n c L : ℕ} (primes : PrimeBound c L)
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Rows (ZMod p), p % 12 = 1 ∧ Uniform p Y ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
         (Nonempty (Witness t Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t Y) :=

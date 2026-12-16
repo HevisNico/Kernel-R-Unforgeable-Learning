@@ -104,13 +104,13 @@ theorem many (three : 3 ∣ D) (hx : x ∈ subgroup K D)
 
 theorem room {p n : ℕ} (hd : 0 < D) (size : modulus (v+1) D < p) (index : p-1 ≤ n * D) :
     3*v + 2 ≤ n ∧ 18*p < n^2 := by
-  have h : 48 * (v+1) * D ^ 2 ≤ n * D := by
-    have le : 48 * (v+1) * D ^ 2 ≤ modulus (v+1) D :=
+  have h : 6528 * (v+1) * D ^ 2 ≤ n * D := by
+    have le : 6528 * (v+1) * D ^ 2 ≤ modulus (v+1) D :=
       Nat.le_self_pow (by decide : 2 ≠ 0) _
     omega
   rw [sq, ← mul_assoc] at h
   have lo := Nat.le_of_mul_le_mul_right h hd
-  have lo' := (Nat.mul_le_mul_right D (show 48 ≤ 48 * (v+1) by omega)).trans lo
+  have lo' := (Nat.mul_le_mul_right D (show 6528 ≤ 6528 * (v+1) by omega)).trans lo
   have lo'' := (Nat.le_mul_of_pos_right _ hd).trans lo
   refine ⟨by omega, ?_⟩
   have heavy := Nat.mul_le_mul_left n lo'

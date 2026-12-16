@@ -81,7 +81,7 @@ theorem fresh (S : Finset K) (small : S.card < 2 * (v+1)) (f : Form v) (nf : f �
     ∃ u, u ∉ S ∧ valid t u ∧ f (r.column c u) ≠ 0 := by
   have modes : Search.count 1 2 ≤ 6 * D := by unfold Search.count; omega
   have hits := Search.candidates (Nat.succ_pos v) hd size modes (r.excluded hd)
-    le_rfl (est f nf)
+    (Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_left _ (by decide))) (est f nf)
   have outside : ¬ Search.hits r.domain (r.residual c f) ⊆ S := by
     intro sub
     have high := hits.trans_le (card_le_card sub)

@@ -20,7 +20,9 @@ namespace Andreev
 variable {n v m D t p : ℕ}
 
 def dim (v D : ℕ) := 14 * v * D + 1
-def modulus (v D : ℕ) := (48 * v * D ^ 2) ^ 2
+/-- The factor 6528 is 48 times the loss 136 in the character estimate.
+This changes only the constant in the polynomial bound for the field. -/
+def modulus (v D : ℕ) := (6528 * v * D ^ 2) ^ 2
 
 /-- The parameter v counts the reference wire as well. -/
 structure Parameters (v m D t p : ℕ) : Prop where
@@ -31,7 +33,7 @@ structure Parameters (v m D t p : ℕ) : Prop where
   divides : 4 * D ∣ p - 1
   large : modulus v D < p
   lower : dim v D ≤ t
-  upper : (8 * t) ^ 2 < p
+  upper : (8 * (136 * t)) ^ 2 < p
 
 theorem Parameters.mod_twelve (h : Parameters v m D t p) (hp : p.Prime) : p % 12 = 1 := by
   obtain ⟨k, hk⟩ := h.power
@@ -48,7 +50,7 @@ theorem Parameters.mod_twelve (h : Parameters v m D t p) (hp : p.Prime) : p % 12
 theorem Parameters.valid (h : Parameters v m D t p) : 1 ≤ t ∧ t ≤ p := by
   have h₁ := h.lower
   unfold dim at h₁
-  have h₂ := (Nat.le_self_pow (by decide : 2 ≠ 0) (8 * t)).trans h.upper.le
+  have h₂ := (Nat.le_self_pow (by decide : 2 ≠ 0) (8 * (136 * t))).trans h.upper.le
   omega
 
 theorem orbit_length (m : ℕ) :
@@ -63,16 +65,16 @@ theorem orbit_length (m : ℕ) :
     _ = 3 * 3 ^ k.pred := by rw [← pow_succ', show k.pred + 1 = k from Nat.succ_pred_eq_of_pos hk]
     _ ≤ _ := Nat.mul_le_mul_left _ hhi.le
 
-theorem room (hv : 1 ≤ v) (hd : 3 ≤ D) : (8 * dim v D) ^ 2 < modulus v D := by
+theorem room (hv : 1 ≤ v) (hd : 3 ≤ D) : (8 * (136 * dim v D)) ^ 2 < modulus v D := by
   have hmul := Nat.mul_le_mul hv hd
-  have he : 8 * dim v D < 48 * v * D ^ 2 := by
+  have he : 8 * (136 * dim v D) < 6528 * v * D ^ 2 := by
     unfold dim
     nlinarith [Nat.mul_le_mul_left (v * D) hd]
   exact Nat.pow_lt_pow_left he (by decide)
 
 theorem modulus_dvd (v D : ℕ) : 4 * D ∣ modulus v D := by
   apply dvd_trans _ (dvd_pow_self _ (by decide : 2 ≠ 0))
-  exact ⟨12 * v * D, by ring⟩
+  exact ⟨1632 * v * D, by ring⟩
 
 /-- The precise number-theoretic input used to control the matrix size. -/
 def PrimeBound (c L : ℕ) : Prop :=
@@ -94,7 +96,7 @@ def TripleReduction : Prop :=
 
 theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circuit n v) :
     ∃ D t p : ℕ, p.Prime ∧ Parameters (v + 1) circuit.formula.length D t p ∧
-      t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L := by
+      t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L := by
   obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length circuit.formula.length
   have he := circuit.length
   have hd' : d ≤ 9 * (v + 1) := by omega
@@ -116,7 +118,7 @@ theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circu
     apply Nat.pow_le_pow_left
     apply Nat.pow_le_pow_left
     calc
-      _ ≤ 48 * (v + 1) * (9 * (v + 1)) ^ 2 :=
+      _ ≤ 6528 * (v + 1) * (9 * (v + 1)) ^ 2 :=
         Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hd' _)
       _ = _ := by ring
 
@@ -126,7 +128,7 @@ theorem equal_lists_of_triples {c L : ℕ} (primes : PrimeBound c L)
     (reduce : TripleReduction) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Rows (ZMod p), p % 12 = 1 ∧ Uniform p Y ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
         (Nonempty (Witness t Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t Y) = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t Y) := by
@@ -134,7 +136,8 @@ theorem equal_lists_of_triples {c L : ℕ} (primes : PrimeBound c L)
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨Y, hY, ⟨e⟩⟩ := reduce circuit.formula params
   let w := circuit.solutionEquiv.trans e
-  exact ⟨p, t, hp, Y, params.mod_twelve hp, hY, params.valid.1, params.valid.2, params.upper, ht, hsize,
+  exact ⟨p, t, hp, Y, params.mod_twelve hp, hY, params.valid.1, params.valid.2,
+    lt_of_le_of_lt (Nat.pow_le_pow_left (by omega) _) params.upper, ht, hsize,
     w.symm.nonempty_congr.trans nonempty_subtype, Nat.card_congr w.symm, ⟨w⟩⟩
 
 end Andreev

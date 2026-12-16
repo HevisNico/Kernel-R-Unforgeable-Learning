@@ -81,7 +81,7 @@ theorem available (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K))
     exact mem_filter.mpr ⟨mem_univ _, fun h => he.symm ▸ mem_simultaneous.mpr h,
       fun _ => by simpa using hy, fun h => (h hr).elim⟩
 
-theorem balance (ht : 1 ≤ t) (size : (8 * t) ^ 2 < Fintype.card K) (hs : S.card ≤ t)
+theorem balance (ht : 1 ≤ t) (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hs : S.card ≤ t)
     (few : 16 * (bad P).card < 9 * Fintype.card K) :
     ∃ L R : Finset K, S ⊆ L ∧ S ⊆ R ∧ bad P ⊆ L ∪ R ∧
       3 * L.card < Fintype.card K ∧ 3 * R.card < Fintype.card K := by
@@ -101,7 +101,7 @@ theorem balance (ht : 1 ≤ t) (size : (8 * t) ^ 2 < Fintype.card K) (hs : S.car
 
 /-- Enlarging the rows preserves membership for every polynomial in range. -/
 theorem equalize (h₂ : (2 : K) ≠ 0) (hm : Sq (-1 : K)) (bound : QuadraticBound K)
-    (size : (8 * t) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
+    (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
     (hp : ¬ScalarSquare P) (hs : S.card ≤ t) (layout : Layout P A S) :
     ∃ Y : Rows K, (∀ x, (Y x).card = quota K) ∧ (∀ x, A x ⊆ Y x) ∧
       ∀ f : K[X], f.natDegree < t → (Meets Y f ↔ Meets A f) := by

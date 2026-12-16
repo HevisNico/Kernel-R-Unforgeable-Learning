@@ -103,7 +103,7 @@ theorem equal_lists (primes : PrimeBound c L)
     (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
-        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
+        (8 * t) ^ 2 < p ∧ t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((528768 * (v + 1) ^ 3) ^ 2) ^ L ∧
         (Nonempty (Witness t (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
@@ -126,7 +126,7 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
     (weil : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → WeilBound (ZMod p))
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
-      ∃ Y : Matrix p, p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
+      ∃ Y : Matrix p, p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
         (Nonempty (Witness (a * p / b) (marked Y)) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧

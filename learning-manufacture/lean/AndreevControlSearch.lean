@@ -97,7 +97,7 @@ def allowed (r : Roots v D t) (ζ : K) := (univ : Finset K) \ forbidden r ζ
 def Estimate : Prop :=
   ∀ (f : Forms (v+1) E) (g : Row (v+1) →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
     Search.ModeBound (allowed r ζ) (Rank.residual (b.samples P ζ) f g)
-      (3 * (v+1) * D * ((Fintype.card K).sqrt + 1))
+      (136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
 
 theorem excluded (r : Roots v D t) :
     Fintype.card K - (allowed r ζ).card ≤ 3 * (v+1) * D := by
@@ -129,7 +129,7 @@ theorem controls (hz : IsPrimitiveRoot ζ D) (hd : D = 3 ^ h) (lo : 3 ≤ D)
     (size : modulus (v+1) D < Fintype.card K) (est : b.Estimate P ζ) :
     ∃ s : Sites v K, s.Valid ζ c t D := by
   obtain ⟨S, p⟩ := Rank.grow (b.samples P ζ) (U := allowed r ζ)
-    (W := 3 * (v+1) * D * ((Fintype.card K).sqrt + 1))
+    (W := 136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
     (Nat.succ_pos v) (hd ▸ lo) (hd ▸ size) b.root_rank (by rw [← hd]; exact excluded ζ r)
     (by rw [← hd]) est (v+1) le_rfl
   let e : Var v ≃ ↥S := Fintype.equivOfCardEq (by simp [Var, p.size])

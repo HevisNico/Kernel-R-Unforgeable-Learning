@@ -85,7 +85,7 @@ theorem padding_equiv (ht : 0 < t)
 variable [Fintype K] {P : K[X]} {ζ : K} {S : Finset K}
 
 theorem recover_reserved (bound : QuadraticBound K) (hq : Odd q) (hz : IsPrimitiveRoot ζ q)
-    (size : (3 * (t * q)) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
+    (size : (3 * (136 * (t * q))) ^ 2 < Fintype.card K) (hd : P.natDegree < t)
     (layout : Layout P A S) (reserve : ∀ x ∈ Z, x ∉ S ∪ powers K q)
     (f : K[X]) (hf : f.natDegree < t) (h : ∀ x ∉ Z, f.eval x ∈ A x) : Meets A f := by
   have tests (x : K) (hx : x ∈ powers K q) : Both (P.eval x) (f.eval x) := by
@@ -103,7 +103,7 @@ theorem recover_reserved (bound : QuadraticBound K) (hq : Odd q) (hz : IsPrimiti
   exact h x hx
 
 theorem pad_dimension {k : ℕ} (bound : QuadraticBound K) (hq : Odd q)
-    (div : q ∣ Fintype.card K - 1) (size : (3 * (t * q)) ^ 2 < Fintype.card K)
+    (div : q ∣ Fintype.card K - 1) (size : (3 * (136 * (t * q))) ^ 2 < Fintype.card K)
     (hd : P.natDegree < t) (layout : Layout P A S) (limit : S.card + 1 ≤ t)
     (lo : t ≤ k) (hi : k + (Fintype.card K - 1) / q ≤ Fintype.card K) :
     ∃ Y : Rows K, Nonempty (Witness t A ≃ Witness k Y) := by
@@ -124,10 +124,10 @@ theorem pad_dimension {k : ℕ} (bound : QuadraticBound K) (hq : Odd q)
 omit [Field K] in
 theorem padding_room {v D : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ D)
     (size : modulus v D < Fintype.card K) (le : q ≤ D) :
-    (3 * (dim v D * q)) ^ 2 < Fintype.card K := by
+    (3 * (136 * (dim v D * q))) ^ 2 < Fintype.card K := by
   apply lt_of_le_of_lt _ size
   apply Nat.pow_le_pow_left
-  apply le_trans (Nat.mul_le_mul_left 3 (Nat.mul_le_mul_left _ le))
+  apply le_trans (Nat.mul_le_mul_left 3 (Nat.mul_le_mul_left 136 (Nat.mul_le_mul_left _ le)))
   unfold dim
   have h : D ≤ v * D ^ 2 :=
     (Nat.le_self_pow (by decide : 2 ≠ 0) D).trans (Nat.le_mul_of_pos_left _ hv)

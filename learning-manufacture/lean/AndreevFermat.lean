@@ -98,7 +98,7 @@ theorem upper_pairs (h₂ : (2 : K) ≠ 0) (h₃ : (3 : K) ≠ 0) :
   exact Prod.ext hf (add_left_cancel hs)
 
 theorem upper (h₂ : (2 : K) ≠ 0) (h₃ : (3 : K) ≠ 0) (bound : QuadraticBound K) :
-    (pairs K).card ≤ Fintype.card K + 3 * ((Fintype.card K).sqrt + 1) + 3 := by
+    (pairs K).card ≤ Fintype.card K + 136 * 3 * ((Fintype.card K).sqrt + 1) + 3 := by
   have h := upper_pairs h₂ h₃
   have err := Binary.error bound (nonsquare h₂ h₃) (degree h₂ h₃).le
   have hn : cubic K ≠ 0 := by intro e; simpa [e] using degree h₂ h₃

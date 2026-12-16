@@ -20,7 +20,7 @@ variable {K : Type} [Field K] [Fintype K]
 
 def WeilBound (K : Type) [Field K] [Fintype K] : Prop :=
   ∀ g : K[X], g.Monic → Squarefree g → 0 < g.natDegree →
-    deviation g ^ 2 ≤ (g.natDegree - 1) ^ 2 * Fintype.card K
+    deviation g ^ 2 ≤ (136 * g.natDegree) ^ 2 * Fintype.card K
 
 namespace Weil
 

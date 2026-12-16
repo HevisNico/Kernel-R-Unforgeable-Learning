@@ -76,16 +76,17 @@ theorem selected (c : Coord K 2) (f : Form v) {z : K} (hz : z ∈ bad (r.maskPol
   simpa only [shifted_eval, column, ne_eq] using ne
 
 theorem slack {p : ℕ} (size : modulus (v+1) D < p) (hd : 3 ≤ D) :
-    (16 * (4 * (v + 1))) ^ 2 < p ∧ 432 * (v+1) < p ∧ 48 * (p.sqrt + 1) < p := by
-  have h : 432 * (v+1) ≤ 48 * (v+1) * D^2 := by
-    have := Nat.mul_le_mul_left (48 * (v+1)) (Nat.pow_le_pow_left hd 2)
+    (16 * (136 * (4 * (v + 1)))) ^ 2 < p ∧ 58752 * (v+1) < p ∧ 6528 * (p.sqrt + 1) < p := by
+  have h : 58752 * (v+1) ≤ 6528 * (v+1) * D^2 := by
+    have := Nat.mul_le_mul_left (6528 * (v+1)) (Nat.pow_le_pow_left hd 2)
     linarith
-  have hs : 48 * (v+1) * D^2 ≤ p.sqrt := Nat.le_sqrt.mpr (by rw [← sq]; exact size.le)
+  have hs : 6528 * (v+1) * D^2 ≤ p.sqrt := Nat.le_sqrt.mpr (by rw [← sq]; exact size.le)
   have high := h.trans hs
-  have hh : 432 ≤ p.sqrt := by omega
+  have hh : 58752 ≤ p.sqrt := by omega
   have sqle := Nat.sqrt_le p
   refine ⟨?_, ?_, ?_⟩
-  · exact lt_of_le_of_lt (Nat.pow_le_pow_left (by omega) _) size
+  · have le : 16 * (136 * (4 * (v + 1))) ≤ 58752 * (v+1) := by linarith
+    exact lt_of_le_of_lt (Nat.pow_le_pow_left (le.trans h) _) size
   · exact lt_of_le_of_lt (h.trans (Nat.le_self_pow (by decide : 2 ≠ 0) _)) size
   · nlinarith [Nat.mul_le_mul_left p.sqrt hh]
 

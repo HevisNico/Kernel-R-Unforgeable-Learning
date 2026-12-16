@@ -95,7 +95,7 @@ theorem powers_bound (hq : 0 < q) (hz : IsPrimitiveRoot ζ q) :
   exact (card_le_card sub).trans ((card_insert_le _ _).trans (by omega))
 
 theorem square_on_powers (bound : QuadraticBound K) (hq : Odd q)
-    (hz : IsPrimitiveRoot ζ q) (size : (3 * (t * q)) ^ 2 < Fintype.card K)
+    (hz : IsPrimitiveRoot ζ q) (size : (3 * (136 * (t * q))) ^ 2 < Fintype.card K)
     {g : K[X]} (hd : g.natDegree < t) (all : ∀ x ∈ powers K q, Sq (g.eval x)) :
     Sq g := by
   apply square_descent hq hz

@@ -111,14 +111,14 @@ theorem constraints {U : Finset X} {f : X → Modes a b} {W : ℕ} (h : ModeBoun
   linarith only [lo, e, Int.natCast_nonneg W]
 
 theorem slack {p v D : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ D) (size : modulus v D < p) :
-    6 * D * (2 * v * D + 3 * v * D * (p.sqrt + 1) + 3 * v * D) < p := by
+    6 * D * (2 * v * D + 136 * (3 * v * D) * (p.sqrt + 1) + 3 * v * D) < p := by
   have hvd : 1 ≤ v * D ^ 2 := Nat.mul_pos hv (pow_pos (by omega) _)
-  have hr : 48 * v * D ^ 2 ≤ p.sqrt := Nat.le_sqrt.mpr (by rw [← sq]; exact size.le)
-  have hr' : 48 ≤ p.sqrt := by rw [mul_assoc] at hr; omega
+  have hr : 6528 * v * D ^ 2 ≤ p.sqrt := Nat.le_sqrt.mpr (by rw [← sq]; exact size.le)
+  have hr' : 6528 ≤ p.sqrt := by rw [mul_assoc] at hr; omega
   calc
-    _ = v * D ^ 2 * (18 * p.sqrt + 48) := by ring
-    _ < v * D ^ 2 * (48 * p.sqrt) := Nat.mul_lt_mul_of_pos_left (by omega) hvd
-    _ = (48 * v * D ^ 2) * p.sqrt := by ring
+    _ = v * D ^ 2 * (2448 * p.sqrt + 2478) := by ring
+    _ < v * D ^ 2 * (6528 * p.sqrt) := Nat.mul_lt_mul_of_pos_left (by omega) hvd
+    _ = (6528 * v * D ^ 2) * p.sqrt := by ring
     _ ≤ p.sqrt * p.sqrt := Nat.mul_le_mul_right _ hr
     _ ≤ p := Nat.sqrt_le _
 
@@ -126,7 +126,7 @@ theorem slack {p v D : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ D) (size : modulus v D < 
 theorem candidates {U : Finset X} {f : X → Modes a b} {W v D : ℕ}
     (hv : 1 ≤ v) (hd : 3 ≤ D) (size : modulus v D < Fintype.card X)
     (modes : count a b ≤ 6 * D) (excluded : Fintype.card X - U.card ≤ 3 * v * D)
-    (roots : W ≤ 3 * v * D * ((Fintype.card X).sqrt + 1)) (h : ModeBound U f W) :
+    (roots : W ≤ 136 * (3 * v * D) * ((Fintype.card X).sqrt + 1)) (h : ModeBound U f W) :
     2 * v * D < (hits U f).card := by
   by_contra! small
   have e := Nat.mul_le_mul modes (Nat.add_le_add (Nat.add_le_add small roots) excluded)

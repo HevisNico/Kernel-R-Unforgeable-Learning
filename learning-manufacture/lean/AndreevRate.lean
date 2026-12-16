@@ -34,7 +34,7 @@ theorem floor_large (hv : 1 ≤ v) (ha : 0 < a) (hab : a < b) (hd : b ≤ D)
     (Nat.le_self_pow (by decide : 2 ≠ 0) D).trans (Nat.le_mul_of_pos_left _ hv)
   calc
     _ ≤ dim v D * D := Nat.mul_le_mul_left _ hd
-    _ ≤ 48 * v * D ^ 2 := by unfold dim; nlinarith
+    _ ≤ 6528 * v * D ^ 2 := by unfold dim; nlinarith
     _ ≤ modulus v D := Nat.le_self_pow (by decide : 2 ≠ 0) _
     _ ≤ p := size.le
     _ ≤ a * p := Nat.le_mul_of_pos_left _ ha
@@ -42,7 +42,7 @@ theorem floor_large (hv : 1 ≤ v) (ha : 0 < a) (hab : a < b) (hd : b ≤ D)
 theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : ℕ) :
     ∃ D p : ℕ, p.Prime ∧ b ≤ D ∧
       Parameters (v+1) circuit.formula.length D (dim (v+1) D) p ∧
-      p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L := by
+      p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L := by
   obtain ⟨d, hpow, hd, hm, hu⟩ := orbit_length (max circuit.formula.length b)
   have he := circuit.length
   have hd' : d ≤ 9 * (v + b + 1) := by omega
@@ -61,7 +61,7 @@ theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : �
   apply Nat.pow_le_pow_left
   apply Nat.pow_le_pow_left
   calc
-    _ ≤ 48 * (v + b + 1) * (9 * (v + b + 1)) ^ 2 :=
+    _ ≤ 6528 * (v + b + 1) * (9 * (v + b + 1)) ^ 2 :=
       Nat.mul_le_mul (Nat.mul_le_mul_left _ (by omega)) (Nat.pow_le_pow_left hd' _)
     _ = _ := by ring
 
@@ -73,7 +73,7 @@ theorem fixed_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
       Parameters (w+1) G.length d k p → Nonempty (Realization G d (ZMod p)))
     (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
-      ∃ Y : Rows (ZMod p), p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
+      ∃ Y : Rows (ZMod p), p ≤ c * ((528768 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
         (Nonempty (Witness (a * p / b) Y) ↔ ∃ x, circuit.Accept x) ∧
         Nat.card (Witness (a * p / b) Y) = Nat.card {x // circuit.Accept x} ∧

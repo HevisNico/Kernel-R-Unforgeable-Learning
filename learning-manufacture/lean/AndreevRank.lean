@@ -114,7 +114,7 @@ theorem counted {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
     (size : modulus v (3 ^ h) < Fintype.card X)
     (roots : finrank Bit d.roots = v)
     (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
-    (error : W ≤ 3 * v * 3 ^ h * ((Fintype.card X).sqrt + 1))
+    (error : W ≤ 136 * (3 * v * 3 ^ h) * ((Fintype.card X).sqrt + 1))
     (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
       Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
     let P := fun j s => Progress d U s j
@@ -140,7 +140,7 @@ theorem grow {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
     (size : modulus v (3 ^ h) < Fintype.card X)
     (roots : finrank Bit d.roots = v)
     (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
-    (error : W ≤ 3 * v * 3 ^ h * ((Fintype.card X).sqrt + 1))
+    (error : W ≤ 136 * (3 * v * 3 ^ h) * ((Fintype.card X).sqrt + 1))
     (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
       Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
     ∃ s, Progress d U s k := by

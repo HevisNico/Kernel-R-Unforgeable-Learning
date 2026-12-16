@@ -107,7 +107,7 @@ theorem restricted (g : K[X]) (U : Finset K) :
   omega
 
 theorem error (bound : QuadraticBound K) {g : K[X]} (ns : ¬ScalarSquare g)
-    (deg : g.natDegree ≤ d) : deviation g ≤ d * ((Fintype.card K).sqrt + 1) := by
+    (deg : g.natDegree ≤ d) : deviation g ≤ 136 * d * ((Fintype.card K).sqrt + 1) := by
   apply (Nat.pow_le_pow_iff_left (by decide : 2 ≠ 0)).mp
   rw [mul_pow]
   exact (bound g ns).trans (Nat.mul_le_mul (Nat.pow_le_pow_left (by omega) _)
@@ -117,7 +117,7 @@ theorem frequency (c : Coord K 2) (bound : QuadraticBound K) (U : Finset K)
     (m : Modes n 0) (f : K → Modes n 0) (e : Bit) {g : K[X]}
     (ns : ¬ScalarSquare g) (deg : g.natDegree ≤ d) (hn : ∀ x ∈ U, g.eval x ≠ 0)
     (he : ∀ x ∈ U, dot m.1 (f x).1 = c.val (g.eval x) + e) :
-    -(2 : ℤ) * (↑(d * ((Fintype.card K).sqrt + 1)) + (Fintype.card K - (U.card : ℤ))) ≤
+    -(2 : ℤ) * (↑(136 * d * ((Fintype.card K).sqrt + 1)) + (Fintype.card K - (U.card : ℤ))) ≤
       ∑ x ∈ U, weight m (f x) := by
   have eq (x) (hx : x ∈ U) : weight m (f x) = binary e * 2 * chi g x := by
     have empty : dot m.2 (f x).2 = 0 := by simp [dot]
@@ -137,7 +137,7 @@ theorem estimate (c : Coord K 2) (bound : QuadraticBound K) (U : Finset K)
     (f : K → Modes n 0) (express : ∀ m : Modes n 0, m ≠ 0 →
       ∃ (L : (ι → Bit) →ₗ[Bit] Bit) (e : Bit), L ≠ 0 ∧
         ∀ x ∈ U, dot m.1 (f x).1 = L (fun i => c.val ((R i).eval x)) + e) :
-    ModeBound U f (d * ((Fintype.card K).sqrt + 1)) := by
+    ModeBound U f (136 * d * ((Fintype.card K).sqrt + 1)) := by
   intro m hm
   obtain ⟨L, e, nz, he⟩ := express m hm
   apply frequency c bound U m f e (nonsquare prime normal inj (supported nz))

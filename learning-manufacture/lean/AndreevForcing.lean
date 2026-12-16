@@ -28,11 +28,11 @@ def deviation (g : K[X]) : ℕ :=
 def ScalarSquare (g : K[X]) : Prop :=
   ∃ (a : K) (H : K[X]), g = C a * H ^ 2
 
-/-- The degree version of the quadratic character bound, used only
+/-- The coarse quadratic estimate with a factor of 136, used only
 for polynomials which are not scalar multiples of squares. -/
 def QuadraticBound (K : Type) [Field K] [Fintype K] : Prop :=
   ∀ g : K[X], ¬ScalarSquare g →
-    deviation g ^ 2 ≤ (g.natDegree - 1) ^ 2 * Fintype.card K
+    deviation g ^ 2 ≤ (136 * g.natDegree) ^ 2 * Fintype.card K
 
 theorem zeros_le (hg : g ≠ 0) : (zeros g).card ≤ g.natDegree := by
   have sub : zeros g ⊆ g.roots.toFinset := by
@@ -41,20 +41,20 @@ theorem zeros_le (hg : g ≠ 0) : (zeros g).card ≤ g.natDegree := by
   exact (card_le_card sub).trans (g.roots.toFinset_card_le.trans g.card_roots')
 
 theorem deviation_lt {k : ℕ} (bound : QuadraticBound K)
-    (size : (k * t) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
+    (size : (k * (136 * t)) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
     (h : ¬ScalarSquare g) : k * deviation g < Fintype.card K := by
   have hpos : 0 < Fintype.card K := by omega
   apply Nat.mul_self_lt_mul_self_iff.mp
   rw [← sq, mul_pow]
   calc
-    _ ≤ k ^ 2 * ((g.natDegree - 1) ^ 2 * Fintype.card K) :=
+    _ ≤ k ^ 2 * ((136 * g.natDegree) ^ 2 * Fintype.card K) :=
       Nat.mul_le_mul_left _ (bound g h)
-    _ = (k * (g.natDegree - 1)) ^ 2 * Fintype.card K := by rw [mul_pow, mul_assoc]
-    _ ≤ (k * t) ^ 2 * Fintype.card K :=
+    _ = (k * (136 * g.natDegree)) ^ 2 * Fintype.card K := by ring
+    _ ≤ (k * (136 * t)) ^ 2 * Fintype.card K :=
       Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (Nat.mul_le_mul_left _ (by omega)) _)
     _ < _ := Nat.mul_lt_mul_of_pos_right size hpos
 
-theorem few_bad (bound : QuadraticBound K) (size : (8 * t) ^ 2 < Fintype.card K)
+theorem few_bad (bound : QuadraticBound K) (size : (8 * (136 * t)) ^ 2 < Fintype.card K)
     (hd : g.natDegree < t) (h : ¬ScalarSquare g) :
     16 * (bad g).card < 9 * Fintype.card K := by
   have e := deviation_lt bound size hd h
@@ -74,7 +74,7 @@ theorem scalar_square_of_value (h : ScalarSquare g) {x : K} (hn : g.eval x ≠ 0
   exact ⟨C (b / H.eval x) * H, by rw [mul_pow, ← map_pow, ← he]⟩
 
 theorem force_of_deviation (bound : QuadraticBound K) {k : ℕ}
-    (size : (k * t) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
+    (size : (k * (136 * t)) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
     (space : (bad g).card + g.natDegree < Fintype.card K)
     (margin : Fintype.card K + k * (2 * (bad g).card + g.natDegree) ≤
       k * Fintype.card K) : Sq g := by
@@ -101,22 +101,22 @@ theorem force_of_deviation (bound : QuadraticBound K) {k : ℕ}
   exact scalar_square_of_value hs hx.2 hx.1
 
 omit [Field K] in
-theorem degree_slack (size : (8 * t) ^ 2 < Fintype.card K) :
+theorem degree_slack (size : (8 * (136 * t)) ^ 2 < Fintype.card K) :
     64 * t < Fintype.card K := by
-  rw [mul_pow] at size
-  exact lt_of_le_of_lt (Nat.mul_le_mul_left (8 ^ 2) (Nat.le_self_pow (by decide : 2 ≠ 0) t)) size
+  have := (Nat.le_self_pow (by decide : 2 ≠ 0) (8 * (136 * t))).trans_lt size
+  omega
 
 theorem force_square (bound : QuadraticBound K)
-    (size : (8 * t) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
+    (size : (8 * (136 * t)) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
     (rare : 3 * (bad g).card < Fintype.card K) : Sq g := by
   have := degree_slack size
   exact force_of_deviation bound size hd (by omega) (by omega)
 
 theorem force_everywhere (bound : QuadraticBound K)
-    (size : (3 * t) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
+    (size : (3 * (136 * t)) ^ 2 < Fintype.card K) (hd : g.natDegree < t)
     (all : ∀ x, Sq (g.eval x)) : Sq g := by
   have hb : bad g = ∅ := by ext x; simp [bad, all]
-  have h := (Nat.le_self_pow (by decide : 2 ≠ 0) (3 * t)).trans_lt size
+  have h := (Nat.le_self_pow (by decide : 2 ≠ 0) (3 * (136 * t))).trans_lt size
   apply force_of_deviation bound size hd <;> rw [hb, card_empty] <;> omega
 
 end Andreev
