@@ -60,7 +60,33 @@
 
 [How many parity queries does the encoder need? 9 pages (PDF)](batches.pdf) · [LaTeX source](batches.tex) · [Finite checks](check_batches.py) · [Recorded output](batches-results.txt)
 
+[Changing the cut for each rectangle, 13 pages (PDF)](moving.pdf) · [LaTeX source](moving.tex) · [Finite checks](check_moving.py) · [Recorded output](moving-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Changing the cut for each rectangle
+
+Here a rectangle tests one set of positions and its complement separately, with arbitrary tests on both sides. Each rectangle can choose a different partition, even within one candidate's fibre. This relaxes the single cut per candidate in AW–AX.
+
+**Theorem BM, [pp. 1–4](moving.pdf).** Let $d=n-k$, $\ell=k-m$, $g=\lceil\log\log k\rceil$ and $0<\varepsilon<1$. Suppose $k,d\to\infty$ and $\operatorname{adv}_k(f)\le\varepsilon$. Cover each fibre exactly with at most $R$ rectangles, with both sides of every cut of size at least $\alpha n$ for fixed $0<\alpha\le1/2$. Let $z_\varepsilon=\Phi^{-1}(1-\varepsilon/2)$ for the standard normal distribution. For disjoint covers,
+
+$$
+ \log R\ge 2g-\ell+(2z_\varepsilon-o(1))\sqrt{\alpha(1-\alpha)kd/(n-1)} .
+$$
+
+For arbitrary overlaps the same lower bound applies to $2\log R$. One batch of reads already gives the leading constant at the midpoint. A second batch lets the observer test many partial predictions at once by including the undefined positions in the column patterns.
+
+**Theorem BN, [pp. 5–9](moving.pdf#page=5).** For $k,d=\Theta(n)$ and $\ell=g+O(1)$, the leading constant for disjoint covers is sharp. Every fixed larger constant works with a suitable additive loss constant. The balanced construction uses $O(n^2)$ public bits and works for each candidate separately against unrestricted feedback. At $n=2k$ and equal halves the infimum leading coefficient of $\sqrt{k}$ in $\log R$ is $z_\varepsilon/\sqrt2$.
+
+**Theorem BO, [pp. 10–12](moving.pdf#page=10).** Suppose every candidate has its own deterministic read-once branching program of size at most $S$ deciding whether $f(x)=y$. The next address may depend on the input bits already read. For every fixed positive integer $p$ with $\varepsilon<p/(p+1)$,
+
+$$
+ \log S\ge k\big(1-(k/n)^{1/p}\big)-\ell-O_{p,\varepsilon}(\sqrt{\min(k,d)}).
+$$
+
+At the midpoint and target loss, an advantage below a fixed $\varepsilon<1/2$ requires at least $2^{k/2-O_\varepsilon(\sqrt k)}$ nodes. Page 10 gives a version with rereads and an explicit charge for the number of possible seen sets per state.
+
+**Corollary BP, [p. 13](moving.pdf#page=13).** At the midpoint and target loss, decomposable negation normal form circuits for the fibres need size $2^{\Omega_\varepsilon(\sqrt k)}$. These lower bounds apply to the stated representations. The unrestricted uniform midpoint optimum remains open.
 
 ## How many parity queries does the encoder need?
 
@@ -536,6 +562,8 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Mathematical inputs
 
+- [Bova, Capelli, Mengel and Slivovsky, Theorem 1 and the balanced cover argument](https://florent.capelli.me/publi/kc_meets_cc.pdf#page=3) for the DNNF reduction used in BP. The last page includes a proof.
+
 - [Guruswami, pp. 7–8](https://www.cs.cmu.edu/~venkatg/pubs/papers/list-decoding-ICM.pdf#page=8) for the coding theory background on erasure list size in BE. The finite estimates are included on page 3.
 - [Lecouvey, Proposition 3.1](https://arxiv.org/pdf/1109.0134#page=8) for the minimum-growth argument in AT. Page 2 of the note gives the proof for commuting invertible operators.
 - [Li, Theorem 1.8](https://eccc.weizmann.ac.il/report/2015/125/revision/2/download/#page=5) for the short seed from an affine source in AP.
@@ -589,6 +617,7 @@ python3 -B check_cuts.py | diff -u cuts-results.txt -
 python3 -B check_quadratics.py | diff -u quadratics-results.txt -
 python3 -B check_periods.py | diff -u periods-results.txt -
 python3 -B check_batches.py | diff -u batches-results.txt -
+python3 -B check_moving.py | diff -u moving-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -620,10 +649,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error quadratics.tex
   pdflatex -interaction=nonstopmode -halt-on-error periods.tex
   pdflatex -interaction=nonstopmode -halt-on-error batches.tex
+  pdflatex -interaction=nonstopmode -halt-on-error moving.tex
 done
 ~~~
 
-All twenty-nine notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All thirty notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -678,6 +708,8 @@ The [quadratic checks](check_quadratics.py) reproduce the [recorded output](quad
 The [period checks](check_periods.py) reproduce the [recorded output](periods-results.txt). They enumerate 56,500 erasure tests on all 2,825 binary subspaces in dimension six, 65,536 candidate/prefix pairs and 3,840 exact variances. They also check 4,096 balanced maps and the weighted moments through order eight on 16,384 quadratic maps. A separate enumeration reconstructs 4,096 quadratic examples from their polar maps and linear parts.
 
 The [parity query checks](check_batches.py) reproduce the [recorded output](batches-results.txt). They enumerate all unions of lines, planes and hyperplanes in four bits and test 247,680 quotient collisions. They count 65,536 pairs of tables with exact probability $925/1024$ of a common half supporting nonzero kernel vectors for both tables. They also check 57,660 parity trees, including 3,600 with variable depth, and 5,760 group variances.
+
+The [checks for moving cuts](check_moving.py) reproduce the [recorded output](moving-results.txt). They enumerate 506 hypergeometric laws, 531,441 pairs of partially defined words and 256 disjoint rectangles across 16 fibres. The one-batch example gives an exact gap of $1231/2016$ over 252 read sets. The script also checks the affine hit count on 512 subsets, 2,048 suffix tests with rereads and 59,885 rounded checkpoint inequalities.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
