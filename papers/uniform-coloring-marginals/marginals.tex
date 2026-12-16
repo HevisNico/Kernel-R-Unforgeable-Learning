@@ -1,0 +1,403 @@
+% Build twice with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Uniform marginals of proper 3-colorings},
+ pdfauthor={Kernel R},pdfsubject={Uniform marginals, coloring rank and threshold degree}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Uniform marginals of proper 3-colorings}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.07}\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\Sp}{\mathcal P}
+\newcommand{\sy}{\sigma}
+\newcommand{\lbl}[1]{\textcolor{deep}{\sffamily\bfseries #1}}
+\newcommand{\pc}{\mathrm{PC}}
+\newcommand{\ext}{\operatorname{Ext}}
+\newcommand{\res}[2]{#1\!\restriction_{#2}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\law}{\mathcal L}
+\newcommand{\tv}{d_{\mathrm{TV}}}
+\newcommand{\pr}{\mathop{\rm Pr}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\given}{\,\middle|\,}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{24}{27}\selectfont Uniform marginals of\\[2pt]proper 3-colorings\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Can exact local frequencies reveal a missing dimension in the span of graph colorings? For every fixed $t$, deciding full rank remains NP-hard given all marginals of the uniform law on proper 3-colorings through order $t$, witnesses for their positive entries and all but one independent coloring needed for full rank. On the constructed graphs an easy uniform sampler for a linear section reproduces these marginals exactly, even when the section has exponentially small probability. In a separate parameter regime the real threshold degree of the section on the coloring domain equals the full support of its defining ternary linear form.
+
+\section{A question about frequencies}
+For a finite simple graph $H$ with $N$ vertices let $\Col(H)\subseteq\F^{V(H)}$ be its proper 3-colorings and let $\Sp(H)$ be their linear span over $\F$. We consider colorable graphs. Let $\mu$ be the uniform probability measure on \emph{all} their proper colorings with labeled colors. Fix independent terminals $T=(x_1,y_1,\ldots,x_k,y_k)$ and set
+\[
+  \sy(f)=\sum_{i=1}^{k}(f(x_i)-f(y_i)),\qquad
+  \mu_c=\mu(\,\cdot\mid\sy=c)
+\]
+for each attainable $c$. Write $\nu|_S$ for the marginal law of the colors on $S$ under $\nu$. Earlier work~\cite{profiles} compared the sets of possible observations. Equal sets need not give equal probabilities.
+
+\begin{theorem}\label{main}
+Given a graph $G$ on $n$ vertices with $m$ edges and integers $k\ge2$ and $1\le t<2k$ in unary, one can construct in polynomial time a triangle-free graph $H$ of order
+\[
+                     N=O(t^3m+t^2+tk+tn).
+\]
+Every legal two-vertex prescription extends. Write $Z$ for the number of proper 3-colorings of $G$ and $a$ for the number of its connected components, counting isolates. Then
+\begin{align}
+  \mu(\sy=0)&=\frac{3^a}{3^a+2Z},&
+  \mu(\sy=1)=\mu(\sy=2)&=\frac{Z}{3^a+2Z},\label{mass}\\
+  \mu_c|_S&=\mu|_S=\mu_0|_S &&(|S|\le t,\ c\text{ attainable}).\label{law}
+\end{align}
+The zero-sum colorings span $\ker\sy$ in the full coordinate space. We can supply $N-1$ independent such colorings and sample $\mu_0$ exactly in expected polynomial time. With the construction labels, every marginal entry on $s\le t$ vertices is computable as a rational number in $2^{O(s)}N^{O(1)}$ time, with a zero-sum witness for a positive entry.
+\end{theorem}
+
+\newpage
+\section{Three consequences}\label{conseq}
+\subsection{Rank with exact probability tables}
+\begin{corollary}\label{hard}
+For every fixed $t\ge2$, deciding whether $\Sp(H)=\F^{V(H)}$ is NP-hard even with all the marginal tables of~\eqref{law} through order $t$, witnesses for every positive entry and the independent list of Theorem~\ref{main}. Correctness of the supplied tables is promised.
+\end{corollary}
+\begin{proof}
+Reduce from 3-colorability~\cite{rao}. If $Z=0$, all colorings lie in the supplied hyperplane. If $Z>0$, any coloring of nonzero sum adds the final dimension. There are at most $\sum_{j=0}^t\binom Nj3^j$ entries to supply. Each is a normalized probability. Its numerator and denominator in lowest terms are at most $3^N$. Choosing $k=n+m+t+2$ also makes $2k=\Theta(N)$ for fixed $t$.
+\end{proof}
+The tables belong to each output graph separately. The reduction never requires two graphs to have the same tables. A single query with $s=O(\log N)$ also takes polynomial time. Listing all such queries has a different cost.
+
+\subsection{A small section with exactly the same local statistics}
+Since $\mu_0$ is a conditioning of $\mu$, their total variation distance is $1-\mu(\sy=0)$. Given a nonempty input, attach $L$ leaves to one source vertex. This preserves $a$ and multiplies $Z$ by $2^L$. If $Z>0$ initially, then $Z\ge3^a$ by independently translating colors in each component. The resulting section has mass at most $1/(1+2^{L+1})$. When $Z=0$, the section has mass one.
+
+For fixed $t$, choosing $L=n+m+1$ and $k=n+m+t+2$ using the original input sizes gives $N=\Theta(L)$ as the input grows. Thus deciding between mass one and mass $2^{-\Omega(N)}$ is NP-hard with the supplied data. Yet observing at most $t$ colors gives exactly the same transcript law under both laws on each graph, even adaptively. Fix the observer's random coins. Each consistent transcript is a prescription on its queried positions, to which~\eqref{law} applies. Averaging over the coins proves the claim.
+
+\subsection{Real threshold degree on the coloring domain}
+Take $t=2k-1$ and $Z>0$. Use real variables $B_{v,j}={\bf1}[f(v)=j]$. The minimum total degree of a polynomial strictly positive on $\sy=0$ and strictly negative on $\sy\ne0$, restricted to $\Col(H)$, is \textbf{exactly $2k$}.
+
+Indeed each monomial of smaller degree depends on fewer than $2k$ vertices. By~\eqref{law} its expectation is identical under all three conditional laws, as is that of any linear combination. Opposite strict signs are impossible. Conversely, sum the indicator monomials of all zero-sum terminal words, double this polynomial and subtract one. This has the required signs and degree $2k$. This argument concerns real polynomials on a given coloring. Deciding full rank from the graph is a different task.
+
+\newpage
+\section{From one sum to graph equations}\label{eqs}
+We first construct a graph $D$ which gives the right counting law. Its internal variables obey many unwanted linear identities. Section~\ref{wrap} will remove them while keeping the counts proportional. Throughout the construction a palette triangle names the three values. A fixed palette identifies actual colors with the normalized values $0,1,2$.
+
+\subsection{An equation for each source edge}
+Use a value $s$ and one value $X_u$ per source vertex. The mathematical assignments we wish to encode are
+\begin{equation}\label{source}
+           s=\sy(w),\qquad (X_u-X_v)^2=s^2\quad(uv\in E(G)),
+\end{equation}
+where $w$ is a terminal word. For $s=0$ the $X_u$ are constant on each component, giving $3^a$ possibilities. For either nonzero $s$ they give exactly the $Z$ proper colorings. There are $3^{2k-1}$ choices of $w$ per sum. We call $(w,s,X)$ a source assignment. Our graph will have no vertex required to display $s$ itself.
+
+\subsection{Splitting the values}
+Put
+\[
+                         q=4t+1,\qquad r=2t+1 .
+\]
+Represent each of the $n+1$ values $s,X_u$ by $q$ separate ternary coordinates whose sum equals that value. These coordinates are called shares. The value is defined by the sum and the graph never reconstructs it at a single position. Write $S_i,U_i,V_i$ for shares of $s,X_u,X_v$ respectively. Terminals remain individual coordinates.
+
+Expand each equation as a list of terms $d_1,\ldots,d_b$ with required sum zero. The first list consists of the $2k$ signed terminal coordinates and the $q$ terms $-S_i$. For edge $uv$ use four terms for each ordered pair $i,j$,
+\begin{equation}\label{terms}
+                     U_iU_j,\quad V_iV_j,\quad U_iV_j,\quad -S_iS_j .
+\end{equation}
+Their sum over $i,j$ is $(X_u-X_v)^2-s^2$ since $-2=1$ in $\F$. Thus the list lengths are $b_0=2k+q$ and $b_e=4q^2$ for every edge. Every term uses one terminal or at most two shares.
+
+\subsection{A rectangular array for each list}
+For each list use an independent $r$ by $b$ array $A$ over $\F$ satisfying
+\begin{equation}\label{array}
+                 \sum_{j=1}^b A_{ij}=0,\qquad
+                 \sum_{i=1}^r A_{ij}=d_j .
+\end{equation}
+These equations are feasible exactly when the list sums to zero. Choose any one row and one column as the last ones. Fill the rectangle outside them freely, complete the other rows to sum zero and then complete the last row from the column demands. Its sum is automatically zero. This gives exactly $3^{(r-1)(b-1)}$ fillings. Choosing the free entries uniformly gives the uniform law for the array.
+
+\newpage
+\section{Compiling into ordinary graph coloring}\label{logic}
+We need exactly one completion for a valid local calculation when the palette is fixed. Multiple completions depending on input colors would change the probability law. Parsimonious reductions to graph coloring have a long history~\cite{barb}. Here we give all the needed operations explicitly, including how to locate their internal observations.
+
+\subsection{A triangle and a Boolean operation}
+For a trit $x$ and distinct palette values $l,h$, let $P(x;l,h)=(u,v)$ put a triangle on $x,u,v$ with fresh $u,v$ and forbid $l$ at $u$ and $h$ at $v$ by palette edges. If $m$ is the third value, the unique results are
+\[
+\begin{array}{c|ccc}
+ x & l & h & m\\ \hline
+ (u,v)&(h,m)&(m,l)&(h,l).
+\end{array}
+\]
+A bit is a vertex adjacent to palette value 2. Negation uses an edge between bits. For bits $x,y$, take the following fresh values, where a subscript on $P$ chooses its first or second output,
+\[
+ u=P_2(x;0,1),\qquad v=P_1(1-y;0,1).
+\]
+Make $c$ adjacent to $u,v,y$. Then take $d=P_1(c;0,2)$ and $z=P_1(d;2,1)$. The resulting table is
+\begin{center}
+\begin{tabular}{cc|cccccc}
+\toprule
+$x$ & $y$ & $u$ & $v$ & $c$ & $d$ & $z$ & $1-xy$\\
+\midrule
+0&0&2&2&1&2&1&1\\
+0&1&2&1&0&2&1&1\\
+1&0&0&2&1&2&1&1\\
+1&1&0&1&2&1&0&0\\
+\bottomrule
+\end{tabular}
+\end{center}
+In every case $c$ sees exactly two colors. Thus NAND and all its private values are determined. Unused outputs of a triangle remain in the graph.
+
+To test $x=h$, $P_1(x;l,h)$ takes the value $m$ exactly on that event and $h$ otherwise. Any two-valued output with range $\{i,j\}$ can be recoded as a bit. If 2 belongs to its range, use $P_1$ with $l=2$ and $h$ the other possible value. The two outputs of this first-coordinate function on the range are 0 and 1 in some order. Negate if needed.
+
+\subsection{Local checks}
+Any fixed relation on constantly many trits now has a constant-size graph check. Use equality tests, a Boolean formula in NAND for the truth table and force the resulting bit to one by a palette edge to zero. Use fresh internal vertices. For a prescribed input the check has one completion if the relation holds and none otherwise. Degenerate constant tests can be simplified before compilation.
+
+\newpage
+\subsection{Which positions belong to a row or column?}\label{positions}
+Build $D$ with a palette triangle, individual terminals, shares and array cells. For each column introduce a trit for its term, checking its value from its one or two inputs. Use separate prefix sums to check each row and each column in~\eqref{array}. A prefix step has the fixed relation $z=x+y$ on the old prefix, next cell and new prefix. At the ends check the first prefix against its cell and the last against the demand or zero. All these relations use the local checks on page~\pageref{logic}. Each private vertex of a check is a deterministic function of the trits of that check and the palette.
+
+\begin{center}
+\begin{tabular}{@{}p{.33\linewidth}p{.57\linewidth}@{}}
+\toprule
+Observation & Information we retain for it\\
+\midrule
+Palette & Fixed palette permutation\\
+Terminal or share & The corresponding coordinate\\
+Cell or row calculation & Entire row of cells\\
+Term or column calculation & Its input coordinates and entire column of cells\\
+\bottomrule
+\end{tabular}
+\end{center}
+Prefix trits and private vertices are assigned to their own calculation. A cell participates in two calculations, but observing the cell itself only requires keeping its row. Associate a terminal to itself and to the term and column calculation for that terminal. Cells, shares, palette vertices and row calculations have no association.
+
+The terminals are independent. In fact no edge of $D$ meets two \emph{different} terminal associations. Each local check uses at most one terminal column and the row checks use none. Sharing a palette or a cell creates no new edge between the private calculations. Discard duplicate edges throughout.
+
+\subsection{Counting the lifts}
+For each normalized source assignment and fixed palette, the number of colorings of $D$ encoding it is
+\begin{equation}\label{lift}
+  M=3^{(n+1)(q-1)+(r-1)\sum_\lambda (b_\lambda-1)},
+\end{equation}
+where $\lambda$ runs over all lists. The first term in the exponent counts the free shares. The second counts the free cells. Every remaining coordinate is determined. Conversely every proper coloring decodes by reading its palette, summing the shares and applying~\eqref{array}. It yields a source assignment satisfying~\eqref{source}.
+
+Allowing all six palettes therefore gives
+\[
+                 |\Col(D)|=6\,M\,3^{2k-1}(3^a+2Z).
+\]
+A palette permutation has the form $z\mapsto \alpha z+\beta$ with $\alpha\in\{1,2\}$. It multiplies the terminal sum by $\alpha$, preserving zero and possibly interchanging the two nonzero classes of equal size. The graph $D$ has $O(t^3m+t^2+tk+tn)$ vertices and edges, since each cell and each constant-arity calculation costs only a bounded number.
+
+
+\newpage
+\section{A bijection preserving the observations}\label{couple}
+\begin{lemma}\label{local}
+Fix the palette in $D$ and a set of $p\le 2t$ observed positions. Under the uniform law on lifts of a prescribed source assignment, the law of the observation depends on that assignment only through the associated terminal values.
+\end{lemma}
+\begin{proof}
+Mark the rows, columns and individual coordinates specified by the table on page~\pageref{positions}. Mark the input coordinates of each marked column too. There are at most $p$ marked rows in any array. At most $2p$ shares of any one source value are marked since each column uses at most two.
+
+Take two source assignments agreeing on the associated terminals. Choose one unmarked share of each source value, possible since $q=4t+1>2p$. Add to this share the difference between the new and old source value. This changes exactly the required sum of shares. Replace the terminals by the new terminal word. All marked input coordinates stay fixed. In particular every marked column has unchanged demand.
+
+In each array choose an unmarked row $i_*$, possible since $r=2t+1>p$. If the old and new demands are $d_j,d'_j$, set
+\[
+           A'_{i_*j}=A_{i_*j}+d'_j-d_j
+\]
+and keep every other cell. The sum of changes is zero because both lists sum to zero. This preserves the row equations and gives the desired new column sums. Every marked row is unchanged. Every marked column stays fixed even in the modified row because its demand has stayed fixed.
+
+Recompute the prefixes and the unique local completions. All observations are preserved. Choose the distinguished shares and rows by position only. Interchanging the two source assignments reverses the transformation exactly. This is a bijection of lifts preserving the observed tuple, which proves the equality of laws.
+\end{proof}
+
+\subsection{Conditioning on the sum}
+If fewer than $2k$ different terminals are associated with the positions, their joint law is uniform for each attainable normalized sum. Indeed the word $w$ is uniform on the sum class by~\eqref{lift} and the number of source assignments above such a word is constant within that class. One remaining terminal can adjust the sum. Thus the observation law in Lemma~\ref{local} is the same in all attainable sum classes.
+
+The statement also holds for actual colors. Conditioning on their sum leaves the palette uniform among the six choices since the two normalized nonzero classes have equal counts. For each fixed palette simply apply the preceding argument with the normalized sum corresponding to the actual sum.
+
+\textbf{Why count associations separately?}
+The final graph can expose two vertices of $D$ for one observed vertex. The two endpoints of any edge of $D$ together have at most one associated terminal. This will give a budget of $2t$ exposed vertices and only $t$ associated terminals.
+
+\newpage
+\section{A switch with constant extension counts}\label{switch}
+To preserve the uniform law when freeing auxiliary coordinates in the linear span, we need control of multiplicities. We give an explicit graph $J$ with independent boundary $0,1,2,3$ of colors $x,y,a,b$. Call it active if $x=y$ and inactive otherwise. It is the union of 28 pieces. Use each of the following seven edge lists under the four combinations of swapping $0,1$ and swapping $2,3$. Identify only the boundary. All other indices are local to the individual piece.
+
+\begin{center}
+\small
+\begin{tabular}{@{}c p{.88\linewidth}@{}}
+\toprule
+Piece & Edges, grouped by smaller endpoint. An entry $i:(j,k)$ gives $ij,ik$.\\
+\midrule
+1 & $0:(10,11)\quad 1:(8,9,12)\quad 2:(7,9)\quad 3:(4,12)$\newline
+$4:(5,8,10)\quad 5:(6,9,11)\quad 6:(7,10,12)\quad 7:(8,11)$\\[3pt]
+2 & $2:(4)\quad 3:(4)$\\[3pt]
+3 & $0:(5,7)\quad 2:(6)\quad 3:(5)\quad 4:(5,7)\quad 5:(6)\quad 6:(7)$\\[3pt]
+4 & $0:(5)\quad 1:(6)\quad 3:(4,6)\quad 4:(5)\quad 5:(6)$\\[3pt]
+5 & $0:(5)\quad 2:(4,6)\quad 3:(5)\quad 4:(5)\quad 5:(6)$\\[3pt]
+6 & $0:(6,7,8)\quad 1:(4)\quad 3:(6,7,8)\quad 4:(5,6)\quad 5:(7,8)$\\[3pt]
+7 & $0:(5)\quad 1:(4,6)\quad 2:(7,8)\quad 3:(7,9)$\newline
+$4:(5,7,8)\quad 5:(6,9)\quad 6:(8)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}\label{gate}
+The triangle-free graph $J$ has 128 vertices and 264 edges. Its number of completions is
+\[
+\begin{cases}
+ 0& x=y,\ a=b,\\
+ A=25\,600\,000\,000& x=y,\ a\ne b,\\
+ B=4\,299\,816\,960\,000& x\ne y.
+\end{cases}
+\]
+With selectors $(x,y)=(0,1)$ the following statements hold.
+\begin{enumerate}[label=(\roman*)]
+\item Differences of completions with the same boundary, allowing the boundary data to vary between differences, span all 124 private directions over $\F$.
+\item Each nonedge incident to a private vertex can have equal colors. Each private vertex can attain color 2 and at least one of 0 and 1.
+\item For two switches with selector pairs $01$ and either $01$ or $10$, identify any one data position of each. Any one chosen private vertex in each switch can agree with the other, with a consistent common data value.
+\end{enumerate}
+\end{lemma}
+The two positive constants differ. The construction will have exactly one active copy of the input graph for every legal setting of the selectors.
+
+\newpage
+\subsection{Finite proof of Lemma~\ref{gate}}\label{finite}
+\begin{proof}
+Each piece is triangle-free by the displayed lists. Its boundary is independent. The private counts per orientation are $9,1,4,3,3,5,6$, and the edge counts are $20,2,8,6,6,11,13$. No edges coincide across pieces.
+
+For each list enumerate its proper colorings by assigning vertices in turn and omitting colors equal to a previously assigned neighbor. Each branch of the enumeration has a unique prefix and each legal word follows one branch. Group the words by boundary. For selectors $00$ and $01$ the counts by data $(a,b)$ in row-major order are as follows. Other selectors follow by permuting colors.
+\begin{center}
+\small
+\begin{tabular}{crrrrrrrrr@{\qquad}rrrrrrrrr}
+\toprule
+ & \multicolumn{9}{c}{Selectors $00$} & \multicolumn{9}{c}{Selectors $01$}\\
+Piece & 00&01&02&10&11&12&20&21&22&00&01&02&10&11&12&20&21&22\\
+\midrule
+1&0&5&5&5&0&2&5&2&0&2&6&2&6&4&8&2&8&4\\
+2&2&1&1&1&2&1&1&1&2&2&1&1&1&2&1&1&1&2\\
+3&4&2&2&8&3&5&8&5&3&4&2&2&8&3&5&8&5&3\\
+4&2&2&2&2&2&2&2&2&2&1&5&3&1&5&3&1&5&3\\
+5&2&1&1&5&1&4&5&4&1&2&1&1&5&1&4&5&4&1\\
+6&10&1&1&10&1&1&10&1&1&9&1&2&9&1&2&9&1&2\\
+7&2&1&1&2&6&5&2&5&6&12&8&9&2&5&1&6&6&10\\
+\bottomrule
+\end{tabular}
+\end{center}
+Multiply the counts for all seven lists and their four orientations at the prescribed boundary. This gives the three values of Lemma~\ref{gate}. The accompanying checker does this for all 81 boundaries.
+
+For each piece at $01$, subtract the first private word of each data block from every word of that block. Pool the differences and eliminate modulo three. The ranks are respectively $9,1,4,3,3,5,6$. This calculation is unchanged by reordering the data or exchanging the two selector colors. Each difference can be used in the full switch since every other inactive piece accepts that boundary. This proves (i).
+
+Within a piece check equality on each nonedge involving a private vertex and the stated individual color options on the $01$ list. For distinct oriented pieces of the same switch tabulate the sets $C_j(a,b)$ of possible colors at each private position $j$ for each common data pair. In all 7,334 cross-piece pairs $j,j'$ some $(a,b)$ gives a nonempty intersection. This proves (ii).
+
+For (iii), for each private position and a chosen data position, record the pairs of colors at these two positions with the other data unrestricted. Intersect the tables for two switches, optionally transposing colors 0 and 1 in the second table on both coordinates. All $124^2\cdot 2^2\cdot 2=123\,008$ intersections are nonempty. These finite computations use only the seven edge lists. The functions \texttt{check\_piece} and \texttt{test\_switch} implement them.
+\end{proof}
+
+\newpage
+\section{Exactly one active copy}\label{wrap}
+Use a selector graph $L$ consisting of a star with center $h$ and leaves $p_0,p_1,p_2$, a disjoint five-cycle $v_0,\ldots,v_4$ and one edge from each cycle vertex to the corresponding leaf in the sequence
+\[
+                         p_0,\ p_1,\ p_0,\ p_1,\ p_2.
+\]
+Adjacent cycle vertices attach to different leaves, so $L$ is triangle-free. The leaves avoid $h$ and cannot all agree, since that would leave two colors on an odd cycle. Exactly one pair $p_i,p_{i+1}$ agrees, with indices modulo three.
+
+\begin{center}
+\begin{tabular}{c|rrrrrr}
+\toprule
+Leaves when $h=2$ & 001&010&011&100&101&110\\
+\midrule
+Cycle completions & 2&6&6&6&6&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+To verify the table, discard the words in $\F^5$ failing a cycle edge or a leaf restriction. Including all three center colors gives 84 colorings. Elimination of these 84 rows over $\F$ gives rank nine. Every nonedge has an agreement in this list. For each of the five cycle vertices and each specified unequal leaf pair, some row has that inequality and gives the vertex the center color. The checker verifies each assertion directly in \texttt{test\_selector}.
+
+\subsection{Construction and law of the graph}
+Take three copies of the vertex set of $D$, identifying only corresponding terminals, and add $L$. In copy $i$, replace every edge $uv$ of $D$ by a fresh $J$ with boundary $(p_i,p_{i+1},u,v)$. We call the vertices originating in $D$ data vertices. Keep only the edges of $L$ and the switches. No boundary contains an edge, so $H$ is triangle-free. Writing $v=|V(D)|$, $e=|E(D)|$ and $\ell=2k$, we have
+\[
+     N=9+\ell+3(v-\ell)+372e,\qquad |E(H)|=13+792e.
+\]
+The following procedure samples a uniform proper coloring of $H$.
+\begin{enumerate}[label=\arabic*.]
+\item Choose one of the 84 colorings of $L$ uniformly. Give the active copy a uniform coloring of $D$ and use its terminal word everywhere.
+\item Give all nonterminal data of both inactive copies independent uniform colors.
+\item Complete the switches independently and uniformly at their respective boundaries. Within each switch the private pieces are conditionally independent.
+\end{enumerate}
+Indeed, for each fixed selector coloring and each active coloring of $D$, the number of completions is exactly
+\[
+                         3^{2(v-\ell)}(A B^2)^e .
+\]
+This follows from Lemma~\ref{gate} and is independent of every chosen color. Every coloring of $H$ is recovered in just one way. The same procedure conditional on any attainable terminal sum uses the corresponding conditional law in the active copy.
+
+
+\newpage
+\section{Transferring the law and computing it}\label{compute}
+Equation~\eqref{mass} follows from the count on page~\pageref{positions} and the constant factor on page~\pageref{wrap}. To prove~\eqref{law}, fix the selector coloring. For a set of $s\le t$ observed vertices of $H$, retain its data positions and both data endpoints of every switch with a private observation. This exposes at most $2s$ data positions. Shared terminals are read in the active copy. Other inactive data have independent uniform colors.
+
+Each direct position has at most one terminal association. Each observed switch exposes two ends of the same $D$ edge and thus at most one association in the active copy, including the case of an inactive switch touching a shared terminal. Altogether at most $s<2k$ different terminals are associated. Lemma~\ref{local} and the argument following it show that the exposed active data have the same joint law in every attainable sum class. Conditional on the exposed data and selectors, all observed switch interiors use only the fixed completion tables. Averaging over the same 84 selector colorings proves~\eqref{law}.
+
+\subsection{An exact marginal algorithm}
+We give details for a prescribed tuple, since the total count $|\Col(H)|$ contains the unknown $Z$. By~\eqref{law} we can work entirely under $\mu_0$.
+
+\lbl{Selectors and switches.}
+Enumerate selector colorings and assignments to the exposed data, discarding pin conflicts. Weight by $1/84$ and $1/3$ per distinct exposed nonterminal of inactive copies. For each observed switch multiply by the fraction of completions satisfying its private pins, from the piece tables. Discard infeasible boundaries. What remains is the probability of the exposed active data.
+
+\lbl{Palette and input coordinates.}
+Enumerate the six palettes and normalize the requested data colors. Mark positions as in Lemma~\ref{local}. For each palette, the associated terminals are independent uniform trits. Enumerate their values, complete the terminal word to sum zero and take $X=0$. Lemma~\ref{local} makes this fixed completion sufficient. Enumerate the marked shares with independent weight $1/3$ each. This is correct because each group of $q$ shares has an unmarked entry to enforce its sum. Fill other shares arbitrarily subject to these sums. All marked column demands are now fixed.
+
+\lbl{Linear counting.}
+In each array choose an unmarked row for the dependent row. Use the independent free rectangle of page~\pageref{eqs}. All cells and prefixes in marked rows, and in marked columns including the dependent row, are affine functions of the free trits. For a marked column the dependent entry uses only its own known demand. Unmarked demands have no effect on the queried data.
+
+An observed private calculation is a fixed function of constantly many of these affine inputs or already fixed coordinates. Enumerate the input tuples giving the observed values, once per distinct calculation with all its pins together. Each choice gives linear conditions on the free trits. A consistent system of rank $h$ has probability $3^{-h}$, and an inconsistent one has probability zero. Different complete input choices are disjoint. Sum with the uniform palette and terminal weights and the preceding factors.
+
+\newpage
+There are $2^{O(s)}$ choices, since each observed vertex contributes a constant number of trits to guess. Elimination and reconstruction are polynomial in $N$. The factors use only powers of three, the palette and selector counts and a fixed set of small completion tables. Their products admit a common denominator of polynomial bit length. In a positive summand, take one solution of the linear system, complete all arrays and local checks, and use the accepted switch completions to obtain a full zero-sum witness.
+
+To sample $\mu_0$ directly, choose a uniform palette, a uniform zero-sum word and one independent uniform color per source component. Choose all but one share per group and the free rectangles uniformly. Complete $D$ and use the procedure of Section~\ref{wrap}. All choices have constant-size alphabets or split into such choices. Fair-bit rejection sampling gives expected polynomial time.
+
+\section{The linear span and the pairs}\label{rank}
+We finish Theorem~\ref{main}. Use only zero-sum colorings. Every prescription on two terminals has a zero-sum completion since $2k\ge4$. Each such word lifts by the graph equations using $X=0$. We adapt the span argument of~\cite{span} to the counted switch and the new selector.
+
+\lbl{Span.}
+Any switch can be inactive with its two data colors prescribed freely. At most one data vertex is a terminal. Realize that value in the active copy. Lemma~\ref{gate}(i) then gives all private coordinate directions by differences with common boundary. Other switches can stay fixed in each difference. Next vary one nonterminal data vertex in an inactive copy. Only incident private values need adjustment. Subtract the directions already obtained.
+
+Fix the same proper zero-sum coloring of $D$ in all copies. Every selector coloring works. Differences of selector colorings span the selector space because translating a coloring by one gives the all-ones difference, and scaling a coloring by two gives that coloring as a difference. The selector list has rank nine. Removing any private changes therefore supplies all selector directions. Lifting a basis of the zero-sum terminal words now gives precisely $\ker\sy$. Keep the original proper rows used in these steps and extract $N-1$ independent ones by elimination. All finite lists per gadget have constant size.
+
+\lbl{Pairs.}
+Any two positions can differ by the span calculation, since their difference functional has support two. It remains to realize agreement on nonedges. A global permutation of colors preserves the zero-sum condition and then realizes each legal ordered pair.
+
+For two selector vertices use the verified list. For two data vertices keep the copies of any nonterminals inactive, possible since at most two copies are involved. Prescribe terminal values if needed. A data vertex can match any selector vertex by choosing its copy inactive or prescribing the terminal.
+
+For two private vertices of the same switch use Lemma~\ref{gate}(ii). For different switches keep both inactive. Their data pairs meet in at most one vertex by simplicity of $D$ and independence of $T$. Lemma~\ref{gate}(iii) applies after normalizing the leaf colors to 0 and 1. For disjoint pairs one may voluntarily impose a shared value. At most two terminal values need to be prescribed.
+
+\newpage
+For a single private vertex turn its switch off. For a nonneighbor in the boundary use Lemma~\ref{gate}(ii). The center or a cycle vertex can match its color 2 by the selector checks on page~\pageref{wrap}, with that switch inactive. The third leaf can be set to an attainable private color in $\{0,1\}$, since both choices extend in the selector. For a data vertex outside the switch keep its copy inactive as well if necessary, or prescribe the terminal along with the possible terminal in the switch. This exhausts the pairs and proves Theorem~\ref{main}.\hfill\qedsymbol
+
+\section{Context and verification}
+\textbf{What is counted.}
+The preceding construction~\cite{profiles} preserves local supports. Here all completions count equally in the graph's own uniform law. The proof uses ideas related to private circuits~\cite{isw}, locally simulatable encodings~\cite{gos} and parsimonious reductions~\cite{barb}. Our question combines this uniform law with a rank decision on the full vertex set. The exact degree on page~\pageref{conseq} uses the familiar orthogonality argument for sign representation~\cite{sher}. Neither decision hardness nor that degree statement resolves P versus NP.
+
+\textbf{Finite checks.}
+The companion script \texttt{check\_marginals.py} verifies the logic and selector and performs the complete piece calculations of Section~\ref{finite}. It also enumerates all 729 fillings over the nine zero-sum demand triples for $3$ by $3$ arrays. For views of at most two whole rows or columns it compares 198 frequency tables grouped by the demands of the visible columns. It tests 144 reversible changes on the triangle source with $k=2,t=3$. It independently checks each positive array count by elimination. The large graph is tested through its components. The computation does not enumerate its full coloring set.
+
+For $k=2$ on $K_4$ minus an edge, the numbers of normalized source assignments in~\eqref{source} are $(81,162,162)$. For $K_4$ they are $(81,0,0)$. Thus in the first example, with $t=3$, observing any feasible triple leaves the sum probabilities at $(1/5,2/5,2/5)$. The theorem gives this conclusion for every triple, including private vertices.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{barb} R. Barbanchon. \href{https://doi.org/10.1016/j.tcs.2004.02.003}{On unique graph 3-colorability and parsimonious reductions in the plane}. Theoretical Computer Science 319 (2004), 455--482.
+\bibitem{gos} T. Gur, J. O'Connor and N. Spooner. \href{https://arxiv.org/abs/2403.11941}{Perfect Zero-Knowledge PCPs for \#P}. arXiv:2403.11941.
+\bibitem{isw} Y. Ishai, A. Sahai and D. Wagner. \href{https://web.cs.ucla.edu/~sahai/work/circ-rerevised.pdf}{Private Circuits: Securing Hardware against Probing Attacks}. CRYPTO 2003.
+\bibitem{span} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/98c83a33287ac551512752ee09b3ae416fe1a63b/papers/three-coloring-span/span.pdf}{The last dimension of the 3-coloring span}. Research preprint, commit \texttt{98c83a3}.
+\bibitem{profiles} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e39372590f92026b97a242d86048eef050974c8d/papers/local-coloring-profiles/profiles.pdf}{Local observations and the 3-coloring span}. Research preprint, commit \texttt{e393725}.
+\bibitem{rao} A. Rao. \href{https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf}{Lecture 7: NP-Complete Problems}. CSE 431, University of Washington, 2021, Theorem 3.
+\bibitem{sher} A. A. Sherstov. \href{https://web.cs.ucla.edu/~sherstov/pdf/opthshs.pdf}{Optimal bounds for sign-representing the intersection of two halfspaces by polynomials}.
+\end{thebibliography}}
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proof, checker and manuscript from the proposed span question. Independent review is pending.}
+\end{document}
