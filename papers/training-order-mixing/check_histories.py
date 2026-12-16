@@ -518,6 +518,111 @@ def contraction_test():
           f"16 boundary pairs at m=12, max |R-1| = {float(dev):.8e}")
 
 
+def balanced_test():
+    """The Section 26 augmentation on the arity-three Steane system."""
+    even = tuple(w for w in product(range(2), repeat=3) if sum(w) % 2 == 0)
+    eq = ((0, 0), (1, 1))
+    s = 10
+    scopes, reduced = [], []
+    for i in range(3):
+        a, b, c, d = [v for v in range(7) if (v+1) >> i & 1]
+        scopes.extend([(a, b, 7+i), (7+i, c, d)])
+        reduced.append((a, b))
+    parents = [(i-1)//2 for i in range(1, s)]
+    # x, y, a, then b without a root output.
+    owner = list(range(s))*3 + list(range(1, s))
+    scopes.extend((i, s+i, 2*s+i) for i in range(s))
+    scopes.extend((s+i, s+p, 3*s+i-1) for i, p in enumerate(parents, 1))
+    occ = [[] for _ in owner]
+    source, base, fsrc = [], [], []
+    for scope in scopes:
+        copy_ids = []
+        for v in scope:
+            occ[v].append(len(source))
+            copy_ids.append(len(source))
+            source.append(v)
+        base.append((tuple(copy_ids), even))
+        fsrc.append(scope)
+    for v, copies in enumerate(occ):
+        if len(copies) == 1:
+            copies.append(len(source))
+            source.append(v)
+        for i, j in zip(copies, copies[1:]):
+            base.append(((i, j), eq))
+            fsrc.append((v, v))
+    factors, lifted = [], []
+    for scope, allowed in base:
+        end = []
+        for v in scope:
+            for _ in range(13):
+                new = len(source)
+                factors.append(((v, new), eq))
+                fsrc.append((source[v],)*2)
+                source.append(source[v])
+                v = new
+            end.append(v)
+        # Keep the new equality factors after the original base.
+        lifted.append((tuple(end), allowed))
+    factors = lifted + factors
+    n = len(source)
+    groups, slots, features = compile_data(n, 2, factors)
+    target = (1 << len(features))-1
+    lookup = {(g, value): j for j, (g, value, _) in enumerate(slots)}
+    left = [g[0] for g in groups]
+    universe = set(range(len(slots)))
+    cases = 0
+    for original in product(range(2), repeat=7):
+        x = list(original) + [original[i] ^ original[j] for i, j in reduced]
+        if any(sum(x[i] for i in scope) % 2 for scope in scopes[:6]):
+            continue
+        vals = x + [1]*s + [v ^ 1 for v in x] + [0]*(s-1)
+        assignment = [vals[v] for v in source]
+        labels = assignment + [tuple(assignment[v] for v in scope) for scope, _ in factors]
+        right = [lookup[g, value] for g, value in enumerate(labels)]
+        block = {g: owner[v] for g, v in enumerate(source) if vals[v]}
+        edges = defaultdict(set)
+        for i, (scope, _) in enumerate(factors):
+            active = [v for v in scope if assignment[v]]
+            if not active:
+                continue
+            g = n + i
+            if 6 <= i < 6+s:
+                block[g] = i-6
+            elif 6+s <= i < 6+2*s-1:
+                block[g] = i-6-s+1
+            else:
+                block[g] = owner[next(v for v in fsrc[i] if vals[v])]
+            for v in active:
+                edges[g].add(v)
+                edges[v].add(g)
+                assert slots[left[v]][2] & slots[right[g]][2]
+                assert slots[left[g]][2] & slots[right[v]][2]
+        assert set(block) == {i for i in range(len(groups)) if left[i] != right[i]}
+        visited, order = set(), []
+        for b in range(s):
+            nodes = {v for v in block if block[v] == b}
+            root = min(nodes) if not b else next(
+                v for v in sorted(nodes) if any(block[w] == parents[b-1] for w in edges[v]))
+            queue = [root]
+            visited.add(root)
+            for v in queue:
+                order.extend((left[v], right[v]))
+                for w in sorted((edges[v] & nodes) - visited):
+                    visited.add(w)
+                    queue.append(w)
+            assert set(queue) == nodes
+        order.extend(sorted(set(left) & set(right)))
+        order.extend(sorted(universe - set(left) - set(right)))
+        assert len(order) == len(universe)
+        for wanted in (left, right):
+            history, chosen = execute(slots, order)
+            assert history[-1] == target and chosen == set(wanted)
+            order[0], order[1] = order[1], order[0]
+        cases += 1
+    assert cases == 16
+    print(f"Balanced tree: {len(slots)} examples, {s} blocks, {cases} adjacent bridges")
+
+
 def path_test():
     # All greedy outcomes on all five-vertex graphs. For every set of
     # priorities (arrival order), try all single deletions/reinsertions.
@@ -564,3 +669,4 @@ if __name__ == "__main__":
     code_test()
     path_test()
     contraction_test()
+    balanced_test()

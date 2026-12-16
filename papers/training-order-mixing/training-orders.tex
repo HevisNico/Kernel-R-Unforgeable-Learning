@@ -99,9 +99,11 @@ we insert short equality paths, integrate the priorities on them and
 compare a rapidly mixing auxiliary process to adjacent swaps.
 
 \sub{Scope}
-Sections 1--24 prove the main results. They use published coding
-theorems. Sections 25--27 give a separate application conditional on
-\href{\clos}{Kernel R \#115}. Sections 28--29 give checks and references.
+Sections 1--28 prove the main results. They use published coding
+theorems. We include coherent quantum audit queries and give a variant
+with mixing time $\exp(\Theta(M))$. Sections 29--31 give a separate application conditional on
+\href{\clos}{Kernel R \#115}. Sections 32--33 give checks and references. The
+companion paper studies direct generation by trees and circuits.
 
 \smallskip
 {\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
@@ -205,6 +207,11 @@ reveal the label immediately.}
 We use total variation $\TV(p,q)=\sup_A|p(A)-q(A)|$. All constants
 are asymptotic. The construction is designed to prove a separation,
 with no claim of small runtime constants.
+
+Section~25 extends the audit guarantee to quantum queries. In
+Sections~26--28 we choose a family satisfying all of Theorems 1
+and 2 for which \emph{every} nonzero $\lambda_i$ with $i\le 2^\ell$
+lies between $e^{-O(M)}$ and $e^{-\Omega(M)}$.
 
 \pg{The two binary matrices}
 \sub{Coding input}
@@ -940,7 +947,7 @@ Thus the chance of any close pair is $O(M^2\sqrt\eta)$. Sorting with
 refined intervals has polynomial expected bit cost too.
 
 These arguments prove Theorem 2(3). The procedure is an existence
-proof with large constants. The finite checks in Section~28 do not
+proof with large constants. The finite checks in Section~32 do not
 implement this full sampler.
 
 \pg{A rapid process with fixed winners}
@@ -1215,9 +1222,189 @@ set of labels gives distance at least $1-k/2^\ell-e^{-aM}$.
 This bound concerns the menu of allowed shifts, independent of how
 the chosen member is computed.
 
+\pg{Coherent queries to the audit information}
+\key{Corollary 6} The exact privacy statement in Theorem 1 and the
+worst-start audit bound in Theorem 2 hold with up to $\lfloor cM/2\rfloor$
+quantum queries in place of $cM$ classical probes. At equilibrium even
+the final density operator, jointly with the classical log, has the
+same distribution of measurement outcomes for every label.
+
+\sub{Access model}
+Give the auditor the public log and oracle access to the deterministic
+answers of Section~1. Encode the query type and argument as one address
+$i$ and pad answers to a common bit length. One query implements
+\[
+              |i,y\rangle\longmapsto
+                       |i,y\oplus a_i(\pi)\rangle .
+\]
+This allows superpositions of addresses. The initial state and other
+computations may depend arbitrarily on the public data. They have
+no further access to $\pi$.
+
+\sub{Proof}
+Fix an orbit and define $X_{i,u}=\id_{\{a_i(\pi)=u\}}$. The log is
+constant. Each matrix entry of the query unitary is linear in these
+indicator variables. By induction on the queries, each entry of the
+density operator after $q$ calls is a polynomial of degree at most $2q$.
+Conjugation by a query adds at most two to the degree. Intervening
+channels are linear on density matrices, including recording outcomes
+and conditioning later operations on the records. There is no
+postselection.
+
+A monomial of degree at most $2q$ tests at most $2q$ specified classical
+answers jointly. By Section~6 its expectation is identical under the
+$B$ and $C$ translations of \emph{any} order. Hence (17) holds for the
+probability of every measurement event. This proves equilibrium privacy,
+and (18) gives the worst-start bound, also in trace distance by optimizing
+over binary measurements. The same proof works with a time index
+into a finite continuation of Section~24 after fixing its random coins.
+
+\band{We use the polynomial method of \href{https://arxiv.org/abs/quant-ph/9802049}{Beals, Buhrman, Cleve, Mosca and de Wolf}.
+The oracle addresses name single allowed probes. Arbitrary joint
+functions of many identities are outside this model.}
+
+\pg{A family with matching exponential bounds}
+\key{Theorem 7} There is a choice of the family in Theorems 1 and 2
+with constants $A>a>0$ such that
+\[
+  e^{-AM}\le\lambda_i\le e^{-aM}\quad(2\le i\le 2^\ell),\qquad
+  t_{\rm mix}(P,1/4)=e^{\Theta(M)} .
+\]
+This construction also satisfies Corollary 6. The upper bound concerns
+the lazy adjacent walk $P$ on exact orders. For general local kernels
+the mixing time may be infinite.
+
+\sub{Adding independent bits}
+Take the original homogeneous system just after arity reduction in
+Section~4, before making occurrence copies. List all its bits, including
+the partial sums, as $x_1,\ldots,x_s$ with $s=\Theta(n)$. On these
+indices take the binary tree with root 1 and parent $\lfloor i/2\rfloor$
+for each $i>1$. Add one independent bit $y_i$ per index, and introduce
+fresh output bits by ternary constraints
+\[
+       a_i=x_i+y_i,\qquad
+       b_i=y_i+y_{\lfloor i/2\rfloor}\quad(i>1\text{ for }b_i).
+\]
+Here $a_i$ is present at every index including the root. Now perform
+the occurrence splitting, subdivision and encoding of Section~4 on
+this larger system.
+
+\sub{Why all earlier conclusions persist}
+At the matrix level take $C^+=C\times\F_2^s$ and
+$B^+=B\times\F_2^s$. Append zero columns to $H$ and take $J^+$
+block diagonal with blocks $J,I_s$. The quotient is unchanged.
+Equation (2) holds after decreasing the constants, since $n+s=O(n)$,
+the first distance ignores the new coordinates, and the second
+syndrome records them. All other added bits are derived uniquely
+from these inputs.
+
+Every bit has bounded occurrence. Each group uses only a bounded
+number of input coordinates and each input affects only a bounded
+number of groups. Increase $w$ by a constant if needed. A failed
+original check still has a missing group among the same types of
+witnesses, including the longer copy paths. The original checks ignore
+the free bits. This proves (5) with the adjusted bound. The graph
+before subdivision is again bipartite of degree at most three. Thus
+Sections 5--25 apply verbatim with the enlarged matrices.
+
+\pg{Many orders permitting a prescribed change}
+Fix any two distinct labels. Choose a first codeword in the first
+label and a second attaining the other label with \emph{every} $y_i$
+flipped. This is possible because the free bits do not affect the
+quotient. Write $W,W'$ for the two covers and $U=W\triangle W'$.
+
+\sub{A spanning tree on the changed examples}
+Each changed group contributes two vertices of $U$, joined by the
+common marker. Contract these pairs temporarily. A changed variable
+is joined to every incident factor since the old and new choices
+disagree across the incidence. Each changed bit before copying thus
+gives a connected set of changed copies and equality factors, including
+the subdivisions on all its incidences. Its size is bounded by an
+absolute constant.
+
+At each index $i$, the bit $y_i$ and exactly one of $x_i,a_i$ change.
+Connect these two sets via the factor defining $a_i$. The $b_i$ stay
+fixed, but their defining tuples change and join the two $y$ sets
+across each tree edge. Assign each such factor to the child index.
+Assign each changed factor of the original arity reduction to any
+changed input of that factor. This partitions the contracted graph
+into connected blocks of bounded size linked along the binary tree.
+Expanding the pairs keeps each block connected and of bounded size.
+
+Take a tree inside each block and one connecting edge for each
+parent-child pair. Root the resulting tree $T$ in the root block
+at a vertex $v$ of $W$. Write $s_u$ for the size of the subtree at $u$.
+Then
+\[
+                         \sum_{u\in U}\log s_u=O(M).
+\]
+Indeed a vertex in a block at depth $j$ has at most $O(2^{h-j})$
+descendants including itself, where $h=\lfloor\log_2 s\rfloor$.
+The sum is at most a constant times $\sum_{j=0}^h2^j(h-j+1)=O(s)$.
+
+\sub{One swap changes the label}
+In a uniform order require the blocks $U$, $W\cap W'$ and the rest
+to appear in this sequence. Its probability is at least $3^{-M}$.
+Within $U$ require $v$ then a fixed child to come first, and all
+remaining vertices to follow their parents. The first pair costs a
+factor at most $|U|^2$. The remaining forest order costs a factor
+at most $\prod_u s_u$. This follows recursively since each root must
+come first in its own subtree and child orders interleave freely.
+The event therefore has probability at least $e^{-O(M)}$.
+
+\pg{Lower bounding the spectral gap}
+In the prefix of Section~27 all vertices on the side of the first
+vertex win. Every vertex on the other side has an earlier winning
+neighbor. Exchanging the first pair reverses the two roles. The common
+winners are disjoint from the prefix and all other examples lose.
+The two orders are exact, with the two prescribed labels.
+
+\sub{Stationary flow between every pair}
+Conditioning the uniform random permutation on exactness can only
+increase the probability of the event, since the event implies
+exactness. Proposing the first swap costs $1/(2(M-1))$. Hence for
+all $z\ne z'$ the stationary directed flow satisfies
+\[
+  Q(z,z')=\sum_{\substack{L(\pi)=z\\L(\sigma)=z'}}
+               \mu(\pi)P(\pi,\sigma)\ge e^{-KM}
+\]
+with a uniform constant $K$. This is an averaged transition statement.
+An individual order may have no neighbor with a different label.
+
+\sub{From flow to variance}
+Write $\bar f_z=\E[f\mid L=z]$, $V=\E[\Var(f\mid L)]$ and
+$D_f=\Dir_{\mu,P}(f)$. For a transition from $z$ to $z'$ insert
+$f(\pi)$ and $f(\sigma)$ between the two means, use the squared
+three-term triangle inequality and sum against stationary flow.
+Bounding each nonnegative sum by its unrestricted version yields
+\[
+       Q(z,z')(\bar f_z-\bar f_{z'})^2 \le 3(2V+2D_f).
+\]
+Section~21 gives $V\le M^{d_0}D_f$. Averaging the squared differences
+over independent uniform labels and dividing by two now gives
+\[
+    \Var_\mu f=V+\Var(\bar f_L)\le e^{O(M)}D_f .
+\]
+Thus $\lambda_2\ge e^{-O(M)}$. Section~22 supplies the other
+eigenvalue bounds. The lazy walk has worst-start distance at most
+$\sqrt{M!}(1-\lambda_2)^t/2$, giving $t_{\rm mix}\le e^{O(M)}$.
+Theorem 1 gives the reverse exponential bound.
+
+\band{The counting is essential here. A single prescribed bridge
+can cost a factorial. The balanced tree supplies enough possible
+visit orders to keep the total cost exponential. We do not determine
+the leading constant in $\log t_{\rm mix}/M$.}
+
+\sub{Finite illustration}
+The script applies this augmentation to the seven-bit example.
+For all 16 possible changes of the original word, flipping the ten
+free bits gives connected blocks with the stated parent links.
+It verifies the winners on both sides of each swap in the resulting
+instance with 10,018 examples.
+
 \pg{A separate application to three-colorings}
 This application uses the proposed result in \href{\clos}{Kernel R
-\#115, Theorem 1 and its construction}. Nothing in Sections 1--24
+\#115, Theorem 1 and its construction}. Nothing in Sections 1--28
 uses that result. Here $t$ is an arbitrary \emph{fixed} positive integer.
 
 \sub{From colorings to complete permutations}
@@ -1313,11 +1500,11 @@ choices can be read back. Fixed transcript events prove the adaptive
 frequency assertion as in Section~6.
 
 \pg{A conditional hardness result for audit tables}
-\key{Proposition 6} Assuming the reduction and uniform-frequency
+\key{Proposition 8} Assuming the reduction and uniform-frequency
 theorem of \href{\clos}{\#115}, for every fixed $t\ge1$ there is an
 NP-hard promise problem of the following form. The input consists of
 positive weight-four examples with group and color metadata, a public log as
-in Section~26, and a polynomial-size table of distinct compatible
+in Section~30, and a polynomial-size table of distinct compatible
 permutations. The final state is all ones. The uniform table law
 matches the uniform law on \emph{all} compatible permutations of this
 log for every adaptive transcript of length at most $t$.
@@ -1341,7 +1528,7 @@ to the proper colorings of $H$. This uses the intermediate graph,
 since adding every implicit edge inferred from the table could lose
 sparsity. The uniform row frequencies through order $2t$ are those
 of all proper colorings. A first row of $S$ supplies a feasible log.
-Apply Sections~25--26. The number of examples $M$ is $\Theta_t(N)$.
+Apply Sections~29--30. The number of examples $M$ is $\Theta_t(N)$.
 Every sample coloring is retained and every true coloring has the
 same positive number of permutations of that log. Both ranks and
 the stated fraction therefore transfer exactly. The largest feature
@@ -1416,7 +1603,7 @@ observed $|R-1|$ on those sixteen pairs is about $1.424\cdot10^{-13}$.
 \band{The computation tests a finite set of endpoints. The uniform
 bound for all real endpoints and missing groups comes from Section~15.
 The checks do not certify the coding input, asymptotic estimates,
-or the conditional result of Section~27.}
+or the conditional result of Section~31.}
 
 \pg{Sources and scope}
 \sub{Training histories and codes}
@@ -1455,7 +1642,7 @@ for the continuous priority law obtained by integrating the paths.
 \key{Conditional application} \href{\clos}{The rank of the pairwise
 closure}, proposed in \href{\repo/pull/115}{Kernel R \#115}, revision
 \texttt{d8fb8a81}, especially pp.~1, 7--11. Its frequency and hardness
-claims enter Proposition 6 only.
+claims enter Proposition 8 only.
 The binary construction, the spectrum of the adjacent walk and the
 exact sampler of Theorem 2 do not rely on that preprint.
 
