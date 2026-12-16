@@ -1,6 +1,6 @@
 module
 
-public import AndreevFamilies
+public import AndreevWire
 
 /-! # A bounded loop language with bit costs
 
@@ -10,7 +10,7 @@ have a one-bit tag at every constructor. Each operation pays for its
 inputs and output, so that copying a register or a list is charged.
 A loop gets a read-only input, a unary index and the current state.
 
-The two indices of a program are its denotation and its running time.
+The indices record the input and output layouts, denotation and running time.
 There is no constructor for an arbitrary function on natural numbers.
 A polynomial bound is uniform over all inputs to the same program.
 -/
@@ -19,30 +19,7 @@ A polynomial bound is uniform over all inputs to the same program.
 namespace Andreev.BitProgram
 open Families
 
-class Width (A : Type) where
-  bits : A → ℕ
-
-export Width (bits)
-
-instance : Width ℕ := ⟨fun n => n+1⟩
-instance : Width Bool := ⟨fun _ => 1⟩
-instance {A B : Type} [Width A] [Width B] : Width (A × B) := ⟨fun x => bits x.1 + bits x.2⟩
-
-def listBits {A : Type} [Width A] : List A → ℕ
-  | [] => 1
-  | x :: xs => 1 + bits x + listBits xs
-
-instance {A : Type} [Width A] : Width (List A) := ⟨listBits⟩
-
 variable {A B C : Type}
-
-@[simp] theorem nat_bits (n : ℕ) : bits n = n+1 := rfl
-@[simp] theorem bool_bits (b : Bool) : bits b = 1 := rfl
-@[simp] theorem pair_bits [Width A] [Width B] (x : A × B) :
-    bits x = bits x.1 + bits x.2 := rfl
-@[simp] theorem nil_bits [Width A] : bits ([] : List A) = 1 := rfl
-@[simp] theorem cons_bits [Width A] (x : A) (xs : List A) :
-    bits (x::xs) = 1 + bits x + bits xs := rfl
 
 def state (initial : A → B) (body : A × ℕ × B → B) (x : A) : ℕ → B
   | 0 => initial x
@@ -56,7 +33,7 @@ def loopTime [Width A] [Width B] (n : A → ℕ) (start : A → B) (body : A × 
     ∑ i ∈ Finset.range (n x), (let y := (x, i, state start body x i)
       cb y + bits y + 1)
 
-inductive Code : {X Y : Type} → (X → Y) → (X → ℕ) → Type 1 where
+inductive Code : {X Y : Type} → [Width X] → [Width Y] → (X → Y) → (X → ℕ) → Type 1 where
   | ident {A : Type} [Width A] : Code (id : A → A) (charge id)
   | left {A B : Type} [Width A] [Width B] : Code (Prod.fst : A × B → A) (charge Prod.fst)
   | right {A B : Type} [Width A] [Width B] : Code (Prod.snd : A × B → B) (charge Prod.snd)
