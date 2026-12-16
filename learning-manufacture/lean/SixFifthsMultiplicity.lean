@@ -108,12 +108,11 @@ theorem prefixes_le (π : Order n) (h : ℕ) {S : Finset Pair} (hS : S ⊆ space
         Nat.mul_le_mul_left _ (h3.trans (Nat.mul_le_mul_left _ hL))
     _ = K * L * (rows n (left π h) (right π h)).card := by ring
 
-/-- Equation (4), multiplicative form. A set `T` of retained inputs, at least a
-fraction `1/64` of all inputs. Within one suffix the auxiliary data take at
-most `2^(q+c₀)` values (the `q` described digits and `c₀` bits of labels and
-visible digits), and each class with fixed suffix, row and auxiliary data has
-at most `K` retained members. -/
-theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
+/-- Equation (4), multiplicative form, for classes with fixed suffix, row and
+auxiliary data. A set `T` of retained inputs, at least a fraction `1/64` of all
+inputs. Within one suffix the auxiliary data take at most `2^(q+c₀)` values,
+and each class has at most `K` retained members. -/
+theorem eq4_classes (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
     (hc : 2^(2*n) ≤ 64 * T.card) {γ : Type} (aux : Pair → γ) (q c₀ K : ℕ)
     (hL : ∀ z ∈ T,
       ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z).image aux).card ≤ 2^(q+c₀))
@@ -142,32 +141,67 @@ theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T 
     _ ≤ 64 * (K * 2^(q+c₀) * (rows n (left π h) (right π h)).card) := Nat.mul_le_mul_left _ hp
     _ = 2^(q+c₀+6) * K * (rows n (left π h) (right π h)).card := by ring
 
-/-- Equation (4): `log₂ R_π(2n-a-b) ≥ 2n-a-b-q-O(1)` with the constant
-`c₀ + 6 + log₂ K`, where `a,b` count the unread bits of the two words. -/
-theorem eq4_log (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
-    (hc : 2^(2*n) ≤ 64 * T.card) {γ : Type} (aux : Pair → γ) (q c₀ K : ℕ)
+/-- Equation (4), multiplicative form, as in Section 3.1. The auxiliary data
+`aux` are the labels and the `q` described digits, with at most `2^(q+c₀)`
+values within one suffix. The visible digits `vis` take at most `V` values at
+fixed suffix, row and auxiliary data (Lemma 3.1). Each class with suffix, row,
+auxiliary data and visible digits fixed has at most `K` retained members. -/
+theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
+    (hc : 2^(2*n) ≤ 64 * T.card) {γ δ : Type} (aux : Pair → γ) (vis : Pair → δ)
+    (q c₀ V K : ℕ)
     (hL : ∀ z ∈ T,
       ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z).image aux).card ≤ 2^(q+c₀))
+    (hV : ∀ z ∈ T, ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
+      row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
+      aux z' = aux z).image vis).card ≤ V)
     (hK : ∀ z ∈ T, (T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
       row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
-      aux z' = aux z).card ≤ K) :
+      aux z' = aux z ∧ vis z' = vis z).card ≤ K) :
+    2^h ≤ 2^(q+c₀+6) * (V*K) * (rows n (left π h) (right π h)).card := by
+  refine eq4_classes π hh hT hc aux q c₀ (V*K) hL fun z hz => ?_
+  let Cz := T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
+    row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧ aux z' = aux z
+  have h1 : Cz.card ≤ K * (Cz.image vis).card := by
+    refine card_le_mul_card_image Cz K fun b hb => ?_
+    obtain ⟨w,hw,rfl⟩ := mem_image.mp hb
+    obtain ⟨hwT,hw1,hw2,hw3⟩ := mem_filter.mp hw
+    refine le_trans (card_le_card fun z' hz' => ?_) (hK w hwT)
+    obtain ⟨hz'C,hv⟩ := mem_filter.mp hz'
+    obtain ⟨hz'T,h1,h2,h3⟩ := mem_filter.mp hz'C
+    exact mem_filter.mpr ⟨hz'T,h1.trans hw1.symm,h2.trans hw2.symm,h3.trans hw3.symm,hv⟩
+  calc Cz.card ≤ K * (Cz.image vis).card := h1
+    _ ≤ K * V := Nat.mul_le_mul_left _ (hV z hz)
+    _ = V * K := Nat.mul_comm _ _
+
+/-- Equation (4): `log₂ R_π(2n-a-b) ≥ 2n-a-b-q-O(1)` with the constant
+`c₀ + 6 + log₂ (V K)`, where `a,b` count the unread bits of the two words. -/
+theorem eq4_log (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
+    (hc : 2^(2*n) ≤ 64 * T.card) {γ δ : Type} (aux : Pair → γ) (vis : Pair → δ)
+    (q c₀ V K : ℕ)
+    (hL : ∀ z ∈ T,
+      ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z).image aux).card ≤ 2^(q+c₀))
+    (hV : ∀ z ∈ T, ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
+      row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
+      aux z' = aux z).image vis).card ≤ V)
+    (hK : ∀ z ∈ T, (T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
+      row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
+      aux z' = aux z ∧ vis z' = vis z).card ≤ K) :
     h = 2*n - (left π h).card - (right π h).card ∧
-    (h : ℝ) - q - (c₀ + 6 + Real.logb 2 K) ≤
+    (h : ℝ) - q - (c₀ + 6 + Real.logb 2 (V*K)) ≤
       Real.logb 2 (rows n (left π h) (right π h)).card := by
   refine ⟨by have := unread_card π h; omega,?_⟩
-  have he := eq4 π hh hT hc aux q c₀ K hL hK
+  have he := eq4 π hh hT hc aux vis q c₀ V K hL hV hK
   have hR : (0:ℝ) < (rows n (left π h) (right π h)).card := by
     exact_mod_cast (((powerset_nonempty _).product (powerset_nonempty _)).image _).card_pos
-  have hK0 : (0:ℝ) < K := by
-    have : 0 < K := by
-      rcases Nat.eq_zero_or_pos K with h0 | h0
-      · subst h0
+  have hK0 : (0:ℝ) < V*K := by
+    have : 0 < V*K := by
+      rcases Nat.eq_zero_or_pos (V*K) with h0 | h0
+      · rw [h0,mul_zero,zero_mul] at he
         have : 1 ≤ 2^h := Nat.one_le_two_pow
-        rw [mul_zero,zero_mul] at he
         omega
       exact h0
     exact_mod_cast this
-  have hr : (2:ℝ)^h ≤ (2:ℝ)^(q+c₀+6) * K * (rows n (left π h) (right π h)).card := by
+  have hr : (2:ℝ)^h ≤ (2:ℝ)^(q+c₀+6) * (V*K) * (rows n (left π h) (right π h)).card := by
     exact_mod_cast he
   have hl := (Real.logb_le_logb (b := 2) (by norm_num) (by positivity) (by positivity)).mpr hr
   rw [Real.logb_mul (by positivity) hR.ne',Real.logb_mul (by positivity) hK0.ne',
