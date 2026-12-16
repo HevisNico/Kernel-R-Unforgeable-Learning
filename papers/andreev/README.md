@@ -2,7 +2,7 @@
 
 **Nicolas Breuillaud** · Kernel R · Preprint for review · 16 December 2026
 
-[Paper (PDF, 12 pages)](Andreev.pdf) · [LaTeX source](Andreev.tex) · [Python checks](check_andreev.py) · [Expected output](expected.txt) · [Discussion in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
+[Paper (PDF, 12 pages)](Andreev.pdf) · [Zenodo](https://zenodo.org/records/25278220) · [Lean proofs](#lean-proofs) · [LaTeX source](Andreev.tex) · [Python checks](check_andreev.py) · [Expected output](expected.txt) · [Discussion in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
 
 Given an explicit $p\times p$ Boolean matrix, let $A_x$ contain the marked entries of row $x$. Does a polynomial $f$ of degree less than $t$ over $\mathbb F_p$ satisfy $f(x)\in A_x$ for **every** $x$? Equivalently, does the full-length Reed–Solomon code meet the product of the lists?
 
@@ -21,13 +21,36 @@ Section 2 compares the explicit input with the [PolyAgree reduction of Goldreich
 
 Two square conditions turn the polynomial into an unordered factorization. The factors record variable choices. Cubic characters encode clauses, and quadratic characters force all copies of a variable to agree. The construction uses **one orbit of control points per variable**.
 
-The proof is on paper. Independent review is particularly useful at three steps.
+Three steps are particularly useful to check against the formalization.
 
 - **Section 7** proves that a single orbit can increase all required ranks simultaneously.
 - **Section 8** shows that every satisfying assignment has a unique completion after fixing the reference bit.
 - **Section 9** rules out every extra symbol used to equalize the list sizes.
 
 The [earlier orbit construction](../../learning-manufacture/last-gate/research-notes/2026-12-15-fischpoly/orbits.pdf) grew out of the [FischPoly notes](../../learning-manufacture/last-gate/research-notes/2026-12-15-fischpoly/README.md). The Lean results there concern circuit bounds. The unrestricted size bound with $m-1$ NOT gates remains open.
+
+## Lean proofs
+
+[PR #107][pr107] formalizes both restrictions in the paper. [`AndreevMain.lean`][main] gives the following entry points in the `Andreev` namespace.
+
+| Paper | Decision | Counting | Reduction with a witness bijection |
+| --- | --- | --- | --- |
+| Theorem 1, equal lists | `equal_np_complete` | `equal_sharpP_complete` | `equal_complete` |
+| Theorem 2, fixed rational rate | `rate_np_complete` | `rate_sharpP_complete` | `rate_complete` |
+
+The [machine model][machine] uses five binary stacks. The [class definitions][classes] bound time and certificate length by separate polynomials. For each source verifier, one polynomial-time transducer produces the [encoded matrix][problem]. Accepted certificates correspond bijectively to admissible polynomials, so the reduction preserves the count exactly. Malformed target inputs have zero solutions.
+
+The [circuit reductions][circuit] include the field-size bounds. Lean proves the required prime and character-sum estimates. The separate corollary on the prescribed square-root dimension and its ETH consequence are outside these statements.
+
+[Build and axiom audit][audit] · [Reproduce the build](../../RESEARCH.md#reproduce-a-build)
+
+[pr107]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/107
+[main]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMain.lean#L169-L196
+[machine]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachine.lean
+[classes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachineClasses.lean
+[problem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMachineProblem.lean
+[circuit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b861ccacfec3ce314584384be141528cce4c5c2e/learning-manufacture/lean/AndreevMain.lean#L139-L155
+[audit]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49848709935
 
 ## Reproduce Section 11
 
