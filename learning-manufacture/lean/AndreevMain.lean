@@ -54,7 +54,7 @@ def OrbitSearch : Prop :=
     ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
       ∃ s : Sites v (ZMod p), s.Valid ζ c t D
 
-open scoped Cyclotomic in
+open scoped _root_.Andreev.Cyclotomic in
 theorem search
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p)) : OrbitSearch := by
   intro v D p _ hp power lo div size ζ hz c t
