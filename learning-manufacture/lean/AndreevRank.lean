@@ -110,22 +110,21 @@ theorem step {U s : Finset X} {k : ℕ} (p : Progress d U s k) (hk : k < v)
 
 variable [Fintype X]
 
-theorem grow {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
+theorem counted {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
     (size : modulus v (3 ^ h) < Fintype.card X)
     (roots : finrank Bit d.roots = v)
     (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
     (error : W ≤ 3 * v * 3 ^ h * ((Fintype.card X).sqrt + 1))
     (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
       Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
-    ∃ s, Progress d U s k := by
-  induction k with
-  | zero =>
-    refine ⟨∅, by simp, by simp, ?_, ?_⟩
+    let P := fun j s => Progress d U s j
+    P k (Scan.greedy P k).1 ∧ (Scan.greedy P k).2 ≤ k * Fintype.card X := by
+  refine Scan.greedy_spec (fun j s => Progress d U s j) ?_ (n := k) ?_
+  · refine ⟨by simp, by simp, ?_, ?_⟩
     · intro i
       rw [component, Finset.coe_empty, Set.image_empty, span_empty, finrank_bot]
     · rw [combined, Finset.coe_empty, Set.image_empty, span_empty, sup_bot_eq, roots, add_zero]
-  | succ k ih =>
-    obtain ⟨s, p⟩ := ih (by omega)
+  · intro j hj s p
     have modes : Search.count (h+2) 0 ≤ 6 * 3 ^ h := by
       rw [Search.count, pow_zero, mul_one, pow_add]
       have := Nat.pow_le_pow_left (by decide : 2 ≤ 3) h
@@ -135,7 +134,18 @@ theorem grow {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
       have hn := Search.candidates hv hd size modes excluded error (bounds f g nz ng)
       obtain ⟨x, hx⟩ := card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) hn)
       exact ⟨x, mem_filter.mp hx⟩)
-    exact ⟨insert x s, q⟩
+    exact ⟨x, q⟩
+
+theorem grow {U : Finset X} {W : ℕ} (hv : 1 ≤ v) (hd : 3 ≤ 3 ^ h)
+    (size : modulus v (3 ^ h) < Fintype.card X)
+    (roots : finrank Bit d.roots = v)
+    (excluded : Fintype.card X - U.card ≤ 3 * v * 3 ^ h)
+    (error : W ≤ 3 * v * 3 ^ h * ((Fintype.card X).sqrt + 1))
+    (bounds : ∀ (f : Forms v K) (g : Row v →ₗ[Bit] Bit), (∀ i, f i ≠ 0) → g ≠ 0 →
+      Search.ModeBound U (residual d f g) W) (k : ℕ) (hk : k ≤ v) :
+    ∃ s, Progress d U s k := by
+  have res := counted d hv hd size roots excluded error bounds k hk
+  exact ⟨_, res.1⟩
 
 omit [Fintype X] [∀ i, Algebra Bit (K i)] in
 theorem full {U s : Finset X} (p : Progress d U s v) :

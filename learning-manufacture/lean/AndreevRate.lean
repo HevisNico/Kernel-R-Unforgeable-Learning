@@ -50,7 +50,7 @@ theorem rate_parameters (primes : PrimeBound c L) (circuit : Circuit n v) (b : �
   have hM : 1 < modulus (v + 1) d := by
     have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
     exact lt_of_le_of_lt (by nlinarith) hr
-  obtain ⟨q, hq, hdiv, hq'⟩ := primes _ hM
+  obtain ⟨q, _, _, _, hq, hdiv, hq', _⟩ := primes.scan _ hM
   have hbig : modulus (v + 1) d < q := by
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
     omega

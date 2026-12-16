@@ -102,16 +102,19 @@ theorem fresh_of_estimate : r.Fresh c := r.fresh c hd size est
 
 end
 
-variable (supply : r.Fresh c)
+def Stage (k : ℕ) (S : Finset K) : Prop :=
+  S.card = k ∧ (∀ u ∈ S, valid t u) ∧ min k (v+1) ≤ finrank (ZMod 2) (r.space c S)
+
+variable [Fintype K] (supply : r.Fresh c)
 include supply
 
-theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
-    ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
-      min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
-  induction k with
-  | zero => exact ⟨∅, card_empty, by simp, by simp⟩
-  | succ k ih =>
-    obtain ⟨S, he, good, rank⟩ := ih (by omega)
+theorem counted (k : ℕ) (hk : k ≤ 2 * (v+1)) :
+    r.Stage c k (Scan.greedy (r.Stage c) k).1 ∧
+      (Scan.greedy (r.Stage c) k).2 ≤ k * Fintype.card K := by
+  refine Scan.greedy_spec (r.Stage c) ?_ (n := k) ?_
+  · exact ⟨card_empty, by simp, by simp⟩
+  · intro j hj S prev
+    obtain ⟨he, good, rank⟩ := prev
     have step : ∃ f : Form v, f ≠ 0 ∧
         (r.space c S ≠ ⊤ → r.space c S ≤ LinearMap.ker f) := by
       by_cases h : r.space c S = ⊤
@@ -123,7 +126,7 @@ theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
       exact ⟨f, nf, fun _ => kill⟩
     obtain ⟨f, nf, kill⟩ := step
     obtain ⟨x, nx, gx, fx⟩ := supply S (by omega) f nf
-    refine ⟨insert x S, by rw [card_insert_of_notMem nx, he], ?_, ?_⟩
+    refine ⟨x, by rw [card_insert_of_notMem nx, he], ?_, ?_⟩
     · intro u hu
       rcases mem_insert.mp hu with rfl | old
       · exact gx
@@ -137,6 +140,11 @@ theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
     have out : r.column c x ∉ r.space c S := fun hu => fx (LinearMap.mem_ker.mp (kill h hu))
     rw [Rank.gain out]
     omega
+
+theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
+    ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
+      min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
+  exact ⟨_, (r.counted c supply k hk).1⟩
 
 theorem auxiliary : Nonempty (r.Parameters c) := by
   obtain ⟨S, he, good, rank⟩ := r.grow c supply (2 * (v+1)) le_rfl

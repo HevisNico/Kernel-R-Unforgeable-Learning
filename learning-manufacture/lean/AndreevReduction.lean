@@ -1,6 +1,6 @@
 module
 
-public import AndreevCircuit
+public import AndreevScan
 public import AndreevPairs
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Tactic.Linarith
@@ -78,6 +78,11 @@ theorem modulus_dvd (v D : ℕ) : 4 * D ∣ modulus v D := by
 def PrimeBound (c L : ℕ) : Prop :=
   ∀ M : ℕ, 1 < M → ∃ p : ℕ, p.Prime ∧ M ∣ p - 1 ∧ p ≤ c * M ^ L
 
+theorem PrimeBound.scan {c L : ℕ} (h : PrimeBound c L) (M : ℕ) (hm : 1 < M) :
+    ∃ p k, Scan.prime M (c * M ^ L) = (some p, k) ∧ k ≤ c * M ^ L + 1 ∧
+      p.Prime ∧ M ∣ p - 1 ∧ p ≤ c * M ^ L ∧ ∀ q : ℕ, q.Prime → M ∣ q - 1 → p ≤ q :=
+  Scan.prime_spec (h M hm)
+
 def Uniform (p : ℕ) (Y : Rows (ZMod p)) : Prop :=
   ∀ x, (Y x).card = (p + 3) / 4
 
@@ -97,7 +102,7 @@ theorem choose_parameters {c L : ℕ} (primes : PrimeBound c L) (circuit : Circu
   have hM : 1 < modulus (v + 1) d := by
     have ht : 1 ≤ dim (v + 1) d := Nat.succ_pos _
     exact lt_of_le_of_lt (by nlinarith) hr
-  obtain ⟨q, hq, hdiv, hq'⟩ := primes _ hM
+  obtain ⟨q, _, _, _, hq, hdiv, hq', _⟩ := primes.scan _ hM
   have hbig : modulus (v + 1) d < q := by
     have := Nat.le_of_dvd (Nat.sub_pos_of_lt hq.one_lt) hdiv
     omega
