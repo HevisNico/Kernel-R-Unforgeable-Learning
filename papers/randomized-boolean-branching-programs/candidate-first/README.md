@@ -34,6 +34,8 @@
 
 [A wider range for the advice tradeoff, 9 pages (PDF)](power.pdf) · [LaTeX source](power.tex) · [Finite checks](check_power.py) · [Recorded output](power-results.txt)
 
+[When short lists miss an adaptive attack, 9 pages (PDF)](lists.pdf) · [LaTeX source](lists.tex) · [Finite checks](check_lists.py) · [Recorded output](lists-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
 
 ## A wider range for the advice tradeoff
@@ -54,6 +56,17 @@ The main gain is for $(\log D)/512<v=o(D)$. At $v$ comparable with $D$, Theorem 
 A short output header samples the matrix used in all columns. Direct sums control its rank after fixing the syndrome, and averaging over accepting leaves allows different header labels to fail on different leaves. The unrestricted zero-advice midpoint at loss $\log\log k+O_\varepsilon(1)$ remains open.
 
 **Theorem AB, [p. 9](power.pdf#page=9).** For $q$ rounds, even at the midpoint, the uniform loss without advice is at most $\log\log k+O_\varepsilon(1+q\log(q+2))$. Each round announces its positions before receiving its answers. Both its size and its positions may depend on the full candidate and all prior replies. At the midpoint this gives double-logarithmic loss for $q=O(\log\log n/\log\log\log n)$ and leading coefficient one for $q=o(\log\log n/\log\log\log n)$.
+
+## What the midpoint count cannot prove
+
+**Theorem AC, [pp. 1–8](lists.pdf).** Short lists of genuinely deficient prefixes can coexist with a successful adaptive attack. Put $n=2d$, $D=\lceil\log(4n)\rceil$, $h=\lceil\log(n/D)\rceil$ and $j=d-h$. For each $j$-set $J$, list the pairs of a candidate and an assignment on $J$ where some depth-$h$ continuation, with ideal acceptance $p$, has a match count differing from $p2^{n-m-j}$ by more than $\alpha 2^{n-m-j}$. This includes both signs of the error.
+
+For every fixed $0<\alpha<1/2$ there are functions of loss $\log\log d+O_\alpha(1)$ with **only polynomially many pairs per set and unrestricted advantage at least $1/2$**. A key in the candidate selects a tree. The last output bit is the label reached by following that tree on the actual input. An observer can replay it. The functions have polynomial-time evaluation given polynomially many public bits.
+
+- [Pages 3–4](lists.pdf#page=3) bound the expected maximum correlation of independent signs on disjoint subcubes of codimension at least $h+u$ with depth-$h$ coordinate trees by $O(\sqrt{1+u}\,2^{-u/2})$, independent of the ambient dimension.
+- [Page 9](lists.pdf#page=9) gives a single family with unrestricted advantage at least $1-\varepsilon$ and advantage at most $\varepsilon$ through a number of rounds asymptotic to $\log n/\log\log n$.
+
+Theorem W used abstract lists. Theorem AC uses the actual counts of a function. It rules out a general inference from a polynomial list bound to small unrestricted advantage. It gives no attack on the functions in Theorems U, Y or AA. Their zero-advice midpoint at optimal loss remains unresolved.
 
 ## Sublinear public advice at the midpoint
 
@@ -295,7 +308,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All sixteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All seventeen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -316,6 +329,7 @@ python3 -B check_condense.py | diff -u condense-results.txt -
 python3 -B check_transcripts.py | diff -u transcripts-results.txt -
 python3 -B check_shrinking.py | diff -u shrinking-results.txt -
 python3 -B check_power.py | diff -u power-results.txt -
+python3 -B check_lists.py | diff -u lists-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -334,10 +348,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error transcripts.tex
   pdflatex -interaction=nonstopmode -halt-on-error shrinking.tex
   pdflatex -interaction=nonstopmode -halt-on-error power.tex
+  pdflatex -interaction=nonstopmode -halt-on-error lists.tex
 done
 ~~~
 
-All sixteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All seventeen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -366,6 +381,8 @@ The [transcript checks](check_transcripts.py) reproduce the [recorded output](tr
 The [shrinking-rate checks](check_shrinking.py) reproduce the [recorded output](shrinking-results.txt). They cover 44,070 Vandermonde column sets, 1,280 rank tests, 64 greedy steps, 4,096 cubics, 9,261 deficit transitions, 135,744 projection steps, 4,097 merger stages and 82,211 advice budgets. The small prefix models check 58,304 deficits, 123 matchings and 1,920 ordered edges across scales.
 
 The [advice and round checks](check_power.py) reproduce the [recorded output](power-results.txt). They cover 12,288 header tests, 172,032 column tests, 8,192 leaf counts including 1,152 with mixed rank outcomes, 1,024 translations, 1,836 round recurrences and 193,686 advice budgets.
+
+The [list checks](check_lists.py) reproduce the [recorded output](lists-results.txt). A ten-bit parity example has one-round gap $117/512$ and adaptive gap $1/2$. The tests enumerate its 210 prefix sets and check 450 compressed trees and residual counts, 8,562 read sets, 4,080 suffix pairs and 10,080 split cases.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
