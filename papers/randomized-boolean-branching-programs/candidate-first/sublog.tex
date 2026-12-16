@@ -1,0 +1,750 @@
+\input{../layout}
+\hypersetup{pdftitle={Sublogarithmic loss at the midpoint},
+ pdfsubject={Uniform polynomial time for unrestricted candidate-first bit reads}}
+\renewcommand{\running}{Sublogarithmic loss at the midpoint}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/0e78d2f1e180e3cffb56c6dc8d941262e08d8e19/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.19}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem AS and scope}{results}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\DD}{\mathcal D}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\cU}{\mathcal U}
+\mast{Pseudorandomness and complexity}{Sublogarithmic loss at the midpoint}
+\noindent\textbf{Abstract.} A family of coordinate swaps saves bits in
+a count of adaptive histories. We use binary masks that act on two
+larger codes by multiplication. One header tests every local read
+pattern, including those chosen after seeing it. A vote selects the
+region to pair. Deleting its own contributions lets us count there
+without imposing any condition on the read set.
+\ruleend
+
+\sub{Theorem AS}
+Let $X$ be uniform on $\bits^n$, $d=n-k$. An observer sees either
+$f(X)$ or an independent uniform $m$-bit word. It knows $f$ and may
+then read $d$ coordinates of $X$, choosing each position after seeing
+all previous replies. Advantage is the absolute acceptance gap.
+Computation is unrestricted. All logs are binary.
+
+\boxnote{For fixed $0<\eps<1$ and all sufficiently large $k\le n$,
+there is a deterministic uniform polynomial-time construction with
+no public advice, advantage at most $\eps$ and
+\[
+                        k-m=O_\eps(\sqrt{\log k}).
+\]
+The new case includes $n=2k$ and allows every adaptive schedule.}
+
+It suffices to prove this for $.49\le d/n\le .51$. Outside that
+interval use \href{\base/condense.pdf}{Theorem U} with a fixed
+gap, which gives $\log\log k+O_\eps(1)$ loss or better.
+Here the guarantee averages over the candidate in the experiment.
+We make no claim for every fixed candidate separately.
+
+\sub{What changes at the center}
+In \href{\base/swaps.pdf\#page=10}{AD, page 10}, one fully read
+block reveals a test of the candidate. A short hidden index alone
+would allow the observer to read a bad block for each choice.
+We spread a rank failure over many blocks, then use a shared list
+of matrices long enough that every pattern spoils very few indices.
+Swaps recover the cost of the worst possible distribution of sets.
+
+The proof gives a first sublogarithmic uniform bound in this series
+at the exact midpoint. The constants are large. The sharper
+$\log\log k+O_\eps(1)$ target there remains open.
+
+\linespread{1.255}\selectfont
+\topic{Scales and order of evaluation}
+Fix dyadic $\eta<\eps/128$ and a constant power of two $I\ge1/\eta$
+for the number of modes. Cache repeats, pad to distinct reads and
+fix the observer's coins. Set $\rho=d/n$ and
+\[
+ D=\lceil\log(4n)\rceil,\quad b=\lceil\sqrt D\rceil,\quad
+ t=2^{C b},\qquad \alpha=t^{-9},\quad \gamma=t^{-19/2},\quad
+ u=\log(1/\gamma).
+\]
+Choose the even constant $C$ sufficiently large for page 3.
+All fixed powers of $t$ are $n^{o(1)}$. Put
+\[
+ g=\lceil\log(2(k+2))\rceil,\quad h=\lceil\log(\gamma n/g)\rceil,
+ \quad L=2^h,\qquad j=d-h .
+\]
+Thus $1\le h\le D$ and $\gamma n\le gL<2\gamma n$ eventually.
+Stop at $j$ reads with set $J$. Each labelled continuation has $L$
+leaves, all $k$-faces. The encoder has no access to this tree.
+
+\sub{Partition into copies}
+Use field degree $a_f=D-200\log t$, $N=2^{a_f}-1$, $w=100a_f$
+and $M=2wN$. A copy is a list of $M$ positions. Divide the input
+into $B=t^{12}$ chunks of $m_c=M\lfloor n/(BM)\rfloor$ bits
+and fewer than $BM=o(\gamma n)$ extra bits. In particular
+$M=n/t^{200-o(1)}$. A coarse label $p$ selects $t^3$ chunks to
+pair internally across their union. The number of paired copies
+is $F=t^3m_c/M$. The remaining regular positions form $F'$ unpaired
+copies. Both counts are independent of $p$ and $F+F'\le t^{201}$.
+
+\sub{The algorithm}
+\begin{enumerate}
+\item Vote for $p$ using the input. From the other chunks compute
+a syndrome $H_0x$ supplying all further indices. Use one index to
+select $T$ on those chunks. Emit the $a=\lfloor n/t^{40}\rfloor$
+header bits $Tx$.
+\item Use fine indices to distribute positions within each region
+among copies. The header and an index give the same local random
+string in each copy. Use the paired copies for quotient bits and
+for the swaps of pages 3--6. Both types supply translations.
+\item Complete a preliminary output by linear maps at fixed
+syndrome and header. Append the last bits by the shifted projections
+of \href{\base/power.pdf\#page=6}{AA, pages 6--8}.
+\end{enumerate}
+\sub{The two budgets}
+Counting two failed modes will cost at most $12\gamma n+O_\eps(D)$
+bits. We must save more than that by identifying prefix sets under
+swaps. Separately, we can spend $O_\eps(u)$ bits on hidden labels.
+Only the second budget enters the loss directly. This permits many
+copies sharing a single index.
+
+Every rule is deterministic. Randomness in the proof refers to
+the input, the ideal experiment or auxiliary counting measures.
+
+\topic{Binary masks from cyclic windows}
+Let $q=2^{a_f}$ and $\Delta=2^{a_f-4b}$. Index the $N$ coordinates
+by $\F_q^\times$. For $S\subseteq\{0,\ldots,N-1\}$ write $C(S)$
+for evaluations of polynomials supported on $S$. Use the following
+set of $a_f$-bit exponents
+\[
+  \mathcal I=\{z:\text{every cyclic window of length }4b
+                 \text{ has weight at most }2b-10\sqrt b\}.
+\]
+It is invariant under doubling modulo $N$. Put
+\[
+ E=C(\mathcal I)\cap\bits^N,\qquad
+ B_1=C([0,\Delta-1]),\qquad C_1=C(\mathcal I+[0,\Delta-1]).
+\]
+The product of a mask in $E$ and a word in $B_1$ belongs to $C_1$.
+The top $4b$ bits omit at least two ones, so every exponent in
+$\mathcal I$ is below $q-2\Delta$. There is no wrap in the sum.
+Both $C_1$ and $E$ have minimum distance at least $\Delta$ by the
+root bound. So does $B_1^\perp$ by Vandermonde.
+
+\sub{Upper and lower counts}
+A uniform $4b$-bit word meets the weight bound with probability
+at most $\exp(-50)$ by the binomial tail inequality. Adding a number
+below $\Delta$ can only keep or increment this prefix. Hence
+$\dim_{\F_q} C_1\le 2\exp(-50)q<.001N$.
+
+There is an absolute $K$ with $|\mathcal I|\ge 2^{a_f-Kb}$.
+Partition the cycle into intervals of lengths $r$ between $b$ and
+$2b$. In each use independent bits of mean $p_0=1/2-20/\sqrt b$.
+With probability at least $1-1/18$ every centered partial sum is
+at most $3\sqrt b$ in absolute value, by the maximal variance
+inequality for independent sums. Each such string has probability
+at most $2^{-r+O(1)}$, since $1-H_2(p_0)=O(1/b)$ and its weight
+differs from $rp_0$ by at most $3\sqrt b$. Thus each interval admits
+$2^{r-O(1)}$ choices. Any window meets at most six pieces, each
+with deviation at most $6\sqrt b$. Their combined deviation fits
+the slack $70\sqrt b$. There are at most $D/b\le b$ intervals.
+
+\sub{Dimension over the binary field}
+Squaring the values permutes the monomials by doubling and squares
+their coefficients. On an orbit of length $r\mid a_f$, binary
+values therefore allow one coefficient in $\F_{2^r}$ and determine
+the rest. Consequently $\dim E=|\mathcal I|$. Compute it by binary
+linear equations. Choose $C$ so large that eventually
+\[
+   \Delta/N\ge t^{-1/4},\qquad
+   \dim E/M\ge t^{-1/4},\qquad F\dim E\ge 20\gamma n .             \tag{1}
+\]
+The last inequality uses $FM=(1-o(1))\alpha n$.
+
+\topic{A mode in one paired copy}
+Each of $N$ blocks contains $w$ pairs written $(v,v+z)$ with
+$v,z\in\bits^w$. Swapping all pairs in a block adds $z$ to $v$
+there. For $e\in E$ let $g_e$ perform these swaps on its support.
+Use a binary basis for each field symbol and concatenate lanes
+across the same $N$ blocks. Define parity and pure shift spaces by
+\[
+ P=(C_1^\perp)^{30}\oplus B_1^{70},\qquad
+ U=(B_1^\perp)^{30}\oplus C_1^{70}.
+\]
+For every $e\in E$, $eP\subset U$ by page 3 and duality, since
+$\langle ez,y\rangle=\langle z,ey\rangle$.
+Both $U$ and the binary dual $P^\perp$ have block distance at least
+$\Delta$. For the latter use the trace-dual basis, giving lanes
+$C_1^{30}\oplus(B_1^\perp)^{70}$.
+
+\sub{Shortened dimensions}
+On any specified $s$ blocks the subspaces of $U,P^\perp$ supported
+there have binary dimensions at most $.302ws,.701ws$, respectively.
+Indeed multiplicative translations of field points act transitively
+on the coordinates of each evaluation code and its dual. Translate
+an information set of size $r$ for a lane. Its expected intersection
+with the support is $rs/N$. A supported word is determined by this
+intersection for every translate. Sum over lanes and expand to bits.
+
+\sub{Coordinating the modes}
+Permute the physical positions uniformly once for all $I$ modes.
+Independently for each mode $i$ and block, apply a uniform invertible
+binary $w$ by $w$ matrix to both spaces, giving $P_i,U_i$. This
+preserves the product inclusion. Independently take a uniform
+offset $b_i\in\bits^{wN}$ per mode. Write $q_0=wN-\dim P$ and
+$c=\lceil\log(2I)\rceil$. Choose injective lifts $G_i$ of the parity
+quotients agreeing on the first $q_0-c$ basis vectors. Indeed at
+each step avoid all $P_i$ plus the current span. The sum of their
+relative sizes is below one. Fix the bits of a vector successively
+to keep the sum of conditional probabilities below one, using
+elimination. Complete the last $c$ columns separately. These choices
+use no offsets.
+
+For a quotient target $y$ the parity condition will be
+\[
+                         z\in G_i y+b_i+P_i .                       \tag{2}
+\]
+In particular $(G_i+G_l)y$ has at most $2^c$ possible values.
+This small list is why independent rotations are possible. A common
+full lift would require avoiding a union of spaces even in the final
+codimension-one step. The short tail allows that step to depend
+on the mode.
+
+\topic{Testing a fixed local read pattern}
+Take any pattern of density in $[.489,.511]$ on a paired copy.
+Write $\DD$ for the pairs with both bits hit and $\HH$ for those
+with at least one hit. For every $s\ge\Delta$ and every $s$ blocks
+require at most $.28ws$ double hits and at least $.72ws$ touched
+pairs there. Under the uniform permutation the failure probability
+is $2^{-\Omega(w\Delta)}$. Indeed mark independently at the given
+density and condition on the total, costing at most $M+1$. The
+means are below $.262$ and above $.738$ respectively, giving tails
+$2^{-\Omega(ws)}$. There are at most $(\exp(1)N/s)^s=2^{O(bs)}$
+block sets, with $b=o(w)$. Every nonzero mask now moves the set
+since some pair on its support has a single hit.
+
+\sub{Projection onto the doubles}
+Require each $P_i$ to project onto the whole binary space on every
+enlargement of $\DD$ by at most $h$ pairs. A failure gives a
+nonzero word in $P_i^\perp$ supported there. Before the inverse
+transpose rotations, on support of size $s\ge\Delta$ there are at
+most $2^{.701ws}$ such candidate words per block set. After rotation
+each active block is independently uniform nonzero. Its joint cost
+of vanishing off the enlargement over these blocks is at most
+$2^{-.72ws+h+O(s)}$. Union over supports, modes and $2^{O(D^2)}$
+enlargements gives failure $2^{-\Omega(w\Delta)}$.
+
+\sub{Distinguishing swaps with two modes}
+For each $i\ne l$ and $\delta=(G_i+G_l)y$ require injectivity of
+\[
+  (a,a',e)\longmapsto
+     (a+a'+e(b_i+b_l+\delta))|_{\HH}
+                  \quad\text{on }U_i\times U_l\times E .             \tag{3}
+\]
+For a nonzero triple fix its two words before rotation and its mask.
+Their union support has size $s\ge\Delta$. There are at most
+$2^{.604ws+s}$ choices there. In blocks where $e=0$ on this support,
+expose a nonzero summand last. Vanishing on the touched positions
+costs at most twice the uniform probability per block. After all
+rotations, $\delta$ for a fixed choice of the last $c$ bits is fixed.
+On blocks where $e=1$, the independent offsets give exactly the
+uniform probability. Thus the joint probability is at most
+$2^{-.72ws+O(s)}$. The same union, with $2^c$ tails, proves the
+claimed exponential bound here too.
+
+For each mode $U_i$ consequently projects injectively onto $\HH$.
+The margins in the two union bounds are different. The doubles
+leave $.72-.701$ per bit for dual words. The touched pairs leave
+$.72-.604$ before paying for the mask. All the tests are invariant
+under the swaps and are only used in the proof.
+
+\topic{A list that handles every local pattern}
+In one paired copy let $\cM_i$ allow arbitrary $v$ and $z\in P_i$.
+Let $\cU_i$ consist of pure shifts $v\in U_i,z=0$. Require the local
+read density to be within $2/t$ of $\rho$. Extend $\cU_i$ inside
+$\cM_i$ to dimension $\lfloor(\rho-4/t)M\rfloor$. On an unpaired
+copy require density within $\gamma/8$ of $\rho$ and take dimension
+$\lfloor(\rho-\gamma/4)M\rfloor$ in the full space, starting at zero.
+
+\sub{Selecting the extra vectors}
+Use a fresh binary Toeplitz matrix in coordinates of a fixed
+complement, with one column per new vector. On page 5 success,
+$\cM_i$ projects onto the read positions since one need only
+prescribe parities on doubles. The pure shifts project injectively.
+For either type, with $r$ hits and desired dimension $z_0$, the
+failure probability of injectivity is at most $2^{z_0-r}$.
+Indeed each nonzero column combination is uniform in the complement
+by the triangular system on diagonals from its first nonzero
+coefficient. Reduce modulo the pure shift image and sum.
+Replace dependent extensions by a fixed independent extension.
+This cannot destroy success. The resulting subspace is swap invariant
+since $g_e x-x\in\cU_i$ for $x\in\cM_i$. Injectivity on the hits
+is therefore invariant too.
+
+\sub{Sharing a single list}
+One string of $O_\eps(MD)$ bits suffices for both types, including
+all modes. Sample the permutation and rotations as one mixed-radix
+rank by reducing a uniform integer with $M$ surplus bits modulo
+their product of cardinalities. The variation error is at most
+$2^{-M}$. Unrank permutations by successive choices and matrices
+column by column outside the preceding span, counting completions
+by elimination. Offsets and Toeplitz diagonals use fresh bits.
+By (1) and the density margins, for each fixed eligible pattern
+failure of any test has probability at most $2^{-M/t^{11}}$.
+
+Take $t^{220}$ indices. Use $t^{14}$-wise independent strings from
+a polynomial of degree below $t^{14}$ evaluated at distinct points
+in a binary field of degree a power of two covering the string.
+Its coefficients use $O_\eps(t^{14}MD)=o(a)$ header bits.
+The chance under a uniform header that some eligible pattern
+of either type fails on at least $t^{14}$ indices is at most
+\[
+             2^{M+1}(t^{220})^{t^{14}}2^{-Mt^3}=o(1).
+\]
+Outside this event \emph{any} array of at most $t^{201}$ eligible
+patterns loses at most $t^{-5}$ of indices, using the same index
+in every copy.
+
+\topic{Distributing an arbitrary prefix}
+For now take independent uniform indices. Arrange the $B=t^{12}$
+chunks into $t^3$ groups of $t^9$. Use a random affine function
+over $\F_{t^9}$ at distinct group labels to choose one chunk per
+group. The coarse label $p$ consists of both coefficients, with
+$P_0=18\log t$ bits. Let $S_p$ be the selected chunks.
+
+\sub{The two regions}
+For a fixed $j$-set $J$ the mean hit density over regular chunks is
+$\rho+o(\gamma)$, since $h+BM=o(\gamma n)$. The average over the
+selected chunks has variance at most $1/t^3$ by pairwise independence.
+Thus except on $O(1/t)$ of labels its density differs from $\rho$
+by at most $1/t$. On this event the unselected regular chunks
+have density $\rho+o(\gamma)$ since $\alpha/t=o(\gamma)$.
+
+\sub{Within a region}
+Give the region $M$ rows and one column for each of its $F$ or
+$F'$ copies. Break the rows into $t^{300}$ batches as evenly as
+possible. Rotate the columns cyclically in all rows of a batch by
+the same random displacement, pairwise independently across batches.
+Use an affine function over $\F_{t^{400}}$ and reduce its value as
+an integer modulo the column count. The variation error per batch
+is at most $t^{-199}$. Both region labels together take $O(\log t)$
+bits.
+
+The expected density in a fixed column differs from the region
+density by at most $t^{-199}$. Its variance is at most $2/t^{300}$
+since this bounds the largest batch weight. Chebyshev and a union
+over at most $t^{201}$ columns give deviations below $\gamma/32$
+simultaneously, except with probability $O(t^{201-300}\gamma^{-2})$.
+Thus the density conditions on page 6 hold on all copies except
+for an $o(1)$ fraction of the joint choices.
+
+\boxnote{For each fixed good header and each $J$, all but $o(1)$
+of the joint labels for the two partitions and the list index pass
+pages 5--6 simultaneously in all modes. The good labels may vary
+arbitrarily with $J$.}
+
+For a fixed layout the swaps act within its paired copies. They
+preserve the density of each copy and every condition defining
+success. We impose no condition on hit counts in individual
+chunks once the copies have been formed.
+
+\sub{Why both partitions matter}
+An observer may concentrate its reads on entire chunks. Sampling
+one chunk per group controls the total but can leave whole copies
+exposed if the selected chunks are merely concatenated. The second
+partition spreads those same hits among copies. The tests of page 6
+then apply separately to all their patterns, even when they are
+strongly correlated.
+
+\topic{A vote that can ignore its selected region}
+The choice of $S_p$ must survive translations on the paired bits.
+We first define an algorithm using all chunks and an auxiliary
+algorithm for each fixed $p$. Only the former makes the actual
+choice. The latter counts inputs while ignoring $S_p$ in the vote.
+
+\sub{Local strings}
+In each chunk use $2r$ Vandermonde rows over $\F_{2^D}$ expanded
+in bits with $r=\lceil t^{10}/(2D)\rceil$. On a $k$-face call the
+chunk good if at least $m_c/10$ bits are free. Its binary rank is
+at least $r\log((m_c/10)/r)\ge 2rD/4$ by
+\href{\base/main.pdf\#page=3}{A, page 3}. Use the constant-rate
+binary affine extractor there on this syndrome. Request
+$t^8P_0$ bits and an additional $D^3$ bits. This is $o(t^{10})$.
+On a fixed face the good strings are jointly within
+$B2^{-\Omega(t^{10})}$ of independent uniform, even conditioning
+on all bad strings, by independence across chunks.
+
+\sub{Incidence and the majority rule}
+Label chunks by $(x,y)\in\F_{t^4}^2\times\F_{t^4}$.
+Label voters by $(a',b')$ in the same space. A voter uses exactly
+the chunks satisfying $y=a'\cdot x+b'$. Both degrees are $t^8$.
+Give each edge its own $P_0$-bit word from its chunk. Each voter
+takes the XOR of its words. Drop one fixed voter so the count is
+odd. The coordinatewise majority is the full label $P(x_{\rm in})$,
+where $x_{\rm in}$ denotes the input. In the variant $P_p$ omit
+the edges of $S_p$ before taking XORs. The variant is active if
+$P_p=p$. For the fine seed $s_p$, XOR the additional strings of
+the unselected chunks.
+
+\sub{Every face gives enough active inputs}
+At least a third of the chunks are good even after removing $S_p$,
+since the free density is at least $.49-o(1)$. For a uniform voter,
+the $t^8$ values $a'\cdot x+b'$ are pairwise independent for distinct
+$x$. Its good neighbor count therefore has mean at least $t^8/3$
+and variance at most $t^8$. At most $9t^4$ voters miss all good
+neighbors. In the independent model the other votes and $s_p$
+are jointly uniform given all bad strings, using disjoint bits.
+The fixed votes can change a fair majority probability by at most
+$O(t^4/\sqrt B)=O(t^{-2})$ by the central binomial bound.
+The bits are independent conditionally. Thus for \emph{any} fine
+seed event $D_s$ and independent uniform seed $s$,
+\[
+ \Pr_F[P_p=p,\ s_p\in D_s]\ \ge\
+ (1-o(1))2^{-P_0}\Pr[s\in D_s]-B2^{-\Omega(t^{10})}.              \tag{4}
+\]
+
+\topic{Accounting for entries counted by a variant}
+The real encoder takes $p=P(X)$ and uses the rest of the algorithm
+for this $p$, including $s_p$. Write $f_p$ for the algorithm with
+$p$ prescribed. For uniform input we claim
+\[
+                  \sum_p\Pr[P_p=p,\ P\ne p]=o(1).                  \tag{5}
+\]
+Here all chunks are good. First replace their strings by independent
+uniform ones. For fixed $p$ every voter retains an edge since
+$t^8>t^3$. At most $t^3t^8=B/t$ voters change their input lists.
+For each label bit, write the votes as signs. The difference of
+the two sums has mean zero and variance at most $4B/t$ by
+independence between voters. It exceeds $\sqrt B\,t^{-1/4}$ in
+absolute value with probability $O(t^{-1/2})$. The variant sum is
+that close to zero with probability $O(t^{-1/4})$.
+Thus $\Pr[P\ne P_p]=O(P_0 t^{-1/4})=o(1)$.
+
+For each bit flip that bit on one retained edge at every voter.
+This preserves the uniform law and flips that bit of both
+majorities. It follows that
+\[
+   \Pr[P_p=p,\ P\ne p]=2^{-P_0}\Pr[P_p\ne P]
+\]
+in this model, even though the removed region depends on the
+\emph{specified} label. Restoring the original strings costs at
+most $2^{P_0} B2^{-\Omega(t^{10})}$ in the sum. This proves (5).
+
+\sub{One global comparison}
+For a decision event $D_*$ of the observer, let $D_*(x,y)$ denote
+its indicator on input $x$ and candidate $y$. Pointwise,
+\[
+ \sum_p \ind_{\{P_p(x)=p\}}D_*(x,f_p(x))
+ \ \le\ D_*(x,f(x))+\sum_p\ind_{\{P_p(x)=p,\ P(x)\ne p\}} .
+\]
+Thus one may sum lower bounds for the active variants and subtract
+$o(1)$ once. Conditional on a transcript the two majority rules
+need not agree. The comparison uses the unconditional real input
+law and works for rejection too.
+
+\boxnote{In the rest of the proof fix $p$ when defining maps.
+Keep only active inputs for that variant. All syndromes used to
+decide activity and all further indices are supported outside $S_p$.
+The factor $2^{-P_0}$ in (4) pays for including the coarse label
+in the arrangement count.}
+
+\topic{A header and two translation spaces}
+Use $H_0$ consisting of the concatenated chunk syndromes outside
+$S_p$. It has $h_0=(B-t^3)2rD=O(t^{22})$ rows. The rank argument
+of \href{\base/power.pdf\#page=3}{AA, page 3} supplies a list of
+header matrices $T$ on those chunks. In detail, at least $n/3$
+positions there are free on every leaf. Use the fixed-gap list
+there on the unpaired regular positions, testing any $\lfloor n/3\rfloor$
+of the free positions. Except on an $\eta$ fraction of list members
+the row space of dimension $\Omega(n)$ restricts injectively to them.
+Divide basis rows into $t^{24}$ groups of $a$ rows, ignoring the
+rest. Since $at^{24}=o(n)$ this fits. At most $h_0$ groups can
+lose rank upon fixing $H_0$, by independence of the restricted
+rows. Use a uniform list and group label from the fine seed.
+For each leaf with free direction $E_F$ and each $p$,
+\[
+         \Pr_{\rm label}[\rk(T|_{E_F\cap\ker H_0})<a]\le 2\eta .   \tag{6}
+\]
+
+\sub{The spaces}
+An arrangement consists of $p$, a header label, both batch labels,
+the list index of page 6 and a mode. Their number $A$ is a power
+of two with $\log A=O_\eps(u)$. Fix also the header value.
+Use $\cM_i$ now for the global space imposing just the paired
+parity constraints $z\in P_i$, allowing arbitrary unpaired and
+extra bits. Let $\cU_i$ be the product of paired pure shifts, zero
+elsewhere. The product extension on page 6, zero on extras, has
+dimension at least $d-\gamma n$. The losses are bounded by
+\[
+         4\alpha n/t+\gamma n/4+BM+F+F'<\gamma n .
+\]
+Intersect with $\ker H_0\cap\ker T$ and take $W_i$ containing
+$\cU_i$ of dimension $c_W=\lfloor d-\gamma n\rfloor-h_0-a$.
+There is room since $\dim\cU_i\le FM=o(n)$. On passing layouts
+$W_i$ projects injectively onto $J$.
+
+Let $\Lambda_i$ read all the parity quotients with lifts $G_i$,
+of total length $q_*=Fq_0$. Let $V_0$ be their lifted space
+with $v=0$ on pairs and zero elsewhere. Complete it by a space
+$V_1\subset\cM_i\cap\ker H_0\cap\ker T$ disjoint from $W_i$ so
+\[
+                 V=V_0\oplus V_1,\qquad
+       t_V=\dim V=\lfloor k-\gamma n\rfloor-h_0-a .
+\]
+This follows by codimension $q_*+h_0+a$ at most and $q_*=o(n)$.
+Use fixed basis choices throughout.
+
+\topic{Preliminary output and identifiers}
+Write $\omega_i$ for the quotients of the offsets $b_i$.
+Emit $Tx$ and $y_*=\Lambda_i x+\omega_i$, giving (2) in each
+copy. Set $b_0=C_2D$ for a large fixed integer $C_2$,
+$m_0=k-h_0-b_0$ and $l=m_0-a-q_*$. Use the three-step rank map
+of \href{\base/power.pdf\#page=5}{AA, page 5} for $l$ further rows
+on $\cM_i/W_i$, extended by zero on $V_0$.
+
+\sub{Rank at prescribed syndrome and header}
+Fix a passing arrangement and a leaf satisfying (6)'s rank test.
+On its free paired bits $\Lambda_i$ is onto, since the double hits
+gain at most $h$ pairs in each copy and the parity projection of
+page 5 still holds. Indeed one can adjust parities on doubles by
+$P_i$ and then set the free bits. These changes do not affect
+$H_0,T$. The images of $E_F\cap\cM_i\cap\ker H_0\cap\ker T$
+and $V_1$ in the quotient have dimensions at least $l+b_0$ and
+exactly $t_V-q_*$, respectively. The former uses injectivity of
+$W_i$ on $J$. We have $l-(t_V-q_*)\ge\gamma n-b_0$.
+
+Thus with $O_\eps(D^2)$ fresh uniform seed bits the rows are onto
+on the first image and injective on the second except with probability
+$o(1)$, by the cited rank calculation. Normalize by invertible row
+operations on the $l$ rows. A shift in $V$ adds its coordinates
+to $y_T$, comprising $y_*$ and the first $t_V-q_*$ normalized
+bits, fixing all other preliminary bits. A shift in $W_i$ fixes
+the entire preliminary output. Both shifts preserve $H_0,T$.
+On normalization failure emit zeros after the header and quotients
+and ignore this case for lower bounds.
+
+\sub{Retention for the proof}
+Let $A_0$ be the linear part of this preliminary map at the given
+syndrome and header. Let $Z$ be the quotient by $V+W_i$ and $E_J$
+the space vanishing on $J$. As on
+\href{\base/power.pdf\#page=7}{AA, page 7}, use identifier
+$(H_0x,Q'Zx)$ for a fresh linear lossless condenser at dimension
+$k+h-m_0$. Retain only normalization successes with $Q'$ injective
+on $Z(E_J\cap\ker H_0\cap\ker A_0)$ and reject excessive dimension.
+Rank on one leaf bounds the dimension by $k+h-m_0$ since
+$E_F$ has codimension $h$ in $E_J$. The fresh failure is $o(1)$.
+
+\sub{Uniqueness for a count}
+An encoder can compute the identifier using its own syndrome,
+header and matrices. It never needs a decision about retention.
+The latter only supplies a lower bound on the number of matches.
+At retained matches to given answers and preliminary bits, equal
+identifiers force a difference in $V+W_i$, then $W_i$ by $y_T$,
+then zero by injectivity on $J$.
+
+\topic{A count at a representative}
+Take a linear quotient $D_i$ by $\cU_i$ padded to $2n$ bits.
+For the remaining output, use
+\href{\base/power.pdf\#page=6}{AA, pages 6--8} on the word
+$L_r(D_i x)$, with the identifier of page 11. There is no advice.
+The maps $L_r$ from \href{\base/shrinking.pdf\#page=7}{Y, pages 7--8}
+have $Q$ indices and output length $M_L$ with
+$\log Q=O_\eps(u)$ and $n/2^{O_\eps(u)}\le M_L\le 2n$. Put
+\[
+  \ell=\lceil\log(C_0AQg/\gamma)\rceil,\quad m=k-\ell,\quad
+  \mu=L2^\ell,\quad U_*=\lfloor\beta M_L\rfloor,\quad
+  N_*=2^{\lfloor\log(U_*/D)\rfloor},
+\]
+where $C_0$ is large and $\beta=2^{-c_2-\lceil\log u\rceil}$
+as in AA. In particular $\ell=O_\eps(\sqrt D)$.
+
+\sub{Counting claim}
+Fix a passing arrangement $i$, good header, prefix set and answers,
+labelled continuation, and target with $y_T=(\omega_i,0)$,
+including all remaining output bits. Let $p_i$ be the number of
+accepting leaves passing the header rank test divided by $L$.
+At active retained matches $x'$ replace the word by
+$L_r(s)+L_r(D_i x')$ for common $s\in\bits^{2n}$. Then fewer than
+$2^{\gamma n}$ choices of $s$ give fewer than
+\[
+                           (p_i-5\eta)\mu/A                         \tag{7}
+\]
+matches for this arrangement, summed over $r$.
+Here and below $i$ denotes a whole arrangement when indexing counts.
+
+\sub{Initial count for any slot subset}
+Fix $r$ and a subset $S$ of the $N_*$ slots. On each contributing
+leaf, (4) applied to all required fine labels, slots, rank and
+identifier successes gives mass at least
+$(|S|/N_*-o(1))/(AQ)$, since $AQ=2^{O_\eps(u)}$.
+These tests at a prescribed header depend only on indices and the
+leaf direction. The $D^3$ bits suffice for all labels, rank seeds,
+condenser, merger and slot. Given a contributing syndrome, the
+preliminary target then has probability exactly $2^{-m_0}$ by
+(6) and page 11. Its header equations ensure the actual use of
+the prescribed header. Summing over the $p_iL$ disjoint leaves
+gives at least
+\[
+           (p_i|S|/N_*-\eta)\,2^{m-m_0}\mu/(AQ)
+\]
+preliminary matches. No independence of indices conditional on
+header success has been used.
+
+\topic{Checking the larger identifier budget}
+Here are the quantitative details for reusing AA. The initial
+missing width $m-m_0$ and the identifier length are $O_\eps(t^{22})$,
+hence $n^{o(1)}$. This uses the linear condenser output bound
+of \href{\base/main.pdf\#page=2}{A, page 2} at
+$k+h-m_0=O(t^{22})$ with polynomially small error.
+All bounds for the merger on page 6 of AA apply since
+$\log D\ll u=o(D)$. In particular $U_*=n^{1-o(1)}$ and, writing
+$R_0=\lceil128/\eta\rceil$, $R=R_0D$,
+\[
+ \mu/(AQ)\ge C_0 n\ge16 R_0 U_*/\eta^2,\qquad
+ 16R/\eta^2\le M_*=\mu/(AQ N_*)\le D2^{O_\eps(u)} .
+\]
+
+\sub{Quadratic projections}
+Halve the missing width, rounding up and stopping at
+$a_1=\lfloor D/32\rfloor$. This takes at most $1024u$ steps.
+Use $\tau=\eta/(1024u)$. If $l'$ bits are appended and $b'\ge l'$
+remain, take $t'=\lceil2048U_*/b'\rceil$ and two blocks of length
+the least power of two at least
+$100U_*+4t'(l'+\lceil\log(1/\tau)\rceil+1)$.
+This length lies between $100U_*$ and $2^{16}U_*$ and exceeds
+the identifier length plus one. The blocks and $N_*R$ final bits
+fit $M_L$ on choosing $c_2$ large enough.
+By \href{\base/shrinking.pdf\#page=10}{Y, page 10}, for a common
+uniform word with arbitrary fixed point shifts, the moment estimate
+applies since the identifiers are distinct and $\tau^{-1}=O_\eps(D)$.
+More explicitly, with $\nu=2^{b'}\mu/(AQ)$, for each subset
+of slots the probability of losing more than $\tau\nu$ below the
+inductive bound is at most
+\[
+ \left(\frac{4\exp(1)t'}{\tau^2\nu}\right)^{t'}
+       +4t'2^{-r'}(2^{l'}/\tau)^{2t'}\le 2^{1-32U_*},
+\]
+where $r'$ is the block length. The first base is at most $2^{-b'/2}$
+eventually using $b'\ge a_1$ and $\mu/(AQ)\ge16R_0U_*/\eta^2$.
+Union over the steps and $2^{N_*}$ subsets.
+After capping each slot at $\lceil p_i2^{a_1}M_*\rceil$ at least
+$(p_i-2\eta)2^{a_1}\mu/(AQ)$ matches remain except with probability
+at most $2^{-24U_*}$.
+
+\sub{Last slots}
+Use \href{\base/slots.pdf\#page=7}{M, page 7} with one class,
+replacing its $D^3$ identifier allowance by a bound $O_\eps(t^{22})$.
+Indeed $2^{a_1}M_*\le 2^{\lfloor D/12\rfloor}$ and describing
+the lists costs $2^{D/12+o(D)}=o(R2^{\lfloor D/8\rfloor})$ bits.
+The polynomial uses $2^{5D/24+o(D)}=o(a)$ header bits. They may
+overlap the coefficients of page 6. Exclude both bad header sets,
+of combined uniform mass $o(1)$. For the surviving distinct identifiers in a slot,
+the polynomial bound gives fewer than $2^{\lfloor D/8\rfloor}$
+bad words out of $2^R$ under arbitrary fixed shifts. The chance
+of $\eta N_*$ or more failures on independent uniform words is at
+most $2^{N_*-\eta N_*R/2}\le 2^{-24U_*}$. Charging each failure
+its unrounded cap and other slots $\eta M_*$ as in AA leaves $(p_i-4\eta)\mu/(AQ)$ matches or more outside probability
+$2^{-24U_*}$. The combined bad set per $r$ has size at most
+$2^{(1-\beta)M_L}$. The merger bound (2) of AA gives (7).
+
+\topic{Recovering an orbit from two exceptions}
+Fix all arrangement labels except mode, and fix a good header.
+On passing sets the product of the $F$ swap groups acts freely
+by page 5. Take a representative $J$ and write $g_eJ$ for the
+actual prefix set, $e\in E^F$. Pull its answers back to $a_J$.
+For any mode $i$ we have
+\[
+  g_e z-z\in\cU_i\quad(z\in\cM_i),\qquad g_e W_i=W_i .              \tag{8}
+\]
+This follows from $eP_i\subset U_i$ copy by copy and
+$\cU_i\subset W_i\subset\cM_i$.
+
+\sub{Transport}
+Take $v_i\in V$ with coordinates $y_T+(\omega_i,0)$ and choose
+$w_i\in W_i$ so that
+\[
+            x_i^0=v_i+w_i,\qquad c_i=a_J+(g_e x_i^0)|_J
+\]
+gives the fixed representative of the answer coset modulo $W_i|_J$.
+This is unique by (8) and injectivity. For a preliminary match $x$,
+$x'=g_e(x+x_i^0)$ belongs to $\cM_i$, has answers $c_i$ and
+has $y_T=(\omega_i,0)$. Conversely $x=x_i^0+g_e x'$.
+The shifts and (8) preserve the variant syndrome, activity, header,
+all indices and the identifier. The direction in the retention
+test is transported bijectively since it has zero linear quotient
+and changes under $g_e$ only by $\cU_i$. Relabel positions and
+interchange children to transport the continuation. Corresponding
+leaves have identical unpaired free sets. The actual word becomes
+$L_r(D_i x_i^0)+L_r(D_i x')$ by (8).
+
+\sub{Decoding}
+Given two different modes with their representative answers,
+translated trees and exceptional words $D_i x_i^0$, recover the
+common $y_T$ from either word since $\cU_i\subset W_i$.
+Lift each word arbitrarily to $\widehat x_i$ modulo $\cU_i$.
+In one copy let $y$ denote its part of $y_*$. On one selected hit
+per touched pair, a set $S$, equation (2) gives
+\[
+ c_i|_S+\widehat x_i|_S
+   \equiv a_J|_S+e(G_i y+b_i)|_{\HH}\pmod{U_i|_{\HH}} .
+\]
+Indeed $eP_i\subset U_i$. Subtract the two congruences using their
+respective unknown shifts. Equation (3) recovers the mask and
+both shifts, hence $a_J|_S$. On doubles the sum of the two answers
+is the parity of $c_i$ plus that of $\widehat x_i$. On unpaired
+positions the two known words add to the answers. This determines
+the whole prefix set, answers and candidate given its other bits.
+
+\topic{From the count to the advantage}
+Call a passing mode deficient if it misses the bound (7) for a
+given prefix, candidate and continuation. For two deficiencies
+with all other arrangement labels equal, fix those labels, the
+two modes and the $m-t_V$ other candidate bits, including the
+header. Put $s_E=F\dim E$. There are at most $2^{n-s_E}$ passing
+orbits for these choices. Within an orbit each mode costs
+$j-c_W$ bits for representative answers, at most $gL$ bits for
+a labelled continuation by
+\href{\base/power.pdf\#page=8}{AA, page 8}, and at most
+$\gamma n$ bits in the log count for its exceptional word.
+
+\sub{Ideal mass}
+By page 14 these data specify at most one candidate and assigned
+prefix set. Reaching it requires the ideal input to match all
+$j$ answers. Even allowing every continuation, the ideal mass
+of two deficiencies in any one layout is bounded after a union by
+\[
+  A^2\,2^{n-s_E+m-t_V+2(j-c_W)+2gL+2\gamma n}\,2^{-m-j}
+  \le 2^{-s_E+12\gamma n+O_\eps(D)}=o(1).
+\]
+Here $t_V\ge k-2\gamma n$, $c_W\ge d-2\gamma n$ and (1) holds.
+The union is over labels sharing the layout within each pair.
+There is no need to identify an orbit across different layouts.
+
+\sub{Summing real mass}
+For a remaining ideal prefix with accepting fraction $p_*$,
+set $p_i=0$ on failing arrangements. Pages 7 and 10 give
+$A^{-1}\sum_i p_i\ge p_*-3\eta$, averaging first on each leaf.
+For each fixed choice of labels other than mode discard at most
+one deficient mode, at cost at most $1/I\le\eta$ in the average.
+Equation (7) now gives at least $(p_*-9\eta)\mu$ active matches
+summed over the variants. Within a variant the fine labels are
+functions of the input, so distinct arrangements count disjointly.
+
+Sum over candidates and reached prefixes using $\mu2^{-n}=2^{-m-j}$.
+Bad headers and the paired deficiencies cost $o(1)$ in ideal mass.
+By (5) passing to the actual encoder costs another $o(1)$ in real
+mass. Repeating for rejection proves advantage at most $\eps$.
+
+\sub{Uniformity}
+All field degrees above logarithmic size can be taken as powers of
+two with successive quadratic extensions. Small fields can use
+irreducible polynomial search. For finitely many initial sizes where the
+parameters do not fit, use the empty output. The proof-only tests, histories and
+exceptional sets are never enumerated by the encoder. All evaluated
+maps use polynomial time. This proves AS.
+\end{document}

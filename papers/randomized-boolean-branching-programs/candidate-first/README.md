@@ -46,7 +46,25 @@
 
 [Systematic generators for adaptive reads, 15 pages (PDF)](systematic.pdf) · [LaTeX source](systematic.tex) · [Finite checks](check_systematic.py) · [Recorded output](systematic-results.txt)
 
+[Sublogarithmic loss at the midpoint, 15 pages (PDF)](sublog.pdf) · [LaTeX source](sublog.tex) · [Finite checks](check_sublog.py) · [Recorded output](sublog-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## Sublogarithmic loss at the midpoint
+
+**Theorem AS, [pp. 1–15](sublog.pdf).** For fixed error $\varepsilon$ and all sufficiently large $k\le n$, a deterministic uniform polynomial-time construction with **no advice** gives
+
+$$
+ k-m=O_\varepsilon(\sqrt{\log k}).
+$$
+
+The new case is $.49n\le n-k\le .51n$, including $n=2k$. The observer can choose each position after seeing the candidate and all preceding answers. There is no condition on the law of the final read set. The guarantee concerns the experiment averaged over candidates. Outside this interval use U.
+
+- **[Pages 3–6](sublog.pdf#page=3)** use binary masks from cyclic windows of exponents. Multiplication sends the parity space into the pure shifts. Every failed local test has a witness spread across many blocks, allowing a single header to supply a list that works for all local patterns.
+- **[Pages 7–9](sublog.pdf#page=7)** select the paired region by a vote. On each leaf a variant omitting the selected chunks has enough mass. Over the unconditional real input, summing all the extra mass from the variants costs $o(1)$.
+- **[Pages 10–15](sublog.pdf#page=10)** combine the quantitative projections of AA with two-mode recovery. The lifts can differ on a short tail. Counting prefix sets up to swaps pays for both exceptions.
+
+The construction improves B at the midpoint. The unrestricted uniform target $\log\log k+O_\varepsilon(1)$ there remains open.
 
 ## Systematic generators for adaptive reads
 
@@ -64,7 +82,7 @@ takes **$O_\varepsilon(n)$ public bits**. Most words work simultaneously by init
 
 **Lemma AO and Theorem AP, [pp. 2–3](systematic.pdf#page=2).** With no setup, $h=\lceil C D^2\rceil\le k$ gives error $o(1)$ even for parity queries on $A$ and bit queries on $B$. Successive rank corrections use neither restricted subspace nor its dimension. Two linear sketches of $B$ supply their seed.
 
-Theorem B already gives smaller uniform loss for general encoders and bit queries at the midpoint. The parity extension itself requires $2^{h+1}\ge k-h$ at error below $1/2$ when $d>0$. Choosing the parameters of AQ in uniform polynomial time at the midpoint remains open.
+For general encoders and bit queries, AS improves the uniform midpoint loss to $O_\varepsilon(\sqrt{\log k})$. The parity extension itself requires $2^{h+1}\ge k-h$ at error below $1/2$ when $d>0$. Choosing the parameters of AQ in uniform polynomial time at the midpoint remains open.
 
 ## A threshold for additive encoders
 
@@ -143,7 +161,7 @@ whenever $R$ can be coupled to a $d$-set $R_0$ with **both** $\log\binom nd-H(R_
 
 For example, one can change any polylogarithmic number of positions of a uniform set and still get double-logarithmic loss. The first-block attack on AD falls in this class. A short visible part of the candidate places many layouts. The input selects one of them internally. Bounding overlaps uniformly prevents a few changes from spoiling too many layouts, even when the changes depend on that visible part.
 
-**Limit.** For $s\ge D^6$ a one-round observer can break this same encoder with $O_\varepsilon(s)$ replacements and advantage $1-o(1)$ by testing one block per layout. The radius is sharp up to constants for this construction. The unrestricted midpoint remains open.
+**Limit.** For $s\ge D^6$ a one-round observer can break this same encoder with $O_\varepsilon(s)$ replacements and advantage $1-o(1)$ by testing one block per layout. The radius is sharp up to constants for this construction. The unrestricted uniform optimum at the midpoint remains open.
 
 ## Counting positions up to swaps
 
@@ -226,7 +244,7 @@ $$
 
 A $1-o(1)$ fraction of words of length $\lceil\sigma n\rceil$ work simultaneously by initial segments. The construction uses the candidate and the prefix answers together. A family of linear maps preserves the different translations seen at different inputs, so one can apply a counting bound to both sources of variation at once. The result concerns average candidate advantage and makes no balance claim.
 
-**The unrestricted zero-advice midpoint remains open.** Every fixed $\sigma$ in Theorem U gives linear advice at $k=\lfloor n/2\rfloor$. Theorem Y controls the dependence on the rate, allowing it to tend to zero at a quantified additional cost in output length.
+**The unrestricted zero-advice optimum at the midpoint remains open.** Every fixed $\sigma$ in Theorem U gives linear advice at $k=\lfloor n/2\rfloor$. Theorem Y controls the dependence on the rate, allowing it to tend to zero at a quantified additional cost in output length.
 
 ## Balanced permutations for unrestricted reads when $k\ge 0.773n$
 
@@ -283,7 +301,7 @@ The proof reserves randomness after an arbitrary early transcript. Pages 3–6 c
 
 **Theorem M, [a linear range of k](slots.pdf).** Fix $0<\varepsilon<1$. There are constants $c_\varepsilon,\rho_\varepsilon>0$ such that a uniform deterministic polynomial-time family attains $m=k-\log\log k-O_\varepsilon(1)$ for every sufficiently large $k\le c_\varepsilon n$ with unrestricted adaptive reads. This covers all growing $k=o(n)$ and a positive fraction of $n$. Theorem T now covers the other end for $k\ge0.773n$.
 
-For all sufficiently large $k\le n$, the same loss holds with at most $2^{\rho_\varepsilon n}$ final read sets per candidate and coin fixing. This extends the range of $T$ in Theorem I from order $n/\log\log n$ to order $n$, including its midpoint entropy corollary with an adjusted constant. The unrestricted midpoint remains open. The construction depends on $k$ and makes no balance claim.
+For all sufficiently large $k\le n$, the same loss holds with at most $2^{\rho_\varepsilon n}$ final read sets per candidate and coin fixing. This extends the range of $T$ in Theorem I from order $n/\log\log n$ to order $n$, including its midpoint entropy corollary with an adjusted constant. The unrestricted uniform optimum at the midpoint remains open. The construction depends on $k$ and makes no balance claim.
 
 - **Replicated checks, pp. 3–4.** Each fine block receives a copy of every coordinate of one code. The partition can change while its local checks remain functions of the same global tag. This reserves independent coordinates for later use.
 - **Identifiers, pp. 5–6.** Rank failures are charged separately on each leaf, as in the [affine partition argument of PR 102](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.pdf#page=2). A separate injectivity test controls repetitions across leaves. Translations preserve the linear coefficient of each irreducible quadratic. A moment bound for every subset of slots controls the total count after capping.
@@ -410,7 +428,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-two scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All twenty-three scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -437,6 +455,7 @@ python3 -B check_layouts.py | diff -u layouts-results.txt -
 python3 -B check_pairs.py | diff -u pairs-results.txt -
 python3 -B check_threshold.py | diff -u threshold-results.txt -
 python3 -B check_systematic.py | diff -u systematic-results.txt -
+python3 -B check_sublog.py | diff -u sublog-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -461,10 +480,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error pairs.tex
   pdflatex -interaction=nonstopmode -halt-on-error threshold.tex
   pdflatex -interaction=nonstopmode -halt-on-error systematic.tex
+  pdflatex -interaction=nonstopmode -halt-on-error sublog.tex
 done
 ~~~
 
-All twenty-two notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-three notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -505,6 +525,8 @@ The [pair checks](check_pairs.py) reproduce the [recorded output](pairs-results.
 The [threshold checks](check_threshold.py) reproduce the [recorded output](threshold-results.txt). They test 65,536 final choices, compute exact adaptive optima on 96 fibres, and compare 4,096 maximum continuation deficits under 57,344 changes of one shift. They also cover 8,192 truncations, 41,088 coset laws and 16,248 joint parities.
 
 The [systematic checks](check_systematic.py) reproduce the [recorded output](systematic-results.txt). They cover 131,328 rank updates, 197,376 scale states, 2,384 seed cells, 42,933 distinct cubic pairs, 10,080 leaf lower bounds, 128 adaptive prefix optima, 256 identifier forests and 65,536 list selections. The prefix rank test discards 784 cases that passed the leaf test alone. The shifted sampling checks also cover 1,024 polynomial profiles, 25,200 reciprocal tests, 16,384 nested selections and 249,600 relative continuations representing 3,993,600 labelled tests.
+
+The [sublogarithmic checks](check_sublog.py) reproduce the [recorded output](sublog-results.txt). They test 64 products and all 32,768 shortened supports in a small field, 589,824 decodings with distinct lifts on nine passing hit sets, 576 double-hit recoveries, 256 incidence profiles, 888,832 joint vote histories, 1,024 pointwise comparisons and 342 nonzero Toeplitz combinations. The toy parameters test the algebra and counting identities.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
