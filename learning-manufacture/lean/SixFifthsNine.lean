@@ -487,4 +487,102 @@ theorem group_sq_le {n k v u p C z A B A' s g V : ℕ} {X Y : Word} {z0 : G n}
   rw [hA', hB', hV]
   exact group_bound_f hzv hm hCv hu hXu hA' h1 h2 hAA h3 h4
 
+/-! ### The Jensen freeze of the digits of `x` in `[z-v, z)` -/
+
+theorem expect_space_rerand {n : ℕ} {D : Finset ℕ} (hD : D ⊆ range n) (Φ : Pair → ℝ) :
+    (𝔼 w ∈ space n, 𝔼 a ∈ D.powerset, Φ (w.1 \ D ∪ a, w.2)) = 𝔼 w ∈ space n, Φ w := by
+  have h1 : ∀ w2 : Word, (𝔼 w1 ∈ words n, 𝔼 a ∈ D.powerset, Φ (w1 \ D ∪ a, w2)) =
+      𝔼 w1 ∈ words n, Φ (w1, w2) := fun w2 => expect_rerand hD (fun x => Φ (x, w2))
+  calc (𝔼 w ∈ space n, 𝔼 a ∈ D.powerset, Φ (w.1 \ D ∪ a, w.2))
+      = 𝔼 w1 ∈ words n, 𝔼 w2 ∈ words n, 𝔼 a ∈ D.powerset, Φ (w1 \ D ∪ a, w2) :=
+        expect_product _ _ _
+    _ = 𝔼 w2 ∈ words n, 𝔼 w1 ∈ words n, 𝔼 a ∈ D.powerset, Φ (w1 \ D ∪ a, w2) :=
+        expect_comm _ _ _
+    _ = 𝔼 w2 ∈ words n, 𝔼 w1 ∈ words n, Φ (w1, w2) := expect_congr rfl fun w2 _ => h1 w2
+    _ = 𝔼 w1 ∈ words n, 𝔼 w2 ∈ words n, Φ (w1, w2) := expect_comm _ _ _
+    _ = 𝔼 w ∈ space n, Φ w := (expect_product _ _ _).symm
+
+theorem freeze_set {X X' a₁ a₀ : Word} (hX' : X' ⊆ X) (ha1 : a₁ ⊆ X \ X')
+    (ha0 : a₀ ⊆ X') (x : Word) : x \ X ∪ (a₁ ∪ a₀) = (x \ (X \ X') ∪ a₁) \ X' ∪ a₀ := by
+  ext t
+  have h1 := fun (h : t ∈ a₁) => ha1 h
+  have h2 := fun (h : t ∈ a₀) => ha0 h
+  have h3 := fun (h : t ∈ X') => hX' h
+  simp only [mem_union, mem_sdiff] at *
+  tauto
+
+/-- Freezing the digits of `x` above `X'`: the average over the patterns of
+`X` is the average over the frozen digits of the averages over the patterns
+of `X'`. -/
+theorem mfam_freeze {n : ℕ} {X X' Y : Word} (hX' : X' ⊆ X) (w : Pair) (h : ℤ) :
+    Mfam (pats X Y) (prodPat n X Y w) h =
+      𝔼 a ∈ (X \ X').powerset,
+        Mfam (pats X' Y) (prodPat n X' Y (w.1 \ (X \ X') ∪ a, w.2)) h := by
+  rw [mfam_eq, expect_congr rfl (fun a _ => mfam_eq n X' Y (w.1 \ (X \ X') ∪ a, w.2) h),
+    expect_split hX' (fun a => 𝔼 b ∈ Y.powerset,
+      ψ n ((h : ZMod (2^n)) * val n (w.1 \ X ∪ a) * val n (w.2 \ Y ∪ b)))]
+  refine expect_congr rfl fun a₁ ha₁ => expect_congr rfl fun a₀ ha₀ => ?_
+  refine expect_congr rfl fun b _ => ?_
+  rw [freeze_set hX' (mem_powerset.mp ha₁) (mem_powerset.mp ha₀) w.1]
+
+theorem groupSum_freeze {n H v : ℕ} {X X' Y : Word} (hX' : X' ⊆ X) (z0 : G n) (w : Pair) :
+    groupSum n X Y H v z0 w =
+      𝔼 a ∈ (X \ X').powerset,
+        groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2) := by
+  unfold groupSum
+  rw [expect_sum_comm]
+  refine sum_congr rfl fun h _ => ?_
+  rw [mfam_freeze hX' w h, mul_expect]
+
+/-- **The Jensen freeze.** Replacing the varying set `X` of `x` by a subset
+`X'`, the frozen digits becoming common, does not decrease the average of the
+squared modulus of a group. -/
+theorem freeze_le {n H v : ℕ} {X X' Y : Word} (hX' : X' ⊆ X) (hXn : X ⊆ range n)
+    (h01 : 0 ∉ X ∧ 1 ∉ X) (z0 : G n) :
+    (𝔼 w ∈ space n, lowFlag w.1 * ‖groupSum n X Y H v z0 w‖^2) ≤
+      𝔼 w ∈ space n, lowFlag w.1 * ‖groupSum n X' Y H v z0 w‖^2 := by
+  have hD01 : 0 ∉ X \ X' ∧ 1 ∉ X \ X' :=
+    ⟨fun h => h01.1 (mem_sdiff.mp h).1, fun h => h01.2 (mem_sdiff.mp h).1⟩
+  have hDn : X \ X' ⊆ range n := sdiff_subset.trans hXn
+  have hstep : ∀ w : Pair, lowFlag w.1 * ‖groupSum n X Y H v z0 w‖^2 ≤
+      𝔼 a ∈ (X \ X').powerset, lowFlag ((w.1 \ (X \ X') ∪ a, w.2) : Pair).1 *
+        ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2 := by
+    intro w
+    have hj : ‖groupSum n X Y H v z0 w‖^2 ≤
+        𝔼 a ∈ (X \ X').powerset, ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2 := by
+      rw [groupSum_freeze hX' z0 w]
+      exact norm_expect_sq_le (powerset_nonempty _) _
+    have hlf : ∀ a ∈ (X \ X').powerset,
+        lowFlag ((w.1 \ (X \ X') ∪ a, w.2) : Pair).1 *
+          ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2 =
+        lowFlag w.1 * ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2 := by
+      intro a ha
+      rw [lowFlag_replace w.1 (X \ X') a hD01 (mem_powerset.mp ha)]
+    have hpull : (𝔼 a ∈ (X \ X').powerset, lowFlag w.1 *
+        ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2) =
+        lowFlag w.1 * 𝔼 a ∈ (X \ X').powerset,
+          ‖groupSum n X' Y H v z0 (w.1 \ (X \ X') ∪ a, w.2)‖^2 := (mul_expect _ _ _).symm
+    rw [expect_congr rfl hlf, hpull]
+    exact mul_le_mul_of_nonneg_left hj (lowFlag_nn _)
+  refine (expect_le_expect fun w _ => hstep w).trans ?_
+  exact le_of_eq (expect_space_rerand hDn
+    (fun w => lowFlag w.1 * ‖groupSum n X' Y H v z0 w‖^2))
+
+/-- Freezing `v` digits loses at most `v` varying positions: `A' ≥ A - v`. -/
+theorem card_freeze {X : Word} {z v : ℕ} (hXz : X ⊆ range z) :
+    X.card ≤ (X.filter (fun t => t < z - v)).card + v := by
+  classical
+  have hsplit := card_filter_add_card_filter_not (s := X) (fun t => t < z - v)
+  have hsub : X.filter (fun t => ¬ t < z - v) ⊆ Ico (z - v) z := by
+    intro t ht
+    rw [mem_filter] at ht
+    rw [mem_Ico]
+    have := mem_range.mp (hXz ht.1)
+    omega
+  have hcard : (X.filter (fun t => ¬ t < z - v)).card ≤ v := by
+    refine (card_le_card hsub).trans ?_
+    rw [Nat.card_Ico]
+    omega
+  omega
+
 end SixFifths.Lattice
