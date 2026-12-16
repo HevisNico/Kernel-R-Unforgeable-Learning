@@ -9,6 +9,11 @@ label `1` is valid when `Pr[F = 0] > 1/4` and label `0` is valid when `Pr[F = 0]
 (`valid_one`, `valid_zero`), so any answer of an oracle for "`Pr[F = 0] ≥ 3/4` versus `≤ 1/4`"
 gives a valid label (`gap_answer`).
 
+Proposition `first` (`first_reduction`): every valid label of the amplified first comparison
+(plurality over an extractor of the energy estimator of `QuantLimitsWalsh`) is a valid label of
+the original labelling, for `n ≥ 10`; the suffix construction is such an extractor
+(`suffix_isExtractor`).
+
 Second direction (derandomization from a selector), with `Ĉ(a) = E_x C(x)(-1)^{a·x}` and the
 prefix energies `E_t(p) = ∑_{a extends p} Ĉ(a)²`:
 * `En_le_one`, `En_split`, `En_child_le`, `hat_sq_le_En`: energies are at most one, split over
@@ -98,6 +103,75 @@ theorem exists_valid (hr : 2 ≤ r) : ∃ k, Valid F k := by
   · exact ⟨0, valid_zero F hr (by have := Nat.one_le_two_pow (n := r); omega)⟩
 
 end valid
+
+/-! ### Proposition `first`: the reduction to amplified first comparisons -/
+
+/-- `L` is an extractor with error `ε` for sources of maximum point mass `2^{-H}`: for every test
+with values in `[0,1]`, the law of `L_J X` (`J` uniform) is within `ε` of uniform. -/
+def IsExtractor {R : ℕ} {I U : Type*} [Fintype I] [Fintype U] (L : I → (Fin R → F2) → U)
+    (H : ℕ) (ε : ℝ) : Prop :=
+  ∀ f : U → ℝ, (∀ u, 0 ≤ f u) → (∀ u, f u ≤ 1) →
+    ∀ μ : (Fin R → F2) → ℝ, (∀ w, 0 ≤ μ w) → ∑ w, μ w = 1 → (∀ w, μ w * 2 ^ H ≤ 1) →
+      |∑ w, μ w * avg (fun j => f (L j w)) - avg f| ≤ ε
+
+/-- The suffix construction of Section `ext` alone is an extractor with error
+`1/32 + 2m(2^{2^j})^m/(ζ²2^H)`, `ζ = 1/(16m)`. -/
+theorem suffix_isExtractor {R l D m j H : ℕ} (cb : (Fin R → F2) → (Fin l → F2) → F2)
+    (S : Fin m → Fin l → Fin D) (hS : ∀ r, Function.Injective (S r))
+    (hSj : ∀ i r : Fin m, i ≠ r → #(shared S i r) ≤ j) (ρ : ℝ)
+    (hcorr : ∀ x x' : Fin R → F2, x ≠ x' →
+      |∑ u, sgn (cb x u) * sgn (cb x' u)| ≤ ρ * Fintype.card (Fin l → F2))
+    (hρ : 2 * ρ ≤ (1 / (16 * m)) ^ 2) (hm : 0 < m) :
+    IsExtractor (fun y w => ext cb S w y) H
+      (1 / 32 + 2 * ((m * (2 ^ 2 ^ j) ^ m : ℕ) : ℝ) / ((1 / (16 * m)) ^ 2 * 2 ^ H)) := by
+  intro f hf0 hf1 μ h0 h1 hH
+  refine (ext_close cb S hS f hf0 hf1 ρ hcorr hρ hm μ h0 h1 H hH).trans ?_
+  have hfam : (#(fam S f) : ℝ) ≤ ((m * (2 ^ 2 ^ j) ^ m : ℕ) : ℝ) := by
+    exact_mod_cast card_fam_le S hSj f
+  have hpos : (0 : ℝ) < (1 / (16 * m)) ^ 2 * 2 ^ H := by positivity
+  have := div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hfam (by norm_num : (0:ℝ) ≤ 2))
+    hpos.le
+  linarith
+
+/-- **Proposition `first`, the reduction**: let `F : 𝔽₂^n → {0,1,2}` with `n ≥ 10`, let the
+estimator use `N ≥ 10^5γ^{-4}` samples per child (`0 < γ ≤ 1`) and return a label of largest
+average, let its coins be produced from an `R`-bit word by an extractor `L` with error
+`ε < 0.49` for point mass `2^{-H}`, `H ≤ ⌊√R⌋`, and let `plur` be a plurality of the
+estimator's answers over all maps of `L`. Then every valid label of the amplified circuit `plur`
+is a valid label of `F`. -/
+theorem first_reduction {n R H N : ℕ} (hn : 10 ≤ n) (F : (Fin n → F2) → Fin 3)
+    (lam : Fin 3 → Fin 2 → F2) (hlam : Function.Injective lam) {γ : ℝ} (hγ : 0 < γ)
+    (hγ1 : γ ≤ 1) (hN : 10 ^ 5 * γ⁻¹ ^ 4 ≤ N) {I U : Type*} [Fintype I] [Nonempty I] [Fintype U]
+    (e : U ≃ (Fin 3 → Fin N → Trip n)) (sel0 : (Fin 3 → Fin N → Trip n) → Fin 3)
+    (hsel0 : ∀ ω k, estimate F lam ω k ≤ estimate F lam ω (sel0 ω))
+    (L : I → (Fin R → F2) → U) {ε : ℝ} (hε : ε < 49 / 100) (hL : IsExtractor L H ε)
+    (hHR : H ≤ Nat.sqrt R) (plur : (Fin R → F2) → Fin 3)
+    (hplur : ∀ w k, #{j : I | sel0 (e (L j w)) = k} ≤ #{j : I | sel0 (e (L j w)) = plur w})
+    {k : Fin 3} (hk : Valid plur k) : Valid F k := by
+  classical
+  by_contra hF
+  unfold Valid at hF hk
+  push Not at hF
+  have hi := invalid_prob F hn hF
+  have hpick := estimator_picks F lam hlam hi hγ hγ1 hN sel0 hsel0
+  -- the probability of `k` under uniform coins of `U`
+  have hA : 99 / 100 ≤ avg fun u : U => if sel0 (e u) = k then (1 : ℝ) else 0 := by
+    have h1 : (avg fun u : U => if sel0 (e u) = k then (1 : ℝ) else 0) =
+        (#{ω | sel0 ω = k} : ℝ) / Fintype.card (Fin 3 → Fin N → Trip n) := by
+      unfold avg
+      rw [Fintype.card_congr e, sum_boole]
+      congr 2
+      rw [← card_map e.toEmbedding]
+      congr 1
+      ext ω
+      simp only [mem_map_equiv, mem_filter, mem_univ, true_and, Equiv.apply_symm_apply]
+    rw [h1]; exact hpick
+  have hloss := plurality_loses_few L (fun u => sel0 (e u)) k hε hA
+    (fun μ h0 h1 hH => hL (fun u => if sel0 (e u) = k then (1 : ℝ) else 0)
+      (fun u => by split_ifs <;> norm_num)
+      (fun u => by split_ifs <;> norm_num) μ h0 h1 hH) plur hplur
+  have : 2 ^ H ≤ 2 ^ Nat.sqrt R := Nat.pow_le_pow_right (by norm_num) hHR
+  exact absurd hk (not_le.mpr (lt_of_lt_of_le hloss this))
 
 /-! ### Prefix energies -/
 
