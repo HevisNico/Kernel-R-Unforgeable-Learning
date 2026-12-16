@@ -388,7 +388,8 @@ theorem Run.additive_tail {n j : ℕ} {s e : ℕ → ℝ} {q delta p : ℝ}
   have hz : 0 ≤ z := by unfold z; positivity
   have hc : 1 + z + q ≤ 16 := by unfold z; linarith
   refine h.tail (by norm_num) hz z (z*(q+z)) hz (by positivity) ?_ le_rfl _ _ _ hm ?_
-  · linarith [mul_le_mul_of_nonneg_left hc hz]
+  · change (1/16 : ℝ) * ((1+z)*z + z*q) ≤ z
+    linarith only [mul_le_mul_of_nonneg_left hc hz]
   · have hlog : 0 ≤ log (1+z) := Real.log_nonneg (by linarith)
     have htwo : log 2 ≤ 1 := by
       linarith [Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)]
