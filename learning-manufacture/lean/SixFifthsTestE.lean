@@ -17,7 +17,7 @@ the event `𝒢` is the sure event. Each frequency is bounded by (16) or by
 orthogonality (`freq_bound`), and the sums are small by (6). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
+namespace SixFifths.ETest
 open Finset Real MiddleBit
 open scoped BigOperators Classical
 
@@ -477,4 +477,4 @@ theorem testE_target : ∃ C0 : ℕ, ∀ C ≥ C0, ∃ n0 : ℕ, ∀ n ≥ n0, �
       (final_num hnG (by omega) (hN n hnN))
     convert h
 
-end SixFifths
+end SixFifths.ETest

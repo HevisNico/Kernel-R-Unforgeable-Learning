@@ -14,7 +14,7 @@ valuation `v` vanishes when `n-1-v-e` is a varying digit of `x`, `e` the
 valuation of `y` (`mv_zero`). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
+namespace SixFifths.ETest
 open Finset Real MiddleBit
 open scoped BigOperators ComplexConjugate
 
@@ -315,4 +315,4 @@ theorem mv_zero {n v ey : ℕ} {h h' : ℤ} (hodd : Odd h') (hh : h = 2^v * h')
   change _ * avgE VA _ = 0
   rw [avgE_eq_zero hodd ((Int.odd_coe_nat m).mpr hm) hve hpos, mul_zero]
 
-end SixFifths
+end SixFifths.ETest

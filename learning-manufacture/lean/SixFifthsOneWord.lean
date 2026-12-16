@@ -19,14 +19,12 @@ at most `2^{1028-2C}`. -/
 noncomputable section
 
 namespace SixFifths.OneWordTest
+open SixFifths
 
 /-- The one-word test `p ≤ min(a, n/2)` (verbatim copy of the definition of
 the cut module, with `U` the unread positions of the word used). -/
 def OneWord (n p : ℕ) (U : Finset ℕ) : Prop := p ≤ U.card ∧ 2 * p ≤ n
 
-end SixFifths.OneWordTest
-
-namespace SixFifths
 open Finset MiddleBit
 open scoped BigOperators Classical
 
@@ -231,4 +229,4 @@ theorem oneWord_target' : ∃ C0 : ℕ, ∀ C ≥ C0, ∃ n0 : ℕ, ∀ n ≥ n0
   ⟨5000, fun C hC => ⟨10 * C + 1, fun _ hn _ _ _ _ hu hv hnG hGp h1 =>
     oneWord_target hC hn hnG hGp hu hv h1⟩⟩
 
-end SixFifths
+end SixFifths.OneWordTest

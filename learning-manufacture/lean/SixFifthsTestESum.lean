@@ -11,7 +11,7 @@ the paper are then bounded: the valuations `v < w` (band exponent at most
 (`sumII2`) alternative of (6). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
+namespace SixFifths.ETest
 open Finset Real MiddleBit
 open scoped BigOperators Classical
 
@@ -317,4 +317,4 @@ theorem sumII2 {n p L w Q P e : ℕ} {VA : Finset ℕ} (hVA : VA ⊆ range n) (h
           Real.rpow_add (by norm_num)]
         ring
 
-end SixFifths
+end SixFifths.ETest

@@ -13,7 +13,7 @@ by `2^{#pins} Σ_e Σ_{h admissible} E2 h`, where `E2` is the mean square of
 `M_h` over uniform references with the varying sets `VA`, `VB`. -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
+namespace SixFifths.ETest
 open Finset Real MiddleBit
 open scoped BigOperators ComplexConjugate Classical
 
@@ -216,4 +216,4 @@ theorem pin_reduce {X Y PX PY DX DY : Finset ℕ} (hX : X ⊆ range n) (hY : Y �
     rw [sdiff_pins hPX hDX (mem_powerset.mp ha), sdiff_pins hPY hDY (mem_powerset.mp hb)]
   rw [expect_congr rfl hin, expect_const ⟨(∅, ∅), by simp⟩]
 
-end SixFifths
+end SixFifths.ETest

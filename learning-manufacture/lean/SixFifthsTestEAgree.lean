@@ -12,7 +12,7 @@ modulo `2^{L-v}`: if `A₁` collects the varying `x` digits below `L-v`, then
 `E2 = 2^{-|A₁|} E2'` with the digits of `A₁` made common (`E2_agree`). -/
 @[expose] public section
 noncomputable section
-namespace SixFifths
+namespace SixFifths.ETest
 open Finset Real MiddleBit
 open scoped BigOperators ComplexConjugate Classical
 
@@ -405,4 +405,4 @@ theorem E2_le_diag {p L w s : ℕ} {h : ℤ} (hh : h ≠ 0) {VA VB : Finset ℕ}
   congr 2
   ring
 
-end SixFifths
+end SixFifths.ETest
