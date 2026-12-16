@@ -1,15 +1,15 @@
 module
 
-public import AndreevControlSearch
+public import AndreevControlBound
 public import AndreevRate
 public import AndreevVerifier
 
 /-! # The two finite reductions with their explicit outstanding inputs
 
-The common field search uses the rotation decomposition and estimates
-on the nonzero frequencies for auxiliary columns and control points.
-The variable cosets are obtained by a second moment. The two rank
-conditions, multiplicities and evaluation identities are derived.
+The common field search uses the rotation decomposition and a mixed
+character estimate for auxiliary columns. The variable cosets are
+obtained by a second moment. The quadratic bound supplies both the
+control estimates and the forcing argument for the enlarged lists.
 
 The conclusions include bounds on output size, exact witness counts and
 Boolean verification. They do not assert polynomial-time construction.
@@ -20,15 +20,17 @@ namespace Andreev
 
 variable {a b c L n v : ℕ}
 
-/-- Analytic and rotation inputs to the two searches. Their statements
-are independent of any circuit, triples, assignments or witnesses. -/
-def SearchBounds : Prop :=
+/-- Separation and interpolation in the binary rotation algebra. -/
+def Decomposition : Prop :=
+  ∀ (v D h : ℕ) [NeZero D], D = 3 ^ h → 3 ≤ D →
+    ∃ (E : Fin h → Type) (_ : ∀ i, Field (E i)) (_ : ∀ i, Algebra Rank.Bit (E i))
+      (P : Rotation.Components E v D), Rotation.Onto P
+
+/-- Only the search for auxiliary columns uses mixed character sums. -/
+def MixedBound : Prop :=
   ∀ (v D h p : ℕ) [NeZero D] [Fact p.Prime],
     D = 3 ^ h → 3 ≤ D → 4 * D ∣ p - 1 → modulus (v+1) D < p →
-    ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
-      ∃ (E : Fin h → Type) (_ : ∀ i, Field (E i)) (_ : ∀ i, Algebra Rank.Bit (E i))
-        (P : Rotation.Components E v D), ∀ r : Roots v D t, r.Estimate c ∧
-          ∀ b : r.Parameters c, b.Estimate P ζ
+    ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3) (r : Roots v D t), r.Estimate c
 
 /-- Obtaining the field sites required by the finite construction. -/
 def OrbitSearch : Prop :=
@@ -37,20 +39,23 @@ def OrbitSearch : Prop :=
     ∀ (ζ : ZMod p), IsPrimitiveRoot ζ D → ∀ (c : Coord (ZMod p) 2) (t : Coord (ZMod p) 3),
       ∃ s : Sites v (ZMod p), s.Valid ζ c t D
 
-theorem SearchBounds.search (est : SearchBounds) : OrbitSearch := by
-  intro v D p _ _ power lo div size ζ hz c t
+theorem search (rot : Decomposition) (mixed : MixedBound)
+    (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p)) : OrbitSearch := by
+  intro v D p _ hp power lo div size ζ hz c t
   obtain ⟨h, hd⟩ := power
   have three : 3 ∣ D := by
     have ne : h ≠ 0 := by intro e; simp [hd, e] at lo
     exact hd ▸ dvd_pow_self 3 ne
-  obtain ⟨E, field, alg, P, bounds⟩ := est v D h p hd lo div size ζ hz c t
+  obtain ⟨E, field, alg, P, onto⟩ := rot v D h hd lo
   have large : modulus (v+1) D < Fintype.card (ZMod p) := by rw [ZMod.card]; exact size
   have dvd : D ∣ Fintype.card (ZMod p) - 1 := by
     rw [ZMod.card]
     exact dvd_trans (dvd_mul_left _ 4) div
   obtain ⟨r⟩ := Roots.exists_roots t three dvd large
-  obtain ⟨b⟩ := r.auxiliary c lo large (bounds r).1
-  exact b.controls P hz hd lo large ((bounds r).2 b)
+  obtain ⟨b⟩ := r.auxiliary c lo large (mixed v D h p hd lo div size c t r)
+  have twelve : 12 ∣ p - 1 := dvd_trans (Nat.mul_dvd_mul (dvd_refl 4) three) div
+  have hm : p % 12 = 1 := ((Nat.modEq_iff_dvd' hp.out.one_lt.le).mpr twelve).symm
+  exact b.controls P hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
 
 /-- Intermediate interface for the field construction. -/
 def LocalConstruction : Prop :=
@@ -92,7 +97,7 @@ theorem LocalConstruction.realizations (build : LocalConstruction)
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (primes : PrimeBound c L)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
-    (est : SearchBounds) (circuit : Circuit n v) :
+    (rot : Decomposition) (mixed : MixedBound) (circuit : Circuit n v) :
     ∃ (p t : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p % 12 = 1 ∧ Uniform p (marked Y) ∧ 1 ≤ t ∧ t ≤ p ∧
         t ≤ 127 * (v + 1) ^ 2 ∧ p ≤ c * ((3888 * (v + 1) ^ 3) ^ 2) ^ L ∧
@@ -100,8 +105,8 @@ theorem equal_lists (primes : PrimeBound c L)
         Nat.card (Witness t (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words t p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness t (marked Y)) := by
-  have reduce : TripleReduction :=
-    triple_reduction_of_realization bound (LocalConstruction.realizations (OrbitSearch.construct est.search))
+  have data : LocalConstruction := OrbitSearch.construct (search rot mixed bound)
+  have reduce : TripleReduction := triple_reduction_of_realization bound (LocalConstruction.realizations data)
   obtain ⟨p, t, hp, A, hm, hy, lo, hi, dimBound, fieldBound, iffSat, count, bij⟩ :=
     equal_lists_of_triples primes reduce circuit
   have : Fact p.Prime := ⟨hp⟩
@@ -113,7 +118,7 @@ theorem equal_lists (primes : PrimeBound c L)
 /-- Boolean-matrix version of the finite part of Theorem 2. -/
 theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
     (bound : ∀ (p : ℕ) [Fact p.Prime], p % 12 = 1 → QuadraticBound (ZMod p))
-    (est : SearchBounds) (circuit : Circuit n v) :
+    (rot : Decomposition) (mixed : MixedBound) (circuit : Circuit n v) :
     ∃ (p : ℕ) (hp : p.Prime), letI : Fact p.Prime := ⟨hp⟩
       ∃ Y : Matrix p, p ≤ c * ((3888 * (v + b + 1) ^ 3) ^ 2) ^ L ∧
         1 ≤ a * p / b ∧ a * p / b ≤ p ∧
@@ -121,8 +126,9 @@ theorem rational_rate (ha : 0 < a) (hab : a < b) (primes : PrimeBound c L)
         Nat.card (Witness (a * p / b) (marked Y)) = Nat.card {x // circuit.Accept x} ∧
         Nat.card {w : Words (a * p / b) p // verify Y w = true} = Nat.card {x // circuit.Accept x} ∧
         Nonempty ({x // circuit.Accept x} ≃ Witness (a * p / b) (marked Y)) := by
+  have data : LocalConstruction := OrbitSearch.construct (search rot mixed bound)
   obtain ⟨p, hp, A, size, lo, hi, iffSat, count, bij⟩ :=
-    fixed_rate ha hab primes bound (LocalConstruction.realizations (OrbitSearch.construct est.search)) circuit
+    fixed_rate ha hab primes bound (LocalConstruction.realizations data) circuit
   have : Fact p.Prime := ⟨hp⟩
   refine ⟨p, hp, matrixOf A, size, lo, hi, ?_⟩
   rw [marked_matrixOf]
