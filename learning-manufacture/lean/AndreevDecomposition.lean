@@ -96,4 +96,19 @@ theorem onto (v : ℕ) (hd : D = 3 ^ h) : Onto (decomposition v hd) := by
   change component i.val (block A k) = y i k
   rw [eq, hw]
 
+theorem stable (v : ℕ) (hd : D = 3 ^ h) : Stable (decomposition v hd) := by
+  intro i A j
+  refine ⟨root i.val ^ j.val - 1, ?_⟩
+  change projection v D i (shift j A - A) = _ • projection v D i A
+  rw [map_sub, sub_smul, one_smul]
+  funext k
+  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, shifted hd]
+
+theorem finite_component (i : Fin h) : FiniteDimensional Bit (Fields h i) :=
+  Module.Finite.of_basis (AdjoinRoot.powerBasis (irreducible i.val).ne_zero).basis
+
+theorem component_degree (i : Fin h) : Module.finrank Bit (Fields h i) = 2 * 3 ^ i.val := by
+  exact (AdjoinRoot.powerBasis (irreducible i.val).ne_zero).finrank.trans
+    ((AdjoinRoot.powerBasis_dim _).trans (degree _))
+
 end Andreev.Cyclotomic

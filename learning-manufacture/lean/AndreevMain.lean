@@ -80,7 +80,10 @@ theorem search
   have h₃ : (3 : ZMod p) ≠ 0 := by simpa using hn 3 (by decide) (by decide)
   obtain ⟨b⟩ := r.auxiliary c Tableau.covers
     (r.fresh_quadratic c (bound p hm) h₂ h₃ (dvd_trans three dvd) large lo)
-  exact b.controls P Tableau.covers hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
+  have : ∀ i, FiniteDimensional Rank.Bit (Cyclotomic.Fields h i) :=
+    Cyclotomic.finite_component
+  exact b.controls P (Cyclotomic.stable v hd) Cyclotomic.component_degree Tableau.covers
+    hz hd lo large (b.control_bound hz hd three P onto (bound p hm))
 
 /-- Intermediate interface for the field construction. -/
 def LocalConstruction : Prop :=

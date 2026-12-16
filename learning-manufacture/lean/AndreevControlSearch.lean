@@ -1,6 +1,6 @@
 module
 
-public import AndreevRotation
+public import AndreevControlTest
 public import AndreevAuxiliary
 
 /-! # From control search to the sites of the reduction
@@ -135,17 +135,21 @@ theorem rootRows_span :
     rintro ⟨i, rfl⟩
     exact ⟨(finSuccEquiv v).symm i, by simp⟩⟩
 
-theorem controls [DecidableEq K] [∀ i, DecidableEq (E i)] {xs : List K} (cover : ∀ x, x ∈ xs)
+theorem controls [DecidableEq K] [∀ i, FiniteDimensional Bit (E i)]
+    (stable : Stable P) (deg : ∀ i, finrank Bit (E i) = 2 * 3 ^ i.val)
+    {xs : List K} (cover : ∀ x, x ∈ xs)
     (hz : IsPrimitiveRoot ζ D) (hd : D = 3 ^ h) (lo : 3 ≤ D)
     (size : modulus (v+1) D < Fintype.card K) (est : b.Estimate P ζ) :
     ∃ s : Sites v K, s.Valid ζ c t D := by
-  let test := Rank.test (b.samples P ζ) (allowed r ζ) b.rootRows xs
+  let A : K → Block v D := raw ζ c r.a
+  let test := ControlTest.check A b.row b.parity (allowed r ζ) b.rootRows xs
   have res := Rank.counted (b.samples P ζ) (U := allowed r ζ)
     (W := 136 * (3 * (v+1) * D) * ((Fintype.card K).sqrt + 1))
     (Nat.succ_pos v) (hd ▸ lo) (hd ▸ size) b.root_rank (by rw [← hd]; exact excluded ζ r)
     (by rw [← hd]) est (v+1) le_rfl cover
-    test (fun j s => (Rank.test_spec _ _ _ cover b.rootRows_span j s).1)
-    (Rank.test_cost _ _ _ cover b.rootRows_span (v+1))
+    test (ControlTest.check_spec A _ b.rootRows P stable hd deg (b.samples P ζ)
+      (fun _ => rfl) cover b.rootRows_span)
+    (ControlTest.check_cost _ _ _ _ _ cover (v+1))
   obtain ⟨S, p⟩ : ∃ S, Progress (b.samples P ζ) (allowed r ζ) S (v+1) := ⟨_, res.1⟩
   let x := Ordered.enumerate (finSuccEquiv v).symm cover S p.size
   have range : Set.range x = (S : Set K) :=
