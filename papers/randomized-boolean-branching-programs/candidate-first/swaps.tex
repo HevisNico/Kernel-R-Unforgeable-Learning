@@ -1,0 +1,515 @@
+\input{../layout}
+\hypersetup{pdftitle={Counting read sets up to swaps},
+ pdfsubject={A uniform construction for diffuse final read sets and a rank criterion}}
+\renewcommand{\running}{Counting read sets up to swaps}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\base}{\Repo/blob/f4c42a16429ebe471177d683ec428a11bdb30ab7/papers/randomized-boolean-branching-programs/candidate-first}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.105}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Theorem AD and scope}{results}
+\mast{Pseudorandomness and complexity}{Counting read sets up to swaps}
+\noindent\textbf{Abstract.} At the midpoint an adaptive schedule can
+encode almost the whole experiment in the positions it reads. We group
+read sets by swapping pairs of coordinates. Two different linear maps
+let us recover the swaps from a deficient count. For final sets close
+to uniform this gives double-logarithmic loss without advice. We also
+exhibit a fixed-set attack on this construction and formulate a
+sufficient rank condition for extending the argument.
+\ruleend
+
+\sub{Theorem AD}
+Let $X$ be uniform on $\bits^n$, $d=n-k$. An observer sees either
+$f(X)$ or an independent uniform $m$-bit word, then reads $d$ distinct
+positions of $X$. It knows $f$ and may use arbitrary computation and
+feedback. Advantage is the absolute acceptance gap. In the ideal
+experiment with independent candidate, write $R$ for the final
+unordered set and $U_d$ for the uniform law on $d$-sets. Include
+the observer's coins in the probability. Logs are binary.
+
+\boxnote{Fix $0<\eps<1$ and an integer $b\ge1$. For all sufficiently
+large $n$ and $.49n\le d\le .51n$ there is a uniform deterministic
+polynomial-time construction, without advice, of loss
+$k-m=O_{\eps,b}(\log\log n)$ and an explicit family $\mathcal E$ of
+$d$-sets such that
+\[
+  U_d(\mathcal E)\le n^{-b},\qquad
+  \operatorname{adv}(f;\text{observer})\le\eps/2+\Pr_{\rm id}[R\in\mathcal E].
+\]
+In particular advantage is at most $\eps$ for any sequence of
+observers with $\|\mathcal L_{\rm id}(R)-U_d\|_{\rm TV}=o(1)$.
+A pointwise density ratio at most $n^{b-1}$ also suffices.}
+
+The hypothesis concerns the marginal law. The positions can depend
+on the entire candidate and every preceding reply. Page 9 shows
+that the replay in \href{\base/lists.pdf}{Theorem AC} can have this
+very law up to $o(1)$ in total variation. The short-round argument of
+\href{\base/power.pdf\#page=9}{Theorem AB} bounds how many position
+sets can complete a partial history. We allow all such sets.
+
+\sub{Limits}
+At $n=2d$ a different observer, using fixed positions, gets advantage
+$1-o(1)$ here. This prevents combining two guarantees merely by
+classifying schedules. Page 10 gives a conditional route to the
+unrestricted target $\log\log k+O_\eps(1)$.
+
+\linespread{1.16}\selectfont
+\topic{A pair of linear maps can identify a swap}
+A block consists of $w$ pairs of physical bits $(u_a,u_a+p_a)$.
+Swapping every pair in the block sends $(p,u)$ to $(p,u+p)$.
+Write $D_J$ for the pairs with both bits in a read set $J$ and
+$H_J$ for those with at least one. Both sets are unchanged by a swap.
+Subscripts on these sets refer to positions, never to values.
+
+\sub{Modes}
+Take a large constant power of two $I$ and $c=\lfloor 3w/10\rfloor$.
+For each mode $i\in[I]$ fix a binary matrix $A_i$ and a vector $b_i$
+and use
+\[
+ P_i=\{(a,A_i a):a\in\bits^c\}\subseteq\bits^w,\qquad
+ Gz=(0,z),\qquad b_i\in\operatorname{im}G .
+\]
+The block output $y_*$ specifies $p\in Gy_*+b_i+P_i$.
+A pure shift of both members of each pair by the same vector in
+$P_i$ changes nothing in the preliminary output. The last part of
+the encoder will also ignore such shifts.
+
+\sub{Two tests}
+For $H=H_J$, require for every two different modes $i,l$ that
+\[
+       (a,a',e)\ \longmapsto\ (a+a'+e(b_i+b_l))|_H,\quad
+          a\in P_i,\ a'\in P_l,\ e\in\bits                         \tag{1}
+\]
+be injective. For $D'=D_J$ require $P_i|_{D'}=\bits^{D'}$.
+Indeed arbitrary answers on $D'$ prescribe $p$ there, and on
+single hits we can adjust $u$ freely. This is why the second test
+gives surjectivity of the answers at a prescribed block output.
+
+\boxnote{Suppose an unknown bit $e$ and a word $a_H$ are observed
+through two cosets
+\[
+           a_H+e(Gy_*+b_i)|_H+P_i|_H
+\]
+for the same $y_*$ and modes $i,l$. If two explanations give the
+same cosets, subtract first within each mode and then between modes.
+The common term $Gy_*$ cancels. Equation (1) forces the two bits
+to coincide and then forces equality of the two words.}
+
+We will obtain these two cosets from the same bad experiment.
+Using one mode would allow a changed orientation to be absorbed in
+the answers. The encoder never receives the read set or the cosets.
+
+\sub{Relation to two earlier arguments}
+In the \href{\Repo/blob/a16b05141bb407b766c865dd64452f131a12f116/papers/randomized-boolean-branching-programs/trees.tex}{two-tree argument},
+translations on unread positions preserve a leaf cylinder. Here the
+permutation takes one cylinder to another, and a second mode identifies
+which permutation was used. As in the
+\href{\Repo/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.tex}{work on affine partitions},
+we estimate the probability of losing rank for a fixed leaf before
+summing. Neither step assumes that the same indices work on all leaves.
+
+\topic{Choosing the blocks and the exceptional sets}
+Write $D=\lceil\log(4n)\rceil$. Take $w$ the least power of two at
+least $C D$, where $C$ is a sufficiently large constant depending
+on $b$. Take $B$ the least power of two at least $D^6$. Use
+$\lfloor n/B\rfloor$ bundles of $B$ bits and leave the extras
+unpaired. Pair the first $\lfloor n/(8B)\rfloor$ bundles in blocks
+of $w$ pairs. Thus the number $t$ of blocks is at least $n/(17w)$
+eventually. Put $\gamma=1/(4096w)$ and
+\[
+ g=\lceil\log(2(k+2))\rceil,\quad h=\lceil\log(\gamma n/g)\rceil,\quad
+ L=2^h,\quad j=d-h .
+\]
+In particular $1\le h\le D$ and $\gamma n\le gL<2\gamma n$.
+
+\sub{Tests on a prefix}
+Call a $j$-set $J$ good if every bundle has at least
+$(d/n-D^{-2})B$ hits and, in every block, (1) holds, there is a
+single hit, and $P_i$ projects onto every enlargement of $D_J$
+by at most $h$ pairs for every $i$. Use the same matrices in every
+block. An orbit of good sets under the $t$ independent block swaps
+has exactly $2^t$ members. There are at most $2^{n-t}$ such orbits.
+
+Let $\mathcal E$ consist of sets $R$ failing one of the following
+stronger tests. Every $R$ outside it has only good $j$-subsets.
+Require $(d/n-1/(2D^2))B$ hits per bundle. In each block require
+$|D_R|\le .275w$, $|H_R|\ge .72w$, projection onto all enlargements
+of $D_R$ by up to $D$ positions, and (1) after any deletion of
+at most $D$ positions from $H_R$. These tests suffice since $h\le D$.
+
+\sub{Typical sizes}
+First mark the positions independently with probability $d/n$.
+Double hits have mean fraction at most $.51^2$, and the fraction
+hit at least once has mean at least $1-.51^2$. The bounded-variable
+tail inequality gives size failures of probability $2^{-\Omega(w)}$
+per block and $\exp(-\Omega(B/D^4))$ per bundle. Conditioning on
+exactly $d$ positions multiplies each bound by at most $n+1$ since
+$d$ is a mode of the binomial law. We next choose the matrices to
+keep the remaining failure probabilities exponentially small in $w$.
+
+\topic{Uniform choices and hidden indices}
+Start the $A_i$ and the tails of the $b_i$ with independent fair bits.
+For a fixed enlargement $D'$ of size at most $.28w$ the probability
+of a failed projection is at most $2^{|D'|-c}$. A nontrivial dependence
+using only systematic rows is impossible, and any combination using
+a random row is uniform in $\bits^c$.
+
+For a fixed reduced $H$ of size at least $.71w$ containing $s$
+systematic positions, at most $2^{2c+1-s}$ triples of coefficients
+satisfy the systematic equations of (1). For each nonzero such triple
+the tail is uniform, giving failure probability at most
+$2^{2c+1-|H|}$. In particular the independent random offsets matter
+even for the triple with both codewords zero.
+
+\sub{Removing the randomness}
+Each set has at most $\sum_{a=0}^D\binom wa\le2^{.005w}$ changes for
+large enough $C$. Average the number of nonzero witnesses of failure
+over the independent marking law on one block, counting only patterns
+with the two required sizes. Its expectation is $2^{-\Omega(w)}$.
+Fix the matrix and offset bits one at a time without increasing the
+conditional expectation. For each pattern, change and witness the
+remaining constraints are binary linear equations in the unfixed
+bits. Gaussian elimination gives the exact conditional probability.
+The $2^{O(w)}$ terms and rational arithmetic are polynomial in $n$.
+Condition and union as on page 3 to get $U_d(\mathcal E)\le n^{-b}$,
+increasing $C$ as needed.
+
+\sub{Syndrome and header}
+Fix dyadic $\eta<\eps/128$ and take $I\ge1/\eta$.
+Use the unpaired positions alone for the common syndrome $H_0x$
+and header $Tx$ of \href{\base/power.pdf\#page=3}{AA, page 3},
+with $h_0=O_\eps(D^2)$ syndrome rows and $a=\lfloor\sqrt n\rfloor$
+header rows. Every $k$-face has more than $n/3$ free unpaired bits.
+Use a fixed subset of $\lfloor n/3\rfloor$ of them in the analysis
+of the constant list of header spaces. The direct sum argument
+of AA with at least $D^4$ groups gives header rank $a$ on the face
+direction with syndrome fixed, except for at most $2\eta$ of the
+header labels on each leaf.
+
+The syndrome supplies all the indices and rank seeds within $n^{-4}$
+of joint uniformity on every leaf. This uses the same Vandermonde
+count as AA on the free unpaired bits. Compute $T$ from its label
+and emit $Tx$ before using the header to sample any matrix.
+
+\topic{A large space of answer translations}
+Fix a mode $i$. Use $P_i$ on every paired block and write $M_i$ for
+the subspace $p\in P_i$ on each block with no other constraints.
+Let $U_i$ be the pure shifts $p=0$, $u\in P_i$ in each block, zero
+elsewhere. Let $\Lambda_i$ extract the block quotients, so that
+$p\in G(\Lambda_i x)_{\rm block}+P_i$ blockwise. Its length is
+$q=t(w-c)$. We require
+\[
+  U_i\subseteq W_i\subseteq M_i\cap\ker H_0\cap\ker T,\qquad
+  \dim W_i=c_W=\lfloor d-\gamma n\rfloor-h_0-a .
+\]
+On each good $J$, $W_i|_J$ should be injectively parametrized
+for most matrix indices at each good header.
+
+\sub{A sampled extension of the pure shifts}
+Use $b_*=\lfloor(d/n-\gamma/2)B\rfloor$ dimensions per bundle.
+There are two types, paired and unpaired. In each, include the
+local $U_i$ of dimension $u_*$ and add $b_*-u_*$ independent
+uniform draws from a complement of $U_i$ in the local $M_i$.
+Here $u_*=0$ on unpaired bundles. For a passing local pattern with
+$r$ hits, $M_i$ projects onto the answers and $U_i$ projects
+injectively by page 2. Modulo the latter image the new vectors
+are uniform in dimension $r-u_*$. The probability of rank failure
+is at most $2^{b_*-r}$ by a union over combinations.
+We have $r-b_*\ge\gamma B/4$ eventually.
+
+Use the sampler of \href{\base/main.pdf\#page=4}{the rank note, (5)}
+on the first $B^3$ header bits with error $D^{-24}$ and seed length
+$O(\log D)$, sharing the sampled matrices across bundles of each
+type. The two matrices need at most $2B^2$ bits. There are at most
+$2I2^B$ local tests. Outside an $o(1)$ fraction of uniform headers
+all probabilities increase by at most $D^{-24}$. Replace a globally
+dependent local extension by a fixed independent one. This cannot
+destroy a passing test.
+
+\sub{Correct only the added directions}
+For each type with $E$ bundles, impose $\lceil ED^{-8}\rceil$
+Vandermonde checks over $\F_{2^D}$ on each of the $b_*-u_*$
+added binary component words. Keep all pure shifts. By Markov,
+except on at most $\eta$ of indices, both types have at most their
+check counts in failing bundles. On the other bundles projection
+forces all coefficients of a kernel word to vanish. The checks
+then eliminate the remaining added coefficients, and injectivity
+on $U_i$ finishes the proof.
+
+\topic{Make all but the last bits linear}
+The dimension before imposing $H_0,T$ is at least $d-\gamma n$.
+Indeed the extras, rounding and checks lose
+$O(BD+n/B+nD^{-7})=o(\gamma n)$ beyond the $\gamma n/2$
+margin. Intersect with both kernels and take $W_i$ of the specified
+dimension containing $U_i$, possible because both maps are off the
+paired positions. An arrangement consists of the mode, header label
+and matrix index. The number $A$ of arrangements is a power of two
+with $\log A=O_{\eps,b}(\log D)$.
+
+\sub{The preliminary output}
+Use the natural lift $V_0$ of the $q$ quotients, with $p=Gz$,
+$u=0$ and all unpaired bits zero. Take a space $V_1$ disjoint
+from $W_i$ in $M_i\cap\ker H_0\cap\ker T$ so that
+\[
+ V=V_0\oplus V_1,\qquad t_V=\dim V=\lfloor k-\gamma n\rfloor-h_0-a.
+\]
+There is room by the codimension bound $q+h_0+a$.
+Output the header and the $q$ bits $y_*=\Lambda_i x+\omega_i$,
+where $G\omega_i$ repeats $b_i$ blockwise.
+
+Put $b_0=C_2D$ for a sufficiently large integer $C_2$,
+$m_0=k-h_0-b_0$ and $l=m_0-a-q$. Use the three-step rank test of
+\href{\base/power.pdf\#page=5}{AA, page 5} on $M_i/W_i$,
+extending its rows by zero on $V_0$. To verify the hypotheses, fix
+a $k$-face below a good $J$ and a passing arrangement. Its free
+direction $E_F$ projects onto $\Lambda_i$ using the paired positions:
+any new double hits add at most $h$ positions per block. The header
+rank uses the unpaired positions only. On header success the images
+of $E_F\cap M_i\cap\ker H_0\cap\ker T$ and $V_1$ therefore have
+dimensions at least $l+b_0$ and exactly $t_V-q$, respectively.
+Indeed $W_i$ projects injectively on $J$. Their required margin
+$l-(t_V-q)\ge\gamma n-b_0$ holds.
+
+\sub{Normalize}
+The $l$ rows are onto on the first image and injective on the
+second except with probability $o(1)$ over the fresh seeds.
+Normalize on $V_1$ by row operations as in AA. Let $y_T$ denote
+$y_*$ and these $t_V-q$ normalized coordinates together.
+A shift in $V$ adds exactly its coordinates to $y_T$, leaving the
+other preliminary bits unchanged. A shift in $W_i$ changes nothing.
+On normalization failure still emit the header and $y_*$, fill
+the other bits with zero and discard those seeds in the proof.
+All bases and complements use fixed tie breaking.
+
+\topic{Reusing the last projections}
+Apply \href{\base/power.pdf\#page=6}{AA, pages 6--8} with
+$u=\log(1/\gamma)$ and with the following change to the input of
+the linear maps $L_r$. Use a fixed linear quotient $D_i x$ by
+$U_i$, padded to $2n$ bits. There is no advice. Keep the identifier
+$(H_0x,Q'Zx)$ where $Z$ is the quotient by $V+W_i$ and $Q'$ the
+fresh condenser of AA at dimension $k+h-m_0$.
+
+At prescribed header and seed let $A_0$ denote the linear part of
+the preliminary map, including $T$ and $\Lambda_i$. With $E_J$
+the space vanishing on $J$, retain only normalization successes with
+$Q'$ injective on $Z(E_J\cap\ker H_0\cap\ker A_0)$ and this space of
+dimension at most $k+h-m_0$. Rank on one contributing leaf suffices
+for this dimension bound by codimension $h$. This retention rule
+is only used for the lower bound.
+
+\sub{The counting statement we use}
+Fix a good $J$, a passing arrangement with a good prescribed header,
+answers and a labelled continuation. Fix the preliminary target with
+$y_T=(\omega_i,0)$ and fix the remaining target bits. Let $p_i$ be the fraction
+of leaves that accept and pass the header rank condition for this
+arrangement, counting out of $L$. It can depend on the whole
+arrangement. Set
+\[
+    \ell=\lceil\log(C_0AQg/\gamma)\rceil,\quad
+    m=k-\ell,\quad \mu=L2^\ell ,
+\]
+where $Q$ is the number of merger indices, $C_0$ a sufficiently
+large constant. For all but fewer than $2^{\gamma n}$ words $s$
+in $\bits^{2n}$, using $L_r(s)+L_r(D_i x')$ at the retained points
+$x'$ gives at least $(p_i-5\eta)\mu/A$ matches for this arrangement.
+
+Here are the checks for that invocation.
+\begin{itemize}
+\item $\log D\le u=O_b(\log D)$ and $\log A=O_{\eps,b}(u)$.
+The quantitative maps on \href{\base/shrinking.pdf\#page=7}{Y,
+pages 7--8} have $\log Q=O_\eps(u)$ and word length at least
+$n/2^{O_\eps(u)}$. Thus $\ell=O_{\eps,b}(\log D)$. The slot mean
+of AA is at most $D^{O_{\eps,b}(1)}$. Its polynomial fits in the
+header since $2^{5D/24}O_\eps(D^3)=o(a)$.
+\item The initial number of missing bits is $\Theta_\eps(D^2)$
+and the identifiers have length $O_\eps(D^2)$. Equal identifiers
+at retained matches force a difference in $V+W_i$, then in $W_i$
+by normalization, then zero by the answers. The affine offset in
+the preliminary target cancels in differences.
+\item As on page 7 of AA the joint seed error is $o(1/(AQ))$.
+Count on each accepting leaf using rank on its free direction
+with syndrome fixed. Thus the same lower count holds for every
+subset of slots. The quadratic steps and final slots allow
+\emph{arbitrary fixed shifts} at distinct identifiers. They use
+no injectivity of $D_i$.
+\end{itemize}
+
+\topic{Removing the swaps before the count}
+Fix a representative prefix set $J$ in an orbit. Let $g_e$ swap
+the blocks indicated by $e\in\bits^t$. Transport the actual
+answers on $g_e J$ back to $J$ and call them $a_J$. For $z\in M_i$,
+\[
+                 g_e z-z\in U_i,\qquad g_e W_i=W_i .                \tag{2}
+\]
+Indeed a swap adds $p\in P_i$ to $u$ on its block. In particular
+passing is invariant on the orbit.
+
+\sub{A translation with the offset included}
+Take $v$ in $V$ with coordinates $y_T+(\omega_i,0)$.
+Reduce $a_J+(g_e v)|_J$ modulo $W_i|_J$ to a fixed complement.
+By (2) and injectivity there is a unique $w'\in W_i$ such that
+\[
+       x_i^0=v+w',\qquad c_i=a_J+(g_e x_i^0)|_J
+\]
+gives that representative. For an actual preliminary match $x$,
+the vector $x+x_i^0$ is in $M_i$. Set
+$x'=g_e(x+x_i^0)$. Its answers are $c_i$. Its quotient output is
+$\omega_i$, and its other normalized coordinates are zero. This is exactly the fixed target on page 7.
+
+Conversely, at these representative matches $x'\in M_i$ and
+$x=x_i^0+g_e x'$. The syndrome, header, normalized matrices and
+identifier are preserved. In particular the direction used for
+the identifier test is carried bijectively to the other direction:
+its vectors have zero linear quotient and (2) changes them only by
+$U_i$. Relabel queried positions and interchange children to
+transport the continuation. On corresponding leaves the free
+unpaired sets are identical. The rank calculation on page 6 only
+requires a good prefix and header success on those unpaired sets.
+The word used by the actual projection is exactly
+\[
+               L_r(D_i x_i^0)+L_r(D_i x').
+\]
+
+\sub{Recovery from two failures}
+Fix the other candidate bits, and for each of two arrangements
+of distinct modes fix the representative answers, translated
+tree and exceptional word $D_i x_i^0$. The word gives the $V$
+coordinates since $U_i\subseteq W_i$, hence all of $y_T$.
+The block parities of $x_i^0$ lie in $Gy_*+b_i+P_i$. Lift the known
+word to any $\widehat x_i$ modulo $U_i$. On one selected hit from
+each pair of $H$ in block $b$, denoted by $S$, we have
+\[
+  c_i|_S+\widehat x_i|_S
+   \equiv a_J|_S+e_b(Gy_*+b_i)|_H \pmod{P_i|_H}.
+\]
+Page 2 recovers $e_b$ and those answers. On a double hit the
+difference of the answers is the corresponding parity in $c_i$
+plus that in $\widehat x_i$. This recovers the whole candidate,
+prefix set and assignment.
+
+\topic{Paying for a pair of exceptions}
+For a fixed prefix, candidate and continuation with good header,
+declare a passing arrangement deficient when it misses the
+lower count on page 7. Failure in two different modes is covered
+by the following ideal mass bound, uniformly over observers:
+\[
+  2^{n-t}A^2\,
+  2^{m-t_V+2(j-c_W)+2gL+2\gamma n}\,
+  2^{-m-j}
+  \ \le\ 2^{-t+12\gamma n+O_{\eps,b}(D)}=o(1).
+\]
+Indeed page 8 recovers at most one triple per description. There
+are at most $2^{gL}$ translated trees per arrangement by
+\href{\base/power.pdf\#page=8}{AA, page 8}. Reaching a given
+assignment needs agreement on all $j$ positions. We used
+$t_V\ge k-2\gamma n$, $c_W\ge d-2\gamma n$ and $\mu2^{-n}=2^{-m-j}$.
+The estimate pays for two exceptional words. It saves one bit
+\emph{per block} in the number of prefix sets.
+
+\sub{From prefixes to advantage}
+Outside these events discard at most one whole mode, costing at most
+$1/I\le\eta$. With $p_i=0$ on failing arrangements, the average
+of $p_i$ is at least $p-3\eta$ for a continuation accepting fraction
+$p$ by pages 4--5, averaging first on each leaf. The remaining counts
+give at least $(p-9\eta)\mu$ matches. Sum over prefixes, dropping
+bad headers of mass $o(1)$ and the bad prefix sets. The latter have
+ideal mass at most $\Pr_{\rm id}[R\in\mathcal E]$ by page 3.
+Apply the same reasoning to rejection. This proves AD.
+
+\sub{Comparison with the replay in AC}
+At $n=2d$ fix $0<\alpha<1/2$. We can use \emph{the very same}
+$m,h$ as AD in the polynomial-list counterexample of
+\href{\base/lists.pdf\#page=2}{AC}. Indeed $2^h=\Theta_b(n/D^2)$
+and $2^{d-m+h}\ge C_0 n$. Replace AC's cutoff $B$ by
+$\lceil\log(n/2^h)\rceil+C_\alpha$ with a large fixed constant.
+Then $h+2B\le 2D$ and $2^{h+B}=\Theta_\alpha(n)$.
+The packing and split bounds on pages 5--6 still apply. In the
+intermediate sign range the tail $\exp(-\Omega_\alpha(2^h))$
+beats $n^{O(D)}$. The other two moment bounds on pages 7--8 use
+$2^{h+B}$ and $2^{d-m+h}$ respectively. The latter is at least
+$C_0AQn$ with $A\to\infty$, meeting any fixed constant factor.
+
+Choose AC's trees with final-set law $o(1)$ from uniform as well.
+For uniform key $z$ of length $m-1$ and uniform replies, put
+$T=2^{m-1+d}$ and $\lambda=T/\binom nd$. Since $d-m=O(\log D)$,
+$\lambda\to\infty$.
+In \href{\base/transcripts.pdf\#page=5}{W, equation (4)}, reveal
+the whole key immediately. The contribution from distinct keys to
+$T$ times the collision probability is at most $\lambda$. The
+common-key contribution is at most
+$2\sum_{r=0}^{d-1}2^r/\binom{d+r}r=O(1)$.
+Only two paths are tested, so the rounding of ranks on page 8
+of AC contributes $o(1)$. Cauchy--Schwarz gives expected variation
+$O(1/\sqrt\lambda)$. By Markov this extra property can be imposed
+with probability $1-o(1)$ in AC's tree choice. The same observer
+gets gap $1/2$ against that function and at most $\eps$ against AD.
+
+\topic{A test for an unrestricted extension}
+\sub{Why fixed blocks cannot finish the proof}
+Read a whole paired block at cost $2w\le d$. Given the candidate,
+test whether the block parities belong to $Gy_*+b_i+P_i$ for
+\emph{any} mode. The true answer is always yes since the quotient
+bits are emitted even on fallback. The ideal probability is at
+most $I2^{c-w}$. Even filling the other
+reads uniformly gives this gap. At $d=n/2$ this final set is uniform
+conditioned on containing the block, losing only $2w+o(1)$ bits of
+min-entropy since the event has probability
+$\binom{n-2w}{d-2w}/\binom nd=2^{-2w}(1+o(1))$.
+
+Nor can one shrink $w$ arbitrarily. For $w\to\infty$ with
+$2w\le(1-\delta)\log n$, fixed $\delta>0$, a uniform half-set
+contains an entire block with probability $1-o(1)$. The expected
+number is $\Omega(n^\delta/w)$ and disjoint block indicators have
+nonpositive covariance by sampling without replacement. Test the first
+such block. This defeats the same quotient format even for uniform
+reads.
+
+\sub{A sufficient condition with general subspaces}
+The argument on pages 7--9 permits an ensemble of layouts. The
+following specifies the missing linear algebra for this route.
+Fix small constant $\gamma$ and keep $h,L,g,\eta$ as before.
+Suppose one has the following uniform polynomial-time data in the
+central range, with constant numbers of equiprobable layouts and
+modes ($I\ge1/\eta$). Layout and mode indices must be hidden in the joint internal
+seed as in \href{\base/condense.pdf\#page=9}{U, page 9}.
+
+\begin{enumerate}
+\item In each layout allow a binary linear space of swap masks
+$E$ on the pairs, and general binary spaces $P_i,U_i^*$ of parity
+and pure shift words on those pairs. Require
+$e\cdot P_i\subseteq U_i^*$ for every $e\in E$, with coordinatewise
+product. Use a common complementary lift $G$ for the $P_i$ and
+fixed offsets $b_i$ in that complement.
+\item For every prefix $J$ at least $1-\eta$ of layouts must pass.
+Passing is invariant under allowed swaps. Require an orbit of size
+at least $2^{20\gamma n}$ on passing sets, and for every two modes
+injectivity of
+\[
+  (a,a',e)\mapsto (a+a'+e\cdot(b_i+b_l))|_{H_J}
+  \quad\text{on }U_i^*\times U_l^*\times E .
+\]
+\item On passing layouts supply the preliminary rank and identifier
+guarantees of \href{\base/condense.pdf\#page=6}{U, pages 6--10}
+with $m_0=k-O_\eps(\log n)$, $t_V\ge k-2\gamma n$ and
+$c_W\ge d-2\gamma n$. Use page 6's $V,W_i,\Lambda_i,\omega_i$ and normalization,
+with $q$ common to the modes in a layout, pure shifts inside
+$W_i\subset M_i$ and all the invariances of page 8.
+Allow an additional $\eta$ fraction of failed arrangements.
+\end{enumerate}
+
+Under these hypotheses use U's constant-size merger and two final
+projections on the quotient by pure shifts. Within each layout
+two failures give page 8's recovery by the displayed injection.
+Union over the constant layouts in page 9's estimate and discard the
+failing fraction. This gives unrestricted loss
+$\log\log k+O_\eps(1)$. We have no such ensemble. In particular
+condition 3 requires a short preliminary output loss at fixed
+$\gamma$, beyond the $O(D^2)$ version used in AD.
+\end{document}
