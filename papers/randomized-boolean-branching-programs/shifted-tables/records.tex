@@ -1,0 +1,797 @@
+\input{../layout}
+\hypersetup{pdftitle={What a table of failed runs can tell us},
+ pdfsubject={Local frequencies, one missing binary dimension and adaptive gate observations}}
+\renewcommand{\running}{What a table of failed runs can tell us}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\size}{\operatorname{SIZE}}
+\newcommand{\hist}{\Repo/blob/1b748df934dc19e51d3c2a83a26cfa1f63323d86/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit}
+\newcommand{\prior}{\Repo/blob/226891733842a03997feda71fa7f48d3d124c4db/papers/randomized-boolean-branching-programs/shifted-tables/changes.pdf}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.15}\selectfont
+\setlength{\parskip}{3.8pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Adaptive derandomization}{What a table of failed runs\\can tell us}
+\noindent Each row records a random tape and every intermediate
+bit in one actual computation. All recorded runs reject. Suppose
+their empirical frequencies on \emph{every} three columns are
+exactly right for the uniform population of possible runs. Could
+almost every tape nevertheless accept?
+
+\boxnote{\textbf{One missing dimension.} Yes. For any fixed
+$t\ge3$ we can give all frequencies through order $t$ in this way.
+The full population is determined by the triples of the table.
+Its augmented binary rank can exceed that of the recorded rows
+by at most one. Deciding whether it does, even with a gap between
+no accepting tape and almost all tapes accepting, is equivalent
+under polynomial-time reductions to general promise derandomization.}
+
+\sub{Which part of the run is available?}
+The table contains the inputs and every wire up to a final parity
+of $t+1$ designated bits. This parity is the readout. Its value
+on the recorded rows is zero. Its frequency on the full population
+is the question. No program description is required. The table
+alone, with the input positions marked, supports deterministic
+replay on any new tape.
+
+Pages 2--9 give the construction and a boundary at pairs versus
+triples. They also give a version over three letters using only
+pairwise compatibility. The reduction starts with an unrestricted
+Boolean circuit. It imposes no degree or depth bound on that circuit.
+
+\sub{What can be learned during a new failure?}
+Page 10 shows that even a linear number of edits and splices
+of failed tapes can yield only failures. Pages 11--14 consider
+an unknown circuit in a known topological order. Given a search
+routine for dense explicit circuits, we need just the output
+and one internal bit on each fresh tape. Even with full records,
+hitting in too few adaptive batches would imply circuit lower bounds.
+
+\lead{Limit} We give reductions, a reconstruction procedure and
+bounds on observations. A polynomial-time rule for choosing the
+next useful tape without the search subroutine remains open.
+These results do not prove $\mathsf P=\mathsf{RP}$.
+
+\topic{A decision problem on an explicit table}
+\noindent For distinct binary rows $S\subseteq\bin^N$, let
+\[
+  \cl_j(S)=\{z:\ z|_I\in S|_I\text{ for every } |I|\le j\},
+  \qquad V(S)=\spn_{\bin}\{(1,z):z\in S\}.
+\]
+Fix an integer $t\ge3$ and a rational $0<\alpha<1$. The input
+is a nonempty table $S$, a set of input columns and $t+1$
+distinct terminal columns. Let $p(z)$ be their parity. Put
+$X=\cl_3(S)$. The following properties are promised.
+
+\begin{enumerate}
+\item Every setting of the input columns extends uniquely to a row
+of $X$. All other columns can be ordered so that each is a Boolean
+function of at most two earlier columns, starting from the inputs.
+The order and the functions need not be given.
+\item Uniform rows of $S$ and $X$ have identical joint laws on
+every set of at most $t$ columns. Every row of $S$ has $p=0$.
+\item Either $V(X)=V(S)$, or $\dim V(X)=\dim V(S)+1$ and
+$\Pr_{z\in X}[p(z)=1]\ge1-2^{-N^\alpha}$.
+\end{enumerate}
+
+\begin{theorem}\label{table}
+Deciding which case holds in deterministic polynomial time is
+equivalent to $\gap$. This remains true if in the second case
+the same local laws are promised separately on the two parity
+classes of $X$. In both cases $V(S)$ contains every rejecting
+row with its leading one.
+\end{theorem}
+
+\noindent The last sentence is automatic. In the second case
+restrict the nonzero functional $p$ to $V(X)$. Its kernel has
+codimension one and contains $V(S)$, hence equals $V(S)$.
+
+\sub{Replaying a fresh tape}
+Start with the input positions. Whenever an unplaced column is
+a function of at most two placed columns on the table, install
+any such function, filling unused patterns arbitrarily. Every
+installed rule holds throughout $X$ by the triples. Progress
+follows by taking the earliest missing column in a promised
+order. The unique extension therefore gives the result of this
+greedy replay. All scans are polynomial. The test on a fresh
+uniform input belongs to $\mathsf{prRP}$. This proves one
+direction of the theorem.
+
+\lead{Equivalent search} On a yes instance any row of $X$ outside
+$V(S)$ has parity one. A procedure guaranteed to produce one in
+that case gives a decision procedure by checking its answer.
+The converse follows from page 3.
+
+\topic{From a general circuit to rare failures}
+\noindent Consider the promise problem of distinguishing a circuit
+$D$ that never accepts from one accepting at least half the tapes.
+Write $s\ge2$ for a size bound including its inputs. This problem
+is complete for promise one-sided error by unrolling the computation.
+
+\sub{Why the decision version suffices}
+We recall the covering argument [SL, BF]. A polynomial-time
+decision procedure for this promise yields $\gap$. Given a
+two-sided computation, amplify by independent repetitions to
+acceptance probability at most $\delta$ or at least $1-\delta$
+on $n$ random bits, where $(n+2)\delta<1/4$. This costs polynomial
+time since error falls exponentially with repetitions.
+
+Take $n+2$ independent uniform shifts on the binary cube.
+Call a point uncovered if none of its translates accepts.
+For a fixed shift list apply the proposed decision procedure
+to the uncovered-point test. In the low case every list leaves
+more than half uncovered, so the procedure always reports high.
+In the high case the expected number uncovered is at most
+$2^n\delta^{n+2}<1/2$. More than half the lists leave none,
+so the procedure reports low on those lists. Testing for the
+low answer on random shift lists is itself a one-sided computation
+to which the same procedure applies. Arbitrary behavior in the
+gap causes no error in the low case.
+
+Conversely, under $\gap$ a circuit of density at least $\eta>0$
+can be hit in deterministic time polynomial in its size and
+$1/\eta$. Estimate both conditional means at each of $n$ bit
+fixings within $\eta/(4n)$ and retain the larger estimate.
+The true mean drops by at most $\eta/(2n)$ per step. Estimates
+follow from sampling and deterministic promise comparisons on a
+grid, allowing arbitrary answers within the comparison tolerance.
+Check the final tape. A zero-bit circuit is immediate.
+
+\sub{Amplifying while retaining a known rejection}
+Take $l\ge4$ independent tapes for $D$ and $l$ fresh bits. Let
+$B(u)$ be the OR of the $l$ answers AND the OR of the fresh bits.
+Thus $B(0)=0$. Use $l$ more bits $b$, put $a=\bigwedge b_i$,
+and use the circuit on page 4 with output
+\[
+                        o=(1+a)B(u).
+\]
+On a yes instance its density is at least
+$(1-2^{-l})^3\ge1-3\cdot2^{-l}$. On a no instance it is zero.
+The number of recorded wires after the construction will be
+$N=O_t(sl)$. Taking $l=\lceil s^c\rceil+4$ with
+$c>\alpha/(1-\alpha)$ suffices for $l-2\ge N^\alpha$ for large
+$s$. Increase a fixed constant for bounded sizes.
+
+\topic{Rejections spanning all but the last coordinate}
+\noindent Use gates AND, XOR, NOT, constants and copies for $B$.
+Simplify a gate with identical parents to a unary gate. Number the
+gates topologically from $1$ to $m$. Supply one extra independent
+input $v_i$ per gate. In the underlying computation record the
+inputs, all guard gates computing $a,1+a$, and
+\[
+    w_i=G_i(u,y_{<i}),\qquad c_i=av_i,\qquad
+    y_i=w_i+c_i,\qquad o=(1+a)y_m .
+\]
+Each $G_i$ uses at most two arguments. Denote the entire row by
+$P(b,u,v)$. The final AND is a sink. If $b\ne\mathbf1$, every
+$c_i=0$. Otherwise $o=0$ and we may prescribe the whole vector
+$y$ by setting $v_i=y_i+G_i(u,y_{<i})$.
+
+\begin{lemma}\label{plain}
+One can list polynomially many rejecting inputs whose augmented
+records span every augmented record after changing just $o$ to
+zero. This is a linear span assertion. An edited row need not
+be a run.
+\end{lemma}
+\begin{proof}
+For $b=\mathbf1$ use all $(u,y)$ of Hamming weight at most two
+and compute $v$ as above. Every coordinate of the resulting row
+is a polynomial of degree at most two in the free $(u,y)$.
+Values on this ball span all values, since they recover every
+coefficient by taking binary differences. Include the leading
+one throughout.
+
+Next take $u=0$ and $b\ne\mathbf1$. For each possible position
+of the first zero take the corresponding initial ones and zero.
+Use the remaining bits of $b$ and all $v$ with combined weight
+at most one. Compute the guard by successive prefix ANDs.
+Once the first zero is fixed the row is affine in these free
+bits. This spans all $P(b,0,v)$ in this case. All reject.
+
+For $b\ne\mathbf1$ the required row with output erased equals
+\[
+              P(\mathbf1,u,0)+P(\mathbf1,0,0)+P(b,0,v).
+\]
+The guard terms and raw inputs agree, the three correction
+vectors vanish, and the two copies of the computation on $0$
+cancel. The leading one is preserved since there are three terms.
+\end{proof}
+
+\boxnote{\textbf{Why add the controls?} They allow arbitrary
+intermediate assignments to occur in honest failed runs. Simply
+recording one failed input could leave many independent equations
+whose validity on other inputs is unknown.}
+
+\topic{Recording the computation with shares}
+\noindent We now replace each underlying wire by $k=t+1$ bits
+whose sum in $\bin$ is its value. This step uses the idea of
+private circuits [ISW]. No unshared value from page 4 is part
+of the new record. Every elementary bit below, including each
+elementary input, is recorded. The terminal readout is the parity
+of the $k$ shares of $o$.
+
+\sub{The elementary inputs}
+Each underlying input is represented by $k$ independent fair bits.
+Equivalently, choose the underlying bit uniformly and independently
+choose its first $k-1$ shares. The last share is the bit plus
+their sum. More independent bits will be used inside the gates.
+All choices other than the underlying inputs together form a
+mask vector $R$. Given the underlying inputs and $R$, the
+elementary input tape is determined bijectively.
+
+\sub{One gate}
+If the parent shares are $A_i,B_j$, expand its desired value as
+a sum of terms $T_1,\ldots,T_p$. Use the following lists.
+\[
+\begin{array}{c|l}
+ \text{gate}&\text{terms}\\ \hline
+ \mathrm{AND} & A_i B_j\quad(1\le i,j\le k)\\
+ \mathrm{XOR} & A_1,\ldots,A_k,B_1,\ldots,B_k\\
+ \mathrm{NOT} & 1,A_1,\ldots,A_k\\
+ \text{copy or constant}& A_1,\ldots,A_k\ \text{or the single constant}
+\end{array}
+\]
+Products are elementary AND gates. For each term use a fresh
+row of $k-1$ independent elementary inputs $R_{hi}$ and form
+a row of $k$ bits
+\[
+     Z_{hi}=R_{hi}\ (i<k),\qquad
+     Z_{hk}=T_h+\sum_{i<k}R_{hi}.
+\]
+Compute the last bit by successive XORs starting with $T_h$.
+Then sum each column of $Z$ separately by successive XORs.
+The $k$ column totals are the outgoing shares. Their sum is
+the correct value. The first $k-1$ totals use only fresh bits
+of this gate, so all outgoing shares are affine in $R$ and
+the single underlying value. An explicit copy may be used for
+a one-term sum.
+
+\lead{Cost} Each gate uses $O(k^3)$ elementary bits and gates.
+This gives the bound on $N$ used on page 3. No circuit is
+evaluated on prescribed internal values. The control settings
+and masks are ordinary inputs to a single circuit.
+
+\topic{What any small set of columns sees}
+\begin{lemma}\label{local}
+With the underlying inputs fixed arbitrarily and $R$ uniform,
+the joint law on any $t$ recorded bits is independent of the
+underlying inputs.
+\end{lemma}
+\begin{proof}
+Classify observations inside a gate as follows.
+A bit in a term computation, a row mask or an intermediate bit
+forming the last entry of a row marks that row. A bit in a
+column sum requests that column. For a marked row request the
+parent shares used in its term. There is at most one requested
+share of each parent per marked row, since binary parents are
+distinct. Asking for an outgoing share just requests its column
+and needs no further expansion.
+
+For each underlying wire at most $t$ columns are requested.
+Each original observation can request at most one column of
+that wire, either directly or through a term using it. Process
+the gates in order. At an input, requested shares are independent
+fair bits because fewer than $k$ were requested. At a gate,
+the terms of all marked rows can now be computed. Generate
+each such row in full with independent fresh masks. In every
+other row generate just its requested columns as independent
+fair bits.
+
+This gives the exact law. Conditional even on the full upstream
+execution, the row is a uniform sharing of its term. Any proper
+subset of columns is uniform, regardless of that term, with
+independent masks in different rows. The simulated coordinates
+determine all observed partial sums and all requested outgoing
+shares. This proves the assertion by induction. A bit used in
+several places need only be read once.
+\end{proof}
+
+\sub{The information in the result}
+The assertion holds also for an adaptive observer making at most
+$t$ probes in one row. Each path fixes a set of at most $t$
+positions and their values. In particular conditioning on either
+value of the readout with positive probability makes no change
+to the observer's distribution.
+
+\boxnote{\textbf{An important distinction.} Some of the probes can
+see the actual elementary input bits. Those are shares. The
+underlying input is their parity within each group. The result
+does not suppose that the observer has already seen the entire
+elementary tape.}
+
+\topic{A polynomial table of actual rejections}
+\noindent Write $H(P,R)$ for the new row. Three properties let us
+retain the rank assertion while matching exact frequencies.
+
+\sub{Preserving the direction of the last bit}
+For fixed $R$, on valid underlying rows there is an affine formula
+\[
+                        H(P,R)=L_R P+d_R .
+\]
+Indeed an AND term uses two shares of the form $c+\epsilon P_i$,
+where $\epsilon$ is one only for the last share. In the product
+replace $P_iP_j$ by the underlying AND output $P_g$. All other
+operations within a gate are affine in the terms and fresh bits.
+In this formula $L_R e_o$ is a fixed vector $v_*$ independent
+of $R$. The final AND output occurs only through the product
+of its two last parent shares, with coefficient one, and has no
+children. The terminal parity of $v_*$ is one.
+
+For fixed $P$ the row is quadratic in $R$ by the same expansion.
+For each rejecting input from Lemma~\ref{plain}, use all $R$
+of weight at most two. This spans all mask choices for that
+input. Select a basis of the resulting augmented rows, retaining
+the underlying inputs and masks that produced them. For any
+actual run apply the fixed-$R$ affine formula to the linear
+identity of Lemma~\ref{plain}. Thus the basis spans
+\[
+                          (1,H(P,R)+o v_*).                   \tag{1}
+\]
+The right side describes a vector. Only the original rejecting
+runs are used for the basis.
+
+\sub{Preserving the frequencies}
+Each recorded bit depends, for fixed $P$, on masks from its own
+gate and at most two parent gates or input bundles, hence on
+$O_t(1)$ mask coordinates. For every set of at most $t$ recorded
+bits take the union of these coordinate sets. List all nonzero
+binary linear forms supported on any such union. There are
+$M=O_t(N^t)$ forms.
+
+Construct a linear space $U$ of masks on which none of these
+forms vanishes identically. Choose a vector hitting at least
+half the remaining forms, delete those hit and repeat. Fix its
+bits by conditional expectation, since each unfinished parity
+is fair. The span has size at most $2\max(1,M)$. Uniform masks
+in any coset of $U$ project uniformly on every required union
+by linear duality.
+
+\topic{The one-dimensional gap and the boundary at pairs}
+\noindent For each retained basis run include its entire mask
+coset with the same underlying input. Drop duplicate cosets for
+the same input. By the tape bijection these are disjoint sets of
+distinct actual runs. Their union $S$ has $O_t(N^{t+1})$ rows.
+Every row rejects. On each coset, every observation through
+order $t$ has the same law as for uniform masks. Lemma~\ref{local}
+makes this law independent of the underlying input.
+
+\sub{One more dimension}
+Every actual run belongs to $\cl_3(S)$ because its triples have
+positive frequency. Conversely each elementary gate equation
+involves at most three recorded bits and is true throughout $S$.
+Thus every row of $\cl_3(S)$ is an actual run. Uniform rows are
+exactly uniform elementary tapes. Equation (1) gives
+\[
+                  V(X)\ \subseteq\ V(S)+\spn\{(0,v_*)\}.
+\]
+An accepting run is outside $V(S)$ by terminal parity. If none
+exists (1) already gives equality. The density bound on page 3
+and the conditional assertion on page 6 prove Theorem~\ref{table}.
+The circuit can be discarded after constructing the table.
+\hfill$\square$
+
+\sub{Why binary pairs are different}
+For any nonempty binary table, the affine hull of $\cl_2(S)$ is
+computable in polynomial time. Express every missing pair or
+singleton as a clause of width at most two. Load one satisfying
+assignment from $S$. Collapse implications between equivalent
+literals into strongly connected components, paired by negation.
+Remove the forced components, detected by testing each literal
+for satisfiability.
+
+In every remaining pair the two components are incomparable
+under reachability, since a path to the opposite would force a
+value. Each pair can be flipped alone in some two satisfying
+assignments. To see this, set all strict successors of either
+component true and their complements false. These choices are
+consistent because opposite successors would give a path from
+one component to its opposite by contraposition. Neither
+component is thereby assigned. Satisfy the remaining unrelated
+components by restricting any solution. No edges go from a
+fixed true component to an unrelated one or from an unrelated
+one to a fixed false component. Either orientation now works.
+
+Consequently the differences span exactly the independent pair
+flips. Together with the loaded row they give the augmented rank
+and decide whether any prescribed parity can change.
+
+\topic{Pairwise compatibility over three letters}
+\noindent A variant uses $\{0,1,2\}$ and pairwise closure. Mark the
+binary columns, among them the tape and the $t+1$ terminal bits.
+Take $X=\cl_2(S)$ and measure rank on the binary columns only.
+Replace the forward order promise of page 2 by the following rule.
+Starting with the tape, repeatedly delete values absent from the
+table or incompatible by a pair with an already fixed value.
+Singletons become fixed. Every tape must determine a complete row
+in this way. Keep all other promises, including exact frequencies
+on any $t$ columns of the whole table.
+
+\begin{corollary}\label{three}
+The same equivalence with $\gap$ holds in this variant.
+\end{corollary}
+\begin{proof}
+The promised replay gives the upper bound. For the other direction
+keep the circuit of pages 4--6 and append columns as follows.
+Each elementary binary rule on distinct parents $x,y$ and
+output $z$ forbids four triples. For every forbidden
+$(a,b,c)$ record the first true test in the ordered list
+\[
+                        x\ne a,\quad y\ne b,\quad z\ne c.
+\]
+Use letters $0,1,2$ respectively. Each letter fixes the earlier
+tests false and its own test true. These restrictions are pairwise
+between the new column and the original ones. Given the two parent
+values the new column is forced. For the triple forbidding the
+wrong output on those parents the letter is 2, forcing the
+correct output. Thus the original order, with these extra
+columns inserted, works by pair propagation. Unary rules and
+constants need no extra column.
+
+Local frequencies still agree. A new column observes the two
+operands and result of just one elementary operation. If this
+operation forms a term or one of its row entries, mark that
+single row in the proof on page 6. If it adds two bits in a
+column, request that one column. The same simulation applies to
+$t$ observations including these new ones. Include their local
+mask sets when constructing $U$ on page 7. The number of
+columns increases by at most a constant factor. The binary
+projection is unchanged and the amplification parameter can
+absorb this factor.
+\end{proof}
+
+\lead{What is recorded} The auxiliary letters are deterministic
+observations of the elementary run. The rank assertion is on the
+binary record. It does not assert a rank gap for a one-hot
+encoding of the additional letters.
+
+\topic{Recombining the inputs of failed runs}
+\noindent Give the tape positions their displayed order. Start
+with all recorded tapes and the two constant tapes. A step takes
+two available tapes $x,y$ and an interval $I$. Keep $x$ outside
+$I$ and use the same affine function $a x_i+b y_i+c$ at every
+$i\in I$. Keep the new tape for reuse. This allows splicing,
+XOR, interval complementation and single bit edits. Choices may
+depend on all earlier replays.
+
+\begin{proposition}\label{edits}
+For some $\rho_t>0$, Theorem~\ref{table} still holds with both
+of the following extra promises. The recorded tapes affinely
+span the entire input cube. Every tape obtainable in at most
+$\rho_t N$ steps rejects.
+\end{proposition}
+\begin{proof}
+In $B$ on page 3 replace the OR of the fresh bits by a test
+on $H=8sl$ fresh pairs of bits. Require that the number $W$ of
+pairs with odd parity exceed $H/4$. We still have $B(0)=0$.
+Under uniform inputs the pair parities are independent, so
+\[
+  \Pr[W\le H/4]\le 2^{H/4}\E[2^{-W}]
+       =2^{H/4}(3/4)^H\le 2^{-H/8}\le 2^{-l}.
+\]
+The test takes $O(H)$ gates. Repeatedly replace three bits of
+the same weight by a sum bit and a carry bit of twice the weight.
+Each replacement reduces the bit count by one. Add the final
+two binary numbers and compare with $H/4$. Hence $N\le C_t H$
+and the original amplification works. Apply pages 4--8 unchanged.
+Projecting (1) to the tape proves the affine span claim because
+$v_*$ is zero there and every tape occurs in the full population.
+
+Place the $2k$ elementary shares of each fresh pair in one
+consecutive block. Its parity is the original pair parity.
+Every recorded tape has at most two odd blocks by the
+weight-two choice of $u$ on page 4, preserved by all mask
+changes. Both constant tapes have none.
+
+In $r\ge1$ steps at most $2r$ original operands are used and
+at most $2r$ blocks are cut by interval boundaries. Outside
+these cuts, a block even in all original operands stays even.
+Indeed XOR preserves even parity and the block length is even.
+Thus $W\le 4r+2r$ for every new tape, even with repeated reuse.
+For $r\le H/24$ the test fails. The output is zero also when
+the controls override a gate, since then $a=1$ on page 4.
+Take $\rho_t=1/(24C_t)$.
+\end{proof}
+
+\lead{Scope} A linear number of steps always suffices to write
+any chosen tape by bit edits. Finding which tape to write is a
+different problem. The bound concerns this specific set of edits.
+
+\topic{One internal bit on each fresh tape}
+\noindent We switch to a live experiment. The circuit is hidden,
+with $n$ input bits and $m$ gates of fan-in at most two in a
+known topological order, $s=n+m$. Each gate can implement any
+Boolean function of its parents, including constants. For each
+distinct tape the observer may name one gate \emph{before} the run
+and see its value as well as the final output. No repeated tapes
+or changes to the execution are allowed.
+
+\begin{theorem}\label{live}
+A deterministic polynomial-time observer obtaining an actual
+acceptance whenever the density is at least $1/2$ exists if and
+only if $\gap$. With a deterministic routine hitting dense
+explicit circuits, $O(s^3)$ tapes and at most $m+1$ adaptive
+batches suffice. The subroutine can be called several times
+between batches.
+\end{theorem}
+\begin{proof}
+An observer gives a decision procedure on explicit descriptions
+by simulation, so page 3 applies. Conversely assume a routine
+that hits any explicit circuit of density at least a supplied
+inverse polynomial. The threshold $1/2$ alone suffices by OR
+of independent copies, testing all entries of the returned tuple.
+
+For gate $i$ list all $h_i\le16(n+i)^2$ possible local rules
+on previously numbered bits, allowing dummy arguments. Put
+$Q=\sum_i h_i$. Fix $0<\eps\le1/4$. If $2^n<2(Q+1)/\eps$,
+try all tapes for hitting. Otherwise we construct a model
+whose \emph{entire trace} is right outside a fraction $\eps$.
+Start with a good set $G$ equal to the full cube. On $G$
+every earlier gate has a known value as a function of the tape.
+All selected representatives are ordinary gates, so their
+values have small circuits.
+
+\sub{Preparing a batch without seeing its replies}
+For gate $i$, partition its candidate rules by their values on
+the tapes planned for this gate, initially none. On a fresh
+tape in $G$, test whether two members of any one class disagree
+on the known earlier values. Seek a witness at density threshold
+$\eps/(2m)$. If one is returned and verified, add it to the
+plan and refine the partition. No actual gate response is needed
+for this refinement. Each addition increases the class count,
+so there are at most $h_i-1$ additions. Stop when the search
+returns no valid witness.
+
+\topic{Retaining a relation after a failed run}
+\noindent Run that batch with the single requested wire $i$.
+The replies select one class containing the true rule, since
+all planned tapes were in $G$. Choose one representative, and
+remove from $G$ the fresh points where that class disagrees
+internally. Also remove the used tapes. The newly removed fresh
+set has measure below $\eps/(2m)$ by the final search.
+On the remaining set the new representative is correct. The
+good-set test at every later stage is a conjunction of earlier
+agreement tests and tape exclusions. The same representative
+prefix is shared by all tests, keeping circuit size polynomial.
+
+Over all gates, the disagreement losses sum to at most $\eps/2$
+and the used tapes cost at most $Q/2^n\le\eps/2$. This proves
+the trace assertion. For hitting take $\eps=1/4$. If the true
+density is at least half, the last representative accepts
+on $G$ with density at least $1/4$ in the full cube. One final
+search and run suffice. The bound also holds when the exhaustive
+branch is used, with all tapes in one batch. Circuits without
+gates are immediate.
+\end{proof}
+
+\sub{What this does unconditionally}
+Exhaustive enumeration between batches gives the same polynomial
+bound on observations with no assumption on derandomization. Within a batch
+every planned tape has a certified correct prefix, and splits
+at least one class. The observer retains all rules agreeing
+with the actual bit. No unobserved earlier value is guessed.
+The unresolved time cost is finding a fresh point in the
+disagreement set, or being entitled to charge the small loss.
+
+\sub{A matching scale for learning the full record}
+Let $b$ be a power of two. Use two $\log_2 b$ bit fields of the
+tape as a pair of indices. Form their two lists of equality
+indicators with $O(b)$ gates by binary prefix trees. Give each
+of $b$ further gates the choice of constant zero or the AND of
+one indicator from each list. The final output is a separate
+constant zero. Add $O(\log b)$ unused input bits if necessary.
+
+Run any deterministic learner on the all-zero choices. With fewer
+than $b^3/4$ internal probes, at least $b/2$ of these gates have
+each seen fewer than $b^2/2$ different index pairs. Assign them
+distinct unseen pairs greedily. The transcript is unchanged,
+but true traces differ on at least $1/(2b)$ of the tapes.
+No common prediction can have error $1/(8b)$ for both circuits.
+This lower bound concerns joint trace prediction, not hitting.
+
+\topic{A consequence of using few adaptive batches}
+\noindent Now allow the observer to read the entire execution
+of every tape it chooses. A batch is fixed before any reply
+from that batch. The circuit has $s$ inputs and gates in total.
+As before, the objective is to obtain a run that accepts.
+
+\begin{theorem}\label{rounds}
+Suppose a deterministic polynomial-time observer hits every
+circuit of density at least half in at most $s^{1-\delta}$
+batches for a fixed rational $0<\delta<1$. Then a language
+in $\mathsf E^{\mathsf{NP}}$ requires circuits of size
+$2^{\Omega(u)}$ at every sufficiently large input length $u$.
+With one batch the language is in $\mathsf E$. With constantly
+many batches, for every fixed $k$ some language in $\mathsf P$
+lies outside $\size(O(n^k))$.
+\end{theorem}
+
+\sub{A sequence of truth tables}
+Let the total number of queried tapes be at most $s^K$ for a fixed
+integer $K\ge1$. Given $u$, take
+$s=2^{\lfloor u/(2K)\rfloor}$ and use just $u$ input bits with
+$s-u$ gates. Set $r=\lfloor s^{1-\delta}\rfloor$ and
+$B=\lfloor s^{\delta/2}\rfloor$. For large $u$ we can reserve
+$r$ successive blocks of $O(B+u)$ gates each, with room for
+padding. Force a fixed public length for each block.
+
+After seeing the observer's batch $j$, let $S_j$ be the cumulative
+set of queried tapes. Present the truth table
+\[
+                        f_j(x)=\ind[x\notin S_j].
+\]
+If supplied with any circuit of at most $B$ gates for this
+table, install it in block $j$, as follows. Start with enable
+bit one. Each block on an enabled input computes its supplied
+circuit and passes its result as the next enable bit. On a
+disabled input \emph{all} its wires are zero. AND the inputs with
+the enable and use the zero-preserving implementation on page 14.
+Simply masking each raw result afterwards could reveal a one
+inside the computation of a negation. Copy the last enable to
+the final output, padding unused slots with zeros.
+
+\boxnote{\textbf{The timing matters.} Block $j$ is chosen only
+after batch $j$ is fixed. Earlier batches have already disabled
+this block. Its choice must preserve even the earlier internal
+wire observations.}
+
+\topic{Why the simulation is consistent}
+\sub{A disabled block reveals only zeros}
+\noindent Express a binary truth table as
+$c_0+c_1x+c_2y+c_3xy$ over $\bin$. Compute it on enabled
+operands using XOR and AND, replacing a constant one by the
+enable. Zero is available as a fixed zero gate. Thus with zero
+operands and zero enable every elementary result is zero.
+An absolute constant number of slots per gate suffices, even
+for negation. Unused slots have fixed values.
+
+Reply to batch $j$ by evaluating the installed prefix and
+reporting zeros thereafter. Every query in the batch has
+$f_j=0$, so no later choice can change these records. If
+the observer halts early, let all remaining blocks pass the
+enable unchanged. If all requested tables could be supplied,
+this would yield one fixed circuit rejecting every queried
+tape and accepting at least $1-s^K/2^u>1/2$ of the cube.
+This contradicts the observer guarantee. In particular every
+sequence of valid answers must encounter a hard table.
+
+\sub{Extracting a language}
+At each request ask an NP oracle whether a size-$B$ circuit
+exists for the explicit truth table. Verification by exhaustive
+comparison is polynomial in the table length. If one exists,
+choose the lexicographically first padded description by prefix
+queries to NP. At the first failure return the requested bit
+of that table. All choices depend only on $u$ until the final
+lookup. This is a well-defined language in
+$\mathsf E^{\mathsf{NP}}=\mathsf{DTIME}^{\mathsf{NP}}(2^{O(u)})$
+with circuit size above $B$ for large $u$. For one batch
+the first table is already hard.
+
+\sub{A constant number of batches}
+The sequence above is a Student--Teacher protocol for hard truth
+tables [K]. Here is the padding argument. Suppose every polynomial-time
+language has circuits of size $O(n^k)$, $k\ge1$. For a constant
+batch limit $b$ choose positive rational exponents
+$e_1,\ldots,e_b<\delta/2$ with $e_{j+1}>(k+1)e_j$.
+The first table bit can be computed in polynomial time on length
+$\lfloor s^{e_1/(k+1)}\rfloor$ with $u,x$ padded to this length.
+Hardwiring the padding gives a circuit of size at most $s^{e_1}$.
+At stage $j>1$ take the earlier descriptions as additional
+inputs at padded length $\lfloor s^{e_j/(k+1)}\rfloor$.
+They fit since they use $O_b(s^{e_{j-1}}\log s)$ bits.
+Simulating the observer still takes polynomial time in this
+length. Hardwire those inputs to supply a circuit of size
+at most $s^{e_j}$. This answers every request, a contradiction.
+\hfill$\square$
+
+\topic{Further consequences and checks}
+\sub{A sufficient extra observation}
+\noindent Knowing the exact law on just the designated $t+1$
+terminal columns of the full population decides the table
+problem by summing the probabilities of odd patterns. Even the
+sign of the mean of $(-1)^p$ suffices for large $N$. The
+recorded rows alone give a mean of one in both cases. The
+reduction uses a genuine circuit behind every row, so allowing
+new evaluations is meaningful. It leaves the deterministic
+choice of a useful evaluation open.
+
+\sub{Which data are public?}
+\begin{tabularx}{\linewidth}{@{}p{.23\linewidth}XX@{}}
+\toprule
+\key{Experiment} & \key{Given before the next run} & \key{Consequence}\\
+\midrule
+Recorded rows & All local frequencies through order $t$ in a
+table of actual rejections & Triples suffice to replay. One
+additional rank can encode general promise derandomization.\\[4pt]
+Live gate values & Topological indices and replies to earlier
+batches & One named bit per fresh tape suffices given search
+on explicit circuits.\\[4pt]
+Early stopping & All gate values on each requested tape, in
+at most $s^{1-\delta}$ batches & Efficient hitting would give
+the hard tables in Theorem~\ref{rounds}.\\
+\bottomrule
+\end{tabularx}
+
+\sub{Reproduction}
+Run \texttt{python3 check\_records.py} and compare with
+\texttt{record-results.txt}. The checks separate the underlying
+rank identity, observations of the sharing calculation, mask
+cosets, replay, tape edits, gate learning and disabled blocks. The finite
+examples use smaller parameters than the asymptotic amplification.
+The live search test uses exhaustive computation between batches.
+
+\sub{Review questions}
+\begin{itemize}
+\item On page 6, does each original observation request at most
+one column from each earlier bundle, even with repeated use?
+\item On page 7, is the correction vector independent of the mask?
+Why does a basis of actual runs suffice before filling cosets?
+\item On page 12, is every planned trial inside the previously
+certified set? On page 14, are all intermediate bits of a
+disabled block zero?
+\end{itemize}
+
+\topic{Sources and scope}
+\sub{Kernel R}
+\noindent The \href{\hist/history-audit.md}{history audit}
+distinguishes an event that actually happened from the existence
+of a compatible history. The
+\href{\hist/failed-runs/README.md}{failed-run experiments} recover
+constraints before a successful repair is known. The
+\href{\hist/retained-bit/README.md}{retained relations} motivate
+keeping a class of rules after an unsuccessful trial.
+
+The questions on local frequencies and missing dimensions are
+closely related to the repository's work on
+\href{\Repo/pull/113}{coloring marginals},
+\href{\Repo/pull/115}{pairwise closure},
+\href{\Repo/pull/119}{a missing pair} and
+\href{\Repo/pull/120}{collective counts}.
+Here independent input bits generate the full population by
+deterministic forward evaluation. The rank uses the binary field
+with a leading one. The gap is in the probability of leaving
+the recorded span.
+
+For fixed public experiments, see the
+\href{\prior\#page=7}{evaluation transcript argument} of the
+rank-two note. Theorem~\ref{rounds} instead lets the observer
+see all gates and changes the number of adaptive batches.
+
+\sub{External references}
+\begin{itemize}\bibformat
+\item {}[SL, BF] M. Sipser and C. Lautemann's covering method.
+H. Buhrman and L. Fortnow, \emph{One-Sided Versus Two-Sided
+Error in Probabilistic Computation}, STACS 1999. For context
+see J. Li, E. Pyne and R. Tell,
+\href{https://eccc.weizmann.ac.il/report/2024/139/download/\#page=58}{Distinguishing, Predicting, and Certifying}, Appendix A.
+Page 3 gives the decision argument used here.
+\item {}[ISW] Y. Ishai, A. Sahai and D. Wagner,
+\href{https://web.cs.ucla.edu/~sahai/work/circ-rerevised.pdf}{Private Circuits:
+Securing Hardware against Probing Attacks}, CRYPTO 2003.
+Pages 5--7 specify the sharing and prove the exact properties
+needed for the table and rank.
+\item {}[K] J. Kraj\'i\v cek,
+\href{https://eccc.weizmann.ac.il/report/2022/120/revision/1/download/\#page=8}{On the existence of strong proof complexity generators},
+Theorem 2.2, for the constant-round Student--Teacher implication.
+The guarded simulation translating batches to such a protocol
+is on pages 13--14.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

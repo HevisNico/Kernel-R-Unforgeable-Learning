@@ -105,6 +105,17 @@ Fix $C\ge1$ and $1\le d\le n$. On $\mathbb F_q^n$, consider polynomials of degre
 - [Theorem 2](fibers.pdf#page=2) covers the zeros by at most $\lfloor C\rfloor$ affine spaces of dimension $n-d$ for large $q$. It also applies to supports with extra degree. A first projection gives polynomial equations by interpolation. A fresh projection shows that a tangent space at each regular point contains nearly $q^{n-d}$ support points. [Page 7](fibers.pdf#page=7) explains why the conclusion about values is specific to indicators.
 - [Pages 8–10](fibers.pdf#page=8) use weighted affine dependences for bounded fields and construct a short list against all affine hyperplanes. [Page 11](fibers.pdf#page=11) gives inverse-polynomial estimation and a restricted one-sided simulation over growing fields of characteristic two. The field size, weight ratio and degree must satisfy the stated inequalities.
 
+## What a table of failed runs can tell us
+
+[Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
+
+Each row records the input and every wire of an actual computation up to a final parity. Every recorded run rejects. For any fixed $t\ge 3$, the table can reproduce the exact frequencies of the full population on every set of at most $t$ columns, even when almost every input accepts.
+
+- [Pages 2–7](records.pdf#page=2) give a deterministic reduction from arbitrary circuits. Triples of columns suffice to replay any input. The augmented binary span of the possible runs either equals the recorded span or has **one extra dimension**. In the latter case at least $1-2^{-N^\alpha}$ of the runs leave the recorded span, for record length $N$ and fixed rational $0<\alpha<1$. Deciding between the two cases in polynomial time is equivalent to $\mathsf{prP}=\mathsf{prBPP}$.
+- [Pages 8–9](records.pdf#page=8) compute the span of the binary pairwise closure in polynomial time and show how three letters suffice to recover the hard problem using pairs.
+- [Page 10](records.pdf#page=10) allows adaptive edits to past inputs. The recorded tapes can affinely span the entire input cube while every tape built in at most $c_t N$ steps still rejects. Each step applies a fixed binary affine rule on an interval of two available tapes, keeping the first tape elsewhere.
+- [Pages 11–14](records.pdf#page=11) study an unknown circuit in a known gate order. Given a deterministic search algorithm for explicit dense circuits, the observer needs only the output and one named gate bit per fresh input. Even with full traces, a sufficiently small number of adaptive batches would imply circuit lower bounds. Efficiently choosing the next input in general remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -161,6 +172,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [failed-run note](records.pdf#page=6), check the joint law of probes on reused wires, the mask independence of the correction on page 7 and the full trace of a disabled block on page 14.
 - In the [rare-zero note](fibers.pdf#page=3), check the degree of the weighted determinant, passage to singular fibers on page 4 and the two different projection choices on pages 4–5.
 - In the [small-weight note](weight.pdf#page=3), check the collision cost for minimal subsets, the heavy cosets on page 6 and the cancellation of degrees on the charts on page 7.
 - In the [partition note](partitions.pdf#page=3), check degree in the exposed seed, the cost of the changed rows on page 6, the radius on page 8 and the two orders of averaging on page 11.
@@ -206,6 +218,9 @@ python3 check_weight.py | diff -u weight-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
 pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
 python3 check_fibers.py | diff -u fiber-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode records.tex
+pdflatex -halt-on-error -interaction=nonstopmode records.tex
+python3 check_records.py | diff -u record-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -233,6 +248,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Partitions](check_partitions.py) | Visible seeds, quadratic discrepancies, support ranks, variable radii, curve blocks, combined parts and swaps | [partition-results.txt](partition-results.txt) |
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
+| [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
