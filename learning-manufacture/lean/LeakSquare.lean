@@ -1481,6 +1481,52 @@ theorem vplus_bound_params [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintyp
   obtain ⟨h1, h2⟩ := params_ok hc ht hb
   exact vplus_bound M hrank (by omega) h1 h2 T hbal g hη
 
+lemma expect_psi [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    (M : ι → U →+ X) (T : ι → X → ℤˣ) (j : ι) : 𝔼 x, psi M T j (T j x) = 0 := by
+  have : Nonempty X := ⟨0⟩
+  have hb : beta M T j = 𝔼 x, sgn (T j x) := expect_addr_single M j (fun x => sgn (T j x))
+  unfold psi
+  rw [← Finset.expect_div, Finset.expect_sub_distrib, Fintype.expect_const, hb, sub_self,
+    zero_div]
+
+/-- If `b ≤ t`, the reads are independent of `x` and the signed density is the constant
+`E g`. -/
+theorem V_const_of_card_le [AddCommGroup X] [Fintype X] [AddCommGroup U] [Fintype U]
+    [Fintype ι] [DecidableEq ι] (M : ι → U →+ X) {t : ℕ} (hrank : RankPromise M t)
+    (hb : Fintype.card ι ≤ t) (T : ι → X → ℤˣ) (g : X → ℝ) (z : ι → ℤˣ) :
+    V M T g z = 𝔼 x, g x := by
+  have hcoef : ∀ S : Finset ι, S ≠ ∅ → coef M T g S = 0 := by
+    intro S hS
+    obtain ⟨j, hj⟩ := Finset.nonempty_iff_ne_empty.mpr hS
+    set F : (ι → X) → ℝ := fun y => ∏ i ∈ S, psi M T i (T i (y i)) with hFdef
+    have hF : F ∈ Junta ι X t :=
+      junta_of_dependsOn (S := Finset.univ)
+        (fun y y' h => by simp only [hFdef, h _ (Finset.mem_univ _)])
+        (by rw [Finset.card_univ]; exact hb)
+    have hEF : 𝔼 y, F y = 0 := by
+      have h1 := expect_pi_prod (fun i x => if i ∈ S then psi M T i (T i x) else 1)
+      have h2 : ∀ y : ι → X, F y = ∏ i, (if i ∈ S then psi M T i (T i (y i)) else 1) :=
+        fun y => (Fintype.prod_ite_mem S _).symm
+      simp only [h2]
+      rw [h1]
+      refine Finset.prod_eq_zero (Finset.mem_univ j) ?_
+      simp only [hj, ite_true]
+      exact expect_psi M T j
+    unfold coef
+    rw [expect_prod_type]
+    refine Finset.expect_eq_zero (fun x _ => ?_)
+    rw [show (fun u : U => g (x, u).1 * psiS M T S (signReads M T (x, u))) =
+      fun u => g x * psiS M T S (signReads M T (x, u)) from rfl, ← Finset.mul_expect]
+    have : 𝔼 u : U, psiS M T S (signReads M T (x, u)) = 𝔼 u : U, F (addr M (x, u)) := rfl
+    rw [this, expect_addr_junta M hrank hF x, hEF, mul_zero]
+  unfold V
+  rw [Finset.sum_eq_single (∅ : Finset ι) (fun S _ hS => by rw [hcoef S hS, zero_mul])
+    (fun h => absurd (Finset.mem_univ _) h)]
+  simp only [psiS, Finset.prod_empty, mul_one, coef]
+  rw [expect_prod_type]
+  have : Nonempty U := ⟨0⟩
+  simp only [Fintype.expect_const]
+
 end Density
 
 /-! ### Binary matrices -/
