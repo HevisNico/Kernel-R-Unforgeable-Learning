@@ -818,6 +818,185 @@ import SixFifthsTargets
 import SixFifthsCounting
 import SixFifthsRestrict
 import SixFifthsTheorem
+import AndreevCircuit
+import AndreevPairs
+import AndreevReduction
+import AndreevForcing
+import AndreevSymbols
+import AndreevLists
+import AndreevControls
+import AndreevWitness
+import AndreevDivisors
+import AndreevProduct
+import AndreevConvolution
+import AndreevSearch
+import AndreevRank
+import AndreevPowers
+import AndreevPadding
+import AndreevRate
+import AndreevVerifier
+import AndreevLocal
+import AndreevRows
+import AndreevMain
+import AndreevCharacters
+import AndreevEvaluation
+import AndreevOrbit
+import AndreevAssembly
+import AndreevCorrelation
+import AndreevCosets
+import AndreevAuxiliary
+import AndreevRotation
+import AndreevControlSearch
+import AndreevBinary
+import AndreevFrequencies
+import AndreevControlBound
+import AndreevCyclotomic
+import AndreevCRT
+import AndreevDecomposition
+import AndreevFermat
+import AndreevSubstitution
+import AndreevWeil
+import AndreevScan
+import AndreevTableau
+import AndreevBoolean
+import AndreevLevels
+import AndreevPins
+import AndreevSwitch
+import AndreevProjection
+import AndreevVerifierProjection
+import AndreevProjectionCircuit
+import AndreevFamilies
+import AndreevNonuniform
+import AndreevElimination
+import AndreevRankTests
+import AndreevGenerator
+import AndreevOrdered
+import AndreevBinaryRank
+import AndreevControlTest
+import AndreevPreferred
+import AndreevExample
+import AndreevPrimeTower
+import AndreevPrimeSearch
+import AndreevTowerFamilies
+import AndreevTowerCharacters
+import AndreevTripleMixing
+import AndreevTripleWeights
+import AndreevTowerSieve
+import AndreevBitProgram
+import AndreevBitLoop
+import AndreevBitArithmetic
+import AndreevBitPrime
+import AndreevBitField
+import AndreevBitTable
+import AndreevBitFold
+import AndreevBitWords
+import AndreevBitVerifier
+import AndreevBitConvolution
+import AndreevBitGenerator
+import AndreevBitKernel
+import AndreevBitClauses
+import AndreevBitCircuit
+import AndreevBitFactors
+import AndreevBitProduct
+import AndreevBitTests
+import AndreevBitSymbols
+import AndreevBitRows
+import AndreevBitSelect
+import AndreevBitPools
+import AndreevBitFill
+import AndreevBitForward
+import AndreevBitMap
+import AndreevBitTime
+import AndreevBitPadding
+import AndreevBitRate
+import AndreevBitRank
+import AndreevBitRankSpec
+import AndreevBitEnumeration
+import AndreevBitBases
+import AndreevBitMask
+import AndreevBitScan
+import AndreevBitPreferred
+import AndreevBitMatrixRank
+import AndreevBitAux
+import AndreevBitControl
+import AndreevBitControlRank
+import AndreevBitDifferences
+import AndreevBitControlSearch
+import AndreevBitReorder
+import AndreevBitSites
+import AndreevBitComplexity
+import AndreevTowerPairs
+import AndreevPairBounds
+import AndreevPairMixing
+import AndreevPairDamping
+import AndreevTowerMoments
+import AndreevTowerFibers
+import AndreevFixedSeries
+import AndreevTowerWindow
+import AndreevPairAbel
+import AndreevPairSmooth
+import AndreevPairBins
+import AndreevPairSegments
+import AndreevPairTower
+import AndreevPairTriangle
+import AndreevPairSymmetry
+import AndreevTowerDivisors
+import AndreevTowerSelberg
+import AndreevTowerPrimes
+import AndreevRoughTransfer
+import AndreevRoughSymmetry
+import AndreevRoughMass
+import AndreevNaturalPairs
+import AndreevPrimePowerTail
+import AndreevRoughMertens
+import AndreevRoughCutoff
+import AndreevSecondMoment
+import AndreevRoughMean
+import AndreevPowerEstimate
+import AndreevRoughPowers
+import AndreevRoughDistribution
+import AndreevSieveInterval
+import AndreevSieveSplit
+import AndreevSieveBase
+import AndreevSieveAverage
+import AndreevSieveIntervals
+import AndreevSieveScales
+import AndreevSieveWeights
+import AndreevSieveShort
+import AndreevSieveStart
+import AndreevSieveInduction
+import AndreevSieveSquare
+import AndreevTowerBound
+import AndreevParsimonious
+import AndreevBitShape
+import AndreevBitChecked
+import AndreevBitSpecialize
+import AndreevUniform
+import AndreevMachine
+import AndreevMachineControl
+import AndreevWire
+import AndreevMachineScan
+import AndreevMachineCopy
+import AndreevMachineBasic
+import AndreevMachineClock
+import AndreevMachineLoop
+import AndreevMachineCompiler
+import AndreevMachineInput
+import AndreevMachineClasses
+import AndreevMachineFlat
+import AndreevMachineHeader
+import AndreevMachineVerifier
+import AndreevMachineNet
+import AndreevMachineLogic
+import AndreevMachineFold
+import AndreevMachineCircuit
+import AndreevMachineCell
+import AndreevMachineTrace
+import AndreevMachineGrid
+import AndreevMachinePorts
+import AndreevMachineCook
+import AndreevMachineProblem
+import AndreevMachineComplete
 import QuantBall
 import QuantBallRank
 import QuantBallMain
@@ -1043,6 +1222,47 @@ def auditedModules : List Name := [
   `SixFifthsTestEOrth, `SixFifthsTestEReduce, `SixFifthsTestEAgree, `SixFifthsTestESum,
   `SixFifthsTestE, `SixFifthsOneWord, `SixFifthsTestESwap, `SixFifthsTestLGlue, `SixFifthsTargets,
   `SixFifthsCounting, `SixFifthsRestrict, `SixFifthsTheorem,
+  `AndreevCircuit, `AndreevPairs, `AndreevReduction, `AndreevForcing, `AndreevSymbols,
+  `AndreevLists, `AndreevControls, `AndreevWitness, `AndreevDivisors, `AndreevProduct,
+  `AndreevConvolution, `AndreevSearch, `AndreevRank, `AndreevPowers, `AndreevPadding,
+  `AndreevRate, `AndreevVerifier, `AndreevLocal, `AndreevRows, `AndreevMain, `AndreevCharacters,
+  `AndreevEvaluation, `AndreevOrbit, `AndreevAssembly, `AndreevCorrelation, `AndreevCosets,
+  `AndreevAuxiliary, `AndreevRotation, `AndreevControlSearch, `AndreevBinary, `AndreevFrequencies,
+  `AndreevControlBound, `AndreevCyclotomic, `AndreevCRT, `AndreevDecomposition, `AndreevFermat,
+  `AndreevSubstitution, `AndreevWeil, `AndreevScan, `AndreevTableau, `AndreevBoolean,
+  `AndreevLevels, `AndreevPins, `AndreevSwitch, `AndreevProjection, `AndreevVerifierProjection,
+  `AndreevProjectionCircuit, `AndreevFamilies, `AndreevNonuniform, `AndreevElimination,
+  `AndreevRankTests, `AndreevGenerator, `AndreevOrdered, `AndreevBinaryRank, `AndreevControlTest,
+  `AndreevPreferred, `AndreevExample, `AndreevPrimeTower, `AndreevPrimeSearch,
+  `AndreevTowerFamilies, `AndreevTowerCharacters, `AndreevTripleMixing, `AndreevTripleWeights,
+  `AndreevTowerSieve, `AndreevBitProgram, `AndreevBitLoop, `AndreevBitArithmetic,
+  `AndreevBitPrime, `AndreevBitField, `AndreevBitTable, `AndreevBitFold, `AndreevBitWords,
+  `AndreevBitVerifier, `AndreevBitConvolution, `AndreevBitGenerator, `AndreevBitKernel,
+  `AndreevBitClauses, `AndreevBitCircuit, `AndreevBitFactors, `AndreevBitProduct,
+  `AndreevBitTests, `AndreevBitSymbols, `AndreevBitRows, `AndreevBitSelect, `AndreevBitPools,
+  `AndreevBitFill, `AndreevBitForward, `AndreevBitMap, `AndreevBitTime, `AndreevBitPadding,
+  `AndreevBitRate, `AndreevBitRank, `AndreevBitRankSpec, `AndreevBitEnumeration, `AndreevBitBases,
+  `AndreevBitMask, `AndreevBitScan, `AndreevBitPreferred, `AndreevBitMatrixRank, `AndreevBitAux,
+  `AndreevBitControl, `AndreevBitControlRank, `AndreevBitDifferences, `AndreevBitControlSearch,
+  `AndreevBitReorder, `AndreevBitSites, `AndreevBitComplexity, `AndreevTowerPairs,
+  `AndreevPairBounds, `AndreevPairMixing, `AndreevPairDamping, `AndreevTowerMoments,
+  `AndreevTowerFibers, `AndreevFixedSeries, `AndreevTowerWindow, `AndreevPairAbel,
+  `AndreevPairSmooth, `AndreevPairBins, `AndreevPairSegments, `AndreevPairTower,
+  `AndreevPairTriangle, `AndreevPairSymmetry, `AndreevTowerDivisors, `AndreevTowerSelberg,
+  `AndreevTowerPrimes, `AndreevRoughTransfer, `AndreevRoughSymmetry, `AndreevRoughMass,
+  `AndreevNaturalPairs, `AndreevPrimePowerTail, `AndreevRoughMertens, `AndreevRoughCutoff,
+  `AndreevSecondMoment, `AndreevRoughMean, `AndreevPowerEstimate, `AndreevRoughPowers,
+  `AndreevRoughDistribution, `AndreevSieveInterval, `AndreevSieveSplit, `AndreevSieveBase,
+  `AndreevSieveAverage, `AndreevSieveIntervals, `AndreevSieveScales, `AndreevSieveWeights,
+  `AndreevSieveShort, `AndreevSieveStart, `AndreevSieveInduction, `AndreevSieveSquare,
+  `AndreevTowerBound, `AndreevParsimonious, `AndreevBitShape, `AndreevBitChecked,
+  `AndreevBitSpecialize, `AndreevUniform, `AndreevMachine, `AndreevMachineControl, `AndreevWire,
+  `AndreevMachineScan, `AndreevMachineCopy, `AndreevMachineBasic, `AndreevMachineClock,
+  `AndreevMachineLoop, `AndreevMachineCompiler, `AndreevMachineInput, `AndreevMachineClasses,
+  `AndreevMachineFlat, `AndreevMachineHeader, `AndreevMachineVerifier, `AndreevMachineNet,
+  `AndreevMachineLogic, `AndreevMachineFold, `AndreevMachineCircuit, `AndreevMachineCell,
+  `AndreevMachineTrace, `AndreevMachineGrid, `AndreevMachinePorts, `AndreevMachineCook,
+  `AndreevMachineProblem, `AndreevMachineComplete,
   `QuantBall, `QuantBallRank, `QuantBallMain, `QuantBallAsymp, `QuantBallSelect, `QuantBallLower,
   `QuantBallBlocks, `QuantBallCritical, `QuantBallRemarks, `QuantLargeMoment, `QuantLargeHankel,
   `QuantLargeMinor, `QuantLargeDetect, `QuantLargeExponents, `QuantLargeDense, `QuantLarge,
