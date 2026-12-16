@@ -201,6 +201,18 @@ theorem moment_poly_totalDegree {n r d a : ℕ} (P : MvPolynomial (Fin n) F)
     rw [← Nat.mul_add, Nat.sub_add_cancel hrd]
   omega
 
+/-- Lemma `mom` with weight one (the form used in the bounded-field case): the unweighted sum
+`x ↦ ∑_{t ∈ F^r} g(x + A t)` has degree at most `(q - 1)(d - r) + a`. -/
+theorem moment_poly_one {n r d a : ℕ} (P : MvPolynomial (Fin n) F)
+    (hP : P.totalDegree ≤ (Fintype.card F - 1) * d + a) (hrd : r ≤ d)
+    (A : Matrix (Fin n) (Fin r) F) :
+    ∃ M : MvPolynomial (Fin n) F,
+      (∀ x, eval x M = ∑ t : Fin r → F, eval (x + A *ᵥ t) P) ∧
+      M.totalDegree ≤ (Fintype.card F - 1) * (d - r) + a := by
+  obtain ⟨M, hM, hdeg⟩ := moment_poly_totalDegree P hP hrd (1 : MvPolynomial (Fin r) F) A
+  refine ⟨M, fun x => by simp [hM], ?_⟩
+  simpa using hdeg
+
 /-- The weight `(b · t) ^ j` used for the moment matrices. -/
 noncomputable def projPow {r : ℕ} (b : Fin r → F) (j : ℕ) : MvPolynomial (Fin r) F :=
   (∑ k, C (b k) * X k) ^ j
