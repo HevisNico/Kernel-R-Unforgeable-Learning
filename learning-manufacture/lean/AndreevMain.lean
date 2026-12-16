@@ -1,7 +1,7 @@
 module
 
 public import AndreevControlBound
-public import AndreevParsimonious
+public import AndreevUniform
 public import AndreevTowerBound
 public import AndreevSubstitution
 public import AndreevRate
@@ -148,6 +148,18 @@ Each fixed pair of parameters gives one program for all circuit sizes. -/
 theorem rate_program (ha : 0 < a) (hab : a < b) :
     Parsimonious (rateTarget a b) (Pad.reduce a b) :=
   rate_of_estimate (search quadratic_bound) quadratic_bound Tower.linnik ha hab
+
+open BitProgram in
+/-- Uniform reduction from generated verifier circuits to equal lists,
+including the verifier on arbitrary input and certificate tables. -/
+theorem equal_uniform : UniformReduction equalTarget Verifier.equal Forward.reduce :=
+  equal_program.uniform equal_allows Verifier.fast_equal
+
+open BitProgram in
+/-- Uniform reduction to a fixed rate with unrestricted lists. -/
+theorem rate_uniform (ha : 0 < a) (hab : a < b) :
+    UniformReduction (rateTarget a b) (Verifier.rate a b) (Pad.reduce a b) :=
+  (rate_program ha hab).uniform (rate_allows a b) (Verifier.fast_rate a b)
 
 /-- Boolean-matrix version of the finite part of Theorem 1. -/
 theorem equal_lists (circuit : Circuit n v) :
