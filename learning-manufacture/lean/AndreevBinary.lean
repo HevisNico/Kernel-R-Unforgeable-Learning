@@ -19,8 +19,8 @@ open scoped Classical
 
 variable {K ι : Type} [Field K] {n d : ℕ}
 
-theorem nonsquare {R : ι → K[X]} (prime : ∀ i, Prime (R i))
-    (normal : ∀ i, (R i).eval 0 = 1) (inj : Function.Injective R)
+theorem nonsquare {x : K} {R : ι → K[X]} (prime : ∀ i, Prime (R i))
+    (normal : ∀ i, (R i).eval x = 1) (inj : Function.Injective R)
     {S : Finset ι} (hs : S.Nonempty) : ¬ScalarSquare (∏ i ∈ S, R i) := by
   obtain ⟨i, hi⟩ := hs
   rintro ⟨a, H, e⟩
@@ -39,7 +39,7 @@ theorem nonsquare {R : ι → K[X]} (prime : ∀ i, Prime (R i))
   obtain ⟨j, hj, g, hg⟩ := ((prime i).dvd_finsetProd_iff _).mp twice
   have hu := ((prime j).irreducible.isUnit_or_isUnit hg).resolve_left (prime i).not_isUnit
   obtain ⟨u, _, rfl⟩ := Polynomial.isUnit_iff.mp hu
-  have hu1 := congrArg (eval 0) hg
+  have hu1 := congrArg (eval x) hg
   rw [normal, eval_mul, normal, eval_C, one_mul] at hu1
   apply (mem_erase.mp hj).1
   apply inj

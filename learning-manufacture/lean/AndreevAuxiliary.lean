@@ -8,7 +8,8 @@ public import AndreevCosets
 Each search imposes two ternary conditions and one binary linear form.
 After full column rank has been attained an arbitrary nonzero form can
 be retained. The candidate count still lets us avoid every previous
-choice. Only estimates on individual nonzero Fourier modes are assumed.
+choice. The mixed Fourier estimate is one way of supplying each new
+parameter. The main reduction uses the cubic substitution instead.
 -/
 
 @[expose] public section
@@ -47,6 +48,10 @@ structure Parameters (r : Roots v D t) (c : Coord K 2) where
   good : ∀ i, valid t (u i)
   full : span (ZMod 2) (Set.range (r.column c ∘ u)) = ⊤
 
+def Fresh : Prop := ∀ (S : Finset K), S.card < 2 * (v+1) → ∀ f : Form v, f ≠ 0 →
+  ∃ u, u ∉ S ∧ valid t u ∧ f (r.column c u) ≠ 0
+
+section
 variable [Fintype K]
 
 theorem exists_roots (t : Coord K 3) (three : 3 ∣ D) (div : D ∣ Fintype.card K - 1)
@@ -93,6 +98,13 @@ theorem fresh (S : Finset K) (small : S.card < 2 * (v+1)) (f : Form v) (nf : f �
   · rw [sub_eq_zero.mp hf]
     exact one_ne_zero
 
+theorem fresh_of_estimate : r.Fresh c := r.fresh c hd size est
+
+end
+
+variable (supply : r.Fresh c)
+include supply
+
 theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
     ∃ S : Finset K, S.card = k ∧ (∀ u ∈ S, valid t u) ∧
       min k (v+1) ≤ finrank (ZMod 2) (r.space c S) := by
@@ -110,7 +122,7 @@ theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
       obtain ⟨f, nf, kill⟩ := exists_le_ker_of_lt_top _ (lt_top_iff_ne_top.mpr h)
       exact ⟨f, nf, fun _ => kill⟩
     obtain ⟨f, nf, kill⟩ := step
-    obtain ⟨x, nx, gx, fx⟩ := r.fresh c hd size est S (by omega) f nf
+    obtain ⟨x, nx, gx, fx⟩ := supply S (by omega) f nf
     refine ⟨insert x S, by rw [card_insert_of_notMem nx, he], ?_, ?_⟩
     · intro u hu
       rcases mem_insert.mp hu with rfl | old
@@ -127,7 +139,7 @@ theorem grow (k : ℕ) (hk : k ≤ 2 * (v+1)) :
     omega
 
 theorem auxiliary : Nonempty (r.Parameters c) := by
-  obtain ⟨S, he, good, rank⟩ := r.grow c hd size est (2 * (v+1)) le_rfl
+  obtain ⟨S, he, good, rank⟩ := r.grow c supply (2 * (v+1)) le_rfl
   have full : r.space c S = ⊤ := by
     apply eq_top_of_finrank_eq
     refine le_antisymm (finrank_le _) ?_
