@@ -71,7 +71,7 @@ theorem minkowskiSplit_of_sum {Ω : Type*} (Ωs : Finset Ω) (V : ℕ) (f : ℕ 
 
 /-! ### The character of the Fejér expansion is the standard one -/
 
-theorem psi_e {n : ℕ} (j : ℤ) : ψ n ((j : ZMod (2^n))) = e ((j : ℝ) / 2^n) := by
+theorem psi_e {n : ℕ} (j : ℤ) : ψ n ((j : ZMod (2^n))) = e ((j : ℝ) / ((2^n : ℕ) : ℝ)) := by
   rw [ZMod.stdAddChar_coe, e]
   congr 1
   push_cast
@@ -79,7 +79,7 @@ theorem psi_e {n : ℕ} (j : ℤ) : ψ n ((j : ZMod (2^n))) = e ((j : ℝ) / 2^n
 
 /-- The phase of the Fejér expansion in terms of the standard character. -/
 theorem e_val (n : ℕ) (h : ℤ) (x : G n) :
-    e ((h : ℝ) * (x.val : ℝ) / 2^n) = ψ n ((h : ZMod (2^n)) * x) := by
+    e ((h : ℝ) * (x.val : ℝ) / ((2^n : ℕ) : ℝ)) = ψ n ((h : ZMod (2^n)) * x) := by
   have hx : (h : ZMod (2^n)) * x = ((h * (x.val : ℤ) : ℤ) : ZMod (2^n)) := by
     push_cast
     rw [ZMod.natCast_zmod_val]
@@ -87,5 +87,128 @@ theorem e_val (n : ℕ) (h : ℤ) (x : G n) :
   congr 1
   push_cast
   ring
+
+/-! ### `M_h` for test L -/
+
+/-- The patterns of the varying digits of both words. -/
+def pats (X Y : Word) : Finset (Word × Word) := X.powerset ×ˢ Y.powerset
+
+theorem pats_card (X Y : Word) : (pats X Y).card = 2^X.card * 2^Y.card := by
+  rw [pats, card_product, card_powerset, card_powerset]
+
+/-- The product of the tested pair at the pattern `q`, the varying digits of
+`x` in `X` and of `y` in `Y` being set to `q`. -/
+def prodPat (n : ℕ) (X Y : Word) (z : Pair) (q : Word × Word) : G n :=
+  val n (z.1 \ X ∪ q.1) * val n (z.2 \ Y ∪ q.2)
+
+/-- `M_h` of the Fejér expansion, for the family of products of test L. -/
+theorem mfam_eq (n : ℕ) (X Y : Word) (z : Pair) (h : ℤ) :
+    Mfam (pats X Y) (prodPat n X Y z) h =
+      𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset,
+        ψ n ((h : ZMod (2^n)) * val n (z.1 \ X ∪ a) * val n (z.2 \ Y ∪ b)) := by
+  unfold Mfam
+  rw [pats, expect_product]
+  simp only [prodPat]
+  refine expect_congr rfl fun a _ => expect_congr rfl fun b _ => ?_
+  rw [e_val, mul_assoc]
+
+/-- One cross term of the expansion of `‖∑ c_h M_h‖²`: the product
+`M_h conj M_{h'}` for `h = 2^v i` and `h' = 2^v j` is the average of the
+phases of `SixFifthsEnergy`. -/
+theorem mfam_cross (n : ℕ) (X Y : Word) (z : Pair) (v : ℕ) (i j : ℤ) :
+    Mfam (pats X Y) (prodPat n X Y z) (2^v * i) *
+        conj (Mfam (pats X Y) (prodPat n X Y z) (2^v * j)) =
+      𝔼 q ∈ pats X Y, 𝔼 q' ∈ pats X Y,
+        crossPhase n X Y v i j q.1 q.2 q'.1 q'.2 z := by
+  have hc : conj (Mfam (pats X Y) (prodPat n X Y z) (2^v * j)) =
+      𝔼 q' ∈ pats X Y, ψ n (-(((2^v * j : ℤ) : ZMod (2^n)) * val n (z.1 \ X ∪ q'.1) *
+        val n (z.2 \ Y ∪ q'.2))) := by
+    unfold Mfam
+    rw [SixFifths.Lattice.conj_expect]
+    simp only [prodPat]
+    refine expect_congr rfl fun q' _ => ?_
+    rw [AddChar.map_neg_eq_conj, e_val, mul_assoc]
+  have hm : Mfam (pats X Y) (prodPat n X Y z) (2^v * i) =
+      𝔼 q ∈ pats X Y, ψ n (((2^v * i : ℤ) : ZMod (2^n)) * val n (z.1 \ X ∪ q.1) *
+        val n (z.2 \ Y ∪ q.2)) := by
+    unfold Mfam
+    simp only [prodPat]
+    refine expect_congr rfl fun q _ => ?_
+    rw [e_val, mul_assoc]
+  rw [hm, hc, expect_mul_expect]
+  refine expect_congr rfl fun q _ => expect_congr rfl fun q' _ => ?_
+  rw [crossPhase, ← AddChar.map_add_eq_mul]
+  congr 1
+  ring
+
+/-- **One cross term of (9).** For `h = 2^v i`, `h' = 2^v j` with `i, j` odd,
+the average of `M_h conj M_{h'}` over the reference pairs with `ν(x) ≤ 1` is at
+most `2^{-A'-B} f(i/j)`, where `A' = |X|` and `B = |Y|`. -/
+theorem norm_expect_mfam_cross {n m k v : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m) {X Y : Word}
+    (hX : X ⊆ range m) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X) {i j : ℤ} (hj : Odd j) :
+    ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) (2^v * i) *
+        conj (Mfam (pats X Y) (prodPat n X Y z) (2^v * j)))‖ ≤
+      t2 (-((X.card : ℝ) + Y.card)) * fRatio m X (ratio m (i, j)) := by
+  have h1 : ∀ z : Pair, (lowFlag z.1 : ℂ) * (Mfam (pats X Y) (prodPat n X Y z) (2^v * i) *
+      conj (Mfam (pats X Y) (prodPat n X Y z) (2^v * j))) =
+      𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, 𝔼 a' ∈ X.powerset, 𝔼 b' ∈ Y.powerset,
+        (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z := by
+    intro z
+    rw [mfam_cross n X Y z v i j, pats, expect_product, mul_expect]
+    refine expect_congr rfl fun a _ => ?_
+    rw [mul_expect]
+    refine expect_congr rfl fun b _ => ?_
+    rw [expect_product, mul_expect]
+    refine expect_congr rfl fun a' _ => ?_
+    rw [mul_expect]
+  have hstep : 𝔼 z ∈ space n, (lowFlag z.1 : ℂ) *
+      (Mfam (pats X Y) (prodPat n X Y z) (2^v * i) *
+        conj (Mfam (pats X Y) (prodPat n X Y z) (2^v * j))) =
+      𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, 𝔼 a' ∈ X.powerset, 𝔼 b' ∈ Y.powerset,
+        𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z := by
+    rw [expect_congr rfl (fun z _ => h1 z), expect_comm]
+    refine expect_congr rfl fun a _ => ?_
+    rw [expect_comm]
+    refine expect_congr rfl fun b _ => ?_
+    rw [expect_comm]
+    refine expect_congr rfl fun a' _ => ?_
+    rw [expect_comm]
+  rw [hstep]
+  have hnorm : ‖𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, 𝔼 a' ∈ X.powerset, 𝔼 b' ∈ Y.powerset,
+      𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖ ≤
+      𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, 𝔼 a' ∈ X.powerset, 𝔼 b' ∈ Y.powerset,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖ := by
+    refine (RCLike.norm_expect_le (K := ℂ)).trans (expect_le_expect fun a _ => ?_)
+    refine (RCLike.norm_expect_le (K := ℂ)).trans (expect_le_expect fun b _ => ?_)
+    refine (RCLike.norm_expect_le (K := ℂ)).trans (expect_le_expect fun a' _ => ?_)
+    exact RCLike.norm_expect_le (K := ℂ)
+  refine hnorm.trans ?_
+  -- the two inner averages are sums divided by the number of patterns
+  have hsum : ∀ a b : Word, (𝔼 a' ∈ X.powerset, 𝔼 b' ∈ Y.powerset,
+      ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖) =
+      ((2:ℝ)^X.card * 2^Y.card)⁻¹ * (∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+        ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖) := by
+    intro a b
+    simp only [expect_eq_sum_div_card, card_powerset]
+    rw [← sum_div, div_div, div_eq_inv_mul]
+    congr 1
+    push_cast
+    ring
+  rw [expect_congr rfl (fun a _ => expect_congr rfl (fun b _ => hsum a b))]
+  have hpull : (𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset, ((2:ℝ)^X.card * 2^Y.card)⁻¹ *
+        (∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+          ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖)) =
+      ((2:ℝ)^X.card * 2^Y.card)⁻¹ * (𝔼 a ∈ X.powerset, 𝔼 b ∈ Y.powerset,
+        ∑ a' ∈ X.powerset, ∑ b' ∈ Y.powerset,
+          ‖𝔼 z ∈ space n, (lowFlag z.1 : ℂ) * crossPhase n X Y v i j a b a' b' z‖) := by
+    rw [mul_expect]
+    refine expect_congr rfl fun a _ => ?_
+    rw [mul_expect]
+  rw [hpull]
+  have hc : t2 (-((X.card : ℝ) + Y.card)) = ((2:ℝ)^X.card * 2^Y.card)⁻¹ := by
+    rw [t2_neg, show ((X.card : ℝ) + Y.card) = (((X.card + Y.card : ℕ)) : ℝ) by push_cast; ring,
+      ← t2_nat, pow_add]
+  rw [hc]
+  exact mul_le_mul_of_nonneg_left (cross_pattern_sum hn hm hX hY h01 hj) (by positivity)
 
 end SixFifths.Lattice
