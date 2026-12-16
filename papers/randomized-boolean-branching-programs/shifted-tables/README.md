@@ -95,6 +95,16 @@ A nonzero binary polynomial of degree at most $d$ on $n$ variables has weight at
 - [Pages 8–9](weight.pdf#page=8) give sharp affine rank for integer $C$ and large $h$, an exact sequence of minimum sizes for full-rank zero-sum sets, and the leading constant for hitting sets when $C$ is a power of two, $h$ grows and $n\ge C(h+1)$.
 - [Pages 10–12](weight.pdf#page=10) give inverse-polynomial accuracy for arbitrary Boolean combinations of logarithmically many small-weight polynomials at fixed ratio. A logarithmically growing ratio is allowed in the parity-sum theorem and in the exceptional sets of the one-sided simulation. These results require structure on the tests. The unrestricted problem remains open.
 
+## Rare zeros over every finite field
+
+[Research note, 12 pages](fibers.pdf) · [LaTeX source](fibers.tex) · [Finite checks](check_fibers.py)
+
+Fix $C\ge1$ and $1\le d\le n$. On $\mathbb F_q^n$, consider polynomials of degree at most $d$ with at most $Cq^{n-d}$ zeros.
+
+- [Theorem 1](fibers.pdf#page=1) gives deterministic hitting sets of optimal order $\Theta_C(n-d+1)$ whenever $q^d$ is sufficiently large in terms of $C$. The constants are uniform in the field. The seed length is $\log_2(n-d+1)+O_C(1)$ bits. This extends the range treated in the binary note for [Tell's Open Problem 5](https://eccc.weizmann.ac.il/report/2021/120/download/#page=51). General zero densities remain open.
+- [Theorem 2](fibers.pdf#page=2) covers the zeros by at most $\lfloor C\rfloor$ affine spaces of dimension $n-d$ for large $q$. It also applies to supports with extra degree. A first projection gives polynomial equations by interpolation. A fresh projection shows that a tangent space at each regular point contains nearly $q^{n-d}$ support points. [Page 7](fibers.pdf#page=7) explains why the conclusion about values is specific to indicators.
+- [Pages 8–10](fibers.pdf#page=8) use weighted affine dependences for bounded fields and construct a short list against all affine hyperplanes. [Page 11](fibers.pdf#page=11) gives inverse-polynomial estimation and a restricted one-sided simulation over growing fields of characteristic two. The field size, weight ratio and degree must satisfy the stated inequalities.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -151,6 +161,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [rare-zero note](fibers.pdf#page=3), check the degree of the weighted determinant, passage to singular fibers on page 4 and the two different projection choices on pages 4–5.
 - In the [small-weight note](weight.pdf#page=3), check the collision cost for minimal subsets, the heavy cosets on page 6 and the cancellation of degrees on the charts on page 7.
 - In the [partition note](partitions.pdf#page=3), check degree in the exposed seed, the cost of the changed rows on page 6, the radius on page 8 and the two orders of averaging on page 11.
 - In the [reversible correction note](repairs.pdf#page=2), check the shared choice of each row across all tags, the second moment in each coset, and the degree in the tail coordinate index on page 8.
@@ -192,6 +203,9 @@ python3 check_partitions.py | diff -u partition-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode weight.tex
 pdflatex -halt-on-error -interaction=nonstopmode weight.tex
 python3 check_weight.py | diff -u weight-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
+pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
+python3 check_fibers.py | diff -u fiber-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -218,6 +232,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Reversible corrections](check_repairs.py) | Affine partitions, disjoint exchanges, pairwise score moments, tail parity and common fixed points | [repair-results.txt](repair-results.txt) |
 | [Partitions](check_partitions.py) | Visible seeds, quadratic discrepancies, support ranks, variable radii, curve blocks, combined parts and swaps | [partition-results.txt](partition-results.txt) |
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
+| [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
