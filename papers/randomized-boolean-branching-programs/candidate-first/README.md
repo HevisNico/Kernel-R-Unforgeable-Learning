@@ -32,7 +32,28 @@
 
 [Sublinear public advice at the midpoint, 15 pages (PDF)](shrinking.pdf) · [LaTeX source](shrinking.tex) · [Finite checks](check_shrinking.py) · [Recorded output](shrinking-results.txt)
 
+[A wider range for the advice tradeoff, 9 pages (PDF)](power.pdf) · [LaTeX source](power.tex) · [Finite checks](check_power.py) · [Recorded output](power-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## A wider range for the advice tradeoff
+
+**Theorem AA, [pp. 1–8](power.pdf).** Put $D=\lceil\log(4n)\rceil$. Theorem Y's advice and loss bounds now hold for **every integer $1\le v\le D$**. With unrestricted feedback, fixed error $\varepsilon$ and positive read budget, the construction needs at most
+
+$$
+\max\left(0,\left\lceil\log\binom nk\right\rceil-n+\lceil n2^{-v}\rceil\right)
+\quad\text{public bits at loss}\quad
+\log\log k+O_\varepsilon(1+v).
+$$
+
+The main gain is for $(\log D)/512<v=o(D)$. At $v$ comparable with $D$, Theorem B already suffices in the central range. One polynomial bounds evaluation for all $v$. Most public words of length $\lceil n2^{-v}\rceil$ work simultaneously by initial segments across the stated $k$ for fixed $n,v$.
+
+- For every fixed $C>0$, the gap $|k/n-1/2|\ge D^{-C}$ suffices for **zero advice and $O_{\varepsilon,C}(\log\log k)$ loss**. More generally, if $x=|k/n-1/2|>0$ and $\log(1/x)=o(\log n)$, the loss without advice is at most $\log\log k+O_\varepsilon(1+\log(1/x))$.
+- At $k=\lfloor n/2\rfloor$, at most $\lceil n/D^C\rceil$ public bits suffice with double-logarithmic loss. Taking $v=\lceil\sqrt D\rceil$ uses at most $\lceil n/2^{\sqrt D}\rceil$ bits with $O_\varepsilon(\sqrt{\log k})$ loss.
+
+A short output header samples the matrix used in all columns. Direct sums control its rank after fixing the syndrome, and averaging over accepting leaves allows different header labels to fail on different leaves. The unrestricted zero-advice midpoint at loss $\log\log k+O_\varepsilon(1)$ remains open.
+
+**Theorem AB, [p. 9](power.pdf#page=9).** For $q$ rounds, even at the midpoint, the uniform loss without advice is at most $\log\log k+O_\varepsilon(1+q\log(q+2))$. Each round announces its positions before receiving its answers. Both its size and its positions may depend on the full candidate and all prior replies. At the midpoint this gives double-logarithmic loss for $q=O(\log\log n/\log\log\log n)$ and leading coefficient one for $q=o(\log\log n/\log\log\log n)$.
 
 ## Sublinear public advice at the midpoint
 
@@ -274,7 +295,7 @@ For example, at $k=\lfloor n/2\rfloor$ the proposed loss is logarithmic for fixe
 
 ## Reproduction
 
-Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All fifteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
+Run from the repository root in Bash with Python 3.10 or later, assertions enabled, and a full TeX Live installation. All sixteen scripts use the standard library. Keep the scripts together for local imports. The recorded run used Python 3.12.16.
 
 ~~~bash
 set -eo pipefail
@@ -294,6 +315,7 @@ python3 -B check_translate.py | diff -u translate-results.txt -
 python3 -B check_condense.py | diff -u condense-results.txt -
 python3 -B check_transcripts.py | diff -u transcripts-results.txt -
 python3 -B check_shrinking.py | diff -u shrinking-results.txt -
+python3 -B check_power.py | diff -u power-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -311,10 +333,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error condense.tex
   pdflatex -interaction=nonstopmode -halt-on-error transcripts.tex
   pdflatex -interaction=nonstopmode -halt-on-error shrinking.tex
+  pdflatex -interaction=nonstopmode -halt-on-error power.tex
 done
 ~~~
 
-All fifteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All sixteen notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -341,6 +364,8 @@ The [joint translation checks](check_condense.py) reproduce the [recorded output
 The [transcript checks](check_transcripts.py) reproduce the [recorded output](transcripts-results.txt). They compare the collision formula with exhaustive enumeration of 47,700 schedules and 381,600 paths, then check 2,240 final sets, 8,163 conditional list bounds, 196 pairs of affine rank choices, 2,090 cuts and four quarter-length budgets. The two-path criterion is checked against 6,480 trees and 19,200 ordered tests, with 32 global flips, 276 uniform mask pairs and 1,536 bounds compared to exact optimal hit counts. For one example at depths 2 through 8, the maximum number of hits drops from every path to two.
 
 The [shrinking-rate checks](check_shrinking.py) reproduce the [recorded output](shrinking-results.txt). They cover 44,070 Vandermonde column sets, 1,280 rank tests, 64 greedy steps, 4,096 cubics, 9,261 deficit transitions, 135,744 projection steps, 4,097 merger stages and 82,211 advice budgets. The small prefix models check 58,304 deficits, 123 matchings and 1,920 ordered edges across scales.
+
+The [advice and round checks](check_power.py) reproduce the [recorded output](power-results.txt). They cover 12,288 header tests, 172,032 column tests, 8,192 leaf counts including 1,152 with mixed rank outcomes, 1,024 translations, 1,836 round recurrences and 193,686 advice budgets.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
