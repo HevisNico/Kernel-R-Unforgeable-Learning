@@ -1,0 +1,507 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Deterministic reductions for prime-field POLY},pdfsubject={FischPoly, cyclic orbits and witness counting}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Supplement \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Orbit construction for review}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 9}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.08}\raggedbottom
+\newcommand{\bodytype}{\fontsize{10.7pt}{13.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\newcommand{\urlrepo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/daedb94d99896520171e05044ac3cc001c13c19f/learning-manufacture/}
+\newcommand{\repofile}[2]{\href{\urlrepo#1}{\texttt{#2}}}
+\newcommand{\NAE}{\operatorname{NAE}}
+\newcommand{\ellb}{\lambda_2}
+\newcommand{\ellt}{\lambda_3}
+\newcommand{\bs}{\symbf{1}}
+\begin{document}
+\color{ink}\bodytype
+
+
+\kk{01 \quad / \quad RESEARCH QUESTION}
+{\sffamily\bfseries\fontsize{20.5pt}{24pt}\selectfont Deterministic reductions for prime-field POLY\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}Can we encode a verifier deterministically and preserve its exact number of accepting assignments?\par}
+
+For a prime \(p\) and a Boolean \(p\times p\) matrix \(Y\), write \(H_{p,t}(Y)=1\) if there is an
+\(f\in\GF[X]\) of degree \(<t\) with \(Y(x,f(x))=1\) at every \(x\in\GF\). Count the zero
+polynomial as having degree \(-\infty\). This is Andreev's problem [1] with degree bound
+\(t-1\). We use the explicit matrix encoding throughout.
+
+\boxnote{\krbold{Proposed theorem for independent review.} There is a deterministic polynomial-time
+reduction from Boolean circuit satisfiability to \(H_{p,t}\) over prime fields. The number of
+satisfying input assignments equals the number of admissible polynomials. Every output row has
+exactly \(k=(p+3)/4\) ones, with \(p\equiv1\bmod4\). The parameters obey
+\[
+ L_t=\lfloor\log_2 t\rfloor+1,\qquad 64t^2L_t<p\le128t^2L_t.
+\]
+At a fixed verifier input length the construction can make each matrix bit a constant, an input
+bit or its complement. Section 7 specifies one prime per selected FischPoly length.}
+
+\krsub{Why another construction?}
+The first note [2, Section 4] uses irreducible polynomials with prescribed evaluations.
+Counting them suffices for nonuniform circuits. Sampling gives an expected polynomial-time
+construction. Here we change the choice of primes and the encoding. Each variable gets a
+multiplicative orbit of linear factors. Their multiplicities encode the occurrences of signed
+literals. A binary linear system forces all factors in one orbit to make the same choice.
+
+The point that needs the closest review is the interaction of two kinds of rows. At roots of
+repeated factors we must exclude partial choices. At other rows we need the choices to agree
+around an entire orbit. The same auxiliary factors must solve both systems, without changing
+any clause. Sections 3--5 give the construction and the witness bijection.
+
+\krsub{Reading guide}
+Section 2 describes the tests in one row. Sections 3--5 follow an example over
+\(\F_{65\,521}\) from signed triples to the two matrices and finally to a witness.
+Section 6 proves that adding entries to reach the promised row size preserves the witness
+set. Section 7 explains how to select a prime of polynomial size.
+
+\krsub{What this would settle}
+The proposed reduction would give NP-completeness and a parsimonious counting reduction.
+Section 8 treats a separate version with fixed rational rate and unrestricted row sizes. The
+first note's least-prime subsequence is unchanged. The new selector satisfies \texttt{fisch\_poly\_sharp}~[3].
+
+\krbold{The last negation remains open.} NP-completeness alone supplies no superpolynomial
+size bound at \(m-1\) NOT gates. These are paper arguments. Section 9 reports finite checks.
+No part of this supplement has been verified in Lean.
+
+\ptitle{02 \quad / \quad READING FACTORS}{What one row can observe}
+
+Fix \(D=3^h\) with \(h\ge1\), \(4D\mid p-1\) and \(p\ge D^{16}\). For a generator \(g\) of
+\(\GF^\times\), put \(\lambda_r(g^a)=a\bmod r\) for \(r=2,3\). These maps send products to
+sums. Call their values a bit and a trit, respectively. Neither is used at zero. Squares in a row test include zero unless
+explicitly excluded.
+
+\krsub{Two square tests}
+Let \(P\in\GF[X]\) be a product of factors with constant term one and \(2\deg P<t\). At row
+\(x\), allow only symbols \(y\) such that \(y\) and \(y+P(x)\) are squares. At \(x=0\) require
+\(y=0\). Section 6 will justify the following implication even after filling rows to a common
+size. Any admissible \(f\) has
+\[
+ f=A^2,\qquad f+P=C^2,\qquad U=C+A,\qquad V=C-A,\qquad UV=P.
+\]
+At zero, \(U(0)=V(0)=\pm1\). Choose the simultaneous sign giving \(U(0)=V(0)=1\). Thus
+\(U,V\) are normalized complementary divisors and
+\[
+                         f=(U-V)^2/4.
+\]
+Conversely each such pair gives a polynomial of degree \(<t\) passing both tests and the
+anchor. The second square is \((U+V)^2/4\). The only remaining ambiguity is exchange of the
+two divisors. Indeed each polynomial square determines its square root up to sign, and the
+normalization fixes \(C(0)=1\).
+
+\krsub{Recovering information without ordering the divisors}
+At a row with \(c=P(x)\ne0\), enumerate \(u\in\GF^\times\), put \(w=c/u\), and encode
+\(y=(u-w)^2/4\). This enumerates the entire set passing the two tests by taking square roots
+of \(y\) and \(y+c\). The pair \(u^2,w^2\) is determined without order by
+\[
+              u^2+w^2=4y+2c,\qquad u^2w^2=c^2 .
+\]
+The remaining possibilities exchange \(u,w\) or negate both. Consequently these predicates
+can be imposed by a single row list.
+
+\krbold{Control.} Both \(u,w\) are squares. Here \(-1\) is a square since \(4\mid p-1\).
+
+\krbold{Clause.} Require \(\ellt(u/w)\ne0\), or require equality to zero. Exchange negates
+the trit, leaving the decision invariant.
+
+\krbold{Root.} When \(c=0\), require \(4y\) to be a \emph{nonzero fourth power}. Exactly one
+of \(U(x),V(x)\) then vanishes. The other is a square, since its square is \(4y\) and \(-1\)
+is a square. Thus every copy of a repeated linear factor goes to the same divisor.
+
+\boxnote{\krbold{Why require a fourth power at a root?} If \(P\) contains \((1-X/a)^5\),
+the two square tests alone permit a split of two copies into \(U\) and three into \(V\).
+Both divisors then vanish at \(a\), so \(f(a)=0\). Excluding zero rules out the split.
+The fourth-power condition reduces the list from \((p-1)/2\) nonzero squares to
+\((p-1)/4\) entries. Section 5 accounts for the extra binary equation that this costs.}
+
+\ptitle{03 \quad / \quad TERNARY EQUATIONS}{Programming a clause at each orbit point}
+
+Take \(1\le v\le D\) variables and at most \(D\) triples of signed literals, indexed from zero.
+A triple passes \(\NAE\) if its three bits are not all equal. Put \(c_{ji}\in\F_3\) equal to
+the number of positive occurrences of variable \(i\) in triple \(j\) minus the number of
+negative occurrences. Fill unused coefficient rows with zeros and leave them untested. Then
+\[
+ \NAE_j(b)\quad\Longleftrightarrow\quad
+ \sum_{i=1}^{v}c_{ji}(2b_i-1)\ne0\quad\text{in }\F_3 .
+\]
+The three signed summands before collecting repetitions are \(1\) or \(-1\). Their integer
+sum is divisible by three exactly when they agree.
+
+\krsub{The character estimate used below}
+We use Weil's bound [4]. If \(\chi\) has order \(r>1\) and a polynomial with \(s\) distinct
+geometric roots is not a constant times an \(r\)-th power, then
+\(\left|\sum_x\chi(F(x))\right|\le(s-1)\sqrt p\), with \(\chi(0)=0\).
+
+We will count solutions of \(a\) independent binary and \(b\) independent ternary linear
+conditions on character values. Whenever every nontrivial Fourier term satisfies the above
+hypothesis with at most \(s\) roots, excluding \(e\) field points leaves at least
+\[
+                   p/(2^a3^b)-(s-1)\sqrt p-e
+\]
+solutions. Expand the indicators by character orthogonality. The constant term counts
+\((p-e)/(2^a3^b)\). Each other sum costs at most \((s-1)\sqrt p+e\) before averaging.
+Below we check the nonpower condition each time.
+
+\krsub{Choosing the linear factors}
+Put \(\zeta=g^{(p-1)/D}\) and \(\mu=\langle\zeta\rangle\). Use \(\zeta^j\) as row \(j\) of
+the clause system. Select distinct cosets \(a_i\mu\) with \(\ellt(1-a_i^{-D})=1\) or \(2\).
+Indeed, in \(z=a^{-1}\) the condition \(\ellt(1-z^D)=1\) alone has at least
+\(p/3-(D-1)\sqrt p-D-1>vD\) solutions away from zero and \(\mu\), since \(1-z^D\)
+has simple roots. Take the linear factors \(R_{i\ell}=1-X/(a_i\zeta^\ell)\),
+\(0\le\ell<D\).
+
+For each \(i\) solve over \(\F_3\) for the multiplicities modulo three,
+\[
+ \sum_{\ell=0}^{D-1}e_{i\ell}\ellt(1-\zeta^{j-\ell}/a_i)=c_{ji}
+ \qquad(0\le j<D).
+\]
+This is cyclic convolution. In \(\F_3[Z]/(Z^D-1)=\F_3[Z]/((Z-1)^D)\) its multiplier
+evaluates at one to \(\ellt(\prod_j(1-\zeta^j/a_i))=\ellt(1-a_i^{-D})\ne0\).
+It is a unit. Lift residues \(0,1,2\) to \(3,1,5\), respectively. All multiplicities
+are odd, so their binary characters are unchanged.
+
+\boxnote{\krbold{Example, part 1.} For \(p=65\,521,\ D=3,\ g=17\), take the signed triples
+\((1,1,2),(-2,1,-1)\). With \(a_1=2,\ a_2=3\), the two systems modulo three are
+\[
+ \begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}
+ \begin{pmatrix}3\\1\\1\end{pmatrix}=\begin{pmatrix}2\\0\\0\end{pmatrix},
+ \qquad
+ I_3\begin{pmatrix}1\\5\\3\end{pmatrix}=\begin{pmatrix}1\\2\\0\end{pmatrix}.
+\]
+This worked example uses the directly checked conditions of Section 9 in place of
+the sufficient asymptotic bounds.}
+
+\ptitle{04 \quad / \quad BINARY EQUATIONS}{Choosing the auxiliary factors and rows}
+
+Set \(S=vD\). Alongside the \(S\) distinct linear factors, take \(S\) auxiliary polynomials
+\(Q_s=1-u_sX^D\), with distinct \(u_s\) satisfying
+\(\ellt(u_s)=1,\ \ellt(1-u_s)=0\). They contribute zero trit at every clause point.
+Each is irreducible. For \(\alpha^D=1/u_s\), Frobenius sends \(\alpha\) to
+\(\alpha u_s^{-(p-1)/D}\). The multiplier is in \(\GF\) and has order \(D\) because
+\(D\) is a power of three and the discrete logarithm of \(u_s\) to base \(g\) is prime to three.
+The orbit thus has length \(D\).
+
+Define binary vectors \(B(x)=(\ellb(Q_s(x)))_s\) and, off the linear roots,
+\(L(x)=(\ellb(R_{i\ell}(x)))_{i,\ell}\). Let \(E\subset\F_2^S\) consist of vectors with
+even sum in each block of length \(D\). Write \(\Delta(x)=L(x)+L(\zeta x)\in E\).
+
+\krsub{First make the root rows independent}
+Choose the \(u_s\) so the \(v\) rows \(B(a_i)\) are independent. If the columns chosen so
+far do not span \(\F_2^v\), take a nonzero annihilator \(w\) and impose in addition
+\(\sum_i w_i\ellb(1-a_i^D u)=1\) on the next column. For the remaining columns use any
+fixed nonzero \(w\) with the same test. In the order-six character expansion, the linear
+factors \(u,1-u,1-a_i^D u\) have distinct roots. Every nontrivial term has a multiplicity
+nonzero modulo six at some root. Section 3 gives at least
+\(p/18-(v+1)\sqrt p-(v+2)>S\) candidates, enough to avoid all repetitions.
+
+\krsub{Extend two bases at once}
+Greedily choose \(S-v\) representatives \(x\) outside zero, \(\mu\) and the root orbits.
+Require a new pivot for \(\Delta(x)\) in \(E\), a new pivot for \(B(x)\) beyond the root
+and earlier control rows, and, writing \(\bs\) for the all-ones vector,
+\[
+                    \bs\cdot L(x)+\bs\cdot B(x)=0 .
+\]
+To see existence, prescribe value one for a linear functional on each new vector, vanishing
+on the previous span and nonzero on the ambient space \(E\) or \(\F_2^S\), respectively.
+The map \(L\mapsto L+\mathrm{shift}(L)\) has image \(E\), by its block-constant kernel.
+The pulled-back first functional has a nonzero coefficient vector of even block sums.
+The displayed parity has odd block sums on \(L\). The third functional, on \(B\) alone, cannot lie in the span of those two. Thus the three conditions are independent.
+
+Each nontrivial binary term uses a nonempty product of distinct, coprime, separable
+\(R_{i\ell},Q_s\). At least
+\(p/8-(S+DS-1)\sqrt p-(1+D+S)>0\) points work by Section 3. Since \(B\) is constant on
+each orbit, an old orbit cannot supply a new pivot. All numerical margins here follow from
+\(v\le D,\ D\ge3,\ \sqrt p\ge D^8\).
+
+\boxnote{\krbold{Example, part 2.} Take \(u_s=21,40,48,51,56,61\) in order and control
+representatives \(6,13,15,28\). The left matrix has the four difference rows.
+The right matrix starts with \(B(2),B(3)\) and then uses the control rows.
+\[
+ \begin{pmatrix}
+ 1&1&0&0&0&0\\0&0&0&1&1&0\\1&0&1&1&1&0\\0&1&1&0&1&1
+ \end{pmatrix}\qquad
+ \begin{pmatrix}
+ 0&1&0&1&0&0\\1&1&1&1&0&1\\0&0&1&0&0&1\\
+ 0&1&1&1&1&0\\1&0&1&1&1&1\\1&1&0&1&1&0
+ \end{pmatrix}
+\]
+Their binary ranks are four and six.}
+
+\ptitle{05 \quad / \quad WITNESS BIJECTION}{Why every accepted partition is intended}
+Form the polynomial
+\[
+ P=\prod_{i,\ell} R_{i\ell}^{e_{i\ell}}\prod_{s=1}^S Q_s,\qquad
+ \deg P\le(5+D)S<3D^3 .
+\]
+Take \(t\ge6D^3\). Use the two square tests everywhere, the anchor at zero, and the root
+test at every \(a_i\zeta^\ell\). Use the control test on each \emph{whole} orbit chosen in
+Section 4 and the nonzero clause test at each used point of \(\mu\). Assume for now that
+both polynomials in Section 2 are forced to be squares. Section 6 proves this step.
+
+\krsub{Every accepted polynomial gives an assignment}
+Let \(z_{i\ell}=1\) if the whole power of \(R_{i\ell}\) goes into \(U\), and zero if it
+goes into \(V\). The root test precludes every interior multiplicity. Let \(s\in\F_2^S\)
+record the auxiliary factors assigned to \(U\). At every control point \(x\) we have
+\[
+                      L(x)\cdot z+B(x)\cdot s=0,
+\]
+since all \(e_{i\ell}\) are odd. Adding the equation at \(\zeta x\) gives
+\(\Delta(x)\cdot z=0\). The selected differences span \(E\), so \(z\in E^\perp\) is
+constant on each block. Call these constants \(b_i\).
+
+At the clause point \(\zeta^j\), the trit of \(U/V\) is then exactly
+\(\sum_i(2b_i-1)c_{ji}\) by Section 3 and the zero contribution of all \(Q_s\). This
+enforces each triple, including triples with repeated or negated variables.
+
+\krsub{Every assignment has exactly one auxiliary choice}
+For block-constant \(z\), one equation per control representative suffices. Both terms
+are constant on the orbit, and Section 4 made the total character of \(P\) zero there.
+Thus \(U\) being a square forces \(V\) to be one too.
+
+At root \(a_i\), the nonvanishing side is \(U\) if \(b_i=0\) and \(V\) if \(b_i=1\).
+Let \(h_{ij}=\ellb(1-(a_i/a_j)^D)\) for \(j\ne i\). The condition on this side is
+\[
+ B(a_i)\cdot s=b_i\, B(a_i)\cdot\bs+
+                      \sum_{j\ne i}(b_j+b_i)h_{ij}\qquad\text{over }\F_2 .
+\]
+Indeed the product of the linear factors in block \(j\) is \(1-(X/a_j)^D\) before
+the odd powers. If \(b_i=0\) the nonvanishing side uses block indicators \(b_j\) and auxiliary choices \(s\).
+If \(b_i=1\) these become \(1+b_j\) and \(\bs+s\). This yields the displayed equation
+at every point of the orbit.
+
+The \(v\) root rows and \(S-v\) control rows form an invertible matrix on \(s\).
+The unique solution works for every satisfying \(b\). Complementing all bits exchanges
+\(U,V\), and by Section 2 this is the only identification. There is one polynomial per
+complementary pair.
+
+\boxnote{\krbold{Example, part 3.} The triples require the two bits to differ. For
+\(b=(0,1)\) the auxiliary solution is \(s=(1,1,0,1,0,0)\).
+The resulting \(f\) has degree 36 and values \(29\,244\) and \(12\,243\) at \(1\) and
+\(\zeta=16\,673\). The complementary assignment gives exactly the same polynomial.}
+
+\ptitle{06 \quad / \quad EQUAL ROW SIZES}{Why the extra symbols are harmless}
+
+Take \(t\) with \(64t^2 L_t<p\) and \(t\ge6D^3\). Put \(k=(p+3)/4\).
+Call the anchor, root, control and used clause rows special. Their number is at most
+\[
+                  1+S+D(S-v)+D=1+vD^2+D\le 2D^3 .
+\]
+All other rows are ordinary. Every field root of \(P\) is among the special rows.
+
+\krsub{Filling the lists}
+For \(c\ne0\) write \(\chi\) for the quadratic character with \(\chi(0)=0\).
+The number of simultaneous squares \(y,y+c\) is
+\[
+ N(c)=\frac{p+1+\chi(c)+\chi(-c)}4
+      =\begin{cases}k&\chi(c)=1,\\ k-1&\chi(c)=-1.\end{cases}
+\]
+To see this, expand the two indicators \((1+\chi(y)+[y=0])/2\) and its translate.
+The cross term sums to \(-1\), by the bijection \(y\mapsto y/(y+c)\) from the field
+minus \(-c\) to the field minus 1. Also \(\chi(-1)=1\).
+
+At a root the nonzero fourth-power test retains \((p-1)/4=k-1\) symbols. Hence every
+special row starts with at most \(k\) symbols. Fill it to \(k\) using only symbols
+failing at least one of the two square tests. Even a root has \((p-1)/2\) such symbols.
+
+On each deficient ordinary row add one symbol. Alternate in increasing row order between
+failing just the first test and failing just the second. Both types exist because either
+test alone accepts \((p+1)/2\) symbols. These choices can be made deterministically by
+taking the least available symbols. An equivalent rule, used in the checker, rescales
+a fixed choice for a nonsquare representative by a nonzero square.
+
+\krsub{Recovering polynomial squares}
+The linear roots have odd multiplicity, so \(P\) is not a constant times a square. By
+Weil, at most \((p+(\deg P-1)\sqrt p)/2<17p/32\) ordinary rows are deficient. Indeed \(\deg P<t/2\) and \(\sqrt p>8t\). For each
+test separately the number of rows where failure is possible is at most
+\[
+                       2D^3+\lceil17p/64\rceil<p/3 .
+\]
+For \(G=f\) or \(G=f+P\) nonzero and of degree \(<t\), the character sum for an
+accepted witness therefore satisfies
+\[
+ \sum_x\chi(G(x))\ge p-2p/3-(t-1)>(t-2)\sqrt p .
+\]
+The strict inequality follows from \(\sqrt p>8t\). If \(G\) is nonconstant, Weil forces
+it to be a constant times a square. A nonzero square value exists by the positive sum,
+so the scalar is a square too. Constant \(G\), including zero, is immediate. Thus every
+accepted witness passes the original tests at every point. No filler can introduce a
+new witness, and all original witnesses survive.
+
+\ptitle{07 \quad / \quad UNIFORMITY}{A deterministic map into FischPoly}
+
+\krsub{One polynomial per satisfying input}
+Introduce a reference bit \(r\). Orient each complementary pair by \(r=0\).
+Use signed wires for negation. An OR gate \(z=a\vee b\) has exactly the desired
+truth table under
+\[
+  \NAE(a,b,\neg z),\qquad \NAE(\neg a,z,r),\qquad\NAE(\neg b,z,r).
+\]
+The last two impose the implications to \(z\). The first forces \(z=0\) when both
+inputs vanish. Use \(r,\neg r\) for constants and \(\NAE(r,r,\mathrm{out})\) to require
+acceptance. De Morgan's laws give AND gates. Each input assignment has a unique extension
+to gate values. Keep even unused inputs among the variables. By Section 5 this gives the
+claimed bijection.
+
+For a fixed verifier with external input bits \(x_i\), use an extra triple \((r,r,b_i)\)
+per input wire. At this row require a nonzero trit for \(x_i=1\) and a zero trit for
+\(x_i=0\). The occurrence coefficients are fixed. Fill the row separately in its two cases.
+Each target bit then depends on at most one external bit. The other free input wires are the
+witness.
+
+\krsub{Selecting one prime at each length}
+At \(n=2^m-1\), consider primes \(p\) with \(2^{m-2}\le p^2<2^{m-1}\). Among all pairs
+\((D,p)\) with \(D=3^h,\ h\ge1,\ 4D\mid p-1,\ D^{16}\le p\), maximize \(D\) and then
+minimize \(p\). If none exist or the length has another form, define the function to be
+zero. Choose the largest \(t\) with \(64t^2L_t<p\). This gives \(t\ge6D^3\), since
+\(L_{6D^3}\le4D\) and \(9216D^7<D^{16}\). For \(t\ge8\) consecutive values of
+\(t^2L_t\) have ratio at most \((9/8)^2(5/4)<2\), giving the required upper endpoint.
+
+For a circuit, round the maximum of three, the variable count and the triple count up to a
+power \(D_0\) of three. Search for the first prime \(p_0\ge D_0^{16}\) congruent to one
+modulo \(4D_0\). Linnik's theorem [5] applied to \(1\bmod 4D_0^{16}\) bounds \(p_0\) by a
+fixed polynomial in \(D_0\). Take \(m=\lfloor\log_2(p_0^2)\rfloor+2\). The selector above
+returns \(D\ge D_0\) and \(p<\sqrt2\,p_0\). Thus the matrix, the search by trial division,
+the field enumerations, and both linear systems have polynomial cost in the source size.
+The selector itself is polynomial time in the target length.
+
+\krsub{Encoding the decision problem}
+For the unpadded language, accept a matrix of length \(p^2\) only if its dimension is the
+selected prime at \(m=\lfloor\log_2(p^2)\rfloor+2\), it has the required row weights and
+it contains a degree-\(<t\) graph. Reject every other string. Dropping the weight check or
+allowing general prime-field instances with the degree bound given in the input also gives
+a decision problem to which the same map applies. In the general case one may cap \(t\)
+at \(p\) by interpolation.
+
+\boxnote{The resulting language is in \(\NP\) by direct evaluation of the coefficient vector.
+Together with the reduction this would give NP-completeness. The same proof gives a
+parsimonious reduction from counting satisfying assignments, with one coefficient vector
+of length \(t\) per polynomial.}
+
+\ptitle{08 \quad / \quad CONSEQUENCES}{The last gate and a fixed-rate variant}
+
+\krsub{The circuit question at the selected lengths}
+Use the prime and degree from Section 7. Let \(B=2^{m-2}\) and put the matrix in the first
+\(p^2\) of \(n=4B-1\) input positions. The padded \(F\) tests even weight up to \(2B-3\)
+and equals \(H_{p,t}\) above that cutoff. Setting all padding bits to one puts every matrix
+above the cutoff. The reduction therefore also applies to the padded language.
+
+The hypotheses of \texttt{fisch\_poly\_sharp} [3] hold, so the existing bound at \(m-2\)
+NOT gates is \(8^t/2\). At \(m-1\) NOT gates, Section 5 of [2] gives
+\[
+ L(H_{p,t})\ \le\ L_{\le m-1}(F)\ \le\ O\bigl(nL(H_{p,t})+n^4\bigr).
+\]
+The verifier construction and the polynomial relation of lengths now give the following
+equivalence for this selector. A polynomial bound on any one of these three sizes is
+equivalent to \(\NP\subseteq\PP\).
+\[
+ L(H_{p,t}),\qquad L_{\le m-1}(F),\qquad
+ L_{\rm mono}\bigl(H_{p,t}\text{ on rows of weight }(p+3)/4\bigr).
+\]
+Indeed the projections turn circuits for the selected matrices into circuits for each language in \(\NP\). In the reverse direction
+use NP membership and the simulation above. For the promise, the complement of any entry is
+the threshold at \(k\) on the other entries in its row. Computing both polarities of each gate
+by De Morgan's laws then gives a monotone circuit of polynomial size on the promise.
+This leaves the size lower bound at \(m-1\) unresolved.
+
+\krsub{A separate consequence for unrestricted row sizes}
+Fix rational \(0<\rho<1\). Use degree \(<t'=\lfloor\rho p\rfloor\) and allow arbitrary
+lists. Take a fixed power \(q\) of three with \(1/q<1-\rho\). Enlarge \(D_0\) if necessary
+so \(q\le D\) and \(T=6D^3\le t'\). Use the original lists of Section 5 before filling.
+Reserve every special row and every \(q\)-th power in \(\GF\). This takes at most
+\(2D^3+1+(p-1)/q\le p-t'+T\) rows.
+
+Pick \(t'-T\) unreserved points and force value zero there. Let \(J\) be the product of their
+monic linear factors. Multiply every remaining list at \(x\) by \(J(x)\).
+Every witness is \(Jf\) with \(\deg f<T\). In particular \(f(X^q)\) and
+\((f+P)(X^q)\) take square values everywhere. Their degrees are \(<qT\le6D^4\).
+The character argument of Section 6 with zero exceptions forces polynomial squares.
+For nonzero \(G\), if \(G(X^q)\) is a square then \(G\) is a square. Nonzero roots preserve
+multiplicities under this separable substitution, the multiplicity at zero is multiplied by
+odd \(q\), and the leading coefficient is unchanged. Section 5 now applies at all special
+rows. Conversely every intended \(f\) gives \(Jf\), preserving the count.
+
+\boxnote{This last argument keeps the field prime and the rate fixed up to rounding. The
+forced zeros use singleton lists. The equal-row-size conclusion in Section 6 belongs to
+the lower-degree construction.}
+
+\ptitle{09 \quad / \quad REPRODUCIBILITY}{Checks and sources}
+
+Run \texttt{python3 check\_orbits.py} with assertions enabled next to
+\texttt{check\_fischpoly.py}. Both require only the standard library of Python 3.10 or later.
+The script generates the matrix by row type and square scaling. This avoids storing billions
+of bits.
+
+\krsub{Exhaustion after the square tests}
+For \(p=65\,521,\ v=2,\ D=3\), encode the signed triples below, using the sign of a variable
+number to indicate negation. In each example set \(t=2\deg P+1\).
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\krbold{Triples} & \krbold{\(t\)} & \krbold{Normalized divisors} & \krbold{Witnesses}\\[3pt]
+\((1,1,2),\ (-2,1,-1)\)&65&49,152&1\\
+\((1,1,2),\ (1,1,-2)\)&69&73,728&0
+\end{tabular}
+\end{center}
+
+Every list has \(16\,381\) symbols. The two tests admit exceptions at \(16\,388\) and
+\(16\,387\) rows. These examples lie outside the sufficient large-prime range. The script
+checks the actual character margins \(p-2e-(t-1)>(t-2)\sqrt p\) with the observed exception
+counts \(e\). This justifies enumerating all normalized divisors of \(P\), including every
+interior multiplicity, instead of all \(p^t\) coefficient vectors. It checks every surviving
+polynomial on all field points. The first example also tests the degree adjustment at rate
+\(2/3\), with \(43\,615\) forced zeros and all 21 special points retained.
+
+\krsub{Rank and assignment checks}
+For \(D=9,\ p=1009\), the script checks all 16 assignments of an OR gate with its output
+required true. It finds ranks 32 and 36 and three distinct witnesses. For the actual selector
+at \(m=52\), it obtains \(D=3,\ p=43\,046\,749,\ t=273\). It checks all eight block
+assignments for three triples, obtaining ranks 6 and 9 and one witness. These two tests
+check the factors, signs and clauses without generating the full matrices. No finite test
+establishes the uniform theorem.
+
+\krsub{Sources}
+{\fontsize{9.6pt}{12.2pt}\selectfont\raggedright
+[1] A. Potukuchi, \href{https://arxiv.org/abs/1907.07969}{\emph{On the \(\mathrm{AC}^0[\oplus]\)
+complexity of Andreev's Problem}}, 2019, Section 1. We use the all-coordinate decision problem.
+
+[2] \emph{FischPoly and the last negation}, companion note in this directory,
+\texttt{fischpoly.pdf}, Sections 2--5 and 8.
+
+[3] Kernel-R-Unforgeable-Learning, revision \texttt{daedb94d},
+\repofile{lean/FischPoly.lean}{FischPoly.lean} and
+\repofile{lean/notes/FischGap.md}{FischGap.md}.
+
+[4] R. Lidl and H. Niederreiter, \emph{Finite Fields}, 2nd edition, Cambridge University
+Press, 1997, Theorem 5.41. A leading scalar only changes a character sum by a unit factor.
+
+[5] T. Xylouris, \href{https://arxiv.org/abs/0906.2749}{\emph{On Linnik's constant}},
+Acta Arithmetica 150 (2011), 65--91. Only existence of an absolute polynomial bound for
+the least prime in a coprime progression is needed.\par}
+\end{document}

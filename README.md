@@ -75,6 +75,16 @@ Can a test tell the output of a generator from uniform bits? In both examples, e
 
 For [group products](RESEARCH.md#group-products), we can translate “Could any seed produce this output?” into “Could any training run reach this state?” In [one explicit construction](RESEARCH.md#hidden-inputs) over $A_5$, the output determines a hidden bit exactly. Polynomial-size constant-depth circuits with parity gates predict it with probability at most $1/2+o(1)$.
 
+## The NP-completeness of Andreev’s problem
+
+**[Read the preprint (PDF, 12 pages)](papers/andreev/Andreev.pdf)** · [Proof guide and checks](papers/andreev/README.md) · [LaTeX source](papers/andreev/Andreev.tex) · [Review in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
+
+Mark some points of the grid $\mathbb F_p^2$ and choose a degree bound $d$. **Can the entire graph of a polynomial of degree at most $d$ fit inside the marked set?** The input gives a bit for every point of the grid.
+
+The preprint proves **NP-completeness** even when each $x$ has exactly $(p+3)/4$ marked values of $y$. It answers the NP-hardness question in [Potukuchi’s 2019 paper](https://doi.org/10.4230/LIPIcs.FSTTCS.2019.25). The reduction keeps $p$ polynomial in the circuit size, so it can write all $p^2$ bits. Each satisfying input gives exactly one admissible polynomial and vice versa. Counting the polynomials is therefore **#P-complete**.
+
+The proof is on paper and open for independent review. The [Python checks](papers/andreev/check_andreev.py) reproduce the examples in Section 11.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates the Kernel R research programme and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the technical and mathematical work, including model development, proof construction, implementation and manuscript preparation.

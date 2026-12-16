@@ -1,0 +1,395 @@
+% Build with XeLaTeX, Noto Serif, Open Sans and Latin Modern Math.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=23.5mm,bottom=22.5mm,headheight=22pt,headsep=7mm,footskip=11mm]{geometry}
+\usepackage{fontspec,amsmath,unicode-math,xcolor,fancyhdr,hyperref}
+\setmainfont{Noto Serif}[Scale=0.914]
+\setsansfont{Open Sans}[Scale=0.965]
+\setmonofont{DejaVu Sans Mono}[Scale=0.875]
+\setmathfont{Latin Modern Math}
+\definecolor{ink}{HTML}{182D40}
+\definecolor{teal}{HTML}{006B66}
+\definecolor{soft}{HTML}{E7F4F1}
+\definecolor{gray}{HTML}{486173}
+\definecolor{sep}{HTML}{ADC8C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={The half-cube threshold for NOT traces},pdfsubject={A classification by triples of missing pairs}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{teal} KERNEL R \quad / \quad CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{gray} Research supplement \enspace · \enspace 15 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{gray}FischPoly \quad / \quad Local traces}
+\fancyfoot[R]{\sffamily\bfseries\footnotesize\color{teal}\thepage\quad\textcolor{sep}{/}\quad 8}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{sep}\leaders\hrule height 0.6pt\hfill}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.4pt}
+\setlength{\emergencystretch}{2em}
+\linespread{1.08}\raggedbottom
+\newcommand{\bodytype}{\fontsize{10.7pt}{13.5pt}\selectfont
+\setlength\abovedisplayskip{4pt}\setlength\belowdisplayskip{4pt}
+\setlength\abovedisplayshortskip{2pt}\setlength\belowdisplayshortskip{3pt}}
+\newcommand{\kk}[1]{{\sffamily\bfseries\fontsize{9.5pt}{12pt}\selectfont\color{teal}#1\par}\vspace{2pt}}
+\newcommand{\ptitle}[2]{\clearpage\kk{#1}{\sffamily\bfseries\fontsize{21pt}{24pt}\selectfont\color{ink}#2\par}\vspace{3pt}}
+\newcommand{\krsub}[1]{\par\vspace{4pt}{\sffamily\bfseries\fontsize{12.2pt}{15pt}\selectfont\color{teal}#1\par}\nopagebreak}
+\newcommand{\krbold}[1]{{\sffamily\bfseries\color{ink}#1}}
+\newcommand{\boxnote}[1]{\par\vspace{3pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{soft}{\begin{minipage}{\dimexpr\linewidth-20pt\relax}\bodytype\color{ink}#1\end{minipage}}\par\endgroup\vspace{2pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Poly}{\operatorname{POLY}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\PP}{\mathsf{P/poly}}
+\newcommand{\GF}{\mathbb F_p}
+\begin{document}
+\color{ink}\bodytype
+
+\kk{01 \quad / \quad MAIN RESULT}
+{\sffamily\bfseries\fontsize{22pt}{26pt}\selectfont The half-cube threshold for NOT traces\par}
+\vspace{2pt}
+{\sffamily\fontsize{12pt}{15pt}\selectfont\color{gray}Three missing dependencies can force an exponential lower bound even if each NOT can feed the next one.\par}
+
+\krsub{The problem}
+Write \(n=2^m-1\), \(r=m-1\), \(B=2^{r-1}\), \(a=2B-3\), with \(m\ge3\).
+On \(n\) inputs \(x\), let \(Y\) denote a distinguished set of \(N<2B\) bits. Consider
+\[
+ F(x)=\begin{cases}
+ [|x|\text{ is even}]&|x|\le a,\\
+ H(Y)&|x|>a .
+ \end{cases}
+\]
+In FischPoly, \(N=p^2\) and \(H=\Poly_{p,t}\) tests whether the allowed entries of a
+Boolean matrix contain the graph of some polynomial of degree \(<t\) over \(\F_p\).
+Take \(p\) prime, \(t,L\ge2,\ t\le 2^L,\ 64t^2L<p\le128t^2L\).
+
+Order the \(r\) NOT gates from zero in topological order. For \(i<j\) a pair \(ij\)
+is \emph{missing} if no path goes from NOT \(i\) to NOT \(j\) using only AND and OR gates
+in between. A direct wire is a path. Write \(E\) for the set of missing pairs.
+A trace records distinct NOT vectors in order on an increasing chain of primary inputs.
+Let \(\tau(E)\) be the longest sequence allowed by the pairwise test in Section 2.
+
+\boxnote{\krbold{Threshold theorem.} One has \(\tau(E)\le B\) exactly when \(E\)
+contains one of the 46 triples outside the exception list of Section 3. In particular,
+\textbf{three missing pairs on six distinct gates always suffice}. Such a circuit for
+FischPoly has size \(s\) satisfying \(8^t\le 2s\). The gates may occur anywhere in the
+order.}
+
+\krsub{Why the positions matter}
+Six NOTs give 64 possible vectors. If the missing pairs are \(03,15,24\), exactly 32
+vectors fit on a chain. The earlier bound [1] gave 36. If the missing pairs are
+\(03,04,05\), the maximum is 36. In both examples every consecutive pair remains
+available.
+
+Lean verifies 46 upper bounds, 16 longer sequences and the transfer of the upper
+bounds to FischPoly under an explicit condition on the NOT outputs. The general
+converse, translation from wiring and circuit conversions are paper arguments. A fully connected
+circuit still has all \(2B\) levels available. The unrestricted size bound remains open.
+
+\ptitle{02 \quad / \quad LOCAL RESTRICTIONS}{Why a small pattern suffices}
+
+For a word \(v\) write \(v_i\) for its bit at gate \(i\), earliest bit first. For a
+transition \(v\to w\), impose
+\[
+ v_j=0,\quad w_j=1
+ \quad\Longrightarrow\quad
+ \exists i<j:\ ij\notin E,\quad v_i=1,\quad w_i=0. \tag{1}
+\]
+A sequence of distinct words is legal if (1) holds for \emph{every} earlier and later
+word, including nonadjacent pairs. Its first differing bit must fall, so it is in
+descending lexicographic order. The empty set of omissions permits all \(2^r\) words.
+
+\krsub{From a circuit to the test}
+Cut the input cone of NOT \(j\) at each earlier NOT output it meets. What remains is
+monotone in the primary inputs and the exposed NOT outputs. If the gate output rises
+between comparable inputs, its input fell. Some exposed output must have fallen.
+This proves (1). Adding allowed pairs can only increase the set of legal sequences.
+
+\krsub{Fix the remaining bits}
+Choose \(k\) gates, keep their order and retain just some of the missing pairs between
+them, obtaining \(D\). Partition a legal sequence by the \(r-k\) outside bits. Within
+one part none of these outside bits can provide a drop. The restricted words are
+distinct and still satisfy (1) for \(D\). Thus
+\[
+                    \tau(E)\le 2^{r-k}\tau(D).
+\]
+In particular a single restriction of density at most one half gives density at most
+one half globally. The gates in the restriction need not be consecutive.
+
+\krsub{From half the cube to a lower bound}
+For any input \(x\) of weight at least \(a\), take a chain from zero to \(x\)
+adding one coordinate at each step. There are \(B-1\) even-to-odd drops of \(F\).
+At each drop the NOT vector strictly decreases in lexicographic order, since with fixed
+NOTs the output is monotone. Hence the inputs just before these drops and \(x\)
+already have \(B\) distinct vectors. If the all-ones input had a different vector,
+appending it would give \(B+1\).
+
+\boxnote{Consequently \(\tau(E)\le B\) forces the same NOT vector on the entire
+upper region. Freeze the NOTs at that vector and set the padding bits to one.
+Since \(n-N>a\), the resulting monotone program computes \(H\) with the same number
+of entries. For FischPoly apply \texttt{poly\_exp\_sharp} [2].}
+
+\ptitle{03 \quad / \quad FINITE CERTIFICATES}{The 62 triples of missing pairs}
+
+For each triple of distinct missing pairs, keep only its endpoints. Relabel these
+\(0,\ldots,k-1\) in order, where \(3\le k\le6\). The following counts are for ordered
+gates. For example, on four gates there are \(\binom63=20\) triples, of which four
+leave a vertex unused.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+Endpoints \(k\)& Triples & \(\tau\le2^{k-1}\)& \(\tau>2^{k-1}\)\\ \hline
+3 & 1 & 1 & 0\\
+4 & 16 & 9 & 7\\
+5 & 30 & 21 & 9\\
+6 & 15 & 15 & 0\\ \hline
+Total & 62 & 46 & 16
+\end{tabular}
+\end{center}
+
+\boxnote{\krbold{The 16 exceptions.} Each parenthesis is a set of three omissions.
+All other triples are forbidden for a sequence longer than half the cube.
+\[
+\begin{array}{llll}
+ (01,02,03)&(01,02,13)&(01,03,12)&(01,12,13)\\
+ (02,03,12)&(02,12,23)&(03,13,23)&\\[4pt]
+ (02,03,14)&(02,04,13)&(02,13,14)&(03,04,12)\\
+ (03,12,14)&(03,12,24)&(04,12,13)&(04,12,23)\\
+ (04,13,23)&&&
+\end{array}
+\]}
+
+\krsub{How the certificates work}
+Two words conflict if neither order passes (1). Group all candidate words into at
+most \(2^{k-1}\) sets of pairwise conflicting words. A legal sequence can use at most
+one word from each group. When a single grouping is inconvenient, split on a word \(v\).
+If \(v\) occurs, discard all its conflicts. Otherwise discard \(v\). Certify the
+remaining words separately in the two branches. The checker verifies coverage and
+all pairwise conflicts at every leaf. It allows overlaps between groups.
+
+\krbold{A complete certificate on three bits.} Omit every pair on three gates.
+Only coordinatewise decreases are possible. With words written as integers, the four
+groups are
+\[
+           \{0\},\quad\{1,2,4\},\quad\{3,5,6\},\quad\{7\}.
+\]
+The two middle groups are the layers of weights one and two. The other certificates
+use the same rule with the visibility masks of their own pattern. Section 8 identifies
+the Lean definitions, the 16 longer sequences and an independent search for the maxima.
+
+\ptitle{04 \quad / \quad NECESSITY}{Where can the missing pairs be?}
+
+Suppose \(G=|E|\ge3\) and every triple is one of the exceptions in Section 3.
+Delete gates incident to no omission and relabel the remaining \(v\) gates from zero.
+We claim that there is a second distinguished gate \(b>0\) with the following form.
+\boxnote{\krbold{Two centres.}
+Every gate strictly between \(0\) and \(b\) has a missing pair to \(b\).
+The pair \(0b\) may be missing or present. Each gate after \(b\) misses exactly one
+of \(0\) and \(b\). These are all the missing pairs.}
+
+\krsub{Proof by the earliest target}
+Let \(d\) be the smallest target of any omission, and \(S\) its nonempty set of
+missing sources. By the list in Section 3 every later target misses at most one
+source. Indeed no exception has two pairs ending at one target and a third pair
+ending earlier. Call a source of a pair ending after \(d\) a \emph{later source}.
+
+\krbold{At least two sources in \(S\).}
+Take \(i<j\) in \(S\) and a later pair \(xy\). Inspecting the triples
+\((id,jd,xy)\) on the list gives \(x=d\) or \(x\le i\). Thus every later source
+other than \(d\) is at most \(\min S\). There is at most one such source. Two
+different ones, together with the edge from \(\max S\) to \(d\), would give three
+disjoint pairs, which the list excludes. Hence all later sources lie in \(\{0,d\}\),
+since every gate retained is incident to an omission. Take \(b=d\).
+
+\krbold{Just one source \(i\) in \(S\).}
+There are at least two later pairs. For any two of them, inspect the triple containing
+\(id\) and these pairs. The list has the following consequences.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item Apart from \(i,d\) at most one further source \(x\) occurs, and it satisfies \(x<d\).
+\item If \(i<x<d\), the two later sources cannot be \(x\) and \(d\).
+\end{itemize}
+These tests apply to every pair of later omissions, so there is at most one such \(x\)
+in total. If there is none, take \(b=d\). If \(x\) occurs and \(d\) is a later source,
+then \(x<i\). Also \(i\) cannot be a later source, since three distinct later
+sources \(x,i,d\) would give three disjoint pairs. Again take \(b=d\).
+Finally, if \(x\) occurs and \(d\) is never a source, the only sources are \(i,x\).
+They are the first two retained gates. Take \(b=\max(i,x)\).
+
+In every case all remaining vertices must be incident to a missing pair. This forces
+exactly the displayed form, including the condition on intermediate gates.
+
+\ptitle{05 \quad / \quad SUFFICIENCY}{A sequence attaining the bound}
+
+On the \(v\) retained gates in Section 4, take all \(2^{v-1}\) words with \(z_0=z_b\).
+Add a word \(u\) with \(z_0=1,\ z_b=0\), every intermediate bit zero, and
+\[
+             u_j=[0j\in E]\qquad(j>b).
+\]
+If \(0b\) is present, also add the bitwise complement \(\bar u\). Sort the words in
+descending lexicographic order.
+
+\krsub{Checking all pairs of words}
+For two words with equal centre bits within each word, a change of centres drops both,
+so every later gate sees a drop. If both centres stay fixed, the first differing bit
+is visible to all later gates other than \(b\), whose bit stays fixed.
+
+A word of the original set preceding \(u\) has centre bits \(11\), so \(b\) falls.
+A later gate missing \(b\) has bit zero in \(u\) and cannot rise. A word of the
+original set following \(u\) has centres \(00\), because the intermediate bits of
+\(u\) are zero. Now gate zero falls. A later gate missing zero has bit one in \(u\)
+and cannot rise. Earlier targets other than \(b\) see every earlier bit.
+Complementation and reversal preserve (1), proving the same checks for \(\bar u\).
+From \(u\) to \(\bar u\), gate zero falls and \(b\) sees it. Any later gate missing
+zero already has bit one. This proves legality.
+
+\krsub{Restoring the other gates}
+Allow all assignments of the removed bits and sort again. If the first differing bit is
+one of those restored, every later target sees its drop. Otherwise the projected pair
+is in the same order and the restored targets see the first drop. Thus the length
+multiplies by \(2^{r-v}\). Since \(G=v-1\) or \(v-2\) according as \(0b\) is missing
+or present, the length is
+\[
+                       B+B/2^G .
+\]
+For the matching upper bound on abstract sequences, count distinct prefixes.
+When appending a bit with \(d\) visible predecessors, at most \(2^d\) prefixes can
+split into two. If two splitting prefixes agree on the visible bits, the first one's
+zero precedes the second one's one, violating (1). The count can at most double.
+These are the two updates bounded in [1, Section 2], giving at most \(B+B/2^G\).
+Together with Sections 2--4 this proves the threshold theorem for \(G\ge3\).
+
+\krsub{Zero, one or two omissions}
+The full cube works for zero. One or two omissions have the same two-centre form after
+deleting isolated gates, with one exception. On four retained gates with \(01,23\)
+missing, each of the two consecutive pairs can visit only three states while earlier
+bits are fixed. Hence at most nine states occur. Taking the product of \(11,10,00\)
+with itself attains nine. Restoring the other gates gives \(9\cdot2^{r-4}>B\).
+
+\ptitle{06 \quad / \quad FIXED DEPENDENCIES}{Exactly how many parallel NOTs fit?}
+
+Fix an allowed graph. A circuit respects the graph if it omits at least the pairs
+in \(E\). Other paths are optional. A flat circuit has no path from one NOT to
+another. Write \(\tau=\tau(E)\).
+
+\boxnote{\krbold{Conversion theorem.} If \(\tau<B\), no circuit respecting the graph can realize the parity prefix.
+If \(\tau\ge B\), the following two models simulate one another with polynomial size
+overhead in \(n\) and the original size, uniformly in the allowed graph.
+\begin{itemize}
+\setlength{\itemsep}{1pt}
+\item A circuit for \(F\) with \(r\) NOTs respecting the graph.
+\item A flat circuit for \(H\) with at most \(\tau-B\) NOTs.
+\end{itemize}}
+
+\krsub{From the padded circuit to a flat circuit}
+At equality freeze the NOTs by Section 2. Above half, the rank of [1, Sections 2
+and 4] has at most \(B+B/2^G=\tau\) levels, except for the separated pairs \(01,23\)
+of Section 5. Its monotone threshold circuits and the two polarities of each NOT
+on each rank level allow selection on the upper subcube by inverting only thresholds
+\(B,\ldots,\tau-1\). These inversions are parallel. If a pair is allowed but unused, its table input can simply be ignored.
+
+For the exceptional pattern cut the order between the pairs. Each part of length
+\(h\) misses one internal pair and has at most \(3\cdot 2^{h-2}\) levels by [1].
+In the second part treat the first part's NOTs as extra primary inputs. Compose
+the two ranks in lexicographic order, writing \(R=M_2R_1+R_2\) for the second
+budget \(M_2\). For each first level \(i\), substitute its monotone positive
+representatives for those extra inputs. The threshold at \(M_2 i+j\) is
+\[
+ [R_1\ge i+1]\ \vee\bigl([R_1\ge i]\wedge[R_2^{(i)}\ge j]\bigr).
+\]
+Representatives for both parts are now correct on that combined level. Comparable
+inputs with equal combined rank have equal NOT vectors. The product budget is exactly
+\(9\cdot2^{r-4}\). All circuits have polynomial size since \(2^r\le n\).
+
+\krsub{From a flat circuit back to the prescribed graph}
+Use a legal sequence of length \(\tau\). If the flat NOTs invert \(A_i(Y)\), use
+rank \(\lceil|x|/2\rceil\) through weight \(a\), then \(B-1+\sum_i A_i(Y)\).
+It fits in \(\tau\) levels. The monotone gate formulas in [1, Sections 5--6] work
+for any sequence satisfying (1) with these allowed predecessors. No extra NOT is needed.
+
+\ptitle{07 \quad / \quad CONSEQUENCES}{A tight example and a depth restriction}
+
+\krsub{Six gates that allow a path through all of them}
+Take exactly \(03,15,24\) missing on gates \(0,\ldots,5\). Every consecutive pair
+is allowed. The visible masks, newest gate first, are \(23,13,3,3,1,0\).
+The earlier rank budgets are \(1,2,4,8,12,20,36\). The three pairs are disjoint, so
+Sections 2--3 bound the length by 32. The following legal sequence attains 32,
+with words given as integers.
+\[
+\begin{array}{rrrrrrrr}
+63&62&61&60&59&58&57&56\\
+53&46&39&38&37&36&27&26\\
+23&22&21&19&18&17&14&13\\
+12&10&9&8&5&4&1&0
+\end{array}
+\]
+The script checks every ordered pair and evaluates the monotone selectors in [1].
+With additional unrestricted gates the length multiplies by two per gate.
+Since \(H=\Poly_{p,t}\) is monotone, its monotone DNF and the reverse conversion
+in Section 6 give circuits with this restriction. They must be large. Thus the
+lower bound has examples even when no pair of consecutive NOTs is required to be
+parallel. Unused allowed paths can be included by adjoining terms \(z_i\wedge0\).
+
+\krsub{How many NOTs must lie on one path?}
+Let \(d\) be the largest number of NOTs on a path. Order the gates by height,
+the largest number of NOTs on a path ending at each gate. With earlier layers
+fixed, a layer of width \(w\) has at most \(w+1\) successive vectors, since each
+bit can only fall. Earlier layers form a prefix whose equal vectors occur in a
+single interval. Multiplying the bounds over layers gives
+\[
+ \frac{\tau(E)}{2^r}\le\prod_{h=1}^d\frac{w_h+1}{2^{w_h}}
+ \le (3/4)^{r-d},
+\]
+because increasing a positive width by one multiplies its factor by at most \(3/4\).
+Thus \(d\le r-3\) cannot even realize the required parity.
+
+\boxnote{\krbold{At depth \(r-2\).} A layer of three gives a forbidden triple.
+Otherwise two layers have width two. Their two within-layer omissions have separated
+endpoints. No exception in Section 3 contains two such pairs. Any third omission
+therefore forces the lower bound. If these are the only omissions, Section 6 gives
+a flat budget of \(9\cdot2^{r-4}-B=B/8\).}
+
+\ptitle{08 \quad / \quad VERIFICATION}{What the checks establish}
+
+\krsub{Lean statements}
+The last section of \texttt{learning-manufacture/lean/FischPoly.lean} contains the
+following results in the namespace \texttt{MonoCircuit}.
+\begin{itemize}
+\setlength{\itemsep}{3pt}
+\item \mbox{\texttt{fisch\_trace\_sharp}} uses only a bound on traces. It places no
+complexity restriction on how the trace bound is obtained.
+\item \mbox{\texttt{NotTrace.local\_bound}} proves the finite upper bounds for the
+46 lists of masks. The kernel checks the cover trees by \texttt{decide +kernel}.
+\item \mbox{\texttt{NotTrace.triple\_counts}} checks the table in Section 3.
+\mbox{\texttt{NotTrace.triple\_cases}} verifies a longer sequence for each exception.
+\mbox{\texttt{NotTrace.six\_gate\_example}} checks the 32-word example.
+\item \mbox{\texttt{NotTrace.Restriction.bound}} groups the inputs of a trace by the vector
+of all remaining NOT values.
+\item \mbox{\texttt{fisch\_forbidden\_sharp}} transfers the result to the
+program size using the original monotone lower bound.
+\end{itemize}
+
+The formal input includes a partition witness and the transition condition
+\texttt{step} on comparable inputs whose outside vectors agree. The condition makes
+sense even for an extensional program with no wiring data. The derivation from
+syntactic paths in Section 2, the general converse from the 16 exceptions in Sections
+4--5, the conversions and the depth restriction remain paper arguments.
+
+\krsub{Independent enumeration}
+Run \texttt{python3 check\_traces.py} in this note's directory in the repository
+with Python 3.10 or later and assertions enabled. It searches for a largest set of
+mutually compatible words by branching on vertices of the conflict graph. It computes
+the 62 cases without using the Lean covers, then checks that the 46 mask lists in the
+Lean source agree with the result.
+
+The second check enumerates omission sets avoiding these triples, pruning at the
+first forbidden triple. It verifies all pairs in the proposed sequences.
+\begin{center}
+\begin{tabular}{@{}lrrrrrrr@{}}
+NOTs &1&2&3&4&5&6&7\\ \hline
+Sequences tested &1&2&7&29&115&425&1,484
+\end{tabular}
+\end{center}
+For all 154 cases up to five gates it compares the constructed length with a separate
+exact search. These checks complement the general proofs.
+
+\krsub{Sources and remaining question}
+[1] \emph{Which NOT gates must depend on each other?}, \texttt{dependencies.pdf}
+in this directory, Sections 2 and 4--6.
+
+[2] \texttt{FischPoly.lean} and \texttt{MonoPoly.lean} in the repository.
+The remaining question includes the case \(E=\varnothing\), where the transfer would
+require a lower bound with \(B\) flat inversions. The trace argument alone does not
+give such a lower bound.
+\end{document}

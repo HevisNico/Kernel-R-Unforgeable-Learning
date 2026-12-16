@@ -152,6 +152,7 @@ Each title opens the paper's overview, sources and reproduction instructions. Th
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
+| [The NP-completeness of Andreev’s problem](papers/andreev/README.md) · [PDF](papers/andreev/Andreev.pdf) | NP-complete with exactly $(p+3)/4$ allowed values per row over prime fields. Counting is #P-complete. | **Paper** · [Finite checks](papers/andreev/check_andreev.py) · [PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99) |
 | [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
 | [Middle bit of multiplication](papers/middle-bit-obdd/README.md) · [PDF](papers/middle-bit-obdd/main.pdf) | $\Omega(2^n)$ nodes for every OBDD order on two $n$-bit factors | [Lean, Theorem 1 and Corollary 7](papers/middle-bit-obdd/README.md#lean-proofs) |
 | [Adaptive exposure][expNotes] · [PDF][expPDF] | Optimal output length when the candidate comes first | [Lean in PR #101, existence and upper bound in Theorem 13][expLean] |

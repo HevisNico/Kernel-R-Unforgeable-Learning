@@ -38,6 +38,45 @@ Its [six-slot supplement](research-notes/2026-12-12-witness-search/six-pulse-slo
 uses coefficients of Boolean polynomials to reduce the number of pulse slots.
 The unrestricted lower bound remains open.
 
+[The NP-completeness of Andreev’s problem](../../papers/andreev/Andreev.pdf)
+gives a deterministic reduction from Circuit SAT to prime-field POLY with an
+explicit matrix. The number of admissible polynomials equals the number of
+satisfying inputs. The [proof guide and finite checks](../../papers/andreev/README.md)
+cover the construction with one control orbit per variable. This is a paper proof.
+
+[FischPoly and the last negation](research-notes/2026-12-15-fischpoly/README.md)
+proposes a nonuniform reduction to Andreev's polynomial problem and counts changes
+of the NOT vector on a chain of rejected inputs. The note includes finite checks
+and a proposed restriction to matrices with the same number of ones per row.
+Its [orbit supplement](research-notes/2026-12-15-fischpoly/orbits.pdf) proposes a
+deterministic reduction that preserves the number of satisfying assignments on a
+different sequence of primes. Both arguments await independent review.
+The [dependency supplement](research-notes/2026-12-15-fischpoly/dependencies.pdf)
+explains two new theorems in [FischPoly.lean](../lean/FischPoly.lean).
+`fisch_profile_sharp` retains the lower bound at Fisch(n) − 1 NOT gates under a
+condition on monotone response tables. `fisch_parallel_three_sharp` constructs
+the tables when the final three NOT inputs are computable with the prefix NOTs.
+The [trace supplement](research-notes/2026-12-15-fischpoly/traces.pdf) classifies
+triples of missing dependencies. Lean checks 46 finite upper bounds and 16
+longer sequences. The theorem `fisch_forbidden_sharp` transfers the upper
+bounds to the circuit size under a condition on the NOT outputs. The general
+converse and the circuit conversions remain paper arguments.
+The [comparison supplement](research-notes/2026-12-15-fischpoly/cuts.pdf)
+allows every NOT connection. Lean proves a common threshold for dense tests,
+a bound on the chance of no change, and a finite criterion for a change on
+one rejecting edge. The paper uses random restrictions to argue that a
+polynomial-size circuit must respond to almost every matrix entry on such
+edges. The moment argument awaits review.
+The [rejecting-chain supplement](research-notes/2026-12-15-fischpoly/scales.pdf)
+connects packed copies to the profile budget and proves a finite criterion
+for some NOT gates to realize all their joint assignments on one chain.
+An exact count of branching patterns shows that the chosen gates can
+count down in order on a subsequence and lead each change there.
+For a variant that differs only when every padding bit is one, Lean constructs
+the packing at each scale. This forces a near-linear number of distinct NOT
+vectors in any polynomial-size family for the variant. The unrestricted size
+bound remains open for both functions.
+
 ## 0. Where this starts
 
 `lean/FischPoly.lean` proves an exponential lower bound for an explicit NP function at Fisch(n) − 2
