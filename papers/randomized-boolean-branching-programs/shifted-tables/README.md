@@ -73,6 +73,17 @@ Keep the original list of linear maps and add **two equally weighted copies**. E
 - [Pages 4–6](repairs.pdf#page=4) use pairwise independence and a second moment bound. For tests of bounded binary degree, and more generally the weighted sums on page 6, the dominant label gets over $60\%$ at every nonzero word. All displacements lie in a public subspace of dimension $O(s)$ for test size bound $s$. For general circuits a uniform polynomial-time construction with these guarantees is equivalent to $\mathsf{prP}=\mathsf{prBPP}$.
 - [Pages 7–8](repairs.pdf#page=7) give an admissible design and a quadratic test for which two equally weighted copies fail even with arbitrary permutations fixing zero. With the original list and two corrections, each correction with $O(s)$ displacement dimension needs binary degree $\Omega(s^{2/5})$ when $R$ is the least power of two at least $s^{64}$. This separates linear maps from the nonlinear permutations above at the same number of copies and displacement budget.
 
+## Partitions for polynomial tests and Walsh votes
+
+[Research note, 13 pages](partitions.pdf) · [LaTeX source](partitions.tex) · [Finite checks](check_partitions.py)
+
+The partition used for the reversible corrections can be chosen **before seeing the test**. Both ends of a swap recover the same small part from their own address. They choose partners from the observed votes in that part, without estimating conditional averages of the test.
+
+- [Pages 2–4](partitions.pdf#page=2) give a generator for polynomial tests over finite fields. Its output includes its entire seed. Translates of its graph partition the domain. For common zero sets of fixed binary degree the resulting extractor has a matching order of output loss for relative error at every output.
+- [Pages 5–8](partitions.pdf#page=5) extend the sparse-support sampler to every part of a partition. A separate bound on evaluation rank gives inverse-polynomial error for structured binary exceptions at the critical degree. The radius can grow when the circuit has few inputs relative to its size.
+- [Pages 9–11](partitions.pdf#page=9) combine the two estimates for Boolean functions given by weighted sums of bounded-degree polynomial signs with polynomial total absolute weight, allowing the sparse changes on page 8. The three copies give the dominant label over $60\%$ of the votes at every nonzero word. The same tools directly simulate an $\mathsf{RP}$ machine in deterministic polynomial time if its acceptance test on the random bits has this structure on yes inputs. The simulator needs no decomposition of the test.
+- [Page 12](partitions.pdf#page=12) shows that even one successful word in a fixed publicly enumerable part for every unrestricted test with a dominant label would imply an exponential circuit lower bound for $\mathsf E$. The general $\mathsf P=\mathsf{RP}$ question remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -129,6 +140,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [partition note](partitions.pdf#page=3), check degree in the exposed seed, the cost of the changed rows on page 6, the radius on page 8 and the two orders of averaging on page 11.
 - In the [reversible correction note](repairs.pdf#page=2), check the shared choice of each row across all tags, the second moment in each coset, and the degree in the tail coordinate index on page 8.
 - In the [rank-two note](changes.pdf#page=3), check the translated average at every nonzero intermediate word, the common direction space and the quantifiers in the adaptive transcript on page 7.
 - In the finite-field note, check the change of rank at the origin on page 2 and the order of the pointwise and distributional estimates on page 3.
@@ -162,6 +174,9 @@ python3 check_changes.py | diff -u change-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode repairs.tex
 pdflatex -halt-on-error -interaction=nonstopmode repairs.tex
 python3 check_repairs.py | diff -u repair-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode partitions.tex
+pdflatex -halt-on-error -interaction=nonstopmode partitions.tex
+python3 check_partitions.py | diff -u partition-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -186,6 +201,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Common points](check_common.py) | All pairs of four-bit flats, all admissible degree and threshold pairs, both fibers and all outer coefficient vectors | [common-results.txt](common-results.txt) |
 | [Rank-two changes](check_changes.py) | Products of transvections, image laws, block deletion, score moments, shifted templates, fixed points and adaptive transcripts | [change-results.txt](change-results.txt) |
 | [Reversible corrections](check_repairs.py) | Affine partitions, disjoint exchanges, pairwise score moments, tail parity and common fixed points | [repair-results.txt](repair-results.txt) |
+| [Partitions](check_partitions.py) | Visible seeds, quadratic discrepancies, support ranks, variable radii, curve blocks, combined parts and swaps | [partition-results.txt](partition-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
