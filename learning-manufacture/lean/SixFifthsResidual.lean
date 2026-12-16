@@ -22,7 +22,7 @@ def residuals (π : Order n) (f : Bits n → Prop) (h : ℕ) : Finset (Bits n �
   univ.image (residual π f h)
 
 /-- Fix one more bit of the suffix. -/
-def step (g : Bits n → Prop) (i : Input n) (b : Bool) : Bits n → Prop :=
+def fixBit (g : Bits n → Prop) (i : Input n) (b : Bool) : Bits n → Prop :=
   fun y => g (Function.update y i b)
 
 theorem merge_zero (π : Order n) (x y : Bits n) : merge π 0 x y = y := by
@@ -65,9 +65,9 @@ theorem residual_zero (π : Order n) (f : Bits n → Prop) (x : Bits n) :
 theorem residual_succ (π : Order n) (f : Bits n → Prop) {h : ℕ} (hh : h < 2*n) (x : Bits n)
     (b : Bool) :
     residual π f (h+1) (Function.update x (π.symm ⟨h,hh⟩) b) =
-      step (residual π f h x) (π.symm ⟨h,hh⟩) b := by
+      fixBit (residual π f h x) (π.symm ⟨h,hh⟩) b := by
   funext y
-  simp only [residual,step]
+  simp only [residual,fixBit]
   rw [merge_succ π hh,Function.update_self,merge_update π (by simp) b]
 
 theorem residual_full (π : Order n) (f : Bits n → Prop) {h : ℕ} (hh : 2*n ≤ h) (x : Bits n) :
@@ -79,9 +79,9 @@ theorem residual_mem (π : Order n) (f : Bits n → Prop) (h : ℕ) (x : Bits n)
     residual π f h x ∈ residuals π f h :=
   mem_image_of_mem _ (mem_univ _)
 
-theorem step_mem {π : Order n} {f : Bits n → Prop} {h : ℕ} (hh : h < 2*n)
+theorem fixBit_mem {π : Order n} {f : Bits n → Prop} {h : ℕ} (hh : h < 2*n)
     {g : Bits n → Prop} (hg : g ∈ residuals π f h) (b : Bool) :
-    step g (π.symm ⟨h,hh⟩) b ∈ residuals π f (h+1) := by
+    fixBit g (π.symm ⟨h,hh⟩) b ∈ residuals π f (h+1) := by
   obtain ⟨x,_,rfl⟩ := mem_image.mp hg
   rw [← residual_succ π f hh x b]
   exact residual_mem _ _ _ _
@@ -97,12 +97,12 @@ theorem residuals_succ_card (π : Order n) (f : Bits n → Prop) (h : ℕ) :
   by_cases hh : h < 2*n
   · let i := π.symm ⟨h,hh⟩
     have hs : residuals π f (h+1) ⊆
-        (residuals π f h ×ˢ (univ : Finset Bool)).image (fun p => step p.1 i p.2) := by
+        (residuals π f h ×ˢ (univ : Finset Bool)).image (fun p => fixBit p.1 i p.2) := by
       intro g hg
       obtain ⟨x,_,rfl⟩ := mem_image.mp hg
       refine mem_image.mpr ⟨(residual π f h x,x i),mem_product.mpr
         ⟨residual_mem _ _ _ _,mem_univ _⟩,?_⟩
-      change step (residual π f h x) i (x i) = residual π f (h+1) x
+      change fixBit (residual π f h x) i (x i) = residual π f (h+1) x
       rw [← residual_succ π f hh x (x i),Function.update_eq_self]
     calc (residuals π f (h+1)).card ≤ _ := card_le_card hs
       _ ≤ (residuals π f h ×ˢ (univ : Finset Bool)).card := card_image_le
@@ -149,7 +149,7 @@ theorem root_mem (π : Order n) (f : Bits n → Prop) :
 /-- The child of a node. Terminal nodes point to themselves. -/
 def rchild {π : Order n} {f : Bits n → Prop} (s : RNode π f) (b : Bool) : RNode π f :=
   if hs : s.1.val < 2*n then
-    ⟨⟨s.1.val+1,by omega⟩,step s.2.val (π.symm ⟨s.1.val,hs⟩) b,step_mem hs s.2.prop b⟩
+    ⟨⟨s.1.val+1,by omega⟩,fixBit s.2.val (π.symm ⟨s.1.val,hs⟩) b,fixBit_mem hs s.2.prop b⟩
   else s
 
 def rquery {π : Order n} {f : Bits n → Prop} (s : RNode π f) : Option (Input n) :=
@@ -216,7 +216,7 @@ theorem residualOBDD_eval (π : Order n) (f : Bits n → Prop) (y : Bits n) :
       rw [ih _ (by simp [rchild,hs]; omega)]
       unfold rchild
       rw [dite_eq_left hs]
-      simp [step]
+      simp [fixBit]
 
 /-- The residual diagram computes `f`. -/
 theorem residualOBDD_root (π : Order n) (f : Bits n → Prop) (x : Bits n) :

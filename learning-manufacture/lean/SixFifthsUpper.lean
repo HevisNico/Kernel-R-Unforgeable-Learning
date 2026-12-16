@@ -83,7 +83,7 @@ theorem testBit_of_modEq {j a b : ℕ} (h : a ≡ b [MOD 2^(j+1)]) : a.testBit j
 
 /-- With `x = A + 2^k X` and `y = B + 2^k Y`, bit `n-1` of `xy` depends on `A`
 and `B` only through `⌊AB/2^k⌋`, `A` and `B` modulo `2^(n-k)`, when `n ≤ 2k`. -/
-theorem key {k A B A' B' X Y : ℕ} (hk : k < n) (h2 : n ≤ 2*k)
+theorem triple_bit {k A B A' B' X Y : ℕ} (hk : k < n) (h2 : n ≤ 2*k)
     (hq : A*B/2^k ≡ A'*B'/2^k [MOD 2^(n-k)]) (ha : A ≡ A' [MOD 2^(n-k)])
     (hb : B ≡ B' [MOD 2^(n-k)]) :
     ((A + 2^k*X)*(B + 2^k*Y)).testBit (n-1) = ((A' + 2^k*X)*(B' + 2^k*Y)).testBit (n-1) := by
@@ -137,7 +137,7 @@ theorem rows_asc_triples (hn : 1 ≤ n) {k : ℕ} (hk : k < n) (h2 : n ≤ 2*k) 
     simp only
     rw [num_fill (fun _ => mem_left_asc) (mem_powerset.mp hx),num_fill (fun _ => mem_right_asc) (mem_powerset.mp hy),
       num_fill (fun _ => mem_left_asc) (mem_powerset.mp hx'),num_fill (fun _ => mem_right_asc) (mem_powerset.mp hy'),
-      key hk h2 hq ha hb]
+      triple_bit hk h2 hq ha hb]
   have hs : (space n).image T ⊆ range M ×ˢ range M ×ˢ range M := by
     intro t ht
     obtain ⟨z,_,rfl⟩ := mem_image.mp ht

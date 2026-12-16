@@ -18,9 +18,9 @@ open scoped Classical
 variable {n : ℕ}
 
 /-- The bits not read before cut `h`. -/
-def suffix (π : Order n) (h : ℕ) (z : Pair) : Pair := (z.1 ∩ left π h,z.2 ∩ right π h)
+def cutSuffix (π : Order n) (h : ℕ) (z : Pair) : Pair := (z.1 ∩ left π h,z.2 ∩ right π h)
 
-theorem space_card (n : ℕ) : (space n).card = 2^(2*n) := by
+theorem card_space (n : ℕ) : (space n).card = 2^(2*n) := by
   rw [card_product,card_powerset,card_range,two_mul,pow_add]
 
 /-- Markov's inequality in counting form. -/
@@ -57,11 +57,11 @@ theorem retained_of_mean {O : Finset Pair} (M : Pair → ℕ) (C : ℕ)
 /-- Averaging over suffixes: some suffix retains a fraction `1/64` of its prefixes. -/
 theorem common_suffix (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair}
     (hc : 2^(2*n) ≤ 64 * T.card) :
-    ∃ s, 2^h ≤ 64 * (T.filter fun z => suffix π h z = s).card := by
+    ∃ s, 2^h ≤ 64 * (T.filter fun z => cutSuffix π h z = s).card := by
   let t := (left π h).powerset ×ˢ (right π h).powerset
   have ht : t.card = 2^(2*n-h) := by
     rw [card_product,card_powerset,card_powerset,← pow_add,unread_card]
-  have hm : ∀ z ∈ T, suffix π h z ∈ t := fun z _ =>
+  have hm : ∀ z ∈ T, cutSuffix π h z ∈ t := fun z _ =>
     mem_product.mpr ⟨mem_powerset.mpr inter_subset_right,mem_powerset.mpr inter_subset_right⟩
   have hne : t.Nonempty := ⟨(∅,∅),mem_product.mpr ⟨empty_mem_powerset _,empty_mem_powerset _⟩⟩
   have hq : t.card • ((2:ℚ)^h/64) ≤ (T.card : ℚ) := by
@@ -78,7 +78,7 @@ theorem common_suffix (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair
       _ ≤ T.card := by linarith
   obtain ⟨s,_,hs⟩ := exists_le_card_fiber_of_nsmul_le_card_of_maps_to hm hne hq
   refine ⟨s,?_⟩
-  have : ((2^h : ℕ) : ℚ) ≤ 64 * ((T.filter fun z => suffix π h z = s).card : ℚ) := by
+  have : ((2^h : ℕ) : ℚ) ≤ 64 * ((T.filter fun z => cutSuffix π h z = s).card : ℚ) := by
     push_cast
     linarith
   exact_mod_cast this
@@ -116,21 +116,21 @@ at most `K` retained members. -/
 theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
     (hc : 2^(2*n) ≤ 64 * T.card) {γ : Type} (aux : Pair → γ) (q c₀ K : ℕ)
     (hL : ∀ z ∈ T,
-      ((T.filter fun z' => suffix π h z' = suffix π h z).image aux).card ≤ 2^(q+c₀))
-    (hK : ∀ z ∈ T, (T.filter fun z' => suffix π h z' = suffix π h z ∧
+      ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z).image aux).card ≤ 2^(q+c₀))
+    (hK : ∀ z ∈ T, (T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
       row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
       aux z' = aux z).card ≤ K) :
     2^h ≤ 2^(q+c₀+6) * K * (rows n (left π h) (right π h)).card := by
   obtain ⟨s,hs⟩ := common_suffix π hh hc
-  have hne : 0 < (T.filter fun z => suffix π h z = s).card := by
+  have hne : 0 < (T.filter fun z => cutSuffix π h z = s).card := by
     have : 1 ≤ 2^h := Nat.one_le_two_pow
     omega
   obtain ⟨z₀,hz₀⟩ := card_pos.mp hne
   have hz₀' := mem_filter.mp hz₀
-  have hS : (T.filter fun z => suffix π h z = s) =
-      T.filter fun z => suffix π h z = suffix π h z₀ := by rw [hz₀'.2]
+  have hS : (T.filter fun z => cutSuffix π h z = s) =
+      T.filter fun z => cutSuffix π h z = cutSuffix π h z₀ := by rw [hz₀'.2]
   rw [hS] at hs
-  have hp := prefixes_le π h (S := T.filter fun z => suffix π h z = suffix π h z₀)
+  have hp := prefixes_le π h (S := T.filter fun z => cutSuffix π h z = cutSuffix π h z₀)
     ((filter_subset _ _).trans hT) aux (K := K) (L := 2^(q+c₀)) (hL z₀ hz₀'.1) (by
       intro z hz
       have hz' := mem_filter.mp hz
@@ -138,7 +138,7 @@ theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T 
       intro z' hz''
       obtain ⟨hz'T,hz's⟩ := mem_filter.mp (mem_filter.mp hz'').1
       exact mem_filter.mpr ⟨hz'T,hz's.trans hz'.2.symm,(mem_filter.mp hz'').2⟩)
-  calc 2^h ≤ 64 * (T.filter fun z => suffix π h z = suffix π h z₀).card := hs
+  calc 2^h ≤ 64 * (T.filter fun z => cutSuffix π h z = cutSuffix π h z₀).card := hs
     _ ≤ 64 * (K * 2^(q+c₀) * (rows n (left π h) (right π h)).card) := Nat.mul_le_mul_left _ hp
     _ = 2^(q+c₀+6) * K * (rows n (left π h) (right π h)).card := by ring
 
@@ -147,8 +147,8 @@ theorem eq4 (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T 
 theorem eq4_log (π : Order n) {h : ℕ} (hh : h ≤ 2*n) {T : Finset Pair} (hT : T ⊆ space n)
     (hc : 2^(2*n) ≤ 64 * T.card) {γ : Type} (aux : Pair → γ) (q c₀ K : ℕ)
     (hL : ∀ z ∈ T,
-      ((T.filter fun z' => suffix π h z' = suffix π h z).image aux).card ≤ 2^(q+c₀))
-    (hK : ∀ z ∈ T, (T.filter fun z' => suffix π h z' = suffix π h z ∧
+      ((T.filter fun z' => cutSuffix π h z' = cutSuffix π h z).image aux).card ≤ 2^(q+c₀))
+    (hK : ∀ z ∈ T, (T.filter fun z' => cutSuffix π h z' = cutSuffix π h z ∧
       row n (left π h) (right π h) z' = row n (left π h) (right π h) z ∧
       aux z' = aux z).card ≤ K) :
     h = 2*n - (left π h).card - (right π h).card ∧

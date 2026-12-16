@@ -113,6 +113,73 @@ theorem rows_of_ge (π : Order n) {k : ℕ} (hk : 2*n ≤ k) :
 theorem rows_pos (π : Order n) (k : ℕ) : 1 ≤ (rows n (left π k) (right π k)).card :=
   (((powerset_nonempty _).product (powerset_nonempty _)).image _).card_pos
 
+/-! ### Width of diagrams testing every variable -/
+
+private theorem decrease' (D : OBDD π Node) (s : Node) (i : Input n) (b : Bool)
+    (hs : D.query s = some i) :
+    2*n - stage π (D.query (D.child s b)) < 2*n - stage π (D.query s) := by
+  have := D.ordered s i b hs
+  have := (π i).isLt
+  rw [hs,stage]
+  omega
+
+private theorem after' (D : OBDD π Node) (s : Node) (x y : Bits n) (h : ℕ)
+    (hs : h ≤ stage π (D.query s)) : D.eval s (merge π h x y) = D.eval s y := by
+  rw [OBDD.eval,OBDD.eval]
+  split
+  · rfl
+  next i he =>
+    rw [he,stage] at hs
+    rw [show merge π h x y i = y i from ite_eq_right (not_lt.mpr hs)]
+    exact after' D _ x y h (hs.trans (D.ordered s i _ he).le)
+termination_by 2*n - stage π (D.query s)
+decreasing_by exact decrease' D _ _ _ (by assumption)
+
+private theorem reaches_level' (D : OBDD π Node) (hl : D.Levelled) (x : Bits n) (k : ℕ)
+    (hk : k ≤ 2*n) : ∃ a : Node, stage π (D.query a) = k ∧
+      ∀ y, D.eval D.root (merge π k x y) = D.eval a y := by
+  induction k with
+  | zero =>
+    refine ⟨D.root,hl.1,fun y => ?_⟩
+    exact after' D _ _ _ _ (Nat.zero_le _)
+  | succ k ih =>
+    obtain ⟨a,ha,he⟩ := ih (by omega)
+    cases hq : D.query a with
+    | none =>
+      rw [hq,stage] at ha
+      omega
+    | some i =>
+      rw [hq,stage] at ha
+      have hb := hl.2 a i (x i) hq
+      rw [ha] at hb
+      refine ⟨D.child a (x i),hb,fun y => ?_⟩
+      have hm : merge π k x (merge π (k+1) x y) = merge π (k+1) x y := by
+        funext j
+        simp only [merge]
+        split <;> split <;> first | rfl | omega
+      rw [← hm,he,OBDD.eval]
+      split
+      · grind
+      next j hj =>
+        obtain rfl := Option.some.inj (hq.symm.trans hj)
+        rw [show merge π (k+1) x y i = x i from ite_eq_left (by omega)]
+        exact after' D _ _ _ _ hb.ge
+
+/-- In a diagram testing every variable, the rows at every cut bound the
+number of nodes at the corresponding level. -/
+theorem rows_le_width [Fintype Node] (hn : 1 ≤ n) (D : OBDD π Node) (hd : D.Computes (n-1))
+    (hl : D.Levelled) {k : ℕ} (hk : k ≤ 2*n) :
+    (rows n (left π k) (right π k)).card ≤
+      (univ.filter fun a => stage π (D.query a) = k).card := by
+  rw [← Fintype.card_coe (univ.filter fun a => stage π (D.query a) = k)]
+  refine row_transfer (fun s b => D.eval s.val (bits n b)) ?_
+  intro z hz
+  obtain ⟨a,ha,he⟩ := reaches_level' D hl (bits n z) k hk
+  refine ⟨⟨a,mem_filter.mpr ⟨mem_univ _,ha⟩⟩,fun b => ?_⟩
+  change high (product n (combined π k z b)) = _
+  rw [high_iff hn,← hd _ (combined_mem π k hz b),combined_bits]
+  exact he _
+
 /-! ### Theorem 1 from the residual lower bound -/
 
 /-- Theorem 1 of the paper in residual form, for all large `n`: in every order
