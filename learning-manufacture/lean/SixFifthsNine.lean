@@ -436,11 +436,11 @@ theorem group_cross_fRatio {n m k v V : ℕ} (hn : m + k + v = n) (hm : 2 ≤ m)
 
 /-- The bound (19) for the weighted sum of the ratio function over the odd
 pairs of the group square, under the conditions of (7). -/
-theorem group_bound_f {v u p C z A B A' s g : ℕ} {X : Word}
-    (hzv : v ≤ z) (hm : 2 ≤ z - v) (hCv : C + v ≤ p)
-    (hu : u ≤ z - v) (hXu : ∀ t ∈ X, u ≤ t) (hA' : X.card = A')
+theorem group_bound_f {v u u' p C z A B A' s g : ℕ} {X : Word}
+    (hzv : v ≤ z) (hCv : C + v ≤ p)
+    (hu : u' ≤ z - v) (hXu : ∀ t ∈ X, u' ≤ t) (hA' : X.card = A')
     (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s) (hAA : A ≤ A' + v)
-    (h3 : A + min u z ≤ A' + (u - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    (h3 : A + min u z ≤ A' + (u' - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
     t2 (-((A':ℝ) + B)) * (∑ w ∈ oddPairs ((2:ℤ)^(p - C - v)),
         fRatio (z - v) X (ratio (z - v) w)) ≤
       150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
@@ -458,34 +458,34 @@ theorem group_bound_f {v u p C z A B A' s g : ℕ} {X : Word}
     rw [t2_nat]
     congr 1
     rw [Nat.cast_sub hzv]
-  have hτcast : (((2:ℤ)^((A' + (u - 1) + 1)/2) : ℤ) : ℝ) = t2 (((A' + (u-1) + 1)/2 : ℕ) : ℝ) := by
+  have hτcast : (((2:ℤ)^((A' + (u' - 1) + 1)/2) : ℤ) : ℝ) = t2 (((A' + (u' - 1) + 1)/2 : ℕ) : ℝ) := by
     push_cast
     rw [t2_nat]
-  have key := weighted_sum (m := z - v) (e := u - 1) (by omega) (H := (2:ℤ)^(p - C - v))
+  have key := weighted_sum (m := z - v) (e := u' - 1) (by omega) (H := (2:ℤ)^(p - C - v))
     (by positivity) (fRatio (z - v) X) (fRatio_nonneg _ _) (fRatio_le_one _ _)
     (sum_fRatio_le _ _) (fun _ hf => fRatio_supp hu hXu hf)
-    (τ := (2:ℤ)^((A' + (u - 1) + 1)/2)) (one_le_pow₀ (by norm_num))
-  rw [hHcast, hAcast, hmcast, hτcast, t2_nat (u - 1)] at key
+    (τ := (2:ℤ)^((A' + (u' - 1) + 1)/2)) (one_le_pow₀ (by norm_num))
+  rw [hHcast, hAcast, hmcast, hτcast, t2_nat (u' - 1)] at key
   refine le_trans (mul_le_mul_of_nonneg_left key (le_of_lt (t2_pos _))) ?_
   exact group_le (p := p) (C := C) (v := v) (z := z) (A := A) (B := B) (A' := A') (u := u)
-    (e := u - 1) (s := s) (g := g) h1 h2 hAA h3 h4
+    (e := u' - 1) (s := s) (g := g) h1 h2 hAA h3 h4
 
 /-- **One group of (9) under the hypotheses (7).** The average over the
 reference pairs with `ν(x) ≤ 1` of the squared modulus of the group of
 frequencies of valuation `v` is at most
 `150 * 2^s * 2^(-C) * (2^(-v/2) + 2^(-g))`. -/
-theorem group_sq_le {n k v u p C z A B A' s g V : ℕ} {X Y : Word} {z0 : G n}
+theorem group_sq_le {n k v u u' p C z A B A' s g V : ℕ} {X Y : Word} {z0 : G n}
     (hV : V = p - C) (hzv : v ≤ z) (hn : z - v + k + v = n) (hm : 2 ≤ z - v)
-    (hCv : C + v ≤ p) (hu : u ≤ z - v) (hX : X ⊆ range (z - v)) (hY : Y ⊆ range k)
-    (h01 : 0 ∉ X ∧ 1 ∉ X) (hXu : ∀ t ∈ X, u ≤ t) (hA' : X.card = A') (hB' : Y.card = B)
+    (hCv : C + v ≤ p) (hu : u' ≤ z - v) (hX : X ⊆ range (z - v)) (hY : Y ⊆ range k)
+    (h01 : 0 ∉ X ∧ 1 ∉ X) (hXu : ∀ t ∈ X, u' ≤ t) (hA' : X.card = A') (hB' : Y.card = B)
     (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s) (hAA : A ≤ A' + v)
-    (h3 : A + min u z ≤ A' + (u - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    (h3 : A + min u z ≤ A' + (u' - 1) + 1 + v) (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
     𝔼 w ∈ space n, lowFlag w.1 * ‖groupSum n X Y (2^V) v z0 w‖^2 ≤
       150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
   refine (group_expand n X Y (2^V) v z0).trans ?_
   refine (group_cross_fRatio (m := z - v) hn hm hX hY h01).trans ?_
   rw [hA', hB', hV]
-  exact group_bound_f hzv hm hCv hu hXu hA' h1 h2 hAA h3 h4
+  exact group_bound_f (u := u) hzv hCv hu hXu hA' h1 h2 hAA h3 h4
 
 /-! ### The Jensen freeze of the digits of `x` in `[z-v, z)` -/
 
@@ -584,5 +584,99 @@ theorem card_freeze {X : Word} {z v : ℕ} (hXz : X ⊆ range z) :
     rw [Nat.card_Ico]
     omega
   omega
+
+/-! ### The quantity (9) for test L -/
+
+theorem norm_lowFlag_sq (x : Word) (c : ℂ) : ‖(lowFlag x : ℂ) * c‖^2 = lowFlag x * ‖c‖^2 := by
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (lowFlag_nn x), mul_pow]
+  congr 1
+  unfold lowFlag
+  split_ifs <;> norm_num
+
+/-- A set of digits above `u` inside `[0,z)` has at most `z - min u z`
+elements. -/
+theorem card_le_sub {X : Word} {u z : ℕ} (hXz : X ⊆ range z) (hXu : ∀ t ∈ X, u ≤ t) :
+    X.card + min u z ≤ z := by
+  have hsub : X ⊆ Ico u z := fun t ht => mem_Ico.mpr ⟨hXu t ht, mem_range.mp (hXz ht)⟩
+  have h := card_le_card hsub
+  rw [Nat.card_Ico] at h
+  omega
+
+/-- **The second moment (9) for test L.** With `H = 2^{p-C}` frequencies and
+the event `ν(x) ≤ 1`, the error term of the Fejér mean has second moment at
+most `300 * 2^s * 2^{-C} * (49 + (p-C)^2 * 2^{-g})`, where `s` absorbs the
+`O(1)` digits of the hypotheses and `g = G/1000`. Choosing `C` large and then
+`n` large makes this arbitrarily small, since `G` grows with `n`. -/
+theorem nine_testL {n k u p C z A B s g : ℕ} {X Y : Word} {z0 : G n}
+    (hk : z + k = n) (hC : 2 ≤ C) (hp : p ≤ z)
+    (hXz : X ⊆ range z) (hY : Y ⊆ range k) (h01 : 0 ∉ X ∧ 1 ∉ X)
+    (hXu : ∀ t ∈ X, u ≤ t) (hA : X.card = A) (hB : Y.card = B)
+    (h1 : 2 * p ≤ z + B + s) (h2 : p + g ≤ A + B + s)
+    (h4 : 2 * p ≤ A + 2 * B + min u z + s) :
+    (𝔼 w ∈ space n, lowFlag w.1 *
+        ‖∑ h ∈ ((Ioo (-((2^(p-C) : ℕ):ℤ)) ((2^(p-C) : ℕ):ℤ)).erase 0),
+          coef (2^(p-C)) z0 h * Mfam (pats X Y) (prodPat n X Y w) h‖^2) ≤
+      300 * t2 s * t2 (-(C:ℝ)) * (49 + ((p - C : ℕ):ℝ)^2 * t2 (-(g:ℝ))) := by
+  classical
+  -- each group of frequencies obeys the bound (19)
+  have hQ : ∀ v ∈ range (p - C), (𝔼 w ∈ space n, lowFlag w.1 *
+      ‖groupSum n X Y (2^(p-C)) v z0 w‖^2) ≤
+      150 * t2 s * t2 (-(C:ℝ)) * (t2 (-(v:ℝ)/2) + t2 (-(g:ℝ))) := by
+    intro v hv
+    have hvV : v < p - C := mem_range.mp hv
+    have hzn : z ≤ n := by omega
+    have hXn : X ⊆ range n := fun t ht =>
+      mem_range.mpr (lt_of_lt_of_le (mem_range.mp (hXz ht)) hzn)
+    refine (freeze_le (X' := X.filter (fun t => t < z - v)) (filter_subset _ _) hXn h01 z0).trans ?_
+    have hsub : X.filter (fun t => t < z - v) ⊆ X := filter_subset _ _
+    have hX' : X.filter (fun t => t < z - v) ⊆ range (z - v) := by
+      intro t ht
+      rw [mem_filter] at ht
+      exact mem_range.mpr ht.2
+    have hAA : A ≤ (X.filter (fun t => t < z - v)).card + v := by
+      rw [← hA]
+      exact card_freeze hXz
+    have h3 : A + min u z ≤ (X.filter (fun t => t < z - v)).card +
+        (min u (z - v) - 1) + 1 + v := by
+      rcases le_or_gt u (z - v) with hcase | hcase
+      · have hmin : min u (z - v) = u := min_eq_left hcase
+        have hmin2 : min u z ≤ u := min_le_left _ _
+        omega
+      · have hempty : X.filter (fun t => t < z - v) = ∅ := by
+          refine eq_empty_of_forall_notMem fun t ht => ?_
+          rw [mem_filter] at ht
+          have := hXu t ht.1
+          omega
+        have hz := card_le_sub hXz hXu
+        rw [hempty, card_empty]
+        have hmin : min u (z - v) = z - v := min_eq_right (le_of_lt hcase)
+        rw [hmin, ← hA]
+        omega
+    exact group_sq_le (u := u) (u' := min u (z - v)) (A := A) rfl (by omega) (by omega)
+      (by omega) (by omega) (min_le_right _ _) hX' hY
+      ⟨fun h => h01.1 (hsub h), fun h => h01.2 (hsub h)⟩
+      (fun t ht => le_trans (min_le_left _ _) (hXu t (hsub ht))) rfl hB h1 h2 hAA h3 h4
+  -- Minkowski over the groups
+  have hdec : ∀ w : Pair, ∑ v ∈ range (p - C), (lowFlag w.1 : ℂ) *
+      groupSum n X Y (2^(p-C)) v z0 w = (lowFlag w.1 : ℂ) *
+      ∑ h ∈ ((Ioo (-((2^(p-C) : ℕ):ℤ)) ((2^(p-C) : ℕ):ℤ)).erase 0),
+        coef (2^(p-C)) z0 h * Mfam (pats X Y) (prodPat n X Y w) h := by
+    intro w
+    rw [← mul_sum, ← sum_freqs (V := p - C)
+      (f := fun h => coef (2^(p-C)) z0 h * Mfam (pats X Y) (prodPat n X Y w) h)]
+    rfl
+  have hsplit : MinkowskiSplit (𝔼 w ∈ space n, lowFlag w.1 *
+      ‖∑ h ∈ ((Ioo (-((2^(p-C) : ℕ):ℤ)) ((2^(p-C) : ℕ):ℤ)).erase 0),
+        coef (2^(p-C)) z0 h * Mfam (pats X Y) (prodPat n X Y w) h‖^2)
+      (fun v => 𝔼 w ∈ space n, lowFlag w.1 * ‖groupSum n X Y (2^(p-C)) v z0 w‖^2)
+      (p - C) := by
+    have hE := minkowskiSplit_of_sum (space n) (p - C)
+      (fun v w => (lowFlag w.1 : ℂ) * groupSum n X Y (2^(p-C)) v z0 w)
+    unfold MinkowskiSplit at hE ⊢
+    rw [expect_congr rfl (fun w _ => by rw [hdec w, norm_lowFlag_sq])] at hE
+    refine hE.trans (le_of_eq (sum_congr rfl fun v _ => ?_))
+    exact congrArg Real.sqrt (expect_congr rfl fun w (_ : w ∈ space n) =>
+      norm_lowFlag_sq w.1 (groupSum n X Y (2^(p-C)) v z0 w))
+  exact testL_final (expect_nonneg fun w _ => mul_nonneg (lowFlag_nn _) (sq_nonneg _)) hsplit hQ
 
 end SixFifths.Lattice
