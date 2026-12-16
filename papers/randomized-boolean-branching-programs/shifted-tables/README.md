@@ -116,6 +116,19 @@ Each row records the input and every wire of an actual computation up to a final
 - [Page 10](records.pdf#page=10) allows adaptive edits to past inputs. The recorded tapes can affinely span the entire input cube while every tape built in at most $c_t N$ steps still rejects. Each step applies a fixed binary affine rule on an interval of two available tapes, keeping the first tape elsewhere.
 - [Pages 11–14](records.pdf#page=11) study an unknown circuit in a known gate order. Given a deterministic search algorithm for explicit dense circuits, the observer needs only the output and one named gate bit per fresh input. Even with full traces, a sufficiently small number of adaptive batches would imply circuit lower bounds. Efficiently choosing the next input in general remains open.
 
+## Escaping the span of failed runs
+
+[Research note, 11 pages](escape.pdf) · [LaTeX source](escape.tex) · [Algorithms and checks](check_escape.py)
+
+Write $R$ for the rejected tapes. For a fixed $a\in R$, form the matrix $K_a(x,y)=\mathbf{1}[x+y+a\in R]$ indexed by $x,y\in R$. The algorithms below only run the computation on chosen tapes. They need no enumeration of $R$.
+
+- [Theorem 1](escape.pdf#page=1) gives a deterministic list of $O(n^2r^5)$ tapes for the ordinary one-sided threshold of at least half the tapes accepting. It suffices that $K_a$ have **real rank** at most $r$ for some unknown anchor. Pages 4–5 handle the case of many rejections by bounding the failure of closure under addition, then counting pairs outside a subspace.
+- [Pages 2–3](escape.pdf#page=2) give a bound over **any field** when rejections are rare. In the earlier table problem, a shift that fails on all recorded tapes preserves the whole rejection set if its response is affine in the recorded wires on that set. Theorem 3 allows a bounded number of additional independent response functions.
+- [Pages 7–8](escape.pdf#page=7) separate real and binary rank for the list criterion. Even with the one-dimensional gap from the earlier note, both ranks can be exponential at every anchor.
+- [Pages 9–10](escape.pdf#page=9) give an exact search algorithm for XOR–AND circuits. It runs in polynomial time if only a bounded number of multiplications introduce no independent input form in the given order. The proof keeps actual prefixes and decreases the degree of the stored monomials at those multiplications.
+
+The script implements `find_escape` for Theorem 1, `try_changes` for the history test and `solve` for the gate algorithm. The rank hypotheses on the full rejection set are sufficient conditions. A general polynomial-time selector remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -172,6 +185,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [escape note](escape.pdf#page=2), check the triangular minor in (2), the quotient on page 3 and the use of pair sums in the exceptional cosets on page 5.
 - In the [failed-run note](records.pdf#page=6), check the joint law of probes on reused wires, the mask independence of the correction on page 7 and the full trace of a disabled block on page 14.
 - In the [rare-zero note](fibers.pdf#page=3), check the degree of the weighted determinant, passage to singular fibers on page 4 and the two different projection choices on pages 4–5.
 - In the [small-weight note](weight.pdf#page=3), check the collision cost for minimal subsets, the heavy cosets on page 6 and the cancellation of degrees on the charts on page 7.
@@ -221,6 +235,9 @@ python3 check_fibers.py | diff -u fiber-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode escape.tex
+pdflatex -halt-on-error -interaction=nonstopmode escape.tex
+python3 check_escape.py | diff -u escape-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -249,6 +266,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
+| [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
