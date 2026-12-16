@@ -53,6 +53,16 @@ The [unified preprint](quantified.pdf) treats [Open Problems 6 and 7 in Roei Tel
 
 Earlier versions of the two arguments remain available in the [affine subspace note](flats.pdf) and the [finite-field moments note](moments.pdf).
 
+## Rank-two changes before the Walsh vote
+
+[Research note, 11 pages](changes.pdf) · [LaTeX source](changes.tex) · [Finite checks](check_changes.py)
+
+This follow-up changes the maps used in the vote on [page 15 of the unified preprint](quantified.pdf#page=15). Each original map $E_i$ is composed with invertible linear maps $A_j$ satisfying $\operatorname{rank}(A_j-I)\le 2$. One plurality is taken over all pairs. The extractor guarantee is preserved. Starting with the shorter seed on [page 14](quantified.pdf#page=14) keeps the total within $2R^{256}$ maps for sufficiently large parameters.
+
+- [Pages 3–5](changes.pdf#page=3) give a deterministic construction. For Boolean tests of bounded binary degree, a child with the stated energy gap gets over $60\%$ of the votes at **every nonzero word**. This also covers weighted sums of bounded-degree signs with polynomial total absolute weight. For encoded three-label tests the note gives a separate guarantee under a structural hypothesis on the rare errors.
+- [Page 6](changes.pdf#page=6) shows that rank one can fail even for a quadratic test and changes chosen with knowledge of the test. The example uses a particular admissible choice of index sets and the specified tie rule.
+- [Pages 7–10](changes.pdf#page=7) show that a uniform, test-independent construction for all dominant comparisons is equivalent to the existence of a language in $\mathsf E$ requiring circuits of size $2^{\Omega(n)}$ at every sufficiently large length. The same lower bound follows from an adaptive selector using only evaluations of the original amplified first comparisons. A selector given a circuit description has more information. The general derandomization question remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -109,6 +119,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [rank-two note](changes.pdf#page=3), check the translated average at every nonzero intermediate word, the common direction space and the quantifiers in the adaptive transcript on page 7.
 - In the finite-field note, check the change of rank at the origin on page 2 and the order of the pointwise and distributional estimates on page 3.
 - In the affine subspace note, check the strict distance bound on page 2 and the independent prefix and suffix seeds on pages 5–6.
 - In the preprint, check the uniformity in the nonzero trace multiplier on page 7 and the two different losses in Fourier inversion on page 13.
@@ -134,6 +145,9 @@ python3 check_voters.py | diff -u voter-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode quantified.tex
 pdflatex -halt-on-error -interaction=nonstopmode quantified.tex
 python3 check_common.py | diff -u common-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode changes.tex
+pdflatex -halt-on-error -interaction=nonstopmode changes.tex
+python3 check_changes.py | diff -u change-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -156,6 +170,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Voters](check_voters.py) | Restricted tables, shared test points, pairwise trials, mixed-group rank, witness counts, representative selection and Walsh energies | [voter-results.txt](voter-results.txt) |
 | [Affine subspaces](check_flats.py) | Low-degree closure, affine pairs, three labels, common query points, both lower bounds, hash collisions and prefix rank | [flat-results.txt](flat-results.txt) |
 | [Common points](check_common.py) | All pairs of four-bit flats, all admissible degree and threshold pairs, both fibers and all outer coefficient vectors | [common-results.txt](common-results.txt) |
+| [Rank-two changes](check_changes.py) | Products of transvections, image laws, block deletion, score moments, shifted templates, fixed points and adaptive transcripts | [change-results.txt](change-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
