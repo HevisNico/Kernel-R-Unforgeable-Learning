@@ -216,3 +216,92 @@ theorem partition_tail (h : Run (eta / 2^61) (1/16) 1 n s e) (heta : 0 ≤ eta)
     linarith only [hpos, hM, hj]
 
 end ExposureWalk
+
+/-!
+# Certificates for prefixes with prescribed visits
+
+In the follow-up note, I indexes the entries of a list of tests (so tests
+can repeat) and J indexes individual unpinned positions. An inactive test
+has zero cost at that position. The lemmas below do not assume that one
+can realize all choices of vertices by a walk. This relaxation is in the
+safe direction for an obstruction.
+-/
+
+namespace ExposureWalk.Deadline
+
+open Real
+
+variable {I J V : Type*} [Fintype I] [Fintype J]
+
+/-- At each position, m is a lower bound on the aggregate cost of
+choosing any vertex. A passing table must beat every threshold strictly. -/
+theorem obstruction [Nonempty I]
+    (cost : I → J → V → ℝ) (base bound : I → ℝ) (m : J → ℝ)
+    (hmin : ∀ j v, m j ≤ ∑ i, cost i j v)
+    (hcover : ∑ i, bound i ≤ (∑ i, base i) + ∑ j, m j) :
+    ¬ ∃ x : J → V, ∀ i, base i + (∑ j, cost i j (x j)) < bound i := by
+  rintro ⟨x, hx⟩
+  have hlt : ∑ i, (base i + ∑ j, cost i j (x j)) < ∑ i, bound i :=
+    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun i _ => hx i)
+  rw [Finset.sum_add_distrib, Finset.sum_comm] at hlt
+  have hl : ∑ j, m j ≤ ∑ j, ∑ i, cost i j (x j) :=
+    Finset.sum_le_sum fun j _ => hmin j (x j)
+  exact (not_lt_of_ge (hcover.trans (add_le_add le_rfl hl))) hlt
+
+/-- If every round finds an overloaded test, the bounds on total regret
+give the covering inequality used by the verifier. -/
+theorem certificate_of_regret (loss : I → J → ℝ) (base bound : I → ℝ)
+    (m : J → ℝ) (margin : ℝ)
+    (hbad : ∀ i, bound i + margin ≤ base i + ∑ j, loss i j)
+    (hregret : (∑ j, ∑ i, loss i j) ≤ (∑ j, m j) + ∑ _i : I, margin) :
+    ∑ i, bound i ≤ (∑ i, base i) + ∑ j, m j := by
+  have h : ∑ i, (bound i + margin) ≤ ∑ i, (base i + ∑ j, loss i j) :=
+    Finset.sum_le_sum fun i _ => hbad i
+  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_comm] at h
+  linarith
+
+/-- Lower bound for the logarithm of one rational weight update. -/
+theorem log_update (x : ℝ) (hx : -(1/2 : ℝ) ≤ x) :
+    x - 2*x^2 ≤ log (1+x) := by
+  have hp : 0 < 1+x := by linarith
+  have hi := Real.log_le_sub_one_of_pos (inv_pos.mpr hp)
+  rw [Real.log_inv] at hi
+  have hu : (1+x)⁻¹ ≤ 1 - x + 2*x^2 := by
+    rw [← one_div, div_le_iff₀ hp]
+    nlinarith [mul_nonneg (sq_nonneg x) (show 0 ≤ 1 + 2*x by linarith)]
+  linarith
+
+/-- The same estimate controls the choice of tests and the rounding of
+a block. Only active updates need to be indexed by I. -/
+theorem update_sum (x : I → ℝ) (d budget : ℝ) (hd : d ≤ 1/2)
+    (hx : ∀ i, -d ≤ x i ∧ x i ≤ d)
+    (hbudget : (∑ i, log (1 + x i)) ≤ budget) :
+    (∑ i, x i) ≤ budget + (Fintype.card I : ℝ) * (2*d^2) := by
+  have hstep (i : I) : x i - 2*d^2 ≤ log (1 + x i) := by
+    obtain ⟨hl, hu⟩ := hx i
+    have hs : (x i)^2 ≤ d^2 := by
+      nlinarith [mul_nonneg (sub_nonneg.mpr hu) (show 0 ≤ d + x i by linarith)]
+    linarith [log_update (x i) (by linarith)]
+  have h : ∑ i, (x i - 2*d^2) ≤ budget :=
+    (Finset.sum_le_sum fun i _ => hstep i).trans hbudget
+  rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
+  exact sub_le_iff_le_add.mp h
+
+/-- All masses are divided by the deadline. Early visits may be
+unaffected. Every later hit loses at least the fraction c. The final
+error term covers travel, unused positions and discrete rounding. -/
+theorem mixed_budget (hit early removed : I → ℝ) (eta c err fresh : ℝ)
+    (hc : 0 ≤ c) (hc' : c ≤ 1)
+    (hplan : (∑ i, hit i) ≤ eta + err)
+    (hearly : (∑ i, early i) ≤ eta/2)
+    (hloss : ∀ i, c * (hit i - early i) ≤ removed i)
+    (hfresh : fresh ≤ c * eta / 4) (hsmall : 16 * err ≤ c * eta)
+    (herr : 0 < err) :
+    (∑ i, hit i) - (∑ i, removed i) + fresh + err < eta := by
+  have h : (∑ i, c * (hit i - early i)) ≤ ∑ i, removed i :=
+    Finset.sum_le_sum fun i _ => hloss i
+  rw [← Finset.mul_sum, Finset.sum_sub_distrib] at h
+  linarith [mul_le_mul_of_nonneg_left hplan (sub_nonneg.mpr hc'),
+    mul_le_mul_of_nonneg_left hearly hc, mul_nonneg hc herr.le]
+
+end ExposureWalk.Deadline
