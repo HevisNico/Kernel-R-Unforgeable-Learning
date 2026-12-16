@@ -1,0 +1,489 @@
+\input{../layout}
+\hypersetup{pdftitle={Reversible corrections for Walsh votes},
+ pdfsubject={Affine partitions, three permutations and a degree lower bound}}
+\renewcommand{\running}{Reversible corrections for Walsh votes}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\ranknote}{\Repo/blob/226891733842a03997feda71fa7f48d3d124c4db/papers/randomized-boolean-branching-programs/shifted-tables/changes.pdf}
+\newcommand{\unified}{\Repo/blob/988f3bc079c53ac13e35376212194bedc923e4b1/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\Id}{\mathrm{Id}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Quantified derandomization}{Reversible corrections for Walsh votes}
+\noindent An estimator uses a tape produced by one of many linear maps
+$E_i$ on an $R$-bit word. A dominant label wins on most words. Can we
+make it win on \emph{every nonzero word} by changing the input to
+the maps just twice, while preserving extraction?
+
+\boxnote{\textbf{Three copies.} Keep the original list. Add two copies
+preprocessed by involutions $\sigma_1,\sigma_2$ fixing zero. Give all
+three lists equal weight and take one plurality. For each nonzero exception
+we find two distinct good words and exchange it with one in each copy.
+No good word takes part in both exchanges.}
+
+\sub{A construction from the circuit description}
+For bounded binary degree, and for the weighted sums on page 6,
+we construct these involutions in deterministic polynomial time.
+For every nonzero word the dominant label gets over $60\%$ of
+all votes. All displacements $\sigma_i(x)+x$ lie in a single
+public subspace of dimension $O(s)$, where $s$ bounds the original
+circuit size and $R$ is a large fixed power of $s$ up to rounding.
+
+The permutations can be nonlinear. For arbitrary tests, the existence
+of such a uniform construction is equivalent to
+$\gap$. Page 6 gives both implications. We do not obtain a general
+derandomization algorithm.
+
+\sub{A lower bound even for a quadratic test}
+For a specific admissible extractor design with $R$ of order $s^{64}$,
+even three global linear maps chosen from the test cannot achieve the
+same guarantee with $O(s)$ displacement dimensions. Pages 7--8
+construct a subspace of dimension at least $s^{7/5}$ on which
+every original vote is wrong. Even unrestricted zero-fixing permutations
+need at least three equally weighted copies in this example. The
+argument also bounds the product of degree, displacement dimension
+and number of copies.
+
+\lead{Connection} The \href{\ranknote}{rank-two note} uses polynomially
+many global linear changes. Here we pay for fewer copies by computing
+a partition from the circuit. Page 2 shows how to balance all parts
+using approximate conditional averages. Page 3 gives a sharp bound for
+a prescribed set of coordinates in the abstract problem with sparse errors.
+
+\topic{Balancing every part of an affine partition}
+\noindent For $D\ge1$ let $F\colon\bin^D\to[0,M]$, with $M\ge1$. Suppose a fixed
+deterministic algorithm estimates its mean after fixing any subset
+of bits, within additive error $\delta$. We need the following
+local form of averaging.
+
+\begin{lemma}\label{cells}
+For $0<\eps<1$, put $q=\min(D,\lceil 2\log_2(4DM/\eps)\rceil)$
+and $K=2^q$. If $\delta\le\eps/(8D)$, there is a partition into
+affine spaces of size $K$ on each of which the mean of $F$ differs
+from its full mean by at most $\eps$. Given any point, its whole
+part can be found with $O(DK)$ estimates and polynomial work in
+$D,K$ and the bit lengths of the estimates.
+\end{lemma}
+
+\begin{proof}
+Assume $1\le q<D$, since $q=D$ needs only one part. Write an
+input as $(t,y)$ with $t\in\bin^q$. A part is indexed by a word
+$z\in\bin^{D-q}$. Its points, one per $t$, are given successively by
+\[
+               y_i=z_i+a_i(z_1,\ldots,z_{i-1})\cdot t .
+\]
+At step $i$ the earlier $y$ bits are fixed for every $t$. Write
+$p_{tb}$ for the conditional mean with $y_i=b$ and remaining bits
+uniform, and put $d_t=(p_{t0}-p_{t1})/2$. Let $\tilde d_t$ use
+estimates clipped to $[0,M]$. Choose the lexicographically first
+$a$ minimizing
+\[
+           \left|K^{-1}\sum_t(-1)^{a\cdot t}\tilde d_t\right|.
+\]
+Set $a_i=a$. By Parseval the average square over $a$ is
+$K^{-2}\sum_t\tilde d_t^2\le M^2/K$. For either choice of $z_i$,
+the change in the true average over $t$ is the corresponding
+signed coefficient of $d$, of magnitude at most $M/\sqrt K+\delta$.
+The sum over all steps is below $\eps$.
+
+Given $(t,y)$ recover $z_i$ successively by the same rule.
+The calculation of $a_i$ uses all tags, independently of the tag
+of the point being decoded. Thus every point determines the same
+part as all its companions. For fixed $z$ the formula is affine in
+$t$, and for fixed $t$ it is a triangular bijection.
+\end{proof}
+
+\lead{Scope} The estimates need only inverse-polynomial accuracy
+for polynomial $D,M,1/\eps$. The partition can have exponentially
+many parts. Its local evaluation visits just one path, with no
+enumeration of the other parts. The lemma also applies separately
+in every coset of a fixed subspace using public linear coordinates.
+
+\topic{Two involutions and a sharp coordinate bound}
+\noindent Let $h\ge0$ be an integer. Suppose $B$ is a set of at most
+$2^h$ exceptional words in $\bin^R$. Write $D=h+2\le R$ and prescribe any $D$ coordinates.
+A fiber fixes all the other bits. The goal is to have at most one
+member of $B$ among
+\[
+                          x,\quad \sigma_1(x),\quad \sigma_2(x)
+\]
+counted with multiplicity, for every $x\ne0$. All permutations
+here fix zero and preserve every fiber.
+
+\begin{proposition}\label{match}
+Two involutions suffice. They can be evaluated locally in polynomial
+time if one can test membership and estimate conditional densities
+in a fiber to error $1/(256D)$ in polynomial time. In the worst case
+$h+1$ coordinates do not suffice even with unlimited computation.
+\end{proposition}
+
+\begin{proof}
+Each fiber has density at most $1/4$. Use Lemma~\ref{cells} on
+$\ind[B]$ with $\eps=1/32$. In a part of size $K$, let $b$ count
+its nonzero exceptions. For $K\ge8$, $3b\le27K/32\le K-1$.
+For $K=4$ we have $b\le1$. Thus there are at least $2b$ distinct
+nonzero good points. Pair the exceptions in order with the first
+$b$ such points for $\sigma_1$ and the next $b$ for $\sigma_2$.
+Swap each pair and fix everything else. The order can be lexicographic
+on the tags. Each exception has two good partners. Each good point
+can be sent to a bad point at most once.
+
+For the lower bound concentrate $2^h$ exceptions in one fiber on
+$h+1$ coordinates with a nonzero outside pattern. Permutations within
+it preserve the average number of exceptions among three copies,
+which is $3/2$. Some point must see at least two.
+\end{proof}
+
+\sub{What global linearity costs}
+Now allow the number $D$ of prescribed coordinates to vary.
+For $h\le D<2h$, take an $h$-dimensional
+subspace of the zero-outside fiber as $B$. Its intersection with
+its inverse image under any linear fiber permutation has positive
+dimension. No first swap can work together with the identity.
+
+Conversely, for $D\ge2h+2$ two global linear permutations always
+exist. In outside and inside coordinates take two independent maps
+$(v,y)\mapsto(v,Gy+Lv)$ with $G$ uniform invertible and $L$ uniform
+linear. Each nonzero point maps uniformly to the nonzero points of its fiber.
+For each pair among the three copies, the expected number of common
+nonzero bad preimages is at most $|B|^2/(2^D-1)$, by conditioning on
+one copy. Three times this is below one. This argument gives existence
+without an efficient construction or an involution requirement.
+
+\topic{Moving only along a common subspace}
+\noindent Recall the comparison on \href{\ranknote\#page=2}{page 2 of
+the rank-two note}. A Boolean test $C(v,z)$ of size at most $s$
+including inputs has $k\ge3$ head bits and $n$ tail bits. The three
+distinct candidate frequencies $p_j\in\bin^k$, $0\le j<3$, extend the same
+prefix by two bits. For independent uniform $v,v',z$, the score,
+mean and parameters are
+\[
+ S_j=C(v,z)C(v',z)(-1)^{p_j\cdot(v+v')},\qquad \mu_j=\E S_j,
+ \qquad \gamma=1/(32s),\quad N=\lceil10^5\gamma^{-4}\rceil.
+\]
+Use $N$ separate blocks of $w=2k+n$ bits per child, in a tape of
+$m=3Nw$ bits. Return the index of the largest average, breaking ties by the
+least index. A label is dominant if its mean exceeds each other mean by at
+least $\gamma^2/2$.
+
+Let $R$ be the least power of two at least $s^a$ for a fixed integer
+$a\ge64$. Use $L\le2R^{240}$ explicit linear maps
+$E_i\colon\bin^R\to\bin^m$ such that a uniform hidden index maps
+every independent source of maximum mass at most
+$2^{-\lfloor\sqrt R/2\rfloor}$ within $1/12$ of uniform in total
+variation. Use, for example, the suffix on
+\href{\unified\#page=14}{page 14 of the unified preprint}.
+Work at sufficiently large $s$.
+
+\sub{Keeping pairs of samples uniform}
+Call a map good if its row deficiency is at most
+$b=\lceil\log_2(1000L)\rceil$. The union of the remaining images has
+uniform mass at most $L2^{-b}$. By extraction on a uniform source
+the fraction of remaining maps is at most $1/12+1/1000$.
+For each good map greedily retain whole blocks whose rows are jointly
+independent. Each rejected block adds at least one unit of deficiency,
+so there are at most $b$ rejections.
+
+For each good map, form the matrices of rows in each single retained
+block and each pair of retained blocks. There are at most $L(3N)^2$
+matrices, all of full row rank. One can construct a subspace $U$ of
+dimension
+\[
+                   D=2w+\lceil\log_2(L(3N)^2)\rceil+2=O(s)
+\]
+on which all these matrices are still onto. Consequently, on
+\emph{every} coset of $U$, retained blocks of each good map are
+uniform and pairwise independent.
+
+\lead{Construction} For $D$ independent uniform columns count the nonzero row
+combinations killed by all columns, counting separately per matrix.
+The expected count is at most $L(3N)^2 2^{2w-D}<1$. Fix bits by
+conditional expectations as on \href{\ranknote\#page=3}{page 3 of the rank-two note}.
+Gaussian elimination counts surviving combinations and those zero
+on the remaining bit positions. Extend the column span to dimension $D$.
+
+\topic{A loss that can be balanced before voting}
+\noindent Suppose we have estimates $a_j\in[-1,1]$ within
+$\gamma^2/1000$ of $\mu_j$. For good map $i$ and child $j$,
+write $Y_{ij}(x)$ for the sum of retained scores divided by the
+original $N$ on tape $E_i x$. Put
+\[
+ F(x)=\frac{25}{L\gamma^4}\sum_{i\ {\rm good}}\sum_{j=0}^2
+                         (Y_{ij}(x)-a_j)^2 .
+\]
+This loss lies in $[0,300/\gamma^4]$. It does not involve the
+plurality operation. A common upper bound on its mean holds in
+every coset from page 4.
+
+\begin{lemma}\label{loss}
+The mean of $F$ on each coset is at most $0.00105$. At any point
+where $F\le1/100$ a dominant label gets more than $90\%$ of
+the votes, if one exists.
+\end{lemma}
+
+\begin{proof}
+Pairwise independence bounds the variance of $Y_{ij}$ by $1/N$.
+Its mean differs from $\mu_j$ by at most $b/N\le\gamma^2/1000$
+for large $s$. Thus the mean loss is at most
+\[
+         75\gamma^{-4}\left(1/N+(2\gamma^2/1000)^2\right)
+                     \le 0.00105.
+\]
+At a fixed point, the fraction of all maps that are good but have
+$|Y_{ij}-a_j|>\gamma^2/5$ for some child is at most $F(x)$.
+For every other good map, restoring the missing scores and allowing
+for estimation error leaves all three estimates within
+$(1/5+2/1000)\gamma^2<\gamma^2/4$ of their means. Such a map
+votes for the dominant label. Its total guaranteed share at a
+low-loss point is at least $1-1/12-1/1000-1/100>0.90$.
+\end{proof}
+
+\sub{The two extra copies}
+Apply Lemma~\ref{cells} on every coset with $M=300/\gamma^4$ and
+$\eps=1/1000$. The mean loss in each affine part is at most
+$0.00205$, so at most a $0.205$ fraction has $F>1/100$.
+Apply the two swaps on page 3 to these exceptions. Their displacements
+belong to $U$. In the vote over all $3L$ pairs of maps and copies,
+two low-loss points suffice to give the dominant label more than
+$2(0.90)/3=0.60$ of all votes, even if the remaining copy is
+entirely wrong.
+
+Each permutation preserves the maximum point mass of every source.
+Applying extraction separately to each copy and averaging preserves
+the error $1/12$. The list has at most $2R^{256}$ entries. The
+composed functions $E_i\sigma_j$ need not be linear.
+
+\lead{Local evaluation} Extend the public basis of $U$ to a basis
+of the full space. The outside coordinates select the coset.
+Recover the part on page 2 in the remaining $D$ coordinates.
+Evaluate $F$ exactly there using the fixed rational $a_j$. Order
+the tags and apply the exchange for the desired copy. Even off a
+computational promise one may leave a whole part unchanged if it
+has too few partners, so the maps still give involutions.
+
+\topic{Which circuits admit efficient corrections?}
+\begin{theorem}\label{white}
+For fixed positive integer $d$ and nonnegative integer $c$, the
+three-copy construction works unconditionally for Boolean tests
+admitting a real expression
+\[
+          C=\sum_\ell b_\ell(-1)^{P_\ell},\qquad
+          \deg_{\bin}P_\ell\le d,\qquad \sum_\ell |b_\ell|\le s^c .
+\]
+Only the circuit is needed. The algorithm is uniform deterministic
+polynomial time, both for constructing the two permutation circuits
+and for evaluating them. In particular every test of binary degree
+at most $d$ qualifies.
+\end{theorem}
+
+\begin{proof}
+For binary degree at most $d$ use $C=(1-(-1)^C)/2$.
+Under affine substitution signs of this kind stay in the same class.
+Products add exponents over $\bin$ and multiply the bounds on total
+absolute weight. A score has weight at most $s^{2c}$, including
+its linear sign. This also bounds a retained average. The loss of
+page 5 has weight at most $75\gamma^{-4}(s^{2c}+1)^2$.
+These bounds hold under every restriction used by Lemma~\ref{cells}.
+
+For any inverse-polynomial $\eta$, the sum of $d$ independent
+small-bias samples fools each degree-$d$ sign to error $\eta$ with
+a logarithmic seed, by Viola's argument on
+\href{\unified\#page=7}{page 7 of the unified preprint}. Use
+discrepancy equal to the needed additive accuracy divided by the
+weight bound. Enumerating seeds and evaluating the circuit gives
+first the $a_j$, then the conditional loss estimates, without
+expanding the signs. Round with slack to polynomially many bits
+using a fixed deterministic rule. The part size and number of
+operations are polynomial. The algorithms can be compiled into
+circuits by unrolling their polynomial running time.
+\end{proof}
+
+\sub{An equivalence for arbitrary tests}
+A uniform deterministic polynomial-time construction with the
+same guarantees for all circuits exists if and only if $\gap$.
+Under this equality one can approximate each mean used above to
+inverse-polynomial accuracy. For a bounded polynomial-time function
+in $[0,1]$, compare its mean to every point of a polynomial grid
+with a gap of one grid step on each side. Independent sampling
+solves each promise test with bounded error. Use the deterministic
+answers and the largest accepted threshold, with zero as a fallback.
+Two grid steps of error suffice even for inconsistent answers inside
+the gaps. Rescale bounded signed scores and the loss as needed.
+
+Conversely, evaluate the corrected plurality at a single nonzero
+word. In the first comparisons on \href{\unified\#page=15}{page 15 of
+the unified preprint}, an invalid label for the original three-color
+circuit is dominant at large lengths. Returning any other label
+solves that selection problem. Enumerate bounded lengths. The
+reduction on \href{\unified\#page=16}{page 16} yields $\gap$.
+
+\topic{A large subspace of unanimous errors}
+\noindent We strengthen the template on
+\href{\ranknote\#page=6}{page 6 of the rank-two note}.
+Let $p=\lfloor\log_2(s/100)\rfloor$, $n=2^p$ and $k=3$.
+For any three different $p_j=(1,\lambda_j)$ use the quadratic test
+\[
+             C(v,z)= (p_1\cdot v)\left(\sum_{u\in\bin^p} z_u\right)
+                    \quad\text{over }\bin .
+\]
+This fits size $s$. Orthogonality gives $\mu_1=1/8$ and
+$\mu_0=\mu_2=0$. We construct an admissible design for which every
+tail parity is zero on a large subspace, on every tape.
+
+\sub{A linear choice of positions in each group}
+Write $r=\log_2 R$. As in the suffix extractor, each output reads
+$\ell=2\log_2 Q\le3r$ seed bits with $Q$ the least power of two
+at least $R^{4/3}$. Its value is
+\[
+       \left\langle b,\sum_{t=0}^{R-1}x_t a^t\right\rangle,
+                         \qquad a,b\in\F_Q .
+\]
+Among the $240r$ seed bits use $\ell$ disjoint ordered groups of
+64. Each output chooses one bit from each group. In the template
+for a block choose the position for tail coordinate $u$ in group
+$j$ to be $M_j u$, with $M_j$ a binary $6\times p$ matrix.
+Choose six more patterns for the head bits. In each successive
+block add one common vector of $\ell$ six-bit shifts to all patterns.
+
+Require fewer than $b_0=\lceil0.30r\rceil$ agreements between
+any two different patterns. With independent uniform matrices,
+each nonzero difference $u+u'$ gives independent coincidences
+of probability $1/64$. The failure probability is at most
+\[
+         \binom{\ell}{b_0}64^{-b_0}
+         \le (\mathrm e\ell/(64 b_0))^{b_0}<R^{-0.36}.
+\]
+This also holds for a new random head pattern against any fixed
+pattern, or a new shift against an earlier block for any fixed
+cross-pair. Within-block agreements are preserved. Since
+$m^2\le R^{0.2}$, all union bounds suffice.
+
+Fix the matrices one group at a time by minimizing the expected
+number of violating nonzero differences. Enumerate $2^{6p}$ choices
+and compute each remaining binomial tail exactly. The initial
+expectation is below one. Enumerating the $64^\ell$ patterns for
+each head and then each new shift also costs polynomial time.
+Thus this is an explicit choice of index sets allowed by the same
+extraction proof.
+
+\topic{A lower bound on degree and displacement}
+\noindent Let $e=\lfloor(p-1)/6\rfloor-1$ and let $V$ consist of words
+supported on exponents $t$ of binary weight at most $e$. For fixed
+seed and block, the selected bit in group $j$ is a Boolean function
+of the six bits of $M_j u$ plus a fixed shift. It therefore has degree
+at most six in $u$. Frobenius powers are binary linear, so $a^t$ is a
+product of at most $e$ such powers for $t$ in the support. Including
+$b$ gives binary degree at most $6(e+1)<p$ in $u$ for the tail bit.
+Every monomial misses a variable. Summing the bit over all $u$
+therefore gives zero in $\bin$. Every score is zero on $V$, so each
+tape votes for label zero, including ties.
+
+The dimension $H$ of $V$ satisfies
+\[
+ H=\sum_{i=0}^e\binom ri\ \ge\ (r/e)^e
+       \ \ge\ s^{(\log_2(6a))/6-o(1)} .
+\]
+Indeed $r=\lceil a\log_2 s\rceil$ and $e=(\log_2 s)/6+O(1)$.
+For $a=64$ this gives $H\ge s^{7/5}$ eventually.
+
+\lead{Three copies are necessary} With two zero-fixing permutations,
+choose the inverse image under the first of any nonzero point of $V$.
+At this nonzero input the share of label one is at most $1/2$, even
+if the second copy is unanimous for it. This proves optimality among
+equally weighted copies for the $60\%$ guarantee.
+
+\begin{theorem}\label{lower}
+Use $P$ equally weighted copies of this list with arbitrary
+preprocessors $\sigma_i$ fixing zero. Write $D_i$ for the dimension
+of the span of $\sigma_i(x)+x$ over all $x$. Let $d_i$ bound the
+binary degrees of the coordinates of this displacement. If label
+one gets more than $60\%$ at every nonzero word, every subset $J$
+of $\lceil 2P/5\rceil$ copies satisfies
+\[
+                              \sum_{i\in J} D_i d_i\ge H .
+\]
+\end{theorem}
+
+\begin{proof}
+On $V$ each fixed-point condition requires at most $D_i$ polynomial
+equations of degree at most $d_i$, by taking coordinates in a basis
+of the displacement span. If the sum were smaller than $H$, the
+product of one plus each left side, with equations written as
+$f=0$, would have degree below $H$ in linear coordinates on $V$.
+Its sum over $V$ would be zero modulo two. It is the common
+fixed-point indicator and is one at zero. Thus some nonzero word is
+fixed by all copies in $J$. At least $2/5$ of its votes are wrong.
+\end{proof}
+
+\lead{Consequences} For linear maps $D_i=\rk(\sigma_i-\Id)$ and we
+may take $d_i=1$. In particular rank at most two requires at least
+$5H/4-O(1)$ copies in a common list. With the identity and two corrections,
+$D_i d_i\ge H$ for each correction by pairing it with the identity.
+An $O(s)$ displacement bound forces degree $\Omega(s^{2/5})$
+at $a=64$. In particular global linear changes cannot suffice in this
+budget. The bound also holds when the algorithm reads the whole test.
+
+\topic{Checks, scope and references}
+\sub{Finite checks}
+Run \texttt{python3 check\_repairs.py} and compare the output with
+\texttt{repair-results.txt}. The script checks affine partitions,
+their inverse indexing, the effect of bounded errors in conditional
+averages, disjoint exchanges, the coordinate bound, preservation of
+pairs of sample blocks, a reduced field template and the parity of
+common fixed-point counts. These are small instances of the proof
+steps. They do not simulate the asymptotic extractor.
+
+\sub{Questions for review}
+\begin{itemize}
+\item On page 2 the chosen row must depend only on the previous
+part bits. Allowing it to depend on the input tag could prevent the
+parts from being affine.
+\item On pages 4--5, independence of three blocks on the compressed
+space is unnecessary. The estimates concern the second moment of
+each retained average, taken before plurality.
+\item On pages 7--8, the low degree is in the index of a coordinate
+within a tail, with the extractor seed fixed. The intersection
+bound instead counts agreement of two different patterns in the
+design. These statements have different variables.
+\item The dimension in the lower bound is the span of displacements
+over the whole domain. A single exchange between two points says
+nothing about that dimension for the entire permutation.
+\end{itemize}
+
+\sub{References}
+\begin{itemize}\bibformat
+\item E. Viola,
+\doi{10.1007/s00037-009-0273-5}{The sum of $d$ small-bias generators
+fools polynomials of degree $d$}. Computational Complexity 18,
+209--217 (2009). See also \href{https://eccc.weizmann.ac.il/eccc-reports/2007/TR07-132/index.html}{ECCC TR07-132}.
+\item N. Breuillaud, \href{\unified}{Quantified derandomization for
+polynomials and depth-three circuits}. Pages 7 and 14--16 give
+the small-bias estimate, extractor and selection reduction.
+\item N. Breuillaud, \href{\ranknote}{Rank-two changes before the Walsh
+vote}. Pages 2--6 and 10 give the comparison, direction compression,
+initial template and a conditional correction that can send
+several inputs to one winning point.
+\end{itemize}
+
+\lead{Limits} The lower bound uses one admissible design. The
+positive result allows nonlinear permutations. A construction with
+polynomially many test-dependent global linear changes for arbitrary
+tests remains open. These arguments await independent review. There
+is no formal verification or claim of priority.
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

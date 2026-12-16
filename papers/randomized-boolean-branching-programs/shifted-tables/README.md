@@ -63,6 +63,16 @@ This follow-up changes the maps used in the vote on [page 15 of the unified prep
 - [Page 6](changes.pdf#page=6) shows that rank one can fail even for a quadratic test and changes chosen with knowledge of the test. The example uses a particular admissible choice of index sets and the specified tie rule.
 - [Pages 7–10](changes.pdf#page=7) show that a uniform, test-independent construction for all dominant comparisons is equivalent to the existence of a language in $\mathsf E$ requiring circuits of size $2^{\Omega(n)}$ at every sufficiently large length. The same lower bound follows from an adaptive selector using only evaluations of the original amplified first comparisons. A selector given a circuit description has more information. The general derandomization question remains open.
 
+## Reversible corrections for Walsh votes
+
+[Research note, 9 pages](repairs.pdf) · [LaTeX source](repairs.tex) · [Finite checks](check_repairs.py)
+
+Keep the original list of linear maps and add **two equally weighted copies**. Each new copy first applies a permutation that is its own inverse and fixes zero. The permutations can depend on the test and can be nonlinear. The combined list preserves the extraction guarantee. Take one plurality over all three copies.
+
+- [Pages 2–3](repairs.pdf#page=2) construct a partition into small affine spaces from estimates of conditional averages. For at most $2^h$ exceptions, the two permutations can move just $h+2$ prescribed coordinates while leaving at most one exception among the three images of each nonzero word. In the worst case $h+1$ prescribed coordinates do not suffice.
+- [Pages 4–6](repairs.pdf#page=4) use pairwise independence and a second moment bound. For tests of bounded binary degree, and more generally the weighted sums on page 6, the dominant label gets over $60\%$ at every nonzero word. All displacements lie in a public subspace of dimension $O(s)$ for test size bound $s$. For general circuits a uniform polynomial-time construction with these guarantees is equivalent to $\mathsf{prP}=\mathsf{prBPP}$.
+- [Pages 7–8](repairs.pdf#page=7) give an admissible design and a quadratic test for which two equally weighted copies fail even with arbitrary permutations fixing zero. With the original list and two corrections, each correction with $O(s)$ displacement dimension needs binary degree $\Omega(s^{2/5})$ when $R$ is the least power of two at least $s^{64}$. This separates linear maps from the nonlinear permutations above at the same number of copies and displacement budget.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -119,6 +129,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [reversible correction note](repairs.pdf#page=2), check the shared choice of each row across all tags, the second moment in each coset, and the degree in the tail coordinate index on page 8.
 - In the [rank-two note](changes.pdf#page=3), check the translated average at every nonzero intermediate word, the common direction space and the quantifiers in the adaptive transcript on page 7.
 - In the finite-field note, check the change of rank at the origin on page 2 and the order of the pointwise and distributional estimates on page 3.
 - In the affine subspace note, check the strict distance bound on page 2 and the independent prefix and suffix seeds on pages 5–6.
@@ -148,6 +159,9 @@ python3 check_common.py | diff -u common-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode changes.tex
 pdflatex -halt-on-error -interaction=nonstopmode changes.tex
 python3 check_changes.py | diff -u change-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode repairs.tex
+pdflatex -halt-on-error -interaction=nonstopmode repairs.tex
+python3 check_repairs.py | diff -u repair-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -171,6 +185,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Affine subspaces](check_flats.py) | Low-degree closure, affine pairs, three labels, common query points, both lower bounds, hash collisions and prefix rank | [flat-results.txt](flat-results.txt) |
 | [Common points](check_common.py) | All pairs of four-bit flats, all admissible degree and threshold pairs, both fibers and all outer coefficient vectors | [common-results.txt](common-results.txt) |
 | [Rank-two changes](check_changes.py) | Products of transvections, image laws, block deletion, score moments, shifted templates, fixed points and adaptive transcripts | [change-results.txt](change-results.txt) |
+| [Reversible corrections](check_repairs.py) | Affine partitions, disjoint exchanges, pairwise score moments, tail parity and common fixed points | [repair-results.txt](repair-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
