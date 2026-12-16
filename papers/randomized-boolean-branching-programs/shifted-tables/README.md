@@ -2,11 +2,26 @@
 
 **Nicolas Breuillaud** · 16 December 2026
 
-[Cubic word, 12 pages](square-root.pdf) · [Quadratic word and reduction, 19 pages](main.pdf) · [Original LaTeX source](main.tex) · [Reproduction](#reproduction) · [Review questions](#review-questions)
+[**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
+
+Earlier notes · [Cubic word, 12 pages](square-root.pdf) · [Quadratic word and reduction, 19 pages](main.pdf) · [Review questions](#review-questions)
 
 Can we write down one word that a collection of voters fails to reproduce with overwhelming agreement? Each voter reads $b$ balanced binary tables at index $x$ shifted by linear functions of the same seed. Any $t$ shifts are jointly uniform. A seed witnesses a word if **at least one** position has at most $60\%$ support for its prescribed bit. The task asks for at least $2^{\lfloor\sqrt r\rfloor}$ witness seeds out of $2^r$.
 
-For the full model and parameter bounds see [page 1](main.pdf#page=1). At most one word fails. Even a word that occurs in the image may qualify.
+See [page 3 of the preprint](consensus.pdf#page=3) for the full input promises. At most one word fails. Even a word that occurs in the image may qualify.
+
+## What the preprint adds
+
+[Theorem 1](consensus.pdf#page=2) gives quantitative bounds for several bits at once. Let $x'$ be the first $n'$ bits of $x$, with $n'=n$ or $n-1$, and let $A$ be any surjective binary linear map to $j$ bits. Set $D=A((x')^7)$. The vector $Z$ contains one arbitrary bit from each shifted address. For $t=\lfloor N^\tau\rfloor$, $0<\tau\le 1/3$ and $b\le 2t+\sqrt t$, the following bounds hold as $n$ grows.
+
+| Question | Total variation bound | Vanishing error for $j=\lfloor\lambda n\rfloor$ |
+| --- | --- | --- |
+| How close is $(D,Z)$ to an independent uniform output paired with $Z$? | $O(2^{j/2}N^{-1/4})$ | $0<\lambda<1/2$ |
+| How close is the law of $Z$ given each value of $D$ to its unconditioned law, for $3\nmid n'$? | $O(2^j N^{-1/4})$ | $0<\lambda<1/4$ |
+
+[Pages 12–13](consensus.pdf#page=12) prove both bounds using a common event for the biased reads. This gives a randomized encoding for Shamir sharing over a binary extension field. [Page 14](consensus.pdf#page=14) gives the upper construction for general shifts. Its sharpness statement applies to fixed words against unrestricted voters.
+
+[Theorem 3](consensus.pdf#page=3) and [Corollary 5](consensus.pdf#page=23) give the adaptive reductions for consensus and for an explicit multi-output circuit. The queries can be much wider than the unconditional range. **A polynomial-time selector for all widths remains open.**
 
 ## A cubic word beyond twice the independence
 
@@ -64,6 +79,8 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the preprint, check the uniformity in the nonzero trace multiplier on page 7 and the two different losses in Fourier inversion on page 13.
+- Can a prior result yield the same guarantees under the precise quantifiers in [the comparison](prior-work.md)?
 - In the cubic note, does conditioning on both index directions leave enough randomness for the two opposite-corner identities on page 4?
 - On pages 6–9, check the two distance cutoffs and the change of measure for biased reads.
 - In Theorem 1 of the original note, does the random choice of the projected set cover every fixed support with the claimed probability?
@@ -73,9 +90,12 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Reproduction
 
-Run from this directory. Both papers use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
+Run from this directory. All three manuscripts use the [shared layout](../layout.tex). Use a TeX Live installation with pdfLaTeX and the packages in that file. The scripts use Python 3.10 or later with assertions enabled. Only the sampler checks require NumPy. The recorded runs used Python 3.12.16 and NumPy 2.3.5.
 
 ~~~sh
+pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
+pdflatex -halt-on-error -interaction=nonstopmode consensus.tex
+python3 check_projections.py | diff -u projections-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode square-root.tex
@@ -88,12 +108,13 @@ python3 check_triples.py | diff -u triples-results.txt -
 
 | Check | What is compared | Output |
 | --- | --- | --- |
+| [Cubic projections](check_projections.py) | All nonzero trace multipliers in five fields, joint and conditional distances, inversion and high moments | [projections-results.txt](projections-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
 | [Explicit sampler](check_sampler.py) | Hybrid identity on all three-bit truth tables, small prefix laws, polynomial roots, line addressing and a sufficient output-parity certificate | [sampler-results.txt](sampler-results.txt) |
 | [Triples](check_triples.py) | All four-bit truth tables, quadratic sign sums, grouped cubic spectra and one four-block quartic | [triples-results.txt](triples-results.txt) |
 
-These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. Both notes await independent review. There is no Lean verification of the new statements.
+These are finite checks of individual steps. The small hybrid test uses exhaustive lists, and the direct prefix experiment is distinct from the one-point slice experiment. Some spectral tests need the rank hypothesis only within each group. The matrices in Proposition 2 of the original note (Proposition 4 of the preprint) are proved to exist by a probability estimate. The tests do not search for them at the asymptotic parameters. The preprint and both notes await independent review. There is no Lean verification of the new statements.
 
 ## Research roles and AI use
 
