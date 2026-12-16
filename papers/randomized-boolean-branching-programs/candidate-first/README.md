@@ -58,7 +58,33 @@
 
 [The cost of linear periods, 11 pages (PDF)](periods.pdf) · [LaTeX source](periods.tex) · [Finite checks](check_periods.py) · [Recorded output](periods-results.txt)
 
+[How many parity queries does the encoder need? 9 pages (PDF)](batches.pdf) · [LaTeX source](batches.tex) · [Finite checks](check_batches.py) · [Recorded output](batches-results.txt)
+
 An observer knows $f$ and receives either $f(X)$ for a uniform $n$-bit input $X$ or an independent uniform $m$-bit candidate. After seeing the candidate, it may read $n-k$ coordinates of $X$ adaptively. Its computation is unrestricted. Write $\operatorname{adv}_k(f)$ for the largest absolute difference of acceptance probabilities. The output loss is $k-m$. All logarithms are binary.
+
+## How many parity queries does the encoder need?
+
+Here the encoder reads input parities. The observer still reads individual bits. Put $n=2k$, $g=\lceil\log\log k\rceil$ and $k-m=g+O(1)$. Write $a$ for the maximum advantage with two batches of bit reads.
+
+**Theorem BI, [pp. 1–4](batches.pdf).** A computation can use arbitrary logic on the replies. Suppose its paths can be grouped into $M$ classes such that in each class all queried rows lie in a space of dimension at most $k+h$, with $0\le h=o(k)$. At fixed $a\le\varepsilon<1$ we need
+
+$$
+ M=\Omega\left(\log^2\frac{k}{h+1}\right).
+$$
+
+The result also applies to different parity lists for each candidate's verification. Even an unrestricted hidden choice among $M$ functions, each using its own fixed list, has $a\to1$ when $M\log(M+1)=o(\log^2(k/(h+1)))$. The proof finds one half supporting many kernel directions for every list. The affine spaces covering a candidate may overlap and need no common nonzero period.
+
+**Theorem BJ, [p. 5](batches.pdf#page=5).** For fully adaptive parity queries let $T$ be the number of queries needed to compute $f(X)$ and let $\tau$ be the total variation distance of $f(X)$ from uniform. Then
+
+$$
+ \mathbb{E}T\ge (1-\tau)m+2(1-a)g-O(1).
+$$
+
+At $a\le\varepsilon<1$ the worst-case depth is at least $m+2g-O_\varepsilon(1)$. A tail bound also controls the fraction of inputs on which a short computation is correct.
+
+**Theorems BK–BL, [pp. 6–9](batches.pdf#page=6).** Fix a first batch of $b$ parities and draw independent uniform tables of $m$ more parities for each first reply. If $b\le\log k-g-\omega(1)$ then with high probability every postprocessing has $a\to1$. Equation (6) gives a threshold for simultaneous kernel dimensions, under the stated rank condition on the half. The negative result for random tables allows exceptional deterministic choices.
+
+For a suitable linear first batch, $b=\log k+O_\varepsilon(1)$ and loss $g+C_\varepsilon$ suffice with high probability. The resulting affine branches are balanced and work against unrestricted adaptive reads. A separate construction retains this query count with $O_\varepsilon(k)$ public bits. The unrestricted uniform midpoint optimum remains open.
 
 ## The cost of linear periods
 
@@ -562,6 +588,7 @@ python3 -B check_symbols.py | diff -u symbols-results.txt -
 python3 -B check_cuts.py | diff -u cuts-results.txt -
 python3 -B check_quadratics.py | diff -u quadratics-results.txt -
 python3 -B check_periods.py | diff -u periods-results.txt -
+python3 -B check_batches.py | diff -u batches-results.txt -
 for pass in 1 2
 do
   pdflatex -interaction=nonstopmode -halt-on-error main.tex
@@ -592,10 +619,11 @@ do
   pdflatex -interaction=nonstopmode -halt-on-error cuts.tex
   pdflatex -interaction=nonstopmode -halt-on-error quadratics.tex
   pdflatex -interaction=nonstopmode -halt-on-error periods.tex
+  pdflatex -interaction=nonstopmode -halt-on-error batches.tex
 done
 ~~~
 
-All twenty-eight notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
+All twenty-nine notes use the existing [shared layout](../layout.tex). The rank tests cover all 5,079,040 pairs of a three-dimensional binary subspace in five bits and a three-row matrix on those bits, grouping matrices with equal kernels. They also check two levels of syndrome conditioning, the last rank recurrence, an exact seven-bit distinguishing advantage, an adaptive parity test and the width inequalities.
 
 The walk tests check 210 sets of parameters, all 1,048,576 inputs of a small permutation, exact means and variances for 192 labelled tests, and a walk visiting prescribed sets at four times. They also check a single public permutation at five output lengths and the pairwise calculation for the conditional argument. For Proposition F they test affine predictions of success probability $3/4$ and compute the exact adaptive advantage for all eight read budgets from zero through seven on an eight-bit example.
 
@@ -648,6 +676,8 @@ The [fibre checks](check_cuts.py) reproduce the [recorded output](cuts-results.t
 The [quadratic checks](check_quadratics.py) reproduce the [recorded output](quadratics-results.txt). They compare centred moments from the rank expansion with direct enumeration on 16,384 quadratic maps and 262,144 maps affine in each half separately. They test 4,096 relabelled fibres, 16,384 independent triples of matrices, 5,040 Walsh spectra and all 511 nonempty coefficient parities in a small field.
 
 The [period checks](check_periods.py) reproduce the [recorded output](periods-results.txt). They enumerate 56,500 erasure tests on all 2,825 binary subspaces in dimension six, 65,536 candidate/prefix pairs and 3,840 exact variances. They also check 4,096 balanced maps and the weighted moments through order eight on 16,384 quadratic maps. A separate enumeration reconstructs 4,096 quadratic examples from their polar maps and linear parts.
+
+The [parity query checks](check_batches.py) reproduce the [recorded output](batches-results.txt). They enumerate all unions of lines, planes and hyperplanes in four bits and test 247,680 quotient collisions. They count 65,536 pairs of tables with exact probability $925/1024$ of a common half supporting nonzero kernel vectors for both tables. They also check 57,660 parity trees, including 3,600 with variable depth, and 5,760 group variances.
 
 The large-parameter extractors are mathematical inputs. The finite tests do not establish the asymptotic claims, which are submitted for independent review.
 
