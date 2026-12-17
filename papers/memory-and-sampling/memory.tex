@@ -1,0 +1,1078 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Memory and local sampling},
+pdfsubject={Ultrametric entropy, rigidity and approximate sampling}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Memory and local sampling}
+\fancyhead[R]{\color{teal}\caps{Proposed proof}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\unif}{\mathrm{Unif}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\replink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables/replay.tex}
+\newcommand{\cutlink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c867967286aea89e88c8fde823114483aafec9d/papers/middle-bit-fbdd/main.tex}
+\newcommand{\ordlink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing}
+\newcommand{\tracelink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/39aada94df1759c8746cffee4832577176779322/papers/trace-complexity}
+\newcommand{\mem}{\mathcal M}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Aff}{\mathcal A_n}
+\newcommand{\pos}[1]{\left(#1\right)_+}
+\newcommand{\cube}{\{0,1\}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Sampling \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+What does it cost to recreate\\a system that remembers?\par}
+\vspace{5pt}
+{\large\itshape Ultrametric entropy and the cost of local sampling\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+Start a finite system at equilibrium. Allow a move to change at
+most $r$ bits. After equilibration within the reachable component,
+how much information about the initial state survives?
+Sum the answers over all radii, starting at zero.
+
+\band{This sum lower bounds the expected total number of random
+bit reads needed to sample the law, with one adaptive decision tree
+per output bit. Equality holds \textbf{exactly} for uniform laws
+on affine binary spaces. In that case the minimum is attained by
+a linear basis of least total Hamming weight, with a fixed offset.}
+
+\sub{A small example}
+A uniform triple of even parity has four possible states. No
+one-bit move connects two of them. Two-bit moves connect all four.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Maximum bits changed per move & 0 & 1 & 2\\
+\midrule
+Surviving information in bits & 2 & 2 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The sum is four. Two fair bits $U,V$ suffice to generate
+$(U,V,U+V)$ over $\bits$, with $1+1+2$ reads. No nonlinear or
+adaptive forest can lower this total, even with more random bits.
+
+\sub{What survives errors?}
+A first-return walk on the random tape gives a bound that sums
+all scales even when a sampler sometimes fails. For affine laws
+it determines the cost within constant factors at any fixed
+positive overlap. We also identify which information to disclose
+to save the most reads.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
+\enspace / \enspace 17 December 2026\par
+Proposed results for review. The information measure is Sattath's
+ultrametric entropy on the single-linkage hierarchy.}
+
+\pg{Two experiments on the same law}\label{model}
+Let $\mu$ be a distribution on $\bits^n$ with support $S$.
+Use Hamming distance $d$ and entropy in bits. Write $\ln$ for
+natural logarithms.
+
+\sub{A memory experiment}
+For $r=0,\ldots,n$ connect two states of $S$ when $d(x,y)\le r$.
+Let $L_r(x)$ be the resulting connected component of $x$ and put
+\[
+  h_r=H(L_r(X)),\qquad \mem(\mu)=\sum_{r=0}^{n-1}h_r ,
+     \qquad X\sim\mu .                                         \tag{1}
+\]
+Here $h_0=H(X)$ and $h_n=0$. Run any Markov chain stationary
+for $\mu$ with no moves outside this graph and irreducible,
+aperiodic dynamics on every component. For example, propose an
+independent sample from $\mu$, staying put if it is too far.
+This example defines an experiment, with no efficiency assumption.
+
+At long times the endpoints have the law of two independent
+conditional draws in the same randomly chosen component. Both
+endpoints determine that component. Thus
+\[
+                  \lim_{t\to\infty} I(X_0;X_t)=h_r .
+\]
+This measures persistent information after equilibration. Mixing
+time, physical energy and elapsed time play no role in (1).
+
+\sub{A generation experiment}
+A sampler uses a common tape of independent fair bits. Output bit
+$j$ has its own deterministic decision tree, adaptive within that
+tree. Its path length is $T_j$. Charge every read, including the
+same address read in different trees. No intermediate results or
+extra random choices are shared. Let
+\[
+     \cost(\mu)=\inf_{F(U)\sim\mu}\E T,\qquad
+                   T=\sum_{j=1}^n T_j .
+\]
+Allow any finite tape or a countable tape with almost sure termination.
+A tape bit used by several trees counts once in each tree.
+For example a single fair bit copied $n$ times costs $n$ reads.
+Without loss remove repeated reads on each path. The model
+measures local random access and places no charge on descriptions.
+
+\band{The memory experiment uses the full support and its probabilities.
+A short observation of one run need not identify either of them.}
+
+\pg{Main results}\label{results}
+Let $\Aff$ denote the uniform laws on affine subspaces of $\bits^n$,
+including singletons. Write $W_1$ for minimum expected Hamming
+distance over couplings, with the unnormalized distance.
+
+\sub{Theorem 1. Exact cost and equality cases}
+For every binary law,
+\[
+  \boxed{\quad\cost(\mu)\ \ge\ \mem(\mu)
+          +2\min_{\nu\in\Aff} W_1(\mu,\nu).\quad}              \tag{2}
+\]
+For $\mu=\unif(a+C)$, $C$ linear of dimension $k$,
+\[
+  \cost(\mu)=\mem(\mu)=
+     \min_{(v_1,\ldots,v_k)\ {\rm basis\ of}\ C}
+                     \sum_{j=1}^k |v_j| .                       \tag{3}
+\]
+Every exact sampler attaining (3) computes affine parities. Its
+nonzero tape columns form a minimum-weight basis. Hence even an
+infimum equal to $\mem(\mu)$ forces a uniform affine law.
+
+\sub{Theorem 2. Optimal disclosures}
+For a uniform affine target let $Z$ be information supplied before
+sampling. With fresh random bits the generator must reproduce the
+conditional law for each answer. The least expected cost over
+finite $Z$ with $I(X;Z)\le b$ is
+\[
+             F_C(b)=\sum_{r=0}^{n-1}\pos{h_r-b}.                 \tag{4}
+\]
+For integer $b$ one deterministic release of at most $b$ bits
+attains (4). A nested choice works for every budget.
+
+\sub{Theorem 3. Approximate sampling}
+Keep a uniform affine target, at most $2^s$ possible messages
+($s$ an integer) and overlap at least $\beta>0$ with the joint
+target law of message and word. Put $u=s+\log_2(1/\beta)$.
+For the optimal expected cost $C_s^\beta$,
+\[
+     \beta\ln(2)\, F_C(u)\ \le C_s^\beta
+                         \le F_C(\lfloor u\rfloor).               \tag{5}
+\]
+For fixed $\beta$ the two bounds agree within a factor depending
+only on $\beta$. A general bound with Hamming error appears in
+Section~\ref{retained}. Taking $s=0$ requires no side information.
+
+\pg{Charging changes at all radii}\label{flip}
+For a tape $u$, let $u^{(i)}$ flip its $i$th bit. Define
+\[
+  I(f)=\sum_i\Pr[f(U)\ne f(U^{(i)})],\quad
+  J(F)=\sum_i\E d(F(U),F(U^{(i)}))=\sum_j I(F_j).
+\]
+If a flip changes an output, that tree must have read its address
+on the original path. Therefore $J(F)\le\E T$.
+
+\sub{Entropy of a label}
+For any finite-valued function $Z=Z(U)$ of the fair tape,
+\[
+\begin{aligned}
+ H(Z)&=\sum_i I(Z;U_i\mid U_{<i})\\
+     &\le\sum_i I(Z;U_i\mid U_{-i})\\
+     &=\sum_i\Pr[Z(U)\ne Z(U^{(i)})].
+\end{aligned}
+\]
+Here $I(\,\cdot\,;\,\cdot\,|\,\cdot\,)$ denotes conditional
+mutual information. The inequality follows from independence
+of the bits and conditioning reducing entropy. Given all other
+bits, the two possible values of $Z$ either agree or reveal
+$U_i$ exactly. The chain rule passes to a countable tape by
+convergence of conditional probabilities given increasing prefixes.
+
+\sub{Summing without counting a change twice at the same radius}
+Apply this inequality to $Z=L_r(F(U))$. If two outputs lie in
+different components at radius $r$, their distance exceeds $r$.
+Hence
+\[
+ \mem(\mu)\le
+ \sum_i\E\sum_{r=0}^{n-1}
+ \id_{\{L_r(F(U))\ne L_r(F(U^{(i)}))\}}
+ \le J(F)\le\E T .                                              \tag{6}
+\]
+Null events remain null under any one flip. All sums here are
+nonnegative.
+
+\band{A single radius gives the bound $(r+1)h_r$.
+The same changed output positions pay for the entire sum in (6).
+The next step uses the difference between queries and changes to
+identify every equality case.}
+
+\pg{When every read is necessary}\label{rigid}
+\sub{Lemma 4. Approximating a tree by a parity}
+Let a Boolean tree $f$ have finite mean length $Q$ after repeated
+reads are removed. There is an affine parity $p$ with
+\[
+                 2\Pr[f(U)\ne p(U)]\le Q-I(f).                  \tag{7}
+\]
+For a finite tree, at a root reading bit $i$, denote the two
+subfunctions by $f_0,f_1$ and their costs by $Q_0,Q_1$. Put
+$e=\Pr[f_0=f_1]$ on the common remaining bits. Then
+\[
+  Q-I(f)= e+\tfrac12\sum_{b=0}^1(Q_b-I(f_b)).
+\]
+Indeed the root contributes one read and influence $1-e$.
+Choose the branch $b$ with smaller deficit. By induction take a
+parity $p_b$ for this branch. Use $p_b+U_i+b$ on the whole tape.
+Its error is at most the branch error plus $e/2$, because on the
+other branch the two subfunctions are complements except on the
+event of probability $e$. A constant tree starts the induction.
+
+For a countable tree of finite expected cost truncate at depth $D$
+with a constant default. The truncated functions converge in
+probability, their costs increase to $Q$, and Fatou's lemma gives
+$I(f)\le\liminf I(f^{[D]})$. Thus the infimum error obeys (7).
+If the infimum is below $1/2$, some parity has positive correlation
+in sign notation. A largest absolute Walsh coefficient of $(-1)^f$
+exists by square summability, so a closest affine parity exists.
+Constant guesses cover the remaining case. We only need the
+estimate for finite expected cost.
+
+\sub{Stability and rigidity}
+Use (7) for each tree. The parities on one tape give an affine
+vector $P$ with a law in $\Aff$. The joint construction gives
+\[
+        2\E d(F(U),P(U))\le \E T-J(F)\le\E T-\mem(\mu).
+\]
+This proves (2). The family $\Aff$ is finite, so distance zero
+forces membership even without an optimizer. If $\E T=\mem(\mu)$
+then every tree computes an affine parity almost surely. Any repeated read
+would increase cost on a positive-probability path.
+
+\band{The factor two in (7) is sharp. For AND on two bits the
+short-circuit tree uses $3/2$ reads in expectation. Total influence
+is one and a nearest affine function is the constant zero, at
+distance $1/4$.}
+
+\pg{Uniform affine laws attain the bound}\label{affine}
+Let $X$ be uniform on $a+C$ and put
+\[
+       C_r=\operatorname{span}\{v\in C: |v|\le r\},
+       \qquad e_r=\dim C_r .
+\]
+A path of allowed moves adds a sum of these vectors. Conversely
+each sum gives a path, since every partial sum stays in $C$ after
+subtracting the offset. Thus the components are the $2^{k-e_r}$
+translates of $C_r$ within $a+C$, all equally likely. Consequently
+\[
+           h_r=k-e_r=\log_2(\text{number of components}).        \tag{8}
+\]
+
+\sub{The cheapest basis}
+Scan nonzero codewords in increasing order of Hamming weight,
+keeping each word independent of the preceding selections.
+After scanning through weight $r$ the selected words span $C_r$.
+Write the final basis as $v_1,\ldots,v_k$, with weights
+$w_1\le\cdots\le w_k$. Exactly $e_r$ of them have weight at most
+$r$. No basis can have more. By counting each unit of weight,
+\[
+        \sum_{j=1}^k w_j
+          =\sum_{r=0}^{n-1}\#\{j:w_j>r\}=\mem(\mu).
+\]
+The greedy basis is optimal. Sampling $a+\sum_j U_jv_j$ requires
+one read at each nonzero basis entry and has the desired uniform
+law. This proves (3). The scan is an existence argument and may
+take exponential time.
+
+\sub{All optimizers}
+By Section~\ref{rigid}, every optimizer is an affine map almost
+surely. Its nonzero tape columns span $C$. An output parity must
+read every bit in its support on every terminating path, since an
+unread bit is still fair at the leaf. The total column weight is
+therefore at most the achieved cost. Deleting any dependent
+nonzero column would give a spanning family of strictly smaller
+cost. Hence the columns already form a minimum-weight basis and
+no additional bits are read. This completes Theorem~1.
+\hfill$\square$
+
+\band{The sequence of equilibrium memories gives the entire
+multiset of greedy weights. Exactly $h_{r-1}-h_r$ of them equal $r$
+for $1\le r\le n$.}
+
+\pg{Coordinate prices and simultaneous loads}\label{prices}
+Charge a read at output $j$ an amount $p_j>0$. Set
+$d_p(x,y)=\sum_j p_j\id_{\{x_j\ne y_j\}}$ and use this distance
+to form components $L_u^p$ at each real radius $u\ge0$. The
+weighted version of (6) uses integration, since
+$\int_0^\infty\id_{\{d_p(x,y)>u\}}\,du=d_p(x,y)$. For a uniform
+affine target the same basis scan gives
+\[
+ \inf_F\sum_j p_j\E T_j
+  =\int_0^\infty H(L_u^p(X))\,du
+  =\min_{\mathcal B\ {\rm basis\ of}\ C}
+                        \sum_{v\in\mathcal B} d_p(0,v).           \tag{9}
+\]
+The identity for the two optimization problems extends to
+nonnegative prices by adding a common positive price and passing
+to zero. Only finite-cost samplers are needed here.
+
+\sub{One mixture, every coordinate}
+For a basis $\mathcal B$, write $b_j(\mathcal B)$ for the number of
+its words nonzero at position $j$. For any exact adaptive sampler of
+finite cost there is a probability distribution on bases
+such that simultaneously
+\[
+                  \E_{\mathcal B} b_j(\mathcal B)\le \E T_j
+                  \qquad(1\le j\le n).
+\]
+Indeed the convex hull of all load vectors plus the nonnegative
+orthant is closed. A point outside can be strictly separated by a
+linear functional with smaller value at that point than its infimum
+on the set. All coefficients must be nonnegative because of the
+orthant. Formula (9) rules out that separation for the sampler's
+load vector. This is a convex comparison. Choosing a common random
+basis for free would be an additional resource.
+
+\sub{An extension to larger alphabets}
+For uniform affine laws over a finite field of order $q$, (3) and
+(9) still hold with independent uniform field symbols on the tape,
+reads of whole symbols, and entropy in base $q$. Given all tape
+symbols except one, each label contributes at most one unit of
+entropy and only if it varies. The radii at which it varies have
+total length at most the diameter of the $q$ outputs obtained by
+varying that address. Every varying coordinate reads that address
+for all $q$ settings, paying for the diameter. The basis proof
+is unchanged. Our rigidity claim is restricted to binary bits.
+
+\pg{Six positions, three random bits, two costs}\label{cycles}
+Consider two uniform spaces of six bits. In the first, the bits
+come in three equal pairs. In the second, the bits record edges
+of $K_4$ and each vertex must have even degree. Both have eight
+states and every position is fair.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.88cm, every node/.style={font=\small\sffamily}]
+\begin{scope}[shift={(0,0)}]
+\node[text=navy,font=\bfseries\sffamily\small] at (0,2.25) {Three pairs};
+\foreach \x/\a in {-1.25/U,0/V,1.25/W}{
+ \draw[teal,line width=1.3pt] (\x,0.2) -- (\x,1.5);
+ \foreach \y in {.2,1.5}{
+ \node[fill=light,draw=teal,rounded corners=3pt,minimum width=8mm,
+ minimum height=6.5mm,text=navy] at (\x,\y) {$\a$};}}
+\end{scope}
+\begin{scope}[shift={(6.9,0)}]
+\node[text=navy,font=\bfseries\sffamily\small] at (0,2.25) {Even subgraphs of $K_4$};
+\coordinate (a) at (-1.12,-.05);
+\coordinate (b) at (1.12,-.05);
+\coordinate (c) at (0,1.8);
+\coordinate (d) at (0,.58);
+\draw[slate,line width=.9pt] (a)--(c)--(b) (c)--(d);
+\draw[teal,line width=1.8pt] (a)--(b)--(d)--cycle;
+\foreach \pt in {a,b,c,d}{\fill[navy] (\pt) circle(2.4pt);}
+\end{scope}
+\foreach \x/\b/\a in {0/2/6,6.9/3/9}{
+ \begin{scope}[shift={(\x-1.98,-3.0)}]
+ \foreach \i in {0,...,5}{
+   \ifnum\i<\b \fill[teal!83] (\i*.66+.02,0) rectangle ++(.62,1.83);\fi
+   \node[text=slate, font=\scriptsize\sffamily] at (\i*.66+.33,-.25) {\i};}
+ \draw[slate] (0,2)--(0,0)--(4.05,0);
+ \foreach \i in {1,2,3}{
+  \draw[white,opacity=.55] (0,\i*.61)--(\b*.66,\i*.61);
+  \node[text=slate, font=\scriptsize\sffamily,anchor=east] at (0,\i*.61) {\i};}
+ \node[text=slate, font=\scriptsize\sffamily] at (2,-.63) {radius $r$};
+ \node[text=navy, font=\bfseries\sffamily\small] at (2,-1.23) {Area $=\a$ reads};
+ \end{scope}}
+\end{tikzpicture}
+
+{\small\color{slate}Bar heights are the bits of memory remaining
+after equilibration. The highlighted edges give one allowed triangle.}
+\end{center}
+
+A pair can flip at radius two. On $K_4$ the shortest nonzero
+changes are triangles. Three independent triangles span all even
+subgraphs. Thus the costs are $2+2+2$ and $3+3+3$ respectively.
+
+\sub{Corollary 5. Sampling even subgraphs}
+For any finite simple undirected graph, the optimal expected cost
+of sampling a uniform even subgraph is the total length of a
+minimum cycle basis. Edge prices give the weighted version.
+
+Indeed the even subgraphs form the binary cycle space. Every
+nonempty even subgraph is a disjoint union of edges of simple
+cycles, by successively removing a cycle. Thus at every price
+threshold the span of affordable even subgraphs is already
+generated by affordable simple cycles. Apply (9). In particular
+the polynomial-time minimum cycle basis problem gives an optimal
+sampler in this case.
+
+\pg{Which information is worth disclosing?}\label{info}
+A finite message $Z$ is drawn jointly with the target $X$. It
+can be stochastic. After seeing $Z=z$ the sampler has a fresh
+independent tape and must output a draw from the conditional law.
+Charge the average cost of these samplers. The information budget
+does not charge for evaluating the message or storing its description.
+
+\sub{A general lower bound}
+Restricting the support can split components. It cannot join
+previously distinct ones at the same radius. Thus the conditional
+component label determines the original label when $Z$ is given.
+If $I(X;Z)\le b$, then
+\[
+\begin{aligned}
+ \sum_z\Pr[Z=z]\,\cost(\mu_{X\mid z})
+ &\ge\sum_r H(L_r(X)\mid Z)\\
+ &\ge\sum_r\pos{h_r-b}.
+\end{aligned}
+\]
+The second step uses data processing separately at every radius.
+No linearity of the message is assumed.
+
+\sub{One ordered list of disclosures attains every budget}
+For a uniform affine target use the basis of Section~\ref{affine}
+in nondecreasing weight order. Write $X=a+\sum_{j=1}^k U_jv_j$.
+For integer $0\le b\le k$, reveal the last $b$ coefficients.
+They are determined by $X$. The receiver samples the remaining
+coefficients and adds the known translate. The total cost is
+\[
+               \sum_{j=1}^{k-b} w_j=F_C(b).                      \tag{10}
+\]
+Indeed at each radius $r$ exactly $(h_r-b)_+$ of the remaining
+basis words have weight above $r$. For $b\ge k$ reveal all of $X$.
+
+For a noninteger budget below $k$, independently choose between
+the two adjacent integers with mean $b$. Include that choice in
+the message. Its mutual information with $X$ is zero and the
+conditional information is the chosen number of bits. Since
+all $h_r$ are integers, linear interpolation gives (4).
+This completes Theorem~2. \hfill$\square$
+
+\band{Information about an expensive direction can save reads at
+many radii at once. For example, revealing the bit common to $n$
+identical copies saves $n$ local reads.}
+
+\pg{A bound that allows failed samples}\label{retained}
+Let $Y$ have any target law $\mu$. Couple a generator $F(U)$
+to $Y$, and let $G$ be any event of mass $\beta>0$ on which
+$d(F(U),Y)\le b$ for an integer $b\ge0$. The event may use extra
+randomness. Let $Z_r$ be the component of $Y$ at radius $r$
+in the support of $Y\mid G$. Write $H_G$ for entropy given success.
+
+\sub{Theorem 6. Retaining a subpopulation}
+For the unconditioned expected cost of the generator,
+\[
+       \boxed{\quad \E T\ \ge\
+       \beta\ln(2)\sum_{r=2b}^{n-1} H_G(Z_r).\quad}               \tag{11}
+\]
+One may replace $Z_r$ by the original component label $L_r(Y)$.
+More generally any labels on the successful outcomes suffice if
+distinct labels at index $r$ force target distance greater than $r$.
+The sum is empty if $2b\ge n$. As in (6), the proof works
+also with whole output symbols from finite alphabets and the
+same binary tape. Their Hamming distance counts unequal symbols.
+
+\sub{Why all scales matter}
+A single rare state can join large components. Deleting mass
+before computing components may give a much stronger bound.
+In particular, for any subprobability $\nu\le\mu$ of mass
+$\beta>0$, exact sampling of $\mu$ requires
+\[
+                   \cost(\mu)\ge
+                     \beta\ln(2)\,\mem(\nu/\beta).              \tag{12}
+\]
+Simply keep a successful draw $y$ with probability
+$\nu(y)/\mu(y)$ and set $b=0$.
+
+\sub{Proof strategy}
+Conditioning the input tape on success destroys independence.
+Flipping one bit can take a good tape to a failed one whose
+label is undefined. Instead walk on the full tape cube and
+record only returns to the successful set. A logarithmic Sobolev
+inequality controls the entropy of \emph{each} label by its
+chance of changing between returns. The triangle inequality
+pays for all those changes using the original cost along one
+excursion, including its unsuccessful steps.
+
+\band{Two dynamics appear in the argument. Equation (1) uses
+equilibration on the output support. The proof of (11) uses
+single-bit flips on the random tape, with returns to a subset.}
+
+\pg{Entropy on a set of successful tapes}\label{trace}
+Let $P$ flip a uniformly chosen bit of an $m$-bit tape, $m\ge1$,
+and let $\pi$ be uniform. For $A$ of mass $\beta>0$, start at
+$U_0\sim\pi_A=\pi(\cdot\mid A)$ and put
+$\tau=\min\{j\ge1:U_j\in A\}$. For any finite label $L$ on $A$,
+\[
+    \ln(2)\, H_{\pi_A}(L)
+         \le m\Pr_{\pi_A}[L(U_0)\ne L(U_\tau)].                 \tag{13}
+\]
+
+\sub{The cube inequality}
+For $f\ge0$ put $\Ent_\pi f=\E_\pi f\ln f-(\E_\pi f)\ln\E_\pi f$
+with $0\ln0=0$. Gross's logarithmic Sobolev inequality here is
+\[
+  \Ent_\pi(g^2)\le\tfrac12\sum_i\E_\pi(g(U)-g(U^{(i)}))^2
+                 =m\langle g,(I-P)g\rangle_\pi .                \tag{14}
+\]
+For completeness, on one bit take $g\ge0$ and normalize its values
+to $\sqrt{1+t},\sqrt{1-t}$ for $0\le t\le1$. The right side
+is $1-\sqrt{1-t^2}$. Its derivative $t/\sqrt{1-t^2}$ dominates
+the left derivative $\operatorname{arctanh}t$, as seen by
+differentiating again. Both sides vanish at zero. Taking absolute
+values can only decrease the right side. Tensorization follows
+by splitting entropy on two independent blocks into mean conditional
+entropy and entropy of the conditional mean. The latter is at most
+the mean entropy on the other block by convexity of $\Ent$ (the
+log-sum inequality). Iterate over bits.
+
+\sub{Extension by first hitting}
+For each label value $z$ extend $\id_{\{L=z\}}$ from $A$ to a
+function $g_z$ by the probability of first hitting $A$ with that
+label, allowing time zero. Outside $A$ we have $Pg_z=g_z$.
+On $A$, $Pg_z$ gives the label probability at the first return.
+Splitting entropy according to $A$ bounds $\Ent_\pi(g_z^2)$
+below by $\beta\Ent_{\pi_A}(\id_{\{L=z\}})$. Sum (14) over $z$.
+Only starting points in $A$ contribute on the right, giving
+\[
+ \beta\ln(2)\,H_{\pi_A}(L)
+ \le m\beta\Pr_{\pi_A}[L(U_0)\ne L(U_\tau)] .
+\]
+This proves (13), with no dependence on the geometry of $A$.
+
+\band{In detail, $\sum_z g_z(x)(g_z(x)-Pg_z(x))$ on $A$ equals
+one minus the probability of returning with the original label.
+Off $A$ the sum is zero by harmonicity.}
+
+\pg{Charging one excursion}\label{excursion}
+First suppose the tape is finite, success is a set $A$ of tapes
+and the assigned target $Y(u)$ is deterministic on $A$.
+The return kernel preserves $\pi_A$ by reversing each path from
+$A$ to $A$ with no intervening visit. The expected number of
+visits to $x$ during times $0,\ldots,\tau-1$ is $\pi(x)/\beta$.
+Indeed this occupation measure is invariant for $P$, since
+$U_0,U_\tau$ have the same law, and gives $A$ mass one.
+Return times have finite means by finiteness and irreducibility.
+
+Consequently
+\[
+\begin{aligned}
+ \beta m\,\E_{\pi_A}d(F(U_0),F(U_\tau))
+ &\le\beta m\,\E_{\pi_A}
+       \sum_{j=0}^{\tau-1}d(F(U_j),F(U_{j+1}))\\
+ &=\sum_i\E_\pi d(F(U),F(U^{(i)}))=J(F)\le \E T .
+\end{aligned}
+\]
+For two visits $u,v$ let $D=d(F(u),F(v))$. Their target points
+are at distance at most $D+2b$. Thus among integers $r\ge2b$
+at most $D$ of the labels can differ. Sum (13) for those radii
+and use the preceding display. This proves (11) in the finite
+deterministic setting.
+
+\sub{Arbitrary couplings and tapes}
+Truncate the original trees at depth $j$, using a fixed default.
+Count as eligible only successful runs on which every tree ended
+by depth $j$. Their probabilities increase to $\beta$. The
+truncated forest addresses finitely many bits. Conditional on
+each assignment to these bits, consider the subprobabilities
+of each target word jointly with eligibility.
+
+Round these finitely many masses down to multiples of $2^{-l}$.
+Use $l$ auxiliary fair bits, ignored by the forest, to assign
+disjoint success sets of the prescribed sizes with deterministic
+targets. Take $l\to\infty$ and then $j\to\infty$. Use the labels
+of the original successful support throughout, which satisfy the
+same separation on every subset. Entropy is continuous on a fixed
+finite alphabet and truncation does not increase cost. This proves
+Theorem~6. \hfill$\square$
+
+\sub{Why use more than a single radius?}
+For $j=0,\ldots,m$ take $2^{m-j}$ independent fair bits each
+repeated $2^j$ times, in disjoint blocks. The area is
+$(m+1)2^m$. At any one radius $r$ the surviving bits are those
+in blocks of length greater than $r$. Summing their geometric
+counts gives $(r+1)h_r\le2^{m+1}$. Even with a fixed overlap above
+one half, a single such rectangle can lose a logarithmic factor.
+
+\pg{Approximation and the price of a message}\label{overlap}
+Fix a uniform affine target $X$. Choose a joint law of $(X,Z)$
+and give the sampler the same marginal $Z$ and a fresh tape.
+The overlap is the sum of the pointwise minima of the two joint
+laws, or one minus total variation. We minimize expected reads
+over these choices with $|\supp Z|\le 2^s$ and overlap at least
+$\beta$. The optimum denotes an infimum. Assume $0\le s\le k$
+since larger budgets give zero cost.
+
+\sub{Proof of the lower bound in Theorem 3}
+At each message couple the two conditional draws with maximum
+agreement by matching their common mass. Thin the agreements to
+an event $G$ of total probability $\beta$. Apply (11) at each
+message, with $b=0$ and the original labels, and average. This gives
+\[
+           \E T\ge\beta\ln(2)\sum_r H_G(L_r(X)\mid Z).
+\]
+Each label at radius $r$ originally has mass $2^{-h_r}$. Given
+$G$ its mass is at most $2^{-h_r}/\beta$, hence its entropy is
+at least $h_r+\log_2\beta$. Conditioning on $Z$ costs at most
+$s$ more bits. Taking positive parts proves the lower bound.
+
+\sub{A construction at the same thresholds}
+Reveal the last $s$ coefficients in the greedy basis as in (10).
+Set the next $a=\min(k-s,\lfloor\log_2(1/\beta)\rfloor)$ most
+expensive coefficients to zero. Sample all others. This is the
+joint target conditioned on an event of mass $2^{-a}\ge\beta$,
+independent of the message. It costs $F_C(s+a)=F_C(\lfloor u\rfloor)$.
+
+Let $\theta=u-\lfloor u\rfloor$. Linearity between consecutive
+integers gives $F_C(u)\ge(1-\theta)F_C(\lfloor u\rfloor)$.
+Here $\theta$ depends only on $\beta$. This proves (5). \hfill$\square$
+
+\band{For $\beta>1/2$ at least $\beta\ln(2\beta)\,F_C(s)$ reads
+are necessary in expectation. At $\beta=1/2$ a whole direction
+can disappear. A constant output already achieves this overlap
+for a single fair bit repeated $n$ times.}
+
+\sub{An example with three scales}
+Let the independent bits $A,B,C'$ be repeated once, twice and
+three times respectively. The curve at radii $0,1,2$ is $3,2,1$.
+Exact costs for budgets $0,1,2,3$ are $6,3,1,0$. With one bit
+of advice and overlap $1/2$, reveal $C'$, fix $B$ and draw $A$.
+One read is optimal. If both conditional samplers vary, each
+costs at least one read. A constant sampler contributes at most
+$1/8$ overlap, so the other would need mass at least $3/8$ and
+at least three distinct valid outputs. Those vary in at least
+three positions, costing at least $3\cdot3/8$ on average.
+
+\pg{Which information is forced?}\label{forced}
+Suppose $X$ is uniform on $a+C$ and the conditional draws are
+exact. Allow at most $2^s$ possible messages, $0<s<k$ integral.
+Write $d=k-s$. Let $B$ be the average cost after disclosure.
+
+\sub{Proposition 7. All optimal messages}
+Equality $B=F_C(s)$ holds for an optimal conditional sampler
+exactly when the message partitions the support into $2^s$
+affine spaces of dimension $d$, each admitting a basis of
+directions of weights $w_1,\ldots,w_d$.
+
+Indeed every inequality in Section~\ref{info} must be tight.
+At radius zero this forces $I(X;Z)=s$. Hence the message is
+uniform and deterministic given $X$. Equality in the average
+of (2) forces each conditional law to be uniform affine.
+Its dimension is $d$ by its mass. For every $i\le d$ the $i$th
+greedy weight inside any such space is at least $w_i$, since
+its direction space is contained in $C$. Equality of total
+costs forces equality throughout. Conversely, sampling by
+those bases attains the claimed cost.
+
+\sub{A quantitative uniqueness statement}
+If $\Delta=w_{d+1}-w_d>0$ put $Q=X+C_{w_d}$, the coset occupied
+by the sample. The same quotient persists at all $\Delta$ radii
+from $w_d$ through $w_{d+1}-1$. At these radii $h_r=s$, so the
+lower bound in (4) includes zero for each of them. Keeping the
+actual conditional entropies instead gives
+\[
+             B-F_C(s)\ \ge\ \Delta\, H(Q\mid Z).                \tag{15}
+\]
+A most likely guess from $Z$ therefore recovers $Q$ with
+probability at least $2^{-(B-F_C(s))/\Delta}$. Indeed each
+conditional maximum atom is at least two to the negative
+conditional entropy, and Jensen's inequality applies.
+
+\band{At a strict gap every optimal message is the coset label up
+to renaming. With ties this can fail. For two independent fair
+bits, either one alone is an optimal one-bit message.}
+
+\pg{A bound at every adaptive stopping time}\label{stopping}
+Observe an arbitrary stream of binary answers jointly distributed
+with the same affine $X$. For each positive-probability prefix $z$,
+let $p_z$ be its probability and $B_z$ the cost of sampling $X$
+given that prefix, using a fresh tape. Include all information
+visible to the sampler in the prefix. For instance, the questions
+may depend deterministically on the earlier answers.
+
+\sub{Theorem 8. Simultaneous control along a path}
+For exact sampling and any real $t>0$,
+\[
+ \Pr\big[\exists\text{ observed prefix }z,\ |z|+t<k,\
+               B_z\le F_C(|z|+t)\big]\le 2^{-t}.                 \tag{16}
+\]
+The bound holds for the infimum conditional costs. In particular
+one can inspect the whole path when choosing which depth to test.
+
+\key{Proof}
+At each radius the largest conditional label mass is at most
+$2^{-h_r}/p_z$. By (6) on the conditional support,
+\[
+                  B_z\ge F_C(\log_2(1/p_z)).
+\]
+Since $F_C$ is strictly decreasing until $k$, any qualifying
+prefix has $p_z\le2^{-|z|-t}$. The first qualifying prefixes
+are prefix-free, so their probabilities sum to at most $2^{-t}$
+by Kraft's inequality. No independence of the answers is used.
+
+\sub{Allowing a different error at every prefix}
+Suppose the sampler at $z$ has conditional overlap at least
+$\beta_z>0$. By (11) and the same maximum atom argument,
+\[
+       B_z\ \ge\ \beta_z\ln(2)\,
+                        F_C(\log_2(1/(p_z\beta_z))).             \tag{17}
+\]
+Replace $B_z$ in the event of (16) by $B_z/(\beta_z\ln 2)$.
+The first qualifying prefixes now satisfy $\sum_z p_z\beta_z
+\le2^{-t}$. If $\beta_z\ge\beta$ throughout, the probability of
+ever qualifying is at most $2^{-t}/\beta$.
+
+\band{The sampler here receives the observed prefix. A separately
+communicated choice of time carrying further information about
+$X$ would itself be part of the message.}
+
+\sub{Merging computation paths}
+For a branching program with $S$ nodes, let $B_v$ be the exact
+sampling cost given just the event of reaching $v$. The same
+atom argument with $p_v=\Pr[\text{reach }v]$ shows that the
+probability of ever visiting a node with $B_v\le F_C(\log_2 S+t)$
+is at most $2^{-t}$ when $\log_2 S+t<k$. Each such node has
+$p_v\le 2^{-t}/S$. This uses a union bound, even if different
+paths merge at the node after reading different sets.
+
+\pg{Identical memory at every radius}\label{noise}
+Outside the affine class the lower bound can miss a factor
+linear in the number of bits, even when supplemented by many
+local observations.
+
+\sub{Theorem 9. Two full-support laws}
+For all sufficiently large $n$ there are two laws on $\bits^n$ with
+the following properties, for some constant $c>0$.
+\begin{itemize}
+\item They have full support, the same multiset of probabilities
+and identical $h_r$ for every $r$. Their total variation distance
+is $7/8$.
+\item Every projection to at most $cn$ positions is uniform in
+both. All adaptive bit transcripts within that budget have the
+same law.
+\item Their respective minimum expected costs are $\Theta(n)$
+and $\Theta(n^2)$. The same orders hold at total variation error
+at most $1/4$.
+\end{itemize}
+
+\sub{An easy linear space with many uniform projections}
+Take $m=\lfloor n/3\rfloor$. For each of $n$ independent rows
+of an $n\times m$ matrix, sum three independently chosen uniform
+unit vectors over $\bits$. With positive probability, any set of
+at most $\alpha n$ rows is independent for a sufficiently small
+absolute $\alpha>0$.
+
+Indeed a dependence of size $j$ requires even multiplicity of each
+address among $3j$ draws, so $j$ is even and the draws admit a
+pairing with equal values in each pair. The probability of any
+such dependence of size $j$ is at most
+\[
+  \binom nj (3j)^{3j/2}m^{-3j/2}
+                  \le (K\sqrt{j/n})^j
+\]
+for an absolute $K$ by the union bound over sets and pairings.
+Through $\sqrt n$ the sum tends to zero by a geometric bound
+of ratio $K n^{-1/4}$. Above $\sqrt n$ choose $K\sqrt\alpha<1/2$.
+
+Fix such a matrix and write $A$ for its image and $k$ for its
+rank. Thus $\lfloor\alpha n\rfloor\le k\le m$. The uniform law on
+$A$ has the required projections and uses at most three reads per
+tree on $m$ fair input bits.
+
+\pg{Adding a little uniform noise}\label{fill}
+\sub{A second space of the same size}
+Choose a uniform $k$-dimensional binary space $B_0$. With positive
+probability its minimum distance and that of its orthogonal
+complement both exceed $\eta n$, for some fixed $\eta>0$.
+
+Indeed a given nonzero vector belongs to $B_0$ with probability
+$(2^k-1)/(2^n-1)\le 2^{k-n}$, and to its dual with probability
+at most $2^{-k}$. Choose $\eta<1/2$ with binary entropy
+$H_2(\eta)<\alpha/2$. There are at most $2^{nH_2(\eta)}$ words
+of weight at most $\eta n$, by the binomial theorem applied at
+probability $\eta$. A union bound suffices.
+
+Fix a good space and translate it to $B$ disjoint from $A$ by
+choosing the offset outside $A+B_0$, possible since $2k<n$.
+The dual distance gives uniformity on every set of at most
+$\eta n$ positions, since a deficient projection would yield
+a dual word supported there. The primal distance gives
+$\mem(\unif(B))\ge k\eta n$ by (3).
+
+\sub{The two mixtures}
+For $D=A,B$ put
+\[
+            \mu_D=\tfrac78\unif(D)+\tfrac18\unif(\bits^n).
+\]
+The two probability lists coincide up to permutation and the
+first summands are disjoint. The full cube connects at radius
+one, so $h_r=0$ for all $r\ge1$. Take $c=\min(\alpha,\eta)$.
+For adaptive observations fix the observer's coins and each
+transcript in turn. Its probability is a projection probability.
+
+Each tree can repeat the common three-bit mixture choice and
+sample its coordinate using the corresponding matrix or basis.
+This costs $O(n)$ and $O(n^2)$ respectively. For either law
+every output is fair, so even at error $1/4$ every tree must
+read at least once. For the second law any such sampler has
+overlap at least $1-1/4-1/8=5/8$ with $\unif(B)$. By (5) its
+cost is at least $(5/8)\ln(5/4)\,k\eta n$. This proves Theorem~9.
+\hfill$\square$
+
+\pg{What survives a change of coordinates?}\label{local}
+Consider a bijection $\phi$ on $\bits^n$ using each input
+coordinate in at most $L$ output functions. Assume
+$d(x,x')\le Kd(\phi(x),\phi(x'))$ with $K\ge1$ integral.
+Write $\cost(X),\mem(X)$ for the quantities of a random vector's
+law. If $X$ is uniform affine and $Y=\phi(X)$, then
+\[
+             \mem(Y)\le\cost(Y)\le LK\,\mem(Y).                  \tag{18}
+\]
+To sample each output, rerun the trees of the input positions
+it needs on the same tape. This costs at most $L\cost(X)$ in
+total expectation. Any path of radius $r$ for $Y$ pulls back to
+one of radius $Kr$ for $X$, so $h_r(Y)\ge h_{Kr}(X)$, taking
+zero beyond $n$. Grouping the radii of $X$ in runs of $K$ gives
+$\mem(X)\le K\mem(Y)$. Now apply (3).
+
+For bijections acting separately in blocks of at most $K$ bits,
+both directions satisfy both conditions with $L=K$. Applying the
+inverse to any sampler of overlap $\beta>1/2$ for $Y$ preserves
+overlap and multiplies cost by at most $K$. Thus (5) gives
+\[
+               \E T\ge \beta\ln(2\beta)\,\mem(Y)/K^2 .
+\]
+
+\sub{Arbitrary ranks in a conditional sampling problem}
+In \href{\tracelink/disclosures.tex}{The cost of sampling after
+a disclosure}, Sections 6--7, the coordinates $(F,X)$ are affine
+functions of uniform bits and the observed word $Y$ is a block
+bijection of $(F,X)$. Every feasible leaf of deterministic adaptive
+affine questions on $(F,X)$ fixes simultaneous affine equations.
+The resulting law in those coordinates is uniform affine, whatever
+the rank. Hence (18) applies even beyond the rank range of the
+earlier bound in terms of residual label entropy.
+
+In the fixed-log construction in Section 11 there, each bit is
+represented in four prescribed visit positions, each a bijective
+encoding of that bit. Other positions are fixed. Both memory and
+exact total cost multiply by four for whole visit symbols. Distances
+quadruple, and any forest splits into four disjoint sets of trees
+each decoding the full word. Four copies give the reverse bound.
+
+\pg{From a partial table to real computations}\label{replay}
+Consider a binary computation with all input columns followed by
+gates of at most two earlier columns. Let $R$ be its full table of
+runs and $\varnothing\ne S\subseteq R$ any recorded rows.
+Let $V_D$ be the space spanned by the columns on $D$ modulo
+constants. Restriction $V_R\to V_S$ is onto. Set
+$r=\dim V_R-\dim V_S$.
+
+A gate is a pivot on $D$ if it increases the span there. Its
+two parents are independent modulo constants, since any binary
+function on an affine line is affine. Call their span its parent
+plane. Suppose a $k$-dimensional space $U\subset V_S$ intersects
+each recorded pivot plane nontrivially.
+
+\sub{Theorem 10. A fixed disclosure for the full table}
+At most $k+2r$ fixed parities of the real columns partition the
+input cube into affine spaces. On each, every real column is
+affine. For uniform inputs, (3)--(5) and (16) therefore apply
+inside each feasible answer, using its own space of output rows.
+
+\key{Proof}
+Take the full inverse image of $U$ in $V_R$, of dimension $k+r$.
+For every recorded pivot a nonzero meeting direction lifts inside
+the real parent plane, so this inverse image meets that plane.
+Every column increasing rank on $S$ also increases it on $R$.
+Thus at most $r$ real pivot gates were missed. Adjoin one parent
+of each, then disclose representatives of a basis of the resulting
+space. The answers fix a nonconstant linear combination of each
+real pivot's two parents, up to a known constant.
+
+Fix feasible answers. At each pivot extend its gate from that
+line of parent values by an affine function. At each nonpivot
+gate use its affine dependence on earlier columns on $R$.
+The resulting computation is affine in the inputs. Its predicted
+answers impose affine equations. Their solution set is exactly
+the true fiber. Indeed the predicted run on every solution obeys
+each pivot line, so induction gives the real run. Conversely every
+real run with those answers follows the replacements.
+
+Uniformity follows by conditioning, and any affine image is uniform
+on its image. \hfill$\square$
+
+\pg{What the extra two directions buy}\label{tableexample}
+In the \href{\replink}{replay problem} the recorded rows are
+failed computations. The missing dimension is at most one. When
+it equals one, a terminal parity vanishing on all recorded rows
+and varying on the full table spans the kernel. Include that
+parity in the disclosed basis. Within a known outcome, at most
+$k+1$ additional bits suffice. This concerns a uniform input
+conditioned on that outcome, even if the recorded rows include
+only some of its runs.
+
+The earlier argument makes a substituted computation affine on a
+partition. Theorem~10 uses the true columns, requires no triple
+reconstruction assumption and is existential. Finding all global
+column dependencies from a succinct circuit could be expensive.
+
+\sub{A sharp example for arbitrary recorded subsets}
+Take five inputs $x,y,a,b,c$ and three gates
+\[
+           t=xy,\qquad u=ab,\qquad v=ct .
+\]
+Record the rows with $a+b+c+t=0$. On all rows the eight columns
+are independent modulo constants by their distinct multilinear
+monomials. On the recorded set $c=a+b+xy$ and $v=axy+bxy+xy$.
+The input columns have rank five, $t$ is dependent, and $u,v$
+add two dimensions. Thus $r=1$. The last two parent planes
+share $[a+b]=[c+t]$, so $k=1$ suffices.
+
+Any affine piece through an input with $x=y=1$ on which the
+outputs are affine has codimension at least three. Its projections
+to $(x,y)$ and $(a,b)$ have dimension at most one each, as a
+product is nonaffine on a full square. If the piece had dimension
+three it would be the product of those two lines and the free
+$c$ coordinate. The first line through $(1,1)$ makes $t$
+nonconstant, so $ct$ would be nonaffine. This is impossible.
+Two bits give at most four pieces of size at most eight, one
+strictly smaller, and cannot cover the cube.
+
+Three fixed answers do suffice. Give $x$, $a+b$ and $a+b+c+t$.
+These fix $x$, $a+b$ and $c+t$, one direction at each gate.
+The first makes $t$ affine, and the last two put the remaining
+parent pairs on affine lines.
+
+\band{The three-bit bound is attained here even allowing partitions
+into arbitrary affine pieces. The example uses a general recorded
+subset. Its missing rows need not satisfy the triple consistency
+promise of the replay problem.}
+
+\pg{Connected training orders}\label{orders}
+Here the separation between memory and cost also occurs for
+a uniform law on a connected set. We use the binary family in
+\href{\ordlink/training-orders.tex}{When audits miss slow mixing in
+training orders} and the separation facts stated in Section 9 of
+its \href{\ordlink/sampling.tex}{direct sampling companion}.
+The following application is conditional on those facts.
+
+\sub{A general estimate with a message}
+Suppose target outcomes of total mass at least $1-\varepsilon$
+carry labels with individual masses at most $2^{-\ell}$ on
+this set. Two outputs with different such labels must differ in
+at least $D$ positions. A message takes at most $2^s$ values.
+If the joint overlap is $\gamma>\varepsilon$, put
+$\rho=\gamma-\varepsilon$. Then
+\[
+            \E T\ge \rho\ln(2)\,D\,
+                         \pos{\ell-s-\log_2(1/\rho)}.            \tag{19}
+\]
+Indeed retain mass $\rho$ of agreements in the labeled set. The
+label has entropy at least $\ell+\log_2\rho$ there. Apply the
+conditional proof of (5) with this label at the first $D$ radii.
+The argument uses a binary tape but works for whole output symbols.
+It even permits a deterministic decoder if the separation holds
+between all corresponding pairs of symbol vectors.
+
+\sub{A quadratic cost despite connectivity}
+For $M$ examples, represent each order by $M$ names indexed by
+visit time. The adjacent-swap graph is connected, so the memory
+curve vanishes from radius two onward and $\mem\le2\log_2 M!$.
+On a set of mass $1-e^{-\Omega(M)}$ the companion gives
+$\ell,D=\Omega(M)$. Thus for any fixed positive overlap even
+$s\le\ell/2$ bits of advice leave expected cost $\Omega(M^2)$.
+The companion supplies an exact $O(M^2)$ upper bound ignoring the
+advice, which is an option when optimizing the message.
+
+By (12) the supremum of $\beta\mem(\nu/\beta)$ over sublaws
+$\nu$ of mass $\beta$ is $O(M^2)$. Keeping just the good orders
+shows it is $\Omega(M^2)$. This recovers the cost scale from
+the law after removing an exponentially small mass. The direct
+sampling companion also controls the tail of the probe count.
+
+\band{For fixed overlap the same lower bound holds after a small
+linear number $b$ of symbol errors, replacing $D$ in (19) by
+$(D-2b)_+$. Here success means agreement up to $b$ changes in
+a coupling of the symbol vectors with the same message.}
+
+\pg{The underlying information measure}\label{literature}
+For two support points define their merge radius to be the
+minimum over paths between them of the largest step length.
+Concatenating paths proves the ultrametric inequality. Its
+hierarchy consists of the components in (1). Give each cluster
+$A$ its first radius $t_A$ and let $A^+$ be its parent.
+A leaf has height zero. Summing the contributions of a cluster
+over the horizontal slices on which it is present gives
+\[
+ \mem(\mu)=
+ -\sum_{A\ne\mathrm{root}}(t_{A^+}-t_A)\,\mu(A)\log_2\mu(A).
+\]
+This is \href{https://arxiv.org/abs/cs/0607010}{Sattath's
+ultrametric entropy} on the single-linkage hierarchy, with
+unscaled heights. See Theorems 1.3.5 and 1.4.3 for the formula
+and a coding application. A related branch-length sum occurs in
+\href{https://doi.org/10.1086/600101}{Allen, Kon and Bar-Yam}
+on phylogenetic diversity. The choice of hierarchy matters.
+
+\sub{Other ingredients and the change of model}
+Sattath prices decisions in a code tree. Here a separate adaptive
+tree generates each output from a common random tape. The
+connection to minimum-weight bases uses the classical greedy
+algorithm. For graphs see
+\href{https://doi.org/10.1137/0216026}{Horton}. In coding theory
+\href{https://arxiv.org/abs/1305.3224}{Mazumdar, Chandar and
+Wornell} study how many encoded symbols can change after an
+update. In our linear sampler the sum over single-bit updates
+equals the total number of reads. The lower bound allows
+nonlinear adaptive generators. See also
+\href{https://doi.org/10.4230/LIPIcs.CCC.2023.26}{Viola} for
+sampling lower bounds using decision forests and separators.
+
+The proof for unsuccessful draws uses
+\href{https://doi.org/10.2307/2373688}{Gross's logarithmic
+Sobolev inequality} and harmonic extension to a return chain
+(compare \href{https://www.stat.berkeley.edu/~aldous/260-FMIE/Levin-Peres-Wilmer.pdf}{Levin,
+Peres and Wilmer}, first edition, proof of Theorem 13.20).
+Section~\ref{stopping} was motivated by the adaptive cuts in the
+\href{\cutlink}{read-once branching program manuscript}. The
+prefix estimate here concerns conditional generation costs.
+
+\band{Kernel R is coordinated by Nicolas Breuillaud. ChatGPT
+(OpenAI) developed the proposed arguments, wrote this draft
+and prepared the finite checks. Independent review is pending.}
+\end{document}
