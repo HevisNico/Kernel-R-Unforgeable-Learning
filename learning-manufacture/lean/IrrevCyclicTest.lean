@@ -558,6 +558,11 @@ theorem one_full_transition (W : Submodule (ZMod 2) (Word m)) [DecidablePred (·
     rw [condEnt_kCyc hq]
     linarith [hent.2]
 
+/-- The subspace noise is a strictly positive law, so Lemma 4 and (10) apply to it. -/
+lemma subspaceNoise_isLaw_pos (W : Submodule (ZMod 2) (Word m)) [DecidablePred (· ∈ W)] :
+    IsLaw (subspaceNoise W) ∧ ∀ z, 0 < subspaceNoise W z :=
+  ⟨isLaw_codeNoise _ (by norm_num) (by norm_num), codeNoise_pos _ (by norm_num) (by norm_num)⟩
+
 /-- The hypotheses of `one_full_transition` are satisfiable for every `m`: the zero subspace. -/
 example (m : ℕ) : 4 * Module.finrank (ZMod 2) (⊥ : Submodule (ZMod 2) (Word m)) ≤ m := by
   simp
