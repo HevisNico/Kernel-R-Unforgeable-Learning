@@ -38,6 +38,10 @@ theorem renyiDiv_one_eq (hμ : IsLaw μ) (hν : ∀ y, 0 < ν y) :
     renyiDiv 1 μ ν = ENNReal.ofReal (∑ y, μ y * Real.logb 2 (μ y / ν y)) := by
   rw [renyiDiv_eq_ofReal hμ (fun y => (hν y).le) (fun y _ => hν y), renyiDivReal_one]
 
+theorem renyiDiv_one_eq_klDiv (hμ : IsLaw μ) (hν : ∀ y, 0 < ν y) :
+    renyiDiv 1 μ ν = ENNReal.ofReal (klDiv μ ν) :=
+  renyiDiv_one_eq hμ hν
+
 /-- For a positive predictor, `D_∞ ≤ c` as soon as `log₂ (μ(y) / ν(y)) ≤ c` for every `y`. -/
 theorem renyiDiv_top_le (hμ : IsLaw μ) (hν : ∀ y, 0 < ν y) {c : ℝ}
     (h : ∀ y, Real.logb 2 (μ y / ν y) ≤ c) : renyiDiv ⊤ μ ν ≤ ENNReal.ofReal c := by
