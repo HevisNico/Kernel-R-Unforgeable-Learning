@@ -17,6 +17,8 @@ Main results
   (`E = -nL` in general, `E = 0` for uniform `π`).
 * `maxEntBound_bounds`: eq. (8), `0 ≤ S_{k,T} ≤ σ` and `σ - S_{k,T} ≤ 2 b L / n + L / T`;
   `maxEntBound_bounds_uniform`: without `L / T` for uniform stationary laws.
+* `maxEntBound_eq_zero_of_feasible_rev`: if `M^rev` is itself feasible then `S_{k,T} = 0` (the
+  form used by the converse with the third system of Theorem 2).
 * `hyperfinite_maxEnt_convergence`: on hyperfinite families, for every `ε > 0` there are `k, T₀`
   independent of `n` with `σ - S_{k,T} ≤ ε` for all admitted systems and all `T ≥ T₀`.
 -/
@@ -535,6 +537,25 @@ theorem maxEntBound_bounds_uniform [Nonempty V] (hadm : AdmissibleUniform G R η
   refine ⟨h1, h2, h3.trans (le_of_eq ?_)⟩
   simp only [zero_div, sub_zero]
   ring
+
+theorem klDiv_self {α : Type*} [Fintype α] (p : α → ℝ) : klDiv p p = 0 := by
+  unfold klDiv
+  refine sum_eq_zero fun a _ => ?_
+  rcases eq_or_ne (p a) 0 with h | h
+  · simp [h]
+  · rw [div_self h, Real.logb_one, mul_zero]
+
+/-- The converse use of (7) in Theorem 3: if the reversed path law itself matches all pattern
+expectations, the hierarchy gives `S_{k,T} = 0`. -/
+theorem maxEntBound_eq_zero_of_feasible_rev (hπ : IsStationary P π) (hP : ∀ x y, 0 < P x y)
+    {k T : ℕ} (h : PatternFeasible k T (pathLaw P π T) (pathLawRev P π T)) :
+    maxEntBound k T P π = 0 := by
+  obtain ⟨hne, hbdd, hnn⟩ := maxEnt_inf_facts hπ hP k T
+  have hle := ciInf_le hbdd ⟨_, h⟩
+  rw [klDiv_self] at hle
+  have hge := le_ciInf hnn
+  unfold maxEntBound
+  rw [le_antisymm hle hge, zero_div]
 
 /-- With no sites both sides of (8) vanish. -/
 theorem timeAsymmetry_sub_maxEntBound_of_isEmpty [IsEmpty V] (k T : ℕ) :
