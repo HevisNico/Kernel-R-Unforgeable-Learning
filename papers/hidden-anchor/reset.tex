@@ -1,0 +1,543 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What survives a reset with a hidden anchor?},
+ pdfauthor={Kernel R},pdfsubject={Pairwise independence and implicit identities in graph colorings}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What survives a reset with a hidden anchor?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\T}{\mathsf T}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\om}{\omega}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{22}{26}\selectfont What survives a reset with a hidden anchor?\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 16 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+A reader sees one vertex color at a time. Between reads the entire coloring is redrawn. In a block of three draws every pair of complete colorings is independent. A single constraint ties the three colors at a uniformly chosen, undisclosed vertex. We show that the resulting three-read probabilities determine every pair frequency in one coloring, even when the correlation matrix is singular. Testing forced equality needs only a linear number of those probabilities.
+
+The cost of estimating them can be high. We give two bounded-degree graphs with disagreement probabilities zero and $p$ on a specified pair. The optimal number of independent three-draw blocks for distinguishing the two readout laws is $\Theta(p^{-6})$. With a corresponding reset on four draws every triple is independent, yet the cost on the same pair of graphs falls to order $p^{-4}$. The lower bounds allow adaptive reads.
+
+\section{One color per draw}
+Let $X$ be uniform on the proper 3-colorings of a colorable graph on $n$ labeled vertices. Write $p_{ij}=\Pr[X_i\ne X_j]$. An \emph{implicit identity}~\cite{martin} means $p_{ij}=0$. A single color is uniform. Even an unlimited sequence of reads, one per fully independent coloring, therefore has the same law on all these graphs.
+
+In our experiment the device picks a fresh uniform vertex $A$ for each block. It draws $r$ independent colorings conditioned on one equation at $A$. For three draws this is
+\[
+               X^1_A+X^2_A+X^3_A=0 \quad\text{in }\F .
+\]
+The reader may query any one vertex of each coloring, including the same vertex repeatedly. The device discloses neither $A$ nor the graph. The three protocols below use different equations. The last column is for the two graphs in Section~\ref{family}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lclc@{}}
+\toprule
+Draws & Signs in the equation & Independent complete draws & Blocks for error $\le 1/3$\\
+\midrule
+Two   & $+,-$     & Each has the original law & $\Theta(p^{-4})$\\
+Three & $+,+,+$   & Every pair                 & $\Theta(p^{-6})$\\
+Four  & $+,+,-,-$ & Every triple               & $\Theta(p^{-4})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These are observation costs. The device has access to uniform colorings. Computing the probabilities from a graph is a separate problem. Appendices~\ref{extension}--\ref{realize} treat existence from local counts. Appendices~\ref{cap}--\ref{sharp} give a sharp bound on the number of hidden positions needed to recover higher marginals.
+
+\newpage
+\section{The experiment and its observable}\label{experiment}
+The proofs of identification work for any law on $\F^n$ invariant under all global permutations of the three colors. Let $X^t$ denote the coloring at draw $t$ and fix a sign vector $s$ from page 1. Given $A=a$, condition independent copies on $\sum_{t=1}^r s_t X^t_a=0$. This event has probability $1/3$ even after fixing any $r-1$ complete copies. Consequently every proper subset has the original product law, even given $A$. The same statement holds after hiding $A$.
+
+One implementation draws the colorings independently, then translates every color of the last one by the same element of $\F$ to enforce the equation. Translation invariance gives the required conditional law. For a fixed anchor the running signed sum at that vertex suffices between draws. This costs one ternary symbol in addition to the anchor. A causal device using only its state and fresh randomness on the last draw needs at least three states for that fixed anchor. The three possible required final colors have disjoint supports and all occur.
+
+Put $\om=\exp(2\pi\mathrm i/3)$ and $f_i=\om^{X_i}$. The real positive semidefinite matrix
+\begin{equation}\label{gram}
+  G_{ij}=\E f_i\overline{f_j}=1-\tfrac32 p_{ij}
+\end{equation}
+has diagonal one. The two nonzero differences are equiprobable by color symmetry. Thus $G$ gives the entire two-vertex law. Write
+\begin{equation}\label{tensor}
+ T_r(i_1,\ldots,i_r)=\frac1n\sum_{a=1}^n G_{i_1a}\cdots G_{i_ra}.
+\end{equation}
+
+\begin{lemma}\label{output}
+For fixed queried vertices $i=(i_1,\ldots,i_r)$ and answers $b\in\F^r$, the transcript probability is
+\[
+       3^{-r}(1+2T_r(i)\operatorname{Re}\om^{\sum_t s_t b_t}).
+\]
+In particular $T_r(i)$ is the expectation of the real part in this formula.
+\end{lemma}
+\begin{proof}
+Before conditioning, the answers have probability $3^{-r}$. The likelihood multiplier for the constraint at $a$ is $1+2\operatorname{Re}\om^{\sum_t s_tX^t_a}$. Given $X^t_{i_t}=b_t$, the conditional mean of $\om^{s_tX^t_a}$ is $\om^{s_tb_t}G_{i_ta}$ by translation and reflection. Multiply the conditional means and average over $a$. The real part takes values $1,-1/2$ with probabilities $1/3,2/3$ under independent answers, giving the expectation claim.
+\end{proof}
+For a deterministic adaptive reader the same formula holds at each leaf with the addresses on that path. Fixing those answers forces exactly those choices. Randomized readers can condition on their coins.
+
+\newpage
+\section{An equality test from three draws}\label{three}
+With three draws it suffices to read one vertex and then the same comparison vertex twice. Define a profile $h_i(k)=T_3(i,k,k)$. We give an explicit separation bound because two different profiles could in principle be arbitrarily close.
+\begin{theorem}\label{profile}
+Let $q=\rk G$, $d=G(e_i-e_j)$ and $p=p_{ij}$. Then
+\[
+ h_i=h_j\quad\Longleftrightarrow\quad p=0,\qquad
+ \norm{h_i-h_j}_\infty\ \ge\
+ \frac{\norm{d}_2^3}{3q n^{3/2}}\ \ge\
+ \frac{9\sqrt{2}}{4q n^{3/2}}p^3 .
+\]
+\end{theorem}
+\begin{proof}
+Take a real factorization $G=V^\T V$ with $V$ of full row rank $q$ and columns $v_a$. The random column $f=(f_a)_a$ lies in the complexified range of $G$ almost surely, since every vector in its kernel has zero mean squared inner product with $f$. Thus
+\[
+          f=V^\T z,\qquad \E zz^*=I_q
+\]
+by applying a left inverse of $V^\T$. Here $*$ denotes conjugate transpose. Let
+$S=V\diag(d)V^\T$. The special feature of the three phases is $f_a^2=\overline{f_a}$. Therefore
+\[
+ \norm{d}_2^2
+  = \E\left[(f_i-f_j)\sum_a d_a\overline{f_a}\right]
+  = \E\left[(f_i-f_j) z^\T S z\right]
+  \le \sqrt{3}\,\tr |S| \le \sqrt{3q}\,\norm{S}_{\rm F}.
+\]
+Indeed $|f_i-f_j|\le\sqrt3$ and diagonalizing the real symmetric $S$ gives
+$|z^\T S z|\le z^* |S| z$, where $|S|$ replaces eigenvalues by their absolute values. The last norm is Frobenius.
+
+Let $B=G\circ G$ be the entrywise square. The profile difference is $Bd/n$. Since $B$ is the Gram matrix of the matrices $v_av_a^\T$,
+\[
+ \frac{\norm{d}_2^4}{3q}\le\norm{S}_{\rm F}^2=d^\T B d
+ \le n\sqrt n\,\norm d_2\,\norm{h_i-h_j}_\infty .
+\]
+The entries $d_i,d_j$ are $3p/2,-3p/2$. This gives the bound for $p>0$. If $p=0$, the two phases agree almost surely and their rows of $G$ coincide.
+\end{proof}
+Thus $2n$ exact numbers suffice for a specified pair. The comparison never needs two positions of the same coloring. Section~\ref{rigid} asks what the full three-index array determines beyond equality.
+
+\newpage
+\section{Two draws and four draws}\label{even}
+For $r=2,4$ let $L$ be the empty list or $(i,i)$ respectively. Use the contrast
+\[
+  D_r=T_r(i,i,L)+T_r(j,j,L)-2T_r(i,j,L)
+     =\frac1n\sum_a (G_{ia}-G_{ja})^2 G_{ia}^{\,r-2},
+\]
+where the factor for $r=2$ is one. This vanishes for an implicit identity. For $p_{ij}>0$, just the term $a=i$ gives $D_r\ge9p_{ij}^2/(4n)$. Thus three query types, with repetitions within each type, give a test on every graph.
+
+\subsection{Reconstructing all the frequencies}
+For two draws $nT_2=G^2$. The positive semidefinite square root recovers $G$. Four draws also give a direct reconstruction, including the signs of its entries.
+
+\begin{theorem}\label{four}
+The array $T_4$ determines $G$ by two positive semidefinite square roots and a consistent linear system, including for singular $G$.
+\end{theorem}
+\begin{proof}
+With $B=G\circ G$ as in Section~\ref{three}, $nT_4(i,i,j,j)=(B^2)_{ij}$. Recover $B$ as the positive semidefinite square root. Solve $Bw=\mathbf1$. This system is consistent because $B$ is the Gram matrix of $v_av_a^\T$ and each such matrix has inner product one with $I_q$. More explicitly, $Bx=0$ implies $\sum_a x_a v_av_a^\T=0$, so taking traces gives $\mathbf1^\T x=0$. Now
+\[
+       n\sum_k w_k T_4(i,j,k,k)
+       =\sum_a G_{ia}G_{ja}\sum_k w_kG_{ka}^2=(G^2)_{ij}.
+\]
+Take the second square root. These operations concern exact data.
+\end{proof}
+
+\subsection{A test with sampling error}
+Suppose $p_{ij}=0$ or $p_{ij}\ge\eta>0$. Each query estimates a mean of a variable in $[-1/2,1]$ by Lemma~\ref{output}. Estimating each of $K$ entries within $\epsilon$ simultaneously with failure probability at most $\delta$ takes $O(\epsilon^{-2}\log(2K/\delta))$ independent blocks per entry by Hoeffding's inequality and a union bound.
+
+For $r=2,4$ use $K=3$ and $\epsilon$ one tenth of the contrast lower bound at $\eta$. For $r=3$ take $K=2n$ and $\epsilon$ one fifth of the profile bound at $\eta$ with $q$ replaced by $n$. In either case compare the observed statistic with half its lower bound. The powers of $1/\eta$ are four and six respectively. Section~\ref{sampling} shows that these powers of $1/\eta$ are necessary on an explicit sequence of pairs, even for adaptive readers.
+
+\newpage
+\section{Why the cubic array determines the matrix}\label{rigid}
+Write $\mathcal D=\sum_{a=1}^n e_a^{\otimes3}$. For a real matrix $H$, its cubic array before normalization is
+\[
+               \Phi(H)=H^{\otimes3}\mathcal D
+                     =\sum_{a=1}^n (H e_a)^{\otimes3}.
+\]
+We have $\Phi(G)=nT_3$. The expansion may have repeated or linearly dependent columns. Finding a decomposition into independent components would fail on such examples.
+
+\begin{theorem}\label{trace}
+Among real positive semidefinite $H$ satisfying $\Phi(H)=\Phi(G)$, the phase correlation matrix $G$ is the unique matrix of minimum trace. In particular any other phase correlation matrix giving the same $T_3$ equals $G$.
+\end{theorem}
+The conclusion is identifiability. The equality constraint on $\Phi$ is cubic and we give no polynomial-time method for this minimization. For testing an identity one can already use Theorem~\ref{profile}.
+
+\subsection{Recover the range}
+Flatten $\Phi(G)$ to a matrix with row index $i$ and column index $(j,k)$. Its range lies in that of $G$. To prove equality, suppose $x$ is orthogonal to the columns. For $y=Gx$, this gives
+\[
+             \sum_a y_a (Ge_a)(Ge_a)^\T=0.
+\]
+Use the factorization in Section~\ref{three} and a left inverse of $V^\T$ to obtain $\sum_a y_a v_av_a^\T=0$. Contract with $z^\T$ and $z$. Then $\sum_a y_a\overline{f_a}=0$ almost surely, hence $Gy=0$. Since $y=Gx$, we get $Gx=0$. Thus the flattening gives exactly $U=\ran G$ as its range. In particular $U\subseteq\ran H$ for every competitor.
+
+\subsection{Reduce to the recovered range}
+Write $P$ for the orthogonal projection onto $U$ and $H^+$ for the inverse on $\ran H$, zero on its orthogonal complement. On $U$ let $K=(P H^+ P|_U)^{-1}$ and extend $K$ by zero. The compression is positive definite on $U$. Since $U\subseteq\ran H$, we have $P H^+ H=P$. Apply $(P H^+)^{\otimes3}$ to $\Phi(G)=\Phi(H)$. The right side becomes $P^{\otimes3}\mathcal D$. Multiplying by $K^{\otimes3}$ gives $\Phi(G)=\Phi(K)$, since $KPH^+$ acts as the identity on $U$.
+
+\newpage
+\section{The trace inequality}\label{traceproof}
+\textbf{Completing the reduction.}
+We check that the compression cannot increase the competitor's trace. On $\ran H$ use the orthogonal splitting $U\oplus(\ran H\cap U^\perp)$. In this splitting write
+\[
+      H=\begin{pmatrix}A&B\\B^\T&C\end{pmatrix},
+      \qquad K|_U=A-BC^{-1}B^\T .
+\]
+This follows by block elimination. If the second summand is present then $C$ is positive definite, and $\tr H>\tr K$. Otherwise $H=K$.
+
+\textbf{Proof of Theorem~\ref{trace} on $U$.}
+It suffices to compare $G$ and $K$ on their common range $U$. All inverses below are on $U$. Set
+\[
+ v_a=G^{1/2}P e_a,\qquad W=\sum_a v_a^{\otimes3},\qquad
+ R=G^{-1/2}K G^{-1/2},\qquad L=\log R .
+\]
+These $v_a$ give a factorization as in Section~\ref{three} in orthonormal coordinates on $U$. Applying $(G^{-1/2}P)^{\otimes3}$ to the equal cubic arrays yields $R^{\otimes3}W=W$. In an orthonormal eigenbasis of $R$, any nonzero entry $W_{ijk}$ must have eigenvalue product $\lambda_i\lambda_j\lambda_k=1$. Taking logarithms gives
+\begin{equation}\label{infinitesimal}
+   (L\otimes I\otimes I+I\otimes L\otimes I+I\otimes I\otimes L)W=0 .
+\end{equation}
+
+Take $z=G^{-1/2}f$ in the complexification of $U$. Then $v_a^\T z=f_a$ and $\E zz^*=I_U$. Contract~\eqref{infinitesimal} with $z$ in all three indices, without conjugation. Symmetry gives three identical terms. After dividing by three and averaging,
+\[
+ 0=\sum_a \E\big[(v_a^\T L z)f_a^2\big]
+  =\sum_a v_a^\T L v_a=\tr(LG).
+\]
+The middle step uses $f_a^2=\overline{f_a}$. Since $\exp(t)\ge 1+t$ for real $t$, with equality only at zero,
+\[
+   \tr K=\tr(G e^L)\ge \tr G+\tr(GL)=\tr G .
+\]
+Equality forces $L=0$ because $G$ is positive definite on $U$. Then $K=G$, and equality in the earlier compression also forces $H=K$. Every phase correlation matrix has trace $n$, proving the last assertion.\hfill\qedsymbol
+
+\newpage
+\section{Two graphs with an exponentially rare disagreement}\label{family}
+The next theorem separates the protocols on the \emph{same} hypotheses. The reader knows both candidate graphs. It has access to the sampled answers from one of them and must identify which one. A new anchor and new draws are used in each block.
+
+\begin{theorem}\label{hard}
+For every $m\ge1$ there are two isomorphic labeled graphs on $n=18m$ vertices, of maximum degree at most 16, with a designated nonadjacent pair $C,D$. Both have $3\cdot2^m+6$ proper 3-colorings. The disagreement probabilities are zero and
+\[
+                        p=\frac1{1+2^{m-1}} .
+\]
+For error at most $1/3$ under each hypothesis the optimal numbers of independent blocks are $\Theta(p^{-4}),\Theta(p^{-6}),\Theta(p^{-4})$ for $r=2,3,4$ respectively, with absolute constants. Addresses may be adaptive within and across blocks.
+\end{theorem}
+
+\textbf{The chain.}
+Let $J$ have disjoint triangles $(a_j,b_j,c_j)$ for $1\le j\le m$. Join $a_{j+1}$ to $b_j$ and $c_j$ for $j<m$. All $a_j$ receive the same color. Each triangle has two orientations after that choice, giving $3\cdot 2^m$ colorings. All three colors occur equally often in each coloring.
+
+\textbf{The product.}
+Start with the direct product $J\times K_3$. Its vertices $(u,l)$ and $(v,h)$ are adjacent when $uv$ is an edge of $J$ and $l\ne h$ in $\F$. Replace every vertex by two nonadjacent copies, joining all four pairs across each former edge. Write $(u,l,t)$ for a resulting vertex with $t=0,1$. The degree is at most $4\cdot2\cdot2=16$. Call this graph $H_0$.
+
+Each copy pair has equal colors because its original vertex lies in a triangle, so the pair has two adjacent common neighbors. On each $K_3\times K_3$, an independent set with at least two elements lies in one row or column of the $3$ by $3$ grid. Each color therefore fills a row or each fills a column. This is the small product-coloring observation used here~\cite{greenwell}.
+
+If one fiber over $u$ uses all three colors, each neighbor fiber must use the very same permutation, by its two exclusions at each index. Connectivity propagates this throughout $J$. Otherwise all fibers are constant. Thus a coloring comes either from a coloring of $J$ or from one of six permutations of $l$.
+
+\newpage
+\section{Why the three-draw signal is cubic}\label{cancel}
+Choose $C=(a_1,0,0)$ and $D=(a_1,0,1)$. Obtain $H_1$ by exchanging the labels $D$ and $(a_1,1,1)$. The pair remains nonadjacent. The colorings from $J$ are unchanged and have $C=D$. Those from the permutation of the second coordinate now separate the two labels. This proves the claimed values of $p$ and the counts in Theorem~\ref{hard}.
+
+Write the two correlation matrices as
+\[
+               G_b=(1-p)F+p R_b,\qquad b\in\{0,1\}.
+\]
+Here $F$ uses only the first coordinates and the law on $J$. The second term uses the possibly relabeled second coordinates $\ell_b(i)$ with entry
+\[
+             (R_b)_{ia}=g(\ell_b(i),\ell_b(a)),\qquad
+             g(x,y)=\begin{cases}1&x=y,\\-1/2&x\ne y.\end{cases}
+\]
+For a uniform anchor $A$, its first coordinate and $\ell_b(A)$ are independent and uniform, even after the exchange of labels. Every row of $F$ and $R_b$ has mean zero by the equal color class sizes. Hence in the expansion of~\eqref{tensor} every term involving exactly one factor of either kind vanishes. For $r=2,3$ this leaves only
+\[
+ T_{r,b}(i_1,\ldots,i_r)=(1-p)^r\,\E_A\prod_t F_{i_t A}
+                +p^r\,\E_A\prod_t (R_b)_{i_t A}.
+\]
+For $r=4$ the six terms with two factors of each kind also survive. Uniformly over every list of addresses the absolute differences are thus at most $2p^2,2p^3,14p^2$, respectively.
+
+\textbf{Matching observations.}
+The following contrasts are zero on $H_0$. On $H_1$ they have the displayed values, writing address lists as words.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Contrast & Value on $H_1$\\
+\midrule
+$T_2(CC)-T_2(CD)$ & $3p^2/4$\\
+$T_3(CCC)-T_3(DCC)$ & $3p^3/8$\\
+$T_4(CCCC)+T_4(DDCC)-2T_4(CDCC)$ & $p^2[3(1-p)^2/4+15p^2/16]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Indeed $g(0,l)-g(1,l)$ takes values $3/2,-3/2,0$ in order. Multiplying by $g(0,l)$ or its square and averaging gives $3/4$ or $3/8$. For four draws square the difference first. Its mean square is $3/2$ and the mean of its square times $g(0,l)^2$ is $15/16$. Also $\E_A F_{CA}=0$ and $\E_A F_{CA}^2=1/2$ since $a_1$ agrees with all the $a_j$ and differs from every $b_j,c_j$.
+
+\newpage
+\section{Adaptive sampling costs}\label{sampling}
+To prove a lower bound from a small change in probabilities we also control how small those probabilities can be. A rare answer that occurs on just one input could otherwise be much easier to detect.
+
+\begin{lemma}\label{floor}
+On either graph every fixed block transcript has probability at least $3^{-r}/6$ for each of the three protocols, conditional on a deterministic strategy and its past.
+\end{lemma}
+\begin{proof}
+For either graph every coloring has equal color class sizes. Thus $Z=G_{iA}$ for uniform $A$ has mean zero and lies in $[-1/2,1]$. Convexity, by the chord between the endpoints, gives
+\[
+       \E |Z|^2\le 1/2,\qquad \E |Z|^3\le 5/12 .
+\]
+For two draws $T_2\le1/2$ by Cauchy--Schwarz. Also $T_2\ge-1/4$ by expanding $\E[(G_{iA}+1/2)(G_{jA}+1/2)]\ge0$. For three or four draws, H\"older's inequality and $|Z|\le1$ give $|T_r|\le 5/12$. The two possible multipliers in Lemma~\ref{output} are $1+2T_r$ and $1-T_r$. The bounds apply to every address list on every path.
+\end{proof}
+
+\textbf{Proof of the sampling claims of Theorem~\ref{hard}.}
+Put $s=3$ for the three-draw protocol and $s=2$ for the others. Fix the reader's random coins and a past transcript. It suffices to consider strategies using the whole block, since unused answers can be ignored. By Section~\ref{cancel} and Lemma~\ref{output} the probabilities $P(b),Q(b)$ at each of the $3^r$ leaves differ by at most $28\,3^{-r}p^s$. With natural logarithms, $\log x\le x-1$ and Lemma~\ref{floor} give
+\[
+  D_{\rm KL}(P\Vert Q)\le \sum_b\frac{(P(b)-Q(b))^2}{Q(b)}
+                       \le 6\cdot28^2 p^{2s}.
+\]
+Summing the conditional divergences over $B$ blocks by the chain rule gives at most $6\cdot28^2 Bp^{2s}$, including the independent coins. A test with error at most $1/3$ on each input requires total variation distance at least $1/3$. Pinsker's inequality gives $B=\Omega(p^{-2s})$.
+
+For the converse estimate the two or three expectations in the corresponding contrast on page~\pageref{cancel}. Since $p\le1/2$, the nonzero contrast is at least $3p^s/16$ in each case. Independent averages accurate to $p^s/64$ per entry suffice. The bounded observations give error at most $1/3$ with $O(p^{-2s})$ blocks.\hfill\qedsymbol
+
+\newpage
+\section{What must the reset keep?}\label{other}
+The same pairwise independence can accompany quite different three-read laws. With fully independent redraws $T_3$ is replaced by zero. With the anchor fixed at $C$, query $C,C,D$. The answer sum is exactly $X^3_D-X^3_C$ because $X^1_C+X^2_C+X^3_C=0$. Thus the chance of a nonzero sum is $p_{CD}$. This gives a one-sided test using $O(1/\eta)$ blocks under the promise on page~\pageref{even}.
+
+\subsection{A rule using only coincidences of entire rows}
+Suppose instead that the device has $M\ge3$ colorings listed as rows of equal weight. Choose three indices $I,J,K$ independently of the entries. Require the joint law to be invariant under all simultaneous permutations of row labels and every pair of indices to be independent uniform. Put $u=\Pr[I=J=K]$. For any three functions $a,b,c$ of a row with uniform mean zero, write $m=\E_i a_i b_i c_i$.
+
+\begin{theorem}\label{anonymous}
+For these rules,
+\[
+  \E[a_I b_J c_K]=\lambda m,\qquad
+  \lambda=\frac{M^2 u-1}{(M-1)(M-2)},\qquad
+  |\lambda|\le\frac{1}{M-2}.
+\]
+The bound is attained by choosing one uniform common row with probability $1/M$ and a uniform ordered triple of distinct rows otherwise.
+\end{theorem}
+\begin{proof}
+Conditionally on a particular coincidence pattern the distinct indices are sampled uniformly without replacement, by relabeling invariance. If exactly two slots coincide the conditional mean is $-m/(M-1)$ by summing the remaining function over the other indices. If all three are distinct the mean is $2m/((M-1)(M-2))$ by subtracting the equalities from the unrestricted triple sum, which is zero. The pattern masses are $u$, $3/M-3u$ and $1-3/M+2u$ for all equal, exactly two equal and all distinct. Substitution gives the formula. Since $0\le u\le1/M$ it gives the bound. The proposed mixture assigns probability $1/M^2$ to each ordered pair of indices at any two slots.
+\end{proof}
+For reads $C,C,D$ use the three phase characters. Then $m=\E f_C^2 f_D=G_{CD}$. The scalar is zero under complete independence. The strongest rule in Theorem~\ref{anonymous} has coefficient $1/(M-2)$, whereas the fixed vertex rule has coefficient one. The hidden vertex rule on page 2 uses the structure of the rows and need not be invariant under arbitrary permutations of their indices with the entries held fixed.
+
+\newpage
+\section{Worked example and checks}\label{checks}
+Take four vertices $A,B,C,D$ with every edge except $CD$. Here $A$ names a vertex. The anchor is still chosen uniformly from all four. The six labeled colorings put distinct colors on $A,B$ and the remaining color on both $C,D$. In that order the phase matrix is
+\[
+            G=\tfrac12\begin{pmatrix}
+              2&-1&-1&-1\\-1&2&-1&-1\\-1&-1&2&2\\-1&-1&2&2
+            \end{pmatrix}.
+\]
+This matrix has rank two. Any two complete draws in a three-draw block have exactly the product law on $36$ pairs. A reader who adds all three answers in $\F$ sees the following probabilities.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Addresses & $T_3$ & Sum zero & Sum zero under independent draws\\
+\midrule
+$C,C,C$ & $7/16$ & $5/8$ & $1/3$\\
+$D,C,C$ & $7/16$ & $5/8$ & $1/3$\\
+$A,C,C$ & $-7/32$ & $3/16$ & $1/3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For example, the first value averages two copies of $1$ and two of $(-1/2)^3$. Here the full profiles of $C,D$ coincide. For a general graph Theorem~\ref{profile} uses every comparison vertex $k$. For two independent uniform positions, a third independent position gives the same zero profile entry for both.
+
+\subsection{Checks from edge lists}
+The companion script uses integer and rational arithmetic. On the four vertices it filters all independent coloring tuples by the actual equation at each anchor. It checks every deletion of one whole draw and the probability of every answer to every ordered query for $r=2,3,4$.
+
+Among 1,099 simple labeled graphs on one to five vertices, 1,032 are colorable. The script enumerates 36,819 proper colorings, checks 9,984 pairs and compares the flattening rank with $\rk G$. There are 593 singular matrices in the list. The 912 different cubic arrays correspond to 912 different phase matrices. This is a finite check of the identification claim.
+
+For $1\le m\le5$ the script enumerates both graphs of Theorem~\ref{hard} directly, compares with the product description and checks the contrasts. For $r=2,3,4$ it also checks all query multisets through $m=5,3,2$ respectively. See \texttt{expected.txt} for exact values. These calculations test the examples and selected consequences. The minimum-trace and adaptive lower bounds rely on the proofs.
+
+\newpage
+\section{Relation to earlier work and limits}
+\textbf{Implicit identities.}
+Mart\'in~\cite{martin} studies relations forced by all compatible colorings. The earlier Kernel R notes~\cite{pair,counts} ask how much can be inferred from tables of observations within single colorings. Here each read uses a separate draw and a specified coupling between draws carries the information. We assume a genuine law from the start. Appendix~\ref{extension} studies a separate question raised by the second note. Can integer tables on up to four positions certify that there is a population to sample?
+
+\textbf{Higher moments.}
+Conditioning independent uniform symbols on one linear equation is a standard way to obtain independence on all proper subsets. Third-order arrays occur in latent variable learning~\cite{tensor} and in reconstruction from invariants~\cite{orbit}. The tensor in~\eqref{tensor} is a sum of symmetric powers with constrained factors. Related work on constrained decompositions includes Oeding, Robeva and Sturmfels~\cite{frames}. Our minimum-trace argument exploits the same positive semidefinite matrix acting in all three indices and the ternary identity $f_a^2=\overline{f_a}$. The range and trace steps accommodate dependencies among its columns.
+
+\textbf{Scope of the experiment.}
+The reset rule preserves a ternary sum at a common vertex. It requires a device that can access that vertex and sample colorings. Full independence would erase the signal in this observation model. The two graphs in Theorem~\ref{hard} differ in their labeled edge lists, so giving the reader the actual graph defeats that testing lower bound. No claim concerns the difficulty of inspecting those lists. The results describe information available under specified observations. In particular, the device must enforce the shared constraint.
+
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{martin} J. A. Mart\'in H. \href{https://arxiv.org/abs/1104.0510}{Minimal non-extensible precolorings and implicit-relations}. arXiv:1104.0510 (2011).
+\bibitem{greenwell} D. Greenwell and L. Lov\'asz. \href{https://doi.org/10.1007/BF01886093}{Applications of product colouring}. Acta Mathematica Academiae Scientiarum Hungaricae 25 (1974), 335--340.
+\bibitem{tensor} A. Anandkumar, R. Ge, D. Hsu, S. M. Kakade and M. Telgarsky. \href{https://jmlr.org/papers/v15/anandkumar14b.html}{Tensor decompositions for learning latent variable models}. JMLR 15 (2014), 2773--2832.
+\bibitem{frames} L. Oeding, E. Robeva and B. Sturmfels. \href{https://arxiv.org/abs/1504.08049}{Decomposing tensors into frames}. arXiv:1504.08049 (2015).
+\bibitem{orbit} A. S. Bandeira et al. \href{https://arxiv.org/abs/1712.10163}{Estimation under group actions: recovering orbits from invariants}. arXiv:1712.10163.
+\bibitem{pair} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c948549e2680be083b1ab8313d51fb3aa03485c/papers/one-missing-pair/pair.pdf}{One missing pair in a 3-coloring}. Research preprint, commit \texttt{6c94854}.
+\bibitem{counts} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.pdf}{When local counts determine a population}. Research preprint, commit \texttt{243a32e}.
+\end{thebibliography}}
+{\footnotesize\color{graytext}Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proofs, checker and manuscript from the proposed question. Independent review is pending. P versus NP remains open.}
+
+\newpage
+\appendix
+\section{Before sampling, is there a population?}\label{extension}
+The reset experiment starts from an actual law. Suppose we have only local counts intended to describe the population from which a device could sample. Theorem 1 of~\cite{counts} gives existence through total seven for observations on up to four positions. We extend the existence and uniqueness conclusions to nine. The rank conclusion already changes at eight.
+
+Take finitely many positions over a finite alphabet. A pin $A$ assigns letters to a subset of positions. For each pin on at most four positions let $n(A)$ be an integer. Assume the tables agree when summing out a position and $n(\varnothing)=M$. Give conflicting unions count zero. Write $K$ for the matrix
+\[
+           K[A,B]=n(A\cup B),\qquad |A|,|B|\le2 .
+\]
+\begin{theorem}\label{nine}
+If $1\le M\le9$ and $K\succeq0$, there is a unique multiset of $M$ full words with these counts. It is also unique among nonnegative measures of mass $M$.
+\end{theorem}
+We allow signed integer entries in the hypothesis. For the eight distinct binary words of length three the matrix has rank seven. Indeed its functions span the constant, three single signs and three pair products, all mutually orthogonal. Thus the rank can fall below the number of distinct words.
+
+\subsection{A positivity calculation for four positions}
+Write $L$ for integration against a local table, extended by linearity to sums of pin indicators on at most four positions per term. The condition $K\succeq0$ says $L(g^2)\ge0$ for any linear combination $g$ of indicators of pins of size at most two. Let $h$ count the failed requirements of one pin $A$ of size at most four. Then $f=h^2-5h+5$ has values $5,1,-1,-1,1$ at $h=0,1,2,3,4$. Hence
+\[
+                  0\le L(f^2)=M+24n(A).
+\]
+Integrality forces nonnegative entries whenever $M<24$. We will reuse this fact after subtracting rows.
+
+This positivity threshold alone is sharp. On four bits put weight $-1$ on $0000$ and respective weights $3,1,1,3$ on each word of weights $1,2,3,4$. The total is 24. With $h$ the Hamming weight, direct summation gives $L(fg)=0$ for $g=1,x_1,x_1x_2$ and hence for all polynomials of degree at most two by symmetry. Thus $L(g^2)=L((g-g(0)f/5)^2)\ge0$ since the latter square vanishes at the only negative atom. This threshold concerns individual entries. We make no claim of sharpness for Theorem~\ref{nine}.
+
+\newpage
+\section{Removing rows and reducing the columns}\label{removal}
+Represent each indicator of a letter by a binary coordinate. The induced tables on up to four bits are obtained by summing the original tables, including when several bits refer to one position. The new moment matrix is positive semidefinite by linear substitution. In any realization exactly one letter per position holds almost surely, since $L((\sum_a x_{ia}-1)^2)=0$ for the letter indicators $x_{ia}$ of each position $i$. Conversely products of the chosen indicators recover the original pins. It suffices to treat binary columns.
+
+\subsection{Removing an identified row}
+Use Gram vectors $[A]$ for the pin indicators. If a positive pin $A$ on at most two bits has count one, it fixes the value of every other bit by integrality. More generally, suppose $A$ has mass $c>0$ and fixes every bit, giving a word $w$. For every pin $B$ of size at most two, the table on $A\cup B$ gives
+\[
+        \langle[A],[B]\rangle=c\,\mathbf1\{w\text{ satisfies }B\}.
+\]
+Projecting all vectors off $[A]$ subtracts the moments of $c$ copies of $w$ and leaves a positive semidefinite matrix. Every entry through order four is covered by splitting its pin in two. Consistency and integrality persist, so the calculation in Appendix~\ref{extension} gives nonnegative tables again. A zero total finishes the construction.
+
+Repeat when a pin on at most two bits has count one. In their absence any single-bit value of positive count at most three fixes the whole word. A split into two positive counts would create a count of one. Remove these rows too, restarting the tests each time. This terminates since the total falls. If all columns are constant the population is immediate.
+
+\subsection{The remaining counts}
+Every nonconstant column now has at least four copies of each bit. The remaining mass $m$ is eight or nine. Orient each nonconstant column as a sign with exactly four minus signs. Discard constant columns, duplicates and, at mass eight, opposite copies. The identities hold throughout every table containing the columns by nonnegativity. They also permit substitution in four-column tables even when a replacement would use a fifth column. Indeed if $Y=Z$ almost surely, then $[YX]=[ZX]$ for any sign $X$ since their squared distance is zero by the table on at most three columns. Here brackets extend by linearity to sign products. Pairing these vectors with every product of two signs proves substitution. Constants and opposite copies work the same way.
+
+For two surviving columns let $k$ count joint minus signs. Their four cell counts are
+\[
+                          k,\quad 4-k,\quad 4-k,\quad m-8+k .
+\]
+A count of one is excluded. The cases $k=4$ and $k=0$ give a duplicate, an opposite pair or a count of one. Thus $k=2$. With at most two columns left one table already suffices. Assume at least three remain.
+
+\newpage
+\section{Reducing nine rows to eight}\label{reduce}
+For each triple let $t$ count three minus signs. It lies in $\{0,1,2\}$. The all-plus count is $m-6-t$, by inclusion-exclusion. At mass nine it is at least one.
+
+On four columns let $t_i$ be the triple count omitting column $i$, and $w$ the count of four minus signs. The exact cells have the following counts.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Set of minus signs & Count\\
+\midrule
+All four & $w$\\
+All except $i$ & $t_i-w$\\
+All except $i,j$ & $2-t_i-t_j+w$\\
+Only $i$ & $\sum_{j\ne i}t_j-2-w$\\
+None & $m-4-\sum_jt_j+w$\\
+\bottomrule
+\end{tabular}
+\end{center}
+If $w=0$, all pair sums are at most two and all triple sums are at least two. So all $t_i$ are one with at most one replaced by zero. If $w=1$, all $t_i$ are at least one and all pair sums at most three. So all are one with at most one replaced by two. With $w=2$ all $t_i=2$, giving a negative last cell. There are ten possibilities, the same at masses eight and nine. At nine the all-plus count is always positive.
+
+At mass nine subtract one all-plus word from every table. The new tables are nonnegative, consistent and have mass eight. Use the same tables unchanged if $m=8$. In these tables all singles and pairs are uniform. The mean sign product on a triple is $1-t$. On a quadruple it is $3-\sum_i t_i+2w$ by expansion. Hence every sign product of degree at most four has mean $0,1$ or $-1$.
+
+\subsection{Why subtraction preserves positivity here}
+Let $Q$ be the matrix of mean products of sign monomials of degree at most two in the eight-row tables. Its diagonal is one. In the same basis the original unnormalized matrix on the surviving columns is $8Q+(m-8)\mathbf1\mathbf1^\T\succeq0$.
+
+If $Q_{ij}$ and $Q_{jk}$ are nonzero then $Q_{ik}=Q_{ij}Q_{jk}$. Otherwise the three-index submatrix, after sign changes, has two off-diagonal edges $+1$ and the third zero or $-1$. Its smallest eigenvalue is $1-\sqrt2$ or $-1$. Even $8(1-\sqrt2)+3<0$, and the added matrix on three indices has norm at most three. This contradicts positivity. Thus nonzero entries partition the indices into classes, each a signed rank-one block. In particular $Q\succeq0$.
+
+\newpage
+\section{Realizing the eight-row tables}\label{realize}
+If no triple is uniform, every triple has product fixed at $+1$ or $-1$. Indeed the uniform single and pair marginals leave only the triple product mean free. Fix two columns. Every other column must be their product up to sign. Pair uniformity excludes more than one such additional column, so the triple table supplies the rows.
+
+Otherwise choose columns $A,B,C$ jointly uniform on the sign cube. Each additional column $Y$ is a function on that cube since the triple has one copy of each pattern and the four-position table is integral. On every face obtained by fixing one base sign, $Y$ takes each value twice by pair uniformity. In bit notation its sum on each face is zero modulo two. In the multilinear polynomial over $\mathbb F_2$ for the bit function, the three faces that fix one bit to zero eliminate all quadratic coefficients. A face fixing one bit to one then eliminates the cubic coefficient. Thus $Y$ is affine in bits. Up to sign it is a product of two or three base signs as constants and copies are excluded.
+
+\subsection{Why tables outside the chosen cube agree}
+Orient these additional signs to have positive product formulas. Represent the normalized matrix $Q$ of Appendix~\ref{reduce} by unit vectors $[u]$ of sign monomials. Within the cube and any one further column all inner products are known from a single table. Equal functions there have identical vectors since their inner product is one.
+
+The seven labels $1,A,B,C,AB,AC,BC$ already give orthonormal vectors. Any additional single sign or product with a base sign agrees with its cube label when that label is among the seven. A vector labeled $ABC$ is orthogonal to the seven. All ways to obtain this eighth label agree. A single column $ABC$ agrees with a two-factor representation by the inner product with that representation, grouping the base sign with $ABC$. For example, if $Y=AB$ and $Z=ABC$, then $\langle[YC],[Z]\rangle=\langle[Y],[ZC]\rangle=1$. If $Y=AB$ and $W=BC$, then $\langle[YC],[WA]\rangle=\langle[YA],[WC]\rangle=1$.
+
+It remains to multiply two additional signs. In the same notation $[YZ]=[C]$ by pairing $[Y]$ with $[ZC]$, and $[YW]=[AC]$ by pairing $[YA]$ with $[WC]$. Permutations cover every case. The whole Gram matrix therefore agrees with the cube. Splitting any pin into two and expanding in signs recovers every table. Restore the removed columns and rows.
+
+\textbf{Uniqueness.} Any four binary columns have a missing cell since $M<16$. Its indicator vanishes on every realizing support. Expanding it expresses the product of those four bits by lower-degree terms. Repeating inside longer products determines all moments and hence all word masses, even for real nonnegative extensions. With fewer than four bits the full table is given. This completes Theorem~\ref{nine}.\hfill\qedsymbol
+
+\textbf{Finite checks.} The script enumerates all ten possibilities on four reduced columns at each mass. On five such columns it finds 312 consistent families at each mass. The 60 passing positivity agree exactly with those obtained independently from five distinct nonconstant cube characters with arbitrary signs, adding the all-plus row at nine. It also checks the signed example of mass 24.
+\newpage
+\section{What a single anchor cannot recover}\label{cap}
+Theorem~\ref{trace} identifies the complete two-position law. Can more draws disclose a linear relation involving many positions? With one common anchor, \emph{no block length} can distinguish two populations with identical pair tables. The relevant resource is how much of any one draw enters the experiment.
+
+\subsection{Counting the hidden positions}
+Start with independent words from a law $\mu$ on $\F^n$. A device makes at most $h$ hidden coordinate reads in each word. It may keep the answers, choose later addresses adaptively, and condition the experiment on an event of positive probability computed from its observations and independent coins. The reader can see one coordinate of each word. We count the hidden positions used by the conditioning rule, including those in the last word. No other access to the words is allowed.
+
+\begin{lemma}\label{upper}
+Equal marginal tables on sets of at most $h+1$ positions imply equal transcript laws for all such experiments, including any finite adaptive sequence of fresh blocks.
+\end{lemma}
+\begin{proof}
+Fix the coins and a complete path of the device and reader before conditioning. On this path the addresses are fixed. The event is a prescription on at most $h+1$ positions per word. Its probability is a product of the corresponding marginal entries. Sum over hidden paths and average over the coins. Both the joint probability with acceptance and the acceptance probability agree. Divide and iterate over histories of earlier blocks.
+\end{proof}
+
+The experiments on page 1 have $h=1$. The argument uses the same fixed-path observation as \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf#page=2}{Uniform marginals of proper 3-colorings, p. 2}. In particular the table and its closure in \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf#page=1}{The rank of the pairwise closure, Theorem 1} have equal pair tables. Even when their ranks differ by a linear amount, every common-anchor transcript has the same law under uniform sampling from either population.
+
+\textbf{Three positions.} Compare all 27 ternary words with the nine satisfying $x_1+x_2+x_3=0$, uniformly in both cases. Every pair is uniform. Their spans have dimensions three and two. The common-anchor experiment cannot tell which population was sampled. Both laws are invariant under global color permutations. Only the first is uniform on all proper colorings of the empty graph.
+
+\textbf{Scope.} We are comparing sampling laws. If each law is promised uniform on \emph{all} proper colorings of some graph on the same labels, the pair supports already determine the set of words. Every original edge forbids equal colors, and every actual word passes all the pair tests. Enumerating this set may be expensive.
+
+\newpage
+\section{Recovering higher marginals with hidden addresses}\label{linked}
+Assume again invariance under all global color permutations. Fix $r\ge2$ and signs $b_1,\ldots,b_r$ with $\sum_j b_j=0$ in $\F$. Sample $r-1$ independent uniform addresses $A_j$ with replacement, hidden from the reader. Instead of one common vertex, link each earlier draw to the last draw at its own address. Condition on
+\begin{equation}\label{star}
+            \sum_{j<r} b_j(X^j_{A_j}-X^r_{A_j})=0 .
+\end{equation}
+The device consults one hidden position per earlier word and at most $r-1$ in the last word. It keeps the address list and a ternary sum. Every $r-1$ complete draws are still independent, even given the list. Indeed translating the omitted word by one changes the left side by its nonzero sign, also for the last word since $-\sum_{j<r} b_j=b_r$. Acceptance has probability $1/3$ given the list and any $r-1$ words. A common translation of the last word can again enforce the condition.
+
+\begin{theorem}\label{hierarchy}
+For $2\le k\le n$, all exact readout laws in~\eqref{star} through length $k$, allowing every such sign list, determine precisely the marginals through order $k$. The hidden budget $k-1$ is optimal even among the more general devices of Lemma~\ref{upper}.
+\end{theorem}
+
+\begin{proof}
+Write $Y_j=X^j_{i_j}$ for the readout at fixed addresses $i=(i_1,\ldots,i_r)$. Put
+\[
+  S_b(i)=\E_{\rm conditioned}\om^{\sum b_jY_j},\qquad
+  M_b(i)=\E_{X\sim\mu}\om^{\sum b_j X_{i_j}} .
+\]
+Reflection makes these means real. With $G$ from~\eqref{gram}, we claim
+\begin{equation}\label{filter}
+        S_b=[(G/n)^{\otimes(r-1)}\otimes I]M_b .
+\end{equation}
+For $Q$ the left side of~\eqref{star}, multiply the unconditioned character by $1+\om^Q+\om^{-Q}$. Translation of the first word kills the first two terms. Each earlier word in the last term gives $G_{i_j A_j}$ and the last word gives $M_b(A_1,\ldots,A_{r-1},i_r)$. Averaging proves~\eqref{filter}.
+
+At $r=2$, $S_b=G^2/n$, giving $G$ by the positive square root. In each index a fiber of $M_b$ is a linear combination of possible phase vectors $f$ or their conjugates. All belong to the complexified range of the real $G$ by Section~\ref{three}. Let $G^+$ invert $G$ on its range and vanish on the kernel. Applying $nG^+$ in each of the first $r-1$ indices of~\eqref{filter} acts on $M_b$ by orthogonal projections that fix every fiber. This recovers $M_b$ even for singular $G$.
+
+For example, at $r=3$ each slice with last index $i$ fixed is an ordinary matrix. For all plus signs, writing $S_i$ and $M_i$ for these slices, the two steps are
+\[
+              S_i=G M_i G/n^2,\qquad M_i=n^2G^+ S_i G^+ .
+\]
+The protocol retains two addresses for this calculation. A single common address gives the different array in~\eqref{tensor}.
+
+\newpage
+\section{The sharp budget and the cost of seeing it}\label{sharp}
+On any set of at most $k$ positions, drop zero coefficients of a Fourier character. If the remaining coefficients do not sum to zero, translation gives expectation zero. Otherwise the character is constant or has just been recovered. Fourier inversion gives each requested probability. Conversely Lemma~\ref{upper} gives all the readout laws from these marginals.
+
+For necessity take $k$ nonzero signs summing to zero, using opposite pairs and a triple of plus signs for odd $k$. Compare uniform words in $\F^n$ with uniform words satisfying this one equation on the first $k$ positions. Both laws have the required symmetry. Every $k-1$ positions have the same law, since one unobserved variable can solve the equation. Lemma~\ref{upper} rules out $h\le k-2$ even with arbitrarily many draws. Their order-$k$ marginals differ.
+\end{proof}
+
+\textbf{A graph instance.} In \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf#page=1}{Uniform marginals of proper 3-colorings, Theorem 1}, take $2d$ terminals with $d\ge2$, observation order $2d-1$ and a colorable source. The full law and its zero-sum section agree through order $2d-1$ and differ on those terminals. The section is invariant since the defining coefficients sum to zero. Thus $2d-1$ hidden positions are necessary and sufficient in the present model. The section is a restriction of the law on the same graph.
+
+\begin{corollary}\label{costlinked}
+For the two word populations in the necessity proof, $3\le k\le n$, the optimal block count for error at most $1/3$ under each law using~\eqref{star} through length $k$ is $\Theta(n^{2(k-1)})$.
+\end{corollary}
+\begin{proof}
+Both have $G=I$. Shorter blocks agree. For $r=k$, $S_b=n^{1-k}M_b$ and $M_b$ is zero or one by character orthogonality on subspaces. Reading the defining positions with their coefficients gives zero versus $n^{1-k}$, so averaging the real character suffices.
+
+At any adaptive leaf $y$ the probability is $3^{-k}(1+2S_b(i)\operatorname{Re}\om^{\sum b_j y_j})$. Indeed the answer law is invariant under translations by vectors orthogonal to $b$, and reflection exchanges the two nonzero sums. Apply this fixed-list formula along the leaf as in Lemma~\ref{output}. Every probability is at least $3^{-k}/2$ and changes by at most $2\cdot3^{-k}n^{1-k}$. Thus the divergence per block is at most $8n^{2-2k}$. Section~\ref{sampling} gives the matching lower bound.
+\end{proof}
+For the 27 and nine words on page~\pageref{cap}, reading $1,2,3$ with all plus signs yields zero sums with probabilities $1/3$ and $11/27$. The checker counts the conditional answers directly and recovers 570 character means across these two populations and the four-vertex example. The bound is specific to~\eqref{star}. Exact inversion gives no general efficiency guarantee for sampling or deciding full rank from a graph.
+\end{document}
