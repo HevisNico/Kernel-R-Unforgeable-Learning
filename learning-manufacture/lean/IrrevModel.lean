@@ -27,7 +27,8 @@ Every other part of the formalization uses these definitions.
   multiplicatively: `η (P(y|x) + P(y^v|x)) ≤ P(y|x)` where `y^v` flips site `v`; for a positive
   kernel this is exactly `Pr[Y_v = y_v | X = x, Y_{V∖v} = y_{V∖v}] ≥ η` (`noiseBound_iff`).
 * `IsStationary P π`, `jointLaw P π = J`, `entropyRate P π = h = H(Y|X)/n` and
-  `timeAsymmetry P π = σ = D(J ‖ J^rev)/n`, eq. (3).
+  `timeAsymmetry P π = σ = D(J ‖ J^rev)/n`, eq. (3). A positive kernel has at most one
+  stationary law (`IsStationary.eq_of_pos`).
 * `Admissible G R η P π`: the class "(1)–(2) with a stationary law" of Theorem 1;
   `AdmissibleUniform` adds `π` uniform.
 
@@ -54,7 +55,9 @@ Every other part of the formalization uses these definitions.
 * `minCrossing G k` is the minimum number of crossing edges over such partitions and
   `aK G k = minCrossing G k / n` is the paper's `a_k(G)`. A partition of a nonempty `V` into
   sets of size at most `0` does not exist; we read `k = 0` as `k = 1`, which keeps `a_k`
-  antitone and never makes `a_0` artificially small.
+  antitone and never makes `a_0` artificially small. `minCrossing_le_of_labeling` and
+  `mul_card_le_cutEdges` give the converse use: `a_k(G) ≥ a` forces `a n` crossing edges in every
+  partition into sets of at most `k` sites, with labels of any type.
 * `FinGraph` bundles a finite graph; `Hyperfinite 𝒢` is `lim_k sup_{G ∈ 𝒢} a_k(G) = 0`, stated
   as `∀ ε > 0, ∃ k, ∀ G ∈ 𝒢, a_k(G) ≤ ε`.
 -/
