@@ -110,6 +110,28 @@ theorem ExpandsInside.exists_packing {S : Finset V} {a : ℝ} {K : ℕ} (ha : 0 
       (K + 1) * #(S \ Pack.cover P) ≤ 2 * #S :=
   Pack.exists_packing (fun x hx => by rw [comp_restrict_eq hx]; exact h.lt_card_component ha hx)
 
+/-- The boundary count of (4) is the number of edges of `G` (as unordered pairs) with one end in
+`F` and the other in `S \ F`. -/
+theorem edgesBetween_sdiff_eq_card_edges (S F : Finset V) :
+    edgesBetween G F (S \ F) =
+      #(G.edgeFinset.filter (fun e => ∃ x ∈ F, ∃ y ∈ S \ F, e = s(x, y))) := by
+  unfold edgesBetween
+  refine card_bij (fun p _ => s(p.1, p.2)) ?_ ?_ ?_
+  · rintro ⟨x, y⟩ hp
+    rw [mem_filter, mem_product] at hp
+    rw [mem_filter, SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+    exact ⟨hp.2, x, hp.1.1, y, hp.1.2, rfl⟩
+  · rintro ⟨x, y⟩ hp ⟨x', y'⟩ hp' h
+    rw [mem_filter, mem_product] at hp hp'
+    rcases Sym2.eq_iff.1 h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rfl
+    · exact absurd hp.1.1 (mem_sdiff.1 hp'.1.2).2
+  · intro e he
+    rw [mem_filter] at he
+    obtain ⟨he, x, hx, y, hy, rfl⟩ := he
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet] at he
+    exact ⟨(x, y), mem_filter.2 ⟨mem_product.2 ⟨hx, hy⟩, he⟩, rfl⟩
+
 /-- In the complete graph every `F` has `|F|(n - |F|)` edges to its complement. -/
 theorem edgesBetween_top_compl (F : Finset V) :
     edgesBetween (⊤ : SimpleGraph V) F (univ \ F) = #F * (Fintype.card V - #F) := by
@@ -167,6 +189,20 @@ theorem exists_constants {D : ℕ} (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0
   exact hj
 
 end Constants
+
+section Range
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+
+/-- Distances in `G[S]` dominate distances in `G`: a ball of `G[S]` lies in the ball of `G` of the
+same radius (so ranges measured in `G[S]` bound ranges in `G`). -/
+theorem ball_restrict_subset_ball (S : Finset V) (j : ℕ) (T : Finset V) :
+    ball (restrict G S) j T ⊆ ball G j T := by
+  intro v hv
+  obtain ⟨x, hx, p, hp⟩ := mem_ball_iff.1 hv
+  exact mem_ball_iff.2 ⟨x, hx, p.mapLe restrict_le, by rwa [SimpleGraph.Walk.length_mapLe]⟩
+
+end Range
 
 section Core
 
@@ -437,6 +473,33 @@ theorem lemma4 (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0 : 0 < η)
     exact this.trans hBη
 
 end Main
+
+section Examples
+
+/-- Non-vacuity of the packing: the cycle on seven vertices (connected, so its only component
+has more than `K = 6` sites) has a packing by at least two triples of diameter at most four. -/
+example : ∃ P : Finset (Finset (Fin 7)), Pack.IsPacking (SimpleGraph.cycleGraph 7) univ P ∧
+    2 ≤ #P := by
+  have hconn : (SimpleGraph.cycleGraph 7).Connected :=
+    SimpleGraph.connected_cycleGraph_add_one (n := 6)
+  have hres : restrict (SimpleGraph.cycleGraph 7) univ = SimpleGraph.cycleGraph 7 := by
+    ext u w
+    simp [restrict_adj]
+  have hcomp : ∀ x ∈ (univ : Finset (Fin 7)), 6 < #(Pack.comp (SimpleGraph.cycleGraph 7) univ x) := by
+    intro x _
+    have : Pack.comp (SimpleGraph.cycleGraph 7) univ x = univ := by
+      ext y
+      rw [Pack.mem_comp, hres]
+      exact ⟨fun _ => mem_univ y, fun _ => ⟨mem_univ y, hconn.preconnected x y⟩⟩
+    rw [this, card_univ, Fintype.card_fin]
+    norm_num
+  obtain ⟨P, hP, h⟩ := Pack.exists_packing hcomp
+  refine ⟨P, hP, ?_⟩
+  have hsum := hP.card_sdiff_add
+  rw [card_univ, Fintype.card_fin] at hsum h
+  omega
+
+end Examples
 
 end Cap
 end Irrev

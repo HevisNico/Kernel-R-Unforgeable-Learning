@@ -167,6 +167,21 @@ theorem exists_rows_independent_eta [DecidableRel G.Adj] {Δ k : ℕ} {u η : �
 
 end Abstract
 
+/-- Non-vacuity of `exists_rows_independent_eta`: on the block pattern of `IrrevMatrix` (row `i`
+owns five columns, empty auxiliary graph, `Δ = 1`, `u = 5 = log₂ (4/η)` for `η = 1/8`), every
+`k` gives a matrix keeping at least `7/8` of the rows with every `k` of them independent. -/
+example (n k : ℕ) : ∃ A : Fin n → Fin n × Fin 5 → ZMod 2, Supported (blockAllowed n) A ∧
+    ∃ T : Finset (Fin n), (1 - 1 / 8 : ℝ) * n ≤ #T ∧
+      ∀ S ⊆ T, #S ≤ k → LinearIndependent (ZMod 2) (fun i : S => A i) := by
+  obtain ⟨h1, h2, -, h4⟩ := blockAllowed_hypotheses n k
+  have hu : 2 * Real.logb 2 ((1 : ℕ) : ℝ) + Real.logb 2 (4 / (1 / 8)) ≤ (5 : ℝ) := by
+    have h32 : (4 : ℝ) / (1 / 8) = 2 ^ (5 : ℕ) := by norm_num
+    rw [h32, Real.logb_pow, Real.logb_self_eq_one (by norm_num)]
+    norm_num
+  obtain ⟨A, hA, T, hT, -, hli⟩ :=
+    exists_rows_independent_eta (blockAllowed n) ⊥ h1 h2 le_rfl (by norm_num) (by norm_num) hu h4
+  exact ⟨A, hA, T, by simpa using hT, hli⟩
+
 end Pack
 end Cap
 end Irrev
