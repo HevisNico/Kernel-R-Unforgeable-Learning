@@ -1,11 +1,13 @@
 import IrrevCapZero
 import Mathlib.Combinatorics.SimpleGraph.Hasse
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Order.Interval.Finset.Fin
 import Mathlib.Order.Interval.Finset.Nat
 import Mathlib.Topology.Algebra.Order.Field
 import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 /-!
-# Examples: expanders, the tunable expander-plus-path family, paths
+# Examples: expanders, the tunable expander-plus-path family, paths and cycles
 
 Section "Examples and the role of uniformity" of `capacity.tex` (PR 126), subsection
 "A tunable example", and the endpoints "pure paths and pure expander families".
@@ -22,7 +24,10 @@ Section "Examples and the role of uniformity" of `capacity.tex` (PR 126), subsec
 * `joinPath E e₀ L`: the graph `E` and a path on `L` sites joined by one edge from `e₀` to the
   endpoint `0` of the path. `theta_joinPath`: **the tunable example**, `θ = u` when the `E_j`
   have edge expansion `a₀ > 0` up to `N_j/2`, `N_j → ∞` and `N_j/(N_j + L_j) → u`.
-* `theta_pathGraph`: the family of all paths has `θ = 0`.
+* `theta_pathGraph`, `theta_cycleGraph`: the families of all paths and of all cycles have
+  `θ = 0` (for `aK > 1`, resp. `aK > 2`, the only set satisfying (4) is empty). Cycles are reduced
+  to paths by a rotation (`LocallyExpanding.map`, invariance under graph isomorphisms) and
+  `LocallyExpanding.congr` (only adjacency inside `S` matters).
 * Non-vacuity: complete graphs satisfy the expansion hypothesis (`edgeExpansion_top`), so
   `theta_top = 1` and `theta_joinPath_top = 1/2` instantiate the hypotheses. Complete graphs have
   unbounded degree; bounded-degree expander families (Margulis, Pinsker) are not constructed here,
@@ -529,6 +534,197 @@ theorem theta_pathGraph : theta (fun m : ℕ => SimpleGraph.pathGraph m) = 0 := 
   exact supSAK_le le_rfl fun m => (sAK_pathGraph haK).le
 
 end Paths
+
+section Transport
+
+variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+
+omit [Fintype V] in
+/-- The constraint of (4) only involves adjacency inside `S`. -/
+theorem LocallyExpanding.congr {G' : SimpleGraph V} [DecidableRel G'.Adj] {a : ℝ} {K : ℕ}
+    {S : Finset V} (h : LocallyExpanding G a K S)
+    (hadj : ∀ u ∈ S, ∀ w ∈ S, G.Adj u w ↔ G'.Adj u w) : LocallyExpanding G' a K S := by
+  intro F hF h1 hFK
+  have := h F hF h1 hFK
+  have heq : edgesBetween G F (S \ F) = edgesBetween G' F (S \ F) := by
+    unfold edgesBetween
+    congr 1
+    refine filter_congr fun q hq => ?_
+    rw [mem_product] at hq
+    exact hadj q.1 (hF hq.1) q.2 (mem_sdiff.1 hq.2).1
+  rwa [heq] at this
+
+omit [Fintype V] [DecidableEq V] in
+/-- `edgesBetween` is invariant under graph isomorphisms. -/
+theorem edgesBetween_map {V' : Type*} [DecidableEq V'] {G' : SimpleGraph V'}
+    [DecidableRel G'.Adj] (φ : V ≃ V') (hφ : ∀ u w, G'.Adj (φ u) (φ w) ↔ G.Adj u w)
+    (F T : Finset V) :
+    edgesBetween G' (F.map φ.toEmbedding) (T.map φ.toEmbedding) = edgesBetween G F T := by
+  unfold edgesBetween
+  refine card_nbij' (fun q => (φ.symm q.1, φ.symm q.2)) (fun q => (φ q.1, φ q.2)) ?_ ?_ ?_ ?_
+  · rintro ⟨u, w⟩ hq
+    simp only [mem_coe, mem_filter, mem_product, mem_map_equiv] at hq ⊢
+    refine ⟨hq.1, ?_⟩
+    rw [← hφ, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact hq.2
+  · rintro ⟨u, w⟩ hq
+    simp only [mem_coe, mem_filter, mem_product, mem_map_equiv, Equiv.symm_apply_apply] at hq ⊢
+    exact ⟨hq.1, (hφ u w).2 hq.2⟩
+  · rintro ⟨u, w⟩ _
+    simp
+  · rintro ⟨u, w⟩ _
+    simp
+
+omit [Fintype V] in
+/-- The constraint of (4) is invariant under graph isomorphisms. -/
+theorem LocallyExpanding.map {V' : Type*} [Fintype V'] [DecidableEq V'] {G' : SimpleGraph V'}
+    [DecidableRel G'.Adj] (φ : V ≃ V') (hφ : ∀ u w, G'.Adj (φ u) (φ w) ↔ G.Adj u w) {a : ℝ}
+    {K : ℕ} {S : Finset V} (h : LocallyExpanding G a K S) :
+    LocallyExpanding G' a K (S.map φ.toEmbedding) := by
+  intro F' hF' h1 hFK
+  set F := F'.map φ.symm.toEmbedding with hF
+  have hFF : F.map φ.toEmbedding = F' := by
+    rw [hF, Finset.map_map]
+    convert map_refl (s := F')
+    ext v; simp
+  have hFS : F ⊆ S := by
+    intro v hv
+    have : φ v ∈ S.map φ.toEmbedding := hF' (by rw [← hFF]; exact mem_map_of_mem _ hv)
+    simpa using this
+  have hcard : #F = #F' := by rw [hF, card_map]
+  have := h F hFS (hcard ▸ h1) (hcard ▸ hFK)
+  rw [← hFF, ← map_sdiff, edgesBetween_map φ hφ, card_map]
+  exact this
+
+end Transport
+
+section Cycles
+
+theorem Fin.val_sub_cases {n : ℕ} (a b : Fin n) :
+    ((a - b).val = a.val - b.val ∧ b.val ≤ a.val) ∨
+      ((a - b).val = n + a.val - b.val ∧ a.val < b.val) := by
+  rcases le_or_gt b a with h | h
+  · exact Or.inl ⟨Fin.sub_val_of_le h, h⟩
+  · exact Or.inr ⟨Fin.coe_sub_iff_lt.2 h, h⟩
+
+/-- Adjacency in the cycle `0 – 1 – ⋯ – (m-1) – 0`, in terms of values. -/
+theorem cycleGraph_adj_val {m : ℕ} {u w : Fin m} (h : (SimpleGraph.cycleGraph m).Adj u w) :
+    u.val + 1 = w.val ∨ w.val + 1 = u.val ∨ (u.val = 0 ∧ w.val + 1 = m) ∨
+      (w.val = 0 ∧ u.val + 1 = m) := by
+  rw [SimpleGraph.cycleGraph_adj'] at h
+  have hu := u.isLt
+  have hw := w.isLt
+  rcases Fin.val_sub_cases u w with ⟨h1, h1'⟩ | ⟨h1, h1'⟩ <;>
+    rcases Fin.val_sub_cases w u with ⟨h2, h2'⟩ | ⟨h2, h2'⟩ <;> omega
+
+theorem cycleGraph_adj_of_succ {m : ℕ} {u w : Fin m} (h : u.val + 1 = w.val) :
+    (SimpleGraph.cycleGraph m).Adj u w := by
+  rw [SimpleGraph.cycleGraph_adj']
+  right
+  rw [Fin.sub_val_of_le (Fin.le_def.2 (by omega))]
+  omega
+
+/-- In a cycle, a set satisfying (4) with `aK > 2` is empty. -/
+theorem locallyExpanding_cycleGraph_eq_empty {m K : ℕ} {a : ℝ} (haK : 2 < a * K)
+    {S : Finset (Fin m)} (hS : LocallyExpanding (SimpleGraph.cycleGraph m) a K S) : S = ∅ := by
+  have ha : 0 < a := by
+    by_contra h
+    push Not at h
+    have : a * K ≤ 0 := mul_nonpos_of_nonpos_of_nonneg h (Nat.cast_nonneg _)
+    linarith
+  rcases Nat.eq_zero_or_pos m with hm | hm
+  · subst hm; exact eq_empty_of_isEmpty S
+  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  by_cases hSu : S = univ
+  · -- the whole cycle: an arc of `K` sites has at most two boundary edges
+    by_contra hne
+    have hKm : K < m' + 1 := by
+      have := hS.lt_card ha (nonempty_iff_ne_empty.2 hne)
+      rw [hSu, card_univ, Fintype.card_fin] at this
+      exact this
+    have hK1 : 1 ≤ K := by
+      rcases Nat.eq_zero_or_pos K with h | h
+      · rw [h, Nat.cast_zero, mul_zero] at haK; linarith
+      · exact h
+    set F := Iio (⟨K, hKm⟩ : Fin (m' + 1)) with hF
+    have hcardF : #F = K := by rw [hF, Fin.card_Iio]
+    have hmemF : ∀ v : Fin (m' + 1), v ∈ F ↔ v.val < K := fun v => by
+      rw [hF, mem_Iio, Fin.lt_def]
+    have h := hS F (subset_univ _ |>.trans hSu.ge) (by omega) (by omega)
+    rw [hcardF] at h
+    have hle : edgesBetween (SimpleGraph.cycleGraph (m' + 1)) F (S \ F) ≤ 2 := by
+      unfold edgesBetween
+      refine (card_le_card (t := {((⟨K - 1, by omega⟩ : Fin (m' + 1)), ⟨K, hKm⟩),
+        ((⟨0, by omega⟩ : Fin (m' + 1)), ⟨m', by omega⟩)}) ?_).trans card_le_two
+      rintro ⟨u, w⟩ hq
+      obtain ⟨⟨hu, hw⟩, hadj'⟩ := mem_filter.1 hq |>.imp_left mem_product.1
+      have hu' := (hmemF u).1 hu
+      have hw' : ¬ w.val < K := fun h => (mem_sdiff.1 hw).2 ((hmemF w).2 h)
+      have hwl := w.isLt
+      rw [mem_insert, mem_singleton, Prod.mk.injEq, Prod.mk.injEq, Fin.ext_iff, Fin.ext_iff,
+        Fin.ext_iff, Fin.ext_iff]
+      rcases cycleGraph_adj_val hadj' with h | h | h | h <;> simp only at h ⊢ <;> omega
+    have : a * K ≤ 2 := h.trans (by exact_mod_cast hle)
+    linarith
+  · -- some site `c` is not selected: rotate it to `m'` and compare with the path
+    obtain ⟨c, hc⟩ : ∃ c, c ∉ S := by
+      by_contra h
+      push Not at h
+      exact hSu (eq_univ_of_forall h)
+    set r : Fin (m' + 1) := Fin.last m' - c with hr
+    set φ : Fin (m' + 1) ≃ Fin (m' + 1) := Equiv.addRight r with hφ
+    have hrot : ∀ u w, (SimpleGraph.cycleGraph (m' + 1)).Adj (φ u) (φ w) ↔
+        (SimpleGraph.cycleGraph (m' + 1)).Adj u w := fun u w => by
+      rw [SimpleGraph.cycleGraph_adj', SimpleGraph.cycleGraph_adj']
+      simp only [hφ, Equiv.coe_addRight, add_sub_add_right_eq_sub]
+    have hS' := hS.map φ hrot
+    have hlast : Fin.last m' ∉ S.map φ.toEmbedding := by
+      intro h
+      obtain ⟨v, hv, hveq⟩ := mem_map.1 h
+      have : v = c := by
+        simp only [hφ, Equiv.coe_toEmbedding, Equiv.coe_addRight, hr] at hveq
+        rw [eq_sub_of_add_eq hveq, sub_sub_cancel]
+      exact hc (this ▸ hv)
+    have hpath := hS'.congr (G' := SimpleGraph.pathGraph (m' + 1)) fun u hu w hw => by
+      have hu' : u.val < m' := by
+        have : u ≠ Fin.last m' := fun h => hlast (h ▸ hu)
+        have := Fin.val_lt_last this
+        simpa using this
+      have hw' : w.val < m' := by
+        have : w ≠ Fin.last m' := fun h => hlast (h ▸ hw)
+        have := Fin.val_lt_last this
+        simpa using this
+      rw [SimpleGraph.pathGraph_adj]
+      constructor
+      · intro h
+        rcases cycleGraph_adj_val h with h | h | h | h
+        · exact Or.inl h
+        · exact Or.inr h
+        · omega
+        · omega
+      · rintro (h | h)
+        · exact cycleGraph_adj_of_succ h
+        · exact (cycleGraph_adj_of_succ h).symm
+    have h1 : 1 < a * K := by linarith
+    have := locallyExpanding_pathGraph_eq_empty h1 hpath
+    rwa [map_eq_empty] at this
+
+theorem sAK_cycleGraph {m K : ℕ} {a : ℝ} (haK : 2 < a * K) :
+    sAK (SimpleGraph.cycleGraph m) a K = 0 := by
+  obtain ⟨S, hS, heq⟩ := exists_sAK (G := SimpleGraph.cycleGraph m) a K
+  rw [heq, locallyExpanding_cycleGraph_eq_empty haK hS, card_empty, Nat.cast_zero, zero_div]
+
+/-- **Cycles**: the family of all cycles has `θ = 0`. -/
+theorem theta_cycleGraph : theta (fun m : ℕ => SimpleGraph.cycleGraph m) = 0 := by
+  refine le_antisymm (theta_le_of_forall fun a ha => ⟨⌈2 / a⌉₊ + 1, ?_⟩) theta_nonneg
+  have haK : 2 < a * (⌈2 / a⌉₊ + 1 : ℕ) := by
+    have h1 : 2 / a < (⌈2 / a⌉₊ + 1 : ℕ) := by
+      calc 2 / a ≤ ⌈2 / a⌉₊ := Nat.le_ceil _
+        _ < (⌈2 / a⌉₊ + 1 : ℕ) := by push_cast; linarith
+    rwa [div_lt_iff₀ ha, mul_comm] at h1
+  exact supSAK_le le_rfl fun m => (sAK_cycleGraph haK).le
+
+end Cycles
 
 end Cap
 end Irrev
