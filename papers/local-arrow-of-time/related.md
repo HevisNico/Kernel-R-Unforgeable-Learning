@@ -1,0 +1,45 @@
+# Sources, scope and earlier work
+
+[Paper](arrow.pdf) · [Reading guide](README.md)
+
+## Inferring the time arrow
+
+- [Aguilera, Ito and Kolchinsky, Physical Review Letters 136, 077101 (2026)](https://doi.org/10.1103/xgkj-dxzh). Equations (2) and (3) of the [open manuscript](https://arxiv.org/pdf/2505.10444#page=2) give the constrained KL minimum and its dual. Our equation (7) specializes their minimum to the expectations of all pattern indicators using up to $k$ sites per frame. The proposed Theorem 3 bounds its gap using network cuts. The lower example concerns a specified observation family. It is consistent with the authors' general method.
+- [Lynn, Holmes, Bialek and Schwab, Decomposing the Local Arrow of Time in Interacting Systems](https://arxiv.org/abs/2112.14721) and [Emergence of local irreversibility in complex interacting systems](https://arxiv.org/abs/2203.01916). They analyze interaction orders in the evidence for irreversibility, including multipartite dynamics. Our updates are synchronous and can share local noise. The observation restriction applies separately at every time, including on long trajectories.
+- [Cheng, Bao and Hou, Hierarchical Reconstruction of Time-arrow from Multi-time Correlations](https://arxiv.org/abs/2604.25749) (2026). Their stated convergence result concerns increasing temporal resolution under ideal conditions. We fix a spatial budget and let the number of frames grow. This leaves an obstruction even for systems mixing in a bounded number of steps. Our discrete model makes no continuous-time sampling claim.
+- [Seifert, Universal bounds on entropy production from fluctuating coarse-grained trajectories](https://arxiv.org/abs/2512.07772). A review of bounds using partial trajectories. Statistical time reversal here keeps all variables even and all labels fixed. No local detailed-balance model for the hardware is assumed.
+- [Maes, Redig and Verschuere, From Global to Local Fluctuation Theorems](https://arxiv.org/abs/cond-mat/0106639). Boundary effects are a classical theme in spatially extended systems. Our finite likelihood estimate uses disjoint fresh sources for block interiors and a bound on conditional probabilities.
+
+## Network geometry and local randomness
+
+- [Schramm, Hyperfinite graph limits](https://arxiv.org/abs/0711.3808), for the graph-family condition introduced by Elek. [Newman and Sohler](https://doi.org/10.1137/120890946) study testing properties on hyperfinite graphs. We assume the graph is given and ask about inference of unknown transition laws on it.
+- [Hutchcroft, Rospuskova and Tamuz, Local Coordination and the Geometry of Social Networks](https://www.tamuz.caltech.edu/papers/local_coordination.pdf) and [Peretz and Kraizberg, arXiv 2606.01963](https://arxiv.org/abs/2606.01963) (2026). These works relate graph amenability to coordination from local private randomness. Page 17 recalls the entropy increment and common coupling proof for binary actions, then combines it with our likelihood bound. We normalize disagreements by the number of sites and require no strategic equilibrium.
+- [Gaboriau and Seward](https://arxiv.org/abs/1509.02482) study entropy and algebraic actions including the Ornstein–Weiss example. [Galicza and Pete](https://arxiv.org/abs/2406.09232) study reconstructing global functions from sparse observations. Our construction uses a prescribed finite graph and allows different local rules at different sites. It asks which dynamical quantities are identifiable from small projections.
+- [Hoory, Linial and Wigderson, Construction 8.1 and Theorem 8.2](https://www.ias.edu/sites/default/files/math/csdm/05-06/shoory_expander_graphs_and_their_applications.pdf#page=69), for the Margulis graph and Gabber–Galil bound. [Sipser and Spielman, Expander Codes](https://www.cs.yale.edu/homes/spielman/PAPERS/expandersIT.pdf) supply the edge-code method. These enter the optional explicit family on pages 26–27. Lemma 5 for arbitrary prescribed networks uses a direct random matrix argument.
+
+## One batch observed through many tables
+
+The span argument on page 24 is a basic version of a classical random sign matrix result. See [Odlyzko, On subspaces spanned by random selections of ±1 vectors](https://www-users.cse.umn.edu/~odlyzko/doc/arch/random.vectors.pdf) for much stronger ranges. [Kueng and Tropp, Binary component decomposition, Part II](https://arxiv.org/abs/1907.13602) discuss asymmetric factorizations with binary factors. [Leurgans, Ross and Abel, A Decomposition for Three-Way Arrays](https://doi.org/10.1137/0614071) give the classical simultaneous diagonalization approach.
+
+The application here starts with cross-time counts on a common batch of movies with uniform individual frames. Independence of different frames within a movie is unnecessary. Theorem 11 gives uniqueness in a simple range and Proposition 12 gives efficient recovery with an additional frame. These results explain how the joint distribution of empirical fluctuations can reveal the arrow when every corresponding population probability agrees. The sampling designs have different information.
+
+## Kernel R connections
+
+The following sources motivated specific choices. No result from another open pull request is assumed as a theorem.
+
+| Source | Relation |
+| --- | --- |
+| [#100](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/100) and [#102, parity trees](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.tex) | Adaptive exposure and affine leaves motivated pages 19–20. We use a conditional Fourier calculation specific to noisy linear images. |
+| [#109](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/109) and [#113](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/113) | Local agreement can coexist with a global algebraic constraint. Our observation window may vary through time. |
+| [#115, pairwise closure](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.tex) | Pages 26–27 adapt the expander construction to binary checks. Omitting its additional global check is essential for the local implementation. |
+| [#117, training orders](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.tex) | In that family local records can miss slow mixing. Here the two main systems can have exactly matching mixing profiles and mix rapidly. |
+| [#119](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/119) and [#120, local counts](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.tex) | Motivate asking which tables come from the same population. Pages 23–25 use random uniform frames and tables across different times. |
+| [#121, hidden anchor](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4d34a13bc6a59d38702954dc7ee37cd4060771e6/papers/hidden-anchor/reset.tex) | Links between draws can preserve every proper subcollection. Pages 21–22 give a stationary process with overlapping windows, an exact divergence formula and a test for direction. |
+| [#123, adaptive cuts](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fe0e47eda8c0171436ec2035719159edd4461089/papers/middle-bit-fbdd/main.tex) | Its adaptive schedules concern computing a function of one input. Our tree argument works directly on transcript events. No multiplication lower bound is invoked. |
+| [#124](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/124) and [#125, memory and local sampling](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d12006168a655844fce0fcf1f5c3b79e52b51c82/papers/memory-and-sampling/memory.tex) | The earlier papers charge local reads used to recreate samples. Here we study the intrinsic joint law of labeled frames. Equal-time supports, equilibrium laws, mixing profiles and even the lists of path probabilities can all coincide while detailed balance differs. |
+
+## Literature check and limits
+
+The targeted search on 17 December 2026 covered local irreversibility, high-order interactions, entropy production under partial observation, nonequilibrium maximum entropy, graph hyperfiniteness, local coordination, entropy of local functions of independent sources, sparse codes and random sign matrix reconstruction. The comparison distinguishes the information available to each observer and the assumptions on fresh randomness. It establishes no general priority claim.
+
+The graph and its labels are known. A sensor budget is a budget on simultaneous access to sites of each realized frame. No theorem here licenses inference of physical heat from a generic movie or applies automatically to unrestricted global statistics, continuous-time dynamics, or interventions that replay an identical random seed.
