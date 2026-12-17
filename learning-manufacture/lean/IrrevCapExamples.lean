@@ -288,8 +288,8 @@ instance [DecidableEq W] [DecidableRel E.Adj] : DecidableRel (joinPath E e₀ L)
 
 variable {E e₀ L}
 
-@[simp] theorem joinPath_adj_inl_inl {x y : W} : (joinPath E e₀ L).Adj (.inl x) (.inl y) ↔ E.Adj x y :=
-  Iff.rfl
+@[simp] theorem joinPath_adj_inl_inl {x y : W} :
+    (joinPath E e₀ L).Adj (.inl x) (.inl y) ↔ E.Adj x y := Iff.rfl
 
 @[simp] theorem joinPath_adj_inr_inr {i j : Fin L} :
     (joinPath E e₀ L).Adj (.inr i) (.inr j) ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := Iff.rfl
