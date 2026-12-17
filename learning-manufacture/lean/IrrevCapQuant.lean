@@ -222,7 +222,8 @@ theorem isParityCode_singleton : IsParityCode G R {fun _ => false} := by
     · rw [h]; exact mem_ball_self G R v
     · exact absurd (by simp [h]) hw
   · simp only [mem_singleton, Set.forall_mem_range]
-    have : ∀ v, ∑ w, (Pi.single v (1 : ZMod 2) : V → ZMod 2) w * Network.bz (x w) = Network.bz (x v) := by
+    have : ∀ v, ∑ w, (Pi.single v (1 : ZMod 2) : V → ZMod 2) w * Network.bz (x w) =
+        Network.bz (x v) := by
       intro v
       rw [Fintype.sum_eq_single v (fun w hw => by simp [hw])]
       simp

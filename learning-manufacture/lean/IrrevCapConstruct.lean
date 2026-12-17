@@ -351,13 +351,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V] {m : ℕ} {Rs : Type*} [Fintype
   [DecidableEq Rs] (e : V ≃ (Fin 3 × Fin m) ⊕ Rs)
 
 /-- A configuration as its three group words and its reset bits. -/
-def cfgSplit : Config V ≃ (Fin 3 → Fin m → ZMod 2) × (Rs → ZMod 2) :=
+def layoutSplit : Config V ≃ (Fin 3 → Fin m → ZMod 2) × (Rs → ZMod 2) :=
   (cfgWord e).trans ((Equiv.sumArrowEquivProdArrow _ _ _).trans
     ((Equiv.curry _ _ _).prodCongr (Equiv.refl _)))
 
 omit [Fintype V] [DecidableEq V] [Fintype Rs] [DecidableEq Rs] in
-theorem cfgSplit_fst (y : Config V) (i : Fin 3) :
-    (cfgSplit e y).1 i = groupPart e (cz y) i := rfl
+theorem layoutSplit_fst (y : Config V) (i : Fin 3) :
+    (layoutSplit e y).1 i = groupPart e (cz y) i := rfl
 
 /-- The output law of Cycle at the input `0` is three independent noise words and fair reset
 bits ("three independent `q` words and fair remaining coordinates"). -/
@@ -366,14 +366,14 @@ theorem cycKernel_zero (B : Finset V) (A₁ : Matrix (Fin m) B (ZMod 2)) {G : Si
     {hsrc : ∀ (q : Fin 3 × Fin m) (c : B), A₁ q.2 c ≠ 0 → InBall G R (e.symm (.inl q)) c}
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     (Upper.flipDyn (cycIdeal e B A₁ G R cycPerm hτ hsrc) p hp0 hp1).kernel (fun _ => false) =
-      tripleLaw Rs (Matrix.noiseLaw A₁ (Matrix.bernProd p)) ∘ cfgSplit e := by
+      tripleLaw Rs (Matrix.noiseLaw A₁ (Matrix.bernProd p)) ∘ layoutSplit e := by
   funext y
   rw [cycKernel_groups e B A₁ hp0 hp1]
   have h0 : ∀ j, groupPart e (cz (fun _ : V => false)) j = 0 := fun j => by
     funext t
     rfl
   simp only [h0, sub_zero, Function.comp_apply, tripleLaw, pairLaw, piLaw, unifLaw,
-    Fintype.card_fun, ZMod.card, cfgSplit_fst]
+    Fintype.card_fun, ZMod.card, layoutSplit_fst]
   push_cast
   rw [mul_comm, one_div, inv_pow]
 
@@ -425,7 +425,7 @@ theorem construction (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0 : 0
       (Upper.flipDyn (cycIdeal e B A₁ G (r + 4) cycPerm hτ hsrc) p hp0.le hp1.le).kernel :=
     fun x B' hB' y => by rw [cylMass_of_kWiseFresh hfresh.1 hB' x y, one_div, inv_pow]
   have h16 := predRisk_ge_eq16 hα (C := Upper.IsFlipSystem G (r + 4) p)
-    (fun z => isFlipSystem_maskKernel hsys z) hKF (fun _ => false) (cfgSplit e) A₁ hp0.le
+    (fun z => isFlipSystem_maskKernel hsys z) hKF (fun _ => false) (layoutSplit e) A₁ hp0.le
     hp1.le (cycKernel_zero e B A₁ hp0.le hp1.le) (by rw [Fintype.card_fin]; exact hd)
   rwa [Fintype.card_fin] at h16
 
