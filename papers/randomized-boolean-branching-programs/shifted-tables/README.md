@@ -129,6 +129,19 @@ Write $R$ for the rejected tapes. For a fixed $a\in R$, form the matrix $K_a(x,y
 
 The script implements `find_escape` for Theorem 1, `try_changes` for the history test and `solve` for the gate algorithm. The rank hypotheses on the full rejection set are sufficient conditions. A general polynomial-time selector remains open.
 
+## Learning a change of coordinates from failed runs
+
+[Research note, 18 pages](coordinates.pdf) · [LaTeX source](coordinates.tex) · [Algorithms and checks](check_coordinates.py)
+
+Let $Q$ give $m$ observed bits on each failed tape and write $B=Q(R)$. Form the preceding matrix on $B$ instead of $R$. A nonlinear change can bring exponential rank down to one. The information available during a run affects the cost of using such a change.
+
+- [Pages 2–5](coordinates.pdf#page=2) extend the real-rank list to every proper $B$. Suppose each failure offers up to $L$ moves. If common changes modulo earlier ones span the observation space, the algorithm learns to reach the listed words with at most $mL$ blocked corrections in total. The search is polynomial for polynomial real rank at some anchor and efficient moves and observations. Page 5 gives a partial version for the one-dimensional gap in the earlier table.
+- [Pages 6–11](coordinates.pdf#page=6) cover observed triangular changes of arbitrary degree, even in an unknown basis. For every fixed $d$, there are examples where a change of degree $d+1$ gives rank one and every permutation of degree at most $d$ leaves exponential rank.
+- [Pages 12–15](coordinates.pdf#page=12) give the exact deterministic query cost when only the decision bit is visible and a hidden triangular change gives rank at most $r$ at the image of zero. Without a density promise the optimal list is the Hamming ball of radius $\min(n,\lfloor\log_2(r+1)\rfloor)$. Even at acceptance density one half the worst-case cost is $n^{\Theta(\log n)}$ for $r=n^{\Theta(1)}$. This lower bound does not apply to algorithms that inspect the circuit.
+- [Page 16](coordinates.pdf#page=16) recovers a hidden shift by linear equations on observed polynomial sections. The shift can have arbitrary degree in the remaining input bits.
+
+Finding suitable observations for a general circuit remains open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -185,6 +198,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [coordinate note](coordinates.pdf#page=4), check the restart count, the triangular interpolation on page 12 and the odd determinant on page 13.
 - In the [escape note](escape.pdf#page=2), check the triangular minor in (2), the quotient on page 3 and the use of pair sums in the exceptional cosets on page 5.
 - In the [failed-run note](records.pdf#page=6), check the joint law of probes on reused wires, the mask independence of the correction on page 7 and the full trace of a disabled block on page 14.
 - In the [rare-zero note](fibers.pdf#page=3), check the degree of the weighted determinant, passage to singular fibers on page 4 and the two different projection choices on pages 4–5.
@@ -238,6 +252,9 @@ python3 check_records.py | diff -u record-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode escape.tex
 pdflatex -halt-on-error -interaction=nonstopmode escape.tex
 python3 check_escape.py | diff -u escape-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode coordinates.tex
+pdflatex -halt-on-error -interaction=nonstopmode coordinates.tex
+python3 check_coordinates.py | diff -u coordinate-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -267,6 +284,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
+| [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
