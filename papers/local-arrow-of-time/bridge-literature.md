@@ -1,8 +1,31 @@
 # Priority review for The cost of hidden memory on graphs
 
-17 December 2026 · [Manuscript](bridge.pdf) · [Proofs](bridge.tex) · [Checks](check_bridge.py) · [Recorded output](bridge.txt)
+Version 2 · 17 December 2026 · [Manuscript](bridge.pdf) · [BibTeX](bridge.bib) · [Proofs](bridge.tex) · [Checks](check_bridge.py) · [Recorded output](bridge.txt)
 
-## Finding and scope
+## What changes in version 2
+
+[Pages 26–36](bridge.pdf#page=26) answer a question left open after the one-step calculation in [Kernel R, Corollary 8, p. 43](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7feb779030b176a963dda358698a4c99dbe62295/papers/local-arrow-of-time/tomography.pdf#page=43). At stationarity we compare the two-frame law on each ball with **the product of that ball's own marginals**. The spatial average of the total variation distances must vanish for every fixed ball radius. The one-frame law can contain spatial correlations. Theorem 7 imposes the additional condition of a uniform global stationary law.
+
+Let $C=1-h(p)$. For every fixed finite list of positive deadlines Theorem 8 proposes the exact closed region
+
+$$
+\sum_i \rho_i\le\min\{\theta C,b_{\rm eff}\},\qquad 0\le\sigma\le\theta\Gamma .
+$$
+
+Here $\Gamma=(1/2-p)\log_2((1-p)/p)$. For peak density and waiting, $b_{\rm eff}=b$. For average divergence, $b_{\rm eff}=b/(1-\epsilon)$ at tolerated error $\epsilon<1$. Writing can be priced against the stationary law or against uniform coins, as separate experiments. Waiting always uses the stationary law. With the stationary reference, exact detailed balance is compatible with the optimal rate. The alternative construction for the uniform reference approaches zero reversal divergence in the closure.
+
+| Claim | Antecedent | Assessment |
+| --- | --- | --- |
+| First-step ceiling $\theta C$ and local conditioning | Kernel R [26], Corollary 8 | Already explicit, including stationary information. The argument on pp. 28–29 gives a uniform likelihood bound, exponential converse and simultaneous deadlines. |
+| Correct a noisy word between successive readings | Taylor, Kuznetsov, Chilappagari and Vasic, Varshney | Established principle. The model here allows arbitrary noiseless computation inside a fixed ball before the final independent flips. |
+| Reversible update using conditional sampling | Data augmentation and reversible intermediate kernels | Established mechanism. Its role here is to preserve the correlated stationary law while retaining both the prescribed final flips and small error on logical labels. |
+| Exact cost at multiple deadlines while concealing the preparation and fixing the reversal rate | Combination in [Theorem 8](bridge.pdf#page=26) | No equivalent joint theorem was located in the sources checked. This is the proposed contribution. |
+| Arbitrarily high stationary entropy density and fair marginals of any prescribed finite order | Random linear coding and Fano's inequality | A consequence of the construction. The panel order and entropy tolerance are chosen before the radius. |
+| A reversible three-site block at ten steps | Repetition coding and the posterior transition | A worked separation. The three-site rule is used with a mask and a global code. It gives an achievable rate, without a claim of optimality among three-site rules. |
+
+The distinction is already visible at $p=0.1$ and $\theta=1$. At ten steps the uniform ceiling is $0.008332625$ bit per site. The three-site construction yields $0.028552720$ in the closure and the unrestricted stationary optimum is $0.531004406$. The three-site block looks fair one site at a time, yet two sites in the block agree with probability $0.82$. The comparison does **not** show that one fixed set of perfectly fair local observations at every radius admits both optima. Every fixed deadline may use a different finite radius.
+
+## Finding and scope for the uniform case
 
 The binary curve, the degraded broadcast parametrization, the possibility of hiding irreversibility from small observations and the use of expansion in coding have clear antecedents. No equivalent of the **joint statement** in Theorems 1, 2 and 7 was located in this search. This is a working assessment. It does not settle priority. In particular, a result expressed in terms of constrained image sizes, common randomness or local limits could have been missed.
 
@@ -12,9 +35,10 @@ The setting fixes a family of bounded-degree graphs in advance. The update uses 
 
 | Earlier manuscript | Used here | Additional question |
 | --- | --- | --- |
-| [How much irreversibility can local observations miss?](capacity.pdf) | The parameter $\theta$, the partition into small pieces and an expanding remainder, local low-rank masks, the copy and cycle updates, the sharp stationary arrow and one-step mutual information | Can the same graph family support **reliably decodable chosen words** at arbitrary fixed delays, subject to a preparation budget? |
+| [How much irreversibility can local observations miss?](https://zenodo.org/records/25321004) | The parameter $\theta$, the partition into small pieces and an expanding remainder, local low-rank masks, the copy and cycle updates, the sharp stationary arrow and one-step mutual information | Can the same graph family support **reliably decodable chosen words** at arbitrary fixed delays, subject to a preparation budget? |
 | [What does a reliable memory require?](records.pdf) | The distinction between stationary reading, writing and waiting, the entropy-deficit cost, the stationary spectral bound and the path comparison | What is the exact extensive rate curve on general bounded-degree families? |
 | [How rare is a reliable record?](eligibility.pdf) | Prior selection of an event and a fair message, with no future information in the decision | Can one match the exponent for a tuple of messages at positive density with the same implementation that meets the writing bound? |
+| [How much can all local observations miss?](tomography.pdf#page=43) | Fixed-size blocks in Lemma 1 and the one-step passive bound in Corollary 8 | Can a graph sustain this rate at every fixed deadline, including with a stationary preparation budget and a prescribed arrow? |
 
 The companion papers are part of the same research program. Their inclusion documents dependencies. They provide no independent validation of the new argument. The new manuscript repeats the geometric steps needed for its main assertions. The spectral and pure-path comparisons on pages 22–23 cite the earlier manuscript separately.
 
@@ -42,26 +66,54 @@ The calculation on [pages 9–11](bridge.pdf#page=9) allows both local kernels a
 
 - [Schramm](https://arxiv.org/abs/0711.3808) and [Elek](https://arxiv.org/abs/1204.0449) give context on hyperfiniteness, amenability and graph limits. [Csóka, Harangi and Virág](https://arxiv.org/abs/1811.09560) connect entropy and expansion for outputs generated from independent inputs.
 - [Hutchcroft, Rospuskova and Tamuz](https://arxiv.org/abs/2602.12571) and [Peretz and Kraizberg](https://arxiv.org/abs/2606.01963) are particularly relevant to the limits of local coordination. Their questions motivate comparison with a prescribed network and local randomness. Theorem 7 uses a spatial average of errors in two-frame laws, followed by a fixed-scale argument before sending the expansion cutoff to infinity.
-- [Baspin](https://arxiv.org/abs/2309.16411) relates the structure of linear codes to embedded expanders. [Dodis, Lovett and Wichs](https://eccc.weizmann.ac.il/report/2026/059/) study high independence with local evaluation. The geometric mask used here is inherited from [the companion capacity result](capacity.pdf#page=10). [Mazumdar](https://arxiv.org/abs/1408.4862) studies storage with local repair of a failed node. Here the repair operation is absent and the readout is global.
+- [Baspin](https://arxiv.org/abs/2309.16411) relates the structure of linear codes to embedded expanders. [Dodis, Lovett and Wichs](https://eccc.weizmann.ac.il/report/2026/059/) study high independence with local evaluation. The geometric mask used here is inherited from [the companion capacity result](capacity.pdf#page=10). [Mazumdar](https://arxiv.org/abs/1408.4862) studies storage with local repair of a failed node. Here the readout is global. The correction step of Theorem 8 acts after distributed noise, without a designated failed node.
 - [Ozarow and Wyner](https://doi.org/10.1002/j.1538-7305.1984.tb00072.x) study observation of bounded subsets of transmitted coordinates. [Cachin](https://doi.org/10.1016/j.ic.2004.02.003) provides a comparison with statistical concealment in steganography. This manuscript imposes a conditional coin law on each transition in the exact version, with uniformity on observed initial coordinates achieved separately. The global law of the prepared frame can differ substantially from uniform.
 
 ### 5. Memory, noise and the arrow of time
 
 [Aharonov, Ben-Or, Impagliazzo and Nisan](https://arxiv.org/abs/quant-ph/9611028) and [Taati](https://arxiv.org/abs/2105.00725) study information loss under repeated noisy dynamics. [Lynn, Holmes, Bialek and Schwab](https://arxiv.org/abs/2203.01916) study how irreversibility enters at higher orders of observation. The [earlier priority review](priority.md) discusses additional precedents for the stationary extremum.
 
-Here there is an exact finite equivalence of all the readout experiments under a known time-dependent permutation of coordinates, while stationary reversal is evaluated with site labels fixed. The same rate and cost can occur at zero arrow or at the extremal arrow in the closed region. Any interpretation as a strictly positive heat cost of remembering would need additional physical hypotheses.
+In the uniform construction there is an exact finite equivalence of all the readout experiments under a known time-dependent permutation of coordinates, while stationary reversal is evaluated with site labels fixed. The same rate and cost can occur at zero arrow or at the extremal arrow in the closed region. Any interpretation as a strictly positive heat cost of remembering would need additional physical hypotheses.
+
+### 6. Reliable storage with periodic correction
+
+The closest precedents for the mechanism in Theorem 8 are [Taylor (1968)](https://www.nokia.com/bell-labs/publications-and-media/publications/reliable-information-storage-in-memories-designed-from-unreliable-components/) and [Kuznetsov (1973)](https://www.mathnet.ru/eng/ppi913). The latter explicitly treats correcting blocks for random memory errors at positive relative capacity. [Chilappagari and Vasic](https://arxiv.org/abs/0705.0044) use expansion in a Tanner graph for repeated LDPC correction under transient faults. Their Section I also reviews the earlier model. [Varshney](https://arxiv.org/abs/0806.1215) analyzes faulty iterative decoding. His [2015 converse](https://doi.org/10.1109/ITWF.2015.7360745) considers entropy generation and removal with constraints on circuit complexity.
+
+These precedents rule out a priority claim for periodic refresh, positive rates with faulty components or the use of expansion in reliable memory. Theorem 8 fixes the host graph family first. It permits ideal logic of arbitrary complexity inside a bounded neighborhood. The proof uses expansion to supply low-rank local randomness that conceals logical labels. Error correction takes place separately inside short blocks. The outer decoder sees the whole graph. The bounds for faulty gates or indefinite operation are not transferred to this model.
+
+### 7. A reversible correction step
+
+The symmetry calculation on [page 34](bridge.pdf#page=34) is an instance of a reversible data augmentation kernel with a symmetric intermediate step. See [Choi and Hobert (2016)](https://doi.org/10.1214/16-EJS1106). The classical coding input is the binary symmetric channel argument of [Elias (1955)](https://archive.computerhistory.org/resources/access/text/2022/08/102805040-05-037-acc.pdf). The uniform conditional projections are related to [Goldfeld, Cuff and Permuter](https://arxiv.org/abs/1509.03619), who study secrecy when selected transmitted coordinates can be observed and the main channel is noisy.
+
+The ingredients play different roles. A posterior draw on a copied block allows exact detailed balance after a mask and a noisy emission. Deterministic decoding on rotated blocks controls the reverse cross entropy. The common error argument only counts the affected blocks at each step. It does not require the posterior discrepancy and the preceding noise error to be independent. In the exact three-site example they are counted as a single transition at each intermediate frame. The endpoints each contribute a separate majority error.
+
+### 8. Physical dynamics and length of retention
+
+[Gács](https://arxiv.org/abs/math/0003117) studies fault-tolerant cellular automata and persistent information under local randomness. [Goldfeld, Bresler and Polyanskiy](https://arxiv.org/abs/1805.03027) study the information retained by a stochastic Ising model with a specified Glauber evolution. [Tanabe (2026), abstract](https://arxiv.org/abs/2611.35518) reports a binary-channel density limit under a repair-speed constraint and studies dissipation. Only the indexed abstract was available for that preprint, so the comparison concerns the stated model and headline bound. A binary-channel density or the possibility of active repair alone cannot establish priority here.
+
+In the present problem $p$ is the final flip probability at a discrete update. There is no bound on repair speed or work within a step. Exact detailed balance is asserted for the observed Markov chain. A thermodynamic implementation would have to account for the reset of ancillary degrees of freedom, local computation and control. The result gives no zero-energy storage claim.
+
+The graphs, observation scales and constraints differ in all these comparisons. In particular Theorem 8 optimizes over stationary laws compatible with the observation condition. A specified stationary law, a growing delay at fixed radius, and fair spatial limits on every fixed neighborhood without global uniform stationarity are still separate questions.
+
+### Evidence and reproducibility
+
+[The check script](check_bridge.py) enumerates four noise probabilities for two three-site blocks with a common label mask. It checks stationarity and exact one-block projection laws for every input, the detailed-balance identities for posterior copies, and the forward and reverse entropy terms for hard copies and rotated groups. Integer and rational arithmetic give 32,768 transition entries and 240 parity error comparisons through ten steps. The rotation test uses independence of the groups in the reverse expectation. Its value is for a cycle of three block pairs. A separate six-symbol example tests the quotient packing, all allowed single-symbol errors and the cost of different message bundles. Entropies and plotted coordinates use floating point. These tests are finite and the asymptotic proof still needs independent review.
 
 ## Points to check in independent review
 
 1. **Quantifiers.** The radius stays fixed as the observation width grows. For Theorem 7 the graph limit precedes the limit in the peeling cutoff. Inverting noise at a growing cutoff with an unspecified observational error would fail.
 2. **Change of measure.** The KL divergence on the trajectory must include the ideal frames and the messages. Ordinary independence cannot be assumed after selecting successful runs.
 3. **Coding.** Trimming must preserve all the code tree branch sizes, the common coset invariance of the future and uniformity of the message tuple on the waiting set.
-4. **Converse scope.** Time symmetry of local pairs alone is insufficient for storage. A noisy copy on a path is a counterexample. Full uniform stationarity and fixed positive delays are retained in both versions.
+4. **Converse scope.** Time symmetry of local pairs alone is insufficient for storage. A noisy copy on a path is a counterexample. Full uniform stationarity is retained in Theorems 1, 2 and 7. Theorem 8 imposes temporal independence in spatial average and allows arbitrary stationary laws. All deadlines stay fixed.
 5. **Scale.** A family with $\theta=0$ can still contain arbitrarily large small expanders. The statement concerns rates per site. It does not classify the cost of a single bit or a growing sequence of deadlines at a fixed radius.
+
+6. **Reference law.** Posterior sampling has controlled initial error under the stationary block distribution. Uniform pricing uses hard decisions on all blocks. The two preparations must be analyzed separately.
+7. **Reversal.** Each group in a cycle is independent of its own reverse parent. Independence between all the distances in the reverse test would be stronger and is unnecessary.
+8. **Limits.** Choose the inner code and mask slack before the graph limit. A small fixed entropy deficit per site differs from a deficit required to vanish along one sequence at a fixed radius.
 
 ## Search record
 
-The search used web results, arXiv literature queries, journal metadata, author copies, ECCC and the three companion reviews. Representative search strings are listed below. Some records were accessible only as abstracts or indexed descriptions. The review was targeted, with no exhaustive citation graph, patent search or claim of completeness.
+The search used web results, arXiv literature queries, journal metadata, author copies, ECCC and the companion reviews. Representative search strings are listed below. Some records were accessible only as abstracts or indexed descriptions. The review was targeted, with no exhaustive citation graph, patent search or claim of completeness.
 
 - `"Mrs Gerber" information bottleneck binary symmetric input channel fixed entropy conditional entropy information rate binary convolution Wyner Ziv`
 - `binary symmetric degraded broadcast channels capacity region superposition coding Bergmans gallager Cover Mrs Gerber lemma conditional entropy code satellite strong converse arxiv`
@@ -73,6 +125,17 @@ The search used web results, arXiv literature queries, journal metadata, author 
 - `"local" memory capacity "k-wise" independent noisy automata graph expanders capacity noisy reversible storage "entropy" error correction bits graphs`
 - `cellular automata cryptic hidden higher order memories reversible parity correlations mutual information global localization time transfer storage capacity graph time reversal rate`
 - `information-theoretic coding for noisy storage graph locality 'storage capacity' coding graphical storage memory networks hyperfinite locally recoverable storage constrained graphs storage capacity binary codes Mazumdar`
+
+The version 2 update also searched for explicit capacity claims with error correction, privacy at each update, and laws for nonuniform stationary systems. Representative additional queries were
+
+- `"Reliable Information Storage in Memories Designed from Unreliable Components" Taylor proof redundancy DOI 1968 abstract`
+- `reliable memories built faulty components capacity noisy storage periodic correction Shannon bound`
+- `noisy finite graph local memory storage reliable capacity expander cellular automata refresh error correction adversarial noise`
+- `hidden storage masking noisy memory capacity private locally secret sharing wiretap II noisy code graph correlation independence`
+- `Gibbs sampling data augmentation reversible Markov chain Hobert Marchev "sandwich" algorithm reversible`
+- `"Information Storage" stochastic dynamics Ising capacity information storage retention coding dynamical noise zero temperature Glauber memories`
+- `"Thermodynamic limits of information storage under persistent noise" Tanabe repair bit flips heat theorem proof rate expander memory storage noisy thermal`
+- `stationary stochastic processes storage temporal independence secret sharing masking local observers hidden capacity graph memory noisy dynamics stationary privacy codes`
 
 ## Research roles and AI use
 

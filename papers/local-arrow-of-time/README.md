@@ -48,23 +48,22 @@ $$
 
 ## [The cost of hidden memory on graphs](bridge.pdf)
 
-**[Research article, 27 pages](bridge.pdf)** · [Main theorem](bridge.pdf#page=5) · [Several deadlines](bridge.pdf#page=6) · [Minimum costs](bridge.pdf#page=20) · [LaTeX](bridge.tex) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
+**[Version 2, 39 pages](bridge.pdf)** · [Two laws](bridge.pdf#page=26) · [Ten-step comparison](bridge.pdf#page=27) · [Reversible example](bridge.pdf#page=36) · [LaTeX](bridge.tex) · [BibTeX](bridge.bib) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
 
-How many bits can be written deliberately and recovered reliably after $T$ steps while local observers see fresh fair coins? With uniform stationarity and fixed positive delay, put $p_T=(1-(1-2p)^T)/2$. The proposed exact bridge between the storage and time-reversal results is
+How much can a network remember when two successive observations of each fixed neighborhood look independent? The answer depends on the correlations allowed **within** a snapshot. Assume local updates with independent local randomness followed at every step by independent bit flips of probability $p$. Let $p_T=(1-(1-2p)^T)/2$ and let $h$ denote binary entropy.
 
-$$
-\frac{C_T}{1-h(p_T)}
-=\frac{\overline{\sigma}}{(1/2-p)\log_2((1-p)/p)}
-=\theta(\mathcal G).
-$$
+| Stationary law | Maximum reliable bits per site at fixed delay $T$ | At $p=0.1$, $T=10$, $\theta=1$ |
+| --- | --- | --- |
+| [Uniform, Theorems 1 and 7](bridge.pdf#page=5) | $\theta[1-h(p_T)]$ | 0.00833 |
+| [Allowed to vary, Theorem 8](bridge.pdf#page=26) | $\theta[1-h(p)]$ | 0.53100 |
 
-Here $h$ is binary entropy, $C_T$ counts reliable bits per site and $\overline{\sigma}$ is the largest stationary reversal divergence per site and transition. The two maxima are jointly approachable. [The same memory performance is also possible with a reversible update](bridge.pdf#page=18). Each sequence has a fixed finite update radius as the observation width grows. The region takes the closure over such radii.
+The graph fraction $\theta$ comes from [the graph theorem](capacity.pdf#page=5). Under both hypotheses the optimal rate equals the largest stationary mutual information per site at the same lag. Either maximum can coexist with any stationary time-reversal divergence per site between zero and $\theta(1/2-p)\log_2((1-p)/p)$.
 
-- [Pages 5–6](bridge.pdf#page=5) give the full rate curve with a budget for preparing the initial state, including several messages due at different times. [Pages 20–21](bridge.pdf#page=20) invert the curve and give the sharp exponential frequency of eligible starting events.
-- [Page 22](bridge.pdf#page=22) explains why this result concerns a positive density of messages. Two families with $\theta=0$ can have completely different single-bit costs.
-- [Pages 23–25](bridge.pdf#page=23) distinguish time symmetry from local coin observations. The same region holds when stationary two-frame laws on every fixed neighborhood approach independent coins in spatial average, assuming full uniform stationarity.
+- [Pages 5–6](bridge.pdf#page=5) and [20–21](bridge.pdf#page=20) give the full uniform preparation curve for several deadlines, its inverse and the waiting exponent. [Pages 22–25](bridge.pdf#page=22) distinguish single bits, time symmetry and independence in spatial average.
+- [Pages 26–35](bridge.pdf#page=26) extend [the one-step passive bound](tomography.pdf#page=43). If spatial correlations are allowed, local correction can maintain the one-step rate through any fixed list of deadlines. At vanishing error the sum of rates is bounded by the smaller of the preparation budget per site and $\theta[1-h(p)]$. With the stationary reference the optimal rate admits exact detailed balance.
+- [Page 36](bridge.pdf#page=36) exhibits a reversible rule using three-site blocks, a mask and global coding. It already gives 0.02855 bit per site in the example above. Each bit is fair, yet two sites in a block agree with probability 0.82.
 
-The binary entropy curve and degraded broadcast parametrization have classical antecedents. The [priority review](bridge-literature.md) separates those ingredients from the proposed geometric result. The proofs await independent review.
+The comparison optimizes over devices. It keeps the update radius fixed along each graph sequence and takes the closure over finite radii. It gives no guarantee for growing delays at a fixed radius. The [priority review](bridge-literature.md) distinguishes established coding and correction methods from the proposed joint result. The proofs await independent review.
 
 ## [What does a reliable memory require?](records.pdf)
 
@@ -201,7 +200,7 @@ diff -u channels.txt actual-channels.txt
 
 [Quantum process checks](check_tomography.py) · [Output](tomography.txt). The NumPy script tests conditional bounds on noncommuting states, 80 Pauli effects, 24 boundary comparisons, all pairs in a 12-site mask construction, 1,536 recoveries with thermal noise and 4,800 random subcode projections. It compares exact Choi matrices and synthetic shots for four circuits. The [tool](choi_bounds.py) can also read a shot file.
 
-[Storage and time reversal checks](check_bridge.py) · [Output](bridge.txt). The standard-library program checks 1,800 cost profiles, 72 three-deadline inversions, all plotted points, 35,700 localized entropy inequalities and 35,700 output selections for nonlinear and linear examples. It enumerates masked copy and cycle laws, verifies 288 noise inversions and 9,180 entropy estimates with approximate panels, and tests 33,788 packing inequalities. Information quantities use floating point.
+[Storage and time reversal checks](check_bridge.py) · [Output](bridge.txt). The standard-library program checks 1,800 cost profiles, 72 three-deadline inversions, all plotted points, 35,700 localized entropy inequalities and 35,700 output selections for nonlinear and linear examples. It enumerates masked copy and cycle laws, verifies 288 noise inversions and 9,180 entropy estimates with approximate panels, and tests 33,788 packing inequalities. The version 2 checks add 32,768 transition entries, 240 exact parity-error comparisons, the delay figure and a six-symbol test of coset packing and preparation costs. Information quantities use floating point.
 
 [Eligibility checks](check_eligibility.py) · [Output](eligibility.txt). The standard-library program certifies all four displayed probability bounds and the asymmetric counterexample by rational inequalities. It checks the three-point witness, 73,800 endpoint evaluations, 11,459 admissible five-point laws and 26,544 selections and kernels on eight states. The latter tests use exact Bayes biases and compare them to floating-point bounds.
 

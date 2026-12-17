@@ -331,6 +331,163 @@ def packing():
     print("Sibling sphere and ball comparisons:", tests)
 
 
+def refreshed_blocks():
+    """Enumerate two noisy repetition words with a common random label mask."""
+    from fractions import Fraction as Q
+    from math import lcm
+
+    alphabet, pairs = range(8), range(64)
+    maj = [int(x.bit_count() >= 2) for x in alphabet]
+    par = [maj[x & 7] ^ maj[x >> 3] for x in pairs]
+    tex = Path(__file__).with_name("bridge.tex").read_text(encoding="utf-8")
+    graph = tex.split(r"\label{comparison}")[1].split(r"\end{tikzpicture}")[0]
+    points = re.findall(r"\((\d+),(\.\d{9})\)", graph)
+    assert len(points) == 22
+    tests = traces = 0
+
+    for a, b in ((1, 20), (1, 10), (1, 4), (2, 5)):
+        p = Q(a, b)
+        k0 = bsc(3, a, b)
+        k1 = list(reversed(k0))
+        mu = [k0[x] + k1[x] for x in alphabet]
+        scale = sum(mu)
+        assert scale == 2*b**3
+        assert sum(mu[x] for x in alphabet if x & 1) == scale//2
+        assert Q(sum(mu[x] for x in alphabet if x % 4 in (0, 3)), scale) == (
+            1-2*p*(1-p))
+        assert len(set(mu)) > 1
+        pi = [mu[x & 7]*mu[x >> 3] for x in pairs]
+        assert sum(pi) == scale**2
+        delta = Q(sum(k0[x] for x in alphabet if maj[x]), b**3)
+        assert delta == 3*p*p-2*p**3
+        z = sum(Q(x*y, t*b**3) for x, y, t in zip(k0, k1, mu))
+        assert delta <= z <= 2*delta
+        sigmas = []
+
+        for posterior in (True, False):
+            denom = lcm(*mu) if posterior else 1
+            r = [k1[x]*denom//mu[x] for x in alphabet] if posterior else maj
+            if posterior:
+                assert all(r[x]*mu[x] == k1[x]*denom for x in alphabet)
+            # Single-block update before symmetrizing the two possible masks.
+            mat = [[(denom-r[x])*k0[y] + r[x]*k1[y] for y in alphabet]
+                   for x in alphabet]
+            den = 2*(denom*b**3)**2
+
+            def weight(x, y):
+                def pair(t):
+                    return mat[x & 7][t & 7]*mat[x >> 3][t >> 3]
+                return pair(y) + pair(63 ^ y)
+
+            rows = [[weight(x, y) for y in pairs] for x in pairs]
+            assert apply(pi, rows) == [v*den for v in pi]
+            for x, row in enumerate(rows):
+                assert sum(row) == den
+                for y in alphabet:
+                    assert sum(row[y::8])*scale == mu[y]*den
+                    assert sum(row[8*y:8*y+8])*scale == mu[y]*den
+                for y in pairs:
+                    if posterior:
+                        assert pi[x]*row[y] == pi[y]*rows[y][x]
+                    tests += 1
+            # In a three-cycle a block pair and its reverse parent are
+            # independent, so the second expectation uses the product law.
+            forward = fsum(pi[x]/scale**2 * rows[x][y]/den *
+                           log2(rows[x][y]/den) for x in pairs for y in pairs)
+            backward = fsum(pi[x]/scale**2 * rows[x][y]/den *
+                            log2(rows[y][x]/den) for x in pairs for y in pairs)
+            independent = fsum(pi[x]*pi[y]/scale**4 * log2(rows[x][y]/den)
+                               for x in pairs for y in pairs)
+            copy, cycle = (forward-backward)/6, (forward-independent)/6
+            logodds = log2((b-a)/a)
+            top = (.5-float(p))*logodds
+            assert -1e-12 <= copy <= top + 1e-12
+            assert 0 < cycle <= top + 1e-12
+            if posterior:
+                same(copy, 0)
+            else:
+                assert copy <= 1/6+2*float(delta)*logodds
+                assert cycle >= top-1/6-logodds*sqrt(log(2))/2
+            sigmas.append(copy)
+            if not posterior:
+                sigmas.append(cycle)
+
+            for baseline in ([pi] if posterior else [pi, [1]*64]):
+                for msg in (0, 1):
+                    v = [count if par[x] == msg else 0
+                         for x, count in enumerate(baseline)]
+                    assert 2*sum(v) == sum(baseline)
+                    for y in alphabet:
+                        assert 2*sum(v[y::8]) == sum(baseline[y::8])
+                        assert 2*sum(v[8*y:8*y+8]) == sum(baseline[8*y:8*y+8])
+                    for t in range(1, 11):
+                        v = apply(v, rows)
+                        err = Q(sum(v[y] for y in pairs if par[y] != msg), sum(v))
+                        bias = ((1-2*delta)**2 * (1-2*z)**(t-1)
+                                if posterior else (1-2*delta)**t)
+                        assert err == (1-bias**2)/2
+                        traces += 1
+                        if p == Q(1, 10) and posterior and not msg:
+                            ceiling = 1-h(flip(.1, t))
+                            rep = (1-h(float((1-bias)/2)))/3
+                            for j, rate in ((t+1, ceiling), (t+11, rep)):
+                                assert int(points[j][0]) == t
+                                same(float(points[j][1]), rate, 5.01e-10)
+                            if t == 10:
+                                assert rep > 3*ceiling
+                                print(f"Ten steps, uniform {ceiling:.9f}, "
+                                      f"reversible repetition {rep:.9f}, "
+                                      f"unrestricted stationary law {1-h(.1):.9f}")
+            if p == Q(1, 10):
+                for i, t in enumerate((1, 10)):
+                    assert int(points[i][0]) == t
+                    same(float(points[i][1]), 1-h(.1), 5.01e-10)
+        if p == Q(1, 10):
+            print("Refreshed arrows, posterior copy, hard copy, hard cycle:",
+                  " ".join(f"{v:.9f}" for v in sigmas))
+    print("Repetition blocks: transition entries", tests,
+          "and exact parity-error comparisons", traces)
+    print("Delay figure: two endpoints and 20 discrete rates verified")
+
+
+def label_bundles():
+    """Six two-bit labels, a common mask, one arbitrary corrupt block."""
+    q, blocks = 2, 6
+    size = 1 << (q*blocks)
+    alphabet = range(1 << q)
+    masks = [sum(x << (q*i) for i in range(blocks)) for x in alphabet]
+    single = {x << (q*i) for x in alphabet for i in range(blocks)}
+    double = {x ^ y for x in single for y in single}
+    volume = sum(comb(blocks, j)*3**j for j in range(3))
+    assert len(double) == volume
+    covered = set()
+    centers = []
+    for c in range(size):
+        if c in covered:
+            continue
+        centers.append(c)
+        covered.update(c ^ w ^ e for w in masks for e in double)
+    assert len(centers)*len(masks)*volume >= size
+    bits = (size//(len(masks)*volume)).bit_length()-1
+    assert bits >= 2
+    selected = centers[:1 << bits]
+    decoded = {}
+    for c, w, e in product(selected, masks, sorted(single)):
+        y = c ^ w ^ e
+        assert y not in decoded
+        decoded[y] = c
+    eligible = len(selected)*len(masks)
+    for m in range(bits+1):
+        for a in range(1 << m):
+            group = [c ^ w for c in selected[a::1 << m] for w in masks]
+            assert len(group) << m == eligible
+            assert log2(size/len(group)) == m+log2(size/eligible)
+            for i, x in product(range(blocks), alphabet):
+                assert 4*sum((v >> (q*i)) & 3 == x for v in group) == len(group)
+    print("Coset packing: centers", len(centers), "selected", len(selected),
+          "decoded words", len(decoded), "bundle sizes", bits+1)
+
+
 if __name__ == "__main__":
     curves()
     figure()
@@ -338,4 +495,6 @@ if __name__ == "__main__":
     dynamics()
     approximate()
     packing()
+    refreshed_blocks()
+    label_bundles()
     print("All finite checks passed.")
