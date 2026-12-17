@@ -1,6 +1,31 @@
 # Can every local observer miss the arrow of time?
 
-[Paper, 28 pages](arrow.pdf) · [LaTeX](arrow.tex) · [Related work and repository sources](related.md) · [Main checks](check.py) · [Observation protocols](check_panels.py)
+## [How much irreversibility can local observations miss?](capacity.pdf)
+
+**[Unified paper, 20 pages](capacity.pdf)** · [Theorem 1](capacity.pdf#page=5) · [LaTeX](capacity.tex) · [Priority review](priority.md) · [Search log](search-queries.md) · [Checks](check_capacity.py) · [Output](capacity.txt)
+
+The new article gives a quantitative answer to the question below. Imagine that every small group of sites has the same two-frame distribution in either time direction. With independent final bit flips of rate $0<p<1/2$, the proposed sharp maximum of the hidden path divergence in bits per site and transition is
+
+$$
+\theta(\mathcal G)\,(1/2-p)\log_2((1-p)/p).
+$$
+
+The graph family is given. The number $\theta$ is the largest fraction of its sites that can support expansion up to a growing size cutoff, with the expansion requirement eventually relaxed to any positive constant. Take the sensor width to infinity uniformly over the family at each fixed radius, then take the supremum over finite radii. A hyperfinite family gives zero, an expander family gives one, and [joining an expander to a path](capacity.pdf#page=17) gives every intermediate value in the limit.
+
+| Question | Sharp limit in this order | Proof |
+| --- | --- | --- |
+| How much one-step memory can be invisible even to movable sensors? | $\theta(1-H_{\rm b}(p))$ bits per site | [pp. 9, 12–13](capacity.pdf#page=12) |
+| How large can the entropy-rate gap be between systems with identical local pair data? | The same value | [pp. 9, 13](capacity.pdf#page=9) |
+| What is the minimax cost of predicting a complete outcome at Rényi order $\alpha>0$? | $\theta(1-H_\alpha(p))$ bits per site, including order infinity | [pp. 9, 14](capacity.pdf#page=14) |
+| What code rate can local checks support as minimum distance grows? | $\theta$, even with linear checks | [pp. 9–12](capacity.pdf#page=10) |
+
+The [finite estimate on page 8](capacity.pdf#page=8) tolerates imperfect local symmetry. For the matching lower bound, even adaptive sensors used for arbitrarily long movies see independent fair bits. [Page 15](capacity.pdf#page=15) gives the consequence for the nonequilibrium maximum entropy bound. [Page 16](capacity.pdf#page=16) treats local training followed by a full two-frame test.
+
+The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. The proofs await independent review.
+
+## Earlier papers and extensions
+
+[Original paper, 28 pages](arrow.pdf) · [LaTeX](arrow.tex) · [Related work and repository sources](related.md) · [Main checks](check.py) · [Observation protocols](check_panels.py)
 
 Imagine watching a network through movable sensors. Pick any sites, change them at every step, watch for as long as you like. Every observed pattern has exactly the probability it would have under independent fair coins. **Can the system keep an extensive memory of its past and still reveal the direction of time in just two complete frames?**
 
@@ -8,7 +33,7 @@ Yes, on some networks. The paper proposes a geometric criterion for when this ca
 
 ## Can local data predict a global experiment?
 
-The answer depends on what the instrument records and what the prediction must preserve. The three papers here have distinct observation models.
+The answer depends on what the instrument records and what the prediction must preserve. The three earlier papers here have distinct observation models.
 
 | Training data | What must be predicted? | Where to start |
 | --- | --- | --- |
@@ -28,7 +53,7 @@ The answer depends on what the instrument records and what the prediction must p
 - **[What can go wrong, pp. 8–10](channels.pdf#page=8).** General channels of bounded depth can agree on every proper output marginal at diamond distance two. For a unitary circuit with product output noise on a line, a sufficiently wide contiguous buffer gives zero conditional mutual information in the Choi state. Skipping alternate sites can leave a whole bit.
 - **[When missing sites are safe, pp. 11–13](channels.pdf#page=11).** A positive independent final reset component gives exponential decay for all ordered subsets, including on circuits with earlier irreversible gates. This addresses an assumption in [Liu and Wild](https://doi.org/10.1103/51mt-ghpn). The example with holes does not contradict their reconstruction theorem.
 
-## Three ways to enter the main paper
+## Three ways to enter the original paper
 
 - **[Six bits, page 8](arrow.pdf#page=8).** A single moving sensor sees fresh fair bits forever. Jointly comparing two parities detects the direction. The complete system has 5.215 bits of time asymmetry per transition.
 - **[Ninety-six bits, page 18](arrow.pdf#page=18).** Three observed sites per frame give exactly chance accuracy. A test on two full frames has error below 0.025% with equal priors. Four well-chosen sites per frame already suffice with repeated independent pairs.
@@ -68,11 +93,13 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-for paper in arrow inference channels; do
+for paper in capacity arrow inference channels; do
   for pass in 1 2; do
     pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
   done
 done
+python3 check_capacity.py > actual-capacity.txt
+diff -u capacity.txt actual-capacity.txt
 python3 check.py > actual.txt
 diff -u expected.txt actual.txt
 python3 check_panels.py > actual-panels.txt
@@ -83,11 +110,13 @@ python3 check_channels.py > actual-channels.txt
 diff -u channels.txt actual-channels.txt
 ```
 
+[Common limit checks](check_capacity.py) · [Output](capacity.txt). Standard-library enumeration checks removal, optimal cut costs and triple packing on all 1,099 labeled simple graphs through five vertices. It tests subspace projection and entropy formulas, 24,480 translated Rényi comparisons, 262,144 nine-site pairs, a correlated but locally time-symmetric extension, and the independent-copy step in (10). The tests use exact counts and floating point for information quantities.
+
 [Sensor and risk checks](check_inference.py) · [Output](inference.txt). These compare 256 two-copy likelihood exchanges using fractions, 768 connected expansions against the full log series, 147 total variation bounds and 69,888 complete movies against the independent-residual calculation.
 
 [Quantum checks](check_channels.py) · [Output](channels.txt). These assemble two complex three-qubit examples in all six orders, test a perturbation with incompatible local estimates, compare 651 pairs of phase labels, compute entropies of a seven-site Choi vector and test 240 ordered subsets of a measured circuit with resets. The numerical comparisons are for matrices and Choi states. The proof of the diamond bound is analytic.
 
-For the main paper, the [first output](expected.txt) covers direct transition sums, the nonuniform path estimator and a feasible dual score at four horizons, sparse matrix dependence probabilities, the parity path and the 96-bit experiment. The [second output](panels.txt) covers the coordination inequality, conditional parity biases, time windows, anonymous counts and spectral constants. Probability counts, finite-field calculations and reconstruction use integers or fractions. Entropy calculations and the transfer matrices use floating point. The small rational test for three-frame reconstruction enumerates sign lines to check the eigenvectors. The polynomial algorithm in the paper instead intersects eigenspaces.
+For the original paper, the [first output](expected.txt) covers direct transition sums, the nonuniform path estimator and a feasible dual score at four horizons, sparse matrix dependence probabilities, the parity path and the 96-bit experiment. The [second output](panels.txt) covers the coordination inequality, conditional parity biases, time windows, anonymous counts and spectral constants. Probability counts, finite-field calculations and reconstruction use integers or fractions. Entropy calculations and the transfer matrices use floating point. The small rational test for three-frame reconstruction enumerates sign lines to check the eigenvectors. The polynomial algorithm in the paper instead intersects eigenspaces.
 
 **Review status.** Proposed proofs for independent review. There is no Lean formalization. Finite checks do not certify the universal quantifiers or establish priority. The search scope and connections to the earlier drafts are in [related.md](related.md).
 

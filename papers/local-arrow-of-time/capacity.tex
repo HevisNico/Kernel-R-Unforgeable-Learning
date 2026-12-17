@@ -1,0 +1,1042 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={How much irreversibility can local observations miss?},
+pdfsubject={Exact limits for time asymmetry, memory, prediction and codes on graphs}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.19}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape How much irreversibility can local observations miss?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\HH}{H_{\rm b}}
+\newcommand{\ent}{\mathsf h}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\vol}{v}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\memb}{\mathsf M}
+\newcommand{\arr}{\mathsf A}
+\newcommand{\rankc}{\mathsf L}
+\newcommand{\cred}{\mathsf D}
+\newcommand{\risk}{\mathsf P}
+\newcommand{\coin}{\mathrm{coin}}
+\newcommand{\allobs}{\mathrm{all}}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Statistical physics \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+How much irreversibility can\\local observations miss?\par}
+\vspace{6pt}{\large\itshape Exact limits for memory, prediction and codes on graphs\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}\hfill Nicolas Breuillaud, research coordination}
+\par{\small\color{slate}17 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+Imagine a stationary network in which every small group of sites
+looks the same forward and backward in time. How large can the
+time asymmetry of the whole system be? We study binary updates
+of bounded range on bounded-degree graphs, with fresh local
+randomness and independent final flips of probability $p$.
+We give an exact answer in terms of the largest fraction $\theta$ of
+vertices that can sustain expansion on growing scales.
+
+\band{The maximum hidden path divergence per site and step is
+\[
+       \theta\, (1/2-p)\log_2\frac{1-p}{p}.
+\]
+The upper bound requires local symmetry only on pairs of consecutive
+frames. The matching construction makes every bounded collection
+of movable sensors report independent fair bits for any duration.}
+
+The same fraction gives the maximum hidden one-step memory in
+units of binary channel capacity, the minimax prediction cost at
+every positive R\'enyi order in the corresponding units, and the
+largest rate of binary codes with local checks and growing distance.
+Linear codes suffice. The graph family is given in advance.
+
+We take the observation width to infinity uniformly in system
+size at each fixed interaction range, then take the supremum
+over finite ranges. The common fraction vanishes precisely on
+hyperfinite families. A graph with two macroscopic regions can
+realize any intermediate value. All statements concern statistical
+time reversal with fixed site labels.
+
+\pg{What can be hidden from every sensor?}\label{intro}
+Take two consecutive images of a network. An experimenter may
+inspect the same $k$ sites in both images, chosen anywhere, and
+repeat the experiment on fresh samples. Suppose every such
+two-image distribution is invariant under exchange of the images.
+Even with exact distributions, can the entire pair carry a
+reliable indication of its order?
+
+An XOR gate with two inputs already explains part of the problem.
+Lynn, Holmes, Bialek and Schwab exhibit irreversibility invisible
+at pair order \cite{lynn,lynnlong}. The unresolved issue we
+address here is quantitative. The number of sensors can be
+arbitrarily large, the interaction radius must stay fixed as this
+number grows, and the network on which a construction must fit
+is specified in advance. We ask for the largest possible hidden
+signal per site, including its constant.
+
+\sub{A network with a continuously variable answer}
+Join a bounded-degree expander to a path by a single edge.
+Suppose the expander occupies fraction $u$ of a growing network.
+For a final flip probability $p=0.1$, our answers are as follows.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Expander fraction $u$ & $0$ & $1/2$ & $1$\\
+\midrule
+Hidden time asymmetry & $0$ & $0.6340$ & $1.2680$\\
+Hidden memory & $0$ & $0.2655$ & $0.5310$\\
+Worst-case one-sided log loss & $0$ & $0.4240$ & $0.8480$\\
+Local code rate & $0$ & $0.5000$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small\color{slate}Limiting values in bits per site, rounded.
+Time asymmetry is measured per transition. The loss is excess
+over the true log loss. The geometric calculation is in
+Section~\ref{examples}.}
+
+A single construction approaches the first two maxima
+simultaneously. It has a reversible counterpart with the same
+memory and exactly the same local records. The two processes
+even have the same list of probabilities of full movies of
+every fixed length. Which movies carry those probabilities
+determines whether one can see an arrow of time.
+
+\pg{Dynamics and observations}\label{model}
+Let $\GG$ be a nonempty family of finite nonempty undirected
+simple graphs of maximum degree at most $D$, with $D\ge2$.
+The labeled graph $G=(V,E)$ is known, $n=|V|$, and $B_R(S)$
+is the closed graph neighborhood of $S$ of radius $R$.
+We use $\vol_R=(D+1)^R$ as a bound for one ball.
+All information quantities are in bits. Write $\ln$ for the
+natural logarithm and $\log$ for $\log_2$.
+
+\sub{A local update}
+Given the current frame $x\in\bits^V$, generate the next frame
+by
+\[
+   Z_i=f_i(x_{B_R(i)},U_{B_R(i)}),\qquad
+   Y_i=Z_i\oplus E_i,\quad E_i\sim{\rm Bernoulli}(p).             \tag{1}
+\]
+The site seeds $U_i$ are independent, with fresh draws at
+each step. A seed may contain several bits. All final flips
+are independent of each other and of the input and seeds.
+Fix $0<p<1/2$. Nearby sites may share a seed. Functions may
+depend on the graph and the site. There is no persistent hidden
+state. The flips are part of the dynamics.
+
+Write $P_x(y)=P(y\mid x)$, $\pi$ for the unique stationary law
+and $J(x,y)=\pi(x)P_x(y)$. Positivity follows from the flips.
+For any other specified outputs, the conditional probability of
+either value at an omitted site given $x$ is between $p$ and $1-p$.
+
+\sub{Two experiments}
+The panel data $\mathcal J_k$ are all laws $J_B$ of $(X_B,Y_B)$
+with $|B|\le k$. Exact tables on different panels convey no
+information about their fluctuations on a common batch. Put
+\[
+  \Delta_k=\max_{|B|\le k}\TV(J_B,J_B^{\rev}),\qquad
+       J_B^{\rev}(u,v)=J_B(v,u),                                \tag{2}
+\]
+where $\TV$ is half the $\ell^1$ distance.
+
+The stronger experiment supplies the laws of all records
+obtained by reading at most $k$ distinct sites per frame of a
+stationary movie. Choices may adapt to earlier answers, including
+within the frame. Call these \emph{coin records} when every such
+experiment agrees with independent fair bits at all sites and
+times. A repeated read of one site in one frame returns its
+previous value. Coin records imply $\Delta_k=0$.
+
+\pg{Four quantities on the same graph}\label{four}
+\sub{Time and memory}
+For a stationary pair let
+\[
+  \sigma=\frac1nD_{\rm KL}(J\Vert J^{\rev})
+     =\frac1n\E_J\log\frac{P_X(Y)}{P_Y(X)},\qquad
+  m_1=\frac1nI(X;Y),\qquad h=\frac1n H(Y\mid X).
+\]
+Stationarity cancels the average of $\log\pi(X)-\log\pi(Y)$.
+For $T$ transitions, divergence of the movie law from its reversal
+is $nT\sigma$. All coordinates are even under reversal. Converting
+this divergence to heat would require a physical model.
+
+Let $\arr_{R,k}(G)$ be the largest possible $\sigma$ in (1)
+with $\Delta_k=0$. Let $\memb_{R,k}(G)$ be the largest possible
+$m_1$ with coin records. Use suprema throughout. Define
+$\cred_{R,k}(G)$ to be the largest gap in $h$ between two laws
+of (1) with identical panel data, with no symmetry requirement.
+
+\sub{Predicting a full outcome}
+After seeing $\mathcal J_k$ a predictor chooses a distribution
+$Q_x$ for every input. For $0<\alpha\le\infty$ define
+\[
+ \risk_{\alpha,R,k}(G)
+  = \inf_{\widehat Q}\ \sup_{P\ {\rm in}\ (1)}
+       \ \max_x\ \frac{D_\alpha(P_x\Vert\widehat Q_x(\mathcal J_k))}{n}.
+                                                                    \tag{3}
+\]
+Predictors may use $G,R,p$ and need not be local. For
+$\alpha\ne1,\infty$ the divergence equals
+$(\alpha-1)^{-1}\log\sum_y P(y)^\alpha Q(y)^{1-\alpha}$.
+At one use KL, at infinity use $\max_y\log(P(y)/Q(y))$.
+Two cases of practical interest are excess expected
+log loss and worst-case one-sided regret.
+
+\sub{Storing a word with local constraints}
+A binary code $\mathcal C\subseteq\bits^V$ is defined by checks
+of radius $R$ if it consists of all assignments satisfying a
+collection of predicates, each supported in one radius-$R$
+ball. No auxiliary sites are allowed. Write $\rankc_{R,k}(G)$
+for the supremum of $n^{-1}\log|\mathcal C|$ over nonempty such
+codes of minimum Hamming distance strictly greater than $k$.
+A singleton has infinite minimum distance.
+
+\pg{The common geometric quantity}\label{geometry}
+For $a>0$ and integer $K\ge1$ put
+\[
+ s_{a,K}(G)=\max_{S\subseteq V}\frac{|S|}{n}
+ \quad\text{subject to}\quad
+ |\partial_{G[S]} F|\ge a|F|
+ \quad (F\subseteq S,\ 1\le |F|\le K).                          \tag{4}
+\]
+Here the boundary counts edges to $S\setminus F$. The empty set
+is allowed. Expansion is required inside the selected subgraph
+only up to size $K$. It need not hold up to half its size.
+Define
+\[
+    \theta(\GG)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                         \sup_{G\in\GG}s_{a,K}(G).               \tag{5}
+\]
+The inner limit decreases, and the outer one increases as $a$
+decreases. Both exist. For any of the quantities on the previous
+page use the convention
+\[
+   \overline{F}=\sup_{R<\infty}\lim_{k\to\infty}
+                             \sup_{G\in\GG} F_{R,k}(G).           \tag{6}
+\]
+The radius is a fixed nonnegative integer in the inner limit.
+All the quantities are nonincreasing in $k$. The graph, rule
+or code may change with $k$.
+
+\sub{Theorem 1. Exact limits}
+Let $H_\alpha(p)$ be the R\'enyi entropy of a rate-$p$ bit. Put
+\[
+  C_\alpha=1-H_\alpha(p),\qquad \Gamma=(1/2-p)\log((1-p)/p).
+\]
+For every family and noise level above, and every $0<\alpha\le\infty$,
+\[
+ \boxed{\quad
+   \frac{\overline{\arr}}{\Gamma}
+    =\frac{\overline{\memb}}{C_1}
+    =\frac{\overline{\cred}}{C_1}
+    =\frac{\overline{\risk}_{\alpha}}{C_\alpha}
+    =\overline{\rankc}=\theta(\GG).
+       \quad}                                                     \tag{7}
+\]
+The first equality still holds if time asymmetry is maximized
+only over systems with coin records. The same prediction costs
+hold if the learner receives all movable-sensor laws. Linear
+parity checks alone attain the code limit, even though arbitrary
+predicates are allowed. Each maximum is a limit of worst cases,
+with no assertion of attainment on one finite graph.
+
+\band{In order, (7) concerns hidden time asymmetry, hidden memory,
+ambiguity of the entropy rate, minimax prediction and local
+code rate. For example $C_\infty=\log(2(1-p))$ and
+$C_1=1-\HH(p)$ uses ordinary binary entropy.}
+
+The constant $\Gamma$ also has a statistical meaning. For
+$b_p$ a rate-$p$ bit and $u$ a fair bit, direct substitution
+gives
+\[
+        \Gamma=D_{\rm KL}(b_p\Vert u)+D_{\rm KL}(u\Vert b_p).
+\]
+The first term alone equals $C_1$. To hide the entire arrow
+the construction must also approach the reverse divergence.
+
+\pg{Prior results and the question of sharpness}\label{context}
+\sub{Local evidence for a time arrow}
+The hierarchy of Lynn et al.\ \cite{lynn,lynnlong} resolves
+irreversibility by interaction order. The XOR example has no
+pair contribution. Their multipartite setting allows a single
+coordinate to change at a time in the relevant decomposition.
+Here all sites can change in one update. Luppi et al.\
+\cite{luppi} study higher-order contributions through information
+decomposition. Aguilera and Kolchinsky \cite{ak} study the
+contribution of higher orders in the kinetic Ising model.
+
+Ehrich \cite{ehrich} optimizes a lower estimate compatible with
+partially hidden dynamics. Aguilera, Ito and Kolchinsky \cite{aik}
+minimize relative entropy at prescribed observable expectations.
+Cheng, Bao and Hou \cite{cheng} increase temporal depth under
+a different observation scheme. We maximize the signal that
+can escape a spatial restriction even for unlimited duration.
+The boundary argument of Maes, Redig and Verschuere \cite{maes}
+is an important precedent for localizing path quantities.
+Other upper bounds use dynamical activity and rate ratios
+\cite{nh} or cycle affinity \cite{lp}.
+
+\sub{Geometry, local randomness and codes}
+Hyperfiniteness and its links to graph limits and amenability
+are classical \cite{schramm,elek}. The subgraph criterion in
+Elek's Proposition 2.2, attributed there to Kaimanovich, is
+particularly relevant to (4). Entropy inequalities for functions
+of independent seeds \cite{chv} and the local coordination
+criteria of Hutchcroft, Rospuskova and Tamuz \cite{hrt} and
+Peretz and Kraizberg \cite{pk} relate local randomness to
+expansion. The Ornstein--Weiss example \cite{gs} also warns
+against inferring source entropy from local outputs.
+
+Expander codes and local generation of limited independence
+are established methods \cite{ss,dlw}. Baspin \cite{baspin},
+Proposition 19, gives a partial converse using a locally
+embeddable expander, with a logarithmic loss in the displayed
+construction on page 13. Our rate is measured on every vertex
+of the prescribed graph. We use expansion through a growing
+cutoff and obtain a fraction approaching one of the selected
+region. Section~\ref{prediction} uses familiar R\'enyi radius
+ideas \cite{nak,yav}. The proposed contribution is the common
+value (7) with these quantifiers and a matching realization.
+
+\pg{Removing small regions with few outgoing edges}\label{peel}
+We first prove finite upper bounds. Fix $a>0$, $G$, $R$ and
+$k\ge \vol_R$. As long as possible remove a nonempty set $F$
+of size at most $k$ with fewer than $a|F|$ edges to the rest
+of the current graph. Write $F_1,\ldots,F_j$ for the sets
+in removal order, and $S$ for the remainder.
+Then $|S|\le n s_{a,k}(G)$ by (4). All edges between
+different parts were counted when their earlier part was
+removed. There are at most $an$ such edges.
+
+\sub{Lemma 2. A partition with independent interiors}
+For each part $A$ keep the sites $I_A=\{i:B_R(i)\subseteq A\}$.
+Denote by $B$ all discarded sites, $b=|B|$, and put $L=I_S$.
+Then
+\[
+    b\le 2\vol_R an,\qquad
+    V=B\ \dot\cup\ L\ \dot\cup\ \bigcup_j I_{F_j}.              \tag{8}
+\]
+Indeed every discarded site is within distance $R$ of a cut
+endpoint. Given $x$, the output vectors on the retained
+interiors are independent because they use disjoint sets of
+seeds. Their conditional laws depend only on $x$ in the
+corresponding part. The factors
+$P_x(y_{I_{F_j}})$ are obtained exactly by conditioning within
+$J_{F_j}$, since $\pi$ has full support.
+
+The conditional joint likelihood thus satisfies
+\[
+ P_x(y)=P_x(y_L)\prod_j P_x(y_{I_{F_j}})\,
+              P_x(y_B\mid y_{V\setminus B}).                    \tag{9}
+\]
+The last factor lies between $p^b$ and $(1-p)^b$. This proves
+all assertions of the lemma. \End
+
+\sub{The geometric zero set}
+A family is hyperfinite if for every $\epsilon>0$ one can cut
+at most $\epsilon n$ edges per graph to leave components of
+uniformly bounded size. If $\theta=0$, take $a$ small, take
+$k$ large to make $s_{a,k}$ uniformly small, then isolate the
+remainder at cost at most $D|S|$ extra edges. Conversely, if
+cutting $\epsilon n$ edges leaves pieces of size at most $K$,
+intersect them with a set in (4). Summing boundaries counts
+each crossing edge twice, so $a s_{a,K}\le2\epsilon$.
+This proves $\theta=0$ exactly on hyperfinite families.
+
+\pg{How much reversal can the remainder hide?}\label{jensen}
+\sub{Proposition 3. A finite bound with observational error}
+Let $\ell=\log((1-p)/p)$. For every system of (1) and $k\ge\vol_R$,
+\[
+  \boxed{\quad \sigma\le \Gamma s_{a,k}(G)
+                  +\ell\,(\Delta_k+2\vol_R a) .\quad}            \tag{10}
+\]
+In particular a small departure from time symmetry of every
+panel costs at most $\ell$ times its worst total variation error.
+
+\key{Proof}
+Take the log ratio in (9) and average under $J$. The last
+factor contributes at most $b\ell$ before division by $n$.
+For a small part $F$, the difference of the expectations of
+$\log P_X(Y_{I_F})$ under $J$ and $J^{\rev}$ is at most
+$|I_F|\ell\Delta_k$. This function depends only on the two
+frames on $F$ and its range has length at most $|I_F|\ell$.
+
+For the remaining interior $L$, conditioning on the ideal bits
+gives $H(Y_L\mid X)\ge |L|\HH(p)$. To control the reverse
+cross entropy put $u_i(x)=\Pr[Z_i=1\mid x]$ and
+$w_i(x,y)=\Pr[Z_i\ne y_i\mid x]$, evaluated using a fresh
+independent copy of the ideal update. Jensen's inequality for
+the mixture over $Z_L$ gives
+\[
+ -\log P_y(x_L)\le |L|\log\frac1{1-p}
+                              +\ell\sum_{i\in L}w_i(y,x).
+\]
+The expectation of $w_i(Y,X)$ differs from that of $w_i(X,Y)$
+by at most $\Delta_k$, since $w_i$ takes values in $[0,1]$ and
+uses just $B_R(i)$. Two independently generated ideal bits at
+one site differ with probability $2u_i(1-u_i)$. Thus
+\[
+ \E[w_i(X,Y)\mid X=x]
+        = p+2(1-2p)u_i(x)(1-u_i(x))\le 1/2 .
+\]
+Subtract the entropy lower bound. Each remaining site costs at
+most $\log(1/(1-p))+\ell/2-\HH(p)+\ell\Delta_k
+=\Gamma+\ell\Delta_k$. Summing proves (10). \End
+
+The independent copy is essential here. The actual ideal bit
+of the transition disagrees with its output with probability
+$p$. Substituting that probability into this proof would give
+an incorrect upper bound.
+
+\pg{Upper bounds from one missing region}\label{upper}
+Write $I=\bigcup_j I_{F_j}$ and $M=V\setminus I$. Thus
+$|M|/n\le s_{a,k}(G)+2\vol_R a$. For $\alpha>0$ the entropy
+$H_\alpha(\mu)=(1-\alpha)^{-1}\log\sum_z\mu(z)^\alpha$
+uses the continuous extensions at one and infinity.
+
+\sub{Entropy, memory and prediction}
+Conditional on $x,y_I$, the law on $M$ is a mixture of
+translates of $|M|$ independent flips. The final flips on $M$
+remain independent even after conditioning. Its R\'enyi entropy
+is at least $|M|H_\alpha(p)$ by convexity of the power sum
+above order one and concavity below one. At infinity use the
+maximum atom, and at one use entropy concavity.
+
+The term $H(Y_I\mid X)$ is known from the panels by Lemma~2.
+The remaining conditional Shannon entropy lies in
+$[|M|\HH(p),|M|]$. This proves $\cred_{R,k}\le C_1|M|/n$.
+Coin records allow comparison to independent fair frames,
+so $m_1\le 1-h\le C_1|M|/n$ for those systems.
+
+Use the predictor $Q_x(y)=P_x(y_I)2^{-|M|}$. In the power
+sum for $D_\alpha(P_x\Vert Q_x)$ the conditional power sums on
+$M$ are averaged with weights $P_x(y_I)$. The entropy bound
+therefore gives $D_\alpha(P_x\Vert Q_x)\le C_\alpha |M|$.
+For $\alpha=1$ use the KL chain rule, and for infinity take
+the largest conditional atom. This holds for every $x$.
+
+\sub{Local checks}
+Any code of distance greater than $k$ is determined by its
+restriction to $M$. Otherwise two words agree there and differ
+on some $I_F$. Replace just that interior in one by the other's
+values. Every check touching $I_F$ has its center in $F$, hence
+cannot touch another retained interior. Its other sites either
+agree or were replaced, so every check still holds. The new
+word differs on at most $k$ sites, a contradiction. Thus
+$\log|\mathcal C|\le |M|$, even for nonlinear checks.
+
+For fixed $R,a$, take the supremum over $G$ and let $k$ grow.
+Then let $a$ decrease to zero, finally taking the supremum over
+$R$. Together with (10) this proves all upper bounds in (7).
+
+\pg{Using nearly all of an expanding region}\label{pack}
+We now construct the matching systems on the given graph.
+The fraction of sites lost in the construction must be made
+arbitrarily small. A positive density of separated centers
+would suffice only for a qualitative result.
+
+\sub{Lemma 4. Local binary matrix}
+Fix $D,a>0$ and $0<\eta<1/4$. There are constants $K_0,r,C$
+depending only on these parameters with the following property.
+Suppose $K\ge K_0$ and nonempty $S$ satisfies (4).
+Inside $S$ there are $m$ disjoint triples, each of diameter
+at most four, with
+\[
+                  3m\ge (1-\eta)(|S|-2|S|/(K+1)).              \tag{11}
+\]
+Choose one center per triple. There is a binary matrix $A$
+with one row per triple, columns indexed by sites of $S$,
+and at most $\eta m$ columns. Every nonzero entry is within
+distance $r$ of its row's center. Every set of at most
+$\lfloor K/C\rfloor$ rows is independent over $\FF$.
+
+\sub{Packing the triples}
+Every component of $G[S]$ has more than $K$ vertices.
+Root a spanning tree of each component and process it from
+the leaves up. Each child passes up zero, one or two unused
+vertices. A nonempty remainder contains the child and possibly
+one of its children. At a vertex combine these remainders with
+the vertex itself. All candidates lie within distance two
+of the vertex. If the count is one modulo three keep the
+vertex. If it is two modulo three keep the vertex and one
+child present in the pool. Otherwise keep none. Group all
+others into triples. This maintains the invariant and loses at
+most two vertices per component. Let $M_0$ be the initial
+number of triples, and select any member of each as its center.
+
+\sub{Placing the sources}
+Use distances in $G[S]$. Fix an integer $s$ with
+$12/(s+1)\le\eta$, and take $K_0\ge\max(4,s)$.
+A maximal set $B_0$ of sites at pairwise distances greater
+than $2s$ covers $S$ within $2s$. The disjoint radius-$s$
+balls each have at least $s+1$ sites. Thus
+$|B_0|\le |S|/(s+1)$ and $M_0\ge |S|/6$.
+
+\pg{Local independence from few random bits}\label{matrix}
+\sub{Proof of Lemma 4, continued}
+Let $j$ be an integer to be chosen, put $r=2s+j$, $C=\vol_j$,
+and enlarge $K_0$ to at least $C$. For any set of $h\le K/C$
+centers, grow its neighborhood $j$ times in $G[S]$. Before
+each expansion its size is at most $h\vol_j\le K$, so it
+grows by a factor at least $1+a/D$. The grown set is covered
+by radius-$2s$ balls of sources within distance $r$ of some
+chosen center. These centers therefore have at least $uh$
+available columns in their union, where
+\[
+        u=\frac{(1+a/D)^j}{\vol_{2s}}.
+\]
+Choose $j$ so large that $u\ge 2\log \vol_{2r}+\log(4/\eta)$.
+The left side grows exponentially in $j$, the right side
+only linearly.
+
+\sub{Deleting short dependencies}
+Independently place fair bits in all entries at distance at
+most $r$ from their center, with zeros elsewhere. For each
+fixed set of $h$ rows as above, the probability of zero sum
+is at most $2^{-uh}$. Each available column supplies an
+independent fair parity.
+
+Join centers at distance at most $2r$. If a row set sums to
+zero, each of its connected components does too because
+different components have disjoint column supports. There are
+at most $M_0\vol_{2r}^{\,2(h-1)}$ connected $h$-sets by walking
+a spanning tree out and back from a root. The expected number
+of connected zero sums through size $\lfloor K/C\rfloor$ is at
+most
+\[
+ M_0\sum_{h\ge1}\vol_{2r}^{\,2(h-1)}2^{-uh}<\eta M_0 .
+\]
+Take a realization with fewer than $\eta M_0$ such sums and
+delete one triple from each, taking the union of deletions.
+No new dependency appears among remaining rows. Their count
+$m$ satisfies (11) and $m\ge |S|/12$. Hence $|B_0|\le\eta m$.
+Sources can coincide with active or deleted sites, as their
+fresh bits require no extra state. This proves Lemma~4. \End
+
+The matrix is fixed before sampling. The proof gives existence
+and makes no claim of efficient search for that matrix.
+
+\pg{One matrix, two dynamics and a code}\label{construct}
+Let $W=\operatorname{im}A\subseteq\FF^m$, $d=\dim W\le\eta m$
+and $k=\lfloor K/C\rfloor$. For a uniform source vector $U$
+and independent rate-$p$ flips $E$, let $q$ be the law of
+$AU\oplus E$. Every projection onto at most $k$ coordinates
+is uniform by row independence. Write $\lambda$ for uniform
+measure on $\FF^m$.
+
+Each triple contributes one bit to each of three groups.
+Draw independent words $Z_1,Z_2,Z_3$ of law $q$, using three
+fresh bits at each source, one per group. Here $Z_i$ denotes
+an entire noise word including its final flips. On the active
+groups use one of the following updates, with subscripts
+modulo three.
+\[
+    \text{Copy}\quad Y_i=X_i\oplus Z_i,\qquad
+    \text{Cycle}\quad Y_i=X_{i-1}\oplus Z_i .                    \tag{12}
+\]
+Other sites reset to independent fair bits, generated before
+the final flips. Both rules have range at most $r+4$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.36cm,y=.8cm,every node/.style={font=\small}]
+\foreach \x/\title in {0/Copy,5/Cycle}{
+ \node[navy,font=\sffamily\bfseries\small] at (\x+1,1.66){\title};
+ \foreach \i in {0,1,2}{
+  \pgfmathtruncatemacro{\j}{\i+1}
+  \node[draw=teal,fill=light,rounded corners=3pt,minimum width=9mm] (a\x\i) at (\x+\i,.67){$X_{\j}$};
+  \node[draw=teal,fill=light,rounded corners=3pt,minimum width=9mm] (b\x\i) at (\x+\i,-1.13){$Y_{\j}$};}}
+\foreach \i in {0,1,2}{\draw[->,navy,thick] (a0\i)--(b0\i);}
+\draw[->,teal,thick] (a50)--(b51);
+\draw[->,teal,thick] (a51)--(b52);
+\draw[->,rust,thick,preaction={draw=white,line width=3pt}] (a52)--(b50);
+\end{tikzpicture}
+
+{\small\color{slate}Each arrow adds an independent noisy word.
+The cycle moves a bit only within its own triple.}
+\end{center}
+
+Both kernels preserve the uniform law. Copy is symmetric.
+For either kernel, any $k$ next sites are uniform given the
+entire current state. Iterating conditional probabilities proves
+coin records for fixed schedules. Each leaf of an adaptive
+schedule specifies a fixed list of values, proving the same
+for adaptive observations.
+
+\key{The code}
+On each group take $W^\perp=\ker A^{\mathsf T}$ and fix every
+unused coordinate to zero. Each parity check is centered at
+its source and each fixed bit is checked at its own site. The code has dimension $3(m-d)$ and distance greater
+than $k$. A lighter nonzero word would give a row dependency.
+
+\sub{Nine sites that can be checked by hand}
+Use three successive triples on a path. On each group take
+the uniform word $(u,u\oplus v,v)$ on the even subspace $W$,
+using independent fair bits
+at its first two sites. Range three suffices. At $p=0.1$ each
+even word has probability $0.189$, each odd one $0.061$.
+Two sensors give coin records forever, yet on a complete pair
+the optimal equal-prior error for Cycle is $77/250$. Sum the
+smaller of the two conditional likelihoods over $512^2$ pairs
+and divide by $2\cdot512$. The accompanying script does this
+exactly.
+
+\pg{Approaching both limits with one process}\label{saturate}
+The two updates have the same normalized memory,
+\[
+       m_1=1-h=\frac{3}{n}\big(m-H(q)\big)
+                  \ \ge\ \frac{3m}{n}(C_1-\eta),                \tag{13}
+\]
+since the ideal noise word uses at most $d$ bits of entropy.
+The same expression is the entropy-rate gap from fresh noise.
+If $T$ cyclically permutes the groups, the map
+$x_t\mapsto T^{-t}x_t$ converts each Cycle movie into a Copy
+movie of the same mass, by invariance of the noise under $T$.
+Time reversal here keeps labels fixed, so the two path
+divergences can differ.
+
+\sub{The reverse residual is uniform}
+For Cycle, each word $X_i\oplus Y_{i-1}$ in the reverse
+likelihood equals $X_i\oplus X_{i-2}\oplus Z_{i-1}$.
+Its law is $\lambda$, since the input words are independent
+uniform under stationarity. Joint independence of the reverse
+residuals is unnecessary. Hence
+\[
+  n\sigma=3\big(\E_\lambda[-\log q]-H(q)\big)
+      =3\big(D_{\rm KL}(q\Vert\lambda)+D_{\rm KL}(\lambda\Vert q)\big).
+                                                                    \tag{14}
+\]
+For a uniform word $V_0$ let $D_W$ be its Hamming distance
+to $W$. Every term of the mixture $q(V_0)$ is bounded by
+$(1-p)^m2^{-\ell D_W}$. Moreover,
+\[
+             \E D_W\ge m/2-\sqrt{md\ln(2)/2}.
+\]
+Indeed for fixed $w$, Hoeffding's exponential moment bound gives
+$\E\exp(t(m/2-d_H(V_0,w)))\le\exp(mt^2/8)$ for $t>0$.
+Bound the maximum exponential by the sum over $2^d$ choices
+and minimize $d\ln(2)/t+mt/8$, using a limit for $d=0$.
+Substitution in (14) yields
+\[
+  \boxed{\quad \sigma\ge \frac{3m}{n}
+       \left(\Gamma-\eta-\ell\sqrt{\eta\ln(2)/2}\right).\quad}    \tag{15}
+\]
+The reverse cross entropy approaches the Jensen bound from
+Section~\ref{jensen}. A small number of hidden random bits can
+make every observed bit exactly fair while the whole noise word
+remains close to a low-dimensional subspace.
+
+\sub{Locally reversible records can contain memory}
+For the nine-site example (14) gives $\sigma\simeq0.139222$ bits
+per site and step. Add an independent tenth bit which copies
+its past value and then flips at rate $0.1$. Its two-frame law
+is symmetric with persistence probability $0.9$. All $45$
+two-site panels are now time symmetric, but some are correlated
+across time. The total path divergence is unchanged, so the rate
+per site becomes $0.125300$ bits. This illustrates the difference
+between the hypotheses on the two sides of Theorem~1.
+
+\pg{Prediction and the order of the limits}\label{prediction}
+\sub{A translation argument for every order}
+Take Cycle and add any fixed mask $z\in\FF^n$ to every output.
+This may be done immediately before the final flips. Uniform
+stationarity and all coin records are preserved. For fixed $x$
+the collection of conditional output laws contains every
+translate of a distribution $\mu$ with three independent
+$q$ words and fair remaining coordinates.
+
+On a binary cube of size $N$ the minimax R\'enyi divergence
+for the translates of $\mu$ is $\log N-H_\alpha(\mu)$.
+Uniform prediction attains it. For the reverse inequality,
+average the power sum against a candidate $Q$ over translations.
+The result is
+\[
+       \frac1N\left(\sum_y\mu(y)^\alpha\right)
+                    \left(\sum_y Q(y)^{1-\alpha}\right).
+\]
+At $\alpha>1$ this is minimized at uniform $Q$, and at
+$0<\alpha<1$ it is maximized there. Choose a translate on the
+appropriate side of the average and use the sign of
+$\alpha-1$. At one, the average KL is the uniform prediction
+cost plus $D_{\rm KL}(\mathrm{uniform}\Vert Q)$. At infinity
+align a largest atom of $\mu$ with a smallest atom of $Q$.
+
+The entropy $H_\alpha(q)$ is at most $d+mH_\alpha(p)$.
+It comes from the joint word of $d$ fair bits and $m$ flips
+by a deterministic map. Merging atoms cannot increase any
+of these entropies. Additivity on products gives
+\[
+             \risk_{\alpha,R,k}\ge (3m/n)(C_\alpha-\eta) .       \tag{16}
+\]
+This holds even with access to all the movable-sensor laws.
+
+\sub{Completion of Theorem 1}
+Fix $a,\eta$ and take $K$ arbitrarily large, with graphs and
+sets approaching the supremum in (4) over the family at that
+cutoff. If its limit is zero the lower bound is automatic.
+Otherwise use Lemma~4 with the same $R=r+4$ for all these
+graphs. The widths $\lfloor K/C\rfloor$ diverge. By (11)--(16)
+and the code dimension, each bound loses at most the packing
+loss and terms tending to zero with $\eta$. Now let $\eta$
+decrease, allowing the fixed range to increase, and finally
+let $a$ decrease to zero. This proves (7). \End
+
+\pg{How much evidence must a panel contain?}\label{certificate}
+\sub{A direct experimental consequence}
+Rearranging (10) gives a lower bound on local evidence,
+\[
+   \Delta_k \ \ge\
+   \frac{\sigma-\Gamma s_{a,k}(G)}{\ell}-2\vol_R a,
+                  \qquad k\ge\vol_R .                           \tag{17}
+\]
+Suppose the full divergence is known to exceed
+$\Gamma\theta(\GG)+\epsilon$. For any fixed $R$, first take
+$a$ small and then $k$ large so that the right side is at least
+$\epsilon/(2\ell)$, uniformly in system size. Some $k$-site
+experiment then detects the direction with success probability
+at least $1/2+\epsilon/(4\ell)$ under equal priors.
+This follows from the optimal binary testing identity
+$(1+\TV)/2$. The assertion is existential. Searching for the
+best panel can be expensive.
+
+\key{A finite example}
+On a path, cut into intervals of width $k$ with a possible
+short last interval. At most $2Rn/k$ sites lack a full
+interior neighborhood. The proof of (10) with no remainder
+gives $\sigma\le\ell(\Delta_k+2R/k)$, even using just these
+intervals in the maximum. If $p=0.1$, $R=1$ and
+$\sigma\ge0.1$ bits, some interval of at most $200$ sites
+permits success above $51\%$ on one pair in random order.
+
+\sub{What a hierarchy of lower bounds can miss}
+Let $P_T$ be a stationary movie law with $T$ transitions.
+For every fixed observation pattern on at most $k$ sites per
+frame, constrain its probability. Following the variational
+principle of Aguilera, Ito and Kolchinsky \cite{aik}, set
+\[
+  S_{k,T}=\frac1{nT}\min_N D_{\rm KL}(N\Vert P_T^{\rev}),
+\]
+where $N$ ranges over all path laws matching these probabilities
+under $P_T$. The minimum
+is zero exactly when $P_T^{\rev}$ matches them. Indeed the
+feasible set is compact and KL is zero only at the reference.
+This forces $\Delta_k=0$ by looking at two consecutive frames.
+Coin records make the minimum zero at every horizon.
+
+\key{Corollary 5}
+The maximum $\sigma$ compatible with $S_{k,T}=0$, in the sense
+of (6), is exactly $\Gamma\theta(\GG)$. This remains true for
+any prescribed positive horizon depending on $G,k$, or with
+zero required at all horizons simultaneously. The upper bound
+follows from (10) and the lower bound from Cycle.
+
+The constraints here match individual pattern expectations.
+Jointly observing every one-site indicator on the same movie
+would reveal that entire movie. A bound based on such a joint
+observation answers a different question.
+
+\pg{Training locally and deciding globally}\label{test}
+\sub{Corollary 6. A test on a new pair}
+Assume uniform stationarity. A learner trains on $\mathcal J_k$
+and then sees a complete fresh pair in a uniformly chosen order.
+Write $e$ for its risk and $e_*$ for the risk with the true law
+known, as in likelihood tests of time direction \cite{seif}.
+The following property holds exactly when $\theta=0$.
+
+\band{For each fixed $R$ and $\epsilon>0$ a width $k$ independent
+of $n$ permits a trained test with
+$n^{-1}\log(e/e_*)\le\epsilon$ uniformly over graphs and systems.}
+
+\key{Proof}
+When $\theta=0$, partition into bounded pieces with at most
+$\delta n$ cut edges. Use the log ratio for the interior factors
+of (9), now with no remainder. It differs from the true log
+likelihood ratio by at most $2\vol_R\delta n\ell$, since the
+stationary endpoint masses agree. On any pair for which the
+sign is wrong, the ratio of the two masses is bounded in either
+direction by $2^{2\vol_R\delta n\ell}$. The excess factor in
+error is bounded by the same number after summation.
+Choose $\delta$ small and $k$ at least the largest piece size.
+
+If $\theta>0$ choose $a$ giving a positive limiting fraction.
+Fix $p<t<1/2$ and $\eta<1-\HH(t)$. Use Cycle on a growing
+sequence with $m=\Omega(n)$ and diverging widths. Its time
+reverse is the inverse cycle with fresh noise of the same
+law. Both systems have identical training records. They
+interchange the two test labels, so the risks of any one
+trained rule sum to one, even with randomized training.
+
+For a known orientation, test whether $Y_2\oplus X_1$ is within
+Hamming distance $tm$ of $W$. Forward failure has probability
+at most $\exp(-2m(t-p)^2)$ by concentration of the flip count.
+In reverse the residual is uniform. A union bound over the
+$2^d$ Hamming balls gives false acceptance probability at most
+$2^{-m(1-\eta-\HH(t))}$. Thus $e_*\le2^{-\Omega(n)}$ while
+one trained risk is at least $1/2$. This proves necessity even
+for the stronger training experiment. \End
+
+The two systems have the same $\sigma$. Knowing its value
+exactly would still leave their directions ambiguous.
+
+\pg{Examples and the role of uniformity}\label{examples}
+\sub{A tunable example}
+For $0<u<1$ let $G_j$ join an expander of size $N_j\to\infty$
+and a path of size $L_j$ by one edge, with
+$N_j/(N_j+L_j)\to u$. Assume the expanders have edge expansion
+at least $a_0>0$ for sets of size at most $N_j/2$.
+For any $a\le a_0$ and fixed $K$, the expander itself
+eventually witnesses $s_{a,K}(G_j)\ge N_j/(N_j+L_j)$.
+
+For the converse take $K>2/a$. The path vertices selected by
+(4) form runs. Any run not attached to the expander is a
+component. If its size is at most $K$ it violates (4), and if
+larger, a segment of size $K$ has boundary at most two.
+Join the bridge at an endpoint of the path. If the attached
+run has length at least $K$, its first $K$ vertices again have
+boundary at most two, a contradiction. The whole
+attached run has boundary at most one, so its length is at
+most $1/a$. Each fixed finite graph eventually has $s_{a,K}=0$.
+Taking the limits proves $\theta=u$, giving the table in
+Section~\ref{intro}. Pure paths and pure expander families
+give the endpoints.
+
+\sub{Linear observation budgets}
+On bounded-degree expanders take $S=V$ and $K=\lfloor n/2\rfloor$.
+At any desired slack in (7), the proof yields a fixed radius
+and a fixed positive fraction of sites per frame that can be
+read without seeing any departure from coin records.
+For general families with $\theta>0$ the guaranteed width
+diverges but need not be linear. For example, take $j$ disjoint
+copies of an expander of size $j$ along an available sequence
+of sizes. Then $\theta=1$, yet a panel of size $j=\sqrt n$
+can capture each whole component. Independent local seeds
+make the transition a product across components.
+
+\sub{Why the limit order matters}
+If the radius can grow with the graph before the width limit,
+even a path can simulate any rule on a graph of the same size
+by reading all inputs and seeds. This would give the expander
+answers on paths. Fixed-range conclusions cannot be drawn
+from the outer supremum alone.
+
+\pg{Limits of the claim and links to the earlier drafts}\label{scope}
+\sub{The independence that is needed}
+All upper bounds use two properties of the ideal update given
+$x$. Its marginal on $A$ depends only on the inputs in $B_R(A)$,
+and sets with disjoint input neighborhoods have independent
+outputs as groups. These properties suffice in place of the
+classical seed representation, with the same final flips.
+The lower examples have the representation (1), so (7) persists
+for the enlarged class. One example covered by the upper bounds
+is a fixed-depth local quantum circuit on a product encoding
+of the input bits, with independent gate environments, separate
+single-site measurements and independent flips of their recorded
+results. Disjoint backward cones give the required factorization.
+No statement about reconstructing coherent inputs follows.
+
+At the opposite extreme, if all output sites are conditionally
+independent given $x$, panels containing each radius-$R$ ball
+determine the full transition law on every graph. Local sharing
+of randomness is essential for the lower constructions.
+
+\sub{Relation to the accompanying manuscripts}
+The earlier \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/931f8725c28bda4802bdeafadb5805cb0fd00e16/papers/local-arrow-of-time/arrow.pdf}{paper on the arrow of time}
+establishes a qualitative criterion with a conditional probability
+floor. Its Lemma 5 and group rotation supply the starting point.
+The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/931f8725c28bda4802bdeafadb5805cb0fd00e16/papers/local-arrow-of-time/inference.pdf}{paper on noisy systems}
+allows an arbitrarily low source rate on separated centers
+and analyzes local training on long movies. A positive density
+of centers would leave a constant-factor gap in (7).
+Here a packing retaining almost every site, a local upper bound
+on reverse cross entropy, and a matching distance estimate close
+that gap. The present proof is self-contained.
+
+\sub{Open problems}
+Determine the sharp constants at a specified radius. Quantify
+how the required range grows with the slack and the expansion
+constant. Find efficient tests on the prescribed graphs. The
+results here allow exact population laws, graph-dependent rules
+and unbounded computation. They do not establish sample
+complexity from a single dependent trajectory or the physical
+cost of generating one.
+
+\clearpage
+\pdfbookmark[1]{References. Time and observation}{refsone}
+\renewcommand{\refname}{References on time and observation}
+\begingroup\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{6pt}\setlength{\parsep}{0pt}
+\bibitem{lynn}
+C.~W. Lynn, C.~M. Holmes, W. Bialek and D.~J. Schwab.
+Decomposing the local arrow of time in interacting systems.
+\doi{10.1103/PhysRevLett.129.118101}{Phys.\ Rev.\ Lett.\ 129, 118101 (2022)}.
+\ax{2112.14721}.
+
+\bibitem{lynnlong}
+C.~W. Lynn, C.~M. Holmes, W. Bialek and D.~J. Schwab.
+Emergence of local irreversibility in complex interacting systems.
+\doi{10.1103/PhysRevE.106.034102}{Phys.\ Rev.\ E 106, 034102 (2022)}.
+See Fig.~4. \ax{2203.01916}.
+
+\bibitem{luppi}
+A.~I. Luppi, F.~E. Rosas, G. Deco, M.~L. Kringelbach and
+P.~A.~M. Mediano. Information decomposition reveals hidden
+high-order contributions to temporal irreversibility.
+\ax{2308.05664} (2023).
+
+\bibitem{ak}
+M. Aguilera and A. Kolchinsky.
+\href{https://artemyk.github.io/assets/pdf/papers/Aguilera_2023_QuantifyingHigherOrderEP.pdf}{Quantifying
+higher-order entropy production in organized nonequilibrium states}.
+ALIFE (2023).
+
+\bibitem{ehrich}
+J. Ehrich. Tightest bound on hidden entropy production from
+partially observed dynamics.
+\doi{10.1088/1742-5468/ac150e}{J.\ Stat.\ Mech.\ 083214 (2021)}.
+\ax{2105.08803}.
+
+\bibitem{aik}
+M. Aguilera, S. Ito and A. Kolchinsky.
+Inferring entropy production in many-body systems using
+nonequilibrium maximum entropy.
+\doi{10.1103/xgkj-dxzh}{Phys.\ Rev.\ Lett.\ 136, 077101 (2026)}.
+See Eq.~(2) in \ax{2505.10444}.
+
+\bibitem{cheng}
+Y. Cheng, R. Bao and Z. Hou. Hierarchical reconstruction of
+time-arrow from multi-time correlations.
+\ax{2604.25749} (2026).
+
+\bibitem{maes}
+C. Maes, F. Redig and M. Verschuere. From global to local
+fluctuation theorems. Mosc.\ Math.\ J.\ 1, 421--438 (2001).
+\ax{cond-mat/0106639}.
+
+\bibitem{nh}
+T. Nishiyama and Y. Hasegawa. Upper bound for entropy production
+in Markov processes.
+\doi{10.1103/PhysRevE.108.044139}{Phys.\ Rev.\ E 108, 044139 (2023)}.
+\ax{2306.15251}.
+
+\bibitem{lp}
+S. Liang and S. Pigolotti. Thermodynamic bounds on time-reversal
+asymmetry. \doi{10.1103/PhysRevE.108.L062101}{Phys.\ Rev.\ E 108, L062101 (2023)}.
+\ax{2308.14497}.
+
+\bibitem{seif}
+A. Seif, M. Hafezi and C. Jarzynski. Machine learning the
+thermodynamic arrow of time.
+\doi{10.1038/s41567-020-1018-2}{Nature Physics 17, 105--113 (2021)}.
+\ax{1909.12380}.
+
+\clearpage
+\pdfbookmark[1]{References. Networks, codes and prediction}{refstwo}
+\noindent{\color{navy}\large\bfseries References on networks, codes and prediction}\par
+\bibitem{schramm}
+O. Schramm. Hyperfinite graph limits.
+\doi{10.3934/era.2008.15.17}{Electron.\ Res.\ Announc.\ 15, 17--23 (2008)}.
+\ax{0711.3808}.
+
+\bibitem{elek}
+G. Elek. Finite graphs and amenability.
+\doi{10.1016/j.jfa.2012.08.021}{J.\ Funct.\ Anal.\ 263, 2593--2614 (2012)}.
+\ax{1204.0449}.
+
+\bibitem{chv}
+E. Cs\'oka, V. Harangi and B. Vir\'ag.
+Entropy and expansion. Ann.\ Inst.\ H.\ Poincar\'e Probab.\ Statist.\
+56, 2428--2444 (2020). \ax{1811.09560}.
+
+\bibitem{hrt}
+T. Hutchcroft, O. Rospuskova and O. Tamuz.
+Local coordination and the geometry of social networks.
+\ax{2602.12571} (2026).
+
+\bibitem{pk}
+R. Peretz and D. Kraizberg. Entropy bounds for local
+coordination and graph amenability. \ax{2606.01963} (2026).
+
+\bibitem{gs}
+D. Gaboriau and B. Seward. Cost, $\ell^2$-Betti numbers and the
+sofic entropy of some algebraic actions. \ax{1509.02482} (2015).
+
+\bibitem{ss}
+M. Sipser and D.~A. Spielman.
+\href{https://cs.yale.edu/homes/spielman/Research/expanders.html}{Expander codes}.
+IEEE Trans.\ Inf.\ Theory 42, 1710--1722 (1996).
+
+\bibitem{dlw}
+Y. Dodis, S. Lovett and D. Wichs.
+\href{https://eccc.weizmann.ac.il/report/2026/059/}{Locally computable high
+independence hashing}. ECCC TR26-059 (2026).
+
+\bibitem{baspin}
+N. Baspin. On combinatorial structures in linear codes.
+\ax{2309.16411} (2023). See Section~5.
+
+\bibitem{nak}
+B. Nakibo\u{g}lu. The R\'enyi capacity and center.
+\doi{10.1109/TIT.2018.2861002}{IEEE Trans.\ Inf.\ Theory (2019)}.
+\ax{1608.02424}.
+
+\bibitem{yav}
+S. Ya\u{g}l{\i}, Y. Altu\u{g} and S. Verd\'u. Minimax R\'enyi
+redundancy. \ax{1701.01103} (2017).
+\end{thebibliography}
+\endgroup
+
+{\small\color{slate}\textbf{Research roles and AI use}\par Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.}
+\end{document}

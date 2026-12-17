@@ -1,6 +1,6 @@
 # Sources, scope and earlier work
 
-[Paper](arrow.pdf) · [Reading guide](README.md)
+[Original paper](arrow.pdf) · [Reading guide](README.md) · [Common limit theorem](capacity.pdf) · [Priority review for that theorem](priority.md)
 
 ## Inferring the time arrow
 
@@ -55,3 +55,7 @@ The following sources motivated specific choices. No result from another open pu
 The targeted search on 17 December 2026 covered local irreversibility, high-order interactions, entropy production under partial observation, nonequilibrium maximum entropy, graph hyperfiniteness, local coordination, entropy of local functions of independent sources, sparse codes and random sign matrix reconstruction. For the two companion notes it also covered conditional dependence, local tomography, learning shallow circuits, polynomial approximation and classical simulation under noise. The comparison distinguishes the information available to each observer and the assumptions on fresh randomness. It establishes no general priority claim.
 
 The graph and its labels are known. A sensor budget is a budget on simultaneous access to sites of each realized frame. No theorem here licenses inference of physical heat from a generic movie or applies automatically to unrestricted global statistics, continuous-time dynamics, or interventions that replay an identical random seed.
+
+## Research roles and AI use
+
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
