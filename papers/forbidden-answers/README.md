@@ -84,6 +84,10 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [The path experiment](blocks/) tests whether sums of products on disjoint groups can preserve just the inputs that admit a witness. Even when the groups change in each term, the representation can be large on a problem decided by a single scan. The checks cover all partitions through ten inputs.
 
+## Keeping both answers across resets
+
+[Can one state keep every witness and the survival bit?](survival/) compares testing the whole state for zero with reading one exact bit linearly. On graphs with three colors and at least four vertices, survival under every continuation of at most five edge insertions determines the entire coloring set. Four insertions can still miss a difference.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
