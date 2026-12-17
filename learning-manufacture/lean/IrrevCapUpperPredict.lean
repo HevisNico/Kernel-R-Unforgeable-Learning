@@ -241,6 +241,16 @@ theorem localData_coin (k : ℕ) (B : Finset V) (x y : Config V) :
         simp only [c, hpow]
         field_simp
 
+/-- The coin system has time-symmetric panels (`Δ_k = 0`): the hypotheses of
+`timeAsymmetry_le_of_symmetric_panels` and `memoryRate_le` are satisfiable (`isFlipSystem_coin`). -/
+theorem panel_coin_symm {k : ℕ} {B : Finset V} (hB : #B ≤ k) (x y : Config V) :
+    panel (jointLaw coinKernel uniformLaw) B x y =
+      panel (jointLaw coinKernel uniformLaw) B y x := by
+  have h1 := localData_coin k B x y
+  have h2 := localData_coin k B y x
+  simp only [localData, hB, ite_true] at h1 h2
+  rw [h1, h2]
+
 /-- **Memory.** A system of model (1) whose panels at budget `k` are those of independent fair bits
 (implied by coin records) has `m_1 ≤ C_1 (s_{a,k}(G) + 2 v_R a)`. -/
 theorem memoryRate_le [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE G D) {k : ℕ}
