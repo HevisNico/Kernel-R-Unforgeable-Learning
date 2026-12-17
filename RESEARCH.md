@@ -214,6 +214,28 @@ These paper links point to fixed revisions. For the two main papers in #109, see
 - **[One-bit leakage from shifted tables and adaptive derandomization][consensus].** Each table reveals one bit about an address obtained by shifting a hidden index. The paper bounds leakage about projections of the seventh power of the index and studies when a collection of reads can agree on a word. The [companion note][voters] compares a single randomized voter with a list of voters.
 - **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
 
+#### Local observations and the arrow of time
+
+**[How much irreversibility can local observations miss?][capacity]** · [PR #126][pr126] · [Zenodo][capacity-zenodo] · [Theorem 1, p. 5][capacityTheorem] · [LaTeX][capacitySource]
+
+Take two consecutive snapshots of a stationary binary network on a bounded-degree graph. Suppose that on every set of at most $k$ sites the two snapshots have the same joint distribution in either order. How different can the forward and reversed distributions be on the full network?
+
+Each update uses fresh local randomness and ends with independent bit flips of probability $0<p<1/2$. The sharp limiting Kullback–Leibler divergence between the two distributions, in bits per site per step, is
+
+$$
+\theta(\mathcal G)\left(\frac{1}{2}-p\right)\log_2\frac{1-p}{p}.
+$$
+
+The graph factor $\theta(\mathcal G)$ measures the largest fraction of vertices that can sustain expansion on growing scales within the family $\mathcal G$. At each fixed interaction radius, take the worst case over the family before letting $k$ grow without bound. Then take the supremum over finite radii.
+
+[Join an expander to a path][capacityExample] by a single edge. If the expander occupies half the sites in the limit, $\theta=1/2$. At $p=0.1$ the limit is about $0.634$ bits per site per step. The same graph factor governs hidden one-step memory, entropy-rate ambiguity, minimax prediction and the rate of codes with local checks and growing minimum distance.
+
+In the construction approaching the bound, an observer who reads up to $k$ sites per frame sees independent fair bits, even when choosing sites adaptively over arbitrarily long recordings.
+
+The Lean proofs in [PR #127][pr127] cover Theorems 1–3 of the earlier `arrow.tex`. The exact limits in `capacity.tex` lie outside their scope.
+
+[Finite checks][capacityChecks] · [Expected output][capacityOutput] · [Literature review][capacityReview]
+
 #### Training orders and direct sampling
 
 [PR #117][pr117] studies two ways to generate compatible training orders. See the [proof guide and finite checks][training].
@@ -246,6 +268,8 @@ These paper links point to fixed revisions. For the two main papers in #109, see
 [pr119]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/119
 [pr120]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/120
 [pr121]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/121
+[pr126]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126
+[pr127]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127
 [segNotes]: papers/randomized-boolean-branching-programs/disjoint-segments/README.md
 [segPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf
 [runsPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/two-reference-runs.pdf
@@ -270,6 +294,14 @@ These paper links point to fixed revisions. For the two main papers in #109, see
 [consensus]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
 [voters]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf
 [records]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf
+[capacity]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf
+[capacity-zenodo]: https://zenodo.org/records/25321004
+[capacityTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf#page=5
+[capacitySource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.tex
+[capacityExample]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf#page=17
+[capacityChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/check_capacity.py
+[capacityOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.txt
+[capacityReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/priority.md
 [training]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/README.md
 [orders]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf
 [sampling]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.pdf

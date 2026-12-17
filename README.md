@@ -17,6 +17,7 @@
 | **Quantified derandomization**<br>[PDF][quantified] · [Zenodo][quantified-zenodo] | A polynomial-size list hits nonzero polynomial functions with few roots. A Hamming-ball majority recovers the common bit of [polynomial-size XOR–AND–XOR circuits with rare exceptions](RESEARCH.md#quantified-derandomization-and-shifted-tables). | [Lean 4, hitting sets and majority][quant-lean] · [Scope](RESEARCH.md#proofs-for-preprints) |
 | **Pairwise closure**<br>[PDF][closure] | Admit a ternary row if every pair of its entries occurs in the corresponding columns. Even when the table and its closure agree on all frequencies up to a fixed order, distinguishing unchanged rank over $\mathbb F_3$ from a linear increase to full rank is NP-hard. | [Preprint and finite checks][closure-guide] |
 | **Pseudorandomness**<br>[PDF][prg] | An explicit generator with $(1-\Omega(1))n$ seed bits fools circuits of up to $2.49n$ two-input Boolean gates with exponentially small error. | [Preprint and finite checks][prg-guide] |
+| **How much irreversibility can local observations miss?**<br>[PDF][capacity] · [Zenodo][capacity-zenodo] | A network can have a detectable arrow of time even when local sensors see independent fair bits. At 10% bit-flip noise, the maximum hidden time asymmetry tends to zero on paths and to about 1.268 bits per site per step on expanders. | [Preprint and finite checks][capacity-guide] |
 
 [Adaptive exposure and range avoidance](RESEARCH.md#adaptive-exposure-and-range-avoidance) · [Colorings and local counts](RESEARCH.md#the-span-of-proper-3-colorings) · [Training orders](RESEARCH.md#training-orders-and-direct-sampling) · [Lean builds and axiom audits](RESEARCH.md#reproduce-a-build)
 
@@ -59,3 +60,6 @@ Lean checks the linked formal statements under their stated assumptions.
 [closure-guide]: papers/pair-closure-rank/README.md
 [prg]: papers/randomized-boolean-branching-programs/parity-trees/main.pdf
 [prg-guide]: papers/randomized-boolean-branching-programs/parity-trees/README.md
+[capacity]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf
+[capacity-zenodo]: https://zenodo.org/records/25321004
+[capacity-guide]: RESEARCH.md#local-observations-and-the-arrow-of-time
