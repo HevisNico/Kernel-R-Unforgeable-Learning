@@ -335,6 +335,23 @@ theorem agree_interiorAll_iff {y z : Config V} :
   · intro h v hv
     exact h (c v) v (mem_interior.2 ⟨rfl, mem_interiorAll.1 hv⟩)
 
+theorem card_interiorAll :
+    (interiorAll G R c).card = ∑ i, (interior G R c i).card := by
+  rw [card_eq_sum_card_fiberwise (f := c) (t := univ) fun _ _ => mem_univ _]
+  refine sum_congr rfl fun i _ => congrArg card ?_
+  ext v
+  simp only [mem_filter, mem_interiorAll, mem_interior]
+  constructor
+  · rintro ⟨h1, rfl⟩; exact ⟨rfl, h1⟩
+  · rintro ⟨rfl, h2⟩; exact ⟨h2, rfl⟩
+
+/-- `b = n - ∑_B |I_B|`, the paper's definition of the number of omitted sites. -/
+theorem numBoundary_eq : numBoundary G R c = Fintype.card V - ∑ i, (interior G R c i).card := by
+  have h := card_union_of_disjoint (disjoint_interiorAll_boundary (G := G) (R := R) (c := c))
+  rw [interiorAll_union_boundary, card_univ, card_interiorAll] at h
+  unfold numBoundary
+  omega
+
 end Blocks
 
 /-! ## The block likelihood and eq. (5) -/
