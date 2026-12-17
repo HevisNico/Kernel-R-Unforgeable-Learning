@@ -149,6 +149,76 @@ def check_scan():
     print('Reflected scan input/precision checks',tests)
 
 
+def weighted_count():
+    # Test the nonnegative majorant with lambda=1/2. For every set of
+    # prescribed positions, use all patterns and every reference shift.
+    from fractions import Fraction as Q
+    tests = 0
+    for n in range(2, 5):
+        N = 1 << n
+        for support in range(1, N):
+            e = ct(support)
+            words = sorted(patterns(support))
+            size = len(words)
+            for k in range(1, e + 1):
+                D = N >> k
+                total = 0
+                for y in range(1, N, 2):
+                    for t in range(N):
+                        hits = [int((t + y*x) % N < D) for x in words]
+                        freq = walsh([(v << k) - 1 for v in hits])
+                        # M, scaled by size^2 * 2^e.
+                        scaled = sum(v*v << (e - ct(index)) for index, v in enumerate(freq))
+                        total += scaled
+                        for mask in range(size):
+                            s = ct(mask)
+                            counts = [0]*size
+                            for index,hit in enumerate(hits):
+                                counts[index & mask] += hit
+                            # Maximize over all patterns of the prescribed positions.
+                            excess = (max(counts)*3**s << k) - size*(1 << s)
+                            if excess > 0:
+                                assert excess*excess*(1 << e) <= scaled*6**s
+                            tests += 1
+                avg = Q(total, size**3 * (N//2) * N)
+                assert avg <= Q(2 << k, size) * Q(3, 2)**e
+    print("Weighted Walsh bounds over all prescriptions", tests)
+
+
+def variable_cut():
+    # Check every single-bit extension of read sets, including h>n.
+    # No order assumptions enter these tests.
+    trials = 0
+    for n in range(2, 8):
+        I = bits(n)
+        def ends(A,B):
+            U,V = I^A,I^B
+            i = n - V.bit_length()
+            j = (U & -U).bit_length()-1 if U else n
+            w,g = ct(A & segment(n-i,n)), ct(B & bits(j))
+            return i,j,w,g
+
+        for A in range(I+1):
+            for B in range(I+1):
+                h = ct(A)+ct(B)
+                i,j,w,g = ends(A,B)
+                if i+j <= n:
+                    assert 2*(w+g) <= h
+                    assert ct(A & (bits(j) | segment(n-i,n))) == j+w
+                    assert ct(B & (bits(j) | segment(n-i,n))) == i+g
+                else:
+                    assert max(w,g) <= h-n
+                for k in range(n):
+                    for C,D in [(A | (1 << k), B), (A, B | (1 << k))]:
+                        if C == A and D == B:
+                            continue
+                        ii,jj,ww,gg = ends(C,D)
+                        assert i <= ii and j <= jj and w <= ww and g <= gg
+                        assert h+1-min(ww,gg) <= h-min(w,g)+1
+                        trials += 1
+    print("End counts and single-bit transitions", trials)
+
+
 if __name__=="__main__":
     if not __debug__:
         raise SystemExit("Enable assertions.")
@@ -156,4 +226,6 @@ if __name__=="__main__":
     spectra()
     check_orthogonality()
     check_scan()
+    weighted_count()
+    variable_cut()
     print("PASS. Finite checks do not prove the asymptotic statements.")
