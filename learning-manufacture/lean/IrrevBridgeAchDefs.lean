@@ -86,4 +86,30 @@ theorem effErrs_length (W : Submodule (ZMod 2) (Word ι)) (p : ℝ) :
   | x :: L, t, ψ, .cons d ds => by
     simp only [effErrs, List.length_cons, effErrs_length W p L _ _ ds]
 
+/-! ## Estimates used by the coding argument
+
+Three standard estimates, stated as propositions so that the coding argument and their proofs can
+be developed separately: the size of a Hamming sphere, the size of a Hamming ball, and Hoeffding's
+inequality for the weight of independent flips. -/
+
+open Irrev.Cap.Upper in
+/-- **Sphere estimate**: `2^{N h(l/N)} ≤ (N + 1) C(N, l)`. -/
+def SphereLB : Prop :=
+  ∀ N l : ℕ, l ≤ N →
+    (2 : ℝ) ^ ((N : ℝ) * binEntBits ((l : ℝ) / N)) ≤ (N + 1) * (N.choose l)
+
+open Irrev.Cap.Upper in
+/-- **Ball estimate**: `∑_{j ≤ r} C(N, j) ≤ 2^{N h(r/N)}` for `2r ≤ N`. -/
+def BallUB : Prop :=
+  ∀ N r : ℕ, 2 * r ≤ N →
+    (∑ j ∈ range (r + 1), (N.choose j : ℝ)) ≤ (2 : ℝ) ^ ((N : ℝ) * binEntBits ((r : ℝ) / N))
+
+/-- **Hoeffding's inequality** for the Hamming weight of independent flips of rates `q i`. -/
+def HoeffdingWt : Prop :=
+  ∀ (κ : Type) [Fintype κ] [DecidableEq κ] (q : κ → ℝ), (∀ i, 0 ≤ q i ∧ q i ≤ 1) →
+    ∀ δ : ℝ, 0 ≤ δ →
+      ∑ e : Word κ with δ * Fintype.card κ ≤ |(wt e : ℝ) - ∑ i, q i|,
+          ∏ i, (if e i = 0 then 1 - q i else q i) ≤
+        2 * Real.exp (-2 * δ ^ 2 * Fintype.card κ)
+
 end Irrev.Bridge.Ach
