@@ -225,6 +225,29 @@ example {p : ℝ} (h0 : 0 < p) (hp : p ≤ 1 / 2) :
 section Matrix
 variable {β : Type*} [Fintype β] [DecidableEq β]
 
+omit [Fintype β] [DecidableEq β] in
+/-- Relabelling the rows keeps small row sets independent (to pass from the rows `T` given by
+`Irrev.Matrix.exists_matrix_on_graph` to `Fin m`). -/
+theorem rowsIndependent_submatrix {ι ι' : Type*} {k : ℕ} {A : Matrix ι β (ZMod 2)}
+    (hA : Irrev.Matrix.RowsIndependent k A) (e : ι' ≃ ι) :
+    Irrev.Matrix.RowsIndependent k (A.submatrix e id) := by
+  intro S hS
+  have h := hA (S.map e.toEmbedding) (by rw [Finset.card_map]; exact hS)
+  let f : S → S.map e.toEmbedding := fun i => ⟨e i, Finset.mem_map_of_mem _ i.2⟩
+  have hf : Function.Injective f := fun i j hij => by
+    apply Subtype.ext
+    have := congrArg Subtype.val hij
+    exact e.injective this
+  exact h.comp f hf
+
+omit [DecidableEq β] in
+/-- Relabelling the rows does not change `d = dim im A`. -/
+theorem finrank_range_submatrix {ι ι' : Type*} [Fintype ι] [Fintype ι']
+    (A : Matrix ι β (ZMod 2)) (e : ι' ≃ ι) :
+    Module.finrank (ZMod 2) (LinearMap.range (A.submatrix e id).mulVecLin) =
+      Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) :=
+  Matrix.rank_submatrix A e (Equiv.refl β)
+
 /-- The flips of `Irrev.Matrix` are those of `Irrev.Cyclic`. -/
 lemma bernProd_eq_flipLaw (p : ℝ) :
     (Irrev.Matrix.bernProd p : Word m → ℝ) = flipLaw m p := by

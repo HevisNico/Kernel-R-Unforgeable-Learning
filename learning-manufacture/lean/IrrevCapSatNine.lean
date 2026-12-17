@@ -13,8 +13,8 @@ can be checked by hand":
 > sensors give coin records forever, yet on a complete pair the optimal equal-prior error for
 > Cycle is `77/250`.
 
-Everything is checked here with `decide` on small finite statements and `norm_num`; no
-`native_decide`.
+Everything is checked here with `decide` (kernel evaluation of small finite statements) and
+`norm_num`.
 
 * `nineA` is the matrix `(u, v) ↦ (u, u + v, v)`; `nineA_rowsIndependent`: any two rows are
   independent (two sensors), `mem_range_nineA_iff`: its image is the even subspace,
