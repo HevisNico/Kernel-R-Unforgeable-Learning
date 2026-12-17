@@ -25,7 +25,7 @@ The [priority review](priority.md) compares these claims to 22 references, inclu
 
 ## [How much can all local observations miss?](tomography.pdf)
 
-**[Unified article, 51 pages](tomography.pdf)** · [Main theorem](tomography.pdf#page=7) · [Joint rate region](tomography.pdf#page=21) · [One hidden bit](tomography.pdf#page=28) · [LaTeX](tomography.tex) · [Priority and dependencies](tomography-literature.md)
+**[Unified article, 57 pages](tomography.pdf)** · [Main theorem](tomography.pdf#page=7) · [Joint rate region](tomography.pdf#page=21) · [One hidden bit](tomography.pdf#page=28) · [LaTeX](tomography.tex) · [Priority by claim](tomography-literature.md) · [BibTeX](tomography.bib) · [Search log](tomography-search.md)
 
 Two devices pass the same local tests. How much could a global experiment tell us about which device we have? How many bits would someone who knows the answer need to send us to reproduce every such experiment? The paper uses the expansion fraction from [How much irreversibility can local observations miss?](capacity.pdf) and the mask construction from [The cost of hidden memory on graphs](bridge.pdf).
 
@@ -37,9 +37,11 @@ $$
 
 [Theorem A](tomography.pdf#page=7) gives this rate for reliable identification, forward classical simulation cost with free quantum feedback and shared entanglement, and a common probability upper bound at fixed additive tolerance. These are worst cases over compatible families. A particular family may have no ambiguity. [Page 8](tomography.pdf#page=8) gives the zero-tolerance law, the exponent above capacity and the robustness assumption.
 
-[Theorem E, pp. 21–24](tomography.pdf#page=21) joins reading and transmission. Suppose the small output channels all perform the same input-independent replacement across devices. In one use the receiver can recover both a device label and an independent assisted message at any nonnegative rates with $r_x+r_y\le\theta C_{\rm EA}(\mathcal N)$. With final depolarization, every rate pair can coexist with every allowed value of the Choi reversal divergence.
+[Theorem E, pp. 21–24](tomography.pdf#page=21) joins reading and transmission. Suppose the small output channels all perform the same input-independent replacement across devices. In one use the receiver can recover both a device label and an independent assisted message at any nonnegative rates with $r_x+r_y\le\theta C_{\rm EA}(\mathcal N)$. With final depolarization and unital circuits, every rate pair can coexist with every allowed value of the Choi reversal divergence.
 
-- [Pages 9–11](tomography.pdf#page=9) give the three hidden transmission capacities, the reversal law and a fixed-delay preparation curve. The general transmission theorem permits local controls after the noise. Only the preparation curve depends on the recent entropy inequality stated on [p. 39](tomography.pdf#page=39).
+[Pages 48–53](tomography.pdf#page=48) distinguish the graph result from earlier work. Das and Wilde already obtained the reading equality for jointly covariant cells. Winter's multiple-access theorem gives the unmasked triangle. The graph result imposes growing local constraints and charges all physical sites. [Page 49](tomography.pdf#page=49) derives the exact finite prediction identity from existing process discrimination duality. [All 80 references](tomography.pdf#page=54) have a matching BibTeX entry.
+
+- [Pages 9–11](tomography.pdf#page=9) give the three hidden transmission capacities, the reversal law and a fixed-delay preparation curve. The general transmission theorem permits local controls after the noise. Only the preparation curve uses the Beigi–Mehrabi preprint. The conversion from its Theorem 2 and Corollary 28 is on [p. 39](tomography.pdf#page=39).
 - [Pages 28–29](tomography.pdf#page=28) separate bits per site from a single binary decision. A path has zero limiting rate. In a 3,208-site example every seven-site panel agrees exactly, yet the global error is below 0.036 percent. See the [reading checks](check_reading.py) and [output](reading.txt).
 - [Pages 42–44](tomography.pdf#page=42) treat arbitrary capacity data and passive classical observations. The latter use stationary two-frame statistics without a fairness assumption.
 - [Pages 45–47](tomography.pdf#page=45) give a three-qubit experiment and finite bounds. The [guide](tomography-guide.md), [Python tool](choi_bounds.py), [checks](check_tomography.py) and [output](tomography.txt) use synthetic data. The proofs await independent review.
