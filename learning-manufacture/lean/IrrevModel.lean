@@ -308,6 +308,29 @@ theorem KernelPredictable.mono {C C' : SystemClass V} {k : ℕ} {ε : ℝ}
   obtain ⟨pred, hpred⟩ := h
   exact ⟨pred, fun P π h' => hpred P π (hC P π h')⟩
 
+theorem EstimableWithin.of_le {C : SystemClass V} {k : ℕ} {ε ε' : ℝ}
+    {q : (Config V → Config V → ℝ) → (Config V → ℝ) → ℝ} (h : EstimableWithin C k ε q)
+    (hε : ε ≤ ε') : EstimableWithin C k ε' q := by
+  obtain ⟨est, hest⟩ := h
+  exact ⟨est, fun P π hC => (hest P π hC).trans hε⟩
+
+theorem KernelPredictable.of_le {C : SystemClass V} {k : ℕ} {ε ε' : ℝ}
+    (h : KernelPredictable C k ε) (hε : ε ≤ ε') : KernelPredictable C k ε' := by
+  obtain ⟨pred, hpred⟩ := h
+  refine ⟨pred, fun P π hC => ?_⟩
+  obtain ⟨h1, h2, h3⟩ := hpred P π hC
+  exact ⟨h1, h2, fun x y => (h3 x y).trans hε⟩
+
+/-- The three local-inference properties of Theorem 1, items 2–4, on one graph: `σ`, `h` and
+the transition law are estimable within `ε` from local data at budget `k`, uniformly over `C`. -/
+def LocallyInferable (C : SystemClass V) (k : ℕ) (ε : ℝ) : Prop :=
+  EstimableWithin C k ε timeAsymmetry ∧ EstimableWithin C k ε entropyRate ∧
+    KernelPredictable C k ε
+
+theorem LocallyInferable.mono {C C' : SystemClass V} {k : ℕ} {ε : ℝ}
+    (h : LocallyInferable C k ε) (hC : ∀ P π, C' P π → C P π) : LocallyInferable C' k ε :=
+  ⟨h.1.mono hC, h.2.1.mono hC, h.2.2.mono hC⟩
+
 /-- Two systems of the class with the same local data receive the same estimate, so their
 values of `q` differ by at most `2ε`. -/
 theorem EstimableWithin.abs_sub_le_of_localData_eq {C : SystemClass V} {k : ℕ} {ε : ℝ}
