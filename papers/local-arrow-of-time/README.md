@@ -21,7 +21,7 @@ The graph family is given. The number $\theta$ is the largest fraction of its si
 
 The [finite estimate on page 8](capacity.pdf#page=8) tolerates imperfect local symmetry. For the matching lower bound, even adaptive sensors used for arbitrarily long movies see independent fair bits. [Page 15](capacity.pdf#page=15) gives the consequence for the nonequilibrium maximum entropy bound. [Page 16](capacity.pdf#page=16) treats local training followed by a full two-frame test.
 
-The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. The proofs await independent review.
+The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. See [Lean 4 proofs on `main`](#lean-4-proofs-on-main) for the formal statements.
 
 ## [How much can all local observations miss?](tomography.pdf)
 
@@ -65,7 +65,7 @@ The graph fraction $\theta$ comes from [the graph theorem](capacity.pdf#page=5).
 - [Pages 37–38](bridge.pdf#page=37) credit [Tanabe's earlier coded memory](https://borowiecki.dev/pdf/2611.35518#page=6) for autonomous linear coding, aggregate detailed balance and exact preparation by stationary conditioning. Corollary 10 pairs two reversible devices with the same full stationary law and identical local records. One resets and the other can approach the full hidden rate.
 - [Pages 39–40](bridge.pdf#page=39) give local tests for continuous-time dynamics. At fixed rates and fixed sampling lag, even one bit retains a detectable correlation in Tanabe's reversible construction. Theorem 8 uses fixed-radius discrete correction and global final readout. It leaves the question of a physical decoder and its maintenance cost open.
 
-The comparison optimizes over devices. It keeps the update radius fixed along each graph sequence and takes the closure over finite radii. It gives no guarantee for growing delays at a fixed radius. The [priority review](bridge-literature.md) distinguishes established coding and correction methods from the proposed joint result. The proofs await independent review.
+The comparison optimizes over devices. It keeps the update radius fixed along each graph sequence and takes the closure over finite radii. It gives no guarantee for growing delays at a fixed radius. The [priority review](bridge-literature.md) distinguishes established coding and correction methods from the proposed joint result. See [Lean 4 proofs on `main`](#lean-4-proofs-on-main) for the uniform case.
 
 ## [What does a reliable memory require?](records.pdf)
 
@@ -166,6 +166,12 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 | [23–25](arrow.pdf#page=23) | Anonymous tables from a common batch | All single-table laws can agree while joint fluctuations identify the full movie pairs. Distinct tables computed on independent batches lose that information. |
 | [26–27](arrow.pdf#page=26) | Explicit construction | The graph is chosen here. It has very large constant degree. The existence proof for arbitrary prescribed graphs is separate. |
 
+## Lean 4 proofs on `main`
+
+- [#127](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127) proves [Theorems 1–3](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevTheorem.lean) of `arrow.tex` on local inference, indistinguishable dynamics and the maximum-entropy bound.
+- [#129](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/129) proves [all five equalities in Theorem 1, equation (7)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevCapTheorem.lean#L289) of *How much irreversibility can local observations miss?* The extension of the prediction limit to all movable-sensor laws remains outside this proof.
+- [#130](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130) proves upper bounds at vanishing error for [one deadline](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in *The cost of hidden memory on graphs* under uniform stationarity and exact local privacy. It also proves the [exact maximum time asymmetry](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeTheorem.lean#L74) under those assumptions. The storage constructions, Theorem 7 and the results on pp. 26–40 of the revised second version remain outside this formalization.
+
 ## Reproduce the checks
 
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
@@ -216,7 +222,7 @@ diff -u channels.txt actual-channels.txt
 
 For the original paper, the [first output](expected.txt) covers direct transition sums, the nonuniform path estimator and a feasible dual score at four horizons, sparse matrix dependence probabilities, the parity path and the 96-bit experiment. The [second output](panels.txt) covers the coordination inequality, conditional parity biases, time windows, anonymous counts and spectral constants. Probability counts, finite-field calculations and reconstruction use integers or fractions. Entropy calculations and the transfer matrices use floating point. The small rational test for three-frame reconstruction enumerates sign lines to check the eigenvectors. The polynomial algorithm in the paper instead intersects eigenspaces.
 
-**Review status.** Proposed proofs for independent review. There is no Lean formalization. Finite checks do not certify the universal quantifiers or establish priority. The search scope and connections to the earlier drafts are in [related.md](related.md).
+**Review status.** Independent review of the manuscripts remains welcome. The finite checks do not establish priority. See [related work](related.md) for the search scope and the links between drafts.
 
 ## Research roles and AI use
 
