@@ -1,0 +1,547 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What can one column change?},
+ pdfauthor={Kernel R},pdfsubject={Computing a three-draw probability from full tables}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What can one column change?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\T}{\mathsf T}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\om}{\omega}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{22}{26}\selectfont What can one column change?\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 17 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+Consider an explicit table of ternary words. Recombine entries subject to every observed pair constraint, then draw uniformly from the resulting set. All pair frequencies are supplied exactly. We study one probability obtained by connecting three such draws.
+
+We encode a Boolean verifier with a separate column for each input bit. Even when each row changes in at most one place, improving the additive error $1/8$ by a fixed constant in deterministic polynomial time would give $\mathrm P=\mathrm{NP}$. In a second construction the total number of recombined words is fixed and known. Exact comparison with $3/8$ is PP-complete on promised inputs.
+
+On families with this pattern of variation we give matching bounds on rational degree and on queries per attempt for a predictor allowed to abstain. We also obtain exponential lower bounds for separate processing across every balanced partition of the changing columns and for adaptive read-once programs. These restrictions on computation matter. The degree upper bound allows expensive preprocessing.
+
+\section{A question about the complete table}
+Every row of a table satisfies $f_x+f_y+f_z=0$ in $\F$. We see all rows, with all auxiliary columns. May we combine entries from different rows and break this identity without ever using a forbidden pair?
+
+Let $R$ be a nonempty table of distinct words of length $N$. The pairwise closure $J(R)$ contains the words whose restriction to each pair of columns occurs in $R$. We use the promises of~\cite{stitch}.
+\begin{enumerate}
+\item Every pair support consists of all nine pairs or of the six unequal pairs. The latter pairs of columns form a triangle-free graph $H$. Thus $J(R)$ is the set of its proper 3-colorings.
+\item The empirical frequencies on every pair are exactly those of the uniform law $\mu$ on $J(R)$. Any two of the specified distinct columns $x,y,z$ are independent uniform trits.
+\item The rows span the hyperplane $\sigma(f)=f_x+f_y+f_z=0$ over $\F$.
+\end{enumerate}
+In particular the only possible increase in rank is from $N-1$ to $N$. We ask how much of a computation this one dimension can encode.
+
+The smallest example of a lost identity is the list of the nine zero-sum triples. Its closure contains all 27 triples. In the construction below the appearance of a word outside the hyperplane will be equivalent to the existence of an accepting witness.
+
+\newpage
+\section{One probability and two choices per column}
+Draw $X,Y,Z$ independently from $\mu$ and choose independent uniform column indices $A,B$ with replacement. Keep the indices hidden and condition on
+\[
+             X_A-Z_A+Y_B-Z_B=0 .
+\]
+This is the stitch. Translating all entries of any one word by a constant changes the left side by that constant. The event thus has probability $1/3$ even given the indices and two entire words. Any two words retain their product law. Write $P$ for the conditional probability of $X_x+Y_y+Z_z=0$.
+
+\subsection{The tables that will vary}
+A template has $n$ distinguished columns $v_i$ outside $x,y,z$. For $b\in\{0,1\}^n$ choose version $b_i$ of column $v_i$, keeping all row labels and other columns fixed. Write $R_b$ for the resulting table and $P_b$ for the probability. Require the promises on page 1 for every $b$. Also require that the $v_i$ together with $x,y,z$ be pairwise independent uniform trits. In each row at most $t$ columns differ between their two versions, where $1\le t\le n$. For $t=1$, even a whole row depends on at most one bit.
+
+\begin{theorem}\label{main}
+The following statements hold for these templates.
+\begin{enumerate}
+\item Even for $t=1$, a deterministic polynomial-time predictor with worst-case error $1/8-c$ for any fixed rational $0<c<1/8$ exists if and only if $\mathrm P=\mathrm{NP}$.
+\item With $t=1$, deciding $P_b<3/8$ is PP-complete as a promise problem, even given the exact size of the closure. For hardness this size is the same for every setting of the input columns in a template.
+\item Fix $0<\epsilon\le1/16$. On each template, error $1/8-\epsilon$ is attainable by a rational function of the bits of degree
+\[
+                        O(\min\{\epsilon N,\sqrt{t\epsilon N}\}).
+\]
+There are matching families up to constant factors, even with known constant closure size across the family. For $t=1$ the lower bound allows arbitrary functions of individual rows, columns or pair tables as input features.
+\end{enumerate}
+\end{theorem}
+
+Here the degree is the larger of the two polynomial degrees, with denominator nonzero on the cube. For part 3 the coefficients may depend on the entire template. Parts 1 and 2 allow the algorithm to read the entire realized table, and the template and its choice bits can be supplied too.
+
+The same order as in part 3 is optimal for the number of bits queried per attempt if the program can abstain and is judged on the attempts that return an answer (Theorem~\ref{postbound}). The response probability can be exponentially small.
+
+\newpage
+\section{A common estimate for all settings}\label{common}
+Let $G_{ij}=(3\Pr[f_i=f_j]-1)/2$ for a uniform closure word. This is the Gram matrix of unit vectors obtained from the phases $\omega^{f_i}$ in real coordinates, where $\omega=\exp(2\pi i/3)$. Color symmetry gives the real expectation $\E\omega^{f_i-f_j}=G_{ij}$. By the three-draw formula of~\cite{stitch},
+\begin{equation}\label{readout}
+ P_b=\E_{\mu_b}g(f),\qquad
+ g(f)=\frac13+\frac1{N^2}\sum_{a,d}G_{xa}G_{yd}
+       \left({\bf1}_{f_a+f_d+f_z=0}-\frac13\right).
+\end{equation}
+Indeed, writing $Q$ and $V$ for the hidden and visible sums, conditioning replaces $\E \omega^V$ by $\E[\omega^V(1+\omega^Q+\omega^{-Q})]$. Translation of $X$ kills the first two terms. The remaining term factors over the draws. The function $g$ takes values in $[0,1]$ since it gives the success probability when the third word before translation is fixed. The two rows of $G$ used in~\eqref{readout} are common to all settings, with zeros at every changing column.
+
+\subsection{When a constant estimate suffices}
+For a triple $a,d,z$ with sum of its three agreement probabilities $s$ and minimum $m$, the probability of a zero sum lies in
+\[
+             1-s+3[\max(0,(s-1)/2),m].
+\]
+The number of agreeing pairs is zero, one or three. Only zero and three give a zero sum. Substitute the interval midpoints in~\eqref{readout}. The error is at most the sum of the half-widths times the absolute coefficients. Both this estimate and its radius are constant on the template, since terms involving changing columns vanish. For $g$ itself one can equivalently use the probability of a zero sum of $X_x-X_a$, $Y_y-Y_d$ and $f_a+f_d+f_z$ averaged over the two addresses. This follows by translating the final word by the negative of the hidden sum.
+
+If the radius is at most $1/8-\epsilon$, we are done. Otherwise Lemma 3 of~\cite{stitch} gives
+\begin{equation}\label{cover}
+ C=\{u:\max(|G_{xu}|,|G_{yu}|)\le15/16\},
+ \qquad |C|=O(\epsilon N).
+\end{equation}
+For $\epsilon>2^{-28}$ the size bound follows from $|C|\le N$. This common set contains all $v_i$ and covers every edge for every $b$. Indeed each outside vertex agrees with $x$ or $y$ with probability greater than $1-1/24$, so two outside vertices can agree. In particular $n\le |C|$.
+
+We now use the rows themselves to reduce the degree further. They couple the laws on pairs before and after each individual column change.
+
+\newpage
+\section{How many choices does a word force?}\label{degree}
+For a fixed word $f$, the settings $b$ with $f\in J(R_b)$ form a subcube, possibly empty. Each constraint either is fixed or involves just one bit. Two changing columns have full pair support. For a feasible word let $K(f)$ count the bits fixed by this subcube.
+
+\begin{lemma}\label{power}
+If the midpoint certificate falls short, then for every $b$,
+\[
+                 \E_{\mu_b}K(f)\le6t+4\sqrt{t|C|}.
+\]
+\end{lemma}
+\begin{proof}
+Write $\rho_i$ for the fraction of rows changed in column $v_i$. We have $\sum_i\rho_i\le t$. At most $6t$ indices have $\rho_i>1/6$.
+
+For another index $i$, let $S_i$ be the neighbors of $v_i$ in either version of the graph. Every $u\in S_i$ is fixed. In at least one version $u$ never agrees with $v_i$. Comparing the two tables row by row bounds agreement in either version by $\rho_i$. Thus $G_{v_i u}\le-1/4$. Such $u$ belongs to $C$. Otherwise agreement with a reference $r\in\{x,y\}$ would give
+\[
+       |G_{v_i u}-G_{v_i r}|\le\tfrac32\Pr[f_u\ne f_r]<1/16,
+       \qquad G_{v_i r}=0 .
+\]
+For each $u$ the sum of $G_{v_i u}^2$ over all $i$ is at most one by orthonormality of the changing columns. Hence $\sum_{\rho_i\le1/6}|S_i|\le16|C|$.
+
+A word forces bit $i$ only if flipping it introduces an edge whose ends agree. Its probability is at most $\min(1,\rho_i|S_i|)\le\sqrt{\rho_i|S_i|}$. Summing and applying Cauchy--Schwarz proves the claim.
+\end{proof}
+
+\subsection{Truncating the count}
+Keep only nonempty subcubes with $K(f)\le D$, where $D$ is the smaller of $n$ and the ceiling of 32 times the bound in Lemma~\ref{power}. Each membership indicator is a product of at most $D$ literals. Sum these indicators with weights $g(f)$ and divide by their unweighted sum. At every $b$ at most $1/32$ of the words were discarded by Markov's inequality. The denominator is positive and the error is at most $1/32$, sufficient here. For a known constant total one can divide by that total instead and assign discarded words weight zero.
+
+Since $t\le n\le|C|$, this proves the degree upper bound. Computing the coefficients by this proof can require enumerating exponentially many words.
+
+\newpage
+\section{Encoding a verifier}\label{compile}
+Let $V(b,w)$ be a bounded fan-in Boolean circuit on $n\ge1$ public bits and $q$ witness bits. Let $s$ count its gates and inputs, $H_0=2^q$ and $J_b=\#\{w:V(b,w)=1\}$. Take an integer $T\ge0$, write $K=2^T$, and choose $1\le t\le n$. Here and below a circuit can be normalized to NAND gates at constant cost.
+
+\begin{theorem}\label{coding}
+For either row of the following table there is a polynomial-time construction of a template as on page 2. The entries are the extension counts per specified terminal word, up to a common, computable positive integer factor independent of $b$. The second count applies separately to each nonzero sum.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Construction & $a_0$ at $\sigma=0$ & $a_1$ at $\sigma=1,2$\\
+\midrule
+Existence & $1$ & $KJ_b$\\
+Fixed total & $1+2K(H_0-J_b)$ & $KJ_b$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With $m=(2h+1)!/(h!\,(h+1)!)$ for an arbitrary integer $h\ge1$, the number of columns and the readout satisfy
+\begin{align}
+ N&=2m+O(s+T+n^2/t+h),\label{size}\\
+ \frac{3P_b-1}{2}&=\kappa\,\frac{a_0-a_1}{a_0+2a_1},
+ &|\kappa-1/4|&\le4(N-2m)/N.\label{scale}
+\end{align}
+The rational $\kappa$ is computable from one table, independently of $b$. Time and row count are polynomial in $N$. The algorithm produces both versions of every changing column before the bits are specified.
+\end{theorem}
+
+\subsection{Plan of the construction}
+A fixed graph tests a hidden computation. The only edges selected by $b$ are at the $n$ vertices $v_i$. Each chooses one of two groups of neighbors. In one mode of the computation either choice works. In the other, only one works. Both modes give the same visible pair frequencies.
+
+We will use the first mode alone to write the table. The other mode can appear upon recombination. All internal vertices are columns of the table. We must therefore hide the mode in the intermediate calculations, keep the full rank allowed by the identity and produce equally weighted distinct rows. Sections~\ref{guards}--\ref{scaleproof} supply those details.
+
+\newpage
+\section{Two groups of neighbors per bit}\label{guards}
+Take $k$ to be the least power of nine with $k\ge2\lceil n/t\rceil$, and put $l=(k-1)/2$. For each bit take two disjoint groups of $k$ guard vertices, labeled left and right. Across bits all groups are disjoint. The outside vertex $v_i$ is adjacent to the entire left group if $b_i=0$ and to the entire right group if $b_i=1$. It has no other edges in the constructed graph.
+
+\subsection{Two ways to fill a group}
+Distinguish a color $r$. Use a uniform arrangement of the given counts, treating the other two colors symmetrically.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Type & Count of $r$ & Other counts & Extension at a common neighbor\\
+\midrule
+Open & $0$ & $l+1,l$ & Unique, color $r$\\
+Closed & $1$ & $l+d,l-d$ & Impossible\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $k=9$ take $d=2$. In general one can take $d=\sqrt k$ with probability $l/k$ and zero otherwise. In either case $d<l$ and $\E d^2=l$. In the open group the number of agreeing unordered pairs is $l^2$. In the closed group it is $l^2-l+d^2$. Thus the expected counts agree. For nine guards the two profiles are $5+4$ and $6+2+1$, both giving exactly 16 agreeing pairs. With $r$ uniform the entire ordered two-position laws coincide by symmetry.
+
+\subsection{One common random index}
+Choose $D$ uniformly in $\{1,\ldots,k\}$. Assign two different indices to each $i$, marked $+$ and $-$. No index is used by more than $t$ bits. For example, split the bits into at most $t$ batches of size at most $k/2$ and reuse the indices across batches. Write $e_i(D)$ for $1,-1,0$ according to whether the index has mark $+$, mark $-$ or neither for bit $i$.
+
+Independently choose uniform colors $r_i$. In the \emph{idle} mode both groups are open, with missing colors $r_i$ on the left and $r_i+e_i(D)$ on the right. Either choice of neighbors works. At any setting, $v_i$ must have the missing color of its selected group.
+
+In the \emph{active} mode guess an input string $u$. In each pair of groups the side $u_i$ is open with missing color $r_i$. Its opposite is closed with distinguished color $r_i$. All $v_i$ extend exactly when $u=b$, uniquely. The index $D$ is still chosen.
+
+\newpage
+\section{Why the pair tables agree}\label{pairs}
+Fix the input setting and consider either mode after extending through all $v_i$. In the active mode the guess is now fixed to $b$. Within each mode the random arrangements of groups are independent conditional on the specified colors and any profile choices. They are independent of $x,y,z$ and the witness.
+
+\begin{lemma}\label{matched}
+Both modes give identical pair laws on the guards and the $v_i$. The $v_i$ are pairwise independent uniform trits. These statements also hold given any feasible word on $x,y,z$ within either mode.
+\end{lemma}
+\begin{proof}
+Across different bits the colors $r_i$ are independent even given $D$. Given $D$, every single position has a uniform law. This settles cross-bit pairs. Pairs within one group were checked on page~\pageref{guards}.
+
+Within a bit, condition on the color $v$ of $v_i$. It is uniform and independent of $D$ in both modes. A fixed guard on the selected side is uniform on the other two colors. In idle mode the opposite side has missing color $v$ with probability $1-2/k$. Otherwise the missing color is one of the other two, equiprobably. A fixed opposite guard therefore equals $v$ with probability $(2/k)(1/2)=1/k$. In active mode the unique occurrence of $v$ there is uniform over the $k$ positions. In both cases each other color has probability $(1-1/k)/2$.
+
+Conditional on $v$, the selected guard has its fixed law independently of the opposite guard. This proves equality also for one guard on each side.
+\end{proof}
+
+\subsection{Counting the modes}
+In idle mode prescribe $\sigma=0$ and one fixed dummy value for the guess, witness and auxiliary computation choices. In active mode choose a guess $u$, a witness $w$ and $T$ free bits. Evaluate $V(u,w)$.
+\begin{itemize}
+\item For the existence construction allow only acceptance with $\sigma\ne0$.
+\item For the fixed-total construction allow acceptance with $\sigma\ne0$ and rejection with $\sigma=0$. On rejection give one additional free bit. Pin it to zero in all other cases.
+\end{itemize}
+After the neighbor tests only $u=b$ contributes in active mode. This gives the two rows on page~\pageref{compile} provided the choices for generating the guard profiles have equal multiplicity in both modes. The next section enforces exactly that condition. In either construction the law on the terminal triple depends only on its sum. Any two of the three colors are uniform and independent of one another and of the sum.
+
+\newpage
+\section{A fixed computation behind the guards}\label{fixed}
+Use a palette of three named colors, identified with $\F$. We describe a constraint system before converting it to graph coloring. Its visible terminals are the $3+2nk$ trits for $x,y,z$ and the guards. The $v_i$ and their chosen edges will be added outside the computation.
+
+\subsection{Equal multiplicities}
+For each group generate all of the following choices, including the ones unused by the current mode.
+\begin{enumerate}
+\item Choose an open pattern, a word in the two offsets $+1,-1$ with counts $l+1,l$ in either order. Add the distinguished color to its entries when using it.
+\item For each allowed $d$ choose a closed pattern in $0,+1,-1$ with counts $1,l+d,l-d$, allowing reversal of the last two counts. For $d=0$ count each word only once. If a mixture is used, choose an index from $1$ to $k$ and use the larger $d$ for the first $l$ indices.
+\end{enumerate}
+All choices are stored in hidden variables. Each group contributes the same product of pattern counts regardless of which pattern is used. The counts are explicit multinomials, doubled for two distinct orders. The computation chooses exactly one pattern to display, adds the indicated color and checks its guard terminals. The conditions on counts, mode, $D$, trits, the circuit and all unused bits are tested deterministically.
+
+Use extra free trits for labels in Section~\ref{sample}. These choices too have the same multiplicity in every case. Each choice of a valid assignment to the source variables has a unique computation. Thus no probabilities have to be implemented by unequal row weights.
+
+\subsection{Size and equations}
+Use binary representations for bounded indices with a range test. To count the symbols of a word, sum indicators in a balanced tree padded to a power of two. At level $j$ there are $O(k/2^j)$ additions of $O(j)$ bits, for $O(k)$ gates per group. Comparing $D$ with a bit's two assigned indices uses $O(\log k)$ gates. Including the circuit and free bits gives $O(s+T+nk)$ gates and variables, since the free label needs only $O(\log(nk))$ trits.
+
+All relations can be expressed by bounded-size equations of degree at most two on hidden trits. For example impose $a(a-1)=0$ for a bit and $c=1-ab$ for NAND. A trit can be encoded by two bits with the fourth code excluded and an affine decoding equation. Use hidden copies of terminals, with one separate linear equation linking each terminal to its copy. Only those equations mention visible terminals.
+
+\newpage
+\section{Keeping internal vertices in the input}\label{mask}
+We recall the graph construction of~\cite{marginals,stitch} and specify the observation bound needed here. All multiplicities below are independent of the source assignment. We use 13 shares and seven rows to allow three output observations.
+
+\subsection{One array per equation}
+Represent each hidden trit by 13 trits summing to it. Substitute the sums and expand each equation as a list of terms adding to zero. A term uses at most two shares, or is a constant or one terminal. For a list of length $p$, make a $7\times p$ array whose row sums are zero and whose column sums are the terms. The upper left $6\times(p-1)$ rectangle is free. The last column and row are determined since the row and column totals are compatible. For each prescribed hidden solution the multiplicity is $3^{12}$ per hidden variable and $3^{6(p-1)}$ per list.
+
+Use a data graph with a palette triangle, individual terminals, shares, array cells, term trits and separate row and column prefix sums. Check each local relation with fresh vertices. The parsimonious truth-table construction of~\cite[pp.~4--5]{marginals} gives exactly one completion for valid inputs with fixed palette and none for invalid inputs. Use only a bounded number of trits per check. Duplicate edges may be dropped. The resulting graph has linear size in the system above.
+
+Associate each terminal to itself and to the term and column calculation of its own terminal occurrence. No other data vertex has an association. In particular cells are unassociated. No edge joins distinct terminal associations, and no edge joins two terminals.
+
+\subsection{A coupling for six positions}
+For a terminal or share keep its value. For a cell or row calculation keep the entire row. For a term or column calculation keep the column and the inputs of the term. Internal gates belong to their own calculations. At most six observations protect six rows of any array and at most twelve shares per scalar.
+
+Fix the palette. Take any two hidden solutions with their prescribed terminal words agreeing on the associations of the observations. Adjust one unprotected share per hidden scalar by the change in its total. In each array add the column demand differences along an unprotected row. They sum to zero. Protected columns have unchanged demands. Recompute the local checks. This operation is invertible by subtracting the same changes and preserves the observations.
+
+Consequently, conditional on a prescribed hidden solution, the law on those positions depends on the solution only through their associated terminal colors. It is the same even for different modes, guesses and unused pattern choices agreeing on those colors.
+
+\newpage
+\section{A graph with free inactive copies}\label{wrap}
+We use the counted switch and selector of~\cite[pp.~7--10]{marginals}. Their finite properties are checked by \texttt{check\_stitch.py} in this directory.
+
+\textbf{Selector.} A star has three leaves $p_0,p_1,p_2$. Attach each vertex of a 5-cycle to the leaf specified in cyclic order by $0,1,0,1,2$. Exactly one cyclic pair of leaves agrees. The leaves avoid the center color, and a common color on all leaves would force a two-coloring of the odd cycle. There are 84 colorings, of ternary rank nine. Every cyclic pair can also be prescribed the unequal colors $0,1$ in that order.
+
+\textbf{Switch.} In place of a data edge $ab$, a graph with boundary $p_i,p_{i+1},a,b$ and 124 private vertices has the following extension counts.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Selector pair & Data pair & Extensions\\
+\midrule
+Equal & Equal & 0\\
+Equal & Unequal & $A=25\,600\,000\,000$\\
+Unequal & Arbitrary & $B=4\,299\,816\,960\,000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For selector colors $01$, private differences with the same data pair span all private directions when pooled over the nine data pairs. The edge lists and their orientations are given in~\cite[pp.~7--8]{marginals}.
+
+\textbf{Three copies.} Take three copies of the data graph identifying just the specified terminals. Use one selector and replace every edge in copy $i$ by its own switch on the corresponding cyclic pair. For $v$ vertices, $e$ edges and $j$ terminals in the data graph, each selector coloring and coloring of the active copy has
+\[
+                        3^{2(v-j)}(AB^2)^e
+\]
+extensions. All inactive nonterminals are free. Given the data and selector, switch choices are uniform and independent.
+
+Associate a switch position with the association of either data endpoint if present. There is at most one such terminal. Selector positions have none. Three observations use at most six active data positions. Inactive data are free except for shared terminals. Thus the dependence on associated terminals proved on page~\pageref{mask} extends to three positions in this graph, conditional on selector and palette.
+
+Now add the $v_i$ and their chosen edges. They require no switch. Their colors are forced at every feasible assignment. For a pair containing one of them the other position needs at most one associated terminal, so Lemma~\ref{matched} applies.
+
+\newpage
+\section{Making a single probability informative}\label{arms}
+We use the two attachments of~\cite[p.~10]{stitch}, one at $x$ and one at $y$. At root $r$ join $2h+1$ new vertices to $r$. Require their two possible colors to occur $h$ and $h+1$ times in either order. Implement this test by a separate palette circuit using the construction of Section~\ref{wrap} with the new vertices as its shared terminals. The root and its incident edges stay outside this construction. The test accepts every permutation of the counts $(0,h,h+1)$. The number of extensions is independent of the allowed word. The test uses $O(h)$ vertices and edges by the counting circuit on page~\pageref{fixed}.
+
+For each $(h+1)$-subset add one output adjacent exactly to its members. Only the entire majority class leaves two choices. Every other output must copy the root. Conditional on $r$ all $2m$ choices of majority subset and color have the same weight. The one exceptional output has two equiprobable choices. Thus for any output $a$,
+\[
+           \Pr[f_a\ne f_r\mid f_r]=1/(2m),\qquad G_{ra}=\lambda=1-3/(4m).
+\]
+The attachments are independent given the terminal colors and each is associated to its root. They leave the source weights unchanged.
+
+\subsection{The coefficient common to all settings}
+Let $M_{adz}=\E\omega^{f_a+f_d+f_z}$. The normalized readout $(3P_b-1)/2$ is the sum of $G_{xa}G_{yd} M_{adz}/N^2$ by~\eqref{readout}. The selector is uniform. At a fixed palette the terminal triple has weights depending only on its sum up to sign, and the guard laws on pairs are common to both modes. Averaging over the six palettes preserves these facts since each is affine on $\F$. Thus $G_{xa}=0$ unless $a$ is associated to $x$, and likewise for $y$. In particular no $v_i$ contributes.
+
+For contributing positions $a,d$, the law of $(f_a,f_d)$ given $f_x,f_y,f_z$ depends only on $f_x,f_y$ and is independent of the setting and mode. Since $f_z=\sigma-f_x-f_y$ and $(f_x,f_y)$ is uniform given $\sigma$,
+\[
+       M_{adz}=\frac{a_0-a_1}{a_0+2a_1}\,\E[\omega^{f_a+f_d+f_z}\mid\sigma=0].
+\]
+This gives~\eqref{scale} with $\kappa$ the normalized readout conditional on sum zero in each draw. Among output pairs only one orientation contributes, giving $m^2\lambda^4/N^2$. At most $2(N-2m)N$ other pairs contribute terms of magnitude at most $1/N^2$. Using $1-\lambda^4\le3/m$ yields the stated bound.
+
+\newpage
+\section{A common list of terminal assignments}\label{sample}
+The full population can be exponentially large. We construct a polynomial-size unweighted table without running the verifier on the actual input. We use only idle assignments. It suffices to match the joint laws of any two terminals or outside vertices $v_i$ and the law on $x,y,z$ conditional on zero. The observation property on pages~\pageref{mask}--\pageref{wrap} then handles internal positions. We first specify a polynomial list of equally weighted labels. Take the Cartesian product of the following choices.
+
+\begin{enumerate}
+\item Choose one of the nine zero-sum triples. Choose $D$ uniformly from the $k$ indices.
+\item Choose pairwise independent uniform $r_i$ as follows. Pick distinct vectors $c_i$ with first coordinate one in $\F^p$ for the least possible $p$. Take $u\in\F^p$ uniformly and $j$ uniformly in $\{0,\ldots,n\}$. Put
+\[
+                     r_i=c_i\cdot u+{\bf1}_{i=j}.
+\]
+Different $c_i$ are nonproportional. Varying $j$ will supply individual coordinate directions.
+\item Identify the positions of a group with the field of size $k$, possible since $k$ is a power of nine. Fix a pattern $a$ with $l+1$ entries $+1$ and $l$ entries $-1$. Choose a common uniform affine permutation $\pi(i)=\gamma i+\beta$, $\gamma\ne0$, of these positions. Every ordered pair of distinct positions maps uniformly to every other such pair, by solving for $\gamma,\beta$.
+\item Assign a different nonzero vector $w_G\in\mathbb F_2^p$ to each of the $2n$ groups, using here the least dimension $p$ with enough vectors. For one uniform vector $u'$ in that binary space put $s_G=(-1)^{w_G\cdot u'}$. These signs are unbiased and pairwise independent.
+\end{enumerate}
+
+In group $G$ with missing color $r$ from page~\pageref{guards}, display $r+s_G a_{\pi(i)}$ at position $i$. Given the missing colors and permutation, each single guard is uniform off its missing color. Two different groups use independent signs in pairs. Within a group the affine permutation gives the two draws without replacement required by the true law. This proves all required pair matches including those with $v_i$.
+
+The list has polynomial length. A field representation can be found by enumerating monic polynomials and testing for factors up to half their degree, in time polynomial in $k$. Give each label a distinct code in the extra free trits of page~\pageref{fixed}. This allows repeated visible assignments. For unused hidden choices use any legal fixed values.
+
+\newpage
+\section{From labels to distinct rows}\label{rows}
+Extend each label by the three selector colorings and three active palettes and, for each root attachment, the majority subset, its color relative to the root and the exceptional output choice. Use every combination. Call each extended label a class. In the base graph interpret the prescribed terminal colors in the active palette. All classes have equal weight in our list. The label distribution need only reproduce the observations established on page~\pageref{sample}.
+
+\subsection{Free digits}
+Within a class the prescribed hidden assignment is fixed. The remaining randomness consists of the free shares and rectangles, the inactive nonterminal trits and the extension index of each switch conditional on its boundary. Use prime digits for these indices since
+\[
+                 A=2^{16}5^8,\qquad B=2^{20}3^8 5^4.
+\]
+Use any fixed enumerated order for the switch extensions. Every digit vector gives a distinct row. The selector and palette, the active shares giving the hidden label, the attachment choices and the remaining digits can be read back. This works even after deleting all $v_i$.
+
+Each individual position depends on constantly many digits within its class. The equations, checks and lists have bounded size, and a switch needs its boundary and a bounded number of extra digits. Active attachment computations are determined by the class. The number of digits of each prime is common to all classes. No digit or class needs to depend on $b$.
+
+\subsection{Retaining prescribed rows}
+Use the coset construction of~\cite{closure}. For each prime collect the sets of digits needed by each triple of positions in every class. For $M$ nonempty sets of maximum size $a$, choose the least $e$ with $p^e>Mp^{a-1}$, using $p$ here for the prime. Assign columns in $\mathbb F_p^e$ greedily, avoiding the span of earlier columns of each set containing the digit. The union of these spans has size less than $p^e$. If there are no sets use the zero space.
+
+The resulting row space projects onto every requested set. Every coset of the product of the three row spaces gives the exact conditional probabilities on each observed triple. These cosets have polynomial size. Retain all cosets containing the polynomial list of prescribed rows on the next page, including at least one coset in each class. Pad to the same number per class by enumerating distinct cosets with complementary bases. Equal dimensions and sizes guarantee enough cosets.
+
+Decode each retained vector once. Only the entries at the $v_i$ require the choice bits. Their two versions differ exactly on rows with $e_i(D)\ne0$, so at most $t$ entries per row can change. The same row ordering works throughout the cube.
+
+\newpage
+\section{Rank and completion of the construction}\label{finish}
+We specify genuine idle rows to retain on page~\pageref{rows}. All choices of digits and classes are independent of $b$. Only the final $v_i$ entries use that setting.
+
+\subsection{Internal directions}
+In each of the three copies of each data graph, any particular switch can be inactive with selector colors $01$ and either data input prescribed arbitrarily. In fact both inputs may be prescribed together. At most one is a terminal and every terminal takes every color in our list. Keep the pairs of rows realizing the private differences on page~\pageref{wrap}, leaving all other switches fixed within each difference. Next vary individual inactive nonterminals and repair incident switches. Subtract the private changes. To vary a selector, take the same proper data in all three copies and change the selector freely. Its differences span all nine directions since $2v-v=v$ for every selector coloring $v$.
+
+For each attachment change its exceptional output alone. Any output can be exceptional. Flip one member of a majority class to the minority color with all outputs copying the root. Either word occurs among the classes. Removing internal changes now supplies every attachment direction. These steps require only polynomially many pairs of original rows. They keep the base terminals and the $v_i$ fixed within each difference.
+
+\subsection{The remaining coordinates}
+Work modulo the internal directions already obtained. For each fixed label except $u'$, sum the projected rows with coefficients $s_G$ over all $u'$. Distinct nonconstant binary characters are orthogonal even over $\F$ since the number of summands is a power of two. This isolates the pattern $a_\pi$ on group $G$ up to an invertible factor. The translates alone span all $k$ directions. Indeed let $T_i$ be translation by $i$ on the additive group of the field of order $k$. Over $\F$ the matrix $L=\sum_i a_i T_i$ satisfies
+\[
+         L^3=\sum_i a_i^3 T_{3i}=\left(\sum_i a_i\right)I=I .
+\]
+Its columns are translates up to the convention for reversing indices. After eliminating the guards, compare $j=i$ with $j=0$ at fixed $u,D$. The change at the $v_i$ is precisely the $i$th unit vector for every setting. The terminal triples span their zero-sum plane. Thus the rank is $N-1$.
+
+\subsection{Pairwise closure}
+The graph constraints hold on every row. For each pair first fix the selectors and palettes. Two internal observations use at most two associated terminals. An observation with a $v_i$ uses that color and at most one associated terminal. For two attachment observations it suffices to keep the corresponding roots. These laws agree by Lemma~\ref{matched} and Section~\ref{sample}. The cosets preserve the required conditional observations and the labels average the palettes and selectors with the true weights. Thus every pair law is exact. In particular every proper coloring has all its pairs represented and belongs to the closure. Color symmetry and rank exclude any pair support except the nine or six required pairs. A triangle of always unequal pairs would impose another zero sum. Rank forces its support to be $x,y,z$, impossible by independence.
+
+\newpage
+\section{Computing the scale and the total}\label{scaleproof}
+To compute $\kappa$, use the empirical triple frequencies of one table in~\eqref{readout}, then normalize by $(3P-1)/2$. Here one substitutes the empirical law for the expectation, keeping the pair matrix. For nonzero coefficients the three observations have associations only to $x,y,z$. By the coupling of page~\pageref{mask} even their joint law given the terminal triple is independent of all other source choices. Attachment positions have the same property by construction. Our nine terminal words at sum zero occur equally often. Consequently each required empirical triple law agrees with the true conditional law at zero. No such assertion is needed for an arbitrary triple of guards.
+
+\subsection{Accounting for all extensions}
+The common factor in Theorem~\ref{coding} can be evaluated without enumerating the closure. For each prescribed terminal triple count the following choices.
+\begin{itemize}
+\item Count the $k$ choices of $D$, the $3^n$ colors, the pattern products and mixture indices of page~\pageref{fixed} and all free labels. This counts the entire hidden source, including assignments omitted from the table. The other multiplicities of the two modes are already in $a_0,a_1$.
+\item Multiply by the share and rectangle powers on page~\pageref{mask}. For every palette permutation the weight for the triple is unchanged since its sum changes at most by sign. Multiply by six and by $84\cdot3^{2(v-j)}(AB^2)^e$ with the base data graph sizes on page~\pageref{wrap}.
+\item For each attachment multiply by $4m$ for the allowed words and exceptional output and by six times the same selector and switch expression using its own data graph. The active checking circuit has one extension at each allowed input and palette.
+\end{itemize}
+Writing $L_0$ for this product, the total is $9L_0(a_0+2a_1)$. For the fixed-total construction it is $9L_0(1+2KH_0)$, computable before choosing any input bits. Its binary length is $O(N)$ since every coloring is a ternary word.
+
+The base graph has $O(s+T+nk)$ vertices and $k=O(n/t)$, including the case $t=n$. Each attachment adds $m+O(h)$ vertices. This proves~\eqref{size} and completes Theorem~\ref{coding}. The number of edges at the outputs may be $O(mh)$, still polynomial in $N$.
+
+\textbf{Why the row condition matters.} For $t=1$ all differences produced by changing bit $i$ lie in column $v_i$ and in its own set of rows. The sets for different bits are disjoint. The table after deleting the $v_i$ already distinguishes all rows. One may sort by that fixed part without encoding the input in the ordering.
+
+\newpage
+\section{A constant gain and a matching degree bound}\label{lower}
+Choose $T=O(\log(1/\epsilon))$ so $1/K\le\epsilon/4$. Increase $h$ until the computable bound $4(N-2m)/N$ is at most $\epsilon/4$. One can take
+\begin{equation}\label{growth}
+                N=O\left(\frac{s+n^2/t+\log(1/\epsilon)}{\epsilon}\right).
+\end{equation}
+Indeed consecutive values of $m$ grow by factors between three and four, the two attachments outside their outputs have $O(h)$ vertices and the base size is fixed during this search. At $m$ a sufficiently large constant times the right side, the logarithmic overhead fits inside the numerator. The first passing size is at most a constant times that size.
+
+In the existence construction write $\theta=(a_0-a_1)/(a_0+2a_1)$. For $J_b=0$ it equals one. Otherwise $0<\theta+1/2=3/(2+4KJ_b)\le1/K$. These same alternatives hold for the fixed-total construction with no witness bits, where $J_b$ is zero or one. By~\eqref{scale},
+\begin{equation}\label{limits}
+       |P_b-1/2|\le\epsilon/4\quad (J_b=0),\qquad
+       |P_b-1/4|\le\epsilon/4\quad (J_b>0)
+\end{equation}
+in the respective cases. Indeed the scale error contributes at most $\epsilon/6$ and the remaining error at most $\epsilon/24$.
+
+\subsection{Polynomial time}
+Use the existence construction with $t=1$ and a polynomial-size verifier for any NP language at the input length in question. Take $\epsilon=\min(c,1/16)$. Comparing an answer of error $1/8-c$ with $3/8$ decides the language. The template is built uniformly before inserting the particular instance. Conversely if $\mathrm P=\mathrm{NP}$, approximate the numerator and denominator of the conditional probability by approximate counting, as in~\cite[p.~16]{stitch}. This proves Theorem~\ref{main}(1). The converse requires no template.
+
+\subsection{Parity}
+In the fixed-total construction take a linear-size circuit for parity with no witnesses. A predictor $A/B$ of the stated accuracy satisfies
+\[
+                 \operatorname{sgn}((A-3B/8)B)=(-1)^{\sum_i b_i}.
+\]
+Every polynomial of degree less than $n$ has zero correlation with this sign since every monomial omits a bit. Hence the degree of the predictor is at least $n/2$, or $n$ for a positive denominator. For fixed $\epsilon$ and growing $n$,~\eqref{growth} gives $\sqrt{t\epsilon N}=O(n)$, uniformly in $t$. This proves tightness in Theorem~\ref{main}(3). With $t=1$ even arbitrary single-row, single-column or single-pair features are affine functions of at most one bit.
+
+\newpage
+\section{Exact comparison with a fixed threshold}\label{pp}
+We prove Theorem~\ref{main}(2). For membership, use binary encodings of two addresses and three words with one encoding per tuple. Reject malformed encodings from both counts. In polynomial time one can check membership in the closure and both sums. Let $D$ count tuples passing the hidden test and let $U$ count those passing both. The answer is yes exactly when $3D-8U>0$. This is a PP test. For instance take 16 equally likely slots, giving three slots positive signed contribution for the first predicate and eight negative for the second. Use a fair coin on inactive or failed slots. The sign of the excess acceptance probability is the required sign. The promises need never be verified.
+
+\subsection{Choosing the bias after computing the scale}
+Start with a circuit accepting $A$ of $L=2^q$ strings, $q\ge2$. Deciding $A>L/2$ is PP-complete by the majority definition, unrolling a polynomial-time coin computation as a circuit. Extra ignored coin bits permit the lower bound on $q$.
+
+Use the fixed-total construction with $T=0$, so $K=1$. Give its verifier $q+2$ witness bits, hence $H_0=4L$. Use the public input columns for the binary digits of an integer $B$ between 0 and $2L$, with $q+2$ digits available. On the first half of the witness strings run the original circuit on its $q$ bits, ignoring the remaining free bit. On the second half accept the witness if its index within that half is less than $B$. Thus
+\[
+                  J_b=2A+B.
+\]
+Use $t=1$ and increase the attachments until $7/32\le\kappa\le9/32$ is guaranteed. This takes polynomial size. The verifier compares with public bits, so its structure and $\kappa$ are fixed before choosing $B$. Calculate $\kappa$ on the all-zero setting.
+
+By~\eqref{scale}, $P_b<3/8$ holds precisely when
+\[
+          J_b>r,\qquad
+          r=\left(1-\frac1{16\kappa}\right)\frac{1+8L}{3}.
+\]
+The bounds on $\kappa$ and $L\ge4$ give $3L/2<r<5L/2$. Choose
+\[
+                      B=\lfloor r\rfloor-L-1 .
+\]
+This is in range. For $A\le L/2$ we have $J_b\le\lfloor r\rfloor-1$. For $A>L/2$ we have $J_b\ge\lfloor r\rfloor+1$. The construction avoids ties even at integral $r$. It also supplies the total from page~\pageref{scaleproof}. The PP result concerns exact comparison. Here the separation from the threshold can be exponentially small.
+
+\newpage
+\section{Separate calculations across any balanced cut}\label{cuts}
+The parity argument constrains degree. Parity itself can be computed by reading the bits once with two states per layer. We next use a different circuit to test separate processing of large parts of the input.
+
+Take an explicit bounded-degree family of undirected edge expanders $G$ on $n$ vertices. For example use the Margulis--Gabber--Galil graphs~\cite[Theorem 8.2]{hlw}, removing loops and collapsing parallel edges. The constant spectral gap gives a linear number of crossing edges for cuts with both sides of size at least $n/3$ by applying the Laplacian to the centered indicator of one side. Bounded multiplicity preserves this property. Use a linear-size circuit for
+\[
+                 F(b)=\sum_{ij\in E(G)}b_i b_j\bmod 2,
+                 \qquad \chi(b)=(-1)^{F(b)}.
+\]
+Apply~\eqref{limits} with no witnesses and fixed total. For two constants $p_*,\delta$ common to the template,
+\[
+                 P_b=p_*+\delta\chi(b),\qquad \delta\ge1/8-\epsilon/4.
+\]
+All statements below concern this explicit family. With $t=1$, the two sides can each receive entire columns and all rows that depend on their bits. Both may also see the template, the total, all constant entries and all pair tables local to their bits. Every individual pair table is local to at most one bit.
+
+\begin{lemma}\label{cut}
+Across every balanced cut $(I,J)$, the binary matrix of crossing edges has rank $r\ge c_0n$ for an absolute $c_0>0$. With uniform input and any real functions $u(b_I),v(b_J)$,
+\[
+              |\E[\chi\,u v]|\le 2^{-r/2}\norm{u}_2\norm{v}_2 .
+\]
+\end{lemma}
+\begin{proof}
+Greedily take an induced matching in the crossing graph. Each chosen edge removes at most a constant number of edges incident to neighbors of its ends. The selected rows and columns form a permutation submatrix of linear order.
+
+Internal edges contribute only separate signs. The remaining matrix is $(-1)^{a^\T M b}$ for the crossing matrix $M$. Invertible binary changes of coordinates put $M$ into a rank-$r$ identity block with zeros elsewhere. One obtains a Walsh matrix of order $2^r$ with repeated rows and columns. Orthogonality gives the displayed bound in uniform probability norms.
+\end{proof}
+
+A score that is the sum of $R$ products of arbitrary functions on the two sides has real matrix rank at most $R$. To get the correct strict sign relative to $3/8$ everywhere requires $R+1\ge2^{r/2}$ by Forster's sign-rank bound~\cite{forster} applied to the Walsh submatrix. The extra one permits a constant offset.
+
+\newpage
+\section{Average error and adaptive reading}\label{adaptive}
+For a score $Z\in[0,1]$ of rank at most $R$ across one balanced cut, an orthogonal singular value expansion and Lemma~\ref{cut} give
+\[
+               |\E[\chi Z]|\le 2^{-r/2}\sqrt R\,\norm{Z}_2.
+\]
+Use the singular values with respect to uniform probability on each side. Their sum is bounded by $\sqrt R$ times their Euclidean norm. This also applies to $Z-p_*$ with rank at most $R+1$ and norm at most one. Hence
+\begin{equation}\label{avg}
+ \E|P_b-Z|\ge\delta-\E[\chi(Z-p_*)]
+       \ge\delta-2^{-c_0n/2}\sqrt{R+1}.
+\end{equation}
+This holds for mixtures where the cut is chosen independently of the input. The rank here is the rank of the actual bounded score. Thresholding an arbitrary real score need not preserve its rank.
+
+\begin{theorem}\label{readonce}
+Let a randomized read-once branching program output a number in $[0,1]$ on this family. Along each path it can inspect each underlying choice bit once, in any adaptive order. For $t=1$ a lookup of a complete row, column or pair table can be used in place of its one bit. For fixed $\epsilon$ and sufficiently large $n$, mean absolute error at most $1/8-\epsilon$ on uniform settings needs $2^{\Omega(n)}$ nodes.
+\end{theorem}
+\begin{proof}
+Fix the random coins. Use the syntactic read-once model, so no path queries a bit twice. At each node take the union of bits read on paths leading there. None can be queried below it. On each edge insert dummy queries, with both answers following the same edge, for all bits missing from the next union. At a sink fill out to all $n$ bits. This costs $O(n)$ nodes per original edge. Now each node has a fixed set of bits previously read.
+
+Cut at depth $\lfloor n/2\rfloor$. For a node $v$ there, arrival depends only on its previously read bits. The remaining computation depends only on the complement. Write $Z-p_*$ as the sum of the arrival indicators times the corresponding centered suffix outputs. Apply Lemma~\ref{cut} separately at each node, allowing its own partition. With $W$ nodes on the cut, the correlation is at most
+\[
+             2^{-c_0n/2}\sum_v\sqrt{\Pr[v\text{ reached}]}
+                  \le2^{-c_0n/2}\sqrt W.
+\]
+Average over coins and use the first inequality of~\eqref{avg}. Since the required gain over $\delta$ is at least $3\epsilon/4$, even after the polynomial overhead the original size is exponential.
+\end{proof}
+
+The restriction is on underlying bits. Two different rows can report the same bit. With rereads, the quadratic predicate itself is easy by visiting edges in order.
+
+\newpage
+\section{Allowing an algorithm to abstain}\label{post}
+The degree bound has a query interpretation with classical postselection~\cite{cade}. It allows arbitrary rereads. Give the procedure both versions of every column and access to the actual choices by single-bit queries. On each setting it must respond with positive probability. Conditional on responding, its error must be at most $1/8-\epsilon$ with probability at least $3/4$. Count queries in one attempt, including attempts that abstain.
+
+\begin{theorem}\label{postbound}
+For $0<\epsilon\le1/16$ the worst-case number of queries per attempt can be bounded by $O(\min\{\epsilon N,\sqrt{t\epsilon N}\})$, with polynomial work per attempt for rational $\epsilon$. The order is tight on the families of page~\pageref{lower}, even with unlimited computation, known total and any conditional success probability strictly above $1/2$.
+\end{theorem}
+\begin{proof}
+Compute the common midpoint certificate on the all-zero setting. If it suffices, answer immediately. Otherwise use the cutoff $D$ of page~\pageref{degree}. Repeat the following trial independently 1,024 times. Guess a uniform ternary word $f$. Determine its feasible subcube by inspecting the template alone. If empty or of codimension above $D$, abstain. Otherwise ask the forced bits and abstain on any mismatch. If every trial passes, return the mean of the 1,024 values $g(f)$.
+
+Conditional on responding the words are independent uniform retained words. Their conditional mean differs from $P_b$ by at most $1/32$. The variance of the sample mean is at most $1/(4\cdot1024)$. Chebyshev's inequality gives failure probability at most $1/4$ at additional error $1/32$. Exact trit sampling with fair coins in bounded time is possible here by abstaining on an unused two-bit code. Cache the queried bits. The maximum query count is $\min(n,1024D)$.
+
+On the parity family compare any retained output with $3/8$. Assign payoff $+1$ to the high side, $-1$ to the low side and zero to abstention. The unconditional expected payoff has strict parity sign, however small the response probability. A fixed random tape gives a decision tree. Its expected payoff over tapes is a polynomial of degree at most the query bound by expanding each path as a product of literals. Thus at least $n$ queries are necessary by page~\pageref{lower}. This allows repeated queries.
+\end{proof}
+
+For ideal uniform trits the response probability in the sampling branch is $(M_b'/3^N)^{1024}$, where $M_b'$ is the number of retained closure words. With a fixed total $M$ and unlimited preprocessing, one can instead sample from the union of retained words. Its size is at most $2^D M$ by counting incidences with settings. This gives response probability at least $((31/32)2^{-D})^{1024}$. Neither estimate ensures polynomial expected time.
+
+
+\newpage
+\section{Checks, related work and limits}
+Run \texttt{python3 -B check\_columns.py} in this directory with Python 3.10 or later. Compare its output with \texttt{columns-expected.txt}. It imports the earlier finite selector, switch and gate tests from \texttt{check\_stitch.py}.
+\begin{itemize}
+\item All 756 open and 1,512 closed words for nine guards give identical laws on each of the 36 pairs. The script checks the opposite guard conditional on each missing color. It verifies the 72 affine permutations and a projected rank of 59 on 60 positions for each of eight settings.
+\item A separate nine-column template with two bits has 1,458 rows and 8,748 closure words per setting. It tests the promises, the forced-bit subcubes and the direct block probability. The individual trial in Section~\ref{post} is checked on all 78,732 word and setting pairs, giving acceptance $4/9$ and conditional mean $1/3$ before any binary encoding. Its probability is constant. A projection of the two-mode construction onto the three terminals separately tests the changing probabilities at fixed mass.
+\item There are 33,924 exact majority comparisons, including two choices of scale and length giving integral cutoffs. The graph test computes the crossing ranks on all balanced cuts of two small graphs. The script does not instantiate the entire graph compiler.
+\end{itemize}
+
+The graph simulation reuses~\cite{marginals,closure,stitch}. Rational approximation~\cite{rational}, Walsh sign rank~\cite{forster} and rectangle methods~\cite{sauer,compilation} are established tools. Here the two alternatives of each guard pair put the computation into the supplied rows with simultaneous control of which columns and which rows vary.
+
+A polynomial-time predictor may reread entries and combine many bits nonlinearly. Neither the degree bound nor the partition results exclude such a predictor. P versus NP remains open. The proof awaits independent review. There is no Lean formalization or priority claim.
+
+\textbf{Research roles.} Nicolas Breuillaud coordinates Kernel R and proposed the question about identity across resets. ChatGPT (OpenAI) developed the proofs, manuscript and checks.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{stitch} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2e883cdb6e67081607c9a7a051c0e7a400c28c4e/papers/hidden-anchor/stitch.pdf}{The cost of stitching three resets}.
+\bibitem{marginals} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf}{Uniform marginals of proper 3-colorings}.
+\bibitem{closure} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf}{The rank of the pairwise closure}.
+\bibitem{hlw} S.~Hoory, N.~Linial and A.~Wigderson. \href{https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/LinialHooryWigderson_expander_survey.pdf\#page=65}{Expander graphs and their applications}. 2006.
+\bibitem{forster} J.~Forster. \href{https://doi.org/10.1016/S0022-0000(02)00019-3}{A linear lower bound on the unbounded error probabilistic communication complexity}. 2002.
+\bibitem{rational} U.~Mahadev and R.~de Wolf. \href{https://homepages.cwi.nl/~rdewolf/publ/qc/rational-postsel-qic.pdf}{Rational approximations and quantum algorithms with postselection}. 2015.
+\bibitem{cade} C.~Cade. \href{https://arxiv.org/abs/1804.10010}{Post-selected classical query complexity}. 2018.
+\bibitem{sauer} M.~Sauerhoff. \href{https://doi.org/10.1016/S0304-3975(02)00568-6}{Approximation of Boolean functions by combinatorial rectangles}. 2003.
+\bibitem{compilation} A.~de Colnet and S.~Mengel. \href{https://doi.org/10.24963/ijcai.2020/254}{Lower bounds for approximate knowledge compilation}. 2020.
+\end{thebibliography}
+\endgroup
+\end{document}

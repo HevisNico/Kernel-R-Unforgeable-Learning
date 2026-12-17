@@ -56,3 +56,26 @@ The original [Theorem 10](reset.pdf#page=18) recovers marginals from a collectio
 
 The decision reduction uses [NP-completeness of 3-colorability](https://homes.cs.washington.edu/~anuprao/pubs/CSE431sp2021/lecture7.pdf#page=3). The converse on page 16 gives the isolation and Cartesian-power argument explicitly in the setting of [Stockmeyer's approximate counting](https://doi.org/10.1137/0214060). The additional time lower bounds use ETH and the [sparsification lemma of Impagliazzo, Paturi and Zane](https://doi.org/10.1006/jcss.2001.1774). The reduction on page 15 includes the time to write the table when its size is subexponential in the source size. None of these comparisons establishes priority.
 
+
+## Encoding a verifier in the changing columns
+
+[What can one column change?](columns.pdf) · [Predictor and finite checks](check_columns.py) · 17 December 2026
+
+[The cost of stitching three resets](stitch.pdf) already proves the fixed-error equivalence with P = NP. It also supplies the midpoint certificate and the small cover used on page 3 of the new paper. The construction in that proof depends on the source graph. The present reduction gives a fixed template for a verifier before receiving its public input. The public bits select one version of each variable column. The rows that change can be disjoint across bits.
+
+[Uniform marginals of proper 3-colorings](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf) supplies the array coupling and counted switch. Here each equation has bounded size and each visible terminal enters through a separate link. [The rank of the pairwise closure](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf) supplies the coset argument. In the new paper the same classes and retained cosets work for all public inputs. The affine permutations on page 12 give a standard pairwise uniform permutation family. Orthogonality of binary characters and a translation calculation over the ternary field ensure that using few labels keeps the required rank.
+
+The sum-of-squares example in [When local counts determine a population](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.pdf#page=6) concerns local tables that pass consistency tests and fail to represent any global law on the specified graph. Here every input is an explicit table of genuine words. The degree lower bound applies to predictors on the full table as the choices change. It concerns a different polynomial from a derivation of an identity within a single graph.
+
+### Counting and postselection
+
+The PP reduction uses the [majority definition of PP](https://iccl.inf.tu-dresden.de/w/images/2/21/CT2024-Lecture-21-overlay.pdf#page=42). The offset in the comparator is set after computing the common scale. This preserves a strict threshold even for an integral cutoff. The existence reduction and the fixed-total majority reduction have different weights. The second does not give hardness of a constant additive gap with known total.
+
+[Mahadev and de Wolf](https://homepages.cwi.nl/~rdewolf/publ/qc/rational-postsel-qic.pdf) relate rational approximation to quantum queries with postselection. [Cade](https://arxiv.org/abs/1804.10010) treats the classical query model and nonnegative rational functions of literals for Boolean outputs. Our predictor is classical and real-valued. Pages 4 and 20 bound the number of literals forced by a closure word using the row coupling, orthogonality and the common cover. The truncation and direct sampling algorithm use that bound. The response probability may be exponentially small.
+
+### Partitions and adaptive reads
+
+[Forster](https://doi.org/10.1016/S0022-0000(02)00019-3) supplies the sign-rank bound. [Hoory, Linial and Wigderson, Theorem 8.2](https://webusers.imj-prg.fr/~julien.marche/Ref_GL_GT/LinialHooryWigderson_expander_survey.pdf#page=65) give a constant-degree expander family. [Sauerhoff](https://doi.org/10.1016/S0304-3975(02)00568-6) and [de Colnet and Mengel](https://doi.org/10.24963/ijcai.2020/254) give background on approximation by rectangles with different partitions and knowledge compilation. The crossing rank and rectangle arguments on pages 18–19 are included explicitly. The transfer to the table uses the fact that each varying bit owns one column, and for the most restrictive construction also its own rows.
+
+The repository's [time–space paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/420e01ac5220502cb8fb76c6e6785bf40a5bb990/papers/randomized-boolean-branching-programs/README.md) studies unrestricted rereading with a different hard function. [The adaptive middle-bit work](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9a7acd3adafd843c8663c640bb42ccd5bcc4db52/papers/middle-bit-fbdd/README.md) concerns multiplication. The read-once lower bound here concerns a quadratic predicate encoded in the probability. It permits a different balanced partition at each node, and it stops applying when underlying bits can be read again. None of these comparisons establishes priority.
+

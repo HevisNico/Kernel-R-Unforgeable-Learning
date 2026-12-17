@@ -1,8 +1,70 @@
 # What survives a reset with a hidden anchor?
 
-**Kernel R** · Research preprint for review · 16 December 2026
+**Kernel R** · Research preprints for review · 16–17 December 2026
 
 [Paper (PDF, 19 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
+
+## What can one column change?
+
+[New paper (PDF, 21 pages)](columns.pdf) · [LaTeX source](columns.tex) · [Predictor and checks](check_columns.py) · [Expected output](columns-expected.txt) · [Prior work](prior-work.md)
+
+**What if the algorithm can use every row, including the columns that perform the hidden computation?**
+
+The [three-reset experiment](stitch.pdf#page=1) predicts a single probability $P$ for the pairwise closure. Each supplied row satisfies $f_x+f_y+f_z=0$ modulo three. The rows span that hyperplane and give every pair frequency of the uniform closure exactly. Recombination can add a missing dimension.
+
+The new paper encodes a verifier in a fixed table with **two possible versions of each input column**. Bit $i$ chooses the version of column $v_i$. Every other column is fixed. Even the row order is fixed. In the most restrictive construction, each whole row depends on at most one bit. This refers to variation across the family. A single bit can change many entries in its own column.
+
+### Two distinct decision questions
+
+| Question | Result |
+| --- | --- |
+| Can a deterministic polynomial-time predictor guarantee absolute error $1/8-c$ for fixed rational $0<c<1/8$? | Yes if and only if P = NP, even with one changing entry per row. |
+| Is the exact probability below $3/8$? | PP-complete on promised inputs, even given the total number of closure words. This construction keeps the total fixed across all settings of a template. |
+
+[Theorem 3, p. 5](columns.pdf#page=5) gives the two counting formulas. [Pages 16–17](columns.pdf#page=16) explain the reductions. A fixed gain detects whether **any** witness is accepted in the existence construction. Exact comparison can test whether **more than half** are accepted in a different construction. Its gap can be exponentially small.
+
+### The nine-guard example
+
+Nine neighbors use either two colors with counts $5+4$ or three colors with counts $6+2+1$. Uniformly permute positions and color names. The two profiles both have 16 agreeing pairs among 36. Every ordered pair of positions has the same joint law. A new common neighbor has one possible color in the first case and none in the second.
+
+[Pages 6–7](columns.pdf#page=6) turn this observation into a choice between two groups. [Pages 8–15](columns.pdf#page=8) treat internal checks, uniform weights, rank and the construction of distinct rows without knowing an accepting witness.
+
+### How many input bits must interact?
+
+Let $N$ count columns and let at most $t$ choices change entries in a given row. Fix $0<\epsilon\le1/16$ and ask for error $1/8-\epsilon$.
+
+- [Pages 3–4](columns.pdf#page=3) give a rational function of the choice bits of degree $O(\min(\epsilon N,\sqrt{t\epsilon N}))$ for every template. [Parity on page 16](columns.pdf#page=16) gives matching families. The coefficients can depend on the whole template.
+- [Pages 18–19](columns.pdf#page=18) give exponential lower bounds in the number of input bits for sums of products across a balanced split and for adaptive programs reading each underlying bit once. A second lookup of the same bit through a different row is a reread.
+- [Theorem 7, p. 20](columns.pdf#page=20) gives the same order as the degree bound for queries per attempt when abstention is allowed. Conditional on answering, the success probability is at least $3/4$. The chance of answering can be exponentially small. This leaves the polynomial-time problem open.
+
+### Reproduction
+
+The following example uses a template with four settings. Both endpoint tables are known, and a callback supplies the actual bit values. The routine returns a rational answer or Python's None on abstention.
+
+~~~python
+from fractions import Fraction
+from random import SystemRandom
+from check_columns import TemplatePredictor, demo_tables
+
+tables = demo_tables()
+predictor = TemplatePredictor(tables[0, 0], tables[1, 1], (7, 8), (0, 1, 2))
+bits = (0, 1)
+print(predictor.attempt(bits.__getitem__, Fraction(1, 16), SystemRandom().getrandbits))
+~~~
+
+In this example the common midpoint certificate suffices. The checker separately enumerates all 78,732 word and setting pairs for a single sampling trial. With uniform ternary guesses that trial passes with probability $4/9$ and gives conditional mean $1/3$. It also checks 33,924 majority comparisons and all balanced cuts on two small graphs. The code tests components and small examples. It does not construct the full asymptotic graph.
+
+Run with Python 3.10 or later and assertions enabled. Keep the earlier checker in this directory.
+
+~~~sh
+python3 -B check_columns.py > columns-actual.txt
+diff -u columns-expected.txt columns-actual.txt
+pdflatex -no-shell-escape -halt-on-error columns.tex
+pdflatex -no-shell-escape -halt-on-error columns.tex
+pdflatex -no-shell-escape -halt-on-error columns.tex
+~~~
+
+The new proof awaits independent review. There is no Lean formalization of this manuscript. The earlier two papers and their reproduction steps follow below.
 
 ## The cost of stitching three resets
 
