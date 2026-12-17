@@ -24,6 +24,8 @@ Section "Examples and the role of uniformity" of `capacity.tex` (PR 126), subsec
 * `joinPath E e₀ L`: the graph `E` and a path on `L` sites joined by one edge from `e₀` to the
   endpoint `0` of the path. `theta_joinPath`: **the tunable example**, `θ = u` when the `E_j`
   have edge expansion `a₀ > 0` up to `N_j/2`, `N_j → ∞` and `N_j/(N_j + L_j) → u`.
+* `hyperfinite_pathGraph`: paths are hyperfinite, obtained from `θ = 0` and degree `≤ 2` through
+  the geometric zero set (non-vacuity of `hyperfinite_of_theta_eq_zero`).
 * `theta_pathGraph`, `theta_cycleGraph`: the families of all paths and of all cycles have
   `θ = 0` (for `aK > 1`, resp. `aK > 2`, the only set satisfying (4) is empty). Cycles are reduced
   to paths by a rotation (`LocallyExpanding.map`, invariance under graph isomorphisms) and
@@ -532,6 +534,21 @@ theorem theta_pathGraph : theta (fun m : ℕ => SimpleGraph.pathGraph m) = 0 := 
         _ < (⌈1 / a⌉₊ + 1 : ℕ) := by push_cast; linarith
     rwa [div_lt_iff₀ ha, mul_comm] at h1
   exact supSAK_le le_rfl fun m => (sAK_pathGraph haK).le
+
+theorem pathGraph_degree_le (m : ℕ) (v : Fin m) : (SimpleGraph.pathGraph m).degree v ≤ 2 := by
+  rw [← SimpleGraph.card_neighborFinset_eq_degree]
+  refine (card_le_card_of_injOn (t := ({v.val + 1, v.val - 1} : Finset ℕ)) (fun w => w.val)
+    ?_ Fin.val_injective.injOn).trans card_le_two
+  intro w hw
+  rw [mem_coe, SimpleGraph.mem_neighborFinset, SimpleGraph.pathGraph_adj] at hw
+  rw [mem_coe, mem_insert, mem_singleton]
+  simp only
+  omega
+
+/-- Non-vacuity of `hyperfinite_of_theta_eq_zero`: paths (degree at most `2`, `θ = 0`) form a
+hyperfinite family. -/
+theorem hyperfinite_pathGraph : Hyperfinite (fun m : ℕ => SimpleGraph.pathGraph m) :=
+  hyperfinite_of_theta_eq_zero (D := 2) (fun m v => pathGraph_degree_le m v) theta_pathGraph
 
 end Paths
 
