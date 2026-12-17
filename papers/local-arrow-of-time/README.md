@@ -23,6 +23,23 @@ The [finite estimate on page 8](capacity.pdf#page=8) tolerates imperfect local s
 
 The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. The proofs await independent review.
 
+## [What can local process tomography miss?](tomography.pdf)
+
+**[Quantum circuits, 28 pages](tomography.pdf)** · [Three capacities](tomography.pdf#page=5) · [Time reversal](tomography.pdf#page=6) · [Three-qubit experiment](tomography.pdf#page=24) · [LaTeX](tomography.tex) · [Priority review](tomography-literature.md) · [Practical guide](tomography-guide.md) · [Python tool](choi_bounds.py)
+
+A device on a bounded-degree graph sends one qubit per site through a given memoryless channel $\mathcal N$. Local circuits can act before and after the noise, with no wire bypassing it. Small Choi panels show input–output independence in spatial average on each fixed neighborhood. The observed outputs may be biased or correlated. The proposed maximal hidden rates are
+
+$$
+(C_{\rm hid}, C_{\rm EA,hid}, Q_{\rm hid})
+=\theta(\mathcal G)\,(C(\mathcal N), C_{\rm EA}(\mathcal N), Q(\mathcal N)).
+$$
+
+The three tasks are classical communication, entanglement-assisted classical communication and entanglement transmission. The result includes a thermal relaxation layer with external local controls. For depolarization the controls can all precede the noise. The same fraction then gives the sharp maximum Choi reversal divergence under local reversal symmetry. This is a statistical arrow measured relative to a tracial probe.
+
+- [Page 7](tomography.pdf#page=7) connects the classical preparation curve to quantum dynamics at fixed delays. This part explicitly uses a recent tensor-power entropy inequality. The other results are independent of that input.
+- [Pages 22–23](tomography.pdf#page=22) bound capacity differences for identical observed panels with no independence assumption. The classical one-step result uses ordinary stationary statistics, with no fairness or uniform stationarity promise.
+- [Pages 24–26](tomography.pdf#page=24) give a three-qubit experiment and finite bounds. Run the synthetic experiment with the [guide](tomography-guide.md). The [checks](check_tomography.py) and [output](tomography.txt) are numerical. No hardware run or independent validation is claimed.
+
 ## [The cost of hidden memory on graphs](bridge.pdf)
 
 **[Research article, 27 pages](bridge.pdf)** · [Main theorem](bridge.pdf#page=5) · [Several deadlines](bridge.pdf#page=6) · [Minimum costs](bridge.pdf#page=20) · [LaTeX](bridge.tex) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
@@ -147,11 +164,13 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-for paper in bridge eligibility records capacity arrow inference channels; do
+for paper in tomography bridge eligibility records capacity arrow inference channels; do
   for pass in 1 2; do
     pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
   done
 done
+python3 check_tomography.py > actual-tomography.txt
+diff -u tomography.txt actual-tomography.txt
 python3 check_bridge.py > actual-bridge.txt
 diff -u bridge.txt actual-bridge.txt
 python3 check_eligibility.py > actual-eligibility.txt
@@ -169,6 +188,8 @@ diff -u inference.txt actual-inference.txt
 python3 check_channels.py > actual-channels.txt
 diff -u channels.txt actual-channels.txt
 ```
+
+[Quantum process checks](check_tomography.py) · [Output](tomography.txt). The NumPy script tests conditional bounds on noncommuting states, 80 Pauli effects, 24 boundary comparisons, all pairs in a 12-site mask construction, 1,536 recoveries with thermal noise and 4,800 random subcode projections. It compares exact Choi matrices and synthetic shots for four circuits. The [tool](choi_bounds.py) can also read a shot file.
 
 [Storage and time reversal checks](check_bridge.py) · [Output](bridge.txt). The standard-library program checks 1,800 cost profiles, 72 three-deadline inversions, all plotted points, 35,700 localized entropy inequalities and 35,700 output selections for nonlinear and linear examples. It enumerates masked copy and cycle laws, verifies 288 noise inversions and 9,180 entropy estimates with approximate panels, and tests 33,788 packing inequalities. Information quantities use floating point.
 

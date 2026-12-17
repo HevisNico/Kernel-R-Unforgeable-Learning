@@ -1,0 +1,1298 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={What can local process tomography miss?},
+pdfsubject={Quantum communication, time reversal and the geometry of local circuits}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.35}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape What can local process tomography miss?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\id}{\operatorname{id}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\Ch}{\mathcal P}
+\newcommand{\Kra}{\mathcal K}
+\newcommand{\dep}{\mathcal D_\eta}
+\newcommand{\cN}{\mathcal N}
+\newcommand{\cR}{\mathcal R}
+\newcommand{\hl}{\mathrm{hid}}
+\newcommand{\ea}{\mathrm{EA}}
+\newcommand{\ce}{C_{\ea}}
+\newcommand{\sg}{\sigma_{\!J}}
+\newcommand{\mi}{\mathsf I}
+\newcommand{\av}{\mathrm{av}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\F}[2]{F_{#1,#2}}
+\newcommand{\ex}{\varepsilon}
+\newcommand{\tm}{\tfrac12}
+\newcommand{\nn}[1]{\left\lVert #1\right\rVert}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\dlt}{\Delta}
+\newcommand{\vv}{\mathsf v}
+\newcommand{\ar}{\Gamma_{\!4}}
+\newcommand{\bref}[1]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/#1.pdf}{#1.pdf}}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Quantum information \enspace / \enspace Statistical physics}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{22.5}{27}\selectfont
+What can local process tomography miss?\par}
+\vspace{6pt}{\large\itshape Quantum communication, time reversal and the geometry of local circuits\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}\hfill Nicolas Breuillaud, research coordination}
+\par{\small\color{slate}17 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A device on a graph sends one qubit per site through a given
+noise channel. Local process tomography finds no dependence
+of the outputs on the inputs. The measured output states may
+be biased or correlated. What fraction of the original
+communication rates can survive?
+
+For bounded-depth local circuits before and after the noise,
+with no system bypassing it, we obtain the same factor $\theta$
+for classical communication, entanglement-assisted classical
+communication and entanglement transmission. It is the largest
+fraction of the graph supporting expansion through growing
+scales. The result holds for every memoryless qubit channel,
+including thermal relaxation. The test only needs to hold in
+spatial average on each fixed neighborhood.
+
+\band{With independent depolarization as the final operation,
+the same factor governs the largest forward versus adjoint
+Choi divergence hidden by local reversal symmetry. We give
+matching circuits and a finite bound using measured marginals.
+A channel and a complete reset can have identical local process
+data while differing at the full allowed rates.}
+
+For unital circuits, a recent tensor-power entropy inequality
+also gives the complete preparation curve for classical words
+at fixed delays. We state that dependency explicitly. The
+results concern channel experiments with global decoding.
+The reversal statistic is defined at the maximally mixed
+reference. We make no identification with heat.
+
+\pg{A test on a device with many qubits}\label{intuition}
+Prepare a Bell pair at each site. Keep one half in a reference
+register and send the other through a device. Characterize
+the joint state of the reference and output qubits in every
+small region. Suppose even these data look exactly as if the
+device discarded its input. How much could a full readout
+still recover?
+
+\sub{A small example of the mechanism}
+Choose two independent fair bits $a,b$. Apply $X^aZ^b$ to a
+qubit carrying an unknown state. Use two other sites to output
+the basis states $|a\rangle$ and $|b\rangle$. Each of the three
+one-site output channels is constant, including for inputs
+entangled with an outside reference. All three outputs together
+recover the qubit exactly. If noise acts on the payload before
+the random Pauli, the receiver recovers precisely the noisy
+qubit. The two auxiliary outputs have consumed physical sites.
+
+The first question is whether this expense remains substantial
+when every fixed number of sites must conceal the input and
+each gate must be local. On some graph families the fraction
+spent on the auxiliary outputs can vanish. On others even
+one extensive hidden rate is impossible.
+
+\sub{Two experiments and two noise placements}
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}X@{}}
+\toprule
+Device & What the data bound\\
+\midrule
+A qubit channel between local circuits &
+All three transmission rates under local input--output
+independence. The output law is unrestricted.\\[4pt]
+A local circuit ending in depolarization &
+The same three rates, and a reversal divergence under
+local time symmetry. A separate result treats preparation
+over repeated steps.\\
+\bottomrule
+\end{tabularx}
+
+The two conditions on observations are different. A noisy
+identity is symmetric under reversal but communicates even on
+a path. Independence is the relevant null hypothesis for
+transmission. For time reversal the test compares two directions
+of the same local experiment.
+
+\pg{Locality and the order of limits}\label{geo}
+Use base-two logarithms, von Neumann entropy $S$, binary entropy
+$h$, Shannon entropy $H$ and quantum relative entropy $D$.
+A family $\GG$ consists of finite simple graphs of maximum
+degree at most a fixed $D_0\ge2$. Write $n=|V|$,
+$B_r(A)$ for a closed graph neighborhood and $\vv_r=(D_0+1)^r$.
+
+\sub{Circuit model}
+There is one input and one output qubit per vertex. A step is
+a bounded-depth circuit of local quantum operations, with fresh
+product ancillas, local randomness and discarding allowed.
+Communication uses graph edges. Gate counts, depth and ancillary
+space per vertex are bounded independently of $n$ along each
+sequence. Global encoding and decoding are free. The devices
+have no shared random or entangled resource across distant
+vertices at the start of a step.
+
+Take $R$ large enough to contain every backwards circuit cone,
+including the ancillary wires. Output groups with disjoint
+radius-$R$ neighborhoods use tensor products of marginal
+channels on the corresponding inputs. This follows by tracing
+out gates outside the cones. The inputs to these channels can
+still be entangled. Conversely, bounded-range routing and
+bounded congestion can be implemented in constant depth by
+coloring the conflicts of the paths. All constants may depend
+on the selected accuracy.
+
+\sub{The geometric fraction from [1]}
+Let $s_{a,K}(G)$ be the largest $|S_0|/n$ with
+\[
+  |\partial_{G[S_0]}F|\ge a|F|\quad
+     (\varnothing\ne F\subseteq S_0,\ |F|\le K),
+  \qquad
+  \theta=\lim_{a\downarrow0}\lim_{K\to\infty}
+        \sup_{G\in\GG}s_{a,K}(G).
+\]
+The boundary counts edges inside the selected induced subgraph.
+Allow the empty set. Paths have $\theta=0$ and expander families
+have $\theta=1$. Joining equal parts of these two types by one
+edge gives $\theta=1/2$ [2].
+
+Take best subsequential limits with $n\to\infty$ at fixed
+circuit bounds and fixed deadlines, then the closure over all
+finite bounds. Lower bounds may approach an endpoint by a
+sequence of choices of radius. For a bounded family we use zero.
+
+\pg{What the observer measures}\label{data}
+Let $\tau_C$ denote the maximally mixed state of a register $C$.
+The normalized Choi state $J=J(\Ch)$ is obtained by applying the
+device $\Ch$ to the input halves of independent standard Bell
+pairs. Write $A$ for the untouched references and $B$ for
+outputs. A panel on $F$ gives $J_F=J_{A_F B_F}$. The reference
+marginal is always $\tau_A$. Our two local discrepancies are
+\begin{align}
+ e_F&=\tm\nn{J_F-\tau_{A_F}\otimes J_{B_F}}_1,             \label{dec}\\
+ \Delta_F&=\tm\nn{J_F-\cR J_F}_1,\qquad
+        \cR J_F=\mathsf{Swap}\,J_F^{\mathsf T}\mathsf{Swap}.
+                                                                 \label{rev}
+\end{align}
+The transpose uses the same product basis as the Bell pairs.
+For transmission assume, for every fixed $l$,
+\begin{equation}
+          n^{-1}\sum_{v\in V} e_{B_l(v)}\longrightarrow0.   \label{null}
+\end{equation}
+For hiding reversal replace $e$ by $\Delta$ in \eqref{null}.
+Exact agreement on all panels through a growing width is
+sufficient in either case. The tests use observable states.
+Neither the output law nor an invariant state is prescribed
+by \eqref{null}. The reference is a calibrated probe.
+
+\sub{A specified notion of time reversal}
+Define
+\[
+                 \sg(\Ch)=n^{-1} D(J\Vert\cR J).
+\]
+For unital $\Ch$, the second state is the Choi state of
+the trace-preserving Hilbert--Schmidt adjoint. This follows by
+exchanging the indices in the matrix-unit expansion. This is
+the reverse at the tracial reference [3,4,20]. For a general
+channel $\cR J$ is still a density operator, but the adjoint
+may fail to preserve trace. We then use only the statistical
+comparison of the two states.
+
+Measuring a single stationary trajectory need not supply these
+data. Section~\ref{passive} gives a separate result using ordinary
+stationary observations on classical devices.
+
+\sub{Why local coupling to an environment matters}
+Suppose the ideal circuit is just a unitary $U$ on the system,
+followed by depolarization of shrinkage $\eta>0$. For any output
+$i$, $H=U^\dagger Z_i U$ is a traceless sign observable on its
+input cone. The Choi expectation of $H^{\mathsf T}\otimes Z_i$
+is $\eta$ and the product in \eqref{dec} gives zero. Thus
+$e_{B_R(i)}\ge\eta/2$. This restricted model cannot pass the
+transmission test.
+
+\pg{Three communication rates from one geometric fraction}\label{trans}
+Let $\cN$ be any fixed qubit-to-qubit channel and consider
+\begin{equation}
+     \Ch=\mathcal V\circ \cN^{\otimes n}\circ\mathcal U .    \label{sandwich}
+\end{equation}
+The two circuits are local as in Section~\ref{geo}. Only the
+$n$ channel outputs connect them. They have no other common
+randomness, ancillary wires or side channel. The receiver of an
+entanglement-assisted code may hold the usual external share
+of entanglement, independent of the message.
+
+A single spatial use carries a classical message with average
+error tending to zero, or half of a maximally entangled state
+with entanglement fidelity tending to one. Rates count bits
+or qubits per vertex. Denote the ordinary memoryless capacities
+of $\cN$ by $C,\ce,Q$, respectively [5--7]. No single-letter
+formula for $C$ or $Q$ is presumed.
+
+\sub{Theorem 1. Transmission hidden from local tests}
+Under \eqref{null} the maximal limiting rates for \eqref{sandwich}
+are
+\begin{equation}
+ \boxed{\quad C_{\hl}=\theta C(\cN),\qquad
+       C_{\ea,\hl}=\theta\ce(\cN),\qquad
+       Q_{\hl}=\theta Q(\cN).\quad}                        \label{three}
+\end{equation}
+The same circuits support the three optima with separately
+chosen codes. They can have exactly the Choi panels of a
+complete maximally mixed reset on all sets up to growing size.
+The equalities persist with no output circuit when $\cN$ is
+qubit depolarization (Theorem 2 below).
+
+\sub{Thermal example}
+Let each system qubit interact with a fresh bath qubit of the
+same energy gap in the Gibbs state $\operatorname{diag}(1-q,q)$.
+Rotate $|10\rangle,|01\rangle$ by an angle $\varphi$, leaving
+the other levels fixed, and trace out the bath. The excitation
+probability becomes $\cos^2\varphi\,x+\sin^2\varphi\,q$ and
+coherences are multiplied by $\cos\varphi$ [8]. This is a
+finite-temperature relaxation channel. Equation~\eqref{three}
+applies at all these parameters. The surrounding controls can
+consume work and fresh ancillas. The full circuit need not
+preserve the Gibbs state.
+
+\pg{Final depolarization and the hidden direction of time}\label{qtime}
+Now let $\Ch=\dep^{\otimes n}\circ\Kra$ where $\Kra$ is a local
+circuit and
+\[
+  \dep(\rho)=\eta\rho+(1-\eta)\tau,\qquad
+  0<\eta<1,\quad p=(1-\eta)/2 .
+\]
+This is the finite-time action of the single-qubit generator
+$\rho\mapsto\gamma(\tau\tr\rho-\rho)$ with
+$\eta=\exp(-\gamma t)$. Its Pauli probabilities and two constants
+are
+\begin{align*}
+ q&=(q_0,q_1,q_1,q_1),\quad q_0=(1+3\eta)/4,\quad q_1=(1-\eta)/4,\\
+ \ell&=\log(q_0/q_1),\qquad \ar=(q_0-1/4)\ell .
+\end{align*}
+
+\sub{Theorem 2. A sharp reversal bound}
+\phantomsection\label{arrowthm}
+With local reversal discrepancies tending to zero in spatial
+average on each fixed ball, the maximal limiting $\sg$ is
+$\theta\ar$. For transmission under \eqref{null}, all of
+\eqref{three} holds with the noise last. In particular
+\begin{equation}
+  \boxed{\quad\frac{\overline{\sg}}{\ar}
+     =\frac{C_{\hl}}{1-h(p)}
+     =\frac{C_{\ea,\hl}}{2-H(q)}
+     =\theta.\quad}                                            \label{bridge}
+\end{equation}
+For $Q_{\hl}$ use the multiplicative form in \eqref{three},
+including when $Q(\dep)=0$. Every limiting arrow in
+$[0,\theta\ar]$ can accompany all three optimal transmission
+experiments. Unital circuits with exact local reset data suffice.
+The upper bounds allow nonunital circuits.
+
+\band{The coefficient $\ar$ is the sum of the two relative
+entropies between the Pauli error law and the uniform law on
+four labels. It generally differs from the coefficient for a
+measured classical bit. Coherent tests see a different experiment.}
+
+With $\eta=0.8$ and $\theta=1/2$ the classical rate is about
+$0.2655$ bits per site. The entanglement-assisted rate is about
+$0.5762$. The full reversal divergence can approach $1.2262$
+bits per site, or be exactly zero at the same rates.
+
+\pg{The cost of a classical record in a quantum device}\label{cost}
+Suppose $\Kra$ is unital in Theorem 2. Iterate the same
+noisy circuit with fresh ancillas. A uniform classical tuple
+$M=(M_i)_{i=1}^d$ of independent words selects an arbitrary
+$n$-qubit state $\rho_M$ at time zero. Define
+\[
+      B=n-\E_M S(\rho_M),\qquad \limsup B/n\le b .
+\]
+The cost is average relative entropy to the tracial reference. At fixed
+deadlines $0<T_1<\cdots<T_d$ a measurement of the entire
+current state must recover the requested word with vanishing
+error. Take each deadline in a separate run, with no records
+fed back. The lower bound even permits nondisturbing readout
+of the classical data in one run.
+
+Write $p_t=(1-\eta^t)/2$, $u*v=u(1-v)+v(1-u)$ and
+\begin{equation}
+ \F{s}{t}(z)=s\,[1-h(p_t*h^{-1}(1-\min\{1,z/s\}))]         \label{curve}
+\end{equation}
+for $s>0$, with $h^{-1}$ on $[0,1/2]$. Put $\F{0}{t}=0$.
+
+\sub{Theorem 3. Fixed delays}
+Assume the tensor-power entropy inequality \eqref{external}
+of Beigi and Mehrabi [9]. Under \eqref{null} the exact closed
+region of rates $\rho_i$ in bits per site is
+\begin{equation}
+ c_0=\min\{\theta,b\},\qquad
+ c_i=\F{\theta}{T_i-T_{i-1}}(c_{i-1})-\rho_i\ge0,
+ \qquad T_0=0 .                                              \label{rec}
+\end{equation}
+It is compatible with every arrow in Theorem 2. In particular
+at one deadline the maximal rate is $\F{\theta}{T}(b)$ and
+the unconstrained rate is $\theta[1-h(p_T)]$.
+
+The curve is the classical one from [2]. The upper bound
+now permits entangled preparations, coherent gates and
+arbitrary collective measurements. This is a result about
+classical messages. The ordinary quantum transmission rate
+in Theorem 2 concerns one step. Neither Theorem 1 nor Theorem 2
+uses the recent entropy result [9].
+
+\pg{Cutting the circuit into independent channels}\label{peel}
+Fix $a>0$ and an integer $K$. Remove a connected set $F$ of
+at most $K$ vertices whenever its edge boundary in the remaining
+graph has size less than $a|F|$. A violating disconnected set
+always has a violating component. The final set $S_0$ has size
+at most $ns_{a,K}(G)$. At most $an$ edges cross between parts,
+since each is charged once.
+
+For each removed part $F$ let $I_F$ be its radius-$R$ interior,
+and write $L$ for the corresponding interior of $S_0$.
+Let $B_\partial$ denote the output sites lost at boundaries,
+of number $b_\partial$. Each is within radius $R$ of a cut
+endpoint, so
+\begin{equation}
+   b_\partial\le 2\vv_R an,\qquad
+   |L|\le |S_0|\le ns_{a,K}(G).                              \label{cut}
+\end{equation}
+After tracing out these outputs the channel is a tensor product
+of $F\to I_F$ channels and a channel $S_0\to L$. For
+\eqref{sandwich} the latter factors through at most $|S_0|$
+uses of $\cN$, by keeping the wires at the noise layer in its
+backwards cone. No information can skip this layer.
+
+\sub{From local state tests to arbitrary inputs}
+For $v\in F$ let $l=K+R$. Then $B_l(v)$ contains $F$.
+The Choi state of $F\to I_F$ is a marginal of that panel and
+the distance to an input-independent replacement is at most
+$e_{B_l(v)}$ in half trace norm. The corresponding half diamond
+distance $d_F$ obeys
+\[
+ d_F\le\min\{1,\,2^{|F|} e_{B_l(v)}\}.
+\]
+Indeed any purified input is a filtered normalized Bell state
+with filter norm at most $2^{|F|/2}$. The trace-norm inequality
+for the two filters gives the dimension factor. The fixed
+output can be an arbitrary mixed state.
+Choosing one distinct $v$ per part gives
+$\sum_F d_F=o(n)$ for each fixed $a,K,R$ by \eqref{null}.
+
+\pg{Transmission converse with arbitrary local biases}\label{upper}
+Write $Y$ for the retained outputs in $L$, $Z$ for those in
+the small interiors. For an arbitrary external reference $D$
+and side register $E$, the extra information
+$I(D;Z\mid YE)$ is $o(n)$. To see this, expand by one interior
+at a time. In the corresponding term replace that channel alone
+by its fixed output. Its term is now zero because the output
+is independent of everything else. The original and replaced
+states have half trace distance at most $d_F$ even with entangled
+inputs. The conditional entropy continuity bound [10] gives
+\[
+ I(D;B_{I_F}\mid YE B_{\rm earlier})
+ \le 4d_F K+2(1+d_F)h\big(d_F/(1+d_F)\big).
+\]
+This sums to $o(n)$ by concavity or by separating the parts
+with $d_F$ above a fixed threshold. Retaining boundary outputs
+can add at most $2b_\partial$ more bits by the dimension bound
+on conditional mutual information.
+
+\sub{One spatial use of the remaining channel}
+For classical messages use Fano's inequality and the Holevo
+bound. Without assistance the mutual information on $Y$ is
+at most $|S_0|C(\cN)$ by the regularized capacity formula.
+With prior entanglement $E$, $I(M;YE)=I(ME;Y)-I(E;Y)$
+since $M$ and $E$ are independent. This is bounded by
+$|S_0|\ce(\cN)$ by purification and additivity [6].
+
+For entanglement transmission let $D$ purify the message.
+Vanishing error and data processing give
+$\log |D|\le -S(D\mid\text{outputs})+o(n)$.
+Removing the extra systems loses the same conditional mutual
+information. The remaining coherent information is at most
+$|S_0|Q(\cN)$ [7]. Indeed after preprocessing, decompose the
+joint state of $D$ and the channel inputs into pure states,
+use convexity of $-S(D\mid Y)$ and discard postprocessing in
+the upper bound. The regularized maximum bounds each block.
+The message lengths are $O(n)$ by the same dimension bounds.
+
+Divide by $n$ and take $n\to\infty$ at fixed $a,K,R$,
+then $K\to\infty$ and $a\downarrow0$. This gives all the upper
+bounds in \eqref{three}. \End
+
+\pg{A local source of random masks}\label{matrix}
+We record the geometric ingredient of [1, Lemma 4] in the form
+used here. It places only a small number of independent random
+bits on the graph yet supplies independent masks to each small
+panel.
+
+\sub{Lemma 4. Local binary rows}
+For fixed $a>0$ and arbitrarily small $\delta>0$, take a
+nonempty selected set $S_0$ satisfying the expansion condition
+of Section~\ref{geo} through $K$. For large $K$ one can keep
+$N\ge(1-\delta)|S_0|-o(|S_0|)$ sites and give them a binary
+matrix $A$ of rank at most $\delta N$. Its columns are placed
+at distinct source sites in $S_0$. An entry can be nonzero
+only within a fixed graph radius of its source. Every set of
+at most $k=\lfloor K/c\rfloor$ rows is independent, for a
+constant $c=c(D_0,a,\delta)$.
+
+\key{Argument} The triple version in [1,2] first covers
+all but two vertices per connected component by triples of
+diameter at most four. Each component has more than $K$ sites.
+Process a rooted spanning tree from the leaves upwards, pooling
+each vertex with the remainders of its children. Pass up zero,
+one or two vertices according to the pool size modulo three,
+keeping the vertex, then a child, if needed. The remainder is
+within distance one of the vertex. Split all others into triples.
+
+Give the centers of the triples the matrix of [1, Lemma 4].
+To recall the argument, take a maximal $2s$-separated source
+set at distances strictly greater than $2s$. There are at most
+$|S_0|/(s+1)$ sources. Every $h'\le K/\vv_j$ centers see at
+least $u h'$ sources within distance $j+2s$, where
+$u=(1+a/D_0)^j/\vv_{2s}$. Indeed grow their neighborhood
+$j$ times inside $S_0$, then cover it by radius-$2s$ balls
+about the sources. The growth estimate applies before each
+step because the sizes are at most $K$.
+
+\pg{Hiding an arbitrary noise channel}\label{pilots}
+Choose $s$ large for the rank bound and then $j$ large.
+Fill allowed entries independently with fair bits. A given
+sum of $h'$ rows vanishes with probability at most $2^{-u h'}$.
+Connect centers at distance at most $2(j+2s)$. The expected
+number of connected vanishing sums through size $k=\lfloor
+K/\vv_j\rfloor$ is at most
+\[
+ m\sum_{h'\ge1}\vv_{2(j+2s)}^{2(h'-1)}2^{-u h'},
+\]
+where $m$ counts triples. This follows by traversing a spanning
+tree in both directions. The sum divided by $m$ can be made
+arbitrarily small. Remove one row per such dependency, together
+with its triple. Disconnected components have disjoint column
+supports. Use three independent source bits per source to
+replicate the matrix across the three positions. One can place
+the copies at distinct nearby sites by increasing $s$ and using
+a radius-two ball about each source. This proves Lemma 4 and
+also gives the triple version used below. \End
+
+\sub{Two sets of auxiliary outputs suffice}
+Choose a row basis $P_X$ of $A$, remove those rows, then
+choose a row basis $P_Z$ of what remains. Use two independent
+fair source vectors $u,v$. After the noise, replace outputs
+in $P_X$ by basis states of $(Au)_i$ and those in $P_Z$ by
+basis states of $(Av)_i$. At all other retained sites apply
+$X^{(Au)_i}Z^{(Av)_i}$ to the noisy output. Reset unused sites.
+This postprocessing uses only the allowed local resources.
+
+Each panel of at most $k$ sites sees independent fair auxiliary
+bits and a full independent Pauli average on its payload sites.
+The reduced channel is a complete reset even against an external
+reference. A global decoder reads the basis sites. Every payload
+row belongs to both relevant spans, so it can undo every
+Pauli exactly. At least $(1-2\delta)N$ ordinary channel outputs
+are recovered with no further disturbance.
+
+Choose $a$ and then graphs approaching the supremum defining
+$\theta$. Send $\delta$ and the geometric slack to zero by
+closure. Ordinary codes on the payload prove Theorem 1. \End
+
+\pg{An observable bound on the Choi arrow}\label{finite}
+Return to final depolarization. For any partition into parts
+$F$ and a possible remainder $S_0$, take the interiors of
+Section~\ref{peel}. Put
+\begin{align*}
+    M_F&=J_{A_F B_{I_F}},\qquad
+    M'_F=(\cR J)_{A_F B_{I_F}},\\
+    z_F&=\tr[(M_F-M'_F)\log M_F].
+\end{align*}
+Both states are determined by $J_F$. In particular $M'_F$
+is formed by reversing the full panel before reducing it.
+
+\sub{Proposition 5. Finite estimates}
+If all parts are measured and $S_0$ is empty then
+\begin{equation}
+ \boxed{\quad\left|\sg-\frac1n\sum_F z_F\right|
+               \le\ell\,b_\partial/n .\quad}                \label{estimate}
+\end{equation}
+For an unmeasured remainder the upper bound is
+\begin{equation}
+ n\sg\le\sum_F z_F+\ell b_\partial
+                  +|L|\ar+\ell\sum_{i\in L}\Delta_{B_R(i)} . \label{rem}
+\end{equation}
+Each $z_F$ can be replaced in the upper bound by
+$|I_F|\ell\,\Delta_F$. There is no symmetry assumption on the
+given finite data.
+
+\sub{Proof. The boundary has a controlled log likelihood}
+The involution satisfies
+$n\sg=\tr[(J-\cR J)\log J]$ by trace invariance and functional
+calculus. Let $\widetilde J$ replace just the boundary outputs
+by independent maximally mixed states. Uniform Pauli averaging
+on those sites gives precisely this replacement. Comparing its
+weights with the actual final noise gives
+\[
+  (4q_1)^{b_\partial}\widetilde J\ \le J\le\
+  (4q_0)^{b_\partial}\widetilde J .
+\]
+All operators have full rank, by the same comparison on all
+outputs. Operator monotonicity of $\log$ bounds the spectral
+width of $\log J-\log\widetilde J$ by $b_\partial\ell$.
+Its expectation difference between two states is bounded by
+that width.
+
+\pg{A Pauli measurement on the remaining part}\label{povm}
+By the product structure after the cut, $\log\widetilde J$
+splits as the sum of supported logarithms plus a scalar.
+The contribution from each small part is exactly $z_F$.
+Comparing with uniform Pauli averaging on its outputs gives
+spectral width at most $|I_F|\ell$ for $\log M_F$.
+The trace-distance variational formula proves the indicated
+replacement bound. This already proves \eqref{estimate}.
+
+For the remainder put $s=|S_0|$, $l=|L|$, $d=2^{l-s}$.
+Write $W$ for the ideal marginal on $A_{S_0}B_L$ before the
+final noise, and $M,M'$ for the analogous marginals of
+$J,\cR J$. For Pauli words $P_e$ on the $l$ outputs put
+\[
+     A_e=d^{-1}P_e W P_e^\dagger,\qquad
+     \sum_e A_e=I,\qquad M=d\sum_e q_e A_e ,
+\]
+where $q_e=\prod_i q_{e_i}$. Indeed $W_{A_{S_0}}=\tau$
+by trace preservation, so the full Pauli twirl gives the
+identity with this normalization. Thus the $A_e$ form a
+measurement, with $\tr A_e=1/d$.
+
+\sub{Two scalar Jensen bounds}
+In an eigenbasis of $M/d$, each eigenvalue is a convex
+combination of $q_e$ with weights the diagonal entries of
+$A_e$. Convexity of $x\log x$ yields
+\[
+          \tr M\log M\le\log d-lH(q).
+\]
+For the other direction use the operator concavity of $\log$
+on the same measurement,
+\[
+   \log(M/d)\ \ge\ \sum_e(\log q_e)A_e .
+\]
+For instance, compress the diagonal operator with blocks
+$q_e I$ by the isometry $v\mapsto(\sqrt{A_e}v)_e$ and use
+operator Jensen [11]. No commutation of $M'$ with $M$ is
+assumed. It follows that
+\[
+ -\tr M'\log M\le-\log d-\sum_e(\tr M'A_e)\log q_e .
+\]
+
+\pg{Why local time symmetry suffices}\label{sym}
+Let $A_{i,0}=\sum_{e:e_i=0} A_e$ be the effect of the identity
+error at output $i\in L$. Twirling the other positions gives
+\[
+     A_{i,0}=2^{s-1}W_{A_{S_0}B_i}\otimes I_{B_{L\setminus i}}.
+\]
+The ideal marginal factors off maximally mixed references
+outside the input cone of $i$. Thus this effect, with identity
+factors suppressed, is supported on the panel $B_R(i)$.
+
+Write $W_i=W_{A_{S_0}B_i}$. Its noisy version is
+$\eta W_i+(1-\eta) I/2^{s+1}$. The purity bound for a density
+matrix gives
+\[
+ \tr M A_{i,0}
+   =2^{s-1}\left[\eta\tr W_i^2+(1-\eta)2^{-s-1}\right]
+   \ge 1/4 .
+\]
+By local reversal testing,
+$\tr M'A_{i,0}\ge1/4-\Delta_{B_R(i)}$.
+The cross entropy of the Pauli labels only uses these single
+effects, because $\log q_e$ is additive and every nonidentity
+label has probability $q_1$. Combining the estimates gives
+\begin{align*}
+ \tr[(M-M')\log M]
+ &\le \sum_{i\in L}
+       [-\log q_1-\ell\,\tr M'A_{i,0}-H(q)]\\
+ &\le |L|\ar+\ell\sum_{i\in L}\Delta_{B_R(i)} .
+\end{align*}
+This proves Proposition 5. \End
+
+\sub{From finite data to the family}
+Use the connected peeling of Section~\ref{peel}.
+For each $v\in F$, $\Delta_F\le\Delta_{B_{K+R}(v)}$ by
+partial trace. Hence $\sum_F |I_F|\Delta_F=o(n)$ under the
+spatial test. The last sum in \eqref{rem} is also $o(n)$.
+Equation~\eqref{cut} and the ordered limits give
+$\limsup\sg\le\theta\ar$. Only the arrow test is needed for
+this conclusion.
+
+\pg{Matching quantum circuits with final noise}\label{make}
+Use $m$ retained triples from Lemma 4, $N=3m$. Rotate the
+three positions cyclically on a chosen fraction of the triples
+and copy on the others. Let $\Pi$ denote the permutation.
+Restrict the center matrix to each class separately.
+For each class, each of its three positions and each of the
+two Pauli label bits draw a new independent vector of source
+bits and apply the corresponding binary matrix. Write $W_0$
+for the resulting label subspace. By choosing the geometric
+slack small enough we have
+\[
+        f=|W_0|,\quad \log f\le\delta N,\qquad \Pi W_0=W_0.
+\]
+These properties follow since there are at most twelve
+copies of the center matrix, each of arbitrarily small rank
+relative to $m$. Split classes can be empty. Apply
+\begin{equation}
+ \Kra(\rho)= f^{-1}\sum_{w\in W_0}
+        P_w\Pi\rho\Pi^\dagger P_w^\dagger                    \label{masked}
+\end{equation}
+on the active sites, with independent maximally mixed resets
+elsewhere, then final depolarization on all sites.
+Every $k$-site output channel is constant and maximally mixed
+by independent row projections and Pauli averaging. The map
+is unital and can use local controlled gates and independent
+ancillas. All small panels are identical for copy and rotation.
+
+\sub{Two classical coding experiments}
+Depolarization commutes with the Pauli masks and permutations.
+For basis inputs and a basis measurement the effective channel
+is a binary symmetric channel with crossover $p$, followed by
+one of at most $f$ additive shifts. With prior Bell pairs, encode
+one Pauli label per pair and measure in the Bell basis after
+undoing $\Pi$. The effective channel is now additive with
+four-letter noise law $q$, followed by one of the same $f$ shifts.
+
+In either alphabet of size $d'$ with noise law $\mu$, use
+independent uniform codewords. Accept a unique message if its
+residual is typical for $\mu$ after some candidate shift.
+The true residual passes with probability tending to one.
+For any incorrect word the probability of passing is at most
+$f\,2^{N(H(\mu)+o(1))}/(d')^N$. A union bound and closure
+give the rates in \eqref{bridge} by [6,12].
+
+\pg{The reversal divergence of the construction}\label{match}
+Copy is self-adjoint, as the random Pauli conjugations are
+self-adjoint and commute with the noise. The copy and rotating
+parts have independent masks, hence additive Choi divergences.
+Suppose there are $m_c>0$ rotating triples. For one of the
+three position groups, let $W_c$ be the label space,
+$d_c=\log|W_c|$, and let $Q_c$ be the convolution of its
+uniform law with $q^{\otimes m_c}$.
+
+The forward Choi state is a product over the three groups
+of Bell-diagonal states with weights $Q_c$, each joining
+a reference group to the next output group. Reversal reverses
+this matching and transposes, which has no effect on a Bell
+projector up to the matching. In the reverse state any one
+forward-matched group of pairs is maximally mixed. Its two
+halves come from distinct factors. Hence, for a uniform
+four-letter word $V$ of length $m_c$,
+\[
+ n\sg=3\big(\E[-\log Q_c(V)]-H(Q_c)\big).
+\]
+The reverse outcomes across different groups need not be
+independent. Only their separate marginals enter the logarithm.
+
+\sub{Estimating the cross entropy}
+We have $H(Q_c)\le m_c H(q)+d_c$ and
+$Q_c(v)\le q_0^{m_c}2^{-\ell\,\dist(v,W_c)}$ with Hamming
+distance on the four labels. For each fixed label word $w$,
+$\E\,\dist(V,w)=3m_c/4$. The bounded-variable exponential
+bound [13], summed over all $2^{d_c}$ words and optimized,
+gives
+\[
+   \E\,\dist(V,W_c)\ge 3m_c/4-\sqrt{m_c d_c\ln2/2}.
+\]
+It follows that
+\[
+  3[m_c\ar-d_c-\ell\sqrt{m_c d_c\ln2/2}]
+     \le n\sg\le 3m_c\ar .
+\]
+The upper bound follows directly from the measurement proof
+with single-output reset marginals, restricted to this class.
+Since $d_c/m$ can be made arbitrarily small, varying $m_c/m$
+fills the interval in Theorem 2.
+
+\pg{Preserving entanglement despite the masks}\label{decoupling}
+To attain $Q(\dep)$ on the active sites one cannot simply
+assume that correcting the physical noise also corrects the
+unknown Pauli. The following subcode argument bounds the cost
+of a second environment. It uses standard decoupling ideas [14].
+We give it to avoid a further limit in the number of copies of
+the graph.
+
+\sub{Lemma 6. A small additional environment}
+Suppose an encoded channel transmits half of a maximally
+entangled state of dimension $D$ with fidelity tending to one.
+After this channel, append any operation with an isometric
+dilation whose discarded environment $F$ has dimension $f$.
+Then there are subcodes of dimension $l\le D$ with fidelity
+tending to one whenever $f\sqrt{l/D}\to0$.
+
+\key{Proof} Let $R_0$ be the message reference and $E$ the
+environment of the original encoded channel, including encoding
+garbage. The pre-existing decoder and purification imply
+$\rho_{R_0 E}$ is $o(1)$ in trace norm from
+$\tau_{R_0}\otimes\omega_E$ for some $\omega_E$.
+Indeed a high-fidelity pure entangled output approximately
+factors from its purifying systems. The appended operation
+leaves this marginal unchanged. By the extension property of
+fidelity [15] there is a state $\sigma_{R_0 E F}$ within
+$o(1)$ of $\rho_{R_0 E F}$ having this exact product marginal.
+Consequently, with $G=EF$ and $\xi=\omega_E\otimes\tau_F$,
+\begin{equation}
+    \sigma_{R_0G}\le f I_F\otimes\sigma_{R_0 E}
+                  = (f^2/D) I_{R_0}\otimes\xi .               \label{operator}
+\end{equation}
+The first inequality follows by pinching in a basis on $F$,
+losing a factor $f$, and bounding each diagonal block by
+their sum. Tensor factors in such formulas are reordered freely.
+
+Let $V:\mathbb C^l\to\mathbb C^D$ be a Haar isometry. Put
+$\mathcal T_V(X)=(D/l)V^\dagger X V$ on the reference.
+This gives the normalized reference state of the subcode
+encoded with the conjugate isometry. For any Hermitian error
+$H$, $\E\nn{\mathcal T_V(H)}_1\le\nn H_1$ by positivity and
+$\E VV^\dagger=(l/D)I$.
+
+\pg{The subcode estimate}\label{subcode}
+For $X$ on reference and $G$ write
+$\widetilde X=\xi^{-1/4}X\xi^{-1/4}$, using the support
+inverse. Schatten H\"older gives
+$\nn{X}_1\le\sqrt l\,\nn{\widetilde X}_2$ on the reduced
+reference. Center $\sigma$ by putting
+$H=\sigma-\tau_{R_0}\otimes\sigma_G$. Then
+$\tr_{R_0}\widetilde H=0$ and
+\[
+   \tr\widetilde H^2\le\tr\widetilde\sigma^2
+       \le (f^2/D)\tr[(I\otimes\xi^{1/2})\widetilde\sigma]
+       = f^2/D
+\]
+by orthogonal projection in Hilbert--Schmidt norm and
+\eqref{operator}.
+
+\sub{Second moment}
+For $D>1$ put $P=VV^\dagger$. Unitary invariance implies
+$\E(P\otimes P)=a I+b\mathsf{Swap}$ with
+\[
+       a=\frac{l(lD-1)}{D(D^2-1)},\qquad
+       b=\frac{l(D-l)}{D(D^2-1)} .
+\]
+The two coefficients follow by tracing with identity and
+swap. Expanding the square of the compression, the identity
+term is $a\tr\widetilde H^2$ and the swap term vanishes by the
+zero partial trace. Since $(D/l)^2 a\le 1$,
+\[
+ \E\nn{\mathcal T_V(\sigma)-\tau_l\otimes\sigma_G}_1
+       \le \sqrt{l\,\E\nn{\mathcal T_V(\widetilde H)}_2^2}
+       \le f\sqrt{l/D}.
+\]
+The original $o(1)$ perturbation costs $o(1)$ in expectation.
+Some subcode therefore decouples. Purifying the target product
+and using [15] supplies a decoder acting on the available
+outputs alone. \End
+
+In \eqref{masked} commute the noise past the masks and undo the
+known permutation. The last random unitary has an environment of
+dimension $f$. Choose an ordinary quantum code and sacrifice
+$2\log f+o(N)$ qubits with the sublinear term diverging.
+Closure as $\delta\downarrow0$ proves the quantum rate whenever
+positive. Rate zero needs no code. This completes Theorem 2.
+
+\pg{Fixed delays with entangled inputs}\label{qgerber}
+Here is the sole extra inequality used for Theorem 3. For
+every $m$-qubit state $\omega$ it says
+\begin{equation}
+ S(\dep^{\otimes m}(\omega))\ \ge\
+ m h\left(p*h^{-1}\left(S(\omega)/m\right)\right).            \label{external}
+\end{equation}
+This is the qubit depolarization statement reported in [9,
+Theorem 2 and Corollary 28]. We isolate it as an input and
+do not assess the proof of that preprint. The rest of the
+argument needs only this unconditioned inequality. In particular
+there is no use of a version with quantum side information.
+
+\sub{Cut the entire time interval}
+Use the parts of Section~\ref{peel}. At step $t$ keep their
+radius-$tR$ interiors. Write $L_t$ for the one in $S_0$, with
+$L_0=S_0$. The lost boundary has size at most $2\vv_{tR}an$.
+The channel to the retained interiors is a tensor product
+over parts, since the cones remain within their respective
+parts. For a removed $F$ its first-step interior channel
+was within $d_F$ of a replacement. All later interiors of
+$F$ descend only from this one, so their distance to a
+replacement is at most $d_F$. This controls their contribution
+to decoding for each fixed $t$ as in Section~\ref{upper}.
+
+\sub{Keep the entropy budget on the shrinking remainder}
+For classical side information $U$ made of messages, put
+$D_t(U)=|L_t|-S(B_{L_t}\mid U)$ at time $t$.
+The ideal marginal channel $L_{t-1}\to L_t$ sends normalized
+identity to normalized identity. To see it, feed a global
+tracial state through the unital ideal map and use locality.
+Relative entropy data processing therefore bounds the ideal
+deficit by $D_{t-1}(U)$. Apply \eqref{external} to each
+conditional state. The scalar curve is concave, increasing
+and $1$-Lipschitz in the budget and increasing in its size
+parameter [2, Section 6]. Jensen and $|L_t|\le|S_0|$ give
+\[
+           D_t(U)\le\F{|S_0|}{1}(D_{t-1}(U)).
+\]
+An empty interior has deficit zero. The initial deficit on
+$S_0$ is bounded by the full cost $B$ by partial trace.
+
+\pg{Spending the initial deficit at successive deadlines}\label{rates}
+The binary convolution identity gives
+$\F{s}{t}(\F{s}{j}(z))=\F{s}{t+j}(z)$.
+Write $M_{>i}$ for later messages and set
+$D_i'=D_{T_i}(M_{>i})$, $D'_0=D_0(M)$. If $m_i$ bits
+are read at deadline $T_i$, then
+\begin{align*}
+ m_i&\le I(M_i;B_{L_{T_i}}\mid M_{>i})
+                    +4\vv_{T_i R}an+o(n)\\
+    &=D_{T_i}(M_i,M_{>i})-D_i'+4\vv_{T_i R}an+o(n)\\
+    &\le\F{|S_0|}{T_i-T_{i-1}}(D_{i-1}')
+                    -D_i'+4\vv_{T_i R}an+o(n).
+\end{align*}
+The first line uses vanishing error, the Holevo bound and
+the removal of all other outputs as in Section~\ref{upper}.
+The messages are classical and independent. By monotonicity,
+homogeneity and continuity one can iterate the displayed bounds
+at fixed $a,K$ with a total normalized error at most
+$4d\vv_{T_d R}a+o(1)$. Now take the ordered limits to get
+\eqref{rec}. No quantum measurement is assumed to leave its
+input undisturbed in this converse.
+
+\sub{Matching preparations}
+For diagonal inputs the circuit \eqref{masked} implements the
+binary masked permutation of [2]. The phase label changes no
+diagonal entry. The bit mask is uniform on a subspace invariant
+under $\Pi$, so after $t$ steps undoing the permutation leaves
+the initial string plus a uniform mask in that same subspace
+and independent flips of rate $p_t$.
+
+Apply the classical construction in [2, Sections 13--16].
+In detail, for $\theta>0$ the equivalent rate inequalities are
+\[
+ \rho_i\le\theta[h(p_{T_i}*\beta_i)-h(p_{T_i}*\beta_{i-1})],
+ \quad h(\beta_0)=1-c_0/\theta,\quad
+ 0\le\beta_0\le\cdots\le\beta_d=1/2.
+\]
+Substitution in \eqref{rec} verifies this form. We recall
+the packing argument on the next page.
+
+\pg{Classical preparations suffice for the lower bound}\label{packing}
+Let $W$ be the bit-mask space. On the $N$ active qubits
+prepare a uniform diagonal state on a translate of
+$W+\{x:|x|=\lfloor\beta_0 N\rfloor\}$ and leave the rest
+maximally mixed. Its cost is at most
+$N[1-h(\beta_0)]+O(\log N)$ by the size of the sphere.
+The centers form a random tree from latest to earliest
+deadline, rooted at zero. At level $j$ add independent
+Bernoulli increments with parameter
+$(\beta_j-\beta_{j-1})/(1-2\beta_{j-1})$ for each child.
+Omit zero-rate levels and work first at strictly interior rates.
+
+At time $T_i$ decode from level $d$ down through $i$.
+For a child and its parent require a \emph{common} trial mask
+making the two normalized distances from the observation
+within $\ex$ of $a_0=p_{T_i}*\beta_{j-1}$ and
+$a_1=p_{T_i}*\beta_j$, respectively. For the true path the
+initial displacement decomposes into a prescribed-weight word
+and a mask, so the two tests pass with high probability by
+independence of the increments and the flips. Given the
+displacement, the coordinates are independent with the stated
+mean fractions up to rounding.
+
+For a false sibling and a fixed mask, the parent test puts the
+residual on a sphere of weight $l$ near $Na_1$. The sibling
+increment is independent and exchangeable. Average on that
+sphere to bound the probability by
+\[
+  \frac{\sum_{r\le N(a_0+\ex)}\binom Nr}{\binom Nl}
+    \le 2^{-N[h(a_1)-h(a_0)-o_{\ex}(1)-o_N(1)]}.
+\]
+The entropy difference is smallest at $T_j$, by contraction
+of the scalar deficit curve. Union over masks and siblings
+works since $\log|W|/N$ can be made arbitrarily small. A fixed
+tree attains vanishing average error over the finite list of
+deadlines. The budget bound, $N/n\to\theta$ in closure and
+the freedom to mix copy and rotation finish Theorem 3. \End
+
+The analysis concerns fixed positive deadlines. It does not
+give quantum error correction for long times at one prescribed
+radius.
+
+\pg{Capacity uncertainty with no null hypothesis}\label{nohyp}
+For a given finite device let $\ce(\Ch)$ be its ordinary
+entanglement-assisted capacity in bits per use of the whole
+device. Here even the local input--output correlations may be
+large. The Choi panels specify each small interior channel
+$\Phi_F:F\to I_F$ exactly. Define
+$V_{\ea}=\sum_F\ce(\Phi_F)$. This is an observable functional
+of the supplied panels.
+
+\sub{Proposition 7. A band for arbitrary data}
+For every device \eqref{sandwich},
+\begin{equation}
+ V_{\ea}\le\ce(\Ch)\le V_{\ea}+|S_0|\ce(\cN)+2b_\partial .
+                                                               \label{band}
+\end{equation}
+For final depolarization the same statement holds for $C$ with
+$V_C=C(\bigotimes_F\Phi_F)$. These statements require neither
+unitality nor local independence.
+
+\key{Proof} Ignore the rest for the lower bound. After discarding
+the boundary, the channel is a product. Use additivity of
+$\ce$ and data processing on the remainder, then restore the
+boundary at a cost of at most two bits per qubit. For $C$ the
+remainder factors through at most $|S_0|$ final depolarizing
+channels. King's additivity with an arbitrary partner [12]
+bounds the Holevo information after any number of repetitions.
+Restoring the boundary costs at most $2b_\partial$ per copy
+by the same mutual information inequality. Regularize. \End
+
+For devices with identical panels on all sets of growing
+width, the largest possible difference per site is exactly
+$\theta\ce(\cN)$ for \eqref{sandwich}, and $\theta C(\dep)$
+for $C$ with final depolarization. Use the same partition for
+both devices, taking a common radius, and then the ordered
+limits. The lower examples pair the reset with the constructions
+of Theorems 1 and 2.
+
+\band{The width is a worst case over data. For a particular
+device, the measured terms in \eqref{band} may already certify
+communication. This interval makes no additivity assumption
+about quantum capacity.}
+
+\pg{A passive classical corollary}\label{passive}
+Consider classical binary updates on the same graphs, with
+independent local seeds and final independent flips of probability
+$p\in(0,1/2)$ as in [1]. Let $\pi$ be the stationary law and
+$J$ the stationary pair table. There is no assumption of uniform
+stationarity. Put
+\[
+ t_F=\|J_F-\pi_F\otimes\pi_F\|_{\rm TV}.
+\]
+Here the panels are ordinary observations of two successive
+frames at stationarity. There are no Bell pairs or interventions
+in the calibration.
+
+\sub{Corollary 8. A single transition}
+If the spatial average of $t_{B_l(v)}$ tends to zero for
+every fixed $l$, the maximal reliable rate of a prepared
+classical message one step later is
+$\theta[1-h(p)]$ bits per site. The same maximum holds for
+stationary mutual information per site.
+
+\key{Proof} In stationarity $\pi_F(x_F)\ge p^{|F|}$ since the
+final independent flips give at least this probability for
+any prescribed string on $F$. For a removed part $F$ the
+output law on $I_F$ conditional on the entire input depends
+only on $x_F$. Conditioning the measured pair table gives
+\[
+ \max_x\|P_x(Y_{I_F}\in\cdot)-\pi_{I_F}\|_{\rm TV}
+       \le p^{-K}t_F .
+\]
+Thus the same removal proof gives $o(n)$ bits from these
+interiors at fixed $K$. Boundary sites contribute at most
+$b_\partial$ bits and $L$ contributes at most $|L|[1-h(p)]$
+by independent final flips. Apply this to a prepared message
+or to the stationary input frame itself. The binary construction
+of [1,2] attains both bounds. \End
+
+The sharp hidden stationary time divergence under local
+reversal symmetry in this classical setting is
+$\theta(1/2-p)\log((1-p)/p)$ [1]. Consequently these two
+one-step maxima need no fairness or global equilibrium promise.
+A noisy copy on a path still precludes replacing local
+independence by local time symmetry in the memory result.
+The full preparation curve without uniform stationarity is
+left open.
+
+\sub{Even if the measured dependence is large}
+For the ordinary Shannon capacity of the full classical
+one-step channel under independent repetitions, all measured
+parts determine $V=\sum_F C(P_{F\to I_F})$ by conditioning.
+The capacity lies between $V$ and
+$V+|L|[1-h(p)]+b_\partial$, by additivity on the product
+and the same boundary argument. Thus the maximal ambiguity
+per site for identical growing panels is exactly
+$\theta[1-h(p)]$ even with no null hypothesis.
+
+\pg{A three-qubit experiment}\label{triangle}
+On one triangle send site $i$ to $i+1$ modulo three.
+Apply the \emph{same} uniformly chosen Pauli $P_g$ to each
+output as in the collective noise model [21], then depolarize
+independently. For a control run
+omit the cyclic permutation. Both circuits erase the input
+of every one-site output channel exactly, including its
+correlation with an arbitrary reference.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small\sffamily}]
+\foreach \i/\j in {0/1,1/2,2/0}{
+  \node[navy] at (0,-.8*\i) {$\i$};
+  \draw[teal,line width=1.2pt,->] (.28,-.8*\i)--(2.6,-.8*\j);}
+\foreach \i in {0,1,2}{
+  \node[fill=light,draw=teal,minimum width=1.2cm,minimum height=.56cm] at (3.3,-.8*\i) {$P_g$};
+  \draw[slate,->] (3.9,-.8*\i)--(5.1,-.8*\i);
+  \node[draw=slate,minimum width=1.2cm,minimum height=.56cm] at (5.8,-.8*\i) {$\dep$};
+  \draw[slate,->] (6.4,-.8*\i)--(7.5,-.8*\i);
+  \node[navy] at (7.8,-.8*\i) {$\i$};}
+\node[navy] at (.7,.7) {Rotate};
+\node[teal] at (3.3,.7) {Shared draw};
+\node[navy] at (6.4,.7) {Independent noise};
+\end{tikzpicture}
+\end{center}
+
+In the forward Bell basis the 64 label weights are
+\[
+  w_e=\tfrac14\sum_{g=0}^3\prod_{i=0}^2 q_{e_i\oplus g}.
+\]
+The rotated circuit has a uniform reverse diagonal in that
+basis. Indeed the overlap of a forward and a reverse Bell word
+is a normalized trace of a three-cycle with three Pauli factors.
+Contracting the cycle gives the trace of their product divided
+by eight. Its squared modulus is $1/16$ if the two words have
+equal XOR, and zero otherwise. The common mask randomizes the
+XOR because there are three sites. Thus
+\[
+  \sg=\frac{-64^{-1}\sum_e\log w_e-H(w)}3 .
+\]
+The control is self-adjoint and has the same Choi spectrum.
+At $\eta=0.8$ the two values are $1.022784$ and zero.
+At $\eta=0.95$ both have coherent information
+$3-H(w)\simeq0.14502$ qubits per block at the tracial input,
+which certifies positive quantum capacity over independent
+repetitions [7]. This finite example conceals just one site.
+It makes no growing-width claim.
+
+\band{The local null result and the nonzero global values here
+are simultaneous. The directed observable on the next page
+detects the discrepancy without reconstructing the full
+six-qubit Choi state.}
+
+\pg{Using finite data without full tomography}\label{witness}
+One can certify a positive Choi arrow with a single measurement
+setting, without estimating a logarithm or assuming uniform
+outputs. Use the same input Bell pairs. Measure every reference
+and output in the $Z$ basis. Choose $m$ ordered pairs
+$(u_j,v_j)$ of site sets whose radius-$R$ neighborhoods of
+$u_j\cup v_j$ are disjoint between pairs. Here $Z$ on a set
+means the product of its $Z$ measurements. Within each pair the
+cones may overlap. Define
+\[
+  c_j=\langle Z_{A_{u_j}}Z_{B_{v_j}}\rangle,\qquad
+  c'_j=\langle Z_{A_{v_j}}Z_{B_{u_j}}\rangle.
+\]
+Use the empirical averages from $s$ independent shots of the
+entire experiment and a failure probability $\alpha$.
+Choose the pairs before seeing the counts. Set
+\[
+ u=\sqrt{2\ln(4m/\alpha)/s},\qquad
+ d_j=(|\widehat c_j-\widehat c'_j|-2u)_+ .
+\]
+Then with probability at least $1-\alpha$,
+\begin{equation}
+          \boxed{\quad\sg\ \ge\
+                \frac{\sum_j d_j^2}{2n\ln2}.\quad}           \label{witnessbound}
+\end{equation}
+
+\key{Proof} The Choi state restricted to the pair panels
+factors across $j$ because the preparation is a product over
+sites and the cones are disjoint. The same holds for the
+reversed state. Data processing and additivity give a lower
+bound by the sum of panel divergences. The expectation
+difference for the indicated Pauli observable on panel $j$ is
+$c_j-c'_j$. Its absolute value is at most the trace norm
+of the state difference. Apply Pinsker's inequality and the
+simultaneous two-sided Hoeffding bounds [13]. \End
+
+\sub{An example one can rerun}
+Take four disconnected triangles. Rotate their qubits once,
+then depolarize with $\eta=0.8$. On one directed edge per
+triangle $c_j=0.8$ and $c'_j=0$. Replacing rotations with
+copies makes them equal. The accompanying script simulates
+4,096 shots in this single basis, with a stated seed and
+confidence level. For the bare rotation the simulated 95\% lower
+bound is $0.11838$ bits per site.
+
+Now add the shared Pauli of Section~\ref{triangle} independently
+on each triangle. Take $u_j=\{0,1\}$ and $v_j=\{1,2\}$ in
+each triangle's numbering. The common sign cancels, giving
+$c_j=\eta^2$ and $c'_j=0$. The simulated 95\% lower bound is
+$0.07340$. Both copy controls give zero, which alone leaves
+the direction unresolved. These numbers are synthetic.
+
+\pg{Error bars for the full local estimate}\label{bars}
+For a partition with no remainder, suppose simultaneous
+Hermitian, trace-one panel estimates $\widehat J_F$ have trace
+norm errors at most $r_F$. These radii use the full trace norm.
+For $l=|I_F|$ and $s=|F|$ define
+\[
+ \lambda_-=(4q_1)^l2^{-(s+l)},\qquad
+ \lambda_+=(4q_0)^l2^{-(s+l)} .
+\]
+By the Pauli comparison in Section~\ref{finite}, $M_F$ has
+spectrum in this interval. Reduce the measured states as before,
+and clip the eigenvalues of $\widehat M_F$ to this interval
+only for taking the logarithm. Call the clipped matrix $G_F$.
+Form
+\[
+   \widehat z_F=\tr[(\widehat M_F-\widehat M'_F)\log G_F].
+\]
+The following bound holds even if the estimates have a small
+negative eigenvalue,
+\begin{equation}
+ |\widehat z_F-z_F|
+  \le r_F l\ell+\frac{4r_F}{\lambda_-\ln 2}.                 \label{zerror}
+\end{equation}
+For $l=0$ the term is exactly zero. For the first term center
+$\log G_F$ at the midpoint of its spectral bounds. The estimated
+difference has trace-norm error at most $2r_F$. For the second,
+$\nn{G_F-M_F}_\infty\le2r_F$ by eigenvalue perturbation.
+The integral representation of the logarithm yields Lipschitz
+constant $1/(\lambda_-\ln 2)$ there. Use
+$\nn{M_F-M'_F}_1\le2$.
+
+\sub{Getting simultaneous radii}
+One elementary protocol measures each requested Pauli string
+on $s'$ fresh copies. For $m'$ strings the same Hoeffding
+argument yields simultaneous coefficient error
+$u'=\sqrt{2\ln(2m'/\alpha)/s'}$. On $2|F|$ qubits Pauli
+orthogonality and the trace versus Hilbert--Schmidt norm bound
+give $r_F=4^{|F|}u'$. Local shadow methods offer alternatives
+[16]. Equation~\eqref{zerror} can be very conservative.
+The tool also uses the often smaller upper estimate
+$|I_F|\ell\min(1,\widehat\Delta_F+r_F)$.
+Add the boundary error from \eqref{estimate} in either case.
+
+\pg{Physical interpretation and limits}\label{discussion}
+\sub{What is being optimized?}
+The device is a local open circuit in a single spatial use.
+The bath interaction of Section~\ref{trans} conserves the sum of
+the two excitation energies. The control circuits can prepare
+pure qubits, consume randomness and discard subsystems. For
+arbitrary thermal noise the lower example uses auxiliary outputs
+prepared after that noise. Theorem 2 is a separate statement
+where even the final controls precede the noise. It is special
+to depolarization here.
+
+The arrow compares two normalized Choi states. A maximally
+mixed reference is natural for a unital dynamics. At nonzero
+inverse temperature a Gibbs adjoint, a choice of odd variables,
+and an accounting of control work can change the physical
+question. The present theorem does not determine entropy
+production in a heat bath. Nor does a passive quantum trace
+automatically determine the Choi panels.
+
+\sub{What can be inferred from local data?}
+If $\theta=0$, the capacity uncertainty in Section~\ref{nohyp}
+vanishes in the stated limit. On graphs with $\theta>0$ the
+same measurements can be compatible with complete erasure
+and with useful transmission. The factor describes the
+largest ambiguity. It cannot identify which compatible channel
+a particular experiment implements. A sublinear exceptional
+region can also retain an individual message.
+
+\sub{Precursors and remaining questions}
+Local channel reconstruction with additional correlation
+structure [17] and direct capacity witnesses [18] are closely
+related experimental questions. Quantum masking into locally
+uniform states has substantial precedent [19]. We use the
+geometric matrix and peeling of [1,2]. The comparison with a
+product of channel capacities, the two sets of auxiliary
+outputs and the localized Pauli measurement for reversal are
+the main steps to examine independently.
+
+Can one dispense with output controls for noncovariant noise?
+Is there a sharp Gibbs-reference counterpart to \eqref{bridge}?
+Which resource governs fixed-radius storage when the delays
+diverge? These problems remain open in this analysis.
+
+{\small\color{slate}The accompanying literature note records the
+priority search and proof dependencies. This manuscript and
+the finite checks await independent review.}
+
+\pg{References and research roles}\label{refs}
+\begingroup\footnotesize\linespread{1.08}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=3.0pt]
+\item Kernel R. How much irreversibility can local observations miss?
+\bref{capacity}, Theorem 1 and Lemmas 2, 4.
+\item Kernel R. The cost of hidden memory on graphs.
+\bref{bridge}, Sections 6, 11--16, 23--24.
+\item G. E. Crooks. Quantum operation time reversal. \ax{0706.3749}.
+\item F. Fagnola and R. Rebolledo. Entropy production for quantum Markov semigroups. \ax{1212.1366}.
+\item A. S. Holevo. The capacity of quantum channel with general signal states. \ax{quant-ph/9611023}.
+\item C. H. Bennett, P. W. Shor, J. A. Smolin and A. V. Thapliyal.
+Entanglement-assisted capacity of a quantum channel and the reverse Shannon theorem. \ax{quant-ph/0106052}.
+\item I. Devetak. The private classical capacity and quantum capacity of a quantum channel. \ax{quant-ph/0304127}.
+\item S. Khatri, K. Sharma and M. M. Wilde. Information-theoretic aspects of the generalized amplitude-damping channel. \ax{1903.07747}.
+\item S. Beigi and H. Mehrabi. From qubit tensorization to Gaussian optimizers in bosonic systems. \ax{2610.28902}, Theorem 2 and Corollary 28. Preprint.
+\item A. Winter. Tight uniform continuity bounds for quantum entropies. \ax{1507.07775}.
+\item F. Hansen and G. K. Pedersen. Jensen's operator inequality. \ax{math/0204049}.
+\item C. King. The capacity of the quantum depolarizing channel. \ax{quant-ph/0204172}.
+\item W. Hoeffding. \doi{10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}. J. Am. Stat. Assoc. (1963).
+\item F. Dupuis, M. Berta, J. Wullschleger and R. Renner.
+One-shot decoupling. \ax{1012.6044}.
+\item A. Uhlmann.
+\doi{10.1016/0034-4877(76)90060-4}{The transition probability in the state space of a $*$-algebra}. Reports on Mathematical Physics (1976).
+\item H.-Y. Huang, R. Kueng and J. Preskill. Predicting many properties of a quantum system from very few measurements. \ax{2002.08953}.
+\item Z. Liu and D. S. Wild. Efficiently learning global quantum channels with local tomography. \ax{2603.07037}.
+\item C. Macchiavello and M. F. Sacchi. Mixed-state certification of quantum capacities for noisy communication channels. \ax{1712.06867}.
+\item F. Shi, M.-S. Li, L. Chen and X. Zhang. $k$-uniform states and quantum information masking. \ax{2009.12497}.
+\item J. R. Bola\~nos-Serv\'in and R. Quezada. Infinite dimensional Choi--Jamio\l kowski states and time reversed quantum Markov semigroups. \ax{1309.7091}.
+\item C.-K. Li, M. Nakahara, Y.-T. Poon, N.-S. Sze and H. Tomita.
+Efficient quantum error correction for fully correlated noise. \ax{1104.4750}.
+\end{enumerate}
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+\endgroup
+\end{document}
