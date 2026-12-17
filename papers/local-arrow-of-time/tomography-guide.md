@@ -1,6 +1,6 @@
 # Testing time reversal with one measurement setting
 
-[Paper, pp. 24–26](tomography.pdf#page=24) · [Python module](choi_bounds.py) · [Checks](check_tomography.py) · [Example output](tomography.txt)
+[Paper, pp. 45–47](tomography.pdf#page=45) · [Python module](choi_bounds.py) · [Checks](check_tomography.py) · [Example output](tomography.txt)
 
 The tool estimates bounds on the base-two relative entropy per site between the normalized Choi state of a device and its swapped transpose. For a unital device this compares the channel and its adjoint. This quantity is dimensionless. Converting it to dissipated heat would require a physical theory of the controls and reservoirs.
 

@@ -1,6 +1,6 @@
 """Local Choi bounds from shots or normalized panels. Requires Python 3.10+ and NumPy.
 
-See tomography.pdf (Proposition 5, pp. 25-26) and tomography-guide.md.
+See tomography.pdf (Proposition 5 on p. 32 and estimates on pp. 46-47) and tomography-guide.md.
 A site is numbered from 0. Arrays use all references before all outputs.
 """
 import argparse
