@@ -20,10 +20,15 @@ The noise word is `q = noiseLaw A₀ (bernProd p)`, the law of `A₀ U ⊕ E`
 * `asym_kCyc_wNoise_bounds`, `asym_kCyc_ge_eta` : `3(mΓ - d - ℓ√(m d ln 2/2)) ≤ n σ ≤ 3mΓ`,
   and with `d ≤ η m`, `n σ ≥ 3m (Γ - η - ℓ √(η ln 2 / 2))`, which is (15) per active site;
 * `mutualInfo_kCyc_wNoise_bounds` : `3m (C₁ - η) ≤ I(X;Y) ≤ 3m C₁`, (13);
+* `asym_div_bounds`, `mutualInfo_div_bounds` : the same per active site with explicit errors,
+  `Γ - d/m - ℓ √((d/m) ln 2 / 2) ≤ σ ≤ Γ` and `C₁ - d/m ≤ m₁ ≤ C₁` (`n = 3m`);
 * `tendsto_saturate` : along any sequence with `d/m → 0`, `σ → Γ` and `m₁ → C₁` per site;
 * `saturate_bounds` : the package for the matrix noise, both updates (equal memory and entropy
   rate, `σ = 0` for Copy, the two-sided bounds for Cycle, the same multiset of movie
   probabilities);
+* `chainLaw_eq_pathMass`, `multiset_chainLaw_eq` : the observer form of the two updates
+  (`addKernel` on `Fin 3 × Fin m`) has the movie masses of `kCyc`/`kRev`, and the same multiset
+  of movie probabilities;
 * `saturate_records` : coin records for both updates and both directions of time
   (`k`-wise freshness and equality of all budget-`k` observer laws with fresh noise), from the
   `k`-wise uniformity of the matrix noise.
@@ -349,6 +354,42 @@ theorem addKernel_id_eq_kRev (q : Word m → ℝ) (x y : Cfg (Fin 3 × Fin m)) :
       kRev q (triEquiv (Fin m) x) (triEquiv (Fin m) y) := by
   rw [addKernel_id_three, kRev, noise3_apply]
   rfl
+
+/-- The uniform law of the observer part is the uniform law on the three groups. -/
+lemma uniformLaw_eq_unif (x : Cfg (Fin 3 × Fin m)) :
+    uniformLaw (Fin 3 × Fin m) x = unif (Tri (Word m)) (triEquiv (Fin m) x) := by
+  simp only [uniformLaw, unif, Fintype.card_prod, Fintype.card_fin, Fintype.card_fun, ZMod.card]
+  push_cast
+  rw [one_div, inv_pow]
+  ring
+
+/-- A movie of Cycle in the observer form has the mass of the corresponding movie of
+`kCyc q` (`Irrev.Cyclic.pathMass`), and likewise for Copy. -/
+theorem chainLaw_eq_pathMass (q : Word m → ℝ) (t : ℕ) (ω : Fin (t + 1) → Cfg (Fin 3 × Fin m)) :
+    chainLaw (uniformLaw _) (addKernel ⇑(cycleT (Fin m)) (blockLaw fun _ => q)) t ω =
+        pathMass (kCyc q) (unif (Tri (Word m))) t (fun s => triEquiv (Fin m) (ω s)) ∧
+      chainLaw (uniformLaw _) (addKernel id (blockLaw fun _ => q)) t ω =
+        pathMass (kRev q) (unif (Tri (Word m))) t (fun s => triEquiv (Fin m) (ω s)) := by
+  simp only [chainLaw, pathMass, uniformLaw_eq_unif, addKernel_cycleT_eq_kCyc,
+    addKernel_id_eq_kRev, and_self]
+
+/-- **The same list of movie probabilities**, in the observer form: for every length `t`, the
+stationary movies of Cycle and of Copy have the same multiset of probabilities. -/
+theorem multiset_chainLaw_eq (q : Word m → ℝ) (t : ℕ) :
+    (univ : Finset (Fin (t + 1) → Cfg (Fin 3 × Fin m))).val.map
+        (chainLaw (uniformLaw _) (addKernel ⇑(cycleT (Fin m)) (blockLaw fun _ => q)) t) =
+      (univ : Finset (Fin (t + 1) → Cfg (Fin 3 × Fin m))).val.map
+        (chainLaw (uniformLaw _) (addKernel id (blockLaw fun _ => q)) t) := by
+  let e : (Fin (t + 1) → Cfg (Fin 3 × Fin m)) ≃ (Fin (t + 1) → Tri (Word m)) :=
+    Equiv.arrowCongr (Equiv.refl _) (triEquiv (Fin m)).toEquiv
+  have hc : chainLaw (uniformLaw _) (addKernel ⇑(cycleT (Fin m)) (blockLaw fun _ => q)) t =
+      pathMass (kCyc q) (unif (Tri (Word m))) t ∘ e := by
+    funext ω; exact (chainLaw_eq_pathMass q t ω).1
+  have hr : chainLaw (uniformLaw _) (addKernel id (blockLaw fun _ => q)) t =
+      pathMass (kRev q) (unif (Tri (Word m))) t ∘ e := by
+    funext ω; exact (chainLaw_eq_pathMass q t ω).2
+  rw [hc, hr, ← Multiset.map_map, ← Multiset.map_map, Multiset.map_univ_val_equiv e]
+  exact multiset_pathMass_eq q _ t
 
 /-- **Coin records for both updates** ("For either kernel, any `k` next sites are uniform given
 the entire current state", and the same for the reversed chains): with `Z` three independent
