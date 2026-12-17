@@ -1,0 +1,448 @@
+\input{../layout}
+\hypersetup{pdftitle={Rank, stored prefixes and oracle separation},
+ pdfsubject={The deterministic query cost of finding an accepting tape after a hidden triangular change}}
+\renewcommand{\running}{Rank, stored prefixes and oracle separation}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\cube}{\bin^n}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/356ee2aa6a80f1b6dbf509ea445519aca881ff0e/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\coord}{\pastdir/coordinates.pdf}
+\newcommand{\rec}{\pastdir/records.pdf}
+\newcommand{\esc}{\pastdir/escape.pdf}
+\newcommand{\parity}{\operatorname{par}}
+\newcommand{\classP}{\mathsf{P}}
+\newcommand{\RP}{\mathsf{RP}}
+\newcommand{\ZPP}{\mathsf{ZPP}}
+\newcommand{\signcost}{W}
+\newcommand{\histcost}{H}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{Rank, stored prefixes\\and oracle separation}
+\noindent An oracle answers one bit on a requested tape of length
+$n$. Either no tape accepts or exactly half do. How many histories
+must a hidden change of coordinates remember to defeat a short
+deterministic list? The answer depends also on the rank of the
+rejections in the new coordinates.
+
+\sub{Two bounds on a hidden change}
+In an unknown order of the input bits let
+\[
+           T_i(x)=x_i+f_i(x_1,\ldots,x_{i-1})\quad(1\le i\le n)
+\]
+over $\bin$. Call a prefix marked when $f_i$ is one there.
+Let $\histcost(T)$ be one plus the minimum number of full tapes
+whose prefixes cover all marks. An empty set of marks costs one.
+Page 2 also considers a Fourier norm $\signcost(T)$ in place of
+$\histcost(T)$. All results on pages 1--7 hold for either choice
+of cost unless specified.
+
+Given integers $n,r,w\ge1$, require on a nonempty accepting set
+that some $T$ of cost at most $w$ has the following property.
+If zero rejects, write $R$ for the rejected tapes, $B=T(R)$ and
+$a=T(0)$. The real rank of
+\[
+          K_a(B)_{u,v}=\ind[u+v+a\in B],\qquad u,v\in B,
+\]
+is at most $r$. The test reveals neither $T$ nor the order.
+
+\boxnote{\textbf{Finite bound.} Let $Q$ be the optimal worst-case number
+of deterministic probes to decide between the two cases. Set
+\[
+ h=\min(n,\lfloor\log_2(r+1)\rfloor),\qquad
+ V=\sum_{j=0}^h\binom nj,\qquad D=\min\{V,nrw\}.
+\]
+Then \textbf{$D^{1/8}\le Q\le O(D^5)$}. The upper lists
+are explicit. The lower bound allows adaptive queries.}
+
+\sub{A consequence and its scope}
+For computable budgets, polynomial growth of $D$ gives a uniform
+polynomial search. Otherwise one decidable oracle separates
+$\classP^A$ from $\ZPP^A$ under these restrictions. Pages 6--7
+express the separation as a single missing dimension with exact
+local statistics. Replay there needs the oracle. This does
+\emph{not} separate ordinary $\classP$ from $\RP$.
+
+\topic{A list independent of the bit order}
+\noindent For $\chi_v(x)=(-1)^{v\cdot x}$, use normalized Fourier
+coefficients $\widehat g(u)=\E_x g(x)\chi_u(x)$. Put
+\[
+                \signcost(T)=\max_{v\ne0}
+                     \sum_u|\widehat{\chi_v\circ T}(u)|.
+\]
+A list has bias $\le\delta$ when the absolute mean of each
+nonconstant character is $\le\delta$. Since $T$ is a permutation,
+each $\chi_v\circ T$ for $v\ne0$ has zero constant coefficient.
+Expanding it shows that the image list has bias at most
+$\delta\signcost(T)$.
+
+\begin{lemma}
+For every triangular change,
+$\signcost(T)\le 1+2n(\histcost(T)-1)$.
+\end{lemma}
+\begin{proof}
+Fix $v$ and factor $\chi_v\circ T$ as $\chi_v$ times a sign.
+Starting at $+1$, flip this sign on each marked prefix cylinder
+whose output index is selected by $v$. Process cylinders from
+shortest prefix to longest. Any two are nested or disjoint, so
+the current sign is constant on the next cylinder. Its update
+adds $\pm2$ times that cylinder's indicator.
+
+The indicator of a length-$j$ prefix has $2^j$ nonzero Fourier
+coefficients, each of magnitude $2^{-j}$. Multiplication by
+$\chi_v$ permutes coefficients. The bound follows from the
+triangle inequality since at most $n(\histcost(T)-1)$ cylinders
+can be marked.
+\end{proof}
+
+\sub{Two lists}
+By the \href{\coord\#page=2}{list lemma}, bias at most
+$1/(32r^{5/2})$ after $T$ suffices to escape $B$.
+For either cost use an input list of bias
+\[
+                 \delta=\frac{1}{64nwr^{5/2}}.
+\]
+The \href{\esc\#page=6}{power construction} uses $O(n^2/\delta^2)$
+tapes, hence $O((nrw)^5)$. Include the zero tape explicitly.
+Independently, the \href{\coord\#page=12}{ball theorem} hits
+with the first $V$ words in order of increasing weight. Use the
+ball if $V\le nrw$ and the bias construction otherwise. This
+proves the upper bound.
+
+\sub{A shorter list in the original majority example}
+Suppose the order is known and the transformed accepting set is
+increasing in every bit and has density at least half. With
+$s=\histcost(T)-1$ use all prefixes of the least length $j$ with
+$2^j>2s$, capped at $n$, and append ones. For $j=n$ we are done.
+Otherwise at least half the transformed prefixes accept with
+an all-ones suffix, by monotonicity. The prefix change is a
+bijection. At most $s$ raw prefixes can have any subsequent
+flip, so one of these acceptances survives.
+
+\topic{How to avoid a whole list at density one half}
+\noindent On the all-zero transcript a deterministic algorithm
+has a fixed list. If an allowed nonempty test avoids it, the
+algorithm cannot decide correctly in both cases. Conversely a
+hitting list decides the problem. Hence $Q$ equals the minimum
+size of a hitting list.
+
+\sub{Two elementary obstructions}
+Any $n$ tapes lie in some affine hyperplane. Reject precisely
+that hyperplane. This has rank one with the identity change, so
+$Q\ge n+1$. Also, for $M\ge1$ with $2M\le2^n$, set
+$j=\lceil\log_2(2M)\rceil$. Pick $2^{j-1}$ prefixes of length $j$
+containing all prefixes of the $M$ trials. Reject exactly there.
+At any anchor there are at most $2^{j-1}<2M$ row types.
+
+\sub{A quantitative use of prediction}
+For any $1\le M\le V^{1/8}$ and any $M$ trials we can avoid
+them at rank $\le r$ and cost at most $1+2nM$ for either measure.
+Use the \href{\coord\#page=15}{majority prediction argument}.
+At each prefix predict the majority next bit among those trials,
+defaulting to zero on ties and unseen prefixes. Let $T$ report
+mistakes. Each error at least halves the surviving list, giving
+at most $\log_2 M$ errors on each trial. The trial tapes cover
+every mark. Apply page 2.
+
+Put $k=\lceil h/2\rceil$. Uniformly select $2k-1\le n$ positions
+without replacement. For one trial and $k$ specified draws,
+the chance of errors on all of them is at most
+$(\log_2 M/n)^k$. By a union bound the probability that any trial has at least
+$k$ mistakes there is at most
+\[
+         M\binom{2k-1}{k}(\log_2 M/n)^k<1 .
+\]
+Indeed $V\le(en/h)^h$ by substituting $h/n$ in the binomial
+expansion. With $u=\ln(en/h)$ the $k$th root is bounded by
+\[
+ 4M^{1/k}\frac{\log_2 M}{n}
+ \le\frac{e\,u e^{-3u/4}}{2\ln 2}
+ \le\frac{2}{3\ln 2}<1 ,
+\]
+using $h/k\le2$ and the maximum at $u=4/3$. Fix a successful
+choice and accept a strict majority of mistakes there. The
+density is half and there are only $2^{2k-2}\le r$ rejected
+patterns on those positions, bounding rank at every anchor.
+
+\sub{Combining the bounds}
+If $Q>V^{1/8}$ we are done. Otherwise $2Q\le2^n$ since $n\ge2$
+in this case. Apply the last two constructions to a shortest
+hitting list. Necessarily $r<2Q$ and $w<1+2nQ$.
+Thus $D\le nrw\le4Q^4\le Q^8$, as required.
+
+\topic{A threshold for a single decidable oracle}
+\noindent An oracle $A$ has two bits $A(0,x), A(1,x)$ per tape
+$x$. At each length $n\ge1$ one side is empty and the other
+accepts half the tapes under the constraints of page 1.
+Set malformed queries to zero. Let $L_A$ consist of those $1^n$
+for which side one is active. A single uniform probe on side one
+gives an $\RP^A$ algorithm. Testing both sides on fresh uniform
+tapes until a hit gives zero error and at most four expected
+queries. Reject non-unary and empty inputs directly.
+
+\begin{theorem}
+Fix computable positive integer budgets $r(n),w(n)$ and either
+cost measure. Write $D(n)$ as on page 1. If $D(n)$ is polynomially
+bounded, one deterministic polynomial-time oracle algorithm
+decides $L_A$ for every such $A$. Otherwise there is a decidable
+$A$ satisfying the same restrictions with
+$L_A\in\ZPP^A\setminus\classP^A$. In that construction side one
+always rejects zero and every unit vector.
+\end{theorem}
+\begin{proof}
+If $D(n)\le n^c$ eventually, test side one on the first $n^c$
+words by weight, or all if fewer. Also use bias at most
+$1/(64n^{3c})$. One of these lists suffices by page 2.
+Exhaust the finitely many smaller lengths. The algorithm needs
+no evaluation of the two budget functions.
+
+Otherwise enumerate clocked deterministic oracle machines with
+all polynomial bounds. At a stage with time bound $p(n)$ choose
+a fresh $n\ge3$ beyond all frozen lengths with
+\[
+                        D(n)>(p(n)+n+1)^8.
+\]
+Such lengths are arbitrarily large. Simulate on $1^n$, reporting
+zero for both sides at length $n$. Keep previous answers at
+frozen lengths. Elsewhere use the default pair with side zero
+accepting exactly when the first bit is one and side one empty.
+
+Make the side opposite the decision active at $n$. By page 3
+there is an allowed half-density test missing all tapes queried
+there as well as zero and the $n$ unit vectors. Use that test.
+The constructions are effective, including exhaustive search
+over position sets. Freeze all lengths through the maximum
+of $n$ and every queried length, using defaults for new lengths
+other than $n$. The simulated computation is unchanged and wrong.
+
+Here and below, the default has rank and cost one. The frozen
+intervals exhaust all lengths. Replaying stages up to
+any requested length decides $A$ in finite time.
+\end{proof}
+
+\lead{Example} With $r(n)=\lceil\log_2(n+1)\rceil$, polynomial
+$w(n)$ suffices for deterministic search. With
+$w(n)=n^{\lceil\log_2(n+1)\rceil}$ both terms in $D(n)$ grow
+faster than any polynomial, since $h$ tends to infinity.
+
+\topic{Accounting for the cost of the oracle}
+\noindent One can keep the time to generate answers close to
+polynomial. Fix a nondecreasing unbounded integer function
+$g(n)$, computable in polynomial time on $1^n$, with
+$1\le g(n)\le\log_2 n$ for $n\ge2$. Set
+\[
+           r(n)=2^{g(n)}-1,\qquad w(n)=n^{g(n)}.
+\]
+Use unit budgets at length one. For example take
+$g(n)=\max(1,\lfloor\log_2\log_2 n\rfloor)$ for $n\ge2$.
+
+\begin{proposition}
+For these budgets there is an oracle satisfying the hard
+case of Theorem 2 with
+\[
+ \begin{aligned}
+ A,\ L_A &\in \mathsf{DTIME}\big(n^{O(g(n))}\big),\\
+ L_A &\notin\mathsf{DTIME}^{A}\big(n^{g(n)/32}\big).
+ \end{aligned}
+\]
+The lower bound concerns the decision language, including
+machines that may query the oracle at other lengths.
+\end{proposition}
+\begin{proof}
+Here $h=g(n)$ and $V\le(h+1)n^h\le nrw$. Thus
+$D=V\ge\binom nh\ge(n/h)^h$. Use the construction on page 4
+with clock $p(n)=n^{\lfloor h/16\rfloor}$. At all sufficiently
+large lengths $(p(n)+n+1)^8<D(n)$, since the left side is
+at most $3^8 n^{h/2}$ and $h\le\log_2 n$. Enumerate deterministic
+oracle machines with repetitions, each appearing infinitely
+often, and use decision zero on timeout. A machine running in
+time $O(n^{g(n)/32})$ eventually fits the clock. It is defeated
+on one of its later appearances.
+
+To answer a query at length $N$, process unfrozen lengths
+in increasing order through $N$. Assign defaults where the
+inequality fails. At each successful stage simulate the next
+machine, saving the active side and the data for its test.
+Use an enumeration with polynomial overhead in the stage index,
+for example repeated sweeps through the first $j$ machine codes
+for $j=1,2,\ldots$ in length order.
+
+At a stage of length $n$, at most $M=p(n)+n+1$ tapes need to
+be avoided. If $r\ge2M$ use the prefix test. Otherwise
+$w\ge1+2nM$ by $nrw>M^8$, $M\ge n+1$. Store the marked
+prefixes and search the at most $n^{2k-1}\le n^h$ choices on
+page 3. Either representation can be evaluated in time
+polynomial in $n,M$. The simulator consults stored tests for
+earlier stages and uses defaults for other lengths, without
+recursive simulation. Frozen intervals need only their endpoints.
+There are at most $N$ stages, each costing $N^{O(g(N))}$ by
+monotonicity. The same simulation returns the active side.
+\end{proof}
+
+\lead{Accounting} The randomized algorithm uses a constant expected
+number of oracle queries. Replacing them by the simulations
+above gives a superpolynomial time bound. No lower bound on the
+time to answer a single oracle query is asserted.
+
+\topic{A table fixed before seeing the answers}
+\noindent Take the hard oracle of page 4. We give an oracle
+version of the \href{\rec\#page=2}{one-dimensional gap}.
+The table can be prepared from $1^n$ alone for fixed parameters. The unknown
+population depends on $A$.
+
+Fix $t\ge3$ and rational $0<\alpha<1$. Use $\ell$ tapes of
+length $n$, concatenated into $x\in\bin^m$ with $m=n\ell$.
+Write $b(x)$ for the OR of the $\ell$ answers on side one.
+Then $b$ vanishes at zero and the unit vectors. On no instances
+it is identically zero. On yes instances it is one with
+probability $1-2^{-\ell}$ under uniform $x$.
+
+\sub{Which bits are visible?}
+With $u_1,\ldots,u_t\in\bin^m$ and $z\in\bin^t$, record
+\[
+ \left(\underbrace{u_1,\ldots,u_t,\ x+\sum_{i=1}^t u_i}_{\text{input blocks}},
+       \underbrace{z_1,\ldots,z_t,\ \parity(z)+b(x)}_{\text{terminal bits}}\right).
+\]
+Here $\parity$ is binary parity. Every column except the last
+is an input. Given these bits, XOR the input blocks to recover
+$x$ and use the oracle to compute the last bit. The final readout
+is the parity of all terminal bits.
+
+For the full population $X$, take all $x,u_i,z$. This is
+bijective with all input assignments. There are $N=(t+1)(m+1)$
+columns. Take $\ell=n^a$ with integer $a>\alpha/(1-\alpha)$,
+enlarging it for any small exceptions so $\ell\ge N^\alpha$.
+The number of oracle calls and the description length are
+polynomial in $n$.
+
+\sub{A short list for the masks}
+Construct a binary linear subspace $C\subseteq\bin^m$ whose
+uniform distribution is $t$-wise independent. Take the least
+$d$ with $2^d>\sum_{i=0}^{t-1}\binom mi$. Choose $m$ vectors
+in $\bin^d$ successively, avoiding all sums of at most $t-1$
+previous ones, including zero. Every set of at most $t$ chosen
+vectors is independent. The list of inner products with one
+common seed in $\bin^d$ gives $C$.
+
+Let $E$ consist of zero and the $m$ unit vectors. Form $U=C+E$, a
+union of cosets with duplicates removed. Its uniform law is
+still $t$-wise independent. It contains $E$ and has polynomial
+size for fixed $t$. For the observed table $S$, take all
+$x\in E$, $u_i\in U$ independently and $z\in\bin^t$. These
+are distinct failed rows.
+
+\topic{Exactly one extra dimension}
+\sub{Uniform statistics even after conditioning}
+\noindent Fix $x$. For any selection of at most $t$ columns of
+the input blocks, at most $t$ coordinates of each $u_i$ are
+needed. Their joint distribution under either sampling rule
+is uniform by page 6 and independence between masks.
+At each coordinate we see at most $t$ of $t+1$ bits whose XOR
+is fixed. Any such subset is uniform, independently across
+the coordinates under inspection.
+
+The terminal bits have the same property with XOR $b(x)$ and
+independent masks $z$. Consequently every set of at most $t$
+columns has the uniform joint law in both $S$ and $X$. This
+holds separately in each nonempty parity class of $X$ since
+it holds for every fixed $x$.
+
+\sub{The two ranks}
+For a row set $Y$, let $V(Y)$ be the binary span of $(1,y)$
+for $y\in Y$. The zero row of $S$ supplies the leading bit.
+Taking one unit vector for $x$ and zero masks gives every unit
+direction of the final input block. Taking one unit vector
+in a single mask $u_i$ and $x=0$ gives the corresponding
+direction in block $i$ plus the one in the final block.
+Together these generate all input blocks. Taking unit $z$
+generates the whole even-parity space on the terminal bits.
+Thus $V(S)$ is the hyperplane of zero terminal parity.
+
+It follows that
+\[
+ \dim V(X)-\dim V(S)=\ind[1^n\in L_A].
+\]
+In the second case a fraction at least $1-2^{-N^\alpha}$ of
+$X$ leaves this hyperplane. This is a lower bound for deterministic
+decision even when $S$, the column labels and the oracle replay
+rule are given. Indeed they can be supplied in polynomial time
+from $1^n$ with access to $A$. The rank and cost budgets of
+page 1 apply to each original slice, before amplification.
+
+\boxnote{\textbf{The precise difference from the explicit table.}
+Here every triple is uniform. Every binary row therefore
+passes all triple consistency tests, and the last bit is free
+in the triple closure. In the
+\href{\rec\#page=2}{earlier problem} triples determine a unique
+extension of each input by gates of fan-in at most two.
+The construction on page 6 delegates the last column to an
+oracle. It does not give a lower bound under the earlier
+unique extension promise.}
+
+\topic{What the separation establishes}
+\noindent Oracle separation of deterministic and zero-error
+polynomial time is classical [BR]. The question here is how
+the rank and the cost of a hidden triangular change restrict
+that construction, and what remains true of the observed table.
+
+\sub{Why the oracle cannot simply be removed}
+A uniform polynomial-time evaluator for the hard $A$ would put
+$L_A$ in ordinary $\ZPP$ by simulating each probe. Since
+$\classP\subseteq\classP^A$, it would also give $L_A\notin\classP$.
+But the diagonal step simulates machines of unbounded polynomial
+degree. Even the refined time bound on page 5 has an unbounded
+exponent. For this unary language one bit of advice per length
+would already supply the answer.
+
+A separate counting check illustrates the quantifiers. Among
+at most $2^s$ tests, each accepting at least half the tapes,
+some list of $s+1$ tapes hits every test. Choose the tapes
+independently. The union bound on failure gives at most $1/2$.
+This is the advice argument behind [A]. It supplies existence
+at each length and leaves uniform construction open.
+
+An ordinary separation would imply $\classP\ne\mathsf{NP}$ by
+$\classP\subseteq\RP\subseteq\mathsf{NP}$. It would also refute
+the hypothesis of [IW], since $\RP\subseteq\mathsf{BPP}$.
+The restricted oracle result gives neither conclusion.
+
+\sub{Reproduction}
+Run \texttt{python3 check\_oracle.py} and compare with
+\texttt{oracle-results.txt}. The checks cover prefix costs,
+Fourier expansions, finite list bounds, both examples that
+avoid queries, and the local laws and dimensions of the
+masked table. They do not verify the infinite construction.
+
+\sub{References}
+\begin{itemize}\bibformat
+\item {}[BR] J. L. Balc\'azar and D. A. Russo,
+\href{https://www.numdam.org/article/ITA_1988__22_2_227_0.pdf}{Immunity
+and simplicity in relativizations of probabilistic complexity
+classes} (1988), Theorem 2.1, for a stronger immunity conclusion
+without the restrictions here.
+\item {}[A] \href{https://www.cs.cornell.edu/courses/cs6810/2026sp/lec14.pdf}{Cornell
+CS 6810, Lecture 14} (2026), Section 2, on Adleman's theorem.
+\item {}[IW] R. Impagliazzo and A. Wigderson, hardness versus
+randomness. See
+\href{https://theory.stanford.edu/~trevisan/cs254-14/lecture10.pdf}{L. Trevisan,
+CS 254, Lecture 10}, Theorem 2, for the exponential circuit
+lower bound hypothesis on $\mathsf E$.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

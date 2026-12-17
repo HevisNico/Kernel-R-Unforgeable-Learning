@@ -142,6 +142,18 @@ Let $Q$ give $m$ observed bits on each failed tape and write $B=Q(R)$. Form the 
 
 Finding suitable observations for a general circuit remains open.
 
+## Rank, stored prefixes and oracle separation
+
+[Research note, 8 pages](oracle.pdf) · [LaTeX source](oracle.tex) · [Algorithms and checks](check_oracle.py)
+
+At each length a test either accepts no tapes or accepts exactly half. Suppose the hidden triangular change of the preceding note gives real rank at most $r$ at the image of the zero tape when it rejects on a yes instance. Its cost $w$ bounds one plus the number of full tapes needed to cover every prefix where the change flips a bit. The same results hold with a Fourier norm in place of that cost.
+
+- [Pages 1–3](oracle.pdf#page=1) bound the optimal deterministic probe count $Q$. For the preceding Hamming ball of size $V$, put $D=\min(V,nrw)$. Then $D^{1/8}\le Q\le O(D^5)$. The upper list works without the bit order. The lower bound allows adaptive probes.
+- [Pages 4–5](oracle.pdf#page=4) give a threshold for two tests per length with exactly one active side. Polynomial $D$ gives a uniform polynomial search. Otherwise, for computable budgets, there is a decidable oracle $A$ where identifying the active side belongs to $\mathsf{ZPP}^A\setminus\mathsf P^A$. Page 5 accounts for the time to compute answers.
+- [Pages 6–7](oracle.pdf#page=6) encode this decision in one extra binary dimension. A fixed table of failures matches all joint frequencies through any fixed order $t$, even within each nonempty parity class. The last column needs oracle access. Every triple is uniform, so the table lacks the unique extension property of the [earlier replay problem](records.pdf#page=2).
+
+The separation concerns this oracle model. It gives no separation of ordinary $\mathsf P$ and $\mathsf{RP}$.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -198,6 +210,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [oracle note](oracle.pdf#page=3), check the exponent in the list bound, the frozen lengths on page 4 and why triple closure fails to determine the last column on page 7.
 - In the [coordinate note](coordinates.pdf#page=4), check the restart count, the triangular interpolation on page 12 and the odd determinant on page 13.
 - In the [escape note](escape.pdf#page=2), check the triangular minor in (2), the quotient on page 3 and the use of pair sums in the exceptional cosets on page 5.
 - In the [failed-run note](records.pdf#page=6), check the joint law of probes on reused wires, the mask independence of the correction on page 7 and the full trace of a disabled block on page 14.
@@ -255,6 +268,9 @@ python3 check_escape.py | diff -u escape-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode coordinates.tex
 pdflatex -halt-on-error -interaction=nonstopmode coordinates.tex
 python3 check_coordinates.py | diff -u coordinate-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode oracle.tex
+pdflatex -halt-on-error -interaction=nonstopmode oracle.tex
+python3 check_oracle.py | diff -u oracle-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -285,6 +301,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
+| [Oracle separation](check_oracle.py) | Prefix costs, Fourier norms, optimal small lists, avoidance, conditional frequencies and augmented rank | [oracle-results.txt](oracle-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
