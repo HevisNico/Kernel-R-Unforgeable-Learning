@@ -232,31 +232,30 @@ The graph factor $\theta(\mathcal G)$ measures the largest fraction of vertices 
 
 In the construction approaching the bound, an observer who reads up to $k$ sites per frame sees independent fair bits, even when choosing sites adaptively over arbitrarily long recordings.
 
-[Finite checks][capacityChecks] · [Expected output][capacityOutput] · [Literature review][capacityReview]
+[Lean 4 on `main`](#lean-coverage-for-local-observations-and-storage) · [Finite checks][capacityChecks] · [Expected output][capacityOutput] · [Literature review][capacityReview]
 
 #### Reliable storage and time reversal
 
-**[The cost of hidden memory on graphs][bridge]** · [PR #126][pr126] · [Theorem 1, p. 5][bridgeTheorem] · [LaTeX][bridgeSource]
+**[The cost of hidden memory on graphs][bridge]** · Revised version 2, 43 pages · [PR #126][pr126] · [LaTeX][bridgeSource]
 
-Write a message once. A decoder reads the entire network from a single snapshot $T$ steps later. Each local update preserves the uniform law and ends with independent bit flips at rate $p$. Given any input, the next state on any set of at most $k$ sites consists of independent fair bits.
+Write a message once and read the entire network $T$ steps later. Each local update ends with independent bit flips of probability $p$. At stationarity, two consecutive snapshots of any fixed neighborhood must approach independence in total variation, averaged over sites. How much can a global decoder recover when the sites within one snapshot are allowed to be correlated?
 
-For fixed $T\ge 1$ and unrestricted preparation, let $C_T$ be the limiting capacity in reliably decoded bits per site. Let $\overline{\sigma}$ be the maximum time-reversal divergence per site per step in the unprepared stationary network. First let the network size and $k$ grow at fixed interaction radius, then take the supremum over finite radii. The [same graph factor][capacityTheorem] determines both limits. Writing $h$ for binary entropy and $p_T=(1-(1-2p)^T)/2$, the paper gives
+The paper gives two optimal rates at vanishing error with unrestricted preparation and a fixed positive delay $T$. Let $h$ denote binary entropy, $p_T=(1-(1-2p)^T)/2$ and $\theta$ the [expanding fraction of the graph family][capacityTheorem].
 
-$$
-\frac{C_T}{1-h(p_T)}
-=\frac{\overline{\sigma}}{(1/2-p)\log_2((1-p)/p)}
-=\theta(\mathcal G).
-$$
+| Stationary law | Reliable bits per site at fixed $T\ge 1$ | [Example][bridgeExample] with $\theta=1$, $p=0.1$, $T=10$ |
+| --- | --- | ---: |
+| Uniform ([Theorem 1][bridgeTheorem] and [Theorem 7][bridgeRobust]) | $\theta[1-h(p_T)]$ | 0.00833 |
+| Optimized over all stationary laws ([Theorem 8][bridgeRefresh]) | $\theta[1-h(p)]$ | 0.53100 |
 
-In the [network split equally between an expander and a path][capacityExample], take $p=0.1$ and $T=3$. The optimal storage rate is about **0.0992 bits per site** at every stationary time asymmetry from zero to about **0.634 bits per site per step**.
+Under uniform stationarity, the effective noise $p_T$ grows with the delay. When the stationary law can vary, local error correction can preserve the one-step rate up to any fixed deadline. The interaction radius stays fixed as the network grows but may depend on the target accuracy and deadline. The formulas take the supremum over finite radii. They give no guarantee for delays growing with network size.
 
-**Why can the rate stay the same?** In the [construction on pp. 18–19][bridgeCycles], the update copies or rotates triples of sites. The random mask and noise have the same distribution after rotation, and the decoder can undo the permutation. Three rotations restore the original labels. With the same mask law, the cyclic and reversible copy rules therefore have identical three-step transition probabilities. When the network starts in its uniform stationary law, even an observer who samples every site at times $0,3,6,\ldots$ sees a reversible process.
+**Can local observations distinguish a memory from a reset?** [Corollary 10, p. 38][bridgePair] constructs two reversible updates on the same graphs with the same noise and the same stationary distribution of a full snapshot. Every adaptive observer limited to $k$ sites per frame sees identical record distributions for any number of frames, even as $k$ grows along the construction. One update forgets the input in a single step. For $\theta>0$, the other can store a message at any prescribed rate below $\theta[1-h(p)]$ for readout at the chosen deadline.
 
-[Theorem 2][bridgeDeadlines] gives the rates for several messages read at different times under a common preparation budget. [Page 20][bridgeCost] gives the minimum cost of a target rate.
+**Time reversal.** In both cases the optimal storage rate is compatible with every stationary time asymmetry between zero and $\theta(1/2-p)\log_2((1-p)/p)$ bits per site per step. For example, on the [graph split equally between an expander and a path][capacityExample] with $p=0.1$ and $T=3$, the uniform case gives **0.0992 bits per site** across that range. With the same mask law, the [copy and rotation rules][bridgeCycles] have identical three-step transitions because three rotations restore the original labels.
 
-[Finite checks][bridgeChecks] · [Expected output][bridgeOutput] · [Literature review][bridgeReview]
+[Theorem 2][bridgeDeadlines] and [the inverse cost curve][bridgeCost] cover preparation budgets in the uniform case. [Pages 37–40][bridgePrior] compare Tanabe’s coded memory with the discrete model and give local tests for continuous-time dynamics.
 
-**Proof status for both papers.** [PR #127][pr127] formalizes Theorems 1–3 of the earlier `arrow.tex` in Lean. The results in `capacity.tex` and `bridge.tex` await independent review.
+[Lean 4 coverage and limits](#lean-coverage-for-local-observations-and-storage) · [Finite checks][bridgeChecks] · [Expected output][bridgeOutput] · [Literature review][bridgeReview]
 
 #### Training orders and direct sampling
 
@@ -292,6 +291,8 @@ In the [network split equally between an expander and a path][capacityExample], 
 [pr121]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/121
 [pr126]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126
 [pr127]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127
+[pr129]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/129
+[pr130]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130
 [segNotes]: papers/randomized-boolean-branching-programs/disjoint-segments/README.md
 [segPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf
 [runsPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/two-reference-runs.pdf
@@ -324,15 +325,20 @@ In the [network split equally between an expander and a path][capacityExample], 
 [capacityChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/check_capacity.py
 [capacityOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.txt
 [capacityReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/priority.md
-[bridge]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf
-[bridgeTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=5
-[bridgeSource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.tex
-[bridgeCycles]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=18
-[bridgeDeadlines]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=6
-[bridgeCost]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=20
-[bridgeChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/check_bridge.py
-[bridgeOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.txt
-[bridgeReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge-literature.md
+[bridge]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf
+[bridgeTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=5
+[bridgeRobust]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=24
+[bridgeRefresh]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=26
+[bridgeExample]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=27
+[bridgePrior]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=37
+[bridgePair]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=38
+[bridgeSource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.tex
+[bridgeCycles]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=18
+[bridgeDeadlines]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=6
+[bridgeCost]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=20
+[bridgeChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/check_bridge.py
+[bridgeOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.txt
+[bridgeReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge-literature.md
 [training]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/README.md
 [orders]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf
 [sampling]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.pdf
@@ -377,6 +383,14 @@ A successful run checks the formal statements in the selected revision against t
 - **Quantified derandomization.** [PR #118][pr118] proves the [rare-zero hitting set and Hamming-ball majority bounds][quantLean] from [the paper][quantified]. The Lean statements establish existence and size bounds. Explicit construction and running time remain outside their scope. The negative result uses finite parameters, and the converse for the complexity-class equivalence is formalized through its finite steps.
 - **Shifted tables.** [PR #116][pr116] proves [Theorems 1 and 2][leakLean] of [the leakage paper][consensus] for the stated parameter ranges. For Theorem 3, Lean covers the forward direction and the finite converse under named construction hypotheses. The polynomial-time equivalence is outside the formalization. Lean also covers the [set design for voters][voteLean].
 
+#### Lean coverage for local observations and storage
+
+All three proof sets are on `main`. The [paper collection](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/README.md) is in [PR #126][pr126].
+
+- **Local inference.** [PR #127][pr127] proves [Theorems 1–3](learning-manufacture/lean/IrrevTheorem.lean) of the [original paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/arrow.pdf), including the characterization by hyperfiniteness, the indistinguishable systems and the maximum-entropy bound.
+- **Hidden irreversibility.** [PR #129][pr129] proves all five equalities in [Theorem 1, equation (7)][capacityTheorem] as [`Irrev.Cap.theorem7`](learning-manufacture/lean/IrrevCapTheorem.lean#L289). These cover time asymmetry, one-step memory, entropy-rate ambiguity, minimax prediction and local codes. The formal proof of the prediction limit covers panel data. The paper also treats a learner with access to all movable-sensor laws.
+- **Hidden storage.** [PR #130][pr130] assumes uniform stationarity and exact local privacy. Given any input, the next state on any set of at most $k$ sites consists of independent fair bits. Lean proves the upper bounds at vanishing error for [one deadline](learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in Theorems 1 and 2, weaker bounds at fixed error and the [exact maximum time asymmetry](learning-manufacture/lean/IrrevBridgeTheorem.lean#L74). The matching storage constructions, the relaxation in Theorem 7 and the results on pp. 26–40 of the revised paper, including Theorem 8 and Corollary 10, remain outside this formalization.
+
 ### Additional results
 
 [PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99) also contains restricted lower bounds for FischPoly. A superpolynomial size bound with $m-1$ NOT gates in the unrestricted model remains open.
@@ -393,8 +407,11 @@ A successful run checks the formal statements in the selected revision against t
 | [`9f10284`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/9f10284976515bb25e824ef97d29b0a2ab9b3f73) | PR #103 test merge with walk estimates | [34,273](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880195143) |
 | [`2c76014`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/2c76014cf2447957d5f2364a876cf09861a198a2) | PR #107 test merge with both Andreev completeness theorems | [39,305](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880165779) |
 | [`381f8a8`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/381f8a8657e4ddbd7cd0d52c4084a17e8355554c) | PR #116 test merge with shifted tables and voters | [36,391](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880187245) |
+| [`41dbf88`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/41dbf88b2a5bd16748cd88b2b595bcf82309ea81) | `main` after #127, including Theorems 1–3 on local inference | [43,135](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50045463063) |
+| [`5a317e7`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/5a317e76b7de7598bff96f0c43adc4cea9cd74da) | `main` after #129, including the five limits in equation (7) | [44,470](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50056012525) |
+| [`1d6bf4d`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1d6bf4d3c91ff3a4591cd4c060924844150df907) | PR #130 test merge with the uniform storage converses | [45,197](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50058000498) |
 
-Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107 and #116 link to branch commits. Each run checked its own test merge with the same base. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
+Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116 and #130 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
 
 To check the current checkout, run these commands from the repository root. For a pull request build, the checkout step in the linked run identifies the exact merge commit.
 
