@@ -23,7 +23,7 @@ coordinate group; reset sites get fresh fair bits; final flips of rate `p` every
 * `realize_on_graph`: **the graph side of the attainability.** For `D ≥ 1`, `a > 0`,
   `0 < η < 1/4`, `0 < p < 1/2` there are `K₀`, `R` and `C ≥ 1` such that on every graph of
   maximum degree at most `D`, for `K ≥ K₀` and nonempty `S` satisfying (expansion), there are
-  `3m ≥ (1 - η)(|S| - 2|S|/(K+1))` active sites, a subspace `W` with `dim W ≤ η 3m` and one
+  `(1 - η)(|S| - 2|S|/(K+1)) ≤ 3m ≤ |S|` active sites, a subspace `W` with `dim W ≤ η 3m` and one
   system `P` of (dyn) at radius `R` with `uP = u` and (privacy) at width `⌊K/C⌋` such that every
   effective code (any deadlines, prepared sets of the same size `c`, word decoders) is a
   `DeadlineScheme` with the system `P`, the errors `effErrs W p` of the code and both costs
@@ -35,7 +35,7 @@ noncomputable section
 
 open scoped Matrix
 
-namespace Irrev.Bridge.Ach
+namespace Irrev.Bridge.Ach.Chain
 
 open Finset Real Irrev Irrev.Cap Irrev.Network
 
@@ -197,15 +197,22 @@ theorem splitKernel_layout :
 
 end Layout
 
+end Irrev.Bridge.Ach.Chain
+
 /-! ## Every effective code on the active sites is a scheme on the graph -/
+
+namespace Irrev.Bridge.Ach
+
+open Finset Real Irrev Irrev.Cap Irrev.Network Irrev.Bridge.Ach.Chain
 
 /-- **The graph side of the attainability** (Sections "Local masks on almost all of the expanding
 part" to "The effective observations at each deadline"). Fix `D ≥ 1`, `a > 0`, `0 < η < 1/4`
 and `0 < p < 1/2`. There are `K₀`, a radius `R` and `C ≥ 1` such that on every graph of maximum
 degree at most `D`, for every `K ≥ K₀` and every nonempty `S` satisfying (expansion) at `(a, K)`,
-there are `m` triples with `3m ≥ (1 - η)(|S| - 2|S|/(K+1))`, a subspace `W` of the words on the
-`3m` active sites with `dim W ≤ η · 3m`, and one system `P` of (dyn) at radius `R` (the masked
-Cycle rule with final flips) with `uP = u` and (privacy) at width `⌊K/C⌋`, such that for every
+there are `m` disjoint triples in `S`, `(1 - η)(|S| - 2|S|/(K+1)) ≤ 3m ≤ |S|`, a subspace `W`
+of the words on the `3m` active sites with `dim W ≤ η · 3m`, and one system `P` of (dyn) at
+radius `R` (the masked Cycle rule with final flips) with `uP = u` and (privacy) at width
+`⌊K/C⌋`, such that for every
 list `L` of pairs `(|M_i|, Δ_i)` (`|M_i| ≥ 1`, `Δ_i ≥ 1`), all prepared sets `prep a` of the same
 size `c > 0` and all word decoders `ds`, some `DeadlineScheme` with the system `P` has the errors
 `effErrs W p L 0 (prepJoint prep) ds` of the word code on the effective channel (eq. (effective))
@@ -217,7 +224,7 @@ theorem realize_on_graph (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0
       ∀ (K : ℕ) (S : Finset V), K₀ ≤ K → S.Nonempty → LocallyExpanding G a K S →
       ∃ (m : ℕ) (W : Submodule (ZMod 2) (Word (Fin 3 × Fin m)))
         (P : Config V → Config V → ℝ),
-        (1 - η) * ((#S : ℝ) - 2 * #S / (K + 1)) ≤ 3 * m ∧
+        (1 - η) * ((#S : ℝ) - 2 * #S / (K + 1)) ≤ 3 * m ∧ 3 * m ≤ #S ∧
         (Module.finrank (ZMod 2) W : ℝ) ≤ η * (3 * m) ∧
         Upper.IsFlipSystem G R p P uniformLaw ∧ Local.Private (K / C) P ∧
         ∀ (L : List (ℕ × ℕ)), (∀ x ∈ L, 0 < x.1) → (∀ x ∈ L, 1 ≤ x.2) →
@@ -245,7 +252,10 @@ theorem realize_on_graph (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0
         3 * Module.finrank (ZMod 2) (LinearMap.range A₁.mulVecLin) := by
       exact_mod_cast finrank_maskSub_le A₁
     linarith
-  refine ⟨#P, maskSub A₁, _, h11, hW, hsys, hpriv, fun L hw hg prep c hc0 hc ds => ?_⟩
+  have hle : 3 * #P ≤ #S := by
+    have := hP.card_sdiff_add
+    omega
+  refine ⟨#P, maskSub A₁, _, h11, hle, hW, hsys, hpriv, fun L hw hg prep c hc0 hc ds => ?_⟩
   obtain ⟨s, hsP, herrs, hcost⟩ := exists_deadlineScheme G hsys hpriv (invW_maskSub A₁ cycPerm)
     hsplit L hw hg prep hc0 hc ds
   refine ⟨s, hsP, herrs, fun cc => ?_⟩
@@ -264,7 +274,7 @@ theorem realize_on_graph_storage (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < 
       ∀ (K : ℕ) (S : Finset V), K₀ ≤ K → S.Nonempty → LocallyExpanding G a K S →
       ∃ (m : ℕ) (W : Submodule (ZMod 2) (Word (Fin 3 × Fin m)))
         (P : Config V → Config V → ℝ),
-        (1 - η) * ((#S : ℝ) - 2 * #S / (K + 1)) ≤ 3 * m ∧
+        (1 - η) * ((#S : ℝ) - 2 * #S / (K + 1)) ≤ 3 * m ∧ 3 * m ≤ #S ∧
         (Module.finrank (ZMod 2) W : ℝ) ≤ η * (3 * m) ∧
         Upper.IsFlipSystem G R p P uniformLaw ∧ Local.Private (K / C) P ∧
         ∀ (M T : ℕ), 0 < M → 1 ≤ T →
@@ -276,8 +286,8 @@ theorem realize_on_graph_storage (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < 
   obtain ⟨K₀, R, C, hC1, h⟩ := realize_on_graph D hD0 ha hη0 hη hp0 hp
   refine ⟨K₀, R, C, hC1, ?_⟩
   intro V _ _ G _ hD K S hK hSne hS
-  obtain ⟨m, W, P, hm, hW, hsys, hpriv, hall⟩ := h G hD K S hK hSne hS
-  refine ⟨m, W, P, hm, hW, hsys, hpriv, fun M T hM hT prep c hc0 hc ds => ?_⟩
+  obtain ⟨m, W, P, hm, hmS, hW, hsys, hpriv, hall⟩ := h G hD K S hK hSne hS
+  refine ⟨m, W, P, hm, hmS, hW, hsys, hpriv, fun M T hM hT prep c hc0 hc ds => ?_⟩
   obtain ⟨s, hsP, herrs, hcost⟩ := hall [(M, T)] (by simpa using hM) (by simpa using hT) prep
     hc0 hc ds
   refine ⟨toStorage s, rfl, hsP, ?_, fun cc => (cost_toStorage s cc).trans (hcost cc)⟩

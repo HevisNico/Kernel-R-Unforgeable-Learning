@@ -21,7 +21,7 @@ Here `L₀` acts on words by `x ↦ x ∘ σ` for a permutation `σ` of the site
 
 noncomputable section
 
-namespace Irrev.Bridge.Ach
+namespace Irrev.Bridge.Ach.Chain
 
 open Finset Real
 
@@ -221,4 +221,4 @@ theorem iterate_pushKernel_nz {W : Submodule (ZMod 2) (Word ι)} {σ : Equiv.Per
     rw [hp, pow_succ σ (T + 1), Equiv.Perm.coe_mul]
     rfl
 
-end Irrev.Bridge.Ach
+end Irrev.Bridge.Ach.Chain

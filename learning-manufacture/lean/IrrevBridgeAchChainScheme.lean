@@ -20,13 +20,12 @@ uniform data.
   number of active sites (`avgBudget_prepL`, `peakBudget_prepL`).
 * `exists_deadlineScheme`: every effective code is realized by a `DeadlineScheme` with the same
   errors and these costs, for every system of the model with this kernel.
-* `toStorage`: a scheme with one deadline is a `StorageScheme` with the same
-  error and costs.
+* `toStorage`: a scheme with one deadline is a `StorageScheme` with the same error and costs.
 -/
 
 noncomputable section
 
-namespace Irrev.Bridge.Ach
+namespace Irrev.Bridge.Ach.Chain
 
 open Finset Real Irrev Irrev.Cap
 
@@ -428,4 +427,4 @@ theorem cost_toStorage {M T : ℕ} (s : DeadlineScheme G p R k [(M, T)])
 
 end Storage
 
-end Irrev.Bridge.Ach
+end Irrev.Bridge.Ach.Chain
