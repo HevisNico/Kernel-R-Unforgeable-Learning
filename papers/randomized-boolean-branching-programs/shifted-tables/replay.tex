@@ -1,0 +1,554 @@
+\input{../layout}
+\hypersetup{pdftitle={The first failed equation in a replay},
+ pdfsubject={Deterministic search in a table of rejected computations with one missing binary dimension}}
+\renewcommand{\running}{The first failed equation in a replay}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\cube}{\bin^n}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\rec}{\pastdir/records.pdf}
+\newcommand{\ora}{\pastdir/oracle.pdf}
+\newcommand{\esc}{\pastdir/escape.pdf}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\prgap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\aff}{\operatorname{aff}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{The first failed equation\\in a replay}
+\noindent A table of rejected computations lets us reconstruct
+a circuit from its triples. We use the table a second time.
+When a column is an affine combination of earlier columns
+on the table, substitute that combination and set the original
+gate equation aside for testing.
+
+\boxnote{\textbf{One missing dimension.} After checking the input
+columns, if any tape accepts, one of the equations set aside computes the acceptance bit
+exactly on every tape, by taking its two sides modulo two.
+The same equation works for all tapes. Which equation does
+so can be unknown.}
+
+\sub{From evaluation to a deterministic witness}
+Let $n$ be the number of input bits and $N$ the number of
+columns. For each gate that increases the recorded rank, take
+the plane spanned by its two parent columns modulo constants.
+Suppose one subspace of dimension $k$ meets every such plane
+nontrivially. On yes instances suppose the fraction of rejected
+tapes is at most $2^{-d}$.
+
+\begin{itemize}
+\item For $d\ge4$, a fixed list of
+$O(n^2\,4^{\max(0,k-d)})$ tapes hits every yes instance
+under these bounds. It needs only an upper bound on the
+excess $k-d$. The subspace and even the particular replay
+order proving the bound can be hidden.
+\item With no density assumption, a given replay can be solved
+exactly in $3^k$ times a polynomial in the table size. This
+includes finding the subspace.
+\end{itemize}
+
+\sub{How close is this to the unrestricted problem?}
+With $d=N^\alpha$ the first algorithm is polynomial through
+$k\le d+O(\log N)$. Pages 7--9 construct yes instances in this
+range with genuine reconstruction by triples. For any fixed
+rational $\alpha<\beta<1$, allowing $k\le N^\beta$ already
+recovers the general problem by padding. The interval between
+these bounds is open.
+
+\lead{Scope} In the \href{\ora\#page=7}{oracle example} every
+triple was uniform. Here triples determine all the gates.
+Nothing here separates or equates ordinary $\mathsf P$ and
+$\mathsf{RP}$.
+
+\topic{A single equation that works on every tape}
+\noindent In the \href{\rec\#page=2}{table problem} let $S$ be
+the nonempty recorded table and $X=\cl_3(S)$ all rows whose
+projections on at most three columns occur in $S$. Every input
+$x\in\cube$ extends to a unique row $h(x)\in X$. Each remaining
+bit is computed from at most two earlier bits. Scanning $S$ for
+such rules recovers a replay. Every installed rule holds on $X$
+by triple consistency and a promised order guarantees progress.
+
+Write $V(Y)=\spn_{\bin}\{(1,y):y\in Y\}$. The terminal parity
+$p$ vanishes on $S$. Either $V(S)=V(X)$ or the dimension grows
+by one and some row accepts. In the latter case the kernel of
+$p$ inside $V(X)$ is exactly $V(S)$. In both cases every
+affine relation on $S$, evaluated on real runs, is identically
+zero or identically the function $p(h(x))$.
+
+\sub{Replacing dependent columns}
+Process inputs first and then follow the replay. If an affine
+relation on $S$ already constrains the inputs, violate it by
+solving one linear equation. This supplies an acceptance.
+In fact the violated input equation itself equals the acceptance
+bit as a function, by the kernel argument. In the rest of the
+construction assume there is no such relation. Begin with the constant one and all inputs as
+independent columns.
+
+Maintain a second computation $\widetilde h$. At column $i$
+with gate $G_i$, retain the gate if its column increases rank
+on $S$. Call it a pivot. Otherwise express it on $S$ as an
+affine combination $L_i$ of earlier columns. Use $L_i$ in the
+second computation and save the discrepancy
+\[
+ e_i(x)=G_i(\widetilde h_{<i}(x))+L_i(\widetilde h_{<i}(x)).
+\]
+For brevity a gate selects its own parents from the prefix.
+
+\begin{lemma}
+A tape accepts exactly when some $e_i$ is one. On a yes
+instance one fixed $e_i$ is the acceptance bit on the entire cube.
+\end{lemma}
+\begin{proof}
+Every real rejection obeys all substitutions, so both computations
+agree there. If all checks pass then the second computation
+is the real one. It satisfies all affine relations of $S$ by
+elimination and in particular has terminal parity zero.
+
+On actual runs take the earliest substituted column for which
+$h_i+L_i(h_{<i})$ is not identically zero. One must exist on
+a yes instance by the preceding argument. All earlier substitutions
+are correct on every input, so $e_i$ equals this relation on
+actual runs. The kernel argument identifies it with $p$.
+\end{proof}
+
+\sub{An example with four products}
+On twelve input bits let $u_i=a_i b_i$ and $w_i=u_i+c_i$
+for $1\le i\le4$. Read the parity of the $w_i$. Record every
+failure. Conditioning on failure preserves the law of any
+three columns, since at least one $c_i$ is entirely unobserved
+both directly and through $w_i$. In the order of the four
+products, the last is replaced by
+\[
+           \widetilde u_4=u_1+u_2+u_3+c_1+c_2+c_3+c_4 .
+\]
+Testing $a_4b_4+\widetilde u_4$ gives the readout everywhere.
+This small example illustrates the identity at density one half.
+
+\topic{When a few parities make the replay affine}
+\noindent Work in the space of recorded columns modulo constants.
+A pivot gate with parents $a,b$ is nonlinear. The two parent
+columns are independent modulo constants, since otherwise
+every function of them would be affine on the table. In fact
+all four patterns occur, as any assignment on at most three
+corners of a binary square extends to an affine function.
+
+For each pivot take the plane $P_i=\spn\{[a],[b]\}$ in this
+space. Let $U$ be any $k$-dimensional subspace meeting every
+$P_i$ nontrivially. A direction in the intersection is a
+parent or the sum of the parents. There are exactly three
+possibilities to try for each uncovered plane.
+
+\begin{proposition}
+The input space admits a partition into affine spaces of
+codimension at most $k$ on each of which every column of
+$\widetilde h$ is affine. Every $e_i$ there has degree at most two.
+\end{proposition}
+\begin{proof}
+Each recorded direction defines a function modulo constants
+in the second computation. Indeed all affine relations on $S$
+hold identically there. On a current input space, process gates
+until a pivot has two affinely independent nonconstant parents.
+Before then every column is affine, since a binary function
+on a point or an affine line is affine.
+
+Choose a nonzero direction in $U\cap P_i$. Its function is
+nonconstant affine on this space. Split the space by its two
+values. In either half the parent pair now lies on a line,
+making the pivot affine. Continue separately in each half.
+Previously chosen directions are constant on the current space.
+The new one is therefore independent of them, so at most $k$
+splits occur on any path. Substitution into each saved equation
+gives the degree bound.
+\end{proof}
+
+\sub{An exact algorithm}
+Given $U$, visit at most $2^k$ leaves. In affine coordinates
+on each leaf evaluate the checks at zero, at the unit vectors
+and at their pairwise sums. These determine every quadratic
+by binary differences. A nonzero value supplies a genuine
+acceptance by page 2. Exhaustion certifies there is none.
+
+To find $U$, start at zero. Pick any plane disjoint from the
+current space except at zero and branch on adjoining each of
+its three nonzero vectors. Each branch adds a dimension. Any
+feasible extension contains at least one of the vectors.
+Trying depth limits up to the optimum costs $O(3^k)$
+nodes, each using polynomial time.
+
+\topic{A fixed list without finding the subspace}
+\noindent Suppose on yes instances that the set $R$ of failed
+tapes has density at most $2^{-d}$, with $d\ge4$. For now
+assume the input columns are affinely independent on $S$.
+
+\begin{theorem}
+If some replay has a subspace as on page 3 of dimension
+$k\le d+s$ for $s\ge0$, every list of bias at most
+$2^{-s-4}$ contains an accepting tape on a yes instance.
+\end{theorem}
+\begin{proof}
+Use the partition for that replay. By the fixed equation
+on page 2, the rejection indicator on each leaf is a single
+binary polynomial of degree at most two. If nonzero it is one
+on at least a quarter of that leaf. Indeed a monomial of highest
+degree survives every fixing of the other variables.
+
+Take the leaves meeting $R$. They are disjoint, have density
+at least $2^{-k}$ each, and their total density is at most
+$4\cdot2^{-d}$. Their number is therefore at most $4\cdot2^s$.
+In particular, when $R$ is nonempty we need $k\ge d-2$.
+
+For bias $\eta$, the fraction of the list in any affine space
+is at most its density plus $\eta$. Expand its indicator as
+an average of signed characters using a system of independent
+linear equations. Summing over the selected leaves gives
+\[
+       \Pr_{\rm list}[R]\ \le\ 4\cdot2^{-d}+4\cdot2^s\eta
+                      \ \le\ \tfrac12 .
+\]
+This proves the assertion, including repetitions in the list.
+\end{proof}
+
+\sub{What is needed by the algorithm?}
+Bias refers to the maximum absolute mean of a nonconstant
+binary character. The \href{\esc\#page=6}{power construction}
+with bias $2^{-\lceil s\rceil-4}$ gives $O(n^2 4^{\lceil s\rceil})$
+explicit tapes. Use any recovered replay to test them.
+A relation on the inputs alone, if present, puts every failure
+in a proper affine hyperplane. This also guarantees a hit from
+the same list.
+
+The proof works more generally if any partition into affine
+spaces of codimension at most $k$ makes the acceptance bit
+quadratic on each space. The subspace in the recorded table
+is a sufficient way to obtain that partition. Neither a bound
+on the number of gates nor a bound on global degree alone
+is used in the list argument.
+
+\boxnote{\textbf{Where the dimension matters.} A different
+violated equation for each acceptance could give a union of
+many quadratic tests. Their common zero set on a leaf could
+be a single point. One fixed equation gives the quarter bound.}
+
+\topic{How to measure the number of parities}
+\noindent In a fixed replay, after the input check on page 2,
+there are $b=\dim V(S)-1-n$ pivots. Choosing one parent per
+pivot gives $k\le b$. A smaller upper bound can be computed
+by scanning the planes and adding both their generators to
+a running space whenever its intersection with the next plane
+is zero. If $j$ planes were added, their sum is direct. Every
+feasible subspace supplies $j$ independent vectors, one in
+each. Thus the optimum lies between $j$ and $2j$.
+
+\sub{A graph example with an exact answer}
+Let $G$ be a simple graph. Use one raw bit $x_i$ per vertex,
+one product $x_i x_j$ per edge, and distinct constant-zero
+terminal columns. Take a table whose input projection contains
+the weight-two ball and is uniform through order $2t$.
+A polynomial-size choice for fixed $t$ is given on page 6.
+Record every wire on these inputs.
+
+Every set of $t$ wires uses at most $2t$ inputs. The local laws
+match those of the full population. Triples reconstruct all
+products. The constant, input and product columns are independent
+by evaluation on the ball, so the recorded and full augmented
+spans agree. These are valid no instances.
+
+In this presentation the planes are the edge coordinate
+planes in a space with the inputs and products as basis.
+A vertex cover gives a subspace of its size. Conversely, for
+any feasible $U$ choose $\dim U$ coordinates whose projection
+is injective on $U$, using elimination. Every edge plane
+contains a nonzero vector of $U$. At least one of its two
+vertex coordinates must be chosen. Removing product coordinates
+therefore leaves a vertex cover. The minimum $k$ equals
+the vertex cover number.
+
+For a star, the pivot count grows with the number of edges
+and a single direction suffices. For a matching, every edge
+needs a separate direction. These examples also explain
+why the list on page 4 should not require an optimal subspace
+as input. For related rank minimization see [RV].
+
+\sub{A decision rule for the original parameters}
+For $d=N^\alpha$ and a fixed excess allowance $c\log_2 N$,
+round the allowance up and run the list. Report yes exactly
+when a tape accepts. Only yes instances need the extra
+hypothesis. Bounded exceptional values with $d<4$ can be
+handled by exhaustive search for fixed $\alpha>0$.
+
+\topic{Why an exponent increase matters}
+\noindent We use the precise promises of the
+\href{\rec\#page=2}{earlier table theorem}. Fix $t\ge3$ and
+rational $0<\alpha<1$. Uniform rows of $S$ and $X$ agree on
+all sets of at most $t$ columns. The readout is the parity
+of $t+1$ designated columns. The one-dimensional case has
+rejection density at most $2^{-N^\alpha}$.
+
+\begin{proposition}
+For any fixed rational $\alpha<\beta<1$, polynomial-time
+decision even under the additional guarantee that some replay
+uses $k\le N^\beta$ is equivalent to $\prgap$.
+\end{proposition}
+\begin{proof}
+Use the \href{\rec\#page=3}{earlier reduction} on a circuit
+of size $s$ including its inputs, with $\ell$ repetitions.
+It gives $N_0=O_t(s\ell)$ recorded columns and at most
+$3\cdot2^{-\ell}$ rejection density on yes instances.
+Choose $\ell=\lceil s^c\rceil+O(1)$ for an integer
+$c>\alpha/(\beta-\alpha)$. Pad to
+\[
+                        N=\lfloor(\ell/2)^{1/\alpha}\rfloor .
+\]
+Then $N_0\le N^\beta$ for large $s$ and $N^\alpha\le\ell-2$.
+Increase the fixed additive constant for bounded sizes.
+Keep the same gates and add free input columns. The original
+columns alone cover all pivot planes. If an input relation
+is found, no cover is needed and we put $k=0$.
+
+The padding rule below preserves all promises. Thus a solver
+under the additional bound solves the original circuit promise
+and gives $\prgap$ by the earlier reduction. The converse
+follows by applying the unrestricted solver.
+\end{proof}
+
+\sub{Padding without a full cube of new rows}
+For $q$ new inputs and fixed order $a$ choose a binary linear
+space $L$ uniform through order $a$. Choose $q$ vectors
+successively in dimension $j$ with
+$2^j>\sum_{i=0}^{a-1}\binom qi$, taking the least such $j$.
+Avoid sums of at most $a-1$ earlier vectors, including zero.
+The inner products with a common seed give $L$. Take the
+union of distinct cosets meeting a prescribed ball of constant
+radius at least one. It has polynomial size, contains the ball
+and remains uniform through order $a$.
+
+Use $a=t$, radius one, and take the Cartesian product with $S$.
+All mixed local laws factor. The triple closure is $X$ times
+the new cube and both augmented ranks increase by $q$. The
+parity and its density are unchanged.
+
+\topic{Yes instances within logarithmic excess}
+\noindent We construct examples for every fixed $t,\alpha$
+of page 6. The aim is to retain $m$ visible bits controlling
+all but a constant number of directions, with rejection density
+$2^{-m+O_t(\log m)}$. Ordinary multiplication of two masked
+quantities throughout a circuit need not have this property.
+
+\sub{A small set with uniform local laws}
+Let $m$ be a sufficiently large power of two. Use $m$ independent
+public input bits $b$. Over the field of size $m$, evaluate every
+polynomial of degree below $t$ at all $m$ points, applying
+a fixed nonzero binary linear functional to each value. The
+resulting binary linear code $L$ has dimension $q\le t\log_2 m$
+and its uniform law is uniform through order $t$ by interpolation.
+
+Each codeword as a function of its field argument has binary
+degree at most $t-1$ by multilinearity of multiplication.
+Every nonzero codeword therefore has weight at least
+$m/2^{t-1}>6$. Put
+\[
+      C=L+\{e:\wt(e)\le3\},\qquad E=\{e:\wt(e)\le1\}.
+\]
+The translates of $L$ here are disjoint. Both $C$ and its
+complement are uniform through order $t$. Also
+$|C|\le m^t\sum_{j=0}^3\binom mj$. Field and code presentations
+are computable in polynomial time by enumeration and elimination.
+
+\sub{A circuit controlled by individual public bits}
+Compute $D(b)=\ind[b\notin C]$ with $O_t(m\log^4 m)$ gates.
+Each multiplication has one individual public factor $b_i$
+or its complement. All other gates are affine with fan-in at
+most two.
+
+Choose $q$ information coordinates on which $L$ projects
+bijectively. Try every pattern of at most three errors on
+these coordinates. Each guess specifies a candidate codeword
+by affine functions of $b$. Each mismatch bit $z$ is also
+an affine function involving at most $q+1$ public bits.
+Keep four indicators for the number of mismatches so far
+being $0,1,2,3$. Update each by
+$(1+z)u_j+zu_{j-1}$, with $u_{-1}=0$ and initial state
+$(1,0,0,0)$. Implement $zu$ by summing separate products of
+$u$ with individual public bits and a possible copy of $u$.
+No public parity needs to be exposed.
+
+At most one guess passes by distance. XOR the final indicators
+over all guesses and complement. The $O_t(\log^3 m)$ guesses
+each take $O_t(m\log m)$ gates. Products always have a state
+wire as the other factor, using a separate constant wire
+for an initial state.
+
+\topic{Making the recorded span large enough}
+\noindent Compute a guard $a=\ind[b\in E]$ by tracking prefixes
+of weights zero and one, using the recurrence on page 7 with
+$z=b_i$. Record its gates, including the complement of $a$.
+The public bits and guard records on the weight-three ball span
+their augmented values everywhere. Indeed after the first two
+ones both indicators vanish. With their positions fixed the
+remaining public bits vary freely and the record is affine in
+them. The ball contains the zero suffix and all its unit changes.
+The first two positions are only needed on strings of weight
+at least two.
+
+\sub{Independent inputs for the gates of $D$}
+For each gate of the circuit on page 7 introduce an input $v_i$.
+Write its logical computation in topological order as
+\[
+ w_i=G_i(b,y_{<i}),\qquad c_i=av_i,\qquad
+ y_i=w_i+c_i,\qquad o=(1+a)y_{\rm last}.
+\]
+For fixed $y$, each $G_i$ is affine in $b$. For fixed $b$ it
+is affine in $y$. Denote the full logical record by $P(b,v)$.
+When $b\in E$ the output is zero and $v$ can prescribe any $y$.
+Otherwise $o=D(b)$. Thus the failures are exactly $b\in C$.
+
+\begin{lemma}
+For all $b,v$, the augmented logical record with $o$ set to zero
+lies in the span of failed records.
+\end{lemma}
+\begin{proof}
+Form a formal row $Q(b,y)$ keeping the actual public and guard
+columns, setting $w=G(b,y)$, $v=c=y+w$ and $o=0$.
+This is a real failed record for $b\in E$. For fixed $y$, the
+difference $Q(b,y)+Q(b,0)$ is affine in $b$ because the guard
+columns cancel. Since $E$ affinely spans the cube, the difference
+lies in the span of failed records for all $b$. Its leading
+coordinate is zero.
+
+Let $y^*(b)$ be the uncorrected computation of $D$. Then
+$Q(b,y^*(b))$ equals $P(b,0)$ with $o$ erased. In particular
+it is a failure for $b\in C$. By the difference argument
+$Q(b,0)$ is in the recorded span there. The dependence of
+$Q(b,0)$ on $b$ outside the public and guard columns is affine.
+The weight-three ball lies in $C$, so the guard observation
+above gives $Q(b,0)$ for all $b$ and then $Q(b,y^*(b))$.
+
+For $b\notin E$, changing $v$ affects only its own inputs.
+These directions occur by varying $v$ at any $b\in C\setminus E$.
+For $b\in E$ the original record already fails.
+\end{proof}
+
+\topic{Revealing the controls and hiding the states}
+\noindent Leave $b$ and its individual complements public.
+Use the \href{\rec\#page=5}{share construction} for all other
+logical bits, including the guard and $v$. Each is the XOR of
+$t+1$ shares. Use unary gates for repeated arguments. Split a product of two hidden bits into all
+products of their shares. For a public factor use just its
+products with each share of the other factor. Split XORs
+into single terms. For each term use $t$ fresh mask bits and
+the term plus their sum. Add these rows columnwise to obtain
+the new shares. All elementary operations have fan-in at most
+two and are recorded. Input shares are independent free bits.
+
+\sub{Exact frequencies}
+For fixed $b,v$ and uniform masks, any $t$ observed columns
+have a law depending on at most $t$ public bits and independent
+of $v$. To see this, use the
+\href{\rec\#page=6}{marked rows argument}. A probe in a term
+or its masking row can request one share of each hidden parent
+and at most one public bit. A probe of a column sum requests
+that column. Each hidden wire has at most $t$ requested shares.
+Generate marked rows from their terms and sample just the
+requested columns in every other row, which are uniform on
+any proper subset. This also covers direct public probes.
+No gate multiplies two public bits.
+
+For each $b\in C$ take $v$ of weight at most one. For each
+pair take the same polynomial list of masks, uniform on all
+sets of the constant size needed by $t$ probes and including
+the weight-two ball, using page 6. With logical values fixed,
+a wire depends only on masks of its own gate and its immediate
+parents, since the first $t$ outgoing shares use only fresh
+masks. The resulting distinct rows are all failures. The
+local laws agree with the population, even separately on
+each parity class, by the laws of $C$ and its complement.
+
+\sub{Span and cost}
+At fixed $b$ and masks the recorded row is affine in $v$,
+since the only hidden products have one logical parent fixed
+by $b$. At fixed logical values it is quadratic in the masks.
+The weight-one and weight-two balls thus span all failures by
+binary differences. At fixed masks the row
+is affine in the logical record, replacing the product of two
+logical parents by its recorded gate value. For a public
+factor the same substitution works. The logical output occurs
+only in the last-share product of the final gate and ensuing
+sums, with fixed coefficients. The lemma on page 8 therefore
+leaves just one possible extra direction, detected by terminal
+parity as in the \href{\rec\#page=7}{earlier argument}.
+
+All elementary products have a parent among public bits or
+shares of $a,1+a$. Hence $k\le m+2(t+1)$. Put
+$d_m=m-\lceil\log_2|C|\rceil$ and pad as on page 6 to
+$N=\lfloor d_m^{1/\alpha}\rfloor$, larger than the original
+$O_t(m\log^4m)$ size for large $m$. Now $N^\alpha\le d_m$,
+$k\le N^\alpha+O_t(\log N)$ and triples reconstruct every gate.
+
+\topic{Checks and scope}
+\sub{What can be tested on a small cube?}
+\noindent Run \texttt{python3 check\_replay.py} and compare with
+\texttt{replay-results.txt}. The script uses integer bit masks
+for columns, tapes and parity coefficients. It recovers binary
+gates from the table, performs the substitutions and searches
+for a subspace meeting the parent planes. The exact algorithm
+returns a tape only after replaying it.
+
+\begin{itemize}
+\item On small instances, compare the discarded equations with
+all actual acceptance bits. Check the first nonzero discrepancy
+on the entire cube and the affine leaves by direct enumeration.
+\item Compare the subspace search with minimum vertex covers
+on all graphs on four labeled vertices.
+\item Check the logical guard by evaluating all direct control
+settings in a small example. Test the code and the independent
+error guesses separately at a size where different radius-three
+balls are disjoint.
+\end{itemize}
+
+The finite tests address parts of the construction. In particular
+the polynomial-size masked table on page 9 is a proof construction.
+The tests do not enumerate that entire table at the asymptotic
+parameters.
+
+\sub{Where the gap remains}
+The table determines gate rules and a list of possible equations.
+One equation suffices globally. The proof of the short list uses
+a further restriction on the geometry of the pivot parents.
+The reduction on page 6 shows why allowing any larger fixed
+exponent would solve general promise derandomization.
+
+\sub{Sources}
+\begin{itemize}\bibformat
+\item Kernel R, \href{\rec}{What a table of failed runs can tell us},
+pages 2--8, for the promise, guarded computations, sharing,
+and reconstruction. The changes on pages 7--9 here make selected
+controls visible. See also \href{\ora}{Rank, stored prefixes
+and oracle separation}, pages 6--7.
+\item Kernel R, \href{\esc}{Escaping the span of failed runs},
+pages 3, 6 and 9--10, for the span of the failures, the explicit
+list and an earlier algorithm based on new input forms.
+\item {}[RV] S. M. Meesum, F. Panolan, S. Saurabh and M. Zehavi,
+\href{https://doi.org/10.1137/17M1154370}{Rank Vertex Cover as
+a Natural Problem for Algebraic Compression}, for related
+background. The plane argument on page 5 is direct.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

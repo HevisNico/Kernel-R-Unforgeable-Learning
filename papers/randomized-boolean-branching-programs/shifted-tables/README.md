@@ -154,6 +154,17 @@ At each length a test either accepts no tapes or accepts exactly half. Suppose t
 
 The separation concerns this oracle model. It gives no separation of ordinary $\mathsf P$ and $\mathsf{RP}$.
 
+## The first failed equation in a replay
+
+[Research note, 10 pages](replay.pdf) · [LaTeX source](replay.tex) · [Algorithms and checks](check_replay.py)
+
+In the explicit table problem, use the triples to recover a gate order. After checking the input columns, replace each gate whose column depends affinely on earlier columns of the failed table by that affine expression. Retain the original gate equations for comparison.
+
+- [Page 2](replay.pdf#page=2) shows why the one-dimensional gap matters. On a yes instance, **one fixed discarded equation** gives the acceptance bit on every tape by comparing its two sides in the modified computation.
+- [Pages 3–5](replay.pdf#page=3) associate a plane to each gate that increases rank, using the two parent columns modulo constants. If a subspace of dimension $k$ meets every plane nontrivially, exact search costs $3^k$ times a polynomial. With rejection density at most $2^{-d}$ on yes instances and $d\ge4$, a fixed list of $O(n^2 4^{\max(0,k-d)})$ tapes suffices. The list needs only a bound on the excess, even when the subspace and the favorable order are unknown.
+- [Page 6](replay.pdf#page=6) shows that for $d=N^\alpha$ and any fixed rational $\alpha<\beta<1$, allowing $k\le N^\beta$ already recovers general promise derandomization by padding. This is a reduction. The range between this bound and $N^\alpha+O(\log N)$ remains open.
+- [Pages 7–9](replay.pdf#page=7) construct yes instances with $k\le N^\alpha+O_t(\log N)$. Their triples reconstruct all gates and their local laws match separately on both parity classes.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -210,6 +221,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [replay note](replay.pdf#page=2), check why one equation works globally, why the parent directions stay independent along a branch and why the guard on page 8 spans all rows after erasing the output.
 - In the [oracle note](oracle.pdf#page=3), check the exponent in the list bound, the frozen lengths on page 4 and why triple closure fails to determine the last column on page 7.
 - In the [coordinate note](coordinates.pdf#page=4), check the restart count, the triangular interpolation on page 12 and the odd determinant on page 13.
 - In the [escape note](escape.pdf#page=2), check the triangular minor in (2), the quotient on page 3 and the use of pair sums in the exceptional cosets on page 5.
@@ -271,6 +283,9 @@ python3 check_coordinates.py | diff -u coordinate-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode oracle.tex
 pdflatex -halt-on-error -interaction=nonstopmode oracle.tex
 python3 check_oracle.py | diff -u oracle-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode replay.tex
+pdflatex -halt-on-error -interaction=nonstopmode replay.tex
+python3 check_replay.py | diff -u replay-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -302,6 +317,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
 | [Oracle separation](check_oracle.py) | Prefix costs, Fourier norms, optimal small lists, avoidance, conditional frequencies and augmented rank | [oracle-results.txt](oracle-results.txt) |
+| [Replay equations](check_replay.py) | Triple recovery, fixed discrepancies, subspace search, affine restrictions, the guard and the code | [replay-results.txt](replay-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
