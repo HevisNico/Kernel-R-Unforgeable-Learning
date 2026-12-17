@@ -496,7 +496,8 @@ theorem errs_le (hH : HoeffdingWt) (W : Submodule (ZMod 2) (Word ι)) {δ p σ :
             Fintype.card ι * bconv q (β k)| ≤ δ * Fintype.card ι / 2 := by
           rw [mean_bconv_sub', hs]; exact abs_mul_le_of_le hq.1 hq.2 hmean
         refine le_trans (sum_le_sum fun c _ => mul_le_mul_of_nonneg_left
-          (sum_le_sum fun n _ => mul_le_mul_of_nonneg_left (ind_map_getD_le (fun b : Msg (x :: L) => b.1) _ _ a)
+          (sum_le_sum fun n _ => mul_le_mul_of_nonneg_left
+            (ind_map_getD_le (fun b : Msg (x :: L) => b.1) _ _ a)
             (bern_nonneg hr.1 hr.2 n)) (hlaw.1 c)) ?_
         have e : ∀ (c : Code ι (x :: L)) (n : Word ι), center (x :: L) c a + (w₀ + s + w) + n =
             center (x :: L) c a + ((w₀ + w) + s) + n := fun _ _ => by abel
