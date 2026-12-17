@@ -440,11 +440,15 @@ def MaxDegreeLE (D : ℕ) : Prop := ∀ v, G.degree v ≤ D
 
 /-- The edges of `G` whose endpoints get different labels under `c`, i.e. the edges crossing
 the partition of `V` into the fibres of `c`. -/
-def cutEdges (c : V → V) : Finset (Sym2 V) := G.edgeFinset.filter fun e => ¬ (e.map c).IsDiag
+def cutEdges {ι : Type*} [DecidableEq ι] (c : V → ι) : Finset (Sym2 V) :=
+  G.edgeFinset.filter fun e => ¬ (e.map c).IsDiag
 
+omit [DecidableRel G.Adj] in
 /-- The labelling `c` partitions `V` into blocks (its fibres) of at most `k` sites. -/
-def IsBlockLabeling (c : V → V) (k : ℕ) : Prop := ∀ i, (univ.filter fun v => c v = i).card ≤ k
+def IsBlockLabeling {ι : Type*} [DecidableEq ι] (c : V → ι) (k : ℕ) : Prop :=
+  ∀ i, (univ.filter fun v => c v = i).card ≤ k
 
+omit [DecidableRel G.Adj] in
 theorem isBlockLabeling_id (k : ℕ) (hk : 1 ≤ k) : IsBlockLabeling (id : V → V) k := fun i => by
   refine le_trans (card_le_one.2 fun a ha b hb => ?_) hk
   simp only [mem_filter, mem_univ, true_and, id] at ha hb
@@ -476,6 +480,53 @@ theorem minCrossing_le {k : ℕ} {c : V → V} (hc : IsBlockLabeling c (max k 1)
   classical
   unfold minCrossing
   exact Nat.find_min' (exists_blockLabeling_cut G k) ⟨c, hc, le_rfl⟩
+
+/-- The minimum is also below the cut of any partition, whatever the type of its labels. -/
+theorem minCrossing_le_of_labeling {ι : Type*} [DecidableEq ι] {k : ℕ} {c : V → ι}
+    (hc : IsBlockLabeling c (max k 1)) : minCrossing G k ≤ (cutEdges G c).card := by
+  classical
+  -- relabel by a chosen representative of each block
+  let c' : V → V := fun v => Classical.choose (⟨v, rfl⟩ : ∃ w, c w = c v)
+  have hspec : ∀ v, c (c' v) = c v := fun v => Classical.choose_spec (⟨v, rfl⟩ : ∃ w, c w = c v)
+  have hiff : ∀ v w, c' v = c' w ↔ c v = c w := by
+    intro v w
+    constructor
+    · intro h; rw [← hspec v, ← hspec w, h]
+    · intro h
+      change Classical.choose (⟨v, rfl⟩ : ∃ u, c u = c v) =
+        Classical.choose (⟨w, rfl⟩ : ∃ u, c u = c w)
+      congr 1
+      funext u; rw [h]
+  have hc' : IsBlockLabeling c' (max k 1) := by
+    intro j
+    by_cases hj : ∃ v₀, c' v₀ = j
+    · obtain ⟨v₀, rfl⟩ := hj
+      have : (univ.filter fun v => c' v = c' v₀) = univ.filter fun v => c v = c v₀ := by
+        ext v; simp [hiff]
+      rw [this]; exact hc _
+    · push Not at hj
+      have : (univ.filter fun v => c' v = j) = ∅ := by
+        ext v; simp [hj v]
+      rw [this]; exact Nat.zero_le _
+  have hcut : cutEdges G c' = cutEdges G c := by
+    ext e
+    induction e using Sym2.ind with
+    | _ a b => simp [cutEdges, Sym2.map_mk, Sym2.mk_isDiag_iff, hiff]
+  rw [← hcut]
+  exact minCrossing_le G hc'
+
+/-- If `a_k(G) ≥ a`, every partition into sets of at most `max k 1` sites has at least `a n`
+crossing edges. -/
+theorem mul_card_le_cutEdges {ι : Type*} [DecidableEq ι] {k : ℕ} {a : ℝ} (ha : a ≤ aK G k)
+    {c : V → ι} (hc : IsBlockLabeling c (max k 1)) :
+    a * Fintype.card V ≤ (cutEdges G c).card := by
+  have h := minCrossing_le_of_labeling G hc
+  rcases Nat.eq_zero_or_pos (Fintype.card V) with hn | hn
+  · rw [hn, Nat.cast_zero, mul_zero]; exact Nat.cast_nonneg _
+  · have hn' : (0 : ℝ) < Fintype.card V := Nat.cast_pos.2 hn
+    unfold aK at ha
+    rw [le_div_iff₀ hn'] at ha
+    exact ha.trans (by exact_mod_cast h)
 
 end Graph
 
