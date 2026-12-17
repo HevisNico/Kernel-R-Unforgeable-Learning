@@ -23,6 +23,24 @@ The [finite estimate on page 8](capacity.pdf#page=8) tolerates imperfect local s
 
 The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. The proofs await independent review.
 
+## [What does a reliable memory require?](records.pdf)
+
+**[Companion paper, 25 pages](records.pdf)** · [Model-free result](records.pdf#page=2) · [Storage theorem](records.pdf#page=5) · [LaTeX](records.tex) · [Literature and priority check](records-literature.md) · [Checks](check_records.py) · [Output](records.txt)
+
+A fair toss can be remembered. What does its reliable recall establish about the joint randomness of two times? [Pages 2–3](records.pdf#page=2) give a sharp conditional Fano bound and an equality example at every lag. For instance, any 100 consecutive signs can be independent fair coins even though the next one predicts the first with 90% accuracy.
+
+The rest of the paper asks a more constrained question. A uniform-preserving update ends with independent flips of rate $0<p<1/2$. For **every input**, any $k$ new sites are independent fair bits. Put $q=(1-2p)^2$. What resources let a prepared $m$-bit word survive for $T$ steps at fixed error in $(0,1/2)$?
+
+| Resource or test | Unrestricted interactions | Fixed-radius path |
+| --- | --- | --- |
+| [Best success for a balanced stationary past bit](records.pdf#page=6) | $(1+(1-2p)^{(k+1)T})/2$ | Same |
+| [Minimum initial relative entropy or number of sites](records.pdf#page=5) | $\Theta((m+k)q^{-T})$ | $m\exp(\Theta(kT))$ |
+| [Worst-case mixing time at fixed tolerance](records.pdf#page=19) | $\ln(1+n/k)/\ln(1/q)+O(1)$ | $\Theta(1+(\ln n)/k)$ |
+
+[Page 8](records.pdf#page=8) converts the preparation cost to a bound on the frequency of eligible starting events. Eligibility must be decided before the delay. [Pages 14–17](records.pdf#page=14) prove the path contraction for arbitrary input laws. [Page 18](records.pdf#page=18) gives an exactly reversible construction. [Page 21](records.pdf#page=21) treats a single question chosen after storage.
+
+The conditional observation hypothesis is stronger than local time symmetry. Uniform invariance is an additional assumption. The preparation cost is in bits. Its physical interpretation and the limits of any inference about observers are discussed on [pp. 23–24](records.pdf#page=23). These proofs await independent review.
+
 ## Earlier papers and extensions
 
 [Original paper, 28 pages](arrow.pdf) · [LaTeX](arrow.tex) · [Related work and repository sources](related.md) · [Main checks](check.py) · [Observation protocols](check_panels.py)
@@ -93,11 +111,13 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-for paper in capacity arrow inference channels; do
+for paper in records capacity arrow inference channels; do
   for pass in 1 2; do
     pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
   done
 done
+python3 check_records.py > actual-records.txt
+diff -u records.txt actual-records.txt
 python3 check_capacity.py > actual-capacity.txt
 diff -u capacity.txt actual-capacity.txt
 python3 check.py > actual.txt
@@ -109,6 +129,8 @@ diff -u inference.txt actual-inference.txt
 python3 check_channels.py > actual-channels.txt
 diff -u channels.txt actual-channels.txt
 ```
+
+[Memory checks](check_records.py) · [Output](records.txt). The standard-library script checks 27 stationary eligibility examples, optimizes over 38,838 balanced targets and horizons on small parity blocks, constructs two masked stages at two noise rates, tests 1,280 posteriors of a nonlinear six-site path, checks the parameter inequalities for 2,368 stages and recomputes the numerical example. The tiny masked stages test the uniform completion. They can have substantial decoding errors at these lengths.
 
 [Common limit checks](check_capacity.py) · [Output](capacity.txt). Standard-library enumeration checks removal, optimal cut costs and triple packing on all 1,099 labeled simple graphs through five vertices. It tests subspace projection and entropy formulas, 24,480 translated Rényi comparisons, 262,144 nine-site pairs, a correlated but locally time-symmetric extension, and the independent-copy step in (10). The tests use exact counts and floating point for information quantities.
 
