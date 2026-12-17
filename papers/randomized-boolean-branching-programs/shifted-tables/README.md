@@ -165,6 +165,20 @@ In the explicit table problem, use the triples to recover a gate order. After ch
 - [Page 6](replay.pdf#page=6) shows that for $d=N^\alpha$ and any fixed rational $\alpha<\beta<1$, allowing $k\le N^\beta$ already recovers general promise derandomization by padding. This is a reduction. The range between this bound and $N^\alpha+O(\log N)$ remains open.
 - [Pages 7–9](replay.pdf#page=7) construct yes instances with $k\le N^\alpha+O_t(\log N)$. Their triples reconstruct all gates and their local laws match separately on both parity classes.
 
+## A degree hierarchy for replaying failures
+
+[Research note, 15 pages](hierarchy.pdf) · [LaTeX source](hierarchy.tex) · [Algorithms and checks](check_hierarchy.py)
+
+Which restrictions come from the input bits, and which depend on having recorded the internal wires? Here $N$ counts columns. The examples retain unique reconstruction from triples, the exact local laws and the one-dimensional gap.
+
+- [Pages 2–3](hierarchy.pdf#page=2) eliminate gates backwards from one discrepancy. A polynomial list also suffices if some fixed-degree permutation of the inputs gives a partition into affine spaces of codimension at most $d+O(\log N)$ on which the answer is quadratic. The permutation and partition can both be unknown.
+- [Pages 4–9](hierarchy.pdf#page=4) construct tables for each fixed $h\ge1$ with $d=N^\alpha$. Degree $h+1$ suffices for that partition. After any degree at most $h$ permutation, each quadratic cell meeting the failures needs codimension $\Omega(N)$.
+- [Page 10](hierarchy.pdf#page=10) gives an exponential separation for an ordinary majority of polynomial signs recognizing rejection on the same inputs. With arbitrary real weights the lower bound is on total absolute weight at unit margin.
+- [Pages 11–13](hierarchy.pdf#page=11) retain equivalence to $\mathsf{prP}=\mathsf{prBPP}$ even when the uniform law on all rejected inputs fools polynomial signs of degree $\lfloor N^\gamma\rfloor$ to error $2^{-\Omega(N^{1-2\gamma})}$ for $0<\gamma<(1-\alpha)/2$. For any fixed degree and inverse polynomial accuracy, the stored input rows can simultaneously fool those fixed-degree tests.
+- [Page 14](hierarchy.pdf#page=14) constructs a polynomial from the table at any growing degree within that range. It vanishes on every stored row and equals one on almost every rejected input. When $\gamma<1/3$, every nonzero polynomial of degree at most $\lfloor N^\gamma\rfloor$ on the raw inputs fires on some rejected tape, even though a parity on the full record recognizes acceptance exactly.
+
+The lower bounds concern tests on raw inputs. An algorithm can still use the recovered gates. The results leave $\mathsf P$ versus $\mathsf{RP}$ open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -221,6 +235,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [hierarchy note](hierarchy.pdf#page=4), check the input decoder, the product of spans on page 5, the normalization on page 8 and the order of the replacements on page 13.
 - In the [replay note](replay.pdf#page=2), check why one equation works globally, why the parent directions stay independent along a branch and why the guard on page 8 spans all rows after erasing the output.
 - In the [oracle note](oracle.pdf#page=3), check the exponent in the list bound, the frozen lengths on page 4 and why triple closure fails to determine the last column on page 7.
 - In the [coordinate note](coordinates.pdf#page=4), check the restart count, the triangular interpolation on page 12 and the odd determinant on page 13.
@@ -286,6 +301,9 @@ python3 check_oracle.py | diff -u oracle-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode replay.tex
 pdflatex -halt-on-error -interaction=nonstopmode replay.tex
 python3 check_replay.py | diff -u replay-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode hierarchy.tex
+pdflatex -halt-on-error -interaction=nonstopmode hierarchy.tex
+python3 check_hierarchy.py | diff -u hierarchy-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -318,6 +336,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
 | [Oracle separation](check_oracle.py) | Prefix costs, Fourier norms, optimal small lists, avoidance, conditional frequencies and augmented rank | [oracle-results.txt](oracle-results.txt) |
 | [Replay equations](check_replay.py) | Triple recovery, fixed discrepancies, subspace search, affine restrictions, the guard and the code | [replay-results.txt](replay-results.txt) |
+| [Degree hierarchy](check_hierarchy.py) | Backward elimination, masked inputs, code distance, transposition, count trees, votes, distinct sets and a test learned from stored rows | [hierarchy-results.txt](hierarchy-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
