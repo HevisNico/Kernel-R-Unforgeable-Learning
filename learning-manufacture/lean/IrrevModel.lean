@@ -40,6 +40,13 @@ Every other part of the formalization uses these definitions.
   Theorem 1. Since an estimator is a function of `localData`, two systems with equal local data
   receive equal outputs (`EstimableWithin.abs_sub_le_of_localData_eq`,
   `not_estimableWithin_of_localData_eq`, `KernelPredictable.abs_logb_le_of_localData_eq`).
+  `LocallyInferable C k ε` bundles items 2–4 of Theorem 1.
+
+## Path laws and the hierarchy (7) (Theorem 3)
+* `pathLaw P π T` is the stationary law `M` of `X_0, …, X_T`, `pathLawRev` its reversal,
+  `klDiv` the relative entropy in bits.
+* `PatternFeasible k T M N`: `N` is a path law matching under `M` every pattern indicator on at
+  most `k` sites per frame; `maxEntBound k T P π = S_{k,T}`, eq. (7), as an infimum.
 
 ## The geometric criterion
 * `cutEdges G c` are the edges crossing the partition into fibres of a labelling `c : V → V`;
@@ -384,6 +391,41 @@ theorem KernelPredictable.abs_logb_le_of_localData_eq {C : SystemClass V} {k : �
     _ = |Real.logb 2 (P₁ x y / Q)| / Fintype.card V +
           |Real.logb 2 (P₂ x y / Q)| / Fintype.card V := add_div _ _ _
     _ ≤ 2 * ε := by linarith
+
+/-! ## Path laws and the maximum-entropy hierarchy (7) -/
+
+/-- Paths `X_0, …, X_T` of configurations. -/
+abbrev Path (V : Type*) (T : ℕ) := Fin (T + 1) → Config V
+
+/-- The stationary path law `M(x_0, …, x_T) = π(x_0) ∏_{t<T} P(x_{t+1} | x_t)`. -/
+def pathLaw (P : Config V → Config V → ℝ) (π : Config V → ℝ) (T : ℕ) (ω : Path V T) : ℝ :=
+  π (ω 0) * ∏ t : Fin T, P (ω t.castSucc) (ω t.succ)
+
+/-- The reversed path law `M^rev(x_0, …, x_T) = M(x_T, …, x_0)` (sites fixed, all variables
+even). -/
+def pathLawRev (P : Config V → Config V → ℝ) (π : Config V → ℝ) (T : ℕ) (ω : Path V T) : ℝ :=
+  pathLaw P π T fun t => ω (Fin.rev t)
+
+/-- Relative entropy `D(p ‖ q) = ∑ p log₂ (p / q)` in bits (with `0 log 0 = 0`). -/
+def klDiv {α : Type*} [Fintype α] (p q : α → ℝ) : ℝ := ∑ a, p a * Real.logb 2 (p a / q a)
+
+/-- The probability under `N` of the pattern `z_t` on the sites `S_t` in every frame `t`. -/
+def patternProb {T : ℕ} (N : Path V T → ℝ) (S : Fin (T + 1) → Finset V) (z : Path V T) : ℝ :=
+  ∑ ω, if ∀ t, Agree (S t) (ω t) (z t) then N ω else 0
+
+/-- The constraint set of (7): path laws `N` matching, for every choice of at most `k` sites per
+frame (the sites may differ across frames), the expectation under `M` of every pattern
+indicator on these sites. -/
+def PatternFeasible (k T : ℕ) (M N : Path V T → ℝ) : Prop :=
+  IsLaw N ∧ ∀ S : Fin (T + 1) → Finset V, (∀ t, (S t).card ≤ k) →
+    ∀ z, patternProb N S z = patternProb M S z
+
+/-- The normalized nonequilibrium maximum-entropy bound (7),
+`S_{k,T} = (nT)⁻¹ inf_N D(N ‖ M^rev)` over the pattern-feasible path laws `N` (the infimum is
+over a nonempty set, `M` itself being feasible). -/
+def maxEntBound (k T : ℕ) (P : Config V → Config V → ℝ) (π : Config V → ℝ) : ℝ :=
+  (⨅ N : {N : Path V T → ℝ // PatternFeasible k T (pathLaw P π T) N},
+      klDiv N.1 (pathLawRev P π T)) / (Fintype.card V * T)
 
 end Dynamics
 
