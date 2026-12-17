@@ -16,13 +16,15 @@ which are reset to fair bits: `Y = σ X + Z` with `σ` a permutation of the site
 * `ruleKernel_apply`: every output law of the rule is a translate of `tripleLaw Rst q`.
 * `kWiseFresh_ruleKernel_noise`: with `k`-wise independent rows of `A`, the rule is `k`-wise
   fresh ("Every projection onto at most `k` coordinates is uniform by row independence").
-* `sensorRisk_ge_eq16_rule`: (16) for the rule, the learner receiving all movable-sensor laws.
+* `sensorRisk_ge_eq16_rule`, `sensorRiskAt_ge_eq16_rule`: (16) for the rule, the learner
+  receiving all movable-sensor laws.
 * `predRisk_ge_eq16_rule`: (16) for the rule written on `Bool` configurations, the learner
   receiving the panel data `J_k`.
 * Non-vacuity: the masks of the rule are uniformly stationary Markov kernels
   (`isUnifMarkov_maskCfg_ruleKernel`, `isUnifStationary_maskKernel_rule`), and with the all-ones
-  column the bound is positive for every order (`sensorRisk_pos`, `predRisk_pos`), and at order
-  `∞` with flips of rate `1/4` (`sensorRisk_top_pos`, `predRisk_top_pos`).
+  column the bound is positive for every order (`sensorRisk_pos`, `sensorRiskAt_pos`,
+  `predRisk_pos`), and at order `∞` with flips of rate `1/4` (`sensorRisk_top_pos`,
+  `sensorRiskAt_top_pos`, `predRisk_top_pos`).
 -/
 
 noncomputable section
@@ -144,6 +146,10 @@ theorem maskCfg_addKernel (z : Cfg V) (σ : Cfg V → Cfg V) (q : Cfg V → ℝ)
 def IsUnifMarkov (P : Cfg V → Cfg V → ℝ) : Prop :=
   IsMarkovKernel P ∧ UniformStationary P
 
+/-- Uniformly stationary Markov kernels with their uniform stationary law. -/
+def IsUnifMarkovSys (P : Cfg V → Cfg V → ℝ) (π : Cfg V → ℝ) : Prop :=
+  IsUnifMarkov P ∧ π = Observer.uniformLaw V
+
 /-- The masks of `Y = σ X + Z`, `σ` a bijection, are uniformly stationary Markov kernels. -/
 theorem isUnifMarkov_maskCfg_addKernel (σ : Cfg V ≃ Cfg V) {q : Cfg V → ℝ} (hq : IsProbLaw q)
     (z : Cfg V) : IsUnifMarkov (maskCfg z (addKernel ⇑σ q)) := by
@@ -188,6 +194,30 @@ theorem sensorRisk_unifMarkov_ge_eq16 {α : ℝ≥0∞} (hα : α ≠ 0) {k : �
       sensorRisk α (IsUnifMarkov (V := (Fin 3 × ι) ⊕ Rst)) k :=
   sensorRisk_ge_eq16_rule hα τ A hA hp0 hp1
     (fun z => isUnifMarkov_maskCfg_ruleKernel τ (isLaw_noiseLaw A hp0 hp1) z) hd
+
+/-- **Eq. (16) for the rules (12), with all movable-sensor laws of the stationary movie.** -/
+theorem sensorRiskAt_ge_eq16_rule {α : ℝ≥0∞} (hα : α ≠ 0) {k : ℕ} (τ : Fin 3 × ι ≃ Fin 3 × ι)
+    (A : Matrix ι β (ZMod 2)) (hA : Matrix.RowsIndependent k A) {p : ℝ} (hp0 : 0 ≤ p)
+    (hp1 : p ≤ 1)
+    {C : (Cfg ((Fin 3 × ι) ⊕ Rst) → Cfg ((Fin 3 × ι) ⊕ Rst) → ℝ) → (Cfg ((Fin 3 × ι) ⊕ Rst) → ℝ) →
+      Prop}
+    (hC : ∀ z, C (maskCfg z (ruleKernel Rst τ (Matrix.noiseLaw A (Matrix.bernProd p))))
+      (Observer.uniformLaw _)) {η : ℝ}
+    (hd : (Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) : ℝ) ≤ η * Fintype.card ι) :
+    ENNReal.ofReal (3 * Fintype.card ι / Fintype.card ((Fin 3 × ι) ⊕ Rst) * (capAlpha α p - η)) ≤
+      sensorRiskAt α C k :=
+  sensorRiskAt_ge_eq16 hα hC (kWiseFresh_ruleKernel_noise τ hA p) 0 _ A hp0 hp1
+    (ruleKernel_apply τ _ 0) hd
+
+/-- Eq. (16) over all uniformly stationary Markov kernels, with the stationary movie. -/
+theorem sensorRiskAt_unifMarkov_ge_eq16 {α : ℝ≥0∞} (hα : α ≠ 0) {k : ℕ}
+    (τ : Fin 3 × ι ≃ Fin 3 × ι) (A : Matrix ι β (ZMod 2)) (hA : Matrix.RowsIndependent k A)
+    {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) {η : ℝ}
+    (hd : (Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) : ℝ) ≤ η * Fintype.card ι) :
+    ENNReal.ofReal (3 * Fintype.card ι / Fintype.card ((Fin 3 × ι) ⊕ Rst) * (capAlpha α p - η)) ≤
+      sensorRiskAt α (IsUnifMarkovSys (V := (Fin 3 × ι) ⊕ Rst)) k :=
+  sensorRiskAt_ge_eq16_rule hα τ A hA hp0 hp1
+    (fun z => ⟨isUnifMarkov_maskCfg_ruleKernel τ (isLaw_noiseLaw A hp0 hp1) z, rfl⟩) hd
 
 end Sensor
 
@@ -373,6 +403,19 @@ theorem sensorRisk_pos {α : ℝ≥0∞} (hα : α ≠ 0) : 0 < sensorRisk α (V
 theorem sensorRisk_top_pos : 0 < sensorRisk ⊤ (V := ExSites) IsUnifMarkov 1 :=
   (bound_pos quarter_lt_capAlpha_top).trans_le
     (sensorRisk_unifMarkov_ge_eq16 ENNReal.top_ne_zero (cycleShift (Fin 4)) _
+      rowsIndependent_onesCol (p := 1 / 4) (by norm_num) (by norm_num) (finrank_onesCol_le _))
+
+/-- **Non-vacuity with the stationary movie, every order.** -/
+theorem sensorRiskAt_pos {α : ℝ≥0∞} (hα : α ≠ 0) :
+    0 < sensorRiskAt α (IsUnifMarkovSys (V := ExSites)) 1 :=
+  (bound_pos (c := capAlpha α 0) (by rw [capAlpha_zero hα]; norm_num)).trans_le
+    (sensorRiskAt_unifMarkov_ge_eq16 hα (cycleShift (Fin 4)) _ rowsIndependent_onesCol le_rfl
+      zero_le_one (finrank_onesCol_le _))
+
+/-- **Non-vacuity with the stationary movie, order `∞`, flips of rate `1/4`.** -/
+theorem sensorRiskAt_top_pos : 0 < sensorRiskAt ⊤ (IsUnifMarkovSys (V := ExSites)) 1 :=
+  (bound_pos quarter_lt_capAlpha_top).trans_le
+    (sensorRiskAt_unifMarkov_ge_eq16 ENNReal.top_ne_zero (cycleShift (Fin 4)) _
       rowsIndependent_onesCol (p := 1 / 4) (by norm_num) (by norm_num) (finrank_onesCol_le _))
 
 /-- **Non-vacuity with the panel data, every order.** -/

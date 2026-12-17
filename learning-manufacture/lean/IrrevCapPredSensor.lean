@@ -18,6 +18,8 @@ by addition, as in the observer part.
 * `sensorData_maskCfg`: masks `P^z(y | x) = P(y - z | x)` do not change the sensor data.
 * `le_sensorRisk_of_masks` and `sensorRisk_ge_eq16`: the translation bound and eq. (16) for the
   risk (3) with the sensor data in place of the panels.
+* `sensorRiskAt` and `sensorRiskAt_ge_eq16`: the same for classes of systems (kernel, stationary
+  law), the movie starting from the stationary law.
 -/
 
 noncomputable section
@@ -108,6 +110,43 @@ theorem sensorRisk_ge_eq16 [Nonempty V] {ι β Rst : Type*} [Fintype ι] [Decida
       sensorRisk α C k := by
   refine minimaxRisk_ge_eq16 hα Fintype.card_pos (fun z => maskCfg z P) hC
     (d := sensorData k P) (fun z => sensorData_maskCfg hP z) x (regularFamily_sub (Cfg V)) e A
+    hp0 hp1 (fun z => ?_) hd
+  show (fun y => P x (y - z)) = _
+  rw [hx]
+  rfl
+
+/-! ### Systems with their stationary law -/
+
+/-- All movable-sensor laws at budget `k` of the stationary movie of `P` started from its
+stationary law `π`. -/
+def sensorDataAt (k : ℕ) (P : Cfg V → Cfg V → ℝ) (π : Cfg V → ℝ) :
+    (E : SensorExp V k) → E.Out → ℝ :=
+  fun E o => E.R.law movieAns (chainLaw π P E.t) o
+
+theorem sensorDataAt_uniformLaw (k : ℕ) (P : Cfg V → Cfg V → ℝ) :
+    sensorDataAt k P (Observer.uniformLaw V) = sensorData k P :=
+  rfl
+
+/-- The risk (3) for a class `C` of systems (kernel, stationary law) on `Cfg V`, when the learner
+receives all movable-sensor laws at budget `k` of the stationary movie. -/
+def sensorRiskAt (α : ℝ≥0∞) (C : (Cfg V → Cfg V → ℝ) → (Cfg V → ℝ) → Prop) (k : ℕ) : ℝ≥0∞ :=
+  minimaxRisk α (Fintype.card V) (fun s : (Cfg V → Cfg V → ℝ) × (Cfg V → ℝ) => C s.1 s.2)
+    (fun s => s.1) (fun s => sensorDataAt k s.1 s.2)
+
+/-- **Eq. (16) with all movable-sensor laws of the stationary movie**, for a class of systems
+containing the masks of `P` with the uniform stationary law. -/
+theorem sensorRiskAt_ge_eq16 [Nonempty V] {ι β Rst : Type*} [Fintype ι] [DecidableEq ι]
+    [Fintype β] [DecidableEq β] [Fintype Rst] [DecidableEq Rst] {α : ℝ≥0∞} (hα : α ≠ 0)
+    {C : (Cfg V → Cfg V → ℝ) → (Cfg V → ℝ) → Prop} {k : ℕ} {P : Cfg V → Cfg V → ℝ}
+    (hC : ∀ z, C (maskCfg z P) (Observer.uniformLaw V)) (hP : KWiseFresh k P) (x : Cfg V)
+    (e : Cfg V ≃ (Fin 3 → ι → ZMod 2) × (Rst → ZMod 2)) (A : Matrix ι β (ZMod 2)) {p : ℝ}
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (hx : P x = tripleLaw Rst (Matrix.noiseLaw A (Matrix.bernProd p)) ∘ e) {η : ℝ}
+    (hd : (Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) : ℝ) ≤ η * Fintype.card ι) :
+    ENNReal.ofReal (3 * Fintype.card ι / Fintype.card V * (capAlpha α p - η)) ≤
+      sensorRiskAt α C k := by
+  refine minimaxRisk_ge_eq16 hα Fintype.card_pos (fun z => (maskCfg z P, Observer.uniformLaw V))
+    hC (d := sensorData k P) (fun z => sensorData_maskCfg hP z) x (regularFamily_sub (Cfg V)) e A
     hp0 hp1 (fun z => ?_) hd
   show (fun y => P x (y - z)) = _
   rw [hx]

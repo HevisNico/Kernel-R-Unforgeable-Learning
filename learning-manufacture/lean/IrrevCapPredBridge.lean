@@ -4,7 +4,8 @@ import IrrevCapPredSensor
 
 The risk (3) is bounded above by the worst-case cost of any single predictor that returns a law
 on the data of every system of the class (`minimaxRisk_le_of_isLaw_on`, `predRisk_le_of_predictor`,
-`sensorRisk_le_of_predictor`). For positive predictors the divergences `D_α` are the usual real
+`sensorRisk_le_of_predictor`, `sensorRiskAt_le_of_predictor`), and the risk grows with the class
+(`minimaxRisk_mono`). For positive predictors the divergences `D_α` are the usual real
 formulas (`renyiDiv_ofReal_eq`, `renyiDiv_one_eq`, `renyiDiv_top_le`), and the capacities `C_α`
 are the usual binary formulas (`capAlpha_ofReal_eq`, with `capAlpha_one` and `capAlpha_top`).
 These are the forms in which the matching upper bound `D_α(P_x ‖ Q_x) ≤ C_α |M|` of the section
@@ -87,6 +88,22 @@ theorem sensorRisk_le_of_predictor {V : Type} [Fintype V] [DecidableEq V] {α : 
       renyiDiv α (P x) (pred (sensorData k P) x) ≤ c) :
     sensorRisk α C k ≤ c / Fintype.card V :=
   minimaxRisk_le_of_isLaw_on pred h
+
+/-- **Upper bounds with all movable-sensor laws of the stationary movie.** -/
+theorem sensorRiskAt_le_of_predictor {V : Type} [Fintype V] [DecidableEq V] {α : ℝ≥0∞}
+    {C : (Observer.Cfg V → Observer.Cfg V → ℝ) → (Observer.Cfg V → ℝ) → Prop} {k : ℕ}
+    (pred : ((E : SensorExp V k) → E.Out → ℝ) → Observer.Cfg V → Observer.Cfg V → ℝ)
+    {c : ℝ≥0∞}
+    (h : ∀ P π, C P π → ∀ x, IsLaw (pred (sensorDataAt k P π) x) ∧
+      renyiDiv α (P x) (pred (sensorDataAt k P π) x) ≤ c) :
+    sensorRiskAt α C k ≤ c / Fintype.card V :=
+  minimaxRisk_le_of_isLaw_on pred fun s hs x => h s.1 s.2 hs x
+
+/-- The risk grows with the class. -/
+theorem minimaxRisk_mono {S X D Ω : Type*} [Fintype Ω] {α : ℝ≥0∞} {n : ℕ} {C C' : S → Prop}
+    {ker : S → X → Ω → ℝ} {obs : S → D} (h : ∀ s, C s → C' s) :
+    minimaxRisk α n C ker obs ≤ minimaxRisk α n C' ker obs :=
+  iInf_mono fun _ => iSup_le fun s => le_iSup_of_le (⟨s.1, h _ s.2⟩ : {s // C' s}) le_rfl
 
 /-- The uniform predictor: the risk of a class of kernels with law outputs is at most
 `log₂ |Config V| / n = 1` minus the least output entropy per site. -/
