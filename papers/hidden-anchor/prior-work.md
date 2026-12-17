@@ -79,3 +79,24 @@ The PP reduction uses the [majority definition of PP](https://iccl.inf.tu-dresde
 
 The repository's [time–space paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/420e01ac5220502cb8fb76c6e6785bf40a5bb990/papers/randomized-boolean-branching-programs/README.md) studies unrestricted rereading with a different hard function. [The adaptive middle-bit work](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9a7acd3adafd843c8663c640bb42ccd5bcc4db52/papers/middle-bit-fbdd/README.md) concerns multiplication. The read-once lower bound here concerns a quadratic predicate encoded in the probability. It permits a different balanced partition at each node, and it stops applying when underlying bits can be read again. None of these comparisons establishes priority.
 
+## A double mark and a known final equation
+
+[One collision across resets](vote.pdf) · [Checks](check_vote.py) · 17 December 2026
+
+### What is being decided
+
+[The cost of stitching three resets](stitch.pdf) concerns correlated draws of colorings. [What can one column change?](columns.pdf) supplies the entire ternary table to a predictor. The new wager lets a uniform algorithm inspect an arbitrary Boolean circuit. A reset is a public cyclic choice of origin. The same label appearing twice in these coordinates authorizes a deletion.
+
+The argument belongs to the family of SAT pruning and self-reduction arguments. Compare [P-selective sets and reducing search to decision](https://www.sciencedirect.com/science/article/pii/S0022000096900616) and [Sivakumar on membership comparability](https://doi.org/10.1006/jcss.1999.1653). A membership comparator excludes a joint vector of answers for several instances. In the present problem only a unique viable label imposes a restriction. The decoder maintains polynomially many residue classes of one common verifier. A label can have many witnesses. The common hard sequence on page 3 need not be computable.
+
+### Where the previous replay enters
+
+[What a table of failed runs can tell us, pp. 4–8](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf#page=4) provides the controls, the masked gate calculation and the small spaces of masks. [The first failed equation in a replay, p. 2](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables/replay.pdf#page=2) extracts a single global acceptance equation among the discarded equations. That lemma allows its location to be unknown.
+
+Pages 4–7 use one control bit and reserve the product of the two last shares as a separate final AND. This increases the terminal count from $t+1$ to $t+2$. The new direction is exactly its unit vector. On every tape, every affine substitution on earlier gates is correct and the sole possible discrepancy is at the designated gate. For a fair choice between the two nonempty classes, forcing this biased AND to zero proves the lower bound for adaptive readers. The polynomial voter gets the entire table. There is no high acceptance promise and the compiler makes no claim about the original promise derandomization threshold.
+
+### Two attempts at a fast voter
+
+[Learning a change of coordinates from failed runs](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/coordinates.pdf) uses low rank on the rejection set with evaluable proposals. The bad parity matrices on page 8 have rank one there but checking a proposal can already encode SAT. Pages 9–10 instead give an evaluable test with one common subset of failures for all labels. A nonempty label forces a nonsingular principal matrix in characteristic two. Its dimension is exponential. [Lohrey and Schmidt-Schauß](https://www.eti.uni-siegen.de/ti/veroeffentlichungen/14-csr.pdf) study different succinct representations and determinant questions. The first multiplication in the proposed norm computation can require parity counting. This does not exclude other ways to obtain the final bit.
+
+[When audits miss slow mixing in training orders](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf) uses a final translation in a complementary subspace to mix the slow labels. The present task must retain named labels across changes of origin. [Rank, stored prefixes and oracle separation](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/oracle.pdf) studies a paired oracle. The bounds on pages 12–13 here apply to the stated access models only. None of these comparisons establishes priority.

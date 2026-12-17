@@ -4,9 +4,44 @@
 
 [Paper (PDF, 19 pages)](reset.pdf) · [LaTeX source](reset.tex) · [Finite checks](check_reset.py) · [Expected output](expected.txt) · [Prior work](prior-work.md) · [Search log](searches.csv)
 
+## One collision across resets
+
+[Paper (PDF, 14 pages)](vote.pdf) · [LaTeX source](vote.tex) · [Finite checks](check_vote.py) · [Expected output](vote-expected.txt) · [Prior work](prior-work.md)
+
+**Must every safe deterministic polynomial-time voter stall on arbitrarily large circuits with just one viable label?**
+
+We conjecture **yes**. [Theorem 1](vote.pdf#page=2) proves that this answer is equivalent to P ≠ NP. The conjecture is open.
+
+A label $j$ is viable when some $n$-bit witness $w$ satisfies $V(j,w)=1$. Put the $q$ labels on a circle, where $q$ is the least power of two greater than $n$. At reset $i$ the same algorithm reads the complete circuit and chooses label $i$ or $i+1$ for deletion. Indices wrap around. Safety forbids marking the sole viable label twice. It says nothing when several labels are viable. One label can have exponentially many witnesses.
+
+Always choosing left is safe and stalls. Any change of direction somewhere around the circle produces a double mark. For example, on four labels the bits 0011 mark 0, 1, 3, 0. Deleting 0 then preserves satisfiability. Repeated deletion with a small circuit decoding the surviving indices solves Circuit SAT if a safe voter always makes progress in the single-label case.
+
+### Where to challenge the argument
+
+- [Page 3](vote.pdf#page=3) gives an equivalent conjecture with one sequence of verifiers that eventually stalls every safe voter. The viable label is always zero. Safety must hold for all labels.
+- [Pages 4–7](vote.pdf#page=4) give the algorithm an explicit table of failures and point to the **only** gate that can disagree during affine replay. Every other equation holds. The last AND is predicted by the parity of $t+1$ earlier columns on the table. The readout uses $t+2$ terminals. This changes the final gate of [the failure records construction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/109) and drops its density promise.
+- [Theorem 4](vote.pdf#page=7) gives the exact number of extra reads for certainty on a single row. With the last AND given for free and the two nonempty classes sampled equally, $t$ adaptive reads achieve at most $3/4$ success. The specified $t+1$ reads suffice. The voter itself has unrestricted access to the full input.
+- [Page 8](vote.pdf#page=8) asks whether one can discard a kernel of logarithmically many parity checks while preserving some accepting vector whenever one exists. A polynomial-time rule would give P = NP.
+- [Pages 9–11](vote.pdf#page=9) turn any number of witnesses into an odd determinant on a common set of failed tapes. Every matrix entry needs at most one call to the verifier. The matrix is exponentially large. A generic coefficient at the first multiplication can already encode parity counting.
+- [Pages 12–13](vote.pdf#page=12) refute two shortcuts. With access only to polynomial remainders and named coefficients, the exact worst-case cost is $2^n$ bits. Even the whole translation orbit of a singleton table leaves a worst-case cost of $2^n$ named tests. These bounds do not address unrestricted circuit inspection.
+
+### Reproduce the checks
+
+Run in this directory with Python 3.10 or later and assertions enabled.
+
+~~~sh
+python3 -B check_vote.py > vote-actual.txt
+diff -u vote-expected.txt vote-actual.txt
+pdflatex -no-shell-escape -halt-on-error vote.tex
+pdflatex -no-shell-escape -halt-on-error vote.tex
+pdflatex -no-shell-escape -halt-on-error vote.tex
+~~~
+
+The tests include 65,812 complete deletion runs, a 2,048-row projection of the final gate at $t=3$, 1,096 failed-tape matrices and 13,821 transcripts of mixed queries. The projection omits intermediate mask wires. The checks do not instantiate the entire table compiler. Independent review is pending.
+
 ## What can one column change?
 
-[New paper (PDF, 21 pages)](columns.pdf) · [LaTeX source](columns.tex) · [Predictor and checks](check_columns.py) · [Expected output](columns-expected.txt) · [Prior work](prior-work.md)
+[Paper (PDF, 21 pages)](columns.pdf) · [LaTeX source](columns.tex) · [Predictor and checks](check_columns.py) · [Expected output](columns-expected.txt) · [Prior work](prior-work.md)
 
 **What if the algorithm can use every row, including the columns that perform the hidden computation?**
 

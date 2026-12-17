@@ -1,0 +1,416 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={One collision across resets},
+ pdfauthor={Kernel R},pdfsubject={A deterministic deletion question equivalent to P versus NP}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace COMPLEXITY THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}One collision across resets}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\Col}{\mathcal C}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\ran}{\operatorname{ran}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\T}{\mathsf T}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\om}{\omega}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{22}{26}\selectfont One collision across resets\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 17 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+A verifier has polynomially many labels. A label is viable if some witness passes there. Put the labels on a circle. At each reset a deterministic algorithm reads the entire verifier and marks one of two neighboring labels for deletion. If only one label is viable, it must never be marked twice. Always choosing the left label meets this requirement.
+
+Can an algorithm guarantee even one repeated mark somewhere in that case? We prove that a polynomial-time guarantee is equivalent to $\mathrm P=\mathrm{NP}$. We conjecture that every safe algorithm stalls. Even a prescribed viable label and a common sequence of inputs for all safe algorithms give an equivalent conjecture.
+
+The same question holds for explicit tables of failed computations even when we point to the sole AND gate where an accepting replay can disagree. We give an exact observation threshold for that last test.
+
+We try to decide viability by a determinant. A single set of known failed tapes, with a different anchor for each label, gives principal matrices that are either all ones or invertible modulo two. Each entry needs at most one verifier evaluation. We show where a compact computation of the determinant encounters parity counting. The conjecture remains open.
+
+\section{The wager}
+Let $n\ge1$, $k=\lceil\log_2(n+1)\rceil$ and $q=2^k$. An ordinary Boolean circuit $V(j,w)$ has a $k$-bit label and an $n$-bit witness, with the input wires listed explicitly. Write
+\[
+ A(V)=\{j\in\mathbb Z/q\mathbb Z:\exists w\in\{0,1\}^n,\ V(j,w)=1\}.
+\]
+A voter is a uniform deterministic polynomial-time algorithm on $(V,i)$ with output $b_i\in\{0,1\}$. Reset $i$ puts labels $i,i+1$ at the front. The marked label is $i+b_i$ modulo $q$. The index is public. The voter can inspect every gate, simulate other resets or compute the whole word at once.
+
+Call the voter \emph{safe} if, whenever $A(V)=\{\lambda\}$, at most one reset marks $\lambda$. There can be exponentially many witnesses at $\lambda$. With zero or several viable labels we impose no condition. A voter \emph{stalls} on $V$ if $b_0=\cdots=b_{q-1}$.
+
+\medskip
+{\color{deep}\hrule}\smallskip
+\textbf{Conjecture.} For every safe voter there are circuits of arbitrarily large witness length with exactly one viable label on which it stalls.
+\smallskip{\color{deep}\hrule}
+
+We take the affirmative side. A single safe algorithm avoiding these stalls would refute it. The equivalence below makes the stakes exact.
+
+\newpage
+\section{From one collision to a satisfying assignment}\label{prune}
+The multiplicity of label $j$ is
+\[
+ m_j=(1-b_j)+b_{j-1}=1+b_{j-1}-b_j .
+\]
+Thus safety is just $b_{\lambda-1}\le b_\lambda$. Picking a reset uniformly would risk the sole viable label with probability at most $1/q$, exactly the risk of always marking the left label. The extra demand concerns the entire word. Every nonconstant circular binary word has a descent $1\to0$, hence a double mark. When $q=4$ the word $0011$ marks $0,1,3,0$. Safety permits deletion of label 0, even if it is one of several viable labels.
+
+\begin{theorem}\label{main}
+The conjecture holds if and only if $\mathrm P\ne\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+If $\mathrm P=\mathrm{NP}$, take $b_i=\mathbf1[i\in A(V)]$. With only $\lambda$ viable the word has a single one and $m_\lambda=0$.
+
+Conversely, suppose a safe voter avoids stalls on every single-label input for all sufficiently large $n$. Delete any doubly marked label, or any label if there is no double mark. For large $n$ this preserves nonemptiness. With exactly one viable label we have a double mark and safety protects the viable label. With two or more, deleting one label always leaves another.
+
+Take an arbitrary circuit $F$ with $n$ input bits. Keep $M$ candidate assignments indexed by $[0,M)$ via an injective decoder $U$. Initially $M=2^n$ and $U$ is the identity. While $M\ge q$, submit the verifier
+\[
+ V(j,w)=\mathbf1[qw+j<M]\ \land\ F(U(qw+j)),
+\]
+using unsigned integers and any total extension of $U$ outside the valid range. Delete the selected residue $d$. Set $M'=M-\lfloor(M+q-1-d)/q\rfloor$. For $u\in[0,M')$, write $u=(q-1)t+r$ with $0\le r<q-1$. The new decoder is
+\[
+ U'(u)=U(qt+r+\mathbf1[r\ge d]).
+\]
+In each consecutive block of $q$ old positions this skips exactly the deleted position. Truncating the last block at $M$ gives the same formula. Thus the new list contains a satisfying assignment if and only if the old one did.
+
+Each step removes at least $\lfloor M/q\rfloor\ge M/(2q)$ candidates. After $O(nq)$ steps test the fewer than $q$ remaining assignments directly. Each decoder adds just one arithmetic circuit on $O(n)$ bits before the old decoder, with $d$ hardwired. The voter and its transcript never enter the next circuit. Standard binary long division suffices. All $q$ calls per step therefore cost polynomial time in the original input size. For the finitely many smaller witness lengths, enumerate assignments. This solves Circuit SAT.
+\end{proof}
+
+\newpage
+\section{One hard sequence for all safe voters}\label{sequence}
+The location of the viable label might seem to be the secret. We can specify it before choosing the hard inputs. The scope of the safety condition matters here. It must still hold on \emph{all} single-label inputs.
+
+\begin{theorem}\label{many}
+The following is equivalent to $\mathrm P\ne\mathrm{NP}$. There is a sequence of circuits $V_t$ with strictly increasing witness lengths $n_t$, at most $n_t^6$ bounded fan-in gates and $A(V_t)=\{0\}$, such that each safe voter stalls on $V_t$ for all sufficiently large $t$.
+\end{theorem}
+\begin{proof}
+Fix a finite list of safe voters. If the required simultaneous stalls for this list have bounded witness length, run the following deletion algorithm for sufficiently large $n$. Look for a double mark from any voter in the list. If found, delete that label. If none occurs, delete label 0. In the latter case the viable set cannot be $\{0\}$. This is all the information the reduction on page~\pageref{prune} needs.
+
+For the size bound, pad the original circuit with unused input wires so that the new length $n$ dominates its original description length. Use this same $n$ throughout. A long division and the other operations for a decoder step cost $O(n^2)$ bounded fan-in gates. There are $O(n^2)$ steps. Each submitted circuit therefore has $O(n^4)$ gates, at most $n^6$ for large $n$. The finite list is fixed independently of the input. This would give $\mathrm P=\mathrm{NP}$.
+
+Under $\mathrm P\ne\mathrm{NP}$, list all safe voters in any countable order. At stage $t$ take a simultaneous stall for the first $t$ with larger length than before. This argument needs no effective recognition of safety. Conversely the voter from the first paragraph of the proof of Theorem~\ref{main} precludes such a sequence if $\mathrm P=\mathrm{NP}$.
+\end{proof}
+
+\subsection{Allowing changes of coordinates}
+The same sequence eventually defeats each fixed polynomial-time procedure that generates polynomially many relabelings and tries a safe voter on each. Indeed, run that procedure on $V$. If a double mark occurs, pull the label back along the permutation, say to $d$, and output the word having its only one at $d-1$. Its only double mark is at $d$. Otherwise output all zeros. This defines another safe voter, since a permutation transports viability exactly. Inverses on the $q$ labels can be found by enumeration.
+
+In particular, on the same sequence a voter eventually stalls after \emph{every} cyclic relabeling, including ones placing the viable label anywhere on the circle. Different circuits may give different constant bits. No efficient construction of this sequence follows from the proof.
+
+\newpage
+\section{An explicit table with one known failing gate}\label{last}
+Can it help to know exactly where a computation will betray a witness? In the replay problem of~\cite{replay}, one fixed equation can detect all accepting tapes, but its location may be unknown. We give a version in which the only possible error is the very last AND. Its location, its parents and its substitute are all supplied. We use the controls and shared computation of~\cite{records}, with a different end to the circuit.
+
+Fix an observation order $t\ge3$ and put $h=t+1$. For a binary table $S$, write $X$ for every word whose projections on at most three positions occur in $S$. Write $W(S)$ for the binary span of the rows with a leading 1. A tape consists of the specified input columns. A replay computes a row from its tape in a given order, each gate using at most two earlier bits.
+
+\begin{theorem}\label{table}
+Given $V$, in polynomial time for fixed $t$ one can construct a table $S$ of actual failed tapes with their full runs, a replay, and $k$ parities of tape bits giving the label $j$. Every tape extends uniquely to a row of $X$. The last column is an AND $Z$. There are $h$ specified earlier columns $Y_i$. The readout thus uses $t+2$ terminals, one more than in~\cite{records}. Put
+\[
+ D_0=Y_1+\cdots+Y_h,\qquad p=Z+D_0\quad\text{over }\F.
+\]
+The following hold simultaneously.
+\begin{enumerate}
+\item Every row of $S$ has $p=0$. On a uniform tape conditional on label $j$,
+\[
+ \Pr[p=1\mid j]=\frac{\#\{w:V(j,w)=1\}}{4\cdot2^n}.
+\]
+\item The uniform laws on $S$, on $X$ and on each nonempty class of $p$ in $X$ agree on every set of at most $t$ columns. In all these laws $\Pr[Z=1]=1/4$.
+\item For every $x\in X$, replacing just $Z$ by $D_0$ puts the augmented row in $W(S)$. If any tape accepts, then
+\[
+ W(X)=W(S)\oplus\langle(0,e_Z)\rangle .
+\]
+Here $e_Z$ is the unit vector at the last column.
+\end{enumerate}
+\end{theorem}
+
+Consequently Theorem~\ref{main} holds unchanged for voters given these explicit tables, the specified data and $n$ in unary, with viability defined by $p=1$ at the label. Compile each verifier in the deletion proof. Conversely, testing a label is in NP by guessing a tape. The vote still costs polynomial time in the original circuit size. No lower bound on the density of accepting tapes is used.
+
+\newpage
+\section{Making the missing direction a unit vector}\label{endgate}
+We prove Theorem~\ref{table}. The intermediate records in this section are used only to build the actual table. All additions are binary.
+
+\subsection{Controls for a spanning set of failures}
+Let $u=(j,w,r)$ with one extra bit $r$. Write $B(u)=rV(j,w)$ as gates $G_i$ for $1\le i\le m$, using AND, XOR, NOT, copies and constants. Replace repeated parents by unary gates. Supply one control $b$ and fresh bits $v_1,\ldots,v_m$. The underlying record $P$ contains all inputs, $1+b$ and the computation
+\[
+ w_i'=G_i(u,y_{<i}),\qquad c_i=bv_i,\qquad
+ y_i=w_i'+c_i,\qquad o=(1+b)y_m .
+\]
+Thus $o=(1+b)rV(j,w)$, which gives the factor $1/4$ on uniform inputs. We need polynomially many failures whose augmented records span every $(1,P+o e_o)$.
+
+For $b=1$ prescribe $(u,y)$ arbitrarily by setting $v_i=y_i+G_i(u,y_{<i})$. Every recorded coordinate has degree at most two in these free bits. Take the points of weight at most two. They span all such augmented runs since differences on these points recover each coefficient vector. For $b=0$ take $u=0$ and all $v$ of weight at most one. These runs fail since $B(0)=0$ and span all runs with these $b,u$ by affinity in $v$. Finally
+\[
+ P(0,u,v)+o e_o=P(1,u,0)+P(1,0,0)+P(0,0,v).
+\]
+The three runs preserve the leading 1. This is the single-control version of the argument in~\cite{records}.
+
+\subsection{Sharing the wires}
+Replace every underlying input by $h$ independent tape bits with that input as their parity. Equivalently, choose the input and $h-1$ free shares, determining the last. For an ordinary gate expand its output into terms. An AND uses all $h^2$ pair products of parent shares. An XOR uses both lists of shares. A copy uses one list, a NOT adds 1 to that list, and a constant uses one term.
+
+For each term $T$, make a row of $h$ shares with $h-1$ fresh tape bits first and $T$ plus their sum last, computed by successive XORs starting at $T$. Sum down each column by successive XORs to obtain the outgoing shares. Record all elementary inputs, products and intermediate bits. These are the only visible wires. The free input shares and the fresh bits form a mask vector $R$. Underlying inputs together with $R$ are in bijection with elementary tapes. At every ordinary gate the first $h-1$ outgoing shares are independent fair bits conditional on the upstream computation.
+
+\newpage
+\section{Leaving one product outside the sums}\label{isolate}
+Write $A_1,\ldots,A_h$ and $B_1,\ldots,B_h$ for the shares of $1+b$ and $y_m$. At the final AND, share and sum only the $h^2-1$ terms $A_iB_j$ with $(i,j)\ne(h,h)$. These give $Y_1,\ldots,Y_h$. Compute $Z=A_hB_h$ separately as the final gate with no children. Therefore
+\[
+ Z+\sum_iY_i=\Big(\sum_i A_i\Big)\Big(\sum_j B_j\Big)=o .
+\]
+The two parents of $Z$ are independent fair bits at fixed underlying inputs. Each last share is the underlying bit plus the parity of its fresh first shares. Thus $\Pr[Z=1]=1/4$ even after fixing $o$.
+
+\subsection{Every small observation has a common law}
+With underlying inputs fixed and $R$ uniform, observe at most $t$ elementary bits. An observation in the computation of a term or its sharing row marks that row. Request the parent shares needed for its term. Observing $Z$ requests $A_h,B_h$. An observation in a column sum requests that column at this gate. Observing an input share requests it directly. For each underlying wire at most $t$ share indices are requested, since the two parents of a product are distinct.
+
+Generate the requested input shares as independent fair bits. Process gates in order. Generate every marked row fully from the requested parent shares and fresh bits. For each unmarked row generate only the requested columns as independent fair bits. This is exact even conditional on the complete upstream computation, since any proper subset of a uniform sharing of a term is uniform. It supplies all requested partial sums and parent shares. The procedure never uses the underlying inputs. Conditioning on either value of $o$ therefore preserves the law.
+
+\subsection{One coordinate carries the discrepancy}
+Denote the elementary row by $H(P,R)$. For fixed $R$, on valid runs it is affine in $P$. Indeed a share is a mask-dependent bit, with the underlying wire value added only for the last share. In a product of two last shares, replace the product of the underlying parent values by the underlying AND output. The remaining operations are affine. Only $Z$ has a coefficient on $o$, equal to one. Thus in this representation
+\[
+ H(P,R)=L_R P+d_R,\qquad L_R e_o=e_Z .
+\]
+For fixed $P$ every recorded coordinate is quadratic or lower in $R$, since ordinary outgoing shares equal a sum of fresh masks plus at most the underlying value. For each spanning failure on page~\pageref{endgate} include all masks of weight at most two. Binary differences give the span for every mask on that failure. Applying the fixed-mask affine formula to the underlying span now gives $(1,H(P,R)+o e_Z)$ in the resulting span for every run.
+
+\newpage
+\section{Exact frequencies and the cost of the last test}\label{width}
+For fixed $P$ each elementary bit uses only $O_t(1)$ mask coordinates, from its own gate and at most two parent bundles. For every set of at most $t$ bits, collect all nonzero linear forms on the union of those coordinates. Their total number $M$ is polynomial for fixed $t$. Choose a vector hitting at least half the remaining forms each time, where a hit means value 1. Fix its bits by conditional expectation, since each unfinished form is fair. Remove the hits and repeat. The chosen vectors span a space of size at most $2\max(1,M)$ whose projection to each required union is full by linear duality.
+
+For every spanning failure and mask used on page~\pageref{isolate}, include the entire coset of this space through that mask with those same underlying inputs. Drop duplicate cosets per underlying input. By the tape bijection the retained groups are disjoint. Uniform rows of each group give the common local law. Their union $S$ keeps the required span. Every real run belongs to the triple closure by equality of the local laws. Conversely each elementary gate equation uses at most three positions and holds on $S$, so every closure word is a real run. Terminal parity vanishes on $S$ and detects $e_Z$, proving the direct sum assertion and completing Theorem~\ref{table}.\hfill$\square$
+
+\textbf{Full affine replay.}
+Even if one replaces \emph{every} gate affinely dependent on earlier columns of $S$ by any such expression, exactly the same edited row results. It satisfies all affine identities of $S$ by the span property and all gate equations except possibly the last. Induction therefore gives the edited row, since the last gate is dependent through $D_0$. Checking the discarded equations against this computation yields zeros everywhere except possibly at the known final gate, where the discrepancy is $p$.
+
+\begin{theorem}\label{cost}
+Suppose both parity classes occur. Choose a fair class bit and then a uniform run in that class. Given $Z$ for free, any randomized reader of at most $t$ other columns, even adaptively, predicts the class with probability at most $3/4$. Reading the $h=t+1$ columns $Y_i$ suffices for certainty.
+\end{theorem}
+\begin{proof}
+Run the reader with the free bit replaced by zero. Fix its coins. Each transcript event depends on at most $t$ positions, so its probability is identical in both classes. This reader succeeds with probability $1/2$. Couple to the actual reader on the same row and coins. The two can differ only if $Z=1$, of probability $1/4$. The upper algorithm just evaluates $Z+D_0$.
+\end{proof}
+
+In particular no affine expression for $Z$ on $S$ uses fewer than $h$ earlier columns. Such an expression would evaluate to $D_0$ on every real prefix by the edited span property. This bound concerns observing one row. The voter in Theorem~\ref{table} can inspect all rows and generate further runs.
+
+
+\newpage
+\section{Trying to erase a linear subspace}\label{parity}
+A second approach dispenses with the circle. For a circuit $C$ on $m$ bits with $C(0)=0$, let $B$ be the set of accepting vectors and $h=\lceil\log_2(m+1)\rceil$. Ask for a binary $h\times m$ matrix $H$ such that
+\[
+ B\ne\varnothing\quad\Longrightarrow\quad
+ \exists x\in B,\quad Hx\ne0 .
+\]
+This allows us to discard the entire kernel. With $B$ nonempty, a uniform $H$ fails with probability $2^{-h\dim\langle B\rangle}$, at most $1/(m+1)$. Indeed the bad matrices form the subspace $L$ in which all rows belong to $\langle B\rangle^\perp$.
+
+\begin{theorem}\label{linear}
+A deterministic polynomial-time choice of $H$ for all such $C$ exists if and only if $\mathrm P=\mathrm{NP}$.
+\end{theorem}
+\begin{proof}
+Given a SAT algorithm, obtain an accepting nonzero vector when one exists by fixing bits one at a time. Use a unit row detecting a one and pad with zero rows. Otherwise output any matrix.
+
+In the other direction number the initial $2^n$ assignments from 1, with decoder $U(i)=i-1$. For a current list of size $M$ use $m=\lfloor\log_2 M\rfloor+1$ and the circuit accepting just those $1\le i\le M$ with $F(U(i))=1$. If $M<4\cdot2^h$, finish by enumeration. Otherwise discard the kernel of the output matrix. The block $[0,2^{m-1})$ contains at least $2^{m-1-h}$ kernel points. Removing zero from this count leaves at least $M/2^{h+2}$ discarded positions. Every nonempty solution set retains a witness.
+
+For each $z\le M$, partition $[0,z+1)$ by its binary length expansion into at most $m+1$ aligned blocks with some fixed high bits and free low bits. On each, binary elimination counts kernel points exactly. Subtract their sum from $z+1$ to count survivors through $z$, since zero is discarded. Binary search gives the old position of each new index. Compose this circuit with $U$ once. With $m\le n+1$ and $2^h<2(m+1)$ there are $O(n^2)$ stages, each adding polynomially many gates. An empty list means rejection.
+\end{proof}
+
+\textbf{Why the rank test is tempting.} On $L$ the matrix $\mathbf1[H_1+H_2+H_0\in L]$ for $H_0\in L$ is all ones. The rank is one. A tiny list hits the complement whenever $B$ is nonempty, since unit rows suffice. But testing a proposed $H$ requires deciding whether \emph{some} accepting vector escapes it. For $C(b,x)=b\land F(x)$ and the row reading $b$, that test already decides Circuit SAT. The search in~\cite{changes} uses access to the test.
+
+\newpage
+\section{Encoding a whole label in one determinant}\label{field}
+We now use a test whose individual answers really are easy to compute. Can a single bit of linear algebra distinguish emptiness from \emph{any} number of witnesses, including an even number? Simply summing the bits over $\F$ loses even counts. We put the bits in disjoint positions of a multiplication matrix.
+
+Let $N=2^n$, let $s$ be the least power of three at least $N$, and put $D=2s$. Thus $2N\le D<6N$. Work over $\F$ and write
+\[
+ g(X)=X^{2s}+X^s+1,\qquad
+ P_j(X)=\sum_{w=0}^{N-1} V(j,w)X^w .
+\]
+\begin{lemma}\label{irred}
+The polynomial $g$ is irreducible over $\F$.
+\end{lemma}
+\begin{proof}
+Write $s=3^u$. The roots of $g$ have order exactly $3s$, since $(X^s-1)g=X^{3s}-1$ has no repeated roots and every proper divisor of $3s$ divides $s$. The order of 2 modulo $3s$ is $2s$. Indeed it is even and divides $2s$ by Euler's theorem. For $v=0$ the integer $4^{3^v}-1$ has exactly one factor of 3. Each cubing adds exactly one, since $y^2+y+1\equiv3\pmod9$ for $y\equiv1\pmod3$. Thus the least exponent among $2\cdot3^v$ giving 1 modulo $3^{u+1}$ is $2s$. Squaring any root repeatedly therefore gives $2s$ distinct roots before returning. Its minimal polynomial contains this whole orbit, proving the claim.
+\end{proof}
+
+Let $T$ multiply by $X$ on the basis $1,X,\ldots,X^{D-1}$ of $\F[X]/(g)$, with images in columns. Define $F_j=P_j(T)$.
+
+\begin{lemma}\label{one}
+If $j$ is viable, $F_j$ is invertible over $\F$. Otherwise it is zero. Given $j,r,c$ one can compute $F_j[r,c]$ in polynomial time using at most one call to $V$.
+\end{lemma}
+\begin{proof}
+Multiplication by any nonzero field element is invertible and $\deg P_j<D$ for nonzero $P_j$. For $0\le c<D$ and $0\le w<N$ the product $X^{c+w}$ has the following support after reduction, writing $e=c+w<3s$.
+\[
+ \begin{cases}
+ \{e\} & e<D,\\
+ \{e-D,e-s\}&D\le e<3s .
+ \end{cases}
+\]
+Every resulting row is congruent to $c+w$ modulo $s$. Distinct witnesses have disjoint supports in this column. Compute $w=(r-c)\bmod s$ in $[0,s)$. Return zero if $w\ge N$ or the support misses $r$. Otherwise return $V(j,w)$.
+\end{proof}
+
+\newpage
+\section{A common set of failed tapes}\label{rank}
+For a Boolean test on binary tapes with rejection set $R$, the failed-run matrix of~\cite{changes} at $a\in R$ is
+\[
+ K_a[u,v]=\mathbf1[u\oplus v\oplus a\in R],\qquad u,v\in R.
+\]
+We use a principal submatrix. The test, the ordered subset and the anchors are all given by uniform polynomial-time rules. No accepted tape is given.
+
+\begin{theorem}\label{gap}
+From $V$ one can construct a polynomial-size test with a common set $S$ of $4s+1$ specified failures and one failed anchor $a_j$ per label. For every $j$,
+\[
+ K_{a_j}[S,S]=
+ \begin{cases}
+ \text{the all-ones matrix} & j\notin A(V),\\
+ \text{a matrix of odd determinant} & j\in A(V).
+ \end{cases}
+\]
+Each entry costs at most one evaluation of $V$. In the second case the matrix has full rank over both $\F$ and $\R$.
+\end{theorem}
+\begin{proof}
+A tape $(j,\tau,r,c)$ uses $k$ label bits, two tag bits and two registers of $\lceil\log_2 D\rceil$ bits each. Accept exactly when $\tau=11$, $r,c<D$ and $F_j[r,c]=1$. Use $a_j=(j,00,0,0)$ and take, in order,
+\[
+ S=\{0\}\ \cup\ \{(0,10,r,0):0\le r<D\}
+          \ \cup\ \{(0,01,0,c):0\le c<D\}.
+\]
+All these tapes fail by their tags. Only pairs from opposite groups can give tag $11$ after the three-way XOR. Their rejection bit is $1-F_j[r,c]$. With $J$ all ones and $\mathbf1$ a column of ones, elementary integer operations give
+\[
+ \begin{pmatrix}
+ 1 & \mathbf1^\T & \mathbf1^\T \\
+ \mathbf1 & J & J-F_j\\
+ \mathbf1 & J-F_j^\T & J
+ \end{pmatrix}
+ \ \longrightarrow\
+ 1\ \oplus\
+ \begin{pmatrix}
+ 0&-F_j\\-F_j^\T&0
+ \end{pmatrix}.
+\]
+Subtract the first row from the others, then the first column from the others. Here $\oplus$ denotes direct sum. The determinant is $(-1)^D\det(F_j)^2$. Apply Lemma~\ref{one}.
+\end{proof}
+
+This is a simultaneous encoding. Only the anchor changes between labels. A low-rank hypothesis on the \emph{whole} rejection set would be a different statement. Here a single accepting witness already forces an exponentially large rank. Computing the determinant bit in polynomial time from this description would decide Circuit SAT by setting $V(j,w)=\mathbf1[j=0]F(w)$.
+
+\newpage
+\section{A short computation with long coefficients}\label{power}
+The determinant in Theorem~\ref{gap} is odd exactly when the following field element is 1, with value 0 otherwise. Write $P=P_j$ and
+\[
+ W_b=P^{2^b-1}\bmod g,\qquad
+ W_D=\mathbf1[j\in A(V)] .
+\]
+Indeed the multiplicative group of the field has size $2^D-1$. There is an appealing plan for computing just this bit. Start with $W_1=P$. Use the binary expansion of $D$ and the rule
+\[
+ W_{a+b}=W_a\,(W_b)^{2^a}\bmod g.
+\]
+Doubling and adding one need only $O(\log D)=O(n)$ field multiplications and Frobenius powers. Each field element takes $D$ bits in the chosen basis.
+
+\subsection{The powers are cheap per coefficient}
+For a degree-below-$D$ representative $Q$, raising it to $2^a$ maps an exponent $e$ to $2^ae\bmod 3s$ before reduction, since $X^{3s}=1$. This permutes the residues. To find the coefficient in row $r<D$, invert that permutation at just two residues,
+\[
+ r\qquad\text{and}\qquad D+(r\bmod s).
+\]
+Ignore inverse images at least $D$ and add the remaining coefficients modulo two. Modular exponentiation and inversion take polynomial time in $n$ and the bit length of $a$. This works for succinct input coefficients.
+
+\begin{theorem}\label{cube}
+Computing a specified coefficient of the first product $W_2=P^3\bmod g$ from a coefficient circuit for $P$ is $\oplus\mathrm P$-hard, even when the cube requires no modular reduction.
+\end{theorem}
+\begin{proof}
+Take any circuit $B$ on $r$ bits. Set $L=2^r$, $n=r+3$ and hence $N=8L$. In a single label use the polynomial
+\[
+ P=\sum_{i=0}^{L-1} B(i)X^i+\sum_{i=0}^{L-1} X^{4L-2i}.
+\]
+Its coefficients are computed by comparisons, a parity test and at most one call to $B$. It has degree $4L$ and $12L<2s$. In $P\cdot P^2$, two low exponents give a sum below $4L$ and a doubled high exponent already exceeds $4L$. A high exponent $4L-2i$ pairs with the doubled low exponent $2i$ exactly. Thus
+\[
+ [X^{4L}]W_2=\bigoplus_{i<L}B(i).
+\]
+This is parity of the number of accepting guesses of an arbitrary polynomial-time predicate, using its usual circuit representation.
+\end{proof}
+
+\newpage
+\section{A shortcut that fails even with free remainders}\label{remainders}
+A natural bet is to replace $g$ by many smaller polynomials. Let a deterministic procedure see $n$ and ask for $P_j\bmod h$ for any label $j$ and any monic binary polynomial $h$ of positive degree. Charge $\deg h$ bits, even if the answer is zero. Also allow direct coefficient queries at unit cost. Queries can adapt to all previous answers across all resets. The procedure must output the entire vote word. It has no other access to $V$.
+
+\begin{theorem}\label{short}
+The exact worst-case cost of safety and progress on inputs with a single viable label is $N$. With a polynomial budget, a failing input can be given by a polynomial-size circuit, constructible from the all-zero transcript.
+\end{theorem}
+\begin{proof}
+Follow zero answers. For any label with queried moduli of total degree $d$ and $t$ named coefficients, form the product $H$ of its moduli, with empty product 1. When $d+t<N$, a nonzero polynomial
+\[
+ P=H\left(z_0+z_1X+\cdots+z_t X^t\right)
+\]
+of degree below $N$ can give all these answers. Vanishing at the $t$ named \emph{coefficient positions} imposes at most $t$ homogeneous linear conditions on $t+1$ bits. Take a nonzero solution. Every remainder is zero by divisibility. A polynomial budget lets us multiply, solve and hardwire the short coefficient list in polynomial time, even for named positions near $N$.
+
+At total cost below $N$ every label is still possible as the only viable one. If the word stalls, realize any of them. Otherwise realize a doubly marked label and set the other polynomials to zero. The transcript is unchanged and safety fails. Every such prefix is consistent with the promise, so a procedure cannot evade the bound by running longer only on the empty input.
+
+Conversely, read the $N$ coefficients of label 0. If one is nonzero, double-mark 1. Otherwise double-mark 0. Use the word with a single one immediately before the desired double mark.
+\end{proof}
+
+\subsection{How small could the determinant itself be?}
+Suppose a $d\times d$ binary matrix with entries affine in $N$ independent witness bits has determinant equal to their OR modulo two. Then $d\ge N$. Multilinearization of the determinant has degree at most $d$. The unique multilinear polynomial for OR is $1+\prod_i(1+x_i)$, of degree $N$. Uniqueness follows by successively fixing a variable to 0 and 1. Thus even the $D\times D$ multiplication block of Lemma~\ref{one} is within a factor of six in this model. A circuit can combine many bits nonlinearly. The dimension argument places no bound on its running time.
+
+\newpage
+\section{What an unnamed translation loses}\label{translate}
+The global move in~\cite{mix} uses a random translation in a complementary subspace to mix slowly changing labels. Here we need to preserve the \emph{name} that two resets mark. Consider a separate model in which all translation-invariant data of the truth table are free, including the orbit under XOR translations. Allow queries of named table entries, at unit cost. The algorithm receives no circuit description.
+
+\begin{lemma}\label{orbit}
+Even with the promise of a single accepting pair $(j,w)$, the optimal worst-case number of named queries for safety and progress is $N$. This remains true if the algorithm can probe individual entries of the matrices from Theorem~\ref{gap} at unit cost.
+\end{lemma}
+\begin{proof}
+All singleton tables are translates of one another. In particular every correlation of the form $\sum_x\prod_{\ell} V(x\oplus d_\ell)$, with $x$ the entire input, agrees for all of them. Give that same orbit throughout. Fewer than $N$ negative named answers leave an untested position in every label. On a stall place the singleton anywhere untested. Otherwise place it at an untested position of a double mark. Matrix entries reduce to at most one query by Lemma~\ref{one}. Reading label 0 gives the matching upper bound as on page~\pageref{remainders}.
+\end{proof}
+
+There is also no low-rank anchor for the original singleton test. If its unique hit is $z$ and the failed anchor is $a$, the row and column of $a$ in $K_a$ are all ones. Subtract them as on page~\pageref{rank}. On the other failures the remaining block is minus the permutation matrix of $x\mapsto x\oplus a\oplus z$, which interchanges the two omitted points $a,z$ on the whole cube. The full rank is $qN-1$ over every field.
+
+\subsection{Which question survived?}
+Theorem~\ref{short} refutes the proposed replacement by small remainders. Lemma~\ref{orbit} refutes a different strategy using all relative translations and a few named evaluations. Theorem~\ref{cube} is a reduction, with no unconditional time lower bound. Reading a circuit can reveal a hidden singleton immediately, for example when it is a literal equality test against a stored string.
+
+The remaining task is to exploit or rule out that freedom on \emph{arbitrary} circuits. To refute the conjecture it is enough to produce one descent somewhere, while forbidding the descent into the sole viable label. One need never identify the viable label. To prove the conjecture one has to cover computations that can use the description in ways that neither access model captures. Neither route is settled here.
+
+\newpage
+\section{Context and reproducibility}
+\textbf{What changes across resets.}
+In~\cite{stitch} the resets are correlated random draws from a ternary coloring space. The later column construction~\cite{columns} lets a predictor inspect the entire supplied table. Here the resets are public changes of origin on the label circle. The same label in two views provides the deletion rule. There is no assumption of random draws, hidden syntax or fast mixing. Two ideas from Kernel R motivate this experiment, a global translation~\cite{mix} and the rank of tests on failed runs~\cite{changes}. The oracle separation in~\cite{oracle} relies on oracle access. The construction on pages~\pageref{last}--\pageref{width} adapts the masked gates of~\cite{records} to the affine replay of~\cite{replay} without the high acceptance promise.
+
+\textbf{Relation to pruning.}
+The proof on page~\pageref{prune} is a SAT search by deleting alternatives. Membership comparability~\cite{compare} asks for a vector different from the joint membership vector of several instances. Here the forbidden output for a deletion depends only on the case of one viable label. The special feature of this encoding is a shared circuit with polynomially many residues and a small decoder after every deletion. The determinant example uses a different representation from multi-terminal decision diagrams~\cite{succinct}.
+
+\textbf{Finite checks.}
+Run \texttt{python3 -B check\_vote.py} with Python 3.10 or later and compare with \texttt{vote-expected.txt}. It checks the cyclic votes, list decoders, parity kernels, failed-tape matrices, field arithmetic, cubic coefficient, adaptive transcript construction and singleton ranks. The final gate test exhausts a projection of the sharing calculation. It omits the full table compiler. These finite checks cannot decide the conjecture.
+
+\textbf{Status.}
+Independent review is pending. There is no Lean formalization or priority claim. Nicolas Breuillaud coordinates Kernel R and proposed identity across resets as the target. ChatGPT (OpenAI) developed the mathematical argument, manuscript and checks.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{stitch} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2e883cdb6e67081607c9a7a051c0e7a400c28c4e/papers/hidden-anchor/stitch.pdf}{The cost of stitching three resets}.
+\bibitem{columns} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/474b0545391faab226d9e709d459a0afcda1ccf0/papers/hidden-anchor/columns.pdf}{What can one column change?}.
+\bibitem{mix} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf}{When audits miss slow mixing in training orders}.
+\bibitem{changes} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/coordinates.pdf}{Learning a change of coordinates from failed runs}.
+\bibitem{oracle} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/oracle.pdf}{Rank, stored prefixes and oracle separation}.
+\bibitem{records} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf}{What a table of failed runs can tell us}, pp.~4--8.
+\bibitem{replay} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables/replay.pdf}{The first failed equation in a replay}, p.~2.
+\bibitem{compare} D.~Sivakumar. \href{https://www.sciencedirect.com/science/article/pii/S0022000099916537}{On membership comparable sets}. 1999.
+\bibitem{succinct} M.~Lohrey and M.~Schmidt-Schau{\ss}. \href{https://www.eti.uni-siegen.de/ti/veroeffentlichungen/14-csr.pdf}{Processing succinct matrices and vectors}. 2014.
+\end{thebibliography}
+\endgroup
+\end{document}
