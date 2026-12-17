@@ -128,13 +128,6 @@ open QTree
 variable {W W₁ W₂ Q O : Type*} [Fintype W] [Fintype W₁] [Fintype W₂] [DecidableEq Q]
   [DecidableEq O]
 
-/-- Rewriting the condition of an `if` by an equivalence, whatever the decision procedures. -/
-theorem ite_congr_iff {α : Type*} {P R : Prop} {_ : Decidable P} {_ : Decidable R} (h : P ↔ R)
-    (a b : α) : (if P then a else b) = if R then a else b := by
-  have := propext h
-  subst this
-  congr
-
 /-- The probability under the weights `ρ` that the answers agree with `α` on the set `A`. -/
 def cylProb (ev : W → Q → ZMod 2) (ρ : W → ℝ) (A : Finset Q) (α : Q → ZMod 2) : ℝ :=
   ∑ w with ∀ q ∈ A, ev w q = α q, ρ w

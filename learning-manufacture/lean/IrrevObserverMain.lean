@@ -1,6 +1,7 @@
 module
 
 public import IrrevObserverTree
+public import IrrevObserverProduct
 
 /-! # Theorem 2 item 2, abstract form: no local observer separates the three systems
 
@@ -18,7 +19,10 @@ the section "What any sequence of local tests can see").
   backward, system 3 forward and backward" give the same output law to every such observer.
   `theorem2_item2_transcript` : the same for the full transcript of a deterministic observer.
 * `theorem2_item2_additive` : the hypotheses hold for the rules `Y = σ X + Z` with `σ` a
-  permutation of sites and `k`-wise uniform noise (rules (9), with reset sites).
+  permutation of sites and `k`-wise uniform noise (with reset sites: `reset_kWiseFresh`).
+* `rules9_kWiseFresh`, `theorem2_item2_rules9` : the hypotheses and the conclusion for the rules (9) themselves, `Y = X + Z` and
+  `Y = T X + Z` on three groups of sites (`cycleT`), with `Z` three independent draws from a
+  `k`-wise uniform noise law `q`: the only remaining input is the `k`-wise uniformity of `q`.
 * Non-vacuity: `swapKernel_chain_ne_fresh` (the two-site rule of `example_kWiseFresh` satisfies
   the hypotheses at `k = 1` and its chain is not fresh noise) and `budget_example`.
 * Interventions (`respKernel`, `trialAns`, `trialLaw`, `TrialBudget`): `M` trials with
@@ -108,6 +112,53 @@ theorem theorem2_item2_additive {k : ℕ} (τ : V ≃ V) {q : Cfg V → ℝ} (hq
     KWiseFresh k (addKernel ⇑(sitePerm τ) q) ∧
       KWiseFresh k (revKernel (addKernel ⇑(sitePerm τ) q)) :=
   ⟨(kWiseFresh_addKernel_iff _ _).2 hq, kWiseFresh_rev_sitePerm τ hq⟩
+
+/-- The cyclic map of rules (9) on three groups of sites `Fin 3 × W`:
+`(T x) (i, w) = x (i - 1, w)`, i.e. `T (x₁, x₂, x₃) = (x₃, x₁, x₂)`. -/
+def cycleT (W : Type*) : Cfg (Fin 3 × W) ≃+ Cfg (Fin 3 × W) :=
+  sitePerm ((Equiv.subRight (1 : Fin 3)).prodCongr (Equiv.refl W))
+
+theorem cycleT_apply {W : Type*} (x : Cfg (Fin 3 × W)) (i : Fin 3) (w : W) :
+    cycleT W x (i, w) = x (i - 1, w) :=
+  rfl
+
+/-- Theorem 2 item 2, first two sentences, for the rules (9): for every input state and every
+set of at most `k` sites the next values are independent fair bits under `Y = X + Z` and
+`Y = T X + Z`, and the reversed chains have the same property. -/
+theorem rules9_kWiseFresh {W : Type*} [Fintype W] [DecidableEq W] {k : ℕ} {q : Cfg W → ℝ}
+    (hq : KWiseUniform k q) :
+    let Z : Cfg (Fin 3 × W) → ℝ := blockLaw fun _ => q
+    KWiseFresh k (addKernel id Z) ∧ KWiseFresh k (revKernel (addKernel id Z)) ∧
+      KWiseFresh k (addKernel ⇑(cycleT W) Z) ∧
+      KWiseFresh k (revKernel (addKernel ⇑(cycleT W) Z)) := by
+  intro Z
+  have hZ : KWiseUniform k Z := kWiseUniform_blockLaw fun _ => hq
+  have h₂ := theorem2_item2_additive (Equiv.refl (Fin 3 × W)) hZ
+  have h₃ := theorem2_item2_additive ((Equiv.subRight (1 : Fin 3)).prodCongr (Equiv.refl W)) hZ
+  exact ⟨h₂.1, h₂.2, h₃.1, h₃.2⟩
+
+/-- **Theorem 2 item 2 for the rules (9).** Let `q` be a `k`-wise uniform noise law on the
+`m` sites `W` of a group and `Z = blockLaw (fun _ => q)` three independent draws from `q`.
+The reversible rule `Y = X + Z` and the cyclic rule `Y = T X + Z` are `k`-wise fresh, so are
+their reversals, and every observer with private coins reading at most `k` distinct sites per
+frame gets the same output law from fresh noise and from both systems, forwards and
+backwards. -/
+theorem theorem2_item2_rules9 {W : Type*} [Fintype W] [DecidableEq W] {k t : ℕ}
+    {q : Cfg W → ℝ} (hq : KWiseUniform k q)
+    (R : RandObserver C (Fin (t + 1) × (Fin 3 × W)) O) (hR : ∀ c, Budget k (R.tree c))
+    (o : O) :
+    let Z : Cfg (Fin 3 × W) → ℝ := blockLaw fun _ => q
+    R.law movieAns (chainLaw (uniformLaw _) (addKernel id Z) t) o =
+        R.law movieAns (freshLaw t) o ∧
+      R.law movieAns (revPath (chainLaw (uniformLaw _) (addKernel id Z) t)) o =
+        R.law movieAns (freshLaw t) o ∧
+      R.law movieAns (chainLaw (uniformLaw _) (addKernel ⇑(cycleT W) Z) t) o =
+        R.law movieAns (freshLaw t) o ∧
+      R.law movieAns (revPath (chainLaw (uniformLaw _) (addKernel ⇑(cycleT W) Z) t)) o =
+        R.law movieAns (freshLaw t) o := by
+  intro Z
+  obtain ⟨h₂, h₂', h₃, h₃'⟩ := rules9_kWiseFresh (W := W) hq
+  exact theorem2_item2 h₂ h₂' h₃ h₃' R hR o
 
 /-- Non-vacuity: the two-site rule `swapKernel` satisfies the hypotheses at `k = 1`, and its
 stationary chain over two frames is not fresh noise. -/

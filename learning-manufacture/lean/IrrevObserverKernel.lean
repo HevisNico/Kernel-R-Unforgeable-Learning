@@ -70,6 +70,13 @@ namespace Irrev.Observer
 
 open Finset
 
+/-- Rewriting the condition of an `if` by an equivalence, whatever the decision procedures. -/
+theorem ite_congr_iff {α : Type*} {P R : Prop} {_ : Decidable P} {_ : Decidable R} (h : P ↔ R)
+    (a b : α) : (if P then a else b) = if R then a else b := by
+  have := propext h
+  subst this
+  congr
+
 /-- States: one bit at every site. -/
 abbrev Cfg (V : Type*) := V → ZMod 2
 
