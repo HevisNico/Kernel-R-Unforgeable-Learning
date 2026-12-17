@@ -179,6 +179,18 @@ Which restrictions come from the input bits, and which depend on having recorded
 
 The lower bounds concern tests on raw inputs. An algorithm can still use the recovered gates. The results leave $\mathsf P$ versus $\mathsf{RP}$ open.
 
+## One equation beyond the triples
+
+[Research note, 15 pages](implication.pdf) · [LaTeX source](implication.tex) · [Degree solver and checks](check_implication.py)
+
+What remains after binary elimination of all affine equations witnessed on at most three columns? Let $\mathcal A(S)$ be the space of affine equations of the stored rows and $\mathcal A_j(S)$ the span of those using at most $j$ variable positions. The reduction can enforce
+$\mathcal A(S)=\mathcal A_3(S)\oplus\langle p\rangle$ and $\mathcal A_3(S)=\mathcal A_t(S)$ in both cases. The single remaining parity $p$ is supplied. The unknown bit is whether it vanishes on the whole triple closure.
+
+- [Pages 2–3](implication.pdf#page=2) separate two questions. For every polynomial-time generator producing valid tables on **all** inputs, does a deterministic polynomial-time decider for that generator exist? This is equivalent to $\mathsf P=\mathsf{RP}$. One algorithm receiving any promised table is equivalent to $\mathsf{prP}=\mathsf{prBPP}$.
+- [Pages 4–7](implication.pdf#page=4) calculate the exact rank before and after sharing. The table consists of distinct failed runs with exact local frequencies and unique replay.
+- [Pages 8–12](implication.pdf#page=8) construct consistent distributions on sets of up to $cN$ columns for a constant $c>0$. They give the right local frequencies through order $t$, joint uniformity on input sets in range and odd terminal parity, even on no instances. There is then no joint distribution on complete runs extending them.
+- [Pages 13–14](implication.pdf#page=13) prove linear degree lower bounds for polynomial calculus over each field and for real sums of squares in the stated encoding. The fixed-degree algorithm can certify no on other examples. The lower bounds use redundant contradictory tests that an unrestricted algorithm could remove. They leave ordinary $\mathsf P$ versus $\mathsf{RP}$ open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -235,6 +247,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [note on the last affine equation](implication.pdf#page=4), check the private copies and the independence of the parent products, the overlap argument on page 9 and the transfer of the local laws to recorded columns on page 12.
 - In the [hierarchy note](hierarchy.pdf#page=4), check the input decoder, the product of spans on page 5, the normalization on page 8 and the order of the replacements on page 13.
 - In the [replay note](replay.pdf#page=2), check why one equation works globally, why the parent directions stay independent along a branch and why the guard on page 8 spans all rows after erasing the output.
 - In the [oracle note](oracle.pdf#page=3), check the exponent in the list bound, the frozen lengths on page 4 and why triple closure fails to determine the last column on page 7.
@@ -304,6 +317,9 @@ python3 check_replay.py | diff -u replay-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode hierarchy.tex
 pdflatex -halt-on-error -interaction=nonstopmode hierarchy.tex
 python3 check_hierarchy.py | diff -u hierarchy-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode implication.tex
+pdflatex -halt-on-error -interaction=nonstopmode implication.tex
+python3 check_implication.py | diff -u implication-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -337,6 +353,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Oracle separation](check_oracle.py) | Prefix costs, Fourier norms, optimal small lists, avoidance, conditional frequencies and augmented rank | [oracle-results.txt](oracle-results.txt) |
 | [Replay equations](check_replay.py) | Triple recovery, fixed discrepancies, subspace search, affine restrictions, the guard and the code | [replay-results.txt](replay-results.txt) |
 | [Degree hierarchy](check_hierarchy.py) | Backward elimination, masked inputs, code distance, transposition, count trees, votes, distinct sets and a test learned from stored rows | [hierarchy-results.txt](hierarchy-results.txt) |
+| [One equation](check_implication.py) | Logical and shared ranks, last-gate projections, uniform inputs, local edge laws, character phases and polynomial calculus | [implication-results.txt](implication-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
