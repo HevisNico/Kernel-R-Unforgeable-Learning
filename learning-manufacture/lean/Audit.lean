@@ -1159,6 +1159,24 @@ import IrrevCapCycle
 import IrrevCapConstruct
 import IrrevCapQuant
 import IrrevCapTheorem
+import IrrevBridgeEntropy
+import IrrevBridgeGerberPhi
+import IrrevBridgeEntropyCurve
+import IrrevBridgeGerber
+import IrrevBridgeGerberExamples
+import IrrevBridgeLocalEntropy
+import IrrevBridgeLocalNoise
+import IrrevBridgeLocalGerber
+import IrrevBridgeLocalLemma
+import IrrevBridgeLocalGraph
+import IrrevBridgeConverseFano
+import IrrevBridgeConverse
+import IrrevBridgeLink
+import IrrevBridgeRate
+import IrrevBridgeArrow
+import IrrevBridgeTheorem
+import IrrevBridgeInfo
+import IrrevBridgeDeadlines
 
 /-! # Axiom audit
 
@@ -1415,7 +1433,12 @@ def auditedModules : List Name := [
   `IrrevCapUpperChain, `IrrevCapUpperRemoval, `IrrevCapUpperAsym, `IrrevCapUpperPredict,
   `IrrevCapUpperCodes, `IrrevCapRenyi, `IrrevCapPredMinimax, `IrrevCapPredRisk, `IrrevCapPredBound,
   `IrrevCapPredSensor, `IrrevCapPredRules, `IrrevCapPredBridge, `IrrevCapLimit, `IrrevCapCycle,
-  `IrrevCapConstruct, `IrrevCapQuant, `IrrevCapTheorem
+  `IrrevCapConstruct, `IrrevCapQuant, `IrrevCapTheorem,
+  `IrrevBridgeEntropy, `IrrevBridgeGerberPhi, `IrrevBridgeEntropyCurve, `IrrevBridgeGerber,
+  `IrrevBridgeGerberExamples, `IrrevBridgeLocalEntropy, `IrrevBridgeLocalNoise,
+  `IrrevBridgeLocalGerber, `IrrevBridgeLocalLemma, `IrrevBridgeLocalGraph, `IrrevBridgeConverseFano,
+  `IrrevBridgeConverse, `IrrevBridgeLink, `IrrevBridgeRate, `IrrevBridgeArrow, `IrrevBridgeTheorem,
+  `IrrevBridgeInfo, `IrrevBridgeDeadlines
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
