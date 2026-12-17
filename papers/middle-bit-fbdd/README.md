@@ -1,6 +1,6 @@
 # The middle product bit with adaptive read-once queries
 
-These two research drafts study bit $n-1$ of $xy$ for unsigned $n$-bit words.
+These three research drafts study bit $n-1$ of $xy$ for unsigned $n$-bit words.
 A deterministic free binary decision diagram (FBDD) can choose its next bit
 after every answer. No directed path can read a bit twice. An ordered binary
 decision diagram (OBDD) follows a single order. Size counts internal nodes.
@@ -12,7 +12,37 @@ proofs need independent review. The Lean results in
 apply to the earlier fixed-order result. There is no Lean verification of
 these extensions.
 
-## Read the results
+## Latest results
+
+[Two cuts for the middle product bit](delayed.pdf) · [TeX](delayed.tex)
+
+| Setting | Proposed bound | Where to check |
+| --- | --- | --- |
+| Exact, unrestricted FBDD | $\Omega(2^{28n/37})$, improving $\Omega(2^{3n/4})$ | Sections 4–9, using the size versus error paper below |
+| Uniform error at most $2^{-\alpha n}$, fixed $0<\alpha\le .37839$ | $\log_2 S=2\alpha n+O_\alpha(\log n)$, matching an ordered construction | Same proof, with the upper bound in Section 28 of the earlier paper |
+| Exact, a constant fraction of odd pairs have only short runs at the cut in Section 1 | $\Omega(2^{6n/5})$ | Sections 1–3, independent of both cut certificates |
+
+A run is a consecutive interval of bit positions already read in one word.
+In the last row each run has length at most $\lfloor n/32\rfloor$ at the
+specified cut. Queries need not be consecutive in time. Section 4 gives a
+schedule with $2^{n/5}$ equiprobable read sets at that cut. The proof pays
+no factor for the number of sets.
+
+More generally, let $d$ count the lower hidden positions in Section 1.
+For each such position, the program has read that bit and a whole window
+of $\lfloor n/32\rfloor+1$ opposite bits. If $S\le 2^{\lfloor6n/5\rfloor-s}$,
+then $d\ge s-t$ on all but $O(2^{-t})+2^{-\Omega(n)}$ of independent
+uniform odd pairs for $0\le t\le s$. This is a necessary condition on
+any program saving nodes. The ordered upper bound remains $O(2^{6n/5})$.
+
+The unrestricted improvement uses a different cut. It delays a stop
+when a long internal run reaches into the opposite end. The contact
+persists under further queries as long as the ends stay disjoint.
+Keeping the contribution of missing matches to the number of adjacent
+pairs improves one Fourier bound. The new note calls the size versus
+error paper A and the schedules paper B.
+
+## Earlier results used in the proofs
 
 [Adaptive schedules for the middle product bit](six-fifths.pdf) · [TeX](six-fifths.tex)
 
@@ -31,7 +61,7 @@ the event of reaching it.
 
 [The middle product bit with adaptive read-once queries](main.pdf) · [TeX](main.tex)
 
-For **unrestricted** FBDDs the proposed exact lower bound is
+For **unrestricted** FBDDs this earlier draft gives the exact lower bound
 $\Omega(2^{3n/4})$, up from
 [$\Omega(2^{8n/11})$](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c867967286aea89e88c8fde823114483aafec9d/papers/middle-bit-fbdd/main.pdf).
 The ascending ordered construction still gives $O(2^{6n/5})$.
@@ -40,7 +70,7 @@ the proposed proof gives $\log_2 S=2\alpha n+O_\alpha(\log n)$, matching
 an ordered construction. The small margin past $3/8$ absorbs the
 polynomial loss in the exact lower bound.
 
-## How the unrestricted proof works
+## How the earlier unrestricted proof works
 
 At a node, group the retained prefixes by a bounded number of label bits.
 Within a group, small error and a common continuation force nearly equal
@@ -82,16 +112,30 @@ python3 -I -S certificate.py
 python3 -I -S cosine.py
 python3 -I -S checks.py
 python3 -I -S check_frontiers.py
+python3 -I -S delayed.py
+python3 -I -S check_delayed.py
 pdflatex -no-shell-escape -halt-on-error main.tex
 pdflatex -no-shell-escape -halt-on-error main.tex
 pdflatex -no-shell-escape -halt-on-error six-fifths.tex
 pdflatex -no-shell-escape -halt-on-error six-fifths.tex
+pdflatex -no-shell-escape -halt-on-error delayed.tex
+pdflatex -no-shell-escape -halt-on-error delayed.tex
 ```
 
-All four Python checks use only the standard library. The recorded
+All six Python checks use only the standard library. The recorded
 output in [verified.txt](verified.txt) was obtained with Python 3.12.
 Keep assertions enabled.
 
+- [delayed.py](delayed.py) uses the linear forms in certificate.py
+  and the transfer checks in cosine.py. It verifies all 77 systems in
+  [delayed.json](delayed.json) using 686 positive integer multipliers.
+  It also checks the three additional cosine estimates and the numerical
+  margin in Section 2. Use `python3 delayed.py --generate` with NumPy and
+  SciPy in a separate copy to rediscover the multipliers.
+- [check_delayed.py](check_delayed.py) tests both cuts on words of lengths
+  2–7, including every positive precision, contact conditions for the same
+  run and all single-query extensions with disjoint ends and nonincreasing
+  precision. It checks 3,710,966 such transitions.
 - [check_frontiers.py](check_frontiers.py) tests the low-prefix formulas,
   equal rows and signed changes for word lengths 5–11, the cut transitions
   for length 10, near-equal rows for lengths 5–10, and the rounded ascending
@@ -110,7 +154,19 @@ Keep assertions enabled.
   each two-group Walsh second moment before the valuation restriction,
   and the upper bound after restriction. Section 29 gives the ranges and counts.
 
-## Reading the certificate
+## Reading the delayed cut certificate
+
+Section 9 of the new note lists the 32, 42 and 3 systems in the three
+families. The first two flags of a `both` key choose the internal run
+in A and the split at $i+j=r$. The next field distinguishes the two
+ways a delay reaches its threshold (`wait` and `limit`) from the four
+cases for a stop under the earlier rule (`below`, `small`, `low`, `past`).
+The other families use the six ratio intervals and the orientation of
+the internal run described in Sections 7–9. As in the preceding paper,
+`hit` adds a necessary joint test when the overlap is positive and
+`zero` imposes zero overlap. All coordinates are scaled by $K$.
+
+## Reading the earlier certificate
 
 Each key in [cuts.json](cuts.json) identifies one case from Section 26.
 All counts are normalized by $K$. Coordinate `z` represents the depth $h/K$
@@ -137,7 +193,16 @@ To rediscover a certificate in a separate working copy, issue
 rewrites `cuts.json` in that copy. Different valid multipliers can result.
 The numerical solver only proposes weights. The exact verifier checks them.
 
-## Review priorities for the unrestricted draft
+## Review priorities
+
+For the new note, check the selection among four cores and the use of
+odd references in Sections 2–3. In Section 5 check the terms for both
+types of missing match. In Sections 6–9 check that an active delay
+persists, that the two crossing alternatives cover all cases and that
+the inequalities in `systems()` are necessary. The numerical certificate
+does not establish these analytical and combinatorial implications.
+
+The following points concern the earlier size versus error draft.
 
 1. Check the transition from a common continuation to agreement on almost
    every full suffix, and from there to the affine lift in Sections 5–7.

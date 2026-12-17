@@ -1,0 +1,529 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Research draft prepared with ChatGPT},
+pdftitle={Two cuts for the middle product bit},
+pdfsubject={Adaptive lower bounds and an obstruction to saving nodes}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{3.5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.225}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\hypersetup{citecolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Two cuts for the middle product bit}
+\fancyhead[R]{\color{teal}\caps{Research draft}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R research discussion \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dist}[1]{\lvert #1\rvert_N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Hbin}{H_2}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\snap}{\repo/blob/c0f7ffc686ead1122556d8cdf06cf989f18199e5/papers}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathcal L}
+\newcommand{\thetaSet}{\Theta_0}
+\newcommand{\pins}{\mathcal T}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\Rho}{\rho}
+\newcommand{\cbase}{\repo/blob/0f5e86505f0ee27ed494a07affc3266d757bf058/papers/randomized-boolean-branching-programs}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\newcommand{\firstnote}{\repo/blob/fe0e47eda8c0171436ec2035719159edd4461089/papers/middle-bit-fbdd}
+\newcommand{\Aref}[1]{\href{\firstnote/main.pdf}{A\,\S#1}}
+\newcommand{\Brefs}[1]{\href{\firstnote/six-fifths.pdf}{B\,\S#1}}
+\newcommand{\odd}{\mathrm{odd}}
+\newcommand{\gap}{d_{\rm low}}
+\thispagestyle{first}
+{\color{teal}\caps{Kernel R \enspace / \enspace Research draft \enspace / \enspace 17 December 2026}}\par
+\vspace{6pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries Two cuts for the middle\\product bit\par}
+\vspace{4pt}
+{\color{slate}\large What a smaller adaptive program would have to read}\par
+\vspace{8pt}
+Consider a deterministic free binary decision diagram (FBDD) for bit $n-1$
+of the product of two unsigned $n$-bit words. Each answer may determine
+the next variable. No directed path can query a variable twice. Write $S$
+for the number of internal nodes. The ordered upper bound is $O(2^{6n/5})$.
+We give two lower bounds with different conclusions.
+
+\band{\textbf{Theorem 1.} In every exact FBDD, complete the queries as in
+Section 1 and take the cut defined there. If a positive constant fraction
+of odd input pairs have no run of more than $\lfloor n/32\rfloor$ read
+positions in either word at that cut, then
+\[
+                            S=\Omega(2^{6n/5}).
+\]
+Here a run means consecutive positions in the binary expansion. Their
+query times need not be consecutive.}
+
+In fact we bound the number of read positions where the opposite word
+has a long run. A saving of $s$ bits in the size exponent forces at least
+$s-t$ such positions on all but $O(2^{-t})+2^{-\Omega(n)}$ of the odd pairs.
+This works for exponentially many different read sets, with no counting
+penalty for their number.
+
+\band{\textbf{Theorem 2.} Without a condition on the read sets, every exact
+FBDD has size $\Omega(2^{28n/37})$. At uniform error at most $2^{-\alpha n}$
+the minimum size satisfies
+\[
+             \log_2 S_{\rm free}(n,2^{-\alpha n})
+                       =2\alpha n+O_\alpha(\log n)
+             \qquad(0<\alpha\le .37839)
+\]
+for fixed $\alpha$. An ordered diagram attains the upper bound.}
+
+The first proof uses a single varying word and no cut certificate. The second
+delays a stopping rule when an internal run touches the opposite end.
+It improves the previous exponent $3/4$. The unrestricted exact exponent
+remains open.
+
+{\small\color{slate}\textit{Status.} Proposed proofs for independent review.
+We cite the \href{\firstnote/main.pdf}{size versus error draft} as A and the
+\href{\firstnote/six-fifths.pdf}{schedules draft} as B at revision
+\texttt{fe0e47e}. All logarithms are binary.}
+
+\pg{A necessary condition for saving nodes}
+Complete every path using the construction of \Brefs{1} with singleton lists.
+Each new chain tests the variables missing at an incoming edge, with identical
+successors for both answers. Each vertex now has a fixed read set. At most
+$2S+1$ chains were inserted, and a first crossing depending on the read set
+can stop at at most one vertex of each chain. Thus there are at most $3S+3$
+possible stops. The statement applies to any choice of orders on the chains.
+
+\sub{The cut}
+Use $I=[0,n)$ with integer endpoints and positions. Write $A$ for the read
+positions of $x$ and $B$ for those of $y$ reflected by $v\mapsto n-1-v$.
+Put $X=|A|$, $Y=|B|$, $h=X+Y$. Write $j$ for the length of the initial run
+of $A$, $i$ for the length of the final run of $B$. Empty ends are allowed.
+Let $k=\lfloor6n/5\rfloor$ and $r=\lfloor n/32\rfloor$. Define
+\[
+     L=[0,\min(j,r)),\quad P=[n-\min(i,r),n),\quad
+     w_*=|A\cap P|,\quad g_*=|B\cap L|.
+\]
+Stop at the first equality
+\begin{equation}\label{cross}
+                   h=k+t,\qquad t=\min(w_*,g_*).
+\end{equation}
+The right side is nondecreasing. The difference starts negative and is
+nonnegative by $k+r$, increasing by at most one at a step.
+
+\sub{Positions below the top grid}
+Let $U=I\setminus A$, $V=I\setminus B$. Take the hidden sets of \Aref{2},
+\[
+ H_x=A\setminus(V-\{0,\ldots,r\}),\qquad
+ H_y=B\setminus(U+\{0,\ldots,r\}).
+\]
+The hidden read positions among the highest $r$ ordinary positions are
+exactly $A\cap P$ and $B\cap L$. Let
+\[
+           \gap=|H_x\setminus P|+|H_y\setminus L|.
+\]
+For example a contribution from $x$ is a read position $u<n-r$ with
+$[u,u+r]\subseteq B$. For $y$ reverse the coordinates. If both words
+have all read runs of length at most $r$, then $\gap=0$.
+
+\band{\textbf{Quantitative form.} For independent uniform odd words,
+with absolute constants,
+\[
+           \E_{\odd}2^{-\gap}\le O(S\,2^{-k})+2^{-\Omega(n)} .
+\]
+This implies Theorem 1. If $S\le 2^{k-s}$, the event $\gap\le s-t'$
+has probability at most $O(2^{-t'})+2^{-\Omega(n)}$ for $0\le t'\le s$,
+by counting on the good inputs as in Section 3.}
+
+\pg{One varying word always gives enough precision}
+At the cut~\eqref{cross} we prove a discrepancy bound uniform in the masks,
+even when the sets vary with the input. Take
+\[
+        c=.84675,\qquad \beta=.1765,\qquad \kappa=.24.
+\]
+Use the clipped cosine estimate of \Aref{12--13} with this triple.
+The same proof applies since $c^{-1}\le 2^\kappa$ and the transfer bound
+is certified in Section 9. A core $C$ in a candidate varying word with
+$d$ outside reads gives the score
+\[
+                      \beta(n-|C|)-\kappa d.
+\]
+We need only intervals at the ends. Reflection preserves the lengths and
+outside counts.
+
+\sub{Two estimates for the same cut}
+Write $b=|L|+|P|$. First try $L$ in $x$ and $P$ in $y$. They consist
+entirely of read positions in those respective words. The better of the
+two scores is at least their average,
+\[
+        \beta n-\kappa h/2+(\kappa-\beta)b/2 .
+\]
+Next try $L\cup P$ in each word. These disjoint intervals cover a total
+of $b+w_*+g_*\ge b+2t$ reads over the two words. Averaging now gives
+\[
+        \beta n-\kappa h/2+(\kappa/2-\beta)b+\kappa t .
+\]
+The first bound increases and the second decreases in $b$. They agree at
+$b=2\kappa t/\beta$. The maximum score $M$ therefore satisfies
+\begin{align*}
+ M&\ge(\beta-3\kappa/5)n-
+       \big(\kappa/2-(\kappa-\beta)\kappa/\beta\big)t\\
+ &\ge (1/32+7/35300)n ,
+\end{align*}
+using $t\le n/32$. Choose the word and core from the read set, breaking
+ties deterministically.
+
+\sub{Why selection after the queries is legitimate}
+Keep the other word at its reference value or flip one specified unread
+bit in it. Allow a bounded number of pins in the varying word. The product
+of clipped factors outside $C$ times $2^{\kappa d+O(1)}$ bounds each
+characteristic function in modulus. As in \Aref{12}, summing with reciprocal
+frequency weights has expectation at most $O(n)$ times two to the negative
+score, for each fixed core and budget. A specified flip preserves uniformity.
+Markov and a polynomial union bound give discrepancy at most $2^{-r}$
+for every qualifying choice except on $2^{-\Omega(n)}$ of inputs. This
+bound applies to every outside mask with the given budget at once.
+Restrict to odd words only after taking this union bound.
+
+\pg{From discrepancy to an exact node count}
+Put $N=2^n$. Fix a stopping node and the actual suffix. Compare two
+good odd input pairs reaching the node at that suffix. Use the orientation
+chosen in Section 2, calling the varying word $x$ locally. At least a
+linear number of its bits are free, since the score is at most $\beta$
+times the number of free positions outside the core.
+
+\sub{A bounded number of labels}
+Use the affine comparison in \Aref{6--7} directly on sections with $y$
+fixed, including each single unread flip of $y$. Partition $x$ into blocks
+of length $\lfloor r/3\rfloor$, with a possible shorter last block. For
+each first free digit $a$ of a block give the half-circle label of
+$2^ay\bmod N$. One label bit per start suffices for all sections,
+since flipping a common suffix bit toggles that label in both references
+or in neither. Compare only like labels.
+
+At each start the fraction of changes of the true output when the digit
+is toggled differs from $2\dist{2^a y}/N$ by at most $2^{1-r}$, by
+the discrepancy bound with that digit pinned. The fractions agree for
+the two prefixes by exactness. On the common half-circle this bounds
+the difference of the increments by $O(N2^{-r})$ modulo $N$.
+Doubling within each block gives a sum of absolute coefficients $o(N)$.
+The constant of the affine lift, centered at the zero varying pattern,
+has modulus $<N/4$ for large $n$. Otherwise the two outputs would differ
+on an interval of positive relative length even after allowing for
+the coefficient sum, contradicting discrepancy and exactness.
+
+Mark the last two free digits of each block, or the only one. For every
+prescription each of $[0,4N2^{-r})$ and $[-4N2^{-r},0)$ has positive
+mass. The two-target argument in \Aref{7} gives a difference of modulus
+at most $8N2^{-r}$ throughout the section. These sections cover every
+single-bit flip of the common suffix.
+
+\sub{Charging each input}
+Subtracting comparisons gives only $O(1)$ visible patterns by the window
+argument of \Aref{2}. The bins now meet arcs of a constant number of bin
+widths and only boundedly many windows are needed. Specify the $\gap$
+lower hidden bits and the smaller group of high hidden bits, of size $t$.
+The remaining changes are grid multiples of $2^{n-r}$ in just one word.
+Its fixed odd multiplier permutes that grid, leaving $O(1)$ choices.
+
+Thus at fixed suffix there are $O(2^{\gap+t})$ good odd prefixes.
+Weight each by $2^{-\gap}$. Summing over $2^{2n-h}$ suffixes and
+normalizing by $2^{2n-2}$ gives $O(2^{-k})$ per stopping vertex.
+The total good weight is $O(S2^{-k})$, proving Section 1. On the good
+part of the stated tail event the weight is at least $2^{t'-s}$.
+Add the exception probability after this estimate. \hfill$\square$
+
+\pg{How the two cuts differ}
+\sub{An example with many different read sets}
+Let $5$ divide $n$. In each five-position block, read offsets $1,2$ of
+$x$ and then offset $3$ or $4$ according to the answer at offset $1$.
+Read offsets $1,2,3$ of $y$. Finish all these blocks before continuing
+in any read-once manner. Offset zero is skipped in every block up to this
+point. The cut of Section 1 occurs at exactly $6n/5$ queries. There are
+$2^{n/5}$ equiprobable read sets even on independent odd inputs.
+The longest run is at most three. Theorem 1 forces $\Omega(2^{6n/5})$
+nodes in any exact program following this schedule, regardless of how
+it orders the blocks or continues afterwards.
+
+The condition can fail. For example, the pairwise ascending schedule at
+this cut has a long middle overlap and many lower hidden positions.
+That schedule has a separate proof in \Brefs{1--3}. A program could mix
+long runs with scattered choices, escaping both arguments. We turn to a
+bound that applies on every schedule.
+
+\sub{Notation for the unrestricted bound}
+In the rest of the note use A's full ends, with
+$P=[n-i,n)$, $L=[0,j)$, $w=|A\cap P|$ and $g=|B\cap L|$.
+Return to the full sets $U,V$ of free positions from Section 1.
+For a precision $r$, put
+\[
+  E=I\setminus(V-\{0,\ldots,r\}),\quad
+  F=I\setminus(U+\{0,\ldots,r\}),\qquad e=|E|,\quad f=|F|.
+\]
+Thus $E$ keeps $P$ and trims $r$ positions from the right of each
+other run of $B$. The same rule with reflection gives $F$ from $A$.
+An internal run in $B$ contributes if it is disjoint from $P$ and longer
+than $r$. An exchange of words includes reflecting all positions.
+
+\band{\textbf{Extra counting option.} Suppose $f=j$. At precision $r$,
+if $e-i+j\le r$, a valid exponent in the minimum defining
+$\mathcal L_+(r)$ of \Aref{15} is $w$.}
+
+Indeed, describe the $w$ hidden read bits of $x$ on $P$. The changes
+now lie in $E\setminus P$ and $L$. Every remaining possible change of $x$
+is supported strictly below $n-r$. Thus a nonzero such change gives
+least valuation below $n-r$. The simultaneous count of \Aref{3} costs
+only a polynomial since the two interval unions have total length at most
+$r$. For changes in $y$ alone the one-word count applies since $j\le r$.
+Both estimates hold simultaneously over all these interval unions.
+Use this option in both orientations. It preserves equality with the
+end estimate when no internal run contributes, since then $j\le r$
+already gives the option $w$.
+
+\pg{Recovering an extra factor at a missing match}
+For the one-word cosine test of \Aref{12} also use both end rows of
+\Aref{16} and $(c,\beta,\kappa)=(.29731,.6036,1.75)$.
+In the one-word spectral test also allow
+$\theta\in\{.07,.09,.13,.20,.40\}$.
+The binomial bound in \Aref{11} works for every fixed $0<\theta<1/2$.
+For the two-group test of \Aref{20--21} use either group's slope
+independently from $.09,.13,.20,.40$. No part of the second moment
+depends on the slopes.
+
+\sub{An additional row for the combined test}
+Use the arbitrary frozen intervals and notation of \Aref{16--19}.
+In particular $S\subseteq L$ has size $s$, $D$ in the middle has size $c$,
+and $m_0=n-h'+W+G$, $L_0=n-i-j-c$. We may ignore either end by using
+$(\beta,\kappa)=(0,0)$ there. The new row is
+\[
+  P_1=3/2,\quad P_2=3,\quad \gamma=.2692,\quad\delta=.053,
+  \qquad \beta_x+\beta_y+.606\le1.
+\]
+It gives the same sufficient score as in A,
+\begin{equation}\label{gain}
+  m_0/2+\delta(2m_0-L_0)+\gamma c+
+  \beta_x i-\kappa_x W+\beta_y(j-s)-\kappa_y(G-s).
+\end{equation}
+Use it when the score exceeds $r+\eta K$, where $\eta=10^{-6}$.
+
+\sub{Proof of the improvement}
+At a frequency of valuation $l$, let $t$ count lost positions of $D$
+with $d-l<j$. Let $z$ count the other $d$ for which $d-l$ is read in
+the first word, before marking. Let $m$ count matches and $b$ adjacent
+pairs after marking. Keep the two positive terms in the run count from
+\Aref{18}. Up to bounded additive losses it gives
+\[
+  m\ge m_0-l+t+z,\qquad
+  b\ge 2m-(L_0-l+t)\ge 2m_0-L_0-l+t+2z.
+\]
+The run bound just used assumes $l<n-i-j$. Indeed there are at most
+$L_0-l+t$ slots in boundedly many intervals. Each hole can add at most
+one run. For $l\ge n-i-j$ use the direct check in Section 6.
+
+For the second Hölder factor clip at $.6571$. Its deletion cost is
+$\kappa=.606$ per missing factor in the norm. The cubic transfer
+estimate gives decay $3\gamma$ per digit before taking the cube root.
+For the first factor the norm gains $m/2+.053 b$. Inserting the last
+display and paying $.606(t+z)$ leaves a loss of $.053t$ in addition
+to $.553l$. Since $t\le l$, the total loss is at most $.606l$.
+The $z$ terms cancel exactly. This is the reason for the new clip.
+
+\pg{Delaying the cut at a long internal run}
+If $l\ge n-i-j$, all of $D$ is lost, so $t=c$, $z=0$, $m=b=0$.
+Here $m_0\le L_0$ makes both final lower bounds in Section 5 nonpositive.
+The same loss estimate follows. The weighted Hölder and Markov argument of
+\Aref{19} now sums the harmonic series with valuation factor
+$2^{(.606+\beta_x+\beta_y)l}$, which is admissible. It averages over the
+extra frozen digits before selecting the intervals. This proves the new row.
+
+\sub{Parameters and precision}
+Take $q=\lfloor\alpha n\rfloor$, $K=3q$, $N_0=\rho K$, $\rho=.8809$.
+Since $1/(3\cdot .37839)>\rho$, we have $n-1\ge N_0$ for large $n$.
+Use the scan of \Aref{22} with the enlarged tests. At each depth from
+$2q$ to $K$ take $R$ equal to the largest of the initial precision
+$p$ and all $s+1$ for successful tests with $p\le s<q$.
+It cannot increase as the prefix extends. In particular a fixed choice
+of extra intervals in the combined test has nonincreasing score.
+Use $r=R$ at the current depth, $T=h-2q$ and the end estimate
+$\tau_h(r)$ of A, equation (19).
+
+\sub{The extra condition}
+Let $c_0=\lfloor .20 N_0\rfloor$. Activate a delay in the displayed
+orientation exactly when $e\ge r$ and some contributing internal run of
+$B$ has length at least $.225N_0$ and contains at least $.03N_0$
+positions in $L$. Set $D_B=\min(w,c_0)$ when active and $0$ otherwise.
+Define $D_A$ by exchange of words.
+
+\band{\textbf{Rule.} Stop at the first depth with
+$\max\{\tau_h(r),D_A,D_B\}\le T$.}
+
+At every visited depth $i+j\le n$ and $w+g\ge T$. At the first depth
+this follows from $2q<n$. If we continue, $w+g$ was an integer greater than the
+previous threshold since it dominates all three terms. The disjoint ends
+thus already contributed at least the new $T$ to $|A\cap B|$. If the new
+ends overlap, $|A\cap B|=h-n<T$, impossible. This proves the induction.
+Consequently \Aref{4} gives $p\ge(\rho-2/3)K/2>.107K$.
+Throughout A's estimates one may use $.107K$ in place of $.11K$.
+The number of contributing internal runs is less than ten since $h\le K$,
+and block and mark counts remain bounded for fixed $\alpha$.
+
+\pg{What can go wrong at a stop?}
+The delay is nondecreasing. A witnessing run can lengthen or merge,
+but it cannot join the right end while it intersects $L$ and the ends
+are disjoint. The set $E$ grows as $B$ grows and $r$ decreases. A's end
+estimate is also nondecreasing. Hence at every visited depth
+\begin{equation}\label{prev}
+           \max\{\tau_h(r),D_A,D_B\}>T-1.
+\end{equation}
+At $h=K$ the delay terms are strictly below $T=q$.
+
+A failure either reaches $K$ with $\tau_h(r)>T$, or stops with the full
+count, including Section 4, exceeding $T$. In the second case there is a
+contributing internal run, and $\min(w,g)\le\tau_h(r)\le T$ gives
+$e+f>T+r$. These facts and A's argument in \Aref{23} exclude $r=q$
+in both cases. In particular an internal run at $r=q$ would give
+$e+f\le h-q=T+q$. From now on every test at $r$ fails.
+
+\sub{The first family in the certificate}
+First handle a stop at which a delay is active with $D_B\ge T$ in
+some orientation. Use that orientation, so $e>i$. Since $D_B\le T$
+we have $w\ge T$ and either $w=T$ or $T=c_0$. The key is
+$\mathsf{wait}$ in the first case and $\mathsf{limit}$ in the second.
+If $w=T$ and $f=j$, Section 4 forces $e-i+j>r$.
+
+In the absence of such a delay, $\tau_h(r)>T-1$ by integrality
+and~\eqref{prev}. If $\min(w,g)\ge T$, this is a stop because
+$\min(w,g)\le h/4<T$ at the terminal depth. Orient with a contributing
+internal run in $B$. For $e<r$ use $\mathsf{below}$. If also $f=j$,
+then $g>T$ by the one-word window count $g+w_x d_r(e)=g$,
+where $w_x=|H_x|$. Hence $w\le T$ and again $e-i+j>r$.
+For $e\ge r$ the other cases are given in Section 8.
+
+\sub{The second family}
+Otherwise $\min(w,g)<T$. Use \Aref{23--24} with $\tau_h(r)>T-1$.
+Orient with $i\ge r$. If $j\le r$ then
+$w\ge T$, $i+g\ge T+r$ and $g+w(i-r)/i>T-1$. Use an internal
+run in either word at a stop, or the terminal alternative.
+If $j\ge r$ we have $i+g,j+w\ge T+r$ and may orient with an
+internal run in $B$ at a stop. A tie can use either applicable case.
+
+\pg{Mapping the cases to the verifier}
+Use the read cores and triples of \Aref{24--25}. For clarity, in the
+first family put $U_*=f+r\ind_{\{f>j\}}$ and $V_*=e+r$.
+The read cores of these sizes restore the discarded $r$ places in
+one contributing run when present. For $B$ restore the leftmost such
+run. Call the resulting set $V_0$. In the second family at a stop
+orient locally with the chosen internal run in $B$ and take $V_0$
+to be $P$ together with the first $r$ places of that run. Exchange
+axes locally for the short case with an internal run in $A$.
+
+Write $s=|V_0\cap L|$. In the combined test use
+$S=V_0\cap L$ and $D=V_0\setminus(P\cup L)$. The core $V_0\cup L$
+has size $|V_0|+j-s$ and outside count $Y-|V_0|-g+s$.
+If $s>0$ this core covers $[0,r)$, so include the joint test with
+high group $(i,w)$. In the second family $V_0\cap L$ is covered
+by one interval of length $r$, giving $w+g-s\ge T$ by A's interval
+bound and $\tau_h(r)>T-1$.
+
+\sub{Checking the delay}
+In the first family an active delay guarantees
+$s\ge .03N_0$ and $e+r-i\ge .225N_0$. For the first assertion the
+leftmost restored run either witnesses the contact itself or lies wholly
+in $L$ before a witnessing run. In the latter case its length exceeds
+$r>.03N_0$. For the second assertion the trimmed portion of a
+witnessing run contributes its length minus $r$ to $e-i$.
+
+Conversely, if $s\ge .03N_0$ and $r\ge .225N_0$, the leftmost restored
+run has enough contact. If another run contributes to $s$, the first
+lies wholly in $L$. Thus for $e\ge r$ and $w\ge T$ the absence of
+a delay reaching $T$ requires at least one of
+\[
+  s\le .03N_0,\qquad r\le .225N_0,\qquad T\ge c_0 .
+\]
+These are the relaxed cases $\mathsf{small}$, $\mathsf{low}$ and
+$\mathsf{past}$. In the short case with a chosen internal run in $B$ we have $i\ge r$
+and $w\ge T$. The same split follows directly from that run, since $s$
+now comes from its first $r$ places.
+
+\sub{Two extra tests}
+Use the combined test with empty $D,S$ at all depths.
+In the second family the core of both ends qualifies in the exchanged
+orientation for the joint test with high group $(j,g)$, since $i\ge r$.
+For the padded core of \Aref{26--27} use density $.07$ instead of
+$3/40$. Here $(1-H_2(.07))(\rho-1/3)>1/3+\eta$.
+
+\pg{Exact verification and conclusions}
+Divide counts by $K$, using the unit box for all coordinates. In
+\texttt{delayed.py}, $H=h/K$ and $s$ is the scaled overlap. Coordinate \texttt{z} in the original basis now stands for $H$.
+The script weakens the precision inequalities by replacing $n/K$ with $\rho$,
+as in \Aref{26--27}. The replacement weakens~\eqref{gain} since its
+coefficient of $n$ is $1/2+\delta$. The slack $\eta=10^{-6}$ also
+covers $1/K$ in the strict previous-depth inequalities and the lower
+bound on the floor $c_0/K$ for large $n$.
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Family & Splits & Systems\\
+\midrule
+Both & Two flags for $f>j$ and $i+j\ge r$. In each branch,
+wait, limit, low and past use the joint test. Small and below
+each split into zero overlap and the joint test. & 32\\
+Short & Six bins for $(i-r)/i$ with endpoints
+$0,1/8,2/8,3/8,4/8,6/8,1$. Per bin use two cases for $A$,
+four for $B$ and one terminal case. & 42\\
+Long & Zero overlap, joint test or terminal. & 3\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For zero overlap in the low or past alternatives one may always use
+the small case. The joint branches relax $s>0$ to $s\ge0$ after
+adding the required test. With the directed logarithm rounding and
+affine forms of A, 686 positive integer multipliers in
+\texttt{delayed.json} give a strictly negative maximum over the unit
+box in each of the 77 cases. The three new cosine estimates use the
+same rational operator checks as A on 8192 cells, with the clip rounded
+up before cubing for the middle row.
+
+\sub{Finishing Theorem 2}
+No failure remains. Keep inputs with both words $3\bmod4$, removing
+the exceptional inputs of A and the extra tests. The new cores and tests
+use the same polynomial union bounds. A fraction $1/16-o(1)$ remains.
+Each stopping node and suffix has at most $2^T n^{O_\alpha(1)}$ retained
+prefixes by \Aref{1--7}, the precision tests, and Section 4.
+The counting objective gives $S\ge2^{2q}/n^{O_\alpha(1)}$.
+The ordered construction of \Aref{28} applies verbatim.
+For exact computation take $\alpha=.37839>14/37$. This absorbs the
+polynomial loss and gives the claimed exponent. \hfill$\square$
+
+{\small\color{slate}Run \texttt{python3 -I -S delayed.py} and
+\texttt{python3 -I -S check\_delayed.py} in this directory. These scripts
+check the finite inequalities and selected combinatorial steps. The
+analytic proofs and case reduction require independent review.}
+\end{document}
