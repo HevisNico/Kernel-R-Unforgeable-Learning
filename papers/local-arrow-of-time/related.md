@@ -23,6 +23,18 @@ The span argument on page 24 is a basic version of a classical random sign matri
 
 The application here starts with cross-time counts on a common batch of movies with uniform individual frames. Independence of different frames within a movie is unnecessary. Theorem 11 gives uniqueness in a simple range and Proposition 12 gives efficient recovery with an additional frame. These results explain how the joint distribution of empirical fluctuations can reveal the arrow when every corresponding population probability agrees. The sampling designs have different information.
 
+## Learning the law and learning a direction test
+
+- [Seif, Hafezi and Jarzynski, Machine learning the thermodynamic arrow of time](https://arxiv.org/abs/1909.12380). The [training criterion](inference.pdf#page=15) concerns local access during training and an independent complete trajectory at test time. Its converse constructs two opposite labels for the same training experiment and computes the known-system error exponent.
+- [Patel and Regts, Deterministic polynomial-time approximation algorithms for partition functions and graph polynomials](https://arxiv.org/abs/1607.01167). The [graph argument](inference.pdf#page=6) uses standard interpolation and connected-subset techniques. Here the coefficients are obtained from noisy sample tables. The path result uses a direct exchange of two copies under observation constraints.
+- [König and Tomamichel](https://arxiv.org/abs/2609.39448) exploit independent pieces in noisy one-dimensional circuits for parallel sampling. [Lee et al.](https://arxiv.org/abs/2510.06328) give a sampling implication of conditional mutual information decay. [Nelson et al.](https://arxiv.org/abs/2610.00548) use a convergent polymer expansion with interspersed noise in geometrically local unital circuits. [Corollary 4](inference.pdf#page=11) assumes bounded depth, final independent depolarization and access to local data. It requires uniform relative accuracy on branches of adaptive one-site measurements.
+
+## Quantum reconstruction
+
+- [Barrett, Lorenz and Oreshkov, Theorem 4.3](https://arxiv.org/pdf/1906.10726#page=13) give the commuting product factorization for unitaries. [Huang et al.](https://arxiv.org/abs/2401.10095) learn shallow unitaries in diamond distance. [Theorem 1 and Corollary 1.1](channels.pdf#page=2) give an explicit channel from possibly incompatible one-output estimates under a commuting factorization promise, a linear perturbation estimate and a matching copy bound at fixed confidence with known supports. A singular local channel can erase all information about the underlying unitary.
+- [Liu and Wild, Efficiently Learning Global Quantum Channels with Local Tomography](https://doi.org/10.1103/51mt-ghpn), Definition 1, Section IV.B, Appendices A, B and E. Their ordered sets in Definition 1 may have gaps. Equations (A3) and (B42) use consecutive sites. [Theorems 2 and 4 and Proposition 3](channels.pdf#page=9) distinguish the two conditions and give sufficient mechanisms for each. The trace estimate on page 13 uses [Kim's entropy method](https://arxiv.org/abs/1405.0137). The Choi trace-norm and diamond-norm guarantees have different hypotheses.
+- [Zhang and Gopalakrishnan](https://arxiv.org/abs/2502.13210) study conditional mutual information of decohered Gibbs states. The proof with reset flags on pages 11–12 assumes separated backward cones and initially independent environments. It applies to paired reference and output systems.
+
 ## Kernel R connections
 
 The following sources motivated specific choices. No result from another open pull request is assumed as a theorem.
@@ -40,6 +52,6 @@ The following sources motivated specific choices. No result from another open pu
 
 ## Literature check and limits
 
-The targeted search on 17 December 2026 covered local irreversibility, high-order interactions, entropy production under partial observation, nonequilibrium maximum entropy, graph hyperfiniteness, local coordination, entropy of local functions of independent sources, sparse codes and random sign matrix reconstruction. The comparison distinguishes the information available to each observer and the assumptions on fresh randomness. It establishes no general priority claim.
+The targeted search on 17 December 2026 covered local irreversibility, high-order interactions, entropy production under partial observation, nonequilibrium maximum entropy, graph hyperfiniteness, local coordination, entropy of local functions of independent sources, sparse codes and random sign matrix reconstruction. For the two companion notes it also covered conditional dependence, local tomography, learning shallow circuits, polynomial approximation and classical simulation under noise. The comparison distinguishes the information available to each observer and the assumptions on fresh randomness. It establishes no general priority claim.
 
 The graph and its labels are known. A sensor budget is a budget on simultaneous access to sites of each realized frame. No theorem here licenses inference of physical heat from a generic movie or applies automatically to unrestricted global statistics, continuous-time dynamics, or interventions that replay an identical random seed.

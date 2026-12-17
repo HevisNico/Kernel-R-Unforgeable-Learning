@@ -6,7 +6,29 @@ Imagine watching a network through movable sensors. Pick any sites, change them 
 
 Yes, on some networks. The paper proposes a geometric criterion for when this can happen, and proves the converse for an entire class of local dynamics.
 
-## Three ways to enter the paper
+## Can local data predict a global experiment?
+
+The answer depends on what the instrument records and what the prediction must preserve. The three papers here have distinct observation models.
+
+| Training data | What must be predicted? | Where to start |
+| --- | --- | --- |
+| Local records of a stationary process | How much information survives a step and how much time asymmetry the whole movie contains | [Can every local observer miss the arrow of time?](arrow.pdf) · 28 pages |
+| Independent trials with a limited number of simultaneous sensors | Probabilities of complete outcomes, including rare events, or the direction of a new movie shown in full | [How many sensors suffice to learn a noisy system?](inference.pdf) · 19 pages · [Source](inference.tex) |
+| Experiments on one output and a few input references per marginal | A physical channel acting correctly even on entangled inputs | [When do local experiments determine a quantum channel?](channels.pdf) · 14 pages · [Source](channels.tex) |
+
+### Learning from a small number of simultaneous sensors
+
+- **[A line with independent flips, pp. 3–10](inference.pdf#page=3).** The question left open in the first version of the main paper has a sharp answer. With independent final flips at fixed rate $0<p<1/2$ and fixed interaction range, the worst-case sensor budget for learning whole-word probabilities to log error $\epsilon$ is $\Theta(\min\{n,\log(n/\epsilon)\})$ sites per trial. The order also holds for total variation. There is a polynomial algorithm, with constants that can be large. On bounded-degree graphs a second argument works under a stated strong-noise condition.
+- **[What a sensor can miss, pp. 11–13](inference.pdf#page=11).** One set of training tables supports adaptive single-qubit measurements of a shallow circuit with final depolarization in the stated regimes. On paths, uncertainty in both rates falls exponentially with sensor width under independent flips. The $1/k$ law in the main paper is for the larger class with only a conditional probability floor.
+- **[The direction of an unseen movie, pp. 14–18](inference.pdf#page=14).** Local training attains any prescribed accuracy in normalized log Bayes risk on long complete movies exactly on hyperfinite families, with the quantifiers of Theorem 8. On other families, two chains can mix in two steps, have identical local training laws and the same optimal error exponent, yet require opposite labels. A change of variables reduces the known-system test to independent draws for every movie length.
+
+### Learning a physical channel
+
+- **[Reconstruction and copy cost, pp. 2–7](channels.pdf#page=2).** For a unitary with small input light cones followed by arbitrary independent single-site channels, the channel can be assembled from estimated one-output maps. The diamond error is linear in the local errors, even for singular maps or incompatible estimates. With known bounded supports the worst-case cost is $\Theta(n^2/\epsilon^2)$ independent normalized Choi copies at fixed confidence, counting full copies. This does not bound coherent reuse of a device.
+- **[What can go wrong, pp. 8–10](channels.pdf#page=8).** General channels of bounded depth can agree on every proper output marginal at diamond distance two. For a unitary circuit with product output noise on a line, a sufficiently wide contiguous buffer gives zero conditional mutual information in the Choi state. Skipping alternate sites can leave a whole bit.
+- **[When missing sites are safe, pp. 11–13](channels.pdf#page=11).** A positive independent final reset component gives exponential decay for all ordered subsets, including on circuits with earlier irreversible gates. This addresses an assumption in [Liu and Wild](https://doi.org/10.1103/51mt-ghpn). The example with holes does not contradict their reconstruction theorem.
+
+## Three ways to enter the main paper
 
 - **[Six bits, page 8](arrow.pdf#page=8).** A single moving sensor sees fresh fair bits forever. Jointly comparing two parities detects the direction. The complete system has 5.215 bits of time asymmetry per transition.
 - **[Ninety-six bits, page 18](arrow.pdf#page=18).** Three observed sites per frame give exactly chance accuracy. A test on two full frames has error below 0.025% with equal priors. Four well-chosen sites per frame already suffice with repeated independent pairs.
@@ -43,19 +65,32 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 
 ## Reproduce the checks
 
-From this directory, with pdfLaTeX and Python 3.10 or later, run
+From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error arrow.tex
-pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error arrow.tex
+for paper in arrow inference channels; do
+  for pass in 1 2; do
+    pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
+  done
+done
 python3 check.py > actual.txt
 diff -u expected.txt actual.txt
 python3 check_panels.py > actual-panels.txt
 diff -u panels.txt actual-panels.txt
+python3 check_inference.py > actual-inference.txt
+diff -u inference.txt actual-inference.txt
+python3 check_channels.py > actual-channels.txt
+diff -u channels.txt actual-channels.txt
 ```
 
-Both scripts use only the standard library. The [first output](expected.txt) covers direct transition sums, the nonuniform path estimator and a feasible dual score at four horizons, sparse matrix dependence probabilities, the parity path and the 96-bit experiment. The [second output](panels.txt) covers the coordination inequality, conditional parity biases, time windows, anonymous counts and spectral constants. Probability counts, finite-field calculations and reconstruction use integers or fractions. Entropy calculations and the transfer matrices use floating point. The small rational test for three-frame reconstruction enumerates sign lines to check the eigenvectors. The polynomial algorithm in the paper instead intersects eigenspaces.
+[Sensor and risk checks](check_inference.py) · [Output](inference.txt). These compare 256 two-copy likelihood exchanges using fractions, 768 connected expansions against the full log series, 147 total variation bounds and 69,888 complete movies against the independent-residual calculation.
+
+[Quantum checks](check_channels.py) · [Output](channels.txt). These assemble two complex three-qubit examples in all six orders, test a perturbation with incompatible local estimates, compare 651 pairs of phase labels, compute entropies of a seven-site Choi vector and test 240 ordered subsets of a measured circuit with resets. The numerical comparisons are for matrices and Choi states. The proof of the diamond bound is analytic.
+
+For the main paper, the [first output](expected.txt) covers direct transition sums, the nonuniform path estimator and a feasible dual score at four horizons, sparse matrix dependence probabilities, the parity path and the 96-bit experiment. The [second output](panels.txt) covers the coordination inequality, conditional parity biases, time windows, anonymous counts and spectral constants. Probability counts, finite-field calculations and reconstruction use integers or fractions. Entropy calculations and the transfer matrices use floating point. The small rational test for three-frame reconstruction enumerates sign lines to check the eigenvectors. The polynomial algorithm in the paper instead intersects eigenspaces.
 
 **Review status.** Proposed proofs for independent review. There is no Lean formalization. Finite checks do not certify the universal quantifiers or establish priority. The search scope and connections to the earlier drafts are in [related.md](related.md).
 
-Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the proposed results, wrote the paper and ran the checks.
+## Research roles and AI use
+
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. **Claude** (Anthropic) and **ChatGPT** (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.

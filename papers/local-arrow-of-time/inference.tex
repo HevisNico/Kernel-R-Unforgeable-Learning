@@ -1,0 +1,862 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={How many sensors suffice to learn a noisy system?},
+pdfsubject={From local samples to rare events, adaptive measurements and time reversal}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Learning a noisy system from local samples}
+\fancyhead[R]{\color{teal}\caps{Proposed proof}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\KL}{D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\calE}{\mathcal E}
+\newcommand{\calN}{\mathcal N}
+\newcommand{\arrowpaper}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/54d649f03f50f74d5485628bc6a057bd4bb7ecbf/papers/local-arrow-of-time/arrow.pdf}
+\definecolor{rust}{HTML}{AB492D}
+\begin{document}
+\linespread{1.23}\selectfont
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Statistical physics \enspace / \enspace Learning theory}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{27}\selectfont
+How many sensors suffice\\to learn a noisy system?\par}
+\vspace{6pt}{\large\itshape Local data, rare events and the direction of time\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+Each experiment reveals only a few sites. A scientist wants the
+probability of a complete outcome, even one so rare that it
+never appeared in the data. A second wants to tell whether a
+new movie is running backwards. How many sensors must operate
+together during training?
+
+\band{On a line, independent final flips at any fixed rate
+$0<p<1/2$ give a sharp answer for learning the full law of $n$
+bits to log error $\epsilon$. The required number of sensors is
+of order $\min\{n,\log(n/\epsilon)\}$. The same order holds for
+total variation. Training and sampling cost polynomial time
+for fixed interaction range and noise.}
+
+\sub{What changes across fields?}
+\begin{tabularx}{\linewidth}{@{}p{.29\linewidth}X@{}}
+\toprule
+\textbf{Question} & \textbf{Consequence}\\\midrule
+Can a rare event be predicted? &
+One learned law controls all event probabilities in relative
+error, including after a choice of interventions.\\[4pt]
+Can a quantum experiment be replayed? &
+Local data from a noisy shallow circuit suffice for classical
+sampling with adaptive single-qubit measurements.\\[4pt]
+Can we learn the arrow of time? &
+On general networks a geometric criterion determines when
+local training can attain the optimal error exponent on
+complete movies.\\\bottomrule
+\end{tabularx}
+
+The path argument uses independence of sufficiently distant
+groups of outputs. At strong noise an expansion over connected
+sets gives a second proof on arbitrary bounded-degree networks.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
+\enspace / \enspace 17 December 2026\par
+Companion to \href{\arrowpaper}{Can every local observer miss the arrow of time?}
+All results below are proposed for independent review.}
+
+\pg{What can be measured?}\label{model}
+The input is a bit string $x$ on a known graph $G$ of $n$ sites.
+A trial produces an ideal bit string $Z$ and then
+\[
+       Y_i=Z_i\oplus E_i,\quad E_i\sim {\rm Bernoulli}(p),
+       \qquad 0<p<1/2.                                          \tag{1}
+\]
+The flips are mutually independent and independent of $Z,x$.
+Write $P_x$ for the law of $Y$. The case with no input is
+included. All logarithms in this paper are natural.
+
+\sub{Two locality requirements}
+Fix a range $R\ge1$ and a degree bound $D$. Given $x$, the law
+of $Z_S$ depends only on the inputs in $N_R(S)$, the union
+of the radius-$R$ balls of $S$. Also, $Z_S$ and $Z_T$ are
+independent whenever their sets are at distance greater than
+$2R$. This requires independence of groups. Pairwise independence
+would be insufficient.
+
+Write $H$ for the graph joining distinct sites within distance
+$2R$ and $d=\max_i |N_H[i]|$ for its largest closed neighborhood
+size. Any dependency graph with this independence property can
+replace $H$ in the general graph argument. The local input sets
+must remain known and of bounded size per output.
+
+\sub{The training protocol}
+In one trial a panel $B$ of at most $k$ sites gives $(X_B,Y_B)$.
+Trials use independent draws. Training inputs can be chosen,
+drawn uniformly, or sampled with their outputs from the stationary
+pair law of the Markov chain using (1) at every step. Exact panel
+laws give an idealized version of this protocol. The bound is on
+the number of sites per trial. Reading several panels from the
+same realization counts their union.
+
+\band{A system of local rules can share fresh random sources
+between nearby outputs. For fixed $x$, disjoint source regions
+give the required independence. The results also apply without
+an explicit classical source representation.}
+
+\pg{Resolution of the inverse problem}\label{statement}
+\sub{Theorem 1. Predicting an entire realization}
+Use either of the following regimes, with $p,R,D$ fixed.
+\begin{enumerate}[label=\textnormal{(\alph*)}]
+\item $G$ is a path.
+\item $G$ is arbitrary and $\rho=1-2p\le 1/(32d)$.
+\end{enumerate}
+For $0<\epsilon\le1/8$ and $0<\alpha<1/2$, there is an algorithm
+using panels of at most
+\[
+        C\min\{n,\log(n/\epsilon)\}                              \tag{2}
+\]
+sites. With probability at least $1-\alpha$ it returns a
+normalized sequential predictor $Q$ satisfying
+\[
+       \sup_{x,y}\left|\log\frac{P_x(y)}{Q_x(y)}\right|
+           \le\epsilon .                                        \tag{3}
+\]
+The number of trials, training time and time to score or sample
+a word are polynomial in $n,1/\epsilon,\log(1/\alpha)$.
+Constants depend on the fixed parameters. The algorithm can
+use known bounds on the degree, range and flip rate. For finite random
+bits one may round the sequential probabilities as in
+Section~\ref{samples}. The tables support every order of sites.
+Each order may give a different predictor satisfying (3).
+
+Even with exact laws, as $n/\epsilon$ grows the order in (2)
+is necessary on paths
+for (3), and also for total variation error $\epsilon$ alone.
+Thus it is necessary in the worst case over graphs including
+these paths in regime (b). We treat the stated range as
+an upper bound and allow shared random sources.
+A system known to have independent outputs can be easier.
+
+\sub{A second scale}
+With exact panels one can approximate each conditional log
+probability, given any revealed history, to error $\tau$ using
+$O(1+\log(1/\tau))$ sites. The approximant is a sum of local
+terms. This gives per-site results independent of $n$, including
+exponential resolution of the path question on page 28 of
+the \href{\arrowpaper}{companion paper}. Sections~\ref{train}--\ref{converse}
+give a separate criterion for learning a direction test, including
+at noise levels outside (b).
+
+\pg{Why distant observations lose influence on a line}\label{strip}
+Fix an input, omit its subscript and set $L=2R$. To predict
+the outcome $a$ at site $v$, suppose sites $A$ have already been
+read. They may occur in any order and have holes. Let $C$ denote
+the specified observations within distance $sL$ of $v$ and
+$F$ the rest. Use the same letters for their events.
+
+\sub{Lemma 2. A uniform conditional estimate}
+For $\gamma=p/(1-p)$ and $\Delta=2(1-\gamma^{2L})^s<1$,
+\[
+ \left|\log\frac{P(a\mid C,F)}{P(a\mid C)}\right|
+       \le -\log(1-\Delta).                                     \tag{4}
+\]
+The bound is independent of the probabilities of $C$ and $F$.
+
+\sub{Two copies of the experiment}
+Realize a flip channel by replacing the bit by a fresh fair bit
+with probability $2p$, otherwise keeping it. Call the replacement
+indicator a flag. Conditional on any fixed observation pattern
+and on arbitrary values of the other flags, each flag is one
+with probability at least $\gamma$. Indeed before observing its
+own output that probability is $2p$. The probability of a
+specified value jointly with replacement is $p$, and the
+probability of the value is at most $1-p$. An unobserved site
+retains probability $2p$.
+
+For independent copies with the same input, set
+\[
+      U=P(a,C,F)P(C),\qquad V=P(C,F)P(a,C).
+\]
+On each side of $v$ that has a far observation, divide the
+nearest $sL$ sites on that side into $s$ consecutive strips of
+$L$ sites. Such strips fit on every required side. A strip is
+usable if all its flags in both copies are one. Under either
+product conditioning the chance a specified strip is usable,
+even after revealing flags outside it, is at least $\gamma^{2L}$.
+Revealing successive strips therefore gives probability at most
+$\Delta$ that some required side has no usable strip.
+
+\pg{An exchange that preserves likelihood}\label{swap}
+\begin{center}
+\begin{tikzpicture}[x=.74cm,y=.75cm,every node/.style={font=\small\sffamily}]
+\fill[light,rounded corners] (4.6,-.62) rectangle (11.4,1.66);
+\foreach \x in {3,4,12,13}{
+ \fill[linec] (\x-.42,-.49) rectangle (\x+.42,1.5);}
+\foreach \y in {0,1}{
+ \foreach \x in {0,...,16}{
+   \draw[slate,fill=white] (\x,\y) circle (.112);
+ }
+ \foreach \x in {3,4,12,13}{\fill[teal] (\x,\y) circle (.16);}
+}
+\foreach \x in {0,1,16}{\fill[navy] (\x,1) circle (.16);}
+\foreach \x in {2,5,7,10,14}{
+ \foreach \y in {0,1}{\fill[navy] (\x,\y) circle (.16);}}
+\fill[rust] (8,1) circle (.19);
+\draw[<->,rust,very thick] (8,.72)--(8,.21);
+\node[teal] at (3.5,2){cut};
+\node[teal] at (12.5,2){cut};
+\node[navy] at (8,2){exchange};
+\node[slate] at (8,-1.16){Two copies with common replacement strips of width two};
+\end{tikzpicture}
+\end{center}
+On success choose the first usable strip on each required side,
+starting from $v$. The interior contains $v$ and extends to the
+edge of the path on a side needing no cut. Exchange the
+\emph{interior flags} of the two copies and transfer the
+requirement $Y_v=a$ from the first to the second. This preserves
+the chosen cuts, since simultaneous replacement at any site is
+invariant under exchange. All other interior requirements agree
+in the two copies. Every observation of $F$ is exterior.
+
+\sub{Why the two weights agree}
+Fix the flags. Each observed replacement contributes $1/2$.
+There are no constraints on ideal bits on the cuts. After
+marginalizing those bits, the constrained ideal bits inside
+and outside are independent, since their distance is at least
+$L+1$. The product of the two interior factors is unchanged
+by the exchange, the exterior factors stay fixed, and the flag
+mass is invariant. This is a bijection on flag assignments
+contributing to success in $U$ and $V$.
+
+Thus a common weight lies in both $[(1-\Delta)U,U]$ and
+$[(1-\Delta)V,V]$. Taking their ratio proves (4). \hfill$\square$
+
+\band{The replacement flags are a proof device. The estimator
+only reads the input neighborhood and the window of $2sL+1$
+outputs. Choosing $s=O_{p,R}(1+\log(1/\tau))$ makes the log
+error at most $\tau$ for $0<\tau<1$.}
+
+\pg{On general graphs at strong noise}\label{poly}
+A path has short separating strips. General bounded-degree graphs may
+lack them. We give an alternative using a polynomial for each
+partial assignment $y_A$. For fixed $x$, put
+\[
+ F_A(z)=\E_x\prod_{i\in A}(1+z(-1)^{Y_i+y_i})
+       =\sum_{S\subseteq A} z^{|S|}m_S .
+\]
+Then $F_A(1)=2^{|A|}P_x(y_A)$ and $F_A(0)=1$. By (1),
+$|m_S|\le \rho^{|S|}$, and $m_S$ factors over the connected
+components of $H[S]$. Take $F_\varnothing=1$.
+
+\sub{Lemma 3. No zeros in a fixed disk}
+When $32d\rho\le1$, for $|z|\le2$ all $F_A$ are nonzero and
+\[
+ \left|\frac{F_A(z)}{F_{A\setminus\{v\}}(z)}-1\right|
+                  \le\frac{1}{2d}\qquad(v\in A).                \tag{5}
+\]
+Indeed partition the monomials that contain $v$ by the
+connected component $S$ of $v$. With $N_H[S]$ its closed
+neighborhood,
+\[
+ F_A=F_{A\setminus\{v\}}+
+ \sum_{\substack{v\in S\subseteq A\\H[S]\ {\rm connected}}}
+         z^{|S|}m_S F_{A\setminus N_H[S]} .
+\]
+Induct on $|A|$ and divide by $F_{A\setminus\{v\}}$. The last
+polynomial in each term divided by this denominator has
+modulus at most $(1-1/(2d))^{-d|S|}\le2^{|S|}$ by successive
+deletions on smaller sets. There are at most $(4d)^{j-1}$
+connected $j$-sets through $v$. Encode a rooted plane spanning
+tree by a balanced walk and a neighbor choice per tree edge.
+Consequently the left side in (5) is bounded by
+\[
+   \sum_{j\ge1}(4d)^{j-1}(4\rho)^j
+      =\frac{4\rho}{1-16d\rho}\le\frac{1}{2d}.
+\]
+This proves nonvanishing as well, starting at the empty set.
+\hfill$\square$
+
+\pg{Computing the expansion from small panels}\label{compute}
+Let $g_{A,v}=\log F_A-\log F_{A\setminus\{v\}}$, with logarithms
+continued from zero. The log series in (5) gives
+$|g_{A,v}(z)|\le\log 2$ for $|z|\le2$. Thus the Taylor polynomial
+through degree $\ell$ evaluated at one approximates
+\[
+  \log P_x(y_v\mid y_{A\setminus\{v\}})=-\log 2+g_{A,v}(1)
+\]
+after subtracting $\log 2$, with error at most
+$(\log 2)2^{-\ell}$ by Cauchy's coefficient bound.
+
+\sub{Which sets are needed?}
+Define the formal series
+\[
+      \psi_S=\sum_{B\subseteq S}(-1)^{|S|-|B|}\log F_B .
+\]
+Inclusion and exclusion give $g_{A,v}=\sum_{v\in S\subseteq A}
+\psi_S$. If $H[S]$ is disconnected, each log splits additively
+over components and the alternating sum vanishes. Also the
+degree-$j$ coefficient is zero for $|S|>j$. Indeed every term
+of degree $j$ in the log series uses moments involving at most
+$j$ distinct sites. Summing over the unused sites cancels it.
+
+Enumerate connected sets of size at most $\ell$ through $v$
+by the trees in Section~\ref{poly}, removing duplicates. For
+each, the probabilities on $Y_S$ given $x_{N_R(S)}$ suffice
+for all its subset polynomials. Take the truncated logs by
+ordinary series arithmetic. Even direct enumeration takes
+$\exp(O_{D,R}(\ell))$ operations per query. Each summand is
+a function of a panel of size at most $(D+1)^R\ell$.
+
+\band{A consequence for conditional dependence. Two histories
+that agree on the radius-$\ell$ ball about $v$ in $H$, including
+which sites were observed, have conditional log probabilities
+differing by at most $2(\log 2)2^{-\ell}$ for the same input.
+This holds even after conditioning on extremely rare evidence.}
+
+\pg{Stability and finite data}\label{samples}
+Suppose each local conditional output table has $\ell^1$ error
+at most $\xi$. On a path let $w=2sL+1$. Every specified event
+on the window has probability at least $p^w$. For
+$\xi\le p^w/2$ the error in the log of a ratio of two such
+probabilities is at most $4\xi p^{-w}$.
+
+\sub{Stability of the graph expansion}
+For $|B|\le\ell$ and $|z|\le2$, successive deletions in (5) give
+$|F_B|\ge2^{-|B|}$. Estimating the expectation defining $F_B$
+changes it by at most $\xi 3^{|B|}$. For $\xi6^\ell\le1/2$
+the change of its analytic log is at most $2\xi 6^\ell$.
+Both tables are normalized, so the change vanishes at zero.
+Cauchy's bound shows that evaluating the truncated change at
+one costs at most $4\xi6^\ell$. Sum over the at most
+$\ell(4d)^\ell$ connected sets and $2^\ell$ subsets per set.
+The resulting error is at most $4\ell\xi(48d)^\ell$. Keep only
+the connected sets prescribed by the true dependency graph,
+even if empirical tables disagree.
+
+\sub{Training cost}
+Choose truncation error and data error each at most
+$\epsilon/(8n)$. This requires panels of size
+$u=O(1+\log(n/\epsilon))$ and inverse precision
+$\xi^{-1}=\operatorname{poly}(n/\epsilon)$, with constants
+depending on $p,D,R$. At most $n\exp(O(u))$ panels are needed,
+including all orders and outcomes. Each stationary input
+pattern on $j$ sites has mass at least $p^j$, by averaging
+over the previous step. Every pair atom is therefore at least
+$p^{2u}$. Uniform inputs satisfy this bound too.
+
+Estimate pair atoms to relative error $\xi/4$ by independent
+trials. Dividing by the input marginal gives conditional tables
+within $\xi$ in $\ell^1$ for $\xi\le1$. A multiplicative Chernoff
+bound and a union bound require at most
+$O(p^{-2u}\xi^{-2}(\log(n/\alpha)+u))$ trials per panel.
+For controlled inputs one can enumerate their local assignments.
+For a fixed state use the same argument on output masses alone.
+
+\pg{A normalized predictor and its uses}\label{normalize}
+At every step, for each bit value compute the approximate log
+conditional from the current history. If the two errors are
+at most $t$, exponentiate and divide by their sum. The log of
+that sum lies between $-t$ and $t$, so the new errors are at most
+$2t$. Multiplication along any fixed order gives a law with
+log error at most $2nt$. This proves the upper bound in (3)
+with slack for rounding. If the width reaches $n$, direct full
+tables work as well, since then $n=O(1+\log(n/\epsilon))$.
+
+\sub{Numerical precision}
+One can use rational empirical tables and rational truncated
+series. For each table the entries have a common count
+denominator. Degree $\ell$ uses at most its $\ell$th power
+times $\ell!$ as a denominator before summing over tables.
+Even multiplying all those denominators takes polynomially
+many bits. True conditional probabilities are at least $p$.
+Evaluate elementary functions and round the normalized steps
+to dyadic probabilities with absolute errors at most
+$p\epsilon/(32n)$, keeping total mass one. The slack above
+covers the resulting log error. This gives a finite-bit sampler.
+On invalid data, for example a zero count, one can fall back
+to fair bits. Only the high-probability accuracy event matters.
+
+\sub{Rare events and adaptive policies}
+For any nonnegative payoff $f$ on a word, (3) implies
+\[
+     e^{-\epsilon}\E_P f\le\E_Q f\le e^\epsilon \E_P f .
+\]
+In $T$ rounds, an experimenter may choose each new input from
+earlier results. For a common policy its factors cancel on
+each transcript. The same guarantee holds with $T\epsilon$,
+including for an event chosen after training. This controls
+model error. Computing the sum over a complicated event can
+still be expensive.
+
+\band{Known independent detector flips at rate $r<1/2$ on
+training records alone can be removed by inverting their
+two-by-two matrices. The induced $\ell^1$ error can grow by
+$(1-2r)^{-2u}$ on a pair panel. Project to a probability
+table and budget twice that error. This polynomial overhead
+for fixed $r$ does not make the underlying dynamics noisy.}
+
+\pg{Why logarithmically many sites are necessary}\label{lower}
+Take $m=k+1\le n$ and $q=\lfloor n/m\rfloor$ disjoint intervals
+of length $m$. In one experiment all outputs are independent
+fair bits. In another, on each interval put $U_0=U_m=0$ and use
+independent fair bits $U_1,\ldots,U_{m-1}$. The ideal bit at
+$j$ is $U_{j-1}\oplus U_j$. This uses range one and ignores the
+input. Leftover sites are fair. Add the final flips in (1).
+
+\sub{The hidden sign}
+The ideal word on each interval is uniform on the even words,
+since its successive partial sums recover the coins. After
+noise the probability of $y$ on that interval is
+\[
+       2^{-m}\left(1+a(-1)^{\sum_j y_j}\right),
+       \qquad a=\rho^m .
+\]
+Every proper projection is uniform. Hence even adaptive
+$k$-site training on fresh trials is indistinguishable,
+including with stationary or controlled inputs. For the all-zero
+word the gap of full log probabilities is
+$q\log(1+a)\ge qa/2$.
+
+\sub{Total variation also accumulates}
+The sum of square roots of products of the two masses on a
+block is $(\sqrt{1+a}+\sqrt{1-a})/2\le e^{-a^2/8}$ by squaring.
+Affinities multiply, and dominate the sum of pointwise minima.
+The total variation distance is therefore at least
+$1-\exp(-qa^2/8)$.
+
+If one answer could attain error $\epsilon$ for both experiments,
+the corresponding gap could be at most $2\epsilon$.
+Either criterion implies $q\rho^{2m}\le 24\epsilon$ for
+$\epsilon\le1/8$. Since $q\ge n/(2m)\ge n/2^{m+1}$, this forces
+\[
+         m\ge \frac{\log(n/(48\epsilon))}{\log(2/\rho^2)} .
+\]
+If $k\ge n$ the lower bound is automatic. Otherwise combine
+this estimate with the need for at least one observation in
+the nontrivial asymptotic regime. A randomized learner with
+failure probability below $1/2$ would have overlapping success
+sets on identical training laws. This completes Theorem~1.
+\hfill$\square$
+
+\pg{Adaptive measurements of a quantum state}\label{quantum}
+Consider an unknown depth-$R$ circuit on qubits with product
+input, nearest-neighbor gates and fresh independent local
+environments. At the end each qubit independently undergoes
+\[
+             \omega\longmapsto (1-2p)\omega+2p\,I/2 .
+\]
+This notation is for single-qubit states. On a joint state the
+replacement term traces out that qubit and tensors in $I/2$.
+Use either geometry and noise regime of Theorem~1.
+
+\sub{Corollary 4. One data set for many protocols}
+Measure small panels on independently prepared copies. With
+polynomial training as in Theorem~1, one can classically sample
+the transcript of any efficient protocol measuring each site
+at most once in a chosen orthonormal basis. Sites and bases may
+depend on earlier outcomes. The log errors on all possible
+transcripts are at most $\epsilon$ simultaneously, conditional
+on the successful training event. An early stopping rule is
+allowed. Use computable bases to the precision specified below.
+
+\key{Proof}
+For any fixed bases, disjoint backward cones imply independence
+of distant groups and the depolarizing channels give (1).
+Every branch of adaptive measurements has the same probability
+as its specified outcomes in the fixed bases along that branch.
+Indeed its projectors act on distinct qubits. Marginalizing
+unmeasured sites is independent of future bases. Thus the
+arbitrary-history estimates and the normalization proof apply
+at each node. A protocol's private random choices can be coupled.
+
+To obtain uniform tables for all bases, estimate all Pauli
+expectations on each required panel of at most $u$ sites.
+There are at most $4^u$ per panel. By the Pauli expansion,
+errors $\beta$ bound the trace-norm error by $4^u\beta$,
+since the normalized Pauli matrices have trace norm one.
+Projection to a density matrix can at most double the error
+using trace distance minimization. Alternatively clip negative
+eigenvalues and normalize with a constant-factor loss.
+Measurements contract trace distance. Choose $\beta$ a small
+constant times $\xi/4^u$ and use bounded-variable concentration.
+All dimensions are polynomial. Basis errors $O(\xi/u)$ in
+operator norm are sufficient by telescoping. \hfill$\square$
+
+\pg{Entropy and time asymmetry from local data}\label{rates}
+In a stationary Markov chain using (1) write $J(x,y)=\pi(x)P_x(y)$.
+Define $h=H(Y\mid X)/n$ and $\sigma=D(J\Vert J^{\rm rev})/n$,
+where $J^{\rm rev}(x,y)=J(y,x)$. These are in nats. The latter
+measures statistical time asymmetry with site labels fixed.
+Interpreting it as physical entropy production requires a model
+of the experiment.
+
+\sub{Corollary 5. Exponential accuracy per site}
+For a fixed prediction order use the raw log estimates of
+Sections~\ref{strip}--\ref{compute} before normalization. Let
+$g(x,y)$ be their sum. With exact panels of width
+$k=O(1+\log(1/\tau))$,
+\[
+   |g(x,y)-\log P_x(y)|\le n\tau,\qquad
+   f(x,y)=g(x,y)-g(y,x).
+\]
+Every summand is a function on a single panel. On a graph keep
+the connected-set contributions separate, so no union over
+their supports is needed. Stationarity gives
+\[
+  \left|h+\E_J g/n\right|\le\tau,\qquad
+  \left|\sigma-\E_J f/n\right|\le2\tau.                         \tag{6}
+\]
+Both approximations use only the very same panel laws.
+
+\sub{A bound based on observable expectations}
+Let $M$ be the law of $T$ stationary transitions and $M^-$ its
+time reversal. Minimize $D(N\Vert M^-)/(nT)$ over path laws $N$
+matching the consecutive pair panels of $M$ at every step.
+Call the minimum $S$. This is a restriction of the observables
+in the bound of \href{https://doi.org/10.1103/xgkj-dxzh}{Aguilera,
+Ito and Kolchinsky}. Then
+\[
+           0\le \sigma-S\le4\tau+\log(1/p)/T.                  \tag{7}
+\]
+Indeed $\log(M/M^-)$ differs from the sum of $f$ by at most
+$2nT\tau+n\log(1/p)$, since $\pi(x)\ge p^n$. The sum has the
+same expectation under $N$ and $M$. Use (6) and
+$D(N\Vert M^-)=D(N\Vert M)+\E_N\log(M/M^-)$. Uniform stationarity
+removes the endpoint term. The value of $S$ itself can require
+the global reference law.
+
+\pg{The path question has two different answers}\label{path}
+\sub{Proposition 6. Sharp exponential order}
+Fix $R\ge3$ and $0<p<1/2$. For each of $h,\sigma$, the largest
+gap between two systems with identical $k$-site panel laws,
+over all path lengths, is $\exp(-\Theta_{p,R}(k))$ under (1).
+The upper bound follows from (6). The constants in the two
+exponents need not agree.
+
+\sub{A lower bound that persists for long observations}
+Use three groups of $m=k+1$ sites interleaved on a line of $3m$
+sites. Write $X_i,Y_i$ for the old and new words on group $i$,
+with indices modulo three. On each group use independent copies
+$W_i$ of the noisy even-word construction of
+Section~\ref{lower}. Set
+\[
+                  Y_i=X_{i-1}\oplus W_i .
+\]
+The transfer is within each triple. Each group uses only
+neighbors at distance three for its ideal noise. Uniform
+stationarity follows by permutation and addition. Each
+projection onto $k$ next sites is uniform for every old state.
+By conditioning on successive pasts, any observation schedule
+reading at most $k$ sites per frame has the same law as under
+fresh fair bits. A fixed adaptive transcript imposes only the
+specified values, so the assertion holds for adaptive schedules.
+
+Put $a=(1-2p)^m$ and write $H_{\rm b}$ for binary entropy in
+nats. The gaps from the fresh system are
+\[
+ \log 2-h=\frac{\log 2-H_{\rm b}((1-a)/2)}m\ge \frac{a^2}{2m},
+ \qquad
+ \sigma=\frac{a}{2m}\log\frac{1+a}{1-a}\ge\frac{a^2}m .
+\]
+For the first identity condition on the parity of the noise,
+then apply Pinsker. For the second, each reverse residual
+$X_i\oplus Y_{i-1}$ is uniform. Subtract the uniform average of
+the log noise density from its average under the noise law.
+This proves the claim. \hfill$\square$
+
+\band{With only a uniform conditional probability floor, a
+single flip can protect a parity on an arbitrarily long block.
+The companion's Proposition 6 gives order $1/k$ in that model.
+Independent flips damp a parity at every site it crosses.}
+
+\pg{Learning to recognize time reversal}\label{train}
+Training uses exact local pair laws. A separate test movie is
+shown in full. With equal probability its law is $M$ or $M^-$.
+Write $\mathcal R$ for the probability of choosing incorrectly,
+and $\mathcal R_*=\tfrac12\sum_\omega\min(M(\omega),M^-(\omega))$
+for the optimal risk if the system is known. A test may randomize.
+We ask for a bound on
+\[
+           \frac{1}{nT}\log\frac{\mathcal R}{\mathcal R_*}.       \tag{8}
+\]
+Small additive error in risk alone could hide exponential losses.
+
+\sub{Lemma 7. A deterministic comparison}
+Assume the conditional probability of each output value given
+the input and other outputs is at least $\eta>0$. Suppose one
+can compute $g$ with $|g(x,y)-\log P_x(y)|\le n\tau$.
+Predict forward if the sum of $g(x,y)-g(y,x)$ over consecutive
+pairs is nonnegative. Then
+\[
+                 0\le (8)\le 2\tau+\frac{\log(1/\eta)}T .       \tag{9}
+\]
+Indeed the score differs from the true log likelihood ratio by
+at most $2nT\tau+n\log(1/\eta)$ by the endpoint argument.
+On a movie where the signs differ, this also bounds the
+absolute true log ratio. Its error contribution is therefore at
+most the optimal contribution times the exponential of this
+bound. Sum over movies. Under uniform stationarity drop the
+endpoint term.
+
+\sub{Other decision quantities}
+Assign each movie a weight $W$ given by $2^{-n}$ times the
+exponential of the sum of forward $g$ terms. Its log ratio to
+$M$ is bounded in absolute value by $nT\tau+n\log(1/\eta)$.
+For every $0\le z\le1$ it follows that
+\[
+ \left|\frac{1}{nT}\log
+ \frac{\sum W^{1-z}(W^-)^z}{\sum M^{1-z}(M^-)^z}\right|
+        \le \tau+\frac{\log(1/\eta)}T .
+\]
+Here $W^-$ evaluates $W$ on the reversed movie. The same holds
+for the ratio of sums of pointwise minima. This is an
+identification guarantee. Evaluating these sums can be hard.
+
+\pg{A geometric criterion for training}\label{criterion}
+A bounded-degree graph family is hyperfinite if, for every
+$\delta>0$, deleting at most $\delta n$ edges in each graph
+leaves components of size bounded uniformly over the family.
+Use the companion's local dynamics model. Each site reads
+old bits and independent fresh sources within fixed range $R$.
+Nearby sites may share a source. The conditional floor in
+Lemma~7 holds. The graph is known.
+
+\sub{Theorem 8. When local training suffices}
+The family is hyperfinite if and only if for every fixed
+$R,\eta$ and tolerance $\zeta>0$ there exist $k,T_0$, independent
+of $n$, such that training with $k$-site pair laws permits (8)
+at most $\zeta$ for every admitted system and every $T\ge T_0$.
+
+The equivalence also holds if one fixes \emph{any} single rate
+$0<p<1/2$ and restricts to local systems followed by independent
+flips at that rate, still quantifying over the fixed ranges.
+In the negative direction the two possible systems have the
+same entropy rate, time asymmetry and optimal risk. They mix
+exactly in two steps. The obstruction is learning which way the
+transition acts.
+
+\sub{Sufficiency}
+Cut the graph into bounded blocks with at most $\delta n$
+crossing edges. In each block retain the interior whose full
+radius-$R$ neighborhood lies in the block. The number of
+omitted sites is at most $b=2(D+1)^R\delta n$. Given the
+input, the interiors of distinct blocks depend on disjoint
+sources. Each interior probability is obtained by conditioning
+on the input of its own block using its pair law.
+
+Take $g$ to be the sum of their log probabilities. By the
+chain rule on the omitted sites, $g-b\log(1/\eta)\le\log P_x
+\le g$. Use (9), first choosing $\delta$ small and then taking
+$T_0$ large. This also applies with $\eta=p$ for final flips.
+Existence of a partition suffices. There is no computational
+claim for finding it here.
+
+\band{The testing protocol distinguishes two questions.
+Can the data tell us the amount of time asymmetry? Can they
+teach us how to recognize its direction on a new movie?}
+
+\pg{How to hide a direction at any noise level}\label{codes}
+Suppose hyperfiniteness fails. We give the geometric input in
+detail to make explicit its dependence on $p$. Take arbitrarily
+large $K$ and graphs needing at least $an$ cut edges to obtain
+blocks of size at most $K$, for some fixed $a>0$. Fix any
+$p<t<1/2$ and $0<\lambda<1-H_{\rm b}(t)/\log 2$.
+
+\sub{A low-rank map on the given sites}
+We need $m=\Omega(n)$ disjoint pairs of nearby sites and a
+binary linear space $W$ of $m$-bit words, of dimension at
+most $\lambda m$. A uniform word in $W$ must be generated by
+bounded-range fresh bits and have uniform projections onto
+all sets of at most $k=\lfloor K/C\rfloor$ coordinates.
+The following is the small-rate version of Lemma~5 of the
+\href{\arrowpaper}{companion}.
+
+Remove sets of size at most $K$ with fewer than $a/2$ outgoing
+edges per vertex until none remain. Partition into the removed
+sets and remaining singletons. The remainder $H_0$ has at least
+$an/D$ vertices and its radius-one neighborhoods expand all
+sets of size at most $K$ by a factor $1+a/(2D)$. All balls
+below are within $H_0$. Write $v_j=(D+1)^j$.
+
+Take a maximal set of $M$ centers separated by more than four.
+Then $M\ge |H_0|/v_4$. Each disjoint radius-two ball contains
+a pair of sites since components have size greater than $K$.
+Choose $s$ with $2v_4/(s+1)\le\lambda$ and take $K\ge s$.
+Maximally spaced sources at distances greater than $2s$ cover
+$H_0$ within $2s$. Their disjoint radius-$s$ balls each have
+at least $s+1$ sites, so there are at most $\lambda M/2$ sources.
+
+Give each center a row with independent fair entries on sources
+within distance $r=2s+j$, zero elsewhere. Any set of
+$h\le K/v_j$ centers has at least $u h$ available sources in
+its union, where $u=(1+a/(2D))^j/v_{2s}$. Indeed grow $j$ times
+and cover by the source balls. Choose $j$ large so that
+$u\ge 2\log_2 v_{2r}+4$, and put $C=v_j$.
+
+\pg{Indistinguishable teachers, opposite answers}\label{converse}
+If a set of rows sums to zero over $\mathbb F_2$, a component
+under adjacency at distance at most $2r$ does too. The expected
+number of connected zero sums through size $k$ is at most
+\[
+          M\sum_{h=1}^k v_{2r}^{\,2(h-1)}\,2^{-uh}<M/2 .
+\]
+A traversal of a spanning tree gives the count and every
+available column gives one independent parity constraint.
+Delete one row per offending set in a good realization.
+The surviving $m\ge M/2$ rows have the claimed independence.
+Their matrix image is $W$ with the required dimension and
+locality. The matrix is fixed before sampling.
+
+\sub{Two systems}
+Use the two members of each pair for words $A,B$. With $U$
+uniform on $W$ and $E$ independent flips of rate $p$, let
+$q$ be the law of $U\oplus E$. Use fresh independent draws of
+$Z\sim q$ and uniform $V$ at every step. Define
+\[
+ \begin{array}{lll}
+       +& A'=V, & B'=A\oplus Z,\\
+       -& B'=V, & A'=B\oplus Z .
+ \end{array}
+\]
+Reset unused sites to fair bits. All fair bits can be generated
+before the final flips. Range $\max(4,r+2)$ suffices. Both
+systems have uniform stationary law and lose dependence on
+the initial state in two steps. Their transition matrices are
+transposes, so their stationary movies are exact reversals.
+Both have uniform $k$-site next projections for every input.
+Even arbitrarily long local movies and controlled trials give
+identical training data.
+
+\sub{The risk of a trained test}
+The two labeling problems interchange the two movie laws.
+The risks of any one trained test sum to one, including after
+averaging over training and test randomization. Thus one risk
+is at least $1/2$. Reversal preserves $h,\sigma$ and the Bayes
+risk. Knowing these numbers would still leave the two labels
+ambiguous. We finish by computing a bound on the common Bayes
+risk for every duration.
+
+\pg{The full movie reduces to independent samples}\label{risk}
+Let $\nu$ be the uniform law on $m$ bits and put $r=q/\nu$.
+Relative to a movie of independent uniform frames, the two
+densities are respectively
+\[
+  \prod_{t=0}^{T-1}r(F_t),\quad \prod_{t=0}^{T-1}r(G_t),
+  \qquad
+  F_t=B_{t+1}\oplus A_t,\quad G_t=A_{t+1}\oplus B_t .
+\]
+Under the reference movie, $A_0,B_0$ and all $2T$ residuals
+are mutually independent uniform words. The change of variables
+is bijective by forward recursion. Thus the testing problem
+is exactly $T$ independent draws from $q\otimes\nu$ versus
+$\nu\otimes q$. Initial and unused bits are ancillary.
+
+\sub{An explicit error exponent}
+Let $c=\sum_z\sqrt{q(z)\nu(z)}$. The geometric mean bound
+on pointwise minima yields $\mathcal R_*\le c^{2T}/2$.
+For the event of being within distance $tm$ of $W$, its
+complement has $q$-mass at most $e^{-2(t-p)^2m}$ by Hoeffding.
+The event has $\nu$-mass at most
+$2^{-m(1-\lambda-H_{\rm b}(t)/\log 2)}$ by the union bound on
+Hamming balls. Split the affinity on the event and its complement
+and apply Cauchy--Schwarz on each. Thus $c\le e^{-\Omega(n)}$
+for large systems. Together with the trained risk lower bound
+this keeps (8) bounded away from zero, proving Theorem~8.
+\hfill$\square$
+
+For fixed system size the exponent is exact. Under the normalized
+geometric mean of the two movie laws the $2T$ residuals are
+independent with common mass $\sqrt{q\nu}/c$. The log likelihood
+ratio $L_T$ is centered and has variance at most
+$Tm^2\log^2(1/p)$, since each paired difference of log masses
+has magnitude at most $m\log(1/p)$. Hence
+\[
+ \mathcal R_*=\tfrac12 c^{2T}\E_{\rm tilt} e^{-|L_T|/2}
+ \ \ge\ \tfrac38 c^{2T}\exp(-m\sqrt{T}\log(1/p))
+\]
+by Chebyshev. Thus $-T^{-1}\log\mathcal R_*\to-2\log c$.
+There is no decoding efficiency assumption in this result.
+
+\pg{Where these guarantees fit}\label{literature}
+\sub{Inference from a restricted experiment}
+\href{https://arxiv.org/abs/1909.12380}{Seif, Hafezi and Jarzynski}
+study learning to distinguish a trajectory from its reversal.
+Theorem~8 separates training access from test access. In the
+example even knowing the exact optimal error exponent leaves
+the labels undetermined by the training experiment. The rate
+of the final flips can be fixed in advance. The necessary
+range in the construction depends on that rate, so there is
+no conflict with Theorem~1(b).
+
+\sub{Simulation and local data}
+\href{https://arxiv.org/abs/2510.06328}{Lee and coauthors}
+derive sampling algorithms from decay of conditional mutual
+information for noisy random circuits.
+\href{https://arxiv.org/abs/2610.00548}{Nelson and coauthors}
+use a polymer expansion for geometrically local unital circuits
+with interspersed noise at sufficient depth.
+\href{https://arxiv.org/abs/2609.39448}{K\"onig and Tomamichel}
+use noise to cut a known one-dimensional circuit for parallel
+sampling. Lemma~2 cuts two copies under different posterior
+laws to control a likelihood ratio. Our access is to samples. We assume a bounded dependency
+radius and a final independent noise layer. The target in
+Corollary~4 is log accuracy on each adaptive branch.
+The separate companion \emph{When do local experiments determine
+a quantum channel?} studies the stronger operational task of
+simulating a channel on entangled inputs under different
+assumptions on the mechanism.
+
+\sub{Polynomial approximation}
+The use of a disk free of zeros, a truncated logarithm and
+connected sets follows the interpolation method of Barvinok
+and the algorithmic approach of
+\href{https://arxiv.org/abs/1607.01167}{Patel and Regts}.
+Here the coefficients come from experimental marginals. The
+stability estimate in Section~\ref{samples} allows those marginals
+to be mutually inconsistent. The two-copy proof on a line
+needs no smallness assumption on $1-2p$.
+
+\band{The bounds concern sensor width. Constants can be large
+at weak noise or large range. Sample optimality, a sharp
+threshold on general graphs, and learning from a single
+dependent training trajectory remain open here.}
+
+{\small\color{slate}\textbf{Research roles and AI use}\par Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.}
+\end{document}
