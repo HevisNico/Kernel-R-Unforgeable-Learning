@@ -1,0 +1,341 @@
+"""Finite checks for The cost of hidden memory on graphs (Python 3.10+).
+
+Use integer counts for finite distributions, and floats for entropies and
+transcendental functions. No Monte Carlo. This cannot test asymptotic claims.
+"""
+from functools import lru_cache
+from itertools import combinations, product
+from math import comb, fsum, isclose, log, log2, sqrt
+from pathlib import Path
+import re
+
+
+def same(x, y, tol=2e-11):
+    assert isclose(x, y, abs_tol=tol, rel_tol=tol), (x, y)
+
+
+def h(x):
+    if x <= 0 or x >= 1:
+        assert -1e-12 <= x <= 1 + 1e-12
+        return 0.
+    return -x*log2(x) - (1-x)*log2(1-x)
+
+
+@lru_cache(None)
+def hi(y):
+    assert -1e-12 <= y <= 1 + 1e-12
+    if y <= 0 or y >= 1:
+        return 0. if y <= 0 else .5
+    lo, up = 0., .5
+    for _ in range(60):
+        x = (lo+up)/2
+        if h(x) < y:
+            lo = x
+        else:
+            up = x
+    return (lo+up)/2
+
+
+def star(a, b):
+    return a*(1-b) + b*(1-a)
+
+
+def flip(p, t):
+    return (1-(1-2*p)**t)/2
+
+
+def F(s, p, t, b):
+    assert b >= -2e-11
+    if not s:
+        return 0.
+    return s*(1-h(star(flip(p, t), hi(max(0., 1-b/s)))))
+
+
+def inverse(s, p, t, y):
+    a = flip(p, t)
+    z = (hi(1-y/s)-a)/(1-2*a)
+    return s*(1-h(z))
+
+
+def ent(counts):
+    total = sum(counts)
+    return -fsum((w/total)*log2(w/total) for w in counts if w)
+
+
+def curves():
+    count = 0
+    for s, p, t, j in product((.25, .5, 1.), (.03, .1, .25), range(1, 6), range(1, 41)):
+        b = s*j/40
+        y = F(s, p, t, b)
+        same(y, F(17*s, p, t, 17*b)/17)
+        same(inverse(s, p, t, y), b)
+        same(F(s, p, 2, y), F(s, p, t+2, b))
+        same(F(s, p, t, 1.5*s), s*(1-h(flip(p, t))))
+        assert y <= (1-2*p)**(2*t)*b+1e-12
+        count += 1
+    assert F(0, .1, 2, 1) == 0
+    print("Scaling, inversion, saturation and iteration:", count, "profiles")
+
+    # All three deadlines bind. Recover the budget by going backwards.
+    count = 0
+    for s, p, b0, b1, b2 in product((.25, .5, 1.), (.03, .1, .25),
+                                    (0., .06), (.11, .16), (.22, .39)):
+        budget = s*(1-h(b0))
+        c = budget
+        layers = []
+        for t, dt, left, right in [(1, 1, b0, b1), (3, 2, b1, b2), (5, 2, b2, .5)]:
+            q = flip(p, t)
+            rho = s*(h(star(q, right))-h(star(q, left)))
+            c = F(s, p, dt, c)-rho
+            same(c, s*(1-h(star(q, right))))
+            layers.append((dt, rho))
+        same(c, 0.)
+        u = 0.
+        for dt, rho in reversed(layers):
+            u = inverse(s, p, dt, rho+u)
+        same(u, budget)
+        assert u >= sum(rho for _, rho in layers)
+        count += 1
+    print("Three deadlines, forward and backward:", count, "profiles")
+
+
+def figure():
+    # Build p_t by composition, independently of the closed form.
+    q = [0.]
+    for _ in range(4):
+        q.append(star(q[-1], .1))
+    v = [0.5*(1-h(a)) for a in q]
+    print("Half expander, full preparation, delays 1 to 4:",
+          " ".join(f"{c:.9f}" for c in v[1:]))
+    for t in (1, 2, 3):
+        same(F(.5, .1, t, v[1]), v[t+1])
+    tex = Path(__file__).with_name("bridge.tex").read_text(encoding="utf-8")
+    lines = re.findall(r"^\((-?[0-9.]+),([0-9.]+)\)$", tex, re.M)
+    assert len(lines) == 82
+    for j, (sx, sy) in enumerate(lines):
+        z = .1+.01*(j % 41)
+        x = .5*(h(star(q[1], z))-h(q[2]))
+        y = .5*(1-h(star(q[3], z)))
+        same(float(sx), x, 5.01e-8)
+        same(float(sy), y, 5.01e-8)
+        same(F(.5, .1, 2, v[2]-x), y)
+        if j == 15:
+            extra = y/(v[4]*(1-x/v[2])) - 1
+            same(inverse(.5, .1, 1, x+inverse(.5, .1, 2, y)), v[1])
+            print(f"Two deadlines: rates {x:.9f}, {y:.9f}, waiting exponent "
+                  f"{v[1]-x-y:.9f}, late gain {100*extra:.4f}%")
+    print("Figure: both copies of all 41 points verified")
+
+
+def bsc(n, a, b):
+    """Integer weights of all n-bit noise vectors at probability a/b."""
+    return [a**x.bit_count()*(b-a)**(n-x.bit_count()) for x in range(1 << n)]
+
+
+def apply(v, rows):
+    return [sum(x*y for x, y in zip(v, col)) for col in zip(*rows)]
+
+
+def local():
+    # Three sites. A balanced f is passed through a random parity encoding.
+    # Any two ideal outputs are jointly uniform given each input. A pair
+    # can serve as I in Lemma 3. One effective coordinate remains.
+    states = range(8)
+    subsets = [[(i >> x) & 1 for x in states] for i in range(1, 256)]
+    tests = changes = 0
+    for b in (4, 10):
+        p = 1/b
+        noise = bsc(3, 1, b)
+        parity = [[z.bit_count() % 2 == i for z in states] for i in (0, 1)]
+        rows = [apply(v, [[noise[z ^ y] for y in states] for z in states])
+                for v in parity]
+        den = 4*b**3
+        assert all(sum(row) == den for row in rows)
+        for row in rows:
+            for i, j in combinations(range(3), 2):
+                counts = [0]*4
+                for y, w in enumerate(row):
+                    counts[((y >> i) & 1) + 2*((y >> j) & 1)] += w
+                assert counts == [den//4]*4
+        for plus in combinations(states, 4):
+            kernel = [rows[int(x in plus)] for x in states]
+            assert apply([1]*8, kernel) == [den]*8
+            for prior in subsets:
+                out = apply(prior, kernel)
+                assert 3-ent(out) <= F(1, p, 1, 3-ent(prior))+2e-12
+                tests += 1
+            # Tilt each transition by a nonconstant event on the output.
+            # Check the two layer KL terms and the entropy estimate directly.
+            for keep in subsets:
+                inp = [1+x for x in states]
+                ideals = [parity[int(x in plus)] for x in states]
+                ordinary_z = apply(inp, ideals)
+                chance = [sum(noise[z ^ y]*keep[y] for y in states) for z in states]
+                post_z = [w*a for w, a in zip(ordinary_z, chance)]
+                post_y = [w*k for w, k in zip(apply(inp, kernel), keep)]
+                cx = [sum(w*a for w, a in zip(row, chance)) for row in ideals]
+                post_x = [w*a for w, a in zip(inp, cx)]
+                total = sum(post_x)
+                assert total == sum(post_z) == sum(post_y)
+                lam = log2(sum(inp)*den/total)
+                de = fsum(w/total*log2(b**3/a) for w, a in zip(post_z, chance))
+                dk = fsum(inp[x]*chance[z]/total*log2(4*chance[z]/cx[x])
+                          for x in states for z in states if ideals[x][z])
+                dx = fsum(w/total*log2(a*sum(inp)/total) for w, a in zip(post_x, cx))
+                same(lam, dx+dk+de)
+                rhs = (F(1, p, 1, 3-ent(post_x)) + 2*dk + de
+                       + log2(b-1)*sqrt(3*max(0., de)*log(2)/2))
+                assert 3-ent(post_y) <= rhs+2e-12
+                changes += 1
+    print("All 70 balanced three-bit functions at two noise rates")
+    print("Localized one-step entropy bounds:", tests)
+    print("Output selections, KL chain rule and perturbed bounds:", changes)
+
+
+def rotate(x):
+    return ((x & 27) << 1) | ((x & 36) >> 2)
+
+
+def parity_pair(x, bit):
+    return ((x ^ (x >> 3)) >> bit) & 1
+
+
+def dynamics():
+    # W consists of two identical triples. Each site is fair and rotation
+    # maps W onto itself. Exact integer transition counts for p = 1/10.
+    states = range(64)
+    W = [v | (v << 3) for v in range(8)]
+    assert sorted(map(rotate, W)) == W
+    assert len(set(map(rotate, states))) == 64
+    for v in states:
+        assert rotate(rotate(rotate(v))) == v
+    noise = bsc(6, 1, 10)
+    mixed = [sum(noise[w ^ x] for w in W) for x in states]
+    den = 8*10**6
+    assert sum(mixed) == den
+    count = 0
+    sigmas = []
+    for move in (lambda x: x, rotate):
+        rows = [[mixed[move(x) ^ y] for y in states] for x in states]
+        assert apply([1]*64, rows) == [den]*64
+        for row in rows:
+            for j in range(6):
+                assert sum(row[y] for y in states if y & (1 << j)) == den//2
+        sigma = fsum(rows[x][y]*log2(rows[x][y]/rows[y][x])
+                     for x in states for y in states)/(64*den*6)
+        sigmas.append(sigma)
+        assert sigma <= .4*log2(9)
+        curves_t = [[int(x == z) for z in states] for x in states]
+        perm = list(states)
+        for t in (1, 2, 3):
+            curves_t = [apply(row, rows) for row in curves_t]
+            perm = list(map(move, perm))
+            # The probability that an odd number of t flips occurred.
+            a = sum(comb(t, j)*9**(t-j) for j in range(1, t+1, 2))
+            agg = bsc(6, a, 10**t)
+            expect = [8**(t-1)*sum(agg[w ^ v] for w in W) for v in states]
+            for x, row in enumerate(curves_t):
+                assert row == [expect[perm[x] ^ y] for y in states]
+                count += len(row)
+            mi = 6-ent(curves_t[0])
+            assert F(6, .1, t, 6)-3-1e-12 <= mi <= F(6, .1, t, 6)+1e-12
+        # The waiting event fixes the third parity to zero. The first
+        # two parities specify the two messages. Decode after 1 and 3.
+        union = set()
+        for early, late in product(range(2), repeat=2):
+            leaf = [(early | (late << 1)) ^ w for w in W]
+            assert not union.intersection(leaf)
+            union.update(leaf)
+            assert all(sum((x >> j) & 1 for x in leaf) == 4 for j in range(6))
+            for x in leaf:
+                first = [w if parity_pair(y, move(1).bit_length()-1) == early else 0
+                         for y, w in enumerate(rows[x])]
+                last = apply(apply(first, rows), rows)
+                ok = sum(w for y, w in enumerate(last) if parity_pair(y, 1) == late)
+                # Independent error events on disjoint permutation paths.
+                assert ok*4*10**8 == den**3*(10**2+8**2)*(10**6+8**6)
+        assert len(union) == 32
+        same(6-log2(len(W)), 2+log2(64/len(union)))
+    same(sigmas[0], 0.)
+    assert sigmas[1] > 0
+    print("Copy and cycle, transition entries through delay 3:", count)
+    print(f"Stationary arrow per site: {sigmas[0]:.9f}, {sigmas[1]:.9f}")
+    print(f"Two uniform messages, eligibility 1/2, cost 3 bits, "
+          f"joint success {ok/den**3:.9f} in both systems")
+
+
+def approximate():
+    # A rare copy branch perturbs a parity encoding on a three-site ball.
+    # Enumerate ideal/post-noise projections for every one/two-site panel.
+    states = range(8)
+    tests = bounds = 0
+    for b, a in product((4, 10), (32, 256, 4096)):
+        noise = bsc(3, 1, b)
+        den = 4*a
+        # Mix a balanced, nonlinear majority map with probability 1-1/a
+        # and a deterministic input copy with probability 1/a.
+        K = [[(a-1)*int((z.bit_count() & 1) == (x.bit_count() >= 2))
+              + 4*(x == z) for z in states] for x in states]
+        P = [apply(row, [[noise[z ^ y] for y in states] for z in states]) for row in K]
+        assert apply([1]*8, K) == [den]*8
+        for k in (1, 2):
+            for panel in combinations(range(3), k):
+                mask = sum(1 << i for i in panel)
+                patterns = [v for v in states if v & mask == v]
+                xi = 0.
+                for kr, pr in zip(K, P):
+                    z = [sum(w for x, w in enumerate(kr) if x & mask == v)
+                         for v in patterns]
+                    y = [sum(w for x, w in enumerate(pr) if x & mask == v)
+                         for v in patterns]
+                    # Residual noises on unobserved coordinates sum out.
+                    inv = [[(b-1)**(k-(v ^ w).bit_count()) *
+                            (-1)**(v ^ w).bit_count() for w in patterns] for v in patterns]
+                    assert apply(y, inv) == [w*b**3*(b-2)**k for w in z]
+                    err = max(abs(2**k*w-den) for w in z)
+                    noisy = max(abs(2**k*w-den*b**3) for w in y)
+                    assert err*b**3*(b-2)**k <= noisy*b**k
+                    xi = max(xi, err/den)
+                    tests += 1
+                for j in range(1, 256):
+                    prior = [(j >> i) & 1 for i in states]
+                    out = apply(prior, P)
+                    bound = F(3-k, 1/b, 1, 3-ent(prior))+log2(1+xi)
+                    assert 3-ent(out) <= bound+1e-12
+                    bounds += 1
+    print("Approximate panels, integer inversions:", tests,
+          "and entropy comparisons:", bounds)
+
+
+def packing():
+    # For exchangeable siblings it suffices to check uniform increments
+    # on each weight sphere. Count all pairs by direct XOR.
+    tests = 0
+    for n in range(1, 9):
+        words = range(1 << n)
+        spheres = [[x for x in words if x.bit_count() == l] for l in range(n+1)]
+        for sphere, increments in product(spheres, repeat=2):
+            hist = None
+            for z in sphere:
+                ds = [0]*(n+1)
+                for d in increments:
+                    ds[(d ^ z).bit_count()] += 1
+                if hist is None:
+                    hist = ds
+                assert hist == ds
+                for a in range(n+1):
+                    good = sum(ds[:a+1])
+                    volume = sum(comb(n, b) for b in range(a+1))
+                    assert good*len(sphere) <= volume*len(increments)
+                    tests += 1
+    print("Sibling sphere and ball comparisons:", tests)
+
+
+if __name__ == "__main__":
+    curves()
+    figure()
+    local()
+    dynamics()
+    approximate()
+    packing()
+    print("All finite checks passed.")

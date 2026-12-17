@@ -23,6 +23,26 @@ The [finite estimate on page 8](capacity.pdf#page=8) tolerates imperfect local s
 
 The [priority review](priority.md) compares these claims to 22 references, including direct precedents for higher-order irreversibility, hyperfiniteness and code embedding. It records no equivalent formula found within the search scope. The proofs await independent review.
 
+## [The cost of hidden memory on graphs](bridge.pdf)
+
+**[Research article, 27 pages](bridge.pdf)** · [Main theorem](bridge.pdf#page=5) · [Several deadlines](bridge.pdf#page=6) · [Minimum costs](bridge.pdf#page=20) · [LaTeX](bridge.tex) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
+
+How many bits can be written deliberately and recovered reliably after $T$ steps while local observers see fresh fair coins? With uniform stationarity and fixed positive delay, put $p_T=(1-(1-2p)^T)/2$. The proposed exact bridge between the storage and time-reversal results is
+
+$$
+\frac{C_T}{1-h(p_T)}
+=\frac{\overline{\sigma}}{(1/2-p)\log_2((1-p)/p)}
+=\theta(\mathcal G).
+$$
+
+Here $h$ is binary entropy, $C_T$ counts reliable bits per site and $\overline{\sigma}$ is the largest stationary reversal divergence per site and transition. The two maxima are jointly approachable. [The same memory performance is also possible with a reversible update](bridge.pdf#page=18). Each sequence has a fixed finite update radius as the observation width grows. The region takes the closure over such radii.
+
+- [Pages 5–6](bridge.pdf#page=5) give the full rate curve with a budget for preparing the initial state, including several messages due at different times. [Pages 20–21](bridge.pdf#page=20) invert the curve and give the sharp exponential frequency of eligible starting events.
+- [Page 22](bridge.pdf#page=22) explains why this result concerns a positive density of messages. Two families with $\theta=0$ can have completely different single-bit costs.
+- [Pages 23–25](bridge.pdf#page=23) distinguish time symmetry from local coin observations. The same region holds when stationary two-frame laws on every fixed neighborhood approach independent coins in spatial average, assuming full uniform stationarity.
+
+The binary entropy curve and degraded broadcast parametrization have classical antecedents. The [priority review](bridge-literature.md) separates those ingredients from the proposed geometric result. The proofs await independent review.
+
 ## [What does a reliable memory require?](records.pdf)
 
 **[Companion paper, 25 pages](records.pdf)** · [Model-free result](records.pdf#page=2) · [Storage theorem](records.pdf#page=5) · [LaTeX](records.tex) · [Literature and priority check](records-literature.md) · [Checks](check_records.py) · [Output](records.txt)
@@ -127,11 +147,13 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-for paper in eligibility records capacity arrow inference channels; do
+for paper in bridge eligibility records capacity arrow inference channels; do
   for pass in 1 2; do
     pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
   done
 done
+python3 check_bridge.py > actual-bridge.txt
+diff -u bridge.txt actual-bridge.txt
 python3 check_eligibility.py > actual-eligibility.txt
 diff -u eligibility.txt actual-eligibility.txt
 python3 check_records.py > actual-records.txt
@@ -147,6 +169,8 @@ diff -u inference.txt actual-inference.txt
 python3 check_channels.py > actual-channels.txt
 diff -u channels.txt actual-channels.txt
 ```
+
+[Storage and time reversal checks](check_bridge.py) · [Output](bridge.txt). The standard-library program checks 1,800 cost profiles, 72 three-deadline inversions, all plotted points, 35,700 localized entropy inequalities and 35,700 output selections for nonlinear and linear examples. It enumerates masked copy and cycle laws, verifies 288 noise inversions and 9,180 entropy estimates with approximate panels, and tests 33,788 packing inequalities. Information quantities use floating point.
 
 [Eligibility checks](check_eligibility.py) · [Output](eligibility.txt). The standard-library program certifies all four displayed probability bounds and the asymmetric counterexample by rational inequalities. It checks the three-point witness, 73,800 endpoint evaluations, 11,459 admissible five-point laws and 26,544 selections and kernels on eight states. The latter tests use exact Bayes biases and compare them to floating-point bounds.
 
