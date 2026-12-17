@@ -209,7 +209,8 @@ section Core
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Distinct triples of a packing have distinct centers. -/
-theorem center_injective {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {S : Finset V} {P : Finset (Finset V)}
+theorem center_injective {Γ : SimpleGraph V} [DecidableRel Γ.Adj] {S : Finset V}
+    {P : Finset (Finset V)}
     (hP : Pack.IsPacking Γ S P) {cen : Finset V → V} (hcen : ∀ t ∈ P, cen t ∈ t)
     {t t' : Finset V} (ht : t ∈ P) (ht' : t' ∈ P) (h : cen t = cen t') : t = t' := by
   by_contra hne
@@ -485,7 +486,8 @@ example : ∃ P : Finset (Finset (Fin 7)), Pack.IsPacking (SimpleGraph.cycleGrap
   have hres : restrict (SimpleGraph.cycleGraph 7) univ = SimpleGraph.cycleGraph 7 := by
     ext u w
     simp [restrict_adj]
-  have hcomp : ∀ x ∈ (univ : Finset (Fin 7)), 6 < #(Pack.comp (SimpleGraph.cycleGraph 7) univ x) := by
+  have hcomp : ∀ x ∈ (univ : Finset (Fin 7)),
+      6 < #(Pack.comp (SimpleGraph.cycleGraph 7) univ x) := by
     intro x _
     have : Pack.comp (SimpleGraph.cycleGraph 7) univ x = univ := by
       ext y
