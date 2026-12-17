@@ -1,6 +1,39 @@
 # Priority review for The cost of hidden memory on graphs
 
-Version 2 · 17 December 2026 · [Manuscript](bridge.pdf) · [BibTeX](bridge.bib) · [Proofs](bridge.tex) · [Checks](check_bridge.py) · [Recorded output](bridge.txt)
+Version 2, revised · 17 December 2026 · [Manuscript](bridge.pdf) · [BibTeX](bridge.bib) · [Proofs](bridge.tex) · [Checks](check_bridge.py) · [Recorded output](bridge.txt)
+
+## Full-text correction on Tanabe [37]
+
+**Tanabe is a direct precedent.** The previous assessment used the abstract and understated the overlap. This revision uses [the full 31-page manuscript](https://borowiecki.dev/pdf/2611.35518) of K. Tanabe, [*Thermodynamic limits of information storage under persistent noise*](https://arxiv.org/abs/2611.35518), dated 26 November 2026. Page numbers below refer to that PDF, including the supplementary notes. See also [the comparison in the paper](bridge.pdf#page=37).
+
+| Question | Tanabe [37] | What this changes for Theorem 8 |
+| --- | --- | --- |
+| What sets the binary-channel ceiling? | [Pp. 2–4, Eqs. (1)–(2)](https://borowiecki.dev/pdf/2611.35518#page=3) give $1-h(q_*)$ with $q_*=\lambda/(2\lambda+\kappa)$, writing $\kappa$ for his repair-rate cap. The converse permits global state dependence, auxiliary variables and time-dependent repair. | The functional form has a direct storage precedent. Our imposed final crossover $p$ is a different parameter. The graph factor and the local observation constraint enter a different optimization. |
+| How is information stored? | [Pp. 5–6, Eqs. (7)–(10)](https://borowiecki.dev/pdf/2611.35518#page=5) give an autonomous linear-code memory. The repair rate depends on whether a flip decreases distance to the code. | An autonomous code with no access to the original message is already present. Our update samples a posterior or takes a hard decision, adds a graph-generated mask and writes a new noisy codeword. |
+| What is reversible? | [P. 6 and Methods, p. 13](https://borowiecki.dev/pdf/2611.35518#page=13) establish exact aggregate detailed balance. Noise and repair have opposite currents with positive channel-resolved dissipation. See also [Supplementary Note 1](https://borowiecki.dev/pdf/2611.35518#page=22). | Aggregate reversibility combined with reliable coding is prior work. Our $\sigma$ is a divergence of two consecutive observed states. It cannot certify the entropy production of separately resolved physical channels. |
+| How is the word prepared? | [Pp. 6 and 13](https://borowiecki.dev/pdf/2611.35518#page=6) condition the stationary law on the intended decoded message, with a consistent coset leader for each syndrome. Uniform averaging returns the full stationary law exactly. | This already implies both stationary-reference preparation costs equal the number of message bits at finite size, as shown below. In our packing the unused cosets can prevent exact equality at finite size. |
+| How long, and how local? | [Pp. 6–7](https://borowiecki.dev/pdf/2611.35518#page=7), [p. 14](https://borowiecki.dev/pdf/2611.35518#page=14) and [Supplementary Note 5](https://borowiecki.dev/pdf/2611.35518#page=28) allow logarithmic block lengths for polynomial retention at fixed slack and dissipation accuracy. With a fixed gap and sufficiently large codes the construction also permits exponential times. A physical implementation of fixed range and bounded degree is left open. | Our fixed-radius operations are correction and mask generation. The final readout and the initial encoding can use the whole graph. The deadlines are fixed before the graph limit. The radius can depend on their values and on the target accuracy. This does not resolve Tanabe's physical implementation problem. |
+| Which costs and errors are bounded? | [P. 2 and pp. 4–5](https://borowiecki.dev/pdf/2611.35518#page=4) exclude the initial preparation from the retention interval, bound maintenance dissipation and require vanishing error throughout a growing interval. The paper explicitly leaves a strong converse at nonzero block error unclaimed. | Theorem 8 prices preparation or selection and imposes joint error at specified deadlines. Its strong converse for peak cost and waiting applies to that discrete experiment. |
+
+### What follows from the preparation in [37]
+
+Use the notation of this paper, with $2^m$ equally likely messages. Tanabe's stationary measure $\pi_{\mathcal C}$ is invariant under translation by any codeword. The decoding basins $A_a$ partition the state space into translates with probability $2^{-m}$. For $\nu_a=\pi_{\mathcal C}(\cdot\mid A_a)$,
+
+$$
+\frac{d\nu_a}{d\pi_{\mathcal C}}=2^m {\bf 1}_{A_a},\qquad D(\nu_a\Vert\pi_{\mathcal C})=D_{\max}(\nu_a\Vert\pi_{\mathcal C})=m.
+$$
+
+This identity is our translation of Tanabe's construction into the two budgets. Tanabe does not need to formulate the budget problem for the identity to hold. Theorem 8 gives one bit of preparation per reliable bit **in the closure**, under the additional observation constraint. If the selected bundles together have mass $\alpha$, our message mixture is $\pi$ conditioned on that union, and the extra cost is $\log_2(1/\alpha)$. A vanishing extra cost per site does not imply $\alpha\to1$.
+
+### What distinguishes the experiments
+
+[Corollary 10, p. 38](bridge.pdf#page=38) pairs the posterior copy with an independent reset from the very same stationary distribution. The reset uses one fresh uniform label per short block and the same final flips. Both devices are reversible. The entire stationary distribution of one frame and all transcripts of bounded queries per frame coincide, even over arbitrarily many frames. The capacity gap can approach $\theta[1-h(p)]$ for any fixed positive delay. The common profile is constructed for the comparison. A prescribed stationary law need not have this property. The reset comparison has a one-step analogue within the program in [Kernel R, pp. 42–43](tomography.pdf#page=42).
+
+[Proposition 11, p. 39](bridge.pdf#page=39) tests the specific reversible, time-homogeneous aggregate dynamics of [37]. At any fixed positive sampling lag $t$, each spin's two-time total variation distance from independence is bounded below by $2q_*(1-q_*)e^{-2(\lambda+\kappa)t}$. This follows from the classical spectral representation in [Aldous and Fill, Eq. (3.51)](https://www.stat.berkeley.edu/~aldous/RWG/Book_Ralph/Ch3.S5.html) and stationary flux balance. Thus sampling that process with fixed rates at a fixed lag cannot give the local independence required for Theorem 8. This comparison concerns the attaining reversible example, not every generator allowed in Tanabe's converse.
+
+[Proposition 12, p. 40](bridge.pdf#page=40) addresses a different class. For time-homogeneous, bounded-range single-spin dynamics on a bounded-degree graph with every spin observed and all flip rates between two fixed positive constants, some finite ball retains positive two-time dependence uniformly in graph size. The proof gives an explicit, potentially very large radius and a potentially tiny lower bound. [Chazottes, Collet and Redig, Sect. 4.1, Corollary 4.1](https://doi.org/10.1007/s10955-021-02796-0) already prove injectivity for finite-range translation-invariant lattice spin flips using analytic vectors. Here a finite Taylor estimate controls the support and order needed to detect a trace on arbitrary finite graphs. The conclusion does not cover arbitrary unobserved controllers, externally timed rates or sampling lags diverging with graph size.
+
+**Revised priority assessment.** The defensible claim concerns the joint dependence on a prescribed graph, the observation law, the preparation or waiting constraint, several fixed deadlines and the attainable interval of reversal divergences. The review found no equivalent joint theorem. Priority for a binary-channel storage formula, autonomous linear correction, aggregate detailed balance or conditioning on the decoded message is not claimed. The additional comparisons use established spectral and analyticity arguments. Independent assessment of the bounds and priority remains necessary.
 
 ## What changes in version 2
 
@@ -18,8 +51,8 @@ Here $\Gamma=(1/2-p)\log_2((1-p)/p)$. For peak density and waiting, $b_{\rm eff}
 | --- | --- | --- |
 | First-step ceiling $\theta C$ and local conditioning | Kernel R [26], Corollary 8 | Already explicit, including stationary information. The argument on pp. 28–29 gives a uniform likelihood bound, exponential converse and simultaneous deadlines. |
 | Correct a noisy word between successive readings | Taylor, Kuznetsov, Chilappagari and Vasic, Varshney | Established principle. The model here allows arbitrary noiseless computation inside a fixed ball before the final independent flips. |
-| Reversible update using conditional sampling | Data augmentation and reversible intermediate kernels | Established mechanism. Its role here is to preserve the correlated stationary law while retaining both the prescribed final flips and small error on logical labels. |
-| Exact cost at multiple deadlines while concealing the preparation and fixing the reversal rate | Combination in [Theorem 8](bridge.pdf#page=26) | No equivalent joint theorem was located in the sources checked. This is the proposed contribution. |
+| Reversible update using conditional sampling | Data augmentation and reversible intermediate kernels. Tanabe [37] for reversible aggregate storage with code-based repair and conditional initialization | Established mechanism. Its role here is to preserve the correlated stationary law while retaining both the prescribed final flips and small error on logical labels. |
+| Exact cost at multiple deadlines while concealing the preparation and fixing the reversal rate | Tanabe [37] for the stationary conditioning identity. Combination in [Theorem 8](bridge.pdf#page=26) | No equivalent joint theorem was located in the sources checked. This is the proposed contribution. |
 | Arbitrarily high stationary entropy density and fair marginals of any prescribed finite order | Random linear coding and Fano's inequality | A consequence of the construction. The panel order and entropy tolerance are chosen before the radius. |
 | A reversible three-site block at ten steps | Repetition coding and the posterior transition | A worked separation. The three-site rule is used with a mask and a global code. It gives an achievable rate, without a claim of optimality among three-site rules. |
 
@@ -89,7 +122,7 @@ The ingredients play different roles. A posterior draw on a copied block allows 
 
 ### 8. Physical dynamics and length of retention
 
-[Gács](https://arxiv.org/abs/math/0003117) studies fault-tolerant cellular automata and persistent information under local randomness. [Goldfeld, Bresler and Polyanskiy](https://arxiv.org/abs/1805.03027) study the information retained by a stochastic Ising model with a specified Glauber evolution. [Tanabe (2026), abstract](https://arxiv.org/abs/2611.35518) reports a binary-channel density limit under a repair-speed constraint and studies dissipation. Only the indexed abstract was available for that preprint, so the comparison concerns the stated model and headline bound. A binary-channel density or the possibility of active repair alone cannot establish priority here.
+[Gács](https://arxiv.org/abs/math/0003117) studies fault-tolerant cellular automata and persistent information under local randomness. [Goldfeld, Bresler and Polyanskiy](https://arxiv.org/abs/1805.03027) study the information retained by a stochastic Ising model with a specified Glauber evolution. [Tanabe (2026)](https://borowiecki.dev/pdf/2611.35518) treats continuous-time noise and bounded repair. The full-text comparison above credits his coded construction, its stationary initialization and the distinction between state reversal and physical entropy production.
 
 In the present problem $p$ is the final flip probability at a discrete update. There is no bound on repair speed or work within a step. Exact detailed balance is asserted for the observed Markov chain. A thermodynamic implementation would have to account for the reset of ancillary degrees of freedom, local computation and control. The result gives no zero-energy storage claim.
 
@@ -97,7 +130,7 @@ The graphs, observation scales and constraints differ in all these comparisons. 
 
 ### Evidence and reproducibility
 
-[The check script](check_bridge.py) enumerates four noise probabilities for two three-site blocks with a common label mask. It checks stationarity and exact one-block projection laws for every input, the detailed-balance identities for posterior copies, and the forward and reverse entropy terms for hard copies and rotated groups. Integer and rational arithmetic give 32,768 transition entries and 240 parity error comparisons through ten steps. The rotation test uses independence of the groups in the reverse expectation. Its value is for a cycle of three block pairs. A separate six-symbol example tests the quotient packing, all allowed single-symbol errors and the cost of different message bundles. Entropies and plotted coordinates use floating point. These tests are finite and the asymptotic proof still needs independent review.
+[The check script](check_bridge.py) enumerates four noise probabilities for two three-site blocks with a common label mask. It checks stationarity and exact one-block projection laws for every input, the detailed-balance identities for posterior copies, and the forward and reverse entropy terms for hard copies and rotated groups. Integer and rational arithmetic give 32,768 transition entries and 240 parity error comparisons through ten steps. The rotation test uses independence of the groups in the reverse expectation. Its value is for a cycle of three block pairs. A separate six-symbol example tests the quotient packing, all allowed single-symbol errors and the cost of different message bundles. Entropies and plotted coordinates use floating point. The revised checks compare the posterior update to a matched reset and construct small instances of Tanabe's equation (8). They verify 750 directed flux identities and 33 conditional basin laws in exact arithmetic. Uniformization checks 117 one-site bounds and a nonreversible four-state example numerically. A further 495 rational sums test the backward Taylor estimate. These tests are finite and the asymptotic proof still needs independent review.
 
 ## Points to check in independent review
 
@@ -136,6 +169,8 @@ The version 2 update also searched for explicit capacity claims with error corre
 - `"Information Storage" stochastic dynamics Ising capacity information storage retention coding dynamical noise zero temperature Glauber memories`
 - `"Thermodynamic limits of information storage under persistent noise" Tanabe repair bit flips heat theorem proof rate expander memory storage noisy thermal`
 - `stationary stochastic processes storage temporal independence secret sharing masking local observers hidden capacity graph memory noisy dynamics stationary privacy codes`
+
+The full-text update checked the main argument, Methods and Supplementary Notes 1 and 5 of [37]. Searches on reversible autocorrelation, Dirichlet forms, finite-range spin-flip semigroups, non-degeneracy and analytic vectors led to [38] and [39]. The one-site bound uses the standard exponential mixture under detailed balance. The local argument is a quantitative application of the analytic-vector method. No claim is made to originate that method.
 
 ## Research roles and AI use
 

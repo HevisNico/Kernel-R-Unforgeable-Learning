@@ -420,12 +420,19 @@ def refreshed_blocks():
                     for y in alphabet:
                         assert 2*sum(v[y::8]) == sum(baseline[y::8])
                         assert 2*sum(v[8*y:8*y+8]) == sum(baseline[8*y:8*y+8])
+                    if posterior:
+                        # The matched stationary reset forgets the parity completely.
+                        reset = apply(v, [pi]*64)
+                        assert reset == [sum(v)*mass for mass in pi]
+                        assert 2*sum(reset[y] for y in pairs if par[y] == msg) == sum(reset)
                     for t in range(1, 11):
                         v = apply(v, rows)
                         err = Q(sum(v[y] for y in pairs if par[y] != msg), sum(v))
                         bias = ((1-2*delta)**2 * (1-2*z)**(t-1)
                                 if posterior else (1-2*delta)**t)
                         assert err == (1-bias**2)/2
+                        if posterior:
+                            assert err < Q(1, 2)
                         traces += 1
                         if p == Q(1, 10) and posterior and not msg:
                             ceiling = 1-h(flip(.1, t))
@@ -488,6 +495,106 @@ def label_bundles():
           "decoded words", len(decoded), "bundle sizes", bits+1)
 
 
+def continuous_time():
+    """Finite comparisons to Tanabe's equation (8) and the two local tests."""
+    from math import cos, exp, pi, sin
+
+    def advance(rates, f, t):
+        # Uniformization applied to an observable. All examples have rate*t <= 25.
+        speed = max(sum(row.values()) for row in rates)
+        assert speed*t <= 25
+        w = exp(-speed*t)
+        out = [w*z for z in f]
+        mass = w
+        for j in range(1, 120):
+            f = [z+fsum(c*(f[y]-z) for y, c in row.items())/speed
+                 for row, z in zip(rates, f)]
+            w *= speed*t/j
+            mass += w
+            out = [v+w*z for v, z in zip(out, f)]
+        same(mass, 1)
+        return out
+
+    detailed = costs = checks = 0
+    for length, words in [(1, [0]), (3, [0, 7]), (4, [0, 3, 12, 15]),
+                          (5, [0, 7, 28, 27])]:
+        assert {v ^ w for v in words for w in words} == set(words)
+        space = range(1 << length)
+        # One minimum-weight error per syndrome, tie broken by the error value.
+        leader = [min((x ^ w for w in words), key=lambda e: (e.bit_count(), e))
+                  for x in space]
+        label = [x ^ leader[x] for x in space]
+        dist = [e.bit_count() for e in leader]
+        for noise, kappa, beta in [(1, 4, 1), (2, 3, 1), (1, 3, 2)]:
+            hi, lo = noise+kappa, noise+beta
+            masses = [lo**d * hi**(length-d) for d in dist]
+            total = sum(masses)
+            rates = []
+            for x in space:
+                neighbors = [x ^ (1 << i) for i in range(length)]
+                rates.append({y: hi if dist[y] < dist[x] else lo for y in neighbors})
+            for x, row in enumerate(rates):
+                for y, rate in row.items():
+                    assert masses[x]*rate == masses[y]*rates[y][x]
+                    detailed += 1
+            mixed = [0]*len(space)
+            for w in words:
+                cond = [len(words)*masses[x] if label[x] == w else 0 for x in space]
+                assert sum(cond) == total
+                assert {cond[x]//masses[x] for x in space if cond[x]} == {len(words)}
+                mixed = [v+c for v, c in zip(mixed, cond)]
+                costs += 1
+            assert mixed == [v*len(words) for v in masses]
+            for i in range(length):
+                bit = 1 << i
+                u = sum(masses[x] for x in space if x & bit)/total
+                a, b = [sum(masses[x]*rates[x][x ^ bit] for x in space
+                            if bool(x & bit) == value)/total/prob
+                        for value, prob in [(False, 1-u), (True, u)]]
+                same(u, a/(a+b))
+                f = [int(bool(x & bit))-u for x in space]
+                for t in (.05, .25, 1.):
+                    pft = advance(rates, f, t)
+                    cov = fsum(w*z*y for w, z, y in zip(masses, f, pft))/total
+                    bound = a*b/(a+b)**2*exp(-(a+b)*t)
+                    weak = noise*hi/(noise+hi)**2*exp(-2*hi*t)
+                    assert cov+1e-13 >= bound and bound+1e-13 >= weak
+                    if length == 1:
+                        same(cov, bound)
+                    checks += 1
+    print("Continuous time: balanced directed edges", detailed,
+          "conditioned basins", costs, "one-site bounds", checks)
+
+    # Clockwise and counterclockwise jumps in the order 00, 01, 11, 10.
+    cycle = [{(x+1) % 4: 3, (x-1) % 4: 1} for x in range(4)]
+    g = [[int(bool(x & bit))-.5 for x in (0, 1, 3, 2)] for bit in (1, 2)]
+    for t in (.125, .5, pi/4, 1., 2.):
+        for i in range(2):
+            pt = advance(cycle, g[i], t)
+            auto, cross = [fsum(a*b for a, b in zip(v, pt))/4
+                           for v in (g[i], g[1-i])]
+            same(auto, exp(-4*t)*cos(2*t)/4)
+            same(abs(cross), exp(-4*t)*abs(sin(2*t))/4)
+            if t == pi/4:
+                same(auto, 0)
+                same(abs(cross), exp(-pi)/4)
+    print(f"Directed square at pi/4: zero autocovariance, "
+          f"absolute cross covariance {exp(-pi)/4:.9f}")
+
+    # Exact head sum and tail from the negative binomial generating function.
+    from fractions import Fraction as Q
+    count = 0
+    for J in range(1, 31):
+        for j in range(J+1):
+            partial = sum(Q(comb(j+l, l), 4**l) for l in range(3*J+2-j))
+            tail = Q(4, 3)**(j+1)-partial
+            assert 0 < tail <= Q(1, 2**(J+1))
+            assert partial <= 2**(J+1)
+            assert (Q(1, 2**J)-tail)/partial >= Q(1, 2**(3*J+1))
+            count += 1
+    print("Backward Taylor coefficient and tail checks:", count)
+
+
 if __name__ == "__main__":
     curves()
     figure()
@@ -497,4 +604,5 @@ if __name__ == "__main__":
     packing()
     refreshed_blocks()
     label_bundles()
+    continuous_time()
     print("All finite checks passed.")
