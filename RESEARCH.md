@@ -232,9 +232,31 @@ The graph factor $\theta(\mathcal G)$ measures the largest fraction of vertices 
 
 In the construction approaching the bound, an observer who reads up to $k$ sites per frame sees independent fair bits, even when choosing sites adaptively over arbitrarily long recordings.
 
-The Lean proofs in [PR #127][pr127] cover Theorems 1–3 of the earlier `arrow.tex`. The exact limits in `capacity.tex` lie outside their scope.
-
 [Finite checks][capacityChecks] · [Expected output][capacityOutput] · [Literature review][capacityReview]
+
+#### Reliable storage and time reversal
+
+**[The cost of hidden memory on graphs][bridge]** · [PR #126][pr126] · [Theorem 1, p. 5][bridgeTheorem] · [LaTeX][bridgeSource]
+
+Write a message once. A decoder reads the entire network from a single snapshot $T$ steps later. Each local update preserves the uniform law and ends with independent bit flips at rate $p$. Given any input, the next state on any set of at most $k$ sites consists of independent fair bits.
+
+For fixed $T\ge 1$ and unrestricted preparation, let $C_T$ be the limiting capacity in reliably decoded bits per site. Let $\overline{\sigma}$ be the maximum time-reversal divergence per site per step in the unprepared stationary network. First let the network size and $k$ grow at fixed interaction radius, then take the supremum over finite radii. The [same graph factor][capacityTheorem] determines both limits. Writing $h$ for binary entropy and $p_T=(1-(1-2p)^T)/2$, the paper gives
+
+$$
+\frac{C_T}{1-h(p_T)}
+=\frac{\overline{\sigma}}{(1/2-p)\log_2((1-p)/p)}
+=\theta(\mathcal G).
+$$
+
+In the [network split equally between an expander and a path][capacityExample], take $p=0.1$ and $T=3$. The optimal storage rate is about **0.0992 bits per site** at every stationary time asymmetry from zero to about **0.634 bits per site per step**.
+
+**Why can the rate stay the same?** In the [construction on pp. 18–19][bridgeCycles], the update copies or rotates triples of sites. The random mask and noise have the same distribution after rotation, and the decoder can undo the permutation. Three rotations restore the original labels. With the same mask law, the cyclic and reversible copy rules therefore have identical three-step transition probabilities. When the network starts in its uniform stationary law, even an observer who samples every site at times $0,3,6,\ldots$ sees a reversible process.
+
+[Theorem 2][bridgeDeadlines] gives the rates for several messages read at different times under a common preparation budget. [Page 20][bridgeCost] gives the minimum cost of a target rate.
+
+[Finite checks][bridgeChecks] · [Expected output][bridgeOutput] · [Literature review][bridgeReview]
+
+**Proof status for both papers.** [PR #127][pr127] formalizes Theorems 1–3 of the earlier `arrow.tex` in Lean. The results in `capacity.tex` and `bridge.tex` await independent review.
 
 #### Training orders and direct sampling
 
@@ -302,6 +324,15 @@ The Lean proofs in [PR #127][pr127] cover Theorems 1–3 of the earlier `arrow.t
 [capacityChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/check_capacity.py
 [capacityOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.txt
 [capacityReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/priority.md
+[bridge]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf
+[bridgeTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=5
+[bridgeSource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.tex
+[bridgeCycles]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=18
+[bridgeDeadlines]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=6
+[bridgeCost]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.pdf#page=20
+[bridgeChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/check_bridge.py
+[bridgeOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge.txt
+[bridgeReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2c2bc266d92bd6bce79281a62db5bac42f836458/papers/local-arrow-of-time/bridge-literature.md
 [training]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/README.md
 [orders]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf
 [sampling]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.pdf
