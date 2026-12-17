@@ -29,6 +29,7 @@ matrix `A` whose sets of at most `k` rows are independent (`Irrev.Matrix.RowsInd
 
 namespace Irrev
 namespace Cap
+namespace Saturate
 
 open Finset
 open scoped _root_.Matrix
@@ -266,5 +267,6 @@ code with `d < m`. -/
 example (k : ℕ) : Irrev.Matrix.RowsIndependent k (1 : _root_.Matrix ι ι (ZMod 2)) :=
   Irrev.Matrix.rowsIndependent_one k
 
+end Saturate
 end Cap
 end Irrev

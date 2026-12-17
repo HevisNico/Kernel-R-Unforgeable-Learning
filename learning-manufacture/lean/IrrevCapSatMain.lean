@@ -31,6 +31,7 @@ The noise word is `q = noiseLaw A₀ (bernProd p)`, the law of `A₀ U ⊕ E`
 
 namespace Irrev
 namespace Cap
+namespace Saturate
 
 open Finset Real Irrev.Cyclic Filter Topology
 open scoped _root_.Matrix
@@ -122,6 +123,41 @@ theorem mutualInfo_ge_eta {p η : ℝ} (h0 : 0 < p) (h1 : p < 1)
   rw [he]
   nlinarith
 
+/-- **Per active site, with explicit errors** (`n = 3m`, `m > 0`, `d = dim W`):
+`Γ - d/m - ℓ √((d/m) ln 2 / 2) ≤ D(J ‖ J^rev)/(3m) ≤ Γ` for Cycle. -/
+theorem asym_div_bounds {p : ℝ} (h0 : 0 < p) (hp : p ≤ 1 / 2) (hm : 0 < m) :
+    capGamma p - (Module.finrank (ZMod 2) W : ℝ) / m -
+        ell p * √((Module.finrank (ZMod 2) W : ℝ) / m * log 2 / 2) ≤
+      asym (cycJ (wNoise W p)) / (3 * m) ∧
+      asym (cycJ (wNoise W p)) / (3 * m) ≤ capGamma p := by
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+  have hdr : (Module.finrank (ZMod 2) W : ℝ) ≤ (Module.finrank (ZMod 2) W : ℝ) / m * m := by
+    rw [div_mul_cancel₀ _ hm'.ne']
+  constructor
+  · rw [le_div_iff₀ (by positivity)]
+    have := asym_kCyc_ge_eta W h0 hp hdr
+    linarith
+  · rw [div_le_iff₀ (by positivity)]
+    have := (asym_kCyc_wNoise_bounds W h0 hp).2
+    linarith
+
+/-- **Memory per active site** (`n = 3m`, `m > 0`): `C₁ - d/m ≤ I(X;Y)/(3m) ≤ C₁`, for both
+updates. -/
+theorem mutualInfo_div_bounds {p : ℝ} (h0 : 0 < p) (h1 : p < 1) (hm : 0 < m) :
+    capC1 p - (Module.finrank (ZMod 2) W : ℝ) / m ≤ mutualInfo (cycJ (wNoise W p)) / (3 * m) ∧
+      mutualInfo (cycJ (wNoise W p)) / (3 * m) ≤ capC1 p := by
+  have hm' : (0 : ℝ) < m := by exact_mod_cast hm
+  obtain ⟨he, -, -, hlo, hup⟩ := mutualInfo_kCyc_wNoise_bounds W h0 h1
+  rw [he]
+  constructor
+  · rw [le_div_iff₀ (by positivity)]
+    have : (capC1 p - (Module.finrank (ZMod 2) W : ℝ) / m) * (3 * m) =
+        3 * (m * capC1 p - Module.finrank (ZMod 2) W) := by
+      field_simp
+    linarith
+  · rw [div_le_iff₀ (by positivity)]
+    linarith
+
 end Bounds
 
 /-! ### The limits -/
@@ -170,6 +206,14 @@ theorem tendsto_saturate {p : ℝ} (h0 : 0 < p) (hp : p ≤ 1 / 2) (mm : ℕ →
       obtain ⟨he, -, -, -, hup⟩ := mutualInfo_kCyc_wNoise_bounds (W j) h0 h1
       rw [he]
       linarith
+
+open Classical in
+/-- Non-vacuity of the hypotheses of `tendsto_saturate`: the zero subspaces of `𝔽₂^{j+1}`. -/
+example {p : ℝ} (h0 : 0 < p) (hp : p ≤ 1 / 2) :
+    Tendsto (fun j : ℕ => asym (cycJ (wNoise (⊥ : Submodule (ZMod 2) (Word (j + 1))) p)) /
+      (3 * ((j + 1 : ℕ) : ℝ))) atTop (𝓝 (capGamma p)) :=
+  (tendsto_saturate h0 hp (fun j => j + 1) (fun _ => ⊥) (fun j => Nat.succ_pos j)
+    (by simp)).1
 
 /-! ### The matrix noise -/
 
@@ -336,5 +380,6 @@ theorem saturate_records {k : ℕ} {A : Matrix (Fin m) β (ZMod 2)}
 
 end Records
 
+end Saturate
 end Cap
 end Irrev

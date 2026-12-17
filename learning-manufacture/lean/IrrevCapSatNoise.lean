@@ -41,6 +41,8 @@ noncomputable def capGamma (p : ℝ) : ℝ := (1 / 2 - p) * ell p
 /-- `C₁ = 1 - H_b(p)`, the limit of hidden memory per active site. -/
 noncomputable def capC1 (p : ℝ) : ℝ := 1 - binEnt p
 
+namespace Saturate
+
 lemma ell_eq {p : ℝ} (h0 : 0 < p) (h1 : p < 1) : ell p = logb 2 (1 - p) - logb 2 p :=
   logb_div (by linarith) h0.ne'
 
@@ -291,5 +293,6 @@ theorem kl_unif_wNoise_le (W : Submodule (ZMod 2) (Word m)) [DecidablePred (· �
     kl (unif (Word m)) (wNoise W p) ≤ m * kl (unif (ZMod 2)) (bern p) :=
   kl_unif_codeNoise_le _ h0 h1
 
+end Saturate
 end Cap
 end Irrev

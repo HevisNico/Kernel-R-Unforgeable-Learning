@@ -28,6 +28,7 @@ Here `ln = Real.log` and `ℓ = ell p = log₂((1-p)/p)`.
 
 namespace Irrev
 namespace Cap
+namespace Saturate
 
 open Finset Real Irrev.Cyclic
 
@@ -255,5 +256,6 @@ theorem kl_unif_wNoise_ge {p : ℝ} (h0 : 0 < p) (hp : p ≤ 1 / 2) :
 
 end Cross
 
+end Saturate
 end Cap
 end Irrev
