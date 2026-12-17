@@ -32,25 +32,37 @@ the event of reaching it.
 [The middle product bit with adaptive read-once queries](main.pdf) · [TeX](main.tex)
 
 For **unrestricted** FBDDs at error $2^{-\alpha n}$, the proposed proof
-gives $\log_2 S=2\alpha n+O_\alpha(\log n)$ for fixed $0<\alpha\le7/20$,
-matching an ordered construction. A small margin past $7/20$ gives
-$\Omega(2^{7n/10})$ for exact FBDDs. The best upper bound used here is
+gives $\log_2 S=2\alpha n+O_\alpha(\log n)$ for fixed $0<\alpha\le4/11$,
+matching an ordered construction. A small margin past $4/11$ gives
+$\Omega(2^{8n/11})$ for exact FBDDs. The best upper bound used here is
 $O(2^{6n/5})$ from the ascending ordered construction.
 
-The general proof uses two estimates that apply simultaneously across
-adaptive read sets. A product of clipped cosine factors controls discrepancies
-even when the program chooses which factors to omit. A nonnegative polynomial
-on the unread bits bounds how many candidate prefixes can agree at a fixed
-suffix. For an interval union of length $e$ containing $a$ read bits, at
-precision $r\le e$ this replaces the exponent $e-r$ in a one-word count by
-$e(e-r)/(2e-a)$. Sections 12–15 give these arguments. Sections 16–20
-combine them at eight fixed depths and an additional path-dependent depth.
+Sections 14–18 replace the earlier schedule of fixed depths by one
+stopping rule. At each depth, estimate the number of compatible prefixes
+using only the two end intervals. Stop as soon as the estimate is small
+enough. The previous query gives a lower bound at this same depth, even
+if it joined several pieces of a read set. The proof uses that lower
+bound to exclude any remaining obstruction from internal runs.
+
+The count itself also improves. List the positions of an interval union
+of size $e$ cyclically. If $a$ of those positions have been read, a
+window of $r$ consecutive entries contains at least $ra/e$ of them. At
+precision $r$ one can count changes on that window at polynomial cost.
+For $0<r\le e$ this reduces the one-word exponent from $e(e-r)/(2e-a)$
+in the [previous proof](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/681e5db264be2aa67f25dc218e715204eb9dbec3/papers/middle-bit-fbdd/main.pdf)
+to $a(e-r)/e$.
+
+Section 20 separately examines a possible extension to $3/4$. Two
+parameter choices satisfy a relaxed system at that rate. An additional
+Fourier estimate rules out the first choice at the stated lengths.
+The second survives this test. Neither point establishes that such a path
+exists in an FBDD.
 
 For example, at error $2^{-n/4}$, reading each word low to high forces
 rate $9/8$ even with adaptive choice of the next word. An OBDD that reads
 the second word high to low achieves rate $1/2$. This separation uses
 only Sections 1–3 and 8–9 of the first draft and the construction in
-Section 21 of the second.
+Section 19 of the second.
 
 ## Reproduce
 
@@ -76,25 +88,34 @@ Keep assertions enabled.
   for length 10, near-equal rows for lengths 5–10, and the rounded ascending
   scan for lengths 2–8. Testing precisions include deliberately coarse
   settings to check the error criterion.
-- [certificate.py](certificate.py) verifies the 882 finite cut systems in
-  Sections 16–20 of the unrestricted draft against [cuts.json](cuts.json)
-  using rational arithmetic and directed rounding of logarithms.
+- [certificate.py](certificate.py) verifies the 21 finite cut systems in
+  Sections 15–18 of the unrestricted draft against [cuts.json](cuts.json)
+  using rational arithmetic and directed rounding of logarithms. It also checks
+  the two independent numerical examples in Section 20.
 - [cosine.py](cosine.py) verifies both contraction inequalities on 2,048
   cells each. Positive trial vectors are generated locally. Only the exact
   componentwise inequalities are needed.
 - [checks.py](checks.py) checks small cases of the match count, character
-  cancellation, individual Walsh coefficients, tree projection, weighted
-  counts, growth of the two ends and the reflected scan. It maximizes over adaptive queries by solving both subtrees separately.
+  cancellation, individual Walsh coefficients, tree projection, cyclic
+  windows, monotonicity of the stopping estimate and the reflected scan.
+  It maximizes over adaptive queries by solving both subtrees separately.
 
 ## Reading the certificate
 
-A key such as `1.01.10.0.0.0.0` records the table row, internal-run indicators
-for A and B, indicators e ≥ r and f ≥ r, incoming orientation, outgoing
-alternative, tail split at e+f ≥ 2r and interval in the weighted count.
-The last four fields are zero-based. Row 9 uses an extra coordinate to
-cover all depths of the additional crossing at once. Equalities are included on both sides of each applicable split.
-Each entry lists pairs [zero-based inequality index, positive multiplier].
-The order of the inequalities is defined in `systems()`.
+Each key in [cuts.json](cuts.json) identifies one case from Section 18.
+All counts are normalized by $K$. Coordinate `z` represents the depth $h/K$
+throughout the full interval $[2/3,1]$.
+
+| Keys | Cases | Meaning |
+| --- | ---: | --- |
+| `both.0.1` and variants | 4 | Both end counts are at least the threshold. The two flags select an internal run in A and the side of the split at $i+j=r$. |
+| `short.A.2` and variants | 15 | The shorter end has length at most $r$. Choose an internal run in A or B, or the terminal depth, and one of five intervals for $(i-r)/i$. |
+| `long.B` and `long.terminal` | 2 | Both ends have length at least $r$. Symmetry lets us use B when an internal run is needed. |
+
+All ratio intervals are closed and numbered from zero. Each entry lists
+pairs [zero-based inequality index, positive multiplier]. The order of
+the inequalities is defined in `systems()`. A strictly negative upper
+bound on the weighted sum over the full unit box excludes the case.
 
 To rediscover a certificate in a separate working copy, issue
 `python3 certificate.py --generate` with NumPy and SciPy installed. This
@@ -107,9 +128,11 @@ The numerical solver only proposes weights. The exact verifier checks them.
    every full suffix, and from there to the affine lift in Sections 5–7.
 2. Check Sections 8–11, especially freezing bits that were never queried,
    the tree projection and the density change for the actual shift.
-3. Check Sections 12–15, especially the order of the dyadic digits and the
-   change of density from a uniform shift to a shift at a reference product.
-4. Match Sections 16–20 against `systems()` in `certificate.py`.
-   The certificate proves the finite implications. It does not certify the
-   translation from arbitrary branching programs to those implications.
-5. The ordered upper bound in Section 21 can be checked independently.
+3. Check the order of the dyadic digits in Sections 12–13 and the
+   simultaneous interval estimate used for the selected window in Section 14.
+4. Check the monotonicity of the guaranteed precision and the end count in
+   Section 15. Match Sections 16–18 to `systems()`. The certificate proves
+   the finite implications. The passage from arbitrary branching programs
+   to those implications needs independent review.
+5. The ordered upper bound in Section 19 and the extra test in Section 20
+   can be checked separately.

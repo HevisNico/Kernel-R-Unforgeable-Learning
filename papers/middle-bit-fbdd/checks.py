@@ -149,46 +149,48 @@ def check_scan():
     print('Reflected scan input/precision checks',tests)
 
 
-def weighted_count():
-    # Test the nonnegative majorant with lambda=1/2. For every set of
-    # prescribed positions, use all patterns and every reference shift.
-    from fractions import Fraction as Q
-    tests = 0
-    for n in range(2, 5):
-        N = 1 << n
-        for support in range(1, N):
-            e = ct(support)
-            words = sorted(patterns(support))
-            size = len(words)
-            for k in range(1, e + 1):
-                D = N >> k
-                total = 0
-                for y in range(1, N, 2):
-                    for t in range(N):
-                        hits = [int((t + y*x) % N < D) for x in words]
-                        freq = walsh([(v << k) - 1 for v in hits])
-                        # M, scaled by size^2 * 2^e.
-                        scaled = sum(v*v << (e - ct(index)) for index, v in enumerate(freq))
-                        total += scaled
-                        for mask in range(size):
-                            s = ct(mask)
-                            counts = [0]*size
-                            for index,hit in enumerate(hits):
-                                counts[index & mask] += hit
-                            # Maximize over all patterns of the prescribed positions.
-                            excess = (max(counts)*3**s << k) - size*(1 << s)
-                            if excess > 0:
-                                assert excess*excess*(1 << e) <= scaled*6**s
-                            tests += 1
-                avg = Q(total, size**3 * (N//2) * N)
-                assert avg <= Q(2 << k, size) * Q(3, 2)**e
-    print("Weighted Walsh bounds over all prescriptions", tests)
+def cyclic_windows():
+    # A cyclic interval in a support may wrap or cross gaps in the support.
+    # Check every read mask inside every support.
+    trials = 0
+    for n in range(1,11):
+        for support in range(1,1<<n):
+            digits = [1<<t for t in range(n) if (support>>t)&1]
+            e = len(digits)
+            windows = [0]*e
+            components = ct(support & ~(support<<1))
+            for r in range(1,e+1):
+                for left in range(e):
+                    windows[left] |= digits[(left+r-1)%e]
+                    mask = windows[left]
+                    assert ct(mask)==r and not (mask & ~support)
+                    assert ct(mask & ~(mask<<1)) <= components+1
+                for read in patterns(support):
+                    hits = [ct(read & mask) for mask in windows]
+                    a = ct(read)
+                    assert sum(hits) == r*a
+                    assert e*(a-max(hits)) <= a*(e-r)
+                    # Compare to the earlier exponent e(e-r)/(2e-a).
+                    assert a*(e-r)*(2*e-a) <= e*e*(e-r)
+                    trials += 1
+    print("Cyclic windows on supports and read masks",trials)
+
+
+def tail_cost(n,A,B,info,r):
+    # Scaled by a common denominator divisible by all lengths up to 7.
+    i,j,w,g = info
+    u = ct(A & segment(n-i,max(n-i,n-r)))
+    v = ct(B & segment(min(j,r),j))
+    return min(420*(w+g),420*(g+u),420*(w+v),
+               420*max(i+j-r,min(w,g)),
+               420*g+(420//max(i,1))*w*max(i-r,0),
+               420*w+(420//max(j,1))*g*max(j-r,0))
 
 
 def variable_cut():
     # Check every single-bit extension of read sets, including h>n.
     # No order assumptions enter these tests.
-    trials = 0
+    trials = pairs = 0
     for n in range(2, 8):
         I = bits(n)
         def ends(A,B):
@@ -198,6 +200,15 @@ def variable_cut():
             w,g = ct(A & segment(n-i,n)), ct(B & bits(j))
             return i,j,w,g
 
+        # Test all smaller precisions after a single query, even when
+        # a long run becomes an end run in one step.
+        info = {}
+        for A in range(I+1):
+            for B in range(I+1):
+                ijwg = ends(A,B)
+                p = min(l+ct((I^A)&((I^B)>>l))//2 for l in range(n))
+                costs = [tail_cost(n,A,B,ijwg,r) for r in range(n+1)]
+                info[A,B] = p,costs
         for A in range(I+1):
             for B in range(I+1):
                 h = ct(A)+ct(B)
@@ -215,8 +226,17 @@ def variable_cut():
                         ii,jj,ww,gg = ends(C,D)
                         assert i <= ii and j <= jj and w <= ww and g <= gg
                         assert h+1-min(ww,gg) <= h-min(w,g)+1
+                        p,old = info[A,B]
+                        pp,new = info[C,D]
+                        assert pp<=p
+                        for r,y in enumerate(new):
+                            assert min(new[:r+1]) >= old[r]
+                            pairs += r+1
+                        if i+j<=n and w+g >= h+1-(n-1):
+                            assert ii+jj<=n
                         trials += 1
     print("End counts and single-bit transitions", trials)
+    print("Transitions with nonincreasing precision",pairs)
 
 
 if __name__=="__main__":
@@ -226,6 +246,6 @@ if __name__=="__main__":
     spectra()
     check_orthogonality()
     check_scan()
-    weighted_count()
+    cyclic_windows()
     variable_cut()
     print("PASS. Finite checks do not prove the asymptotic statements.")

@@ -73,47 +73,47 @@ Let $S_{\rm free}(n,\eps)$ be the minimum internal node count at uniform error a
 in a deterministic syntactic read-once branching program (FBDD).
 Let $S_{\rm ord}$ impose a common variable order (OBDD). Both models allow skipped variables.
 
-\band{\textbf{Theorem.} For every fixed $0<\alpha\le 7/20$ and $\eps=2^{-\alpha n}$,
+\band{\textbf{Theorem.} For every fixed $0<\alpha\le 4/11$ and $\eps=2^{-\alpha n}$,
 \[
   2\alpha n-O_\alpha(\log n)
   \ \le\ \log_2 S_{\rm free}(n,\eps)
   \ \le\ \log_2 S_{\rm ord}(n,\eps)
   \ \le\ 2\alpha n+O(\log n).
 \]
-In particular, every exact FBDD for $f_n$ has size $\Omega(2^{7n/10})$.}
+In particular, every exact FBDD for $f_n$ has size $\Omega(2^{8n/11})$.}
 
 
 Equivalently, for this range of error the smallest ordered and adaptive diagrams agree
-up to a polynomial factor in size. The proof gives a small margin past $7/20$,
+up to a polynomial factor in size. The proof gives a small margin past $4/11$,
 which absorbs the polynomial loss in the exact corollary.
 For example, at error $2^{-n/4}$, both sizes are $2^{n/2+O(\log n)}$.
 
-\sub{Why multiple cuts help}
+\sub{A stopping rule for a single path}
 Bollig and Woelfel proved a read-once lower bound of $\Omega(2^{n/4})$~\cite{bw}.
 For exact computation in one global order, Kernel R obtained the optimal exponent
 $6/5$~\cite{six}. A cut of a free diagram can involve different read sets on every path.
 A rare exception for each fixed set could then occur frequently in the computation.
 
-We use the product comparison of~\cite{early,six} at several depths.
-A count of aligned free digits gives a first estimate that holds at every node.
-Two Fourier tests handle choices outside a few intervals. A weighted Walsh
-estimate charges candidate changes for the unread bits that they must preserve.
-Where the estimates fall short, long read runs persist at later cuts.
-An integer certificate verifies the finite case analysis.
+At each depth we estimate how accurately the products of two inputs must agree
+if they share a continuation. We first count changes only at the two ends of the
+bit arrays. Stop the first time this count is small enough. The previous query
+then gives a lower bound on the same count, even if it just joined two long runs.
+An interior run that prevents success would provide a stronger estimate of product agreement.
+An integer certificate checks the resulting 21 systems of inequalities.
 
 {\small\color{slate}\textit{Status.} Research draft with a proposed proof.
 The certificate verifies the stated inequalities. The analytical arguments and
 their connection to the certificate await independent review.}
 
 \pg{Adaptive cuts and the counting objective}
-Fix $0<\alpha\le10000/28569$. Put $q=1000\lfloor \alpha n/1000\rfloor$ and $K=3q$.
+Fix $0<\alpha\le5000/13749$. Put $q=\lfloor\alpha n\rfloor$ and $K=3q$.
 We prove the lower bound for error at most $2^{-q}$. Let $n$ be sufficiently large
 depending on $\alpha$. In particular,
 \[
-   n\ge (9523/10000)K,\qquad n-1\ge \rho K,\qquad \rho=9522/10000 .
+   n\ge (9166/10000)K,\qquad n-1\ge \rho K,\qquad \rho=9165/10000 .
 \]
 All logarithms are binary. Polynomial factors may depend on $\alpha$.
-The rounding makes all depths integral and costs a bounded number of bits.
+Rounding down costs less than one bit of error precision.
 
 \sub{Why we can count at a given depth}
 A syntactic read-once program is a directed acyclic graph in which no variable is queried
@@ -185,7 +185,7 @@ every such class has at most $n^{O_\alpha(1)}2^{\cost(r)}$ members, where
                 &\max(e+f-r,\min(w,g))\,\}.
 \end{aligned}
 \end{equation}
-Here $t_+=\max(t,0)$. We use $r\ge 0.001K$ throughout.
+Here $t_+=\max(t,0)$. We use $r\ge 0.12K$ throughout.
 
 \key{Visible positions} Subtract the comparisons before and after toggling a free $y_i$
 in ordinary coordinates. This gives
@@ -240,16 +240,14 @@ Adding the two counts gives the last cost of~\eqref{eq:cost}. This proves the le
 \hfill$\square$
 
 \pg{The initial precision and its geometry}\label{sec:initial}
-Let $H=h/K$ and $T=h-2q$. Our ordinary depths are the following multiples of $K$,
-in the indicated order.
-\[
-      H\in\{0.777,\ 0.800,\ 0.823,\ 0.843,\ 0.865,\ 0.890,\ 0.950,\ 1\}.
-\]
-We also allow every integer depth between the first and sixth. The last depth
-requires $\max(w,g)\ge0.26K$.
-For the other depths $h<n$. In every case used, $i+j\le n$. Indeed if $i+j>n$
-the two edge runs cover $I$, so $\max(w,g)\le |A\cap B|=h-n<0.26K$,
-impossible at the last depth. The disjoint ends imply $2(w+g)\le h$.
+Write $X=|A|$, $Y=|B|$ and $T=h-2q$. We scan the integer depths
+$2q\le h\le K$ along a path. Section~\ref{sec:cuts} will show that at every
+depth reached by this scan,
+\begin{equation}\label{eq:inv}
+                     i+j\le n,\qquad w+g\ge T .
+\end{equation}
+The two end intervals are then disjoint. They account for at least $j+w$ reads
+of $x$ and $i+g$ reads of $y$, giving $2(w+g)\le h$.
 
 \sub{A bound at every prefix}
 Write $R_l=|U\cap(V-l)|$ for the number of matches with shift $l$. Set
@@ -268,15 +266,20 @@ one to the left. Consequently
 \begin{equation}\label{eq:shift}
        2r\ge \rho K-h+\max(a,b,w+g).
 \end{equation}
-Taking $r=p$ shows $p\ge0.001K$ at all the indicated cuts, including the last
-under its entry condition. When $p=q$ this lower bound holds directly.
+With $r=p$, condition~\eqref{eq:inv} gives
+\[
+             p\ge(\rho-2/3)K/2>0.12K .
+\]
+When $p=q$ this lower bound holds directly. To establish it using the end
+intervals alone, the set argument above works even at $p=0$. No count of
+interval components was used in it.
 
 \sub{Plan of the comparison}
 Matched free digits give precision $p$ on the suffix cube after boundedly
 many labels. We can improve precision by holding one word fixed. Two tests
 will do this, one using decision trees and one bounding the loss from deleted
-cosine factors. We will also improve $\cost$ by accounting for unread positions
-within $E,F$. The cut argument in Section~\ref{sec:cuts} combines the estimates.
+cosine factors. Section~\ref{sec:window} improves the count by selecting a
+dense window of positions. Section~\ref{sec:cuts} combines the estimates.
 
 \pg{A Fourier estimate uniform in the prefix}\label{sec:fourier}
 Use $p$ from~\eqref{eq:p}. Fix any values of the read bits and vary the free bits independently and uniformly.
@@ -422,7 +425,7 @@ choices of the $d$ other positions.
 For a proposed improvement from $r$ to $r+1$, $p\le r<q$, use
 \[
  L=\min(n-|C|,n-r),\qquad \eta=10^{-5},\qquad
- \thetaSet=\{1/4,1/8,1/6,1/5,1/16,9/40,1/12\}.
+ \thetaSet=\{1/8,1/6,1/5\}.
 \]
 \band{\textbf{Adaptive test.} A core qualifies if for some $\theta\in\thetaSet$,
 \begin{equation}\label{eq:test}
@@ -451,9 +454,9 @@ The projection therefore controls the adaptive choice of the read set.
 
 \sub{An example of the test}
 Take $K=n$, $r=0.33n$, a core of $0.40n$ bits and $d=0.04n$ additional queries,
-ignoring rounding. With $\theta=1/12$, the left side of~\eqref{eq:test} is
+ignoring rounding. With $\theta=1/8$, the left side of~\eqref{eq:test} is
 \[
- n\left(0.60\log(11/6)-0.04\log 11\right)>0.386n .
+ n\left(0.60\log(7/4)-0.04\log 7\right)>0.372n .
 \]
 Thus every tree choosing those additional queries is covered by the same
 second-moment calculation. The exceptional set can depend on the program.
@@ -618,7 +621,7 @@ $|\cos(\pi h y 2^i/N)|$. With $\phi_c(t)=\max(c,|\cos(\pi t)|)$, we have
 \]
 Ignore factors inside $C$, and pay $1/c$ for each omitted factor outside,
 including the bounded number of marks. This estimate holds at every setting
-of the fixed bits. In both rows $\log_2(1/c)\le\kappa$.
+of the fixed bits. Only the second row is needed below. In both rows $\log_2(1/c)\le\kappa$.
 
 For a fixed core and uniform $y$, put $v=\nu_2(h)$. We prove next that
 the expected product on the right is $O_\alpha(2^{-\beta(L_*-v)})$.
@@ -687,319 +690,257 @@ core in a decision tree. Here the bound holds for every deletion pattern
 at once and uses the full length outside the core. The cut lemma can use
 either estimate.
 
-\pg{Charging changes for the bits they must preserve}\label{sec:weighted}
-Return to the counting lemma in Section 2. At precision $r$ the read
-positions in $E$ number $a$ and the other $s=e-a$ positions are fixed
-by the common suffix. The interval count of Section 3 ignored these
-$s$ constraints. For $e\ge r$ we may replace $b+e-r$ by the smaller cost
-\begin{equation}\label{eq:gain}
- b+\frac{e(e-r)}{2e-a}.
+\pg{A denser window gives a smaller count}\label{sec:window}
+Consider one visible pattern from Section 2. At precision $r$ the only
+possible changes of $x$ are on the $a$ read positions inside $E$. The other
+$e-a$ digits of $E$ have already been fixed by the common suffix.
+Define
+\[
+ d_r(L)=
+ \begin{cases}
+ 0&\text{if }0\le L\le r,\\
+ (L-r)/L&\text{if }L>r .
+ \end{cases}
+\]
+\band{\textbf{Window bound.} Under the hypotheses of the counting lemma,
+we may replace the one-word costs $b+(e-r)_+$ and $a+(f-r)_+$ by
+\[
+                  b+a\,d_r(e),\qquad a+b\,d_r(f).
+\]
+The bound holds simultaneously over the read sets.}
+
+\sub{Proof}
+Fix the $b$ hidden digits of $y$. If $e\le r$, Section 3 already gives
+the claim. Otherwise list $E$ in increasing order and treat the list as
+cyclic. Among its $e$ windows of $r$ consecutive entries some window $W$
+contains at least $ra/e$ read positions. Indeed each read position occurs
+in exactly $r$ windows. If $E$ has $c$ interval components, $W$ has at most
+$c+1$ in the original coordinates, including when it wraps.
+
+Specify the hidden read digits of $x$ outside $W$ at a cost of at most
+$a-ra/e$ bits. Within a resulting group, compare to any member. The change
+in $x$ is supported on $W$ and satisfies the one-word comparison in Section 3.
+Since $|W|=r$, at most polynomially many changes qualify. That estimate
+already holds for all unions of boundedly many intervals, so choosing the
+window after seeing the queries is legitimate. Exchange the words to prove
+the second bound. \hfill$\square$
+
+\sub{What the window saves}
+For $e\ge r$ and $e>0$ the difference between the \href{\repo/blob/681e5db264be2aa67f25dc218e715204eb9dbec3/papers/middle-bit-fbdd/main.pdf}{earlier weighted
+Walsh estimate} and this count is
+\[
+ \frac{e(e-r)}{2e-a}-\frac{a(e-r)}{e}
+       =\frac{(e-r)(e-a)^2}{e(2e-a)} .
+\]
+For example, if $e=3r$ and $a=3r/2$, the original interval count
+charges $2r$, the weighted estimate $4r/3$ and the window $r$.
+The new argument needs only the simultaneous interval estimate.
+
+Let $\cost_*(r)$ denote~\eqref{eq:cost} with both replacements.
+In particular, $\cost_*(r)\le\cost(r)$.
+
+\pg{The first time the two ends suffice}\label{sec:cuts}
+We now select a depth separately on each path. At a scanned prefix define
+$R$ as the largest member of the following set of guaranteed precisions.
+\[
+ \{p\}\ \cup\
+ \{s+1:p\le s<q,\ \text{some core passes either test at }s\}.
+\]
+Use the actual outside query count for each core. Everything in this
+definition depends only on the read sets. Sections 5--13 give precision
+$R$ with the same labels as at $p$ on retained inputs. If $R<q$ then at
+$s=R$ both tests fail on every core. The value of $R$ cannot increase on
+extending the prefix. Indeed $p$ cannot increase, and for any fixed core
+each outside count can only increase. A test at $s$ later in the path
+either worked earlier too or the earlier $p$ was already at least $s+1$.
+
+\sub{Counting only the ends}
+Let $u_0$ count the $w$ read positions in the right end that are below
+$n-r$ in ordinary $x$ coordinates. Define $v_0$ likewise among the $g$
+positions in the left end for ordinary $y$. Set
+\begin{equation}\label{eq:tail}
+\begin{aligned}
+ \tau_h(r)=\min\{\,&w+g,\ g+w\,d_r(i),\ w+g\,d_r(j),\
+                    g+u_0,\ w+v_0,\\
+                 &\max(i+j-r,\min(w,g))\,\}.
+\end{aligned}
 \end{equation}
-Likewise for $f\ge r$ we may use $a+f(f-r)/(2f-b)$. Write $\cost_*(r)$
-for the minimum of the old cost and all applicable improvements.
-The polynomial factors and the single exceptional set convention persist.
+This expression equals $\cost_*(r)$ when $E,F$ consist only of the two ends.
+It can underestimate the cost if an internal run survives trimming.
 
-\sub{A weighted estimate independent of the fixed positions}
-Fix the visible pattern and the $b$ hidden digits of $y$, so that $y$ is
-fully specified. Use a retained reference $x,y$ in this group. Alternatives
-can change $x$ only on $E$. Use ordinary indices and write $z_0$ for the
-reference pattern on $E$, and $X_E(z)$ for the integer supported there.
-Set $k=r-\lceil10\log n\rceil$, $D=2^{n-k}$ and
-\[
- G_{y,t}(z)=2^k\ind\{t+yX_E(z)\bmod N\in[0,D)\}-1,\qquad
- d=\frac{e-r}{2e-a},\qquad \lambda=2^d-1 .
-\]
-Then $0\le\lambda\le1$. For independent uniform shift $t$ and uniform odd
-$y$, Section 9, equation~\eqref{eq:walsh}, gives
-\[
- M(y,t)=\sum_{S\subseteq E}\lambda^{|S|}\widehat G_{y,t}(S)^2,
- \qquad
- \E M\le 2^{1+k-e}(1+\lambda)^e\le 2^{1-ds}.
-\]
-The empty-set weight is one. The last bound uses $d(e+s)=e-r$.
-Here $E$ and $a$ are fixed parameters before the random draw.
+\band{\textbf{Stopping rule.} Starting at $h=2q$, stop at the first
+$h\le K$ with $\tau_h(R)\le T=h-2q$. We claim that such a depth exists
+and that $\cost_*(R)\le T$ there.}
 
-To center the test take $t=-y X_E(z_0)+Z\bmod N$ with uniform integer
-$Z\in[D/4,3D/4)$. Every alternative in~\eqref{eq:close} hits $[0,D)$
-for every $Z$, since $n^8N2^{-r}<D/4$ for large $n$. Before imposing the
-read set, take $x$ fully uniform. The density of this shift relative to
-uniform given $y$ is
-\[
-      2^{k+1}\Pr_{z_0}\{t+yX_E(z_0)\bmod N\in[D/4,3D/4)\}.
-\]
-Its second moment is at most $1+2^{2+k-e}$ by~\eqref{eq:walsh} for the empty
-coefficient at $k+1$ and a translated shift. Thus for any fixed $B>0$,
-Markov under the uniform shift followed by Cauchy--Schwarz gives
-$\Prob(M>n^{2B}2^{-ds})=O(n^{-B})$ under the actual shift.
+\sub{Why the scan is well defined}
+Initially~\eqref{eq:inv} holds since $2q<n$. If we proceed to depth $h$
+from $h-1$, the previous $w+g$ was an integer greater than $T-1$.
+Since the ends were disjoint, the previous $A\cap B$ contained at least
+$T$ positions. If now $i+j>n$, the union $A\cup B$ covers $I$, so
+$|A\cap B|=h-n<T$, impossible. The new $w+g$ is at least $T$ as well.
+This proves~\eqref{eq:inv} inductively and supplies $p>0.12K$ throughout.
 
-\pg{From a weighted estimate to a uniform count}
-Except for $O(n^{-B})$ of the references there is at least one choice of
-$Z$ passing the preceding test. Sum these exceptions over possible interval
-unions $E$, values of $a,r$ and the two orientations, choosing $B$ above
-the polynomial enumeration exponent. This costs $o(1)$ in all. Conditioning
-the references further on odd $x$ costs at most a factor of two. This
-argument never conditions on following a successful path.
+Each term of~\eqref{eq:tail} is nondecreasing when a query is added and
+the precision does not increase. In particular the sets counted by $u_0,v_0$
+can only grow. Thus at every visited depth, including the first,
+\begin{equation}\label{eq:near}
+                         \tau_h(R)>T-1 .
+\end{equation}
+At the first depth this follows from $T=0$. No bound on a jump in an end
+length is needed.
 
-\sub{An upper bound for every set of prescribed bits}
-Let $J$ be \emph{any} $s$ positions of $E$. For uniform $z$, define
-\[
- P_J(z)=\prod_{i\in J}\big(1+\lambda(-1)^{z_i+(z_0)_i}\big).
-\]
-This polynomial is nonnegative, has mean one, and equals $2^{ds}$ when $z$
-agrees with $z_0$ on $J$. At a passing shift, Fourier expansion and
-Cauchy--Schwarz give
-\[
- \begin{aligned}
- |\E_z P_J(z)G_{y,t}(z)|
- &\le \sum_{S\subseteq J}\lambda^{|S|}|\widehat G_{y,t}(S)|\\
- &\le (1+\lambda)^{s/2} M(y,t)^{1/2}\ \le\ n^B.
- \end{aligned}
-\]
-Therefore the number of patterns hitting the target and agreeing on $J$ is at
-most $2^{e-k-ds}(1+n^B)$. Take $J$ to be the actual unread positions of $E$.
-Since $e-r-ds=e(e-r)/(2e-a)$, summing over the $2^b$ choices and the
-polynomially many visible patterns proves~\eqref{eq:gain}. A different
-retained representative can be used in each nonempty group. \hfill$\square$
+\pg{What a counterexample to the rule would require}\label{sec:gate}
+Write $r=R$ at the depth being considered. There are two ways the rule
+could fail.
 
-\sub{Why both estimates matter}
-For example, if $e=2r$ and $a=r$, the one-word part of the old count costs
-$r$ bits. The new one costs $2r/3$ bits. The estimate holds even if the
-program has selected the positions as a function of its previous answers.
-No union over subsets $J$ enters the probability loss.
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item The scan reaches $h=K$ with $\tau_h(r)>T$. Call this the terminal case.
+\item It stops but $\cost_*(r)>T$. Then $e>i$ or $f>j$, since the two
+counts agree otherwise. Call a contributing run away from its designated
+end an internal run.
+\end{enumerate}
 
-\band{\textbf{Success at a node.} Put $T=h-2q$. We succeed if
-$\cost_*(p)\le T$, or if for some $p\le r<q$ the test in Section 8 or
-Section 12 qualifies at $r$ and $\cost_*(r+1)\le T$.
-At a successful node, apply the count at $p$ or $r+1$ to the retained
-inputs at a common suffix, separated by the bounded number of labels.}
-\pg{The cut lemma}\label{sec:cuts}
-Every complete path has a successful cut. We first give the progression
-of depths, then prove its local implications. Recall $H=h/K$ and $T=h-2q$.
-Use the nondecreasing quantity
+In the terminal case, $T=K/3$ and $\min(w,g)\le h/4<T$.
+In the second case $\min(w,g)\le\tau_h(r)\le T$. The last term of the
+full count therefore gives $e+f>T+r$ in the second case.
+
+\sub{First exclude $r=q$}
+In the second case an internal run loses $q$ places, so
+$e+f\le h-q=T+q$, impossible. At the terminal depth $h=3q$ suppose
+$\tau_h(q)>q$. If $i,j\le q$, the two window costs give
+$\tau_h(q)\le\min(w,g)$. If $i,j\ge q$, failure requires both
+$i+g>2q$ and $j+w>2q$, contradicting $i+j+w+g\le3q$.
+In the remaining orientation $i\ge q\ge j$, failure requires
+$w>q$ and $i+g>2q$, again impossible. Exchange the words if needed.
+
+\sub{The cases for $r<q$}
+Every test now fails at $r$. We use~\eqref{eq:near} as follows.
+
+\key{Both counts large} If $\min(w,g)\ge T$, this cannot be the terminal
+case. Orient with an internal run in $B$, so $e>i$. Allow either $f=j$
+or $f>j$. Use $e+f>T+r$.
+
+\key{One long end} Otherwise $\min(w,g)\le T-1$. At least one of $i,j$
+is at least $r$, since two short ends give $\tau_h(r)\le\min(w,g)$.
+Orient with $i\ge r$. For $j\le r$, the window terms in~\eqref{eq:near}
+give
 \[
-        M_0=\max(i+g,j+w).
+              w\ge T,\quad i+g\ge T+r,\quad
+              g+w(i-r)/i>T-1 .
 \]
-Write $P_\lambda$ for $M_0\ge\lambda K$. In the last row $P^*_{.610}$
-requires either $i+g\ge.610K$ with $w\ge.26K$, or $j+w\ge.610K$ with
-$g\ge.26K$. These conditions persist on a path.
+Here $w\le i$, and the first two inequalities use integrality.
+
+\key{Two long ends} For $i,j\ge r$, the same argument gives
+$i+g\ge T+r$ and $j+w\ge T+r$. In the second failure mode we can
+now orient with an internal run in $B$ by symmetry. A tie $j=r$
+can always be handled by the preceding case.
+
+\pg{Cores that must fail the tests}\label{sec:options}
+For a core of size $c_0$ with at most $d$ outside queries use the
+cosine test with clipping at $1/2$. When a cap $m\ge\max(c_0,r)$ is
+listed, use the spectral test with available length $n-m$ as well.
+Using $n\ge\rho K$, the necessary inequalities for failure are
+\begin{align}
+ 0.46(\rho K-c_0)-d&\le r+\eta K,\label{eq:cfail}\\
+ (\rho K-m)\log(2(1-\theta))-d\log((1-\theta)/\theta)
+    &\le r+\eta K\qquad(\theta\in\thetaSet).\label{eq:sfail}
+\end{align}
+A larger outside bound or cap weakens the corresponding inequality.
+All sets below are unions of boundedly many intervals, well within
+the limit of Section 8 since $r>0.12K$ and $h\le K$.
+
+\sub{Both counts large}
+Put $I_x=\ind\{f>j\}$, $U_*=f+I_xr$ and $V_*=e+r$.
+The set $F$ lies in $A$. If $I_x=1$, add back the $r$ discarded
+places of one contributing internal run. This gives a core of size
+$U_*$ inside $A$. Applying the same construction to $B$ gives size
+$V_*$, since we chose the orientation with $e>i$.
+The end union covers $j+w$ reads in the first word and $i+g$ in the second.
+Use the following triples $(c_0,d,m)$, with a dash for an omitted cap.
 \begin{center}\small
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}crlcr@{}}
-\toprule
-Row & $H$ & Entry & If unsuccessful and $\min(w,g)\le T$ & Systems\\
-\midrule
-1 & .777 & none & $P_{.280}$ &54\\
-2 & .800 & $P_{.280}$ & $P_{.334}$ &108\\
-3 & .823 & $P_{.334}$ & $P_{.365}$ &108\\
-4 & .843 & $P_{.365}$ & $P_{.398}$ &108\\
-5 & .865 & $P_{.398}$ & $P_{.435}$ &108\\
-6 & .890 & $P_{.435}$ & $P_{.540}$ &108\\
-7 & .950 & $P_{.540}$ & $P^*_{.610}$ &144\\
-8 & 1 & $P^*_{.610}$ & impossible &108\\
-\bottomrule
-\end{tabular}
-\end{center}
-Start at row 1 and pass to the next row on failure when $\min(w,g)\le T$.
-For rows 6--8 this inequality is automatic, since $2(w+g)\le h$ and
-$h/4\le T$.
-
-\sub{An additional crossing when both ends are large}
-If $\min(w,g)>T$ in rows 1--5, continue to the first later depth with
-$\min(w,g)=T$. Indeed $T-\min(w,g)$ increases by at most one per query
-and is nonnegative by $\lceil8K/9\rceil$, at most $.889K$ for large $K$.
-We prove below that at such an equality, failure implies
-\begin{equation}\label{eq:cross}
-     M_0/K\ \ge\ 3H/2+\rho/2-4/3 .
-\end{equation}
-Go directly to the first fixed row strictly after the crossing, applying this rule again if needed.
-At the first five left endpoints the right side is at least
-$.3082,.3427,.3772,.4072,.4402$ respectively, exceeding the next entry
-threshold in each case. This also covers a crossing exactly at a fixed depth.
-There are 36 extra systems for the crossing. Thus the progression reaches a
-success or the final row.
-
-\key{Reduction} For a failed cut with $\min(w,g)\le T$ use $r=q$ if
-$\cost_*(q)>T$. Otherwise take the largest $p\le r<q$ with $\cost_*(r)>T$.
-It exists by failure. At such an $r<q$ we have $\cost_*(r+1)\le T$,
-so both tests must fail for every proposed core.
-
-\pg{The terminal precision and the additional crossing}
-Whenever $\cost_*(r)>T$ and $\min(w,g)\le T$, the original costs imply
-\begin{equation}\label{eq:failed}
- a+b>T,\quad e+f-r>T,\quad b+(e-r)_+>T,\quad a+(f-r)_+>T .
-\end{equation}
-Call a run internal when it contributes to $E$ or $F$ after losing $r$
-positions. A tail case has no such run. Then $E,F$ are the disjoint ends,
-$(i,j,w,g)=(e,f,a,b)$, $X=|A|\ge f+a$, and $Y=|B|\ge e+b$.
-In particular $e+f+a+b\le h$.
-
-\sub{When even precision $q$ is insufficient}
-If $\cost_*(q)>T$, then $e+f>h-q$ by~\eqref{eq:failed}. An internal run
-would already cost $q$ trimmed positions, so this is a tail case.
-If both lengths are at most $q$, the old cost is at most
-$\min(w,g)\le T$. If both exceed $q$, adding the last two inequalities
-of~\eqref{eq:failed} gives $2T< h-2q=T$, also impossible.
-Exchange the words and reflect the axis if necessary so that $e>q\ge f$.
-Then
-\[
-                      w=a>T,\qquad i+g=e+b>T+q .
-\]
-In each of rows 1--7 the value of $H-1/3$ exceeds the next threshold.
-In row 7 we also have $T/K>.26$. In row 8 the inequalities give
-$2T<a+e+b-q\le h-q=2T$, impossible.
-
-\sub{At the additional crossing}
-For $r<q$, the 36 systems of the crossing exclude internal runs when
-$\min(w,g)=T$, as verified in Sections~\ref{sec:cert}--\ref{sec:verify}.
-For $r=q$ the preceding argument already excludes them. In a tail
-case orient so $e\ge r$. Otherwise both lengths would be short and
-$\cost_*(r)\le\min(w,g)$. By~\eqref{eq:failed},
-\[
-                     M_0\ge i+g=e+b>T+r.
-\]
-For $r<q$ use~\eqref{eq:shift} and $w+g\ge2T$ to obtain
-\[
-             r/K\ \ge\ (\rho-H+2T/K)/2 .
-\]
-For $r=q$ this same inequality holds since $H\le.889$ and
-$(\rho+H-4/3)/2<1/3$. Substitution proves~\eqref{eq:cross}.
-
-\key{Remaining case} It suffices to certify the local implications for
-$r<q$. The next two sections describe every inequality used in the
-finite check. In particular no smooth estimate of the growth of the end
-runs from one depth to the next is needed.
-
-\pg{Cores available at the last failing precision}\label{sec:options}
-Use $X=|A|$, $Y=|B|=h-X$ as above. Write $I_x=1$ if an internal run in $A$
-contributes to $F$, and zero otherwise. Use $I_y$ for $B,E$. Define
-\[
-                 U_*=f+I_x r,\qquad V_*=e+I_y r.
-\]
-The following table gives pairs of core size and upper bound on outside
-queries. Each core is a union of fewer than 2000 intervals, since
-$h\le K$ and $r\ge.001K$. Reflect the common coordinates back when
-testing the second word.
-\begin{center}\small
-\renewcommand{\arraystretch}{1.22}
+\renewcommand{\arraystretch}{1.2}
 \begin{tabular}{@{}lll@{}}
 \toprule
-Choice & $x$ & $y$\\
+Core & $x$ & $y$\\
 \midrule
-Read runs & $(U_*,X-U_*)$ & $(V_*,Y-V_*)$\\
-Opposite windows & $(e,X-a)$ & $(f,Y-b)$\\
-End union & $(i+j,X-j-w)$ & $(i+j,Y-i-g)$\\
-Trimmed end in a tail case & $(e+f-r,X-f-T+b)$ & $(e+f-r,Y-e-T+a)$\\
+Read runs & $(U_*,X-U_*,U_*\text{ if } I_x=1)$ & $(V_*,Y-V_*,V_*)$\\
+Ends, $m=\max(i+j,r)$ & $(i+j,X-j-w,m)$ & $(i+j,Y-i-g,m)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-\key{Read runs} Take $F$ and the $r$ trimmed positions from one contributing
-internal run of $A$ when present. This lies in $A$. Do the same for $B$.
+For $I_x=0$ use just the cosine test on the first read run.
 
-\key{Opposite windows} Use $E$ as a core for $x$, since it contains $a$
-read bits. Use $F$ for $y$. These cores can contain unread positions.
+\sub{One or two long ends}
+Use the following rows whenever the indicated conditions hold.
+In the terminal case skip both internal rows. With one long end and
+two internal runs either internal row suffices.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Core & $x$ & $y$\\
+\midrule
+Ends & $(i+j,X-j-w,i+j)$ & $(i+j,Y-i-g,i+j)$\\
+Own end & $(j,X-j,j\text{ if }j\ge r)$ & $(i,Y-i,i)$\\
+Trimmed, $L=i+j-r$ & $(L,X-j-T+g,-)$ & $(L,Y-i-T+w,-)$ if $j\ge r$\\
+Internal in $B$ & & $(i+r,Y-i-r,i+r)$\\
+Internal in $A$ & $(j+r,X-j-r,j+r)$ &\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the trimmed row take the left end and $[n-i,n-r)$ in $x$.
+This covers $j+u_0$ reads. By~\eqref{eq:near}, $u_0\ge T-g$.
+Use the reflected version for $y$ if $j\ge r$. An internal row combines
+the word's own end with $r$ read positions from one internal run.
 
-\key{End union} Take both ends even if there are internal runs elsewhere.
-The disjoint intervals $[0,j)$ and $[n-i,n)$ cover $j+w$ reads in the
-first word and $i+g$ in the second. This choice uses only the two end lengths.
-
-\key{Trimmed end} In a tail case orient so $e\ge r$.
-For $x$ take $F\cup(E\cap[0,n-r))$, with size $e+f-r$ and $f+u$
-read digits. By~\eqref{eq:cost}, $u>T-b$. The outside count is at most
-$X-f-T+b$. When $f\ge r$ use the reflected choice for $y$ as well.
-
-\sub{Which tests are used?}
-For a pair $(c_0,d)$, the test in Section 8 uses $n-\max(c_0,r)$ as
-available length. For the end union we use that test only when
-$(I_y=0,\ e\ge r)$ or $(I_x=0,\ f\ge r)$, either of which gives $i+j\ge r$.
-Use the cosine test on every listed choice, with length $n-c_0$.
-For the trimmed end we may weaken it by using $n-\max(c_0,r)$.
-In each case an upper bound on outside queries is sufficient. The two
-tests depend on the core through different length bounds.
-
-\pg{Exact certificate for the cut lemma}\label{sec:cert}
-Divide counts, including $T,r$, by $K$ here and in the verifier.
-Then $T=H-2/3$, $Y=H-X$. The ten coordinates $X,r,e,f,a,b,i,j,w,g$
-are in $[0,1]$. At a crossing set $H=.777+.112z$ with an eleventh
-coordinate $0\le z\le1$. At fixed depths $z$ is unused.
-The verifier imposes
+\pg{A certificate for all depths at once}\label{sec:cert}
+Divide the counts in Sections~\ref{sec:gate}--\ref{sec:options} by $K$
+and write $H=h/K$. The variables $X,r,e,f,i,j,w,g,H$ lie in $[0,1]$.
+Set $T=H-2/3$, $Y=H-X$. The common constraints are
 \[
-\begin{aligned}
- &Y\ge0,\quad r\le1/3,\quad a\le\min(e,X,Y),\quad b\le\min(f,X,Y),\\
- &2r\ge\rho-H+\max(a,b,w+g),\qquad X\ge U_*,\quad Y\ge V_*,\\
- &w\le\min(i,a),\quad g\le\min(j,b),\quad
-       0\le a-w\le e-i,\quad 0\le b-g\le f-j,\\
- &X\ge j+w,\quad Y\ge i+g .
-\end{aligned}
+ \begin{gathered}
+ H\ge 2/3,\quad Y\ge0,\quad r\le1/3,\quad i\ge w,\quad j\ge g,\\
+ X\ge j+w,\quad Y\ge i+g,\quad 2r\ge\rho-H+w+g,\quad w+g\ge T.
+ \end{gathered}
 \]
-These follow from the sets above and~\eqref{eq:shift}. When $I_x=0$ impose
-$(j,g)=(f,b)$ and when $I_y=0$ impose $(i,w)=(e,a)$. In tail cases
-also use $X\ge f+a$, $Y\ge e+b$ and $2r\ge\rho-H+a+b$.
-Use~\eqref{eq:failed} with strict inequalities relaxed, splitting at $e=r,f=r$.
+The precision inequality follows from~\eqref{eq:shift} since $p\le r<q$
+before scaling. Add the corresponding core inequalities with $K=1$.
 
-\sub{The new count as affine inequalities}
-When $e\ge r$ and $f\le r$, locate $d=(e-r)/(2e-a)$ in an interval
-$[l,u]$ between consecutive breakpoints
+\sub{Coverage of the 21 systems}
+\key{Both} Use $w,g\ge T$, $e\ge i$, $f\ge j$, $e+f\ge r+T$,
+$X\ge U_*$ and $Y\ge V_*$. Split at $I_x=0,1$, imposing $f=j$ for
+zero, and at $i+j\le r$ or $i+j\ge r$ for the cap. This gives four systems.
+
+\key{Short} Use $i\ge r\ge j$, $i+g\ge r+T$, $w\ge T$.
+The three alternatives are $Y\ge i+r$ with the internal $B$ core,
+$X\ge j+r$ with the internal $A$ core, or $H=1$ for the terminal case.
+Split $\delta=(i-r)/i$ between adjacent entries of
+$0,1/8,1/4,3/8,1/2,1$. For a closed interval $[l,u]$ impose
 \[
-            0,\ .125,\ .200,\ .250,\ .300,\ .340,\ .400,\ .500,\ 1.
+ li\le i-r\le ui,\qquad
+ g+uw\ge T-\eta,\qquad
+ g+i-r-l(i-w)\ge T-\eta .
 \]
-Use $l(2e-a)\le e-r\le u(2e-a)$. Since $e>0$ the denominator is positive.
-The one-word component of~\eqref{eq:gain} equals both
-$e-r-d(e-a)$ and $(e-r+da)/2$. Failure therefore implies
-\[
-     b+e-r-l(e-a)\ge T,\qquad b+(e-r+ua)/2\ge T .
-\]
-When only $f$ is on the long side use the exchanged formulas. When both
-lengths have the same sign relative to $r$, the old counts suffice.
+Both left sides bound $g+\delta w$ from above, and $1/K\le\eta$
+for large $n$. This gives fifteen systems.
 
-\sub{Failure of the tests}
-For Section 8 take $L_0=\rho-\max(c_0,r)$ with normalized core sizes.
-Use $r+\eta+k_\theta d-c_\theta L_0\ge0$ for every $\theta$ in Section 8,
-where $d$ now denotes the outside count bound. Round $\log(2(1-\theta))$
-down and $\log((1-\theta)/\theta)$ up to multiples of $10^{-4}$
-using integer powers. A negative $L_0$ makes the inequality automatic.
-For the cosine test use $r+\eta+\kappa d-\beta L_0\ge0$ with
-$L_0=\rho-c_0$ except for the weakening in Section~\ref{sec:options}.
-Split at $e+f=2r$ for the trimmed end.
+\key{Long} Use $i,j\ge r$, $i+g,j+w\ge T+r$. Take the internal $B$ or
+the terminal alternative, giving two systems.
 
-\pg{Coverage, verification and conclusion}\label{sec:verify}
-\sub{Which systems are checked?}
-By symmetry it suffices to take $(I_x,I_y)=(0,0),(0,1),(1,1)$, exchanging
-words and reflecting the axis if needed. In a tail case orient so $e\ge r$.
-Each entry condition for rows 2--8 splits into its two alternatives.
-At the additional crossing impose $w,g\ge T$ and consider only the two
-cases with an internal run.
+\sub{Exact verification and conclusion}
+The script \texttt{certificate.py} rounds the first logarithm in~\eqref{eq:sfail}
+down to a multiple of $10^{-5}$ and bounds the second by the next multiple
+above its floor. For a ratio $a/b\ge1$ it computes the floors using the bit
+length of $\lfloor a^{100000}/b^{100000}\rfloor$. Write each system as affine
+forms required to be nonnegative. The positive integer multipliers in
+\texttt{cuts.json} combine them into $c+\sum c_kz_k$ with
+$c+\sum\max(c_k,0)<0$ in every case. This excludes both failure modes.
 
-For each fixed row the certificate excludes failure with an internal run
-using the entry condition. In a tail case it forces $i+g$ to exceed the
-next threshold by excluding the contrary weak inequality. In row 7 check
-$w\le .26$ as a separate contrary possibility. In row 8 impose no contrary
-condition, excluding failure outright. All sign and interval splits include
-both endpoints. These choices give 846 systems at the eight fixed depths
-and 36 for the additional crossing.
-
-\sub{The certificate}
-Every row is an affine form $R_s(v)\ge0$ in eleven coordinates.
-The file \texttt{cuts.json} supplies positive integer weights on a subset
-of rows for each system. The verifier computes the sum
-\[
-    \sum_s m_s R_s(v)=b_0+\sum_{j=1}^{11} b_j v_j
-    \qquad\text{and checks}\qquad b_0+\sum_{j=1}^{11}\max(b_j,0)<0 .
-\]
-The right expression is the maximum over the entire unit box, a contradiction.
-The verifier regenerates the systems and checks all identifiers and the 7,504
-multipliers with integer and rational operations. A numerical optimizer was used
-only to discover the weights. This proves the claimed finite implications and
-completes the cut lemma. \hfill$\square$
-
-\sub{Finishing the lower bound}
-Keep references with both words $3\bmod4$, initially a fraction $1/16$.
-Discard exceptions in the counting bounds, the section and prefix error estimates,
-and the two precision tests. At least $1/16-o(1)$ remain.
-At any successful node separate these inputs by suffix and the bounded number
-of labels. The first comparison supplies precision $p$ or a qualifying test
-supplies $r+1$. The improved counting lemma bounds every class
-by $n^{O_\alpha(1)}2^{h-2q}$. Every retained input meets such a node, so
-the counting objective of Section 1 proves the lower bound.
+Retain inputs with both words $3\bmod4$, discarding the exceptions from
+the counting, error and precision estimates. A fraction $1/16-o(1)$ remains.
+At the stopping node, for each fixed suffix and label class, the count is
+at most $n^{O_\alpha(1)}2^{T}$. The objective of Section 1 proves the lower
+bound. \hfill$\square$
 
 \pg{A matching ordered approximation}
 See Gronemeier~\cite{gr} for constant error and Sauerhoff and Woelfel~\cite{sw}
@@ -1031,13 +972,13 @@ Since $\E 2^v=1+n/2$, the error is at most
 for all sufficiently large $n$. This proves the matching upper bound. \hfill$\square$
 
 \sub{Scope and two consequences}
-\key{Exact computation} Apply the lower bound with $\alpha=10000/28569$ to an exact program.
-The factor $2^{(20000/28569-7/10)n}$ absorbs every fixed polynomial loss,
-giving $\Omega(2^{7n/10})$. The exact adaptive exponent is still open.
+\key{Exact computation} Apply the lower bound with $\alpha=5000/13749$ to an exact program.
+The factor $2^{(10000/13749-8/11)n}$ absorbs every fixed polynomial loss,
+giving $\Omega(2^{8n/11})$. The exact adaptive exponent is still open.
 The ordered construction of~\cite{six} gives an upper bound $O(2^{6n/5})$
-here too. The proof uses $n\ge0.9523K$ when lower bounding
+here too. The proof uses $n\ge0.9166K$ when lower bounding
 the shifted matches and the number of digits left after exposing a core.
-Extending the same cut table past that range would require new estimates.
+The certificate uses this margin in each of the precision tests.
 
 \key{Randomness under the same loss} A distribution over deterministic FBDDs of size
 at most $S$ and average error at most $\eps$ under independent uniform inputs has a
@@ -1045,6 +986,59 @@ member with at most that error. The lower bound therefore applies to this type o
 randomization. The ordered upper bound controls the fraction of erroneous inputs.
 It gives no per-input error guarantee. Repeated reads fall outside the proof.
 
+
+\pg{A further test and the gap to three quarters}\label{sec:gap}
+This section is independent of the $8/11$ proof. It illustrates how a
+candidate obstruction to a stronger cut bound can be removed.
+
+\sub{Combining matched positions with free high digits}
+Choose any $i,j$ with $i+j\le n$. Temporarily freeze the remaining free
+bits of $y$ in the right $i$ positions and of $x$ in the left $j$ positions,
+averaging over their values at the end. Write $\tilde h$ for the resulting
+read count. Compute $w,g$ on these intervals as before. An extra
+sufficient condition for precision $r+1$, $p\le r<q$, is
+\begin{equation}\label{eq:extra}
+        (n-\tilde h+w+g)/2+0.46i-w>r+\eta K.
+\end{equation}
+For fixed lengths its left side cannot increase under a new query.
+Thus it can be included in the definition of $R$ in Section 15.
+
+At frequency $k$ of valuation $l$, the free high $x$ bits in the right
+interval have no matches. Their phase factors depend only on the frozen
+low $y$ bits. They factor out before applying Section 5 to the remaining
+variables. By the end argument of Section 4, valid for every $l$, at least
+$n-\tilde h-l+w+g-O_\alpha(1)$ matches remain after prescribing the marks.
+The conditional discrepancy on this frozen cube is therefore at most
+\[
+ O_\alpha(1)2^{w-(n-\tilde h+w+g)/2} Z_i(y),\qquad
+ Z_i(y)=\sum_{0<k<N}\frac{2^{\nu_2(k)/2}}{\dist{k}}
+       \prod_{t=n-i}^{n-1}\phi_{1/2}(ky2^t/N).
+\]
+Here each omitted high factor costs at most two. Under a uniform full
+word $y$, Sections 12--13 give
+$\E Z_i=O(n)2^{-0.46i}\sum_{l\ge0}2^{-0.04l}$.
+By Markov and averaging over reached read assignments, outside $o(1)$
+of inputs the conditional mean of $Z_i$ given the read assignment is at
+most $2^{-0.46i+\eta K/2}$ at every depth and length. Prescribing boundedly
+many free marks increases this by at most a constant. Averaging the frozen
+estimate now bounds the joint discrepancy on the actual marked cube by
+$o(2^{-r})$ under~\eqref{eq:extra}. The full-cube argument in Section 7
+gives the comparison. The words can also be exchanged.
+
+\sub{A diagnostic for the finite inequalities}
+In units of $K$, try $\rho=8/9$, corresponding to rate $3/4$ before
+rounding. Both choices below satisfy all rows of system
+\texttt{both.0.1} with this replacement.
+\[
+ H=.72,\quad X=.2988,\quad r=.14,\quad e=.1401,\quad
+ f=j=w=g=4/75,\qquad i\in\{.14,.115\}.
+\]
+Using these end lengths and $\tilde h=h$ in~\eqref{eq:extra}, the scores
+at $n/K=8/9$ are $3349/22500$ and $12361/90000$, respectively.
+Only the first exceeds $r+\eta$ in scaled units. The second also falls
+short with the words exchanged. These are feasible points of a relaxation.
+They give no FBDD construction, and other choices of frozen intervals
+could impose further conditions.
 
 \pg{Reproduction and sources}
 \sub{Reproduce the checks}
@@ -1063,8 +1057,9 @@ Individual Walsh second moments, $2\le n\le5$ & 3,276\\
 Best decision tree projection by exact recursion, $2\le n\le4$ & 39,936\\
 Antipodal cancellations in matched positions, $1\le n\le7$ & 279,443\\
 Ordered scan over every precision and input, $1\le n\le8$ & 669,924\\
-Weighted Walsh estimates for all prescriptions with $\lambda=1/2$, $2\le n\le4$ & 29,472\\
+Cyclic windows for all supports and read masks, $1\le n\le10$ & 560,966\\
 Single-bit transitions and end counts including $h>n$, $2\le n\le7$ & 145,632\\
+Transitions with every pair of nonincreasing precisions, $2\le n\le7$ & 4,941,888\\
 \bottomrule
 \end{tabularx}
 \end{center}
