@@ -201,6 +201,18 @@ A test returns a bit or abstains. A bit is forced if it appears with probability
 - [Pages 8–9](selectors.pdf#page=8) construct decidable oracles $A,B,C$ with $\mathsf{prZPP}^A\subseteq\mathsf{prP}^{A,B}$ and $\mathsf{prZPP}^{A,B}\subseteq\mathsf{prP}^{A,B,C}$, yet a unary language in $\mathsf{RP}^A$ lies outside $\mathsf{coNP}^{A,B,C}$. Its bit can be the single extra dimension in a masked table. The last column needs oracle access.
 - [Pages 10–11](selectors.pdf#page=10) give a worked example and the scope of the result. The last selector need not answer tests that use it. [Fortnow's conjecture](https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/2025-01/ACM%20SIGACT%202024.pdf#page=2) and ordinary $\mathsf P$ versus $\mathsf{RP}$ remain open here.
 
+## A quadratic restriction of the entire history
+
+[Research note, 21 pages](history.pdf) · [LaTeX source](history.tex) · [Algorithms](quadratic_history.py) · [Finite checks](check_history.py)
+
+How much randomness can we keep while making **every recorded wire** quadratic on one affine space? Can we decide even when the final polynomial in those wires is unknown?
+
+- [Pages 2–6](history.pdf#page=2) adapt [Mishra and Santhanam's gate elimination](https://eccc.weizmann.ac.il/report/2026/260/revision/1/download/) to the entire history. For $s$ binary gates on $m$ bits, `quadratic_flat` finds a space of dimension at least $\lceil(4m-s)/10\rceil$. For a readout of degree $r$ in this history and at most $2^h$ exceptions on yes instances, one evaluation suffices if the dimension exceeds $h+2r$. [Page 18](history.pdf#page=18) allows a different certificate for each success.
+- [Pages 7 and 13](history.pdf#page=7) give circuits for the weight-above-two test with many cubic wires on every affine three-space. Even a logarithmic degree obstruction is possible at size $m^{1+\delta}$. Each listed product has a private witness.
+- [Pages 8–12](history.pdf#page=8) reduce every ordinary $\mathsf{RP}$ language to deciding whether a circuit is zero or has at most $2^{\lfloor m^\epsilon\rfloor}$ zeros, with at most $m^{1+\delta}$ binary gates for any fixed rational $0<\epsilon,\delta<1$. The construction counts the cost of all the linear maps together. The decider may depend on the total generator.
+- [Pages 14–17](history.pdf#page=14) retain the single missing equation, unique replay and exact local laws. Even the $m$ linear input coordinates controlling the answer and the circuit on them can be supplied, with $N^\alpha\le m\le N^\alpha+N^\gamma$ for any fixed rational $0<\gamma<\alpha<1$. This leaves the earlier question on covering pivot planes open.
+- [Pages 18–20](history.pdf#page=18) show that the least degree of a nonzero polynomial supported on successes can simultaneously be the largest allowed by the exception budget on the $m$ bits. The terminal parity still certifies every success on recorded runs. The bounds concern particular methods and leave ordinary $\mathsf P$ versus $\mathsf{RP}$ open.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -257,6 +269,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
 - In the [two-level query note](selectors.pdf#page=5), check the two descriptions for the same reply, the conditioning on an old draw and the distinction between an admissible intermediate table and a legal final table.
 - In the [note on the last affine equation](implication.pdf#page=4), check the private copies and the independence of the parent products, the overlap argument on page 9 and the transfer of the local laws to recorded columns on page 12.
 - In the [hierarchy note](hierarchy.pdf#page=4), check the input decoder, the product of spans on page 5, the normalization on page 8 and the order of the replacements on page 13.
@@ -334,6 +347,9 @@ python3 check_implication.py | diff -u implication-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode selectors.tex
 pdflatex -halt-on-error -interaction=nonstopmode selectors.tex
 python3 check_selectors.py | diff -u selector-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode history.tex
+pdflatex -halt-on-error -interaction=nonstopmode history.tex
+python3 check_history.py | diff -u history-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -369,6 +385,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Degree hierarchy](check_hierarchy.py) | Backward elimination, masked inputs, code distance, transposition, count trees, votes, distinct sets and a test learned from stored rows | [hierarchy-results.txt](hierarchy-results.txt) |
 | [One equation](check_implication.py) | Logical and shared ranks, last-gate projections, uniform inputs, local edge laws, character phases and polynomial calculus | [implication-results.txt](implication-results.txt) |
 | [Two levels of zero-error queries](check_selectors.py) | Disjoint differences, silent tests, adaptive paths, nested queries, repairs on every exterior and parameter bounds | [selector-results.txt](selector-results.txt) |
+| [Quadratic restriction](check_history.py) | Every wire on the returned spaces, certificate lists and degrees, padding, private terms, evaluation ranks, inner and outer codes and shared guard ranks | [history-results.txt](history-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |

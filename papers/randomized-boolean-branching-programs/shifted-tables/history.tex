@@ -1,0 +1,1127 @@
+\input{../layout}
+\hypersetup{pdftitle={A quadratic restriction of the entire history},
+ pdfsubject={An explicit circuit algorithm, its obstruction and a normal form for P versus RP}}
+\renewcommand{\running}{A quadratic restriction of the entire history}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/e88635dfd324232dcd1bc1dcd328602183dcaa67/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\prior}{\pastdir/implication.pdf}
+\newcommand{\repl}{\pastdir/replay.pdf}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\equal}{\mathsf P=\mathsf{RP}}
+\newcommand{\ms}{\textup{[MS]}}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\dd}{\operatorname{deg}}
+\newcommand{\cert}{\operatorname{cert}}
+\newcommand{\hyp}{\mathcal H}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\alg}{\texttt{quadratic\_history.py}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{A quadratic restriction of\\the entire history}
+\noindent A circuit reads $m$ random bits. Its history consists of
+the input bits and every gate value. How much of the randomness
+can we keep while making the whole history easy to describe?
+
+\boxnote{\textbf{One restriction for all wires.} For $s$ arbitrary
+binary gates, we can find in deterministic polynomial time
+an affine space of dimension at least
+\[
+                        \left\lceil(4m-s)/10\right\rceil
+\]
+on which every wire has binary degree at most two. This uses
+the elimination method of Mishra and Santhanam \ms. We keep
+track of gates even when their last use disappears.}
+
+\sub{A deterministic decision rule}
+Suppose a separate readout has degree at most $r$ in the history.
+Either it is always zero, or it is one except on at most $2^h$
+tapes. If $s<4m-10(h+2r)$, \emph{every} point of the computed
+space gives the correct decision. We only need to evaluate
+the readout once. Its polynomial representation can be unknown.
+
+\sub{What fails beyond the bound?}
+Linear-size circuits can already have a cubic wire on every
+affine three-dimensional space. We give an example where
+the output simply tests whether the input has weight above
+two. Each term in a long disjunction has its own private
+witness. Requiring all wires to simplify is too strong.
+
+\sub{Where the full question returns}
+Fix rational $0<\epsilon,\delta<1$. Allow $m^{1+\delta}$ gates
+and at most $2^{\lfloor m^\epsilon\rfloor}$ exceptions. Even with one output wire,
+deterministic decision for every \emph{total} polynomial-time
+generator is equivalent to $\equal$. We use a linear sampler
+computed on all its indices together. The same reduction
+fits the single missing equation of Kernel R. In the yes
+case we can force the least degree of a polynomial certifying
+even one success on raw inputs to be the largest possible
+for this exception budget (pages 18--19).
+
+\lead{Scope} The two size bounds leave a gap. The obstruction
+is to a particular way of deciding, and $\mathsf P$ versus
+$\mathsf{RP}$ remains open.
+
+\topic{A decision rule from the recorded computation}
+\noindent Work over $\bin$, reducing powers by $x_i^2=x_i$.
+A binary circuit is a list of arbitrary truth tables on two
+earlier wires. It may reuse a wire, complement literals and
+have multiple outputs. Write $\hyp_C(u)$ for the concatenation
+of the $m$ inputs and the $s$ gate values in order.
+A readout is a polynomial-time evaluable bit $P(\hyp_C(u))$.
+Any dependence on the instance is held fixed.
+
+\begin{theorem}\label{flat}
+A deterministic polynomial-time algorithm on $C$ returns
+an affine injection $\Phi:\bin^a\to\bin^m$ such that
+\[
+        10a\ge 4m-s,\qquad
+        \dd((\hyp_C)_i\circ\Phi)\le 2\quad\text{for all }i.
+\]
+If only $I_0$ inputs occur as gate parents, one can take
+$10a\ge 10m-s-6I_0$.
+\end{theorem}
+\noindent Pages 3--6 prove this. The procedure takes no readout
+as input. The polynomial for each wire on the space, if
+wanted, is given by its values on parameter words of weight
+at most two.
+
+\begin{corollary}\label{dec}
+Suppose the bit is identically zero or has at most $2^h$
+zeros. In the latter case suppose that on actual histories
+it agrees with a polynomial of degree at most $r$ in their
+coordinates. If $a>h+2r$, evaluate at $\Phi(0)$ and return
+the bit. A positive result includes an accepting tape.
+\end{corollary}
+\begin{proof}
+In the second case rejection on the space has degree at most
+$2r$. If nonzero it has at least $2^{a-2r}$ ones. Indeed fix
+arbitrarily the variables outside a highest-degree monomial.
+Its coefficient survives, so each fixing has an extension
+where the polynomial equals one. Injectivity makes all those
+rejections distinct, contradicting $a>h+2r$. In the first case
+every evaluation is zero.
+\end{proof}
+
+\sub{Uniformity and use}
+For integers $h,r\ge0$, $s<4m-10(h+2r)$ suffices. For example
+with $h=\lfloor\sqrt m\rfloor$ and a single wire, one can use
+$s<4m-10\lfloor\sqrt m\rfloor-20$. More generally a final
+calculation with $b$ binary products and arbitrary affine
+operations has degree at most $b+1$ in the earlier wires.
+Eliminate product values backwards in a multilinear monomial.
+Each replacement increases degree by at most one.
+
+If the dimension test fails, a zero observed at a single point
+is inconclusive. The algorithm can still use a one as a witness.
+
+\topic{Tracking every gate during elimination}
+\noindent The single-output gate elimination in \ms, revision 1,
+Sections 2--4, supplies the state, restrictions and potential
+used here. It can discard unused gates and stop when its
+designated output is simple. To handle a whole history we
+retain unused computations until they are themselves easy
+to evaluate. We give the details to check the effect of this
+change on the bound.
+
+\sub{An affine system and a list of gates}
+Use $b$ independent parameters $u$ and auxiliary names $v$,
+given by an invertible binary system
+\[
+                            Av=Nu+c .
+\]
+Each equation uses at most three names. The remaining gates
+are acyclic, reading parameters, auxiliary names and earlier
+gates. The system never reads a remaining gate. Initially
+$u$ consists of the original inputs and there are no equations.
+
+Keep an injective affine map from the parameter space to
+the original inputs. For $p$ disjoint pairs of parameters
+impose one forbidden corner per pair. Write it as $xy=0$
+using literals $x,y$ that may be complemented. Let $Z$ be
+the resulting domain. It contains an explicit affine space
+of dimension $a=b-p$, obtained by fixing one literal to zero
+in each pair. The initial domain is unrestricted.
+
+\sub{What happens to an original wire?}
+For every original value keep either a literal of a current
+name or gate, or a polynomial of degree at most two in the
+parameters, valid on $Z$. Upon replacing parameters by an
+affine injection, compose these polynomials and the input
+map with it. Rerouting a gate to a literal updates every
+reference. An affine name deleted from the system can always
+be saved by solving for it before deletion.
+
+\boxnote{\textbf{A gate without children.} Suppose both parents
+are now affine functions of the parameters and no remaining
+gate reads the result. Save its truth table applied to those
+two forms as a quadratic and delete the gate. If either parent
+still requires an active nonlinear gate, \emph{wait}. Merely
+discarding this gate would lose an original wire.}
+
+\sub{Accounting}
+A child is a gate reading the name or an equation containing
+it, counted once each. Saved expressions do not count.
+Let $s'$ count current gates plus equations and $I$ count
+unpaired parameters with at least one child. As in \ms, use
+\[
+                         W=s'+4p+6I.
+\]
+Each step below has $\Delta W\le 10\Delta a$. Changes in the
+parameter names alone are preparatory.
+
+\topic{Equations, rerouting and paired parameters}
+\sub{Elementary operations}
+\noindent Move any affine gate with affine parents into the system
+by adding one auxiliary name and one equation. This preserves
+invertibility by triangular extension. Replace any constant
+or unary result by a constant or literal. Include products of
+affine parents with dependent linear parts, since the argument
+pair then ranges over at most a line. Save terminal gates by
+the rule on page 3. None of these operations introduces a
+previously unused parameter into the active computation.
+
+If an equation has at most two names, solve it for an auxiliary
+and substitute. Such a name exists by invertibility. The
+substitution cannot lengthen any equation. Eliminating that
+pivot leaves the auxiliary matrix invertible. Repeat these
+simplifications whenever appropriate.
+
+\sub{Exchanging names}
+If an auxiliary $v_i$ has coefficient one on an unpaired
+parameter $x$, take $v_i$ as a parameter in place of $x$.
+This is an affine bijection. The old $x$ becomes an auxiliary,
+and the equations need no change. They still have a unique
+solution for every new parameter word. The old $x$ had at
+least one occurrence in the system, so $I$ cannot increase.
+
+\sub{Clearing pairs that are not isolated}
+Fixing either literal of a pair to zero frees its partner.
+This leaves $a$ unchanged. More generally one may restrict a
+pair to any of the three lines contained in its allowed set.
+Use the following rules in order.
+\begin{enumerate}
+\item If a paired parameter has no children, fix its partner
+to its zero literal value. The survivor is unused and $W$
+drops by at least four.
+\item If a paired parameter has at least two children, fix
+its literal to zero. Each of two children can be removed
+by a unary simplification or short equation. The survivor
+adds at most six to $W$, paid by the pair and two deletions.
+\item Otherwise each paired parameter has exactly one child.
+If two partners share that child, consider the three allowed
+points. For a gate take a line on which its output is constant.
+For an equation fix the sum of the two names, leaving its
+auxiliary constant. The survivor is unused after deletion.
+\end{enumerate}
+
+In the second rule, after a fixing both designated children
+remain removable. In particular a substitution into an already
+short equation cannot make it longer. Removing a gate that
+has become unary preserves all its original values by
+rerouting, even if they occur only in the stored history.
+
+\topic{A parameter used in just one equation}
+\noindent One special case remains before we handle nonlinear
+gates. Suppose the three rules on page 4 no longer apply.
+Each paired parameter has one child, different from its
+partner's. Assume $x$ occurs in an equation $H$, and let $y$
+be its partner with child $J$.
+
+\sub{Removing both children at no dimension cost}
+Fix the literal of $y$ to zero and remove $J$ as before.
+The remaining $x$ is unpaired. The rule for $J$ cannot
+introduce $x$ elsewhere, since $J$ did not use $x$.
+If $H$ has become short, remove it too.
+
+Otherwise $x$ appears only in $H$. Its column in $N$ is a
+unit vector, so its column in $A^{-1}N$ is nonzero. Exchange
+$x$ with an auxiliary whose value depends on it. Now $x$
+is an auxiliary with a single occurrence, in $H$.
+Save its affine value and delete $H$ and $x$. Expanding
+the new auxiliary determinant along the column of $x$
+shows that the remaining matrix is invertible.
+
+There were two deletions and one lost pair. The number of
+used unpaired parameters increases by at most one, including
+the possible exchange. Thus
+\[
+             \Delta a=0,\qquad \Delta W\le-2-4+6=0.
+\]
+Repeat simplification and pair clearing until no such case
+remains. Paired parameters now occur only as direct gate
+parents. In particular no auxiliary depends on one.
+
+\sub{Choosing a product}
+If a gate remains, take the earliest one. Both its parents
+are affine. Their linear parts are independent, its table
+is nonlinear and it has a child. Otherwise a simplification
+or the terminal rule already applies.
+
+Turn each auxiliary parent into a parameter by exchange.
+Keep any parent already made a parameter. Independence
+ensures the second form has a nonzero coefficient outside
+the first parameter. Each exchange uses an unpaired parameter
+and changes neither the pairs nor their occurrences.
+Every nonlinear truth table on two bits has a unique minority
+entry. Choosing literals according to that entry gives the form
+\[
+                       G=(x+\alpha)(y+\beta)+\gamma .
+\]
+Here $x,y$ denote the two parameter names, and the constants
+also absorb any signs on the incoming wires. If both are
+paired, their pairs are distinct by the shared-child rule.
+
+\topic{The cost of a nonlinear step}
+\noindent In each case we make $G$ constant, remove at least
+two gates in total and decrease $a$ by one.
+The potential accounts for active uses of unpaired parameters
+only. A rerouting to a surviving parent cannot activate a
+previously unused name.
+
+\lead{Neither parameter paired}
+Forbid $(x+\alpha)(y+\beta)=1$ as a new pair constraint.
+Replace $G$ by $\gamma$. Delete $G$ and simplify one of
+its children, which is now at most unary. Both parameters
+leave the count $I$. Hence
+\[
+             \Delta b=0,\quad\Delta p=1,\quad
+             \Delta W\le -2+4-12=-10 .
+\]
+
+\lead{Only $y$ paired}
+Fix its partner's literal to zero, then fix $x=\alpha$.
+Delete $G$ and the partner's sole child, which is distinct
+from $G$. The surviving $y$ has no remaining use, and
+$x$ leaves $I$. Thus
+\[
+             \Delta b=-2,\quad\Delta p=-1,\quad
+             \Delta W\le -2-4-6=-12 .
+\]
+
+\lead{Both parameters paired}
+Fix both partners' literals to zero, then fix $x=\alpha$.
+Delete $G$ and at least one of the partners' children.
+The two partners could have the same child, so we count
+only one such deletion. Again $y$ is unused. This gives
+\[
+             \Delta b=-3,\quad\Delta p=-2,\quad
+             \Delta W\le-2-8=-10 .
+\]
+
+\sub{Finishing the proof of Theorem~\ref{flat}}
+Each step decreases $b+s'$ except for moving an affine gate
+to the system, done at most once per gate. Exchanges are
+part of these steps. Solving the system, updating the input
+map and scanning the gates take polynomial time. When there
+are no remaining gates, all remaining names are affine.
+Fix one literal per surviving pair to zero. This yields an
+affine space of the stated dimension $a$ in the original cube.
+
+Every saved value has degree at most two under further affine
+substitutions. Every other original wire is a literal or
+constant on the final system. Summing the inequalities up to
+the final choice of the space gives
+\[
+                   0\le W\le s+6I_0+10(a-m).
+\]
+This proves the claim. In an implementation only the input
+map needs to be saved. Replaying the original gates recovers
+every value, even for gates retired without children. \hfill$\square$
+
+\topic{Many indispensable products can stay cubic}
+\begin{theorem}\label{obst}
+For all sufficiently large $m$ there is a uniform $O(m)$-gate
+binary circuit for $\ind[\wt(x)>2]$ with a list of products.
+On every affine three-dimensional space, $\Omega(m)$ listed
+wires are cubic. Replacing any one listed wire by zero changes
+the function.
+\end{theorem}
+\begin{proof}
+Use a binary linear code $G$ of length $L=O(m)$, relative
+distance at least $\rho>0$ and a uniform linear-size XOR
+encoder. See [S] and the construction on
+\href{\prior\#page=8}{page 8 of the earlier note}.
+Pad to a square length, adjusting $\rho$.
+For independent directions $u,v,w$ label position $i$ by
+$((Gu)_i,(Gv)_i,(Gw)_i)$. Labels of frequency at least
+$\eta=\rho/8$ span $\bin^3$. Otherwise a nontrivial
+combination of the directions has encoded weight below
+$\rho L$, since only rare labels contribute.
+
+Use the lazy walk on the square graph of [HLW, Theorem 8.2]
+raised to a constant power with second singular value
+$\sigma<\eta/4$. List all walks of length two in this
+constant-degree graph. For three sets of density at least
+$\eta$, $\Omega(L)$ walks visit them in order. Indeed the
+fraction of vertices with no neighbor in the first set is
+at most $\sigma^2/\eta$, by applying the walk to the centered
+indicator and bounding its squared norm. The same holds for
+the third set, leaving at least $\eta L/2$ middle vertices.
+
+For each walk take the product of those three code bits,
+allowing an arbitrary complement on each factor. Apply the
+walk property to three independent frequent labels. On the
+given flat each resulting triple runs bijectively through
+$\bin^3$, so the product has weight one and degree three,
+regardless of complements. Use a separate product wire
+for each walk.
+
+\lead{Making each product necessary}
+Pad the walks by repetition to length $2^k=O(m)$. Use the
+first $k$ input bits as a tag. For walk $i$ let $A_i(x)$ be
+its triple of bits. For each pattern $z$ attained by $A_i$
+on tag $i$, include the product $P_{iz}=\ind[A_i(x)=z]$ of
+three literals. Determine feasibility by binary elimination.
+Output
+\[
+  \ind[\wt(x)>2]\ \land\
+       \bigvee_{i,z}\big(\ind[\text{tag}=i]\land P_{iz}(x)\big).
+\]
+The disjunction partitions the cube. Its tag tests use a
+binary tree with $O(m)$ gates. Each cell has at least
+$2^{m-k-3}$ points by linearity, so some point passes the
+weight test, which counts up to three in linear size.
+At that point only its own term can fire. The argument for
+cubic wires applies to every included sign pattern.
+\end{proof}
+\noindent Even after omitting a sufficiently small constant
+fraction of the wires from the degree requirement, a cubic
+wire remains on every three-space. The same output has a much
+simpler implementation.
+
+\topic{A size bound that still captures ordinary decision}
+\noindent Fix rationals $0<\epsilon,\delta<1$. A generator
+takes a string $x$ and in deterministic polynomial time
+prints a binary circuit $F_x$ with $m\ge 2$ explicit inputs.
+Here $m$ may depend on $x$. Write $h=\lfloor m^\epsilon\rfloor$.
+Require on \emph{every} string that
+\[
+ |F_x|\le m^{1+\delta},\qquad F_x(u)=0\ \text{if }\wt(u)\le2,
+\]
+and one of the following holds.
+\begin{itemize}
+\item No. The function is zero.
+\item Yes. At most $2^h$ of the $2^m$ values are zero.
+\end{itemize}
+The size counts binary gates. The acceptance bit is one wire.
+
+\begin{theorem}\label{normal}
+For each fixed pair $\epsilon,\delta$, the following statement
+is equivalent to $\equal$. For every such generator $A$
+there exists a deterministic polynomial-time decider $D_A$
+giving the correct case on every $x$.
+\end{theorem}
+\begin{proof}
+For fixed $A$, uniform sampling gives an $\mathsf{RP}$
+algorithm since $h<m$. For the reverse implication, unroll
+any $\mathsf{RP}$ machine on $x$ into a circuit $C$ on $r\ge1$
+random bits. Include those bits in a size bound $s_0\ge2$.
+The target $T=C^{-1}(1)$ is empty or has density at least
+one half.
+
+Choose $m$ a sufficiently large polynomial in $s_0$. Pages
+9--12 construct a polynomial list of binary linear maps
+$L_j:\bin^m\to\bin^r$, independent of $C$, and bound the
+total size of the circuit
+\[
+           F_x(u)=\ind[\wt(u)>2]\ \land\ \bigvee_j C(L_j u).
+\]
+For a dense $T$ fewer than $2^{h-1}$ words $u$ miss $T$
+on the entire list. The cutoff adds only $1+m+\binom m2$
+possible exceptions, at most $2^{h-1}$ for large $m$.
+An empty $T$ gives zero everywhere. This produces a single
+total generator. Its decider works for the original language.
+\end{proof}
+
+\boxnote{\textbf{The order of quantifiers matters.} Asking for
+one algorithm on arbitrary promised circuits gives the
+promise question $\gap$. The same reduction
+works on a circuit promised empty or at least half accepting.
+For its equivalence to promise derandomization see
+\href{\pastdir/records.pdf\#page=3}{the table note, page 3}.}
+
+\topic{A list of linear maps evaluated together}
+\noindent We use a polynomial condenser as in [GUV] followed by
+a design and a code as in [T]. The important cost is that of
+all outputs taken together. See [R] for related reductions
+and the role of this cost in quantified derandomization.
+
+\sub{Parameters}
+All logs are binary. Put
+\[
+  \lambda=\min\{\delta/1000,\epsilon/4\},\qquad
+  \ell=\lceil m^\lambda\rceil,\qquad
+  H=2^{\lceil\lambda\log m\rceil}.
+\]
+Take $m$ large enough that $s_0\le m^{\lambda/10}$.
+Let $q=2^e$ be the least power of four at least $8mH\ell$,
+and let $k$ be the least power of three at least $m/e$.
+For all sufficiently large $m$,
+\[
+  k\le m,\quad q=O(m^{1+2\lambda}),\quad
+  b=e\ell=\Theta(m^\lambda\log m),\quad r\le b^{1/8}.
+\]
+One useful inequality, with constants allowed to depend on
+$\lambda$, is
+\[
+        b^{3/4}<\ell\log H=\Theta(b)=o(m^\epsilon).
+\]
+In particular $H^\ell<2^{h-1}$.
+
+\sub{Two separate counting problems}
+\begin{enumerate}
+\item The inner list takes $b$ bits to $r$ bits. For any
+target $T$ of density at least one half, label a $b$-bit word
+bad if less than a quarter of its list lies in $T$. There
+will be fewer than $H^\ell$ bad words.
+\item The outer code expands $m$ bits to $q$ symbols of $b$
+bits each. For any set of fewer than $H^\ell$ bad symbols,
+fewer than $H^\ell$ inputs have more than $q/8$ bad positions.
+\end{enumerate}
+Apply the same inner list to each position. The concatenated
+list sends at least $7/32$ of its indices into $T$ on all but
+fewer than $H^\ell$ inputs. All fractions count indices with
+multiplicity. Neither list needs the set $T$.
+
+\sub{Uniform construction}
+Only field sizes polynomial in $m$ need explicit tables.
+Irreducible binary polynomials of logarithmic degree can be
+found by testing all candidates and divisors. A primitive
+field element can be found by testing orders. The large
+extension used on page 11 needs only arithmetic with
+polynomials over the small field.
+
+\topic{Why the inner list has few bad words}
+\noindent Put $d=\lceil\log(64br^2)\rceil$ and $w=2d$.
+Encode a word $z\in\bin^b$ by the signs
+\[
+ c_z(u,v)=(-1)^{\phi(v\sum_{j=0}^{b-1}z_j u^j)},
+ \qquad u,v\in\F_{2^d},
+\]
+using a nonzero binary linear functional $\phi$. Distinct
+codewords have normalized inner product at most $1/(64r^2)$
+in absolute value. Averaging over $v$ gives zero unless the
+difference polynomial vanishes at $u$, which occurs at
+most $b-1$ times.
+
+\sub{The design and its output}
+Take $D=\lceil256\log b\rceil$ and $a=\lceil(\log b)/2\rceil$.
+Choose $r$ sets $S_i\subseteq[D]$ of size $w$, with pairwise
+intersections smaller than $a$. Indeed $w\le3\log b$ for
+large $b$. For a uniform $w$-set the probability of intersection
+of size at least $a$ with a fixed one is at most
+\[
+  \binom wa(w/D)^a\le
+  \left(\frac{\mathrm e w^2}{aD}\right)^a
+   \le (18\mathrm e/256)^a<1/r .
+\]
+Greedy enumeration works in polynomial time. For each
+$y\in\bin^D$ output the $r$ bits whose signs are $c_z(y|_{S_i})$,
+reading addresses in a fixed order. They are linear in $z$.
+
+\sub{Counting possible predictions}
+For a bad $z$, interpolate between a uniform $r$-bit word
+and this output on uniform $y$, replacing bits from the left.
+At some $i$ the target probability changes by at least
+$1/(4r)$ in absolute value. Fix the bits outside $S_i$ and
+the uniform suffix so this still holds. On the remaining
+address the earlier bits depend on their respective overlaps.
+
+Let $g$ be the target indicator for bit $i$ set to zero minus
+that for bit $i$ set to one, with these earlier bits and suffix.
+The change is $\langle g,c_z\rangle/2$ in normalized inner
+product. For fixed $T$, at most $r2^{D+r+r2^a}$ functions $g$
+are possible, by recording $i$, the fixings and the earlier
+truth tables on the overlaps.
+
+If $L>0$ words give correlations of magnitude at least $1/(2r)$
+with one $g$, sign their codewords to align the correlations.
+Cauchy--Schwarz and $\|g\|_2\le1$ give
+\[
+        L^2/(4r^2)\le L+L(L-1)/(64r^2),\qquad L\le5r^2.
+\]
+Thus at most $5r^3 2^{D+r+r2^a}\le 2^{b^{3/4}}$ words are bad
+for large $b$, since $r2^a=O(b^{5/8})$.
+
+\topic{Why the outer code has few exceptional inputs}
+\sub{A convenient field representation}
+\noindent Choose a primitive $\zeta\in\F_q^*$ and put
+$E(Y)=Y^k-\zeta$. This is irreducible. Indeed $3\mid q-1$
+and $k$ is a power of three. If $\theta$ is a root of order
+$n$, then $n/\gcd(n,k)=q-1$, forcing $n=k(q-1)$.
+For every $j\ge1$ the exponent of three dividing $q^j-1$ is
+\[
+               \nu_3(q^j-1)=\nu_3(q-1)+\nu_3(j).
+\]
+For $3\nmid j$ this follows by summing the geometric series
+modulo three. Tripling the exponent adds exactly one since
+$1+z+z^2\equiv3\bmod 9$ for $z\equiv1\bmod3$.
+Thus the degree $j$ of a root, which satisfies $n\mid q^j-1$,
+is divisible by $k$. It is at most $k$, as required.
+
+\sub{Related polynomials}
+Pack the $m$ bits injectively into the coefficients of
+$f\in\F_q[Y]$ of degree below $k$ by padding with zeros.
+For $0\le i<\ell$ take the representatives of degree below $k$
+\[
+                       f_i=f^{H^i}\bmod E .
+\]
+For each $y\in\F_q$ the outer symbol is
+$(f_0(y),\ldots,f_{\ell-1}(y))$, a word of $b$ bits.
+The maps are binary linear. Indeed $H$ is a power of two,
+so taking this power is additive in the field.
+
+\sub{Interpolation and counting}
+Let $B$ be the set of bad symbols. Since $|B|<H^\ell$, some
+nonzero polynomial $Q$ over $\F_q$ of individual degrees
+below $H$ in $\ell$ variables vanishes on all of $B$.
+There are more coefficients than homogeneous linear constraints.
+
+If more than $q/8$ positions fall in $B$, then
+$Q(f_0(Y),\ldots,f_{\ell-1}(Y))$ is identically zero. Its
+degree is at most $\ell(H-1)(k-1)<q/8$. Reducing modulo
+$E$ makes $f$ a root, in the extension field, of
+\[
+                      Q(X,X^H,\ldots,X^{H^{\ell-1}}).
+\]
+This polynomial is nonzero and has degree below $H^\ell$,
+since the exponent of each substituted monomial records its
+original exponents as base-$H$ digits. Hence fewer than
+$H^\ell$ inputs qualify. Neither $Q$ nor its roots have to
+be computed by the generator.
+
+\topic{Counting binary gates in the entire list}
+\noindent Expanding each linear form separately at the outer
+stage could lose the size bound. We share work between all
+the evaluation points. Only additions and multiplications by
+fixed field elements are needed in the evaluation circuit.
+
+\sub{Building the related polynomials}
+Get $f_{i+1}$ from $f_i$ by raising each coefficient to the
+$H$-th power, moving its exponent $j$ to $Hj\bmod k$ and
+multiplying by $\zeta^{\lfloor Hj/k\rfloor}$. This permutes
+exponents since $k$ is odd. Each coefficient change is binary
+linear and costs $O(e^2)$ XOR gates using its matrix.
+
+\sub{Simultaneous evaluation}
+For fixed $\tau>0$, multiplying a variable polynomial of length
+$n$ by a fixed one of length at most $n$ takes $O_\tau(n^{1+\tau})$
+linear field operations. Choose a constant integer $p$ with
+$\log_p(2p-1)<1+\tau$. Pad to a power of $p$, split both into
+$p$ blocks, and treat the block index as a new variable.
+Evaluate at $2p-1$ distinct field points, multiply recursively
+and interpolate in that variable. At each node the second
+factor is fixed. Evaluation, interpolation and adding the
+shifted blocks cost $O_p(n)$ at that node. The field is large
+enough for all sufficiently large $m$.
+
+Remainder by a fixed monic polynomial has the same bound
+at the input length. Reverse both polynomials with their
+degree bounds. Multiply the reversed dividend by the power
+series inverse of the reversed divisor, truncating to the
+quotient length. This gives the reversed quotient. Subtract
+the product of the quotient and the divisor to get the remainder.
+
+Build a balanced tree of products of $Y-y$ over all $q$ points.
+Propagate remainders down the tree to read off all values.
+The work at level $j$ is $O_\tau(q^{1+\tau}2^{-j\tau})$.
+With $\tau=\lambda$, the outer stage therefore costs
+$O_\lambda(\ell q^{1+\lambda}e^2)$ XOR gates in total.
+
+\sub{All copies of the test}
+At each position there are $2^D\le2b^{256}$ inner indices.
+Each takes $O(br)$ XORs and a copy of $C$ of size at most
+$m^{\lambda/10}$. Including the OR and the weight test, this
+costs $O(qb^{259}+m)$. Both stages together take
+$o(m^{1+\delta})$ gates by $\lambda\le\delta/1000$.
+All circuit descriptions are generated in polynomial time.
+The fixed padding exponent and constants can be very large.
+
+\topic{A logarithmic obstruction in the same size range}
+\noindent The count on page 12 also strengthens
+Theorem~\ref{obst} when a small increase in the exponent
+is allowed. We only need simultaneous field evaluation
+for this application.
+
+\begin{proposition}\label{logobs}
+For each rational $0<\delta<1$ there is a constant $c>0$
+and a polynomial-time construction of circuits of size at most
+$m^{1+\delta}$ for $\ind[\wt(x)>2]$ at every sufficiently large
+$m$, with the following property. For $d=\lfloor c\log m\rfloor$,
+on every affine $d$-space a product wire has degree $d$.
+Each listed product is individually necessary in the sense
+of Theorem~\ref{obst}.
+\end{proposition}
+\begin{proof}
+Take $c$ a sufficiently small positive rational. Put
+$e=\lceil\log m\rceil+d+1$ and $q=2^e$. Encode a word $x$
+by the polynomial $f_x(Y)=\sum_{j=0}^{m-1}x_{j+1}Y^j$
+over $\F_q$. Evaluate at all $q$ points. At each point list
+all products of $d$ distinct binary coordinates of the
+evaluation, allowing complements.
+
+Given a direction space $U$ of dimension $d$, at most
+$(2^d-1)(m-1)<q/2$ points $y$ have $f_u(y)=0$ for some
+nonzero $u\in U$. At any other point the binary evaluation
+map on $U$ has rank $d$. Some $d$ coordinate rows are
+independent. On every translate of $U$ their product with
+any choice of complements has weight one, hence degree $d$.
+Use the tag construction on page 7, keeping one product for
+each attainable pattern of the selected $d$ coordinates.
+
+Evaluation costs $O_\delta(q^{1+\delta/4} e^2)$ gates.
+The products, tags and final computation cost
+$O(m+qd2^d\binom ed)$. For large $m$ and $c<1/2$,
+\[
+       q\le 4m^{1+c},\qquad
+       \binom ed\le(4\mathrm e/c)^{c\log m}.
+\]
+Choose $c$ so that $(1+c)(1+\delta/4)<1+\delta$
+and $2c+c\log(4\mathrm e/c)<\delta$. Both costs are
+$o(m^{1+\delta})$, and the tag uses $O(\log m)$ bits.
+\end{proof}
+
+\sub{The obstruction can accompany the reduction}
+In the proof of Theorem~\ref{normal} use this implementation
+of the weight cutoff. Both circuits together still cost
+$o(m^{1+\delta})$. Each cell has size at least $2^{m-O(\log m)}$,
+larger than $2^h$, so on \emph{every yes instance} each term
+has an accepting witness. The degree obstruction holds in
+both cases. Thus requiring such a presentation preserves
+the equivalence. The partition itself can be simplified away.
+This is a limitation of requiring a degree bound on the
+entire supplied history, regardless of its role in the decision.
+
+\topic{A single missing equation with few active inputs}
+\noindent Return to the Kernel R problem on
+\href{\prior\#page=2}{pages 2--3 of the earlier note}.
+Fix $t\ge3$ and rationals $0<\gamma<\alpha<1$, $0<\delta<1$.
+A nonempty table $S\subseteq\bin^N$ of distinct failed runs
+specifies the input positions and a parity $p$ of $t+1$
+terminal columns. Let $X$ be the set of rows whose projection
+onto each set of at most three positions occurs in $S$.
+Use the following promises.
+\begin{itemize}
+\item Every setting $x$ of the input positions extends uniquely
+to $X$ by binary gates in some order. Write $p(x)$ for the
+resulting bit. Its value is zero on $S$.
+\item Uniform rows of $S$, of $X$ and of each nonempty parity
+class of $X$ agree on all joint laws through order $t$.
+\item Write $\mathcal A(S)$ for the affine equations vanishing
+on $S$, and $\mathcal A_j(S)$ for the span of those using at
+most $j$ variable positions. Require
+\[
+  \mathcal A(S)=\mathcal A_3(S)\oplus\langle p\rangle,
+  \qquad \mathcal A_3(S)=\mathcal A_t(S).
+\]
+\item Either $p$ vanishes on $X$ or its zero fraction there
+is at most $2^{-N^\alpha}$. In the second case the affine
+dimension rises by one, since $\mathcal A_3(S)$ holds on $X$.
+\end{itemize}
+
+\begin{theorem}\label{table}
+Deterministic polynomial-time decision for every total
+polynomial-time generator of these tables is equivalent to
+$\equal$, even when the generator also supplies a surjective
+binary linear map $L$ on the input bits and a binary circuit
+$F$ such that
+\[
+  u=Lx\in\bin^m,\quad N^\alpha\le m\le N^\alpha+N^\gamma,
+  \qquad |F|\le m^{1+\delta},\qquad p(x)=F(u).
+\]
+Each row of $L$ can have weight $t+1$ with disjoint supports.
+\end{theorem}
+
+\noindent Sampling the inputs is sufficient for the forward
+direction. A replay order follows from the triples by
+repeatedly fitting any available rule on the stored rows.
+Each rule holds on $X$, and the earliest missing column of
+the promised order ensures progress. For the reverse direction
+we build the table on pages 15--16. The construction will use
+no random bits affecting the answer beyond $u$.
+
+\topic{Getting the available failures to span}
+\noindent Use the reduction on pages 8--12 with fixed positive
+rational parameters
+\[
+    \epsilon<\gamma/\alpha,\qquad
+    \delta'<\min\{\delta,1/\alpha-1\}.
+\]
+It supplies $F$ of size at most $m^{1+\delta'}$, zero at
+weight at most two. We adapt the construction on
+\href{\prior\#page=4}{pages 4--7 of the earlier note}.
+Independent guard bits could introduce many new failures.
+Instead use the already failing word $u=0$.
+
+\sub{A guard on the existing bits}
+Use XOR, AND, NOT, constants and copies for $F$, at constant
+overhead. Insert two private copies of the parents of each
+AND and end with a copy. Denote the gates by $G_1,\ldots,G_l$.
+Take one extra logical input $v_i$ per gate. Compute
+$a_j=\prod_{i=1}^j(1+u_i)$ by prefixes, $a=a_m$ and the
+separate complement $1+a$. Form
+\[
+  w_i=G_i(u,y_{<i}),\qquad c_i=a v_i,\qquad
+  y_i=w_i+c_i,\qquad o=(1+a)y_l .
+\]
+Then $o=F(u)$ for all $v$, including at $u=0$.
+
+\sub{A polynomial list of failures}
+At $u=0$ prescribe $y$ of weight at most two by choosing
+$v_i=y_i+G_i(0,y_{<i})$. Also take all $u$ of weight one
+or two with $v=0$, and $u=e_1$ with $v$ a unit vector.
+
+\begin{lemma}
+On these settings the constant, logical inputs and all logical
+AND outputs except $o$ are linearly independent. The pairs
+of AND parents are distinct, and the neighbors of each parent
+are independent modulo constants.
+\end{lemma}
+\begin{proof}
+Varying $v$ at $e_1$ eliminates the raw $v$ coefficients.
+At zero the remaining dependence is quadratic in the formal
+$y$ bits and vanishes on their weight-two ball, hence is zero.
+The $c_i=y_i+G_i$ have unit triangular linear parts. The
+ANDs among the $w_i$ are distinct squarefree products of
+private copy variables. Thus first the $c_i$ coefficients,
+then these product coefficients vanish. For $j=2,\ldots,m$,
+the second difference at zero in coordinates $1,j$ on
+$a_k$ is $\ind[k\ge j]$. This eliminates every nonlinear
+prefix, leaving only the constant and $u$.
+
+The pairs form a matching except for the star of $a$ with
+neighbors $v_i$. These are independent modulo constants at
+$e_1$. Every other parent is nonconstant, including $y_l$
+and the separate complement.
+\end{proof}
+
+\topic{Sharing the gate values and setting the length}
+\noindent Here are the details needed from the sharing argument
+of \href{\prior\#page=5}{the earlier note}, following [ISW].
+Use $t+1$ shares per logical bit with the given parity.
+The input shares are elementary inputs. Expand a logical gate
+as a sum of terms, including all share pairs for a product.
+For each term make a row of $t$ fresh input masks and one
+more bit giving the term as row parity. Sum the rows by
+columns for the new shares. Record each elementary gate,
+including intermediate XORs. The last shares give $p=o$.
+
+\sub{Frequency and affine hull}
+At fixed logical inputs the law of any $t$ probes under
+uniform masks is independent of those inputs. Probing within
+a term row requests at most one share per parent. Probing a
+column sum requests that column. Process forward, making
+marked rows in full and using independent fair entries on
+the requested proper subset of each unmarked row. At each
+input at most $t$ shares are needed.
+
+Let $W$ impose just the elementary affine rules, leaving
+elementary product outputs free. The first $t$ shares $U_i$
+of each wire are independent linear coordinates in the masks,
+since each uses its own fresh set. For logical values $L_i,L_j$
+an invertible change in the two factors expresses the
+elementary products as
+\[
+             U_{ia}U_{jb},\quad U_{ia}L_j,\quad
+             L_iU_{jb},\quad L_iL_j\quad(a,b\le t).
+\]
+In a relation valid on the listed runs and all masks, the
+quadratic mask coefficients vanish by distinct pairs and
+the linear ones by neighbor independence. The preceding
+lemma leaves exactly $p=0$ on $W$. No equation on at most
+$t$ columns detects it. In $W$ toggle a free last product in
+an unprobed row. Choose an unprobed column and, if among
+the first $t$, toggle its row mask too. Only that entry of
+the completed row changes. Thus the short equations span
+precisely the defining relations of $W$.
+
+\sub{Polynomial size and padding}
+Weight-two mask balls suffice for the span since each recorded
+bit has mask degree at most two. Enlarge by whole mask cosets
+giving the local laws as specified on page 17. Triple closure
+then gives exactly the true runs. Their hull equals $W$ as
+soon as one run accepts, and otherwise equals $W\cap\{p=0\}$.
+
+There are $O_t(m^{1+\delta'})$ columns. Pad by free inputs to
+$N=\lfloor(m-h)^{1/\alpha}\rfloor$, $h=\lfloor m^\epsilon\rfloor$.
+For large $m$ this fits and $h\le m-N^\alpha<h+1\le N^\gamma$.
+The input share parities give $L$. Uniform inputs induce
+uniform $u$, so the yes failure fraction is at most
+$2^{h-m}\le2^{-N^\alpha}$. This proves Theorem~\ref{table}.
+
+\topic{Using the history without knowing the readout}
+\sub{Details of the finite table}
+\noindent At a fixed logical setting count the free input shares
+and row masks as mask variables. Each recorded bit uses only
+$O_t(1)$ of them. Indeed the last share of a parent is its
+fixed logical value plus its first shares, so even a partial
+row computation needs only the local masks. Take a constant
+$D_t$ bounding the total support of any $t$ probes.
+
+For $M$ mask positions choose $M$ binary vectors in dimension
+$j$ with $2^j>\sum_{i=0}^{D_t-1}\binom Mi$, taking the least
+such $j$. Greedily avoid all sums of fewer than $D_t$ earlier
+vectors. Inner products with a common seed give a polynomial
+size linear space uniform on the required supports. Within
+each logical setting use the union of distinct cosets meeting
+the weight-two ball. All rows are distinct since the elementary
+input parametrization is bijective. Each coset gives the same
+probe laws as full masks. These also hold separately within
+each nonempty parity class since $p$ depends only on $u$.
+
+For the free padding inputs take the Cartesian product with
+the analogous union for order $t$ meeting the unit ball.
+This adds the full affine dimension, preserves the frequencies
+and extends the triple closure by the free cube.
+
+\sub{Two decision rules}
+Put $h_*=m-N^\alpha$. When $h_*=O(\log N)$, enumerate
+$\min(2^m,2^{\lceil h_*\rceil}+1)$ distinct projected words. Lift
+by linear elimination and replay. On yes instances the entire
+failure set projects to at most $2^{h_*}$ words.
+
+More generally suppose only that on yes instances $p(x)$
+agrees with an unknown degree-$r$ polynomial in the history
+of a supplied $s$-gate circuit on $Lx$. If
+\[
+                       s<4m-10(h_*+2r),
+\]
+apply Theorem~\ref{flat}, lift its base point and replay the
+actual table once. The fiber sizes of $L$ are equal, so
+Corollary~\ref{dec} applies. A no instance always returns zero.
+For an accepting row the recorded span increases by one.
+
+\boxnote{\textbf{Two different parameters.} The dimension $m$
+counts supplied linear input coordinates controlling the answer.
+The parameter $k$ on \href{\repl\#page=3}{page 3 of the replay
+note} covers all pivot planes in a space of recorded columns.
+The reduction proves no corresponding small bound on $k$.}
+
+\topic{Certifying a success on the raw input}
+\noindent For a Boolean function $f$ on $m$ bits, let
+$\cert(f)$ be the least binary degree of a nonzero polynomial
+$P$ with $\supp P\subseteq f^{-1}(1)$. Put $\cert(0)=\infty$.
+This is a one-sided annihilator degree, since $P(1+f)=0$.
+A certificate need only work somewhere.
+
+\sub{A version allowing a different reason for each success}
+Suppose on a yes instance each accepting tape has some
+certificate firing there, of degree at most $r$ in the history
+of a supplied circuit. There is no bound on the number of
+certificates and they need not be given. Compute the space
+from Theorem~\ref{flat}. If $a>h$, use just
+$b=\lfloor h\rfloor+1$ directions. Evaluate the true answer
+at the images of the parameter words of weight at most $2r$.
+
+Some point of this smaller space accepts since it has more
+than $2^h$ points. A certificate for that point restricts
+to a nonzero polynomial of degree at most $2r$. It fires
+somewhere in the tested ball by binary differences. This is
+polynomial time for fixed $r$, including for an arbitrary
+disjunction of unknown degree-$r$ tests. The same reasoning
+works after lifting by a linear section on page 17.
+The existence of just one certificate before restriction
+gives no guarantee that it survives on the space.
+
+\sub{The exact worst case for a single certificate}
+Set
+\[
+ V(m,j)=\sum_{i=0}^{j}\binom mi,\qquad
+ k(m,h)=\min\{j:V(m,j)>2^h\},\qquad 0\le h<m .
+\]
+Every function with at most $2^h$ zeros has $\cert(f)\le k(m,h)$.
+The zeros give at most $2^h$ homogeneous constraints on
+$V(m,k)$ multilinear coefficients. Conversely, if the zero
+set contains the weight-$(k-1)$ ball, then $\cert(f)\ge k$.
+Evaluation on that ball determines all coefficients through
+degree $k-1$ of any polynomial of that degree.
+
+\begin{theorem}\label{hardcert}
+Theorem~\ref{normal} still holds if the generator must make
+$F_x$ zero on the entire ball of radius $k(m,h)-1$ in both
+cases. Thus every yes function in the reduction attains
+$\cert(F_x)=k(m,h)$. For Theorem~\ref{table} one can have the
+same equality on the elementary inputs on yes instances, with
+$h=\lfloor m^\epsilon\rfloor$ as on page 15.
+\end{theorem}
+
+\topic{Leaving room for both kinds of failure}
+\noindent We prove Theorem~\ref{hardcert}. The ball may
+consume almost the whole exception budget if $m$ is fixed
+arbitrarily. We can choose the padding length in the reduction.
+
+\begin{lemma}
+For all large $n$ there is a polynomial-time choice
+$m\in[n,2n]$ with $h=\lfloor m^\epsilon\rfloor$ and
+$V(m,k(m,h)-1)\le 2^{h-1}$.
+\end{lemma}
+\begin{proof}
+Start with $m=n$, $h_0=\lfloor n^\epsilon\rfloor$ and
+$k=k(n,h_0)$. Here $k=\Theta_\epsilon(h_0/\log n)$.
+Indeed $V(n,j)\le(n+1)^j$ by padded sequences, while
+$\binom nj\ge(n/j)^j$ suffices in the other direction
+at $j=\lceil 2h_0/((1-\epsilon)\log n)\rceil$.
+
+If the claimed bound fails at $n$, take $m$ the first length
+with $\lfloor m^\epsilon\rfloor=h_0+2$. The increments of
+the floor are at most one, and $m-n=O_\epsilon(n/h_0)$ by
+the mean value theorem. For $0\le i\le k$,
+\[
+ \frac{\binom mi}{\binom ni}
+ \le \left(1+\frac{m-n}{n-k+1}\right)^k
+ \le \exp(O_\epsilon(k/h_0))<2
+\]
+eventually. Thus $V(m,k-1)\le 2^{h_0+1}$. At the same time
+$V(n,k-1)>2^{h_0-1}$ and
+$V(n,k)/V(n,k-1)\to\infty$, by the ratios of consecutive
+binomial coefficients for $k=o(n)$. Hence
+$V(m,k)\ge V(n,k)>2^{h_0+2}$. The index $k$ did not change.
+Integer powers and binomial sums suffice to select $m$.
+\end{proof}
+
+Take $n$ at least the polynomial padding length on page 9.
+In the circuit on page 8 replace the weight test by
+$\ind[\wt(u)\ge k]$. A tree adding binary counts at level
+$i$ uses $O(im/2^i)$ gates there, so the cost is linear.
+The sampler and the ball each use at most half the budget.
+This proves the circuit statement. The construction of
+pages 14--17 only needs the weight-two ball, which is included
+for large $m$.
+
+Surjective linear pullback preserves $\cert$. Composition
+gives one inequality. For the other, restrict a nonzero
+certificate to an affine section through a point where it
+fires. Consequently the degree on the elementary inputs
+can be $\Theta_\epsilon(m^\epsilon/\log m)$, although a
+single parity certifies every success in the recorded wires.
+\hfill$\square$
+
+\topic{Can one certify the repeated tests separately?}
+\noindent A nonzero certificate of degree $b$ on an affine
+space of codimension $c$ gives one of degree at most $b+c$
+on the cube. Extend the parameter coordinates affinely
+and multiply by the $c$ affine indicators defining the space.
+Thus page 19 already forces $b+c\ge k$ for the final answer.
+We can also control the individual tests in the disjunction.
+
+\begin{proposition}\label{copies}
+In the same reduction one can use $r$-bit tests with
+$r=m^{\Omega(1)}$ and the following additional properties.
+Every retained test has certificate degree at least $r/3$
+on the whole cube. On every affine space of dimension $>h$,
+at all but fewer than $2^{h-1}$ points on a yes instance,
+at least a $7/64$ fraction of the retained tests fire and have
+certificate degree at least $r/3$ on that space.
+The tests here precede the final weight cutoff.
+\end{proposition}
+\begin{proof}
+Pad the original test $C$ with unused bits so $r$ grows
+polynomially with the original size bound, then take $m$
+as on page 19 with fixed polynomial padding. Use
+$C'(z)=C(z)\ind[\wt(z)\ge d]$, $d=\lfloor r/2-2\sqrt r\rfloor$,
+in every copy. A uniform word has weight variance $r/4$,
+so the density on yes instances is at least $1/2-1/16=7/16$.
+Include the linear cost in the size bound before padding $m$.
+The ball argument gives $\cert(C')\ge d$.
+
+Let $M$ count the maps before pruning and
+$c=\lceil\log(16M)\rceil=O(\log m)$. Discard maps of rank
+below $r-c$ on the full cube. On any given affine space
+$U$ the images of all maps of restricted rank below $r-c$
+together have size at most $M2^{r-c}\le2^{r-4}$. Remove
+those images from the target $(C')^{-1}(1)$ for the analysis
+of $U$. Its density is still at least $3/8$ on yes instances.
+
+Pages 9--11 also give a $7/64$ hit fraction for a target of
+density $3/8$ or more. Use $1/8$ in place of $1/4$ for the
+inner threshold. The hybrid gap is still $1/4$, so the same
+exception bound holds. Each hit on $U$ now uses a retained map
+of restricted rank at least $r-c$. Its image has codimension
+at most $c$. By the extension argument above and an affine
+section through a firing point, its test on $U$ has certificate
+degree at least $d-c\ge r/3$. The same bound holds globally
+for every retained map. Taking $U$ to be the entire cube
+also proves the required yes density after pruning.
+\end{proof}
+\noindent This limits a method requiring simple certificates
+for all copies. A solver may use a different copy, simplify
+the inserted weight tests or exploit the disjunction as a whole.
+
+\topic{Reproduction, scope and sources}
+\sub{Finite checks}
+\noindent In \alg, call \texttt{quadratic\_flat(n, circuit)}
+for the point and independent directions as bit masks.
+Number inputs from one, then gates in order. A gate is a triple
+of parent numbers and a truth table whose bit $2a+b$ gives
+the value on $(a,b)$. Bit zero of a tape is input one.
+
+Run \texttt{python3 check\_history.py} against
+\texttt{history-results.txt}. The script recomputes all wires
+by evaluating the original circuit on the returned space and
+applies a binary M\"obius transform. It checks all 36,864
+ordered two-gate circuits on three bits and 1,202 longer cases
+covering every type of elimination step. The routine
+\texttt{certificate\_list} hits 16,649 dense disjunctions
+in the six-bit test. Ranks check the sharp degree bound on
+all 65,535 nonzero four-bit functions. With $\epsilon=1/2$,
+388 of 4,096 lengths use the adjustment on page 19.
+
+Tests cover all 11,160 affine three-spaces on six bits,
+private terms with the cutoff on sixteen bits and all 651
+four-dimensional direction spaces on six bits. Smaller
+code experiments check the outer root bound and all dense
+two-bit targets in a simplified inner design.
+For the guard the two augmented ranks are $32,32$ and
+$32,33$. The shared failures have rank $1,586$ against $1,587$
+for the space with free products. These finite checks do
+not test the asymptotic padding constants.
+
+\sub{Sources and relation to prior work}
+\begin{itemize}\bibformat
+\item {}[MS] O. S. Mishra and R. Santhanam,
+\href{https://eccc.weizmann.ac.il/report/2026/260/revision/1/download/}{An
+Explicit $4n-O(\log n)$ Size Lower Bound against General
+Boolean Circuits}, ECCC TR26-260, revision 1. See especially
+Lemma 4.2 for the potential argument behind pages 3--6.
+\item {}[S] D. A. Spielman,
+\href{https://cs.yale.edu/homes/spielman/Research/ITsuperc.pdf}{Linear-time
+encodable and decodable error-correcting codes}.
+\item {}[HLW] S. Hoory, N. Linial and A. Wigderson,
+\doi{10.1090/S0273-0979-06-01126-8}{Expander graphs and their
+applications}, Theorem 8.2.
+\item {}[R] R. Tell,
+\href{https://eccc.weizmann.ac.il/report/2021/120/download/}{How to Find
+Water in the Ocean}, especially Appendices A and C for amplification
+and the cost of computing many outputs together.
+\item {}[T] L. Trevisan,
+\href{https://theory.stanford.edu/~trevisan/pubs/extractor-full.pdf}{Extractors
+and Pseudorandom Generators}. Page 10 uses the design and
+prediction argument.
+\item {}[GUV] V. Guruswami, C. Umans and S. Vadhan,
+\href{https://people.seas.harvard.edu/~salil/research/PVcondenser-jacm.pdf}{Unbalanced
+Expanders and Randomness Extractors from Parvaresh--Vardy Codes},
+Section 2.2 for the interpolation method on page 11.
+\item {}[ISW] Y. Ishai, A. Sahai and D. Wagner,
+\href{https://web.cs.ucla.edu/~sahai/work/circ-rerevised.pdf}{Private Circuits:
+Securing Hardware against Probing Attacks}. For the precise
+sharing used here see \href{\prior\#page=5}{the earlier rank proof}.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}
