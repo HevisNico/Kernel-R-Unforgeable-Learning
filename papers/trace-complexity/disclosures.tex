@@ -1,0 +1,862 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={The cost of sampling after a disclosure},
+pdfsubject={Conditional sampling, linear disclosures and changes of coordinates}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.20}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape The cost of sampling after a disclosure}
+\fancyhead[R]{\color{teal}\caps{Proposed proof}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\bits}{\mathbb F_2}
+\newcommand{\unif}{\mathrm{Unif}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\ordlink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing}
+\newcommand{\conslink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\tracelink}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/0a16408e40ffdf8298886b00840905019733e634/papers/trace-complexity}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\im}{\operatorname{im}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Sampling \enspace / \enspace Conditional laws}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+The cost of sampling after a disclosure\par}
+\vspace{6pt}
+{\large\itshape One population of histories, many conditional costs\par}
+\vspace{6pt}{\color{linec}\hrule height .8pt}\vspace{6pt}
+Suppose every history has a class label $V$ and a description $U$
+within its class. Changing the label changes a linear fraction of
+the history. Once the label is known, each symbol needs only a
+constant number of bits from $U$. Which information makes the
+remaining distribution easy to generate?
+
+\band{For independent uniform binary $U,V$, disclose up to $s$
+independent linear equations, where $s$ is the length of $V$.
+The optimal local sampling cost of each conditional law is within
+constant factors of one plus the
+entropy left in $V$. This holds separately at every leaf of an
+adaptive disclosure, even with constant error.}
+
+\sub{What changes when the number of answers is fixed?}
+In our example, $P$ consists of $s$ independent linear forms on
+$U$. For $s$ independent answers the remaining entropy is
+the length of $U$. Write $N$ for the history length and take
+$s=\Theta(N)$.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X c c@{}}
+\toprule
+Values disclosed & Label entropy left & Reads per symbol\\
+\midrule
+All of $V$ & $0$ & $\Theta(1)$\\
+$t$ bits of $P$ and $s-t$ of $V$ & $t$ & $\Theta(1+t)$\\
+All of $P$ & $s$ & $\Theta(N)$\\
+\bottomrule
+\end{tabularx}
+
+\sub{What can be seen in a trace?}
+If the rule is known, a matrix rank gives the cost scale. If only
+the answer bits and a local audit are available, the three rows can
+have identical observable laws. We realize this on a single population
+of training orders. A common change of coordinates makes every
+conditional support affine, across the entire range of costs.
+Pages~\pageref{fourier}--\pageref{sharp} quantify the cost of such changes.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace 17 December 2026
+\enspace / \enspace Coordinated by Nicolas Breuillaud\par
+Standalone note accompanying \href{\tracelink/main.pdf}{\emph{Can traces
+reveal the cost of sampling?}} Proposed proofs for review.}
+
+\pg{A cost formula for each answer}\label{model}
+All vector spaces are binary and logarithms are base two. Let
+$U\in\bits^m$, $V\in\bits^s$ be independent and uniform. A fixed
+injection $E$ produces a word $Y=E(U,V)$ of length $N$ over a fixed
+finite alphabet $\Sigma$. Assume $m\ge\mu N$ and, for constants
+$w,\Delta,\mu>0$ with $\Delta\le1$,
+\begin{itemize}
+\item given $V=v$, each symbol is a function of at most $w$
+coordinates of $U$, possibly depending on $v$,
+\item words with different $V$ differ in at least $\Delta N$ positions.
+\end{itemize}
+Disclose affine bits of $(U,V)$ successively. Condition on the rule's
+independent coins and a feasible transcript $h$. Fixing the answers
+fixes the successive questions. Absorb constants and delete redundant
+equations to obtain
+\[
+           AU+BV=b_h,\qquad r=\rk[\,A\ B\,],\quad l=\rk A.
+\]
+Exactly the solutions lead to this leaf, by induction on the questions.
+Assume $r\le s$. Put $t=s-r+l$.
+
+\sub{Theorem 1. Conditional generation}
+For each such $h$, $H(Y\mid h)=m+s-r$ and $H(V\mid h)=t$. Both
+the optimal maximum depth and the optimal expected total reads
+divided by $N$ for sampling $Y\mid h$ are
+\[
+                         \Theta(1+t).                          \tag{1}
+\]
+There is one binary decision tree per output position. Trees share
+independent fair tape bits and no intermediate computations. The
+sampler can depend on the rule and transcript. It pays for repeated
+reads across trees. The upper bound is exact with $m+s-r$ tape bits.
+
+The lower bound holds for every generator whose output can be
+coupled with $Y\mid h$ within $\rho N$ Hamming errors with probability
+at least $3/4$, for a sufficiently small fixed $\rho>0$. This includes
+total variation error at most $1/4$. Constants in (1) are uniform in
+the rule and leaf.
+
+\band{The rank $r-l$ counts independent constraints on the label
+alone. If $r=s$, the cost scale is simply $1+\rk A$. For example, revealing a bit of $U$ XOR a bit of $V$ can leave
+$V$ completely uniform. One must know which equations were asked.}
+
+\pg{Generating the conditional distribution}\label{upper}
+The solution set has dimension $m+s-r$. Its projection onto $V$ is
+affine. For each feasible $v$, the fiber in $U$ is a translate of
+$\ker A$ of dimension $m-l$. Hence the projection has dimension
+$t=s-r+l$, and all its points are equally likely. The entropy
+statements follow by injectivity.
+
+\sub{A basis with limited use of each coordinate}
+For completeness we give the exchange argument from the companion
+paper. A rank-$l$ matrix $A$ has a basis of its kernel in which
+each coordinate occurs in at most $l+1$ vectors.
+
+Scan its columns in order, keeping a basis of the span already
+seen. Add each independent column to this basis. For a dependent
+column $j$, let $R$ be the set of basis columns summing to it.
+Emit the relation on $R\cup\{j\}$. If $R$ is nonempty, exchange
+the oldest member of $R$ for $j$. For an empty $R$ keep the basis.
+The exchange preserves span and independence. The $m-l$ emissions
+have distinct last coordinates, so they form a kernel basis.
+
+A coordinate can be emitted on arrival. Each later emission using
+it either removes it or removes one of the at most $l-1$ older
+members present when it entered. No new older member enters.
+This proves the bound, also immediate for $l=0$.
+
+\sub{Using the same label bits for every output}
+Draw $t$ bits $Z$ to parameterize the feasible labels bijectively
+by $v(Z)$. By elimination there is an affine choice $u_0(Z)$
+satisfying $Au_0(Z)=b_h+Bv(Z)$. Set
+\[
+              U=u_0(Z)+G_A R ,
+\]
+where the columns of $G_A$ are the kernel basis and $R$ consists
+of $m-l$ fresh independent bits. This samples the leaf exactly.
+
+An output tree first reads $Z$, then the kernel bits needed for
+its at most $w$ coordinates. Its depth is at most
+\[
+                 t+w(l+1)\le t+w(t+1).
+\]
+Here $l\le t$ is precisely where $r\le s$ enters the upper bound.
+The total seed length is $t+m-l=m+s-r$.
+
+\pg{An aggregate lower bound}\label{lower}
+We give the erasure argument so that (1) can be checked independently.
+For a generator on a uniform $M$-bit tape let $T$ be the sum of
+actual path lengths. Under any coupling with the conditional target
+and for $q\ge1$, write $D=\Delta-2\rho>0$. We claim
+\[
+ \Pr[\text{at most }\rho N\text{ errors and }T\le qN]
+     \le 2^{\,1-Dt/(2q)} .                                     \tag{2}
+\]
+Lift the coupling to the tape by conditioning on the generated
+output. If this event has positive mass $2^{-a}$, condition on it.
+Call the resulting tape $X$ and target label $Z$. Since probabilities
+grow by at most $2^a$, we have $H(X)\ge M-a$ and $H(Z)\ge t-a$.
+Different target labels now force distance at least $DN$ between
+generated words. In particular $Z$ is determined by $X$.
+
+Erase each tape bit independently with probability $p=D/(2q)$.
+For visible addresses $J$ and reveal $\mathcal R=(J,X_J)$,
+\[
+\begin{aligned}
+ H(Z\mid\mathcal R)
+ &=H(Z)+H(X_J\mid J,Z)-H(X_J\mid J)\\
+ &\ge H(Z)+(1-p)H(X\mid Z)-(1-p)M\\
+ &\ge pt-a .
+\end{aligned}
+\]
+The lower bound on subset entropy follows by conditioning each
+visible bit on all earlier bits as well as $Z$.
+
+\sub{Recovering the label}
+Follow the trees until a leaf or the first missing bit. While at
+least $DN$ trees are unfinished, choose one uniformly and reveal
+its first missing bit to all trees. At stopping, all completions
+agree on more than $(1-D)N$ symbols, so the label is determined
+on the conditioned support.
+
+Fix a tape $x$ before erasure. The first $j$ reveals, if made, form
+a list of $j$ occurrences among the at most $qN$ queries on its
+actual paths. Addresses are distinct and must all have been erased,
+of probability $p^j$ for a fixed list. For each erasure pattern the
+decoder follows that list with probability at most $(DN)^{-j}$.
+Thus the tail is at most $(pq/D)^j=2^{-j}$. The expected number
+of reveals is at most one. Given the reveal and independent decoder
+coins, answer strings are leaves of a binary tree, so their entropy
+is at most their expected length. Hence $pt-a\le1$, proving (2).
+
+\pg{The range of the formula}\label{limit}
+For a coupling with success at least $3/4$, take $q=Dt/6$ in (2)
+whenever $q\ge1$. With probability at least $1/2$ the cost exceeds
+$qN$. This gives both lower bounds for large $t$. Infinite tapes
+give the same conclusion by truncating each tree at $\lfloor qN\rfloor$
+queries, preserving every short successful run. Only finitely many
+addresses then occur.
+
+For small $t$, suppose only $j$ trees make any query. The generator
+has at most $|\Sigma|^j$ possible outputs. Each covers at most
+$2^{N H_2(\rho)}|\Sigma|^{\rho N}$ target points within the allowed
+radius for $\rho<1/2$, by the binomial bound with binary entropy
+$H_2$. The target is uniform on at least $2^{\mu N}$ words.
+Choose $\rho<\Delta/4$ with $H_2(\rho)+\rho\log|\Sigma|<\mu/2$.
+Success at least $3/4$ forces $j=\Omega(N)$, and each of these
+trees reads its root bit. This proves Theorem~1. \hfill$\square$
+
+\sub{Why we bound the number of equations}
+Past $r=s$, label entropy alone can miss a linear cost. Let
+$C\colon\bits^s\to\bits^{2s}$ be a linear injection of minimum
+distance $\Omega(s)$. Such a map exists by choosing a random binary
+matrix and taking a union bound over nonzero inputs, using a relative
+distance $\xi$ with $H_2(\xi)<1/2$.
+
+Let $U$ have length $2s$ and $V$ length $s$. Take
+$E(U,V)=(U,CV)$. Consider two rules, each giving $2s$ bits.
+\begin{itemize}
+\item Disclose $V$ and the first $s$ bits of $U$. The remaining
+$s$ independent bits can be read one per variable position.
+\item Disclose $V$ and the $s$ independent parity checks of $U$
+whose common kernel is $\im C$. The remaining $U$ is uniform
+on a translate of $\im C$. Use $U$ itself as a new separated
+label of entropy $s$ in (2). The cost is $\Theta(s)$ per position.
+\end{itemize}
+
+Both rules have $r=2s$, $l=s$ and $t=0$. All leaves have the same
+residual entropy $s$. Beyond the stated range even these three
+parameters together do not determine the scale.
+
+\pg{Building a single population}\label{spaces}
+We now realize (1) with identical local observations. For all sufficiently
+large $n$ choose $s=2S$ with $S=\lfloor\sigma n\rfloor$ for a small
+constant $\sigma>0$. We need the following binary spaces.
+\begin{itemize}
+\item A space $B_0\le\bits^n$ of dimension $b=\Theta(n)$, $b\le n/2$,
+with basis matrix $G$ of row weight at most three.
+\item Nested subspaces $B_0\supset B_1\supset\cdots\supset B_s$
+of dimensions $b-i$ at index $i$. The projection of $B_s$ to
+any $\eta n$ or fewer coordinates is full.
+\item An $n\times s$ matrix $H$ such that
+$\dist(Hv,B_0)\ge\delta n$ for every nonzero $v$.
+\end{itemize}
+Here $\eta,\delta>0$ are constants. The following proof gives
+nonuniform existence.
+
+\sub{Sparse generator}
+Independently choose each row of an $n\times\lfloor n/2\rfloor$
+matrix as the sum of three random unit vectors with replacement.
+A dependence among $j$ rows requires $3j$ draws paired at equal
+addresses. For odd $j$ this is impossible. Otherwise a union bound
+over row sets and pairings gives at most
+\[
+  \binom nj (3j/\lfloor n/2\rfloor)^{3j/2}
+            \le (C\sqrt{j/n})^j .
+\]
+Summing to a small $\alpha n$ gives $o(1)$ by splitting at $\sqrt n$.
+Fix a successful matrix. Its image $B_0$ has full projections to
+these sets and dimension at least $\lfloor\alpha n\rfloor$.
+Selecting independent columns gives $G$.
+
+\sub{Nested spaces and separated translates}
+Take $\sigma<\alpha/8$. A uniform codimension-$s$ subspace $B_s$
+of $B_0$ kills any particular nonzero linear functional on $B_0$
+with probability $(2^s-1)/(2^b-1)$. Choose $\eta<\alpha$ with
+$H_2(\eta)<\alpha/2$. A union bound over nonzero parities of
+weight at most $\eta n$ gives the projection property. Complete
+the flag arbitrarily. A random $H$ fails for some nonzero $v$
+with probability at most $2^{s+b+nH_2(\delta)-n}$. Choose small
+$\delta,\sigma$ so this tends to zero.
+
+\pg{All original laws under one disclosure rule}\label{family}
+Fix $a\in\bits^n$ and draw
+\[
+    X=a+GR+HV,\qquad
+    R\in\bits^b,\quad V\in\bits^s
+\]
+independently and uniformly in the two inputs. The map is injective.
+Write $P=(P_1,\dots,P_s)$ for independent linear forms on $R$ such
+that $GR\in B_i$ exactly when $P_1=\cdots=P_i=0$. Choose a basis
+adapted to the flag to obtain these forms. We keep the sparse $G$
+when sampling.
+
+Every $s$ independent equations on $(P,V)$ have uniform answers.
+At a leaf where the coefficient matrix on $P$ has rank $t$,
+Theorem~1 gives cost $\Theta(1+t)$. Every conditional support is a
+translate of a space containing $B_s$. In particular all these laws
+have identical uniform projections through $\eta n$ coordinates.
+The same is true with adaptive questions, provided every path asks
+$s$ independent equations. Each next answer is then a fair bit.
+
+\sub{One rule recovering the companion family}
+Write $H=[H_1\ H_2]$ in halves, $V=(J,Z)$ with $J,Z\in\bits^S$.
+Use the following fixed rule.
+\begin{enumerate}
+\item Read all $S$ bits of $Z$. Let $z$ be the answer and $t=|z|$
+its Hamming weight.
+\item Read $J_{t+1},\dots,J_S$ and $P_1,\dots,P_t$.
+\end{enumerate}
+Every leaf fixes $2S$ independent bits and leaves entropy $b$
+in $X$. For each $z$, at the leaf whose second group of answers
+is all zero, the conditional law is uniform on
+\[
+       a+H_2 z+B_t+\im (H_1)_{[:,1:t]} .                        \tag{3}
+\]
+The last term uses only the first $t$ columns of $H_1$.
+This is the affine construction in the companion paper,
+with $H_1,H_2$ in place of its $V,W$. For that $z$, all
+other leaves are translates with the same cost scale. No rare-event conditioning is
+needed for the cost formula itself.
+
+\band{Only the first $S$ steps of the flag enter (3). An existing
+flag of that length with $b-2S=\Omega(n)$ can be extended inside
+$B_S$ by the same union bound, decreasing $\eta$ if necessary.}
+
+\pg{A common change of coordinates}\label{shear}
+Fix $d\ge1$, put $k=d+1$, and take a sufficiently large constant $L$.
+A word $y$ has $N=Kn$ bits with $K=k(L+1)$. In each row $i$ and
+block $j\le k$ there is a pad $p_{ji}$ and $L$ bits $u_{jih}$.
+Define
+\[
+ f_i(y)=\sum_{j=1}^k p_{ji}
+             +\sum_{h=1}^L\prod_{j=1}^k u_{jih}.
+\]
+Sample $Y$ uniformly subject to $f(Y)=X$. Choose all bits except
+$p_{ki}$ independently, collectively denoted $F$, and solve for
+these last pads. The map $\Psi$ replacing $p_{ki}$ by $f_i(y)$ and
+keeping $F$ is a triangular involution of degree $k$ when $F$ comes
+first. We write its output as $(F,X)$.
+
+\sub{Three consequences}
+\begin{enumerate}
+\item Take the easy input in Theorem~1 to be $U=(R,F)$. Each
+encoded coordinate uses at most $K+2$ of these bits given $V$.
+The label distance is at least $\delta n$ because distinct rows
+use disjoint coordinates. Formula (1) therefore holds for any
+affine disclosure of $(F,X)$ of effective rank $r\le s$. Pull each
+equation back through $X=a+GR+HV$ to compute the two ranks.
+\item For the rules on $(P,V)$ of Section~\ref{family}, $F$ remains
+independent. Given any fixed $k-1$ blocks, each projection to at
+most $\eta n$ rows of the remaining block is uniform. Indeed any
+block can be solved for last, and the touched coordinates of $X$
+are uniform. A fixed adaptive path depends on just those rows.
+This proves exact local equality, also jointly with the answer bits.
+\item The same $\Psi$ makes every conditional support affine, even
+for general linear observations at a fixed leaf. Both $\Psi$ and
+its inverse use a constant number of input bits per position.
+Theorem~1 applies in either representation since changing a label
+also separates the $X$ components. Every coordinate of $(F,X)$ is
+affine in the sampling inputs.
+\end{enumerate}
+
+\band{The audit guarantees below concern the rules on $(P,V)$.
+A general linear disclosure could reveal a particular coordinate
+of $X$. Formula (1) would still hold, but a small projection could
+then identify the disclosure.}
+
+\pg{The degree threshold for anchored rank}\label{rank}
+For $C\subseteq\bits^N$ nonempty and $a\in C$, define the matrix
+$K_a(C)_{xy}=\mathbf1_C(x+y+a)$ on $x,y\in C$. We use its
+\emph{real} rank as in the \href{\conslink/coordinates.tex}{note
+on learning coordinates}. The ranks in Theorem~1 are over $\bits$.
+
+\sub{Proposition 2. Simultaneous collapse}
+Let $A$ be any support of $Y$ after a rule on $(P,V)$ in
+Section~\ref{family}. For every bijection $\phi$ on the $N$-cube
+of coordinate degree at most $d$ and every $a\in\phi(A)$,
+\[
+                    \rk_{\mathbb R} K_a(\phi(A))\ge 2^{2n-1}-1 .
+\]
+For the same degree-$(d+1)$ involution $\Psi$ across all leaves, the
+rank is one at every anchor. These conclusions hold at both extremes
+of the cost range.
+
+\sub{Proof of the bias estimate}
+Write the conditional support of $X$ as $a_0+D$ with $B_s\subseteq D$.
+The density of $Y$ relative to uniform on the cube is
+\[
+             \sum_{v\in D^\perp}(-1)^{v\cdot(f(y)+a_0)} .
+\]
+All nonzero $v$ here have weight above $\eta n$. For uniform $y$,
+the \href{https://theoryofcomputing.org/articles/v004a007/}{product
+estimate} for a polynomial $Q$ of degree at most $d$ is
+\[
+ \left|\E(-1)^{Q(y)+v\cdot f(y)}\right|^{2^k}
+           \le (1-2^{1-k})^{L|v|}.                              \tag{4}
+\]
+Indeed, hold all but the first block fixed and square the inner
+expectation by Cauchy--Schwarz on the outside variables. This
+introduces a second independent copy of the first block. Repeat
+for all $k$ blocks. On the resulting cube of $2^k$ corners every
+monomial missing a block cancels, including all of $Q$ and the pads.
+Each remaining product becomes the product of $k$ independent
+bit differences. Its sign has mean $1-2^{1-k}$ and all these
+products use disjoint random bits.
+
+Choose $L$ with $(1-2^{1-k})^{L\eta/2^k}\le2^{-3}$. Summing
+the at most $2^n$ nonconstant terms shows that every such sign
+mean differs from the uniform one by at most $\epsilon=2^{-2n}$.
+
+\pg{A trace inequality for a set of small bias}\label{trace}
+\sub{Lemma 3. Uniform measure on the set itself}
+For $C\subseteq\bits^N$ nonempty put $b'=|C|$ and
+$\lambda=b'/2^N$. If every nonconstant character has absolute
+mean at most $\epsilon>0$ on $C$, then at every anchor $a\in C$,
+\[
+        \rk_{\mathbb R} K_a(C)+1\ \ge\ (1-\lambda)/\epsilon .
+\]
+\key{Proof} On the full cube take the real symmetric matrix
+$M_{xy}=\mathbf1_C(x+y+a)-\lambda$. Binary characters diagonalize
+$M$. The constant eigenvalue is zero. At frequency $v\ne0$ the
+eigenvalue is
+\[
+             (-1)^{v\cdot a}\sum_{x\in C}(-1)^{v\cdot x}.
+\]
+Thus $\|M\|_{\rm op}\le b'\epsilon$. Its principal submatrix on $C$
+is $K_a(C)-\lambda\mathbf1\mathbf1^\top$ and has no larger operator
+norm. Its diagonal is constantly $1-\lambda$. Bounding the absolute
+trace by rank times operator norm proves the lemma. \hfill$\square$
+
+\sub{Finishing Proposition 2}
+For $C=\phi(A)$ a nonconstant character pulls back to a degree-$d$
+sign of uniform mean zero by bijectivity. Apply Section~\ref{rank}
+and Lemma~3. The density is at most $1/2$ since observing $s$
+independent answers leaves $b+N-n$ bits and $b\le n/2$.
+For $\Psi$, an affine support gives the all-ones matrix. This proves
+both assertions. \hfill$\square$
+
+\band{The trace argument uses small bias of the uniform law on $C$.
+The hitting lemma in the coordinates note allows an arbitrary list
+inside $C$. Our bound needs extra information about the rest of the set.}
+
+\sub{Adaptive tests}
+For fixed coins a transcript of $j$ degree-$d$ queries has an
+indicator equal to a product of $j$ factors $(1\pm(-1)^Q)/2$.
+Expanding it uses signs of sums of degree-$d$ polynomials with
+absolute coefficients summing to at most one. Each leaf probability
+therefore differs from uniform input by at most $\epsilon$.
+For $j\le n$ the entire transcript has TV distance at most $2^{-n}$
+from the uniform experiment.
+
+\pg{Two different experiments with one prior}\label{observe}
+Consider two rules disclosing $s$ bits. Rule zero gives $V$.
+Rule one gives $P$. The sampling target is the conditional law
+given the rule and its answers. The observer sees the answers and
+knows both rules, but must infer which rule was used. No question
+identifiers are included. Giving the rule itself would identify
+the correct cost scale by Theorem~1.
+
+\sub{Local and global tests}
+For either rule the answers have the same uniform distribution.
+For each answer string, local probes of at most $\eta n$ positions
+have the same law, even adaptively. Thus the joint views coincide.
+For $n$ adaptive degree-$d$ queries without free blocks their TV
+distance is at most $2^{1-n}$ by Section~\ref{trace}.
+
+With full access to the word and answers the exact TV distance
+is $1-2^{-s}$. Indeed the marginal word law is the same. For each
+word the recorded answers are point masses, different unless $P=V$.
+More generally for two matrices $L_0,L_1$ with the same output
+length acting on $(P,V)$, the full distance is
+\[
+          1-\Pr[(L_0+L_1)(P,V)=0]
+          =1-2^{-\rk(L_0+L_1)} .
+\]
+The word determines both inputs by injectivity. The two conditional
+supports here can intersect, even though distinct indices in (3)
+have disjoint supports.
+
+\sub{Coherent local access}
+Using the \href{https://arxiv.org/abs/quant-ph/9802049}{polynomial
+method}, take a local oracle sending $|i,b\rangle$ to
+$|i,b\oplus Y_i\rangle$. After $q$ calls every density matrix entry
+is a polynomial of degree at most $2q$ in the individual bit indicators.
+Each query multiplies on both sides by matrices linear in those
+indicators. Intervening input-independent channels are linear,
+including recorded intermediate outcomes. Thus identical marginals
+on $2q$ positions give identical averaged final states, with no
+postselection. This proves exact equality for $2q\le\eta n$.
+
+The polynomial tests above are classical. A coherent oracle for
+all parities recovers the word in one call by the
+\href{https://doi.org/10.1137/S0097539796300921}{Bernstein--Vazirani}
+procedure. Query in
+a uniform superposition over masks $w$ with target $|-\rangle$.
+The phase is $(-1)^{w\cdot Y}$. A Hadamard transform on the mask
+register gives $|Y\rangle$.
+
+\pg{Training orders and shared circuit computation}\label{circuits}
+\sub{A fixed log of hinge-loss SGD}
+Use disjoint feature pairs $A_i,B_i,C_{i0},C_{i1}$ per bit $Y_i$
+of the encoded word. Group $A$ in row $i$ has examples
+$A_i^j=A_i\cup C_{ij}$ and group $B$ has
+$B_i^j=B_i\cup C_{i,1-j}$ for $j=0,1$. For $y=Y_i$ visit
+$A_i^y,B_i^y,A_i^{1-y},B_i^{1-y}$, then move to the next row.
+After all rows, visit $A_i\cup A_{i+1}$ for $1\le i<N$ in order.
+
+Start at zero and add each positive binary example if its score
+is below one. Only the first two in each row update. They cover
+the row, so the final weights are all ones. Exchanging $C_{i0}$
+and $C_{i1}$ permutes features and implements a bit flip. All group
+names, flags, visit-order inner products and scores indexed by time
+are fixed. A named weight trajectory, visit identity, location or
+group order depends on at most one bit. A visit tree needs at most
+one bit computation. Conversely one visit determines each bit.
+The label distance is at least $4\delta n$ among $5N-1$ visits.
+Thus Theorem~1 and the local conclusions apply directly to orders.
+
+\sub{Theorem 4. Shared computation at fixed depth}
+For binary $Y$ in Section~\ref{shear}, fix depth $D\ge2$ and let
+$S_D$ be the minimum size to sample the leaf law for AND/OR circuits with unbounded fan-in,
+literals and independent fair input bits. Count gates, wires and
+output pins. At every leaf of Theorem~1 in this construction,
+\[
+             \log S_D=\Theta_D\big(\log N+t^{1/(D-1)}\big).
+\]
+The upper bound is exact. The lower bound allows the same coupling
+error. Constants may depend on the fixed construction parameters.
+In particular, at the extremes the sizes are polynomial and
+$2^{\Theta_D(N^{1/(D-1)})}$ respectively.
+
+\key{Proof plan} The output pins already require size $N$. To bound
+the contribution of $t$, the following two sections give a
+constant-error version of the argument for Theorem B of the
+\href{\ordlink/sampling.tex}{sampling draft}. A union bound over
+individual intermediate gates suffices at this error level. Only
+the last layer needs a tree shared by many outputs.
+
+\pg{A restriction estimate for the circuit bound}\label{switch}
+Consider $M$ Boolean functions of the same tape, each given by
+a DNF or CNF of width at most $w\ge1$. Complement CNFs to get
+DNFs. A restriction leaves each variable free with probability
+$p$ and otherwise fixes it to a fair bit, independently. Let $h$
+be the least depth of a common decision tree leaving fewer than
+$\eta M$ nonconstant functions at each leaf, $0<\eta\le1$.
+
+\sub{Claim}
+For $p\le\eta/(64w)$ and integer $j\ge1$,
+\[
+   \Pr[h\ge j]\le \eta^{-j}
+       \sum_{a\ge j}(8pw/(1-p))^a\le 2^{1-2j}.                 \tag{5}
+\]
+For $M=1$ and $\eta=1$ this controls ordinary tree depth.
+
+\key{Choosing a path} Order terms and their literals, removing
+inconsistent terms and repeated variables. Start on a restriction
+with $h\ge j$. Use a list of $j$ independent uniform output indices.
+At each stage require the next index to be nonconstant. Query
+all free variables in its first nonfalsified term, at least one.
+If there are $b'$ such variables, choose by a fixed rule an answer
+decreasing the optimum remaining depth by at most $b'$. Such a
+branch exists by attaching optimal subtrees below these queries.
+Stop once at least $j$ variables have been queried. Until then
+the remaining depth is positive, so each stage succeeds with
+probability at least $\eta$. At most $j$ stages are needed.
+
+\key{Counting} Fix the list. For each success with $a$ queries,
+fill the queried free positions to satisfy their respective terms.
+Record per variable its position in the term, an end-of-term flag
+and the actual branch bit. There are at most $(4w)^a$ records.
+The first selected term is the first satisfied one in its indicated
+DNF, since all earlier terms were already false. The record identifies
+its filled positions. Restore the actual branch bits and proceed to
+the next index. Earlier falsifications persist at each step. After
+decoding, erasing the recovered addresses restores the restriction.
+
+The original restriction has probability $(2p/(1-p))^a$ times that
+of the filled one. Sum over records and average over lists, using
+success probability at least $\eta^j$ for $h\ge j$. This gives (5)
+by the geometric sum.
+
+\pg{Why constant error suffices}\label{circuitlower}
+Let $S'$ be the size after layering the circuit. Inserting unary
+gates along wires costs a factor depending only on fixed $D$. Take
+\[
+ b_*=\lceil 3\log(2DS')\rceil,\qquad
+ \eta=\delta/K-2\rho>0,
+\]
+reducing $\rho$ if necessary. Apply independent successive restrictions
+to variables still free. At layer $i$ take $w_1=1$, $w_i=b_*$
+for $i>1$. Use survival probability $1/(64w_i)$ except at the last
+layer, where it is $\eta/(64w_D)$.
+
+\sub{Intermediate gates}
+At layer one each gate is a width-one DNF or CNF. At every
+intermediate stage use (5) with $M=1$, parameter one and
+$j=b_*+1$ for each gate. Conditional on the previous stages,
+the next restriction has the required product law on remaining
+bits. A union bound gives probability at most $(S')^{-2}$ of
+any intermediate failure under a uniform tape. On success each
+restricted gate is a depth-$b_*$ tree or shallower, hence has
+both a width-$b_*$ DNF and a width-$b_*$ CNF by its paths.
+An OR at the next layer uses the DNFs, an AND uses the CNFs.
+
+\sub{Final outputs and surviving entropy}
+At the last stage use (5) jointly on the $N$ outputs. The expected
+common depth on successful prefixes is at most one by summing
+the tail. For the final restriction $\mathcal R$ write $h$ for
+the optimum common depth. Thus under a uniform tape
+\[
+          \E\min(t,h)\le 1+t/(S')^2 .
+\]
+This only uses existence of a tree after the final restriction.
+Its survival probability per variable is
+$p=\eta/(64^D b_*^{D-1})$ independently.
+
+Condition on success in the error coupling, of probability at least
+$3/4$. The entropy proof of Section~\ref{lower} gives
+$H(Z\mid\mathcal R)\ge pt-\log(4/3)$ for the label $Z$.
+Every leaf fixes it since fewer than $\eta N$ outputs are unsettled.
+The conditional entropy is therefore bounded above by the conditional
+mean of $\min(t,h)$. Conditioning increases that mean by at most
+$4/3$ as a factor. Since $t\le N\le S'$, we get $pt=O(1)$.
+This proves the required lower bound.
+
+\pg{Upper bound and verification}\label{references}
+\sub{Circuit upper bound}
+Each easy input coordinate in Section~\ref{upper} is affine in
+at most $t+l+1$ seed bits. Each label coordinate is affine in the
+$t$ common bits. Each output of Section~\ref{shear} is therefore a
+Boolean function of a constant number of affine parities on a total
+of $O(1+t)$ inputs. Indeed $HV$ contributes only one parity per row,
+and each computed pad involves a constant number of other bits.
+
+Let $b'=\lceil(1+t)^{1/(D-1)}\rceil$. For $D=2$ use a truth table
+per output. For $D>2$, group the inputs of each parity into
+$O(b')$ chunks of size $O((b')^{D-2})$. Compute the chunk parities
+in both polarities by depth $D-1$ circuits of size $2^{O_D(b')}$,
+by induction. A truth table on the resulting $O(b')$ bits supplies
+the desired output. Use a DNF or CNF as needed and choose each
+child's top gate to match the parent's bottom gates. Merging them
+saves one layer. This construction allows either top gate and either
+polarity also in the base case. Even duplicating children for every
+use costs $2^{O_D(b')}$ per output, giving the upper bound.
+
+\sub{A related question about the cost of the coordinates}
+The last three sections study a separate optimization problem
+suggested by the \href{\conslink/oracle.tex}{note on stored prefixes}.
+Section~\ref{fourier} gives a tradeoff on the same conditional
+supports. Theorem~6 gives matching curves on a separate graph of
+density one half. It concerns a finite matrix problem and does not
+use an oracle separation.
+
+\sub{Sources and checks}
+\href{\tracelink/main.tex}{The trace paper}, Sections 2--8 and 11,
+gives the original family, exchange argument, erasure decoder,
+product estimate and training model. The new ingredient is the
+classification by the rank of the disclosed equations on the easy
+inputs, applied simultaneously to one prior.
+
+The \href{\conslink/coordinates.tex}{coordinates note}, pages 7--8,
+motivates Proposition 2. The \href{\ordlink/training-orders.tex}{training
+orders draft}, Section 25, gives the density matrix argument. The circuit proof adapts
+Sections 2, 5 and 7 of the \href{\ordlink/sampling.tex}{sampling
+draft} and includes the restriction argument needed here.
+
+Run \texttt{python3 -B check\_disclosures.py}. The script checks
+small linear releases, conditional distributions, rank and the
+cost of changing coordinates, including the examples in Theorem~6.
+These finite computations give
+no formal verification of the asymptotic statements. This note
+makes no priority claim.
+\pg{How expensive is a change that lowers rank?}\label{fourier}
+We use two costs from \href{\conslink/oracle.tex}{\emph{Rank, stored
+prefixes and oracle separation}}, pages 1--2. Neither counts random
+reads by a sampler. Write $\chi_v(x)=(-1)^{v\cdot x}$, use normalized
+Fourier coefficients, and put
+\[
+  \beta(A)=\max_{v\ne0}|\E_{x\in A}\chi_v(x)|,\qquad
+  W(T)=\max_{v\ne0}\ \sum_u|\widehat{\chi_v\circ T}(u)|.
+\]
+For a bijection $T$ every nonconstant character pulls back to a
+balanced sign. Expansion gives $\beta(T(A))\le W(T)\beta(A)$.
+
+For triangular $T_i(x)=x_i+g_i(x_{<i})$ in some bit order, mark a
+prefix if $g_i$ is one on it. Let $H(T)$ be one plus the minimum
+number of full inputs whose prefixes cover all marks. The order can
+be chosen freely. Bounds below apply in every witnessing order.
+
+\sub{A tradeoff on all the hidden populations}
+Take any support $A$ of Proposition 2, put $\lambda=|A|/2^N$,
+and let $r$ be the real rank at any anchor of $T(A)$. Then
+\[
+        (r+1)\,W(T)\ \ge\ (1-\lambda)/\beta(A)
+                  \ \ge\ 2^{2n-1}.                             \tag{6}
+\]
+Indeed use Lemma~3 and the degree-one case of the bias bound on
+page~\pageref{rank}. Thus allowing arbitrary degree still requires
+exponential $W(T)$ to reach polynomial rank.
+
+For triangular changes, $W(T)\le1+2N(H(T)-1)$. To see this,
+factor out $\chi_v$ and process the marked prefix cylinders for
+the chosen output indices in order of increasing length. Earlier
+cylinders contain or miss each new one. The sign so far is therefore
+constant on it. Flipping the sign adds or subtracts twice its
+indicator, whose Fourier coefficients have absolute sum one.
+There are at most $N(H(T)-1)$ marks. This proves the bound.
+
+\band{The local involution $\Psi$ has rank-one images, so it has
+exponential cost in both senses despite using only constantly
+many input bits per output. This distinguishes the two measures
+from coordinate locality.}
+
+\pg{A stronger inequality at density one half}\label{history}
+\sub{Lemma 5. Low rank requires many marked prefixes}
+Fix a set $A$ of size $b=2^{N-1}$, a bijection $T$, and any anchor
+in $B=T(A)$. Write $r$ for its real anchored rank. Then
+\[
+      (r+1) W(T)^2\ge\frac{1}{4\beta(A)^2},\qquad
+      (r+1) H(T)\ge\frac{1}{2048\beta(A)^2}                     \tag{7}
+\]
+where the second assertion assumes triangularity.
+
+\key{Fourier cost} Center the anchored matrix by subtracting
+the all-ones matrix times $1/2$. Call the result $Q$. Its rank
+is at most $r+1$ and its Frobenius norm is $b/2$. Its operator norm
+is at most $b\beta(B)$ by Lemma~3's calculation. The first bound
+follows from $\|Q\|_F\le\sqrt{r+1}\|Q\|_{\rm op}$.
+
+\key{Truncating history} Let $h=H(T)$ and
+$p=\min(N,\lceil\log(64h)\rceil)$. Keep the first $p$ output rules
+and use the identity afterward to obtain a triangular bijection $T'$.
+If $p<N$, every input changed by the truncation shares its first
+$p$ bits with a covering tape, because it encounters a mark of length
+at least $p$. There are at most $(h-1)2^{N-p}$ such inputs.
+Thus $B'=T'(A)$ satisfies $|B\triangle B'|\le b/16$.
+For $p=N$ the sets coincide.
+
+On the \emph{same} rows and columns $x,y\in B$ and with the same
+anchor $a$, form $M_{xy}=\mathbf1_{B'}(x+y+a)-1/2$. Each row
+changes in at most $|B\triangle B'|$ entries, giving
+$\|M-Q\|_F\le b/4$. The full convolution for $B'$ bounds
+$\|M\|_{\rm op}\le b\beta(B')$ even if $a\notin B'$.
+Each pulled-back character of $T'$ is a character on the suffix
+times a sign on $p$ bits. Parseval gives $W(T')\le 2^{p/2}$.
+
+For the orthogonal projection $P$ onto the column space of $Q$,
+\[
+ b/4\le\|PM\|_F\le\sqrt{r+1}\,b\,2^{p/2}\beta(A).
+\]
+Here $PQ=Q$ gives the first inequality. Since $2^p\le128h$,
+this proves (7). \hfill$\square$
+
+\sub{Application to the field product in the coordinates note}
+For $q=2^a$ and nonzero binary linear $\lambda$ on $\mathbb F_q$,
+let $A$ be the graph of $z=\lambda(x_1\cdots x_{d+1})$ in binary
+coordinates. For a degree-$d$ bijection $T$,
+$\beta(T(A))\le(d/q)^{1/2^d}$ as in
+\href{\conslink/coordinates.tex}{the coordinates note, page 8}.
+Indeed the graph density relative to uniform is
+$1+(-1)^{z+\lambda(x_1\cdots x_{d+1})}$. For a pulled-back
+nonconstant character only the second term contributes.
+Duplicate the first $d$ field blocks as in (4). Surviving terms
+of degree at most $d$ cannot depend on the last block. Its average
+kills the product sign unless one of the $d$ differences vanishes.
+The centered matrix argument above gives, at every anchor,
+\[
+                 r+1\ge \tfrac14(q/d)^{2/2^d}.
+\]
+
+\pg{Two sharp curves on the inner product graph}\label{sharp}
+\sub{Theorem 6. Different prices for the same rank reduction}
+Let $A_m=\{(x,y,z):x,y\in\bits^m,\ z=x\cdot y\}$ with $m\ge1$.
+Let $R_W(w)$ be the minimum real anchored rank of $T(A_m)$ over
+bijections with $W(T)\le w$ and all anchors. Define $R_H(w)$ using
+triangular changes in any bit order with $H(T)\le w$. For every
+real $w\ge1$,
+\[
+ \boxed{\quad R_W(w)=\Theta\big(\max\{1,4^m/w^2\}\big),\qquad
+ R_H(w)=\Theta\big(\max\{1,4^m/w\}\big).\quad}                  \tag{8}
+\]
+Constants are absolute. Rank one first becomes possible at Fourier
+budget exactly $2^m$ and at prefix budget $\Theta(4^m)$.
+
+\key{Lower bounds} The character means with no $z$ term vanish
+except at zero. With $z$, averaging first over $y$ leaves a single
+choice of $x$, giving magnitude $2^{-m}$. Apply (7) and $r\ge1$.
+A rank-one anchored matrix has every entry one, since its anchor
+row and column consist of ones. The set is then an affine space
+by closure under anchored sums. Some nonconstant character is
+constant on it, forcing $W(T)\ge 2^m$.
+
+\key{Matching changes} For $0\le j\le m$ add the first $j$ products
+$x_i y_i$ to $z$, leaving all other variables unchanged. Each product
+sign has four Walsh coefficients of magnitude $1/2$, so disjointness
+gives $W(T_j)=2^j$. Order these $j$ pairs before $z$ and the remaining
+ones after it. Only prefixes of length $2j$ can be marked. For each nonzero
+first vector of length $j$, exactly half the second vectors give
+a mark. Thus this order uses $1+(4^j-2^j)/2$ units of prefix cost.
+
+The image retains $q=m-j$ products. After removing duplicate rows
+and columns, translate the two remaining inputs by the anchor inputs.
+The matrix is $(J+F)/2$ where $J$ is all ones and
+$F_{(x,y),(u,v)}=(-1)^{x\cdot v+y\cdot u}$ on $q$-bit strings.
+The rows of $F$ are orthogonal. Since $F e_0=\mathbf1$,
+$F+J=F(I+e_0\mathbf1^\top)$ is invertible. Thus the rank is
+exactly $4^{m-j}$ at every anchor. Take the largest admissible
+$j$. Unless $j=m$, the next Fourier cost exceeds $w$ in the first
+problem, or $w<1+4^{j+1}$ in the second. This proves (8).
+\hfill$\square$
+
+\sub{Example with three pairs}
+For the stated order the four changes give the following exact values.
+\begin{center}
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+Products removed & Fourier cost & Prefix cost & Rank\\
+\midrule
+0 & 1 & 1 & 64\\
+1 & 2 & 2 & 16\\
+2 & 4 & 7 & 4\\
+3 & 8 & 29 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}
