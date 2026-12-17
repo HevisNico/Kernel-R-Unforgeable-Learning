@@ -24,6 +24,9 @@ the section "What any sequence of local tests can see").
   rules (9) themselves, `Y = X + Z` and `Y = T X + Z` on three groups of sites (`cycleT`), with
   `Z` three independent draws from a `k`-wise uniform noise law `q`: the only remaining input
   is the `k`-wise uniformity of `q`.
+* Bridge to the group form `(x₁, x₂, x₃)` of the states: `triEquiv`, `triEquiv_cycleT`,
+  `blockLaw_three`, `addKernel_cycleT_three`, `addKernel_id_three` (`P(y | x)` is
+  `q(a₁) q(a₂) q(a₃)` with `a = y - T x`, resp. `a = y - x`).
 * Non-vacuity: `swapKernel_chain_ne_fresh` (the two-site rule of `example_kWiseFresh` satisfies
   the hypotheses at `k = 1` and its chain is not fresh noise) and `budget_example`.
 * Interventions (`respKernel`, `trialAns`, `trialLaw`, `TrialBudget`): `M` trials with
@@ -123,6 +126,51 @@ def cycleT (W : Type*) : Cfg (Fin 3 × W) ≃+ Cfg (Fin 3 × W) :=
 
 theorem cycleT_apply {W : Type*} (x : Cfg (Fin 3 × W)) (i : Fin 3) (w : W) :
     cycleT W x (i, w) = x (i - 1, w) :=
+  rfl
+
+/-- The three groups `(x₁, x₂, x₃)` of a state on `Fin 3 × W`. -/
+def triEquiv (W : Type*) : Cfg (Fin 3 × W) ≃+ Cfg W × Cfg W × Cfg W where
+  toFun x := (fun w => x (0, w), fun w => x (1, w), fun w => x (2, w))
+  invFun p iw := ![p.1, p.2.1, p.2.2] iw.1 iw.2
+  left_inv x := by
+    funext iw
+    obtain ⟨i, w⟩ := iw
+    fin_cases i <;> rfl
+  right_inv _ := rfl
+  map_add' _ _ := rfl
+
+/-- Under `triEquiv`, `cycleT` is `T (x₁, x₂, x₃) = (x₃, x₁, x₂)`. -/
+theorem triEquiv_cycleT {W : Type*} (x : Cfg (Fin 3 × W)) :
+    triEquiv W (cycleT W x) = ((triEquiv W x).2.2, (triEquiv W x).1, (triEquiv W x).2.1) :=
+  rfl
+
+/-- Under `triEquiv`, three independent blocks of law `q` are `q z₁ * (q z₂ * q z₃)`. -/
+theorem blockLaw_three {W : Type*} [Fintype W] [DecidableEq W] (q : Cfg W → ℝ)
+    (z : Cfg (Fin 3 × W)) :
+    blockLaw (fun _ : Fin 3 => q) z =
+      q (triEquiv W z).1 * (q (triEquiv W z).2.1 * q (triEquiv W z).2.2) := by
+  simp only [blockLaw, Fin.prod_univ_three, mul_assoc]
+  rfl
+
+/-- The cyclic rule in group form: `P(y | x) = q(a₁) q(a₂) q(a₃)` with
+`a = (y₁, y₂, y₃) - (x₃, x₁, x₂)`. -/
+theorem addKernel_cycleT_three {W : Type*} [Fintype W] [DecidableEq W] (q : Cfg W → ℝ)
+    (x y : Cfg (Fin 3 × W)) :
+    addKernel ⇑(cycleT W) (blockLaw fun _ => q) x y =
+      q ((triEquiv W y).1 - (triEquiv W x).2.2) *
+        (q ((triEquiv W y).2.1 - (triEquiv W x).1) *
+          q ((triEquiv W y).2.2 - (triEquiv W x).2.1)) := by
+  rw [addKernel, blockLaw_three, map_sub, triEquiv_cycleT]
+  rfl
+
+/-- The reversible rule in group form: `P(y | x) = q(a₁) q(a₂) q(a₃)` with `a = y - x`. -/
+theorem addKernel_id_three {W : Type*} [Fintype W] [DecidableEq W] (q : Cfg W → ℝ)
+    (x y : Cfg (Fin 3 × W)) :
+    addKernel id (blockLaw fun _ => q) x y =
+      q ((triEquiv W y).1 - (triEquiv W x).1) *
+        (q ((triEquiv W y).2.1 - (triEquiv W x).2.1) *
+          q ((triEquiv W y).2.2 - (triEquiv W x).2.2)) := by
+  rw [addKernel, blockLaw_three, id, map_sub]
   rfl
 
 /-- Theorem 2 item 2, first two sentences, for the rules (9): for every input state and every

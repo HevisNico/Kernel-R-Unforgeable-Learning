@@ -250,6 +250,12 @@ theorem kWiseUniform_comp_sub_iff {μ : Cfg V → ℝ} (c : Cfg V) :
   have := h.comp_sub (-c)
   simpa using this
 
+/-- `KWiseUniform` unfolded, with the fair-bit probability written `(2 ^ |S|)⁻¹`. -/
+theorem kWiseUniform_iff_inv {μ : Cfg V → ℝ} :
+    KWiseUniform k μ ↔ ∀ S : Finset V, S.card ≤ k → ∀ a : Cfg V,
+      ∑ y with ∀ v ∈ S, y v = a v, μ y = ((2 : ℝ) ^ S.card)⁻¹ := by
+  simp only [KWiseUniform, cylMass, cyl, one_div, inv_pow]
+
 theorem kWiseUniform_uniformLaw (k : ℕ) : KWiseUniform k (uniformLaw V) :=
   fun S _ a => cylMass_uniformLaw S a
 
