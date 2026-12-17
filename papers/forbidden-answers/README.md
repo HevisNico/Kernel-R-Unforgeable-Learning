@@ -76,6 +76,10 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Page 14](main.pdf#page=14) reports the experiments. They include exact occupancy counts, 5,952 conditional extension tests, 191,078 legal set and transcript pairs for the suffix construction, and direct comparisons with greedy replies. The small experiments cannot test the asymptotic range of the uniform theorem.
 
+## One edge across resets
+
+[Can one missing basis row be replaced?](resets/) tests the update directly on graph colorings. A single new edge invalidates one row of a complete basis. Deciding whether another row can take its place recovers arbitrary 3-colorability. The directory includes the generator, two failed algebraic tests and reproducible checks.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
