@@ -1,0 +1,1665 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={When audits miss slow mixing in training orders},
+pdfsubject={Exact conditional privacy, local permutations and positive hinge-loss SGD}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{3.5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Auditing the mixing of training orders}
+\fancyhead[R]{\color{teal}\caps{Research preprint}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 16 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\R}{\mathbb R}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\order}{\pi}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\codeurl}{https://drops.dagstuhl.de/storage/00lipics/lipics-vol287-itcs2024/LIPIcs.ITCS.2024.54/LIPIcs.ITCS.2024.54.pdf}
+\newcommand{\gk}[1]{\href{\codeurl\#page=#1}{Golowich--Kaufman, p.~#1}}
+\newcommand{\clos}{\repo/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.pdf}
+\newcommand{\learn}{\repo/blob/c0f7ffc686ead1122556d8cdf06cf989f18199e5/learning-manufacture/lean}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Dir}{\mathcal E}
+\newcommand{\one}{\boldsymbol{1}}
+\newcommand{\A}{\mathcal A}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Learning theory \enspace / \enspace Algorithms and complexity}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{25}{29}\selectfont
+When audits miss slow mixing\\in training orders\par}
+\vspace{6pt}
+{\large\itshape Exact sampling and a separation of time scales
+for hinge-loss SGD\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+Given a dataset and final weights, sample a permutation of the
+examples consistent with those weights. Consider the lazy walk
+that swaps neighboring examples and rejects inconsistent orders.
+Can we tell when the walk has mixed by inspecting its output?
+
+\band{\textbf{An exponential gap.} We construct explicit datasets of
+$M$ distinct positive binary examples, each supported on four features.
+From every compatible start, after polynomially many swaps the output
+passes every permitted audit up to exponentially small error. Yet from
+all but an exponentially small fraction of starts, throughout an
+exponentially long interval its full law has total variation distance
+$1-\exp(-\Omega(M))$ or more from uniform. An exact uniform sample
+from the same space can be drawn in expected polynomial time.}
+
+The auditor knows the start, the final weights and all scores indexed
+by visit time. It can name a linear number of examples adaptively.
+The obstruction is an exactly uniform hidden label of $\Omega(M)$ bits.
+We prove a polynomial spectral gap within each label and identify
+the number of exponentially slow modes of the full walk. One random
+translation chosen with $\ell$ bits removes the slow modes exactly.
+
+\sub{Proof strategy}
+The update rule turns an order into a greedy independent set. A
+conditional stability estimate bounds rare cascades of changed updates.
+Binary codes separate the labels. To control the order within a label
+we insert short equality paths, integrate the priorities on them and
+compare a rapidly mixing auxiliary process to adjacent swaps.
+
+\sub{Scope}
+Sections 1--28 prove the main results. They use published coding
+theorems. We include coherent quantum audit queries and give a variant
+with mixing time $\exp(\Theta(M))$. Sections 29--31 give a separate application conditional on
+\href{\clos}{Kernel R \#115}. Sections 32--33 give checks and references. The
+companion paper studies direct generation by trees and circuits.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
+\enspace / \enspace 16 December 2026\par
+Proposed proofs for review. The computations check finite instances.}
+
+\pg{The training experiment}
+Write $x_i\in\{0,1\}^D$ for example $i$, with label $+1$. Start with
+$w_0=0$ and use a permutation $\pi$ of the $M$ distinct examples. Put
+\[
+  w_s=w_{s-1}+\id_{\{\langle w_{s-1},x_{\pi(s)}\rangle<1\}}x_{\pi(s)} .
+\]
+This is unit-step hinge-loss SGD, with zero subgradient at the kink,
+and the positive threshold-one perceptron. There is no bias or decay.
+The weights stay binary. The updating examples, denoted $W(\pi)$, have
+disjoint supports. A later pass is idle. Call an order \emph{exact}
+when $w_M=\id$, and write $E(\pi)=D-|w_M|$ for the number of zeros.
+For a vector, $|\cdot|$ denotes Hamming weight.
+
+\sub{Public log and probes}
+The constructed dataset, its description and its partition into groups of at most four examples
+are public. Reveal the final labeled weights, the group at each time,
+every update flag, every inner product between examples in visit order
+and the entire matrix
+\[
+                 \big(\langle w_s,x_{\pi(i)}\rangle\big)_
+                     {0\le s\le M,\ 1\le i\le M}.
+\]
+This includes all training losses. The visit positions omit the example names. One probe can identify the example at a time, locate
+a named example, reveal the complete order and times of a named group,
+or return the whole trajectory of a named weight coordinate. The auditor
+can adapt each probe to all previous information and use unlimited computation.
+
+\sub{Theorem 1. Hidden information and local moves}
+There are positive constants $c,\rho,b$ and an explicit infinite family
+with $D=\Theta(M)$, four active features per example and at most four
+uses of any feature. Let $\mu$ be uniform on its exact orders.
+\begin{enumerate}
+\item A polynomial-time linear map of the winner indicators with $\ell\ge\rho M$ output bits
+is uniform conditional on each attainable public log and each attainable
+transcript of at most $cM$ probes, including the auditor's fixed coins.
+\item The adjacent-swap graph on exact orders is connected and has
+ diameter $O(M^2)$. For every Markov kernel $K$ on them with stationary law $\mu$
+that moves at most $cM$ examples per transition,
+\[
+ \E_{\pi\sim\mu}\TV(K^t(\pi,\cdot),\mu)
+             \ge 1-2^{-\ell}-t\exp(-bM) .                         \tag{1}
+\]
+\end{enumerate}
+A move deletes the selected examples and reinserts them anywhere, in
+any order. All other examples keep their relative order. No reversibility
+or computational bound on how a move is chosen is needed.
+
+\pg{What an audit can detect}
+Write $\Omega$ for the exact orders and let $P$ be the following
+walk. Stay put with probability $1/2$. Otherwise choose a uniform
+adjacent pair and swap it if the result lies in $\Omega$. This
+symmetric chain has uniform stationary law $\mu$. Write $L$ for
+the label in Theorem 1, $\mu_z$ for $\mu$ conditioned on $L=z$,
+and $P_z$ for the walk that also rejects changes of label.
+
+\sub{Theorem 2. Two time scales and an exact sampler}
+On the \emph{same family} there are constants $a,d>0$ such that,
+for all sufficiently large $M$, the following statements hold.
+\begin{enumerate}
+\item Every $P_z$ has spectral gap at least $M^{-d}$. In the list
+$0=\lambda_1\le\lambda_2\le\cdots$ of eigenvalues of $I-P$ counted
+with multiplicity, for $r=2^\ell$,
+\[
+              \lambda_r\le e^{-aM},\qquad \lambda_{r+1}\ge M^{-d}.
+\]
+\item There is $S\subseteq\Omega$ with $\mu(S)\ge 1-e^{-aM}$. For
+every $\pi\in S$ and every integer $M^d\le t\le e^{aM}$,
+\[
+ \TV(P^t(\pi,\cdot),\mu_{L(\pi)})\le e^{-aM},\qquad
+ \TV(P^t(\pi,\cdot),\mu)\ge 1-e^{-aM}.
+\]
+For \emph{every} start $\pi\in\Omega$, every $t\ge M^d$ and every
+audit $\A$ of Section~1, including its public log,
+\[
+               \TV\big(\A P^t(\pi,\cdot),\A\mu\big)\le e^{-aM}.
+\]
+Here $\A$ acts on laws and can be chosen knowing $\pi$ and $t$.
+The bound extends to observing further steps with a total of $cM$
+probes, as specified in Section~24.
+\item Given any attainable labeled final vector $u$, one can sample
+a uniform order ending at $u$ exactly in expected polynomial time
+using fair bits. Neither a log nor an initial order is needed.
+\item For $u=\id$, a single final relabeling by a codeword chosen with $\ell$ fresh
+fair bits suffices to bring the \emph{full} law within $e^{-aM}$ of
+uniform for every start and every $t\ge M^d$. Section~24 gives a
+matching support bound for a fixed menu of translations.
+\end{enumerate}
+
+\band{The sampler and the walk target the very same law when
+$u=\id$. At time $t$ even an observer with unlimited computation
+has exponentially small distinguishing advantage under the stated
+audit budget. Seeing the entire named order would
+reveal the label immediately.}
+
+We use total variation $\TV(p,q)=\sup_A|p(A)-q(A)|$. All constants
+are asymptotic. The construction is designed to prove a separation,
+with no claim of small runtime constants.
+
+Section~25 extends the audit guarantee to quantum queries. In
+Sections~26--28 we choose a family satisfying all of Theorems 1
+and 2 for which \emph{every} nonzero $\lambda_i$ with $i\le 2^\ell$
+lies between $e^{-O(M)}$ and $e^{-\Omega(M)}$.
+
+\pg{The two binary matrices}
+\sub{Coding input}
+Use binary matrices $H$ and $J$ with $n$ columns and $O(n)$ rows, of
+bounded row and column weights. Put
+\[
+           C=\ker H,\qquad B=\operatorname{row} J\subset C,\qquad
+           \ell=\dim C-\dim B\ge Rn .
+\]
+There are fixed positive constants $R,\alpha,\lambda$ such that
+\[
+\begin{array}{ll}
+ |e|\le\alpha n \quad\Longrightarrow\quad
+      |He|\ge\lambda\,\dist(e,B),\\[2pt]
+ |e|\le\alpha n \quad\Longrightarrow\quad
+      |Je|\ge\lambda\,\dist(e,C^\perp).
+\end{array}                                                       \tag{2}
+\]
+Distances are Hamming distances. Delete zero rows. Let $w\ge3$ bound
+the original weights in both matrices.
+
+These are standard consequences of good binary CSS quantum Tanner
+codes. In \href{\codeurl\#page=10}{Golowich and Kaufman, Sections 3.2--3.4},
+take $H=H_Z$, $J=H_X$. Use fixed inner rates on opposite sides of
+$1/2$, for instance $1/4$ and $3/4$ up to rounding. Writing the inner rates as $r_A,r_B$,
+the dimension bound on page 10 gives a positive rate of at least
+$1-2[r_A r_B+(1-r_A)(1-r_B)]$ for these choices. Corollary 11 and Theorem 12 supply the
+choices for Theorem 16. The degree is a sufficiently large constant.
+The inner codes can be found by a constant-size search. Each check
+family has linearly many rows by construction. Thus the normalized
+bounds of Definition 14 give (2) with constants. Only classical binary
+arithmetic is used below.
+
+\sub{Two consequences}
+Any two distinct cosets of $B$ in $C$ have distance greater than
+$\alpha n$, by the first inequality. Also
+\[
+       B|_I=C|_I\qquad (I\subseteq[n],\ |I|\le\alpha n).             \tag{3}
+\]
+Otherwise a linear functional separating the two projections, extended
+by zeros, lies in $\ker J\setminus C^\perp$, contradicting the second
+inequality. In particular every coset has the same uniform distribution
+on these projections, since the maps have equal-size fibers.
+
+\band{For any fixed final vector, the two distance statements alone
+suffice. We use the quantitative first inequality of (2) only for the
+soft penalty in Section~12. A basis of $C/B$ and the label of any word in $C$
+can be computed by elimination.}
+
+\pg{Encoding a codeword by updates}
+\sub{A system of bounded local constraints}
+First write $Hx=0$ using binary constraints of arity at most three.
+For a parity on $h>3$ bits take the sum of the first two as an auxiliary
+bit, add one bit at a time, and test the last partial sum with the remaining
+two bits. Use ternary zero-sum constraints throughout. A valid input
+has exactly one extension. Each auxiliary in that check is a linear form
+of at most $w$ original bits.
+
+Replace each variable with a path of copies linked by equality.
+Use one copy per occurrence and at least two copies, giving unused
+copies no occurrence. Every copy is now in one to three constraints.
+Designate the first copy of each original variable. The new system has
+$\Theta(n)$ variables and $O(n)$ factors. Solutions still correspond
+bijectively to $C$. Call this bipartite incidence graph $G$.
+
+\sub{A fixed subdivision}
+Replace each edge of $G$ from $v$ to $f$ by a path with 26 new
+internal vertices. Insert thirteen successive equality constraints,
+each introducing a new copy, and use the last copy at $f$.
+This preserves the unique extension, degrees and linear size.
+Each group in the resulting system still depends on at most $w$
+original coordinates, using the original check for auxiliary bits.
+Also each original coordinate influences only $O(1)$ groups. The
+subdivision will be used in Section~14.
+
+\sub{Binary examples}
+Write $v$ for a copy variable, $f$ for a factor and $v\in f$ for an
+incidence. Give the incidence two features $(v,f,0),(v,f,1)$. There
+are two kinds of groups.
+\begin{itemize}
+\item Group $v$ has one example per bit $a$. It uses $(v,f,a)$
+for every incident $f$, and $4-\deg(v)$ markers common to this group.
+\item Group $f$ has one example per allowed tuple $z$. It uses
+$(v,f,1-z_v)$ for every $v\in f$, and $4-|f|$ common markers.
+\end{itemize}
+Markers are private to a group. Each group has a marker, and different
+choices within a group have distinct supports. A ternary parity has
+four tuples. Each incidence feature occurs in one variable example
+and at most two factor examples. Marker multiplicity is at most four.
+
+\sub{Exact covers}
+For $g$ groups there are $D=4g$ features, since the incidences use
+two features each and reduce the marker count by two each. There are
+$M=\Theta(n)$ examples. At most one example per group updates.
+Writing all markers requires one per group. At each incidence the
+two selected examples are disjoint precisely when $a=z_v$, in which
+case they cover both features. Thus exact winner sets correspond
+bijectively to $C$. Any such set can go first in any order, followed
+by all remaining examples. In particular the target is attainable.
+
+\pg{Symmetry and partial updates}
+\sub{An action on the actual permutations}
+Each $c\in C$ extends linearly to a solution of the expanded system.
+In each variable group translate the bit by that solution. In each
+factor group translate every tuple by the corresponding solution tuple.
+These permutations preserve the lists of examples because all the
+constraints are homogeneous. They induce the feature permutation
+\[
+             (v,f,a)\longmapsto(v,f,a+c_v)
+\]
+with markers fixed, writing $c_v$ for the extended bit. Apply the
+example permutation to each position of $\pi$, obtaining $c\pi$.
+
+This permutes all intermediate weights by the same feature permutation.
+The group sequence, flags, visit-order Gram matrix, scores and $E$
+are invariant, even when some weights remain zero. For exact runs
+the final labeled vector is invariant too. The action is free since
+any nonzero $c$ moves an original variable example. Consequently
+each orbit has $|C|$ orders. On the exact orders the action translates
+the decoded word by $c$, so every codeword has the same number
+of orders under any attainable invariant log.
+
+\sub{A word for incomplete runs}
+Let $x(\pi)\in\F_2^n$ read the winning bit in each designated copy.
+If that group never updates, put zero in its position. This vector
+is a linear function of the winner indicators on \emph{all} orders.
+For any two orders,
+\[
+ |x(\pi)+x(\pi')|\le |W(\pi)\mathbin\triangle W(\pi')| .          \tag{4}
+\]
+Indeed each changed bit needs a different example in the symmetric
+difference. With this choice of zeros, $x(c\pi)=x(\pi)+c$ holds when
+$c$ fixes the bits of every absent variable group. Section~11 will
+identify enough such translations for each fixed final vector.
+
+\sub{Controlling the original syndrome}
+At most $E$ groups have no winner, since each has a private marker.
+A failed original check must touch a missing group among its parity
+factors, their variables, the paths of copies used by the check,
+and all their equality factors, including every subdivision. Otherwise the winning
+choices agree at each incidence and certify that check on $x(\pi)$.
+A group carrying an original variable occurs in at most $w$
+such explanations, by the column bound. Other groups occur in at
+most one. Hence
+\[
+                         |Hx(\pi)|\le w E(\pi).                   \tag{5}
+\]
+This bound uses the whole path, including any unused end copies.
+
+\pg{What the public log leaves private}
+On exact orders define $L(\pi)=x(\pi)+B\in C/B$, expressed in a fixed
+quotient basis. This is a linear function of the indicator vector of
+the winners, since the winner of bit one in each designated group
+encodes that bit. It has $\ell=\Omega(M)$ bits.
+
+\sub{Condition on one orbit}
+Give the auditor even the orbit of the true order, including a fixed
+representative $\pi_0$. Under the uniform law on exact orders the
+remaining random variable is a uniform $c\in C$ in $c\pi_0$.
+The public log is constant on the orbit. Each permitted query depends
+on $c$ through at most $w$ original positions.
+\begin{itemize}
+\item Knowing the translation of a group identifies the whole permutation
+of its members. One can give their individual visit times, example
+identities and flags. The group at any given time is already known.
+\item A named marker is fixed. For an incidence feature, the bit of
+the extended solution tells which of the two trajectories in $\pi_0$
+is the named one. This needs at most one original check's support.
+\end{itemize}
+
+For a fixed transcript and fixed coins, all queried groups and features
+are fixed. The event of that transcript is a function of $c|_I$ for
+$|I|\le w$ times the number of probes. This argument allows the
+queries to be chosen using the previous answers.
+
+\sub{Exact independence}
+Choose $c_{\rm audit}>0$ with $w c_{\rm audit} M\le\alpha n/2$.
+By (3) the law of $c|_I$ is identical in each coset of $B$.
+But $L(c\pi_0)=L(\pi_0)+(c+B)$. Therefore, on every attainable
+transcript, the conditional probability of \emph{each} label is
+$2^{-\ell}$. Average over representatives. This proves part 1.
+
+\band{For example, conditioning on $L=0$ retains just $2^{-\ell}$
+of the exact orders. It leaves the entire public log and every permitted
+adaptive audit unchanged in distribution. This compares two uniform
+laws on full permutations, with all non-updating examples included.}
+
+Fix a linear map $\Lambda:\F_2^n\to\F_2^\ell$ extending the quotient map
+on $C$, by completing a basis. We will use the same polynomial-time
+decoder $L(\pi)=\Lambda x(\pi)$ even when some groups never update.
+
+\pg{Short paths between compatible orders}
+Join two examples when their supports intersect. Winners form the
+greedy maximal independent set of this conflict graph. In our family
+its maximum degree is at most twelve. The next argument applies to
+arbitrary nonempty binary examples ending at a common vector $u$.
+
+\sub{Keeping the winners fixed}
+A winner may swap left past a loser. The loser remains blocked by
+an earlier winner. A loser may similarly move right. Consecutive
+winners can exchange places, as can consecutive losers. If two orders
+have the same winners and agree after deleting $U$, move all winners
+in $U$ to the front and all losers in $U$ to the back, sorting both
+blocks by name. These paths meet and cost $O(M|U|)$ swaps in total.
+The undeleted subsequence is preserved throughout.
+
+\sub{Changing one component}
+For two possible winner sets $W,W'$ consider the bipartite conflict
+graph on $W\triangle W'$. In each component the two sides cover
+exactly the same features. Indeed each such feature is covered once
+on each side and joins its two owners. No vertex is isolated.
+
+In an order with winners $W$, move the old side of one component
+to the front. Pull the opposite side to just after it. These losers
+stay blocked by the front block while moving left. Choose adjacent
+vertices $a,b$ of the component on the old and new sides. Interleave
+the two sides in breadth-first order rooted at $a,b$, with $a$ first.
+This ordering is reachable by first sorting each side in the desired
+order and then pulling each loser left, in turn, to its slot. It has
+a blocking old winner before that slot.
+
+Swap $a,b$. Now precisely the other side wins in this prefix, by
+induction since every later vertex has an earlier neighbor. The
+prefix covers the same features as before the swap, so the suffix
+keeps its decisions. Only component vertices have moved.
+
+\sub{Diameter and a local version}
+Each component costs $O(M)$ swaps per vertex. Switching all of them
+and finishing with the fixed-winner paths gives diameter $O(M^2)$.
+More precisely, if $U$ contains $W\triangle W'$ and the two orders
+agree off $U$, the whole path costs $O(M|U|)$ and preserves that
+subsequence. Intermediate winners differ from $W$ only inside $U$.
+
+\band{For a single equality $u=v$ with factor $f$, the order
+$u_0,u_1,f_{11},f_{00},v_0,v_1$ selects $u_0,f_{00},v_0$.
+Swapping just the first two selects $u_1,f_{11},v_1$. Both orders
+cover the same twelve features.}
+
+\pg{Stability conditional on any greedy outcome}
+\key{Lemma 3} Fix $\Delta$ and $0<\xi<1$. On any graph of $M$ vertices
+of maximum degree at most $\Delta$, order the vertices uniformly,
+conditional on \emph{any} attainable greedy independent set $W$.
+There are constants $a,b>0$ depending only on $\Delta,\xi$ such that
+for all large $M$, except with probability at most $e^{-bM}$, every
+reordering moving at most $aM$ items has greedy set $W'$ satisfying
+$|W\triangle W'|<\xi M$. No condition is put on the new order.
+
+\sub{Priorities of the winners}
+Use independent uniform priorities in $[0,1]$, smaller first. For fixed
+maximal independent $W$, the outcome is $W$ precisely when each
+outside vertex has an earlier neighbor in $W$. Sufficiency follows
+by induction along the order. The conditional density of the winner
+priorities $u$ is therefore proportional to
+\[
+             \prod_{v\notin W}\left(1-\min_{i\in W\cap N(v)}u_i\right).
+\]
+Fix every winner priority except one, and call the resulting unnormalized
+density $f(t)$. At most $\Delta$ factors depend on $t$ and each such
+factor equals one at zero. Thus
+\[
+              f(0)(1-t)^\Delta\le f(t)\le f(0).
+\]
+The conditional density is at most $\Delta+1$ almost everywhere. The
+same bound holds given fewer coordinates by averaging. Hence \emph{any}
+$h$ winner priorities have joint density at most $(\Delta+1)^h$ by the
+chain rule. We never assume independence after conditioning.
+
+\sub{An increasing path to each remote change}
+Delete a set $U$ of edited items from both orders, leaving exactly
+the same list. For a changed vertex outside $U$ that loses its old
+win, take an earlier new winner blocking it. This neighbor is in
+$W'\setminus W$ since $W$ was independent. For a changed vertex
+gaining a win, use an earlier old winner in $W\setminus W'$.
+Unless the neighbor lies in $U$, it precedes the vertex in both
+orders. Repeating gives a path back to $U$ with alternating sides.
+Thus a vertex farther than $r$ edges from $U$ supplies a simple
+$r$-edge path ending there, increasing in the original order, with
+alternating old and new winners. This conclusion is deterministic.
+
+\pg{An exponential bound uniform over edits}
+\sub{Packing paths}
+Let $R_0=\Delta+2$ and set $r=2l$ for an integer $l$ chosen below.
+A ball of radius $s$ has at most $R_0^{s+1}$ vertices. Take
+$a\le\xi/(2R_0^{r+1})$. If $|W\triangle W'|\ge\xi M$ then at least
+$\xi M/2$ changed vertices are farther than $r$ from $U$.
+Greedily select endpoints at pairwise distance greater than $2r$,
+removing a ball of radius $2r$ at each step. Their paths of length
+$r$ are vertex-disjoint. In particular we may keep
+\[
+                   k=\left\lfloor\frac{\xi M}{4R_0^{2r+1}}\right\rfloor
+\]
+such paths. This argument uses the edited set only to prove existence
+of the paths. We will not sum over edited sets or over new orders.
+
+\sub{Counting witnesses}
+There are at most $M R_0^r$ oriented simple paths of length $r$.
+For any proposed collection of $k$ disjoint paths, discard the
+collection if some path has fewer than $l$ old winners. Otherwise
+select the first $l$ old winners in path order on each path.
+This selection uses only the proposed paths and $W$. For their
+$kl$ priorities, the volume of the required relative orders is
+$(l!)^{-k}$. By the density bound on the previous page, the
+conditional probability that any such collection exists is at most
+\[
+ \binom{M R_0^r}{k}
+      \left(\frac{R_0^l}{l!}\right)^k
+ \le \left(\frac{8\mathrm e\,R_0^{3r+1+l}}{\xi\, l!}\right)^k
+                                                               \tag{6}
+\]
+for all sufficiently large $M$. Since $r=2l$, we may first fix $l$
+so large that the last base is at most $1/2$. Then $k=\Omega(M)$.
+This proves Lemma 3.
+
+\sub{Why the conditioning matters}
+Every probability law on permutations that is uniform within each
+winning set inherits the same exceptional probability, by averaging
+over $W$. This includes conditioning on any attainable final weight
+vector, even one whose unconditioned probability is exponentially small.
+It also includes any reweighting by a function of $W$. Conditioning
+on an arbitrary additional log could lose this property. Our mixing
+claim does not make that extra conditioning.
+
+\pg{Stationary flow and the exact-order theorem}
+\sub{Proof of (1)}
+Let $M\le K_0n$ for a fixed $K_0$. Apply Lemma 3 with
+$\xi<\alpha/(8K_0)$. Shrink the permitted edit fraction $a$ to
+at most $\xi$ and let $c=\min(a,c_{\rm audit})$. At any nonexceptional
+order, (4) shows that the decoded words before and after any allowed
+edit differ in fewer than $\alpha n/2$ bits. If both orders are exact,
+their labels agree by (2).
+
+Start the chain in stationarity. Every time marginal is $\mu$, so the
+probability of visiting an exceptional order during the first $t$
+departures is at most $t e^{-bM}$. Without such a visit the label at
+time $t$ is the initial one. For each starting order $\pi$ test the
+event that the label is $L(\pi)$. Its stationary probability is
+$2^{-\ell}$. Taking the difference and averaging over starting orders
+gives (1). This completes Theorem 1. In particular the usual worst-case
+mixing time at distance $1/4$ is at least $\exp(\Omega(M))$, allowing
+infinite mixing time. A lazy adjacent-transposition chain with rejection
+outside the exact orders is an irreducible example by Section~7.
+
+There is even a slow start whose density is bounded by two. Condition
+$\mu$ on the first label bit being zero. The probability of an exceptional
+departure within $t$ steps is at most $2t e^{-bM}$ by conditioning
+the stationary path. Testing that bit gives distance at least
+$1/2-2t e^{-bM}$ from stationarity.
+
+\sub{What the conclusion rules out}
+The edit location may depend on the complete order and the full dataset.
+A step may even insert the chosen examples at distant positions. The
+lower bound concerns transitions preserving the stated stationary law.
+It is independent of the cost of computing a transition.
+
+There is an easy nonlocal way to randomize the label itself. Draw $c'$
+uniformly in $C$ by a basis expansion and return $c'\pi$. The result
+remains exact and the new label is exactly uniform. Given $\pi$, the new order is
+uniform on its orbit. This procedure illustrates why (1) gives no
+hardness claim for arbitrary sampling algorithms.
+
+\band{\textbf{Two different experiments.} An auditor receives a single
+random order through observations. Exact independence holds even
+conditional on the public log. A Markov chain changes the order itself.
+The stationary law in (1) is uniform on \emph{all} exact orders, with
+no public log fixed.}
+
+\pg{One linear decoder for imperfect final weights}
+\key{Theorem 4} Theorem 1 holds with the same linear label $\Lambda x(\pi)$
+for the uniform law on orders ending at \emph{any} attainable fixed
+vector $u$ missing at most $\theta M$ ones, for some constant $\theta>0$.
+This includes the diameter bound. The decoder does not need $u$.
+
+\sub{Which differences are still codewords?}
+The markers of $u$ identify the groups with no winner. Let $C_u^0$
+be the subspace of $C$ whose lifted solutions vanish in every such
+group, meaning a zero bit for a variable and the zero tuple for a
+factor. For any one order $\pi_0$ ending at $u$,
+\[
+              \{x(\pi): w_M(\pi)=u\}=x(\pi_0)+C_u^0 .             \tag{7}
+\]
+To see this, take the winning choices in two orders ending at $u$
+and put zeros in absent groups. Subtract the choices group by group
+over $\F_2$. Factor differences are valid homogeneous tuples. At
+an incidence with both groups present, the two differences agree by
+consistency. With just one group present the feature pair of $u$
+specifies its choice at this incidence, so the two differences are
+both zero. With neither present this is automatic.
+
+Thus the differences form a lifted solution, uniquely determined by the
+difference on designated copies. Conversely every $c'\in C_u^0$ acts
+on these orders. It fixes the two feature names at any incidence with
+an absent endpoint and just permutes two ones elsewhere. Hence it
+preserves $u$ and adds $c'$ to $x$. This proves (7). It also gives
+a bijection between possible winner sets at $u$ and the words in (7).
+
+\sub{Uniformity and stationary flow}
+Choose $\theta$ with $w\theta K_0<\alpha/4$. For a fixed transcript,
+let $I$ include the original coordinates determining all absent groups
+and all probes. Then $|I|\le w(\theta+c)M\le\alpha n$.
+For any desired label shift choose a word of $C$ realizing it. By (3)
+add an element of $B$ to make it zero on $I$. This translation belongs
+to $C_u^0$, preserves the log and transcript, and shifts $\Lambda x$ by the
+desired amount. Its inverse gives exact equality of the label counts.
+
+By (7) any two decoded words at $u$ differ by a codeword. By (4)
+and Lemma 3 every permitted move from a typical order in this set
+therefore preserves $\Lambda x$, just as in Section~10. This proves (1)
+on the new state space. Section~7 already proves connectivity.
+
+\band{For arbitrary $u$ with $E$ zeros and $q$ probes, each conditional
+label probability is at most $2^{-\max(0,\ell-3E-3q)}$. Indeed each
+absent or queried group imposes at most three homogeneous conditions
+on translations fixing its choices. A named feature needs at most one.
+The image of the remaining translations under $\Lambda$ therefore has
+dimension at least $\ell-3E-3q$. The same bijections apply.}
+
+\pg{A soft penalty on the final state}
+\key{Corollary 5} On all permutations define the probability law
+\[
+      \nu_\beta(\pi)=
+      \frac{\exp(-\beta E(\pi))}
+           {\sum_{\pi'}\exp(-\beta E(\pi'))}.
+\]
+There are finite constants $\beta_0,b'>0$ such that for every finite
+$\beta\ge\beta_0$ and all Markov kernels $K$ preserving $\nu_\beta$
+with the edit budget of Theorem 4,
+\[
+ \E_{\pi\sim\nu_\beta}\TV(K^t(\pi,\cdot),\nu_\beta)
+           \ge 1-2^{-\ell}-(t+1)e^{-b'M}.                          \tag{8}
+\]
+Every permutation has positive mass. The penalty counts unfilled
+features. All examples already have margin at least one after training.
+
+\sub{Concentration}
+Reduce $\theta$ so that $2w\theta K_0/\lambda<\alpha/4$. A uniform
+permutation puts any one exact cover of $g$ examples first with
+probability $1/\binom Mg\ge 2^{-M}$. All such orders have zero penalty.
+Comparing weights gives
+\[
+     \nu_\beta(E>\theta M)\le \exp\big((\log 2-\beta\theta)M\big).
+\]
+Choose $\beta_0$ to make this at most $e^{-M}$. Call orders with
+$E\le\theta M$ good.
+
+\sub{A test that allows the final vector to change}
+For any good starting order with word $x$, take the test set of good
+orders whose words $y$ satisfy $\dist(x+y,B)\le\alpha n$. In fact,
+for all such $y$, apply (2) to a lightest representative of $x+y+B$
+and use (5) to obtain
+\[
+ \dist(x+y,B)\le |H(x+y)|/\lambda
+                 \le 2w\theta M/\lambda<\alpha n/4 .
+\]
+Two test members ending at the same $u$ thus have word difference
+in $C$ by (7), of distance at most $\alpha n/2$ from $B$. By (2) their
+labels coincide. Conditional on $u$ the law is uniform, so Theorem 4
+bounds the test mass by $2^{-\ell}$ after averaging over $u$.
+
+By (4), a nonexceptional departure changes fewer than $\alpha n/2$
+bits. As long as the path stays good, such steps cannot leave the test
+set, by the improved distance bound above. Lemma 3 applies since
+the penalty depends only on the winners. On a stationary path the
+probability of a bad state or exceptional departure is at most
+$(t+1)e^{-M}+te^{-bM}$. Using the empty test for bad starts and
+averaging as in Section~10 gives (8) after decreasing $b'$.
+
+\pg{The part solved by linear algebra}
+The binary construction admits two useful sampling procedures.
+Both work for any attainable final vector $u$, with no bound on
+the number of zeros. They sample different objects.
+
+\sub{Uniform winner sets given only the final vector}
+Identify the present groups from the markers. In each present group
+introduce a bit or a tuple of bits, imposing its homogeneous constraint.
+At an incidence with two present ends require equality, and with one
+present end impose the value specified by $u$. These are affine
+equations. Every solution gives disjoint winners covering the support
+of $u$. They can go first, since every example intersects that support.
+By (7) the translations give equally many full orders for each solution.
+Uniform solution sampling by elimination therefore gives the exact
+winner-set marginal. Sections 14--18 show how to generate the full uniform order
+conditional on these winners.
+
+\sub{Uniform full orders given the public log}
+The group sequence and visit-order Gram matrix alone determine an
+orbit of orders under $C$. Here is an explicit reconstruction. Assign
+an unknown bit $a_v$ to the first visit of each variable group $v$.
+The second visit has bit $1+a_v$. For any visit to an incident factor
+$f$, its tuple bit at $v$ is
+\[
+             z_v=a_v+G_{ij}\pmod 2 ,
+\]
+where $i$ is the first visit of $v$, $j$ the visit of $f$ and $G$ the
+Gram matrix. Indeed the two examples meet precisely for a mismatch.
+Require each resulting tuple to satisfy its factor. These are linear
+equations with known right-hand sides.
+
+Compare any solution with one realizing the log, which exists by
+assumption. The differences of first-visit bits extend to consistent
+factor differences at every visit. They form a lifted solution, hence
+a translation by $C$. Thus every solution really visits each example
+once and reproduces all flags and scores. To impose the labeled vector
+$u$, use the flags and add the one-ended equations above. Each solution
+now specifies one order, and conversely. Elimination gives an exact
+uniform sampler in polynomial time.
+
+\band{For the all-ones vector a fixed log has exactly $|C|$ orders.
+Different labels require reversing the visits within more than
+$\alpha n$ distinct designated groups. At least one example per such
+group must move. Thus fixing a log allows direct sampling, while
+local moves on that smaller space cannot even connect the labels.}
+
+\pg{The remaining randomness in a full order}
+Fix any attainable winner set $W$, allowing missing groups. We need
+the uniform law on \emph{all} permutations giving $W$. Ordering all
+winners first would bias this law. Use reversed priorities in $[0,1]$,
+larger first, and write $s_g$ for the priority of the winner in group
+$g$. Add independent dummy priorities for groups with no winner.
+
+\sub{A product of local factors}
+For each losing example $i$, let $S_i$ list the groups of the winners
+that block it, meaning their examples meet its support. This list is
+nonempty. By Section~8 the joint density of the group priorities is
+proportional to
+\[
+            \prod_{i\notin W} h_i(s),\qquad
+            h_i(s)=\max_{g\in S_i}s_g .                           \tag{9}
+\]
+Given these priorities, take the priority of each loser to be
+$r_i h_i(s)$ for independent uniform $r_i\in[0,1]$. This follows by
+conditioning the original independent loser priorities to lie below
+their respective maxima. Sort all actual examples, omitting dummies.
+
+Each $S_i$ lies in the closed neighborhood of its group in the
+subdivided graph. For every original vertex $v$ of $G$ make a block
+$X_v$ of $v$ and the nearest internal vertex on each incident path.
+On each edge of $G$ this leaves 24 internal vertices. Group them into
+$m=12$ successive pairs $Y_1,\ldots,Y_m$ along the edge.
+Every factor (9) is internal to one block or crosses a single boundary
+between consecutive blocks.
+
+\sub{The key bound at a boundary}
+All boundaries cut between two internal groups $g,g'$ of degree two.
+Each group has two choices. An adjacent winner can block exactly
+one of them via the shared incidence. If a group has no winner, both
+choices must be blocked by its two distinct neighbors, one apiece.
+Its two factors are therefore singletons.
+
+A crossing factor must be centered at $g$ or $g'$. By the preceding
+observation its center has a winner. It includes that winner by the
+common marker and the opposite winner to cross the boundary.
+There are at most two such factors. Their product $K$ therefore obeys
+\[
+              \max(s_g,s_{g'})^2 \le K\le 1 .                    \tag{10}
+\]
+This includes an empty product. All factors are coordinatewise
+nondecreasing. These facts also hold for imperfect final weights.
+
+\pg{How much dependence crosses one path?}
+Write $f_j$ for the product of factors internal to $Y_j$. For endpoint
+blocks $x,y$ of an edge let
+\[
+ T(x,y)=\int\prod_{j=1}^m f_j(z_j)
+           \prod_{j=0}^m K_j(z_j,z_{j+1})\,dz_1\cdots dz_m,
+ \qquad z_0=x,\quad z_{m+1}=y .
+\]
+Each $z_j$ integrated here is a pair in $[0,1]^2$. The kernels $K_j$
+are the crossing products of (10). This integral is positive uniformly
+in $x,y$, since all internal coordinates can be taken above $1/2$.
+Putting an endpoint at $\one$ makes its crossing product identically
+one.
+
+\sub{Contracting the range of a conditional expectation}
+Fix the right endpoint at $\one$. Given the preceding block $z$, the
+next pair $z_j$ has law
+\[
+             \frac{K_{j-1}(z,v)\,p_j(dv)}
+                  {\int K_{j-1}(z,v')p_j(dv')},
+\]
+where $p_j$ is a probability measure independent of $z$. Its density
+is proportional to $f_j$ times the integral of all remaining factors
+to its right, so is coordinatewise nondecreasing. Each coordinate
+therefore has second moment at least $1/3$, since its
+nondecreasing marginal density assigns at most $a$ mass to $[0,a]$
+for every $a\in[0,1]$.
+
+By (10) the displayed law dominates $v_1^2 p_j(dv)$, with the pair
+oriented left to right. This common measure has mass at least $1/3$.
+Subtract it to see that the range of the expectation of any bounded
+function of $v$, as $z$ varies, is at most $2/3$ times the range of
+that function.
+
+\sub{A uniform multiplicative estimate}
+The ratio $T(x,y)/T(x,\one)$ is the expectation of $K_m(z_m,y)$
+under this sequence of transitions. Iterating the range bound gives
+oscillation at most $(2/3)^m$ over $x$. At $x=\one$ it is at least
+$1/3$ by (10), since the last pair also has increasing marginal density.
+Consequently
+\[
+ R(x,y):=\frac{T(x,y)T(\one,\one)}{T(x,\one)T(\one,y)},\qquad
+   |R(x,y)-1|\le 3(2/3)^{12}<1/32 .                              \tag{11}
+\]
+The bound does not depend on the particular winners or boundary
+priorities.
+
+\pg{Refreshing an endpoint without its neighbors}
+Write $F_v$ for the product of the factors internal to block $X_v$.
+Given an orientation of each original edge, attach $T_e(x,\one)$
+to its left endpoint and $T_e(\one,y)$ to its right. Let $B_v$ be
+$F_v$ times all the functions attached there. Integrating out the
+internal pairs in (9) gives an endpoint density proportional to
+\[
+               \prod_v B_v(x_v)\prod_{e=vw}R_e(x_v,x_w).        \tag{12}
+\]
+The omitted constants are independent of all endpoint values.
+
+\sub{An exact conditional draw}
+Resample $x_v$ given all other endpoint blocks. Independently repeat
+the following trial until acceptance.
+\begin{enumerate}
+\item Draw a proposal $s$ with density proportional to $B_v$. This
+uses no neighbors. One can draw a uniform point in the block and
+retain it with probability $B_v(s)$, repeating as necessary.
+\item Draw a fresh independent $U$ uniform on $[0,1]$. Accept $s$ if
+\[
+             U\le A_v(s):=
+                 \prod_{e=vw}\frac{R_e(s,x_w)}{33/32},           \tag{13}
+\]
+with each edge oriented for this display from $v$ to $w$.
+\end{enumerate}
+Equation (11) gives
+\[
+              1\ge A_v(s)\ge(31/33)^3>3/4 .
+\]
+This is ordinary rejection sampling for the conditional density
+in (12). The first proposal is accepted regardless of the neighbors
+if the first $U$ is at most $3/4$. Otherwise we retain that same $U$
+for the comparison in (13) and, if necessary, use independent trials.
+
+\band{\textbf{The coupling.} Use the same stream of proposals and
+uniform numbers for two different boundary conditions. If the
+neighbors agree, the outputs agree. Even with arbitrary neighbors
+the two outputs agree with probability at least $3/4$.}
+
+\sub{Filling the path interiors}
+Given the endpoint blocks, the paths are independent. On each edge
+use uniform proposals for its $m$ internal pairs and the integrand
+of $T$ as acceptance probability. Its mean is $T(x,y)$, uniformly
+bounded below by a positive constant. Similarly $\int B_v$ has
+a positive uniform lower bound by restricting every coordinate to
+$[1/2,1]$. These bounds use the fixed path length and degree.
+
+\pg{An exact sampler from the final vector alone}
+\sub{Coupling from the past}
+The original graph $G$ is bipartite. At integer times up to zero,
+alternately update all vertices on one side and all vertices on the
+other using Section~16. At a given time the updates use independent
+randomness. They preserve (12), since those blocks are conditionally
+independent given the opposite side. Give every vertex and update
+time its own stream of randomness.
+
+To evaluate the final configuration, request the last update of each
+vertex, at time zero or $-1$. For a requested update reveal whether
+the first $U$ is at most $3/4$. If so, its proposal suffices. Otherwise
+request the latest updates of all its neighbors, one layer earlier.
+Use a single record for repeated requests at the same vertex and time.
+
+A path of $h$ dependencies requires $h$ independent events of
+probability $1/4$ at distinct times. For $N=|V(G)|$ there are at most
+$N3^h$ potential paths, so the probability of any path of that length
+is at most $N(3/4)^h$. The requests terminate almost surely, and the
+expected number of records is at most $\sum_{h\ge0}N(3/4)^h=4N$.
+Evaluate them forward in time, retaining the conditional first uniform
+number in every update that requested neighbors.
+
+\sub{Why stopping gives the target law}
+Start the same updates at a deterministic time $-h-2$ with an
+independent draw from (12), for the purpose of the proof only.
+The resulting output has law (12). It coincides with the computed
+answer whenever no dependencies reach its starting time. Letting
+$h$ tend to infinity proves exactness by coupling. This argument
+does not condition a stationary process on its coalescence time.
+
+\sub{Putting the pieces together}
+\begin{enumerate}
+\item From the final vector draw a uniform winner set by Section~13.
+\item Draw the endpoint blocks as above and fill all internal pairs
+by Section~16.
+\item Draw the loser priorities as in (9) and sort the actual examples.
+\end{enumerate}
+The output law conditional on the winners is uniform on their orders.
+The equal counts of Section~11 show that this gives exactly the desired
+law. One can also supply any attainable $W$ and start at step 2.
+The next section justifies the computation with fair bits.
+
+\pg{Finite random bits and running time}
+\sub{Integrals of constant dimension}
+For rational endpoints, $T$ is computable exactly in polynomial bit
+time. Split the integration domain according to all relative orders of
+the internal coordinates and the fixed endpoint coordinates, including
+0 and 1. Sort the fixed numbers first, identifying ties. Each factor
+in a cell is a single coordinate. Integrate the resulting monomial
+on the ordered simplexes between successive fixed numbers by repeated
+one-variable integration. The number of cells and degrees are bounded
+by absolute constants. All operations are rational.
+
+Products of a bounded number of maxima on the unit cube have bounded
+Lipschitz constants. Integration preserves such bounds. The denominators
+in (11) have a constant positive lower bound as in Section~15.
+Thus all acceptance thresholds can be enclosed to error $2^{-p}$
+in polynomial time in $p$ from $p+O(1)$ leading bits of their inputs.
+Only independent uniforms and retained uniform proposals are needed
+as coordinates. Store their bit streams and refine them on demand.
+
+\sub{Comparison tails}
+A fresh independent uniform compared to a threshold requires precision
+beyond $p$ with probability $O(2^{-p})$. This still holds for a first
+$U$ conditioned to exceed $3/4$, with density at most four. One may
+generate the first two bits to decide that event in advance.
+The expected number of rejection comparisons is $O(M)$ since even
+conditional on the dependency records each further trial succeeds
+with probability bounded below. For every comparison reached, the
+threshold is independent of its own test uniform conditional on the
+inputs and the first-trial flag. Summing the precision tails gives
+polynomial expected bit cost.
+
+For the final sort, a pair of winner priorities is within $\eta$ with
+probability $O(\eta)$ by Section~8. For a pair involving a loser $i$,
+the event $h_i<\sqrt\eta$ has probability $O(\sqrt\eta)$ by the same
+bound applied to one blocking winner. Otherwise, conditional on winners
+and the other losers, the density of $r_i h_i$ is at most $1/\sqrt\eta$.
+Thus the chance of any close pair is $O(M^2\sqrt\eta)$. Sorting with
+refined intervals has polynomial expected bit cost too.
+
+These arguments prove Theorem 2(3). The procedure is an existence
+proof with large constants. The finite checks in Section~32 do not
+implement this full sampler.
+
+\pg{A rapid process with fixed winners}
+We now prove the spectral claim. Fix an exact cover $W$ and let
+$\mu_W$ be uniform on its orders. Use the continuous law of (9)
+together with the independent $r_i$ of Section~14. The following
+process preserves that law. Choose a uniform vertex $v$ of $G$.
+\begin{enumerate}
+\item Resample $X_v$ given all other endpoint blocks by (13).
+\item Resample the pairs on every incident path given their endpoints.
+\item Refresh all $r_i$ whose $S_i$ meets a resampled group.
+\end{enumerate}
+Together the first two steps are a block conditional draw. Indeed
+paths away from $v$ have distributions independent of $X_v$ given
+the other endpoint blocks. The last step refreshes a fixed set of
+independent coordinates. Only a constant number of priorities change
+in a step. Each resampled winner meets at most twelve losers.
+
+\sub{A coupling estimate}
+Use the same vertex and shared randomness as in Section~16 for two
+copies, sampling the path interiors identically whenever their endpoints
+agree. Write $D$ for the current number of unequal endpoint blocks.
+At most $3D$ vertices have a disagreeing neighbor. For $D'$ after the
+step,
+\[
+       \E[D'\mid\text{current states}]
+          \le D-D/N+3D/(4N)=(1-1/(4N))D .
+\]
+Thus after $h$ steps the probability that any endpoint differs is at
+most $N e^{-h/(4N)}$. Once endpoints agree they stay equal. If every
+vertex is selected over another $h$ steps, all paths and loser uniforms
+then agree too. The failure probability is at most
+$N e^{-h/(4N)}+N e^{-h/N}$. This estimate is uniform over starts.
+
+\sub{Passing to orders without a projection assumption}
+In stationarity write $\Pi_j$ for the sorted order at step $j$ and
+$Q_W(\pi,\cdot)=\Law(\Pi_1\mid\Pi_0=\pi)$. We do not need the
+projected process to be Markov. Take $T=2h$ polynomial in $M$ so
+the coupling bound is at most $1/(2M!)$. Comparing with a stationary
+copy, for every starting order and every possible order $\sigma$,
+\[
+    \Pr(\Pi_T=\sigma\mid\Pi_0=\pi)\ge \tfrac12\mu_W(\sigma).
+\]
+Here $\mu_W(\sigma)\ge 1/M!$ on its support. The same bound holds
+after integrating over the initial continuous state given $\pi$.
+
+\pg{From block draws to neighboring swaps}
+For a stationary kernel $Q$ with law $\nu$ use the Dirichlet form
+\[
+ \Dir_{\nu,Q}(f)=
+    \tfrac12\sum_{\pi,\sigma}\nu(\pi)Q(\pi,\sigma)
+                                    (f(\pi)-f(\sigma))^2.
+\]
+By the last bound of Section~19 and Cauchy--Schwarz along a length
+$T$ trajectory,
+\[
+ \tfrac12\Var_{\mu_W} f
+ \le \tfrac12\E[(f(\Pi_0)-f(\Pi_T))^2]
+ \le T^2 \Dir_{\mu_W,Q_W}(f).                                   \tag{14}
+\]
+Stationarity makes each one-step term identical. Let $P_W$ be the
+lazy adjacent walk rejecting any change of the winner set.
+
+\sub{A path comparison on a uniform space}
+Suppose a kernel on a uniform set of orders changes at most $k$
+examples per step, where $k$ is fixed. Suppose also that each move
+has a path of allowed adjacent swaps of length $O(kM)$, preserving
+the order off the same set of at most $k$ examples throughout.
+For any fixed intermediate order there are at most
+\[
+             \sum_{j=0}^k\binom Mj^2 j! = M^{O(k)}
+\]
+possible starting orders. Choose the deleted examples, their old
+locations and their internal order.
+
+Fix one path for each move, erasing loops. Bound the squared endpoint
+difference by the path length times the sum of squared differences
+over the path. For a fixed oriented step, each possible start contributes
+at most its uniform mass times the maximum path length, since its
+transition probabilities sum to one. The lazy adjacent walk spends
+the same uniform mass divided by $2(M-1)$ on that step. Summing
+proves a Dirichlet form upper bound by a polynomial times the form
+of the lazy adjacent walk.
+
+\sub{Applying the comparison}
+The changed priorities of Section~19 specify the deleted set for
+$Q_W$. Section~7 supplies the required paths with winners fixed.
+Combining with (14) gives a polynomial $p$, independent of $W$, with
+\[
+                    \Var_{\mu_W} f\le p(M)\Dir_{\mu_W,P_W}(f).
+\]
+The bound would fail as an argument about arbitrary projections
+without the control of which examples have moved.
+
+\pg{Mixing inside a hidden label}
+Fix $z\in C/B$. Under $\mu_z$, winner sets are uniform over codewords
+in the corresponding coset, by Section~5. Set $g(x)=\E_{\mu_{W(x)}} f$
+where $W(x)$ denotes the cover for word $x$.
+
+\sub{A second source of local moves}
+For a uniform row $j$ of $J$ let $U$ replace the current order $\pi$
+by $j\pi$ via the action of Section~5. This changes its word by $j$,
+preserves the label, and gives a bijection of the two winner fibers.
+The moved example set has bounded size since each row has bounded weight
+and each original coordinate influences only a bounded number of groups.
+It contains the symmetric difference of the two winner sets.
+
+The local version of Section~7 routes the move through adjacent swaps
+touching only this set in the sense of preserving the complementary
+subsequence. All intermediate orders are exact. Their words differ
+from the starting word on only $O(1)$ bits by (4). Since distinct
+labels are separated by more than $\alpha n$, every step stays inside
+the label for all sufficiently large $M$. Section~20 gives
+\[
+                    \Dir_{\mu_z,U}(f)\le q(M)\Dir_{\mu_z,P_z}(f)
+\]
+for a polynomial $q$. If $J$ has no rows, omit this move.
+
+\sub{Combining the variances}
+For $s$ rows $j_1,\ldots,j_s$ the uniform sum of a fixed representative
+and $\sum_i b_i j_i$ over independent fair bits $b_i$ is uniform in
+the coset, even for dependent rows. Thus
+\[
+ \Var_{x\mid z} g(x)\le
+       \tfrac14\sum_{i=1}^s\E_{x\mid z}(g(x)-g(x+j_i))^2
+       \le \tfrac{s}{2}\Dir_{\mu_z,U}(f).
+\]
+The first inequality follows by expanding in parity functions of
+the bits, since each nonconstant squared coefficient is counted at
+least once. The second uses Jensen's inequality under the bijections.
+
+The other term in total variance is at most $p(M)\Dir_{\mu_z,P_z}(f)$
+by Section~20, since every winner-preserving step occurs in $P_z$.
+Therefore, uniformly in $z$,
+\[
+             \Var_{\mu_z} f\le M^{d_0}\Dir_{\mu_z,P_z}(f)          \tag{15}
+\]
+for a constant $d_0$ and all large $M$. This also proves irreducibility
+within each label.
+
+\pg{Counting the slow modes}
+Let $\mathcal H$ be the space of functions depending only on the label.
+Its dimension is $r=2^\ell$. Every label contains multiple orders,
+since the winners can be placed first in any order.
+By Lemma 3 and Section~10,
+\[
+       \Pr_\mu[L(\Pi_1)\ne L(\Pi_0)\mid L(\Pi_0)=z]
+                   \le e^{-bM}\quad\text{for every }z,             \tag{16}
+\]
+now writing $\Pi_i$ for the walk $P$. Indeed a uniform order conditional
+on a label is a mixture of uniform orders with a given winner set.
+A label change requires an exceptional starting order for a single
+adjacent swap. The exceptional probability has the same bound in
+every member of this mixture.
+
+\sub{Upper and lower Rayleigh bounds}
+For $f\in\mathcal H$ only label changes contribute to the form. Use
+$(a-b)^2\le2a^2+2b^2$, reversibility and (16) to get
+\[
+           \Dir_{\mu,P}(f)\le 2e^{-bM}\|f\|_{L^2(\mu)}^2 .
+\]
+For $f\perp\mathcal H$, its conditional mean in every label vanishes.
+Apply (15) and keep just the within-label transitions to get
+\[
+           \Dir_{\mu,P}(f)\ge M^{-d_0}\|f\|_{L^2(\mu)}^2 .
+\]
+The min--max principle on these two spaces proves Theorem 2(1)
+after adjusting constants. The constant eigenfunction is included
+among the $r$ slow modes.
+
+\sub{What this implies for any slowly changing statistic}
+For an arbitrary $f$, the same argument gives
+\[
+    \E_\mu[(f-\E[f\mid L])^2]\le M^{d_0}\Dir_{\mu,P}(f).
+\]
+Consequently the subspace spanned by the first $r$ eigenfunctions is
+exponentially close to the label space in the sense that any unit
+vector in that subspace has squared distance at most
+$2M^{d_0} e^{-bM}$ from $\mathcal H$.
+
+\band{The label isolates all exponentially slow directions up to
+this error. A centered statistic of a permitted audit, with its
+coins fixed, is exactly orthogonal to $\mathcal H$ by Theorem 1.}
+
+\pg{Typical starts and the view of an auditor}
+By (15) and laziness, after $t$ steps the distance of $P_z$ from
+$\mu_z$ starting anywhere in that label is at most
+\[
+     \tfrac12\sqrt{M!}\,(1-M^{-d_0})^t .
+\]
+Indeed the centered starting density has $L^2$ norm at most
+$\sqrt{M!}$, and the nonconstant eigenvalues lie in $[0,1-M^{-d_0}]$.
+For $t\ge M^{d_0+3}$ the bound is at most $e^{-M}$ for large $M$.
+
+\sub{A single good set for the whole interval}
+In stationarity the probability that $P$ changes label in the first
+$H=\lfloor e^{bM/4}\rfloor$ steps is at most $H e^{-bM}$ by (16).
+Markov's inequality gives a set of starts of mass at least
+$1-e^{-bM/2}$ from each of which that probability is at most
+$e^{-bM/4}$. Couple $P$ to $P_{L(\pi)}$ with the same proposals
+from such a start $\pi$. They agree up to the first label change.
+
+Thus throughout the indicated interval the distance from the
+conditional uniform law is at most $e^{-M}+e^{-bM/4}$. That law
+has distance $1-2^{-\ell}$ from $\mu$. This gives the first two
+distance bounds in Theorem 2(2), after adjusting $a,d$.
+
+\sub{Which observations can converge faster?}
+For a subgroup $A$ of $C$, let $U_A f$ average $f$ over all translations
+of the argument by $A$. Consider a test $0\le f\le 1$ with
+\[
+                        U_B f=U_C f .                            \tag{17}
+\]
+Equation (17) says that even within a single orbit the test has the
+same average in every label. In particular $f-\mu f$ is orthogonal
+to the label space $\mathcal H$. Every translation commutes with $P$,
+since relabeling commutes with proposals and preserves exactness.
+So the centered functions satisfying (17) form a $P$-invariant
+subspace of $\mathcal H^\perp$.
+
+By Section~22, self-adjointness and laziness, the operator norm of
+$P$ there is at most $1-M^{-d_0}$. In particular, for \emph{every}
+initial order $\pi$ and every such test,
+\[
+  |P^t f(\pi)-\mu f|\le
+  \sqrt{M!}\,(1-M^{-d_0})^t\|f-\mu f\|_2 \le e^{-M}              \tag{18}
+\]
+for $t\ge M^{d_0+3}$ and large $M$. The first inequality uses
+$\mu(\pi)\ge 1/M!$. The distinction between orthogonality at time
+zero and an invariant subspace matters for this worst-start bound.
+
+\pg{Audits from every start and one global move}
+\sub{Audits satisfy the orbit identity}
+Fix any event in the audit output, and let $f$ be its probability
+given the order. The proof in Section~6 works in each orbit, so
+(17) holds. Equation (18), applied to every event, proves the audit
+bound of Theorem 2(2). The auditor may use the starting order and
+time as fixed side information in both experiments.
+
+Beginning at the audit time one may run $P$ for any finite number of
+further steps and reveal the public logs at all of them. Allow a total
+of $cM$ adaptive probes across these orders. The comparison is to
+a fresh uniform order followed by the same walk. Fix the future swap
+proposals and laziness coins. Each step commutes with translations
+by $C$, including rejection. On each orbit of the order at audit
+time all subsequent public logs are constant. Each later probe still
+uses at most $w$ original bits of the same translation. Section~6
+therefore gives (17) for the continuation as well, after averaging
+over coins. No intermediate logs between time zero and audit time
+are supplied.
+
+\sub{Correcting the whole distribution}
+Choose a linear complement $C_0$ of $B$ in $C$ by elimination.
+Given the order after $t$ steps, translate it by a uniform element
+of $C_0$, using $\ell$ fair bits. For every event $A$ of the full order
+the resulting test $f=U_{C_0}\id_A$ has
+\[
+                    U_B f=U_C\id_A=U_C f.
+\]
+It also has $\mu f=\mu(A)$. Applying (18) proves Theorem 2(4).
+The averaging annihilates every nonconstant eigenfunction among
+the first $2^\ell$ modes.
+$U_{C_0}$ commutes with $P$ and its image satisfies (17), where every
+nonzero centered vector has Rayleigh quotient for $I-P$ at least $M^{-d_0}$.
+
+\sub{How many translations are needed?}
+Take a start in $S$ and a time in the interval of Theorem 2(2).
+If the final translation must come from a fixed set of $k$ choices,
+even selection based on the full order produces at most $k$ labels
+except on an event of probability $e^{-aM}$ or less. Testing this
+set of labels gives distance at least $1-k/2^\ell-e^{-aM}$.
+This bound concerns the menu of allowed shifts, independent of how
+the chosen member is computed.
+
+\pg{Coherent queries to the audit information}
+\key{Corollary 6} The exact privacy statement in Theorem 1 and the
+worst-start audit bound in Theorem 2 hold with up to $\lfloor cM/2\rfloor$
+quantum queries in place of $cM$ classical probes. At equilibrium even
+the final density operator, jointly with the classical log, has the
+same distribution of measurement outcomes for every label.
+
+\sub{Access model}
+Give the auditor the public log and oracle access to the deterministic
+answers of Section~1. Encode the query type and argument as one address
+$i$ and pad answers to a common bit length. One query implements
+\[
+              |i,y\rangle\longmapsto
+                       |i,y\oplus a_i(\pi)\rangle .
+\]
+This allows superpositions of addresses. The initial state and other
+computations may depend arbitrarily on the public data. They have
+no further access to $\pi$.
+
+\sub{Proof}
+Fix an orbit and define $X_{i,u}=\id_{\{a_i(\pi)=u\}}$. The log is
+constant. Each matrix entry of the query unitary is linear in these
+indicator variables. By induction on the queries, each entry of the
+density operator after $q$ calls is a polynomial of degree at most $2q$.
+Conjugation by a query adds at most two to the degree. Intervening
+channels are linear on density matrices, including recording outcomes
+and conditioning later operations on the records. There is no
+postselection.
+
+A monomial of degree at most $2q$ tests at most $2q$ specified classical
+answers jointly. By Section~6 its expectation is identical under the
+$B$ and $C$ translations of \emph{any} order. Hence (17) holds for the
+probability of every measurement event. This proves equilibrium privacy,
+and (18) gives the worst-start bound, also in trace distance by optimizing
+over binary measurements. The same proof works with a time index
+into a finite continuation of Section~24 after fixing its random coins.
+
+\band{We use the polynomial method of \href{https://arxiv.org/abs/quant-ph/9802049}{Beals, Buhrman, Cleve, Mosca and de Wolf}.
+The oracle addresses name single allowed probes. Arbitrary joint
+functions of many identities are outside this model.}
+
+\pg{A family with matching exponential bounds}
+\key{Theorem 7} There is a choice of the family in Theorems 1 and 2
+with constants $A>a>0$ such that
+\[
+  e^{-AM}\le\lambda_i\le e^{-aM}\quad(2\le i\le 2^\ell),\qquad
+  t_{\rm mix}(P,1/4)=e^{\Theta(M)} .
+\]
+This construction also satisfies Corollary 6. The upper bound concerns
+the lazy adjacent walk $P$ on exact orders. For general local kernels
+the mixing time may be infinite.
+
+\sub{Adding independent bits}
+Take the original homogeneous system just after arity reduction in
+Section~4, before making occurrence copies. List all its bits, including
+the partial sums, as $x_1,\ldots,x_s$ with $s=\Theta(n)$. On these
+indices take the binary tree with root 1 and parent $\lfloor i/2\rfloor$
+for each $i>1$. Add one independent bit $y_i$ per index, and introduce
+fresh output bits by ternary constraints
+\[
+       a_i=x_i+y_i,\qquad
+       b_i=y_i+y_{\lfloor i/2\rfloor}\quad(i>1\text{ for }b_i).
+\]
+Here $a_i$ is present at every index including the root. Now perform
+the occurrence splitting, subdivision and encoding of Section~4 on
+this larger system.
+
+\sub{Why all earlier conclusions persist}
+At the matrix level take $C^+=C\times\F_2^s$ and
+$B^+=B\times\F_2^s$. Append zero columns to $H$ and take $J^+$
+block diagonal with blocks $J,I_s$. The quotient is unchanged.
+Equation (2) holds after decreasing the constants, since $n+s=O(n)$,
+the first distance ignores the new coordinates, and the second
+syndrome records them. All other added bits are derived uniquely
+from these inputs.
+
+Every bit has bounded occurrence. Each group uses only a bounded
+number of input coordinates and each input affects only a bounded
+number of groups. Increase $w$ by a constant if needed. A failed
+original check still has a missing group among the same types of
+witnesses, including the longer copy paths. The original checks ignore
+the free bits. This proves (5) with the adjusted bound. The graph
+before subdivision is again bipartite of degree at most three. Thus
+Sections 5--25 apply verbatim with the enlarged matrices.
+
+\pg{Many orders permitting a prescribed change}
+Fix any two distinct labels. Choose a first codeword in the first
+label and a second attaining the other label with \emph{every} $y_i$
+flipped. This is possible because the free bits do not affect the
+quotient. Write $W,W'$ for the two covers and $U=W\triangle W'$.
+
+\sub{A spanning tree on the changed examples}
+Each changed group contributes two vertices of $U$, joined by the
+common marker. Contract these pairs temporarily. A changed variable
+is joined to every incident factor since the old and new choices
+disagree across the incidence. Each changed bit before copying thus
+gives a connected set of changed copies and equality factors, including
+the subdivisions on all its incidences. Its size is bounded by an
+absolute constant.
+
+At each index $i$, the bit $y_i$ and exactly one of $x_i,a_i$ change.
+Connect these two sets via the factor defining $a_i$. The $b_i$ stay
+fixed, but their defining tuples change and join the two $y$ sets
+across each tree edge. Assign each such factor to the child index.
+Assign each changed factor of the original arity reduction to any
+changed input of that factor. This partitions the contracted graph
+into connected blocks of bounded size linked along the binary tree.
+Expanding the pairs keeps each block connected and of bounded size.
+
+Take a tree inside each block and one connecting edge for each
+parent-child pair. Root the resulting tree $T$ in the root block
+at a vertex $v$ of $W$. Write $s_u$ for the size of the subtree at $u$.
+Then
+\[
+                         \sum_{u\in U}\log s_u=O(M).
+\]
+Indeed a vertex in a block at depth $j$ has at most $O(2^{h-j})$
+descendants including itself, where $h=\lfloor\log_2 s\rfloor$.
+The sum is at most a constant times $\sum_{j=0}^h2^j(h-j+1)=O(s)$.
+
+\sub{One swap changes the label}
+In a uniform order require the blocks $U$, $W\cap W'$ and the rest
+to appear in this sequence. Its probability is at least $3^{-M}$.
+Within $U$ require $v$ then a fixed child to come first, and all
+remaining vertices to follow their parents. The first pair costs a
+factor at most $|U|^2$. The remaining forest order costs a factor
+at most $\prod_u s_u$. This follows recursively since each root must
+come first in its own subtree and child orders interleave freely.
+The event therefore has probability at least $e^{-O(M)}$.
+
+\pg{Lower bounding the spectral gap}
+In the prefix of Section~27 all vertices on the side of the first
+vertex win. Every vertex on the other side has an earlier winning
+neighbor. Exchanging the first pair reverses the two roles. The common
+winners are disjoint from the prefix and all other examples lose.
+The two orders are exact, with the two prescribed labels.
+
+\sub{Stationary flow between every pair}
+Conditioning the uniform random permutation on exactness can only
+increase the probability of the event, since the event implies
+exactness. Proposing the first swap costs $1/(2(M-1))$. Hence for
+all $z\ne z'$ the stationary directed flow satisfies
+\[
+  Q(z,z')=\sum_{\substack{L(\pi)=z\\L(\sigma)=z'}}
+               \mu(\pi)P(\pi,\sigma)\ge e^{-KM}
+\]
+with a uniform constant $K$. This is an averaged transition statement.
+An individual order may have no neighbor with a different label.
+
+\sub{From flow to variance}
+Write $\bar f_z=\E[f\mid L=z]$, $V=\E[\Var(f\mid L)]$ and
+$D_f=\Dir_{\mu,P}(f)$. For a transition from $z$ to $z'$ insert
+$f(\pi)$ and $f(\sigma)$ between the two means, use the squared
+three-term triangle inequality and sum against stationary flow.
+Bounding each nonnegative sum by its unrestricted version yields
+\[
+       Q(z,z')(\bar f_z-\bar f_{z'})^2 \le 3(2V+2D_f).
+\]
+Section~21 gives $V\le M^{d_0}D_f$. Averaging the squared differences
+over independent uniform labels and dividing by two now gives
+\[
+    \Var_\mu f=V+\Var(\bar f_L)\le e^{O(M)}D_f .
+\]
+Thus $\lambda_2\ge e^{-O(M)}$. Section~22 supplies the other
+eigenvalue bounds. The lazy walk has worst-start distance at most
+$\sqrt{M!}(1-\lambda_2)^t/2$, giving $t_{\rm mix}\le e^{O(M)}$.
+Theorem 1 gives the reverse exponential bound.
+
+\band{The counting is essential here. A single prescribed bridge
+can cost a factorial. The balanced tree supplies enough possible
+visit orders to keep the total cost exponential. We do not determine
+the leading constant in $\log t_{\rm mix}/M$.}
+
+\sub{Finite illustration}
+The script applies this augmentation to the seven-bit example.
+For all 16 possible changes of the original word, flipping the ten
+free bits gives connected blocks with the stated parent links.
+It verifies the winners on both sides of each swap in the resulting
+instance with 10,018 examples.
+
+\pg{A separate application to three-colorings}
+This application uses the proposed result in \href{\clos}{Kernel R
+\#115, Theorem 1 and its construction}. Nothing in Sections 1--28
+uses that result. Here $t$ is an arbitrary \emph{fixed} positive integer.
+
+\sub{From colorings to complete permutations}
+Start with a simple graph $H$ and use three choices per variable.
+Give each original vertex a path of occurrence copies as in Section~4, before subdivision,
+with equality factors along it and inequality factors on original edges.
+There are at least two copies per path. Each assignment is a proper
+coloring, uniquely extended. Keep a designated copy of each vertex.
+Each variable group has three examples and $4-\deg(v)$ markers.
+For an incidence $(v,f)$ use three features indexed by a color.
+A variable choice $a$ uses index $a$. A factor choice uses the two
+indices \emph{other} than its proposed endpoint color, at each end.
+There are no factor markers.
+
+Every example now has weight four. A factor group has three or six
+examples. Any two intersect since two subsets of size two in a
+three-element set intersect. There are four features per group on
+average, since each factor uses two incidences and each incidence
+adds two features net of variable markers. Thus exact coverage forces
+one update per group. Disjointness again tests consistency.
+
+\sub{The number of orders matters}
+For a given coloring classify each proposal by the set of endpoints
+where it disagrees with the winning choice. A variable has one winner
+and two alternatives. The counts for a factor are
+\[
+\begin{array}{lrrrr}
+ \toprule
+  &\varnothing&\{1\}&\{2\}&\{1,2\}\\
+ \midrule
+ \text{equality}&1&0&0&2\\
+ \text{inequality}&1&1&1&3\\
+ \bottomrule
+\end{array}
+\]
+They do not depend on the coloring. Match proposals between two
+colorings within each group and class, in lexicographic order.
+A loser conflicts with the winner of its own group and with precisely
+the incident winners where its proposal disagrees. In the variable
+case a loser disagrees at every incident factor.
+An order realizes the prescribed winners exactly when each loser
+comes after some conflicting winner. The matching preserves this
+condition, giving a bijection of \emph{full} compatible orders.
+In particular the decoded coloring is uniform under uniform exact
+orders, even though orders with losers between winners are included.
+
+\pg{Which logs survive the coloring bijection?}
+Here the public log consists of the groups, flags and full visit-order
+score matrix. We omit the example Gram matrix in this application.
+Let $B_g(s)$ indicate whether the winner of group $g$ has updated
+by time $s$. In a variable group $v$, the winning proposal has
+score $4B_v(s)$. Every losing proposal has score
+\[
+                (4-\deg v)B_v(s)+\sum_{f\ni v} B_f(s).
+\]
+In a factor group $f$ a proposal disagreeing on $U$ has score
+\[
+                       (4-|U|) B_f(s)+\sum_{v\in U}B_v(s).
+\]
+Indeed the two complementary color sets at one end overlap in two
+positions for a match and one for a mismatch. Thus the bijection
+preserves the log. Conversely the jumps at the endpoint winning
+times determine the mismatch set of each factor proposal. Variable
+winners are given by the flags.
+
+\sub{A polynomial table for any fixed attainable log}
+Fix such a log, for example by placing a known cover first.
+A uniform exact order with this log is a uniform coloring and
+independent uniform permutations inside each group and mismatch
+class. The latter assign actual identities to the indicated time slots.
+Each class has size one, two or three. To identify a whole group
+takes at most two vertex colors and its class permutations.
+A named incidence weight is written by its variable winner if its
+index is the chosen color, otherwise by its factor winner.
+Consequently any $t$ audit probes use at most $2t$ vertex colors
+and the randomness of at most $t$ groups.
+
+Suppose a polynomial table $S$ of distinct proper colorings matches
+the uniform coloring law on every $2t$ vertices. Take its product
+with a polynomial set of class choices matching the randomness of
+every $t$ groups. Represent a uniform permutation on two elements
+by one bit, and on three by a trit and a bit. For each prime
+$p=2,3$ generate the required digits by projecting a uniform vector
+onto a small linear sample space. Explicitly, among $m$ digit
+positions require independence on every set of size at most $t$,
+since a group has at most one nonsingleton class. Choose columns
+successively in $\F_p^h$ avoiding the span of every earlier set of
+at most $t-1$ columns. It suffices that $p^h>\sum_{i<t}\binom mi p^i$.
+The least such $h$ gives polynomial enumeration for fixed $t$.
+Use each distinct row of the resulting row space once. Every row of
+the product gives a different order because its coloring and class
+choices can be read back. Fixed transcript events prove the adaptive
+frequency assertion as in Section~6.
+
+\pg{A conditional hardness result for audit tables}
+\key{Proposition 8} Assuming the reduction and uniform-frequency
+theorem of \href{\clos}{\#115}, for every fixed $t\ge1$ there is an
+NP-hard promise problem of the following form. The input consists of
+positive weight-four examples with group and color metadata, a public log as
+in Section~30, and a polynomial-size table of distinct compatible
+permutations. The final state is all ones. The uniform table law
+matches the uniform law on \emph{all} compatible permutations of this
+log for every adaptive transcript of length at most $t$.
+
+Read the winning colors of the designated variable groups as a vector
+in $\F_3^N$. Let $V$ be the span of those vectors in the table.
+The two cases are
+\begin{enumerate}
+\item Every compatible permutation of the log gives a vector in $V$.
+\item The compatible vectors span $\F_3^N$ and the fraction in $V$
+is at most $2^{-\Omega_t(M)}$.
+\end{enumerate}
+The codimension of $V$ is $\Omega_t(M)$. The ternary construction has
+feature multiplicity at most five and group size at most six.
+
+\sub{Proof of the transfer}
+Run the reduction of \#115 at order $2t$. Keep its intermediate sparse
+graph $H$ as well as the distinct rows $S$. The construction there
+gives $N$ vertices and $O_t(N)$ edges, with pairwise closure equal
+to the proper colorings of $H$. This uses the intermediate graph,
+since adding every implicit edge inferred from the table could lose
+sparsity. The uniform row frequencies through order $2t$ are those
+of all proper colorings. A first row of $S$ supplies a feasible log.
+Apply Sections~29--30. The number of examples $M$ is $\Theta_t(N)$.
+Every sample coloring is retained and every true coloring has the
+same positive number of permutations of that log. Both ranks and
+the stated fraction therefore transfer exactly. The largest feature
+multiplicity is one variable choice plus four unequal factor choices.
+
+\sub{Consequence for sampling}
+Under the same hypothesis, a polynomial-time sampler within $1/4$
+in total variation of the uniform law for the supplied log, even
+given the table, would imply $\mathrm{RP}=\mathrm{NP}$. Run it once
+and accept only a verified compatible order whose color vector lies
+outside $V$. This never accepts the preservation case. On the full-rank
+side it accepts with probability at least $3/4-2^{-\Omega_t(M)}$,
+which exceeds $1/2$ for large instances. In the reduction the latter
+case corresponds to 3-colorability. One may pad the source graph by
+isolated vertices to reach the size threshold.
+
+\band{The two results have different quantifiers. Here the local
+frequencies are supplied by polynomially many rows and $t$ is fixed.
+The linear audit budget in Theorem 1 is an identity of probability
+laws. We do not represent those laws by polynomially many rows,
+or infer NP-hardness for that particular code family.}
+
+\pg{Finite checks and reproduction}
+\sub{Finite checks}
+Run \texttt{python3 -B check\_histories.py} with assertions enabled.
+The accompanying output file uses Python 3.12.16 and the standard
+library. The checks concentrate on individual proof steps. The table
+uses the indicated small systems before the fixed subdivision.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{33mm}X@{}}
+\toprule
+\textbf{Instance}&\textbf{What is checked}\\
+\midrule
+Two equal bits&All 720 orders. The 560 exact orders are connected,
+with 104 undirected adjacent swaps across the two assignments.
+Groups and Gram matrices distinguish all 360 translation orbits.\\[3pt]
+One unequal pair&An exact subset recurrence counts 71,850,240 orders
+for each of the six proper colorings. A single fixed log contains
+144 orders, 24 per coloring.\\[3pt]
+Parity and equality&An exact recurrence accounts for all $14!$ orders
+by winner set. All 13 final vectors satisfy (7) and equiprobability.
+Four imperfect vectors allow multiple winner sets.\\[3pt]
+Seven-bit CSS pair&All 262,144 expanded assignments, 16 solutions
+and 1,552 translated runs. The test compares scores, supports,
+small projections and the defect bound.\\[3pt]
+Greedy paths&All 1,024 labeled simple graphs on five vertices.
+The predecessor test runs on 2,457,600 moves of a single item.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The subdivided seven-bit instance has 2,168 examples. We check all
+520 block boundaries on 32 runs. One adjacent swap replaces 271
+winners by 271 others and changes the label at fixed final weights.
+
+\sub{Testing the transfer calculation}
+On a fully occupied equality path, number the reversed priorities
+$s_0,\ldots,s_{2m+3}$ with two fixed values at each end. The crossing
+and interior factors in $T$ are exactly
+\[
+             \prod_{i=1}^{2m+2}\max(s_{i-1},s_i,s_{i+1}).
+\]
+The script integrates these factors using rational arithmetic. It
+keeps separate bivariate polynomials for $u<v$ and $u>v$ and
+uses the update
+\[
+       p'(v,w)=\int_0^1 p(u,v)\max(u,v,w)\,du .
+\]
+For $m=1,2,3$ all sixteen binary endpoint pairs agree with an
+independent ordered-simplex enumeration. For $m=12$ the largest
+observed $|R-1|$ on those sixteen pairs is about $1.424\cdot10^{-13}$.
+
+\band{The computation tests a finite set of endpoints. The uniform
+bound for all real endpoints and missing groups comes from Section~15.
+The checks do not certify the coding input, asymptotic estimates,
+or the conditional result of Section~31.}
+
+\pg{Sources and scope}
+\sub{Training histories and codes}
+\key{Training rule} The Kernel R proofs for the
+\href{\learn/Perceptron.lean}{positive perceptron} and
+\href{\learn/HingeSGD.lean}{hinge-loss SGD} give the guarded update
+interpretation. See also Thudi, Jia, Shumailov and Papernot,
+\href{https://www.usenix.org/conference/usenixsecurity22/presentation/thudi}
+{On the Necessity of Auditable Algorithmic Definitions for Machine
+Unlearning} (2022). Our dataset stays fixed and each example occurs once.
+
+\key{Code input} Leverrier and Z\'emor,
+\href{https://arxiv.org/abs/2202.13641}{Quantum Tanner codes} and
+\href{https://arxiv.org/abs/2208.05537}{Decoding quantum Tanner codes}.
+We use the precise expansion statements collected in Golowich and
+Kaufman, \href{https://doi.org/10.4230/LIPIcs.ITCS.2024.54}{ITCS 2024,
+paper 54}, Sections 3.2--3.4, especially Definition 14 and Theorem 16.
+
+\sub{Mixing and perfect simulation}
+\key{Dynamics} Hong, Guo and Lucas,
+\href{https://arxiv.org/abs/2403.10599}{Quantum memory at nonzero
+temperature in a thermodynamically trivial system}, study dynamical
+bottlenecks for codes. Here moves act on permutations. The greedy
+output need not move locally, which motivates Lemma 3.
+
+\key{Coupling} Propp and Wilson,
+\href{https://www.math.cmu.edu/\string~af1p/Teaching/MCC17/Papers/propp_wilson.pdf}
+{Exact sampling with coupled Markov chains and applications to
+statistical mechanics} (1996), introduced coupling from the past.
+See also Feng, Guo and Yin,
+\href{https://arxiv.org/abs/1907.06033}{Perfect sampling from spatial
+mixing}. Our argument derives the shared update probability directly
+for the continuous priority law obtained by integrating the paths.
+
+\sub{Separate conditional result}
+\key{Conditional application} \href{\clos}{The rank of the pairwise
+closure}, proposed in \href{\repo/pull/115}{Kernel R \#115}, revision
+\texttt{d8fb8a81}, especially pp.~1, 7--11. Its frequency and hardness
+claims enter Proposition 8 only.
+The binary construction, the spectrum of the adjacent walk and the
+exact sampler of Theorem 2 do not rely on that preprint.
+
+\sub{Interpretation}
+The probability space in Theorems 1 and 2 is the uniform law on
+orders that give the prescribed final weights. The estimates concern
+the time to sample such orders. Training on any one of them takes
+a single pass. We do not assume that a uniformly shuffled dataset
+usually gives the prescribed weights.
+
+The observation model omits the names at the visit positions, except
+through the explicitly budgeted probes. The public log includes the
+scores of every example at every training step, with columns indexed
+by its time of visit. A fully named score matrix would be a different
+observation model.
+
+\smallskip
+{\small\color{slate}The proofs in this manuscript have not been
+formalized in Lean. The links above identify the sources used.}
+\end{document}

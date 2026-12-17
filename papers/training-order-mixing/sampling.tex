@@ -1,0 +1,663 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Sampling separated distributions with decision trees and shallow circuits},
+pdfsubject={Random restrictions, entropy and training histories}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{3.5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Sampling separated distributions}
+\fancyhead[R]{\color{teal}\caps{Research preprint}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 16 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\ov}{\operatorname{ov}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Sampling \enspace / \enspace Algorithms and complexity}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+Sampling separated distributions\\with trees and shallow circuits\par}
+\vspace{6pt}
+{\large\itshape An entropy argument for adaptive probes, with an application
+to training orders\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+Consider a target distribution whose mass is split among exponentially
+many labels. Changing a label requires changing a linear number of
+output symbols. How many independent fair bits must a generator
+inspect to produce each symbol? All symbols may use the same seed.
+
+\band{\textbf{Proposed bounds.} On $N$ symbols with constant relative
+separation and label min-entropy $\Omega(N)$, an adaptive decision
+forest of depth $q$ per symbol has overlap at most $2^{O(1)-\Omega(N/q)}$
+with the target. For binary outputs a depth-$D$ circuit of size $S$
+with unbounded AND and OR gates has overlap at most
+$2^{O_D(1)-\Omega_D(N/(\log S)^{D-1})}$. Overlap is one minus total
+variation. Exceptional target mass is added to both bounds.}
+
+The proofs permit arbitrary numbers of seed bits. They apply to any
+asymptotically good binary code under its uniform law, as well as to
+targets with many outputs per label. For linear codes the size threshold
+at constant error matches the parity construction for each fixed depth
+$D\ge2$.
+
+\sub{Application to training orders}
+On the binary family of \emph{When audits miss slow mixing in training
+orders}, the optimal probe depth for generating each visit position
+to constant total variation error is $\Theta(M)$ for $M$ examples.
+The upper bound gives exponentially small error. For the indicators
+of the updating examples we also obtain a matching circuit size threshold.
+
+\sub{Method}
+Under a random partial reveal of the seed, recovering the label still
+requires entropy. A short common decision tree can recover it as soon
+as sufficiently many outputs are fixed. We prove a restriction estimate
+for this stopping rule and give all details of the switching argument.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
+\enspace / \enspace 16 December 2026\par
+Companion manuscript for review. The general bounds are self-contained.}
+
+\pg{Model and statements}
+Let $\nu$ be a distribution on a finite output space. A good set
+$G$ has mass at least $1-\varepsilon$ and has a labeling $L$ with
+\[
+             \nu\{y\in G:L(y)=z\}\le 2^{-k}\quad\text{for every }z .
+\]
+An output of the generator is obtained by a deterministic map $D_0$
+from $N$ symbols. We require that two symbol vectors giving good
+outputs of different labels differ in at least $\delta N$ positions,
+where $0<\delta\le1$. The map can include sorting or declare a
+malformed output invalid. For a law $P$ put
+\[
+            \ov(P,\nu)=\sum_y\min(P(y),\nu(y))=1-\TV(P,\nu).
+\]
+Constants in the next statements are absolute unless subscripted.
+
+\sub{Theorem A. Adaptive probes}
+Each symbol is computed by its own binary decision tree on the
+\emph{same} independent fair bits. Only the bits are shared. Probes
+can depend on earlier answers within each tree. Write $T$ for the
+sum of all tree path lengths on the realized seed, with no discount
+for sharing addresses across trees. For every $q\ge1$,
+\[
+ \ov(P,\nu)\le\varepsilon+\Pr[T>qN]+
+                    2^{O(1)-\Omega(\delta^2 k/q)} .              \tag{1}
+\]
+If all depths are at most $q$, replace $\delta^2$ by $\delta$.
+The number of possible symbols and the length of the seed do not
+enter the estimate.
+
+\sub{Theorem B. Bounded-depth circuits}
+For binary symbols use a depth-$D$ circuit of unbounded fan-in AND
+and OR with literals and constants at its inputs. Depth counts
+gate layers. For fixed $D\ge1$ and size $S\ge2$,
+\[
+ \ov(P,\nu)\le\varepsilon+
+             2^{O_D(1)-\Omega_D(\delta k/(\log S)^{D-1})}.       \tag{2}
+\]
+Count gates, wires and output pins in $S$. We can use layered circuits
+since padding shorter paths with fan-in-one gates costs a factor
+bounded in terms of $D$. Internal negations can be moved to literals
+using both polarities of each gate.
+
+All information quantities and logarithms are in base two. A bound
+larger than one is simply vacuous.
+
+\pg{Entropy surviving a restriction}
+Let $U$ be uniform on $m$ bits and let $F$ be the full output map,
+including $D_0$. A $p$-restriction independently erases each seed bit
+with probability $p$, leaving a star there. Other bits are revealed.
+First consider any seed law $X$ dominated pointwise by $2^r U$,
+supported on good outputs and inducing no label probability above
+$2^{r-k}$. Write $Z=L(F(X))$, $J$ for the revealed positions and
+$\rho=(J,X_J)$ for the restriction. The erasures are independent of
+the seed.
+
+\sub{An information inequality}
+We have $H(X)\ge m-r$ and $H(Z)\ge k-r$. Since $Z$ is determined
+by $X$, the entropy chain rule gives
+\[
+\begin{aligned}
+ H(Z\mid \rho)
+   &=H(Z)+H(X_J\mid J,Z)-H(X_J\mid J)\\
+   &\ge H(Z)+(1-p)H(X\mid Z)-(1-p)m\\
+   &\ge p k-r.
+\end{aligned}\tag{3}
+\]
+Indeed each revealed coordinate contributes at least its entropy
+given $Z$ and \emph{all} preceding coordinates, and is included with
+probability $1-p$. This proves the subset entropy bound used here.
+
+\sub{Paying for a short common tree}
+Suppose for each restriction there is a decision tree of depth
+$h(\rho)$ on the remaining bits that determines $Z$ on the promised
+support. Suppose also, under a uniform seed, for every integer $t\ge1$,
+\[
+                       \Pr_U[h(\rho)>A t]\le 2^{-t}.
+\]
+Under $X$ the tail is at most $\min(1,2^{r-t})$. For fixed $\rho$ the
+output label is determined by the leaf, so
+\[
+                 H(Z\mid\rho)\le\E_X h(\rho)\le A(r+4).
+\]
+Summing the tail is important when $p$ is small. A single exceptional
+event charged the entire label length would give a weaker bound.
+With (3) we obtain
+\[
+                         r\ge pk/(1+A)-4 .                       \tag{4}
+\]
+
+\pg{From overlap to a decoding problem}
+\sub{Selecting just the common mass}
+Let $E$ be a seed event, for example $T\le qN$, and put
+$P_E(y)=\Pr[F(U)=y, E]$. This is a subprobability law. Define
+\[
+           \beta=\sum_{y\in G}\min(P_E(y),\nu(y)).
+\]
+Then $\ov(P,\nu)\le\varepsilon+\Pr[E^c]+\beta$. If $\beta=0$ we
+are done. Otherwise set $r=\log(1/\beta)$. For every good output
+$y$ with positive $P_E(y)$, retain a fraction
+$\min(1,\nu(y)/P_E(y))$ of its seed mass in $E$. Discard the rest
+and normalize. The resulting law $X$ satisfies
+\[
+                 X(x)\le 2^r U(x),\qquad
+                 \Pr[F(X)=y]\le 2^r\nu(y).
+\]
+In particular it satisfies the hypotheses of Section~2. Fractional
+retention is only a way to define the law used in the proof.
+
+\sub{When can we stop?}
+For a vector of functions $f_1,\ldots,f_N$, call a coordinate
+unresolved under a restriction if the restricted function is
+nonconstant on the remaining subcube. Write $h_\eta$ for the least
+depth of a common decision tree whose every leaf leaves at most
+$\eta N$ coordinates unresolved. The query strategy can depend on the
+restriction. No efficient construction of an optimal strategy is needed.
+
+When $\eta<\delta$, such a leaf for the actual symbol functions
+determines the label on the good support. More generally, suppose
+we replace the functions with proxies that differ from the correct
+symbol vector in at most $\gamma N$ places on each promised input.
+At a leaf two possible true vectors then differ in at most
+$(\eta+2\gamma)N$ positions. Thus $\eta+2\gamma<\delta$ suffices.
+
+\band{The tree need only determine a label on the selected mass.
+The restriction bounds below hold on the entire seed cube, independently
+of this selection. The factor $2^r$ in Section~2 accounts for the
+change of measure.}
+
+\pg{A restriction bound for arbitrary decision trees}
+Suppose every symbol has a decision tree of depth at most $q\ge1$.
+Remove repeated queries along a path. For $0<\eta<1$ and
+$p=\eta/(8q)$ we claim
+\[
+                         \Pr_U[h_\eta>t]\le 2^{-t}
+                       \quad(t=1,2,\ldots).                      \tag{5}
+\]
+To prove this fix a restriction with $h_\eta>t$. Sample a list of
+$t$ independent uniform output indices. At each step ask for the
+next index to be unresolved. It has a first star on its tree path
+when following the currently fixed answers. Query that bit and take
+a branch decreasing the minimum remaining depth by at most one.
+Such a branch exists since a query followed by two optimal subtrees
+is a valid common tree. At every step more than $\eta N$ indices
+are unresolved. The probability of completing all $t$ steps is at
+least $\eta^t$.
+
+\sub{Encoding the restriction for a fixed list}
+For each successful restriction choose a witnessing path. Fill the
+$t$ queried stars with their actual branch values, obtaining $\rho'$.
+Record the position of each query in its own tree path, in $[q]$.
+This is injective given the list. Follow each tree under $\rho'$ up
+to its recorded query. All earlier bits on that path were fixed at
+that step, so later fillings cannot change them. This identifies
+the $t$ distinct addresses to turn back into stars.
+
+Under the uniform seed each star has probability $p$ and each fixed
+value probability $(1-p)/2$. The original restriction has probability
+$(2p/(1-p))^t$ times that of $\rho'$. Summing over the $q^t$ records
+and averaging over lists gives
+\[
+           \Pr_U[h_\eta>t]\le
+                       \left(\frac{2pq}{(1-p)\eta}\right)^t .
+\]
+This proves (5).
+
+\sub{Proof of Theorem A}
+For bounded depth take $\eta=\delta/2$, $E$ the entire seed space,
+and use (4) with $A=1$. For the aggregate version use $E=\{T\le qN\}$.
+Truncate each tree at depth $\lceil4q/\delta\rceil$, returning a
+default at unfinished leaves. On $E$ at most $\delta N/4$ answers
+change. Take $\eta=\delta/4$ and use Section~3 with the truncated
+trees. This proves (1). Even an infinite fair tape needs only finitely
+many addresses on bounded-depth paths.
+
+\pg{Stopping with a few unresolved circuit outputs}
+Consider $N$ functions, each a disjunction of terms of width at
+most $w$, or a conjunction of clauses of width at most $w$.
+Complement the latter functions so all are DNFs. Order terms and
+their literals once and for all, deleting inconsistent terms and
+repeated literals. For any $0<p<1$ and integer $t\ge1$,
+\[
+       \Pr_U[h_\eta>t]\le
+       \eta^{-t}\sum_{a\ge t}
+                  \left(\frac{8pw}{1-p}\right)^a.                 \tag{6}
+\]
+
+\sub{Random indices at the last layer}
+As in Section~4 choose an independent uniform output index at each
+stage. If unresolved, take its first term that has not been falsified.
+At least one variable there is live. Query \emph{all} the live variables
+of that term. Among the answer vectors choose one that decreases
+the optimal remaining depth by at most the number queried. Continue
+until at least $t$ variables have been queried. If $h_\eta>t$, before
+that stopping time more than $\eta N$ choices are always available,
+and at most $t$ stages are needed. Success has probability at least
+$\eta^t$ over the index list.
+
+\sub{Decoding a witness}
+For a fixed list choose a witness with $a$ queried variables. In a
+new restriction fill them with values \emph{satisfying their respective
+terms}. For each queried variable record its position within its
+term, an end-of-term bit and its actual branch value. There are at
+most $(4w)^a$ records.
+
+In the filled restriction the first chosen term is the first satisfied
+term of the first indicated DNF. Earlier terms were already falsified.
+The record recovers the altered addresses in it. Set these to their
+actual branch values before proceeding to the next indicated DNF.
+The same reasoning applies inductively. Erasing every recovered
+address yields the original restriction. This gives (6) by the
+probability ratio of Section~4.
+
+\band{Only the last layer may leave outputs unsettled. The factor
+$\eta^{-t}$ comes from choosing among many eligible outputs. Recording
+an arbitrary index per term would instead introduce a dependence
+on $N$ at this step.}
+
+\pg{A common partial tree for intermediate gates}
+We include the standard multi-switching argument to specify the
+parameters. Let there be at most $S$ width-$w$ DNFs or CNFs, with
+$h=\lceil\log S\rceil\ge1$. Under a $p$-restriction, except with
+probability at most
+\[
+             \sum_{a\ge t}\left(\frac{64pw}{1-p}\right)^a,        \tag{7}
+\]
+a common tree of depth at most $t$ leaves each function computable
+by its own decision tree of depth at most $h$ at every leaf.
+
+\sub{Building the common tree}
+Complement CNFs as before. For a single DNF the canonical tree
+repeatedly queries all remaining variables of the first nonfalsified
+term, stopping when a term is satisfied or all are falsified.
+At a common node, if any gate has a canonical path longer than $h$,
+pick such a gate and such a path by a fixed rule. On this \emph{virtual}
+path take whole terms up to and including the first time the number
+of queries exceeds $h$. The common tree queries this entire batch
+of distinct variables, branching on their \emph{actual} values.
+Then repeat. This procedure terminates and has the claimed leaf
+property. It remains to bound its depth.
+
+\sub{Encoding a long branch}
+If the depth exceeds $t$, follow a witnessing branch through whole
+batches until at least $t$ variables have been queried. Write $a$
+for their total number. As in Section~5 fill each queried variable
+to satisfy its term. For each variable record its position, a term
+delimiter, a batch delimiter, the virtual path bit and the actual
+bit. Record also the gate index per batch. Because each batch has
+more than $h$ variables, all indices together cost at most $a$ bits.
+Thus there are at most $(32w)^a$ records.
+
+Decode the selected gate's terms in order, just as in Section~5,
+replacing recovered bits by their virtual values inside each batch.
+When the batch ends replace those by their actual values. Earlier
+falsifications now agree with those at the start of the next batch.
+The reconstruction is injective, so the probability ratio for $a$
+stars proves (7). No bound on the number of terms is needed.
+
+\pg{Proof of the circuit bound}
+Let $0<\eta<1$, $h=\lceil\log S\rceil$, and $C_D=2^{D+12}$.
+Take successive restrictions, one per circuit layer. At each stage
+only bits still live are eligible, and fixed bits keep their values.
+Use widths $w_1=1$ and $w_j=h$ for $j>1$. The live probabilities
+at intermediate layers are $1/(C_D w_j)$ and at the final layer
+$\eta/(C_D w_D)$. The composed restriction has live probability
+\[
+                        p=\frac{\eta}{C_D^D h^{D-1}} .
+\]
+This includes depth one. All newly fixed values are independent fair
+bits under the uniform seed.
+
+\sub{Layer reduction}
+At layer one an OR is a width-one DNF and an AND a width-one CNF.
+Apply Section~6 with depth budget $t$ at each intermediate layer.
+At a surviving leaf every gate of that layer is a decision tree of
+depth at most $h$. Such a tree has both a width-$h$ DNF and a
+width-$h$ CNF, by its paths. An OR above it can therefore use a
+width-$h$ DNF, and an AND a width-$h$ CNF. At the final layer use
+Section~5 with depth budget $t$.
+
+Conditional on previous stages, each previous leaf has its path
+variables fixed. Further restrictions on the other live variables
+have the required product law. Take a union bound over the previous
+leaves, disregarding any newly inconsistent ones. The old tree can
+be pruned when an earlier queried variable becomes fixed. This
+justifies applying the estimates without an independence assumption
+between leaves.
+
+For each leaf (6) or (7) gives failure probability at most
+$2^{-(D+3)t}$, by summing the geometric series. In (6) use $a\ge t$
+to absorb $\eta^{-t}$. At stage $j$ there are at most $2^{(j-1)t}$
+leaves to consider. Summing over the $D$ stages gives
+\[
+                     \Pr_U[h_\eta>Dt]\le 2^{-t}.
+\]
+The existence of a tree for the composed restriction suffices even
+if the intermediate restrictions are no longer available.
+
+\sub{Conclusion}
+Take $\eta=\delta/2$, $E$ the entire seed space and $A=D$ in (4).
+This proves (2). The bound uses the number of layers before the last
+one in the power of $\log S$.
+
+\pg{Codes, storage and the size threshold}
+\sub{Uniform codewords}
+Let $\nu$ be uniform on a binary code of $2^k$ words of length $N$
+and minimum distance $\delta N$. Take the word itself as label.
+For constant $\delta>0$ and $k=\Omega(N)$, (1) at depth $q$ and
+(2) at circuit depth $D$ bound the respective overlaps by
+\[
+             2^{O(1)-\Omega(N/q)},\qquad
+             2^{O_D(1)-\Omega_D(N/(\log S)^{D-1})}.
+\]
+Neither bound uses linearity. In fact one can decode a vector
+within distance $\delta N/4$ of the code by nearest word, rejecting
+ties or larger distances. Different accepted labels then require
+distance at least $\delta N/2$ between the raw outputs. The same
+bounds up to constants apply to that decoded generator.
+
+\sub{Redundancy}
+Suppose each word is stored losslessly using $k+r$ bits and each
+output bit is recovered exactly from that representation using its
+own depth-$q$ decision tree. A uniform random memory string gives
+at least $2^{-(k+r)}$ mass to each word, so the overlap is at least
+$2^{-r}$. Thus $q(r+1)=\Omega(N)$ for a good code. The same storage
+argument with (2) gives $(r+1)(\log S)^{D-1}=\Omega_D(N)$.
+The probe corollary can also be seen by erasing a small fraction
+of a valid memory string and decoding from the unaffected coordinates.
+
+\sub{Matching size for linear codes}
+For each fixed $D\ge2$ constant overlap requires
+$S\ge 2^{\Omega_D(N^{1/(D-1)})}$. For a linear code a generator
+matrix turns $k$ fair bits into a uniform word using one parity per
+output. Both polarities of parity on $N$ bits admit depth-$D$
+circuits of either top gate type and size $2^{O_D(N^{1/(D-1)})}$.
+
+For completeness let $b=\lceil N^{1/(D-1)}\rceil$. Combine bits in a
+tree of fan-in at most $b$ with $D-1$ levels. For each small parity
+use its truth-table DNF or CNF of size $2^{O(b)}$. Supply both output
+polarities. At each interface choose the lower subcircuits' top gates
+to match the upper subcircuit's bottom gates, merging the layers.
+This gives depth $D$ including the first two layers, with the polynomial
+overhead absorbed in the size bound.
+
+\pg{Training histories as a separated target}
+We now use the companion manuscript \emph{When audits miss slow
+mixing in training orders}, abbreviated below as Orders. We apply
+its binary construction to the uniform law $\mu$ on exact orders.
+There are $M$ distinct examples. Write $W(\pi)$ for the updating
+examples of an order $\pi$.
+
+\sub{Indicators indexed by example identity}
+Consider the target vector $(\id_{\{i\in W(\pi)\}})_{i=1}^M$.
+This differs from the flags indexed by \emph{time} in the public log.
+By Orders, Sections 3--6, the hidden label has $\ell=\Omega(M)$
+uniform bits and is a function of the vector. A change of label
+requires a change of $\Omega(M)$ indicators, by the distance of
+the quotient and inequality (4) there. No exceptional set is needed.
+
+Hence depth-$D$ circuits for these indicators with any fixed positive
+overlap require size $2^{\Omega_D(M^{1/(D-1)})}$ for fixed $D\ge2$.
+This size suffices for \emph{exact} generation. Generate a uniform
+word of the binary code by its basis. Winner sets occur equally often.
+Each indicator tests a particular allowed bit or tuple, a conjunction
+of at most three affine parity tests on the basis coefficients. Use
+the parity circuits in Section~8 with top AND and merge those gates.
+
+\sub{The complete permutation}
+Let $G$ consist of nonexceptional exact orders from Orders, Lemma 3
+and Section 10. Its missing mass is at most $e^{-bM}$. If one such
+order can be turned into another by deleting and reinserting at most
+$cM$ examples, they have the same label. Each label on $G$ has mass
+at most $2^{-\ell}$.
+
+Represent an order by one symbol per position giving its example
+name, or by one rank per named example. Two valid permutations
+differing in $h$ such symbols agree off at most $h$ examples. Thus
+different labels on $G$ require distance at least $cM$.
+One may even generate an arbitrary key for each example and sort
+using a fixed tie rule. Changing $h$ keys also preserves the relative
+order of all the others.
+
+\band{The tree bound uses whole symbols. With standard binary
+encodings of names or ranks, (2) applies with relative bit separation
+$c/\lceil\log M\rceil$. We claim the matching circuit threshold above
+only for the winner indicators.}
+
+\pg{Optimal probe depth for the whole order}
+\key{Theorem C} For either position or rank output on the binary family
+in Orders, the following statements hold.
+\begin{enumerate}
+\item Every sampler of overlap at least a fixed $\gamma>0$ needs
+$\Omega_\gamma(M^2)$ expected total probes, summed over the $M$
+trees using a common fair tape.
+\item An exact sampler exists whose maximum number of probes among
+the $M$ trees is $O(M)$ in expectation. With a fixed budget of $K M$
+per tree the law can be sampled to error $e^{-\Omega(M)}$ in total
+variation, for a sufficiently large absolute $K$ on this family.
+\end{enumerate}
+The model gives each tree its own local computation. All use the
+same indexed fair bits but cannot inspect one another's work. On
+the rare truncation event the bounded generator may give an invalid
+output. The exact generator always returns a permutation almost surely.
+
+\sub{Lower bound}
+In (1) use Section~9 and take $q=\kappa M$ for a sufficiently small
+constant $\kappa$ depending on $\gamma$ and the family. For all
+large $M$ the last term is at most $\gamma/4$, as is the exceptional
+mass. Thus $\Pr[T>\kappa M^2]\ge\gamma/2$. This gives the claimed
+expectation bound. The same proof covers the key representation and
+the indicator vector. It allows arbitrary dependence between different
+outputs through the common random bits.
+
+\sub{Plan for the upper bound}
+Each tree separately simulates the same sampler of Orders, Sections
+13--18. Reserve disjoint indexed bit streams for distinct random
+choices using a fixed deterministic ordering. A tree can store
+previously read bits locally. All trees first generate the same
+uniform winner set and the same lazy priority representation.
+Each then finds just its requested answer. We show that with
+probability $1-e^{-\Omega(M)}$ \emph{all} queries fit the budget
+simultaneously.
+
+The probe cost of simulating a random choice counts the number of
+fair bits read, independent of the arithmetic cost. Uniform real
+numbers are represented by binary prefixes extended as necessary.
+Dyadic ties have probability zero. For exact generation we prove
+tails also above the displayed budget, to justify the expectation.
+
+\pg{Cost of the common part of the sampler}
+In this and the next section the notation $e^{O(M)-\Omega(t)}$
+denotes a bound $C e^{C M-c t}$ with constants fixed by the family.
+An upper bound of that form on $\Pr[\text{cost}>t]$ implies both an
+$O(M)$ mean and an exponential tail beyond a sufficiently large
+multiple of $M$.
+
+\sub{Updates and trials}
+Sampling the winner vector by linear algebra takes $O(M)$ bits.
+In the backward exploration of Orders, Section 17, there are at most
+$M$ initial requests. Each newly visited update uses two bits for a
+flag and adds at most three requests with probability $1/4$, otherwise
+none. Skip duplicate requests. The flags of newly visited updates
+are fresh. To process more than $t$ distinct requests one needs
+\[
+                     M+3\,\mathrm{Bin}(t,1/4)>t
+\]
+under a domination using additional unused flags if the exploration
+stops early. For $t\ge8M$ the required fraction exceeds the mean
+by a positive constant, giving the desired tail by a binomial bound.
+
+Condition on the records and flags. Proposal draws use rejection
+with a uniform positive lower bound on success. For each endpoint,
+after the first flagged acceptance test every fresh conditional trial
+succeeds with probability at least $3/4$. The path interiors also
+have a uniform positive acceptance bound. Hence each record or
+path costs a number of elementary comparisons with uniformly bounded
+exponential moment at some positive argument. Indeed a geometric
+number of batches of geometrically bounded length has this property
+by summing the geometric series at a sufficiently small argument.
+Uniform conditional bounds suffice by iterated conditioning.
+Consequently the total number of comparisons has tail
+$e^{O(M)-\Omega(t)}$.
+
+\sub{Precision of comparisons}
+At precision $p$ bits the thresholds of Orders, Section 18, can be
+enclosed within $O(2^{-p})$ using $p+O(1)$ bits of constantly many
+inputs. The test uniform is fresh given the threshold and past trials,
+with density at most four even given its flag. So needing more than
+$C(p+1)$ probes costs probability $O(2^{-p})$. Cache prefixes locally.
+These conditional exponential moments again give the claimed tail
+for total probes. Explicitly, split at $\lfloor\epsilon t\rfloor$
+comparisons, pad shorter runs with zeros and use the exponential
+moment bound for this many comparisons with $\epsilon$ small.
+
+\pg{Reading one rank or one position}
+\sub{The multiset of priorities}
+Conditional on any particular winner set $W$, Section 14 of Orders
+samples the original uniform priorities conditioned on that greedy
+outcome. This conditioning only concerns their ordering. The sorted
+list therefore has exactly the order-statistics law of $M$ independent
+uniform points. This remains true after mixing over winner sets.
+The statement concerns the unordered collection. Priorities tied to
+specific example names may be dependent.
+
+Each retained priority can be approximated to $2^{-p}$ with $p+O(1)$
+bits from each of constantly many stored uniform streams. This follows
+for winners directly from the proposals, and for losers by the product
+and maximum formula of Orders, Section 14.
+
+\sub{Selection by interval refinement}
+For the rank of a named item, compare the others with its key, refining
+uncertain comparisons. For the name at a given position, estimate
+all remaining keys within $\epsilon=2^{-p}$. The requested order
+statistic of the estimates differs from the true one by at most
+$\epsilon$. Discard each key whose estimate differs from that pivot
+by more than $2\epsilon$, updating the requested position by the number
+discarded before it. This keeps the true pivot and removes every key
+at distance greater than $4\epsilon$. Increase $p$ one bit at a time
+and cache all queried bits.
+
+For either task, writing $x$ for the true pivot, the additional probe
+cost is bounded by a constant times
+\[
+           M+\sum_{y\ne x}\log(1/|y-x|).
+\]
+The pivot itself needs at most the maximum precision used, which is
+absorbed in this bound.
+
+\sub{Simultaneous cost bound}
+The maximum of this expression over pivots is symmetric in the keys.
+Use independent uniforms to estimate it. Conditional on one key $x$,
+each other key contributes a factor with mean
+\[
+                \int_0^1|y-x|^{-1/2}\,dy\le 4 .
+\]
+Thus the probability that any such sum exceeds $t$ is at most
+$M 4^{M-1}2^{-t/2}$. Together with Section~11 this proves Theorem C
+by truncating each tree at $KM$ probes. Only finitely many bit
+addresses occur in the truncated trees. They can be renumbered to
+obtain a finite common uniform seed.
+
+\pg{Prior work and checks}
+\sub{Sampling lower bounds}
+Lovett and Viola, \href{https://eccc.weizmann.ac.il/report/2010/115/}
+{Bounded-depth circuits cannot sample good codes}, and Beck,
+Impagliazzo and Lovett,
+\href{https://eccc.weizmann.ac.il/report/2012/042/}
+{Large deviation bounds for decision trees and sampling lower bounds
+for AC$^0$-circuits}, study the good-code case and the connection
+to storage. For comparison, Theorem 3.2 of the latter report gives
+an exponentially small overlap in a fractional power of $N$ in its
+stated size range. Here (2) gives an explicit dependence on $\log S$
+and allows a separated labeling on a high-mass subset.
+
+See also Viola, \href{https://doi.org/10.4230/LIPIcs.CCC.2023.26}
+{New sampling lower bounds via the separator}, for cell-probe
+samplers and the connection between overlap and redundancy.
+
+\sub{Switching arguments}
+H\aa stad, \href{https://doi.org/10.1137/120897432}
+{On the correlation of parity and small-depth circuits}, proves
+the parity correlation bound with scale $N/(\log S)^{D-1}$.
+Servedio and Tan,
+\href{https://www1.cs.columbia.edu/\string~rocco/Public/ST17itcs.pdf}
+{What circuit classes can be learned with non-trivial savings?},
+give a convenient common partial tree formulation. Section~6
+includes the multi-switching proof used here. The last-layer argument
+in Section~5 stops once a small fraction of outputs remains live.
+
+\sub{Scope of the checks}
+Run \texttt{python3 -B check\_restrictions.py}. The script uses small
+adaptive trees and DNFs to enumerate restrictions. It checks witness
+decoding, the use of distinct virtual and actual answers, and
+recovery of labels from partially fixed vectors. It also checks
+selection by refinement against direct sorting.
+
+Theorems A and B use no results about training or quantum codes.
+Theorem C uses the construction, stability lemma and sampling
+algorithm in \emph{When audits miss slow mixing in training orders},
+Sections 3--10 and 13--18. The tree model charges probes separately
+to every output. It does not lower bound the runtime of an algorithm
+that may share arbitrary intermediate computations across outputs.
+
+\smallskip
+{\small\color{slate}These are mathematical proofs proposed for review.
+The finite checks do not certify the asymptotic claims. No priority
+claim or formal verification is implied.}
+\end{document}
