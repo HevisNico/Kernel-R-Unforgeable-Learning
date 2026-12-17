@@ -54,7 +54,7 @@ The upper bound on length applies to every function. After reading a fixed prefi
 
 **Existence and efficient evaluation.** The [Lean proof of Theorem 13](learning-manufacture/lean/ExposureOptimal.lean) establishes the optimal length and its attainment without a bound on evaluation time. The [proof for projected inversion](learning-manufacture/lean/ExposureWeilOptimal.lean) uses the [formalized simple-pole estimate](learning-manufacture/lean/ArithWeilSimplePole.lean).
 
-**Explicit constructions.** [Theorem U][condense] in [PR #100][pr100] attains the optimal length up to an additive constant in uniform polynomial time when $k$ and $n-k$ grow and $k/n$ stays a fixed positive distance from $1/2$. Near the midpoint, [Theorems BZ and CA][offsets] isolate the remaining public choices in a table of offsets. For $0.49n\le k\le 0.51n$, Theorem BZ uses $O_\varepsilon(n)$ public bits. Choosing the offsets uniformly in polynomial time for unrestricted adaptive observers remains open.
+**Explicit constructions.** [Theorem U][condense] attains the optimal length up to an additive constant in uniform polynomial time when $k$ and $n-k$ grow and $k/n$ stays a fixed positive distance from $1/2$. Near the midpoint, [Theorems BZ and CA][offsets] isolate the remaining public choices in a table of offsets. For $0.49n\le k\le 0.51n$, Theorem BZ uses $O_\varepsilon(n)$ public bits. Choosing the offsets uniformly in polynomial time for unrestricted adaptive observers remains open. See [permutations and range avoidance](#adaptive-exposure-and-range-avoidance).
 
 **The same function in both experiments.** For growing $k=o(n)$ and $r=k-\lfloor(\log_2\log_2 k)/2\rfloor$, Theorem 15 gives limiting advantages of zero and one for the same projected inverse. This separation holds beyond the explicit range of Theorem 13. Section 8.4 discusses the earlier separations of Dodis, Sahai and Smith and of Reshef.
 
@@ -152,11 +152,11 @@ Under the query budget in D, an exact OR of computations recognising the image r
 
 ## Manuscripts
 
-The first table lists manuscripts on `main`. See [preprints in pull requests](#preprints-in-pull-requests) for work on other branches. The last column links to [Lean proofs](#verification) where available. **Paper** denotes a manuscript argument. Finite checks cover examples or specific steps.
+The table and the sections on [colorings and local counts](#the-span-of-proper-3-colorings) and [adaptive exposure](#adaptive-exposure-and-range-avoidance) cover manuscripts on `main`. See [preprints in pull requests](#preprints-in-pull-requests) for other branches. **Paper** denotes a manuscript argument. Finite checks cover examples or specific steps. [Lean proofs](#verification) apply to the linked statements and hypotheses.
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
-| [The NP-completeness of Andreev’s problem](papers/andreev/README.md) · [PDF](papers/andreev/Andreev.pdf) | Decision is NP-complete and counting is #P-complete both for equal list sizes and for any fixed rational rate in $(0,1)$ | [Lean, Theorems 1 and 2](papers/andreev/README.md#lean-proofs) in [PR #107][pr107] · [Examples](papers/andreev/check_andreev.py) |
+| [The NP-completeness of Andreev’s problem](papers/andreev/README.md) · [PDF](papers/andreev/Andreev.pdf) | Decision is NP-complete and counting is #P-complete both for equal list sizes and for any fixed rational rate in $(0,1)$ | [Lean, Theorems 1 and 2](papers/andreev/README.md#lean-proofs) · [Examples](papers/andreev/check_andreev.py) |
 | [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
 | [Middle bit of multiplication](papers/middle-bit-obdd/README.md) · [PDF](papers/middle-bit-obdd/main.pdf) | $\Omega(2^n)$ nodes for every OBDD order on two $n$-bit factors | [Lean, Theorem 1 and Corollary 7](papers/middle-bit-obdd/README.md#lean-proofs) |
 | [Optimal OBDD size](papers/middle-bit-obdd-six-fifths/README.md) · [PDF](papers/middle-bit-obdd-six-fifths/main.pdf) | $\Theta(2^{6n/5})$ nodes for the best variable order | [Lean, both bounds](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) · [Cut certificate](papers/middle-bit-obdd-six-fifths/cut.json) |
@@ -180,31 +180,56 @@ The first table lists manuscripts on `main`. See [preprints in pull requests](#p
 
 The [learning systems manuscript](archive/PAPER-learning-systems.md) contains the original circuit embedding and history recovery arguments. See the [proof overview](learning-manufacture/OVERVIEW.md) for the individual reductions and assumptions.
 
-### Preprints in pull requests
+### The span of proper 3-colorings
 
-The paper links below point to fixed revisions. See [Lean proofs in pull requests](#proofs-in-pull-requests) for the scope of formal verification.
-
-#### Quantified derandomization and shifted tables
-
-[PR #109][pr109] contains two preprints with a shared [guide and reproduction instructions][shifted].
-
-- **[Quantified derandomization for polynomials and depth-three circuits][quantified]** · [Zenodo][qzen]. The paper addresses [Open Problems 6 and 7 in Roei Tell’s survey][tell]. For fixed $C\ge 1$, a list indexed by $O_C(\log(n+1))$ bits hits every nonzero polynomial function of degree at most $d$ over $\mathbb F_q$ whose fraction of zeros is at most $Cq^{-d}$. The seed length is $o(d\log n)$ when $d$ grows. For XOR–AND–XOR circuits with at most $n^c$ middle gates and at most $2^{n^\alpha}$ exceptions to a common bit, a majority over a Hamming ball recovers that bit for all sufficiently large $n$. Any fixed integer radius $k>c/(1-\alpha)$ suffices for fixed $c>0$ and $0<\alpha<1$.
-- **[One-bit leakage from shifted tables and adaptive derandomization][consensus].** Each table reveals one bit about an address obtained by shifting a hidden index. The paper bounds the leakage about projections of the seventh power of the index and studies when a collection of such reads can agree on a word.
-
-#### The span of proper 3-colorings
-
-Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb F_3$, can one more coloring increase the rank? Three preprints study how much local information can be supplied while this decision remains NP-hard on triangle-free graphs.
+Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb F_3$, can one more coloring increase the rank? The first three papers show that this decision remains NP-hard on triangle-free graphs even with the additional information below.
 
 | Paper | Information supplied with the colorings |
 | --- | --- |
-| [The last dimension of the 3-coloring span][span] · [PR #111][pr111] | For each legal prescription on a pair of vertices, a full coloring that extends it. |
-| [Local observations and the 3-coloring span][profiles] · [PR #112][pr112] | For any fixed $t\ge 2$, all tuples that actually occur on every set of at most $t$ vertices, with witnesses. |
-| [Uniform marginals of proper 3-colorings][marginals] · [PR #113][pr113] | For any fixed $t\ge 2$, the exact probabilities of those tuples under the uniform distribution on proper colorings, with a witness for every positive entry. |
+| [The last dimension of the 3-coloring span][span] · [Guide](papers/three-coloring-span/README.md) · [#111][pr111] | A full coloring extending each legal prescription on each pair of vertices. |
+| [Local observations and the 3-coloring span][profiles] · [Guide](papers/local-coloring-profiles/README.md) · [#112][pr112] | For any fixed $t\ge 2$, all tuples that occur on each set of at most $t$ vertices, with witnesses. |
+| [Uniform marginals of proper 3-colorings][marginals] · [Guide](papers/uniform-coloring-marginals/README.md) · [#113][pr113] | The exact probabilities of those tuples under the uniform law on proper colorings, with a witness for every positive entry. |
 
-#### Adaptive exposure and range avoidance
+**[The rank of the pairwise closure](papers/pair-closure-rank/closure.pdf)** · [Guide and checks](papers/pair-closure-rank/README.md) · [#115][pr115]. Start with a table of distinct ternary rows on $N$ columns. Its closure consists of the rows whose pairs occur in the corresponding columns of the table. For any fixed $t\ge 2$, suppose the table and its closure agree on every frequency through order $t$. Even under this promise it is NP-hard to distinguish preservation of rank $N-d$ from full rank $N$, with $d=\Omega_t(N)$. In the full-rank case, at most a $2^{-\Omega_t(N)}$ fraction of the closure lies in the original span.
 
-[PR #100][pr100] collects the [constructions and bounds][candidate] for the [candidate-first experiment](#adaptive-exposure). [Finding any missing word of the walk decoder][missing] in [PR #103][pr103] reduces the search for suitable parameters to a sequence of structured range avoidance problems. A deterministic polynomial-time selector remains open.
+**[One missing pair in a 3-coloring](papers/one-missing-pair/pair.pdf)** · [Guide and checks](papers/one-missing-pair/README.md) · [#119][pr119]. Two nonadjacent vertices have the same $k$ neighbors and agree in every supplied coloring. Can they ever differ? For fixed $t\ge 2$ and $k\ge 1$, suppose all observations on up to $t$ vertices are exact except those containing both endpoints. With exact frequencies the decision is polynomial-time for $k\le 2\lfloor t/2\rfloor+1$ and NP-hard above that threshold. Knowing only which tuples occur gives the threshold $k=t$.
 
+**[When local counts determine a population](papers/collective-counts/counts.pdf)** · [Guide and checks](papers/collective-counts/README.md) · [#120][pr120]. Consistent nonnegative integer counts through order $2d$ determine a unique multiset of complete rows if the degree-$d$ moment matrix is positive semidefinite and the total is below $2^{d+1}$. In particular, counts on up to four positions suffice for at most seven rows under these hypotheses.
+
+### Adaptive exposure and range avoidance
+
+The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
+
+[Finding any missing word of the walk decoder][missing] ([PR #103][pr103]) reduces the parameter search for [Theorem K][linear] to structured range avoidance. The [Lean proof][walkLean] covers walk estimates under analytic hypotheses. A uniform polynomial-time selector attaining the optimum near the midpoint remains open. See the [decoder notes and checks][walkNotes].
+
+### Preprints in pull requests
+
+These paper links point to fixed revisions. For the two main papers in #109, see [what Lean covers on `main`](#proofs-for-preprints).
+
+#### Quantified derandomization and shifted tables
+
+[PR #109][pr109] collects two papers and supporting notes with a shared [guide and reproduction instructions][shifted].
+
+- **[Quantified derandomization for polynomials and depth-three circuits][quantified]** · [Zenodo][qzen]. The paper addresses [Open Problems 6 and 7 in Roei Tell’s survey][tell]. For fixed $C\ge 1$, a list indexed by $O_C(\log(n+1))$ bits hits every nonzero polynomial function of degree at most $d$ over $\mathbb F_q$ whose fraction of zeros is at most $Cq^{-d}$. The seed length is $o(d\log n)$ when $d$ grows. For XOR–AND–XOR circuits with at most $n^c$ middle gates and at most $2^{n^\alpha}$ exceptions to a common bit, a majority over a Hamming ball recovers that bit for all sufficiently large $n$. Any fixed integer radius $k>c/(1-\alpha)$ suffices for fixed $c>0$ and $0<\alpha<1$.
+- **[One-bit leakage from shifted tables and adaptive derandomization][consensus].** Each table reveals one bit about an address obtained by shifting a hidden index. The paper bounds leakage about projections of the seventh power of the index and studies when a collection of reads can agree on a word. The [companion note][voters] compares a single randomized voter with a list of voters.
+- **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
+
+#### Training orders and direct sampling
+
+[PR #117][pr117] studies two ways to generate compatible training orders. See the [proof guide and finite checks][training].
+
+- **[When audits miss slow mixing in training orders][orders].** An auditor sees all training scores in order and can request a linear number of example identities adaptively. On an explicit family, the transcript is nearly stationary after polynomially many adjacent swaps from every compatible start. From almost every start, the full distribution remains far from stationarity for exponentially many steps.
+- **[Sampling separated distributions with trees and shallow circuits][sampling].** Each output symbol can read a shared random tape, with no sharing of intermediate computations. For $M$ examples and fixed total variation error below one, the optimal probe depth per symbol of the full permutation is $\Theta(M)$.
+
+#### A hidden anchor across resets
+
+[What survives a reset with a hidden anchor?][reset] ([PR #121][pr121]) considers triples of proper colorings linked by a hidden vertex. Every two entire draws are independent. The probabilities of three single-vertex readings determine whether two vertices agree in every coloring. With one shared anchor, even adaptive experiments cannot distinguish two populations with identical pair tables. See the [experiment and proof guide][resetGuide].
+
+#### Authenticating a history
+
+[Authenticating a history while hiding its key][auth] ([draft PR #85][pr85]) studies which facts about a training sequence can be verified when a private recorder fixes the record for an independently identified event. The [guide][authGuide] lists the assumptions for each construction.
+
+[pr85]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/85
 [pr97]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/97
 [pr100]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/100
 [pr103]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/103
@@ -214,23 +239,44 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 [pr111]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/111
 [pr112]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/112
 [pr113]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/113
+[pr115]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/115
+[pr116]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/116
+[pr117]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/117
+[pr118]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/118
+[pr119]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/119
+[pr120]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/120
+[pr121]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/121
 [segNotes]: papers/randomized-boolean-branching-programs/disjoint-segments/README.md
 [segPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf
 [runsPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/two-reference-runs.pdf
-[candidate]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8eb6aea29f5cb85c6e7b562f34b123105e693beb/papers/randomized-boolean-branching-programs/candidate-first/README.md
-[condense]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8eb6aea29f5cb85c6e7b562f34b123105e693beb/papers/randomized-boolean-branching-programs/candidate-first/condense.pdf
-[offsets]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8eb6aea29f5cb85c6e7b562f34b123105e693beb/papers/randomized-boolean-branching-programs/candidate-first/offsets.pdf
-[missing]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/cf2c706256e0e75779ea4858cafde810780d7fce/papers/randomized-boolean-branching-programs/first-missing-word/any-word.pdf
-[walkNotes]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/cf2c706256e0e75779ea4858cafde810780d7fce/papers/randomized-boolean-branching-programs/first-missing-word/README.md
-[walkLean]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/cf2c706256e0e75779ea4858cafde810780d7fce/learning-manufacture/lean/ExposureWalk.lean
-[shifted]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fdddc1858ea87fc0b9960c67be5626183b17693e/papers/randomized-boolean-branching-programs/shifted-tables/README.md
-[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fdddc1858ea87fc0b9960c67be5626183b17693e/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
+[candidate]: papers/randomized-boolean-branching-programs/candidate-first/README.md
+[condense]: papers/randomized-boolean-branching-programs/candidate-first/condense.pdf
+[offsets]: papers/randomized-boolean-branching-programs/candidate-first/offsets.pdf
+[missing]: papers/randomized-boolean-branching-programs/first-missing-word/any-word.pdf
+[walkNotes]: papers/randomized-boolean-branching-programs/first-missing-word/README.md
+[walkLean]: learning-manufacture/lean/ExposureWalk.lean
 [qzen]: https://zenodo.org/records/25300141
 [tell]: https://eccc.weizmann.ac.il/report/2021/120/download/#page=52
-[consensus]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fdddc1858ea87fc0b9960c67be5626183b17693e/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
-[span]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/98c83a33287ac551512752ee09b3ae416fe1a63b/papers/three-coloring-span/span.pdf
-[profiles]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e39372590f92026b97a242d86048eef050974c8d/papers/local-coloring-profiles/profiles.pdf
-[marginals]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/62d9e4c58b90580f3ce14ed249e46339effca4f8/papers/uniform-coloring-marginals/marginals.pdf
+[span]: papers/three-coloring-span/span.pdf
+[profiles]: papers/local-coloring-profiles/profiles.pdf
+[marginals]: papers/uniform-coloring-marginals/marginals.pdf
+[shear]: papers/randomized-boolean-branching-programs/candidate-first/shear.pdf
+[linear]: papers/randomized-boolean-branching-programs/candidate-first/linear.pdf
+[quantLean]: learning-manufacture/lean/QuantTheorem.lean
+[leakLean]: learning-manufacture/lean/LeakTheorem.lean
+[voteLean]: learning-manufacture/lean/LeakVotersDesign.lean
+[shifted]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/README.md
+[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
+[consensus]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
+[voters]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf
+[records]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf
+[training]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/README.md
+[orders]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf
+[sampling]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.pdf
+[reset]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ed6c69f57438648809748cadc1d79f4e197ba1fa/papers/hidden-anchor/reset.pdf
+[resetGuide]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ed6c69f57438648809748cadc1d79f4e197ba1fa/papers/hidden-anchor/README.md
+[auth]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da0a81b068723bdc523df0815147cb4685e94654/papers/authenticating-history/main.pdf
+[authGuide]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da0a81b068723bdc523df0815147cb4685e94654/papers/authenticating-history/README.md
 
 [expPDF]: papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
 [expNotes]: papers/randomized-boolean-branching-programs/arithmetic/exposure/README.md
@@ -252,6 +298,8 @@ A successful run checks the formal statements in the selected revision against t
 
 ### Proofs on main
 
+- **Andreev’s problem.** [PR #107][pr107] formalizes [Theorems 1 and 2](papers/andreev/README.md#lean-proofs) of the [Andreev preprint](https://zenodo.org/records/25278220). The proofs cover NP-completeness and parsimonious #P-completeness in the five-stack machine model. They include the prime and character-sum estimates. The separate ETH consequence lies outside these statements.
+- **Walk estimates.** [PR #103][pr103] proves [moment and tail bounds][walkLean] under stated analytic hypotheses. The graph estimates, counting and decoding arguments remain in the [research notes][walkNotes].
 - **Branching programs and M2.** [PR #92][pr92] formalises the full-input worst-case and expected time bounds, the leading coefficient for bounded time, the average conditional entropy version, the small-correlation estimate and safe deletion for the ternary M2 family. The [theorem map](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) links each statement to its Lean source and lists the assumptions. It also covers [linear-size circuits over both fields](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L34-L40), [rank at each admissible integer size](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#rank-at-every-integer-size) and the [degree-three obstruction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/CubicObstruction.lean).
 - **Multiplication.** [PR #110][pr110] proves the matching $\Theta(2^{6n/5})$ bounds on OBDD size. The [theorem map](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) distinguishes residual counts, total nodes and internal nodes. [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/98) covers the [earlier lower bound](papers/middle-bit-obdd/README.md#lean-proofs), level width and one-way communication.
 - **Growing degree.** [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/88) proves [A](learning-manufacture/lean/GrowingTheoremA.lean), [B](learning-manufacture/lean/GrowingTheoremB.lean) and [C](learning-manufacture/lean/GrowingTheoremC.lean). Some proof steps differ from the manuscript. The [theorem map](learning-manufacture/lean/notes/GrowingDegree.md) records the differences.
@@ -259,10 +307,12 @@ A successful run checks the formal statements in the selected revision against t
 - **Adaptive exposure.** [PR #101][pr101] formalizes [Theorem 13](learning-manufacture/lean/ExposureOptimal.lean), the [projected inverse](learning-manufacture/lean/ExposureWeilOptimal.lean), the [separation between the two observation orders](learning-manufacture/lean/ExposureWeilRates.lean) and [residual bounds](learning-manufacture/lean/ExposureWeilResidual.lean).
 - **Arithmetic.** The [inversion](learning-manufacture/lean/ArithWeilInverse.lean) and [quadratic residuosity](learning-manufacture/lean/ArithWeilResidue.lean) results use Lean proofs of the [simple-pole](learning-manufacture/lean/ArithWeilSimplePole.lean) and [mixed](learning-manufacture/lean/ArithWeilMixedBound.lean) estimates. The [exposure][expLean] and [arithmetic][arithLean] guides describe the earlier revision `1c72ff5`, where both estimates were hypotheses.
 
-### Proofs in pull requests
+<a name="proofs-in-pull-requests"></a>
 
-- **Andreev’s problem.** [PR #107][pr107] formalizes [Theorems 1 and 2](papers/andreev/README.md#lean-proofs) of the [Andreev preprint](https://zenodo.org/records/25278220). The proofs cover NP-completeness and parsimonious #P-completeness in the five-stack machine model. They include the prime and character-sum estimates. The separate ETH consequence lies outside these statements.
-- **Walk estimates.** [PR #103][pr103] proves [moment and tail bounds][walkLean] under stated analytic hypotheses. The graph estimates, counting and decoding arguments remain in the [research notes][walkNotes].
+#### Proofs for preprints
+
+- **Quantified derandomization.** [PR #118][pr118] proves the [rare-zero hitting set and Hamming-ball majority bounds][quantLean] from [the paper][quantified]. The Lean statements establish existence and size bounds. Explicit construction and running time remain outside their scope. The negative result uses finite parameters, and the converse for the complexity-class equivalence is formalized through its finite steps.
+- **Shifted tables.** [PR #116][pr116] proves [Theorems 1 and 2][leakLean] of [the leakage paper][consensus] for the stated parameter ranges. For Theorem 3, Lean covers the forward direction and the finite converse under named construction hypotheses. The polynomial-time equivalence is outside the formalization. Lean also covers the [set design for voters][voteLean].
 
 ### Additional results
 
@@ -276,10 +326,12 @@ A successful run checks the formal statements in the selected revision against t
 | [`1c72ff5`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1c72ff570cce75a335773c9f4d805744cc4ac485) | Early PR #101 snapshot with character-sum hypotheses | [27,655](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49617848472) |
 | [`5ce821b`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/5ce821b25b2d2fb49b1580cba076022b9a311b2e) | PR #101 with both character-sum proofs | [28,792](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49755399533) |
 | [`c0f7ffc`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c0f7ffc686ead1122556d8cdf06cf989f18199e5) | `main` after PR #110, including both six-fifths bounds | [32,585](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49843237405) |
-| [`b861cca`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/b861ccacfec3ce314584384be141528cce4c5c2e) | PR #107 with both Andreev completeness theorems | [37,657](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49848709935) |
-| [`cf2c706`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/cf2c706256e0e75779ea4858cafde810780d7fce) | PR #103 with the walk estimates | [26,261](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49740417763) |
+| [`e1cc101`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/e1cc101af9acc60cb2018c808a5c4c6202eab25a) | `main` after #118, including quantified derandomization | [34,233](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49873583797) |
+| [`9f10284`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/9f10284976515bb25e824ef97d29b0a2ab9b3f73) | PR #103 test merge with walk estimates | [34,273](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880195143) |
+| [`2c76014`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/2c76014cf2447957d5f2364a876cf09861a198a2) | PR #107 test merge with both Andreev completeness theorems | [39,305](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880165779) |
+| [`381f8a8`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/381f8a8657e4ddbd7cd0d52c4084a17e8355554c) | PR #116 test merge with shifted tables and voters | [36,391](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49880187245) |
 
-Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The entries for PRs #103 and #107 link to branch commits. GitHub Actions audited the corresponding test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
+Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107 and #116 link to branch commits. Each run checked its own test merge with the same base. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
 
 To check the current checkout, run these commands from the repository root. For a pull request build, the checkout step in the linked run identifies the exact merge commit.
 

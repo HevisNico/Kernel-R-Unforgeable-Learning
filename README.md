@@ -10,14 +10,15 @@
 
 | Paper | Main result | Proof status |
 | --- | --- | --- |
-| **Andreev’s problem**<br>[PDF][andreev] · [Zenodo](https://zenodo.org/records/25278220) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] in [PR #107][pr107] |
+| **Andreev’s problem**<br>[PDF][andreev] · [Zenodo](https://zenodo.org/records/25278220) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] |
 | **Integer multiplication**<br>[PDF][mul] · [Zenodo](https://zenodo.org/records/25278471) | The smallest ordered binary decision diagram for product bit $n-1$ of two unsigned $n$-bit integers has $\Theta(2^{6n/5})$ nodes. | [Lean 4, lower and upper bounds][mul-lean] |
 | **Randomized branching programs**<br>[PDF][bp] · [Zenodo](https://zenodo.org/records/25227544) | For an explicit polynomial-time function on $N$ uniform bits, even **51% accuracy** requires $\Omega(N\log(N/S))$ expected steps with $1\le S=o(N)$ bits of memory. | [Lean 4, worst-case and expected time][bp-lean] |
 | **Adaptive exposure**<br>[PDF][exp] · [Zenodo](https://zenodo.org/records/25225439) | An observer sees the candidate before reading $n-k$ of $n$ uniform bits adaptively. At fixed error $0<\varepsilon<1$, the optimal output length is $k-\log_2\log_2 k+O_\varepsilon(1)$ as $k$ and $n-k$ grow. | [Lean 4, Theorem 13][exp-lean] |
-| **Quantified derandomization**<br>[PDF][quantified] · [Zenodo][quantified-zenodo] | A polynomial-size list hits nonzero polynomial functions with few roots. Majority on a constant-radius Hamming ball recovers the common bit of [polynomial-size XOR–AND–XOR circuits with rare exceptions](RESEARCH.md#quantified-derandomization-and-shifted-tables). | [Preprint and finite checks][quantified-guide] in [PR #109][pr109] |
+| **Quantified derandomization**<br>[PDF][quantified] · [Zenodo][quantified-zenodo] | A polynomial-size list hits nonzero polynomial functions with few roots. A Hamming-ball majority recovers the common bit of [polynomial-size XOR–AND–XOR circuits with rare exceptions](RESEARCH.md#quantified-derandomization-and-shifted-tables). | [Lean 4, hitting sets and majority][quant-lean] · [Scope](RESEARCH.md#proofs-for-preprints) |
+| **Pairwise closure**<br>[PDF][closure] | Admit a ternary row if every pair of its entries occurs in the corresponding columns. Even when the table and its closure agree on all frequencies up to a fixed order, distinguishing unchanged rank over $\mathbb F_3$ from a linear increase to full rank is NP-hard. | [Preprint and finite checks][closure-guide] |
 | **Pseudorandomness**<br>[PDF][prg] | An explicit generator with $(1-\Omega(1))n$ seed bits fools circuits of up to $2.49n$ two-input Boolean gates with exponentially small error. | [Preprint and finite checks][prg-guide] |
 
-[Adaptive exposure and range avoidance](RESEARCH.md#adaptive-exposure-and-range-avoidance) · [3-coloring and local observations](RESEARCH.md#the-span-of-proper-3-colorings) · [Lean builds and axiom audits](RESEARCH.md#reproduce-a-build)
+[Adaptive exposure and range avoidance](RESEARCH.md#adaptive-exposure-and-range-avoidance) · [Colorings and local counts](RESEARCH.md#the-span-of-proper-3-colorings) · [Training orders](RESEARCH.md#training-orders-and-direct-sampling) · [Lean builds and axiom audits](RESEARCH.md#reproduce-a-build)
 
 ## Can we omit the only example that changed the weights?
 
@@ -45,16 +46,16 @@ Lean checks the linked formal statements under their stated assumptions.
 
 [andreev]: papers/andreev/Andreev.pdf
 [andreev-guide]: papers/andreev/README.md#lean-proofs
-[pr107]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/107
 [mul]: papers/middle-bit-obdd-six-fifths/main.pdf
 [mul-lean]: papers/middle-bit-obdd-six-fifths/README.md#lean-proofs
 [bp]: papers/randomized-boolean-branching-programs/main.pdf
 [bp-lean]: papers/randomized-boolean-branching-programs/README.md#lean-formalisation
 [exp]: papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
 [exp-lean]: learning-manufacture/lean/ExposureOptimal.lean
-[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fdddc1858ea87fc0b9960c67be5626183b17693e/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
+[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
 [quantified-zenodo]: https://zenodo.org/records/25300141
-[quantified-guide]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/fdddc1858ea87fc0b9960c67be5626183b17693e/papers/randomized-boolean-branching-programs/shifted-tables/README.md#quantified-derandomization-for-polynomials-and-depth-three-circuits
-[pr109]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/109
+[quant-lean]: learning-manufacture/lean/QuantTheorem.lean
+[closure]: papers/pair-closure-rank/closure.pdf
+[closure-guide]: papers/pair-closure-rank/README.md
 [prg]: papers/randomized-boolean-branching-programs/parity-trees/main.pdf
 [prg-guide]: papers/randomized-boolean-branching-programs/parity-trees/README.md
