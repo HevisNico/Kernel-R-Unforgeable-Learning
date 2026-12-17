@@ -21,7 +21,7 @@ The proof follows the paper. Take the removal partition of Lemma 2 and split
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -263,7 +263,8 @@ theorem sum_jointLaw_logb_rem_le (S : LocalDynamics G R) (hp0 : 0 < p) (hp1 : p 
   set T := flipDyn S p hp0.le hp1.le
   have hP : ∀ x y, 0 < T.kernel x y := flipDyn_kernel_pos S hp0 hp1
   have hη := noiseBound_flipDyn S hp0.le hp1.le hp
-  have hx : ∀ x, ∑ y, T.kernel x y * Real.logb 2 (cylMass T.kernel x L y) ≤ -(#L * binEntBits p) := by
+  have hx : ∀ x, ∑ y, T.kernel x y * Real.logb 2 (cylMass T.kernel x L y) ≤
+      -(#L * binEntBits p) := by
     intro x
     rw [sum_kernel_mul_local x L (fun y y' h => by rw [cylMass_congr h])]
     have hS := shannonGap_le hP T.sum_kernel hη hp0.le hp x ∅ (disjoint_empty_left L)
@@ -491,4 +492,4 @@ theorem prop3 {D : ℕ} (hD : MaxDegreeLE G D) {k : ℕ} (hk : (D + 1) ^ R ≤ k
   · rw [div_le_iff₀ (by exact_mod_cast hn)]
     exact htotal
 
-end Irrev.Cap
+end Irrev.Cap.Upper

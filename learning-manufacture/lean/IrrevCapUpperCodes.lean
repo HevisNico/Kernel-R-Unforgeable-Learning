@@ -13,7 +13,7 @@ to `M` (`eq_of_agree_missing`), so `|C| ≤ 2^{|M|}` and
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -145,4 +145,4 @@ theorem minDistGT_singleton (k : ℕ) (x₀ : Config V) : MinDistGT k {x₀} := 
 theorem isCheckCode_univ : IsCheckCode G R (univ : Finset (Config V)) :=
   ⟨∅, fun _ h => absurd h (Set.notMem_empty _), fun x => by simp⟩
 
-end Irrev.Cap
+end Irrev.Cap.Upper

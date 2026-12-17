@@ -24,13 +24,14 @@ Definitions shared by the finite upper bounds of Theorem 1 of `capacity.tex`
 * `flipDyn_kernel`: `P(y | x) = ∑_z Q(z | x) flipLaw p z y` with `Q = S.kernel` (ideal kernel);
   `cylMass_flipDyn`: `Pr[Y_C = y_C | x] = ∑_z Q(z | x) ∏_{v ∈ C} flipProb p (z_v ⊕ y_v)`.
 * Specialization of the first-wave model: `noiseBound_flipDyn` shows that the positivity floor
-  `η` of (2) of `arrow.tex` holds with `η = p`, and `flipDyn_kernel_pos` that the kernel is positive.
+  `η` of (2) of `arrow.tex` holds with `η = p`, and `flipDyn_kernel_pos` that the kernel is
+  positive.
 * `IsFlipSystem G R p P π`: `P` is the kernel of model (1) at range `R` and flip rate `p`, and `π`
   is a stationary law of it.
 * `coinIdeal`, `coinKernel`: fair coins at every site, a system of model (1) whose panels are those
   of independent fair bits.
 
-## Information constants (bits)
+## Information constants (bits), in `IrrevCapUpperConst`
 * `binEntBits p = H_b(p)`, `logOdds p = ℓ = log₂((1-p)/p)`, `asymConst p = Γ = (1/2 - p) ℓ`,
   `renyiEntBit α p = H_α(p)` for `α ∉ {1, ∞}`, `capOne p = C_1 = 1 - H_b(p)`,
   `capInf p = C_∞ = log₂(2(1-p))`, `capRenyi α p = C_α = 1 - H_α(p)`.
@@ -40,7 +41,7 @@ Definitions shared by the finite upper bounds of Theorem 1 of `capacity.tex`
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -136,7 +137,8 @@ theorem flipProb_nonneg {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (e : Bool) : 0
 theorem flipProb_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (e : Bool) : 0 < flipProb p e := by
   unfold flipProb; split_ifs <;> linarith
 
-theorem flipProb_add (p : ℝ) (c : Bool) : flipProb p (xor c true) + flipProb p (xor c false) = 1 := by
+theorem flipProb_add (p : ℝ) (c : Bool) :
+    flipProb p (xor c true) + flipProb p (xor c false) = 1 := by
   cases c <;> simp [flipProb]
 
 theorem flipProb_xor_not (p : ℝ) (c b : Bool) :
@@ -257,7 +259,8 @@ theorem flipDyn_kernel (S : LocalDynamics G R) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : 
   · intro z _ hz; simp [Ne.symm hz]
   · simp
 
-/-- Marginals of model (1): `Pr[Y_C = y_C | X = x] = ∑_z Q(z | x) ∏_{v ∈ C} flipProb p (z_v ⊕ y_v)`. -/
+/-- Marginals of model (1):
+`Pr[Y_C = y_C | X = x] = ∑_z Q(z | x) ∏_{v ∈ C} flipProb p (z_v ⊕ y_v)`. -/
 theorem cylMass_flipDyn (S : LocalDynamics G R) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     (x : Config V) (C : Finset V) (y : Config V) :
     cylMass (flipDyn S p hp0 hp1).kernel x C y =
@@ -308,7 +311,8 @@ theorem noiseBound_flipDyn (S : LocalDynamics G R) {p : ℝ} (hp0 : 0 ≤ p) (hp
   have h2 := le_flipProb hp (xor (z v) (y v))
   have e : p * (S.kernel x z * (flipProb p (xor (z v) (y v)) * rest) +
       S.kernel x z * (flipProb p (xor (z v) (!y v)) * rest)) =
-      S.kernel x z * (p * (flipProb p (xor (z v) (y v)) + flipProb p (xor (z v) (!y v))) * rest) := by
+      S.kernel x z *
+        (p * (flipProb p (xor (z v) (y v)) + flipProb p (xor (z v) (!y v))) * rest) := by
     ring
   rw [e, h1, mul_one]
   exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 hrest0) hQ
@@ -374,4 +378,4 @@ theorem isFlipSystem_coin (G : SimpleGraph V) (R : ℕ) {p : ℝ} (hp0 : 0 ≤ p
 
 end Flip
 
-end Irrev.Cap
+end Irrev.Cap.Upper

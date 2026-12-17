@@ -19,13 +19,14 @@ Section "Removing small regions with few outgoing edges" of `capacity.tex`. Fix 
 * Eq. (9): `blockLik_eq_kept_mul_rem` (the interiors are conditionally independent given `x`),
   `outProb_keptInterior` (the factor of `I` is the product of the factors of the removed parts),
   `pData_localData_of_card` and `keptLik_localData` (each factor `P_x(y_{I_{F_j}})` is computed
-  from the panel `J_{F_j}`, `|F_j| ≤ k`), and `pow_mul_blockLik_le_kernel`/`kernel_le_pow_mul_blockLik`
+  from the panel `J_{F_j}`, `|F_j| ≤ k`), and
+  `pow_mul_blockLik_le_kernel`/`kernel_le_pow_mul_blockLik`
   (the last factor lies between `p^b` and `(1-p)^b`).
 -/
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -304,7 +305,8 @@ theorem outProb_keptInterior (S : Finset V) (x y : Config V) :
 
 /-- Eq. (9), independence: `A(x, y) = P_x(y_I) P_x(y_L)`. -/
 theorem blockLik_eq_kept_mul_rem (S : Finset V) (x y : Config V) :
-    blockLik T c x y = outProb T x (keptInterior G R c S) y * outProb T x (remInterior G R c S) y := by
+    blockLik T c x y =
+      outProb T x (keptInterior G R c S) y * outProb T x (remInterior G R c S) y := by
   unfold blockLik keptInterior remInterior
   rw [outProb_biUnion, outProb_biUnion, prod_mul_prod_compl]
 
@@ -345,4 +347,4 @@ theorem kernel_le_pow_mul_blockLik {η : ℝ} (hη : NoiseBound η T.kernel) (h�
 
 end Factor
 
-end Irrev.Cap
+end Irrev.Cap.Upper

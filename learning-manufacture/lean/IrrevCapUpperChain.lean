@@ -22,7 +22,7 @@ law; here they follow from the two-sided floor alone, applied one site at a time
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -252,7 +252,8 @@ theorem pair_rpow (hP : ∀ x y, 0 < P x y) {η : ℝ} (hη : NoiseBound η P) (
     · field_simp
     · field_simp
 
-/-- Power sums of order `α ≥ 1`: `∑_y c_{C'∪D}^α c_{C'}^{1-α} ≤ 2^{|(C'∪D)ᶜ|} (η^α + (1-η)^α)^{|D|}`. -/
+/-- Power sums of order `α ≥ 1`:
+`∑_y c_{C'∪D}^α c_{C'}^{1-α} ≤ 2^{|(C'∪D)ᶜ|} (η^α + (1-η)^α)^{|D|}`. -/
 theorem renyiGap_le (hP : ∀ x y, 0 < P x y) (hsum : ∀ x, ∑ y, P x y = 1) {η : ℝ}
     (hη : NoiseBound η P) (hη0 : 0 ≤ η) (hη2 : η ≤ 1 / 2) {a : ℝ} (ha : 1 ≤ a) (x : Config V)
     (C' : Finset V) {D : Finset V} (hD : Disjoint C' D) :
@@ -292,7 +293,8 @@ theorem renyiGap_le (hP : ∀ x y, 0 < P x y) (hsum : ∀ x, ∑ y, P x y = 1) {
     rw [pow_succ]
     nlinarith
 
-/-- Power sums of order `α ≤ 1`: `∑_y c_{C'∪D}^α c_{C'}^{1-α} ≥ 2^{|(C'∪D)ᶜ|} (η^α + (1-η)^α)^{|D|}`. -/
+/-- Power sums of order `α ≤ 1`:
+`∑_y c_{C'∪D}^α c_{C'}^{1-α} ≥ 2^{|(C'∪D)ᶜ|} (η^α + (1-η)^α)^{|D|}`. -/
 theorem le_renyiGap (hP : ∀ x y, 0 < P x y) (hsum : ∀ x, ∑ y, P x y = 1) {η : ℝ}
     (hη : NoiseBound η P) (hη0 : 0 ≤ η) (hη2 : η ≤ 1 / 2) {a : ℝ} (ha0 : 0 ≤ a) (ha : a ≤ 1)
     (x : Config V) (C' : Finset V) {D : Finset V} (hD : Disjoint C' D) :
@@ -332,4 +334,4 @@ theorem le_renyiGap (hP : ∀ x y, 0 < P x y) (hsum : ∀ x, ∑ y, P x y = 1) {
     rw [pow_succ]
     nlinarith
 
-end Irrev.Cap
+end Irrev.Cap.Upper

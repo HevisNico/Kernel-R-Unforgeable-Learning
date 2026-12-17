@@ -20,7 +20,7 @@ Lemma 2; `I = ⋃_j I_{F_j}` (`keptInterior`) and `M = V \ I` (`missing`), `|M| 
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -139,7 +139,8 @@ theorem div_card_le_of_missing [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE 
       _ = _ := by ring
 
 /-- **Entropy-rate ambiguity.** Two systems of model (1) with identical panel data at budget `k`
-have entropy rates within `C_1 (s_{a,k}(G) + 2 v_R a)`: `D_{R,k}(G) ≤ C_1 (s_{a,k}(G) + 2 v_R a)`. -/
+have entropy rates within `C_1 (s_{a,k}(G) + 2 v_R a)`:
+`D_{R,k}(G) ≤ C_1 (s_{a,k}(G) + 2 v_R a)`. -/
 theorem entropyRate_gap_le [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE G D) {k : ℕ}
     (hk : 1 ≤ k) {a : ℝ} (ha : 0 ≤ a) {p : ℝ} (hp0 : 0 < p) (hp : p ≤ 1 / 2)
     {P₁ P₂ : Config V → Config V → ℝ} {π₁ π₂ : Config V → ℝ} (h₁ : IsFlipSystem G R p P₁ π₁)
@@ -255,8 +256,9 @@ theorem predictor_spec [DecidableRel G.Adj] {a : ℝ} {k : ℕ} {c : V → V} {S
     rw [keptLik_localData T c hrem hπ hP]
   have h2 : (0 : ℝ) < 2 ^ m := by positivity
   have hcyl := cylMass_pos hP
-  have hlogQ : ∀ x y, Real.logb 2 (T.kernel x y / predictor G R c Srem (localData k T.kernel π) x y) =
-      Real.logb 2 (T.kernel x y / cylMass T.kernel x I y) + m := by
+  have hlogQ : ∀ x y,
+      Real.logb 2 (T.kernel x y / predictor G R c Srem (localData k T.kernel π) x y) =
+        Real.logb 2 (T.kernel x y / cylMass T.kernel x I y) + m := by
     intro x y
     rw [hQ, Real.logb_div (hP x y).ne' (mul_pos (inv_pos.2 h2) (hcyl x I y)).ne',
       Real.logb_mul (inv_pos.2 h2).ne' (hcyl x I y).ne', Real.logb_inv, Real.logb_pow,
@@ -339,7 +341,8 @@ theorem predictor_spec [DecidableRel G.Adj] {a : ℝ} {k : ℕ} {c : V → V} {S
       linarith
 
 /-- **Prediction.** One predictor, computed from the panel data at budget `k`, has for every system
-of model (1), every input `x` and every order `α`, `D_α(P_x ‖ Q_x) / n ≤ C_α (s_{a,k}(G) + 2 v_R a)`;
+of model (1), every input `x` and every order `α`,
+`D_α(P_x ‖ Q_x) / n ≤ C_α (s_{a,k}(G) + 2 v_R a)`;
 hence `P_{α,R,k}(G) ≤ C_α (s_{a,k}(G) + 2 v_R a)` for `α = 1`, `α = ∞` and all other `α > 0`. -/
 theorem prediction_upper [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE G D) {k : ℕ}
     (hk : 1 ≤ k) {a : ℝ} (ha : 0 ≤ a) {p : ℝ} (hp0 : 0 < p) (hp : p ≤ 1 / 2) :
@@ -362,4 +365,4 @@ theorem prediction_upper [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE G D) {
     fun α hα0 hα1 x => div_card_le_of_missing hD ha hrem (capRenyi_nonneg hα0 hα1 hp0 hp)
       (h5 α hα0 hα1 x)⟩
 
-end Irrev.Cap
+end Irrev.Cap.Upper

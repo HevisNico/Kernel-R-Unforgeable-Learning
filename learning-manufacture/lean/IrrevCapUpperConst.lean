@@ -19,7 +19,7 @@ import IrrevCapUpperModel
 
 noncomputable section
 
-namespace Irrev.Cap
+namespace Irrev.Cap.Upper
 
 open Finset Irrev Irrev.Positive
 
@@ -247,7 +247,8 @@ theorem abs_sum_swap_le (J : Config V → Config V → ℝ) (B : Finset V)
     refine sum_congr rfl fun y _ => ?_
     split_ifs <;> ring
   set c := m + r / 2
-  have hzero : (∑ x, ∑ y, if proj B x = x ∧ proj B y = y then (DB x y - DB y x) * c else 0) = 0 := by
+  have hzero :
+      (∑ x, ∑ y, if proj B x = x ∧ proj B y = y then (DB x y - DB y x) * c else 0) = 0 := by
     have h := sum_proj_swap B (fun x y => DB x y * c)
     have : (∑ x, ∑ y, if proj B x = x ∧ proj B y = y then (DB x y - DB y x) * c else 0) =
         (∑ x, ∑ y, if proj B x = x ∧ proj B y = y then DB x y * c else 0) -
@@ -353,4 +354,4 @@ theorem outEntropy_le {P : Config V → Config V → ℝ} {π : Config V → ℝ
   simp only [e, sum_neg_distrib] at h
   exact h
 
-end Irrev.Cap
+end Irrev.Cap.Upper
