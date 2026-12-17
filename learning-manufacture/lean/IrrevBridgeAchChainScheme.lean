@@ -10,7 +10,8 @@ the kernel is `P(x, y) = |ρ|⁻¹ nz W p (y_act - x_act ∘ σ)` (`SplitKernel`
 uniform data.
 
 * `iterate_pushKernel_liftL`: the inactive part stays uniform and independent, and the active
-  part follows the word kernel of `IrrevBridgeAchChainWords`.
+  part follows the word kernel of `IrrevBridgeAchChainWords`; `iterate_pushKernel_effective`:
+  **eq. (effective)**, `L₀^{-t} X_t = X₀ ⊕ W_t ⊕ E^{(t)}` for `t ≥ 1`.
 * `mkDecs`: the decoder at the deadline `T_i` undoes `L₀^{T_i}` and applies the word decoder;
   it is deterministic.
 * `stageErrs_mkDecs`: **the stage errors of the scheme are the effective errors** `effErrs`
@@ -88,6 +89,24 @@ theorem iterate_pushKernel_liftL (hP : SplitKernel sp W p σ P) {β : Type*}
   | zero => rfl
   | succ T ih =>
     rw [Function.iterate_succ_apply', ih, pushKernel_liftL hP, Function.iterate_succ_apply']
+
+/-- **Eq. (effective) for the scheme.** From a law `ψ` of `(M, X₀ on the active sites)` with
+uniform inactive data, after `t = T + 1 ≥ 1` steps the inactive data are still uniform and
+independent, and `L₀^{-t} X_t` on the active sites is the output of the effective channel
+`X₀ ⊕ W_t ⊕ E^{(t)}` at flip rate `p_t`. -/
+theorem iterate_pushKernel_effective (hσ : InvW W σ) (hP : SplitKernel sp W p σ P) {β : Type*}
+    (ψ : β → Word ι → ℝ) (T : ℕ) :
+    (Local.pushKernel P)^[T + 1] (liftL sp ψ) = fun b y => (Fintype.card ρ : ℝ)⁻¹ *
+      ∑ x₀, ψ b x₀ * chan W (ptime p (T + 1)) x₀ ((sp y).1 ∘ ⇑(σ ^ (T + 1))⁻¹) := by
+  rw [iterate_pushKernel_liftL hP, iterate_pushKernel_nz hσ]
+  funext b y
+  unfold liftL
+  congr 1
+  refine sum_congr rfl fun x₀ _ => ?_
+  rw [chan_eq_nz, ← nz_comp (hσ.pow (T + 1)) _ ((sp y).1 ∘ ⇑(σ ^ (T + 1))⁻¹ - x₀)]
+  congr 2
+  funext i
+  simp
 
 omit [Fintype V] [DecidableEq V] [Fintype ι] [DecidableEq ι] in
 theorem marg₂_liftL {β₁ β₂ : Type*} [Fintype β₁] (ψ : β₁ × β₂ → Word ι → ℝ) :
