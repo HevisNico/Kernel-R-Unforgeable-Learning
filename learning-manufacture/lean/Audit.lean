@@ -1098,6 +1098,36 @@ import LeakVotersTrials
 import LeakVotersLabels
 import LeakVotersLimit
 import LeakVotersDesign
+import IrrevModel
+import IrrevPositiveBlocks
+import IrrevPositivePanels
+import IrrevPositiveCut
+import IrrevPositive
+import IrrevPositiveMaxEnt
+import IrrevPositiveExamples
+import IrrevPeelBall
+import IrrevPeelCut
+import IrrevPeelPlace
+import IrrevPeelLemma5
+import IrrevMatrix
+import IrrevMatrixNoise
+import IrrevMatrixGraph
+import IrrevCyclicBasic
+import IrrevCyclicKernel
+import IrrevCyclicPaths
+import IrrevCyclicTest
+import IrrevCyclicMixing
+import IrrevObserverKernel
+import IrrevObserverRecords
+import IrrevObserverTree
+import IrrevObserverMain
+import IrrevObserverProduct
+import IrrevNetworkKernel
+import IrrevNetworkLaws
+import IrrevNetworkSystems
+import IrrevNetworkMixing
+import IrrevNetworkPlace
+import IrrevTheorem
 
 /-! # Axiom audit
 
@@ -1340,7 +1370,14 @@ def auditedModules : List Name := [
   `LeakReduceConsensus, `LeakReduceBudget, `LeakReduceMain, `LeakBridgeTrace, `LeakBridgeSquare,
   `LeakBridgeBottom, `LeakBiasCube, `LeakBiasLaw, `LeakBiasMoment, `LeakBiasSplit,
   `LeakBiasTheorem, `LeakTheorem, `LeakVotersBasic, `LeakVotersCode, `LeakVotersReads,
-  `LeakVotersWitness, `LeakVotersTrials, `LeakVotersLabels, `LeakVotersLimit, `LeakVotersDesign
+  `LeakVotersWitness, `LeakVotersTrials, `LeakVotersLabels, `LeakVotersLimit, `LeakVotersDesign,
+  `IrrevModel, `IrrevPositiveBlocks, `IrrevPositivePanels, `IrrevPositiveCut, `IrrevPositive,
+  `IrrevPositiveMaxEnt, `IrrevPositiveExamples, `IrrevPeelBall, `IrrevPeelCut, `IrrevPeelPlace,
+  `IrrevPeelLemma5, `IrrevMatrix, `IrrevMatrixNoise, `IrrevMatrixGraph, `IrrevCyclicBasic,
+  `IrrevCyclicKernel, `IrrevCyclicPaths, `IrrevCyclicTest, `IrrevCyclicMixing, `IrrevObserverKernel,
+  `IrrevObserverRecords, `IrrevObserverTree, `IrrevObserverMain, `IrrevObserverProduct,
+  `IrrevNetworkKernel, `IrrevNetworkLaws, `IrrevNetworkSystems, `IrrevNetworkMixing,
+  `IrrevNetworkPlace, `IrrevTheorem
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
