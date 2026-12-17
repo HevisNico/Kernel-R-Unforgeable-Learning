@@ -216,6 +216,48 @@ theorem lowerHyp_of_construction (F : ℕ → ℕ → ι → ℝ) {c : ℝ} (hc 
         exact hloss
     _ ≤ F R k i := hFk
 
+/-- **The limit argument, constructions included, for `c ≥ 0`.** The finite upper bounds
+(`UpperHyp`) and the constructions of `lowerHyp_of_construction` give convention (6) with the
+value `c θ(𝒢)`. For `c = 0` the upper bounds alone give the value `0`. -/
+theorem limitConvention_of_construction (F : ℕ → ℕ → ι → ℝ) {c M : ℝ} (hc : 0 ≤ c)
+    (hnn : ∀ R k i, 0 ≤ F R k i) (hle : ∀ R k i, F R k i ≤ M)
+    (hanti : ∀ R i, Antitone fun k => F R k i) (hup : UpperHyp G F c) (err : ℝ → ℝ)
+    (herr : Tendsto err (𝓝[>] 0) (𝓝 0))
+    (hcons : ∀ a : ℝ, 0 < a → ∀ η : ℝ, 0 < η → η < 1 / 4 → 0 ≤ c - err η →
+      ∃ R C K₀ : ℕ, 1 ≤ C ∧ ∀ K, K₀ ≤ K → ∀ i, ∀ S : Finset (V i),
+        LocallyExpanding (G i) a K S → S.Nonempty →
+        ∃ m : ℕ, (1 - η) * ((#S : ℝ) - 2 * #S / (K + 1)) ≤ 3 * m ∧
+          3 * m * (c - err η) ≤ Fintype.card (V i) * F R (K / C) i) :
+    LimitConvention (fun R k => familySup (F R k)) (c * theta G) ∧
+      convBar (fun R k => familySup (F R k)) = c * theta G := by
+  rcases hc.eq_or_lt with h0 | hpos
+  · subst h0
+    have hz : ∀ R, ∃ k₀ : ℕ, ∀ k, k₀ ≤ k → familySup (F R k) = 0 := by
+      intro R
+      obtain ⟨B, -, k₀, h⟩ := hup R
+      refine ⟨k₀, fun k hk => ?_⟩
+      have : ∀ i, F R k i = 0 := fun i =>
+        le_antisymm (by simpa using h 1 one_pos k hk i) (hnn R k i)
+      simp [familySup, this]
+    have hfnn : ∀ R k, 0 ≤ familySup (F R k) := fun R k => familySup_nonneg (hnn R k)
+    have hinf : ∀ R, ⨅ k, familySup (F R k) = 0 := by
+      intro R
+      obtain ⟨k₀, hk₀⟩ := hz R
+      exact le_antisymm ((ciInf_le ⟨0, by rintro _ ⟨k, rfl⟩; exact hfnn R k⟩ k₀).trans
+        (hk₀ k₀ le_rfl).le) (le_ciInf fun k => hfnn R k)
+    have hL : LimitConvention (fun R k => familySup (F R k)) 0 := by
+      refine ⟨fun _ => 0, fun R => ?_, ?_⟩
+      · obtain ⟨k₀, hk₀⟩ := hz R
+        exact tendsto_const_nhds.congr' (eventually_atTop.2 ⟨k₀, fun k hk => (hk₀ k hk).symm⟩)
+      · rw [Set.range_const]
+        exact isLUB_singleton
+    rw [zero_mul]
+    refine ⟨hL, ?_⟩
+    unfold convBar
+    simp only [hinf, ciSup_const]
+  · exact limitConvention_of_bounds F hpos hnn hle hanti hup
+      (lowerHyp_of_construction F hpos err herr hnn hanti hcons)
+
 end Limit
 
 end Cap

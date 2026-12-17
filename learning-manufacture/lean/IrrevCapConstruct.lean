@@ -275,17 +275,20 @@ theorem hammingDist_cfgWord (x y : Config V) :
 variable {G : SimpleGraph V} {R : ℕ}
 
 omit [DecidableEq Rs] in
-/-- **The code of the construction (16).** It is defined by parity checks of radius `R`, its
-minimum distance exceeds `k` when every `k` rows of `A₁` are independent, and
+/-- **The code of the construction (16).** It contains `0`, is defined by parity checks of
+radius `R`, its minimum distance exceeds `k` when every `k` rows of `A₁` are independent, and
 `log₂ |C| ≥ 3m (1 - η)` when `dim im A₁ ≤ η m`. -/
 theorem cycCode_spec
     (hsrc : ∀ (q : Fin 3 × Fin m) (c : B), A₁ q.2 c ≠ 0 → InBall G R (e.symm (.inl q)) c)
     {k : ℕ} (hA : Matrix.RowsIndependent k A₁) {η : ℝ}
     (hd : (Module.finrank (ZMod 2) (LinearMap.range A₁.mulVecLin) : ℝ) ≤ η * m) :
-    IsParityCode G R (cycCode e B A₁) ∧ Upper.MinDistGT k (cycCode e B A₁) ∧
-      3 * m * (1 - η) ≤ Real.logb 2 #(cycCode e B A₁) := by
+    (fun _ => false) ∈ cycCode e B A₁ ∧ IsParityCode G R (cycCode e B A₁) ∧
+      Upper.MinDistGT k (cycCode e B A₁) ∧ 3 * m * (1 - η) ≤ Real.logb 2 #(cycCode e B A₁) := by
   classical
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simp only [cycCode, mem_filter, mem_univ, true_and]
+    refine ⟨fun j b => ?_, fun r => trivial⟩
+    exact sum_eq_zero fun t _ => by rw [show bz false = 0 from rfl, mul_zero]
   · -- the parity checks
     let chk : (Fin 3 × B) ⊕ Rs → V × (V → ZMod 2) := fun c => Sum.elim
       (fun jb => ((jb.2 : V), fun v => Sum.elim
@@ -384,8 +387,8 @@ maximum degree at most `D`, for every `K ≥ K₀` and every nonempty `S` satisf
   coin records at budget `⌊K/C⌋`, `n σ ≥ 3m (Γ - η - ℓ √(η ln 2 / 2))` (15),
   `n m₁ ≥ 3m (C₁ - η)` (13) and `m₁ = 1 - h`;
 * for every order `0 < α ≤ ∞`, risk (3) at budget `⌊K/C⌋` at least `(3m/n)(C_α - η)` (16);
-* a code defined by parity checks of radius `R` with minimum distance greater than `⌊K/C⌋` and
-  `log₂ |C| ≥ 3m (1 - η)`. -/
+* a code containing `0`, defined by parity checks of radius `R`, with minimum distance greater
+  than `⌊K/C⌋` and `log₂ |C| ≥ 3m (1 - η)`. -/
 theorem construction (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0 : 0 < η)
     (hη : η < 1 / 4) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) :
     ∃ K₀ R C : ℕ, 1 ≤ C ∧ ∀ {V : Type u} [Fintype V] [DecidableEq V] [Nonempty V]
@@ -400,7 +403,7 @@ theorem construction (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0 : 0
         Upper.memoryRate P uniformLaw = 1 - entropyRate P uniformLaw ∧
         (∀ α : ℝ≥0∞, α ≠ 0 → ENNReal.ofReal (3 * m / Fintype.card V * (capAlpha α p - η)) ≤
           predRisk α (Upper.IsFlipSystem G R p) (K / C)) ∧
-        IsParityCode G R Cd ∧ Upper.MinDistGT (K / C) Cd ∧
+        (fun _ => false) ∈ Cd ∧ IsParityCode G R Cd ∧ Upper.MinDistGT (K / C) Cd ∧
         3 * m * (1 - η) ≤ Real.logb 2 #Cd := by
   obtain ⟨K₀, r, C, hC1, -, h4⟩ := lemma4.{u} D hD0 ha hη0 hη
   refine ⟨K₀, r + 4, C, hC1, ?_⟩
@@ -415,9 +418,9 @@ theorem construction (D : ℕ) (hD0 : 0 < D) {a η : ℝ} (ha : 0 < a) (hη0 : 0
   obtain ⟨hσ, hmem, hm1⟩ := cycle_bounds e B A₁ (hτ := hτ) (hsrc := hsrc) hp0 hp hd
   have hfresh := kWiseFresh_cycKernel e B A₁ (hτ := hτ) (hsrc := hsrc) hp0.le hp1.le hA₁
   have hsys := isFlipSystem_cycKernel e B A₁ (hτ := hτ) (hsrc := hsrc) hp0.le hp1.le
-  obtain ⟨hpar, hdist, hrate⟩ := cycCode_spec e B A₁ hsrc hA₁ hd
+  obtain ⟨h0, hpar, hdist, hrate⟩ := cycCode_spec e B A₁ hsrc hA₁ hd
   refine ⟨#P, _, cycCode e B A₁, h11, hsys, coinRecords_of_kWiseFresh hfresh.1, hσ, hmem, hm1,
-    fun α hα => ?_, hpar, hdist, hrate⟩
+    fun α hα => ?_, h0, hpar, hdist, hrate⟩
   have hKF : KFreshOutputs (K / C)
       (Upper.flipDyn (cycIdeal e B A₁ G (r + 4) cycPerm hτ hsrc) p hp0.le hp1.le).kernel :=
     fun x B' hB' y => by rw [cylMass_of_kWiseFresh hfresh.1 hB' x y, one_div, inv_pow]
