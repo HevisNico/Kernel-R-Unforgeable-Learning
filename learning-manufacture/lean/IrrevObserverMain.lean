@@ -20,16 +20,19 @@ the section "What any sequence of local tests can see").
   `theorem2_item2_transcript` : the same for the full transcript of a deterministic observer.
 * `theorem2_item2_additive` : the hypotheses hold for the rules `Y = σ X + Z` with `σ` a
   permutation of sites and `k`-wise uniform noise (with reset sites: `reset_kWiseFresh`).
-* `rules9_kWiseFresh`, `theorem2_item2_rules9` : the hypotheses and the conclusion for the rules (9) themselves, `Y = X + Z` and
-  `Y = T X + Z` on three groups of sites (`cycleT`), with `Z` three independent draws from a
-  `k`-wise uniform noise law `q`: the only remaining input is the `k`-wise uniformity of `q`.
+* `rules9_kWiseFresh`, `theorem2_item2_rules9` : the hypotheses and the conclusion for the
+  rules (9) themselves, `Y = X + Z` and `Y = T X + Z` on three groups of sites (`cycleT`), with
+  `Z` three independent draws from a `k`-wise uniform noise law `q`: the only remaining input
+  is the `k`-wise uniformity of `q`.
 * Non-vacuity: `swapKernel_chain_ne_fresh` (the two-site rule of `example_kWiseFresh` satisfies
   the hypotheses at `k = 1` and its chain is not fresh noise) and `budget_example`.
 * Interventions (`respKernel`, `trialAns`, `trialLaw`, `TrialBudget`): `M` trials with
   independent fresh randomness `u j ∼ ν`, the observer supplies adaptively a complete input on
   each trial and reads at most `k` output sites of it. `cylProb_trial` : every admissible
   pattern has the probability of fair bits; `trialLaw_eq` : all `k`-wise fresh rules, in
-  particular fresh noise (`freshResp`), give the same transcript laws.
+  particular fresh noise (`freshResp`), give the same transcript laws (`trialLaw_eq_fresh`).
+  `respKernel_add` : `Y = σ X + Z` with fresh `Z ∼ q` has kernel `addKernel σ q`.
+  Non-vacuity: `swapResp_kWiseFresh`, `trialBudget_example`.
 -/
 
 @[expose] public section
@@ -313,6 +316,22 @@ theorem trialLaw_eq_fresh {k : ℕ} {ν : U → ℝ} {resp : Cfg V → U → Cfg
   refine trialLaw_eq h ?_ T hT o
   rw [respKernel_freshResp]
   exact kWiseFresh_freshKernel k
+
+/-- Non-vacuity of the interventional hypotheses: the two-site rule with explicit fresh noise,
+`Y = (X₁ + Z₀, X₀ + Z₁)` with `Z ∼ pairNoise`, is `1`-wise fresh. -/
+theorem swapResp_kWiseFresh :
+    KWiseFresh 1 (respKernel pairNoise fun x z => sitePerm (Equiv.swap (0 : Fin 2) 1) x + z) := by
+  rw [respKernel_add]
+  exact example_kWiseFresh.2.2.1
+
+/-- An adaptive intervention on two trials: supply the input `0` on trial `0` and read site
+`0`, then supply on trial `1` an input chosen from that answer and read site `1`. -/
+def exampleIntervention : QTree (Fin 2 × Cfg (Fin 2) × Fin 2) (ZMod 2) :=
+  query (0, 0, 0) fun b => query (1, fun _ => b, 1) fun b' => leaf (b + b')
+
+theorem trialBudget_example : exampleIntervention.Within (TrialBudget 1) ∅ := by
+  simp only [exampleIntervention, Within, TrialBudget, trialSites]
+  decide
 
 end Interventional
 
