@@ -125,10 +125,12 @@ theorem hInv_binEntBits {x : ℝ} (hx : x ∈ Icc (0 : ℝ) (1 / 2)) : hInv (bin
   exact binEntBits_strictMonoOn.injOn (hInv_mem _) hx (binEntBits_hInv_of_mem hm.1 hm.2)
 
 /-- `h⁻¹(h(x)) = min(x, 1-x)` on `[0,1]`. -/
-theorem hInv_binEntBits' {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) : hInv (binEntBits x) = min x (1 - x) := by
+theorem hInv_binEntBits' {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
+    hInv (binEntBits x) = min x (1 - x) := by
   rcases le_total x (1 / 2) with h | h
   · rw [min_eq_left (by linarith), hInv_binEntBits ⟨h0, h⟩]
-  · rw [min_eq_right (by linarith), ← binEntBits_one_sub, hInv_binEntBits ⟨by linarith, by linarith⟩]
+  · rw [min_eq_right (by linarith), ← binEntBits_one_sub,
+      hInv_binEntBits ⟨by linarith, by linarith⟩]
 
 theorem hInv_mono : Monotone hInv := fun a b hab =>
   (binEntBits_strictMonoOn.le_iff_le (hInv_mem a) (hInv_mem b)).1

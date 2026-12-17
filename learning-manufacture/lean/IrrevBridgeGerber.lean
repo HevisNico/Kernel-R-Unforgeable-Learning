@@ -99,7 +99,8 @@ theorem sum_negMulLog_le_log_card {q : α → ℝ} (hq : ∀ a, 0 ≤ q a) (h1 :
     (fun a _ => Set.mem_Ici.2 (hq a))
   simp only [smul_eq_mul] at hJ
   rw [← Finset.mul_sum, ← Finset.mul_sum, h1, mul_one] at hJ
-  have e : negMulLog (Fintype.card α : ℝ)⁻¹ = (Fintype.card α : ℝ)⁻¹ * Real.log (Fintype.card α) := by
+  have e : negMulLog (Fintype.card α : ℝ)⁻¹ =
+      (Fintype.card α : ℝ)⁻¹ * Real.log (Fintype.card α) := by
     unfold negMulLog; rw [Real.log_inv]; ring
   rw [e] at hJ
   exact le_of_mul_le_mul_left hJ (inv_pos.2 hN)
@@ -241,7 +242,8 @@ theorem condEntBits_le_channel {K : α → γ → ℝ} (hK : ∀ a c, 0 ≤ K a 
 
 /-- The law of `(U, Y)` for `Y = X ⊕ E` with independent rate-`p` flips `E`:
 `flipOut p μ u y = ∑_x μ(u, x) Pr[x ⊕ E = y]`. -/
-def flipOut {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ℝ) (μ : β → Config ι → ℝ) (u : β) (y : Config ι) : ℝ :=
+def flipOut {ι : Type*} [Fintype ι] [DecidableEq ι] (p : ℝ) (μ : β → Config ι → ℝ) (u : β)
+    (y : Config ι) : ℝ :=
   ∑ x, μ u x * flipLaw p x y
 
 omit [Fintype β] in
@@ -457,8 +459,9 @@ theorem mgl_fin {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (n : ℕ) :
 (values in `β`) and an arbitrary finite set `ι` of `N = |ι|` coordinates: if `μ` is a law of
 `(U, X)`, `X ∈ Config ι`, and `Y = X ⊕ E` with i.i.d. rate-`p` flips independent of `(U, X)`
 (law `flipOut p μ`), then `N - H(Y | U) ≤ F_{N,1}(N - H(X | U))`. -/
-theorem mgl {β : Type u} [Fintype β] {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
-    (μ : β → Config ι → ℝ) (hμ : ∀ u x, 0 ≤ μ u x) (h1 : ∑ u, ∑ x, μ u x = 1) :
+theorem mgl {β : Type u} [Fintype β] {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ}
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (μ : β → Config ι → ℝ) (hμ : ∀ u x, 0 ≤ μ u x)
+    (h1 : ∑ u, ∑ x, μ u x = 1) :
     (Fintype.card ι : ℝ) - condEntBits (flipOut p μ) ≤
       curveF p (Fintype.card ι) 1 ((Fintype.card ι : ℝ) - condEntBits μ) := by
   set N := Fintype.card ι
@@ -491,5 +494,45 @@ def GerberBound (p : ℝ) : Prop :=
 
 theorem gerberBound {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) : GerberBound p :=
   fun _ _ _ _ _ μ hμ h1 => mgl hp0 hp1 μ hμ h1
+
+/-! ## Interface forms
+
+The same statements with the conditional entropy written as `(∑_u cent (μ u)) / log 2` and the
+output law written out, and the curve properties in the exact shape of the named interface
+propositions of the localized part (`CurveMono`, `CurveSemigroup`, `CurveHomog`,
+`CurveMonoSize`, `CurveSaturation`, with `F = curveF p`). -/
+
+/-- Eq. (mgl) with `H(X | U) = (∑_u cent (μ u)) / log 2` and `Y`'s law written out. -/
+theorem mgl_cent {β : Type u} [Fintype β] {ι : Type*} [Fintype ι] [DecidableEq ι] {p : ℝ}
+    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (μ : β → Config ι → ℝ) (hμ : ∀ u x, 0 ≤ μ u x)
+    (h1 : ∑ u, ∑ x, μ u x = 1) :
+    (Fintype.card ι : ℝ) - (∑ u, cent (fun y => ∑ x, μ u x * flipLaw p x y)) / Real.log 2 ≤
+      curveF p (Fintype.card ι) 1 ((Fintype.card ι : ℝ) - (∑ u, cent (μ u)) / Real.log 2) := by
+  have h := mgl hp0 hp1 μ hμ h1
+  rw [condEntBits_eq_cent, condEntBits_eq_cent] at h
+  exact h
+
+theorem curveF_monotoneOn {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ (s : ℝ) (t : ℕ), 0 ≤ s → MonotoneOn (curveF p s t) (Set.Ici 0) :=
+  fun s t _ => (curveF_mono_right hp0 hp1 s t).monotoneOn _
+
+theorem curveF_semigroup' {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ (s : ℝ) (t l : ℕ) (z : ℝ), 0 ≤ s → 0 ≤ z → 1 ≤ t → 1 ≤ l →
+      curveF p s t (curveF p s l z) = curveF p s (t + l) z :=
+  fun s t l z _ _ _ _ => curveF_semigroup hp0 hp1 s t l z
+
+theorem curveF_homog {p : ℝ} :
+    ∀ (c s : ℝ) (t : ℕ) (z : ℝ), 0 < c → 0 ≤ s → 0 ≤ z →
+      curveF p (c * s) t (c * z) = c * curveF p s t z :=
+  fun _ s t z hc _ _ => curveF_mul hc.le s t z
+
+theorem curveF_monoSize {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ (t : ℕ) (z s s' : ℝ), 0 ≤ s → s ≤ s' → 0 ≤ z → curveF p s t z ≤ curveF p s' t z :=
+  fun t z _ _ _ h _ => curveF_mono_left hp0 hp1 t z h
+
+theorem curveF_saturation {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    ∀ (s : ℝ) (t : ℕ) (z : ℝ), 0 ≤ s → 0 ≤ z → 1 ≤ t →
+      curveF p s t z ≤ s * (1 - binEntBits ((1 - (1 - 2 * p) ^ t) / 2)) :=
+  fun _ t z hs _ _ => curveF_le_sat hp0 hp1 hs t z
 
 end Irrev.Bridge
