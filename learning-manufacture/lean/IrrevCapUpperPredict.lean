@@ -10,8 +10,10 @@ Lemma 2; `I = ⋃_j I_{F_j}` (`keptInterior`) and `M = V \ I` (`missing`), `|M| 
   local kernel with noise floor `η` (in model (1), `η = p`).
 * `entropyRate_gap_le`: two systems of model (1) with identical panel data have
   `|h_1 - h_2| ≤ C_1 (s_{a,k}(G) + 2 v_R a)` (`D_{R,k}(G) ≤ ...`).
-* `memoryRate_le`: a system whose panels are those of independent fair bits (coin records) has
-  `m_1 ≤ C_1 (s_{a,k}(G) + 2 v_R a)` (`M_{R,k}(G) ≤ ...`).
+* `memoryRate_le`: a system whose panels are those of independent fair bits (`localData_coin`;
+  implied by coin records) has `m_1 ≤ C_1 (s_{a,k}(G) + 2 v_R a)` (`M_{R,k}(G) ≤ ...`).
+* `timeAsymmetry_le_of_symmetric_panels`: eq. (10) with `Δ_k = 0`,
+  `σ ≤ Γ s_{a,k}(G) + 2 ℓ v_R a` (`A_{R,k}(G) ≤ ...`).
 * `predictor`: `Q_x(y) = P_x(y_I) 2^{-|M|}`, computed from the panels; `predictor_spec`:
   for every `x`, `D_1(P_x ‖ Q_x) ≤ C_1 |M|`, `D_∞(P_x ‖ Q_x) ≤ C_∞ |M|` and
   `D_α(P_x ‖ Q_x) ≤ C_α |M|` for every `α ∈ (0, 1) ∪ (1, ∞)`; `prediction_upper` gives the
@@ -112,6 +114,32 @@ theorem condEntropy_bounds (T : LocalDynamics G R) {π : Config V → ℝ}
   rw [hsplit]
   constructor <;> linarith
 
+/-! ## Hidden time asymmetry: eq. (10) with `Δ_k = 0` -/
+
+/-- `Δ_k = 0` when every panel on at most `k` sites is time-symmetric, `J_B = J_B^rev`. -/
+theorem obsError_eq_zero {k : ℕ} {P : Config V → Config V → ℝ} {π : Config V → ℝ}
+    (h : ∀ B : Finset V, #B ≤ k → ∀ x y,
+      panel (jointLaw P π) B x y = panel (jointLaw P π) B y x) :
+    obsError k P π = 0 := by
+  refine le_antisymm ?_ (obsError_nonneg k P π)
+  unfold obsError
+  refine sup'_le _ _ fun B hB => ?_
+  rw [mem_filter] at hB
+  unfold panelTV
+  simp [h B hB.2]
+
+/-- **Hidden time asymmetry.** A system of model (1) whose panels on at most `k` sites are all
+time-symmetric (`Δ_k = 0`) has `σ ≤ Γ s_{a,k}(G) + 2 ℓ v_R a`:
+`A_{R,k}(G) ≤ Γ s_{a,k}(G) + 2 ℓ v_R a`. -/
+theorem timeAsymmetry_le_of_symmetric_panels [DecidableRel G.Adj] {D : ℕ} (hD : MaxDegreeLE G D)
+    {k : ℕ} (hk : (D + 1) ^ R ≤ k) {a : ℝ} (ha : 0 ≤ a) {p : ℝ} (hp0 : 0 < p) (hp : p ≤ 1 / 2)
+    {P : Config V → Config V → ℝ} {π : Config V → ℝ} (hsys : IsFlipSystem G R p P π)
+    (hsym : ∀ B : Finset V, #B ≤ k → ∀ x y,
+      panel (jointLaw P π) B x y = panel (jointLaw P π) B y x) :
+    timeAsymmetry P π ≤ asymConst p * sFrac G a k + logOdds p * (2 * (D + 1) ^ R * a) := by
+  have h := prop3 hD hk ha hp0 hp hsys
+  rwa [obsError_eq_zero hsym, zero_add] at h
+
 /-! ## Entropy-rate ambiguity -/
 
 /-- Model (1) as a first-wave local dynamics, with its positivity and noise floor. -/
@@ -182,6 +210,36 @@ theorem cylMass_coinKernel (x : Config V) (I : Finset V) (y : Config V) :
     rw [← pow_add, card_compl, Nat.sub_add_cancel (card_le_univ I)]
   rw [hpow]
   field_simp
+
+/-- The panels of the coin system are those of independent fair bits:
+`J_B(x_B, y_B) = 2^{-2|B|}` for `|B| ≤ k`. A system with coin records has these panels, which is
+the only consequence of coin records used in `memoryRate_le`. -/
+theorem localData_coin (k : ℕ) (B : Finset V) (x y : Config V) :
+    localData k coinKernel uniformLaw B x y = if #B ≤ k then (((2 : ℝ) ^ #B)⁻¹) ^ 2 else 0 := by
+  unfold localData
+  refine if_congr Iff.rfl ?_ rfl
+  unfold panel jointLaw coinKernel uniformLaw
+  set c : ℝ := ((2 : ℝ) ^ Fintype.card V)⁻¹
+  have agree_comm : ∀ u u' : Config V, Agree B u' u ↔ Agree B u u' :=
+    fun u u' => ⟨fun h v hv => (h v hv).symm, fun h v hv => (h v hv).symm⟩
+  have hsplit : ∀ x' y' : Config V, (if Agree B x' x ∧ Agree B y' y then c * c else 0) =
+      c * c * ((if Agree B x x' then (1 : ℝ) else 0) * (if Agree B y y' then (1 : ℝ) else 0)) := by
+    intro x' y'
+    by_cases h1 : Agree B x x' <;> by_cases h2 : Agree B y y' <;>
+      simp [h1, h2, agree_comm x x', agree_comm y y']
+  calc ∑ x', ∑ y', (if Agree B x' x ∧ Agree B y' y then c * c else 0)
+      = c * c * ((∑ x', if Agree B x x' then (1 : ℝ) else 0) *
+          ∑ y', if Agree B y y' then (1 : ℝ) else 0) := by
+        rw [sum_mul_sum, mul_sum]
+        refine sum_congr rfl fun x' _ => ?_
+        rw [mul_sum]
+        exact sum_congr rfl fun y' _ => hsplit x' y'
+    _ = ((2 : ℝ) ^ #B)⁻¹ ^ 2 := by
+        rw [sum_agree_one, sum_agree_one]
+        have hpow : (2 : ℝ) ^ Fintype.card V = 2 ^ #Bᶜ * 2 ^ #B := by
+          rw [← pow_add, card_compl, Nat.sub_add_cancel (card_le_univ B)]
+        simp only [c, hpow]
+        field_simp
 
 /-- **Memory.** A system of model (1) whose panels at budget `k` are those of independent fair bits
 (implied by coin records) has `m_1 ≤ C_1 (s_{a,k}(G) + 2 v_R a)`. -/
