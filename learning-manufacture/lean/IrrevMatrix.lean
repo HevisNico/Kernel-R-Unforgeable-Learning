@@ -165,12 +165,54 @@ section Connected
 variable {R : Type*} [DecidableEq R] (G : SimpleGraph R)
 
 /-- A finite set of rows is connected in `G` if it is nonempty and every nonempty proper part
-of it has an edge of `G` to the rest of the set. -/
+of it has an edge of `G` to the rest of the set.  By `cutConnected_iff` this is connectivity
+of the subgraph of `G` induced on the set. -/
 def CutConnected (S : Finset R) : Prop :=
   S.Nonempty ∧ ∀ P ∈ S.powerset, P.Nonempty → P ≠ S → ∃ i ∈ P, ∃ j ∈ S, j ∉ P ∧ G.Adj i j
 
 instance [DecidableRel G.Adj] : DecidablePred (CutConnected G) := fun S => by
   unfold CutConnected; infer_instance
+
+/-- `CutConnected` is connectivity of the induced subgraph. -/
+theorem cutConnected_iff {S : Finset R} :
+    CutConnected G S ↔ (G.induce (S : Set R)).Connected := by
+  classical
+  constructor
+  · rintro ⟨⟨x, hx⟩, hcut⟩
+    have : Nonempty (S : Set R) := ⟨⟨x, hx⟩⟩
+    rw [SimpleGraph.connected_iff_exists_forall_reachable]
+    refine ⟨⟨x, hx⟩, ?_⟩
+    by_contra hno
+    push Not at hno
+    obtain ⟨⟨y, hy⟩, hny⟩ := hno
+    let P : Finset R := {z ∈ S | ∃ hz : z ∈ S,
+      (G.induce (S : Set R)).Reachable ⟨x, hx⟩ ⟨z, hz⟩}
+    have hPS : P ⊆ S := Finset.filter_subset _ _
+    have hPne : P.Nonempty := ⟨x, Finset.mem_filter.2 ⟨hx, hx, SimpleGraph.Reachable.refl _⟩⟩
+    have hPneS : P ≠ S := by
+      intro h
+      have hyP : y ∈ P := h ▸ hy
+      obtain ⟨_, _, hr⟩ := Finset.mem_filter.1 hyP
+      exact hny hr
+    obtain ⟨i, hiP, j, hjS, hjP, hij⟩ := hcut P (Finset.mem_powerset.2 hPS) hPne hPneS
+    obtain ⟨hiS, _, hri⟩ := Finset.mem_filter.1 hiP
+    apply hjP
+    refine Finset.mem_filter.2 ⟨hjS, hjS, hri.trans (SimpleGraph.Adj.reachable ?_)⟩
+    simpa using hij
+  · intro h
+    obtain ⟨x, hx⟩ := h.nonempty.some
+    refine ⟨⟨x, hx⟩, ?_⟩
+    intro P hP hPne hPS
+    rw [Finset.mem_powerset] at hP
+    obtain ⟨a, ha⟩ := hPne
+    obtain ⟨b, hbS, hbP⟩ : ∃ b ∈ S, b ∉ P := by
+      by_contra hall
+      push Not at hall
+      exact hPS (Finset.Subset.antisymm hP hall)
+    obtain ⟨p⟩ := h.preconnected ⟨a, hP ha⟩ ⟨b, hbS⟩
+    obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart {z : (S : Set R) | (z : R) ∈ P} ha hbP
+    refine ⟨d.fst, hd1, d.snd, d.snd.2, hd2, ?_⟩
+    simpa using d.adj
 
 /-- A connected set of `l` rows is visited exactly by a walk with `2 * (l - 1)` steps
 (a closed traversal of a spanning tree, grown one detour at a time). -/
