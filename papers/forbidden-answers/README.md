@@ -80,6 +80,10 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can one missing basis row be replaced?](resets/) tests the update directly on graph colorings. A single new edge invalidates one row of a complete basis. Deciding whether another row can take its place recovers arbitrary 3-colorability. The directory includes the generator, two failed algebraic tests and reproducible checks.
 
+## Keeping only the yes/no answer
+
+[The path experiment](blocks/) tests whether sums of products on disjoint groups can preserve just the inputs that admit a witness. Even when the groups change in each term, the representation can be large on a problem decided by a single scan. The checks cover all partitions through ten inputs.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
