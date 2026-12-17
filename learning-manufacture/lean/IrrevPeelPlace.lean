@@ -1,4 +1,5 @@
 import IrrevPeelCut
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Growth in the expanding region, centers and random sources
@@ -338,6 +339,54 @@ example : ∃ H : Finset (Fin 3), H.Nonempty ∧
   rw [nonempty_iff_ne_empty]
   rintro rfl
   norm_num [Fintype.card_fin] at hcard
+
+/-- A connected graph with more than `K` vertices satisfies the cut hypothesis with
+`a = 1/(2K)`: every part of an admissible partition is a proper subset and has a boundary edge. -/
+theorem cutHypothesis_of_connected (hconn : G.Connected) {K : ℕ} (hK : 0 < K)
+    (hn : K < Fintype.card V) : CutHypothesis G K (1 / (2 * K)) := by
+  intro f hf
+  set P := univ.image f
+  set X := (univ ×ˢ univ : Finset (V × V)).filter (fun p => G.Adj p.1 p.2 ∧ f p.1 ≠ f p.2)
+  have h1 : Fintype.card V ≤ K * #P := by
+    rw [← card_univ, card_eq_sum_card_image f univ]
+    calc ∑ i ∈ P, #(univ.filter (fun v => f v = i)) ≤ ∑ _i ∈ P, K := sum_le_sum (fun i _ => hf i)
+      _ = K * #P := by rw [sum_const, smul_eq_mul, mul_comm]
+  have h2 : P ⊆ X.image (fun p => f p.1) := by
+    intro i hi
+    obtain ⟨u, -, rfl⟩ := mem_image.1 hi
+    have hw : ∃ w, f w ≠ f u := by
+      by_contra h
+      push Not at h
+      have hall : univ.filter (fun v => f v = f u) = univ := by ext v; simp [h v]
+      have := hf (f u)
+      rw [hall, card_univ] at this
+      omega
+    obtain ⟨w, hw⟩ := hw
+    obtain ⟨p⟩ := hconn.preconnected u w
+    obtain ⟨d, -, hd1, hd2⟩ := p.exists_boundary_dart {v | f v = f u} (show f u = f u from rfl) hw
+    have hd1' : f d.fst = f u := hd1
+    have hd2' : f d.snd ≠ f u := hd2
+    refine mem_image.2 ⟨(d.fst, d.snd), ?_, hd1'⟩
+    simp only [X, mem_filter, mem_product, mem_univ, true_and]
+    exact ⟨d.adj, hd1'.trans_ne (Ne.symm hd2')⟩
+  have h3 : #P ≤ #X := (card_le_card h2).trans card_image_le
+  have h4 := two_mul_card_crossingEdges (G := G) f
+  have hKR : (0 : ℝ) < K := by exact_mod_cast hK
+  have hle : (Fintype.card V : ℝ) ≤ 2 * K * #(crossingEdges G f) := by
+    have : Fintype.card V ≤ K * (2 * #(crossingEdges G f)) := by rw [h4]; nlinarith
+    exact_mod_cast (by linarith [this] : Fintype.card V ≤ 2 * K * #(crossingEdges G f))
+  rw [one_div, inv_mul_le_iff₀ (by positivity)]
+  exact hle
+
+/-- Non-vacuity of `exists_regionData`: the cycle on `651` vertices (degree `2`, connected) with
+`K = 648 = 8 (2+1)^4` and `a = 1/(2K)` satisfies all its hypotheses. -/
+example : ∃ H A B : Finset (Fin 651),
+    RegionData (SimpleGraph.cycleGraph 651) 2 648 (1 / (2 * 648)) H A B := by
+  have hD : ∀ v, (SimpleGraph.cycleGraph 651).degree v ≤ 2 :=
+    fun v => (SimpleGraph.cycleGraph_degree_three_le (n := 648) (v := v)).le
+  have hcut := cutHypothesis_of_connected (G := SimpleGraph.cycleGraph 651)
+    (SimpleGraph.connected_cycleGraph_add_one (n := 650)) (K := 648) (by norm_num) (by simp)
+  exact exists_regionData hD (by norm_num) (by norm_num) (by norm_num) (by exact_mod_cast hcut)
 
 end Examples
 
