@@ -6,6 +6,8 @@
 
 Suppose an auditor knows both candidate laws and sees an order through a public training log and adaptive probes. Can it recognize the law that costs more to generate? In the model below, the best success probability on a fair choice between the two extremes is exactly one half.
 
+[**Companion note on conditional sampling · 18 pages**](disclosures.pdf) · [Main results of the note](#companion-note-on-conditional-sampling)
+
 ## Statement
 
 For each fixed integer $d \ge 1$, the construction gives one family of laws indexed by $S=\Theta(N)$ bits $z$. The output has $N$ bits. Each law is uniform on the same number of points, and supports for distinct indices are at linear Hamming distance. Put $t=|z|$.
@@ -44,17 +46,36 @@ The uniform reference in the training application is the uniform law on orders r
 
 The motivating drafts are [training orders](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.tex) and [sampling](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.tex) in #117 and [shifted tables](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/091ee92b30d4d02f002f903aa0d76d03e6fda620/papers/randomized-boolean-branching-programs/shifted-tables/consensus.tex) in #109. The proofs here are self-contained. In particular they use neither a mixing result nor the shifted-table leakage theorem. [Viola (CCC 2023, Corollary 9)](https://doi.org/10.4230/LIPIcs.CCC.2023.26) already proves a sampling hierarchy. The question here is whether the same observations can conceal a range of optimal costs at fixed entropy.
 
+## Companion note on conditional sampling
+
+[**The cost of sampling after a disclosure · PDF, 18 pages**](disclosures.pdf) · [LaTeX](disclosures.tex) · [Additional checks](check_disclosures.py)
+
+The note starts with one prior on histories. Each history has independent uniform bits $U$ within its class and an $s$-bit label $V$. At a feasible leaf of an adaptive affine disclosure, write the equations as $AU+BV=b$. Let $r$ be their joint binary rank. If $r\le s$, the entropy remaining in the label is
+
+$$t=s-r+\operatorname{rank}_{\mathbb F_2} A.$$
+
+Under the locality and separation assumptions on [page 2](disclosures.pdf#page=2), maximum probe depth and expected reads per symbol both scale as $\Theta(1+t)$. This is a leaf-by-leaf statement. The [counterexample on page 5](disclosures.pdf#page=5) shows why the bound on $r$ matters. One adaptive rule recovers all the original populations at selected leaves.
+
+When the disclosure rule is known, the ranks determine the cost scale. When only the answer bits and the local audit are available, two rules can produce identical views with different conditional costs. The audit guarantee uses the specific rules in the note. Arbitrary linear equations can expose individual coordinates.
+
+- [Pages 8–10](disclosures.pdf#page=8) use the anchored matrix of the [coordinates note in #109](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/coordinates.tex). Its real rank can fall from exponential to one under a common change of coordinates, at every cost scale.
+- [Pages 11–15](disclosures.pdf#page=11) adapt the coherent audit and circuit arguments of #117. For fixed depth $D\ge2$, the log of the minimum circuit size for the encoded bits is $\Theta_D(\log N+t^{1/(D-1)})$. The constant-error proof is included.
+- [Pages 16–18](disclosures.pdf#page=16) use the Fourier and prefix costs of [the second #109 note](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9862d603cd92088bd09557fcacaab78a624df107/papers/randomized-boolean-branching-programs/shifted-tables/oracle.tex). On the graph of the binary inner product of two $m$-bit words, the minimum anchored rank at budget $w$ is $\Theta(\max(1,4^m/w^2))$ for Fourier cost and $\Theta(\max(1,4^m/w))$ for prefix cost. This example is separate from the training construction.
+
 ## Reproduction
 
 From this directory, using Python 3.10+ with its standard library and a TeX Live installation with pdfLaTeX, run
 
 ```sh
 python3 -B check.py
+python3 -B check_disclosures.py
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
 pdflatex -halt-on-error -interaction=nonstopmode main.tex
+pdflatex -halt-on-error -interaction=nonstopmode disclosures.tex
+pdflatex -halt-on-error -interaction=nonstopmode disclosures.tex
 ```
 
-Expected check output
+Expected output of the main checks
 
 ```text
 Kernel bases: 32768 binary 3 x 5 matrices
@@ -67,12 +88,29 @@ Decoder: 28/32 short tapes, all 32 erasure masks per tape, mean extra reads 5971
 SGD: 19 examples, 256 orders with the group sequence, 16 with the full log
 ```
 
+Expected output for the conditional sampling note
+
+```text
+Linear releases: 238330 full-row-rank ordered matrices, 1890631 nonempty fibers
+Full joint TV: 44100 pairs of rules, ranks [0, 1, 2]
+Adaptive rule: 4 leaves, equal entropy, label distance 2, all one-bit marginals fair
+Beyond the rank limit: 128 fibers, minimum distances 1 and 3
+Trace bound: 1024 anchored nonempty subsets of the 3-cube
+Quadratic change: 256 anchors, exact real rank 16 to 1
+Restriction estimate: 486 cases, 1209 decoded paths
+Inner product: 9 partial changes, 312 anchors, exact Walsh costs, marked prefixes and ranks
+Prefix truncation: 512 map and cutoff pairs
+```
+
 The two-population check enumerates all 65,536 inputs to a 16-bit example and uses a Walsh transform to test every parity. The SGD check enumerates every order consistent with one group sequence and compares the entire score and Gram matrices. These computations check finite examples. The existence proof is nonuniform and has no Lean formalization or independent verification here.
 
 ## Review questions
 
 1. Does fixing the successful tape before erasure justify the occurrence count when addresses repeat across trees?
 2. Do the omitted-block products cover every leaf when a probe is chosen after seeing earlier answers?
-3. Does the terminal-set argument in Theorem 4 bound all local continuations without fixing their strategies in advance?
+3. Does the terminal-set argument in Theorem 4 of the main paper bound all local continuations without fixing their strategies in advance?
+4. In the companion note, do the ranks at a fixed adaptive leaf account for all the information in that transcript?
+5. Does the final common tree in the circuit proof give a bounded conditional entropy after restricting to successful runs?
+6. In Lemma 5, does truncating the triangular map give the claimed Frobenius estimate on the original rows and columns for every anchor?
 
 Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed this proposed extension, wrote the draft and ran the checks. The repository [describes its research roles and AI use](../../README.md#research-roles-and-ai-use).
