@@ -191,6 +191,16 @@ $\mathcal A(S)=\mathcal A_3(S)\oplus\langle p\rangle$ and $\mathcal A_3(S)=\math
 - [Pages 8–12](implication.pdf#page=8) construct consistent distributions on sets of up to $cN$ columns for a constant $c>0$. They give the right local frequencies through order $t$, joint uniformity on input sets in range and odd terminal parity, even on no instances. There is then no joint distribution on complete runs extending them.
 - [Pages 13–14](implication.pdf#page=13) prove linear degree lower bounds for polynomial calculus over each field and for real sums of squares in the stated encoding. The fixed-degree algorithm can certify no on other examples. The lower bounds use redundant contradictory tests that an unrestricted algorithm could remove. They leave ordinary $\mathsf P$ versus $\mathsf{RP}$ open.
 
+## Two levels of zero-error queries
+
+[Research note, 12 pages](selectors.pdf) · [LaTeX source](selectors.tex) · [Finite checks](check_selectors.py)
+
+A test returns a bit or abstains. A bit is forced if it appears with probability at least half and the opposite bit never occurs. A selector must return the forced bit whenever one exists. Second-level tests can query first-level selectors as well as the raw table.
+
+- [Pages 2–7](selectors.pdf#page=2) prove a finite extension theorem. Fix reference answers before seeing the transcript. For any $q$ queried positions and at most $t$ reads per test path, at most $(64(q+1)(t+1))^{70}$ raw positions suffice for repairs. **Every filling outside those positions** extends to a legal table preserving all queried replies. Both the outer computation and the tests may be adaptive.
+- [Pages 8–9](selectors.pdf#page=8) construct decidable oracles $A,B,C$ with $\mathsf{prZPP}^A\subseteq\mathsf{prP}^{A,B}$ and $\mathsf{prZPP}^{A,B}\subseteq\mathsf{prP}^{A,B,C}$, yet a unary language in $\mathsf{RP}^A$ lies outside $\mathsf{coNP}^{A,B,C}$. Its bit can be the single extra dimension in a masked table. The last column needs oracle access.
+- [Pages 10–11](selectors.pdf#page=10) give a worked example and the scope of the result. The last selector need not answer tests that use it. [Fortnow's conjecture](https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/2025-01/ACM%20SIGACT%202024.pdf#page=2) and ordinary $\mathsf P$ versus $\mathsf{RP}$ remain open here.
+
 ## A cubic word beyond twice the independence
 
 [Research note, 12 pages](square-root.pdf) · [LaTeX source](square-root.tex) · [Finite checks](check_square.py)
@@ -247,6 +257,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [two-level query note](selectors.pdf#page=5), check the two descriptions for the same reply, the conditioning on an old draw and the distinction between an admissible intermediate table and a legal final table.
 - In the [note on the last affine equation](implication.pdf#page=4), check the private copies and the independence of the parent products, the overlap argument on page 9 and the transfer of the local laws to recorded columns on page 12.
 - In the [hierarchy note](hierarchy.pdf#page=4), check the input decoder, the product of spans on page 5, the normalization on page 8 and the order of the replacements on page 13.
 - In the [replay note](replay.pdf#page=2), check why one equation works globally, why the parent directions stay independent along a branch and why the guard on page 8 spans all rows after erasing the output.
@@ -320,6 +331,9 @@ python3 check_hierarchy.py | diff -u hierarchy-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode implication.tex
 pdflatex -halt-on-error -interaction=nonstopmode implication.tex
 python3 check_implication.py | diff -u implication-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode selectors.tex
+pdflatex -halt-on-error -interaction=nonstopmode selectors.tex
+python3 check_selectors.py | diff -u selector-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 pdflatex -halt-on-error -interaction=nonstopmode flats.tex
 python3 check_flats.py | diff -u flat-results.txt -
@@ -354,6 +368,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Replay equations](check_replay.py) | Triple recovery, fixed discrepancies, subspace search, affine restrictions, the guard and the code | [replay-results.txt](replay-results.txt) |
 | [Degree hierarchy](check_hierarchy.py) | Backward elimination, masked inputs, code distance, transposition, count trees, votes, distinct sets and a test learned from stored rows | [hierarchy-results.txt](hierarchy-results.txt) |
 | [One equation](check_implication.py) | Logical and shared ranks, last-gate projections, uniform inputs, local edge laws, character phases and polynomial calculus | [implication-results.txt](implication-results.txt) |
+| [Two levels of zero-error queries](check_selectors.py) | Disjoint differences, silent tests, adaptive paths, nested queries, repairs on every exterior and parameter bounds | [selector-results.txt](selector-results.txt) |
 | [Finite-field moments](check_moments.py) | Rank differences, degree reduction, extension-field projection, sums of small-bias samples, multipliers and Walsh comparisons | [moment-results.txt](moment-results.txt) |
 | [Cubic word](check_square.py) | Opposite corners, linear corrections, trace differences, support weights, binary code bounds, changes of measure and affine decoding | [square-results.txt](square-results.txt) |
 | [Shifted tables](check.py) | Lookup compilation, conditional slice tests, threshold bounds, Walsh coefficients, rank counts, correlation and distance bounds, interpolation and index recovery | [results.txt](results.txt) |
