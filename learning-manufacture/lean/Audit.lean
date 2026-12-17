@@ -1128,6 +1128,37 @@ import IrrevNetworkSystems
 import IrrevNetworkMixing
 import IrrevNetworkPlace
 import IrrevTheorem
+import IrrevCapTheta
+import IrrevCapRemoval
+import IrrevCapZero
+import IrrevCapExamples
+import IrrevCapPackTriples
+import IrrevCapPackMatrix
+import IrrevCapPackLemma4
+import IrrevCapSatNoise
+import IrrevCapSatResidual
+import IrrevCapSatMain
+import IrrevCapSatCode
+import IrrevCapSatNine
+import IrrevCapUpperModel
+import IrrevCapUpperConst
+import IrrevCapUpperChain
+import IrrevCapUpperRemoval
+import IrrevCapUpperAsym
+import IrrevCapUpperPredict
+import IrrevCapUpperCodes
+import IrrevCapRenyi
+import IrrevCapPredMinimax
+import IrrevCapPredRisk
+import IrrevCapPredBound
+import IrrevCapPredSensor
+import IrrevCapPredRules
+import IrrevCapPredBridge
+import IrrevCapLimit
+import IrrevCapCycle
+import IrrevCapConstruct
+import IrrevCapQuant
+import IrrevCapTheorem
 
 /-! # Axiom audit
 
@@ -1377,7 +1408,14 @@ def auditedModules : List Name := [
   `IrrevCyclicKernel, `IrrevCyclicPaths, `IrrevCyclicTest, `IrrevCyclicMixing, `IrrevObserverKernel,
   `IrrevObserverRecords, `IrrevObserverTree, `IrrevObserverMain, `IrrevObserverProduct,
   `IrrevNetworkKernel, `IrrevNetworkLaws, `IrrevNetworkSystems, `IrrevNetworkMixing,
-  `IrrevNetworkPlace, `IrrevTheorem
+  `IrrevNetworkPlace, `IrrevTheorem,
+  `IrrevCapTheta, `IrrevCapRemoval, `IrrevCapZero, `IrrevCapExamples, `IrrevCapPackTriples,
+  `IrrevCapPackMatrix, `IrrevCapPackLemma4, `IrrevCapSatNoise, `IrrevCapSatResidual,
+  `IrrevCapSatMain, `IrrevCapSatCode, `IrrevCapSatNine, `IrrevCapUpperModel, `IrrevCapUpperConst,
+  `IrrevCapUpperChain, `IrrevCapUpperRemoval, `IrrevCapUpperAsym, `IrrevCapUpperPredict,
+  `IrrevCapUpperCodes, `IrrevCapRenyi, `IrrevCapPredMinimax, `IrrevCapPredRisk, `IrrevCapPredBound,
+  `IrrevCapPredSensor, `IrrevCapPredRules, `IrrevCapPredBridge, `IrrevCapLimit, `IrrevCapCycle,
+  `IrrevCapConstruct, `IrrevCapQuant, `IrrevCapTheorem
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
