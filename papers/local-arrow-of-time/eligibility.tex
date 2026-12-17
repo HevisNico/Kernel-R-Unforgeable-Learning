@@ -1,0 +1,876 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={How rare is a reliable record?},
+pdfsubject={Binary testing under a relative entropy budget and a variance constraint}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.28}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape How rare is a reliable record?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{D}
+\newcommand{\COST}{\mathcal C}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\dd}{\delta}
+\newcommand{\Bits}{\{-1,1\}}
+\newcommand{\bb}{\mathsf b}
+\newcommand{\ch}{\operatorname{cosh}}
+\newcommand{\sh}{\operatorname{sinh}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\expo}{\mathrm e}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Information theory \enspace / \enspace Probability}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+How rare is a reliable record?\par}
+\vspace{6pt}{\large\itshape Binary testing under an entropy budget and a variance constraint\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}\hfill Nicolas Breuillaud, research coordination}
+\par{\small\color{slate}17 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A system can sometimes recall a fair bit even when its ordinary
+correlation with the past is small. How often can an observer tell
+\emph{in advance} that recall will work? We separate the cost of
+selecting those occasions from the ability of a later channel
+to distinguish the two possible messages.
+
+Let a score $h\in[-1,1]$ have mean $a$ and variance at most
+$v(1-a^2)$ under a reference law. Two alternative laws must
+separate its expectations by $2\delta$. We minimize the larger
+of their relative entropies from the reference, allowing the
+reference and the score to vary.
+
+\band{For sufficiently large separation the exact cost in nats is
+\[
+  \sup_{t\ge0}\left\{t\delta-\ln\big[1+v(\cosh t-1)\big]\right\}.
+\]
+It suffices that the maximizing $t$ obey $v(\sinh t-t)\ge1$.
+Opposite exponential tilts of a three-point law attain equality.
+The reference mean may be unknown and nonzero.}
+
+The transform is known for conditionally symmetric martingales.
+We recover it here by balancing two exponential moments at both
+endpoints of an asymmetric interval. Applied at an intermediate time, the
+inequality combines early contraction of relative entropy with
+late decay of maximal correlation. For ten steps with independent
+$10\%$ bit noise and conditional uniformity on every three sites,
+the probability of an eligible trial with $90\%$ recall is less
+than $2.035\times10^{-45}$. A direct hypercontractive argument
+gives $4.963\times10^{-26}$ as an upper bound. We certify the
+numerical bounds by rational arithmetic. The sharpness statement
+concerns the intermediate testing problem.
+
+\pg{What is being selected?}\label{intro}
+Consider an experiment in which a device declares itself ready,
+holds one of two equally likely messages and later reports which
+message it held. Trials on which the device declines to participate
+still count when we measure the frequency of readiness. A test
+that reports only the fraction correct on accepted trials leaves
+this frequency unspecified.
+
+\sub{The timing of the experiment}
+Let $X_0,Z,Y$ be the initial state, an intermediate state and the
+later observation. The event $A$ of probability $\alpha>0$ and the
+sign $B$ are determined by the history up to time zero. We require
+\[
+  \Pr(A,B=+1)=\Pr(A,B=-1)=\alpha/2,\qquad
+  \Pr(\widehat B=B\mid A)\ge(1+\delta)/2.
+\]
+The rule producing $\widehat B$ uses $Y$, knowledge that $A$
+occurred and independent randomization. Assume the Markov order
+$(A,B)\to X_0\to Z\to Y$. An external copy of the message would
+break this assumption. For two independent fair coins, declaring
+eligibility after seeing that they agree would give perfect recall
+on half the trials. The timing rule excludes that example.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\small\sffamily}]
+\foreach \x/\lab/\desc in {0/0/{selection},4.75/1/{intermediate state},9.5/2/{readout}}{
+\node[slate] at (\x,.74) {\desc};}
+\node[draw=linec,fill=light,rounded corners=2pt,minimum width=2.3cm,minimum height=.72cm] (a) at (0,0) {$A,B,X_0$};
+\node[draw=linec,fill=light,rounded corners=2pt,minimum width=2.3cm,minimum height=.72cm] (b) at (4.75,0) {$Z$};
+\node[draw=linec,fill=light,rounded corners=2pt,minimum width=2.3cm,minimum height=.72cm] (c) at (9.5,0) {$Y,\widehat B$};
+\draw[->,teal,thick] (a)--node[above]{$W$}(b);
+\draw[->,teal,thick] (b)--node[above]{$Q$}(c);
+\node[slate] at (2.37,-.81) {entropy contraction};
+\node[slate] at (7.12,-.81) {variance contraction};
+\end{tikzpicture}
+\end{center}
+
+\sub{Two constraints at the intermediate state}
+Conditioning on either eligible sign can change the initial
+law by at most $\ln(2/\alpha)$ nats of relative entropy.
+The first channel $W$ can reduce that budget. The second channel
+$Q$ restricts the variance of the score
+$h(z)=\E[\widehat B\mid Z=z]$ evaluated using the fixed eligible
+decoder on all trials. Both constraints must hold at the same
+state $Z$.
+
+We solve the resulting moment problem first, then apply it to
+finite noisy memories. Throughout, $\ln$ is natural, $\log_2$ is
+used for bits, and $\KL$ denotes relative entropy in nats.
+
+\pg{The least cost of separating two expectations}\label{main}
+Let $\mu$ be a probability law and $h$ measurable with values
+in $[-1,1]$. Write $\mu h=\int h\,d\mu=a$. Fix $0<v\le1$ and
+$0<\delta<1$. Require
+\begin{equation}
+ \V_\mu h\le v(1-a^2),\qquad
+    \frac{\nu_+ h-\nu_- h}{2}\ge\delta.                   \label{constraints}
+\end{equation}
+The two laws $\nu_\pm$ are absolutely continuous with respect to
+$\mu$. Let $\COST_v(\delta)$ be the infimum of
+$\max_\pm \KL(\nu_\pm\Vert\mu)$ over all such choices, including
+the reference law and score. Pushing forward by $h$ shows that
+one may take the sample space to be $[-1,1]$.
+
+Define
+\[
+  M_v(t)=1+v(\cosh t-1),\qquad
+  I_v(\delta)=\sup_{t\ge0}\{t\delta-\ln M_v(t)\}.
+\]
+This is the Cram\'er transform of the law with masses
+$v/2,1-v,v/2$ at $-1,0,1$. Strict convexity of $\ln M_v$
+gives a unique maximizing $t_*>0$ with
+$\delta=v\sinh(t_*)/M_v(t_*)$. Solving the quadratic in $\exp(t_*)$
+gives
+\begin{equation}
+ t_*=\ln\frac{\delta(1-v)+
+  \sqrt{\delta^2(1-v)^2+v^2(1-\delta^2)}}{v(1-\delta)}.    \label{opt}
+\end{equation}
+
+\sub{Theorem 1. Sharp cost at large separation}
+For every $t>0$ with $v(\sinh t-t)\ge1$,
+\begin{equation}
+  t\delta-\ln M_v(t)\ \le\ \COST_v(\delta)\
+                 \le\ I_v(\delta).                       \label{bound}
+\end{equation}
+If $t_*$ satisfies this condition then $\COST_v(\delta)=I_v(\delta)$.
+When the reference mean is constrained to be zero, the exact cost
+is $I_v(\delta)$ for all $v,\delta$ in the stated ranges.
+
+\band{In the sharp regime the reference score can be chosen to
+be zero with probability $1-v$ and otherwise a fair sign.
+Allowing an arbitrary preference for one answer cannot lower
+the required budget in this regime.}
+
+\key{Prior result} Sason [15, Theorem 1 and equations (25),
+(30)--(31)] obtained this same transform, optimizer and
+three-point distribution for conditionally symmetric martingale
+increments. Our question is whether the same cost survives
+optimization over biased reference scores in a two-alternative
+test. The condition in Theorem~1 is sufficient. The unrestricted
+optimization for smaller separations is left open.
+
+\pg{The extremizer and the obstacle posed by bias}\label{witness}
+\sub{Attainment by opposite tilts}
+Let $\mu_v$ be the three-point law of Section~\ref{main}. Use
+the identity score $h(y)=y$. Put
+\begin{equation}
+ \nu_\pm(y)=\mu_v(y)\exp(\pm t_*y)/M_v(t_*).               \label{tilts}
+\end{equation}
+The reference has variance $v$. The tilted means are
+$\pm\delta$ by the optimality equation. Each relative entropy
+equals $t_*\delta-\ln M_v(t_*)$. This proves the upper bound
+in \eqref{bound}. The atom at zero may be omitted when $v=1$.
+
+\sub{A centered reference}
+For any bounded $F$ and $\nu\ll\mu$ the entropy variational
+inequality reads
+\begin{equation}
+       \KL(\nu\Vert\mu)\ge \nu F-\ln\mu\exp(F).           \label{vari}
+\end{equation}
+Indeed, subtract the right side to obtain the relative entropy
+from the exponentially tilted reference. If $a=0$, apply
+\eqref{vari} with $F=\pm th$ to the corresponding alternatives
+and average. The mean log moment is at most
+\[
+ \ln\mu\cosh(th)\le \ln\big[1+(\mu h^2)(\cosh t-1)\big]
+                 \le\ln M_v(t).
+\]
+The first inequality uses the power series and
+$h^{2j}\le h^2$ for $j\ge1$. Maximizing in $t$ proves the
+centered assertion. Neither alternative has to be symmetric.
+
+\sub{Why recentering alone fails}
+For $a\ne0$, $\mu h^2$ can exceed $v$. Subtracting $a$ puts
+the score on $[-1-a,1-a]$. The two possible deviations now have
+different lengths. A symmetric bound based on the larger length
+loses information about the opposite deviation.
+
+For example, take $h=-1$ with probability $1/100$ and $h=2/3$
+otherwise. Then $a=13/20$ and $\V_\mu h/(1-a^2)=1/21=v$.
+At $t=6$ the tilt condition holds, yet
+\[
+  \sqrt{(\mu\exp(th))(\mu\exp(-th))}
+    =\sqrt{1+\tfrac{198}{10^4}(\cosh 10-1)}>14,
+    \qquad M_v(6)<11 .
+\]
+This product is unchanged by subtracting any constant from $h$.
+The common-tilt proof fails even in the regime of Theorem~1.
+We use different tilts and weights for the two alternatives.
+
+\pg{Balancing two one-sided exponential moments}\label{balance}
+\sub{Lemma 2. The weighted log moment}
+Assume the variance condition in \eqref{constraints} and
+$|a|<1$. For $\sigma=\pm1$ set
+\[
+  w_\sigma=\frac{1-\sigma a}{2},\qquad
+  z_\sigma=\frac{\sigma(h-a)}{1-\sigma a},\qquad
+  M_\sigma=\mu\exp(t z_\sigma).
+\]
+For $v(\sinh t-t)\ge1$ and $t>0$,
+\begin{equation}
+                 \sum_\sigma w_\sigma\ln M_\sigma
+                      \le \ln M_v(t).                      \label{pair}
+\end{equation}
+
+\key{Reduction of Theorem 1} Finite-cost alternatives with
+positive separation require $|a|<1$. Apply \eqref{vari} with
+$F=t z_\sigma$ to $\nu_\sigma$ and weight by $w_\sigma$.
+Since $w_\sigma z_\sigma=\sigma(h-a)/2$,
+\[
+ \max_\sigma \KL(\nu_\sigma\Vert\mu)
+ \ \ge\ \sum_\sigma w_\sigma\KL(\nu_\sigma\Vert\mu)
+ \ \ge\ t\delta-\sum_\sigma w_\sigma\ln M_\sigma .
+\]
+Thus \eqref{pair} suffices to finish Theorem~1.
+
+The weights are proportional to the distances from $a$ to the
+endpoints. A short distance calls for a large tilt $t/(1-\sigma a)$
+and a small weight. Their product stays fixed. A constraint on
+the larger divergence allows both alternatives to be reweighted
+in this way.
+
+\sub{Proof of Lemma 2, first step}
+Exchange the signs if necessary so that $0\le a<1$. Use the
+exponential remainder
+\[
+  G(z)=\frac{\exp(tz)-1-tz}{z^2}
+      =t^2\int_0^1(1-s)\exp(stz)\,ds,
+\]
+with its continuous value at zero. It is increasing and convex.
+Write $r_0=(1-a)/(1+a)$ and
+\[
+ F=G(1),\qquad H=G(-1),\qquad U=G(-r_0),\qquad V=G(-1/r_0).
+\]
+In particular $F>U\ge V$. We will balance the endpoints using
+\begin{equation}
+      b=\frac{U-V}{2F-U-V},\qquad c_\sigma=1-\sigma b.       \label{coef}
+\end{equation}
+Here $0\le b\le a$. Indeed, monotonicity of the secant slope
+ending at $1$ yields $(F-U)/(1+r_0)\ge(F-V)/(1+1/r_0)$,
+or $F-U\ge r_0(F-V)$, which is exactly the required upper bound.
+
+\pg{The quadratic bound on the interval}\label{quad}
+For a possible score $y\in[-1,1]$ use $z_\sigma(y)$ as in
+Lemma~2 with $h=y$. The function
+$\sum_\sigma c_\sigma G(z_\sigma(y))$ is convex. Its values at
+$1$ and $-1$ agree by \eqref{coef}, since
+\[
+ (1-b)F+(1+b)U=(1-b)V+(1+b)F
+       =F+\tfrac12(U+V)+\tfrac b2(U-V)=:R .
+\]
+It follows that the function is at most $R$ everywhere. The
+identity $w_\sigma^2 z_\sigma^2=(h-a)^2/4$ and
+$\mu z_\sigma=0$ yield
+\begin{equation}
+ 2\sum_\sigma w_\sigma^2 c_\sigma M_\sigma
+   \le 1+B+\tfrac12 v(1-a^2)R,\qquad B=a^2+2ab.            \label{weighted}
+\end{equation}
+Indeed, the constant term is $2\sum w_\sigma^2 c_\sigma=1+B$,
+the linear term integrates to zero, and the remaining integrand is
+\[
+  \tfrac12(h-a)^2\sum_\sigma c_\sigma G(z_\sigma)
+             \le\tfrac12(h-a)^2 R .
+\]
+It remains to express $R$ in terms of $F,H$ and $a,b$.
+
+\sub{Two scalar estimates}
+We claim that
+\begin{align}
+ (1-a^2)(U+V)&\le 2(1+a^2)H,                              \label{sum}\\
+ (1-a^2)(U-V)&\le 4aH.                                    \label{difference}
+\end{align}
+To see \eqref{sum}, put $g(s)=G(-\exp(s))$. Differentiation
+with $x=t\exp(s)>0$ gives
+\[
+ g''(s)-g(s)=\exp(-2s)\big[(3+3x+x^2)\exp(-x)-3\big]\le0
+\]
+by the positive series for $\exp x$. Therefore
+$g(s)+g(-s)\le2H\cosh s$ for $s\ge0$. Indeed the difference
+$D(s)=g(s)+g(-s)-2H\cosh s$ has zero initial value and
+derivative, and
+$D(s)=\int_0^s\sinh(s-y)(D''(y)-D(y))\,dy\le0$.
+Take $s=\ln(1/r_0)$ to get \eqref{sum}.
+
+For \eqref{difference}, $xG(-x)=t-(1-\exp(-tx))/x$
+is increasing for $x>0$ since $\exp(tx)\ge1+tx$. Thus
+$U\le H/r_0$ and $V\ge r_0 H$. Subtracting proves the claim.
+Combining the two estimates gives
+\begin{equation}
+             (1-a^2)R\le (1-a^2)F+(1+B)H.                \label{rbd}
+\end{equation}
+
+\pg{Where the separation condition enters}\label{closure}
+Insert \eqref{rbd} in \eqref{weighted}. Since $B\le3a^2$ and
+$M_v(t)=1+v(F+H)/2$, the result is
+\begin{align*}
+ 2\sum_\sigma w_\sigma^2 c_\sigma M_\sigma
+  &\le M_v(t)+B+\tfrac v2(BH-a^2F)\\
+  &\le M_v(t)+B\big(1+\tfrac v2 H-\tfrac v6 F\big).
+\end{align*}
+The coefficient of $B$ is at most $M_v(t)/3$ precisely when
+$v(F-H)\ge2$. As $F-H=2(\sinh t-t)$, the hypothesis gives
+\begin{equation}
+       2\sum_\sigma w_\sigma^2 c_\sigma M_\sigma
+                   \le M_v(t)(1+B/3).                    \label{prelog}
+\end{equation}
+
+\sub{The logarithmic correction}
+Jensen's inequality gives
+\[
+ \sum_\sigma w_\sigma\ln M_\sigma
+ \le \ln\left(2\sum_\sigma w_\sigma^2 c_\sigma M_\sigma\right)
+            -\sum_\sigma w_\sigma\ln(2w_\sigma c_\sigma).
+\]
+The last sum is at least $B/3$. In fact,
+\[
+ \sum_\sigma w_\sigma\ln(2w_\sigma)\ge a^2/2,\qquad
+ \sum_\sigma w_\sigma\ln c_\sigma
+     =\int_0^b\frac{a-s}{1-s^2}\,ds\ge ab-b^2/2.
+\]
+For the first inequality differentiate in $a$ and use
+$\frac12\ln((1+a)/(1-a))\ge a$. The second uses $0\le b\le a$.
+Adding, the excess over $B/3$ is at least
+$(a-b)(a+3b)/6\ge0$.
+
+Consequently \eqref{prelog} gives
+\[
+ \sum_\sigma w_\sigma\ln M_\sigma
+        \le \ln M_v(t)+\ln(1+B/3)-B/3\le\ln M_v(t).
+\]
+This proves Lemma~2 and completes Theorem~1. \End
+
+\sub{A quantitative cost of reference bias}
+There is slack in the proof if $a\ne0$. Let
+$J=t\delta-\ln M_v(t)$. The larger divergence is at least
+\[
+ J+\max\left\{\frac{a^4}{24},
+     \frac{2[v(\sinh t-t)-1]}{3M_v(t)}\,a^2\right\}.
+\]
+Indeed, $x-\ln(1+x)$ is increasing for $x\ge0$. At $x=a^2/3$
+it is at least $x^2/(2+2x)\ge a^4/24$ by integration.
+For the second bound retain the coefficient of $B$ above
+\eqref{prelog}. The right side in \eqref{prelog} decreases by
+$2B[v(\sinh t-t)-1]/3$. Divide by $M_v(t)$ and apply
+$\ln(1+y)\le y$ before subtracting the correction $B/3$,
+using $B\ge a^2$.
+
+\pg{Equality, scale and a testing interpretation}\label{sharp}
+\sub{What equality determines}
+When $t_*$ is admissible, equality in Theorem~1 forces $a=0$
+by Section~\ref{closure}. The power-series comparison for
+$\cosh(t_*h)$ then forces $h\in\{-1,0,1\}$ almost surely and
+$\mu h^2=v$. Its reference distribution is necessarily $\mu_v$.
+The two gaps in \eqref{vari} vanish separately, so the alternatives
+must have densities $\exp(\pm t_*h)/M_v(t_*)$ relative to $\mu$.
+Extra variables may have arbitrary conditional laws under $\mu$,
+unchanged by either tilt.
+
+\sub{Small variance at fixed separation}
+For fixed $\delta\in(0,1)$, as $v\downarrow0$, \eqref{opt} gives
+\[
+ t_*=\ln\frac{2\delta}{v(1-\delta)}+o(1),\qquad
+ v(\sinh t_*-t_*)\longrightarrow\frac{\delta}{1-\delta}.
+\]
+Thus for each fixed $\delta>1/2$ the sharp regime includes all
+sufficiently small $v$. Substitution gives
+\begin{equation}
+ \COST_v(\delta)=\delta\ln(2/v)-H_{\rm e}(\delta)+o(1),     \label{asym}
+\end{equation}
+where $H_{\rm e}(x)=-x\ln x-(1-x)\ln(1-x)$.
+The constant term comes from the same three-point law.
+
+\sub{Corollary 3. Testing across a weak channel}
+Let $Q$ have reference input $\mu$ and output $\pi=\mu Q$. Let
+its squared maximal correlation be at most $v$, meaning
+\[
+           \V_\mu(Qf)\le v\,\V_\pi f
+                   \quad\text{for every square-integrable } f.
+\]
+If $\TV(\nu_+Q,\nu_-Q)\ge\delta$, Theorem~1 bounds the larger
+input divergence. Indeed take a sign test $f$ for the positive
+part of the difference of the output laws. Its score $h=Qf$
+satisfies \eqref{constraints}, since $\pi f^2=1$.
+
+The bound is sharp over this channel class in the same regime.
+Use $\mu_v$ and let $Q$ produce a sign of conditional mean $h(y)=y$.
+Its output is fair, and any function of a binary output is affine
+in that sign. The squared maximal correlation is therefore $v$.
+The tilted inputs give output total variation $\delta$. \End
+
+\pg{From testing to the frequency of eligible trials}\label{transfer}
+Return to the experiment of Section~\ref{intro}. Let $\pi_0$
+be the unconditional law of $X_0$ and let $\mu=\pi_0W$.
+Assume that for all input laws $\xi$
+\begin{equation}
+  \KL(\xi W\Vert\mu)\le\eta\,\KL(\xi\Vert\pi_0),
+              \qquad 0<\eta\le1.                         \label{klcon}
+\end{equation}
+Let the second channel $Q$ have squared maximal correlation at
+most $v$ at $\mu$. These two reference laws are fixed by the
+unselected experiment.
+
+\sub{Theorem 4. Frequency bound}
+For any $t>0$ with $v(\sinh t-t)\ge1$,
+\begin{equation}
+ \boxed{\quad\alpha\le 2\exp\left(
+       -\frac{t\delta-\ln[1+v(\cosh t-1)]}{\eta}\right).\quad}
+                                                               \label{freq}
+\end{equation}
+If the eligible decoder has mean zero at the unselected output,
+all $t>0$ are allowed. A bound above one may be replaced by one.
+
+\key{Proof} Write $\xi_\sigma=\Law(X_0\mid A,B=\sigma)$.
+For every measurable set $S$,
+$\xi_\sigma(S)\le 2\pi_0(S)/\alpha$. Consequently
+\[
+  \max_\sigma \KL(\xi_\sigma W\Vert\mu)
+             \le\eta\ln(2/\alpha).
+\]
+The conditional laws at the intermediate time are exactly
+$\nu_\sigma=\xi_\sigma W$ by the timing assumption. Let $f$ be
+the conditional mean of the sign decoder given the output, with
+the eligible rule used throughout. Then $|f|\le1$ and
+$h=Qf$ has variance at most $v(1-(\mu h)^2)$. The recall
+requirement implies $(\nu_+ h-\nu_-h)/2\ge\delta$.
+Inequality~\eqref{bound} gives \eqref{freq}. \End
+
+\key{Variant} For unequal eligible sign probabilities $s,1-s$,
+a requirement on the \emph{average of the two class accuracies}
+gives the same result with prefactor $1/\min(s,1-s)$. Use
+$\xi_\sigma(S)\le\pi_0(S)/(\alpha\Pr(B=\sigma\mid A))$.
+An ordinary prior-weighted accuracy can be high by guessing
+only the more likely sign.
+
+\pg{Application to noisy binary memories}\label{cube}
+Take the stationary uniform law $u$ on $\Bits^n$. Each step
+applies a Markov kernel $K$ followed by independent sign flips
+of probability $p\in(0,1/2)$. Denote the noise operator of
+correlation $r=1-2p$ by $N_r$, and put $P=K N_r$ and $q=r^2$.
+Assume $uP=u$. For every input $x$ and $|S|\le k$ require
+\begin{equation}
+ \Pr(Y_S=y_S\mid X=x)=2^{-|S|},\qquad Y\sim P_X .           \label{fair}
+\end{equation}
+Here $X,Y$ are successive frames. Every step uses fresh
+randomness. Equation~\eqref{fair} quantifies over complete
+inputs. Uniformity of the observed marginals at stationarity
+alone would also hold for ordinary noisy copies and would not
+give the spectral estimate below. There is no spatial restriction.
+
+\sub{The last part of the delay}
+Let $d=k+1$. The characters $\chi_S(x)=\prod_{i\in S}x_i$ form
+an orthonormal basis for $L^2(u)$. Since
+$N_r\chi_S=r^{|S|}\chi_S$, the operator is invertible and
+$uK=u$ follows from $uK N_r=u$. Jensen's inequality makes $K$
+a contraction in every $L^b(u)$, $b\ge1$.
+
+Condition~\eqref{fair} annihilates the characters with
+$1\le |S|<d$ under $P$ and hence also under $K$. With $\Pi$
+the orthogonal projection onto degrees at least $d$,
+$Pg=K N_r\Pi g$ for centered $g$. Thus for $j$ final steps,
+\begin{equation}
+          \V_u(P^j f)\le q^{dj}\V_u f .                   \label{spec}
+\end{equation}
+This elementary spectral argument also appears in [1, p.~6].
+
+\sub{Why we look at an intermediate time}
+Applying \eqref{spec} directly for the full delay $T$ gives
+$\alpha\le q^{dT}/\delta^2$. Indeed
+$\E[\ind_A B\mid X_0]$ has mean zero and norm at most
+$\sqrt{\alpha}$, while the required unconditional correlation
+with the sign estimate is at least $\alpha\delta$.
+An entropy estimate for the earlier part of the delay can make
+the bound much smaller.
+
+\pg{The first part of the delay}\label{early}
+For clarity we include the relative entropy estimate for the
+binary noise channel [2,3]. For a sign with mean $z$, its relative
+entropy from the fair sign is
+\[
+   d_{\rm e}(z)=\ln 2-H_{\rm e}((1+z)/2)
+        =\sum_{m\ge1}\frac{z^{2m}}{2m(2m-1)} .
+\]
+This follows by integrating the derivative for $|z|<1$ and
+then by continuity. In particular $d_{\rm e}(rz)\le qd_{\rm e}(z)$.
+
+For an arbitrary ideal output vector $Z$ and its noisy version
+$Y$, the entropy chain rule gives
+\[
+ n\ln2-H_{\rm e}(Y)
+ \le\sum_i\big(\ln2-H_{\rm e}(Y_i\mid Z_{<i})\big)
+ \le q\big(n\ln2-H_{\rm e}(Z)\big).
+\]
+The earlier noisy bits give no further information about $Y_i$
+given the corresponding ideal bits. The second inequality applies
+the scalar estimate conditionally. Data processing through $K$
+with $uK=u$ now gives
+\begin{equation}
+           \KL(\xi P^s\Vert u)\le q^s\KL(\xi\Vert u).
+                                                               \label{earlykl}
+\end{equation}
+
+\sub{Corollary 5. A family of finite bounds}
+For $j=0,\ldots,T$, set $v=q^{dj}$ and $\eta=q^{T-j}$.
+At every $t>0$ with $v(\sinh t-t)\ge1$, the eligibility
+frequency satisfies \eqref{freq}. This follows by cutting the
+chain after $T-j$ steps and using \eqref{spec} and \eqref{earlykl}.
+One may minimize over the admissible choices of $j,t$.
+
+\key{Baseline without local uniformity} Conditioning on eligibility,
+the output carries at least $\ln 2-H_{\rm e}((1-\delta)/2)$ nats
+about the fair bit by the binary error inequality. This mutual
+information is at most the mean divergence of the two conditional
+output laws from $u$. Applying \eqref{earlykl} for the whole delay
+yields
+\begin{equation}
+    \alpha\le 2\exp[-q^{-T}d_{\rm e}(\delta)].              \label{base}
+\end{equation}
+This is the comparison used in [1, p.~22]. The three-site test
+is an additional hypothesis for the stronger examples.
+
+\pg{An independent bound by hypercontractivity}\label{hyper}
+The numerical question that motivated this paper suggested
+combining the spectral bound of [1] with hypercontractivity.
+We first reconstruct that argument and then retain the information
+that there are two equally frequent signs.
+
+\sub{Proposition 6. An integer split}
+For any integer $s$ between $0$ and $T$ let
+$b_s=1+q^{-(T-s)}$. Under the assumptions of Section~\ref{cube},
+\begin{align}
+  \alpha&\le \left(\frac{r^{ds}}{\delta}\right)^{b_s},     \label{simple}\\
+  \alpha&\le 2\left(\frac{r^{ds}}{\sqrt2\,\delta}\right)^{b_s}.
+                                                               \label{sign}
+\end{align}
+All norms below use $u$. The Bonami--Beckner inequality on the cube
+[4,16,17] gives $\|N_r h\|_b\le\|h\|_a$ whenever $1<a\le b$ and
+$r^2\le(a-1)/(b-1)$. Since $K$ contracts each resulting norm,
+iteration starting from $2$ gives
+$\|P^{T-s}h\|_{b_s}\le\|h\|_2$. No commutation of $K$ and $N_r$
+is needed.
+
+Let $f$ be the mean of the final sign estimate given the final
+state, $h=P^s(f-uf)$ and $W=P^{T-s}$. Then
+$\|h\|_2\le r^{ds}$ and
+$\alpha\delta\le\E[\ind_A B\,Wh(X_0)]$. The subtracted mean
+cancels by balance on eligible trials. H\"older's inequality on
+this joint probability space gives
+$\alpha\delta\le\alpha^{1-1/b_s}r^{ds}$, proving \eqref{simple}.
+
+\sub{The gain from keeping the two signs apart}
+Write $h=h_+-h_-$ with $h_\pm$ its nonnegative parts. Because
+$W$ is positive, we may discard each cross term and obtain
+\begin{align*}
+ \alpha\delta
+ &\le\sum_{\sigma=\pm1}\E[\ind_{\{A,B=\sigma\}}Wh_\sigma(X_0)]\\
+ &\le(\alpha/2)^{1-1/b_s}
+                \big(\|h_+\|_2+\|h_-\|_2\big)\\
+ &\le(\alpha/2)^{1-1/b_s}\sqrt2\,r^{ds}.
+\end{align*}
+Rearrangement proves \eqref{sign}. It improves the first bound
+by the factor $2^{b_s/2-1}$ whenever $s<T$. \End
+
+\pg{Splitting a single noise operator}\label{fraction}
+\sub{Proposition 7. Real-valued splits}
+Both inequalities of Proposition~6 hold for every real
+$s\in[0,T]$. Only the independent noise needs a fractional
+factorization.
+
+\key{Proof} For $s=j+\theta$ with $j$ an integer and
+$0<\theta<1$, put
+\[
+ h=N_{r^\theta}\Pi P^j(f-uf),\qquad
+ W=P^{T-j-1}K N_{r^{1-\theta}} .
+\]
+Then $Wh=P^T(f-uf)$, since $P^j(f-uf)$ is centered, $K$ kills
+the low nonconstant characters, and the two noise operators
+multiply to $N_r$. The projection commutes with the noise. By
+the spectral estimate $\|h\|_2\le r^{d(j+\theta)}$.
+Hypercontractivity for the first noise factor acting in $W$
+changes the exponent from $2$ to $1+q^{-(1-\theta)}$.
+Continuing through the remaining steps gives
+$\|Wg\|_{b_s}\le\|g\|_2$ for every $g$.
+
+Crucially $W$ is positive. The projection occurs only inside
+$h$, before its positive and negative parts are taken. Thus both
+H\"older arguments are still valid. No fractional power of the
+possibly nonreversible transition $P$ is invoked. \End
+
+\sub{Choosing the cut}
+For \eqref{sign}, put $L=-\ln r>0$. Minimizing the bound is
+equivalent to maximizing
+\[
+ J(s)=(1+\exp(2L(T-s)))\,\big[dLs+\ln(\sqrt2\,\delta)\big].
+\]
+The derivative divided by $dL\exp(2L(T-s))$ is
+\[
+  1+\exp(-2L(T-s))-2Ls-2\ln(\sqrt2\,\delta)/d .
+\]
+This is strictly decreasing for $s<T$. The optimizing split is
+its unique interior zero if present, or an endpoint. Replacing
+$\sqrt2\,\delta$ by $\delta$ handles \eqref{simple} in the same
+way.
+
+The fractional argument does not automatically extend to
+Theorem~4. Its projection can move a score outside $[-1,1]$.
+We use complete time steps in Corollary~5.
+
+\pg{Ten noisy steps and one fair bit}\label{num}
+Take the numerical example of [1, p.~22] with $p=0.1$, $k=3$,
+$T=10$ and conditional accuracy at least $90\%$. Hence
+$r=\delta=4/5$, $q=16/25$ and $d=4$. The decoder can read the
+entire final state. The restriction to three sites concerns
+what each transition reveals locally.
+
+\sub{Reconstructing the proposed number}
+In \eqref{simple}, $s=3$ uses the spectral estimate for the
+last three transitions and hypercontractivity for the earlier
+seven. The bound is
+\[
+  \alpha\le\big[(4/5)^{11}\big]^{\,1+(25/16)^7}
+         \simeq 4.96278461861055\times10^{-26}.
+\]
+It is the best integer split for \eqref{simple}. The two-sign
+bound \eqref{sign} with $s=2.17$ gives a further reduction.
+
+\sub{A stronger certificate using just two final steps}
+For Corollary~5 take $j=2$. In this case $v=q^{4\cdot2}$ and
+$\eta=q^{10-2}$ happen to coincide. Choose the rational tilt
+$t=281/50$. Then $v(\sinh t-t)>3.59$, and
+\[
+  t\delta-\ln M_v(t)>2.91605240,\qquad
+  \frac{t\delta-\ln M_v(t)}{\eta\ln 2}-1>148.4617529 .
+\]
+This choice avoids any reliance on a numerical optimizer.
+The exact optimizer from \eqref{opt} is about $5.62130507$.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Method & Final steps & Upper bound on $\alpha$\\
+\midrule
+Entropy only, \eqref{base} & 0 & $2.732\times 10^{-14}$\\
+Spectral and hypercontractive, \eqref{simple} & 3 & $4.963\times 10^{-26}$\\
+Two signs, \eqref{sign} & 2.17 & $8.704\times 10^{-31}$\\
+Entropy and variance, \eqref{freq} & 2 & $\boldsymbol{2.035\times10^{-45}}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The displayed upper bounds are rounded upward. Only the first
+row dispenses with conditional local uniformity. Each number
+bounds the probability of eligibility at a specified time.
+None estimates an observed frequency or a mean waiting time.
+
+\pg{How the placement of the cut matters}\label{plot}
+For the same example let $B$ be the upper bound obtained at
+a given integer cut. The vertical scale shows $-\log_2 B$.
+Higher points give stronger bounds. The dots are computed for
+each integer from one through ten. Connecting segments guide
+the eye. They do not assert an interpolation for the entropy
+argument.
+
+\begin{center}
+\begin{tikzpicture}[x=1.15cm,y=.037cm,every node/.style={font=\small\sffamily}]
+\foreach \y in {0,40,80,120,160}{
+ \draw[linec!62] (1,\y)--(10,\y);
+ \node[slate,anchor=east] at (.91,\y) {\y};}
+\foreach \x in {1,...,10}{
+ \node[slate] at (\x,-10) {\x};}
+\node[rotate=90,navy] at (-.29,80) {Surprisal bound (bits)};
+\node[navy] at (5.5,-25) {Number of final steps};
+\draw[densely dotted,slate,thick] (1,45.05729)--(10,45.05729);
+\draw[teal,line width=1.1pt] plot[mark=*,mark size=1.8pt] coordinates{
+ (1,120.607)(2,148.462)(3,141.346)(4,120.067)(5,95.670)
+ (6,73.149)(7,54.315)(8,39.432)(9,28.096)(10,19.681)};
+\draw[rust,thick,dashed] plot[mark=triangle*,mark size=2pt] coordinates{
+ (1,81.833)(2,99.577)(3,94.928)(4,81.875)(5,67.239)
+ (6,54.018)(7,43.257)(8,35.065)(9,29.154)(10,25.110)};
+\draw[navy,thick] plot[mark=square*,mark size=1.35pt] coordinates{
+ (1,54.578)(2,82.314)(3,84.059)(4,75.099)(5,63.082)
+ (6,51.538)(7,41.850)(8,34.344)(9,28.873)(10,25.110)};
+\node[teal,anchor=west] at (5.1,151) {Entropy and variance};
+\draw[teal,thick] (4.72,151)--(5.09,151);
+\fill[teal] (4.91,151) circle[radius=1.8pt];
+\node[rust,anchor=west] at (5.1,137) {Two signs};
+\draw[rust,dashed,thick] (4.72,137)--(5.09,137);
+\node[navy,anchor=west] at (5.1,123) {Direct hypercontractivity};
+\draw[navy,thick] (4.72,123)--(5.09,123);
+\node[slate,anchor=west] at (5.1,109) {Entropy only};
+\draw[slate,densely dotted,thick] (4.72,109)--(5.09,109);
+\end{tikzpicture}
+\end{center}
+For the entropy and variance curve we use \eqref{opt} at each
+integer cut, all of which satisfy the tilt condition shown in
+Theorem~1 for this example. The strength of the spectral constraint
+grows as the cut moves earlier. At the same time the factor
+$q^{-(T-j)}$ multiplying the entropy cost decreases. Spending
+the entire delay on the spectral estimate is inefficient here.
+
+\sub{What is certified}
+The accompanying program brackets the four bounds on the
+previous page by rational arithmetic. It expands $\ln x$ after
+range reduction to $[1,2]$ using the series for
+$2\operatorname{arctanh}((x-1)/(x+1))$. It bounds the exponential
+by positive Taylor terms and a geometric remainder. It compares
+the resulting log bounds with the logs of rational decimal
+endpoints. A separate set of tests uses exact small transition
+counts and floating-point evaluations of the analytic inequalities.
+
+\pg{Relation to previous work and open questions}\label{context}
+\key{Dependence measures} Maximal correlation and its relation
+to contraction of $\chi^2$ divergence are classical [5--7].
+Logarithmic Sobolev and data processing inequalities give
+complementary control of entropy [3,8]. At a fixed input law the
+squared maximal correlation need not be a valid relative entropy
+contraction factor. Our argument uses separate channels for the
+two estimates. It imposes a variance constraint on a single
+bounded score after the cut.
+
+\key{Rare events and testing} Hypercontractivity is an established
+tool for non-interactive simulation [6,9]. Its application here
+concerns an event selected on one side and two messages of equal
+conditional probability. Entropy bounds on a change of expectation
+and moment bounds on exponential integrals are standard [10--12].
+Nishiyama and Sason [13] bound one divergence using moments under
+two laws. Our optimization involves two divergences from a common
+reference. Only the reference has a variance constraint. The
+direction of optimization also matters. In robust testing [14]
+one often seeks alternatives that are hard to distinguish.
+Here we maximize the separation achievable with limited budgets.
+
+\key{Symmetric exponential moments} Sason [15] identifies the
+same rate function in a concentration problem with conditional
+symmetry. Section~\ref{witness} exhibits an asymmetric reference
+where the common-tilt product exceeds the symmetric bound.
+Lemma~2 compensates by changing the tilts and their weights.
+
+\key{Scope of sharpness} The three-point witness solves the
+testing problem and the channel version at a prescribed reference.
+The kernels in the noisy memory example face additional constraints.
+For instance, independent final flips make all transition
+probabilities positive. A nonconstant sign test then has conditional
+expectation strictly inside $(-1,1)$ at each state. The exact
+three-point extremizer is unavailable for that test at finite size.
+Its asymptotic attainability remains open.
+
+\sub{Questions for further study}
+Does the three-point formula hold for all separations? Can one
+combine the constraints at several different cut times, or obtain
+a comparable bound under approximate local uniformity?
+
+\key{Origin of the numerical question} Nicolas Breuillaud
+communicated the proposed combination of spectral contraction
+and hypercontractivity, including the target $4.96\times10^{-26}$.
+Section~\ref{hyper} derives it independently. The checks distributed
+with this manuscript were written separately.
+
+\pg{References and research roles}\label{references}
+\begingroup\small\linespread{1.02}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=2.5pt]
+\item Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1e3d4acf42e568e81367fc0510bcb6ede63931f9/papers/local-arrow-of-time/records.pdf}{What does a reliable memory require?}
+Companion manuscript (2026), pp.~6--8, 22.
+\item A. D. Wyner and J. Ziv. \doi{10.1109/TIT.1973.1055107}{A theorem
+on the entropy of certain binary sequences and applications, I}.
+IEEE Trans. Inf. Theory (1973).
+\item Y. Polyanskiy and Y. Wu. Strong data-processing inequalities
+for channels and Bayesian networks. \ax{1508.06025}.
+\item R. O'Donnell. \href{https://www.cs.cmu.edu/~odonnell/boolean-analysis/lecture16.pdf}{The hypercontractivity theorem}.
+CMU 18-859S, Lecture 16 (2007), Theorem 1.1 and historical notes.
+\item H. S. Witsenhausen. \doi{10.1137/0128010}{On sequences of
+pairs of dependent random variables}. SIAM J. Appl. Math. (1975).
+\item V. Anantharam, A. Gohari, S. Kamath and C. Nair. On maximal
+correlation, hypercontractivity, and the data processing inequality
+studied by Erkip and Cover. \ax{1304.6133}.
+\item A. Makur and L. Zheng. Linear bounds between contraction
+coefficients for $f$-divergences. \ax{1510.01844}.
+\item M. Raginsky. Strong data processing inequalities and
+$\Phi$-Sobolev inequalities for discrete channels. \ax{1411.3575}.
+\item S. Kamath and V. Anantharam. On non-interactive simulation of
+joint distributions. \ax{1505.00769}.
+\item P. Dupuis, M. A. Katsoulakis, Y. Pantazis and P. Plech\'a\v c.
+Path-space information bounds for uncertainty quantification and
+sensitivity analysis of stochastic dynamics. \ax{1503.05136}.
+\item G. Bennett. \doi{10.1080/01621459.1962.10482149}{Probability
+inequalities for the sum of independent random variables}.
+J. Am. Stat. Assoc. (1962).
+\item I. Pinelis. \doi{10.1214/12-AIHP495}{On the Bennett--Hoeffding
+inequality}. Ann. Inst. H. Poincar\'e Probab. Statist. (2014).
+\item T. Nishiyama and I. Sason. \doi{10.3390/e22050563}{On relations
+between the relative entropy and $\chi^2$-divergence, generalizations
+and applications}. Entropy (2020), Theorem 2.
+\item B. C. Levy. Robust hypothesis testing with a relative entropy
+tolerance. \ax{0707.2926}.
+\item I. Sason. Tightened exponential bounds for discrete-time
+conditionally symmetric martingales with bounded jumps.
+Statist. Probab. Lett. (2013). \ax{1201.0533}.
+\item A. Bonami. \href{https://numdam.org/item/AIF_1970__20_2_335_0/}{\'Etude des coefficients de Fourier des fonctions de $L^p(G)$}.
+Ann. Inst. Fourier (1970).
+\item W. Beckner. \href{https://www1.cmc.edu/pages/faculty/MONeill/Math\%20138/papers138/Beckner.pdf}{Inequalities in Fourier analysis}.
+Ann. Math. (1975).
+\end{enumerate}
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+
+{\color{slate}The proofs are proposed for independent review.
+The source is accompanied by a priority review, a reproducible
+numerical certificate and finite stress tests.}
+\endgroup
+\end{document}

@@ -41,6 +41,22 @@ The rest of the paper asks a more constrained question. A uniform-preserving upd
 
 The conditional observation hypothesis is stronger than local time symmetry. Uniform invariance is an additional assumption. The preparation cost is in bits. Its physical interpretation and the limits of any inference about observers are discussed on [pp. 23–24](records.pdf#page=23). These proofs await independent review.
 
+## [How rare is a reliable record?](eligibility.pdf)
+
+**[Research article, 17 pages](eligibility.pdf)** · [Theorem 1](eligibility.pdf#page=3) · [Frequency bound](eligibility.pdf#page=9) · [Numerical comparison](eligibility.pdf#page=14) · [LaTeX](eligibility.tex) · [Priority review](eligibility-literature.md) · [Independent checks](check_eligibility.py) · [Output](eligibility.txt)
+
+A device declares that it can remember one of two equally likely messages. How often can that declaration be made before the delay if the subsequent answer must be reliable? A two-law testing problem determines a bound on this frequency.
+
+A score $h\in[-1,1]$ has mean $a$ and variance at most $v(1-a^2)$ at a reference law $\mu$. Two alternative laws must separate its expectations by at least $2\delta$. When the maximizing $t$ satisfies $v(\sinh t-t)\ge1$, the least possible value of the larger of their two KL divergences from $\mu$, in nats, is
+
+$$
+\sup_{t\ge0}\{t\delta-\ln[1+v(\cosh t-1)]\}.
+$$
+
+[Sason (2013)](https://arxiv.org/abs/1201.0533) obtained this transform and its three-point witness for conditionally symmetric martingales. The proposed result here allows the reference mean to vary freely in the testing problem. [Pages 4–7](eligibility.pdf#page=4) show why a common exponential tilt can fail and how to account for the two different distances to the endpoints. [Page 8](eligibility.pdf#page=8) gives the equality conditions.
+
+For the [earlier example](records.pdf#page=22) with independent 10% final flips, ten steps, uniform stationarity and 90% recall, entropy contraction alone gives an upper bound of $2.732\times10^{-14}$. If every three new sites are jointly uniform **given each input**, the [direct hypercontractive bound](eligibility.pdf#page=12) is $4.963\times10^{-26}$. Combining entropy contraction for eight steps with the variance bound for the final two gives **less than $2.035\times10^{-45}$**. These bounds concern a preselected event at a specified time. Sharpness for the full chain remains open. The proof and priority assessment await independent review.
+
 ## Earlier papers and extensions
 
 [Original paper, 28 pages](arrow.pdf) · [LaTeX](arrow.tex) · [Related work and repository sources](related.md) · [Main checks](check.py) · [Observation protocols](check_panels.py)
@@ -111,11 +127,13 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 From this directory use pdfLaTeX and Python 3.10 or later. Only the quantum checks require NumPy. Run
 
 ```sh
-for paper in records capacity arrow inference channels; do
+for paper in eligibility records capacity arrow inference channels; do
   for pass in 1 2; do
     pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex"
   done
 done
+python3 check_eligibility.py > actual-eligibility.txt
+diff -u eligibility.txt actual-eligibility.txt
 python3 check_records.py > actual-records.txt
 diff -u records.txt actual-records.txt
 python3 check_capacity.py > actual-capacity.txt
@@ -129,6 +147,8 @@ diff -u inference.txt actual-inference.txt
 python3 check_channels.py > actual-channels.txt
 diff -u channels.txt actual-channels.txt
 ```
+
+[Eligibility checks](check_eligibility.py) · [Output](eligibility.txt). The standard-library program certifies all four displayed probability bounds and the asymmetric counterexample by rational inequalities. It checks the three-point witness, 73,800 endpoint evaluations, 11,459 admissible five-point laws and 26,544 selections and kernels on eight states. The latter tests use exact Bayes biases and compare them to floating-point bounds.
 
 [Memory checks](check_records.py) · [Output](records.txt). The standard-library script checks 27 stationary eligibility examples, optimizes over 38,838 balanced targets and horizons on small parity blocks, constructs two masked stages at two noise rates, tests 1,280 posteriors of a nonlinear six-site path, checks the parameter inequalities for 2,368 stages and recomputes the numerical example. The tiny masked stages test the uniform completion. They can have substantial decoding errors at these lengths.
 
