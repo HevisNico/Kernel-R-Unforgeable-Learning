@@ -289,6 +289,30 @@ theorem sum_pattern_jointLaw (P : Config V → Config V → ℝ) (π : Config V 
   · refine sum_eq_zero fun y' _ => ?_
     simp [h]
 
+/-- The panel of `B` from the input law and the conditional law of `Y_B` given the whole input:
+`J_B(x_B, y_B) = ∑_{x' : x'_B = x_B} π(x') Pr[Y_B = y_B | X = x']`. -/
+theorem panel_jointLaw_eq (P : Config V → Config V → ℝ) (π : Config V → ℝ) (B : Finset V)
+    (x y : Config V) :
+    panel (jointLaw P π) B x y = ∑ x', if Agree B x' x then π x' * cylMass P x' B y else 0 := by
+  rw [← sum_pattern_jointLaw P π B B x y]
+  unfold panel patternInd
+  refine sum_congr rfl fun x' _ => sum_congr rfl fun y' _ => ?_
+  split_ifs <;> simp
+
+/-- A tool for the converse of Theorem 1: systems with the same stationary law and the same
+conditional law of `Y_B` given the whole input, for every `|B| ≤ k`, have the same local data at
+budget `k`. -/
+theorem localData_eq_of_cylMass_eq {k : ℕ} {P₁ P₂ : Config V → Config V → ℝ}
+    {π : Config V → ℝ}
+    (h : ∀ B : Finset V, B.card ≤ k → ∀ x y, cylMass P₁ x B y = cylMass P₂ x B y) :
+    localData k P₁ π = localData k P₂ π := by
+  rw [localData_eq_iff]
+  intro B hB
+  funext x y
+  rw [panel_jointLaw_eq, panel_jointLaw_eq]
+  refine sum_congr rfl fun x' _ => ?_
+  rw [h B hB x' y]
+
 variable {G : SimpleGraph V} {R : ℕ}
 
 /-- The interior law read from the panel of a block (eq. (5)'s `p_B`) is the conditional law of

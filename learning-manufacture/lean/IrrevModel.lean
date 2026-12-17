@@ -218,6 +218,47 @@ structure IsStationary (P : Config V → Config V → ℝ) (π : Config V → �
   isLaw : IsLaw π
   invariant : ∀ y, ∑ x, π x * P x y = π y
 
+/-- A positive kernel has at most one stationary law (so `π` in `Admissible` is "the unique
+stationary law" of the paper). -/
+theorem IsStationary.eq_of_pos {P : Config V → Config V → ℝ} {π π' : Config V → ℝ}
+    (h : IsStationary P π) (h' : IsStationary P π') (hP : ∀ x y, 0 < P x y)
+    (hsum : ∀ x, ∑ y, P x y = 1) : π = π' := by
+  obtain ⟨p₀, -, hp₀⟩ := Finset.exists_min_image (univ : Finset (Config V × Config V))
+    (fun p => P p.1 p.2) univ_nonempty
+  set δ := P p₀.1 p₀.2
+  have hδ : 0 < δ := hP _ _
+  have hle : ∀ x y, δ ≤ P x y := fun x y => hp₀ (x, y) (mem_univ _)
+  set N : ℝ := (Fintype.card (Config V) : ℝ)
+  have hN : 0 < N := Nat.cast_pos.2 Fintype.card_pos
+  let d : Config V → ℝ := fun x => π x - π' x
+  have hd0 : ∑ x, d x = 0 := by
+    simp only [d, sum_sub_distrib, h.isLaw.sum_eq_one, h'.isLaw.sum_eq_one, sub_self]
+  have hdy : ∀ y, d y = ∑ x, d x * (P x y - δ) := by
+    intro y
+    have e1 : ∑ x, d x * (P x y - δ) = ∑ x, d x * P x y - (∑ x, d x) * δ := by
+      rw [sum_mul, ← sum_sub_distrib]
+      exact sum_congr rfl fun x _ => by ring
+    rw [e1, hd0, zero_mul, sub_zero]
+    simp only [d, sub_mul, sum_sub_distrib, h.invariant, h'.invariant]
+  have hrow : ∀ x, ∑ y, (P x y - δ) = 1 - N * δ := by
+    intro x
+    rw [sum_sub_distrib, hsum, sum_const, card_univ, nsmul_eq_mul]
+  have hcontr : ∑ y, |d y| ≤ (1 - N * δ) * ∑ x, |d x| := by
+    calc ∑ y, |d y| ≤ ∑ y, ∑ x, |d x| * (P x y - δ) := sum_le_sum fun y _ => by
+          rw [hdy y]
+          refine (abs_sum_le_sum_abs _ _).trans (le_of_eq (sum_congr rfl fun x _ => ?_))
+          rw [abs_mul, abs_of_nonneg (sub_nonneg.2 (hle x y))]
+      _ = ∑ x, |d x| * (1 - N * δ) := by
+          rw [sum_comm]
+          exact sum_congr rfl fun x _ => by rw [← mul_sum, hrow]
+      _ = (1 - N * δ) * ∑ x, |d x| := by rw [← sum_mul, mul_comm]
+  have hzero : ∑ x, |d x| = 0 := by
+    have hnn : 0 ≤ ∑ x, |d x| := sum_nonneg fun x _ => abs_nonneg _
+    nlinarith [mul_pos hN hδ]
+  funext x
+  have := (sum_eq_zero_iff_of_nonneg fun x _ => abs_nonneg (d x)).1 hzero x (mem_univ x)
+  exact sub_eq_zero.1 (abs_eq_zero.1 this)
+
 /-- The uniform law on configurations. -/
 def uniformLaw : Config V → ℝ := fun _ => ((2 : ℝ) ^ Fintype.card V)⁻¹
 
