@@ -202,6 +202,25 @@ def Separated (r : ℕ) (A : Finset V) : Prop :=
 
 variable {Γ}
 
+/-- Adding a point outside `B_r(A)` keeps an `r`-separated set `r`-separated. -/
+theorem Separated.insert_of_notMem {r : ℕ} {A : Finset V} {v : V} (hA : Separated Γ r A)
+    (hv : v ∉ ball Γ r A) : Separated Γ r (insert v A) := by
+  intro x hx y hy hxy
+  rw [mem_insert] at hx hy
+  rcases hx with rfl | hx <;> rcases hy with rfl | hy
+  · exact absurd rfl hxy
+  · rw [mem_ball_singleton_comm]
+    exact fun h => hv (mem_ball_of_mem_ball_singleton hy h)
+  · exact fun h => hv (mem_ball_of_mem_ball_singleton hx h)
+  · exact hA x hx y hy hxy
+
+/-- The radius-`r` balls of an inclusion-maximal `r`-separated subset `A` of `H` cover `H`. -/
+theorem Separated.subset_ball_of_maximal {r : ℕ} {A H : Finset V} (hA : Separated Γ r A)
+    (hmax : ∀ v ∈ H, v ∉ A → ¬ Separated Γ r (insert v A)) : H ⊆ ball Γ r A := by
+  intro v hv
+  by_contra hvA
+  exact hmax v hv (fun h => hvA (subset_ball r A h)) (hA.insert_of_notMem hvA)
+
 /-- A maximal `r`-separated subset of `H` exists, and its radius-`r` balls cover `H`. -/
 theorem exists_maximal_separated (r : ℕ) (H : Finset V) :
     ∃ A ⊆ H, Separated Γ r A ∧ H ⊆ ball Γ r A := by
@@ -209,33 +228,28 @@ theorem exists_maximal_separated (r : ℕ) (H : Finset V) :
   obtain ⟨A, hA, hmax⟩ := exists_max_image (H.powerset.filter (Separated Γ r)) card
     ⟨∅, mem_filter.2 ⟨empty_mem_powerset H, by simp [Separated]⟩⟩
   rw [mem_filter, mem_powerset] at hA
-  refine ⟨A, hA.1, hA.2, ?_⟩
-  intro v hv
-  by_contra hvA
-  have hvnot : v ∉ A := fun h => hvA (subset_ball r A h)
-  have hsep : Separated Γ r (insert v A) := by
-    intro x hx y hy hxy
-    rw [mem_insert] at hx hy
-    rcases hx with rfl | hx <;> rcases hy with rfl | hy
-    · exact absurd rfl hxy
-    · rw [mem_ball_singleton_comm]
-      exact fun h => hvA (mem_ball_of_mem_ball_singleton hy h)
-    · exact fun h => hvA (mem_ball_of_mem_ball_singleton hx h)
-    · exact hA.2 x hx y hy hxy
+  refine ⟨A, hA.1, hA.2, hA.2.subset_ball_of_maximal fun v hv hvA hsep => ?_⟩
   have := hmax (insert v A) (mem_filter.2 ⟨mem_powerset.2 (insert_subset hv hA.1), hsep⟩)
-  rw [card_insert_of_notMem hvnot] at this
+  rw [card_insert_of_notMem hvA] at this
   omega
+
+/-- Two points whose radius-`t` balls meet are at distance at most `2t`. -/
+theorem mem_ball_two_mul_of_mem_ball {t : ℕ} {a b x : V} (ha : x ∈ ball Γ t {a})
+    (hb : x ∈ ball Γ t {b}) : b ∈ ball Γ (2 * t) {a} := by
+  rw [mem_ball_singleton_comm] at hb
+  have := mem_ball_ball ha hb
+  rwa [← two_mul] at this
+
+/-- Radius-`t` balls around points at distance greater than `2t` are disjoint. -/
+theorem disjoint_ball_of_notMem {t : ℕ} {a b : V} (h : b ∉ ball Γ (2 * t) {a}) :
+    Disjoint (ball Γ t {a}) (ball Γ t {b}) :=
+  disjoint_left.2 fun _ hxa hxb => h (mem_ball_two_mul_of_mem_ball hxa hxb)
 
 /-- The radius-`t` balls around distinct points of a `2t`-separated set are disjoint. -/
 theorem Separated.disjoint_ball {t : ℕ} {A : Finset V} (hA : Separated Γ (2 * t) A)
     {a b : V} (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) :
-    Disjoint (ball Γ t {a}) (ball Γ t {b}) := by
-  rw [disjoint_left]
-  intro x hxa hxb
-  apply hA a ha b hb hab
-  rw [mem_ball_singleton_comm] at hxb
-  have := mem_ball_ball hxa hxb
-  rwa [← two_mul] at this
+    Disjoint (ball Γ t {a}) (ball Γ t {b}) :=
+  disjoint_ball_of_notMem (hA a ha b hb hab)
 
 theorem Separated.pairwiseDisjoint {t : ℕ} {A : Finset V} (hA : Separated Γ (2 * t) A) :
     (A : Set V).PairwiseDisjoint (fun a => ball Γ t {a}) :=
