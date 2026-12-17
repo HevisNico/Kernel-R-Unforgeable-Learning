@@ -181,7 +181,10 @@ def tail_cost(n,A,B,info,r):
     i,j,w,g = info
     u = ct(A & segment(n-i,max(n-i,n-r)))
     v = ct(B & segment(min(j,r),j))
-    return min(420*(w+g),420*(g+u),420*(w+v),
+    def uncovered(R):
+        return min(ct(R & ~segment(t,t+r)) for t in range(n-r+1))
+    return min(420*(w+g),420*(g+uncovered(A & segment(n-i,n))),
+               420*(w+uncovered(B & bits(j))),420*(g+u),420*(w+v),
                420*max(i+j-r,min(w,g)),
                420*g+(420//max(i,1))*w*max(i-r,0),
                420*w+(420//max(j,1))*g*max(j-r,0))
@@ -239,6 +242,104 @@ def variable_cut():
     print("Transitions with nonincreasing precision",pairs)
 
 
+def matched_middle():
+    # Coordinates are reflected only in the second word. Try every eligible
+    # pair of end lengths, including shorter lengths than the actual runs.
+    count = 0
+    for n in range(2,8):
+        mask = bits(n)
+        for A in range(mask+1):
+            for B in range(mask+1):
+                U,V = mask^A,mask^B
+                for i in range(n-V.bit_length()+1):
+                    P = segment(n-i,n)
+                    W = ct(P&A)
+                    for j in range(n-i+1):
+                        if U & bits(j):
+                            break
+                        G = ct(B&bits(j))
+                        mid = segment(j,n-i)
+                        m0 = n-ct(A)-ct(B)+W+G
+                        for D in patterns(mid&B):
+                            L0 = n-i-j-ct(D)
+                            runs = ct(D & ~(D<<1))
+                            assert m0 <= L0
+                            for shift in range(n):
+                                matches = U & (V>>shift)
+                                lost = ct(D & bits(j+shift))
+                                overlap = ct((D>>shift)&mid&A)
+                                assert ct(matches) >= m0-shift+lost+overlap
+                                adjacent = ct(matches & (matches>>1))
+                                assert adjacent >= 2*m0-L0-shift-runs-1
+                                count += 1
+    print("Shifted middle matches and adjacencies",count)
+
+
+def joint_shifts():
+    # The independent interval offset should give precisely a uniform shift
+    # for either allowed valuation of the low multiplier.
+    trials = 0
+    for n in range(3,9):
+        N = 1<<n
+        for r in range(2,n+1):
+            for k in range(1,r):
+                for x0 in range(N):
+                    if x0%4 == 0:
+                        continue
+                    hist = [0]*N
+                    for y in range(1<<r):
+                        base = x0*(y<<(n-r))
+                        for offset in range(1<<(n-k)):
+                            hist[(base-offset)&(N-1)] += 1
+                    assert min(hist) == max(hist) == 1<<(r-k)
+                    trials += 1
+    print("Joint shift laws for valuations zero and one",trials)
+
+
+def joint_spectra():
+    # The low i bits of the Walsh index belong to the u group. Sum over
+    # every x0 for an exact identity, then restrict to valuation <= 1.
+    trials = 0
+    for n in range(3,6):
+        N = 1<<n
+        for r in range(2,n+1):
+            for i in range(n-r+1):
+                for J in patterns(segment(i,n-r)):
+                    cube = [(y,u) for y in sorted(patterns(J))
+                            for u in range(1<<i)]
+                    size = len(cube)
+                    for k in range(1,r):
+                        sq, kept = [0]*size, [0]*size
+                        samples = selected = 0
+                        for x0 in range(1<<(n-i)):
+                            for y0 in range(1<<i):
+                                values = [(x0*y+((u*y0)<<(n-i)))&(N-1)
+                                          for y,u in cube]
+                                for t in range(N):
+                                    g = [(1<<k)*int((v+t)%N < (N>>k))-1
+                                         for v in values]
+                                    for a,z in enumerate(walsh(g)):
+                                        sq[a] += z*z
+                                        if x0%4:
+                                            kept[a] += z*z
+                                    samples += 1
+                                    selected += int(x0%4 != 0)
+                        assert 4*selected == 3*samples
+                        for a,total in enumerate(sq):
+                            # Valuation l has energy 2^(k-l-1). The u
+                            # average vanishes unless the character is
+                            # supported on its low max(i-l,0) bits.
+                            predicted = 0
+                            for l in range(k):
+                                b = max(i-l,0)
+                                if (a & bits(i)) < (1<<b):
+                                    predicted += 1<<(k-l-1+i-b)
+                            assert total == predicted*size*samples
+                            assert 3*kept[a] <= 2*k*(1<<k)*size*selected
+                            trials += 1
+    print("Joint Walsh identities and restricted bounds",trials)
+
+
 if __name__=="__main__":
     if not __debug__:
         raise SystemExit("Enable assertions.")
@@ -248,4 +349,7 @@ if __name__=="__main__":
     check_scan()
     cyclic_windows()
     variable_cut()
+    matched_middle()
+    joint_shifts()
+    joint_spectra()
     print("PASS. Finite checks do not prove the asymptotic statements.")

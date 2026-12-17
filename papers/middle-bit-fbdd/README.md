@@ -31,38 +31,47 @@ the event of reaching it.
 
 [The middle product bit with adaptive read-once queries](main.pdf) · [TeX](main.tex)
 
-For **unrestricted** FBDDs at error $2^{-\alpha n}$, the proposed proof
-gives $\log_2 S=2\alpha n+O_\alpha(\log n)$ for fixed $0<\alpha\le4/11$,
-matching an ordered construction. A small margin past $4/11$ gives
-$\Omega(2^{8n/11})$ for exact FBDDs. The best upper bound used here is
-$O(2^{6n/5})$ from the ascending ordered construction.
+For **unrestricted** FBDDs the proposed exact lower bound is
+$\Omega(2^{3n/4})$, up from
+[$\Omega(2^{8n/11})$](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c867967286aea89e88c8fde823114483aafec9d/papers/middle-bit-fbdd/main.pdf).
+The ascending ordered construction still gives $O(2^{6n/5})$.
+For uniform error $2^{-\alpha n}$ and fixed $0<\alpha\le20000/53331$,
+the proposed proof gives $\log_2 S=2\alpha n+O_\alpha(\log n)$, matching
+an ordered construction. The small margin past $3/8$ absorbs the
+polynomial loss in the exact lower bound.
 
-Sections 14–18 replace the earlier schedule of fixed depths by one
-stopping rule. At each depth, estimate the number of compatible prefixes
-using only the two end intervals. Stop as soon as the estimate is small
-enough. The previous query gives a lower bound at this same depth, even
-if it joined several pieces of a read set. The proof uses that lower
-bound to exclude any remaining obstruction from internal runs.
+## How the unrestricted proof works
 
-The count itself also improves. List the positions of an interval union
-of size $e$ cyclically. If $a$ of those positions have been read, a
-window of $r$ consecutive entries contains at least $ra/e$ of them. At
-precision $r$ one can count changes on that window at polynomial cost.
-For $0<r\le e$ this reduces the one-word exponent from $e(e-r)/(2e-a)$
-in the [previous proof](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/681e5db264be2aa67f25dc218e715204eb9dbec3/papers/middle-bit-fbdd/main.pdf)
-to $a(e-r)/e$.
+At a node, group the retained prefixes by a bounded number of label bits.
+Within a group, small error and a common continuation force nearly equal
+products on a common suffix and its single-bit flips.
+Sections 1–7 establish the first precision guarantee. Sections 8–13
+improve it by varying one word at a time. A decision tree projection
+accounts for the adaptive choice of the next digit.
 
-Section 20 separately examines a possible extension to $3/4$. Two
-parameter choices satisfy a relaxed system at that rate. An additional
-Fourier estimate rules out the first choice at the stated lengths.
-The second survives this test. Neither point establishes that such a path
-exists in an FBDD.
+- **Counting possible prefixes.** Sections 14–15 use a dense cyclic
+  window or a single interval to specify fewer hidden digits. When
+  only one word has internal changes, multiplication by a power of two
+  removes both high ends from the comparison. The internal changes can
+  then have only polynomially many values under the stated length condition.
+- **Using neighbors.** Sections 16–19 gain precision for adjacent
+  matches of free digits. Hölder's inequality combines that gain with
+  cosine factors from the read interval and both ends. The estimate
+  averages over any extra frozen digits before selecting the intervals.
+- **Varying both words.** Sections 20–21 vary high digits of one word
+  together with digits of the other far enough up to make all cross terms
+  vanish modulo $2^n$. The two groups have separate query budgets. The
+  shift used in the second moment stays uniform at valuations zero and one.
+- **Stopping.** Sections 22–27 stop at the first depth where the ends
+  alone give a small enough count. The preceding query also gives a
+  lower bound there. Any internal run invalidating the count would have
+  to satisfy one of 40 incompatible systems of inequalities.
 
 For example, at error $2^{-n/4}$, reading each word low to high forces
 rate $9/8$ even with adaptive choice of the next word. An OBDD that reads
 the second word high to low achieves rate $1/2$. This separation uses
 only Sections 1–3 and 8–9 of the first draft and the construction in
-Section 19 of the second.
+Section 28 of the second.
 
 ## Reproduce
 
@@ -88,29 +97,35 @@ Keep assertions enabled.
   for length 10, near-equal rows for lengths 5–10, and the rounded ascending
   scan for lengths 2–8. Testing precisions include deliberately coarse
   settings to check the error criterion.
-- [certificate.py](certificate.py) verifies the 21 finite cut systems in
-  Sections 15–18 of the unrestricted draft against [cuts.json](cuts.json)
-  using rational arithmetic and directed rounding of logarithms. It also checks
-  the two independent numerical examples in Section 20.
-- [cosine.py](cosine.py) verifies both contraction inequalities on 2,048
-  cells each. Positive trial vectors are generated locally. Only the exact
-  componentwise inequalities are needed.
+- [certificate.py](certificate.py) verifies the 40 cut systems in Sections
+  23–27 against [cuts.json](cuts.json). It checks 361 positive integer
+  multipliers using rational arithmetic and directed rounding of logarithms.
+- [cosine.py](cosine.py) verifies seven operator inequalities on 8,192
+  cells each. Six use a positive trial vector. The seventh bounds the
+  ratio of the two-step to the one-step moment for adjacent matches.
 - [checks.py](checks.py) checks small cases of the match count, character
   cancellation, individual Walsh coefficients, tree projection, cyclic
   windows, monotonicity of the stopping estimate and the reflected scan.
-  It maximizes over adaptive queries by solving both subtrees separately.
+  It also checks shifted adjacencies, both shift laws and the exact formula for
+  each two-group Walsh second moment before the valuation restriction,
+  and the upper bound after restriction. Section 29 gives the ranges and counts.
 
 ## Reading the certificate
 
-Each key in [cuts.json](cuts.json) identifies one case from Section 18.
+Each key in [cuts.json](cuts.json) identifies one case from Section 26.
 All counts are normalized by $K$. Coordinate `z` represents the depth $h/K$
-throughout the full interval $[2/3,1]$.
+throughout $[2/3,1]$. Coordinate `a` is the overlap $s/K$ from Section 25,
+measured after exchanging the two words in the internal A case.
 
-| Keys | Cases | Meaning |
+| Example keys | Cases | Meaning |
 | --- | ---: | --- |
-| `both.0.1` and variants | 4 | Both end counts are at least the threshold. The two flags select an internal run in A and the side of the split at $i+j=r$. |
-| `short.A.2` and variants | 15 | The shorter end has length at most $r$. Choose an internal run in A or B, or the terminal depth, and one of five intervals for $(i-r)/i$. |
-| `long.B` and `long.terminal` | 2 | Both ends have length at least $r$. Symmetry lets us use B when an internal run is needed. |
+| `both.0.0.right.hit`, `both.1.1.free.zero` | 12 | Both end counts are at least the threshold. The flags select an internal run in A and the side of the split at $i+j=r$. With no internal A run, the grid estimate gives two cases. |
+| `short.A.2.hit`, `short.terminal.2` | 25 | The shorter end has length at most $r$. Choose an internal run in A or B, or the terminal depth, and one of five intervals for $(i-r)/i$. |
+| `long.B.zero`, `long.terminal` | 3 | Both ends have length at least $r$. Symmetry lets us use B when an internal run is needed. |
+
+In every nonterminal case, `zero` imposes $s=0$. The `hit` branch adds
+the joint test forced by $s>0$ and relaxes that strict inequality to
+$s\ge0$. Both branches include the combined test from Section 16.
 
 All ratio intervals are closed and numbered from zero. Each entry lists
 pairs [zero-based inequality index, positive multiplier]. The order of
@@ -130,9 +145,12 @@ The numerical solver only proposes weights. The exact verifier checks them.
    the tree projection and the density change for the actual shift.
 3. Check the order of the dyadic digits in Sections 12–13 and the
    simultaneous interval estimate used for the selected window in Section 14.
-4. Check the monotonicity of the guaranteed precision and the end count in
-   Section 15. Match Sections 16–18 to `systems()`. The certificate proves
-   the finite implications. The passage from arbitrary branching programs
-   to those implications needs independent review.
-5. The ordered upper bound in Section 19 and the extra test in Section 20
-   can be checked separately.
+4. In Sections 16–19, check the adjacency gain and the order of
+   conditioning in the weighted Hölder estimates. In Sections 20–21,
+   check the two low bits of the multiplier, the uniform shift and the
+   transfer of a bad prefix to ordinary leaf mass.
+5. Check monotonicity in Section 22 and match Sections 23–27 to
+   `systems()`. The certificate proves the finite implications. The
+   translation from arbitrary programs to those implications needs
+   independent review.
+6. The matching ordered upper bound in Section 28 can be checked separately.

@@ -1,6 +1,6 @@
 """Exact verifier for the finite cut lemma. Run python3 certificate.py.
 Only the optional --generate step imports scipy and numpy.
-Every linear expression is a constant followed by nine variable coefficients.
+Every linear expression is a constant followed by ten variable coefficients.
 """
 from fractions import Fraction as Q
 from pathlib import Path
@@ -10,10 +10,13 @@ import sys
 FILE = Path(__file__).with_name("cuts.json")
 BINS = [Q(t,8) for t in (0,1,2,3,4,8)]
 BETA = Q(46,100)
-ETA = Q(1,100000)
-RATIO = Q(9165,10000)
-THETA = [(1,8),(1,6),(1,5)]
-VARS = "1 X r e f i j w g z".split()
+ETA = Q(1,1000000)
+RATIO = Q(8888,10000)
+PAD = Q(3,40)
+ENDS = [(Q(3145,10000),Q(515,1000)),(Q(120,1000),Q(153,1000))]
+MIDDLE = [(Q(2525,10000),Q(53,1000)),(Q(283,1000),Q(0))]
+THETA = [(1,6)]
+VARS = "1 X r e f i j w g a z".split()
 
 class Lin(tuple):
     def __add__(self, x):
@@ -33,7 +36,7 @@ class Lin(tuple):
     def maximum(self):
         return self[0]+sum(max(x,0) for x in self[1:])
 
-one,X,r,e,f,i,j,w,g,z = [Lin(Q(u==v) for u in VARS) for v in VARS]
+one,X,r,e,f,i,j,w,g,a,z = [Lin(Q(u==v) for u in VARS) for v in VARS]
 
 def log_lower(num,den):
     # floor(100000 log2(num/den)), exact for num >= den.
@@ -41,7 +44,12 @@ def log_lower(num,den):
         raise ValueError("invalid log ratio")
     return Q((num**100000//den**100000).bit_length()-1,100000)
 
-SLOPES=[(log_lower(2*(v-u),v),log_lower(v-u,u)+Q(1,100000)) for u,v in THETA]
+def slopes(angles):
+    return [(log_lower(2*(v-u),v),log_lower(v-u,u)+Q(1,100000)) for u,v in angles]
+
+SLOPES=slopes(THETA)
+JOINT_LOW=slopes([(9,100)])
+JOINT_HIGH=slopes([(7,20),(2,5)])
 
 def systems(ratio=RATIO):
     # Coordinates are normalized by K. R lists expressions required to be >= 0.
@@ -53,7 +61,8 @@ def systems(ratio=RATIO):
 
     def tests(length,d,cap=None):
         # If cap is supplied it is at least max(length, r).
-        rows = [r+ETA+d-BETA*(ratio-length)]
+        rows = [r+ETA+d-BETA*(ratio-length),
+                r+ETA+Q(1323,1000)*d-Q(53,100)*(ratio-length)]
         if cap is not None:
             rows.extend(r+ETA+k*d-c*(ratio-cap) for c,k in SLOPES)
         return rows
@@ -61,8 +70,36 @@ def systems(ratio=RATIO):
     def ends(cap):
         return tests(i+j,X-j-w,cap)+tests(i+j,Y-i-g,cap)
 
-    # Both w and g are at least T. Orient with an internal B run.
-    # A may have an internal run as well.
+    def interior(key, rows, side, length, single):
+        # Reflect in the A case. In these coordinates B has the internal run.
+        if side=='terminal':
+            yield key,rows
+            return
+        I,J,W,G,v = (j,i,g,w,X) if side=='A' else (i,j,w,g,Y)
+        C = length-I-a
+        full = length+J-a
+        d = v-length-G+a
+        more = rows+[G-a,C,d]
+        if single:
+            more.append(G+W-a-T)
+        m = ratio-H+W+G
+        adjacent = 2*m-(ratio-I-J-C)
+        for beta,k in ENDS:
+            for beta2,k2 in ENDS:
+                for gamma,delta in MIDDLE:
+                    if beta+beta2+delta <= Q(1,2):
+                        gain = (m*Q(1,2)+delta*adjacent+gamma*C
+                                +beta*I-k*W+beta2*(J-a)-k2*(G-a))
+                        more.append(r+ETA-gain)
+        # a=0, or the full union contains all of [0,r).
+        yield key+".zero",more+[-a]
+        joint = []
+        for u,v1 in JOINT_LOW:
+            for u2,v2 in JOINT_HIGH:
+                joint.append(r+ETA-u*(ratio-full)+v1*d-u2*I+v2*W)
+        yield key+".hit",more+joint
+
+    # Both end counts are large. Orient with an internal B run.
     for internal in (0,1):
         U = f+internal*r
         V = e+r
@@ -73,10 +110,17 @@ def systems(ratio=RATIO):
         for large in (0,1):
             cap = i+j if large else r
             sign = 1 if large else -1
-            yield f"both.{internal}.{large}", both+[sign*(i+j-r)]+ends(cap)
+            base = both+[sign*(i+j-r)]+ends(cap)
+            if not large:
+                # A cyclic window pads the union of ends to size r.
+                d = X-j-w-PAD*(r-i-j)
+                base += tests(r,d,r)
+            grids = [('free',[])] if internal else [('right',[e-r]),('left',[j-i,e-i+j-r])]
+            for label,grid in grids:
+                key = f"both.{internal}.{large}.{label}"
+                yield from interior(key,base+grid,'B',V,False)
 
     # At least one end has length >= r. Orient with i >= r.
-    # The terminal systems need no hypothesis on internal runs.
     base = common+[i-r,i+g-r-T]+ends(i+j)
     base += tests(j,X-j)+tests(i,Y-i,i)+tests(i+j-r,X-j-T+g)
     extra = {
@@ -86,16 +130,16 @@ def systems(ratio=RATIO):
     }
     for side,condition in extra.items():
         short = base+condition+[r-j,w-T]
+        length = (j if side=='A' else i)+r
         for k,(lo,hi) in enumerate(zip(BINS,BINS[1:])):
             # lo <= (i-r)/i <= hi, and g+w*(i-r)/i > T-1/K.
-            yield f"short.{side}.{k}", short+[
-                i-r-lo*i,hi*i-i+r,
-                g+i-r-lo*(i-w)-T+ETA,g+hi*w-T+ETA]
+            rows = short+[i-r-lo*i,hi*i-i+r,
+                          g+i-r-lo*(i-w)-T+ETA,g+hi*w-T+ETA]
+            yield from interior(f"short.{side}.{k}",rows,side,length,True)
         if side!='A':
-            # When both ends are long we can orient with an internal B run.
             long = base+condition+[j-r,j+w-r-T]
             long += tests(j,X-j,j)+tests(i+j-r,Y-i-T+w)
-            yield f"long.{side}",long
+            yield from interior(f"long.{side}",long,side,length,True)
 
 
 def discover(R):
@@ -127,32 +171,15 @@ def check(R,proof):
 def check_parameters():
     if BINS[0]!=0 or BINS[-1]!=1 or any(l>=u for l,u in zip(BINS,BINS[1:])):
         raise ArithmeticError("incomplete ratio partition")
-    if (RATIO-Q(2,3))/2 < Q(12,100):
+    if (RATIO-Q(2,3))/2 < Q(11,100):
         raise ArithmeticError("initial precision")
-    if not RATIO < Q(9166,10000) < Q(11,12):
+    if not RATIO < Q(17777,20000) < Q(8,9):
         raise ArithmeticError("no slack for rounding")
 
 
-def diagnostic():
-    # Separate from the cut proof. Change only the available length.
-    ratio=Q(8,9)
-    rows=dict(systems(ratio))["both.0.1"]
-    H0=Q(72,100)
-    t=Q(4,75)
-    r0=Q(14,100)
-    scores=[]
-    for i0 in [r0,Q(115,1000)]:
-        pt=[1,Q(2988,10000),r0,Q(1401,10000),t,i0,t,t,t,H0]
-        if len(pt)!=len(VARS) or any(x<0 or x>1 for x in pt):
-            raise ArithmeticError("diagnostic point")
-        if any(sum(x*y for x,y in zip(row,pt))<0 for row in rows):
-            raise ArithmeticError("three-quarter system")
-        def score(length):
-            return (ratio-H0+2*t)/2+BETA*length-t
-        scores.append(score(i0))
-    if not scores[0]>r0+ETA>scores[1] or score(t)>r0+ETA:
-        raise ArithmeticError("extra test")
-    print("Separate diagnostic at 8/9, both.0.1, scores",*(str(x) for x in scores))
+    u,v = slopes([(3,40)])[0]
+    if (u-PAD*v)*(RATIO-Q(1,3)) <= Q(1,3)+ETA:
+        raise ArithmeticError("padding bound")
 
 
 def main():
@@ -183,7 +210,7 @@ def main():
     print("case counts",counts)
     print("verified",len(seen),"systems and",used,"positive integer multipliers")
     print("PASS using exact rational arithmetic")
-    diagnostic()
+
 
 if __name__=="__main__":
     main()
