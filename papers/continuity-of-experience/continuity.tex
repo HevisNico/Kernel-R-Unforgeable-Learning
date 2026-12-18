@@ -1,0 +1,978 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={The continuity of lived experience},
+pdfsubject={Memory lifetime, sampling cost and the evidence for a shared past}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape The continuity of lived experience}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 18 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+\newcommand{\F}{\mathbb F_3}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\KL}{D}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\Ent}{\operatorname{Ent}}
+\newcommand{\ov}{\operatorname{ov}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\reset}{P_{\rm R}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\hb}{h_{\rm b}}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\base}{\repo/blob/894e9be7170d4a556ffc5e24da658a48c2e56651/papers}
+\newcommand{\kr}[2]{Kernel R. \href{\base/#1}{#2}.}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Information theory \enspace / \enspace Statistical physics}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+The continuity of lived experience\par}
+\vspace{6pt}{\large\itshape Can we read a memory without knowing whether it survived?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}18 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+Each morning a learner starts from zero and sees the same examples
+in an order that can change. Each evening the weights are identical. Replaying a
+day with a fixed set of examples removed reveals which examples
+changed the weights. Each site gives a fresh answer the next day.
+Can a collective answer from the first day still be read much later?
+
+\band{An observer may follow the learner indefinitely, choose a small
+fraction of sites to inspect and modify each day, and inspect the
+entire state once, at a time of its choice. The observation law is
+exactly the same whether the collective answer survives for
+exponentially many steps or is redrawn independently at every step.
+Two consecutive full inspections during passive evolution tell the
+rules apart with exponentially small error.}
+
+We give a classical construction at positive temperature. Two
+further rules transport the answer in opposite directions. They
+produce the same observations and have time-reversal divergence
+of order $n$ per step. A paired replay separates effects forced by
+the transition law from effects that depend on how two runs share
+their randomness.
+
+A general bound links memory lifetime to the cost of generating
+one stationary state. Under a local overlap condition, retaining
+$\Omega(n)$ bits for $\exp(\Omega(n))$ steps requires $\Omega(n^2)$
+expected random bit reads by a decision forest. Continuing the
+history in our example costs $O(n)$ reads per step.
+
+Here \emph{lived experience} means the testable consequences of
+training events. The record consists of the identities of the examples that changed the weights. We make no claim about subjective experience.
+
+\pg{What if we had left out the same examples?}
+The state that passes from day to day is a record of the training
+order. Each day a learner starts at $w=0$ and adds the binary vector
+$v$ to $w$ if $w\cdot v<1$. The record determines the next day's
+order through a random update. The weights are public and reset
+completely between days.
+
+\sub{Nine examples per site}
+At each site $i$ take six disjoint pairs of private features
+$A_j,D_j$, $j\in\F$. The nine examples are the indicators of
+$A_j\cup D_k$. A symbol $x_i$ specifies the order. For
+$h=0,1,2$ in turn, present
+\[
+             A_j\cup D_{j+x_i+h},\qquad j=0,1,2
+                    \quad\text{(subscripts modulo three).}
+\]
+The first three updates cover all features without overlap.
+The next six scores equal four. After all $n$ sites, append
+$n-1$ examples joining the $A_1$ pairs of successive sites.
+These connect the dataset and trigger no updates.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\foreach \z in {0,1,2}{
+\begin{scope}[xshift=\z cm*5]
+\node[navy,font=\small\sffamily\bfseries] at (1.32,2.52) {Order \z};
+\foreach \j in {0,1,2}{
+ \pgfmathtruncatemacro{\didx}{mod(\j+\z,3)}
+ \ifnum\j=0\def\C{rust}\else\def\C{teal}\fi
+ \draw[\C,line width=1.1pt] (1.32*\j,1.8)--(1.32*\didx,0.22);
+ \node[circle,draw=\C,text=\C,fill=white,inner sep=2pt] at (1.32*\j,1.8) {$A_{\j}$};
+ \node[circle,draw=\C,text=\C,fill=white,inner sep=2pt] at (1.32*\didx,.22) {$D_{\didx}$};
+}
+\node[rust] at (1.32,-.49) {$D_{\z}$ stays empty};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}The first three updates at a site. The highlighted
+update disappears when all examples containing $A_0$ are removed.\par}
+
+\sub{One fixed deletion}
+Replay the order without the three examples containing $A_0$ at
+each site. The two remaining early updates cover $A_1,A_2$, blocking
+every later update. Among the $D_j$, only $D_{x_i}$ stays empty.
+The response recovers the whole word $x$.
+
+On the intact run all final weights equal one. Rotating the $D_j$
+preserves scores, update flags and the visit-order Gram matrix.
+The public log omits example names at visits. The record can be
+rebuilt by noting which $D_j$ fired with $A_0$. This extends the
+binary construction of Kernel R [\rcite{1}].
+
+\pg{What can one snapshot establish?}
+Write $X_t\in\F^n$ for the response on day $t$, and $L_t=L(X_t)$
+for a collective answer about that response. We start in stationarity.
+We use natural logarithms. The label has entropy $\ell\ln 3$ nats,
+or $\ell\log_2 3$ bits.
+
+\sub{Theorem A. Four histories}
+For a sequence of sizes there are constants $c,\alpha,R>0$ and
+four Markov chains sharing a full-support stationary law $\pi$.
+The label $L_t$ is uniform on $\F^\ell$, with $\ell\ge Rn$.
+For each of the first three rules the stated relation holds
+simultaneously for $0\le t\le e^{cn}$ with probability at least
+$1-e^{-cn}$ during passive evolution. Fix $a\ne0$ in $\F^\ell$.
+
+\begin{center}
+\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcc@{}}
+\toprule
+Rule & Collective answer & Reversal KL & Reads per step\\
+\midrule
+$P_0$ & $L_0$ & $0$ & $\Theta(n)$\\
+$P_+$ & $L_0+ta$ & $\Theta(n)$ & $\Theta(n)$\\
+$P_-$ & $L_0-ta$ & $\Theta(n)$ & $\Theta(n)$\\
+$\reset$ & independent draws & $0$ & $\Theta(n^2)$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+{\small\color{slate}Reversal KL compares a stationary transition
+with its reverse. Reads charge access to fresh random bits with
+the present state supplied. The reset renews $L$. Other aspects
+of the state may remain correlated.\par}
+
+\sub{What the observer can do}
+At each time the observer can see all check values $HX_t$ defined
+on page 8 and adaptively read and rewrite up to $\lfloor\alpha n\rfloor$
+distinct sites. Once, at a time chosen during the experiment, it
+may inspect and rewrite the entire state. The transcript law is
+exactly the same for all four rules at every horizon. Two consecutive
+full inspections without interventions identify the rule with
+exponentially small error.
+
+\sub{Locality}
+The first three rules have bounded radius on bounded-degree graphs.
+The reset uses global coordination. Theorem B links persistent
+information to sampling cost. Theorem C addresses the final binary
+noise model of Kernel R [\rcite{3}].
+
+\pg{How long a past can one present carry?}
+Consider any stationary Markov chain on $\mathcal A^n$, with
+$|\mathcal A|=q$ fixed. We need no partition into memory classes.
+Assume nearby states have overlapping futures. For some fixed
+$0<b<1$ and Hamming distance $d$, require
+\[
+ \ov(P_x,P_z):=\sum_y\min\{P_x(y),P_z(y)\}\ge b^{d(x,z)}.       \tag{1}
+\]
+For many local updates one can couple the two futures by forcing
+agreement at a bounded number of draws per initial difference.
+Page 10 verifies this for all four rules.
+
+\sub{The cost of a fresh draw}
+Each output coordinate has its own adaptive decision tree on a
+common tape of independent fair bits. Each read counts, even when
+another tree has read the same address. Computation is free.
+The trees share no intermediate results. Let $\cost(\pi)$ be the
+infimum expected total reads for an exact sample from $\pi$.
+We use the model of [\rcite{2}, \rcite{19}]. For background on
+decision forests see [\rcite{18}].
+
+\sub{Theorem B. Lifetime and sampling cost}
+Write $I_T=I(X_0;X_T)$ and $N=n\ln q$. For integers $T\ge1$
+and $1\le r\le n$,
+\[
+ \boxed{\quad I_T\le \frac{\cost(\pi)}{r}
+                   +\ln2+\frac{2r N^2}{T b^r}.\quad}             \tag{2}
+\]
+If $T\ge e^{\gamma n}$ and $I_T\ge\rho n$ for fixed positive
+$\gamma,\rho$, then $\cost(\pi)=\Omega(n^2)$. Take
+$r=\lfloor\kappa n\rfloor$ with
+$0<\kappa<\min\{1,\gamma/\ln(1/b)\}$. The final term tends to zero.
+
+\band{The information may concern different aspects of the past
+at different times. The proof never chooses a fact that must
+remain decodable throughout the interval.}
+
+The quadratic order is maximal. Each tree can locate the same
+uniform point in a partition of $[0,1]$ with cell masses $\pi(x)$.
+After $k$ bits the probability of needing more is at most
+$\min(1,q^n2^{-k})$ by counting cell boundaries. This costs
+$O(n)$ reads per tree.
+
+\sub{Intermediate lifetimes}
+If $I_T\ge\rho n$ and $T/n\to\infty$, take
+$r=\min\{n,\lfloor\ln(T/n)/(2\ln(1/b))\rfloor\}$.
+The last term in (2), divided by $n$, is $O(r/\sqrt{T/n})=o(1)$.
+Thus the cost is $\Omega(n\min\{n,\ln(T/n)\})$.
+
+\pg{Shared futures constrain beliefs about the past}
+Let $M=X_0$. Among the first $T$ steps there is a transition from
+$Z=X_s$ to $Y=X_{s+1}$ that loses little information. Telescoping
+and the Markov property give
+\[
+  \Delta=I(M;Z)-I(M;Y)=I(M;Z\mid Y)\le N/T .
+\]
+Write $u_z=\law(M\mid Z=z)$ and $v_y=\law(M\mid Y=y)$ for
+positive-mass states. Then
+\[
+ e(z)=\sum_y P_z(y)\KL(u_z\Vert v_y),\qquad \E e(Z)=\Delta.
+\]
+The posterior $u_z$ describes everything the current state $z$
+tells us about the first day. Take
+$G=\{z:e(z)\le b^r/(2r)\}$ within the support. Its mass $\beta$
+satisfies $1-\beta\le2rN/(Tb^r)$.
+
+\sub{Comparing two inferences}
+For finite laws let $s(u,v)=\|\sqrt u-\sqrt v\|_2^2$. We have
+$s\le2$ and $s(u,v)\le\KL(u\Vert v)$ by applying $-\ln t\ge1-t$
+to the square root of the likelihood ratio. Go through $\sqrt{v_y}$
+in the triangle inequality, square, and sum against the common mass
+of the two transition laws. This gives
+\[
+ \ov(P_z,P_{z'})\,s(u_z,u_{z'})\le 2e(z)+2e(z').
+\]
+For $z,z'\in G$ and $1\le d(z,z')\le r$, the right side is at
+most $2b^r/r$ and the overlap is at least $b^r$. For $d>r$ use
+$s\le2$. Thus on $G$,
+\[
+           \|\sqrt{u_z}-\sqrt{u_{z'}}\|_2^2
+                      \le 2d(z,z')/r.                            \tag{3}
+\]
+
+\sub{Why square roots?}
+The vector $\sqrt{u_z}$ has norm one. A point mass gives a
+coordinate vector. This geometry lets the return argument of
+[\rcite{2}, Theorem 6] handle several possible pasts with unequal
+probabilities. Writing $I_G$ for information conditional on $Z\in G$,
+\[
+ I_T\le I(M;Z)\le \ln2+(1-\beta)N+\beta I_G(M;Z).
+\]
+We need $\beta I_G(M;Z)\le\cost(\pi)/r$. This is immediate at
+$\beta=0$. Otherwise conditioning destroys tape independence.
+
+\pg{The cost of reproducing possible pasts}
+Let $F(U)\sim\pi$ use $m\ge1$ independent fair bits. On the uniform
+cube $\mu$, let $K$ flip a uniformly chosen bit. Start this walk
+from $\mu_A$, the restriction normalized on $A=\{F\in G\}$,
+and let $\tau$ be the first positive return time to $A$. Put
+$g(w)=\sqrt{u_{F(w)}}$ on $A$. Elsewhere extend by the expected
+value at first entry. This auxiliary walk counts reads.
+
+\sub{Harmonic extension}
+For $\Ent(f)=\E(f\ln f)-\E f\ln\E f$, the cube log-Sobolev
+inequality [\rcite{16}] gives
+$\Ent_\mu(f^2)\le m\langle f,(I-K)f\rangle_\mu$.
+For one bit normalize $f^2$ to $1\pm t$ and take $f\ge0$.
+Both sides start at zero and their derivatives are
+$\operatorname{arctanh}t$ and $t/\sqrt{1-t^2}$, respectively.
+Taking absolute values can only decrease the energy.
+Split entropy over two independent blocks into mean conditional
+entropy and entropy of the conditional mean. Convexity bounds the
+latter by the mean entropy on the other block. Iterate over bits.
+
+Apply this to each $g_j$. The left sides sum to at least
+$\beta\sum_j\Ent_{\mu_A}(g_j^2)=\beta I_G(M;Z)$ by conditioning.
+Off $A$ we have $Kg=g$. On $A$, $Kg$ is the expected vector at
+the first return [\rcite{17}]. Both endpoint vectors have norm one.
+By (3) the sum of right sides is
+\[
+ \frac{\beta m}{2}\E_{\mu_A}\|g(U_0)-g(U_\tau)\|^2
+ \le\frac{\beta m}{r}\E_{\mu_A}d(F(U_0),F(U_\tau)).
+\]
+Sum the distances of the intervening steps. The expected occupation
+measure before return is $\mu/\beta$. Indeed, reversing first-return
+paths preserves their weights, so $U_\tau$ has law $\mu_A$.
+Shifting the occupation sum by one step now shows it is invariant
+for $K$. Its mass on $A$ is one. This bounds the last display by
+\[
+ \frac1r\sum_{i=1}^m\E_\mu d(F(U),F(U^{(i)}))
+                   \le \E[\text{reads}]/r .
+\]
+Here $U^{(i)}$ flips bit $i$ of $U$. A changed output must have read it. For infinite tapes
+truncate the trees and retain only good draws completed before the
+cutoff, with the original posteriors. The finite entropies converge
+without increasing cost. Take the infimum.\End
+
+\key{Robustness} At total variation error $\zeta$, use a maximal
+coupling and retain agreements in $G$. Auxiliary bits for acceptance
+do not affect $F$. The excluded mass rises by at most $\zeta$,
+adding at most $\zeta N$ to (2) with the approximate sampler's cost.
+
+\pg{When is a local reset possible?}
+Return to the binary noise model of [\rcite{3}]. Write $P=KN_p$.
+The kernel $K$ produces $Z$, then $N_p$ flips each bit independently
+with probability $0<p<1/2$. Suppose $\pi P=\pi$ and $\nu=\pi K$
+can be generated as $F(U)$ from independent sources, each used by
+at most $B$ outputs with fixed dependency sets.
+
+\sub{Theorem C. A consequence of erasure comparison}
+For every input law $\xi$, including a prepared law off stationarity,
+\[
+ \KL(\xi P\Vert\pi)\le [1-(2p)^B]\,\KL(\xi\Vert\pi).            \tag{4}
+\]
+The stronger factor $1-[4p(1-p)]^B$ also holds.
+
+\key{Proof} Lift $\xi K$ to the sources by keeping the conditional
+law of $U$ given $F(U)$. For the original product law $\mu$ and
+the lift $\rho$, the chain rule gives
+$\KL(\rho\Vert\mu)=\KL(\xi K\Vert\nu)\le\KL(\xi\Vert\pi)$.
+
+Keep each output with probability $1-2p$ and otherwise replace it
+by a fresh fair bit. The retention indicators and the subset $S$ of
+sources used by retained outputs suffice to simulate this channel.
+Each source is absent with probability at least $(2p)^B$.
+For fixed $S$, the chain rule and convexity give the subset
+bound [\rcite{26}]
+\[
+ \KL(\rho_S\Vert\mu_S)\le
+      \sum_{j\in S}\E_\rho\KL(\rho_{j\mid U_{<j}}\Vert\mu_j).
+\]
+Average over $S$, independent of the values. The full sum is the
+original divergence. Data processing proves (4).
+
+For the stronger factor, Polyanskiy and Wu [\rcite{14}, (16),
+Theorem 20 and Remark 6] bound output divergence by the mean
+divergence on a random subset of coordinates, each erased
+independently with probability $4p(1-p)$. Use the same source
+calculation on this subset.\End
+
+\sub{Growing delays}
+If a bounded-radius rule produces $\pi$ from a fixed state in
+bounded time, compose it with local $K$ on a bounded-degree graph.
+Then $B=O(1)$. Since $\min_x\pi(x)\ge p^n$, any initial message
+satisfies $I(M;X_T)\le n\ln(1/p)[1-(2p)^B]^T$. By Fano, reliable
+rate vanishes as $T\to\infty$. This limits the exact reset pair of
+[\rcite{3}, Corollary 10], even with unrestricted readout.
+Positive rate requires $B\ge(\ln T-O(1))/\ln(1/(2p))$ by (4).
+
+\pg{Two distances for one history}
+We want a collective identity that survives small changes and
+remains hidden from small sets of sites. These requirements use
+the two distances of a Calderbank--Shor--Steane (CSS) code.
+The experiment is classical. Working over $\F$ distinguishes
+the two directions of travel.
+
+\sub{The coding input}
+Use matrices $H,J$ over $\F$ with $n$ columns, $O(n)$ rows
+and bounded row and column weights. For constants $R,\alpha,\lambda>0$
+write
+\[
+  C=\ker H,\quad B=\operatorname{row} J\subset C,\quad
+  \LL=C/B,\quad \ell=\dim\LL\ge Rn .
+\]
+Identify $\LL$ with $\F^\ell$. Quantum Tanner codes give, for
+$|e|\le\alpha n$,
+\[
+ |He|\ge\lambda\,\dist(e,B),\qquad
+ |Je|\ge\lambda\,\dist(e,C^\perp).                              \tag{5}
+\]
+Here $|\cdot|$ counts nonzero entries. In Golowich and Kaufman
+[\rcite{4}, Sections 3.2--3.4], take $H=H_Z,J=H_X$, inner rates
+near $1/4$ and $3/4$, and sufficiently large constant degree.
+The rate bound $-(1-2R_A)(1-2R_B)$ is positive. Corollary 11 and
+Theorems 12 and 16 give (5) after rescaling relative weights.
+Kernel R [\rcite{5}] uses the binary version.
+
+\sub{What each inequality buys}
+Every $c\in C\setminus B$ has weight above $\alpha n$. In the
+other direction, for $|I|\le\alpha n$ the projections satisfy
+\[
+                           B|_I=C|_I.                            \tag{6}
+\]
+Otherwise a linear functional separating the two projections,
+extended by zero, lies in $\ker J\setminus C^\perp$ with too small
+a weight. This is the privacy condition for nested codes
+[\rcite{20}]. Delete coordinates identically zero on $C$ and
+restrict both matrices. Zero extension preserves the bounds.
+Now $B$ projects onto $\F$ at each remaining site.
+
+\sub{A geometric restriction}
+If removing $s$ sites splits the check graph into pieces of size
+at most $\alpha n$, then $\ell\le s$. Any $c\in C$ vanishing on
+the removed sites splits into words of $C$ supported on those
+pieces, all in $B$. Fixed-dimensional grids admit such cuts
+with $s=o(n)$.
+
+\pg{An identity in the presence of defects}
+A word $x$ may violate some checks. Its \emph{syndrome} $S(x)=Hx$
+lists their values. For fixed $\beta>0$ consider the Gibbs law
+\[
+       \pi(x)=Z_\beta^{-1}\exp(-\beta|Hx|),\qquad x\in\F^n .
+\]
+It is positive everywhere and invariant under addition of any
+$c\in C$. We construct a label $L$ on the whole space satisfying
+\[
+                 L(x+c)=L(x)+[c],\qquad [c]=c+B.                 \tag{7}
+\]
+
+\sub{Separation without global decoding}
+Choose $\epsilon>0$ with $2\epsilon/\lambda<\alpha/4$. In
+$G=\{x:|Hx|\le\epsilon n\}$ connect $x,y$ whenever
+$d_B(x,y):=\dist(x-y,B)\le \alpha n/2$. For any $x,y\in G$
+with $d_B(x,y)\le\alpha n$, apply (5) to a lightest representative
+of $x-y+B$. Since $H$ annihilates $B$,
+\[
+     d_B(x,y)\le |H(x-y)|/\lambda
+                 \le 2\epsilon n/\lambda<\alpha n/4 .
+\]
+Along a path, distance from the starting point stays below
+$\alpha n/4$ by induction. The next step first brings the bound
+to $3\alpha n/4$ by the triangle inequality. The display then
+reduces it again. This is the small-error argument used in
+[\rcite{5}, Section 12].
+
+\sub{Naming the components}
+Translations by $B$ preserve every component. No $c\in C\setminus B$
+can do so, since $d_B(x,x+c)>\alpha n$. In each orbit of components
+choose an origin and label its translates by $[c]$. Outside $G$
+choose one origin per syndrome fiber and use (7). This is a global
+choice. We give no efficient decoder.
+
+Under $\pi$, $L$ is uniform and independent of $S$. Different
+labels in $G$ force $d(x,y)>\alpha n/2$. Finally,
+$\pi(G^c)\le\exp[n(\ln3-\beta\epsilon)]$ since $Z_\beta\ge1$.
+Fix $\beta\epsilon>\ln3$.
+
+\band{Low energy alone need not put a state near a codeword.
+The argument compares two low-energy states directly. For earlier
+work on related Gibbs components see [\rcite{9}, \rcite{10}, \rcite{21}].}
+
+\pg{Four updates on the same state space}
+Join sites sharing a row of $H$ or $J$. This graph has bounded
+degree. Color it properly with $k=O(1)$ colors. For one color
+at a time, update all its sites in parallel from the conditional
+law under $\pi$ given the other colors. These draws are independent
+because no check meets two sites of the same color.
+
+\sub{A heat bath and a mask}
+The kernel $K_i$ for color $i$ is an orthogonal projection on
+$L^2(\pi)$ by conditional expectation. Use the symmetric sweep
+\[
+                 K=K_1\cdots K_{k-1}K_kK_{k-1}\cdots K_1.
+\]
+It is positive semidefinite, reversible and commutes with
+translations by $C$. Indeed the check values are unchanged and
+the conditional draws translate accordingly.
+
+After the sweep add a uniform word of $B$ by combining the rows
+of $J$ with independent uniform coefficients. Averaging over
+those translations gives a projection $M_B$ commuting with $K$.
+
+For $u\in\LL$ choose a representative $c(u)\in C$, with $c(0)=0$.
+Apply $P_0=KM_B$, then add $c(u)$. All these updates preserve
+$\pi$. Writing a star for the adjoint, we get
+\[
+       P_u(x,y)=P_0(x,y-c(u)),\qquad P_u^*=P_{-u}.
+\]
+Take $u=0,a,-a$. Each site knows its own constant and uses only
+local randomness. Finally $\reset$ averages $P_u$ over $\LL$,
+using an independent uniform $u$ at each step. This average is
+reversible.
+
+\sub{Noise and locality}
+Every outcome of a conditional draw has probability at least
+$\delta>0$ independent of $n$. Prescribing a sweep and mask
+coefficients gives $P_u(x,y)\ge\exp(-O(n))$ for every pair.
+For two inputs at distance $d$, couple identical neighborhoods
+identically. Force agreement in the causal cones of the initial
+differences. At most $D d$ draws lie there for a constant $D$.
+The sweep visits every site. Sharing the mask and shift proves
+(1) with $b=\delta^D$ for all four rules.
+
+\pg{One full inspection cannot establish continuity}
+Fix two schedules $u_t,v_t$ for the shifts from time $t$ to
+$t+1$. The observer knows the candidate rules. At each time it
+receives the syndrome, then may inspect and modify sites of its
+choice within (6). At one time it may read and rewrite everything.
+Its choices use only the answers received and its own randomness.
+The internal random draws are private.
+
+\sub{Proof for a fixed transcript}
+Fix the observer's randomness and a complete transcript. This fixes
+the time $s$ of full inspection and every touched set $I_t$.
+If there is no full inspection choose any $s$. Solve in $\LL$
+\[
+         h_s=0,\qquad h_{t+1}-h_t=v_t-u_t.                       \tag{8}
+\]
+Take $d_s=0$. At each other time (6) lets us choose $d_t\in C$
+of class $h_t$ vanishing on $I_t$. Subtract from a representative
+a word of $B$ with the same projection.
+
+Replace each compatible path $x_t$ by $x_t+d_t$. The syndrome
+never changes. Every answer and hence every decision remains
+the same, even within a time step. After any writes the difference
+is still $d_t$. The initial law is translation invariant under $C$.
+For any post-intervention input $x$ and next state $y$,
+\[
+           P_{v_t}(x+d_t,y+d_{t+1})=P_{u_t}(x,y).
+\]
+Indeed $d_{t+1}-d_t-c(v_t)+c(u_t)$ belongs to $B$ by (8).
+Subtracting the same $d_t$ inverts this weight-preserving bijection
+of paths.\End
+
+\band{We may average over any shift schedule drawn independently
+of the initial state and bath randomness. This includes the reset.
+Equality at every finite horizon gives equality of the laws of the
+infinite observation sequences.}
+
+The restriction is on the sites touched. A global query may return
+only one bit yet require access to the entire state. Such a query
+uses up the full inspection. The argument does not give access to
+the initial label as side information.
+
+\pg{What a second inspection adds}
+The starting label is free in the proof. We can shift the starting
+point of a history so that it passes through a prescribed label
+at one time. Fixing two labels at distinct times also constrains
+the displacement between them.
+
+\begin{center}
+\begin{tikzpicture}[x=1.45cm,y=.73cm,every node/.style={font=\small\sffamily}]
+\fill[light,rounded corners=3pt] (2.65,.42) rectangle (3.35,4.54);
+\node[anchor=west,slate] at (-3,5) {Day};
+\foreach \t in {0,...,6}{\node[slate] at (\t,5){\t};}
+\foreach \h/\txt/\col/\seq in {4/Retention/teal/{1,1,1,1,1,1,1},3/Forward shift/navy/{1,2,0,1,2,0,1},2/Reverse shift/rust/{1,0,2,1,0,2,1},1/Reset/slate/{2,1,1,1,0,1,2}}{
+  \node[anchor=west,text=\col] at (-3,\h){\txt};
+  \draw[linec] (0,\h)--(6,\h);
+  \foreach \num [count=\t from 0] in \seq{
+    \ifnum\t=3\def\inside{\col}\def\ink{white}\else\def\inside{white}\def\ink{\col}\fi
+    \node[draw=\col,fill=\inside,text=\ink,circle,minimum size=16pt,inner sep=0pt] at (\t,\h) {\num};
+  }
+}
+\node[teal] at (3,-.05) {Full inspection};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}One coordinate where the forward shift is one.
+Four possible paths agree on day 3. The first three show no
+retention errors.\par}
+
+\sub{Three experiments}
+\key{No full inspection} For the same fixed schedule in both runs,
+take $h_t$ constant in (8) without imposing $h_s=0$. This shifts
+$L_0$ arbitrarily without changing the transcript. Its conditional
+law stays uniform, even after local interventions.
+
+\key{One inspection} If the rule is known to be $P_0$, a late
+full reading during passive evolution recovers $L_0$ with the
+error on page 14. With the rule unknown, the same reading cannot
+even establish whether $L_0$ survived. An externally supplied
+$L_0$ would already provide an anchor.
+
+\key{Two inspections} Read two consecutive states passively and
+subtract their labels. Assign $0,a,-a$ to the three fixed shifts
+and every other value to the reset. A reset hits one of the three
+values with probability $3^{1-\ell}$. Under the other rules the
+error is exponentially small by page 14. A lag divisible by three
+loses the direction since $3a=0$.
+
+\pg{Comparing two futures with the actual past}
+Why should the first rule keep anything when a mask can change
+a linear number of sites in one step? Here is a principle independent
+of codes. In a stationary chain suppose that on a set of mass
+$1-\eta$ different labels are separated by distance at least $d_*>0$.
+
+\sub{Two futures from one state}
+An update from $x$ uses independent sources. Changing source $j$
+can affect at most $b_j$ symbols, uniformly in $x$.
+Let $V=\sum_j b_j^2>0$. Given $X_1\sim\pi$, draw two conditionally
+independent futures $Y,Y'$ from $P_{X_1}$. Then
+\[
+             q_*:=\prob[L(Y)\ne L(Y')]
+               \le 2\eta+4\exp(-d_*^2/V).                       \tag{9}
+\]
+Split the labels into two families, giving parts $A,B'$ of the
+good set. At fixed input apply McDiarmid's bounded differences
+inequality [\rcite{6}] to $f(Y)=\min(d(Y,A),d_*)$ with mean $m$.
+An empty part gives zero product. Otherwise the two tails give
+\[
+ P_x(A)P_x(B')\le\exp\{-2[m^2+(d_*-m)^2]/V\}\le e^{-d_*^2/V}.
+\]
+Assign labels to families by independent fair coins. Two good
+outputs of distinct labels land in the prescribed parts with
+probability $1/4$. Average over partitions and use stationarity
+for the bad outputs to get (9).
+
+\sub{The past as a second future}
+Write $\mathcal J(x,y)=\pi(x)P_x(y)$,
+$\sigma=\KL(\mathcal J\Vert\mathcal J^{\mathsf t})$ and
+$\delta_2=\prob[L_0\ne L_2]$. In the actual path, conditional on
+the middle state, the two endpoints independently follow $P^*$
+and $P$. Replacing $P^*$ by $P$ costs exactly $\sigma$ in KL
+divergence from the actual triple to this reference triple.
+Keeping only disagreement gives
+\[
+             \boxed{\quad\operatorname{kl}(\delta_2\Vert q_*)\le\sigma.\quad}       \tag{10}
+\]
+Here $\operatorname{kl}$ compares Bernoulli laws. For $0<q_*<1$,
+$\delta_2\le(\sigma+\ln2)/\ln(1/q_*)$. If $q_*$ is exponentially
+small, changing the label in two steps with probability bounded
+below requires at least linear time asymmetry.
+
+\pg{Transport can preserve the past}
+For the three local rules $V=O(n)$ because each draw affects
+a bounded number of sites. Take $d_*=\alpha n/2$ and $\eta$
+from page 9. Then $q_*\le e^{-c_0 n}$ for some $c_0>0$ and all
+large enough $n$.
+
+\sub{Retention}
+For $P_0$, reversibility gives $\delta_2=q_*$. We need an extra
+argument to pass from a two-step return to a one-step return.
+Since $K$ and $M_B$ are commuting positive semidefinite
+contractions, the spectrum of $P_0$ lies in $[0,1]$. With
+$f_j=\id_{\{L=j\}}$,
+\[
+       \prob[L_0=L_t]=\sum_j\langle f_j,P_0^t f_j\rangle_\pi.
+\]
+The right side is nonincreasing in $t$. Thus
+$\prob[L_0\ne L_1]\le q_*$. Stationarity and a union bound over
+steps give error at most $T e^{-c_0 n}$ through time $T$. Any
+$0<c<c_0/2$ works in Theorem A.
+
+An involution exchanging two labels explains why reversibility
+alone would only have guaranteed return at even times.
+
+\sub{Transport}
+By translation symmetry the path under $P_u$ has the law of
+$X_t^0+t c(u)$ when $X^0$ follows $P_0$. With $u=\pm a$, subtract
+$tu$ from the current label to recover $L_0$. Yet $2u\ne0$, so
+$\delta_2\ge 1-2e^{-c_0 n}$. By (10),
+\[
+             \sigma\ge \delta_2\ln(1/q_*)-\ln2=\Omega(n).
+\]
+The lower bound on transition probabilities from page 10 and
+$\min_x\pi(x)\ge e^{-O(n)}$ give $\sigma=O(n)$.
+
+\band{The complete path under $P_+$ or $P_-$ has a preferred
+direction. Every allowed passive observation also has the law
+it would have under the reversible rule $P_0$. Here irreversibility
+means a statistical asymmetry [\rcite{12}, \rcite{24}]. Converting
+it to heat would require further physical assumptions.}
+
+\pg{How much evidence does the audit miss?}
+The reset adds a uniform word of $C$ after the sweep. At fixed
+input $x$ the next syndrome $S_1$ has the same law for all four
+rules. Under $\reset$, given $x$ and $S_1$, the output is uniform
+on that syndrome fiber. Thus $L_1$ is uniform and independent
+of $X_0$. Iteration gives independent labels.
+
+If $L_1$ is also given, all four rules are uniform on the
+corresponding coset of $B$ by masking. Let $\mathsf P_u^T$
+and $\mathsf R^T$ be the complete stationary path laws through
+time $T$ for $P_u$ and the reset. For $u=0,a,-a$, the chain rule gives
+\[
+ \frac1T\KL(\mathsf P_u^T\Vert\mathsf R^T)
+        = \ell\ln3-H_u(L_1\mid X_0,S_1)
+        = I_u(X_0;X_1)-I_{\rm R}(X_0;X_1).                      \tag{11}
+\]
+The cost of describing $S_1$ given $X_0$, the $\ln|B|$ nats of the
+mask and the marginal entropy of $X_1$ are common to all rules.
+
+The predictor $L_0+u$ fails with probability at most $e_n=e^{-c_0 n}$.
+By Fano's inequality the conditional entropy in (11) is at most
+$\hb(e_n)+e_n\ell\ln3$, where $\hb$ denotes binary entropy in nats.
+The divergence of the transcripts is exactly zero.
+
+\sub{The best independent replacement}
+Let $\mathsf Q$ be any path law whose labels are independent
+over time, with arbitrary marginals. Project onto labels, minimize
+over product laws and use the chain rule to obtain
+\[
+ \KL(\mathsf P_u^T\Vert\mathsf Q)\ge
+ \sum_{j=1}^T I_u(L_j;L_0,\dots,L_{j-1})
+ \ge T\,I_u(L_1;L_0).
+\]
+The same Fano bound applies. Our reset therefore achieves the
+best possible divergence up to an exponentially small error per
+step, even among computationally unrestricted replacements.
+
+\sub{What can one site remember?}
+The mask projects uniformly onto every site. Thus $X_{t+1,i}$
+is uniform and independent of the entire past even when the past
+determines the address. Yet $I(X_0;X_T)\ge I(L_0;L_T)=\ell\ln3-o(1)$
+for all three local rules throughout the stated interval.
+
+\pg{Replacing part of a history}
+Fix an $h$-dimensional subspace $W\subset\LL$. After $P_0$ add
+a representative of an independent uniform element of $W$. This
+gives a reversible family from $P_0$ to $\reset$. All members of
+the family have the transcript law on page 11. The class in
+$\LL/W$ remains readable through the same exponential horizon
+since the shifts commute with $P_0$.
+
+\sub{Proposition. Cost of partial renewal}
+With the current state supplied for free, the optimal expected
+total cost of one exact transition in the model on page 4 is
+\[
+                    \Theta\big(n(1+h)\big),\quad 0\le h\le\ell.    \tag{12}
+\]
+The constants are uniform. The transition goes from $X\sim\pi$
+to $Y$. The trees know the update rule.
+
+\sub{Lower bound}
+On the set $G$ from page 9, distinct labels are at distance
+greater than $d_*=\alpha n/2$. For fixed input repeat the excursion
+argument on page 6, assigning each good draw the coordinate vector
+of its label. Squared distances of these vectors are zero or two.
+Averaging over $X$ and writing $\eta=\prob(Y\notin G)$ gives
+\[
+\begin{aligned}
+ \frac{\E[\text{reads}]}{d_*}
+    &\ge (1-\eta)H(L(Y)\mid X,Y\in G)\\
+    &\ge H(L(Y)\mid X)-\hb(\eta)-\eta\ell\ln3.
+\end{aligned}
+\]
+This is the separated-label estimate of [\rcite{2}, Theorem 6].
+The uniform shift contributes at least $h\ln3$ nats conditionally
+on $X$. Also each output is uniform at fixed input and requires at
+least one read. Together the bounds give the stated order.
+
+\sub{Construction}
+Each tree recomputes the draws in its local cone from the same
+source-specific tapes. Bit comparisons to fixed thresholds take
+bounded expected reads. For the shift, each tree may reread the
+$h$ uniform ternary coefficients of a lifted basis of $W$. This
+costs $O(n+nh)$ in total.\End
+
+Taking $W$ spanned by chosen basis vectors lets us redraw exactly
+those label coordinates. The others persist with high probability
+even though each individual site is completely refreshed.
+
+\pg{Twenty-seven states show the difference}
+On three ternary sites let $H=J=(1,1,1)$, $S=x_1+x_2+x_3$
+and $L=x_2-x_3$. Give states of zero syndrome weight $m=2998$
+and all other states weight one. Update sites $1,2,3,2,1$.
+The mask adds the same uniform trit at all sites. The forward
+shift adds $(1,0,2)$.
+
+\sub{A calculation by hand}
+Each updated syndrome is independent of the past with law
+$(m,1,1)/(m+2)$. Call these draws $s_1,\dots,s_5$. Before the
+shift, $L$ changes by $s_3+s_4-s_1-s_2$ modulo three.
+Each nonconstant Fourier coefficient of one draw equals
+$\theta=(m-1)/(m+2)$. Thus the chance of following the prescribed
+shift is $p_*=(1+2\theta^4)/3$. Each other change has probability
+$r_*=(1-p_*)/2$.
+
+\begin{center}
+\begin{tikzpicture}[x=.79cm,y=.75cm,every node/.style={font=\small\sffamily}]
+\foreach \z/\txt/\col in {0/Retention/teal,1/Forward/navy,2/Reverse/rust,3/Reset/slate}{
+ \begin{scope}[xshift=\z cm*3.94]
+ \node[\col,font=\small\sffamily\bfseries] at (1,1.82){\txt};
+ \foreach \j in {0,1,2}{
+  \node[slate] at (-.83,-\j){\j};
+  \node[slate] at (\j,.93){\j};
+  \foreach \k in {0,1,2}{
+   \pgfmathtruncatemacro{\test}{mod(\k-\j-\z+6,3)}
+   \ifnum\z=3
+      \node[fill=linec!38,text=navy,minimum size=19pt,inner sep=0pt] at (\k,-\j){$1/3$};
+   \else\ifnum\test=0
+      \node[fill=\col,text=white,minimum size=19pt,inner sep=0pt] at (\k,-\j){$p_*$};
+   \else
+      \node[fill=light,text=navy,minimum size=19pt,inner sep=0pt] at (\k,-\j){$r_*$};
+   \fi\fi
+  }
+ }
+ \end{scope}}
+\end{tikzpicture}
+
+{\small\color{slate}Rows give $L_t$ and columns give $L_{t+1}$.
+A single site is uniform in all four cases.\par}
+\smallskip
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Rule & $\prob(L_1=L_0)$ & $\prob(L_2\ne L_0)$ & $\sigma$ in nats\\
+\midrule
+Retention & $0.997337$ & $0.005315$ & $0$\\
+Shift $\pm1$ & $0.001331$ & $0.997343$ & $6.592471$\\
+Reset & $0.333333$ & $0.666667$ & $0$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+The output syndrome $s_5$ is independent of the label change.
+With a fresh uniform mask this gives the full transition matrix.
+For either shift the reversal divergence is
+$(p_*-r_*)\ln(p_*/r_*)$.
+
+The accompanying program enumerates $27^3$ paths of a three-day
+audit. The first symbol determines the day of full inspection.
+Later actions depend on earlier answers. Each of the $2{,}187$
+transcripts has exactly the same mass under all four rules.
+The finite calculation illustrates the identities. The exponents
+depend on the asymptotic proofs.
+
+\pg{Change the past and replay the same randomness}
+Two machines start at $X_0=x$ and $X'_0=x+c$, with $x\sim\pi$,
+$c\in C$ and $[c]\ne0$. The lessons have the same public log.
+Different examples actually changed the weights. What effect
+must this difference still have tomorrow?
+
+\sub{A contrast forced by the law}
+Under the same fixed rule $P_u$, $u=0,a,-a$, both initial states
+have law $\pi$. Let both machines run without intervention.
+For \emph{every} coupling of the experiments respecting their path
+laws and the initial pairing, a union bound on the two risks
+from page 14 gives
+\[
+ \prob\{\forall t\le T,\ L(X'_t)-L(X_t)=[c]\}
+                       \ge 1-2T e^{-c_0 n}.
+\]
+Even separate noise draws suffice. Persistence of the contrast
+therefore does not depend on how the two runs share randomness.
+
+\sub{A contrast left open by a transition law}
+For $\reset$ the conclusion changes. Implement the sweep $K$ by
+$F(x,U)$ using a random increment at each site. Its distribution
+depends on the local syndrome. With the same uniforms we have
+exactly $F(x+c,U)=F(x,U)+c$.
+
+Choose $r(s)$ of syndrome $s$, a representative $v(j)\in C$
+for each class $j$, and a uniform $V\in C$ independent of $U$.
+For any linear map $A$ on $\LL$ use the update
+\[
+            x\longmapsto r(HF(x,U))+v(A L(x))+V.                \tag{13}
+\]
+At fixed input the output is uniform on the resulting syndrome
+fiber. This is always $\reset$. Even complete state access at every
+time with interventions along a single path cannot reveal $A$.
+
+With the same $U,V$ for both machines at each step, the syndromes
+agree and the label contrast equals $A^t[c]$. The identity preserves
+it and the zero map erases it. These reset implementations allow
+global operations. The distinction between interventions and
+counterfactuals [\rcite{15}, \rcite{22}, \rcite{25}] becomes
+testable by synchronized replay. On one stationary reset path,
+the states after time zero reveal nothing about $L_0$.
+
+\pg{Which conclusions survive comparison with prior work?}
+\sub{What was already known}
+Training outcomes can be ambiguous evidence of data deletion
+[\rcite{7}, \rcite{23}]. Refreshing shares against a moving observer
+is classical [\rcite{8}]. Low-temperature retention, slow mixing
+and separated Gibbs components in code models have direct precedents
+[\rcite{9}, \rcite{10}, \rcite{21}]. Tanabe [\rcite{11}] distinguishes
+writing from maintenance. Path reversal and the inference of
+hidden time asymmetry are established subjects [\rcite{12}, \rcite{24}].
+
+Kernel R [\rcite{5}] already separates audits from mixing on
+training orders. The sampling papers [\rcite{2}, \rcite{19}]
+charge for separated labels. At a fixed delay [\rcite{3}] gives
+a local memory and a local full reset with the same observations.
+The hidden anchor of [\rcite{13}] reveals a dependence across
+several draws.
+
+\sub{What calls for independent review}
+Theorem B uses posterior distributions in place of preset classes.
+It proposes (2) as a bound on the aggregate cost from lifetime
+and transition overlap alone. Theorem C applies known contraction
+inequalities [\rcite{14}, \rcite{26}] to a generator with bounded
+source use. It rules out extending one specific fixed-delay pair
+to positive rates at growing delays.
+
+In Theorem A the same example permits adaptive writes and one
+complete inspection, hides both directions of transport and lets
+us price partial renewal. The comparison on page 18 distinguishes a
+contrast forced under all couplings from one whose evolution can be
+chosen freely among linear maps.
+
+\sub{Limits}
+The ternary bath in A allows temporal correlations in groups of
+sites. Defects can remain visible. It does not impose C's final
+binary flips. The general growing-delay question of [\rcite{3}]
+remains open. Bounded graph degree imposes no Euclidean embedding.
+Decoding may be expensive. The learner's weights reset completely.
+
+\band{A memory can be readable in the present. Establishing that
+it came from the episode in question requires evidence linking
+times or independent knowledge of the mechanism producing the
+present.}
+
+\pg{References and research roles}
+\begingroup\footnotesize\linespread{1.06}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=1.05pt]
+\bib{1}\kr{trace-complexity/main.pdf}{Can traces reveal the cost of sampling?} Section 11 (2026).
+\bib{2}\kr{memory-and-sampling/memory.pdf}{What does it cost to recreate a system that remembers?} Theorem 6 and Sections 10--11 (2026).
+\bib{3}\kr{preprints/hidden-memory-on-graphs.pdf}{The cost of hidden memory on graphs} Revised v2 (2026), pp.~3, 26, 38, 41.
+\bib{4}L. Golowich and T. Kaufman. \doi{10.4230/LIPIcs.ITCS.2024.54}{NLTS Hamiltonians and Strongly-Explicit SoS Lower Bounds from Low-Rate Quantum LDPC Codes}. ITCS (2024), Sections 3.2--3.4.
+\bib{5}\kr{training-order-mixing/training-orders.pdf}{When audits miss slow mixing in training orders} Sections 3 and 12 (2026).
+\bib{6}C. McDiarmid. \doi{10.1017/CBO9781107359949.008}{On the method of bounded differences}. Surveys in Combinatorics (1989).
+\bib{7}A. Thudi, H. Jia, I. Shumailov and N. Papernot. \href{https://www.usenix.org/conference/usenixsecurity22/presentation/thudi}{On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning}. USENIX Security (2022).
+\bib{8}A. Herzberg, S. Jarecki, H. Krawczyk and M. Yung. \href{https://research.google/pubs/proactive-secret-sharing-or-how-to-cope-with-perpetual-leakage/}{Proactive Secret Sharing Or: How to Cope With Perpetual Leakage}. CRYPTO (1995).
+\bib{9}Y. Hong, J. Guo and A. Lucas. \doi{10.1038/s41467-024-55570-7}{Quantum memory at nonzero temperature in a thermodynamically trivial system}. Nature Communications (2024).
+\bib{10}B. Placke, T. Rakovszky, N. P. Breuckmann and V. Khemani. \href{https://arxiv.org/abs/2412.13248}{Topological Quantum Spin Glass Order and its realization in qLDPC codes}. arXiv:2412.13248.
+\bib{11}K. Tanabe. Thermodynamic limits of information storage under persistent noise. \ax{2611.35518}.
+\bib{12}\'E. Rold\'an and J. M. R. Parrondo. \doi{10.1103/PhysRevE.85.031129}{Entropy production and Kullback-Leibler divergence between stationary trajectories of discrete systems}. Physical Review E (2012).
+\bib{13}\kr{hidden-anchor/reset.pdf}{What survives a reset with a hidden anchor?} Three-draw experiment (2026).
+\bib{14}Y. Polyanskiy and Y. Wu. Strong data-processing inequalities for channels and Bayesian networks. \ax{1508.06025}, Eq.~(16), Propositions 14--16, Theorem 20 and Remark 6.
+\bib{15}I. Shpitser and J. Pearl. \href{https://www.jmlr.org/papers/volume9/shpitser08a/shpitser08a.pdf}{Complete Identification Methods for the Causal Hierarchy}. JMLR (2008).
+\bib{16}L. Gross. \doi{10.2307/2373688}{Logarithmic Sobolev Inequalities}. American Journal of Mathematics (1975).
+\bib{17}D. A. Levin, Y. Peres and E. L. Wilmer. \href{https://www.stat.berkeley.edu/~aldous/260-FMIE/Levin-Peres-Wilmer.pdf\#page=196}{Markov Chains and Mixing Times}. First edition, Example 13.19 and proof of Theorem 13.20.
+\bib{18}E. Viola. \doi{10.4230/LIPIcs.CCC.2023.26}{New Sampling Lower Bounds via the Separator}. CCC (2023).
+\bib{19}\kr{training-order-mixing/sampling.pdf}{Sampling separated distributions with trees and shallow circuits} Theorem A (2026).
+\bib{20}O. Geil, S. Martin, U. Mart\'inez-Pe\~nas, R. Matsumoto and D. Ruano. \doi{10.1587/transfun.E100.A.2699}{On asymptotically good ramp secret sharing schemes}. IEICE (2017).
+\bib{21}B. Placke, G. M. Sommers, N. P. Breuckmann, T. Rakovszky and V. Khemani. Expansion creates spin-glass order in finite-connectivity models. \ax{2507.13342}.
+\bib{22}G. Lorberbom, D. D. Johnson, C. J. Maddison, D. Tarlow and T. Hazan. \href{https://arxiv.org/abs/2111.06888}{Learning Generalized Gumbel-max Causal Mechanisms}. NeurIPS (2021).
+\bib{23}Y. Hui, R. Dixit and R. Saab. Multi-Step Data Forging and Sequential Auditing for Machine Unlearning. \ax{2612.23851}.
+\bib{24}J. Ehrich. \doi{10.1088/1742-5468/ac150e}{Tightest bound on hidden entropy production from partially observed dynamics} (2021).
+\bib{25}M. Oberst and D. Sontag. \href{https://proceedings.mlr.press/v97/oberst19a.html}{Counterfactual Off-Policy Evaluation with Gumbel-Max Structural Causal Models}. ICML (2019).
+\bib{26}M. Madiman and P. Tetali. \doi{10.1109/TIT.2010.2046253}{Information Inequalities for Joint Distributions, with Interpretations and Applications}. IEEE Transactions on Information Theory (2010).
+\end{enumerate}
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+\endgroup
+\end{document}
