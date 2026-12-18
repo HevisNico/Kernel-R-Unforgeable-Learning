@@ -1,10 +1,12 @@
 # Avoiding consensus in shifted tables
 
-**Nicolas Breuillaud** · 16 December 2026
+**Kernel R** · Updated 18 December 2026
 
 [**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
 
 [**Quantified derandomization for polynomials and depth-three circuits** · 18 pages](quantified.pdf) · [LaTeX source](quantified.tex) · [Prior work](quantified-prior-work.md) · [Search log](quantified-searches.csv)
+
+[**Low-weight Reed–Muller words over every finite field** · Kernel R · 19 pages](reed-muller.pdf) · [LaTeX source](reed-muller.tex) · [Prior work](reed-muller-prior-work.md) · [Search log](reed-muller-searches.csv)
 
 Earlier notes · [Cubic word, 12 pages](square-root.pdf) · [Quadratic word and reduction, 19 pages](main.pdf) · [Review questions](#review-questions)
 
@@ -104,6 +106,18 @@ Fix $C\ge1$ and $1\le d\le n$. On $\mathbb F_q^n$, consider polynomials of degre
 - [Theorem 1](fibers.pdf#page=1) gives deterministic hitting sets of optimal order $\Theta_C(n-d+1)$ whenever $q^d$ is sufficiently large in terms of $C$. The constants are uniform in the field. The seed length is $\log_2(n-d+1)+O_C(1)$ bits. This extends the range treated in the binary note for [Tell's Open Problem 5](https://eccc.weizmann.ac.il/report/2021/120/download/#page=51). General zero densities remain open.
 - [Theorem 2](fibers.pdf#page=2) covers the zeros by at most $\lfloor C\rfloor$ affine spaces of dimension $n-d$ for large $q$. It also applies to supports with extra degree. A first projection gives polynomial equations by interpolation. A fresh projection shows that a tangent space at each regular point contains nearly $q^{n-d}$ support points. [Page 7](fibers.pdf#page=7) explains why the conclusion about values is specific to indicators.
 - [Pages 8–10](fibers.pdf#page=8) use weighted affine dependences for bounded fields and construct a short list against all affine hyperplanes. [Page 11](fibers.pdf#page=11) gives inverse-polynomial estimation and a restricted one-sided simulation over growing fields of characteristic two. The field size, weight ratio and degree must satisfy the stated inequalities.
+
+## Low-weight Reed–Muller words over every finite field
+
+[Preprint, 19 pages](reed-muller.pdf) · [LaTeX source](reed-muller.tex) · [Prior work](reed-muller-prior-work.md) · [Search log](reed-muller-searches.csv) · [Finite checks](check_reed_muller.py)
+
+Fix $C\ge 1$ and put $h=n-d$. A word of degree at most $(q-1)d$ and weight at most $Cq^h$ over any finite field can be written as a sum of at most $\lfloor C\rfloor$ words of the same degree bound. Each term lives on an affine space of dimension between $h$ and $h+B(C)$. The equality includes values at intersections. The excess bound is independent of the field and the ambient dimension.
+
+- [Pages 2–4](reed-muller.pdf#page=2) give the additional orders, the three-line example, the comparison to the two earlier notes and the distance bound.
+- [Pages 5–10](reed-muller.pdf#page=5) obtain the initial cover. At fixed field size a degree cost for partially filled coordinate fibers controls the passage from additive subgroups to field-affine spaces. Large fields use the projection argument of [Rare zeros](fibers.pdf).
+- [Pages 11–13](reed-muller.pdf#page=11) choose coordinates separately on each flat and split the values without losing degree. Minimum distance forces the exceptional positions to agree.
+- [Pages 14–15](reed-muller.pdf#page=14) give the sharp affine rank bound $\lfloor C\rfloor(h+1)$ for large $h$ when $C-\lfloor C\rfloor$ is below $1/2$ for $q=2$ or $1-2/q$ otherwise. They include uniqueness near maximum rank and counterexamples at the endpoints.
+- [Pages 16–19](reed-muller.pdf#page=16) give deterministic polynomial-time recovery for fixed parameters from a complete list of nonzero values, finite checks and sources. The proofs await independent review. The case of all orders with one field-independent bound remains open.
 
 ## What a table of failed runs can tell us
 
@@ -269,6 +283,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
 - In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
 - In the [two-level query note](selectors.pdf#page=5), check the two descriptions for the same reply, the conditioning on an old draw and the distinction between an admissible intermediate table and a legal final table.
 - In the [note on the last affine equation](implication.pdf#page=4), check the private copies and the independence of the parent products, the overlap argument on page 9 and the transfer of the local laws to recorded columns on page 12.
@@ -323,6 +338,9 @@ python3 check_weight.py | diff -u weight-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
 pdflatex -halt-on-error -interaction=nonstopmode fibers.tex
 python3 check_fibers.py | diff -u fiber-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
+pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
+python3 check_reed_muller.py | diff -u reed-muller-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -377,6 +395,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Partitions](check_partitions.py) | Visible seeds, quadratic discrepancies, support ranks, variable radii, curve blocks, combined parts and swaps | [partition-results.txt](partition-results.txt) |
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
+| [Low-weight Reed–Muller words](check_reed_muller.py) | Additive subspaces, dimensions of shortened codes, recovery with cancellations and first full affine rank | [reed-muller-results.txt](reed-muller-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
