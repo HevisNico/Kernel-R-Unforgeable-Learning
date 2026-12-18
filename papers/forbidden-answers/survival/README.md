@@ -11,6 +11,8 @@ A reset adds a constraint and keeps all witnesses that pass. No old constraint i
 | Graph with three colors, at least four vertices | Add an edge | 5 |
 | Boolean clauses of width at most three, at least three variables | Pin a variable | 3 |
 
+[Collective decisions](collective/) asks what happens when tests are restricted to a specified matching. Two isomorphic graphs can have the same coloring span and the same response histogram on every proper subcollection. [Conditioning before taking the span](collective/span.md) recovers a polynomial update for the class used in that example.
+
 ## Four vertices explain the difference
 
 Take the path with edges $AC,BC,BD$ and the cycle obtained by also adding $AD$. Both graphs have coloring span $\mathbb F_3^4$. Start with a two-coloring and recolor any single vertex with the spare color. The differences give all four coordinate directions.

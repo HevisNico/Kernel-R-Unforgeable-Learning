@@ -88,6 +88,8 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can one state keep every witness and the survival bit?](survival/) compares testing the whole state for zero with reading one exact bit linearly. On graphs with three colors and at least four vertices, survival under every continuation of at most five edge insertions determines the entire coloring set. Four insertions can still miss a difference.
 
+[Can we decide without choosing a coloring?](survival/collective/) gives a test using only graph components. [An exact update](survival/collective/span.md) uses the coloring span when every tested vertex has a common neighbor and the remaining outside vertices form an independent set. With two adjacent outside vertices, equal spans and all proper subcollections of the proposed tests can miss a difference. Two conditional spans recover the answer.
+
 ## Reading both sides of a reset
 
 [Must a circuit recognize both sides of a reset?](cuts/) tests what the first NOT gate must distinguish when one negation is saved. Both path questions can be NP-complete while edge parity alone separates them. With several resets a choice must persist along every marked transition. The checks include all three-input functions and 107,520 adaptive reading trees.
