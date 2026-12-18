@@ -1,0 +1,1015 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Memory without a clock},
+pdfsubject={Joint records, personal recall and time from two observations}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Memory without a clock}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 18 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\prob}{\mathbb P}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\law}{\operatorname{Law}}
+\newcommand{\hb}{h_{\rm b}}
+\newcommand{\NN}{\mathcal N}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\IR}{\mathcal I}
+\newcommand{\bk}{\mathbf X}
+\newcommand{\score}{\mathcal B}
+\newcommand{\roc}{R_{\rm dated}}
+\newcommand{\gh}{https://github.com/HevisNico}
+\newcommand{\ul}{\gh/Kernel-R-Unforgeable-Learning}
+\newcommand{\zen}[2]{Kernel R. \href{https://zenodo.org/records/#1}{#2}.}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\pr}[2]{Kernel R. \href{\ul/pull/#1}{#2}.}
+\newcommand{\ci}[1]{[\rcite{#1}]}
+\newcommand{\QED}{\hfill$\square$}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Information theory \enspace / \enspace Statistical physics}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Memory without a clock\par}
+\vspace{6pt}{\large\itshape How much of a past can disappear when its date is lost?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}18 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A learner can remember which examples changed its weights even
+when its final weights give no clue. How much of that record
+depends on knowing the time since training?
+
+\band{Suppose a date lets us recover 80 percent of the bits at any
+visit. In the regime studied here, a record worth at least 60 percent
+must remain readable without the date. If the date unlocks only half the bits,
+removing it can hide them all. Both thresholds are attainable.}
+
+For a stationary continuous-time Markov chain on at most $2^n$
+states, let $C$ be the information about an independent elapsed time
+in two snapshots. Let $J$ be the information the second snapshot
+retains about the first when the time is hidden. For every time law,
+\[
+                 2C+J\le n+\log_2 n+O(1).
+\]
+Both terms on the right are sharp. A second bound controls $C$ by
+lost correlation and irreversible probability flow.
+
+We turn snapshot information into a record readable throughout
+an interval. At exponential lifetimes, allowing arbitrarily small
+slack in the exponent, this gives the full region of attainable
+memory rates with and without a date. The two records may differ.
+
+Two independent learners can each lose access to every balanced
+bit of their own past and still retain $n/2-o(n)$ bits together, the optimal leading order.
+They jump independently and share a visit time. Seeing the
+other learner now gives no help with a personal question. Knowing
+where it started can restore access to the first learner's own past.
+
+\pg{What happened on the first day?}
+A learner presents four examples at each of $n$ sites. An example
+has a one in two named coordinates and zero elsewhere. Start the
+weights at zero and add the example $v$ when $w\cdot v<1$.
+At one site the coordinates are $A_0,A_1,D_0,D_1$. Present
+\[
+ A_0D_x,\quad A_1D_{1-x},\quad A_0D_{1-x},\quad A_1D_x ,
+ \qquad x\in\{0,1\}.
+\]
+The first two examples change the weights. Every coordinate ends
+at one. The scores are always $0,0,2,2$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \z/\offset in {0/0,1/6.1}{
+\begin{scope}[xshift=\offset cm]
+\node[navy,font=\sffamily\small\bfseries] at (1.15,2.4) {Order \z};
+\draw[rust,thick] (0,1.67)--(2.3*\z,.14);
+\draw[teal,thick] (2.3,1.67)--(2.3-2.3*\z,.14);
+\foreach \i in {0,1}{
+\node[draw=navy!60,fill=white,circle,inner sep=3pt] at (2.3*\i,1.67) {$A_{\i}$};
+\node[draw=navy!60,fill=white,circle,inner sep=3pt] at (2.3*\i,.14) {$D_{\i}$};}
+\node[rust,font=\small] at (1.15,-.65) {$D_{\z}$ stays empty on replay};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}The two updates that actually occurred. Remove
+both examples containing $A_0$ and replay in the remaining order.
+Only the teal update survives. The unused $D$ coordinate identifies
+the original partner of $A_0$.\par}
+
+\sub{A physical distinction between two histories}
+With private coordinates at each site, this one deletion protocol
+reads the entire word $X$. We use this binary version of the
+construction in Kernel R \ci{1}. A separate register holds the order.
+At a new presentation, the weights start over. Which order comes
+next depends on the register.
+
+The first day's word is an event record. Knowing a function of it can
+answer a question about which examples actually wrote. We call this
+the operational content of a lived past. We make no inference about
+subjective experience. The register is part of the system, and the
+weights alone contain none of these bits.
+
+\band{For example, did $A_0D_0$ change the weights at this site
+in exactly one of two learners? The answer is the parity of the
+two order bits. It is independent of either order bit alone when
+the two orders are independent and fair.}
+
+\pg{An experiment with two independent learners}
+Imagine the word is the binary address of a position on a ring of
+$M=2^n$ positions. Each step adds one, modulo $M$. The initial
+addresses $x,y$ are independent and uniform. A reader sees the current
+addresses, with no counter attached.
+
+\begin{center}
+\begin{tikzpicture}[x=.99cm,y=.78cm,font=\sffamily\small]
+\foreach \j in {0,...,7}{
+\node[slate] at (1.26*\j,2.8) {\j};
+\pgfmathtruncatemacro{\aa}{mod(6+\j,8)}
+\pgfmathtruncatemacro{\bb}{mod(1+\j,8)}
+\foreach \y/\c/\k in {2/navy/\aa,1/rust/\bb,0/teal/3}{
+\ifnum\j=4
+\node[circle,fill=\c,text=white,inner sep=3.2pt] at (1.26*\j,\y) {\k};
+\else
+\node[circle,draw=\c!55,text=\c,inner sep=3pt] at (1.26*\j,\y) {\k};
+\fi}}
+\foreach \y/\c/\k in {2.8/slate/Elapsed steps,2/navy/First,1/rust/Second,0/teal/Difference}{
+\node[anchor=east,text=\c] at (-.58,\y) {\k};}
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}A reader of the highlighted column sees 2 and 5.
+Every column gives the same answer to the joint question. The top
+row is withheld from the reader.\par}
+
+\sub{One full turn}
+Draw $U$ uniformly from $1,\ldots,M$, independently of the starts.
+The pair $(x,x+U)$ consists of independent uniform words. At that
+random inspection the best guess of any balanced bit of $x$ succeeds
+with probability $1/2$. This rules out reliable recall at every date.
+
+Yet $(y+U)-(x+U)=y-x$ is exact at every date. It carries $n$
+bits and is independent of each initial word taken alone. Given
+$y$ as an old reference, subtracting this difference recovers $x$.
+
+\band{There are three different questions. What can one record say
+about its own origin? What survives as a relation between origins?
+What becomes readable when an independent starting point is known?}
+
+The arithmetic is elementary. It uses a common shift at every tick.
+Pages 17--18 remove that synchrony. Each learner then jumps at its
+own random times. The reader still encounters both at one physical
+time. That common duration is essential.
+
+
+In particular, two snapshots of this discrete system can date the
+visit to $n$ bits. The continuous-time bound on page 15 would fail
+here. The deterministic tick is an extra resource.
+
+\pg{A record must survive a surprise visit}
+Let $X_t$ be a stationary time-homogeneous Markov process on a
+finite set $\Omega$ with law $\mu$. Use discrete time or a
+continuous-time jump chain with right-continuous paths. Work on
+the support of $\mu$. All information is in bits unless marked
+otherwise. Set $N=\log_2|\Omega|$ and $I_t=I(X_0;X_t)$.
+
+\sub{Two readers}
+A record is a deterministic label $F(X_0)$. A dated reader gets
+$X_t$ and the elapsed time $t$. An undated reader gets $X_t$
+alone. Both use a single observation. For a horizon $L$, require
+\[
+ \prob\{D_t(X_t)=F(X_0)\ \text{for every }0\le t\le L\}
+ \ge 1-\epsilon.                                                   \tag{1}
+\]
+In the undated experiment $D_t=D$. Use measurable decoders with
+measurable success events. The criterion covers a visit whose date
+is chosen after seeing the path. The path itself is never supplied.
+
+For $k$ copies, $\bk_t=(X_t^1,\ldots,X_t^k)$ consists of independent
+stationary processes. A single time $t$ applies to all of them. A
+joint label may be any function of $\bk_0$. Initializing a chosen
+message and retaining a fact about a stationary past are distinct
+tasks \ci{2}.
+
+\sub{Two endpoint experiments}
+Let $U$ be independent, uniform on $1,\ldots,T$ or on $[0,T]$.
+Define
+\[
+ J_k(T)=I(\bk_0;\bk_U),\quad
+ \bar I(T)=\E I_U,\quad
+ C_k(T)=I(U;\bk_0,\bk_U).                                         \tag{2}
+\]
+Here $\E I_U$ averages the fixed-lag numbers. The joint law in $J_k$
+mixes over one hidden lag before taking information.
+
+\key{Converse} A dated label on one copy has entropy at most
+$I_L+\hb(\epsilon)+\epsilon N$ for $\epsilon\le1/2$. An undated
+label on $k$ copies has entropy at most
+$J_k(L)+\hb(\epsilon)+\epsilon kN$. Apply Fano's inequality at
+the last date or at the random visit. The next step is to turn
+endpoint information back into a record.
+
+
+\band{Stationarity matters. A reference with a special known
+initial state may itself be a clock. A reference drawn from
+$\mu$ has the same current distribution at every date.}
+
+\pg{From a correlation to a fact about the past}
+Consider a sequence with $N\le cn$. Time horizons have the form
+$2^{an}$, rounded down in discrete time. The following result needs
+no reversibility, energy function, locality or independence between
+coordinates. It applies also to any fixed number of copies by taking
+their product as the state.
+
+\sub{Theorem 1. Simultaneous recovery}
+Fix $0<a<d$ and put $L=2^{an}$, $T=2^{dn}$. There exist
+deterministic labels and decoders satisfying (1) with exponentially
+small error, with respective entropies at least
+\[
+ \begin{array}{ll}
+ I_T-o(1) & \text{with the date},\\
+ J_1(T)-o(1) & \text{without the date}.
+ \end{array}                                                       \tag{3}
+\]
+The losses in bits are exponentially small. In the second case the
+same function of the state can serve as both label and decoder.
+The two labels need not coincide.
+
+\sub{Why use a time before the initial state?}
+Extend the chain to negative times in stationarity. To design the
+label, take $M=X_{-T}$ in the first case and $M=X_{-U}$ in the
+second. The lag $U$ is hidden even from the designer's posterior.
+Write
+\[
+ v_t(x)=\law(M\mid X_t=x),\qquad V_t=v_t(X_t).
+\]
+The construction groups initial states that make nearly the same
+inference about $M$. The realized $M$ is never read. The resulting
+fact is a deterministic function of the actual $X_0$.
+
+\band{The label also preserves the whole posterior about $M$, up
+to exponentially small total variation. This suffices for every
+decision with loss in $[0,1]$ about that past state, including questions chosen
+after the label is constructed.}
+
+We first control how much the posterior moves along one path. We
+then replace a cloud of close posterior vectors by a single discrete
+answer. A union bound over all inspection times would lose too much
+and would say nothing about a continuum of times.
+
+\pg{A bound for the whole interval}
+The information loss over a window of length $s$ satisfies
+\[
+ \Delta_s=I(M;X_0)-I(M;X_s)=\E D_{\rm bit}(V_0\Vert V_s).
+\]
+Here $D_{\rm bit}$ denotes ordinary KL divergence in bits. The identity
+uses $M\to X_0\to X_s$. For $0<s\le T/2$,
+\[
+ \Delta_s\le 2Ns/T+\hb(s/T).                                      \tag{4}
+\]
+
+\key{Dated case} For fixed $s$ the drop $I_t-I_{t+s}$ equals
+$I(X_{-t};X_0\mid X_s)$ by stationarity. This decreases with $t$
+by conditional data processing. Summing over the preceding
+$\lfloor T/s\rfloor$ intervals of length $s$ bounds the drop at
+$T$ by $N/\lfloor T/s\rfloor$.
+
+\key{Undated case} The pair laws mix over two lag windows displaced
+by $s$. They have a common mixture component of weight $1-s/T$.
+Revealing the component changes information by at most $\hb(s/T)$,
+since each endpoint has law $\mu$ in each component. The exceptional
+components contribute at most $Ns/T$ to the difference. For each
+fixed $x$, the reverse kernels averaged over the two windows also give
+\[
+ \|v_s(x)-v_0(x)\|_{\TV}\le s/T.                                 \tag{5}
+\]
+
+\sub{A single exceptional event}
+Conditioning on the whole future from $t$ gives the same posterior
+$V_t$ by the Markov property. In decreasing time, the vectors form
+a martingale. By convexity $D_{\rm bit}(V_t\Vert V_L)$ is a nonnegative
+submartingale in that direction. Doob's inequality and Pinsker give
+\[
+ \prob\big\{\sup_{0\le t\le L}\|V_t-V_L\|_{\TV}>u\big\}
+ \le (\ln 2)\Delta_L/(2u^2).                                    \tag{6}
+\]
+Use finite time grids, then a countable dense set with the endpoints.
+The matrices are continuous in continuous time and the paths have
+right limits equal to their values. Equation (5) now lets the
+undated reader use $v_0$ throughout.
+
+
+\sub{Why we leave slack in the lifetime}
+Redraw a uniform $n$-bit word at Poisson rate $1/T$. Revealing
+whether a redraw occurred shows $I_T\ge e^{-1}n-1$. After any
+redraw the endpoint is independent of the start. Vanishing error at
+$T$ thus forces the largest label mass to tend to one, and even dated
+record entropy is $o(n)$. Equality at the critical horizon can fail.
+
+\pg{How a posterior becomes a discrete record}
+Use total variation distance. Put the at most $2^N$ distinct
+vectors $v_0(x)$ in a uniform random order. Choose one independent
+radius uniformly in $[h/2,h]$, $0<h<1/4$. Map any query to the
+first centre within the radius, using a fixed default if necessary.
+This is the random partition method of \ci{3}.
+
+\sub{Stability under every nearby query}
+At any centre $z$ the probability that some query within $w<h/2$
+has a different answer is at most
+\[
+                     4w(1+N\ln 2)/h.                            \tag{7}
+\]
+Indeed, sort centres by distance to $z$. The first in random order
+within radius plus $w$ covers the entire ball if it lies within
+radius minus $w$. For the centre of rank $j$ to cause failure it
+must be earliest among the first $j$ and its distance must be within
+$w$ of the radius. Sum $4w/(hj)$ over ranks. This argument also
+covers queries outside the finite set of centres.
+
+Write $Q$ for the map. Set $F(x)=Q(v_0(x))$. Use $Q(v_t(x))$
+for dated decoding and $F$ for undated decoding. Outside (6) every
+query lies within $w=2u+L/T$ of the initial centre. Average (7)
+over that centre, then fix one order and radius with at most the
+resulting total failure bound.
+
+\sub{How much has survived?}
+Within any label class the posterior diameter is at most $2h$.
+The conditional law given the label is a mixture in that class.
+Coupling two laws at distance at most $2h$ and recording a mismatch
+bounds their entropy difference by $\hb(2h)+2hN$. Hence
+\[
+ H(F)\ge I(M;F)\ge I(M;X_0)-\hb(2h)-2hN.
+\]
+Take $u=2^{-(d-a)n/4}$ and $h=\sqrt u$. All errors are
+exponentially small. This proves (3).\QED
+
+The label need not be uniform. A large entropy alone gives no
+guarantee that one can write an arbitrary chosen message into it.
+
+\pg{How much memory does the date buy?}
+Let $\roc(a)$ be the supremum of $\liminf H(F)/n$ for dated
+records on one copy with error tending to zero through $2^{an}$.
+Let $R_k(a)$ use a common undated reader on $k$ copies, normalizing
+by $kn$. These rates decrease weakly with $a$. A superscript $+$
+denotes the right limit, allowing an arbitrarily small increase in
+the required lifetime exponent.
+
+\sub{Theorem 2. Sharing an unknown duration}
+Suppose $N=\log_2|\Omega_n|=O(n)$. For every $a>0$,
+\[
+ \boxed{\quad \roc^+(a)=\lim_{k\to\infty}R_k^+(a).\quad}          \tag{8}
+\]
+No copies exchange signals. Each $k$ is fixed before $n$ tends to
+infinity. The same equality holds without taking right limits at
+common continuity points.
+
+\key{Accounting} At any fixed duration the copies are independent.
+The initial vector is independent of the duration. Thus
+\[
+             J_k(T)=k\bar I(T)-C_k(T).                           \tag{9}
+\]
+The one-copy loss equals the information about elapsed time in
+the pair. For discrete time $C_k\le\log_2 T$. In continuous time
+page 15 gives $C_k\le\log_2(1+k\,2^N N\ln2)$, regardless of rates.
+
+\key{Proof} Even a joint undated label is bounded by the dated
+converse $kI_L+o(n)$. Theorem 1 gives
+$\roc^+(a)=\lim_{d\downarrow a}\liminf_n I_{2^{dn}}/n$ by
+squeezing between any two exponents. The same squeeze works for
+$R_k^+$ with $J_k/(kn)$. Indeed at $d>a$ each endpoint
+$\liminf$ lies between the rate at $d$ and the rate at
+$(a+d)/2$, even if the mixed information is not monotone. Since $\bar I(T)\ge I_T$, (9) gives
+$R_k^+(a)\ge\roc^+(a)-O_a(1/k)$. The constant is independent
+of $k$ because $\log_2 k/n\to0$ for fixed $k$.\QED
+
+\sub{The region for one continuous-time learner}
+\begin{minipage}[c]{.422\linewidth}
+\centering
+\begin{tikzpicture}[x=4.2cm,y=3.35cm,font=\sffamily\footnotesize]
+\fill[teal!16] (0,0)--(.5,0)--(1,1)--cycle;
+\draw[slate] (0,1.05)--(0,0)--(1.05,0);
+\draw[linec,dashed] (0,1)--(1,1)--(1,0);
+\draw[teal,thick] (0,0)--(1,1)--(.5,0)--(0,0);
+\draw[rust,densely dashed] (0,.6)--(.8,.6)--(.8,0);
+\fill[rust] (.8,.6) circle (2.4pt);
+\foreach \x/\lab in {0/0,.5/0.5,.8/0.8,1/1}
+\node[below,slate] at (\x,0) {\lab};
+\node[left,rust] at (0,.6) {0.6};
+\node[left,slate] at (0,1) {1};
+\node[rotate=90,navy] at (-.245,.49) {Without date};
+\node[navy] at (.525,-.29) {With date};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{.54\linewidth}\small
+Take $|\Omega_n|\le 2^n$. Put $d=\roc^+(a)$
+and $u=R_1^+(a)$. Every point of the shaded triangle is attainable.
+\[
+          0\le u\le d,\qquad 2d-u\le1 .
+\]
+The lower edge at $d=0.8$ gives $u=0.6$.
+Page 15 proves the restriction. Section 1 of
+the supplement constructs the region from a
+fixed record and a moving address.
+\end{minipage}
+
+\pg{Can another learner give me back my own past?}
+Fix a finite-valued fact $W$ determined by the first learner's path through
+time zero. The visit time and the other paths are independent of
+that entire path. Write
+$Y_i=(X_0^i,X_U^i)$. A reference is another independent stationary
+copy. We distinguish two ways of using it.
+
+\sub{Theorem 3. The value of an initial observation}
+At a random visit, any number of other current states gives exactly
+zero improvement for any decision about $W$. Indeed, given $U$ these
+states are independent of $(W,Y_1)$ and their joint law is always
+$\mu^{\otimes(k-1)}$. A random-visit upper bound on success is
+therefore also a ceiling for success throughout the window, even
+with these extra observations. This reasoning addresses a single
+visit. A second visit would add a reference.
+
+Give the reader the references' initial states as well. If a reader
+told $U$ can answer $W$ with error $\epsilon$ at the random visit,
+one undated reader with $k-1$ such references can answer it with
+error at most
+\[
+ e_k=\epsilon+
+       \sqrt{(\ln2)(C_k-C_{k-1})/2}
+ \ \le\ \epsilon+\sqrt{(\ln2) C_k/(2k)},\qquad C_0=0.             \tag{10}
+\]
+The bound holds for every finite question, independently of its
+alphabet size.
+
+\key{Proof} Put $Z=(Y_2,\ldots,Y_k)$. Conditional on $U$ the
+pairs are independent with the same law, so
+$I(U;Y_1\mid Z)=C_k-C_{k-1}$. These increments decrease because
+the conditional entropy of the next pair decreases while its entropy
+given $U$ stays fixed. Also $X_U^1$ is independent of $(Z,U)$.
+By conditional data processing,
+\[
+ I(U;W\mid X_U^1,Z)\le I(U;X_0^1\mid X_U^1,Z)=C_k-C_{k-1}.
+\]
+Pinsker and Jensen bound the expected change in the posterior of
+$W$ when $U$ is disclosed. The best guessing probability changes by
+at most this distance, a standard Bayesian comparison \ci{4}.\QED
+
+\sub{An identity for the reference gain}
+By the chain rule and conditional independence,
+\[
+ I(X_0^1;Z\mid X_U^1)=I(Y_1;Z)=C_1+C_{k-1}-C_k.
+\]
+For two learners this is $J_2-2J_1$. Exactly the extra joint
+information from sharing a duration is available as personal
+information when the other learner's start is given.
+
+\pg{One decoder for any surprise visit}
+
+\sub{Theorem 3 continued. From mean error to path error}
+For every $0<L<T$, there is an undated decoder of $W$ using the
+same references, with probability of any failure through $L$ at most
+\[
+                       \frac{2T}{T-L}\,e_k .                    \tag{11}
+\]
+This protects the very same fact $W$.
+
+\key{Proof} Let $h$ be the decoder from (10) with the reference
+starts held fixed. On the true joint path let $B$ be the fraction
+of times in the whole window where $h$ answers incorrectly. Its
+expectation is at most $e_k$. At the visit, use the current vector
+to compute the distribution of $h$ after a fresh uniform additional
+duration in $[0,T-L]$, or $1,\ldots,T-L$ in discrete time. Return
+a most likely answer. This computation uses the transition law.
+
+Let $\mathcal F_s$ include the paths through $s$, the reference
+starts and the true $W$. If the new answer at $s\le L$ is wrong,
+then conditional on $\mathcal F_s$ at least half the answers by
+$h$ in that forward window are wrong in expectation. Hence
+$\E[B\mid\mathcal F_s]\ge (T-L)/(2T)$. The maximal inequality
+proves (11). The new answer is constant between jumps. Use rational
+times and the endpoint in continuous time.\QED
+
+\band{For $T=2^{an}$, vanishing dated error and $N=O(n)$,
+ $k=\lceil n\log_2(n+2)\rceil$ suffices for vanishing
+error through $T/2$. Their initial states require separate storage.}
+
+The reader needs no later observation. By averaging, we may
+even fix the reference starts in advance for this question.
+
+\begin{center}
+\begin{tikzpicture}[x=1.46cm,y=.70cm,font=\sffamily\small]
+\foreach \z in {0,1,2,3}{
+\draw[linec] (0,\z)--(5.85,\z);
+\node[left,slate] at (-.02,\z) {\z};}
+\foreach \x/\n/\a/\b in {0.72/4/0.157452/0.078898,2.18/6/0.648488/0.052321,3.64/8/1.634880/0.028243,5.1/10/2.650673/0.014684}{
+ \fill[teal] (\x-.27,0) rectangle (\x-.015,\a);
+ \fill[rust] (\x+.015,0) rectangle (\x+.27,\b);
+ \node[below,navy] at (\x,-.06) {\n};}
+\node[anchor=west,slate] at (0,3.72) {Information about the two starts, in bits};
+\node[slate] at (2.9,-1.17) {Address length per ring};
+\fill[teal] (.52,-2.12) rectangle (.70,-1.74);
+\node[anchor=west] at (.76,-1.93) {One duration};
+\fill[rust] (3.03,-2.12) rectangle (3.21,-1.74);
+\node[anchor=west] at (3.27,-1.93) {Separate durations};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}The ring on page 17 at rates $3$ and $1$.
+At $n=10$, a random visit gives $2.650673$ bits with one
+duration and $0.014684$ with separate durations. The difference
+is the reference gain on page 9. \par}
+
+\pg{What can two snapshots tell us about time?}
+Consider any finite stationary continuous-time Markov chain with
+generator $Q$, stationary law $\mu$ and pair law $\Gamma_t(x,y)=
+\mu(x)P_t(x,y)$, where $P_t=e^{tQ}$. Write $a_{ij}=\mu_i Q_{ij}$ for $i\ne j$. Define
+\[
+ A=\sum_{i\ne j} a_{ij},\qquad
+ \score=\sum_{i<j}\frac{(a_{ij}-a_{ji})^2}{a_{ij}+a_{ji}},\qquad
+ H_*=(H(\mu)-I_T)\ln2.
+\]
+Zero denominators contribute zero. $A$ is activity. $\score$ is the
+stationary pseudo entropy production rate in the convention of
+one term per unordered pair \ci{5}. $H_*$ is the conditional
+entropy of the endpoint given the start, in nats.
+
+\sub{Theorem 4. A bound for every distribution of visit times}
+For any independent $U$ supported on $[0,T]$, the time information
+in bits satisfies
+\[
+ \boxed{\quad
+ 2^{I(U;X_0,X_U)}\le \sum_{x,y}\sup_{0\le t\le T}\Gamma_t(x,y)
+ \le 1+\min\{\sqrt{AT},\ \tfrac{\pi}{2}H_*+\sqrt{\score T}\}.
+ \quad}                                                          \tag{12}
+\]
+The first bound uses the normalized pointwise envelope \ci{6}.
+If $R$ is the envelope divided by its mass $Z$, then
+$D_{\rm bit}(\Gamma_t\Vert R)\le\log_2 Z$ at every $t$.
+Average and use the KL chain rule. The envelope mass is at most
+$1+\frac12\int_0^T\|\Gamma'_t\|_1\,\dd t$, by integrating the positive
+derivatives of each entry.
+
+\sub{The activity term}
+Multiply all rates by $1+\theta$. The derivative at zero of the
+path log-likelihood is the jump count minus its integrated rate.
+This compensated count has second moment $At$. The derivative of
+the endpoint law is $t\Gamma'_t$, hence $t\|\Gamma'_t\|_1\le\sqrt{At}$ by
+conditioning and Cauchy--Schwarz. Integrating gives the first term.
+For $k$ copies activity adds.
+
+
+\sub{Which part needs a different argument?}
+The activity bound also follows from temporal Fisher information
+\ci{21}. It can be large in a system that jumps rapidly back and
+forth at equilibrium. The second bound separates traffic that can be
+paired with its reverse. Pages 15--16 then remove the rates altogether.
+Those pages use the square of the envelope, retaining the locations
+of its peaks before summing over states.
+
+\pg{Separating current from reversible motion}
+We prove the second bound in (12). For $i\ne j$ put
+\[
+ d_{ij}=\frac{a_{ij}-a_{ji}}{a_{ij}+a_{ji}},\quad
+ B_{ij}=Q_{ij}d_{ij},\quad S=Q-B,
+\]
+with zero ratios at unused edges. Set the diagonal of $B$ to give
+zero row sums. The off-diagonal stationary flux of $S$ is
+\[
+ c_{ij}=\mu_i S_{ij}=\frac{2a_{ij}a_{ji}}{a_{ij}+a_{ji}}
+                    \le \frac{a_{ij}+a_{ji}}{2}.
+\]
+Thus $S$ is a reversible generator. $B$ is a signed perturbation.
+The rates $Q+\theta B$ are admissible for $|\theta|<1$.
+
+\sub{The derivative of the full path law}
+The score for this perturbation on $[0,t]$ is
+\[
+ Z_t=\sum_{\text{jumps }i\to j}d_{ij}
+           -\int_0^t\sum_{j\ne X_s} Q_{X_s j}d_{X_s j}\,\dd s .
+\]
+This follows by differentiating the product of jump rates and
+the waiting-time factors. It is a compensated jump martingale with
+$\E Z_t^2=t\sum_{i\ne j}a_{ij}d_{ij}^2=t\score$, as in the
+current perturbation of \ci{5}. Finite rates and bounded $d_{ij}$
+justify differentiation by domination by exponential moments of
+a Poisson count.
+
+\sub{An identity at both ends of a path}
+Write $M_\mu=\operatorname{diag}(\mu)$. Differentiating the matrix
+exponential in a direction $G$ gives
+\[
+ \mathcal D_t(G)=\int_0^t M_\mu P_s G P_{t-s}\,\dd s .
+\]
+For $G=B$ this is the signed endpoint law weighted by $Z_t$,
+so $\|\mathcal D_t(B)\|_1\le\sqrt{t\score}$, with entrywise norm.
+For $G=Q$ it is $t\Gamma'_t$ since $P_s$ commutes with $Q$. It remains
+to integrate $\|\mathcal D_t(S)\|_1/t$. Bounding it by another
+path score would lose the distinction at equilibrium.
+
+
+\pg{The reversible contribution is paid only once}
+Use natural logarithms on this page. Write $e(s)=-(\ln 2)I_s'$
+for $s>0$. Thus $e\ge0$ and $\int_0^T e(s)\,\dd s=H_*$.
+Let $f_i$ be the law of $X_0$ conditional on $X_s=i$. Let $g_i$
+be the forward law after $v=t-s$ from $i$. For $s,v>0$,
+\[
+ \sum_{i\ne j} a_{ij}D(f_i\Vert f_j)=e(s),\qquad
+ \sum_{i\ne j} a_{ji}D(g_i\Vert g_j)=e(v).                        \tag{13}
+\]
+Indeed the rows $f_i$ evolve by the reversed generator, so
+$\mu_i\partial_s f_i=\sum_{j\ne i}a_{ji}(f_j-f_i)$.
+Differentiate $\sum_i\mu_iD(f_i\Vert\mu)$ and use balance of
+incoming and outgoing fluxes. The forward rows give the other
+identity. Work separately inside each closed class, where all
+transition entries are positive for positive time.
+
+\sub{Gradients at opposite ends}
+Detailed balance of $S$ gives
+\[
+ M_\mu P_s S P_v
+ =-\sum_{i<j}c_{ij}(f_i-f_j)\otimes(g_i-g_j).
+\]
+By Pinsker, (13) and $2c_{ij}\le a_{ij}+a_{ji}$,
+$\sum_{i<j}c_{ij}\|f_i-f_j\|_1^2\le e(s)$.
+The same bound for $g$ gives $e(v)$. Cauchy--Schwarz bounds the
+entrywise norm by $\sqrt{e(s)e(v)}$. Consequently
+\[
+ \int_0^T\frac{\|\mathcal D_t(S)\|_1}{t}\,\dd t
+ \le\iint_{s+v\le T}\frac{\sqrt{e(s)e(v)}}{s+v}\,\dd s\,\dd v
+ \le\pi H_* .                                                     \tag{14}
+\]
+For the last inequality bound twice the numerator by
+$e(s)\sqrt{s/v}+e(v)\sqrt{v/s}$ and integrate using
+$\int_0^\infty \sqrt{s/v}\,\dd v/(s+v)=\pi$.
+This is the integral Hilbert inequality. The $B$ term integrates
+to $2\sqrt{\score T}$. The factor $1/2$ on page 11 proves (12).\QED
+
+
+\sub{Why both endpoints matter}
+A single stationary observation has no time information. Keeping
+the starting point as a mark makes the population of pairs evolve.
+Equation (14) bounds its motion through the loss of information
+about that mark. Only the current term in this second estimate can grow without
+limit with the horizon at fixed state space.
+
+\pg{The cost of dating an event}
+The stationary path reversal divergence per unit time in nats is
+\[
+ \sigma=\sum_{i<j}(a_{ij}-a_{ji})\ln(a_{ij}/a_{ji}).
+\]
+A one-way edge has infinite contribution. For $A>0$, set $z$ by
+$z\operatorname{arctanh}z=\sigma/(2A)$ with endpoint $z=1$
+at infinity. Then
+\[
+                  \score\le Az^2\le\min\{A,\sigma/2\}.            \tag{15}
+\]
+Indeed $x\mapsto\sqrt{x}\operatorname{arctanh}\sqrt{x}$ is
+increasing and convex by its power series. Apply Jensen with
+weights $(a_{ij}+a_{ji})/A$ to $d_{ij}^2$. The same combination
+of activity and entropy production occurs in bounds for currents
+\ci{7} and in Kernel R \ci{8}. Here the observable is an arbitrary
+inference from two states.
+
+\sub{An inverse statement}
+If the endpoints reveal $b$ bits about time, (12) gives
+\[
+ T\score\ge [2^b-1-\tfrac{\pi}{2}H_*]_+^2 .
+\]
+Thus $b=\rho n+o(n)$, $\rho>0$, on $n$ bits requires
+$T\score\ge 2^{2\rho n+o(n)}$. This is a statistical requirement.
+Identifying a heat cost would need a physical model.
+
+\sub{At equilibrium}
+When $Q$ is reversible, $\score=0$. Even the best prior gives at
+most $\log_2(1+\tfrac{\pi}{2}n\ln2)$ bits on $n$ bits. Equations
+(3) and (9) then give $R_1^+(a)=\roc^+(a)$ at every $a>0$.
+
+The order $\log n$ is possible. Refresh independent fair bits $i=1,
+\ldots,n$ at rates $4^{-i}$ and choose time $4^j$ with uniform index
+$j$. Estimate $j$ by the largest changed index, using zero if none.
+Overshooting by $r\ge1$ has probability at most
+$\sum_{h\ge r}4^{-h}/2$. Undershooting by $r$ requires $r$ misses
+with probability at most $[(1+e^{-1})/2]^r$. The integer error has
+bounded entropy by comparison with a two-sided geometric law. This
+recovers $\log_2 n-O(1)$ bits.
+
+\band{The cost depends on the observation rule. A reader who
+counts every jump has access to a clock even at equilibrium.
+Two stationary snapshots obey a much stronger restriction.}
+
+\pg{The cost in states of losing the date}
+Put $m=|\Omega|$. Retain the setting of page 11 and abbreviate
+$C=I(U;X_0,X_U)$, $J=I(X_0;X_U)$ for any independent time
+in $[0,T]$. No bound on rates or time scales is required.
+
+\sub{Theorem 5. Memory and elapsed time}
+\[
+ \boxed{\quad 2C+J\le\log_2 m+\log_2(1+2\pi H_*)+\log_2 e .\quad} \tag{16}
+\]
+Since $H_*\le\ln m$ and $J+C=\E I_U$, losing the date can
+hide at most half the address bits to first order. For $m\le2^n$,
+(3) and the squeeze on page 8 give
+$2\roc^+(a)-R_1^+(a)\le1$. The supplement proves attainability.
+
+\sub{A derivative estimate on cycles}
+Use $s+v=t$ and $f_i,g_i$ from page 13. Put $F_x(s)=\sum_i f_i(x)$,
+$G_y(v)=\sum_i g_i(y)$. Define
+\[
+ b_x(s)=\sum_{i\ne j}a_{ij}(\sqrt{f_i(x)}-\sqrt{f_j(x)})^2
+\]
+and $c_y(v)$ analogously with $g$. Their respective sums are
+at most $e(s),e(v)$ by (13) and $\sum(\sqrt p-\sqrt q)^2\le D(p\Vert q)$.
+For every split,
+\[
+ |\Gamma'_t(x,y)|=\left|\sum_{i\ne j}a_{ij}f_i(x)(g_j(y)-g_i(y))\right|
+ \le\sqrt{F_x(s)G_y(v)b_x(s)c_y(v)} .                             \tag{17}
+\]
+Split the balanced flux into simple directed cycles by repeatedly
+subtracting the smallest edge weight around a cycle. Balance is preserved and at least one edge disappears each time.
+On one cycle
+subtract the midpoint of the range of $f_i(x)$ from that factor.
+Its remaining absolute value is at most a quarter of its variation
+around the cycle. This variation is bounded by
+$2\sqrt{F_x(s)}$ times the square root of the cycle sum of squared
+root differences, by factoring and Cauchy--Schwarz. Bound the
+variation of $g$ likewise. Sum by weighted Cauchy--Schwarz
+over cycles, with the subtracted fluxes as weights.
+
+At $s=v=t/2$, summing (17) gives $\|\Gamma'_t\|_1\le m e(t/2)$.
+The derivative for $k$ copies has norm at most $k$ times this by the product rule.
+Integration and page 11 give $C_k\le\log_2(1+kmH_*)$.
+
+\pg{A maximal estimate that includes rare states}
+Use nats until the last step. Set $w_x=\sup_{u>0}u^{-1}\int_0^u
+F_x(s)/\mu_x\,\dd s$ and define $z_y$ likewise from $G$. Then
+\[
+ w_x\ge1/\mu_x,\qquad \E_\mu\ln w\le\ln m+1,
+\]
+and similarly for $z$. Indeed $F_x(s)/\mu_x=P_s(1/\mu)(x)$,
+and $G$ uses the reversed semigroup. Hopf's maximal inequality
+gives $\mu(w>r)\le m/r$. Integrate the tail of $\ln(w/m)$ above zero.
+
+\key{Grid proof} For a step matrix $P$ put $h=1/\mu-r$ and
+$V=\max_{0\le j\le l}\sum_{i=0}^{j-1}P^ih$. On $\{V>0\}$ we have
+$V\le h+PV$. Thus $\int_{\{V>0\}}h\,\dd\mu\ge\int(V-PV)\,\dd\mu=0$.
+This gives the tail bound for grid averages. Take finer grids and
+longer intervals. Every strict exceedance persists on fine grids.
+
+\sub{The square is essential}
+Write $\langle\cdot\rangle$ for averaging $s$ uniformly on $(0,t)$,
+$v=t-s$. Take square roots in (17), average and use Cauchy--Schwarz
+twice. With $W_{xy}=\mu_x\mu_y\sqrt{w_xz_y}$ this gives
+\[
+ |\Gamma'_t(x,y)|\le\sqrt{\langle F_x\rangle\langle G_y\rangle}
+ \,\langle\sqrt{b_xc_y}\rangle
+ \le\frac{W_{xy}}{\sqrt{\mu_x\mu_y}}\langle\sqrt{b_xc_y}\rangle.
+\]
+Multiply by $\Gamma_t/W_{xy}$ and sum. Its two marginals give
+$\sum\Gamma_t|\Gamma'_t|/W_{xy}\le\langle\sqrt{e(s)e(v)}\rangle$
+by Cauchy--Schwarz. Integrating as in (14) and using the diagonal
+at zero yields
+\[
+ \sum_{xy}\frac{\sup_{0\le t\le T}\Gamma_t(x,y)^2}{W_{xy}}
+ \le 1+2\pi H_* .
+\]
+\sub{From peaks to information}
+Let $q=\E\Gamma_U$. Draw $U$ then $(x,y)$ from $\Gamma_U$.
+Given $(x,y)$, bound $\Gamma_U(x,y)$ by its peak. Thus
+\[
+ \E\ln\frac{\Gamma_U(x,y)^2}{q(x,y)W_{xy}}
+ \le\ln\E\frac{\Gamma_U(x,y)^2}{q(x,y)W_{xy}}
+ \le\ln(1+2\pi H_*).
+\]
+The left side equals $(2C+J)\ln2-\E_\mu(\ln w+\ln z)/2$.
+Indeed the ratio factors into $(\Gamma_U/q)^2$, the density
+$q/(\mu_x\mu_y)$ and $1/\sqrt{w_xz_y}$. The logarithmic
+moment bound at the top of the page proves (16).\QED
+
+\key{Joint ceiling} For $m\le2^n$, (9) gives
+$J_k\le kJ_1+(k-1)C_1$. Thus (16) and page 8 imply
+\[
+  2kR_k^+(a)\le k-1+(k+1)R_1^+(a).
+\]
+In particular, when the individual rate vanishes, the joint rate
+per copy is at most $(k-1)/(2k)$.
+
+\pg{Two rings with independent jump times}
+Let $M=2^n\ge4$. From address $x$ on $\mathbb Z/M\mathbb Z$ jump to
+$x+1$ at rate $r_+$ and to $x-1$ at rate $r_-$, with fixed
+$r_+>r_->0$. The word selects the lessons on page 2. At every jump
+the next presentation takes place. Start uniformly and write
+\[
+ A=r_++r_-,\quad v=r_+-r_-,\quad T=M/v,\quad
+ X_t=X_0+D_t\pmod M .
+\]
+The unwrapped $D_t$ is the difference of two independent Poisson
+counts. Its mean is $vt$ and its variance is $At$. The ring has
+$\score=v^2/A$ and equality in (15).
+
+\sub{Theorem 6. No balanced personal bit}
+Let $U$ be uniform on $[0,T]$. Then $J_1(T)=o(1)$ bits. No
+undated decoder, even with arbitrarily many independent live
+companions, has all-times success above $1/2+o(1)$ for any
+balanced bit of $X_0$.
+
+\key{Proof} Put $p=\law(D_U\bmod M)$. For frequency
+$1\le j<M$ write $\theta=2\pi j/M$ and
+$\lambda_j=A(\cos\theta-1)+iv\sin\theta$. Then
+\[
+ \widehat p(j)=\frac{e^{T\lambda_j}-1}{T\lambda_j},\qquad
+ |\widehat p(j)|\le \frac{1}{2\min(j,M-j)} .
+\]
+The modulus of $\lambda_j$ is at least $2v\sin(\pi j/M)$.
+For fixed $j$, $T\lambda_j\to 2\pi i j$, so the coefficient tends
+to zero. Use conjugacy at the other end and sum the squares by
+dominated convergence. Parseval gives
+\[
+ J_1(T)=D_{\rm bit}(p\Vert{\rm Unif})\le
+ \log_2\left(1+\sum_{j=1}^{M-1}|\widehat p(j)|^2\right)=o(1).
+\]
+Pinsker and page 9 give the assertion.\QED
+
+The two rings never need to jump together. With probability one
+they have no simultaneous jumps. Their common input to the
+observation experiment is only the elapsed physical duration.
+
+
+\sub{What if the visits have different dates?}
+For two independent uniform durations, the channel is a product
+and the information is $2J_1(T)=o(1)$. For one common duration
+the joint Fourier coefficient uses $\lambda_j+\lambda_l$ in place
+of $\lambda_j$. This gives the bars on page 10. The next page
+shows what a single reader can recover on the entire path.
+
+\pg{The amount that survives together}
+Run $k$ independent rings, with fixed $k$. The following
+asymptotics refer to the full interval $[0,M/v]$, without slack.
+\[
+ \begin{array}{lc}
+ \toprule
+ \text{Question}&\text{Bits, to first order}\\
+ \midrule
+ \text{One ring, elapsed time supplied}& n/2\\
+ \text{One ring, elapsed time withheld}&0\\
+ \text{$k$ rings read together, elapsed time withheld}&(k-1)n/2\\
+ \text{One ring and one reference with known start}& n/2\\
+ \bottomrule
+ \end{array}                                                       \tag{18}
+\]
+
+\sub{A decoder for the entire interval}
+Partition the ring into equal bins of dyadic width $w$ between
+$\sqrt M\,n^2$ and $2\sqrt M\,n^2$. Take the initial bin of each
+difference $X_0^i-X_0^1$, $2\le i\le k$. Conditional on $X_0^1$
+the differences are independent uniform, and their vector is
+independent of any one initial address. Each bin carries
+$n/2-O(\log n)$ bits.
+
+With probability $1-O(k/n)$ all starts of these differences are
+farther than $2n\sqrt M$ from a boundary. With probability
+$1-O(k/n^2)$ all $|D_t^i-vt|$ stay below $n\sqrt M$ throughout,
+by the martingale maximal inequality and $AT=AM/v$. Read the
+current difference bins. For one dated ring subtract $vt$ instead.
+For one known reference start, subtract its observed displacement.
+In both personal experiments use the bin of $X_0^1$
+as the target. The same margins apply.
+
+\sub{Matching upper bounds}
+For $0<t\le T$, Fourier inversion gives
+$\max_x\prob(D_t=x\bmod M)\le M^{-1}+c/\sqrt{At}$
+by summing $\exp(-8Atj^2/M^2)$ over distances to frequency zero.
+Thus $\bar I(T)\le n/2+O(1)$ by integration. Conversely the
+unwrapped integer entropy is at most
+$\tfrac12\log_2(2\pi e(At+1/12))$ by adding uniform jitter.
+Hence $\bar I(T)=n/2+O(1)$ and $C_1=n/2+O(1)$ by page 17.
+Use $C_k\ge C_1$ in (9) and the converse on page 4. A reference
+cannot beat knowing time. This proves (18) and attains the leading
+terms of (12) and (16).
+
+
+
+The supplement varies the duration over geometrically spaced
+scales. The same chain then also attains the $\log_2 n$ correction
+in (16), up to a bounded additive error.
+
+\pg{Which part of this is new?}
+\sub{How the question arose}
+The reset hypothesis \ci{9} asks how a system can respond again
+after crossing a threshold. The Kernel R cell \ci{10} distinguishes
+temporary input closure from the gains that survive it. In A22
+\ci{11}, fixed latency cancels when a reader takes the difference
+between two pulse times. Here a difference between two independently
+evolving addresses cancels a common drift. Unlike A22 it still
+contains two independent fluctuations.
+
+The ambiguity of a scalar trace \ci{12}, the hidden anchor \ci{13}
+and locally invisible time reversal \ci{14} concern other observation
+rules. Our observer may see every coordinate. Removing the date is
+enough to separate personal and joint recall.
+
+\sub{Direct precedents}
+Persistent mutual information already includes the phase of a
+periodic orbit \ci{15}. Common functions \ci{16}, communication
+without a reference frame \ci{17} and shared asymmetry \ci{18}
+anticipate parts of the question. In a cyclic shift model, the entropy
+gain of a shared shift has exactly the structure of mutual asymmetry.
+The shift example and the chain rule (9) are standard.
+
+Norris, Peres and Zhai \ci{19} and Hermon and Peres \ci{20} already
+imply the logarithmic reversible bound. Temporal Fisher information
+\ci{21} gives the activity term. Inferring time from snapshots
+\ci{22} and estimating it from a jump sequence \ci{23} are established
+problems. The tick bound \ci{24} concerns the precision of a
+stopping time. The cycle argument on page 15 is related to sector
+estimates \ci{25}. The accompanying review details each comparison.
+
+\sub{What to test independently}
+Start with (16), especially the weights for rare states on page 16.
+The supplement proves sharpness of the logarithmic correction,
+gives the full rate region and shows how local inspections can miss
+a joint record. Check also (3), (8), (11), (12) and the full turn
+in (18). The readers know the model and can see the entire state.
+Efficiency and implementation in the analog cell remain open.
+
+\band{Knowing what happened to one learner and knowing how two
+learners' experiences differed are distinct abilities. A common
+duration can protect the second while concealing the first.}
+
+\pg{References and research roles}
+\begingroup\footnotesize\linespread{1.08}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=1.25pt]
+\raggedright
+\bib{1}\pr{136}{The continuity of lived experience} Sections 1 and 17 (2026).
+\bib{2}\zen{25330732}{The cost of hidden memory on graphs} Revised v2, pp.~26, 38, 41 (2026).
+\bib{3}J. Fakcharoenphol, S. Rao and K. Talwar. \doi{10.1016/j.jcss.2004.04.011}{A tight bound on approximating arbitrary metrics by tree metrics}. JCSS (2004).
+\bib{4}A. Xu and M. Raginsky. Minimum excess risk in Bayesian learning. \ax{2012.14868}, Corollary 2.
+\bib{5}N. Shiraishi. \href{https://arxiv.org/abs/2106.11634}{Optimal thermodynamic uncertainty relation in Markov jump processes} (2021).
+\bib{6}I. Issa, A. B. Wagner and S. Kamath. An operational approach to information leakage. \ax{1807.07878}.
+\bib{7}V. T. Vo, T. Van Vu and Y. Hasegawa. Unified thermodynamic--kinetic uncertainty relation. \ax{2203.11501}.
+\bib{8}\zen{23402936}{An optimal thermodynamic kinetic bound on current fluctuations} (2026).
+\bib{9}\zen{23176699}{The Reset Operator: A Structural Constraint on Recursivity} v3 (2026).
+\bib{10}\zen{24772105}{Kernel R: A simulated analog network that learns a Boolean function, predicted before it runs} v1.2.1 (2026). See also \href{\gh/kernel-R/blob/ef6a0ffbb18151fb4721f8c9617892c2e405bb12/model/CELL.md}{the cell model}.
+\bib{11}Kernel R. \href{\gh/a22-going-further/tree/4bd066b4872f5a5f1afe68256c8d9fd815a21f10}{A22: a learning spiking network certified at $\pm0.3\%$ with 28 training pulses} (2026).
+\bib{12}\zen{22159501}{Maximal Port Ambiguity from Scalar BV Traces} (2026).
+\bib{13}\pr{121}{What survives a reset with a hidden anchor?} (2026).
+\bib{14}\zen{25321004}{How much irreversibility can local observations miss?} (2026).
+\bib{15}R. C. Ball, M. Diakonova and R. S. MacKay. Quantifying emergence in terms of persistent mutual information. \ax{1003.3028}.
+\bib{16}P. G\'acs and J. K\"orner. \href{https://cs-web.bu.edu/faculty/gacs/papers/commoninf.pdf}{Common information is far less than mutual information}. Problems of Control and Information Theory (1973).
+\bib{17}S. D. Bartlett, T. Rudolph and R. W. Spekkens. Classical and quantum communication without a shared reference frame. \ax{quant-ph/0302111}.
+\bib{18}T. Martinelli and D. O. Soares-Pinto. Quantifying quantum reference frames in composed systems: local, global and mutual asymmetries. \ax{1808.04209}, Eqs.~(12), (15).
+\bib{19}J. Norris, Y. Peres and A. Zhai. Surprise probabilities in Markov chains. \ax{1408.0822}, Proposition 1.5.
+\bib{20}J. Hermon and Y. Peres. A characterization of $L_2$ mixing and hypercontractivity via hitting times and maximal inequalities. \ax{1609.07557}, Lemma 3.5.
+\bib{21}T. Nishiyama and Y. Hasegawa. Unified speed limits in classical and quantum dynamics via temporal Fisher information. \ax{2504.04790}, Eqs.~(36), (39).
+\bib{22}M. B. Ahrens and M. Sahani. \href{https://proceedings.neurips.cc/paper/2007/file/0d352b4d3a317e3eae221199fdb49651-Paper.pdf}{Inferring elapsed time from stochastic neural processes}. NIPS (2007).
+\bib{23}K. Prech et al. \doi{10.1103/rpls-mp8z}{Optimal time estimation and the clock uncertainty relation for stochastic processes}. Physical Review X (2025).
+\bib{24}M. P. Woods et al. Quantum clocks are more precise than classical ones. \ax{1806.00491}, Theorem 1.
+\bib{25}P. Mathieu. Carne--Varopoulos bounds for centered random walks. \ax{math/0509257}, Lemma 2.12.
+\end{enumerate}
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+\endgroup
+\end{document}
