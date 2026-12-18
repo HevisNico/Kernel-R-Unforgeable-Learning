@@ -88,6 +88,10 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can one state keep every witness and the survival bit?](survival/) compares testing the whole state for zero with reading one exact bit linearly. On graphs with three colors and at least four vertices, survival under every continuation of at most five edge insertions determines the entire coloring set. Four insertions can still miss a difference.
 
+## Reading both sides of a reset
+
+[Must a circuit recognize both sides of a reset?](cuts/) tests what the first NOT gate must distinguish when one negation is saved. Both path questions can be NP-complete while edge parity alone separates them. With several resets a choice must persist along every marked transition. The checks include all three-input functions and 107,520 adaptive reading trees.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
