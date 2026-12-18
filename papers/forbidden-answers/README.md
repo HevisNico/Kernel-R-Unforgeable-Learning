@@ -94,6 +94,12 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can saving one NOT gate cost more than linear size?](cuts/distinctness/) gives a circuit that checks a list one record at a time. With one fewer NOT, its first negation must see the answer for the entire list. A counting argument also rules out a direct linear-cost transfer to the random high-stretch hosts of Section 1.12 in HOST-MAP.
 
+## How much information survives a gap?
+
+[How many hosts can share one answer function?](cuts/ambiguity/rate.md) computes the leading term of the logarithm of the minimum cover size. The fraction retained at gap $\varepsilon$ on a group of order $q$ is $\max(0,1-\varepsilon/(1-1/q))$. This gives a linear lower bound on ordinary circuits for typical hosts below the threshold.
+
+[Can ambiguity break the counting argument?](cuts/ambiguity/) extends the obstruction to a direct list reduction to every bounded-arity host in the fixed-gap regime with $u^2=O(v)$. The [gate count](cuts/ambiguity/calibration.md) fits one comparison pass under modular counting. The [examples](cuts/ambiguity/examples.md) put exponentially many histories and a need to probe every grid cell on the same output of a problem with linear decision size.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
