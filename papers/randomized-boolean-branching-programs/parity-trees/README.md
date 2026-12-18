@@ -1,6 +1,6 @@
 # Fooling near-maximal parity decision trees
 
-**Nicolas Breuillaud** · 15 December 2026
+**Kernel R** · 15 December 2026
 
 [Paper (PDF, 6 pages)](main.pdf) · [LaTeX source](main.tex) · [Finite checks](check.py) · [Recorded output](results.txt)
 
