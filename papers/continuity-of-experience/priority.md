@@ -8,7 +8,7 @@
 
 **Theorem A is a claim about a conjunction of properties.** The closest comparison inside Kernel R is Corollary 10 of [The cost of hidden memory on graphs](../preprints/hidden-memory-on-graphs.pdf#page=38). Its two devices are local, its reset is complete and its deadline is fixed. Here the observer may write to inspected sites and inspect the whole state once. The retained label lasts exponentially long, but the competing reset is a global operation on the label. Defects can have observable temporal correlations. Neither result contains the other.
 
-**Theorem C is an application of earlier inequalities.** Polyanskiy and Wu give an erasure comparison stronger than the elementary one in (4). Madiman and Tetali give the relevant product-reference subset inequality. We credit these results explicitly. The application concerns an exact reset for a second dynamics sharing a stationary law with a memory. We make no priority claim for the contraction technique.
+**Theorem C is an application of earlier inequalities.** Samorodnitsky gives the random-subset comparison for the uniform reference. Polyanskiy and Wu give the version for two arbitrary input laws needed here. Madiman and Tetali give the relevant product-reference subset inequality. The application concerns an exact reset for a second dynamics sharing a stationary law with a memory. We make no priority claim for the contraction technique.
 
 These are results of a targeted search. An earlier equivalent statement may exist under different terminology, in a different model with a direct reduction, or in a source outside the indexes searched.
 
@@ -46,6 +46,8 @@ The comparison uses [main at 894e9be7](https://github.com/HevisNico/Kernel-R-Unf
 [Goldfeld, Bresler and Polyanskiy](https://arxiv.org/abs/1805.03027) study information retained by stochastic Ising dynamics with an optimized initial distribution. B fixes the stationary distribution and lower bounds the cost of producing that distribution. [McGinley and Garratt](https://arxiv.org/abs/2510.02275) relate correlations in a mixed state to circuit depth for preparing it. Their comparison uses spatial subsystems and an environment. The two variables in B are the same classical system at different times.
 
 ## Why the binary bound is a corollary
+
+[Samorodnitsky (2015)](https://arxiv.org/pdf/1508.01464#page=5), Theorem 1.7 and Corollary 1.9, compare entropy after binary noise with the average entropy of conditional expectations on random coordinate sets. For a density relative to the uniform cube, these are precisely divergences from the uniform reference before and after projection. Remark 1.11 also compares the elementary replacement argument with the sharper retention probability. Our reference $\nu=\pi K$ can have correlations and even zero entries. This is why the two-law formulation matters.
 
 For a binary symmetric channel with crossover $p$, the KL contraction coefficient is $(1-2p)^2$. [Polyanskiy and Wu](https://arxiv.org/pdf/1508.06025), Eq. (16), Propositions 14–16, Theorem 20 and Remark 6, give the product-channel comparison with a random retained subset. Equivalently, independently erase output positions with probability $a=4p(1-p)$ and take the mean divergence on what remains. This upper bounds the divergence after independent flips. It is an information inequality. Literal replacement by a fresh bit gives the weaker erasure rate $2p$ used in the elementary proof.
 

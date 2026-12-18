@@ -7,7 +7,7 @@ This is a record of the targeted search. Each line below is one search string as
 ## How sources were checked
 
 - Compared the paper's assumptions with the actual theorem statements and proofs in Kernel R #117, #121, #124, #125 and #126. Checked the current PDFs, source paths or both at the revisions linked in the [assessment](priority.md).
-- Read the relevant parts of Golowich and Kaufman, Sections 3.2–3.4, and the induced-chain argument in Levin, Peres and Wilmer. For the contraction step checked Eq. (16), Propositions 14–16, Theorem 20 and Remark 6 of Polyanskiy and Wu, and Theorem V and Corollary VII of Madiman and Tetali.
+- Read the relevant parts of Golowich and Kaufman, Sections 3.2–3.4, and the induced-chain argument in Levin, Peres and Wilmer. For the contraction step checked Eq. (16), Propositions 14–16, Theorem 20 and Remark 6 of Polyanskiy and Wu, and Theorem V and Corollary VII of Madiman and Tetali. Traced the attribution in Theorem 20 back to Samorodnitsky, Theorem 1.7, Corollary 1.9 and Remark 1.11.
 - Used article pages, abstracts and selected full-text passages to compare the other results, including the coupling interpretation in Lorberbom et al. For Tanabe and Hui et al. the comparison is limited to indexed abstracts and available excerpts. Neither preprint supplies a proof step here.
 - Compared candidate results by input law, noise assumption, time horizon, observer power and cost measure. A lower bound for circuit depth alone was not counted as a theorem about expected total probes. A claim about fixed time was not counted as uniform control over diverging delays.
 
@@ -50,6 +50,7 @@ statistical mechanics long range memory autocorrelation bound sampling cost nois
 "strong data-processing inequalities" erasure percolation Polyanskiy Wu joint sources product contraction KL subset fan-out Shearer direct bound
 SDPI contraction relative entropy KL channel composed with bounded degree generator product distribution erasure noisy circuit size shared data processing Shearer
 "strong data-processing inequalities" Polyanskiy Wu "erasure" channel maximum contraction tensorization erasure binary symmetric (1-2p)^2 less noisy bound Bayesian networks 2017
+Alex Samorodnitsky On the entropy of a noisy function arxiv 2015 theorem subset entropy noise operator lambda Theorem 1.7
 "Entropy" "Shearer" relative entropy product distributions arbitrary subsets contraction Madiman tetali Caputo Parisi Shearer
 entropy production time reversal bound divergence same starting state two independent copies stationary markov chain entropy production two-step return probability inequality activity mismatch KL forward backward
 relative entropy lower bounds time reversal hidden entropy production Markov process multiple steps dual transition path relative entropy partial observation Roldan irreversibility
