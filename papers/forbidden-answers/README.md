@@ -100,6 +100,8 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can ambiguity break the counting argument?](cuts/ambiguity/) extends the obstruction to a direct list reduction to every bounded-arity host in the fixed-gap regime with $u^2=O(v)$. The [gate count](cuts/ambiguity/calibration.md) fits one comparison pass under modular counting. The [examples](cuts/ambiguity/examples.md) put exponentially many histories and a need to probe every grid cell on the same output of a problem with linear decision size.
 
+[Can deterministic decision cost more than one comparison pass?](cuts/ambiguity/deterministic/) tests whether combining the checks must cost a full extra gate per public position. The bound crosses the target for a large symmetric final stage. Changing a small number of products gives deterministic circuits that avoid that charge. The [edit formula](cuts/ambiguity/deterministic/edits.md) measures the exact distance to propagation from a prescribed number of initial letters.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.

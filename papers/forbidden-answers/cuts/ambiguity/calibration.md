@@ -63,4 +63,6 @@ In the [extension formulation of M2](https://github.com/HevisNico/Kernel-R-Unfor
 
 For example, with $G=A_5$, $\varepsilon=1/10$ and $\kappa=3(a-1)$, the factor $\theta$ is $53/59$. The [typical lower bound](rate.md#passing-to-ordinary-circuits) for binary native gates has coefficient $(3-3/a)\cdot 53/59$. The parity verifier has coefficient at most $4\cdot 53/59$. The difference persists as $a$ increases.
 
+[Can the final computation supply the missing charge?](deterministic/cuts.md) The answer depends on how many gates can be removed while keeping a short description of a valid answer. The [edit experiment](deterministic/edits.md) tests that condition against ordinary deterministic circuits.
+
 One can also compare the coefficients for a larger fixed arity. Take $\kappa=K(a-1)$ with fixed integer $K\ge 3$. For binary gates, using $K-1$ products, a comparison and a running flag gives an upper coefficient $(K+1)\theta$ for parity. The typical lower coefficient is $K(1-1/a)\theta$ even for parity. For $\theta>0$ the ratio tends to one as $a,K$ increase after the limit in $u$. This comparison does not give a deterministic upper bound.

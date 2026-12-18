@@ -14,6 +14,8 @@ $$
 
 A typical host needs at least $(\theta\kappa/a-o(1))v$ binary gates. The same factor $\theta$ also reduces the [comparison cost](calibration.md#saving-more-on-simple-hosts) in the verifier. These two estimates concern different circuit models.
 
+[The deterministic comparison](deterministic/) gives a bound for every cut of a circuit and tests when the final aggregation can be charged separately. It also constructs nearby hosts on which a deterministic circuit meets the coefficient of the parity verifier.
+
 ## Statement
 
 Fix a finite group $G$ of order at least two. A host maps $u\ge 1$ hidden letters to $v$ products, each an ordered word of at most $\kappa$ letters, with $\kappa\ge 1$. Write $F$ for the map. Count distance in output letters and use fixed unique binary encodings. For $1\le D\le v$, accept every image word and reject every word at distance at least $D$ from the image. Intermediate answers are free. Reject invalid encodings.
