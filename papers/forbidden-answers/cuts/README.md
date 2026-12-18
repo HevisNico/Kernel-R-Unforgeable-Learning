@@ -6,6 +6,8 @@
 
 The [survival experiment](../survival/) asked what all future answers determine. Here a state records which bits have already been set. A reset sets one more bit. Several histories can reach the same state. The question is what one Boolean circuit with shared gates must compute at that state. Its weight is the number of set bits.
 
+[**A superlinear cost for one saved NOT**](distinctness/) uses one list on both sides of the reset. A linear circuit with the extra NOT checks one selected record. Saving that gate forces the entire distinctness test into the first NOT input. The [transfer tests](distinctness/limits.md) explain the scope of the arithmetic bound and the obstruction for random high-stretch hosts.
+
 ## The bet
 
 Take $n=2^m-1$ inputs and a single output. Allow AND, OR and at most $m-1$ NOT gates, with arbitrary depth and sharing. Count a complemented input as a NOT. Restrict attention to functions that admit this budget at some finite size.
@@ -35,6 +37,8 @@ Each side is NP-complete. Starting from [3-colorability](https://homes.cs.washin
 Edge parity separates the two sets. The last two rows show how it can disagree with both the exact past set and the complement of the future set. The construction realizes this particular choice inside a polynomial-size circuit using the minimum number of NOT gates. The observed bit cannot tell whether a graph has either path.
 
 ## What every circuit must keep
+
+[The original last-gate notes](../../../learning-manufacture/last-gate/README.md#2-what-the-last-gate-pays-for) already give the invariant criterion and the disjoint-pair reduction. Here the aim is to realize a prescribed cut, locate it at one wire on the middle layer and test adaptive readings.
 
 A **cut** selects marked states. Include the empty state if marked, exclude the full state, and keep every marked immediate successor of a selected state. This is a forward-closed set in the directed graph induced by the marked states.
 

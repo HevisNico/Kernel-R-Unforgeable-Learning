@@ -92,6 +92,8 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Must a circuit recognize both sides of a reset?](cuts/) tests what the first NOT gate must distinguish when one negation is saved. Both path questions can be NP-complete while edge parity alone separates them. With several resets a choice must persist along every marked transition. The checks include all three-input functions and 107,520 adaptive reading trees.
 
+[Can saving one NOT gate cost more than linear size?](cuts/distinctness/) gives a circuit that checks a list one record at a time. With one fewer NOT, its first negation must see the answer for the entire list. A counting argument also rules out a direct linear-cost transfer to the random high-stretch hosts of Section 1.12 in HOST-MAP.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
