@@ -1177,6 +1177,21 @@ import IrrevBridgeArrow
 import IrrevBridgeTheorem
 import IrrevBridgeInfo
 import IrrevBridgeDeadlines
+import IrrevBridgeAchDefs
+import IrrevBridgeAchEstimates
+import IrrevBridgeAchCount
+import IrrevBridgeAchCodeWords
+import IrrevBridgeAchCodeLevel
+import IrrevBridgeAchCodeAsymp
+import IrrevBridgeAchCodeOne
+import IrrevBridgeAchCodeTree
+import IrrevBridgeAchCodeGeneral
+import IrrevBridgeAchChainWords
+import IrrevBridgeAchChainScheme
+import IrrevBridgeAchChain
+import IrrevBridgeAchTheoremProfile
+import IrrevBridgeAchTheoremSelect
+import IrrevBridgeAchTheorem
 
 /-! # Axiom audit
 
@@ -1438,7 +1453,12 @@ def auditedModules : List Name := [
   `IrrevBridgeGerberExamples, `IrrevBridgeLocalEntropy, `IrrevBridgeLocalNoise,
   `IrrevBridgeLocalGerber, `IrrevBridgeLocalLemma, `IrrevBridgeLocalGraph, `IrrevBridgeConverseFano,
   `IrrevBridgeConverse, `IrrevBridgeLink, `IrrevBridgeRate, `IrrevBridgeArrow, `IrrevBridgeTheorem,
-  `IrrevBridgeInfo, `IrrevBridgeDeadlines
+  `IrrevBridgeInfo, `IrrevBridgeDeadlines,
+  `IrrevBridgeAchDefs, `IrrevBridgeAchEstimates, `IrrevBridgeAchCount, `IrrevBridgeAchCodeWords,
+  `IrrevBridgeAchCodeLevel, `IrrevBridgeAchCodeAsymp, `IrrevBridgeAchCodeOne,
+  `IrrevBridgeAchCodeTree, `IrrevBridgeAchCodeGeneral, `IrrevBridgeAchChainWords,
+  `IrrevBridgeAchChainScheme, `IrrevBridgeAchChain, `IrrevBridgeAchTheoremProfile,
+  `IrrevBridgeAchTheoremSelect, `IrrevBridgeAchTheorem
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
