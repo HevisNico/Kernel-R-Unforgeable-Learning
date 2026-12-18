@@ -4,6 +4,8 @@
 
 **The unrestricted question is open.** We tried to charge the cost of combining the tests in a deterministic circuit, on top of the cost of specifying what they test. The argument crosses the target when a sufficiently large part of the circuit can be described cheaply. The attempt fails for general circuits. There are hosts with essentially the full description cost on which an ordinary deterministic circuit attains the target.
 
+[What must the wires of a general circuit remember?](slices/) removes the assumption on the final stage for a different conclusion. In every circuit at the target, choosing one incoming value at each of any $v$ gates must reveal a linear amount of information about the hidden history.
+
 ## The number to beat
 
 Fix $G=A_5$, $v=u^a$ for an integer $a\ge 4$, $\kappa=3(a-1)$ and $D=\lceil v/10\rceil$. A host has $u$ hidden group letters and $v$ ordered products of $\kappa$ distinct letters with distinct unordered supports. Accept the image, reject every word at distance at least $D$ from it and allow either answer in between. A native binary gate is any map $G^2\to G$. Denote the minimum deterministic size over all completions by $C(H)$.

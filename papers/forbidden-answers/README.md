@@ -102,6 +102,8 @@ The responder in this example knows the word. The generator and decoder do not. 
 
 [Can deterministic decision cost more than one comparison pass?](cuts/ambiguity/deterministic/) tests whether combining the checks must cost a full extra gate per public position. The bound crosses the target for a large symmetric final stage. Changing a small number of products gives deterministic circuits that avoid that charge. The [edit formula](cuts/ambiguity/deterministic/edits.md) measures the exact distance to propagation from a prescribed number of initial letters.
 
+[What must the wires of a general circuit remember?](cuts/ambiguity/deterministic/slices/) bounds how often any pattern of selected wire values can occur on legal inputs. It uses a counting argument for sound circuits that may accept only an exponentially small fraction of the histories.
+
 ## Research roles and AI use
 
 Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, code, experiments and manuscript. The proofs await independent review. There is no Lean formalization or priority claim.
