@@ -1,8 +1,8 @@
 # A logarithmic time–space lower bound for randomized Boolean branching programs
 
-**Nicolas Breuillaud** · 15 December 2026
+**Kernel R** · Preprint v3 · 15 December 2026
 
-[Paper (PDF)](main.pdf) · [LaTeX source](main.tex) · [Lean proofs](#lean-formalisation) · [Priority review (PDF)](priority.pdf) · [Search log](priority-searches.csv)
+[Paper (PDF)](main.pdf) · [Earlier LaTeX source](main.tex) · [Lean proofs](#lean-formalisation) · [Priority review (PDF)](priority.pdf) · [Search log](priority-searches.csv)
 
 ## Main result
 
@@ -27,6 +27,8 @@ The 20-page [adaptive exposure paper](arithmetic/exposure/exposure.pdf) addresse
 The [exposure proof guide](arithmetic/exposure/README.md#lean-proofs) separates the optimal length in Theorem 13 from the explicit inverse construction. The [arithmetic proof guide](arithmetic/README.md#lean-proofs) lists the hypotheses for each of the three prediction problems. Both guides link to the companion proofs in [PR #101](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/101).
 
 ## Compilation
+
+Compiling the earlier LaTeX draft here overwrites the current PDF (`main.pdf`).
 
 Run the following commands in this directory with a full TeX Live installation.
 
@@ -69,7 +71,7 @@ The declarations in this table come from [revision `169f112`](https://github.com
 
 ## Research materials
 
-Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
+Kernel R. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). [Pull request 87](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/87), [revision c5e94e31c8b9](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/commit/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e).
 
 The [quartic construction and finite checks](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/c5e94e31c8b92b47d40e5b28527f3bd6e7fc7e7e/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit/retractions/reads/quartic) use modules from the same revision. In a full checkout at that revision, run `python3 -B check_quartic.py` from the linked directory with assertions enabled and compare the output to `results.txt`. The paper can be compiled using only the files in this directory.
 

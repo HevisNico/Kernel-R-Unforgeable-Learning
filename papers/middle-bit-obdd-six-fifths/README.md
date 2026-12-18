@@ -1,8 +1,8 @@
 # Optimal OBDD size for the middle bit of multiplication
 
-**Nicolas Breuillaud** · 16 December 2026
+**Kernel R** · Preprint v2 · 16 December 2026
 
-[Paper (PDF)](main.pdf) · [Zenodo](https://zenodo.org/records/25278471) · [Lean proofs](#lean-proofs) · [LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [BibTeX](references.bib)
+[Paper (PDF)](main.pdf) · [Zenodo](https://zenodo.org/records/25278471) · [Lean proofs](#lean-proofs) · [Earlier LaTeX source](main.tex) · [Priority review (PDF)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [BibTeX](references.bib)
 
 For **every** order of the $2n$ inputs, some prefix induces $\Omega(2^{6n/5})$ distinct residuals of product bit $n-1$. The upper bound of [Amano and Maruoka](https://doi.org/10.1016/j.dam.2006.11.010) then gives minimum exact OBDD size $\Theta(2^{6n/5})$. The paper includes the upper-bound argument, an illustrated cut and the exact reduction to the [certificate](cut.json). The Markdown proof follows below.
 
@@ -26,7 +26,7 @@ $$
 
 Consequently every exact deterministic OBDD for $f_n$ has $\Omega(2^{6n/5})$ internal nodes. Indeed, stop at the first suffix node or terminal. Each such state determines one residual, even if variables are skipped. There are at most two terminal functions. The result concerns one fixed variable order with no rereads. It gives no such estimate for unrestricted randomized branching programs.
 
-The starting point is Nicolas Breuillaud's [middle-bit paper](../middle-bit-obdd/main.tex), in particular the use of products close to a threshold to recover windows of digits. Here we pay for simultaneous changes in the two remaining hidden sets. We choose a cut using the top two fifths of each word. Two different second-moment arguments and a refinement using common digits supply the precision demanded by that cut.
+The starting point is the [earlier middle-bit paper](../middle-bit-obdd/main.tex), in particular the use of products close to a threshold to recover windows of digits. Here we pay for simultaneous changes in the two remaining hidden sets. We choose a cut using the top two fifths of each word. Two different second-moment arguments and a refinement using common digits supply the precision demanded by that cut.
 
 It suffices to treat sufficiently large multiples $n=5G$ with $G$ even. For general $n$ set $n'=10\lfloor n/10\rfloor$ and restrict $x=2^{n-n'}x'$, $y=y'$ to $n'$-bit $x',y'$. The output is $f_{n'}$. A prefix of the induced order is obtained from a prefix of the original order by fixing variables. Restricting the remaining variables cannot increase the residual count. The loss is bounded.
 
@@ -564,6 +564,8 @@ For the lower bound, [the cut lemma](../../learning-manufacture/lean/SixFifthsCu
 [Build and axiom audit on `main`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49843237405) · [Reproduce the build](../../RESEARCH.md#reproduce-a-build)
 
 ## Building the PDFs
+
+Compiling the earlier LaTeX draft here overwrites the current PDF (`main.pdf`).
 
 From this directory, use pdfLaTeX with the standard mathematics and font packages, TikZ and the packages in [layout.tex](layout.tex).
 

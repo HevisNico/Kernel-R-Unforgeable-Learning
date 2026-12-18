@@ -1,8 +1,8 @@
 # The NP-completeness of Andreev’s problem
 
-**Nicolas Breuillaud** · Kernel R · Preprint for review · 16 December 2026
+**Kernel R** · Preprint v2 for review · 16 December 2026 · [Research roles and AI use](../../README.md#research-roles-and-ai-use)
 
-[Paper (PDF, 12 pages)](Andreev.pdf) · [Zenodo](https://zenodo.org/records/25278220) · [Lean proofs](#lean-proofs) · [LaTeX source](Andreev.tex) · [Python checks](check_andreev.py) · [Expected output](expected.txt) · [Discussion in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
+[Paper (PDF, 12 pages)](Andreev.pdf) · [Zenodo](https://zenodo.org/records/25278220) · [Lean proofs](#lean-proofs) · [Earlier LaTeX source](Andreev.tex) · [Python checks](check_andreev.py) · [Expected output](expected.txt) · [Discussion in PR #99](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/99)
 
 Given an explicit $p\times p$ Boolean matrix, let $A_x$ contain the marked entries of row $x$. Does a polynomial $f$ of degree less than $t$ over $\mathbb F_p$ satisfy $f(x)\in A_x$ for **every** $x$? Equivalently, does the full-length Reed–Solomon code meet the product of the lists?
 
@@ -64,6 +64,8 @@ diff -u expected.txt actual.txt
 For examples A and B the checker exhausts 12,288 and 18,432 normalized divisors, respectively. It finds one polynomial for A and none for B. It also checks the padding at rate $2/3$. For C, C+2, OR9 and OR27 it tests the ranks and enumerates block assignments. Adding two unused variables to C multiplies the count by four. The larger cases avoid allocating the full matrix.
 
 ## Build the paper
+
+Compiling the earlier LaTeX draft here overwrites the current PDF (`Andreev.pdf`).
 
 Use XeLaTeX with Noto Serif, Open Sans, Latin Modern Math and Latin Modern Mono. The bibliography is included in the source.
 

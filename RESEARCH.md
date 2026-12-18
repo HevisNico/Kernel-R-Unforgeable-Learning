@@ -204,7 +204,7 @@ The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently 
 
 ### Preprints in pull requests
 
-These paper links point to fixed revisions. For the two main papers in #109, see [what Lean covers on `main`](#proofs-for-preprints).
+The [preprint folder](papers/preprints/) contains the Kernel R PDFs for quantified derandomization, local irreversibility and hidden memory on graphs. The other papers and source files link to specific revisions in the pull requests. For the two main papers in #109, see [what Lean covers on `main`](#proofs-for-preprints).
 
 #### Quantified derandomization and shifted tables
 
@@ -216,7 +216,7 @@ These paper links point to fixed revisions. For the two main papers in #109, see
 
 #### Local observations and the arrow of time
 
-**[How much irreversibility can local observations miss?][capacity]** · [PR #126][pr126] · [Zenodo][capacity-zenodo] · [Theorem 1, p. 5][capacityTheorem] · [LaTeX][capacitySource]
+**[How much irreversibility can local observations miss?][capacity]** · [PR #126][pr126] · [Zenodo][capacity-zenodo] · [Theorem 1, p. 5][capacityTheorem] · [LaTeX draft][capacitySource]
 
 Take two consecutive snapshots of a stationary binary network on a bounded-degree graph. Suppose that on every set of at most $k$ sites the two snapshots have the same joint distribution in either order. How different can the forward and reversed distributions be on the full network?
 
@@ -236,7 +236,7 @@ In the construction approaching the bound, an observer who reads up to $k$ sites
 
 #### Reliable storage and time reversal
 
-**[The cost of hidden memory on graphs][bridge]** · Revised version 2, 43 pages · [PR #126][pr126] · [LaTeX][bridgeSource]
+**[The cost of hidden memory on graphs][bridge]** · Revised version 2, 43 pages · [PR #126][pr126] · [LaTeX draft][bridgeSource]
 
 Write a message once and read the entire network $T$ steps later. Each local update ends with independent bit flips of probability $p$. At stationarity, two consecutive snapshots of any fixed neighborhood must approach independence in total variation, averaged over sites. How much can a global decoder recover when the sites within one snapshot are allowed to be correlated?
 
@@ -313,29 +313,29 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 [leakLean]: learning-manufacture/lean/LeakTheorem.lean
 [voteLean]: learning-manufacture/lean/LeakVotersDesign.lean
 [shifted]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/README.md
-[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
+[quantified]: papers/preprints/quantified-derandomization.pdf
 [consensus]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
 [voters]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf
 [records]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf
-[capacity]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf
+[capacity]: papers/preprints/local-irreversibility.pdf
 [capacity-zenodo]: https://zenodo.org/records/25321004
-[capacityTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf#page=5
+[capacityTheorem]: papers/preprints/local-irreversibility.pdf#page=5
 [capacitySource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.tex
-[capacityExample]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf#page=17
+[capacityExample]: papers/preprints/local-irreversibility.pdf#page=17
 [capacityChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/check_capacity.py
 [capacityOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.txt
 [capacityReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/priority.md
-[bridge]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf
-[bridgeTheorem]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=5
-[bridgeRobust]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=24
-[bridgeRefresh]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=26
-[bridgeExample]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=27
-[bridgePrior]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=37
-[bridgePair]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=38
+[bridge]: papers/preprints/hidden-memory-on-graphs.pdf
+[bridgeTheorem]: papers/preprints/hidden-memory-on-graphs.pdf#page=5
+[bridgeRobust]: papers/preprints/hidden-memory-on-graphs.pdf#page=24
+[bridgeRefresh]: papers/preprints/hidden-memory-on-graphs.pdf#page=26
+[bridgeExample]: papers/preprints/hidden-memory-on-graphs.pdf#page=27
+[bridgePrior]: papers/preprints/hidden-memory-on-graphs.pdf#page=37
+[bridgePair]: papers/preprints/hidden-memory-on-graphs.pdf#page=38
 [bridgeSource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.tex
-[bridgeCycles]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=18
-[bridgeDeadlines]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=6
-[bridgeCost]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=20
+[bridgeCycles]: papers/preprints/hidden-memory-on-graphs.pdf#page=18
+[bridgeDeadlines]: papers/preprints/hidden-memory-on-graphs.pdf#page=6
+[bridgeCost]: papers/preprints/hidden-memory-on-graphs.pdf#page=20
 [bridgeChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/check_bridge.py
 [bridgeOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.txt
 [bridgeReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge-literature.md
