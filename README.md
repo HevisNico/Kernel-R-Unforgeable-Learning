@@ -35,12 +35,12 @@ An [open question][memory-open] is how much the network can store when the delay
 
 | Paper | Main result | Proof status |
 | --- | --- | --- |
-| **Randomized branching programs**<br>[PDF][bp] · [Zenodo](https://zenodo.org/records/25227544) | For an explicit polynomial-time function on $N$ uniform bits, even **51% accuracy** requires $\Omega(N\log(N/S))$ expected steps with $1\le S=o(N)$ bits of memory. | [Lean 4, worst-case and expected time][bp-lean] |
-| **Integer multiplication**<br>[PDF][mul] · [Zenodo](https://zenodo.org/records/25278471) | The smallest ordered binary decision diagram for product bit $n-1$ of two unsigned $n$-bit integers has $\Theta(2^{6n/5})$ nodes. | [Lean 4, lower and upper bounds][mul-lean] |
-| **Adaptive exposure**<br>[PDF][exp] · [Zenodo](https://doi.org/10.5281/zenodo.25225438) | An observer sees the candidate before reading $n-k$ of $n$ uniform bits adaptively. At fixed error $0<\varepsilon<1$, the optimal output length is $k-\log_2\log_2 k+O_\varepsilon(1)$ as $k$ and $n-k$ grow. | [Lean 4, Theorem 13][exp-lean] |
+| **Randomized branching programs**<br>[PDF, v3][bp] · [Zenodo](https://zenodo.org/records/25227544) | For an explicit polynomial-time function on $N$ uniform bits, even **51% accuracy** requires $\Omega(N\log(N/S))$ expected steps with $1\le S=o(N)$ bits of memory. | [Lean 4, worst-case and expected time][bp-lean] |
+| **Integer multiplication**<br>[PDF, v2][mul] · [Zenodo](https://zenodo.org/records/25278471) | The smallest ordered binary decision diagram for product bit $n-1$ of two unsigned $n$-bit integers has $\Theta(2^{6n/5})$ nodes. | [Lean 4, lower and upper bounds][mul-lean] |
+| **Adaptive exposure**<br>[PDF, v2][exp] · [Zenodo](https://doi.org/10.5281/zenodo.25225438) | An observer sees the candidate before reading $n-k$ of $n$ uniform bits adaptively. At fixed error $0<\varepsilon<1$, the optimal output length is $k-\log_2\log_2 k+O_\varepsilon(1)$ as $k$ and $n-k$ grow. | [Lean 4, Theorem 13][exp-lean] |
 | **Pseudorandomness**<br>[PDF][prg] | An explicit generator with $(1-\Omega(1))n$ seed bits fools circuits of up to $2.49n$ two-input Boolean gates with exponentially small error. | [Preprint and finite checks][prg-guide] |
 | **Quantified derandomization**<br>[PDF][quantified] · [Zenodo][quantified-zenodo] | A polynomial-size list hits nonzero polynomial functions with few roots. A Hamming-ball majority recovers the common bit of [polynomial-size XOR–AND–XOR circuits with rare exceptions](RESEARCH.md#quantified-derandomization-and-shifted-tables). | [Lean 4, hitting sets and majority][quant-lean] · [Scope](RESEARCH.md#proofs-for-preprints) |
-| **Andreev’s problem**<br>[PDF][andreev] · [Zenodo](https://zenodo.org/records/25278220) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] |
+| **Andreev’s problem**<br>[PDF, v2][andreev] · [Zenodo](https://zenodo.org/records/25278220) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] |
 | **Pairwise closure**<br>[PDF][closure] | Admit a ternary row if every pair of its entries occurs in the corresponding columns. Even when the table and its closure agree on all frequencies up to a fixed order, distinguishing unchanged rank over $\mathbb F_3$ from a linear increase to full rank is NP-hard. | [Preprint and finite checks][closure-guide] |
 | **How much irreversibility can local observations miss?**<br>[PDF][capacity] · [Zenodo][capacity-zenodo] | A network can have a detectable arrow of time even when local sensors see independent fair bits. At 10% bit-flip noise, the maximum hidden time asymmetry tends to zero on paths and to about 1.268 bits per site per step on expanders. | [Lean 4, Theorem 1, eq. (7)][capacity-lean] · [Scope][capacity-guide] |
 | **The cost of hidden memory on graphs**<br>[PDF, revised v2][bridge] · [PR #126][pr126] | On expanders with 10% flip noise, the optimal storage rate after ten steps is **0.00833** bits per site under uniform stationarity and **0.53100** when spatial correlations are allowed. In either case, consecutive local snapshots can look independent. | [Lean 4, storage upper bounds under uniform stationarity][bridge-lean] · [Both rates][bridge-guide] |
@@ -74,7 +74,7 @@ Lean checks the linked formal statements under their stated assumptions.
 [arithmetic]: papers/randomized-boolean-branching-programs/arithmetic/arithmetic.pdf
 [exp]: papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
 [exp-lean]: learning-manufacture/lean/ExposureOptimal.lean
-[quantified]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf
+[quantified]: papers/preprints/quantified-derandomization.pdf
 [quantified-zenodo]: https://zenodo.org/records/25300141
 [quant-lean]: learning-manufacture/lean/QuantTheorem.lean
 [closure]: papers/pair-closure-rank/closure.pdf
@@ -82,13 +82,13 @@ Lean checks the linked formal statements under their stated assumptions.
 [prg]: papers/randomized-boolean-branching-programs/parity-trees/main.pdf
 [prg-guide]: papers/randomized-boolean-branching-programs/parity-trees/README.md
 [arrow-code]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/arrow.pdf#page=26
-[capacity]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.pdf
+[capacity]: papers/preprints/local-irreversibility.pdf
 [capacity-zenodo]: https://zenodo.org/records/25321004
 [capacity-lean]: learning-manufacture/lean/IrrevCapTheorem.lean#L289
 [capacity-guide]: RESEARCH.md#local-observations-and-the-arrow-of-time
-[bridge]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf
-[memory-pair]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=38
-[memory-open]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.pdf#page=41
+[bridge]: papers/preprints/hidden-memory-on-graphs.pdf
+[memory-pair]: papers/preprints/hidden-memory-on-graphs.pdf#page=38
+[memory-open]: papers/preprints/hidden-memory-on-graphs.pdf#page=41
 [pr126]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126
 [bridge-lean]: RESEARCH.md#lean-coverage-for-local-observations-and-storage
 [bridge-guide]: RESEARCH.md#reliable-storage-and-time-reversal

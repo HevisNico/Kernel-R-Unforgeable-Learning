@@ -1,8 +1,8 @@
 # Explicit adaptive exposure-resilient functions for slowly growing entropy
 
-**Nicolas Breuillaud** · Preprint and calculations · 15 December 2026
+**Kernel R** · Preprint v2 · 16 December 2026
 
-[Paper (PDF, 20 pages)](exposure.pdf) · [LaTeX source](exposure.tex) · [Lean proofs and assumptions](#lean-proofs) · [Shared layout](../../layout.tex)
+[Paper (PDF, 20 pages)](exposure.pdf) · [Earlier LaTeX source](exposure.tex) · [Lean proofs and assumptions](#lean-proofs) · [Shared layout](../../layout.tex)
 
 [Priority review (PDF, 10 pages)](priority.pdf) · [Review source](priority.tex) · [Search log](priority-searches.csv) · [Literature comparison](prior-work.md)
 
@@ -80,6 +80,8 @@ For $m=n$ and $S=\log_2 n$ the time estimate remains on the scale of the [arithm
 
 ## Reproduction
 
+Compiling the earlier LaTeX draft here overwrites the current PDF (`exposure.pdf`).
+
 Compile from this directory in a checkout with TeX Live. The source imports the [shared layout](../../layout.tex). Run the tests with Python 3.10 or later and assertions enabled.
 
 ~~~sh
@@ -100,7 +102,7 @@ The [recorded output](results.txt) includes exact optimization over all 65,536 b
 
 The inverse checks use all 7,140 nonzero table masks across the 28 two-coordinate sets at length eight, 34,816 ordered moment terms and 1,008 comparisons with binomial moments at eight bits. A negative control at 16 bits varies coordinates 2, 3 and 4 while observing output bits 0 and 1. The centered second-moment gap for symbol zero is $93/131072$ for inversion and $21/128$ for the identity. Only inversion satisfies the comparison threshold $513/32768$. Program contraction is checked on 8,192 inputs across 32 sampled graphs. The final parameter calculations and logarithmic tree-count comparisons use floating point. Eight of the 385 larger-range parameter choices already have an estimated loss at least $k$ and give a vacuous numerical estimate. The statements are asymptotic.
 
-**Research materials.** Breuillaud, Nicolas. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). The [simultaneous translation estimates](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/translations.md) and [arithmetic bounds](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/characters.md) precede these calculations.
+**Research materials.** Kernel R. [Kernel R — Unforgeable Learning](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning). The [simultaneous translation estimates](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/translations.md) and [arithmetic bounds](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/dd68994f976b02276455e4841ea16de85a54405b/papers/randomized-boolean-branching-programs/arithmetic/characters.md) precede these calculations.
 
 ## AI disclosure
 
