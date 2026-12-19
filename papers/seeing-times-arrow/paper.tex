@@ -1,0 +1,201 @@
+\input{layout}
+\begin{document}
+{\color{ink}\bfseries\fontsize{26}{29}\selectfont The communication cost of\\seeing time's arrow\par}
+{\sffamily\color{slate}Kernel R\quad /\quad Research draft 2\quad /\quad 19 December 2026\par}
+\medskip
+Two laboratories watch the same movie. Alice gets every even frame, Bob every odd frame. Both know the dynamics and the displayed time indices. How many bits must they exchange to decide whether the movie is running backwards?
+
+\key{Abstract.} We construct stationary, noisy, local dynamics on bounded-degree expanders. A joint observer can infer the direction of time from two adjacent frames with exponentially small error. The laboratories need communication linear in the frame size for any fixed advantage, however long the movie. We prove this by relating time reversal to distributed independence testing in both directions. Frames two steps apart are independent. We also give a criterion for when a laboratory can infer the direction on its own.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\fill[ink!4] (0,0) rectangle (7.55,3.54);
+\fill[mist] (7.85,0) rectangle (15.4,3.54);
+\node[font=\sffamily\bfseries\small,text=ink] at (3.775,3.13) {Two adjacent frames together};
+\node[font=\sffamily\bfseries\small,text=ink] at (11.625,3.13) {One movie, alternating frames};
+\foreach \x/\lab/\col in {1.32/0/sea,4.14/1/carmine}{
+  \draw[draw=\col,fill=white,line width=.7pt,rounded corners=2pt] (\x,1.68) rectangle (\x+2.10,2.60);
+  \node[text=\col] at (\x+1.05,2.14) {$Z_{\lab}$};
+}
+\draw[ink,semithick] (2.37,1.68) -- (2.37,1.4) -- (5.19,1.4) -- (5.19,1.68);
+\draw[ink,-stealth,semithick] (3.78,1.4)--(3.78,1.12);
+\node[text=ink] at (3.78,.86) {Joint decision};
+\node[text=sea,font=\sffamily\bfseries] at (3.775,.36) {Error $\leq e^{-cn}$};
+\node[text=sea,anchor=east] at (9.67,2.30) {Alice};
+\node[text=carmine,anchor=east] at (9.67,1.43) {Bob};
+\foreach \x/\f/\g in {9.9/0/1,11.02/2/3,12.14/4/5,13.26/6/7}{
+  \draw[sea,fill=white,rounded corners=1.5pt] (\x,2.0) rectangle (\x+.92,2.6);
+  \draw[carmine,fill=white,rounded corners=1.5pt] (\x,1.13) rectangle (\x+.92,1.73);
+  \node[text=sea] at (\x+.46,2.30) {$Z_{\f}$};
+  \node[text=carmine] at (\x+.46,1.43) {$Z_{\g}$};
+}
+\node[text=ink] at (14.63,2.31) {$\cdots$};
+\node[text=ink] at (14.63,1.44) {$\cdots$};
+\node[text=sea,font=\sffamily\bfseries] at (11.625,.46) {Success $\leq 1/2+e^{-cn}$ for $b\leq c'n$};
+\end{tikzpicture}
+\end{center}
+\vspace{-5pt}
+\boxline{\textbf{Theorem 1.} Fix $0<p<1/2$ and a bounded-degree expander sequence. There exist $R,c,c'>0$ such that each sufficiently large $n$-vertex graph in the sequence admits a stationary binary Markov chain of update radius $R$ with independent final flips of rate $p$. Consider a movie with $T\ge1$ transitions and equal prior probabilities.
+\begin{itemize}\setlength\itemsep{0pt}\setlength\parsep{1pt}\setlength\topsep{1pt}
+\item A joint observer achieves error at most $e^{-cnT}$, or $e^{-cn}$ using just one adjacent pair.
+\item With alternating ownership and at most $c'n$ bits exchanged in total, the advantage over guessing is at most $e^{-cn}$, even with interaction and prior entanglement.
+\end{itemize}
+These bounds hold for testing forward against reverse and for testing forward against independent frames with the same marginal.}
+\sect{Why the split matters}
+One frame costs $n$ bits to send. This gives a matching upper bound in order. With any other fixed assignment of whole frames to two labs, one lab holds a consecutive pair. It can decide and, if necessary, send its decision in one bit. So alternation is the only hard split, up to exchanging the labs.
+
+\sect{Scope}
+Earlier work classifies trajectories [1] and limits local measurements [2]. Here each lab can process all its frames without computational restrictions. The graph masks and the noise estimate come from [2--4]. The new argument concerns the communication between observers. The model tests statistical reversal with fixed site labels. Relating this quantity to heat requires a physical model.
+
+\pagehead{01\quad / \quad REDUCTION}{How a single movie encodes a test of independence}
+All decisions use equal priors. Advantage means success minus $1/2$, optimized over protocols with worst-case cost at most $b$ under the rules on page 3. Let $K$ be a symmetric, strictly positive joint law on a finite alphabet squared, with marginal $\mu$. Write $\indep=\upi$. Let $\db_b(N)$ be the advantage for $K^{\otimes N}$ against $\indep^{\otimes N}$ when Alice gets the first entries and Bob the second entries.
+
+\sect{A stationary chain}
+Draw independent links $(A_t,B_{t+1})\sim K$ for integer $t$. Display the frames $Z_t=(A_t,B_t)$, $0\le t\le T$. Thus $B_0$ and $A_T$ are independent boundary draws from $\mu$. The frame marginal is $\indep$ and the transition is
+\[
+ P((a,b),(a',b'))=\mu(a')\,K(a,b')/\mu(a).
+\]
+Consecutive frames share one link. Blocks separated by at least two time steps are independent. This is a one-dependent Markov chain in the terminology of [5].
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\foreach \base/\tit in {0/Forward,7.88/Reverse}{
+\begin{scope}[xshift=\base cm]
+\fill[ink!4] (0,0) rectangle (7.52,2.83);
+\node[text=ink,font=\sffamily\bfseries\small] at (3.76,2.50) {\tit};
+\foreach \i/\col in {0/sea,1/carmine,2/sea,3/carmine,4/sea}{
+ \pgfmathsetmacro{\xx}{1.05+1.355*\i}
+ \draw[fill=white,draw=\col,rounded corners=2pt,line width=.5pt] (\xx-.43,.55) rectangle (\xx+.43,2.13);
+ \node[text=\col] at (\xx,1.8) {$A_{\i}$};
+ \node[text=\col] at (\xx,.88) {$B_{\i}$};
+ \node[text=\col,font=\sffamily\scriptsize] at (\xx,.24) {$t=\i$};
+}
+\foreach \i in {0,1,2,3}{
+ \pgfmathsetmacro{\xx}{1.05+1.355*\i}
+ \ifdim\base pt=0pt
+ \draw[ink,line width=.8pt] (\xx+.27,1.65) -- (\xx+1.085,1.03);
+ \else
+ \draw[ink,line width=.8pt] (\xx+.27,1.03) -- (\xx+1.085,1.65);
+ \fi
+}
+\end{scope}}
+\end{tikzpicture}
+\par\vspace{-4pt}{\small\color{slate}Each line joins a pair with law $K$. Different lines are independent. \textcolor{sea}{Alice} and \textcolor{carmine}{Bob} own alternate columns.}
+\end{center}
+\vspace{-4pt}
+Let $F_T$ be this path law, $R_T$ the law of the reversed list of frames, and $I_T$ the law of independent frames. Let $\ab_b(T)$ and $\dc_b(T)$ denote the respective advantages for $F_T$ against $R_T$ and $F_T$ against $I_T$ under alternating ownership.
+\boxline{\textbf{Theorem 2.} For every $b\ge0$ and $T\ge1$,
+\[
+ \db_b(\lceil T/2\rceil)\ \le\ \ab_b(T)\ \le\ 2\db_b(T),
+ \qquad \dc_b(T)=\db_b(T). \tag{1}
+\]}
+\textit{Proof.} Every forward link crosses the two labs. Regroup the coordinates into $T$ links, placing Alice's entry first. Symmetry of $K$ makes every link have the same law. The two unused boundary entries can be sampled locally. This converts the forward versus independent test in either direction at no cost. The reverse versus independent test has the same property. The triangle inequality for the acceptance probability of each fixed protocol gives the upper bound.
+
+For the lower bound retain forward links starting at $t\equiv0,1\pmod4$, $0\le t<T$. There are at least $\lceil T/2\rceil$ of them. A reverse link could join two retained entries only if their start indices differed by two. This never happens. Thus under reversal all retained entries are independent, and forward they give independent $K$-pairs. Discard any surplus.\done
+
+\sect{How much evidence does the whole movie contain?}
+For $g=K/\indep$, the likelihood ratios to $I_T$ are products of $g(A_t,B_{t+1})$ forward and $g(A_{t+1},B_t)$ backward. Each backward pair has law $\indep$ under $F_T$. Taking base-two logs and expectations gives
+\[
+ \kl(F_T\Vert R_T)=T\,[\kl(K\Vert \indep)+\kl(\indep\Vert K)]. \tag{2}
+\]
+
+\pagehead{02\quad / \quad COMMUNICATION}{A bound uniform in the number of observations}
+Bob decides locally after an interactive protocol on a public binary tree. Computation, private and shared randomness, and finite prior entanglement independent of the data are free. Count each classical bit once and each qubit twice, by teleportation [6]. The full transcript costs at most $b$ bits. Timing and silence carry no extra information.
+
+\sect{From maximal correlation to testing}
+Write $\rho(K)$ for the largest absolute correlation between real functions of the two entries, with value zero for a constant marginal. This is the norm of conditional expectation on centered $L^2(\mu)$.
+\boxline{\textbf{Lemma 3.} For all $b\ge0$ and $N,T\ge1$,
+\[
+ \db_b(N)\le 2^{b/2-1}\rho(K), \qquad
+ \ab_b(T)\le 2^{b/2}\rho(K). \tag{3}
+\]}
+\textit{Proof.} The conditional operator for $N$ pairs is a tensor power. In the orthogonal decomposition into constant and centered factors, each nonconstant block has at least one factor of norm $\rho$ and all others have norm at most one [7]. Applying this estimate coordinatewise and using Cauchy--Schwarz gives, for vectors $u_x,v_y$ indexed by the two data arrays,
+\[
+ \left|(\E_{K^{\otimes N}}-\E_{\indep^{\otimes N}})\langle u_x,v_y\rangle\right|
+ \le \rho(K)\sqrt{\E\|u_x\|^2\,\E\|v_y\|^2}. \tag{4}
+\]
+Fix public coins and teleport any qubits. Given $x,y$, the probability of a fixed transcript $t$ together with acceptance has the form $\langle\psi|A_t(x)\otimes B_t(y)|\psi\rangle$. Here $\psi$ purifies the shared state and $0\le A_t,B_t\le I$. Indeed, fixing the messages in both directions leaves a local trace-nonincreasing operation on each side. Apply its adjoint to the identity, including Bob's acceptance in his operation.
+
+Use (4) with $(A_t\otimes I)\psi$ and $(I\otimes B_t)\psi$. Since $A_t^2\le A_t$ and likewise for $B_t$, the gap for transcript $t$ is at most $\rho\sqrt{p_t}$. Here $p_t$ is its accepting probability for independent inputs when the shared state is replaced by the product of its marginals. This replacement defines one valid protocol for all branches, so $\sum_t p_t\le1$.
+
+At most $2^b$ transcripts occur. Cauchy--Schwarz bounds the acceptance gap by $2^{b/2}\rho$. Average over public coins and halve the gap for equal priors. Equation (1) gives the movie bound.\done
+
+\sect{What the estimate uses}
+This is a factorization argument [8]. Guruswami and Radhakrishnan [9] study communication for agreement distillation, with hypercontractive lower bounds. Beigi [10, Thm.~2] proves tensorization and local data processing for quantum maximal correlation. Here the observations are classical. The transcript argument handles the additional entanglement available to the observers.
+
+\sect{When can one laboratory tell?}
+For any positive finite stationary Markov chain with transition $P$ and reversed transition $P^*$, a single lab sees transition $P^2$ or $(P^*)^2$. If these coincide, the lab's entire record has the same law in either direction. Otherwise some two-frame frequency at lag two differs. The ergodic theorem lets the lab decide with error tending to zero as $T$ grows. Thus long movies impose an additional condition. Our chain has $P^2(z,\cdot)=\indep$ for every $z$.
+
+This criterion rules out directly reusing the three-word cycle in [2,3]. After two steps the shifts are $+2$ and $-2$ modulo three. They read different words. The sum of two independent copies of a nonuniform additive noise on a binary space remains nonuniform, since its Walsh coefficients are squared. Hence the two-step kernels differ.
+
+\pagehead{03\quad / \quad CONSTRUCTION}{A local process that hides the direction of time}
+A graph has $n$ binary sites. Each step computes ideal outputs from bits and fresh independent site seeds within radius $R$, then flips each output independently with probability $p$. Seed neighborhoods can overlap. Let $h$ denote binary entropy in bits and put $r=1-2p$.
+
+\sect{One noisy link}
+Use $m$ disjoint pairs of nearby vertices as two words $A,B\in\bits^m$. Take a linear space $W\subseteq\bits^m$ of dimension $d$ whose uniform law is uniform on every set of at most $k$ coordinates. Let
+\[
+ A_{t+1}\sim\mathrm{Unif}(\bits^m), \qquad
+ B_{t+1}=A_t\oplus U_t\oplus E_t,\qquad
+ U_t\sim\mathrm{Unif}(W),\quad E_t\sim\mathrm{Bern}(p)^{\otimes m}. \tag{5}
+\]
+All fresh draws are independent. Reset the first word and unused sites with fair bits before their final flips. Write $q$ for the law of $U_t\oplus E_t$. Then $K(a,b)=2^{-m}q(a\oplus b)$ is positive and symmetric. Starting at the uniform law gives exactly the chain on page 2, up to independent unused sites.
+
+\key{Separate observers.} For a Walsh character indexed by a nonempty set $S$, the conditional expectation operator multiplies it by $r^{|S|}\mathbf{1}_{S\in W^\perp}$, identifying $S$ with its indicator vector. This follows by averaging over the mask and then the flips [4]. All terms of weight at most $k$ vanish. Orthogonality gives $\rho(K)\le r^{k+1}$. By (3) the advantage is at most $2^{b/2}r^{k+1}$ for every movie length.
+
+\key{Joint observer.} Fix $p<\tau<1/2$. Declare forward if $A_0\oplus B_1$ is within Hamming distance $\tau m$ of $W$. Forward, this residual has law $q$. Under either alternative it is uniform. Hoeffding's inequality and a union of Hamming balls bound the worst-case error by
+\[
+ \delta=e^{-2m(\tau-p)^2}+2^{d-m(1-h(\tau))}. \tag{6}
+\]
+For $L=\lceil T/2\rceil$ of the links selected in the proof of (1), the tests are independent under each hypothesis. A majority vote has error at most $2^L\delta^{L/2}$ by a union bound. The joint test may require exhaustive search.
+
+\sect{Realizing the masks on an expander}
+Take an expansion constant $a>0$ up to size $\lfloor n/2\rfloor$ and $0<\eta<\min(1/4,1-h(\tau))$. Lemma 4 of [3] gives $m=\Omega(n)$ disjoint triples of diameter at most four and a binary matrix with one row per triple, at most $\eta m$ columns and any $k=\Omega(n)$ rows independent. Columns are attached to vertices within fixed distance of all their incident centers. Use two sites of each triple for (5), leaving the third free to reset. Each column supplies one fresh fair bit to the matrix. Its image is the desired $W$. Adding four to the matrix radius suffices.
+
+\key{Growth of the evidence.} Since $H(q)\le d+mh(p)$ and $\kl(K\Vert\indep)=m-H(q)$, equation (2) gives
+\[
+  \kl(F_T\Vert R_T)\ge Tm[1-h(p)-\eta]=\Omega(nT).
+\]
+Thus every added transition contributes order $n$ bits of expected log likelihood ratio, even as the distributed advantage stays small. In particular, (3) requires at least $2(k+1)\log_2(1/r)+2\log_2\epsilon$ bits for advantage $\epsilon>0$.
+
+Now (6) is $e^{-\Omega(n)}$ and (3) is exponentially small for $b\le c'n$ with $c'$ sufficiently small. The majority bound proves Theorem 1 after choosing a common $c>0$.\done
+
+\sect{A finite scale}
+For $m=4096$, $k=64$, $p=0.1$ and $\tau=0.2$, a fair random $4096\times512$ binary matrix has a dependent set of at most 64 rows with probability at most $2^{-512}\sum_{j=1}^{64}\binom{4096}{j}<10^{-11}$. A good matrix gives an $8192$-bit frame. The joint error is below $3\times10^{-36}$, while 20 bits give success at most $1/2+2^{10}(0.8)^{65}<0.50052$. This is an existence bound. The finite matrix may be dense.
+
+\pagehead{04\quad / \quad CONTEXT}{Two meanings of a small communication budget}
+\sect{Zero rate at fixed frame size}
+Ahlswede and Csisz\'ar [11] study hypothesis testing with a rate constraint, including testing against independence. Among the classical results of Han [12] and Shalaby and Papamarcou [13] is the following zero-rate law. For fixed full-support finite i.i.d.\ hypotheses $P,Q$, one-way communication of $o(N)$ bits and a fixed type-I error cap in $(0,1)$, the optimal type-II exponent per sample is
+\[
+  \min_{V:\,V_X=P_X,\ V_Y=P_Y}\kl(V\Vert Q).
+\]
+When both marginals coincide, $V=Q$ is feasible and the exponent is zero. Shalaby and Papamarcou [14] also study exponents for distributed detection of Markov sources.
+
+\key{A zero exponent allows consistent testing.} For distinct $P,Q$, pick a cell $(x,y)$ with probability gap $\Delta>0$. Alice sends one indicator of $X_i=x$ on each of $\lfloor\sqrt N\rfloor$ samples. Bob counts simultaneous hits with $Y_i=y$ and compares the empirical cell frequency with the midpoint. Both errors are at most $\exp(-\lfloor\sqrt N\rfloor\Delta^2/2)$. The rate and both errors go to zero.
+
+\sect{Total bits as the frame grows}
+Theorem 1 lets $n$ grow and bounds advantage uniformly over all movie lengths at total cost $b\le c'n$. At fixed $n$, sending more and more observations eventually exceeds that budget. Related work studies extra samples for independence tests [15] and interactive correlation estimation with unlimited samples [16].
+
+\key{A strict difference.} Against independent frames, the two-step kernel must reset to stationarity or Bob alone detects dependence. The graph supplement shows that at $10\%$ noise on expanders the maximum hidden mutual information per site drops from about $0.531$ for independent pairs to at most $0.5$ for movies. This bound concerns the independence test.
+
+\key{Limits.} The construction uses independent links. General chains with long memory and the exact linear coefficient of communication remain outside our results.
+
+\sect{References and provenance}
+\begingroup\fontsize{9}{10.6}\selectfont\setlength{\parskip}{1.7pt}
+[1] A. Seif, M. Hafezi and C. Jarzynski. \doi{10.1038/s41567-020-1018-2}{Machine learning the thermodynamic arrow of time}. Nat. Phys. 17 (2021).\par
+[2--4] Kernel R, \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126}{PR 126} (2026). [2] \krref{arrow}{Can every local observer miss the arrow of time?}, \S9. [3] \doi{10.5281/zenodo.25321004}{How much irreversibility can local observations miss?}, Lemma 4. [4] \krref{records}{What does a reliable memory require?}, \S5.\par
+[5] J. Aaronson, D. Gilat and M. Keane. \doi{10.1007/BF01060435}{On the structure of 1-dependent Markov chains}. J. Theor. Probab. 5 (1992).\par
+[6] C. H. Bennett et al. \doi{10.1103/PhysRevLett.70.1895}{Teleporting an unknown quantum state via dual classical and Einstein-Podolsky-Rosen channels}. PRL 70 (1993).\par
+[7] H. S. Witsenhausen. \doi{10.1137/0128010}{On sequences of pairs of dependent random variables}. SIAM J. Appl. Math. 28 (1975).\par
+[8] N. Linial and A. Shraibman (2009). \doi{10.1002/rsa.20232}{Lower bounds in communication complexity based on factorization norms}.\par
+[9] V. Guruswami and J. Radhakrishnan. \doi{10.4230/LIPIcs.CCC.2016.6}{Tight bounds for communication-assisted agreement distillation}. CCC (2016).\par
+[10] S. Beigi. \doi{10.1063/1.4818985}{A new quantum data processing inequality}. J. Math. Phys. 54, 082202 (2013).\par
+[11] R. Ahlswede and I. Csisz\'ar. \doi{10.1109/TIT.1986.1057194}{Hypothesis testing with communication constraints}. IEEE Trans. Inf. Theory 32 (1986).\par
+[12] T. S. Han. \doi{10.1109/TIT.1987.1057383}{Hypothesis testing with multiterminal data compression}. IEEE Trans. Inf. Theory 33 (1987).\par
+[13] H. M. H. Shalaby and A. Papamarcou. \doi{10.1109/18.119685}{Multiterminal detection with zero-rate data compression}. IEEE TIT 38 (1992).\par
+[14] H. M. H. Shalaby and A. Papamarcou. \doi{10.1109/18.312162}{Error exponents for distributed detection of Markov sources}. IEEE TIT 40 (1994).\par
+[15] K. R. Sahasranand and H. Tyagi. \doi{10.1109/ISIT.2018.8437584}{Extra samples can reduce the communication for independence testing}. ISIT 2018.\par
+[16] U. Hadar et al. \href{https://arxiv.org/abs/1901.09100}{Communication complexity of estimating correlations}. arXiv:1901.09100.\par
+\smallskip
+\textbf{Research roles.} Nicolas Breuillaud coordinates Kernel R. ChatGPT (OpenAI) developed the two-laboratory argument and drafted this letter using [2--4]. Independent verification and a full priority review are pending.
+\endgroup
+\end{document}

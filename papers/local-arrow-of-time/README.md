@@ -109,6 +109,8 @@ Imagine watching a network through movable sensors. Pick any sites, change them 
 
 Yes, on some networks. The paper proposes a geometric criterion for when this can happen, and proves the converse for an entire class of local dynamics.
 
+What if two observers see every site but receive alternating frames? [The communication cost of seeing time's arrow](../seeing-times-arrow/README.md) studies how many bits they must exchange to identify the direction of a single movie.
+
 ## Can local data predict a global experiment?
 
 The answer depends on what the instrument records and what the prediction must preserve. The three earlier papers here have distinct observation models.
