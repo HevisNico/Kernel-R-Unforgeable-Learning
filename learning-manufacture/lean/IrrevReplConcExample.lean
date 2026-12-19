@@ -19,6 +19,11 @@ and the new `b` is the old `a` seen through a flip of rate `p`.
   (`P(0 | 0) = ((1-p)/2)^m > 4^{-m} = π(0)`, so `P ≠ Π`), `infoDensity_pair_pos`
   (`i(0, 0) > 0`) and `jointLaw_pair_lt` (`J(y, x) < J(x, y)` for `x = 0` and `y = (1, 0)` on
   every block, so `J ≠ J^rev` and `s(x, y) > 0`).
+* Exact values: `timeAsymmetry_pair`: `σ = Γ / 2` with `Γ = (1/2 - p) log₂((1-p)/p)`
+  (`relEnt_rev_pair`: `D(J ‖ J^rev) = m Γ`; forward, `b' ⊕ a` is a flip of rate `p`, backward,
+  `a' ⊕ b` is a fair bit), and `mutualInfo_pair`: `I(X; Y) = m C_1`, `C_1 = 1 - H_b(p)`. Hence
+  `σ > 0` and `I(X; Y) > 0` for `m ≥ 1`, `0 < p < 1/2` (`timeAsymmetry_pair_pos`,
+  `mutualInfo_pair_pos`).
 * `pair_hypotheses` collects these facts and `pair_scores_absDev` applies `scores_absDev`.
 -/
 
@@ -238,10 +243,225 @@ theorem asymScore_pair_pos (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2)
     positivity
   exact Real.logb_pos one_lt_two ((one_lt_div hpos).2 h)
 
+/-! ## Exact time asymmetry and memory: `σ = Γ / 2` and `I(X; Y) = m C_1` -/
+
+/-- Summing a product of site factors against a function of one site `v₀`, when the factors of
+the other sites sum to one. -/
+theorem sum_prod_mul_site {W : Type*} [Fintype W] [DecidableEq W] (r : W → Bool → ℝ) (v₀ : W)
+    (hr : ∀ v, v ≠ v₀ → r v true + r v false = 1) (g : Bool → ℝ) :
+    ∑ y : Config W, (∏ v, r v (y v)) * g (y v₀) = r v₀ true * g true + r v₀ false * g false := by
+  have hpt : ∀ y : Config W, (∏ v, r v (y v)) * g (y v₀) =
+      ∏ v, (if v = v₀ then r v (y v) * g (y v) else r v (y v)) := by
+    intro y
+    rw [← mul_prod_erase univ (fun v => if v = v₀ then r v (y v) * g (y v) else r v (y v))
+      (mem_univ v₀), ← mul_prod_erase univ (fun v => r v (y v)) (mem_univ v₀),
+      ite_eq_left (rfl : v₀ = v₀)]
+    have : ∏ v ∈ univ.erase v₀, (if v = v₀ then r v (y v) * g (y v) else r v (y v)) =
+        ∏ v ∈ univ.erase v₀, r v (y v) :=
+      prod_congr rfl fun v hv => ite_eq_right (ne_of_mem_erase hv)
+    rw [this]
+    ring
+  simp only [hpt]
+  refine (sum_prod_sites fun v b => if v = v₀ then r v b * g b else r v b).trans ?_
+  rw [← mul_prod_erase univ _ (mem_univ v₀), ite_eq_left (rfl : v₀ = v₀),
+    ite_eq_left (rfl : v₀ = v₀)]
+  rw [prod_eq_one fun v hv => by
+    rw [ite_eq_right (ne_of_mem_erase hv), ite_eq_right (ne_of_mem_erase hv)]
+    exact hr v (ne_of_mem_erase hv), mul_one]
+
+/-- The kernel in row form: the factor of site `v` reads `y v` only. -/
+def rowFactor (p : ℝ) (x : Config (Fin m × Bool)) (v : Fin m × Bool) (b : Bool) : ℝ :=
+  if v.2 then flipProb p (xor (x (v.1, false)) b) else 1 / 2
+
+theorem rowFactor_add (p : ℝ) (x : Config (Fin m × Bool)) (v : Fin m × Bool) :
+    rowFactor p x v true + rowFactor p x v false = 1 := by
+  unfold rowFactor
+  by_cases h : v.2 = true
+  · rw [ite_eq_left h, ite_eq_left h]
+    cases x (v.1, false) <;> simp [flipProb]
+  · rw [ite_eq_right h, ite_eq_right h]
+    norm_num
+
+/-- `E_J g(X, Y_{v₀})` for the blocks: only the factor of `v₀` matters. -/
+theorem expectJ_pair_site (p : ℝ) (v₀ : Fin m × Bool) (g : Config (Fin m × Bool) → Bool → ℝ) :
+    expectJ (pairKernel p) uniformLaw (fun x y => g x (y v₀)) =
+      ∑ x, uniformLaw x *
+        (rowFactor p x v₀ true * g x true + rowFactor p x v₀ false * g x false) := by
+  unfold expectJ jointLaw
+  refine sum_congr rfl fun x _ => ?_
+  rw [← sum_prod_mul_site (rowFactor p x) v₀ (fun v _ => rowFactor_add p x v) (g x), mul_sum]
+  refine sum_congr rfl fun y _ => ?_
+  rw [mul_assoc]
+  rfl
+
+theorem expectJ_sum {V : Type*} [Fintype V] [DecidableEq V] {ι : Type*} (s : Finset ι)
+    (P : Config V → Config V → ℝ) (π : Config V → ℝ) (F : ι → Config V → Config V → ℝ) :
+    expectJ P π (fun x y => ∑ i ∈ s, F i x y) = ∑ i ∈ s, expectJ P π (F i) := by
+  unfold expectJ
+  simp only [mul_sum]
+  calc _ = ∑ x, ∑ i ∈ s, ∑ y, jointLaw P π x y * F i x y :=
+        sum_congr rfl fun x _ => sum_comm
+    _ = _ := sum_comm
+
+theorem expectJ_sub {V : Type*} [Fintype V] [DecidableEq V] (P : Config V → Config V → ℝ)
+    (π : Config V → ℝ) (F F' : Config V → Config V → ℝ) :
+    expectJ P π (fun x y => F x y - F' x y) = expectJ P π F - expectJ P π F' := by
+  unfold expectJ
+  simp only [mul_sub, sum_sub_distrib]
+
+theorem sum_uniformLaw_pair : ∑ x : Config (Fin m × Bool), uniformLaw x = 1 :=
+  isStationary_coin.isLaw.sum_eq_one
+
+/-- The forward flip term: `E_J log₂ flipProb p (X_{a_i} ⊕ Y_{b_i}) = -H_b(p)` (shifted by `c`). -/
+theorem expectJ_pair_forward (p c : ℝ) (i : Fin m) :
+    expectJ (pairKernel p) uniformLaw
+        (fun x y => c + logb 2 (flipProb p (xor (x (i, false)) (y (i, true))))) =
+      c - binEntBits p := by
+  refine (expectJ_pair_site p (i, true)
+    (fun x b => c + logb 2 (flipProb p (xor (x (i, false)) b)))).trans ?_
+  have hpt : ∀ x : Config (Fin m × Bool), rowFactor p x (i, true) true *
+      (c + logb 2 (flipProb p (xor (x (i, false)) true))) + rowFactor p x (i, true) false *
+      (c + logb 2 (flipProb p (xor (x (i, false)) false))) = c - binEntBits p := by
+    intro x
+    rw [binEntBits_eq]
+    unfold rowFactor
+    cases x (i, false) <;> simp [flipProb] <;> ring
+  simp only [hpt]
+  rw [← sum_mul, sum_uniformLaw_pair, one_mul]
+
+theorem expectJ_pair_forward₀ (p : ℝ) (i : Fin m) :
+    expectJ (pairKernel p) uniformLaw
+        (fun x y => logb 2 (flipProb p (xor (x (i, false)) (y (i, true))))) = -binEntBits p := by
+  simpa using expectJ_pair_forward p 0 i
+
+/-- The backward flip term: `E_J log₂ flipProb p (Y_{a_i} ⊕ X_{b_i}) = (log₂ p + log₂(1-p)) / 2`:
+the new `a_i` is a fresh fair bit. -/
+theorem expectJ_pair_backward (p : ℝ) (i : Fin m) :
+    expectJ (pairKernel p) uniformLaw
+        (fun x y => logb 2 (flipProb p (xor (y (i, false)) (x (i, true))))) =
+      (logb 2 p + logb 2 (1 - p)) / 2 := by
+  refine (expectJ_pair_site p (i, false)
+    (fun x b => logb 2 (flipProb p (xor b (x (i, true)))))).trans ?_
+  have hpt : ∀ x : Config (Fin m × Bool), rowFactor p x (i, false) true *
+      logb 2 (flipProb p (xor true (x (i, true)))) + rowFactor p x (i, false) false *
+      logb 2 (flipProb p (xor false (x (i, true)))) = (logb 2 p + logb 2 (1 - p)) / 2 := by
+    intro x
+    unfold rowFactor
+    cases x (i, true) <;> simp [flipProb] <;> ring
+  simp only [hpt]
+  rw [← sum_mul, sum_uniformLaw_pair, one_mul]
+
+/-- The kernel as a product over the blocks. -/
+theorem pairKernel_eq_blocks (p : ℝ) (x y : Config (Fin m × Bool)) :
+    pairKernel p x y = ∏ i, (flipProb p (xor (x (i, false)) (y (i, true))) * (1 / 2)) := by
+  unfold pairKernel
+  rw [Fintype.prod_prod_type]
+  simp [pairFactor]
+
+theorem pairBlock_pos {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (b : Bool) :
+    0 < flipProb p b * (1 / 2) :=
+  mul_pos (flipProb_pos hp0 hp1 b) (by norm_num)
+
+/-- The log-likelihood ratio of the forward and the reversed pair, block by block. -/
+theorem logb_jointLaw_pair {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (x y : Config (Fin m × Bool)) :
+    logb 2 (jointLaw (pairKernel p) uniformLaw x y / jointLaw (pairKernel p) uniformLaw y x) =
+      ∑ i, (logb 2 (flipProb p (xor (x (i, false)) (y (i, true)))) -
+        logb 2 (flipProb p (xor (y (i, false)) (x (i, true))))) := by
+  unfold jointLaw
+  have hu : uniformLaw y = uniformLaw x := rfl
+  have hu0 : uniformLaw x ≠ 0 := by unfold uniformLaw; positivity
+  rw [hu, mul_div_mul_left _ _ hu0, pairKernel_eq_blocks, pairKernel_eq_blocks,
+    Real.logb_div (prod_pos fun i _ => pairBlock_pos hp0 hp1 _).ne'
+      (prod_pos fun i _ => pairBlock_pos hp0 hp1 _).ne',
+    Real.logb_prod _ _ fun i _ => (pairBlock_pos hp0 hp1 _).ne',
+    Real.logb_prod _ _ fun i _ => (pairBlock_pos hp0 hp1 _).ne', ← sum_sub_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  rw [Real.logb_mul (flipProb_pos hp0 hp1 _).ne' (by norm_num),
+    Real.logb_mul (flipProb_pos hp0 hp1 _).ne' (by norm_num)]
+  ring
+
+/-- `D(J ‖ J^rev) = m Γ` with `Γ = (1/2 - p) log₂((1-p)/p)`. -/
+theorem relEnt_rev_pair {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    ∑ x, ∑ y, jointLaw (pairKernel (m := m) p) uniformLaw x y *
+        logb 2 (jointLaw (pairKernel p) uniformLaw x y / jointLaw (pairKernel p) uniformLaw y x) =
+      m * asymConst p := by
+  have h := expectJ_sum univ (pairKernel (m := m) p) uniformLaw fun i x y =>
+    logb 2 (flipProb p (xor (x (i, false)) (y (i, true)))) -
+      logb 2 (flipProb p (xor (y (i, false)) (x (i, true))))
+  simp only [expectJ_sub, expectJ_pair_forward₀, expectJ_pair_backward] at h
+  unfold expectJ at h
+  beta_reduce at h
+  simp only [logb_jointLaw_pair hp0 hp1]
+  rw [h, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, asymConst, logOdds_eq hp0 hp1,
+    binEntBits_eq]
+  ring
+
+/-- **The time asymmetry of the blocks is exactly `σ = Γ / 2`** (`n = 2m` sites). -/
+theorem timeAsymmetry_pair (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    timeAsymmetry (pairKernel (m := m) p) uniformLaw = asymConst p / 2 := by
+  unfold timeAsymmetry
+  rw [relEnt_rev_pair hp0 hp1, Fintype.card_prod, Fintype.card_fin, Fintype.card_bool]
+  have : (m : ℝ) ≠ 0 := by exact_mod_cast hm.ne'
+  push_cast
+  field_simp
+
+theorem asymConst_pos {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) : 0 < asymConst p := by
+  unfold asymConst logOdds
+  refine mul_pos (by linarith) (Real.logb_pos one_lt_two ?_)
+  rw [one_lt_div hp0]
+  linarith
+
+/-- The blocks are not reversible: `σ > 0` for `m ≥ 1` and `0 < p < 1/2`. -/
+theorem timeAsymmetry_pair_pos (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) :
+    0 < timeAsymmetry (pairKernel (m := m) p) uniformLaw := by
+  rw [timeAsymmetry_pair hm hp0 (by linarith)]
+  linarith [asymConst_pos hp0 hp]
+
+/-- The information density of the blocks, block by block. -/
+theorem infoDensity_pair {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (x y : Config (Fin m × Bool)) :
+    infoDensity (pairKernel p) uniformLaw x y =
+      ∑ i, (1 + logb 2 (flipProb p (xor (x (i, false)) (y (i, true))))) := by
+  unfold infoDensity
+  rw [uniformLaw_pair, pairKernel_eq_blocks, Fintype.prod_prod_type,
+    Real.logb_div (prod_pos fun i _ => pairBlock_pos hp0 hp1 _).ne' (by positivity),
+    Real.logb_prod _ _ fun i _ => (pairBlock_pos hp0 hp1 _).ne',
+    Real.logb_prod _ _ fun i _ => by positivity, ← sum_sub_distrib]
+  refine sum_congr rfl fun i _ => ?_
+  have hf := flipProb_pos hp0 hp1 (xor (x (i, false)) (y (i, true)))
+  rw [Fintype.prod_bool, ← Real.logb_div (pairBlock_pos hp0 hp1 _).ne' (by norm_num),
+    show flipProb p (xor (x (i, false)) (y (i, true))) * (1 / 2) / (1 / 2 * (1 / 2)) =
+      2 * flipProb p (xor (x (i, false)) (y (i, true))) by ring,
+    Real.logb_mul two_ne_zero hf.ne', Real.logb_self_eq_one one_lt_two]
+
+/-- **The mutual information of the blocks is exactly `I(X; Y) = m C_1`**, `C_1 = 1 - H_b(p)`. -/
+theorem mutualInfo_pair {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1) :
+    mutualInfo (pairKernel (m := m) p) uniformLaw = m * capOne p := by
+  rw [← expectJ_infoDensity (isStationary_pair p)]
+  have h := expectJ_sum univ (pairKernel (m := m) p) uniformLaw fun i x y =>
+    1 + logb 2 (flipProb p (xor (x (i, false)) (y (i, true))))
+  simp only [expectJ_pair_forward] at h
+  unfold expectJ at h ⊢
+  beta_reduce at h
+  simp only [infoDensity_pair hp0 hp1]
+  rw [h, sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, capOne]
+
+theorem capOne_pos {p : ℝ} (hp : p ≠ 1 / 2) : 0 < capOne p := by
+  unfold capOne binEntBits
+  have hl : 0 < Real.log 2 := Real.log_pos one_lt_two
+  have h := Real.binEntropy_lt_log_two.2 (show p ≠ 2⁻¹ by rwa [← one_div])
+  have : Real.binEntropy p / Real.log 2 < 1 := (div_lt_one hl).2 h
+  linarith
+
+/-- The blocks carry memory: `I(X; Y) > 0` for `m ≥ 1` and `0 < p < 1/2`. -/
+theorem mutualInfo_pair_pos (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) :
+    0 < mutualInfo (pairKernel (m := m) p) uniformLaw := by
+  rw [mutualInfo_pair hp0 (by linarith)]
+  exact mul_pos (by exact_mod_cast hm) (capOne_pos (by linarith))
+
 /-! ## The hypotheses of Lemma 2 and of the score bounds hold -/
 
 /-- For `m ≥ 1` and `0 < p < 1/2`, the blocks form a flip system on a graph of degree one with
-`P² = Π`, while `P ≠ Π` and the pair is not reversible. -/
+`P² = Π`, while `P ≠ Π`, the pair is not reversible, `σ > 0` and `I(X; Y) > 0`. -/
 theorem pair_hypotheses (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) :
     IsFlipSystem (pairGraph m) 1 p (pairKernel p) uniformLaw ∧
       MaxDegreeLE (pairGraph m) 1 ∧
@@ -249,9 +469,12 @@ theorem pair_hypotheses (hm : 0 < m) {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) :
         uniformLaw y) ∧
       pairKernel p (pairZero m) (pairZero m) ≠ uniformLaw (pairZero m) ∧
       jointLaw (pairKernel p) uniformLaw (pairZero m) (pairOne m) ≠
-        jointLaw (pairKernel p) uniformLaw (pairOne m) (pairZero m) :=
+        jointLaw (pairKernel p) uniformLaw (pairOne m) (pairZero m) ∧
+      0 < timeAsymmetry (pairKernel (m := m) p) uniformLaw ∧
+      0 < mutualInfo (pairKernel (m := m) p) uniformLaw :=
   ⟨pair_isFlipSystem hp0.le (by linarith), maxDegreeLE_pairGraph le_rfl, pairKernel_sq p,
-    (uniformLaw_lt_pairKernel hm hp).ne', (jointLaw_pair_lt hm hp0.le hp).ne'⟩
+    (uniformLaw_lt_pairKernel hm hp).ne', (jointLaw_pair_lt hm hp0.le hp).ne',
+    timeAsymmetry_pair_pos hm hp0 hp, mutualInfo_pair_pos hm hp0 hp⟩
 
 /-- `scores_absDev` for the blocks: both scores have mean absolute deviation at most `e(n) n`
 with `n = 2m` and `e(n) → 0`. -/
