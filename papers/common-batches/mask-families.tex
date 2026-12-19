@@ -1,0 +1,491 @@
+% Continuation of witnesses.tex
+\subsection{Changing the order of the choices}
+Consider a matrix with one row per formula and one column per linear
+function of the solution. Entry $(i,r)$ is $\ip r{x_{\varphi_i}}$.
+Section~1 fixes one circuit and asks how many rows it can predict across
+columns. The rest of the paper asks how many columns can be predicted
+down the rows when the designer can build a new circuit for every column.
+
+A direct reduction from the erased bit in \cite{bit} gives an exact
+circuit of size $O(sn\log n)$ for one bit if every proposed batch is easy.
+Repeating this for $n$ bits costs $O(sn^2\log n)$. The next result gets
+the whole word for the cost of the first bound. Two features of the
+construction matter for this comparison.
+\begin{itemize}
+\item All guesses used to correct the distribution of columns share the
+same circuit outputs.
+\item A linear number of parity answers gives an exponentially small
+probability of losing the solution from a short list. Thus only
+$O(\log n)$ repetitions are needed to handle every formula at once.
+\end{itemize}
+
+\newpage
+\section{A separate circuit for every parity}\label{sec:separate}
+Let $\mathcal F\subseteq\U_n$ be any family at one length. Write
+$T(\mathcal F)$ for the minimum number of gates in a single circuit
+with $n$ outputs giving the solution on every member of $\mathcal F$.
+For an ordered batch $S=(\varphi_1,\ldots,\varphi_B)$ of distinct members
+define its set of easy masks by
+\[
+  E_s(S,D)=\left\{r\in\F_2^n\ \middle|\
+    \min_{|C|\le s}\frac1B\sum_{i=1}^{B}
+       \mathbf1\{C(\varphi_i,i)\ne\ip r{x_{\varphi_i}}\}\le D\right\}.
+\]
+The minimum is taken anew for each $r$ after all rows and labels are known.
+Even the row number is available to the circuit.
+
+\begin{theorem}[Separate circuits]\label{thm:separate}
+Fix an integer $k\ge4$, $0\le D<1/2$ and constants
+$c_2\ge c_1>1/(1-h(D))$. Let $s=\Theta(n^k)$ and let
+$c_1s\log s\le B\le c_2s\log s$. For all sufficiently large $n$ and
+$2^{-n}\le\eps\le1/2$, at least one of the following holds.
+\begin{enumerate}
+\item Some batch $S$ of size $B$ has $|E_s(S,D)|\le\eps\,2^n$.
+\item $T(\mathcal F)\le C_*(sn+n^2/\eps)\log n$.
+\end{enumerate}
+The constant $C_*$ is independent of $\mathcal F,n,\eps$. The alternatives
+may overlap.
+\end{theorem}
+
+\lbl{Quartic budgets.}
+For $s=n^4$, $D=1/4$, $B=\lceil5.30\,s\log s\rceil$ and
+$\eps=1/(64n^3)$ the bound on exact search is $O(n^5\log n)$.
+If search exceeds that bound, the same $B$ rows force error above $1/4$
+for every circuit on all but a $1/(64n^3)$ fraction of the masks.
+The zero mask is always easy.
+
+\lbl{Why the cost of a guess matters.}
+We will get a mixture of circuits whose masks can be concentrated on an
+$\eps$ fraction of the cube. We translate a uniform query into a query to
+this mixture by guessing a short linear image of the solution. Charging a
+fresh size-$s$ circuit for each guess would multiply the leading term by
+$1/\eps$. Only the processing of the answers and the verification of
+candidates incur this factor.
+
+\lbl{Quantifiers.}
+For $\mathcal F=\U_n$ and $\eps=1/(64n^{k-1})$, the first conclusion
+for each fixed $k\ge4$ at infinitely many lengths is equivalent to the
+search assumption. In one direction take a search exponent larger than
+$k+1$. In the other, exact search followed by a parity answers every
+column for a sufficiently large fixed $k$.
+
+\lbl{A consequence for designated questions.}
+Section~\ref{sec:basis} finds one invertible change of coordinates making
+every parity of one to $k$ coordinates hard on the same batch in the
+first alternative. Section~\ref{sec:return} transfers these questions to
+the designed host. Each question uses the same base rows and the same
+coordinate change, followed by its own output circuit.
+
+\newpage
+\section{From easy columns to a distribution of circuits}
+We prove Theorem~\ref{thm:separate} assuming the batch conclusion fails.
+Choose constants $D<q<1/2$, $\eta>0$ with
+\[
+ c_1 d_2(D\Vert q)>1+2\eta,\qquad
+ d_2(D\Vert q)=D\log\frac Dq+(1-D)\log\frac{1-D}{1-q}.
+\]
+Use the continuous convention at zero. This is possible since
+$d_2(D\Vert1/2)=1-h(D)$. Put $\gamma=1-2q$ and choose an integer
+$H>1$ with $-c_2\log(1-1/H)<\eta$.
+
+\begin{lemma}\label{lem:joint}
+If $|\mathcal F|\ge HB$, there is a distribution $\pi$ on pairs
+$(r,C)$ of masks and size-at-most-$s$ circuits on formulas alone such that
+its mask marginal $\nu$ satisfies $\nu(r)\le1/(\eps 2^n)$, and
+\begin{equation}\label{eq:joint}
+       \E_{(r,C)\sim\pi}(-1)^{C(\varphi)+\ip r{x_\varphi}}\ge\gamma
+\end{equation}
+on all but fewer than $HB$ formulas in $\mathcal F$.
+\end{lemma}
+\begin{proof}
+Fix a distribution $\mu$ on the formulas with atoms at most $1/(HB)$.
+Mark a mask when some circuit on formulas alone has $\mu$-error below
+$q$ on that column. Suppose at most $\eps 2^n$ masks are marked.
+Draw $B$ independent rows from $\mu$. For an unmarked mask and a fixed
+circuit with a row input, freeze the index separately in each position.
+The errors are independent and each has probability at least $q$.
+The probability of at most $DB$ errors is at most $2^{-B d_2(D\Vert q)}$
+by the binomial tail bound.
+
+The input length including the index is $O(s)$. By the counting lemma
+of \cite{bit}, the probability that any unmarked mask becomes easy is
+at most
+\[
+              2^{n+s\log s+O(s)-B d_2(D\Vert q)}
+                       <2^{-\eta s\log s}.
+\]
+The probability of distinct rows is at least $(1-1/H)^B$, which is
+larger. This would give the excluded batch.
+
+Thus more than $\eps 2^n$ masks are marked. Choose uniformly among
+them and use a witnessing circuit for each. This gives a joint law
+obeying the marginal bound with mean payoff in \eqref{eq:joint} above
+$\gamma$ against $\mu$. The two strategy sets, the capped laws on rows
+and the joint laws with bounded mask marginal, are compact polytopes.
+Apply finite minimax to their vertices with this bilinear payoff.
+A single joint law now works against every allowed $\mu$. If $HB$ rows
+violated \eqref{eq:joint}, their uniform law would contradict the guarantee.
+\end{proof}
+
+\newpage
+\section{Sharing one evaluation among all guesses}
+The mixture in Lemma~\ref{lem:joint} need not be easy to sample.
+All random choices below are made when building a nonuniform circuit.
+In particular, no table indexed by an arbitrary $n$-bit mask is needed
+at evaluation time.
+
+\begin{lemma}\label{lem:translate}
+There is a fixed binary $h\times n$ matrix $R$, with
+$h=\lceil\log(4/(\eps\gamma^2))\rceil$, and a random choice of a
+circuit $C$ and a vector $u\in\F_2^h$ for each query $a\in\F_2^n$.
+For every formula satisfying \eqref{eq:joint}, write $x=x_\varphi$.
+For the guess $z=Rx$ the reply
+\[
+                      C(\varphi)+\ip uz
+\]
+has correlation at least $\tau=\gamma/2$ with $\ip ax$ over uniform
+$a$ and the random choice. The choice depends only on $a$ and the fixed
+distribution and matrix. It works simultaneously for the whole family.
+\end{lemma}
+\begin{proof}
+Set $w(r)=2^n\nu(r)$. Under the uniform law, $\E w=1$ and
+$\E w^2\le1/\eps$. For random $R$ with independent fair entries set
+\[
+              g_R(a)=2^{-h}\sum_{u\in\F_2^h} w(a+R^\top u).
+\]
+For uniform independent $a,R$ the points $a+R^\top u$ are pairwise
+independent and uniform, including the point for $u=0$. Hence
+\[
+  \E_{R,a}(g_R(a)-1)^2=2^{-h}(\E w^2-1)\le\gamma^2/4 .
+\]
+Fix a matrix with $\E_a |g_R(a)-1|\le\gamma/2$.
+
+For a given $a$ draw $u$ with probability proportional to
+$w(a+R^\top u)$, set $r=a+R^\top u$ and draw $C$ conditionally on $r$
+from $\pi$. When $g_R(a)=0$ take any fixed pair $(u,C)$.
+For the correct guess, let $F(a)$ be the mean sign of agreement
+between the reply and $\ip ax$. Since $\ip u{Rx}=\ip{R^\top u}x$,
+expanding and translating $a$ for each $u$ gives
+\[
+       \E_a g_R(a) F(a)=\E_{(r,C)\sim\pi}(-1)^{C(\varphi)+\ip rx}.
+\]
+As $|F(a)|\le1$, we obtain $\E_a F(a)\ge\gamma/2$.
+\end{proof}
+
+We will use $2^h=O(1/\eps)$ guesses. Once the choices for a query are
+fixed, the reply for every guess is either the very same output of $C$
+or its complement. It remains to make the number of queries small.
+
+\newpage
+\section{Recovering a word with exponentially small failure}
+\begin{lemma}\label{lem:many}
+For each mask $a$, a query returns a random sign of mean $f(a)$.
+Use fresh independent randomness on every call. Suppose that for a fixed
+word $x$ and constant $\tau>0$,
+$\E_a f(a)(-1)^{\ip ax}\ge\tau$ under the uniform law.
+There is a randomized list decoder making $O_\tau(n)$ nonadaptive queries
+and using $O_\tau(n^2)$ further binary gates once the query choices
+are fixed. Its list has bounded length depending only on $\tau$ and
+contains $x$ except with probability $2^{-\Omega_\tau(n)}$.
+The query design is independent of $x$ and $f$.
+\end{lemma}
+
+\subsection{Short lists for field symbols}
+Put $L_0=\lceil64/\tau^2\rceil$, $L=L_0^2$, $d=8L$.
+Take $Q=2^b$ the least power of two at least $16dn/\log n$.
+Pack the word, padded with zeros, into $K=\lceil n/b\rceil$ coefficients of
+a polynomial $P$ of degree below $K$ over $\F_Q$. For large $n$ we have
+$Q\ge4dK$. Each of its $Q$ values is binary linear in $x$.
+Split each value into two parts of lengths $\lfloor b/2\rfloor$ and
+$\lceil b/2\rceil$.
+
+For a part $Ax$ of length $j$, pick a fresh fair binary matrix $U$
+with $\ell=\lfloor b/2\rfloor$ rows and $n$ columns. Choose uniform
+independent $p\in\F_2^j,v\in\F_2^\ell$ and query
+$a=A^\top p+U^\top v$. The true pair $(Ax,Ux)$ has correlation
+\[
+  Z_U=\E_{p,v} f(A^\top p+U^\top v)
+                       (-1)^{\ip p{Ax}+\ip v{Ux}}.
+\]
+Write $G(y)=\E_p f(A^\top p+y)(-1)^{\ip{A^\top p+y}x}$.
+Then $Z_U$ is the average of $G(U^\top v)$ over $v$. For nonzero $v$
+these terms are pairwise independent over $U$, bounded in absolute
+value by one and have mean at least $\tau$. The term for zero is fixed.
+Thus $\E Z_U\ge\tau-2^{1-\ell}$ and $\operatorname{Var}Z_U\le2^{-\ell}$.
+Chebyshev gives $\Pr[Z_U<\tau/2]=O_\tau(2^{-\ell})$.
+
+Sample $\lceil C_\tau\log n\rceil$ independent pairs and replies at the
+chosen $U$. Estimate the correlation for every candidate $(y,z)$ by
+multiplying the signs by $(-1)^{\ip py+\ip vz}$ and averaging. There
+are at most $Q$ candidates. By Hoeffding and a union bound, with $C_\tau$
+large enough all errors are at most $\tau/8$ except with probability
+$n^{-2}$. Retain estimates at least $\tau/4$, truncating to $L_0$ pairs.
+
+\newpage
+\subsection{Controlling the total number of lost symbols}
+On the estimation event every retained pair has true correlation at
+least $\tau/8$. The correlations are Walsh coefficients of the bounded
+function $(p,v)\mapsto f(A^\top p+U^\top v)$. Parseval bounds their
+squared sum by one, so truncation loses nothing on this event.
+If also $Z_U\ge\tau/2$ then the true pair survives.
+
+Project onto the first components and take the Cartesian product for
+the two parts. This gives at most $L$ candidates per symbol, with
+probability of missing its value $O_\tau(Q^{-1/2})\le n^{-1/3}$ for
+large $n$. All randomness is fresh between symbols, even for coincident
+queries. For fixed $x,f$ the probability of missing at least half the
+values is at most
+\[
+                     2^Q(n^{-1/3})^{Q/2}=2^{-\Omega_\tau(n)} .
+\]
+The number of queries is $O_\tau(Q\log n)=O_\tau(n)$.
+
+\subsection{Interpolating the lists}
+We include the details of the interpolation step \cite{sudan,knh} to
+account for binary gates. For each of the at most $LQ$ listed pairs
+$(\alpha,\beta)$ impose $W(\alpha,\beta)=0$. Start with the $d+1$
+polynomials $1,Y,\ldots,Y^d$. Order monomials $X^iY^j$ by weight
+$i+(K-1)j$, breaking ties by $j$. Their leading monomials initially
+have distinct $Y$-degrees.
+
+At each point skip the step if all evaluations vanish. Otherwise
+choose as pivot the polynomial with smallest leading monomial among
+those with nonzero evaluation. Subtract a scalar multiple of the
+old pivot from each other polynomial with nonzero evaluation to cancel
+its value. Replace the pivot by its product with $X-\alpha$.
+Earlier constraints persist. The other leading monomials are unchanged.
+The pivot's leading weight increases by one and its leading $Y$-degree
+stays fixed. Thus no polynomial becomes zero.
+
+At the end take the polynomial $W$ of smallest leading weight. Averaging
+the weights gives
+\[
+      \operatorname{wt}(W)\le (K-1)d/2+LQ/(d+1)<Q/2 .
+\]
+If $P$ agrees with the lists at more than $Q/2$ points, $W(X,P(X))$
+has degree below $Q/2$ and more roots than its degree unless it is zero.
+Thus the polynomial identity $W(X,P(X))=0$ holds.
+
+\newpage
+\subsection{Extracting the coefficients}
+Use the coefficient recursion of Roth and Ruckenstein \cite{rr}.
+Remove the largest common power of $X$ from $W$ to obtain a polynomial
+$V$ with $V(0,Y)\ne0$. At each step take every distinct root $c$ of
+$V(0,Y)$ as a possible next coefficient. Continue that branch with
+$V(X,c+XY)$ after removing its common power of $X$. Substitution is
+injective, so this always gives a nonzero polynomial. If a solution
+polynomial has constant coefficient $c$, the identity persists for its
+remaining coefficients on that branch.
+
+If $c$ has multiplicity $e$, the coefficient of $X^eY^e$ in
+$V(X,c+XY)$ is nonzero. The removed power is at most $e$. Since every
+$Y^j$ term after substitution is divisible by $X^j$, the new specialization
+at zero has degree at most $e$. The sum of the degrees of the
+specializations cannot increase. There are at most $d$ live paths at
+each positive depth, including when a root has multiplicity greater than
+one. After $K$ steps return their coefficient strings, dropping the
+padding. Extra strings may remain. This proves the list guarantee.
+
+\subsection{Counting binary gates}
+The following estimates are for fixed coins, with constants depending
+only on $\tau$. All scans and the $K$ levels of the recursion can be
+unrolled with validity bits for inactive entries.
+\begin{itemize}
+\item All signs multiplying the replies are fixed. Adding and testing
+$O(\log n)$ signs per candidate costs at most $O(\log^2 n)$ gates.
+Keep the first $L_0$ qualifying pairs by a scan with a bounded counter.
+Over all symbols the cost is $O(Q^2\log^2 n)$.
+\item In a polynomial basis, field products cost $O(b^2)$ binary gates
+and inversion by powering costs $O(b^3)$. The $X$-degrees stay $O(Q)$
+since interpolation adds at most $LQ$ and substitution adds at most
+$dK$. The $Y$-degrees are bounded by $d$. Evaluating and updating the
+polynomials at a constraint takes $O(Q)$ field operations and a bounded
+number of inversions. Leading terms are found by scans in the fixed
+monomial order.
+\item Per level, test the $Q$ possible roots for each live path, retaining
+at most $d$ children altogether by a scan. Substitution uses $O(Q)$
+field operations per child. A prefix scan and a binary shift network
+strip powers of $X$ in $O(Qb\log Q)$ gates.
+\end{itemize}
+This gives $O(Q^2 b^2+Qb^3)=O(n^2)$ gates in total and proves
+Lemma~\ref{lem:many}.\hfill\qedsymbol
+
+\newpage
+\section{One circuit for all formulas}
+\begin{proof}[Proof of Theorem~\ref{thm:separate}]
+Suppose the first conclusion fails. Set aside the exceptions to
+Lemma~\ref{lem:joint}, or the whole family if $|\mathcal F|<HB$.
+For the remaining formulas use Lemma~\ref{lem:translate} to answer
+the queries of Lemma~\ref{lem:many}. For each query draw the circuit
+and the correction vector once. Use its reply, with the appropriate
+fixed sign, in the decoder for every guess.
+
+Fix a formula outside the exceptional set. Among the guesses there is
+one equal to $Rx_\varphi$. For this guess the reply signs have mean
+function satisfying the correlation hypothesis. For the fixed formula,
+fresh choices at every call give independent reply randomness conditional
+on the masks. The failure probability in one round is at most $2^{-c n}$
+for some constant $c>0$. No independence between guesses is required.
+
+Take $J=\lceil(m+1)/(cn)\rceil=O(\log n)$ independent rounds, with
+$m=O(n\log n)$ the encoding length. The probability that some
+nonexceptional formula fails in every round is at most
+$2^m 2^{-cnJ}<1$. Fix one successful draw for all formulas. Verify
+every candidate on the input as in Lemma~\ref{lem:cover}. The cost is
+\[
+ \underbrace{O(snJ)}_{\text{one circuit per query}}+
+ \underbrace{O(2^h n^2 J)}_{\text{lists and verification}}
+                  =O\bigl((sn+n^2/\eps)\log n\bigr).
+\]
+
+For the $t<HB$ exceptional keys, add one more candidate. If $t>0$,
+a binary linear projection to $\lceil3\log(HB)\rceil$ bits can separate
+these keys by a union bound on pairs. Compute this projection and all
+$t$ equality flags in $O((m+t)\log(HB))$ gates. To read the $n$ output
+bits, group the flags into blocks of $\lfloor\log n\rfloor$. Compute
+all subset ORs within each block in $O(n)$ gates by adjoining flags
+one at a time. Each output takes one such OR per block, chosen by the
+stored solutions, followed by an OR across blocks. This costs
+$O(n(1+t/\log n))$ gates. The total is $O(sn\log n)$.
+
+A false match outside the table is harmless since we verify this
+candidate too. Mask each output by its validity and take the bitwise OR.
+There is always a valid candidate and all valid ones agree.
+\end{proof}
+
+\lbl{Where the factor of $n$ went.}
+When $\eps=1/(64n^{k-1})$, $s=\Theta(n^k)$, the two costs per round
+are of the same order. Only $O(n)$ calls to size-$s$ circuits have been
+made, even though each of $O(n^{k-1})$ guesses has its own decoder.
+The short lists keep verification within the same bound. The factor
+$\log n$ in the final size comes from enforcing correctness on all
+encodings with a single choice of calls.
+
+\newpage
+\section{Making every short parity hard in one basis}\label{sec:basis}
+Hardness for most masks alone says little about a designated coordinate.
+In fact all $n$ unit masks could be easy. The next step uses a change
+of coordinates with a linear gate count in both directions.
+
+\begin{proposition}\label{prop:basis}
+Fix $k\ge4$ and let $E\subseteq\F_2^n$ have density at most
+$\eps=1/(64n^{k-1})$. For large $n$ there is an invertible binary
+matrix $M$ such that every nonempty sum of at most $k$ distinct rows
+lies outside $E$. Each of $M$ and $M^{-1}$ costs $O_k(n)$ XOR gates.
+\end{proposition}
+\begin{proof}
+Put $h=\lceil(2k+1)\log n\rceil$ and take a random binary matrix
+$R$ of size $h\times n$. For each vector $a$ of weight between one
+and $k$ put
+\[
+        p_a=2^{-h}\sum_{v\in\F_2^h}\mathbf1_E(a+R^\top v).
+\]
+The term for $v=0$ is fixed. The others are pairwise independent, each
+with mean at most $\eps$. Thus $\E p_a\le\eps+2^{-h}$ and
+$\operatorname{Var}p_a\le\eps 2^{-h}$. By Chebyshev and a union bound,
+the probability that any such $p_a$ exceeds $2\eps$ is at most
+$2n^k\cdot4/(\eps 2^h)=o(1)$. Fix a good $R$.
+
+Start with the identity. At step $i$ replace row $e_i$ by
+$e_i+v^\top R$. At least half of the $v$ preserve invertibility since
+the determinant is affine in $v$ and equals one at zero. For any at
+most $k-1$ previously replaced rows, their sum plus this new row ranges
+over $a+R^\top v'$ in column notation, where $a$ is the corresponding
+sum of unit vectors and $v'$ is a translate of $v$. Thus each choice
+forbids at most a $2\eps$ fraction of $v$. All choices together forbid
+at most $2n^{k-1}\cdot2\eps<1/2$. Complete the construction greedily.
+
+Write $M=I+AR$ with $A$ the chosen $n\times h$ matrix. For $R$, split
+the outputs into blocks of $\lfloor(\log n)/2\rfloor$ rows. Group input
+bits by their column pattern on a block and sum each group. Each row
+then needs at most $\sqrt n$ group sums. For $A$, split its inputs into
+blocks of the same size and precompute all subset sums per block.
+Each output needs at most one sum per block. There are $O_k(1)$ blocks.
+The inverse has the same form since
+$M^{-1}=I+A(I+RA)^{-1}R$. Indeed, a nonzero kernel vector of $I+RA$
+would map under $A$ to a nonzero kernel vector of $M$, and multiplication
+checks the identity.
+\end{proof}
+
+\newpage
+\section{Returning to the erased bit}\label{sec:return}
+Use the visible tuples $X_N$ of Section~6 of \cite{bit}. These encode
+sets of at most $2N$ units and signed triples on distinct variables,
+with a unique solution. The visible indicators are literals or constants
+in the clause presence bits, and retain every such bit. The erased bit
+is the first variable of the solution.
+
+\begin{corollary}\label{cor:hostsearch}
+For each fixed integer $k\ge4$ there are constants $A_k>0$ and
+$C_k\in\mathbb N$ such that the following holds for all large $N$.
+Put $n=\lfloor N/C_k\rfloor-1$, $S_0=N^k$ and
+$B=\lceil5.30\,S_0\log S_0\rceil$. If every batch of $B$ distinct tuples
+in $X_N$ admits a circuit of size at most $S_0$ with accuracy at least
+$3/4$, then
+\[
+                        T(\U_n)\le A_k n^{k+1}\log n.
+\]
+If search exceeds this bound, one can take the same $B$ base formulas on
+$n+1$ variables and one linear change of solution coordinates for all
+nonempty parities of at most $k$ new coordinates. Encoding any one of
+these parities as the first variable gives a hard batch in $X_N$.
+\end{corollary}
+\begin{proof}
+Use $m=n+1$ variables. Erase tautologies and repeated literals, pin a
+fresh variable to zero and add its positive literal to each binary
+clause. Sort and deduplicate the clauses with blanks last. This preserves
+the solution on the old variables, uses at most $2m$ clauses and costs
+$O(n^2\log n)$ gates by a quadratic comparison network. Let $\mathcal F$
+be the family of canonical sets of units and triples on $m$ variables
+with a unique solution and at most $2m$ clauses.
+
+Apply Theorem~\ref{thm:separate} to $\mathcal F$ with
+$s=\lfloor1.0001\,S_0\rfloor$, $D=1/4$ and $\eps=1/(64m^{k-1})$.
+The ratio $B/(s\log s)$ tends to $5.30/1.0001>1/(1-h(1/4))$.
+The search conclusion gives the claimed cost after normalization.
+Otherwise, fix the batch and apply Proposition~\ref{prop:basis} to its
+easy masks. For each nonempty set $J$ of at most $k$ coordinates, the
+column $\sum_{j\in J}(Mx_\varphi)_j$ is hard even with row numbers.
+
+Compute $Mx_\varphi$ and the requested sum by $O_k(m)$ XOR gates, using
+the same map on every row. Reserve the first variable for the answer.
+Keep the original variables in a separate interval and retain their
+clauses. Encode each two-input XOR by the four triples forbidding
+incorrect values. Give each gate a fresh output and simplify equal
+inputs first. Copies use two binary clauses padded by a fresh pinned
+zero. Constants use units. These gate and clause bounds depend on $k$
+alone, so we can fix $C_k$ before applying the theorem.
+
+\newpage
+Choose $C_k$ large enough for the variables and clauses before padding
+to number at most $N$ each. Pin the unused variables to zero, bringing
+the total to at most $2N$ clauses. Each extension is unique. Only original
+clauses lie wholly in the reserved interval, so distinct base formulas
+remain distinct and so do their visible tuples.
+
+For fixed $J$ the shift of variable numbers, addition of fixed clauses
+and sorting of the compact list cost $O(N^2\log N)$ gates. On this
+polynomial batch, Section~12 of \cite{slots} expands the list into
+presence bits for $O_k(N^3)$ gates. The visible indicators cost at most
+another $O(N^3)$. A successful host circuit would therefore predict the
+chosen column on the same rows with at most
+$S_0+O_k(N^3)\le s$ gates, a contradiction. This works for every $J$,
+allowing an independent circuit for each.
+\end{proof}
+
+\subsection{How much of the loss can counting explain?}
+For arbitrary labels on fixed keys, an overhead linear in the word length
+can be necessary. Take $s=n^k$, a fixed $0<\beta<1$ and
+$b=\lfloor\beta s\log s\rfloor$ distinct keys of length
+$\Theta(n\log n)$. Give each key an arbitrary $n$-bit word. By the
+memorization bound of \cite{bit} at $D=0$, every parity separately
+has an exact size-$s$ circuit. One can pad the keys with zero wires to
+length $\Theta(n^3)$ to use the same parameters as in the host case.
+
+Yet some labeling needs $\Omega(sn)$ gates for the word. There are
+$2^{bn}$ labelings, while circuits with $t$ gates and $n$ outputs have
+at most $2^{O((t+n)\log(n^3+t))}$ descriptions. Take $t$ a sufficiently
+small constant times $sn$. This comparison does not impose a short
+verifier on the labels. For unique solutions, the gap between the
+conditional upper bound and an unconditional lower bound remains open.
+

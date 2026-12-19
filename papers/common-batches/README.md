@@ -21,7 +21,7 @@ The alternatives can coexist. For target error $D<1/2$ the leading coefficient i
 
 ## A common batch for unique witnesses
 
-[Paper, 8 pages](witnesses.pdf) · [LaTeX source](witnesses.tex) · [Sampling proof](witnesses.pdf#page=3) · [Fixed positions](witnesses.pdf#page=4)
+[Paper, 18 pages](witnesses.pdf) · [Main source](witnesses.tex) · [Sampling proof](witnesses.pdf#page=3) · [Fixed positions](witnesses.pdf#page=4) · [Separate circuits](witnesses.pdf#page=9)
 
 The [HOST-MAP question](../../learning-manufacture/last-gate/HOST-MAP.md) concerns a uniform parity of a unique solution. Applying the [population argument in Section 10](../../learning-manufacture/last-gate/research-notes/2026-12-12-witness-search/affine-decoders.md) before sampling removes a logarithmic factor in the batch bound.
 
@@ -33,6 +33,19 @@ The [HOST-MAP question](../../learning-manufacture/last-gate/HOST-MAP.md) concer
 | Each of the first $\lceil16\log s\rceil$ bits | With $s=N^k$, at most a $0.331175\ldots+o(1)$ fraction of the $s$ rows have agreement at least $3/4$ or at most $1/4$, even with a row index. |
 
 The first result holds for every fixed integer $k\ge1$, the second for $k\ge2$, each at infinitely many sizes. For the parity test one can also take $o(s)$ rows on a subsequence, without a prescribed rate. For the fixed positions the matching memorization argument works without the row index.
+
+### A different circuit for every parity
+
+[Sections 9–15](mask-families.tex) · [Finite checks](check_masks.py) · [Expected output](expected_masks.txt)
+
+Set $s=n^k$ for a fixed integer $k\ge4$. Each parity of the solution can have its own circuit, chosen after the batch is known. [Theorem 7](witnesses.pdf#page=9) gives a finite alternative at every sufficiently large length.
+
+- There are $\lceil5.30\,s\log s\rceil$ distinct formulas on which all but at most a $1/(64n^{k-1})$ fraction of parities have accuracy strictly below $75\%$ for every size-$s$ circuit, even with row numbers.
+- A single circuit of size $O_k(sn\log n)$ outputs all $n$ solution bits on every formula in the promise.
+
+The alternatives may overlap. In the first case [Proposition 11](witnesses.pdf#page=16) gives one invertible change of coordinates using $O_k(n)$ XOR gates. Every nonempty parity of at most $k$ new coordinates is hard on those same formulas.
+
+For the [erased bit on the designed hosts](witnesses.pdf#page=17), suppose every proposed batch at budget $N^4$ admits a circuit with accuracy at least $75\%$. At the corresponding length $n=\lfloor N/C_4\rfloor-1$, exact search then costs $O(n^5\log n)$ gates. Repeating the one-bit argument separately for all outputs would give $O(n^6\log n)$. The saving comes from sharing each predictor evaluation across all guesses in the decoder. Existence of hard batches at this budget remains open.
 
 ## One batch for three tests on sparse formulas
 
@@ -79,6 +92,7 @@ From this directory, with Python 3.10 or later and a standard TeX Live installat
 
 ```sh
 python3 check.py | diff -u expected.txt -
+python3 check_masks.py | diff -u expected_masks.txt -
 python3 check_majorities.py | diff -u expected_majorities.txt -
 python3 check_slots.py | diff -u expected_slots.txt -
 for paper in bit witnesses majorities slots; do
@@ -87,4 +101,4 @@ for paper in bit witnesses majorities slots; do
 done
 ```
 
-The first script checks constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. The second checks majority circuits, ranks on joint agreement sets, noisy decoding, adaptive paths and the mask calculation on three pairs of bits. The third checks formula responses, cut circuits, overlapping clauses, sparse encodings, distance-two graphs and collision repairs. These are finite checks. No Lean formalization is claimed.
+The first script checks constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. The second checks the change of mask distribution, inner correlations, interpolation with missing symbols, repeated roots and the greedy choice of a basis. The third checks majority circuits, ranks on joint agreement sets, noisy decoding, adaptive paths and the mask calculation on three pairs of bits. The fourth checks formula responses, cut circuits, overlapping clauses, sparse encodings, distance-two graphs and collision repairs. These are finite checks. No Lean formalization is claimed.
