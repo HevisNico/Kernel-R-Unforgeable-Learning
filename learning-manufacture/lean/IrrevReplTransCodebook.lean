@@ -37,6 +37,12 @@ def outLaw (y : Y) : ℝ := ∑ x, π x * P x y
 /-- The information density `i(x, y) = log₂ (P x y / q y)` in bits. -/
 def infoDens (x : X) (y : Y) : ℝ := Real.logb 2 (P x y / outLaw π P y)
 
+/-- For a stationary law (`∑_x π x P x y = π y`) the output law is `π` itself, and the density
+is the paper's `i(x, y) = log₂ (P x y / π y)`. -/
+theorem infoDens_of_stationary {Q : X → X → ℝ} (hst : ∀ y, ∑ x, π x * Q x y = π y)
+    (x y : X) : infoDens π Q x y = Real.logb 2 (Q x y / π y) := by
+  rw [infoDens, outLaw, hst]
+
 /-- The lower tail `J{i ≤ t}` of the information density under the joint law `J = π P`. -/
 def lowerTail (t : ℝ) : ℝ := ∑ x, ∑ y, if infoDens π P x y ≤ t then π x * P x y else 0
 

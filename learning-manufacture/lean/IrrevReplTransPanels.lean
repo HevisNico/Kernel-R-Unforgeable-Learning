@@ -1,5 +1,6 @@
 import IrrevReplTransOneCall
 import IrrevBridgeAchTheorem
+import IrrevCapExamples
 
 /-! # Transmission in the panels row of Theorem 1
 
@@ -22,7 +23,10 @@ criterion `e` (average or maximal). `oneCallCap G p e` is the largest such rate.
   `δ > 0`, along suitable graphs one call transports exactly `⌊n (θ C_1 - δ)⌋₊` bits
   (`M = 2^⌊n (θ C_1 - δ)⌋₊` messages) with maximal error `→ 0`.
 * `oneCallAchievable_nonpos`: the case of rates `≤ 0` (in particular `θ = 0`): trivial codes.
+  `transmission_panels_of_big`: the transmission statement for every `θ ≥ 0` on a family with
+  graphs of every size.
 * `oneCallCap_eq`: **the largest reliable one-call rate is `θ C_1`**, for both error criteria.
+  `oneCallCap_pathGraph`: the instance of paths (`θ = 0`).
 -/
 
 noncomputable section
@@ -233,6 +237,31 @@ theorem transmission_panels (hD : ∀ i, MaxDegreeLE (G i) D) (hp0 : 0 < p) (hp 
   have hmax' := (tendsto_add_atTop_iff_nat N).2 hmax
   refine squeeze_zero (fun j => (c' j).maxErr_nonneg (hP (j + N))) (fun j => hc'err j) hmax'
 
+/-- **Theorem 1, transmission, panels row, every `θ ≥ 0`**: the statement of
+`transmission_panels` on a family with graphs of every size (for `θ = 0` the count is
+`2^0 = 1`). -/
+theorem transmission_panels_of_big (hD : ∀ i, MaxDegreeLE (G i) D) (hp0 : 0 < p)
+    (hp : p < 1 / 2) (hbig : ∀ N : ℕ, ∃ i, N ≤ Fintype.card (V i)) {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (R : ℕ) (g : ℕ → ι) (k : ℕ → ℕ) (P : ∀ j, Config (V (g j)) → Config (V (g j)) → ℝ)
+      (c : ∀ j, OneCall (Config (V (g j))) (Config (V (g j)))),
+      Tendsto (fun j => Fintype.card (V (g j))) atTop atTop ∧ Tendsto k atTop atTop ∧
+      (∀ j, Upper.IsFlipSystem (G (g j)) R p (P j) uniformLaw ∧ Local.Private (k j) (P j)) ∧
+      (∀ j, (c j).M =
+        2 ^ ⌊(Fintype.card (V (g j)) : ℝ) * ((1 - Upper.binEntBits p) * theta G - δ)⌋₊) ∧
+      Tendsto (fun j => (c j).maxErr (P j)) atTop (𝓝 0) := by
+  rcases (theta_nonneg (G := G)).eq_or_lt with h0 | h0
+  · choose g hg using hbig
+    refine ⟨0, g, id, fun _ => Upper.coinKernel, fun _ => OneCall.unit (fun _ => false),
+      tendsto_atTop_mono hg tendsto_id, tendsto_id,
+      fun j => ⟨Upper.isFlipSystem_coin _ _ hp0.le (by linarith), Local.private_coin _⟩,
+      fun j => ?_, ?_⟩
+    · rw [← h0, mul_zero, zero_sub, Nat.floor_of_nonpos
+        (mul_nonpos_of_nonneg_of_nonpos (Nat.cast_nonneg _) (by linarith)), pow_zero]
+      rfl
+    · simp only [OneCall.unit_maxErr]
+      exact tendsto_const_nhds
+  · exact transmission_panels hD hp0 hp h0 hδ
+
 /-- **The largest reliable one-call rate is `θ C_1`** (panels row, uniform stationary law, exact
 privacy), for the average and for the maximal error. -/
 theorem oneCallCap_eq (hD : ∀ i, MaxDegreeLE (G i) D) (hp0 : 0 < p) (hp : p < 1 / 2)
@@ -251,5 +280,16 @@ theorem oneCallCap_eq (hD : ∀ i, MaxDegreeLE (G i) D) (hp0 : 0 < p) (hp : p < 
     exact (oneCallAchievable_sub hD hp0 hp h0 hδ).of_maximal e
 
 end Family
+
+/-! ## Non-vacuity: paths -/
+
+/-- Paths (degree at most `2`, graphs of every size, `θ = 0`): the largest reliable one-call
+rate is `0`, and the rate `0` is reliable. -/
+theorem oneCallCap_pathGraph {p : ℝ} (hp0 : 0 < p) (hp : p < 1 / 2) (e : ErrKind) :
+    oneCallCap (fun m : ℕ => SimpleGraph.pathGraph m) p e = 0 ∧
+      OneCallAchievable (fun m : ℕ => SimpleGraph.pathGraph m) p e 0 := by
+  refine ⟨?_, oneCallAchievable_nonpos (fun N => ⟨N, by simp⟩) hp0.le (by linarith) e le_rfl⟩
+  rw [oneCallCap_eq (D := 2) (fun m v => pathGraph_degree_le m v) hp0 hp e, theta_pathGraph,
+    mul_zero]
 
 end Irrev.Repl.Trans
