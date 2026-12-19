@@ -131,9 +131,6 @@ variable {X : Type u} {Y : Type v} [Fintype Y] (S : OneWay X Y)
 /-- The output law of the protocol on input `x`. -/
 def out (x : X) (y : Y) : ℝ := ∑ l, S.ρ l * ∑ m, S.enc x l m * S.dec m l y
 
-/-- The communication cost `log₂ M` in bits. -/
-def cost : ℝ := Real.logb 2 S.M
-
 theorem out_law (x : X) : IsLaw (S.out x) := by
   refine ⟨fun y => sum_nonneg fun l _ => mul_nonneg (S.ρ_law.nonneg l)
     (sum_nonneg fun m _ => mul_nonneg ((S.enc_law x l).nonneg m) ((S.dec_law m l).nonneg y)), ?_⟩

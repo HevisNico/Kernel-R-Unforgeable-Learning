@@ -23,7 +23,8 @@ call first: at each replacement the earlier history still has its original law")
 * `abs_score_run_le`: every score of the final record with values in `[0, 1]` changes by at most
   `∑_{t < T} ε t`.
 * `callKernel rd W`: one call of a device `W` inside a network; `tv_callKernel`: its error is the
-  error of the device on the input read from the record.
+  error of the device on the input read from the record; `tv_callKernel_le`: a simulation within
+  `ε` on every input is a substitution within `ε` in every network.
 -/
 
 noncomputable section
@@ -192,6 +193,13 @@ theorem tv_callKernel [Fintype Hs] [Fintype Y] (rd : Hs → X) (W W' : X → Y �
     intro h'
     split_ifs <;> simp
   simp only [e, sum_ite_eq', mem_univ, ite_true]
+
+/-- A device simulated within `ε` on every input is simulated within `ε` as a stage of any
+network, whatever the record. -/
+theorem tv_callKernel_le [Fintype Hs] [Fintype Y] (rd : Hs → X) {W W' : X → Y → ℝ} {ε : ℝ}
+    (hW : ∀ x, tv (W x) (W' x) ≤ ε) (h : Hs) : tv (callKernel rd W h) (callKernel rd W' h) ≤ ε := by
+  rw [tv_callKernel]
+  exact hW (rd h)
 
 end Call
 
