@@ -1,0 +1,416 @@
+% Run pdfLaTeX twice from this directory, with shell escape disabled.
+\def\PaperTitle{A common batch for unique witnesses}
+\def\PaperSubject{Parity tests and short lists of fixed witness coordinates}
+\def\RunningTitle{A common batch for unique witnesses}
+\input{layout}
+\newcommand{\U}{\mathcal U}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\begin{document}
+\opening{A common batch for unique witnesses}
+
+\textbf{Abstract.}
+How many uniquely satisfiable formulas suffice to test all circuits of a given
+size? For the parity test in the Kernel R research map we reduce the batch
+batch bound in the characterization of hard search from $O(s\log s)$ to $s$. Along a
+subsequence, both the batch size divided by $s$ and the largest fraction of
+rows won tend to zero. A second test asks for the first $\lceil\lambda\log s\rceil$
+bits of each solution. For this test we give matching asymptotic bounds on
+the fraction of rows a circuit can win. The bound from memorization is
+unconditional. Hard batches follow under an assumption on exact search.
+
+\section{Two tests with different costs}
+Let $\U_n$ consist of encodings of uniquely satisfiable formulas on $n$
+variables with at most $2n$ clauses of width at most three. Use $2n$
+ordered clause slots with a blank symbol and binary variable numbers.
+Write $x_\varphi$ for the solution. A row is one formula. A single
+nonuniform circuit sees one row and a question. The designer knows the
+entire batch. Size counts Boolean gates of fan-in at most two with free
+constants, wires and fan-out. All logarithms are binary unless marked $\ln$.
+
+\lbl{Search assumption.}
+For each fixed integer $a\ge1$ there are infinitely many $n$ at which
+no circuit with at most $n^a$ gates outputs $x_\varphi$ on every $\varphi\in\U_n$.
+
+\begin{theorem}[Uniform parity]\label{thm:long}
+Fix $d>0$. The search assumption is equivalent to the following.
+For every integer $k\ge1$ there are infinitely many $n$ such that, with
+$s=n^k$, a set of $s$ distinct formulas in $\U_n$ satisfies this condition.
+For each circuit $C$ of size at most $s$, on more than two thirds of the rows,
+\[
+ \left|\Pr_{r\in\F_2^n}[C(\varphi,r)=\ip r{x_\varphi}]-1/2\right|<n^{-d}.
+\]
+The mask $r$ is uniform. The rows on which the inequality holds may depend on $C$.
+\end{theorem}
+
+\lbl{Fixed positions.}
+In the second test, the question is an index among the first $t$ variables.
+Call a row won when the fraction of correct answers is at least $3/4$
+or at most $1/4$. For $s=N^k$, $k\ge2$ fixed, and $t=\lceil16\log s\rceil$,
+the critical fraction of rows won is
+\[
+           \frac{1}{16(1-h(1/4))}=\frac{1}{12\log 3-16}
+           =0.331175\ldots<1/3 .
+\]
+Here $h$ denotes binary entropy. Theorem~\ref{thm:short} gives the
+quantifiers and the general threshold. The two tests differ in the
+information available per row.
+
+\lbl{Why a smaller batch is possible.}
+There are $2^{O(s\log s)}$ circuit descriptions. In the first test we
+can lower the success probability on a common population to any fixed
+inverse power of $n$ before sampling. The negative logarithm of this
+probability pays for the $\log s$ factor. In the second test, the
+answers themselves limit how much a single row can contribute.
+
+\newpage
+\section{Turning rare successes into exact search}
+Let $m=O(n\log n)$ be the physical length of a formula. A search circuit
+has $n$ output wires. It succeeds on a formula if its output satisfies
+every clause. In particular we can verify success without knowing the
+solution in advance.
+
+\begin{lemma}[A finite alternative]\label{lem:cover}
+Fix one length $n$, a gate budget $P$ and a real number $Q\ge2$.
+If every nonempty $U\subseteq\U_n$ admits a search circuit of size at most
+$P$ succeeding on at least a $1/Q$ fraction of $U$, there is an exact
+search circuit on $\U_n$ of size
+\[
+                 O\bigl(Q(m+1)(P+n^2)\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Start with $U=\U_n$. Choose a circuit as in the hypothesis, retain it
+and remove every formula on which it succeeds. Repeat while any formulas
+remain. After $j$ steps the number left is at most
+\[
+             2^m(1-1/Q)^j\le 2^m\exp(-j/Q).
+\]
+Thus $J=\lceil Q(m+1)\rceil$ steps suffice. The selected circuits can
+depend on the successive remainders. No membership tests for these
+remainders are needed in the final circuit.
+
+Run the selected circuits in parallel. To verify a candidate, read each
+literal from the candidate by a binary multiplexer on its variable
+number. This takes $O(n)$ gates per literal. Account for the sign,
+ignore blanks and conjoin the clause tests, for $O(n^2)$ gates per
+candidate. Mask each candidate by its validity bit and take the OR in
+each output position. At least one candidate is valid, and uniqueness
+makes every valid candidate the same word. The final masking and ORs
+cost $O(Jn)$ gates.
+\end{proof}
+
+\begin{lemma}[A common hard population]\label{lem:pop}
+Under the search assumption, fix polynomial bounds $P(n)$ and $Q(n)\ge2$.
+For infinitely many $n$ there is a nonempty $U\subseteq\U_n$ on which
+each search circuit of size at most $P(n)$ succeeds on less than a
+$1/Q(n)$ fraction.
+\end{lemma}
+\begin{proof}
+Choose a fixed exponent larger than the degree needed for the size
+bound in Lemma~\ref{lem:cover}. On the infinitely many hard lengths for
+that exponent, its hypothesis must fail, apart from finitely many
+exceptions. A set witnessing this failure is the required population.
+\end{proof}
+The population depends on both budgets. It need not be efficiently samplable.
+Constant outputs imply $|U|>Q(n)$ when $P$ includes constant search circuits.
+
+\newpage
+\section{Removing the logarithmic factor}
+\subsection{Decoding a successful row}
+We give the Goldreich--Levin calculation \cite{gl,steurer} for either sign of
+correlation. Suppose $f(r)\in\{-1,1\}$ and
+$\rho=\E_r f(r)(-1)^{\ip rx}$ satisfies $|\rho|\ge\delta$ for $x\in\F_2^n$.
+Pick $\ell$ independent uniform masks with
+$4n/\delta^2\le2^\ell-1<8n/\delta^2+1$.
+Their nonempty subset sums $r_A$ are pairwise independent uniform masks.
+Guess all $\ell$ inner products with $x$ and the sign of $\rho$.
+For the correct guesses, the average over nonempty $A$ of
+\[
+              \operatorname{sgn}(\rho) f(r_A+e_i)(-1)^{\ip{r_A}x}
+\]
+has mean $|\rho|(-1)^{x_i}$ and variance at most $1/(2^\ell-1)$.
+Chebyshev's inequality and a union over the $n$ bits give the correct word
+with probability at least $3/4$. Enumerate every guess and verify the
+candidate. The cost is polynomial in $n,1/\delta$ and the size of the
+circuit for $f$. Here $f(r)=(-1)^{C(\varphi,r)}$.
+
+\subsection{Sampling without replacement}
+\begin{proof}[Proof of Theorem~\ref{thm:long}]
+Call a row a success when its absolute advantage is at least $n^{-d}$.
+Fix a large integer $a>k$. Take $Q=2n^a$ and $P$ large enough to include
+the preceding decoder at $\delta=2n^{-d}$, with verification.
+On the population of Lemma~\ref{lem:pop} every predictor succeeds on
+less than $n^{-a}$ of the rows. Otherwise fixing decoder coins by averaging
+would give a search circuit succeeding on at least $3n^{-a}/4$.
+
+There are at most $2^A$ predictors with $A=O_k(s\log n)$ by a direct
+gate description. Sample $B$ distinct rows from $U$. For any $h$ prescribed
+positions, the probability of success on all of them is at most $n^{-ah}$,
+since the fraction available for the next success only decreases. Thus
+\begin{equation}\label{eq:union}
+ \Pr[\text{some predictor succeeds on at least }h\text{ rows}]
+             \le 2^A\binom Bh n^{-ah}.
+\end{equation}
+Set $B=s$, $h=\lceil s/3\rceil$. Choose $a$ once, large enough that
+$A+s-ah\log n<0$ eventually. This proves existence on the infinitely many
+lengths for the chosen budgets. Conversely, if the assumption fails, an exact
+search circuit followed by the inner product answers all questions at some
+fixed polynomial budget.
+\end{proof}
+
+\lbl{A smaller subsequence.}
+For each fixed $J\ge2$, use $B=\lceil s/J\rceil$, $h=\lceil B/J\rceil$
+and $a$ sufficiently large in terms of $k,J$. Select a strictly increasing sequence of lengths,
+one per $J$. Then $B=o(s)$ and the maximum success fraction is $o(1)$.
+This diagonal choice supplies no predetermined rate in $n$.
+
+\newpage
+\section{Asking only about the first variables}
+Equation~\eqref{eq:union} also works for a fixed polynomial-length parity exam
+whenever agreement outside the specified band gives a polynomial-time list
+decoder with constant success probability. Check each candidate on the formula.
+This uses the population argument of \cite{affine} in the setting of \cite{map}.
+
+For the next result, a list of the first $t$ variables need not decode
+an arbitrary witness. We vary the formula while keeping the questions fixed.
+Let $s=N^k$ for a fixed integer $k\ge2$ and let
+$t=\lceil\lambda\log s\rceil$ with $\lambda>0$ fixed. For an ordered
+batch of $s$ distinct formulas $\psi_i\in\U_N$ put
+\[
+  p_i(C)=\frac1t\sum_{j=1}^t
+      \mathbf 1\{ C(\psi_i,j,i)=(x_{\psi_i})_j\}.
+\]
+Encode $j-1$ and $i-1$ in binary. We even supply the row
+number $i$. With $h(u)=-u\log u-(1-u)\log(1-u)$, set
+$R_D=1-h(D)$ for fixed $0\le D<1/2$. A win means $p_i\le D$ or
+$p_i\ge1-D$.
+
+\begin{theorem}[Fixed positions]\label{thm:short}
+Under the search assumption, for infinitely many $N$ there is a batch as above such
+that simultaneously for every circuit of size at most $s$,
+\begin{equation}\label{eq:entropy}
+      t\sum_{i=1}^s(1-h(p_i(C)))\le s\log s+O(s\log\log s).
+\end{equation}
+The fraction won is at most $\gamma+o(1)$ where
+$\gamma=\min(1,1/(\lambda R_D))$.
+
+Unconditionally, on every batch and for every fixed $0<\beta<\gamma$,
+any prescribed $\lfloor\beta s\rfloor$ rows can all be won with
+$p_i\ge1-D$ by one circuit of size at most $s$, for sufficiently large
+$N$. This circuit may ignore $i$.
+\end{theorem}
+
+\subsection{The formula carries its own chosen parities}
+Set $N=n^2$. Draw $\varphi$ uniformly from the population of
+Lemma~\ref{lem:pop}, with budgets fixed on the next page. Independently
+draw a uniform binary $t\times n$ matrix $R$. Form $\psi(\varphi,R)$
+with its first $t$ variables equal to $Rx_\varphi$ over $\F_2$.
+Keep the original clauses in reserved slots with a fixed variable shift.
+Compute each parity by a chain of XOR gates. Four clauses per gate forbid
+the four wrong triples. Copy each result into the designated variable
+and pin all unused variables to zero.
+
+Before the final padding the cost is $O(nt+n)=o(N)$ variables and clauses,
+so the result belongs to $\U_N$. Each extension is unique. The original
+formula can be read from its slots. No secrecy of the matrix is required.
+
+\newpage
+\section{One parity of the error word}
+Fix a circuit $C$ and a row number $i$. Its $t$ answers on $\psi(\varphi,R)$
+form a word $g(\varphi,R)$, obtained with $t$ copies of $C$. Define
+\[
+                      E=g(\varphi,R)+Rx_\varphi,\qquad \delta=2^{-t}.
+\]
+Since $1/\delta$ is polynomial in $n$, choose a polynomial
+$Q>\max(4/\delta,s^3)$ and a polynomial $P$ covering the formula construction,
+the copies, a binary inner product, decoding at threshold $\delta/2$, and
+verification. Fix both before applying Lemma~\ref{lem:pop}. These bounds
+cover every $C,i$ and hardwired mask used below.
+
+\begin{lemma}\label{lem:fourier}
+For the resulting population and every nonzero $a\in\F_2^t$,
+\[
+                  \left|\E_{\varphi,R}(-1)^{\ip aE}\right|<\delta .
+\]
+\end{lemma}
+\begin{proof}
+Choose $j$ with $a_j=1$. Take independent uniform $r$ and rows
+$R_\ell$ for $\ell\ne j$ and set
+\[
+            R_j=r+\sum_{\ell\ne j} a_\ell R_\ell.
+\]
+This change of variables is bijective and $a^\top R=r$. If the bound
+failed, averaging would fix all rows except $R_j$ so that
+$\ip a{g(\varphi,R)}$ has absolute correlation at least $\delta$ with
+$\ip r{x_\varphi}$ over $\varphi,r$. The predictor reconstructs $R_j$
+from $r$ and the fixed rows. It may inspect all rows jointly.
+
+For at least a $\delta/2$ fraction of the formulas the absolute correlation
+over $r$ is at least $\delta/2$, by boundedness and the triangle inequality.
+Section~3 gives the correct solution on each of them with probability at
+least $3/4$. Fixing the decoder coins by averaging gives a search circuit
+of success at least $3\delta/8>1/Q$, a contradiction.
+\end{proof}
+
+By Walsh inversion, for each error word $z$ we have
+\begin{equation}\label{eq:word}
+ \Pr[E=z]
+ =2^{-t}\sum_{a\in\F_2^t}(-1)^{\ip az}\E(-1)^{\ip aE}
+ \le 2^{-t}\bigl(1+(2^t-1)\delta\bigr)<2^{1-t}.
+\end{equation}
+This bounds the probability of every joint pattern of errors. A bound on the bias of each individual
+answer alone would allow the errors to be identical.
+
+\lbl{Order of choices.}
+The circuit is fixed when computing \eqref{eq:word}. The same population
+works for every circuit by its search guarantee. A union bound will allow
+the circuit designer to see the sampled batch before making any choice.
+
+\newpage
+\section{From one word to all the circuits}
+Draw $s$ independent pairs $(\varphi_i,R_i)$. A repeated base formula
+has probability at most $\binom s2/|U|=o(1)$ since $|U|>Q>s^3$.
+Different base formulas give different compiled formulas.
+
+\begin{proof}[Proof of the first assertion of Theorem~\ref{thm:short}]
+For a fixed circuit the rows are independent, even when the circuit
+receives the row number. A profile specifies all $s$ agreement counts
+$tp_i$. There are at most $(t+1)^s$ profiles. By \eqref{eq:word} and
+$\binom t{tp}\le2^{t h(p)}$, a given profile has probability at most
+\[
+             \prod_{i=1}^s 2^{1-t}\binom t{tp_i}
+                \le 2^{s-t\sum_i(1-h(p_i))}.
+\]
+The input length is $O(N\log N+\log s)=O(s)$. By the counting lemma of
+\cite{bit}, the logarithm of the number of circuits is bounded by
+$A=s\log s+O(s)$. There is one description per circuit, even though its
+evaluation in the decoder uses $t$ copies. A union bound shows that
+the probability of any circuit violating
+\[
+             t\sum_i(1-h(p_i))\le A+s\log(t+1)+2s
+\]
+is at most $2^{-s}$. A distinct batch satisfying this bound exists.
+Each won row contributes at least $tR_D$. Division gives the claimed
+fraction, simultaneously for each fixed $D$.
+\end{proof}
+
+\subsection{Compressing the answers in one row}
+Fix $0<\beta<\gamma$. On any given batch, prescribe $b=\lfloor\beta s\rfloor$
+rows. We first specify a lossy representation of the answers that works
+separately on every prescribed row. Cut each $t$-bit word into blocks of
+length $\ell=\lfloor\sqrt{\log s}\rfloor$ and keep the final fragment exact.
+A binary Hamming ball of radius $\lfloor D\ell\rfloor$ has volume
+$V=2^{\ell h(D)+o(\ell)}$, also for $D=0$. There is a covering of the
+cube by
+\[
+                  \left\lceil(2^\ell/V)(\ell\ln 2+1)\right\rceil
+\]
+such balls. For that many independent uniform centers the expected
+number of uncovered words is below one. Indexing one center per full
+block and storing the fragment takes $d=tR_D+o(\log s)$ bits per row.
+The sum of the block errors is at most $Dt$. Decoding the selected row
+by direct small tables and choosing the requested bit costs
+$2^{O(\ell)}(\log s)^{O(1)}=o(s)$ gates. We still need the address.
+
+\newpage
+\section{Addressing arbitrary formulas}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:short}]
+Project the $b$ selected keys linearly to $r=\lceil3\log s\rceil$ bits.
+Consider the prefixes of lengths
+\[
+      p=\lceil\log(s\log^2 s)\rceil,\qquad
+      u=\lfloor\log(s/\log^2 s)\rfloor .
+\]
+The shorter prefix gives $M=2^u$ buckets with loads $n_j$ and mean
+$\mu=b/M=\Theta(\log^2 s)$. There is a projection with the following
+three properties.
+\begin{enumerate}
+\item All $r$-bit images of the selected keys are distinct.
+\item At most $O(s/\log^2 s)$ pairs agree on their first $p$ bits.
+\item $V=\sum_j(n_j-\mu)^2=O(s)$.
+\end{enumerate}
+Indeed, equality on $a$ projected bits has probability $2^{-a}$ for
+each distinct pair. This bounds the first failure probability by $O(1/s)$
+and the expected pair count for the second property by $O(s/\log^2 s)$.
+Expanding $\sum_j n_j^2$ gives $\E V=b(1-1/M)$. Markov's inequality
+with sufficiently large constants gives all three conditions together.
+
+Set aside the members of colliding pairs on $p$ bits and all keys in
+buckets with $n_j>2\mu$. The latter buckets contain at most $2V/\mu$
+keys altogether. These $O(s/\log^2 s)$ exceptions can be compared on the
+full $r$ bits and assigned addresses by direct wiring in $O(s/\log s)$
+gates. Their matches take priority over the ordinary address. We need
+correct addresses only on the selected keys.
+
+Store ordinary keys consecutively by bucket. For each bucket keep a base
+address and at most $\lceil2\mu\rceil$ suffixes of length
+$p-u=O(\log\log s)$ with validity bits. The directory uses
+$O(s\log\log s)$ bits in $M$ entries of $O(\log^2 s\log\log s)$ bits.
+The table lemma of \cite{bit} reads it in $o(s)$ gates. Comparing suffixes
+and adding the matched local offset costs polylogarithmically many gates.
+The original projection costs $O(N\log N\log s)=o(s)$.
+
+Finally apply the same table lemma to $b$ words of $d$ compressed bits
+each. Including the address and reconstruction circuitry, the cost is
+\[
+            bd/\log s+o(s)=(\beta\lambda R_D+o(1))s<s.
+\]
+No row index was used. The prescribed rows are all won.
+\end{proof}
+
+\lbl{Consequence.}
+Taking $\beta$ arbitrarily close to $\gamma$ proves the universal bound
+$\gamma-o(1)$. The estimate is uniform over the chosen keys and labels.
+
+\newpage
+\section{A smaller batch for one missed row}
+\begin{corollary}\label{cor:target}
+Set $s=N^k$, $t=\lceil16\log s\rceil$. Each of the following statements,
+quantified over every integer $k\ge2$ and infinitely many $N$ for each $k$,
+is equivalent to the search assumption.
+\begin{enumerate}
+\item A batch of $s$ distinct formulas in $\U_N$ makes every circuit
+of size at most $s$ satisfy $1/4<p_i<3/4$ on more than two thirds of the rows.
+\item A batch of $\lceil s/3\rceil$ distinct formulas in $\U_N$ makes
+every such circuit satisfy $1/4<p_i<3/4$ on at least one row.
+\end{enumerate}
+Both statements hold with or without the row number as an additional input.
+\end{corollary}
+\begin{proof}
+The first claim follows under the search assumption from Theorem~\ref{thm:short}
+since $16R_{1/4}=12\log 3-16>3$, or equivalently
+$3^{12}=531441>524288=2^{19}$. Use the first $\lceil s/3\rceil$ rows
+for the second claim, preserving indices by truncation to the required
+low bits. If the assumption fails, an exact polynomial search circuit answers
+every question for a sufficiently large $k$.
+\end{proof}
+
+For the second target, any size at most $(1/(16R_{1/4})-\eps)s$ with
+fixed $\eps>0$ is eventually impossible. The storage proof uses only the
+prescribed keys. Equivalently, one can pad a smaller batch with distinct
+formulas pinned by unit clauses, then ignore the extra rows.
+
+\lbl{Limits.}
+The two reductions spend polynomial factors on search and verification.
+Neither reduction constructs the population of Lemma~\ref{lem:pop}
+unconditionally. The short question list is tied to formulas carrying their
+own matrices. A decoder given just $t$ answers and no formula would
+face a different problem. In particular these results supply no lower
+bound against all polynomial-size circuits.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{map} Kernel R. \krref{learning-manufacture/last-gate/HOST-MAP.md}{Host map},
+Section 1.12, \emph{A common batch}. Revision \texttt{ee5449c}.
+\bibitem{affine} Kernel R. \krref{learning-manufacture/last-gate/research-notes/2026-12-12-witness-search/affine-decoders.md}{Affine decoders}, Section 10. Revision \texttt{ee5449c}.
+\bibitem{gl} O. Goldreich and L. A. Levin.
+\href{https://www.cs.bu.edu/fac/lnd/pdf/hard.pdf}{A hard-core predicate for all one-way functions}. STOC, 1989.
+\bibitem{steurer} D. Steurer.
+\href{https://www.dsteurer.org/complexity12/notes/listdecoding-hadamard}{Local list decoding for Hadamard code}. Lecture notes, 2012.
+\bibitem{bit} Kernel R. \emph{How many examples can a circuit memorize?}
+Companion preprint, Sections 2 and 4, 2026.
+\end{thebibliography}
+\endgroup
+\roles
+\end{document}

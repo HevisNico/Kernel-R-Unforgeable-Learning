@@ -1,0 +1,368 @@
+% Run pdfLaTeX twice from this directory, with shell escape disabled.
+\def\PaperTitle{How many examples can a circuit memorize?}
+\def\PaperSubject{A sharp batch threshold for a forced bit on designed A5 hosts}
+\def\RunningTitle{How many examples can a circuit memorize?}
+\input{layout}
+\newcommand{\cost}{\operatorname{size}}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\maj}{\operatorname{Maj}}
+\begin{document}
+\opening{How many examples\\can a circuit memorize?}
+
+\textbf{Abstract.}
+A circuit sees one input at a time. Its designer may inspect the entire labeled test set.
+We determine the leading constant in the number of distinct examples needed to
+force a prescribed error, up to a change in the size budget for exact computation.
+The constant is the reciprocal of the rate--distortion function of a fair bit under Hamming loss.
+For the erased bit on the designed group-product hosts of Kernel R, a failure to
+find such a set gives an exact circuit on the sparse promise at a cost of
+$O(N\log N)$ times the test budget. The existence of the sets for every
+polynomial budget remains open for unrestricted circuits.
+
+\section{The cost of a failed test}
+All logarithms are binary unless marked $\ln$. Put
+\[
+ h(u)=-u\log u-(1-u)\log(1-u),\qquad R_D=1-h(D),\qquad K_D=1/R_D,
+\]
+with $0\log 0=0$. Fix $0\le D<1/2$. Let $f$ be a bit on any promise
+$X\subseteq\{0,1\}^m$. A batch is a set $S\subseteq X$. Its error is the
+fraction of its points where a circuit disagrees with $f$. Wires, constants and
+fan-out are free. Each gate computes an arbitrary Boolean function of at most
+two inputs. Size counts gates. In particular a separate table of labels costs gates.
+
+\begin{theorem}[Distinct examples]\label{thm:main}
+Let $m=\Theta(N^3)$, $s=N^k$ for a fixed integer $k\ge4$, and
+$N\le w\le 3m$ with $|X|\le 2^{w/3}$. Fix $c>0$ and let $B=\lceil c s\log s\rceil$.
+For all sufficiently large $N$ the following statements hold.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item If $c>K_D$ and every batch of size $B$ admits a circuit of size at most $s$
+with error at most $D$, a circuit of size $O(sw)$ computes $f$ on all of $X$.
+\item If $c<K_D$, any nonempty batch of at most $B$ points, with any labels,
+admits a circuit of size at most $s$ with error at most $D$.
+\end{enumerate}
+\end{theorem}
+
+For $D=1/4$, $K_D=5.298802786\ldots$. The coefficient $5.30$ therefore
+suffices in (i). For $D=0$, the threshold is $1$. The theorem leaves the
+boundary $c=K_D$ undecided. Its two budgets matter. A hard batch for size $s$
+can coexist with an exact circuit of size $O(sw)$.
+
+\lbl{Application.}
+For a visible group-product tuple coming from a uniquely satisfiable formula
+with at most $2N$ clauses, $w=O(N\log N)$ suffices. Section~\ref{sec:host}
+identifies the promise and relates hard batches to the cost of finding
+the unique solution of a sparse formula.
+
+\newpage
+\section{Sampling distinct inputs}
+Write $\cC_s$ for the functions computed with at most $s$ gates on $m$ bits.
+The leading coefficient in the following count matters throughout.
+
+\begin{lemma}[Counting]\label{lem:count}
+If $m=O(s)$, then $\log|\cC_s|\le s\log s+O(s)$.
+\end{lemma}
+\begin{proof}
+Use two ordered inputs at every gate, padding unary gates with a fixed constant.
+Merge duplicate gates with identical truth tables and identical ordered predecessors.
+For $j$ remaining gates a labeled description takes at most
+\[
+ (m+j+2)\,[16(m+j+2)^2]^j
+\]
+choices, even allowing cycles. In a reduced acyclic graph every automorphism
+fixing the inputs, constants and port order fixes each gate by induction on its
+depth. There are at least $j!$ labeled descriptions per reduced graph. Divide by
+$j!$ and sum for $0\le j\le s$. For $j>0$ the logarithm of each summand is
+at most $j\log s+j\log(s/j)+O(s)$, which proves the bound.
+\end{proof}
+
+\subsection{Capping the mass of a single input}
+Assume the hypothesis of Theorem~\ref{thm:main}(i). Choose $D<q<1/2$ and
+$\eta>0$ with
+\[
+ c\,d(D\Vert q)>1+2\eta,\qquad
+ d(D\Vert q)=D\log\frac Dq+(1-D)\log\frac{1-D}{1-q}.
+\]
+This is possible by continuity at $q=1/2$, where $d(D\Vert q)=R_D$.
+Choose an integer $L>1$ with $-c\log(1-1/L)<\eta$.
+
+Let $\mu$ be a distribution on $X$ with every atom at most $1/(LB)$.
+Suppose each circuit in $\cC_s$ has $\mu$-error at least $q$. On $B$
+independent draws, Chernoff's inequality and Lemma~\ref{lem:count} give
+\[
+ \Pr[\text{some circuit makes at most }DB\text{ errors}]
+ \le 2^{s\log s+O(s)-B d(D\Vert q)}\le 2^{-\eta s\log s}.
+\]
+After $j$ different draws the chance of repeating a point is
+at most $j/(LB)$. Hence
+\[
+ \Pr[\text{all draws distinct}]
+ \ \ge\ \prod_{j=0}^{B-1}(1-j/(LB))\ \ge\ (1-1/L)^B
+ \ >\ 2^{-\eta s\log s}
+\]
+for large $s$. Some distinct batch would defeat every circuit, a contradiction.
+Thus every capped distribution admits a circuit with error below $q$.
+
+\lbl{Numerical margin.}
+For $c=5.30$ and $D=1/4$, one may take $q=0.49999$, $\eta=0.00006$
+and $L=200000$. The event of no repetitions can be exponentially rare.
+Only its probability relative to the preceding upper bound is needed.
+
+\newpage
+\section{From a mixed strategy to a circuit}
+\subsection{The remaining errors fit in a small set}
+When $|X|\ge LB$, the capped distributions form a nonempty compact polytope.
+The preceding strict bound holds at the maximum of the continuous function
+$\mu\mapsto\min_C\err_\mu(C)$. Minimax for the finite circuit game, or
+equivalently for the vertices of this polytope, yields a distribution on
+$\cC_s$ whose average error is below $q$ under every capped law.
+
+Let $T$ consist of the points where a circuit drawn from the mixture errs
+with probability at least $q$. If $|T|\ge LB$, the uniform law on any $LB$
+of those points contradicts the guarantee. Thus $|T|<LB$. Take an odd
+number $r=O(w)$ of independent circuits from the mixture. The probability
+that their majority errs anywhere in $X\setminus T$ is at most
+\[
+ 2^{w/3}\exp\bigl(-2r(1/2-q)^2\bigr)<1
+\]
+for a sufficiently large constant in $r$. Fix a successful draw. The circuit
+costs $O(sw)$ gates, including the addition and comparison of $r$ bits.
+When $|X|<LB$, use a constant circuit and take $T=X$.
+
+\subsection{Patch the exceptions without a logarithmic loss}
+A linear map over $\F_2$ from $m$ bits to $w$ bits can be made injective
+on $X$. Indeed, a random map fails with probability at most
+$|X|^2 2^{-w}<1$. Computing the map costs $O(mw)=O(sw)$. Write $x$ for
+the resulting key. Choose a second linear map to $\lceil3\log B\rceil$ bits,
+injective on the keys in $T$, by the same pair bound since $|T|<LB$.
+For each exceptional key $a$, test equality of the second images of $x$
+and $a$. The resulting indicators $e_a$ cost $O((w+|T|)\log B)$ in total.
+At most one indicator can be set.
+
+The candidate key, its label and a presence bit are each read by taking
+coordinatewise ORs of selected indicators. Partition the indicators into blocks
+of $p=\lfloor\log w\rfloor$. In each block compute all subset ORs in
+$O(2^p)$ gates by adjoining one element at a time. Each output coordinate
+selects one wire per block and takes their OR. The total cost is
+\[
+ O\left((w+|T|)\log B+
+  \left\lceil |T|/p\right\rceil(2^p+w)+w\right)=O(sw),
+\]
+since $\log w=\Theta(\log B)$ and $|T|=O(s\log s)$.
+Override the majority only if the presence bit is set and the recovered
+$w$-bit key equals $x$. Even a collision under the second map cannot corrupt
+a point outside $T$. This proves Theorem~\ref{thm:main}(i).
+
+\lbl{Why the promise size matters.}
+For the full set of visible tuples the bound uses $w=3m$.
+A smaller promise reduces the number of majority votes and the length of
+the keys that the correction circuit must check.
+
+\newpage
+\section{Storage at the leading constant}
+We prove Theorem~\ref{thm:main}(ii). A circuit must recover a label from
+the input itself. Storing an explicit address for each point could consume
+the whole budget before any labels are read.
+
+\begin{lemma}[Reading a table]\label{lem:table}
+Let $b=o(s\log s)$, $d=O(\log^3 s)$ and $bd=O(s\log s)$. A fixed table of
+$b$ words of $d$ bits can return the whole word at a binary address using
+\[
+                        bd/\log s+o(s)
+\]
+gates over AND, OR and NOT.
+\end{lemma}
+\begin{proof}
+Set $a=\lfloor\log s-6\log\log s\rfloor$. Use binary long division to split
+the address into its quotient and remainder modulo $a$, at polylogarithmic
+cost. Compute the indicators of $\lceil b/a\rceil$ quotient values with
+a binary prefix tree in $O(b/a+\log s)$ gates. Precompute every Boolean
+function on the $a$ possible remainders in $O(a2^a)$ gates using equality tests.
+
+For a fixed output bit, each quotient specifies an $a$-bit word, with arbitrary
+padding at the end. Group the quotients specifying the same word. Form the OR
+of the indicators in each nonempty group. Over all groups this costs at most
+$\lceil b/a\rceil$ gates. AND each group signal with its function of the
+remainder and take the final OR. Those last operations use $O(2^a)$ more gates
+per bit. The asserted bound follows from $a\sim\log s$ and
+$(a+d)2^a=o(s)$.
+\end{proof}
+
+\subsection{Small buckets with short local keys}
+Set $B=\lceil c s\log s\rceil$ with $c<K_D$. Pad a smaller batch to $B$ distinct
+keys in $\{0,1\}^m$ for the bucketing step only. We will count errors solely on
+real keys. A binary linear map to $\lceil3\log B\rceil$ bits can be made
+injective on the padded set by the pair bound. It costs $O(m\log B)=o(s)$.
+Put
+\[
+ M=2^{\lfloor\log(B/\sqrt{\log s})\rfloor},\quad
+ \mu=B/M,\quad \ell=\lceil\mu+\mu^{3/4}\rceil,\quad
+ v=\lceil9\log\mu\rceil.
+\]
+We have $\mu=\Theta(\sqrt{\log s})$. Give each projected key a bucket in
+$[M]$ and a $v$-bit suffix. The combined values will be uniform and
+$32$-wise independent.
+
+For each output bit independently, use a random multilinear polynomial of
+degree at most $31$ over $\F_2$ with independent uniform coefficients.
+On any set of at most $32$ keys the evaluation map is onto. For each
+selected key a product of at most $31$ literals isolates it, using a
+differing coordinate for each other key. After fixing the coefficients
+the whole map uses only $(\log s)^{O(1)}$ gates.
+
+\newpage
+\section{One family of functions for all buckets}
+\subsection{The exceptional keys}
+For the load $Z$ of one bucket, $\E(Z-\mu)^{32}=O(\mu^{16})$.
+Expand the centered sum. Any key that occurs only once kills its term by
+independence. With $j\le16$ distinct keys the total contribution in absolute
+value is $O(B^j/M^j)$, since each centered indicator has every absolute
+moment of order at least two bounded by $2/M$.
+Writing $Y=|Z-\mu|$ and $a_0=\mu^{3/4}$ gives
+\[
+ \E[Z\,\mathbf 1_{Z>\ell}]
+ \le \E[Y^{32}](\mu/a_0^{32}+1/a_0^{31})=O(\mu^{-7}).
+\]
+Thus the expected number of keys in overloaded buckets is $O(B/\mu^8)$.
+The expected number of pairs with the same bucket and suffix is at most
+$B^2/(2M2^v)=O(B/\mu^8)$. Fix a map for which the sum of the first count
+and twice the second is of this order. Handle all affected real keys by
+direct comparison with the injective projections, overriding the ordinary
+answer. This costs $O(B\log B/\mu^8)=o(s)$.
+
+\subsection{Choose one short index for each ordinary bucket}
+Ignore the padding and the exceptions. Each bucket now has $z\le\ell$
+different suffixes. On them a uniform random Boolean function of the suffix
+makes at most $Dz$ errors with probability
+\[
+ p_z=2^{-z}\sum_{i=0}^{\lfloor Dz\rfloor}\binom zi
+ \ \ge\ 2^{-\ell R_D-O(\log(\ell+1))}.
+\]
+For $D>0$ this follows by keeping the last summand and applying the
+binomial entropy bound, including the rounding cost. For $D=0$ it is exact
+at $z=\ell$. The empty bucket is automatic.
+
+There are at most $2^{O(\ell\log\ell)}$ possible labeled restrictions to
+at most $\ell$ suffixes. After $2^d$ independent functions the miss
+probability on any one restriction is at most $\exp(-2^d p_z)$.
+Taking $d=\lceil \ell R_D+C_D\log(\ell+1)\rceil$ with a sufficiently
+large constant gives a family covering every restriction, by a union bound.
+
+Use an index of this family for each bucket. The selected function can be
+evaluated from the index and suffix by a direct table of $2^{d+v}$ bits
+at gate cost $2^{O(\ell)}=o(s)$. By Lemma~\ref{lem:table} the directory
+of $M$ indices costs $Md/\log s+o(s)$ gates. Here $M=o(s\log s)$ and
+$\ell\sim\mu$, so the total is
+\[
+                     (cR_D+o(1))s<s.
+\]
+Summing the errors over ordinary buckets gives at most $D$ times the
+number of real keys. This proves Theorem~\ref{thm:main}(ii).
+
+\newpage
+\section{One forced bit on a designed host}\label{sec:host}
+Use the simple $3$-uniform, $4$-regular host $H_N^*$ over $A_5$ and root
+$j_N$ of \cite{host}. A visible tuple $u$ specifies all products except
+at $j_N$. Write $L(u)$ for the set of possible values at the root over
+assignments realizing $u$. If $L(u)=\{g\}$, the target bit is $b(g)$.
+The indicator encoding of $u$ has length $m=\Theta(N^3)$.
+
+The input to the construction in \cite{host} is a set of unit clauses and
+three-literal clauses on three distinct variables. Each of the
+$8\binom N3+2N$ possible clauses has a presence bit. We use the following
+specific result from that paper, the proposition \emph{Reading a forced variable}.
+There is a fixed map from the presence vector to a visible tuple, each indicator
+being a constant, an input bit or its negation. For a uniquely satisfiable
+formula the completion is unique and its bit equals the value of the first
+variable. This concerns the root value. The hidden assignment on the host
+can have many realizations.
+
+Let $X_N$ be the set of \emph{distinct visible tuples} obtained from such
+uniquely satisfiable formulas with at most $2N$ clauses. The construction
+keeps a visible line for each presence bit, with two distinct group values.
+Thus the set of clauses can be read back from the tuple.
+Counting sets of at most $2N$ slots gives $\log |X_N|=O(N\log N)$.
+
+\lbl{Search assumption.}
+For every fixed integer $a\ge1$, at infinitely many $n$ no circuit of
+size at most $n^a$ outputs the unique solution on every uniquely
+satisfiable formula with $n$ variables, at most $2n$ clauses and width
+at most three. We use the ordered slot encoding of \cite{wit}.
+
+\begin{corollary}[The erased bit]\label{cor:bit}
+Fix $0\le D<1/2$ and $c>K_D$. The search assumption is equivalent to
+the following statement. For every integer $k\ge4$, for infinitely many $N$,
+with $s=N^k$, there is a set of $\lceil cs\log s\rceil$ distinct points in
+$X_N$ on which every circuit of size at most $s$ has error strictly above $D$.
+\end{corollary}
+
+\begin{proof}
+If the statement fails, for some fixed $k$ at every sufficiently large
+$N$ the first part of Theorem~\ref{thm:main} supplies an exact circuit of size
+$O(sN\log N)$. Permute the variables to read each solution bit. Starting with
+a unique formula on $n$ variables and at most $2n$ clauses of width at most
+three, delete tautologies and repeated literals. Adjoin a fresh variable pinned
+to zero and use it to complete every binary clause. This preserves uniqueness
+and leaves at most $2(n+1)$ clauses on $N=n+1$ variables. Computing the slot
+indicators costs polynomial size. This contradicts the search assumption.
+
+Conversely, if the assumption fails, read each presence line of an input
+in $X_N$. Count present slots in each prefix and use these ranks to route
+the at most $2N$ clauses to ordered slots, leaving the rest blank.
+This costs polynomial size. Run the search circuit and return its first bit.
+The resulting circuit fits some fixed budget $N^k$, $k\ge4$, and answers
+every row at all sufficiently large sizes.
+\end{proof}
+
+\newpage
+\section{Scope and sources}
+\lbl{Quantifiers.}
+The circuit may depend on the batch. The quantifiers for a given $k,N$ are
+\[
+   \exists S\subseteq X_N,\quad |S|=\lceil c s\log s\rceil,\qquad
+   \forall C,\quad \cost(C)\le s\ \Longrightarrow\ \err_S(C)>D .
+\]
+An ensemble of batches chosen separately for different circuits would not
+give this conclusion. A batch supplies no free label wires. The sample
+size counts distinct encoded tuples, even when they arise from a family
+of formulas indexed by auxiliary data.
+
+\lbl{Relation to anti-checkers.}
+Lipton and Young \cite{ly} use small-support strategies in the circuit--input
+game. We use a cap on input masses, compare the probability of distinct
+draws with a large-deviation bound, and store the exceptional keys after
+minimax. The count here is in gates. A description length includes wire
+addresses and must be distinguished from the gate count at this scale.
+
+\lbl{Relation to approximation.}
+Pippenger \cite{pip} gives an information-theoretic treatment of approximate
+realization of partially specified functions. Andreev, Clementi and Rolim
+\cite{acr} study the dependence on domain size and approximation advantage.
+The storage argument above supplies the constant used here for arbitrary
+sparse keys, including the circuitry to address them. The form $1-h(D)$ is
+classical. Our application uses both sides of the estimate on one promise.
+
+\lbl{Remaining question.}
+The counting argument gives a threshold for storing arbitrary labels.
+It does not produce a hard labeling consistent with this particular forced
+bit. Corollary~\ref{cor:bit} is conditional in that direction.
+Nothing in the transfer asserts a lower bound for random hosts.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{ly} R. J. Lipton and N. E. Young.
+\href{https://www.cs.ucr.edu/~neal/publication/Lipton94Simple.pdf}{Simple strategies for large zero-sum games with applications to complexity theory}.
+STOC, 1994.
+\bibitem{pip} N. Pippenger. \href{https://doi.org/10.1007/BF01683269}{Information theory and the complexity of Boolean functions}.
+Mathematical Systems Theory 10, 129--167.
+\bibitem{acr} A. E. Andreev, A. E. F. Clementi and J. D. P. Rolim.
+\href{https://doi.org/10.1016/S0304-3975(96)00217-4}{Optimal bounds for the approximation of Boolean functions and some applications}.
+Theoretical Computer Science 180 (1997), 243--268.
+\bibitem{host} Kernel R. \krref{papers/image-hardness/main.pdf}{The image of a random group-product map}.
+Construction of $H_N^*$ and proposition \emph{Reading a forced variable}. Revision \texttt{ee5449c}.
+\bibitem{wit} Kernel R. \emph{A common batch for unique witnesses}.
+Companion preprint, Sections~1 and~2, 2026.
+\end{thebibliography}
+\endgroup
+\roles
+\end{document}
