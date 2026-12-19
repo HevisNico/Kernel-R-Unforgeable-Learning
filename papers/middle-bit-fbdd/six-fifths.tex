@@ -1,0 +1,542 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{15334A}
+\definecolor{teal}{HTML}{006C65}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Adaptive schedules for the middle product bit},
+pdfsubject={When exact computation requires the six-fifths exponent}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{3.5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.225}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\hypersetup{citecolor=teal}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Adaptive schedules for the middle product bit}
+\fancyhead[R]{\color{teal}\caps{Research draft}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R research discussion \enspace / \enspace 16 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\dist}[1]{\lvert #1\rvert_N}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\Hbin}{H_2}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\snap}{\repo/blob/c0f7ffc686ead1122556d8cdf06cf989f18199e5/papers}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\mathcal L}
+\newcommand{\thetaSet}{\Theta_0}
+\newcommand{\pins}{\mathcal T}
+\newcommand{\bad}{\mathcal B}
+\newcommand{\Rho}{\rho}
+\newcommand{\cbase}{\repo/blob/0f5e86505f0ee27ed494a07affc3266d757bf058/papers/randomized-boolean-branching-programs}
+\newcommand{\odd}{\mathrm{oo}}
+\newcommand{\three}{\mathrm{33}}
+\newcommand{\obdd}{\snap/middle-bit-obdd-six-fifths}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+{\color{teal}\caps{Kernel R \enspace / \enspace Research draft \enspace / \enspace 16 December 2026}}\par
+\vspace{6pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries Adaptive schedules for the\\middle product bit\par}
+\vspace{5pt}
+{\color{slate}\large When exact computation requires the six-fifths exponent}\par
+\vspace{9pt}
+A program reads two binary integers. It can choose which word to read next after
+every answer. How much does that freedom save if the digits of each word must
+arrive in increasing order of significance?
+
+For $N=2^n$, write $f_n(x,y)=\ind\{xy\bmod N\ge N/2\}$.
+We study deterministic acyclic binary branching programs computing $f_n$ exactly.
+Each input bit can be queried at most once on each directed path (FBDD).
+Size $S$ counts internal nodes. Paths may skip bits.
+
+\band{\textbf{Theorem 1.} If the queries within each word have increasing indices
+on every path, the minimum size is $\Theta(2^{6n/5})$. The same conclusion holds
+if, in a complete schedule, a bounded total number of lower bits can be pending
+below the highest bits read. It suffices to control the schedule near one cut.}
+
+The point of the constant factor is that the split between the words can vary
+with the input. Counting just the most common split could lose a factor of order $n$.
+Instead we sum a bound that decays geometrically in the imbalance of the split.
+Sections 1--3 give a self-contained proof, including a quantitative version for
+programs with no order restriction.
+
+\band{\textbf{Theorem 2.} Partition the $2n$ bits into $r$ ordered lists, fixed before
+the input is known. Allow any adaptive interleaving respecting the order in each
+list. For an absolute constant $K$, every such program satisfies
+\[
+  \log_2 S\ \ge\ 6n/5-Kr\log_2(1+2n/r)-O(1).
+\]
+In particular the optimal exponential rate is $6/5$ whenever $r=o(n)$,
+minimizing over the lists as well as the program.}
+
+Sections 4--7 derive this second bound from the estimates in the
+\href{\obdd/main.pdf}{Kernel R fixed-order manuscript}. We track the mass of
+inputs using each read set. Merely knowing the maximum width for each fixed order
+would not justify this step.
+
+{\small\color{slate}These are proposed proofs for independent review.
+The general exact FBDD exponent is open. Neither argument uses the certificate
+in the companion size-versus-error paper. Sections 8--9 extend Theorem 1 to uniform error.}
+
+\pg{Completing paths and counting states}
+\key{Read sets} Start with just the reachable graph, with at most two terminals.
+In a complete program every path queries all $2n$ bits. The set $T(v)$ of
+queries already made upon arrival at a vertex $v$ is then independent of the path.
+Indeed any fixed continuation from $v$ queries exactly its complement.
+Call $|T(v)|$ the depth of $v$. An assignment on $T(v)$ reaching $v$ induces the
+same function on the remaining variables as every other such assignment.
+We call this function the residual at $v$.
+
+\sub{Allowing skipped bits}
+For the listed order constraints of Theorems 1 and 2, the order in each list
+must hold on every directed path. At a nonterminal $v$ put in $P(v)$
+every query on any path strictly before $v$, and all its predecessors in
+its own list. Include also all list predecessors of the query at $v$.
+Set $P(v)$ to the entire input at terminals.
+
+No bit in $P(v)$ can be queried at or below $v$. To see this, concatenate a
+witnessing path with the proposed continuation. A repeat or a reversal within
+a list would result. For every edge $u\to v$ we have
+$P(u)\cup\{\text{query at }u\}\subseteq P(v)$, with both sets initial segments
+in each list. Insert tests for their difference in list order along the edge,
+with both answers going to the same next vertex. Do the same for $P$ of the
+root before entering the root. This gives a complete program with $T(v)=P(v)$
+at original vertices. Singleton lists suffice for an unrestricted FBDD.
+
+\key{Counting without a length penalty} There are at most $2S+1$ inserted chains.
+Take any collection of stopping vertices with at most one per inserted chain.
+It has at most $3S+3$ vertices. This applies at one depth and also to the first
+crossing of a condition on the read set when at most one vertex per chain can be a first crossing. The quantitative statements below apply to the original size $S$
+for any such completion. A complete program needs no change.
+
+\sub{The matching construction}
+Follow Amano and Maruoka as recounted in the
+\href{\obdd/main.tex}{fixed-order manuscript}. Read $x_i,y_i$ successively from
+$i=0$ upwards. After $j$ pairs the prefix count is $2^{2j}$. For $n\le 2j<2n$
+write $x=A+2^jX$ and $y=B+2^jY$ with $A,B<2^j$. Then
+\[
+ \lfloor xy/2^j\rfloor\equiv \lfloor AB/2^j\rfloor+AY+BX\pmod{2^{n-j}}.
+\]
+Only three residues matter. Thus there are at most $2^{\min(2j,3(n-j))}$
+residuals, and at most twice as many at the next level. Use one vertex for each
+residual per nonterminal level. The two geometric sums on either side of $3n/5$
+give $O(2^{6n/5})$. For any $1\le r\le2n$ this order can be partitioned into
+$r$ nonempty lists.
+
+\pg{How many low prefixes can give the same row?}
+Write $k=\lfloor6n/5\rfloor$, $t=k-n$ and suppose $n\ge5$.
+For $a+b=k$, $0\le a,b\le n$, let $R_{a,b}$ contain the lowest $a$ bits
+of $x$ and the lowest $b$ bits of $y$. Both counts are at least $t\ge1$.
+Assume $a\ge b$ by exchanging words. Write
+\[
+ x=A+2^aX,\quad y=B+2^bY,\qquad
+ L=2^{n-a},\quad M=2^{n-b},\qquad 0\le X<L,\quad 0\le Y<M,
+\]
+with $A,B$ the low parts. For odd $A,B$ the row indexed by $(A,B)$ tests whether
+\[
+       \lfloor AB/2^b\rfloor+AY+2^{a-b}BX\bmod M
+       \quad\text{is in }[M/2,M).
+\]
+The cross term vanishes modulo $N$ in the product because $a+b\ge n$.
+
+\sub{At most two slope classes}
+If two rows agree, set $X=0$. Each affine map of $Y$ permutes the residues
+modulo $M$. Composing one with the inverse of the other gives an affine map
+preserving the half interval. Its slope is $\pm1$ modulo $M$. Indeed, among
+nonzero shifts the intersection of this interval with its translate is largest
+exactly for the shifts $\pm1$, as its size is $M/2-|s|_M$ at shift $s$.
+The affine map preserves these sizes and multiplies shifts by its slope.
+This includes $M=2$, with one possible slope.
+
+Within one class $A\bmod M$, equality of rows forces equality of the intercepts
+modulo $M$ at each $X$, since the interval has no nonzero period. Taking $X=0$
+and, when $L>1$, $X=1$, we obtain
+\[
+ \lfloor AB/2^b\rfloor\equiv\lfloor A'B'/2^b\rfloor\pmod M,
+ \qquad B'\equiv B\pmod L.
+\]
+For $L=1$ the second congruence is automatic. At a common high assignment the
+changes therefore satisfy
+\begin{equation}\label{eq:change}
+  \Delta x=iM,\qquad \Delta y=jL,\qquad |i|,|j|<2^t,\qquad
+  |x'y'-xy|_N<2^b ,
+\end{equation}
+where $|s|_N$ is distance to the nearest multiple of $N$. The product conclusion
+uses equality of the two quotients modulo $M$ and the common $X,Y$.
+
+\sub{A count valid for all splits at once}
+For an odd input pair let $Z_{a,b}$ count all nonzero pairs $(i,j)$ meeting
+\eqref{eq:change}, testing just the product inequality with the indicated
+integer additions. Even additions leaving the low intervals are allowed.
+Reverse the roles of the words if $a<b$. Put $Z=\sum_{a+b=k} Z_{a,b}$ over
+admissible splits. This counts alternatives within a slope class. We will
+charge the two classes separately.
+
+\pg{A bound for adaptive interleavings}
+Use $\Prob_{\odd}$ for independent uniform odd words. For $a\ge b$ and fixed
+nonzero $(i,j)$, the product difference is $xjL+yiM+ijML$. If $j\ne0$, condition
+on $y$. The valuation $v=\nu_2(jL)$ is less than $b$ since $0<|jL|<2^b$.
+The residues form a uniform translate of a progression with spacing $2^{v+1}$.
+An arc of length $2^{b+1}$ catches probability at most $4\cdot 2^{b-n}$.
+If $j=0$, the difference is uniform on the odd multiples of $2^{\nu_2(iM)}$.
+The same bound holds, with no hits when that valuation is at least $b$.
+There are fewer than $2^{2t+2}$ candidates. Consequently
+\[
+ \E_{\odd} Z_{a,b}\le16\cdot 2^{2t+\min(a,b)-n}
+ \le16\cdot 2^{-|a-b|/2},\qquad \E_{\odd}Z\le64,
+\]
+since $5k/2\le3n$ and the sum over either parity of $a-b$ is at most four.
+
+\sub{Stopping before a low rectangle ceases to fit}
+In a complete program let $D$ be $k$ minus the last depth at which the read
+set fits inside some $R_{a,b}$. Equivalently, stop just before the first
+query that would make the sum of the two spans exceed $k$. A word's span is
+one plus its largest read index, or zero when empty. These spans are monotone.
+The stopping vertex is determined by its read set and next query, and there is
+at most one such stop on any inserted chain.
+
+\band{\textbf{Quantitative bound.} For an absolute $c>0$,
+\[
+ S\ \ge\ c\,2^k\big(\E_{\odd}2^{-D/2}\big)^2
+ \ \ge\ c\,2^{k-d}\Prob_{\odd}(D\le d)^2\qquad(d\ge0).
+\]}
+
+At a stop of depth $h$, fix a containing rectangle and fix an assignment to
+all $2n-h$ unread bits. Odd pairs at this stop with that suffix give distinct
+low prefixes and the same row on the high bits. Indeed the missing low bits
+can be held fixed while every high bit varies. Within a class of size $u$,
+each member has $1+Z\ge u$. Thus the sum of $1/(1+Z)$ at this suffix is at most
+two. Over all suffixes this vertex contributes at most $8\cdot2^{-k}$ to
+$\E_{\odd}[2^{-D}/(1+Z)]$, since $D=k-h$. Sum over stops and apply
+Cauchy--Schwarz with $\E_{\odd}(1+Z)\le65$ to obtain the bound.
+
+For ascending lists the completion gives $D=0$. More generally, if at depth
+$k-d$ there are at most $d$ skipped positions within the two spans in total,
+then $D\le d$. This proves Theorem 1, even if the condition holds on just
+a constant fraction of odd pairs. Small $n$ affect only the constant.
+
+For example, if $S\le 2^{k-s}$, the probability of $D\le s/2$ on odd pairs
+is $O(2^{-s/4})$. Immediately after the first query leaving the rectangles
+there are at least $D$ unread bits inside the spans. The two spans then sum
+to at least $k+1$, while only $k-D+1$ bits have been read.
+\pg{A cut for arbitrary lists}
+We now use the estimates of the
+\href{\obdd/main.pdf}{fixed-order manuscript}, abbreviated KR. We identify
+equations of that manuscript by the prefix KR. The argument here needs a
+quantitative version of its exceptional-set bounds, which we give in Section 5.
+
+Put $m=10\lfloor n/10\rfloor=5G$ and take $n$ sufficiently large. Restrict
+$x=2^{n-m}x'$ and $y=y'$ to $m$-bit words $x',y'$. This gives exactly $f_m$.
+Bypass constant queries and complete the resulting program as in Section 1,
+using the induced lists. Continue to write $S$ for the original size, an upper
+bound before completion. Drop primes, and use $\Prob_{\three}$ for the uniform
+law on pairs of $m$-bit words both congruent to $3$ modulo four.
+
+For a set $T$ of queried bits, let $u_x,u_y$ count the consecutive read bits
+starting at position zero of each word. Define
+\[
+ c_x(T)=\#\{\text{read }x\text{ bits among the highest }\min(u_y,2G)\},
+ \quad c_y(T)\text{ symmetrically}.
+\]
+Both counts are nondecreasing. Call $T$ critical when
+\begin{equation}\label{eq:cut}
+             |T|=6G+q,\qquad q=\min(c_x(T),c_y(T)).
+\end{equation}
+This is KR (20) in ordinary indices. On each complete path take the first
+equality. The left side minus the right starts negative, ends positive and
+can increase by at most one per step. In particular every path has such a set.
+Let $\mathcal M$ denote the random first critical set, and $p_T=\Prob_{\three}
+(\mathcal M=T)$.
+
+\band{\textbf{Theorem 3.} For absolute constants $c>0$, $A>1$,
+\[
+       S\ \ge\ c\,2^{6n/5}\sum_T p_T^A .
+\]
+In particular a saving of $\sigma n$ in the exponent forces
+$-\log_2\max_T p_T\ge \sigma n/A-O(1)$, even on this restricted input law.}
+
+This is a statement about sets. Many different reading orders can lead to
+one set. The essential issue is whether an input-dependent choice of set
+can consistently select exceptional prefixes for that set. To bound that
+effect we work under the original reference law for each fixed $T$ and
+only then intersect with the event of reaching $T$.
+
+\sub{Which part of KR is needed?}
+For a fixed critical $T$ put its bits first in any order. The
+\href{\obdd/cut.tex}{cut argument} of KR uses equality (20) only, so it
+applies even if another equality occurs earlier. It describes $q$ high
+digits explicitly and selects a precision $G\le p\le4G$, one of the four target
+tests at $p$ and a hidden-digit cost at most $p+1$ at precision $p$ or $p+1$.
+
+\pg{Keeping track of the exceptional probability}
+\key{Fixed-set estimate} There are absolute constants $B,C_0,\gamma>0$
+such that for each critical $T$ and each even $C_0\le C\le m/10^4$ we can
+discard a set of $\Prob_{\three}$-mass at most $B2^{-\gamma C}$. Among
+the remaining inputs, for every assignment outside $T$ and every fixed
+residual on those outside variables, at most $2^{q+BC}$ assignments on $T$
+occur. Here the residual is a whole function, even though we count at
+one outside assignment.
+
+\sub{Dependence on the precision loss}
+Use $W=2^{m-p+2C}$ and $H=2^{p-C}$ in KR. Its analytic estimates have absolute
+constants. We detail the uniformity needed when $C$ grows with $m$. In the
+following table each entry bounds a single miss probability on the required
+valuation event, up to an absolute factor. Prescribing at most 1024 free
+digits costs at most a constant. For the last three rows include the
+$O(2^{-C})$ kernel tail and the factor four from KR (9).
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Test & Bound & Source\\
+\midrule
+One word & $2^{-C}$ & \href{\obdd/targets.tex}{KR (8)}\\
+H & $2^{-C/100}+2^{-C/2}+2^{-C}$ & \href{\obdd/high.tex}{KR (14)--(15)}\\
+E & $2^{-C/100}+m^2 2^{-G/1000}$ & \href{\obdd/high.tex}{KR (16) and following}\\
+L & $2^{-C}+m^2 2^{-C-G/1000}$ & \href{\obdd/ratios.tex}{KR (19)}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+For the one-word bound the smoothing exponent is $p-2C+1$, the varying
+count is at least $p-O(1)$ and the two counts sum to at least $m-O(1)$,
+with $2p\le m$. In H the diagonal saving is $C/100$, the separation
+exclusion costs $O(2^{-C/2})$, and the off-diagonal row bound is multiplied
+by $O(2^{p-C-S_0})$ for total varying count $S_0\ge p-O(1)$.
+In E the sum with positive overlap parameter and valuation below the excluded
+tail uses $S_0+L+Q\ge m+G/1000-O(1)$ in KR notation. All other terms use
+the geometric sums following KR (16). For L sum the square roots of the
+three bounds following KR (19) over valuations, then square. Only the middle
+term needs the factor $O(m^2)$.
+
+\key{Comparison} The \href{\obdd/recovery.tex}{coarse tests} of KR fail with
+probability $O(m2^{-m/40+m/64})$ by its discrepancy estimate. The number of
+tests, pins and sections is absolutely bounded. A single flip on inputs
+congruent to $3$ leaves valuation at most one, and conditioning costs at most
+16. A union bound gives $O(2^{-C/200})$ for these failures and the table
+combined. The restrictions $W<2^m/6$, $H>1$ and the block length estimates
+in the affine comparison hold uniformly in the stated range.
+
+\pg{Counting first crossings}
+\sub{Finishing the fixed-set estimate}
+Among the inputs passing the tests the
+\href{\obdd/recovery.tex}{comparison proof of KR} gives at most 256 label bits.
+At common labels, residual and outside assignment it bounds product differences
+modulo $2^m$ by $2W$ and bounds each probe difference by $4W$. Each of at
+most 1024 windows therefore has $O(2^{2C})$ possible values, by the bin
+count immediately after KR (3). Counting at $p+1$ instead of $p$ changes
+the bin count by only a constant factor. The total visible multiplicity is
+$2^{O(C)}$.
+
+Describe the $q$ designated bits. In the hidden-digit cost lemma of KR retain
+the radius $2W$ in the count of alternatives. For a cost $\lambda\le p+1$
+the expected number under $\Prob_{\three}$ is bounded by
+\[
+  1+O(2^\lambda W/2^m)=O(2^{2C}).
+\]
+Indeed the lemma's odd-multiple count is linear in $W$. In the other counts
+the least valuation $v_*$ is below $m-p$ for a change in the first word,
+so $1+4W/2^{v_*}\le5W/2^{v_*}$. The masks and interval covers in the
+lemma cost no further factors depending on $C$. Conditioning the odd-pair
+bound on the two residues costs at most an absolute factor. Discard inputs
+with more than $2^{3C}$ alternatives, of mass $O(2^{-C})$. At fixed labels,
+visible digits and descriptions, any retained member counts all the others
+among its alternatives by KR (3). Multiplying the bounds proves the fixed-set
+estimate, for instance with $\gamma=1/200$ and a sufficiently large $B$.
+
+\sub{Using the estimate on a path-dependent set}
+For each $T$ with $p_T>0$ choose the smallest even $C\ge C_0$ with
+$B2^{-\gamma C}\le p_T/2$. Suppose first $C\le m/10^4$. At least
+$p_T2^{2m-5}$ inputs both survive and stop at this set. A stopped vertex
+has a single residual, and hence contributes at most
+$2^{2m-|T|}2^{q+BC}$ of these inputs. The number of distinct vertices
+stopping at $T$ is at least
+\[
+  p_T 2^{6G-BC-5}\ \ge\ c_1 2^{6G} p_T^A
+\]
+for a sufficiently large absolute $A$, since $C=O(1+\log_2(1/p_T))$.
+If $C>m/10^4$, then $\log_2(1/p_T)\ge \gamma m/10^4-O(1)$.
+Increase $A$ so that the last bound follows from one stopped vertex alone.
+
+Distinct sets use disjoint vertices. Even if a chain has several critical
+vertices, only the earliest can be a first crossing for a path entering that
+chain. Section 1 bounds the total by $3S+3$. Summing proves Theorem 3,
+since $6G=6n/5-O(1)$.
+
+\pg{Consequences and limits}
+\sub{Adaptive interleavings of arbitrary lists}
+Let $n_i$ be the original list lengths. At the first crossing the read bits
+in each induced list form an initial segment. The number $J$ of possible sets,
+even after restriction and completion, is therefore bounded by
+\[
+       J\ \le\ \prod_{i=1}^r (1+n_i)
+         \ \le\ (1+2n/r)^r .
+\]
+Convexity gives $\sum_T p_T^A\ge J^{1-A}$. This proves Theorem 2 with
+$K=A-1$. For $r=o(n)$ the loss in the exponent is $o(n)$, by
+$\log_2(1+2s)/s\to0$ as $s=n/r\to\infty$. The construction in Section 1
+gives the matching rate when the lists can be chosen. For two arbitrary
+lists this argument loses a polynomial factor. Theorem 1 avoids this loss
+for the two ascending words.
+
+\sub{A version with missing queries}
+A program can be close to a fixed critical set without ever visiting it.
+For any fixed critical $T$ and $0\le d\le |T|$, let $\rho$ be the
+$\Prob_{\three}$-probability that at depth $|T|-d$ the read set is contained
+in $T$. Then
+\[
+                   S\ \ge\ c\,2^{6n/5-d}\rho^A .
+\]
+Indeed apply the fixed-set estimate at $T$ with $\rho$ in place of $p_T$.
+At a vertex with read set $U\subseteq T$, fix the entire assignment outside
+$U$. Restrict the common continuation by the $d$ values on $T\setminus U$.
+This gives a single residual outside $T$, and different assignments at the
+vertex give different assignments on $T$. The suffix count grows by $2^d$.
+The same small-probability argument applies. Thus even a cover by $2^{o(n)}$
+such events with $d=o(n)$ and total union probability bounded below forces
+the six-fifths rate.
+
+\sub{What remains open}
+A general FBDD can choose among exponentially many critical sets. It can
+also read a high bit of each word immediately, making the low rectangles
+unavailable early. Neither estimate here excludes both behaviours together.
+The constants from Section 5 are large. The results are asymptotic and give
+no practical estimate at small word lengths.
+
+\key{Checks and sources} Run \texttt{python3 -I -S check\_frontiers.py}.
+It enumerates the low rows and signed changes for $5\le n\le11$ up to
+word exchange, and checks all one-bit transitions of the cut rule at $m=10$.
+It also tests Sections 8--9 on pairs of rows for $5\le n\le10$ and
+on rounded computations for $2\le n\le8$.
+The links above refer to a fixed revision of the
+\href{\obdd/main.pdf}{Kernel R manuscript} from \href{\repo/pull/110}{PR \#110}.
+The finite checks do not verify its estimates or the asymptotic deductions.
+
+{\footnotesize\color{slate}ChatGPT (OpenAI) developed this proposed extension and the
+checks in response to Nicolas Breuillaud's question about adaptive queries.}
+
+\pg{How much do errors save in ascending order?}
+Let $S_\uparrow(n,\eps)$ be the minimum size for the two ascending lists of
+Theorem 1 at error at most $\eps$ under independent uniform inputs. The choice
+of list is still adaptive. With $0<\eps\le2^{-9}$, put $q=\log_2(1/\eps)$.
+
+\band{\textbf{Theorem 4.} With absolute implicit constants,
+\[
+ 2^n\max\{1,\min(2^{n/5},1/\sqrt{n\eps})\}
+ \ \lesssim\ S_\uparrow(n,\eps)\
+ \lesssim\ 2^n\min(2^{n/5},1/\sqrt{\eps}).
+\]
+For $\eps=2^{-\alpha n}$ and fixed $\alpha>0$ the exponential rate is
+$1+\min(\alpha/2,1/5)$. For $\alpha>2/5$ the size is $\Theta(2^{6n/5})$.
+If the interleaving is fixed in advance, the upper expression is tight up
+to constants, minimizing over such interleavings.}
+
+\sub{Stability of the two slopes}
+Take a complete ascending schedule at depth $k=n+t$, $1\le t\le n/5$ integral.
+At any reached vertex the read set is $R_{a,b}$, and the notation and formula
+of Section 2 apply with this $t$. Use normalized Hamming distance on the high
+bits $X,Y$. For two odd rows at distance $\delta<1/8$ we claim
+$A'\equiv\pm A\bmod M$.
+
+Indeed translate $Y$ by $sA^{-1}$ modulo $M$. The fractions of changes
+in the two rows are $2|s|_M/M$ and $2|sr|_M/M$, with $r=A'A^{-1}\bmod M$.
+They differ by at most $2\delta$. If $u=|r|_M\ge3$ and $u\ge M/4$,
+take $s=1$. Then $(u-1)/M\ge1/8$ since $M\ge8$.
+If $3\le u<M/4$, take $s=\lceil M/(4u)\rceil$. Then $su\le M/2$ and
+$s(u-1)/M\ge1/6$. Both contradict the distance bound.
+
+Within a slope class, at fixed $X$ the distance is twice the circular
+distance of the intercepts divided by $M$. If $B'-B$ is nonzero modulo $L$,
+the intercept differences as $X$ varies are uniform on a coset of a
+nontrivial subgroup modulo $M$. Pairing antipodal elements gives average
+distance $1/2$. Consequently $B'\equiv B\bmod L$, and at every common suffix
+\begin{equation}\label{eq:approx}
+                 |x'y'-xy|_N<2^b+\delta N/2.
+\end{equation}
+This follows by restoring the low $b$ bits after the quotient comparison.
+
+\sub{Retaining accurate rows}
+A read assignment has a uniform suffix. Discard read assignments with
+conditional error greater than $16\eps$ and keep only odd pairs. This
+retains probability at least $1/4-1/16$ under the original uniform law.
+Two retained rows at a common vertex have distance at most
+$32\eps\le1/16$ by comparison to its one continuation.
+
+\pg{The lower bound and a matching exponential rate}
+\sub{Counting approximate collisions}
+Use $t=\max(1,\lfloor\min(n/5,(q-\log_2 n)/2)\rfloor)$ for large $n$.
+For $t=1$ the two congruences alone leave at most $2\cdot 3^2$ rows per
+vertex, by the ranges of $i,j$ in \eqref{eq:change}. Otherwise count signed
+changes as in Section 3 with radius $2^{\min(a,b)}+16\eps N$ from
+\eqref{eq:approx}. The progression and odd-multiple bounds give
+\[
+  \E_{\odd} Z_{a,b}\ \lesssim\
+    2^{2t+\min(a,b)-n}+2^{2t}\eps .
+\]
+The first terms are geometrically summable as before. The second terms sum to
+$O(1)$ since $(n+1)2^{2t}\eps=O(1)$. Discard inputs with total count larger
+than a sufficiently large absolute constant, retaining a constant fraction.
+For fixed suffix at a vertex, a retained representative of each of the two
+classes bounds the number of retained rows there by a constant.
+There are $2^{2n-k}$ suffixes, so the count of Section 1 gives
+$S\gtrsim 2^{n+t}$. For a fixed ascending interleaving there is only one split at this
+depth, and one may use $t=\lfloor\min(n/5,q/2)\rfloor$ instead. For paths
+with skips in a common total order use completion in that total order.
+
+\sub{An ordered program with increasing precision}
+For $q\ge2n/5$ use the exact construction. Otherwise read low pairs as in
+Section 1, storing the full prefix up to $j_0=\lceil n/2+q/4\rceil$ pairs.
+After $j\ge j_0$ pairs write $A_j,B_j$ for the two low $j$-bit words.
+Keep their low $n-j$ bits and an approximation to
+$c_j=A_j B_j/N\bmod 1$, rounded down to
+$w_j=\lceil q\rceil+4+j-j_0$ fractional bits.
+Initialize directly at $j_0$. Then use the recurrence
+\[
+           c_{j+1}=c_j+(x_j B_j+y_j A_j)/2^{n-j}\pmod 1
+\]
+on the approximation and round down at the new precision. The cross term
+is integral and the stored residues suffice. Output the first fractional
+bit at $j=n$. The discarded amount modulo one has a nonnegative lift less
+than $\sum_{j\ge j_0}2^{-w_j}\le\eps/8$.
+
+For fixed $x$, the exact fraction is uniform on a grid of spacing $2^{v-n}$,
+where $v=\min(n,\nu_2(x))$. An error requires landing just after zero or
+one half, in arcs of total length at most $\eps/4$. Since $\E 2^v=1+n/2$,
+the error is at most $\eps/4+(n+2)2^{-n}\le\eps$ for large $n$.
+
+The full prefix tree costs $O(2^{2j_0})$. The new state counts are bounded
+by $2^{2(n-j)+w_j}$, halving at each step, with at most twice as many states
+between paired queries. Their sum is $O(2^{n+q/2})$, proving Theorem 4.
+
+\sub{Comparison at the same error}
+At $\eps=2^{-n/4}$ the ascending rate is $9/8$. The reflected scan in
+The ordered approximation in the companion paper uses only $2^{n/2+O(\log n)}$ nodes.
+It reads the second word from high to low. This separation needs only the
+elementary upper bound there and the lower bound above.
+\end{document}
