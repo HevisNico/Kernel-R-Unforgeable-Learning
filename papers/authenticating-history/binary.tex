@@ -1,0 +1,186 @@
+% Binary alternative to the group record, with its own sampling rule.
+\clearpage
+\section{An alternative record over the binary field}\label{sec:binary}
+Keep the pair blocks, the grouped learner and the authentic register of Sections~2--3. Change the private schedule and the commitment at enrolment. The new record uses no discrete logarithm and cannot be retrofitted to a prior event. In Sections~9--13 the parameter $s\ge2$ is an integer, there are no surplus anchors and $K$ consists of all $\kappa=2b$ anchor bits. Thus $X\leftrightarrow(K,W)$ is a bijection, the two strings are independent uniform and $Y=Y(W)$. The private schedule is independent of $X$.
+
+\subsection{Binary columns}
+Let $d=5s$, $e=e_1\in\F_2^d$ and $D=I+B$, where the strictly lower triangular entries of $B$ are independent fair bits and all other entries vanish. Let $M$ have $d$ rows and $p$ columns, with first column $e$ and all other columns independent uniform vectors. All public randomness is fresh for the event. The schedule in Section~13 encodes $D,M$ and the private bits below.
+
+Use $T$ numbered slots for approving words in $\F_2^\kappa$. Draw independent fair slot bits $b_j$ and independent uniform $d$-bit masks for every column. For each anchor, slot and successive $p$-bit block $w_\ell$ of $W$ respectively, publish
+\[
+       C_i=D r_i+eK_i,\qquad Q_j=D t_j+e b_j,\qquad
+       J_\ell=D u_\ell+M w_\ell .
+\]
+Pad the last block with fixed zeros. Register these columns, $D,M$, their roles and lengths, the event, host and terminal state together. The holder retains the private witness. A historical receipt for block $\ell$ opens $(w_\ell,u_\ell)$ at $J_\ell$ and discloses the entire block. A live audit permits finer questions.
+
+\term{What has changed} The group construction stores one extra point. Here the recorder stores one binary vector per column and publishes the graph and matrix used for this event. The public verifier checks a proposed opening by evaluating a linear map. The security question is how much circuit depth it takes to produce such an opening.
+
+\subsection{Approval of a new word}
+For one word $m$ per slot $j$, the holder returns a bit $a$ and a vector $z$ with
+\[
+  a=b_j+\langle m,K\rangle,\qquad z=t_j+\sum_i m_i r_i.
+\]
+Use canonical encodings, the registered slot and word, and the public test
+\begin{equation}\label{eq:binarytest}
+                  D z+e a=Q_j+\sum_i m_i C_i .
+\end{equation}
+Linearity gives correctness. An approval records a decision. A claim about a measured fact must be checked at its history column. The holder must enforce one distinct word per slot, including across interruptions. Two distinct words in one slot disclose a nonzero linear form in $K$ by addition of the scalars.
+
+\summarybox{Lemma 7 (exact privacy).}{Even given $W$, the record, all historical receipts and adaptive approvals within the slot limit, the posterior of $K$ is uniform. Choices may depend on the permitted view and independent coins.}
+\term{Proof} Invertibility of $D$ makes the columns jointly uniform conditional on all data bits, $D,M$. Given the record and $W$, all block receipts are fixed. Each unused slot bit is still fair and independent of $K$ and earlier answers. Its scalar is therefore fair for every key and \eqref{eq:binarytest} fixes the vector uniquely. Induct on the observed transcript. Repetitions of an identical query add no information.\hfill$\square$
+
+\clearpage
+\section{From an arbitrary graph to a fresh record}\label{sec:path}
+For an ordered directed acyclic graph put $B_{ij}=1$ for an edge from $j$ to $i$, with $j<i$. Write $\mathcal U_d$ for the lower unitriangular matrices over $\F_2$. For $D=I+B\in\mathcal U_d$ set
+\[
+              P_D=D^{-1}e=(I+B+\cdots+B^{d-1})e .
+\]
+Coordinate $i$ counts paths from the first vertex to $i$ modulo two, including the empty path at the source. Checking $D P_D=e$ requires just products of bits and parity checks. Rows may be dense. A bounded fan-in expansion uses partial sums of the terms in each row.
+
+\term{A four-vertex example} With edges $1\to2$, $1\to3$, $2\to4$ and $3\to4$, both paths to vertex 4 contribute. Their sum vanishes over $\F_2$.
+\[
+      D=\begin{pmatrix}
+      1&0&0&0\\1&1&0&0\\1&0&1&0\\0&1&1&1
+      \end{pmatrix},\qquad
+      P_D=\begin{pmatrix}1\\1\\1\\0\end{pmatrix}.
+\]
+The problem asks for all coordinates at once. The last coordinate alone cannot certify that a proposed vector passed every local check.
+
+\term{Complexity of an endpoint} The last coordinate is complete for $\oplus\mathrm L$ under logspace reductions. Guess one path with one representation per sequence of edges. For hardness, layer a polynomial-time bounded nondeterministic logspace computation by time, and join accepting leaves to a final sink. Subdivide coincident transitions separately so that different choices give distinct paths. The ordered graph is constructible in logspace and its source-to-sink paths count accepting computations. See also \href{https://cjtcs.cs.uchicago.edu/articles/2013/10/contents.html}{de Beaudrap (2013)} for modular counting and linear algebra.
+
+\summarybox{Lemma 8 (right multiplication).}{A solver for $P_D$ on uniform $D$ with success $\epsilon$ yields the same success on every fixed $A\in\mathcal U_d$ using independent random coins. For fixed reduction coins, input and output transformations are linear in the matrix entries and the proposed vector, respectively.}
+\term{Proof} Draw $U$ uniformly in $\mathcal U_d$. Left multiplication by $A$ permutes this group. Run the solver at $D=AU$ and multiply its response by $U$. The identity
+\[
+                         U P_{AU}=P_A
+\]
+proves the claim. A trial can be verified by the public equation. With $k$ parallel trials, failure on a fixed $A$ is at most $\exp(-k\epsilon)$. A union bound over $2^{\binom d2}$ inputs fixes advice for exact nonuniform computation with $O(d^2/\epsilon)$ trials. Selecting the first successful vector has constant depth with unbounded fan-in.\hfill$\square$
+
+\subsection{Embedding a prefix computation}
+Partition the coordinates into $s$ blocks of five. Choose permutation matrices $g_2,\ldots,g_s$ from $A_5$. Put them on the first block subdiagonal of $A$ and set every other entry below the diagonal to zero. The blocks of $P_A$ obey
+\[
+                     p_1=e_1\in\F_2^5,\qquad p_i=g_i p_{i-1}.
+\]
+This is a new path in the schedule using the group of \href{\PR/main.pdf}{PR~83, Section~9}. No pseudorandomness claim from that manuscript is needed. With $g_i=(123)^{x_i}$, the last block tests whether the Boolean word $x_2,\ldots,x_s$ has weight divisible by three. Lemma~8 and the exact \href{https://people.cs.umass.edu/~immerman/cs601/Smolensky.pdf}{Smolensky bound} for $\mathrm{MOD}_3$ already exclude inverse-polynomial success by $\AC$. The next calculation bounds simultaneous recovery even for polynomial outputs of growing degree.
+
+\clearpage
+\section{A bound for recovering all the prefixes}
+\summarybox{Theorem 9.}{Let $D$ be uniform in $\mathcal U_{5s}$. Each bit of a proposed vector $\widehat P(D)$ is a polynomial over $\F_2$ of degree at most $r\ge1$ in the free matrix entries. Independent coins are allowed. Then
+\[
+  \Pr[\widehat P(D)=P_D]\le
+  \min\left\{1,\ 2\exp\left(-\frac{1}{96}
+   \left\lfloor\frac{s-1}{48r^2}\right\rfloor\right)\right\}.
+\]
+The bound is for joint recovery. It also holds on the five-bit chain alone for independent uniform $g_i\in A_5$, with degree measured in permutation indicators.}
+
+\term{Reduction to Boolean words} Use the Boolean chain of Section~10 and apply Lemma~8. Average over uniform Boolean words and fix $U$ and the solver's coins without lowering success. Each entry of $AU$ is affine in the bits $x_i$, so every output degree stays at most $r$. For the chain-only claim instead use $u_1=1$ and independent uniform $u_2,\ldots,u_s\in A_5$. Replace $g_i$ by $u_i g_i u_{i-1}^{-1}$ and undo $u_i$ at output $i$. For fixed $x$ this is a uniform word by successive recovery of the masks. For fixed masks all indicators are constants or literals. The same averaging applies.
+
+\subsection{Encoding a block by its endpoints}
+ Take $B_0=48r^2$, $k=\lfloor(s-1)/B_0\rfloor$ and $N=kB_0$. For $k=0$ the claim is trivial. Fix the unused trailing bits without lowering success. Write $G\subseteq\{0,1\}^N$ for the set of joint correctness. For a cube root $\omega\ne1$ in $\F_4$, the readout $(1,\omega,\omega^2,0,0)$ of a prefix block gives $\omega^{\sum_{j=2}^i x_j}$ on $G$. On each consecutive block of $B_0$ bits multiply the ending readout by the conjugate of the preceding readout. Conjugating coefficients preserves degree on Boolean inputs. Writing $L_i$ for the readouts, this gives, on $G$,
+\[
+           \prod_{j=a+1}^{b}\omega^{x_j}=L_b\,\overline{L_a}.
+\]
+Thus every block character has degree at most $2r$ on the same set. A guarantee on one endpoint alone would not give these simultaneous representations.
+
+\subsection{Counting the dimensions on the good set}
+ The square-free monomials in $z_i=\omega^{x_i}$ form a basis on the cube, since each $z_i$ is nonconstant affine. For $a$ selected indices in a block their product has degree at most $\min(a,B_0-a+2r)$ on $G$. Use the factors directly or multiply the block character by the inverses of omitted factors. Each inverse is affine on one bit.
+
+In a uniform random monomial $A_0\sim\mathrm{Bin}(B_0,1/2)$ counts selected positions in a block. For $Z=A_0-B_0/2$, symmetry and convexity give
+\[
+ \E\min(A_0,B_0-A_0+2r)=B_0/2+r-\E|Z-r|
+       \le B_0/2+r-\E|Z|\le B_0/2-r .
+\]
+Indeed $\E Z^2=B_0/4$ and $\E Z^4\le3B_0^2/16$. By H\"older, $\E|Z|\ge(\E Z^2)^{3/2}/(\E Z^4)^{1/2}\ge\sqrt{B_0/12}=2r$.
+
+Sum the costs over the $k$ blocks. For clarity, write $C$ for this sum and $T_0=N/2-kr/2$. Counting restricted basis elements gives
+\[
+      \frac{|G|}{2^N} \le
+      \Pr[C>T_0]+\Pr[\mathrm{Bin}(N,1/2)\le T_0].
+\]
+Indeed the low-cost restrictions lie in the span of ordinary Boolean monomials of degree at most $\lfloor T_0\rfloor$. Each remaining basis element adds at most one dimension. The restrictions span every function on $G$ by extension to the cube.
+
+Each inclusion bit changes the sum by at most one. At threshold $T_0$, the bounded differences inequality gives an upper tail at most $\exp(-2(kr/2)^2/N)=e^{-k/96}$. The binomial lower tail has the same bound. Adding the two estimates proves the claim.\hfill$\square$
+
+\clearpage
+\section{Which falsifications require the whole path?}
+\subsection{The observer's budget}
+Count nonuniform polynomial-size circuits with AND, OR, NOT and parity, with fixed \emph{total} depth after seeing the fresh instance. This includes earlier observations, query selection, simulation of replies and final output. Advice may depend on size and the fixed host, independently of the fresh event. A bounded number of adaptive waves and polynomially many parallel requests fit if their composition meets this bound. A sequence of polynomially many depth-bounded steps need not fit.
+
+\term{From polynomials to circuits} For size $S$ and depth $h$, replace each OR by the OR of $l$ independent random parities of its inputs. This has polynomial degree at most $l$ and misses a fixed nonzero input with probability $2^{-l}$. Complementation gives AND. Parity and negation are affine. A union bound over the first erroneous gate gives simultaneous approximation of all outputs with degree at most $l^h$ and error at most $S2^{-l}$. For $l=\lfloor s^{1/(2h+1)}\rfloor$, Theorem~9 gives path success at most $\exp(-\Omega_h(s^{1/(2h+1)}))$ for large $s$. This uses the \href{https://www.cs.toronto.edu/~yuvalf/Smolensky.pdf}{Razborov--Smolensky approximation and dimension method}.
+
+\summarybox{Theorem 10.}{For the parameters of Section~13 and the sampling and capture conditions of Section~9, each of the following success probabilities is at most $\exp(-s^{\Omega_h(1)})$ in this circuit model. A holder gives a different opening of the full record or a false block receipt. An outsider produces an accepted approval for a fresh slot--word pair after permitted observations.}
+
+\subsection{Reductions for the two roles}
+The holder knows the whole canonical sequence. The outsider has the registered record and the permitted public views. In both games the intended event and host are fixed independently of the claimant.
+
+\term{Binding} Opposite scalar openings add to a vector mapping to $e$ under $D$. For a changed block let $D\Delta u=M\Delta w$. A change of mask alone is impossible. To simulate the record on a given $D$, take $M=D V+e\beta^\top$, where the first column of $V$ is zero, $\beta_1=1$ and all remaining entries are fresh independent fair bits. Conditional on $D,M$ the remaining bits of $\beta$ are still independent and fair. The actual history encodes $M$ only. The auxiliary $V,\beta$ are never delivered. A nonzero change gives
+\[
+             D(\Delta u+V\Delta w)=e\langle\beta,\Delta w\rangle .
+\]
+The last bit is one with probability at least $1/2$ even conditional on the holder's choice. In a full opening select the first changed column in constant depth. The simulation includes the real witness and uses only products, parity and constant-depth selection. This argument also covers field openings outside the canonical data encoding, with the witness coordinates specified in Section~13.
+
+\term{Fresh approval} The outsider can know $W$ and all history-block openings. In an unused slot the genuine scalar is fair. After a reply for $m$ the scalar for $m'\ne m$ differs by $\langle m+m',K\rangle$, still fair by Lemma~7. Fix the view and proposed fresh answer. Conditional on acceptance, with probability $1/2$ the proposed scalar differs from the true one. Then the sum of the two vectors maps to $e$. The reduction computes the genuine reply privately. The observer never receives a second reply in that slot.\hfill$\square$
+
+\term{Two limits} The graph must be fresh. With advice chosen after seeing it, the vector $P_D$ itself could be supplied as advice. Also, a sequential machine can compute $P_D$ by forward substitution. The circuit bound concerns the enlarged record in this precise observation model and gives no general inversion bound for the raw learner output.
+
+\clearpage
+\section{Live audits, capacity and the linear limit}
+\subsection{Which earlier interactions are allowed?}
+Let $u$ collect $K,W$, the slot bits and every mask, without padding coordinates. Use fixed zero padding in the public map. The direct sum $\Phi u$ of the column maps is linear for fixed $D,M$. Use Section~4 over $\F_2$ with addition in the target. For a public question $L$ reading only $W$, fix $v$ before beginning. In $s$ parallel repetitions send $\Phi a_i$ for independent uniform $a_i\in\ker L$. For a vector of independent fair challenges $c_i$ give one response per mask,
+\[
+      z_i=a_i+c_i u,\qquad
+      \Phi z_i=\Phi a_i+c_i\Phi u,\qquad L z_i=c_i v .
+\]
+The translation of Lemma~2 applies to the whole vector, even for challenges chosen after seeing all first messages. Witnesses with identical public columns and $W$ give identical audit views. Thus live audits interleaved with approvals preserve Lemma~7. For soundness fix a polynomial-size catalogue of linear questions independent of the fresh instance. Hardwire kernel bases so that sampling uses parity and selection. Apply the total-depth restriction of Section~12 to all interactions.
+
+Two distinct accepting challenge vectors at the same first message yield a field opening by adding replies at any differing coordinate. At success $\tau$ this event has probability at least $\max(0,\tau^2-2^{-s}\tau)$ by the argument of Proposition~4. A false answer forces a second opening. For a later outsider proving possession without a live relay, the extracted vector equals the actual witness with probability at most $2^{-\kappa}$ conditional on extraction, as in Proposition~6. Theorem~10 then gives stretched exponential bounds in both games. Here $\tau$ counts false acceptances for the dishonest holder or convincing a fresh verifier for the outsider. Two copies of the final circuit suffice.
+
+\subsection{A schedule with room for all columns}
+For each integer $s\ge2$ choose $b=s$, $L=100s$, $n=500s^2$, $\kappa=2s$, $T=s$ and $p=20s$. There are $25s$ history blocks and $3s$ scalar columns. The masks use $140s^2$ bits, the random part of $M$ uses $100s^2-5s$ bits and the slots need $s$ additional bits. Use the order of two adjacent lesson blocks per bit, with disjoint positions. Encode three graph bits per four further blocks using the first eight lexicographic permutations. Fix unused bits of the last triple and leave the suffix fixed. The number of blocks consumed is
+\[
+           480s^2-8s+4\left\lceil\binom{5s}{2}/3\right\rceil\le n.
+\]
+These public conventions are injective and locally decodable. They let the reduction generate the actual measured order in bounded depth. The public $D,M$ and the witness determine this entire canonical history.
+
+\summarybox{Proposition 11 (linear limit).}{For a fixed public context, an explicit affine test with solution dimension $\nu$ and an additional polynomial-time public filter admits complete search in $2^\nu\operatorname{poly}(n)$ time.}
+\term{Proof} Gaussian elimination parametrises the solution set. Test every point. In \eqref{eq:binarytest} there are exactly two candidates, one for each $a$. Even with an extra $k$ certificate bits, at most $2^{k+1}$ candidates remain. For complete noninteractive public verification in this format, polynomial-time resistance requires $k=\omega(\log n)$.\hfill$\square$
+
+\clearpage
+\appendix
+\section{An optional certificate under an inversion hypothesis}
+This appendix explores a separate enrolment that retains \eqref{eq:binarytest}. It requires additional private material. Fix an auxiliary random host $H'$ and an efficiently evaluable map $F=F_{H'}$ on uniform seeds. Assume a polynomial-time algorithm given $(H',F(X'))$ for independent uniform $X'$ has negligible probability of finding \emph{any} preimage. This premise is open for the proposed local candidates. It does not follow from Theorem~9 or indistinguishability by a circuit class. The auxiliary family need not be the grouped learner producing $Y$.
+
+\subsection{How the recorder issues evidence}
+For a bit label $c$, sample independent seeds $X'_0,X'_1$. Register the ordered pair $(F(X'_0),F(X'_1))$. Deliver only $(c,X'_c)$ to the holder. A receipt must verify at the correct event, table location and label. Keep the other seed unavailable to the holder. This is the one-bit principle of \href{https://www.microsoft.com/en-us/research/publication/constructing-digital-signatures-one-way-function/}{Lamport (1979)}. Every pair uses fresh independent seeds. Their joint public law is independent of the labels, including for a many-to-one map.
+
+For each slot $j$ draw a private vector $p_j\in\F_2^\kappa$ uniformly conditional on $\sum_i p_{ji}=b_j$. For each coordinate and both choices $u\in\{0,1\}$ issue a separate receipt for
+\[
+                        c_{jiu}=p_{ji}+u K_i .
+\]
+For an approval of $m$, give one receipt per position at choice $u=m_i$. In addition to \eqref{eq:binarytest}, check the locations, receipts and $a=\sum_i c_{ji,m_i}$. Keep the one-word rule. Reuse discloses every key bit where the two words differ.
+
+Issue one pair also for each bit of $W$. A public fact can disclose a certified bit of $W$. In a full private opening check all receipts, both choices per position, and consistency with the binary record. The labels fix $K_i=c_{ji0}+c_{ji1}$ and $b_j=\sum_i c_{ji0}$. These values and $W$ determine every binary mask at fixed public columns, hence the original history. Auxiliary issuance coins are outside that history. A full opening discloses $K$ and is excluded from the secrecy experiment.
+
+\term{Two-bit example} Take $K=(1,0)$ and $p_j=(0,1)$, so $b_j=1$. The word $(1,0)$ selects labels $(1,1)$, with parity zero. The same scalar follows from $1+\langle(1,0),(1,0)\rangle=0$. Verification also requires the two seed witnesses at these exact positions.
+
+\subsection{What the public view reveals}
+Given the binary record and $W$, each unused $b_j$ is fair. Averaging over that bit makes $p_j$ uniform on the full cube. The released vector $(p_{ji}+m_iK_i)_i$ is therefore uniform for every key. Its parity fixes $a$, and \eqref{eq:binarytest} fixes $z$. Conditional on the public image pairs and selected labels, revealed seeds have the conditional preimage laws at those positions. They carry no further key information. Induction proves the same posterior as Lemma~7 for adaptive choices. All private selection and disclosure rules must be enforced.
+
+The binary checks remain mandatory. For the restricted reductions, independent receipt seed tables can be fixed in advance. Their public images are constants for fixed auxiliary randomness. Revealing the selected receipts takes constant-depth selection. The resulting bounds still require the total budget of Section~12.
+
+\clearpage
+\section{What the extra assumption buys}
+\subsection{Two reductions and their costs}
+\term{A false history} Let $N=|W|+2T\kappa$ count registered label pairs. A different accepted canonical history changes a certified label. Guess that location uniformly and place an inversion challenge in the undisclosed branch. All genuine receipts can be simulated, including those for the actual holder. An inconsistent opening with probability $\epsilon$ yields inversion probability at least $\epsilon/N$. Different preimages at the same labels alone do not change the measured history.
+
+\term{A fresh word} For an outsider, a fresh accepted approval uses at least one choice $(j,i,u)$ never opened in that slot. Guess this location and the proposed label, among $4T\kappa$ possibilities. Embed the challenge there. Abort if required to reveal its unknown witness. On a correct guess that disclosure was never required. Success $\epsilon$ therefore yields inversion probability at least $\epsilon/(4T\kappa)$, with polynomial simulation overhead. The outsider does not receive the holder's private table.
+
+Conversely, after one authorised word, an adjacent word in the same slot shares all but one location. At the unused choice a fixed label has an independent image distributed as the challenge. A preimage there suffices for the additional checks, since \eqref{eq:binarytest} has one vector for each scalar. Thus the public fresh-word game with at least one query and inversion are equivalent up to polynomial losses. This game tests an offline verifier of a claimed approval. An external registry that blocks every second presentation of a slot changes the game.
+
+\subsection{An open question about the private order}
+Can the schedule supply both branches without trusting an issuer to withhold one seed? A sufficient special case would be an efficiently computable one-way permutation $\psi$ on uniform bits. To certify $c$, take independent uniform words $u,v$ from the order. Place $\psi(u)$ in position $c$ and the raw $v$ in the other position. Both positions are independent uniform for either label. A different certified label requires a preimage of $v$, even given all the sampled data. A stretching map from $l$ to $2l$ bits cannot replace $\psi$ here. Its image occupies at most $2^{-l}$ of the larger cube.
+
+More generally, seek two efficiently sampled representations with identical public laws, a binding representation for each choice and a difficult conversion from the second sampler's known coins to a first-sampler preimage. The required difficulty against general polynomial time remains open for Kernel R. The binary interactive proof alone has no such guarantee.
+
+\subsection{Finite checks for the binary model}
+The accompanying \texttt{binary.py} enumerates all $4{,}096$ pairs of four-vertex matrices, compares integer path counts on all $1{,}024$ ordered graphs of size five and computes a finite dimension bound by counting subsets. It checks projected transcript laws across eight keys, conditional label distributions, schedule capacity and local equations. The tests illustrate the arguments. They cannot establish asymptotic circuit lower bounds, feasibility of capture or any inversion assumption.
+
