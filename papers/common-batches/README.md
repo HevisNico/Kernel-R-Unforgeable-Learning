@@ -2,7 +2,7 @@
 
 **Kernel R** · Research preprints for review · 19 December 2026
 
-[Finite checks](check.py) · [Expected output](expected.txt) · [Shared LaTeX layout](layout.tex)
+[Checks for the first two papers](check.py) · [Expected output](expected.txt) · [Shared LaTeX layout](layout.tex)
 
 Can one list of distinct examples expose an error in every circuit of a given size, even if the designer sees the whole list? The answer depends on what the circuit is asked to predict. The costs below count Boolean gates of fan-in at most two with free fan-out. Logarithms are binary.
 
@@ -32,9 +32,29 @@ The [HOST-MAP question](../../learning-manufacture/last-gate/HOST-MAP.md) concer
 
 The first result holds for every fixed integer $k\ge1$, the second for $k\ge2$, each at infinitely many sizes. For the parity test one can also take $o(s)$ rows on a subsequence, without a prescribed rate. For the fixed positions the matching memorization argument works without the row index.
 
+## One batch for three tests on sparse formulas
+
+[Paper, 11 pages](majorities.pdf) · [LaTeX source](majorities.tex) · [Finite checks](check_majorities.py) · [Expected output](expected_majorities.txt)
+
+For **every fixed integer $k\ge4$ and all sufficiently large $N$**, a random batch of $\lceil5.30\,s\log s\rceil$ distinct formulas works with probability tending to one for two restricted classes of size-$s$ circuits, with $s=N^k$. This result is unconditional. The designer can inspect the batch. The restrictions are tested on the entire template before sampling.
+
+The first solution bits combine independent majorities with inner products on separate pairs of bits. The formula fixes these inputs by unit clauses. Each stored AND output also gets its own entry in the uniform parity mask.
+
+**Adaptive affine queries.** Fix the majority inputs, the question and any allowed row number. On the remaining pairs of input bits the predictor must admit a decision tree asking affine questions over the binary field. A question may depend on all earlier answers. [Theorem 4](majorities.pdf#page=8) gives the following guarantees simultaneously, with $t=\lceil16\log s\rceil$ and $J=\lceil40\,s\log s/N\rceil$.
+
+| Test | Queries per answer | Guarantee |
+| --- | --- | --- |
+| Erased bit | $\lfloor N/128\rfloor$ | Accuracy below $75\%$ on the whole batch. |
+| First $t$ positions | $\lfloor N/(32t)\rfloor$ | At most $0.331175\ldots+o(1)$ of the first $s$ rows won, even with row numbers. |
+| Full parity | $\lfloor N/128\rfloor$ | Fewer than $J$ rows with absolute advantage at least $2^{-N/256}$. |
+
+Any $3J$ rows therefore suffice for the parity test. Conversely, [Proposition 5](majorities.pdf#page=10) stores all answers on any prescribed $\lfloor\beta s\log s/N\rfloor$ rows for fixed $0<\beta<1-1/k$, with only $O(\log s)$ affine queries per mask. This gives the order $\Theta(s\log s/N)$ for that model. The constants for parity remain apart.
+
+**Probabilistic degree.** Fix the pairs instead. For each question and allowed index, the predictor on the remaining inputs must admit a distribution of polynomials over a common field, with pointwise error at most $N^{-3}$. In the [example on page 6](majorities.pdf#page=6), degree $\lfloor N^{1/8}\rfloor$ gives the same first two guarantees. For full parity it gives absolute advantage below $N^{-1/8}$ on more than two thirds of a batch of $O(s\log s/N^{1/3})$ rows. The [joint agreement lemma](majorities.pdf#page=3) allows each polynomial to read every block.
+
 ## What remains open
 
-Each unrestricted batch target above, with its quantifiers over exponents and lengths, is equivalent to the search assumption. Existence against unrestricted circuits remains open. The first paper uses a specific proposition about designed hosts. Neither paper makes a hardness claim about random hosts. Both papers are pending independent review. The declaration on each final page records research roles and AI use.
+Each unrestricted target in the first two papers, with its quantifiers over exponents and lengths, is equivalent to the search assumption. Existence against unrestricted circuits remains open. On the third paper's entire template, an [unrestricted circuit of size $O(N)$](majorities.pdf#page=7) reads the pins and recomputes the unique solution. This rules out using that template alone to answer the unrestricted question. The host results concern designed hosts. All three papers are pending independent review. The declaration on each final page records research roles and AI use.
 
 ## Reproduce the checks
 
@@ -42,10 +62,11 @@ From this directory, with Python 3.10 or later and a standard TeX Live installat
 
 ```sh
 python3 check.py | diff -u expected.txt -
-for paper in bit witnesses; do
+python3 check_majorities.py | diff -u expected_majorities.txt -
+for paper in bit witnesses majorities; do
   pdflatex -no-shell-escape -halt-on-error "$paper.tex"
   pdflatex -no-shell-escape -halt-on-error "$paper.tex"
 done
 ```
 
-The deterministic checks cover the constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. They check finite identities. No Lean formalization is claimed.
+The first script checks constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. The second checks majority circuits, ranks on joint agreement sets, noisy decoding, adaptive paths and the mask calculation on three pairs of bits. They check finite identities. No Lean formalization is claimed.
