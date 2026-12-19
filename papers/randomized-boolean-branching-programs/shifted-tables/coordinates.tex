@@ -1,0 +1,887 @@
+\input{../layout}
+\hypersetup{pdftitle={Learning a change of coordinates from failed runs},
+ pdfsubject={Deterministic search, nonlinear observations and rank under changes of coordinates}}
+\renewcommand{\running}{Learning a change of coordinates from failed runs}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\G}{\bin^m}
+\newcommand{\X}{\bin^n}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/091ee92b30d4d02f002f903aa0d76d03e6fda620/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\escape}{\pastdir/escape.pdf}
+\newcommand{\records}{\pastdir/records.pdf}
+\newcommand{\earlier}{\Repo/blob/091ee92b30d4d02f002f903aa0d76d03e6fda620/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\dens}{\operatorname{dens}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\kk}{\mathcal K}
+\newcommand{\moves}{\mathcal M}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{Learning a change of coordinates\\from failed runs}
+\noindent An execution on a tape $x$ returns an acceptance bit
+and $m$ observed bits $Q(x)$. Suppose it is easy to name a word
+in observation space that no rejected tape has. How can we reach
+that word without knowing which input bits control which readings?
+
+\boxnote{\textbf{Learning from rejection.} Try a sequence of
+corrections, starting at an actual failed tape. If a correction
+is unavailable, keep the full set of changes seen there. With
+at most $L$ proposals per tape, at most $mL$ blocked corrections force a restart.
+A successful route uses at most $m$ moves. Which move realizes
+a correction can depend on the current tape.}
+
+\sub{When this yields a deterministic hit}
+Let $R$ be the set of rejected tapes and $B=Q(R)$. For $a\in B$
+consider the matrix indexed by $u,v\in B$ with entries
+$\ind[u+v+a\in B]$. Suppose $B$ omits a word and some anchor
+gives real rank at most $r$. Under the condition on available
+moves on page 3, we find an actual acceptance in time polynomial
+in $n,m,L,r$ and the costs of evaluation and proposing moves.
+The algorithm needs a bound on $r$. It never forms the matrix.
+
+This applies to an observed triangular change of coordinates
+of arbitrary degree even after an unknown invertible linear
+mixing of its outputs. Neither the order nor the inverse is
+required. Pages 3--5 also give a result with only partial control.
+
+\sub{When no intermediate bits are observed}
+For a hidden triangular change of unrestricted degree, pages
+12--14 give the exact deterministic query cost. The optimal
+list is a Hamming ball of radius $\lfloor\log_2(r+1)\rfloor$
+for rank bounded at the starting observation.
+At density one half and $r=n^{\Theta(1)}$, the cost is still
+$n^{\Theta(\log n)}$ by page 15. Pages 7--10 treat hidden
+changes of bounded degree and a separation between successive
+degrees. Page 16 uses observed wires to recover a change directly.
+
+\lead{Limit} We give sufficient conditions and algorithms to use
+them. No general method is known here for finding suitable
+observations of an arbitrary circuit. This work does not prove
+$\mathsf P=\mathsf{RP}$.
+
+\topic{A list that works at any density}
+\noindent For nonempty $B\subseteq\G$ define
+$\kk_a(B)_{u,v}=\ind[u+v+a\in B]$ for $u,v\in B$ and $a\in B$.
+A list has bias at most $\eps$ if the absolute average of each
+nonconstant binary character on it is at most $\eps$.
+
+\begin{lemma}\label{list}
+If $B$ is proper and $\rk_{\RR}\kk_a(B)\le r$ for some anchor,
+every list of bias at most $1/(32r^{5/2})$ hits its complement.
+An explicit list of $O(m^2r^5)$ words suffices for $m\ge1$.
+\end{lemma}
+\begin{proof}
+The \href{\escape\#page=1}{previous hitting theorem} covers
+density $\rho\le1/2$. Here is the extension to all densities.
+Suppose the list lies in $B$. Translate both by $a$ so that
+$0\in B$. Write $D=2^m$, $f=\ind[B]$, $\eps=1/(32r^{5/2})$ and
+\[
+ Z_{xy}= f(x)f(y)(1-f(x+y)),\qquad \tau=D^{-2}\|Z\|_F^2 .
+\]
+The walk with steps from the list has no mass on entries where
+$Z$ is one. Its difference from uniform averaging has operator
+norm at most $\eps$ by diagonalization in the character basis.
+Since $\rk Z\le r+1$, pairing this difference with $Z$ gives
+$\|Z\|_F^2/D\le\eps\sqrt{r+1}\|Z\|_F$.
+Thus $\tau\le(r+1)\eps^2$.
+
+For $1/2<\rho\le3/4$, the proof on
+\href{\escape\#page=4}{pages 4--5 of the previous note}
+works unchanged with the following check. The function
+$g(z)=\Pr_x[x\in B,x+z\notin B]$ has mean $\rho(1-\rho)$.
+The argument using $\tau<\rho^2/32$ proves that
+$H=\{z:g(z)<\rho/2\}$ is a subspace and $g<\rho/4$ on $H$.
+It is still proper since the mean is at least $\rho/4$.
+The coset and pair-sum estimates there use only properness,
+$\dens H\ge\rho/2$, $\dens(B\setminus H)\le2\tau/\rho$ and
+$\rho\ge1/(2r)$. They give the same contradiction.
+
+For $\rho>3/4$ put $\eta=1-\rho>0$. Each missing sum has at
+least $(2\rho-1)D$ ordered representations in $B$, so
+$\tau>\eta/2$. Every row and column of $Z$ has at most $\eta D$
+ones. Hence $\|Z\|_{\rm op}\le\eta D$ and
+$\tau\le(r+1)\eta^2$. Therefore $\tau>1/(4(r+1))$, impossible.
+Use the \href{\escape\#page=6}{power construction} for the list.
+\end{proof}
+
+\topic{What a failed tape permits}
+\noindent Let $p:\X\to\bin$ be the acceptance bit and
+$R=p^{-1}(0)$. At a failed tape $x$ we can read $Q(x)\in\G$
+and propose a list $\moves(x)$ of at most $L$ other tapes.
+For example, try changing each single input bit. Define
+\[
+  D(x)=\{0\}\cup\{Q(y)+Q(x):y\in\moves(x)\}.
+\]
+In computing this set we run every proposal. An acceptance ends
+the search immediately. In the definition, $Q$ is defined even
+on accepting tapes. Their observations need never be read.
+
+\sub{Common changes modulo previous ones}
+For a nonempty family $F\subseteq R$ define the sequence
+\[
+ U_0(F)=0,\quad C_i(F)=\bigcap_{x\in F}(D(x)+U_{i-1}(F)),
+ \qquad U_i(F)=\spn_{\bin} C_i(F).
+\]
+Here $D+U$ is the union of the cosets $d+U$ for $d\in D$.
+Since zero is available the spaces increase. They stabilize
+within $m$ steps. Write $U(F)=U_m(F)$.
+We call the condition $U(R)=\G$ \emph{full control}.
+Intersect before taking the span. A common direction must be
+available by one move modulo the earlier space.
+
+\begin{theorem}\label{route}
+Suppose $R$ is nonempty, $B=Q(R)$ is proper, and for some
+$a\in B$ the real rank of $\kk_a(B)$ is at most $r$. Under
+full control, a deterministic algorithm finds an accepting tape
+in polynomial time in $n,m,L,r$ and the costs of the operations.
+It uses only the proposed moves, observations at failures,
+and the acceptance test. The anchor, the true spaces and
+the set $B$ are not given.
+\end{theorem}
+
+\sub{Setting up a trial}
+Start at any tape $x_0$, keeping it if it fails. Store $D(x_0)$
+and take $F=\{x_0\}$. For any later $F$ containing $x_0$ it
+suffices at stage $i$ to scan $d\in D(x_0)$, keeping those with
+\[
+         d\in D(x)+U_{i-1}(F)\quad\text{for every }x\in F .
+\]
+Indeed $C_i(F)$ is a union of cosets of $U_{i-1}(F)$ and each
+coset has a representative in $D(x_0)$. Extend a basis by the
+retained representatives, in order of increasing stage. All
+membership tests use binary elimination on the stored lists.
+
+\topic{A route or a new piece of evidence}
+\noindent For a fixed $F$, and a target $z\in Q(x_0)+U(F)$,
+start again at $x=x_0$. Maintain the residual $z+Q(x)$ in the
+current basis. Read the basis \emph{backwards}. At a basis
+direction $d$ chosen at stage $i$, do nothing if its coefficient
+is zero. Otherwise try to take one move from $x$ with change in
+$d+U_{i-1}(F)$.
+
+\begin{itemize}
+\item If any proposal accepts, keep the accepting tape.
+\item If a matching change is available, take it. It cancels
+the current coefficient and leaves every later coefficient
+zero. Recompute the residual in the same basis.
+\item If none is available, add $x$ and its actual set $D(x)$
+to $F$. Rebuild the spaces and restart the trial.
+\end{itemize}
+
+At most $m$ moves suffice on a completed route. Each attempted
+move inspects at most $L$ proposals. When a route ends in a
+failure with $Q(x)=z$ we have produced an actual lift of $z$.
+
+\sub{How often can a proposed correction fail?}
+If $F$ grows, every $U_i(F)$ and $C_i(F)$ can only shrink,
+by induction on $i$. Charge a restart to the pair $(i,d)$
+that failed. Previously $d\in C_i(F)$. The new tape rules this
+out even with the old, possibly larger, space $U_{i-1}(F)$.
+The pair cannot be charged again. The initial list has at most
+$L$ nonzero directions, so there are at most $mL$ restarts
+\emph{in total}, including across different targets.
+
+\sub{Finishing the proof of Theorem~\ref{route}}
+Since $F\subseteq R$, full control implies $U(F)=\G$. Use the
+list from Lemma~\ref{list} in fixed coordinates. Keep completed
+targets across restarts. Every trial either produces an
+acceptance, restarts or realizes its target. At least one target
+is absent from $B$, so lifting all targets to failed runs is
+impossible. The total number of evaluations, including the
+first list, is bounded by
+\[
+                  1+L+mL\big(O(m^2r^5)+mL\big).
+\]
+All additional work is polynomial. \hfill$\square$
+
+\lead{Information used} Only a blocked correction needs to be
+stored permanently. It can rule out a direction even when every
+individual tape examined so far rejected.
+
+\topic{Partial control and the missing dimension}
+\noindent If $U(F)$ is proper, each nonzero direction in
+$D(x_0)$ outside $U(F)$ has a witness $x\in F$ with
+\[
+                         D(x)\cap(d+U(F))=\varnothing .
+\]
+Otherwise the next round would enlarge the space. The subspace
+and at most $L+1$ failed tapes, including $x_0$, certify that
+$U(R)$ is contained in this proper space. Indeed the common moves
+modulo it supply no new direction, so the inclusion follows by
+induction from zero. The certificate concerns the proposed
+moves. It does not certify that every tape rejects.
+
+\begin{proposition}\label{partial}
+Suppose the real rank of $\kk_{Q(x_0)}(B)$ is at most $r$.
+One can find an acceptance or produce a space $U$ with
+\[
+                 U(R)\subseteq U,\qquad Q(x_0)+U\subseteq B .
+\]
+If $U$ is proper, the inclusion $U(R)\subseteq U$ has the short
+certificate above. In particular an acceptance is guaranteed
+if $2^{\dim U(R)}>|R|$.
+\end{proposition}
+\begin{proof}
+With $U=U(F)$ run the list of Lemma~\ref{list} in basis
+coordinates on $Q(x_0)+U$. For dimension zero use the singleton.
+Restart the list whenever $F$ is enlarged. The same charge
+bounds the number of restarts by $mL$.
+If all words of a final list have failed lifts, the intersection
+of $B$ with this affine space contains the list. Its matrix
+at $Q(x_0)$ is a principal submatrix of $\kk_{Q(x_0)}(B)$,
+after identifying the affine space with the binary cube.
+By the lemma the intersection is the entire affine space.
+Finally $|B|\le|R|$.
+\end{proof}
+
+\sub{An application to the earlier table}
+In the \href{\records\#page=2}{one-dimensional gap problem},
+replay supplies the observation bits from the chosen columns.
+For a yes instance with $n$ tape bits and $N$ recorded bits
+we have $|R|\le2^{n-N^\alpha}$. Thus the proposition needs only
+$\dim U(R)>n-N^\alpha$ and the stated rank bound at the
+starting observation. An actual acceptance gives the missing
+dimension. No promises on the rank or moves are needed on no
+instances. Each proposed witness is checked by replay.
+
+\topic{Overlapping nonlinear changes}
+\sub{Triangular observations in an unknown basis}
+\noindent Consider
+\[
+  Q(x)=c+A\big(x_i+f_i(x_1,\ldots,x_{i-1})\big)_{i=1}^n
+\]
+where $A$ is invertible. The functions may use the same earlier
+inputs and have arbitrary degree. The order can be unknown.
+Use the $n$ single input changes. Flipping bit $i$ changes the
+observation by column $i$ of $A$ plus a combination of columns
+of larger index. Thus the spaces of page 3 acquire the last
+column first, then at least the last two, and so on. The map
+is bijective and full control holds on every nonempty $R$.
+Only the values of $Q$ and the acceptance bit are used.
+The same reasoning allows a larger list containing the required
+moves. It also permits invertible changes of the input basis if
+the corresponding directions are available.
+
+\sub{The move may vary from tape to tape}
+On three bits $(b,u,v)$ report $b$ followed by $(u,v)$ when
+$b=0$ and by $(v,u)$ when $b=1$. The last two unit changes are
+both available at every tape, but which input supplies which
+change depends on $b$. Flipping $b$ has a constant response
+modulo their span. On the full cube no single input bit has
+a constant response, yet the common changes give full control.
+The proof also works on a subset of the cube.
+
+\sub{When the observation is shorter}
+Let $Q(u,z)=z+F(u)$ with $k$ bits in $z$. If rejection depends
+only on membership of $Q$ in $T\subsetneq\bin^k$, changing
+individual bits of $z$ already gives full control. The map
+$(u,z)\mapsto(u,Q(u,z))$ is an involution. In these coordinates
+the rejected set is a product of the full $u$-cube with $T$.
+All the rows and columns over one label are copies, so at
+corresponding anchors its rank equals the rank on $T$.
+
+\boxnote{\textbf{What is supplied?} The algorithm observes a
+specified vector of bits on failed runs. It can try polynomially
+many choices, for example individual wire intervals. Nothing
+above identifies a good vector among all subsets of the wires.
+A separate algorithm on page 7 dispenses with the observation
+when the change has bounded degree.}
+
+\topic{Hidden changes of bounded degree}
+\noindent Here the algorithm sees only the acceptance bit. Let
+$\phi:\X\to\X$ be a bijection from actual tapes to new
+coordinates. Its degree is the maximum degree of its coordinate
+functions as multilinear polynomials over $\bin$. This convention
+concerns $\phi$ itself. The degree of its inverse can be different.
+
+\begin{theorem}\label{hidden}
+Fix $d\ge1$. Suppose $R\ne\X$. If $R$ is nonempty, assume
+there exists a bijection $\phi$ of degree at most $d$ such that
+$\phi(R)$ has real rank at most $r$ at some anchor. A fixed
+deterministic list of length polynomial in $n,r$ for fixed $d$
+contains an acceptance. No description or evaluation of $\phi$
+is needed.
+\end{theorem}
+\begin{proof}
+Put $\eps=1/(32r^{5/2})$, and take a list fooling all
+degree-$d$ binary polynomials to error $\eps$ in sign expectation.
+Each nonconstant character composed with $\phi$ is a sign of
+this kind with uniform mean zero by bijectivity. Applying
+$\phi$ to the list would therefore produce a list of bias
+at most $\eps$. By Lemma~\ref{list} the original list cannot
+be contained in $R$.
+
+For an explicit choice, use Viola's Theorem 2 [V]. Add $d$
+independent words of bias at most
+$\eta=(\eps/16)^{2^{d-1}}$. The error in sign expectation is
+at most $16\eta^{1/2^{d-1}}=\eps$. Use the
+\href{\escape\#page=6}{power construction} for each word
+and enumerate the sums with repetitions. This takes
+$O(d\log(n+1)+d\,2^d\log(r+1))$ seed bits.
+\end{proof}
+
+\sub{A test for an obstruction}
+For $\varnothing\ne R\subsetneq\X$, suppose the uniform distribution on the failed tapes
+has sign expectation within $\delta$ of uniform for every
+degree-$d$ binary polynomial. Then \emph{every} such bijection
+gives a list $\phi(R)$ of bias at most $\delta$. Using this list
+itself in Lemma~\ref{list} gives, for every anchor $a\in\phi(R)$,
+\[
+            \rk_{\RR}\kk_a(\phi(R))>
+                        (1/(32\delta))^{2/5} .
+\]
+This test only needs the estimate for balanced polynomial signs.
+The next pages construct the estimates directly.
+
+\topic{One additional degree can give rank one}
+\noindent Put $q=2^s$ and identify each field element with $s$
+bits. Fix a nonzero binary linear form $\lambda$ on $\mathbb F_q$.
+On $d+1$ field inputs put
+\[
+      f(x)=\lambda(x_1\cdots x_{d+1}),\quad
+      R=\{(x,z):z=f(x)\},\qquad z\in\bin .
+\]
+The change $(x,z)\mapsto(x,z+f(x))$ is an involution of degree
+$d+1$ and sends $R$ to a hyperplane. Its matrix there consists
+of ones. The full degree follows by taking one difference in
+each input block with increments whose product has $\lambda$
+value one.
+
+\begin{theorem}\label{adjacent}
+For every degree-$d$ or lower bijection $\phi$ and every anchor
+in $\phi(R)$, its real rank exceeds
+\[
+        32^{-2/5}(q/d)^{2/(5\cdot 2^d)} .
+\]
+For fixed $d$ this is exponential in the input length
+$(d+1)s+1$.
+\end{theorem}
+\begin{proof}
+For any binary polynomial $P(x,z)$ of degree at most $d$,
+the difference of the two sign means, on $R$ and on the cube,
+is
+\[
+             \E_{x,z}(-1)^{P(x,z)+z+f(x)}.
+\]
+We bound its absolute value by $(d/q)^{1/2^d}$. Square and
+apply Cauchy--Schwarz outside the first field input, introducing
+an independent copy of that input. Repeat for inputs $2$ through
+$d$. After these steps the original magnitude to the power
+$2^d$ is at most the mean sign of the sum over all corners of
+the paired blocks, with $x_{d+1},z$ unchanged.
+
+Write $h_i$ for the sum of the two copies of block $i$. Every
+surviving monomial from $P+z$ must use a variable in each of
+the first $d$ blocks. It is therefore independent of $x_{d+1}$.
+The field product contributes
+$\lambda(h_1\cdots h_d x_{d+1})$ by multilinearity. Averaging
+over $x_{d+1}$ gives zero unless some $h_i=0$. The probability
+of this event is at most $d/q$. Apply page 7.
+\end{proof}
+
+\lead{Interpretation} This lower bound holds even if the change
+is chosen after seeing the whole set. It concerns reducing rank
+by these coordinates. The displayed acceptance test is easy
+to satisfy by changing $z$.
+
+\topic{An exponential gap over every field}
+\noindent For sparse rejections one can compare ranks over
+arbitrary fields. Keep the $d+1$ field inputs. Choose an onto
+linear map $L:\mathbb F_q\to\bin^k$ and put
+\[
+    F(x)=L(x_1\cdots x_{d+1}),\qquad
+    R=\{(x,z):z=F(x)\},\qquad z\in\bin^k .
+\]
+The degree-$(d+1)$ shear again makes this a subspace, of
+codimension $k$. We give the bound for smaller degrees.
+
+\begin{proposition}\label{allfields}
+If $1\le k\le(s-\log_2 d)/2^{d+1}$, every bijection of
+degree at most $d$ gives rank at least $2^{k-1}$ at every anchor
+over every field.
+\end{proposition}
+\begin{proof}
+For any binary polynomial $P$ of degree at most $d$ the
+difference between the sign means on $R$ and on the full cube
+equals
+\[
+          \sum_{0\ne v\in\bin^k}
+           \E_{x,z}(-1)^{P(x,z)+v\cdot z+v\cdot F(x)} .
+\]
+Indeed the sum over all $v$ gives $2^k\ind[z=F(x)]$ inside
+the expectation. Since $vL$ is nonzero for every nonzero $v$,
+the proof on page 8 bounds each term by
+$(d/2^s)^{1/2^d}\le2^{-2k}$ in absolute value. Thus the uniform
+list on $\phi(R)$ has bias at most $2^{-k}$ for every allowed
+bijection.
+
+The \href{\escape\#page=2}{deletion bound (3)} states that the
+fraction of a list in a set is at most the rank at any anchor
+times the sum of set density and list bias, over any field.
+Here the fraction is one and both summands are at most $2^{-k}$.
+\end{proof}
+
+\sub{Parameters}
+With $d$ fixed take $k$ as large as permitted. It is linear
+in $s$ for large $s$. Both the rank gap and the inverse of the
+rejection density are exponential in the number of input bits.
+The inputs to the $k$ readings need not be disjoint. They use
+the same product. The formulas use only field multiplication
+and binary linear operations in a given field presentation.
+
+\lead{A restriction on exact rank one} After translating the
+anchor to zero, rank one forces every row to equal the row
+of ones, since the first column is also one. Closure under
+addition follows. Thus exact rank one requires the size of the
+rejection set to be a power of two.
+
+\topic{Overlapping readings of growing degree}
+\noindent Here the required degree can grow as a power of the
+input length. Let $k$ be odd, $M=2^k$ and let $\ell$ be odd
+with $\ell\ge\max(k,16d^2)$. Give each $a\in\bin^k$ a separate
+$\ell$-bit block $x_a$. With a further $k$-bit tape $z$ define
+\[
+ F(x)=\sum_{a\in\bin^k} a\,\Maj_\ell(x_a),\qquad
+ Q(x,z)=z+F(x),\qquad R=\{(x,z):Q(x,z)\in T\}.
+\]
+Take $T$ to be the Hamming ball of radius $(k-1)/2$. Its
+density is exactly one half. Every tape at Hamming distance
+at most $(k-1)/2$ from zero rejects. A block with a label of
+high weight contributes to many different readings.
+
+\begin{proposition}\label{overlap}
+The shear $(x,z)\mapsto(x,Q(x,z))$ gives real rank at most
+$M/2$. Every degree-$d$ or lower bijection gives real rank
+greater than $(2^{M/2}/(32M))^{2/5}$ at every anchor.
+\end{proposition}
+\begin{proof}
+The first claim follows from the repeated rows on page 6.
+To prove the second, condition on $Q=t$ for any fixed $t$.
+In the character expansion of page 9 each nonzero $v$ now
+contributes a sign with $v\cdot F$ equal to the XOR of
+exactly $M/2$ majorities on disjoint blocks. Fix $z$ and the
+unused blocks. The degree bound on the other polynomial still
+holds. Theorem 1.1 of [CHLLTV] over $\bin$ gives absolute
+correlation at most
+\[
+                       (2d/\sqrt{\ell})^{M/2}\le 2^{-M/2}.
+\]
+The sign $(-1)^{v\cdot t}$ has no effect on the estimate.
+Summing gives at most $M2^{-M/2}$, also after mixing the
+conditions $t\in T$. The obstruction on page 7 applies.
+\end{proof}
+
+\sub{A concrete scale}
+Take $d=M$ and $\ell=16M^2+1$. For $n=M\ell+k$ bits,
+degree $\Theta(n^{1/3})$ still leaves real rank
+$2^{\Omega(n^{1/3})}$. Reading $Q$ instead gives polynomial
+rank and full control by the $z$ changes. The example is a
+lower bound on rank reduction. Other search methods may still succeed.
+
+\topic{Existence alone gives little information}
+\noindent A low rank can always be arranged for a sparse set
+if the cost of the new coordinates is ignored.
+
+\begin{proposition}\label{packing}
+For every $R\subseteq\X$ of size $1\le s\le 2^{n-2}$ there
+exists a permutation giving rank $O(n)$ at some anchor over
+every field.
+\end{proposition}
+\begin{proof}
+For $n<4$ use the trivial size bound. Otherwise put
+$h=\min(\lfloor\log_2 s\rfloor,n-\lceil\log_2(4n)\rceil)$.
+Use $n-h$ tag bits and $h$ data bits. Write $s=p2^h+b$
+with $0\le b<2^h$. Fill the zero tag completely. Fill $p-1$
+further tags completely, then for each set bit $j$ of $b$
+fill one tag with a $j$-dimensional data subspace.
+All used nonzero tags have first bit one.
+
+There is room. For $h=\lfloor\log_2 s\rfloor$ we have $p=1$.
+Otherwise $p\le 2^{n-h}/4$. In both cases $2^{n-h}\ge4n$,
+and in the second case $2^{n-h}<8n$. Thus the number of
+used nonzero tags is $O(n)$ and at most $2^{n-h}/2$.
+
+Anchor at zero. Two distinct nonzero tags sum to an unused
+tag. Two points of the same tag sum into the full zero tag.
+Against the zero tag a row from a given nonzero tag tests
+membership in its data subspace, independently of the chosen
+row. Thus the nonzero tags contribute at most one row each.
+The zero-tag rows lie in the span of the individual tag
+indicators. The rank is $O(n)$. Any bijection mapping $R$
+to this set suffices.
+\end{proof}
+
+\sub{What a test returning only the final bit can hide}
+Given fewer than $2^{n/2}$ distinct deterministic queries,
+all answered by rejection, choose a nonzero $v$ outside their
+pairwise sums. Each pair $\{x,x+v\}$ contains at most one
+query. Select one point per pair including every query.
+This rejection set becomes a hyperplane after an invertible
+linear change taking $v$ to the last unit vector and one
+unrestricted shear. It is indistinguishable on those queries
+from universal rejection. The argument allows arbitrary
+functions in the shear. It does not apply to a supplied
+description or to the extra observations on page 3.
+
+\topic{Exact cost of a hidden triangular change}
+\noindent Now the test reveals only the final bit. Suppose there
+exists a permutation $T$ of the form
+\[
+        T_i(x)=x_i+f_i(x_1,\ldots,x_{i-1})\quad(1\le i\le n).
+\]
+The bit order may be unknown. An invertible affine map after
+$T$ has no effect on the rank with its corresponding anchor.
+There is no degree bound. Let $B=T(R)$. When $0\in R$, use
+the particular anchor $a=T(0)$.
+
+\begin{theorem}\label{exact}
+Let $n,r\ge1$ be integers. Assume on yes instances that some
+tape accepts, and, if zero rejects, that such a $T$ exists with
+$\rk_{\RR}\kk_a(B)\le r$. Allow universal rejection on no instances.
+The optimal worst-case number of deterministic evaluations to
+obtain a hit on yes instances is
+\[
+          \sum_{j=0}^h\binom nj,\qquad
+          h=\min(n,\lfloor\log_2(r+1)\rfloor).
+\]
+The ball of radius $h$ about zero works. The upper bound
+already holds for binary rank at most $r$. The lower bound
+holds even for adaptive evaluation and known bit order.
+\end{theorem}
+
+\sub{A triangular image still determines a polynomial}
+For any $s\ge0$, let $A_s$ denote the binary Hamming ball of
+radius $s$ about zero, in the dimension in use. If a binary
+polynomial of degree at most $s$ vanishes on $T(A_s)$ then
+it vanishes everywhere. For $s=0$ this is immediate. Otherwise
+write the polynomial as $P(y)+zQ(y)$ in the last bit $z$.
+For every input prefix of weight at most $s-1$, both choices
+of $z$ occur after applying $T$. The prefix change is itself
+triangular, so $Q$ vanishes identically by induction on the
+number of bits. Now $P$ vanishes by the same induction using
+prefixes of weight at most $s$. Zero variables are immediate.
+
+\sub{A full half and an incomplete half}
+Suppose all of $A_h$ rejects, yet some tape accepts. We may
+assume $h<n$, use the correct order in the proof, and translate
+so $T(0)=0$. Among accepted words in the new coordinates take
+one with the longest initial string of zeros. Under that prefix,
+the half with next bit zero lies entirely in $B$. The half with
+next bit one has a proper set $C$ of rejected suffixes.
+It contains a triangular image of $A_{h-1}$, since we can use
+the same input prefix of zeros followed by a one.
+
+\topic{A rank lower bound from those two halves}
+\noindent Let $V$ be the suffix cube and $f=\ind[C]$ over
+$\bin$. The function $1+f$ is nonzero and vanishes on the
+indicated image of $A_{h-1}$. Hence $\deg f=D\ge h$.
+Take a monomial of degree $D$ with set of variables $I$ and
+choose $H\subseteq I$ of size $h$.
+
+\sub{Translations on the incomplete half}
+Consider the rectangular matrix
+\[
+               M_{x,y}=f(x+y),\qquad x\in V,\quad y\in C .
+\]
+For each proper subset $J\subsetneq H$, take the successive
+unit differences of $f$ in the variables $I\setminus J$.
+A unit difference sends $g(y)$ to $g(y)+g(y+e_i)$.
+Restricted to $C$, each resulting polynomial is a sum of rows
+of $M$. Its degree is at most $|J|$. When all variables outside
+$I$ are zero its unique term of degree $|J|$ is the monomial
+on $J$. Indeed a contributing monomial must contain every
+differenced variable, and only the monomial on $I$ can contribute
+at that degree using no outside variable.
+
+These $2^h-1$ polynomials are independent, by looking at terms
+of highest degree in any putative relation. They stay independent
+on $C$ by the interpolation property on page 12. Therefore
+$t=\rk_{\bin}M\ge 2^h-1$.
+
+\sub{Counting both halves}
+The all-ones vector on $V$ is outside the column span of $M$.
+Every column takes value one at zero. Thus a representation
+would need an odd number of translates of $f$, which preserve
+its nonzero degree-$D$ part in their sum.
+
+On the two halves the principal submatrix of $\kk_0(B)$ is
+\[
+                        \begin{pmatrix}
+                           \mathbf 1 & M\\
+                           M^\top & \mathbf 1
+                        \end{pmatrix},
+\]
+where the diagonal blocks are all ones. Choose $t$ independent
+columns of $M$. Together with the ones vector they have an
+invertible restriction to $t+1$ rows. Use these $t+1$ indices
+in the full half and the $t$ column indices in the other half.
+In a kernel vector $(u,v)$ of this minor the top equations force
+$\sum u_i=0$ and $v=0$. The bottom equations now force $u=0$.
+Its rank is $2t+1\ge2^{h+1}-1>r$. An odd determinant is also
+nonzero over the reals. This proves the upper bound.
+
+\topic{Why fewer evaluations can fail}
+\noindent Follow an arbitrary deterministic algorithm on its
+all-rejection path. Let $S$ be the distinct tapes tested. For
+a set $I$ of bit positions, ask whether one can prescribe the
+bits in $I$, each as a function of all preceding bits, so that
+no tape in $S$ follows every prescription.
+
+\begin{lemma}\label{count}
+Exactly $|S|$ subsets $I$ admit no such prescription.
+\end{lemma}
+\begin{proof}
+Write $\mathcal F(S)$ for these subsets. At the first position
+split $S$ into the sets of suffixes $S_0,S_1$. If the position
+is not prescribed, avoiding all tapes requires successful
+continuations on both children. The part of $\mathcal F(S)$
+omitting the position is therefore the union of
+$\mathcal F(S_0),\mathcal F(S_1)$. If prescribed, one successful
+child suffices. The part containing the position corresponds
+to their intersection. The counts add to $|S_0|+|S_1|$ by
+induction, with the empty tape as the base case.
+\end{proof}
+
+If $|S|<\sum_{j=0}^h\binom nj$, some set $I$ of at most $h$
+positions admits a prescription. Take it nonempty, which
+is automatic for nonempty $S$. At each prescribed position
+let the transformed bit be one exactly when the prescription
+is followed. Leave other bits alone. This is a triangular
+permutation. Accept precisely when the transformed bits in
+$I$ are all one. Every query rejects. In the new coordinates
+rejected words have at most $2^{|I|}-1$ different patterns
+on $I$, so the rank is at most $2^h-1$ at every anchor.
+This proves the lower bound of Theorem~\ref{exact}.
+\hfill$\square$
+
+\sub{What changes at the ordinary one-sided threshold?}
+The accepting density above can be as small as $2^{-h}$.
+Page 15 gives a separate bound at density one half. In both
+arguments the algorithm can use all previous answers. Only
+the history of rejections matters because the constructed
+yes instance reproduces that history up to the query limit.
+
+\boxnote{\textbf{Model.} These lower bounds concern algorithms
+given the final bit on requested tapes. They do not give
+circuit lower bounds for algorithms that can inspect a description
+or the intermediate values. The upper bound also works around
+a known failed tape by translating the inputs and using its
+corresponding anchor.}
+
+\topic{Half the tapes accept}
+\noindent Fix $k\ge1$ with $2k-1\le n$. For $M\ge1$, suppose
+\[
+               M\binom{2k-1}{k}
+                \left(\frac{\log_2 M}{n}\right)^k <1.        \tag{7}
+\]
+Every deterministic final-bit algorithm using at most $M$
+trials can miss a set of density one half even with a hidden
+triangular change giving rank at most $2^{2k-2}$ at every anchor.
+
+\begin{proof}
+Take the distinct queries on the all-rejection path, at most
+$M$ in number. At each bit predict the majority among queries
+sharing the prefix, resolving ties and empty prefixes by zero.
+On every queried tape each mistake at least halves the surviving
+list [H], so there are at most $\log_2 M$ mistakes. The vector
+of mistake bits is a triangular change, as each prediction
+uses just the previous bits.
+
+Choose $2k-1$ distinct positions uniformly in order. For any one
+query the probability of at least $k$ mistakes among them is at
+most $\binom{2k-1}k(\log_2 M/n)^k$, by sampling without replacement
+and a union bound. By (7) some choice works against all queries.
+Accept exactly when the chosen positions contain a majority of
+mistakes. The density is one half by bijectivity. The number of
+rejected patterns on those positions is $2^{2k-2}$, bounding
+the rank as on page 14.
+\end{proof}
+
+For $r=n^{\Theta(1)}$, choose $k=\lfloor(\log_2 r)/2\rfloor+1$.
+For all sufficiently large $n$, (7) holds with
+$M=\lfloor(n/(\log_2 n)^3)^k\rfloor$. Together with page 12
+this gives $n^{\Theta(\log n)}$ deterministic query complexity
+in this model, even at the one-sided threshold.
+
+\sub{A polynomial exception for a fixed number of blocks}
+Suppose instead the input blocks are known and the change has
+the form $y_i=A_i(x_{<i})x_i+f_i(x_{<i})$ over $\bin$, with
+each $A_i$ invertible. Use independent lists of bias
+$\eps=1/(32r^{5/2})$ on the blocks. For any nonzero character
+of the output, condition on the inputs before its last nonzero
+block. The character is a nonconstant linear sign on that block
+up to a fixed sign. Hence the transformed list has bias at most
+$\eps$. Lemma~\ref{list} applies at any low-rank anchor.
+For a fixed number of blocks the product list is polynomial
+even if the maps are completely hidden.
+
+\topic{Reconstructing a shear from observed wires}
+\noindent Split a tape as $(u,z)$ with $k$ bits in $z$.
+Suppose the computation supplies an observation $H(u,z)$ of
+fixed degree at most $d$ in $z$. Its degree in $u$ is unrestricted.
+Write $F(z)=H(0,z)$. Suppose for some $e<d$ there is an unknown
+shift $s(u)$ with
+\[
+           H(u,z)= F(z+s(u))+P_u(z),\qquad \deg P_u\le e.
+\]
+Use $e=-1$ to require zero error. There can be several observed
+bits. Degrees are maximum coordinate degrees.
+
+\sub{Recovering every possible shift at a given input}
+Evaluate on the weight-$d$ ball in $z$ for each of $0,u$,
+stopping on any acceptance. Binary differences recover all
+coefficients of the two sections. For $j=d,d-1,\ldots,e$
+let $S_j$ be the shifts $a$ for which $H(u,z)+F(z+a)$ has
+degree at most $j$. Start with all shifts.
+If nonempty, $S_j=a_0+V_j$ where
+\[
+        V_j=\{v:\deg(F(z+v)+F(z))\le j\}.
+\]
+Indeed translation preserves degree, and the difference for
+$v+w$ is the sum of that for $v$ and a translate of that for
+$w$. This also proves that $V_j$ is a subspace.
+
+On $V_j$ the degree-$j$ part of $F(z+v)+F(z)$ is linear in
+$v$, since translation preserves the top part of a polynomial
+of degree at most $j$. Compute this linear map on a basis.
+To pass from $S_j$ to $S_{j-1}$, cancel the degree-$j$ part of
+$H(u,z)+F(z+a_0)$ by solving one binary linear system.
+This is a finite-difference version of shift equivalence [S].
+
+\sub{Using the recovered change}
+If $V_e=0$ this computes the actual involution
+$(u,z)\mapsto(u,z+s(u))$ on demand in polynomial time.
+If $\dim V_e=O(\log n)$ one can try every surviving shift per
+target. In either case apply the resulting changes to the list
+of Lemma~\ref{list} when the transformed rejection set has rank
+at most $r$ at some anchor. The acceptance test may depend
+on both fields. No degree bound on that test is used.
+
+For a concrete observation let $F_i(z)=z_i z_{i+1}$ cyclically
+with $k\ge3$. Even with arbitrary additive offsets depending
+on $u$, the coefficients of $z_i,z_{i+1}$ disclose
+$s_{i+1}(u),s_i(u)$ respectively. Here $V_0=0$.
+\topic{Implementation and checks}
+\noindent The accompanying \texttt{check\_coordinates.py} implements
+the search on pages 3--5. Words and tapes use integer bit masks.
+The caller supplies the observation length, the test, a rule
+proposing other tapes and an integer upper bound on rank.
+The test returns the decision bit and the observed word.
+The script uses the existing list implementation in
+\texttt{check\_escape.py}. When the entire word space is smaller
+than the list, it uses the whole space. The functions
+\texttt{hidden\_list} and \texttt{recover\_shift} implement
+pages 12 and 16.
+
+\sub{Reading a negative result}
+When a target cannot be reached along the proposed route,
+the procedure learns a new restriction. When the observable
+space stops growing, the script can return the directions and
+failed tapes on page 5. When a list is exhausted, a negative
+decision requires the corresponding promises. An accepting
+tape can always be verified directly.
+
+\begingroup\small\noindent\begin{tabularx}{\linewidth}{@{}p{.245\linewidth}YY@{}}
+\toprule
+\key{Input available} & \key{Sufficient condition on yes inputs}
+  & \key{Search}\\
+\midrule
+Failed observations, proposed moves
+  & Full control, a missing word and low real rank at some anchor
+  & Learn routes for a fixed list of targets.\\[4pt]
+Partial control
+  & Small rank at the initial observation and $2^{\dim U(R)}>|R|$
+  & Restart the list in the current space when a route is blocked.\\[4pt]
+Only the final bit
+  & A hidden change of fixed degree giving small real rank
+  & Enumerate sums of small-bias words.\\
+\bottomrule
+\end{tabularx}\endgroup
+
+\sub{Checks to reproduce}
+Run \texttt{python3 check\_coordinates.py} and compare with
+\texttt{coordinate-results.txt}. The checks cover routes with
+changing proposals, partial control certificates, small
+triangular changes, the two density regimes of the list lemma,
+field graphs, majority blocks, the cardinality construction,
+hidden triangular changes and the recovery of shifts.
+They test finite instances. The exponential estimates and
+the polynomial time bounds are proof statements.
+
+\sub{Review questions}
+\begin{itemize}
+\item Can a blocked direction reappear when an earlier space
+shrinks? Does the implementation intersect before taking spans?
+\item Does the initial observation belong to the affine restriction
+used on page 5? Is the matrix there a principal submatrix?
+\item On page 8, why can a surviving monomial of the lower-degree
+polynomial no longer involve the last field input?
+\end{itemize}
+
+\topic{Sources and scope}
+\sub{Kernel R}
+\noindent The \href{\earlier/failed-runs/README.md}{failed runs}
+and \href{\earlier/retained-bit/README.md}{retained relations}
+motivate keeping a record of changes available at a failed
+trial. The \href{\records}{earlier table problem} supplies the
+replay and the missing binary dimension. The matrix in this
+note comes from \href{\escape}{Escaping the span of failed runs}.
+Page 2 uses its spectral and coset argument and extends the
+conclusion to every proper set.
+
+\sub{External references}
+\begin{itemize}\bibformat
+\item {}[V] E. Viola,
+\href{https://www.cs.columbia.edu/~viola/papers/d.pdf}{The Sum
+of $d$ Small-Bias Generators Fools Polynomials of Degree $d$},
+Theorem 2. Page 7 uses the sign-expectation convention of
+Definition 1.
+\item {}[CHLLTV] E. Chattopadhyay, P. Hatami, C. H. Lee,
+S. Lovett, A. Tal and E. Viola,
+\href{https://arxiv.org/abs/2609.28839v1}{Exponential Correlation
+Bounds for Polynomials}, Theorem 1.1 in the binary-field version.
+Only the example on page 10 needs this result.
+\item {}[H] A. M\k{a}dry,
+\href{https://people.csail.mit.edu/madry/gems/notes/lecture1.pdf}{CS-621
+Theory Gems, Lecture 1} (2012), halving algorithm.
+Page 15 applies it to the algorithm's own proposed tapes.
+\item {}[S] Z. Dvir, R. Oliveira and A. Shpilka,
+\href{https://arxiv.org/abs/1401.3714}{Testing Equivalence of
+Polynomials under Shifts}, for background and Grigoriev's
+earlier results. Page 16 gives the binary argument including
+the lower-degree discrepancy.
+\item For context on repeated differences and Cauchy--Schwarz,
+see E. Viola,
+\href{https://www.khoury.northeastern.edu/~viola/papers/viola-sigact-gf2.pdf}{correlation
+bounds for binary polynomials}. Page 8 includes the full argument
+for the field product used here.
+\end{itemize}
+
+\sub{What is still missing}
+A fixed successful coordinate change need not be easy to find.
+The route algorithm uses specified observations. The bounded
+degree test is independent of the change, but its cost grows
+with degree. The existence result on page 11 supplies neither
+efficient evaluation nor a degree bound. These distinctions
+matter even after amplifying a one-sided computation.
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

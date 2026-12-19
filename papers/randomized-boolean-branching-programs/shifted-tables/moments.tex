@@ -1,0 +1,484 @@
+\input{../layout}
+\hypersetup{pdftitle={Sampling sparse polynomial supports over finite fields},
+ pdfsubject={Rare zeros, moments on random flats and three-label selection}}
+\renewcommand{\running}{Sampling sparse polynomial supports over finite fields}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\class}{\mathord{\oplus}\circ\mathrm{AND}\circ\mathord{\oplus}}
+\newcommand{\oldvote}{\Repo/blob/ea98fb1b35eaaa931962a9c523c8793472acc9aa/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf}
+\newcommand{\preprint}{\Repo/blob/d3602841796074f15212536673f1c072a855ed2c/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf}
+\newcommand{\flats}{\Repo/blob/183eb1ef46dac62ab1ad16a0526508963ca9c88c/papers/randomized-boolean-branching-programs/shifted-tables/flats.pdf}
+\newcommand{\field}{\mathbb F_q}
+\newcommand{\err}{\eta}
+\newcommand{\tell}{https://eccc.weizmann.ac.il/report/2021/120/download/}
+\newcommand{\ball}{H_k}
+\newcommand{\cl}{\operatorname{cl}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Result and algorithm}{overview}
+\mast{Quantified derandomization}{Sampling sparse polynomial supports\\over finite fields}
+\noindent Can a short fixed list find a nonzero value of every polynomial
+of degree at most $d$ whose fraction of zeros is at most $c q^{-d}$?
+We give a polynomial-size list over every finite field. Its size exponent
+is independent of both $d$ and the field size $q$.
+
+\begin{theorem}\label{sampler}
+Fix $c\ge1$, an integer $a\ge0$ and $0<\eps<1$. Given $n\ge1$ and
+$\field$, one can construct a distribution $S$ uniform on a list of
+$(n+1)^{O_{c,a,\eps}(1)}$ points of $\field^n$ with the following
+property. Write $U$ for the uniform distribution on $\field^n$.
+Simultaneously for all integers $d\ge0$ and polynomials $g$ satisfying
+\[
+           \deg g\le(q-1)d+a,\qquad
+           \Pr[g(U)\ne0]\le c q^{-d},
+\]
+we have $\abs{\Pr[g(S)\ne0]-\Pr[g(U)\ne0]}\le\eps$.
+\end{theorem}
+
+\boxnote{\textbf{Hitting rare zeros.} Apply Theorem~\ref{sampler} to
+$g=1-f^{q-1}$ with $a=0$. If $\deg f\le d$ and $\Pr[f(U)=0]\le c q^{-d}
+\le1/2$, take $\eps=1/4$. At least a quarter of the list has $f\ne0$.
+A seed of $O_c(\log(n+1))$ bits suffices to index a hitting set.}
+
+This gives $o(d\log n)$ seed length as $d$ grows, as requested in
+\href{\tell\#page=52}{Open Problem 6 of Tell's 2021 survey}.
+Page 8 treats bounded $d$ and the zero function. We assume a standard
+polynomial basis for the given field with arithmetic and enumeration
+by index in time polynomial in $\log q$. Construction takes polynomial
+time in $n$ and $\log q$ for fixed parameters.
+
+\sub{A matching order of seed length for many degrees}
+For $1\le d\le n$, any $n-d+1$ points lie in a flat of codimension
+$d$. Take $d$ independent affine equations defining it. Combine the
+left sides, with constants included, into one element of $\F_{q^d}$
+using a basis. The field norm is a polynomial over $\field$ of degree
+$d$ by the determinant of multiplication. Its zero set is exactly the
+flat, of density $q^{-d}$. A hitting set needs at least $n-d+2$
+points, giving $\Omega(\log n)$ seed bits if $n-d\ge n^{\Omega(1)}$.
+
+\sub{From sparse supports to three labels}
+On a random parametrized flat through $x$, few parameters usually
+give nonzero values. Over large fields a change of rank detects
+whether the origin is among them. Over bounded fields a shorter flat
+makes the origin the only possible contribution with high probability.
+The flats are used only in the proof. The list depends on no circuit.
+
+Pages 5--6 allow arbitrary changes on a union of small affine spaces
+and give a three-label selector. Page 7 isolates a limitation of the
+Walsh reduction. Derandomization of general circuits remains open here.
+
+\topic{Moments on a random flat}
+\noindent Use the notation of Theorem~\ref{sampler}. All degrees are
+total degrees. A parametrization through $x$ has the form $x+At$,
+where $A$ is a uniform $n\times r$ matrix over $\field$. We count
+parameter values with multiplicity even if $A$ has a kernel.
+
+\begin{lemma}\label{mom}
+For every fixed $A$ and polynomial $w$ in $r$ variables, the polynomial
+\[
+             M(x)=\sum_{t\in\field^r} w(t)g(x+At)
+\]
+has degree in $x$ at most $(q-1)(d-r)+a+\deg w$.
+\end{lemma}
+
+\begin{proof}
+Before summation the joint degree in $x,t$ is at most
+$(q-1)d+a+\deg w$. In the field, $\sum_{u\in\field}u^e$ is zero for
+$e=0$ and for $e>0$ not divisible by $q-1$. The first case uses
+$q=0$ in the field and the second uses cyclicity of its multiplicative
+group. Every surviving monomial has exponent at least $q-1$ in
+each parameter separately. This proves the bound, also for $r=0$.
+\end{proof}
+
+\sub{Detecting the origin}
+Put $\err=\eps/16$ and $L=\lceil(c+1)/\err\rceil$. For the large-field
+case take $r=d$. For each fixed $x$, the expected number of parameters
+in $B_x=\{t:g(x+At)\ne0\}$ is at most $1+c$, since $At$ is uniform
+for each $t\ne0$. Thus $\Pr_A[|B_x|>L]\le\err$.
+
+Choose $b$ uniformly in $\field^d$, independently of $A$, and set
+\[
+ M_j(x)=\sum_{t\in\field^d}(b\cdot t)^j g(x+At),\qquad
+ K_e(x)=\big(M_{i+j+e}(x)\big)_{0\le i,j<L},\qquad e=0,1 .
+\]
+Use $u^0=1$ also at zero. Assume $|B_x|\le L$. Except with probability
+at most $\binom{L+1}2/q$ over $b$, the values $z_t=b\cdot t$ for
+$t\in B_x\cup\{0\}$ are distinct. On this event the matrix
+$V=(z_t^i)_{0\le i<L,\,t\in B_x}$ has full column rank by Vandermonde.
+Since
+\[
+       K_e=V\,\mathrm{diag}\big(g(x+At)z_t^e:t\in B_x\big)V^{\mathsf T},
+\]
+its rank is the number of nonzero diagonal entries. Indeed $V$ has
+a left inverse. Passing from $e=0$ to $e=1$ removes exactly the entry
+for $t=0$ if present. In particular
+\[
+        \rk K_0(x)-\rk K_1(x)=\ind[g(x)\ne0].                 \tag{1}
+\]
+The rank difference is taken over the integers. This works even when
+the unweighted sum of the values is zero in the field.
+
+\sub{An example in characteristic three}
+Take two projected nodes $0,1$ of weights $1,2$ over $\F_3$.
+The moments start with $0,2,2,2$. With two rows the matrices are
+\[
+        K_0=\begin{pmatrix}0&2\\2&2\end{pmatrix},
+        \qquad K_1=\begin{pmatrix}2&2\\2&2\end{pmatrix}.
+\]
+Their ranks are two and one. Testing just the zeroth moment would
+miss the nonzero value at the origin.
+
+\topic{A list for all sufficiently large fields}
+\noindent Set $D=L(2L-1+a)$ and assume $q\ge 2D/\err$. By
+Lemma~\ref{mom}, $\deg M_j\le j+a$. Each matrix has size $L$ and entries of degree at most $2L-1+a$.
+Every minor therefore has degree at most $D$. Suppose the list distribution $S$ satisfies
+\[
+  \Pr[P(S)=0]\le\err\quad\text{for every nonzero formal polynomial }
+                                P\text{ of degree at most }D .       \tag{2}
+\]
+Uniform $U$ satisfies the same bound by Schwartz--Zippel.
+
+\sub{Why only two minors matter}
+Fix $A,b$. For each of the two matrices take a largest minor whose
+determinant is a nonzero polynomial in $x$, using determinant one
+for size zero. Whenever both determinants are nonzero at $x$, each
+matrix has its maximum formal rank. Thus the bit
+$\ind[\rk K_0(x)>\rk K_1(x)]$ is fixed except with probability at
+most $2\err$ under either $S$ or $U$. Its two expectations differ by
+at most $4\err$. Neither minor has to be found by the algorithm.
+
+Now average over $A,b$. For each fixed $x$, (1) holds except with
+probability at most $\err+\binom{L+1}2/q\le2\err$. This pointwise
+bound transfers both expectations to the desired nonzero tests,
+at total cost at most $8\err<\eps$ including the comparison above.
+
+\boxnote{\textbf{Order of quantifiers.} The flat and projection can be
+random because they only appear in the proof. For each fixed pair of
+choices the same list controls the two minors, whatever the input
+polynomial. For each fixed query point, the random choices recover
+its correct bit with high probability. No simultaneous recovery
+on the entire list is required.}
+
+\sub{An explicit construction for (2)}
+Choose integers $e_1,\ldots,e_n$ whose sums of at most $D$ terms
+with repetition are distinct for distinct multisets. For instance put
+$B=1+Dn^D$ and $e_i=\sum_{j=0}^D i^j B^j$. The digits of a sum
+record its length and its first $D$ power sums without carry.
+Newton's identities over the rationals recover the multiset. The
+exponents are ordinary integers of magnitude $(n+1)^{O_D(1)}$.
+Consequently $P(z^{e_1},\ldots,z^{e_n})$ is nonzero and has degree
+at most $W=D\max_i e_i$.
+
+Put $N=\lceil2W/\err\rceil$. If $q\ge N$, evaluate this curve on
+any $N$ field elements. Otherwise take the smallest $r$ with
+$Q=q^r\ge N$, so $Q<N^2$. For uniform $z\in\F_Q$, write its curve
+point as $\sum_{j=1}^r\lambda_j v_j(z)$ in a fixed extension basis,
+with $v_j(z)\in\field^n$. Output $\sum_j u_j v_j(z)$ for independent
+uniform $u\in\field^r$. The curve fails with probability at most
+$W/Q\le\err/2$. Otherwise the polynomial in $u$ is nonzero, as
+witnessed by the extension values $\lambda_j$. It fails over the base
+field with probability at most $D/q\le\err/2$. The list has $Q^2$
+entries in this case. Exhaustive irreducible polynomial search is
+polynomial in $Q$.
+
+\topic{The bounded-field case}
+\noindent Suppose $q<2D/\err$, now bounded in terms of the fixed
+parameters. Set $t=\lceil\log_q(c/\err)\rceil$ and $r=\max(0,d-t)$.
+Apply Lemma~\ref{mom} with weight one. The resulting polynomial
+$M$ has degree at most $s=(q-1)t+a$. For each fixed $x$,
+\[
+       \Pr_A[M(x)\ne g(x)]
+          \le (q^r-1)c q^{-d}\le\err .
+\]
+When $r=0$ the sum is exactly $g$. Otherwise the bound counts
+nonzero contributions away from the origin. A distribution fooling
+the nonzero test of every degree-at-most-$s$ polynomial to error
+$\err$ therefore suffices, by averaging over $A$ as on page 3.
+Here is the small-bias argument of Viola with constants included.
+
+\sub{Summing independent small-bias samples}
+Let $X$ have bias at most $\delta$ for all nontrivial additive
+characters of $\field^n$. Let $S_j$ be the sum of $j$ independent
+copies. For any nontrivial additive character $\chi$ of the field
+let $b_j$ bound the discrepancy between $S_j$ and $U$ on
+$\chi(P)$ for $\deg P\le j$. We can use
+\[
+          b_1=\delta,\qquad b_j^2=\delta^2+4b_{j-1}.
+\]
+Indeed, put $F(x)=\chi(P(x))$ and
+$H(y)=\E_X F(y+X)-\E_U F(y+U)$. The squared discrepancy is at
+most $\E_{S_{j-1}}|H|^2$. Expanding gives four signed averages of
+phases of differences $P(y+u)-P(y+v)$ of degree at most $j-1$.
+Replacing $S_{j-1}$ by uniform costs at most $4b_{j-1}$. Under
+uniform input Parseval gives $\E_U|H|^2\le\delta^2$, since the
+constant coefficient cancels and all other Fourier coefficients are
+scaled in magnitude by at most $\delta$.
+
+Induction gives $b_s\le5\delta^{1/2^{s-1}}$ for $0<\delta\le1$.
+Take $\delta=(\err/5)^{2^{s-1}}$. Character orthogonality expresses
+$\ind[P=0]$ as the average of all additive characters of $P$,
+giving the claimed nonzero test as well.
+
+\sub{Generating one sample}
+Take an extension of size $Q$ just rounding $n/\delta$ up to a power
+of $q$. For independent uniform $u,v\in\F_Q$ use coordinates
+$X_i=\lambda(vu^{i-1})$ for $1\le i\le n$, with $\lambda$ any
+nonzero base-field linear functional. A nontrivial character tests a
+nonzero linear form over $\field$ followed by a fixed nontrivial field
+character. Indeed, the $q^n$ linear forms give distinct characters,
+since any nonzero difference of forms is onto. For coefficients
+$c_i$ the character is applied to $\lambda(v\sum_i c_i u^{i-1})$.
+Averaging over $v$ gives zero unless $u$ is a root of a
+nonzero polynomial of degree at most $n-1$. Thus the bias is at most
+$\delta$. Enumerating all $Q^{2s}$ choices proves
+Theorem~\ref{sampler}.\hfill$\square$
+
+\topic{Allowing changes on a structured set}
+\noindent A polynomial may have the required degree only outside
+a set $B$. We extend the multiplier argument from the
+\href{\flats\#page=2}{preceding note} to the critical degree and beyond.
+
+For an integer $k\ge0$, let $V(x)$ be the row of all monomials of
+degree at most $k$ with individual exponents below $q$. Write $N_k(n)$
+for its length. Put $W=\mathrm{span}\{V(x):x\in B\}$ and
+$\rho=\dim W/N_k(n)$. The closure $Z=\{x:V(x)\in W\}$ contains $B$.
+
+\begin{theorem}\label{robust}
+Take $c,a,\eps$ as in Theorem~\ref{sampler} and fix an integer $k\ge0$. Let $g$ be any field-valued function with
+$\Pr[g(U)\ne0]\le c q^{-d}$. Suppose $g=P$ off $B$ for some polynomial
+of degree at most $(q-1)d+a$. Then the list of Theorem~\ref{sampler}
+with allowance $a+k$ has
+\[
+           \abs{\Pr[g(S)\ne0]-\Pr[g(U)\ne0]}\le\rho+4\eps .
+\]
+The algorithm need not know $B$, $P$ or $d$.
+\end{theorem}
+
+\begin{proof}
+First, $\Pr[U\in Z]\le\rho$. The reduced monomials are independent
+as functions by repeated univariate interpolation, so some $N_k(n)$
+points have independent evaluation rows. Every translate has this
+property since translation acts invertibly on the polynomial space.
+At most $\dim W$ of the translated points lie in $Z$. Average over
+uniform translations.
+
+Take $Q$ uniformly among degree-at-most-$k$ reduced polynomials
+vanishing on $B$. Then $Q(x)=0$ on $Z$ and $Q(x)$ is uniform in
+$\field$ at every fixed $x$ outside $Z$, by linear duality. Everywhere
+$Qg=QP$. This polynomial has degree at most $(q-1)d+a+k$ and its
+support is contained in the support $E$ of $g$. Apply
+Theorem~\ref{sampler} to $QP$ and average over $Q$. For $Y=U$ or $S$,
+\[
+ \E_Q\Pr_Y[(QP)(Y)\ne0]=(1-1/q)\Pr[Y\in E\setminus Z].
+\]
+Dividing by
+$1-1/q$ bounds the discrepancy on $E\setminus Z$ by $2\eps$.
+
+Apply the same theorem to $Q$ with $d=0$ on the \emph{same list}.
+Averaging again bounds the discrepancy on $Z$ by $2\eps$. Hence the
+mass of $E\cap Z$ under either distribution is at most $\rho+2\eps$.
+Adding the two bounds proves the result.
+\end{proof}
+
+\sub{Estimating the rank}
+If $B$ lies in a union of affine subspaces of dimensions $u_i$, then
+$\dim W\le\sum_i N_k(u_i)$ by affine substitution. More generally, an
+image of $u$ parameters under a polynomial map of degree at most $r$
+costs at most $N_{rk}(u)$ dimensions. Reduction by $x^q=x$ never
+increases total degree.
+
+For example, in $\F_3^3$ take a line and one point off it. For $k=1$,
+$\dim W=3$, $N_k(3)=4$ and $Z$ is the whole plane they span. The
+multiplier can vanish outside $B$. The separate estimate on $Z$ is
+why these additional zeros do not invalidate the comparison.
+
+\topic{Choosing a label at the critical degree}
+\noindent Consider $F\colon\field^n\to\{0,1,2\}$ and a specified
+nonconstant $\pi\colon\{0,1,2\}\to\{0,1\}\subseteq\field$.
+The goal is to find $i$ with at least $q^h$ inputs satisfying $F(x)\ne i$.
+Write $d=n-h$ with $1\le h<n$.
+
+\begin{corollary}\label{labels}
+Suppose $\pi\circ F$ agrees with a polynomial of degree at most
+$(q-1)d+a$ outside a set $B$ of rank fraction $\rho\le1/8$ as on
+page 5, with $a,k$ fixed. For $q^d\ge4$, a deterministic algorithm
+using polynomially many evaluations finds such a label.
+\end{corollary}
+
+\begin{proof}
+Use Theorem~\ref{robust} with $c=1$ and $\eps=1/64$. Take a most
+frequent projected bit $b$ on the list including multiplicities.
+If $b$ occurred fewer than $q^h$ times on the whole domain,
+$g=\pi\circ F-(1-b)$ would have support fraction below $q^{-d}$.
+The sampled fraction would be below
+$1/4+1/8+4/64<1/2$, a contradiction. Return any label mapping to
+$1-b$. Each occurrence of $b$ witnesses its omission.
+\end{proof}
+
+\sub{Binary example with a dense polynomial part}
+Take $h=\lfloor\sqrt n\rfloor$. Allow the projected bit to be
+\[
+              P(x)+\sum_{j=1}^{m}\ind[x\in A_j]\pmod 2,
+      \qquad  \deg P\le n-h+a,\qquad m\le n^b ,
+\]
+where $a\ge0$ and $b>0$ are fixed and each $A_j$ is affine.
+The polynomial $P$ can be given by a circuit without listing its
+monomials. Each flat of dimension at least $h$ has indicator of
+degree at most $n-h$, by multiplying the bits of independent
+equations. Absorb those terms into $P$. The others give
+$\rho=O_k(n^{b-k/2})=o(1)$ for any fixed integer $k>2b$,
+by page 5. The finitely many small lengths can be handled by
+enumeration for $n\ge2$.
+
+\boxnote{\textbf{Difference from the earlier result.} The
+\href{\flats}{Hamming ball} proof needs a degree bound of $n-h-k$
+after removing the small flats. The new list allows $n-h+a$. The gain concerns
+the arbitrary polynomial part. The simpler ball remains sufficient
+for the earlier class of parities of affine subspaces.}
+
+The same proof allows arbitrary changes on the small flats. With
+$h=\lfloor n^\alpha\rfloor$, $0<\alpha<1$, the affine case needs
+$k>b/(1-\alpha)$. For images of degree $r$ on at most $h$ parameters,
+it suffices that $k(1-r\alpha)>b$.
+
+\sub{An explicit separation of representations}
+Put $m'=n-h$, $l=\lfloor m'/16\rfloor$. The test for at most $l$ ones
+in the first $m'$ bits has polynomial circuit size and degree at most
+$m'$. Yet a parity of affine indicators for it needs exponentially many
+terms. Fix the unused bits to zero and write $V(u)=\sum_{j=0}^l\binom uj$.
+For large $m'$ the support has size
+$V(m')\le(\mathrm e m'/l)^l<2^{\lfloor m'/2\rfloor}$.
+It covers the entire radius-$l$ ball. Apply
+\href{\flats\#page=2}{inequality (1) of the affine note} with
+$h'=\lfloor m'/2\rfloor$ and $k=l$. The term count is at least
+\[
+ \frac{V(m')}{V(h'+l-1)}
+ \ge \frac{\binom{m'}l}{(l+1)\binom{h'+l-1}l}
+ \ge \frac{(16/9)^l}{l+1}.
+\]
+
+\topic{What the first Walsh comparison can encode}
+\noindent Does the form of the energy estimator alone suffice to
+bring the full reduction into Corollary~\ref{labels}? There is a
+precise difficulty even at the first comparison. Fix any three
+distinct $\lambda_0,\lambda_1,\lambda_2\in\bin^2$ and let
+$p_i=(1,\lambda_i)$. Use the actual linear extractor of
+\href{\preprint\#page=20}{the preprint}, with its index hidden.
+
+\begin{proposition}\label{first}
+Solving the binary-domain three-label task of
+\href{\oldvote\#page=11}{the preceding reduction} for all circuits
+reduces to solving it on the amplified first comparisons below.
+The Boolean test on the first three bits is linear for every fixed
+tail. Its first-bit prefix energy is exactly $1/4$.
+\end{proposition}
+
+\begin{proof}
+Given any circuit $F\colon\bin^n\to\{0,1,2\}$, take
+$C(v,z)=p_{F(z)}\cdot v$ over $\bin$, with $v\in\bin^3$, $z\in\bin^n$.
+In real arithmetic $C=(1-(-1)^{p_{F(z)}\cdot v})/2$. Consequently
+\[
+  \E_v C(v,z)(-1)^{p_i\cdot v}=-\tfrac12\ind[F(z)=i],\qquad
+  E(p_i)=\tfrac14\Pr_z[F(z)=i].
+\]
+The energy is the mean square of the conditional coefficient by
+Parseval on the tail. The fourth child has zero energy.
+
+Use the independent averages of the earlier note. For each child
+take fresh independent uniform triples $(v,v',z)$ and average
+\[
+           C(v,z)C(v',z)(-1)^{p_i\cdot(v+v')}.
+\]
+Conditioning on $z$ shows that this estimates the displayed energy.
+Return a label of largest average, breaking ties by order.
+For size bound $s$ including inputs take $\gamma=1/(32s)$ and
+$\lceil10^5\gamma^{-4}\rceil$ samples per child. Chebyshev and a
+union bound give simultaneous errors at most $\gamma^2/16$ with
+probability above $0.99$.
+
+If a label $i$ is invalid for $F$, it is missed on fewer than
+$2^{\lfloor\sqrt n\rfloor}$ inputs. Its probability exceeds $0.99$
+for large $n$, hence the estimator picks it with probability above
+$0.99$. Choose $R$ polynomial in $s$ so the estimator uses at most
+$R^{1/10}$ coins. Take the plurality of its answers over all extractor
+maps applied to one $R$-bit word. Fewer than $2^{\lfloor\sqrt R/2\rfloor}$
+words can lose label $i$. Otherwise the uniform source on those words
+gives it vote share at most $1/2$, contradicting the extractor lower
+bound $0.99-1/12$. The selector on the plurality circuit must avoid
+$i$. Handle bounded $n$ by enumeration.
+\end{proof}
+
+\sub{Consequence for the selector}
+All circuits and the number of maps are polynomial in the given size.
+Thus even these first comparisons retain the full difficulty, conditional
+on the cited reduction to $\mathsf{prP}=\mathsf{prBPP}$. Corollary~\ref{labels} applies if
+a specified binary projection of the \emph{amplified} output has the
+required structure. Linearity in $v$ holds before averaging and
+plurality, and the tail still selects the linear form via the arbitrary
+circuit $F$. We have no such representation for the final output.
+
+\topic{Range, checks and sources}
+\sub{Quantifiers for the hitting set}
+Fix $c>1$. For every degree with $c q^{-d}\le1/2$, page 1 uses the
+same list, independently of $d$. For $c q^{-d}>1/2$ we have
+$d<\log_2(2c)$. A common list for all those bounded degrees is
+obtained by taking $b=\lceil\log_2(2c)\rceil$ and appending all
+points with at most $b$ nonzero coordinates drawn from an alphabet
+of $\min(q,b+1)$ elements containing zero.
+
+Indeed, reduce the polynomial using $x^q=x$. If it represents a
+nonzero function, a nonzero monomial survives. Set all variables
+outside the support of that monomial to zero. The remaining polynomial
+is nonzero and each individual degree is strictly below the alphabet
+size, so interpolation gives a hit. If $c q^{-d}\ge1$, the numerical
+promise alone permits the identically zero function, which no list
+can hit. The sampler theorem still holds.
+
+\sub{Seed and running time}
+A list of length $N$ gives a hitting generator with
+$\lceil\log_2 N\rceil$ bits by repeating entries to fill unused indices.
+For sampling, use the stated multiplicities. If uniform bits are needed
+for sampling, rounding the index probabilities with
+$\lceil\log_2(2N/\eps)\rceil$ bits costs at most $\eps/2$ in total
+variation. Run the theorem with half the target error first.
+The constants can be very large even for moderate $c$. This is an
+asymptotic construction.
+
+\sub{Reproduction}
+Run \texttt{python3 check\_moments.py} and compare with
+\texttt{moment-results.txt}. The checks use small parameters for the
+degree drop, rank identity, both sampler constructions, changes on
+flats and conditional Walsh coefficients. They do not enumerate the
+asymptotic lists. Independent review is needed. There is no formal
+verification of these claims.
+
+\sub{Relation to earlier work}
+\begin{itemize}\bibformat
+\item R. Tell, \href{\tell\#page=52}{How to Find Water in the Ocean},
+ECCC TR21-120, Open Problem 6. We address that formulation without
+claiming priority over subsequent work.
+\item D. Doron, A. Ta-Shma and R. Tell,
+\doi{10.4230/LIPIcs.APPROX/RANDOM.2020.7}{On Hitting-Set Generators
+for Polynomials That Vanish Rarely}, RANDOM 2020, Theorems 2 and 3.
+Their upper bounds concern the binary field.
+\item E. Viola, \href{https://www.ccs.neu.edu/home/viola/papers/d.pdf}{The sum of $d$ small-bias generators fools polynomials of degree $d$},
+2009, Theorem 2. Page 4 uses the character argument for bounded fields.
+\item N. Breuillaud, PR 109. The \href{\flats}{affine subspace note},
+\href{\oldvote}{voter note} and \href{\preprint}{preprint} provide the
+multiplier, comparison and extractor used on pages 5--7.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

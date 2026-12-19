@@ -1,0 +1,1312 @@
+\input{../layout}
+\hypersetup{pdftitle={One-bit leakage from shifted tables and adaptive derandomization},
+ pdfsubject={Cubic trace projections, a square-root threshold and consensus avoidance},
+ pdfkeywords={limited independence, local leakage, secret sharing, heavy element avoidance, derandomization}}
+\renewcommand{\running}{Shifted tables and adaptive derandomization}
+\renewcommand{\edition}{Preprint}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\err}{\mathcal E}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\newcommand{\notepath}{\Repo/tree/a896e1d65f53f43b825d70d95dfeaa45fd7927df/papers/randomized-boolean-branching-programs/shifted-tables}
+\begin{document}
+\linespread{1.12}\selectfont
+\setlength{\parskip}{3.1pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Abstract and results}{overview}
+\mast{Pseudorandomness and complexity}{One-bit leakage from shifted tables\\and adaptive derandomization}
+\noindent\textbf{Abstract.}
+A hidden $n$-bit index $x$ is added to $b$ linear shifts of one seed. Any $t$ shifts
+are jointly uniform. An observer gets an arbitrary bit of each resulting
+address. Even $t+1$ bits can reveal a linear function of $x$ exactly.
+We show that the same cubic function of $x$ resists every observer through
+$b=2t+c\sqrt t$ for a range of constants $c>0$. Affine reads can recover
+the entire index at $2t+O_\tau(\sqrt t)$ when $t=\lfloor 2^{\tau n}\rfloor$
+for fixed $0<\tau<2/3$. The proof pairs opposite corners of a translated
+square and counts weighted words of a block code. It also gives simultaneous
+bounds for projections of $x^7$ and an application to Shamir sharing with a randomized encoding.
+
+We then ask for a word that many groups of reads fail to reproduce by
+consensus. For unrestricted widths under polynomial size and binary
+degree bounds, deterministic polynomial-time selection is equivalent to
+$\gap$. The reduction fixes a message in blocks, testing each previous
+block at one random point. It also works for an explicit circuit whose
+output may differ from the selected word on a vanishing fraction of seeds.
+The general algorithm and $\mathsf P$ versus $\mathsf{RP}$ remain open.
+\ruleend
+
+\sub{Why the index matters}
+Suppose $t$ is even. Take independent uniform $n$-bit shifts $v_1,\ldots,v_t$
+and append their sum. Every $t$ shifts are independent. If the tables return
+the first bit, the XOR of all $t+1$ reads equals $x_1$ for every seed.
+For the cubic trace, even $2t+2$ reads leave only a vanishing advantage
+as $n$ tends to infinity. We measure the number needed in two different settings.
+
+\noindent\begin{tabularx}{\linewidth}{@{}p{.255\linewidth}Y@{}}
+\toprule
+Choice of word & Guarantee or obstruction\\
+\midrule
+Fixed before the input & A cubic trace works through $2t+c\sqrt t$.
+An affine construction limits the additive order for arbitrary observers
+(\S\S\ref{sec:local} and \ref{sec:upper}).\\[3pt]
+Chosen from the input & A selector can inspect the tables, shifts and
+voter. The equivalence in \S\ref{sec:task} uses many adaptive calls,
+some at much larger widths.\\
+\bottomrule
+\end{tabularx}
+
+\sub{Guide to the proofs}
+Sections~\ref{sec:split}--\ref{sec:vector} treat a single group, including
+biased tables. Sections~\ref{sec:upper}--\ref{sec:wide} locate the limits of
+fixed words. Sections~\ref{sec:reduce}--\ref{sec:explicit} give the reduction.
+It uses the definition of consensus independently of the correlation bound.
+
+\linespread{1.175}\selectfont
+\setlength{\parskip}{3.7pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\topic{A function hidden by one bit per address}\label{sec:local}
+Let $N=2^n$ and take independent uniform $x\in\bin^n$, $u\in\bin^r$.
+Use signs $(-1)^\text{bit}$. For arbitrary tables $T_j:\bin^n\to\{\pm1\}$
+and binary $n\times r$ matrices $M_j$, write
+\[
+      Y_j=x+M_j u,\qquad Z_j=T_j(Y_j),\qquad Z=(Z_1,\ldots,Z_b).
+\]
+Assume that every stack of at most $t$ distinctly indexed matrices has
+full row rank. Thus any $t$ addresses are independent and uniform even
+conditional on $x$. Define $\TV(P,Q)=\frac12\sum_z|P(z)-Q(z)|$.
+All bounds below are uniform in the tables, matrices and seed length.
+
+\begin{theorem}[Cubic projections]\label{th:local}
+Fix $0<\tau<2/3$, $t=\lfloor N^\tau\rfloor$, an integer $d\ge1$ with
+$\tau(d+1/2)<1$, and $0<c<\sqrt{2d}$. Suppose $b\le2t+c\sqrt t$. Put
+\[
+ \err=N^{-1/4}+N^{-1/2}t^{d/2+1/4}.
+\]
+Let $x'$ consist of the first $n'$ bits of $x$, where $n'=n$ or $n-1$,
+viewed in $\F_{2^{n'}}$ in any binary basis. For any surjective binary
+linear map $A:\F_{2^{n'}}\to\bin^j$, $1\le j\le n'$, put $D=A((x')^7)$.
+For $U_j$ uniform and independent of $Z$,
+\begin{align}
+ \TV((D,Z),(U_j,Z))&=O(2^{j/2}\err).\label{eq:multi}\\
+ \intertext{If $3\nmid n'$, then $D$ is uniform and for every $a\in\bin^j$,}
+ \TV(\mathcal L(Z\mid D=a),\mathcal L(Z))&=O(2^j\err).\label{eq:fiber}
+\end{align}
+The constants can depend on $\tau,c,d$ only.
+\end{theorem}
+
+For the original $n$-bit index, take $j=1$ and the absolute trace.
+Testing agreement with a sign function $f$ in \eqref{eq:multi} gives
+\begin{equation}\label{eq:trace}
+ \sup_f\big|\E_{x,u}(-1)^{\Tr(x^7)} f(Z)\big|=O(\err)=o(1).
+\end{equation}
+For $d=1$ and $\tau\le1/3$, $\err=O(N^{-1/4})$. Thus one can keep
+$\lfloor\lambda n\rfloor$ bits for any fixed $\lambda<1/2$ in
+\eqref{eq:multi}, or $\lambda<1/4$ in \eqref{eq:fiber}, with error
+$N^{-\Omega(1)}$ for positive $\lambda$. At least one choice of $n'$
+always works for the second guarantee.
+
+\begin{theorem}[Recovery]\label{th:upper}
+Given $n,t$ for fixed $\tau$ as above, one can construct in time polynomial in $N$ linear bit tables and shifts
+satisfying the rank assumption with $b=2t+O_\tau(\sqrt t)$ for which a
+linear map recovers $x$ from $Z$ in bit notation on every seed.
+\end{theorem}
+
+\noindent The two constants in front of $\sqrt t$ need not coincide.
+Theorem~\ref{th:upper} concerns the full class of shift systems.
+
+\topic{The consensus problem}\label{sec:task}
+Fix a rational $0<\alpha<1$. Set $\tau=\alpha^2/10000$ and
+$t=\lfloor N^\tau\rfloor$. There are $L$ groups of $b$ balanced binary
+tables on $n$ bits, their $n\times r$ shift matrices, and a common Boolean
+circuit $f$ of fan-in at most two with free fan-out. Now use bit notation
+\[
+       V_i(x,u)=f\big((T_{ij}(x+M_{ij}u))_{j=1}^b\big).
+\]
+Tables and matrices are given explicitly. Require full rank for every
+stack of $t$ distinct positions \emph{across all groups}, and
+\[
+  2\le r\le N^\alpha,\qquad t\le Lb,\qquad L(b+|f|)\le N^\alpha,\qquad
+  \deg_{\bin} f\le\lfloor\sqrt t\rfloor .
+\]
+Size counts gates. Degree refers to the multilinear polynomial on the
+binary cube. We call the following search task \emph{consensus avoidance}.
+
+\boxnote{Output $y\in\bin^N$ such that at least $2^{\lfloor\sqrt r\rfloor}$
+distinct seeds $u$ have some $x$ with
+$\Pr_{i\in[L]}[V_i(x,u)=y_x]\le3/5$. Such a seed witnesses $y$.
+Its index $x$ can depend on $u$.}
+
+At most one word fails. Each failing word has more than half the seeds
+giving strict support above $3/5$ everywhere. Two such sets intersect,
+which is impossible at a position where the words differ. Even an output attained
+on some seeds is admissible if sufficiently many other seeds witness it.
+
+\sub{An unconditional range}
+Let $p$ be the fraction of witness seeds and $\bar c=\E_{x,u,i}(-1)^{y_x+V_i(x,u)}$.
+A nonwitness contributes at least $1/5$, so
+\[
+        \bar c\ge(1-p)/5-p,\qquad p\ge(1-5\bar c)/6.
+\]
+Taking $y_x=\Tr(x^7)$ and applying \eqref{eq:trace} separately in each
+group gives $p\ge1/6-O(\err)$ throughout Theorem~\ref{th:local},
+including $b\le2t+\sqrt t$. Since $r\ge tn$, this suffices eventually.
+To write the word in polynomial time in $N$, find an irreducible polynomial
+by trial division and evaluate the trace. Bounded exceptional sizes admit
+exhaustive search.
+
+\begin{theorem}[Adaptive reduction]\label{th:reduce}
+For each such $\alpha$, consensus avoidance on all promised inputs has
+a deterministic polynomial-time algorithm if and only if $\gap$.
+The reduction to search accepts any sequence of valid answers.
+\end{theorem}
+
+\noindent Here $\mathsf{prP}$ and $\mathsf{prBPP}$ denote deterministic
+and bounded-error randomized polynomial time on promise problems.
+A general polynomial-time selector would imply $\mathsf P=\mathsf{RP}$.
+In the reverse direction, one can already solve all widths by estimating
+a single majority probability under the promise-class equality
+(\S\ref{sec:reduce}).
+
+\topic{Relation to previous work}\label{sec:prior}
+\sub{Which part of a secret can remain hidden?}
+The shares of Shamir's scheme \cite{Sha} over $\F_{2^n}$ have precisely
+the required form when the constant term is $x$. A linear reconstruction
+of $x$ allows a chosen binary linear form of it to be recovered with one
+bit per share, by applying the form to each summand. This small-characteristic
+obstruction is classical \cite{BDIR}. Linear repair also has a dual-code
+formulation \cite{GW}. Our target is a fixed \emph{nonlinear} projection of
+a uniform index. Section~\ref{sec:vector} describes how to encode a
+prescribed value of this projection.
+
+For prime-field Shamir sharing, Sun and Wootters \cite{SW} and Nguyen
+\cite{Ngu} pass below the half-rate threshold for one-bit leakage.
+Zhang, Wang and Kong \cite{ZWK} give an explicit rate of $0.489$.
+Hwang, Maji, Shkredov and Ye \cite{HMSY} treat constant rates for almost
+all evaluation sets in a different field-size regime. These results address
+distinguishing secrets. Work on composite-order fields also studies
+physical coordinate probes \cite{Ven}. Other approaches construct new schemes from
+cylinder-intersection extractors \cite{KMZ}. We allow arbitrary Boolean
+tables on an existing binary linear system. Theorem~\ref{th:local}
+requires no reconstruction threshold.
+
+Support decomposition and the treatment of biases have close precedents
+in \cite{SW,Ngu,ZWK}. A binary character can have a Fourier coefficient of
+magnitude one. This leads us to count near-binary words by a finite-length
+linear programming bound \cite{LL} and to use a translated square for
+the largest supports. Repeated Cauchy--Schwarz is familiar in correlation
+bounds \cite{VW}. Here random lifts of the translations yield a bound in terms of
+the product-law $L^2$ norm of an entire low-degree factor.
+
+\sub{Which outputs must a selector avoid?}
+Lu, Oliveira, Ren and Santhanam \cite{LORS} study avoidance of heavy
+outputs of a sampler. Their Theorem~1.6 derives promise derandomization
+from a fast, low-depth algorithm for implicit samplers. Their Theorem~5.14 concerns a Levin reduction
+with one instance and a witness map. Their Conjecture~5.15 concerns
+small implicit samplers. Our reduction makes polynomially many adaptive
+queries. Earlier answers enter the next query as explicit tables.
+Section~\ref{sec:explicit} instead gives all output wires of one circuit.
+Neither formulation establishes that conjecture.
+
+Range avoidance asks for an absent word. For comparison, the
+$\kappa$-Avoid problem of Li and Yang \cite{LY} couples a preimage bound
+to the output length. Our explicit variant allows one word to occupy
+almost the entire seed space and sets a lower bound on the number of
+disagreements. The proof uses local polynomial decoding \cite{STV},
+a hybrid argument \cite{NW} and a linear form of Trevisan's extractor
+\cite{Tre,RRV}. The adaptive step is a conditional test of earlier
+polynomial slices, followed by a compilation into balanced tables.
+
+\topic{Signed measures on the read bits}\label{sec:split}
+For each nonzero output character of $D$, nondegeneracy of the field
+trace pairing gives a nonzero $\lambda\in\F_{2^{n'}}$ and a sign
+\[
+        g(x)=(-1)^{\Tr(\lambda(x')^7)}.
+\]
+We give estimates uniform in $\lambda$. Drop constant reads and update
+$b$ accordingly. Reattaching them preserves statistical distance. If
+$b\le t$, $Z$ is independent of $x$ and its signed density below is the
+constant $\E g$, of magnitude at most $6\sqrt{2/N}$ by \S\ref{sec:opposite}.
+Assume henceforth $b>t$. Expectations use uniform inputs unless specified.
+
+\sub{A basis under the product law}
+Let $\rho$ be the product of the individual laws of the reads. The actual
+joint law need not equal $\rho$. Write
+\[
+ \beta_j=\E Z_j,\quad a_j=\sqrt{1-\beta_j^2},\quad
+ \psi_j(z_j)=(z_j-\beta_j)/a_j,\quad
+ \psi_S(z)=\prod_{j\in S}\psi_j(z_j),\quad \chi_S(z)=\prod_{j\in S} z_j .
+\]
+In this basis define the coefficients and polynomial
+\[
+ C_g(S)=\E_{x,u}g(x)\psi_S(Z),\qquad V(z)=\sum_{S\subseteq[b]}C_g(S)\psi_S(z).
+\]
+Since $\{\psi_S\}$ is an orthonormal basis for $L^2(\rho)$, for every
+real $F$ we have
+\begin{equation}\label{eq:density}
+      \E_{x,u}g(x)F(Z)=\E_\rho V F,\qquad
+      \sup_{f:\{\pm1\}^b\to\{\pm1\}}|\E g(x) f(Z)|=\|V\|_{1,\rho}.
+\end{equation}
+This is an equality of signed measures. The expansion uses the true
+correlations, even when the joint law is far from a product.
+
+\sub{Two ranges of supports}
+Put $m=\lfloor t/2048\rfloor$ and $M=\lfloor t/10\rfloor$. Split $V$ into
+$V_+$, consisting of the terms with $b-|S|\le m$, and $V_-=V-V_+$.
+We prove two estimates for sufficiently large sizes.
+\begin{align}
+ \left|\E g(x)\chi_{[b]}(Z)P(Z)\right|
+ &\le(34/N)^{1/4}\|P\|_{2,\rho}\quad(\deg_{\mathbb R}P\le M),
+       \label{eq:top}\\
+ \epsilon^2:=\|V_-\|_{2,\rho}^2
+ &=\sum_{b-|S|>m}|C_g(S)|^2=O(t^{d+1/2}/N). \label{eq:bottom}
+\end{align}
+Sections~\ref{sec:square}--\ref{sec:opposite} establish \eqref{eq:top}
+by treating all the terms of $P$ together. Sections~\ref{sec:weights}--\ref{sec:sum}
+establish \eqref{eq:bottom} by summing weights on a block code.
+
+For balanced tables, $\psi_j(z_j)=z_j$. Multiplying $V_+$ by $\chi_{[b]}$
+then gives a polynomial of degree at most $m$. Applying \eqref{eq:top}
+to that polynomial and using \eqref{eq:density} yields
+$\|V_+\|_{2,\rho}^2\le(34/N)^{1/4}\|V_+\|_{2,\rho}$.
+For biased tables we will separate an exponentially small $L^1$ error
+from a density of small $L^2$ norm. This distinction controls the cost of
+retaining several output bits.
+
+\topic{A square of translated inputs}\label{sec:square}
+\noindent Write $w=(x,u)$ and $Y_j(w)=x+M_j u$ for the addresses. We prove
+a version of \eqref{eq:top} centered at any parity $\chi_H$ of the read signs.
+The total number of reads in this step is unrestricted.
+
+\boxnote{\textbf{Square lemma.} Let $4M\le t$ and $|H|\le3t-8M$. For a
+sign $g$ on the index space set
+\[
+ \eta(g)=\E_{h,k}\left|\E_x g(x)g(x+h)g(x+k)g(x+h+k)\right|.
+\]
+For every polynomial $P$ of real degree at most $M$ on the sign cube,
+\[
+       |\E_w g(x)\chi_H(Z)P(Z)|^4\le\eta(g)\|P\|_{2,\rho}^4.
+\]
+The polynomial may depend on all reads, including those outside $H$.}
+
+\sub{Two translations}
+Partition $H$ into $I,J,K$ of sizes at most $t-2M,t-2M,t-4M$.
+Independently choose $p=(h,v)$ and $q=(k,v')$ uniformly in
+\[
+        L_I=\{p:Y_i(p)=0\text{ for all }i\in I\},\qquad L_J
+\]
+respectively. The vectors $h,k$ are independent and uniform since the
+two address stacks are onto. Conditional on $h$, $v$ is uniform over all solutions of
+$M_i v=h$ for $i\in I$. We retain this randomness.
+
+For a real function $A$ put $\Delta_p A(w)=A(w)A(w+p)$ and abbreviate
+$B_S(w)=\chi_S(Z(w))$. Let $R(w)=g(x) B_K(w)P(Z(w))$.
+The sign $B_I$ is invariant under $L_I$. Averaging over that subspace
+and applying Cauchy--Schwarz gives
+\[
+ |\E_w B_I B_J R|^2
+ \le \E_w (\E_{p\in L_I}(B_J R)(w+p))^2
+ = \E_{w,p}\Delta_p B_J(w)\,\Delta_p R(w).
+\]
+In the equality translate the base point by the first of two shifts.
+For each $p$ the sign $\Delta_p B_J$ is invariant under $L_J$.
+Apply the same inequality over $(w,p)$, shifting only $w$, to get
+\begin{equation}\label{eq:square}
+              |\E_w B_I B_J R|^4\le \E_{w,p,q}\Delta_q\Delta_p R(w).
+\end{equation}
+Averaging over the first shift in each square is legitimate since
+translation preserves the uniform law of $w$ even conditional on $p,q$.
+The two discarded factors are signs. No pointwise bound on $P$ is needed.
+
+\boxnote{Choosing one fixed solution for each $h$ or $k$ would still
+give an invariance argument, but need not give the second-moment
+identity on the next page. For example, at $h=k=0$ the two zero lifts
+give a fourth moment of $P$, which can exceed $\|P\|_{2,\rho}^4$.}
+
+\topic{Why opposite corners suffice}\label{sec:opposite}
+\noindent Write $P_d=P(Z(w+d))$ and
+$F=(\Delta_q\Delta_p B_K)(w)P_0P_pP_qP_{p+q}$.
+
+\sub{Taking the index average first}
+For fixed $p,q$, each expanded term of $F$ uses at most $|K|+4M\le t$
+original addresses. A translated address is just $Y_j(w)$ plus a fixed
+vector. Given $x$, those original addresses are jointly uniform. Thus
+$\E_u F$ is independent of $x$, term by term. Pulling out the second
+difference of $g$ in \eqref{eq:square} costs at most
+\[
+      \E_{h,k}\left[|\E_x\Delta_k\Delta_h g(x)|
+      \cdot\E_{w,p,q\mid h,k}|P_0P_pP_qP_{p+q}|\right].
+\]
+
+\sub{Bounding the polynomial factors}
+Fix $h,k$. For any $U$ of at most $2M$ positions, $Y_U(p)$ is zero on
+$U\cap I$ and uniform off $I$ in $U$, by full rank on $I\cup U$.
+The analogous assertion holds for $Y_U(q)$ with $J$. As $I,J$ are disjoint
+and the two choices are independent, $Y_U(p+q)$ is uniform on all of $U$.
+
+Expand $P_0^2 P_{p+q}^2$. A term uses address sets $U_0,U_1$ of size at
+most $2M$ each. The base addresses on their union are uniform by
+$4M\le t$. Independently the shift on $U_1$ is uniform by the preceding
+paragraph. Even when the sets overlap, the two lists of addresses at the
+opposite corners are therefore independent and uniform. Summing gives
+\[
+ \E_{w,p,q\mid h,k}P_0^2P_{p+q}^2
+  =\|P\|_{2,\rho}^4
+  =\E_{w,p,q\mid h,k}P_p^2P_q^2 .
+\]
+For the last equality translate $w$ by $p$. Pair opposite corners by
+Cauchy--Schwarz to prove the square lemma.
+
+\sub{All nonzero trace phases}
+Write $N'=2^{n'}$. The odd-power Weil bound \cite[Theorem 4.6]{KSS}
+applied to $\lambda X^7+aX$ gives $B_g:=\|\widehat g\|_\infty\le6/\sqrt{N'}$.
+A frequency on an ignored bit has coefficient zero. For directions $h,k,z$
+in the projected field, the third additive difference of the exponent is
+\[
+ \Tr\big((\lambda A+(\lambda B)^2+(\lambda C)^4)z^4\big),\quad
+ \begin{aligned}
+ A&=hk^2+h^2k,\\[-2pt]
+ B&=hk^4+h^4k,\qquad C=h^2k^4+h^4k^2 .
+ \end{aligned}
+\]
+Expand $x\,x^2x^4$ and use trace invariance under squaring. For $h\ne0$
+the coefficient has leading term $\lambda^4 h^8k^{16}$ in $k$. Each second
+difference is an affine sign. Its mean can be nonzero only at a root
+of that coefficient, since $z\mapsto z^4$ is bijective. Including $h=0$
+gives $\eta(g)\le17/N'\le34/N$. Eventually $b\le3t-8M$, proving
+\eqref{eq:top}.
+
+\topic{From short supports to weighted codewords}\label{sec:weights}
+\noindent For $h:\bin^n\to\mathbb R$ use normalized Walsh coefficients
+$\widehat h(a)=\E_x h(x)(-1)^{a\cdot x}$. Write
+$\phi_j=\psi_j\circ T_j$. We have $\widehat\phi_j(0)=0$ and
+$p_j(v)=|\widehat\phi_j(v)|^2$ is a probability law on nonzero frequencies.
+Consider the code over the alphabet $\bin^n$
+\[
+       \mathcal C=\{w=(w_1,\ldots,w_b):\textstyle\sum_j M_j^{\mathsf T}w_j=0\}.
+\]
+It has minimum block distance at least $t+1$ by the rank promise.
+Indeed a word of weight at most $t$ gives a dependence among rows of the
+corresponding stack, and differences are again codewords.
+Let $\mathcal C(S)$ be its words supported exactly on $S$. Expanding
+in characters and averaging over $u$, then $x$, gives
+\[
+      C_g(S)=\sum_{w\in\mathcal C(S)}\widehat g\left(\sum_j w_j\right)
+                              \prod_{j\in S}\widehat\phi_j(w_j).
+\]
+Omit terms with zero factors. For each nonzero remaining word put
+\[
+ s=|S|,\qquad P_w=\prod_{j\in S}p_j(w_j),\qquad h_w=-s^{-1}\ln P_w .
+\]
+Use natural logarithms except when a base is displayed.
+
+\sub{A projection bound}
+Fix $s>t$. For every $U\subset S$ of size $s-t$, projection onto $U$ is injective
+on $\mathcal C(S)$. Indeed the remaining $t$ positions cannot support
+a nonzero difference. Thus $\sum_w\prod_{j\in U}p_j(w_j)\le1$ on this
+support. Apply H\"older to the geometric mean over such $U$ inside the
+sum. Each position occurs a fraction $(s-t)/s$ of the time, giving
+\begin{equation}\label{eq:proj}
+      \sum_{w\in\mathcal C(S)}P_w^{(s-t)/s}\le1,\qquad
+      |C_g(S)|^2\le B_g^2\sum_{w\in\mathcal C(S)}P_w^{t/s}.
+\end{equation}
+The second inequality uses $|\widehat g|\le B_g$, Cauchy--Schwarz on
+$\sum_w P_w^{t/(2s)} P_w^{(s-t)/(2s)}$ and the first inequality.
+
+\sub{The remaining sum}
+The empty support contributes at most $B_g^2$. Other supports with
+$s\le t$ contribute zero. By \eqref{eq:proj} and $B_g^2\le72/N$, it suffices
+for \eqref{eq:bottom} to show
+\begin{equation}\label{eq:goal}
+             \sum_{w:\ t<\wt(w)<b-m}e^{-t h_w}=O(t^{d+1/2}).
+\end{equation}
+Near $h_w=0$ we project the words onto binary supports. For intermediate
+costs we fix a short window of symbols, and for high costs we use the
+linear gap between $b-m$ and $2t$. All three estimates are uniform in
+the probability laws.
+
+\topic{Nearly binary words}\label{sec:near}
+\noindent At a coordinate at most one nonzero letter has weight $p_j>1/2$.
+A word with $h_w\le H$ has at most $bH/\ln2$ active letters with weight
+at most $1/2$. Two such words can differ at a common active coordinate
+only if at least one of the letters there is exceptional. Consequently the
+binary supports have mutual distance at least
+\begin{equation}\label{eq:dist}
+                 t+1-2bH/\ln2 .
+\end{equation}
+When positive, this also makes the support map injective.
+
+\sub{An elementary binary code bound}
+For fixed positive integer $l$ and $0<\delta<1$, any binary code of
+length $b$ and minimum distance $\Delta$ with
+$b-2\Delta\le a=(1-\delta)\sqrt{lb}$ has size $O_{l,\delta}(b^{l+1/2})$
+for large $b$. We give a linear programming argument following \cite{LL}.
+On the binary cube put $K_j(z)=\sum_{|v|=j}(-1)^{v\cdot z}$,
+$X=K_1=b-2|z|$, $\lambda=\sqrt{l/b}$ and $R=\sum_{j=0}^l\lambda^j K_j$.
+The Walsh coefficient of $(X-a)R$ at weight $j\le l$ equals
+\[
+       \lambda^j\left(j/\lambda+(b-j)\lambda\ind_{\{j<l\}}-a\right).
+\]
+This follows by toggling one coordinate. For $j<l$ the first two terms
+sum to at least $b\lambda$ since $\lambda\le1$. For $j=l$,
+$l/\lambda=b\lambda$. At $l+1$ the coefficient is $(l+1)\lambda^l$.
+Higher coefficients vanish.
+
+Thus $F=(X-a)R^2$ has nonnegative Walsh coefficients and constant
+coefficient at least $b\lambda-a$, by convolution. Sum $F(v+w)$ over
+ordered pairs of codewords. The constant term gives a lower bound of
+$(b\lambda-a)|\mathcal B|^2$ for a code $\mathcal B$, since each other
+character contributes a square times a nonnegative coefficient.
+Off-diagonal terms are nonpositive. Hence
+$|\mathcal B|\le bR(0)^2/(b\lambda-a)=O_{l,\delta}(b^{l+1/2})$.
+
+\sub{Two applications of the bound}
+Take $A=16(1+c)$. For $H=(\ln t)^2/t$, \eqref{eq:dist} gives
+$b-2\Delta\le c\sqrt t+o(\sqrt t)$. If $b\ge2t$,
+$c<\sqrt{2d}$ supplies the strict slack for $l=d$. Below $2t$ the excess
+is at most $o(\sqrt t)$. Thus these words cost
+$O(t^{d+1/2})=o(N)$ in \eqref{eq:goal}.
+
+For $H=A/\sqrt t$ the excess is still $O_c(\sqrt t)$. Choose a larger
+fixed $l$ and $\delta=1/2$ to obtain a polynomial count. In the interval
+above the first cutoff each word costs at most $e^{-(\ln t)^2}$.
+This contribution tends to zero regardless of the polynomial exponent.
+
+\topic{A count for intermediate costs}\label{sec:window}
+\noindent For $Q\ge1$ put $B=1+Q$, $a=\ln B$, $v=1-1/B$,
+$k=\max(0,\lceil b-t/v\rceil)$. We claim
+\begin{equation}\label{eq:count}
+       |\{w\ne0:h_w\le\ln Q\}|\le7b(t+1)B^k.
+\end{equation}
+Give letters reference probabilities $\pi_j(0)=1/B$ and
+$\pi_j(z)=Qp_j(z)/B$ for $z\ne0$. Give a letter cost $-\ln\pi_j(z)$.
+A word counted above has total cost $ba+s(h_w-\ln Q)\le ba$.
+
+\sub{Choosing a window}
+If $k>0$, write $\mu\le a$ for the word's mean cost. The average cost
+of a cyclic length-$k$ window is $k\mu$. Take a window $I$ costing at most
+$k\mu$ whose successor costs at least $k\mu$. Such a crossing exists
+even with ties. Write $j_*$ for the incoming coordinate. Since the positions
+outside $I\cup\{j_*\}$ also lie outside the successor, their total cost is
+at most $(b-k)a$. No upper bound on the incoming cost is needed.
+
+Assign each word to one such window and its exact letters. For each start
+there are at most $B^k$ possible window strings since each has product
+probability at least $B^{-k}$.
+
+\sub{Bounding one class}
+Take two independent uniform words in a class of size $U>0$. They agree
+on $I$. Count $j_*$ at full distance one. On the other $r_0=b-k-1$ positions
+the sum of the marginal entropies $H_j$ is at most $(r_0+1)a$, by the
+cross-entropy bound using $\pi_j$. The collision probability of each
+marginal is at least $\exp(-H_j)$ by Jensen. For $r_0>0$ the mean distance
+is at most
+\[
+ 1+r_0-r_0 e^{-(r_0+1)a/r_0}
+ \le 1+r_0 v+a/B
+ \le t+\frac{1+\ln B}{B}
+ < t+\frac67 .
+\]
+Use $e^{-z}\ge1-z$, $(b-k)v\le t$ and $B\ge2$. For $r_0=0$ the distance
+is at most one. Since the mean distance is at least $(1-1/U)(t+1)$,
+this gives $U\le7(t+1)$.
+
+To see where the slack comes from, the function $(1+\ln B)/B$ is
+decreasing on $[2,\infty)$ and its value at two is less than $6/7$.
+This leaves a fixed gap to the minimum distance $t+1$ even after
+discarding the incoming coordinate.
+
+For $k=0$ use the same entropy argument on all $b$ positions directly.
+The mean distance is at most $bv\le t$, so there are at most $t+1$ words.
+Accounting for the starts and strings proves \eqref{eq:count}.
+
+\topic{Summing the remaining weights}\label{sec:sum}
+\noindent Set $Q_0=t^{1/4}$. It remains to handle words with $h_w>A/\sqrt t$.
+The two estimates use different properties of such a word. When the
+geometric mean of its active probabilities exceeds $1/Q_0$, the window
+bound controls the number of possibilities. Below this scale, the gap
+between the two exponents in \eqref{eq:proj} pays for every support.
+
+\sub{Intermediate costs}
+For $A/\sqrt t<h_w\le\ln Q_0$ round $e^{h_w}$ up to the nearest point of
+the grid $1,1+1/t,(1+1/t)^2,\ldots$ capped at $Q_0$. There are
+$O(t\ln t)$ points and each word at price $Q$ costs at most
+$\mathrm e Q^{-t}$ since $Q\le(1+1/t)e^{h_w}$.
+The count of \S\ref{sec:window} has
+$k\le1+c\sqrt t+t(1-1/Q)$ since $t/v=t+t/Q$. Therefore
+\begin{align*}
+ k\ln(1+Q)-t\ln Q
+ &\le(1+c\sqrt t)\ln(1+Q)\\
+ &\quad-\frac{t}{Q}\left(\ln Q-(Q-1)\ln(1+1/Q)\right).
+\end{align*}
+The bracket is at least $(1-\ln2)\ln Q$. Indeed
+$2(Q-1)\le(Q+1)\ln Q$ by differentiation, and
+$(Q+1)\ln(1+1/Q)$ decreases from $2\ln2$.
+
+For $Q\le2$ the positive term is at most $(1+c)\sqrt t\ln3$, while
+the subtracted term is at least $(1-\ln2)A\sqrt t/2$.
+For $2\le Q\le Q_0$, use $\ln(1+Q)\le2\ln Q$ and $t/Q\ge t^{3/4}$.
+In the first range $8(1-\ln2)-\ln3>1$, and in the second $t^{3/4}$
+dominates $\sqrt t$. Thus the right side is at most $-\sqrt t$ in both
+ranges for large $t$. By \eqref{eq:count} the sum over the grid is
+$O(t^3\ln t\,e^{-\sqrt t})=o(1)$.
+
+\sub{High costs}
+For the remaining words fix a support $S$ of size $s<b-m$. Eventually
+$2t-s\ge m-c\sqrt t\ge t/4096$. Using \eqref{eq:proj},
+\[
+  \sum_{\substack{w\in\mathcal C(S)\\h_w>\ln Q_0}}P_w^{t/s}
+   \le Q_0^{-(2t-s)}
+       \sum_{w\in\mathcal C(S)}P_w^{(s-t)/s}
+   \le Q_0^{-t/4096}.
+\]
+There are at most $2^b$ supports. The total is $o(1)$ because
+$b=O(t)$ and $\ln Q_0=(\ln t)/4$.
+
+\boxnote{These estimates and \S\ref{sec:near} prove \eqref{eq:goal}, hence
+\eqref{eq:bottom}. The constant fraction of omitted positions made
+available by the square lemma is what permits the last summation.}
+
+\topic{A common truncation for biased reads}\label{sec:bias}
+Write $B=\sum_j\beta_j^2$, $\chi=\chi_{[b]}$ and $U=\chi V_+$.
+For each nonzero character we will decompose its density as
+\begin{equation}\label{eq:spliterr}
+ V=F+R,\qquad \|F\|_{2,\rho}=O(\err),\qquad
+ \|R\|_{1,\rho}\le e^{-\Omega(t)}.
+\end{equation}
+All characters use the same reference law $\rho$.
+
+\sub{Small total squared bias}
+Let $\Pi_j$ project onto the basis terms containing $j$, and let $I$
+denote the identity. Multiplication by $z_j$ interchanges the two local
+basis vectors up to the bias, since
+$z_j=\beta_j+a_j\psi_j$ and $z_j\psi_j=a_j-\beta_j\psi_j$.
+Multiplication by the other signs preserves norms and commutes with
+$\Pi_j$. Consequently
+\[
+ \|\Pi_j U\|_{2,\rho}\le\|(I-\Pi_j)V_+\|_{2,\rho}
+                      +|\beta_j|\|V_+\|_{2,\rho}.
+\]
+Each term in $V_+$ omits at most $m$ positions. Summing the squares
+costs at most $2(m+B)\|V_+\|_{2,\rho}^2$. If $B\le32m$, this is at most
+$66m\|V_+\|_{2,\rho}^2$. Thus the projection of $U$ onto degrees above
+$M$ has squared norm at most $66m/(M+1)<1/2$ times the squared norm
+of $U$. For the projection onto degrees at most $M$, \eqref{eq:top} and
+\eqref{eq:density} give a norm bound of $(34/N)^{1/4}+\epsilon$, by duality
+and $\|\chi V_-\|_{2,\rho}=\epsilon$. Hence $\|V_+\|_{2,\rho}=O(\err)$.
+Take $F=V$, $R=0$.
+
+\sub{Large total squared bias}
+Assume $B>32m$. Let $\nu$ be uniform on the sign cube and write
+$p(z)=\prod_j(1+\beta_jz_j)$ for the density of $\rho$ relative to $\nu$.
+Then $Q=pU$ has ordinary degree at most $m$, since
+\[
+           p\,\chi\,\psi_S=\prod_{j\in S}a_j
+                                  \prod_{j\notin S}(z_j+\beta_j).
+\]
+Its $L^1(\nu)$ norm is at most $1+\epsilon$ since
+$\|V_+\|_{1,\rho}\le\|V\|_{1,\rho}+\|V_-\|_{2,\rho}$ and the first term
+is at most one by \eqref{eq:density}.
+Put $X(z)=\sum_j\beta_j z_j$ and $G=\{X\ge B/2\}$. Under $\nu$ the
+exponential moment bound $\cosh v\le e^{v^2/2}$ gives
+$\nu(G)\le e^{-B/8}$. Therefore
+\[
+ \|\ind_G V_+\|_{1,\rho}=\|\ind_G Q\|_{1,\nu}
+ \le e^{-B/16}3^m(1+\epsilon)=e^{-\Omega(t)} .
+\]
+Here $\|Q\|_2\le3^m\|Q\|_1$ under $\nu$. For completeness, induction on
+the variables gives $\|Q\|_4^2\le3^m\|Q\|_2^2$. The step uses
+$\|A+z_j F'\|_4^2\le\|A\|_4^2+3\|F'\|_4^2$ for degrees $m,m-1$,
+by expansion and Cauchy--Schwarz. Finish with
+$\|Q\|_2^3\le\|Q\|_1\|Q\|_4^2$.
+
+\topic{Several bits and prescribed values}\label{sec:vector}
+\sub{The other side of the truncation}
+Under $\rho$, the mean of $X$ is $B$ and Hoeffding's inequality gives
+$\Pr_\rho[|X-B|\ge v]\le2e^{-v^2/(2B)}$. Integrating the tail bounds the
+$2m$-th moment by $2(2B)^m m!$. Under the actual law of the reads this
+moment agrees exactly, even for fixed $x$, since $2m\le t$. Consequently
+\[
+ \Pr[Z\notin G]\le 2(8m/B)^m\le2\cdot4^{-m}.
+\]
+Indeed, the bound is applied to $\E (X-B)^{2m}/(B/2)^{2m}$, using
+$m!\le m^m$. The absolute signed measure in \eqref{eq:density} is dominated by the
+actual read law. Hence $F=\ind_G V_-$ and
+$R=\ind_G V_+ + \ind_{G^c} V$ satisfy \eqref{eq:spliterr}. This also
+explains why a loss of order $1/t$ from a variance estimate can be avoided.
+
+\sub{Fourier inversion with the read vector retained}
+For a nonzero character $v$ on $\bin^j$, denote its signed density by
+$V_v=F_v+R_v$ and put $\mu(z)=\Pr[Z=z]$. Inversion gives
+\[
+ \Pr[D=a,Z=z]-2^{-j}\mu(z)
+   =2^{-j}\rho(z)\sum_{v\ne0}(-1)^{v\cdot a}V_v(z).
+\]
+The $R_v$ terms cost at most $2^{j-1}e^{-\Omega(t)}$ in total variation.
+For the remaining terms, average over uniform $a$ and $z\sim\rho$.
+Cauchy--Schwarz and orthogonality cost at most
+$\frac12(\sum_{v\ne0}\|F_v\|_{2,\rho}^2)^{1/2}$.
+This proves \eqref{eq:multi} since $j\le n$ and $t$ grows exponentially in $n$.
+
+The order of $2$ modulo $7$ is three, so when $3\nmid n'$ the power
+map is a permutation and $D$ is uniform. Multiply the inversion formula
+by $2^j$ and use the triangle inequality at a fixed $a$ to obtain
+\eqref{eq:fiber}. This proves Theorem~\ref{th:local}.\hfill$\square$
+
+\sub{An application to Shamir sharing}
+To encode $a$, sample uniformly in $A^{-1}(a)$, apply the inverse power
+map, and supply an independent fair last bit if $n'=n-1$. Use the resulting
+$x$ as the constant term of a random degree-at-most-$t$ polynomial over
+$\F_{2^n}$ with independent uniform remaining coefficients. For $b\ge t+1$ evaluate at
+$b$ distinct nonzero points. Vandermonde gives the rank hypothesis,
+and $t+1$ full shares recover $a$ by interpolation. For any fixed choice of
+one Boolean function per share, the two output laws for any two messages
+have distance $O(2^j\err)$ by \eqref{eq:fiber}. This holds for every
+evaluation set in the stated width range. The secret here is $a$.
+The unencoded field element $x$ can still leak linear information.
+
+\topic{Recovering every index bit}\label{sec:upper}
+We prove Theorem~\ref{th:upper}. The construction first produces a binary
+linear code of dimension $n$ and distance greater than $t$. Its parity
+checks will hide the seed while retaining the index. Use $K=\lceil3/\tau\rceil$.
+
+\sub{Blocks of several field sizes}
+Set $m'=t+\lceil20K\sqrt t\rceil$.
+Write $m'$ as a sum of distinct powers of two. For each summand
+$q=2^a\ge\sqrt t$, inject a binary row label $v\in\bin^n$ linearly into
+$(c_1,\ldots,c_K)\in\F_q^K$ by padding. Indeed $aK\ge n$ eventually.
+Append the block
+\[
+      \left(\Tr_{\F_q/\bin}\left(\sum_{j=1}^K c_j z^{2j-1}\right)
+                     \right)_{z\in\F_q}.
+\]
+Fill the smaller summands with zeros. For $v\ne0$ the
+odd-power Weil bound \cite{KSS} limits the absolute difference
+between zeros and ones on each large block to $(2K-2)\sqrt q$.
+The smaller summands have total length below $2\sqrt t$, and
+$\sum_q\sqrt q\le\sqrt{m'}/(1-1/\sqrt2)<5\sqrt t$ eventually.
+Thus the total difference is smaller than $m'-t$ and the weight exceeds
+$t/2$. Let $P$ have the words for the standard basis as rows.
+
+\sub{Transmitting all bits}
+Set $H=[I_n\mid P\mid P]$ and $b=n+2m'$. Take $B$ with first $n$ rows
+$I_n$ followed by $2m'$ copies of the first unit row. Then $HB=I_n$.
+Let the columns of $W$ form a basis for $\ker H$. Every $t$ rows of $W$
+are independent, as the row code of $H$ has distance above $t$.
+
+Use row $B_j$ as a linear bit table. Complete it to a basis of forms on the
+address space. In these coordinates assign shift $j$ first component
+$W_js$ for common uniform $s\in\bin^{b-n}$, and independent fresh bits
+in the remaining $n-1$ components. Every $t$ shifts are jointly uniform.
+The read bits satisfy
+\[
+                         Z_{\rm bit}=Bx+Ws,\qquad HZ_{\rm bit}=x .
+\]
+This construction is polynomial in $N$. Since $n=o(\sqrt t)$ the claimed
+width follows. Any prescribed word can be reproduced by an unrestricted
+voter. Under the circuit budgets of \S\ref{sec:task}, the seed uses $bn-n$ bits and the trace voter takes $O(bn)+\operatorname{poly}(n)$ gates and binary degree at most three after linear decoding.\hfill$\square$
+
+\boxnote{The same tables work for every circuit $C$ of size at most
+$N^\alpha/2$ on the index, by using $f(z)=C(Hz)$. Its binary degree is
+at most $n$ after linear substitution. An algorithm that always ignored
+$f$ on these inputs would construct a truth table of circuit complexity
+above $N^\alpha/2$ in $2^{O(n)}$ time.}
+
+\topic{Why use a cubic word?}\label{sec:wide}
+For even $n$ consider the quadratic sign
+$g_2(x)=(-1)^{\sum_{j=1}^{n/2} x_{2j-1}x_{2j}}$.
+Each two-bit factor has Walsh coefficients of magnitude $1/2$, so
+$\|\widehat g_2\|_\infty=N^{-1/2}$. For a parity of $s\le2t$ balanced
+reads the correlation is at most $N^{-1/2}$. Indeed for $s>t$ use
+\eqref{eq:proj} with $t/s\ge(s-t)/s$, and for $s\le t$ use independence.
+One extra read changes the situation.
+
+\begin{proposition}\label{prop:xor}
+For all sufficiently large even $n$, at $b=2t+1$ in \S\ref{sec:task}
+there are instances with a common XOR voter for which the quadratic
+word has at most one witness.
+\end{proposition}
+\sub{Interpolating a product}
+Let $E$ have $2^{n/2}$ elements and let $\pi:E\to\bin$ be a nonzero binary
+linear form. The pairing $\pi(XY)$ is nondegenerate since multiplication by
+a nonzero element is invertible. In dual bases the odd and even bits of $x$
+give $(X,Y)$ with $(-1)^{\pi(XY)}=g_2(x)$. Choose $2t+1$ distinct nonzero $z_j\in E$
+with Lagrange weights $\omega_j$ at zero.
+
+For every group independently choose two degree-at-most-$t$ polynomials
+$R_i,S_i$ with zero constants. Each remaining coefficient is an independent
+uniform binary linear map from the seed space to $E$, fixed once and then
+evaluated on $u$. Use the pairs of evaluations at $z_j$ as shifts. Interpolation
+of the product of degree at most $2t$ gives, for every $x,u$,
+\[
+ \bigoplus_j\pi\big(\omega_j(X+R_i(z_j))(Y+S_i(z_j))\big)=\pi(XY).
+\]
+The table $\pi(\omega_j XY)$ has $(N-\sqrt N)/2$ ones by conditioning on
+$X$. Flip $\sqrt N/2$ zeros to balance it. For each fixed $x$ and nonzero
+$u$ every shifted address is uniform over the random maps. The probability
+of a wrong vote is at most $b/(2\sqrt N)\le1/16$, independently across groups.
+
+\sub{One choice for all nonzero seeds}
+Take $r=4tn$ and $L=10r$. For any such $x,u$, the probability of at least
+$40\%$ wrong votes is at most $2^L(1/16)^{0.4L}$. By Vandermonde within
+each group and independence across groups, every given stack of $t$ shift
+matrices is uniform on binary $tn\times r$ matrices. Union bounding over
+nonzero row combinations, stacks, indices and seeds gives total risk at most
+\[
+  (Lb)^t2^{tn-r}+2^{n+r-0.6L}=o(1).
+\]
+The size cost $O(t^2n)$ fits since $2\tau<\alpha$.
+In the first term above, $\log_2(Lb)=2\tau n+O(\log n)$, so the negative
+exponent $tn-r=-3tn$ dominates. Only $u=0$ can be a witness. This proves
+Proposition~\ref{prop:xor} by the probabilistic method.\hfill$\square$
+
+\topic{From acceptance probabilities to words}\label{sec:reduce}
+\sub{The easy direction of Theorem~\ref{th:reduce}}
+Assume $\gap$. At one fixed index consider the probability over $u$ that
+the majority vote is one, with a fixed tie rule. Apply a deterministic
+promise algorithm for distinguishing probabilities at least $3/4$ from
+those at most $1/4$. Prescribe the opposite of the returned bit at that
+index and complete the word arbitrarily. Even inside the gap the majority
+then differs from the prescribed bit with probability at least $1/4$.
+Every such seed witnesses the word. For bounded $r$ enumerate all seeds
+and oppose the more frequent majority, ensuring at least half the seeds.
+
+\sub{How the adaptive queries work}
+For the converse, suppose we can solve consensus avoidance in polynomial
+time. We will estimate the acceptance probability of a Boolean circuit $C$.
+The number of bits in a query word is a sufficiently large fixed power of
+the circuit size, up to a constant factor. The following three steps explain
+the order of the construction.
+
+\begin{enumerate}
+\item Replace one random bit of $C$ by a bit drawn from a codeword.
+The message is a table with $B$ blocks of $N$ bits each. If a replacement
+would change acceptance too much, a random decoder recovers the
+\emph{whole} message with probability at least $\delta$, inverse polynomial
+in the circuit size. The decoder uses the earlier replacements.
+\item Fix one block per query. A random table survives if it passes one
+point test on each previous block. If the survival probability is still at
+least $\delta$, a candidate block that preserves $99\%$ of this probability
+is output with probability above $0.80$ by a sampler built before the
+block is chosen. After $B$ sufficiently costly choices, whole-message
+recovery has probability below $\delta$.
+\item Amplify the sampler by linear maps on a longer seed. Realize each
+sample bit by the common voter on balanced, shifted tables. Every word
+of probability above $0.80$ now has too few witnesses. Thus \emph{any}
+valid answer forces the required drop whenever the mass is still large.
+\end{enumerate}
+
+\boxnote{The algorithm never computes the survival probability.
+The proof bounds it along every possible sequence of replies.
+The tables of earlier answers enter later queries through affine
+addresses. This is where the explicit input representation is used.}
+
+\topic{A message for one random bit}\label{sec:hybrid}
+Let $C$ be a Boolean circuit of size at most $s$ on $m$ bits, $s\ge\max(m,2)$.
+Set $\eta=1/(32s)$. We use a hybrid argument in the spirit of \cite{NW,STV}. For fixed large constants $k,K$ specified in
+\S\ref{sec:budget}, take $B=2^a=\Theta(s^K)$ and $N=B^{k-1}$. Let $q$ be
+the least power of two at least $1024(d+1)\eta^{-4}$ with $d=k(B-1)$.
+Identify $a$ bits with a binary subspace $S$ of size $B$ in $\F_q$.
+
+View a message $Y$ of $BN$ bits as a table on $S^k$. Its interpolation
+$P_Y$ has individual degrees below $B$ and total degree at most $d$. For
+independent uniform $z\in\F_q^k$ and $b'\in\F_q$, define
+\[
+ h_Y(z,b')=\langle b',P_Y(z)\rangle_{\bin},\qquad H_Y=(-1)^{h_Y}.
+\]
+The inner product uses a fixed binary basis. At step $i$ let $a_0(z,b')$
+be the prefix of bits already substituted using the \emph{same} pair $(z,b')$.
+For uniform remaining suffix $v$ after bit $i$, set
+\[
+ w_v(z,b')=C(a_0(z,b'),0,v)-C(a_0(z,b'),1,v).
+\]
+Replacing fair bit $i$ by $h_Y$ changes the mean by
+$\tfrac12\E_v\rho_v(Y)$, with $\rho_v(Y)=\E_{z,b'} w_v(z,b')H_Y(z,b')$.
+If the absolute change is at least $\eta$, call $Y$ dangerous. Since $|\rho_v|\le1$ and
+$\E_v|\rho_v|\ge2\eta$, at least an $\eta$ fraction of suffixes then
+satisfy $|\rho_v(Y)|\ge\eta$.
+
+\boxnote{Our random decoder $W$ will be independent of the candidate $Y$.
+For each dangerous $Y$ it recovers $P_Y$ \emph{everywhere} with probability
+at least $\delta=\eta/(2q)$. We choose $Y$ in $B$ blocks to make this
+event less likely than $\delta$.}
+
+After $m$ choices the total error is at most $m\eta\le1/32$. Enumerating the
+$q^{k+1}$ seeds separates initial means at most $1/3$ and at least $2/3$.
+Unrolling a promise-BPP computation on a fixed input gives such a circuit.
+For RP, initial density at least $1/2$ also leaves an accepting seed.
+
+\lead{Order of choices} Once a message is fixed, all its evaluations are
+available to every later query. The algorithm makes $mB$ adaptive calls.
+The local voter must access these previous tables without embedding them
+in its gates. That distinction drives the address construction below.
+
+\sub{Why local recovery is needed}
+The code has $q^{k+1}$ positions. The outer algorithm can enumerate
+them all. A voter has a much smaller budget, so a query for one decoded
+value must touch only $\operatorname{poly}(q,k,s,\log N)$ positions,
+with an absolute exponent. Local list decoding lets different queries
+refer to the same candidate polynomial using a common random anchor
+\cite{STV}. We spell out the construction to track the addresses.
+
+\topic{Local recovery on the whole field}\label{sec:decode}
+Fix a suffix $v$ and a message with $|\rho_v(Y)|\ge\eta$. Write $P=P_Y$.
+For any requested $z$ form the list
+\[
+ S_z=\{c\in\F_q:|\E_{b'} w_v(z,b')(-1)^{\langle b',c\rangle}|\ge\eta/2\}.
+\]
+Parseval gives $|S_z|\le4/\eta^2$. At least an $\eta/2$ fraction of points have
+$P(z)\in S_z$. Indeed the absolute average over $z$ is at least $\eta$ and
+the inner average has magnitude at most one. Only $w_v$ is needed to construct the lists.
+
+\sub{List recovery on one line}
+For a parametrized line $z(X)$ list every polynomial $g$ of degree at most $d$
+with $g(X)\in S_{z(X)}$ on at least $T=\lceil q\eta/4\rceil$ parameters.
+Following \cite{Sud}, linear algebra gives a nonzero polynomial $R(X,Y')$ of weighted degree
+below $T$ for weights $1,d$, vanishing on all prescribed pairs. The number
+of monomials is at least $T^2/(2d)>4q/\eta^2$. Each candidate forces
+$R(X,g(X))=0$ identically, hence gives a factor $Y'-g(X)$. There are at most
+$(T-1)/d$ candidates.
+
+Use coefficient recursion as in \cite{RR}. Remove the largest common power of $X$. Try each root $c$ of the specialization
+at $X=0$, substitute $Y'\gets c+XY'$ and repeat for $d+1$ coefficients.
+Verify the resulting candidates. At a root of multiplicity $j$ the term
+$X^j(Y')^j$ survives. The power removed is at most $j$ and the new specialized
+degree is at most $j$. Thus the sum of child degrees is bounded by the parent
+degree, and the number of children at each level is polynomial in $q$.
+Degrees in $X$ grow by at most $d+1$ times the original $Y'$-degree.
+
+\sub{An anchor and simultaneous correction}
+Draw independent uniform $A\in\F_q^k$ and $c\in\F_q$. Set $G(A)=c$.
+For $x\ne A$ use the line $x+\xi(A-x)$. Take the value at $x$ of the unique
+candidate taking $c$ at $A$, defaulting to zero. Conditional on $c=P(A)$,
+an event of probability $1/q$, the anchor stays uniform.
+
+For independent uniform $x,A$, any two different parameters give independent
+points. By the variance bound, fewer than $q\eta/4$ good points occur with
+probability at most $16/(q\eta^2)$. Given a nondegenerate geometric line,
+$A$ is uniform there and its candidate list is intrinsic up to reparametrization.
+Each rival has at most $d$ collisions. Thus, conditional on the correct value,
+\[
+ \E_A\Pr_x[G(x)\ne P(x)]\le q^{-k}+16/(q\eta^2)+(T-1)/q\le1/128.
+\]
+With probability at least $3/4$, at most a $1/16$ fraction are wrong.
+Apply the correction in \S\ref{sec:slices} using $16\lceil\log_2(16q^k)\rceil$ common
+directions. Its simultaneous success exceeds $3/4$. The resulting table $W$
+recovers $P$ with probability at least $9/(16q)$ before the suffix factor
+$\eta$, giving the required $\delta$.
+
+\topic{Testing a long prefix one slice at a time}\label{sec:slices}
+\sub{Correction used at both levels}
+Suppose a table disagrees with a degree-at-most-$d$ polynomial on at most
+$1/16$ of its field domain. For a point $x$ and a uniform direction $v'$,
+read the values at $x+\xi v'$ for all $\xi\ne0$. Each is marginally uniform.
+By Markov, at most $e=\lfloor(q-1)/4\rfloor$ of the symbols are wrong with
+probability at least $3/4$. For received values $a(\xi)$, use Welch--Berlekamp decoding \cite{WB}. Find a nonzero solution
+to $R(\xi)=S'(\xi)a(\xi)$ with degrees at most $d+e,e$. Under the error bound
+an error locator provides a solution. Every solution has $S'\ne0$ and gives
+the correct quotient, since $q-1-e>d+e$. Evaluate at zero, defaulting to zero
+on failure. For $D$ target points take the majority over
+$16\lceil\log_2(16D)\rceil$ independent directions shared by all points.
+Hoeffding bounds the failure probability per point by $(16D)^{-2}$, so
+the probability of success everywhere exceeds $0.99$.
+
+\sub{A decreasing mass}
+Order the elements of $S$. For each of the first $a_1$ chosen blocks let
+$P_j$ be its interpolation on the last $k-1$ coordinates. Every completion
+has this slice at the corresponding first coordinate $j$. For a single random
+table $W$ use independent $Z_j$ uniform on $\F_q^{k-1}$, independent of $W$.
+Put
+\[
+ E_{a_1}=\bigcap_{j\text{ already chosen}}\{W(j,Z_j)=P_j(Z_j)\},
+ \qquad \mu_{a_1}=\Pr[E_{a_1}],\qquad \mu_0=1 .
+\]
+Full recovery implies every test passes. To sample the next block, take
+$J=\lceil4/\delta\rceil$ independent trials and keep the first passing trial.
+When $\mu_{a_1}\ge\delta$, the chance of success is at least $1-e^{-4}$,
+and then $W$ has the conditional law. Correct its next slice on all $N$
+grid points with fresh directions, mapping field values outside $\{0,1\}$
+to zero to give a word $U$. On failure to find a trial use zero. This sampler is defined before choosing the next block.
+
+\sub{A cheap extension is easy to predict}
+If a candidate block $y$ leaves $\mu_{a_1+1}\ge0.99\mu_{a_1}$ with
+$\mu_{a_1}\ge\delta$, its interpolation has conditional expected disagreement
+at most $0.01$ with that slice, by independence of the new point. At least
+$84\%$ of these slices have error at most $1/16$. Hence
+\[
+                  \Pr[U=y]\ge(1-e^{-4})\,0.84\,0.99>0.80 .
+\]
+The next step rules out every such answer. Monotonicity then gives
+$\mu_B<\delta$ since $0.99^B<\delta$ for large $s$. All answers are permanent.
+The construction never needs to evaluate a conditional probability.
+
+\lead{Shared randomness} For each trial all point queries use the same suffix,
+anchor, guessed value and inner correction directions. The outer correction
+directions for the next slice are independent of these and of all prefix
+tests. Hence one tape specifies the entire random word $U$, even though a
+voter will evaluate just one bit of it.
+
+\topic{Amplification with linear seed maps}\label{sec:ext}
+Write $m'$ for the number of bits used to sample $U$. For an integer $R$
+large enough and a fixed rational $0<\rho\le1/2$, assume
+$m'\le R^{\rho/5}$. Put $H=\lfloor R^\rho/2\rfloor$. We construct
+$L\le2R^{128/\rho}$ linear maps $\mathrm{Ext}_i:\bin^R\to\bin^{m'}$.
+For any source of maximum point mass $2^{-H}$ or less, choosing $i$ uniformly
+and independently and applying $\mathrm{Ext}_i$ gives a mixture
+within statistical distance $1/12$ of uniform. The test sees only
+the output. The shifted-table reduction takes $\rho=1/2$.
+
+\lead{Why this suffices} For a seed $v\in\bin^R$ let the $L$ votes at an index be the
+corresponding bits of $U(\mathrm{Ext}_i(v))$. If $\Pr[U=y]>0.80$, fewer than
+$2^H$ seeds have any coordinate with at most $60\%$ support for $y$.
+Otherwise take a uniform source on those seeds. The probability of producing
+the whole word $y$ would be at most $0.60$, while the extractor makes it
+greater than $0.80-1/12$.
+
+\sub{A short proof of the extractor guarantee}
+Use a Trevisan construction \cite{Tre,RRV}. Encode $v$ by signs
+$(-1)^{\langle b,P_v(a)\rangle}$ with $P_v$ having the $R$ bits as coefficients
+and $a,b$ ranging over the field of size $Q$, the least power of two at least
+$R^{4/3}$. Distinct words have normalized inner product at most $R/Q$ by
+orthogonality in $b$ and root counting in $a$. The index length
+$\ell=2\log_2 Q$ is at most $3\log_2 R$ eventually.
+
+Set $D=\lceil(128/\rho)\log_2 R\rceil$ and $j=\lceil0.6\rho\log_2 R\rceil$.
+Greedily choose $m'$ subsets of size $\ell$ in $[D]$ with pairwise intersection
+below $j$. For any fixed subset, a random one intersects it in at least $j$
+positions with probability at most $(\mathrm e\ell^2/(jD))^j<R^{-0.4\rho}$.
+A union bound suffices and enumeration takes polynomial time. Each of the
+$L=2^D$ seeds restricts to $m'$ indices. The corresponding code bits are
+linear in $v$.
+
+Fix any Boolean test. For a fixed $v$ with absolute distinguishing gap
+above $1/24$, a hybrid step has gap at least $1/(24m')$. Fix seed bits outside
+the current index and a uniform suffix preserving this gap in magnitude.
+Previous bits are now tables on fewer than $j$ current index bits. These
+tables, suffix and step take $O(R^{0.8\rho})$ bits. The difference of test
+values at zero and one defines a vector bounded by one with absolute
+correlation at least $\zeta=1/(12m')$ with the codeword.
+
+For any description, orient all $A$ such words towards this vector. By
+Cauchy--Schwarz $A^2\zeta^2\le A+A^2R/Q$, so $A\le2/\zeta^2$ eventually.
+The source mass of all exceptional words is below $1/24$, by the description
+count. The others cost at most $1/24$ more. This proves the guarantee.
+
+\lead{Description count} The fixed outside seed bits need no separate encoding.
+Once the current step is named, the design specifies which bits of the
+current index each earlier output can read. The truth tables incorporate
+the outside bits. Even for a computationally unbounded fixed test the total
+number of descriptions is at most
+$2^{m'2^j+m'+O(\log R)}$, while the exceptional mass per description is at
+most $(2/\zeta^2)2^{-H}$. The algorithm constructs only the maps.
+
+\topic{Compiling an affine lookup into shifts}\label{sec:compile}
+\noindent Every required address in \S\S\ref{sec:decode}--\ref{sec:slices}
+is affine in the output index and the random bits. The line parameters are
+fixed field constants enumerated by the circuit. For instance, an outer
+query $X=(j,x+\xi v')$ and an inner correction $Y=X+\theta v''$
+lead to an anchor query at $(1-\lambda)Y+\lambda A$. The scalars
+$\xi,\theta,\lambda$ are fixed on each wire. A prefix test uses a sampled
+point in place of the outer query. All trials can prepare their reads
+before selection, including both branches of the test $Y=A$. Linear seed
+maps preserve this property. We now realize one affine lookup exactly.
+
+\sub{A small lookup table}
+Suppose $n=\ell m_0+1$ and let $E$ have $Q=2^{m_0}$ elements. Set
+$c_0=\lceil\log_2(32\ell(t+1))\rceil$, $B_0=2^{m_0-c_0}$. Interpolate a bit
+table on $\ell(m_0-c_0)$ bits over a binary subspace of size $B_0$ in each
+axis of $E^\ell$. The polynomial $P$ has total degree at most
+$d_0=\ell(B_0-1)$. The requested value is $P(Ax+Cv+a)$ on the grid, with
+binary linear maps $A,C$ and a fixed offset $a$.
+
+\sub{Finding invertible changes of coordinates}
+For $h(x)$ the last bit, find a binary linear $J$ to $E^\ell$ for which
+\[
+ B_z:x\longmapsto ((A+zJ)x,h(x))
+\]
+is bijective for at least $(Q-1)/4$ nonzero $z$. On $\ker h$ choose columns
+of $J$ one by one. Given $i$ independent columns for some $z$, a uniform
+next column succeeds with probability $1-2^{i-(n-1)}$. Try the $2^{n-1}$
+possibilities, keeping the largest number of surviving $z$. The product
+of survival fractions exceeds $1/4$, by separating the $1/2$ factor and
+using $1-\sum_{j\ge2}2^{-j}=1/2$ on the finite remaining product.
+Complete $J$ arbitrarily on the last axis.
+
+\sub{Balanced reads with independent shifts in every set of size t}
+Take the least even $D$ strictly above $\max(td_0,t)$ and choose $D$ good
+points. There are enough since $td_0\le Q/32$ and $Q/t$ grows. Use their
+nonzero interpolation weights $\omega_z$ at zero. Choose independent
+zero-constant degree-at-most-$t$ polynomials $R(z)$ in $E^\ell$ and $S(z)$
+in $E$, with independent uniform remaining coefficients. Fix a binary linear
+$\pi$ with $\pi(1)=1$. For $u$ consisting of $v$ and masks, set
+\[
+ \begin{aligned}
+ M_z u&=B_z^{-1}(Cv+R(z),\,\pi(\omega_z S(z))),\\
+ T_z(b)&=\pi(\omega_z P(y+a))\oplus e,\qquad (y,e)=B_z b .
+ \end{aligned}
+\]
+The bit $e$ ensures balance. In the XOR of $T_z(x+M_z u)$, the copies of
+$h(x)$ cancel and the masks interpolate to $S(0)=0$. The polynomial
+$P(Ax+Cv+a+zJx+R(z))$ has degree at most $td_0$, giving the requested bit.
+For fixed $v$, Vandermonde gives independent uniform evaluations at any
+$t$ points. Each $\pi(\omega_z\,\cdot)$ is nonzero, giving the full joint rank.
+
+\topic{Budgets and uniformity}\label{sec:budget}
+\sub{Before amplification}
+Set $\ell=\lceil8/\alpha\rceil$, $\beta=\alpha/1024$, $\kappa=\tau/10$ and
+$R=\lfloor N^\beta\rfloor$. Choose a sufficiently large $k\equiv2\bmod\ell$.
+Then choose $K$ sufficiently large and take $a$ to be the least integer at
+least $K\log_2s$ congruent to $1\bmod\ell$. This makes $n=(k-1)a$
+congruent to $1\bmod\ell$.
+
+For one bit of $U$, the local gate count, read count and randomness are
+each at most $(qks\log N)^{C_*}$ for an absolute constant $C_*$. Indeed
+there are $O(qs)$ trials, at most $B$ prefix tests per trial and constantly
+many nested levels of reads over $q$ points. Lists, linear systems and the
+root search have polynomial size in $q$. The only large objects read are
+previous $h_Y$ tables and slice extensions. Each table address has length at most
+$(k+1)\log_2 q$. Direct input bits of $x$ or the random tape are also
+one-bit lookups. Since
+\[
+ \frac{\log q}{\log N}\le\frac{1+4/K}{k-1}+o(1),\qquad
+ \frac{\log s}{\log N}\le\frac{1}{K(k-1)},
+\]
+the three costs are at most $N^\kappa$, the addresses at most $(1+\kappa)n$
+bits and $m'\le R^{1/10}$ for large $s$.
+
+\sub{One voter for all groups}
+Split each address after $\ell(m_0-c_0)$ bits and pad shorter ones. There
+are at most $\kappa n+\ell c_0+1$ selector bits. Read every subtable,
+then select by the remaining bits, themselves one-bit lookups. Each small
+lookup uses $D=O(Q)$ reads from \S\ref{sec:compile}. The selector is a binary sum
+of products of literals and data, of binary degree $O(n)$ in the reads.
+Reconstruction by XOR has degree one. The local circuit depends on at most
+$N^\kappa$ lookups, so $\deg_{\bin}f=O(nN^\kappa)\le\lfloor\sqrt t\rfloor$.
+Only the tables and matrices depend on the extractor seed. The number
+of subtables per lookup is at most $2^{\kappa n+\ell c_0+1}
+=N^{\kappa+\ell\tau+o(1)}$. Selecting them has linear cost up to factors
+polynomial in $n$. With $Q=N^{1/\ell+o(1)}$ and $L\le2R^{256}$,
+\[
+ L(b+|f|)\le N^{256\beta+2\kappa+\ell\tau+1/\ell+o(1)}<N^\alpha .
+\]
+
+Indeed $256\beta=\alpha/4$, $1/\ell\le\alpha/8$ and
+$\ell\tau\le9\alpha/10000$. Each lookup already uses more than $t$ reads.
+
+\sub{Sharing masks across all groups}
+Each small lookup needs $t(\ell+1)m_0$ mask bits. Generate blocks independent
+in sets of $t$ by evaluating a uniform polynomial of degree below $t$ at
+distinct lookup indices across all groups over a binary extension field and truncating. Use
+enough field bits for the block and the indices. This is linear and costs
+$p=O(t^2\log N)$ bits. Any $t$ positions touch at most $t$ such blocks.
+Within each block apply \S\ref{sec:compile} to the selected positions.
+Thus the $t$ addresses are independent and uniform even given $v$. As $2\tau<\beta/2$, $r=R+p\le N^\alpha$ and
+$H+p\le\lfloor\sqrt r\rfloor$ eventually. Masking multiplies the number of
+exceptional seeds by $2^p$. Thus every admissible answer forces the decrease
+in \S\ref{sec:slices}. The uniform construction in \S\ref{sec:explicit} completes
+Theorem~\ref{th:reduce}.
+
+\topic{Uniform construction and explicit samplers}\label{sec:explicit}
+\sub{Completing the reduction}
+All implicit constants depend only on $\alpha$. The tables, choices of
+columns for $J$ and extractor seeds can be enumerated in polynomial time.
+Here $q^k$, $B$ and $N$ are polynomial in $s$ for fixed $k,K$. For fields of
+logarithmic bit length one can enumerate irreducible polynomials. For the
+larger field generating the mask blocks, round the bit length up to a power
+of two. Build a tower of quadratic extensions by picking a basis element
+$a$ of absolute trace one and adjoining a root of $X^2+X+a$. The trace is
+a nonzero linear functional by its polynomial degree, and the image of
+$x\mapsto x^2+x$ is its kernel by dimension. Arithmetic and basis search
+cost polynomial time in the final bit length. This avoids enumeration in
+the large field. For the finitely many small sizes evaluate the input test by
+brute force. This completes Theorem~\ref{th:reduce}.\hfill$\square$
+
+\sub{A version with all outputs of a circuit given explicitly}
+Fix rationals $0<\alpha,\gamma<1$. Given a fan-in-two Boolean circuit
+$D:\bin^r\to\bin^N$ with $2\le r\le N^\alpha$, size at most $N^{1+\alpha}$
+and depth at most $N^\alpha$, seek a word $y$ with
+\[
+           |\{u:D(u)\ne y\}|\ge 2^{\lfloor r^\gamma\rfloor}.
+\]
+\begin{corollary}\label{cor:sampler}
+For every such fixed pair the explicit sampler task admits a deterministic
+polynomial-time algorithm if and only if $\gap$.
+\end{corollary}
+The easy direction is the first-bit test from \S\ref{sec:reduce}, enumerating bounded $r$ when needed. For the other,
+use \S\S\ref{sec:hybrid}--\ref{sec:ext} with $\rho=\min(\gamma,1/2)$.
+Take $\beta=\alpha\rho/1024$, $\kappa=\beta\rho/10$, $r=R=\lfloor N^\beta\rfloor$.
+Choose $k,K$ as in \S\ref{sec:budget} to meet the new $\kappa$. Thus
+$m'\le R^{\rho/5}$. Output the bitwise majority of all $L$ amplified words.
+If $\Pr[U=y]>0.80$, every seed with $D(u)\ne y$ is among the fewer than
+$2^H$ exceptional seeds of \S\ref{sec:ext}. This excludes every cheap extension.
+
+For a fixed lookup of address length $w\le(1+\kappa)n$, shift the entire table
+by the seed-dependent term $Cv$ via $w$ stages of pairwise conditional swaps.
+The addresses $Ax+a$ for all $x$ are then fixed wires, even with repetitions.
+Each map $\mathrm{Ext}_i$ can be absorbed into the binary matrix. For all
+lookups per voter the cost is $N^{1+2\kappa+o(1)}$ plus $N^{\kappa+o(1)}R$
+gates for the linear forms. Computing local circuits in parallel and majority
+by binary addition gives total size at most
+$N^{1+2\kappa+128\beta/\rho+o(1)}$ and depth at most
+$N^{\kappa+o(1)}$. Both fit.\hfill$\square$
+
+\lead{Threshold} The permitted probability of the chosen word is
+at most $1-2^{\lfloor r^\gamma\rfloor-r}$. This threshold approaches one.
+A solver may return a word that occurs on almost every seed. Amplification
+is what lets this weak guarantee rule out each candidate preserving
+$99\%$ of the remaining mass.
+
+\topic{Scope, checks and open questions}\label{sec:scope}
+\sub{A criterion at larger widths}
+The square lemma also works at arbitrary $b$. For balanced tables,
+suppose that the Walsh support of a sign voter is covered by $A$ Hamming
+balls of radius $M\le t/4$, with centres of weight at most $3t-8M$.
+Assign each coefficient to the first ball containing it. Translating each
+support set by its centre gives
+\[
+ f(z)=\sum_{j=1}^A\chi_{H_j}(z)P_j(z),\qquad \deg P_j\le M,
+ \qquad\sum_j\|P_j\|_2^2=1 .
+\]
+Apply the square lemma with $n'=n$ and use Cauchy--Schwarz to obtain
+\[
+        \big|\E(-1)^{\Tr(x^7)} f(Z)\big|\le\sqrt A\,(17/N)^{1/4}.
+\]
+Thus $A=o(\sqrt N)$ suffices. For example, a decision tree can query
+$M$ read bits adaptively and then choose among $A$ prescribed parities
+of the indicated weights, with either sign. Every path indicator has
+degree at most $M$. The reduction gives no such cover for the final voter.
+
+\sub{Where the two arguments leave a gap}
+Theorem~\ref{th:upper} changes the voter to match the desired word.
+A selector that inspects the voter may succeed at much larger widths.
+Can it exploit the low binary degree without computing the full Walsh
+spectrum? Conversely, can one lower the width needed by the adaptive
+reduction? An XOR compiler has a simple limitation. If an XOR of at most
+$kt$ reads always equals a bit of $x$, split them into $k$ blocks of at
+most $t$ reads. For each block lift an arbitrary index direction to a
+translation preserving every address in that block. Taking the $k$
+commuting additive differences kills every summand. All order-$k$
+differences of the target vanish, so its binary degree is below $k$.
+Even the AND of $k$ index bits requires $kt+1$ reads in this model.
+
+\sub{Finite verification and provenance}
+The \href{\notepath}{two preliminary notes} contain the one-bit argument,
+the original quadratic example and the reduction. The present treatment
+adds the quantitative projection and prescribed-value estimates.
+The accompanying scripts check opposite corners, weighted supports,
+interpolation, conditional tests and affine decoding. For the extension,
+\texttt{check\_projections.py} checks all nonzero trace multipliers in five
+small fields, $24$ joint laws and $72$ conditional laws. These finite
+computations test identities. The asymptotic arguments require independent
+review. No formal verification is claimed.
+
+\clearpage
+\phantomsection
+\pdfbookmark[1]{References}{refs}
+\renewcommand{\refname}{References}
+\begingroup
+\normalsize
+\begin{thebibliography}{99}
+\setlength{\itemsep}{7pt plus 1pt minus .5pt}
+\setlength{\parsep}{0pt}
+\bibitem{Sha} A. Shamir.
+\doi{10.1145/359168.359176}{How to share a secret}.
+\emph{Communications of the ACM} 22(11), 612--613, 1979.
+
+\bibitem{BDIR} F. Benhamouda, A. Degwekar, Y. Ishai and T. Rabin.
+\href{https://eprint.iacr.org/2019/653}{On the local leakage resilience of linear secret sharing schemes}.
+\emph{Journal of Cryptology} 34(2), article 10, 2021. ePrint 2019/653.
+
+\bibitem{GW} V. Guruswami and M. Wootters.
+\href{https://arxiv.org/abs/1509.04764}{Repairing Reed--Solomon codes}.
+\emph{STOC 2016}, 216--226. arXiv:1509.04764.
+
+\bibitem{SW} Y. Sun and M. Wootters.
+\href{https://arxiv.org/abs/2610.12357}{Improved local leakage resilience of Shamir secret sharing and worst-case optimal polynomial intersection}.
+arXiv:2610.12357, 2026.
+
+\bibitem{Ngu} H. H. Nguyen.
+\href{https://arxiv.org/abs/2610.17711}{Local leakage resilience of Shamir secret sharing: Below half threshold rate}.
+arXiv:2610.17711, 2026.
+
+\bibitem{ZWK} C. Zhang, X. Wang and X. Kong.
+\href{https://arxiv.org/abs/2611.12325}{An explicit below half threshold bound for the local leakage resilience of Shamir's secret sharing scheme}.
+arXiv:2611.12325, 2026.
+
+\bibitem{HMSY} J. Hwang, H. K. Maji, I. D. Shkredov and X. Ye.
+\href{https://www.cs.purdue.edu/homes/hmaji/papers/HMSY26.pdf}{Local leakage resilience of multiplication-friendly Shamir secret sharing}.
+Manuscript, 2026.
+
+\bibitem{Ven} S. Venkitesh.
+\doi{10.4230/LIPIcs.ITC.2026.12}{Partial derandomization for leakage-resilient Shamir's secret sharing over composite order fields}.
+\emph{ITC 2026}, LIPIcs 385, article 12.
+
+\bibitem{KMZ} A. Kumar, R. Meka and D. Zuckerman.
+\href{https://eccc.weizmann.ac.il/report/2020/055/}{Bounded collusion protocols, cylinder-intersection extractors and leakage-resilient secret sharing}.
+ECCC TR20-055, 2020.
+
+\bibitem{LL} N. Linial and E. Loyfer.
+\doi{10.4230/LIPIcs.APPROX/RANDOM.2026.48}{An elementary proof of the first LP bound on the rate of binary codes}.
+\emph{APPROX/RANDOM 2026}, LIPIcs 392, article 48.
+
+\bibitem{VW} E. Viola and A. Wigderson.
+\doi{10.4086/toc.2008.v004a007}{Norms, XOR lemmas, and lower bounds for polynomials and protocols}.
+\emph{Theory of Computing} 4, 137--168, 2008.
+
+\bibitem{KSS} S. Kopparty, R. Shaltiel and J. Silbak.
+\href{https://eccc.weizmann.ac.il/report/2019/090/revision/2/download/}{Quasilinear time list-decodable codes for space bounded channels}.
+ECCC TR19-090, revision 2, 2019. See Theorem 4.6 for the Weil bound.
+
+\clearpage
+\noindent\hspace*{-\leftmargin}{\sffamily\bfseries\color{ink}\large References, continued}\par
+\bibitem{LORS} Z. Lu, I. C. Oliveira, H. Ren and R. Santhanam.
+\doi{10.1109/FOCS61266.2024.00140}{On the complexity of avoiding heavy elements}.
+\emph{FOCS 2024}. Theorem and conjecture numbers refer to the
+\href{https://eccc.weizmann.ac.il/report/2024/115/download/}{full version, ECCC TR24-115}.
+
+\bibitem{LY} J. Li and T. Yang.
+\href{https://arxiv.org/abs/2612.15900}{Generalized range avoidance, collision avoidance, and reductions}.
+\mbox{arXiv:2612.15900}, 2026.
+
+\bibitem{NW} N. Nisan and A. Wigderson.
+\doi{10.1016/S0022-0000(05)80043-1}{Hardness vs randomness}.
+\emph{Journal of Computer and System Sciences} 49(2), 149--167, 1994.
+
+\bibitem{STV} M. Sudan, L. Trevisan and S. Vadhan.
+\doi{10.1006/jcss.2000.1730}{Pseudorandom generators without the XOR lemma}.
+\emph{Journal of Computer and System Sciences} 62(2), 236--266, 2001.
+
+\bibitem{Sud} M. Sudan.
+\doi{10.1006/jcom.1997.0439}{Decoding of Reed Solomon codes beyond the error-correction bound}.
+\emph{Journal of Complexity} 13, 180--193, 1997.
+
+\bibitem{RR} R. M. Roth and G. Ruckenstein.
+\doi{10.1109/18.817522}{Efficient decoding of Reed--Solomon codes beyond half the minimum distance}.
+\emph{IEEE Transactions on Information Theory} 46(1), 246--257, 2000.
+
+\bibitem{WB} L. R. Welch and E. R. Berlekamp.
+\href{https://patents.google.com/patent/US4633470A/en}{Error correction for algebraic block codes}.
+US Patent 4,633,470, 1986.
+
+\bibitem{Tre} L. Trevisan.
+\doi{10.1145/502090.502099}{Extractors and pseudorandom generators}.
+\emph{Journal of the ACM} 48(4), 860--879, 2001.
+
+\bibitem{RRV} R. Raz, O. Reingold and S. Vadhan.
+\doi{10.1006/jcss.2002.1824}{Extracting all the randomness and reducing the error in Trevisan's extractors}.
+\emph{Journal of Computer and System Sciences} 65(1), 97--128, 2002.
+\end{thebibliography}
+\endgroup
+
+\ruleend
+\phantomsection
+\pdfbookmark[1]{Research roles and AI use}{credits}
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+\end{document}

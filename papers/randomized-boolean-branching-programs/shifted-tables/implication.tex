@@ -1,0 +1,812 @@
+\input{../layout}
+\hypersetup{pdftitle={One equation beyond the triples},
+ pdfsubject={An affine normal form for randomized decision and the degree of local proofs}}
+\renewcommand{\running}{One equation beyond the triples}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/e02be7feef5ee01496f9dec5490277751d1e37a7/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\rec}{\pastdir/records.pdf}
+\newcommand{\rep}{\pastdir/replay.pdf}
+\newcommand{\hier}{\pastdir/hierarchy.pdf}
+\newcommand{\pair}{\Repo/blob/8545f785c4b9e779a80b701664ac40d242602b28/papers/pair-closure-rank/closure.pdf}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\cl}{\operatorname{cl}}
+\newcommand{\aff}{\operatorname{aff}}
+\newcommand{\prgap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\gap}{\mathsf P=\mathsf{RP}}
+\newcommand{\A}{\mathcal A}
+\newcommand{\calL}{\mathcal L}
+\newcommand{\calF}{\mathcal F}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\ps}{\widetilde{\mathbb E}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{One equation beyond the triples}
+\noindent Suppose we record failed runs of a Boolean circuit.
+Every triple of columns has exactly the right frequencies,
+including the internal wires. The triples determine the run
+on any new input. A parity $p$ is zero on the stored rows.
+Does it vanish on every run?
+
+\sub{There need only be one equation left to explain}
+Take all affine binary equations of the table. Remove the
+span of those supported on at most three columns. We can
+arrange that the quotient has dimension \emph{exactly one}
+on both yes and no instances. The given $p$ generates it.
+Even removing all equations through any fixed observation
+order $t\ge3$ leaves this same quotient.
+
+\boxnote{\textbf{The decision question.} For every polynomial-time
+map $x\mapsto S_x$ producing a valid instance for every $x$,
+can a deterministic polynomial-time algorithm depending on
+the map decide whether $p$ ever fires? Even in this normal
+form, an affirmative answer is equivalent to $\gap$.}
+
+\sub{How far can local consistency go?}
+In the very same reduction we can make the following happen
+even when no accepting run exists. For every set of at most
+$cN$ columns, where $N$ is the number of columns and $c>0$
+is constant, there is a distribution on its bits. These laws
+agree on every overlap, obey every gate they see, give the
+observed frequencies through order $t$, and assign uniform
+independent bits to every input subset in range. Yet they
+give $p=1$ with certainty. On no instances they cannot be
+the marginals of any distribution on whole runs.
+
+These laws also give positive semidefinite moment matrices.
+Proving impossibility by sums of squares or polynomial
+calculus over any field takes linear degree in the specified
+encoding. The proof uses a redundant circuit component that
+a general algorithm could analyze separately.
+
+\lead{Scope} This leaves $\mathsf P$ versus $\mathsf{RP}$ open.
+The lower bounds apply to particular proofs of impossibility.
+A decision algorithm need not produce such a proof.
+
+\topic{A quotient computable from the table}
+\noindent Fix an integer $t\ge3$ and a rational $0<\alpha<1$.
+An instance includes a nonempty set $S\subseteq\bin^N$ of
+distinct rows, a list of input positions and $t+1$ distinct
+terminal positions. Write $p$ for the terminal parity and put
+\[
+  X=\cl_3(S)=\{z:\ z|_I\in S|_I\text{ for every } |I|\le3\}.
+\]
+We use the \href{\rec\#page=2}{failed-run promises}.
+
+\begin{itemize}
+\item Every choice of input bits has a unique extension to
+$X$. The other columns can be computed in some order by
+Boolean gates of at most two earlier bits.
+\item Uniform rows of $S$ and $X$ have identical joint laws
+through order $t$. All rows of $S$ have $p=0$.
+\item Either the affine hull is unchanged from $S$ to $X$
+(no), or its dimension rises by one and the acceptance
+probability on $X$ is at least $1-2^{-N^\alpha}$ (yes).
+\end{itemize}
+All affine hulls here are over $\bin$. A replay order is
+recoverable. Repeatedly fit any unplaced column by a function
+of at most two placed columns on $S$. The corresponding triple
+imposes that rule on $X$, and the earliest missing column of
+a promised order gives progress.
+
+\sub{Separating two dimensions}
+Write $\A(S)$ for the vector space of affine forms vanishing
+on $S$, including a constant coefficient. Write $\A_j(S)$ for
+the span of its forms using at most $j$ variable positions.
+For $3\le j\le t$,
+\[
+           \A_j(S)\subseteq\A(X)\subseteq\A(S).
+\]
+The right inclusion follows from $S\subseteq X$. The left
+uses exact local laws. The unknown dimension is
+$\Delta=\dim\A(S)-\dim\A(X)\in\{0,1\}$.
+In contrast, the upper bound
+\[
+          r_j=\dim\A(S)-\dim\A_j(S)
+\]
+is computable in polynomial time by enumeration and binary
+elimination. If $r_3=0$, the answer is no. We study
+\[
+     \A_3(S)=\A_t(S),\qquad
+     \A(S)=\A_3(S)\oplus\langle p\rangle .                 \tag{1}
+\]
+Here $r_3=1$ is known. The value of $\Delta$ is still at issue.
+
+\sub{A seven-column example with $t=3$}
+Take all eight runs on $x,y,z$ and record $u=xy$, $v=xz$,
+$w=1+y+z$ and $q=xw$. The affine equations are generated by
+$1+y+z+w=0$ and $p=x+u+v+q=0$, since $1,x,y,z,xy,xz$
+are independent. Only the first generator has support at
+most three, even allowing a change of basis. But multiplying
+it by $x$ and using the product equations proves $p=0$.
+Here one multiplication bridges the gap.
+
+\topic{The quantifiers for ordinary randomized decision}
+\begin{theorem}\label{normal}
+There is a deterministic polynomial-time transformation
+from a Boolean circuit accepting either no inputs or at least
+half of them to the table problem on page 2. It preserves
+the answer and gives (1). The local laws also match separately
+within each nonempty parity class of $X$. The instances can
+simultaneously have the additional properties on pages 12--13.
+\end{theorem}
+
+\noindent Pages 4--7 give the affine calculation. Page 11
+specifies the circuits and verifies the bounds on density
+and size. The input positions and terminals are part of
+$S_x$ in the following statement.
+
+\begin{corollary}\label{lang}
+Equality $\gap$ holds if and only if for every deterministic
+polynomial-time generator $F$ with $S_x=F(x)$ valid and
+satisfying (1) for \emph{every} string $x$, there exists a
+deterministic polynomial-time algorithm $D_F$ such that
+\[
+          D_F(x)=\Delta(S_x)\qquad\text{for all }x .
+\]
+This stays true on restricting the generators to the outputs
+of Theorem~\ref{normal} on circuits in its two cases.
+\end{corollary}
+\begin{proof}
+For fixed $F$ the stated language is in $\mathsf{RP}$ by
+generating the instance, sampling the input columns uniformly
+and replaying. Conversely, fix any $\mathsf{RP}$ machine and
+unroll its polynomially bounded computation at $x$ into a
+circuit on its random bits. Its acceptance fraction meets the
+two cases for every $x$. Apply the transformation to obtain
+one such $F$. Its $D_F$ decides the original language.
+\end{proof}
+
+\sub{One algorithm receiving an arbitrary promised table}
+This version is equivalent to $\prgap$. An algorithm for
+these tables decides the circuit promise by
+Theorem~\ref{normal}. The covering argument on
+\href{\rec\#page=3}{page 3 of the table note} then gives
+promise derandomization. In the other direction, sampling and
+replay already give a one-sided promise algorithm.
+
+For a language separation one would need a single total
+generator for which all deterministic polynomial-time
+deciders fail. A lower bound against one type of proof, or
+a failure of a universal promise solver, does not establish
+that statement here.
+
+\topic{Making the logical products independent}
+\noindent Start with a logical circuit $B(u)$ with $B(0)=0$.
+Use XOR, AND, NOT, constants and copies. Before every AND
+insert two private copy gates, one per parent occurrence.
+Number the resulting gates $1,\ldots,m$ in order. With
+$\ell\ge2$ control bits $b$, let $a=\prod b_i$ computed by
+prefix products, and form $1+a$ separately. For each gate use
+an extra input $v_i$ and compute
+\[
+ w_i=G_i(u,y_{<i}),\qquad c_i=a v_i,\qquad
+ y_i=w_i+c_i,\qquad o=(1+a)y_m .
+\]
+This is the guard of \href{\rec\#page=4}{the table note}.
+The true output is $(1+a)B(u)$. Private copies ensure that
+each AND among the $w_i$ is a different squarefree product
+of two formal $y$ variables.
+
+\sub{A short list of logical failures}
+Use the following settings.
+\begin{itemize}
+\item For $b=\mathbf1$ prescribe $(u,y)$ of weight at most
+two and put $v_i=y_i+G_i(u,y_{<i})$.
+\item Take $b=u=0$ with $v$ zero or a unit vector.
+\item For $u=v=0$ take every unit $b$ and every prefix of
+ones followed by zeros, including the all-ones vector.
+\end{itemize}
+Remove duplicates. All these runs fail.
+
+\begin{lemma}\label{ind}
+On this list the constant one, the logical input columns
+and all logical AND outputs except $o$ are independent.
+For each wire its neighbors in the graph of AND parent pairs
+are independent modulo constants. All pairs are distinct.
+\end{lemma}
+\begin{proof}
+In a putative dependence, varying $v$ at $b=u=0$ eliminates
+the raw $v$ coefficients. At $b=\mathbf1$ the remaining
+polynomial in $(u,y)$ has degree at most two and is zero on
+the weight-two ball, hence identically zero by differences.
+The linear $y_i$ coefficients in $c_i=y_i+G_i$ form a unit
+triangular matrix. No $w_i$ that is an AND has a linear term.
+This eliminates all $c_i$, then the distinct products and $u$.
+The guard inputs and prefix products are independent with the
+constant by the zero, unit and prefix settings.
+
+The AND pairs form a matching except for the star of $a$
+with neighbors $v_i$. These neighbors are independent at
+$b=u=0$. Each other parent is nonconstant by the listed
+settings, including $y_m$ and the separate complement $1+a$.
+\end{proof}
+
+\topic{A table of actual elementary runs}
+\noindent An optional input change will be important for the
+local distributions. Put $\sigma=(u,b,v)$ with $M$ bits. Supply
+logical inputs $x,z$ instead and compute
+\[
+                        \sigma=x+G^\top z                         \tag{2}
+\]
+by XOR gates for a binary linear code $G$ on $M$ bits.
+Take each setting on page 4 with the zero and unit choices
+of $z$, setting $x$ accordingly. Lemma~\ref{ind} still holds
+with the new inputs. The change $(x,z)\leftrightarrow(\sigma,z)$
+is invertible linear, and all new computation gates are affine.
+
+\sub{Sharing every logical wire}
+Use the construction on \href{\rec\#page=5}{pages 5--7 of the
+table note}. Set $k=t+1$. Each logical input is the sum of
+$k$ elementary input bits. Equivalently, choose its first
+$t$ shares freely and use the logical bit to determine the last.
+At a gate write its value as a sum of terms. For AND use the
+$k^2$ pairwise products of parent shares, for XOR or copy
+use the individual parent shares, and add a constant when
+needed. For each term $T_h$ take $t$ fresh elementary
+inputs and make a row of $k$ shares
+\[
+       R_{h1},\ldots,R_{ht},\qquad T_h+\sum_{j=1}^t R_{hj}.
+\]
+Sum these rows columnwise to give the output shares. Record
+all products, inputs, constants and successive XORs. The
+terminal bits are the $k$ shares of $o$.
+
+\sub{The local observation rule}
+With a logical run fixed, call the free input shares and all
+fresh bits the masks. With independent uniform masks, the law
+of any $t$ recorded bits is independent of the run. Indeed,
+probes of terms, row masks or partial row calculations mark
+their rows. A marked row requests its parent shares. Probes
+of column sums, including outgoing shares, request their
+columns. Each probe requests at most one share of each
+parent, since the two parents of a product are distinct.
+
+Process the gates in order. At most $t$ shares of each input
+are requested, so these are independent fair bits. Make each
+marked row in full from its requested shares. In every other
+row generate just the requested columns as independent fair
+bits, since they form a proper subset of a uniform sharing.
+This also gives the observed partial sums. The simulation
+needs no logical input values. This argument will be used
+again with only locally consistent logical values.
+
+\topic{The exact rank after sharing}
+\noindent An elementary AND produces a single term from page 5.
+Let $W$ be the affine space defined by all elementary affine
+gate rules, leaving the elementary AND outputs free. Its
+coordinates are the elementary inputs and elementary AND
+outputs. Its dimension is their total number.
+
+\begin{lemma}\label{rank}
+Using the retained logical runs and all masks, the elementary
+rows have affine hull $W\cap\{p=0\}$, of codimension one in $W$.
+\end{lemma}
+\begin{proof}
+Use coordinates on $W$. At each logical wire $i$ with value
+$L_i$, write its first $t$ shares as $U_i$ and its last as
+$L_i+\sum_j U_{ij}$. The first shares at a gate are sums
+of its own disjoint nonempty sets of fresh masks. At inputs
+they are free. Thus all the $U_{ij}$ can be included as
+independent coordinates in an invertible linear change of
+mask variables. Elementary input coordinates are equivalently
+the logical inputs and masks.
+
+For each logical product of wires $i,j$, the list of $k^2$
+elementary products is related by an invertible linear map
+to the list
+\[
+      U_{ia}U_{jb},\qquad U_{ia}L_j,\qquad
+      L_iU_{jb},\qquad L_i L_j\qquad (a,b\le t).
+\]
+Indeed changing shares to first shares and their full parity
+is invertible in each factor. Consider an affine identity in
+the free coordinates, evaluated with the logical run fixed.
+It is an identity of multilinear polynomials in the masks.
+
+The coefficients of $U_{ia}U_{jb}$ vanish since no parent
+pair repeats. The coefficient on each $U_{ia}$ is a constant
+plus a linear combination of the logical neighbors $L_j$.
+Lemma~\ref{ind} makes every one of those coefficients zero,
+including the constant. Remaining mask coordinates have only
+constant coefficients and these vanish as well.
+
+Only logical inputs, the constant and logical products remain.
+By Lemma~\ref{ind} the only relation is the zero value of
+the last product $o$. It is precisely $p=0$ since summing
+the final shares cancels all fresh masks. This form is
+nonconstant on $W$, where the last products are free.
+\end{proof}
+
+\sub{Avoiding the full mask cube}
+For a fixed logical run the recorded bits have mask degree
+at most two by the same expansion. Masks of weight at most
+two therefore suffice to span every mask setting. Select
+an augmented basis of genuine rows from these polynomial
+lists, retaining their logical settings and masks.
+
+\topic{Why even all short affine equations leave one}
+\sub{Exact frequencies and distinct rows}
+\noindent For fixed logical values each elementary bit uses
+only masks of its gate and its immediate parents. In particular
+the first shares of every gate use only its fresh masks.
+For every set of at most $t$ probes, list the nonzero binary
+linear forms on the union of those mask supports. There are
+$H=O_t(N^t)$ forms in all. Choose a vector hitting at least
+half of the remaining forms, remove those hit and repeat.
+Fix its bits by conditional expectation, as each unfinished
+parity is fair. The resulting span has size at most
+$2\max(1,H)$ and projects onto each required union.
+
+For each basis run on page 6 include the entire coset of its
+mask in that span, at the same logical input. Drop duplicate
+cosets per input. The parametrization is bijective, so these
+are distinct failures. There are $O_t(N^{t+1})$ rows.
+The local observation rule gives exact frequencies even
+within each nonempty parity class, as the parity depends
+only on the logical input. Every actual run belongs to the
+triple closure. Conversely each gate rule is enforced by
+its triples, giving exactly the actual runs.
+
+\sub{A short equation cannot use the terminal relation}
+Fix at most $t$ observed elementary positions. In $W$, we
+can change the parity without changing those positions.
+In the last gate choose one of the $k^2$ rows with no probe
+of its product, row masks or intermediate row calculations.
+Choose a column with no probe of a column sum, including
+the final shares. Both choices exist since $k>t$.
+
+Toggle the free product of the chosen row. If the chosen
+column is among the first $t$, also toggle the mask of that
+entry. Exactly the chosen entry of the finished row changes.
+Update the affine calculations. Probes see no change, since
+the last gate has no children. It follows that $W$ and
+$W\cap\{p=0\}$ have identical projections through order $t$.
+
+Every short affine equation on $S$ thus holds on $W$ by
+Lemma~\ref{rank}. The defining equations of $W$ already
+have arity at most three. This proves (1). The actual hull
+is between the two spaces and equals $W$ as soon as one
+run accepts. In particular the candidate larger space is
+computable from the table alone.
+
+\topic{Uniform input projections at linear order}
+\noindent For page 5 we need $G$ with $O(M)$ outputs,
+minimum nonzero weight $\Omega(M)$ and an $O(M)$-gate
+XOR circuit for $G^\top$. This is a linear encoding property
+of Spielman's construction [S]. Here is a derivation using
+the same recursive idea, to specify the uniformity needed.
+
+\sub{Sparse inputs}
+For every sufficiently large $n$ we build a linear map
+$A_n$ from $n$ bits to $\lfloor n/2\rfloor$ bits with
+$\wt(A_n v)\ge2\wt(v)$ for $\wt(v)\le\delta n$, for some
+fixed $\delta>0$. Use the eight-regular graphs on square
+numbers of vertices of [HLW, Theorem 8.2]. Make the walk
+lazy and take a fixed power. The bipartite graph between
+two copies of the vertex set given by this walk has constant
+degree $d=16^a$ and second normalized singular value at most
+$((8+5\sqrt2)/16)^a$. Count parallel edges separately.
+
+Choose a small constant $\eta>0$. For large fixed $a$ this
+singular value is at most $\eta/4$. We can also fix a linear
+map from $d$ to $d/8$ bits sending every nonzero word of
+weight at most $\eta d$ to weight at least $4\eta d$.
+Indeed a random matrix works by a union bound when
+$H_2(\eta)+H_2(32\eta)/8<1/8$, with $H_2$ binary entropy.
+Search at constant size.
+
+Use the least square $r$ with $rd\ge n$, so $rd\le2n$ for
+large $n$. Pad with zeros to the $rd$ edges, and apply the
+fixed map at each vertex on both sides. Pad output with zeros.
+For weight $w\le\delta n$, at most $w/(\eta d)$ vertices on
+each side see more than $\eta d$ ones. By splitting their
+indicators into constant and centered parts, the number of
+edges between the two heavy sets is at most
+\[
+           d(w/(\eta d))^2/r + (\eta/4)d\,w/(\eta d)
+           \ \le\ w/2
+\]
+for $\delta\le\eta^2/4$. At least $w/2$ active edges thus
+have a light endpoint, yielding at least $2w$ output ones.
+
+\sub{Recursion and transposition}
+For lengths doubling from an even base $n_0$, take
+$C_n(v)=(v,w,A_{2n}w)$ with $w=C_{n/2}(A_nv)$ of length
+$2n$. At the base pad to $4n_0$. Reduce $\delta$ to at most
+$1/n_0$. Nonzero $v$ gives weight at least $\delta n$.
+If $v$ is lighter, $w$ has weight at least $\delta n/2$ by
+induction, and if needed $A_{2n}$ doubles it.
+Pad $M$ to the next length. The circuit sizes sum geometrically.
+Reverse the wires, summing contributions at fan-out points,
+to compute the transpose in linear size.
+
+\topic{A contradiction with consistent local laws}
+\noindent Use an eight-regular graph on $h$ vertices as on
+page 8, before powering. Drop self-loops, keep parallel edges
+distinct and orient the edges arbitrarily. Every vertex set
+of size at most $h/2$ has edge boundary at least $\xi$ times
+its size, with $\xi=(8-5\sqrt2)/2$. This follows by applying
+the Laplacian bound to the centered indicator. Write $D$
+for the signed vertex-edge incidence matrix.
+
+Fix $q=2$ or $3$ and prescribe a unit charge $b_*$ at one
+vertex. The Tseitin equations on edge labels $e$ are
+\[
+                        De=b_* \quad\text{over }\mathbb F_q .
+\]
+They are inconsistent by summing the rows. Let
+$L=\lfloor\xi h/10\rfloor$. Removing any $3L$ or fewer edges
+leaves a unique component larger than half the vertices.
+Otherwise summing boundaries would give at least $\xi h$
+but count at most $6L$ deleted edge ends.
+
+\sub{Moving the unsatisfied equation}
+For any edge set $J$ of size at most $3L$, choose a vertex
+$r$ in that large component after deleting $J$. Define $\mu_J$
+as the law on $J$ obtained by uniformly sampling solutions of
+\[
+                          De=b_*-\mathbf e_r .
+\]
+The right hand side sums to zero, so a spanning tree supplies
+a solution. This is a uniform law on an affine space before
+and after projection. Moving $r$ within the component translates
+solutions by a signed path avoiding $J$. The projected law
+is unchanged. For nested sets the two large components are
+nested, so the laws agree on overlaps. Every vertex equation
+whose full star is observed holds with certainty, since its
+vertex is then isolated by deleting $J$.
+
+\sub{The phase of a small cut}
+For a field of characteristic different from $q$, pass to
+an extension with a primitive $q$-th root $\omega$. Use the
+characters $\chi_v(e)=\omega^{v\cdot e}$. For a vector
+$v=D^\top u$ supported on at most $3L$ edges define
+\[
+                 \lambda(v)=\omega^{u\cdot(b_*-\mathbf e_r)}
+\]
+using the large component after deleting its support.
+The definition is independent of the choices, since $u$ is
+constant there and unique up to a global constant.
+Whenever the union of supports has size at most $3L$,
+cut phases multiply under addition by using a common $r$.
+
+\topic{A degree argument in two forms}
+\noindent Page 9 supplies the two facts we need from the
+classical Tseitin arguments [BGIP, G]. Details matter here
+because the accepting record will have extra input and
+frequency constraints.
+
+\sub{Positivity over the reals}
+Use complex characters for the calculation. Define expectation
+on characters of support at most $2L$ from the local laws.
+It is $\lambda(v)$ for $v\in\im D^\top$ and zero otherwise,
+by averaging over the kernel of $D$. For characters of support
+at most $L$, the matrix of expectations of
+$\overline{\chi_v}\chi_w$ has entry zero between different
+cosets of $\im D^\top$. Within a coset choose one index $v_0$.
+Its entries are
+\[
+       \overline{\lambda(v-v_0)}\,\lambda(w-v_0).
+\]
+The union of the three supports has size at most $3L$.
+Each block is positive semidefinite. Thus the expectation of
+the square of any real linear combination of functions on at
+most $L$ edges each is nonnegative. The combination may
+involve all edges.
+
+\sub{Cancellation over a field}
+With $\operatorname{char}\ne q$, characters are a basis of
+functions on the full edge cube. For indices of support at
+most $L$ map each character to
+\[
+          [\chi_v]=\lambda(v-v_0)\,\mathbf e_{[v]},
+\]
+using one basis vector per coset, with $v_0=0$ in the zero
+coset. Write brackets for this linear map. In particular
+$[1]\ne0$.
+
+If a function of $J$, $|J|\le L$, vanishes on the support of
+$\mu_J$, its bracket is zero. Indeed on the corresponding
+full solution space on page 9, distinct cosets restrict to
+independent characters up to scalar factors. Within a coset
+the ratio of any two characters is exactly the phase of
+their difference. The ratios use only $J$, even if the
+chosen representative has larger support.
+
+If a sum has zero bracket, multiplying by another character
+preserves cancellation whenever all translated indices still
+fit the cutoff. Translation preserves the classes and all
+within-class differences. The ratio rule follows using the
+two translated indices and their representative. By linearity
+the same holds for a multiplier with sufficiently small
+Fourier support in each term.
+
+\topic{Putting the contradiction inside the computation}
+\noindent Given a fan-in two circuit $C$ of size $s\ge2$ including its
+inputs, take $\ell$ independent tapes for $C$ and $\ell$
+additional bits. Form $B_0$ by ANDing the OR of the answers
+with the OR of the additional bits. It vanishes at zero.
+
+For $h$ the least square at least $s\ell$, form two separate
+Tseitin tests $T_2,T_3$ on the graph of page 9. Use one bit
+per edge for $T_2$. For $T_3$ decode two bits onto three
+symbols, using any fixed surjection with a fixed section.
+Compute the bounded-size test at each vertex, ending it with
+a copy. Take the AND of these copied answers in a tree.
+Use independent inputs for the tests and set
+\[
+                           B=B_0\vee T_2\vee T_3 .
+\]
+Compile to the gate set of page 4 and apply pages 4--8.
+The two disjuncts $T_q$ are always false. They give a direct
+way to import proof complexity into the problem while leaving
+the decision unchanged.
+
+\sub{Size and acceptance}
+All tests together take $O(s\ell)$ logical inputs and gates,
+since the degree of the graph is bounded. The extra copies,
+controls and linear change keep this order, with
+$M=\Theta(s\ell)$ before (2). Recording all shared gates
+gives $N=\Theta_t(s\ell)$. These constructions and the samples
+of page 7 take deterministic polynomial time.
+
+Uniform elementary inputs give uniform logical inputs.
+By (2) the vector $\sigma=(u,b,v)$ of page 5 is uniform.
+The output $o$ is zero in the no case. In the yes case it
+is one with probability at least
+\[
+                    (1-2^{-\ell})^3\ge 1-3\cdot2^{-\ell}.
+\]
+Take $\ell$ a sufficiently large integer power of the circuit
+size, with exponent greater than $\alpha/(1-\alpha)$, plus
+a sufficiently large fixed constant. This gives
+$\ell-2\ge N^\alpha$ including at bounded sizes.
+Together with page 7 this proves the decision and rank
+assertions of Theorem~\ref{normal}.
+
+\sub{Which parts are needed for the rank?}
+One can omit both $T_q$ and the input change if only (1)
+and the reduction are wanted. Both contradictory tests are
+used to cover every field in a single family. The input
+change is used for joint uniformity on large sets of inputs.
+
+\topic{Accepting marginals on a linear number of columns}
+\begin{theorem}\label{laws}
+For some constant $\zeta>0$, on every output of the
+reduction there are consistent local laws on all subsets
+of at most $2d$ recorded columns, $d=\lfloor\zeta N\rfloor$.
+They obey every visible gate, have $p=1$, agree with the
+table through order $t$, and give independent fair bits on
+any set of at most $2d$ elementary inputs. Their moment
+matrix on monomials of degree at most $d$ is positive
+semidefinite.
+\end{theorem}
+\begin{proof}
+Choose one $T_q$. Set all controls $b,v$ to zero and fix
+the inputs of the other branches to zero. Use the edge labels
+of page 9 for this test via the section. Evaluate its vertex
+circuits locally, prescribing one at every final vertex copy
+and in the AND tree. Hence $B=o=1$. The only possible gate
+errors are at those copies, and they disappear whenever the
+corresponding star equations hold. Private copies and the
+controlled gates simply follow these prescriptions.
+
+Take $z$ and the masks independently uniform. Set $x$ by
+(2). For each logical wire prescribe the first $t$ shares
+as usual and the last as their sum plus its prescribed value.
+Form internal elementary bits from these parent shares.
+At fixed $z$ and masks every elementary bit is a function of
+at most $R=O_t(1)$ edge labels. Include in its scope the full
+stars needed for the gate and its immediate parents.
+Indeed the circuit for $G^\top$ reads only $z$, and each
+bit of $x$ needs at most one label. Above the vertex copies
+the AND tree has prescribed constant values.
+
+Choose $\zeta$ small enough that $R(2d+t+2)\le L$ and
+$2d$ is less than the code distance on page 8. On any
+requested set use $\mu_J$ for the union of scopes. The
+visible gates are correct, including the prescribed copies.
+The laws are compatible by projection. For $t$ probes the
+simulation on page 5 applies conditional on these labels.
+It uses only consistency at the probed gates, with fresh
+first shares at any other parent. This gives the table law.
+
+Consider at most $2d$ coordinates of $(x,z)$ at fixed
+relevant edge labels.
+A parity involving $x$ with coefficient $a\ne0$ has
+coefficient $Ga$ on $z$, which the observed
+$z$ bits cannot cancel by the distance bound. A parity on $z$ alone is
+balanced if nonconstant. Thus these logical inputs are jointly
+uniform. Sharing an independent fair logical bit produces
+$k$ independent fair bits, and the gate masks are independent.
+Finally a degree-$d$ monomial at fixed $z$ and masks uses
+at most $Rd$ labels. Page 10 gives positivity for sums of
+these monomials, and averaging preserves it.
+\end{proof}
+
+\topic{A lower bound for proving the parity}
+\noindent Use one variable per recorded bit and the Boolean
+equations $X_i^2=X_i$. Allow every polynomial equation
+on at most $t$ columns valid on $S$. This includes the
+indicators of forbidden patterns and all gate equations.
+Require the terminal bits to have odd parity, for instance by
+forbidding every even assignment to them. Over $\bin$ we may
+use the single equation $p+1=0$. Denote the system
+by $\calF$. Its Boolean solutions are exactly the accepting
+runs, since the triples recover the circuit.
+
+\begin{theorem}\label{lower}
+On no instances produced by Theorem~\ref{normal},
+refuting $\calF$ requires degree $\Omega_t(N)$ in polynomial
+calculus over any field and in real sums of squares.
+\end{theorem}
+\begin{proof}
+A sums of squares refutation writes $-1$ as a sum of squares
+plus polynomial multiples of equations written with right
+side zero. Degree bounds each summand before cancellation.
+For degree at most $d$ from page 12 apply the local moments.
+Squares have nonnegative expectation. Each multiple vanishes
+in expectation term by term in its multiplier since the
+union of its monomial and the equation uses at most
+$d+t+1\le 2d$ positions. This is impossible.
+
+Polynomial calculus takes linear combinations and multiplies
+a line by a variable. Degree is maximum total degree before
+Boolean reductions. Use $q=3$ in characteristic two and $q=2$
+otherwise. Fix $z$ and all masks in the map on page 12.
+Substitute the resulting functions of edge labels into each
+line. A monomial of degree at most $d$ has character expansion
+on at most $Rd$ edge positions. Each axiom has zero bracket.
+For a short equation this follows from agreement of local
+laws with $S$. Every label choice in the projected support
+and every fixed mask and $z$ choice has positive probability
+in that local experiment, so vanishing holds pointwise and
+over the field in question. Terminal and Boolean axioms
+hold directly. Page 10 gives cancellation for multiplication
+by any variable since $R(d+1)\le L$. Thus all derived lines
+have zero bracket, excluding the constant one.
+\end{proof}
+
+\sub{Every unexplained affine equation}
+On these no instances, deriving even one member of
+$\A(S)\setminus\A_3(S)$ from the local equations alone in
+polynomial calculus over $\bin$ takes linear degree.
+By (1) adding short affine equations would derive $p=0$,
+contradicting $p+1=0$ within the same bound.
+
+\sub{Fixing raw bits}
+Write $\ps$ for the moment functional on page 12.
+The sums of squares conclusion survives fixing any $r\le d/2$
+input bits to any values. For the corresponding indicator
+$J$ take moments $\ps[Jf]/\ps[J]$, with denominator $2^{-r}$.
+At degree at most $\lfloor d/2\rfloor$ positivity follows
+from $J^2=J$ and squaring $Jf$. The earlier local argument
+handles the equations, including the pins. These conditioned
+moments need not preserve the original frequencies.
+
+\topic{What a decision procedure can still use}
+\sub{A polynomial test under an extra assumption}
+\noindent For fixed degree $D\ge t+1$ form the space of
+polynomials on the $N$ variables of total degree at most
+$D$ over $\bin$. Include every local equation in range,
+the Boolean equations and the odd terminal condition. For
+each set of at most $t$ columns the starting equations are
+a kernel of evaluation on $S$. Compute a basis by binary
+elimination. Then repeat the following steps until stable.
+\begin{enumerate}
+\item Intersect the current space with the polynomials of
+degree at most $D-1$ by eliminating the top coefficients.
+\item Multiply a basis of the intersection by each variable
+and adjoin the products to the current space.
+\end{enumerate}
+Test whether one belongs to the final space. This computes
+exactly the polynomial calculus lines obtainable within
+degree $D$, by induction in both directions. The ambient
+dimension is $\binom{N+D}D$. A strict increase can occur
+at most that many times. For fixed $D$ this gives a
+polynomial-time decision algorithm on any family where
+each no instance has such a refutation. Without that extra
+assumption, finding one certifies no and failure to find
+one is inconclusive.
+
+\sub{What survives the additional information?}
+For the tables constructed here, the affine hull of any
+enlarged sample of real failures stays the same. In fact all
+failures lie in $W\cap\{p=0\}=\aff(S)$. Their small patterns
+already occur in $S$. Knowing the candidate extra dimension
+therefore does not by itself give a rule for choosing a tape
+that realizes it.
+
+Even after listing fewer than $2^{\lfloor d/2\rfloor}$ failed
+tapes, one can choose a prefix of $\lfloor d/2\rfloor$ bits
+missing from the list. Page 13 leaves a positive system of
+local moments for acceptance under that prefix on a no
+instance. This assertion concerns the specified equations.
+It gives no lower bound for arbitrary computations using the
+transcript.
+
+\sub{A global inference outside the test}
+The two extra branches on page 11 can be discarded by
+checking the incidence description and summing the vertex
+equations in the respective groups. This observation explains
+how the proof bound can coexist with an easy no instance,
+for example when the original $C$ is visibly zero.
+The open task is to decide the remaining bit for every
+total generator on page 3. The algebraic bounds give no
+obstruction to a different use of the circuit or its generator.
+
+\topic{Checks and sources}
+\sub{Finite checks}
+\noindent Compare \texttt{python3 check\_implication.py} with
+\texttt{implication-results.txt}. The script checks the logical
+rank and the rank after sharing on circuits of both answers,
+the last-gate projection argument, local laws of the edge
+systems, character cancellation and the degree closure on
+small Boolean examples. In the two controlled circuits,
+$69$ selected logical failures have augmented rank $25$
+in each case. On all $8192$ logical inputs the ranks are
+$25$ and $26$. After sharing, the retained runs with masks
+have augmented rank $1147$ against $1148$ for $W$.
+The complete four-bit check finds an odd point in the triple
+closure for $73$ of the $255$ nonempty subsets of even words.
+
+These checks isolate finite steps.
+They do not instantiate the asymptotic code constants or
+verify the general reduction formally.
+
+\sub{Relation to Kernel R}
+\begin{itemize}\bibformat
+\item \href{\rec}{What a table of failed runs can tell us},
+pages 2--8, supplies the decision problem, the guard, sharing
+and the construction of distinct rows. The new rank calculation
+uses private copies before products and independence after
+the change of basis on page 6.
+\item \href{\rep}{The first failed equation in a replay},
+page 2, finds one discrepancy that works everywhere on a
+yes instance. Here the quotient on page 2 is specified
+before deciding which case holds.
+\item \href{\hier}{A degree hierarchy for replaying failures},
+pages 9--14, studies tests on raw inputs. The proof bounds
+here allow variables for every recorded wire.
+\item \href{\pair}{The rank of the pairwise closure}, Theorem 6,
+uses a local substitution for polynomial calculus on ternary
+tables. Here binary triples determine a unique run, and the
+construction also controls positivity and large input marginals.
+\end{itemize}
+
+\sub{External references}
+\begin{itemize}\bibformat
+\item {}[HLW] S. Hoory, N. Linial and A. Wigderson,
+\doi{10.1090/S0273-0979-06-01126-8}{Expander graphs and their
+applications}, Theorem 8.2.
+\item {}[S] D. A. Spielman,
+\href{https://cs.yale.edu/homes/spielman/Research/ITsuperc.pdf}{Linear-time
+encodable and decodable error-correcting codes}, Sections 2
+and 5, for recursive encoding with expanders.
+\item {}[BGIP] S. Buss, D. Grigoriev, R. Impagliazzo and
+T. Pitassi, \doi{10.1006/jcss.2000.1726}{Linear gaps between
+degrees for the polynomial calculus modulo distinct primes}.
+\item {}[G] D. Grigoriev,
+\doi{10.1016/S0304-3975(00)00157-2}{Linear lower bound on
+degrees of Positivstellensatz calculus proofs for the parity}.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

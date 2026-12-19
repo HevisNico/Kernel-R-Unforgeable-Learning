@@ -1,0 +1,819 @@
+\input{../layout}
+\hypersetup{pdftitle={A degree hierarchy for replaying failures},
+ pdfsubject={Polynomial changes of tape coordinates, deterministic search and the limits of input tests}}
+\renewcommand{\running}{A degree hierarchy for replaying failures}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\cube}{\bin^n}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/621d290730676c863a89f272bf5ef4d24777584b/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\rec}{\pastdir/records.pdf}
+\newcommand{\rep}{\pastdir/replay.pdf}
+\newcommand{\coord}{\pastdir/coordinates.pdf}
+\newcommand{\esc}{\pastdir/escape.pdf}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\prgap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\Disc}{\operatorname{disc}}
+\newcommand{\codim}{\operatorname{codim}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{A degree hierarchy\\for replaying failures}
+\noindent A table of failed computations can specify every gate
+through its triples. How much does it help to follow only the
+equation that detects acceptance? Can a change of coordinates
+make that equation simpler?
+
+\sub{A positive result}
+Use $n$ input bits and $N$ recorded columns. On yes instances
+let the rejection density be at most $2^{-d}$, with $d\ge4$.
+Suppose some permutation of the tape cube of fixed binary
+degree $D$ gives a partition into affine spaces of codimension
+at most $d+O(\log N)$ on which acceptance is quadratic.
+A fixed polynomial list finds a witness. The algorithm needs
+neither the permutation nor the partition. Pages 2--3 also
+give a backward procedure on explicit gate equations.
+
+\boxnote{\textbf{One more degree.} For every fixed $h\ge1$ we
+construct genuine replay tables with $d=N^\alpha$ on which
+degree $h+1$ suffices. After \emph{every} input permutation
+of degree at most $h$, each affine space meeting the failures
+on which acceptance is quadratic has codimension $\Omega(N)$.
+In particular, for $h=1$ the obstruction survives every
+replay order and every choice of affine branches.}
+
+\sub{What can be hidden from the input bits?}
+The construction preserves a table with exact frequencies
+through any fixed order $t\ge3$ and just one possible extra
+binary dimension. It makes the uniform law on \emph{all}
+rejected tapes exponentially close to uniform on polynomial
+sign tests of bounded degree.
+
+Page 10 shows an exponential gap for majority votes of the
+two degrees. Page 11 treats tests of degree $N^\gamma$ for
+$0<\gamma<(1-\alpha)/2$. Even the resulting promise on
+rejected inputs retains the general decision problem.
+
+Pages 12--14 compare the \emph{stored} inputs with all
+rejections. For any fixed degree and inverse polynomial
+accuracy we can make both laws fool the tests. At growing
+degree a test learned from the table can distinguish the
+two laws almost perfectly. Yet below an explicit degree
+threshold no nonzero polynomial in the raw inputs can
+certify acceptance. On the recorded wires a parity suffices.
+
+\lead{Scope} The hierarchy concerns descriptions of the
+acceptance predicate. It gives no lower bound for general
+search algorithms and does not settle $\mathsf P$ versus
+$\mathsf{RP}$. Exponents used in uniform constructions are
+fixed rationals.
+
+\topic{Working backwards from one equation}
+\noindent Write $S$ for the table and $X$ for all actual runs.
+The terminal parity $p$ vanishes on $S$. On yes instances the
+span of $(1,x)$ for $x\in X$ exceeds that for $x\in S$ by one
+dimension. Thus every affine relation of $S$ is either always
+true or violated exactly on the accepting runs.
+
+In a replay replace every column that is affine in earlier
+columns on $S$ by that expression. Retain the gate if it
+increases rank. The \href{\rep\#page=2}{first failed equation}
+lemma gives a list of discrepancies. If acceptance is possible,
+one fixed discrepancy equals $p$ on every tape. Any discrepancy
+equal to one witnesses acceptance. An affine constraint on
+inputs alone can be violated immediately.
+
+\sub{Eliminating a retained gate}
+Treat the inputs and retained gate values as formal bits.
+A discrepancy is quadratic in these variables. Process retained
+gates backwards, keeping a quadratic $P$ and affine equations
+describing the current branch. Write
+\[
+           z=G(a,b),\qquad P=P_0+zL ,
+\]
+where $a,b,L$ are affine in earlier variables and $G$ is binary.
+Work modulo $x_i^2=x_i$.
+\begin{itemize}
+\item Substitute for $z$ if the result stays quadratic and all
+branch equations stay affine. In particular an unused gate
+costs nothing. A constant $L$ creates no cubic term.
+\item If a branch equation needs $z$ and the substitution
+would make it nonlinear, split on $a$. On either side $G$
+is affine and can be substituted in every expression.
+\item Otherwise, if only the objective would become cubic,
+split on $L$. On side $L=c$ replace $P$ by $P_0+cG(a,b)$.
+\end{itemize}
+Keep the splitting equation. Discard inconsistent affine systems.
+Each operation preserves the value on its branch. End leaves
+are disjoint affine spaces of inputs. On each, values on the
+weight-two ball in free coordinates determine $P$ exactly.
+The cost is polynomial per visited node. A large tree is possible.
+
+\sub{The coefficient can be cheaper than either parent}
+For $P=c\sum_i a_i b_i$ on independent bits, one split on $c$
+suffices after reduction by the branch equation. In a forward
+calculation that makes every product affine, each disjoint
+parent plane needs a separate direction. The comparison is
+between two ways of processing this expression.
+
+\topic{A list for a hidden change of coordinates}
+\noindent For a nonempty proper rejection set $R\subset\cube$
+let $p=\ind[\cube\setminus R]$. The degree of a permutation
+$T$ is the maximum multilinear degree of its output bits in
+the original tape. We use no bound on its inverse.
+
+\begin{theorem}\label{positive}
+Suppose $|R|/2^n\le 2^{-d}$ with $d\ge4$. For some degree
+at most $D$ permutation $T$, suppose $p\circ T^{-1}$ is
+quadratic on each cell of a partition into affine spaces of
+codimension at most $d+s$, $s\ge0$. There is an explicit
+list with seed length
+\[
+         O\big(D\log(n+1)+D\,2^D(s+1)\big)
+\]
+on which at least half the trials accept.
+\end{theorem}
+\begin{proof}
+A nonzero quadratic on a binary cube has weight at least
+one quarter of the cube. Fix all variables outside a monomial
+of highest degree and use that its coefficient survives.
+Apply this to the rejection indicator on each cell meeting
+$T(R)$. The union of these cells has density at most $4\cdot
+2^{-d}$, and there are at most $4\cdot2^s$ such cells.
+
+Use a list fooling binary degree-$D$ polynomial signs to
+error $\eps=2^{-\lceil s\rceil-4}$ in absolute mean. The
+image list under $T$ has bias at most $\eps$, since a
+nonconstant character composed with $T$ is such a sign
+with mean zero. The indicator of an affine space is an
+average of signed characters. Summing over occupied cells
+bounds the rejection fraction by $4\cdot2^{-d}+4\cdot2^s\eps
+\le1/2$.
+
+By Viola's Theorem 2 [V], sum $D$ independent words of
+bias at most $(\eps/16)^{2^{D-1}}$. The resulting error in
+sign expectation is at most $\eps$. Enumerate the seeds
+of the \href{\esc\#page=6}{power construction} for those
+words, keeping repetitions. This gives the stated length.
+\end{proof}
+
+\sub{Using the list}
+For fixed $D$ and $s=O(\log N)$ use any valid replay on
+the original tapes. The proof may use the partition of the
+single correct discrepancy from page 2. There is no need to
+identify that discrepancy or visit the leaves. An empty
+rejection set is immediate. The hypothesis is required only
+on yes instances, since every positive answer is checked.
+
+\topic{Changing the inputs of a genuine table}
+\noindent We use the \href{\rec\#page=2}{explicit table promise}.
+All inputs have unique extensions by gates of fan-in at most
+two. Every set of at most $t$ columns has the same joint law
+on the table and in the full population. All table rows
+reject. In the nontrivial case one more dimension appears
+and the rejection fraction is at most $2^{-N^\alpha}$.
+We budget $N$ after the transformation.
+
+\sub{A map before the old computation}
+Let $b\in\bin^m$ denote the old input. We want
+\[
+                    b=x+Q(z)
+\]
+for a map $Q$ given by a binary circuit. Keeping both $x$
+and $b$ as public wires can reveal the bias of an output of
+$Q$ in a pair of columns. A polynomial table may be unable
+to realize such a frequency exactly.
+
+Set $l=t+1$. Compute the circuit for $Q$ with $l$ shares
+per logical bit as on \href{\rec\#page=5}{pages 5--7 of the
+table note}. The input bits of $z$ are XORs of disjoint groups
+of $l$ fresh input bits. For each product use all pairwise
+products of parent shares as terms. For sums use individual
+shares as terms. Share every term anew with $t$ independent
+mask bits and the term plus their sum. Add by columns. Record
+all elementary gates, including the intermediate XORs. Use
+unary rules for repeated arguments.
+
+Let $B_{ji}$ be the shares of $Q_j(z)$. Supply $ml$ more raw
+input bits $A_{ji}$ and compute with ordinary XOR gates
+\[
+        Z_{ji}=A_{ji}+B_{ji},\qquad b_j=\sum_{i=1}^{l} Z_{ji}.
+\]
+Record the successive sums for $b_j$ and identify this output
+with the old input column. All old gates then operate as before.
+Here $x_j=\sum_i A_{ji}$ is a mathematical coordinate only.
+
+\sub{A bijective parametrization}
+For fixed shared computation of $Q$, choose $b$ and independent
+bits $\rho_{ji}$ for $i<l$. Set the first $t$ bits of $Z_j$ to
+$\rho_j$ and the last to $b_j+\sum_{i<l}\rho_{ji}$. Set $A=Z+B$.
+Thus the uniform input law factors into the old uniform tape,
+the uniform inputs of the shared circuit, and uniform $\rho$.
+The new rejection density equals the old one.
+
+\topic{A polynomial table of honest failures}
+\noindent Assume we can list polynomially many logical tapes
+$z$ whose augmented circuit records span all such records of
+$Q$. Page 7 supplies them. In the shared circuit write $r$ for
+all masks, including the first $t$ shares of every input.
+
+\sub{Which rows to keep}
+Take the Cartesian product of the old table rows, the chosen
+logical tapes, a small set of masks $r$ and a small set of
+vectors $\rho$. Use page 4 to generate the new input and record.
+The two mask sets can be chosen independently, uniform through
+a sufficiently large constant order depending only on $t$,
+and containing the weight-two ball.
+The \href{\rep\#page=6}{coset construction} gives such sets
+in polynomial time. This produces distinct rows since the
+parametrization is bijective. All fail.
+
+\sub{Local laws}
+Fix $b,\rho$. Each observed $A$ bit needs just one $B$ bit.
+Each observed $Z$ bit or partial sum is already determined.
+After accounting for probes in the shared circuit itself,
+at most $t$ hidden probes are needed. Their joint law for
+uniform $r$ is independent of $z$ by the
+\href{\rec\#page=6}{sharing lemma}. At fixed $z$ each elementary
+bit uses masks only of its gate and its immediate parents.
+The first $t$ outgoing shares of a gate depend only on its own
+fresh masks. Thus the small mask set reproduces this joint law.
+
+Each probe outside the old record needs at most one old $b_j$
+and at most one block $\rho_j$. Together with direct old probes
+this costs at most $t$ old columns and $t^2$ bits of $\rho$.
+Averaging proves equality with the full population. The proof
+also preserves separate equality within each nonempty parity
+class whenever the old table has that property.
+
+\sub{Spans and reconstruction}
+At fixed masks the shared record is affine in the logical
+record, since a product of logical parents can be replaced
+by the corresponding gate output. At fixed logical tape it is
+quadratic in the masks. The selected rows therefore span every
+augmented shared record by interpolation. The new record is an
+injective affine embedding of the old record, the shared record
+and $\rho$, which can all be read back. Augmented ranks of a
+Cartesian product add after subtracting one from each rank.
+Only the old factor can contribute a rank difference.
+
+Every triple of every actual row occurs in the new table.
+Conversely all gate equations are enforced by triples.
+Thus unique reconstruction and the dimension gap both survive.
+
+\topic{Spreading a change across many blocks}
+\noindent We need a binary linear map $G:\bin^m\to\bin^M$
+with distance at least $\delta M$, meaning that every nonzero
+input has at least that many ones in its image. We also need
+a small XOR circuit for $G^\top$. The following elementary
+choice exploits the slack between $m$ and $M$.
+
+\begin{lemma}\label{code}
+Fix $0<\beta<\lambda\le1$ and a positive constant $c$.
+Suppose $m\le N^\beta$ and $M=\lfloor cN^\lambda\rfloor$.
+For large $N$ we can construct such a map with constant
+$\delta>0$ and at most $M+o(N^\lambda)$ two-input XOR gates
+for $G^\top$, in polynomial time.
+\end{lemma}
+\begin{proof}
+First encode $r$ bits as coefficients of a polynomial of
+degree below $r$ over the field of size $q$, the least power
+of two at least $2r$. Evaluate at all $q$ points. At least
+half the symbols are nonzero for a nonzero message.
+
+Encode each symbol of $j=\log_2 q$ bits by $8j$ binary linear
+forms. Greedily choose each form minimizing the sum of
+$2^{-\wt}$ over nonzero symbols, with weight measured on
+outputs so far. A uniform choice multiplies the expected sum
+by $3/4$, since on any nonzero symbol the new bit is fair.
+The final sum is at most $2^j(3/4)^{8j}<2^{-j}$. Hence every
+nonzero symbol has weight at least $j$. All choices can be
+enumerated. The binary map has length $b=O(r\log(2r))$
+and relative distance at least $1/16$.
+
+Choose a fixed integer $a$ with $\beta(1+1/a)<\lambda$ and
+$r=\lceil m^{1/a}\rceil$. Pad the message with zeros into
+an $a$-dimensional array of side $r$. Apply the binary map
+along every axis in turn. Each nonzero line produces at
+least $b/16$ nonzeros. Inductively the final weight is at
+least $(b/16)^a$, by encoding one nonzero input slice first
+in the other axes and then encoding each resulting nonzero
+line along the last axis.
+
+Repeat this length-$b^a$ array $\lfloor M/b^a\rfloor$ times
+and pad with zeros. Since $b^a=o(M)$ we can take
+$\delta=16^{-a}/2$. For the transpose sum the repeats first,
+then apply the transposed binary maps in reverse order and
+discard padded positions. Direct XORs for the axis maps cost
+$O(a r b^a)=o(N^\lambda)$ beyond the at most $M$ additions
+of repeats. Field presentations can be found by trial division
+over binary polynomials in time polynomial in $q$.
+\end{proof}
+
+\topic{Two choices for the block function}
+\noindent Use $M$ disjoint blocks of raw logical inputs
+$z_1,\ldots,z_M$. With the map on page 6 set
+\[
+             Q(z)=G^\top\big(F(z_1),\ldots,F(z_M)\big).
+\]
+For every nonzero $v\in\bin^m$ the bit $v\cdot Q$ is the
+XOR of $F$ on at least $\delta M$ blocks. For either choice
+below we bound, for every binary polynomial $P$ of degree
+at most $h$,
+\[
+                 \left|\E_z(-1)^{P(z)+v\cdot Q(z)}\right|
+                        \le 2^{-\tau M}.                     \tag{1}
+\]
+
+\sub{Fixed $h\ge1$}
+Take $F$ to be the product of $h+1$ bits. Let $w=\wt(Gv)$.
+Group the active blocks by their bit positions. Square and
+apply Cauchy--Schwarz outside the first group, making two
+independent copies of it. Repeat for the next $h-1$ groups.
+The original absolute expectation raised to $2^h$ is at
+most the mean sign of the sum over all corners.
+
+Each surviving monomial of $P$ uses all $h$ paired groups,
+so is independent of the last group. In each active block
+the coefficient on the last bit is the product of the $h$
+pair differences. These coefficients are independent across
+blocks and are one with probability $2^{-h}$. Averaging over
+the last group gives zero unless all vanish. The powered
+bound is therefore $(1-2^{-h})^w$. This proves (1) with
+$\tau=-\delta 2^{-h}\log_2(1-2^{-h})$.
+
+\sub{Growing $h$}
+For odd $L=64h^2+1$ use $F=\Maj_L$. Fix the unused blocks.
+The correlation theorem of Chattopadhyay et al. [CHLLTV]
+bounds (1) by $(4h/\sqrt L)^w\le2^{-w}$. Use $\tau=\delta$.
+
+\sub{Generating a spanning set of logical runs}
+For products of fixed length use all settings within each
+block separately. For majority add bits on a balanced tree,
+keeping binary counts. Level $i$ needs $O(i)$ gates per node
+for $O(L)$ total gates, padding to a power of two if needed.
+For each count at a node retain actual assignments forming
+an augmented basis of its subtree records. Combine child bases
+for every pair of counts, then select bases for the new counts.
+This works because the connecting gates are fixed at given
+child counts and the two subtrees are independent. There are
+polynomially many choices. Use the resulting sets one block
+at a time with the rest fixed, including one common baseline.
+The final XOR circuit is affine, so these rows suffice.
+
+\topic{What even all the failures can hide}
+\noindent Let $R$ be the set of rejected elementary tapes
+after page 4, with dummy input bits allowed. Write
+\[
+ \Disc_h(R)=\max_{\deg P\le h}
+      \left|\E_{u\in R}(-1)^{P(u)}-\E_{u\in\cube}(-1)^{P(u)}\right|.
+\]
+All means are uniform, and $P$ is a binary multilinear
+polynomial in the raw tape bits. The table $S$ need not
+itself fool these tests.
+
+\begin{theorem}\label{hide}
+With (1), $\Disc_h(R)\le(2^m-1)2^{-\tau M}$, for every
+nonempty old rejection set.
+\end{theorem}
+\begin{proof}
+Write $f$ for the old rejection indicator divided by its
+density. It has mean one and every normalized Fourier
+coefficient has absolute value at most one. Under uniform
+elementary inputs the normalized new rejection indicator is
+$f(x+Q(z))$. Expand it in binary characters and subtract one.
+For any test $P$ the discrepancy is a sum over $v\ne0$ of
+coefficients times
+\[
+              \E(-1)^{P+v\cdot x+v\cdot Q(z)} .
+\]
+Make an invertible linear change from the input shares of
+$z$ to $z$ and all but the last share of each bit. Fix all
+coordinates other than $z$, including $A$ and all gate masks.
+The remaining polynomial $P+v\cdot x$ still has degree
+at most $h$. Apply (1) and sum the bounds.
+\end{proof}
+
+\sub{Consequences for small systems of observations}
+Put $\eta=\Disc_h(R)$. Any set $B$ defined by simultaneous
+binary polynomial equations of degree at most $h$ satisfies
+\[
+              |\Pr_R[B]-\Pr_{\rm uniform}[B]|\le\eta .
+\]
+Indeed its indicator is the average of signs of all sums of
+the equations, with each right hand side moved to the left.
+Even an adaptive decision tree of $j$ such tests has advantage
+at most $2^j\eta$ in acceptance probability, by summing
+over leaves. In particular any such tree recognizing
+$R$ exactly needs at least $(1-\Pr[R])/\eta$ leaves reporting membership
+when $\eta>0$. This count does not restrict algorithms
+inspecting the recovered circuit.
+
+If $\eta<2^{1-h}$, every degree at most $h$ polynomial
+vanishing on $R$ vanishes everywhere. Otherwise a nonzero
+polynomial has density at least $2^{-h}$ by the monomial
+argument on page 3. Thus evaluations of all monomials through
+degree $h$ on the failures have full column rank over $\bin$.
+
+\topic{A strict hierarchy under genuine triple replay}
+\begin{theorem}\label{strict}
+Fix $t\ge3$, $0<\alpha<1$ and integer $h\ge1$. There are
+polynomially constructible yes tables of unbounded length
+$N$ satisfying the full table promise with $d=N^\alpha$.
+After a degree at most $h+1$ change, the acceptance predicate
+is constant on cells of codimension $d+O_t(\log N)$.
+After \emph{any} degree at most $h$ permutation, each affine
+space meeting the rejections on which acceptance is quadratic
+has codimension $\Omega(N)$.
+\end{theorem}
+\begin{proof}
+Use the \href{\rep\#page=7}{earlier visible controls example}
+before its final padding. It has $u$ public bits, $u$ a large
+power of two, and rejects exactly when those bits lie in
+a set $C$ of size $u^{O_t(1)}$. Its size is $O_t(u\log^4 u)$.
+Use the same final length
+\[
+         N=\left\lfloor(u-\lceil\log_2|C|\rceil)^{1/\alpha}
+                \right\rfloor .
+\]
+Thus $d\le u-\log_2|C|$ and $u=d+O_t(\log N)$.
+The total old input length $m$ is at most $N^\beta$ for any
+fixed $\alpha<\beta<1$ and sufficiently large $u$.
+
+Transform all $m$ old inputs as on pages 4--7 with the product
+choice, $\lambda=1$ and $M=\lfloor cN\rfloor$. A sufficiently
+small fixed $c>0$ leaves room for the original table, the
+shared computation and the added columns. Each logical gate
+costs $O_t(1)$ columns. Fill to $N$ by the
+\href{\rep\#page=6}{free input padding rule}. Now
+$\eta=\Disc_h(R)\le2^{-\Omega(N)}$ by Theorem~\ref{hide}.
+
+Replace the last raw $A$ share in each group by $b_j$ and
+keep the other raw bits. This is a triangular involution of
+degree at most $h+1$. Fixing the $u$ public coordinates
+determines the answer. Theorem~\ref{positive} applies.
+
+For any permutation $T$ of degree at most $h$ and affine
+space $F$ of codimension $k$, the set $B=T^{-1}(F)$ is a
+system as on page 8. Therefore
+\[
+          \Pr[R\mid B]\le \Pr[R]\,(1+2^k\eta).
+\]
+For $k$ smaller than a suitable positive constant times $N$
+this is below $1/4$. If $F$ meets $T(R)$ and the transformed
+readout is quadratic there, its failure fraction is at least
+$1/4$, a contradiction.
+\end{proof}
+
+\topic{An exponential gap for majority votes}
+\noindent A vote is a sign $\chi=(-1)^P$ on the raw inputs.
+Its degree is that of the binary polynomial $P$. Signs of
+either orientation are allowed, as are constants.
+
+\begin{theorem}\label{vote}
+On the tables of Theorem~\ref{strict}, a strict majority of
+polynomially many degree at most $h+1$ votes recognizes
+rejection. Every strict majority of degree at most $h$ votes
+doing so needs $2^{\Omega(N)}$ votes.
+\end{theorem}
+\begin{proof}
+More generally suppose $H=a+\sum_i w_i\chi_i$ is at least
+one on $R$ and at most $-1$ off $R$. Write $U$ for the
+uniform law on tapes, $\rho=U(R)$. For degree at most $h$,
+\[
+  2(1-\rho)\le \E_R H-\E_U H
+          \le \Disc_h(R)\sum_i|w_i|.
+\]
+This gives the lower bound for votes of unit weight. Ties
+can be removed by doubling and adding a constant vote. For
+arbitrary real weights this only bounds total absolute weight
+at unit margin.
+
+For the upper bound let $b'$ be the $u$ recovered public bits
+from page 9 and $K=|C|$. Take an explicit list $A$ of $u$-bit
+vectors of bias at most $1/(4K)$ as on page 3. Then
+\[
+  J=\frac1{|A|}\sum_{c\in C}\sum_{a\in A}(-1)^{a\cdot(b'+c)}
+  \qquad\text{satisfies}\qquad
+  |J-\ind[b'\in C]|\le 1/4 .
+\]
+Each summand has degree at most $h+1$. The sign of
+$2|A|J-|A|$ gives the required majority by taking two
+copies of every summand and $|A|$ negative votes.
+\end{proof}
+
+\sub{A criterion for the list method}
+Define $\Delta_h$ by minimizing the discrepancy on page 8
+over \emph{all} probability laws supported on $R$. Finite
+minimax gives
+\[
+   \Delta_h=\max_V\min_{x\in R}\big(V(x)-\E_U V\big),
+\]
+where $V$ ranges over convex combinations of degree at most
+$h$ votes. Use the matrix $\chi(x)-\E_U\chi$ with rows in
+$R$ and columns the votes. Maximizing over columns includes
+both signs, and minimizing over rows allows every such law.
+
+Any list fooling these votes to error strictly below
+$\Delta_h$ must escape $R$. On page 9, $\Delta_h$ is
+exponentially small, whereas $J/K$ gives
+$\Delta_{h+1}\ge (1/2-\rho)/K$. A small value permits an
+accurate imitation of uniform using only failures. A particular list may still escape.
+
+\topic{The general problem survives a growing degree}
+\noindent Fix $t\ge3$, $0<\alpha<1$ and
+$0<\gamma<(1-\alpha)/2$. Put $h=\lfloor N^\gamma\rfloor$.
+The following statement concerns the full failure population,
+even though an input instance gives only its short table.
+
+\begin{theorem}\label{hard}
+There is a constant $\kappa>0$ such that deterministic
+polynomial-time decision for the table problem with the
+additional promise
+\[
+               \Disc_h(R)\le 2^{-\kappa N^{1-2\gamma}}
+\]
+is equivalent to $\prgap$. One may also require the local
+frequencies to match within each nonempty parity class.
+\end{theorem}
+\begin{proof}
+Use the \href{\rep\#page=6}{padding reduction}, stopping
+before the free inputs are added. Choose
+$\alpha<\beta<1-2\gamma$. For initial circuit size $s$,
+choose the number of repetitions $l$ as a sufficiently large
+fixed power of $s$ plus a sufficiently large constant.
+The old table uses $O_t(sl)\le N^\beta$ columns with
+$N=\lfloor(l/2)^{1/\alpha}\rfloor$. The old yes rejection
+density is at most $3\cdot2^{-l}\le2^{-N^\alpha}$.
+
+Apply pages 4--7 with the majority choice,
+$\lambda=1-2\gamma$ and $M=\lfloor cN^\lambda\rfloor$.
+The shared circuit needs $O_t(Mh^2)+o(N)$ columns. Choose
+$c$ small enough and pad with free inputs to length $N$.
+The uniform input bijection preserves the exact density and
+the table construction preserves all other promises.
+The bound on page 8 gives the claimed inequality since
+$m\le N^\beta=o(M)$. Bounded sizes are absorbed by the
+initial additive constant. All steps are polynomial in $s$.
+
+A solver on these tables now solves the original circuit
+promise, implying $\prgap$ by the
+\href{\rec\#page=3}{decision reduction}. The converse is the
+unrestricted upper bound under that equality.
+\end{proof}
+
+\sub{What this excludes}
+For each fixed $h$ the same argument with products gives
+error $2^{-\Omega(N)}$. Thus a proof requiring every yes
+instance to admit a shallow partition from page 3 for one
+fixed degree cannot cover all tables. A proof using learned
+gate values may still work. In the constructed examples one
+can prescribe the old input if the wiring of page 4 is known,
+by choosing the last $A$ shares after evaluating the shared
+circuit. The construction does not hide the old computation
+from a reader of its wires.
+
+\topic{Distinct samples with prescribed rows}
+\noindent To control the input law of the stored table itself,
+we need a uniform set. A list with repetitions could change
+the local laws when duplicate rows are discarded.
+
+\begin{lemma}\label{samples}
+Fix positive integers $D,a,b,c$. On $l\le N$ bits, given at
+most $N^b$ prescribed points, we can construct in polynomial
+time a set containing them, uniform through order $a$, whose
+uniform law fools every degree at most $D$ polynomial sign
+to error $\eps=N^{-c}$.
+\end{lemma}
+\begin{proof}
+Take $q=2^j$ a sufficiently large polynomial in $N$, with
+$j=O(\log N)$. Use the full cube if $l<2Dj$.
+For independent uniform $u,v$ in the field of size $q$, take
+the first $l$ bits of
+\[
+             (v,vu,vu^2,vu^3,\ldots)
+\]
+in a fixed binary basis. Its bias is at most $l/q$. Indeed,
+for fixed nonzero binary functional $\lambda$, every binary
+functional of a field element $z$ is uniquely $\lambda(wz)$.
+Thus a nontrivial parity is $\lambda(vP(u))$ for a nonzero
+polynomial of degree below $l$.
+
+Sum $D$ independent words. Choose $q$ so
+$l/q\le(\eps/48)^{2^{D-1}}$. Page 3 gives sign error at
+most $\eps/3$. Condition on distinct $u$'s and nonzero $v$'s.
+This changes each mean by at most
+$2(D+\binom D2)/q\le\eps/3$. Every sum now has exactly $D!$
+representations. Subtract two representations and combine
+equal locations. The first $2D$ field elements give a
+Vandermonde system on at most $2D$ distinct locations.
+Every coefficient vanishes, proving uniqueness up to order.
+Enumerate this uniform set of size $B=\binom qD(q-1)^D$.
+Adjoin the missing prescribed points, with $2N^b/B\le\eps/3$.
+Write $E$ for the resulting set.
+
+Choose the least $k$ with $2^k>4\sum_{i=1}^a\binom li$.
+If $2^l\le4\cdot 2^k|E|^2$, use the whole cube. Otherwise a
+uniform binary $l\times k$ matrix $W$ has expected number of
+violations below $1/2$ for the requirements
+\[
+  Wz\notin E+E\quad(z\ne0),\qquad
+  W^\top y\ne0\quad(1\le\wt(y)\le a).
+\]
+Count the first violations separately for each forbidden
+value. Fix entries by conditional expectation. For each
+event the required parity equations use disjoint rows or
+disjoint columns, so its conditional probability is computable.
+The set $E+\operatorname{im}W$ consists of disjoint translates
+of $E$ and is uniform through order $a$. Translation preserves
+the sign error bound, and zero translation keeps all
+prescribed points.
+\end{proof}
+
+\topic{The stored inputs can also fool the tests}
+\noindent Write $S_{\rm in}$ for the input projection of the
+table. Its uniform law gives each distinct row equal weight.
+Fix any positive integers $k,c$.
+
+\begin{theorem}\label{stored}
+Theorem~\ref{hard} still holds with the simultaneous promise
+$\Disc_k(S_{\rm in})\le N^{-c}$. The tables of
+Theorems~\ref{strict} and~\ref{vote} can also satisfy this
+bound with $k=h$. The polynomial size may depend on $k,c$.
+\end{theorem}
+\begin{proof}
+For page 11 use the sum of two independent block maps as
+the single logical circuit on page 4,
+\[
+           b=x+Q_1(z_1)+Q_2(z_2).
+\]
+Use products of $k+1$ bits on $\Theta(N)$ blocks for $Q_1$
+and the growing majority construction of page 11 for $Q_2$.
+Take both constants small enough. The extra output XORs
+cost $O_t(m)$ columns. The product of the two spanning
+sets from page 7 suffices because the final XORs are affine.
+For the full failure population the page 8 bound for $Q_2$
+still holds. Fixing $z_1$ just translates the old failure set
+in the Fourier argument. For page 9 use $Q_1$ alone.
+
+Use independent sets from Lemma~\ref{samples} with degree
+$D=k(k+1)$ and error $N^{-c-1}$ for $z_1,z_2$, all masks $r$,
+the independent $\rho$ bits on page 4 and free padding bits.
+Prescribe the spanning sets of logical inputs and the balls
+required for the masks and padding. Use sufficiently high constant local
+order for the masks and padding. Thus the original exact laws
+and augmented ranks are preserved.
+
+Fix any old input $b$ and any $z_2$. In the remaining
+parameters every new raw input bit has degree at most $k+1$.
+Indeed the first $t$ output shares use only fresh masks and
+the last is their sum plus $Q_1+Q_2$. Replace each remaining
+sampled factor in turn by the uniform cube. Conditioning on
+the others, a degree-$k$ sign changes in mean by at most
+$N^{-c-1}$ per replacement.
+
+Now $A$ is uniform subject to $x=b+Q_2(z_2)+Q_1(z_1)$
+at fixed $z_1,r$. By page 8 applied to the singleton
+$\{b+Q_2(z_2)\}$ and $Q_1$, dropping this constraint costs
+$2^{-\Omega(N)}$ in sign mean. The first $t$ input shares for each bit of
+$z_2$ are still independent and uniform at this step. With $A$ now independent,
+all raw bits are affine in $z_2$ at fixed other parameters.
+Replacing its sample costs at most $N^{-c-1}$ again.
+This leaves the uniform raw cube. The total is at most
+$N^{-c}$ for large $N$, uniformly in the old table row.
+\end{proof}
+
+\topic{A test separating the table from all failures}
+\noindent The restriction to fixed $k$ for the stored inputs
+on page 13 is necessary. Write $n$ for the number of input
+bits. On the constructed families $n=\Omega(N)$ from the
+product blocks alone.
+
+\begin{proposition}\label{scarce}
+Suppose $n\ge N^\theta$ and $|S|\le N^b$ for fixed
+$\theta>0$ and $b>0$. For every integer degree bound
+$g=g(N)\to\infty$ we have $\Disc_g(S_{\rm in})=2-o(1)$.
+Given the table and $\min(g,n)$ we can build a witnessing
+polynomial in polynomial time as a binary circuit.
+\end{proposition}
+\begin{proof}
+Split the inputs into disjoint blocks of $l=\lfloor\sqrt n\rfloor$
+bits, ignoring the remainder. Take an integer $d>2b/\theta$.
+For large $N$ we have $\binom ld>|S|$. On each block $i$
+solve the homogeneous equations requiring a sum $P_i$ of
+degree-$d$ squarefree monomials to vanish on the projected
+table. There is a nonzero coefficient vector, and distinct
+squarefree monomials are independent on the cube.
+
+Each $P_i$ is one on at least a $2^{-d}$ fraction. For
+$j=\min(\lfloor g/d\rfloor,\lfloor n/l\rfloor)$ take
+\[
+                  P=1+\prod_{i=1}^{j}(1+P_i).
+\]
+This polynomial has degree at most $g$ and is zero on every
+stored input. Under uniform inputs the blocks are independent,
+so its zero probability is at most $(1-2^{-d})^j=o(1)$.
+The sign gap is at least $2-2(1-2^{-d})^j$. The linear systems
+have polynomial size for fixed $d$ and the product need not
+be expanded.
+\end{proof}
+
+\sub{What the same test sees on fresh failures}
+Use the simultaneous construction on page 13 and take any
+diverging $g\le\lfloor N^\gamma\rfloor$. On every stored input
+$P=0$. On a uniformly chosen rejected tape,
+\[
+          \Pr_R[P=1]\ \ge\ 1-(1-2^{-d})^j
+                       -\tfrac12\Disc_g(R)=1-o(1).
+\]
+Thus a test learned from the stored rows can separate them
+almost perfectly from fresh failures, even when fresh failures
+and uniform inputs agree to exponentially small error on
+every such test.
+
+\sub{Can firing on a new input certify acceptance?}
+Suppose also $\gamma<1/3$. For large $N$, every nonzero
+binary polynomial $H$ on the raw inputs of degree at most
+$g=\lfloor N^\gamma\rfloor$ satisfies
+\[
+  \Pr_R[H=1]\ \ge\ 2^{-g}-\tfrac12\,2^{-\kappa N^{1-2\gamma}}>0 .
+\]
+This follows from the minimum weight argument and page 11,
+since $1-2\gamma>\gamma$. Thus even a polynomial chosen
+after reading the entire table cannot fire only on accepting
+tapes unless it vanishes everywhere. On the full record
+the terminal parity is one on every acceptance and zero
+on every rejection. The replay can evaluate this degree-one
+test using the internal gates.
+
+\topic{Checks and sources}
+\sub{Reproducing the finite checks}
+\noindent Run \texttt{python3 check\_hierarchy.py} and compare
+with \texttt{hierarchy-results.txt}. The script uses the
+earlier replay implementation for the substitutions and
+implements the backward search on page 2.
+
+\begin{itemize}
+\item Compare the branches with evaluation on the whole
+cube, including a common coefficient on disjoint products.
+\item Check the input decoder, the two augmented ranks and
+the low-order frequencies of its columns on a small example.
+\item Test the distance and transpose of the linear map,
+the span calculation for counting trees, and the sign
+bounds on small product blocks. Check both vote estimates
+on page 10.
+\end{itemize}
+
+These tests isolate finite steps. The asymptotic size, the
+correlation theorem used for growing degree, and the
+promise reduction rely on proofs. The checks do not build
+the entire asymptotic family.
+
+\sub{Earlier work in Kernel R}
+\begin{itemize}\bibformat
+\item \href{\rec}{What a table of failed runs can tell us},
+pages 2--8, supplies the decision problem, the circuit
+reduction and the masked gate construction.
+\item \href{\rep}{The first failed equation in a replay},
+pages 2--9, gives the discrepancy lemma, the earlier affine
+partition, the padding rule and the family used on page 9.
+\item \href{\coord}{Learning a change of coordinates from
+failed runs}, pages 7--10, uses polynomial signs to study
+rank after a change of coordinates. Here we study cells of
+a partition and preserve triple reconstruction.
+\end{itemize}
+
+\sub{External references}
+\begin{itemize}\bibformat
+\item {}[V] E. Viola,
+\href{https://www.cs.columbia.edu/~viola/papers/d.pdf}{The Sum
+of $d$ Small-Bias Generators Fools Polynomials of Degree $d$},
+Definition 1 and Theorem 2.
+\item {}[CHLLTV] E. Chattopadhyay, P. Hatami, C. H. Lee,
+S. Lovett, A. Tal and E. Viola,
+\href{https://arxiv.org/abs/2609.28839v2}{Exponential Correlation
+Bounds for Polynomials}, v2, for the XOR of disjoint majorities.
+Only the growing-degree assertion uses this estimate.
+\item Y. Ishai, A. Sahai and D. Wagner,
+\href{https://web.cs.ucla.edu/~sahai/work/circ-rerevised.pdf}{Private
+Circuits}, for the sharing idea. The exact gates and the
+marked-row proof used on page 5 are in the table note.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

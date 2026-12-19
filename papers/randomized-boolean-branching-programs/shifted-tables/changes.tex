@@ -1,0 +1,608 @@
+\input{../layout}
+\hypersetup{pdftitle={Rank-two changes before the Walsh vote},
+ pdfsubject={Linear extraction, three labels and circuit lower bounds}}
+\renewcommand{\running}{Rank-two changes before the Walsh vote}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\oldvote}{\Repo/blob/ea98fb1b35eaaa931962a9c523c8793472acc9aa/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf}
+\newcommand{\preprint}{\Repo/blob/d3602841796074f15212536673f1c072a855ed2c/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf}
+\newcommand{\flats}{\Repo/blob/183eb1ef46dac62ab1ad16a0526508963ca9c88c/papers/randomized-boolean-branching-programs/shifted-tables/flats.pdf}
+\newcommand{\unified}{\Repo/blob/988f3bc079c53ac13e35376212194bedc923e4b1/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf}
+\newcommand{\mom}{\Repo/blob/92635e359702d11206cbfdf71074472b836a5895/papers/randomized-boolean-branching-programs/shifted-tables/moments.pdf}
+\newcommand{\hard}{\mathsf{H_E}}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\Id}{\mathrm{Id}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Quantified derandomization}{Rank-two changes before\\the Walsh vote}
+\noindent An estimator chooses one of three labels using a random tape.
+To amplify the choice, take a plurality over many linear maps $E_i$
+applied to the same $R$-bit word $x$. Even a reliable estimate on
+uniform tapes can fail on every point of a proposed query set.
+Following \href{\unified\#page=15}{pages 15--16 of the unified preprint},
+we ask whether a change of maps can make the vote reliable at \emph{every nonzero word}.
+
+\boxnote{\textbf{Construction.} Replace each map by the list
+$E_i A_j$, where every $A_j$ is invertible and
+$\rk(A_j-\Id)\le2$. Take one plurality over all pairs. Each change
+preserves the source guarantee of the extractor. The additional index
+uses only logarithmically many bits.}
+
+\sub{Unconditional results}
+For the comparison on page 2, the construction works for every fixed
+bound on the binary degree of the Boolean test, and more generally
+for the weighted sums on page 4. It also works for
+the first comparisons encoding a three-label circuit with the structured
+errors on page 5. In both cases the list is independent of the test.
+Whenever one child meets the stated dominance condition, it gets
+more than $60\%$ of the votes at every nonzero $x$.
+
+Rank one can fail. Page 6 constructs a legal choice of the index sets
+in the preprint and a quadratic Boolean test for which
+even a polynomial list of rank-one changes chosen with knowledge of
+the test leaves a nonzero word with the wrong plurality.
+
+\sub{The remaining difficulty}
+Write $\hard$ for the existence of a language in
+$\mathsf E=\mathrm{DTIME}(2^{O(n)})$ requiring circuits of size
+$2^{\Omega(n)}$ at every sufficiently large length. Pages 7--8
+show that a uniform construction for arbitrary tests is equivalent
+to $\hard$. Even a selector that sees only the amplified answers
+and chooses its queries adaptively would imply this lower bound.
+
+\lead{Scope} The modifications are made before voting. We do not obtain
+a low-degree expression for the original plurality. Page 10 examines what changes
+when an algorithm can read the circuit description. Neither
+$\hard$ nor $\mathsf P=\mathsf{RP}$ is proved here.
+
+\topic{The comparison and its amplification}
+\noindent Let $C(v,z)$ be a Boolean circuit of size at most $s$, including
+inputs, on a head of $k\ge3$ bits and a tail of $n$ bits. For three
+distinct children $p_0,p_1,p_2\in\bin^k$ of a common prefix of length
+$k-2$, define
+\[
+  \mu_j=\E C(v,z)C(v',z)(-1)^{p_j\cdot(v+v')}
+       =\E_z\left(\E_v C(v,z)(-1)^{p_j\cdot v}\right)^2 .
+\]
+The three strings $v,v',z$ are independent and uniform. We call $j$
+dominant if $\mu_j$ exceeds each other mean by at least $\gamma^2/2$,
+where $\gamma=1/(32s)$. This includes the case on
+\href{\oldvote\#page=11}{page 11 of the voter note} when the parent
+has energy at least $\gamma^2$ and the child has more than three
+quarters of it.
+
+The estimator $T$ uses $N=\lceil10^5\gamma^{-4}\rceil$ independent
+triples per child, in separate blocks of one tape of
+$m=3N(2k+n)$ bits. Return the label of largest empirical mean, taking
+the smallest in a tie. Each score is in $[-1,1]$. By Chebyshev and a
+union bound the three errors are simultaneously at most $\gamma^2/16$
+except with probability at most $3\cdot256/10^5<0.01$.
+
+\sub{Public parameters}
+Take $R$ a power of two between $s^a$ and $2s^a$ for a sufficiently
+large fixed integer $a$. Thus $m\le R^{1/10}$. Write
+$H=\lfloor\sqrt R/2\rfloor$. Use an explicit list of $L$ linear maps
+$E_i\colon\bin^R\to\bin^m$ such that
+\[
+ \max_x\Pr[X=x]\le2^{-H}
+ \quad\Longrightarrow\quad
+ d_{\rm TV}(E_I X,U_m)\le1/12 ,                                \tag{1}
+\]
+where $I$ is uniform and independent and only the output is seen.
+Here $U_b$ denotes the uniform law on $b$ bits. Before the changes,
+any dominant label loses the plurality on fewer than $2^H$ words.
+Otherwise use a uniform source on losing words. Its vote share for
+that label is at most $1/2$, contradicting $0.99-1/12$.
+Without dominance the new vote has no promised pointwise behavior.
+
+\sub{Budget for the new list}
+With the original $L\le2R^{256}$ one may allow a polynomial factor
+in list size. To keep the same numerical cap, start with the
+\href{\preprint\#page=20}{preprint construction} using
+$D=\lceil240\log_2 R\rceil$ index bits in place of
+$\lceil256\log_2 R\rceil$. Use just the suffix on
+\href{\unified\#page=14}{page 14 of the unified preprint}. The overlap estimate
+there applies to any admissible design. Then $L\le2R^{240}$.
+For every fixed invertible $A$, $AX$ has the same maximum point mass
+as $X$. Averaging (1) over $A$ proves it for the enlarged list.
+
+\topic{From translated samples to rank two}
+\noindent Fix a dominant label $j$ and put
+$f(x)=\Pr_I[T(E_I x)=j]$. We seek a list of changes independent of
+$C$ such that the average of $f(Ax)$ exceeds $3/5$ for all $x\ne0$.
+
+\begin{lemma}\label{step}
+Suppose a distribution on directions $u\in\bin^R$ has largest atom
+at most $1/100$ and satisfies
+\[
+                   \E_u f(x+u)\ge0.88\qquad\text{for all }x .       \tag{2}
+\]
+Two independent changes of rank at most one suffice.
+\end{lemma}
+
+\begin{proof}
+Independently draw $b\in\bin^R$ with absolute bias at most $1/500$
+on every nonzero parity. For $u\ne0$ take the first $t$ with $u_t=1$
+and put $b'=b+(b\cdot u)e_t$. Use the linear map
+\[
+              A x=x+u(b'\cdot x),
+\]
+and use the identity for $u=0$. Since $b'\cdot u=0$, $A^2=\Id$.
+For $x\notin\{0,u\}$, the decision to add $u$ uses the nonzero parity
+$b\cdot(x+x_t u)$, so its probability differs from $1/2$ by at
+most $1/1000$. At $u=x$ we lose at most half the mass of that atom
+relative to a fair decision. Writing $Kf(x)=\E_A f(Ax)$ gives, for
+$x\ne0$,
+\[
+ Kf(x)\ \ge\ \tfrac12 f(x)+0.44-0.001-0.005
+          \ \ge\ \tfrac12 f(x)+0.43 .
+\]
+Invertibility keeps the intermediate word nonzero. Therefore
+$K^2 f(x)\ge f(x)/4+0.645$. The product satisfies the rank bound
+by $A_2 A_1-\Id=A_2(A_1-\Id)+(A_2-\Id)$.
+\end{proof}
+
+\sub{Compressing the direction space}
+Put $l=m+\lceil\log_2 L\rceil+2$. We can find an injective linear
+$B\colon\bin^l\to\bin^R$ with $\mathrm{im}(E_i B)=\mathrm{im}(E_i)$ for
+every $i$. For a random matrix $B$, count the pairs $(i,v)$ with
+$0\ne v$ in the row space of $E_i$ and $vB=0$. The expectation is
+at most $L2^{m-l}<1$. Fix columns one bit at a time by conditional
+expectation. Each completed column imposes a linear equation on $v$.
+For the current column the probability is $1/2$ if $v$ is nonzero
+on the unset positions. Otherwise count the solutions of the
+remaining equation. Counts by elimination exclude $v=0$ and future
+columns each cost a factor $1/2$. This gives a matrix with count zero.
+Extend a basis of its image to dimension $l$ and use that basis as
+columns. For large $s$, $l<R$. We will take $u=BZ$.
+
+\topic{An unconditional construction for bounded degree}
+\begin{theorem}\label{bounded}
+Fix integers $d\ge1$ and $w\ge0$. Suppose that, over the reals,
+\[
+      C=\sum_h a_h(-1)^{P_h},\qquad \sum_h |a_h|\le M=s^w,\qquad
+      \deg_{\bin}P_h\le d .
+\]
+Two changes as on page 3 give the dominant label more than $3/5$
+of all votes at every nonzero word. The same polynomial-time
+construction works for every such test of the given dimensions.
+It needs no decomposition as input.
+\end{theorem}
+
+\noindent This includes binary degree at most $d$ with $M=1$, since
+$C=(1-(-1)^C)/2$. It also allows unbounded degree. The indicator
+of a flat is a product of affine equation indicators, each a
+half-sum of two signs. Its coefficient sum in absolute value is at
+most one. A disjoint union of $M$ flats costs at most $M$, even
+if each flat carries its own degree-$d$ Boolean test.
+
+\sub{Discarding a few sample blocks}
+Call $i$ good if $m-\rk E_i\le b=\lceil\log_2(100L)\rceil$.
+The union of the images of all other maps has uniform mass at most
+$L2^{-b}\le1/100$. By (1) with uniform $X$, the fraction of indices
+outside the good set is at most $1/100+1/12<0.10$.
+
+For a good index, retain a maximal collection of whole sample
+blocks whose rows in $E_i B$ are jointly independent. At most $b$
+blocks are omitted. Each omitted block adds fewer dimensions than
+its length even if considered immediately after the retained blocks.
+The sum of these deficits is bounded by the total row deficiency.
+With $Z$ uniform, all retained triples of $E_i(x+BZ)$ are therefore
+independent and uniform for every $x$.
+
+\sub{Only second moments are needed}
+For each child use the retained scores divided by the original $N$,
+with zero for each omitted score. The mean square error relative to
+the true $\mu_j$ under uniform $Z$ is at most $1/N+(b/N)^2$.
+Affine substitution preserves the degree bound. Products of signs
+add their exponents over $\bin$, so all degrees stay at most $d$,
+including the linear sign in a score. Each retained score has a
+representation with sum of absolute coefficients at most $M^2$.
+Averaging, subtracting $\mu_j$ and squaring gives a bound of
+$(M^2+1)^2\le4M^4$ for the squared error.
+
+Take $Z$ fooling these signs to error $\eta=1/(NM^4)$. The
+mean square error is at most $6/N$ for large $s$. By Markov and
+a union bound, all three retained averages are within $\gamma^2/6$
+of their means except with probability at most
+$3\cdot36\cdot6/10^5<0.01$. Restoring omitted scores changes each
+average by at most $b/N<\gamma^2/24$. Hence the winner is correct
+with probability at least $0.99$ for each good index. This proves
+(2) since $0.90\cdot0.99>0.88$.
+
+\lead{Implementation} Use the sum of $d$ independent small-bias
+samples as in \href{\unified\#page=7}{the unified preprint}, with bias
+at most $(\eta/5)^{2^{d-1}}$ per summand. This takes $O_{d,w}(\log s)$
+bits. Parity bias at most $1/N$ bounds each atom by $2^{-l}+1/N$
+via Fourier inversion. Lemma~\ref{step} now applies.\hfill$\square$
+
+\topic{Lifting structured errors through the vote}
+\noindent Specialize to the first comparison, $k=3$,
+$p_j=(1,\lambda_j)$ with distinct $\lambda_j\in\bin^2$.
+For any $F\colon\bin^n\to\{0,1,2\}$ take
+$C(v,z)=p_{F(z)}\cdot v$. By orthogonality
+$\mu_j=\Pr[F(z)=j]/4$. Call $j$ invalid for $F$ if fewer than
+$2^h$ tails miss it, with $h=\lfloor\sqrt n\rfloor$.
+
+\begin{theorem}\label{dense}
+Fix an integer $a_0\ge0$ and a real $c>0$. Suppose $j$ is invalid and the bit
+$g(z)=\ind[F(z)\ne j]$ agrees with a binary polynomial of degree at
+most $n-h+a_0$ outside a union of at most $n^c$ affine spaces of
+dimension at most $h$. Then a uniform list of rank-two changes
+gives $j$ more than $3/5$ of the votes at every nonzero word,
+for all sufficiently large $n$. The list requires no description
+of $g$, its polynomial or its exceptional spaces.
+\end{theorem}
+
+\begin{proof}
+For large $n$, $j$ is dominant. Use the retained blocks of page 4. In the ideal experiment
+replace $C$ by $p_j\cdot v$ throughout. This gives means $1/4,0,0$
+in the appropriate order. We need two properties of $Z$.
+
+First, make all signs of degree at most three have discrepancy at
+most $1/N$. The second moment argument of page 4 then gives ideal
+averages within $1/64$ of their ideal means with failure probability
+below $0.01$, including the restoration of omitted blocks.
+
+Second, for each retained tail require
+$\Pr[g(z)=1]\le10^{-5}$. The expected number of changed scores across
+all retained blocks is at most $3N\cdot10^{-5}$. With probability at
+least $1-192\cdot10^{-5}$ at most $N/64$ scores change. Each changes
+by at most two and omitted blocks cost at most $2b/N$ more per child.
+The correct label therefore wins with probability above $0.98$
+on every good index. This gives $0.90\cdot0.98>0.88$ in (2).
+No independence between the two experiments is needed.
+
+For the second property choose a fixed integer $t>2c$. The rank
+fraction on \href{\unified\#page=8}{page 8 of the unified preprint} is
+$O_t(n^{c-t/2})=o(1)$. Use its Theorem 3 with error $10^{-7}$,
+support bound $2^{-(n-h)}$ and allowance $a_0$, so the underlying
+sampler in Theorem 1 uses allowance $a_0+t$. Each retained
+tail is a surjective affine image of $Z$. Under that image,
+independent small-bias summands stay independent and keep their bias
+bounds, assigning the offset to one summand. Thus the same binary
+sampler proof applies. Use enough summands and small enough bias
+to meet both properties. Additional summands preserve the sign
+guarantee by conditioning and translation. The seed cost is
+$O_{a_0,c}(\log s)$, with the atom bound of page 4.
+\end{proof}
+
+\sub{From the vote to a selector}
+When every invalid label satisfies the hypothesis, evaluate the new
+vote at $e_1$ and return a different label. If none is invalid, every
+answer works. If just one nonconstant projection
+$\pi$ satisfies the \href{\unified\#page=12}{binary example on page 12},
+apply the theorem to the two-color circuit $\pi\circ F$ with the
+third label unused. If $F$ has an invalid label $j$, then $\pi(j)$ is invalid too.
+Its error bit differs from $\pi\circ F$ by a constant. Return any label in the opposite fiber
+(use any answer if the unused label wins).
+
+For a guaranteed winner, any bit of the modified plurality is
+constant off the origin. Its deviation from that constant vanishes
+after multiplication by any coordinate, even if its degree is $R$.
+
+\topic{Why rank one can fail}
+\begin{theorem}\label{one}
+There are admissible index sets for the preprint extractor and a
+quadratic test with a dominant label for which no polynomial
+list of rank-one changes guarantees the right plurality at all
+nonzero words. The changes may depend on the test and even differ
+between maps.
+\end{theorem}
+
+\begin{proof}
+Use the first comparison, $n=\lfloor s/100\rfloor$. The extractor
+uses $D=\lceil240\log_2 R\rceil$ or $\lceil256\log_2 R\rceil$ index
+bits. Each tape position reads $\ell=2\log_2 Q\le3\log_2 R$ of them,
+where $Q$ is the least power of two at least $R^{4/3}$. Its bit is
+\[
+           \langle b,P_x(a)\rangle,\qquad
+           P_x(a)=\sum_{t=0}^{R-1} x_t a^t,\quad a,b\in\F_Q .
+\]
+Use $\ell$ disjoint groups of $B=\lfloor D/\ell\rfloor\ge80$
+index bits, selecting one per group. A pattern is in
+$(\mathbb Z/B\mathbb Z)^\ell$. Choose a template of $n+6$ patterns,
+then one common coordinatewise cyclic shift of that template for
+each sample block. Ensure every pair of patterns agrees in fewer than
+$r=\lceil0.30\log_2 R\rceil$ positions. For a uniform new pattern
+or a uniform shift against an earlier block each cross-pair fails
+with probability at most
+\[
+             \binom{\ell}{r}B^{-r}
+                \le(\mathrm e\ell/(rB))^r<R^{-0.4}.
+\]
+Within-block agreements are unchanged. Since $m^2\le R^{0.2}$,
+greedy enumeration works in polynomial time. This is a choice of
+the subsets allowed by the extractor proof.
+
+Let $V$ consist of words supported on exponents $t$ of binary weight
+at most two. It has dimension $\Theta(\log^2 R)$. For $x\in V$ each
+output bit has binary degree at most three in the index bits, since
+Frobenius powers are linear. For each basis word of $V$ expand the
+template's $n$-bit tail in those bits. The span $W$ of all coefficient
+vectors has dimension at most $\dim V\sum_{j=0}^3\binom Dj=O(\log^5 R)$.
+Every block tail for every $x\in V$ lies in $W$ by linearity in $x$,
+since the shifts merely permute index bits.
+
+Take a nonzero parity $D_0$ annihilating $W$, possible since
+$\dim W<n$. Set $C(v,z)=D_0(z)(p_1\cdot v)$. This fits the size bound.
+Child one has mean $1/8$ and the others have mean zero.
+On $V$ every individual tape gives only zero scores and votes zero.
+
+Each change fixes at least half of $V$, since $\rk(A-\Id)\le1$.
+For a list of $P$ votes some nonzero word is fixed by at least
+$P/2-P/(2(|V|-1))$ changes by averaging. Since $P$ is polynomial
+and $|V|$ superpolynomial, integrality gives at least half. The
+tie rule guarantees the wrong label zero.
+\end{proof}
+
+\lead{Scope} This example uses the general comparison on page 2.
+On tails in $W$ the head test is identically zero, which is not
+one of the three nonzero linear forms on page 5.
+The OR of seven independent annihilating parities gives
+mean $(1-2^{-7})/4$ at degree eight.
+
+\topic{The cost of using only evaluations}
+\noindent For public dimensions choose a fixed polynomial-time list of
+linear maps satisfying (1). The amplified circuit $G_C$ returns the
+plurality on that list, with the same tie convention. A selector must
+return a label missed by $G_C$ on at least $2^{\lfloor\sqrt R\rfloor}$
+words. We isolate the following access model.
+
+\boxnote{\textbf{Evaluation access.} A uniform deterministic algorithm
+knows $s,n,k,R$, the maps and all public parameters. Its only information
+about $C$ comes from evaluations. It may make adaptive queries to $G_C$
+in time polynomial in $s$. All parameters and the maps are independent
+of $C$.}
+
+\begin{theorem}\label{lower}
+Such a selector implies $\hard$. It suffices to handle first comparisons
+with $C(v,z)=p_{F(z)}\cdot v$, even if the algorithm can also evaluate
+$C$ directly and inspect all the sampled scores.
+\end{theorem}
+
+\begin{proof}
+Set $n=\lfloor s/100\rfloor$. Simulate the algorithm with the public
+baseline $F(z)=0$. Label zero is dominant, hence invalid for the
+amplified circuit by page 2. The returned $j$ is one or two.
+Record every tail used, including all triples on all maps in each
+amplified query and all direct queries. This gives a list of size
+at most $s^K$ for a fixed integer $K\ge1$ and large $s$.
+
+This list hits every $n$-bit Boolean test $D$ of size at most $s/4$
+and density at least $0.9$. Otherwise take $F(z)=j$ on $D(z)=1$
+and zero elsewhere. The resulting $C$ fits the budget. Every reply
+in the simulation is unchanged, so induction gives the same adaptive
+transcript and answer. But $\mu_j\ge0.9/4$, while the other means
+are at most $0.1/4$. Thus $j$ is invalid, a contradiction.
+
+For input length $u$, run the construction at
+$s=2^{\lfloor u/(2K)\rfloor}$. For large $u$ we have $n\ge u$.
+Define a language by accepting the strings of length $u$ absent
+from the first $u$ bits of all recorded tails. Its density is at
+least $1-2^{-u/2}$ and membership takes $2^{O(u)}$ time.
+A circuit of size at most $s/8$ for it, ignoring the extra $n-u$
+bits, would be a dense test missed by the list. Even counting all
+padded inputs fits $s/4$. This proves the claimed lower bound at
+every sufficiently large length.
+\end{proof}
+
+The proof uses the fixed extractor of the preprint as a special case.
+The list can equally be any other fixed efficient amplification
+with the same propagation of a dominant label.
+
+\topic{An equivalence for general circuits}
+\begin{theorem}\label{equiv}
+The following are equivalent, with uniform deterministic polynomial
+time throughout and sufficiently large public sizes.
+\begin{enumerate}
+\item $\hard$ holds.
+\item The selector of Theorem~\ref{lower} exists using only the amplified
+answers for the original first comparisons.
+\item There is a test-independent construction of the rank-two changes
+on page 1 that works for all dominant comparisons on page 2.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We proved $2\Rightarrow1$ on page 7. Under $\hard$ the
+Impagliazzo--Wigderson theorem gives, for any fixed polynomial size
+bound, an explicit generator with logarithmic seed length fooling
+Boolean circuits within $1/1000$. Apply it at output length $R$ to
+the three tests $\ind[G_C(x)=j]$, which have polynomial size in $R$.
+Enumerate its seeds and return a least frequent label. Any invalid
+label has true frequency above $1-2^{\lfloor\sqrt R\rfloor-R}$ and
+so cannot be returned. This proves $1\Rightarrow2$.
+
+For $1\Rightarrow3$, apply the same theorem at length $l$ on page 3
+to obtain $Z$. For fixed $i,x$, testing $T(E_i x+E_i BZ)=j$ has
+size polynomial in $l$. Hardwire the offset and the $m\times l$
+matrix. For uniform $Z$, the argument of $T$ has exactly the law of
+$E_i U_R$, by the image condition. Averaging over $i$ and using (1)
+gives
+\[
+           \E_Z f(x+BZ)\ge0.99-1/12-1/1000>0.88 .
+\]
+Singleton tests bound every atom by $2^{-l}+1/1000$.
+Lemma~\ref{step} applies. Finally, under item 3 compute the new vote
+at one fixed nonzero word and output a different label. In the
+baseline and modified tests of page 7 the new winner is the dominant
+label. The same transcript proof therefore yields $\hard$. It only
+needs correctness on those tests, even though a general selector
+has to work also in the absence of dominance.
+\end{proof}
+
+\sub{Size accounting for all three constructions}
+For the bit vector $b$ in one change, the field construction on
+\href{\unified\#page=7}{page 7 of the unified preprint} uses $O(R^2)$
+choices at fixed bias. Each direction list has size $s^{O(1)}$ since
+$l=m+O(\log R)$ is bounded by $s^6$ eventually for any fixed $a$.
+The exponent in this list size can be chosen independently of $a$.
+Both changes together therefore cost a factor $O(R^4)s^{O(1)}$.
+Choose $a$ large enough to keep this within $R^{16}$ for large $s$.
+With the shorter base index on page 2 the total is at most $2R^{256}$.
+
+\topic{Consequences for the algebraic approach}
+\noindent One might hope for a structural theorem on the amplified
+answer and leave the underlying algebraic representation unknown.
+For the degree and rank approach, even a weak existence statement
+can have the consequence on page 7.
+
+\begin{proposition}\label{rank}
+For every test $D$ in the dense family of page 7, let
+$C_D(v,z)=D(z)(p_1\cdot v)$. Suppose that for at least one entry of
+an explicit, test-independent polynomial menu of amplification lists,
+the set
+\[
+                        B_D=\{x:G_{C_D}(x)\ne1\}
+\]
+admits a nonzero multilinear binary polynomial of degree at most a
+fixed $t$ vanishing on all of $B_D$. Then $\hard$ holds.
+The entry and polynomial need not be computable from $D$.
+\end{proposition}
+
+\begin{proof}
+Try every menu entry on all words of Hamming weight at most $t$ and
+record all the tail locations, which are public. A nonzero multilinear
+polynomial of degree at most $t$ is nonzero on this ball, since its
+evaluation matrix indexed by subsets of size at most $t$ is unit
+triangular. For the promised entry some query therefore gives label
+one. If $D$ missed all recorded tails, every sampled product on every
+entry would be zero, hence the tie rule would give only label zero.
+This yields the same dense hitting set as on page 7.
+\end{proof}
+
+\sub{Why the previous degree hypothesis would suffice}
+Take lists satisfying (1). The dominant label for $C_D$ is one,
+so $|B_D|<2^H$. Suppose the indicator of $B_D$ agrees with a binary
+polynomial of degree at most $R-\lfloor\sqrt R\rfloor+O(1)$ outside
+a set $U$ whose degree-$t$ evaluation rows have less than full rank.
+By linear algebra take a nonzero degree-at-most-$t$ multiplier $Q$
+vanishing on $U$. Then $Q\ind[B_D]$ has degree at most
+$R-\lfloor\sqrt R\rfloor+O(1)+t$. If nonzero it has at least
+$2^{\lfloor\sqrt R\rfloor-O(1)-t}>2^H$ ones for large $R$, by
+\href{\flats\#page=2}{the binary distance bound}. Thus $Q$ vanishes
+on $B_D$ and Proposition~\ref{rank} applies.
+
+\boxnote{\textbf{Quantifiers.} The indicator here separates the
+dominant label from the default reply. A projection that merges
+those labels would not give the argument. Exhausting a polynomial
+menu also allows $O(\log s)$ bits of instance-dependent choice
+among public lists.}
+
+\topic{What changes with a circuit description}
+\noindent With the description of $C$, one can read the hidden test in
+the construction of page 7. A deterministic algorithm could then
+take different paths without seeing a different sampled value.
+
+\sub{A conditional comparison}
+Here is a precise variant with input-dependent preprocessing. Allow
+a polynomial-time map $\phi_C$ before the fixed preprint list
+on page 2, with no linearity requirement. Require (1) for the resulting family of
+functions and require the dominant label, when present, to win at
+every nonzero word. This variant is equivalent to $\gap$, using the
+three-label reduction on \href{\unified\#page=16}{page 16 of the unified preprint}.
+
+Indeed, under $\gap$ a promise test can select a label with uniform
+tape probability above $0.8$ whenever some label has probability at
+least $0.99$. Test each label with these two thresholds and do nothing
+if none is certified. Start with the map construction on page 2,
+which for large $R$ has error at most $1/16$ already at maximum
+point mass $2^{-\lfloor\sqrt R/4\rfloor}$. This follows from
+\href{\unified\#page=14}{the same description count} since the exponent
+in that count is $O(R^{0.4})$.
+
+For a certified label fewer than $2^{\lfloor\sqrt R/4\rfloor}$ words
+lose it by the argument on page 2. Find one winning word by prefix
+search using $\gap$. With current fraction $p$, estimate the two
+child fractions to within $1/(16R)$ and take the larger estimate,
+losing at most $1/(8R)$ per step. Inverse-polynomial additive
+estimates follow by testing a polynomial grid of thresholds with
+independent averages and a promise gap. Starting above $1/2$ gives
+a winning word at the end. Send losing words to it and fix all others.
+For the sources of (1) this changes the output law by at most
+$2^{\lfloor\sqrt R/4\rfloor-H}=o(1)$. The preprocessing evaluates the
+original plurality and can be nonlinear.
+
+Conversely, evaluate the corrected comparison on any nonzero word
+and choose a different label. By \href{\mom\#page=7}{the first-comparison
+reduction}, every invalid original label is dominant for large sizes.
+This solves the original three-label task, which implies $\gap$ by
+the voter note. This construction uses the derandomization assumption
+to obtain its certificate. It supplies no unconditional procedure for
+general circuits. The case of linear changes chosen from the full
+circuit description remains open here.
+
+\sub{Nonuniform existence}
+Even without a hardness assumption, random lists of changes work
+nonuniformly. Take $u$ uniform in Lemma~\ref{step} and $b$ uniform,
+so (2) holds by (1) for every dominant comparison. Average independent
+products of two changes. Hoeffding and a union bound over $2^R$ words
+and $2^{O(s\log s)}$ circuits show that $O(R+s\log s)$ products
+suffice for a common list with share above $3/5$. This existence
+argument gives no polynomial-time construction.
+
+\topic{Checks and references}
+\sub{Finite checks}
+Run \texttt{python3 check\_changes.py} and compare its output with
+\texttt{change-results.txt}. The script uses small dimensions to
+verify the two transvections, the common direction space, deletion
+of dependent blocks, score moments, a shifted template, fixed-point
+counts and the adaptive transcript. These calculations are independent
+of the asymptotic constants in the proof.
+
+\sub{Review questions}
+\begin{itemize}
+\item Page 3 requires the translated estimate for every offset, so
+the first change can be applied before the second. The matrices in
+the list are fixed independently of the input word.
+\item On pages 4--5, verify that discarding a whole dependent sample
+costs at most one block per missing row dimension. The retained
+scores after substitution need only the moment bounds used there.
+\item On page 6, the bad subspace uses the same tail template in
+all sample blocks. The lower bound concerns a worst-case admissible
+design. It need not hold for every rule for choosing the subsets.
+\item Page 7 records sample locations from a single transcript.
+The simulated algorithm is given public parameters and evaluation
+access. Its description does not depend on the input test.
+\end{itemize}
+
+\sub{Sources}
+\begin{itemize}\bibformat
+\item R. Impagliazzo and A. Wigderson,
+\doi{10.1145/258533.258590}{P = BPP if E Requires Exponential Circuits:
+Derandomizing the XOR Lemma}, STOC 1997. We use the
+hardness-to-generator implication on page 8. For the hypothesis
+and generator formulation see also
+\href{https://www.cs.haifa.ac.il/~ronen/online_papers/relPRG_ccc.pdf\#page=3}{Artemenko, Impagliazzo, Kabanets and Shaltiel},
+Definition 1.2 and Theorem 1.3.
+\item E. Viola,
+\href{https://www.ccs.neu.edu/home/viola/papers/d.pdf}{The sum of $d$
+small-bias generators fools polynomials of degree $d$}, Theorem 2.
+The \href{\mom\#page=4}{moment note} gives the sign bound used here.
+\item N. Breuillaud, PR 109. The \href{\unified}{unified preprint}
+gives the sampler and multiplier results on pages 2--8 and the
+first Walsh comparison on pages 15--16. The \href{\preprint\#page=20}{preprint},
+\href{\oldvote\#page=11}{voter note}, \href{\flats\#page=6}{affine note}
+and \href{\mom\#page=7}{moment note} give the extractor, selector,
+shorter seed calculation and first comparison used in this manuscript.
+\end{itemize}
+
+\lead{Status} The results await independent review. There is no
+formal verification and no claim of priority.
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

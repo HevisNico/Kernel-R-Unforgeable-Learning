@@ -1,0 +1,647 @@
+\input{../layout}
+\hypersetup{pdftitle={Two levels of zero-error queries},
+ pdfsubject={An extension theorem for adaptive queries and a relativized separation with two distinct selectors}}
+\renewcommand{\running}{Two levels of zero-error queries}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{17 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\pastdir}{\Repo/blob/c8ad385225173db587d7273b05f5be037c6e56da/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\oldoracle}{\pastdir/oracle.pdf}
+\newcommand{\oldimpl}{\pastdir/implication.pdf}
+\newcommand{\fort}{https://github.com/fortnow/AI-Papers/blob/d7a0e31ea7847a36bd255226119a2f0e0015c2b3}
+\newcommand{\Z}{\mathsf{prZPP}}
+\newcommand{\Q}{\mathsf{prP}}
+\newcommand{\unk}{\bot}
+\newcommand{\dom}{\operatorname{dom}}
+\newcommand{\pp}{\mathsf{P}}
+\newcommand{\rp}{\mathsf{RP}}
+\newcommand{\cnp}{\mathsf{coNP}}
+\newcommand{\np}{\mathsf{NP}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Oracle complexity}{Two levels of zero-error queries}
+\noindent An unknown table has $2^n$ entries. Either they are all
+zero or almost all of them are one. A deterministic algorithm
+can read entries and ask for the answers of zero-error
+randomized tests. A test may itself ask for answers of other
+zero-error tests on the table. Can the algorithm decide which
+table it has?
+
+\sub{An entire transcript can survive}
+Assume the algorithm must work with every legal choice of
+answers outside the promises. Even with polynomially many
+adaptive queries and polynomially many probes per test path,
+it cannot distinguish these two cases in general.
+
+In fact the replies on the empty table can be fixed in advance.
+For each short transcript there is a polynomial-size set $F$
+of raw positions. Write \emph{anything} outside $F$. One can
+fill $F$ and choose legal replies that preserve the entire
+transcript. The proof gives an explicit polynomial bound.
+The size of the menu of available tests is immaterial.
+
+\boxnote{\textbf{Oracle consequence.} There are decidable oracles
+$A,B,C$ and a unary language $L$ such that
+\[
+  \Z^A\subseteq\Q^{A,B},\qquad
+  \Z^{A,B}\subseteq\Q^{A,B,C},\qquad
+  L\in\rp^A\setminus\cnp^{A,B,C}.
+\]
+Thus two successive universal selectors still leave a
+one-sided randomized language outside deterministic polynomial
+time with all three oracles.}
+
+\sub{Where this leaves Fortnow's question}
+Fortnow [F] asks whether solving all promise zero-error
+problems in deterministic polynomial time would also solve
+all bounded-error promise problems. The construction provides
+a selector at each of two successive levels. The last selector
+does not have to solve tests that consult it. In particular we
+have no collapse of $\Z^{A,B,C}$ to $\Q^{A,B,C}$.
+
+\lead{Kernel R} The hidden bit can be the dimension missing from
+a table of failed runs, with one final oracle evaluation.
+This leaves the explicit gate problem and $\pp$ versus $\rp$
+open.
+
+\topic{The finite extension theorem}
+\noindent A test is a finite probability distribution over
+deterministic decision trees of depth at most $t$. Ignore
+zero-probability trees. The leaves have labels $0,1,\unk$.
+A path always means a consistent path in one of these trees.
+A bit $b$ is \emph{forced} if
+\[
+       \Prob[b]\ge 1/2,\qquad \Prob[1-b]=0 .
+\]
+A reply is legal if it equals the forced bit whenever there is
+one. In particular a single path of positive probability giving
+$b$ makes $b$ legal. When both bits occur, either is legal.
+
+\sub{Three kinds of positions}
+Let $I,J,D$ be disjoint finite address sets. A word $x$ on $I$
+is raw data. Each $j\in J$ is a test of $x$. A word $y$ on $J$
+selects one reply per test. Each $d\in D$ is a test of $(x,y)$.
+A word $z$ on $D$ selects those replies. A triple is legal if
+both lists of replies are legal on the indicated inputs.
+Repeated reads always use the same bit. All adaptive choices
+inside a test are allowed subject to its address set.
+
+\begin{theorem}\label{extension}
+Fix $q,t\ge1$ and any $x^0$. There exist $y^0,z^0$ making a
+legal triple with $x^0$ such that the following holds for
+\emph{every} set $Q\subseteq I\cup J\cup D$ of size at most $q$.
+There is an $F\subseteq I$ with
+\[
+             |F|\le m^{70},\qquad m=64(q+1)(t+1),
+\]
+such that every assignment on $I\setminus F$ extends to a
+legal triple agreeing with $(x^0,y^0,z^0)$ on $Q$.
+\end{theorem}
+
+\begin{proof}[Application to an adaptive computation]
+Run the computation on the reference triple and take its
+queried addresses as $Q$. Agreement implies the same next
+query by induction. This works also after fixing one branch
+of a nondeterministic computation. With $x^0=0$ set every
+position outside $F$ to one. If $|I|\ge 2m^{70}$, the resulting
+word has density at least half.
+\end{proof}
+
+In particular there are at least $2^{|I|-m^{70}}$ distinct
+raw words consistent with the transcript. On a table of
+$2^n$ entries a correct deterministic decision procedure must
+have $(q+1)(t+1)>2^{(n-1)/70}/64$.
+
+The exponent allows ample slack. No efficient procedure for
+choosing the reference replies is assumed. The finite choices
+are computable by enumeration for rational tree probabilities.
+
+\sub{Why two levels matter}
+An upper path can depend on a lower reply that is currently
+legal only because its test says $\unk$ everywhere. Preserving
+that bit by fixing a single path is then impossible. We will
+use partial assignments that can describe even a provisional
+reply, and restore legality before reading off the result.
+
+\topic{Three ways to describe a lower reply}
+\noindent A path with a bit at its leaf specifies a partial
+assignment $P$ of at most $t$ raw positions. For a full word
+$x$ put
+\[
+       \Delta_x(P)=\{i\in\dom P:P(i)\ne x(i)\}.
+\]
+To realize $P$ starting at $x$, flip those positions. For an
+integer $K\ge1$, the following descriptions of a bit $b$ at a
+lower address come with a partial assignment $U$ on raw
+positions. We use a description at $x$ only if $x$ extends $U$.
+
+\begin{enumerate}
+\item \textbf{Path.} $U$ is a path giving $b$.
+\item \textbf{Silence.} $|U|\le 2Kt$ and every extension makes
+every path output $\unk$. Either bit can be described.
+\item \textbf{Alternatives.} Take $K$ paths $P_i$ giving $b$.
+Specify $U$ on the union of their domains. The sets
+$\Delta_U(P_i)$ are nonempty and pairwise disjoint.
+\end{enumerate}
+
+The third description need not give a legal bit at $x$.
+If we select a path uniformly, however, each position has
+probability at most $1/K$ of needing a flip. The paths can
+share arbitrarily many positions where they agree with $U$.
+
+\begin{lemma}\label{lower}
+At any $x$ there is a legal reply with such a description.
+It can be chosen to have a path at $x$ whenever one gives a bit.
+Otherwise the test is silent at $x$ and we may choose a color
+with a largest family of disjoint difference sets.
+\end{lemma}
+\begin{proof}
+When silent, form a maximum family for each color. If the
+larger family has size at least $K$, take $K$ of its paths
+and restrict $x$ to their domains. Otherwise fix $x$ on the
+union of the difference sets in both families. This hits
+every path giving a bit on some assignment, by maximality
+within its color. Agreement with $x$ there excludes every
+such path. This gives the second description.
+\end{proof}
+
+\sub{Two scales for the same reply}
+Use this choice at $x^0$ for every $j$, breaking ties once.
+For $R>K$ the same bit has a description at scale $R$ as
+well. In the silent case the larger family may have size
+between $K$ and $R-1$. We then use alternatives at scale $K$
+and silence at scale $R$. This change of description will
+let us protect many lower addresses at once.
+
+\topic{Choosing all upper replies in advance}
+\noindent Use the following scales throughout the proof.
+\[
+      K=m^6,\qquad L=m^{16},\qquad R=m^{36},\qquad
+      w=t(1+2Kt)\le m^9 .
+\]
+The word $y^0$ was fixed on page 3. Call $(x,y)$
+\emph{admissible} if every $y_j$ has a scale-$K$ description
+at $x$. Admissibility is a device for choosing paths. It is
+not required of the final legal triple.
+
+\sub{A path together with its lower descriptions}
+For each possible upper path giving a bit, record the raw
+and lower positions it reads, with the values it needs.
+For each lower position read, attach any scale-$K$ description
+of the required bit. Include its raw assignment. Discard
+inconsistent unions. Denote the resulting partial assignment
+on $I\cup J$ by $P$, retaining its path and descriptions.
+Then $|\dom P|\le w$. Every path giving a bit at an admissible
+pair has such a record agreeing with that pair.
+
+\sub{The rule for an upper test}
+If any path gives a bit at $(x^0,y^0)$ choose its bit and
+retain the path. Otherwise all paths there are silent.
+For every record $P$ now take differences against $(x^0,y^0)$
+on its entire domain, including the raw assignments of the
+descriptions. These difference sets are nonempty.
+\begin{itemize}
+\item If one color has $L$ records with pairwise disjoint
+difference sets, choose that color and retain $L$ such records.
+\item Otherwise take a maximal disjoint family for each color.
+Keep the union of their difference sets, of size at most $2Lw$.
+Choose either reply.
+\end{itemize}
+
+\begin{lemma}\label{cover}
+In the last case the upper test is silent on every admissible
+pair agreeing with the reference on the retained union.
+\end{lemma}
+\begin{proof}
+A path giving a bit there would have a record agreeing with
+the pair. Its difference set would miss the retained union,
+contradicting maximality for its color.
+\end{proof}
+
+All these choices give legal replies $z^0$ on the reference
+pair. They precede the choice of $Q$. In the last case the
+lemma quantifies only over admissible pairs. We use it once,
+before making random changes.
+
+\topic{A provisional table for an arbitrary exterior}
+\noindent We now know $Q$. Collect a set $H$ of positions in
+$I\cup J$. Include $Q\cap(I\cup J)$. For every queried upper
+test include the following positions according to page 4.
+\begin{itemize}
+\item For a path at the reference include all positions read.
+\item For $L$ alternatives include the domains of \emph{all}
+$L$ records, including the attached raw assignments.
+\item For the silence case include the retained union.
+\end{itemize}
+Thus $h=|H|\le q(1+2Lw)\le m^{27}$.
+Put the raw positions of $H$ in $F$. For every $j\in H\cap J$
+put in $F$ the domains of both raw assignments from page 3
+at scales $K$ and $R$ for $y^0_j$. Consequently
+\[
+          |F|\le h(1+2Kt+2Rt)\le m^{70}.
+\]
+Fix any exterior. Write $u$ for the word equal to that exterior
+off $F$ and to $x^0$ on $F$.
+
+\sub{Choosing a lower word at this point}
+On $H\cap J$ set $v_j=y^0_j$. At $u$ both descriptions on page 3
+still apply. Elsewhere choose a bit as in Lemma~\ref{lower} at
+$u$, with an actual path if available. Then
+\[
+      (u,v)|_H=(x^0,y^0)|_H,\qquad (u,v)\text{ is admissible}.
+\]
+Each queried upper test in Lemma~\ref{cover} is silent here.
+Each lower answer has one of the following protections.
+\begin{enumerate}
+\item There is an actual path of its color at $u$.
+\item The test is silent at $u$.
+\item It has $R$ alternatives at $u$ from page 3.
+Only addresses of $H$ can need this last protection.
+\end{enumerate}
+Use the scale-$R$ description on $H$, including its alternatives
+even if some other protection also applies.
+
+\boxnote{\textbf{Why the two descriptions matter.}
+A scale-$K$ description can fit inside each upper record.
+There may be far more than $K$ positions in $H$. The second
+description was added to $F$ only after choosing $H$.
+Its size never enters the upper record width $w$.}
+
+\noindent The replacements below will occur only in $F$.
+Their purpose is to realize a few particular paths while
+keeping the chance of any fixed old bit changing small.
+
+\topic{Realizing selected upper paths}
+\noindent For each queried upper test with $L$ alternatives
+choose one record independently and uniformly. The probability
+of any conflict between the selected records is at most
+\[
+                        q^2 w/L .                              \tag{1}
+\]
+Indeed, condition on one record. Each of its positions has
+probability at most $1/L$ of appearing as a difference from
+the reference in a second independent record. Any disagreement
+has such a difference in at least one of the two orders.
+
+On no conflict, write all selected raw values into $u$ to give
+$u'$. Keep the selected requirements on at most $qt$ lower
+positions, choosing one attached description per position if
+it repeats. Their raw assignments all hold at $u'$. On conflict
+count failure but define $u'=u$ and keep no requirements.
+Each raw bit changes in this step with probability at most
+$q/L$. Each fixed lower address is required to differ from
+$v$ with probability at most $q/L$. Both facts use agreement
+on the entire domains in $H$.
+
+\sub{Two simultaneous lists of flips}
+Conditional on this first step, make the following choices.
+\begin{itemize}
+\item For every retained lower requirement with $K$ alternatives,
+sample one uniformly. Flip its differences from $u'$.
+\item Independently, for each of the at most $h$ old lower
+positions protected by $R$ alternatives, sample one uniformly.
+Flip its differences from $u$, even if there is a new requirement
+at that position.
+\end{itemize}
+All draws are independent given the selected upper records.
+Apply the two lists to $u'$ by XOR, calling the result $x$.
+Repeated flips are harmless to the bounds because we charge
+even one unwanted touch. All domains used lie in $F$.
+
+\sub{Three bounds on a fixed position}
+Put
+\[
+        \gamma=qt/K+h/R,\qquad
+        \delta=q/L+\gamma\le 3m^{-5}.
+\]
+Conditionally, each raw position is touched by the lists with
+probability at most $\gamma$. This also bounds touches by all
+other draws after exposing any one draw. Unconditionally,
+$\Prob[x_i\ne u_i]\le\delta$. After exposing a particular
+old $R$-draw, the probability of a touch from the first step
+or any \emph{other} draw is still at most $\delta$. That draw
+used a fixed family at $u$, independent of the first step.
+
+\topic{Restoring legality}
+\noindent For a fixed old input to an adaptive test, suppose
+each input bit changes with probability at most $\lambda$.
+For any fixed tree, the chance of leaving its old path is at
+most $t\lambda$, by the first differing read. If the test
+was silent, the expected probability of a bit on the new
+input is at most $t\lambda$. Markov's inequality bounds the
+chance of \emph{any} forced reply by $2t\lambda$. This uses
+no independence between bits. A chosen path giving a bit
+survives except with probability at most $t\lambda$.
+
+\sub{New requirements}
+Condition on the first step on page 6 without a conflict.
+A required lower bit with a path or silence at $u'$ fails
+to be legal with probability at most $2t\gamma$. For alternatives,
+expose its own draw. In isolation its flips give the selected
+path. Any other touch of that path costs at most $t\gamma$
+in probability. The raw bits read directly by the selected
+upper paths fail with probability at most $\gamma$ each.
+Thus failure to realize these paths costs at most $2qt\gamma$
+in addition to (1), counting at most $qt$ reads in total.
+
+\sub{The old replies}
+For any fixed lower position the old $v_j$ is illegal at $x$
+with probability at most $2t\delta$. For paths and silence use
+the first paragraph at $u$. For $R$ alternatives expose its
+own draw and use the final bound on page 6 for the path it
+would give starting at $u$.
+
+Set each $y_j$ to the new requirement if present and legal,
+else to $v_j$ if legal, else to a legal bit. Thus on every
+raw or lower position the probability of differing from
+$(u,v)$ is at most
+\[
+                         \eta=q/L+2t\delta\le 7m^{-4}.
+\]
+We need no simultaneous guarantee on all of $H$.
+
+\sub{The last tests}
+The direct requirements and the upper paths fixed at the
+reference cost at most $(q+qt)\eta$ by agreement on $H$.
+The upper tests silent at $(u,v)$ by Lemma~\ref{cover}
+cost at most $2qt\eta$. The total failure bound is
+\[
+       q^2w/L+2qt\gamma+(q+3qt)\eta <1 .
+\]
+Indeed $q^2 w/L\le m^{-5}$ and $qt\le m$. Some choice
+succeeds. Choose the requested upper replies and fill all
+others legally. This proves Theorem~\ref{extension}.
+\hfill$\square$
+
+\topic{One language against all nondeterministic machines}
+\noindent Here $\Z$ consists of disjoint yes and no sets on
+which a polynomial-time randomized test forces one and zero
+respectively, in the sense of page 2. A $\Q$ solver is a
+total deterministic polynomial-time machine correct on the
+two sets. Superscripts list available oracles. Equivalently
+one may combine them by tagging the addresses.
+
+\begin{theorem}\label{oracles}
+There are decidable oracles $A,B,C$ satisfying the three
+assertions on page 1. We can take
+\[
+             L=\{1^n:A\cap\{0,1\}^n\ne\varnothing\}.
+\]
+Each nonempty slice avoids zero and the unit vectors and
+has at most $2^{\sqrt n}$ missing positions, with density
+at least half.
+\end{theorem}
+\begin{proof}
+Use $B$ as a table of replies to all clocked randomized
+machines on given inputs with oracle $A$. Use $C$ similarly
+with oracles $A,B$. Encode each request with a unary clock,
+so a test at a string of length $s$ takes at most $s$ steps,
+uses at most $s$ random bits and queries only strings of
+length at most $s$. Cutoffs output $\unk$. Set malformed
+addresses to zero. A fixed polynomial-time machine has a
+polynomial-time reduction to its encoded test. Legality thus
+gives both promise inclusions. Unused random bits may be
+ignored.
+
+Enumerate nondeterministic polynomial-time machines with all
+three oracles and explicit polynomial clocks. At a stage take
+a new square length $n$ beyond the previously frozen prefix of
+lengths. Put $s\ge n$ equal to the larger of $n$ and the
+current clock at $1^n$. In $A$ use zeros at all unfrozen
+lengths through $s$ except for the target slice. Keep zero
+and its units there fixed to zero. The remaining positions
+of this slice are $I$. Treat all other raw answers as constants.
+
+Unfrozen valid $B,C$ requests through length $s$ are $J,D$.
+Previously frozen replies remain legal by the length bound.
+Apply Theorem~\ref{extension} at the zero word with $q=t=s$.
+Choose $n$ large enough that $m^{70}+n+1\le 2^{\sqrt n}$
+and $2^{\sqrt n}\le 2^{n-1}$. This is possible for each clock.
+
+If there is no accepting branch at the reference, keep it.
+Then $1^n\notin L$ and the machine misses a member of the
+complement. Otherwise preserve one accepting branch by taking
+its queries for $Q$ and exterior ones. Then $1^n\in L$ and
+the machine accepts it. Freeze all three tables through $s$.
+The construction is effective by finite search and lengths
+grow without bound. Thus the complement is outside
+$\np^{A,B,C}$. One random probe on unary inputs puts $L$
+in $\rp^A$. Reject other strings.
+\end{proof}
+
+\topic{One equation on a table of failed runs}
+\noindent Here is the dimension question of Kernel R in this
+oracle model. We use the masking argument of [K1, pp.~6--7]
+on a single slice. Theorem~\ref{oracles} already gives the
+density and the known failures, so no repetition is needed.
+
+\sub{Full runs}
+Fix an observation order $a\ge3$. Use $a+1$ input blocks
+of $n$ bits and $a+1$ terminal bits. The XOR of the input
+blocks is $r$. The XOR of the terminals is
+\[
+                         p=\ind[r\in A].
+\]
+The first $a$ terminals are free. The last is computed using
+one query to $A$. Call the full set of runs $X$. Uniform runs
+make $r$ uniform. If the slice is nonempty then
+$\Prob_X[p=0]\le 2^{-n+\sqrt n}$. For $N=(a+1)(n+1)$ columns
+this is at most $2^{-N^\alpha}$ eventually for each fixed
+$0<\alpha<1$.
+
+\sub{A polynomial table $S$ known without queries}
+Use $r$ in $E=\{0,e_1,\ldots,e_n\}$, so $p=0$. Choose each
+of the first $a$ input blocks independently from a small
+$a$-wise uniform set $U$ containing $E$, and take every setting
+of the free terminals. The remaining block and terminal are
+determined. The resulting rows are distinct.
+
+To make $U$, choose $n$ vectors in $\mathbb F_2^d$ successively,
+avoiding all sums of at most $a-1$ earlier vectors including
+the empty sum. Take $d$ least with
+$2^d>\sum_{i=0}^{a-1}\binom ni$. Inner products with a
+common seed give an $a$-wise uniform linear space. Use the
+union of its cosets through $E$, dropping duplicates.
+
+\sub{What can be seen}
+Given $r$, each probed coordinate shows at most $a$ of
+$a+1$ shares. The masks inspected in each block are jointly
+uniform. The terminal masks are independent. Thus all laws
+through order $a$ are uniform in $S$, in $X$ and in each
+nonempty parity class of $X$.
+
+The zero row and the unit choices for $r$, the masks and the
+free terminals span the whole hyperplane $p=0$. Hence
+\[
+       \dim\operatorname{aff}(X)-\dim\operatorname{aff}(S)
+                  =\ind[1^n\in L].
+\]
+Even with both selectors this bit is outside
+$\cnp^{A,B,C}$ on the given family. All triples are uniform.
+They cannot recover the last gate, unlike [K2].
+
+\topic{A small example with a genuinely illegal reply}
+\noindent Take $K=2$, $L=3$, $R=4$ to illustrate the choices,
+well below the theorem's sufficient bounds. Use four lower
+addresses $i=0,1,2,3$. Each has one exterior bit $s_i$ and
+private blocks $a_i$ of four bits and $b_i$ of two bits.
+A test chooses a row of this table with the stated probability.
+If the condition fails it returns $\unk$.
+
+\begin{center}
+\begin{tabular}{clc}
+\toprule
+Probability & Condition & Output\\
+\midrule
+$1/2$ & $s_i=1$ & $0$\\
+$1/4$ & A uniform position of $a_i$ is one & $1$\\
+$1/4$ & A uniform position of $b_i$ is one & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At zero there are four disjoint alternatives for one and
+three for zero. Take $y^0_i=1$. Both scales can use $a_i$.
+If all blocks are zero but $s_i=1$, the old bit is
+\emph{illegal}. A flip in $a_i$ makes it legal. Two alternatives
+in $b_i$ give a short description of the opposite reply at
+zero. This is how an upper path can ask to change $y_i$.
+
+\sub{Four upper tests}
+Include raw bits $g_i,h_i$ for $0\le i<3$. The first two tests
+sample such an $i$ uniformly. They return one under the
+respective conditions
+\[
+        g_i=1,\ y_i=0
+        \qquad\text{and}\qquad
+        h_i=1,\ g_i=0,\ y_i=0,
+\]
+and $\unk$ otherwise. Each has three disjoint records using
+the $b_i$ descriptions. The third returns one if $y_0=0$
+and $\unk$ otherwise. Its records all differ at $y_0$.
+The fourth copies $y_3$. Use reference replies $(1,1,0,1)$.
+
+\sub{Counting the outcomes}
+Keep all blocks and gates in the reserved set. Choose indices
+$i,j$ for the first two tests. Equal indices conflict at $g_i$.
+Otherwise flip $g_i,h_j$, one bit in each of $b_i,b_j$ and
+one bit in every $a$ block. Set $y_i=y_j=0$ and use one at
+the other two positions. These lower answers are legal for
+every exterior. The third upper test keeps its reply precisely
+when $0\notin\{i,j\}$. This leaves $2\cdot 2^2\cdot 4^4=2048$
+successful choices per exterior. The example uses provisional
+answers and then checks legality on the actual input.
+
+\topic{The scope of the separation}
+\sub{Which kind of reduction has been excluded?}
+\noindent A proposed deterministic reduction gets a table through
+individual probes. It can submit arbitrary finite randomized
+tests with a polynomial probe bound. At the second level the
+tests can also read first-level replies. The reduction can
+make polynomially many adaptive submissions at either level
+and can reuse them. It must work with every completion of
+both promise problems. Theorem~\ref{extension} excludes such
+a reduction for empty versus dense tables.
+
+One can give each test a new address, or consistently reuse
+the address for a repeated description. Predetermining a
+finite menu covers even adaptive generation of tests by a
+bounded computation. The proof never chooses a fresh answer
+on a repeated read.
+
+\sub{Why a self-reduction can go wrong}
+Order the raw positions. On a uniform position return $\unk$
+at zero entries and otherwise report whether the position
+precedes a given cut. On a dense table the two extreme cuts
+force different bits. Bisection finds adjacent cuts with
+different replies even without monotonicity.
+
+The position between those cuts can be zero. For instance
+on $(1,0,1,0)$ the cuts after one and two positions produce
+identical outcomes on every tape, with both colors present.
+A selector on test descriptions can legally disagree there.
+Requiring identical answers whenever two tests compute the
+same function adds a semantic condition. With that condition
+the bisection would find a one whenever the table is dense.
+
+\sub{What another level would require}
+The lower descriptions on page 3 can be used at two very
+different scales for the same reference bit. A path at an
+upper test, in contrast, can already include a provisional
+lower reply. Its legality was recovered using simultaneous
+random changes. To iterate the proof one would need control
+of many such recoveries when a further test inspects their
+answers. The existence of a single successful filling in
+Theorem~\ref{extension} does not give this control.
+
+\boxnote{\textbf{The missing implication.} A relativized
+counterexample to Fortnow's conjecture would require one
+oracle $O$ with $\Z^O\subseteq\Q^O$ and
+$\mathsf{prBPP}^O\not\subseteq\Q^O$. Taking $O=A\oplus B\oplus C$
+gives the second assertion here. The first would have to
+cover tests with access to $C$ itself.}
+
+\topic{Checks and sources}
+\sub{Finite checks}
+\noindent Run \texttt{python3 check\_selectors.py} and compare
+with \texttt{selector-results.txt}. On $1836$ small lower tests
+the script considers all eight raw words. It checks paths,
+silence, disjoint differences, all extensions of the
+descriptions and agreement of the chosen bits at two scales.
+It also tests the first-difference estimate on $52488$
+tree and perturbation pairs, including correlated edits.
+For $1728$ upper tests silent at the reference it constructs
+records using a sufficient subfamily of lower descriptions.
+This gives $384$ cases with disjoint alternatives and $1344$
+covers, checked on every compatible pair.
+
+On page 10 the script counts $49152$ conflicting choices,
+$65536$ losses of the third reply and $32768$ successes over
+all $16$ exteriors, counting unused draws on collisions.
+Integer checks evaluate the inequalities for $25$ parameter
+pairs and the length condition for four clocks. These tests
+do not establish the asymptotic theorem or the infinite
+construction.
+
+\sub{What came from the other papers?}
+\begin{itemize}\bibformat
+\item {}[F] L. Fortnow, \href{https://salil.seas.harvard.edu/sites/g/files/omnuum4266/files/2025-01/ACM\%20SIGACT\%202024.pdf\#page=2}{ZPP and Promise-ZPP},
+in \emph{Open Problems in Honor of Luca Trevisan},
+SIGACT News 55(4), 2024, pp.~33--34, Conjecture 1.1.
+The relativized version uses a single common oracle.
+\item {}[T] L. Fortnow, \href{\fort/bpp-linear-time-oracle.tex}{Probabilistic
+Computation and Linear Time Revisited}, Sections 3--5.
+Its treatment of important reads and changes of an oracle
+motivated tracking the chance of a changed path on page 7.
+Here we choose disjoint differences and require legality
+only for the resulting word.
+\item {}[Q] L. Fortnow, \href{\fort/two-queries-collapse.tex}{If Two
+Queries Equal One, the Polynomial Hierarchy Collapses to One Query},
+Section 3. Its walk motivated asking which replies survive
+an adaptive transcript. We use neither that collapse
+hypothesis nor an oracle for satisfiability.
+\item {}[K1] \href{\oldoracle}{Rank, stored prefixes and oracle
+separation}, pp.~6--7, for the masked table. The oracle
+in that note has a zero-error language. Here the separated
+language uses one-sided error.
+\item {}[K2] \href{\oldimpl}{One equation beyond the triples},
+pp.~2--3, for the explicit problem with unique extension
+and the distinction between ordinary and promise decision.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}

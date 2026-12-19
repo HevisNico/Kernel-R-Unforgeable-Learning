@@ -1,0 +1,690 @@
+\input{../layout}
+\hypersetup{pdftitle={Binary polynomials of small weight},
+ pdfsubject={Affine structure, sharp hitting sets and one-sided simulation}}
+\renewcommand{\running}{Binary polynomials of small weight}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\parts}{\Repo/blob/a5b80dd2c7ee2313e742d404526cf48c811a611c/papers/randomized-boolean-branching-programs/shifted-tables/partitions.pdf}
+\newcommand{\unified}{\Repo/blob/988f3bc079c53ac13e35376212194bedc923e4b1/papers/randomized-boolean-branching-programs/shifted-tables/quantified.pdf}
+\newcommand{\G}{\bin^n}
+\newcommand{\mass}{\mathcal E}
+\newcommand{\rb}{\mathrm{arank}}
+\newcommand{\wtmin}{\lambda}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Quantified derandomization}{Binary polynomials\\of small weight}
+\noindent A nonzero binary polynomial of degree at most $d$ in $n$
+variables takes the value one at least $2^{n-d}$ times. What does
+its support look like if the weight is within a fixed factor $C$ of
+this minimum? Write $h=n-d$.
+
+\boxnote{\textbf{Structure.} The polynomial is a sum modulo two of
+at most $\lfloor C\rfloor$ terms. Each term is supported on an affine
+space of dimension $h+O_C(1)$ and is a polynomial of bounded degree
+in its local coordinates. Each term separately has global degree at
+most $d$. For integer $C$ and large $h$, the maximum possible affine
+rank of the support is $C(h+1)$ when the ambient dimension permits.}
+
+\sub{From structure to algorithms}
+\textbf{Hitting sets.} For binary polynomials with at most $C2^{n-d}$
+zeros we give an explicit hitting set of optimal order
+$\Theta_C(n-d+1)$ for all sufficiently large $d$. When $C$ is a
+power of two, $h$ grows and $n\ge C(h+1)$, the leading constant is
+also sharp. This treats one range of
+\href{https://eccc.weizmann.ac.il/report/2021/120/download/\#page=51}{Tell's Open Problem 5}.
+
+\textbf{Simulation.} Pages 10--12 give deterministic estimates at
+inverse-polynomial accuracy. The test can use logarithmically many
+such polynomials in an arbitrary Boolean combination. A separate
+bound tolerates polynomially many exceptional sets of growing
+weight ratio at sufficiently high degree. Only evaluations are
+needed. For one-sided error the structure need hold only on yes
+inputs. The general $\mathsf P=\mathsf{RP}$ question remains open.
+
+\sub{Why project the support?}
+The \href{\parts\#page=6}{partition note} projects far enough to
+isolate points. Here we reverse that choice. With two fewer output
+bits than $h$, each fiber through a support point must contain
+an affine dependence through that point. Counting the possible
+dependences gives a pointwise estimate, including at the most
+atypical points. Pages 3--5 use it directly. Pages 6--8 turn it
+into the structural result.
+
+\topic{The structure statement}
+\noindent Work with multilinear polynomials on $\G$. Write
+$\wt(g)=|\supp(g)|$ and call an affine subspace a flat. The
+\emph{affine rank} of a set is the dimension of the linear span of
+its rows $(1,x)$. Thus a nonempty $u$-flat has affine rank $u+1$.
+Fix $0\le d\le n$, $h=n-d$, and put $\wtmin=2^h$.
+
+\begin{theorem}\label{pieces}
+For every real $C\ge1$ there is an integer $B=B(C)\ge0$ with
+the following property. If $\deg g\le d$ and $\wt(g)\le C\wtmin$,
+there are $m\le\lfloor C\rfloor$ flats $V_i$ and local polynomials
+$P_i$ on them such that
+\[
+  g=\bigoplus_{i=1}^m \ind[V_i]P_i,\qquad
+  h\le u_i=\dim V_i\le h+B,\qquad
+  \deg P_i\le u_i-h .
+\]
+Each summand denotes extension by zero. If $C$ is an integer and
+$m=C$ is needed, the representation can be taken to consist of
+$C$ indicators of $h$-flats.
+\end{theorem}
+
+\noindent The theorem gives a representation, without an algorithm
+for recovering it from an oracle. The sampling algorithms below
+are independent of these flats. The bound on $B$ furnished by the
+proof is very large.
+
+\sub{Two facts about degree}
+An invertible affine substitution preserves degree, by applying
+the substitution and its inverse. Any nonzero function supported
+on a $u$-flat has degree exactly $n-u$ plus its degree on that
+flat. Indeed, after a change of variables it is the product of
+the local function and $n-u$ distinct new variables.
+
+\begin{lemma}\label{distance}
+If $g\ne0$ has degree at most $d$, then $\wt(g)\ge\wtmin$.
+If $\wt(g)<3\wtmin/2$, its support is an $h$-flat.
+\end{lemma}
+\begin{proof}
+A monomial of maximum degree survives each fixing of the other
+variables. This gives the lower bound. For the second assertion
+induct on $h$, starting with a singleton for $h=0$. Split the
+support into two nonempty halves by an affine bit. The smaller
+section has weight below $3\wtmin/4$, so induction in dimension
+$n-1$ makes it an $(h-1)$-flat. For every direction of this flat
+the binary difference of $g$ vanishes on the smaller side and has
+weight less than $2\wtmin$ on the other. Its degree is at most
+$d-1$, so it vanishes everywhere (also immediate for $d=0$).
+The other side is a union of cosets of the same direction space,
+of total size below $\wtmin$. It is a single coset, as required.
+\end{proof}
+
+\topic{Every point is a popular odd sum}
+\noindent Let $S=\supp(g)$ with $0<M=|S|\le C2^h$ and $\deg g\le d$.
+Let $\mu$ be the uniform probability mass function on $S$.
+Convolution uses counting measure, so $\mu^{*t}$ is the law of
+the sum of $t$ independent samples. Use the convenient constant
+$K=2^{6\lceil C\rceil}$.
+
+\begin{lemma}\label{odd}
+For $h\ge2$ there is a probability distribution $\nu$ which is
+a mixture of $\mu^{*2},\mu^{*4},\ldots$ such that
+\[
+             (\mu*\nu)(x)\ \ge\ 1/(KM)
+                         \qquad\text{for every }x\in S .
+\]
+The same mixture works at all points.
+\end{lemma}
+\begin{proof}
+Put $l=h-2$. For any linear map $A:\G\to\bin^l$ and every $y$,
+\[
+                 \sum_{z\in S:\,Az=y}(1,z)=0
+                   \quad\text{over }\bin .
+\]
+Indeed the fiber indicator is a product of $l$ affine factors.
+Multiplying by $g$ and any one of $1,z_1,\ldots,z_n$ gives degree
+at most $d+l+1=n-1$. Its sum over the cube vanishes.
+
+Fix $x\in S$. In its fiber write $(1,x)$ as a sum of a minimal
+subset of the other rows. These rows are linearly independent,
+their number $t$ is odd, $t\ge3$, and their points sum to $x$.
+For any fixed such subset the differences of its points from
+$x$ span dimension $t-1$. Their sum is zero, and any proper
+nonempty vanishing subsum contradicts either independence or
+minimality, according to its parity.
+
+Choose $A$ with independent uniform entries. The probability
+that all points of this particular subset land with $x$ is
+$2^{-l(t-1)}$. There are at most
+$M^t\mu^{*t}(x)/t!$ such subsets, since each gives $t!$ ordered
+tuples. Some subset works for every $A$. The union bound gives
+\[
+  1\le M\sum_{\substack{t\ge3\\t\ {\rm odd}}}
+           \frac{(M/2^l)^{t-1}}{t!}\,\mu^{*t}(x).
+\]
+The sum $Z$ of the scalar coefficients inside the sum is positive
+and at most $\exp(4C)\le K$. Normalize them by $Z$ and use the
+resulting weights on $\mu^{*(t-1)}$ to obtain $\nu$.
+\end{proof}
+
+\lead{The role of minimality} Counting all ordered tuples with
+their actual collision probabilities would fail for dependent
+tuples. We first compute the probability for minimal subsets and
+only then enlarge their count.
+
+\topic{A pointwise Fourier bound}
+\noindent Write $\chi_w(x)=(-1)^{w\cdot x}$ and
+$\widehat\mu(w)=\sum_x\mu(x)\chi_w(x)$. A distribution $Y$ has
+bias at most $\eta$ if $|\E\chi_w(Y)|\le\eta$ for all $w\ne0$.
+We keep the notation of page 3.
+
+\begin{proposition}\label{bias}
+For every such $Y$ and every affinely independent set $I$,
+\[
+ \Pr[Y\in S]\le K(M/2^n+\eta),\qquad
+ |I\cap S|\le 2K^2\ln(2M).
+\]
+\end{proposition}
+\begin{proof}
+For $h\le1$ use $M\le2C\le K$ and the point probability bound
+$2^{-n}+\eta$ from Fourier inversion. Otherwise let
+$F(w)=\widehat\mu(w)\widehat\nu(w)$. The even powers in the
+mixture give
+\[
+ |F(w)|\le|\widehat\mu(w)|^2\le1,\qquad
+ \E_w |F(w)|\le1/M
+\]
+by Parseval with $w$ uniform. The function
+\[
+           KM\,\E_w F(w)\chi_w(x)=KM(\mu*\nu)(x)
+\]
+is nonnegative everywhere and at least one on $S$. Its mean is
+$KM/2^n$ and its sum of absolute Fourier coefficients is at most
+$K$. Averaging on $Y$ gives the first assertion.
+
+For the other assertion put $J=I\cap S$, $r=|J|>0$ and
+$T(w)=\sum_{x\in J}\chi_w(x)$. The same majorant gives
+$r\le K\E_w W(w)|T(w)|$ with $W=M|F|$, $0\le W\le M$ and
+$\E W\le1$. An independent fair overall sign makes the $r$ signs
+in $T$ independent and fair, by independence of the augmented
+rows. Thus $\E e^{t|T|}\le2e^{rt^2/2}$ for $t>0$, using
+$\cosh t\le e^{t^2/2}$.
+
+Complete the subprobability with density $W$ by assigning missing
+mass to value zero. Jensen gives
+\[
+   \exp(t\E W|T|)\le 1+\E W(e^{t|T|}-1)
+                     \le M\,\E e^{t|T|}\le 2M e^{rt^2/2}.
+\]
+Taking $t=\sqrt{2\ln(2M)/r}$ gives $r\le K\sqrt{2r\ln(2M)}$.
+\end{proof}
+
+\lead{Uniformity} Neither the convolution nor its Fourier transform
+has to be computed. The majorant controls every small-bias list,
+including a translate chosen separately for each test.
+
+\topic{Optimal order for hitting rare-zero polynomials}
+\begin{theorem}\label{hsg}
+Fix $C\ge1$. For $d\le n$ with $2^d\ge8KC$, the minimum size of
+a hitting set for binary polynomials $f$ of degree at most $d$ with
+at most $C2^{n-d}$ zeros is $\Theta_C(n-d+1)$. A list of this
+order with at least three quarters of its queries giving one is
+constructible in deterministic polynomial time.
+\end{theorem}
+\begin{proof}
+Put $h=n-d$. Any $h+1$ points fit in an $h$-flat. One plus its
+indicator is an allowed nonzero polynomial missing those points.
+This proves the lower bound $h+2$.
+
+For the upper bound apply Proposition~\ref{bias} to $g=1+f$,
+skipping the empty support. Set
+$T=8K^2(h+1+\lceil C\rceil)$. If $T\le n+1$, take the first $T$
+points of $0,e_1,\ldots,e_n$. At most $2K^2\ln(2C2^h)\le T/4$
+are zeros. Otherwise $n=O_C(h+1)$. Use a list of bias at most
+$\eta=1/(8K)$ and length $O_\eta(n)$ as constructed below.
+The zero fraction is at most $K(C2^{-d}+\eta)\le1/4$.
+Repeated entries can be removed for hitting alone.
+\end{proof}
+
+\sub{An elementary linear-length list for fixed bias}
+Choose the smallest positive $k$ with
+$Q=2^k\ge (2/\eta)\lceil n/k\rceil$. Then $k=O_\eta(\log(n+1))$
+and $Qk=O_\eta(n)$ by minimality. Interpret a parity index
+$w\in\G$ as the coefficients in $\F_Q$ of a polynomial $P_w$
+of degree below $\lceil n/k\rceil$, padding with zeros.
+For every $a\in\F_Q$ and each $b$ in a list on $k$ bits of
+bias $\eta/2$, output the binary row implementing the linear form
+$w\mapsto b\cdot P_w(a)$ in a fixed basis. A nonzero $w$ has
+at most an $\eta/2$ fraction of roots. At other $a$ the inner
+bias applies, giving total bias at most $\eta$.
+
+For completeness, take $L=\lceil 16(k+1)/\eta^2\rceil$ independent
+inner rows. For each nontrivial parity the probability of absolute
+bias greater than $\eta/2$ is at most $2e^{-L\eta^2/8}$ by the
+same exponential moment as on page 4. The expected number of
+violations is less than one. Fix rows successively to minimize
+this conditional expectation. For each candidate and parity,
+the remaining count has a fair binomial law, so exact integer
+comparisons suffice. There are $Q$ candidates and $Q-1$ parities.
+Field construction by enumeration also takes polynomial time.
+
+\sub{When the weight ratio grows}
+The same argument gives length $2^{O(C)}(h+1)$ under the same
+condition $2^d\ge8KC$, even for varying integer $C$. Indeed
+$\log_2(1/\eta)\le n$, so $k=O(n)$ and minimality gives
+$Qk=O(n/\eta)$. The inner list has $O(k/\eta^2)$ rows. In the
+branch using these rows, $n<T=2^{O(C)}(h+1)$. The construction
+runs in time polynomial in $n$ and $2^C$. Thus $C=O(\log n)$
+still allows a polynomial list when $d$ meets the displayed
+threshold. Padding for seed indexing gives seed length
+$O(C+\log(h+2))$ for hitting.
+
+\topic{From popular sums to a cover by flats}
+\begin{lemma}\label{cover}
+The support $S$ of page 3 can be covered by at most
+$K^{O(1)}$ flats, each of size at most $M$.
+\end{lemma}
+\begin{proof}
+For $h\le1$ use singleton flats. Otherwise take $\mu,\nu$ from
+Lemma~\ref{odd}. For $R\subseteq S$ write $\mu_R=\ind[R]/M$
+without renormalizing. Its additive energy in counting units is
+\[
+  \mass(R)=|\{(a,b,c,e)\in R^4:a+b=c+e\}|
+          =M^4\|\mu_R*\mu_R\|_2^2 .
+\]
+All norms on mass functions use counting measure. We first remove
+structured pieces while the remainder $R$ has energy above
+$\delta M^3$, with $\delta=(2K)^{-4}$.
+
+Since $\mass(R)\le|R|^3$, such an $R$ has size at least
+$\delta^{1/3}M$. The Balog--Szemer\'edi--Gowers theorem
+[GT, Theorem 1.6] supplies $A\subseteq R$ with
+$|A|\ge\delta^{O(1)}M$ and $|A+A|\le\delta^{-O(1)}|A|$.
+By the binary polynomial Freiman--Ruzsa theorem
+[GGMT, Theorem 1.2], $A$ is covered by $\delta^{-O(1)}$ cosets
+of a subspace of size at most $|A|$. Remove the intersection
+of $R$ with a richest coset. Thus after $L\le K^{O(1)}$ removals
+we have disjoint pieces $S_i\subseteq a_i+H_i$, $|H_i|\le M$,
+and a remainder $R$ with $\mass(R)\le\delta M^3$.
+
+\sub{Covering even the remainder}
+Cauchy--Schwarz gives
+\[
+ \|\mu_R*\mu*\mu\|_\infty
+ \le \|\mu_R*\mu\|_2\|\mu\|_2
+ \le \|\mu_R*\mu_R\|_2^{1/2}\|\mu*\mu\|_2^{1/2}\|\mu\|_2
+ \le \delta^{1/4}/M .
+\]
+The middle step uses
+$\|\mu_R*\mu\|_2^2=\langle\mu_R*\mu_R,\mu*\mu\rangle$ in
+characteristic two. Further convolutions with probability laws
+preserve the bound, so $\|\mu_R*\nu\|_\infty\le 1/(2KM)$.
+
+At every $x\in S$, the removed pieces therefore contribute at
+least $1/(2KM)$ to $(\mu*\nu)(x)$. In particular $L>0$. For some $i$,
+\[
+ \frac{1}{2KLM}\le(\mu_{S_i}*\nu)(x)
+           \le \nu(x+a_i+H_i)/M .
+\]
+For each $i$ at most $2KL$ cosets carry this much $\nu$-mass.
+Translating them by $a_i$ covers every such $x$, using at most
+$2KL^2$ flats overall.
+\end{proof}
+
+\topic{Separating the flats and gluing restrictions}
+\noindent We prove Theorem~\ref{pieces}. The zero polynomial needs no
+terms. Otherwise start with the cover from Lemma~\ref{cover}.
+We can enlarge smaller flats to dimension $h$, since $h\le n$.
+The number $r$ of flats and the excess $B$ of their largest
+dimension over $h$ are bounded in terms of $C$ only.
+
+\sub{Separating the intersections}
+Fix $\tau=\min(1/4,(\lfloor C\rfloor+1-C)/2)>0$. Choose
+\[
+       R=B+\lceil\log_2(r^2/\tau)\rceil+1 .
+\]
+Write $D_i$ for the direction space of $V_i$. Whenever
+$D_i\cap D_j$ has codimension less than $rR$ in either direction
+space, replace $V_i,V_j$ by their affine span. The new dimension
+is at most $h+B+rR$, allowing one extra offset dimension even
+for disjoint flats. Update $r,B,R$ and repeat. Each step reduces
+$r$, so the final $B$ is still bounded solely in terms of $C$.
+Now every pair of direction spaces meets in codimension at least
+$rR$ in both.
+
+\sub{Coordinate charts on one flat}
+Fix $V_i$ of dimension $u_i$. For every other flat $V_j$
+choose $R$ affine forms vanishing on that other flat whose linear
+parts on $V_i$ are independent, jointly over all these choices.
+Indeed the restrictions of the available linear parts have
+dimension $\dim D_i-\dim(D_i\cap D_j)$, by extending functionals
+from $D_i+D_j$. Set the affine constants to vanish on $V_j$.
+Fewer than $rR$ earlier choices have been made at any step.
+
+On $V_i$ use the complements of the independent forms as part of
+an affine coordinate system. Call a point regular if each group
+of $R$ coordinates contains at least one zero. The nonregular
+fraction is at most $(r-1)2^{-R}$. A chart is obtained by fixing
+one coordinate to zero in each group. The charts cover the regular
+points and avoid all other flats. If $r=1$, the whole flat is
+the single chart.
+
+Multiply $g$ by the $r-1$ original forms corresponding to the
+fixed coordinates of one chart. The product is supported on that
+chart and agrees with $g$ there. Its degree is at most $d+r-1$.
+Since the chart has dimension $u_i-(r-1)$, the degree rule on
+page 2 gives local degree at most
+\[
+           d+r-1-(n-u_i+r-1)=u_i-h .
+\]
+
+\boxnote{\textbf{Why use several charts?} An intersection can
+contribute high degree to the function restricted to $V_i$. On
+a chart every other support disappears. The independent coordinates
+let us combine the resulting low-degree restrictions without any
+loss in degree.}
+
+\topic{Exact decomposition and affine rank}
+\noindent Expand $g|_{V_i}$ in its multilinear polynomial in the
+coordinates on page 7. Retain the monomials that omit at least
+one coordinate from each group. Each retained coefficient appears
+unchanged on some chart, since setting coordinates to zero just
+deletes monomials containing them. Thus the retained polynomial
+$P_i$ has degree at most $u_i-h$ and agrees with $g$ at every
+regular point of $V_i$.
+
+Extend each $P_i$ by zero to $g_i$ on the cube, of degree at most
+$n-u_i+u_i-h=d$. A regular point belongs to no other flat. All
+discrepancies between $g$ and $\bigoplus_i g_i$ lie among the
+nonregular points, whose total count with multiplicity is at most
+\[
+                  r(r-1)2^{h+B-R}<\tau\wtmin .
+\]
+By Lemma~\ref{distance} there is no discrepancy. Moreover
+\[
+                 \sum_i\wt(g_i)\le\wt(g)+\tau\wtmin ,
+\]
+since regular points contribute to the first sum at most once.
+Every nonzero term costs at least $\wtmin$. Deleting the zero terms
+leaves at most $\lfloor C\rfloor$ of them since
+$C+\tau<\lfloor C\rfloor+1$. For integer $C$ and exactly $C$
+nonzero pieces, each weighs less than $3\wtmin/2$. They are
+indicators of $h$-flats by Lemma~\ref{distance}. This proves
+Theorem~\ref{pieces}.\hfill$\square$
+
+\sub{A sharp rank bound}
+\begin{corollary}\label{arank}
+For a fixed positive integer $C$ and sufficiently large $h$,
+\[
+                     \rb(S)\le C(h+1).
+\]
+Equality requires a union of $C$ affine $h$-flats whose augmented
+spans form a direct sum. Equality is attained if $n+1\ge C(h+1)$.
+\end{corollary}
+\begin{proof}
+With fewer than $C$ pieces the rank is at most
+$(C-1)(h+B+1)<C(h+1)$ for large $h$. Otherwise the sum of the
+$C$ augmented dimensions is $C(h+1)$ and equality forces directness.
+In particular no two flats intersect. Conversely, split $C(h+1)$
+affinely independent points into groups of $h+1$ and take their
+affine spans. The augmented spans are independent. The parity of
+the indicators has degree at most $d$ and weight $C2^h$.
+\end{proof}
+
+\lead{Sharpness of the number of pieces} With fixed excess in flat
+dimension, fewer pieces cannot cover this example for large $h$,
+even allowing arbitrary functions on the flats.
+
+\topic{Two extremal consequences}
+\sub{Full linear rank and vanishing moments}
+\noindent Following Beierle, Biryukov and Udovenko [BBU], let
+$F(n,t)$ denote the least size of a set of linear rank $n$
+over which each binary polynomial of degree at most $t$ sums to
+zero in $\bin$. We obtain the exact value along the following
+sequences. For each fixed integer $C\ge1$ and all large $h$,
+\[
+                 F\big(C(h+1),h-1\big)=C2^h .
+\]
+Indeed the moment condition on $S$ is equivalent to degree
+at most $n-h$ for $\ind[S]$. One direction follows by summing
+monomials. For the other, these low-degree functions are the
+whole orthogonal space by the dimension identity
+$\sum_{i=0}^{n-h}\binom ni+\sum_{i=0}^{h-1}\binom ni=2^n$.
+Linear rank is at most affine rank. For $n=C(h+1)$ any full-rank
+example of size at most $C2^h$ must attain equality in
+Corollary~\ref{arank}, which fixes its weight. To attain it use
+the construction there with the $n$ standard unit vectors.
+
+\sub{Leading constant in the hitting-set size}
+Assume $n\ge C(h+1)$ and $C=2^a$ for a fixed integer $a\ge0$.
+Let $H$ be the smallest size of a set hitting all nonzero
+binary polynomials of degree at most $n-h$ with at most $C2^h$
+zeros. As $h$ grows,
+\[
+               C(h+1)-O_C(\sqrt h)\le H\le C(h+1)+1 .
+\]
+For the upper bound take $C(h+1)+1$ affinely independent points
+and apply Corollary~\ref{arank} to $1+f$.
+
+For the lower bound take any list of distinct points of size
+at most $C(h+1-2\sqrt{C(h+1)})$. Map them to $a$ bits by a
+random affine map. The images of distinct points are pairwise
+independent and uniform. Each bin count has mean at
+most $h+1-2\sqrt{C(h+1)}$ and variance at most $h+1$. By
+Chebyshev and a union bound, some map has every count at most
+$h+1$. In each occupied bin extend the affine span of its
+points to an $h$-flat within the fiber, of dimension at least
+$n-a\ge h$ for large $h$. The flats are disjoint. One plus
+the parity of their indicators vanishes on the list and has at
+most $C2^h$ zeros. It is nonzero for large $h$ (for $C=1$ the
+ambient dimension is at least $h+1$).
+
+\lead{Scope} The order bound on page 5 applies for arbitrary
+fixed $C\ge1$ once $d$ is sufficiently large, without a lower
+bound on $n/h$. At fixed small $d$ that claim need not hold.
+
+\topic{Sampling with arbitrary accuracy at fixed ratio}
+\noindent Say that a binary function is in $\mathcal L_C$ if for
+some $0\le d\le n$ it has degree at most $d$ and weight at most
+$C2^{n-d}$. The degree bound may differ between functions.
+For a real function on the cube, a degree-$b$ sign expansion
+of cost $W$ is a representation
+\[
+           \sum_i a_i(-1)^{Q_i},\qquad \deg Q_i\le b,\qquad
+           \sum_i|a_i|\le W.
+\]
+Costs add under sums and multiply under products. Neither operation
+raises the common degree bound, as products add binary exponents.
+
+\begin{corollary}\label{sign}
+For fixed $C$, every $g\in\mathcal L_C$ has such an expansion
+of degree at most $b=\max(1,B(C))$ and cost at most
+$(1+3^{\lfloor C\rfloor})/2$. Its sign $(-1)^g$ has cost at most
+$3^{\lfloor C\rfloor}$.
+\end{corollary}
+\begin{proof}
+A flat indicator is an average of affine signs by expanding the
+product of equation indicators. Extend the coordinates on each
+flat in Theorem~\ref{pieces} by affine forms on the entire cube.
+Its local polynomial, read as a real bit, is half of one minus
+a degree-$b$ sign, of cost at most one. A zero-extended piece
+therefore costs at most one. Its sign costs at most three.
+Multiply these signs and convert back to a bit.
+\end{proof}
+
+\sub{Arbitrary Boolean combinations}
+Let $s\ge n$ include the input size. For $t=O(\log s)$, any
+Boolean function of $t$ bits from $\mathcal L_C$ has cost at most
+$2^t3^{t\lfloor C\rfloor}=s^{O(1)}$. Expand the outer truth table
+in Walsh signs. Each normalized coefficient has magnitude at
+most one and each character is a product of the preceding signs.
+The same reasoning allows extra fixed-degree polynomial bits
+among the $t$ inputs.
+
+Use \href{\parts\#page=2}{Theorem 1 of the partition note} at
+degree $b$ with discrepancy $\eps/W$. On every translated graph
+the expectation of any such expansion differs from its uniform
+mean by at most $\eps$. For polynomial cost and
+$\eps=s^{-O(1)}$ the seed has $O(\log s)$ bits. Enumeration gives
+deterministic polynomial-time estimation from evaluations alone.
+For one member of $\mathcal L_C$ the seed length is
+$O_C(\log(n+1)+\log(1/\eps))$ for any $0<\eps<1$.
+
+\lead{Constants} All structural bounds can be rounded up using
+an integer upper bound on $C$. The proofs yield polynomial time
+for fixed parameters, with no assertion of practical exponents.
+
+\topic{A logarithmic weight ratio in parity sums}
+\noindent The exact decomposition was for fixed ratio. The cover
+on page 6 has a different advantage. Its size remains polynomial
+when the ratio grows logarithmically.
+
+\begin{theorem}\label{qdb}
+Fix $0<\alpha<1$, $A,c\ge0$ and $p>0$. Let
+$h=\lfloor n^\alpha\rfloor$. Suppose
+\[
+           F=P+\sum_{i=1}^{m} g_i\pmod2,\qquad m\le n^c ,
+ \quad \deg P\le n-h+a
+\]
+for a fixed integer $a\ge0$. Allow arbitrary degrees
+$d_i\le n$ with $\deg g_i\le d_i$ and
+$\wt(g_i)\le A\log_2(n+1)\,2^{n-d_i}$. If $F$ differs from a bit
+$\beta$ on at most $2^h$ points, a fixed-radius Hamming ball
+recovers $\beta$ with error fraction $o(n^{-p})$, even after
+any invertible affine change of coordinates.
+\end{theorem}
+\begin{proof}
+Absorb all terms of degree bound $d_i\le n-h$ into $P$.
+For each remaining nonzero term the cover lemma gives
+$n^{O_A(1)}$ flats, each of dimension at most
+$h+\log_2\max(1,A\log_2(n+1))$. This uses the polynomial
+dependence on $K$ on page 6. The union $B$ of all these flats
+has at most $n^{b_0}$ constituents of dimension at most $2h$
+for some fixed $b_0$ and large $n$.
+
+Let $S=\supp(F+\beta)$ and let $r_k(S)$ be the rank of the
+degree-at-most-$k$ monomial rows at the points of $S$. Write
+$D(v,k)=\sum_{j=0}^k\binom vj$. The
+\href{\parts\#page=6}{isolation bound} with $h+1$ output bits
+gives
+\[
+            r_k(S)\le 2\big(D(h+1,k+a+1)+n^{b_0}D(2h,k)\big).
+\]
+Here each flat costs at most $D(2h,k)$ by affine substitution.
+The radius-$k$ ball has $D(n,k)$ independent rows by triangularity,
+preserved by affine automorphisms. Divide by $D(n,k)$ and take
+$(1-\alpha)k>p+\max(\alpha(a+1),b_0)$.
+\end{proof}
+
+\lead{Example} A term testing membership in a flat can now be
+replaced by the indicator of a $u$-flat times any polynomial of
+degree at most $\lfloor\log_2\log_2(n+1)\rfloor$ on its $u$ local
+variables. Use degree bound $n-u$ plus the local degree and
+weight at most $2^u$. The theorem also applies when no such
+representation is supplied.
+
+\topic{One-sided error and the Walsh vote}
+\noindent Let $s$ bound the test size including its $\ell$ random
+bits. Let $C_0$ be a Boolean function with a fixed-degree sign
+expansion of cost at most $s^c$, including the combinations on
+page 10. Fix $A>0$, $b,c\ge0$ and $p\ge9$. Allow a Boolean
+test $C$ to disagree with $C_0$ arbitrarily inside a union of
+at most $s^b$ supports of polynomials $g_i$ on $\ell$ bits with
+\[
+ \deg g_i\le d_i\le\ell,\quad
+ \wt(g_i)\le A\log_2 s\,2^{\ell-d_i},\quad
+ d_i\ge (b+p+6A+3)\log_2 s .
+\]
+This allows support sizes close to $2^\ell$ on a logarithmic
+scale. Only the degree, cost and size bounds are needed by the
+algorithm.
+
+\sub{Estimating acceptance}
+Use the graph generator on page 10 at the degree of the expansion
+or one, whichever is larger, and discrepancy $s^{-L}$ for fixed
+$L>b+p+6A+c+4$. By Proposition~\ref{bias} the probability of
+hitting any changed point on this graph is at most
+\[
+   \sum_i 64s^{6A}\big(A\log_2 s\,2^{-d_i}+s^{-L}\big)
+                      =o(s^{-p}).
+\]
+The same holds for uniform input, and on any surjective affine
+image of a graph of the same bias, since nonzero parities remain
+nonconstant. Thus the estimate for $C$ costs at most
+$s^{c-L}+o(s^{-p})$ in additive error.
+
+For an $\mathsf{RP}$ machine with this structure on yes inputs,
+accept if any enumerated tape accepts. At large sizes the list
+must hit whenever the acceptance probability is at least $1/2$.
+On no inputs every tape rejects. Enumerate bounded sizes directly.
+The parameters are fixed for the machine. This proves a restricted
+deterministic simulation.
+
+\sub{Using the same estimate within each part}
+In \href{\parts\#page=10}{pages 10--11 of the partition note}
+use singleton Hamming parts and increase $L$ to exceed $4c+7$
+as well. The clean squared score error has cost at most
+$(1+s^{2c})^2$, hence its discrepancy is at most $s^{-6}$ for
+large $s$. Each retained input map is affine and onto on the full coset,
+so the image of the graph has the required bias. A union bound over $6N=O(s^4)$ calls per
+map costs $o(1)$ without independence. The change in each uniform
+score mean is $o(s^{-9})$. The same vote count and two reversible
+exchanges therefore give the dominant label over $60\%$ at every
+nonzero word in the three copies. The graph and the partition
+are public. The exchanges use the observed votes.
+
+\topic{Scope, sources and checks}
+\sub{What is used where}
+\noindent Small-weight Reed--Muller words have a long history.
+Kasami, Tokura and Azumi classify words of weight below $2.5$
+times minimum [KTA]. Theorem~\ref{pieces} allows any fixed factor.
+It bounds the number and form of local pieces without enumerating
+affine equivalence classes. The full-rank question on page 9 is
+from [BBU]. Only a sequence of its parameters is evaluated here.
+
+The order bound on page 5 uses the elementary projection and
+Fourier argument alone. The sharp leading constant for powers of
+two and the sign expansion also use the cover and decomposition.
+The polynomial dependence on $K$ matters on page 11. Page 12
+instead uses the explicit Fourier majorant and allows arbitrary
+changes within its exceptional sets.
+
+\sub{Checks for a reader}
+\begin{itemize}
+\item Page 3 needs linear independence of the augmented rows of
+the other points before estimating the collision probability.
+The same mixture then serves every $x$.
+\item On page 6 the final heavy cosets can differ from the
+cosets removed earlier. A large structured subset alone would
+not give a cover of every point.
+\item Page 7 compares direction spaces even for disjoint flats.
+Every chosen equation consumes one degree and reduces the chart
+dimension by one. This cancellation preserves the degree bound.
+\end{itemize}
+
+Run \texttt{python3 check\_weight.py} and compare with
+\texttt{weight-results.txt}. The checks address finite identities,
+examples and bounds. These arguments await independent review.
+There is no claim of priority or formal verification.
+
+\sub{References}
+\begin{itemize}\bibformat
+\item {}[KTA] T. Kasami, N. Tokura and S. Azumi.
+\doi{10.1016/S0019-9958(76)90355-7}{On the weight enumeration of
+weights less than $2.5d$ of Reed--Muller codes}. Information and
+Control 30 (1976), 380--395.
+\item {}[BBU] C. Beierle, A. Biryukov and A. Udovenko.
+\href{https://eprint.iacr.org/2018/1194}{On Degree-$d$ Zero-Sum Sets
+of Full Rank}. IACR ePrint 2018/1194.
+\item {}[GT] B. Green and T. Tao.
+\arx{math/0701585}{A note on the Freiman and
+Balog--Szemer\'edi--Gowers theorems in finite fields}, Theorem 1.6.
+\item {}[GGMT] W. T. Gowers, B. Green, F. Manners and T. Tao.
+\arx{2311.05762}{On a conjecture of Marton}, Theorem 1.2.
+\item R. Tell. \href{https://eccc.weizmann.ac.il/report/2021/120/download/\#page=51}{How to find water in the ocean.
+A survey on quantified derandomization}. ECCC TR21-120, Open Problem 5.
+\item N. Breuillaud, PR 109.
+\href{\unified}{Quantified derandomization for polynomials and
+depth-three circuits}, pp.~2--4.
+\href{\parts}{Partitions for polynomial tests and Walsh votes},
+pp.~2--3, 6--12.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

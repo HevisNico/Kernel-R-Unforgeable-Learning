@@ -1,0 +1,589 @@
+\input{../layout}
+\hypersetup{pdftitle={One voter, a list of voters and derandomization},
+ pdfsubject={Consensus avoidance with affine reads and implicit randomized circuits}}
+\renewcommand{\running}{One voter, a list of voters and derandomization}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\gap}{\mathsf{prP}=\mathsf{prBPP}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/d3602841796074f15212536673f1c072a855ed2c/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf}
+\newcommand{\lors}{https://eccc.weizmann.ac.il/report/2024/115/download/}
+\newcommand{\kss}{https://sites.math.rutgers.edu/~sk1233/space-bounded-channel.pdf}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.11}\selectfont
+\setlength{\parskip}{3.4pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Pseudorandomness and complexity}{One voter, a list of voters\\and derandomization}
+\noindent A small circuit receives an index $x$ and a random tape $w$. Keeping
+$w$ fixed as $x$ varies gives a random word of length $N=2^n$. We seek
+a word different from any output of probability at least $19/20$.
+What changes if the sampler first picks a circuit uniformly from an explicit list?
+
+\boxnote{\textbf{List theorem.} For every fixed rational $0<\lambda<1$,
+even if each circuit has at most $N^\lambda$ gates and random bits,
+polynomial-time avoidance for polynomial lists is equivalent to $\gap$.
+The list index is drawn once for the whole word. No circuit needs access
+to a table of earlier answers at run time.}
+
+The reduction from estimating acceptance uses a set design to fix almost all inputs to earlier
+codewords. A single set of pairwise independent points checks all previous
+slices. Pairwise independent trials then let us enumerate the descriptions
+needed by the circuits with only $O_\lambda(\log N)$ public random bits.
+Each circuit still has private random bits.
+
+\sub{What this means for shifted tables}
+The \href{\prior\#page=3}{preceding paper} asks for a word that many groups
+fail to reproduce by consensus. A fixed cubic word works through $2t+\sqrt t$
+reads. We study selectors that see the voter, with $t=\lfloor N^\tau\rfloor$.
+
+\begin{itemize}
+\item Under the original total size bound, affine tables at width
+$2t+O_\tau(\sqrt t)$ already capture the almost-all-inputs hardness
+statement of \href{\lors\#page=44}{Lu, Oliveira, Ren and Santhanam}.
+The precise equivalence quantifies over the size exponent.
+\item Allow polynomially many groups with a separate small voter per
+group. At the same width, even coordinate reads suffice for equivalence
+to $\gap$. With a common voter and affine reads, the list reduction
+works at $2t+t^{1/2+\eps}$ for each fixed $\eps>0$.
+\end{itemize}
+
+\lead{Limit} The second result changes the total budget. We give no
+polynomial-time avoidance algorithm for either hard regime. Page 10 asks
+how to find one representative of a list with a dominant word. Neither
+$\mathsf P=\mathsf{RP}$ nor the implication in Conjecture 5.15 of the cited
+work is proved here.
+
+\topic{Two ways to specify a random word}
+\noindent A component is a fan-in-two Boolean circuit $D_i(x,w)$ on an
+$n$-bit index $x$ and $m$ private bits $w$, with $m,|D_i|\le N^\lambda$.
+We may pad tapes. Write $D_i[w]=(D_i(x,w))_{x\in\bin^n}$.
+For an explicit list of $M$ components let
+\[
+             P(y)=\Pr_{i,w}[D_i[w]=y]
+\]
+for independent uniform $i,w$. Take $M$ a power of two. Given the list,
+output any $y\in\bin^N$ with $P(y)<19/20$. Time is polynomial in $N$
+and the explicit input size. For one component we also consider the task
+of achieving probability below $4/5$.
+
+\begin{theorem}\label{list}
+Fix a rational $0<\lambda<1$. Polynomial-time avoidance on lists of size
+$M\le N^{\lceil 3000/\lambda\rceil}$ is equivalent to $\gap$. The hard
+direction still holds if the algorithm need only exclude every word of
+probability at least $0.98$.
+\end{theorem}
+
+\lead{Easy direction} Under $\gap$ distinguish whether a fixed coordinate
+is one with probability at least $3/4$ or at most $1/4$. Set the opposite
+bit and complete arbitrarily. In the gap either answer gives word
+probability below $3/4$. This also works for one component.
+
+\sub{Pointwise prediction}
+Say that $D$ predicts $y$ if $\Pr_w[D(x,w)=y_x]\ge2/3$ at every $x$.
+This allows the successful tapes to depend on $x$. Define the following
+assertions.
+\begin{enumerate}
+\item[(S)] For some rational $\lambda>0$ below one, one can avoid a
+single component at threshold $4/5$ in deterministic polynomial time.
+\item[(P)] For some such $\lambda$, one can output a word that the
+given component fails to predict, in deterministic polynomial time.
+\end{enumerate}
+Clearly (P) implies (S). For the converse, replace each output bit by the
+majority of $100(n+1)$ independent repetitions, with a fixed tie rule.
+By Hoeffding, a predicted word now appears in full with probability at
+least $1-Ne^{-100(n+1)/18}>4/5$. This construction fits the original
+exponent if we halve the input exponent and handle finitely many sizes
+by enumeration.
+
+\boxnote{Public randomness names an explicitly supplied circuit. Private
+randomness is still sampled inside that circuit. Both choices are common
+to all $N$ coordinates. Treating the entire list as one small circuit would
+charge nothing for an arbitrary lookup into the list.}
+
+\topic{One component and local hardness}
+\noindent We use the following statement from
+\href{\lors\#page=44}{Lu, Oliveira, Ren and Santhanam, Theorem 5.18(1)}.
+
+\boxnote{\textbf{(H)} For every polynomial time bound $p$ there are a polynomial
+$q$ and a deterministic polynomial-time function $F$ with output length $q(l)$
+on inputs of length $l$, such that each randomized $p(l)$-time machine
+predicts $F(a)$ locally on only finitely many inputs $a$. Here local prediction
+means success at least $2/3$ separately at every output position on input
+$(a,\text{position})$.}
+
+\begin{proposition}\label{hard}
+Statements (S), (P) and (H) are equivalent.
+\end{proposition}
+
+\sub{From a selector to hardness}
+Assume (P) at exponent $\lambda$ and fix $p$. Use $l$ disjoint output
+blocks. Each has a power-of-two length $N$ between $l^c$ and $2l^c$
+for a sufficiently large integer $c$. Pad the concatenation to the polynomial
+length $2l^{c+1}$. On input $a$ of length $l$, associate the first $l$
+machine descriptions in a fixed length-ordered enumeration with these blocks.
+
+For block $j$, construct a component which simulates machine $j$ on $a$
+at the \emph{global} position $(j-1)N+x$ for at most $p(l)$ steps, returning
+zero on timeout. We number positions from zero. Standard time unrolling
+of a universal simulation costs a fixed polynomial in $p(l),l,\log N$.
+Thus both size and coins fit $N^\lambda$ eventually by choosing $c$ large.
+Run (P) separately on each block and fill the padding with zeros.
+
+Every fixed machine eventually has its own block. On every sufficiently
+long input at least one position in that block defeats its prediction.
+The entire function takes polynomial time. This gives (H).
+
+\sub{From hardness to a selector}
+Take (H) for $p(l)=l^6$. Encode the given component, including $n$, in a
+self-delimiting input padded to $l=\lceil N^{2\lambda}\rceil$. Choose
+$\lambda$ small enough that $q(l)\le N$ eventually. The description costs
+$O((N^\lambda+n)\log N)$ bits. A fixed randomized machine parses this
+input and evaluates the component on the requested position in time $l^6$,
+with a clock and a default answer on malformed inputs.
+Use $F$ on the encoding as the prefix of the output and append zeros.
+Prediction of the whole output implies local prediction of $F$ on that
+encoding. There are only finitely many exceptions, which can be handled
+by a finite table or enumeration up to a fixed cutoff. This proves (P).
+\hfill$\square$
+
+This proof uses only the statement of (H). The cited theorem also relates
+(H) to inverse-polynomial implicit heavy avoidance with variable stretch.
+Here the single-component threshold is constant.
+
+\topic{Fixing the earlier codeword inputs}
+\noindent We prove Theorem~\ref{list}. We reuse the interpolation and recovery
+argument on \href{\prior\#page=17}{pages 17--19 of the preceding paper}.
+Here we give its interface and the changes to the query.
+
+\sub{One change in acceptance}
+Let $C$ have size at most $s$ on at most $s$ random bits. Set
+$\eta=1/(32s)$, $B=2^{\lceil K\log_2 s\rceil}$, $N=B^{k-1}$, $d=k(B-1)$,
+where $K,k$ are large fixed integers. Take the least power of two
+$q\ge1024(d+1)\eta^{-4}$. On a binary subspace $S\subset\F_q$ of size $B$
+use $S^k$ as a grid of $BN$ points. Interpolate a binary message $Y$
+there by a polynomial $P_Y$ of individual degrees below $B$. Each first
+coordinate specifies an $N$-bit block. Set
+\[
+  h_Y(z,b')=\langle b',P_Y(z)\rangle_{\bin},
+  \qquad (z,b')\in\F_q^k\times\F_q,\qquad \ell=(k+1)\log_2 q .
+\]
+
+Replace the random bits of $C$ in order. At step $i$ use $h_{Y_i}$ on
+a subset $I_i$ of $\ell$ bits of one uniform string of length
+$D=\lceil1024n/\lambda\rceil$. Later bits are still independent and fair.
+Choose the sets with pairwise intersection below $j=\lfloor\lambda n/8\rfloor$.
+For large $k,K$ we have $\ell\le2n$ and $s<2^{j/2}$ eventually. A random
+$\ell$-set meets any fixed one in at least $j$ places with probability at most
+$(\mathrm e\ell^2/(jD))^j<2^{-j}$. Greedy enumeration takes polynomial time.
+
+\sub{A small circuit after fixing the outside}
+Fix the bits $a$ outside $I_i$ and a suffix $v$ after bit $i$. The prefix
+$u_a(z,b')$ of already chosen answers now uses fewer than $j$ free
+bits per answer. For the function
+\[
+ w_{a,v}(z,b')=C(u_a(z,b'),0,v)-C(u_a(z,b'),1,v)
+\]
+we can hardwire at most $s2^j$ bits of restricted truth tables given $a$.
+This is done by the reduction from the earlier answers. The suffix stays
+private. The signed change in mean acceptance is
+$\tfrac12\E_{a,v}\E_{z,b'} w_{a,v}(z,b')(-1)^{h_Y(z,b')}$.
+Call $Y$ dangerous if the absolute change is at least $\eta$.
+Then an $\eta$ fraction or more of pairs $(a,v)$ have absolute inner
+correlation at least $\eta$.
+
+\topic{One set of points checks every earlier slice}
+\sub{The random table}
+The decoder uses $w_{a,v}$ to define a random table $W$ on $\F_q^k$.
+It does not know $Y$. For every dangerous $Y$,
+\begin{equation}\label{recovery}
+                  \Pr[W=P_Y\text{ everywhere}]\ge\delta=\eta/(2q).
+\end{equation}
+For clarity, the \href{\prior\#page=18}{recovery argument} takes the list
+of Fourier coefficients in $b'$ of magnitude at least $\eta/2$ at each $z$.
+For a correlated pair, $P_Y(z)$ belongs to these lists at density at least
+$\eta/2$. Interpolation lists the degree-$d$ candidates meeting the lists on
+at least $\lceil q\eta/4\rceil$ parameters along a line. A shared uniform
+anchor and guessed value, followed by common correction directions, recover
+the whole field with probability at least $9/(16q)$ for each such pair.
+A point of $W$ takes $\operatorname{poly}(q,k,s,n)$ operations and calls
+to restricted prefix tables. The anchor, guess and directions stay private.
+The same correction procedure, with fresh directions, reconstructs all
+$N$ grid values from a slice with error fraction at most $1/16$, with
+probability at least $0.99$.
+
+\sub{Sampling a prefix}
+Independently of $W$, draw two uniform elements $A,B'$ of the field
+of size $q^{k-1}$, identified linearly with $\F_q^{k-1}$. Use
+\[
+       Z_\theta=A+\theta B'\qquad
+       \text{at } H_0=\lceil4096/\delta\rceil\text{ distinct values of }\theta.
+\]
+There are enough points for large $k$. The points are pairwise independent.
+For $l$ chosen blocks with slice interpolants $P_1,\ldots,P_l$, put
+\[
+ E_l=\bigcap_{j'=1}^l\ \bigcap_\theta
+       \{W(s_{j'},Z_\theta)=P_{j'}(Z_\theta)\},\qquad \mu_l=\Pr[E_l],
+\]
+where $s_1,\ldots,s_B$ order $S$. Use the \emph{same} points on all slices.
+The circuit stores just the comparison values at those points.
+
+For any fixed candidate next block $y$, conditional on $W$ whose next
+slice has error fraction $e>1/16$ against $P_y$, the number of sampled
+errors has mean $H_0e$ and variance at most $H_0e$. The chance of no
+errors is at most $16/H_0$. Thus
+\begin{equation}\label{false}
+ \Pr[E_{l+1}\text{ and next slice error}>1/16]\le\delta/256 .
+\end{equation}
+\boxnote{This is an unconditional bound. Conditioning the sample points on
+$E_l$ could bias them. The argument bounds false acceptance first, before
+any division by $\mu_l$.}
+
+\topic{A polynomial list suffices}
+\sub{A majority over passing trials}
+Consider a proposed block $y$ with $\mu=\mu_l\ge\delta$ and
+$\mu_{l+1}\ge0.99\mu$. The query uses only the first $l$ blocks.
+In each trial test $E_l$ and correct the next slice with fresh private
+directions, mapping nonbinary symbols to zero. By \eqref{false}, the
+probability of passing and returning the entire word $y$ is at least
+\[
+                 0.99(0.99\mu-\delta/256)>0.976\mu .
+\]
+Score a correct passing trial $+1$, an incorrect passing trial $-1$ and
+any other trial zero. The score is used only in the proof. Its expectation
+exceeds $0.95\mu$ and its second moment equals $\mu$.
+
+Use $J=\lceil100/\delta\rceil$ pairwise independent trials. Output the
+coordinatewise majority among passing trials, defaulting to zero on ties
+or an empty list. A positive total score forces the \emph{whole} output
+to equal $y$. Chebyshev bounds the failure probability by
+$1/(0.95^2 J\mu)<0.02$. A valid answer therefore forces
+$\mu_{l+1}<0.99\mu_l$ whenever $\mu_l\ge\delta$. Since $\mu_0=1$ and
+$0.99^B<\delta$, monotonicity gives $\mu_B<\delta$. Full recovery passes
+every test. By \eqref{recovery} the completed message is safe.
+
+\sub{Which bits name a circuit?}
+A trial needs public bits for $a,A,B'$ only. Pad these to
+\[
+             d_*=\max(D-\ell+2(k-1)\log_2 q,\lceil\log_2 J\rceil).
+\]
+Choose two uniform field elements $U,V$ of $d_*$ bits and give trial $h$
+the bits of $U+\gamma_h V$, with distinct $\gamma_h$. All private bits
+are independent across trials. This gives pairwise independence of the full
+trials. Enumerate $(U,V)$ as the list index. Since $\ell\le2n$,
+$2^{2d_*}\le N^{\lceil3000/\lambda\rceil}$ eventually.
+
+For each index hardwire every restricted prefix table and each previous
+slice value at the sampled points. Multiplexing those tables, running all
+tests, correcting one coordinate and taking majority cost at most
+$2^j(qksn)^{C_*}$ gates and private bits for an absolute $C_*$. The
+number of nested loops is fixed, including recovery on a line.
+Since $\log q/n\le(1+4/K)/(k-1)+o(1)$ and
+$\log s/n\le1/(K(k-1))$, large fixed $k,K$ give cost below $N^\lambda$.
+
+All $sB$ or fewer calls and their lists take polynomial time in $s$.
+Finally enumerate $2^D$ strings. The total error is at most $1/32$, enough
+to distinguish acceptance at most $1/3$ from at least $2/3$ and to find an
+accepting input at density at least $1/2$. This proves Theorem~\ref{list}.
+\hfill$\square$
+
+\topic{A code with two distance requirements}
+\noindent We now return to \href{\prior\#page=3}{consensus avoidance}. Fix
+rational $0<\alpha<1$, $\tau=\alpha^2/10000$, $t=\lfloor N^\tau\rfloor$.
+Each group reads $b$ bits $T_{ij}(x+M_{ij}u)$ of an index $x\in\bin^n$
+and a seed $u\in\bin^r$. Every stack of $t$ distinct positions, even
+across groups, must have rank $tn$. We use only balanced affine tables.
+
+\sub{Protecting different messages}
+A group needs $n$ index bits, possibly $h$ fixed bits describing its circuit,
+and $m$ random bits. Put $a=n+h$. Assume $m,h=o(t^{1/4})$.
+We construct binary row matrices $H$ and $G$ of heights $a$ and $m$
+and common width $b$ such that
+\begin{align}
+  \wt(vH)&>t &&(v\ne0),\label{long}\\
+  \wt(vH+wG)&>t/2 &&((v,w)\ne0).\label{short}
+\end{align}
+The first bound applies to information fixed conditional on $x$. The
+second will suffice for information that remains uniform in a single group.
+
+\sub{Extending the odd-power construction}
+Set $K=\lceil3/\tau\rceil+h$, $s_0=t+\lceil20K\sqrt t\rceil$ and
+$b=a+2s_0$. Write $s_0$ as a sum of distinct powers of two. In each
+block $q=2^e\ge\sqrt t$, inject $v$ linearly into the first $K$ coefficients
+over $\F_q$ and $w$ into the next $m$ by padding. Indeed
+$e\lceil3/\tau\rceil\ge n$ eventually. Use the block
+\[
+           \left(\Tr_{\F_q/\bin}
+            \left(\sum_{j=1}^{K+m}c_j z^{2j-1}\right)\right)_{z\in\F_q}.
+\]
+Fill smaller blocks with zeros. Write the concatenation as $vP+wQ$.
+
+The \href{\kss}{odd-power Weil bound} gives absolute imbalance at most
+$(2K-2)\sqrt q$ per large block for $v\ne0,w=0$, or at most
+$(2K+2m-2)\sqrt q$ for any nonzero label. The smaller blocks total
+less than $2\sqrt t$ and $\sum_q\sqrt q<5\sqrt t$ eventually since
+$s_0/t\to1$. Thus the first imbalance is below $s_0-t$ and the second
+is $o(t)$. The corresponding weights exceed $t/2$ and $t/4$ respectively.
+Taking
+\[
+                   H=[I_a\mid P\mid P],\qquad G=[0\mid Q\mid Q]
+\]
+gives \eqref{long} and \eqref{short}. The extra $m$ rows increase neither
+$s_0$ nor $b$. With $h=0$ we have $b\le2t+C_\tau\sqrt t$ eventually
+for $C_\tau=40\lceil3/\tau\rceil+2$.
+
+\topic{Independence across groups}
+\noindent Let $Z_i$ be the column of read bits in group $i$. We wish to realize
+\[
+ H Z_i=(x,c_i+x_1\mathbf1_h),\qquad G Z_i=E_i(v)+z
+\]
+where $c_i\in\bin^h$ is fixed, $v,z$ are independent uniform strings,
+$z\in\bin^m$, and the $E_i$ are arbitrary binary linear maps to $m$ bits.
+The shared offset $z$ gives full marginal rank even for a singular $E_i$.
+
+\sub{The affine reads}
+Write $A$ for the vertical stack of $H,G$. It has full row rank by
+\eqref{short}. Take a right inverse and let $J$ be its last $m$ columns.
+Let $W$ have columns a basis of $\ker A$. Let $B$ have first $n$ rows
+$I_n$ and all remaining rows equal to the first coordinate form. Let $d_i$
+be zero except for $c_i$ in positions $n+1$ through $a$. Set
+\[
+             Z_i=Bx+d_i+J(E_i(v)+z)+W s_i .
+\]
+This gives the desired outputs since the repeated blocks cancel.
+Table $j$ reads the coordinate named by $B_j$ plus $(d_i)_j$. Assign
+that coordinate of the shift to the corresponding bit of
+$J(E_i(v)+z)+Ws_i$ and fill its other $n-1$ coordinates with fresh bits.
+Group $i$ uses a private block containing $s_i$ and all these fillers.
+Make any $t$ private blocks independent and uniform, independently of
+$v,z$. They need not all be mutually independent.
+
+\sub{Why the stack has full rank}
+Consider a dependence among the scalar rows in at most $t$ addresses.
+The private fillers force every coefficient on an unused coordinate to be
+zero. Let $l_i$ be the remaining coefficient vector in group $i$.
+The private masks imply $l_iW=0$, so $l_i=v_iH+w_iG$. By \eqref{short}
+each nonempty group accounts for more than $t/2$ addresses. Thus at
+most one group is nonempty. Its coefficient on the common $z$ is $w_i$,
+which must vanish. Now \eqref{long} rules out this last group.
+
+\boxnote{A full-distance requirement on all $n+h+m$ rows would charge
+the private tape to the width. Here a relation involving the tape must
+either vanish in one group or involve at least two groups. Distance
+strictly above $t/2$ is enough in the latter case.}
+
+\sub{Seed cost}
+Use a polynomial of degree below $t$ with independent uniform coefficients
+over a binary extension field. Evaluate at distinct group labels and
+truncate to the private block size. For polynomially many groups and
+$b=O(t)$ the field needs $O(tn)$ bits, so the cost is $p=O(t^2n)$ bits.
+Vandermonde gives the desired independence. The quadratic tower on
+\href{\prior\#page=23}{page 23 of the preceding paper} makes this uniform.
+
+\topic{From random tapes to witness counts}
+\noindent A seed witnesses $y$ if at some position at most $3/5$ of the votes
+equal its bit. We require at least $2^{\lfloor\sqrt r\rfloor}$ such seeds.
+In the original problem there is one voter $f$ with
+$L(b+|f|)\le N^\alpha$, $2\le r\le N^\alpha$, $Lb\ge t$, and binary
+degree at most $\lfloor\sqrt t\rfloor$.
+
+\sub{The amplification}
+Put $\beta=\alpha/1024$, $R=\lfloor N^\beta\rfloor$, $H_0=\lfloor\sqrt R/2\rfloor$.
+Take $0<\lambda<\tau/10$ and $m=\lfloor N^\lambda\rfloor$, padding every
+component. Then $m\le R^{1/10}$ eventually. By the
+\href{\prior\#page=20}{linear extractor on page 20 of the preceding paper}
+there are $L_0\le2R^{256}$ explicit linear maps $E_j$ from $R$ to $m$ bits
+whose uniform mixture sends every source of maximum point probability at
+most $2^{-H_0}$ within total variation $1/12$ of uniform.
+
+Use a group for each pair $(i,j)$, where $i$ names a component and $j$ an
+extractor map. By page 8 its vote can be $D_i(x,E_j(v)+z)$. Fix $z$.
+If $P(y)\ge4/5$, fewer than $2^{H_0}$ choices of $v$ can witness $y$.
+Otherwise take a uniform source on those choices. For each such $v$ the
+fraction of pairs reproducing the entire word is at most $3/5$. But the
+extractor applied to the test
+$w\mapsto\Pr_i[D_i[w+z]=y]$ gives a fraction at least $4/5-1/12>3/5$.
+For $r=R+m+p$, the total number of witnesses is therefore below
+\[
+                 2^{H_0+m+p}\le 2^{\lfloor\sqrt r\rfloor},
+\]
+since $2\tau<\beta/2$. Also $r\le N^\alpha$ eventually.
+
+\sub{One circuit under the original budget}
+Take one component and $h=0$. All groups use the same circuit on the
+decoded bits. The tables and shifts can be fixed independently of that
+circuit. The size is $O(b(n+m)+N^\lambda)$ by linear decoding. Its binary
+degree is at most $n+m\le\lfloor\sqrt t\rfloor$ since the inputs to the
+component are linear forms. With $L=L_0$ the total cost is at most
+$N^{\alpha/4+\tau+\lambda+o(1)}<N^\alpha$.
+
+\lead{Equivalence} A selector at any fixed $\alpha$ for this family gives (S).
+Conversely (P) gives a
+selector for all affine instances at any width for some sufficiently small
+$\alpha$. A circuit computes the majority at $x$ on a uniform seed in size
+$N^{2\alpha+o(1)}$ using the explicitly recovered affine coefficients.
+If $y$ fails the witness requirement this majority predicts it everywhere,
+since $r\ge tn$ and the exceptional fraction is below $2^{\lfloor\sqrt r\rfloor-r}$.
+Thus existence of a selector for some $\alpha$ is equivalent to (H), both for
+the fixed family and for all affine instances, by Proposition~\ref{hard}.
+
+\topic{A list of voters and a representative}
+\sub{Allowing more groups}
+Fix rational $0<\alpha<1$ and $\eps>0$. Retain the seed, rank, degree
+and witness conditions. Replace the original total size bound by
+$L\le N^A$ and at most $N^\alpha$ gates \emph{per voter}.
+
+\begin{theorem}\label{affine}
+For a sufficiently large fixed $A=A(\alpha,\eps)$, each of the following
+polynomial-time selection statements is equivalent to $\gap$.
+\begin{enumerate}
+\item Each group may have its own voter. The tables are coordinate
+projections and $b\le2t+C_\tau\sqrt t$.
+\item All groups have a common voter. The tables are affine and
+$b\le2t+t^{1/2+\eps}$.
+\end{enumerate}
+\end{theorem}
+
+\noindent Under $\gap$ use the majority test on page 2 for the majority of
+the votes at one index. The opposite bit gives a constant witness fraction,
+enough for large sizes. In the other direction take
+$0<\lambda<\min(\tau/10,\eps\tau/2)$ and use Theorem~\ref{list}.
+Page 9 works unchanged for $M$ components with $L=ML_0$, so one can
+take $A=\lceil3000/\lambda\rceil+2$. In the first case set $h=0$ and use
+the corresponding component after decoding.
+
+In the second case encode each component in $h=O(N^\lambda\log N)$ bits
+and transmit that description as $c_i$. A common circuit undoes the
+$x_1$ offset and evaluates the specified gates in order using multiplexers.
+Its size is $O(b(n+h+m)+(n+h+m)^2)$ and its binary degree is at most
+$n+h+m$. Both fit. Since $(1+h)\sqrt t=o(t^{1/2+\eps})$, page 7 gives the
+claimed width. All matrices and tables can be written in polynomial time.
+\hfill$\square$
+
+\sub{What would reduce the list to one component?}
+Suppose for every sufficiently small fixed $\lambda$ we can select a member
+$i$ of any list in Theorem~\ref{list} such that
+\[
+           P(y)\ge19/20\quad\Longrightarrow\quad
+                     \Pr_w[D_i[w]=y]\ge4/5 .
+\]
+Such polynomial-time selection together with (S) implies $\gap$. Take
+$\lambda$ smaller than the exponent in (S) and use (S) on that member.
+Conversely $\gap$ implies both tasks. For selection, test for each $i$
+whether $D_i$ agrees on the whole word with an independent list sample.
+Some $i$ has agreement at least $(19/20)^2$ when the premise holds, by
+averaging. Use promise tests accepting above $0.90$ and rejecting below
+$0.86$. Any accepted member then outputs $y$ with probability at least
+$0.86-0.05>4/5$. Default to the first member if none is accepted. Pages 11--12 show that selection alone suffices.
+
+\topic{Even three labels suffice}
+\noindent The representative question has a sharper answer. The following proof
+uses the linear extractor but no interpolation of earlier answers.
+
+\begin{theorem}\label{labels}
+Fix an integer $B\ge3$. Given a circuit $F:\bin^r\to[B]$, $r\ge2$,
+output a label $i$ with $F(w)\ne i$ on at least $2^{\lfloor\sqrt r\rfloor}$
+tapes. A deterministic polynomial-time algorithm is equivalent to $\gap$.
+\end{theorem}
+
+\noindent Under $\gap$, test whether label one has probability at least
+$3/4$ or at most $1/4$. Return label two in the first case and one in the
+second. Handle bounded $r$ by enumeration.
+
+\sub{Removing one random bit}
+Let $C$ be the current Boolean test on $d$ fair bits. As on page 4 take
+$\eta=1/(32s)$ for the original circuit size bound $s$ including its inputs.
+For a frequency prefix $p$ on the first $k$ bits write
+\[
+ E(p)=\sum_{a\text{ extending }p}\widehat C(a)^2
+     =\E_{z,v,v'} C(v,z)C(v',z)(-1)^{p\cdot(v+v')},
+\]
+using normalized Walsh coefficients, uniform independent $k$-bit $v,v'$
+and a shared uniform tail $z$. The identity is Parseval in $z$.
+Start at $p=(1)$ with $E(p)\le1$. Extend by $l=\lceil\log_2 B\rceil$
+bits at a time, keeping any fixed $B$ of the $2^l$ children as choices.
+
+A randomized circuit estimates the $B$ child energies to within $\eta^2/16$
+simultaneously with probability at least $0.99$ using independent averages
+of the displayed signs times bits. Hoeffding gives $O(\eta^{-4}\log(200B))$
+samples. It returns the label of the largest estimate, breaking ties by order.
+If $E(p)\ge\eta^2$ and some retained child has energy above $3E(p)/4$,
+the other children together have energy below $E(p)/4$. Thus that label
+has probability at least $0.99$.
+
+\sub{Making the choice nearly unanimous}
+Use the extractor of page 9 with $R$ polynomially large in $s$ so the
+estimator uses at most $R^{1/10}$ coins. Return the plurality of its labels
+over all maps on one $R$-bit input. A label of probability at least $0.99$
+loses on fewer than $2^{\lfloor\sqrt R/2\rfloor}$ inputs, by applying the
+extractor to a uniform source on losing inputs, where its vote share is at
+most $1/2<0.99-1/12$. The selector must avoid it.
+
+Repeat this choice for $J=\lceil\log_{4/3}(1/\eta^2)\rceil+1$
+steps. Energies never increase and fall by at least a quarter until below $\eta^2$. Complete
+the prefix by zeros to get $a$. Restrict $C$ to $a\cdot x=0$ by solving
+for its first bit. This changes acceptance by $\widehat C(a)$, of magnitude
+below $\eta$. Stop and enumerate once $d<1+lJ$. Only the resulting linear
+substitutions persist between rounds. Total error is at most $1/32$ and
+$2^{1+lJ}$ is polynomial in $s$ for fixed $B$.\hfill$\square$
+
+\linespread{1.045}\selectfont
+\topic{Checks, limitations and sources}
+\sub{One-bit representatives already suffice}
+Take $B=64$ and form the $64$ components $D_i(x,w)=\ind[F(w)=i]$,
+ignoring $x$. Pad $N$ to a sufficiently large polynomial in the circuit
+size for any fixed $\lambda$. The all-zero word has mixture probability
+$63/64$, since precisely one component returns one on each tape.
+Any representative as on page 10 has $\Pr[F(w)=i]\le1/5$, so its label
+solves Theorem~\ref{labels}. Thus representative selection \emph{alone} is
+equivalent to $\gap$, even with these constant words and a fixed list length.
+
+\sub{A limitation of evaluation alone}
+For unrestricted oracles run a deterministic selector on all-zero replies
+with $M=64$, $m=\lfloor N^\lambda\rfloor$. Keep all components zero except
+the selected one. Make that component return all ones on every unqueried
+tape. The transcript is unchanged and the zero word still has probability
+at least $63/64$. The selected component outputs it with probability at most
+the query count divided by $2^m$, even with whole-word queries. This rules
+out polynomially many evaluations in this model. The modified oracle need
+not have a small implementation.
+
+\sub{Reproduction}
+Run \texttt{python3 check\_voters.py} and compare with \texttt{voter-results.txt}. The checks cover restrictions, shared points,
+trial scores, distances, rank, decoding, witness counts, representatives
+and the Walsh identity. The asymptotic arguments need independent review.
+There is no Lean verification.
+
+\sub{Sources and scope}
+\begin{itemize}
+\item N. Breuillaud, \href{\prior}{One-bit leakage from shifted tables and
+adaptive derandomization}, PR 109, revision \texttt{d360284}. We use its
+model, recovery and correction lemmas, linear extractor and field
+construction. Pages 7--8 here extend its index code.
+\item Z. Lu, I. C. Oliveira, H. Ren and R. Santhanam,
+\href{\lors\#page=43}{On the Complexity of Avoiding Heavy Elements},
+ECCC TR24-115, Section 5.4. Theorem 5.18 relates (H) to their implicit
+problem. Their Conjecture 5.15 remains separate. Our list can have a
+description much longer than its output.
+\item S. Kopparty, R. Shaltiel and J. Silbak,
+\href{\kss}{Quasilinear time list-decodable codes for space bounded
+channels}, June 2019 version, Theorem 3.6. For a nonzero polynomial
+with only odd powers of degree at most $s$, the absolute trace-sign sum
+is at most $(s-1)\sqrt q$.
+\item E. Kushilevitz and Y. Mansour,
+\doi{10.1137/0222080}{Learning Decision Trees Using the Fourier Spectrum}.
+Page 11 uses the prefix energy estimator to find a light coefficient.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+\end{document}

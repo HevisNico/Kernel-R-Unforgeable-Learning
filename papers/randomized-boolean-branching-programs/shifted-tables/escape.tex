@@ -1,0 +1,559 @@
+\input{../layout}
+\hypersetup{pdftitle={Escaping the span of failed runs},
+ pdfsubject={Deterministic hitting from ranks measured only on rejections}}
+\renewcommand{\running}{Escaping the span of failed runs}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{16 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\G}{\bin^n}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\records}{\Repo/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf}
+\newcommand{\earlier}{\Repo/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/learning-manufacture/last-gate/research-notes/2026-12-12-sixteen-prefixes/lived-bit}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\nn}{2^n}
+\newcommand{\density}{\operatorname{dens}}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\boxnote}[1]{\par\addvspace{5pt}\noindent\begingroup\setlength{\fboxsep}{8pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par}
+\begin{document}
+\linespread{1.13}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{One-sided error}{Escaping the span\\of failed runs}
+\noindent Let $R\subseteq\G$ be the set of rejected random tapes.
+We want a tape outside $R$. How much can we learn by combining
+three tapes that all failed? Fix any $a\in R$ and form the binary
+matrix
+\[
+             K_a(x,y)=\ind[x+y+a\in R], \qquad x,y\in R .
+\]
+Both indices range only over failures. The anchor $a$ makes
+the diagonal all ones. No access to this matrix is required.
+
+\begin{theorem}\label{main}
+Suppose $0<|R|\le 2^{n-1}$ and $K_a$ has real rank at most $r$
+for \emph{some} $a\in R$. Every list of bias at most
+$1/(32r^{5/2})$ contains a tape outside $R$. An explicit list of
+$O(n^2 r^5)$ tapes suffices without knowing the anchor.
+\end{theorem}
+
+\boxnote{\textbf{Algorithm.} Evaluate the original computation
+on the list and keep the first acceptance. A polynomial bound
+on this rank on yes inputs suffices for deterministic polynomial
+time. Only the bound is used. On no inputs all evaluations reject.}
+
+\sub{From the missing dimension to a witness}
+In the \href{\records\#page=2}{earlier table problem} a listed run
+records the input and every wire before the final parity.
+The listed rows span exactly the rejecting records after adjoining
+a leading one. An accepting run supplies the missing dimension.
+Pages 2--3 exploit this spanning property directly. For rare
+rejections, binary rank suffices and we can discount responses
+already explained by the recorded wires.
+
+Pages 4--6 prove Theorem~\ref{main} and give the explicit list.
+Pages 7--8 explain the field restriction and exhibit exponentially
+large ranks within the earlier construction. Pages 9--10 give a
+separate algorithm using the gate order, with no density assumption.
+The general $\mathsf P=\mathsf{RP}$ question remains open.
+
+\topic{How many changes can still give a rejection?}
+\noindent Write $G=\G$, $D=2^n$ and $\density U=|U|/D$. A list
+$A=(a_j)_{j=1}^M$ may repeat entries. Its bias is
+\[
+        \max_{v\ne0}\left|\frac1M\sum_j(-1)^{v\cdot a_j}\right|.
+\]
+For bias at most $\eps$, the walk $x\mapsto x+a_j$ satisfies
+\[
+ \frac1{|C|}\sum_{x\in C}\Pr_j[x+a_j\in C]
+ \le \density C+\eps(1-\density C)                           \tag{1}
+\]
+for every nonempty $C$. Indeed the averaging operator has the
+binary characters as eigenvectors, with eigenvalue one on
+constants and absolute eigenvalue at most $\eps$ elsewhere.
+Apply this to the constant and centered parts of $\ind[C]$.
+
+\begin{lemma}\label{peel}
+Let $U\subseteq G$ and let $J$ be a set of indices such that each
+$a_j$, $j\in J$, joins at least one pair of points of $U$, possibly
+the same point. Then over \emph{every} field,
+\[
+ \frac{|J|}{M}\ \le\ (\density U+\eps)\,
+ \rk\big(\ind[x+a_j\in U]\big)_{x\in U,\,j\in J}.                \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+Keep the indices in $J$ initially. Take $C$ to be the points
+of $U$ incident to at least one remaining edge. If any indices
+remain, $C$ is nonempty. Every remaining step from $x\in C$
+that stays in $U$ ends in $C$, since the step is its own inverse.
+
+By (1) some $x\in C$ has at most $M(\density U+\eps)$ remaining
+indices staying in $U$, and at least one. Record its row and
+remove all those indices. Repeat. The recorded rows are independent.
+Selecting one removed index per round gives a triangular matrix
+with diagonal ones, since every selected row vanishes on all
+later indices. Counting the removals proves (2).
+\end{proof}
+
+\sub{A first hitting bound}
+Write $\rho=\density R$. For any anchor $a\in R$ apply (2) to
+the list shifted by $a$, with $U=R$ and $J=\{j:a_j\in R\}$.
+Each selected step joins $a$ to $a_j$. The columns are columns
+of $K_a$. Thus
+\[
+                 \Pr_j[a_j\in R]\le(\rho+\eps)\rk K_a.         \tag{3}
+\]
+The proof uses unknown rows to bound the number of failures.
+The algorithm only evaluates the listed tapes.
+
+\topic{Using the recorded history}
+\noindent Let $p(x)$ be the acceptance bit, $R=p^{-1}(0)$ and
+$h(x)$ the binary record including the leading one. Suppose
+$S\subseteq R$ is a nonempty list of tapes such that
+\[
+     \spn\{h(s):s\in S\}=\spn\{h(x):x\in R\}.
+\]
+This follows from the one-dimensional gap in the
+\href{\records\#page=2}{table problem}. On a yes instance the
+recorded span lies in the kernel of the nonzero readout and
+both spaces have codimension one in the span of all runs. On a
+no instance the recorded span is already the whole span.
+
+Let $W$ be the space of binary functions on $R$ spanned by the
+coordinates of $h$. For a list $A$ of bias at most $\eps$, put
+\[
+ q_j(x)=p(x+a_j)\quad(x\in R),\qquad
+ b=\dim\big((W+\spn\{q_j:1\le j\le M\})/W\big).
+\]
+
+\begin{theorem}\label{past}
+Run every $s+a_j$ for $s\in S$. The fraction of indices $j$
+for which \emph{all} these runs reject is at most
+$(b+1)(\rho+\eps)$. In particular, if this product is below one,
+these runs supply an actual accepting tape.
+\end{theorem}
+\begin{proof}
+For each unsuccessful index $j$, the function $q_j$ vanishes
+on $S$. A member of $W$ vanishing on $S$ vanishes on $R$ by the
+span hypothesis. The space generated by these $q_j$ therefore
+injects into the quotient and has dimension at most $b$.
+For the same indices the columns in (2) on $U=R$ are $1+q_j$,
+of rank at most $b+1$. Every such step joins a recorded tape to
+a rejection. Apply (2).
+\end{proof}
+
+\sub{An exact test for individual changes}
+If $q_j\in W$ and all the tests for $j$ fail, translation by
+$a_j$ takes $R$ into itself, hence onto itself. This conclusion
+composes. If such directions span a space of dimension $u$, a
+single rejection forces $|R|\ge2^u$. In particular, testing the
+$n$ unit changes on the table suffices if all their responses
+are affine in the record on $R$ and there is any acceptance.
+
+\lead{Quantifiers} In the rare case $\rho\le 2^{-N^\alpha}$ of
+the earlier note one can take $\eps=1/(2(B+1))$ if $b\le B$
+and $(B+1)\rho<1/2$. This bound concerns the actual responses
+on all of $R$ for this list. Measuring rank just on $S$ would
+give zero for every unsuccessful response.
+
+\topic{A dense set of rejections would be almost closed}
+\noindent We prove Theorem~\ref{main}. Suppose all listed tapes
+lie in $R$. Translate $R$ and the list by the promised anchor.
+The bias is unchanged, $0\in R$, and the matrix on the translated
+set is $K(x,y)=\ind[x+y\in R]$ of real rank at most $r$.
+Throughout pages 4--5 let $\eps=1/(32r^{5/2})$. By (3)
+\[
+                     1/(2r)\le \rho\le 1/2.
+\]
+
+\sub{A matrix estimate}
+Write $f=\ind[R]$. On $G\times G$ consider the real matrix
+\[
+           Z_{xy}= f(x) f(y)(1-f(x+y)).
+\]
+Its rank is at most $r+1$ by restriction to $R\times R$.
+Its entries vanish wherever the walk matrix $P$ of page 2 is
+positive. Write $J$ for the matrix of all ones. The operator
+norm of $P-J/D$ is at most $\eps$. Pairing matrices by sum of
+entrywise products and using the singular value decomposition,
+\[
+ \frac{\|Z\|_F^2}{D}
+   =\langle J/D-P,Z\rangle
+   \le \eps\sum_i\sigma_i(Z)
+   \le \eps\sqrt{r+1}\,\|Z\|_F .
+\]
+The equality uses the zero-one entries of $Z$. In particular,
+with $x,y$ independent uniform on $G$,
+\[
+ \tau=\Pr[x,y\in R,\ x+y\notin R]
+          \le (r+1)\eps^2<\rho^2/32.                         \tag{4}
+\]
+
+\sub{Finding a subspace in the proof}
+Set $g(z)=\Pr_x[x\in R,\ x+z\notin R]$. This is half the density
+of the symmetric difference of $R$ and $R+z$, so it is subadditive.
+Also $\E_z f(z)g(z)=\tau$. The points of $R$ with $g(z)\ge\rho/8$
+have density at most $8\tau/\rho<\rho/4$ in $G$.
+
+Put $H=\{z:g(z)<\rho/2\}$. For $z\in H$ the intersection
+$R\cap(R+z)$ has density greater than $\rho/2$. Some pair in
+$R$ summing to $z$ therefore has both $g$ values below $\rho/8$.
+Hence $g(z)<\rho/4$. Subadditivity gives closure of $H$ under
+addition. It contains zero and is proper since
+$\E_z g(z)=\rho(1-\rho)\ge\rho/2$. Finally
+\[
+         \density H\ge\rho/2,\qquad
+         E=R\setminus H,\qquad \density E\le 2\tau/\rho .     \tag{5}
+\]
+
+\topic{Why the exceptional points cannot cover the list}
+\noindent The subspace $H$ need not be contained in $R$.
+Even a very small $E$ might contain most of the list. We use
+the same matrix again, this time on pairs of listed points.
+
+\sub{Many pairs give a usable step}
+For each nontrivial coset $C$ of $H$ let $w_C$ be the fraction
+of list entries there. A nonzero character equal to one on $H$
+gives
+\[
+             \sum_C w_C\ge (1-\eps)/2\ge 1/3 .
+\]
+For a coset containing $m$ entries, repeat the corresponding
+rows and columns of $K$ with their multiplicities. This real
+matrix has trace $m$ because $0\in R$. Its rank is at most $r$.
+By Cauchy--Schwarz on the nonzero eigenvalues its squared
+Frobenius norm is at least $m^2/r$. Thus at least that many
+ordered pairs from this coset have sum in $R$.
+
+Draw indices $i,j$ independently from the whole list. Call a
+pair usable if both points are in the same nontrivial coset
+and $a_i+a_j\in R$. Since there are at most $2/\rho$ cosets,
+\[
+            \Pr[\text{usable}]\ge
+              \frac1r\sum_C w_C^2\ge\frac{\rho}{18r}.         \tag{6}
+\]
+
+\sub{Too few such steps can stay inside the exceptions}
+The entire list of $M^2$ pair sums has bias at most $\eps^2$,
+since character averages square. For each usable pair its sum
+$h=a_i+a_j$ lies in $H\cap R$ and joins $a_i,a_j\in E$. For
+$x\in E$, the point $x+h$ stays outside $H$, so
+\[
+                       \ind[x+h\in E]=K(x,h).
+\]
+Consequently the columns in (2) for $U=E$ and the usable
+indices have rank at most $r$. Equations (2), (4) and (5) give
+\[
+ \Pr[\text{usable}]
+    \le r(\density E+\eps^2)
+    \le r\left(\frac{2(r+1)}{\rho}+1\right)\eps^2
+    \le \frac{5r^2\eps^2}{\rho}.
+\]
+Together with (6) this requires
+$\eps^2\ge\rho^2/(90r^3)\ge1/(360r^5)$, a contradiction.
+This proves the bias assertion of Theorem~\ref{main}.
+\hfill$\square$
+
+\boxnote{\textbf{Cost.} Neither the pairs nor the subspace are
+needed by the algorithm. It tests the original $M$ entries once.}
+
+\topic{An explicit list and the algorithm}
+\noindent For $n\ge1$ choose the smallest power of two
+$q\ge\max(2,n/\eps)$. Identify $\mathbb F_q$ with binary
+coordinate vectors and use their binary dot product. Enumerate
+all pairs $u,v\in\mathbb F_q$ and output the tape
+\[
+   A(u,v)=\big(\langle 1,v\rangle,\langle u,v\rangle,
+                 \ldots,\langle u^{n-1},v\rangle\big).
+\]
+This is the third construction in [AGHP]. A nonzero character
+selects a nonzero polynomial $F$ of degree at most $n-1$.
+For fixed $u$ its average over $v$ is one if $F(u)=0$ and zero
+otherwise. The bias is at most $(n-1)/q$. Repetitions are harmless.
+A field presentation can be obtained by enumerating monic binary
+polynomials of degree $\log_2 q$ and testing divisibility by
+monic factors through half that degree. This takes polynomial
+time in $q$. The list has $O(n^2/\eps^2)$ entries.
+
+\sub{A direct simulation}
+For a one-sided machine on a fixed input, use $n$ bits of
+randomness, padding shorter runs. Suppose on every yes input
+there are at most $2^{n-1}$ rejections. When there are any,
+suppose some rejected tape gives a real matrix $K_a$ of rank
+at most a known polynomial bound $r\ge1$ in the input length.
+Use Theorem~\ref{main} with the list above. The field size can be
+chosen by the integer comparison $q^2\ge1024n^2r^5$.
+For $n=0$ simply run once. Verification of the output is built
+into the simulation. No rank bound is needed on no inputs.
+
+\sub{Changing the tape coordinates}
+A bijection of the cube computable in polynomial time can be
+applied to the list before evaluation, provided the rank
+hypothesis holds in the new coordinates. For a bijection $\pi$,
+the set to analyze is $\pi^{-1}R$. Linear changes of coordinates
+and translations just relabel the matrices with their anchors.
+Nonlinear changes can alter the ranks exponentially (page 8).
+
+\sub{Why both indices are restricted}
+For $R=\{0\}$ the restricted rank is one. On the full cube
+the matrix $\ind[x+y=0]$ has rank $2^n$. For a denser example
+take a codimension-two subspace $V$ and one point $a$ outside.
+For $R=V\cup\{a\}$ and anchor zero the block on $V$ is all ones.
+One extra row and column give rank at most three. On the full
+cube the corresponding matrix has rank at least $2^n-4$, by
+adding a permutation matrix to a matrix of rank at most four.
+
+\topic{Where the field and the parameters matter}
+\sub{Binary rank at density close to one half}
+\noindent On pairs of $m$-bit vectors take
+\[
+              R=\{(x,y):x\cdot y=1\}, \qquad
+              \rho=(1-2^{-m})/2 .
+\]
+For any anchor, expanding the inner product in $K_a$ gives at
+most $2m$ bilinear terms, one row term and one column term over
+$\bin$. Hence the binary rank is at most $2m+2$.
+
+The uniform list of $R$ itself has bias $1/(2^m-1)$. Indeed for
+any $s,t$ the mean over the entire cube of
+$(-1)^{x\cdot y+s\cdot x+t\cdot y}$ is $2^{-m}(-1)^{s\cdot t}$
+by summing over $y$. For a nontrivial character, passing to
+the indicator of $R$ and dividing by $\rho$ gives the claim.
+Every listed point rejects. Thus replacing real rank in
+Theorem~\ref{main} by binary rank fails even at exponentially
+small bias. This is a statement about the universal list
+criterion. The displayed quadratic itself is easy to hit.
+
+\sub{An example over the reals}
+Let $q=2^m$ and use the graph
+$R=\{(x,y,xy):x,y\in\mathbb F_q\}$ in the binary cube of
+dimension $3m$. Its density is $1/q$. At anchor zero the entry
+for two graph points tests
+\[
+                      xy'+x'y=0 .
+\]
+The zero vector gives the row of ones. The nonzero vectors
+split into $q+1$ lines through the origin, with a block of
+ones for each line. Thus the real rank is $q+2$. Indeed the
+matrix on the line representatives is the identity and the
+Schur complement at zero is $1-(q+1)$.
+
+The list of all graph points has bias $1/q$. Write a character
+as $(-1)^{\operatorname{Tr}(sx+ty+uz)}$. For $u\ne0$, summing
+over $y$ leaves just $x=t/u$, and for $u=0$ the nontrivial
+characters have mean zero. Again the whole list rejects.
+This leaves a gap between the sufficient bias of order
+$r^{-5/2}$ and a failing bias of order $r^{-1}$.
+
+\lead{The sparse estimate} Inequality (3) still applies in
+either field. For example, it gives a hit for $\rho,\eps\le
+1/(3r)$, using $O(n^2r^2)$ entries.
+
+\topic{A single missing dimension can have large ranks}
+\noindent Identify $m$ triples of bits with $(x,y,z)$ and put
+\[
+           F_m=\{(x,y,z):z_i=x_i y_i\text{ for every }i\}.
+\]
+Its density is $2^{-m}$. For any nonempty accepting set of an
+arbitrary predicate $D$ consider
+\[
+                       P(u,v)=D(u)\,\ind[v\notin F_m].
+\]
+Write $R$ for the rejections of $P$. For every anchor in $R$ the
+rank of $K_a$ is at least $2^m$ over either field used above.
+
+\begin{proof}
+Write the anchor as $(a_u,a_v)$. Choose constants $u_1,u_2$ with
+$D(u_1+u_2+a_u)=1$. Restrict the rows to $\{u_1\}\times F_m$
+and the columns to $\{u_2\}\times F_m$. All these tapes reject.
+The submatrix tests $v_1+v_2+a_v\in F_m$ and is a tensor product.
+
+For one triple let the anchor bits be $(b,c,d)$. On graph points
+with first two bits $(x,y),(x',y')$ the equation becomes
+\[
+        (x+b)(y'+c)+(y+c)(x'+b)=d+bc.
+\]
+After relabeling, the two distinct coordinate unit vectors as
+row and column indices give the identity or its off-diagonal
+counterpart. Each factor has rank at least two.
+\end{proof}
+
+\sub{Inside the table construction}
+In the \href{\records\#page=3}{amplification on page 3} of the
+earlier note, replace the OR of the $l$ fresh bits by
+$\ind[v\notin F_l]$. This still vanishes at zero and accepts
+with probability $1-2^{-l}$ using $O(l)$ gates. The remaining
+controls leave the output equal to this factor times a predicate
+of the other inputs. That predicate has an acceptance on yes
+instances. The earlier spanning and local frequency proofs use
+only the gate description, the size and the known rejection at
+zero. They still apply.
+
+The map from elementary tapes to underlying tapes in the sharing
+step is a linear surjection. A linear section supplies the same
+submatrix for the projected anchor, since acceptance depends
+only on the projection. Thus the original one-dimensional gap
+can coexist with rank at least $2^l$ at every anchor.
+
+\lead{Coordinates} For $F_m$ alone the involution
+$(x,y,z)\mapsto(x,y,z+x\mathbin{\odot}y)$, with coordinatewise
+product, makes the set a subspace and reduces its rank to one.
+Removing this factor from $P$ would still leave $D$ to handle.
+
+\topic{Choosing a new bit at a multiplication}
+\noindent Here is a different way to find an accepting tape using
+the actual computation. Write a circuit with $n$ inputs and $m$
+AND gates in a fixed topological order, with all other operations
+affine over $\bin$. Such a form is available from the
+\href{\records\#page=2}{replay algorithm} since every binary rule
+is an affine expression plus possibly the product of its inputs.
+Write the two operands of gate $i$ as
+\[
+    A_i=L_i x+\alpha_i(y_{<i}),\qquad
+    B_i=M_i x+\beta_i(y_{<i}),\qquad y_i=A_iB_i ,
+\]
+where $L_i,M_i$ are linear rows and $\alpha_i,\beta_i$ are
+affine. The final output is affine in $x,y$. Put
+\[
+    U_i=\spn\{L_j,M_j:j\le i\},\quad U_0=0,\qquad
+    b=\#\{i:U_i=U_{i-1}\}.
+\]
+This count is for the given presentation and order.
+
+\begin{theorem}\label{fresh}
+In time $(n+m+2)^{O(b+1)}$ one can produce an accepting tape
+or certify that there is none. For bounded $b$ the algorithm
+takes polynomial time at arbitrary depth, even for one acceptance.
+\end{theorem}
+
+\sub{Making the new coordinate explicit}
+Choose a basis of input forms extending $U_{i-1}$ to $U_i$ at
+each step. The new basis coordinates are free bits, and any
+completion to a basis of the whole dual gives a bijective change
+of input. The state stores the coordinates introduced so far and
+the previous $y_j$.
+
+When the dimension increases, swap operands if necessary so
+$L_i$ is new. Choose it as the first new basis row. If two rows
+are new modulo $U_{i-1}$ and independent there, choose both.
+Branch on the value of $A_i$ and, if present, the second new
+basis coordinate. For any fixed branch, the first new coordinate
+is $A_i+\alpha_i(y_{<i})$, affine in the old state. The second
+operand is also affine, and $y_i$ is affine since $A_i$ is now
+fixed. This works even if both operands involve the same new bit.
+
+Each such choice is available from every state. At a gate with
+no increase there is no branch and the update appends one
+quadratic bit. All unused input coordinates can be introduced
+one at a time after the gates.
+
+\topic{Retaining actual prefixes}
+\noindent After each step let $d$ be one plus the number of
+remaining gates without a dimension increase. For a state $z$
+form the vector
+\[
+             \Phi_d(z)=\big(\textstyle\prod_{i\in I}z_i
+                       : |I|\le d\big),
+\]
+including the empty product. Keep a basis of these vectors
+chosen from actual reachable states. Keep the corresponding
+prefix of free choices with each vector. Initially the empty
+state has vector $(1)$.
+
+\sub{Why discarding a dependent vector is safe}
+For an affine update on a fixed branch, each new feature is a
+linear combination of old features of degree at most $d$. For
+a quadratic update the new degree bound drops by one. A new
+squarefree monomial uses the appended bit at most once.
+Substitution therefore increases its degree by at most one,
+again within the old bound. In either case a linear map on
+feature vectors describes the update, using $z_i^2=z_i$.
+
+Extend just the retained prefixes on every available branch and
+select a new basis by elimination. The maps above show by
+induction that the retained vectors span all reachable vectors
+at the prescribed degree. There are at most four extensions per
+prefix and at most
+\[
+                       \sum_{j=0}^{b+1}\binom{n+m}{j}
+\]
+features at any step. Basis selection and the evaluations are
+polynomial in this number and the input length.
+
+At the end $d=1$ and the readout is linear on the augmented
+states. If it is ever one, it is one on a retained vector.
+The stored choices give the input coordinates and solving the
+basis equations gives an actual tape. This proves
+Theorem~\ref{fresh}. \hfill$\square$
+
+\sub{An example with unbounded degree}
+Compute $y_1=x_1x_2$ and $y_i=y_{i-1}x_{i+1}$ afterwards.
+Here $b=0$ regardless of length. One can add any affine
+combination of past gate values to each new factor $x_{i+1}$
+and still have $b=0$. The input basis may also be mixed by any
+invertible linear change. The algorithm keeps attainable
+prefixes even when the degree in the original inputs grows
+with every multiplication.
+
+\lead{Scope} Extra inputs that the circuit ignores add no new
+operand directions. The example on page 8 rules out a universal
+small rank bound for the matrix test. The gate algorithm has its
+own restriction on the operand rows.
+
+\topic{Checks, sources and scope}
+\sub{Reproduction}
+\noindent Run \texttt{python3 check\_escape.py} and compare with
+\texttt{escape-results.txt}. The script checks the deletion
+argument, the history quotient, the spectral estimate, the
+subspace and coset steps, the two field examples and the circuit
+algorithm on small inputs. It also checks the list construction.
+The bounds on the list length and the running time are proved
+above. The checks are finite.
+
+\sub{Connection to Kernel R}
+The \href{\earlier/failed-runs/README.md}{failed runs} and
+\href{\earlier/retained-bit/README.md}{retained relations}
+suggest testing changes on actual records and keeping the
+relations they certify. The
+\href{\records}{earlier note on failed runs} supplies the
+span promise used on page 3. The
+\href{\Repo/pull/121}{hidden anchor question} also uses
+relations between three draws. Here the anchor can be fixed,
+the tape alphabet is binary and the algorithm can evaluate the
+original computation at chosen inputs.
+
+\sub{Related methods}
+\begin{itemize}\bibformat
+\item {}[AGHP] N. Alon, O. Goldreich, J. H{\aa}stad and R. Peralta,
+\href{https://www.math.tau.ac.il/~nogaa/PDFS/aghp4.pdf}{Simple
+Constructions of Almost $k$-wise Independent Random Variables}.
+Page 6 uses their power construction. For smaller sample spaces
+see A. Ta-Shma,
+\href{https://eccc.weizmann.ac.il/report/2017/041/}{Explicit,
+Almost Optimal, Epsilon-Balanced Codes}.
+\item For spectral sampling of real matrices see S. Bhojanapalli
+and P. Jain,
+\href{https://proceedings.mlr.press/v32/bhojanapalli14.html}{Universal
+Matrix Completion}. Page 4 only compares the all-ones matrix to
+a walk on the cube. It needs no recovery theorem.
+\item The basis propagation on pages 9--10 is related to
+deterministic identity testing by R. Raz and A. Shpilka,
+\href{https://www.cs.tau.ac.il/~shpilka/publications/RazShpilka_PIT.pdf}{Deterministic
+Polynomial Identity Testing in Non-Commutative Models}. Here
+we first change the tape coordinates, then propagate actual
+Boolean states with a decreasing degree bound.
+\end{itemize}
+
+\sub{Research roles and AI use}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI)
+perform most of the mathematical and technical work, including proof
+construction, implementation and writing.
+
+\medskip\noindent These arguments await independent review. There is
+no claim of priority or formal verification.
+\end{document}
