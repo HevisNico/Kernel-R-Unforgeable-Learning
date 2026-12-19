@@ -23,6 +23,7 @@ rate `p`), `0 < p ≤ 1/2`, `π` stationary, `ℓ = logOdds p = log₂((1-p)/p)`
 * `scores_tail`: eq. (6) for both scores of a flip system with `P² = Π`.
 * `scores_absDev`: `E_J |s - E_J s| ≤ e(n) n` and `E_J |i - E_J i| ≤ e(n) n` with
   `e = devRate K L`, `K = L (v_{2R} + v_{3R})`, and `e(n) → 0` (`tendsto_devRate`).
+  `coin_hypotheses`: the hypotheses hold for the coin system.
 -/
 
 noncomputable section
@@ -364,6 +365,20 @@ theorem scores_absDev (hpos : 0 < p) (hp : p ≤ 1 / 2) {D : ℕ} (hD : MaxDegre
   subst hk
   exact ⟨lemma2_absDev_rate _ hD hP2 (bitLipschitz₂_asymScore S hpos hp hD hπ),
     lemma2_absDev_rate _ hD hP2 (bitLipschitz₂_infoDensity S hpos hp hD hπ)⟩
+
+/-- The coin system satisfies `P² = Π`. -/
+theorem coinKernel_sq (x₀ y : Config V) :
+    ∑ z, coinKernel x₀ z * coinKernel z y = uniformLaw y := by
+  have h := kernel_sq_coin (G := (⊥ : SimpleGraph V)) (R := 0) (p := 0) le_rfl zero_le_one x₀ y
+  rwa [flipDyn_coinIdeal_kernel] at h
+
+omit [DecidableRel G.Adj] in
+/-- The hypotheses of `scores_tail` and `scores_absDev` are satisfiable: the coin system is a
+flip system at every rate `0 ≤ p ≤ 1` with `P² = Π`. -/
+theorem coin_hypotheses (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsFlipSystem G R p coinKernel uniformLaw ∧
+      ∀ x₀ y : Config V, ∑ z, coinKernel x₀ z * coinKernel z y = uniformLaw y :=
+  ⟨isFlipSystem_coin G R hp0 hp1, coinKernel_sq⟩
 
 end Flip
 

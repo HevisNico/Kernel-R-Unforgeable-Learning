@@ -24,6 +24,8 @@ of its reference [4], which is not formalized here.
 * `boundedDiff_frames`: changing one seed changes `X₂` on at most `v_{2R}` sites and `X₃` on at
   most `v_{3R}` sites, so `ω ↦ f(X₂, X₃)` has bounded differences `L (v_{2R} + v_{3R})`.
 * `lemma2`: eq. (6), `Pr_J{|f - E_J f| ≥ t} ≤ 2 exp(-2t² / (3 n L² (v_{2R} + v_{3R})²))`.
+* `lemma2_linear`: the same at `t = γ n`, an exponentially small tail
+  `2 exp(-(2γ² / (3 L² (v_{2R} + v_{3R})²)) n)`.
 * `lemma2_absDev`: `E_J |f - E_J f| ≤ t + 4 n L exp(-2t² / (3 n L² (v_{2R} + v_{3R})²))`.
 * `lemma2_absDev_rate`: `E_J |f - E_J f| ≤ e(n) n` with the explicit rate
   `devRate K L n = K / n^{1/4} + 4 L e^{-(2/3)√n}`, `K = L (v_{2R} + v_{3R})`, and
@@ -331,6 +333,29 @@ theorem lemma2 (S : LocalDynamics G R) {D : ℕ} (hD : MaxDegreeLE G D) {π : Co
   unfold expectJ at hmc ⊢
   rw [← hlaw]
   exact hmc
+
+/-- Eq. (6) at a linear deviation `t = γ n` (the exponentially small tails of "Many fresh calls",
+page 7): `Pr_J{|f - E_J f| ≥ γ n} ≤ 2 exp(-(2γ² / (3 L² (v_{2R} + v_{3R})²)) n)`. -/
+theorem lemma2_linear (S : LocalDynamics G R) {D : ℕ} (hD : MaxDegreeLE G D)
+    {π : Config V → ℝ} (hP2 : ∀ x₀ y, ∑ z, S.kernel x₀ z * S.kernel z y = π y) {L : ℝ}
+    {f : Config V → Config V → ℝ} (hf : BitLipschitz₂ L f) {γ : ℝ} (hγ : 0 ≤ γ) :
+    ∑ x, ∑ y, (if γ * Fintype.card V ≤ |f x y - expectJ S.kernel π f| then
+        jointLaw S.kernel π x y else 0) ≤
+      2 * exp (-(2 * γ ^ 2 / (3 * L ^ 2 *
+        (((D : ℝ) + 1) ^ (2 * R) + ((D : ℝ) + 1) ^ (3 * R)) ^ 2)) * Fintype.card V) := by
+  have h := lemma2 S hD hP2 hf (t := γ * Fintype.card V) (by positivity)
+  refine h.trans (le_of_eq ?_)
+  congr 2
+  set n : ℝ := (Fintype.card V : ℝ)
+  set w : ℝ := (((D : ℝ) + 1) ^ (2 * R) + ((D : ℝ) + 1) ^ (3 * R))
+  have hw : 0 < w := by positivity
+  rcases eq_or_ne n 0 with hn | hn
+  · rw [hn]
+    simp
+  rcases eq_or_ne L 0 with hL | hL
+  · rw [hL]
+    simp
+  field_simp
 
 /-- The mean absolute deviation under `J`, for every split point `t ≥ 0`:
 `E_J |f - E_J f| ≤ t + 4 n L exp(-2t² / (3 n L² (v_{2R} + v_{3R})²))`. -/
