@@ -23,6 +23,8 @@ Main results
 * `sum_patternLaw`: every `Q_w` is a law on paths.
 * `logb_pathLaw_div_patternLaw`: `log₂(F/Q_w)` is the sum of `s` over reversed transitions and of
   `i` over reset transitions.
+* `klDiv_pathLaw_patternLaw`: `E_F log₂(F/Q_w) = D(F ‖ Q_w) = d_w` (every transition of a
+  stationary path has law `J`, `sum_pathLaw_step`).
 * `abs_logRatio_sub_le`: `|log₂(F/Q_w) - d_w| ≤ Dev = ∑_t (|s_t - Σ| + |i_t - I|)` for every
   pattern `w`, and `sum_pathLaw_pathDev`: `E_F Dev = T E_J(|s - Σ| + |i - I|)`.
 * `mass_reject_le`, `mass_reject_le_div`: for `A = {Dev ≤ η T}`, Markov's inequality
@@ -261,6 +263,55 @@ theorem abs_logRatio_sub_le (hπ : ∀ x, 0 < π x) (hP : ∀ x y, 0 < P x y) {T
 theorem sum_pathLaw_pathDev (hπ : IsStationary P π) (hsum : ∀ x, ∑ y, P x y = 1) (T : ℕ) :
     ∑ ω : Path V T, pathLaw P π T ω * pathDev P π ω = T * meanDev P π :=
   sum_pathLaw_pairs hπ hsum (scoreDev P π) T
+
+/-- Every transition of the stationary path has law `J`:
+`E_F g(X_t, X_{t+1}) = E_J g` for each `t < T`. -/
+theorem sum_pathLaw_step (hπ : IsStationary P π) (hsum : ∀ x, ∑ y, P x y = 1)
+    (g : Config V → Config V → ℝ) :
+    ∀ (T : ℕ) (t : Fin T), ∑ ω : Path V T, pathLaw P π T ω * g (ω t.castSucc) (ω t.succ) =
+      ∑ x, ∑ y, jointLaw P π x y * g x y
+  | 0, t => t.elim0
+  | T + 1, t => by
+    rw [sum_path_succ]
+    simp only [pathLaw_snoc]
+    cases t using Fin.lastCases with
+    | last =>
+      simp only [Fin.snoc_castSucc, Fin.succ_last, Fin.snoc_last]
+      have h : ∀ ω : Path V T, ∑ y, pathLaw P π T ω * P (ω (Fin.last T)) y *
+          g (ω (Fin.last T)) y =
+            pathLaw P π T ω * ∑ y, P (ω (Fin.last T)) y * g (ω (Fin.last T)) y := by
+        intro ω
+        rw [mul_sum]
+        exact sum_congr rfl fun y _ => by ring
+      rw [sum_congr rfl fun ω _ => h ω, sum_pathLaw_last hπ T (fun x => ∑ y, P x y * g x y)]
+      refine sum_congr rfl fun x _ => ?_
+      rw [mul_sum]
+      exact sum_congr rfl fun y _ => by unfold jointLaw; ring
+    | cast t =>
+      simp only [Fin.snoc_castSucc, Fin.succ_castSucc]
+      have h : ∀ ω : Path V T, ∑ y, pathLaw P π T ω * P (ω (Fin.last T)) y *
+          g (ω t.castSucc) (ω t.succ) = pathLaw P π T ω * g (ω t.castSucc) (ω t.succ) := by
+        intro ω
+        rw [← sum_mul, ← mul_sum, hsum, mul_one]
+      rw [sum_congr rfl fun ω _ => h ω]
+      exact sum_pathLaw_step hπ hsum g T t
+
+theorem sum_jointLaw_stepScore : ∀ s : Step,
+    ∑ x, ∑ y, jointLaw P π x y * stepScore P π s x y = stepMean P π s
+  | .fwd => by simp [stepScore, stepMean]
+  | .rev => rfl
+  | .reset => rfl
+
+/-- `E_F log₂(F / Q_w) = d_w`: the total exponent of a pattern is the relative entropy of the
+forward law to the competitor (the note's `E_F L_w = n T d_w`). -/
+theorem klDiv_pathLaw_patternLaw (hπ : IsStationary P π) (hP : ∀ x y, 0 < P x y)
+    (hsum : ∀ x, ∑ y, P x y = 1) {T : ℕ} (w : Fin T → Step) :
+    klDiv (pathLaw P π T) (patternLaw P π w) = patternExp P π w := by
+  unfold klDiv
+  simp only [logb_pathLaw_div_patternLaw (stationary_pos hπ hP) hP, mul_sum]
+  rw [sum_comm, patternExp_eq_sum]
+  exact sum_congr rfl fun t _ => (sum_pathLaw_step hπ hsum _ T t).trans
+    (sum_jointLaw_stepScore (w t))
 
 theorem meanDev_nonneg (hπ : IsStationary P π) (hP : ∀ x y, 0 < P x y) : 0 ≤ meanDev P π :=
   sum_nonneg fun x _ => sum_nonneg fun y _ =>
