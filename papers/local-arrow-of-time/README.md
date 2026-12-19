@@ -2,7 +2,7 @@
 
 ## [How much irreversibility can local observations miss?](capacity.pdf)
 
-**[Graph theorem, 20 pages](capacity.pdf)** · [Theorem 1](capacity.pdf#page=5) · [LaTeX](capacity.tex) · [Priority review](priority.md) · [Search log](search-queries.md) · [Checks](check_capacity.py) · [Output](capacity.txt)
+**[Graph theorem, 20 pages](capacity.pdf)** · [Zenodo](https://zenodo.org/records/25321004) · [Theorem 1](capacity.pdf#page=5) · [LaTeX](capacity.tex) · [Priority review](priority.md) · [Search log](search-queries.md) · [Checks](check_capacity.py) · [Output](capacity.txt)
 
 The new article gives a quantitative answer to the question below. Imagine that every small group of sites has the same two-frame distribution in either time direction. With independent final bit flips of rate $0<p<1/2$, the proposed sharp maximum of the hidden path divergence in bits per site and transition is
 
@@ -48,7 +48,7 @@ $$
 
 ## [The cost of hidden memory on graphs](bridge.pdf)
 
-**[Version 2 revised, 43 pages](bridge.pdf)** · [Theorem 8](bridge.pdf#page=26) · [Tanabe comparison](bridge.pdf#page=37) · [Ten-step comparison](bridge.pdf#page=27) · [Reversible example](bridge.pdf#page=36) · [LaTeX](bridge.tex) · [BibTeX](bridge.bib) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
+**[Version 2 revised, 43 pages](bridge.pdf)** · [Zenodo v2](https://zenodo.org/records/25330732) · [Theorem 8](bridge.pdf#page=26) · [Tanabe comparison](bridge.pdf#page=37) · [Ten-step comparison](bridge.pdf#page=27) · [Reversible example](bridge.pdf#page=36) · [LaTeX](bridge.tex) · [BibTeX](bridge.bib) · [Priority review](bridge-literature.md) · [Checks](check_bridge.py) · [Output](bridge.txt)
 
 How much can a network remember when two successive observations of each fixed neighborhood look independent? The answer depends on the correlations allowed **within** a snapshot. Assume local updates with independent local randomness followed at every step by independent bit flips of probability $p$. Let $p_T=(1-(1-2p)^T)/2$ and let $h$ denote binary entropy.
 
@@ -168,11 +168,19 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 | [23–25](arrow.pdf#page=23) | Anonymous tables from a common batch | All single-table laws can agree while joint fluctuations identify the full movie pairs. Distinct tables computed on independent batches lose that information. |
 | [26–27](arrow.pdf#page=26) | Explicit construction | The graph is chosen here. It has very large constant degree. The existence proof for arbitrary prescribed graphs is separate. |
 
+## Further reading
+
+- **Can the delay grow with the network?** [Theorem C of *The continuity of lived experience*](../continuity-of-experience/continuity.pdf#page=7) rules out a positive rate at diverging delay when the stationary law admits an exact reset of bounded radius in the binary final-noise model. The [general question](../preprints/hidden-memory-on-graphs.pdf#page=41) remains open.
+- **What if each laboratory sees alternate frames?** [The two-laboratory papers](../seeing-times-arrow/README.md) compare one recording with independent pairs. On a single recording the separate optimum for hidden time asymmetry stays the same, while hidden one-step mutual information is capped at $\theta/2$ bits per site.
+- **What can one use of a hidden channel replace?** [*What does the graph decide?*](../hidden-channel-replacement/README.md) uses the same graph fraction in a simulation and transmission theorem. Its [Lean guide](../hidden-channel-replacement/README.md#lean-4-proofs) separates the exact local result from the other observation rules.
+
 ## Lean 4 proofs on `main`
 
-- [#127](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127) proves [Theorems 1–3](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevTheorem.lean) of `arrow.tex` on local inference, indistinguishable dynamics and the maximum-entropy bound.
-- [#129](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/129) proves [all five equalities in Theorem 1, equation (7)](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevCapTheorem.lean#L289) of *How much irreversibility can local observations miss?* The extension of the prediction limit to all movable-sensor laws remains outside this proof.
-- [#130](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130) proves upper bounds at vanishing error for [one deadline](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in *The cost of hidden memory on graphs* under uniform stationarity and exact local privacy. It also proves the [exact maximum time asymmetry](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/acbfc1a01f9b74582336561867b29a61ecd67bf6/learning-manufacture/lean/IrrevBridgeTheorem.lean#L74) under those assumptions. The storage constructions, Theorem 7 and the results on pp. 26–40 of the revised second version remain outside this formalization.
+- [#127](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127) proves [Theorems 1–3](../../learning-manufacture/lean/IrrevTheorem.lean) of `arrow.tex` on local inference, indistinguishable dynamics and the maximum-entropy bound.
+- [#129](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/129) proves [all five equalities in Theorem 1, equation (7)](../../learning-manufacture/lean/IrrevCapTheorem.lean#L289) of *How much irreversibility can local observations miss?* The extension of the prediction limit to all movable-sensor laws remains outside this proof.
+- [#130](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130) proves upper bounds at vanishing error for [one deadline](../../learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](../../learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in *The cost of hidden memory on graphs* under uniform stationarity and exact local privacy. It also proves the [exact maximum time asymmetry](../../learning-manufacture/lean/IrrevBridgeTheorem.lean#L74) under those assumptions. [#133](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/133) supplies the matching constructions. Together they establish the vanishing-error [capacity for one deadline](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L284), the [rate region for several deadlines](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L190) and the [identity relating capacity to time asymmetry](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L291).
+
+Theorems 1 and 2 use uniform stationarity and exact local privacy in Lean. The relaxation in Theorem 7 and the results on pp. 26–40 of the revised second version, including the optimized stationary law in Theorem 8 and the reversible example in Corollary 10, remain outside these proofs.
 
 ## Reproduce the checks
 

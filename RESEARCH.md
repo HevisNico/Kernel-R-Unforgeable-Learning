@@ -1,6 +1,6 @@
 # Research guide
 
-**[Manuscripts and proof status](#manuscripts)** · [Preprints in pull requests](#preprints-in-pull-requests) · [Open problems](#open-problems) · [Run Lean](#verification)
+**[Manuscripts and proof status](#manuscripts)** · [Hidden information, memory and communication](#hidden-information-memory-and-communication) · [Open problems](#open-problems) · [Run Lean](#verification)
 
 [Time and space](#time-and-space-for-branching-programs) · [Multiplication](#middle-bit-of-multiplication) · [Adaptive exposure](#adaptive-exposure) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
 
@@ -26,17 +26,17 @@ Theorem 1 bounds the worst-case time. Truncating long runs gives the same order 
 
 ## Middle bit of multiplication
 
-[Optimal size paper](papers/middle-bit-obdd-six-fifths/main.pdf) · [Zenodo](https://zenodo.org/records/25278471) · [Lean proofs](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) · [Integer certificate](papers/middle-bit-obdd-six-fifths/cut.json)
+[Optimal size paper](papers/middle-bit-obdd-six-fifths/main.pdf) · [Zenodo](https://zenodo.org/records/25301674) · [Lean proofs](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) · [Integer certificate](papers/middle-bit-obdd-six-fifths/cut.json)
 
 Multiply two unsigned $n$-bit numbers and return bit $n-1$, counting from zero. An ordered binary decision diagram (OBDD) can skip variables, but every path respects one common order. **The minimum size over all orders is $\Theta(2^{6n/5})$.**
 
 For every order, some prefix leaves $\Omega(2^{6n/5})$ different functions of the remaining bits. These residual functions must reach different nodes. The matching construction reads the two factors in alternating order from the low bits upwards. [Theorem 1 in Lean](learning-manufacture/lean/SixFifthsTheorem.lean) covers both bounds, including the lower bound for internal nodes.
 
-The [earlier paper](papers/middle-bit-obdd/main.pdf) ([Zenodo](https://zenodo.org/records/25235802)) proves a lower bound of $2^{n-6638}$ residuals. Its [Lean proofs](papers/middle-bit-obdd/README.md#lean-proofs), [finite checks](papers/middle-bit-obdd/README.md#finite-checks) and [priority review](papers/middle-bit-obdd/priority.pdf) remain available.
+The [earlier paper](papers/middle-bit-obdd/main.pdf) ([Zenodo](https://zenodo.org/records/25302572)) proves a lower bound of $2^{n-6638}$ residuals. Its [Lean proofs](papers/middle-bit-obdd/README.md#lean-proofs), [finite checks](papers/middle-bit-obdd/README.md#finite-checks) and [priority review](papers/middle-bit-obdd/priority.pdf) remain available.
 
 ## Adaptive exposure
 
-[Paper, pp. 1–20][expPDF] · [Lean proofs](#verification) · [Proofs and finite checks][expNotes] · [Priority review][expPrior] · [PR #94][pr94]
+[Paper, pp. 1–20][expPDF] · [Zenodo](https://zenodo.org/records/25302526) · [Lean proofs](#verification) · [Proofs and finite checks][expNotes] · [Priority review][expPrior] · [PR #94][pr94]
 
 A public function maps a uniform $n$-bit word $X$ to $r$ bits. An observer can read $n-k$ coordinates adaptively and has unlimited computation. It must distinguish $f(X)$ from an independent uniform $r$-bit string. The order of events determines which information the observer can use to choose its next address.
 
@@ -150,9 +150,19 @@ Under the query budget in D, an exact OR of computations recognising the image r
 
 6. **How sharp is the time–space bound?** For the explicit Boolean function with parameter $c\ge4$, [Theorem 1](papers/randomized-boolean-branching-programs/main.pdf) gives a worst-case lower bound of $((1-2/c)/8-o(1))N\log_2(N/S)$. Can the [leading constant](papers/randomized-boolean-branching-programs/verification.tex) be improved?
 
+7. **How long can hidden memory last?** If the delay grows with the graph and the interaction radius stays fixed, can the [storage rate][bridgeOpen] stay positive? [Theorem C](papers/continuity-of-experience/continuity.pdf#page=7) rules this out in the binary final-noise model when the stationary law admits an exact reset of bounded radius.
+
+8. **How much time asymmetry survives sparse sampling?** Determine the sharp upper envelope at each fixed odd lag. The [longer-lags supplement](papers/seeing-times-arrow/half-rate/extensions.pdf) improves on the original sampling profile for every sufficiently large fixed odd lag.
+
+9. **Which pairs of rates can one movie hide?** When $h(p)<1/2$, what is the full boundary of achievable hidden time asymmetry and mutual information for a single transition rule passing both distributed tests? The [joint bound](papers/seeing-times-arrow/half-rate/paper.pdf#page=11) and [improved constructions](papers/seeing-times-arrow/half-rate/extensions.pdf#page=4) constrain this boundary.
+
+10. **Can we locate a reversal at the critical rate?** For one reversed transition at a uniform position among $\lceil 2^{rn}\rceil$ steps, what is the optimal success probability at $r=\theta\Gamma_p>0$? See the [movie model](#splitting-a-movie-between-two-laboratories) for the two factors. [Corollary 8](papers/hidden-channel-replacement/paper.pdf#page=20) gives the supremum of reliable rates and leaves equality open.
+
 ## Manuscripts
 
-The table and the sections on [colorings and local counts](#the-span-of-proper-3-colorings) and [adaptive exposure](#adaptive-exposure-and-range-avoidance) cover manuscripts on `main`. See [preprints in pull requests](#preprints-in-pull-requests) for other branches. **Paper** denotes a manuscript argument. Finite checks cover examples or specific steps. [Lean proofs](#verification) apply to the linked statements and hypotheses.
+Browse the table or go to [colorings and local counts](#the-span-of-proper-3-colorings), [adaptive exposure](#adaptive-exposure-and-range-avoidance), [shifted tables](#quantified-derandomization-and-shifted-tables), [hidden information](#hidden-information-memory-and-communication), [training and sampling](#training-orders-and-direct-sampling) or [drafts in pull requests](#preprints-in-pull-requests).
+
+**Paper** denotes a manuscript argument. Finite checks cover examples or specific steps. [Lean proofs](#verification) apply to the linked statements and hypotheses.
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
@@ -160,6 +170,7 @@ The table and the sections on [colorings and local counts](#the-span-of-proper-3
 | [Randomized Boolean branching programs](papers/randomized-boolean-branching-programs/README.md) · [PDF](papers/randomized-boolean-branching-programs/main.pdf) | $\Omega(N\log(N/S))$ time for one explicit Boolean function | [Lean, including the ternary M2 application](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) |
 | [Middle bit of multiplication](papers/middle-bit-obdd/README.md) · [PDF](papers/middle-bit-obdd/main.pdf) | $\Omega(2^n)$ nodes for every OBDD order on two $n$-bit factors | [Lean, Theorem 1 and Corollary 7](papers/middle-bit-obdd/README.md#lean-proofs) |
 | [Optimal OBDD size](papers/middle-bit-obdd-six-fifths/README.md) · [PDF](papers/middle-bit-obdd-six-fifths/main.pdf) | $\Theta(2^{6n/5})$ nodes for the best variable order | [Lean, both bounds](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) · [Cut certificate](papers/middle-bit-obdd-six-fifths/cut.json) |
+| [Adaptive read-once multiplication](papers/middle-bit-fbdd/README.md) · [PDF](papers/middle-bit-fbdd/delayed.pdf) · [#123][pr123] | Free diagrams can choose each next bit adaptively. The proposed lower bound for exact computation is $\Omega(2^{28n/37})$. The optimal exponent remains open. | Paper · [Finite checks](papers/middle-bit-fbdd/check_delayed.py) |
 | [Adaptive exposure][expNotes] · [PDF][expPDF] | Optimal output length when the candidate comes first | [Lean, Theorem 13 (existence and converse)](learning-manufacture/lean/ExposureOptimal.lean) |
 | [Arithmetic supplement][arithNotes] · [PDF][arithPDF] | Prediction of inverse bits, powers and quadratic residuosity | [Lean, including both character-sum estimates](#verification) |
 | [Disjoint segments and bit prediction][segNotes] · [PDF][segPDF] · [Two reference runs][runsPDF] | Necessary conditions for fast prediction of a bit of field inversion | **Paper** and finite checks in [PR #97][pr97] |
@@ -202,17 +213,22 @@ The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently 
 
 [Finding any missing word of the walk decoder][missing] ([PR #103][pr103]) reduces the parameter search for [Theorem K][linear] to structured range avoidance. The [Lean proof][walkLean] covers walk estimates under analytic hypotheses. A uniform polynomial-time selector attaining the optimum near the midpoint remains open. See the [decoder notes and checks][walkNotes].
 
-### Preprints in pull requests
+### Quantified derandomization and shifted tables
 
-The [preprint folder](papers/preprints/) contains the Kernel R PDFs for quantified derandomization, local irreversibility and hidden memory on graphs. The other papers and source files link to specific revisions in the pull requests. For the two main papers in #109, see [what Lean covers on `main`](#proofs-for-preprints).
-
-#### Quantified derandomization and shifted tables
-
-[PR #109][pr109] collects two papers and supporting notes with a shared [guide and reproduction instructions][shifted].
+[PR #109][pr109] collects three preprints and supporting notes with a shared [guide and reproduction instructions][shifted]. The [preprint folder](papers/preprints/) contains the Kernel R editions of quantified derandomization, local irreversibility and hidden memory on graphs. See [Lean coverage for quantified derandomization and one-bit leakage](#proofs-for-preprints).
 
 - **[Quantified derandomization for polynomials and depth-three circuits][quantified]** · [Zenodo][qzen]. The paper addresses [Open Problems 6 and 7 in Roei Tell’s survey][tell]. For fixed $C\ge 1$, a list indexed by $O_C(\log(n+1))$ bits hits every nonzero polynomial function of degree at most $d$ over $\mathbb F_q$ whose fraction of zeros is at most $Cq^{-d}$. The seed length is $o(d\log n)$ when $d$ grows. For XOR–AND–XOR circuits with at most $n^c$ middle gates and at most $2^{n^\alpha}$ exceptions to a common bit, a majority over a Hamming ball recovers that bit for all sufficiently large $n$. Any fixed integer radius $k>c/(1-\alpha)$ suffices for fixed $c>0$ and $0<\alpha<1$.
 - **[One-bit leakage from shifted tables and adaptive derandomization][consensus].** Each table reveals one bit about an address obtained by shifting a hidden index. The paper bounds leakage about projections of the seventh power of the index and studies when a collection of reads can agree on a word. The [companion note][voters] compares a single randomized voter with a list of voters.
+- **[Low-weight Reed–Muller words over every finite field](papers/randomized-boolean-branching-programs/shifted-tables/reed-muller.pdf)** · [Zenodo](https://zenodo.org/records/25377405) · [Finite checks](papers/randomized-boolean-branching-programs/shifted-tables/check_reed_muller.py). The paper decomposes each low-weight word into a bounded number of words supported on affine spaces. The bounds depend on the weight relative to minimum distance and are uniform over finite fields.
 - **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
+
+**[How much does one forbidden answer reveal?](papers/forbidden-answers/main.pdf)** · [#132][pr132] · [Guide and finite checks](papers/forbidden-answers/README.md). In each column an adversary rules out one label. How many columns force a short list of surviving messages? The paper bounds this number and applies the construction to parallel witness search.
+
+### Hidden information, memory and communication
+
+[Local observations](#local-observations-and-the-arrow-of-time) · [Storage](#reliable-storage-and-time-reversal) · [Split movies](#splitting-a-movie-between-two-laboratories) · [Channel simulation](#hidden-communication-and-a-single-reversal) · [Memory lifetime](#memory-lifetime-and-missing-dates)
+
+The graph papers ask what three different observers can do on a noisy network. A sensor tries to detect the direction of time. A reader tries to recover a stored message. A sender uses the network once to communicate. In each problem the expanding fraction $\theta$ of the graph family multiplies a rate that depends on the noise and on what the observer may see.
 
 #### Local observations and the arrow of time
 
@@ -236,7 +252,7 @@ In the construction approaching the bound, an observer who reads up to $k$ sites
 
 #### Reliable storage and time reversal
 
-**[The cost of hidden memory on graphs][bridge]** · Revised version 2, 43 pages · [PR #126][pr126] · [LaTeX draft][bridgeSource]
+**[The cost of hidden memory on graphs][bridge]** · Revised version 2, 43 pages · [Zenodo v2](https://zenodo.org/records/25330732) · [PR #126][pr126] · [LaTeX draft][bridgeSource]
 
 Write a message once and read the entire network $T$ steps later. Each local update ends with independent bit flips of probability $p$. At stationarity, two consecutive snapshots of any fixed neighborhood must approach independence in total variation, averaged over sites. How much can a global decoder recover when the sites within one snapshot are allowed to be correlated?
 
@@ -257,16 +273,53 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 
 [Lean 4 coverage and limits](#lean-coverage-for-local-observations-and-storage) · [Finite checks][bridgeChecks] · [Expected output][bridgeOutput] · [Literature review][bridgeReview]
 
-#### Training orders and direct sampling
+#### Splitting a movie between two laboratories
+
+**[The communication cost of seeing time's arrow](papers/seeing-times-arrow/paper.pdf)** · [#138][pr138] · [Graph supplement](papers/seeing-times-arrow/graphs.pdf) · [Guide and checks](papers/seeing-times-arrow/README.md)
+
+Alice sees the even frames and Bob the odd frames. For the dynamics constructed on expanders in the letter, an observer with two adjacent frames can infer the direction of time with exponentially small error. For any fixed advantage over guessing, Alice and Bob must exchange a number of bits linear in the frame size, however long they watch.
+
+**[Time's arrow at half the frame rate](papers/seeing-times-arrow/half-rate/paper.pdf#page=2)** · [Longer lags and the low-noise trade-off](papers/seeing-times-arrow/half-rate/extensions.pdf) · [Guide and checks](papers/seeing-times-arrow/half-rate/README.md)
+
+The companion paper gives separate optima for two tests on one stationary path. Against reversal the hidden time asymmetry reaches $\theta\Gamma_p$, where $\Gamma_p=(1/2-p)\log_2((1-p)/p)$. Against independent frames the hidden one-step mutual information reaches $\theta\min\{1-h(p),1/2\}$. At $p=0.1$ on expanders, splitting one film reduces the information limit from about $0.531$ bits per site for independent pairs to $0.5$. The [joint problem](papers/seeing-times-arrow/half-rate/paper.pdf#page=11) requires one update rule to pass both tests.
+
+#### Hidden communication and a single reversal
+
+**[What does the graph decide?](papers/hidden-channel-replacement/paper.pdf)** · Revised manuscript v2 · [Zenodo v1](https://zenodo.org/records/25416430) · [#139][pr139] · [Lean scope](papers/hidden-channel-replacement/README.md#lean-4-proofs)
+
+How many forward bits can take the place of one use of a hidden channel? [Theorem 1](papers/hidden-channel-replacement/paper.pdf#page=3) gives a common first-order rate of $\theta c$ bits per site. Any admissible device can be simulated at rates above it. On suitable graph subsequences, devices chosen independently of the task transmit reliably at rates below it. The substitutions preserve bounded external scores in fixed finite networks of calls.
+
+| Observation rule | Factor $c$ | Inputs and shared resources |
+| --- | --- | --- |
+| Local panels | $1-h(p)$ | Arbitrary inputs, shared randomness |
+| Distributed independent pairs | $1-h(p)$ | Arbitrary inputs, shared randomness |
+| Alternating frames of one movie | $\min\{1-h(p),1/2\}$ | Shared randomness and input law $\mu$ with $D(\mu\Vert\pi)=o(n)$ relative to stationarity |
+| Local Choi tests | Entanglement-assisted classical capacity of the noise channel | Inputs may include references, with prior entanglement |
+
+**One reversed step.** A single observer sees the whole path and searches for one reversed transition. [Theorem 7](papers/hidden-channel-replacement/paper.pdf#page=19) gives finite bounds for any prior on its position. For a uniform position in $\lceil 2^{rn}\rceil$ steps, [Corollary 8](papers/hidden-channel-replacement/paper.pdf#page=20) gives $\theta\Gamma_p$ as the supremum of reliable search rates. Only the device design is subject to the two laboratories’ observation limits.
+
+#### Memory lifetime and missing dates
+
+These papers change how memory is measured. Their hypotheses differ from the fixed-delay storage problem above.
+
+- **[What does it cost to recreate a system that remembers?](papers/memory-and-sampling/memory.pdf)** · [#125][pr125] · [Guide and checks](papers/memory-and-sampling/README.md). Sum the entropy of the reachable component over all move radii from zero to $n-1$. This lower bound on expected random-bit reads for exact sampling is tight precisely for uniform binary affine laws when each output tree pays for its own reads.
+- **[The continuity of lived experience](papers/continuity-of-experience/continuity.pdf)** · [#136][pr136] · [Guide and checks](papers/continuity-of-experience/README.md). Under the transition-overlap assumption, retaining linear information at exponential delay forces a quadratic lower bound on expected random-bit reads for a fresh sample. Theorem C gives a separate obstruction to storage at growing delays.
+- **[Memory without a clock](papers/memory-without-a-clock/memory.pdf)** · [Zenodo](https://zenodo.org/records/25404716) · [#137][pr137] · [Guide and checks](papers/memory-without-a-clock/README.md). For stationary finite-state dynamics in continuous time, let $d$ and $u$ denote the best entropy rates with and without the date. At exponential lifetimes, taking right limits in the lifetime exponent, the region is $0\le u\le d$ and $2d-u\le1$. A dated rate of $0.8$ thus guarantees at least $0.6$ without the date.
+
+### Training orders and direct sampling
 
 [PR #117][pr117] studies two ways to generate compatible training orders. See the [proof guide and finite checks][training].
 
 - **[When audits miss slow mixing in training orders][orders].** An auditor sees all training scores in order and can request a linear number of example identities adaptively. On an explicit family, the transcript is nearly stationary after polynomially many adjacent swaps from every compatible start. From almost every start, the full distribution remains far from stationarity for exponentially many steps.
 - **[Sampling separated distributions with trees and shallow circuits][sampling].** Each output symbol can read a shared random tape, with no sharing of intermediate computations. For $M$ examples and fixed total variation error below one, the optimal probe depth per symbol of the full permutation is $\Theta(M)$.
 
-#### A hidden anchor across resets
+**[Can traces reveal the cost of sampling?](papers/trace-complexity/main.pdf)** · [#124][pr124] · [Conditional sampling](papers/trace-complexity/disclosures.pdf) · [Guide and checks](papers/trace-complexity/README.md). Two training-order laws can have equal entropy and very different sampling costs. Given the public log and the allowed adaptive probes, even an auditor who knows both laws succeeds with probability only $1/2$ under a fair prior.
+
+### A hidden anchor across resets
 
 [What survives a reset with a hidden anchor?][reset] ([PR #121][pr121]) considers triples of proper colorings linked by a hidden vertex. Every two entire draws are independent. The probabilities of three single-vertex readings determine whether two vertices agree in every coloring. With one shared anchor, even adaptive experiments cannot distinguish two populations with identical pair tables. See the [experiment and proof guide][resetGuide].
+
+### Preprints in pull requests
 
 #### Authenticating a history
 
@@ -289,10 +342,20 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 [pr119]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/119
 [pr120]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/120
 [pr121]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/121
+[pr123]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/123
+[pr124]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/124
+[pr125]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/125
 [pr126]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126
 [pr127]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/127
 [pr129]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/129
 [pr130]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130
+[pr132]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/132
+[pr133]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/133
+[pr136]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/136
+[pr137]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/137
+[pr138]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/138
+[pr139]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/139
+[pr140]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/140
 [segNotes]: papers/randomized-boolean-branching-programs/disjoint-segments/README.md
 [segPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf
 [runsPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/two-reference-runs.pdf
@@ -302,7 +365,7 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 [missing]: papers/randomized-boolean-branching-programs/first-missing-word/any-word.pdf
 [walkNotes]: papers/randomized-boolean-branching-programs/first-missing-word/README.md
 [walkLean]: learning-manufacture/lean/ExposureWalk.lean
-[qzen]: https://zenodo.org/records/25300141
+[qzen]: https://zenodo.org/records/25301705
 [tell]: https://eccc.weizmann.ac.il/report/2021/120/download/#page=52
 [span]: papers/three-coloring-span/span.pdf
 [profiles]: papers/local-coloring-profiles/profiles.pdf
@@ -312,19 +375,19 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 [quantLean]: learning-manufacture/lean/QuantTheorem.lean
 [leakLean]: learning-manufacture/lean/LeakTheorem.lean
 [voteLean]: learning-manufacture/lean/LeakVotersDesign.lean
-[shifted]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/README.md
+[shifted]: papers/randomized-boolean-branching-programs/shifted-tables/README.md
 [quantified]: papers/preprints/quantified-derandomization.pdf
-[consensus]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
-[voters]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf
-[records]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/91cb9e3ec0e3bd69e92664daef7f28f15232ef35/papers/randomized-boolean-branching-programs/shifted-tables/records.pdf
+[consensus]: papers/randomized-boolean-branching-programs/shifted-tables/consensus.pdf
+[voters]: papers/randomized-boolean-branching-programs/shifted-tables/voters.pdf
+[records]: papers/randomized-boolean-branching-programs/shifted-tables/records.pdf
 [capacity]: papers/preprints/local-irreversibility.pdf
 [capacity-zenodo]: https://zenodo.org/records/25321004
 [capacityTheorem]: papers/preprints/local-irreversibility.pdf#page=5
-[capacitySource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.tex
+[capacitySource]: papers/local-arrow-of-time/capacity.tex
 [capacityExample]: papers/preprints/local-irreversibility.pdf#page=17
-[capacityChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/check_capacity.py
-[capacityOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/capacity.txt
-[capacityReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e4804e7a1ba381b2ca8bfc0ea1a84aedd1496662/papers/local-arrow-of-time/priority.md
+[capacityChecks]: papers/local-arrow-of-time/check_capacity.py
+[capacityOutput]: papers/local-arrow-of-time/capacity.txt
+[capacityReview]: papers/local-arrow-of-time/priority.md
 [bridge]: papers/preprints/hidden-memory-on-graphs.pdf
 [bridgeTheorem]: papers/preprints/hidden-memory-on-graphs.pdf#page=5
 [bridgeRobust]: papers/preprints/hidden-memory-on-graphs.pdf#page=24
@@ -332,18 +395,19 @@ Under uniform stationarity, the effective noise $p_T$ grows with the delay. When
 [bridgeExample]: papers/preprints/hidden-memory-on-graphs.pdf#page=27
 [bridgePrior]: papers/preprints/hidden-memory-on-graphs.pdf#page=37
 [bridgePair]: papers/preprints/hidden-memory-on-graphs.pdf#page=38
-[bridgeSource]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.tex
+[bridgeOpen]: papers/preprints/hidden-memory-on-graphs.pdf#page=41
+[bridgeSource]: papers/local-arrow-of-time/bridge.tex
 [bridgeCycles]: papers/preprints/hidden-memory-on-graphs.pdf#page=18
 [bridgeDeadlines]: papers/preprints/hidden-memory-on-graphs.pdf#page=6
 [bridgeCost]: papers/preprints/hidden-memory-on-graphs.pdf#page=20
-[bridgeChecks]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/check_bridge.py
-[bridgeOutput]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge.txt
-[bridgeReview]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/bridge-literature.md
-[training]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/README.md
-[orders]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/training-orders.pdf
-[sampling]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/e715a2da813c01371b0368cdcc8ef45175d96733/papers/training-order-mixing/sampling.pdf
-[reset]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ed6c69f57438648809748cadc1d79f4e197ba1fa/papers/hidden-anchor/reset.pdf
-[resetGuide]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ed6c69f57438648809748cadc1d79f4e197ba1fa/papers/hidden-anchor/README.md
+[bridgeChecks]: papers/local-arrow-of-time/check_bridge.py
+[bridgeOutput]: papers/local-arrow-of-time/bridge.txt
+[bridgeReview]: papers/local-arrow-of-time/bridge-literature.md
+[training]: papers/training-order-mixing/README.md
+[orders]: papers/training-order-mixing/training-orders.pdf
+[sampling]: papers/training-order-mixing/sampling.pdf
+[reset]: papers/hidden-anchor/reset.pdf
+[resetGuide]: papers/hidden-anchor/README.md
 [auth]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da0a81b068723bdc523df0815147cb4685e94654/papers/authenticating-history/main.pdf
 [authGuide]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da0a81b068723bdc523df0815147cb4685e94654/papers/authenticating-history/README.md
 
@@ -367,7 +431,7 @@ A successful run checks the formal statements in the selected revision against t
 
 ### Proofs on main
 
-- **Andreev’s problem.** [PR #107][pr107] formalizes [Theorems 1 and 2](papers/andreev/README.md#lean-proofs) of the [Andreev preprint](https://zenodo.org/records/25278220). The proofs cover NP-completeness and parsimonious #P-completeness in the five-stack machine model. They include the prime and character-sum estimates. The separate ETH consequence lies outside these statements.
+- **Andreev’s problem.** [PR #107][pr107] formalizes [Theorems 1 and 2](papers/andreev/README.md#lean-proofs) of the [Andreev preprint](https://zenodo.org/records/25301664). The proofs cover NP-completeness and parsimonious #P-completeness in the five-stack machine model. They include the prime and character-sum estimates. The separate ETH consequence lies outside these statements.
 - **Walk estimates.** [PR #103][pr103] proves [moment and tail bounds][walkLean] under stated analytic hypotheses. The graph estimates, counting and decoding arguments remain in the [research notes][walkNotes].
 - **Branching programs and M2.** [PR #92][pr92] formalises the full-input worst-case and expected time bounds, the leading coefficient for bounded time, the average conditional entropy version, the small-correlation estimate and safe deletion for the ternary M2 family. The [theorem map](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) links each statement to its Lean source and lists the assumptions. It also covers [linear-size circuits over both fields](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L34-L40), [rank at each admissible integer size](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#rank-at-every-integer-size) and the [degree-three obstruction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/CubicObstruction.lean).
 - **Multiplication.** [PR #110][pr110] proves the matching $\Theta(2^{6n/5})$ bounds on OBDD size. The [theorem map](papers/middle-bit-obdd-six-fifths/README.md#lean-proofs) distinguishes residual counts, total nodes and internal nodes. [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/98) covers the [earlier lower bound](papers/middle-bit-obdd/README.md#lean-proofs), level width and one-way communication.
@@ -385,11 +449,21 @@ A successful run checks the formal statements in the selected revision against t
 
 #### Lean coverage for local observations and storage
 
-All three proof sets are on `main`. The [paper collection](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/README.md) is in [PR #126][pr126].
+The [local observation papers](papers/local-arrow-of-time/README.md#lean-4-proofs-on-main) and their formal proofs are on `main`. See also [Lean coverage for hidden communication](#lean-coverage-for-hidden-communication).
 
-- **Local inference.** [PR #127][pr127] proves [Theorems 1–3](learning-manufacture/lean/IrrevTheorem.lean) of the [original paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/arrow.pdf), including the characterization by hyperfiniteness, the indistinguishable systems and the maximum-entropy bound.
+- **Local inference.** [PR #127][pr127] proves [Theorems 1–3](learning-manufacture/lean/IrrevTheorem.lean) of the [original paper](papers/local-arrow-of-time/arrow.pdf), including the characterization by hyperfiniteness, the indistinguishable systems and the maximum-entropy bound.
 - **Hidden irreversibility.** [PR #129][pr129] proves all five equalities in [Theorem 1, equation (7)][capacityTheorem] as [`Irrev.Cap.theorem7`](learning-manufacture/lean/IrrevCapTheorem.lean#L289). These cover time asymmetry, one-step memory, entropy-rate ambiguity, minimax prediction and local codes. The formal proof of the prediction limit covers panel data. The paper also treats a learner with access to all movable-sensor laws.
-- **Hidden storage.** [PR #130][pr130] assumes uniform stationarity and exact local privacy. Given any input, the next state on any set of at most $k$ sites consists of independent fair bits. Lean proves the upper bounds at vanishing error for [one deadline](learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in Theorems 1 and 2, weaker bounds at fixed error and the [exact maximum time asymmetry](learning-manufacture/lean/IrrevBridgeTheorem.lean#L74). The matching storage constructions, the relaxation in Theorem 7 and the results on pp. 26–40 of the revised paper, including Theorem 8 and Corollary 10, remain outside this formalization.
+- **Hidden storage.** [PR #130][pr130] proves the upper bounds for [one deadline](learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495). It also gives weaker bounds at fixed error and the [exact maximum time asymmetry](learning-manufacture/lean/IrrevBridgeTheorem.lean#L74). [PR #133][pr133] adds matching constructions at vanishing error. Under uniform stationarity and exact local privacy, Lean gives [Theorem 1](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L284) and [Theorem 2](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L190) at vanishing error, plus the [identity with time asymmetry](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L291). Exact privacy requires independent fair output bits on every set of at most $k$ sites for each input. The relaxation in Theorem 7 and the results on pp. 26–40 of the revised paper, including Theorem 8 and Corollary 10, remain outside these proofs.
+
+#### Lean coverage for hidden communication
+
+[PR #140][pr140] formalizes part of the classical argument in [*What does the graph decide?*](papers/hidden-channel-replacement/README.md#lean-4-proofs).
+
+- **Local panels.** [`panels_row`](learning-manufacture/lean/IrrevReplPanelsRow.lean) gives both one-use transmission and simulation under exact local privacy. The paper allows asymptotic independence in total variation at each fixed panel width.
+- **Simultaneous tests.** [Theorem 4](learning-manufacture/lean/IrrevReplTestAsym.lean) uses concentration. [Lemma 2](learning-manufacture/lean/IrrevReplConcSpatial.lean) supplies it when the two-step kernel resets to stationarity. The [block construction](learning-manufacture/lean/IrrevReplBlockTests.lean) instantiates the result.
+- **Single reversal.** [Theorem 7](learning-manufacture/lean/IrrevReplSingleTheorem.lean) gives finite detection and localization bounds. Lean proves a [conditional threshold](learning-manufacture/lean/IrrevReplSingleLaw.lean) for Corollary 8 and verifies the hypotheses for [one block family](learning-manufacture/lean/IrrevReplBlockSearch.lean).
+
+The optimization over graph families in Corollary 8, the distributed-pair, movie and quantum rows of Theorem 1 and the general task cost formula (2) remain outside this formalization.
 
 ### Additional results
 
@@ -410,8 +484,10 @@ All three proof sets are on `main`. The [paper collection](https://github.com/He
 | [`41dbf88`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/41dbf88b2a5bd16748cd88b2b595bcf82309ea81) | `main` after #127, including Theorems 1–3 on local inference | [43,135](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50045463063) |
 | [`5a317e7`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/5a317e76b7de7598bff96f0c43adc4cea9cd74da) | `main` after #129, including the five limits in equation (7) | [44,470](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50056012525) |
 | [`1d6bf4d`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1d6bf4d3c91ff3a4591cd4c060924844150df907) | PR #130 test merge with the uniform storage converses | [45,197](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50058000498) |
+| [`1538ac4`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1538ac4ba22dbdfa9cbe15d75313e88f8a2cbed8) | PR #133 test merge with matching storage constructions | [45,795](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50132169975) |
+| [`31d6165`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/31d61650396b0317eed6abf6fc4d2b371206b40b) | PR #140 test merge with local panels, simultaneous tests and single-change bounds | [46,964](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50485134704) |
 
-Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116 and #130 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
+Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116, #130, #133 and #140 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
 
 To check the current checkout, run these commands from the repository root. For a pull request build, the checkout step in the linked run identifies the exact merge commit.
 
