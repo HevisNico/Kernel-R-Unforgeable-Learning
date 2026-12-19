@@ -6,6 +6,8 @@
 
 Can one list of distinct examples expose an error in every circuit of a given size, even if the designer sees the whole list? The answer depends on what the circuit is asked to predict. The costs below count Boolean gates of fan-in at most two with free fan-out. Logarithms are binary.
 
+For the unconditional result on **unrestricted circuits**, see [the change in batch size at cubic budgets](slots.pdf#page=1).
+
 ## How many examples can a circuit memorize?
 
 [Paper, 7 pages](bit.pdf) · [LaTeX source](bit.tex) · [Erased-bit application](bit.pdf#page=6)
@@ -52,9 +54,24 @@ Any $3J$ rows therefore suffice for the parity test. Conversely, [Proposition 5]
 
 **Probabilistic degree.** Fix the pairs instead. For each question and allowed index, the predictor on the remaining inputs must admit a distribution of polynomials over a common field, with pointwise error at most $N^{-3}$. In the [example on page 6](majorities.pdf#page=6), degree $\lfloor N^{1/8}\rfloor$ gives the same first two guarantees. For full parity it gives absolute advantage below $N^{-1/8}$ on more than two thirds of a batch of $O(s\log s/N^{1/3})$ rows. The [joint agreement lemma](majorities.pdf#page=3) allows each polynomial to read every block.
 
+## A change in batch size for the erased bit
+
+[Paper, 14 pages](slots.pdf) · [LaTeX source](slots.tex) · [Finite checks](check_slots.py) · [Expected output](expected_slots.txt)
+
+Let $M=8\binom N3$ be the number of signed triples, and take $s=\lfloor\lambda M\rfloor$ with $\lambda$ fixed. The following orders for the smallest batch forcing accuracy below $75\%$ hold **for all sufficiently large $N$**, with no restrictions on depth, sharing or the Boolean function at a binary gate.
+
+| Budget | Minimum batch size | Example |
+| --- | --- | --- |
+| $0<\lambda<1$ | $\Theta(s)$ | $s=N^3$ |
+| $1<\lambda<8/7$ | $\Theta(s\log s)$ | $s=\lfloor3N^3/2\rfloor$ |
+
+The proof still works in the second range where a circuit can read every position. [Sections 3–6](slots.pdf#page=3) cut the circuit into formulas and pair clause positions that have the same effect under sparse changes. The other clauses specify a random table of possible assignments. Conditioning on a single surviving row leaves the label nearly fair for each circuit. In the other direction, [Theorem 3](slots.pdf#page=8) interpolates arbitrary labels on $\beta m\log m$ keys of length $m$ with at most $(1+3\beta+o(1))m$ gates. This gives the logarithmic lower bound on batch size.
+
+The behavior at $s/M\to1$ remains open. On any polynomial batch, [Section 12](slots.pdf#page=12) bounds the difference in prediction cost between presence bits and a compact list of clauses by $O(N^3)$ gates, with the constant allowed to depend on the batch exponent. [Proposition 6](slots.pdf#page=13) gives an exact circuit of this order on polynomial batches from the random table construction.
+
 ## What remains open
 
-Each unrestricted target in the first two papers, with its quantifiers over exponents and lengths, is equivalent to the search assumption. Existence against unrestricted circuits remains open. On the third paper's entire template, an [unrestricted circuit of size $O(N)$](majorities.pdf#page=7) reads the pins and recomputes the unique solution. This rules out using that template alone to answer the unrestricted question. The host results concern designed hosts. All three papers are pending independent review. The declaration on each final page records research roles and AI use.
+Each unrestricted target in the first two papers, with its quantifiers over exponents and lengths, is equivalent to the search assumption. Existence for **every** fixed exponent remains open. On the third paper's entire template, an [unrestricted circuit of size $O(N)$](majorities.pdf#page=7) reads the pins and recomputes the unique solution. The fourth paper reaches cubic gate budgets for the erased bit. The host results concern designed hosts. All four papers are pending independent review. The declaration on each final page records research roles and AI use.
 
 ## Reproduce the checks
 
@@ -63,10 +80,11 @@ From this directory, with Python 3.10 or later and a standard TeX Live installat
 ```sh
 python3 check.py | diff -u expected.txt -
 python3 check_majorities.py | diff -u expected_majorities.txt -
-for paper in bit witnesses majorities; do
+python3 check_slots.py | diff -u expected_slots.txt -
+for paper in bit witnesses majorities slots; do
   pdflatex -no-shell-escape -halt-on-error "$paper.tex"
   pdflatex -no-shell-escape -halt-on-error "$paper.tex"
 done
 ```
 
-The first script checks constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. The second checks majority circuits, ranks on joint agreement sets, noisy decoding, adaptive paths and the mask calculation on three pairs of bits. They check finite identities. No Lean formalization is claimed.
+The first script checks constants, binomial inequalities, false matches in the exception table, polynomial interpolation, quotient tables, sampling without replacement, unique XOR extensions and Walsh inversion with joint predictions. The second checks majority circuits, ranks on joint agreement sets, noisy decoding, adaptive paths and the mask calculation on three pairs of bits. The third checks formula responses, cut circuits, overlapping clauses, sparse encodings, distance-two graphs and collision repairs. These are finite checks. No Lean formalization is claimed.

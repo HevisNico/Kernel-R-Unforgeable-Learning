@@ -1,0 +1,713 @@
+% Run pdfLaTeX twice from this directory, with shell escape disabled.
+\def\PaperTitle{A change in batch size for the erased bit}
+\def\PaperSubject{Common batches for unrestricted Boolean circuits on sparse clause indicators}
+\def\RunningTitle{A change in batch size for the erased bit}
+\input{layout}
+\newcommand{\slot}{\mathcal S}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\opening{A change in batch size\\for the erased bit}
+
+\textbf{Abstract.}
+Let $M$ count the signed three-variable clauses in the designed host.
+For circuits of size $s=\lfloor\lambda M\rfloor$, a list of $\Theta(s)$
+examples can force error above a quarter if $0<\lambda<1$. For $1<\lambda<8/7$
+the optimum rises to $\Theta(s\log s)$. We allow arbitrary binary gates,
+depth and fan-out. The proof pairs clause positions that a circuit treats
+alike and uses random candidate assignments to hide the label. For the
+converse we give an interpolation bound on arbitrary binary keys with
+coefficient one on the input length.
+
+\section{The two ranges of gate budgets}
+On $N$ variables let $X_N$ be the visible tuples in \cite{bit} obtained
+from uniquely satisfiable sets of at most $2N$ clauses. A clause is a unit
+or an OR of three literals on distinct variables. Write
+\[
+ M_N=8\binom N3=(4/3+o(1))N^3,\qquad
+ h(u)=-u\log u-(1-u)\log(1-u).
+\]
+Use $h(0)=0$ and binary logarithms unless a base is displayed. The bit to predict
+is the first solution bit by \cite{host}. A circuit may be chosen after
+seeing the labeled batch. Each gate has at most two inputs and an arbitrary
+Boolean truth table. Wires, constants and fan-out are free.
+
+\begin{theorem}\label{thm:main}
+Fix $\eps>0$, $0\le D<1/2$ and $c>1/(1-h(D))$.
+Let the integer budget $s=s(N)$ tend to infinity.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item If $s\le(8/7-\eps)M_N$, then for all sufficiently large $N$ there
+is a batch of $\lceil c s\log s\rceil$ distinct tuples in $X_N$ on which
+every circuit of size at most $s$ has error strictly greater than $D$.
+If also $s\ge(1+\eps)M_N$, the order $s\log s$ is necessary.
+\item If $s\le(1-\eps)M_N$, the same error guarantee is possible with
+$\Theta_{\eps,D}(s)$ distinct tuples. This order is necessary.
+\end{enumerate}
+\end{theorem}
+
+For $D=1/4$ take $c=5.30$. Part (i) includes $s=\lfloor 3N^3/2\rfloor$
+since $32/21>3/2$. Part (ii) includes $s=N^3$.
+The theorem leaves the transition at $s/M_N\to1$ and larger exponents
+open. Sections~2--7 prove existence. Sections~8--9 prove the logarithmic
+lower bound on batch size.
+
+\lbl{Source dependency.}
+In the host construction each clause slot has a visible line taking two
+distinct group values according to presence. Each bit of the visible
+tuple is a constant, an indicator or its complement. We can therefore
+work on the indicators, with literals free by absorbing negations into
+gate tables. A direct output literal is also allowed.
+
+\newpage
+\section{One clause list, many candidate assignments}\label{sec:draw}
+We first prove part (i) with $s=\Theta(N^3)$. Reserve $\lceil\sqrt N\rceil$
+variables including the first variable. The remaining $n$ variables
+are called data variables. Write $\slot$ for the $M=8\binom n3$ signed
+triple slots using only data variables. A \emph{position} below means
+one of these $M$ presence bits. We have $M\sim M_N$.
+
+\subsection{The background clauses}
+Take
+\[
+ L=2^{\lfloor\log\log N\rfloor-2},\qquad
+ t=\lceil\log_{8/7} L\rceil,\qquad 7/8<L(7/8)^t\le1 .
+\]
+An address of $\log L$ free bits indexes a row of an $L\times n$ matrix
+$P$ of independent fair bits. Independently draw $L$ fair label bits
+$Y_1,\ldots,Y_L$. The background enforces that at address $j$ the data
+variables equal $P_{j,*}$ and the first variable equals $Y_j$.
+
+To implement this, compute all $2^L$ Boolean functions of the address in
+the reserved variables. A direct table for each uses
+$O(2^L L\log L)=o(\sqrt N)$ gates altogether, since $L\le(\log N)/4$.
+Use distinct output variables, pin constants and enforce gate equivalences
+by excluding wrong triples. Copy the appropriate output to each data
+variable by two clauses and to the first variable likewise. Simplify
+repetitions, drop tautologies and pad binary clauses by a separate common
+variable pinned to zero. Pin unused variables to zero.
+
+There are exactly $L$ possible assignments, one per address, even when
+some rows repeat. Every background clause uses a reserved variable.
+Including $t$ further clauses, the count is at most
+$2n+o(\sqrt N)+(N-n)+t\le 2N$. All background choices depend only on
+$P,Y$, independently of the positions drawn next.
+
+\subsection{Selecting a unique row}
+Draw $t$ positions independently and uniformly from $\slot$. Require
+that the selected triples have pairwise disjoint variable sets, an event
+$F$ of probability $1-O(t^2/n)$. Include the corresponding clauses.
+A row survives when it satisfies every selected clause. Let $E$ be the
+event that exactly one row survives. Conditional on any draw satisfying
+$F$, the survival indicators are independent with probability $p=(7/8)^t$.
+Thus
+\[
+          \Pr[E\mid F]=Lp(1-p)^{L-1}=\Omega(1).
+\]
+Use the law conditioned on $F\cap E$. It gives a unique solution at
+the surviving address. Rejection sampling has bounded expected trials.
+
+\newpage
+\section{How many single changes can a formula distinguish?}
+For a rooted binary formula, distinguish two types of leaves.
+A parameter leaf is a formal variable. A data leaf starts at zero and
+can be switched to one. Treat all occurrences as distinct for now.
+An identity of functions of the parameters will remain true after
+arbitrary substitutions for them.
+
+\begin{lemma}[One change]\label{lem:formula}
+Let $f$ be the value with all data leaves zero and let $f_i$ be the
+value with just data leaf $i$ switched. If there are $r$ parameter leaves,
+the family
+\[
+                  \{0,1,f,1-f\}\ \cup\ \{f_i:i\text{ a data leaf}\}
+\]
+has size at most $4r$ for $r\ge1$ and at most two for $r=0$.
+Fixed constants are allowed as additional leaves.
+\end{lemma}
+\begin{proof}
+Induct on the formula. The cases of a leaf and $r=0$ are immediate.
+Let the root gate be $g$, with child baselines $u,v$ and augmented
+families $A,B$. The changes are contained in
+\[
+                 g(A,v)\ \cup\ g(u,B).
+\]
+Here $g(A,v)$ denotes $\{g(a,v):a\in A\}$.
+
+If one child has no parameters, say the right child, $v$ is constant.
+When $g(\cdot,v)$ is nonconstant, it passes or complements its input.
+The image of $A$ already includes all unary functions of $u$, covering
+the other changes and the augmentation. If it is constant, all values
+lie in $\{0,1,u,1-u\}$.
+
+Now let both children have parameters. It suffices to bound the new
+family by $|A|+|B|$. If $u$ is constant and $g(u,\cdot)$ passes or
+complements its input, the image of $B$ contains the augmentation.
+If $g(u,\cdot)$ is constant instead, the second image is the constant
+baseline, already in the first image, and augmentation adds at most one.
+The case of constant $v$ is symmetric. Gates depending on at most one
+child also satisfy the bound directly.
+
+Suppose $u,v$ are nonconstant and $g$ depends on both inputs. The two
+images share the baseline $f$ and at least one other function in the
+augmentation. For XOR or its complement they share $1-f$. Every other
+such gate is AND up to input and output negations. Both images contain
+its absorbing output, obtained by forcing the appropriate input.
+This differs from $f$ because the two subtrees have disjoint formal
+parameters. Adding the rest of the augmentation costs at most two,
+which proves the bound.
+\end{proof}
+
+\lbl{Why keep the baseline?}
+In the circuit argument a position that has no effect when switched
+alone can be paired with another such position in a different formula.
+
+\newpage
+\section{Cutting a circuit into formulas}\label{sec:cut}
+Fix a circuit on the $M$ positions and arbitrary background inputs.
+Discard gates outside the output cone and take two ordered input ports
+per gate, padding if necessary. Count all occurrences including constants
+as edges. A direct output is handled as a single leaf.
+Let $g\le s$ count gates, $d$ the number of positions used and $b$ the
+number of other input vertices used, including constants. For the
+following count attach a single external output wire.
+\[
+      D_0=\sum_v(\operatorname{outdeg}(v)-1)=g-d-b+1 .
+\]
+All vertices have positive outdegree. Let $A$ count gates with fan-out
+at least two and $B$ count positions with fan-out at least two.
+Write $D_*=g-d+1=D_0+b$. Then $A+B\le D_*$.
+
+\subsection{The cuts}
+Cut each of the $A$ gate outputs before its uses. Each cut gate is
+the root of a component and all uses are formal parameter leaves.
+Treat the $B$ positions with repeated uses as parameters at every use.
+All background inputs are parameters too. The other $d-B$ positions
+occur once and are data leaves. The resulting components are trees.
+For an integer $K\ge2$ make $G\le d/K$ further cuts so that each tree
+has at most $2K$ data leaves. Indeed, while a tree has more than $2K$,
+cut a lowest subtree with at least $K$ data leaves. Its children have
+fewer than $K$ each. Replace the subtree by one parameter leaf.
+Charge its data leaves just once.
+
+There are $C=A+G+1$ trees. If $r_j$ denotes the number of parameter
+leaves in tree $j$, the total is
+\[
+             R=\sum_j r_j=D_*+A+B+G.
+\]
+To see this, count the $b$ background sources, $A$ cut gate sources and
+$B$ repeated data sources once each, add all excess fan-out $D_0$,
+then add the $G$ extra uses.
+
+\subsection{Freezing a few parameters for the count}
+Call a tree pure when $r_j=0$, and let $C_0$ count these trees. Temporarily
+replace every parameter coming directly from a repeated data source by
+zero, and every parameter fed directly by a pure tree by that tree's
+all-zero value. Do this once, using the original definition of pure.
+If $r'_j$ parameters remain, the number frozen satisfies
+\[
+              H=R-\sum_j r'_j\ \ge\ 2B+C_0-1 .
+\]
+Each repeated data source supplies at least two ports, and each pure
+tree except possibly the final one supplies at least one. Section~5
+will ensure that the frozen values are valid whenever they are used.
+
+\newpage
+\section{Pairs that the circuit cannot distinguish}\label{sec:pairs}
+Group the data leaves within each tree by their single-change function
+of the remaining formal parameters. Pool all leaves with the baseline
+function across the trees, together with all unused positions.
+Leave the $B$ repeated data sources as singletons. By
+Lemma~\ref{lem:formula} the number of groups before pairing is at most
+\begin{align*}
+ B+1+\sum_j \max(1,4r'_j-1)
+ &\le B+1+4R-C+2C_0-2H\\
+ &\le B+4D_*+3(A+G)+2\\
+ &\le 7D_*+3G+2 .
+\end{align*}
+For the first inequality start at $4r_j-1$ for $r_j>0$, or one
+otherwise. Each frozen parameter decreases the bound by at least two,
+including the step from one parameter to none.
+
+Assume $s\le(8/7-\eta)M$ with fixed $0<\eta<1/7$.
+If at least $\eta M/2$ positions are unused, pair those and leave the
+others as singletons.
+Otherwise $D_*\le(1/7-\eta/2)M+1$. Choose $K\ge6/\eta$.
+The bound above is then at most $(1-3\eta)M+9$.
+Form disjoint pairs within each group, leaving at most one singleton per
+group. In either case a constant fraction $\theta\ge\theta_\eta>0$ of
+all positions belong to pairs for large $M$. The partition depends on
+the circuit alone.
+
+\subsection{When the substitutions are valid}
+Call a pair or singleton a cell. In the independent draw of Section~2
+expose only the cell at each of the $t$ draws. We require that no two
+different draws have endpoints with any of the following conflicts.
+\begin{enumerate}
+\item Their triples share a variable, including the case of equal positions.
+\item Both endpoints are data leaves of the same tree.
+\item One is a repeated data source or a data leaf of a pure tree,
+and that source or tree supplies a frozen parameter to the other's tree.
+\end{enumerate}
+Each position shares a variable with $O(n^2)$ positions.
+The second and third rules add $O(K^2 M)$ ordered conflicts altogether,
+since there are $O(M)$ ports and at most $2K$ leaves per tree.
+A given endpoint is available in one draw with probability at most $2/M$.
+The probability of any conflict is $O(t^2/n+K^2t^2/M)=o(1)$.
+
+For conflict-free cells all choices satisfy $F$. A tree with an active
+data leaf has no other active leaf and its frozen parameters are correct.
+First erase activations in the baseline pool, preserving tree outputs.
+Switching between the remaining paired leaves preserves the output of
+their common tree for every value of its other parameters. Thus the
+circuit gives one answer for all choices inside the cells at fixed $P,Y$.
+
+\newpage
+\section{The label remains nearly fair}\label{sec:moment}
+Fix conflict-free cells and let $a$ be the number of draws landing in
+pairs. Before conditioning on uniqueness each choice in a pair is fair
+and independent. For a fixed table $P$ put
+\[
+  w_j(P)=\Pr[\text{row }j\text{ is the sole survivor}\mid P,\text{ cells}].
+\]
+The label bits $Y$ are independent of these weights. The circuit has one
+common sign for the whole cell product, possibly depending on every label.
+Its absolute correlation with the target, weighted by $\one_E$ and
+averaged over the choices and labels, is at most
+\[
+   \E_Y\left|\sum_j w_j(P)(-1)^{Y_j}\right|
+                    \le \left(\sum_j w_j(P)^2\right)^{1/2}.
+\]
+It is important here that the draw of the labels is public.
+
+\subsection{Two independent choices in the same cells}
+The sum of squares is the probability that two independent choices give
+the same sole survivor. For an upper bound count all rows surviving both.
+On one uniform row two different signed triples are both satisfied with
+probability at most $13/16$. Each fails with probability $1/8$ and joint
+failure has probability at most $1/16$, since the falsifying patterns
+either conflict or prescribe at least four bits.
+In a pair the two choices coincide with probability $1/2$. Relative to
+one test the mean survival factor is therefore at most
+\[
+            \frac{(7/8+13/16)/2}{7/8}=\frac{27}{28}.
+\]
+Different cells involve disjoint variables. Consequently
+$\E_P\sum_j w_j^2\le L(7/8)^t(27/28)^a\le(27/28)^a$.
+Before removing conflicted draws, $a$ has distribution
+$\operatorname{Bin}(t,\theta)$. By Cauchy--Schwarz, the unconditioned
+correlation weighted by $\one_{F\cap E}$ is bounded in absolute value by
+\[
+                 o(1)+(1-\theta/28)^{t/2}=o(1).
+\]
+Divide by $\Pr[F\cap E]=\Omega(1)$. The estimate is uniform over all
+circuits of the given size.
+
+\subsection{One sample for all circuits}
+Draw $b=\lceil cs\log s\rceil$ independent conditioned tuples.
+The chosen set of positions is uniform over disjoint $t$-sets since
+the uniqueness probability is constant on them. The probability of
+any repeat is $O(b^2 t!/M^t)=o(1)$. The counting lemma of \cite{bit}
+gives at most $2^{s\log s+O(s)}$ predictors. For each, the probability of
+at most $Db$ errors is at most $2^{-b(1-h(D)-o(1))}$ by the binomial
+tail bound. A union bound proves part (i) when $s=\Theta(N^3)$,
+taking a smaller fixed $\eta$ since $M\sim M_N$.
+
+\newpage
+\section{Linear batches below the number of positions}\label{sec:linear}
+Suppose first $s=\Theta(N^3)$ and $s\le(1-\eps)M_N$.
+Use the same reserved variables and $M$ positions. Any circuit with at
+most $s$ gates uses at most $s+1$ input variables in its output cone.
+It thus omits a fraction at least $\eps/2$ of the positions, for large $N$.
+
+\subsection{A block of formulas}
+Choose $2r$ independent uniform positions conditioned on disjoint
+variable sets, grouped into $r$ pairs. Here $r$ is a fixed constant.
+The block consists of all $2^r$ choices of one clause per pair.
+For pair $i$ introduce a bit $b_i$. In each triple pin the second and
+third literals false. Set the first literal of the first triple equal to
+$1-b_i$ and that of the other to $b_i$ by equivalences. The chosen
+clause now forces $b_i$. Make the first variable the XOR of all $b_i$.
+
+Use the same normal form as in Section~2. Every other variable is
+determined, with unused positions pinned to zero. A binary block number
+on $O(\log N)$ reserved variables, fixed by units, makes different blocks
+distinct. The number of clauses is at most $N+O(r)\le2N$.
+Within a block only the chosen positions vary. If a circuit omits both
+positions of any pair, its error on the block is exactly $1/2$ by
+flipping that choice.
+
+\subsection{Counting sets of positions only}
+Fix $2D<\rho<1$. Before conditioning on disjointness the probability
+of omitting no complete pair is at most $(1-\eps^2/4)^r$. Conditioning
+costs $o(1)$ in probability. Choose $r$ large enough that a complete
+pair is omitted with probability at least $(1+\rho)/2$ for all large
+$N$. Choose $\lceil A M\rceil$ independent blocks. By Hoeffding's
+inequality the chance that at most a $\rho$ fraction have an omitted
+pair is at most $\exp(-A M(1-\rho)^2/2)$.
+A sufficiently large fixed $A$ pays for all $2^M$ possible sets of
+positions. This gives error greater than $D$ with $O_{\eps,D}(s)$ rows.
+
+Conversely, any $b$ distinct labeled keys can be separated by a binary
+decision tree with $b$ leaves. Split at any differing coordinate and
+recurse. A multiplexer needs at most three binary gates, so $3(b-1)$
+gates suffice for exact memorization. This proves the matching order.
+
+\lbl{Smaller budgets in both parts.}
+Use $N'=\min(N,\lfloor s^{1/3}\rfloor)$ in place of $N$. The new
+budget is cubic in $N'$ and the required inequalities hold with a
+possibly smaller fixed margin. Pad by $N-N'$ zero pins. All extra
+presence bits are constant, so the circuit on the larger host induces
+one of the same size on the smaller presence vector. This proves
+the existence claims of Theorem~\ref{thm:main}.
+
+\newpage
+\section{Memorization just above the input length}\label{sec:memorize}
+The next estimate concerns any partial Boolean function. Its input
+length $m$ can be comparable with the whole gate budget. A bound with
+an unspecified $O(m)$ term would not locate the change in batch size.
+
+\begin{theorem}[Interpolation]\label{thm:interp}
+Fix $\beta>0$. Any labels on at most $\beta m\log m$ distinct $m$-bit
+keys can be computed exactly with at most
+\[
+                        (1+3\beta+o(1))m
+\]
+binary gates. The remainder is uniform in the keys and labels.
+\end{theorem}
+
+\subsection{Which pairs at distance two need special treatment?}
+Pad to $b=\lfloor\beta m\log m\rfloor$ keys with arbitrary new labels.
+Set $q=\lceil\sqrt m\log m\rceil$. For a cube point $a$ let
+$S_a$ consist of keys at Hamming distance one from $a$. Call $a$ heavy
+if $|S_a|\ge q$. Two different such sets meet in at most two points.
+There are fewer than $\lceil2b/q\rceil$ heavy centers. Otherwise that
+many sets would cover at least $jq-2\binom j2>b$ keys for
+$j=\lceil2b/q\rceil$, since $q^2/b\to\infty$. Hence
+\[
+               \sum_{a\ {\rm heavy}} |S_a|
+                     \le b+O((b/q)^2)=b+o(b).
+\]
+
+Join keys at distance two, omitting edges lying in a common heavy set.
+The remaining graph has $e=O(b^{3/2}+bq)$ edges. Indeed count ordered
+two-edge paths with distinct endpoints. Endpoints at distance four have
+at most six common neighbors. For endpoints at distance two, fix the
+first oriented edge into the middle vertex. The next edge must change
+one of the two coordinates changed by the first. Each of the two
+corresponding one-step centers is light, so there are at most $2q$
+choices. Thus $4e^2/b-2e\le 6b^2+4qe$ by Cauchy--Schwarz.
+
+\subsection{Recording the labels around heavy centers}
+For coordinate $i$ prescribe a bit at each heavy $a$ for which
+$a\oplus e_i$ is a key, namely the label of that key.
+Set
+\[
+ \ell=\lfloor(\log m)/2-6\log\log m\rfloor,\qquad
+ R=\lceil m/\log^2 m\rceil .
+\]
+Keep the $u$ coordinates with more than $\ell$ prescriptions as direct
+wires. The incidence bound gives $u\le(2\beta+o(1))m$.
+For the remaining coordinates draw $R$ independent random tables of
+fair bits indexed by the heavy centers. Each remaining coordinate matches
+all its prescriptions in an expected $R2^{-\ell}$ tables or more.
+Since $R2^{-\ell}\gg\log m$, a binomial lower tail and a union bound
+let us fix tables with at least $R2^{-\ell}/2$ matches per coordinate.
+
+\newpage
+\section{Grouping the coordinates}
+Independently assign each coordinate $i$ without a direct wire to a
+uniform matching table $H(i)$. Its largest atom is at most
+$p=2^{\ell+1}/R=O(1/(\sqrt m\log^4m))$.
+Output the XOR of all bits assigned to each table, together with the
+direct wires. These XORs cost at most $m-u$ gates.
+
+\subsection{Conflicts on the shortened key}
+Only oppositely labeled keys need separation. A difference on a direct
+wire separates the keys. Otherwise an odd number of differences cannot
+cancel. At distance two, if the keys share a heavy center, their two
+changed coordinates prescribe opposite bits there, so they cannot use
+the same table. Each remaining distance-two pair collides with probability
+at most $p$.
+
+For distance at least four, condition on all but four of the changed
+coordinates. The XOR of their four independent unit vectors hits any
+fixed vector with probability at most $3p^2$. Indeed, split them into
+two pairs. Each pair sum has squared probability norm at most $3p^2$,
+since equality with an independent copy requires one of three pairings
+of four table indices. Apply Cauchy--Schwarz to the two laws, translating
+one by the prescribed vector. The expected number of conflicts is at most
+\[
+                         ep+3b^2p^2=o(m).
+\]
+Fix a good assignment and append one differing raw coordinate for each
+conflict. Appending wires costs no gates. We now have $u+o(m)$ bits.
+
+\subsection{Reducing to a short input}
+Apply a random binary linear map to $\lceil(3/2)\log m\rceil$ bits.
+The expected number of newly conflicting pairs is at most
+$b^2 m^{-3/2}=o(m)$. Fix a map and again append one original differing
+wire per conflict. To compute the map split its output bits into two
+halves. In each half group columns of the matrix by their pattern.
+Take the XOR of the inputs in each group and combine these sums for
+the desired outputs. Both halves together cost at most
+$2u+o(m)+O(m^{3/4}\log m)=2u+o(m)$ gates.
+
+The final key has length $o(m)$, and each of its values has a unique
+label. The partial-function bound in \cite{jukna}, equation (1.7),
+costs at most $(1+o(1))b/\log b+o(m)=(\beta+o(1))m$ more gates.
+One can also project this short key injectively on its used values to
+$\lceil3\log m\rceil$ bits at cost $o(m)$ by the same grouping with
+five parts, then use the exact storage argument of \cite{bit}.
+The sum is at most $m+u+(\beta+o(1))m$, proving Theorem~\ref{thm:interp}.
+
+\lbl{Application.}
+Take $m=M_N+2N$. Each presence bit is a visible indicator.
+For $s\ge(1+\eps)M_N$ choose $0<3\beta<\eps$.
+Every batch of at most $\beta m\log m$ tuples can be memorized exactly.
+This completes the order bound in Theorem~\ref{thm:main}(i).
+
+\newpage
+\section{The cost of reading a sparse list}\label{sec:list}
+The preceding lower bound depends on the representation. To quantify
+this, let $m=M_N+2N$ include the unit slots and put $w=2N$. A compact
+input is the increasing list of the occupied slot numbers, padded to
+$w$ entries with a blank symbol.
+
+\begin{lemma}[Two projections]\label{lem:read}
+On any given batch of $O(m\log m)$ presence vectors of weight at most
+$w$, one circuit of size $2m+o(m)$ returns the compact input exactly
+on every row. On any batch of size at most $N^a$, for fixed $a$, size
+$O_a(m)$ suffices.
+\end{lemma}
+\begin{proof}
+Zero-base the slot numbers, of bit length $\ell=\lceil\log m\rceil$.
+Choose a uniform invertible binary linear map on $\ell$ bits. Split the
+image of each number as $(p,u,v)$ with $u,v$ each of length
+$h=\lceil5\log\log m\rceil$. For two different numbers the difference
+of their images is uniform nonzero. The probability of a shared prefix
+$p$ is at most $2^{2h}/m$.
+
+For the first claim, mark both endpoints of every pair co-occurring in
+some row with a shared prefix. The expected number of marked slots is
+at most $O(m\log m)\, w^2 2^{2h}/m=O(N^2\log^{11}m)$.
+Fix a map achieving this upper bound. Keep the marked positions as
+individual wires. Among the remaining positions, form the OR for
+each value of $(p,u)$ and separately for each value of $(p,v)$.
+This costs at most $2m$ gates. Each array has length
+$2^{\ell-h}=O(m/\log^5 m)$. Within each row at most one unmarked
+occupied slot has any given $p$.
+
+Carry each OR flag with its binary address. Sort active entries first
+and then by $p$ in each array. A Batcher network \cite{batcher} on $b$
+records of $O(\log m)$ bits uses $O(b\log^3 m)$ gates including the
+conditional swaps. Sorting both arrays and the marked entries costs
+$o(m)$. Combine the first $w$ records of the two arrays by rank, ignoring
+blanks. Their prefixes agree. Apply the inverse map at cost $O(w\ell^2)$
+and merge with the marked list by another sort.
+
+For the second claim take no marked positions. A given row has a prefix
+collision with probability $O(w^2 2^{2h}/m)=N^{-1+o(1)}$.
+With a fixed integer $J>a+1$ independent maps every row has a good
+map with positive probability. Detect failure by repeated active prefixes
+in either sorted array. Two distinct occupied slots of the same prefix
+differ in at least one of $u,v$, so this test is exact. Select the first
+good list. No label information was used.
+\end{proof}
+
+\newpage
+\section{Returning from a list to the presence array}\label{sec:expand}
+\begin{lemma}[Expansion]\label{lem:expand}
+On any given batch of $O(m\log m)$ lists as in Lemma~\ref{lem:read},
+one circuit of size $m+o(m)$ outputs the entire presence array.
+On any batch of size at most $N^a$, for fixed $a$, size $O_a(m)$ suffices.
+\end{lemma}
+\begin{proof}
+For the first claim take the same map and marked positions as in the
+first proof in Section~\ref{sec:list}. Give each unmarked position the block name $p$
+and the local address $(u,v)$ inside its block. Give each marked position
+its own new block with just one address. All these blocks together have
+exactly $m$ actual addresses. In every row each block is occupied at most
+once.
+
+The circuit first labels each nonblank list entry by its block and local
+address. To distinguish marked entries without testing every list entry
+against every mark, combine the list with one tagged record per marked
+position. Sort by slot number, putting a mark before the corresponding
+list entry. Read off matching marks from the preceding record, using
+their attached block names, and discard the mark records. For unmarked
+entries use the binary linear map. There are $O(N^2\log^{11}m)$ records
+in this step and the gate cost is $o(m)$.
+
+Next combine the labeled entries with one request per block. Sort by
+block name, with any live entry before its request and blanks separate.
+Each request reads an occupancy bit and, if occupied, the local address
+from its predecessor. Sort the requests back into fixed block order.
+There are $O(m/2^{2h}+N^2\log^{11}m)$ blocks, so again this costs
+$o(m)$ gates.
+
+For each ordinary block, decode the two halves $u,v$ separately. Form
+all $2^h$ indicators of each half by binary prefix trees, masking the
+first set by the occupancy bit. This takes $O(2^h)$ gates per ordinary
+block, or $O(m/2^h)=o(m)$ altogether. For each actual unmarked position
+use a single AND of its two indicators. Return the occupancy wire
+directly for a marked position. This gives the leading coefficient one.
+
+For the second claim use the $J$ maps in Lemma~\ref{lem:read} without
+marks. Determine which maps are good by sorting the nonblank input
+records by prefix and checking adjacent records for ties. Choose the
+first good map. In all other copies force the block occupancy bits to
+zero. The OR of the $J$ arrays is the required output at total cost
+$O_a(m)$.
+\end{proof}
+
+\newpage
+\section{What survives at larger budgets}\label{sec:transfer}
+\subsection{Sharp costs for general encoders and decoders}
+For unrestricted sparse vectors the leading constant in the first
+part of Lemma~\ref{lem:read} cannot be decreased. Consider the batch
+consisting of zero and the $m$ unit vectors. More generally, suppose a
+circuit with $q$ outputs is injective on these $m+1$ inputs.
+It needs at least $2(m-q)$ gates.
+
+Use gate elimination as in \cite{gate}, simplifying constants and unary
+gates with free literal complementation.
+At each step first check for a raw input used directly as an output.
+If present, set it to zero, charging an output position that is now
+constant. Otherwise choose a raw input feeding two different gates
+and set it to zero. Both gates disappear. Each restriction preserves
+injectivity on the remaining zero and singleton inputs.
+
+If neither step is possible while inputs remain, take a first binary
+gate on two different raw inputs. Both feed only this gate, whose one
+bit cannot distinguish zero and the two corresponding singletons.
+Without any gates an input must be a direct output for injectivity.
+Thus elimination finishes, and at most $q$ steps charge outputs.
+For compact lists $q=O(N\log N)=o(m)$, proving the leading constant two.
+
+In the reverse direction the $m$ presence outputs are distinct and
+nonconstant on this batch. Even allowing complemented wires, no two
+are complements and only $O(q)$ can be direct input literals. Thus at
+least $m-O(q)$ gates are needed. Both examples concern general sparse
+vectors. They impose no obligation on a one-bit predictor to compute
+an entire encoding.
+
+\subsection{Transfer on the same batch}
+For a batch of at most $N^a$ formulas let $S_{\rm host}(D)$ and
+$S_{\rm list}(D)$ be the minimum sizes achieving error at most $D$ on
+the visible tuple and the compact list respectively. For any fixed $a$,
+\begin{align*}
+ S_{\rm host}(D)&\le S_{\rm list}(D)+O_a(N^3),\\
+ S_{\rm list}(D)&\le S_{\rm host}(D)+O_a(N^3).
+\end{align*}
+For the first bound, read the presence wires and apply
+Lemma~\ref{lem:read}. For the second use Lemma~\ref{lem:expand} and
+absorb negations of presence bits into the host predictor's gates.
+The same predictions are preserved on each row, and neither construction
+needs correct labels as inputs.
+
+Thus at $s=N^k$ for fixed $k>3$ the cost difference is $o(s)$.
+In particular, a hard batch at $s$ gates on the host would already
+give one at $s-O_k(N^3)$ gates on compact inputs, where almost all
+the clause positions used by the pairing proof have disappeared.
+
+\newpage
+\section{A circuit for the population in Section~2}
+The construction from Section~2 admits a stronger upper bound than
+a generic conversion of encodings. It is useful to isolate the step
+that prevents the same draw from giving a larger exponent.
+
+\begin{proposition}
+On every batch of $O(M\log M)$ examples from Section~2 there is an
+unrestricted circuit of size at most $2M+o(M)$ computing every label
+exactly. On any polynomial number of these examples the size is $O(M)$.
+\end{proposition}
+\begin{proof}
+Read the compact list by Lemma~\ref{lem:read}, since $m\sim M$.
+The table circuit and its variable numbering are fixed at a given
+length. Choose the copying clauses in Section~2 in a fixed orientation,
+so that a clause linking a data variable to a table output identifies
+that output. Its truth table is known from its number, and similarly
+for the first variable. Thus we can reconstruct the matrix and label
+bits from the list.
+
+For clarity, each occupied slot number can be converted to its clause
+using polynomially many gates in $\log N$. Order the variable triples
+lexicographically and keep the three signs as low bits. Counts of
+triples preceding a given first or second variable are differences of
+binomial coefficients of order at most three. Binary search recovers
+the variable numbers. Use a separate range for units.
+Number the table outputs consecutively by their $L$-bit truth tables
+and use distinct copies even for constant functions.
+
+For each data variable compare all $2N$ entries with the required copy
+pattern and take the selected truth table by masked ORs. Do the same for
+the first variable. For each of the $L$ addresses evaluate all the
+data-only clauses on that candidate, selecting the referenced data bits
+by binary multiplexers. Output the label at the unique address that
+passes. The additional cost is $O(N^2(\log N)^{O(1)})=o(M)$.
+\end{proof}
+
+\lbl{Scope.}
+The lower bound is unconditional and allows every circuit of the stated
+gate budget. It uses the large array of signed clauses. The construction
+does not establish the hard batches of \cite{bit} for every polynomial
+budget. The compact formulation in Section~\ref{sec:transfer} places the remaining
+question on the cost of the Boolean computation after the clauses are read.
+
+\newpage
+\section{Reading the two bounds together}
+Let $b_N(s,D)$ be the minimum size of a batch in $X_N$ on which
+every circuit of size at most $s$ has error more than $D$, with value
+infinity if no such batch exists. At fixed $0\le D<1/2$ and
+$s=\lfloor\lambda M_N\rfloor$, the conclusions are
+\[
+\begin{array}{c|c|c}
+\lambda & b_N(s,D)& \text{reason for the lower bound}\\ \hline
+0<\lambda<1 & \Theta(s) & \text{decision tree}\\
+1<\lambda<8/7 & \Theta(s\log s) & \text{interpolation}
+\end{array}
+\]
+The two orders differ by a logarithmic factor. The proof in
+Section~7 uses supports only. It stops applying when a circuit can read
+every position. Sections~3--6 exploit the additional cost of keeping
+different positions distinguishable through a circuit.
+
+\lbl{A numerical instance.}
+At $s=\lfloor 3N^3/2\rfloor$ the ratio $s/M_N$ tends to $9/8$.
+For error $1/4$ this gives
+\[
+ \frac{1}{27}\ \le\
+ \liminf_{N\to\infty}\frac{b_N(s,1/4)}{s\log s}
+ \ \le\ \limsup_{N\to\infty}\frac{b_N(s,1/4)}{s\log s}
+ \ \le\ \frac{1}{1-h(1/4)} .
+\]
+Indeed every fixed $\beta<1/24$ is allowed in the interpolation argument,
+and $(1/24)/(9/8)=1/27$. The order is determined in this range.
+The leading constant is open.
+
+\lbl{Checks.}
+The accompanying program tests the single-change lemma, the cuts and
+their conflict rules, simultaneous survival, distance-two neighborhoods,
+XOR collisions and sparse list recovery on finite cases. The asymptotic
+bounds rely on the proofs above.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{host} Kernel R. \krref{papers/image-hardness/main.pdf}{The image of a random group-product map}.
+Construction of $H_N^*$ and the proposition \emph{Reading a forced variable}.
+Revision \texttt{ee5449c}.
+\bibitem{bit} Kernel R. \emph{How many examples can a circuit memorize?}
+Companion preprint, Sections 1, 2 and 6, 2026.
+\bibitem{batcher} K. E. Batcher. \emph{Sorting networks and their applications}.
+AFIPS Spring Joint Computer Conference, 1968, pp.\ 307--314.
+\href{https://xlinux.nist.gov/dads/HTML/bitonicSort.html}{Network size and depth}.
+\bibitem{jukna} S. Jukna. \emph{Boolean Function Complexity}.
+\href{https://web.vu.lt/mif/s.jukna/boolean/chapter1.pdf}{Chapter 1, Section 1.4},
+equation (1.7), on partial functions and the result of Andreev.
+\bibitem{gate} A. Golovnev, E. A. Hirsch, A. Knop and A. S. Kulikov.
+\href{https://doi.org/10.1016/j.jcss.2018.04.005}{On the limits of gate elimination}.
+Journal of Computer and System Sciences, 2018.
+\end{thebibliography}
+\endgroup
+\roles
+\end{document}
