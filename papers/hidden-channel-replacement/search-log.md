@@ -1,10 +1,10 @@
 # Search log for What does the graph decide?
 
-19 December 2026 · [Claim review](priority.md) · [Manuscript](paper.pdf)
+Kernel R · 19 December 2026 · [Claim review](priority.md) · [Manuscript](paper.pdf)
 
 ## Method
 
-The review used 185 general web searches and 65 queries to an arXiv literature index that searches full text. The 250 distinct strings below include bibliographic checks, unsuccessful searches and related queries on the same authors. The letter groups are retrieval batches. Each identifier records one submitted string. A result list led to a closer reading when the model, comparison order, rate or proof technique overlapped with the draft. The [claim review](priority.md) identifies the passages and the limitations of that reading. No inference about the number of papers screened or the existence of an earlier result follows from these counts.
+The review used 185 general web searches and 65 queries to an arXiv literature index that searches full text. The 250 distinct strings below include bibliographic checks, unsuccessful searches and related queries on the same authors. The letter groups are retrieval batches. Each identifier records one submitted string. In J1 and J13 the coordinator's surname has been replaced by a placeholder. The project attribution is given in the README. A result list led to a closer reading when the model, comparison order, rate or proof technique overlapped with the draft. The [claim review](priority.md) identifies the passages and the limitations of that reading. No inference about the number of papers screened or the existence of an earlier result follows from these counts.
 
 Results depend on date, indexing, ranking, access and vocabulary. The retrieved pages for C5, J2, J3, J4, J5, J6, J9, J13, J14, M3, AA8, AA9, AC5 reported no results. The web index missed a known Zenodo identifier in J2. Direct repository checks therefore supplement these strings. Repeating the strings can give different rankings. Coverage includes no exhaustive backward or forward citation crawl, subscription database search, nonpublic manuscripts or proof of priority.
 
@@ -154,7 +154,7 @@ The first query found the earlier Kernel R tomography sources as well as bibliog
 
 ### Zenodo and GitHub through the web index · web
 
-- J1 `site:zenodo.org "Kernel R" irreversibility Breuillaud graphs`
+- J1 `site:zenodo.org "Kernel R" irreversibility [coordinator surname] graphs`
 - J2 `site:zenodo.org "25321004" "local" irreversibility observations`
 - J3 `site:zenodo.org "channel simulation" "small-set expansion" graphs local observability hidden memory`
 - J4 `site:zenodo.org "channel simulation" "quantum reverse shannon" convex split simulated isometry`
@@ -166,7 +166,7 @@ The first query found the earlier Kernel R tomography sources as well as bibliog
 - J10 `site:zenodo.org "time reversal" "Markov" stochastic entropy production mixed tests alternative`
 - J11 `site:github.com graph expansion "hyperfinite" channel capacity information transmission graph family`
 - J12 `site:github.com "locally indistinguishable" quantum "channel capacity" data hiding graph`
-- J13 `site:github.com "kernel r" "irreversibility" graph "capacity" Breuillaud`
+- J13 `site:github.com "kernel r" "irreversibility" graph "capacity" [coordinator surname]`
 - J14 `site:github.com "channel simulation" quantum "convex split" feedback`
 - J15 `site:github.com "split movie" hidden entropy production time reversal hidden communication alternative`
 
