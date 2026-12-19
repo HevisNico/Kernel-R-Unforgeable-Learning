@@ -1192,6 +1192,35 @@ import IrrevBridgeAchChain
 import IrrevBridgeAchTheoremProfile
 import IrrevBridgeAchTheoremSelect
 import IrrevBridgeAchTheorem
+import IrrevReplSimOneShot
+import IrrevReplSimCompose
+import IrrevReplSimGraph
+import IrrevReplSimFamily
+import IrrevReplTransOneCall
+import IrrevReplTransPanels
+import IrrevReplTransCodebook
+import IrrevReplTransDeparture
+import IrrevReplTestCore
+import IrrevReplTestAsym
+import IrrevReplTestFrontier
+import IrrevReplTestConvert
+import IrrevReplTestErasure
+import IrrevReplConcMcDiarmid
+import IrrevReplConcSpatial
+import IrrevReplConcScores
+import IrrevReplConcExample
+import IrrevReplSinglePath
+import IrrevReplSingleDefs
+import IrrevReplSingleBounds
+import IrrevReplSingleVar
+import IrrevReplSingleTheorem
+import IrrevReplSingleLimit
+import IrrevReplSingleLaw
+import IrrevReplSingleExample
+import IrrevReplSinglePrior
+import IrrevReplPanelsRow
+import IrrevReplBlockTests
+import IrrevReplBlockSearch
 
 /-! # Axiom audit
 
@@ -1458,7 +1487,15 @@ def auditedModules : List Name := [
   `IrrevBridgeAchCodeLevel, `IrrevBridgeAchCodeAsymp, `IrrevBridgeAchCodeOne,
   `IrrevBridgeAchCodeTree, `IrrevBridgeAchCodeGeneral, `IrrevBridgeAchChainWords,
   `IrrevBridgeAchChainScheme, `IrrevBridgeAchChain, `IrrevBridgeAchTheoremProfile,
-  `IrrevBridgeAchTheoremSelect, `IrrevBridgeAchTheorem
+  `IrrevBridgeAchTheoremSelect, `IrrevBridgeAchTheorem,
+  `IrrevReplSimOneShot, `IrrevReplSimCompose, `IrrevReplSimGraph, `IrrevReplSimFamily,
+  `IrrevReplTransOneCall, `IrrevReplTransPanels, `IrrevReplTransCodebook, `IrrevReplTransDeparture,
+  `IrrevReplTestCore, `IrrevReplTestAsym, `IrrevReplTestFrontier, `IrrevReplTestConvert,
+  `IrrevReplTestErasure, `IrrevReplConcMcDiarmid, `IrrevReplConcSpatial, `IrrevReplConcScores,
+  `IrrevReplConcExample, `IrrevReplSinglePath, `IrrevReplSingleDefs, `IrrevReplSingleBounds,
+  `IrrevReplSingleVar, `IrrevReplSingleTheorem, `IrrevReplSingleLimit, `IrrevReplSingleLaw,
+  `IrrevReplSingleExample, `IrrevReplSinglePrior, `IrrevReplPanelsRow, `IrrevReplBlockTests,
+  `IrrevReplBlockSearch
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
