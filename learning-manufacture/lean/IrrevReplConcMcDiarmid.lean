@@ -21,6 +21,7 @@ a finite product of finite laws, in elementary finite sums.
 * `mcdiarmid_upper`, `mcdiarmid_lower`, `mcdiarmid`: for `t ≥ 0`,
   `Pr[g - E g ≥ t] ≤ e^{-2t² / ∑ c_i²}`, the same for the lower tail, and
   `Pr[|g - E g| ≥ t] ≤ 2 e^{-2t² / ∑ c_i²}`.
+* `abs_sub_expect_le`: values within `M` of each other stay within `M` of the mean.
 * `expect_abs_sub_le`: if moreover `|g - E g| ≤ M`, then
   `E |g - E g| ≤ t + M · 2 e^{-2t² / ∑ c_i²}` for every `t ≥ 0`.
 -/
@@ -339,6 +340,20 @@ theorem mcdiarmid (hμ : ∀ i, IsLaw (μ i)) {c : ι → ℝ} {g : (∀ i, Ω i
     _ ≤ exp (-2 * t ^ 2 / ∑ i, c i ^ 2) + exp (-2 * t ^ 2 / ∑ i, c i ^ 2) :=
         add_le_add (mcdiarmid_upper hμ hg ht) (mcdiarmid_lower hμ hg ht)
     _ = 2 * exp (-2 * t ^ 2 / ∑ i, c i ^ 2) := by ring
+
+/-- A function whose values differ pairwise by at most `M` stays within `M` of its mean. -/
+theorem abs_sub_expect_le (hμ : ∀ i, IsLaw (μ i)) {g : (∀ i, Ω i) → ℝ} {M : ℝ}
+    (hg : ∀ ω ω', |g ω - g ω'| ≤ M) (ω : ∀ i, Ω i) : |g ω - expect μ g| ≤ M := by
+  have e : g ω - expect μ g = ∑ ω', prodLaw μ ω' * (g ω - g ω') := by
+    unfold expect
+    simp only [mul_sub, sum_sub_distrib, ← sum_mul, sum_prodLaw hμ, one_mul]
+  rw [e]
+  calc |∑ ω', prodLaw μ ω' * (g ω - g ω')| ≤ ∑ ω', |prodLaw μ ω' * (g ω - g ω')| :=
+        abs_sum_le_sum_abs _ _
+    _ ≤ ∑ ω', prodLaw μ ω' * M := sum_le_sum fun ω' _ => by
+        rw [abs_mul, abs_of_nonneg (prodLaw_nonneg hμ ω')]
+        exact mul_le_mul_of_nonneg_left (hg ω ω') (prodLaw_nonneg hμ ω')
+    _ = M := by rw [← sum_mul, sum_prodLaw hμ, one_mul]
 
 /-- From a tail bound to the mean absolute deviation: if `|g - E g| ≤ M`, then
 `E |g - E g| ≤ t + M · 2 e^{-2t² / ∑ c_i²}` for every `t ≥ 0`. -/
