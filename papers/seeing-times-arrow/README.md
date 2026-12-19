@@ -10,7 +10,15 @@ On bounded-degree expanders the letter constructs noisy local dynamics for which
 
 [Theorem 2](paper.pdf#page=2) relates this question to distributed independence testing. [Page 5](paper.pdf#page=5) explains why zero-rate error exponents leave the total-budget question open.
 
-## Read and reproduce
+## Sharp limits and literature review
+
+- [Time's arrow at half the frame rate, 16 pages](half-rate/paper.pdf) gives the proposed sharp separate limits on page 2 and the joint endpoint on pages 11–12. [Pages 13–14](half-rate/paper.pdf#page=13) explain earlier work.
+- [Longer lags and the low-noise trade-off, 5 pages](half-rate/extensions.pdf) gives a counterexample to optimality of the first sampling profile at sufficiently large odd lags. It also improves the low-noise achievable curve. The exact odd-lag supremum and full low-noise boundary remain open.
+- [Priority assessment](priority.md) · [Search log](search-log.md) · [BibTeX](half-rate/references.bib) · [Article sources and reproduction instructions](half-rate/README.md)
+
+The entropy balance at $h(p)=1/2$ occurs in [Venkatesan and Anantharam, 1995](https://www2.eecs.berkeley.edu/Pubs/TechRpts/1995/Archive/ERL-95-68.pdf). The even/odd sampling effect follows from [Baake, Baake and Sumner, 2025](https://arxiv.org/abs/2511.22800v1). The question for review is what these coefficients mean under the two testing constraints on one graph-local movie. All new proofs await independent checking.
+
+## Reproduce the letter and graph supplement
 
 - `paper.tex` contains the letter. `graphs.tex` contains the supplement. They share `layout.tex` and use pdfLaTeX. The figures are drawn in TikZ.
 - `check.py` requires Python 3.10 or later with assertions enabled and uses the standard library. The recorded output is in `checks.txt`.
@@ -33,7 +41,7 @@ The three-word cycle from [the local-observation paper](../local-arrow-of-time/a
 
 Theorem 2 converts distributed tests between an arbitrary positive symmetric pair law and its product of marginals into time-reversal tests on one of these chains. For a fixed total bit budget, the comparison concerns **advantage**. It does not say that optimal communication costs agree within a factor two. With unlimited movie length the achievable advantage lies between the unlimited-sample independence advantage and twice that quantity.
 
-The graph supplement gives two sharp density formulas for independent pairs. Its movie lower and upper bounds need not match. The stricter upper bound for memory uses the independent-frames alternative. For the direction test, a lab alone forces only reversibility of the two-step kernel.
+The graph supplement gives two sharp density formulas for independent pairs. Its movie lower and upper bounds leave gaps that the companion article addresses. The stricter upper bound for memory uses the independent-frames alternative. For the direction test, a lab alone forces only reversibility of the two-step kernel.
 
 ## Provenance and related work
 
@@ -42,7 +50,7 @@ Sources [2–4] in the letter are [Kernel R manuscripts at the merge of PR 126](
 - [Ahlswede and Csiszár, 1986](https://doi.org/10.1109/TIT.1986.1057194) treat rate-constrained testing, including independence. [Han, 1987](https://doi.org/10.1109/TIT.1987.1057383) and [Shalaby and Papamarcou, 1992](https://doi.org/10.1109/18.119685) are the immediate references for the zero-rate exponent at fixed alphabet. [Shalaby and Papamarcou, 1994](https://doi.org/10.1109/18.312162) study detection of Markov sources. Page 5 distinguishes a zero per-sample error exponent from vanishing advantage.
 - [Guruswami and Radhakrishnan, 2016](https://doi.org/10.4230/LIPIcs.CCC.2016.6) study agreement distillation. Their hypercontractive lower bounds are relevant background, with a different objective.
 - [Beigi, 2013](https://doi.org/10.1063/1.4818985) gives tensorization and data processing for quantum maximal correlation. The letter uses classical maximal correlation, then analyzes the transcript with a shared state. Appending maximally entangled resources to the source before applying a maximal-correlation bound would lose the small-correlation guarantee.
-- The letter also cites classical maximal correlation, factorization, distributed testing and estimation with extra samples, one-dependent Markov chains and inference of time direction. The priority review is incomplete. In particular, check for equivalent reductions based on lagged pair laws or testing a time-reversed process, even where authors avoid the words “arrow of time.”
+- The letter also cites classical maximal correlation, factorization, distributed testing and estimation with extra samples, one-dependent Markov chains and inference of time direction. The [priority assessment](priority.md) gives a delay interpretation of the retained streams and separates the prior results from the proposed contributions.
 
 ## What the code verifies
 
