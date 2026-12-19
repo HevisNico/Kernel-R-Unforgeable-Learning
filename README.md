@@ -19,7 +19,9 @@ Start at $w=(0,0)$. For each positive example $x$, add $x$ to $w$ if $w\cdot x<1
 
 Both runs end at $(1,1)$. The final weights alone cannot distinguish the two histories. For this perceptron in arbitrary dimension, deciding whether some order of the remaining examples reproduces the weights is [NP-complete](RESEARCH.md#training-histories).
 
-## From training histories to hidden memory
+<a id="from-training-histories-to-hidden-memory"></a>
+
+## From training histories to hidden communication
 
 **Which lesson can we safely drop?** When one lesson goes missing in a [related training model](RESEARCH.md#time-and-space-for-branching-programs), a lesson that originally did nothing can become essential. For [randomized branching programs][bp] with sublinear memory, finding a safe deletion with 51% success can require superlinear time.
 
@@ -27,25 +29,26 @@ Both runs end at $(1,1)$. The final weights alone cannot distinguish the two his
 
 **What if the bits evolve over time?** Adapting an expander code from [pairwise closure][closure] gives [noisy networks][arrow-code] where a sensor reading a few sites per frame cannot tell which way time runs. [How much irreversibility can it miss?][capacity-guide]
 
-**Can the sensor tell a memory from a reset?** [Two networks][memory-pair] can produce the same distribution of local observations for as long as the sensor watches. One forgets its input in a single step. The other can preserve a chosen message for a reader who sees the whole network at a prescribed time.
+**Can the sensor tell a memory from a reset?** [Two networks][memory-pair] can produce the same distribution of local observations for as long as the sensor watches. One forgets its input in a single step. The other can preserve a chosen message for a reader who sees the whole network at a prescribed time. [What if the delay grows while the interaction radius stays fixed?][memory-open]
 
-An [open question][memory-open] is how much the network can store when the delay grows with its size and the interaction radius stays fixed.
+**How many bits can replace one use of the network?** Alice chooses the input. Bob reads the output. If they share randomness, how many bits must Alice send for Bob to simulate what he would see? The [replacement theorem][replacement-guide] connects that cost to the best transmission rate.
 
 ## Selected results
 
 | Paper | Main result | Proof status |
 | --- | --- | --- |
 | **Randomized branching programs**<br>[PDF, v3][bp] · [Zenodo](https://zenodo.org/records/25227544) | For an explicit polynomial-time function on $N$ uniform bits, even **51% accuracy** requires $\Omega(N\log(N/S))$ expected steps with $1\le S=o(N)$ bits of memory. | [Lean 4, worst-case and expected time][bp-lean] |
-| **Integer multiplication**<br>[PDF, v2][mul] · [Zenodo](https://zenodo.org/records/25278471) | The smallest ordered binary decision diagram for product bit $n-1$ of two unsigned $n$-bit integers has $\Theta(2^{6n/5})$ nodes. | [Lean 4, lower and upper bounds][mul-lean] |
-| **Adaptive exposure**<br>[PDF, v2][exp] · [Zenodo](https://doi.org/10.5281/zenodo.25225438) | An observer sees the candidate before reading $n-k$ of $n$ uniform bits adaptively. At fixed error $0<\varepsilon<1$, the optimal output length is $k-\log_2\log_2 k+O_\varepsilon(1)$ as $k$ and $n-k$ grow. | [Lean 4, Theorem 13][exp-lean] |
+| **Integer multiplication**<br>[PDF, v2][mul] · [Zenodo](https://zenodo.org/records/25301674) | The smallest ordered binary decision diagram for product bit $n-1$ of two unsigned $n$-bit integers has $\Theta(2^{6n/5})$ nodes. | [Lean 4, lower and upper bounds][mul-lean] |
+| **Adaptive exposure**<br>[PDF, v2][exp] · [Zenodo](https://zenodo.org/records/25302526) | An observer sees the candidate before reading $n-k$ of $n$ uniform bits adaptively. At fixed error $0<\varepsilon<1$, the optimal output length is $k-\log_2\log_2 k+O_\varepsilon(1)$ as $k$ and $n-k$ grow. | [Lean 4, Theorem 13][exp-lean] |
 | **Pseudorandomness**<br>[PDF][prg] | An explicit generator with $(1-\Omega(1))n$ seed bits fools circuits of up to $2.49n$ two-input Boolean gates with exponentially small error. | [Preprint and finite checks][prg-guide] |
 | **Quantified derandomization**<br>[PDF][quantified] · [Zenodo][quantified-zenodo] | A polynomial-size list hits nonzero polynomial functions with few roots. A Hamming-ball majority recovers the common bit of [polynomial-size XOR–AND–XOR circuits with rare exceptions](RESEARCH.md#quantified-derandomization-and-shifted-tables). | [Lean 4, hitting sets and majority][quant-lean] · [Scope](RESEARCH.md#proofs-for-preprints) |
-| **Andreev’s problem**<br>[PDF, v2][andreev] · [Zenodo](https://zenodo.org/records/25278220) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] |
+| **Andreev’s problem**<br>[PDF, v2][andreev] · [Zenodo](https://zenodo.org/records/25301664) | Does a marked grid over a prime field contain a polynomial graph of degree at most $d$? Even with equally many marks per row, decision is NP-complete and counting is #P-complete. | [Lean 4, Theorems 1 and 2][andreev-guide] |
 | **Pairwise closure**<br>[PDF][closure] | Admit a ternary row if every pair of its entries occurs in the corresponding columns. Even when the table and its closure agree on all frequencies up to a fixed order, distinguishing unchanged rank over $\mathbb F_3$ from a linear increase to full rank is NP-hard. | [Preprint and finite checks][closure-guide] |
 | **How much irreversibility can local observations miss?**<br>[PDF][capacity] · [Zenodo][capacity-zenodo] | A network can have a detectable arrow of time even when local sensors see independent fair bits. At 10% bit-flip noise, the maximum hidden time asymmetry tends to zero on paths and to about 1.268 bits per site per step on expanders. | [Lean 4, Theorem 1, eq. (7)][capacity-lean] · [Scope][capacity-guide] |
-| **The cost of hidden memory on graphs**<br>[PDF, revised v2][bridge] · [PR #126][pr126] | On expanders with 10% flip noise, the optimal storage rate after ten steps is **0.00833** bits per site under uniform stationarity and **0.53100** when spatial correlations are allowed. In either case, consecutive local snapshots can look independent. | [Lean 4, storage upper bounds under uniform stationarity][bridge-lean] · [Both rates][bridge-guide] |
+| **The cost of hidden memory on graphs**<br>[PDF, revised v2][bridge] · [Zenodo][bridge-zenodo] | On expanders with 10% flip noise, the optimal storage rate after ten steps is **0.00833** bits per site under uniform stationarity and **0.53100** when spatial correlations are allowed. In either case, consecutive local snapshots can look independent. | [Lean 4, both bounds under uniform stationarity and exact local privacy][bridge-lean] · [Both rates and scope][bridge-guide] |
+| **What does the graph decide?**<br>[PDF, revised v2][replacement] · [Zenodo v1][replacement-zenodo] | For each of four observation rules, the best transmission rate matches the first-order cost of simulating any admissible channel. The graph fraction governing both also sets the threshold for locating one reversed step at a uniformly random time. | [Lean 4, panels under exact privacy][replacement-lean] · [Simultaneous tests and single-change bounds][replacement-scope] |
 
-[Adaptive exposure and range avoidance](RESEARCH.md#adaptive-exposure-and-range-avoidance) · [Colorings and local counts](RESEARCH.md#the-span-of-proper-3-colorings) · [Training orders](RESEARCH.md#training-orders-and-direct-sampling) · [Lean builds and axiom audits](RESEARCH.md#reproduce-a-build)
+[Adaptive exposure and range avoidance](RESEARCH.md#adaptive-exposure-and-range-avoidance) · [Colorings and local counts](RESEARCH.md#the-span-of-proper-3-colorings) · [Training orders](RESEARCH.md#training-orders-and-direct-sampling) · [Hidden information, memory and communication](RESEARCH.md#hidden-information-memory-and-communication) · [Lean builds and axiom audits](RESEARCH.md#reproduce-a-build)
 
 ## The NP-completeness of Andreev’s problem
 
@@ -75,13 +78,13 @@ Lean checks the linked formal statements under their stated assumptions.
 [exp]: papers/randomized-boolean-branching-programs/arithmetic/exposure/exposure.pdf
 [exp-lean]: learning-manufacture/lean/ExposureOptimal.lean
 [quantified]: papers/preprints/quantified-derandomization.pdf
-[quantified-zenodo]: https://zenodo.org/records/25300141
+[quantified-zenodo]: https://zenodo.org/records/25301705
 [quant-lean]: learning-manufacture/lean/QuantTheorem.lean
 [closure]: papers/pair-closure-rank/closure.pdf
 [closure-guide]: papers/pair-closure-rank/README.md
 [prg]: papers/randomized-boolean-branching-programs/parity-trees/main.pdf
 [prg-guide]: papers/randomized-boolean-branching-programs/parity-trees/README.md
-[arrow-code]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/da574dad8b366540f6a5005c7d1179264b0200e6/papers/local-arrow-of-time/arrow.pdf#page=26
+[arrow-code]: papers/local-arrow-of-time/arrow.pdf#page=26
 [capacity]: papers/preprints/local-irreversibility.pdf
 [capacity-zenodo]: https://zenodo.org/records/25321004
 [capacity-lean]: learning-manufacture/lean/IrrevCapTheorem.lean#L289
@@ -89,6 +92,11 @@ Lean checks the linked formal statements under their stated assumptions.
 [bridge]: papers/preprints/hidden-memory-on-graphs.pdf
 [memory-pair]: papers/preprints/hidden-memory-on-graphs.pdf#page=38
 [memory-open]: papers/preprints/hidden-memory-on-graphs.pdf#page=41
-[pr126]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/126
-[bridge-lean]: RESEARCH.md#lean-coverage-for-local-observations-and-storage
+[bridge-zenodo]: https://zenodo.org/records/25330732
+[bridge-lean]: learning-manufacture/lean/IrrevBridgeAchTheorem.lean
 [bridge-guide]: RESEARCH.md#reliable-storage-and-time-reversal
+[replacement]: papers/hidden-channel-replacement/paper.pdf
+[replacement-zenodo]: https://zenodo.org/records/25416430
+[replacement-guide]: RESEARCH.md#hidden-communication-and-a-single-reversal
+[replacement-lean]: learning-manufacture/lean/IrrevReplPanelsRow.lean
+[replacement-scope]: papers/hidden-channel-replacement/README.md#lean-4-proofs
