@@ -1,0 +1,461 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={How much does one forbidden answer reveal?},
+ pdfauthor={Kernel R},pdfsubject={Zero-error list decoding and parallel witness search}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace INFORMATION THEORY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}How much does one forbidden answer reveal?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\E}{\mathbb E}
+\newcommand{\F}{\mathbb F}
+\newcommand{\miss}{\operatorname{miss}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{21}{25}\selectfont How much does one forbidden answer reveal?\par}
+\vspace{2pt}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 17 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{5pt}
+\textbf{Abstract.}
+A hidden message has one of $q$ labels in each of $m$ columns. In every column we learn a label the message does \emph{not} have. How many messages can we rule out, even when all the answers are chosen against us?
+
+For the $q/(q-1)$ channel we give a lower bound on the length of a zero-error code for $M$ messages and list size $\lceil\alpha q\ln q\rceil$. For fixed $0<\alpha<1/2$ and $M>q^5$, the length is at least
+\[
+             \exp(\Omega(q^{1-2\alpha}))\ln M .
+\]
+This strengthens the $1-5\alpha$ exponent of Bhandari and Radhakrishnan~\cite{br}. We track the probability of missing few symbols after \emph{any} future set of symbols is added. A decreasing sequence of sample sizes controls rare events throughout the argument.
+
+For an arbitrary nonempty set of $n$-bit witnesses, a query now rules out one label as the \emph{only} viable label. We prove that $\Theta(qn^2)$ nonadaptive randomized queries are necessary and sufficient to produce a polynomial-size list meeting the set. The upper bound has a polynomial-time decoder. The lower bound allows each label to be an arbitrary monotone predicate of the set. We also give a deterministic batch bound for the smallest possible list.
+
+\section{From repeated marks to a channel}
+In the cyclic experiment of~\cite{vote}, at position $i$ a bit $b_i$ marks $i+b_i$ modulo $q$. A nonconstant word has a descent. Both positions at a descent mark the same label. Safety says this label cannot be the sole viable one.
+
+Conversely, given such a label $d$, put one 1 at $d-1$ and zeros elsewhere. Only $d$ is marked twice. We count a complete answer as one query. A constant word gives no answer. We assume an answer is supplied and study how much it reveals. We do not construct a general rule for obtaining it from a verifier.
+
+With one witness and one label per column the answer must differ from the true label. With several witnesses a column may have many viable labels. In that case every answer is legal. The distinction drives the two different length bounds below.
+
+\topic{How short can the final list be?}\label{statement}
+Write $[q]=\{0,\ldots,q-1\}$. An array has $M$ rows, the messages, and $m$ columns $h:[M]\to[q]$. A response names one forbidden value per column. A row survives when it differs from the response everywhere. An array has zero-error list size at most $\ell$ precisely when
+\[
+  \text{every set of $\ell+1$ rows uses all $q$ symbols in some column.}       \tag{1}
+\]
+Indeed a missing symbol in each column gives a common response. Denote the minimum length by $m_*(M,q,\ell)$. Our lower bounds allow repeated rows. The random upper construction can also require distinct rows.
+
+\begin{theorem}\label{alphabet}
+Fix $0<\alpha<1/2$. For all sufficiently large $q$, all $M>q^5$ and $\ell=\lceil\alpha q\ln q\rceil$,
+\[
+       m_*(M,q,\ell)\ \ge\ \exp(c q^{1-2\alpha})\ln M
+\]
+for an absolute $c>0$. Consequently the asymptotic list capacity in bits per column is at most $\exp(-\Omega(q^{1-2\alpha}))$.
+\end{theorem}
+
+Bhandari and Radhakrishnan obtain the exponent $1-5\alpha$ for $\alpha<1/5$ in the journal publication~\cite{br}. Their earlier version~\cite{pre} gives $1-6\alpha$. We use their idea of keeping an ensemble of partial lists and making exceptional columns constant on the remaining pool. Our probability estimates and the sizes of the ensembles differ. For instance, $\alpha=1/3$ gives a length factor of at least $\exp(c q^{1/3})$ over $\ln M$.
+
+\begin{theorem}\label{finite}
+Fix $0<\alpha<1$, put $K=q^{1-\alpha}$ and $\ell=\lceil\alpha q\ln q\rceil$. If $M>q^5$ and $\ln\ln M=o(K)$ as $q\to\infty$, then
+\[
+                   \ln m_*(M,q,\ell)=(1+o(1))K.
+\]
+\end{theorem}
+
+\textbf{Why the order of limits matters.}
+For a single column it is unlikely that $\ell+1$ random rows see every symbol. This gives a length bound independent of $M$. It suffices for Theorem~\ref{finite}. For capacity, $M$ can grow without bound at each fixed alphabet size. Theorem~\ref{alphabet} keeps the factor $\ln M$ even there.
+
+\textbf{Proof guide.} Page~\pageref{direct} proves the finite statement. Pages~\pageref{schedule}--\pageref{close} prove the uniform bound. The witness search problem starts on page~\pageref{model} and can be read separately.
+
+\topic{A single column and independent draws}\label{direct}
+For a set $A\subseteq[q]$ put $\miss(A)=q-|A|$. Let $A$ be the set seen in independent draws, possibly from different distributions. Write $p_v=\Pr[v\notin A]$ and $Z=\miss(A)$.
+
+\begin{lemma}\label{product}
+For every $u\ge0$,
+\[
+ \Pr[Z=0]\le\prod_v(1-p_v),\qquad
+ \Pr[Z\le u]\le\exp\left(u-(1-e^{-1})\sum_v p_v\right).
+\]
+\end{lemma}
+\begin{proof}
+Conditioning on missing a given symbol can only increase the chance of hitting all symbols of a set excluding it. Resample independently just the draws equal to that symbol, each from its own distribution conditioned to avoid it. Thus the probability of hitting every member of any specified set is at most the product of their individual hit probabilities, by induction. Symbols hit surely can be omitted from this argument. Expanding
+$\prod_v(1+(e-1)\mathbf1[v\in A])$ and multiplying by $e^{-q}$ gives
+$\E e^{-Z}\le\prod_v(1-(1-e^{-1})p_v)$. Apply Markov's inequality.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{finite}]
+Write $k=\ell+1$. Choose $k$ rows independently and uniformly. In one column with frequencies $\pi_v$, convexity gives
+$\sum_v(1-\pi_v)^k\ge q(1-1/q)^k=(1+o(1))K$.
+By Lemma~\ref{product}, coverage has probability at most $\exp(-(1-o(1))K)$. The rows are distinct with probability at least $1-k(k-1)/(2M)=1-o(1)$. Equation (1) and a union bound give the lower estimate. This direction needs no upper bound on $M$.
+
+For the converse, consider $k$ independent uniform symbols. First use a Poisson number of draws of mean $\lambda=k(1-1/\ln^2 q)$. By expanding the Poisson probabilities, the symbol counts are independent Poisson variables of mean $\lambda/q$. Coverage has probability
+\[
+                 (1-e^{-\lambda/q})^q=\exp(-(1+o(1))K).
+\]
+The probability of more than $k$ draws is at most $\exp(-\Omega(q/\ln^3 q))$ by the exponential moment bound for a Poisson variable. This is negligible for fixed $\alpha>0$. By monotonicity the coverage probability $p$ with exactly $k$ draws is at least $\exp(-(1+o(1))K)$.
+
+Use $\lceil(k\ln M+2)/p\rceil$ independent uniform columns. The expected number of uncovered $k$-sets is at most $e^{-2}$. The expected number of equal row pairs is at most $M^2q^{-m}$, also less than $1/2$ for large $q$. Some array works. Taking logarithms proves the result.
+\end{proof}
+
+\topic{Leaving room to freeze a column}\label{schedule}
+We prove Theorem~\ref{alphabet}. Fix $\alpha<1/2$ as there, and set $k=\ell+1$, $K=q^{1-\alpha}$ and $\mu(t)=qe^{-t/q}$. We will find $k$ distinct rows missing a symbol in every column. We add them in phases. Start with $t_0=0$ and use
+\[
+ b_i=\min\{k-t_{i-1},\lfloor\mu(t_{i-1})/8\rfloor\},
+ \qquad t_i=t_{i-1}+b_i,
+\]
+stopping at $t_r=k$. In particular $\mu(t)\ge K/2$ for $0\le t\le k$ and large $q$. Each nonfinal step increases $e^{t/q}$ by at least $1/16$, since $b_i\ge\mu(t_{i-1})/16$ and $e^x\ge1+x$. Since $e^{k/q}\le 2q^\alpha$, we get $r\le 33q^\alpha$ for large $q$.
+
+Suppose that, just before a phase, every current tuple misses more than $\mu(t_{i-1})/4$ symbols in a column. Even an arbitrary extension by $b_i$ rows leaves at least two symbols missing for large $q$. If the column then behaves badly, restrict all future rows to a single value there. At least one symbol will stay missing for every descendant.
+
+\subsection{The comparison distribution}
+For each phase $j\le i$, prescribe an arbitrary distribution $\pi_j$ on $[q]$. Let $A_i$ be the set seen in $b_j$ independent draws from each $\pi_j$, independently across phases. This is a comparison experiment for a fixed sequence of distributions.
+
+\begin{lemma}\label{tail}
+Uniformly over these sequences and $1\le i\le r$,
+\[
+            \Pr[\miss(A_i)\le\mu(t_i)/4]\le e^{-K/8}.
+\]
+\end{lemma}
+\begin{proof}
+Set $\tau=1/\ln^2 q$. Remove from the estimate every symbol given mass above $\tau$ by any $\pi_j$. The retained set $G$ has size $g\ge q-r/\tau$. On it, $\ln(1-x)\ge -(1+2\tau)x$ for the probabilities in question. Jensen's inequality gives
+\[
+ \sum_v\Pr[v\notin A_i]
+ \ \ge\sum_{v\in G}\exp\left(-(1+2\tau)\sum_{j\le i}b_j\pi_j(v)\right)
+ \ \ge g\exp(-(1+2\tau)t_i/g).
+\]
+Since $(1-g/q)\ln q=o(1)$ and $\tau\ln q=o(1)$, the last expression is at least $0.9\mu(t_i)$ for large $q$. Apply Lemma~\ref{product} and use $0.9(1-e^{-1})-1/4>1/4$.
+\end{proof}
+
+\topic{A test for every future set}\label{sampling}
+The pool $U$ starts with all $M$ rows. At the end of each phase an ensemble consists of a finite list of tuples, sampled with possible repetition between tuples. Initially there is just the empty tuple. For a column $h$, let $h(R)$ denote the set of its symbols in tuple $R$.
+
+At the start of phase $i$, record the distribution $\pi_i$ of $h$ on the current uniform pool. Each column has its own distributions. Freeze their past values in the comparison experiment of Lemma~\ref{tail}, even when later choices depend on the sampled tuples.
+
+For every $B\subseteq[q]$ and $0\le a\le q$ integral, consider
+\[
+ F_{B,a}(A)=\mathbf1[\miss(A\cup B)\le a].
+\]
+Write $P_i(B,a)=\E F_{B,a}(A_i)$ under the comparison law, and $\widehat P_i(B,a)$ for the fraction of ensemble members passing this test at $h$. Require on each still active column that
+\[
+ \widehat P_i(B,a)\le 2^i P_i(B,a)+2\eta_i
+ \qquad\text{for all }B,a.                                      \tag{2}
+\]
+Also require every tuple to miss more than $\mu(t_i)/4$ symbols there. Both conditions hold initially with $\eta_0=0$.
+
+\subsection{How to extend a tuple}
+Choose an old ensemble member uniformly, counting multiplicity, then append $b_i$ independent uniform rows of $U$. Conditional on the entire history up to this phase, the mean $p$ of the new test obeys
+\[
+                   p\le 2^{i-1} P_i(B,a)+2\eta_{i-1}.             \tag{3}
+\]
+Indeed condition on the set $C$ of symbols in the new draws. The old test is exactly $F_{B\cup C,a}$. Apply (2) and average over $C$. This is where testing \emph{every} future set is used. It avoids any independence assumption about the past choices of pools.
+
+\subsection{How many tuples to sample}
+Take $s_i$ independent extensions. For one test, if $X$ counts its successes, then $\E 2^X=(1+p)^{s_i}$. Hence
+\[
+             \Pr[X/s_i>2p+\eta_i]\le 2^{-s_i\eta_i}.
+\]
+We will arrange $4\eta_{i-1}\le\eta_i$. Thus (3) and a union bound give failure probability at most $(q+1)2^q\,2^{-s_i\eta_i}$ for (2) in one column. The separate condition on \emph{every} tuple requires a different estimate.
+
+\topic{Paying for rare tuples only once per phase}\label{rarity}
+Let
+\[
+  H=\frac{K}{128r},\qquad s_i=\left\lceil e^{(r-i+1)H}\right\rceil,\qquad
+  \eta_i=e^{H/2}/s_i \quad(1\le i\le r).
+\]
+Here $H=\Omega(q^{1-2\alpha})$ grows faster than $\ln q$. We have $s_i\le2e^{K/128}$, and for $i>1$,
+\[
+          s_i/s_{i-1}\le2e^{-H},\qquad
+          s_i\eta_{i-1}\le 2e^{-H/2}.
+\]
+In particular $4\eta_{i-1}\le\eta_i$. The decrease in sample size prevents a rare event hidden by one additive error from appearing frequently in the next sample.
+
+\begin{lemma}\label{step}
+Assume the pool has size at least $\sqrt M$ and $M>e^K$. If every old tuple has distinct rows, we can choose the extensions with distinct rows inside each new tuple so that at most $m e^{-H/4}$ currently active columns violate either requirement.
+\end{lemma}
+\begin{proof}
+For each active column use (3) with $B=\varnothing$ and $a=\lfloor\mu(t_i)/4\rfloor$. By Lemma~\ref{tail} and a union bound, the probability of some tuple missing too few symbols is at most
+\[
+ s_i(2^{i-1}e^{-K/8}+2\eta_{i-1})
+       \le 2e^{K/128}2^r e^{-K/8}+4e^{-H/2}.
+\]
+The first term is at most $e^{-K/12}$ for large $q$ since $r=o(K)$. The failure probability for (2) is at most $(q+1)2^q\,2^{-e^{H/2}}$. Together these are at most $e^{-H/3}$ for large $q$. By linearity of expectation and Markov's inequality the probability of more than $m e^{-H/4}$ such columns is at most $e^{-H/12}$ for positive $m$.
+
+For any tuple each new draw has at most $k$ earlier rows to avoid. The probability of any internal repetition is at most
+\[
+                   s_i k^2/\sqrt M\le 2 k^2 e^{K/128-K/2}=o(1).
+\]
+The two failure probabilities sum to less than one. This proves existence without conditioning the draws on distinctness.
+\end{proof}
+
+For the chosen ensemble, freeze every violating column. For each in turn retain a largest symbol class on the remaining pool, at cost a factor at most $q$. Page~\pageref{schedule} guarantees at least two missing symbols before this restriction even for a violating column. All later extensions use at most one new symbol there.
+
+\topic{From the ensemble to the length bound}\label{close}
+\begin{proof}[Completion of Theorem~\ref{alphabet}]
+If $q^5<M\le e^K$, page~\pageref{direct} already gives $m\ge e^{K/2}$ for large $q$, more than $e^{H/8}\ln M$. Thus assume $M>e^K$. Suppose an array satisfying (1) has
+\[
+                            m\le e^{H/8}\ln M.
+\]
+At most $rm e^{-H/4}$ columns can be frozen in total. At every stage, including just before each use of Lemma~\ref{step}, the pool satisfies
+\[
+       \ln |U|\ \ge\ \ln M-rm e^{-H/4}\ln q
+          \ \ge\ (1-r e^{-H/8}\ln q)\ln M
+          \ \ge\ \tfrac12\ln M.
+\]
+This is an induction from the full initial pool. The last inequality uses fixed $\alpha<1/2$. Apply Lemma~\ref{step} at every phase, with the comparison distributions recorded from the realized pools.
+
+Take any final tuple. It has $k$ distinct rows. Every column still active misses a symbol there. For a column frozen at step $i$, trace this tuple back to its prefix in the $i$th ensemble. That prefix missed at least two symbols and all later rows together could add only one. Hence the tuple violates (1).
+
+It follows that $m>e^{H/8}\ln M$. Since $r\le33q^\alpha$, one can take $c=1/(8\cdot128\cdot33)$ for sufficiently large $q$. Dividing $\log_2(M/\ell)$ by this lower bound and taking the limit superior in $M$ proves the capacity statement.
+\end{proof}
+
+\subsection{Which estimates matter?}
+The probability in Lemma~\ref{tail} has an exponent of order $K$. At most $O(q^\alpha)$ phases divide this budget. Between consecutive phases the sample shrinks by a factor exponential in $H$. This pays for all parents whose probabilities fall below the resolution of the preceding ensemble. The estimate for the exceptional fraction is independent of the number of columns.
+
+If one checked only how many symbols each prefix misses, two prefixes missing different sets of the same size would be indistinguishable. Adding a specified future set could complete one and leave the other unchanged. Condition (2) retains precisely the tests used after such an addition.
+
+At $\alpha=1/2$ this schedule no longer makes $H$ large compared with $\ln q$. The uniform bound proved here leaves a gap for larger lists. The finite estimate on page~\pageref{direct} still applies under its stated restriction on $M$.
+
+\topic{A list that meets an unknown set}\label{model}
+Let $W$ be a hidden nonempty subset of $\bits^n$. A query specifies $q$ predicates $E_0,\ldots,E_{q-1}$ of $W$. Write $A=\{j:E_j(W)=1\}$. An answer is any $d\in[q]$ such that
+\[
+                                 A\ne\{d\}.                      \tag{4}
+\]
+For a \emph{partition query}, specify a filter $D\subseteq\bits^n$ and a map $f:D\to[q]$. The active labels are $f(D\cap W)$. The whole query is a single request for one excluded label.
+
+The algorithm sends a batch before seeing any answers. It outputs at most $L$ candidates. Success means that at least one belongs to $W$. To get a verified witness when an evaluator is available, check the candidates afterwards. The algorithm has no other access to $W$ in this model.
+
+\begin{theorem}\label{search}
+For $2\le q\le\operatorname{poly}(n)$, the nonadaptive randomized query cost of finding a polynomial-size list with success probability at least $2/3$ for every nonempty $W$ is $\Theta(qn^2)$.
+\begin{enumerate}
+\item Partition queries suffice. The batch generator and decoder run in polynomial time. With probability at least $2/3$ the batch works against \emph{every} legal answer sequence. It suffices that (4) hold on filters containing exactly one witness.
+\item The lower bound allows arbitrary monotone predicates per label, with unbounded computation by the decoder. It holds even for algorithms required to work only against each fixed legal reply function. It also extends to the bounded negative tests on page~\pageref{info}.
+\end{enumerate}
+\end{theorem}
+
+\subsection{A three-label example}
+Take $W=\{01,11\}$. A query keeping both words and reading their first bit activates 0 and 1, so a reply of 1 is legal. A second query keeping both and reading their last bit activates only 1, so a reply of 1 is forbidden. The response 2 is legal in both queries and need not identify either witness.
+
+For one isolated witness these are the channel answers of page~\pageref{statement}. We first give a decoder needing only $O(qn)$ queries in that case. Searching across possible witness densities costs a further factor $n$. We show why the two factors multiply even with unrestricted monotone tests.
+
+\textbf{Where the oracle enters.}
+For a known verifier $F(x)$ the circuit for a partition query can be written as $F(x)\land\mathbf1[x\in D]\land\mathbf1[f(x)=j]$. A rule producing a safe double mark on these circuits supplies (4). The lower bound concerns the information conveyed by the answers to the queries. It does not charge or bound computations using the original gates of $F$ directly.
+
+\topic{Decoding prefixes from one batch}\label{decode}
+Assume the filter isolates a single word $x$. Fix a block length $1\le b\le n$, split its bits into $h=\lceil n/b\rceil$ consecutive blocks and set
+\[
+  \rho=\begin{cases}1/q& q\text{ a power of two},\\1/(2q)&\text{otherwise}.\end{cases}
+\]
+Choose the least positive $a$ with $(1-\rho)^a\le 2^{-b-4}$, and put
+\[
+     m_0=ah,\qquad
+     B=m_0\lceil\log_2 q\rceil+\lceil\log_2(100h)\rceil .
+\]
+For each block boundary take $a$ independent random maps from prefixes ending there to $[q]$. Within a map, labels on any $B$ distinct prefixes are independent and every label has probability at least $\rho$. Ask for the forbidden label for each map, using the same filter throughout. All maps are fixed before any answers arrive.
+
+Start with the empty prefix. At each boundary expand every current prefix by all possible next blocks. Keep a prefix if it avoids all $a$ forbidden labels for that boundary. If the count reaches $B$, return an empty list for this filter to cap the runtime.
+
+\begin{lemma}\label{prefix}
+With probability at least $99/100$ over the maps, no answer string causes overflow, and for every isolated word every legal response retains it.
+\end{lemma}
+\begin{proof}
+Fix a complete answer string. Conditional on the earlier maps and no earlier overflow, at most $2^b B$ extensions enter a boundary. For any specified $B$ distinct ones to survive, independence gives probability at most $(1-\rho)^{aB}$. Hence the probability of first overflow there is at most
+\[
+                \binom{2^b B}{B}2^{-(b+4)B}
+                      \le(e/16)^B\le 2^{-2B}.
+\]
+Union bound over the $h$ boundaries and $q^{m_0}$ answer strings. This is at most $1/100$ by the choice of $B$. Condition (4) retains every true prefix under isolation.
+\end{proof}
+
+\subsection{How to implement the maps}
+Use binary extension degree $d\ge\max(n,\lceil\log_2(2q)\rceil)$, with $d=O(n+\log q)$. Embed prefixes by padding zeros at a fixed boundary. Evaluate a polynomial with $B$ independent uniform field coefficients, then read the result as an integer modulo $q$. Interpolation gives the required independence. The smallest fiber has size $\lfloor 2^d/q\rfloor$. Page~\pageref{isolation} gives one explicit field. Taking $b=\min(n,\lceil\log_2(n+1)\rceil)$ gives polynomial work and $m_0=O(qn)$.
+
+\topic{Isolating a witness without feedback}\label{isolation}
+\begin{proof}[Upper bound in Theorem~\ref{search}]
+Choose the prefix maps once. For each $j=1,\ldots,n+1$ take 16 independent filters of the form
+\[
+            D=\{x:Gx+z=0\},\qquad
+             G\in\F_2^{j\times n},\quad z\in\F_2^j
+\]
+with uniform independent entries. For distinct words the two vectors $Gx+z$ are independent uniform. Each word passes with probability $p=2^{-j}$. Use every filter with every map in one batch.
+
+For $s=|W|$ some level has $1/4<sp\le1/2$. If $T=|D\cap W|$, then
+\[
+ \Pr[T=1]\ \ge\ \E[T-T(T-1)]
+       =sp-s(s-1)p^2 \ge 1/8 .
+\]
+With probability at least $1-(7/8)^{16}$ some filter at that level isolates a witness. On the good map event of Lemma~\ref{prefix} the union of the decoded lists then hits $W$, regardless of all answers on other filters. The failure probability is at most $(7/8)^{16}+1/100<1/3$. The query count is $16(n+1)m_0$ and the total list has at most $16(n+1)B$ entries.
+\end{proof}
+
+\subsection{The cost with a single witness}
+For $q$ a power of two the map count at the stated logarithmic block size is
+\[
+     m_0=(1+o(1))\frac{n\ln2}{\ln(q/(q-1))}.
+\]
+For any fixed batch that always works for every singleton and outputs at most $L$ candidates, $2^n(q-1)^m\le Lq^m$. Each singleton permits at least $(q-1)^m$ transcripts, and each transcript can serve at most $L$ singletons. For polynomial $L$ this matches the leading term. The simultaneous guarantee of Lemma~\ref{prefix} applies to the whole code, even when the answerer sees all the maps.
+
+\subsection{One explicit implementation field}
+Take the least $d=2\cdot3^u$ meeting the degree requirement and use $X^{2s}+X^s+1$ with $s=3^u$ over $\F_2$, as in~\cite{vote}. Its roots have order $3s$ since $(X^s-1)(X^{2s}+X^s+1)=X^{3s}-1$ is squarefree. The order of 2 modulo $3s$ divides $2s$ and is even. Each cubing of $y=4,4^3,\ldots$ increases the 3-adic valuation of $y-1$ by exactly one. Hence the order is $2s$. The squaring orbit of a root fills the degree, proving irreducibility.
+
+\topic{How little a legal answer can reveal}\label{leak}
+Use natural logarithms for information. Following the density argument of Kawachi, Rossman and Watanabe~\cite{krw}, use independent inclusion of words with probability
+\[
+ p_j=1-\exp(-2^{-j}),\qquad \lceil n/4\rceil\le j\le\lfloor n/2\rfloor .
+\]
+Write $W_j$ for this set. A sample at the next denser scale has the law of the union of two independent samples at the current scale.
+
+\begin{lemma}\label{preferred}
+For any query with monotone label predicates there is one preferred label $a$, independent of $j$, such that the probabilities
+\[
+          u_j=\Pr[A(W_j)=\{d\}\text{ for some }d\ne a]
+          \quad\text{satisfy}\quad \sum_j\sqrt{u_j}=O(1).
+\]
+\end{lemma}
+\begin{proof}
+Go from sparse to dense. Let $f$ be the probability of some active label. Below its first crossing of $1/2$, the last value is at most $1/2$. Going back $b$ steps from there, $1-f$ is at least $(1/2)^{1/2^b}$ by the union coupling and monotonicity. Thus $u_j\le f\le 2^{-b}\ln2$. If no crossing occurs we are done with any $a$.
+
+At the first scale with $f\ge1/2$, if some label is active with probability at least $1/8$, take it as $a$. After $b$ denser steps its absence has probability at most $(7/8)^{2^b}$. Otherwise accumulate labels until the chance of hitting their group first reaches $1/8$. This probability is below $1/4$, so the remaining group has hit probability at least $1/4$. A singleton misses one group. Thus $u_j\le 2(7/8)^{2^b}$ for any $a$ on this side. Both square-root sums converge.
+\end{proof}
+
+\subsection{Creating very little information}
+For $q\ge3$ reply uniformly outside $a$, also excluding $d$ if $A=\{d\}$ with $d\ne a$. This is legal. Against the reference law uniform outside $a$, conditional relative entropy is zero except on this latter event, where it is $\ln((q-1)/(q-2))\le 3/q$. Expected relative entropy against any reference law dominates mutual information by the chain rule. With answer $D_j$,
+\[
+                 \sum_j I(W_j;D_j)\le (3/q)\sum_j u_j=O(1/q).
+\]
+For $q=2$, answer the other label unless it alone is active, then answer $a$. The information is bounded by the binary entropy of $u_j$, at most $2\sqrt{u_j}$. The same order follows. This construction needs no knowledge of the actual scale.
+
+\topic{A lower bound for the whole batch}\label{info}
+\begin{proof}[Lower bound in Theorem~\ref{search}]
+Choose $J$ uniformly among the scales, let $W=W_J$ and let $R$ be the independent coins of the algorithm. Use the preceding answer law independently per distinct query conditional on $W$. Duplicated queries get the same answer. This is a distribution over fixed legal reply functions for each hidden set. Conditioned on $R$, the batch is fixed.
+
+Let $D$ be its answers. Removing repetitions, conditional independence given $W,J,R$ and subadditivity of entropy give
+\[
+            I(W;D\mid J,R)\le O(m/(qn)).
+\]
+Indeed each query contributes at most its average over the $\Theta(n)$ scales from page~\pageref{leak}. The argument would fail if later queries could depend on earlier answers.
+
+Compare the joint law of $(J,R,W,D)$ to the law that keeps $(J,R)$ and draws $W,D$ independently from their respective conditional marginals. The relative entropy between the laws is the left side above. Under the second law, a list of size $L$ computed from $R,D$ hits $W$ with probability at most $L2^{-n/4}$. Under the first law this probability is at least $(2/3)(1-o(1))$, since $\Pr[W_j=\varnothing]\le\exp(-2^{n/2})$. By grouping outcomes into hits and misses, relative entropy is at least
+\[
+            (2/3-o(1))\ln(2^{n/4}/L)-\ln 2=\Omega(n)
+\]
+for polynomial $L$. This proves $m=\Omega(qn^2)$.
+\end{proof}
+
+\subsection{Allowing both positive and negative membership requirements}
+The same bound holds when each label predicate is any disjunction of terms
+\[
+              U\subseteq W,\qquad V\cap W=\varnothing,
+              \qquad U\cap V=\varnothing,\quad |V|\le\operatorname{poly}(n).
+\]
+Delete all negative requirements to get monotone predicates. As in~\cite[Lemma 3.2]{krw}, condition on the first term whose positive requirements hold. Outside its $U$, this conditioning adds only a decreasing event. For any one bit outside $U$, conditioning on a decreasing event can only decrease its chance of being present, by comparing the event under the two settings of that bit. Thus the original term fails with probability at most $|V|p_j$. This bounds the discrepancy for each predicate independently of the number of terms.
+
+For polynomially many queries, couple the answers on the two systems, changing an answer only if it becomes illegal. The probability of any change is $o(1)$ by a union bound, so the information argument on monotone answers still applies. Superpolynomial batch sizes already exceed the bound.
+
+\topic{The smallest list with and without feedback}\label{feedback}
+For a singleton, any $q-1$ different words allow common answers to every query, since each forbids at most one label. This remains true with feedback. Can we always reach this minimum list size when the hidden set is arbitrary?
+
+\begin{theorem}\label{det}
+On $M\ge q$ possible witnesses, let $C$ be the minimum number of deterministic nonadaptive partition queries needed to return a hitting list of size at most $q-1$ for every nonempty hidden set and every legal transcript. Then
+\[
+             \frac1q\binom{M}{q-1}\le C\le\binom{M-1}{q-1}.
+\]
+With feedback the exact cost is the number of iterations of $s\mapsto s-\lfloor s/q\rfloor$ starting from $M$ until reaching $q-1$.
+\end{theorem}
+\begin{proof}
+Fix $T$ of size $q-1$. Consider the $q$ disjoint possible witness sets consisting of the individual singletons in $T$ and the whole complement of $T$. A list of size $q-1$ cannot hit all of these sets. Thus some query must exclude every possible common answer. This requires all $q$ sets to be active in exactly one label each, with distinct labels.
+
+Each point of $T$ must therefore be in the filter, alone in its label bucket. Every other filtered point lies in the remaining bucket, which is nonempty. For a fixed query there are at most $q$ choices for that bucket, and each determines $T$. Count the possible sets $T$.
+
+For the upper bound order the universe from 1 to $M$. For every $(q-1)$-set $T\subseteq\{1,\ldots,M-1\}$, ask a query with one label per point of $T$ and the last label for the whole suffix strictly after $\max T$. Ignore the earlier points outside $T$. Start with the first $q-1$ points. If the answer drops the suffix, return $T$. Otherwise replace the named point in $T$ by the first suffix point. The union of the current list and the remaining suffix still hits the hidden set by (4). Stop at an empty suffix. The maximum increases each step and all answers have already been obtained.
+
+With feedback, distribute the current set evenly over $q$ labels and drop the named class. Conversely track all singleton possibilities still consistent with the conversation. A query can forbid a given singleton from at most one answer. Some answer therefore eliminates at most $\lfloor s/q\rfloor$ of the $s$ possibilities. Repeated queries can simply reuse the same answer. The recurrence is nondecreasing in $s$, giving the matching bound.
+\end{proof}
+
+For $M=2^n$ and $q$ the least power of two greater than $n$, these costs are $2^{\Theta(n^2)}$ and $\Theta(n^2)$ respectively. Theorem~\ref{search} permits both randomization and a larger list.
+
+\topic{Finite experiments}\label{tests}
+Run \texttt{python3 -B check.py} with assertions enabled in this directory. The supplied \texttt{expected.txt} records the output. The checks use Python's standard library. The decoder in \texttt{batch.py} sees the forbidden answers and the generated maps. Only the simulator and the scoring routine see the witnesses.
+
+\subsection{How rare is full coverage?}
+For $k=\lceil q\ln(q)/3\rceil+1$ the following probabilities concern independent uniform draws in a single column. Counts use the integer recurrence
+$C_{i+1,j}=j C_{i,j}+(q-j+1)C_{i,j-1}$ from $C_{0,0}=1$, with $C_{i,j}$ counting words using $j$ distinct symbols. Divide $C_{k,q}$ by $q^k$.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{\qquad}rrr@{}}
+\toprule
+$q$ & $k$ & Probability & $q$ & $k$ & Probability\\
+\midrule
+16&16& $1.13423\cdot10^{-6}$ & 128&209&$7.92741\cdot10^{-17}$\\
+32&38& $9.01724\cdot10^{-9}$ & 256&475&$1.31192\cdot10^{-24}$\\
+64&90& $6.29292\cdot10^{-12}$ & & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The script separately checks 70,000 joint hit inequalities, 5,952 conditional extension tests with a history-dependent law and 119,144 ways of preserving a missing symbol after freezing. It evaluates selected parameter inequalities in log space. These checks do not build the asymptotically large ensembles of Theorem~\ref{alphabet}.
+
+\subsection{What does the decoder actually keep?}
+With one hidden word, a greedy responder always chooses a legal symbol used by as few current candidates as possible. These are individual runs with fixed seeds. The greedy rule has no optimality guarantee.
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Bits & Labels & Queries & List returned & Overflow threshold\\
+\midrule
+8&3&62&2&132\\
+10&4&60&3&129\\
+12&8&126&24&387\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For a separate four-bit experiment, retain only three maps per bit. Dynamic programming merges transcripts with identical surviving sets. A second calculation intersects preimages in reverse order. Both yield maximum list sizes $5,11,16$ for $q=3,4,8$. The full batch hits the witness set in all 15 six-bit trials with zero replies outside singleton filters.
+
+For the deterministic construction the script checks 191,078 legal pairs of sets and transcripts. At $M=256$ and $q=16$, 52 adaptive queries suffice for 15 candidates. A single deterministic batch for that list size needs more than $2^{75}$ queries by Theorem~\ref{det}.
+
+\topic{Comparison and limits}\label{references}
+\textbf{The alphabet bound.}
+The zero-error question is the covering condition (1) studied by Chakraborty et al.~\cite{crrs} and Bhandari and Radhakrishnan~\cite{br,pre}. We use the ensemble and column restriction method of the latter authors. The numerical comparison on page~\pageref{statement} uses the statement in the journal abstract. Their arXiv version describes the earlier sampler argument. Our test family contains all future unions, with a multiplicative factor two and an additive allowance at each step. A separate estimate bounds the chance that even one prefix has too few symbols missing when a column is frozen.
+
+\textbf{The batch bound.}
+The use of affine filters follows Valiant and Vazirani~\cite{vv}. The use of many densities with an entropy argument and the approximation of negative tests follow Kawachi, Rossman and Watanabe~\cite{krw}. Their queries report Boolean properties. For (4), a reply may avoid a preferred label at every scale. The extra cost comes from the resulting $O(1/q)$ bound on information summed over the scales. Our upper bound uses prefix maps that can all be sent at once while retaining polynomial decoding time.
+
+\textbf{What remains open.}
+For unrestricted $M$ the proof leaves the behavior near $q\ln q$ unresolved. The two deterministic batch bounds differ by a factor at most $q$. The randomized search bound counts excluded labels. It does not show how to generate a safe answer when the verifier itself is all that is supplied. In particular no failure of the cyclic voter on unrestricted circuit descriptions follows from the one-batch bound.
+
+\textbf{Research roles and status.}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, experiments and manuscript. Independent review is pending. The finite checks are not a formal proof. No priority claim is made.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{br} S.~Bhandari and J.~Radhakrishnan. \href{https://doi.org/10.1109/TIT.2021.3111455}{Bounds on the zero-error list-decoding capacity of the $q/(q-1)$ channel}. IEEE Transactions on Information Theory 68(1), 238--247, 2022.
+\bibitem{pre} S.~Bhandari and J.~Radhakrishnan. \href{https://arxiv.org/abs/1802.08396}{Earlier version}, 2018. See Theorem I.3 and Section II.
+\bibitem{crrs} S.~Chakraborty, J.~Radhakrishnan, N.~Raghunathan and P.~Sasatte. \href{https://doi.org/10.1007/11944836_14}{Zero error list-decoding capacity of the $q/(q-1)$ channel}. FSTTCS, 2006.
+\bibitem{vote} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4d34a13bc6a59d38702954dc7ee37cd4060771e6/papers/hidden-anchor/vote.pdf}{One collision across resets}, pp.~1--2, 9. 2026.
+\bibitem{vv} L.~G. Valiant and V.~V. Vazirani. \href{https://ics.uci.edu/~vazirani/ValVaz.pdf}{Isolation by random linear constraints}, 1986.
+\bibitem{krw} A.~Kawachi, B.~Rossman and O.~Watanabe. \href{https://www.math.toronto.edu/rossman/witness.pdf}{The query complexity of witness finding}. See Sections 2--3.
+\end{thebibliography}
+\endgroup
+\end{document}
