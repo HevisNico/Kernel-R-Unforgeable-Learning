@@ -93,6 +93,14 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 
 [Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. The [unrestricted circuit question](#open-problems) remains open.
 
+The [common batch papers](papers/common-batches/README.md) study the forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.
+
+[Theorem 7](papers/common-batches/witnesses.pdf#page=9) allows a different circuit for every parity on the same batch. [Corollary 12](papers/common-batches/witnesses.pdf#page=17) shows that if every proposed batch for the erased bit is easy at $N^k$ gates, then a single circuit of size $O_k(n^{k+1}\log n)$ recovers the entire solution on all sparse unique formulas at a corresponding length $n=\Theta_k(N)$, for fixed $k\ge4$.
+
+The [third preprint](papers/common-batches/majorities.pdf) constructs batches for every sufficiently large size under either a probabilistic degree bound or a bound on adaptive affine queries. In the latter model the full parity test needs $\Theta(s\log s/N)$ rows. An unrestricted circuit with $O(N)$ gates answers all three tests on this construction.
+
+For **unrestricted binary circuits**, [A change in batch size for the erased bit](papers/common-batches/slots.pdf) studies $s=\lfloor\lambda M\rfloor$ gates, where $M=8\binom N3$ counts signed triples. For fixed $0<\lambda<1$ the minimum number of examples forcing accuracy below $75\%$ is $\Theta(s)$. For fixed $1<\lambda<8/7$ it is $\Theta(s\log s)$. These budgets are cubic in the number of formula variables.
+
 ## Parity and quadratic tests
 
 Each of $m$ outputs applies the same Boolean rule to an independent uniform list of distinct positions in one uniform $n$-bit seed. After seeing all lists, a test tries to distinguish the output from uniform bits. The *gap* is the absolute difference in acceptance probabilities. $D_1$ is the largest gap for a parity test. $D_2$ allows any polynomial of degree at most two over $\mathbb F_2$.
@@ -178,6 +186,7 @@ Browse the table or go to [colorings and local counts](#the-span-of-proper-3-col
 | [Local generators of growing degree](papers/local-generators-growing-degree/README.md) · [PDF](papers/local-generators-growing-degree/main.pdf) | Polynomial tests after fixing one seed coordinate | [Lean, Theorems A–C](learning-manufacture/lean/notes/GrowingDegree.md) |
 | [One-bit prediction](papers/one-bit-prediction/README.md) · [PDF](papers/one-bit-prediction/main.pdf) | Proposed $n^{4/3}$ transition for a freely chosen target in Tri-Sum-And | [Draft for review](papers/one-bit-prediction/README.md#scope-and-dependencies) |
 | [Image membership](papers/image-hardness/README.md) · [PDF](papers/image-hardness/main.pdf) | Modular circuit lower bounds and $\mathrm{NC}^1$-hardness on regular hosts | Lean for local lemmas and gadgets |
+| [Common batches](papers/common-batches/README.md) · [Cubic budgets](papers/common-batches/slots.pdf) · [Erased bit](papers/common-batches/bit.pdf) · [Witnesses](papers/common-batches/witnesses.pdf) · [Three tests](papers/common-batches/majorities.pdf) | Memorization, unique solutions and the change in batch size for unrestricted binary circuits | Preprints for review with finite checks |
 | [Quadratic tests of group products](papers/quadratic-tests/README.md) · [PDF](papers/quadratic-tests/main.pdf) | Quadratic indistinguishability or a linear distinguisher, depending on the prime | Lean for local lemmas |
 | [Quadratic tests of random local functions](papers/boolean-quadratic-tests/README.md) · [PDF](papers/boolean-quadratic-tests/main.pdf) | Sharp $n^{3/2}$ threshold for Tri-Sum-And | [Partial Lean proofs](learning-manufacture/lean/notes/BooleanQuadratic.md) |
 | [Two sharp thresholds](papers/quadratic-fooling-thresholds/README.md) · [PDF](papers/quadratic-fooling-thresholds/main.pdf) | Exact criteria for a majority rule and a family of disjoint products | Paper |

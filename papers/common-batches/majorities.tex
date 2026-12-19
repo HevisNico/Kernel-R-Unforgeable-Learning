@@ -1,0 +1,568 @@
+% Run pdfLaTeX twice from this directory, with shell escape disabled.
+\def\PaperTitle{One batch for three tests on sparse formulas}
+\def\PaperSubject{Probabilistic degree, adaptive affine queries and the cost of predicting a uniform parity}
+\def\RunningTitle{One batch for three tests on sparse formulas}
+\input{layout}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\pdeg}{\operatorname{pdeg}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\xor}{\mathbin{\oplus}}
+\begin{document}
+\opening{One batch for three tests\\on sparse formulas}
+
+\textbf{Abstract.}
+For each fixed polynomial gate budget we sample sparse formulas with
+unique solutions. One batch tests a forced bit, fixed coordinates and
+uniform parities of the entire solution. We prove simultaneous bounds for
+two classes of circuits, using probabilistic degree and adaptive affine
+queries. For the latter, the parity test needs $\Theta(s\log s/N)$ rows
+at a budget of $s$ gates on formulas with $N$ variables. A linear-size
+circuit succeeds everywhere if we drop the restrictions.
+
+\section{A simultaneous statement}
+Fix an integer $k\ge4$, constants $0<\alpha<1$, $0<d<(1-\alpha)/2$
+and $\eps>0$. Use binary logarithms. Write
+\[
+  s=N^k,\quad B=\lceil 5.30\,s\log s\rceil,\quad
+  T=\lceil N^\alpha\rceil,\quad t=\lceil16\log s\rceil,\quad
+  H=\left\lceil(1+\eps)\frac{s\log s}{T}\right\rceil .
+\]
+Size counts Boolean gates with at most two inputs, with free wires,
+constants and fan-out. Absolute advantage is the distance of agreement
+from $1/2$. Let $a_N=o(N^{(1-\alpha)/2})$ and
+$b_N=o(N^{(1-\alpha)/2-d})$ be positive integer budgets.
+Section~\ref{sec:template} defines the degree restriction before sampling.
+Theorem~\ref{thm:affine} gives a second guarantee on the very same draw.
+
+\begin{theorem}\label{thm:three}
+For every sufficiently large $N$ there is an ordered batch of $B$ distinct
+formulas on $N$ variables, each with a unique solution and at most $2N$
+clauses, having all the following properties. Each quantifier ranges over
+circuits of size at most $s$ satisfying the indicated degree budget.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item \textbf{Erased bit, budget $a_N$.} The corresponding $B$ visible
+tuples on $H_N^*$ are distinct. Every predictor has accuracy strictly
+below $3/4$ on them.
+\item \textbf{Fixed positions, budget $a_N$.} On the first $s$ formulas,
+let $p_i$ be agreement on the first $t$ solution bits, with the row number
+available. At most a $1/(12\log 3-16)+o(1)$ fraction of rows have
+$p_i\le1/4$ or $p_i\ge3/4$.
+\item \textbf{Full parity, budget $b_N$.} On fewer than $H$ of all $B$
+formulas does a predictor have absolute advantage at least $N^{-d}$
+for the parity of the solution under a uniform $N$-bit mask.
+\end{enumerate}
+\end{theorem}
+In particular any $3H$ rows suffice for the parity test with more than
+two thirds in the central band. Here $3H=O(s\log s/N^\alpha)=o(s)$.
+The coefficient $5.30$ in $B$ can be replaced throughout by any fixed
+$c>1/(1-h_2(1/4))$, where $h_2$ is binary entropy.
+
+\newpage
+\section{A fixed template with public input bits}\label{sec:template}
+Let $r$ be the largest odd integer at most $N/(128T)$. Take $T$ independent
+uniform blocks $x_i\in\{0,1\}^r$ with majorities $M_i$. Independently
+draw pairs of fair bits $(a_{ij},b_{ij})$ for $1\le i\le t$, $1\le j\le m_i$,
+where $m_1=\lfloor N/16\rfloor$ and $m_i=\lfloor N/(16(t-1))\rfloor$
+for $2\le i\le t$. Write $z$ for all pairs and $m=\sum m_i=N/8+O(t)$.
+For large $N$, $t\le T$. In the unique solution of $\varphi(x,z)$ put
+\[
+ y_i=M_i\xor\bigoplus_{j=1}^{m_i}a_{ij}b_{ij}\quad(i\le t),
+ \qquad y_i=M_i\quad(t<i\le T).
+\]
+
+\subsection{The clauses}
+Pin each input by a unit clause. Give each gate a fresh output and
+forbid the wrong triples. For each pair store the AND, then XOR it into
+the running bit starting at $M_i$. The final XOR outputs $y_i$.
+Each pair uses four variables and at most ten clauses, including pins.
+Simplify repeated literals, drop tautologies and complete binary clauses
+with a common fresh variable pinned to zero.
+
+For each majority, start with $r$ wires of weight one. Replace three wires
+of equal weight by a sum bit of that weight and a carry bit of twice the
+weight until each column has at most two wires. On bits $u,v,w$
+the sum is $(u\xor v)\xor w$ and the carry is
+$(u\wedge v)\vee((u\xor v)\wedge w)$. Each step uses at most five
+binary gates and removes one wire. The weights still sum to $r$, so
+a final addition and comparison need $O(\log r)$ gates. Including input
+pins, the majority blocks use at most $6rT+o(N)$ variables and
+$21rT+o(N)$ clauses. We have $6rT+4m+o(N)<N$ variables.
+Pin unused positions to zero. There are at most
+$21rT+10m+N-4m+o(N)<2N$ clauses. Gate equivalences ensure uniqueness.
+
+\subsection{Both encodings are literal projections}
+Use fixed slots in \cite{wit}, so inputs change only unit signs. In the
+presence vector of \cite{host} only input unit slots vary. Each has a
+visible line taking two distinct group values. Both encodings are thus
+injective literal projections of $(x,z)$. The forced-variable proposition
+of \cite{host} gives erased bit $y_1$.
+
+\lbl{Degree budget.}
+For every fixed question, allowed row index and $z$, substitute the
+template in the predictor, leaving only $x$ free. We require a distribution on
+polynomials in $x$ of total degree at most the budget whose value equals
+the predictor with probability at least $1-N^{-3}$ at \emph{each} $x$.
+One field must work for all questions, indices and fixings of a predictor.
+It may vary between predictors. The requirement concerns the full template
+cube before the draw. Section~\ref{sec:adaptive} gives sufficient conditions.
+
+\newpage
+\section{Predicting several majorities at once}
+We adapt the dimension argument in \cite{filmus}, keeping track of
+degree within each block.
+The estimates are uniform over fields. Every output polynomial may read
+every block. Extra independent input bits can be fixed and averaged out.
+
+\begin{lemma}[Simultaneous agreement]\label{lem:block}
+Take $m$ independent uniform blocks of odd length $r=2h+1$. Let
+$P_1,\ldots,P_m$ be polynomials of total degree at most $D$ over one
+field. For any prescribed pattern of complements of the $m$ majorities,
+the probability that all $P_i$ equal their targets is at most
+\begin{equation}\label{eq:volume}
+     \Pr\left[\sum_{i=1}^{m}(Z_i-h)_+\le mD\right],
+     \qquad Z_i\ \text{independent with law }\operatorname{Bin}(r,1/2),
+\end{equation}
+where $u_+=\max(u,0)$. For $D=o(\sqrt r)$ this is at most
+$(1/2+o(1))^m=2^{-m+o(m)}$.
+\end{lemma}
+
+\begin{proof}
+Replace $P_i$ by $1-P_i$ on complemented targets. On a single block,
+the squarefree monomials of degree at most $h$ interpolate any function
+on the lower Hamming ball. Indeed, the evaluation matrix on subsets of
+size at most $h$ is the inclusion matrix, triangular with unit diagonal
+in size order. Complement all inputs for the upper ball. Thus every
+field-valued function on one block is $A+M_i B$ with
+$\deg A,\deg B\le h$, by interpolating on the two balls separately.
+
+Take products of these representations, which span all functions on
+the product cube since they include a spanning set of point indicators.
+On the joint agreement set $S$, substitute $P_i$ for $M_i$.
+Before substitution the coefficient of each product of majorities has
+degree at most $h$ in each block. After substitution the added total
+degree is at most $mD$. Multilinearization on the cube cannot increase
+any block degree. Every surviving monomial of block degrees $j_i$ satisfies
+\[
+                        \sum_i(j_i-h)_+\le mD .
+\]
+Their restrictions span all functions on $S$, a space of dimension $|S|$.
+Counting the allowed monomials and dividing by $2^{rm}$ gives
+\eqref{eq:volume}.
+
+For any $u>0$ the right side is at most
+\[
+ \left[e^{uD}\left(\frac12+
+       \frac{\max_j\Pr[Z_1=j]}{e^u-1}\right)\right]^m
+\]
+by exponential Markov and a geometric sum. The largest atom is
+$O(1/\sqrt r)$. Take $u=((D+1)\sqrt r)^{-1/2}$. Both $uD$ and
+$1/(u\sqrt r)$ tend to zero. This proves the claim.
+\end{proof}
+
+\newpage
+\section{The erased bit and the first coordinates}
+Take $B$ independent draws of $(x,z)$ from Section~\ref{sec:template}.
+The $x$ parts alone are distinct except with probability at most
+$\binom B2 2^{-rT}=o(1)$. For each of the three tests, the physical input
+length, including any question bits, is $O(s)$. The counting lemma of
+\cite{bit} gives at most $2^{s\log s+O(s)}$ circuit descriptions after
+merging duplicates and identifying gate relabelings. We count the
+predictors only. No enumeration of fields, polynomials, or certificates
+of low degree enters the argument. For the degree proofs in Sections~4--6,
+fix $z$ arbitrarily in each row. This only complements a prescribed
+subset of the majority targets. All estimates are uniform in the fixings.
+
+\subsection{One forced bit}
+For a fixed predictor, fix blocks two through $T$ in a realizing polynomial
+and apply Lemma~\ref{lem:block} to block one. Average over those blocks
+and the polynomial coins. Since $a_N=o(\sqrt r)$, accuracy on the
+population is at most $1/2+o(1)+N^{-3}=1/2+o(1)$.
+A Chernoff bound gives
+\[
+  \Pr[\text{accuracy on the batch is at least }3/4]
+       \le 2^{-B(1-h_2(1/4)-o(1))}.
+\]
+Since
+$5.30(1-h_2(1/4))>1$, summing over circuits gives $o(1)$ failure probability.
+
+\subsection{A short list of fixed positions}
+For large $N$ we have $t\le T$. Fix a predictor and a row number.
+For each question choose a polynomial witness to the degree bound.
+At a fixed $x$, all $t$ answers are reproduced jointly with probability
+at least $1-tN^{-3}$. For a given error pattern $e\in\{0,1\}^t$ apply
+Lemma~\ref{lem:block} to the first $t$ blocks, fixing any unused blocks.
+Averaging and dividing by the joint reproduction probability gives
+\[
+ \Pr_x[\text{predictor's error word equals }e]
+       \le \frac{(1/2+o(1))^t}{1-tN^{-3}}
+       = 2^{-t+o(t)} .
+\]
+This multiplicative transfer avoids an additive error larger than $2^{-t}$.
+
+On the first $s$ rows, a profile of agreements $p_1,\ldots,p_s$
+therefore has probability at most
+$2^{-t\sum_i(1-h_2(p_i))+o(st)}$. There are at most $(t+1)^s$
+profiles. The union over profiles and circuits gives, except with
+probability $o(1)$,
+\[
+               t\sum_i(1-h_2(p_i))\le(1+o(1))s\log s .
+\]
+Indeed, add $s$ to the sum of the two logarithmic counts and the
+uniform error term in the exponent. Each won row contributes at least
+$t(1-h_2(1/4))$. This proves part (ii) of Theorem~\ref{thm:three}.
+
+\newpage
+\section{A parity test on the whole assignment}
+The mask includes every gate variable, pin and padding position.
+With $z$ fixed, let $y=y(x)\in\{0,1\}^N$ solve $\varphi(x,z)$ and write
+$C_x(v)$ for the circuit on this formula and mask $v$. Define
+\[
+      \rho_x=\E_v(-1)^{C_x(v)+\ip v y}.
+\]
+We bound the fraction of $x$ with $|\rho_x|\ge2N^{-d}$. A direct
+attempt to compute every bit of $y$ would waste the degree budget.
+Instead we decode a word within a vanishing fraction of errors on
+the first $T$ coordinates.
+
+\subsection{A short list of noisy candidates}
+Choose $W\to\infty$ sufficiently slowly, $W\le\log N$, so that
+\[
+      b_N N^d \sqrt{W\log W}=o(\sqrt r).
+\]
+This is possible by the assumed bound on $b_N$. Let
+$L=2^\ell-1$ be the smallest such integer at least $W N^{2d}$.
+Draw $\ell$ independent uniform masks and use all $L$ nonempty
+subset sums $v_A$. Guess their parities against $y$ by guessing the
+$\ell$ original parities. Guess the sign of $\rho_x$ as well.
+There are $2(L+1)$ choices.
+
+For each choice and each $i\le T$ take the majority sign of the $L$
+values
+\[
+  \text{guessed sign}\ \cdot\
+  (-1)^{C_x(v_A+e_i)}\,(-1)^{\text{guessed parity on }v_A}.
+\]
+Interpret sign $+1$ as bit zero. For a successful $x$ and correct guesses
+the average has mean $|\rho_x|(-1)^{y_i}$ and variance at most $1/L$ by
+pairwise independence. Hence each coordinate is wrong with probability
+at most $1/(4W)$ over masks. This estimate uses the correct guesses as
+functions of $x$ and the masks. We will take a union over all fixed
+guesses when applying the polynomial bound.
+
+\subsection{Keeping the degree small}
+For each fixed draw of masks and each fixed guess, substitute the
+probabilistic polynomials for the $L$ calls in one coordinate. The signs
+just complement some bits. Use the Alman--Williams theorem \cite{aw}
+for majority on $L$ bits over the same field, with pointwise error
+$1/W$ and degree $O(\sqrt{L\log W})$. Composition gives degree
+\[
+             O(b_N\sqrt{L\log W})=o(\sqrt r).
+\]
+On each fixed $x$ the additional error per coordinate is at most
+$LN^{-3}+1/W$. Indeed, condition on every inner call giving its correct
+Boolean value and use independent outer coins. Here $LN^{-3}=o(1/W)$.
+
+\newpage
+\section{The cost of a candidate with a few errors}
+On each successful $x$, the expected fraction of wrong coordinates for
+the correct guess is $O(1/W)$. Count values outside $\{0,1\}$ as errors.
+With probability $1-O(1/\sqrt W)$ over masks and polynomial coins, at
+least one candidate is wrong on at most $\Delta T$ positions, where
+$\Delta=W^{-1/2}$. Independent correctness across coordinates is unnecessary.
+
+Now fix all random choices, including polynomial coins for every guess.
+For any one candidate, enumerate a set of at most $\Delta T$ erroneous
+coordinates and replace those polynomial outputs by guessed Boolean
+constants. The number of repairs is bounded by
+\[
+  \sum_{j=0}^{\lfloor\Delta T\rfloor}\binom Tj2^j
+          \le 2^{T(h_2(\Delta)+\Delta)}=2^{o(T)}
+\]
+for large $N$. A candidate close to $y_1,\ldots,y_T$ has some repair
+that agrees everywhere. Each repaired vector has degree $o(\sqrt r)$
+in every output. By Lemma~\ref{lem:block}, the probability over $x$
+of full agreement is at most $2^{-T+o(T)}$.
+There are $2(L+1)=2^{o(T)}$ original guesses. Averaging back over the
+random choices proves
+\begin{equation}\label{eq:rare}
+             \Pr_x[|\rho_x|\ge 2N^{-d}]\le 2^{-T+o(T)}.
+\end{equation}
+
+\subsection{Sampling once for all three tests}
+In $B$ independent rows a fixed circuit reaches this advantage on at least
+$H$ rows with probability at most
+\[
+              \binom BH 2^{-H(T-o(T))}.
+\]
+The bound also permits a fixed row index per position, since
+\eqref{eq:rare} holds uniformly for each index. Now
+$\log\binom BH\le H\log(eB/H)=O(H\log T)=o(s\log s)$.
+Taking a union over all predictors leaves failure probability at most
+\[
+                 2^{-(\eps-o(1))s\log s}.
+\]
+Together with the two bounds in Section~4 and the collision estimate, this
+proves Theorem~\ref{thm:three}. The probability of simultaneous success
+tends to one. The construction samples the input bits directly and has
+polynomial cost for each fixed $k$. It supplies no efficient test that a
+particular draw has the universal guarantee.
+
+\lbl{Example.}
+Set $\alpha=1/3$, $d=1/8$ and $a_N=b_N=\lfloor N^{1/8}\rfloor$.
+The inequalities on degrees hold since $1/8<1/3-1/8$.
+The parity test uses $O(s\log s/N^{1/3})$ rows, and the same underlying
+draw gives the other two tests at their stated constants.
+
+\newpage
+\section{Adaptive observations and the limit of the proof}\label{sec:adaptive}
+\begin{proposition}[Adaptive queries]\label{prop:tree}
+Fix a predictor, a question and a row number. Suppose its restriction to
+the template cube can be computed by a binary decision tree of depth at
+most $q\ge1$. At each node, the next Boolean test admits a distribution
+on polynomials of degree at most $e$ with pointwise error at most
+$N^{-3}/q$. If all nodes use one field, the degree budget $qe$ suffices.
+\end{proposition}
+\begin{proof}
+Draw the node polynomials and form the sum over accepting leaves of the
+path products. For an edge labeled one use the parent polynomial $P$,
+and for an edge labeled zero use $1-P$. The degree is at most $qe$.
+For any fixed input, only the true path needs to be evaluated correctly.
+Every other path has a zero factor at its first divergence. A union bound
+over at most $q$ tests on the true path suffices, even if an off-path
+polynomial takes a non-Boolean value.
+\end{proof}
+
+The tree may choose its tests by arbitrary computation on earlier answers.
+The circuit realizing the predictor still has the stated $s$-gate budget.
+For example, adaptive affine tests over $\F_2$ use $e=1$. For fixed prime
+$p$, polynomial-size tests of fixed depth $h$ using AND, OR, NOT and
+$\mathrm{MOD}_p$ have $e=(\log N)^{O(h)}$ over $\F_p$ for polynomial $q$.
+Indeed a random linear form detects a nonzero vector with probability
+$1-1/p$. Raise it to power $p-1$ and take the OR of $O(\log N)$ such
+trials using the complement of a product. This approximates a large OR,
+and complementation handles AND. A zero test on the sum handles
+$\mathrm{MOD}_p$ exactly. Compose by depth and sum the failure probabilities
+over gates on the correct input values, as in \cite{filmus}.
+
+\subsection{The constants survive this restriction}
+For the concrete budgets in the example, both memorization bounds of
+\cite{bit,wit} apply within the restricted class. Those circuits first
+project the keys linearly to $O(\log s)$ bits over $\F_2$. After that step
+every computed answer is a Boolean function of these bits and at most
+$O(\log s)$ question bits. Its exact multilinear representation over
+$\F_2$ has degree $O(\log s)$. Substituting the original linear forms and
+the template literals preserves this bound.
+
+\subsection{An unrestricted circuit that wins every row}
+Read the input pins, run the adders and product chains of Section~2 and reproduce
+the entire assignment. The formula exposes the pins by sign. The visible
+host tuple exposes them by the two presence values. Select an output or
+compute the requested masked parity. Each operation takes $O(N)$ gates
+in the fixed layout, including selection or parity. Thus these very batches
+are easy for unrestricted circuits. The degree hypothesis cannot be
+deleted from the proof.
+
+\newpage
+\section{A second guarantee on the same batch}\label{sec:affine}
+Now fix all majority inputs $x$ and allow the predictor to read the
+pairs $z$ by adaptive affine queries over $\F_2$. For each fixing of $x$,
+the question and any allowed row number, the resulting Boolean function
+of $z$ must have such a decision tree. The choice of tree is arbitrary.
+We still count the gates in the original circuit.
+
+\begin{theorem}[Affine queries]\label{thm:affine}
+With probability tending to one, the batch in Theorem~\ref{thm:three}
+also satisfies all three claims below for circuits of size at most $s$.
+No degree condition is needed for these claims.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item With at most $\lfloor N/128\rfloor$ queries, accuracy on the
+erased bit is strictly below $3/4$.
+\item With at most $\lfloor N/(32t)\rfloor$ queries per answer, the
+fraction of rows won on the first $s$ rows in the fixed-position test is
+at most $1/(12\log 3-16)+o(1)$.
+\item With at most $\lfloor N/128\rfloor$ queries per mask, absolute
+advantage on the full parity is at least $2^{-N/256}$ on fewer than
+\[
+                  J=\left\lceil 40\,s\log s/N\right\rceil
+\]
+of the $B$ rows. Thus any $3J$ rows suffice for an advantage below this
+threshold on more than two thirds of them.
+\end{enumerate}
+\end{theorem}
+
+\subsection{The cost of adaptive queries in Fourier coefficients}
+For a real function $f$ of the pairs use the normalized Walsh coefficients
+$\widehat f(a)=\E_z f(z)(-1)^{\ip az}$ and write
+$L(f)=\sum_a|\widehat f(a)|$. We will use
+\[
+ L(fg)\le L(f)L(g),\qquad
+ |\E_z f(z)g(z)|\le L(f)\max_a|\widehat g(a)|.
+\]
+These follow by multiplying character expansions and using orthogonality.
+An affine bit test has a zero or one branch indicator of the form
+$(1\pm(-1)^{\ip az})/2$, of norm at most one. A path indicator is a
+product of such functions. Thus the sign of a depth-$q$ tree has norm
+at most $2^q$ by summing the signed indicators of its leaves. The proofs
+below also work assuming just this norm bound for each answer.
+
+\lbl{A gate interpretation.}
+If only $g$ binary gates are non-affine, $g+1$ queries suffice.
+In topological order, keep every wire affine on the current path.
+At each non-affine gate query one input. The output is now a Boolean
+function of just the other input, hence affine. Query the final wire.
+
+\newpage
+\section{What the product variables contribute}
+For one pair the sign $(-1)^{uv}$ has all four Walsh coefficients of
+magnitude $1/2$, by direct summation. Products on disjoint pairs multiply
+these magnitudes. An affine sign only permutes coefficients up to sign.
+
+\subsection{The first bit and the fixed positions}
+Write $f_i$ for the predicted sign and $g_i=(-1)^{y_i}$.
+For any nonempty $A\subseteq\{1,\ldots,t\}$, Section~\ref{sec:affine} gives
+\[
+ \left|\E_z\prod_{i\in A} f_i g_i\right|
+              \le 2^{\,|A|q-\sum_{i\in A}m_i}.
+\]
+For the erased bit use the singleton $A=\{1\}$ with the host predictor.
+The correlation is exponentially small. For the fixed positions put
+$b=\min_{i\le t}(m_i-q)=\Omega(N/t)$. Expanding the product of the
+$t$ error indicators for any specified pattern gives probability at most
+$2^{-t}(1+2^{-b})^t$. Both estimates are uniform in $x$.
+The two sampling proofs of Section~4 give parts (i) and (ii).
+
+\subsection{A mask on every variable}
+For mask $v$ write $f_v$ for the predicted sign and
+$h_v(z)=(-1)^{\ip v y(x,z)}$. With $x$ fixed, the exponent in $h_v$
+is an affine form in $z$ plus a sum of the $m$ products $a_{ij}b_{ij}$.
+Indeed every accumulator is an XOR of earlier products and a constant.
+For a uniform mask the coefficients of these products are independent
+fair bits. To see this, fix every mask entry except those on the stored
+AND outputs. Each remaining entry toggles just its own coefficient.
+If $K$ coefficients are set, the maximum Walsh magnitude is $2^{-K}$.
+Its expectation is $(3/4)^m$.
+
+Put $\rho_{x,z}=\E_v f_v(z)h_v(z)$. For independent uniform masks $v,w$,
+\[
+ \E_z\rho_{x,z}^2
+ =\E_{v,w}\E_z f_v f_w h_{v+w}
+ \le 2^{2q}\E_{v,w}\max_a|\widehat h_{v+w}(a)|
+ =2^{2q}(3/4)^m.
+\]
+This step allows both query trees to depend on their masks. Since
+$m=N/8+O(t)$ and $\log(4/3)>2/5$, Markov's inequality gives
+\[
+ \Pr_{x,z}\big[|\rho_{x,z}|\ge 2\cdot 2^{-N/256}\big]
+ \le 2^{-(1/20-2/128-2/256-o(1))N}.
+\]
+The coefficient $1/20-2/128-2/256$ exceeds $1/40$.
+As in Section~6, sum over circuits and choices of $J$ rows. Since
+$\log\binom BJ=O(J\log N)=o(s\log s)$, the failure probability tends
+to zero. A union bound with Theorem~\ref{thm:three} proves the joint claim.
+
+\newpage
+\section{How many full parities can be stored?}
+One could ask if still fewer than $3J$ rows suffice in
+Theorem~\ref{thm:affine}(iii). We give a lower bound of the same order.
+The key is to allow a table with output length $N$, much greater than
+the word length in the table lemma of \cite{bit}.
+
+\begin{proposition}[Storing entire solutions]\label{prop:store}
+For $s=N^k$, $k\ge4$, fix $0<\beta<1-1/k$. On any prescribed
+\[
+                    b=\lfloor\beta s\log s/N\rfloor
+\]
+distinct formula encodings from \cite{wit}, a circuit of size at most
+$s$ can answer every parity of an arbitrary assigned $N$-bit word per
+formula, for all large $N$. After fixing the mask, the circuit needs
+only $O(\log s)$ affine queries on the formula. Its restriction to the
+template satisfies the query bound of Theorem~\ref{thm:affine}(iii).
+\end{proposition}
+\begin{proof}
+Choose a linear map to $\lceil3\log s\rceil$ bits separating the $b$
+keys. A random map has expected collision count at most $b^2/(2s^3)<1$.
+Computing the map costs $O(N\log N\log s)$ gates. Compare its output
+with every projected key and form a binary address by ORs of the matching
+indicators. These comparisons and ORs cost $O(b\log s)$. Both costs
+are $o(s)$. Given the mask, the output depends on the formula only
+through the linear map. The template substitution is affine over $\F_2$.
+
+Take $a=\lfloor\log(s/N)-3\log\log s\rfloor$. Split the address into
+quotient and remainder modulo $a$, form all quotient indicators and
+precompute every function on the $a$ possible remainders. As in \cite{bit},
+for each output position group the quotients with the same $a$-bit
+pattern, using arbitrary padding. OR their indicators within groups.
+Match each group with its precomputed function and OR the results.
+The total cost for the $N$ output bits is at most
+\[
+ N\lceil b/a\rceil+
+ O\big((a+N)2^a+b/a+(\log s)^{O(1)}\big)
+       =\left(\frac{\beta}{1-1/k}+o(1)\right)s .
+\]
+The masked inner product costs $O(N)$ more. The leading coefficient is
+strictly below one, as required.
+\end{proof}
+
+\lbl{Consequence.}
+On any smaller set, use the same construction with fewer keys. Even to
+force one missed row requires $\Omega(s\log s/N)$ rows. Thus the order
+for adaptive affine queries is sharp. The leading constants for this
+parity test remain apart. For the first two tests the storage circuits
+of Section~7 also use only $O(\log s)$ affine queries.
+
+The storage lower bound concerns query depth. It does not assert that
+the storage circuit has few non-affine gates. The gate observation in
+Section~8 is only a sufficient condition for the depth bound.
+
+\newpage
+\section{Where the restrictions enter}
+\lbl{A test for a proposed extension.}
+For a single block of $r=2h+1$ bits, Lemma~\ref{lem:block} gives an upper
+bound of $1/2+O(D/\sqrt r)$ on the accuracy of degree-$D$ polynomials.
+In particular, no pointwise probabilistic representation of majority
+with error $N^{-3}$ has degree $o(\sqrt r)$ over any field. The short
+circuit at the end of Section~7 computes exactly this function for the
+first question when $z$ is zero. A general conversion of small circuits on this template
+to the degree budget in Theorem~\ref{thm:three} is therefore impossible.
+
+\lbl{The source of the saving for parities.}
+The noisy decoding argument needs one low-degree approximation to a
+majority of $O(WN^{2d})$ values per coordinate. Requiring simultaneous
+correctness on all $T$ coordinates at the decoding stage would increase
+the number of masks. Allowing a vanishing fraction of errors keeps that
+number independent of $T$, apart from the slow choice of $W$. The
+$2^{o(T)}$ repairs then cost less than the exponent in the joint
+agreement estimate. In Section~9 the stored products let us estimate
+the second moment directly. That argument relies on the Walsh norm of
+the predictor and permits arbitrary dependence on the majority inputs.
+
+\lbl{What is left.}
+The unrestricted question in \cite{bit} asks for a different batch,
+possibly outside every template used here. For that question, existence
+at every fixed exponent and infinitely many lengths is equivalent to the
+search assumption in \cite{wit}. The linear-size circuit of Section~7
+concerns this construction only. It gives no solver on the whole
+promise of uniquely satisfiable formulas.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}
+\bibitem{filmus} Y. Filmus.
+\href{https://yuvalfilmus.cs.technion.ac.il/Manuscripts/Smolensky.pdf}{Smolensky's lower bound}.
+Notes on the dimension method and probabilistic approximation of modular circuits.
+\bibitem{aw} J. Alman and R. Williams.
+\href{https://arxiv.org/abs/1507.05106}{Probabilistic polynomials and Hamming nearest neighbors}.
+2015. We use the symmetric function theorem over arbitrary fields.
+\bibitem{host} Kernel R.
+\krref{papers/image-hardness/main.pdf}{The image of a random group-product map}.
+Presence lines in the construction of $H_N$ and the proposition
+\emph{Reading a forced variable} for $H_N^*$. Revision \texttt{ee5449c}.
+\bibitem{bit} Kernel R. \emph{How many examples can a circuit memorize?}
+Companion preprint, Sections 2, 4--6, 2026.
+\bibitem{wit} Kernel R. \emph{A common batch for unique witnesses}.
+Companion preprint, Sections 3--7, 2026. See the references there for
+the Goldreich--Levin decoder and the population argument.
+\end{thebibliography}
+\endgroup
+\roles
+\end{document}

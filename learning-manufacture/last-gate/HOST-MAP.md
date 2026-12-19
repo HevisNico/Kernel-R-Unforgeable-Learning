@@ -4082,7 +4082,9 @@ or abstracts), except where marked.
 - **Random versus designed hosts** (§1.12): a projection reduction from 3-SAT to membership in
   Im F_H on random hosts (NC¹-hardness is proved, §3.3‴); (DISC₂′); the weak bound of Theorem M1, or
   of Theorem M2 (ω(m), or (C_{G,A} + γ)m), for some κ(δ); explicit gadgets for S₃, A₄ and S₄; a
-  common batch of O(s + 1) formulas.
+  quantitative rate for sublinear common batches in the parity characterization (§1.12).
+  The [common batch preprint](../../papers/common-batches/witnesses.pdf#page=3) gives s rows
+  under the search assumption, and o(s) along a subsequence without a prescribed rate.
 - **The erased bit** (§3.6):
   - (Corr_{2,3}) at the rate C·d/√n under the uniform law (Theorem B gives 903(d/√n)^{1/2}), and the
     weak form C_q(d/√n)^{1/2} for all primes p ≠ q; the rate 1 − O(1/√log n) in the host; ACC⁰.
