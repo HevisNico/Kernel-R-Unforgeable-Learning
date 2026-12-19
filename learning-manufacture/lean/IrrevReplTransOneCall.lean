@@ -217,6 +217,36 @@ theorem exists_expurgate (hP : ∀ x y, 0 ≤ P x y) :
   have : e a ∈ K := hSK (S.orderEmbOfFin_mem hS a)
   exact (mem_filter.1 this).2
 
+/-- **Fewer messages**: any `M' ≤ M` messages can be kept without increasing the maximal
+error. -/
+theorem exists_restrict_le (hP : ∀ x y, 0 ≤ P x y) {M' : ℕ} (hM' : 0 < M') (h : M' ≤ c.M) :
+    ∃ c' : OneCall α β, c'.M = M' ∧ c'.maxErr P ≤ c.maxErr P := by
+  refine ⟨c.restrict hM' (Fin.castLEEmb h), rfl, ?_⟩
+  rw [maxErr_le_iff]
+  exact fun a => (c.restrict_msgErr_le hP hM' _ a).trans (c.msgErr_le_maxErr _)
+
+/-! ### One message -/
+
+/-- The code with one message: a fixed input and the constant answer. -/
+def unit [DecidableEq α] (x₀ : α) : OneCall α β where
+  M := 1
+  pos := one_pos
+  enc _ x := if x = x₀ then 1 else 0
+  enc_nonneg _ x := by split_ifs <;> norm_num
+  enc_sum _ := by simp
+  dec _ _ := 1
+  dec_nonneg _ _ := zero_le_one
+  dec_sum _ := by simp
+
+theorem unit_bits [DecidableEq α] (x₀ : α) : (unit (β := β) x₀).bits = 0 := by
+  simp [bits, unit]
+
+theorem unit_maxErr [DecidableEq α] (x₀ : α) (P : α → β → ℝ) : (unit x₀).maxErr P = 0 := by
+  have h : ∀ a, (unit (β := β) x₀).msgErr P a = 0 := fun a => by simp [msgErr, unit]
+  refine le_antisymm ((maxErr_le_iff _).2 fun a => (h a).le) ?_
+  rw [← h ⟨0, one_pos⟩]
+  exact (unit x₀).msgErr_le_maxErr _
+
 end OneCall
 
 /-! ## Storage schemes with deadline one -/
