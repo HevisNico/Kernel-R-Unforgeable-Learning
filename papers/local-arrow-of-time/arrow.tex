@@ -1,0 +1,1275 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Can every local observer miss the arrow of time?},
+pdfsubject={Local observation, entropy rate and the geometry of interactions}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.18}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Local observation and the arrow of time}
+\fancyhead[R]{\color{teal}\caps{Proposed proof}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\KL}{D}
+\newcommand{\unif}{\mathrm{Unif}}
+\newcommand{\bern}{\mathrm{Bern}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\sg}{\sigma}
+\newcommand{\cf}{\mathcal F}
+\newcommand{\graph}{\mathcal G}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\LL}{\log_2(1/\eta)}
+\newcommand{\prl}{https://doi.org/10.1103/xgkj-dxzh}
+\newcommand{\early}{https://arxiv.org/abs/2505.10444}
+\newcommand{\parityref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/53283a9ea7c0d1f72d822416856dec5ea6084342/papers/randomized-boolean-branching-programs/parity-trees/main.tex}
+\newcommand{\closeref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d8fb8a81cefa33dc4fe39db5ec309fa697e3b496/papers/pair-closure-rank/closure.tex}
+\newcommand{\resetref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4d34a13bc6a59d38702954dc7ee37cd4060771e6/papers/hidden-anchor/reset.tex}
+\newcommand{\countref}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/243a32ef7690039d1908307d324dce8bbdeccc5e/papers/collective-counts/counts.tex}
+\newcommand{\expref}{https://www.ias.edu/sites/default/files/math/csdm/05-06/shoory_expander_graphs_and_their_applications.pdf}
+\definecolor{rust}{HTML}{AB492D}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{overview}
+{\color{teal}\caps{Statistical physics \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+Can every local observer\\miss the arrow of time?\par}
+\vspace{5pt}
+{\large\itshape A geometric criterion for inferring memory and irreversibility\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+Watch a network of binary variables. At each tick choose any
+$k$ sites, even far apart. Move the sensors, inspect old frames,
+collect arbitrarily many independent movies. Each reading of a
+new site in a frame is a fresh fair bit. Does the system forget
+its past? Would a movie played backwards look the same?
+
+\band{On some networks these records are consistent with all
+three systems below. Each has the same uniform distribution
+at every instant. All three use only bounded-range updates
+and fresh independent random sources at the sites.}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+System & Information across a step & Time asymmetry\\
+\midrule
+Fresh noise & $0$ & $0$\\
+Reversible & $\Theta(n)$ & $0$\\
+Irreversible & $\Theta(n)$ & $\Theta(n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last two have identical entropy rates and mixing profiles.
+Yet two complete frames of the last system reveal their order
+with error exponentially small in the number $n$ of sites.
+On bounded-degree expanders the sensor budget can be a fixed
+positive fraction of $n$. In a 96-bit example three sensors give
+chance accuracy. A test on two full frames errs less than $0.025\%$
+of the time (page~\pageref{device}).
+
+\sub{When can this happen?}
+We give a necessary and sufficient condition on the network
+family. If cutting arbitrarily few edges per site leaves pieces
+of bounded size, local two-frame data determine entropy rate
+and time asymmetry per site to arbitrary accuracy. Whenever
+this condition fails, we construct the three systems above
+for growing $k$. The same boundary governs a hierarchy of
+irreversibility bounds based on observable expectations.
+
+\smallskip
+{\small\color{slate}Kernel R \enspace / \enspace Coordinated by Nicolas Breuillaud
+\enspace / \enspace 17 December 2026\par
+We measure time asymmetry by path relative entropy with fixed site
+labels. A conversion to physical heat would require further assumptions.}
+
+\clearpage\linespread{1.26}\selectfont
+\pg{Systems, observations and time reversal}\label{model}
+Let $G=(V,E)$ be a known finite undirected graph with $n$ sites,
+degree at most $D$, and closed balls $B_R(v)$. The entire state is
+$X\in\F^V$. At each discrete step draw independent random variables
+$U_v$ at the sites, independent of the past. The next state $Y$ obeys
+\[
+             Y_v=f_v(X_{B_R(v)},U_{B_R(v)}).                      \tag{1}
+\]
+The rules may differ by site. Neighboring outputs may use the same
+fresh variable. Only $X$ persists. The range $R$ is fixed independently
+of $n$. Assume positive transition probabilities $P(y\mid x)$ and
+the uniform bound
+\[
+   \Pr[Y_v=a\mid X=x,Y_{V\setminus\{v\}}=z]\ge\eta>0              \tag{2}
+\]
+for both bits and all settings. For example, independent final flips
+of probability $\eta\le1/2$ suffice. Averaging gives the same bound
+under any partial conditioning on other outputs.
+
+\sub{What is to be inferred?}
+Use the unique stationary law $\pi$. All logs and divergences are
+in bits. Let $J(x,y)=\pi(x)P(y\mid x)$ and $J^\rev(x,y)=J(y,x)$.
+Define the entropy rate and time asymmetry per site by
+\[
+ h=\frac{H(Y\mid X)}n,\qquad
+ \sg=\frac{\KL(J\Vert J^\rev)}n
+     =\frac1n\E_J\log\frac{P(Y\mid X)}{P(X\mid Y)} .             \tag{3}
+\]
+Stationarity cancels the expected log ratio of endpoint masses.
+For a path of $T$ steps the divergence from its reversal is $Tn\sg$.
+Thus $\sg=0$ exactly under detailed balance. We reverse time with
+all variables even and sites fixed. For uniform $\pi$, $1-h$ is
+the mutual information per site between consecutive states.
+
+\sub{What is given?}
+The local data at budget $k$ consist of the laws $J_B$ of $(X_B,Y_B)$
+for every set $B$ of at most $k$ sites. Different panels need never be
+read together. We first use exact laws. Section~\ref{sample} treats
+finite samples. In the converse we allow a much stronger observer.
+
+\sub{Three changes of observation protocol}
+Section~\ref{parities} allows global parity measurements.
+Section~\ref{temporal} lets a system use several previous frames
+and asks what happens if only one frame per hundred is incomplete.
+Section~\ref{cohort} considers anonymous counts from the same
+batch of movies. Those counts can reveal the direction even
+when every corresponding probability is uninformative.
+
+\pg{The geometric criterion}\label{criterion}
+Write $a_k(G)$ for the minimum number of edges per site crossing
+a partition into sets of size at most $k$. A bounded-degree family
+$\graph$ is \emph{hyperfinite} when
+\[
+                       \lim_{k\to\infty}\sup_{G\in\graph} a_k(G)=0 .
+\]
+Equivalently one can delete at most $\epsilon n$ edges and leave
+components of bounded size depending only on $\epsilon$ and the
+family. Paths and fixed-dimensional grids have this property.
+Expander families do not.
+
+\sub{Theorem 1. Local inference}
+For a bounded-degree graph family the following are equivalent.
+\begin{enumerate}
+\item The family is hyperfinite.
+\item For every fixed $R,\eta$ and every $\epsilon>0$ some budget
+$k$ independent of $n$ suffices to estimate $\sg$ from the local data
+to absolute error $\epsilon$, uniformly over (1)--(2).
+\item The same holds for $h$.
+\item The same holds for predicting the full transition law, with
+loss $\max_{x,y} n^{-1}|\log(P(y\mid x)/Q(y\mid x))|$
+for a positive predicted kernel $Q$.
+\end{enumerate}
+The equivalences still hold restricting to uniform stationary
+laws. In that case item 3 also concerns how much information
+the present carries about the next instant.
+
+\band{There is an equivalent criterion in terms of the
+nonequilibrium maximum entropy bound of
+\href{\prl}{Aguilera, Ito and Kolchinsky}. For each accuracy,
+bounded spatial order captures the full time asymmetry per site
+on sufficiently long movies, uniformly over the model,
+exactly on hyperfinite families. See Section~\ref{maxent}.}
+
+\sub{Quantifiers}
+The graph is available in full. There is no efficiency requirement
+on finding a partition. The theorem concerns what observations
+identify. Failure means that \emph{some} fixed range and noise
+bound admit counterexamples on a subsequence. It makes no claim
+that every process on such graphs is hard to observe.
+
+\pg{A finite statement of the obstruction}\label{obstruct}
+\sub{Theorem 2. Three systems with identical observations}
+Fix a degree bound $D\ge2$ and $a>0$. There are constants
+$R,C,c>0$ depending only on $D,a$. Whenever $a_K(G)\ge a$ for
+a sufficiently large integer $K$, let $k=\lfloor K/C\rfloor$.
+On this very graph there are three stationary systems satisfying
+(1)--(2) at range $R$ with $\eta=1/32$ and uniform $\pi$.
+
+\begin{enumerate}
+\item The first system draws a fresh uniform state every step.
+The second is reversible. The third has $\sg\ge c$.
+The last two have the same $h\le 1-c$.
+\item For every input state and every set of at most $k$ sites
+the next values are independent fair bits in all three systems.
+Their reversed chains have the same property. Any observation of
+at most $k$ sites per frame has exactly the fresh-noise law, even
+with adaptive choices and arbitrarily many frames.
+\item The last two systems have identical distributions of path
+probability masses up to a permutation, for every length. They
+have the same total variation distance to stationarity from
+every start at each time and mix to error $1/4$ in $O(\log n)$ steps.
+\item With equal priors, the order of two full consecutive frames
+of the third system can be decided with error at most $2^{-cn}$.
+Each update uses at most nine independent fair bits per site
+and includes independent final flip noise.
+\end{enumerate}
+
+\sub{How the proof fits together}
+Small cuts leave few boundary sites. Discarding these sites
+gives a product likelihood whose error is uniformly small.
+In the other direction, the failure of small cuts yields a
+large region where all small sets expand. There we construct
+local random bits whose small projections are uniform but whose
+joint entropy is low. Three copies moving cyclically give an
+arrow of time that appears only in collective observations.
+
+\band{On an expander with at least $b|S|$ outgoing edges for
+$|S|\le n/2$, summing over parts gives
+$a_{\lfloor n/2\rfloor}\ge b/2$. Thus $k$ can be linear in $n$.}
+
+\pg{Cutting the graph controls the likelihood}\label{positive}
+Fix a partition $\BB$ into blocks of size at most $k$. For
+$B\in\BB$ put $I_B=\{v\in B:B_R(v)\subseteq B\}$. Write
+$b=n-\sum_B|I_B|$ and $L=\LL$. For a minimizing partition,
+\[
+                 b/n\le 2(D+1)^R a_k(G),                         \tag{4}
+\]
+since every omitted vertex lies within range of a cut endpoint.
+
+From $J_B$ form $p_B(y_{I_B}\mid x_B)$, the conditional law of
+the next interior. Every input pattern has positive probability.
+By (1) this is also the conditional law given the whole input.
+The interiors of different blocks use disjoint fresh sources,
+so their joint law given $x$ is exactly
+\[
+        A(x,y)=\prod_B p_B(y_{I_B}\mid x_B).
+\]
+Here $A$ ignores boundary outputs. By the chain rule on those
+outputs and (2),
+\[
+         -bL\le \log P(y\mid x)-\log A(x,y)\le 0.                \tag{5}
+\]
+Thus $Q(y\mid x)=2^{-b}A(x,y)$ is a normalized predictor
+with worst log error per site at most $bL/n$.
+
+\sub{Formulas using only two-frame panels}
+Define $f(x,y)=\log A(x,y)-\log A(y,x)$. Then
+\[
+ \begin{aligned}
+  0&\le h-\frac1n\sum_B H(Y_{I_B}\mid X_B)\le b/n,\\
+  \left|\sg-\frac1n\E_J f(X,Y)\right|&\le bL/n .
+ \end{aligned}                                                    \tag{6}
+\]
+The first error is the conditional entropy of $b$ omitted bits
+divided by $n$. The second follows by subtracting two remainders
+in the same interval in (5). Both expectations use only $J_B$,
+even for the terms evaluated in reverse order. Equations
+(4)--(6) prove the positive implications of Theorem~1.
+
+\band{The entropy-rate estimate needs no lower bound on transition
+probabilities. The uniform control of log likelihoods uses (2).
+No independence of the current sites is assumed.}
+
+\pg{How many observations are needed?}\label{sample}
+The two scalar estimates in (6) also admit a finite-sample
+version. Assume access to independent stationary pairs. For
+fixed $D,R,\eta$ and accuracy on a hyperfinite family, the number
+of site values read can be bounded independently of $n$.
+
+\sub{Sample a block by its size}
+Choose a vertex uniformly and take its block $B$. Divide each
+block contribution in (6) by $|B|$. Its expectation over the chosen
+vertex is the desired normalized sum. Each normalized entropy lies
+in $[0,1]$ and each normalized log ratio in $[-L,L]$ by (2).
+A bounded number of independent block choices therefore controls
+the sampling error by Hoeffding's inequality.
+
+\sub{Estimate a contribution without knowing the kernel}
+At fixed block size $j\le k$ and interior $I$, consider the compact
+set of pair laws with both frame marginals equal and each pair
+atom at least $\eta^{2j}$. It contains the true panel law. Indeed
+any given $j$ output bits have conditional mass at least $\eta^j$,
+and stationarity gives the same minimum for the input.
+
+Both block contributions are continuous on this set, hence
+uniformly continuous, jointly over the finitely many $j,I$.
+For each chosen block draw independent pairs and project their
+empirical table onto this set in $\ell^1$. The distance to the true
+table is at most twice the empirical error. With at most $4^k$
+cells, a union bound and Hoeffding's inequality give any prescribed
+accuracy and confidence using a number of pairs depending only
+on $k,\eta$, the accuracy and the confidence.
+
+Choose the cut error, block sampling error and table error each
+below one third of the requested tolerance. This proves the claim.
+The dependence on $k$ can be exponential or worse.
+
+\band{One long stationary trajectory is a different sampling
+protocol. For each fixed finite positive chain the empirical
+tables converge by ergodicity. The preceding sample guarantee
+does not supply a uniform mixing time for arbitrary chains.}
+
+\pg{An existing hierarchy of irreversibility bounds}\label{maxent}
+Let $M$ be the stationary law of a path $X_0,\ldots,X_T$,
+$T\ge1$, and $M^\rev$ its reversal. Use as observations all
+indicators of patterns on at most $k$ sites per frame. The
+sites may differ across frames. The normalized
+\href{\early}{nonequilibrium maximum entropy bound} of
+Aguilera, Ito and Kolchinsky, equation (2), becomes
+\[
+   S_{k,T}=\frac1{nT}\min_{N}\KL(N\Vert M^\rev),                 \tag{7}
+\]
+where $N$ ranges over path laws matching every such expectation
+under $M$. The candidate $M$ gives $0\le S_{k,T}\le\sg$.
+There is no Markov assumption on $N$.
+
+\sub{Theorem 3. Convergence or complete loss}
+For a partition as in Section~\ref{positive},
+\[
+                 0\le \sg-S_{k,T}\le 2bL/n + L/T .              \tag{8}
+\]
+For uniform stationary laws omit $L/T$. The estimate holds even
+if the only constraints are the consecutive pair laws within
+the chosen blocks. For the third system of Theorem~2 the full
+hierarchy (7) gives zero at its stated budget for \emph{every}
+$T$, despite $\sg\ge c$.
+
+\key{Proof}
+Write $F=\sum_{t<T} f(X_t,X_{t+1})$. Every feasible $N$ satisfies
+$\E_N F=\E_M F\ge T(n\sg-bL)$ by (6). Pointwise,
+\[
+   \log(M/M^\rev)\ge
+       F-TbL+\log\!\big(\pi(X_0)/\pi(X_T)\big).
+\]
+The endpoint term is at least $-nL$ by stationarity and (2), and
+zero for uniform $\pi$. Now use
+$\KL(N\Vert M^\rev)=\KL(N\Vert M)+\E_N\log(M/M^\rev)$.
+Conversely in Theorem~2, $M^\rev$ itself satisfies the constraints
+since all observed patterns are uniform in both directions.
+\hfill$\square$
+
+\band{Equation (7) uses the reverse law as reference. Computing
+its exact value may require global information. The local
+formulas in (6) are directly observable. Equation (8) bounds
+the information captured by the hierarchy.}
+
+For precision, convergence means that for every fixed $R,\eta$
+and tolerance $\epsilon>0$ there are $k,T_0$ independent of $n$
+with $\sg-S_{k,T}\le\epsilon$ for all admitted systems and
+all $T\ge T_0$. This follows from (4) and (8) on hyperfinite
+families. Theorem~2 gives the converse even with uniform $\pi$.
+
+\pg{A six-bit experiment}\label{toy}
+Group six sites into pairs $A,B,C$. A noise pair $Z$ starts
+as two copies of a common fair bit. Flip each copy independently
+with probability $p=1/32$. The two bits are individually fair.
+Their parity is one with probability $e=2p(1-p)=31/512$.
+Make three independent noise pairs at each tick. Add them
+bitwise modulo two to the indicated predecessors.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\foreach \offset/\title in {0/Stay in place,7.3/Move cyclically}{
+ \begin{scope}[shift={(\offset,0)}]
+ \node[text=navy,font=\bfseries\sffamily\small] at (0,1.15){\title};
+ \foreach \a/\x in {A/-1.85,B/0,C/1.85}{
+  \node[fill=light,draw=teal,rounded corners=3pt,minimum width=12mm,
+        minimum height=7mm,text=navy] at (\x,.38){$\a$};
+  \node[fill=light,draw=teal,rounded corners=3pt,minimum width=12mm,
+        minimum height=7mm,text=navy] at (\x,-1.7){$\a'$};
+  \node[text=teal] at (\x,-2.36){$+Z_{\a}$};
+ }
+ \end{scope}}
+\foreach \x in {-1.85,0,1.85}{\draw[->,>=stealth,teal,line width=1.3pt]
+(\x,-.06)--(\x,-1.28);}
+\foreach \x/\y in {5.45/7.3,7.3/9.15,9.15/5.45}{
+ \draw[->,>=stealth,rust,line width=1.3pt,preaction={draw=white,line width=4pt}]
+ (\x,-.06)--(\y,-1.28);}
+\end{tikzpicture}
+
+{\small\color{slate}Arrows give the input pair used at each
+destination. Each destination receives its own noise pair.}
+\end{center}
+
+Start with six independent fair bits. A sensor reading any one
+site each tick sees independent fair bits in both experiments,
+even if it changes location. Now compare the parity of $A$
+with the parity of $B'$ in the cyclic experiment. They agree
+with probability $1-e$ forward, and exactly $1/2$ backward.
+A single collective statistic sees a direction.
+
+\sub{How large is the difference?}
+Let $H_2$ denote binary entropy. In both experiments adjacent
+frames share $3(1-H_2(e))\simeq2.01$ bits. The first is reversible.
+For the cyclic system the divergence per step is
+\[
+          6\sg=3(1/2-e)\log\frac{1-e}{e}\simeq5.22\ \text{bits}.
+\]
+Section~\ref{rotate} derives both identities. The small experiment
+uses only one hidden relation per pair. The challenge is to
+retain a positive density of such information while defeating
+an increasing number of sensors.
+
+\pg{Converting spatial dependence into a time arrow}\label{rotate}
+Use three groups of $m$ sites each. Write $\lambda$ for the
+uniform law on $\F^m$. Take any strictly positive noise law $q$
+there and let $Z$ consist of three independent draws from $q$.
+Use new noise at every step. Write $T(x_1,x_2,x_3)=(x_3,x_1,x_2)$.
+The reversible and cyclic rules on the $3m$ sites are
+\[
+         Y=X+Z,\qquad Y=TX+Z,                                  \tag{9}
+\]
+respectively. Reset any other sites independently to fair bits.
+Both kernels preserve the uniform law. The first kernel is
+symmetric since addition and subtraction agree.
+
+\sub{Lemma 4. Two directions and one noise law}
+Both rules give $I(X;Y)=3(m-H(q))$. For the cyclic rule,
+\[
+   n\sg=3\big(\KL(q\Vert\lambda)+\KL(\lambda\Vert q)\big).        \tag{10}
+\]
+Indeed the forward likelihood uses the three noise words
+$Y_i+X_{i-1}$, with indices modulo three. Each residual in the
+backward likelihood,
+\[
+                  X_i+Y_{i-1}=X_i+X_{i-2}+Z_{i-1},
+\]
+is individually uniform since $X$ is uniform and independent
+of the noise. Taking the expected log ratio gives three times
+$\E_q\log q-\E_\lambda\log q$, proving (10). The mutual
+information identity follows by conditioning on $X$.
+In Section~\ref{toy}, $q$ is uniform within each parity class,
+so (10) reduces to the divergence formula for a biased bit.
+
+\sub{What else can be kept identical?}
+Apply $T^{-t}$ to frame $t$ of the cyclic system, leaving reset
+sites alone. The result follows the first rule because
+$T^{-t}Z$ has the law of $Z$. This bijection preserves the list
+of path masses, even on any chosen subsequence of frames.
+At every time it preserves distance to uniform from the same
+initial state.
+
+\band{The bijection changes the names of the sites as a function
+of time. Reversal in (3) uses the same physical labels at every
+time. The distinction is essential.}
+
+\pg{What any sequence of local tests can see}\label{observer}
+Assume that every projection of $q$ to at most $k$ coordinates
+is uniform. Then, for any fixed input, any $k$ next sites are
+uniform under either rule (9). This remains true in reverse.
+Indeed, given $Y$, the noise retains its original law under
+uniform stationarity and the predecessor is obtained using
+$T^{-1}$ in the cyclic case.
+
+\sub{From one step to arbitrarily long records}
+Specify a finite set of observations at times $0,\ldots,t$, at
+most $k$ sites per frame. Given the entire past, the specified
+pattern at the last time has probability $2^{-j}$ for $j$
+distinct sites. Peel off the times in reverse chronological
+order. The joint probability is precisely the product for
+independent fair bits.
+
+Fix the observer's private coins. A consistent adaptive transcript
+fixes one such pattern, regardless of the order in which the
+frames were inspected. Repeated observations give the same answer.
+This proves equality of all transcript laws, including unbounded
+sequences by their finite cylinders. For controlled experiments
+one may even supply an arbitrary complete input on each new
+trial and read up to $k$ output sites. With fresh randomness every
+trial has the same response law. This allows interventions on
+the input, with no access to the internal noise.
+
+\sub{One full transition can suffice}
+Suppose $q$ is obtained from a uniform word of a binary space
+$W\subseteq\F^m$ of dimension at most $m/4$, followed by
+independent flips with probability $1/32$. Then
+\[
+       H(q)\le m/4+m H_2(1/32)<0.46m .                          \tag{11}
+\]
+In the cyclic chain test whether $Y_2+X_1$ is within Hamming
+distance $m/16$ of $W$. Forward, the probability of failure
+is at most $\exp(-2m/32^2)$ by Hoeffding. In reverse the word is
+uniform, so the probability of passing is at most
+\[
+             2^{-m}\,2^{m/4}\,2^{mH_2(1/16)}<2^{-0.4m}.
+\]
+The ball bound follows by applying the binomial theorem at
+probability $1/16$. This is a statistical test. It need not
+be an efficient decoding algorithm.
+
+\pg{Finding a region that expands}\label{peel}
+We build the noise of Section~\ref{observer} on any graph satisfying
+the finite cut hypothesis of Theorem~2. The sites of all three
+groups must lie on the given graph. A random bit may be used
+only within a fixed graph radius of its source.
+
+\sub{A large induced subgraph}
+Suppose $a_K(G)\ge a$. While possible remove a nonempty set
+$S$ of size at most $K$ with fewer than $a|S|/2$ edges to the
+rest of the current graph. The removed sets together with all
+remaining singletons form an admissible partition. Their crossing
+edges number at most $an/2+D|H|/2$ for the remaining induced
+subgraph $H$, writing $|H|$ for its vertex count. Thus
+\[
+ |H|\ge an/D,\qquad
+ |B_1(S)|\ge(1+\gamma)|S|,\quad \gamma=a/(2D)                   \tag{12}
+\]
+for every $S\subseteq H$ of size at most $K$. Here and below
+balls in this construction use distances in $H$. Each new
+vertex accounts for at most $D$ outgoing edges. Every component
+of $H$ has more than $K$ vertices.
+
+\sub{Placing triples and random sources}
+Write $v_j=(D+1)^j$, an upper bound on the size of a radius-$j$
+ball. Take a maximal set $A$ of centers at pairwise distances
+greater than four. Its radius-four balls cover $H$, so
+$M=|A|\ge |H|/v_4$. Its radius-two balls are disjoint. Choose
+three distinct sites in each, possible when $K\ge2$.
+These triples give the three groups by taking one site from
+each triple in turn.
+
+Take $s=8v_4$ and $K\ge s$. Choose a maximal set $B$ of source
+sites at pairwise distances greater than $2s$. Their radius-$s$
+balls are disjoint and contain at least $s+1$ vertices each,
+by connectivity within components. Consequently
+\[
+          |B|\le |H|/(s+1)\le M/8,\qquad B_{2s}(B)=H .
+\]
+A site may play both roles. Source bits are fresh random inputs
+and occupy no extra persistent state.
+
+\pg{Many uniform projections from few local coins}\label{matrix}
+\sub{Lemma 5. A binary matrix on the prescribed graph}
+For some constants $r,C$ depending only on $D,a$ there are
+$m\ge M/2$ of the centers and a binary matrix $A_0$ with those
+rows and columns indexed by $B$. Each row uses only sources
+within distance $r$. Every set of at most $k=\lfloor K/C\rfloor$
+rows is linearly independent.
+
+\key{Proof}
+Take an integer $j$ sufficiently large and put $r=2s+j$, $C=v_j$.
+For any nonempty set of centers $S$ of size at most $k$,
+$|B_j(S)|\le v_j|S|\le K$, so all $j$ growth steps in (12)
+apply. Every vertex of $B_j(S)$ is covered by a radius-$2s$
+ball of a source within distance $r$ of $S$. Thus
+\[
+   |B\cap B_r(S)|\ge \frac{(1+\gamma)^j}{v_{2s}}|S|
+                                  =u|S|.
+\]
+Choose $j$ so $u\ge 2\log v_{2r}+4$. This is possible since
+the left side grows exponentially in $j$ and the threshold
+grows linearly.
+
+On all $M$ rows fill allowed entries independently with fair
+bits and all others with zero. For fixed $S$ the row sum is
+zero with probability $2^{-|B\cap B_r(S)|}$, by column
+independence. Join centers at distance at most $2r$. Components
+of $S$ in this auxiliary graph have disjoint possible columns,
+so it suffices to exclude connected zero sums.
+
+At size $l$ there are at most $M v_{2r}^{2(l-1)}$ connected
+sets. A traversal of a spanning tree visits exactly such a set
+in $2(l-1)$ steps. The expected number of connected zero sums
+through size $k$ is therefore at most
+\[
+             M\sum_{l\ge1} v_{2r}^{2(l-1)} 2^{-ul}< M/2.
+\]
+Fix a realization with fewer than $M/2$ such sets. Delete a row
+from each offending set, taking the union of the deletions.
+No new dependence can appear. This proves the lemma.
+\hfill$\square$
+
+\pg{Putting the systems on the network}\label{install}
+Use the $m$ surviving triples. For each of the three groups
+take independent fair source bits $U$ on $B$ and noise
+\[
+             Z=A_0 U+E,\qquad E\sim \bern(1/32)^{\otimes m}
+\]
+with all final flips independent. Put $W=\operatorname{im}A_0$.
+Its dimension is at most $|B|\le M/8\le m/4$. The uniform
+image of $A_0$ projects uniformly on every $k$ coordinates by
+Lemma~5. Independent flips preserve those projections. Thus
+Sections~\ref{rotate}--\ref{observer} apply.
+
+The range $R=\max(4,r+2)$ suffices. Members of one triple are
+within four steps, and the sources used at a center are within
+$r+2$ steps of its three outputs. Give each source three fair
+bits. At each site another five fair bits implement the final
+flip by testing whether all five are zero. Allow one further fair bit per site for a reset before
+the final flip. The matrices are fixed when the system is built.
+
+\sub{Noise, mixing and inference}
+Each last flip remains independent given the input and all
+other outputs. Hence (2) holds everywhere. There are no
+unobserved state variables evolving between steps.
+
+Condition on all source words over $t$ steps. Each final active
+bit is a fixed bit plus the parity of $t$ independent flips along
+a permutation path. Distinct paths use disjoint flips. A product
+coupling bounds distance to uniform by
+$3m(1-2/32)^t/2$ for $t\ge1$. Together with $m\ge an/(2Dv_4)$,
+(10)--(12) give all claims of Theorem~2, reducing $c$ if needed.
+
+If hyperfiniteness fails, some $a>0$ works for unbounded $K$
+and suitable graphs. The three systems agree on all panels but
+differ by constants in $h$ and $\sg$. A common predictor in
+item 4 within $\epsilon$ of both fresh noise and the cyclic
+kernel would give $|\log(P(y\mid x)/2^{-n})|\le 2n\epsilon$
+everywhere. Averaging under the cyclic law yields
+$1-h\le 2\epsilon$, impossible for $\epsilon<c/2$. This
+completes Theorem~1 and the converse for (8). \hfill$\square$
+
+\pg{How much can a line hide?}\label{line}
+Consider paths, range three and fixed $0<\eta<1/2$. Measure
+uncertainty by the largest gap between the quantities of two
+models with identical budget-$k$ data, over all path lengths.
+
+\sub{Proposition 6. The optimal order is $1/k$}
+For both $h$ and $\sg$ the uncertainty is $\Theta_\eta(1/k)$.
+Partitioning a path into intervals of length $k$, with a possible
+short last part, leaves at most $6n/k$ boundary sites. This
+gives the upper bounds by (6).
+
+For the lower bounds put $m=k+1$. Arrange the three groups
+in (9) on a path of $3m$ sites in interleaved order, one triple
+at each successive position along the path. On each group take
+$q$ uniform within each parity class, with odd mass $\eta$.
+This law uses only local coins. Put independent fair bits
+$U_1,\ldots,U_{m-1}$ at the first $m-1$ group sites and an
+independent $\bern(\eta)$ bit $E$ at the last. Output the noise
+\[
+           (U_1,U_1+U_2,\ldots,U_{m-2}+U_{m-1},U_{m-1}+E),
+\]
+with only the first and last entries for $m=2$. Successive
+sites of a group are three steps apart. Each assignment of the
+other bits leaves conditional probabilities $\eta,1-\eta$ at
+the missing site. This verifies (2) for the kernel, although
+this example does not require independent flips at every site.
+
+Every proper projection of $q$ is uniform. Against fresh noise,
+the cyclic system has identical local movies but gaps
+\[
+     1-h=\frac{1-H_2(\eta)}{m},\qquad
+     \sg=\frac{(1/2-\eta)\log((1-\eta)/\eta)}m .                 \tag{13}
+\]
+This proves the claim, even with repeated or controlled observations
+as in Section~\ref{observer}.
+
+\band{Strict positivity alone is insufficient for time asymmetry.
+Set $\eta=2^{-m}$ in this construction. Every transition remains
+possible and $\sg\to1/2$ bit per site as $k$ grows.}
+
+\pg{Fast mixing and independent updates}\label{regimes}
+\sub{On expanders a constant number of steps suffices}
+The systems of Theorem~2 can lose essentially all information
+about their start in a fixed number of steps, even when adjacent
+frames share a linear number of bits. Suppose $k\ge\alpha n$.
+The characters $\chi_u(z)=(-1)^{u\cdot z}$ of a single group
+have means under $q$ given by
+\[
+          \widehat q(u)=\id_{\{u\in W^\perp\}}(1-2/32)^{|u|}.
+\]
+This follows by averaging over the uniform space and the independent
+flips. For nonzero $u$ of weight at most $k$ the mean vanishes
+by uniform projection. At time $t$ from a fixed start, the
+noise on one group is a sum of $t$ independent copies, with
+character means $\widehat q(u)^t$.
+
+By Cauchy--Schwarz and Parseval the total variation distance
+on that group to uniform is at most
+\[
+      \tfrac12\left(\sum_{u\ne0}\widehat q(u)^{2t}\right)^{1/2}
+          \le 2^{m/2-1}(1-2/32)^{t(k+1)} .
+\]
+The three groups use disjoint noise words. Adding these bounds
+gives exponentially small total variation at a sufficiently
+large constant $t=t(\alpha)$. Thus the obstruction can coexist
+with rapid loss of initial information.
+
+\sub{If the outputs are conditionally independent}
+Suppose instead that fresh randomness may be used only by the
+site at which it is drawn. Then
+\[
+           P(y\mid x)=\prod_v p_v(y_v\mid x_{B_R(v)}).
+\]
+Each factor can be read from a panel of size at most $(D+1)^R$.
+Equations (3) then give both quantities exactly on every graph.
+For the reversed log term one uses the same factor with the
+two frames exchanged.
+
+\band{Local dependence on the previous state and local sharing
+of new randomness play different roles. Our converse uses the
+latter. It permits neither a hidden state with its own memory
+nor a random source available everywhere.}
+
+\pg{A nearest-neighbor version}\label{nearest}
+The radius in Theorem~2 can be large. If one allows a fixed
+finite alphabet depending on $D,a$, radius one suffices.
+Here a sensor reads the entire symbol at a site. In (2) the
+lower bound applies to each possible symbol.
+
+\sub{Proposition 7. Trading range for alphabet size}
+Under the same cut hypothesis as Theorem~2 there are three
+such nearest-neighbor chains with identical observations up to
+$K$ sites per frame and positive gaps per site in entropy rate
+and time asymmetry. The gaps and the alphabet are independent of $K$.
+
+\key{Proof}
+Take $H,\gamma$ from (12). Choose a rational $\theta$ strictly
+between $1/(1+\gamma)$ and one. Put $\delta=(1-\theta)/2$.
+Use $d$ rows and $\theta d$ source columns per vertex of $H$,
+with $d$ a large fixed multiple of the denominator. Fill the
+matrix blocks for equal or adjacent vertices by independent fair
+bits, setting the rest to zero.
+
+For a set $S$ of $l\le K$ row vertices, a dependence supported
+on precisely those vertices has probability at most
+\[
+            2^{dl-\theta d|B_1(S)|}
+                  \le 2^{-dl(\theta(1+\gamma)-1)}.
+\]
+There are at most $2^{dl}$ choices of row coefficients, and
+each column in the neighborhood sees at least one selected
+random entry. As in Lemma~5 it suffices to count sets connected
+within distance two, at most $|H|v_2^{2(l-1)}$. Taking $d$ large
+makes the sum of expected counts less than $\delta|H|$.
+Delete one row vertex per offending set, retaining all sources.
+
+On the remaining $m\ge(1-\delta)|H|$ vertices the image has
+dimension at most $\theta dm/(1-\delta)$. Use three groups of
+$d$ bits \emph{at each vertex}, cyclically shifted there, and
+reset other vertices. Choose fixed $p>0$ small enough that
+$H_2(p)<1-\theta/(1-\delta)$, and add independent flips.
+The conditional floor is at least $p^{3d}$. Lemma~4 with
+word length $dm$ gives the gaps. Any $K$ vertices have uniform
+projection by the deletion step. \hfill$\square$
+
+\pg{What agreement between neighbors tells us}\label{agreement}
+A separate question in network economics asks how well neighbors
+can coordinate using local information. The geometric criterion
+in Theorem~1 has an equivalent formulation in this language.
+
+Give each vertex an independent private seed. Let $A_v$ be a
+fair binary action computed from seeds within distance $r$.
+Write $d_e=\Pr[A_v\ne A_w]$ for $e=vw$. Set $k=(D+1)^r$.
+
+\sub{Corollary 8. From coordination to time asymmetry}
+For the range-$R$ dynamics of (1)--(2), some estimator from
+$k$-site panels has absolute error at most
+\[
+           \frac{4(D+1)^R L}{n}\sum_{e\in E}H_2(d_e)             \tag{14}
+\]
+for $\sg$. Thus local inference in Theorem~1 is possible exactly
+on families where bounded-range fair actions can make expected
+disagreements per site arbitrarily small. The coordinating actions
+need not be observations of the dynamics.
+
+\key{Proof}
+We recall the entropy argument for local coordination of
+\href{https://arxiv.org/abs/2606.01963}{Peretz and Kraizberg},
+following \href{https://www.tamuz.caltech.edu/papers/local_coordination.pdf}{Hutchcroft,
+Rospuskova and Tamuz}. Order the seeds $U_i$ and put
+$p_v(i)=I(A_v;U_i\mid U_{<i})$. These increments sum to one
+and vanish outside the radius-$r$ ball. The corresponding
+increments for $(A_v,A_w)$ dominate both lists entrywise and
+sum to $1+H_2(d_e)$. Hence $\TV(p_v,p_w)\le H_2(d_e)$.
+
+For the proof draw a common sequence of uniform indices and
+uniform thresholds in $[0,1]$. Each vertex takes the first index
+whose threshold is below its mass there. At the first acceptance
+by either endpoint, the probability of just one acceptance is
+$2\TV/(1+\TV)$. Partition by chosen index. Every part has at most
+$k$ sites, so $a_k\le 2\sum_e H_2(d_e)/n$. Use (4)--(6).
+
+Concavity makes the right side small when disagreements per
+site are small, padding the edge list by zeros up to $Dn$.
+Conversely, inside each connected piece after a small cut,
+all sites can copy one seed bit at bounded range. \hfill$\square$
+
+\pg{A reproducible test on 96 bits}\label{device}
+There is a small instance with a sharp change in what a sensor
+can see. Take three groups of 32 sites and the cyclic rule (9).
+Label the sites within each group by $v\in\F^5$. Draw a fresh
+uniform affine function $v\mapsto b+u\cdot v$ separately for
+each group at each step. Its 32 values give the noise word before
+independent flips of probability $1/32$. This is the first-order
+Reed--Muller code. It gives a finite example independent of the
+large constants in Lemma~5.
+
+\sub{Three observations per frame or four?}
+Any three distinct rows $(1,v)$ are independent. No two agree,
+and a sum of three has leading bit one. Thus three sensors give
+chance accuracy for the direction of time even on infinite
+records. Four rows at $0,e_1,e_2,e_1+e_2$ sum to zero. Read
+these four positions in group one in the first frame and group
+two in the second. The parity of their combined eight bits is
+odd with probability $(1-(15/16)^4)/2$ forward and $1/2$ backward.
+Repeated independent pairs therefore suffice for consistent
+direction detection with four sensors.
+
+\sub{One pair of frames}
+Test a residual word for distance at most two from the code.
+The 64 affine words have minimum distance 16, so their spheres
+of radius two are disjoint. The forward miss probability is at
+most $u_0=\Pr[\mathrm{Bin}(32,1/32)>2]$. The reverse pass
+probability is $v_0=64(1+32+496)/2^{32}$. Accept forward if
+any tested residual passes. For equal priors this gives
+\begin{center}
+\begin{tabular}{@{}lrc@{}}
+\toprule
+Sites per frame & Error bound & Value\\
+\midrule
+At most three & exact & $50\%$\\
+Four, parity test & $(2-(15/16)^4)/4$ & $30.69\%$\\
+One group, 32 & $(u_0+v_0)/2$ & $<3.87\%$\\
+All three groups, 96 & $(u_0^3+3v_0)/2$ & $<0.025\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last line uses independence forward and only a union bound
+backward. All values are analytic. The listed tests need not be
+optimal above three sensors.
+
+\pg{Even global parity measurements can be slow}\label{parities}
+A sensor might measure the parity of a whole set of sites. Exact hiding then fails in general.
+The independent final noise in Theorem~2 gives a different
+guarantee. We use the affine-cell viewpoint of
+\href{\parityref}{the Kernel R parity decision tree note}.
+
+\sub{Proposition 9. Joint probe budgets}
+Take either nontrivial chain constructed in Section~\ref{install}.
+Observe $N$ stationary frames in an arbitrary order. A deterministic
+or randomized tree may query coordinates or global binary parities.
+For every leaf and every frame allow at most $a\le k$ coordinate
+positions and at most $b$ further linearly independent parity
+constraints after fixing those positions. Then the transcript law
+has total variation distance from its fresh-noise counterpart at most
+\[
+          \frac N2(2^b-1)(15/16)^{k+1}.                        \tag{15}
+\]
+This also holds for reversed paths. Even parities spanning
+several frames are allowed if the stated ranks hold on restriction
+to each frame. On the expander examples one can take $a,b$
+linear and $N$ exponential in $n$ and still have vanishing error.
+
+\key{Proof}
+Fix a preceding state. A nonconstant sign character of weight at
+most $k$ has zero mean under the next-frame law. A character
+of weight $w$ has mean of magnitude at most $(15/16)^w$ by
+the final independent noise. Condition on $a'$ prescribed bits,
+$a'\le a$. Their event has mass $2^{-a'}$. Bounding each of the $2^{a'}$ terms from the indicator
+expansion separately could lose an exponential factor. The
+dual distance eliminates all but one term.
+
+Given the prescribed bits the free coordinates need not be
+uniform. For any parity on the free coordinates its conditional
+mean is a sum over completions of the parity mask on the prescribed
+positions. Only masks orthogonal to the product image space
+can contribute. There is at most one such completion, since
+two would differ by a nonzero dual word of weight at most $k$.
+Every nonzero completion has weight at least $k+1$.
+Thus every nontrivial conditional bias is at most $(15/16)^{k+1}$,
+regardless of how many of the $k$ allowed sites were fixed.
+
+\pg{Affine cells and whole movies}\label{hybrid}
+For clarity the image space in the preceding argument is
+$W^3$ times the full space on the reset sites, with an input-dependent
+translation. Orthogonality to this space is the condition for the
+character of its uniform word to have nonzero mean. The reversed
+law permutes the same construction. Writing $\rho=15/16$, the
+calculation for a nonzero mask $u$ on the unobserved sites and
+a prescribed pattern $z$ on sites $A$ is
+\[
+ \E[\chi_u(Y)\mid Y_A=z,X=x]
+ =\sum_{v:\,\mathrm{supp}(v)\subseteq A}
+       (-1)^{v\cdot z}\E[\chi_{u+v}(Y)\mid X=x].
+\]
+The right side has at most one nonzero term.
+
+\sub{A leaf and a time step}
+After the coordinate values are specified, take any nonempty
+affine cell of codimension $b'\le b$ on the remaining variables.
+Its normalized indicator is a sum of $2^{b'}$ signed characters
+from the row space, including the constant one. Relative to the
+uniform cell probability the absolute error is at most
+$(2^b-1)\rho^{k+1}$. This relative bound also holds for the whole
+leaf since the probability of the coordinate values is correct.
+
+Replace frames by independent uniform ones starting at the end.
+In each comparison fix the entire past and the already replaced
+future. Their joint law is common to the two experiments. The
+tree now partitions the one remaining frame into affine leaves.
+Summing the errors weighted by uniform leaf mass and dividing by
+two bounds total variation. Average over the fixed variables and
+the observer's coins, then sum over frames. The initial stationary
+frame is already uniform. This proves (15).
+\hfill$\square$
+
+\band{Up to $k$ ordinary site reads per frame cost no factor in
+(15), even if chosen before or after the parities. For instance
+$b=\lfloor k/32\rfloor$ and $N\le 2^{k/32}$ still give exponentially
+small error in $k$. This bound concerns parity sensors. An
+unrestricted nonlinear statistic of the entire transition can
+implement the direction test of Section~\ref{observer}.}
+
+\pg{What if 99 frames out of 100 are complete?}\label{temporal}
+The \href{\resetref}{hidden-anchor experiment} links several
+draws while preserving independence of every proper subcollection.
+A stationary version with overlapping time windows gives a second
+obstruction. We now allow memory of $d$ past frames for any
+fixed $d\ge1$. The memory is visible in the history.
+
+\sub{Proposition 10. Rare gaps in complete observation}
+Use the $m$ surviving centers of Lemma~5. At each center make
+$d+1$ tracks visible as a single symbol. Write $X_t^j$ for the
+$m$-bit word on track $j$ at time $t\in\mathbb Z$. All tracks
+$j<d$ are independent fresh words. On the last track set
+\[
+       X_{s+d}^d= Z_s+\sum_{j=0}^{d-1} X_{s+j}^j ,
+                    \qquad Z_s\sim q\ \text{independently}.       \tag{16}
+\]
+Use the local noise from Section~\ref{install}, drawn at the
+time it is needed. Other sites are fresh fair symbols. For each fixed $d$,
+the alphabet size and range are independent of $n$.
+
+Every $d$ complete frames, even nonconsecutive, are independent
+uniform. More strongly, allow complete frames except that in
+\emph{each} run of $d+1$ consecutive times at least one frame
+is read at at most $k$ sites. The entire observation law is
+then identical to fresh noise. This includes adaptive transcripts
+obeying the restriction on every path.
+
+\key{Proof}
+Partition all track words into disjoint tuples
+$(X_s^0,X_{s+1}^1,\ldots,X_{s+d}^d)$ indexed by $s$.
+These tuples are independent because they use disjoint innovations.
+Within one tuple the mass at $(x_0,\ldots,x_d)$ is
+\[
+                     2^{-dm}q(x_0+\cdots+x_d).
+\]
+Any $d$ words are uniform and independent. Given those $d$
+words the remaining word is a translate of $q$, uniform on every
+$k$ sites. Thus each allowed transcript has its fresh-noise
+probability by factoring across tuples.
+
+\band{For $d=99$ one can see 99 complete frames out of every
+100, plus any $k$ sites in each remaining frame, forever.
+The next page computes the time arrow in the complete movie.}
+
+\pg{Where temporal order first appears}\label{temporalproof}
+Let $M_l$ be the law of $l$ consecutive frames in (16).
+The preceding partition gives the exact formula
+\[
+   \KL(M_l\Vert M_l^\rev)
+     =(l-d)_+\big(\KL(q\Vert\lambda)+\KL(\lambda\Vert q)\big).     \tag{17}
+\]
+Here $\lambda$ is the uniform law on $\F^m$. To see this,
+divide the likelihood of the movie by the likelihood of fresh
+noise. Partial tuples are uniform and drop out. Each complete
+tuple contributes
+\[
+                 2^m q\left(\sum_{j=0}^d X_{s+j}^j\right).
+\]
+The reversed likelihood uses sums of $X_{s+d-j}^j$ instead.
+These words lie in distinct forward tuples with indices
+$s+d-2j$. Each is uniform and they are independent. Thus each
+complete tuple contributes exactly the symmetric divergence
+in (17). This completes Proposition~10. \hfill$\square$
+
+\sub{A spatial and a temporal threshold}
+For fixed $d$ the asymptotic divergence per site per step is
+bounded below by a positive constant by (11) and $m=\Omega(n)$.
+On $d+1$ consecutive full frames one tuple already permits the
+test of Section~\ref{observer} with exponentially small error.
+Both the single-frame conditional probability floor and the
+update range are fixed independently of system size. On a
+center the floor is at least $2^{-d}/32$.
+
+Since tuples use at most $d+1$ consecutive times, sets of frames
+separated by more than $d$ steps are independent. Detecting the
+time arrow is therefore compatible with complete loss of distant
+dependence. The obstruction is the pattern of simultaneous access
+within a short window.
+
+\band{In the first-order model independent consecutive complete
+frames force a fresh-noise process for uniform $\pi$. The increase
+in memory order here is essential. On the new model even knowing
+every law on $d$ complete frames leaves the divergence in (17)
+undetermined.}
+
+\pg{When sampling noise reveals the time arrow}\label{cohort}
+There is a sharp difference between exact probabilities and
+counts measured on a common batch. Following the question in
+\href{\countref}{When local counts determine a population},
+remove all row identifiers. Keep the two-way counts for each
+site of frame one paired with each site of frame two, computed
+on the \emph{same} $M$ independent movies. No table uses two
+sites from a single frame.
+
+\sub{Theorem 11. Two frames suffice for uniqueness}
+Assume uniform individual frames and $1\le M\le n/16$.
+With probability $1-2^{-\Omega(n)}$ the counts determine the
+multiset of the $M$ full paired frames. The dependence between
+frames in each movie can be arbitrary.
+
+\key{Proof}
+Represent the frames by $M\times n$ sign matrices $X,Y$, one
+movie per row. The counts give $X^\top Y$ and both column sums.
+Each matrix separately has independent fair entries. With high
+probability both have rank $M$ and the only sign vectors in the
+row span of $X$ are its own rows and their negatives. We give
+an elementary estimate for this classical random-span property
+on the next page.
+
+The column space of $X^\top Y$ is then the row span of $X$,
+viewed as column vectors. Any alternative binary factorization
+with $M$ rows has to use all $M$ sign directions, once each, by
+rank. The column sums of $X$ orient them uniquely by independence.
+A left inverse of $X^\top$ now recovers $Y$ in the same row
+order. \hfill$\square$
+
+\sub{Consequences for the three systems}
+All individual tables have the same distribution in the three
+systems of Theorem~2. Their joint fluctuations recover the actual
+paired frames with high probability. Apply the full-frame direction test to a uniformly
+chosen recovered pair, with arbitrary output if recovery fails.
+Its error is at most the sum of the reconstruction failure and
+the single-pair error, hence exponentially small.
+
+\band{A sensor that only reads one site per frame of each movie
+cannot supply this archive. Computing all tables on the same movies
+requires reusing the underlying realizations. Independent batches
+for distinct tables restore indistinguishability.}
+
+\pg{Why an anonymous table can be inverted}\label{span}
+\sub{The random-span estimate}
+The absence of extra sign vectors is a classical question studied
+by \href{https://www-users.cse.umn.edu/~odlyzko/doc/arch/random.vectors.pdf}{Odlyzko}.
+The following coarse bound suffices. Any real subspace of
+dimension $i$ contains at most $2^i$ sign vectors since $i$
+suitably chosen coordinates determine its points. Expose successive
+rows of $X$ restricted to the first $h=\lfloor n/2\rfloor$
+columns. Their failure to reach rank $M$ has probability less
+than $\sum_{i=0}^{M-1}2^{i-h}<2^{M-h}$, using a union bound
+at the first dependence. The same bound with $n$ columns applies
+to $Y$.
+
+On success fix those $h$ columns. A linear combination of rows
+giving a sign vector has at most $2^M$ possible coefficient
+lists, since $M$ independent columns fix the coefficients.
+A list with at least two nonzero coefficients produces a sign
+on a fresh column with probability at most $3/4$. Fix all
+but two relevant entries. The four sums $c\pm a\pm b$ with
+$ab\ne0$ take at least three distinct values, so at least one
+is outside $\{-1,1\}$. By independence the probability of any
+such extra list surviving is at most
+\[
+                        2^M(3/4)^{n-h}.
+\]
+Single-coefficient lists giving signs are precisely signed
+rows. This proves the claimed exponential bound. No independence
+between $X$ and $Y$ was used.
+
+\sub{What information did the counts preserve?}
+For $d\ge2$ in (16), any two full frames are independent, so even
+their entire joint count archive has its fresh-noise distribution.
+But supply the two-way tables from the first frame to \emph{each}
+of the next $d$ frames, all on the same batch. For this application
+take the $m$-bit word on track $j$ in frame $j$ of a complete
+tuple and use $M\le m/16$. The first word aligns all recovered
+pairs by their common rows, distinct on the rank event. This recovers the complete tuple
+with exponentially high probability for fixed $d$.
+Thus even when every pair of words is independent, an archive
+of their cross-counts can expose the direction of time.
+
+\pg{Three frames give an efficient reconstruction}\label{tensor}
+Theorem~11 establishes uniqueness. One more view gives a
+polynomial-time algorithm via simultaneous diagonalization,
+a classical technique for
+\href{https://doi.org/10.1137/0614071}{three-way arrays}.
+
+\sub{Proposition 12. One site from each of three frames}
+Let $X,Y,Z$ be the sign matrices of three frames in a batch
+of $M\le n/2$ independent movies. Assume uniform individual
+frames. From the three-way counts using one site in each
+frame one can recover all movies up to a common permutation
+in polynomial time with failure probability at most
+\[
+                          2^{M-n+1}+\binom M2 2^{-n}.             \tag{18}
+\]
+Indeed $X,Y$ have full row rank and $Z$ has distinct rows
+except with the stated probability, by the previous rank
+argument and a union bound on duplicate rows.
+
+The tables give $X^\top Y$ and the matrices
+$X^\top\operatorname{diag}(Z_{:j})Y$ for all $j$, together with
+column sums. Select $M$ columns $I$ of $X$ and $M$ columns $J$
+of $Y$ so that $B=X_I^\top Y_J$ is invertible, using a full-rank
+minor of $X^\top Y$. Then
+\[
+ (X_I^\top\operatorname{diag}(Z_{:j})Y_J) B^{-1}
+    =X_I^\top\operatorname{diag}(Z_{:j})(X_I^\top)^{-1}.
+\]
+Their joint eigenspaces are one-dimensional because the rows
+of $Z$ are distinct. Their eigenvalue lists give those rows.
+Their eigenvectors give columns of $X_I^\top$ up to scale.
+Scale to signs and use the column sums to orient them.
+Recover $Y$ from $X_I^\top Y$ and the rest of $X$ from
+$X^\top Y_J$.
+
+Successively intersect the current spaces with the two
+eigenspaces for eigenvalues $+1,-1$. At most $M$ nonzero
+spaces remain at any stage. Each can be computed afresh by
+stacking the original rational equations, so determinant bounds
+give polynomial bit complexity. \hfill$\square$
+
+\band{For the first-order example, even all exact three-frame
+probabilities on one site per frame are identical. The
+algorithm uses the joint counts from the same realized movies.}
+
+\pg{An explicit family of networks}\label{explicit}
+Lemma~5 works on every graph meeting its hypothesis. If we may
+choose the graphs, a binary adaptation of the
+\href{\closeref}{pairwise closure paper's expander code}
+gives an explicit family. The construction uses
+\href{https://www.cs.yale.edu/homes/spielman/PAPERS/expandersIT.pdf}{Sipser
+and Spielman's} edge method. Its constants are very large.
+
+\sub{A space with sparse generators and distant dual words}
+On $\mathbb Z_s^2$ take the eight moves
+$(x,y)\mapsto(x+2y+j,y)$ or $(x,y+2x+j)$, $j=0,1$, and their
+inverses. Let $A$ count them with multiplicity. On two copies
+of these $v=s^2$ vertices take the bipartite multigraph with
+biadjacency $(8I+A)^{64}$ of degree $D_0=16^{64}$. The normalized
+second singular value is at most
+$((8+5\sqrt2)/16)^{64}<1/32$ by the Gabber--Galil bound
+in \href{\expref}{Hoory, Linial and Wigderson, Theorem 8.2}.
+
+Take one binary coordinate per edge, $m=D_0 v$ in total.
+At every vertex impose the same $3D_0/8$ checks on the incident
+edges whose local kernel has minimum weight above $D_0/16$.
+Such checks exist by the union bound since $H_2(1/16)<3/8$.
+Use the first successful matrix in a fixed enumeration,
+independently of $s$. Let $W$ be the row span of all checks.
+Its dimension is at most $3m/4$.
+
+A nonzero dual word occupies $f$ edges with $l,r$ incident
+vertices on the two sides. Put $z=\sqrt{lr}/v$. Local distance
+gives $f/m\ge z/16$. Resolving both incident-set indicators
+into constant and orthogonal components gives
+$f/m\le z^2+z/32$ by the singular value bound. Thus
+$z\ge 1/32$ and $f\ge m/512$.
+
+\band{The local code has fixed length. Exhaustive search for it
+makes setup polynomial in the varying size only in an asymptotic
+sense. No practical implementation at this degree is intended.}
+
+\pg{From an explicit code to a visible process}\label{explicituse}
+Use three copies of the $m$ edge sites in Section~\ref{explicit}.
+Within each copy connect distinct edges sharing a vertex. Join
+the three copies of each edge to one another. The degree is
+bounded independently of $s$. Each check needs one source bit
+which has to reach only the edges at its vertex.
+
+Assign distinct incident edges to all checks within one copy.
+For any subset of checks based at $l$ vertices there are at
+least $lD_0/2$ incident edges and at most $3lD_0/8$ checks.
+Hall's theorem supplies the matching and it can be found in
+polynomial time. At each matched site put an independent fair
+bit for its check. Each site can now compute its coordinate
+of a uniform sum of the check rows using only radius-one sources.
+
+\sub{Proposition 13. Explicit spatial hiding}
+Add the independent final flips of probability $1/32$.
+The rules (9) on these sites have range one, at most six
+fresh fair bits per site, and property (2). Every projection
+on fewer than $m/512$ coordinates is uniform because the dual
+distance is at least $m/512$. Nevertheless
+\[
+           H(q)\le m(3/4+H_2(1/32))<0.96m .
+\]
+Thus $1-h$ and the cyclic time asymmetry per site are bounded
+away from zero by (10). For the direction test use relative
+distance $1/25$ in place of $1/16$. The forward error is
+exponentially small since $1/25>1/32$. The reverse error is
+at most $2^{m(3/4+H_2(1/25)-1)}$, exponentially small since
+$H_2(1/25)<1/4$. The parity bound (15) and the constant-step
+mixing estimate apply unchanged.
+
+\band{The matrix here omits the global all-ones check used in
+the ternary rank construction. A global check would require
+broadcasting a fresh source across the system. The vertex
+checks alone give the dual distance used here.}
+
+The update rule is explicit and can be evaluated efficiently
+as a function of $m$. The decoding test remains an existence
+argument.
+
+\pg{What the criterion resolves}\label{context}
+\sub{Information in a movie}
+\href{https://arxiv.org/abs/2112.14721}{Lynn, Holmes, Bialek and
+Schwab} decompose evidence for a time arrow by interaction order,
+including multipartite dynamics.
+\href{\prl}{Aguilera, Ito and Kolchinsky} give a maximum entropy
+bound for general observables. Theorem~3 concerns their bound
+with the specific spatial restriction in (7). It separates two
+kinds of access. Knowing every small panel law does not give the
+joint law of all panels. Jointly observing all single sites in
+one frame would already give the entire state.
+
+The hierarchy of \href{https://arxiv.org/abs/2604.25749}{Cheng,
+Bao and Hou} studies increasing temporal depth. Our obstruction
+allows unlimited temporal depth at fixed spatial budget. It
+does not apply once the observation family distinguishes the
+full path. For a broader review of coarse-grained bounds see
+\href{https://arxiv.org/abs/2512.07772}{Seifert}.
+
+\sub{Geometry, randomness and locality}
+Boundary effects in local fluctuation theorems have precedents
+in \href{https://arxiv.org/abs/cond-mat/0106639}{Maes, Redig and
+Verschuere}. Here (5) follows from a fresh-source representation
+and a conditional probability floor. For hyperfinite families
+see \href{https://arxiv.org/abs/0711.3808}{Schramm}. The connection
+between graph geometry and local coordination in
+Section~\ref{agreement} uses established results. The application
+to recovering time asymmetry is the consequence here.
+
+The \href{https://arxiv.org/abs/1509.02482}{Ornstein--Weiss
+example and its extensions} give a precedent for local maps and
+entropy on nonamenable groups. Lemma~5 is a finite construction
+on a prescribed graph. It gives exact uniformity on arbitrary
+small sets and a global entropy deficit even after independent
+noise. No transitivity or limiting group is assumed.
+
+\band{The companion \emph{How many sensors suffice to learn a noisy
+system?} resolves the path question left open in the first version.
+Independent final flips at every site give exponential decay of
+ambiguity in the number of sensors. Equation (13) uses a weaker
+noise assumption.}
+
+\smallskip
+{\small\color{slate}\textbf{Research roles and AI use}\par Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.}
+\end{document}

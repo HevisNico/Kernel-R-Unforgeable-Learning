@@ -1,0 +1,2172 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={The cost of hidden memory on graphs},
+pdfsubject={Version 2, revised. Reliable storage, preparation costs and time reversal with local observations}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape The cost of hidden memory on graphs}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\KL}{D}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\vol}{v}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\defi}{\mathsf D}
+\newcommand{\cost}{\mathsf B}
+\newcommand{\ce}{\mathsf C}
+\newcommand{\dd}{\delta}
+\newcommand{\e}{\epsilon}
+\newcommand{\rate}{\rho}
+\newcommand{\bpeak}{B_{\infty}}
+\newcommand{\bavg}{B_{\rm av}}
+\newcommand{\bwait}{B_{\rm wait}}
+\newcommand{\binit}{B_{\rm in}}
+\newcommand{\bmax}{b_{\rm eff}}
+\newcommand{\scr}{\mathcal R}
+\newcommand{\F}[2]{F_{#1,#2}}
+\newcommand{\prob}{\mathbb P}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Information theory \enspace / \enspace Statistical physics}}\hfill
+{\color{slate}\small\sffamily Version 2, revised}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+The cost of hidden memory on graphs\par}
+\vspace{6pt}{\large\itshape Reliable storage, preparation and the visibility of time reversal\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}\hfill Nicolas Breuillaud, research coordination}
+\par{\small\color{slate}17 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A network updates locally and ends each step with independent
+bit flips of probability $p$. Two successive snapshots of any
+fixed neighborhood look independent. How many bits can we
+write once and reliably recover from the whole network $T$
+steps later? The answer depends on what the sites in a single
+snapshot are allowed to share.
+
+For a bounded-degree graph family let $\theta$ be the largest
+limiting fraction of vertices that sustain edge expansion on
+growing scales. Let $h$ denote binary entropy and put
+$p_T=[1-(1-2p)^T]/2$. We obtain two sharp rates in bits per site
+at each fixed positive delay.
+
+\band{\textbf{Uniform stationary law.} The maximum is
+$\theta[1-h(p_T)]$. With a preparation budget and several
+deadlines, the rates form a scaled degraded binary broadcast
+region with an entropy constraint.
+
+\smallskip
+\textbf{Arbitrary stationary law.} The maximum is
+$\theta[1-h(p)]$ at every fixed delay. At vanishing error the
+sum of all rates is limited only by this maximum and by the
+preparation budget per site. Two reversible rules can agree
+on every small panel while one erases the input in a single
+step and the other approaches this maximum.}
+
+We test each fixed neighborhood in spatial average. In both
+classes the maximal stationary mutual information per site at
+lag $T$ equals the unconstrained reliable rate. This rate is
+compatible with the largest hidden time-reversal divergence,
+$\theta(1/2-p)\log_2((1-p)/p)$ per site and transition.
+
+We give strong converses for pointwise preparation and for
+selection of eligible starting events, and determine the
+fixed-error law for average cost. All optima use the closure
+over fixed finite radii. We compare Tanabe's coded memory
+[\rcite{37}] and derive local tests for continuous-time dynamics.
+
+\pg{From a correlation to a record}\label{intro}
+Imagine that every local observer sees fresh coin tosses. A global
+snapshot may still retain information. Can we recover a chosen
+message reliably? How many possible initial states must we
+set aside to do so?
+
+\sub{Three observations that need reconciling}
+The companion study of irreversibility [\rcite{1}] determines the largest
+hidden one-step mutual information per site on a given graph
+family. It does not by itself give a code to preserve a chosen
+word over many steps. In fact, a balanced question about a
+typical stationary past can become essentially unanswerable
+even when the total mutual information is large [\rcite{2},\rcite{3}].
+
+Preparation changes the experiment. A message can select an
+atypical collection of initial states. We show exactly how
+much concentration of the initial law is needed at positive
+message density. Equivalently, one can ask how often the system
+can be declared ready \emph{before} a trial with successful recall.
+
+\sub{One example}
+Join an expander and a path of equal size by a single edge.
+With $p=0.1$ the expanding fraction is $1/2$. The limiting
+storage rates below are measured per site of the whole graph.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Delay in steps & 1 & 2 & 3\\
+\midrule
+All preparation budgets allowed & 0.2655 & 0.15996 & 0.09919\\
+Initial deficit $0.2655$ bits per site & 0.15996 & 0.09919 & 0.06233\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both rows assume uniform stationarity. The second row
+uses exactly $(1-h(0.1))/2$ bits per site.
+Either row can coexist with a reversible stationary process
+or with a stationary time-reversal divergence approaching
+$0.6340$ bits per site and transition.
+
+\key{A second experiment} Keep the graph, noise and budget of
+the second row. Require consecutive local observations to be independent,
+but allow spatial correlations at stationarity. Theorem~8
+(page~\pageref{refresh}) gives about $0.2655$ at \emph{all three}
+deadlines taken separately. Even an exactly reversible rule
+can correct errors between readings.
+
+\key{Guide} Pages~5--6 give the uniform laws, pages~20--21
+the inverse costs and pages~26--36 the second experiment.
+Pages~37--40 compare our model with Tanabe's [\rcite{37}].
+
+\pg{Dynamics, messages and preparation}\label{model}
+All information is in bits. Write $\log$ for $\log_2$ and $\ln$
+for the natural logarithm. A graph $G=(V,E)$ has $n$ vertices
+and maximum degree at most $D$, fixed throughout a family $\GG$.
+Take $D\ge2$ and write $B_R(i)$ for the closed ball at $i$.
+The time-homogeneous transition $P$ on $\bits^V$ has form
+\begin{equation}
+ Z_i=f_i(X_{B_R(i)},U_{B_R(i)}),\qquad Y_i=Z_i\oplus E_i,
+       \qquad E_i\sim{\rm Bernoulli}(p),                     \label{dyn}
+\end{equation}
+with $0<p<1/2$. Site seeds are independent, may have multiple
+bits, and are refreshed each step. Final flips are independent
+of everything before them and of one another. Assume $uP=u$
+for the uniform law $u$. For every input $x$ require
+\begin{equation}
+         P_x(Y_S=y_S)=2^{-|S|}\qquad (|S|\le k).             \label{privacy}
+\end{equation}
+At most $k$ distinct adaptive queries per frame then give fair
+coin records after time zero. Fixing a transcript reduces the
+claim to \eqref{privacy} and the chain rule. If each prepared law has the same
+uniform projections, this also holds from time zero conditional
+on the message.
+
+\sub{Write once, read at specified times}
+Independent uniform words $M_i$ of lengths $m_i$ have deadlines
+$0<T_1<\cdots<T_L$, all fixed integers. The tuple $M$ has
+$m=\sum_i m_i$ bits. Given $M=a$ prepare $X_0$ with law $\nu_a$.
+Each decoder reads its entire frame $X_{T_i}$ in isolation.
+The joint trial fails if any answer is wrong. The network has
+no further access to $M$. Global encoding and decoding are allowed.
+
+For the average and pointwise budgets respectively define
+\begin{align}
+ \bavg&=\E_a D(\nu_a\Vert u)=n-H(X_0\mid M),                \label{average}\\
+ \bpeak&=\log\max_{a,x} 2^n\nu_a(x).                        \label{peak}
+\end{align}
+We also study \emph{waiting}. At stationarity an event $A$ of
+probability $\alpha>0$ and the messages are specified from the
+history through time zero. Conditional on $A$ the tuple is
+uniform. Decoders know eligibility, and error is conditional on
+$A$. Put $\bwait=m+\log(1/\alpha)$. The resulting conditional
+input laws satisfy $\bpeak\le\bwait$ by Bayes' rule.
+
+\pg{Which fraction of the graph counts?}\label{geometry}
+For $a>0$ and $K\ge1$ let $s_{a,K}(G)$ be the largest $|S|/n$
+such that, with edge boundaries taken inside $G[S]$,
+\begin{equation}
+ |\partial_{G[S]} F|\ge a|F|\qquad
+       (\varnothing\ne F\subseteq S,\ |F|\le K).           \label{expansion}
+\end{equation}
+The empty $S$ is allowed. As in [\rcite{1}] define
+\begin{equation}
+ \theta=\theta(\GG)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                            \sup_{G\in\GG}s_{a,K}(G).
+                                                               \label{theta}
+\end{equation}
+The inner limit decreases, the outer one increases. Expansion
+need only hold through an increasing cutoff. Many growing
+components can work together. An expander family has $\theta=1$.
+A family that can be split into bounded components by deleting
+arbitrarily few edges per vertex has $\theta=0$.
+
+\sub{Order of limits}
+A rate vector $\rate$ at budget $b\ge0$ and error
+$0\le\e<1$ is achievable along graphs in $\GG$ with
+$n\to\infty$, $k\to\infty$ and a common finite radius $R$ if
+\[
+ \liminf m_i/n\ge\rate_i,\qquad
+ \limsup B/n\le b,\qquad \limsup\Pr(\text{failure})\le\e .
+\]
+Use any one of the three costs for $B$. Take the closure over
+all such sequences and all finite $R$. Include zero by convention
+for a family of bounded size. This is a best-subsequence statement,
+in the order of [\rcite{1}]. The radius may depend on the target slack
+and the deadlines. It stays fixed as the observation width grows.
+Error zero in this definition means vanishing error.
+
+\sub{The stationary arrow}
+Let $J(x,y)=u(x)P_x(y)$ and $J^{\rev}(x,y)=J(y,x)$. Put
+\[
+  \sigma=n^{-1}D(J\Vert J^{\rev}),\qquad
+  \ell=\log((1-p)/p),\qquad \Gamma=(1/2-p)\ell .
+\]
+This is computed under the unprepared reference process with
+site labels fixed. When specifying a joint region, include
+$\lim \sigma$ as an extra coordinate before taking the closure.
+There is no thermodynamic identification of this divergence
+with the heat of writing.
+
+\pg{One deadline and the exact cost curve}\label{one}
+Let $h$ be binary entropy and let $h^{-1}$ take values in
+$[0,1/2]$. Use $x*y=x(1-y)+(1-x)y$, $r=1-2p$ and
+$p_t=(1-r^t)/2$. For $s>0$ and $z\ge0$ put
+\begin{equation}
+  \F{s}{t}(z)=s\left[1-h\left(p_t*
+       h^{-1}\left(1-\min\{z/s,1\}\right)\right)\right].
+                                                               \label{function}
+\end{equation}
+Set $\F{0}{t}=0$. This is an entropy bound for $s$ units of
+effective space. It scales equally well in bits and bits per site.
+
+\sub{Theorem 1. Hidden storage rate}
+For one deadline $T$ the maximum rate in the closed region is
+\begin{equation}
+  \boxed{\quad \rate_{\max}=\F{\theta}{T}(\bmax),\qquad
+  \bmax=\begin{cases}
+           b & \text{pointwise or waiting budget},\\
+           b/(1-\e)&\text{average budget}.
+        \end{cases}\quad}                                    \label{headline}
+\end{equation}
+The region is unchanged if one requires every initial law
+$\nu_a$ to have uniform marginals on every $k$ sites, or requires
+maximal error over tuples instead of average error.
+
+In particular, let $C_T$ denote the capacity without a preparation
+constraint and $\overline{\sigma}$ the maximal limiting stationary
+arrow. Then
+\begin{equation}
+      \frac{C_T}{1-h(p_T)}
+      =\frac{\overline{\sigma}}{(1/2-p)\log((1-p)/p)}
+      =\theta(\GG).                                         \label{bridge}
+\end{equation}
+At $T=1$ the first numerator is also the maximal hidden
+one-step mutual information per site in [\rcite{1}]. In fact, for
+every fixed $T$, maximizing $I(X_0;X_T)/n$ under the same
+stationary constraints gives exactly $C_T$ (Section~\ref{arrow}).
+The optimal correlation in bits therefore has a reliable
+coding interpretation, even though the optimizing preparation
+may be highly atypical.
+
+\band{More precisely, the joint region of storage rate and stationary
+arrow is the rectangle $[0,\rate_{\max}]\times[0,\theta\Gamma]$.
+One can attain the same limiting cost with reversible dynamics or
+with an arrow approaching its full hidden value.}
+
+Section~\ref{robust} extends this result to asymptotically fair
+neighborhoods in spatial average.
+The shared parameter is a restriction on the available space.
+It does not impose positive stationary irreversibility on each
+individual memory.
+
+\pg{Several messages with different lifetimes}\label{many}
+\sub{Theorem 2. Exact rate region}
+Set $T_0=0$ and write $\Delta_i=T_i-T_{i-1}$.
+With the budget convention of \eqref{headline}, start with
+$c_0=\min\{\theta,\bmax\}$. A nonnegative rate vector is in the
+closed region if and only if
+\begin{equation}
+    \boxed{\qquad c_i=\F{\theta}{\Delta_i}(c_{i-1})-\rate_i
+                           \ \ge 0,\qquad 1\le i\le L .\qquad} \label{recur}
+\end{equation}
+Every point can be combined with every $\sigma\in[0,\theta\Gamma]$.
+The same initial privacy and maximal error statements hold.
+For pointwise preparation or waiting, any fixed gap outside
+the region forces exponentially small joint success along the
+corresponding sequence, as detailed in Section~\ref{converse}.
+
+\sub{Equivalent broadcast description}
+If $\theta>0$ choose
+\[
+  \beta_0=h^{-1}(1-c_0/\theta),\qquad
+      \beta_0\le\beta_1\le\cdots\le\beta_L=1/2 .
+\]
+The condition is equivalent to the existence of these parameters
+with
+\begin{equation}
+  \rate_i\le\theta\,[h(p_{T_i}*\beta_i)
+                 -h(p_{T_i}*\beta_{i-1})].                  \label{region}
+\end{equation}
+Indeed, for $i<L$ set $c_i=\theta[1-h(p_{T_i}*\beta_i)]$ in
+\eqref{recur}. The convolution identity
+$p_{T_{i-1}}*p_{\Delta_i}=p_{T_i}$ and monotonicity determine
+$\beta_i\ge\beta_{i-1}$, with unused slack at the last deadline.
+Conversely the inequalities propagate by monotonicity.
+
+This is the classical superposition region for degraded binary
+symmetric observations [\rcite{4}--\rcite{6}], scaled by $\theta$ and truncated
+by the preparation budget. The converse must also cover rules
+that mix coordinates nonlinearly and use overlapping local seeds.
+The construction must conceal the initial words and use a
+fixed radius for the transitions.
+
+\sub{Reading the recursion backwards}
+For $\theta>0$ the minimum pointwise budget follows by putting
+$u_L=0$ and working backwards,
+\[
+   u_{i-1}=\F{\theta}{\Delta_i}^{-1}(u_i+\rate_i).
+\]
+Use the increasing branch on $[0,\theta]$. A value outside its
+image makes the request infeasible. Monotonicity then gives
+minimum budget $u_0$ and minimum waiting exponent
+$u_0-\sum_i\rate_i$. Section~\ref{inverse} gives the explicit
+inverse.
+
+\pg{The entropy curve for a binary noise layer}\label{entropy}
+Write $\defi(X\mid U)=N-H(X\mid U)$ for the conditional
+deficit of an $N$-bit word. Here $U$ is any side information
+available before fresh noise. For $Y=X\oplus E$ with independent
+rate-$p$ flips, the conditional form of Mrs. Gerber's lemma [\rcite{4}]
+gives
+\begin{equation}
+      \defi(Y\mid U)\le\F{N}{1}(\defi(X\mid U)).            \label{mgl}
+\end{equation}
+We include the argument to track the scaling in $N$.
+
+\sub{Proof and properties used below}
+Let $g(z)=1-h((1-z)/2)$ on $[0,1]$.
+The function $\phi(g(z))=g(rz)$ is increasing and concave.
+Indeed $\phi'(g(z))=r\operatorname{arctanh}(rz)/
+\operatorname{arctanh}(z)$. The ratio after canceling $z$ is
+a ratio of power series in $z^2$ whose coefficient ratios
+$r^{2j+1}$ decrease. It is nonincreasing because, upon
+cross-multiplying the derivative and pairing indices $i>j$,
+the terms have sign $(i-j)(r^{2i+1}-r^{2j+1})\le0$.
+In particular $\phi$ is $r^2$-Lipschitz and $\phi(0)=0$.
+
+For a fixed conditioning value and a single bit, the output
+deficit is $\phi$ of the input deficit. By the chain rule,
+conditioning on the earlier ideal bits gives
+\[
+  \defi(Y\mid U)
+  \le\sum_i [1-H(Y_i\mid X_{<i},U)]
+  \le N\phi\big(\defi(X\mid U)/N\big).
+\]
+The first inequality uses independence of earlier noise given
+the earlier inputs. The second uses concavity over conditioning
+values and over sites. This proves \eqref{mgl}.
+
+For each $t\ge1$, $\F{s}{t}$ is nondecreasing in both arguments
+$s,z$ and is $r^{2t}$-Lipschitz in $z$. Monotonicity in $s$
+follows from concavity and the zero value at zero, extending
+the scalar curve constantly above one. The functions are jointly
+continuous, homogeneous in $(s,z)$, and
+\begin{equation}
+    \F{s}{t}(\F{s}{l}(z))=\F{s}{t+l}(z).                  \label{semigroup}
+\end{equation}
+This follows by multiplying sign biases, including the saturation
+at $z=s$.
+
+\pg{An effective number of sites for every input law}\label{peel}
+Fix $a>0$. Repeatedly remove a set $F$ of at most $k$ vertices
+with fewer than $a|F|$ edges to the rest of the current graph,
+until no such nonempty set remains. The remainder $S$ satisfies
+\eqref{expansion} for $K=k$. Edges between the resulting parts
+number at most $an$, since each is counted at its first removal.
+
+For every removed part $F$ let $I_F=\{i:B_R(i)\subseteq F\}$.
+Write $I=\bigcup_F I_F$, $J_0=V\setminus I$, $N=|J_0|$ and
+$\vol_R=(D+1)^R$. Every lost site outside $S$ is within $R$ of
+a cut endpoint. Thus
+\begin{equation}
+            N/n\le s_{a,k}(G)+2\vol_R a.                 \label{peeling}
+\end{equation}
+We use this partition from [\rcite{1}] for the entire run.
+
+\sub{Lemma 3. Localized entropy contraction}
+For every law of $(U,X)$ before a fresh transition,
+\begin{equation}
+       \defi(Y\mid U)\le\F{N}{1}(\defi(X\mid U)).          \label{local}
+\end{equation}
+Here both deficits are measured on all $n$ coordinates.
+
+\key{Proof} Let $K$ denote the ideal kernel and $P=K N_p$,
+where $N_p$ is the product flip channel. Invertibility of $N_p$
+and $uP=u$ imply $uK=u$. Inverting the noise on small panels
+also shows that each $Z_{I_F}$ is conditionally uniform given
+$X=x$. The different interiors use disjoint seeds. Consequently
+$Z_I$ is uniform for every $x$, independent of $(U,X)$.
+Its correlations with $Z_{J_0}$ may be arbitrary.
+
+Give the ideal $Z_I$ as side information when bounding the
+entropy of $Y_{J_0}$. Since $Y_I$ is uniform given $U$,
+\[
+ H(Y\mid U)\ge |I|+H(Y_{J_0}\mid U,Z_I).
+\]
+Also $N-H(Z_{J_0}\mid U,Z_I)=\defi(Z\mid U)\le\defi(X\mid U)$
+by uniform preservation and data processing. Now apply
+\eqref{mgl} on the $N$ remaining coordinates. If $N=0$ the
+output is uniform for every input. \End
+
+The nonlinear bound in \eqref{local} can be iterated at the same
+$N$. There is no need to enlarge the discarded boundary with
+the elapsed time.
+
+\pg{Conditioning on a successful run}\label{tilt}
+A plain error inequality applied after \eqref{local} loses a
+factor at fixed error. Instead we condition the trajectory on
+joint success, in the spirit of change-of-measure converses [\rcite{7}].
+Decoders can be taken deterministic for the converse by fixing
+coins to maximize average success. Let $\tau>0$ denote that
+success probability, $\lambda=\log(1/\tau)$, and put hats on
+the conditioned laws. Include the ideal words in the trajectory.
+Its relative entropy from the original law is exactly $\lambda$.
+
+\sub{Lemma 4. Stability of the localized estimate}
+For any side variable $U$ formed from the messages, and any
+$t$ and $l$ with $0\le t<t+l\le T_L$,
+\begin{equation}
+ \widehat{\defi}(X_{t+l}\mid U)
+  \le\F{N}{l}(\widehat{\defi}(X_t\mid U))+
+           2\lambda+\ell\sqrt{nl\lambda\ln 2/2}.          \label{stability}
+\end{equation}
+
+\key{Proof} In one step write $d_K,d_E$ for the conditional
+divergences of the ideal and noise layers from their ordinary
+kernels, averaged over the conditioned full histories. By the
+chain rule, the sum of all layer divergences is at most $\lambda$.
+Averaging histories down to $(U,X)$ or $(U,Z)$ cannot increase
+the relevant divergence.
+
+Data processing against the reference
+$\widehat P_U\,u_X K_{Z\mid X}$ gives
+$\widehat{\defi}(Z\mid U)\le\widehat{\defi}(X\mid U)+d_K$.
+Comparing instead to $\widehat P_{U,X}K_{Z\mid X}$ and projecting
+to $(U,Z_I)$ gives
+\[
+       D(\widehat P_{U,Z_I}\Vert\widehat P_U u_I)\le d_K ,
+\]
+since $Z_I$ is uniform from every input under $K$.
+
+Let $Q$ have the conditioned $(U,Z)$ marginal followed by
+ordinary fresh flips to $Y$. By the proof of Lemma~3, the deficit
+of $Y_I$ under $Q$ is at most $d_K$, and
+$N-\widehat H(Z_{J_0}\mid U,Z_I)\le\widehat{\defi}(Z\mid U)$.
+Therefore
+\[
+ \defi_Q(Y\mid U)
+ \le d_K+\F{N}{1}(\widehat{\defi}(X\mid U)+d_K)
+ \le\F{N}{1}(\widehat{\defi}(X\mid U))+2d_K .
+\]
+
+\pg{Controlling the cost of the changed noise}\label{noise}
+For fixed $U$ set $f_U(y)=-\log Q(y\mid U)$. Changing one output
+bit changes $f_U$ by at most $\ell$. Each translated product
+noise law obeys the required likelihood ratio bound, and summing
+over ideal words preserves it. Given $(U,Z)$ under $Q$ the bits
+are independent. The bounded differences exponential bound [\rcite{8}]
+gives, for real $w$,
+\[
+ \ln\E_Q[\exp(w(f_U-\E_Q[f_U\mid U,Z]))\mid U,Z]
+       \le w^2 n\ell^2/8 .
+\]
+This follows by revealing the bits successively and applying
+Hoeffding's lemma to each martingale increment, whose conditional
+range has length at most $\ell$.
+
+The two laws agree on $(U,Z)$. The entropy variational inequality
+applied to the negative centered function yields, for $w>0$,
+\[
+ \E_Q f_U-\widehat{\E} f_U
+ \le (d_E\ln 2)/w+wn\ell^2/8 .
+\]
+Minimizing (taking $w\downarrow0$ if $d_E=0$) gives a loss of at most
+$\ell\sqrt{n d_E\ln 2/2}$. The further loss in replacing
+$\widehat{\E} f_U$ by $\widehat H(Y\mid U)$ equals the conditional
+divergence on $(U,Y)$ and is at most $d_E$. We obtain
+\[
+ \widehat{\defi}(Y\mid U)
+ \le \F{N}{1}(\widehat{\defi}(X\mid U))+
+     2d_K+d_E+\ell\sqrt{n d_E\ln 2/2}.
+\]
+Iterate by \eqref{semigroup} and the Lipschitz bound, and sum
+the square roots by Cauchy--Schwarz. This proves Lemma~4. \End
+
+\sub{The initial deficit after conditioning}
+For a pointwise budget,
+$\widehat{\defi}(X_0\mid M)\le\bpeak+\lambda$. Insert the
+original conditional law into the log likelihood relative to
+$u$ and use the trajectory divergence. The same holds with
+$\bwait$ in place of $\bpeak$. For an average budget,
+\begin{equation}
+    \tau\,\widehat{\defi}(X_0\mid M)\le \bavg+h(\tau).      \label{mixcost}
+\end{equation}
+Indeed, additionally conditioning on the success indicator raises
+the average deficit by at most its entropy. The failure-conditional
+deficit is nonnegative.
+
+\pg{Converse for all deadlines}\label{converse}
+Let $M_{>i}$ denote the later messages and set
+$D_i=\widehat{\defi}(X_{T_i}\mid M_{>i})$, including
+$D_0=\widehat{\defi}(X_0\mid M)$. Conditioning on success
+changes the uniform tuple law by at most $\lambda$ bits of
+divergence. In particular
+$\widehat H(M_i\mid M_{>i})\ge m_i-\lambda$.
+Under the conditioned law $M_i$ is a function of $X_{T_i}$.
+Consequently
+\begin{align*}
+ m_i-\lambda+D_i
+ &\le \widehat{\defi}(X_{T_i}\mid M_i,M_{>i})\\
+ &\le \F{N}{\Delta_i}(D_{i-1})+
+              2\lambda+\ell\sqrt{n\Delta_i\lambda\ln2/2}.
+\end{align*}
+The first line uses the entropy chain rule. The second uses
+Lemma~4 with precisely the indicated tuple as side information.
+
+For example, at one deadline and with a pointwise budget,
+the Lipschitz bound gives the finite inequality
+\[
+ m\le\F{N}{T}(\bpeak)+4\lambda+\ell\sqrt{nT\lambda\ln 2/2}.
+\]
+It holds also with $\bwait$ in place of $\bpeak$. It uses the
+actual size $N$ left after peeling and requires no graph limit.
+
+\sub{Passage to the graph family}
+Divide by $n$ and use homogeneity. At fixed $R$ and $a>0$,
+\eqref{peeling} bounds $\limsup N/n$ by
+$\lim_{K\to\infty}\sup_{G\in\GG}s_{a,K}(G)+2\vol_R a$.
+Let $a\downarrow0$. The finite inequalities hold for each
+partition separately, and the $D_i$ do not depend on the
+partition. By continuity and monotonicity we can therefore use
+$\theta$ in the limiting recursion.
+
+If $\liminf\tau\ge1-\e>0$, then $\lambda=O(1)$ and the initial
+bounds give $\limsup D_0/n\le\bmax$. All error terms vanish
+after division by $n$. Induction bounds $\limsup D_i/n$ by
+$c_i$ in \eqref{recur}. At the first step any excess above
+$\theta$ in the initial budget is discarded by \eqref{function}.
+Since $D_i\ge0$, all the inequalities in \eqref{recur} follow.
+
+\band{For a pointwise or waiting budget the same conclusion
+holds along any subsequence with $\lambda=o(n)$. Thus if the
+target rates violate the closed region by a fixed gap and the
+normalized budgets obey their bound, then $\liminf\lambda/n>0$.
+Joint success is exponentially small.}
+
+The average budget permits the success probability in
+\eqref{mixcost} to enter the limiting cost. We will realize
+that dependence by randomizing the preparation.
+
+\pg{Local masks on almost all of the expanding part}\label{matrix}
+We give the construction from [\rcite{1}, Lemma 4] to specify the
+geometric input. Fix $a>0$, $0<\eta<1/4$ and a nonempty $S$
+satisfying \eqref{expansion}. For $K$ sufficiently large there
+are $m'$ disjoint triples of diameter at most four, with
+\[
+  3m'\ge(1-\eta)(|S|-2|S|/(K+1)).
+\]
+Choose one center per triple. A binary matrix $A$ on these
+$m'$ rows uses at most $\eta m'$ columns, placed at distinct
+sites of $S$. Nonzero entries have center-to-source distance
+at most a constant $R_0$. Every set of at most
+$k=\lfloor K/C\rfloor$ rows is independent over $\FF$.
+The constants $R_0,C$ depend only on $D,a,\eta$.
+
+\sub{Proof}
+Each component of $G[S]$ has at least $K+1$ vertices.
+Process a rooted spanning tree from the leaves upwards.
+At each vertex pool it with the remainders passed up by its
+children. Keep zero, one or two vertices according to the
+pool size modulo three. If keeping one, keep the vertex itself.
+If keeping two, keep it and a child present in the pool. Divide
+the rest into triples. This maintains the stated form of each
+remainder, so all pooled vertices are within two of the current
+vertex. At most two sites are lost per component. Write $M_0$
+for the number of triples before any further deletions.
+
+Choose an integer $s$ with $12/(s+1)\le\eta$. In the induced
+graph place sources at a maximal collection of sites at mutual
+distance greater than $2s$. Their radius-$s$ balls are disjoint
+and have at least $s+1$ sites when $K\ge s$. The sources cover
+$S$ within $2s$.
+
+For an integer $j$ put $R_0=2s+j$, $C=\vol_j$. Every set of
+$h'\le K/C$ centers grows by a factor at least $1+a/D$ at
+each of $j$ successive neighborhood expansions, using
+\eqref{expansion}. The grown set is covered by source balls
+of radius $2s$ with sources within $R_0$ of the centers.
+Thus at least $u_0 h'$ columns are available in their union,
+where $u_0=(1+a/D)^j/\vol_{2s}$.
+
+\pg{From the matrix to an autonomous memory}\label{kernel}
+Choose $j$ large enough that
+$u_0\ge 2\log \vol_{2R_0}+\log(4/\eta)$. Put independent
+fair bits in the allowed entries of $A$, zero elsewhere.
+A given sum of $h'$ rows as above vanishes with probability
+at most $2^{-u_0 h'}$. Connect centers at distance at most
+$2R_0$. Different components of a vanishing sum have disjoint
+supports, so each vanishes separately. By walking a spanning
+tree out and back, the expected number of connected vanishing
+sums through size $k$ is at most
+\[
+     M_0\sum_{h'\ge1}\vol_{2R_0}^{\,2(h'-1)}2^{-u_0 h'}
+          <\eta M_0 .
+\]
+Fix a realization with fewer such sums and delete a row and
+its triple from each. This cannot create new dependencies.
+The number remaining satisfies $m'\ge |S|/12$ for $K\ge4$,
+so there are at most $\eta m'$ columns. \End
+
+\sub{Copy and cycle in arbitrary proportions}
+Use $N=3m'$ active sites, now reserving $N$ for the construction.
+Designate an arbitrary fraction of the triples for a cyclic
+rotation of their three coordinates and let the others copy.
+Write $L_0$ for this permutation. In each of the two classes
+restrict the matrix to that class of rows. Apply it to independent
+fresh source bits for each of the three coordinate groups and
+each class. The six resulting words form a uniform mask in a
+subspace $W\subseteq\FF^N$ satisfying
+\[
+  d_W=\dim W\le 6\eta m'=2\eta N,\qquad L_0 W=W .
+\]
+All projections through $k$ sites are uniform by row independence.
+Empty classes can be omitted. On active sites use
+\begin{equation}
+          X_{t+1}=L_0 X_t\oplus U_t\oplus E_t,\qquad
+                   U_t\sim{\rm Unif}(W).                   \label{construction}
+\end{equation}
+Other sites reset independently to fair bits. The rule has
+radius at most $R_0+4$, preserves $u$ and satisfies \eqref{privacy}.
+Use new independent seeds every tick. Choosing an encoder or a
+different deadline does not change this transition.
+
+\pg{The effective observations at each deadline}\label{observations}
+Undo the known permutation of the active sites at time $t$.
+For any $t\ge1$ the result, conditionally on the prepared word,
+has the form
+\begin{equation}
+        L_0^{-t}X_t=X_0\oplus W_t\oplus E^{(t)},           \label{effective}
+\end{equation}
+with $W_t$ uniform on $W$ and $E^{(t)}$ a word of independent
+rate-$p_t$ flips. This follows by adding the rotated masks and
+flips along the permutation paths. The two noise terms are
+independent of each other and of the input. Observations at
+different times can be dependent. Our error estimates use only
+their separate laws and a union bound.
+
+\sub{Geometry in the limiting construction}
+For $\theta>0$ and arbitrarily small slack choose $a>0$ and
+graphs with $K\to\infty$ on which the selected fractions approach
+$\lim_{K\to\infty}\sup_{G\in\GG}s_{a,K}(G)$, arbitrarily close
+to $\theta$. Such graphs grow since nonempty $S$ has $|S|>K$.
+For small $\eta$, the ratio $N/n$ is arbitrarily close to $\theta$
+and $d_W/N$ is arbitrarily small, with radius fixed along each
+sequence. We may pass to subsequences to make the ratios converge.
+Eventually we take the closure over slack, as in
+Section~\ref{geometry}. Choose $m_i=\lfloor n\rate_i\rfloor$.
+Zero-rate levels can be removed using \eqref{semigroup}. At a
+boundary point we first reduce every remaining target rate
+slightly, keeping the budget fixed, then take limits.
+
+\sub{Initial sets that meet the budget}
+Fix a profile in \eqref{region} with positive target rates and
+strict slack. Let $\mathcal S$ be the Hamming sphere of radius
+$\lfloor N\beta_0\rfloor$ centered at zero, and set
+$\mathcal A=W+\mathcal S$ using binary addition. Uniformly
+preparing a translate of $\mathcal A$ costs at most
+\begin{equation}
+ N-\log|\mathcal A|\le N[1-h(\beta_0)]+O(\log(N+1)).      \label{shell}
+\end{equation}
+Indeed $\mathcal A$ contains the sphere, whose size is bounded
+below by the usual binomial type estimate. The estimate follows
+by evaluating a binomial law of mean $\lfloor N\beta_0\rfloor$
+at that mode, which has probability at least $1/(N+1)$.
+A translate is a union of whole cosets of $W$, so it also
+satisfies initial privacy. Inactive bits start independently fair.
+
+\pg{Coding for several readout times}\label{superposition}
+We need a translate for each message tuple. Index a tree of
+centers in $\FF^N$ starting with level $L$ (longest delay)
+and descending to level 1. At level $i$ there are
+$2^{m_i+1}$ children per parent. The extra bit allows trimming.
+The center at a leaf is denoted by $C_1$ and its successive
+ancestors by $C_2,\ldots,C_L$. Initially fix $C_{L+1}=0$.
+
+For $i=L,\ldots,1$ draw each edge independently, setting
+$C_i=C_{i+1}\oplus D_i'$ with independent coordinates of
+$D_i'$ of parameter
+\[
+       \gamma_i=\frac{\beta_i-\beta_{i-1}}{1-2\beta_{i-1}},
+           \qquad \beta_{i-1}*\gamma_i=\beta_i .
+\]
+Positive rates and strict slack ensure $\beta_{i-1}<1/2$.
+In particular $\gamma_L=1/2$. For the chosen leaf prepare
+$X_0$ uniformly on $C_1+\mathcal A$. At deadline $T_i$ undo
+the permutation and decode levels $L,L-1,\ldots,i$ in order.
+Only the answer at level $i$ is required.
+
+\sub{Decoding in the presence of the mask}
+Write $y$ for the observation after undoing the permutation.
+At level $j\ge i$, with known parent $C_{j+1}$, accept a child
+$C_j$ as a candidate if for some $w\in W$ both
+\begin{align*}
+ \left|N^{-1}d_H(y\oplus w,C_j)-p_{T_i}*\beta_{j-1}\right|&\le\dd,\\
+ \left|N^{-1}d_H(y\oplus w,C_{j+1})-p_{T_i}*\beta_j\right|&\le\dd.
+\end{align*}
+Here $\dd>0$ is a small fixed tolerance. Continue only on a
+unique candidate. Count every ambiguity or absence as a failure.
+
+\key{True child} The uniform displacement in $\mathcal A$ can
+be drawn independently of all centers. Represent it in any fixed
+way as a mask plus a word of the prescribed weight. The former
+and $W_{T_i}$ in \eqref{effective} can both be canceled by the
+same trial mask. Conditional on the fixed-weight word, the
+remaining differences are independent across coordinates over
+the edge and flip draws. Their mean fractions are the displayed
+targets up to $1/N$. Hoeffding's inequality makes the expected
+true-child failure exponentially small.
+
+\pg{Packing with a common mask in both tests}\label{packing}
+Consider a false sibling on the true path, with the parent given.
+Condition on the true branch, transmitted displacement and noise.
+The sibling increment remains independent of the observation
+and is invariant under coordinate permutations.
+
+For any fixed trial mask $w$ put $z=y\oplus w\oplus C_{j+1}$.
+Let $a_0=p_{T_i}*\beta_{j-1}$, $a_1=p_{T_i}*\beta_j$.
+If $z$ fails the parent test there is nothing to bound.
+Otherwise $l=|z|$ satisfies $|l/N-a_1|\le\dd$.
+The probability that the sibling is within distance
+$N(a_0+\dd)$ of $z$ is constant over the entire weight-$l$
+sphere. Average that probability over the sphere first.
+For every fixed sibling increment at most a ball's worth of
+points belong to the acceptance set. Thus this probability
+is at most
+\[
+ \frac{\sum_{h'\le N(a_0+\dd)}\binom{N}{h'}}{\binom{N}{l}}
+ \ \le\ (N+1)\,2^{-N[h(a_1)-h(a_0)-\omega(\dd)]},
+\]
+where $\omega(\dd)\to0$ by uniform continuity of binary entropy.
+Choose $\dd$ with $a_0+\dd<1/2$ for the finite list of tests.
+The bound also applies to the top level, where $a_1=1/2$.
+
+Union over at most $2^{d_W}$ masks and $2^{m_j+1}$ siblings.
+The smallest entropy difference for decoding level $j$ occurs
+at $T_j$. Indeed, passing from $T_i$ to $T_j$ applies the
+same increasing $1$-Lipschitz map from Section~\ref{entropy}
+to both deficits $1-h(a_0)$ and $1-h(a_1)$, shrinking their
+difference. Thus the strict inequalities in \eqref{region}
+suffice for all these union bounds when the geometry slack,
+$\eta$ and then $\dd$ are small enough.
+
+\band{The parent test uses the same trial mask as the child
+test. It guarantees the sphere size in the denominator even for
+an incorrect mask. A separate typicality assertion for the
+true mask would not provide this guarantee.}
+
+There are only $L(L+1)/2$ level decisions along the true
+paths. In this construction charge an error whenever \emph{any}
+of these decisions fails, even if a decoder would have returned
+its own requested index correctly. Averaging over trees and
+tuples gives a fixed tree with average probability of this
+stronger error event at most $2^{-cN}$ for some $c>0$.
+
+\pg{Equal preparation sets and simultaneous reliability}\label{trim}
+A random coding proof alone gives no partition of the initial
+states that could be used for a waiting experiment. We obtain
+one without changing the limiting cost.
+
+\sub{Expurgate the tree}
+Call a leaf bad if this stronger error under its translated
+uniform law exceeds $2^{-cN/2}$. Its fraction is at most $2^{-cN/2}$.
+Recursively mark a parent bad if it lacks enough good children
+to keep half its original branching factor. If the root were
+bad, more than $2^{-L}$ of all leaves would be bad. For large
+$N$ retain exactly $2^{m_i}$ good children at each surviving
+node at level $i$. Relabel them locally. Each decoder knows the
+ancestors it has just decoded, so it can undo these relabelings.
+It may run the original decoder and declare deleted choices
+failures. A previously correct path remains correct.
+
+\sub{Make the uniform preparations disjoint}
+For each retained leaf, mark the initial active words in its
+translate from which joint correctness has probability greater
+than $1-2^{-cN/4}$. A fraction at least $1-2^{-cN/4}$ qualifies.
+The probability is constant on every coset of $W$. Indeed,
+adding a word in $W$ to the initial state changes nothing in the
+law at time one by \eqref{construction}, hence nothing in the
+full future law. All deadlines are positive. Qualified sets
+for two different leaves cannot intersect since the decoder
+tuple cannot equal both with probability greater than $1/2$.
+
+Keep the same number of whole cosets for each leaf by trimming
+to the smallest count. This preserves an asymptotic fraction one
+of each original translate. The resulting uniform preparations
+have maximal error tending to zero. If their common full-state
+size is $2^{n-B'}$, then $\bavg=\bpeak=B'$ and by \eqref{shell}
+$B'\le N[1-h(\beta_0)]+o(n)$.
+
+\key{Wait} Declare eligibility exactly on their union at time
+zero and use the unique leaf as message. This gives
+$\alpha=2^{m-B'}$ and $\bwait=B'$ with the same error.
+\key{Average budget} To use error allowance $\e$, replace the
+preparation by $u$ with probability $\e$. By convexity
+$\bavg\le(1-\e)B'$, and joint maximal error is at most $\e+o(1)$.
+This proves attainability in \eqref{recur} by closure. Zero-rate
+levels may be omitted by \eqref{semigroup}. For zero total rate
+use fair preparations throughout. \End
+
+\pg{Stationary memory and time reversal}\label{arrow}
+\sub{All fixed lags}
+At stationarity Lemma~3 iterated with side information $X_0$
+gives $I(X_0;X_t)\le N[1-h(p_t)]$ using the $N$ of
+\eqref{peeling}. In the construction, \eqref{effective} gives
+\[
+        I(X_0;X_t)\ge N[1-h(p_t)]-d_W
+\]
+using the active size $N$. The mask contributes at most $d_W$
+bits to the conditional entropy. Thus the supremal limiting
+mutual information per site at each fixed lag equals the
+unconstrained reliable rate of Theorem~1.
+
+\sub{An exact equivalence at finite size}
+Fix $W$ and $L_0$ as in \eqref{construction}. The entire process
+$\widetilde X_t=L_0^{-t}X_t$ on the active sites, leaving other
+sites alone, has the copy law with the same $W$. Indeed its
+increments are independent rotated masks and flips, unchanged
+in distribution since $L_0 W=W$. This holds jointly at all
+times from any initial law. It even holds on stationary windows
+extending into the past by starting at their earliest frame.
+Relabeling each decoder therefore preserves every joint success
+probability, with the same preparation or waiting cost. Reversal
+with site labels fixed need not respect this time-dependent
+change of coordinates.
+
+\sub{Upper bound on the stationary arrow}
+For completeness we give the version of [\rcite{1}] needed under
+\eqref{privacy}. Split the sites into $I$ as in
+Section~\ref{peel}, the interior $L'$ of the remainder $S$,
+and the boundary $B'$, of size at most $2\vol_R an$.
+Conditional on an input $x$ the $I$ and $L'$ outputs are
+independent, giving
+\[
+    P_x(y)=2^{-|I|}P_x(y_{L'})P_x(y_{B'}\mid y_{I\cup L'}).
+\]
+The boundary log ratio costs at most $|B'|\ell$, by the
+independent final flips. On $L'$ the forward conditional
+entropy is at least $|L'|h(p)$. For the reverse cross entropy,
+$P_y(x_{L'})$ is a mixture of translates of the product flip
+law. In its ideal output at input $y$, each bit is fair by
+\eqref{privacy} and invertibility. Jensen's inequality gives
+the pointwise bound
+\[
+ -\log P_y(x_{L'})\le
+        \frac{|L'|}{2}\left[\log(1/p)+\log(1/(1-p))\right].
+\]
+Subtract the entropy lower bound. The result is
+$\sigma\le\Gamma s_{a,k}(G)+2\ell\vol_R a$.
+Taking the limits gives $\sigma\le\theta\Gamma$ for every
+limiting value. This argument uses a conditional fair-coin
+hypothesis. The companion result [\rcite{1}] also treats the weaker
+assumption of local time symmetry.
+
+\pg{Every intermediate arrow at the same storage rate}\label{rectangle}
+On copied triples the kernel in \eqref{construction} is addition
+of an independent random vector. It is symmetric. The inactive
+fair resets are also symmetric. Only the rotated triples
+contribute to stationary reversal divergence.
+
+Let there be $m_c$ rotating triples. For $m_c>0$, write $W_c$
+for the mask subspace of a single coordinate group on that
+class, $d_c=\dim W_c$, and $Q$ for its convolution with
+independent rate-$p$ noise. Under the uniform law the three
+input groups are independent. If the forward update is
+$Y_i=X_{i-1}\oplus Z_i$ with $Z_i\sim Q$ independently and
+indices modulo three, the reverse residual
+$X_i\oplus Y_{i-1}=X_i\oplus X_{i-2}\oplus Z_{i-1}$ is uniform.
+Only this marginal fact is needed. With $V_0$ uniform,
+\[
+ n\sigma=3\left(\E[-\log Q(V_0)]-H(Q)\right).
+\]
+We have $H(Q)\le d_c+m_c h(p)$ and
+$Q(y)\le(1-p)^{m_c}2^{-\ell d_H(y,W_c)}$. For each $w\in W_c$
+the exponential moment of
+$m_c/2-d_H(V_0,w)$ is bounded by $\exp(m_c t^2/8)$ at $t>0$.
+Summing over the $2^{d_c}$ words and optimizing in $t$ gives
+\[
+  \E\,d_H(V_0,W_c)\ge m_c/2-\sqrt{m_c d_c\ln 2/2}.
+\]
+Thus
+\[
+ \frac{3}{n}\left[m_c\Gamma-d_c-\ell\sqrt{m_c d_c\ln 2/2}\right]
+     \le \sigma\le \frac{3m_c}{n}\Gamma .
+\]
+The last inequality follows by the same Jensen argument on
+the rotating coordinates alone. If $m_c=0$ the divergence is zero.
+
+Since $d_c\le\eta m'$ and $N=3m'$, choosing $m_c/m'$ close
+to any $\lambda_0\in[0,1]$ makes $\sigma$ approach
+$\lambda_0\theta\Gamma$ as the slacks vanish. The coding proof
+only used $d_W/N\le2\eta$, invariance of $W$ and its uniform
+projections. These hold for every such choice. This proves the
+joint regions in Theorems~1 and 2, including the zero-rate
+case by using the same kernels without writing a message. \End
+
+\sub{A six-site check}
+Use two triples with $W=\{(v,v):v\in\bits^3\}$ and $p=0.1$.
+At time zero require the third pair of corresponding bits to have
+even parity. The other two parities are independent fair messages.
+Read them at times 1 and 3, following the permutation. The two
+parity errors use disjoint flip paths. Joint success in either
+system is $(1+r^2)(1+r^6)/4=0.51747904$. Direct enumeration
+gives $\sigma=0$ for copy and $\sigma\simeq0.35002$ for rotation.
+The accompanying code checks both values.
+
+\pg{The inverse problem and the price of waiting}\label{inverse}
+\sub{Corollary 5. The minimum preparation cost}
+Suppose $\theta>0$ and fix an attainable rate
+$0\le \rho\le\theta[1-h(p_T)]$. Define
+\begin{equation}
+  b_*(\rho)=\theta\left[1-h\left(
+       \frac{h^{-1}(1-\rho/\theta)-p_T}{1-2p_T}
+                                      \right)\right].       \label{inversecost}
+\end{equation}
+The argument of the outer entropy lies in $[0,1/2]$. Inverting
+\eqref{headline} yields the following infima in the closed
+region, at message density tending to $\rho$.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Cost per site & Infimum\\
+\midrule
+Pointwise preparation & $b_*(\rho)$\\
+Average preparation at vanishing error & $b_*(\rho)$\\
+Average preparation at fixed error allowance $\e$ & $(1-\e)b_*(\rho)$\\
+Stationary eligibility exponent $n^{-1}\log(1/\alpha)$
+    & $b_*(\rho)-\rho$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last row uses $\bwait=m+\log(1/\alpha)$ and the equal
+sets of Section~\ref{trim}. It concerns a specified initial
+time, with eligibility chosen from the past. No assumption on
+independence between different trials is needed. When $\theta=0$
+only rate zero is possible, with minimum cost zero.
+
+\sub{Two different normalizations}
+At full rate, the limiting number of physical sites per bit
+can approach $1/(\theta[1-h(p_T)])$, while the preparation
+cost per bit at vanishing error approaches $1/[1-h(p_T)]$.
+Preparing unused sites is unnecessary. The same cancellation
+appears in the small-rate slope
+\[
+       \lim_{\rho\downarrow0}\frac{b_*(\rho)}{\rho}
+             =r^{-2T}\qquad(\theta>0).
+\]
+This follows from $\phi'(0)=r^2$ in Section~\ref{entropy}.
+It takes the large-system limit before the small-rate limit.
+
+\band{The full cost curve depends on $\theta$. It would be
+incorrect to multiply every preparation cost per message by
+$1/\theta$. The factor counts available sites, and the total
+number of sites and the number prepared have different meanings.}
+
+\pg{A numerical tradeoff for two deadlines}\label{example}
+For the graph in Section~\ref{intro}, take an expander of size
+$M$ with a uniform edge expansion bound through $M/2$, and a path
+of size $M$ joined by one edge. The expander witnesses
+$\theta\ge1/2$. For any $a>0$, a run of $K>2/a$ selected
+path vertices would violate \eqref{expansion}. A shorter run
+disconnected from the expander violates it as a component,
+and the one run attached to the expander has size at most $1/a$.
+This proves the reverse inequality as $K$ grows.
+
+For $T_1=1$, $T_2=3$, $p=0.1$ and
+$b=(1-h(0.1))/2$, the vanishing-error frontier is parametrized
+by $z=\beta_1\in[0.1,0.5]$.
+\[
+  \rho_1=\tfrac12[h(p_1*z)-h(p_1*0.1)],\qquad
+  \rho_2=\tfrac12[1-h(p_3*z)].
+\]
+At $z=0.25$ the rates are approximately $0.10061$ and
+$0.02390$ bits per site. The minimum eligibility exponent is
+$b-\rho_1-\rho_2\simeq0.14099$ by Theorem~2, since this
+frontier point exhausts the initial budget.
+
+\begin{center}
+\begin{tikzpicture}[x=54cm,y=62cm,every node/.style={font=\small\sffamily}]
+\foreach \x in {0,0.04,0.08,0.12,0.16}{
+ \draw[linec!62] (\x,0)--(\x,.065);
+ \node[anchor=north,slate] at (\x,-.001) {\x};}
+\foreach \y in {0,0.02,0.04,0.06}{
+ \draw[linec!62] (0,\y)--(.16,\y);
+ \node[anchor=east,slate] at (-.002,\y) {\y};}
+\fill[light,opacity=.76] (0,0)--plot coordinates{
+(-0.0000000,0.0623280)
+(0.0085959,0.0591591)
+(0.0168893,0.0560803)
+(0.0248896,0.0530906)
+(0.0326056,0.0501892)
+(0.0400452,0.0473753)
+(0.0472157,0.0446483)
+(0.0541239,0.0420073)
+(0.0607760,0.0394517)
+(0.0671778,0.0369808)
+(0.0733347,0.0345941)
+(0.0792515,0.0322909)
+(0.0849330,0.0300706)
+(0.0903835,0.0279328)
+(0.0956069,0.0258768)
+(0.1006069,0.0239023)
+(0.1053871,0.0220087)
+(0.1099507,0.0201956)
+(0.1143007,0.0184626)
+(0.1184398,0.0168093)
+(0.1223708,0.0152353)
+(0.1260961,0.0137403)
+(0.1296178,0.0123238)
+(0.1329382,0.0109857)
+(0.1360592,0.0097255)
+(0.1389825,0.0085431)
+(0.1417098,0.0074382)
+(0.1442428,0.0064105)
+(0.1465827,0.0054598)
+(0.1487308,0.0045859)
+(0.1506884,0.0037886)
+(0.1524565,0.0030677)
+(0.1540360,0.0024232)
+(0.1554277,0.0018547)
+(0.1566324,0.0013624)
+(0.1576507,0.0009459)
+(0.1584831,0.0006053)
+(0.1591302,0.0003404)
+(0.1595921,0.0001513)
+(0.1598691,0.0000378)
+(0.1599615,0.0000000)
+}--cycle;
+\draw[teal,line width=1.3pt] plot coordinates{
+(-0.0000000,0.0623280)
+(0.0085959,0.0591591)
+(0.0168893,0.0560803)
+(0.0248896,0.0530906)
+(0.0326056,0.0501892)
+(0.0400452,0.0473753)
+(0.0472157,0.0446483)
+(0.0541239,0.0420073)
+(0.0607760,0.0394517)
+(0.0671778,0.0369808)
+(0.0733347,0.0345941)
+(0.0792515,0.0322909)
+(0.0849330,0.0300706)
+(0.0903835,0.0279328)
+(0.0956069,0.0258768)
+(0.1006069,0.0239023)
+(0.1053871,0.0220087)
+(0.1099507,0.0201956)
+(0.1143007,0.0184626)
+(0.1184398,0.0168093)
+(0.1223708,0.0152353)
+(0.1260961,0.0137403)
+(0.1296178,0.0123238)
+(0.1329382,0.0109857)
+(0.1360592,0.0097255)
+(0.1389825,0.0085431)
+(0.1417098,0.0074382)
+(0.1442428,0.0064105)
+(0.1465827,0.0054598)
+(0.1487308,0.0045859)
+(0.1506884,0.0037886)
+(0.1524565,0.0030677)
+(0.1540360,0.0024232)
+(0.1554277,0.0018547)
+(0.1566324,0.0013624)
+(0.1576507,0.0009459)
+(0.1584831,0.0006053)
+(0.1591302,0.0003404)
+(0.1595921,0.0001513)
+(0.1598691,0.0000378)
+(0.1599615,0.0000000)
+};
+\draw[slate,dashed] (0,.0239023)--(.1006069,.0239023)--(.1006069,0);
+\fill[rust] (.1006069,.0239023) circle[radius=2.6pt];
+\node[rust,anchor=west] at (.102,.033) {$\beta_1=0.25$};
+\node[teal] at (.045,.016) {Feasible rates};
+\node[navy] at (.08,-.016) {Due at step 1 (bits per site)};
+\node[navy,rotate=90] at (-.026,.0325) {Due at step 3 (bits per site)};
+\end{tikzpicture}
+\end{center}
+\sub{Why both messages belong in the same code}
+Time sharing between the two axis intercepts gives a late rate
+of $0.062328(1-0.100607/0.159961)\simeq0.02313$ at the same
+early rate. Joint coding gains about $3.35\%$ in late bits.
+Indeed the frontier is $\rho_2=\F{\theta}{2}(\F{\theta}{1}(b)-\rho_1)$.
+It lies strictly above the chord in the interior by strict
+concavity of the binary curve in Section~\ref{entropy}.
+
+The same region is available at every stationary arrow between
+zero and $\Gamma/2$. The indicated rates are limits of codes
+with vanishing joint error.
+
+\pg{Why one hidden bit is a different question}\label{dilution}
+There is a sharp limit on what can follow from $\theta$ alone.
+A sublinear part may still store a small message.
+
+\sub{Proposition 6. A diluted expander}
+Join a bounded-degree expander of size $M\to\infty$ to the end
+of a path of size $M^2$. The resulting family has $\theta=0$
+by the run argument of Section~\ref{example}. Yet for every
+fixed $T,p$ there are a fixed radius and widths $k\to\infty$
+along which one bit is writable with vanishing error, initial
+privacy and pointwise cost $O(k)$.
+
+\key{Proof} Use the expander as $S$ with $K=\lfloor M/2\rfloor$.
+The construction in Sections~\ref{matrix}--\ref{trim} gives
+$k=\lfloor K/C\rfloor=\Theta(M)$ and a positive rate
+relative to the expander alone, with maximal error tending to
+zero. Retain two of the equally sized sets. Reset all path sites
+to independent fair bits and prepare them uniformly. The
+pointwise cost is at most $M$, irrespective of the path. \End
+
+The order in $k$ is sharp. For a sign decoder $g$ and a fair
+input sign $M$, the centered function $P^T(g-u g)$ has uniform
+$L^2$ norm at most $r^{(k+1)T}$ by [\rcite{2}, p.~6]. Each input density
+relative to $u$, minus one, has norm at most
+$\sqrt{2^{\bpeak}-1}$. Cauchy--Schwarz therefore bounds
+$\E[M g(X_T)]$ by the product of these two numbers. At error
+$\e<1/2$ this gives
+\[
+    \bpeak\ge\log(1+(1-2\e)^2 r^{-2(k+1)T}).
+\]
+
+At the other extreme, a family of isolated vertices also has
+$\theta=0$. There \eqref{privacy} for $k\ge1$ forces the whole
+transition to be a fresh uniform word, by independence of the
+site seeds. No positive-delay bit can be recovered better than
+chance. On pure paths, [\rcite{2}, Theorem 3] gives an exponential lower
+bound in $kT$ for one bit at fixed radius and fixed error below $1/2$.
+The disconnected example requires no path bound.
+
+\sub{Long delays in the prescribed order}
+With the graph and width limits taken separately for each $T$,
+\[
+   \lim_{T\to\infty}r^{-2T} C_T=\theta/(2\ln2).
+\]
+This is the Taylor expansion of binary entropy at $1/2$.
+The masking overhead in the construction must fit inside the
+coding slack. We make no claim of a single radius uniform in
+unbounded $T$, or of a prescribed relation between $k$ and $n$.
+
+\pg{What must be hidden?}\label{scope}
+\sub{From observations to the transition hypothesis}
+Suppose the full uniform law is invariant. Under the local seed
+model, the region is unchanged if \eqref{privacy} is replaced
+by the requirement that every stationary pair $(X_B,Y_B)$ on
+$|B|\le k$ sites have the law of independent fair coins.
+Indeed for a desired output panel $A$ take
+$B=\bigcup_{i\in A}B_R(i)$. If $|A|\le\lfloor k/\vol_R\rfloor$,
+then $|B|\le k$. The pair table gives a uniform law of $Y_A$
+conditional on every assignment on $X_B$. This is its law
+given the full input by locality. The smaller width still grows
+without bound. Conversely the constructions give even adaptive
+coin records throughout the stationary movie. Uniform invariance
+of the full law remains a separate assumption.
+
+\sub{Reversal symmetry alone would change the answer}
+Merely asking every local pair to be invariant under reversal
+allows an ordinary noisy copy on a path. This rule admits a
+positive coding rate at every fixed delay by classical channel
+coding, although the path family has $\theta=0$. Such output
+bits visibly depend on their predecessors. The stronger coin
+condition is essential on the storage side of \eqref{bridge}.
+
+\sub{Two upper bounds from one partition}
+For the arrow, the partition limits how many sites contribute to
+a forward-versus-reverse likelihood ratio. For storage, the
+discarded interiors can still be statistically linked to the
+remaining outputs. Revealing their ideal values as side
+information in Lemma~3 controls those links without charging
+them twice. Uniform preservation prevents the ideal kernel
+from replenishing the total entropy deficit. These are logically
+separate roles for the two assumptions.
+
+\band{A typical stationary past bit and a deliberately written
+bit obey different laws. Under \eqref{privacy} the former has
+correlation at most $r^{(k+1)T}$ with any later sign readout
+by [\rcite{2}, p.~6]. The latter can be among a positive density of
+reliable bits when $\theta>0$. The equal sets in
+Section~\ref{trim} quantify the rarity of the required preparation.}
+
+\pg{When typical neighborhoods look fair}\label{robust}
+The exact local assumption can be relaxed considerably. A test
+may see a small bias almost everywhere, and a vanishing fraction
+of locations may even reveal their inputs perfectly before the
+final noise. The next result concerns extensive rates.
+
+\sub{Theorem 7. A local limit suffices}
+Keep the dynamics \eqref{dyn}, uniform stationarity and the same
+order of limits on the radius. In place of \eqref{privacy} and
+$k\to\infty$, require only that for every fixed integer $l\ge1$,
+\begin{equation}
+ e_l=\frac1n\sum_{v\in V}
+ \big\|J_{B_l(v)}-u_{B_l(v)}\otimes u_{B_l(v)}\big\|_{\rm TV}
+                 \longrightarrow 0 .                       \label{averagetv}
+\end{equation}
+Here $J_B$ is the stationary law of the pair on $B$ and total
+variation is half the $\ell^1$ distance. Theorems~1 and 2,
+including the joint arrow regions and strong converses, still
+hold. Achievability retains exact privacy of growing width, even
+for the initial preparations. The upper bounds impose no
+privacy requirement on the preparations.
+
+\sub{Proof. Select the interiors at a fixed scale}
+Fix $a>0$ and an integer $K$. Peel as in Section~\ref{peel}
+with cutoff $K$, now removing connected sets. This is possible
+since at least one connected component of any violating set
+violates the same boundary inequality. Set $l=K+R$ and
+$\delta=\sqrt{e_l}+1/n$. Call a vertex bad if its summand in
+\eqref{averagetv} exceeds $\delta$. There are at most
+$n e_l/\delta=o(n)$ bad vertices.
+
+For any good vertex $v$, consider a set $A$ of at most $K$
+outputs whose entire input neighborhood lies in $B_l(v)$.
+At stationarity each input configuration of this ball has
+probability $2^{-|B_l(v)|}$. By projecting the pair table,
+conditioning and using locality, for every full input $x$ and
+pattern $y_A$,
+\[
+       |P_x(Y_A=y_A)-2^{-|A|}|\le 2^{\vol_l}\delta .
+\]
+Inverting the product noise on $A$ gives for the ideal law
+\[
+  \big|2^{|A|}\mathsf K_x(Z_A=z_A)-1\big|
+     \le 2^{\vol_l}(2/r)^K\delta=:\xi_n\longrightarrow0 .
+\]
+Here $\mathsf K_x$ denotes the ideal kernel. Each two-by-two inverse
+has maximum absolute row sum $1/r$, and the norms multiply.
+
+\pg{How the local errors enter the two bounds}\label{robustproof}
+Retain in $I$ just the good vertices of the removed interiors,
+and in $L'$ just the good vertices of the interior of $S$. The
+rest form $B'$, now of size at most $2\vol_R an+o(n)$. Every
+nonempty retained part of a removed interior lies with its input
+neighborhood in a ball about one of its own good vertices, since
+its original part was connected of size at most $K$. The bounds
+of Section~\ref{robust} apply to that part. By independence of
+seeds between parts, for every input and all sufficiently large
+$n$,
+\[
+ (1-\xi_n)^n\le 2^{|I|}\mathsf K_x(z_I)\le (1+\xi_n)^n .
+\]
+The same bounds hold after the flips. Put $N=n-|I|$ as before.
+
+\sub{Trajectory bound}
+Project the comparison with $\widehat P_{U,X}\mathsf K_{Z\mid X}$ in
+Lemma~4 to $(U,Z_I)$. The projected reference density relative
+to $\widehat P_U u_I$ is at most $(1+\xi_n)^n$. Inserting this
+reference in the divergence gives
+\[
+        \widehat{\defi}(Z_I\mid U)\le d_K+n\log(1+\xi_n).
+\]
+Thus Lemma~4 incurs only the additional term
+$l' n\log(1+\xi_n)=o(n)$ over $l'$ fixed steps. The other
+estimates use full uniform stationarity and the independent final
+noise and apply unchanged. Taking success probability one for
+the unconditioned comparison gives the stationary information
+bound as well.
+
+\sub{Reversal bound}
+The two interiors still use disjoint seeds. The log ratio for
+$I$ costs at most $n\log((1+\xi_n)/(1-\xi_n))$. On $L'$ every
+ideal marginal differs from fair by at most $\xi_n/2$, so the
+Jensen bound of Section~\ref{arrow} increases by at most
+$\ell\xi_n/2$ per site. The boundary estimate is unchanged.
+
+For both bounds let $n\to\infty$ at fixed $a,K,R$, then
+$K\to\infty$, then $a\downarrow0$. This recovers $\theta$.
+Conversely \eqref{privacy} at growing width implies
+\eqref{averagetv} since every fixed ball eventually fits. \End
+
+The order matters. This proof assumes no rate of convergence in
+\eqref{averagetv}. It cannot control the cost of a single bit
+on a small exceptional part of the graph.
+
+
+\pg{Independence across time with spatial correlations}\label{refresh}
+What if the local record is independent of its own past but its
+bits at a given instant need not be independent? Keep \eqref{dyn}
+and the limits of Theorem~7. Allow any stationary law $\pi$.
+It is unique since every transition probability is positive.
+Now $J(x,y)=\pi(x)P_x(y)$. For every fixed $l$ require
+\begin{equation}
+ t_F=\|J_F-\pi_F\otimes\pi_F\|_{\rm TV},\qquad
+           \frac1n\sum_v t_{B_l(v)}\longrightarrow0.       \label{passive}
+\end{equation}
+This tests independence between two frames. Within a
+frame, spatial correlations are allowed.
+No test on three or more frames is assumed. In \eqref{average}
+and \eqref{peak} use a reference $\mu$, either $\pi$ or $u$,
+so the costs are $\E_a D(\nu_a\Vert\mu)$ and
+$\log\max_{a,x}\nu_a(x)/\mu(x)$. Waiting always uses $\pi$.
+
+\sub{Theorem 8. Storage with local error correction}
+For either choice of reference, taken separately, the exact
+closed region at fixed positive deadlines is
+\begin{equation}
+ \boxed{\quad \sum_i\rate_i\le\min\{\theta C,\bmax\},\qquad
+             0\le\sigma\le\theta\Gamma,\qquad C=1-h(p).\quad}
+                                                               \label{renew}
+\end{equation}
+Rates are nonnegative and $\bmax$ is as in \eqref{headline}.
+The supremal limiting $I_\pi(X_0;X_T)/n$ is $\theta C$ for
+each fixed $T\ge1$. The rate bounds for peak cost and waiting
+have exponential strong converses.
+
+The constructions work at maximal error. They can satisfy
+$P_x(Y_F\in\cdot)=\pi_F$ for every input and
+$(\nu_a)_F=\mu_F$ for every message, simultaneously for
+$|F|\le k\to\infty$ (use $\mu=\pi$ for waiting). With stationary
+reference, the zero-arrow endpoint admits exact detailed
+balance at every size. Tanabe [\rcite{37}] already obtains aggregate
+detailed balance and stationary conditioning in continuous
+time. Sections~\ref{tanabe}--\ref{ctlocal} compare the two settings.
+
+For example, at a feasible total rate $\rho=\sum_i\rho_i$,
+the minimum pointwise cost per site is $\rho$ and the minimum
+average cost is $(1-\epsilon)\rho$. The extremum is over
+admissible kernels and their stationary laws. It does not
+claim a rate for a given device.
+
+\band{The one-step maximum without a budget already appears
+in [\rcite{26}, Corollary 8]. The new issue is whether one can maintain
+that rate over several transitions, pay only the message rate
+to prepare it at vanishing error, and still prescribe the arrow.}
+
+\pg{What changes after ten steps?}\label{comparison}
+Take $\theta=1$, $p=0.1$ and allow any preparation budget.
+Under uniform stationarity the optimal rate falls from $0.53100$
+to $0.00833$ bits per site. Under \eqref{passive} alone the
+optimum remains $0.53100$. Both limits allow exact reversibility
+for the stationary reference.
+
+\begin{center}
+\begin{tikzpicture}[x=1.24cm,y=9.4cm,every node/.style={font=\small\sffamily}]
+\foreach \x in {1,...,10}{
+ \node[anchor=north,slate] at (\x,-.008) {\x};}
+\foreach \y in {0,0.1,0.2,0.3,0.4,0.5}{
+ \draw[linec!62] (1,\y)--(10,\y);
+ \node[anchor=east,slate] at (.94,\y) {\y};}
+\node[anchor=west,slate] at (.96,.63) {Reliable bits per site};
+\draw[teal,line width=1.5pt] (1,.531004406)--(10,.531004406);
+\node[anchor=south east,teal] at (10.08,.531004406) {Arbitrary stationary law};
+\draw[navy,thick] plot[mark=*,mark size=1.6pt] coordinates{
+(1,.531004406) (2,.319922954) (3,.198370898) (4,.124655970)
+(5,.078903399) (6,.050154575) (7,.031961938) (8,.020400468)
+(9,.013033941) (10,.008332625)};
+\node[anchor=west,navy] at (2.24,.331) {Uniform stationary law};
+\draw[rust,thick,dashed] plot[mark=square*,mark options={solid,fill=rust},mark size=1.9pt] coordinates{
+(1,.231688843) (2,.177508172) (3,.138545761) (4,.109233603)
+(5,.086675552) (6,.069077377) (7,.055224951) (8,.044252702)
+(9,.035522444) (10,.028552720)};
+\draw[rust] (7,.061)--(7.18,.164);
+\node[rust,anchor=west,align=left] at (6.92,.216) {Three-site code\\achievable rate};
+\node[slate] at (5.5,-.102) {Readout delay in steps};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}Both optima use independence between consecutive local
+observations. The upper line optimizes separately for each fixed delay. Squares use a single reversible block rule
+with a global code chosen for the delay (Section~\ref{threebit}).}
+
+\sub{Why the two laws differ}
+A uniformly stationary rule cannot lower the entropy of an
+arbitrary input law. This is the step that makes successive
+noise losses accumulate in Lemma~3. A rule preserving a
+correlated law can instead decode a short noisy word and
+write a fresh codeword before the next flips. A random mask
+hides the decoded labels from small observations.
+
+The distinction can survive very accurate checks of spatial
+fairness. For any prescribed finite panel size and any positive
+tolerance on entropy deficit per site, the second optimum
+remains possible in the closure (Section~\ref{smallbias}). One intermediate case remains open. What if
+every fixed neighborhood approaches a fair product but the
+global stationary law can be nonuniform?
+
+\pg{All the messages pass through one frame}\label{firststep}
+Given $X_1$ one can simulate the rest of the trajectory and
+all the prescribed readouts, even in the waiting experiment.
+Thus a randomized tuple decoder on $X_1$ has the original
+joint success probability. Write its decision weights as
+$g_a(y)$, with $\sum_a g_a(y)\le1$.
+
+\sub{From observations to a bound uniform in the input}
+Use the connected peeling of Section~\ref{robust} at fixed
+$a_0>0,K$, with $a_0$ in place of $a$. Keep the notation
+$I,L',B'$ of Section~\ref{arrow}. For every part $F$ removed,
+$\pi_F(x_F)\ge p^K$ by the final flips. The law of $Y_{I_F}$
+given $x$ depends only on $x_F$. Conditioning \eqref{passive}
+at that value and projecting as in [\rcite{26}] gives
+\[
+  \|P_x(Y_{I_F}\in\cdot)-\pi_{I_F}\|_{\rm TV}\le p^{-K}t_F,
+ \qquad
+ \frac{P_x(y_{I_F})}{\pi_{I_F}(y_{I_F})}\le1+p^{-2K}t_F.
+\]
+Choose one vertex per part. Its $K$-ball contains the part,
+so $\sum_F t_F=o(n)$. Given $x$, different interiors and
+$L'$ use disjoint seeds. Relative to
+$Q=(\bigotimes_F\pi_{I_F})\otimes u_{L'}\otimes u_{B'}$
+the interior product thus costs at most $2^{o(n)}$ in density.
+
+\sub{A strong converse}
+Let $N_p$ denote the product noise mass. Except with probability
+at most $\exp(-2n\tau^2/\ell^2)$, for fixed $\tau>0$,
+\[
+  -\log N_p(E_{L'})\ge |L'|h(p)-n\tau
+\]
+by [\rcite{8}], since each log mass ranges over an interval of
+length $\ell$. For any fixed ideal output on $L'$ the mass at a
+specified noisy word on this event is at most
+$2^{-|L'|h(p)+n\tau}$. Average over the ideal word, multiply by
+the interior product and bound the conditional boundary mass
+by one. This bounds the subprobability at $y$, uniformly in $x$,
+by $Q(y)2^{|L'|C+|B'|+n\tau+o(n)}$. Sum against $g_a(y)$
+and average over the $2^m$ equally likely tuples. In particular
+the $o(n)$ in this density bound can be replaced at finite size by
+\[
+  \sum_F\log(1+p^{-2K}t_F)
+   \le \frac{p^{-2K}}{\ln 2}\sum_v t_{B_K(v)}.
+\]
+The exponentially growing constant is why the cutoff must stay
+fixed while passing to the graph limit.
+
+\pg{The rate, the cost and the stationary arrow}\label{refreshupper}
+We have obtained
+\[
+ P_{\rm succ}\le e^{-2n\tau^2/\ell^2}
+       +2^{|L'|C+|B'|-m+n\tau+o(n)} .
+\]
+Here $|L'|/n\le s_{a_0,K}(G)$ and $|B'|/n\le2\vol_R a_0$.
+For any fixed rate gap above $\theta C$ take $a_0$ small,
+then $K$ large and $\tau$ small, all before $n\to\infty$.
+For mutual information use data processing and
+$\E_\pi D(P_{X_0}\Vert Q)=I_\pi(X_0;X_1)+D(\pi\Vert Q)$.
+The product comparison gives
+\[
+ I_\pi(X_0;X_T)\le\E_\pi D(P_{X_0}\Vert Q)
+                 \le o(n)+|L'|C+|B'|,
+\]
+since $H(Y_{L'}\mid X)\ge |L'|h(p)$.
+
+\key{Preparation} Simulating from $X_0$ instead and comparing
+every $\nu_a$ with $\mu$ gives $P_{\rm succ}\le2^{\bpeak-m}$.
+Waiting has $\bwait\ge m$ and $\bpeak\le\bwait$ for $\mu=\pi$.
+For average cost, Fano's inequality gives
+\[
+   mP_{\rm succ}-1\le I(M;X_0)\le\E_a D(\nu_a\Vert\mu).
+\]
+This proves the two budget conventions in \eqref{renew}.
+Neither comparison needs any privacy of the prepared states.
+
+\key{Reversal} Adapt [\rcite{1}, Proposition 3] to spatial averages.
+The stationary log-density terms cancel in expectation.
+The log transition on $I_F$ has range at most $|I_F|\ell$ and
+depends only on the two frames on $F$. Its contribution is at
+most $2t_F|I_F|\ell$, hence $o(n)$ in total. The boundary
+costs at most $\ell|B'|$ as in Section~\ref{arrow}.
+
+On $L'$ let $z_i(x)=\Pr(Z_i=1\mid x)$ and let $w_i(x,y)$ be
+the probability that a fresh ideal bit at $x$ differs from
+$y_i$. Jensen bounds the reverse cross entropy by
+$-|L'|\log(1-p)+\ell\sum_{i\in L'}\E w_i(Y,X)$.
+Exchanging the frames costs at most $2t_{B_R(i)}$ per summand.
+Given $X=x$ the forward mean is $p+2r z_i(x)(1-z_i(x))\le1/2$.
+Here the fresh bit used in $w_i$ is independent of the actual
+ideal output conditionally on the input. In particular its
+disagreement with the actual ideal bit has probability
+$2z_i(x)(1-z_i(x))$. Subtract $|L'|h(p)$ from the reverse
+cross entropy and use $\sum_i t_{B_R(i)}=o(n)$ and take
+the same limits to get $\limsup\sigma\le\theta\Gamma$.
+
+\pg{Protecting a logical symbol on a short block}\label{inner}
+Choose a binary linear code $c:\FF^q\to\FF^s$. For each
+coset of its image choose a minimum-weight leader, breaking
+ties once. Every block has a unique form $x=c(u)+e$ with
+$e$ a leader. Put $D(x)=u$, using binary addition. Then
+$D(x+c(v))=D(x)+v$. Write
+\[
+  K(v,x)=N_p(x+c(v)),\qquad
+  \pi_*(x)=2^{-q}\sum_v K(v,x),\qquad
+  K^*(x,v)=\frac{2^{-q}K(v,x)}{\pi_*(x)} .
+\]
+Thus $K$ writes a noisy codeword and $K^*$ samples its label
+from the posterior under a uniform prior.
+
+\sub{A short coding argument}
+Fix any integer $d\ge1$. There are codes with $s$ arbitrarily
+large, $q/s$ approaching $C$ from below, and
+$\delta=\Pr[D(E)\ne0]\to0$ for independent rate-$p$ noise $E$.
+Every set of at most $d$ physical coordinates can have full
+projection. Indeed use a random binary generator with independent
+fair entries. For a fixed gap to capacity, with high probability
+$E$ lies in a set of size at most $2^{s(h(p)+o(1))}$ by
+concentration. For each nonzero logical difference, its image
+is uniform. The union bound over the $2^q-1$ differences
+proves vanishing average error for typical-set decoding.
+Maximum likelihood does at least as well, and the leader rule
+has identical error for every label.
+
+Rank failure has probability at most $2^{q-s}$. Any dependence
+among at most $d$ columns has probability in total at most
+$2^{-q}\sum_{j=1}^d\binom sj$. Choose a good matrix and then
+decrease the rate gap. This is the classical linear coding argument
+for binary noise~[\rcite{27}].
+
+\key{Symmetry} Under either $\pi_*$ or the uniform block law,
+$D(X)$ is uniform and independent of $X+c(D(X))$ by translation.
+Under $\pi_*$ the posterior sample differs from $D(X)$ with
+probability exactly $\delta$, even conditional on any $D(X)$.
+Indeed it has the conditional law of the original label and the
+mismatch event is invariant under codeword translations.
+
+\pg{A local update that corrects and conceals}\label{blockrule}
+Fix the inner code before taking the graph limit. Place
+$B$ blocks of $s$ sites in triples on a selected expanding set
+$S$, using a single matrix row per triple, as in [\rcite{26}, Lemma 1].
+For any small $\eta>0$ we can cover at least $(1-\eta)|S|$
+with bounded diameters and source distances, using at most
+$\eta B/3$ columns. Every $k$ rows are independent, $k\to\infty$.
+
+\key{Geometric detail} In Section~\ref{matrix} pool vertices
+modulo $3s$. Pass up a connected rooted remainder of the required
+size, possible by taking a rooted prefix. The pool is within
+$3s$ of its root. Lose at most $3s-1$ sites per component.
+Choose the source spacing so the number of sources is at most
+$\eta/2$ times the preliminary row count. The same random matrix
+argument deletes at most an $\eta/2$ fraction of rows. For
+large cutoff this gives both claims.
+
+\sub{One transition}
+Let $L_0$ copy or cyclically permute the blocks of each triple.
+Apply Section~\ref{kernel} independently to each of the $q$
+label coordinates. The mask space $W\subseteq(\FF^q)^B$
+has dimension $d_W\le 2\eta qB$, satisfies $L_0W=W$ and
+projects onto any $k$ blocks. Copy and cycle use independent
+masks. Write $\widehat A$ for the labels read from $X$, using
+independent posterior samples $K^*$ on copies and $D$ on cycles.
+With fresh $U\sim{\rm Unif}(W)$, write
+\begin{equation}
+       Y=c(L_0\widehat A+U)+E                              \label{blockupdate}
+\end{equation}
+blockwise. Idle sites reset to fair bits. All operations before
+the flips use only the bounded neighborhoods above. One local seed per block suffices for posterior sampling. As
+in \eqref{dyn}, local functions can be arbitrary. A finite seed
+may contain one draw for each possible block input, with
+the specified probabilities.
+
+At stationarity the blocks have product law $\pi_*^{\otimes B}$
+with independent fair idle sites. Indeed the read labels are
+independent uniform, and permutation and independent addition
+preserve that law. For every input the mask makes any $k$
+output blocks independent with law $\pi_*$ each. This proves
+\eqref{passive} and the stated exact panel guarantee. Even adaptive choices of
+up to $k$ sites per frame have the same transcript law as for
+independently refreshed frames with those marginals. Within
+one frame, answers may be correlated.
+
+\pg{How errors accumulate between readouts}\label{accumulation}
+Use the stationary reference first. Read $A_t=D(X_t)$
+blockwise at each deadline, including on copied blocks. Put
+$J_t=\widehat A_t+A_t$ for the discrepancy in the update and
+$F_t=D(E_t)$ for the label errors due to the flips producing
+$X_t$ at time $t\ge1$. Equivariance gives the exact recursion
+\[
+     A_{t+1}=L_0 A_t+U_t+L_0 J_t+F_{t+1}.
+\]
+The two kinds of errors can be dependent. Only their separate
+weight bounds will be used.
+
+\sub{Uniformity over the starting labels}
+Start from $\pi$ conditioned on any value of $A_0$. The initial
+discrepancies on copied blocks are independent, with probability
+$\delta$ each, by Section~\ref{inner}. At later times condition
+on the entire word of labels just before the fresh flips.
+For any such label $v$ and $x=c(v)+e$, the posterior law is
+translated by $v$ from that at $e$. Thus the distribution of
+the discrepancy is independent of $v$ and its probability is
+again $\delta$ after averaging over the flips. Given the word,
+these discrepancies are independent between blocks. They vanish
+on rotating blocks. The $F_t$ separately have independent
+block errors with probability $\delta$.
+
+Write $\mathrm{wt}$ for the number of nonzero blocks.
+By Hoeffding and a union bound, except with probability at
+most $2T_L\exp(-2\delta^2 B)$, each error vector used through
+$T_L$ has weight at most $2\delta B$. Since $L_0$ preserves
+both weight and $W$, for all the readouts on this event
+\begin{equation}
+  L_0^{-t}A_t=A_0+w_t+e_t,\qquad
+     w_t\in W,\quad \mathrm{wt}(e_t)\le\gamma B,\quad
+     \gamma=4T_L\delta .                                  \label{blockerrors}
+\end{equation}
+Choose the inner code so that $2\gamma<1/2$.
+
+\band{The block length and hence $\delta>0$ are fixed when
+$B$ grows. A small fraction of blocks can fail on every tick.
+The final global decoder corrects this fraction without sending
+any feedback to the network.}
+
+\pg{Packing the messages and paying for them}\label{bundles}
+Measure distance between cosets of $W$ by minimum block
+distance between their representatives. A ball of radius
+$\lfloor xB\rfloor$ meets at most
+\[
+ V(x)=\sum_{j\le xB}\binom Bj(2^q-1)^j
+       \le 2^{B[h(x)+xq]}\qquad (0\le x\le1/2)
+\]
+cosets in this metric, by translating its center to zero.
+Greedily choosing and deleting balls of radius
+$\lfloor2\gamma B\rfloor$ gives $2^{m_*}$ cosets of mutual
+distance $>2\gamma B$, where
+\[
+   m_*=\left\lfloor qB-d_W-\log V(2\gamma)\right\rfloor .
+\]
+Use small enough slack that $m_*\ge0$. At each deadline
+\eqref{blockerrors} lets the decoder recover the entire selected
+coset, hence the whole tuple, with vanishing maximal error.
+
+\sub{Every smaller total rate}
+For $m\le m_*$ partition the cosets into $2^m$ equally sized
+bundles. Prepare $\pi$ conditioned on $A_0$ lying in the
+specified bundle. The starting label is uniform inside it,
+so every $k$ blocks have their reference law by the mask
+projections and the conditional product form of $\pi$.
+For waiting take the union of the bundles as the event and
+read the index at time zero. All three costs equal
+\[
+        m+qB-d_W-m_*\ \le\ m+1+\log V(2\gamma).
+\]
+Thus the extra cost per site can be made arbitrarily small
+for any fixed positive deadlines. The limiting minimum waiting
+exponent is zero, which alone gives no constant lower bound
+on the probability of eligibility. Indeed the bundle probability
+is $2^{m_*-m+d_W-qB}$ and the probability of the entire eligible
+set is $2^{m_*+d_W-qB}$.
+
+Mixing each preparation with
+$\pi$ with probability $\e$ multiplies the average cost by at
+most $1-\e$ by convexity and adds at most $\e$ to the error.
+
+\key{Stationary information} With no preparation $H(A_T)=qB$.
+Conditioning on the good event in \eqref{blockerrors} and its
+complement gives $H(A_T\mid A_0)\le d_W+\log V(\gamma)+o(n)$.
+By data processing this gives the same limiting lower rate for
+$I_\pi(X_0;X_T)/n$.
+
+\pg{A reversible memory and a directed one}\label{refresharrow}
+On the copied blocks, write $K_B$ for the product emission
+kernel and $G_W$ for addition of the copy mask. The transition
+is $K_B^*G_WK_B$, a data augmentation step [\rcite{28}]. For $B_0$
+copied blocks, its stationary pair mass at $(x,y)$ is
+\[
+     2^{-qB_0}\sum_{a,b}K_B(a,x)G_W(a,b)K_B(b,y).
+\]
+It is symmetric since $G_W$ is symmetric. Hence copies and
+idle sites satisfy exact detailed balance. Masks in the two
+classes are independent, so their divergences add.
+
+\sub{Rotation}
+Let $B_1$ be the number of rotating blocks, $N_1=sB_1$,
+and $d_1$ the dimension of their mask space $W_1$.
+Restrict $X,Y,L_0$ to this class. The forward entropy given
+the input is at most $d_1+N_1h(p)$ because the decoder is
+deterministic. The reverse transition is a mixture over $W_1$,
+so
+\[
+ -\log P_y(x)\ge -N_1\log(1-p)+\ell
+          \min_{w\in W_1}d_H(x,c(L_0D(y)+w)).
+\]
+For each of the three positions $g$ in a triple, the whole
+group $X_g$ is independent of $Y_{g-1}$, which reads only
+$X_{g-2}$ and fresh seeds (indices modulo three). Conditional
+on $Y_{g-1}$, for fixed $w$, the distance in group $g$ is a
+sum of $B_1/3$ independent variables in $[0,s]$ with mean
+$s/2$ each by one-site fairness. As in Section~\ref{rectangle},
+the expected minimum within the group is at least
+\[
+        N_1/6-s\sqrt{(B_1/3)d_1\ln2/2}.
+\]
+Summing the three minima lower bounds the common minimum.
+The upper bound uses fair output bits and Jensen as on
+page~\pageref{arrow}. Consequently
+\[
+ N_1\Gamma-d_1-\ell s\sqrt{3 B_1 d_1\ln2/2}
+      \le n\sigma\le N_1\Gamma .
+\]
+Varying the proportion of rotated triples now varies the arrow
+without changing the error estimate. There is no assumption
+of independence between the three terms being minimized. The
+argument uses only independence of one input group from the
+output group paired with it in the reverse test.
+
+\pg{Changing the reference and taking limits}\label{smallbias}
+\key{Uniform preparation reference} To charge writing against
+$u$ while allowing $\pi$ to vary, use the hard decoder $D$ on
+copies too. Keep the same emission and stationary law. Start
+from $u$ conditioned on the same label bundles. Since the labels
+are again independent uniform before selection, all costs for
+writing, initial panel guarantees relative to $u$ and decoding
+bounds persist, now with $J_t=0$. Mix with $u$ for average
+cost. Waiting continues to use the stationary construction.
+
+The hard copy rule need not be reversible. On its $N_0=sB_0$
+sites with mask dimension $d_0$, use the actual forward mask
+as a candidate in the reverse mixture. Write $X=c(V)+E'$ at
+stationarity. The reverse candidate is $c(D(X)+D(E))$, so the
+expected distance to $X$ is at most $N_0(p+2\delta)$ by a
+union bound on the two decoding errors per block. Its mixing
+weight is $2^{-d_0}$. Subtracting the forward entropy lower
+bound $N_0h(p)$ gives $n\sigma_{\rm copy}\le d_0+2\ell N_0\delta$,
+where the contribution is normalized by all $n$ sites.
+
+\sub{Order of approximation}
+First choose $s,q$ for the fixed deadlines. Then take $\eta$
+small with $\eta q$ small, and a fixed expansion threshold
+approximating $\theta$. Let the cutoff and graph size grow,
+with all radii fixed. Take subsequences for the arrow. In the
+closure $sB/n$ approaches $\theta$, $q/s$ approaches $C$ and
+the normalized packing and arrow losses vanish. Approach
+positive budget boundaries from below. At zero rate simply
+use the reference law and no message. This proves Theorem~8.
+\End
+
+\key{Corollary 9} One may in addition require $\pi_F=u_F$ for
+every $|F|\le d$, for any prescribed fixed $d$, and
+$D(\pi\Vert u)/n\le\xi$ for any fixed $\xi>0$. Full projections
+give the first assertion. For a uniform label $V$, Fano gives
+\[
+  H(c(V)+E)\ge q+s h(p)-h(\delta)-\delta q ,
+\]
+which proves the second by the same choice of inner code.
+Here $d$ and $\xi$ are fixed before choosing the radius.
+A larger ball can still distinguish the laws. For instance a
+nonzero parity check of the inner code of weight $j$ has sign
+expectation $r^j$ under $\pi_*$ and zero under uniform coins.
+
+\pg{A reversible example with three sites per label}\label{threebit}
+Take $c(0)=000$, $c(1)=111$, use posterior sampling on every
+block and keep the mask of Section~\ref{blockrule}. Write $D$
+for majority. The probability of a wrong majority and that of
+a wrong posterior draw after emitting a label are respectively
+\[
+  \delta=3p^2-2p^3,\qquad
+  z=\sum_{x\in\bits^3}
+          \frac{K(0,x)K(1,x)}{K(0,x)+K(1,x)} .
+\]
+At $p=0.1$ these are $0.028$ and about $0.0505973$.
+
+\sub{An exact channel at each delay}
+Start from $\pi$ conditioned on $A_0$. The first posterior
+sample disagrees with that majority with probability $\delta$.
+At each intermediate frame the posterior draw disagrees with
+the label sent into the block with probability $z$. The final
+majority disagrees with the last label with probability
+$\delta$. By translation these error probabilities do not depend
+on the incoming labels. Conditioning successively on the past
+and on all masks therefore gives independent errors between
+blocks and stages. After $T$ steps the majority word equals
+$A_0$ plus a uniform mask in $W$ and independent flips of rate
+\[
+       e_T=\tfrac12\big[1-(1-2\delta)^2(1-2z)^{T-1}\big].
+\]
+The two endpoint errors occur even at $T=1$. The sum of the
+fresh masks is uniform on the same subspace at every delay.
+
+Choose independent uniform words for the messages, randomize
+within their cosets and test for a typical error modulo $W$.
+A wrong word passes with probability at most
+$2^{d_W-B[1-h(e_T)-o(1)]}$ by the union bound. Expurgating
+the worse half gives vanishing maximal error below the resulting
+rate. Thus the squares on page~\pageref{comparison} give
+$[1-h(e_T)]/3$ in the closure at $\theta=1$. At ten steps this is
+$0.02855$ bits per site, more than three times the uniform
+stationary ceiling.
+
+\band{A single site is perfectly fair. Two sites in the same
+block agree with probability $(1-p)^2+p^2=0.82$ at $p=0.1$.
+A local observer can detect this correlation within a frame,
+even though the whole observed block is refreshed independently
+of its previous value.}
+
+\pg{The overlap with Tanabe's coded memory}\label{tanabe}
+Tanabe [\rcite{37}, pp.~2--7, 13--14] already combines autonomous
+linear coding, aggregate detailed balance and preparation by
+conditioning the stationary law. These features belong to the
+prior work. They also clarify which parts of Theorem~8 require
+a graph and an observation model.
+
+\sub{Two sources of a binary channel formula}
+Write $\lambda$ for the continuous noise rate and $\kappa$ for
+Tanabe's maximum repair rate per bit. His capacity [\rcite{37},
+Eq.~(1)] is $1-h(q_*)$ with $q_*=\lambda/(2\lambda+\kappa)$.
+The error must vanish uniformly over a growing storage interval.
+The construction allows polynomial times and, with fixed slack
+and sufficiently large blocks, exponential times. In our model
+$p$ is an imposed flip probability at the end of one discrete
+step. Theorem~8 concerns a fixed list of readout times.
+
+For a positive reverse repair rate $\beta<\kappa$, Tanabe uses
+$q=(\lambda+\beta)/(2\lambda+\kappa+\beta)>q_*$ and the law
+\[
+  \pi_{\mathcal C}(x)\ \propto\
+  [q/(1-q)]^{d_H(x,\mathcal C)}
+\]
+for a linear code $\mathcal C$ [\rcite{37}, Eqs.~(7)--(9)].
+The aggregate chain is reversible. Resolving the noise and
+repair channels gives positive dissipation. Our $\sigma$
+compares successive states and does not resolve those channels.
+
+\sub{The preparation overlap is exact}
+With consistent coset leaders, the $2^m$ decoding basins $A_a$
+are translates of equal mass. For
+$\nu_a=\pi_{\mathcal C}(\cdot\mid A_a)$ the density relative to
+$\pi_{\mathcal C}$ is $2^m$ on $A_a$ and zero elsewhere.
+Consequently
+\[
+  2^{-m}\sum_a\nu_a=\pi_{\mathcal C},\qquad
+  D(\nu_a\Vert\pi_{\mathcal C})=
+       \log\max_x\frac{\nu_a(x)}{\pi_{\mathcal C}(x)}=m .
+\]
+This is a finite identity in our units, deduced from [\rcite{37},
+p.~13]. The translated basins cover the whole space. Our
+packing on page~\pageref{bundles} can leave unused cosets. Its
+cost overhead per site vanishes in the closure, while its
+message mixture can differ from stationarity.
+
+\pg{What can be hidden from every local record?}\label{matched}
+For polynomial retention at fixed slack, Tanabe uses blocks
+of length $O(\log M)$ in an $M$-bit memory [\rcite{37}, pp.~6--7,
+14 and Supplementary Note~5]. The repair table may depend on
+an entire block. A fixed-range physical implementation is left
+open. Our correction and mask generation have a fixed graph
+radius along each sequence. Our final decoder reads the entire
+frame. We do not implement a physical decoder for Tanabe's
+problem or bound the dissipation of local logic.
+
+\sub{Corollary 10. Two reversible devices with the same observations}
+Fix a graph family with $\theta>0$, a positive delay $T$ and
+$0<\rho<\theta C$. There are pairs of reversible updates
+on the same graphs, with the same $p$ and a common fixed radius
+bound, such that
+\begin{itemize}
+\item the full stationary law of one frame is identical,
+\item all stationary transcript laws agree for adaptive queries
+of up to $k$ distinct sites per frame, $k\to\infty$, for any
+number of frames,
+\item one update can store rate $\rho$ and the other has zero
+capacity at every positive delay.
+\end{itemize}
+
+\key{Proof} Use only the copied blocks in~\eqref{blockupdate}
+with posterior sampling. For the second device replace all read
+labels and masks by independent fresh uniform labels. Emit
+through the same block channels and reset the same idle sites.
+This is the kernel $Q_x=\pi$ for every $x$. One independent
+seed per bounded block suffices before the flips. The pair law
+$\pi\otimes\pi$ is symmetric.
+
+On any queried set $F$ of at most $k$ sites the two conditional
+laws equal $\pi_F$, whatever the previous frame. Fix the
+observer's random seed and a transcript. It fixes a set and
+answers in each frame, so the transcript probabilities coincide
+by the chain rule. This also holds for the stationary-reference
+preparations of Section~\ref{bundles} on either device.
+
+Theorem~8 supplies the rate for the first device. The reset
+erases the input in one step, giving success at most $2^{-m}$
+for a uniform $m$-bit tuple. \End
+
+The equality of the full one-frame laws refers to the unprepared
+stationary processes. In a prepared experiment, the identical
+local transcripts are conditional on any chosen message. A
+global readout can distinguish the devices.
+
+\pg{What one bit reveals in continuous time}\label{ctrev}
+Can the reversible codes in [\rcite{37}] give the observations
+of Theorem~8 simply by sampling at intervals of length $t>0$?
+There is an obstruction even if the repair logic has access
+to the whole configuration.
+
+\sub{Proposition 11. A one-site test under detailed balance}
+Let a finite stationary time-homogeneous continuous-time chain
+with generator $Q$ be reversible. Suppose the total rate of
+changes of an observed binary coordinate $S_i$ lies in
+$[\lambda,\Lambda]$ at every state, with $0<\lambda\le\Lambda$.
+Other coordinates may be hidden. Let $a,b$ be the stationary
+mean rates of change conditional on $S_i=0,1$, respectively.
+Write $t_F(t)$ for the discrepancy in~\eqref{passive} at lag $t$.
+Then for $v_*=\lambda\Lambda/(\lambda+\Lambda)^2$,
+\begin{equation}
+  t_{\{i\}}(t)\ \ge\
+   \frac{2ab}{(a+b)^2}e^{-(a+b)t}
+       \ \ge\ 2v_* e^{-2\Lambda t}.                       \label{timelower}
+\end{equation}
+The first inequality is attained by a two-state chain with
+constant directional rates $a,b$.
+
+\key{Proof} Stationary flux balance gives
+$u=\Pr(S_i=1)=a/(a+b)$ and $v=u(1-u)\ge v_*$.
+For $f=S_i-u$ the covariance $H(t)=\langle f,e^{tQ}f\rangle_\pi$
+satisfies
+\[
+  H(0)=v,\qquad -H'(0)=ub=v(a+b).
+\]
+Indeed $Qf$ equals the signed rate of change, and
+$\E_\pi Qf=0$. Reversibility gives the classical spectral
+representation [\rcite{38}, Eq.~(3.51)] of $H(t)/v$ as a
+mixture of $e^{-xt}$ for $x\ge0$. Its mixing law has mean
+$a+b$. Jensen's inequality and the identity
+$t_{\{i\}}(t)=2|H(t)|$ for a stationary binary pair prove
+\eqref{timelower}. \End
+
+\band{For the aggregate construction in [\rcite{37}] take
+$\Lambda=\lambda+\kappa$. At a fixed sampling lag and fixed
+rates, the lower bound is uniform in system size. It rules out
+\eqref{passive} for this construction. It imposes no obstruction
+to Tanabe's growing storage intervals.}
+
+\sub{Why test more than one site?}
+On the cycle $00,01,11,10$ let clockwise jumps have rate $3$
+and counterclockwise jumps rate $1$. The stationary law is
+uniform. On the two centered bits, the generator acts as
+$-4I$ plus a rotation generator of angular speed $2$, by direct
+substitution. Each autocovariance is
+$e^{-4t}\cos(2t)/4$. At $t=\pi/4$ both one-site tests give zero,
+yet the absolute cross covariance is $e^{-\pi}/4$. The joint
+two-site test still detects dependence.
+
+\pg{A finite local test without detailed balance}\label{ctlocal}
+For translation-invariant lattice spin flips, Chazottes, Collet
+and Redig [\rcite{39}, Sect.~4.1] use analyticity to prove that
+distinct laws stay distinct at finite times. We give a quantitative
+local version on arbitrary finite bounded-degree graphs.
+
+\sub{Proposition 12. A witness in a bounded neighborhood}
+Consider stationary, time-homogeneous single-site flips of the
+observed bits only. Each rate lies in $[\lambda,\Lambda]$ and
+depends only on its radius-$R$ ball. Set $A=2\Lambda\vol_R$,
+$m=\lceil4At\rceil$, $J_0=\lceil\log(1/v_*)\rceil$ and
+$J_{l+1}=3J_l+1$. For every $t>0$ and site $i$,
+\begin{equation}
+             t_{B_{RJ_m}(i)}(t)\ \ge\ 2^{-J_m-1}.           \label{ctball}
+\end{equation}
+The radius and the positive lower bound are independent of
+the graph size. No reversibility is required.
+
+\key{Proof} Keep $f,H$ from the preceding proof. Expand $Q^j f$
+using the individual rate times flip-difference operators.
+Only flips in the current support contribute to a term. Each
+application increases support size by at most $\vol_R$ and
+multiplies the norm of that term by at most $2\Lambda$. Hence
+\[
+  \operatorname{supp}_{\rm sites}(Q^j f)\subseteq B_{jR}(i),
+ \qquad \|Q^j f\|_\infty\le(2\Lambda)^j
+             \prod_{l=0}^{j-1}(1+l\vol_R)\le A^j j! .
+\]
+Since $H^{(j)}(s)=\E_\pi[f(S_0)(Q^jf)(S_s)]$, we have
+$a_j(s)=|H^{(j)}(s)|/(A^j j!)\le1$.
+Testing the pair with $f$ and $Q^jf/(A^j j!)$ gives
+$a_j(s)\le2t_{B_{jR}(i)}(s)$ since the product expectation is zero.
+
+Put $\Delta=t/m$. Taylor expansion backwards gives
+\[
+ a_j(s)\le\sum_{l\ge0}\binom{j+l}{l}4^{-l}a_{j+l}(s+\Delta).
+\]
+If $j\le J$ and $a_j(s)\ge2^{-J}$, the tail $j+l>3J+1$ is
+at most $2^{-J-1}$ by $\binom{j+l}{l}\le2^{j+l}$. The sum
+of coefficients is at most $2^{J+1}$. Some $a_k(s+\Delta)$
+with $k\le3J+1$ is therefore at least $2^{-2J-2}\ge2^{-(3J+1)}$
+for $J\ge1$. Start with $a_0(0)=v\ge v_*$ and iterate $m$ times.
+Monotonicity under projection gives \eqref{ctball}. \End
+
+\band{A fixed ball thus retains a detectable trace at every
+fixed positive lag. The radius in the bound may be enormous.
+The argument uses the full set of variables on which local
+rates depend. Hidden controllers, time-dependent rates and
+growing observation intervals require separate analysis.}
+
+\pg{What was known and what remains open}\label{context}
+\key{Classical information theory} The scalar uniform curve
+at $\theta=1$ comes from Mrs.\ Gerber's lemma [\rcite{4}] and the
+binary information bottleneck [\rcite{9}]. The parametrization of
+\eqref{region} is classical for degraded broadcast [\rcite{5},\rcite{6},\rcite{10}].
+Strong converses include [\rcite{11}]. Long-term and pointwise costs
+already differ in power-constrained communication [\rcite{12}].
+Here the costs are imposed on the initial distribution and
+the successive observations come from a local update.
+
+\key{Geometry and privacy} Hyperfiniteness and amenability
+[\rcite{13},\rcite{14}], local randomness and expansion [\rcite{15},\rcite{16},\rcite{17}], embedding
+expanders for codes [\rcite{18}] and locally generating high independence
+[\rcite{19}] bear on the geometric question. Type II wiretap channels
+[\rcite{20},\rcite{29}] protect messages against selected coordinates. Our constructions fix each small output law for every input,
+even over successive uses. The peeling and masks come from [\rcite{1}].
+The larger blocks and one-step passive bound appear in [\rcite{26}].
+
+\key{Storage} Noisy reversible computation [\rcite{21}] and cellular
+automata [\rcite{22},\rcite{30}] study loss or persistence. Individual records
+[\rcite{2},\rcite{3}], hidden irreversibility [\rcite{23}], repair after a failed site
+[\rcite{24}] and channel image sizes [\rcite{25}] pose related questions.
+Active correction has a long history [\rcite{31},\rcite{32}]. Expander-based
+refresh [\rcite{33}] and noisy circuit bounds [\rcite{34},\rcite{35}] account for
+faults in the correcting hardware. Here local functions
+are ideal and noise acts last. Glauber dynamics [\rcite{36}] and
+Tanabe's bounded-rate repair [\rcite{37}] restrict the physical
+updates. His result controls maintenance dissipation and
+retention throughout a growing interval.
+
+\key{Contribution} Theorems~1, 2 and 7 localize the full
+preparation curve, including after conditioning on success.
+Theorem~8 gives the cost and reversal region on a prescribed
+graph family by combining correction with local masks. The coding
+theorem [\rcite{27}] and posterior resampling [\rcite{28}] are classical.
+Corollary~10 makes the gap explicit for identical local data.
+
+\sub{Open questions}
+What happens at growing delays with a fixed radius? What do
+fair local limits alone imply without uniform stationarity?
+Can a prescribed correlated law attain the second curve?
+Single subextensive messages, efficient decoding and noisy
+partial readout also remain open.
+
+{\small\color{slate}The accompanying priority review compares
+the claims individually. The proofs await independent review.}
+\pg{References. Information, graphs and dynamics}\label{refs}
+\begingroup\footnotesize\linespread{1.06}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=2.7pt]
+\item \hypertarget{bib:1}{}Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/498f73d081c6cf5ae2b2371350cd227f7f318125/papers/local-arrow-of-time/capacity.pdf}{How much irreversibility can local observations miss?}
+Companion manuscript (2026), \href{https://zenodo.org/records/25321004}{Zenodo 25321004}. Theorem 1, Proposition 3 and Lemmas 2 and 4.
+\item \hypertarget{bib:2}{}Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/498f73d081c6cf5ae2b2371350cd227f7f318125/papers/local-arrow-of-time/records.pdf}{What does a reliable memory require?}
+Companion manuscript (2026).
+\item \hypertarget{bib:3}{}Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/498f73d081c6cf5ae2b2371350cd227f7f318125/papers/local-arrow-of-time/eligibility.pdf}{How rare is a reliable record?}
+Companion manuscript (2026).
+\item \hypertarget{bib:4}{}A. D. Wyner and J. Ziv.
+\doi{10.1109/TIT.1973.1055107}{A theorem on the entropy of certain binary sequences and applications, I}. IEEE Trans. Inf. Theory (1973).
+\item \hypertarget{bib:5}{}A. D. Wyner.
+\doi{10.1109/TIT.1973.1055108}{A theorem on the entropy of certain binary sequences and applications, II}. IEEE Trans. Inf. Theory (1973).
+\item \hypertarget{bib:6}{}P. P. Bergmans.
+\doi{10.1109/TIT.1973.1054980}{Random coding theorem for broadcast channels with degraded components}. IEEE Trans. Inf. Theory (1973).
+\item \hypertarget{bib:7}{}H. Tyagi and S. Watanabe. Strong converse using change of measure arguments. \ax{1805.04625}.
+\item \hypertarget{bib:8}{}W. Hoeffding. \doi{10.1080/01621459.1963.10500830}{Probability inequalities for sums of bounded random variables}. J. Am. Stat. Assoc. (1963).
+\item \hypertarget{bib:9}{}S. Asoodeh and F. P. Calmon.
+\doi{10.3390/e22111325}{Bottleneck problems. An information and estimation-theoretic view}. Entropy (2020), equation (24).
+\item \hypertarget{bib:10}{}R. G. Gallager. \href{https://www.mathnet.ru/eng/ppi1036}{Capacity and coding for degraded broadcast channels}. Problems of Information Transmission (1974).
+\item \hypertarget{bib:11}{}Y. Oohama. Strong converse exponent for degraded broadcast channels at rates outside the capacity region. \ax{1504.05941}.
+\item \hypertarget{bib:12}{}W. Yang, G. Caire, G. Durisi and Y. Polyanskiy. Optimum power control at finite blocklength. \ax{1406.5422}.
+\item \hypertarget{bib:13}{}O. Schramm. Hyperfinite graph limits. \ax{0711.3808}.
+\item \hypertarget{bib:14}{}G. Elek. Finite graphs and amenability. \ax{1204.0449}.
+\item \hypertarget{bib:15}{}E. Cs\'oka, V. Harangi and B. Vir\'ag. Entropy and expansion. \ax{1811.09560}.
+\item \hypertarget{bib:16}{}T. Hutchcroft, O. Rospuskova and O. Tamuz. Local coordination and the geometry of social networks. \ax{2602.12571}.
+\item \hypertarget{bib:17}{}R. Peretz and D. Kraizberg. Entropy bounds for local coordination and graph amenability. \ax{2606.01963}.
+\item \hypertarget{bib:18}{}N. Baspin. On combinatorial structures in linear codes. \ax{2309.16411}.
+\item \hypertarget{bib:19}{}Y. Dodis, S. Lovett and D. Wichs.
+\href{https://eccc.weizmann.ac.il/report/2026/059/}{Locally computable high independence hashing}. ECCC TR26-059 (2026).
+\item \hypertarget{bib:20}{}L. H. Ozarow and A. D. Wyner. \doi{10.1002/j.1538-7305.1984.tb00072.x}{Wire-tap channel II}. AT\&T Bell Laboratories Technical Journal (1984).
+\item \hypertarget{bib:21}{}D. Aharonov, M. Ben-Or, R. Impagliazzo and N. Nisan.
+Limitations of noisy reversible computation. \ax{quant-ph/9611028}.
+\item \hypertarget{bib:22}{}S. Taati. Reversible cellular automata in presence of noise rapidly forget everything. \ax{2105.00725}.
+\item \hypertarget{bib:23}{}C. W. Lynn, C. M. Holmes, W. Bialek and D. J. Schwab. Emergence of local irreversibility in complex interacting systems. \ax{2203.01916}.
+\item \hypertarget{bib:24}{}A. Mazumdar. Storage capacity of repairable networks. \ax{1408.4862}.
+\item \hypertarget{bib:25}{}I. Csisz\'ar and J. K\"orner. \doi{10.1017/CBO9780511921889.018}{Entropy and image size characterization}. Information Theory, 2nd edition, Ch.~15 (2011).
+\end{enumerate}
+\endgroup
+
+\pg{References. Local experiments and reliable storage}\label{refs2}
+\begingroup\small\linespread{1.12}\selectfont
+\begin{enumerate}[label={[\arabic*]},start=26,leftmargin=2.4em,itemsep=3pt]
+\item \hypertarget{bib:26}{}Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7feb779030b176a963dda358698a4c99dbe62295/papers/local-arrow-of-time/tomography.pdf}{How much can all local observations miss?}
+Companion manuscript (2026), Lemma 1 and Corollary 8.
+\item \hypertarget{bib:27}{}P. Elias. \href{https://archive.computerhistory.org/resources/access/text/2022/08/102805040-05-037-acc.pdf}{Coding for noisy channels}.
+IRE Convention Record 3(4), 37--46 (1955).
+\item \hypertarget{bib:28}{}H. M. Choi and J. P. Hobert.
+\doi{10.1214/16-EJS1106}{A comparison theorem for data augmentation algorithms with applications}. Electronic Journal of Statistics 10, 308--329 (2016).
+\item \hypertarget{bib:29}{}Z. Goldfeld, P. Cuff and H. H. Permuter.
+Semantic-security capacity for wiretap channels of type II.
+\ax{1509.03619}.
+\item \hypertarget{bib:30}{}P. G\'acs. Reliable cellular automata with self-organization.
+\ax{math/0003117}.
+\item \hypertarget{bib:31}{}M. G. Taylor. \href{https://www.nokia.com/bell-labs/publications-and-media/publications/reliable-information-storage-in-memories-designed-from-unreliable-components/}{Reliable information storage in memories designed from unreliable components}. Bell System Technical Journal 47, 2299--2337 (1968).
+\item \hypertarget{bib:32}{}A. V. Kuznetsov. \href{https://www.mathnet.ru/eng/ppi913}{Information storage in a memory assembled from unreliable components}. Problemy Peredachi Informatsii 9(3), 100--114 (1973).
+\item \hypertarget{bib:33}{}S. K. Chilappagari and B. Vasic. Reliable memories built from
+unreliable components based on expander graphs. \ax{0705.0044}.
+\item \hypertarget{bib:34}{}L. R. Varshney. Performance of LDPC codes under faulty iterative
+decoding. \ax{0806.1215}.
+\item \hypertarget{bib:35}{}L. R. Varshney.
+\doi{10.1109/ITWF.2015.7360745}{Toward limits of constructing reliable memories from unreliable components}. IEEE Information Theory Workshop (2015).
+\item \hypertarget{bib:36}{}Z. Goldfeld, G. Bresler and Y. Polyanskiy.
+Information storage in the stochastic Ising model. \ax{1805.03027}.
+\item \hypertarget{bib:37}{}K. Tanabe. \href{https://borowiecki.dev/pdf/2611.35518}{Thermodynamic limits of information storage under persistent noise}. \ax{2611.35518}, 26 November 2026. See pp.~3, 5--7, 13--14 and Supplementary Note~5.
+\item \hypertarget{bib:38}{}D. Aldous and J. A. Fill. \href{https://www.stat.berkeley.edu/~aldous/RWG/Book_Ralph/Ch3.S5.html}{Reversible Markov Chains and Random Walks on Graphs}. Unfinished monograph (2002, recompiled 2014), Sect.~3.5.
+\item \hypertarget{bib:39}{}J.-R. Chazottes, P. Collet and F. Redig.
+\doi{10.1007/s10955-021-02796-0}{Evolution of concentration under lattice spin-flip dynamics}.
+Journal of Statistical Physics (2021), Sect.~4.1, Corollary~4.1.
+\end{enumerate}
+
+\sub{Version 2, revised}
+Pages~26--36 give the second storage law. Pages~37--40 compare
+the full text of [\rcite{37}], derive the observation gap and examine
+the continuous-time assumptions. The uniform results on
+pages~5--25 retain their original hypotheses. The companion
+[\rcite{26}] uses the first version for the uniform case.
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+\endgroup
+\end{document}

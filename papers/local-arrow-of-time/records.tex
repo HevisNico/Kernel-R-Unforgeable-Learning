@@ -1,0 +1,1212 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={What does a reliable memory require?},
+pdfsubject={Hidden records, preparation costs and spontaneous occurrence in noisy systems}}
+\ifdefined\pdfgentounicode\input{glyphtounicode}\pdfgentounicode=1\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.34}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape What does a reliable memory require?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 17 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\GG}{\mathcal G}
+\newcommand{\FF}{\mathbb F_2}
+\newcommand{\RR}{\mathcal R}
+\newcommand{\HH}{H_{\rm b}}
+\newcommand{\ent}{\mathsf h}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\vol}{v}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\memb}{\mathsf M}
+\newcommand{\arr}{\mathsf A}
+\newcommand{\rankc}{\mathsf L}
+\newcommand{\cred}{\mathsf D}
+\newcommand{\risk}{\mathsf P}
+\newcommand{\coin}{\mathrm{coin}}
+\newcommand{\allobs}{\mathrm{all}}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+\newcommand{\uu}{u}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\KL}{D}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\sgns}{\{-1,1\}}
+\newcommand{\coef}{\eta}
+\newcommand{\del}{\delta}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Statistical physics \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{28}\selectfont
+What does a reliable\\memory require?\par}
+\vspace{6pt}{\large\itshape The cost and frequency of records hidden from local probes\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}\hfill Nicolas Breuillaud, research coordination}
+\par{\small\color{slate}17 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+An observer remembers a fair coin toss. What does this tell us
+about the randomness of the surrounding world? We first give the
+sharp entropy-rate bound for a one-frame readout. We ask how often
+a noisy system can be ready to preserve a record, and how much
+preparation suffices to do so on demand.
+
+Every step preserves the uniform law on $n$ bits and ends with
+independent flips of probability $p$. Given any input state, every
+set of at most $k$ new bits consists of independent fair coins.
+Write $r=1-2p$. Without preparation, the best possible probability
+of recovering a balanced past bit after $T$ steps is exactly
+$(1+r^{(k+1)T})/2$, even with access to the entire subsequent future.
+
+\band{For a prepared $m$-bit message at fixed error, the minimum
+initial relative entropy in bits has order
+\[
+  (m+k)\,r^{-2T}\quad\text{with unrestricted interactions},
+  \qquad m\exp\{\Theta(kT)\}\quad\text{on a line}.
+\]
+The same orders hold for the required number of sites.}
+
+Here $0<p<1/2$ is fixed. On a line the update radius is fixed.
+The unrestricted construction uses repeated encoding into randomly masked
+spherical caps. The second follows from a relative entropy
+contraction on a path, uniform in system size. Reversible parity
+blocks achieve its exponential scale. Even the most frequent
+usable starting event, identified before the delay at stationarity,
+has doubly exponentially small probability in the delay at fixed
+message size and observation width. This holds for arbitrarily
+large systems. We also obtain worst-case mixing times and quantify
+sensitivity to imperfect local tests.
+
+\pg{The part that needs no dynamical model}\label{general}
+Let $U$ contain the available past and $V$ the later evidence,
+including the observer's internal state if it is used to read
+the record. No Markov property, stationarity or spatial structure
+is needed here. All information is measured in bits.
+
+Let $A$ be an event determined by $U$, of probability $\alpha>0$.
+On $A$, a label $M$ determined by $U$ is uniform on $d=2^m$
+values. A rule using only $V$ and the knowledge that $A$ occurred
+recovers $M$ with conditional error at most $0\le\epsilon<1/2$.
+Independent decoder randomness is allowed. Then
+\begin{equation}
+ I(U;V)\ \ge\ \alpha\big[m-\HH(\epsilon)
+                         -\epsilon\log_2(d-1)\big].          \label{univ}
+\end{equation}
+Here $\HH$ denotes binary entropy. This is a sharp application
+of the chain rule and Fano's inequality. For background on
+the entropy--error relation see
+\href{https://www.eng.tau.ac.il/~meir/articles/16\%20Relations\%20Between\%20Entropy\%20and\%20Error\%20Probability.pdf}{Feder and Merhav (1994)}.
+
+\key{Proof} Extend $M$ by a constant off $A$. Data processing
+and the chain rule give
+\[
+ I(U;V)\ge I({\bf1}_A,M;V)
+ = I({\bf1}_A;V)+\alpha I(M;V\mid A=1).
+\]
+On eligible trials, given the estimate, the error indicator
+costs at most $\HH(\epsilon)$ bits. In case of error there are
+at most $d-1$ remaining possibilities. This bounds the conditional
+entropy of $M$ given $V$ on those trials and proves \eqref{univ}.
+
+\key{Equality} On eligible trials let $V$ equal $M$ except with
+probability $\epsilon$, when it is a uniformly chosen different
+label. On other trials draw $V$ independently and uniformly.
+Take $U=({\bf1}_A,M)$. The law of $V$ is uniform in both cases,
+so the eligibility flag conveys no information about $V$.
+Reporting $V$ attains equality. \End
+
+\band{For a fair bit recalled with $90\%$ accuracy on every
+trial, at least $1-\HH(0.1)\simeq0.531$ bits link the two
+times. The bit itself can have been generated by a fair coin.}
+
+The bound tests joint independence. It cannot settle the origin
+of randomness or exclude a common cause. The question below is
+how much harder it becomes to sustain this link through repeated
+noise when small observations are perfectly random.
+
+\pg{How much fresh randomness can remain?}\label{entropy}
+Let $X$ now be any stationary process on a finite alphabet.
+Use the entire past through zero for $U$ and a window of $\ell$
+frames starting at time $T\ge1$ for $V$. Put
+\[
+  h=H(X_0\mid X_{-1},X_{-2},\ldots),\qquad
+  F_m(\epsilon)=m-\HH(\epsilon)-\epsilon\log_2(2^m-1).
+\]
+Here $h$ is the entropy rate. The chain rule and conditioning
+on the omitted intervening frames give
+\[
+   \alpha F_m(\epsilon)\le I(U;V)
+    \le H(V)-\ell h\le\ell\,[H(X_0)-h].
+\]
+The middle inequality uses $H(V\mid U)\ge\ell h$ by stationarity.
+Thus the frequency, accuracy and size of records give a lower
+bound on how much single-frame uncertainty is already predictable
+from the past. The term $H(X_0)-h$ is the active information
+storage of the process in the sense of
+\href{https://lizier.me/joseph/publications/2012-Lizier-LocalInfoStorage.pdf}{Lizier, Prokopenko and Zomaya (2012)}.
+The lag $T$ does not enter this inequality.
+
+\sub{A stationary equality example for a single frame}
+Take any positive lag $T$. A frame is a pair $(A_t,L_t)$
+of a flag and an $m$-bit word. To draw the next pair at time
+$t$, draw a fresh independent flag with probability $\alpha$
+of being one. If $A_{t-T}=1$, pass $L_{t-T}$ through the
+symmetric error channel of Section~\ref{general} to obtain
+$L_t$. Otherwise draw a fresh uniform word. Use independent
+randomness at every step.
+
+This defines $T$ interleaved, independent stationary chains.
+Each has invariant law $\mathrm{Ber}(\alpha)$ times the uniform
+word law. Shifting by one time unit permutes the chains and
+shifts one by one step, preserving the joint law. A trial at
+time zero is eligible when $A_0=1$, its message is $L_0$, and
+the estimator reports $L_T$. By construction
+\[
+ H(X_0)=\HH(\alpha)+m,\qquad
+ h=\HH(\alpha)+m-\alpha F_m(\epsilon).
+\]
+This attains the inequality for $\ell=1$ at every chosen lag.
+
+\band{With $\alpha=1$ and one bit, any $T$ consecutive tosses
+can be independent fair coins while the next toss remembers
+the first with probability $1-\epsilon$. Long delays acquire
+an additional cost only with additional assumptions.}
+
+Uniform finite windows with much smaller entropy rate also occur
+in \href{https://eprint.iacr.org/2015/1217}{Ryabko's two-faced processes}.
+The example here specifies which past symbol is retrieved and
+the eligibility probability in the same stationary law.
+
+\pg{Three experiments with the same coin}\label{experiments}
+We now impose a dynamics and compare three ways of obtaining
+a record. One reads a typical past. One changes the starting
+state. One waits for a recognizable opportunity. These procedures
+can have very different success rates on the same device.
+
+\sub{A system with no external diary}
+Let $X_t\in\sgns^n$ be a Markov chain with transition $P$ and
+uniform invariant law $u$. Products of signs are bit sums modulo
+two. Each transition draws an ideal output $Z$ from a kernel $K$
+and passes it through independent sign flips $N_p$ with
+$0<p<1/2$. All randomness is fresh. Write $Y=X_{t+1}$ and
+\[
+     P=K N_p,\qquad r=1-2p,\qquad q=r^2.
+\]
+We require, for every input $x$ and $|S|\le k$,
+\begin{equation}
+              P_x(Y_S=y_S)=2^{-|S|}.                      \label{fair}
+\end{equation}
+Here $P_x=P(x,\cdot)$. At most $k$ distinct sites queried
+adaptively per frame give a movie of fresh coins from time one,
+even with a known initial state. This follows by fixing each
+transcript and conditioning on the previous state. The same holds
+from time zero if the initial law has uniform $k$-site marginals.
+
+\sub{What information is allowed?}
+\key{Read} At stationarity choose a balanced sign $B$ measurable
+from the history through time zero. Estimate it from time $T$
+onward. No information passes around the chain.
+
+\key{Write} A uniform $m$-bit label $M=a$ selects an initial law
+$\nu_a$. The chain runs without further access to $M$. A decoder
+reads $X_T$ and must recover the entire label with error at most
+$\epsilon$. The future beyond $T$ only provides randomization.
+
+\key{Wait} At stationarity select a positive-probability event
+$A$ using the history through zero. Conditional on $A$, a label
+in that history is uniform. The decoder knows that $A$ occurred
+and faces the same error requirement. Both $A$ and the label are
+fixed before the system evolves. The decoder is fixed in advance.
+
+\pg{How the three answers fit together}\label{results}
+All logarithms and relative entropies $D$ are in bits unless
+written $\ln$ or specified otherwise. For an ensemble set
+\begin{equation}
+ B_j=\E_a D(\nu_aP^j\Vert u)
+     = I(M;X_j)+D(\bar\nu_j\Vert u)\le n,                 \label{cost}
+\end{equation}
+where $\bar\nu_j=\E_a\nu_aP^j$. The second identity follows by
+splitting the log likelihood at $\bar\nu_j$. The preparation
+cost $B_0=n-H(X_0\mid M)$ counts both correlation with the
+label and any deviation of the mixture from uniformity.
+
+\key{Two geometries} In the unrestricted class $K$ is arbitrary.
+On the path $1,\ldots,n$, $Z_i$ is a function of the input bits
+and of independent site seeds within distance $R$ of $i$. Seeds
+can be shared by nearby outputs. The radius $R\ge1$ is fixed.
+This locality applies only to the dynamics. Initial encoders and
+final decoders may be global in both classes.
+
+\sub{Theorem 1. Optimal scales}
+Fix $p$, $0<\epsilon<1/2$ and, for the path, $R$. Take integers
+$m,k,T\ge1$. Optimize over all sizes and time-homogeneous kernels
+in the chosen class. Let $B_*$ and $n_*$ be the separate infima
+for writing. Let $s_*=\inf_A \log(1/\Pr(A))$ for waiting,
+optimizing also over admissible labels and decoders.
+For each $F\in\{B_*,n_*,m+s_*\}$ we have
+\begin{align}
+  c(m+k)q^{-T} &\le F\le C(m+k)q^{-T}
+        &&\text{unrestricted},                            \label{global}\\
+  c m\exp(c' kT)&\le F\le C m\exp(C' kT)
+        &&\text{path}.                                   \label{path}
+\end{align}
+All constants are positive and depend only on the fixed parameters.
+The exponential rate in \eqref{global} is exact. In \eqref{path}
+the constants in the exponent can differ. The lower bounds use
+average error. Constructions have maximal error at most $\epsilon$
+and even hide the prepared frame in the sense of \eqref{fair}.
+
+\band{For reading, the optimum success in either class is exactly
+$(1+r^{(k+1)T})/2$. The system size drops out altogether.}
+
+\key{Reading guide} Sections~\ref{read}--\ref{wait} give the
+basic bounds. Sections~\ref{construct}--\ref{arrow} construct the
+global memory. Sections~\ref{strip}--\ref{coding} establish the
+path result. Sections~\ref{mix}--\ref{related} discuss mixing, tests,
+applications and scope.
+
+\pg{Reading a typical past}\label{read}
+\sub{A bound for every balanced question}
+The characters $\chi_S(x)=\prod_{i\in S}x_i$ form an orthonormal
+basis in $L^2(u)$. Independent noise gives
+$N_p\chi_S=r^{|S|}\chi_S$. All eigenvalues are positive, so
+$uK N_p=u=uN_p$ implies $uK=u$. Jensen's inequality makes
+$K$ an $L^2(u)$ contraction. By \eqref{fair}, $P$ annihilates
+all characters of degrees $1,\ldots,k$. Removing these terms
+before applying the noise to a mean-zero $f$ gives
+\[
+       \|P f\|_2\le r^{k+1}\|f\|_2.
+\]
+Let $b(x)=\E[B\mid X_0=x]$ and $f(y)=\E[\widehat B\mid X_T=y]$
+for any future-based sign estimate. Stationarity, sequential
+conditional independence and Cauchy--Schwarz give
+\begin{equation}
+  2\Pr(\widehat B=B)-1
+    =\langle b,P^T(f-uf)\rangle_u\le r^{(k+1)T}.           \label{readbd}
+\end{equation}
+Here $uf=\E_u f$ and $P^T$ denotes iteration. Both $b$ and
+$f-uf$ have norm at most one. This is a maximal correlation
+argument using the usual noise spectrum [1,2].
+
+\sub{A reversible system attaining equality}
+Use one block of $d=k+1$ consecutive sites and independent fair
+signs $U_1,\dots,U_{d-1}$, with $U_0=U_d=1$. At each step set
+\[
+         Y_i=X_i U_{i-1}U_i E_i,\qquad \E E_i=r,
+\]
+with independent flip signs $E_i$. The products $U_{i-1}U_i$
+give a uniform vector of parity $+1$ by a bijection. Any $k$
+coordinates are fair and independent. This radius-one kernel
+is symmetric since the multiplicative noise is independent of
+the input and each sign is its own inverse. Uniform detailed
+balance follows.
+
+The block parity is multiplied by $\prod_i E_i$ on each step.
+Reading that parity at time $T$ to estimate its value at zero
+gives equality in \eqref{readbd}. Adding independent blocks
+makes total one-step mutual information arbitrarily large,
+with the same upper bound for every balanced question. In fact,
+on each block the next state is uniform given its new parity,
+independently of the previous state. One block thus contributes
+$1-\HH((1+r^{k+1})/2)>0$ bits of mutual information. \End
+
+\pg{Why writing consumes a resource}\label{lower}
+\sub{The cost of surviving noise}
+The entropy contraction we need is classical [3--5]. We give
+the argument to specify the reference law and the base in
+\eqref{global}. For a sign of mean $v$ let
+\[
+ d(v)=1-\HH((1+v)/2)
+     =\frac{1}{\ln 2}\sum_{\ell\ge1}
+       \frac{v^{2\ell}}{2\ell(2\ell-1)} .
+\]
+Here $\HH$ is binary entropy. The series follows by integrating
+the derivative, with endpoints by continuity. In particular
+$d(rv)\le q d(v)$. Conditional on $Z_{<i}$, the previous noisy
+outputs add no information about $Y_i$. Thus
+\[
+ n-H(Y)\le \sum_i [1-H(Y_i\mid Z_{<i})]\le q[n-H(Z)].
+\]
+Data processing through $K$ with $uK=u$ gives $B_{j+1}\le q B_j$.
+Each decoded bit has error at most $\epsilon$. Subadditivity of
+conditional entropy and the binary error bound give
+\begin{equation}
+ B_0\ge q^{-T} B_T\ge q^{-T}m(1-\HH(\epsilon)).            \label{fano}
+\end{equation}
+
+\sub{The extra cost of hiding the record}
+Let $L$ be the first message sign and $f$ its final sign decoder
+(conditional mean for randomized decoding). Put $h=Pf$, $c=uh$.
+By Section~\ref{read}, $\V_u h\le q^{k+1}$. On the prepared run,
+$\E[L(h(X_{T-1})-c)]\ge1-2\epsilon$.
+Cauchy--Schwarz gives $\E_{\bar\nu_{T-1}}(h-c)^2\ge(1-2\epsilon)^2$.
+
+Pass both laws through a Bernoulli experiment of success parameter
+$(h-c)^2/4$. The two success probabilities are at least
+$a=(1-2\epsilon)^2/4$ under preparation and at most $q^{k+1}/4$
+under $u$, respectively. Binary divergence obeys
+$D(\mathrm{Ber}(x)\Vert\mathrm{Ber}(y))\ge x\log(1/y)-1$. Thus
+\begin{equation}
+ q^{T-1} B_0\ge D(\bar\nu_{T-1}\Vert u)
+                  \ge a\log(4/q^{k+1})-1.                \label{last}
+\end{equation}
+This pays for $k$ when $k$ is large. For bounded $k$, $m\ge1$
+and \eqref{fano} suffice. Together they give the first lower bound.
+
+\pg{How often can a record arise on its own?}\label{wait}
+\sub{Conditioning before the delay}
+Let $\alpha=\Pr(A)$ and use the conditional ensemble
+$\nu_a=\Law(X_0\mid A,M=a)$. Selection concerns the past, so the
+conditional future still has transition $P$ given $X_0$.
+Bayes' rule gives $\bar\nu_0(x)\le u(x)/\alpha$. From \eqref{cost},
+\begin{equation}
+    B_*\le B_0\le m+\log(1/\alpha),\qquad
+    \alpha\le\min\{1,2^{m-B_*}\}.                         \label{selection}
+\end{equation}
+The inequality uses no structure of the kernel. A stationary
+reference on a general state space works as well whenever the
+conditional relative entropies exist.
+
+\key{Attaining the conversion} Suppose a preparation draws
+uniformly on one of $2^m$ disjoint sets of equal uniform mass
+$2^{-b}$. Then $B_0=b$. At stationarity let $A$ be their union
+and use the set index as the past label. Its conditional
+distribution is uniform, and $\Pr(A)=2^{m-b}$. Both constructions
+below have exactly this form. This proves the claimed transfer
+between writing and waiting, including the additive $m$.
+
+\band{For fixed $p,\epsilon,m,k$, the most frequent admissible
+event has probability $2^{-\Theta(q^{-T})}$ in the unrestricted
+class as $T$ grows. On the path its probability is
+$2^{-m\exp(\Theta(kT))}$ for large $kT$. These are probabilities
+at a specified stationary time. No independence of successive
+opportunities is assumed.}
+
+\sub{Why the timing of selection matters}
+Take independent fair signs at zero and $T$. Selecting trials on
+which they agree yields perfect apparent memory on half the trials.
+The procedure looks at the answer before it declares that a record
+was available. Equation~\eqref{selection} rules out this selection
+rule by design. A memory-like state observed just once, without
+a specified selection procedure or a reliability test, is outside
+the statement.
+
+\key{A second finite bound} Extend the first message sign $L$
+arbitrarily off $A$. The function
+$b(x)=\E[{\bf1}_A L\mid X_0=x]$ has mean zero and norm at most
+$\sqrt{\alpha}$. Applying the proof of \eqref{readbd} gives
+$\alpha(1-2\epsilon)\le\sqrt{\alpha}\,r^{(k+1)T}$, hence
+$\alpha\le q^{(k+1)T}/(1-2\epsilon)^2$. This can improve the
+entropy estimate for short delays and wide panels.
+
+\pg{An autonomous construction without a range bound}\label{construct}
+A direct repetition of the parity example loses a factor
+$q^{k+1}$ in squared signal at every step. We show how to pay
+for hiding the message once in the order of the initial budget,
+while retaining the ordinary noise base $q$.
+
+\sub{A chain of registers}
+Partition the state into blocks $0,\ldots,T$ of lengths $N_j$.
+At every tick, reset block zero to fresh uniform bits. Each block
+$j+1$ uses only the old block $j$, with independent randomness
+across blocks. The last old block is discarded. The rule is
+identical at all times. Uniform input gives independent outputs
+if each individual map takes its own uniform law to the next one.
+Similarly, conditional fairness in each block implies
+\eqref{fair} for the full state.
+
+\begin{center}
+\begin{tikzpicture}[x=1.46cm,y=1cm, every node/.style={font=\small\sffamily}]
+\foreach \x/\lab in {0/0,1.3/1,2.6/2,3.9/3}{
+ \node[draw=linec,fill=light,rounded corners=2pt,minimum width=1.45cm,minimum height=.61cm] (u\lab) at (\x,1.35) {$X_{\lab}$};
+ \node[draw=linec,fill=light,rounded corners=2pt,minimum width=1.45cm,minimum height=.61cm] (v\lab) at (\x,0) {$Y_{\lab}$};}
+\node[slate,anchor=east] at (-.65,1.35){old};
+\node[slate,anchor=east] at (-.65,0){new};
+\foreach \i/\j in {0/1,1/2,2/3}{\draw[->,teal,thick] (u\i)--(v\j);}
+\node[slate,anchor=west] at (4.6,1.35){discard last};
+\draw[->,teal,thick] (-.83,.77) node[left,slate]{fresh} --(v0);
+\end{tikzpicture}
+
+{\footnotesize\color{slate}One tick with four blocks. Subscripts in this diagram index blocks.}
+\end{center}
+In register $j$ designate disjoint decoding sets $S_{j,a}$ for
+the $2^m$ labels, each of uniform mass at most $2^{-D_j}$. A hit
+on label $a$ triggers transmission of a weakly biased vector
+with a random mask. Its successor should fall in $S_{j+1,a}$.
+Almost all inputs under the uniform law lie outside the sets.
+We use these inputs to restore the uniform output law exactly.
+
+\sub{Masks of small support}
+For $N\ge k$ there is a sign subgroup $W$ with uniform
+projections through $k$ sites and
+\begin{equation}
+ L=\log |W|\le 2+k\log(\ee N/k).                        \label{mask}
+\end{equation}
+Indeed, choose a binary matrix of $N$ rows and
+$\lceil1+k\log(\ee N/k)\rceil$ independent fair columns.
+The probability of any nonempty zero row sum of size at most $k$
+is at most $1/2$ by the union bound and
+$\sum_{i\le k}\binom Ni\le(\ee N/k)^k$. Its image gives $W$.
+This is the usual linear masking principle [6].
+
+\pg{Allocating space across time}\label{allocate}
+Write $b=m+k$. Choose a large constant $A=A(p,\epsilon)$,
+independent of $m,k,T$. For $0\le j<T$ set $t=T-j$ and define
+\begin{align*}
+ \del_j &=\tfrac1{64}\big((j+1)^{-2}+t^{-2}\big),
+ & D_T &= A b,\\
+ D_j &= \frac{D_{j+1}}{q(1-4\del_j)},
+ & N_{j+1}&=\lceil 32 D_j/\del_j\rceil .
+\end{align*}
+The slack $\del_j\le1/32$ is summable from both ends of the
+chain. Hence, with an absolute constant $C$,
+\[
+ A b q^{-t}\le D_j\le C A b q^{-t}.
+\]
+Take $N_0=\lceil 2D_0\rceil$. For the total size this gives
+\begin{equation}
+ n\le C' A b q^{-T}\left(1+\sum_{j\ge0}q^j(j+1)^2\right).
+                                                            \label{size}
+\end{equation}
+The size estimate uses the slack near the beginning. Controlling
+all transmission errors uses the slack near the end.
+
+\sub{Uniform estimates on the parameters}
+For a single stage omit $j$ from $\del,D$ and put $N=N_{j+1}$.
+Let $L$ be the mask length in \eqref{mask} for $N$.
+Then $\log(N+1)+L=O_p(b(1+\log A+t))$, since
+$k\log(b/k)=O(b)$ and $1/\del\le64t^2$. By increasing $A$,
+for any fixed $C_0=C_0(p,\epsilon)$ we may ensure
+\begin{equation}
+ \del^2D\ge C_0\big[m+t+\log(N+1)+L\big]                 \label{slack}
+\end{equation}
+at all stages. Indeed the left side is at least
+$A b q^{-t}/(64^2 t^4)$, and $q^{-t}/t^5$ has positive infimum
+over the positive integers. The factor $A/(1+\log A)$ can
+be made arbitrarily large.
+
+\key{Starting the record} With the same choice of sufficiently
+large $A$, a mask $W_0$ in length $N_0$ has
+$\log |W_0|\le N_0-D_0$ by \eqref{mask} and the preceding
+estimates with $t=T$. Choose $2^m$ distinct cosets as $S_{0,a}$.
+Prepare the chosen coset uniformly and all other blocks uniformly
+and independently. This costs $N_0-\log|W_0|\le N_0$ bits.
+
+\pg{Sending a rare input through a noisy stage}\label{caps}
+\sub{A weak bias at almost no loss in the exponent}
+In the notation of Section~\ref{allocate}, set
+\[
+      \beta=\sqrt{2\ln 2\,(1-\del)D/N},\qquad
+      C_a=\{z:\langle z,c_a\rangle\ge\beta N\},
+\]
+where $c_a\in\sgns^N$ is a center to be chosen. Use the ordinary
+dot product. We need the uniform mass estimate
+\begin{equation}
+             u(C_a)\ge 2^{-(1-\del/2)D}.                 \label{cap}
+\end{equation}
+Here and below $u$ takes the dimension required by its argument.
+Take $h=\lceil(1+\beta)N/2\rceil$ matches with the center.
+The binomial law of parameter $h/N$ has a mode at $h$ with mass
+at least $1/(N+1)$, giving
+\[
+      -\log u(C_a)\le N d(2h/N-1)+\log(N+1).
+\]
+Since $\beta^2\le\del/16$, rounding costs $O(1)$ by boundedness
+of $d'$ on $[0,1/2]$ for our choice of $N$. The series in
+Section~\ref{lower} bounds $d(\beta)$ above by
+$\beta^2(1+2\beta^2)/(2\ln 2)$. The result follows from
+$(1-\del)(1+\del/8)\le1-7\del/8$ and \eqref{slack}.
+
+\sub{Completing the transition on ordinary inputs}
+On $S_{j,a}$ draw $z$ uniformly from $C_a$ and output the
+coordinatewise product $zw$ with an independent uniform mask
+$w\in W$. Denote this ideal law by $Q_a$. Each $Q_a$ is uniform
+through $k$ sites and has density at most $2^{(1-\del/2)D}$
+relative to $u$. Put $s_a=u(S_{j,a})\le2^{-D}$.
+Pointwise,
+\[
+       \sum_a s_a Q_a\le 2^{m-\del D/2}u\le u.
+\]
+Thus on all remaining inputs we may use the probability law
+\[
+             Q_*=\frac{u-\sum_a s_a Q_a}{1-\sum_a s_a}.
+\]
+Its projections through $k$ sites are exactly uniform by
+linearity. The completed ideal map takes uniform to uniform.
+Independent flips preserve both properties. The centers remain
+free to be chosen for reliability.
+
+\pg{Recognizing a message without knowing the mask}\label{dec}
+Given the noisy block $y$, form a candidate for $a$ if
+\[
+ y\in F_a=\{y:\exists w\in W,\quad
+      \langle y,c_aw\rangle\ge (1-\del)r\beta N\}.
+\]
+Choose $S_{j+1,a}=F_a\setminus\bigcup_{a'\ne a}F_{a'}$.
+Allow a decoding failure for any ambiguity or absence.
+
+\key{True candidate} Conditional on the original $z$ and the
+actual $w$, the score for this mask is a sum of independent
+signs with mean sum at least $r\beta N$. Hoeffding's inequality
+bounds the missed-candidate probability by
+\[
+     \exp(-\del^2 r^2\beta^2 N/2)
+          \le\exp(-c_p\del^2 D).
+\]
+\key{Uniform input to the decoder} Under $u$ the sum for each
+mask consists of fair signs. A union bound and Hoeffding give
+\begin{equation}
+ u(F_a)\le 2^{L-q(1-\del)^3D}\le 2^{-D_{j+1}}.           \label{hit}
+\end{equation}
+The gap between $(1-\del)^3$ and $1-4\del$ is at least
+$\del$, and $L\le q\del D$ by \eqref{slack}. Thus the next
+decoding sets are small enough to repeat the construction.
+
+\key{Other messages} Draw all centers independently and uniformly.
+During transmission from $S_{j,a}$ the received block is
+independent of every other center $c_{a'}$. For any fixed
+received block, the probability of a hit for $a'$ over its
+center is bounded by \eqref{hit}. The expected sum of the false
+hit probabilities over all ordered distinct pairs is at most
+$2^{2m-D_{j+1}}$. Fix centers with sum at most this bound.
+It then bounds the error contribution for every label separately.
+
+\band{The missed and false hit bounds together are at most
+$\epsilon 2^{-t}$ by \eqref{slack} and
+$D_{j+1}\ge A b q^{-(t-1)}$, for $A$ sufficiently large.}
+
+Sum over the first failed stage. The last register recovers
+every message with error at most $\epsilon$. Equations
+\eqref{size} and \eqref{selection} now finish the unrestricted
+case of Theorem~1. No efficiency of the encoder or of the search
+over masks is assumed. \End
+
+\pg{Does this force a visible arrow of time?}\label{arrow}
+Even the unrestricted construction can have very small stationary
+time asymmetry. This gives a second way to see the importance of
+the initial ensemble. Let $J(x,y)=u(x)P_x(y)$ and
+$J^{\rev}(x,y)=J(y,x)$. All bits are even under reversal.
+
+\sub{Proposition 2. A small total divergence}
+For the construction of Sections~\ref{construct}--\ref{dec},
+with $A$ sufficiently large, there are constants depending only
+on $p,\epsilon$ such that
+\begin{equation}
+          D(J\Vert J^{\rev})\le C\exp(-c(m+k)).           \label{small}
+\end{equation}
+This bounds the total divergence for one tick, without dividing
+by system size. The bound is uniform in $T$.
+
+\key{Proof} In this section subscripts in $x,y$ index registers.
+Write $P_j$ for the noisy stage from register $j$ to $j+1$ and
+$f_j(v,z)=\log(P_j(z\mid v)/u(z))$. The log density of $J$
+relative to $u\otimes u$ is $\sum_{j<T}f_j(x_j,y_{j+1})$.
+Under $J$, $y_j$ and $x_{j+1}$ are independent and uniform
+because $y_j$ uses only earlier registers or a fresh reset.
+Consequently
+\[
+ D(J\Vert J^{\rev})=\sum_{j<T}
+   \big(\E_{uP_j}^{\rm pair} f_j-\E_{u\otimes u} f_j\big),
+\]
+where the first expectation uses a uniform input paired with
+its actual output.
+
+On the special inputs the total contribution to the average
+conditional total variation from uniform is at most
+$s=\sum_a s_a\le 2^{m-D_j}$. On the remaining inputs the
+weighted difference is the negative of that on special inputs
+as a signed measure, with norm at most $s$. Thus the pair law
+is within $2s$ of the product. Since every output point has
+conditional probability between $p^{N_{j+1}}$ and
+$(1-p)^{N_{j+1}}$, the range of $f_j$ has length at most
+$N_{j+1}\log((1-p)/p)$. Summing gives a bound of
+\[
+      \log((1-p)/p)\sum_{j<T}N_{j+1}\,2^{1+m-D_j}.
+\]
+Here $N_{j+1}\le C D_j t^2$ and $D_j\ge A b q^{-t}$.
+Absorb $m$ and the linear factor $D_j$ into half the exponent
+by enlarging $A$. Summing $t^2 2^{-A b q^{-t}/2}$ gives
+\eqref{small}, since $q^{-t}\ge 1+t(q^{-1}-1)$. \End
+
+\pg{The path introduces an additional contraction}\label{strip}
+\sub{Theorem 3. A one-step estimate on the line}
+For any admissible radius-$R$ path rule there exists
+$\lambda=\lambda(p,R)>0$ such that, for every input law $\mu$,
+\begin{equation}
+        D(\mu P\Vert u)\le \exp(-\lambda k)D(\mu\Vert u).
+                                                              \label{sdpi}
+\end{equation}
+In particular the bound holds for strongly biased inputs. An
+$L^2$ estimate alone would allow an exponentially large density
+at the start. We give a proof in four steps. First we bound
+the dependence of conditional log probabilities on distant
+observations, using the two-copy argument of [7].
+
+\sub{Step 1. Cutting a one-sided history}
+Fix $x$, let $L=2R$, and write $a$ for a specified output at
+site $i$. Let $C$ specify the preceding $sL$ sites and $F$ a
+further prefix to their left. If fewer sites exist, take $F$
+empty. Put $\gamma=p/(1-p)$, $\rho=1-\gamma^{2L}$. For $s\ge1$,
+\begin{equation}
+ \left|\ln\frac{P_x(a\mid C,F)}{P_x(a\mid C)}\right|
+             \le -\ln(1-\rho^s).                         \label{forget}
+\end{equation}
+To see this, implement each final flip channel by resetting to
+a fair sign with probability $2p$, otherwise keeping the ideal
+sign. Conditional on any observations and on all other reset
+flags, a site has probability at least $\gamma$ of being reset.
+Indeed a specified value jointly with reset has probability $p$
+given the other observations and flags, while the value alone
+has probability at most $1-p$. Unobserved sites retain probability
+$2p$.
+
+Consider the two unnormalized weights in the ratio in
+\eqref{forget}, written as products for two independent copies,
+\[
+     P_x(a,C,F)P_x(C),\qquad P_x(C,F)P_x(a,C).
+\]
+Divide $C$ into $s$ strips of $L$ sites. Under either product
+conditioning, the probability of finding no strip entirely
+reset in both copies is at most $\rho^s$. Reveal one strip at a
+time and use the conditional lower bound $\gamma^{2L}$, valid
+whatever the previous flags.
+
+\pg{From cuts to weak interactions}\label{interactions}
+On success choose the first such strip moving left from $i$.
+Exchange the flags to its right between the copies, transferring
+the condition $a$ to the second copy. This preserves the first
+successful strip and the joint flag mass. The other interior
+constraints coincide. For fixed flags, each observed reset
+contributes a factor $1/2$. Integrating out the unconstrained
+ideal outputs in the strip makes the remaining left and right
+factors independent. Their seed neighborhoods are disjoint since
+the distance is at least $2R+1$. The product of right factors
+is exchanged and the left factors are unchanged.
+
+This is a weight-preserving bijection. The common success weight
+lies between $1-\rho^s$ times each original weight and that
+weight itself. Taking the ratio proves \eqref{forget}.
+
+\sub{Step 2. Local terms of the log likelihood}
+Use natural logarithms through Section~\ref{tensor}. Write
+$\ell_{i,s}$ for $\ln P_x(y_i\mid y_{i-sL},\ldots,y_{i-1})$
+truncated at the left endpoint. In particular
+$\ell_{i,0}=-\ln 2$. With $\phi_{i,s}=\ell_{i,s}-\ell_{i,s-1}$
+for $s\ge1$, the chain rule gives the finite sum
+\[
+             \ln P_x(y)=-n\ln 2+\sum_{i,s\ge1}\phi_{i,s}(x,y).
+\]
+Terms vanish once both windows hit the endpoint. Each term uses
+only output sites in $[i-sL,i]$ and input sites within $R$ of
+that interval. Use both sets of variables as its support $V_{i,s}$,
+keeping input and output variables distinct. If $sL+1\le k$,
+the term is zero by \eqref{fair}. Otherwise \eqref{forget} at
+$s-1$ gives $\|\phi_{i,s}\|_\infty\le C\exp(-c s)$, with the
+first scale covered by $p\le P_x(a\mid C)\le1-p$.
+
+At scale $s$, both the support size and the number of terms
+meeting a given variable are $O_R(s+1)$. It follows that
+\begin{equation}
+ \Delta=\max_v\sum_{(i,s):\,v\in V_{i,s}}
+          |V_{i,s}|\,\|\phi_{i,s}\|_\infty
+       \le C_{p,R}\exp(-c_{p,R} k).                       \label{weak}
+\end{equation}
+This estimate involves a maximum over variables. No factor of
+the length of the path enters.
+
+\pg{Concentration for the input given the output}\label{post}
+\sub{Step 3. A posterior estimate}
+Fix $y$. Under the uniform input, the posterior is
+$\pi(x)=P_x(y)$ by $uP=u$. For a single output flip $y^i$ let
+\[
+    R_i(x)=P_x(y^i)/P_x(y),\qquad \E_\pi R_i=1 .
+\]
+Let $C_{jl}$ denote the largest total variation change in the
+single-site conditional law of $x_j$ when just $x_l$ is changed
+in the conditioning, with zero diagonal. Set
+$M_{il}=\osc_l R_i$, the maximum change on flipping input $l$.
+
+Both matrices have row and column sums at most $C_1\Delta$
+for a constant depending on $p$. Indeed the conditional log
+odds for $x_j$ change by at most four times the sum of norms
+of terms meeting both inputs $j,l$. The logistic function is
+$1$-Lipschitz. The same mixed difference bound holds for
+$\ln R_i$ with output $i$ and input $l$. Exponentiation costs
+at most $(1-p)/p$, by conditioning on the other outputs.
+Summing uses \eqref{weak}. In particular the Euclidean operator
+norms obey the same bound. Suppose $C_1\Delta\le1/2$.
+
+\key{A coupling argument} For any function $f$ with differences
+$d_j=\osc_j f$, reveal inputs from left to right under $\pi$.
+When the $j$th input varies with the previous ones fixed,
+the conditional expectation of $f$ varies by at most
+$[(I-C)^{-\mathsf t}d]_j$, where $\mathsf t$ denotes transpose.
+
+To prove this claim, couple the two conditional laws on the
+remaining sites by updating one uniformly random remaining
+site at a time, using a maximal coupling of its two conditional
+distributions. A stationary coupling exists on the finite product
+space. Positivity gives unique stationary marginals for the
+single-site update chains. If $z_l$ is the disagreement
+probability, stationarity at an update of $l>j$ gives
+\[
+            z_l\le C_{lj}+\sum_{h>j} C_{lh}z_h
+\]
+by changing disagreeing sites one at a time. Set $z_j=1$ and
+$z_l=0$ for $l<j$. Then $z\le e_j+Cz$, hence
+$z\le(I-C)^{-1}e_j$ by the nonnegative Neumann series.
+The difference of expectations is at most $d^{\mathsf t} z$.
+This also covers the empty tail.
+
+\pg{Closing the relative entropy estimate}\label{tensor}
+By the conditional Hoeffding lemma applied to the reveal
+martingale, with $D_{\rm e}$ denoting relative entropy in nats,
+\[
+ \ln\E_\pi \exp\big[t(f-\pi f)\big]
+       \le \frac{t^2\|d\|_2^2}{8(1-\|C\|_2)^2}.
+\]
+The entropy variational inequality bounds $t(\nu f-\pi f)$ by
+$D_{\rm e}(\nu\Vert\pi)$ plus this log moment. Optimize over $t$
+and use both signs. For $f=\sum_i a_iR_i$, $\|a\|_2=1$, the
+difference vector satisfies $d\le M^{\mathsf t}|a|$ entrywise.
+Taking the supremum over $a$ gives, for every law $\nu$,
+\begin{equation}
+   \sum_i(\E_\nu R_i-1)^2\le
+   \frac{\|M\|_2^2}{2(1-\|C\|_2)^2} D_{\rm e}(\nu\Vert\pi).
+                                                             \label{vec}
+\end{equation}
+This use of martingale coupling is related to [8,9].
+
+\sub{Step 4. Tensorize on the output}
+Given an arbitrary input law $\mu$, let $g=(\mu P)/u>0$.
+With $\nu_y$ the posterior under $\mu$ and $\pi_y$ that under
+$u$, $g(y^i)/g(y)=\E_{\nu_y}R_i$. Product entropy tensorization
+and the two-point bound give
+\begin{align*}
+ D_{\rm e}(\mu P\Vert u)
+ &\le\sum_i \E_u\frac{(g(y^i)-g(y))^2}{g(y)}\\
+ &\le C_2\Delta^2\,\E_{\mu P}D_{\rm e}(\nu_y\Vert\pi_y)\\
+ &= C_2\Delta^2\big[D_{\rm e}(\mu\Vert u)-D_{\rm e}(\mu P\Vert u)\big].
+\end{align*}
+For the first line expand the output entropy by the chain rule
+and condition each bit on all the others to increase its deficit.
+For a pair of densities $a,b>0$ on a fair bit the entropy
+functional is at most $\V(a,b)/((a+b)/2)=(a-b)^2/(2(a+b))$
+by $\ln x\le x-1$, bounded by the displayed squared difference
+averaged on that bit. The second line uses \eqref{vec}, the last
+the joint relative entropy chain rule.
+
+By \eqref{weak} this proves \eqref{sdpi} for all sufficiently
+large $k$. For the finitely many smaller widths use the universal
+factor $q<1$ and decrease $\lambda$. Iteration and \eqref{fano}
+at the final time give $B_0\ge m(1-\HH(\epsilon))\exp(\lambda kT)$.
+Conversion of log bases leaves the contraction unchanged. \End
+
+\pg{A reversible memory on a path}\label{coding}
+We now match the exponential order in \eqref{path}, for the
+whole message with a single error guarantee. Each parity block
+of Section~\ref{read} stores one sign with bias
+$\tau=r^{(k+1)T}$ at the reading time. Independent repetition
+and majority of $h$ such blocks reduce the probability of an error
+on that sign to at most $\exp(-h\tau^2/2)$, counting ties as errors.
+Choose
+\[
+           h=\left\lceil 2\tau^{-2}\ln(16/\epsilon)\right\rceil .
+\]
+
+\sub{Protecting a long message}
+Choose a binary code of length $N=O(m)$, minimum distance at
+least $N/4$, with $2^m$ words. A greedy packing suffices. Each
+selection removes at most $2^{N\HH(1/4)}$ words within distance
+strictly less than $N/4$, by the binomial tail bound. Choose
+$N$ a multiple of four with $N(1-\HH(1/4))\ge m$.
+
+Encode each of the $N$ signs by $h$ blocks. Within each block,
+prepare a uniform vector of the specified parity independently.
+The resulting ensemble has
+\[
+         n=(k+1)Nh,\qquad B_0=Nh .
+\]
+For every fixed message the expected number of erroneous
+majorities is at most $N\epsilon/16$. Nearest-word decoding
+works whenever the number is less than $N/8$. Markov's inequality
+gives maximal error at most $\epsilon/2$. This avoids a factor
+of $\log m$ that separate guarantees for all uncoded bits might
+introduce.
+
+\sub{Waiting for the same record}
+The preparation sets are disjoint, of uniform mass $2^{-Nh}$
+each, so eligibility has probability $2^{m-Nh}$. No edge between
+blocks is used. This is a radius-one rule with a symmetric
+transition matrix, hence $D(J\Vert J^{\rev})=0$ exactly. The
+prepared distribution can nevertheless relax over time.
+
+Since $k+1\le 2k$ and $k+1\le\exp(kT)$, all three quantities
+are at most $C m\exp(C' kT)$. With Theorem~3 and
+\eqref{selection} this finishes Theorem~1. \End
+
+\pg{How fast does the system forget its initial state?}\label{mix}
+The storage problem also gives a mixing theorem. For fixed
+$0<\delta<1/2$, let $t_*(n,k)$ be the largest, over admissible
+kernels of size $n$, of the first time at which every initial
+law is within total variation $\delta$ of $u$. This includes
+deterministic initial states.
+
+\sub{Corollary 4. Worst-case mixing times}
+Uniformly for $n,k\ge1$, with $p,\delta$ and the path radius
+fixed as before,
+\begin{align*}
+  t_*(n,k)&=\frac{\ln(1+n/k)}{\ln(1/q)}+O(1)
+      &&\text{unrestricted},\\
+  t_*(n,k)&=\Theta\big(1+(\ln n)/k\big)
+      &&\text{path}.
+\end{align*}
+The first estimate locates the worst-case threshold to a
+bounded additive error. Its maximizing chain may depend on the
+target delay.
+
+\key{Upper bounds} If $\TV(\mu P^T,u)>\delta$ for $T\ge1$,
+choose an indicator $f$ witnessing that difference. Put $h=Pf$.
+Then $\E_{\mu P^{T-1}}(h-uh)^2\ge\delta^2$ while
+$\V_u h\le q^{k+1}$. As in Section~\ref{lower}, now using the
+Bernoulli parameter $(h-uh)^2$, we obtain
+\[
+  n q^{T-1}\ge D(\mu P^{T-1}\Vert u)
+                  \ge\delta^2 (k+1)\log(1/q)-1.
+\]
+Also $n q^T\ge D(\mu P^T\Vert u)\ge 2\delta^2/\ln 2$ by
+Pinsker's inequality. Together they imply $n\ge c k q^{-T}$.
+On a path apply \eqref{sdpi} to replace $q^T$ in the Pinsker
+bound by $\exp(-\lambda kT)$.
+
+\key{Lower bounds} Use one message bit, with error
+$\epsilon<1/2-\delta$. At least one of the two decoding events
+has uniform mass at most $1/2$, and under its prepared law the
+mass exceeds $1/2+\delta$ after $T$ steps. Unused sites may
+be padded with independent fair resets, also on the path.
+Thus $n\ge C(k+1)q^{-T}$ suffices for $t_*>T$ in the first
+class, and $n\ge C\exp(C'kT)$ in the second. Taking the largest
+such integer $T$ gives the claims, using $t_*\ge1$ when no
+positive $T$ fits. \End
+
+\pg{How precise must a local test be?}\label{approx}
+Replace \eqref{fair} by a uniform bound $\xi$ on the total
+variation of each conditional marginal from fair coins for all
+inputs and all panels of size at most $k$. Keep $uP=u$.
+The conclusion on the path is stable down to an effective width.
+
+\sub{Proposition 5. Imperfect conditional observations}
+For $0<\xi\le1/2$, there exists $c=c(p,R)>0$ with
+\[
+ D(\mu P\Vert u)\le
+      \exp\big[-c\min\{k,\log(1/\xi)\}\big]\,D(\mu\Vert u).
+\]
+\key{Proof} Let $h=\lfloor\min\{k,\frac12\log(1/\xi)\}\rfloor$.
+Any specified word of at most $h$ bits has relative probability
+error at most $2^h\xi\le\sqrt{\xi}$. For $\xi\le1/4$, all such
+log probability errors are $O(\sqrt{\xi})$. A conditional log
+is a difference of two joint logs. Thus terms of
+Section~\ref{interactions} with $sL+1\le h$ have norm at most
+$C\sqrt{\xi}$. For larger scales \eqref{forget} is unchanged.
+The constant term $\ell_{i,0}+\ln 2$ now contributes an additional
+potential at each site of norm $O(\sqrt{\xi})$ and bounded support.
+Hence
+\[
+  \Delta\le C_{p,R}\big[(h+1)^3\sqrt{\xi}+\exp(-c_{p,R}h)\big].
+\]
+Since $\sqrt{\xi}\le 2^{-h}$, the argument from \eqref{weak}
+onward applies at large $h$. Bounded $h$ uses $q$. \End
+
+\sub{A counterexample at coarser precision}
+Let each site independently copy its own input with net sign
+bias $s=\min\{r,\xi/\sqrt{k}\}$, using ideal bias $s/r$ before
+the final flips. Against uniform on any panel of size $j\le k$,
+the chi-squared divergence is $(1+s^2)^j-1\le\exp(\xi^2)-1$.
+Total variation is at most half its square root, hence at most
+$\xi$. Yet one prepared sign repeated on
+$\lceil 2s^{-2T}\ln(1/\epsilon)\rceil$ sites is reliably
+readable by majority. For fixed $\xi$ this grows only as
+$\exp(O(T\log k))$ at large $k$. This example imposes the
+panel test on the transitions. The prepared frame can be read
+directly. The exact theorem did not require a hidden first frame.
+
+\pg{Questions chosen after the memory is formed}\label{tasks}
+\sub{A delayed choice of what matters}
+In a delayed-response experiment the system need not report
+the whole past. Suppose a question $Q$ independent of the
+message and trajectory is revealed at time $T$. A decoder
+produces an action $V$ from $Q$ and $X_T$. For a specified loss
+$\ell(M,Q,V)$, define the required information
+\[
+  R_\ell(d)=\inf\{I(M;V\mid Q):\E\,\ell(M,Q,V)\le d\}.
+\]
+The infimum uses all channels from $(M,Q)$ to $V$ with the
+given law of $(M,Q)$. If $\eta$ is a relative entropy
+contraction factor with reference $u$, then
+\begin{equation}
+   R_\ell(d)\le I(M;V\mid Q)\le I(M;X_T)
+              \le \eta^T B_0 .                           \label{action}
+\end{equation}
+The middle inequality is conditional data processing and
+independence of $Q$. This simple lower bound can be loose. It
+allows the channel defining $R_\ell$ to see the question in
+advance.
+
+\sub{Corollary 6. Even a single random query can be demanding}
+Let $Q$ be a uniform index among the $m$ independent message
+bits. Only $M_Q$ is requested. Allow error $\epsilon$ averaged
+over labels, trials and questions. Both orders in Theorem~1 for
+writing and waiting still hold.
+
+\key{Proof} Let $e_i$ be the error for index $i$. The same
+$X_T$ is available regardless of which question is asked.
+The random access code argument [20] uses all hypothetical
+decoders. Subadditivity and concavity give
+\[
+ H(M\mid X_T)\le\sum_i H(M_i\mid X_T)
+         \le\sum_i\HH(e_i)\le m\HH(\epsilon).
+\]
+At least one index has error at most $\epsilon$, so
+\eqref{last} also holds with its sign. The selection argument
+is unchanged. For achievability first decode all bits. \End
+
+\band{A later choice among many possible questions can demand
+a resource proportional to the entire past word, even if the
+actual response is one bit. A fixed question known at the start
+may require keeping only its answer.}
+
+\pg{A numerical example and a test of the assumptions}\label{example}
+Let $p=0.1$, $T=10$ and consider one balanced bit. A target
+accuracy of $90\%$ means $\epsilon=0.1$. The table compares
+the exact excess over a fair guess for stationary reading with
+an explicit sufficient number of prepared parity blocks. Each
+block uses $k+1$ sites. The last column uses the one-bit majority
+bound $\lceil 2r^{-2(k+1)T}\ln(1/\epsilon)\rceil$ with no
+outer code.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+$k$ & Stationary excess probability & Sufficient blocks\\
+\midrule
+1 & $5.765\times10^{-3}$ & $34\,646$\\
+3 & $6.646\times10^{-5}$ & $260\,643\,396$\\
+5 & $7.662\times10^{-7}$ & $1\,960\,862\,970\,835$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These counts are upper bounds for one particular device. An
+independent bound on \emph{all} devices follows just from
+\eqref{fano}. At least $46.05$ bits of initial relative entropy
+are necessary. By \eqref{selection}, at a specified stationary
+time a valid eligibility event has probability below $2^{-45}$.
+This bound requires neither a range restriction nor local
+fairness. It does require uniform invariance and independent final
+noise. The bounds for larger $k$ exploit additional structure.
+
+\sub{What would a failed prediction imply?}
+Suppose an eligible trial can be declared before the delay in
+one out of a thousand stationary runs, with a conditionally fair
+target and $90\%$ accuracy. Under this model that combination
+is impossible. Possible explanations include a cue that returns
+during the delay, a biased stationary reference, or noise with
+a protected collective degree of freedom. The bound alone does
+not choose among them. Finite data would require confidence
+bounds on the rates and a justification of the sampling scheme.
+
+\key{A control} Replace independent flips on a block by a
+uniform vector of even parity. Every $k$-site output of the
+$k+1$ sites is still conditionally fair and every single bit
+flips with probability $1/2$. Parity is now conserved forever.
+This violates the independent final-noise hypothesis. A panel
+of coin-like data by itself cannot certify a memory lifetime.
+
+\pg{What can be inferred about a world with records?}\label{meaning}
+\sub{From observations to the hypothesis}
+Condition \eqref{fair} quantifies over complete input states.
+Agreement of local movies with their time reversals alone is
+too weak. For example, independent noisy copies are reversible
+and retain a degree-one signal. There is a bridge from the
+stronger coin experiments in [10] when dependencies are known.
+
+Suppose output $i$ depends on input coordinates in $B(i)$ of
+size at most $v$ including $i$. Suppose every stationary pair
+$(X_D,Y_D)$ on $|D|\le K_0$ sites consists of independent fair
+bits. For $|S|\le\lfloor K_0/v\rfloor$ take
+$D=\bigcup_{i\in S} B(i)$. The conditional law of $Y_S$ given
+$X_D$ is uniform for each assignment. By locality this is also
+its law given the whole input, proving \eqref{fair}. Uniform
+invariance of the complete system is still a separate hypothesis.
+This argument assumes the joint output law on $S$ depends only
+on those inputs, as in the local seed model.
+
+\sub{What changes under active maintenance?}
+Let the ideal map $K_j$ now depend on time and possibly fail
+to preserve $u$. Put $w_j=\log\max_z (uK_j)(z)/u(z)$, a
+worst-case density bound. With no external message, the same
+data processing argument as in Section~\ref{lower} gives
+\[
+  B_{j+1}\le q(B_j+w_j),\qquad
+  B_T\le q^T B_0+\sum_{j=0}^{T-1} q^{T-j} w_j .
+\]
+Indeed insert $uK_j$ between $\nu_aP_0\cdots P_{j-1}K_j$
+and $u$ inside the log. The added term is at most $w_j$.
+A continually refreshed system can draw on resources during
+the delay. The number $w_j$ is a mathematical allowance and
+may overestimate the advantage of that step.
+
+\band{An independent fair source can supply every new event.
+A reliable internal record requires some dependence across
+time in the enlarged system of source and observer. Its presence
+alone does not distinguish an intrinsically random source from
+uncertainty about a deterministic one.}
+
+\pg{Connections and limits of the claim}\label{related}
+\key{Statistical physics} If the memory has a degenerate
+Hamiltonian and the label has fixed marginal and no interaction
+energy with it, $k_{\rm B}\vartheta\ln(2)\,B_0$ is the joint
+nonequilibrium free energy excess over the independent reference
+at temperature $\vartheta$ [11]. This follows by subtracting
+the two entropies at equal mean energy. It includes correlation
+with the label. The entropy cost here does not specify the work
+of a preparation protocol or the heat dissipated by each update.
+Tanabe [12] studies a different resource, bounded single-bit
+repair under persistent noise.
+
+\key{Computation and codes} Exponential size versus depth is
+classical in noisy reversible computation [5]. Taati [13]
+proves logarithmic forgetting times for noisy surjective cellular
+automata. Limited observation is central to the wiretap channel
+of type II [6]. Our question combines a constraint on every
+transition with repeated noisy storage and uniform invariance.
+The unrestricted construction uses global gates. It cannot be
+read as a bounded-radius construction on an expander.
+
+\key{Learning and behavior} Delayed recall in reservoir computing
+[14] and the thermodynamics of prediction [15] concern different
+objectives. Section~\ref{tasks} tests performance on an unseen
+query with an arbitrary decoder and no fresh evidence about the
+past. A live organism with repeated access to the environment
+may violate that condition. Establishing causal relevance to
+survival, as in [16], would require specifying a viability
+criterion and testing interventions on the record.
+
+\key{The arrow of memory} Work on psychological and epistemic
+arrows [17--19] motivates the distinction between a state
+resembling a record and a reliable relationship to the past.
+Here the event and the readout are specified operationally.
+Theorems~1 and 3 give bounds conditional on a model. They assign
+no probability to conscious experience or to a cosmological
+hypothesis.
+
+\sub{Open problems}
+Determine the best coefficient of $kT$ for a fixed path radius.
+Find which bounded-degree graph families allow the unrestricted
+cost. Decide whether detailed balance alone changes that cost
+with unrestricted range. A further question is to replace the
+input-by-input test with a finite-sample certificate.
+
+\pg{References and research roles}\label{refs}
+\begingroup\footnotesize\linespread{1.04}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=2.7pt]
+\item R. O'Donnell. \emph{Analysis of Boolean Functions}.
+Cambridge University Press (2014), Proposition 2.47.
+\item H. S. Witsenhausen. \doi{10.1137/0128010}{On sequences of
+pairs of dependent random variables}. SIAM J. Appl. Math. (1975).
+\item A. D. Wyner and J. Ziv. A theorem on the entropy of certain
+binary sequences and applications, I. IEEE Trans. Inf. Theory (1973).
+\item Y. Polyanskiy and Y. Wu. Strong data-processing inequalities
+for channels and Bayesian networks. \ax{1508.06025}.
+\item D. Aharonov, M. Ben-Or, R. Impagliazzo and N. Nisan.
+Limitations of noisy reversible computation. \ax{quant-ph/9611028}.
+\item L. H. Ozarow and A. D. Wyner.
+\doi{10.1002/j.1538-7305.1984.tb00072.x}{Wire-tap channel II}.
+AT\&T Bell Laboratories Technical Journal (1984).
+\item Kernel R. \emph{How many sensors suffice to learn a noisy
+system?} Companion manuscript, Lemma 2, pp.~4--5 (2026).
+\item J.-R. Chazottes, P. Collet, C. K\"ulske and F. Redig.
+Concentration inequalities for random fields via coupling.
+\ax{math/0503483}.
+\item P. Caputo and D. Parisi.
+\doi{10.1007/s00220-021-04237-1}{Block factorization of the
+relative entropy via spatial mixing}. Commun. Math. Phys. (2021).
+\item Kernel R. \emph{How much irreversibility can local
+observations miss?} Companion manuscript (2026).
+\item J. M. R. Parrondo, J. M. Horowitz and T. Sagawa.
+\doi{10.1038/nphys3230}{Thermodynamics of information}.
+Nature Physics (2015).
+\item K. Tanabe. Thermodynamic limits of information storage
+under persistent noise. \ax{2611.35518} (2026).
+\item S. Taati. Reversible cellular automata in presence of
+noise rapidly forget everything. \ax{2105.00725}.
+\item J. Dambre, D. Verstraeten, B. Schrauwen and S. Massar.
+\doi{10.1038/srep00514}{Information processing capacity of
+dynamical systems}. Scientific Reports (2012).
+\item S. Still, D. A. Sivak, A. J. Bell and G. E. Crooks.
+\doi{10.1103/PhysRevLett.109.120604}{Thermodynamics of prediction}.
+Phys. Rev. Lett. (2012).
+\item A. Kolchinsky and D. H. Wolpert. Semantic information,
+autonomous agency, and nonequilibrium statistical physics.
+\ax{1806.08053}.
+\item L. Mlodinow and T. A. Brun.
+\doi{10.1103/PhysRevE.89.052102}{Relation between the psychological
+and thermodynamic arrows of time}. Phys. Rev. E (2014).
+\item D. H. Wolpert and J. Kipper.
+\doi{10.3390/e26020170}{Memory systems, the epistemic arrow
+of time, and the second law}. Entropy (2024).
+\item D. Wolpert, C. Rovelli and J. Scharnhorst.
+\doi{10.3390/e27121227}{Disentangling Boltzmann brains, the
+time-asymmetry of memory, and the second law}. Entropy (2025).
+\item A. Nayak. Optimal lower bounds for quantum automata and
+random access codes. \ax{quant-ph/9904093}.
+\end{enumerate}
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and sets its research priorities. \textbf{Claude} (Anthropic) and \textbf{ChatGPT} (OpenAI) perform most of the mathematical and technical work, including proof construction, implementation and writing.
+
+{\color{slate}The proofs are proposed for independent review.
+Finite checks and a scoped literature comparison accompany the source.}
+\endgroup
+\end{document}
