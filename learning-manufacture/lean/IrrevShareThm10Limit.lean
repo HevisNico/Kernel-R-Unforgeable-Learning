@@ -44,9 +44,9 @@ loss `errAt ℓ (L/c) = (L/c)/2 + ℓ √((L/c) ln 2 / 4)`, which tends to `0` a
   infinitely often under the bit budget and under every entropy budget.
 * `limsup_eq_of_bounds`, `isLUB_limsup`: the abstract limit argument.
 * `tendsto_widthRatio_div`, `tendsto_errAt`, `exists_regime`: `c` large makes the loss small.
-* `frequently_shift`, `frequently_halfReset`, `frequently_path`: along infinitely many `k`, a
-  graph of the family attains the target up to `δ` (shift rule on any family containing all
-  sizes, half reset on edgeless graphs, one edge per pair on paths).
+* `frequently_shift`, `frequently_halfReset`: along infinitely many `k`, a graph of the family
+  attains the target up to `δ` (shift rule on any family containing all sizes, half reset on
+  edgeless graphs; one edge per pair on paths is `frequently_path` in `IrrevShareThm10Main`).
 * `theorem10_common`: on every family containing a graph of each size (paths and edgeless graphs
   in particular), under any budgets supplying `Lk` fair bits infinitely often,
   `M = C₁`, `D = C₁` and `P_α = C_α` in the sense of (limits), and the `limsup` is the same at
