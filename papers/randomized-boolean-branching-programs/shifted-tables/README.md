@@ -151,6 +151,18 @@ Suppose a circuit on $n$ bits rejects every input or rejects at most $2^h$ input
 - [Page 16](gate-boxes.pdf#page=16) leaves some products as formal polynomials. This handles the standalone example.
 - [Pages 17–20](gate-boxes.pdf#page=17) bound coverage for linear states on trees of growing degree. A rank condition on changes to internal operands forces enough local readings for the bound to apply. A table of field values gives a different polynomial algorithm on this example. The underlying arbitrary test remains open. The proofs await independent review.
 
+## Sampling from the output alone
+
+[Research note, 24 pages](output-cuts.pdf) · [LaTeX source](output-cuts.tex) · [Finite checks](check_output_cuts.py) · [Recorded output](output-cut-results.txt)
+
+An explicit list uses only the final bit. The rejections on a nonempty instance may be covered by polynomially many exponentially rare sets. Each can have its own unknown reading order and its own fixed-degree change of coordinates.
+
+- [Pages 2–6](output-cuts.pdf#page=2) give the sufficient rank and width conditions. A sharp product inequality needs only individual block distributions. An adaptive version uses the event probability when a fresh input supplies each segment.
+- [Pages 7–13](output-cuts.pdf#page=7) expose the evaluation points of a polynomial sampler. For fixed $d$ and $h=\lfloor n^\epsilon\rfloor$, a graph of at most $2^{h-2}$ points costs $2^{\Omega_d(h)}$ in total width to cover even halfway in degree $d$. In degree $d+1$ it becomes a coordinate subspace. The obstruction can accompany an arbitrary empty or half-dense test.
+- [Pages 14–16](output-cuts.pdf#page=14) give an almost linear dependence on width for one hidden affine order, the sharp exponential rate for affine covers at a specified block scale and a large identity submatrix at every balanced affine split.
+- [Pages 17–20](output-cuts.pdf#page=17) give a near-linear size circuit that rejects every entry of the first list. Adding masks from an evaluation code handles this example, including unknown partitions, subspaces and translations.
+- [Pages 21–23](output-cuts.pdf#page=21) show how a second circuit tests the corrected list. Each finer spacing handles the preceding example. Every fixed number of these corrections still admits a circuit of size $n^{1+o(1)}$ that rejects the entire list and very few inputs overall. This limits the specified lists. Search using arbitrary circuit information remains open. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -315,6 +327,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
 - In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
 - In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
 - In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
@@ -383,6 +396,9 @@ python3 check_rank_one.py | diff -u rank-one-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
 pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
 python3 check_gate_boxes.py | diff -u gate-box-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
+python3 check_output_cuts.py | diff -u output-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -441,6 +457,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Rank tests](check_rank_prefixes.py) | Product law, shared projections, line cover, indexed tests, interpolation, nested kernels and prefix counts | [rank-prefix-results.txt](rank-prefix-results.txt) |
 | [Rank-one changes](check_rank_one.py) | Shortened evaluation codes, surjectivity, deletions, repeated shifts, sparse tests and exact Fourier cost | [rank-one-results.txt](rank-one-results.txt) |
 | [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |
+| [Output sampling](check_output_cuts.py) | Visible rank, block inequalities, adaptive queries, field graphs, affine splits, interval equations and masks at two spacings | [output-cut-results.txt](output-cut-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
