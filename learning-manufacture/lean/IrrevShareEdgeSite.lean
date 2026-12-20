@@ -1,4 +1,4 @@
-import IrrevCapUpperModel
+import IrrevCapUpperConst
 
 /-!
 # The one-site calculation on an edgeless graph
@@ -32,6 +32,9 @@ four maps of consecutive steps are independent of the earlier frames.
 * `mul_sign_nonneg`: stationarity gives `b μ ≥ 0`.
 * `excessNext_le`: `excessNext ≤ r (1/2 - p)`; `mismatchPrev_le`:
   `mismatchPrev - p ≤ (1 - r)(1/2 - p)`.
+* `pairSite_logb_sub`, `pairSite_sub_tripleSite`: the site terms of the two log-likelihood
+  comparisons (lifts) are `ℓ` times these excesses (`pairSite`, `tripleSite`: expectations at one
+  site on two and on three frames).
 -/
 
 noncomputable section
@@ -215,5 +218,53 @@ theorem mismatchPrev_le (h : SiteStat ρ₁ π₁ p) (hp0 : 0 < p) (hp : p ≤ 1
         (π₁ true - π₁ false)) :=
     mul_nonneg (by linarith) (add_nonneg (sq_nonneg _) h1)
   linarith
+
+/-! ## Expectations at one site and the two comparisons -/
+
+/-- The expectation of `Φ(F, X, Y)` on the pair `(X, F, Y)` at one site. -/
+def pairSite (ρ₁ : (Bool → Bool) → ℝ) (π₁ : Bool → ℝ) (p : ℝ)
+    (Φ : (Bool → Bool) → Bool → Bool → ℝ) : ℝ :=
+  ∑ a, π₁ a * ∑ h, ρ₁ h * ∑ c, flipProb p (xor (h a) c) * Φ h a c
+
+/-- The expectation of `Θ(F₋, X, Y)` on three frames at one site. -/
+def tripleSite (ρ₁ : (Bool → Bool) → ℝ) (π₁ : Bool → ℝ) (p : ℝ)
+    (Θ : (Bool → Bool) → Bool → Bool → ℝ) : ℝ :=
+  ∑ a, π₁ a * ∑ h, ρ₁ h * ∑ b, flipProb p (xor (h a) b) * ∑ c, siteKernel ρ₁ p b c * Θ h b c
+
+/-- The log-likelihood ratio of the first comparison at one site:
+`E[log₂ K^F_X(Y) - log₂ K^F_Y(X)] = ℓ (Pr{X ≠ F(Y)} - Pr{Y ≠ F(X)})`. -/
+theorem pairSite_logb_sub (ρ₁ : (Bool → Bool) → ℝ) (π₁ : Bool → ℝ) (hp0 : 0 < p) (hp1 : p < 1) :
+    pairSite ρ₁ π₁ p (fun h a c => Real.logb 2 (flipProb p (xor (h a) c)) -
+      Real.logb 2 (flipProb p (xor (h c) a))) = logOdds p * excessNext ρ₁ π₁ p := by
+  rw [logOdds_eq hp0 hp1]
+  simp only [pairSite, excessNext, sum_boolMap, Fintype.sum_bool, ind, flipProb, id,
+    Bool.not_true, Bool.not_false, Bool.xor_true, Bool.xor_false, Bool.true_xor, Bool.false_xor]
+  simp
+  ring
+
+/-- The log-likelihoods of the second comparison at one site:
+`E log₂ K^F_X(Y) - E log₂ K^{F₋}_Y(X) = ℓ (Pr{X ≠ F₋(Y)} - p)`. -/
+theorem pairSite_sub_tripleSite (h : SiteStat ρ₁ π₁ p) (hp0 : 0 < p) (hp1 : p < 1) :
+    pairSite ρ₁ π₁ p (fun h a c => Real.logb 2 (flipProb p (xor (h a) c))) -
+      tripleSite ρ₁ π₁ p (fun h b c => Real.logb 2 (flipProb p (xor (h c) b))) =
+      logOdds p * (mismatchPrev ρ₁ π₁ p - p) := by
+  have hρ := h.map_sum'
+  have hπ := h.bit_sum'
+  rw [logOdds_eq hp0 hp1]
+  simp only [pairSite, tripleSite, mismatchPrev, siteKernel, sum_boolMap, Fintype.sum_bool, ind,
+    flipProb, id, Bool.not_true, Bool.not_false, Bool.xor_true, Bool.xor_false, Bool.true_xor,
+    Bool.false_xor]
+  simp
+  generalize ρ₁ id = α at *
+  generalize ρ₁ not = β at *
+  generalize ρ₁ (fun _ => true) = γ at *
+  generalize ρ₁ (fun _ => false) = δ at *
+  generalize π₁ true = t at *
+  generalize π₁ false = s at *
+  generalize Real.logb 2 p = L₀
+  generalize Real.logb 2 (1 - p) = L₁
+  obtain rfl : δ = 1 - α - β - γ := by linarith
+  obtain rfl : s = 1 - t := by linarith
+  ring
 
 end Irrev.Share.Edge

@@ -29,6 +29,10 @@ between sites, and the kernel is `P(y | x) = ∑_g ρ(g) ∏_v flipProb p (g_v(x
 * `sum_flipLaw_site`, `sum_mixKernel_site`: one output site of a flip law and of a mixture.
 * `siteStat`: the site marginals of a stationary mixture satisfy the hypotheses of the one-site
   calculation (`SiteStat`); `resetProb_eq`: `r_i` is the reset mass of the site law.
+* `siteMapDyn`, `flipDyn_siteMapDyn_kernel`: independent site maps (on any graph) are a local
+  dynamics whose kernel is the mixture of the product law `prodMapLaw`;
+  `mixKernel_prodMapLaw`, `siteMapLaw_prodMapLaw`: its kernel is a product, its site laws are the
+  given ones.
 -/
 
 noncomputable section
@@ -309,5 +313,70 @@ theorem isSharedSystem_bot_mix {R : ℕ} {B : SignalBudget} {P : Config V → Co
           simp only [mul_ite, ite_mul, mul_zero, zero_mul]
           rw [sum_ite_eq]
           simp
+
+/-! ## Independent site maps -/
+
+/-- Independent site maps on any graph: the seed of site `v` is its map, of law `ρ₁ v`, and the
+ideal bit is `u_v(x_v)`. -/
+def siteMapDyn (G : SimpleGraph V) (R : ℕ) (ρ₁ : V → (Bool → Bool) → ℝ)
+    (hρ₁ : ∀ v, IsLaw (ρ₁ v)) : LocalDynamics G R where
+  W := Bool → Bool
+  μ := ρ₁
+  μ_nonneg v := (hρ₁ v).nonneg
+  μ_sum v := (hρ₁ v).sum_eq_one
+  f v x u := u v (x v)
+  isLocal v := fun _ _ _ _ hx hu => by
+    simp only [hx v (mem_ball_self G R v), hu v (mem_ball_self G R v)]
+
+/-- The product law of independent site maps. -/
+def prodMapLaw (ρ₁ : V → (Bool → Bool) → ℝ) (g : V → Bool → Bool) : ℝ := ∏ v, ρ₁ v (g v)
+
+theorem isLaw_prodMapLaw {ρ₁ : V → (Bool → Bool) → ℝ} (hρ₁ : ∀ v, IsLaw (ρ₁ v)) :
+    IsLaw (prodMapLaw ρ₁) where
+  nonneg g := prod_nonneg fun v _ => (hρ₁ v).nonneg (g v)
+  sum_eq_one := by
+    unfold prodMapLaw
+    rw [← Fintype.prod_sum (fun v h => ρ₁ v h)]
+    exact prod_eq_one fun v _ => (hρ₁ v).sum_eq_one
+
+theorem flipDyn_siteMapDyn_kernel {G : SimpleGraph V} {R : ℕ} {ρ₁ : V → (Bool → Bool) → ℝ}
+    (hρ₁ : ∀ v, IsLaw (ρ₁ v)) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    (flipDyn (siteMapDyn G R ρ₁ hρ₁) p hp0 hp1).kernel = mixKernel (prodMapLaw ρ₁) p := by
+  funext x y
+  rw [flipDyn_kernel_eq_sum]
+  rfl
+
+/-- Independent site maps give a product kernel. -/
+theorem mixKernel_prodMapLaw (ρ₁ : V → (Bool → Bool) → ℝ) (x y : Config V) :
+    mixKernel (prodMapLaw ρ₁) p x y = ∏ v, siteKernel (ρ₁ v) p (x v) (y v) := by
+  unfold mixKernel mapKernel prodMapLaw siteKernel flipLaw
+  rw [Fintype.prod_sum]
+  simp only [prod_mul_distrib]
+
+/-- The site law of the maps of independent site maps. -/
+theorem siteMapLaw_prodMapLaw {ρ₁ : V → (Bool → Bool) → ℝ} (hρ₁ : ∀ v, IsLaw (ρ₁ v)) (i : V) :
+    siteMapLaw (prodMapLaw ρ₁) i = ρ₁ i := by
+  funext h
+  set F : V → (Bool → Bool) → ℝ := fun v h' =>
+    if v = i then (if h' = h then ρ₁ v h' else 0) else ρ₁ v h'
+  have e : ∀ g : V → Bool → Bool, (if g i = h then prodMapLaw ρ₁ g else 0) = ∏ v, F v (g v) := by
+    intro g
+    by_cases hg : g i = h
+    · rw [ite_eq_left hg]
+      refine prod_congr rfl fun v _ => ?_
+      by_cases hv : v = i
+      · subst hv; simp [F, hg]
+      · simp [F, hv]
+    · rw [ite_eq_right hg]
+      exact (prod_eq_zero (mem_univ i) (by simp [F, hg])).symm
+  unfold siteMapLaw
+  rw [sum_congr rfl fun g _ => e g, ← Fintype.prod_sum F]
+  have e2 : ∀ v, ∑ h', F v h' = if v = i then ρ₁ i h else 1 := by
+    intro v
+    by_cases hv : v = i
+    · subst hv; simp [F]
+    · simp only [F, hv, ite_false]; exact (hρ₁ v).sum_eq_one
+  rw [prod_congr rfl fun v _ => e2 v, prod_ite_eq']
+  simp
 
 end Irrev.Share.Edge
