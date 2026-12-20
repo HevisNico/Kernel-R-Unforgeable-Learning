@@ -1221,6 +1221,44 @@ import IrrevReplSinglePrior
 import IrrevReplPanelsRow
 import IrrevReplBlockTests
 import IrrevReplBlockSearch
+import IrrevShareModel
+import IrrevShareMomentLemma
+import IrrevShareMomentExample
+import IrrevShareMomentPredict
+import IrrevShareMomentLimit
+import IrrevShareMomentMain
+import IrrevShareMixTotal
+import IrrevShareMixDom
+import IrrevShareMixTail
+import IrrevShareMix
+import IrrevShareMixLemma3
+import IrrevShareLimitMerge
+import IrrevShareLimitLemma3
+import IrrevShareLimitMemory
+import IrrevShareLimitPredict
+import IrrevShareLimitRenyi
+import IrrevShareLimitZero
+import IrrevShareEdgeSite
+import IrrevShareEdgeMaps
+import IrrevShareEdgeHalf
+import IrrevShareEdgeSym
+import IrrevShareEdgeNoise
+import IrrevShareEdgeMain
+import IrrevShareMaskLemma7
+import IrrevShareMaskDist
+import IrrevShareMaskAffine
+import IrrevShareMaskPath
+import IrrevShareMaskHalf
+import IrrevShareMaskLemma11
+import IrrevShareMaskMemory
+import IrrevShareMask
+import IrrevShareThm10Shift
+import IrrevShareThm10Bounds
+import IrrevShareThm10Edgeless
+import IrrevShareThm10Limit
+import IrrevShareThm10Main
+import IrrevShareThm10Parity
+import IrrevShareThm10Necessity
 
 /-! # Axiom audit
 
@@ -1495,7 +1533,17 @@ def auditedModules : List Name := [
   `IrrevReplConcExample, `IrrevReplSinglePath, `IrrevReplSingleDefs, `IrrevReplSingleBounds,
   `IrrevReplSingleVar, `IrrevReplSingleTheorem, `IrrevReplSingleLimit, `IrrevReplSingleLaw,
   `IrrevReplSingleExample, `IrrevReplSinglePrior, `IrrevReplPanelsRow, `IrrevReplBlockTests,
-  `IrrevReplBlockSearch
+  `IrrevReplBlockSearch,
+  `IrrevShareModel, `IrrevShareMomentLemma, `IrrevShareMomentExample, `IrrevShareMomentPredict,
+  `IrrevShareMomentLimit, `IrrevShareMomentMain, `IrrevShareMixTotal, `IrrevShareMixDom,
+  `IrrevShareMixTail, `IrrevShareMix, `IrrevShareMixLemma3, `IrrevShareLimitMerge,
+  `IrrevShareLimitLemma3, `IrrevShareLimitMemory, `IrrevShareLimitPredict, `IrrevShareLimitRenyi,
+  `IrrevShareLimitZero, `IrrevShareEdgeSite, `IrrevShareEdgeMaps, `IrrevShareEdgeHalf,
+  `IrrevShareEdgeSym, `IrrevShareEdgeNoise, `IrrevShareEdgeMain, `IrrevShareMaskLemma7,
+  `IrrevShareMaskDist, `IrrevShareMaskAffine, `IrrevShareMaskPath, `IrrevShareMaskHalf,
+  `IrrevShareMaskLemma11, `IrrevShareMaskMemory, `IrrevShareMask, `IrrevShareThm10Shift,
+  `IrrevShareThm10Bounds, `IrrevShareThm10Edgeless, `IrrevShareThm10Limit, `IrrevShareThm10Main,
+  `IrrevShareThm10Parity, `IrrevShareThm10Necessity
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
