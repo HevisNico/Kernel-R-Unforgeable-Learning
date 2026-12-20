@@ -1,0 +1,826 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Drawing one frame of a long memory},
+pdfsubject={Adaptive sampling, memory lifetime and independent final noise}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Drawing one frame of a long memory}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 20 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\law}{\mathcal L}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\cost}{\mathcal C}
+\newcommand{\cA}{A_{r,J}}
+\newcommand{\etaR}{\eta_{r,J}}
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\base}{\src/blob/0280ed58c2a7b4a2c251b462d21e82508fa1e861/papers}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\kr}[2]{Kernel R. \href{\base/#1}{#2}.}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Information theory \enspace / \enspace Probability}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Drawing one frame of a long memory\par}
+\vspace{6pt}{\large\itshape How many random bits must the sampler read?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}20 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A noisy network can update a stored message one step at a time.
+Suppose we want a fresh draw of a single frame, without running
+the network. Each output can read a common random tape, choosing
+its next address from the answers so far. We count all reads.
+
+\band{Suppose a stationary network of $n$ bits retains $\rho n$ bits
+of information for $T$ steps. With bounded propagation and independent
+final flips, drawing one frame costs $\Omega(n\sqrt{\log T})$
+expected reads. The bound holds even if $T$ grows more slowly than
+any power of $n$.}
+
+With bounded update fan-in and sampler depth at most
+$T^{1-\epsilon}$ the lower bound rises
+to $\Omega(n\log T)$. For a message prepared out of equilibrium, a
+corresponding bound holds at almost every intermediate date.
+A cheap stationary sampler alone can miss an expensive rare regime.
+
+The proof stops each output tree at its first marked address.
+We couple the final noise to independent omissions of tape bits.
+A second marked address on the same path can spoil this coupling.
+Averaging over the marking probability bounds the cost of those
+paths using only their expected total length.
+
+\sub{Guide}
+Theorem 1 gives the bounds on page~\pageref{main}.
+The random restriction occupies pages~\pageref{lemma}--\pageref{scales}.
+Pages~\pageref{tv}--\pageref{fixed} treat approximation, rare inputs
+and mixtures. Two examples test the scope of the result.
+
+\pg{Storage and sampling}\label{model}
+All logarithms and information quantities are in bits. Fix
+$0<p<1/2$. In one transition on $\bits^n$ draw an independent
+seed $V$, compute $Z=K_V(X)$ and set
+\[
+             Y=Z\oplus E,\qquad E_i\ \text{iid Bernoulli}(p).
+\]
+The flips are independent of everything upstream. Write $K$ for
+the random update before the flips and $P=K N_p$ for the whole
+step. Use the same rule with fresh randomness. Each entry of $P$
+is at least $p^n$, so there is a unique stationary law $\pi$.
+
+\key{Propagation} For each fixed seed, each input bit occurs in
+the prescribed input sets of at most $B$ outputs of $K_V$.
+A fixed radius on bounded-degree graphs gives bounded $B$.
+One can always take $B=n$. We may take the seed to name
+a deterministic map with its dependency sets, a finite choice.
+Only the sampler is charged for its random bits.
+
+\key{Storage} A finite message $M$ is jointly distributed with
+$X_0$. There is no further access to $M$. Write $\mu_t=\law(X_t)$,
+$I_t=I(M;X_t)$. A reader can inspect all of $X_T$. For $m$ uniform
+bits and block error $e$, Fano's inequality gives
+$(1-e)m\le I_T+1$.
+
+\key{Sampling} A sampler for $\mu$ has one decision tree per output,
+all reading the same countable tape $U$ of independent fair bits.
+An optional discrete label $W$ is drawn first, independently of $U$,
+and selects the forest. Without a label it is constant. Trees halt
+almost surely. Charge each tree for its own probes, with no sharing
+of intermediate answers. Repeated probes within a path can be cached.
+Write $L$ for expected total reads and $d$ for maximum path length.
+
+\band{A sampler draws a new frame from its marginal law. It never
+receives the original message. The label is a device for describing
+that law. It supplies no signal to the evolving network.}
+
+\pg{A bound at every time scale}\label{main}
+\key{Theorem 1} For $T\ge1$ choose any sampler for each $\mu_t$, $0\le t<T$.
+Let $\bar L$ and $\bar h$ be the time averages of its expected
+reads and label entropy. For integers $r,J\ge1$ put
+\[
+ \lambda=\log(1/p),\quad c=\log(2(1-p)/p),\quad
+ \etaR=p^r 2^{1-J},\quad
+ \cA=\frac1{r+1}+\frac{c(\lceil r\lambda\rceil+4)}{J}.
+\]
+Then
+\[
+ \boxed{\quad I_T\le\bar h+B\bar L\,\cA+
+                       \frac{I_0-I_T}{T\etaR}.\quad}        \tag{1}
+\]
+For samplers of depth at most $d\ge1$, if each output of $K_v$
+uses at most $D$ inputs, one may instead take
+\[
+        A=\frac1{r+1}+\frac c r,\qquad
+        \eta=\frac{p^r}{r D d}                              \tag{2}
+\]
+with $D\ge1$. Both statements also hold for samplers of the laws
+$\mu_tK$ just before the noise, with $B=D=1$ and arbitrary $K$.
+
+\sub{Consequences}
+Suppose $I_T-\bar h\ge\rho n$ for fixed $\rho>0$. Take
+$J=\lfloor(\log T)/2\rfloor$ and $r=\lfloor\sqrt J\rfloor$ for
+large $T$. Then $T\etaR\to\infty$ and $\cA=O_p(1/\sqrt{\log T})$.
+Thus $B\bar L=\Omega_{p,\rho}(n\sqrt{\log T})$.
+If $Dd\le T^{1-\epsilon}$, take
+$r=\lfloor\epsilon\log T/(2\lambda)\rfloor$ in (2) to get
+$B\bar L=\Omega_{p,\rho,\epsilon}(n\log T)$.
+
+\key{At equilibrium} Use the same sampler at every date and
+$M=X_0\sim\pi$. This gives the abstract's bounds, with bounded
+$B,D$ and constant label. No local observation hypothesis enters.
+
+\sub{Why both formulations?}
+The pre-noise result asks about the word that will be flipped.
+To pass from the observed frame to that word, a fresh update can
+reuse one input tree in several outputs. This explains the factor
+$B$. In the depth bound we also pay for the number $D$ of input
+trees needed by one output.
+
+\pg{Can a few expensive days explain the average?}\label{single}
+Take a system with $I_T\ge\rho n$. Could most days have cheap
+samplers, with just a few days accounting for the average?
+Write $\delta_t=I_t-I_{t+1}$. These losses are nonnegative and
+sum to at most $n$.
+
+\key{Corollary 2} Except at a fraction at most $T^{-1/2}$ of
+the dates $0,\ldots,T-1$, every exact sampler of $\mu_t$ with
+$H(W)\le\rho n/2$ satisfies, for all large $T$,
+\[
+                     BL\ \ge\ c_{p,\rho}\,n\sqrt{\log T}
+\]
+for a constant $c_{p,\rho}>0$. The same holds for $\mu_t K$
+with $B=1$. These dates depend only on the process and message.
+
+\key{Proof} The proof of (1) below gives the pointwise inequality
+\[
+        I_T\le H(W)+B L\cA+\delta_t/\etaR.                  \tag{3}
+\]
+There are at most $\sqrt T$ dates with $\delta_t>n/\sqrt T$.
+Use $J=\lfloor(\log T)/4\rfloor$ and
+$r=\lfloor\sqrt J\rfloor$ on the rest.\End
+
+\sub{What changes at short delays?}
+At $T=\lceil\log n\rceil$ the result already charges
+$\Omega(n\sqrt{\log\log n})$ probes for bounded propagation.
+The overlap argument of [\rcite{1}, Theorem B] gives a stronger
+quadratic bound at exponential times. Its intermediate estimate
+uses $T/n\to\infty$. Here we use independent final noise to
+reach every diverging delay.
+
+\band{The question in [\rcite{2}, p.~41] asks for positive rate
+at a growing delay with a fixed radius. A positive answer would
+force expensive samples on most days, even if the preparation
+were exceptional. Existence of such a network remains open.}
+
+\sub{Which law is being sampled?}
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Experiment} & \textbf{Law charged at date $t$} \\
+\midrule
+Stationary record & A single draw from $\pi$ for every date \\
+Prepared record & The marginal $\mu_t$ averaged over messages \\
+Before the flips & The marginal $\mu_t K$ of the ideal word \\
+\bottomrule
+\end{tabularx}
+
+\pg{One use of a noisy forest}\label{lemma}
+Let $F$ be any forest with $n$ binary outputs on a fair tape of law
+$R$. Compare $R$ with another tape law $Q$ of finite divergence
+$D_0=D(Q\Vert R)$. Set $Y=F(U)\oplus E$ and let $D_1$ be the
+divergence of the two output laws, in the same order. Charge the
+actual path lengths $\ell_j(U)$ under $Q$. Remove repeated reads
+on each path. Put $L_Q=\E_Q\sum_j\ell_j$.
+
+\sub{Lemma 3. Random omissions}
+Choose $0<s\le1$ and integer $r\ge1$. Write
+$q=sp^r$ and define $g_s(0)=0$ and, for $l\ge1$,
+\[
+           g_s(l)=\min\{1/(ql),\,1,\,s(l-1)\}.
+\]
+Then
+\[
+ D_1\le(1-q)D_0+q\left[\frac{L_Q}{r+1}
+           +c\,\E_Q\sum_j\ell_j g_s(\ell_j)\right].       \tag{4}
+\]
+In particular the loss is at least $q$ times the gap between
+input divergence and the bracket. The estimate can be loose.
+
+\sub{How to lose a fraction of the divergence}
+Give a simulator independent coins. Suppose they specify a random
+set $H$ of hidden tape addresses with marginal probability $q$
+at each address. Start by giving it the coins and $U_{H^c}$.
+This transcript costs at most $(1-q)D_0$ in divergence. Indeed
+for fixed $S$ the product reference gives [\rcite{3}]
+\[
+ D(Q_S\Vert R_S)\le\sum_{i\in S}\E_Q
+ D\big(Q(U_i\mid U_{<i})\Vert{\rm Bernoulli}(1/2)\big).
+\]
+Use the chain rule, convexity and then average $S=H^c$.
+For countably many bits take increasing finite prefixes.
+The remaining task is to generate $Y$ with few extra answers.
+
+\sub{Why the product reference matters}
+The alternative $Q$ can correlate the bits arbitrarily.
+The probability of omitting an address must be controlled under
+a scheme independent of the tape. Choosing omissions after reading
+the path could itself disclose information. For example, the
+second address of a tree can tell us its first answer.
+
+\pg{Stop at the first marked address}\label{first}
+Independently mark each tape address with probability $s$.
+Give every address a private list of $r$ independent flags, each
+one with probability $p$. All marks and flags are independent of
+one another and of the tape. Hide a bit exactly when it is marked
+and its whole list is ones. This gives the set $H$ of page~\pageref{lemma}.
+
+Run each tree to its first marked query, using only unmarked
+answers. Group the stopped trees by that address, in output order.
+Give the first $r$ members of a group distinct flags from its list.
+Use fresh independent flags for excess members and unstopped trees.
+Include all spare coins in the initial transcript.
+
+\begin{center}
+\begin{tikzpicture}[x=1.28cm,y=.61cm,every node/.style={font=\small\sffamily}]
+\node[anchor=west,slate] at (-.28,1) {Tree};
+\node[anchor=west,slate] at (1.05,1) {Query path};
+\node[anchor=west,slate] at (5.00,1) {First mark};
+\node[anchor=west,slate] at (7.10,1) {Flag};
+\node[anchor=west,slate] at (8.55,1) {Answer};
+\foreach \row/\lab/\v/\m/\f/\result in
+{0/1/a/i/1/refresh,-1/2/b/i/1/refresh,-2/3/d/k/0/continue}{
+\node[navy] at (.13,\row) {\lab};
+\draw[linec,thick] (1.4,\row)--(4.5,\row);
+\node[draw=linec,fill=white,circle,inner sep=2pt] at (1.5,\row) {$\v$};
+\node[fill=teal,text=white,circle,inner sep=2.3pt] at (2.65,\row) {$\m$};
+\node[teal] at (5.78,\row) {$\m$};
+\node[navy] at (7.4,\row) {\f};
+\node[anchor=west,navy] at (8.55,\row) {\result};}
+\node[fill=rust,text=white,circle,inner sep=2.5pt] at (3.85,-2) {$i$};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}With $r=2$, address $i$ is hidden. Tree 3 can
+still reach it after $k$. That later encounter costs an extra answer.}
+
+\key{Noise law} Conditional on the entire tape and the marks,
+the assignment uses distinct independent flag slots and never
+consults their values. The output flags are therefore iid.
+For flag one return an independent fair bit. For flag zero use
+the true answer with a fresh flip of probability
+$u=p/[2(1-p)]$. The total flip probability is $p/2+(1-p)u=p$.
+Keep these last coins private to the channel.
+
+\sub{Why reserve some noise?}
+An extra output bit can have arbitrarily small probability under
+the reference conditional on earlier outputs. Its divergence
+charge could then be arbitrarily large. Reserving the flip of
+probability $u$ caps the charge at $\log(1/u)$, even after the
+simulator has exposed the marks and the assigned flags.
+
+\pg{Two kinds of extra answer}\label{collision}
+\key{Large groups} Reveal the hidden bit at every first address
+with more than $r$ trees. Given the marks and the unmarked bits
+the groups are fixed. The list test succeeds with probability
+$p^r$. For a fixed tape the expected number of trees stopping
+at a mark is at most $s\sum_j\ell_j$ by a union bound. Hence
+the expected number of extra bits is at most $qL_Q/(r+1)$.
+Each costs at most one bit of divergence since the reference
+answers are still independent and fair.
+
+\key{Later hits} Continue every flag-zero tree until it finishes
+or encounters a still hidden bit. Its first marked query cannot
+block it. A small group with a hidden first address has only
+flags equal to one, and the large groups have been handled.
+At a blockage request just the noisy output, with flip probability
+$u$. The set of requests is known before any such answers arrive.
+
+Conditional on earlier answers, the reference probability of
+either noisy answer is at least $u$. Its divergence charge is at
+most $\log(1/u)=c$. The simulator has enough information to
+produce the required joint law. In particular these requests use
+the actual common tape with fresh noise, so they retain any
+dependence between blocked outputs.
+
+\key{Counting blockages} Fix the whole tape. On a path of length
+$l$ a blockage requires a hidden address and an earlier distinct
+mark. The chance is at most each of $1$, $ql$ and $qsl(l-1)$,
+by independence at distinct addresses. Thus it is at most
+$qlg_s(l)$. Average over $Q$ and sum the charges by the chain rule.
+Data processing proves (4).\End
+
+\band{Testing every mark on a full path before assigning flags
+could require hidden bits. Only the first mark is used in the
+assignment. The full path enters solely in the probability bound.}
+
+\key{Countable tapes} The marks, slots and exposed subtuple form
+a countable product of finite spaces. All group and request lists
+are finite almost surely under both laws. The conditional charge
+calculation therefore applies directly after the initial projection.
+An infinite expected cost makes the asserted upper bound trivial.
+
+\pg{One scale need not suit all trees}\label{scales}
+Divide (4) by $q$ after moving $D_1$ to the right. Average
+the resulting upper bounds on $D_0$ over $s_j=2^{-j}$ for
+$j=0,\ldots,J-1$. Write $a=p^r$. For any $l\ge1$,
+\[
+ \sum_{j=0}^{J-1}g_{s_j}(l)
+ \le\sum_{j=0}^{J-1}\min\{(as_jl)^{-1},1,s_jl\}
+ \le \lceil r\lambda\rceil+4 .
+\]
+Indeed for $s_jl\ge 1/a$ the first terms sum to at most two.
+For $s_jl\le1$ the last terms sum to at most two. The open
+interval between them has at most $\lceil r\lambda\rceil$
+dyadic points. Since $D_1\le D_0$ and $q\ge\etaR$,
+\[
+                       D_0\le \cA L_Q+(D_0-D_1)/\etaR.     \tag{5}
+\]
+For paths of length at most $d_*$ take just $s=1/(rd_*)$.
+Then $g_s(l)\le1/r$ and (5) holds with (2) using $d_*=Dd$.
+
+\begin{center}
+\begin{tikzpicture}[x=.84cm,y=1.03cm,every node/.style={font=\small\sffamily}]
+\fill[light] (0,0) rectangle (4,1);
+\draw[linec] (-4,0)--(8,0);
+\draw[teal,thick] plot[domain=-4:0,samples=35] (\x,{2^(\x)})--(4,1);
+\draw[teal,thick] plot[domain=4:8,samples=35] (\x,{2^(4-\x)});
+\foreach \x in {-4,...,8}{
+\fill[navy] (\x,{min(1,2^(\x),2^(4-\x))}) circle (1.7pt);}
+\node[slate,below] at (0,0){$1$};
+\node[slate,below] at (4,0){$16$};
+\node[slate,below] at (7.5,0){$s_jl$};
+\node[navy] at (2,.5){factor of 16};
+\node[slate] at (-2.45,.84){few marks};
+\node[slate] at (6.6,.84){one answer};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}The envelope for $a=1/16$, on a logarithmic
+axis. Changing the path length shifts the dyadic sampling points.}
+
+\sub{Proof of Theorem 1}
+Sample $X_t$ by its forest and draw $M$ by its posterior given
+$X_t$. Include the independent seed $V$ in the label. For fixed
+label, compute each pre-noise output by running the input trees it
+needs. Total reads are at most $B$ times the original total and
+depth at most $Dd$ when the depth hypothesis holds. Apply (5) conditional on label and message,
+with $Q$ the posterior tape law. Average over those conditions.
+
+The input divergence becomes $I(M;U\mid W,V)=I_t-I(M;W)$.
+The output divergence becomes $I(M;Y\mid W,V)$. Their difference
+is $\delta_t-I(M;W,V\mid Y)\le\delta_t$ since $(W,V)$ can be
+kept alongside the output. Indeed $I(M;W,V)=I(M;W)$. For a pre-noise sampler
+use $Z$ in place of $X_t$ and omit $V$. Then
+$I_t\ge I(M;Z)\ge I_{t+1}$. In either case (3) follows.
+Average over time to obtain (1).\End
+
+{\small\color{slate}The posterior draw is only a way to realize the
+correct joint law. A physical sampler needs no access to the
+message. The order of averaging matters since paths can depend
+on the message through the sampled frame.}
+
+\pg{Approximate draws at any date}\label{tv}
+\key{Theorem 4} Suppose a sampler draws $\sigma$ within total
+variation $\zeta$ of $\mu_t$. Measure its label entropy $h$
+and expected cost $L$ under its own law. Then
+\[
+ I_T\le h+\zeta n+h_2(\zeta)+B L\cA+
+             \frac{\delta_t+h_2(\zeta)}{\etaR},
+                                                               \tag{6}
+\]
+where $\zeta$ denotes the actual distance and $h_2$ binary entropy.
+The same applies before the noise with $B=1$.
+For an upper bound on the distance one may always replace
+$h_2(\zeta)$ by one.
+
+\key{Proof} Couple $X_t$ to a sample $\widetilde X$ maximally.
+Let $A$ denote agreement. Draw the message by its true posterior
+at $X_t$ and use fresh noise for the step. At the sampled frame
+use the auxiliary message $M'$ consisting of the agreement bit
+and, only on agreement, the message. The two steps have the same
+joint law on agreement. They need no coupling on failure.
+
+Write $X=X_t$, $Y=X_{t+1}$ and use tildes for the sampled step.
+With $\beta=1-\zeta$, the chain rule gives
+\[
+ I(M';\widetilde X)\ge\beta I(M;X\mid A=1)
+                   \ge I_t-\zeta n-h_2(\zeta).
+\]
+Indeed $I_t\le I(M;A)+I(M;X\mid A)$, with at most $n$ bits
+on failure. Terms of weight zero are omitted.
+For the loss, $A-X-(M,Y)$ gives
+\[
+ I(M';\widetilde X\mid\widetilde Y)
+ \le h_2(\zeta)+\beta I(M;X\mid Y,A=1)
+ \le h_2(\zeta)+\delta_t .
+\]
+Apply (5) with $M'$ as on page~\pageref{scales}. For a pre-noise
+sample replace $X$ by the actual pre-noise word and use its
+information between $I_t$ and $I_{t+1}$.\End
+
+\sub{Cost at fixed accuracy}
+For fixed $\zeta<\rho$ and $I_T\ge\rho n$, (6) still forces
+superlinear cost at the dates of Corollary 2 with constant label.
+Take $J=\lfloor\log(\min\{T,n\})/4\rfloor$ and
+$r=\lfloor\sqrt J\rfloor$. The last term is $o(n)$.
+
+The agreement indicator costs at most one bit in the loss
+estimate. Charging the full discrepancy $\zeta n$ at each step
+instead would multiply that term by $1/\etaR$. Keeping agreement
+in the auxiliary message avoids this amplification.
+
+\pg{What a stationary reference tells a writer}\label{writer}
+\key{Theorem 5} Let a sampler draw a strictly positive reference
+law $\sigma$. Its label takes at most $2^b$ values. Put
+\[
+ \Delta=\max_y\log\frac{(\sigma P)(y)}{\sigma(y)},\qquad
+ E_t=\E_M D(\mu_{t\mid M}\Vert\sigma)=I_t+D(\mu_t\Vert\sigma).
+\]
+Here $\mu_{t\mid M}$ denotes the conditional law of $X_t$.
+For each actual $X_t=x$ draw the label and tape from their
+reference conditional law given output $x$. Let $L_t^*$ be
+the mean total reads under this experiment. For every preparation,
+\[
+ \boxed{\quad I_T\le b+B\cA\,\frac1T\sum_{t<T}L_t^*
+                  +\frac{\Delta+(E_0-E_T)/T}{\etaR}.\quad}  \tag{7}
+\]
+In particular $E_0\le n\lambda+\Delta$ since
+$\sigma(y)\ge 2^{-\Delta}p^n$. For $\sigma=\pi$ the drift
+$\Delta$ is zero. If $\sigma/\pi$ lies between $2^{-d}$ and
+$2^d$ pointwise, then $\sigma P\le 2^d\pi\le 2^{2d}\sigma$,
+so $\Delta\le2d$.
+
+\sub{A test for growing delays}
+Suppose $B$ is bounded, $b+\Delta=o(n)$ and every tape uses
+$O(n)$ reads in total, apart from a reference null set.
+For fixed $r,J$, let $n,T\to\infty$ in (7) divided by $n$.
+Then take $J\to\infty$ and finally $r\to\infty$. The rate is
+zero even for rare preparations and global decoding.
+
+\band{Expected cost under the reference suffices if $\mu_t=\sigma$
+throughout. For other writers the lifted costs in (7) can be much
+larger. Page~\pageref{rare} gives an example.}
+
+There is also a pre-noise version. Sample $\sigma K$ and lift
+the actual word just before the flips. Use $B=1$ and the mean
+costs of those lifts. Even if $\sigma K$ has zeros, it dominates
+every actual pre-noise law because $\sigma$ is positive.
+
+\pg{Proof under a change of input law}\label{lift}
+The lifted law of $(W,U)$ given $M$ has density
+$\mu_{t\mid M}(x)/\sigma(x)$ at a tape producing $x$. Its
+divergence from the reference, averaged over messages, is
+exactly $E_t$. Adding the independent update seed does not
+change it. Split the divergence at the label,
+\[
+ E_t=A_t+R_t,\qquad
+ R_t=\E_{M,W}D\big(\law(U\mid M,W)\Vert\law_{\rm fair}(U)\big).
+\]
+Here $A_t$ is the mean divergence of the conditional label law
+from its reference weights. In particular
+\[
+ R_t\ge I(M;U\mid W)=I_t-I(M;W)\ge I_T-b .
+\]
+The equality uses the posterior draw given $X_t$. No bound on
+the divergence of the label weights by $b$ would be justified.
+
+Apply (5) conditionally on message, label and independent update
+seed, comparing to the same forest driven by the fair tape.
+Keep the label and seed at the output, then discard both.
+By the chain rule and data processing,
+\[
+ \E_M D(\mu_{t+1\mid M}\Vert\sigma P)
+ \le A_t+(1-\etaR)R_t+\etaR B\cA L_t^* .
+\]
+Changing the denominator to $\sigma$ costs at most $\Delta$.
+Sum from $0$ to $T-1$ and use the lower bound on $R_t$.
+This proves (7).
+
+For the pre-noise version lift through $\sigma K$.
+The starting divergence in the display is then at most $E_t$
+by data processing through $K$. Its source term is at least
+$I(M;Z_t)-I(M;W_t)\ge I_T-b$ because $Z_t$ produces $X_{t+1}$.
+The same summation proves the assertion.\End
+
+\key{A weaker cost hypothesis} If total reads $N$ satisfy
+$\log\E_{\rm ref}2^{uN}\le Cn$ for a fixed $u>0$, then
+\[
+             u L_t^*\le Cn+D(\mu_t\Vert\sigma)
+                          \le Cn+n\lambda+\Delta .
+\]
+Indeed tilt the reference by $2^{uN}$ and use nonnegativity
+of divergence. Thus an exponential moment also suffices.
+
+\pg{When the dependency sets are fixed}\label{fixed}
+Suppose $\sigma K$ is a mixture with at most $2^b$ components.
+Conditional on the component, a pre-noise word is generated by
+independent sources of arbitrary finite alphabets. Each source
+occurs in at most $k$ outputs, in sets fixed within that component.
+This includes composing a sampler of $\sigma$ with $K$ when
+the composed sources, including fresh update seeds, obey the bound.
+
+\key{Proposition 6} With $\gamma=[4p(1-p)]^k$, every preparation
+satisfies
+\[
+ I_T\le \frac{E_0+T(\Delta+\gamma b)}{1+\gamma T}
+       \le b+\frac{\Delta}{\gamma}+\frac{n\lambda}{1+\gamma T}.
+                                                               \tag{8}
+\]
+For $\mu_0=\sigma=\pi$, with mixture weights of entropy $h$,
+\[
+           I_T\le (1-\gamma)^T I_0+
+                         [1-(1-\gamma)^T]h .                \tag{9}
+\]
+
+\key{Proof} Lift the actual pre-noise word through the sampler
+of $\sigma K$. Its mean divergence $E'_t$ is at most $E_t$.
+Split it into label and source terms as on page~\pageref{lift}.
+The source term is at least $I(M;Z_t)-I(M;W_t)$ where $Z_t$
+leads to $X_{t+1}$. By [\rcite{4}, Theorem 20 and Remark 6],
+output divergence after flips is bounded by the mean divergence
+on the coordinates left by independent erasures of probability
+$4p(1-p)$. Each source is missed with probability at least
+$\gamma$. The subset inequality of page~\pageref{lemma} applies
+to the independent sources. Thus
+\[
+ E_{t+1}\le E'_t-\gamma[I(M;Z_t)-I(M;W_t)]+\Delta .
+\]
+Use $I(M;Z_t)\ge I_T$, $I(M;W_t)\le b$ and $E_T\ge I_T$
+for (8), using $E_0\le n\lambda+\Delta$ and $\gamma\le1$.
+At equilibrium $E'_t=I(M;Z_t)\le I_t$ and
+$I(M;W_t)\le h$. Iterate to get (9).\End
+
+\key{Example} A common fair bit chooses a low or high bias,
+then the sites draw independently. This produces correlations
+at every distance with $b=k=1$. If this is the equilibrium
+pre-noise law, (8) excludes positive rate at diverging delay.
+The information in a single bit can still matter.
+
+\key{Fixed probes} If the sources are fair bits with at most
+$L$ prescribed incidences per component, disclose all addresses with more
+than $r$ incidences in the label. This adds at most
+$L/(r+1)$ bits and leaves $k\le r$. Thus even without a depth
+bound, fixed probes cost $\Omega(n\log T)$ at positive rate
+for $\Delta=0$, $b=o(n)$. Take $r$ a small constant times
+$\log T$ so $\gamma T\to\infty$.
+
+\pg{The logarithm can be attained}\label{attain}
+\key{Proposition 7} Allow unrestricted updates and sample the
+pre-noise marginal. There are stationary examples with linear
+information at delay $T$ and cost $O(n\log T)$ at depth
+$O(\log T)$. This matches (2) in that experiment.
+
+\sub{A short block}
+For every large $l$ choose a binary linear code of length $l$,
+dimension $k\ge Rl$ and nearest-word error at most $2^{-cl}$
+under independent flips of rate $p$, for some $R,c>0$ depending
+only on $p$. Here $c$ is local to this construction.
+For completeness, take $p<\tau<1/2$ and $0<R<1-h_2(\tau)$.
+Choose $k=\lceil Rl\rceil$ random independent uniform generator
+rows. For each nonzero coefficient vector the sum is uniform.
+A union bound on competitors and the binomial tail bound give
+\[
+  \Pr\{|E|>\tau l\}+(2^k-1)2^{-l(1-h_2(\tau))}=2^{-\Omega(l)}
+\]
+as an upper bound on the mean failure probability, counting ties
+and rank failure against us. Fix a good code. Choose one minimum
+weight leader per coset. The decoder $D$ then obeys
+$D(C(v)+e)=v+D(e)$ for the encoder $C$.
+
+\sub{Refresh}
+Use independent blocks, $n$ a multiple of $l$. A step re-encodes
+$D(X)$ then adds the final noise in each block. Uniform labels
+followed by encoding and flips give a stationary frame, by the
+displayed symmetry. Given the starting decoded label, the chance
+of any change through $T$ is at most $T2^{-cl}$ per block.
+Take $l=\lceil 2\log(T)/c\rceil$. Independence and Fano give
+\[
+        I(X_0;X_T)\ge(n/l)\,[k-1-k/T]=\Omega(n).
+\]
+Each pre-noise bit reads at most $k$ fair bits. The update can
+inspect a growing block, so this construction leaves the
+fixed-radius question open.
+
+\pg{A rare preparation can evade an equilibrium test}\label{rare}
+\key{Proposition 8} With unrestricted $K$, stationary frames both
+before and after the noise can cost $O(n)$ expected reads even
+though a writer can store $\Omega(n)$ bits for $2^{\Omega(n)}$
+steps with vanishing maximal error. In particular a bound using
+only mean stationary pre-noise cost would fail for arbitrary writers.
+
+Use $m$ flag bits and $m$ data bits, $n=2m$. Set
+$1/2<\tau<1-p$. If at least $\lceil\tau m\rceil$ flags are one,
+write all ones as flags and decode and re-encode the data using
+page~\pageref{attain}. Otherwise write zeros everywhere.
+Apply fresh independent flips in either case.
+
+\sub{The flag seen at equilibrium}
+Let $a$ be the chance of crossing up from a zero flag word
+under the flips, and $b$ the chance of crossing down from ones.
+Both are exponentially small by binomial concentration. The up event requires
+at least $\lceil\tau m\rceil$ flips. The down event includes
+the case of exactly $\lfloor m/2\rfloor$ flips for all large $m$.
+Compare each term of the upper tail to that single term. Hence
+\[
+ \frac ab\le (m+1)
+       \left(\frac{p}{1-p}\right)^{\lceil\tau m\rceil-\lfloor m/2\rfloor}
+         =2^{-\Omega(m)}
+\]
+by maximality of the central binomial coefficient. The pre-noise activity
+indicator is a two-state chain, so its stationary mass at one is $a/(a+b)$.
+
+\key{Sampling and writing} Each tree samples the same activity
+bit using a common uniform binary fraction. In the active branch
+it can draw the entire conditional data word in $m+O(1)$ expected
+reads. To draw among at most $2^m$ atoms, subdivide the unit
+interval by their masses. After $j$ bits the chance of straddling
+a boundary is at most $\min\{1,2^{m-j}\}$. Sum over $j\ge0$.
+This also gives constant cost for the flag. Independent flips add
+constant cost per site. The common data tape is independent of
+the flag tape, so even repeated sampling by all $m$ data trees
+costs only $O(m^2)a/(a+b)$ extra reads on average.
+
+Starting with ones and a chosen codeword, a union bound charges
+at most $b+2^{-\Omega(m)}$ per step. This proves both claims.\End
+
+\pg{What can the system use locally?}\label{observe}
+Return to the bounded-degree, radius-$R$ model of [\rcite{2},
+Theorem 8]. Let $F=B_r(v)$ be the panel read by one action and
+$S=B_{r+R}(v)$. At equilibrium write
+\[
+ t_S=\tv\big(\law(X_S,Y_S),\pi_S\otimes\pi_S\big).
+\]
+The observation hypothesis is that its vertex average tends to
+zero for every fixed radius as $n$ grows.
+
+\key{Observation 9} At every prescribed $T\ge1$ and any two
+initial laws $\nu,\nu'$,
+\[
+ \tv\big((\nu P^T)_F,(\nu' P^T)_F\big)
+           \le\min\{1,\,2p^{-|S|}t_S\}.
+\]
+This holds for any action based on that panel and fresh coins.
+
+\key{Proof} Project the two-frame comparison onto $X_S,Y_F$.
+It bounds the mean conditional distance from $\pi_F$ by $t_S$.
+Every input pattern on $S$ has mass at least $p^{|S|}$ by the
+preceding flips. The conditional kernel depends only on that
+pattern by locality. Thus every full input gives a marginal within
+$p^{-|S|}t_S$ of $\pi_F$. Mix over the penultimate state in
+each run and use the triangle inequality.\End
+
+This is the conditioning argument in the first-step converse of
+[\rcite{2}] applied at the last step. Its conclusion is uniform
+over the preparation and deadline. It vanishes on average over
+sites. A deliberately chosen exceptional site, a growing panel or
+a stopping time observing the trajectory needs separate analysis.
+
+\band{The sampling lower bounds allow a global reader. A global
+record of an old event need not guide any particular local action.
+The companion note tests an internal action under common future
+commands.}
+
+\pg{Prior work and the remaining gap}\label{prior}
+\key{Lifetime} Theorem B of [\rcite{1}] charges expected adaptive
+reads using a local overlap assumption and a return chain on the
+tape. Its scope includes alphabets and updates outside this paper.
+Theorem C uses the subset argument of [\rcite{3}] and erasure
+comparison [\rcite{4}, \rcite{5}] for a fixed set of dependencies
+per independent source. Proposition 6 uses that argument inside
+each mixture component. Its additional step is the posterior
+choice of component under an arbitrary preparation.
+
+\key{Adaptive probes} The sampling experiment comes from
+[\rcite{6}]. Lower bounds for sampling codes [\rcite{7}, \rcite{8}]
+and restriction arguments for decision forests [\rcite{9}]
+motivate the comparison. Here the target may have full support.
+The key restriction in Lemma 3 assigns a group using precisely
+the path prefix visible before its first mark. A cost bound on
+the actual path alone would not justify conditioning on that path.
+
+\key{Shared choices} Exact common information [\rcite{10}]
+minimizes the entropy of an auxiliary variable that allows
+conditional independence. Here different outputs can still
+share tape bits given the label. The label is drawn once for
+a mathematical sampler. The dynamics never sees it.
+A physical supply of fresh common randomness in a transition
+is a separate resource.
+
+\sub{What the checks cover}
+The accompanying program enumerates the joint flag law and the
+full noisy output law on a three-bit adaptive example, including
+both kinds of extra request. It also checks the divergence
+estimates and the rare flag example on finite instances.
+
+\sub{Two questions}
+Can the square root in (1) be replaced by a logarithm under only
+an expected total cost constraint? The bounds agree in order
+at small depth. In the general case the interval of scales on
+page~\pageref{scales} grows with $r$.
+
+Can a fixed-radius network satisfying the local observation test
+produce the expensive intermediate laws required by Corollary 2
+and retain positive rate at growing delays? The sampling lower bounds leave this existence question open.
+
+\pg{References and research roles}\label{refs}
+\begingroup\small\linespread{1.14}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=4pt]
+\bib{1}\kr{continuity-of-experience/continuity.pdf}{The continuity of lived experience}
+Theorems B and C, pp.~4--7 (2026).
+\bib{2}\kr{preprints/hidden-memory-on-graphs.pdf}{The cost of hidden memory on graphs}
+Revised version 2, Theorem 8 and open questions (2026).
+\bib{3}M. Madiman and P. Tetali. Information inequalities for joint
+distributions, with interpretations and applications.
+IEEE Transactions on Information Theory (2010), Theorem V and
+Corollary VII. \ax{0901.0044}.
+\bib{4}Y. Polyanskiy and Y. Wu. Strong data-processing inequalities
+for channels and Bayesian networks. Convexity and Concentration
+(2017), Eq.~(16), Theorem 20 and Remark 6. \ax{1508.06025}.
+\bib{5}A. Samorodnitsky. On the entropy of a noisy function.
+Corollary 1.9. \ax{1508.01464}.
+\bib{6}\kr{memory-and-sampling/memory.pdf}{What does it cost to recreate a
+system that remembers?} Decision forests and sampling cost (2026).
+\bib{7}S. Lovett and E. Viola. \href{https://www.khoury.northeastern.edu/home/viola/papers/LoV.pdf}{Bounded-depth circuits cannot sample good codes}.
+Authors' manuscript (2012).
+\bib{8}C. Beck, R. Impagliazzo and S. Lovett.
+\href{https://eccc.weizmann.ac.il/report/2012/042/}{Large deviation bounds for decision trees and sampling lower bounds for AC$^0$ circuits}.
+FOCS (2012).
+\bib{9}E. Viola. \doi{10.4230/LIPIcs.CCC.2023.26}{New sampling lower bounds via the separator}. CCC (2023).
+\bib{10}G. R. Kumar, C. T. Li and A. El Gamal. Exact common information.
+ISIT (2014). \ax{1402.0062}.
+\end{enumerate}
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and set the research question.
+ChatGPT (OpenAI) developed the proposed arguments, wrote the
+manuscript and ran the finite checks. The results await independent
+review. The checks do not certify the proofs. No Lean formalization
+is claimed.
+\endgroup
+\end{document}
