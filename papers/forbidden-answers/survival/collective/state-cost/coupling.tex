@@ -1,0 +1,412 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What changes when two resets share their bits?},
+ pdfauthor={Kernel R},pdfsubject={Implicit identities, coupled resets and multilinear extension}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What changes when two resets share their bits?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.19}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\HC}{\operatorname{HC}}\newcommand{\ml}{\operatorname{ml}}\newcommand{\Span}{\mathcal P}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{18.7}{23}\selectfont What changes when two resets share their bits?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Two nonadjacent vertices agree in a supplied coloring. Must they agree in every coloring? We build one family where this bit has linear Boolean circuit size. Its probability as a polynomial of the reset biases has polynomial arithmetic size for independent resets and superpolynomial size for shared resets. The change persists under a coupling that preserves every joint law on fewer than $2n$ bits. The hard degree component is the directed Hamiltonian cycle polynomial. We use OpenAI's arithmetic lower bound~\cite{hc} to show what survives for Boolean circuits. In every set of $n^{1+\epsilon}$ matrix positions, a polynomial-size circuit translated gate by gate must have a monomial repeating many of those variables together. The conclusion holds after cancellations, even if the answer is prescribed only on inputs of weight at most $n$.
+
+\section{Can a global witness beat sorting?}
+The two-read construction~\cite{adj} had a sorting upper bound of $O(N(\Log N)^2)$ for $N$ adjacency bits on its image. Tal's Theorem 1.3~\cite{tal} improves that particular upper bound to $o(N\Log N)$. Indeed, recover the $2^w$ words of width $2w$ by fixed wiring, use the whole word as key and compare sorted neighbors. The input volume is $\Theta(N)$ and the final scan costs $O(N)$. We tried replacing an equal pair by a single cycle visiting every index. This gave a test of a proposed route to a larger lower bound.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.57\linewidth}>{\raggedright\arraybackslash}p{.35\linewidth}@{}}
+\toprule
+Requested answer on the family & Circuit cost\\
+\midrule
+The forced equality for a given pair of resets & $\Theta(n^2)$ Boolean gates\\[3pt]
+Its exact probability for independent resets & Polynomial arithmetic size\\[3pt]
+Its exact probability for identical resets & Superpolynomial arithmetic size\\[3pt]
+Its exact probability under the parity condition on page~\pageref{sec:parity} & Superpolynomial arithmetic size\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $N=\Theta(n^2)$. The last three rows ask for formal polynomials in the biases. The separation occurs on a single graph construction, with the same known coloring and the same degree at each vertex. Pages~\pageref{sec:repeat}--\pageref{sec:finish} give the constraint on arbitrary Boolean circuits. Page~\pageref{sec:raw} applies it directly to independent adjacency bits.
+
+\topic{A pair of tests with one common tour}\label{sec:tour}
+Let $n\ge2$ and let $X,Y\in\bits^{n\times n}$. The entry $Y_{ij}$ records an arc $i\to j$. Loops are allowed in the matrix. The coloring graphs below are simple and undirected. Use vertex $1$ as root. Define
+\[
+\begin{aligned}
+ A(X)&=[\text{each row of }X\text{ has exactly one entry equal to one}],\\
+ B(Y)&=[\text{each column of }Y\text{ has exactly one such entry}\\
+     &\hspace{12mm}\text{and every vertex is reachable from the root}],\\
+ f(X,Y)&=A(X)B(Y),\qquad h(X)=f(X,X).
+\end{aligned}
+\]
+Brackets denote zero-one indicators. With the same matrix in both positions, the row and column tests require a permutation matrix. A permutation reaches every vertex from the root precisely when it consists of one cycle. In particular $h$ tests the supplied matrix itself. Additional arcs can turn acceptance into rejection.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm, every node/.style={font=\sffamily\small}]
+\foreach \offset in {0,7}{
+\begin{scope}[xshift=\offset cm]
+\foreach \x/\y/\i in {0/1.6/1,2.5/1.6/2,2.5/0/3,0/0/4}
+\node[draw=deep,circle,minimum size=6mm,text=ink] (n\i) at (\x,\y) {\i};
+\ifnum\offset=0
+\draw[->,thick,deep] (n1)--(n2);
+\draw[->,thick,deep] (n2)--(n3);
+\draw[->,thick,deep] (n3)--(n4);
+\draw[->,thick,deep] (n4)--(n1);
+\node[below,text=deep] at (1.25,-.45) {One tour, $h=1$};
+\else
+\foreach \a/\b in {1/2,2/1,3/4,4/3}
+\draw[->,thick,deep] (n\a) to[bend left=22] (n\b);
+\node[below,text=deep] at (1.25,-.45) {Two tours, $h=0$};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+
+\subsection{The coefficient that matters}
+Use a variable $Z_{ij}$ for each possible arc. For a polynomial $P$, write $[P]_k$ for its homogeneous part of degree $k$. The directed Hamiltonian cycle polynomial is
+\[
+           \HC_n(Z)=\sum_{\pi\text{ a single }n\text{-cycle}}
+                               \prod_{i=1}^{n} Z_{i,\pi(i)}.
+\]
+Every tour contributes once. On Boolean inputs with at most $n$ ones, $h$ agrees with the indicator of strong connectivity. Indeed each vertex needs an outgoing and an incoming arc, forcing exactly one of each at this weight. This link will let us work with single, independent edge bits.
+
+\topic{Making the test an implicit identity}\label{sec:graph}
+\begin{theorem}\label{th:graph}
+There are connected graphs $G(X,Y)$ on $\Theta(n)$ vertices with a common proper three-coloring, a fixed degree at each vertex and two fixed nonadjacent vertices $p,q$. They must agree in every proper three-coloring exactly when $f(X,Y)=1$. Every adjacency bit is a constant or one signed input bit.
+\end{theorem}
+
+Name the colors by a palette triangle $0,1,2$. A Boolean vertex sees $2$. Use the unique-extension gates on page 3 of~\cite{adj}. These implement negation, conjunction and a vertex of color $a$ on false and $b$ on true for any distinct $a,b$. Fix $p$ to zero. A coloring with $q=1$ must choose one of the following witnesses of failure.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Choice & Required rectangle of entries\\
+\midrule
+Empty row of $X$ & One row by all columns, all zero\\
+Two ones in a row of $X$ & One row by two columns, all one\\
+Empty column of $Y$ & All rows by one column, all zero\\
+Two ones in a column of $Y$ & Two rows by one column, all one\\
+A nonempty $S\subseteq[n]\setminus\{1\}$ & Rows outside $S$ by columns in $S$ of $Y$, all zero\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last witness exists exactly when some vertex is unreachable. Use the set of unreachable vertices in one direction. In the other, any path into $S$ would have a first entering arc. If $q=0$, all choice bits are zero.
+
+Flags specify one of five choices, a line, an unordered pair or a subset as needed. Force unused flags to zero. Running counts capped at three check the required cardinalities, and an OR checks nonemptiness. This needs $O(n)$ gates. Take $q$ to be the OR of the five choice bits, with at most one permitted. No constraint joins $p$ directly to $q$.
+
+\subsection{Testing a rectangle}
+Use two arrays, one for $X$ and one for $Y^\top$. Each test requires a rectangle to have a prescribed entry $b$. For the last choice select rows $S$ and columns outside $S$ in $Y^\top$. An unused array selects no rows or columns. The next page describes all edges that depend on the input.
+
+\topic{One matching per matrix bit}\label{sec:linear}
+Give row $i$ two endpoints $U_i,U'_i$. The first has color $2$ if selected and $0$ otherwise. The second always has color $0$. Give column $j$ endpoints $H_{j,0},H_{j,1}$. The endpoint $H_{j,d}$ has color $2$ if the column is selected and $d\ne b$. Otherwise it has color $1$. For actual bit $d$, put in the matching
+\[
+                    U_iH_{j,d},\qquad U'_iH_{j,1-d}.
+\]
+Only the first edge can fail. It fails exactly at a selected cell of the wrong value. These slots are disjoint between cells and each endpoint has one incident edge per cell. All endpoints are obtained by fresh recodings or pins. The fixed edges connect everything to the palette.
+
+For $q=0$ there is exactly one normalized coloring, common to every input. For $q=1$ there is one normalized coloring per witness in the table. Thus the forced equality, also called an implicit identity~\cite{martin}, has the claimed value. The row and column endpoints and their control circuits use $\Theta(n)$ vertices, proving Theorem~\ref{th:graph}.\hfill\qedsymbol
+
+\subsection{An ordinary circuit for the same family}
+Each data bit can be read from one fixed slot. Check row and column counts and encode the unique parent of each column of $Y$. A binary tree over a column propagates the presence bit and the index of the first one, with a default on empty columns. At height $j$ the total cost per column is $O(\lceil n/2^j\rceil j)$, hence $O(n)$ overall per column. On an invalid column the final answer is already zero.
+
+Make the root its own parent. Iterating the parent map $2^{\lceil\Log n\rceil}$ times must send every index to the root. This is equivalent to the reachability condition under the column promise. Each doubling uses $n$ simultaneous lookups. Sort the table and requests together by address with table entries first, propagate the last table value by a prefix scan, and sort the requests back by index. Bitonic sorting~\cite{sort} on $O(n)$ records of $O(\Log n)$ bits gives $O(n(\Log n)^3)$ gates per round. The total including the counts is $O(n^2+n(\Log n)^4)=O(n^2)$.
+
+All $n^2$ bits of $X$ are essential already at a common tour with $Y$ fixed. A binary circuit depending on that many inputs needs at least $n^2-1$ gates. Substituting the graph literals preserves this lower bound. On the diagonal $X=Y$, flipping any bit of a tour likewise rejects. This proves the linear cost on both images.
+
+\topic{A single multiplication can lose the bound}\label{sec:prob}
+For a bit function $g$, let $\widehat g(Z)$ be its unique multilinear extension. Equivalently, with $D$ the set of bit positions, it is
+\[
+           \sum_{T\subseteq D} g(\mathbf 1_T)
+                      \prod_{e\in T}Z_e\prod_{e\notin T}(1-Z_e).
+\]
+For real biases in $[0,1]$ this is the probability of acceptance under independent bits. The formula defines a formal polynomial in any characteristic. We count binary additions, subtractions and multiplications with arbitrary reuse and field constants.
+
+\begin{theorem}\label{th:poly}
+Both $\widehat A$ and $\widehat B$ have polynomial-size arithmetic circuits over every field. Their ordinary product agrees with $h$ on the Boolean cube and has individual degrees at most two. The multilinear extension $\widehat h$ requires at least
+\[
+          L(n)=\exp\!\left(c\,\frac{(\log n)^2}{(\log\log n)^2}\right)
+\]
+gates for some absolute $c>0$ at all sufficiently large $n$ in each fixed characteristic.
+\end{theorem}
+\begin{proof}
+For $A$, multiply the probabilities of exactly one success in each row. For $B$ put $w_{ij}=Z_{ij}\prod_{a\ne i}(1-Z_{aj})$. Form a matrix with rows
+\[
+          M_1=\Big(\sum_i w_{i1}\Big)e_1^\top,\qquad
+          M_j=\sum_i w_{ij}(e_j-e_i)^\top\quad(j\ne1).
+\]
+Then $\widehat B=\det M$. One column of variables supplies just one determinant row, so the determinant is multilinear. At Boolean inputs, a bad column gives a zero row. With one parent per vertex, a cycle avoiding the root gives dependent rows by summing around it. Otherwise ordering parents before children makes the matrix unit triangular after the same reordering of rows and columns. Use division-free determinant circuits~\cite{berkowitz}.
+
+Only single tours contribute to $\widehat h$, and each has $n$ arcs. Thus $[\widehat h]_n=\HC_n$. OpenAI's Theorem 1.1~\cite{hc} gives $L(n)$ even if all other homogeneous parts are unrestricted.
+\end{proof}
+For independent resets with the same biases the answer probability is $\widehat A(Z)\widehat B(Z)$. For identical resets it is $\widehat h(Z)$. Replacing positive powers by the first power takes the first polynomial to the second. The Boolean test sees no difference between these polynomials at cube points.
+
+\topic{Identical observations on fewer than \texorpdfstring{$2n$}{2n} bits}\label{sec:parity}
+\begin{theorem}\label{th:parity}
+There is a coupling of $X,Y$ with the same joint laws as independent resets on every set of at most $2n-1$ bits. Each whole matrix separately has independent entries. Yet the exact polynomial for the probability of forced equality requires at least $L(n)-O(1)$ arithmetic gates over the reals.
+\end{theorem}
+Use biases $1/3<Z_{ij}<2/3$. Choose a uniform vector of signs $s_1,\ldots,s_n$ with $\prod_i s_i=1$. Independently choose one uniform column in each row. Conditional on these choices, the cell pairs $(X_{ij},Y_{ij})$ are independent. In an unchosen cell take two independent bits of bias $z=Z_{ij}$. In the chosen cell of row $i$ use
+\[
+\begin{array}{c|cc}
+     &Y=0&Y=1\\ \hline
+ X=0 &(1-z)^2+d&z(1-z)-d\\
+ X=1 &z(1-z)-d&z^2+d
+\end{array}
+\qquad d=\tfrac14s_i z(1-z).
+\]
+All entries are nonnegative on this box and each marginal is unchanged. With independent fair signs the entire law would be the independent baseline, since each sign occurs in just one cell.
+
+\begin{proof}
+A projection onto fewer than $2n$ bits leaves at least one row with no fully observed pair. Its law cannot depend on that row's sign. Any proper subset of the signs is independent and uniform. This proves equality of the projected laws, also for adaptive inspection up to that many bits by considering each transcript. The full marginals follow directly by conditioning.
+
+Let $Q(Z)$ be the acceptance probability. For fixed matrices $x,y$ write $T$ for the union of their supports. Each occupied cell contributes a factor divisible by its bias. Both accepted matrices have exactly $n$ ones. A term of degree $n$ therefore requires $x=y$ and the common support must be a tour. In each occupied cell we need the linear part of $\Pr(1,1)$. This requires choosing its column and taking $s_i z/4$. The empty cells contribute constant one. Consequently
+\[
+                         [Q]_n=(4n)^{-n}\HC_n .
+\]
+Rescaling costs one gate. Equality of polynomials on the open box is formal equality, so we may compare coefficients at zero without assuming that the probability rule is valid near zero.
+\end{proof}
+The guarantee is exact. The coefficient can be very small. We infer no lower bound for approximating a probability with fixed additive error.
+
+\topic{What an arbitrary circuit must repeat}\label{sec:repeat}
+A Boolean circuit can ignore all input biases. To see what the lower bound still says about it, replace each gate by the unique polynomial of individual degree at most one in its two arguments that gives its four Boolean values. This costs $O(1)$ arithmetic gates over any field. Use $1-x$ for a complement. Keep all powers resulting from composition.
+
+For a formal polynomial $P$ in the $n^2$ positions, look at its nonzero monomials \emph{after} collecting coefficients. For a monomial $M$, let $S(M)$ be its support and $R(M)$ the set of positions of exponent at least two. For a set $U$ of matrix positions put
+\[
+ \mathcal D_U(P)=\{D:\ D\subseteq U\cap R(M)\text{ for some such }M
+                                      \text{ with }|S(M)|\le n\}.
+\]
+It is the collection of sets that can repeat together, restricted to small supports. It includes the empty set whenever a relevant monomial exists.
+
+\begin{theorem}\label{th:repeat}
+Fix $0<\epsilon<1$ and the field characteristic. Suppose a size-$s$ arithmetic circuit outputs $P$ agreeing with $h$ on all Boolean matrices of weight at most $n$. Then for all sufficiently large $n$ and \emph{every} $U$ with $|U|\ge n^{1+\epsilon}$,
+\[
+                  (s+1)|\mathcal D_U(P)|^2
+                  \ \ge\ \exp\!\left(c_\epsilon
+                           \frac{(\log n)^2}{(\log\log n)^2}\right)
+\]
+for a constant $c_\epsilon>0$. In particular, if $s$ is polynomial, some monomial of support at most $n$ repeats at least $\Omega_\epsilon(\log n/(\log\log n)^2)$ distinct positions of $U$ together.
+\end{theorem}
+The last assertion follows by bounding the number of subsets of size at most $r$ by $(n^2+1)^r$ for $r\ge1$. The monomial may depend on $U$. For polynomial size, fewer than $n^{1+\epsilon}$ positions can have individual degree at most one throughout $P$. This remains true after adding any polynomial-size correction that vanishes on the prescribed inputs.
+
+This statement applies to the output of the gate translation above. It allows arbitrary fan-out, internal cancellation and formal degrees. Theorem~\ref{th:poly} shows why counting only the maximum exponent is inadequate. A polynomial-size representative with all individual degrees at most two already exists.
+
+\topic{How to account for simultaneous repetitions}\label{sec:correction}
+\begin{lemma}\label{lem:correct}
+Let $F$ be computed by $s$ arithmetic gates. Let $\mathcal D$ be the downward closure of the sets $R(M)$ for its nonzero monomials of support at most $m$. A circuit of size $O((s+1)|\mathcal D|^2)$ can output a polynomial whose degree-$m$ part equals that of the multilinear extension of $F$ on the cube.
+\end{lemma}
+\begin{proof}
+For each variable $x_i$ let
+\[
+       L_i F=(1-x_i)F|_{x_i=0}+x_iF|_{x_i=1},\qquad D_i=L_i-I .
+\]
+These operators commute across variables. On a monomial, $D_i$ kills exponents zero and one. For exponent $a\ge2$ it replaces $x_i^a$ by $x_i-x_i^a$. Every surviving term has the same support. Write $D_T=\prod_{i\in T}D_i$. Expand
+\[
+          \ml(F)=\prod_i(I+D_i)F,\qquad
+          F_*=\sum_{T\in\mathcal D}D_T F .
+\]
+On every monomial of support at most $m$, the two expressions agree. Larger supports cannot contribute to degree $m$. For a fixed $T$, applying one more operator takes at most three copies of the previous circuit and a constant number of gates. Thus the cost summed over $T$ is bounded by a constant times
+\[
+              (s+1)\sum_{T\in\mathcal D}3^{|T|}
+                          \le (s+1)|\mathcal D|^2 .
+\]
+Indeed $3^{|T|}$ counts ordered pairs of subsets whose union is $T$, and both belong to $\mathcal D$. An empty collection gives the zero polynomial. This is a nonuniform size estimate. The circuit can be chosen using $\mathcal D$ without computing the collection from a description of $F$.
+\end{proof}
+
+\subsection{What can be read from low weights}
+The coefficient of a squarefree monomial on $T$ in $\ml(F)$ is
+\[
+                \sum_{B\subseteq T}(-1)^{|T|-|B|}F(\mathbf1_B).
+\]
+Thus if $F$ vanishes below weight $m$, the degree-$m$ part simply lists its values at weight $m$. This proves Theorem~\ref{th:repeat} for $U$ equal to the full matrix by taking $m=n$. A set $U$ of the stated size need contain no large square submatrix. We will use disjoint even cycles in its incidence graph instead.
+
+\topic{A weighted exact cover by triples}\label{sec:triples}
+\begin{lemma}\label{lem:cover}
+For each $k\ge2$ there is a family of $O(k^2)$ triples on $O(k^2)$ elements. Each triple has weight one or one variable $Z_{ij}$. The sum of products of weights over exact covers of the elements is $\HC_k(Z)$, with coefficient one for each tour over every field.
+\end{lemma}
+An exact cover selects sets so each element occurs exactly once. We give the construction to keep track of multiplicities in small characteristic.
+
+\subsection{Local truth tables}
+Take the $O(k^2)$-gate Boolean test on page~\pageref{sec:linear} with both inputs identified. Form one block per input, one per gate, and one requiring output one. Give each block a private marker. Each permitted local truth assignment gives one candidate set containing its block marker. For each wire use $e$ provide two further elements $(e,0),(e,1)$. A source assigning bit $a$ covers $(e,a)$ and a target expecting $b$ covers $(e,1-b)$. Both elements are covered exactly once precisely when $a=b$. Use a separate pair per use, including the output requirement. Negations can be made explicit unary gates.
+
+An input row choosing one has weight $Z_{ij}$ for that bit. All other rows have weight one. Thus covers are in bijection with accepted input assignments, including their unique evaluations. Both the number of sets and their total length are $O(k^2)$, because gate fan-in is bounded and each block has constantly many rows. Every element occurs in some row for this test.
+
+\subsection{Replacing an arbitrary row}
+Make three copies of each universe element. For an original row of size $d$, list its $3d$ copied elements as $u_1,\ldots,u_{3d}$. Introduce private $p_i,q_i,f_i$ and two triples per position, cyclically indexed,
+\[
+                 \{p_i,q_i,u_i\},\qquad \{q_i,p_{i+1},f_i\}.
+\]
+Add one filler triple on the $f_i$ in each successive group of three. Give the first triple at position one the original weight. All other new weights are one.
+
+Covering $q_i$ chooses one of the two alternatives. Covering $p_i$ then forces the same choice at $i-1$. Either all first triples and all fillers are used, or all second triples and no fillers. The copied elements therefore enforce the original exact cover with a unique extension and constant overhead per incidence. This proves Lemma~\ref{lem:cover}.\hfill\qedsymbol
+
+\topic{Encoding an exact cover in one cycle}\label{sec:rotate}
+Let the triple system have $3a$ elements and $r$ triples. Fix an even integer $\ell\ge4$. For each triple reserve $\ell$ sites. Of these $b=\ell-3$ are consecutive sites on a common cycle. The other three belong to the cycles of the three elements of the triple, one site on each. All sites are distinct. Order the sites on the common cycle by blocks of triples and the sites on each element cycle in any order. Write $\pi$ for this permutation of $m=r\ell$ sites.
+
+An inactive triple leaves the successor map alone. Activating a triple cyclically permutes its $\ell$ sites in the order
+\[
+                        h_1,\ldots,h_b,u,v,w
+\]
+before applying $\pi$. The $h_i$ are its common sites. The last three are its element sites. For a selection $J$ let $\tau_J$ be the product of those disjoint rotations. The new permutation is $\pi\circ\tau_J$.
+
+\begin{lemma}\label{lem:rotate}
+Among selections of exactly $a$ triples, the new permutation has one cycle precisely for the exact covers.
+\end{lemma}
+\begin{proof}
+If an element is missed, its cycle is unchanged and separate. A selection of $a$ triples touching every element must cover each exactly once.
+
+For an exact cover, trace the tour through an active block. Starting at $h_1$, it visits the odd common sites in increasing order through $h_b$, since $b$ is odd. It next traverses all three element cycles in turn, entering each just after its selected site and leaving through that site. No other active block touches any of them. The tour returns to the even common sites in increasing order and exits just after $h_b$. For $b=1$ it exits directly after the three excursions. For instance, at $b=5$ the common sites are visited in order $1,3,5,2,4$, with the excursions between $5$ and $2$. Thus one traversal of the common cycle visits every site exactly once.
+\end{proof}
+
+\subsection{Forcing a rotation with matrix positions}
+An alternating cycle of length $2\ell$ in a bipartite graph has just two perfect matchings. Label its left vertices $A_i$ and right vertices $B_i$ so the matchings are $A_iB_i$ and $A_iB_{i+1}$, with cyclic indices. These are precisely the two choices before applying $\pi$. The next page shows how to impose the successors with constants while keeping both matchings inside the given set of positions.
+
+\topic{Working inside any large set of positions}\label{sec:embed}
+Discard the diagonal of $U$. Split the $n$ labels into tails and heads, keeping only positions from the first class to the second. Independent fair classes retain one quarter of the off-diagonal positions in expectation. Hence there is a bipartite graph of these positions with at least $n^{1+\epsilon}/8$ edges for all large $n$. Distinct sides use disjoint original labels.
+
+Choose $\ell\ge4$ even with $1/\ell<\epsilon$. The even cycle theorem of Bondy and Simonovits~\cite{bondy} bounds the number of edges in a $C_{2\ell}$-free graph by $O_\ell(n^{1+1/\ell})$. We can greedily choose $\Omega_\ell(n^\epsilon)$ vertex-disjoint such cycles. Each deletion removes at most $2\ell n$ edges, and we may keep going until fewer than half the initial edges remain.
+
+Set $k=\lfloor n^{\epsilon/3}\rfloor$. For large $n$ there are enough cycles for the $r=O(k^2)$ triples of Lemma~\ref{lem:cover}. Use one per triple, with the labeling from page~\pageref{sec:rotate}. Index the $m=r\ell$ tails and heads by the sites on that page. Retain the $2m$ matrix entries in the cycles as free variables. Fix an arc from each $B_i$ to $A_{\pi(i)}$. Insert every unused label along one of these fixed arcs as a path. Set all remaining entries to zero.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\sffamily\small}]
+\foreach \x/\lab in {0/{A_i},3/{B_j},6/{\cdots},9/{A_{\pi(j)}}}{
+\node[draw=deep,rounded corners=3pt,minimum width=1.6cm,minimum height=.76cm,text=ink] at (\x,0) {$\lab$};}
+\draw[->,deep,very thick] (.85,0)--(2.15,0);
+\draw[->,graytext,thick] (3.85,0)--(5.15,0);
+\draw[->,graytext,thick] (6.85,0)--(8.15,0);
+\node[above,deep] at (1.5,.44) {Matching edge};
+\node[above,graytext] at (6,.44) {Fixed path};
+\end{tikzpicture}
+
+{\small\color{graytext}The matching selects $j$. Contracting the fixed path gives the transition $i\mapsto\pi(j)$.}
+\end{center}
+
+There are $n-m$ fixed ones. On inputs of residual weight below $m$ no tour is possible. At weight $m$ a tour requires one outgoing arc per tail and one incoming arc per head. Thus every bipartite cycle must use a perfect matching. The fixed paths turn these choices into exactly the permutation $\pi\circ\tau_J$. This restriction uses only the values prescribed in Theorem~\ref{th:repeat}.
+
+\topic{Extracting the obstruction}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{th:repeat}]
+Apply the restriction on page~\pageref{sec:embed} to $P$, giving $F$ of size at most $s$. Every surviving monomial of $F$ with support at most $m$ comes from at least one original monomial involving only those variables and some of the $n-m$ positions set to one. The original support therefore has size at most $n$. Each repeated position in the residual term was already repeated inside $U$. Hence the collection in Lemma~\ref{lem:correct} is contained in $\mathcal D_U(P)$.
+
+With $O((s+1)|\mathcal D_U(P)|^2)$ gates we can therefore produce an output whose degree-$m$ component is
+\[
+     \sum_{J:\ \pi\circ\tau_J\text{ is a single cycle}}
+                  \prod_{e\in M_J}x_e ,
+\]
+where $M_J$ is the choice of matchings. Indeed the restriction vanishes at all smaller weights, so the coefficient formula on page~\pageref{sec:correction} applies.
+
+Extract this homogeneous part. For each triple of weight $w_j$, replace one designated edge of its active matching by $t w_j$. Set all other variables to one. The matchings for a triple are disjoint, so the coefficient of $t^a$ selects exactly $a$ active triples with their weights. Lemmas~\ref{lem:rotate} and~\ref{lem:cover} identify this coefficient with $\HC_k(Z)$. There is no division by a number of orientations, starting points or extensions.
+
+Both extractions have polynomial overhead in $n$. For the first keep a vector of homogeneous components up to $m$ at each gate. For the second keep coefficients of $t$ through $a$. Addition is componentwise and multiplication uses truncated convolution. This works over every field regardless of intermediate degrees. Consequently for absolute constants $C,C'$,
+\[
+       C n^{C'}(s+1)|\mathcal D_U(P)|^2\ \ge\ L(k).
+\]
+Since $\log k=(\epsilon/3+o(1))\log n$, the polynomial loss is absorbed by reducing the constant in the exponent.
+\end{proof}
+
+\subsection{How far can the set size be reduced?}
+Take one designated position per row. From the other entries predict its bit as one exactly when that row is otherwise empty. Evaluate any polynomial-size representative of $h$ on the predicted matrix and multiply by a separate equality test for each prediction against the actual designated bit. On acceptance every prediction must be right. Each designated bit occurs only in its one equality test. This gives a polynomial-size representative multilinear in all $n$ designated positions. The power one in the threshold is therefore sharp up to subpolynomial factors.
+
+\topic{A single independent edge for each position}\label{sec:raw}
+Theorem~\ref{th:repeat} can be applied without wiring a bit to several matching edges. Here is a different graph on $\Theta(n)$ vertices. Give it $n$ Boolean flags $s_i$. Require that at least one flag be zero, set $q$ to their OR and fix $p$ to zero. At each $i$ make a fresh left endpoint of color $0$ or $2$ according as $s_i=0$ or $1$. Make a fresh right endpoint of color $2$ or $1$ in the same order. Position $(i,j)$ is just the optional edge from left $i$ to right $j$. Even diagonal positions join distinct vertices.
+
+An active edge imposes $s_i\Rightarrow s_j$. The all-zero choice is always available and fixes a common coloring. A separating choice is exactly a nonempty proper set closed under outgoing arcs. Such a set exists precisely when the directed graph fails to be strongly connected. Indeed the vertices reachable from any vertex that cannot reach the whole graph form one. Hence forced equality agrees with $h$ at all weights through $n$.
+
+\begin{corollary}\label{cor:raw}
+Consider any polynomial-size Boolean circuit deciding implicit identity on three-colorable graphs with one supplied coloring. Pin the fixed edges, nonedges and supplied coloring in this construction. In the formal gate translation over any fixed field, every set of at least $n^{1+\epsilon}$ of the remaining independent inputs contains $\Omega_\epsilon(\log n/(\log\log n)^2)$ variables repeated together in a nonzero monomial of support at most $n$.
+\end{corollary}
+
+This uses only $n^2$ genuine adjacency bits, each once in the graph description. This version does not fix the active degrees. Alternatively the matching construction fixes degrees, with a separate variable per switch after the substitution $Y=X$.
+
+\subsection{What this says about the coloring span}
+Let $\Span(G)$ be the span over $\F_3$ of all proper colorings. On the graphs above, forced equality is equivalent to dimension two. In the absence of a witness there is exactly one normalized coloring. Its six affine images span the all-ones vector and that coloring. A second normalized coloring lies outside this plane because it fixes all three palette names. The same test can also control independent extra coordinates as on page 7 of~\cite{adj}. Adding $Cn$ such vertices for a sufficiently large fixed $C$ gives a gap from two to at least $0.99$ of the total dimension with the same independent inputs.
+
+\topic{Finite checks}\label{sec:tests}
+Run \texttt{python3 -B coupling.py} with \texttt{adjacency.py} in the same directory. The checks use integer and rational arithmetic. The graph search fixes only the palette triangle. It enumerates colorings of the fixed subgraph, then filters them by the actual two-edge matchings. This is equivalent to enumerating each graph separately since inserting edges can only remove colorings.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Vertices & Fixed colorings & Pairs $(X,Y)$ & Forced & Forced with $X=Y$\\
+\midrule
+2 &722&10&256&8&1\\
+3 &1,020&28&262,144&243&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+For every pair the program compares the full count of separating colorings to the number of failed tests with witnesses. It checks the degree vector and the unique common normalized coloring. In the independent-edge version it checks all 512 three-by-three matrices. Exactly 144 give strong connectivity, with loops allowed.
+
+\subsection{The probability computation}
+The determinant and the low-degree coefficients are checked through $n=4$. For $n=4$ the multilinear polynomial has 19,104 nonzero coefficients, six at degree four. For the two-by-two biases $(2/5,3/5,5/12,7/12)$ in row order, the two identity probabilities on page~\pageref{sec:parity} are
+\[
+            \frac{13949}{432000}\quad\text{and}\quad
+            \frac{74327}{2304000}.
+\]
+The checks compare the complete tables on all 256 projections of the eight bits. The first difference is at four bits. Evaluating the formal law along a nonconstant direction and interpolating by forward differences recovers the predicted scaled coefficients $4$ and $35$ at orders two and three.
+
+\subsection{The circuit restriction}
+The program checks the corrections in both characteristics two and three, and tests the weight shift and tour condition in all 512 settings of a three-site restriction. It verifies all tagged covers for a pinned AND and 127 small set systems. On six elements the twenty possible triples give 190 pairs. For each of $\ell=4,6,8$, precisely the ten complementary pairs give single tours. The checks exercise the constructions. The asymptotic statements rely on the proofs and external results.
+
+\topic{Where the transfer stops}
+Hrube\v{s}~\cite{hrubes} already gave easy Boolean functions with hard multilinearizations under an arithmetic separation, including examples in characteristic two. Forbes, Shpilka, Tzameret and Wigderson~\cite{fstw} explain a permanent extraction and selective multilinearization. The issue here is how much joint repetition is forced in \emph{every} small representative, and how the difference can be hidden from observations of two resets on one graph.
+
+Theorem~\ref{th:repeat} is a necessary condition on small circuits. Page~\pageref{sec:linear} gives a linear-size circuit satisfying it. An argument trying to exceed $N(\Log N)^2$ for the unrestricted Boolean decision by charging the cost of the multilinear extension alone therefore fails on this example. In fact a linear circuit computing the constant zero can exhibit even more repetitions. Take $\bigvee_e(x_e\wedge\neg x_e)$ over the positions. Its formal translation is
+\[
+                        1-\prod_e(1-x_e+x_e^2).
+\]
+For every nonempty $T$ the coefficient of $\prod_{e\in T} x_e^2$ is $-1$ in every field. One can erase all these repetitions by replacing the circuit by zero. For the tour test, Theorem~\ref{th:repeat} prevents any polynomial-size replacement from erasing all joint repetitions in a large set of positions.
+
+\subsection{Proof status and research roles}
+OpenAI's pinned Lean statement~\cite{lean} covers eventual superpolynomial exact arithmetic size. We use the paper's quantitative degree-component theorem~\cite{hc} for the rates. We read the declarations without rebuilding Lean. The arguments here await independent review. There is no claim of formal verification or priority.
+
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the mathematical arguments, experiments, code and manuscript.
+
+\begingroup\small\linespread{1.05}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{hc} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf}{Circuit lower bounds for Hamiltonian cycle and the permanent}. November 24, 2026. Theorem 1.1 and the model on page 2.
+\bibitem{adj} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b5b672c53d72a5b28efa1e756ebf9ae78232a280/papers/forbidden-answers/survival/collective/state-cost/adjacency.pdf}{When do two fixed vertices have to agree?} Pages 3, 4, 7 and 11.
+\bibitem{tal} Y. Tal. \href{https://eccc.weizmann.ac.il/report/2026/331/revision/2/download/}{Sorting with $o(N\log N)$ tape steps and Boolean gates}. ECCC TR26-331, revision 2, Theorem 1.3.
+\bibitem{martin} J. A. Mart\'in H. \href{https://arxiv.org/abs/1104.0510}{Minimal non-extensible precolorings and implicit-relations}. 2011.
+\bibitem{sort} K. E. Batcher. Sorting networks and their applications. 1968. See \href{https://xlinux.nist.gov/dads/HTML/bitonicSort.html}{bitonic sort}.
+\bibitem{berkowitz} S. J. Berkowitz. \href{https://doi.org/10.1016/0020-0190(84)90018-8}{On computing the determinant in small parallel time using a small number of processors}. Information Processing Letters 18, 1984.
+\bibitem{bondy} J. A. Bondy and M. Simonovits. \href{https://doi.org/10.1016/0095-8956(74)90052-5}{Cycles of even length in graphs}. JCT B 16, 1974.
+\bibitem{hrubes} P. Hrube\v{s}. \href{https://users.math.cas.cz/~hrubes/PDFs/Mult.pdf}{On hardness of multilinearization, and VNP-completeness in characteristics two}. 2015 manuscript.
+\bibitem{fstw} M. Forbes, A. Shpilka, I. Tzameret and A. Wigderson. \href{https://theoryofcomputing.org/articles/v017a010/v017a010.pdf}{Proof complexity lower bounds from algebraic circuit complexity}. Theory of Computing 17, 2021, pages 29--30.
+\bibitem{lean} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/Computability/VPVNP/Separation.lean\#L31-L38}{\texttt{VPVNP.corollary12}} and \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/379.md\#L33-L38}{formalization scope}.
+\end{thebibliography}
+\endgroup
+\end{document}

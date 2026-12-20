@@ -30,6 +30,8 @@
 
 [Implicit identities, 12 pages](adjacency.pdf) · [LaTeX source](adjacency.tex) · [Graph checks](adjacency.py) · [Expected output](adjacency-expected.txt)
 
+[Shared reset bits, 15 pages](coupling.pdf) · [LaTeX source](coupling.tex) · [Coupling checks](coupling.py) · [Expected output](coupling-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -295,6 +297,16 @@ The [fifteenth note](adjacency.pdf) returns to one possible edge. We know a prop
 
 [Page 11](adjacency.pdf#page=11) gives the limit of the reduction. On the constructed inputs the words can be recovered by fixed wiring and sorted to decide the answer with $O(m(\log m)^2)$ gates.
 
+## What changes when two resets share their bits?
+
+The [sixteenth note](coupling.pdf) asks whether a global witness can force higher Boolean cost. On the preceding family, [Tal's Theorem 1.3](https://eccc.weizmann.ac.il/report/2026/331/revision/2/download/#page=5) improves the sorting upper bound to $o(N\log N)$ gates. We replace the pair of equal words by a test of whether a supplied matrix is a single cyclic permutation.
+
+**[Pages 2–5](coupling.pdf#page=2) separate the cost of the answer from the cost of its probability.** Two resets give matrices $X,Y$ of order $n$. The first must have exactly one 1 per row. The second must have exactly one 1 per column and every vertex reachable from the root. One graph with a common coloring and fixed degrees tests both conditions by implicit identity. The Boolean cost on this family is linear in the adjacency length, even when $X=Y$.
+
+- [Theorems 2 and 3](coupling.pdf#page=5) compare the exact polynomials in the biases. Independent draws give a product of two small arithmetic circuits. Sharing the draw gives the directed Hamiltonian cycle polynomial at degree $n$ and requires superpolynomial size. The separation persists for a coupling that agrees with independence on every set of fewer than $2n$ bits.
+- [Theorem 4](coupling.pdf#page=7) takes any polynomial-size circuit for the single-cycle test, even just through weight $n$, and translates its Boolean gates to polynomials over any fixed field. In **every** set of at least $n^{1+\epsilon}$ entries, for fixed $0<\epsilon<1$, some nonzero monomial after cancellations repeats $\Omega_\epsilon(\log n/(\log\log n)^2)$ of those variables together. Its support has size at most $n$. [Page 12](coupling.pdf#page=12) shows that one designated entry in each row can stay multilinear.
+- [Corollary 8](coupling.pdf#page=13) applies the conclusion to circuits for implicit identity with one independent adjacency bit per position. [Page 15](coupling.pdf#page=15) explains why the number of repeated variables alone cannot prove a superlinear gate bound.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -310,6 +322,8 @@ The original upstream input is a bound on **one tagged permutation** with arbitr
 - [Bound][hard] specifies the eventual power-of-logarithm factor. [BatchDescent.hard][proof] supplies it over finite fields. We take the field of three elements.
 
 The [adjacency construction](adjacency.pdf#page=2) uses [BatchDescent.manyList_full](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean#L20-L24) for the fields of two and three elements. The [network predicate and cost](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean#L85-L94) include the list bits as well as the vertices.
+
+The [shared reset bounds](coupling.pdf#page=5) use [OpenAI's Theorem 1.1](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026/paper.pdf#page=1) for the quantitative lower bound on a degree component over every fixed field. The pinned [formalization scope](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/docs/379.md#L33-L38) covers the eventual superpolynomial lower bound for exact arithmetic circuits.
 
 The earlier [list-distinctness experiment](../../../cuts/distinctness/README.md) uses the related distinctness bound to study a negation budget. The present question concerns the computation of a reusable state and the cost of a scalar continuation. We have not rebuilt the upstream Lean files. The transfers here are paper arguments for independent review, with no claim of formal verification or priority.
 
@@ -348,6 +362,8 @@ python3 -B frequency.py > frequency-actual.txt
 diff -u frequency-expected.txt frequency-actual.txt
 python3 -B adjacency.py > adjacency-actual.txt
 diff -u adjacency-expected.txt adjacency-actual.txt
+python3 -B coupling.py > coupling-actual.txt
+diff -u coupling-expected.txt coupling-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -382,12 +398,14 @@ The frequency checks cover 149,736 principal minors, 13,080 subfamilies and 16,3
 
 The graph checks enumerate all normalized colorings before and after the insertion for 304 small inputs. Among the 256 four-word inputs of width two, exactly 24 have no separating coloring. Separately, filtering 97 colorings of the fixed part by the two possible matchings in each cell verifies all 65,536 width-four inputs and every separating witness. The tests also check 23 lifts on two degree-four hosts and 74,930 signed sums covering every nonconstant symmetric rule through ten arguments.
 
-Build all fifteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The coupling checks compare every separating witness count on 262,144 pairs of matrices of order three. Exactly 243 pairs force equality. The independent-edge test accepts 144 of 512 inputs. The script also checks all 256 projections for two matrices of order two, 65,536 determinant values at order four, corrections in characteristics two and three, 512 restrictions and 570 choices of rotations.
+
+Build all sixteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex frequency.tex adjacency.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex frequency.tex adjacency.tex coupling.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
