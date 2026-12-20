@@ -26,6 +26,8 @@
 
 [Designing a family, 17 pages](design.pdf) · [LaTeX source](design.tex) · [Family checks](design.py) · [Expected output](design-expected.txt)
 
+[Disagreement frequencies, 17 pages](frequency.pdf) · [LaTeX source](frequency.tex) · [Frequency checks](frequency.py) · [Expected output](frequency-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -265,6 +267,19 @@ The [thirteenth note](design.pdf) lets the designer choose the linear family aft
 
 The lower bounds allow adaptive calls and the advice specified on page 3. Their encoders may be expensive. The graph comparison concerns the observation graph defined on page 15. It leaves the local observation results for other models intact.
 
+## How often do two indices disagree?
+
+The [fourteenth note](frequency.pdf) asks what can be learned from the frequency of disagreement under a common reset order. [Page 3](frequency.pdf#page=3) shows that the two families from the thirteenth note can be distinguished this way even though their profile graphs are isomorphic.
+
+**A sufficient measurement.** Group proposals by a visible label of at most $\lfloor\log_2 m\rfloor$ bits. Within a class, let $D(i,j)$ be the conditional probability that the complete bits $B_i$ and $B_j$ disagree. For any set of $a>N/8$ indices, center its distance matrix with $H=I-\mathbf1\mathbf1^\top/a$.
+
+- [Theorem 1](frequency.pdf#page=4) turns rank $d$ of $-HDH/(2a)$ into a fixed list of at most $d+1$ indices covering every proposal and order in that class. A ratio of sums of principal minors gives the approximate bound. The real coefficients are used only in the proof.
+- [Theorem 2 and Corollary 3](frequency.pdf#page=6) give a necessary condition on a linear-size encoder. For each linear-size label circuit, some class must have rank $\Omega(w^\sigma)$ on **every** subset of more than one eighth of the indices. The spectral tail also has a quantitative lower bound.
+
+**Two ways to lose the information.** [Theorem 4](frequency.pdf#page=8) gives one exact encoder and two valid families with the same complete law of all attempt outcomes across all orders when the proposal is averaged out. At a fixed proposal even the joint laws at any fifteen of the sixteen attempt positions per group agree under the uniform order. One family has a perfect choice without calls. For the other, the optimal one-index mean miss is $\Theta(1/(Q+1))$ with $Q$ calls and the stated advice limit. The encoder can depend on $Q$ and may be expensive.
+
+[Page 16](frequency.pdf#page=16) separates these families using the conditional disagreements between complete bits. The results leave open whether the necessary spectral condition can be violated for every linear-size encoder.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -312,6 +327,8 @@ python3 -B choose.py > choose-actual.txt
 diff -u choose-expected.txt choose-actual.txt
 python3 -B design.py > design-actual.txt
 diff -u design-expected.txt design-actual.txt
+python3 -B frequency.py > frequency-actual.txt
+diff -u frequency-expected.txt frequency-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -342,12 +359,14 @@ The selection checks cover 368,640 retry bounds, 40,000 translates of a supplied
 
 The family checks cover 1,025 scales per schedule, 12,288 order bounds, 261,120 restricted column draws and 2,048 triples. A two-block message experiment gives 256 distinct profiles. Both graphs consist of three two-leaf stars. The optimal early selector misses 20 of 80 inputs with shared keys and zero with separate keys.
 
-Build all thirteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The frequency checks cover 149,736 principal minors, 13,080 subfamilies and 16,384 equal conditional panel laws. In a separate four-position experiment the two complete outcome histograms agree on 32,768 inputs. Given the two visible colors, the best single-index miss rates are zero and 25/2048.
+
+Build all fourteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex frequency.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
