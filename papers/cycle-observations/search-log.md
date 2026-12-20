@@ -2,7 +2,7 @@
 
 Kernel R · 20 December 2026
 
-[Related work and review questions](priority.md) · [References in the paper](paper.pdf#page=37)
+[Related work and review questions](priority.md) · [References in the paper](paper.pdf#page=62)
 
 The search targeted prior results that might already give the sensor thresholds or the two separations. It covered the Kernel R repository, public preprints and bibliographic records. The query descriptions below group closely related searches. This is a targeted comparison, with no claim of exhaustiveness.
 
@@ -16,5 +16,10 @@ The search targeted prior results that might already give the sensor thresholds 
 | Tensor prices, local equivalence, normalized joint probability matrix, principal inertia components | [OpenAI](https://github.com/openai/math/tree/main/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026), [Calmon et al.](https://arxiv.org/abs/1704.00820) | Keep separate the rank of the observed table and the singular value in an auxiliary experiment |
 | Whitney 2-isomorphism, 3-connected graphs, cycle matroids, hyperfiniteness, deletion of edges, short cycles | [Oxley, Section 5.3](https://www.math.ens.psl.eu/~benoist/refs/Oxley.pdf#page=159), [Elek](https://arxiv.org/abs/math/0608474), [Lovász](https://arxiv.org/abs/2311.03868), [Borbényi et al.](https://arxiv.org/abs/2605.16152v2) | Cycle preservation, rigidity and the separate hypothesis about hyperfinite subgraphs in the measurable setting |
 | Regular graphs of large girth, prescribed order, edge switching | [Erdős and Sachs](https://users.renyi.hu/~p_erdos/1963-16.pdf) | Standard existence arguments for the converse in Theorem 17 |
+| Edge separation, bounded components, hyperfinite graphings, regular graphs of growing girth | [Lovász](https://arxiv.org/abs/1709.03179), [Elek](https://arxiv.org/abs/math/0608474) | Distinguish the fraction of edges deleted to leave bounded pieces from combinatorial cost under rewiring. The denominators and order of limits matter. |
+| Conditional entropy of binary observations, Bhattacharyya erasure bound, cut space, random-cluster domination | [Hassani et al.](https://arxiv.org/abs/2612.21208v1), [Grimmett](https://www.statslab.cam.ac.uk/~grg1000/books/USpgs.pdf#page=163) | Checked Theorem 1, (2a), and its provision for unequal channels. The manuscript also gives a direct argument for the small-noise order. |
+| Invariant hyperfinite part, nonamenable subgraphs, local weak convergence, isoperimetric criterion | [Kaimanovich](https://doi.org/10.1016/S0764-4442%2897%2989093-3), [Elek, Proposition 2.2](https://arxiv.org/abs/1204.0449), [Schramm](https://arxiv.org/abs/0711.3808) | Classical decomposition and zero case versus the precise finite fraction and the agreement of peeling locations |
+| Uniform root, unimodular percolation, invariant amenability, one-ended and two-ended trees | [Aldous and Lyons](https://arxiv.org/abs/math/0603062) | Compared Section 8, especially Corollary 8.10 and Theorem 8.13. The tree in this paper is rooted at a uniformly selected edge, and the site graph is its line graph. |
+| Kernel R scalar memory, optimal contribution of a neighbourhood, independent interiors | [Capacity manuscript](../local-arrow-of-time/capacity.tex), [bridge manuscript](../local-arrow-of-time/bridge.tex) | Checked the radius and width limits, the stationary two-frame marginal assumption, and the earlier partition estimate. The local limit in the bridge manuscript refers to observations. Theorem 25 uses the distribution of rooted graphs. |
 
-Further checks should look for equivalent statements about bounded-size decomposition under cycle-preserving bijections and entropy formulas for deterministic locally tree-like graphs. The search did not settle priority for these formulations.
+Further checks should look for equivalent statements on invariant decompositions, quantitative convergence of finite peeling procedures, entropy formulas for deterministic locally tree-like graphs and location of optimal information contributions. The search did not settle priority for these formulations.

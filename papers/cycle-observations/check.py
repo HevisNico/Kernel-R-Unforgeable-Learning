@@ -474,6 +474,229 @@ def triangle_chains():
         count += 1
     print('72-lamp triangle chains with equal full cycle spaces and both degree sequences:',count)
 
+
+def basis_of(rows):
+    out=[]
+    for r in rows:
+        if rank(out+[r])>len(out):
+            out.append(r)
+    return out
+
+def retained_dimension(basis, probabilities):
+    total = F()
+    for active in bits(len(probabilities)):
+        prob = F(1)
+        for i,p0 in enumerate(probabilities):
+            prob *= p0 if (active>>i)&1 else 1-p0
+        total += prob*(len(basis)-rank(z&~active for z in basis))
+    return total
+
+def cut_comparisons():
+    # Compare both conditional entropy bounds with the actual parity
+    # entropy, including non-identical rates on the edges.
+    count=0
+    for n in range(2,5):
+        pairs=list(combinations(range(n),2))
+        for g in range(1,1<<len(pairs)):
+            E=[pairs[i] for i in indices(g)]
+            m=len(E)
+            B=cycle_basis(n,E)
+            words=set(cutwords(n,E))
+            for rates in ([F(1,10)]*m,[F(1,5)]*m,
+                          [F(1,10) if j%2==0 else F(1,5) for j in range(m)]):
+                z=[F(3,5) if p==F(1,10) else F(4,5) for p in rates]
+                assert all(a*a==4*p*(1-p) for p,a in zip(rates,z))
+                actual=sum(h(p) for p in rates)-syndrome_entropy(B,[1-2*p for p in rates])
+                moment=F()
+                average=F()
+                for a in bits(m):
+                    probability=F(1)
+                    for i,t in enumerate(z):
+                        probability*=(1-t if (a>>i)&1 else t)
+                    deficit=rank(incidence(n,E))-rank(v&a for v in incidence(n,E))
+                    average+=probability*deficit
+                    moment+=probability*2**deficit
+                direct=F()
+                for cut in words:
+                    prob=F(1)
+                    for j in indices(cut):
+                        prob*=z[j]
+                    direct+=prob
+                assert moment==direct
+                assert -1e-10<=actual<=average+1e-10
+                assert actual<=2*log2(moment)+1e-10
+                count+=1
+    print('Cut entropy comparisons and random-cluster identities:',count)
+
+def partial_curves():
+    # Compare directly computed mixture risks with conditional noise entropies
+    # on nested subspaces. Also check the rank response on every retained set.
+    tested = erased = 0
+    for n in range(2,5):
+        pairs=list(combinations(range(n),2))
+        for g in range(1,1<<len(pairs)):
+            E=[pairs[i] for i in indices(g)]
+            m=len(E)
+            c=channel(n,E)
+            Z=cycles(incidence(n,E))
+            prev=[]
+            for k in range(m+1):
+                B=basis_of([w for w in Z if w.bit_count()<=k])
+                R=risk(c,labels(m,B))
+                H=syndrome_entropy(B,[F(4,5)]*m)
+                for L,r,h0 in prev:
+                    assert abs(r-R-(len(B)-len(L)-H+h0))<1e-10
+                    tested+=1
+                    for a in bits(m):
+                        def visible(A):
+                            return len(A)-rank(z&~a for z in A)
+                        def residual(A):
+                            return rank(A+[z for z in Z if not z&~a])-len(A)
+                        assert residual(L)-residual(B)==visible(B)-visible(L)
+                        erased+=1
+                prev.append((B,R,H))
+    print('Nested prediction identities and retained rank identities:',tested,erased)
+
+def attach_paths(base, b, separate):
+    # The first b edges are replaced by length-four paths. Attach each
+    # extra path at the subdivided base or at step two on the preceding path.
+    n=1+max(max(e) for e in base)
+    E=[]
+    centres=[]
+    for j,(u,v) in enumerate(base):
+        if j<b:
+            E.extend([(u,n),(n,n+1),(n+1,n+2),(n+2,v)])
+            centres.append(n+1)
+            n+=3
+        else:
+            E.append((u,v))
+    for j,root in enumerate(centres):
+        v=root if j<max(1,separate) else n-3
+        E.extend([(v,n),(n,n+1),(n+1,n+2),(n+2,n+3)])
+        n+=4
+    deg=[a.bit_count() for a in incidence(n,E)]
+    ends=sorted(tuple(sorted([deg[u],deg[v]])) for u,v in E)
+    assert max(deg)==3 and len(E)==10*b
+    return (n,sorted(deg),ends),cycle_basis(n,E)
+
+def intervals():
+    tested=0
+    for b in [2,3,4,5,7,10,16,24,32]:
+        if b==2:
+            base=list(combinations(range(4),2))
+        else:
+            # Cubic prisms test the finite identities, not the girth limit.
+            base=[(x*b+i,x*b+(i+1)%b) for x in range(2) for i in range(b)]
+            base += [(i,b+i) for i in range(b)]
+        profile,B=attach_paths(base,b,b)
+        assert len(B)==b+1
+        for r in range(1,b+1):
+            p0,C=attach_paths(base,b,r)
+            assert profile==p0 and rank(C+B)==len(C)==len(B)
+            tested+=1
+        if b!=2:
+            continue
+        base_basis=cycle_basis(4,base)
+        assert all(z>>(6*b)==0 for z in B)
+        for q in [F(3,5),F(4,5),F(9,10),F(99,100)]:
+            # Only the 12 core edges can contribute to the cycle rank.
+            brute=retained_dimension(B,[q]*(6*b))
+            reduced=retained_dimension(base_basis,[q**4]*b+[q]*(2*b))
+            assert brute==reduced
+            lam=2*q-1
+            assert abs(syndrome_entropy(B,[lam]*(10*b))
+                       -syndrome_entropy(base_basis,[lam**4]*b+[lam]*(2*b)))<1e-10
+    print('Degree and cycle space comparisons for the interval construction:',tested)
+    print('K4 path reduction at four retentions and four noise levels: OK')
+    a1,a4=F(1,5),F(1,10)
+    assert a1+4*a4==F(3,5)
+    assert (a1+a4)/3==F(1,10)
+    assert 6*a4==F(3,5) and 4*2*a4==F(4,5)
+
+def line_neighbours(edges):
+    return [sum(1<<j for j,f in enumerate(edges)
+                if i!=j and set(e).intersection(f)) for i,e in enumerate(edges)]
+
+def outside_leakage(n,edges):
+    # k=2 sees only fair records, since these are simple graphs. For the
+    # stationary parity movie the one-order chain terms are 1 minus
+    # conditional increment entropies. Optimize over orders by subsets.
+    nb=line_neighbours(edges)
+    m=len(edges)
+    all_lamps=(1<<m)-1
+    counts=channel(n,edges)
+    H=[]
+    for mask in bits(m):
+        mass=[0]*(1<<m)
+        for j,c in enumerate(counts):
+            mass[mask&j]+=c
+        H.append(entropy(mass))
+    def boundary(mask,W):
+        return sum((nb[i]&W&~mask).bit_count() for i in indices(mask))
+    def parts(W):
+        for i in indices(W):
+            yield 1<<i
+            for j in indices(W&nb[i]):
+                if j<i:
+                    yield (1<<i)|(1<<j)
+    def rate(W):
+        return min((F(boundary(a,W),a.bit_count()) for a in parts(W)),default=F())
+    rates=[rate(W) for W in bits(m)]
+    visited=set()
+    results=set()
+    def peel(W,boundary_bits,cuts,rate0):
+        state=W,boundary_bits,cuts,rate0
+        if state in visited:
+            return
+        visited.add(state)
+        if W==0 or rates[W]>=rate0:
+            results.add((W,boundary_bits,cuts))
+            return
+        for a in parts(W):
+            b=boundary(a,W)
+            if b>=rate0*a.bit_count():
+                continue
+            new=boundary_bits
+            for v in indices(a):
+                other=nb[v]&W&~a
+                if other:
+                    new |= other|(1<<v)
+            peel(W^a,new,cuts+b,rate0)
+    for a in [F(1,4),F(3,4),F(5,4),F(7,4),F(9,4),F(13,4)]:
+        peel(all_lamps,0,0,a)
+    comparisons=positive=0
+    for W,D,cuts in results:
+        for F0,b in enumerate(rates):
+            assert b*(F0&~W).bit_count()<=2*cuts
+            comparisons+=1
+        outside=all_lamps^(W&~D)
+        opt=[0.0]
+        for mask in range(1,1<<m):
+            opt.append(max(opt[mask^(1<<i)] +
+                         ((1-H[mask]+H[mask^(1<<i)]) if (outside>>i)&1 else 0)
+                         for i in indices(mask)))
+        assert opt[-1]<=D.bit_count()*(1-h(.1))+1e-10
+        if opt[-1]>1e-8 and outside!=all_lamps:
+            positive+=1
+    return len(results),comparisons,positive
+
+def peeling_tests():
+    cases=[]
+    for n in range(2,5):
+        pairs=list(combinations(range(n),2))
+        for g in range(1,1<<len(pairs)):
+            cases.append(outside_leakage(n,[pairs[i] for i in indices(g)]))
+    for E in [list(combinations(range(4),2))+[(0,4),(4,5)],
+              [(0,1),(1,2),(2,0),(2,3),(3,4)],
+              [(0,1),(1,2),(2,3),(3,0),(1,4),(2,4)],
+              [(0,1),(1,2),(2,0),(2,3),(3,4),(4,5),(5,6),(6,4)]]:
+        cases.append(outside_leakage(max(max(e) for e in E)+1,E))
+    orders,capture,positive=map(sum,zip(*cases))
+    assert positive
+    print('Peeling comparisons and worst-order leakage checks:',capture,orders)
+    print('Nonzero outside information with nonempty survivor interior:',positive)
+
+
 if __name__=='__main__':
     if not __debug__:
         raise RuntimeError('Assertions must be enabled.')
@@ -485,4 +708,8 @@ if __name__=='__main__':
     two_frame_ranks()
     group_incidence()
     triangle_chains()
+    cut_comparisons()
+    partial_curves()
+    intervals()
+    peeling_tests()
     print('All checks passed.')

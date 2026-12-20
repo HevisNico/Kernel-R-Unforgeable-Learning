@@ -1,45 +1,63 @@
 # When do short cycles predict the next frame?
 
-**A noise threshold for simultaneous observations on networks**
+**Observation thresholds and a canonical core for hidden memory**
 
 Kernel R · 20 December 2026 · Research manuscript for review
 
-[Paper, 37 pages](paper.pdf) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Related work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=37)
+[Paper, 63 pages](paper.pdf) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Prior work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=63)
 
-A lamp sits on each edge. At every step both endpoints toss a coin, shared by all lamps touching that endpoint. A lamp changes according to the parity of those two coins, a fixed unknown switch and an independent error. How many lamps must we read together to learn something about the next frame?
+## Where is the expanding fraction?
 
-Start with the [six-lamp house](paper.pdf#page=35). Two sensors always see fair coins. Three reveal the triangular roof. Four recover the entire transition law, even though the perimeter has five lamps.
+Pick a site uniformly in each network. If the statistics of every fixed-radius view converge, the resulting random rooted graph has a canonical region $\mathcal K$. Theorem 25 identifies its mass with the expanding fraction of the family.
 
-## What do two-frame tensors tell us about a hidden graph?
+$$
+\theta=\Pr(\text{root lies in }\mathcal K).
+$$
 
-Take the joint probability table of two consecutive readings on the same labelled set of lamps. Group the first frame into rows and the second into columns. The base-two log of its rank counts the independent cycles contained in that set. We use one such rank for **each** set up to the allowed width.
+Outside that region, arbitrarily cheap cuts can break the network into pieces of bounded size. Inside it, every positive-mass region unchanged by moving the root fails this test. These properties determine the core up to null sets. For a family with several local limits, take the supremum of their core masses. A single finite network need not have a uniquely specified set of core vertices.
 
-| Information sought | Conclusion under this rule | Pages |
-| --- | --- | --- |
-| The cycles and the full prediction loss curve | All labelled ranks suffice when the noise rate is known. The fixed switch parities themselves can change without altering any of those ranks. | [5](paper.pdf#page=5), [29](paper.pdf#page=29) |
-| Whether the expanding fraction $\theta$ is zero | Ranks suffice uniformly when $k_m/\log m\to\infty$. For every fixed multiple of $\log m$, some families with fractions zero and one give identical available movies. | [30–32](paper.pdf#page=30) |
-| The value of $\theta$ on 3-vertex-connected graphs of diameter at most $D$ | Width $2D+1$ suffices by a cycle basis and Whitney's theorem. | [29](paper.pdf#page=29) |
-| The value of $\theta$ on general connected graphs | For any $0<q<1$, networks with fractions $1$ and $q$ can agree on the entire movie law. Every lamp can lie on a triangle. | [33–34](paper.pdf#page=33) |
+Start with the [illustrated explanation](paper.pdf#page=2) and the [two trees on page 49](paper.pdf#page=49). In a tree limit rooted at a lamp, the lamp belongs to the core if it can reach a point with three disjoint infinite branches. Even a lamp at the end of a short side path can qualify.
 
-Here $\theta$ refers to a family of **line graphs**. Lamps are their vertices. The zero test uses the whole family of exact data. It first recovers the limiting fraction of lamps that must be removed to leave uniformly bounded pieces. The paper gives a finite bound on the error in this intermediate quantity.
+| Result | Where to read |
+| --- | --- |
+| Theorem 25 constructs the core, proves uniqueness and identifies its mass. | [49–53](paper.pdf#page=49) |
+| Corollary 26 shows that complete connected peelings locate the same region up to vanishing density in the specified order of limits. | [53](paper.pdf#page=53) |
+| Corollary 27 gives the three-branch test in the tree case. | [54](paper.pdf#page=54) |
+| Theorem 28 gives the optimal normalized memory contribution for each rooted neighbourhood type as its mass inside the core. It uses the earlier scalar memory theorem. | [55–56](paper.pdf#page=55) |
+| Corollary 29 bounds the mean discrepancy from a local approximation of the core by its classification error plus the shortfall from optimal memory. | [57](paper.pdf#page=57) |
+
+## What can the movie certify if the graph is hidden?
+
+A lamp sits on each edge. At every step the endpoints toss fresh coins, each shared by all incident lamps. The lamp changes according to the parity of those two coins, an unknown fixed switch and an independent error. Use one joint probability matrix per labelled set of lamps, with consecutive frames as its row and column indices. The log rank counts independent cycles contained in that set.
+
+The graph of sites is the line graph of the underlying network. The geometric core belongs to the local limit of the site graphs. A movie can lose part of that geometry.
+
+**An exact interval.** In the [example on page 48](paper.pdf#page=48), a single collection of complete movie laws allows every expanding fraction from 60% to 100%. The degree sequences can stay fixed throughout.
+
+| Evidence | Inference |
+| --- | --- |
+| Maximum degree three and limiting deletion cost $H_*=0.10$ | Theorem 19 forces $\theta\ge0.30$. This is optimal from those two numbers alone. |
+| The change in the cycle ranks after virtual erasures, or in excess log loss after adding virtual noise | Both slopes force $\theta\ge0.60$ for this collection. The calculations use ranks at a single physical noise level. |
+| Reattaching exactly the same paths while preserving the complete movie | Theorem 24 realizes every value in $[0.60,1]$. The base subdivision has the same size throughout. The geometric core changes. |
+
+- [Pages 30–35](paper.pdf#page=30) give the sharp width for recognizing $\theta=0$ and show that even complete movies can agree for fractions $1$ and any $q$ strictly between zero and one.
+- [Pages 36–41](paper.pdf#page=36) give the feasible region at fixed deletion cost, bounds on both information curves and certificates from partial ranks. At width $A\log m$ the uncertainty in the limiting deletion cost and the noiseless cycle quotient is of order $1/A$ for large $A$.
+- [Pages 42–48](paper.pdf#page=42) compute the two slopes for bounded subdivisions of growing-girth bases with minimum degree three and trees attached through single vertices. The exact interval is proved for the constructed data. Finding the sharp endpoint for arbitrary ranks remains open.
 
 ## How well can we predict on a known graph?
 
-Let $m$ count lamps, $d\ge3$ bound the degree of the underlying graph, and $0<p<1/2$ be the independent flip probability. A moving observer reads at most $k_m$ lamps per frame. The predictor receives the exact laws of all these records and the full current frame. The loss is the expected extra log loss in bits per lamp compared with an oracle that knows the switches.
+Start with the [six-lamp house](paper.pdf#page=58). Two sensors always see fair coins. Three reveal the triangular roof. Four recover the whole transition law.
 
-[Theorem 2](paper.pdf#page=3) gives the condition for this loss to vanish uniformly over graphs.
+Let $m$ count lamps, $d\ge3$ bound the underlying degree and $0<p<1/2$ be the flip probability. The predictor receives the exact laws of moving records with at most $k_m$ lamps per frame and the entire current frame. The loss is the expected extra log loss in bits per lamp compared with knowing the switches.
 
-| Regime | Necessary and sufficient growth of the number of simultaneous readings |
+[Theorem 2](paper.pdf#page=4) characterizes vanishing worst-case loss uniformly over graphs.
+
+| Regime | Necessary and sufficient growth |
 | --- | --- |
 | $(d-1)(1-2p)^2\le1$ | $k_m\to\infty$ |
 | $(d-1)(1-2p)^2>1$ | $k_m/\log m\to\infty$ |
 
-- [Pages 4–10](paper.pdf#page=4) identify the exact information in adaptive records and bound the residual information by counting the remaining cycles after random erasures.
-- [Pages 11–16](paper.pdf#page=11) prove the converse for every fixed multiple of $\log m$. The construction separates the attachment points in a bounded-degree graph while keeping information about one common reference.
-- [Pages 17–23](paper.pdf#page=17) compare subdivisions, compute the regular tree limit and its cubic onset, and give the sharp erasure formula.
-- [Pages 24–28](paper.pdf#page=24) reduce a repeated two-terminal network to a binary comparison. The criterion uses a squared singular value. The [two drawings on page 27](paper.pdf#page=27) have the same number of independent visible parities at every width and the same $\theta=1$. At ten percent noise one family has vanishing excess loss while the other retains a positive loss per lamp.
-
-The proofs use exact probabilities and unrestricted computation. The number of training samples needed to estimate those probabilities can be large. [Page 5](paper.pdf#page=5) gives a single-cycle example. [Page 36](paper.pdf#page=36) separates the proposed results from the earlier cycle basis and graph capacity results.
+[Pages 5–17](paper.pdf#page=5) prove both directions. [Pages 18–24](paper.pdf#page=18) give the regular tree limit, its cubic onset and the sharp erasure formula. [Pages 25–29](paper.pdf#page=25) show that two networks with identical cycle dimensions at every width and the same $\theta=1$ can have different prediction limits at ten percent noise.
 
 ## Reproduce
 
@@ -51,6 +69,6 @@ diff -u checks.txt actual.txt
 sh build.sh
 ```
 
-The Python checks need only the standard library and use no random draws. They include direct enumeration of three-frame moments, integer matrix elimination, deletion tests, three calculations of the 48-lamp losses and a comparison of the full cycle spaces of 72-lamp networks. Probabilities and counts use integers or fractions where indicated. Entropies and analytic bounds use floating point. The build runs pdfLaTeX twice with shell escape disabled.
+The Python checks need only the standard library and use no random draws. [Pages 58–59](paper.pdf#page=58) describe the comparisons. Counts and rank tests use integers or fractions. Entropy calculations use floating point. The build runs pdfLaTeX twice with shell escape disabled.
 
-The proofs await independent review. The computations check finite examples. Existing Lean results in this repository do not certify these claims.
+The proofs await independent review. The computations check finite examples. Existing Lean results in this repository do not certify these claims. The [scope and dependencies](paper.pdf#page=60) distinguish the general geometric results, the restricted parity experiment and the earlier memory theorem.
