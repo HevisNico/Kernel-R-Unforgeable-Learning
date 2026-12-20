@@ -1,0 +1,521 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Rank-one changes of a linear sampler},
+ pdfsubject={Hitting dense targets, erasures and Fourier majorants}}
+\renewcommand{\running}{Rank-one changes of a linear sampler}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\hard}{\mathsf H_{\mathsf E}}
+\newcommand{\majcost}{\mathcal M}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\img}{\operatorname{im}}
+\newcommand{\prior}{\Repo/blob/45aa922046132cef5686be4327b2efb70024a58b/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\begin{document}
+\linespread{1.22}\selectfont
+\setlength{\parskip}{4pt plus .6pt minus .4pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Linear sampling}{Rank-one changes of a linear sampler}
+
+\noindent Start with one surjection $L:\bin^m\to\bin^r$. Keep $L$ and
+add maps of the form
+\[
+             x\longmapsto Lx+b_i(x)g_i ,
+       \qquad b_i:\bin^m\to\bin\ \text{linear},\qquad g_i\in\bin^r .
+\]
+Each added map must still be onto. How many changes suffice to hit
+every dense target at \emph{every nonzero input}? The same list must
+work before either the input or the target is known.
+
+\boxnote{\textbf{An exact minimum.}
+Let $q=2^r$ and require a hit on every set of size at least $t$.
+For the parameters on page 2 the minimum number of additional maps is
+\[
+                      m+(q-1-t)\lceil m/t\rceil .
+\]
+This includes all sufficiently large $m$ with $t=q/2$ and
+$r\le(1-\gamma)\log_2 m$ for any fixed $0<\gamma<1$. The
+construction uses polynomial interpolation with some coordinates
+fixed to zero.}
+
+\sub{Longer outputs}
+For $r=\lfloor m^\sigma\rfloor$ with small fixed $\sigma>0$ the
+unrestricted minimum is already exponential in $r$. Page 4
+constructs $(2+o(1))m$ changes for every affine parity with up to
+$m/(\log_2 m)^2$ truth-table errors. Even exact affine parities
+require $(2-o(1))m$ changes. Page 5 gets the same leading constant
+for all dense small circuits under an exponential circuit lower
+bound for deterministic exponential time.
+
+\sub{A converse using targets with a supplied solution}
+Even one public list of polynomial length with polynomial one-sided
+Fourier cost for a restricted test family would imply the same
+circuit lower bound. These tests are balanced, agree almost
+everywhere with the first bit and come with a shift that always flips
+the answer. The shift itself is an accepting word.
+
+Pages 6--7 prove the converse using a sparse set of images.
+Page 8 applies it to the \hrefp{history}{9}{prescribed list} and
+distinguishes a common list from one chosen after seeing the shift.
+Page 9 gives checks and sources. The circuit lower bound itself
+remains open.
+
+\topic{How many changes are necessary?}
+\noindent All logarithms are binary. Fix $1\le r\le m$, $q=2^r$,
+$1\le t\le q-1$ and a binary linear surjection $L$. Include the base
+map in every evaluation. Count only the additional maps. Write
+\[
+ w=\lceil m/t\rceil,\qquad
+ N_* = m+(q-1-t)w .
+\]
+A list hits a target $T$ at $x$ if at least one of its outputs at
+$x$ belongs to $T$. A change with $b_i=0$ or $g_i=0$ can be deleted.
+
+\begin{theorem}\label{exact}
+If a list hits every $T\subseteq\bin^r$ of size at least $t$ at every
+$x\ne0$, it has at least $N_*$ changes. If $w\ge r$ and
+$m-r\ge\lceil\log(N_*+1)\rceil$, a deterministic construction attains
+this number with all maps onto. Its running time is polynomial in
+$m+N_*$. For $t=q/2$ and $r\le(1-\gamma)\log m$ with $\gamma>0$
+fixed, the extra binary gate count is $o(m^{1+\delta})$ for each
+fixed $\delta>0$, given the wires for $L$.
+\end{theorem}
+
+\sub{The spanning condition}
+For each nonzero label $g$ collect the linear forms $b_i$ with
+$g_i=g$. The desired property is equivalent to the following.
+\[
+ \text{For every set of $t$ nonzero labels, their forms span }(\bin^m)^* .
+ \tag{1}
+\]
+Indeed, if they vanish on some $x\ne0$, the translate of that label
+set by $Lx$ is missed. Conversely a missed target omits $Lx$.
+Translate any $t$ of its elements by $Lx$ to get nonzero labels
+whose forms all vanish on $x$.
+
+Order the $q-1$ multiplicities increasingly. The smallest $t$ must
+sum to at least $m$ by (1), so each remaining multiplicity is at
+least $w$. This proves the lower bound. It also shows why the
+integer rounding is on the block length. In particular
+$N_*\ge q-1$ since $t\le m$ when $w\ge r$.
+
+\sub{A lower bound using only affine tests}
+Take any nonzero binary row $c$ of length $r$. The forms indexed by
+$c g_i=1$ must span the dual, since otherwise at some nonzero $x$
+all outputs have the same $c$-bit. One of the two affine tests on
+that bit is then missed. Sum over $c$ and use the fact that each
+nonzero label contributes exactly $q/2$ times. For $N$ changes,
+\[
+                     N\ge (2-2/q)m.                     \tag{2}
+\]
+This bound applies at every width, regardless of surjectivity.
+For instance $m=9$, $r=3$ and $t=4$ give $N_*=18$, whereas
+(2) alone gives $N\ge16$.
+
+\topic{Achieving the integer bound}
+\noindent Put $d=tw-m$, so $0\le d<t$. We construct $q-1$ blocks
+of linear forms, one per nonzero label. Exactly $d$ blocks have
+$w-1$ bits and all others have $w$. Their total length is $N_*$.
+
+\sub{Shortening a polynomial evaluation code}
+Split $w$ into parts between $r$ and $2r-1$ by taking parts of
+size $r$ and putting any remainder into the first part. In each
+part of size $u$, evaluate a polynomial of degree below $t$ at $q-1$
+distinct points of $\F_{2^u}$. Assign one point to each label.
+Use a fixed binary basis. The values in any $t$ blocks determine
+all polynomials by interpolation, and can be prescribed arbitrarily.
+
+Use the first $t$ blocks as the message. In each of the first $d$
+blocks fix one bit to zero and omit it from the output. The other
+$m$ message bits are free. Any $t$ blocks still recover the message
+by restoring known zeros. This gives (1). Every retained bit is a
+nonzero form. For a block outside the shortened ones, prescribe it
+along with all $d<t$ shortened blocks. Within a shortened block
+each retained bit is free.
+
+\lead{Example}
+For $(m,r,t)=(9,3,4)$ over the eight-element field, prescribe
+three two-bit values padded by one zero each and one three-bit
+value. Interpolate at four points and evaluate at the remaining
+three. The block lengths are $2,2,2,3,3,3,3$.
+
+\sub{Keeping every map onto}
+We may apply an invertible linear change to the message without
+changing (1). Find $s\le\lceil\log(N_*+1)\rceil$ independent vectors
+$v_1,\ldots,v_s$ such that every retained form is one on at least
+one vector. A uniform vector satisfies half the remaining forms in
+expectation. Fix its bits by conditional expectations, then delete
+the satisfied forms. Each new vector is outside the previous span.
+
+Choose independent $u_1,\ldots,u_s$ in $\ker L$. Build an invertible
+$A$ sending $u_i$ to $v_i$ successively. If the current image is $z$,
+choose a form $a$ vanishing on earlier images with $a(z)=a(v_i)=1$.
+This is consistent since both vectors are nonzero modulo the earlier
+span over the binary field. Compose with the involution
+$y\mapsto y+a(y)(z+v_i)$. This costs $O(m)$ gates per step.
+Use the retained forms on $Ax$. Each is nonzero on $\ker L$,
+so the map $x\mapsto(Lx,b_i(x))$ is onto. Every changed output
+is consequently onto as well.
+
+\lead{Gate count}
+For $t=q/2$ each part uses $O_\eta(q^{1+\eta}r^2)$ gates for any
+fixed $\eta>0$. Use the \hrefp{history}{12}{product tree} for
+evaluation. With $Q$ the product of the $t$ message factors
+$Y-y$, put the value at $y$ divided by $Q'(y)$ at that leaf.
+At a node add each child result times the opposite child product.
+At the root this is the Lagrange formula. The same geometric cost
+bound holds in both directions.
+For bounded field sizes one can use direct evaluation. The
+$O(w/r)$ parts and the $O(N_*r+m\log N_*)$ remaining gates
+fit the bound by taking $\eta<\delta$. This proves Theorem~\ref{exact}.
+\hfill$\square$
+
+\topic{Many output bits and a few changed values}
+\noindent We use a second construction when the output cube is
+too large to enumerate. Let $w=\lceil 2\log m\rceil$,
+$k=\lceil m/w\rceil$, and take a list $g_1,\ldots,g_B$ in $\bin^r$
+with $k\le B\le 2^w$, allowing repetitions.
+
+\begin{lemma}\label{transfer}
+Suppose for every target under consideration and every $y\in\bin^r$
+at least $k$ indices satisfy $y+g_j\in T$. If $m-r\ge w$, then
+at most $Bw$ rank-one changes of $L$ hit all those targets at
+every nonzero input. All changed maps are onto.
+\end{lemma}
+\begin{proof}
+Complete the $r$ rows of $L$ to a basis with $m-r$ coordinate
+forms. Put those forms first. In these coordinates, pack the input
+into $k$ coefficients of a polynomial over $\F_{2^w}$, padding
+the last coefficient by zeros. Use $B$ distinct evaluation points.
+At point $j$ use each of its $w$ output bits as a separate control
+for label $g_j$. Every control involves its own bit of the constant
+coefficient, outside the span of $L$, giving surjectivity.
+
+At $x\ne0$, the polynomial has at most $k-1$ zero evaluations.
+Take $y=Lx$. If $y$ misses, at least one of the $k$ good indices
+has an active control. When $y$ hits the base suffices.
+\end{proof}
+
+\lead{Reading the bound}
+The role of the code is to tolerate $k-1$ erasures. It suffices
+that the good labels outnumber the zero evaluations. There is no
+independence requirement between those two sets of indices. In
+particular the translated target can depend on the input through
+the entire $r$-bit word $Lx$.
+
+\sub{An unconditional application}
+Let $r=\lfloor m^\sigma\rfloor$ for fixed rational $0<\sigma<1/4$.
+Take $B=\lceil(2+16/\lfloor\log m\rfloor)k\rceil$. Use distinct labels with
+every nontrivial parity bias at most $1/\log m$. For any affine
+parity with nonzero linear part changed on at most $m/(\log m)^2$
+words, the number of hits after each translation is at least
+\[
+             B(1/2-1/(2\log m))-m/(\log m)^2\ \ge\ k
+\]
+for large $m$. Thus $(2+o(1))m$ changes suffice, matching (2)
+to first order.
+
+\lead{Distinct labels}
+Set $u=\lceil(\log m)/3\rceil$. One block consists of the first
+$r$ bits of $(a,b,ab,a^2 b,\ldots)$ for all $a,b\in\F_{2^u}$.
+Its bias is at most $\lceil r/u\rceil 2^{-u}$ by averaging over
+$b$ and counting roots in $a$. Translate blocks by distinct offsets
+supported after the first $2u$ bits. They are disjoint since the
+first two field elements determine the original word. Use full
+blocks and a final partial block, which costs at most $2^{2u}/B$
+in bias. Both errors are $o(1/\log m)$. There are enough
+offsets since $r-2u$ grows faster than $\log B$.
+
+\lead{Why we choose distinct labels here}
+The argument charges each modified word to a single index. An
+unrestricted number of repeats can concentrate many indices on
+one modification. On page 5 we instead control the frequency
+of hits directly for each translated test.
+
+\topic{A criterion for all dense small circuits}
+\noindent Write $\hard$ for the following hypothesis. Some language
+in $\mathsf E=\mathrm{DTIME}(2^{O(n)})$ has Boolean circuit size
+at least $2^{\beta n}$ for some $\beta>0$ at every sufficiently
+large input length $n$. All constructions below are deterministic
+and run in polynomial time in $m$ on input $1^m$. A public list
+is fixed before seeing the target, including any supplied shift.
+Circuit size counts binary gates. All exponents on $m$ below are
+fixed positive rationals.
+
+\begin{theorem}\label{crit}
+The following are equivalent. In each of (ii)--(iv) there exist
+$0<\sigma<\rho<1/4$ with $r=\lfloor m^\sigma\rfloor$ and
+$s=\lfloor m^\rho\rfloor$. The requirements hold for all large $m$.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item $\hard$ holds.
+\item Given any surjection $L$, one can construct a public list
+of at most $(2+o(1))m$ rank-one changes of $L$, all onto, hitting
+every target of density at least $1/2$ and size at most $s$ gates
+at every nonzero input, including $L$ in the evaluation.
+\item There is a public list of polynomially many maps from $m$
+to $r$ bits for which the simultaneous misses have polynomial
+one-sided Fourier cost for every test of page 6 of size at most $s$.
+The maps need only be polynomial-time evaluable.
+\item There is a public polynomial-size list of $r$-bit words
+hitting every test of page 6 of size at most $s$.
+\end{enumerate}
+\end{theorem}
+
+\lead{Proof order}
+We prove (i) implies (ii) here. Page 6 shows (ii) implies (iii)
+and (iii) implies (iv). Page 7 derives (i) from (iv). In (iii)
+a single polynomial bound must work for all the tests, even though
+the majorant for each test need never be computed.
+
+\sub{From hardness to nearly twice the input length}
+Under $\hard$, the Impagliazzo--Wigderson generator [IW, A]
+outputs $s$ bits with seed length at most $c\log s+O(1)$ and
+error $s^{-2}$ against size $s^2$. Choose $\rho$ so small that
+$c\rho<1/2$, and any $0<\sigma<\rho$. Take the first $r$ output
+bits. Every translate of each target in (ii) has a circuit with
+at most $s+O(r)$ gates. Repeat the seed list cyclically to length
+$B$ on page 4. The lost fraction from a partial repetition is
+$O(s^c/B)$. Together with $s^{-2}$ this is $o(1/\log m)$.
+Lemma~\ref{transfer} gives (ii), with (2) showing optimality of
+the leading constant. The same list of shifts works for every
+base $L$ since the estimate covers all translations. The controls
+can depend on $L$.
+
+\lead{Uniformity matters}
+Without any hardness assumption a common list of this length
+exists nonuniformly. For independent uniform labels, the probability
+of fewer than $k$ hits for one translated target is at most
+$\exp(-\Omega(B/\log^2 m))$ by Hoeffding. A union bound over
+$2^{O(s\log s+r)}$ translated circuits suffices.
+
+\topic{A test with an exposed accepting word}
+\noindent Fix $a\in\bin^r$ with $a_1=1$, a linear map
+$P:\bin^r\to\bin^d$ with $0\le d\le\lfloor r/2\rfloor-1$, and
+a Boolean circuit $F:\bin^d\to\bin^r$. Use
+\[
+ v^+=v+(1+v_1)a,\qquad
+ T(v)=v_1+\ind[v^+\ne a]\ind[F(Pv^+)=v^+]
+ \quad \text{over }\bin.                                   \tag{3}
+\]
+The entire test, including the linear map and comparisons, must
+fit the size bound. The shift is part of the description. Both members of each pair $\{v,v+a\}$ have
+the same $v^+$, so $T(v+a)=1-T(v)$. In particular the test is
+balanced, $T(0)=0$ and $T(a)=1$. At most $2^{d+1}\le2^{r/2}$
+words differ from the first bit since each changed pair needs a
+distinct output of $F$. These facts hold for every choice of $F$.
+
+\boxnote{\textbf{The shift comes with the test.}
+Given the test description one can output $a$ immediately. The
+quantifier in (iv) asks for a common list fixed before seeing that
+description. It must include some accepting word for every test.}
+
+\sub{A weak bound on the simultaneous misses suffices}
+For a list $\mathcal L$ define $R_T=\{x:T(L_i x)=0\ \forall i\}$,
+where $L_i x$ denotes evaluation even for nonlinear maps. Define
+\[
+ \majcost(R)=\inf_{f\ge\ind_R,\ \E_U f\le1/2}
+                  \sum_{c\ne0}|\widehat f(c)|,\qquad
+ \widehat f(c)=\E_U f(x)(-1)^{c\cdot x}
+\]
+for uniform $U$, taking the empty infimum as infinity. In (iii)
+one bound $m^K$ holds for the entire class. Under (ii) take $L$
+to be a coordinate projection. Here $R_T=\{0\}$, covered by
+$\ind[x_1=0]$ of cost $1/2$. This gives (iii).
+
+For any law $\nu$ of parity bias
+$\eta=\max_{c\ne0}|\E_\nu(-1)^{c\cdot x}|$, Fourier expansion gives
+\[
+                    \nu(R)\le 1/2+\eta\,\majcost(R)          \tag{4}
+\]
+when the cost is finite. Under (iii) take a public list with
+bias at most $m^{-K-2}$ and apply every map to every word. By (4)
+some image hits each test. This proves (iv).
+
+\lead{Explicit list}
+Round $K$ up to an integer. In the power construction on page 4
+use $u=\lceil(K+4)\log m\rceil$ and take $m$ output bits. Every
+parity is a trace of $ca+bQ(a)$ with $\deg Q\le\lceil m/u\rceil$.
+If $Q=0$ a nontrivial parity is balanced. Otherwise at most
+$\deg Q$ values of $a$ survive averaging over $b$. This gives
+the stated bias with $2^{2u}$ samples. Binary field polynomials of
+logarithmic degree can be selected by exhaustive search.
+
+\topic{A small circuit for a sparse set of images}
+\noindent We prove (iv)$\Rightarrow$(i) by contraposition. Assume
+$\hard$ fails. Fix any public polynomial-size list $S_m$ of $r$-bit
+words, add zero and remove repetitions. We construct a test (3)
+missing this list at infinitely many lengths. Set $m=2^n$ and
+$|S_m|\le 2^{pn}$ for a fixed positive integer $p$, for large $n$.
+
+\sub{Compress only the addresses}
+Choose $a$ with $a_1=1$ outside $S_m+S_m$. Fewer than $2^{r-1}$
+words are excluded since $|S_m|^2<2^{r-1}$ eventually. Testing the first $|S_m|^2+1$ candidates works.
+Let $D=\{v\in S_m:v_1=1\}$, and $d=(2p+1)n$. Find a linear map
+$P$ to $d$ bits injective on $D$. To remove one dimension, find a
+nonzero vector outside the current pairwise differences, quotient
+by its span and repeat. At each step testing the first $|S_m|^2+1$
+nonzero vectors suffices. This takes polynomial time in $m$.
+
+For a $d$-bit address $z$ let $F(z)$ be the unique word of $D$
+with address $z$, or zero if none exists. The test (3) misses all
+of $S_m$. Indeed each $v\in D$ flips since $a\notin S_m$, and
+for $v\in S_m$ with $v_1=0$ its partner lies outside $S_m$.
+The zero default can never equal $v^+$.
+
+The table contains at most $2^d$ entries with $r$ bits per entry.
+It can be written down in polynomial time in $m$ but this alone
+does not fit the $s$-gate budget. We use a single circuit on a
+logarithmic number of inputs to provide random access to its bits.
+
+\sub{Why all output bits are cheap at the same lengths}
+A single language returns one requested bit of $F(z)$. At input
+length $u$ set $n=\lfloor u/C\rfloor$ for an integer $C>2p+3$.
+Read $d$ address bits and $n$ bits for the index, ignoring padding.
+Use zero-based indices, returning zero on out-of-range indices or
+exceptional small lengths. All choices above can be fixed
+deterministically. The computation costs $m^{O(1)}=2^{O(u)}$.
+
+Since $\hard$ fails, for infinitely many $u$ this language has
+a circuit of size below $2^{\alpha u}$ with
+$\alpha=(\rho-\sigma)/(2C)$. Hardwire each of the $r$ indices
+separately. As $u<C(n+1)$ the entire test has size at most
+\[
+          O(r2^{\alpha u}+rd+r)
+          =O(m^{(\rho+\sigma)/2}+m^\sigma\log m)=o(m^\rho).
+\]
+Also $d\le\lfloor r/2\rfloor-1$ eventually. The infinitely many
+$u$ give infinitely many $m$, contradicting (iv). This completes
+Theorem~\ref{crit}. \hfill$\square$
+
+\lead{Quantifiers}
+The choices of $a,P$ and the table of $F$ above are uniform.
+Small circuits for $F$ at the selected lengths are existential.
+Nothing here gives a fast procedure for finding those circuits.
+
+\topic{Consequences for the prescribed sampler}
+\linespread{1.16}\selectfont
+\noindent Use the \hrefp{history}{9}{history list} with fixed rational
+$0<\epsilon,\delta<1$, $h=\lfloor m^\epsilon\rfloor$,
+$\lambda=\min(\epsilon/4,\delta/1000)$ and $r,s$ as on page 5
+with $\rho<\lambda/10$. The list has polynomial length. For a
+common dense target it has at most $2^{o(h)}$ simultaneous
+misses. The \hrefp{rank-prefixes}{8}{indexed estimate} supplies
+an onto map $L$ in the list by elimination.
+
+\sub{If exponential hardness holds}
+Take $\rho$ small enough for Theorem~\ref{crit}(ii). Append just
+the changes of this $L$. The original sampling fraction decreases
+by at most $o(1)$ for any target since the original list has
+$\Omega(m^{1+2\lambda})$ entries. The evaluation tree on page 4
+uses $O_\delta(m^{1+\delta/2}\log^2 m)$ gates and the new maps,
+tests and final disjunction cost $O(m(r+s))$ more. Together with
+the \hrefp{history}{12}{original gates} the total is $o(m^{1+\delta})$.
+The lower bound (2) counts changes if the base and changes must
+suffice on their own. It gives no such lower bound on appending
+maps to an arbitrary longer list.
+
+For dense targets the misses are contained in $\{0\}$. With the
+usual weight cutoff the rejection set $R$ is exactly the ball of
+radius two. In any affine order a prefix of $2j$ bits with more
+than $2^{h-j}$ rejections must have $2j>h$ for large $m$. Thus
+the indicator of the projection of $R$ on the first $h$ bits
+covers every excess and the last projected support. Its mean is at
+most $|R|2^{-h}$ and its Fourier cost at most $\sqrt{|R|}=O(m)$
+by Parseval and Cauchy--Schwarz.
+
+\sub{If exponential hardness fails}
+Keep the original list, or take any fixed polynomial-time public
+augmentation of polynomial length. For every fixed $K$ there are
+infinitely many $m$ and tests (3) of size at most $s$ with
+$\majcost(R_T)>m^K$. Indeed apply page 7 to the images of the
+list of bias $m^{-K-2}$ on page 6. That law now lies entirely on
+misses. By (4) the same lower bound holds with the cutoff, for
+ever exceeding the budget and for the final projected support in
+every affine order. Indeed the last level uses $2(h+1)$ bits, with threshold $1/2$,
+so every miss projects there. Nontrivial prefix parities pull
+back to nontrivial parities up to a sign. Neither the circuit nor
+the selected lengths need be uniform in $K$.
+
+\sub{The same inputs have an easy path}
+For the unmodified list start an affine order with the rows of
+$L$ and three free coordinate forms independent modulo those rows.
+Complete this to a basis. For every test (3), set $Lx=a$ and the
+three free bits to one by linear elimination. Every completion
+passes the cutoff and hits the test. Before those $r+3=o(h)$ bits
+are visible, excess is impossible by the size of the rejection
+set. Thus even the path problem in this order has a direct solution
+on the very tests used for the lower bound. The order can be chosen
+before seeing $a$.
+
+\lead{If the shift is visible}
+For (3) take $m$ independent controls outside the row space of
+$L$. Use a complementary basis and each row of $L$ plus the first
+complementary vector. Give every control label $a$. At each $x\ne0$
+both $Lx$ and $Lx+a$ occur. This unconditional construction has
+access to the shift, which the public list on page 5 cannot use.
+
+\topic{Finite checks and sources}
+\linespread{1.20}\selectfont
+\noindent In the note directory, with Python 3.10 or later, run
+\begin{center}
+\small\ttfamily python3 check\_rank\_one.py | diff -u rank-one-results.txt -
+\end{center}
+The checks are independent of any circuit hardness assumption.
+
+\sub{What is checked}
+\begin{itemize}
+\item Construct the shortened evaluation blocks, change variables
+to keep the maps onto, and test (1) for every set of $t$ nonzero
+labels. Also enumerate every nonzero input to check how many
+different outputs it sees. The example $m=9,r=3,t=4$ drops one
+bit on each of three labels.
+\item Delete each change in turn. Use a deficient set of labels
+to produce a concrete nonzero input and a missed target. For thresholds up to half, verify the required rank separately for
+each affine parity.
+\item Test the transfer lemma with repeated labels. Check all
+translations of all targets of the specified density. Verify
+that a supplied shift allows the construction on page 8.
+\item Form a finite sparse list, choose the shift, eliminate
+address bits, build the lookup table and check all input words
+of (3). Enumerate all parities of a small example of the power
+construction. For the identity on 16 bits, the 256 power samples
+have bias $1/8$ and all miss the test. Its rejection density is
+$1/2$, forcing the majorant to equal the indicator. Direct Walsh
+summation gives cost $1747/256$. These computations do not test
+the asymptotic circuit hypothesis or its negation.
+\end{itemize}
+
+\sub{Methods and comparison}
+The interpolation step uses the Reed--Solomon code [RS].
+The project already gives a \hrefp{changes}{7}{public-list lower
+bound} by simulating an adaptive selector and taking a complement
+of its queries. Here (3) adds a supplied accepting word, exact
+balance and agreement with one bit outside a tiny exceptional set.
+The lookup on page 7 allows the test width to grow polynomially.
+
+\begin{description}[leftmargin=2.3em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[RS]}] I. S. Reed and G. Solomon.
+\doi{10.1137/0108018}{Polynomial Codes Over Certain Finite Fields}
+(1960).
+\item[{[IW]}] R. Impagliazzo and A. Wigderson.
+\href{https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/IW97/proc.pdf}{STOC 1997
+paper on hardness amplification and derandomization}.
+\item[{[A]}] S. Artemenko, R. Impagliazzo, V. Kabanets and R. Shaltiel.
+\href{https://eccc.weizmann.ac.il/report/2016/037/download/\#page=3}{Pseudorandomness
+when the odds are against you}, Theorem 1.3. We use its polynomial
+error formulation of [IW].
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. ChatGPT (OpenAI) developed the arguments in this note,
+wrote the text and implemented the checks. The proofs await
+independent review. No claim of priority or formal verification is made.
+\end{document}
