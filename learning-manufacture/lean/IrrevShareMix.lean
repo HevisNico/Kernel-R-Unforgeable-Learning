@@ -1,6 +1,7 @@
 import IrrevShareMixTotal
 import IrrevShareMixDom
 import IrrevShareMixTail
+import IrrevShareMixLemma3
 
 /-! # Mixtures of products: the inequalities behind the sufficiency in Theorem 1
 
@@ -38,6 +39,10 @@ component laws `μ s j`, `P = mixLaw w μ = ∑_s w_s ⊗_j μ_{s,j}`, its margi
 * One predictor for both parts, `renyiDivReal_mix_le_triangle`: for `P = (1-τ) P₁ + τ P₂`,
   `0 < τ ≤ 1`, `Q̃ = (Q + U)/2` and `1 < α ≤ ∞`,
   `D_α(P ‖ Q̃) ≤ 1 + q_α + max (D_α(P₁ ‖ Q), D_α(P₂ ‖ U) + q_α log τ)`.
+* Lemma 3 in the shared model (`IrrevShareMixLemma3`), `memoryRate_le_shared` and
+  `entropyRate_gap_le_shared`: for a removal partition with `r` removed blocks and missing set
+  `M`, and a budget forcing `H(S) ≤ b`, `m_1 ≤ (C_1 |M| + (r-1)_+ b)/n` under coin records and
+  `|h_1 - h_2| ≤ (C_1 |M| + (r-1)_+ b)/n` for identical panels.
 -/
 
 noncomputable section
