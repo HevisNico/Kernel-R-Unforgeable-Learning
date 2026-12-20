@@ -2,7 +2,7 @@
 from collections import Counter
 from fractions import Fraction as F
 from itertools import combinations, product
-from math import fsum, isclose, log, log2
+from math import fsum, isclose, log, log2, prod
 
 P = F(1, 10)
 ELL = log2((1 - P) / P)
@@ -260,10 +260,42 @@ def check_prediction():
         print(f"15 sites, w=1/16, alpha={a}, risk per site={cost:.9f}")
 
 
+def check_signal_alphabet():
+    # Proposition 13, m = 2. Compare all two-site panels and the 111 event.
+    mu = [(F(0), F(1, 4)), (F(2, 3), F(3, 4))]
+    nu = [(F(1, 3), F(3, 4)), (F(1), F(1, 4))]
+
+    def word_law(mix, flips, size):
+        law = {}
+        for word in product((0, 1), repeat=size):
+            mass = F(0)
+            for bias, weight in mix:
+                b = flips + (1 - 2*flips)*bias
+                mass += weight*prod(b if bit else 1-b for bit in word)
+            law[word] = mass
+        check(sum(law.values()) == 1)
+        return law
+
+    for p in (F(0), P):
+        for size in (1, 2):
+            # Disjoint times are independent because the rule resets every site.
+            lhs, rhs = [word_law(mix, p, size) for mix in (mu, nu)]
+            check(lhs == rhs)
+            check(all(lhs[x]*lhs[y] == rhs[x]*rhs[y] for x in lhs for y in lhs))
+        q0, q1 = [word_law(mix, p, 3) for mix in (mu, nu)]
+        event = (1, 1, 1)
+        gap = q1[event] - q0[event]
+        check(gap == (1-2*p)**3/18)
+        if p == 0:
+            check((q0[event], q1[event]) == (F(2, 9), F(5, 18)))
+        print(f"2 signal values, p={p}, identical two-site panels, 111 gap={gap}")
+
+
 if __name__ == "__main__":
     check_blocks()
     check_lifts()
     check_reversal()
     check_large()
     check_prediction()
+    check_signal_alphabet()
     print("All finite checks passed.")

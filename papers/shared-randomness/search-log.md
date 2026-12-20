@@ -36,11 +36,30 @@ Selected queries from the web and arXiv literature searches are reproduced below
 28. `synchronous kinetic Ising model "entropy production" upper bound conditional independent noise mean field time reversal Aguilera Kolchinsky entropy higher order`
 29. `"hidden memory" "graph" "irreversibility" "Kernel R" local observations graph time reversal hyperfinite` (no results returned)
 
+## Additional queries for the revised manuscript
+
+1. `"Mixtures of product measures" total correlation Austin dual total correlation shared entropy random variables arxiv`
+2. `"minimum entropy" "k-wise" "independence" random bits matching lower bound rank uniform distribution coding theorem binary orthogonal arrays Peled or Rao arxiv`
+3. `"weighted approach" "Rényi entropy" mixture finite bounds arxiv Smieja Tabor mixtures entropy power`
+4. `"mixtures of product distributions" "2k-1" moments subcubes identifying low degree moments product distributions Moitra k multilinear moments equivalence`
+5. `"irreversibility" observable time reversal "lower bounds" multivariate entropy production maximum entropy constraints local observations trajectory irreversibility entropy production minimal multipartite network hidden sampling 2026`
+6. `"entropy production" time reversal random maps doubly stochastic Markov chains upper bound Ye Qian entropy production iid random dynamical systems permutations representation`
+7. `information hidden in indivisible processes quantum information 2612.14608`
+
 ## Direct comparisons
 
 - The primary project sources were the repository copies of [capacity.tex](../local-arrow-of-time/capacity.tex) and [the hidden channel replacement paper](../hidden-channel-replacement/paper.tex). The project links identify the corresponding Zenodo records. The web service could not open the first Zenodo record during this review.
 - The most relevant full-text comparisons included the [two common-information models](https://arxiv.org/pdf/1810.00295), the [common-entropy definition](https://arxiv.org/pdf/1402.0062), the [multipartite restriction](https://arxiv.org/pdf/2112.14721), the [random-map entropy-production inequality](https://arxiv.org/pdf/1804.08174#page=22), and the [Rényi divergence identities](https://arxiv.org/pdf/1206.2459). These were targeted readings of relevant passages.
 - The [bounded exponential moment](https://gubner.ece.wisc.edu/notes/HoeffdingInequality.pdf) was checked for the constant in the sampling proof. The manuscript uses base-two logarithms, which accounts for the natural logarithm of two in the bound.
 - The project bibliography and searches also led to [Peretz and Kraizberg](https://arxiv.org/abs/2606.01963). The direct arXiv endpoint was unavailable in this search and only a mirrored abstract was visible. No proof relies on that source.
+
+## Follow-up readings
+
+The expanded review considered 42 sources. The revised manuscript keeps its original 14 reference numbers and adds ten works directly relevant to the arguments or their scope.
+
+- For the total-correlation estimate, compare [Austin, Lemma 4.13 and Proposition 8.1](https://arxiv.org/pdf/1809.10272). For the mask cost, see [Gavinsky and Pudlák, Theorem 3.6](https://arxiv.org/pdf/1503.08154).
+- For the rare-branch penalty, see [Śmieja and Tabor, Theorem 4.1, inequality (7)](https://arxiv.org/pdf/1204.0075#page=12). For the finite-mixture argument, see [Chen and Moitra, Lemma 3.2](https://arxiv.org/pdf/1803.06521#page=18).
+- For the direction of inference under trajectory constraints, see [Aguilera, Ito and Kolchinsky](https://doi.org/10.1103/xgkj-dxzh). For an upper bound in a different model, see [Nishiyama and Hasegawa](https://arxiv.org/abs/2306.15251).
+- The comparison with [Poem-Kalogerakis, version 1](https://arxiv.org/abs/2612.14608v1) uses the full text, especially Sections II, IV and V.3. The shared identity after equation (45) concerns pure states.
 
 The search was targeted and has gaps in coverage. Indexed titles, abstracts and full text have different coverage. See [prior work and questions for review](priority.md) for what each comparison can support.

@@ -4,7 +4,7 @@
 
 Kernel R · 20 December 2026 · Research manuscript for review
 
-[Paper, 24 pages](paper.pdf) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Prior work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=24)
+[Paper, 26 pages](paper.pdf) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Prior work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=26)
 
 Every group of $k$ moving sensors sees independent fair bits. If every lamp also receives one fresh common signal per step, how much of yesterday can the whole row remember?
 
@@ -21,8 +21,10 @@ A path and a collection of isolated sites both have $\theta=0$. With a superline
 | [6–11](paper.pdf#page=6) | Observable block marginals, an inequality for imperfect reversal symmetry and a tail condition. | The same spatial sample must serve every value of the common signal. |
 | [12–14](paper.pdf#page=12) | Path witnesses for any positive linear bit budget, and a radius-one witness under a Shannon budget. | The fixed radius in the fair-bit example can depend on the ratio of bits to sensors. |
 | [17–20](paper.pdf#page=17) | Theorem 10 separates paths from isolated sites. | Both families include every size. The memory and reversal maxima need not use the same device. |
-| [21–22](paper.pdf#page=21) | Linear bounds at small positive ratios, open questions and numerical examples. | The sharp coefficient at a given positive ratio remains open here. |
-| [23–24](paper.pdf#page=23) | Related results, references and research roles. | The [priority review](priority.md) records limits of the search. |
+| [21](paper.pdf#page=21) | Proposition 12 bounds the effect of a small positive ratio of shared bits to sensors on paths. | The radius-one question for a strict fair-bit cap remains open. |
+| [21–22](paper.pdf#page=21) | Proposition 13 preserves the prediction formula at every order if $m(k)=o(k)$ bounds the number of possible signal values. | The weights are arbitrary. Exact panels determine the joint law of the interiors. |
+| [23](paper.pdf#page=23) | Finite checks include two rules whose two-site panels agree while the probabilities of 111 differ. | For prediction above order one, the case $m(k)=k$ remains open here. |
+| [24–26](paper.pdf#page=24) | Related work, 24 references and research roles. | The [literature comparison](priority.md) records the scope of the search. |
 
 ## Assumptions and proof status
 
@@ -40,4 +42,4 @@ diff -u checks.txt actual.txt
 sh build.sh
 ```
 
-The Python checks use rational probabilities and floating-point logarithms. They enumerate finite examples, solve small stationary chains directly, and compare the two random-map bounds with stationary pair divergences. The build runs pdfLaTeX twice with shell escape disabled. The checked-in PDF includes the figures and the complete proofs.
+The Python checks use rational probabilities and floating-point logarithms. For the two-value example, they compare the full two-site panels and check the three-site probability gap exactly, both before and after the final noise. They enumerate finite examples, solve small stationary chains directly, and compare the two random-map bounds with stationary pair divergences. The build runs pdfLaTeX twice with shell escape disabled. The checked-in PDF includes the figures and the complete proofs.
