@@ -22,6 +22,8 @@
 
 [Choosing a test, 14 pages](cover.pdf) · [LaTeX source](cover.tex) · [Cover checks](cover.py) · [Expected output](cover-expected.txt)
 
+[When the order is known, 19 pages](choose.pdf) · [LaTeX source](choose.tex) · [Selection checks](choose.py) · [Expected output](choose-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -240,6 +242,16 @@ The [eleventh note](cover.pdf) constructs a family of tests from the encoder alo
 
 [Pages 11–12](cover.pdf#page=11) give a single exact encoder and a single map for which any exact rule using only the indexed answer bits needs $\Omega(n)$ probes. The same lower bound applies to the degree of an exact polynomial in those bits. [Page 13](cover.pdf#page=13) removes the choice for this example using the proposed table. The construction permits an expensive encoder. Finding a cheap choice or weights for arbitrary encoders remains open.
 
+## When must the order be known?
+
+The [twelfth note](choose.pdf) asks how accurately one can choose from the proposed table before seeing the incoming order. A call gives the entire encoder message on any list chosen by the procedure. The error is the probability of missing a uniform correct input.
+
+**One supplied family at the original width.** [Theorem 7](choose.pdf#page=17) keeps the linear map and its 16 attempts unchanged. With $Q$ calls before seeing the order, a nonuniform Boolean circuit of size $O(Q(s+m))$ can select one index with mean miss $O(1/(Q+1))$. This rate is sharp in the worst case over supplied encoders and valid families. With the order available, the rate becomes $2^{-\Theta(q+1)}$ for $q$ calls. [Page 18](choose.pdf#page=18) proves that the 16 attempts may coincide while still meeting the simultaneous bound on every translate.
+
+**Free choice of masks.** For the shorter comparison, [Theorems 2 and 3](choose.pdf#page=4) give the sharp early rate $\Theta_t((Q+1)^{-t})$ for $1\le t\le16$ returned masks. [Page 12](choose.pdf#page=12) gives $\Theta_d((Q+1)^{-2d})$ for a degree-$d$ polynomial over the field of three elements in the attempt bits with zero constant term, $1\le d\le16$. Two groups of $d$ attempts attain this exponent. [Theorem 6](choose.pdf#page=15) gives the tradeoff when some calls come after the order is revealed.
+
+The upper construction tests candidate masks on fixed orders and spends less on each retry. [Pages 6–13](choose.pdf#page=6) give the oracle model, budgets and proof that one exact encoder can obstruct all procedures within the description limit. The encoder may be expensive. The results leave open how to exploit the internal gates of a linear-size encoder or design a better linear family for each encoder.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -283,6 +295,8 @@ python3 -B repair.py > repair-actual.txt
 diff -u repair-expected.txt repair-actual.txt
 python3 -B cover.py > cover-actual.txt
 diff -u cover-expected.txt cover-actual.txt
+python3 -B choose.py > choose-actual.txt
+diff -u choose-expected.txt choose-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -309,12 +323,14 @@ The prediction checks cover 163,840 fixed-word guess pairs and 196,608 tests of 
 
 The cover checks include 8,192 translates, 2,359,296 guess pairs and 6,912 inputs to the grouping and padding step. Among 137 missing-key patterns, 16 give zero modulo three despite a large majority. All 4,769 lists in the prefix check give a unique missing key under the prescribed rule.
 
-Build all eleven PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The selection checks cover 368,640 retry bounds, 40,000 translates of a supplied family and 7,500 tests of the average bound. They verify the encoder on all 65,536 four-row lists, compare 131,072 attempts with the endpoint rule and check 59,049 sums of adaptive trees. The mixed calculation checks 1,235 posterior mixtures and 1,708 probe allocations.
+
+Build all twelve PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
