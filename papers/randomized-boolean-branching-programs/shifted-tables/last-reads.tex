@@ -1,0 +1,776 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Additive counting at the last read},
+ pdfsubject={Deterministic approximation and search for fixed-read oblivious branching programs}}
+\renewcommand{\running}{Additive counting at the last read}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/24b3dd825bc499cc714c7e9ea8bf13e46e9db8c7/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\logp}{\log_2}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\prev}[2]{\hrefp{parallel-avoid}{#1}{#2}}
+\begin{document}
+\linespread{1.38}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{Additive counting at the last read}
+
+\noindent A branching program reads a fixed sequence of input
+bits. Each bit can appear at most $k$ times. Its occurrences
+can interleave arbitrarily with all the others. We give the
+algorithm the transition tables as well as the reading sequence.
+
+\boxnote{\textbf{Result.} For fixed $k$, we can deterministically
+approximate the entire final state distribution to additive
+$\ell_1$ error $\varepsilon$ in time polynomial in the length,
+width and $1/\varepsilon$. Every state given positive mass
+comes with an actual input reaching it.}
+
+\sub{The key comparison}
+Leave a bit symbolic until its last occurrence. Then fix it
+in a small collection of histories. To keep the collection
+small, compare two histories on the \emph{same} assignment
+of the bits still live. The probability of ending the prefix in
+the same state is itself an acceptance probability. Each live
+bit has a later use, hence at most $k-1$ uses in this prefix.
+Synchronizing the two copies preserves that bound.
+
+\sub{From counting to a reply}
+The \prev{2}{preceding note} asks how to choose words
+disagreeing with a sampler on many tapes. One output bit
+computed by such a program suffices. We also give replies for
+all median batches of the first eight replacements without any
+read bound. For later batches, a validation step permits a
+construction from estimates on restricted inputs.
+
+\sub{Scope}
+This is a method using the given program. It supplies neither
+a generator depending only on the reading order nor a general
+algorithm for unrestricted circuits. The constants in the
+polynomial grow with the number of reads.
+
+\topic{A guarantee for the full state distribution}
+\noindent Let $B$ have length $T$ and width $W$. Pad the
+layers to a common state set $[W]$. From a specified starting
+state, at layer $t$ the program reads $x_{i_t}$ and uses
+one of two deterministic maps on $[W]$. The sequence
+$i_1,\ldots,i_T$ is fixed independently of the input.
+Write $n$ for the number of distinct variables read, and $k$
+for the largest number of occurrences of one variable.
+The input bits are independent and uniform. Repeated reads
+always see the same bit. Use a table of transitions at each
+layer and number the variables from one to $n$. All logarithms
+are base two.
+
+\begin{theorem}\label{main}
+Given the program and $0<\varepsilon\le1$, one can compute a
+rational distribution $\widehat p$ on $[W]$ and one input
+for every state of positive $\widehat p$-mass such that
+\[
+  \sum_{j=1}^W|\widehat p_j-\Pr[B(x)=j]|\le\varepsilon .
+                                                               \tag{1}
+\]
+Every supplied input reaches its indicated state. With
+$S=2+T+W+\lceil1/\varepsilon\rceil$ the deterministic time is
+$S^{O((k+1)2^k)}$, apart from reading the precision parameter.
+\end{theorem}
+
+One may round $\varepsilon$ down to a power of two within a
+factor two. Unused inputs can be filled with zero. If $n=0$
+simply evaluate the constant program. If $k=1$ the ordinary
+forward dynamic program gives the exact answer. Keep an
+input for each reached state and extend it on the next fresh
+bit. These are the bases of our recursion.
+
+\begin{corollary}\label{witness}
+For any specified accepting set $A$, its estimated mass has
+error at most $\varepsilon/2$. If the true mass exceeds
+$\varepsilon/2$, the returned inputs include a witness.
+In particular $\varepsilon=1/2$ suffices for the empty or
+half-dense promise.
+\end{corollary}
+\begin{proof}
+The positive and negative parts of the error have equal total
+mass. Thus each is at most $\varepsilon/2$, and the signed
+sum over $A$ lies between their two extremes. If the true
+mass is above $\varepsilon/2$, some accepting state has a
+positive estimate and is backed by an actual word.
+\end{proof}
+
+\sub{An example of the model}
+A program can read $x_1,\ldots,x_n$ and then read them again
+in any permutation. A schedule such as
+$x_1,x_2,x_1,x_3,x_2,x_3$ also has multiplicity two, though
+the first reread precedes the first use of $x_3$. The theorem
+treats both schedules alike.
+
+\topic{Leave the live bits symbolic}
+\noindent After layer $t$ let $F_t$ consist of variables whose
+last use has occurred, and $U_t$ be all other variables, including
+those still unread. For an assignment $a$ on $F_t$ and $v$ on
+$U_t$, write
+\[
+          f_{t,a}(v)=e_{B_{\le t}(a,v)},\qquad
+          p_t(v)=\E_a f_{t,a}(v),
+\]
+where $e_j$ is a unit coordinate vector. Maintain a multiset
+$H_t$ of $M$ assignments on $F_t$. Its average gives a function
+\[
+       \widehat p_t(v)=M^{-1}\sum_{a\in H_t} f_{t,a}(v).
+\]
+We measure error by $\E_v\norm{\widehat p_t(v)-p_t(v)}_1$.
+The functions themselves need never be stored as tables.
+Initially use $M$ copies of the empty assignment.
+
+\sub{An ordinary read}
+A deterministic transition acts by a matrix $P$ with one
+unit column for each state. Thus $\norm{Pz}_1\le\norm{z}_1$.
+For each fixed $v$ both distributions undergo the same
+transition. Leave the multiset unchanged. This costs no error,
+even for a reread.
+
+\sub{A last read}
+If the bit being read for the last time is $b$, write the
+preceding live word as $(b,v)$. The exact new function is
+\[
+           p_t(v)=\tfrac12\sum_{b=0}^1 P_b\,p_{t-1}(b,v).
+\]
+Extending each stored history by both values of $b$ gives
+the same formula with $\widehat p_{t-1}$. Its error relative
+to $p_t$ is at most the preceding error, by the triangle
+inequality and uniform averaging over $b$.
+
+We now have $2M$ assignments. We will retain exactly one child
+per old copy, paying at most $\varepsilon/n$ new error on
+average. Fixing earlier occurrences of $b$ as well as the last
+one is essential.
+
+\topic{Choosing between the two children}
+\noindent The histories before a last read are $a_1,\ldots,a_M$.
+Write $f_{j,b}=f_{t,(a_j,b)}$ and $d_j=f_{j,0}-f_{j,1}$.
+The difference between the retained average and the doubled
+average is
+\[
+          \frac1{2M}\sum_{j=1}^M s_j d_j,\qquad
+          s_j=+1\ \text{for bit zero},\quad s_j=-1\ \text{for bit one}.
+\]
+Use the inner product $\langle f,g\rangle=\E_v f(v)^\top g(v)$
+with squared norm $\norm{f}_{2}^2=\langle f,f\rangle$.
+Every $\norm{d_j}_2^2\le2$.
+
+\begin{lemma}\label{round}
+Suppose each $\langle f_{j,b},f_{i,c}\rangle$ is available
+within absolute error $\tau$. Deterministic choices give
+\[
+    \E_v\norm{\widehat p_t(v)-p_t^{\rm doubled}(v)}_1
+             \le\sqrt{W\left(\frac1{2M}+\tau\right)}.              \tag{2}
+\]
+Here $p_t^{\rm doubled}$ is the average of the $2M$ children.
+\end{lemma}
+\begin{proof}
+Choose signs successively. At step $j$ estimate
+$\langle d_j,\sum_{i<j}s_i d_i\rangle$ using the four terms
+per pair. Take the sign making the signed estimate nonpositive.
+Its signed true value is at most $4(j-1)\tau$. Expanding
+the squared norm at each addition gives
+\[
+           \norm{\sum_j s_j d_j}_2^2\le 2M+4\tau M(M-1).
+\]
+Divide by $4M^2$. For any vector function $g$ we have
+$\E_v\norm{g(v)}_1\le\sqrt{W}\norm{g}_2$ by Cauchy--Schwarz,
+giving (2).
+\end{proof}
+
+All estimates may be correlated. The guarantee uses only
+their individual error bounds. In particular no random choices
+or independence assumptions on the signs are needed.
+
+\sub{The sign computation}
+Write $\widehat G_{j b,i c}$ for the
+estimated inner product of the two indicated children. With
+an empty sum at the first step, compute
+\[
+  u_j=\sum_{i<j}s_i
+    (\widehat G_{j0,i0}-\widehat G_{j0,i1}
+                       -\widehat G_{j1,i0}+\widehat G_{j1,i1}).
+\]
+Keep the child with bit zero if $u_j\le0$, and the child with
+bit one otherwise. In particular the first choice can always
+be zero.
+
+\topic{The comparison consumes one fewer read}
+\noindent The inner products needed on page 4 have a direct
+interpretation,
+\[
+ \langle f_{t,a},f_{t,a'}\rangle
+       =\Pr_{v\in\bits^{U_t}}[B_{\le t}(a,v)=B_{\le t}(a',v)] .
+                                                               \tag{3}
+\]
+For each pair run two copies of the prefix in parallel. At a
+fixed position apply the two transitions prescribed by the
+respective histories. At a live position read the bit once and
+apply the corresponding transition in both copies. Accept on
+the diagonal of $[W]^2$. Fixed transitions can be composed
+into the next or previous live transition, with the appropriate
+change of initial or terminal state.
+
+\begin{lemma}\label{drop}
+The program for (3) has width at most $W^2$, length at most
+$T$ and read multiplicity at most $k-1$.
+\end{lemma}
+\begin{proof}
+Every bit still live has at least one occurrence strictly
+after $t$. At most $k-1$ occurrences are in the prefix.
+The two histories leave the very same positions live. At
+such a position the two state updates share a single query.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}, correctness]
+Induct on $k$ from page 2. At every last read use
+\[
+      M=\left\lceil\frac{W n^2}{\varepsilon^2}\right\rceil,
+      \qquad \tau=\frac{\varepsilon^2}{2 W n^2}.
+\]
+Compute (3) by the induction hypothesis with distribution
+error $\tau$. Even the weaker event error bound $\tau$ suffices.
+Equation (2) costs at most $\varepsilon/n$. By page 3 the
+other operations never increase the accumulated error. There
+are $n$ last reads, and at the end no variable remains live.
+Evaluate every retained full assignment and group by terminal
+state. This proves (1) and the witness property.
+\end{proof}
+
+\sub{Why both copies use the same input}
+In the schedule on page 2, at the end of layer three a
+history fixes $x_1$ and the comparison program reads only
+$x_2$. Suppose the two restricted states are $x_2$ and
+$1-x_2$. Then (3) is zero. Using independent copies of $x_2$
+would give $1/2$. Marginal state distributions at this cut
+are insufficient for choosing the signs.
+
+\topic{Running time and infrequent exceptions}
+\begin{proof}[Proof of Theorem~\ref{main}, running time]
+Index levels from $j=0$. Round each requested precision down
+to a dyadic power within a factor two. Along a chain of
+comparisons the number of variables and the length never
+increase. With width $W_j$ and precision $\varepsilon_j$,
+\[
+ W_j\le W^{2^j},\qquad
+ 1/\varepsilon_{j+1}\le 4W_j n^2/\varepsilon_j^2 .
+\]
+Thus $\log(1/\varepsilon_j)=O((j+1)2^j\log S)$ by iteration.
+All variable indices may be renumbered consecutively.
+
+At each node there are at most $4nM^2$ recursive calls.
+Forming the restricted products, updating signs, and recording
+words all cost polynomial time in $S_j=2+T+W_j+
+\lceil1/\varepsilon_j\rceil$. One may increase each $M$ to
+the next power of two. Child answers are then dyadic, with
+denominator at most the larger of $2^T$ and the child's
+list size. The latter is polynomial in $S_j$ for immediate
+children. Exact comparisons have polynomial bit cost.
+The product of the per-level polynomial bounds over the
+at most $k+1$ levels is $S^{O((k+1)2^k)}$.
+\end{proof}
+
+\sub{Conditioning the most frequently read variables}
+For any integer $b\ge1$ fix all variables occurring more than
+$b$ times. Their number $h$ is at most $(T-n)/b$ since each
+uses at least $b$ extra reads. Average the $2^h$ conditional
+answers and extend their witnesses. The error stays at most
+$\varepsilon$, in time
+\[
+                        2^h S^{O((b+1)2^b)}.
+\]
+This handles logarithmically many exceptional variables for
+fixed $b$ in polynomial time. For $T,W,1/\varepsilon$ polynomial
+in $n$, take $b=\lfloor\log n-4\log\log n\rfloor$ for large $n$.
+The logarithm of the time is at most
+$(T-n)/b+O(n/\log^2 n)$. In particular the time is
+subexponential when $T=o(n\log n)$.
+
+\topic{A certificate for smaller lists}
+\noindent Often only a fraction of the $M$ pairs need a choice.
+Two histories giving the same state on \emph{every} live
+assignment may be merged by adding their counts. They agree
+under all future transitions because the fixed variables
+never recur. Keep one actual representative.
+
+\sub{An inexpensive sufficient test}
+Compose the fixed transitions in the prefix. Label the final
+states by distinct names. Move backwards, giving each node
+the name of its triple (variable, left name, right name)
+in a common dictionary. If the two names agree, inherit that
+name. Equal names at the start imply pointwise equality by
+induction, even with repeated variables. Missing a possible
+merge only increases the work.
+
+\sub{Count the unmatched pairs}
+Split every even part of a count equally between the children.
+Skip pairs of identical children. Let $h$ be the remaining
+number of choices. Compute the estimated squared norm $Q$
+from the actual signs, with diagonal terms
+$2(1-\widehat{\langle f_{j,0},f_{j,1}\rangle})$ and twice
+each signed cross term. For comparison error at most $\rho$,
+the true squared norm is at most
+\[
+ C=\min\{2h+4\rho h(h-1),\
+                  Q+2\rho h+4\rho h(h-1)\}.
+\]
+The first bound is page 4 with $h$ terms. The second charges
+$2\rho$ per diagonal and $8\rho$ per unordered pair. Add
+$\sqrt{WC}/(2M)$ to the running error, rounding upwards.
+For $k=2$ comparisons are exact, so $\rho=0$.
+
+\sub{Stopping}
+The implementation doubles $M$ from one up to
+$\lceil4Wn^2/\varepsilon^2\rceil$, using comparison precision
+$\varepsilon^2/(8Wn^2)$. Stop as soon as the sum certifies
+the requested error. At the final cap the analytic bound
+is $\varepsilon/2$, even if numerical rounding of the square
+roots gave a larger value. This variant also has polynomial
+cost for fixed $k$.
+
+\topic{Two limits of the guarantee}
+\sub{The local squared error can be exact}
+\noindent For $M=2^d$ consider the $M$ histories
+$s\in\F_2^d$, each once, with live bits $v\in\F_2^d$.
+Read $s_i,v_i$ in pairs and accumulate $s\cdot v$ in a
+parity bit. A second bit holds $s_i$ temporarily. Now read a
+fresh bit $b$ and toggle the parity by $b$. Read all $v_i$
+again later, so that they are still live at this cut.
+The two children give the two output labels of
+$b+s\cdot v$ over $\F_2$.
+
+For arbitrary signs $\sigma_s$ the signed sum of differences is
+\[
+      (e_0-e_1)\sum_s\sigma_s(-1)^{s\cdot v}.
+\]
+Orthogonality under uniform $v$ gives squared norm $2M$
+for every choice of signs. After division by $2M$ the mean
+squared error is exactly $1/(2M)$. This is a local example
+with a specified multiset. It gives no lower bound for
+the final error, the $\ell_1$ conversion, or other algorithms.
+
+\sub{Why the additive qualification matters}
+Given a CNF formula with no unused variables, replace every
+literal occurrence by its own bit with the original polarity.
+First read these bits in clause order. Keep a flag for whether
+completed clauses passed and one for the current clause.
+Then read the same bits grouped by original variable, checking
+that the copies within each group agree. The first value in a
+group fits in one bit. Group boundaries are known at compile
+time. Constant width and two reads suffice.
+
+Every satisfying assignment gives exactly one accepting word
+and conversely. For $a$ original variables and $c$ occurrences
+the acceptance probability is the number of satisfying
+assignments divided by $2^c$, at most $2^{a-c}$. Even duplicating
+each clause can make this bound exponentially small. A search
+guarantee for dense acceptance leaves such instances open.
+
+\topic{Answering a question from one output bit}
+\noindent In the \prev{2}{parallel query note} a question is
+an explicit circuit $A:\bits^r\to\bits^N$, $r\ge2$.
+For fixed rational $0<\gamma<1$ put $h=\lfloor r^\gamma\rfloor$.
+A word $y$ is valid when
+\[
+                  |\{u:A(u)\ne y\}|\ge2^h .                   \tag{4}
+\]
+At most one word can fail, since failure requires probability
+strictly greater than $1/2$.
+
+\begin{proposition}\label{reply}
+Suppose an output bit of $A$ is supplied as an oblivious
+program of fixed read multiplicity. One can give a valid answer
+deterministically in polynomial time in the explicit data
+and $N$.
+\end{proposition}
+\begin{proof}
+First suppose $h\le r-2$. Estimate the probability that this
+bit is one using Theorem~\ref{main} with $\varepsilon=1/8$.
+Write the opposite of the estimated majority at that position,
+breaking ties arbitrarily. Fill the other positions with zeros.
+The true disagreement probability is at least
+$1/2-1/16=7/16$, whereas $2^{h-r}\le1/4$.
+
+If $h=r-1$, compute the exact majority by enumeration.
+This case occurs only at bounded lengths for fixed $\gamma$,
+since $r^\gamma/r$ tends to zero. Disagreement is then at
+least $1/2$.
+\end{proof}
+
+\sub{A batch of questions}
+If just one valid word in a batch suffices, it is enough to
+supply one such bit at one identified position of one question.
+Other replies can be arbitrary. The same proof allows the
+exceptions on page 6.
+
+\boxnote{The sampler implementing a question can contain many
+copies of the original predicate. A read bound on the predicate
+alone does not give the required representation of a sampler
+output bit. Pages 10--14 address that case separately.}
+
+\topic{The particular batches in the reduction}
+\noindent We use the case $E=w-1$ of the \prev{13}{preceding
+construction}. Each replacement of $t$ bits takes $R$ rounds
+of $w$ questions, all using the median rank. Put $s\ge
+\max(2,m,\mathrm{size}(D))$ for the original predicate $D$ on
+$m$ bits, $t=C\lceil\log s\rceil$ with fixed $C$, and
+\[
+ L=2^t,\quad \eta=2^{-\lceil\log s\rceil-6},\quad
+ p=\eta^2/(16L),\qquad R=\min\{j:((1+\xi)/2)^j<p\}
+\]
+for fixed $0<\xi<1/2$. A message $Y$ has $R$ blocks of
+$w$ words of $N$ bits each. Use the field construction on
+\prev{7}{page 7}, denoting its fixed dimension by $j$ here.
+Pad the bits as a table on a grid of side $B$ in $\F_q^j$.
+Its interpolation $P_Y$ has total degree at most $d=j(B-1)$.
+For uniform $\omega=(z,b)\in\F_q^j\times\F_q$, let
+$h_Y(\omega)=\pi(bP_Y(z))$ with $\pi$ a binary linear projection onto
+$t$ bits. Write $P_0(\omega)$ for the already chosen input
+prefix, and $v$ for a uniform suffix. For prior messages
+$Y_1,\ldots,Y_{i-1}$ the prefix at replacement $i$ is exactly
+the concatenation of the $h_{Y_l}(\omega)$ for $l<i$.
+In particular, once $v$ and this prefix are fixed, $D$ has
+no other access to $\omega$. Use uniform $a\in\bits^t$ and define
+\[
+ \begin{split}
+ f_{\omega,v}(a)&=D(P_0(\omega),a,v),\\
+ \Delta_v(Y)&=\E_\omega[f_{\omega,v}(h_Y(\omega))
+                                 -\E_a f_{\omega,v}(a)],\\
+ \Delta(Y)&=\E_v\Delta_v(Y).
+ \end{split}
+\]
+
+\sub{The raw sampler}
+Draw $v$ and run the \prev{8}{line decoder}. For every $Y$
+with $|\Delta_v(Y)|\ge\eta/2$ the recovery probability is at
+least $1/2$. Filter by this threshold and remove duplicates.
+Assign each retained $Y$ mass $\Delta_v(Y)^2/(4L)$ and put the
+remainder on zero. Call this raw output $\mathcal W$.
+By the \prev{10}{second moment argument}, for every message,
+\[
+ |\Delta(Y)|\ge\eta \quad\Longrightarrow\quad
+                \Pr[\mathcal W=Y]\ge 3p/2 .                     \tag{5}
+\]
+
+\topic{A first batch for every predicate}
+\sub{How much probability goes to zero?}
+\noindent Use the inner product averaging over $\omega$ and
+summing over $a$. Let $e_Y=\ind[a=h_Y(\omega)]-1/L$.
+By the \prev{7}{list estimate}, different vectors have inner
+products in $[0,d/q]$ and squared norms at most one. For each
+$v$ the list length $r_0$ is at most $8L/\eta^2$, with
+$r_0d/q\le1$. Center each row of $f_{\cdot,v}$ by its average
+over $a$. This leaves every $\Delta_v$ unchanged. Each row
+now has squared norm at most $L/4$ by the variance bound.
+Consequently
+\[
+        \sum_{Y\text{ on the list}}\Delta_v(Y)^2
+            \le (1+r_0d/q)L/4 \le L/2 .
+\]
+Thus $\Pr[\mathcal W=0]\ge7/8$, even before accounting for
+decoder failures.
+
+\sub{Following the original sorters}
+Each intermediate question takes its position from the median
+block of $H=\lceil100/(\xi/4)^2\rceil$ draws. Each draw uses
+the next block of the first of $J=\lceil100H/p\rceil$
+independent samples matching the selected prefix, defaulting
+to zero. In round one the prefix is empty. The probability of
+at most half zero blocks is at most $1/(4H(3/8)^2)<0.1$.
+By the \prev{12}{amplification argument} the zero word is
+invalid in (4) at every position. Every nonzero reply is valid.
+
+\boxnote{Put $\nu=1/(100HJ)$. If the selected first block has
+probability at most $\nu$, every later sorter sees only defaults
+with probability at least $1-HJ\nu=0.99$. Nonzero replies
+then work through the entire replacement.}
+
+For the very first replacement there is no prefix in $D$.
+For $Y\ne0$, multiplication by uniform $b$ gives a uniform
+label except on at most $d/q$ of the $z$'s. Thus
+$|\Delta_v(Y)|\le d/q<\eta/2$ and the raw sampler is zero.
+Here all rounds work without any change.
+
+\topic{Eight complete replacements without validation}
+\noindent At replacement $i$, denote the earlier messages by
+$Y_1,\ldots,Y_{i-1}$, using the common grid, seed and field.
+Choose a first word outside the binary span of their first
+words. This is possible by elimination since $N>m$. Use it
+at every position of every round in this replacement.
+
+\begin{proposition}\label{span}
+This rule gives valid replies to all original median questions
+in the first eight replacements for every predicate. At any
+step it suffices that, except on a fraction at most $\nu$ of
+suffixes $v$, the normalized Walsh coefficients of
+$D_v(x_1,\ldots,x_i)=D(x_1,\ldots,x_i,v)$ satisfy
+\[
+           (d/q)\sum_{\chi:\chi_i\ne0}
+               |\widehat D_v(\chi)|<\eta/2 .
+\]
+Each $x_l$ is a $t$-bit block. Normalization uses uniform
+averages on these $i$ independent blocks.
+\end{proposition}
+\begin{proof}
+For any completion $Y_i$ of the chosen first word, $P_{Y_i}$
+is outside the $\F_q$-span of the preceding polynomials.
+Indeed evaluation on first-word grid positions gives the
+binary vectors, whose rank is unchanged by field extension.
+
+Fix a nonzero binary linear functional $\phi$ on $\F_q$.
+Write $\chi_l\cdot\pi(x)=\phi(c_l x)$ with unique $c_l$,
+since multiplication by a nonzero element is invertible.
+Since $\pi$ is surjective, $\chi_i\ne0$ gives $c_i\ne0$. Averaging the joint character
+of the $i$ labels over $b$ gives the indicator that
+$\sum_l c_l P_{Y_l}(z)=0$. This nonzero polynomial vanishes
+on at most a $d/q$ fraction of points. Terms with $\chi_i=0$
+cancel in the difference defining $\Delta_v$. Fourier inversion
+therefore bounds $|\Delta_v(Y_i)|$ by the displayed left side.
+
+For $i\le8$ the coefficient sum is at most $L^{i/2}\le L^4$
+by Parseval and Cauchy--Schwarz. The original $q\ge1024(d+1)(2L/\eta)^4$
+suffices. Under either hypothesis, the raw sampler outputs
+the chosen first word with probability at most $\nu$ by its
+list filter. Page 11 completes the proof.
+\end{proof}
+
+\topic{Validating one sampled message}
+\noindent For a rule covering all replacements change only the raw
+sampling step and allow a constant factor increase in the
+field size. Take the next power of two at least
+$1024(d+1)(\eta/(8L))^{-4}$ for $q$ from the outset.
+Keep zero unchanged. Given one nonzero output $Y$ of
+$\mathcal W$, estimate $\Delta(Y)$ by the average of
+$K=\lceil32/(\eta^2\nu)\rceil$ fresh independent values
+\[
+          D(P_0(\omega),h_Y(\omega),v)-D(P_0(\omega),a,v).
+\]
+Here $\omega,v,a$ are uniform independently, with the same
+$\omega,v$ on both sides. Retain the output if the absolute
+average is at least $\eta/2$. Otherwise return zero.
+Call the resulting sampler $\mathcal W'$.
+
+\begin{lemma}\label{validate}
+The probability of zero remains at least $7/8$. Also
+\[
+ \begin{split}
+ |\Delta(Y)|\ge\eta &\ \Longrightarrow\ \Pr[\mathcal W'=Y]\ge p,\\
+ \Pr[\mathcal W'\ne0,\ |\Delta(\mathcal W')|<\eta/4]&\le\nu .
+ \end{split}
+\]
+\end{lemma}
+\begin{proof}
+Conditional on the proposed $Y$, the variance of the average
+is at most $1/K$. The probability of an error at least
+$\eta/4$ is at most $16/(K\eta^2)\le\nu$. In (5) at least
+a fraction $1-\nu$ survives. For small absolute means,
+average the failure bound over the single proposed word.
+There is no factor for the number of possible messages.
+\end{proof}
+
+\sub{Cost in the question circuit}
+$K$ is polynomial in $s,w,L,1/\xi$. For each trial select
+the known prefix from one table of $q^{j+1}$ entries. Evaluate
+the interpolant at $z$ by the product Lagrange formula with
+$B^j$ terms, using balanced sums. This costs $q^j$ times
+a polynomial in $q,j,s,w,L,\log N,1/\xi$, with only the
+polynomial factor in depth and random bits. The choices on
+\prev{11}{pages 11--12} still apply after increasing constants.
+
+\topic{Finding a first word deterministically}
+\begin{theorem}\label{batch}
+For the validated batches, deterministic entrywise estimates
+within $\eta/32$ of $F_\omega(a)=\E_v f_{\omega,v}(a)$ suffice
+for polynomial-time construction of valid replies throughout
+one replacement. The estimates are available when $D$ is a
+supplied fixed-read oblivious program of polynomial width and
+length.
+\end{theorem}
+\begin{proof}
+Use rational estimates of polynomial bit length clipped to
+$[0,1]$. Compute the list of messages whose absolute score
+against this table is at least $\eta/8$. Each score differs
+from $\Delta(Y)$ by at most $\eta/16$. The list therefore
+includes all $Y$ with $|\Delta(Y)|\ge\eta/4$. The Gram
+bound on \prev{7}{page 7} gives length at most $128L/\eta^2$,
+using squared norm at most $L$.
+
+For clarity, the \prev{8}{recovery proof} works for this
+rational table. Try every nonzero character. A qualifying
+message gives one correlation at least $\lambda=\eta/(8L)$
+in magnitude by Fourier inversion. The point lists and line
+interpolation use this $\lambda$. The anchor error estimate
+on \prev{9}{page 9} gives some anchor with error fraction at
+most $1/16$ when the correct value is tried. Enumerate
+all $q^j$ anchors and $q$ values. For each grid point take a
+majority over \emph{all} $q^j$ directions in the correction
+step. At least $3/4$ are correct for that trial. Check the
+padding and exact estimated scores, removing duplicates.
+All enumeration costs are polynomial in $s$ for fixed parameters.
+
+Take a nonzero $N$-bit word absent from the first words of the
+list, trying consecutive positive integers. The alphabet is
+large enough above the original constant cutoff, increased
+if needed. Repeat this word at every position in every round.
+By Lemma~\ref{validate} the first block has mass at most
+$\nu$ under $\mathcal W'$. Page 11 proves validity throughout.
+Fixing the prefix and current block in $D$ preserves the read
+bound, so Theorem~\ref{main} supplies the estimates.
+\end{proof}
+
+\topic{A shared first word and a remaining obstacle}
+\sub{Individual scores can miss an entire prefix}
+\noindent Here is a small example for arbitrary row tables.
+Take $z,Y\in\F_2^8$, use the bit $h_Y(z)=Y\cdot z$, and let
+$v$ be uniform on four bits. Write $T_v$ for the concatenation
+of $1001$ and $v$. Define
+\[
+           f_{z,v}(a)=\ind[a=h_{T_v}(z)].
+\]
+Orthogonality gives $\Delta_v(Y)=\tfrac12\ind[Y=T_v]$.
+Each absolute mean is at most $1/32$. With full recovery
+and any positive list threshold at most $1/2$, the squared
+weight rule puts mass $1/32$ on messages beginning with
+$1001$, since $L=2$. All sixteen messages in this family
+have individual raw mass only $1/512$.
+
+With $d'$ free bits in place of four, the largest mean is
+$2^{-d'-1}$ and the common prefix still has mass $1/32$.
+The example concerns the weighted rule on row tables. It
+does not rule out a different method for the original
+sorters. Page 13 controls the total surviving probability of
+small-mean messages directly.
+
+\sub{Where entrywise estimation is expensive}
+If $D$ ignores the prefix and current block and runs an
+arbitrary predicate $G$ on $v$, every entry of $F$ equals
+the acceptance probability of $G$. Yet every score vanishes.
+Even estimating a specified score can require estimating that
+probability. Take
+\[
+          D(P_0,a,v)=\ind[a=0]G(v),\qquad
+          \Delta(0)=(1-1/L)\Pr[G(v)=1].
+\]
+In each example the first word can be chosen without estimating
+this number when the remaining structure is known. The latter
+example uses uniformity outside the zeros of $P_Y$ for every
+nonzero $Y$. A general construction might therefore avoid
+computing the table. Theorem~\ref{batch} gives a sufficient
+condition only.
+
+\topic{Finite checks and a longer example}
+\noindent Run \texttt{python3 check\_last\_reads.py} and compare
+its output with \texttt{last-read-results.txt}. The script uses
+integer arithmetic and rational probabilities. Randomness is
+used only to generate reproducible test instances.
+
+\sub{All width-two tables on two bits}
+For each of three schedules, fix the starting state at zero
+and try all $16^4$ transition tables. Use list size three to
+force rounding. Check the actual final error against the
+computed bound and rerun every returned word. The last column
+counts programs ending in state one with probability at
+least half.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Reading sequence & Programs & Dense\\
+\midrule
+$0,1,0,1$ & 65,536 & 45,184\\
+$0,1,1,0$ & 65,536 & 45,952\\
+$0,0,1,1$ & 65,536 & 46,592\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sub{Testing the recursion}
+Across 135 shuffled programs with two, three or four reads
+per bit, small prescribed caps give 120 runs with nonzero
+error. The script checks 603 intermediate distributions on
+all live assignments and checks the comparison estimates.
+At requested error $1/4$, 29 certified runs still have
+nonzero final error. We also check 270 replies from page 9
+and the examples on pages 8 and 15 concerning orthogonality
+and a shared first word.
+
+For page 12 the script uses $\F_{16}$, four-bit messages,
+a grid of four points and two-bit labels. In 2,408 triples
+the leading three bits of the final message lie outside the
+span of the two earlier prefixes. All 115,584 relevant
+character averages lie in $[0,3/16]$, attaining the upper bound.
+
+\sub{A program on 96 bits}
+For 48 pairs $(a_i,b_i)$ compute the OR of the products $a_i b_i$
+and of the parity of all $b_i$. In groups of four, read each
+$b_i,a_i$ and then reread the four $b_i$ for parity.
+Width eight and 144 layers suffice. The rejection probability
+is $((3/4)^{48}+(1/4)^{48})/2$ by the even part of the binomial
+expansion. The algorithm estimates acceptance as $1023/1024$
+with certified $\ell_1$ error below $0.071$. An accepting word
+is verified directly.
+
+\topic{Scope and related work}
+\sub{What information the algorithm uses}
+\noindent The computation of (3) uses the entire transition
+tables. Even programs reading variables in identical order
+can give different signs. The final words and weights depend
+on the given program. Neither the space usage nor the length
+of an independent random seed is optimized here.
+
+Gurjar and Volk [GV] construct pseudorandom generators for
+oblivious programs with known reading sequence, including
+the linear length setting. Doron and Lang [DL] report improved
+generators for the known-sequence model. Such a generator
+must work across transition tables. The algorithm here only
+approximates the given program.
+
+\sub{What the number eight means}
+The field size in the previous note already covers eight
+replacements. Raising the fixed power of $L$ in that choice
+covers any fixed number, with a corresponding increase in the
+time exponent. Since each replacement handles $O(\log s)$
+bits, this argument by itself only removes $O(\log s)$ bits
+in polynomial time for general predicates.
+
+\sub{Which parts depend on previous notes?}
+Pages 2--9 are independent of the sampler construction.
+Pages 10--14 use the earlier \prev{2}{parallel query note},
+especially the decoding estimates on pages 7--9 and the
+conversion to an explicit question on pages 11--12.
+The validation step is a modification of the raw sampler.
+It preserves the required probability threshold and hence
+the round count. When the original predicate already has
+the representation in Theorem~\ref{main}, the direct witness
+procedure on page 2 is simpler.
+
+\sub{References}
+\begin{description}[leftmargin=3em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[GV]}] R.~Gurjar and B.~L.~Volk.
+\href{https://arxiv.org/abs/1708.02054}{Pseudorandom Bits
+for Oblivious Branching Programs}. 2017.
+\item[{[DL]}] D.~Doron and Y.~Lang.
+\href{https://eccc.weizmann.ac.il/report/2026/210/}{Improved
+Pseudorandom Generators for Read-$k$ Branching Programs}.
+ECCC TR26-210, 2026.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and asked
+for a construction of the replies. ChatGPT (OpenAI) developed
+the arguments, wrote the note and implemented the checks.
+The proofs await independent review. No claim of priority or
+formal verification is made.
+\end{document}

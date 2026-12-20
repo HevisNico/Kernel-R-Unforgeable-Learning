@@ -195,6 +195,17 @@ For an arbitrary circuit on $m$ bits, find an accepting input whenever at least 
 - [Pages 6–13](parallel-avoid.pdf#page=6) replace several random bits at once. The sampler weights recovered messages by squared bias. All earlier tables are explicit. Even one valid answer per batch suffices in at most $(1+\varepsilon)m$ rounds.
 - [Pages 14–16](parallel-avoid.pdf#page=14) show sharpness of the mass bound for unrestricted tables, check a small analogue on all four-bit truth tables and compare the weakest reply guarantee with avoiding one long word. The reduction leaves the deterministic implementation of the replies open. The proofs await independent review.
 
+## Additive counting at the last read
+
+[Research note, 17 pages](last-reads.pdf) · [LaTeX source](last-reads.tex) · [Algorithm and finite checks](check_last_reads.py) · [Recorded output](last-read-results.txt)
+
+An oblivious branching program reads a fixed sequence of bits. Given its transition tables, we estimate the entire final distribution and return a real input for each state assigned positive mass. With at most $k$ reads per variable, the time is polynomial in the length, width and inverse additive error for fixed $k$. Occurrences may interleave arbitrarily.
+
+- [Pages 2–6](last-reads.pdf#page=2) keep each bit symbolic until its final use. The comparison of two histories on the same live input is a product program with one fewer read per remaining variable. The additive error bound gives a witness for dense acceptance.
+- [Pages 7–9](last-reads.pdf#page=7) give a certificate for shorter lists, an example attaining the local squared error and a way to answer a sampler question when just one output bit has the stated representation.
+- [Pages 10–12](last-reads.pdf#page=10) give valid replies for the first median batch of every replacement and for all batches of the first eight replacements for any predicate in the parallel query construction. The latter covers only a logarithmic number of input bits.
+- [Pages 13–17](last-reads.pdf#page=13) add a validation step to the sampler. For this variant, estimates of the original predicate on restricted inputs suffice to answer all median batches. The general construction of the replies remains open. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -359,6 +370,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [last-read note](last-reads.pdf#page=3), check contraction before compression, the four terms in the sign choice, synchronization of the two prefixes, the field extension on page 12 and conditioning on just one proposed message on page 13.
 - In the [parallel query note](parallel-avoid.pdf#page=3), check how invalid answers are charged per round, the common suffix and shared directions on pages 6–10, the batched table reads on page 12 and the comparison of thresholds on page 16.
 - In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
 - In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
@@ -443,6 +455,9 @@ python3 check_functional_cuts.py | diff -u functional-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
 pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
 python3 check_parallel_avoid.py | diff -u parallel-avoid-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
+pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
+python3 check_last_reads.py | diff -u last-read-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -505,6 +520,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Circuit cuts](check_input_cuts.py) | Transcript counts, public signals, directed separators, expansion after peeling, grid costs and partial selections | [input-cut-results.txt](input-cut-results.txt) |
 | [Private inputs](check_functional_cuts.py) | Period spaces, optimal allocations, group selection, quadratic counts, reversible changes, affine restrictions and weight scores | [functional-cut-results.txt](functional-cut-results.txt) |
 | [Parallel queries](check_parallel_avoid.py) | Quantile intervals, exact rank tails, error budgets, line anchors, weighted sampler and two replacements on all four-bit tables | [parallel-avoid-results.txt](parallel-avoid-results.txt) |
+| [Last reads](check_last_reads.py) | 196,608 width-two programs, live distributions, recursive comparisons, a 96-bit witness and finite-field character bounds | [last-read-results.txt](last-read-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
