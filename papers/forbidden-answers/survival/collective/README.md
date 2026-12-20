@@ -15,6 +15,8 @@
 
 On the first graph the six passing the second test also pass the first. On the second graph all six fail the first. [The proof and construction](span.md#what-one-outside-edge-changes) give the sharp initial count for every batch size in this setting.
 
+**[What does it cost to forget the order of resets?](state-cost/)** In an addressed list, the minimum state for all later tests has exactly half as many bits as the input. Producing that state takes superlinear circuit size using the cited tagged-permutation bound. The [fixed graph comparison](state-cost/main.pdf#page=6) explains the role of addresses and gives a separate gate bound for computing a short state with one activation bit per edge.
+
 ## A decision using only relations
 
 Let $\mathcal C(G)$ be the set of proper three-colorings and $Z(G)=|\mathcal C(G)|$. For an edge subset $F$, let $c(F)$ count the components on the full vertex set, including isolated vertices. The [classical subgraph expansion of the chromatic polynomial, Theorem 1.2 in Section 1.4](https://iuuk.mff.cuni.cz/~andrew/VKKI.pdf) gives

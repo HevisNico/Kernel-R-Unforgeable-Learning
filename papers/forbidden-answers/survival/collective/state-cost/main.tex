@@ -1,0 +1,279 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What does it cost to forget the order of resets?},
+ pdfauthor={Kernel R},pdfsubject={Addressed batches, exact states and circuit size}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What does it cost to forget the order of resets?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\Surv}{\operatorname{Surv}}
+\newcommand{\supp}{\operatorname{supp}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont What does it cost to forget the order of resets?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+\vspace{2pt}
+\textbf{Abstract.}
+Two batches have the same effect if every later test gives the same answer on both. How many gates does it take to represent just this effect? We study a fixed family of three-coloring graphs with disjoint edge insertions. Each record contains a row address and a mask of simultaneous writes. There are $2m$ input bits and exactly $2^m$ distinguishable effects.
+
+Using OpenAI's bound for tagged permutations~\cite{tag}, we obtain a lower bound of $\Omega(m(\log m)^\sigma)$ gates for some $\sigma>0$ on \emph{every} exact $m$-bit encoder. The decoder may be arbitrarily expensive. Any linear-size encoder must assign a growing number of different messages to reorderings of some batch with distinct addresses. Even a single survival bit for a simultaneous continuation has the superlinear lower bound.
+
+\section{A cell with two possible insertions}
+The old graph has one hub adjacent to every other vertex. For each cell make three centers $u,v,z$ and put in the old edge $uv$. Prepare the two requests $uz$ and $vz$ by attaching a private leaf at each end of each request. To activate a request, join its two leaves. All leaves are present initially and adjacent to the hub. After fixing the hub color two colors remain. Each leaf takes the color opposite to its center, so the inserted edge makes the two centers differ.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\draw[ink,very thick] (0,0)--(2.4,0);
+\draw[deep,line width=1.2pt] (0,0)--(1.2,1.4);
+\draw[orange!80!black,line width=1.2pt,dashed] (1.2,1.4)--(2.4,0);
+\foreach \x/\y/\n/\a in {0/0/u/east,2.4/0/v/west,1.2/1.4/z/south}{
+\fill[ink] (\x,\y) circle (.075);
+\node[anchor=\a,inner sep=4pt] at (\x,\y) {$\n$};}
+\node[deep,anchor=east] at (.55,.84) {write};
+\node[orange!80!black,anchor=west] at (1.86,.84) {test};
+\node[ink] at (1.2,-.26) {old edge};
+\node[align=left,anchor=west,text width=7.6cm] at (4,.57) {The picture shows the centers. Each request uses its own pair of leaves. Either request alone is feasible. Together they close an odd cycle.};
+\end{tikzpicture}
+\end{center}
+This implements the disjoint insertions of~\cite{collective}. Different cells share only the hub. Write $T$ for the array of active writes and $Q$ for the array of requested tests. There is a surviving coloring precisely when
+\[
+             \Surv(T,Q)=\prod_c(1-T_c Q_c)=1 .
+\]
+In particular a single test can read the complement of any entry. Every batch of writes alone survives. For the rest of the paper a repeated request denotes one insertion.
+
+For example, the masks $01$ and $10$ at the same address have the effect of $11$ there. A test of either position then fails. Exchanging the two writes changes no later answer.
+
+\textbf{The input convention matters.} Given the two arrays explicitly, $2m-1$ binary gates suffice for the very same decision. Our superlinear result charges the work of interpreting addresses. Section~\ref{sec:fixed} explains why changing this convention would require another argument.
+
+\topic{A minimum state costs more than linear size}\label{sec:encode}
+Let $w\ge2$, $n=2^w$, $m=nw$ and $[n]=\{0,\ldots,n-1\}$. A batch $D$ consists of $n$ records $(a_i,x_i)$ with $a_i\in[n]$ and $x_i\in\bits^w$. Write all the ones of $x_i$ into row $a_i$ of a blank array. Within each row the operation is coordinatewise OR, with empty OR equal to zero.
+\[
+       T(D)_{j,b}=\bigvee_{i:\,a_i=j} x_{i,b}.
+\]
+An encoder $E$ is exact if a decoder can compute $\Surv(T(D),Q)$ from $E(D)$ and $Q$ for every $D,Q$. Single-cell continuations already imply that $E(D)=E(D')$ forces $T(D)=T(D')$. Conversely this implication suffices. Writing one record in each row realizes every array.
+
+\begin{theorem}\label{th:main}
+The minimum fixed length is $m$ bits. For some absolute $\sigma>0$ and all sufficiently large $w$, every exact encoder at this length needs $\Omega(mw^\sigma)$ gates. The same holds at any length if reordering the records of a batch with distinct addresses always preserves the message.
+\end{theorem}
+We count arbitrary two-input Boolean gates in acyclic circuits with free constants, complemented wires, arbitrary sharing and unrestricted depth. We charge only gates of the encoder.
+
+\subsection{External input and circuit convention}
+Put $H=2^a$. The bit $\Tag_a$ takes $H$ address-payload pairs $(j_i,p_i)$ and $H$ ordered payloads $y_j$, all fields of $a$ bits. It accepts if the addresses form a permutation and $p_i=y_{j_i}$ for every $i$. Use the following external result over $\F_3$ from OpenAI~\cite{tag}.
+For some $\sigma>0$ and all large $a$, every exact trivalent bit tensor network computing $\Tag_a$ needs at least
+\[
+                         H a^{1+\sigma} \quad\text{vertices}.
+\]
+A trivalent network uses tables on at most three bits, sums over internal wires and multiplies local entries. Bits on external wires are arguments of the resulting function. A Boolean circuit with $s$ gates on $p$ bits and one output gives such a network with $O(s+p)$ vertices. Use the zero-one graph of each gate, equality trees for multiple uses and a pin to one at the output. Each accepted assignment has a unique internal extension. Free input wires can be terminated by all-ones tables.
+
+\subsection{Proof of Theorem~\ref{th:main}}
+At length $m$, each of the $2^m$ tables needs its own nonempty set of messages. These sets are disjoint, so each has exactly one member. The array itself is an optimal encoding.
+
+Use $a=w-1$. In the first half of the rows write $(j_i,1p_i)$, prefixing the address with zero and the payload with a one. In a reference list write $(j,1y_j)$ in order. Fill the second half of both lists identically, once per remaining address with zero payload. Equality of the arrays forces every first-half address to occur by the leading ones. There are just $H$ records there, hence they form a permutation and payloads must agree. On acceptance the two lists differ only by order.
+
+Thus equality of the two messages computes $\Tag_a$ under either hypothesis. Even with many output wires it suffices to compare one copy of each underlying input or gate used as an output. The cost is $O(s+m)$. Since $H a^{1+\sigma}=\Theta(mw^\sigma)$, the external bound proves the claim. \hfill$\square$
+
+\topic{One simultaneous question is enough}\label{sec:survival}
+Could a circuit avoid constructing the state altogether? Give it all the writes and all the tests at once. It can interleave them in any way and return just the survival bit.
+
+\begin{theorem}\label{th:bit}
+On the $3m$ input bits $(D,Q)$, every circuit computing $S(D,Q)=\Surv(T(D),Q)$ needs $\Omega(mw^\sigma)$ gates. A single specified cell, even chosen by an input index, takes $O(m)$ gates.
+\end{theorem}
+\begin{proof}
+Let $G(D,Y)$ be the zero-one indicator of $T(D)=Y$. At each cell use the following matrices, with rows and columns in bit order $0,1$.
+\[
+           K=\begin{pmatrix}1&1\\1&0\end{pmatrix},
+      \qquad K^{-1}=\begin{pmatrix}0&1\\1&-1\end{pmatrix}.
+\]
+The two tensors are related by an invertible change on each test bit.
+\begin{align*}
+ S(D,Q)&=\sum_Y G(D,Y)\prod_c K_{Y_c,Q_c},\\
+ G(D,Y)&=\sum_Q S(D,Q)\prod_c (K^{-1})_{Q_c,Y_c}.
+\end{align*}
+The first identity follows by selecting the unique table. In the second identity each cell sums to a Kronecker delta. In a network the second line appends just $m$ two-leg tables. The contraction takes place inside the tensor model. We use only one copy of the circuit.
+
+The padding on page~\pageref{sec:encode} realizes $\Tag_{w-1}$ by substituting bits and constants into $G$, with $O(m)$ additional vertices. Therefore a circuit for $S$ of size $s$ would give a tagged network of size $O(s+m)$. This proves the lower bound. For a query at cell $(j,b)$, compare each address to $j$ and select bit $b$ with a binary multiplexer. The work per record is $O(w)$. OR the matches with a selected one and complement the result.
+\end{proof}
+
+\subsection{One insertion per record}
+A second presentation keeps each request to a single edge. Use $H^2$ cells indexed by an $a$-bit address and an $a$-bit value. Activate the cells $(j_i,p_i)$ from an arbitrary list of length $H$. For each address $j$ the continuation may test the one cell $(j,y_j)$ or skip it according to a selector $q_j$. If $B$ denotes survival in this experiment, then
+\[
+             \Tag_a(j,p,y)=\sum_{q\in\bits^H}(-1)^{|q|} B(j,p,y,q).
+\]
+Indeed let $U$ be the set of addresses whose requested pair is absent. Surviving selectors are the subsets of $U$. Their signs sum to zero unless $U$ is empty. Hitting $H$ different required pairs with $H$ records forces exact agreement. Appending $H$ unary sign tables proves the same superlinear bound relative to the $\Theta(Ha)$ bits of this input. Here the number of possible cells is quadratic in $H$. Theorem~\ref{th:bit} uses only $m$ cells.
+
+\topic{How much order must a small circuit retain?}\label{sec:order}
+An exact encoder may reserve several messages for one table. Its decoder need only give the same answer on all those messages. How different can its outputs be when we reorder a single batch?
+
+\begin{theorem}\label{th:order}
+Fix $0<\delta<\sigma$ and $C>0$. For all sufficiently large $w$, every exact encoder with at most $Cm$ gates takes at least $\lfloor w^\delta\rfloor$ different values on reorderings of a single batch with distinct addresses. Its output length and the computation of its decoder are unrestricted.
+\end{theorem}
+
+\begin{proof}
+Let $K$ be the smallest power of two at least $\lfloor w^\delta\rfloor$. Choose the least $b$ with $2^b\ge\log_2 K$ and put $a=w-b$. For large $w$, $b\ge1$. Split the $n$ rows into $B=2^b$ equal blocks by their leading $b$ address bits. In each block put one of two lists for the \emph{same} instance of $\Tag_a$.
+\begin{itemize}
+\item The first list uses the incoming tags as the low address bits and the incoming payloads.
+\item The other uses the addresses in order and the reference payloads.
+\end{itemize}
+Prefix each payload by a one and pad to $w$ bits with zeros. In a block the two tables agree exactly when the instance accepts, by the marker argument of Theorem~\ref{th:main}.
+
+Choose $K$ distinct binary strings of length $B$. Each string specifies one full input, with one list choice per block. On rejection the $K$ tables are pairwise different since two strings differ somewhere. Exactness then forces $K$ different messages. On acceptance all $K$ lists are reorderings of a single batch with distinct addresses.
+
+Suppose fewer than $K$ messages ever occur on reorderings of any such batch. Testing whether any two of the $K$ messages agree would decide $\Tag_a$. With $s$ gates per encoder, keep one representative per underlying output source. Each message now has length at most $s+2m+1$ without changing equality.
+
+Sort the $K$ shortened messages with Batcher's network~\cite{batcher} and check adjacent pairs for equality. Each compare-and-exchange needs $O(s+m)$ gates. Scan from the most significant end for the first difference and use the order bit to select both outputs. There are $O(K\log^2 K)$ comparisons. Including the encoder copies and using $s\le Cm$, we contradict the tagged bound, since $B=O(\log w)$, $a\sim w$ and
+\[
+  \frac{K m\log^2 K}{2^a a^{1+\sigma}}
+      = O\!\left(\frac{w^\delta(\log w)^3}{w^\sigma}\right)=o(1).
+\]
+\end{proof}
+
+\subsection{What this says about space}
+The conclusion concerns a \emph{maximum} over histories. If there are $m+c$ output bits, the \emph{average} number of messages per table is at most $2^c$. Even one spare bit allows a large exceptional set of messages for a single table. The theorem does not show that $m+1$ bits are hard in the addressed model. The gap between these two statements matters for the next experiment.
+
+\topic{Two ways to present the same observations}\label{sec:formats}
+Consider a variant in which a row records which values were observed at each position. There are two cells $(j,b,0)$ and $(j,b,1)$ for each address $j$ and position $b$. Seeing both values is allowed. Either can be tested later by the graph on page~1. Write $M=2nw$ for the number of cells.
+
+The input has a format bit followed by exactly $M$ bits. Both formats are total.
+\begin{itemize}
+\item An array gives the $M$ indicators directly. Unobserved and doubly observed positions are permitted.
+\item A list gives $n$ pairs $(a_i,x_i)$ of $w$ bits each. Record $i$ marks $(a_i,b,x_{i,b})$ for each $b$. Repetitions have no additional effect.
+\end{itemize}
+
+\begin{corollary}\label{cor:one}
+For these two formats together, an exact $M$-bit encoder requires $\Omega(Mw^\sigma)$ gates. An exact $(M+1)$-bit encoder uses zero gates when output wires are free.
+\end{corollary}
+\begin{proof}
+The array format realizes all $2^M$ tables, so at $M$ bits each has a unique message across both formats. Compare the list message for $(j_i,p_i)$ with the array message that marks exactly $(j,b,y_{j,b})$ for all $j,b$. The reference array is built with just wires and complements. Equality requires every address to occur. Once each occurs exactly once it requires the payloads to match. The comparison therefore computes $\Tag_w$. The lower bound follows. At $M+1$ bits return the input including its format bit. The decoder can perform the entire conversion.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$w=2$, four rows & List format & Array format\\
+\midrule
+Raw strings before the format bit & $65{,}536$ & $65{,}536$\\
+Different effects & $1{,}994$ & $65{,}536$\\
+\bottomrule
+\end{tabular}
+\end{center}
+With these parameters the two formats together have $65{,}536$ effects. A 16-bit code must identify every list with its matching array. A 17-bit code can keep the format.
+
+\subsection{Where the cost moves}
+Allow the decoder just one requested cell. With $M+1$ stored bits the trivial encoder above can be followed by a linear-size decoder. In list format compare each address and select the requested bit. In array format use one multiplexer. With $M$ stored bits the lower bound applies to preprocessing alone, even for this one-cell interface.
+
+For an arbitrary simultaneous continuation the extra bit still permits a free encoder, but the pair of circuits must pay a superlinear total. On list inputs, forbid the opposite of the desired bit at each position of row $j$. For any selected set of rows forbid both values there. Summing the survival answers over all selections with sign $(-1)^{\text{number selected}}$ kills every list with a missing address, and wrong payloads never survive. This gives $\Tag_w$ with $O(M)$ extra network vertices, using equality trees to distribute the row selectors.
+
+This one-bit jump uses the two formats and free decoding in the encoder bound. It gives no one-bit threshold for lists alone. In particular Theorem~\ref{th:main} uses lists alone.
+
+\topic{What changes with one bit per edge?}\label{sec:fixed}
+Return to graphs with a universal hub. Let the input already have one activation wire for each allowed edge in the graph outside the hub. Survival means the active graph is bipartite.
+
+\begin{theorem}\label{th:barrier}
+Suppose an $s$-gate circuit converts $(D,Q)$ to the activations of a fixed graph with $v$ vertices and $e$ possible edges such that bipartiteness gives the answer in Theorem~\ref{th:bit}. Then
+\[
+                            s+v+e=\Omega(mw^\sigma).
+\]
+Fixed edges, complemented wires and multiple uses of an activation wire are allowed.
+\end{theorem}
+\begin{proof}
+Over $\F_3$ sum over one binary label at each vertex. For each possible edge, a table on its two labels and activation bit is zero exactly when it is active and the labels agree. Give every other entry weight one. Use equality trees for repeated labels. Isolated vertices give a factor two each. This network counts the two-colorings modulo three in $O(v+e)$ vertices.
+
+A nonbipartite graph contributes zero. Otherwise the count is $2^c$, where $c$ is its number of components. Squaring in $\F_3$ gives the exact survival bit. Use two copies sharing the activations. Connecting the conversion circuit costs $O(s+m+e)$ more vertices. The inverse transformation of Theorem~\ref{th:bit} now yields the claimed bound.
+\end{proof}
+This is a linear \emph{tensor} representation for the fixed graph. Bounding the size of an ordinary Boolean circuit evaluating it is a separate problem. In particular these reductions cannot yield the same superlinear result by a linear-size expansion to fixed edge bits.
+
+\subsection{A direct charge for computing a short state}
+Let $r$ independent bits specify a subset of data edges and let $t$ message bits suffice for all later controls. Suppose singletons differ from zero and that the four choices on every pair of bits, with all others zero, require four distinct messages. Then even with unrestricted decoding the encoder needs at least
+\[
+                                  2(r-t) \quad\text{gates}.
+\]
+Induct on $r$. The claim holds for $r\le t$. Remove unary and unused gates. If an input appears directly at an output, possibly complemented, set the input to zero and drop that output. The hypotheses persist for the remaining inputs, and $r-t$ is unchanged.
+
+Otherwise the first gate takes two different inputs. If neither bit goes to any other gate, every output depends on those two bits through a single bit. With all other inputs fixed to zero this would give at most two messages in place of four. Hence one input feeds at least two gates. Set that input to zero. Each gate directly using it becomes unary or constant, eliminating at least two gates. Induction on the remaining $r-1$ inputs proves the bound.
+
+For an encoder with $t=o(r)$ this argument charges almost two gates per data bit, even if the decoder has unlimited size. A scalar circuit that reads the controls from the start need not have an intermediate state of this kind.
+
+\topic{A fixed graph with a much shorter state}\label{sec:grid}
+We apply the preceding charge inside the ternary Hamming graph. Its vertices are the $N=3^d$ words of length $d$. Two words form an edge if they differ in one trit. There are $dN$ edges. Each is realized with two private leaves as on page~1, now with no old edge between centers.
+
+\begin{theorem}\label{th:grid}
+One can reserve a spanning tree for future controls and keep $r=dN-O(N)$ data edges, fixing the rest off. The minimum message length for the controls is $(1+o(1))N\log_2 d$. Computing any exact message of length $t=o(r)$ needs at least $(2-o(1))r$ gates.
+\end{theorem}
+\begin{proof}
+We need designated leaves of the tree all at odd depth, covering all but $O(N/d)$ vertices. For large $d$ take
+\[
+ a=\lfloor\log_3(d+1)\rfloor,\quad k=(3^a-1)/2,\quad l=d-k\ge d/2 .
+\]
+Split words into a prefix of length $k$ and a tail of length $l$. A ternary Hamming code partitions the prefixes into radius-one balls~\cite{hamming}. Use the kernel of a matrix with one column from every one-dimensional subspace of $\F_3^a$. Each nonzero syndrome selects a unique coordinate and a unique nonzero correction. There are $3^{k-a}$ centers.
+
+In each ball reserve the center $c$ and its first-coordinate neighbors $u,v$. Make a tree on the zero-tail layer by clearing the first nonzero trit toward zero. At each $u$ attach a tree of all tails by the same rule. At every nonzero tail attach the copy of $c$ to the copy of $u$ directly or through $v$, choosing even depth for $c$. In the direct case attach $v$ separately to $u$. Attach all remaining vertices to their own center at the same tail.
+
+The last vertices are the designated leaves. At most $N(3^{1-a}+3^{-l})=O(N/d)$ are excluded. Since each vertex has degree $2d$, at most $O(N)$ edges meet excluded vertices. Use every edge between designated leaves as data. Each leaf has at least $2d-4$ data neighbors. A prefix change can reach only three excluded syndromes, each once, and at most one tail change gives zero.
+
+With no controls, failure detects nonbipartite batches. For a bipartite batch the connected components with relative colors suffice, since a spanning forest preserves all solutions. Conversely, activate just the tree path joining two designated leaves. It has even length and its interior contains no data vertices. The batch fails exactly if its endpoints must differ. This relation recovers each component as a complete bipartite graph with its two sides, including isolated vertices as singletons. On at most two active data edges the forced differences are exactly those edges, proving pair separation. Page~\pageref{sec:fixed} now gives the gate bound.
+
+A failure bit and one parent pointer per vertex use $1+N\lceil\log_2(2d+1)\rceil$ bits. For the lower bound mark leaves independently with probability $1/\ln d$. Each leaf has at least $(2d-4)/\ln d$ marked neighbors in expectation, with variance at most the mean. By Chebyshev and averaging, some choice leaves $(1-o(1))N$ unmarked vertices with at least $(d-2)/\ln d$ marked neighbors each. Join each of those to one such neighbor, independently. Distinct choices give different star partitions. Taking logs gives the required lower bound.
+\end{proof}
+
+\topic{Finite checks and scope}\label{sec:checks}
+Run \texttt{python3 -B check.py} with Python 3.10 or later. The program uses only the standard library. The recorded output accompanies this note.
+
+\subsection{What the checks cover}
+\begin{itemize}
+\item On two cells the program enumerates the physical three-colorings and compares all write and test pairs with the formula on page~1.
+\item At $w=2$ it enumerates all $65{,}536$ addressed lists, groups their effects and checks the full survival vector of every table. The inverse transformation is computed both over the integers and modulo three.
+\item Independent tests check tagged verification by padding, the signed sums, the two input formats and the repeated-block construction. A negative control drops the leading marker.
+\item On the nine-vertex graph the program enumerates all $262{,}144$ edge subsets, compares the response to every pair query with the component partition and checks forest preservation and squared coloring counts modulo three. In larger dimensions it constructs the reserved tree and checks degrees and depths.
+\end{itemize}
+
+The intervening lengths in the single list format remain open here. On the fixed graph the short state and its linear lower bound concern work before the controls arrive. The superlinear bound depends on the address format.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed studying identity across resets. ChatGPT (OpenAI) developed the reductions, proofs, experiments, code and manuscript. The external result in Section~\ref{sec:encode} is taken from the cited source. We have not rebuilt the upstream Lean development. The transfers here are proposed for independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. For the exact single-test input see
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}} and
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}}. We use verification with arbitrary tags, including repeated ones.
+\bibitem{batcher} \href{https://disco.ethz.ch/courses/fs20/podc/lecturenotes/chapter8.pdf\#page=6}{Distributed Sorting}, ETH Zurich lecture notes, Chapter 8. See Algorithm 8.18 and the depth analysis of Batcher's network.
+\bibitem{hamming} Error Correction Zoo. \href{https://errorcorrectionzoo.org/c/q-ary_hamming}{$q$-ary Hamming code}. The construction and the one-error argument are given on page~\pageref{sec:grid}.
+\bibitem{collective} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ee5449cb61b8a1d167284ad6b24f66fab343fd96/papers/forbidden-answers/survival/collective/README.md}{Can we detect survival without choosing a coloring?} The preceding experiment on disjoint resets.
+\end{thebibliography}
+\endgroup
+\end{document}
