@@ -35,6 +35,7 @@ assumption is needed: the weights are arbitrary reals and the test values arbitr
 * `momentGap_fin_eq_zero`: the step of the argument, for `t ≥ d` ordered tests.
 * `momentGap_eq_zero`: **the moment lemma**: if `Δ(A) = 0` for every `A ⊆ J` with
   `|A| < d = |σ|`, then `Δ(A) = 0` for every `A ⊆ J`.
+* `momentGap_eq_zero_fin`: the same for `d` listed columns, groups of at most `d - 1` tests.
 * `momentGap_eq_zero_of_support`: the same with `d` the number of nonzero weights.
 * `mixture_tests_eq`: two mixtures with at most `m` components (nonzero weights) each, which
   agree on every group of at most `2m - 1` tests, agree on every group of tests.
@@ -174,6 +175,13 @@ theorem momentGap_eq_zero [DecidableEq ι] (c : σ → ℝ) (v : ι → σ → �
       exact ((card_lt_iff_ne_univ T).2 hT).trans_eq (Fintype.card_fin _)
     exact ih _ (Finset.ssubset_iff_subset_ne.2 ⟨hsub, fun he => by rw [he] at hcard; omega⟩)
       (hsub.trans hA)
+
+/-- **The moment lemma with `d` listed columns**: if `Δ(A) = 0` for every `A ⊆ J` with
+`|A| ≤ d - 1`, then `Δ(A) = 0` for every `A ⊆ J`. -/
+theorem momentGap_eq_zero_fin [DecidableEq ι] {d : ℕ} (c : Fin d → ℝ) (v : ι → Fin d → ℝ)
+    {J : Finset ι} (h : ∀ A ⊆ J, #A ≤ d - 1 → momentGap c v A = 0) {A : Finset ι}
+    (hA : A ⊆ J) : momentGap c v A = 0 :=
+  momentGap_eq_zero c v (fun B hB hcard => h B hB (by rw [Fintype.card_fin] at hcard; omega)) hA
 
 /-- **The moment lemma, counting only the columns of nonzero weight.** -/
 theorem momentGap_eq_zero_of_support [DecidableEq ι] (c : σ → ℝ) (v : ι → σ → ℝ)
