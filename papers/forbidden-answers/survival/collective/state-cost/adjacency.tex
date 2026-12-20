@@ -1,0 +1,363 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={When do two fixed vertices have to agree?},
+ pdfauthor={Kernel R},pdfsubject={Boolean circuit lower bounds for implicit identities on adjacency matrices}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}When do two fixed vertices have to agree?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.19}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\ED}{\operatorname{D}}\newcommand{\id}{\operatorname{Id}}\newcommand{\Span}{\mathcal P}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont When do two fixed vertices have to agree?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+A graph comes with a proper three-coloring. Two specified vertices agree in it. Must they agree in every proper three-coloring? We give a superlinear gate lower bound in the length of the ordinary adjacency matrix. The degrees and the supplied coloring can be fixed in advance. Even distinguishing a coloring span of dimension two from one of dimension $v-o(v)$ on $v$ vertices has this cost. The proof packs a list of $m$ bits into $O(\sqrt m)$ vertices. Once we fix the names of the colors, each pair of equal records gives exactly one way for the two vertices to disagree. We use OpenAI's exact network bound for element distinctness~\cite{batch}. The graph construction and the count are elementary.
+
+\section{One possible edge}
+Start with adjacent vertices $A,B$ and two more vertices $C,D$ adjacent to both. The missing edge $CD$ cannot be inserted while keeping a proper three-coloring. We ask how many gates it takes to detect this phenomenon, an \emph{implicit identity}~\cite{martin}, in a larger graph.
+
+\begin{theorem}\label{th:main}
+Let $N=\binom v2$. Give a circuit one bit for each unordered pair of distinct vertices of a simple graph on $v$ labeled vertices. For some $\sigma>0$ and all sufficiently large $v$, each of the following decisions requires $\Omega(N(\Log N)^\sigma)$ arbitrary two-input Boolean gates, with free constants, complements and unrestricted reuse.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item In a three-colorable graph, must two fixed nonadjacent vertices $p,q$ agree?
+\item Does a three-colorable graph have just one coloring up to color permutation?
+\item Does a graph admit a proper three-coloring?
+\end{enumerate}
+In each case the graph can be connected with a fixed labeled degree sequence. In \textup{(i)} and \textup{(ii)} one proper coloring can be fixed and given for free. In \textup{(iii)} deleting the same specified edge always restores that coloring.
+\end{theorem}
+
+The decision concerns a single bit. There is no prescribed encoder, limit on stored information or order of observation. Page~\pageref{sec:gap} gives the dimension gap. Page~\pageref{sec:batch} treats sharing across graphs, even for one symmetric answer. Pages~\pageref{sec:host}--\pageref{sec:theta} give a separate bounded-degree statement with one bit per available edge.
+
+\topic{The cost we transfer}\label{sec:input}
+Write $n=2^w$, $L=2w$ and $m=nL$. For $X=(X_0,\ldots,X_{n-1})$ with $X_i\in\bits^L$, let $\ED_w(X)$ be one if the words are pairwise distinct and zero otherwise. The lists have no promise. A list of all zero words and a list of distinct words realize the two answers.
+
+\subsection{External input}
+With $p$ now denoting a prime, for each of $p=2,3$ there exists $\eta_p>0$ such that, for every sufficiently large $w$ and $1\le t\le 2^{w^{1+\eta_p}}$, an exact trivalent bit network over $\F_p$ with $V$ vertices realizing
+\[
+             \prod_{i=1}^{t}\ED_w(X^{(i)})
+             \qquad\text{has}\qquad
+             V+tm>tmw^{\eta_p}.
+\]
+This is \texttt{BatchDescent.manyList\_full}~\cite{batch}, with the input charge in \texttt{Realizes} included. A vertex has a table on at most three incident bits. Multiply the tables and sum over all internal bits in the field. The product above allows arbitrary sharing. Distinctness is tested separately within each list.
+
+\subsection{From gates to tables}
+On $b$ input bits a circuit of $s$ binary gates and one output gives an exact network of $O(s+b+1)$ vertices. Use the zero-one table of each gate's graph and an equality tree for the uses of each wire. There are at most $2s+1$ uses including the output. Complementation can be incorporated at each use. Supply constants, terminate unused inputs by ones, and require the output to be one. For each fixed input the gate values and all copies are unique. The contraction therefore equals the decision bit in either field. See also~\cite{ed} for the circuit consequence of the distinctness bound.
+
+With $t=1$ this gives a lower bound $\Omega(mw^{\eta_3})$ for either polarity of $\ED_w$. With many lists we will also sum over selector bits. This is a network argument. There is no claim that a Boolean circuit can evaluate such a sum cheaply.
+
+\subsection{What a reduction has to save}
+An output adjacency bit may be a constant, an input bit or its complement. Such a substitution costs no gates. A graph with one vertex per bit would have quadratically many adjacency slots. To preserve the lower bound as a function of the \emph{entire} matrix, our construction must use only $O(\sqrt m)$ vertices. We use the potential edges themselves as storage.
+
+\topic{Boolean values with unique extensions}\label{sec:gates}
+Make a palette triangle and name its vertices $0,1,2$. A normalized coloring gives them these colors in this order. Each orbit under color permutations contains exactly one normalized coloring. A Boolean vertex is adjacent to palette vertex $2$. An edge between two Boolean vertices implements negation. A vertex adjacent to two palette vertices is fixed to the third color.
+
+\subsection{Changing the two colors of a bit}
+For a bit $x$ write $[a,b](x)$ for a fresh vertex with color $a$ on input zero and $b$ on input one, where $a\ne b$. For $\{a,b\}=\{0,1\}$ take one or two negations. Otherwise write $s$ for the shared color of $\{a,b\}$ and $\{0,1\}$, and $o$ for the other Boolean color. Complete a triangle on the input with two new vertices restricted to $\{s,2\}$ and $\{o,2\}$ respectively. The first takes $2$ on $s$ and $s$ on $o$. The second is then forced. Negate the input first if needed.
+
+Thus $x\Rightarrow y$ can be imposed by an edge between $[0,2](x)$ and $[2,1](y)$. It excludes exactly $(1,0)$. Every permitted pair extends uniquely.
+
+\subsection{A gate without hidden choices}
+For $t=x\wedge y$ introduce a Boolean $t$, impose $t\Rightarrow x$ and $t\Rightarrow y$, and add one vertex adjacent to
+\[
+                 [1,0](x),\qquad [2,1](y),\qquad [2,0](t).
+\]
+Here are all rows left by the two implications.
+\begin{center}
+\begin{tabular}{@{}ccc@{\hspace{12mm}}cc@{}}
+\toprule
+$x$ & $y$ & $t$ & Neighbor colors & Color of the new vertex\\
+\midrule
+0&0&0&$1,2,2$&0\\
+0&1&0&$1,1,2$&0\\
+1&0&0&$0,2,2$&1\\
+1&1&0&$0,1,2$&none\\
+1&1&1&$0,1,0$&2\\
+\bottomrule
+\end{tabular}
+\end{center}
+Negation and conjunction give all the Boolean circuits we need. In topological order every gate costs a constant number of vertices and edges and extends uniquely. Wire reuse is literal vertex reuse. All recodings used for new edges have fresh endpoints, so no loop or parallel edge is needed.
+
+\topic{A read through two edges}\label{sec:read}
+Arrange the $n$ words in $R$ rows and $C$ columns, $RC=n$. A cell of the bit array has coordinates $(r,c,k)$ with $0\le k<L$. Call its input bit $d=X_{rC+c,k}$. The circuit inside the graph proposes a row, a column and a word $z$. A control bit $q$ enables the read. If $q=0$ no row or column is selected.
+
+For each row make two vertices $U_r,U'_r$. The first has color $2$ on the selected row and $0$ otherwise. The second always has color $0$. For each $(c,k)$ make two vertices $H_{c,k,0},H_{c,k,1}$. The one with last index $b$ has color $2$ if column $c$ is selected and $z_k\ne b$. Otherwise its color is $1$. These are recodings of flags formed by the gates on page~\pageref{sec:gates}.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\foreach \x/\d in {0/0,7/1}{
+\begin{scope}[xshift=\x cm]
+\node[text=deep] at (1.45,2.1) {\bfseries Input bit $\boldsymbol{d=\d}$};
+\ifnum\d=0
+\draw[deep,line width=1.4pt] (0,1.35)--(2.9,1.35);
+\draw[graytext,line width=1pt] (0,0)--(2.9,0);
+\else
+\draw[deep,line width=1.4pt] (0,1.35)--(2.9,0);
+\draw[graytext,line width=1pt] (0,0)--(2.9,1.35);
+\fi
+\foreach \a/\b/\n/\lab in {0/1.35/U_r/east,0/0/U'_r/east,2.9/1.35/H_{0}/west,2.9/0/H_{1}/west}{
+\fill[ink] (\a,\b) circle (2.7pt);
+\node[anchor=\lab,inner sep=6pt] at (\a,\b) {$\n$};}
+\end{scope}}
+\end{tikzpicture}
+
+{\small\color{graytext}One cell. The two right labels suppress $c,k$. The right edges cross without meeting.}
+\end{center}
+
+Put in the edges $U_rH_{c,k,d}$ and $U'_rH_{c,k,1-d}$. The second is always proper. On the first edge the two endpoint palettes meet only in $2$. A conflict occurs exactly when the selected row and column meet here and $z_k\ne d$. All $m$ cells together therefore check just one proposed word. With the control off, every possible matching is proper.
+
+Only $2R+2CL$ endpoints are used. Different cells have disjoint sets of potential edges, though they share vertices. Every endpoint has one incident edge per cell in which it participates, independently of $X$. Each of the four adjacency slots is a literal. The fixed edges producing the endpoint colors are separate from these slots.
+
+\topic{One coloring for each pair of equal words}\label{sec:count}
+Use two copies of the read, with disjoint endpoints and the same input bits. Both propose the same word $z$ of length $L$. Their two $w$-bit indices are $i,j$ in row-major order. Take the control $q$ to be a Boolean vertex. Make $p$ a fresh vertex fixed to zero by neighbors $1,2$. Both $p$ and $q$ are adjacent to $2$ and they have no edge between them.
+
+Each bit of $i,j,z$ implies $q$. Impose $q\Rightarrow(i<j)$ using a Boolean comparison. Write $G_X$ for this graph and $G_X^+$ for the graph with the additional edge $pq$. Define
+\[
+  K(X)=|\{(i,j):0\le i<j<n,\ X_i=X_j\}|
+      =\sum_{a\in\bits^L}\binom{|\{i:X_i=a\}|}{2}.
+\]
+\begin{lemma}\label{lem:count}
+The numbers of normalized colorings of $G_X$ and $G_X^+$ are $1+K(X)$ and $K(X)$, respectively. In $G_X$ the unique normalized coloring with $p=q$ is independent of $X$.
+\end{lemma}
+\begin{proof}
+When $q=0$ all proposed bits are zero, both reads are disabled and every gate extends uniquely. The matching edges join color zero to color one. This produces the same coloring for every list.
+
+When $q=1$ the comparison requires $i<j$. The reads require $X_i=z=X_j$. Conversely each such pair determines $z$ and all the remaining colors uniquely. Inserting $pq$ leaves exactly this second case.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+List & $K$ & Normalized on $G_X$ & Normalized on $G_X^+$\\
+\midrule
+$00,\ 01,\ 10,\ 11$ &0&1&0\\
+$00,\ 01,\ 00,\ 11$ &1&2&1\\
+$00,\ 01,\ 00,\ 01$ &2&3&2\\
+$00,\ 00,\ 00,\ 00$ &6&7&6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Multiply both counts by six for labeled colors. On $G_X$ the forced equality and the uniqueness bit both equal $\ED_w(X)$. On $G_X^+$ three-colorability equals $1-\ED_w(X)$. All vertices are connected to the palette through fixed edges.
+
+\topic{Paying for the full input}\label{sec:size}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Choose the power of two
+\[
+   R=2^{\left\lceil(\Log m)/2\right\rceil},\qquad C=n/R.
+\]
+For large $w$, $R$ divides $n$ and $\sqrt m\le R<2\sqrt m$. In particular $CL=m/R\le\sqrt m$. The first $\Log R$ bits of each index name the row and the others name the column.
+
+Start a decoder with the flag $q$. For each successive index bit $x$, split every prefix flag $f$ into $f\wedge\neg x$ and $f\wedge x$. This uses a tree with one leaf for each option. Row and column decoders together cost $O(R+C)$ gates per read. All the right endpoints together need $O(CL)$ further gates. A comparison costs $O(w)$ gates by scanning from the last bit to the first. On prepending $a,b$ to suffixes with comparison bit $u$, the new bit is
+\[
+              (\neg a\wedge b)\ \vee\ ((\neg a\vee b)\wedge u).
+\]
+The constraints on the proposed bits cost $O(w+L)$. Hence the number of vertices and the number of fixed edges are both $O(R+CL+w+L)=O(\sqrt m)$. The two reads have $4m$ present matching edges among $8m$ possible slots. None of these counts depends on the values of the words.
+
+Fix a constant $A$ large enough that $A\sqrt{m(w)}$ bounds the vertex count, where $m(w)=2w\,2^w$. For a given large $v$ take the largest $w$ with $A\sqrt{m(w)}\le v$. Pad with vertices pinned to zero by neighbors $1,2$. Since $m(w+1)/m(w)=2(w+1)/w\le4$,
+\[
+                 \frac{v^2}{4A^2}<m(w)\le\frac{v^2}{A^2}.
+\]
+Thus $m=\Theta(N)$ and $w=\Theta(\Log N)$. Place $p,q$ at any two specified labels by a fixed relabeling.
+
+After substitution of the matrix entries the circuit computes $\ED_w$ or its complement by Lemma~\ref{lem:count}. All degrees are fixed for the chosen variant. A supplied coloring is constant advice. The bound on page~\pageref{sec:input} proves the assertion, including at the intermediate sizes.
+\end{proof}
+
+For a common exponent throughout, set $\lambda=\min(\eta_2,\eta_3)$ and $\sigma=\lambda/2$. This reserves part of the logarithmic gain for a larger gap on the next page. The thresholds and implicit constants are asymptotic. The argument gives no numerical bound for a specific small graph.
+
+\topic{A large gap in the original span}\label{sec:gap}
+For a three-colorable graph $G$, put
+\[
+  \begin{aligned}
+  \Span(G)&=\operatorname{span}_{\F_3}\{x\in\F_3^v:x\text{ is a proper coloring of }G\},\\
+  \rho(G)&=\frac{\#\{\{a,b\}:a\ne b,\ \forall x\in\Span(G),\ x_a=x_b\}}{\binom v2}.
+  \end{aligned}
+\]
+Equality is linear, so the pairs counted are precisely the implicit identities. For a graph containing a triangle, a fixed coloring $x$ and its translates span $\mathbf1,x$. Every color permutation is affine over $\F_3$. Thus the dimension is two exactly when there is one coloring up to permutation. A second normalized coloring would have to be a different affine image fixing all three palette colors, which is impossible.
+
+\begin{theorem}\label{th:gap}
+Take any fixed $0<\epsilon<1/2$ or let $\epsilon=1/\Log\Log N$. The cost in Theorem~\ref{th:main} holds for distinguishing the two rows using either column as the promise.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& $\dim\Span(G)$ & $\rho(G)$\\
+\midrule
+All words distinct & $2$ & $\ge 1-\epsilon$\\
+A repeated word & $\ge(1-\epsilon)v$ & $\le\epsilon$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The fixed coloring and degree guarantees still hold.
+\end{theorem}
+\begin{proof}
+Add the recoding $u=[0,2](q)$ to $G_X$. Use the remaining $h$ vertices as a set $S$, each adjacent exactly to $u$ and the palette vertex $2$. When $q=0$ they must all have color $1$. When $q=1$ they independently take either $0$ or $1$. The normalized count is now $1+2^h K(X)$.
+
+In the second case, fix one separating coloring on the core. Taking differences between its extensions gives all $h$ coordinate vectors on $S$. No two distinct members of $S$ must agree. In the first case every pair there agrees and there is a single normalized coloring.
+
+Choose the largest $w$ with the upper envelope for the core, including $u$, at most $\epsilon v/4$. At most $(v-h)(v-1)$ pairs meet the core, a fraction at most $\epsilon/2$. The estimate on page~\pageref{sec:size} gives $m=\Theta(\epsilon^2 N)$ and $w=\Theta(\Log N)$ in both regimes. In particular
+\[
+           mw^\lambda=\Omega\left(\frac{N(\Log N)^\lambda}{(\Log\Log N)^2}\right)
+                 =\Omega\bigl(N(\Log N)^\sigma\bigr).
+\]
+The graph substitution is unchanged on the original vertices.
+\end{proof}
+In particular the circuit need not output a basis or identify a single exceptional pair. With the vanishing choice of $\epsilon$, almost every pair is forced equal in one family and almost none are in the other.
+
+\topic{One answer about many graphs}\label{sec:batch}
+\begin{theorem}\label{th:batch}
+For some $\beta>0$, all sufficiently large $N$ of the form $\binom v2$ and $1\le t\le 2^{(\Log N)^{1+\beta}}$, take $t$ independent graphs for any one decision in Theorems~\ref{th:main} and~\ref{th:gap}. Computing any nonconstant symmetric Boolean function of the $t$ answers costs
+\[
+                         \Omega\bigl(tN(\Log N)^\sigma\bigr)
+\]
+gates, even with arbitrary sharing. The same holds for outputting all the answers.
+\end{theorem}
+
+\subsection{Two characteristics suffice}
+Write $f$ for the outer rule, complementing all its arguments if necessary so that its inputs are distinctness bits. Write $d_p$ for its degree in the unique multilinear representation over $\F_p$. We recall the periodicity argument for symmetric functions~\cite{sun}. The value at weight $r$ is $\sum_{k\le d_p} a_k\binom rk$ since coefficients are constant on sets of equal size. For the least power $P$ of $p$ greater than $d_p$, the first $d_p+1$ coefficients of $(1+x)^{r+P}$ and $(1+x)^r$ agree modulo $p$ by $(1+x)^P=1+x^P$. Thus $P$ is a period wherever both arguments are in $[0,t]$.
+
+Take the resulting powers $P,Q$ of two and three. These periods hold for the same zero-one sequence since both fields distinguish zero from one. If $P+Q\le t+1$, every $r<P$ has the same value as $r+Q$ and hence as $(r+Q)\bmod P$. Coprimality makes the values constant. Because $P\le2d_2$ and $Q\le3d_3$, one of the degrees $d$ exceeds $(t+1)/5$.
+
+\subsection{Keeping one monomial}
+Choose a degree-$d$ monomial with coefficient $a\ne0$ in that field. Relabel its variables first. Fix the others to distinctness bit zero by using constant graphs. In each remaining position use a selector $z_i$ to pass the real graph or substitute a fixed graph with distinctness bit zero. This costs $O(tN)$ gates, and all selector settings respect the promises. With $b_i=\ED_w(X^{(i)})$, sum in the network to obtain
+\[
+       a^{-1}\sum_{z\in\bits^d}(-1)^{d-|z|} f(z_1b_1,\ldots,z_db_d,0,\ldots,0)
+         =\prod_{i=1}^{d}b_i .
+\]
+Each missing variable gives a cancelling sum of two signs. The full monomial contributes only at $z=\mathbf1$. The sum uses one copy of the circuit with the selector bits internal and the signs supplied by unary tables. The volume is $O(s+tN)$ for $s$ original gates.
+
+Choose $\beta=\sigma/2$ so $\Log t\le w^{1+\eta_p}$ eventually. Page~\pageref{sec:input} gives $s+tN=\Omega(dm w^{\eta_p})$. Since $d>t/5$ and $mw^\lambda=\Omega(N(\Log N)^\sigma)$ even on page~\pageref{sec:gap}, this proves the bound. For all outputs, append an AND of cost at most $t-1$.\hfill\qedsymbol
+
+\topic{One bit per available edge}\label{sec:host}
+Here the input convention changes. Fix a simple host graph $H$. Its edges are the available slots. For each of them an input bit indicates presence in the active graph. Write $M=|E(H)|$. The host is known to the circuit. We will even fix many of the bits to one.
+
+\begin{theorem}\label{th:host}
+There is a family of connected hosts of maximum degree four with $\theta=0$ on which implicit identity and three-colorability require $\Omega(M(\Log M)^\sigma)$ gates. In the identity case a common proper coloring is again available. In both problems we can fix the degrees of the active graph. The symmetric conclusion on page~\pageref{sec:batch} holds with $M$ in place of $N$ along this family.
+\end{theorem}
+
+\subsection{A chain of copies}
+For every vertex of $G_X$, create one position for each incident fixed edge, one for each incident matching cell, and one for the possible extra edge if applicable. Replace each position by two adjacent centers and a terminal adjacent to both. For each consecutive pair of positions make a new link vertex adjacent to all four centers. Two successive positions look as follows.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\foreach \x in {0,4}{
+\draw[ink,thick] (\x,0.6)--(\x,-0.6);
+\draw[deep,thick] (\x-2,0)--(\x,0.6)--(\x+2,0)--(\x,-0.6)--cycle;
+\foreach \y in {.6,-.6}{\fill[ink] (\x,\y) circle (2.7pt);}}
+\foreach \x/\lab in {-2/Terminal,2/Link,6/Terminal}{
+\fill[deep] (\x,0) circle (3.3pt);
+\node[below,text=deep] at (\x,-.08) {\lab};}
+\end{tikzpicture}
+\end{center}
+
+At a position, every terminal or link adjacent to the two centers must take the remaining color. Links propagate this equality along the chain. Conversely either order of the two remaining colors works at each pair of centers. A center has degree at most four, and a link has degree four. Each terminal has two internal neighbors. It carries one fixed or optional external edge, or the two possible matching edges of its cell. Its host degree is at most four.
+
+Connect terminals for each original edge. Use the two terminals for the optional edge as the query pair. Contracting equal colors and extending them back proves equivalence for both decisions. Fixed choices of center order extend the common coloring. Active degrees are constant within each variant. There are $\Theta(m)$ slots and vertices since each matching cell contributes four positions and the fixed incidences cost only $O(\sqrt m)$. Substitution again uses only constants and literals. Therefore $M=\Theta(m)$ gives the same cost by pages~\pageref{sec:input} and~\pageref{sec:batch}. The extra choices at the centers prevent us from transferring uniqueness by this argument.
+
+\topic{Why the host has zero graph fraction}\label{sec:theta}
+For $a>0$ and integer $r\ge1$, let $s_{a,r}(H)$ be the largest fraction of vertices in a set $W$ such that every nonempty $F\subseteq W$ of at most $r$ vertices has at least $a|F|$ edges to $W\setminus F$. Allow $W=\varnothing$. The bounded-degree invariant of~\cite{replace,shared} is
+\[
+                  \theta=\lim_{a\downarrow0}\lim_{r\to\infty}
+                              \sup_{H} s_{a,r}(H).
+\]
+Here it is applied to the fixed hosts themselves, before any choice of active edges.
+
+\subsection{Ordering the chains}
+Place fixed and optional edge positions first. Within each read, arrange the remaining positions in a grid of $R$ rows and $CL$ columns. A cell $(r,cL+k)$ holds the four positions for the left and right endpoint pairs of its matching. Order the two row chains by increasing column, and the two column chains by increasing row. Assign each link to the later position. Each cell has at most sixteen vertices. Outside the grids there are $O(\sqrt m)$ vertices from fixed and optional incidences. Once those are removed, every edge stays in a cell or joins consecutive cells horizontally or vertically.
+
+\subsection{Cutting the grids}
+Given $\delta>0$, delete the outside vertices and every $b$-th row and column in each grid. Choose $b$ large enough and then $m$ large enough that the deleted set $D$ has size at most $\delta |V(H)|$. Indeed the number removed is $O(\sqrt m+m/b)$. All remaining components have at most $16b^2$ vertices.
+
+Fix $a>0$ and take $r\ge16b^2$. For any admissible $W$, apply its expansion inequality to the intersection of $W$ with each remaining component when nonempty. Every outgoing edge counted must end in $W\cap D$. Summing gives
+\[
+             a|W\setminus D|\le4|D|,
+             \qquad s_{a,r}(H)\le (1+4/a)\delta .
+\]
+Increase $r$ to cover every smaller host in this sequence. On each of those, taking $F=W$ rules out nonempty $W$. Letting $\delta$ decrease to zero proves $\theta=0$.
+
+In fact the estimate is uniform of order $O((1+1/a)/\sqrt r)$. For large $r$ use $b=\lfloor\sqrt r/4\rfloor$. A host with more than $r$ vertices has $m=\Omega(r)$, so the removal fraction is $O(1/\sqrt r)$. Smaller hosts contribute zero. This proves Theorem~\ref{th:host}.\hfill\qedsymbol
+
+This separates the cost of a global decision from the expansion condition for local observations. The bound here is in $M$ available slots. An adjacency matrix for the expanded host would have order $M^2$ slots.
+
+\topic{Checks and the limit of this construction}\label{sec:checks}
+Run \texttt{python3 -B adjacency.py} with assertions enabled. The program builds the actual graph. It fixes the palette triangle, propagates forbidden colors across edges and branches on every unresolved choice. It checks all six recodings and the four rows of conjunction, then enumerates normalized colorings before and after the proposed insertion. The enumeration uses no gate truth tables.
+
+For four two-bit words the graphs have 701 vertices and 1,697 edges before insertion. Across all 256 matrices in the image the degree vector and the unique normalized coloring with $p=q$ coincide. The comparison with a direct list of equal pairs gives
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Separating colorings &0&1&2&3&6\\
+\midrule
+Number of graphs &24&144&36&48&4\\
+\bottomrule
+\end{tabular}
+\end{center}
+At the theorem's parameters $w=2$, $n=L=4$, the fixed part alone has 97 normalized colorings. For each of them we check the two possible matchings in every cell and retain precisely the matrices that allow it. This covers all 65,536 inputs. For each we recover exactly the set of equal pairs with their common words. There are 43,680 inputs with no separating coloring, as predicted by $16\cdot15\cdot14\cdot13$.
+
+With two two-bit words and four additional coordinates, each of the four equal-word inputs gives sixteen separating colorings. The other twelve give none. The program also checks ranks by elimination over $\F_3$ and tests all assignments on the added coordinates. These are small tests of the amplification mechanism.
+
+The bounded-degree checks verify both possible matchings in the host, local placement, the degree bound and lifts of 23 colorings on two sizes. The larger host has 77,830 vertices for 320 bits. The outer-function check covers all 4,072 nonconstant symmetric truth tables through ten arguments and 74,930 grouped selector sums in the two fields.
+
+\subsection{Where a further consequence would need a new idea}
+On these particular inputs a circuit can read $X$ back using just one specified slot per bit. A bitonic sorting network~\cite{sort} uses $O(n(\Log n)^2)$ comparators. Each comparison and exchange costs $O(L)$ Boolean gates. Checking adjacent sorted words for equality then decides the single-graph promises on our image in $O(m(\Log m)^2)$ gates, since the decision depends only on whether a repeat exists. This upper bound applies to the constructed image only.
+
+In particular, the large jump in the dimension cannot by itself rule out circuits of this size on that image. Can the fixed pair problem on the full promise of Theorem~\ref{th:main} require $\omega(N(\Log N)^2)$ gates? On page~\pageref{sec:count} the two reads reduce every separating witness to one equal pair. Any argument using only that image encounters the sorting upper bound.
+
+\topic{Relation to the earlier questions}
+The original span question~\cite{span} concerns what can be recovered after the space has been supplied. Here even a very coarse property of that space has a cost when the circuit starts with the graph. The last-dimension problem~\cite{last} gives the observer many independent colorings and studies the last possible increase. Our gap starts from one fixed coloring and compares dimensions far apart.
+
+The addressed experiment~\cite{state} charges a list of updates, each with an explicit address. Here the address is chosen by a coloring and the input only lists edge bits. The graph of available slots on page~\pageref{sec:host} also differs from the graph of response profiles used to compare selectors. We can compute its graph fraction directly.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed studying identities common to every coloring and the role of the graph invariant. ChatGPT (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the pinned Lean declarations without rebuilding their proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.07}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{batch} OpenAI. Matrix exponent project. Pinned Lean sources for
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/ListBounds.lean\#L14}{\texttt{listBits}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L94}{\texttt{Net}, \texttt{distinctPower} and \texttt{Realizes}}, and
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L20-L24}{\texttt{BatchDescent.manyList\_full}} over finite fields.
+\bibitem{martin} J. A. Mart\'in H. \href{https://arxiv.org/abs/1104.0510}{Minimal non-extensible precolorings and implicit-relations}. 2011.
+\bibitem{ed} D. Bhattacharjee. \href{https://www.preprints.org/manuscript/202611.0576}{Superlinear circuit lower bounds for element distinctness}. Preprint, 2026.
+\bibitem{sun} X. Sun, Y. Sun, J. Wang, K. Wu, Z. Xia and Y. Zheng. \href{https://doi.org/10.4230/LIPIcs.ICALP.2020.100}{On the degree of Boolean functions as polynomials over $\mathbb Z_m$}. ICALP 2020, Section 3.1.
+\bibitem{replace} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/96eb31217447749e7f35a67c9cda4b500626fa77/papers/hidden-channel-replacement/paper.pdf}{What does the graph decide?} Equation (1), graph fraction.
+\bibitem{shared} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/14a56e5dc43e37d2a1f91c920abe0e6b7a21ae12/papers/shared-randomness/paper.pdf}{When does shared randomness change what a graph can hide?} Pages 3--6.
+\bibitem{sort} K. E. Batcher. Sorting networks and their applications. 1968. See the \href{https://xlinux.nist.gov/dads/HTML/bitonicSort.html}{NIST entry on bitonic sort}.
+\bibitem{span} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f14c98d3072a182ebdd416a0c377fed9b6d2792b/papers/forbidden-answers/survival/collective/span.md}{When does the coloring span carry every reset?}
+\bibitem{last} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f14c98d3072a182ebdd416a0c377fed9b6d2792b/papers/three-coloring-span/span.pdf}{The last dimension of the 3-coloring span}.
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?}
+\end{thebibliography}
+\endgroup
+\end{document}

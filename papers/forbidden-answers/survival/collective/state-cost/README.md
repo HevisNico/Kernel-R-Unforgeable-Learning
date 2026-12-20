@@ -28,6 +28,8 @@
 
 [Disagreement frequencies, 17 pages](frequency.pdf) · [LaTeX source](frequency.tex) · [Frequency checks](frequency.py) · [Expected output](frequency-expected.txt)
 
+[Implicit identities, 12 pages](adjacency.pdf) · [LaTeX source](adjacency.tex) · [Graph checks](adjacency.py) · [Expected output](adjacency-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -280,6 +282,19 @@ The [fourteenth note](frequency.pdf) asks what can be learned from the frequency
 
 [Page 16](frequency.pdf#page=16) separates these families using the conditional disagreements between complete bits. The results leave open whether the necessary spectral condition can be violated for every linear-size encoder.
 
+## When do two fixed vertices have to agree?
+
+The [fifteenth note](adjacency.pdf) returns to one possible edge. We know a proper three-coloring of the graph and two nonadjacent vertices that agree in it. Must they agree in every coloring?
+
+**[Theorem 1](adjacency.pdf#page=1) gives a superlinear gate bound in the length of the ordinary adjacency matrix.** For $N=\binom v2$ input bits it takes $\Omega(N(\log N)^\sigma)$ arbitrary two-input gates for some $\sigma>0$. The degrees and one proper coloring can be fixed across all inputs. The bound also holds for uniqueness up to color permutation and for three-colorability after adding the specified edge.
+
+- [Pages 4–6](adjacency.pdf#page=4) pack a list of $m$ bits into $O(\sqrt m)$ vertices. With the palette named, there is one common coloring and exactly one separating coloring per equal pair of records. A bit switches two edges in each of two reads.
+- [Theorem 3](adjacency.pdf#page=7) distinguishes the two extremes of the [coloring span](../span.md). Even with the promise of dimension $2$ or at least $(1-1/\log_2\log_2 N)v$, the bound holds. In the first family almost every pair must agree. In the second almost none do.
+- [Theorem 4](adjacency.pdf#page=8) gives the factor $t$ for $t$ graphs even for **one** nonconstant symmetric Boolean function of their answers, such as majority or parity, up to $t=2^{(\log_2 N)^{1+\beta}}$ for some $\beta>0$.
+- [Theorem 5](adjacency.pdf#page=9) uses a separate input convention with $M$ available edge slots. The bound $\Omega(M(\log M)^\sigma)$ holds for implicit identity and three-colorability on fixed hosts of maximum degree four with $\theta=0$. The host is known before the activation bits arrive.
+
+[Page 11](adjacency.pdf#page=11) gives the limit of the reduction. On the constructed inputs the words can be recovered by fixed wiring and sorted to decide the answer with $O(m(\log m)^2)$ gates.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -288,11 +303,13 @@ The [fourteenth note](frequency.pdf) asks what can be learned from the frequency
 
 ## Proof dependencies
 
-The upstream input is a bound on **one tagged permutation** with arbitrary addresses, including invalid permutations. The cited release gives this statement directly. We checked the following declarations at the pinned release of [OpenAI's matrix exponent work](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex).
+The original upstream input is a bound on **one tagged permutation** with arbitrary addresses, including invalid permutations. The cited release gives this statement directly. We checked the following declarations at the pinned release of [OpenAI's matrix exponent work](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex).
 
 - [Network cost][net] counts vertices of exact trivalent networks. Internal bits are summed over the chosen field.
 - [Tagged input][tag] compares a list with the ordered labels of an array up to permutation.
 - [Bound][hard] specifies the eventual power-of-logarithm factor. [BatchDescent.hard][proof] supplies it over finite fields. We take the field of three elements.
+
+The [adjacency construction](adjacency.pdf#page=2) uses [BatchDescent.manyList_full](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean#L20-L24) for the fields of two and three elements. The [network predicate and cost](https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean#L85-L94) include the list bits as well as the vertices.
 
 The earlier [list-distinctness experiment](../../../cuts/distinctness/README.md) uses the related distinctness bound to study a negation budget. The present question concerns the computation of a reusable state and the cost of a scalar continuation. We have not rebuilt the upstream Lean files. The transfers here are paper arguments for independent review, with no claim of formal verification or priority.
 
@@ -329,6 +346,8 @@ python3 -B design.py > design-actual.txt
 diff -u design-expected.txt design-actual.txt
 python3 -B frequency.py > frequency-actual.txt
 diff -u frequency-expected.txt frequency-actual.txt
+python3 -B adjacency.py > adjacency-actual.txt
+diff -u adjacency-expected.txt adjacency-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -361,12 +380,14 @@ The family checks cover 1,025 scales per schedule, 12,288 order bounds, 261,120 
 
 The frequency checks cover 149,736 principal minors, 13,080 subfamilies and 16,384 equal conditional panel laws. In a separate four-position experiment the two complete outcome histograms agree on 32,768 inputs. Given the two visible colors, the best single-index miss rates are zero and 25/2048.
 
-Build all fourteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The graph checks enumerate all normalized colorings before and after the insertion for 304 small inputs. Among the 256 four-word inputs of width two, exactly 24 have no separating coloring. Separately, filtering 97 colorings of the fixed part by the two possible matchings in each cell verifies all 65,536 width-four inputs and every separating witness. The tests also check 23 lifts on two degree-four hosts and 74,930 signed sums covering every nonconstant symmetric rule through ten arguments.
+
+Build all fifteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex frequency.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex frequency.tex adjacency.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
