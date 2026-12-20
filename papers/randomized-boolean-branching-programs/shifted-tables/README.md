@@ -163,6 +163,17 @@ An explicit list uses only the final bit. The rejections on a nonempty instance 
 - [Pages 17–20](output-cuts.pdf#page=17) give a near-linear size circuit that rejects every entry of the first list. Adding masks from an evaluation code handles this example, including unknown partitions, subspaces and translations.
 - [Pages 21–23](output-cuts.pdf#page=21) show how a second circuit tests the corrected list. Each finer spacing handles the preceding example. Every fixed number of these corrections still admits a circuit of size $n^{1+o(1)}$ that rejects the entire list and very few inputs overall. This limits the specified lists. Search using arbitrary circuit information remains open. The proofs await independent review.
 
+## Counting inputs across a circuit cut
+
+[Research note, 16 pages](input-cuts.pdf) · [LaTeX source](input-cuts.tex) · [Search and finite checks](check_input_cuts.py) · [Recorded output](input-cut-results.txt)
+
+An $n$-input circuit is identically zero or has at most $2^h$ zeros. Here the circuit determines which inputs stay in the search. Partition its vertices into parts with at most $K=O(\log n)$ inputs each, allowing any number of gates. Write $c_K$ for the least number of wires crossing between parts.
+
+- [Pages 2–4](input-cuts.pdf#page=2) count the inputs compatible with a partial transcript. With a supplied partition of cost $c$, the search is polynomial for $n-c\ge h-O(\log n)$. The same guarantee allows a shared value computed by a polynomial-width pass.
+- [Pages 5–7](input-cuts.pdf#page=5) find useful parts by directed cuts without an optimal partition. For $h=o(n)$, any fixed positive fractional saving $1-c_K/n$ suffices.
+- [Pages 8–10](input-cuts.pdf#page=8) adapt the [graph fraction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/capacity.pdf#page=5) by measuring expansion against the number of inputs. At threshold one, insufficient saving leaves a subgraph containing at least $n-(2K-1)h$ inputs and expanding on every set with one to $K$ inputs.
+- [Pages 11–15](input-cuts.pdf#page=11) give a polynomial search if $\theta_X+\limsup h/n<1$. At equality the general empty or half-dense test still reduces to this problem, even with bounded degree, ordinary $\theta=0$ and an optimal partition supplied. The reduction gives no lower bound for arbitrary search. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -327,6 +338,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
 - In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
 - In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
 - In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
@@ -399,6 +411,9 @@ python3 check_gate_boxes.py | diff -u gate-box-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
 pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
 python3 check_output_cuts.py | diff -u output-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
+python3 check_input_cuts.py | diff -u input-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -458,6 +473,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Rank-one changes](check_rank_one.py) | Shortened evaluation codes, surjectivity, deletions, repeated shifts, sparse tests and exact Fourier cost | [rank-one-results.txt](rank-one-results.txt) |
 | [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |
 | [Output sampling](check_output_cuts.py) | Visible rank, block inequalities, adaptive queries, field graphs, affine splits, interval equations and masks at two spacings | [output-cut-results.txt](output-cut-results.txt) |
+| [Circuit cuts](check_input_cuts.py) | Transcript counts, public signals, directed separators, expansion after peeling, grid costs and partial selections | [input-cut-results.txt](input-cut-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
