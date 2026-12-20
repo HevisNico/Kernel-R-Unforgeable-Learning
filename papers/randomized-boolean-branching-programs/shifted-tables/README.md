@@ -206,6 +206,18 @@ An oblivious branching program reads a fixed sequence of bits. Given its transit
 - [Pages 10–12](last-reads.pdf#page=10) give valid replies for the first median batch of every replacement and for all batches of the first eight replacements for any predicate in the parallel query construction. The latter covers only a logarithmic number of input bits.
 - [Pages 13–17](last-reads.pdf#page=13) add a validation step to the sampler. For this variant, estimates of the original predicate on restricted inputs suffice to answer all median batches. The general construction of the replies remains open. The proofs await independent review.
 
+## Counting across repeated scans
+
+[Research note, 20 pages](block-reads.pdf) · [LaTeX source](block-reads.tex) · [Python implementation and checks](check_block_reads.py) · [Recorded output](block-read-results.txt)
+
+The previous algorithm pays once for each occurrence of a bit. Here each block supplies its transition as an ordered matrix product, with a separate variable order allowed in every block. If each variable belongs to at most $d$ blocks, the proposed algorithm gives deterministic additive approximation and witnesses in time polynomial in the explicit description and inverse error for fixed $d$.
+
+- [Pages 3–7](block-reads.pdf#page=3) use a fresh suffix in a comparison of two histories, leaving its original values in earlier blocks. An evaluation bound transfers the error to the actual input. Each comparison reduces maximum block incidence by one.
+- [Pages 8–10](block-reads.pdf#page=8) construct the factors from schedules. For a fixed crossing budget a greedy algorithm attains at most twice the incidence of any feasible partition for each variable.
+- [Pages 11–14](block-reads.pdf#page=11) allow an adaptive read-once final decision diagram on the same input. A shifted inner product example in this extension requires growing read multiplicity for polynomial-width oblivious programs even at two-thirds agreement.
+- [Pages 15–17](block-reads.pdf#page=15) exhibit a grid where merging consecutive complete scans forces exponential dimension. Reusing the maps through stored tables can avoid this problem even for noncommuting updates when the storage bound holds.
+- [Pages 18–20](block-reads.pdf#page=18) cover the implementation and related work. The Python checks use schedules and explicit tables, including two deliberately different implementations of a 64-bit grid predicate. No efficient partition is assumed to exist for arbitrary programs. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -370,6 +382,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [repeated scans note](block-reads.pdf#page=5), check how (4) handles dependence on the original suffix, how all live variables lose an incidence on page 6, the normalization at merges and the restrictions in the two lower bounds.
 - In the [last-read note](last-reads.pdf#page=3), check contraction before compression, the four terms in the sign choice, synchronization of the two prefixes, the field extension on page 12 and conditioning on just one proposed message on page 13.
 - In the [parallel query note](parallel-avoid.pdf#page=3), check how invalid answers are charged per round, the common suffix and shared directions on pages 6–10, the batched table reads on page 12 and the comparison of thresholds on page 16.
 - In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
@@ -458,6 +471,9 @@ python3 check_parallel_avoid.py | diff -u parallel-avoid-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
 pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
 python3 check_last_reads.py | diff -u last-read-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
+pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
+python3 check_block_reads.py | diff -u block-read-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -521,6 +537,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Private inputs](check_functional_cuts.py) | Period spaces, optimal allocations, group selection, quadratic counts, reversible changes, affine restrictions and weight scores | [functional-cut-results.txt](functional-cut-results.txt) |
 | [Parallel queries](check_parallel_avoid.py) | Quantile intervals, exact rank tails, error budgets, line anchors, weighted sampler and two replacements on all four-bit tables | [parallel-avoid-results.txt](parallel-avoid-results.txt) |
 | [Last reads](check_last_reads.py) | 196,608 width-two programs, live distributions, recursive comparisons, a 96-bit witness and finite-field character bounds | [last-read-results.txt](last-read-results.txt) |
+| [Repeated scans](check_block_reads.py) | Fresh suffix comparisons, 40,176 feasible partitions, adaptive merges, 494 reads per grid bit, rank and table reuse | [block-read-results.txt](block-read-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
