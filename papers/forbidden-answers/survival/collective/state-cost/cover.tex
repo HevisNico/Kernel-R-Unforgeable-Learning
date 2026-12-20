@@ -1,0 +1,367 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Can the encoder choose its own test?},
+ pdfauthor={Kernel R},pdfsubject={A common family of masks and the cost of choosing one}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Can the encoder choose its own test?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont Can the encoder choose its own test?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Starting from an exact encoder with one spare bit, we construct a verifier for equality with a proposed table. At the original input width it has a public index of $\Log m+O(1)$ bits. No index accepts a false proposal. For each correct table at least seven eighths of the indices work simultaneously in every order. The construction is nonuniform and costs $O(s+m)$ for one index, where $s$ is the encoder size. It uses exact trivalent networks, or a Boolean verifier with a bounded number of accepting guesses per index. Choosing one working index remains a separate problem. We prove a cost bound for that choice and give one exact encoder for which any exact procedure using only the indexed answer bits needs $\Omega(n)$ probes. Thus the index cannot simply be summed away.
+
+\section{Can the encoder supply the missing test?}\label{sec:start}
+Put $n=2^w$, $m=nw$. A list $D$ gives $n$ records of a $w$-bit address and a $w$-bit mask. The table $T(D)$ records their bitwise OR at each address, with zero at missing addresses. An exact encoder $E$ has $m+1$ output bits and satisfies
+\[
+             E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+on all lists. Count arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. Only the encoder is charged. Write $D_\pi(X)$ for table $X$ listed once per address in order $\pi$.
+
+The target from~\cite{repair} is a cheap test that rarely misses $Y=X$ and accepts few proposals $Y$ for $D_\pi(X)$. We obtain the following distinction.
+\begin{itemize}
+\item With an existential choice of index, the test has zero misses and exactly one accepted table per list with distinct addresses.
+\item With one uniform index, every false proposal is rejected and each true proposal is accepted with probability at least $7/8$.
+\end{itemize}
+The first statement concerns existence. The second gives a distribution of exact networks. Neither supplies the single deterministic test with exponentially small miss probability required by the previous reduction. Our main question is the cost of removing this choice.
+
+\topic{A simultaneous guarantee at the original width}\label{sec:main}
+Let $\Tag_w(D,Y)$ mean that the addresses form a permutation and $Y=T(D)$. This bit is zero on repeated addresses, even if $Y$ happens to be the effect. All networks below are over $\F_3$. A trivalent bit network sums over internal bits the product of tables on at most three bits. Size counts vertices.
+
+\begin{theorem}\label{th:cover}
+For every sufficiently large $w$ and every exact encoder of size $s$, there is a fixed network of size $O(s+m)$ producing a bit $B_z(D,Y)$ with an extra input $z\in\F_2^\ell$, where $N=2^\ell=\Theta(m)$, such that
+\begin{enumerate}
+\item if $\Tag_w(D,Y)=0$ then $B_z(D,Y)=0$ for every $z$,
+\item for every $Y$, at least $7N/8$ indices $z$ satisfy $B_z(D_\pi(Y),Y)=1$ for every permutation $\pi$ simultaneously.
+\end{enumerate}
+A Boolean verifier of size $O(s+m)$ with auxiliary guesses can also realize the same support. At fixed $z$ it has at most a constant number of accepting guesses. With $z$ guessed as well, it has at most $O(m)$.
+\end{theorem}
+
+\subsection{Which part is new?}
+The random masks of~\cite{updates} give a probability bound for each fixed proposed array. Independently storing a linear number of full masks would take a quadratic number of bits. Here one linear map produces the whole family. A single index selects the masks used throughout the verification, including when we return from shorter tagged tests to the original width.
+
+The map is fixed after seeing the encoder. Its existence uses the entire set of tables with many messages. We give no efficient algorithm to find its coefficients. Evaluating it in the resulting circuit is cheap.
+
+\subsection{The external cost bound}
+The external result of OpenAI~\cite{tag} gives a constant $\sigma>0$ such that every exact trivalent network for $\Tag_w$ has size $\Omega(mw^\sigma)$ for all sufficiently large $w$. We use it only in Section~\ref{sec:selector}. The construction and the example on pages~\pageref{sec:example}--\pageref{sec:barrier} are independent of this result.
+
+\topic{A short description for all translates}\label{sec:potential}
+Write $A(T)$ for the number of messages of table $T$ on lists with each address once. Their sets are disjoint over tables and each set is nonempty. On a uniform table
+\[
+       \mathbb E A(T)\le 2,\qquad
+       \mathcal B=\{T:A(T)>32\},\qquad p=\Pr[T\in\mathcal B]\le 1/32 .
+\]
+The last bound applies Markov's inequality to $A-1$. We will control the density of this exceptional set on every translate of one family.
+
+\begin{lemma}\label{lem:potential}
+Let $S\subseteq\F_2^d$ have density $b$. For $N=2^\ell$ there is a linear map $R:\F_2^\ell\to\F_2^d$ such that for every $x$,
+\[
+   \frac1N\left|\{z:x+Rz\in S\}\right|
+          \le \Log(1+b)+\frac dN .
+\]
+Indices are counted with multiplicity. Injectivity is unnecessary.
+\end{lemma}
+\begin{proof}
+Begin with $c_0(x)=1_S(x)$. Having chosen $i$ columns, $c_i(x)$ counts hits among the $2^i$ subset sums added to $x$. A new column $u$ gives
+\[
+           c_{i+1}(x)=c_i(x)+c_i(x+u).
+\]
+Put $\Phi_i=\mathbb E_x 2^{c_i(x)}$ using ordinary real numbers. For uniform independent $u,x$ the points $x,x+u$ are independent. Hence $\mathbb E_u\Phi_{i+1}=\Phi_i^2$. Choose a column with $\Phi_{i+1}\le\Phi_i^2$. Iteration gives $\Phi_\ell\le(1+b)^N$. Every term obeys $2^{c_\ell(x)}\le 2^d\Phi_\ell$. Taking logarithms proves the claim.
+\end{proof}
+
+\subsection{Evaluating the chosen map}
+For $d=O(m)$ and $\ell=\Log m+O(1)$ the map costs $O(m)$ Boolean gates. Split the input in half. Within each half compute every subset parity by removing one set bit. This takes $O(2^{\lceil\ell/2\rceil})$ gates. Each output is the XOR of two of those results selected by fixed wiring. This accounts for evaluation even though the coefficients occupy $d\ell$ bits as a written matrix.
+
+\topic{One index for many tests}\label{sec:book}
+We will use $L=2^{49}$ shorter tagged tests. Each needs a pair of tables differing by a prescribed $m$-bit vector $U$. A pair is useful if both tables have at most 32 messages. We give each test $t=16$ attempts with the same index and the same masks. The large constants simplify the return to the original width. They are not intended for implementation.
+
+Take $N$ to be the least power of two at least $2^{74}m$. Apply Lemma~\ref{lem:potential} with $d=tm$ and $S=\mathcal B^t$. Write its map as
+\[
+                      Rz=(R_1z,\ldots,R_tz).
+\]
+For every fixed $t$-tuple of shifts $(V_1,\ldots,V_t)$ the fraction of indices at which \emph{all} the tables $R_i z+V_i$ are exceptional is at most
+\[
+                   \Log(1+p^t)+tm/N .
+\]
+
+\begin{lemma}\label{lem:book}
+For any $L$ vectors $U_1,\ldots,U_L$ of $m$ bits each, at least $7N/8$ indices satisfy the following condition. For each $j$ some $i$ has
+\[
+                  R_i z\notin\mathcal B,\qquad R_i z+U_j\notin\mathcal B .
+\]
+The successful attempt $i$ may depend on $j$.
+\end{lemma}
+\begin{proof}
+If all attempts fail for a given $j$, choose one exceptional member of each pair. The resulting shifts are in $\{0,U_j\}^t$. Take the union bound first over these at most $2^t$ possibilities, then over $j$. The excluded fraction is at most
+\[
+ L2^t\left(\Log(1+p^t)+\frac{tm}{N}\right)
+   \le 2^{65}\left(2\cdot 2^{-80}+2^{-70}\right)<1/8 .
+\]
+The inequality holds for every tuple because the bound of Lemma~\ref{lem:potential} holds on every translate.
+\end{proof}
+
+There is no independence assumption on the $L$ tests, nor on the attempts after fixing the map. The exceptional set need not be recognizable in small size. We use its density to choose the map and never ask the verifier to compute $A(T)$.
+
+\topic{Checking a shorter tagged input}\label{sec:short}
+Put $K=2^{14}$, $h=w-14$ and $H=2^h=n/K$. We have $H$ incoming pairs $(j_a,x_a)$ and ordered words $y_j$, all fields of $h$ bits. Partition the $n$ physical rows into $K$ consecutive blocks of $H$ rows. Form $U(y)$ by placing $y_j$ with 14 leading zeros at row $j$ in every block.
+
+Fix a table $P$ with no zero row and $A(P)\le8$. Such a table exists since a uniform table has no zero row with probability $(1-1/n)^n\ge1/4$, while $\Pr[A>8]\le1/8$. The same $P$ works throughout.
+
+\subsection{Three comparisons for one attempt}
+For a fixed $z$ and attempt $i$, put $R=R_i z$ and $S=R+U(y)$. For each of $P,R,S$ a version indexed by a block lists all other blocks in reference order. In the changed block, at incoming position $a$, use the incoming tag $j_a$ as low address and the block number as high address. The three masks there are
+\[
+             b_a,\qquad c_a,\qquad c_a\oplus(0^{14}\Vert x_a).
+\]
+Here $b_a,c_a$ are guesses. For any two different versions make independent guesses for their two changed blocks. Require agreement of the two encoder messages for $P$, agreement for $R$ and agreement for $S$.
+
+\begin{lemma}\label{lem:pair}
+Each pair has at most one accepting guess. An accepting pair forces $\Tag_h=1$. If the input is true and $A(R),A(S)\le32$, some pair accepts.
+\end{lemma}
+\begin{proof}
+A changed block in one version is unchanged in the other. Agreement for $P$ forces both changed blocks to have their reference effects. Its nonzero rows require a permutation and fix the two arrays of $b_a$. Agreement for $R$ now fixes both arrays of $c_a$ even at zero rows. The last comparison forces $x_a=y_{j_a}$ for every $a$.
+
+On a true input take the genuine masks in every version. There are at most $8\cdot32^2=8192<K$ triples of messages, so two versions agree.
+\end{proof}
+Neither the guessed data nor the choice of a successful pair needs to be part of the public index.
+
+\topic{A bit for each index}\label{sec:bit}
+For a fixed pair $e$ and attempt $i$, let $b_{i,e}$ count the accepting assignments of Lemma~\ref{lem:pair} modulo three. It equals its ordinary zero-one value. For a shorter test put
+\[
+                    C_z=1-\prod_{i,e}(1-b_{i,e}).
+\]
+There are only $t\binom K2$ factors, independent of $w$. Thus $C_z$ is a bit at a cost of $O(s+m)$ network vertices.
+
+\subsection{Counting conventions}
+To implement a verifier, use the zero-one graph of each Boolean gate, equality trees for multiple uses, a pin to one on the answer and free internal bits for guesses. A choice of the guesses determines every gate. Product means using separate copies with shared exterior inputs. A sum can be implemented with a selector. Give each inactive factor the value one and pin every inactive internal bit to zero. The resulting bounded-arity tables have constant-size trivalent implementations by expanding on their finitely many inputs. This justifies the formula above even when one pair has no accepting assignment.
+
+Alternatively a Boolean verifier may guess one attempt and pair, then run that comparison alone. It has at most $t\binom K2$ accepting guesses at fixed $z$. Its support is exactly $C_z$. The two constructions have different counts.
+
+\subsection{Why this does not evaluate every index}
+The reference masks $R_i z$ can be computed simultaneously in $O(m)$ gates by page~\pageref{sec:potential}. The network still has only \emph{one} input $z$. The product above removes the choice of attempt and pair at this index. The analogous product over all $N$ indices would use $N$ copies.
+
+For $L$ shorter tests with fixed ordered words, apply Lemma~\ref{lem:book} to their padded arrays. At least $7N/8$ indices make every true comparison succeed. Under the same fixed ordered words these indices work regardless of how the incoming rows are permuted, because the upper bounds on $A$ cover all orders. To use this fact at the original width, the ordered words in the shorter tests must be independent of the incoming order.
+
+\topic{Returning to the original width}\label{sec:full}
+Use the first 48 address bits as a group number. Each group has $M=n/2^{48}$ addresses. In an incoming list mark all positions of the given group. Require exactly $M$ marks. We need to gather their records in $H=n/2^{14}$ slots. Although the number of groups is large, it is constant.
+
+\subsection{One schedule per group}
+We give the parameters for the counting argument of~\cite{wires,repair}. Give each of the $n$ positions 16 different candidate slots. Choose these sets independently and uniformly. For $1\le u\le M$ the probability some $u$ positions have at most $12u$ neighbors is bounded by
+\[
+     \binom nu\binom H{12u}(12u/H)^{16u}
+         \le \left[e^{13}(12\cdot 2^{14})^4(u/n)^3\right]^u .
+\]
+The sum is less than one. Fix successful wiring. Every such set has more than $8u$ slots each incident to only one of its members. Consequently more than half the positions have a private slot. Remove all of them simultaneously, assigning each its least private slot, and repeat. No used slot is used again.
+
+Give unmarked positions time zero. Guess removal times between one and $w+1$ for marked positions and check
+\[
+       r_a=1+\min_{b\sim a}\ \max_{\substack{c\sim b\\c\ne a}} r_c ,
+          \qquad \max\varnothing=0 .
+\]
+Select the least minimizing slot. The equations force the first round and then inductively every subsequent one. The actual times satisfy the equations, so the accepting schedule is unique. Prefix and suffix maxima at each slot compute all excluding maxima. Mask each record by its selection bits and OR within the slots. The total cost per group is $O(nw)$.
+
+\subsection{Filling the slots}
+Use the low address bits of a gathered record as a tag in $[0,M)$ and split the mask into two chunks of $h$ bits, with zero padding where needed. Number the empty slots consecutively by a prefix count and give them tags $M,\ldots,H-1$ with zero payload. Both chunk tests use the same tags. The two ordered reference arrays use the corresponding chunks of $Y$ in address order, then zeros for the dummies. They are independent of the schedule.
+
+\topic{Assembling the test}\label{sec:assemble}
+\begin{proof}[Proof of Theorem~\ref{th:cover}]
+Use the two shorter comparisons in each of $2^{48}$ groups, making $L=2^{49}$ comparisons in total. Feed them the same $z$. Multiply their bits and impose all count and schedule checks, summing over the schedule guesses.
+
+If some group count is wrong the result is zero. Otherwise the schedules are unique. A repeated address gives repeated tags in some group. A wrong payload gives a wrong chunk at some tag when all addresses occur. Either defect kills the product for every $z$ by Lemma~\ref{lem:pair}.
+
+On a true input each comparison has its fixed reference array and sees a permutation of that array. Since the reference arrays depend only on $Y$, Lemma~\ref{lem:book} gives at least $7N/8$ successful indices common to all incoming orders. All costs are $O(s+m)$ since $L,t,K$ are constants. The Boolean verifier chooses one pair and attempt per comparison. For a given index its accepting multiplicity is at most $(t\binom K2)^L$, still an absolute constant.
+\end{proof}
+
+\subsection{What this gives for the two parameters of the previous test}
+For a Boolean relation $F(D,Y)$ let $\eta$ be its probability of rejecting $(D_\pi(X),X)$ for independent uniform $\pi,X$. Let $L_F$ be the mean number of proposals $Y$ accepted per $D_\pi(X)$. Then
+\[
+\begin{array}{lcc}
+\toprule
+\text{Rule}&L_F&\eta\\
+\midrule
+\text{Accept if some index works}&1&0\\
+\text{Use a uniform index, averaging also over it}&\le1&\le1/8\\
+\text{Sum the indexed bits in }\F_3\text{ and test for nonzero}&\le1&\text{uncontrolled}\\
+\bottomrule
+\end{array}
+\]
+The first rule uses existential acceptance. The second may have a constant miss probability. The third can miss a true input with a large majority of successful indices. Section~\ref{sec:barrier} gives actual instances. None of the three rows proves the desired deterministic cost bound for the encoder alone.
+
+\topic{The cost of choosing an index}\label{sec:selector}
+Call $z$ sufficient for $Y$ if it meets the two count bounds of Lemma~\ref{lem:book} on all $L$ padded reference arrays, allowing a different attempt for each array. This relation has at least $7N/8$ choices for every $Y$. It is defined on ordered tables alone.
+
+\begin{theorem}\label{th:choice}
+Suppose a Boolean circuit of size $g$ chooses an index. It may inspect even the entire pair $(D,Y)$. Let $\eta$ be the probability that its chosen bit $B_z(D_\pi(X),X)$ is zero on independent uniform $\pi,X$. For all sufficiently large $w$,
+\[
+      s+g+m=\Omega\left(mw^\sigma
+           \min\left\{1,\frac{\Log(1/\eta)}{m}\right\}\right),
+      \qquad \Log(1/0)=+\infty .
+\]
+This holds also with $\eta$ replaced by the failure probability of a circuit choosing a sufficient index from $Y$ alone. The result here holds at every large width because the selected test never accepts a wrong input.
+\end{theorem}
+
+\begin{proof}
+First, for every \emph{fixed} table $Q$, hardwire a sufficient index for $Q$. By Theorem~\ref{th:cover} this gives an exact network of size $O(s+m)$ to check the tag permutation with those fixed words. Thus given input tags $j_i$ we can guess $q_i$ and verify that the tags form a permutation and $q_i=Q_{j_i}$ for all positions. There is one surviving array at valid tags.
+
+In one trial, fix $Q$ and a permutation of the incoming slots. XOR $Q$ into the reference table and the checked words $q_i$ into the incoming masks. Permute the incoming slots and run the selector and its indexed test on the result. A false input always gives zero. At a fixed true input a uniform $Q$ and an independent uniform slot permutation give a uniform true input, so the trial misses with probability $\eta$.
+
+For $0<\eta<1$ take $\lceil4m/\Log(1/\eta)\rceil$ independent trials. There are at most $2^{3m}$ inputs, so some fixed trials cover all true inputs. OR their bits as on page~\pageref{sec:bit}. For $\eta=0$ one trial suffices. Apply the external bound to this exact network of size $O((s+g+m)(1+m/\Log(1/\eta)))$. The case $\eta=1$ is trivial. A sufficient index always works, which gives the last assertion.
+\end{proof}
+
+\topic{A choice can be replaced by weights}\label{sec:weights}
+For an assumed linear encoder the selector cannot have linear size and failure probability $2^{-\Omega(m)}$. In fact if both sizes are at most $Am$, Theorem~\ref{th:choice} forces
+\[
+                        \eta\ge 2^{-O_A(m/w^\sigma)}.
+\]
+This is a cost for a hypothetical selector. The existence of many satisfactory outputs does not establish a circuit upper bound for producing one of them.
+
+\subsection{A more permissive target}
+Suppose an exact trivalent network of size $g$ computes weights $\lambda(D,Y,z)$ in $\F_3$ and put
+\[
+                  W(D,Y)=\sum_{z\in\F_2^\ell}\lambda(D,Y,z) B_z(D,Y).
+\]
+The contraction uses one copy of each network, since the index wires are internal. False inputs have $W=0$. On true inputs, any nonzero value suffices because $W^2$ is then one. Consequently Theorem~\ref{th:choice} holds with $\eta$ the probability of $W=0$ on a uniform true input. Indeed use two copies of the contraction as the selected bit in its proof.
+
+This allows cancellation, weights that depend on the input and even a verifier producing a unique successful choice without computing the choice directly. A single fixed nonzero weight at every index has no guarantee. The next example also rules out all fixed linear combinations in the model where only the indexed bits are used.
+
+\subsection{A small illustration}
+Suppose the four indexed bits on a true input can be any vector with one missing entry. The sum of the three successes vanishes. A fixed linear form equal to one on the full vector and on each of its four one-entry deletions would have every coefficient zero, by subtraction. On the other hand, an algorithm that knows an input-dependent place to look needs only one query.
+
+The distinction persists for an encoder with the original length and exactness requirements. We now realize many different patterns with the same encoder and the same linear map.
+
+\topic{One encoder with many missing patterns}\label{sec:example}
+Keep the dimensions of pages~\pageref{sec:book}--\pageref{sec:full}. Use $[H]=\{0,\ldots,H-1\}$. In the first address group choose one fixed incoming permutation so its gathered permutation $\tau$ on the $H$ slots is nonidentity. This is possible since the marked positions fix the schedule independently of the addresses within that group. Interchanging two real addresses changes the gathered permutation. Choose an offset $a_0$ with $\tau(a_0)\ne a_0$.
+
+Let $u$ be the first $h$ bits of $z$. In every attempt use the same $R_i z$, zero except for $u$ in the low $h$ mask bits of row zero in block zero. We verify the simultaneous guarantee for this particular map below. Set
+\[
+                      d_*=\lfloor H/2^{92}\rfloor .
+\]
+For a table $T$, define its key as the XOR of the low $h$ bits of row zero within blocks zero and one. A table is marked when all three conditions hold.
+\begin{enumerate}
+\item The 14 high mask bits in the first physical row are zero.
+\item The last mask bit of row zero within block two is one.
+\item The key occurs among the low $h$ bits of rows $1,\ldots,d_*$ within block two.
+\end{enumerate}
+
+\textbf{Messages.} Normally send $0\Vert T$. At a marked table, look in each block at list position $a_0$ within that block. If the low address field there differs from $a_0$, the block qualifies. If any qualify, send a one followed by the 14-bit number of the first qualifying block and the table with the 14 known zeros removed. This determines the table exactly. On arbitrary lists take the first two conditions and the key from the actual effect. For the third condition use existence of a matching low mask on a raw record at one of the specified addresses. On permutations this is unchanged. Every output has length $m+1$.
+
+On unmarked tables $A=1$. At a marked table all $K$ single-block changes by $\tau$ have distinct messages, and increasing order gives the default message. Thus $A=K+1$. The table of all ones works as $P$. The difference from $0\Vert T$ costs $O(m)$ gates on raw lists. A scan recovers the three fixed rows by OR, a second scan checks key membership, and $K$ fixed positions give the block number.
+
+For every fixed $T$, adding $R_i z$ translates the key by $u$ without changing the list of possible keys. At most a $2^{-92}$ fraction of indices can give a marked table. Even the event of simultaneous exceptions for arbitrary $t$ translates has fraction at most $2^{-92}\le tm/N$. Hence this map satisfies the bound used on page~\pageref{sec:book} although its attempts coincide.
+
+\topic{An exact limit for rules using only answers}\label{sec:barrier}
+Fix any $I\subseteq[H]$ of size at most $d_*$. In the first group of the proposed table, use the first payload chunk to put a one in the last bit at row zero if $I$ is nonempty. For nonempty $I$ fill rows $1,\ldots,d_*$ of this chunk with the elements of $I$, repeating as necessary. This fits because $d_*<M$. Leave all remaining data zero. Use the fixed true order of page~\pageref{sec:example}.
+
+In the affected test the second translated table is marked exactly for $u\in I$. The key is $u$ because the proposed row zero is repeated across blocks. In that case its $K$ messages differ, so no pair works. All other tests have unmarked tables and the marker comparison always succeeds. Therefore the full vector has
+\[
+                     B_z=1_{\{u\notin I\}}
+\]
+with each coordinate replicated $N/H$ times. Empty $I$ gives all ones. A false input gives all zeros. Taking $|I|\le2$ with $|I|\equiv H\bmod 3$ makes the unweighted sum zero for large $w$.
+
+\begin{theorem}\label{th:oracle}
+On this family, exact deterministic decisions using only probes to the indexed bits require $d_*+1$ queries in the worst case. The minimum degree over $\F_3$ of an exact polynomial in those bits is also $d_*+1$. This lower bound applies to signed sums of adaptive query paths with fixed coefficients and a bound on the number of probes on each path.
+\end{theorem}
+\begin{proof}
+On the all-zero transcript, at most $d_*$ queried keys can be hidden in $I$. Conversely OR on any $d_*+1$ distinct keys suffices. For a polynomial identify duplicate coordinates and use the missing bits $b_u=1-B_u$ as variables. Subtract the required answer one and multilinearize. The result vanishes at every point of weight at most $d_*$. Subset inversion makes every coefficient through degree $d_*$ zero. At the all-ones missing vector the result is $-1$, forcing larger degree. The same OR gives the upper bound. Each fixed path of depth $q$ is a product of at most $q$ answer literals, so summing paths cannot raise degree above $q$.
+\end{proof}
+Here $d_*=\Omega(n)$. This lower bound concerns only the answer bits. The example uses an unrestricted encoder cost and does not exclude using the list, proposed table or internal gates to choose the weights.
+
+
+\topic{Using the table to choose a missing key}\label{sec:positive}
+The previous lower bound breaks down when we use the input to describe which choices may fail. Here is a sufficient condition under which the choice can be removed at the required cost.
+
+\begin{lemma}\label{lem:prefix}
+Fix $1\le r\le\ell$. Suppose a circuit of size $g$ on the proposed table produces a list of $J<2^r$ words of $r$ bits. Suppose every index whose first $r$ bits avoid this list works for every true ordering of that table. Then
+\[
+                        s+g+m+Jr=\Omega(mw^\sigma).
+\]
+The list may have repetitions and may exclude good choices.
+\end{lemma}
+\begin{proof}
+For each binary prefix $p$ count the list entries beginning with $p$, with multiplicity. Start at the empty prefix. Descend to the child of smaller count, taking the zero child in a tie. The count at depth $i$ is at most $J/2^i$, so the selected leaf is absent.
+
+We only need a verifier for the leaf. Guess its $r$ bits and pin the rest of the index to zero. For each list entry compute the $r$ successive agreement bits with the guessed path. At each depth count both possible next bits among the entries still agreeing. Each pair of counts uses $O(J+1)$ gates by balanced addition, and the prescribed choice can be checked at the same cost. This forces exactly one index using $O((J+1)r)$ gates.
+
+Contract its verifier with $B_z$. On a true input this gives one by the list hypothesis. On a false input every indexed bit is zero. Apply the tagged bound.
+\end{proof}
+
+\subsection{The same example now has a cheap choice}
+For the encoder on page~\pageref{sec:example} take $r=h$. For each of the $L$ shorter tests list its proposed low words at offsets $1,\ldots,d_*$, whether or not its flag is set. The XOR defining the key cancels the proposed word at row zero, so a key outside this list avoids every marked table. The first table $R_i z$ is always unmarked.
+
+There are $J=Ld_*\le H/2^{43}<H$ entries and $Jh=O(m)$. They are available by fixed wiring from $Y$ and the padding constants. The unique-choice verifier therefore costs $O(m)$ beyond the indexed test. This holds for every proposal, including all the patterns of page~\pageref{sec:barrier}. It shows exactly why the answer-only argument cannot rule out a cheap use of the input.
+
+\topic{Checks and scope}\label{sec:checks}
+Run \texttt{python3 -B cover.py} with assertions enabled and compare with \texttt{cover-expected.txt}. These small models use reduced parameters.
+
+\begingroup\small
+\begin{tabular}{@{}p{.28\linewidth}p{.68\linewidth}@{}}
+\toprule
+\textbf{Experiment}&\textbf{Observed result}\\
+\midrule
+Potential & 1,024 maps cover every subset of a three-bit space at four index lengths. All 8,192 translate bounds hold.\\
+Joint choices & 4,096 cases compare simultaneous success with the union over endpoint choices.\\
+Three tables & Nine versions with two messages per table give 2,359,296 guess pairs. All 256 indexed inputs agree with the tagged predicate. Removing the marker hides repeated zero writes.\\
+Gather and pad & All 6,912 small inputs agree with a direct comparison. The ninth note tests the removal schedules separately.\\
+Missing patterns & Four blocks and 16 keys realize all 137 sets of at most two missing keys. In 16 patterns the sum vanishes modulo three. All 512 lists with repeated addresses decode.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection{Where the proof stops}
+For each correct table the same large set of choices works through every reordering. Finding one of those choices cheaply is open. The example rules out a low-degree rule on the answer bits alone. Lemma~\ref{lem:prefix} does remove the choice in this example. For general encoders we have no cheap way to produce the required list.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.08}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1--4 give the graph, list model and comparison.
+\bibitem{updates} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7f48b1cbe4ff6f56cb3998735957fd77c410f040/papers/forbidden-answers/survival/collective/state-cost/updates.pdf}{Can a later write separate two identical codes?} Page 7 gives the two-table comparison for fixed payloads.
+\bibitem{wires} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/24b3676c26e7001207ba19dac2882d13f83a8d31/papers/forbidden-answers/survival/collective/state-cost/wires.pdf}{What must change inside the encoder?} Pages 5--6 give the unique schedule. Pages 14--15 prove the degree bound at rank a power of two.
+\bibitem{repair} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9556691cc7321fb83cc1c6bfa20f0eb018c363bd/papers/forbidden-answers/survival/collective/state-cost/repair.pdf}{How closely can a circuit undo the order?} Pages 1--4 set out the test and the lookup of fixed words. Page 7 collects marked rows.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\end{thebibliography}
+\endgroup
+\end{document}

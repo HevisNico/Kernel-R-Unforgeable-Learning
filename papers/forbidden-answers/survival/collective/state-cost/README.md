@@ -20,6 +20,8 @@
 
 [Correcting the order, 13 pages](repair.pdf) · [LaTeX source](repair.tex) · [Prediction checks](repair.py) · [Expected output](repair-expected.txt)
 
+[Choosing a test, 14 pages](cover.pdf) · [LaTeX source](cover.tex) · [Cover checks](cover.py) · [Expected output](cover-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -224,6 +226,20 @@ $$
 
 An unrestricted encoder need never compute the correction. Its minimum size with one spare bit remains open.
 
+## Can the encoder choose its own test?
+
+The [eleventh note](cover.pdf) constructs a family of tests from the encoder alone, at the original address width. [Theorem 1](cover.pdf#page=2) gives one trivalent network of size $O(s+m)$ over the field of three elements, with an extra index of $\log_2 m+O(1)$ bits. A Boolean verifier with auxiliary guesses has the same support and at most a constant number of accepting guesses per index.
+
+- Every index rejects every false proposal, including repeated addresses.
+- For each correct table, **at least seven eighths of the indices work simultaneously in every order**. The successful set can depend on the table.
+- An existential choice therefore gives zero misses and one accepted table per permutation list. The network for one index does not compute this existential choice.
+
+[Pages 3–4](cover.pdf#page=3) construct a linear map by bounding the number of exceptions on every translate. The map is fixed nonuniformly and evaluated in linear size. [Pages 5–8](cover.pdf#page=5) compare three tables and reuse one index throughout the return to the original width.
+
+[Theorem 5](cover.pdf#page=9) bounds the combined cost of encoding and choosing a successful index. A choice based only on the proposed table would suffice if it met the stated count conditions. Even a selector that reads both inputs incurs the bound. Here it holds at **every sufficiently large width**, since an incorrect proposal never passes. [Page 10](cover.pdf#page=10) extends it to input-dependent weights.
+
+[Pages 11–12](cover.pdf#page=11) give a single exact encoder and a single map for which any exact rule using only the indexed answer bits needs $\Omega(n)$ probes. The same lower bound applies to the degree of an exact polynomial in those bits. [Page 13](cover.pdf#page=13) removes the choice for this example using the proposed table. The construction permits an expensive encoder. Finding a cheap choice or weights for arbitrary encoders remains open.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -265,6 +281,8 @@ python3 -B wires.py > wires-actual.txt
 diff -u wires-expected.txt wires-actual.txt
 python3 -B repair.py > repair-actual.txt
 diff -u repair-expected.txt repair-actual.txt
+python3 -B cover.py > cover-actual.txt
+diff -u cover-expected.txt cover-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -289,12 +307,14 @@ The circuit checks cover 78,125 possible time vectors, 360,448 regional dictiona
 
 The prediction checks cover 163,840 fixed-word guess pairs and 196,608 tests of the mean bound. On all 65,536 inputs to a small tagged problem the signed sum removes 1,152 false matches left by a fixed majority. Allowing different matching permutations for different chunks accepts an invalid comparison. The script also checks all 65,536 four-row lists, 61 distinct suffix profiles in a larger example and 32,768 grouped parity calculations.
 
-Build all ten PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The cover checks include 8,192 translates, 2,359,296 guess pairs and 6,912 inputs to the grouping and padding step. Among 137 missing-key patterns, 16 give zero modulo three despite a large majority. All 4,769 lists in the prefix check give a unique missing key under the prescribed rule.
+
+Build all eleven PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
