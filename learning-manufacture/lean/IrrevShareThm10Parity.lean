@@ -39,9 +39,9 @@ backwards in time.
 * `sum_cyl_par`: the parity averaging.
 * `coinRecords_parKernel`, `isStationary_parKernel`, `memoryRate_parKernel`: coin records at
   budget `k`, uniform stationary law, and eq. (memory): `m₁ ≥ (C₁ - d/m)/(r + 1)`.
-* `isSharedSystem_parKernel`: the rule is a shared system at any range `R` such that each output
-  lamp sees the inputs of its block, under the bit budget `d`.
-* `le_memSh_parity`: `(C₁ - d/m)/(r + 1) ≤ memSh` on every such graph.
+
+The realization as a shared system (`isSharedSystem_parKernel`, with fresh fair bits on the input
+lamps) and the bound on `memSh` (`le_memSh_parity`) are in `IrrevShareThm10Necessity`.
 -/
 
 noncomputable section
