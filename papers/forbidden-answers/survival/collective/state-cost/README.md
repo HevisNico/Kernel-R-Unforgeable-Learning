@@ -12,6 +12,8 @@
 
 [Three messages, 12 pages](align.pdf) · [LaTeX source](align.tex) · [Alignment checks](align.py) · [Expected output](align-expected.txt)
 
+[Comparing messages, 12 pages](probes.pdf) · [LaTeX source](probes.tex) · [Probe and comparison checks](probes.py) · [Expected output](probes-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -145,6 +147,28 @@ The [sixth note](align.pdf) resolves the case left by the two-message argument. 
 - [Page 10](align.pdf#page=10) gives arbitrarily many false alignments for a triangle at ambiguity three, even when each message occurs at most once per version. With three possible values at a message, the complete graph test uses five vertices.
 - [Page 11](align.pdf#page=11) permits exponentially many values at a message under two conditions on unions of affine subspaces. A constant bound on $k_T$ alone, with unrestricted sets of values, remains open here.
 
+## What can message comparisons miss?
+
+The [seventh note](probes.pdf) keeps the cap $k_T\le k$ for fixed $k\ge2$ and allows **arbitrary sets of reset values at any message**. For a linear-size exact encoder and $2r+u\le(1-\epsilon)n$ with fixed $\epsilon>0$, it gives
+
+$$
+r\ge (1+1/k)\sigma\log_2 w-O_k(\log_2\log_2 w).
+$$
+
+The stronger bound on $2r+u$ from the sixth note remains open under this single cap. There is also a limit on how well a linear-size circuit can compare reset values, even if it is allowed to accept unequal values.
+
+| What the comparison can do on orders of one table | What happens at some reference order |
+| --- | --- |
+| [Compare a linear projection of the final vector](probes.pdf#page=7) | The same lower bound as for $r$ holds for the number of independent directions lost by the projection among the reserved exchanges. [Page 9](probes.pdf#page=9) allows even an unknown subspace that varies with the reference. |
+| [Accept the reference value and any other set of values](probes.pdf#page=10) | It accepts an entire affine subspace through the reference of dimension at least $\sigma\log_2 w-O_k(\log_2\log_2 w)$. One can pick an order for each point with all messages distinct. |
+| [Accept equal values but otherwise use the order arbitrarily](probes.pdf#page=11) | It accepts $\Omega_k(w^\sigma/(\log_2 w)^2)$ distinct values in a single family of disjoint exchanges. |
+
+The middle row uses a count modulo three. On a true input, the difference between a guessed linear correction and the genuine one must have image inside the accepted set. A change of coordinates groups all nonzero differences into triples. The zero map remains. When the answer can vary at one value this count can fail. The last row uses a signed sum over subsets instead.
+
+**Why look beyond the messages?** On [pages 2–4](probes.pdf#page=2), $t$ hidden exchanges give each version an unknown translation. The optimal deterministic cost with access only to messages is $\Theta_k(2^{tk/(k+1)})$ probes, even with adaptive choices. With two messages per value, six exchanges and three prescribed versions, the exact cost is 48 probes. The split attaining the bound also gives the circuit inequality above.
+
+[Page 5](probes.pdf#page=5) shows that even a signed sum over guesses needs $\Omega_k(2^{t(k-1)/k})$ message reads on some path in this model. [Page 6](probes.pdf#page=6) realizes both obstructions for equality tests with a single exact encoder and one spare bit. The example makes no linear-size claim on all lists. The probe bounds leave open reductions that use the input or the implementation directly.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -178,6 +202,8 @@ python3 -B traces.py > traces-actual.txt
 diff -u traces-expected.txt traces-actual.txt
 python3 -B align.py > align-actual.txt
 diff -u align-expected.txt align-actual.txt
+python3 -B probes.py > probes-actual.txt
+diff -u probes-expected.txt probes-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -194,12 +220,14 @@ The count and reset checks compare 29,683 signed sums with direct elimination, t
 
 The alignment checks cover all 6,561 three-colorings and all 4,140 partitions of the eight versions. They test the signed subset sum on 20,480 hit sets and the affine extension on 132,651 triples. The controls include 27 witnesses whose first three ternary digits vanish, and four vertices admitting an extra message that five exclude.
 
-Build all six PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The probe checks enumerate 65,536 sets of cells against 16 linear maps and test 14,528 coordinate splits and translations. They cover 11,152 tables for the one-bit example, all 67 subspaces of the four-bit cube, 32,896 acceptance sets and 2,048 signed counts with extra matches. Using the wrong coordinates gives two possible orientations. Allowing order-dependent answers gives a count of two modulo three in the control.
+
+Build all seven PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done

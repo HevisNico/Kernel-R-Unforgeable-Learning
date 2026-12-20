@@ -1,0 +1,325 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What can message comparisons miss?},
+ pdfauthor={Kernel R},pdfsubject={Arbitrary sets of reset values and the cost of missing information}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What can message comparisons miss?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont What can message comparisons miss?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Allow a message to cover an arbitrary set of reset values. Suppose each value gives at most $k$ messages. For $t$ independent exchanges, we prove a sharp bound of $\Theta_k(2^{tk/(k+1)})$ probes for deterministic tests that see only messages. The lower bound allows adaptive probes and arbitrarily many versions. Signed sums require a separate argument. For $k\ge2$ an exact polynomial test over any field needs degree $\Omega_k(2^{t(k-1)/k})$. One exact encoder with a spare bit realizes the obstruction for equality tests. We prove circuit bounds even for comparisons that accept unequal values. With a linear-size encoder and a constant fraction of slots free, a linear-size comparison based on the final value that accepts all true matches must also accept a large affine subspace through some reference, with a different message available at every point. The unrestricted circuit question remains open.
+
+\section{What is hidden from the test?}
+A list $D$ contains $n=2^w$ records of a $w$-bit address and a $w$-bit mask. Write $m=nw$. The effect $T(D)$ is the table of bitwise ORs at each address, with zero at absent addresses. An exact encoder $E$ satisfies
+\[
+           E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+for all lists. The $r$ bits of~\cite{align} start at fixed values. Each visits every slot once in its own fixed order. The slot, address and mask specify whether to keep or flip the bit. Up to $u$ of the bits can also be reset to zero or one. Denote the final vector by $L(D)$.
+
+For every table, restrict to lists containing each address once. At each fixed $L$ allow at most $k$ messages, where $k$ is a fixed positive integer. The previous note imposed conditions in the other direction as well. Here one message can stand for \emph{any number of values in any arrangement}.
+
+\textbf{Two messages already make a difference.}
+With one message per value, a comparison of three independently chosen orders and a sum modulo three suffice~\cite{sw}. With two, a uniform test using only messages requires exponentially many probes on at least one path, even if it takes a signed sum over guesses. We separate two questions. Pages~\pageref{sec:model}--\pageref{sec:example} study what one can infer from the messages. Pages~\pageref{sec:bound}--\pageref{sec:any} allow the reduction to use information about the reset rule.
+
+\topic{A comparison with hidden translations}\label{sec:model}
+Let $V=\F_2^B$, $G=\F_2^t$, $M=|G|$ and $|V|\ge k+1$. The row $v$ specifies a version of the list and the column $x$ specifies which of the $t$ reserved pairs to exchange. The table $f(v,x)$ of messages has one of two promises.
+\begin{description}[leftmargin=2em]
+\item[Shared.] Some linear $A:V\to G$ satisfies
+\[
+                  |\{ f(v,h+Av):v\in V\}|\le k
+                   \quad\text{for every }h\in G .
+\]
+\item[Separate.] Different rows have disjoint sets of messages.
+\end{description}
+These promises are incompatible. A probe specifies $(v,x)$ and reads its message. The test receives no description of $A$ or of the input lists. Page~\pageref{sec:transfer} derives this experiment from the address construction. Both lower bounds assume an alphabet with at least $1+|V|M$ messages.
+
+\begin{theorem}\label{th:det}
+The worst-case deterministic probe complexity of distinguishing the two promises is
+\[
+                            \Theta_k(M^{k/(k+1)}).
+\]
+The constants are independent of $B$. The upper bound is nonadaptive.
+\end{theorem}
+
+\subsection{Split the coordinates, even without seeing the shifts}
+Put $l=k+1$. Pick $l$ distinct rows $v_i$. Split the $t$ coordinates as evenly as possible into $l$ parts $I_i$. In row $i$ probe every orientation zero on $I_i$. This uses at most $l\,2^{t-\lfloor t/l\rfloor}$ probes. Accept if a message appears in two different rows.
+
+In the shared case, define $h$ on $I_i$ by copying the corresponding coordinates of $Av_i$. Then $h+Av_i$ was probed for every $i$. Some two of these messages must coincide. The test itself never constructs $h$. In the separate case no comparison can succeed.
+
+For example, with $k=2$ and $t=6$, three rows suffice. Pin coordinates $1,2$ in the first, $3,4$ in the second and $5,6$ in the third. The resulting $48$ probes include three at one common hidden value, whatever the linear translation.
+
+\topic{A bound uniform in the number of rows}\label{sec:moment}
+For a set $S\subseteq V\times G$ of $q$ cells, choose $A$ uniformly among linear maps. Put
+\[
+  X_l(A,S)=\{h\in G:|\{(v,x)\in S:x+Av=h\}|\ge l\}.
+\]
+Different cells in one row cannot hit the same $h$. For $l\ge4$ even different rows can have dependent shifts. A bound based on independent uniform locations for all the rows would therefore need justification.
+
+\begin{lemma}\label{lem:moment}
+For every positive integer $l$ there is $C_l$ depending only on $l$ such that
+\[
+                 \mathbb E_A |X_l(A,S)|^{1/l}
+                    \le C_l q\, M^{-(l-1)/l}.
+\]
+\end{lemma}
+\begin{proof}
+For $l=1$ use $C_1=1$. Suppose $l\ge2$ and fix $A$. Split the rows with a uniform linear functional $\phi:V\to\F_2$, including zero. For $1\le i<l$ let $Y_i$ consist of values hit at least $i$ times on side zero and at least $l-i$ times on side one. Each $h$ in $X_l$ has $l$ witnesses. The first two chosen witnesses have distinct rows and are separated with probability $1/2$. When this happens $h$ belongs to some $Y_i$. Since $Y_i\subseteq X_l$,
+\[
+                 |X_l|^{1/l}\le 2\sum_{i=1}^{l-1}
+                           \mathbb E_\phi |Y_i|^{1/l}.
+\]
+Indeed for $|X_l|>0$ use $|Y_i|^{1/l}\ge |Y_i|/|X_l|^{1-1/l}$.
+
+Fix a nonzero $\phi$ and write $V=U\oplus\langle e\rangle$ with $U=\ker\phi$. Conditional on $A|_U$, the whole second side is translated by the independent uniform word $Ae$. Let $P$ and $Q$ be the two sets of values meeting the respective thresholds before that translation, using $u$ as row index for $u+e$ on side one. The conditional mean of $|Y_i|$ is $|P||Q|/M$. By concavity and then H\"older,
+\[
+  \mathbb E_A |Y_i|^{1/l}\le M^{-1/l}
+   \big(\mathbb E|P|^{1/i}\big)^{i/l}
+   \big(\mathbb E|Q|^{1/(l-i)}\big)^{(l-i)/l}.
+\]
+Use induction on both sides, bounding each side's size in cells by $q$. The power of $M$ is $-(1+i-1+l-i-1)/l=-(l-1)/l$. For $\phi=0$ the intersection is empty. Thus $C_l=2\sum_{i=1}^{l-1} C_i^{i/l}C_{l-i}^{(l-i)/l}$ suffices.
+\end{proof}
+
+\topic{Why adaptation does not help}\label{sec:adaptive}
+\begin{proof}[Lower bound in Theorem~\ref{th:det}]
+Follow the transcript of a separate array in which every cell has its own message. Let $S$ contain all distinct probes, even if they were chosen adaptively. If $|S|<M^{k/(k+1)}/C_{k+1}$, the lemma gives some $A$ with $X_{k+1}(A,S)$ empty.
+
+For each $h$, keep all observed messages at cells with $x+Av=h$. Fill the unobserved ones with one of those messages, or any message if none was observed. This is a shared array with exactly the same transcript, so an exact deterministic test cannot stop here.
+\end{proof}
+
+\subsection{The constants for two messages}
+For $k=2$ a direct argument gives a useful refinement. Any three different rows $a,b,c$ have independent differences $a+b,a+c$ over $\F_2$. Three fixed probes on them line up at one hidden value with probability $M^{-2}$. The all-distinct transcript of any exact test must therefore have
+\[
+                            \binom q3\ge M^2 .
+\]
+This holds no matter how many rows the test can use.
+
+If just three rows are available and $q_i$ probes are made on row $i$, the sharper condition is $q_1q_2q_3\ge M^2$. Thus $q\ge3M^{2/3}$ and the coordinate split is optimal when $3$ divides $t$. The same product bound holds when the probes are confined to any prescribed three rows.
+
+\subsection{What if some information about the shifts is free?}
+Suppose an adviser knowing $A$ sends a string of $a$ bits before the probes. For each advice string the test must still reject all separate arrays. Each all-distinct transcript covers at most a $\binom q3/M^2$ fraction of maps. Thus $2^a\binom q3\ge M^2$.
+
+For $0\le a\le2t$ this gives the correct order $\Theta(2^{(2t-a)/3})$. To see this, fix three rows. Reveal $\lfloor a/2\rfloor$ coordinates of each of the two differences of shifts from the first row. Pin these coordinates at zero in the first row and at the revealed differences in the others. Split the remaining coordinates as on page~\pageref{sec:model}.
+
+\topic{A different obstruction for signed counts}\label{sec:polynomial}
+A sum over guesses can combine exponentially many transcripts. A lower bound for deterministic probes alone does not control such a sum.
+
+Give each cell $p$ and each possible message $z$ an indicator $Y_{p,z}$ that the cell holds $z$. A polynomial test over a field must be one on every shared array and zero on every separate array. The coefficients can depend arbitrarily on the dimensions. They must be common to the arrays being tested.
+
+\begin{theorem}\label{th:poly}
+For $k\ge2$ an exact polynomial test over any field needs degree at least $M^{(k-1)/k}/C_k$. For $k=2$ its degree $D$ satisfies $\binom D2\ge M$.
+\end{theorem}
+\begin{proof}
+Use a common message $*$ and a different private message $z_p$ for every cell. Introduce a bit $b_p$ selecting $*$ at zero and $z_p$ at one. Substituting these bits or their complements for the indicators and reducing to a multilinear polynomial cannot increase degree.
+
+Whenever the set of ones $S$ has $|S|<M^{(k-1)/k}/C_k$, there is an $A$ with $X_k(A,S)$ empty. Each hidden value then sees at most $k-1$ private messages plus the common one. The polynomial must be one on this whole ball. If its degree were smaller than the threshold, it would be identically one. Indeed every coefficient of the polynomial minus one is recovered by inclusion and exclusion over the subsets of its support. But the all-ones assignment is separate.
+
+For $k=2$, each pair of cells is aligned with probability at most $1/M$ under uniform $A$. Use the same argument for all $S$ with $\binom{|S|}2<M$.
+\end{proof}
+
+\subsection{Which reductions does this cover?}
+A weighted sum of paths reading at most $D$ messages on each path has degree at most $D$ if its only access to the array is through those reads. Expand every path by the transcript of its answers. The product of the corresponding indicators selects that transcript, even if later reads depend on earlier answers. There is no bound on the number of paths or on the work between reads. Products charge the sum of the degrees of the factors.
+
+For $k=2$ the argument also gives $2^a\binom D2\ge M$ with advice as on page~\pageref{sec:adaptive}. For each advice string, a polynomial differing from one on the all-private input must differ from one on some set of at most $D$ private cells. Every map served by that advice must align a pair there.
+
+\topic{One encoder realizing the obstruction}\label{sec:example}
+For $k\ge2$ both lower bounds hold for tests of equality patterns from a \emph{single} exact encoder with $m+1$ output bits and one fixed reset rule. Such tests are invariant under renaming messages. Reading the table from the bits of a message or inspecting the input lies outside this claim.
+
+Take $B+t\le w$ with $w$ sufficiently large. Starting in increasing address order, exchange consecutive disjoint pairs according to $v$ on the first $B$ pairs and $x$ on the next $t$. Call these the designated orders. Store the columns of $A$ in the low $t$ mask bits at the higher addresses of the first $B$ pairs. Use only the first slot of each pair. When it holds the higher address, XOR those mask bits for a version pair or the corresponding unit vector for an orientation pair. These $t$ flip bits start at zero and give $L=x+Av$ on designated orders.
+
+Compute the actual table on every list. The default code is $0\Vert T$. If the last mask is nonzero use only this code. Otherwise a private code indexed by a cell is also available,
+\[
+           z_{v,x}=1\Vert(T\text{ without the last mask})\Vert v\Vert x
+                         \Vert 0^{w-B-t}.
+\]
+Both formats determine the whole table. Outside the columns and last mask there is room for a mode bit, a $B$-bit index and a selector bit per cell since $2^{B+t}\le n$.
+
+\textbf{Shared mode.}
+Group selected cells by $h=x+Av$. If any group exceeds $k$, clear the selection. On each selected designated order output its private code. On all remaining lists use one of two rules, chosen for the whole table.
+\begin{itemize}
+\item If every group has size below $k$, use the default. This realizes the ball on page~\pageref{sec:polynomial} up to renaming, by writing a suitable map and selector into each table.
+\item If any group has size $k$, take $h=L(D)$ and copy the first selected code in that group, using $z_{0,h}$ for an empty group. With these two rules every set of probes on page~\pageref{sec:adaptive} with no $(k+1)$-fold hit can receive distinct codes, including when a group is full.
+\end{itemize}
+
+\textbf{Separate mode.}
+Use the private code only on designated orders in the indexed row. Use a different table for each row with its index stored there. All returned codes are distinct.
+
+Each value has at most $k$ codes on a table. A code covers a singleton or the whole value space since whenever the default is used, every group has a default occurrence. Given $T$, the extra logic costs $O(m)$ gates. Reorder each selector row by XOR with $Av$ using $t$ layers of controlled swaps. Counting up to $k+1$ and selecting the first index per group fit in $O_k(2^{B+t}w+2^B Bt+m)$ gates. This is linear in $m$ since $t/2^t$ is bounded. We make no such claim for computing $T$.
+
+\topic{A lower bound with arbitrary sets of values}\label{sec:bound}
+Return to an exact encoder of size $s$ on all lists. Size counts arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. Fix $k\ge2$ as on page 1. We can use the upper bound on page~\pageref{sec:model} even if some information about the reset value is accessible solely through comparisons.
+
+Let $P$ be any fixed binary linear map on the $r$ bits. Suppose $g$ gates suffice to test $PL(D)=PL(D')$ on lists with the same effect and each address once. The test can be arbitrary elsewhere. Put $a=\dim\ker P$. The zero map with the constant-true test gives $a=r$ and needs no assumption about computing $L$.
+
+\begin{theorem}\label{th:charge}
+For some absolute $0<\sigma\le1$ and fixed $k$, when $2r+u<n$,
+\[
+  2^{ak/(k+1)}\big((1+a)^2(s+m)+g\big)
+           =\Omega_k\big((n-2r-u)w^{1+\sigma}\big).
+\]
+In particular, if $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$ and $s+g=O(m)$, then
+\[
+           a\ge \frac{k+1}{k}\,\sigma\Log w-O_k(\Log\Log w).
+\]
+\end{theorem}
+
+\subsection{The exchanges from the earlier notes}
+As in~\cite{traces,align}, fix at most $u$ records. For each bit permitting resets fix the last still available slot that can reset it, if one exists, with an available address and mask doing so. Later choices can only remove options. After the last fixed reset of each bit, all free operations are keep or flip. Thus the vector is a constant plus an XOR of contributions from single free records.
+
+Reserve two free slots and records whenever their exchange can change this sum outside the span of previously reserved changes. Consider all unused addresses and masks. At termination $t\le r$ independent changes give an injection $J:\F_2^t\to\F_2^r$ and leave $N\ge n-u-2r$ free slots and addresses. Every remaining change of order has its difference in the image of $J$, by transpositions.
+
+In fact the theorem holds with $b=\dim\ker(PJ)\le a$ in place of $a$ on the left. Only the directions among the reserved exchanges that the comparison does not distinguish matter.
+
+\topic{Using only one comparison per sampled order}\label{sec:transfer}
+We recall the precise input to the reduction. If $N<n/w$ the term $m$ suffices. Otherwise fix $B=\lceil\Log(k+1)\rceil$. Use the construction on pages 4--5 of~\cite{traces} with $H=2^p=\Theta_k(N)$ and $p=w-O_k(\Log w)$. The ordered array contains $H$ words $y_j$. The incoming array contains $H$ pairs $(j_i,z_i)$, all fields of $p$ bits. Acceptance means the tags form a permutation and $z_i=y_{j_i}$ for all $i$. Use the tagged bound of OpenAI~\cite{tag} over $\F_3$. A trivalent bit tensor network computing this bit exactly requires $\Omega(Hp^{1+\sigma})$ vertices for large $p$.
+
+Each of $B$ disjoint blocks uses the ordered or incoming version of this same input. A shared string guesses addresses in all incoming blocks. Each changed block checks the complete string by storing the address suffixes for all blocks in its masks. Building a list costs $O(m)$ gates. We use two properties proved in~\cite{traces}.
+\begin{itemize}
+\item Equality of effects between any distinct versions forces acceptance and the genuine shared guess. Exchanging any reserved pairs preserves effects.
+\item On acceptance at this guess, all lists are orders of the same table with every address once. Changing a block contributes a fixed difference in the image of $J$, independently of other blocks. Consequently for some $A:V\to G$ linear and $h_0=L(0,0)$,
+\[
+                      L(v,x)=h_0+J(x+Av).
+\]
+\end{itemize}
+
+\subsection{Access to a quotient by comparison}
+Let $W=\ker(PJ)$. Choose $b$ orientation coordinates on which projection $\rho:W\to\F_2^b$ is bijective, using pivot rows of a basis matrix. Write $\rho$ also for projection on all of $G$. Choose $k+1$ versions. For each selected $v$ and each requested string $y\in\F_2^b$, guess $x\in G$ and require
+\[
+                 \rho(x)=y,\qquad PL(v,x)=PL(0,0).
+\]
+Use the assumed comparison circuit for the second check. On acceptance at the genuine guess, the second equality says $x+Av\in W$. Thus exactly one $x$ works. Its difference $x+Av$ in the coordinates of $W$ is $y+\rho(Av)$. The unknown shift in the reduced experiment is linear as required. The reduction need not compute $A$, $J$ or the full reset vector.
+
+\topic{What the comparison buys}\label{sec:apply}
+\begin{proof}[Conclusion of Theorem~\ref{th:charge}]
+Request the strings from the coordinate split on page~\pageref{sec:model}, now using $b$ bits. There are $Q=O_k(2^{bk/(k+1)})$ requests. Use one address guess for the whole experiment. Require every projection and comparison check. Finally require some equal messages from distinct versions.
+
+On a true input, with genuine guesses, $k+1$ requests attain one common reset value, so a cross-version equality occurs. Conversely, even when the comparison circuit is outside its promise, an actual cross-version equality forces the genuine guess and a true input by exactness. This fixes every orientation by page~\pageref{sec:transfer}. The entire Boolean verifier therefore has one accepting assignment on a true input and none otherwise.
+
+Use one output per underlying source wire to compare messages. There are at most $s+2m+1$ such sources. Sort the messages with their version indices by message using Batcher's network~\cite{sort}. An equal run containing two versions has two adjacent entries with different indices. Each comparator costs $O_k(s+m)$ gates and there are $O(Q(1+\Log Q)^2)$ comparators. Copy trees, truth tables for gates and sums over guesses give a trivalent network over $\F_3$ of size
+\[
+                    O_k\big(Q((1+b)^2(s+m)+g)\big).
+\]
+The tagged bound proves the first inequality. Under the linear-size assumptions it gives $2^{bk/(k+1)}(1+b)^2=\Omega_k(w^\sigma)$ with constants also depending on $\epsilon$ and the size bound. For $b=O(\Log w)$ take logarithms. Larger $b$ already suffices.
+\end{proof}
+
+\subsection{Even the subspace can be unknown}
+Fix the reference list $D_0$ with $(v,x)=(0,0)$. On every true input at the genuine guess suppose the comparison accepts exactly when $x+Av$ belongs to some subspace $W$ of dimension at most $a$. The space can vary with the table and reference. The same bound in $a$ holds.
+
+For each $0\le j\le\min(a,t)$ guess $j$ independent vectors in reduced row echelon form. Check membership in $W$ by comparisons at version zero. Use their pivot columns in the split proof with $b=j$. For $j=\dim W$ the basis in this form is unique and the proof gives one. Other dimensions need not give bits. All vanish on rejection by the final message check. For the resulting scalars $c_j$ take $1-\prod_j(1-c_j)$ with separate guesses and pinned unused wires.
+
+One-hot pivot markers and scans of each vector check the form and read the chosen coordinates in $O(t(1+j)^2)$ gates per request. The $j$ additional comparisons fit the bound since $j=O_k(2^{jk/(k+1)})$. Summing the geometric costs preserves the stated bound.
+
+Taking $P=0$ yields $r\ge(1+1/k)\sigma\Log w-O_k(\Log\Log w)$ at linear size with a constant fraction of free slots. The leading factor improves on counting all $k2^r$ possible messages and applying the earlier distinct-message argument~\cite{base}.
+
+
+\topic{Which values must a comparison confuse?}\label{sec:flat}
+Let $C(D_0,D)$ be a $g$-gate comparison with the following promise on orders of one table with each address once. For a fixed reference $D_0$, the answer depends only on $L(D)$, and equals one at $L(D_0)$. The accepted set can have any shape. There is no symmetry or transitivity requirement. For example $C$ may compare two arbitrary nonlinear summaries of the final values, using the table as a parameter.
+
+\begin{theorem}\label{th:flat}
+Suppose $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$ and $s+g=O(m)$. For all sufficiently large $w$ some reference $D_0$ admits an affine subspace through $L(D_0)$ of dimension at least
+\[
+                      \sigma\Log w-O_k(\Log\Log w)
+\]
+consisting entirely of accepted values. We can choose one order of that table per point, including $D_0$, with pairwise distinct messages.
+\end{theorem}
+
+\begin{proof}
+Use page~\pageref{sec:transfer} with $B$ even and $K=2^B$. For $2\le B\le\Log w$ the same blocks give $H=\Theta(N/B)$ and $p=w-O(\Log w)$ by~\cite{traces}. Guess the shared address string and a linear map $X:V\to G$ by its columns. At every $v$ use orientation $Xv$. Require all comparisons against $(0,0)$ and at least one pair of equal messages at distinct versions. Sum over guesses in $\F_3$. A rejection contributes zero and only genuine address choices can survive.
+
+On a true input first ignore the message check. Write $R$ for the set of $h$ at which $h_0+Jh$ is accepted. It contains zero. Putting $Y=X+A$, the condition is precisely $\operatorname{im}Y\subseteq R$. On each successive pair of coordinates let $S$ send $(a,b)$ to $(b,a+b)$. Then $S^3=I$ and $I+S$ is invertible. Replacing $Y$ by $YS$ preserves its image. The only fixed map is zero since $Y(I+S)=0$ forces $Y=0$. The other maps come in triples. Hence the count is one modulo three for \emph{every} such $R$.
+
+The full network costs $O(K(1+B)^2(s+m+g))$ using page~\pageref{sec:apply}, including $O(KBt)$ gates for the orientations. Take the largest even $B\le\sigma\Log w-4\Log\Log w$. This cost is $o(mw^\sigma/B)$. By the tagged bound, on some true input the final count differs from one. Thus the message check removed at least one admissible map. Its $K$ messages are all distinct. Each point of $h_0+J(\operatorname{im}Y)$ occurs $2^{B-\operatorname{rank}Y}$ times, at most $k$. Taking one representative per point proves the claim.
+\end{proof}
+
+\textbf{Example for Theorem~\ref{th:flat}.}
+Suppose the comparison accepts the reference value and every false positive has a difference whose first bit is one. There can be $2^{r-1}$ such errors. Yet two different nonzero accepted differences have a nonzero sum with first bit zero. The accepted set has no affine plane through the reference. If this condition holds at every reference, take any fixed even $B$ with $2^B>2k$ in the proof. Then every admissible map gives an equal pair, so $s+m+g=\Omega_k((n-2r-u)w^{1+\sigma})$.
+
+\topic{How many wrong answers are necessary?}\label{sec:any}
+Finally allow the comparison to use the whole list arbitrarily. Its only obligation on orders of the same table is to accept whenever $L(D)=L(D_0)$. The orbit argument can fail. For $V=\F_2^2$, $G=\F_2$ and $A=0$, allow both values at two nonzero rows and only zero at the third. Two maps now pass, instead of one modulo three.
+
+\begin{theorem}\label{th:any}
+Under the size and free-slot hypotheses of Theorem~\ref{th:flat}, even this comparison must accept
+$\Omega_k(w^\sigma/(\Log w)^2)$ distinct values on orders of one table against a single reference. They occur in one family of disjoint exchanges.
+\end{theorem}
+\begin{proof}
+Use the constant $B$ on page~\pageref{sec:transfer}. At the genuine guess, select $k+1$ versions. In row $v$ let $U_v$ consist of all accepted orientations against $(0,0)$. Each $U_v$ contains $Av$, so their union with row labels has a cross-row message equality. Suppose each $|U_v|\le d$ on every true input. Write $U$ for the labeled union. For a subset $R$ let $F(R)$ indicate a cross-row equality. As in~\cite{align}, evaluate
+\[
+                  \sum_{S\subseteq U}\ \sum_{R\subseteq S}
+                        (-1)^{|S|-|R|} F(R)=F(U).
+\]
+Indeed for fixed $R$ the coefficient vanishes unless $R=U$. Guess each row of $S$ as a strictly increasing list of at most $d$ entries, using a length field and zero padding. Check membership by $C$, mark $R$ by flags, set unused flags to zero and sort active messages as on page~\pageref{sec:apply}. Any surviving term forces acceptance and the genuine address guess, irrespective of how many candidates an invalid guess would allow.
+
+The cost is $O_k(d((1+\Log d)^2(s+m)+g))$. Taking $d$ to be the maximum row size, the tagged bound gives the claim directly for $d\le w$, and larger $d$ suffices. The orientations have different values by injectivity of $J$.
+\end{proof}
+
+\subsection{What remains open}
+A comparison that always says yes is free. Theorem~\ref{th:charge}, with $P=0$, then gives a logarithmic lower bound in $w$ on the number of reset bits. We leave open whether the bound $2r+u\ge n-O(n/w^\sigma)$ of~\cite{align} holds at linear size under the cap $k$ alone. Theorems~\ref{th:det} and~\ref{th:poly} explain a limitation of methods that only see messages. A reduction that uses the inputs or the implementation may do better.
+
+\topic{Checks and scope}
+Run \texttt{python3 -B probes.py} in this directory with assertions enabled. It uses only the Python standard library. See \texttt{probes-expected.txt} for the output.
+
+\begin{itemize}
+\item Enumerate small sets of probes and all linear translations. Check the moment bound, the coordinate split and the sharp three-row product bound. Check that each selected cell is needed for some translation.
+\item Build the common and private message arrays. Recover coefficients by subset differences over $\F_3$ and check the interpolation step. Test the patterns in the addressed example with one spare bit.
+\item Check the projected comparison with a noncoordinate linear map. Include a control using the wrong coordinates. Multiple guessed orientations could otherwise change the field count.
+\item Enumerate acceptance sets, count the maps in orbits of size one or three and check the failure with order-dependent answers. Test the final signed sum with extra accepted orientations.
+\end{itemize}
+
+The tests concern finite instances. The asymptotic circuit lower bound uses the reduction and the external tagged theorem. No simulation of a particular circuit establishes the lower bound. The encoder on page~\pageref{sec:example} realizes equality patterns. Its size on all lists is unrestricted.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{base} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Page 4 gives a bound via the total number of messages.
+\bibitem{sw} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d43eea94eeede1911ffc41ffbda39c690493d742/papers/forbidden-answers/survival/collective/state-cost/switches.pdf}{Can one circuit handle every order?} Pages 2--3 give the three-copy sum.
+\bibitem{traces} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4bc1c448728553d9e2f2715b09419ed7b447a73a/papers/forbidden-answers/survival/collective/state-cost/traces.pdf}{What survives averaging over orders?} Pages 4--5 give the blocks and the shared address check. Page 7 fixes resets.
+\bibitem{align} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f3a2f14f2815bb6a466ba5cadeae5a08d5fbc403/papers/forbidden-answers/survival/collective/state-cost/align.pdf}{Can three messages hide the order?} See pages 1--2, 7 and 11 for the two counts, the tradeoff and the affine case.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\bibitem{sort} \href{https://disco.ethz.ch/courses/fs20/podc/lecturenotes/chapter8.pdf\#page=6}{Distributed Sorting}, ETH Zurich lecture notes, Chapter 8. See Algorithm 8.18 and Theorem 8.20 on Batcher's network.
+\end{thebibliography}
+\endgroup
+\end{document}
