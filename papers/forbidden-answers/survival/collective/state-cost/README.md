@@ -2,6 +2,8 @@
 
 [Preprint, 8 pages](main.pdf) · [LaTeX source](main.tex) · [Addressed checks](check.py) · [Fixed graph](fixed.py) · [Expected output](expected.txt) · [Earlier experiment](../README.md)
 
+[Follow-up, 8 pages](updates.pdf) · [LaTeX source](updates.tex) · [Common write checks](updates.py) · [Expected output](updates-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -36,6 +38,26 @@ There are $n=2^w$ records of $w$ address bits and $w$ mask bits, and $m=nw$ cell
 - [Page 4](main.pdf#page=4) allows multiple messages per effect. For every $0<\delta<\sigma$, a linear-size exact encoder must give at least $\lfloor w^\delta\rfloor$ different messages on reorderings of some batch with distinct addresses. Independent choices of record order in several blocks give the test. This is a maximum over batches. The number of spare bits bounds the average instead.
 - [Page 5](main.pdf#page=5) studies a second experiment that accepts both lists and explicit observation arrays. At capacity the encoder pays the superlinear cost. One extra bit lets it keep the format and the entire raw input. This one-bit transition relies on the two formats. The cost at intermediate lengths for lists alone remains open here.
 
+## Can a later write separate two identical codes?
+
+The [second note](updates.pdf) uses lists alone. The encoder must still be exact on every list, including repeated addresses. For the update question, fix an order of the addresses, each occurring once. A common write sets a single cell to one in its record, leaving the order unchanged.
+
+**Suppose two lists receiving the same code must still receive the same code when both are re-encoded after a common write.** Even with one spare bit, the encoder needs $\Omega(mw^\sigma/\log_2 w)$ gates. Reproducing the new code can cost anything. Preserving only the answers is weaker, as the [example on page 1](updates.pdf#page=1) shows.
+
+Without any update requirement, a linear-size exact encoder with $m+1$ output bits would exhibit the following behavior for the **same two orders** of a table.
+
+| Stage | Codes of the two orders | Do their answers agree? |
+| --- | --- | --- |
+| Starting table | Different | Yes |
+| After a first sequence of common writes | Identical for every order | Yes |
+| After a second sequence of common writes | Different again | Yes |
+
+The two orders differ in only $o(n)$ slots. Both sequences together write only $o(m)$ cells. [Corollary 4](updates.pdf#page=6) gives at least $2^{m-o(m)}$ possible middle tables. This is a count and need not be a positive fraction. The existence of such a linear-size encoder remains open.
+
+- [Pages 2–4](updates.pdf#page=2) verify a tagged permutation using only a prescribed set of writable cells and an exact number of additions. The two potential writes for a bit give opposite parities. The incoming records have to agree on one physical location for the entire group.
+- [Page 5](updates.pdf#page=5) forces order dependence even when the allowed changes are restricted. It also constructs a sparse exceptional set meeting every required layer within the message budget.
+- [Page 7](updates.pdf#page=7) gives a randomized test that rejects every invalid tagged input. Pinning the payloads to zero gives an exact implication for testing a permutation of the whole address universe. An exact test with unrestricted payloads is still missing.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -54,23 +76,28 @@ The earlier [list-distinctness experiment](../../../cuts/distinctness/README.md)
 
 ## Reproduction
 
-Run in this directory with Python 3.10 or later and assertions enabled. Both modules use only the standard library.
+Run in this directory with Python 3.10 or later and assertions enabled. The scripts use only the standard library.
 
 ~~~sh
 python3 -B check.py > actual.txt
 diff -u expected.txt actual.txt
+python3 -B updates.py > updates-actual.txt
+diff -u updates-expected.txt updates-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
 
 The fixed graph check enumerates all 262,144 subsets of the 18 edges on the nine-vertex grid. It compares all 36 even-path responses against the binary labelings, the relative colors, the spanning forest and the squared count. This grid is the data graph with pair queries supplied separately. In dimensions 5, 8 and 9 it builds the actual reserved tree with prefix length four. Dimension 5 deliberately uses a shorter tail than the asymptotic proof. It tests all ordered pairs of data edges there and a deterministic sample at the larger dimensions.
 
-Build the PDF with a standard TeX Live installation including Latin Modern and TikZ.
+The follow-up checks all 64 small tagged inputs, including 786,432 possible assignments in the grouped construction. A negative control permits the tag and the payload to choose different locations. It accepts a false instance. Other checks cover concentrated and scattered allowed cells, the two-table comparison, the code budget and the choice of a common pair of orders at both endpoints.
+
+Build both PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
   pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
+  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode updates.tex
 done
 ~~~
 
