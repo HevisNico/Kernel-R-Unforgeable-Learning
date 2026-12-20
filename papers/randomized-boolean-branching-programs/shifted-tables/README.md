@@ -1,6 +1,6 @@
 # Avoiding consensus in shifted tables
 
-**Kernel R** · Updated 18 December 2026
+**Kernel R** · Updated 20 December 2026
 
 [**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
 
@@ -118,6 +118,16 @@ Fix $C\ge 1$ and put $h=n-d$. A word of degree at most $(q-1)d$ and weight at mo
 - [Pages 11–13](reed-muller.pdf#page=11) choose coordinates separately on each flat and split the values without losing degree. Minimum distance forces the exceptional positions to agree.
 - [Pages 14–15](reed-muller.pdf#page=14) give the sharp affine rank bound $\lfloor C\rfloor(h+1)$ for large $h$ when $C-\lfloor C\rfloor$ is below $1/2$ for $q=2$ or $1-2/q$ otherwise. They include uniqueness near maximum rank and counterexamples at the endpoints.
 - [Pages 16–19](reed-muller.pdf#page=16) give deterministic polynomial-time recovery for fixed parameters from a complete list of nonzero values, finite checks and sources. The proofs await independent review. The case of all orders with one field-independent bound remains open.
+
+## Rank tests and heavy prefixes
+
+[Research note, 11 pages](rank-prefixes.pdf) · [LaTeX source](rank-prefixes.tex) · [Finite checks](check_rank_prefixes.py) · [Recorded output](rank-prefix-results.txt)
+
+How much Fourier mass does it take to cover every input on which a linear sampler misses a dense target? For one explicit list and a binary rank test on a $t$-by-$2t$ matrix, the minimum nonconstant mass at mean at most $1/2$ is $(1+o(1))2^{t-2}$. The same estimate holds for the event that some prefix has too many rejected continuations.
+
+- [Pages 2–7](rank-prefixes.pdf#page=2) prove the sampling guarantee for index-dependent tests, count all gates together and match the leading constant. The lower bound survives every affine change of coordinates. A full-rank block gives an explicit accepting input.
+- [Page 8](rank-prefixes.pdf#page=8) returns to the [earlier list](history.pdf#page=9). Jointly surjective outputs can be chosen before seeing the target. For arbitrary dense targets the worst cost has logarithm $r/2+O(\log m)$ on $r$ output bits when $r/\log m$ grows without bound. The lower bound for this list allows unrestricted target size.
+- [Pages 9–11](rank-prefixes.pdf#page=9) treat polynomial signs, give a sufficient condition for finding a path, prove sharp bounds for unrestricted sets and document the checks. The arguments await independent review.
 
 ## What a table of failed runs can tell us
 
@@ -341,6 +351,9 @@ python3 check_fibers.py | diff -u fiber-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 python3 check_reed_muller.py | diff -u reed-muller-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
+pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
+python3 check_rank_prefixes.py | diff -u rank-prefix-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -396,6 +409,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Low-weight Reed–Muller words](check_reed_muller.py) | Additive subspaces, dimensions of shortened codes, recovery with cancellations and first full affine rank | [reed-muller-results.txt](reed-muller-results.txt) |
+| [Rank tests](check_rank_prefixes.py) | Product law, shared projections, line cover, indexed tests, interpolation, nested kernels and prefix counts | [rank-prefix-results.txt](rank-prefix-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |

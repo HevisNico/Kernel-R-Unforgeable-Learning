@@ -1,0 +1,656 @@
+% Run pdfLaTeX twice from this directory. The shared layout is unchanged.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Rank tests and heavy prefixes},
+ pdfsubject={Linear sampling, simultaneous misses and Fourier majorants}}
+\renewcommand{\running}{Rank tests and heavy prefixes}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\cost}{\mathcal A}
+\newcommand{\heavy}{\mathcal B}
+\newcommand{\majcost}{\mathcal M}
+\newcommand{\img}{\operatorname{im}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\prior}{\Repo/blob/ee5449cb61b8a1d167284ad6b24f66fab343fd96/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\histlink}[2]{\href{\prior/history.pdf\#page=#1}{#2}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\begin{document}
+\linespread{1.21}\selectfont
+\setlength{\parskip}{4.2pt plus .6pt minus .4pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Linear sampling}{Rank tests and heavy prefixes}
+
+\noindent A list of linear maps sends an input to many short words.
+Every dense target catches a constant fraction of the list on almost all
+inputs. Can we bound the Fourier cost of covering the exceptional inputs,
+even when the target is a small circuit?
+
+\boxnote{\textbf{A rank test forces exponential cost.}
+We build an explicit list with a sampling guarantee for \emph{every}
+target, including tests that depend on the index. One fixed test accepts
+binary $t$-by-$2t$ matrices of full row rank. For this test the least
+nonconstant Fourier mass of a majorant of mean at most $1/2$ for the
+simultaneous misses is $(1+o(1))2^{t-2}$. The same asymptotic
+holds for the event of ever exceeding a decreasing prefix budget.}
+
+\sub{Reading the result}
+The output length is $2t^2$. For any fixed rational $0<\delta<1$,
+we take $t=\Theta(m^{\delta/100000})$ on $m$ input bits.
+All list entries and all copies of the test together use fewer than
+$m^{1+\delta}$ binary gates for large $m$. The lower bound holds
+after every invertible affine change of the input coordinates.
+The upper bound uses the given order.
+
+The proof uses the same binary linear map on several rows. This preserves
+a rank restriction. To prove sampling with that reuse, we record previous
+row values on small intersections of seed coordinates, then interpolate
+a matrix from its evaluations. A distribution on low-rank inputs has
+tiny parity biases yet misses the target everywhere. Counting
+one-dimensional spaces of null vectors recovers the leading constant.
+
+\sub{What changes for a prescribed list?}
+Pages 3--7 construct a new list. Page 8 returns to the
+\histlink{9}{specific list in the history note}. We prove a
+seed-dependent estimate there and choose several jointly surjective
+outputs without knowing the target. For arbitrary dense targets the
+logarithm of the worst Fourier cost, after optimizing affine coordinates,
+is half the output length up to $O(\log m)$. The lower bound there
+does not impose a target circuit size.
+
+\lead{Additional results}
+Page 9 treats polynomial signs and gives a sufficient condition for
+finding a path. Page 10 gives a sharp bound for unrestricted rejection
+sets with a small circuit. Page 11 describes finite checks and sources.
+The cost studied here limits one way of proving that a list works.
+It gives no lower bound for finding an accepting input.
+
+\topic{A prefix budget and its Fourier cost}
+\noindent All logarithms are binary. Let $R\subseteq\bin^m$ have at most
+$B=2^h$ elements for an integer $h\ge 1$ with $2J\le m$, where $J=h+1$.
+Use any fixed invertible affine coordinate map $\pi$. Write $R(p)$
+for the number of $x\in R$ whose word $\pi x$ starts with $p$. Set
+\[
+  D_j=\{p\in\bin^{2j}:R(p)>B/2^j\},\qquad
+  \heavy=\{x:(\pi x)_{[2j]}\in D_j\text{ for some }1\le j\le J\}.
+\]
+Here $[k]$ takes the initial $k$ coordinates. A prefix outside $D_J$
+has no rejected continuation. Every $x\in R$ lies in $\heavy$.
+Under uniform input, $\Pr[\heavy]\le 1/2$. Indeed the prefixes of
+first excess are disjoint as cylinders. One at level $j$ has mass
+$4^{-j}\le 2^{-j}/2$ and uses more than $B2^{-j}$ rejections.
+
+\sub{One-sided approximation}
+On any binary cube with uniform law $U$, write
+\[
+ \widehat g(a)=\E_U g(x)(-1)^{a\cdot x},\quad
+ \cost(g)=\sum_{a\ne0}|\widehat g(a)|,\quad
+ \majcost(E)=\min_{\substack{g\ge\ind_E\\\E_U g\le1/2}}\cost(g).
+\]
+The inequality holds pointwise, including nonnegativity off $E$.
+We use the minimum only for events of density at most $1/2$.
+It is attained since $g\ge0$ and its mean is bounded on a finite set.
+The cost is unchanged by invertible affine maps or by adding
+unused variables. For the latter, averaging a majorant over the extra
+bits cannot increase its cost.
+
+\begin{lemma}\label{dual}
+For $L\ge0$, $\majcost(E)\le L$ if and only if every probability
+law $\nu$ on the cube satisfies
+\[
+        \nu(E)\le 1/2+L\,\bias(\nu),\qquad
+        \bias(\nu)=\max_{a\ne0}|\E_\nu(-1)^{a\cdot x}|.
+\]
+\end{lemma}
+\begin{proof}
+Expand $g$ in characters for the forward implication. Conversely,
+fix the constant coefficient at $1/2$. Minimize the maximum of
+$\E_\nu(\ind_E-g)$ over laws $\nu$, using the coefficient ball of
+radius $L$ in $\ell_1$ on nonzero frequencies. The two domains are
+polytopes and the payoff is affine in each argument. Finite minimax
+interchanges the two optimizations. For fixed $\nu$ the minimum is
+$\nu(E)-1/2-L\bias(\nu)$ by $\ell_1$ duality. A nonpositive value
+of the game gives the desired majorant, by testing point masses.
+\end{proof}
+
+\lead{Using the criterion}
+Any explicit list of bias less than $1/(2L)$ escapes $E$ if
+$\majcost(E)\le L$ and $L>0$. For $E=\heavy$ the list contains a
+path respecting every budget. Conversely, a law of bias $\eta$
+supported on $R$ forces cost at least $1/(2\eta)$ for $R$, $\heavy$
+and $D_J$ in every affine order. For $D_J$ use the projected law.
+Indeed each nonzero prefix frequency pulls back to a nonzero
+frequency up to a sign. This is the one-sided form of the Fourier comparison in [D] and
+the \href{\prior/hierarchy.pdf\#page=10}{vote criterion}.
+
+\topic{A sampler with a small rank test}
+\linespread{1.15}\selectfont
+\noindent A list of linear maps $L_s:\bin^m\to\bin^r$, indexed with
+multiplicity, has error $\xi$ outside $K$ words if for every fixed
+family of functions $T_s:\bin^r\to[0,1]$ there are at most $K$ inputs
+$x$ for which
+\[
+ \left|\E_s\big[T_s(L_s x)-\E_{z\in\bin^r}T_s(z)\big]\right|>\xi .
+ \tag{1}
+\]
+The index and the reference word are uniform. The exceptional set can
+depend on the whole family. For a common indicator of density
+at least $1/2$, the fraction of hits is at least $1/2-\xi$ on
+every nonexceptional input.
+
+\begin{theorem}\label{main}
+Fix a rational $0<\delta<1$ and put $\lambda=\delta/1000$,
+$h=\lfloor m^{1-\lambda}\rfloor$. For all sufficiently large $m$,
+a uniform polynomial-time construction gives a list as in (1) with
+$r=2t^2$, $t=\Theta(m^{\lambda/100})$, $\xi=o(1)$ and $K=2^{o(h)}$.
+Its simultaneous binary gate cost is $o(m^{1+\delta})$, even including
+a copy of the following test on each output and the final disjunction.
+
+Interpret each output as a binary $t$-by-$2t$ matrix. Let $R$ consist of
+inputs for which every output has rank less than $t$. Then $|R|\le K$.
+For the given input order,
+\[
+       2^{t-2}\le\majcost(E)\le (1+o(1))\,2^{t-2}
+       \qquad(E=R,\ \heavy,\ D_J).
+\]
+The lower bounds hold in every invertible affine order. The conclusions
+also hold on adjoining all inputs of weight at most two to $R$, with
+$1+m+\binom m2$ added to the size bound.
+\end{theorem}
+
+\sub{Outline of the construction}
+Set $M=\lfloor\sqrt m\rfloor$, $w=\lceil(1/2+\lambda)\log m\rceil$,
+$q=2^w$, $v=\lfloor m/(Mw)\rfloor$, $n=vw$, and
+\[
+ d=\lfloor m^{\lambda/100}/w\rfloor,\qquad t=wd+1.
+\]
+Use the first $Mn$ bits in row order as $X\in\F_q^{M\times v}$
+in a fixed binary basis. Leave fewer than $Mw$ bits unused.
+For $a\in\F_q$ the $n$-bit word
+\[
+      Z_X(a)=(1,a,\ldots,a^{M-1})X
+\]
+is an evaluation of $v$ polynomials. Choose $t$ addresses $a_i$
+from subsets of one seed. Apply the \emph{same} linear map $V_z$
+from $n$ to $2t$ bits to every $Z_X(a_i)$. These are the $t$ output
+rows. Add one more map to the list.
+
+\lead{Coordinate map}
+Take the upper left $(d+1)$-by-$2d$ block $W$ of $X$. For each of
+its first $d$ rows take all $w$ multiples by elements of a binary
+basis of $\F_q$. Append its last row once. Expand each row to
+$2dw$ bits and pad with two zero bits to give a $t$-by-$2t$ output.
+It has full binary row rank exactly when $W$ has full field row
+rank. Indeed independent field rows give independent expanded rows
+by collecting coefficients in the basis. In the dependent case their
+binary span has dimension at most $wd$.
+
+\lead{Rank preservation}
+If $\rk_{\F_q}X\le d$, then all evaluations belong to a binary
+space of dimension at most $wd=t-1$. Every output, including the
+extra map, has deficient rank.
+
+\topic{A linear sampler for one row}
+\linespread{1.21}\selectfont
+\noindent We give the parameters and proof to track what the test
+may see. This also establishes the version used on page 8. Write
+$n$ for the input length, $r_0$ for the output length. Use integers
+$H,\ell\ge2$ with $H$ a power of two, a power of four $Q=2^e$,
+and an error parameter $0<\tau\le1/8$. Let $k$ be the least
+power of three at least $n/e$. Set
+\[
+ b=e\ell,\quad 
+ u=\lceil\log(br_0^2/\tau^2)\rceil,\quad
+ A=\lceil(\log b)/2\rceil,\quad D=\lceil256\log b\rceil.
+\]
+Assume $n\ge e$, $Q\ge nH\ell/\tau$, $2u\le3\log b$,
+$r_0\le b^{1/8}$ and $b$ sufficiently large. Then $e\ge3$ and
+$k<3n/e\le n$.
+
+\begin{lemma}\label{row}
+There are $Q2^D$ binary linear maps with error $2\tau$ outside
+fewer than $H^a$ words for any integer $1\le a\le\ell$ satisfying
+\[
+    Qr_0\,2^{D+r_0+r_0 2^A}\,(r_0/\tau)^2 < H^a.       \tag{2}
+\]
+The maps are the \histlink{9}{two-stage construction} with the
+parameters above and do not depend on $a$ or the tests.
+\end{lemma}
+
+\lead{Structure}
+The outer position supplies a $b$-bit word. An inner seed of $D$
+bits reads it by the design and code method of [T]. We analyze the
+inner step first, then use the interpolation method of [G] on the
+outer positions. Both parts count bad inputs for fixed tests.
+
+\sub{The inner addresses}
+On a $b$-bit word $z$, use the sign
+\[
+ c_z(p,v')=(-1)^{\phi(v'\sum_{j=0}^{b-1}z_j p^j)}
+       \qquad (p,v'\in\F_{2^u})
+\]
+with $\phi$ any nonzero binary linear functional. Distinct signs
+have normalized inner product at most $b/2^u\le\tau^2/r_0^2$ in
+absolute value, by averaging over $v'$ then counting roots in $p$.
+Read $r_0$ addresses from $2u$-subsets of a uniform $D$-bit string,
+with pairwise intersections below $A$. Such sets can be chosen
+greedily by enumerating the $2^D$ subsets. The probability that
+a uniform $2u$-subset meets one fixed set in at least $A$
+places is at most
+$\binom{2u}A(2u/D)^A\le(18\mathrm e/256)^A<1/r_0$.
+Output the bits represented by the signs.
+
+\sub{Counting the failures for one outer position}
+Fix an arbitrary test for each inner seed. If the absolute deviation
+from uniform exceeds $\tau$ on $z$, replace the output bits
+from right to left by independent fair bits. At one step
+the absolute change exceeds $\tau/r_0$. Fix the seed outside this
+address and the uniform suffix preserving that change with its sign.
+Every earlier bit is now a truth table on fewer than $A$ bits.
+
+\topic{Counting with the index visible}
+\noindent Subtract the test with the current bit one from the test
+with it zero, inserting the earlier tables and the fixed suffix. This
+gives a function $g$ on the current address with $|g|\le1$ and
+$|\langle g,c_z\rangle|>2\tau/r_0$. The entire seed is available
+to the test because its other bits were fixed. There are at most
+$r_0 2^{D+r_0+r_0 2^A}$ choices of $g$. If $L$ signs correlate this
+well with one $g$, orient them and use Cauchy--Schwarz to obtain
+\[
+         L^2(2\tau/r_0)^2\le L+L(L-1)\tau^2/r_0^2.
+\]
+Thus $L\le(r_0/\tau)^2$. Take the union of the bad inner words
+over all $Q$ outer positions. By (2) it has size below $H^a$.
+
+\sub{Interpolation using only the first $a$ symbols}
+Pack the $n$ bits injectively into the coefficients of $f\in\F_Q[Y]$
+of degree below $k$ by padding with zeros. Choose a primitive
+$\zeta\in\F_Q$ and let $E(Y)=Y^k-\zeta$. This is irreducible.
+Indeed $3\mid Q-1$ and a root has order $k(Q-1)$. For a root
+of degree $j$, the identity
+$\nu_3(Q^j-1)=\nu_3(Q-1)+\nu_3(j)$ forces $k\mid j$.
+The identity follows by summing a geometric series for exponents
+prime to three and observing that $1+z+z^2$ has exactly one factor
+of three when $z\equiv1\bmod 3$.
+
+Use the representatives $f_i=f^{H^i}\bmod E$ of degree below $k$.
+At position $y\in\F_Q$ the inner input is the binary word for
+$(f_0(y),\ldots,f_{\ell-1}(y))$. These maps are binary linear.
+If more than $\tau Q$ positions are bad, take a nonzero polynomial
+$P$ in $a$ variables of individual degrees below $H$ vanishing on
+the first $a$ coordinates of the bad words. There are $H^a$ coefficients
+and fewer constraints. Then
+\[
+ P(f_0(Y),\ldots,f_{a-1}(Y))=0
+\]
+identically, since the degree is at most $a(H-1)(k-1)<\tau Q$
+and there are more roots. The union over positions is important
+here. Every bad position has its own test, yet a \emph{single}
+polynomial vanishes on all the relevant symbols. Reducing modulo $E$ gives a root $f$
+of $P(T,T^H,\ldots,T^{H^{a-1}})$ over the extension field.
+The latter polynomial is nonzero by uniqueness of base-$H$ digits,
+and has degree below $H^a$. Hence fewer than $H^a$ inputs have
+that many bad positions. On all other inputs the error is at most
+$\tau+\tau$. This proves Lemma~\ref{row}. \hfill$\square$
+
+\lead{Application to the rows on page 3}
+Take $\ell=\lceil m^\lambda\rceil$, $H=2^{\lceil\lambda\log m\rceil}$,
+$\tau=2^{-\lceil(\lambda/50)\log m\rceil}$ and $Q$ the least power
+of four at least $nH\ell/\tau$. With $r_0=2t$ we have
+$2u=(2.12+o(1))\log b$ and $r_0\le b^{1/8}$. The logarithm of
+the left side of (2) is $m^{0.51\lambda+o(1)}$, below
+$\ell\log H=m^{\lambda+o(1)}$, so $a=\ell$ works.
+
+\topic{Reusing the same map on every row}
+\noindent Use independent uniform seeds $y\in\bin^s$ and $z$, with
+$z$ indexing one of the $Q2^D$ row maps $V_z$ from page 5. Take
+\[
+  s=\lceil(1/2+10\lambda)\log m\rceil,\qquad
+  A_*=\lceil(1/2-2\lambda)\log m\rceil.
+\]
+Choose $t$ subsets $S_i\subseteq[s]$ of size $w$ with pairwise
+intersections smaller than $A_*$. Read $a_i=y|_{S_i}$ as an element
+of $\F_q$ in a fixed order. The complements have size $l=s-w$.
+An intersection of size at least $A_*$ implies a complement
+intersection of size at least $l-(w-A_*)>l/2$ for large $m$.
+For a fixed complement the probability of this event with a uniform
+second one is at most $2^l(l/s)^{l/2}\le 2^{-l}$ since $l/s<0.02$.
+Now $t2^{-l}<1$, so greedy enumeration succeeds.
+
+\sub{What information must be recorded?}
+Fix the whole family of tests $T_{y,z}$ in (1). Replace rows by
+independent uniform words from right to left. At row $i$ fix the
+bits of $y$ outside $S_i$. For each earlier row $j<i$, record the
+table of $Z_X(a_j)$ as a function of $y|_{S_i\cap S_j}$. Together
+these tables cost at most
+\[
+      nt2^{A_*}=m^{1-2\lambda+\lambda/100+o(1)}=o(h)
+      \quad\text{bits}.
+\]
+Given this record and the current address $a$, we know $y$.
+For each $z$, apply $V_z$ to the recorded words to get the earlier
+rows, insert a variable current row and average the test over the
+remaining uniform rows. This defines a fixed family of row tests
+indexed by $z$. The record can depend on $X$, so we will count all
+possible records. The row seed itself has stayed uniform.
+Storing only the projected earlier rows for one value of $z$ would
+lose this property.
+
+\sub{How many matrices can fail?}
+For each $a$, fewer than $H^\ell$ words have absolute row error
+above $2\tau$ by Lemma~\ref{row}. Call $a$ bad when $Z_X(a)$ is
+among those words. Any $M$ distinct addresses and their evaluations
+determine $X$ by columnwise interpolation. Thus the number of inputs
+with at least $M$ bad addresses for some step and fixing is at most
+\[
+       t\,2^s\,2^{nt2^{A_*}+Mw}(qH^\ell)^M=2^{o(h)}.
+\]
+Here $Mw$ also covers the spare bits, and
+$M\ell\log H=m^{1/2+\lambda+o(1)}$. On every other input each
+step costs at most $2\tau+M/q$, averaged over the current address
+and then the fixing. The additional coordinate map contributes at
+most $1/N$ for $N=1+2^s Q2^D$ entries. Equation (1) follows with
+$\xi=t(2\tau+M/q)+1/N=o(1)$.
+
+\topic{Counting gates and bounding the cost}
+\linespread{1.14}\selectfont
+\noindent Evaluating a polynomial of degree below $u$ at $u$ fixed
+points takes $O_\lambda(u^{1+\lambda})$ linear field operations
+over our growing fields. For completeness, split products into $p$
+blocks with $\log_p(2p-1)<1+\lambda$, pad to powers of $p$ and
+interpolate the block product at $2p-1$ distinct points. This gives
+$2p-1$ recursive calls and linear work per node. A fixed second
+factor gives linear operations. A fixed monic remainder uses two
+such products via the truncated reciprocal of the reversed divisor.
+Propagating remainders down a balanced product tree of linear
+factors gives a geometric sum, as on
+\histlink{12}{page 12 of the history note}.
+
+\sub{Simultaneous evaluation}
+Compute $Z_X(a)$ once for each $a$ in $O_\lambda(vq^{1+\lambda}w^2)$
+gates. For each of these $q$ words compute all $V_z$ once in
+\[
+      O_\lambda\big(\ell Q^{1+\lambda}e^2+Q2^D b(2t)\big)
+      \quad\text{gates per word}.
+\]
+Indeed raising to $H$ modulo $E$ permutes the exponents since
+$k$ is odd, with binary linear coefficient changes costing $O(e^2)$
+each. Expand each inner bit in its $b$ inputs. Reuse these wires
+across $y$. Up to factors $m^{o(1)}$, the exponents of $m$ in
+$Q,2^D,2^s$ are $1/2+2.02\lambda,256\lambda,1/2+10\lambda$.
+Thus $N\le m^{1+270\lambda}$. Binary elimination takes $O(t^3)$
+gates per test. Process rows in order, eliminating previously
+selected pivots and locating the next leading bit by prefix ORs.
+Each earlier pivot costs $O(t)$ gates per row via its one-hot mask.
+The extra map takes $O(t^2w)$ gates by fixed field multiplication.
+Including the OR and counting weight up to three gives
+$O_\lambda(m^{1+300\lambda})$ gates. All field choices of logarithmic
+binary degree can be made by exhaustive search. The rounded powers
+use fixed rational exponents and integer comparisons.
+
+\sub{A law of small bias and a matching cover}
+A uniform output has deficient rank with probability at most
+$(2^t-1)2^{-2t}$ by counting nonzero left null vectors. Hence (1)
+bounds $|R|$. Take $X=UV$ with independent uniform factors of sizes
+$M\times d,d\times v$ over $\F_q$ and independent uniform spare bits.
+This law lies in $R$. By the trace pairing, a parity on $X$ with
+matrix $C\ne0$ has expectation, after averaging out $V$,
+\[
+      \Pr[U^{\mathsf T}C=0]=q^{-d\,\rk C}\le 2^{1-t}.
+\]
+Parities involving spare bits vanish. Lemma~\ref{dual} gives the lower
+bound. Since $|R|=2^{o(h)}$ even with the cutoff, excess
+requires $j>h/2$. Such prefixes show the block $W$ on page 3
+since $(d+1)n=o(h)$. All rejections have $\rk W\le d$, including
+the cutoff for $d\ge2$.
+
+Sum $\ind[c^{\mathsf T}W=0]$ over one nonzero $c$ per line through zero in
+$\F_q^{d+1}$ to get $G$. Each term has total Fourier mass one
+by character orthogonality. There are $L=(q^{d+1}-1)/(q-1)$ lines,
+so $\mu=\E_U G=Lq^{-2d}=o(1)$. Since $L\sim q^d=2^{t-1}$, use
+\[
+  g=1+\frac{G-1}{2(1-\mu)},\qquad \E_U g=1/2,\qquad
+  \cost(g)\le\frac{L-\mu}{2(1-\mu)}=(1+o(1))\,2^{t-2}.
+\]
+This covers all three events since $G\ge1$ there and $\mu<1/2$.
+Setting $W$ to contain an identity matrix gives a path without
+excess. This proves Theorem~\ref{main}. \hfill$\square$
+
+\topic{A prescribed list and an unknown target}
+\linespread{1.21}\selectfont
+\noindent Return to the \histlink{9}{history note, pages 9--12},
+including its choice of fields and designs. For fixed rational
+$0<\epsilon,\delta<1$, use $h=\lfloor m^\epsilon\rfloor$,
+$\lambda=\min(\delta/1000,\epsilon/4)$ here,
+$n=m$, $r_0=r\le m^{\lambda/10}$, $\tau=1/8$ and $H,\ell,Q$ as
+on page 5 with these substitutions. This gives the prescribed
+maps, with $2u\le(2.4+o(1))\log b$ as required on page 4.
+Write $N=Q2^D$ for their number. Take $a$ least satisfying
+(2). It exists since $\log$ of the left side is
+$O(r\sqrt b+\log m)=o(\ell\log H)$. Thus
+$u_*=\lceil a\log H\rceil=O(r\sqrt b+\log m)=o(h)$.
+
+\begin{proposition}
+One can choose at least $\lfloor(m-u_*)/r\rfloor$ jointly surjective
+outputs in polynomial time, before seeing any target.
+\end{proposition}
+\begin{proof}
+On a subspace $W$ of dimension at least $u_*$ use
+$T_s=\ind_{\img(L_s|_W)}$. Every $x\in W$ has deviation at least
+half the fraction of indices failing to be onto on $W$. By
+Lemma~\ref{row} some $x\in W$ has deviation at most $1/4$. Thus at
+least half the indices are onto. Start with the entire space, find
+one such index by elimination and intersect $W$ with its kernel.
+Each step adds $r$ independent linear forms to those already chosen.
+\end{proof}
+
+\sub{An order working for every dense target}
+Start a basis of the dual space with the first two chosen outputs.
+For a target $T$ of density at least $1/2$, put
+$b_i=\ind[L_i x\notin T]$ for these two outputs. Let $R$ be the
+simultaneous misses, optionally enlarged by the weight cutoff.
+Then $|R|<H^a+V$ where $V=1+m+\binom m2$, so excess requires
+$j>h/2$. Let $P$ be the first $h$ coordinates of the cutoff set
+in this basis. For $\alpha=4V2^{-h}$, use
+\[
+  g=(1-\alpha)b_1+\alpha b_1 b_2+\ind_P .
+\]
+This covers $R,\heavy,D_J$ since all relevant prefixes show both
+outputs and the first $h$ bits. Independence gives mean at most
+$1/2-\alpha/4+V2^{-h}$. By Parseval the cost is at most
+$\cost(\ind_{T^c})+\alpha 2^r+\sqrt V\le 2^{r/2}+O(m)$.
+
+\sub{The worst target without a size restriction}
+For $r/\log m\to\infty$ draw $L=\lfloor 2^{r-1}/N\rfloor$ uniform
+independent inputs. Hoeffding's inequality and a union bound over
+parities give a realization of bias $O(\sqrt{m/L})$. Take $T$ to
+exclude exactly the images of these inputs under all $N$ maps.
+It has density at least $1/2$. Lemma~\ref{dual} forces cost
+$\Omega(2^{r/2}/\sqrt{mN})$ in every order. In particular for
+each of the three events,
+\[
+   \log\max_{T:\,|T|\ge2^{r-1}}\min_\pi\majcost(E)
+   =r/2+O(\log m).
+\]
+The same estimate holds with the two optimizations reversed since
+the upper bound uses a common order. This leaves open a
+superpolynomial lower bound for these maps with target circuits
+of size at most $m^{\lambda/10}$.
+
+\topic{What if we allow polynomial signs?}
+\noindent Allow majorants $g=c+\sum_i c_i(-1)^{P_i}$, with
+nonconstant binary polynomials $P_i$ of degree at most $D$ and cost
+$\sum_i|c_i|$. Keep the constraint $\E_U g\le1/2$, since these
+signs can have nonzero means. A law supported on the event, whose
+expectations on such signs differ from uniform by at most $\eta$,
+forces cost at least $1/(2\eta)$ by subtraction.
+
+\sub{Adding independent samples}
+If one sample has parity bias at most $\rho$, the sum of $D$
+independent copies has discrepancy at most
+$5\rho^{1/2^{D-1}}$ for these signs by [V]. To see this, write
+$b_j$ for a bound for $j$ copies at degree $j$, with $b_1=\rho$.
+For $F=(-1)^P$ of degree parameter $j$, set
+$G(y)=\E_X F(y+X)-\E_U F(y+U)$ for one sample $X$.
+Jensen bounds squared discrepancy by the expectation of $G^2$
+on the first $j-1$ copies. Expanding gives four signed averages
+of products $F(y+u)F(y+v)$ of degree parameter at most $j-1$.
+Replacing the first copies by uniform costs at most $4b_{j-1}$.
+Parseval gives $\E_U G^2\le\rho^2$. Thus we can take
+$b_j^2=\rho^2+4b_{j-1}$, giving the stated bound by induction.
+
+For Theorem~\ref{main}, sum $D$ independent products from page 7
+with inner dimension $\lfloor d/D\rfloor$. The sum still has rank
+at most $d$. Take $\rho=2^{-w\lfloor d/D\rfloor}$. This forces
+cost $2^{\Omega_D(t)}$ at each fixed $D\ge1$, and even
+$2^{\Omega(\sqrt t/\log t)}$ at $D=\lfloor(\log t)/2\rfloor$.
+Affine substitution preserves the degree bound, including when
+pulling back a prefix test. All three events are covered.
+
+\sub{A sufficient condition for finding a path}
+Suppose $h\ge4$ and $R$ is covered by $p$ sets $A_i$ of total
+size at most $4B$. At each $j>4$ suppose $A_i$ has a constant
+positive fiber size $c_{ij}$ on its projected support, with support
+indicator $I_{ij}$ given by equations of degree at most $D$.
+Empty sets can be dropped. A majorant of $\ind_{D_j}$ is
+\[
+  g_j=\sum_i \min(1,2^j c_{ij}/B)\,I_{ij}.
+\]
+Indeed the fibers cover all rejections. Its mean is at most
+$4\cdot 2^{-j}$. Its sign cost is at most $p$, since an equation
+system indicator is an average of signs of sums of the equations.
+
+Use uniform first eight bits and, independently, a list on the rest
+with sign error $1/(8Jp)$, conditioning on the eight bits in the
+comparison. The first four levels fail with probability at most
+$1/2$ by page 2. Later levels add at most $1/4+1/8$. The list has
+polynomial size for fixed $D$ and polynomial $p$ by the construction
+on page 10. Only the order and parameter bounds are needed.
+For example, the condition holds if in each set every bit is either
+free or a fixed polynomial of degree at most $D$ in preceding bits.
+Each free suffix bit then doubles every nonempty fiber.
+
+\topic{Sharp bounds for unrestricted sets}
+\noindent We first recall a supply of samples for page 9. On $m$
+bits take the initial $m$ bits of
+\[
+       (a,b,ab,a^2b,\ldots)
+       \quad\text{for independent uniform }a,b\in\F_{2^k}.
+       \tag{3}
+\]
+For $m\ge 2k$ every parity is a trace of $ca+bP(a)$, with
+$\deg P\le\lceil m/k\rceil-2$. If $P\ne0$, averaging over $b$
+gives bias at most $\deg(P)/2^k$ by counting roots. Otherwise a
+nontrivial parity has bias zero. Truncations to fewer bits preserve
+these bounds. Taking $2^k\ge (m+1)/\rho$ with $k$ minimal gives
+a list of polynomial size in $m,1/\rho$ with bias at most $\rho$.
+For $m<2k$ use uniform bits. Now sum independent copies as on page 9.
+
+\sub{A budget shared by separate majorants}
+For this page use $h=\lfloor m^\epsilon\rfloor$ for fixed rational
+$0<\epsilon<1$ and the ordinary input order. Consider the quantity
+\[
+ \max_{|R|\le B}\ 
+ \min_{\substack{g_j\ge\ind_{D_j}\ (2\le j\le J)\\
+                  \sum_{j=2}^J\E_U g_j\le1/2}}
+           \sum_{j=2}^J\cost(g_j).
+\]
+It is $\Theta(2^{h/2})$. The same holds for
+$\max_{|R|\le B}\majcost(\heavy)$, including level one. Both results
+persist if we restrict to rejection sets computed by uniform circuits
+of size at most $m^{1+\delta}$ for any fixed rational $\delta>0$.
+
+\lead{Upper bound}
+Use $g_j(p)=\min(1,2^j R(p)/B)$. Its mean is at most $2^{-j}$
+and its second moment no larger. Parseval and Cauchy--Schwarz give
+$\cost(g_j)\le 2^{j/2}$. Both sums give the required bounds.
+For $\heavy$, sum the indicators of first excess at each level.
+Each has density at most $2^{-j}$ and hence the same cost bound.
+Their sum has mean at most $1/2$ by page 2.
+
+\lead{Lower bound}
+Take $k=\lfloor(h-1)/2\rfloor$ in (3). Reject all words in that
+graph and all words of weight at most two. This uses at most
+$2^{2k}+1+m+\binom m2\le B$ words for large $m$. The initial
+$2J$ bits include at most five blocks since $2J\le4k+6\le5k$.
+Their bias is at most $3/2^k$ and they lie in $D_J$. Thus
+$\cost(g_J)\ge 2^k/6$. Appending an independent uniform suffix
+preserves the bias and gives a law supported on $\heavy$, proving
+its lower bound too. The eventual excess can be late. For
+$j\le k$ there are only $2^{2k-2j}$ graph words per prefix and the
+cutoff fits in the slack for large $m$ since
+$2^{h-j}-2^{2k-2j}\ge 2^{h-k-1}$. From $k$ onward a prefix fixes both field
+elements, hence at most one graph word.
+
+\lead{Circuit size}
+Find the field modulus in deterministic polynomial time by [S]
+in characteristic two. Read $a,b$ and generate successive blocks
+by multiplication by $a$. The block recursion on page 7 works with
+two variable factors too, using a fixed extension of the binary
+field with enough interpolation points for the polynomial product.
+Reduce modulo the fixed binary modulus by reversed division.
+Each block costs $O_\delta(k^{1+\delta/2})$ gates. The $O(m/k)$
+blocks, equality comparison and weight test fit the claimed bound.
+
+\topic{Reproduction and sources}
+\noindent From the note directory, with Python 3.10 or later, run
+\begin{center}
+\small\ttfamily python3 check\_rank\_prefixes.py | diff -u rank-prefix-results.txt -
+\end{center}
+The checks use integer arithmetic and the standard library. The
+parameters are small enough for enumeration. They test separate
+steps of the argument. They do not instantiate the asymptotic
+choices of Theorem~\ref{main}.
+
+\sub{What the examples check}
+\begin{itemize}
+\item All $4^6$ frequencies of the product law for $3$-by-$2$
+matrices over $\F_4$ give the predicted coefficients. The $316$
+distinct products miss every shared projection in the example.
+Using different projections on different rows permits full rank.
+The check also verifies the coordinate map, the mass of its
+cover and all triples of interpolation addresses. A second example
+reconstructs the bad row words for an index-dependent test.
+\item With $Q=16$, $H=\ell=2$ and $k=3$, at most three inputs
+visit any three outer symbols in more than four positions. The
+script accounts for all triples by listing those that can catch
+a nonconstant polynomial, then adding the constant polynomials.
+\item The kernel check selects three independent pairs on seven
+bits. A separate example checks every heavy prefix for the $16\,066$
+binary $8$-by-$6$ matrices of rank at most one with $h=20$.
+\item The two graphs test truncation and the weight cutoff. At
+$m=18$ there are six blocks and the bias is $1/2$. At $m=21$ there
+are five projected blocks and the bias is $3/16$. At both small
+sizes the cutoff can cause early excess.
+\end{itemize}
+
+\sub{Methods used here}
+\begin{description}[leftmargin=2em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[D]}] A. De, O. Etesami, L. Trevisan and M. Tulsiani.
+\href{https://theory.stanford.edu/~trevisan/pubs/DETT10.pdf}{Improved
+Pseudorandom Generators for Depth 2 Circuits}. Fourier sandwiching.
+\item[{[T]}] L. Trevisan.
+\href{https://theory.stanford.edu/~trevisan/pubs/extractor-full.pdf}{Extractors
+and Pseudorandom Generators}. Reconstruction on intersecting addresses.
+\item[{[G]}] V. Guruswami, C. Umans and S. Vadhan.
+\href{https://people.seas.harvard.edu/~salil/research/PVcondenser-jacm.pdf}{Unbalanced
+Expanders and Randomness Extractors from Parvaresh--Vardy Codes}.
+\item[{[V]}] E. Viola.
+\href{https://eccc.weizmann.ac.il/report/2007/132/}{The Sum of $d$
+Small-Bias Generators Fools Polynomials of Degree $d$}. See also the
+\href{\prior/quantified.tex}{finite-field proof in the project}.
+\item[{[S]}] V. Shoup.
+\href{https://www.shoup.net/papers/detirred.pdf}{New Algorithms for
+Finding Irreducible Polynomials over Finite Fields}.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. ChatGPT (OpenAI) developed the arguments in this note,
+wrote the text and implemented the checks. The proofs await independent
+review. No claim of priority or formal verification is made.
+\end{document}
