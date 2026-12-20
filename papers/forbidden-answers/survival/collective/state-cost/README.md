@@ -14,6 +14,8 @@
 
 [Comparing messages, 12 pages](probes.pdf) · [LaTeX source](probes.tex) · [Probe and comparison checks](probes.py) · [Expected output](probes-expected.txt)
 
+[Values hidden by one message, 12 pages](critical.pdf) · [LaTeX source](critical.tex) · [Critical number and edit checks](critical.py) · [Expected output](critical-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -169,6 +171,21 @@ The middle row uses a count modulo three. On a true input, the difference betwee
 
 [Page 5](probes.pdf#page=5) shows that even a signed sum over guesses needs $\Omega_k(2^{t(k-1)/k})$ message reads on some path in this model. [Page 6](probes.pdf#page=6) realizes both obstructions for equality tests with a single exact encoder and one spare bit. The example makes no linear-size claim on all lists. The probe bounds leave open reductions that use the input or the implementation directly.
 
+## How many reset values can one message hide?
+
+The [eighth note](critical.pdf) uses only the encoder to compare orders. On table $T$, let $k_T$ be the maximum number of messages at one final value and $d_T$ the maximum number of values at one message. Assume linear encoder size and $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$. [Theorem 1](critical.pdf#page=1) gives a **single table** with
+
+$$
+2k_T(d_T+1)^{k_T} > \left\lfloor\frac{w^\sigma}{(\log_2 w)^3}\right\rfloor .
+$$
+
+With at most two messages per value, a single message must occur at $\Omega(w^{\sigma/2}/(\log_2 w)^{3/2})$ different values. With a fixed cap on values per message, some value must have $\Omega(\log_2 w)$ messages. The first conclusion improves the logarithmic estimate for $d_T$ from the sixth note. It leaves the linear lower bound on $2r+u$ open under a bound on $k_T$ alone.
+
+- [Pages 2–3](critical.pdf#page=2) ask how many binary parities separate a set of versions from zero. At one more dimension than the colors can cover, one color must meet every kernel of the prescribed codimension. In the test for two messages per value, a witness carrying a message absent at the reference has to cover every point of an affine subspace except the reference.
+- [Pages 4–7](critical.pdf#page=4) sum over subsets of cells. Cells outside all minimal witnesses cancel. Checking linear dependencies on a short basis lets the circuit handle long orientation vectors. One input has to escape all thresholds simultaneously.
+- [Theorem 5](critical.pdf#page=8) lets us prescribe the starting table and flip exactly $d_0$ bits in a set $W$ of at least $(2r+u)w+\epsilon m$ cells. For any fixed $0<\delta<1/2$ and $\delta|W|\le d_0\le(1-\delta)|W|$, some resulting table meets the displayed inequality with $(\log_2 w)^4$ in the denominator. The proof checks every block used by a nonzero coefficient.
+- [Page 11](critical.pdf#page=11) gives arrays where more than $D^2$ cells belong to minimal witnesses while each message covers at most $D$ values. This limits the inference from the number of participating cells alone. The arrays themselves admit a simple comparison.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -204,6 +221,8 @@ python3 -B align.py > align-actual.txt
 diff -u align-expected.txt align-actual.txt
 python3 -B probes.py > probes-actual.txt
 diff -u probes-expected.txt probes-actual.txt
+python3 -B critical.py > critical-actual.txt
+diff -u critical-expected.txt critical-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -222,12 +241,14 @@ The alignment checks cover all 6,561 three-colorings and all 4,140 partitions of
 
 The probe checks enumerate 65,536 sets of cells against 16 linear maps and test 14,528 coordinate splits and translations. They cover 11,152 tables for the one-bit example, all 67 subspaces of the four-bit cube, 32,896 acceptance sets and 2,048 signed counts with extra matches. Using the wrong coordinates gives two possible orientations. Allowing order-dependent answers gives a count of two modulo three in the control.
 
-Build all seven PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The critical number checks cover 32,768 sets in dimension four and 65,536 translated arrays with two messages per value. They compare 4,096 map extensions on short and long orientations. The signed sums agree in all 3,033 cases with sufficient budget. The edit checks include 12,160 parity settings, 64 tagged inputs and 175,689 coefficient checks. Leaving unused guesses free gives two instead of one in the control.
+
+Build all eight PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done

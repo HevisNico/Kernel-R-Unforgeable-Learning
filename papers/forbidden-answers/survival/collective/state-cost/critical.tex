@@ -1,0 +1,303 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={How many reset values can one message hide?},
+ pdfauthor={Kernel R},pdfsubject={Critical numbers and the cost of order dependence}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}How many reset values can one message hide?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont How many reset values can one message hide?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Suppose an exact encoder has linear size and each final reset value allows at most $k$ messages at any one table. For fixed $k\ge2$ and a constant fraction of slots left free, we show that a single message must occur at $w^{\sigma/k-o(1)}$ or more different values on one table. Here $w$ is the address width and $\sigma$ is the exponent in the tagged bound. The previous estimate was logarithmic in $w$. The conclusion extends to prescribed numbers of flips in a given set of cells, with one additional logarithmic loss. We use the critical number of sets of versions and a signed sum that charges only cells in minimal witnesses. In the test for two messages per value, a false witness has to fill an entire punctured affine subspace with a single message.
+
+\section{Two counts at the same table}
+A list $D$ gives $n=2^w$ records, each with a $w$-bit address and a $w$-bit mask. Put $m=nw$. The effect $T(D)$ is the table of bitwise ORs at each address, taking zero for a missing address. Exactness requires $E(D)=E(D')$ to imply $T(D)=T(D')$ on all lists. Size $s$ counts arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. There is no bound on output length.
+
+Each of $r$ bits starts at a fixed value and visits every slot once in its own fixed order. The slot and record determine whether to keep or flip the bit. Up to $u$ bits also allow resets to zero or one. Denote the final vector by $L(D)$. The local rules can be arbitrarily expensive.
+
+For the counts use only lists containing every address once. At table $T$ join each final value to every message attained with it. Write $k_T$ for the maximum number of messages at a value and $d_T$ for the maximum number of values at a message.
+
+\begin{theorem}\label{th:main}
+For some absolute $0<\sigma\le1$, if $s=O(m)$ and $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$, then for all sufficiently large $w$ a single table satisfies
+\[
+                 2k_T(d_T+1)^{k_T} > \left\lfloor
+                       \frac{w^\sigma}{(\Log w)^3} \right\rfloor .
+\]
+\end{theorem}
+
+For $k_T\le2$ everywhere this forces $d_T=\Omega(w^{\sigma/2}/(\Log w)^{3/2})$ somewhere. For bounded $d_T$ it forces $k_T=\Omega(\Log w)$ somewhere. No test of equality of final values is assumed.
+
+\topic{A message on a set of versions}\label{sec:model}
+The experiment of~\cite{traces,probes} has a space of versions $V=\F_2^B$ and a space of orientations $G=\F_2^t$. Each bit of $x\in G$ controls one exchange of two reserved records. Write $f(v,x)$ for the message. In the case of interest all these lists give the same table with every address once. There is an unknown linear map $A:V\to G$ and a fixed injection $J:G\to\F_2^r$, also linear, with
+\[
+                         L(v,x)=h_0+J(x+Av).
+\]
+Thus $(v,Av)$ has the reference value $h_0$ in every version. Page~\pageref{sec:network} recalls how this experiment tests a tagged permutation. The circuit never needs the map $A$.
+
+\subsection{How many parities separate a set from zero?}
+For $S\subseteq\F_2^b\setminus\{0\}$ define its critical number~\cite{critical} by
+\[
+       \chi(S)=\min\{j:\text{some linear }P:\F_2^b\to\F_2^j
+                                      \text{ has }0\notin P(S)\}.
+\]
+It is the least codimension of a subspace disjoint from $S$. We have $\chi(\varnothing)=0$ and $\chi(\F_2^b\setminus\{0\})=b$. Even one missing nonzero point lowers the latter bound, by taking its span as kernel.
+
+\begin{lemma}\label{lem:chi}
+The critical number is subadditive under unions. If $Y$ is linear and $0\notin Y(S)$ then
+\[
+            \chi(S)\le\chi(Y(S))\le\lfloor\Log(|Y(S)|+1)\rfloor .
+\]
+\end{lemma}
+\begin{proof}
+Stack separating maps for the union. For the first inequality compose a map separating the image with $Y$. For the second, whenever the current image misses a nonzero vector, quotient by its span. Zero is still absent and the number of points cannot increase. Stop at a space of dimension $j$ in which all $2^j-1$ nonzero vectors occur. The composite separates $Y(S)$ from zero.
+\end{proof}
+
+For example, the three nonzero points of a binary plane need two parities. Any single parity vanishes on at least one of the three. More generally, if $i$ colors cover the nonzero points of dimension $i\ell+1$, some color needs more than $\ell$ parities. This threshold is exact. In dimension $i\ell$ divide the coordinates into $i$ groups of length $\ell$ and color by the first nonzero group. Projection onto that group suffices for its color.
+
+\topic{Detecting a message without the correction}\label{sec:witness}
+Always read the reference message $c=f(0,0)$. For integers $i,\ell\ge1$ put $b=1+i\ell\le B$ and take $V_b$ spanned by the first $b$ coordinate vectors of $V$. Consider cells $(v,x)$ with $v\in V_b\setminus\{0\}$ and $x\in G$. Either of the following is a witness.
+\begin{enumerate}
+\item A single cell carries $c$.
+\item For some $S\subseteq V_b\setminus\{0\}$ with $\chi(S)>\ell$ and some linear $X:V_b\to G$, the cells $(v,Xv)$ for $v\in S$ all carry the same message $z$.
+\end{enumerate}
+Call a witness false if its message is absent at $h_0$ in this experiment. A witness always gives equal messages in two different versions. In the first case use the reference. In the second, Lemma~\ref{lem:chi} gives at least $2^{\ell+1}-1\ge3$ distinct versions.
+
+\begin{lemma}\label{lem:forces}
+If at most $i+1$ messages occur at $h_0$, a witness exists. If a witness carries a message absent at $h_0$ in the experiment, it occurs at at least $2^{\ell+1}-1$ distinct values.
+\end{lemma}
+\begin{proof}
+Look at $f(v,Av)$ for nonzero $v\in V_b$. If $c$ occurs we are done. Otherwise at most $i$ colors cover the nonzero points. Page~\pageref{sec:model} gives a color of critical number greater than $\ell$. Use $X=A|_{V_b}$.
+
+For a second-kind witness with a message missing at the reference value put $Y=X+A|_{V_b}$. Its set $Y(S)$ avoids zero. Lemma~\ref{lem:chi} and the injectivity of $J$ give the claimed number of values.
+\end{proof}
+
+\subsection{Two messages give a stronger conclusion}
+When $i=1$ the only possible $S$ in the second test is $V_b\setminus\{0\}$. If its message is absent at $h_0$, then $Y$ must be injective. This one message occurs at \emph{every} point of the affine space $h_0+JY(V_b)$ except $h_0$. An arbitrary set of $2^b-1$ values need not have this property.
+
+For instance, take $b=3$. The seven nonzero vectors in a three-dimensional space give a false witness with $A=0$ and $X$ the inclusion, by giving the seven indicated cells a fresh message. A set of seven differences all with first bit one cannot give it. One parity already separates that set from zero.
+
+\textbf{Beyond triangles.}
+At $\ell=1$, the four basis vectors in dimension four together with their sum also form a minimal set of critical number two. One parity cannot be one on all five since their sum is zero. Any proper subset is independent and can be sent to one. This set contains no triangle. The test can use it at $i=3$.
+
+\topic{Only cells in minimal witnesses count}\label{sec:sum}
+For a set $U$ of cells let $F(U)$ be one if $U$ contains a witness and zero otherwise. The reference is always available. Let $P$ be the union of the inclusion-minimal witnesses in the full experiment. The circuit has no description of $P$. It can sum over guesses of at most $Q$ cells. In this section the cells come from the nonzero versions of the chosen $V_b$.
+
+\begin{lemma}\label{lem:sum}
+On any array define the scalar over $\F_3$
+\[
+             C_Q = \sum_{|U|\le Q}\ \sum_{R\subseteq U}
+                           (-1)^{|U|-|R|} F(R).
+\]
+If $P$ is empty then $C_Q=0$. If $1\le |P|\le Q$ then $C_Q=1$.
+\end{lemma}
+\begin{proof}
+Every set containing a witness contains a minimal one. If $p\in U\setminus P$, pair each $R$ missing $p$ with $R\cup\{p\}$. Their indicators agree and the signs cancel. Only sets $U\subseteq P$ remain. When $|P|\le Q$ all of them are included. For fixed $R\subseteq P$ its coefficient is $(1-1)^{|P|-|R|}$. Hence the result is $F(P)$.
+\end{proof}
+
+In particular one label can have many occurrences that cost nothing in this bound. A cell of a nonreference label that belongs to no minimal linear configuration drops out. The same cancellation works in the presence of other successful labels. This differs from enumerating every hit for each proposed label separately as in~\cite{align}.
+
+\subsection{Why truncation needs a bound}
+Suppose the only minimal witnesses are three singletons. Then the sum at $Q=2$ is $3-3=0$, although $F(P)=1$. At $Q=3$ it is one. An incorrect level cannot be assumed to return a bit. Later we use the fact that a single correct level suffices.
+
+\subsection{One extra test}
+We also use $b=1$ with just the first kind of witness, a reference match in the unique nonzero version of $V_1$. Lemma~\ref{lem:sum} still applies. This handles a table with just one message per value.
+
+\topic{Testing a guessed subset at small cost}\label{sec:cost}
+We implement $C_Q$ with the messages from a circuit of size $s$. In the application $B=O(\Log w)$, $t\le n$, $Q=o(w)$ and each list can be built with $O(m)$ gates.
+
+\subsection{A unique order for the guesses}
+Guess up to $Q$ cells, with a length, zero padding and a flag at each used cell for membership in $R$. Unused flags are zero. Take the sign from the parity of the number of used cells outside $R$. Compute the reference and the messages of the guessed cells. One wire per different underlying output source of $E$ suffices for equality. There are at most $s+2m+1$ such sources.
+
+Require strict lexicographic order by \emph{message, version and orientation} using these computed messages. Each pair $(U,R)$ has exactly one such enumeration for the fixed input and address guess. Test the reference matches on marked cells. Compute the adjacent message equality flags. All this costs $O(Q(s+m))$ gates.
+
+Cells with a given message form a consecutive interval. Thus for each position we can identify its entire group from the adjacent flags. A direct implementation costs $O(Q^3)$ gates on flags. Equalities inside a group need no further comparisons of long messages.
+
+\subsection{All linear dependencies in short form}
+View the orientations as rows of a $Q$-by-$t$ matrix. Retain a basis of its column space. A subset of rows sums to zero exactly when its incidence vector is orthogonal to that basis. Insert one column at a time into a binary echelon basis with one storage slot per possible pivot. At a leading one, reduce by the stored vector if present. Otherwise store the column as reduced so far and stop that insertion. Scanning $Q$ pivot positions with $O(Q)$ gates each costs $O(tQ^2)$ gates in total.
+
+\subsection{Recovering a partial linear map}
+For each nonreference group try every nonempty subset of its marked cells. They lie on the graph of some $X$ exactly when every subcollection with version sum zero also has orientation sum zero. Indeed the relations make the assignment linear on the span of the versions. Extend it to a basis. For every binary $\ell$-by-$b$ matrix require at least one selected version in its kernel. This is precisely $\chi(S)>\ell$. All these Boolean tests together cost $2^{O(Q+B^2)}$ gates on short data. Only the resulting bit is used, regardless of how many subsets or maps work.
+
+\topic{A single table for all thresholds}\label{sec:network}
+We use the tagged bound of OpenAI~\cite{tag} over $\F_3$. With $H=2^p$ the ordered array has $H$ words $y_j$ and the incoming list has $H$ pairs $(j_i,z_i)$, all fields of $p$ bits. Acceptance means the tags form a permutation and $z_i=y_{j_i}$ for every $i$. For some absolute $0<\sigma\le1$ exact trivalent bit tensor networks for this predicate need $\Omega(Hp^{1+\sigma})$ vertices for large $p$.
+
+As in~\cite{traces,probes}, fix at most $u$ records to remove possible resets, taking the last available reset for each such bit. The remaining contributions are additive. Reserve disjoint exchanges with independent changes, considering every available record and mask, until no further independent change is possible. There are $t\le r$ such pairs. Any permutation of the $N\ge n-u-2r$ remaining records changes the vector in the span of those exchanges by transpositions.
+
+Set $B=\lfloor\sigma\Log w\rfloor$ and $Q=\lfloor w^\sigma/(\Log w)^3\rfloor$. Use the $B$ disjoint blocks of~\cite{traces}, pages 4--5, with $H=\Theta(N/B)$ and $p=w-O(\Log w)$. Each version selects the ordered or incoming form per block. The incoming forms share one address guess. The masks in each changed block check the choices for all blocks.
+\begin{itemize}
+\item Equality of effects between any different versions forces acceptance and the genuine guess, even with arbitrary orientations. Exactness therefore forces the same conclusion for each witness.
+\item On a true input at this guess, the lists satisfy page~\pageref{sec:model}. The block differences add independently. The same $A$, table and reference work for all smaller version spaces.
+\end{itemize}
+
+Compute each scalar of page~\pageref{sec:sum} summing also over one shared address guess per scalar. Rejection gives zero. On acceptance only the genuine guess can contribute. Truth tables, copy trees and the sign factor give a trivalent network, summing internal bits. By page~\pageref{sec:cost} its size is
+\[
+           O\big(Q(s+m)+tQ^2+2^{O(Q+B^2)}\big)=O(Qm)
+\]
+at linear size, since $Q=o(w)$ and $m=2^w w$. For all $1+i\ell\le B$ and the extra test use $1-\prod_j(1-C_{Q,j})$, with independent guesses and unused wires pinned on constant branches. There are $O(B\log(B+1))$ factors by the harmonic sum. Total size is $o(mw^\sigma/B)$. Since $N\ge\epsilon n$, the tagged bound implies that on some true input the result differs from one. No factor there can have $C_{Q,j}=1$. Thus on this one table, for \emph{every} test, either no witness exists or more than $Q$ cells belong to minimal witnesses.
+
+\topic{From cells to values}\label{sec:finish}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Use the input on page~\pageref{sec:network} and write $k=k_T$, $d=d_T$. At any fixed version, the orientations give different values, so each message occurs at most $d$ times. If $k=1$ the extra test has a match at the corrected orientation. More than $Q$ occurrences are necessary, so $d>Q$.
+
+For $k\ge2$ choose $i=k-1$ and $\ell=\lfloor\Log(d+1)\rfloor$. If $b=1+i\ell>B$, then $(d+1)^{k-1}\ge 2^B>Q$ for large $w$. Otherwise Lemma~\ref{lem:forces} supplies a witness. Every witness carries a message occurring at $h_0$ in the experiment, since $d<2^{\ell+1}-1$. There are at most $k$ such messages and $2^b-1$ nonzero versions. Hence
+\[
+          Q < |P| \le k(2^b-1)d
+               < 2kd\, 2^{(k-1)\ell} \le 2k(d+1)^k .
+\]
+\end{proof}
+
+\subsection{A more local conclusion for two messages}
+On this same table suppose $k_T\le2$. Let $q$ be the largest number of orientations giving one message in one version, counting only messages available at $h_0$ in the experiment. Let $a$ be the largest dimension of a subspace $U\le G$ for which a message absent at $h_0$ occurs at every $h_0+Jy$ with $y\in U\setminus\{0\}$. Use $a=0$ if none exists. Occurrences here are within the experiment. Then
+\[
+                             q\,2^a>Q/8.
+\]
+Indeed use $b=\max(2,a+1)$, $i=1$, $\ell=b-1$. If $b>B$ then $2^a\ge 2^B>Q$. Otherwise a witness exists. The punctured subspace observation on page~\pageref{sec:witness} excludes every message missing at $h_0$. Thus $Q<2(2^b-1)q<8\cdot 2^a q$.
+
+If the missing messages cannot cover even a punctured plane through the reference, one reference message alone has $\Omega(Q)$ occurrences in a single version. Conversely a small $q$ forces a large punctured subspace. Nothing here assumes a bound on the number of orientations at a message missing from the reference.
+
+\textbf{Comparison.}
+The sixth note~\cite{align} obtained $k_T d_T\Log(k_T+1)=\Omega(\Log w)$. The gain here comes from separating whole color classes by parities, then charging the union of minimal witnesses only once. The result concerns the overlap of messages and values. It leaves open whether bounded $k_T$ alone forces $2r+u\ge n-O(n/w^\sigma)$ at linear size.
+
+
+\topic{Choosing the table in advance up to edits}\label{sec:layer}
+The table in Theorem~\ref{th:main} can be sought inside a prescribed family. This costs one further logarithm. The point is to keep the allowed masks at each address independent while reserving exchanges.
+
+\begin{theorem}\label{th:layer}
+Assume $s=O(m)$. Fix $\epsilon>0$ and $0<\delta<1/2$. For all sufficiently large $w$, take any starting table $T_0$, any set $W$ of cells and any integer $d_0$ satisfying
+\[
+  |W|\ge (2r+u)w+\epsilon m,\qquad
+  \delta |W|\le d_0\le (1-\delta)|W|.
+\]
+Some table $T$ obtained by flipping exactly $d_0$ cells of $W$ and leaving all others fixed satisfies
+\[
+             2k_T(d_T+1)^{k_T} >
+                    Q'=\left\lfloor\frac{w^\sigma}{(\Log w)^4}\right\rfloor .
+\]
+\end{theorem}
+Taking $W$ among zeros gives common writes. If the starting table is zero and $W$ is the whole array, the conclusion holds at every prescribed density bounded away from zero and one. The proof also gives the local two-message bound of page~\pageref{sec:finish} with $Q'$.
+
+\subsection{Fix the number of flips in each row}
+Write $a_j$ for the number of allowed cells in row $j$. Assign that row a quota $s_j$ by rounding $a_jd_0/|W|$ up or down so that $\sum_j s_j=d_0$. This is possible by starting with the floors and increasing enough nonintegral entries. Allow precisely the masks obtained by flipping $s_j$ of those $a_j$ cells. These choices are independent by address.
+
+Repeat the reset and exchange reservations of page~\pageref{sec:network} using only allowed masks. Every later transposition is still covered because the mask travels with its address. Removing at most $u+2r$ addresses leaves at least $\epsilon m$ allowed cells. Thus at least $\epsilon n/2$ surviving rows have $a_j\ge\epsilon w/2$. On these rows both $s_j$ and $a_j-s_j$ are at least $\delta\epsilon w/2-1$.
+
+The grouping on the next page adapts the parity construction of~\cite{updates}. A complication is that different versions may now agree on some incoming blocks. Equality of two messages alone need not verify the guesses on those blocks. Page~\pageref{sec:active} uses cancellation to remove this ambiguity.
+
+\topic{One group per address bin}\label{sec:bins}
+Put $\alpha=\epsilon/2$. Take $L=\lceil 12\ln(w)/\alpha\rceil$. Permute the $w$ bit positions in a row by one fixed permutation and split the first $2eL$ positions into $e=\lfloor w/(2L)\rfloor$ pairs of intervals of length $L$. For a uniform permutation, a given interval in a surviving row with $a_j\ge\alpha w$ misses all allowed cells with probability at most $(1-\alpha)^L$. A union bound over intervals and averaging over rows give one permutation with at least $\gamma n$ good rows for $\gamma=\alpha/2$. In each good row every interval meets $W$.
+
+\subsection{Write one bit per interval pair}
+In each interval choose one allowed cell. Reserve one flip per interval pair. Fix the remaining $s_j-e$ flips outside the $2e$ chosen cells, forcing one further allowed position to one by flipping or keeping it as needed. This is possible since both $s_j$ and $a_j-s_j$ exceed $e+1$ for large $w$. Now flip exactly one of the two chosen cells in each pair. The two choices give opposite parities in the first interval. Thus each data bit can be supplied by literals and complements with a nonzero mask and the exact row quota.
+
+\subsection{Make the addresses recoverable}
+Take $B$ as on page~\pageref{sec:network}. Partition addresses by prefix into $C$ classes, where $C$ is the least power of two at least $4B/\gamma$. At least $\gamma C/2$ classes have a good fraction of at least $\gamma/2$, by averaging. Assign one such entire class to each of $B$ blocks.
+
+Let $P_0=\lceil 2w/e\rceil$. Within each class make consecutive bins of $M$ addresses, with $M$ the least power of two at least $4P_0/\gamma$. A bin is specified by the address bits before the last $\Log M$ bits. At least a fraction $\gamma/4$ of the bins in each used class have $P_0$ good rows or more, again by averaging. Choose the same power of two $H=2^p=\Theta_\epsilon(n/(B\Log w))$ such bins in each block. This gives $p=w-O(\Log w)$.
+
+Assign one bin per tag $j$ per block, selecting $P_0$ good addresses in increasing order inside it. In this order their parities encode $j\Vert y_j$ followed by zeros since $P_0 e\ge2p$. Arrange the selected records by tag in the block's slots. All other unreserved addresses have arbitrary fixed allowed masks and their own slots. The selected bins and the locations of their good addresses need no lookup on a variable tag.
+
+\topic{A witness verifies every active block}\label{sec:active}
+For each incoming pair $(j_i,z_i)$ in an active block guess a bin of that class, $P_0$ strictly increasing suffixes in the bin and all $P_0$ masks. Check that the parities read $j_i\Vert z_i$ followed by zeros. Use one guess per block shared across its incoming appearances. There are $O(m)$ bits and gates for these checks since $BHP_0=O(n)$.
+
+When two versions with equal effects differ on a block, one has all its selected addresses occupied by nonzero masks. Fixed records have other addresses and no other incoming block can use this prefix. The $HP_0$ incoming records must therefore cover exactly those addresses once each, with exactly those masks. Each chosen bin has just one group. Increasing suffixes force the order in it. The parities force the tags to form a permutation, locate every group uniquely and force the payloads. Conversely a true input gives this unique guess in each block.
+
+\subsection{Why blocks in common cause no extra factor}
+For each guessed set $U$ on page~\pageref{sec:sum}, call a block active if any of its versions in $U$ has a one there. Guess only active blocks, pinning the rest to zero. Compute the whole inner coefficient
+\[
+                       \Delta(U)=\sum_{R\subseteq U}(-1)^{|U|-|R|} F(R)
+\]
+deterministically over $\F_3$ on the short data of page~\pageref{sec:cost}. Compute both the sign and $F(R)$ from the subset index and flags, with no free guess for $R$. The factor $2^{Q'}$ on the short computations still fits $2^{O(Q'+B^2)}$. The long messages are computed once per cell.
+
+If $\Delta(U)\ne0$, every cell in $U$ belongs to a witness inside $U$, by the same pairing as on page~\pageref{sec:sum}. For an active block take a cell using it and such a witness. A reference match compares to version zero. In a witness of the second kind, the block coordinate cannot be one on all of $S$. That single parity would separate $S$ from zero, contradicting $\chi(S)>\ell\ge1$. Thus there is an equal pair differing on that block. Every active guess is forced. The empty set contributes zero.
+
+On rejection no term survives. On acceptance each nonzero coefficient is counted once, with the same messages as if all blocks had their genuine guesses. Thus the original sum is recovered. The total cost is $O(B\log(B+1)Q'm)=o(mw^\sigma/(B\Log w))$, below the tagged bound at this $H$. Pages~\pageref{sec:network}--\pageref{sec:finish} apply with $Q'$ and give Theorem~\ref{th:layer}.
+
+\topic{A limit of the counting argument}\label{sec:limit}
+Can one improve the square root in the two-message case just from the conclusion on page~\pageref{sec:network} about minimal witnesses? The following arrays attain that scale. They are local arrays of messages, with no assertion about the cost of an encoder producing them.
+
+Take $j\ge2$, $D=2^j$, $B\ge j+1$, $A=0$, $J=I$ and $h_0=0$. In a sufficiently large $G$ take $D+1$ subspaces $U_0,\ldots,U_D$ of dimension $j$ intersecting pairwise only at zero. Disjoint coordinate groups suffice. Give each orientation the same message in every version according to the following rule, with one exception.
+\begin{itemize}
+\item On $U_0$ give the message $z_0$. Replace the entry at $(0,0)$ by a fresh $c$.
+\item On $U_i\setminus\{0\}$ for $1\le i\le D$ give the message $z_i$, different for every $i$.
+\item At each remaining orientation use its own new message.
+\end{itemize}
+Each value has at most two messages. The largest number of values at a message is $D$. In the local bound of page~\pageref{sec:finish} we have $q=D$ and $a=j$.
+
+\subsection{How many cells actually matter?}
+The extra test has no match. For every $b=1+i\ell\le B$ the union of minimal witnesses contains more than $D^2$ cells.
+\begin{itemize}
+\item If $b\le j$, fix any nonzero version $v$ in $V_b$ and any $x\ne0$ in any of $U_1,\ldots,U_D$. Take a subspace of dimension $\ell+1$ containing $v$. Map it injectively into the chosen subspace with $v$ sent to $x$, and extend the map linearly. Its graph on the nonzero points of that subspace is a minimal witness. Deleting any point reduces the critical number to at most $\ell$. Thus at least $(2^b-1)D(D-1)>D^2$ cells participate.
+\item If $b>j$, every cell with $v\ne0$ in $V_b$ and $x\in U_0$ participates. Use the same construction with any linear map into $U_0$ sending $v$ to $x$. Injectivity is unnecessary. There are $(2^b-1)D>D^2$ such cells.
+\end{itemize}
+
+This shows the limit of inferring $d_T$ from those union sizes alone. For instance these particular arrays have an immediate match between two nonzero versions at orientation zero. A test using that fact would distinguish them from disjoint rows.
+
+\topic{Checks and scope}
+Run \texttt{python3 -B critical.py} in this directory with Python 3.10 or later and assertions enabled. It uses only the standard library. The output is in \texttt{critical-expected.txt}.
+
+\begin{itemize}
+\item Compute critical numbers by disjoint subspaces. Test the size bound, composition under linear maps, coverings by colors and the example at the dimension threshold.
+\item Compare direct searches over linear maps with the test by binary dependencies. Use short and long orientations. Check that sorting the guessed cells by their computed messages preserves the signed count.
+\item Check the signed sum on small arrays, including a false witness with a missing reference point and the cancellation when the budget is too small. Verify the construction on page~\pageref{sec:limit}.
+\item Test prescribed flip counts, recovery of sorted groups and the cancellation for blocks common to some versions. Compare against a control that sums unused guesses.
+\end{itemize}
+
+The experiments concern finite instances. The asymptotic conclusion uses the tagged theorem and the reduction. The example on page~\pageref{sec:limit} is a limit of one inference in the proof. It gives no upper bound for computing exact messages on lists.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{critical} Jim Geelen and Peter Nelson. \href{https://www.math.uwaterloo.ca/~apnelson/oddcycles.pdf\#page=3}{Odd Circuits in Dense Binary Matroids}. Page 3 gives the subspace definition of critical number for subsets of a binary vector space.
+
+\bibitem{updates} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7f48b1cbe4ff6f56cb3998735957fd77c410f040/papers/forbidden-answers/survival/collective/state-cost/updates.pdf}{Can a later write separate two identical codes?} Pages 3--5 use interval parities and guessed locations for common writes.
+\bibitem{traces} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4bc1c448728553d9e2f2715b09419ed7b447a73a/papers/forbidden-answers/survival/collective/state-cost/traces.pdf}{What survives averaging over orders?} Pages 4--5 give the blocks and the shared address check. Page 7 fixes resets.
+\bibitem{align} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f3a2f14f2815bb6a466ba5cadeae5a08d5fbc403/papers/forbidden-answers/survival/collective/state-cost/align.pdf}{Can three messages hide the order?} See pages 1--2, 7 and 11 for the two counts, the tradeoff and the affine case.
+\bibitem{probes} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/067625ef67a342e5e5af82fc6d304235a76a8840/papers/forbidden-answers/survival/collective/state-cost/probes.pdf}{What can message comparisons miss?} Pages 7--9 give the hidden translation and a comparison using only messages.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\end{thebibliography}
+\endgroup
+\end{document}
