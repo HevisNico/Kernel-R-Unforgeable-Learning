@@ -1,0 +1,740 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Parallel queries for a dense circuit},
+ pdfsubject={A width bound for adaptive reductions to heavy element avoidance}}
+\renewcommand{\running}{Parallel queries for a dense circuit}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/c035c3b0dbdac27f23eb6b00e61f477cb4c8f4f4/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\logp}{\log_2}
+\begin{document}
+\linespread{1.38}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic reductions}{Parallel queries for a dense circuit}
+
+\noindent Given a Boolean circuit $D$ on $m$ bits, find an
+accepting input whenever at least half the inputs accept.
+The other promised case is that all inputs reject. The
+circuit is unrestricted.
+
+\sub{An auxiliary question}
+A second circuit maps a random tape to an $N$-bit word. Return
+any word that differs from the output on sufficiently many
+tapes. At most one word can be forbidden. A round consists of
+$w$ such questions set before any of their answers are known.
+The next round may depend on all answers.
+
+\boxnote{\textbf{Round count.} For polynomially bounded $w$
+and any fixed $\varepsilon>0$, our reduction needs at most
+\[
+           (1+\varepsilon)\,\frac{m}{\logp(w+1)}
+\]
+rounds. If up to $E<w$ replies per round can be invalid,
+replace $w$ in this bound by $\lfloor w/(E+1)\rfloor$.
+The leading constant is sharp for reductions that access
+an arbitrary predicate by evaluation.}
+
+\sub{Why multiple questions help}
+A frequent word occupies a long interval in sorted order.
+A grid of $w$ quantiles detects each word with mass exceeding
+about $1/(w+1)$. Each question protects a different piece of
+our answer. Repeating a rank on different pieces also protects
+against incorrect answers. Even one valid answer per round,
+at an unknown position, suffices in at most $(1+\varepsilon)m$
+rounds. This extends the \hrefp{main}{11}{earlier reduction}.
+
+\sub{What remains open}
+A deterministic polynomial-time method for answering the
+auxiliary questions would give a deterministic polynomial-time
+search. The reduction itself leaves that method open. The
+lower bound allows arbitrary predicates and does not apply
+to algorithms inspecting a supplied circuit.
+
+\topic{The model and the guarantee}
+\noindent All logarithms are base two. Fix rationals
+$0<\alpha,\gamma<1$. A question gives an explicit binary
+circuit $A:\bits^r\to\bits^N$ satisfying
+\[
+    2\le r\le N^\alpha,\qquad
+    \mathrm{size}(A)\le N^{1+\alpha},\qquad
+    \mathrm{depth}(A)\le N^\alpha .
+\]
+An answer $y\in\bits^N$ is valid when
+\[
+              |\{u:A(u)\ne y\}|\ge 2^{\lfloor r^\gamma\rfloor}.
+                                                              \tag{1}
+\]
+Since $\lfloor r^\gamma\rfloor\le r-1$, an invalid answer
+has probability strictly above one half. Replies can be
+chosen adversarially, even for repeated questions. Allow up
+to $E$ invalid replies in each round of $w$ questions, with
+no indication of which replies they are. Set
+\[
+                        \ell=\lfloor w/(E+1)\rfloor .
+\]
+
+\begin{theorem}\label{main}
+Fix an integer $a\ge1$ and rational $0<\varepsilon<1$.
+Let $s\ge\max(2,m,\mathrm{size}(D))$ and supply integers
+$1\le w\le s^a$ and $0\le E<w$. A deterministic polynomial-time
+reduction uses at most $(1+\varepsilon)m/\log(\ell+1)$
+rounds of $w$ questions (1). It estimates the acceptance probability
+within $1/64$ and supplies an accepting input if the true
+probability is at least $1/2$.
+\end{theorem}
+
+Time is measured in $s$, apart from answering the questions.
+The polynomial depends on all four fixed parameters. The
+reduction uses $D$ by evaluation, including copies of $D$ in
+the query circuits. It also works with a predicate oracle
+when such copies are replaced by oracle gates.
+
+\sub{Comparison}
+The \hrefp{main}{15}{explicit sampler corollary} establishes
+the polynomial-time equivalence for (1) with polynomially
+many adaptive queries. Here we replace several random bits
+together, charge the loss to a distribution on whole messages
+and control the adaptive depth. The bound includes $w=1$.
+We make no claim for a single call or a sampler given only
+by a circuit evaluating one output coordinate.
+
+\topic{What a round can exclude}
+\noindent Consider any deterministic reduction for a predicate
+$D:\bits^m\to\bits$, accessible only through evaluations and
+within questions. Each question offers at least $w+2$ possible
+reply words before exclusions. At most one is invalid for each
+$D$. Internal calls to $D$ in the definition of a question
+are free. Direct evaluations by the reduction cost one each.
+
+\begin{theorem}\label{lower}
+Suppose every valid run uses at most $b$ rounds of width $w$
+with up to $E$ invalid replies per round and at most $Q$
+direct evaluations. To distinguish an empty
+predicate from one accepting at least half the inputs requires
+\[
+                      Q(\ell+1)^b>2^{m-1}.                          \tag{2}
+\]
+For search alone replace $Q$ by $Q+1$.
+\end{theorem}
+\begin{proof}
+Simulate the empty predicate. At each round choose $\ell+1$
+tuples of replies, all individually valid for this predicate,
+with distinct words down each coordinate. This choice need
+not be efficient. For another predicate, each question can
+invalidate at most one entry across the tuples. There are
+at most $w$ invalid entries. Spoiling a tuple costs at least
+$E+1$ entries, so at most $\ell$ tuples can be spoiled.
+Explore all children. Pad shorter runs by repeating leaves.
+
+Let $S_0$ collect every directly evaluated point. There are at
+most $Q(\ell+1)^b$. If $|S_0|\le2^{m-1}$, the predicate
+$\ind[x\notin S_0]$ is dense. At each visited node at least
+one child remains valid for it. Direct evaluations agree by
+construction, so a common valid run reaches the same decision,
+a contradiction. For search add every final candidate to $S_0$.
+\end{proof}
+
+For $Q=\mathrm{poly}(s)$ and $m/\log s\to\infty$ the lower
+bound is $(1-o(1))m/\log(\ell+1)$. The dense predicate above
+need not have a small circuit. The leading constant compares
+oracle reductions at fixed positive slack, with the polynomial
+in Theorem~\ref{main} allowed to depend on that slack.
+
+\sub{Why the integer part occurs}
+For $w=7$ and $E=2$, three tuples suffice. Eliminating
+all three would cost nine invalid entries. In the other
+direction, two designated tuples can be eliminated by assigning
+three positions to each and forbidding the corresponding
+entries. With $E=w-1$ only two tuples are needed.
+
+For (1) the alphabet condition costs nothing asymptotically.
+If $2^N<w+2$, then $r\le N^\alpha\le N$. Enumerate the
+sampler's tapes to answer directly, charging its oracle gates
+to $Q$. This adds only polynomially many evaluations.
+Fill these slots with fixed valid replies in every child
+and use distinct words only in the remaining slots.
+
+\topic{A parallel choice by order statistics}
+\noindent Let $X$ be a distribution on blocks of $w$ words of
+$N$ bits each. Use lexicographic order on whole blocks. Fix
+$0<\xi<1/2$ and set
+\[
+             a_*=\frac{1+\xi}{\ell+1},\qquad
+             g_*=\frac{\xi}{2(\ell+1)}.
+\]
+We first use an intermediate question. Given a sampler of one
+word, exclude any word it outputs with probability at least
+$0.9$. Pages 11--12 implement this using (1).
+
+\begin{lemma}\label{quant}
+In one round of $w$ intermediate questions with up to $E$
+invalid answers one can produce
+a block $x$ with $\Pr[X=x]\le a_*$. Each question uses
+$O(g_*^{-2})$ independent samples of $X$.
+\end{lemma}
+\begin{proof}
+Assign $E+1$ distinct positions to each $j=1,\ldots,\ell$,
+using disjoint groups. For each assigned position $i$ sample
+$H=\lceil100/g_*^2\rceil$ fresh blocks and sort them. Return
+word $i$ of the block of rank $\lceil Hj/(\ell+1)\rceil$,
+starting ranks at one. These are the question samplers.
+Use arbitrary samplers on spare positions. Concatenate the
+$w$ replies in position order.
+
+For a block $x$ of mass above $a_*$, let $l=\Pr[X<x]$,
+$u=\Pr[X\le x]$. The interval $[l+g_*,u-g_*]$ has length
+greater than $1/(\ell+1)$ and is interior to $[0,1]$. It contains
+$j/(\ell+1)$ for some $1\le j\le\ell$. For each sampler in
+group $j$, the two empirical frequencies are within $g_*$
+of their means with probability at least $1-1/(2Hg_*^2)$
+by the variance bound. The selected block is then exactly $x$.
+Hence each of these $E+1$ samplers forbids the corresponding
+word of $x$. Returning $x$ would exceed the error budget.
+\end{proof}
+
+\sub{An example with two protected ranks}
+For $w=7$ and $E=2$ give positions $1,2,3$ rank $1/3$
+and positions $4,5,6$ rank $2/3$. Leave position 7 free.
+A block of probability $0.4$ covers at least one of the
+two ranks with room to spare for small $\xi$. All three
+positions assigned to that rank cannot match simultaneously.
+
+\lead{Why the positions differ}
+The answers have no obligation to agree on a common word.
+One coordinate of disagreement is enough. Sorting individual
+coordinates separately would change the intervals used in the
+proof.
+
+\topic{Choosing a message of small probability}
+\noindent Let $W$ be a sampler of a message of $R$ blocks,
+each consisting of $w$ words of $N$ bits. Suppose $0<p<1$
+and choose $R$ so that $a_*^R<p$.
+
+\begin{lemma}\label{choose}
+In $R$ rounds of width $w$ one can produce $Y$ with
+$\Pr[W=Y]<p$. Each intermediate sampler uses a number of
+copies of $W$ polynomial in $w,1/\xi,1/p$.
+\end{lemma}
+\begin{proof}
+Let $\mu_j$ denote the probability that the first $j$ blocks
+of $W$ match those already selected, starting with $\mu_0=1$.
+To draw one conditional block for the next round, take
+$J=\lceil 100H/p\rceil$ independent samples of $W$. Use
+the next block of the first matching sample, defaulting to
+zero. Repeat independently for the $H$ blocks in each sorter
+on page 4.
+
+If $\mu_j\ge p$, the chance of any default among the $H$
+samples of one sorter is at most
+$H(1-p)^J\le H e^{-100H}<0.01$. Given no default, the
+blocks are independent with the correct conditional law.
+Thus each protected coordinate in Lemma~\ref{quant} still
+has probability above $0.9$. The chosen block must satisfy
+$\mu_{j+1}\le a_*\mu_j$. No union bound across questions or
+rounds is needed. The condition concerns each sampler's law.
+
+Once $\mu_j<p$, the probability cannot rise again. If this
+never happened, we would have $\mu_R\le a_*^R<p$. Either way
+the final message works.
+\end{proof}
+
+\lead{What is available to the algorithm}
+All randomness above belongs to the descriptions of questions.
+The reduction builds circuits and concatenates replies.
+It never estimates $\mu_j$ or draws a random sample. It has
+the previous answers available as explicit constants.
+
+\sub{One valid answer at an unknown position}
+When $E=w-1$ all positions use the same median rank. A
+sufficiently frequent block forces all $w$ of its coordinates
+to be forbidden simultaneously. A single valid reply gives
+the required disagreement without identifying its position.
+This is a guarantee for every round. A correct answer in
+only one round of the whole reduction would not suffice.
+
+\topic{Replacing a block of random bits}
+\noindent Put $u=\lceil\log s\rceil$, $t=Cu$ for a large fixed
+integer $C$, and
+\[
+  L=2^t,\quad \eta=2^{-u-6},\quad p=\frac{\eta^2}{16L},
+  \qquad R=\min\{j:a_*^j<p\}.
+\]
+Thus $L,1/p$ are polynomial in $s$. Pad $D$ with ignored
+bits at the end to reach a multiple of $t$. Replace its random
+inputs in consecutive blocks of $t$ bits, using a common
+uniform index $\omega$ in a polynomial-size set.
+
+\sub{One step}
+The input to $D$ has a prefix $P_0(\omega)$ already fixed by
+earlier choices, the current block $a\in\bits^t$, and a uniform
+suffix $v$. Define
+\[
+  f_{\omega,v}(a)=D(P_0(\omega),a,v),\qquad
+  \bar f_{\omega,v}=L^{-1}\sum_a f_{\omega,v}(a).
+\]
+For a message $Y$ of $RwN$ bits, page 7 specifies a block
+$h_Y(\omega)$. Its effect for fixed $v$ is
+\[
+   \Delta_v(Y)=\E_{\omega}
+              [f_{\omega,v}(h_Y(\omega))-\bar f_{\omega,v}].
+\]
+The change of the acceptance mean is $\E_v\Delta_v(Y)$.
+
+\begin{proposition}\label{sample}
+There is a sampler $W$, built before choosing $Y$, such that
+for every message
+\[
+     |\E_v\Delta_v(Y)|\ge\eta\quad\Longrightarrow\quad
+                                  \Pr[W=Y]\ge p .                   \tag{3}
+\]
+\end{proposition}
+
+Apply Lemma~\ref{choose}. The chosen $Y$ changes the mean
+by less than $\eta$. At most $m$ steps cost at most $1/64$
+in total. Enumerate $\omega$ at the end to get the estimate
+and an actual accepting input whenever the estimate is positive.
+Discard the padding. The size of $N$ and the costs of these
+circuits are set on page 11.
+
+\topic{Encoding many bits and bounding the list}
+\noindent Let $B$ be the least power of two with $B^k\ge RwN$,
+where $k\ge2$ is a fixed integer chosen later. Write
+\[
+  d=k(B-1),\qquad \lambda=\frac{\eta}{2L},\qquad
+  q=2^{\lceil\log(1024(d+1)\lambda^{-4})\rceil}.
+\]
+Fix a set $S\subset\F_q$ of size $B$. Pad the message with
+zeros to a binary table on $S^k$. Its interpolation $P_Y$ has
+individual degrees below $B$ and total degree at most $d$.
+Take $\omega=(z,b)$ uniform in $\F_q^k\times\F_q$. With
+$\pi$ a fixed projection onto $t$ binary coordinates use
+\[
+                          h_Y(z,b)=\pi(bP_Y(z)).
+\]
+
+\begin{lemma}\label{energy}
+For each suffix $v$ the list
+$\mathcal L_v=\{Y:|\Delta_v(Y)|\ge\eta/2\}$ has at most
+$8L/\eta^2$ members and
+$\sum_{Y\in\mathcal L_v}\Delta_v(Y)^2\le2L$.
+\end{lemma}
+\begin{proof}
+Use the inner product averaging over $\omega$ and summing
+over $a$. Let $e_Y(\omega,a)=\ind[a=h_Y(\omega)]-1/L$.
+It has squared norm at most one. For distinct messages,
+$\langle e_Y,e_{Y'}\rangle$ lies between zero and $d/q$.
+Indeed a nonzero polynomial difference vanishes on at most
+a $d/q$ fraction of points by root counting in successive
+variables. Elsewhere multiplication by $b$ makes the projected
+difference uniform.
+
+Write $r_0=|\mathcal L_v|$. For any real coefficients $c_Y$
+on this list the squared norm of $\sum c_Y e_Y$ is at most
+$(1+r_0 d/q)\sum c_Y^2$. Taking $c_Y=\Delta_v(Y)$ and pairing
+with $f_{\cdot,v}$ of squared norm at most $L$ yields
+\[
+            r_0\eta^2/4\le\sum c_Y^2\le L(1+r_0 d/q).
+\]
+Since $d/q\le\eta^2/(8L)$ both claims follow.
+\end{proof}
+
+\topic{Recovering candidates on a line}
+\noindent Fix $v$ and a message in $\mathcal L_v$ for the proof.
+The algorithm knows only $v$, the prefix table and $D$. For
+each nonzero binary $t$-vector $\chi$ put
+\[
+   F_\chi(z,b)=L^{-1}\sum_a f_{(z,b),v}(a)(-1)^{\chi\cdot a}.
+\]
+Binary Fourier inversion shows that for some $\chi$,
+\[
+   |\E_{z,b} F_\chi(z,b)(-1)^{\chi\cdot\pi(bP_Y(z))}|
+                                                   \ge\lambda .
+\]
+Try all $\chi$. At every $z$ list all $c\in\F_q$ for which
+the absolute average over $b$ with $c$ replacing $P_Y(z)$ is
+at least $\lambda/2$. Distinct $c$ give orthogonal characters
+of $b$ since $\chi\cdot\pi$ is nonzero. Thus each list has at
+most $4/\lambda^2$ entries by Parseval. At least a
+$\lambda/2$ fraction of points list the correct value.
+
+\sub{A deterministic list on one line}
+Use the line procedure of the \hrefp{main}{10}{earlier note}.
+On a parametrized line list all univariate polynomials $g$ of
+degree at most $d$ meeting at least $T=\lceil q\lambda/4\rceil$
+lists. Interpolate a nonzero $R_0(X,Z)$ of weighted degree
+below $T$ for weights $1,d$ vanishing on the prescribed pairs.
+There are at least $T^2/(2d)>4q/\lambda^2$ available monomials.
+For a candidate, $R_0(X,g(X))$ has too many zeros, hence
+$Z-g(X)$ divides $R_0$. There are at most $(T-1)/d$ candidates.
+
+Remove common powers of $X$, try each root $c$ at $X=0$,
+substitute $Z=c+XZ'$ and repeat for $d+1$ coefficients.
+At a root of multiplicity $j$ the term $X^j(Z')^j$ survives,
+so after removing common powers the new specialization has
+degree at most $j$. The sum of degrees at each level stays
+polynomial in $q$. Verify the resulting polynomials on the line.
+
+\topic{From a line to the entire message}
+\noindent Draw one uniform anchor $A\in\F_q^k$. For every
+$\chi$ try all values $c$ at $A$. Set $G(A)=c$. For $x\ne A$,
+use the line $x+\xi(A-x)$, taking the value at $x$ of the
+unique listed polynomial with value $c$ at $A$, defaulting
+to zero.
+
+\sub{One correct trial}
+Consider a suitable $\chi$ and the trial $c=P_Y(A)$. For
+independent uniform $x,A$ any two distinct parameters give
+independent uniform points. Thus fewer than $T$ correct
+list entries occur with probability at most $16/(q\lambda^2)$
+by the variance bound. Given the geometric line for $x\ne A$,
+the anchor is uniform on it. The list is intrinsic under affine
+reparametrization. Each rival collides with the true polynomial
+at at most $d$ points. Consequently
+\[
+      \E_A\Pr_x[G(x)\ne P_Y(x)]
+      \le q^{-k}+16/(q\lambda^2)+(T-1)/q\le 1/128 .
+\]
+With probability at least $7/8$ the error fraction is at most
+$1/16$.
+
+\sub{Simultaneous correction}
+For a grid point $x$ choose a fresh uniform direction $V$ and
+use $G(x+\xi V)$ at all $\xi\ne0$. Each point is marginally
+uniform. With probability at least $3/4$ at most
+$e=\lfloor(q-1)/4\rfloor$ values are wrong. For readings $a_\xi$
+find a nonzero pair of polynomials $U,V_0$ of degrees at most
+$d+e,e$ with $U(\xi)=a_\xi V_0(\xi)$. Under the error bound
+an error locator gives a solution, and every solution has
+$V_0\ne0$ and the correct quotient since $q-1-e>d+e$.
+Evaluate it at zero, defaulting on failure.
+
+Take the majority using $16\lceil\log(16q^k)\rceil$ independent
+directions shared by all grid points. A binomial tail bound and
+a union bound give simultaneous success above $0.99$.
+Each fixed listed message is therefore recovered with probability
+at least $1/2$. We need no joint guarantee over messages.
+
+\topic{A sampler weighted by squared bias}
+\noindent The decoder gives a short list for one random suffix.
+A message may be detectable on only some suffixes. Weighting
+by the squared effect on acceptance keeps the exponent of $L$
+equal to one in (3).
+
+\sub{Building the sampler}
+Choose a uniform suffix $v$ and run pages 8--9. Reject malformed
+grid tables, including incorrect padding. Remove duplicates.
+For each remaining message evaluate the exact $\Delta_v$ using
+all $\omega$ and all $L$ current blocks. Retain only members
+of $\mathcal L_v$. Assign to each retained $Y$ the probability
+\[
+                        \frac{\Delta_v(Y)^2}{4L}.
+\]
+Put all remaining probability on the all-zero message. By
+Lemma~\ref{energy} the assigned masses sum to at most $1/2$.
+All are dyadic with a common denominator dividing
+$4L(q^{k+1}L)^2$. Thus an ordinary binary tape implements the
+choice exactly.
+
+\begin{proof}[Proof of Proposition~\ref{sample}]
+Fix $Y$ with $|\E_v\Delta_v(Y)|\ge\eta$. The second moment
+is at least $\eta^2$. The contribution from suffixes with
+$|\Delta_v(Y)|<\eta/2$ is at most $\eta^2/4$. For each of the
+other suffixes recovery succeeds with probability at least
+$1/2$. Consequently
+\[
+   \Pr[W=Y]\ge\frac{1}{8L}\,
+       \E_v[\Delta_v(Y)^2\ind[|\Delta_v(Y)|\ge\eta/2]]
+       \ge\frac{3\eta^2}{32L}>p .
+\]
+This construction never depends on which $Y$ is being
+protected against.
+\end{proof}
+
+\lead{The relevant cost}
+If $t$ grows, a factor $L^j$ lost in the protected probability
+would cost about $jt/\log(\ell+1)$ rounds per block. In particular,
+trying every Fourier character and every anchor value in the
+circuit saves rounds compared with guessing their identities.
+
+\topic{Compiling explicit questions}
+\noindent We give the size choices before the final amplification.
+Fix an arbitrarily small rational $\sigma>0$. With $u=\lceil\log s\rceil$
+choose $N=2^{H_0 k u}$ for sufficiently large fixed integers
+$k$, then $H_0$. The constants $C,a,\xi$ are already fixed.
+
+\begin{lemma}\label{compile}
+Each intermediate sampler of page 5 can be built with size
+at most $N^{1+\sigma}$, depth and tape length at most
+$N^\sigma$, for all sufficiently large $s$.
+\end{lemma}
+\begin{proof}
+A bound on size is
+$q^k\mathrm{poly}(q,k,s,w,L,1/\xi,\log N)$.
+Depth and randomness have the same polynomial bound without
+$q^k$. The exponents in these polynomials are absolute.
+Here are implementation details justifying the absence of a
+second factor $q^k$.
+
+Use copies of $D$ at all $q^{k+1}L$ entries with a single
+common suffix. Earlier prefixes are explicit constants indexed
+by $(z,b)$. Compute all point lists in parallel before accessing them
+on a variable line. A separate multiplexer for each read
+could cost $q^k$ per point. Page 12 avoids this expense.
+All line computations, root searches and linear systems cost
+$\mathrm{poly}(q,k,L)$ per point. Directions are shared.
+The random inputs are one suffix, an anchor, the directions
+and the dyadic draw per copy. The number of copies in the
+sorter is polynomial in $w,1/\xi,1/p$.
+Tensor interpolation of a candidate takes $k$ one-coordinate
+passes of at most $q^k$ entries each with at most $q$ terms
+per entry. Equality, lexicographic comparison and summation
+use balanced trees. Comparing every pair among polynomially
+many samples or candidates is within the stated bound.
+
+The variable reads are performed in batches as detailed on
+page 12. Finally $\log q\le (H_0+O_{a,C,\xi}(1))u+O(\log k)$
+and $\log N=H_0 k u$. First take $k$ large enough for the
+extra polynomial in $q$, then $H_0$ large enough for $q^k/N$
+and the other factors. This proves the claimed bounds.
+\end{proof}
+
+\topic{Batching table reads and amplifying replies}
+\sub{Many reads from one explicit table}
+\noindent For one layer of simultaneous reads, create rows
+containing an address, a type bit, an original index and a
+value field. Include one data row per address. Sort by address
+with data before requests. Propagate the last data row by a
+parallel prefix computation and sort the requests back by
+index. This allows repeated addresses. For $M$ total rows
+of polynomial logarithmic width the cost is $M\,\mathrm{polylog}(M)$
+and the depth is $\mathrm{polylog}(M)$ by a bitonic sorting
+network. Wider entries can be split into bits.
+
+In particular precompute the point lists at every $z$, batch
+the reads along all anchor lines, then batch the reads of $G$
+for correction. Handle each character and anchor value in
+parallel. There are only polynomially many in $q,L$. This
+completes the variable-read accounting of Lemma~\ref{compile}.
+
+\sub{Converting the intermediate sampler to (1)}
+Put $\rho=\min(\gamma,1/2)$, $\beta=\alpha\rho/1024$,
+$r=\lfloor N^\beta\rfloor$ and take $\sigma<\beta\rho/10$.
+The \hrefp{main}{12}{linear seed maps on page 12 of the
+earlier note} take $r$ bits to the intermediate tape length
+$m'\le r^{\rho/5}$. There are at most $2r^{128/\rho}$ maps.
+For a source on $r$ bits of maximum atom at most
+$2^{-\lfloor r^\rho/2\rfloor}$, a uniform map gives a tape
+within statistical distance $1/12$ of uniform.
+
+On one input use all maps and output the bitwise majority.
+If a word has intermediate mass at least $0.9$, fewer than
+$2^{\lfloor r^\rho/2\rfloor}$ inputs can return a different word.
+Otherwise the uniform source on those inputs would give the
+whole word under a random map with probability at most $1/2$
+and at least $0.9-1/12$. The word is thus invalid in (1). Every invalid intermediate
+reply counts against the same budget $E$.
+Parallel copies, binary linear forms and majority fit size
+$N^{1+\alpha}$ and depth $N^\alpha$, since the copy count
+is at most $2N^{\alpha/8}$ and the linear forms cost
+$O(rm')$ gates per copy.
+
+\topic{Accounting for the number of rounds}
+\begin{proof}[Proof of Theorem~\ref{main}]
+Write $b=\log(\ell+1)\ge1$. Choose a small rational $\xi>0$
+with $\log(1+\xi)\le\varepsilon/16$.
+Take $C\ge 1000(a+20)/\varepsilon$ integral. The number
+of rounds for one replacement satisfies
+\[
+       R\le \frac{t+2u+16}{b-\log(1+\xi)}+1 .
+\]
+Here $p=2^{-(t+2u+16)}$ and the extra round ensures strict
+inequality even for an integral logarithm. Since $w\le s^a$,
+we have $b\le(a+1)u$. Therefore
+\[
+     \frac{Rb}{t}
+       \le \frac{1+18/C}{1-\varepsilon/16}
+                         +\frac{a+1}{C}
+       \le 1+\varepsilon/4 .
+\]
+If $m< 4t/\varepsilon$, evaluate the predicate everywhere
+with no questions. This is polynomial in $s$ for these fixed
+parameters. Do the same below the constant size cutoff in
+Lemma~\ref{compile}. Otherwise
+$\lceil m/t\rceil\le(1+\varepsilon/4)m/t$. Multiplication
+gives the claimed bound because
+$(1+\varepsilon/4)^2\le 1+\varepsilon$.
+
+Pages 4--10 prove the approximation for every transcript
+respecting the error budget. Pages 11--12 ensure (1). All steps are uniform.
+A polynomial basis for the field can be found by enumeration
+and trial division in time polynomial in $q$. The circuit
+construction, explicit tables and the final enumeration are
+polynomial in $s$ because the exponents are fixed.
+\end{proof}
+
+\sub{A sufficient condition with only one correct reply}
+Fix $\alpha,\gamma$ and, for example, $\varepsilon=1/2$.
+Take $a=2$, $w=2^u$, $E=w-1$. There is an integer
+$h=H_0 k$ such that a polynomial-time procedure for batches
+of $w=N^{1/h}$ questions, with $N$ running over $2^{hu}$,
+would solve the original search problem if it gave at least
+one valid reply per batch. It need not say which reply.
+All queries in each such batch can use the same random tape
+and be projections of the same block obtained by amplifying
+a median, since amplification acts coordinate by coordinate.
+
+\lead{Size of the construction}
+The exponents can be very large. An asymptotically sharp
+round count does not make this a practical implementation.
+The small experiments on page 15 replace the long decoder
+by a finite orthogonal code.
+
+\topic{Sharpness of the probability in the sampler}
+\noindent Consider (3) for arbitrary tables $f_\omega(a)$,
+with no suffix and no circuit size bound. The order
+$\eta^2/L$ is optimal even for the block code on page 7.
+This concerns the guarantee for all messages at once.
+
+\begin{proposition}
+For the parameters on pages 6--7 and sufficiently large $s$
+there is a Boolean table for which $\Omega(L/\eta^2)$
+different messages satisfy $|\Delta(Y)|\ge\eta$.
+\end{proposition}
+\begin{proof}
+Choose $r_0=\lfloor L/(4096\eta^2)\rfloor\ge L$ distinct
+messages. Put $X=\sum_i \sigma_i e_{Y_i}(\omega,a)$ for
+independent uniform signs. Here both $\omega$ and $a$ are
+uniform, so this expectation divides the inner product on
+page 7 by $L$. Put $\mu=r_0/L$. Then $\E X^2\ge\mu/2$.
+Let $Z$ count the chosen messages with $h_{Y_i}(\omega)=a$.
+The collision bound on page 7 gives
+\[
+   \E Z^2\le \mu+(r_0^2/L)(1/L+d/q)\le 3\mu^2 .
+\]
+Expanding the fourth power over the signs,
+$\E X^4\le3\E(\sum_i e_{Y_i}^2)^2\le3\E(Z+\mu)^2
+\le24\mu^2$. Thus H\"older gives
+$\E|X|\ge(\E X^2)^{3/2}/(\E X^4)^{1/2}\ge\sqrt\mu/16$.
+
+Fix signs attaining this last average over $\omega,a$ and
+take $f_\omega(a)=\ind[X>0]$. Since $\sum_a X=0$,
+\[
+            \sum_i\sigma_i\Delta(Y_i)
+               =(L/2)\E_{\omega,a}|X|\ge\sqrt{r_0 L}/32.
+\]
+Terms of absolute value below $\eta$ cost at most
+$r_0\eta\le\sqrt{r_0 L}/64$. The remaining sum and the
+energy bound $2L$ in Lemma~\ref{energy} force at least
+$r_0/8192$ remaining terms by Cauchy--Schwarz.
+\end{proof}
+A distribution assigning every such message mass at least
+$p$ must therefore have $p=O(\eta^2/L)$.
+
+\topic{A finite test of the two replacements}
+\noindent For four input bits split into two pairs, take
+$\omega=z\in\F_4^3$, with 64 seeds and 64 messages. At each
+step use
+\[
+                 h_Y(z)=Y\cdot z+b(z)
+\]
+for a fixed offset table, different for the two steps.
+Distinct messages agree on exactly one quarter of the seeds.
+The centered vectors of page 7 are orthogonal with squared
+norm $3/4$. For each suffix the centered Boolean row over
+four labels has squared norm at most one. Hence
+$\sum_Y\Delta_v(Y)^2\le3/4$ by orthogonality.
+
+\sub{Finite algorithm}
+Assign mass $\E_v\Delta_v(Y)^2$ to each message, adding the
+remainder to zero. This finite law can be computed exactly.
+For each of the two steps use exact conditional quantiles
+on consecutive groups of $w$ bits, $w=1$ or $2$. Flip the
+corresponding bit of each quantile. The selected block has
+mass at most $1/(w+1)$ under the conditional law, since a
+strictly longer interval contains a grid point. A zero-mass
+prefix can be finished arbitrarily. Each step therefore
+changes the mean by at most $(w+1)^{-3/w}$.
+
+\begin{center}
+\begin{tabular}{rrrr}
+\toprule
+Width & Total rounds & Dense cases hit & Largest total error\\
+\midrule
+1 & 12 & 39,203 & $64/1024$\\
+2 & 6  & 39,203 & $128/1024$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For each width the program checks all 65,536 truth tables
+and the exact signed change at both steps together. The
+empty case gives no hit. This experiment enumerates all
+64 messages and uses population ranks. It tests the selection
+and telescoping arguments separately from the asymptotic
+decoder and the implementation of (1).
+
+\topic{Scope, checks and references}
+\linespread{1.20}\selectfont
+\sub{How weak is the one-correct-reply requirement?}
+\noindent On a common tape write $A=(A_1,\ldots,A_w)$,
+$y=(y_1,\ldots,y_w)$, $d_i=|\{u:A_i(u)\ne y_i\}|$ and
+$d=|\{u:A(u)\ne y\}|$. Then
+\[
+                        \max_i d_i\le d\le w\max_i d_i.
+\]
+Thus one valid coordinate ensures $d\ge 2^{\lfloor r^\gamma\rfloor}$.
+Conversely $d\ge w2^{\lfloor r^\gamma\rfloor}$ suffices for
+one valid coordinate. On page 13 the questions share a tape.
+The weak reply condition there is consequently close to one
+long avoidance task in its disagreement threshold. This
+comparison alone does not give a procedure for selecting
+the replies or compare the sizes of the two circuit descriptions.
+
+\sub{Reproducing the checks}
+Run \texttt{python3 check\_parallel\_avoid.py} and compare
+the output to the recorded file \texttt{parallel-avoid-results.txt}.
+In addition to page 15, the script checks 25,077 histograms,
+34,884 admissible reply pairs, 90 exact binomial tail sums,
+18,247 exclusion patterns, 512 line anchors and 3,072
+message tests of the weighted rule on a small perturbed code.
+The error-budget checks cover another 304,533 tuple
+patterns and 20,360 exclusions of heavy blocks. The line
+checks enumerate quadratics directly. These checks do
+not formally verify the circuit-size or asymptotic estimates.
+
+\sub{Background and dependencies}
+\noindent The starting point is Kernel R,
+\hrefp{main}{9}{Avoiding consensus in shifted tables},
+pages 9--15. We use its line recovery and linear seed maps.
+The accounting here concerns explicit circuits. For the
+distinction between a single reduction and repeated queries
+see [L]. For the general circuit acceptance problem see [C].
+
+\begin{description}[leftmargin=2.4em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[L]}] Z.~Lu, I.~C.~Oliveira, H.~Ren and R.~Santhanam.
+\href{https://eccc.weizmann.ac.il/report/2024/115/}{On the
+Complexity of Avoiding Heavy Elements}, Sections 5.3--5.4 (2024).
+\item[{[C]}] L.~Chen, R.~Tell and R.~Williams.
+\href{https://eccc.weizmann.ac.il/report/2023/105/}{Derandomization
+vs Refutation: A Unified Framework for Characterizing Derandomization},
+Section 1 (2023).
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and asked for
+a direct approach to the unrestricted decision problem.
+ChatGPT (OpenAI) developed the arguments, wrote the note
+and implemented the checks. The proofs await independent
+review. No claim of priority or formal verification is made.
+\end{document}

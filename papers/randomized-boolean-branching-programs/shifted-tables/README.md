@@ -185,6 +185,16 @@ For the same promise, express the circuit as quadratic updates and an affine out
 - [Pages 11–13](functional-cuts.pdf#page=11) give a weight test that makes the best saving zero, even under affine restrictions of bounded codimension. The construction can accompany an arbitrary empty or half-dense test. This obstruction concerns a fixed list of updates.
 - [Pages 14–15](functional-cuts.pdf#page=14) bypass the weight test by averaging a score over the retained words. In the example the test costs no additional branching. The score must be supplied in the coordinates of the search. The unrestricted circuit remains open and the proofs await independent review.
 
+## Parallel queries for a dense circuit
+
+[Research note, 16 pages](parallel-avoid.pdf) · [LaTeX source](parallel-avoid.tex) · [Finite checks](check_parallel_avoid.py) · [Recorded output](parallel-avoid-results.txt)
+
+For an arbitrary circuit on $m$ bits, find an accepting input whenever at least half the inputs accept. The reduction asks the [explicit sampler question](main.pdf#page=15) in batches of $w$ queries. Up to $E<w$ answers per batch may be invalid, with no indication of which ones.
+
+- [Pages 2–5](parallel-avoid.pdf#page=2) give an upper bound of $(1+\varepsilon)m/\log_2(1+\lfloor w/(E+1)\rfloor)$ rounds for polynomially bounded $w$ and fixed positive slack. Quantiles of whole blocks protect different positions. A matching leading constant holds for reductions that access an arbitrary predicate by evaluation.
+- [Pages 6–13](parallel-avoid.pdf#page=6) replace several random bits at once. The sampler weights recovered messages by squared bias. All earlier tables are explicit. Even one valid answer per batch suffices in at most $(1+\varepsilon)m$ rounds.
+- [Pages 14–16](parallel-avoid.pdf#page=14) show sharpness of the mass bound for unrestricted tables, check a small analogue on all four-bit truth tables and compare the weakest reply guarantee with avoiding one long word. The reduction leaves the deterministic implementation of the replies open. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -349,6 +359,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [parallel query note](parallel-avoid.pdf#page=3), check how invalid answers are charged per round, the common suffix and shared directions on pages 6–10, the batched table reads on page 12 and the comparison of thresholds on page 16.
 - In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
 - In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
 - In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
@@ -429,6 +440,9 @@ python3 check_input_cuts.py | diff -u input-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
 pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
 python3 check_functional_cuts.py | diff -u functional-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
+pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
+python3 check_parallel_avoid.py | diff -u parallel-avoid-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -490,6 +504,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Output sampling](check_output_cuts.py) | Visible rank, block inequalities, adaptive queries, field graphs, affine splits, interval equations and masks at two spacings | [output-cut-results.txt](output-cut-results.txt) |
 | [Circuit cuts](check_input_cuts.py) | Transcript counts, public signals, directed separators, expansion after peeling, grid costs and partial selections | [input-cut-results.txt](input-cut-results.txt) |
 | [Private inputs](check_functional_cuts.py) | Period spaces, optimal allocations, group selection, quadratic counts, reversible changes, affine restrictions and weight scores | [functional-cut-results.txt](functional-cut-results.txt) |
+| [Parallel queries](check_parallel_avoid.py) | Quantile intervals, exact rank tails, error budgets, line anchors, weighted sampler and two replacements on all four-bit tables | [parallel-avoid-results.txt](parallel-avoid-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
