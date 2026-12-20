@@ -218,6 +218,18 @@ The previous algorithm pays once for each occurrence of a bit. Here each block s
 - [Pages 15–17](block-reads.pdf#page=15) exhibit a grid where merging consecutive complete scans forces exponential dimension. Reusing the maps through stored tables can avoid this problem even for noncommuting updates when the storage bound holds.
 - [Pages 18–20](block-reads.pdf#page=18) cover the implementation and related work. The Python checks use schedules and explicit tables, including two deliberately different implementations of a 64-bit grid predicate. No efficient partition is assumed to exist for arbitrary programs. The proofs await independent review.
 
+## Counting with score differences
+
+[Research note, 20 pages](score-intervals.pdf) · [LaTeX source](score-intervals.tex) · [Python implementation and checks](check_score_intervals.py) · [Recorded output](score-interval-results.txt)
+
+For a fixed-degree integer polynomial on independent uniform bits, [Theorem 1](score-intervals.pdf#page=2) proposes one deterministic list of inputs estimating **all interval probabilities** to additive error $\varepsilon$. The time is polynomial in the binary description length, the number of bits and $1/\varepsilon$. Every listed score has a witness. The list depends on the polynomial.
+
+- [Pages 3–6](score-intervals.pdf#page=3) average the collisions of shifted dyadic bins. Each comparison depends only on a difference of two restrictions to the same live bits. Its degree drops, even for large coefficients or exact ties.
+- [Pages 8–10](score-intervals.pdf#page=8) treat boxes, simultaneous polynomial equations, cyclic intervals and group products. Introducing a fresh variable per circuit gate can cost an exponential factor in precision.
+- [Pages 11–12](score-intervals.pdf#page=11) replace ordered matrix factors by the ability to count joint outputs of a fixed number of restricted transitions. The number of blocks using each bit stays bounded in this reduction.
+- [Pages 13–16](score-intervals.pdf#page=13) give a constant-width grid program with distinct noncommuting updates. Three residues of degree at most six describe the entire output. Even a rewritten ordered matrix product of polynomial width needs growing read multiplicity to predict its sign with 90% agreement.
+- [Pages 17–20](score-intervals.pdf#page=17) give a limitation in the permutation group on three objects, the implementation for one integer score with optional residue labels and comparisons with prior work. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -382,6 +394,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [score differences note](score-intervals.pdf#page=3), check the order of the supremum and averaging, the child precision in (5), the paired event on page 12 and independence of the switch submatrix on page 16.
 - In the [repeated scans note](block-reads.pdf#page=5), check how (4) handles dependence on the original suffix, how all live variables lose an incidence on page 6, the normalization at merges and the restrictions in the two lower bounds.
 - In the [last-read note](last-reads.pdf#page=3), check contraction before compression, the four terms in the sign choice, synchronization of the two prefixes, the field extension on page 12 and conditioning on just one proposed message on page 13.
 - In the [parallel query note](parallel-avoid.pdf#page=3), check how invalid answers are charged per round, the common suffix and shared directions on pages 6–10, the batched table reads on page 12 and the comparison of thresholds on page 16.
@@ -474,6 +487,9 @@ python3 check_last_reads.py | diff -u last-read-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
 pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
 python3 check_block_reads.py | diff -u block-read-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode score-intervals.tex
+pdflatex -halt-on-error -interaction=nonstopmode score-intervals.tex
+python3 check_score_intervals.py | diff -u score-interval-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -538,6 +554,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Parallel queries](check_parallel_avoid.py) | Quantile intervals, exact rank tails, error budgets, line anchors, weighted sampler and two replacements on all four-bit tables | [parallel-avoid-results.txt](parallel-avoid-results.txt) |
 | [Last reads](check_last_reads.py) | 196,608 width-two programs, live distributions, recursive comparisons, a 96-bit witness and finite-field character bounds | [last-read-results.txt](last-read-results.txt) |
 | [Repeated scans](check_block_reads.py) | Fresh suffix comparisons, 40,176 feasible partitions, adaptive merges, 494 reads per grid bit, rank and table reuse | [block-read-results.txt](block-read-results.txt) |
+| [Score differences](check_score_intervals.py) | Shifted bins, 5,007 comparisons, a 241-bit weight, changing grid maps and 65,536 switch matrices | [score-interval-results.txt](score-interval-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |

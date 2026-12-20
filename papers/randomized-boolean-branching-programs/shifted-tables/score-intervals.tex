@@ -1,0 +1,993 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Counting with score differences},
+ pdfsubject={Deterministic additive counting for polynomial thresholds and repeated scans}}
+\renewcommand{\running}{Counting with score differences}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/ffc3be2748cb182eb27c304d500dbed44430374c/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\logp}{\log_2}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\newcommand{\prev}[2]{\hrefp{block-reads}{#1}{#2}}
+\begin{document}
+\linespread{1.37}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic search}{Counting with score differences}
+
+\noindent A polynomial on Boolean inputs can take exponentially
+many integer values. We want one short list of inputs that
+estimates how often its score lies in \emph{any} interval.
+The score and its coefficients are available to the algorithm.
+
+\boxnote{\textbf{Main result.} For each fixed degree we give a
+deterministic algorithm polynomial in the input length and
+the reciprocal additive error. The length counts the bits in
+the coefficients. The same list works at all thresholds,
+including ties. Every score on the list has a witness.}
+
+\sub{Why comparing two histories helps}
+Fix the same set of bits in two different ways. Subtract the
+two remaining polynomials. Every term using only unfixed
+bits cancels, so the degree drops. To exploit this fact, we
+encode each score by its positions in a shifted hierarchy of
+intervals. Averaging over the shift makes the comparison
+depend only on the difference. Pages 2--6 give the proof.
+
+\sub{Why this matters for repeated scans}
+In the \prev{2}{earlier representation} a repeated computation
+had to fit in few blocks per input bit, with small matrix
+dimensions inside each block. Pages 13--16 give a family
+where both conditions cannot hold together, even after
+rewriting the program. Three low-degree scores suffice for
+its entire final state. The scans can have different effects
+and their order matters.
+
+\sub{Scope}
+Pages 8--12 allow joint tests, group products and programs
+using such tests as transitions. The algorithm depends on
+the given function. Its bounds deteriorate when the number
+of successive differences needed to reach a constant grows.
+
+\topic{A simultaneous estimate on the Boolean cube}
+\noindent Write $x^U=\prod_{i\in U}x_i$ for $x\in\bits^n$.
+The input is a list of integer coefficients in binary, with
+their supports, for
+\[
+           P(x)=\sum_{U\subseteq[n]} c_U x^U,\qquad \deg P\le t .
+\]
+Collect repeated supports. The input $X$ is uniform. Set
+$S=2+n+B+\lceil 1/\eps\rceil$, where $B$ counts description
+bits and $0<\eps\le1$. We charge separately for reading the
+requested rational precision.
+
+\begin{theorem}\label{main}
+In deterministic time $S^{O(2^t)}$ one can produce a
+nonempty multiset $H\subseteq\bits^n$ with
+\[
+ \sup_{I}\left|\Prob[P(X)\in I]-
+       \frac1{|H|}\sum_{a\in H}\ind[P(a)\in I]\right|\le\eps .    \tag{1}
+\]
+The supremum includes all integer intervals, bounded or
+unbounded, and all singletons.
+\end{theorem}
+
+For any interval of true mass strictly above $\eps$ this
+finds an input in the interval. Any reported input can be
+checked directly. The estimate can miss smaller events.
+Equation (1) gives additive error on normalized counts and
+does not control arbitrary unions at the same precision.
+
+\sub{Changing the representation}
+An input bit in $\{-1,1\}$ can be replaced by $2x_i-1$.
+Expand and use $x_i^k=x_i$ for $k\ge1$. Each multilinear
+term of degree $t$ yields at most $2^t$ terms. For rational
+coefficients clear denominators with a positive common
+multiple. Even the product has bit length at most the sum
+of their bit lengths. The bound is for discrete input with
+explicit coefficients. It assumes no separation of scores
+from a threshold.
+
+\lead{Example}
+The condition $P\ge0$ includes its full atom at zero.
+Subtracting the estimated mass at zero is unnecessary
+for a strict test since $[1,\infty)$ is itself an interval.
+
+\sub{Dense search}
+Suppose an interval has probability either zero or at least
+$\eta>0$. Choose $\eps=\eta/2$, build the list and test
+every listed input. In the first case none passes. In the
+second case at least an $\eta/2$ fraction of the list passes.
+This gives a deterministic search algorithm for inverse
+polynomial $\eta$ at fixed degree. It works unchanged for
+an interval selected after the list has been constructed.
+
+\topic{A shifted hierarchy of intervals}
+\noindent The score range is inside the integer segment from
+$c_\varnothing+\sum_{U\ne\varnothing}\min(0,c_U)$ to
+$c_\varnothing+\sum_{U\ne\varnothing}\max(0,c_U)$. Put
+\[
+ J=\left\lceil\logp\left(1+\sum_{U\ne\varnothing}|c_U|\right)
+     \right\rceil,\qquad L=J+1.
+\]
+There are at most $2^J$ integers in this segment. Choose a
+shift $s$ uniformly in $\{0,\ldots,2^J-1\}$. At level $j$,
+$0\le j\le J$, use all bins
+$[s+k2^j,s+(k+1)2^j)$, $k\in\mathbb Z$. Use the same shift
+at every level. Let $\Phi_s(z)$ have a one at the bin
+containing $z$ on each level and zeros elsewhere.
+
+\begin{lemma}\label{cover}
+For scores $z_i$ in the segment and real weights $a_i$,
+at each shift,
+\[
+ \sup_I\left|\sum_i a_i\ind[z_i\in I]\right|
+       \le \sqrt{2L}\,\norm{\sum_i a_i\Phi_s(z_i)}_2.            \tag{2}
+\]
+\end{lemma}
+\begin{proof}
+Clip the interval to the segment. Take all maximal bins it
+contains. They partition the clipped set since singletons
+are present and bins are nested or disjoint. At a level
+below the top, only the first and last contained bins can
+lack a contained sibling. Every other bin has its parent
+inside. At the top at most one bin fits. Thus the indicator
+is a sum of at most $2L$ coordinates. Apply Cauchy--Schwarz.
+\end{proof}
+
+\sub{A translation-invariant comparison}
+For two scores separated by $u$, the fraction of shifts
+putting them in the same level-$j$ bin is
+$(1-|u|/2^j)_+$. Indeed $s\bmod 2^j$ is uniform.
+Consequently
+\[
+ \E_s\langle\Phi_s(z),\Phi_s(z')\rangle
+       =K_J(z-z'),\qquad K_J(u)=\sum_{j=0}^J(1-|u|/2^j)_+ .      \tag{3}
+\]
+Only this scalar function will be evaluated.
+
+\sub{One cover at two shifts}
+For $J=3$ consider the seven integers in $[1,8)$. The braces
+below indicate whole bins in the two maximal covers.
+\[
+\begin{array}{c@{\quad}l}
+s=0&\underbrace{1}_{1}\quad\underbrace{2\quad 3}_{2}\quad
+                    \underbrace{4\quad 5\quad 6\quad 7}_{4}\\[6pt]
+s=1&\underbrace{1\quad 2\quad 3\quad 4}_{4}\quad
+                    \underbrace{5\quad 6}_{2}\quad\underbrace{7}_{1}
+\end{array}
+\]
+The bins change. The interval indicator they represent
+stays the same at every shift.
+
+\topic{One list while bits remain live}
+\noindent Process the variables in any fixed order. After fixing
+a set $F$ of initial bits, write $a$ for a history on $F$
+and $v$ for a uniform assignment of the remaining live bits.
+Maintain $M$ histories, initially $M$ empty words. Measure
+their error by
+\[
+ \Delta_F(H)=\E_v\sup_I
+ \left|\frac1{|H|}\sum_{a\in H}\ind[P(a,v)\in I]
+         -\Prob_{a\in\bits^F}[P(a,v)\in I]\right| .
+\]
+The maximizing interval may vary with $v$. At the end this
+is the left side of (1).
+
+\sub{Extending every history}
+When fixing the next bit, extend every history by both
+values. For fixed remaining $v$ and a fixed interval, the
+new signed error is the average of the two previous signed
+errors at $(0,v)$ and $(1,v)$. The triangle inequality,
+supremum and expectation in this order show that $\Delta$
+cannot increase. It remains to retain one child per parent.
+
+\sub{Measuring the cost of the choices}
+For child $b$ of copy $i$ define
+$f_{ib}(v,s)=\Phi_s(P(a_i,b,v))$ and $D_i=f_{i0}-f_{i1}$.
+Equip these functions with the inner product obtained by
+averaging the coordinate inner product over $v,s$. Write
+$\|\cdot\|$ for the resulting norm. Sign $\sigma_i=1$
+retains child zero and $-1$ retains child one.
+
+Compared with the doubled list, the change in mean feature
+is $(2M)^{-1}\sum_i\sigma_i D_i$. By (2) for every $v,s$,
+then averaging and using Cauchy--Schwarz, the extra charge
+to $\Delta$ is at most
+\[
+                    \frac{\sqrt{2L}}{2M}
+                      \norm{\sum_i\sigma_i D_i}.                \tag{4}
+\]
+The choices have to work on average over live assignments.
+We make a single choice per copy, independent of both $v$
+and the shift.
+
+\sub{Order of the averages}
+For fixed $v$ let $B(v)$ be the largest change of any
+interval probability in the thinning step. With
+$Z(v,s)=\sum_i\sigma_iD_i(v,s)$, (2) bounds $B(v)$ for
+\emph{every} $s$. In particular
+\[
+  \E_v B(v)\le\frac{\sqrt{2L}}{2M}\E_{v,s}\|Z(v,s)\|_2
+   \le \frac{\sqrt{2L}}{2M}\big(\E_{v,s}\|Z(v,s)\|_2^2\big)^{1/2}.
+\]
+Thus the argument keeps the supremum inside the live
+expectation throughout.
+
+\topic{Choosing signs from approximate comparisons}
+\noindent Suppose each required inner product
+$\langle f_{ib}, f_{kc}\rangle$ is available with absolute
+error at most $\tau$. For $i=1,\ldots,M$, choose $\sigma_i$
+to make the estimate of
+\[
+ \sigma_i\left\langle D_i,\sum_{k<i}\sigma_kD_k\right\rangle
+\]
+nonpositive, breaking ties in favor of $+1$. Expand each
+pair of differences into four comparisons. The true signed
+quantity is at most $4(i-1)\tau$. Also
+$\norm{D_i}^2\le2L$ since $\norm{f_{ib}}^2=L$ and the
+features have nonnegative coordinates. Expanding the square
+now gives
+\[
+     \norm{\sum_i\sigma_i D_i}^2\le 2LM+4\tau M(M-1).
+\]
+In particular (4) is at most
+$\sqrt{2L(L/(2M)+\tau)}$.
+
+\sub{Computing one comparison}
+By (3) the target is $\E_v K_J(Q(v))$ for
+\[
+                  Q(v)=P(a_i,b,v)-P(a_k,c,v).
+\]
+Every monomial using only live variables has the same
+coefficient before subtraction from each copy of $P$.
+Every remaining term lost at least one variable. Thus
+$\deg Q\le t-1$ for $t\ge1$, even if the two histories
+disagree at many positions.
+
+Use Theorem~\ref{main} inductively on $Q$ with error
+$\delta=\tau/L$. For an integer $u$,
+\[
+ (1-|u|/2^j)_+=2^{-j}\sum_{r=0}^{2^j-1}\ind[-r\le u\le r].       \tag{5}
+\]
+Each summand in (3) therefore has error at most $\delta$
+on the returned list. Evaluate (3) on the list and average.
+This costs $L$ simple terms per entry, independent of the
+number of intervals in (5).
+
+\boxnote{Keep the \emph{parent's} $J$ in the comparison.
+The child uses its own range only to build its list.}
+
+\sub{A useful exact formula}
+Let $b$ be the bit length of $|u|$, with $b=0$ at zero.
+Only levels $j\ge b$ contribute to (3). For $b\le J$,
+\[
+ 2^J K_J(u)=(J+1-b)2^J-|u|\big(2^{J+1-b}-1\big).
+\]
+For $b>J$ the value is zero. This also handles a score
+difference exactly on a bin boundary.
+
+\topic{Precision, recursion and bit cost}
+\begin{proof}[Proof of Theorem~\ref{main}]
+A constant score needs one arbitrary assignment. Otherwise
+$n,t\ge1$. At this node choose
+\[
+  M=\left\lceil 2L^2n^2/\eps^2\right\rceil,\qquad
+  \tau=\frac{\eps^2}{4Ln^2},\qquad \delta=\frac{\tau}{L}.
+\]
+Page 5 bounds each charge by $\eps/n$. The inductive calls
+there have smaller degree and give exactly the simultaneous
+interval guarantee needed in (5). Page 4 gives at most $n$
+charges, starting at error zero. This proves correctness.
+
+For the time bound, round requested tolerances down to
+powers of two, losing a factor less than two each time.
+Use local precision in the displayed formulas. On any path,
+each original term has one common remaining support after
+restriction, or disappears. Combining terms never increases
+the sum of absolute coefficients. One subtraction at most
+doubles this sum. Thus the number of terms is bounded by the
+original count, and coefficient bit lengths by $O(B+t+1)$.
+Take $t\le n$ by multilinearity. All $L$ are $O(S)$.
+
+If $u$ is the reciprocal local precision, the next reciprocal
+is at most $8L^2n^2u^2$. Its logarithm at depth $i$ is
+$O(2^i\log S)$. There are at most $4nM^2$ children per
+node. Local operations, including evaluating returned
+uniform lists, have bit cost polynomial in $S,u$.
+For example (3) has denominator dividing $2^J$ and a child
+average adds only its list size as a denominator factor.
+Even taking products of the denominators in a sign decision
+has polynomial bit cost. Multiplying the per-level bounds
+and summing over depths gives $S^{O(2^t)}$.
+\end{proof}
+
+\sub{What is uniform}
+The construction works with arbitrary ties, sparsity and
+coefficient signs. It uses the coefficients to choose its
+list. No single list for all input polynomials is asserted.
+
+\sub{Construction in brief}
+\begin{enumerate}
+\item Return any one word for a constant. Otherwise start
+$M$ empty histories and fix an order of the input bits.
+\item At the next bit form both children of every history.
+For each needed pair build its difference polynomial,
+recurse at error $\delta$ and average (3) on the returned
+words. These calls are independent computations.
+\item Use the estimated comparisons in the sign rule of
+page 5. Retain the selected child of each history, then
+advance to the next bit. Return the $M$ full words.
+\end{enumerate}
+
+\topic{A quadratic example and a cheaper base case}
+\noindent Consider
+\[
+ P(x)=c+\sum_i b_i x_i+\sum_{i<j} a_{ij}x_i x_j .
+\]
+After fixing a prefix through position $k$, two histories
+$u,u'$ produce the live difference
+\[
+      c(u)-c(u')+
+      \sum_{j>k}\left(\sum_{i\le k}a_{ij}(u_i-u'_i)\right)x_j ,
+\]
+where $c(u)$ is the score with its live bits set to zero.
+The quadratic tail may be dense. It has disappeared from
+the comparison. Thus for quadratics it suffices to estimate
+interval masses for independent additions.
+
+\sub{Rounding a distribution on a line}
+Start at the constant term. At the next bit average the
+current distribution and its translate by that coefficient.
+Translation takes intervals to intervals, so this operation
+contracts interval error. If needed, sort the support and
+round every cumulative probability to the nearest multiple
+of $1/K$, using a common rule for ties. Take successive
+differences of the rounded values.
+
+This gives a distribution on at most $K$ old support points.
+Any interval mass changes by at most $1/K$ because it is
+a difference of two cumulative values. With $K=\lceil
+n/\delta\rceil$ the total cost is at most $\delta$.
+Carry one actual prefix with each positive entry. This
+procedure also works when each point has a group label
+translated by a fixed element for each bit value. Sort by
+label, then score. An interval at a single label still
+occupies consecutive rows.
+
+\sub{A check with large gaps}
+Take $n=40$, $w=2^{240}+17$ and $z=|x|-20$. The score
+$w(z^2-4)+z$ places $z=-2$ and $z=2$ on opposite sides of
+zero even though the quadratic part vanishes at both.
+The binomial law supplies an exact comparison on 41 values.
+Page 19 reports the largest error over all intervals.
+The algorithm sees the expanded quadratic.
+
+\topic{Several scores and a joint equality test}
+\noindent Allow $h$ integer scores $P_j$ and a label $g$ in a
+group $G$ with identity $e$. A test is a box of intervals
+and a single specified label. We use \emph{height} for the
+following sufficient promise on the whole tuple. Height zero
+means constant. At height at most $t\ge1$, for every common
+set of fixed positions and every two histories $a,a'$ there,
+the tuple on the live bits
+\[
+       \big((P_j(a,v)-P_j(a',v))_{j=1}^h,\,
+                         g(a,v)^{-1}g(a',v)\big)               \tag{6}
+\]
+has height at most $t-1$. Constants satisfy every bound.
+
+\begin{theorem}\label{joint}
+For fixed $h,t$ a deterministic polynomial-time list as in
+(1) works simultaneously for the above tests, given efficient
+evaluation of the tuple, group operations and polynomial bit
+bounds on the scores and intermediate elements. The time
+is polynomial also in $1/\eps$. The height and the bit bounds
+are supplied promises. Group elements admit equality tests.
+\end{theorem}
+\begin{proof}
+Use independent shifts and tensor the $h$ features with the
+unit coordinate of the label. Put $A=\prod_j L_j$ and
+$C=2^h A$, using empty product one. Squared norm is $A$,
+and each box at one label uses at most $C$ coordinates.
+The averaged inner product is a product of the kernels (3)
+times the indicator that the label in (6) is $e$. By (5)
+this is $A$ times a mixture of allowed tests of (6).
+
+In (4) replace $2L$ under the root by $C$, and bound the
+difference square by $2A$. The charge is at most
+$\sqrt{C(A/(2M)+\tau)}$. Use
+\[
+ M=\lceil CA n^2/\eps^2\rceil,\quad
+ \tau=\eps^2/(2Cn^2),\quad \delta=\tau/A.
+\]
+At depth $i$ evaluation uses at most $2^i$ original calls.
+Score magnitudes at most double per level. Bounds on the
+ranges suffice to set $J_j$. The proof on page 6 now applies
+at fixed depth without enumerating the group.
+\end{proof}
+
+\sub{When the number of scores grows}
+For explicit integer polynomials and fixed degree the same
+time conclusion holds whenever $2^h\prod_j L_j$ is polynomial
+in $S$. At a subtraction each $L_j$ increases by at most
+one, so their product increases by at most $2^h$ per level.
+In particular, for polynomially many terms and polynomial
+coefficient magnitudes one can take
+$h=O(\log S/\log\log S)$, as each $L_j=O(\log S)$.
+Enumerating the resulting $2^h$ sign patterns still costs
+polynomial time.
+
+\topic{Which events can be read from one list?}
+\sub{Signs and systems of equations}
+A Boolean function of $h$ polynomial threshold tests is a
+union of at most $2^h$ disjoint boxes. Request precision
+$\eps/2^h$. For a label taking at most $q$ known possible
+values, an arbitrary subset costs a further factor $q$.
+One can also control the $\ell_1$ error of a finite label
+law by requesting individual accuracy $\eps/q$.
+
+For an arbitrary list of polynomial equations of degree at
+most $t$, use one joint label in a product of additive groups.
+Coordinates may be integers or residues with different
+binary moduli. Subtract the targets and query just the zero
+label. Taking differences in either order lowers the degree
+in each coordinate, so this uses height at most $t$.
+The number of equations enters the evaluation cost.
+No enumeration of their joint image is needed.
+
+\sub{The cost of auxiliary variables}
+Suppose a circuit with $g$ gates is encoded by one fresh
+Boolean variable per gate, equations enforcing each gate
+and a final output test. Every original input has exactly
+one consistent gate assignment. If the original acceptance
+probability is $p$, the new system has mass $2^{-g}p$.
+Recovering $p$ within $\eps$ this way requires accuracy
+$2^{-g}\eps$. Even quadratic gate equations therefore give
+no polynomial bound by this reduction for unrestricted $g$.
+
+\sub{Intervals on a large cycle}
+One can also allow a fixed number of scores modulo possibly
+large $m$, each tested on a cyclic interval. Rotate residues
+by an independent uniform offset before applying the shifted
+bins on $[0,m-1]$ with $J=\lceil\logp m\rceil$. A rotated arc
+splits into at most two ordinary intervals, so allow $4L$
+coordinates per cyclic score in the product bound $C$.
+
+For residue difference $u\in\{0,\ldots,m-1\}$, averaging
+over the rotation gives
+\[
+ R(u)=(1-u/m)K_J(u)+(u/m)K_J(m-u).
+\]
+The two possible ordinary distances have exactly these
+weights. The first term is nonincreasing and the second
+nondecreasing in $u$. By taking successive differences
+they are nonnegative mixtures of initial and terminal
+interval indicators of total weight at most $2L$ together.
+Thus replace the corresponding factor $L$ in the mixture
+bound by $2L$ when setting $\delta$ on page 8. Norms are
+unchanged. This proves the extension using only arithmetic
+on numbers of polynomial bit length.
+
+\topic{Products with a bounded commutator series}
+\noindent Suppose $G=G_1\supseteq G_2\supseteq\cdots$ has
+$G_{c+1}=\{e\}$ and $[G_i,G_j]\subseteq G_{i+j}$, taking all
+later groups trivial. Let $g$ be an ordered product of
+group-valued functions, called letters, each depending on
+at most $r$ bits. They may use the same positions repeatedly.
+
+\begin{proposition}\label{group}
+The label $g$ has height at most $rc$. Jointly with
+polynomial scores of degree $k$ the bound is $\max(k,rc)$.
+\end{proposition}
+\begin{proof}
+After $\ell$ successive quotients from (6), the function
+can be written as a product of letters of grades $j$
+taking values in $G_j$ and using at most $rj-\ell$ bits.
+Negative bounds mean absence. Initially every grade is one.
+
+Restrict to the next two histories. In each word mark all
+letters touching any newly fixed bit. Each marked grade-$i$
+letter now uses at most $ri-\ell-1$ live bits. Unmarked
+letters are identical in both words. Collect them on the
+left in their original order. To pass a marked $u$ across
+an unmarked $v$ use
+\[
+           uv=vu[u,v],\qquad [u,v]=u^{-1}v^{-1}uv.
+\]
+The new marked commutator has grade $i+j$ and uses at most
+$r(i+j)-2\ell-1$ bits. Discard trivial high grades. Each
+next unmarked letter moves past a finite prefix, leaving
+new marked letters behind it. The identical left parts
+cancel in the quotient. Inverting the remaining letters
+reverses order and keeps their bounds. This proves the
+invariant. At $\ell=rc$ only constants remain. For scores
+use degree descent in parallel.
+\end{proof}
+
+The algorithm never needs to expand a collected word. For fixed
+$r,c$ evaluate a quotient directly on its two restrictions.
+In particular the number of occurrences per bit and the
+number of distinct maps may both grow.
+
+\sub{Why both histories use the same positions}
+If a letter untouched on one side could be marked on the
+other, the two unmarked prefixes might differ. The
+compression on page 4 always compares two children after
+the same number of bits in the same order. Their fixed
+positions coincide, even when their values do not.
+
+\topic{Using joint counts inside a program}
+\noindent A block is a deterministic transition on $[W]$. For
+each possible entering state it is given by a symbol, a
+function of the bits in a declared support $S_j$ with output
+in $[W]$. Consider a library of efficiently evaluable symbols
+with polynomial-size alphabets, closed under fixing inputs.
+Assume that for any fixed number of restricted symbols on
+common uniform bits we can estimate the probability of any
+specified joint output in deterministic time polynomial in
+the description and inverse additive error. Allow constants.
+
+\begin{theorem}\label{lift}
+If each bit belongs to at most $d$ block supports for fixed
+$d$, then the final state law from a specified start can be
+estimated to $\ell_1$ error $\eps$ in deterministic polynomial
+time in the description, $W,n,1/\eps$. Every state of positive
+estimated probability comes with a witnessing input.
+\end{theorem}
+
+For example, one symbol can be an arbitrary function of a
+fixed number of polynomial signs and a small group label
+from page 10, with all structural bounds fixed. To count a
+fixed tuple, concatenate the scores and take the product of
+the labels. Enumerate the sign patterns and label values and
+divide the error budget among them. This uses page 8. The
+support of a symbol can be large. No matrix factors for it
+are supplied or computed.
+
+\sub{Inductive task}
+Allow also a list of external symbols evaluated on the same
+input. Track the joint law of state and external outputs.
+For recursive use it suffices to estimate any event in this
+joint space. At incidence zero all blocks are constant and
+the assumption suffices by summing joint output probabilities
+to suitable precision. At the root with incidence zero output
+the exact constant state and the zero input.
+
+For positive incidence append an identity block supported
+on all otherwise unused bits, if any. This keeps the bound
+and makes every variable available for retirement, even
+one used only in an external symbol.
+
+\lead{Why external symbols are useful}
+After a transition we can remember, for the purpose of
+one comparison, what its outputs would have been at two
+specified entering states. These are functions of the
+original input and need not be independent of earlier
+blocks. The induction keeps this dependence.
+
+\topic{A comparison removes the entire current block}
+\begin{proof}[Proof of Theorem~\ref{lift}]
+Use $M$ histories as on page 4. Retire a bit in its last
+block, in any order within that block. For each live $v$
+track the state and the external outputs together as one
+unit vector in dimension $D$, the joint space size. Use
+expected $\ell_1$ error over $v$. At entry to a block no
+retired bit is in its support. Apply the whole transition
+to the state, leaving the external outputs unchanged. For
+fixed $v$ this contracts $\ell_1$ error. For all retirements
+in this block the state observable is now the one \emph{after}
+the block. Doubling a list contracts error as before.
+
+Two children need the probability, over the same live bits,
+that their joint vectors agree. Pair the two runs of the
+preceding blocks under the two restrictions. Every live
+variable used in this prefix also occurs in the current
+block or later. Thus incidence in the paired prefix is at
+most $d-1$, with the same support for both copies up to
+restriction.
+
+Sum over the $W^2$ possible pairs of entering states. For
+each pair ask recursively for the event that the prefix
+ends there, the two current symbols for those states agree,
+and all paired external outputs agree. Treat the two current
+symbols and both copies of each old external symbol as
+external observations. The cases are disjoint. Accuracy
+$\tau/W^2$ per case suffices for comparison error $\tau$.
+
+Use page 5 with norm square one and
+$\|z\|_1\le\sqrt D\|z\|_2$. Taking
+$M=\lceil Dn^2/\eps^2\rceil$ and $\tau=\eps^2/(2Dn^2)$
+gives cost at most $\eps/n$ per retirement. The final list
+supplies witnesses. At depth $i$ a paired state has at most
+$W^{2^i}$ values. Each transition is a tuple of at most
+$2^i$ original symbols and the number of external primitive
+symbols is at most $i2^i$ starting from zero. All event
+spaces, inverse tolerances and call counts stay polynomial
+for fixed $d$. This proves the theorem.
+\end{proof}
+
+\sub{The event used in one comparison}
+For example, without external symbols let $Q,Q'$ denote
+the two entering states and $f_q,f'_{q'}$ the restricted
+current symbols at fixed states. The target is
+\[
+   \sum_{q,q'}\Prob_v[Q(v)=q,\ Q'(v)=q',\
+                          f_q(v)=f'_{q'}(v)] .
+\]
+This is a sum of joint probabilities. Multiplying a prefix
+probability by a separate agreement probability would
+require independence that the model does not provide.
+
+\topic{A grid with a different map at every scan}
+\noindent Let $N$ be even, $s=N+3$. Use one bit at each cell
+of an $s\times s$ board. Call the first $N$ bits of rows
+$N+1$ and $N+3$ respectively $x_i$ and $y_j$. Let $H,V$
+be the sums of products of neighboring cells on all
+horizontal and vertical edges, respectively. All arithmetic
+in the following triples is modulo four. Use the group law
+\[
+  (A,B,C)(a,b,c)=(A+a,B+b,C+c+Ab).
+\]
+These are upper unitriangular three by three matrices in
+coordinates $(12,23,13)$. Start at $(0,0,0)$.
+
+\sub{The program}
+For each pair $(i,j)\in[N]^2$ in lexicographic order, run
+a horizontal scan followed by a vertical one. Give each
+its own independent enable bit, $z_{ij}$ or $t_{ij}$.
+Multiply on the right, in order, by
+\[
+ \big(z_{ij}(H+x_i y_j),0,0\big),\qquad
+ \big(0,t_{ij}(V+2x_i y_j),0\big).
+\]
+A scan first reads its enable bit and then the whole board
+rowwise or columnwise. A constant number of temporary bits
+suffices for the enable, previous cell and designated pair.
+The schedule knows line boundaries and cell positions.
+Disable all updates when the enable is zero and clear scratch
+at scan boundaries. This is a constant-width program with
+$p=2N^2$ visits to every cell.
+
+\sub{Counting the final state}
+Write $a_k,b_k$ for the two increments at step $k$, one
+always zero. Then
+\[
+             A=\sum_k a_k,\quad B=\sum_k b_k,\quad
+             C=\sum_{k<l} a_k b_l .
+\]
+They have degrees at most $3,3,6$. There are just 64 output
+labels. Page 8 therefore gives polynomial-time additive
+counting with witnesses. Swapping increments can change $C$.
+The commutator subgroup lies in the central third coordinate,
+so page 10 gives the same height bound using edge letters.
+
+\topic{Why grouping and storing scans can fail}
+\sub{Storing all the maps}
+Even with all switches on there are at least $2^{N/2}$
+different tuples of horizontal maps. Set $x_1=1$, all other
+$x_i=0$, allow $y_j$ only at even positions and set all
+remaining cells to zero. Then $H=0$ and the maps with $i=1$
+give every allowed $y_j$. A table with a separate state per
+tuple, as in the \prev{17}{reuse construction}, grows
+exponentially. This alone would leave other rewrites open.
+
+\sub{Contiguous blocks in the original schedule}
+Consider a block containing two consecutive full scans,
+including their switches. Start at zero with scratch clear
+and updates disabled. Any leading partial scan is inactive.
+Disable a trailing partial scan by its switch if present.
+Among full scans require an odd number of enabled scans of
+each direction. These conditions have probability at least
+$1/8$ over switches. For fixed such switches the sign
+$(-1)^{A+B}$ on the top left $N\times N$ square is the
+parity sign of its grid edges up to linear and constant
+terms, after fixing the other cells.
+
+In any order cut just after half the square's cells. There
+are at least $N/4$ crossing edges. Indeed either $N/4$ rows
+are split, or there is both a full and an empty row and
+every column splits. In this crossing graph choose an
+induced matching greedily. Removing edges incident with
+neighbors of either endpoint removes at most 32 per choice.
+This gives $m\ge N/128$ pairs.
+
+Fix all other bits. The sign matrix on these pairs is
+$((-1)^{u\cdot v})_{u,v\in\bits^m}$ up to row and column
+signs. Its rows are orthogonal with squared norm $2^m$.
+A rank-$R$ approximation has mean square error at least
+$(1-R2^{-m})_+$ by projection onto its column space.
+Averaging restores the factor $1/8$. Thus at error below
+$1/16$ and rank below $2^{N/128-1}$ no such block is possible.
+Each block meets at most three scans and each cell belongs
+to at least $\lceil p/3\rceil$ blocks.
+
+Here the approximation required of each block is for the
+scalar sign from the stated start, with uniform bits on
+its support. An ordered product of dimension $R$ has rank
+at most $R$ at every cut by expanding its middle index.
+Substitution of constants leaves this bound intact. A block
+meeting four scans would contain the middle two completely.
+
+\topic{A lower bound allowing arbitrary rewrites}
+\noindent We next allow a fresh computation with a different
+order and a different partition. Consider a scalar product
+of real matrices with fixed boundary vectors. Each factor
+reads one prescribed bit or is constant. The internal
+dimension is at most $U$ and each bit occurs at most $d$
+times. Take $1\le d\le N/32$.
+
+\begin{theorem}\label{lower}
+Under uniform inputs the mean squared error in approximating
+the final sign $(-1)^{A+B}$ on page 13 is at least
+\[
+ \frac{15}{16}\left(1-U^{64d^2+1}2^{4-m}\right)_+,\qquad
+                m=\left\lceil \frac{N}{2\cdot4^d}\right\rceil.  \tag{7}
+\]
+\end{theorem}
+
+\sub{Finding a cut by coloring pieces of the order}
+Divide the factor sequence into consecutive pieces with at
+most $\lfloor N/(16d)\rfloor$ queries to the $x,y$ bits
+per piece. Count only those queries. Greedy packing gives
+at most $64d^2+1$ pieces, including all other factors,
+since there are at most $2Nd$ counted queries.
+
+For each $x_i$ the pieces containing it meet at most
+$d\lfloor N/(16d)\rfloor\le N/16$ distinct $y_j$.
+Thus at least $N^2/2$ pairs share no piece. Color pieces
+independently red or blue. Each such pair has probability
+at least $4^{-d}$ that the $x_i$ occurs only in red and the
+$y_j$ only in blue. Unqueried bits qualify vacuously.
+
+For some coloring the Cartesian product of the qualifying
+sets has size at least $N^2/(2\cdot4^d)$. Since each set
+has size at most $N$, take $m$ bits from each, with index
+sets $I,J$. These depend only on the proposed query
+sequence. Once all other bits are fixed each piece depends
+on just one side. Summing over the states between pieces
+gives a real matrix of rank at most $U^{64d^2+1}$ across
+$x_I$ and $y_J$.
+
+\sub{Why it is enough to count two sets of variables}
+There are $2N^2$ independent switches and many other board
+bits. They can occur anywhere. After restriction their
+factors become constants in the pieces already chosen.
+On fixing all intermediate indices each remaining scalar
+product separates into a function of $x_I$ times one of
+$y_J$. The partition and the selected sets did not inspect
+a single switch value. This last fact will allow us to
+average the rank bound over independent switches.
+
+\topic{Independent switches force high rank}
+\begin{proof}[Proof of Theorem~\ref{lower}]
+Use the sets selected on page 15. There is a row between
+the $x$ and $y$ rows. Thus no ordinary grid edge joins an
+$x$ to a $y$. In the sign exponent, modulo two, the vertical
+extra terms vanish and the only mixed terms are
+$\sum_{i,j}z_{ij}x_i y_j$. After fixing all other bits the
+true sign matrix is, up to row and column signs,
+\[
+                 T_{u,v}=(-1)^{u^\top Z v},
+        \qquad Z=(z_{ij})_{i\in I,j\in J}\quad\text{over }\F_2 .
+\]
+The switches are independent of the chosen sets. A uniform
+$m\times m$ binary matrix has expected kernel size
+$1+(2^m-1)2^{-m}<2$, by testing nonzero vectors. Its rank
+$r$ is at least $m-4$ except with probability at most $1/16$,
+since failure gives kernel size at least 32.
+
+Rows of $T$ are characters. Equal rows form classes of size
+$2^{m-r}$ and distinct characters are orthogonal. Thus the
+squared operator norm is $2^{2m-r}$, whereas the squared
+Frobenius norm is $2^{2m}$. A rank-$R$ approximation can
+capture at most fraction $R2^{-r}$ by orthogonal projection.
+Apply the rank bound on page 15 and average over the fixed
+bits to obtain (7).
+\end{proof}
+
+\sub{Consequence for the previous representation}
+In \prev{2}{a block with ordered matrix factors} one can
+carry the incoming state while running the factors and
+contract with the corresponding transition column at the
+end. The width is at most $W^2(R+1)$ for $W$ states and
+internal dimension $R$. Each bit appears once per containing
+block. For polynomial $W,R$ and error at most $1/2$, (7)
+forces $N/(2\cdot4^d)=O(d^2\log N+1)$ when $d\le N/32$.
+Hence $d\ge\tfrac12\logp N-O(\log\log N)$, also true for
+larger $d$. This covers Boolean signs agreeing on at least
+$90\%$ of inputs. The bound concerns prescribed orders.
+
+\boxnote{\textbf{Two different tasks.} Equation (7) concerns
+a small product predicting the sign on individual boards
+and switches. Page 13 estimates its frequency and returns
+examples. The estimate can succeed without furnishing a
+product that predicts the sign.}
+
+\topic{A boundary in the permutations of three objects}
+\noindent In the permutation group $S_3$, take a rotation $r$
+of order three and a reflection $s$ with $srs=r^{-1}$.
+The word
+\[
+  s^{x_1}\cdots s^{x_n}r s^{x_n}\cdots s^{x_1}
+                 = r^{(-1)^{x_1+\cdots+x_n}}
+\]
+uses each bit twice. Taking (6) at one bit with histories
+zero and one gives the same form on the live bits with
+exponent multiplied by $-2$. After $\ell$ steps the factor
+is $(-2)^\ell$, nonzero modulo three. Until all bits are
+fixed the result is nonconstant. So height can grow linearly
+even for this easy parity computation.
+
+\sub{A reduction for general single-bit words}
+Write each letter as $r^{a_i}s^{b_i}$ with $a_i$ modulo
+three and $b_i$ modulo two, each a function of one bit.
+The final reflection index is $\sum_i b_i$ modulo two.
+The rotation index is
+\[
+                \sum_i a_i(-1)^{\sum_{j<i} b_j}\pmod 3 .
+\]
+Each $b_i$ is affine over $\F_2$, and each $a_i$ is a linear
+combination of $1$ and the sign of its bit over $\F_3$.
+Thus the remaining problem here is a sum of parity signs
+modulo three, with a possible final parity constraint.
+Conversely any one parity sign exponent is realized by
+conjugation as above, and products add the exponents.
+
+\sub{A tractable case with long parities}
+Suppose each parity in the sum is supplied as a combination
+of $O(\log S)$ shared parities plus a parity on at most
+$k$ bits for fixed $k$. Here $S$ includes the description
+of the word. Enumerate the shared values. In each case
+expand every short sign as $\prod_{i\in U}(1-2x_i)$ modulo
+three. Impose the guessed shared values and the final
+reflection by simultaneous linear equations modulo two.
+Page 9 counts this joint event on the original input. Divide
+the tolerance by the number of cases and sum. This needs
+no independence of the shared parities. Arbitrary lists
+of parities remain outside this argument.
+
+\topic{An implementation with smaller lists}
+\noindent The accompanying \texttt{check\_score\_intervals.py}
+uses one integer score with optional residue labels,
+all in multilinear form. It includes a solver and finite
+checks. For example, for $x_0x_1-2x_2$ use
+\begin{verbatim}
+from check_score_intervals import score, solve, F
+p = score([(3, 1), (4, -2)])
+hist, error = solve(p, F(1, 10))
+\end{verbatim}
+A mask has one bit per variable in a monomial. Each
+histogram entry stores a multiplicity and one actual input.
+The linear base uses page 7. Other calls merge identical
+restricted tuples, and split even multiplicities equally.
+If two children agree one can always keep the first.
+The code uses additive differences also for residues, since
+the identity test is unchanged by negation.
+
+\sub{An error certificate for a trial list size}
+Let $b$ be the number of odd copies left to decide in a
+round. Let $\rho$ be the largest bound on any comparison
+error actually used. Compute the estimated squared norm
+$Q$ of the signed sum, including diagonal terms
+$2(L-\widehat G_{01})$ with $\widehat G_{01}$ the estimated
+inner product of a copy's children. Page 5 and direct error
+propagation respectively give the two bounds in
+\[
+ \norm{\sum_i\sigma_i D_i}^2\le
+ \min\{2Lb+4\rho b(b-1),\
+                  Q+2\rho b+4\rho b(b-1)\}.
+\]
+Each unordered pair contributes error at most $8\rho$.
+Charge (4) with this bound rounded upwards after taking the
+root. Sum over rounds, clipping at one.
+
+Double $M$ from one until certified, capping at
+$\lceil8L^2 n^2/\eps^2\rceil$ with comparison tolerance
+$\eps^2/(16Ln^2)$. At the cap page 6 guarantees error at
+most $\eps/2$ independently of diagnostic rounding.
+The fixed-cap routine also accepts smaller trial sizes.
+Only its returned bound is then guaranteed.
+
+\topic{Checks against exact distributions}
+\noindent Run \texttt{python3 check\_score\_intervals.py}
+with Python 3.10 or later and compare the output with
+\texttt{score-interval-results.txt}. Only the standard
+library is used. Counting and comparisons use rational
+arithmetic. Test generation uses a fixed seed.
+
+\sub{Interval and recursion checks}
+Enumerating shifts gives 2,919 collision comparisons for
+$J$ through four. Another 9,703 cases check exact disjoint
+covers. For each label, form the running sum of signed mass
+differences in score order, including the initial zero.
+Its maximum minus its minimum is exactly the largest
+absolute interval error at that label.
+
+The script tests all 729 choices of coefficients in
+$\{-1,0,1\}$ for the six nonconstant multilinear terms of
+degree at most two on three bits. It adds 32 higher-degree
+examples, half with residue labels. A separate test uses
+coarse child precision to force errors. In total these runs
+check 2,306 intermediate live errors and 5,007 comparisons
+against enumeration. Of the 88 inexact comparisons, 84
+occurred in cross terms for sign selection.
+
+\sub{Forty bits}
+For the quadratic on page 7 we used $M=2^{20}$ and
+$\tau=10^{-4}$. The final histogram had 34 scores. The
+certificate rounded up to six places was $0.011710$.
+Comparing with the exact binomial law gave worst error
+\[
+        \frac{2639507}{549755813888}<0.000005 .
+\]
+This check used the special form only to obtain ground truth.
+The small number of distinct restrictions helps this example.
+
+\sub{Changing the order of multiplication}
+The script compares sequential products with the three
+expanded coordinates on 10,304 inputs to smaller boards.
+For $N=2$ on the full board it checks all switch settings
+and designated row bits, with one sampled background per
+switch setting, for 4,096 cases. It also checks the mixed
+sign term on page 16. Further checks cover 12,529 cyclic
+comparisons and the row multiplicities of all 65,536 four
+by four binary switch matrices. The script does not implement the
+abstract program reduction or prove the asymptotic bounds.
+
+\topic{Context and review}
+\linespread{1.23}\selectfont
+\sub{Comparison of guarantees}
+\noindent De and Servedio [DS] give a deterministic additive
+count for Boolean polynomial thresholds in time
+$O_{t,\eps}(1)\operatorname{poly}(n^t)$. Servedio and Tan
+[ST, Table 3] give a bound of the form
+$n^{O_{t,\kappa}((1/\eps)^\kappa)}$ for fixed $\kappa>0$.
+Here the proposed bound for fixed degree is polynomial
+jointly in binary description length, $n$ and $1/\eps$.
+We use an input-dependent list and the integer scale of the
+scores. The proof makes no Gaussian approximation.
+
+Lee, Lovett, Nareddy and Viola [LLNV] give universal
+pseudorandom generators for low-degree modular polynomials
+with logarithmic seed length at fixed degree and modulus,
+and applications to nilpotent groups. Our list can depend
+on the polynomial or word. A single label test can handle
+a large modulus, while estimating a whole distribution by
+summing errors may cost a factor equal to its size.
+
+\sub{References}
+\begin{description}[leftmargin=4.5em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[DS]}] A.~De and R.~A.~Servedio.
+\href{https://arxiv.org/abs/1311.7178}{Efficient deterministic
+approximate counting for low-degree polynomial threshold
+functions}. 2013 preprint.
+\item[{[ST]}] R.~A.~Servedio and L.-Y.~Tan.
+\href{https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2021.37}{Deterministic
+Approximate Counting of Polynomial Threshold Functions via
+a Derandomized Regularity Lemma}. RANDOM, 2021.
+\item[{[LLNV]}] C.~H.~Lee, S.~Lovett, T.~Nareddy and E.~Viola.
+\href{https://eccc.weizmann.ac.il/report/2026/251/}{Pseudorandom
+Bits for Low-Degree Modular Polynomials}. ECCC TR26-251, 2026.
+\item[{[KR]}] Kernel R. \hrefp{last-reads}{5}{Additive counting
+at the last read} and \prev{1}{Counting across repeated scans}.
+The sign choice on page 5 adapts the earlier rounding argument.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and asked
+how to overcome the tradeoff between block incidence and
+rank. ChatGPT (OpenAI) developed the arguments, wrote the
+note and implemented the checks. The proofs await independent
+review. No claim of priority or formal verification is made.
+\end{document}
