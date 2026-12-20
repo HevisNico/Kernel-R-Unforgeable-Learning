@@ -8,6 +8,8 @@
 
 [One circuit for all orders, 10 pages](switches.pdf) · [LaTeX source](switches.tex) · [Exchange checks](switches.py) · [Expected output](switches-expected.txt)
 
+[Averaging over orders, 12 pages](traces.pdf) · [LaTeX source](traces.tex) · [Count and reset checks](traces.py) · [Expected output](traces-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -98,6 +100,36 @@ Each term may use its slot, address and full mask. The dependence on the table a
 
 The second result uses counting. It leaves open whether **one common linear-size encoder** would imply a cheap test. The matching upper bound on arbitrary lists uses [Ajtai, Komlós and Szemerédi's sorting network](https://doi.org/10.1007/BF02579338).
 
+## What survives averaging over orders?
+
+The [fifth note](traces.pdf) lets a circuit choose a family of reorderings, possibly with exponentially many members. For each of $K$ versions of a tagged input, count how often each message occurs and reduce the counts modulo three. On a true input, all versions describe the same table. **For a linear-size exact encoder and any fixed choice of linear-size reordering circuits in this experiment, some true input gives $K$ linearly independent count vectors.** Here $K$ can be any power of two up to $w^\delta$ for fixed $0<\delta<\sigma$. A constant fraction of the slots and addresses must be available. The theorem allows normalized weights.
+
+- [Pages 2–3](traces.pdf#page=2) compute a determinant by comparing one message with two others and sorting the destinations of the comparisons. The identity permutation contributes exactly once. The construction never enumerates the message space.
+- [Pages 4–5](traces.pdf#page=4) let a single changed block check the address choices of every block, even on an arbitrary set of available addresses.
+- [Page 6](traces.pdf#page=6) uses increasing tuples of seeds to recover higher ternary digits of a count. A match seen three times disappears modulo three and reappears in the next digit.
+
+### How much can the final bits explain?
+
+Consider $r$ bits. Each visits every slot once in its own fixed order. The record and slot can keep or flip that bit, and for $u$ of the bits can also set it to zero or one. The local rules can be arbitrarily expensive. They describe the dependence on order. The encoder circuit can still read the entire list.
+
+[Page 7](traces.pdf#page=7) shows that if the table and these final bits determine the message, a linear-size exact encoder needs
+
+$$
+2r+u\ge n-O(n/w^\sigma).
+$$
+
+Fix the last possible reset of each bit that can forget its past. This costs at most $u$ slots. The remaining contributions are additive, so at most $r$ disjoint exchanges suffice. [Page 11](traces.pdf#page=11) gives a short description with resets for which a purely additive description needs $\Omega(nw)$ bits.
+
+Suppose $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$. Three different conclusions apply.
+
+| Further hypothesis | Consequence |
+| --- | --- |
+| [Equality of final vectors can be checked in linear size](traces.pdf#page=8) | A linear-size exact encoder must give at least $\lfloor w^\delta\rfloor$ messages at **one table and one value** of the final vector. |
+| [Each message identifies the vector, and each table and vector allow at most two messages](traces.pdf#page=9) | A majority count on three orders gives a lower bound of $\Omega_\epsilon(mw^\sigma)$ gates without an equality test. |
+| [All but $b$ specified output bits are determined by the table and vector](traces.pdf#page=10) | Even if the $b$ bits depend arbitrarily on the list, linear size is impossible for $2^b(b+1)=o(w^\sigma)$. |
+
+The two-message hypothesis concerns a fixed value of the vector. The deletion hypothesis concerns specified positions of the output. Neither follows from having $m+1$ output bits. The unrestricted case with one spare bit remains open.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -127,6 +159,8 @@ python3 -B recover.py > recover-actual.txt
 diff -u recover-expected.txt recover-actual.txt
 python3 -B switches.py > switches-actual.txt
 diff -u switches-expected.txt switches-actual.txt
+python3 -B traces.py > traces-actual.txt
+diff -u traces-expected.txt traces-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -139,12 +173,14 @@ The recovery checks enumerate all nonzero four-bit Boolean functions and test ca
 
 The exchange checks enumerate 512 normalized one-bit tables, verify exchanges with mask-dependent contributions and test the three-copy comparison. For a small two-block encoder the checks verify every table and label, then use binary rank to rule out all sound tests of degree below four.
 
-Build all four PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The count and reset checks compare 29,683 signed sums with direct elimination, test 4,096 shared address guesses and check the ternary digits on all subsets of twelve seeds. The controls include rank eight with a pairing of rank seven, a majority count that fails when two values merge, and a false match after deleting one table bit. All 16,384 comparisons using three distinct versions pass after that deletion.
+
+Build all five PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done

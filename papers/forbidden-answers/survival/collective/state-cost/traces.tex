@@ -1,0 +1,316 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What survives averaging over orders?},
+ pdfauthor={Kernel R},pdfsubject={Independent message counts and resets}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What survives averaging over orders?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.26}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont What survives averaging over orders?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+An exact encoder can give different names to the same table in different orders. We show that a linear-size circuit must preserve many independent vectors of message counts even after summing over exponentially many reorderings. The summation is over the field of three elements. A determinant tests independence without listing the messages. We apply the result to bits that can be reset or inverted by each record. If the table and these bits determine the message, at least $n/3-O(n/w^\sigma)$ such bits are necessary. If equality of the bits is inexpensive to test, many distinct messages are necessary even at one fixed value of the bits. We also allow a small set of output bits to depend arbitrarily on the entire list by bounding how many tables can share a shortened message.
+
+\section{Counting the same message several times}
+A list $D$ contains $n=2^w$ records, each with a $w$-bit address and a $w$-bit mask. Write $m=nw$. The table $T(D)$ records the bitwise OR at each address, with zero at missing addresses. This is the effect of the resets in~\cite{base}. An encoder $E$ is exact if
+\[
+                   E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+on all lists, including repeated addresses. Size counts arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. We impose no limit on message length or on the cost of decoding.
+
+A linear-size encoder must give many messages to the orders of some table~\cite{base}. But suppose two orders each have four variants. One produces $a,a,a,b$ and the other $c,c,c,b$. There are three messages. Both count vectors reduce to the same unit vector at $b$ modulo three.
+
+The previous note~\cite{sw} found identical counts by reserving exchanges for an additive summary. We ask the converse question. \textbf{How many independent count vectors must a small circuit produce after the exchanges?} We let a separate circuit choose the reorderings, even as a function of the input. The first result has no hypothesis about an additive summary, a state machine or the number of spare bits.
+
+\textbf{Guide.}
+Pages~\pageref{sec:rank}--\pageref{sec:force} give the determinant and its address construction. Page~\pageref{sec:digits} tests divisibility by higher powers of three. Pages~\pageref{sec:bits}--\pageref{sec:delete} ask how much of the order can be explained by bits that forget their past. Two examples on page~\pageref{sec:examples} separate the hypotheses.
+
+\topic{A test for independent counts}\label{sec:rank}
+We use the tagged permutation predicate of OpenAI~\cite{tag}. Put $H=2^a$. The ordered input has words $y_j$ for $j\in[H]=\{0,\ldots,H-1\}$. The incoming input has pairs $(j_i,p_i)$ for $i\in[H]$. All fields have $a$ bits. Acceptance means the tags form a permutation and $p_i=y_{j_i}$ for every $i$. For some $0<\sigma\le1$, every exact trivalent bit tensor network over $\F_3$ for this predicate needs $\Omega(Ha^{1+\sigma})$ vertices for large $a$.
+
+\subsection{The experiment}
+Choose $N\ge n/w$ free slots and any $N$ free addresses. Fill the other slots with the other addresses in any order, with arbitrary fixed masks. Choose $1\le B\le \Log w$ and put $K=2^B$. Pages~\pageref{sec:place}--\pageref{sec:force} construct $B$ blocks in the free slots with $H=\Theta(N/B)$ and $a=w-O(\Log w)$. In each block choose the incoming or the ordered version of the same tagged input. This gives $K$ lists, indexed by binary strings of length $B$. The incoming versions use one shared string of guessed addresses.
+\begin{itemize}
+\item On a true input one genuine guess makes all lists orders of a single table with every address present once.
+\item On any input, for any guess, equality of effects between \emph{any two different indices} forces acceptance and the genuine guess.
+\end{itemize}
+
+For each index $i$ a circuit can use its list, the input, the guess and a binary seed to permute the whole list and give it a weight in $\F_3$. A zero weight can discard a seed. Require a permutation whenever the weight is nonzero, even for wrong guesses. On true inputs at the genuine guess require the weights for each index to sum to one. Let $g$ bound the gates and seed bits per index. For example, $t$ independent switches on fixed pairs use weights $2^{-t}$.
+
+\begin{theorem}\label{th:rank}
+On a true input at the genuine guess form $R_{iz}$ by summing the weights at index $i$ giving message $z$. If the matrix
+\[
+                M_{ij}=\sum_z R_{iz} R_{jz}^{\,2}
+\]
+is singular on every true input, then the encoder size $s$ satisfies
+\[
+              K (1+B)^2(s+m+g)=\Omega(Ha^{1+\sigma}).
+\]
+Thus for $s+g=O(m)$, $N=\Omega(n)$ and $K\le w^\delta$ with any fixed $0<\delta<\sigma$, some true input gives $K$ linearly independent rows of $R$.
+\end{theorem}
+\topic{Summing permutations with a sign}\label{sec:det}
+\begin{proof}[Proof of Theorem~\ref{th:rank}]
+We compute a scalar $D$ which is one on rejection and equals $\det M$ on acceptance. On acceptance the diagonal satisfies
+\[
+                    M_{ii}=\sum_z R_{iz}^3=\sum_z R_{iz}=1 .
+\]
+Give the identity permutation of the $K$ indices a single constant contribution of one. In particular \emph{do not sum any guesses} in that branch.
+
+For a nonidentity permutation $\pi$, guess the address string once. At every index independently take three seeds, forming one left copy and two right copies. Multiply all their weights and the sign of $\pi$. Require the left message at each $i$ to equal both right messages at $\pi(i)$. Sum over the seeds, the shared guess and all such permutations.
+
+Some index moves. A surviving comparison there implies equality of effects by exactness. Permuting complete records leaves the effects unchanged. Hence no nonidentity term survives rejection. On acceptance only the genuine guess can contribute. With that guess fixed, the three seeds used in each comparison are independent of those in every other comparison, even at fixed points. The resulting term is
+\[
+                        \operatorname{sgn}(\pi)\prod_i M_{i,\pi(i)} .
+\]
+This proves the claim. If all true matrices are singular, $1-D$ is exactly the tagged bit.
+
+\subsection{Cost of the signed sum}
+Guess one $B$-bit destination per left message. Sort the pairs by destination with Batcher's network~\cite{sort}. Require the sorted keys to be $0,\ldots,K-1$. Require some original key to differ from its position. The parity of the actual swaps gives the sign, since each swap transposes two items. Now compare each sorted message with the two at its destination. One wire per distinct underlying output source of $E$ suffices for equality. There are at most $s+2m+1$ such sources.
+
+Use truth tables for Boolean gates, copy trees for sharing and unary field factors for weights and signs. Sum the internal bits. Use two flags for weights zero and $-1$, with an unset pair giving one. Deterministic values have unique extensions. For the constant branches pin all unused guesses and seeds to zero and bypass the checks and factors. There are $O(K(1+B)^2)$ comparators at $O(s+m+B)$ vertices each. This proves the bound. Finally $M=R(R^{\circ 2})^\top$, with entrywise square, so invertibility forces row rank $K$. For the stated parameters $K(1+B)^2 B=o(w^\sigma)$.
+\end{proof}
+
+\topic{Placing the blocks on scattered addresses}\label{sec:place}
+The guessed address string must work for all $B$ blocks, including those on which a comparison agrees. First we arrange that different blocks cannot write each other's addresses. Then we store the address choices of every block inside each block.
+
+Let $C=2^b$ be the least power of two at least $B$. Let $L=2^\ell$ be the least power of two at least $64 C^2 n/N$. Partition addresses into bins with common first $w-\ell$ bits. We relabel the low $\ell$ bits by \emph{one} invertible binary linear map. Read the first $b$ relabeled bits as a color in $[C]$. Write
+\[
+             (h,c,u),\qquad |h|=w-\ell,\quad |c|=b,\quad |u|=\ell-b
+\]
+for the address in these coordinates. To supply it to the encoder undo the relabeling on the low bits. This costs $O(\ell^2)=O(w)$ gates per address since $\ell=O(\Log w)$.
+
+\begin{lemma}\label{lem:color}
+For some relabeling one can form $H$ disjoint groups of free addresses, each in a single bin, each with three addresses of every color in $[B]$, where $H$ is the largest power of two at most $N/(4096 C)$.
+\end{lemma}
+\begin{proof}
+Bins with $d\ge NL/(2n)$ free addresses contain at least $N/2$ free addresses together. Choose a uniform invertible relabeling with a uniform translation. For a fixed bin and color the count has mean $\mu=d/C$ and variance at most $\mu$. Indeed two distinct low words go to uniform distinct words. The two indicators for one color have nonpositive covariance.
+
+In a bin meeting the threshold, $\mu\ge32 C$. By Chebyshev and a union bound, the probability any color gets fewer than $\mu/2$ words is at most $4C/\mu\le1/8$. Thus some choice leaves at least $7N/16$ free addresses in bins meeting the threshold and all color bounds. Removing the translation permutes the colors, preserving this property. Each such bin supplies at least $\lfloor d/(6C)\rfloor\ge d/(12C)$ groups. This suffices.
+\end{proof}
+
+Assign one group to each tag $j$. For its color $c\in[B]$ denote the three addresses by $(h_j,c,u_{jcq})$, $q=0,1,2$. Write $U_j$ for the string of all $3B$ suffixes $u_{jcq}$ in fixed order. The high part $h_j$ is common to the whole group. Unused free addresses receive fixed slots and zero masks.
+\topic{One changed block checks them all}\label{sec:force}
+Here is the list for color $c$ on the ordered side. Each group $j$ contributes the following records, in order. Pad each mask on the right with zeros.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Role & Address & Mask before padding\\
+\midrule
+Tag & $(h_j,c,u_{jc0})$ & $100\Vert j\Vert u_{jc1}$\\
+Addresses & $(h_j,c,u_{jc1})$ & $101\Vert U_j$\\
+Payload & $(h_j,c,u_{jc2})$ & $110\Vert y_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+These fit. Indeed $HL/C\le n/32$ gives $a+\ell-b\le w-5$. Also $3B(\ell-b)=O((\Log w)^2)$. The records occupy $3BH$ slots, fewer than $N$.
+
+For each incoming position $i$ guess a high part $h$ and one string $U$ of $3B$ suffixes. Use the same format, reading the three suffixes from $U$ at color $c$, replacing $j$ by $j_i$ and $y_j$ by $p_i$. Each position's guess is shared by all colors, versions and copies. The color in an address always comes from the block. The number of guessed bits and the cost of constructing a list are $O(m)$.
+
+\begin{proof}[Verification of the two properties on page~\pageref{sec:rank}]
+Suppose two different versions have equal effects. Choose a color at which one is ordered and the other incoming. All $3H$ selected addresses of that color have nonzero ordered masks. Fixed records have different addresses from these, and other blocks have different colors. Thus the $3H$ incoming records of this block must cover exactly these addresses, once each. In particular no collision can modify a mask in this comparison.
+
+The role bits force the roles. The tag field identifies the unique first row for $j_i$, forcing a permutation of the tags, the high part and the first suffix. Its last field forces the second address. The second row then forces the \emph{entire} $U_{j_i}$, including all other colors. The payload must now occupy the prescribed third address and match $y_{j_i}$. Conversely on acceptance the guesses $(h_{j_i},U_{j_i})$ work in every block.
+\end{proof}
+
+If the second mask recorded only local suffixes, a permutation of indices might move only one color. Suffix guesses for an unused color could then vary freely. The shared string is what justifies counting the nonidentity terms once.
+
+\topic{What if three occurrences cancel?}\label{sec:digits}
+A zero count modulo three need not mean absence. Return to the $K$ versions on page~\pageref{sec:rank}. At each $i$ specify one distinguished order and also a family of orders indexed by binary seeds. As before they must permute the given list on every guess. Charge at most $g$ gates and seed bits each. Use ordinary integer counts here.
+
+On a true input let $c_{ij}$ be the number of seeds at $j$ producing the message of the distinguished order at $i$. Use the genuine guess for both. The family can contain exponentially many orders.
+
+\begin{theorem}\label{th:digits}
+Let $q=3^d$ with $d\ge1$. If on every true input some $i\ne j$ satisfies $q\nmid c_{ij}$, then
+\[
+                        K^2q(s+m+g)=\Omega(Ha^{1+\sigma}).
+\]
+In particular, for linear costs and $N=\Omega(n)$, if $K^2q B=o(w^\sigma)$ there is one true input on which \emph{all} these off-diagonal counts are divisible by $q$. Wherever the number of matches is less than $q$, the message is absent.
+\end{theorem}
+
+\begin{proof}
+For $i\ne j$ and $0\le e<d$, guess one address string and $3^e$ seeds at $j$ in strictly increasing lexicographic order. Require all their messages to match the distinguished one at $i$. The count $b_{ije}$ in $\F_3$ vanishes on rejection. On acceptance any match forces the genuine address string, hence $b_{ije}=\binom{c_{ij}}{3^e}$ in the field. Requiring increasing order counts each subset exactly once.
+
+For $c=\sum_e c_e3^e$ with $0\le c_e\le2$, expand
+\[
+                (1+x)^c=\prod_e (1+x^{3^e})^{c_e}\qquad\text{over }\F_3 .
+\]
+The coefficient of $x^{3^e}$ is $c_e$. Thus $1-\prod_{i\ne j,e}(1-b_{ije}^2)$ is exactly the tagged bit under the hypothesis. Use independent copies for products. For each constant branch force unused guesses to zero and ignore the corresponding tests. Adjacent comparisons of seeds cost linear size in their total length, and $\sum_{e<d}3^e<q$.
+\end{proof}
+
+For instance three matching seeds give zero in the first test and one in the next. A multiple of nine escapes both. The conclusion allows these large multiples as well as zero.
+
+\topic{A bit that can forget its past}\label{sec:bits}
+Consider $r$ bits. Each starts at a fixed value and visits every slot once in its own fixed order. At a visit, the slot, address and full mask specify an arbitrary map on \emph{that bit alone}. The choices are identity, inversion, reset to zero and reset to one. At most $u$ of the $r$ bits allow resets. Write $L(D)$ for the final vector of all $r$ bits. There is no bound on the complexity of the local rules.
+
+\begin{corollary}\label{cor:bits}
+Suppose on lists using each address once the message is $G(T(D),L(D))$ for an arbitrary $G$. Then
+\[
+             s+m=\Omega\big((n-2r-u)w^{1+\sigma}\big)
+                  \qquad\text{when }2r+u<n .
+\]
+In particular a linear-size exact encoder needs $2r+u\ge n-O(n/w^\sigma)$. With resets on all bits this requires $r\ge n/3-O(n/w^\sigma)$.
+\end{corollary}
+
+\begin{proof}
+Process the reset bits one by one. In the bit's visit order, find the last still free slot admitting a reset with \emph{any} unused address and mask. If it exists fix one such record there and remove its address. All later choices on free slots have only fewer available records. A fixed reset further along the order can only erase more of the prefix. After at most $u$ fixes, every bit is a constant plus an XOR of contributions from single free records. For each bit keep only the free visits after its last fixed reset, or all visits if none.
+
+Now use the exchanges of~\cite{sw}. Start with the zero span in $\F_2^r$. Whenever swapping two remaining records between two remaining slots can change the vector by something outside the span, reserve that pair of slots and records, including the masks. Adjoin the change to the span. Consider all unused addresses and masks in this search. At most $r$ pairs are reserved.
+
+For any table extending these fixed masks, all remaining assignments differ by transpositions whose changes are in the span. Thus running over the orientations of the reserved pairs visits the same translate of the span once each for every assignment. There are $N\ge n-u-2r$ free slots. If $N<n/w$ the term $m$ suffices. Otherwise take $B=1$ and the uniform switches on page~\pageref{sec:rank}. Each switched wire is constant or a literal. The two rows of $R$ coincide even if $G$ merges many values. The theorem gives the bound.
+\end{proof}
+\topic{Holding the final bits fixed}\label{sec:fibre}
+Now drop the hypothesis that $T$ and $L$ determine $E$. Suppose a $g$-gate circuit can tell whether $L(D)=L(D')$ on lists that give the same table and use each address once. Outside this promise its answer can be arbitrary.
+
+\begin{corollary}\label{cor:fibre}
+Fix $\epsilon>0$ and $0<\delta<\sigma$. Suppose $2r+u\le(1-\epsilon)n$ and $s+g=O(m)$. For all sufficiently large $w$ there are a single table and a single value of $L$ at which at least $\lfloor w^\delta\rfloor$ different messages occur on lists using each address once. More generally, if there are at most a fixed number of messages at every such table and value, $s+m+g=\Omega_\epsilon(mw^\sigma)$.
+\end{corollary}
+
+\begin{proof}
+Use the same fixed records and pairs as on page~\pageref{sec:bits}. Take the all-ordered list at a fixed orientation as reference. For each index give an orientation weight one if the equality circuit accepts its comparison with the reference, and zero otherwise. On acceptance at the genuine guess, each index reaches the reference value exactly once. No test of the guess itself is needed. On any guess every seed still permutes complete records.
+
+Each true row is now a unit vector. Take $K$ the least power of two at least $\lfloor w^\delta\rfloor$ and apply Theorem~\ref{th:rank}, using any exponent strictly between $\delta$ and $\sigma$ to absorb rounding. Independent unit vectors give different messages with the same final bits. For a fixed cap take $K$ constant above the cap. Every true matrix is singular, giving the second claim.
+\end{proof}
+
+\subsection{Several tests on the same table}
+One can prescribe $J$ different choices of weights and permutations for the same blocks. If no true input makes \emph{all} their matrices invertible, replace $D$ on page~\pageref{sec:det} by the product of the $J$ scalars, using independent internal guesses. On rejection each is one. On acceptance at least one is zero. This multiplies the cost by $J$. Thus for $N=\Omega(n)$ and linear costs one may prescribe any $J$ with
+\[
+                        JK(1+B)^3=o(w^\sigma).
+\]
+For example, one can demand independence both under uniform exchanges and after fixing a particular value by the reference comparison, on the same table.
+
+\topic{Two messages per value without a comparison}\label{sec:major}
+The reduction can sometimes dispense with both computing and comparing the final bits. Suppose that at a fixed table every message identifies the value of $L$, even if the identification requires a very expensive computation.
+
+\begin{corollary}\label{cor:major}
+On lists using every address once assume the following two conditions.
+\begin{enumerate}
+\item Equal messages imply equal final vectors $L$.
+\item At a fixed table and vector $L$ at most two different messages occur.
+\end{enumerate}
+Then $s+m=\Omega((n-2r-u)w^{1+\sigma})$ when $2r+u<n$.
+\end{corollary}
+
+\begin{proof}
+Reserve the same records as on page~\pageref{sec:bits}. Let $t$ count the reserved pairs. Again it suffices to treat $N\ge n/w$. Use three different versions from $B=2$. For a pair of versions let $P_{ij}$ count equal messages, summing over a shared address guess and independent orientations. Let $P_{123}$ count triple equality in the same way. All four counts vanish on rejection.
+
+On acceptance any match forces the genuine guess. All three versions run once over the same $2^t$ values of $L$. By condition 1 a match can only occur at a common value. By condition 2 the triple there is either unanimous or has a unique agreeing pair. Each value contributes one to
+\[
+                       P_{12}+P_{13}+P_{23}-2P_{123}.
+\]
+Indeed unanimity contributes $3-2$ and a single pair contributes $1-0$. Multiply by $2^{-t}$ in $\F_3$. A constant number of copies of the encoder and the list construction suffice. The tagged bound gives the claim.
+\end{proof}
+
+Condition 1 matters. For two values let the three lists of messages be $(a,b),(a,a),(a,a)$. The pair counts are $2,2,4$ and the triple count is $4$. The expression gives zero instead of two.
+
+\subsection{The limit of counting one message at a time}
+For three allowed messages the same kind of scoring cannot work, even with more versions. Suppose a message occurring on a set $S$ of versions contributes $f(S)$. Require $f$ to vanish on singletons, so a collection of distinct messages scores zero. Suppose every partition into at most three classes scores one. For disjoint nonempty $A,B$ compare the partitions using $A,B$ separately or as $A\cup B$, with the same complement if nonempty. This forces $f(A)+f(B)=f(A\cup B)$. Induction from the singletons gives zero everywhere. This rules out such a score.
+
+\topic{Some output bits may be completely arbitrary}\label{sec:delete}
+Delete $b$ specified positions from the output of an exact encoder. For each shortened message at most $2^b$ tables are possible, since specifying the missing bits recovers a full message. We can work with this ambiguity directly.
+
+\begin{theorem}\label{th:delete}
+Suppose each message of a circuit of size $s$ is consistent with at most $A$ distinct tables on \emph{all} lists. On lists with every address once let the message be an arbitrary function of $T$ and the $r$ bits of page~\pageref{sec:bits}, of which $u$ allow resets. For $1\le A$ and $B=\lceil\Log(A+1)\rceil\le\Log w$,
+\[
+                 AB(s+m)=\Omega\big((n-2r-u)w^{1+\sigma}\big)
+                 \qquad\text{if }2r+u<n .
+\]
+\end{theorem}
+
+\begin{proof}
+Reserve records as on page~\pageref{sec:bits}, leaving $N$ slots and using $t$ switches. Again we may take $N\ge n/w$. Choose $A+1$ different versions among the $2^B$ on page~\pageref{sec:rank}. Pad the list of versions by repeating the first until its length is the least power $P$ of three strictly greater than $A$. Thus $P\le3A$.
+
+Use one shared address guess and independent orientations for every copy, including repetitions. Require equality of \emph{all} messages. On rejection or with any wrong guess the $A+1$ distinct versions have pairwise different effects by page~\pageref{sec:force}. They cannot share a message. This is where the ambiguity bound on repeated addresses is needed.
+
+At the genuine guess of a true input, all copies have the same counts $N_z$ over orientations. In $\F_3$ their equality test sums to
+\[
+                        \sum_z N_z^P=\sum_z N_z=2^t .
+\]
+Normalize by $2^{-t}$. The network uses $O(A(s+m))$ vertices and $H=\Theta(N/B)$, giving the result.
+\end{proof}
+
+For the deletion above take $A=2^b$ and $B=b+1$. Suppose $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$. If all the retained bits follow the rule, the full encoder cannot have linear size when $2^b(b+1)=o(w^\sigma)$. In particular this covers $b\le(\sigma-\epsilon')\Log w$ for fixed $0<\epsilon'<\sigma$. The deleted bits can depend on the entire list in any way. The argument never has to identify the value of the $r$ bits.
+
+\topic{Two ways the hypotheses matter}\label{sec:examples}
+\subsection{A short description with resets can require a long sum}
+Divide the addresses into a lower and an upper half. Keep a $w$-bit word, initially zero. For a lower address XOR that address into the word. At an upper address with first mask bit one, reset the word to zero. This uses $w$ independently updated bits. Keep also the low address bit at each of the first $k=\lfloor n/8\rfloor$ slots, using $k$ ordinary XOR bits. Output the table and these $w+k$ bits. This is exact and allows all $2^k$ patterns of the last $k$ bits at each table. Neither a constant bound on the number of messages nor the mere availability of many messages settles the cost.
+
+Suppose the message on lists using each address once could be recovered from the table and an additive vector $\bigoplus_i F(i,a_i,x_i)$ of length $d$. Alternate lower and upper addresses, lower first. Set the lower masks to zero. Keep upper addresses in order. Any two permutations of the lower addresses must have different partial sums over the lower slots. Otherwise their complete sums agree for every common choice of upper masks. But a single marked upper address reads the XOR of the subsequent lower addresses. Two different lower permutations differ on such a suffix, since the total XOR is fixed and consecutive suffixes recover every address. Thus
+\[
+                     d\ge\Log\big((n/2)!\big)=\Omega(nw).
+\]
+The bound on page~\pageref{sec:bits} applies directly to the short description with resets. The example makes no claim of an inexpensive circuit for the table.
+
+\subsection{Independent rows need not separate one fixed value}
+Let $K\ge2$ be a power of two. Take $K$ indices and $Q$ equally weighted hidden values, where $Q$ is the least power of four at least $K$. At index $i$ and hidden value $h$, output $z_i$ if $h=i$, and $z_*$ otherwise. At each fixed $h$ there are at most two outputs. Yet $Q=1$ in $\F_3$. The $Q-1$ occurrences of $z_*$ per row disappear. The columns $z_i$ give the identity in $R$ and $M=I$.
+
+\textbf{Why the padding matters.}
+With $K=Q=8$ instead, $R$ still has full row rank, but $M$ has ones on the diagonal and twos elsewhere. Its row sums vanish. On the zero-sum subspace it acts by $-1$, giving rank seven. The converse of the last step on page~\pageref{sec:det} would fail.
+
+The padded array rules out inferring Corollary~\ref{cor:fibre} just from invertibility with uniform weights. It describes counts alone. Can one force many messages at a common hidden value when the local rules are arbitrary and no inexpensive equality test is supplied?
+\topic{Checks and limits}
+Run \texttt{python3 -B traces.py} with assertions enabled in this directory. The script uses the Python standard library. The expected output is in \texttt{traces-expected.txt}.
+
+\begin{itemize}
+\item The determinant checks compare $29{,}683$ direct signed sums with elimination over $\F_3$. They include unequal counts with the same residues and a control omitting the sign.
+\item With two colors and two tags, the script tests all tagged inputs, including repeated tags, and perturbs shared guesses. An encoder returning the table alone gives identical rows on true inputs. Dropping cross-color links lets an incorrect guess change the signed sum.
+\item The digit checks enumerate all $4{,}096$ subsets of twelve seeds. The majority checks test $4{,}096$ arrays, then merge two different values and obtain the predicted failure.
+\item The reset checks vary the visit orders and allow the unary maps to depend on the mask. They enumerate assignments after fixing the resets, verify the uniform counts and select one orientation per assignment at a common reference value.
+\item For ambiguous messages the checks enumerate the common counts for powers three and nine. A control uses too few distinct versions.
+\item Two controls check the suffix argument and the hidden-value array of page~\pageref{sec:examples}.
+\end{itemize}
+
+These finite checks exercise the identities. The bounds are asymptotic. The general result requires independent counts on \emph{some} input chosen after the reordering circuits. It does not show that the extra information about order costs another output bit on average. In particular the cost at one spare bit for unrestricted list encoders remains open here.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{base} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1 and 4 give the table and the bound on distinct messages.
+\bibitem{sw} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d43eea94eeede1911ffc41ffbda39c690493d742/papers/forbidden-answers/survival/collective/state-cost/switches.pdf}{Can one circuit handle every order?} Pages 2--5 give the additive case and the three-copy comparison.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\bibitem{sort} \href{https://disco.ethz.ch/courses/fs20/podc/lecturenotes/chapter8.pdf\#page=6}{Distributed Sorting}, ETH Zurich lecture notes, Chapter 8. See Algorithm 8.18 and Theorem 8.20 on Batcher's network.
+\end{thebibliography}
+\endgroup
+\end{document}
