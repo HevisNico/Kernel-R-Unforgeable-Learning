@@ -10,6 +10,8 @@
 
 [Averaging over orders, 12 pages](traces.pdf) · [LaTeX source](traces.tex) · [Count and reset checks](traces.py) · [Expected output](traces-expected.txt)
 
+[Three messages, 12 pages](align.pdf) · [LaTeX source](align.tex) · [Alignment checks](align.py) · [Expected output](align-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -130,6 +132,19 @@ Suppose $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$. Three different conclusio
 
 The two-message hypothesis concerns a fixed value of the vector. The deletion hypothesis concerns specified positions of the output. Neither follows from having $m+1$ output bits. The unrestricted case with one spare bit remains open.
 
+## Can three messages hide the order?
+
+The [sixth note](align.pdf) resolves the case left by the two-message argument. Use lists with each address once and fix a table $T$. Join a final reset value to a message whenever an order realizes both. Write $k_T$ for the largest number of messages at a value and $d_T$ for the largest number of values at a message.
+
+**If both counts are bounded by constants on every table, a linear-size exact encoder needs $2r+u\ge n-O(n/w^\sigma)$.** This includes three messages per value even when a message can stand for two different values. No equality test for the reset values is required. The encoder must still be exact on arbitrary lists.
+
+- [Pages 2–4](align.pdf#page=2) reserve exchanges and use three independent choices of block order. The compensations are unknown but linear in those choices. Around a triangle the unknown terms cancel. If three equal messages cover at most two values, one of the values must be the reference.
+- [Pages 5–7](align.pdf#page=5) use edges of a larger complete graph. A signed sum counts each successful message once even when many cliques witness it. If $2r+u\le(1-\epsilon)n$ for fixed $\epsilon>0$, any linear-size exact encoder has **one table** with
+  $k_T d_T\log_2(k_T+1)=\Omega(\log_2 w)$.
+- [Pages 8–9](align.pdf#page=8) treat the case where a message identifies its value. Equalities whose differences span a subspace then determine the compensation throughout that subspace. At linear size in the same regime, some reset value must have $\Omega(\log_2 w)$ messages.
+- [Page 10](align.pdf#page=10) gives arbitrarily many false alignments for a triangle at ambiguity three, even when each message occurs at most once per version. With three possible values at a message, the complete graph test uses five vertices.
+- [Page 11](align.pdf#page=11) permits exponentially many values at a message under two conditions on unions of affine subspaces. A constant bound on $k_T$ alone, with unrestricted sets of values, remains open here.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -161,6 +176,8 @@ python3 -B switches.py > switches-actual.txt
 diff -u switches-expected.txt switches-actual.txt
 python3 -B traces.py > traces-actual.txt
 diff -u traces-expected.txt traces-actual.txt
+python3 -B align.py > align-actual.txt
+diff -u align-expected.txt align-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -175,12 +192,14 @@ The exchange checks enumerate 512 normalized one-bit tables, verify exchanges wi
 
 The count and reset checks compare 29,683 signed sums with direct elimination, test 4,096 shared address guesses and check the ternary digits on all subsets of twelve seeds. The controls include rank eight with a pairing of rank seven, a majority count that fails when two values merge, and a false match after deleting one table bit. All 16,384 comparisons using three distinct versions pass after that deletion.
 
-Build all five PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The alignment checks cover all 6,561 three-colorings and all 4,140 partitions of the eight versions. They test the signed subset sum on 20,480 hit sets and the affine extension on 132,651 triples. The controls include 27 witnesses whose first three ternary digits vanish, and four vertices admitting an extra message that five exclude.
+
+Build all six PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done

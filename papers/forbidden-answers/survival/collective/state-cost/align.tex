@@ -1,0 +1,319 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Can three messages hide the order?},
+ pdfauthor={Kernel R},pdfsubject={Aligning reset values without an equality test}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Can three messages hide the order?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.21}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont Can three messages hide the order?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+The previous note gave a lower bound with two messages per reset value, assuming each message determines that value. A score applied to one message at a time already fails at three. We resolve the three-message case by comparing orders around a triangle. This works even when a message can stand for two values. Larger complete graphs handle any two fixed bounds on the number of messages per value and values per message. We give a quantitative tradeoff on one table, and a stronger statement when each message identifies the value. No circuit for computing or comparing the reset values is assumed.
+
+\section{Two counts on the same table}
+A list $D$ contains $n=2^w$ records, each with a $w$-bit address and a $w$-bit mask. Put $m=nw$. The effect $T(D)$ is the table of bitwise ORs at each address, with zero at absent addresses. An exact encoder $E$ satisfies
+\[
+             E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+on all lists, including repeated addresses. Size $s$ counts arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. Message length is unrestricted.
+
+As in~\cite{traces}, start $r$ bits at fixed values. Each visits every slot once in its own fixed order. The slot, address and full mask specify a unary operation on that bit. Every bit can stay or flip. Up to $u$ of the bits can also reset to zero or one. Denote the final vector by $L(D)$. This describes a possible way to remember order. The encoder need never run these rules.
+
+For a fixed table $T$, use just the lists containing each address once. Join a value of $L$ to a message of $E$ if some such list realizes both. Write $k_T$ for the largest number of messages at a value, $d_T$ for the largest number of values at a message.
+
+\begin{theorem}\label{th:fixed}
+If $k_T\le k$ and $d_T\le d$ for every table, for fixed positive integers $k,d$, then for some absolute $\sigma>0$
+\[
+             s+m=\Omega_{k,d}\big((n-2r-u)w^{1+\sigma}\big)
+                    \quad\text{when }2r+u<n .
+\]
+\end{theorem}
+
+\textbf{In particular}, with three messages per value and two values per message, a linear-size exact encoder needs $2r+u\ge n-O(n/w^\sigma)$. Page~\pageref{sec:seven} proves this case using just eight orders before the compensating exchanges.
+
+\topic{A difference we can correct without knowing it}\label{sec:adjust}
+We recall the reservation argument of~\cite{sw,traces}. A fixed slot always gets a complete record. Once used, its address is unavailable for any other slot.
+
+\subsection{Fix at most one record per bit that can reset}
+Process the $u$ bits in turn. In the bit's visit order, find the last free slot that could reset it using any unused address and any mask. If it exists, fix such a record there. Later choices can only reduce the options for the remaining slots. After the last fixed reset of this bit, every remaining visit can only stay or flip. If there is no reset, take the whole order. Thus on every completion the final vector is a constant plus an XOR of contributions from single free records. The contributions can be different at every slot.
+
+\subsection{Reserve independent exchanges}
+Start with the zero span in $\F_2^r$. Whenever two remaining records can be exchanged between two remaining slots with a change outside the current span, reserve both slots and records, including the masks. Adjoin the change. Search over all remaining addresses and masks. At the end there are $t\le r$ pairs and $N\ge n-u-2r$ free slots and addresses.
+
+The change vectors of the pairs are the columns of an injective map $J:\F_2^t\to\F_2^r$. Every reordering of the remaining records changes the vector by an element of its image, since transpositions suffice. The pairs are fixed before the input. The network never computes $J$. Its switches merely select between constant records.
+
+\subsection{Turn several changes into one linear map}
+Let $V=\F_2^B$ and $G=\F_2^t$. Each of $B$ disjoint blocks in the remaining slots offers two orders of the same records. The choice vector is $v\in V$. Write $x\in G$ for the orientation of the reserved pairs. At a fixed table there is a linear map $A:V\to G$ with
+\begin{equation}\label{eq:shift}
+                   L(v,x)=h+J\big(x+A v\big),\qquad h=L(0,0).
+\end{equation}
+Indeed, changing one block has an effect independent of all the other choices. Its unique coordinates in the reserve give one column of $A$.
+
+The unknown map $A$ can depend on the input. We call $h$ the reference value. The messages $E(v,Av)$ all occur at $h$. The key observation is that if $x+y+z=0$, the three values at $(v,x),(v',y),(v+v',z)$ sum to $h$, for \emph{every} $A$.
+\topic{When one equality is enough to check the input}\label{sec:tag}
+Use the tagged permutation predicate of OpenAI~\cite{tag}. For $H=2^a$ the input has ordered words $y_j$ and incoming pairs $(j_i,p_i)$ indexed by $[H]=\{0,\ldots,H-1\}$. Every field has $a$ bits. The tags must form a permutation and $p_i=y_{j_i}$ for all $i$. For some $0<\sigma\le1$, any exact trivalent bit tensor network over $\F_3$ for this predicate needs $\Omega(Ha^{1+\sigma})$ vertices for large $a$.
+
+\subsection{The interface from the previous note}
+If $N<n/w$, the term $m$ suffices for Theorem~\ref{th:fixed}. Otherwise take $1\le B\le\Log w$. Pages 4--5 of~\cite{traces} construct $B$ blocks with $H=\Theta(N/B)$ and $a=w-O(\Log w)$ on the available slots and addresses. Use the same tagged input in every block. A bit of $v$ selects the ordered or incoming version of its block. Use one string of guessed addresses shared across every version in a comparison.
+\begin{itemize}
+\item On acceptance there is a genuine guess for which all versions use every address once and the two choices in each block differ only by order. Equation~\eqref{eq:shift} then applies.
+\item On any input, equality of effects between two distinct versions forces acceptance and the genuine guess, even with arbitrary orientations of the reserved pairs.
+\end{itemize}
+Briefly, addresses in a bin share a high part. Separate blocks use different colors of the low bits. In each block a tag row points to a row storing the suffixes of \emph{all} blocks for that tag. A third row stores the payload. Every selected ordered mask is nonzero. Agreement in a changed block forces coverage of its addresses exactly once, then the tags, shared suffixes and payloads. The construction costs $O(m)$ per list.
+
+\subsection{Counting conventions}
+Exactness lets us use a message equality between distinct versions for the second property. Compare one output per underlying source wire, at most $s+2m+1$ bits. Use ternary truth tables for binary gates, copy trees for sharing and unary tables for signs. Every deterministic computation has a unique extension. Internal bits, including guesses, are summed in $\F_3$. To combine exact bits by OR use $1-\prod_i(1-b_i)$ with independent copies. In a constant branch pin all unused guesses to zero and bypass the checks and weights. The orientation coordinates in~\eqref{eq:shift} always use binary arithmetic.
+
+\topic{The case of three messages}\label{sec:seven}
+Take $B=3$, $k_T\le3$ and $d_T\le2$. Consider the eight versions on a true input. Color $v$ by $E(v,Av)$. We see at most three colors because all these messages occur at $h$. The network does not know this coloring.
+
+\subsection{First look for the reference message}
+For each nonzero $v$, count guesses and orientations $x$ with $E(v,x)=E(0,0)$. A match forces the genuine guess. At a fixed version different orientations give different values of $L$, so the count is at most two. Its square in $\F_3$ detects a positive count. This includes any vertex of the same color as zero.
+
+\subsection{At most two remaining colors on seven points}
+Some triple $a,b,a+b$ of distinct nonzero points has a common color. To see this, take a color class of at least four points. In the absence of such a triple, three of them form a basis. For a fourth only their sum is possible, since a sum of two would complete a triple. The remaining three points are the pairwise sums and themselves form a triple of the other color.
+
+There are seven triples of the form $a,b,a+b$ among the nonzero points. Each of the $21$ pairs belongs to exactly one triple. For each triple, guess $x,y\in G$ and compare
+\begin{equation}\label{eq:triangle}
+                   E(a,x)=E(b,y)=E(a+b,x+y).
+\end{equation}
+The monochromatic triple works with $x=Aa$, $y=Ab$. Conversely, in any match the three hidden values sum to $h$. They take at most two distinct values. Two cancel, so the third is $h$. The matching message therefore belongs to the at most three messages at $h$. For each of these, each of $x,y$ has at most two choices. The count is at most twelve.
+
+\subsection{A positive count even when the first digit vanishes}
+For $c\le12$ successful guesses, enumerate strictly increasing tuples of lengths $1,3,9$ in binary order. These give $\binom{c}{1},\binom{c}{3},\binom{c}{9}$ modulo three, the three ternary digits of $c$. Indeed, if $c=\sum c_j3^j$, then $(1+X)^c=\prod_j(1+X^{3^j})^{c_j}$ in $\F_3[X]$. Take the OR of the squared digits and the reference tests. On rejection no comparison succeeds. The number of copies is bounded, so the cost is $O(s+m)$. This proves the claimed case.
+
+For instance, three matching guesses cancel in the first digit. The single increasing triple contributes one to the second. Page~\pageref{sec:control} explains what can break when a message has three possible values.
+
+\topic{A complete graph for larger ambiguities}\label{sec:graph}
+For the rest of the proof work with the versions and orientations on page~\pageref{sec:tag}. On a true input, let $k_*$ count the messages $E(v,Av)$ at the reference value. Let $d_*$ be the largest number of distinct values $L(v,x)$ occurring with a single message over all $(v,x)$. These local counts satisfy $k_*\le k_T$ and $d_*\le d_T$.
+
+Take upper bounds $k,d$ on these local counts. Let $Q$ be the least power of two strictly greater than $d+1$ and put $p=Q/2+1$. Thus $p\le d+2$. Use $K=2^B$ versions satisfying
+\[
+                            K\ge(k+1)^{kp+1}.
+\]
+Color the edge between distinct vertices $a,b\in V$ by $E(a+b,A(a+b))$. At most $k$ colors occur. There are $p$ vertices with all edges of one color. Indeed, repeatedly remove a vertex and retain its largest single-color neighborhood. From at least $(k+1)^j$ vertices this retains at least $(k+1)^{j-1}$ for $j\ge1$. Among $kp$ removed vertices some $p$ retained the same color. Every later one was a retained neighbor of each earlier one.
+
+\subsection{The comparison}
+Choose distinct vertices $a_1,\ldots,a_p$ and offsets $x_i\in G$ with $x_1=0$. Require one message $z$ on all the edges
+\[
+                    E(a_i+a_j,x_i+x_j)=z \qquad (i<j).
+\]
+Distinct edges from the first vertex have distinct versions. Hence a successful comparison forces acceptance and the genuine guess. On acceptance the clique above works with $x_i=A(a_i+a_1)$.
+
+\begin{lemma}\label{lem:force}
+Every successful $z$ occurs at the reference value among the corrected versions.
+\end{lemma}
+\begin{proof}
+Put $b_i=x_i+Aa_i$. The edge values are $h+J(b_i+b_j)$. If all $p$ points $b_i$ are distinct, their pairwise sums give at least $Q-1>d$ nonzero vectors. Indeed, for $S=\{b_i\}$, if $S+S$ misses a vector, quotient by its span. Two points could merge only if their sum were the missing vector. Hence the projection preserves $|S|$ and cannot increase $|S+S|$. Repeat until the sumset fills the quotient. Its size is a power of two at least $p$, hence at least $Q$. Injectivity of $J$ now contradicts $d_*\le d$. Thus some $b_i=b_j$, and on that edge $x_i+x_j=A(a_i+a_j)$.
+\end{proof}
+
+\topic{Counting messages instead of cliques}\label{sec:subsets}
+For fixed $k,d$ we could enumerate all vertex sets and use the digit argument on page~\pageref{sec:seven}. For growing parameters we need to avoid one copy of the encoder per candidate clique.
+
+Fix a candidate message $z$ in the shortened representation on page~\pageref{sec:tag} and a shared address guess. For each nonzero version $v$ define
+\[
+                        W_v=\{x:E(v,x)=z\}.
+\]
+At the genuine guess, $|W_v|\le d$ since orientations in a version have distinct values. Regard $W$ as a set of pairs $(v,x)$. For $C\subseteq W$ let $F(C)$ be one if the edge comparison on page~\pageref{sec:graph} can be made using only pairs from $C$. Without a circuit for listing all hits, we can evaluate $F(W)$ by the identity
+\begin{equation}\label{eq:sieve}
+               \sum_{S\subseteq W}\ \sum_{C\subseteq S}
+                        (-1)^{|S|-|C|} F(C)=F(W).
+\end{equation}
+For fixed $C$, summing over the other elements of $S$ gives $(1-1)^{|W|-|C|}$. Only the term with $C=W$ remains. For example, when two different cliques yield the same message, counting their occurrences directly could give two. Equation~\eqref{eq:sieve} returns one regardless of how many cliques work.
+
+\subsection{Implementing the sum}
+For each $v$ guess a strictly increasing list of at most $d$ orientations for $S$ and check each against $z$. Use a length and zero padding, with one membership bit for $C$ per used entry. Set unused bits to zero. This counts each pair $C\subseteq S$ once. Take the sign from the parity of the number of used entries outside $C$.
+
+Even if some $W_v$ exceeds the cap for a wrong address guess, no term can pass. The clique would force two distinct versions to have equal effects. Thus summing over address guesses gives a bit $b_z$ on the promised inputs. It vanishes on all rejections. At the genuine guess, $b_z=F(W)$.
+
+At least one and at most $k$ messages have $b_z=1$ on a true input under the local bounds, by page~\pageref{sec:graph}. To take their OR, guess a strictly increasing list of $j$ shortened messages for $1\le j\le k$ and sum $(-1)^{j+1}\prod_i b_{z_i}$. With $q$ successful messages this gives $\sum_{j=1}^q(-1)^{j+1}\binom qj=1$ when $q>0$. Use $k$ slots and pin unused copies as on page~\pageref{sec:tag}.
+
+\topic{Paying for the long words only once}\label{sec:cost}
+We describe a deterministic circuit for $F(C)$. There are at most $Kd$ positions, each with a version, an orientation of $t$ bits and an active flag. Precompute, for every ordered triple of positions, whether the first two pairs add to the third, using XOR on both fields. Require active positions. This costs $O((Kd)^3(B+t+1))$ gates.
+
+To seek the clique, translate its vertices to make $a_1=0$. This keeps all pair sums. Enumerate $p-1$ active entries representing $(a_i,x_i)$ for the edges from the first vertex. Check distinct nonzero versions. For every other edge check that the sum of its two entries appears at an active position, by OR over the precomputed flags. Take the OR over choices. This uses only flags and position indices after the long comparisons. The cost beyond precomputation is at most $(2Kd)^{O(p)}$, including tests of the indices.
+
+For fixed $k,d$ choose $B$ constant. All costs on pages~\pageref{sec:subsets}--\pageref{sec:cost} are then $O_{k,d}(s+m)$. The tagged bound gives $\Omega_{k,d}(Nw^{1+\sigma})$, which proves Theorem~\ref{th:fixed}.
+
+\begin{theorem}\label{th:product}
+Fix $\epsilon>0$. If $2r+u\le(1-\epsilon)n$ and $s=O(m)$, then for all large $w$ some \emph{single table} satisfies
+\[
+                         k_T d_T\Log(k_T+1)=\Omega(\Log w).
+\]
+\end{theorem}
+
+\begin{proof}
+Take $\eta=\sigma/10$, $B=\lfloor\eta\Log w\rfloor$ and keep the same blocks for all tests. Try all positive integer pairs with $4kd\Log(k+1)\le B$. They satisfy the size requirement on page~\pageref{sec:graph} since $kp+1\le4kd$. Each test costs
+\[
+ O\big(kKd(s+m)+k(Kd)^3(B+t+1)\big)+k(2Kd)^{O(p)}.
+\]
+There are $O(B^2)$ tests. Since $t\le n$, $K\le w^\eta$ and $k,d,p=O(\Log w)$, their total cost is $o(mw^\sigma/B)$. In particular $2^{O((\Log w)^2)}=o(m)$.
+
+Let $C_{k,d}$ be the resulting field scalars. Each is zero on rejection. If every true input met at least one pair of local bounds, then $1-\prod_{k,d}(1-C_{k,d})$ would compute the tagged bit. Even a single correct factor suffices, whatever the others return. This contradicts page~\pageref{sec:tag}. Thus one true input escapes all pairs, proving the claim even for $k_*,d_*$.
+\end{proof}
+
+\textbf{Two consequences.}
+If each value has at most three messages on every table, a linear-size encoder in this regime must assign some single message to $\Omega(\Log w)$ values. Conversely, if every message has at most two values, some value has $\Omega(\Log w/\Log\Log w)$ messages. The constants here need not be effective at small widths.
+
+\topic{A sharper result when messages identify values}\label{sec:flag}
+When $d_T=1$ the number of messages at a common value must grow at least as fast as $\Log w$ for a linear-size encoder with $2r+u\le(1-\epsilon)n$ if this identification holds on every table. The construction also describes where the different messages occur.
+
+On a true input write $c(v)=E(v,Av)$. For a subspace $U\le V$ define
+\[
+           D_c(U)=\operatorname{span}\{a+b:a,b\in U,\ c(a)=c(b)\}.
+\]
+Call a nonzero $U$ certified if $D_c(U)=U$. Two elementary facts will be useful.
+
+\begin{lemma}\label{lem:flag}
+If any certified subspaces exist, they have a greatest member. If none exist, there is a flag
+\[
+          0=V_0<V_1<\cdots<V_B=V,\qquad \dim V_i=i,
+\]
+such that the color sets on $\{0\},V_1\setminus V_0,\ldots,V_B\setminus V_{B-1}$ are pairwise disjoint.
+\end{lemma}
+\begin{proof}
+The sum of two certified subspaces contains both sets of witnessing pairs, whose differences span that sum. This proves the first assertion. Otherwise start with $V_B=V$. Since $D_c(V_i)$ is proper in $V_i$, put it inside a hyperplane $V_{i-1}$ of $V_i$. An equal-color pair crossing that hyperplane would give a difference outside it. Descend to zero.
+\end{proof}
+
+Thus absence of a certificate forces at least $B+1$ messages at $h$. The coloring by the last nonzero coordinate, with a special color at zero, attains this bound. In any nonzero subspace take the last coordinate used by any of its vectors. Every equal-color difference vanishes there.
+
+\subsection{How to recognize a certificate}
+Guess a nonzero subspace $U$ and a linear map $P:U\to G$. Compute $E(v,Pv)$ for $v\in U$. Require that the differences of equal-message pairs span $U$. At least one pair has different indices, forcing acceptance and the genuine guess. If $d_*=1$, equality implies
+\[
+          J\big(P(a+b)+A(a+b)\big)=0 .
+\]
+The witnessing differences span $U$. Hence $P=A|_U$ and this witness is unique for each certified $U$. This argument uses no evaluation of $L$, $J$ or $A$.
+
+\topic{Several certificates without overcounting}\label{sec:weights}
+For fixed $B$ one could take the OR over subspaces. To let $B$ grow, guess a single $U$ and map as on page~\pageref{sec:flag}. On a successful guess, all corrected colors on $U$ are available. For each nonzero $W\le U$ in increasing dimension compute in $\F_3$
+\[
+       \lambda(W)=
+       \begin{cases}
+          1-\displaystyle\sum_{0<X<W}\lambda(X), &D_c(W)=W,\\[4pt]
+          0,&D_c(W)\ne W .
+       \end{cases}
+\]
+Give this guess weight $\lambda(U)$. If a greatest certified subspace $U_*$ exists, the total is one by the recursion at $U_*$. Every subspace with nonzero weight is contained in it and is counted once. If none exists, the total is zero.
+
+\textbf{Example.}
+In dimension two with one constant color, the three lines each have weight one. The plane has integer weight $1-3=-2$. The total is one, even though several certificates explain the same equalities.
+
+\subsection{Network size}
+Use one canonical description per subspace, for example its membership vector indexed by $V$. Check closure under addition and inclusion of zero. Guess the $t$-bit word $Pv$ for each $v\in U$, pin words outside $U$ to zero and check linearity on all pairs in $U$. Compute each list once and compare all message pairs. This costs $O(K^2(s+m))$ vertices, including supplying the shared guess and the orientation words.
+
+All subsequent work uses the equality flags and subspace data. There are at most $K^B$ subspaces, by listing spanning vectors and padding with zeros. To test spanning in $W$, check that every proper subspace of $W$ misses a witnessing difference. These tests and the recursion on all included spaces cost $2^{O(B^2)}$ Boolean gates on flags and two-bit field elements. Use the resulting weight as a field factor.
+
+Take $B=\lfloor(\sigma/10)\Log w\rfloor$ as on page~\pageref{sec:cost}. At linear size this cost is again $o(mw^\sigma/B)$. The weighted test vanishes on every rejection. If $d_T=1$ on every table, it follows that some true input has no certificate. Lemma~\ref{lem:flag} gives the claimed $B+1$ disjoint layers. One may also include this test in the product on page~\pageref{sec:cost}. Whenever the escaping input has $d_*=1$, the flag conclusion holds there.
+
+\topic{Why the triangle needs a limit on ambiguity}\label{sec:control}
+A message can occur with three different values even when it occurs only once per version. The next example gives arbitrarily many false alignments for a triangle. It is an array of local counts, with no claim about the cost of computing a table.
+
+Take $V=\F_2^3$, $A=0$, $J$ the identity and $h=0$. Thus in each version the value at orientation $x$ is $x$. Fix a plane with nonzero points $a,b,a+b$. At orientation zero use one message at version zero, a second message at the three points in the plane, and a third on the remaining four points. This gives exactly one monochromatic triple of distinct nonzero versions summing to zero. The four outside the plane form a coset containing no such triple.
+
+Choose $M$ disjoint triples of nonzero orientations
+\[
+                         s_j,\quad t_j,\quad s_j+t_j.
+\]
+For example take $s_j=(1,0,j,0)$ and $t_j=(0,1,0,j)$ with fixed-width binary indices and zero words of matching width. Initially every nonzero orientation $x$ has its own message $y_x$ at every version. For each $j$ replace just the entries
+\[
+                    (a,s_j),\quad (b,t_j),\quad (a+b,s_j+t_j)
+\]
+by a shared fresh message $z_j$.
+
+Every version is injective in its orientation. Each value has at most three messages and each message has at most three values. Nevertheless the distinguished triangle has $M+1$ witnesses, of which only one uses the reference value. No other triangle succeeds. Indeed a message $y_x$ would require three equal nonzero offsets summing to zero. The reference message at version zero never matches another version.
+
+Taking $M=3^j-1$ makes the first $j$ ternary digits vanish. No fixed number of digits repairs this triangle test at ambiguity three. The complete graph comparison uses five vertices in that case.
+
+\textbf{Why five?}
+For $d=3$ four distinct residuals can fill a binary plane. All six pairwise sums then lie among its three nonzero vectors. More generally the $Q/2$ points of a subspace give $Q/2-1\le d$ nonzero sums. The choice of $p$ on page~\pageref{sec:graph} is sharp for forcing a repeated residual from the size of the difference set alone.
+
+\topic{One message can cover exponentially many values}\label{sec:affine}
+There is a way to relax the bound $d_T\le d$ in Theorem~\ref{th:fixed}. Keep $k_T\le k$. Use the following two conditions with fixed positive integers $d,b$.
+\begin{enumerate}
+\item For each table $T$ and message $z$, the full set of values at $z$ on lists using every address once is a union of at most $d$ cosets of one binary subspace $P_{T,z}$.
+\item On every family of orders obtained by independently exchanging disjoint pairs, with distinct addresses and injective orientation-to-value map, the orientations giving $z$ are a union of at most $b$ cosets of a binary subspace. This subspace may depend on the family and $z$.
+\end{enumerate}
+The empty union is allowed. In fact condition 2 is only needed on the families used in the reduction. Neither the dimensions nor the costs of identifying the subspaces are bounded.
+
+\begin{corollary}\label{cor:affine}
+Under these conditions Theorem~\ref{th:fixed} holds with a constant depending on $k,d,b$.
+\end{corollary}
+\begin{proof}
+Use the same $p,K$ as on page~\pageref{sec:graph}. For each candidate message $z$ and each fixed clique of $p$ vertices, count the offsets on page~\pageref{sec:graph} with $x_1=0$ and all edges giving $z$. Include the shared address guess. Any success forces the genuine guess. In the quotient by $P_{T,z}$, the points $J(b_i)$ must include a repetition by the proof of Lemma~\ref{lem:force}. Thus one edge has value in $h+P_{T,z}$. Condition 1 puts $h$ itself among the values at $z$. There are at most $k$ such messages over the entire table.
+
+At the genuine guess each edge constrains $x_i+x_j$ to a disjoint union of at most $b$ cosets by condition 2. Select one coset per edge. Each choice gives a binary linear system with the same coefficient matrix and a possibly different right side. Hence the number of successes is zero or
+\[
+                        2^\rho q,\qquad 1\le q\le b^{\binom p2},
+\]
+where $\rho$ is the common nullity. The count is positive exactly when some ternary digit below the first power of three exceeding $b^{\binom p2}$ is nonzero. Use increasing tuples as on page~\pageref{sec:seven}. For each $z$ take the OR over the constant number of cliques. Take the outer signed sum over at most $k$ messages as on page~\pageref{sec:subsets}. The cost is $O_{k,d,b}(s+m)$.
+\end{proof}
+\textbf{An example with different subspaces.}
+Let $r=n/4$ be even. Let $L$ contain the low address bits of the first $r$ slots. On lists using each address once, output the table, the parity of the address permutation and one half of $L$, choosing the half by that parity. On other lists output the table with fixed padding. Every vector is attainable with either parity, since there are enough addresses of each kind and exchanging two later records toggles parity. Hence $k_T=2$ and $d_T=2^{r/2}$. The values at a message form an affine subspace with the selected half fixed. On any family of disjoint exchanges both parity and $L$ are affine in the orientations. Thus $b=d=1$ suffices for the corollary.
+
+\topic{Checks and scope}
+Run \texttt{python3 -B align.py} with assertions enabled in this directory. The script uses only the Python standard library. See \texttt{align-expected.txt} for its output.
+
+\begin{itemize}
+\item Test all $6{,}561$ three-colorings of eight versions, with the corrected entries hidden by input-dependent shifts. Compare the reference and triangle counts with the predicted bounds. A disjoint-message control models rejection.
+\item Check all $65{,}535$ nonempty subsets of $\F_2^4$ and compare four and five vertices in $32$ trials. Compare direct clique detection with the signed subset sum, including cases with many witnesses for a single message.
+\item Check the subspace recursion over all $4{,}140$ partitions of the eight points. For a sample of hidden linear maps, verify that each certified subspace has exactly one successful map. If no certificate exists, check the disjoint layers directly.
+\item Reproduce the disappearing digits on page~\pageref{sec:control}. The same example checks why a bound on occurrences within each version cannot replace the bound on values at a message.
+\item Test $132{,}651$ triples of affine sets. In $64$ five-vertex experiments, tabulate the sizes of all nonempty solution sets after selecting the cosets.
+\end{itemize}
+
+\textbf{Scope.}
+The main theorem removes the need to compare reset values and allows arbitrary fixed bounds in both directions. The tradeoff holds at one table. It gives no lower bound on the fraction of such tables. One extra output bit alone gives no constant upper bound on either count. For instance, prefix the table by zero, except at one special table where a leading one and the first address suffice. With constant $L$ this gives $n$ messages at one value. Conversely the table itself as message and the first address as $L$ give $n$ values at one message. In particular we leave open whether bounding only the number of messages per value suffices when a message can cover arbitrarily many values without the structure on page~\pageref{sec:affine}.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{sw} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d43eea94eeede1911ffc41ffbda39c690493d742/papers/forbidden-answers/survival/collective/state-cost/switches.pdf}{Can one circuit handle every order?} Pages 2--3 give the independent exchanges.
+\bibitem{traces} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/4bc1c448728553d9e2f2715b09419ed7b447a73a/papers/forbidden-answers/survival/collective/state-cost/traces.pdf}{What survives averaging over orders?} Pages 4--5 give the shared address check. Pages 6--9 give the ternary digits, the reset restriction and the two-message argument.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\end{thebibliography}
+\endgroup
+\end{document}
