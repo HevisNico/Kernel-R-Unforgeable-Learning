@@ -6,6 +6,8 @@
 
 [Recovering a distinction, 9 pages](recover.pdf) · [LaTeX source](recover.tex) · [Recovery checks](recover.py) · [Expected output](recover-expected.txt)
 
+[One circuit for all orders, 10 pages](switches.pdf) · [LaTeX source](switches.tex) · [Exchange checks](switches.py) · [Expected output](switches-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -80,6 +82,22 @@ where the degree is over the field of two elements. This also holds with $d$ in 
 
 These results do not require equal codes to stay equal. They leave open whether the encoder itself yields an inexpensive test of the required kind.
 
+## Can one circuit handle every order?
+
+The [fourth note](switches.pdf) asks how much the same circuit must know about the order of the records. On lists with each address once, suppose the output is determined by the table and an $r$-bit sum
+
+$$
+\bigoplus_i F(i,a_i,x_i).
+$$
+
+Each term may use its slot, address and full mask. The dependence on the table and on the sum may be arbitrary. The circuit need not explicitly compute the sum. **For a linear-size exact encoder, this requires $r\ge n/2-O(n/w^\sigma)$.** This is a lower bound on that kind of description, independent of the stored message length.
+
+- [Pages 2–4](switches.pdf#page=2) reserve disjoint pairs of records. Exchanging them gives the same multiset of codes for every remaining permutation. Comparing one incoming and two ordered lists counts each multiplicity cubed. Modulo three this recovers the total, even if several values of the sum give one code.
+- [Page 5](switches.pdf#page=5) extends the argument to small finite abelian groups of order coprime to three and gives a weaker sufficient condition using the counts modulo three.
+- [Pages 6–9](switches.pdf#page=6) exhibit an exact encoder with one spare bit. Every fixed order has its own linear-size circuit. Handling all orders costs $\Theta(mw)$ even if the only variation is swapping the first slot with another slot. A sound test of minimum degree $\Theta(w^2)$ exists, yet every nonzero sound test through degree $m/2$ costs at least $\Omega(mw)$ gates.
+
+The second result uses counting. It leaves open whether **one common linear-size encoder** would imply a cheap test. The matching upper bound on arbitrary lists uses [Ajtai, Komlós and Szemerédi's sorting network](https://doi.org/10.1007/BF02579338).
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -107,6 +125,8 @@ python3 -B updates.py > updates-actual.txt
 diff -u updates-expected.txt updates-actual.txt
 python3 -B recover.py > recover-actual.txt
 diff -u recover-expected.txt recover-actual.txt
+python3 -B switches.py > switches-actual.txt
+diff -u switches-expected.txt switches-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -117,14 +137,17 @@ The follow-up checks all 64 small tagged inputs, including 786,432 possible assi
 
 The recovery checks enumerate all nonzero four-bit Boolean functions and test cancellation on a highest-degree monomial. They compare odd and even numbers of completions on the same 64 tagged inputs. The modular example checks every width-two list and reports how often repeated writes invalidate the raw sum.
 
-Build all three PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The exchange checks enumerate 512 normalized one-bit tables, verify exchanges with mask-dependent contributions and test the three-copy comparison. For a small two-block encoder the checks verify every table and label, then use binary rank to rule out all sound tests of degree below four.
+
+Build all four PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
-  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode updates.tex
-  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode recover.tex
+  for source in main.tex updates.tex recover.tex switches.tex
+  do
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
+  done
 done
 ~~~
 
