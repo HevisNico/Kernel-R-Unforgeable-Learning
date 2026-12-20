@@ -28,8 +28,9 @@ The proof here is elementary (finite sums):
 ## Main results
 * `timeAsymmetry_mix_le`: for `0 < p ≤ 1/2`, every law `ρ` on fields of maps and every stationary
   law `π`, `σ ≤ Γ min(r̄, 1 - r̄)`; `timeAsymmetry_mix_le_half`: `σ ≤ Γ / 2`.
-* `IsSharedSystem.timeAsymmetry_bot_le`: the same for every shared system on the edgeless graph
-  (any range, any budget, no observation constraint); `asymSh_bot_le`, `asymCoinSh_bot_le`.
+* `timeAsymmetry_le_of_isSharedSystem_bot`, `timeAsymmetry_le_half_of_isSharedSystem_bot`: the
+  same for every shared system on the edgeless graph (any range, any budget, no observation
+  constraint); `asymSh_bot_le`, `asymCoinSh_bot_le`.
 * `isSharedSystem_halfReset`, `meanReset_halfReset`: independent sites that keep their bit with
   probability `1/2` and otherwise reset it to a fair constant form a shared system on every
   edgeless graph, with uniform stationary law and `r̄ = 1/2` (the hypotheses are satisfiable).
@@ -519,7 +520,7 @@ variable {R : ℕ} {B : SignalBudget} {P : Config V → Config V → ℝ}
 /-- **Theorem 10, edgeless graphs, for the shared model.** Every shared system on the edgeless
 graph (any range, any budget, no observation constraint) is a mixture of site maps with
 `σ ≤ Γ min(r̄, 1 - r̄)`. -/
-theorem IsSharedSystem.timeAsymmetry_bot_le (h : IsSharedSystem (⊥ : SimpleGraph V) R p B P π)
+theorem timeAsymmetry_le_of_isSharedSystem_bot (h : IsSharedSystem (⊥ : SimpleGraph V) R p B P π)
     (hp0 : 0 < p) (hp : p ≤ 1 / 2) :
     ∃ ρ : (V → Bool → Bool) → ℝ, IsLaw ρ ∧ P = mixKernel ρ p ∧
       timeAsymmetry P π ≤ asymConst p * min (meanReset ρ) (1 - meanReset ρ) := by
@@ -528,7 +529,7 @@ theorem IsSharedSystem.timeAsymmetry_bot_le (h : IsSharedSystem (⊥ : SimpleGra
   exact ⟨ρ, hρ, rfl, timeAsymmetry_mix_le hp0 hp hρ hπ⟩
 
 /-- `σ ≤ Γ / 2` for every shared system on the edgeless graph. -/
-theorem IsSharedSystem.timeAsymmetry_bot_le_half
+theorem timeAsymmetry_le_half_of_isSharedSystem_bot
     (h : IsSharedSystem (⊥ : SimpleGraph V) R p B P π) (hp0 : 0 < p) (hp : p ≤ 1 / 2) :
     timeAsymmetry P π ≤ asymConst p / 2 := by
   have hπ : IsStationary P π := by obtain ⟨_, _, _, -, -, -, -, hπ⟩ := h; exact hπ
@@ -538,13 +539,15 @@ theorem IsSharedSystem.timeAsymmetry_bot_le_half
 /-- `A_{R,k}(G) ≤ Γ / 2` on every edgeless graph, for every width and budget. -/
 theorem asymSh_bot_le (hp0 : 0 < p) (hp : p ≤ 1 / 2) (B : SignalBudget) (R k : ℕ) :
     asymSh (⊥ : SimpleGraph V) p B R k ≤ asymConst p / 2 :=
-  Real.sSup_le (fun _ ⟨_, _, h, _, hσ⟩ => hσ ▸ IsSharedSystem.timeAsymmetry_bot_le_half h hp0 hp)
+  Real.sSup_le
+    (fun _ ⟨_, _, h, _, hσ⟩ => hσ ▸ timeAsymmetry_le_half_of_isSharedSystem_bot h hp0 hp)
     (div_nonneg (asymConst_nonneg hp0 hp) zero_le_two)
 
 /-- The same with coin records. -/
 theorem asymCoinSh_bot_le (hp0 : 0 < p) (hp : p ≤ 1 / 2) (B : SignalBudget) (R k : ℕ) :
     asymCoinSh (⊥ : SimpleGraph V) p B R k ≤ asymConst p / 2 :=
-  Real.sSup_le (fun _ ⟨_, _, h, _, hσ⟩ => hσ ▸ IsSharedSystem.timeAsymmetry_bot_le_half h hp0 hp)
+  Real.sSup_le
+    (fun _ ⟨_, _, h, _, hσ⟩ => hσ ▸ timeAsymmetry_le_half_of_isSharedSystem_bot h hp0 hp)
     (div_nonneg (asymConst_nonneg hp0 hp) zero_le_two)
 
 /-! ## A shared system on the edgeless graph that resets half of the time -/
