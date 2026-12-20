@@ -24,6 +24,8 @@
 
 [When the order is known, 19 pages](choose.pdf) · [LaTeX source](choose.tex) · [Selection checks](choose.py) · [Expected output](choose-expected.txt)
 
+[Designing a family, 17 pages](design.pdf) · [LaTeX source](design.tex) · [Family checks](design.py) · [Expected output](design-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -252,6 +254,17 @@ The [twelfth note](choose.pdf) asks how accurately one can choose from the propo
 
 The upper construction tests candidate masks on fixed orders and spends less on each retry. [Pages 6–13](choose.pdf#page=6) give the oracle model, budgets and proof that one exact encoder can obstruct all procedures within the description limit. The encoder may be expensive. The results leave open how to exploit the internal gates of a linear-size encoder or design a better linear family for each encoder.
 
+## Can we design the family before choosing an index?
+
+The [thirteenth note](design.pdf) lets the designer choose the linear family after seeing the encoder. The selector still returns just **one common index** from the proposed table, before seeing the incoming order. All comparisons reuse the same sixteen masks. Write $Q$ for the number of calls on arbitrary lists, with $1\le Q\le m$.
+
+- [Theorem 1](design.pdf#page=3) gives a single valid family for every budget. A nonuniform selector of size $O(Q(s+m))$ achieves mean miss $O((Q+1)^{-12})$ on uniform correct inputs. It keeps the original index length and the seven-eighths guarantee for every table.
+- [Pages 4–9](design.pdf#page=4) choose a marker with few messages, test columns on fixed orders and relax the number of required passes after a run of rejected columns. A base-four potential controls every translate of the resulting linear map.
+- [Pages 10–14](design.pdf#page=10) give the sharp worst-case rate $\Theta((Q+1)^{-13})$ when at most one table in 50,000 has more than one message across its orders. Even sixteen freely chosen common masks face this lower bound. Three positions can be blocked at once in a single group. The general upper and lower bounds still differ by one power.
+- [Theorem 6](design.pdf#page=15) tests the graph invariant $\theta$ on a graph linking indices to distinct response profiles. On one encoder, two families have full column rank and isomorphic graphs with $\theta=0$. One achieves $O((Q+1)^{-13})$. The other still requires $\Omega((Q+1)^{-1})$. A single exceptional order can distinguish all profiles while leaving a common cause of failure on the other orders.
+
+The lower bounds allow adaptive calls and the advice specified on page 3. Their encoders may be expensive. The graph comparison concerns the observation graph defined on page 15. It leaves the local observation results for other models intact.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -297,6 +310,8 @@ python3 -B cover.py > cover-actual.txt
 diff -u cover-expected.txt cover-actual.txt
 python3 -B choose.py > choose-actual.txt
 diff -u choose-expected.txt choose-actual.txt
+python3 -B design.py > design-actual.txt
+diff -u design-expected.txt design-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -325,12 +340,14 @@ The cover checks include 8,192 translates, 2,359,296 guess pairs and 6,912 input
 
 The selection checks cover 368,640 retry bounds, 40,000 translates of a supplied family and 7,500 tests of the average bound. They verify the encoder on all 65,536 four-row lists, compare 131,072 attempts with the endpoint rule and check 59,049 sums of adaptive trees. The mixed calculation checks 1,235 posterior mixtures and 1,708 probe allocations.
 
-Build all twelve PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The family checks cover 1,025 scales per schedule, 12,288 order bounds, 261,120 restricted column draws and 2,048 triples. A two-block message experiment gives 256 distinct profiles. Both graphs consist of three two-leaf stars. The optimal early selector misses 20 of 80 inputs with shared keys and zero with separate keys.
+
+Build all thirteen PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex cover.tex choose.tex design.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
