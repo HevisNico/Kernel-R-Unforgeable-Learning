@@ -174,6 +174,17 @@ An $n$-input circuit is identically zero or has at most $2^h$ zeros. Here the ci
 - [Pages 8–10](input-cuts.pdf#page=8) adapt the [graph fraction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/capacity.pdf#page=5) by measuring expansion against the number of inputs. At threshold one, insufficient saving leaves a subgraph containing at least $n-(2K-1)h$ inputs and expanding on every set with one to $K$ inputs.
 - [Pages 11–15](input-cuts.pdf#page=11) give a polynomial search if $\theta_X+\limsup h/n<1$. At equality the general empty or half-dense test still reduces to this problem, even with bounded degree, ordinary $\theta=0$ and an optimal partition supplied. The reduction gives no lower bound for arbitrary search. The proofs await independent review.
 
+## Which inputs can a circuit keep private?
+
+[Research note, 16 pages](functional-cuts.pdf) · [LaTeX source](functional-cuts.tex) · [Search and finite checks](check_functional_cuts.py) · [Recorded output](functional-cut-results.txt)
+
+For the same promise, express the circuit as quadratic updates and an affine output over $\mathbb F_2$. Give disjoint groups of updates independent input coordinates in a basis we can choose. Each group discloses parities sufficient for the other groups to evaluate their updates. The remaining gates form a common circuit.
+
+- [Pages 2–7](functional-cuts.pdf#page=2) optimize the input basis for a fixed family of groups. With $b$ independent parities, $g=n-b$ and at most $K$ independent quadratic parts per group, the search takes $2^{K+\max(0,h+1-g)}$ times a polynomial. For constant group size $k$, a polynomial algorithm finds at least $1/(2k+1)$ of the best saving without a supplied partition.
+- [Pages 8–10](functional-cuts.pdf#page=8) eliminate reversible changes of variables. A grid with $\theta_X=1$ and a nonlinear change admits a single transcript covering $3^{n/2}$ inputs.
+- [Pages 11–13](functional-cuts.pdf#page=11) give a weight test that makes the best saving zero, even under affine restrictions of bounded codimension. The construction can accompany an arbitrary empty or half-dense test. This obstruction concerns a fixed list of updates.
+- [Pages 14–15](functional-cuts.pdf#page=14) bypass the weight test by averaging a score over the retained words. In the example the test costs no additional branching. The score must be supplied in the coordinates of the search. The unrestricted circuit remains open and the proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -338,6 +349,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
 - In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
 - In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
 - In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
@@ -414,6 +426,9 @@ python3 check_output_cuts.py | diff -u output-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
 pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
 python3 check_input_cuts.py | diff -u input-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
+python3 check_functional_cuts.py | diff -u functional-cut-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -474,6 +489,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |
 | [Output sampling](check_output_cuts.py) | Visible rank, block inequalities, adaptive queries, field graphs, affine splits, interval equations and masks at two spacings | [output-cut-results.txt](output-cut-results.txt) |
 | [Circuit cuts](check_input_cuts.py) | Transcript counts, public signals, directed separators, expansion after peeling, grid costs and partial selections | [input-cut-results.txt](input-cut-results.txt) |
+| [Private inputs](check_functional_cuts.py) | Period spaces, optimal allocations, group selection, quadratic counts, reversible changes, affine restrictions and weight scores | [functional-cut-results.txt](functional-cut-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |

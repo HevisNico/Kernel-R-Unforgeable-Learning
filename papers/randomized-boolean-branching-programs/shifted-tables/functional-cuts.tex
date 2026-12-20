@@ -1,0 +1,714 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Which inputs can a circuit keep private?},
+ pdfsubject={Linear sketches, quadratic updates and deterministic search}}
+\renewcommand{\running}{Which inputs can a circuit keep private?}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/a890754974e77ad8185ac1a5a5a645d3be567259/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\begin{document}
+\linespread{1.43}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{Which inputs can a circuit keep private?}
+
+\noindent An $n$-input Boolean circuit is identically zero or has
+at most $2^h$ zeros, with $0\le h<n$. We seek a one in the second
+case. The \hrefp{input-cuts}{11}{grid of the preceding note} uses
+many wires to implement an invertible linear map. Counting its
+crossing wires leaves only logarithmically many bits of saving.
+What happens if we use the functions of the gates?
+
+\boxnote{\textbf{The change of question.} Allow each group of gates
+to own arbitrary linear combinations of the inputs. Ask for the
+fewest parities that reveal everything other groups need from it.
+We can optimize the input basis for all groups at once.}
+
+\sub{A computable guarantee}
+Write the circuit as a sequence of quadratic updates. Choose
+disjoint groups of updates. Leave any number of updates in a
+common circuit. If $b$ parities suffice, put $g=n-b$. With at
+most $K$ independent quadratic parts in each chosen group, the
+search runs in time
+\[
+             2^{K+\max(0,h+1-g)}\,N^{O(1)}
+\]
+for description length $N$. A group may read any number of
+inputs. For constant group size we also give a polynomial
+algorithm for finding groups with a guaranteed fraction of the
+best positive saving.
+
+\sub{Two circuits on the same grid}
+Both families have input expansion fraction $\theta_X=1$.
+One admits a search through a single transcript covering
+$3^{n/2}$ inputs after a nonlinear change of variables.
+In the other, a test of Hamming weight makes the best saving
+zero. This second family can encode the general empty or
+half-dense test. Pages 14--15 bypass the weight test by
+averaging its score on the retained inputs. The underlying
+circuit in the reduction remains unrestricted.
+
+\topic{A circuit as a list of quadratic updates}
+\noindent All arithmetic is over $\F_2$, with $v^2=v$ for
+each variable. Use multilinear polynomials, with constants
+allowed. A program has raw inputs $u\in\F_2^n$, updates
+$z_1,\ldots,z_s$ and a final affine readout $F$,
+\[
+   z_i=Q_i(u,z_1,\ldots,z_{i-1}),\qquad f(u)=F(u,z).
+\]
+Each $Q_i$ has degree at most two and is given by its
+coefficients. The readout is evaluated in the common circuit,
+called the core. Logarithms are base two and $h$ is an integer.
+
+\sub{Obtaining a program}
+Each binary gate with inputs $a,b$ is a linear combination of
+$1,a,b,ab$. Retain a product as an update and propagate affine
+expressions through all linear operations, including copies.
+One can also keep an OR as the single update $a+b+ab$.
+These constructions take polynomial time. Pages 8--9 give
+two further reductions using the product representation.
+
+\sub{What is a group?}
+Choose disjoint subsets $A$ of the update indices. Updates of
+different groups may interleave. All remaining updates belong
+to the core. Each chosen group owns a space $T_A$ of raw
+directions with
+\[
+                   \F_2^n=\bigoplus_A T_A .
+\]
+An empty group can hold raw directions. In bases of the $T_A$,
+write $u$ as the sum of the groups' private inputs. Group $A$
+also owns the coordinates $z_i$ for $i\in A$. Other groups and
+the core see only linear forms disclosed by $A$. The core
+has no private input and all its answers are public.
+
+\lead{The distinction that matters}
+When designing the linear forms we treat the coordinates $z_i$
+as independent formal variables. When choosing values for these
+forms we enforce the actual update equations. A rank optimum
+below always refers to the first step.
+
+\topic{Which parities does another group need?}
+\noindent For a polynomial $Q$ on the whole formal space define
+its periods by
+\[
+   P(Q)=\{v: Q(w+v)=Q(w)\ \text{for all }w\}.
+\]
+This is a linear space. For source $A$ write $E_A$ for the
+coordinate space of its updates. Its available coordinates
+form $D_A=T_A\oplus E_A$. Put
+\[
+ P_A=(\F_2^n\oplus E_A)\cap P(F)
+                    \cap\bigcap_{i\notin A}P(Q_i).
+\]
+The following count applies to fixed linear messages from a
+source that must work for all other formal coordinates.
+
+\begin{lemma}\label{period}
+The minimum total number of independent parities from $A$
+is $b_A=\dim D_A-\dim(P_A\cap D_A)$. They can be requested
+when needed, in the order of the updates.
+\end{lemma}
+\begin{proof}
+Any change invisible to the messages must preserve every
+external polynomial. Conversely, for an external $Q$, ask for
+a basis of the annihilator of $P(Q)\cap D_A$ in $D_A^*$.
+Any matching representative of this source gives the correct
+value, even with arbitrary coordinates elsewhere. Replace
+sources one at a time. The value stays fixed at every step.
+
+A future update coordinate is itself a period of the current
+test, so all these parities use only available coordinates.
+Transmit a parity only if it is independent of the preceding
+ones from its source. The span over all external tests is the
+annihilator of the intersection, as claimed.
+\end{proof}
+
+\sub{Computation}
+For a quadratic $Q$, the form
+$B(v,w)=Q(v+w)+Q(v)+Q(w)+Q(0)$ is bilinear. First impose
+$B(v,\cdot)=0$ on all allowed directions. On this kernel
+$Q(v)+Q(0)$ is linear, so its vanishing costs at most one more
+equation. Both steps are Gaussian elimination. The second
+step includes the case of purely affine tests.
+
+\topic{Choosing all the private inputs at once}
+\noindent Compute the two projections relevant to a group,
+\[
+ U_A=\operatorname{proj}_{u}P_A,\qquad
+ V_A=P_A\cap E_A,\qquad c_A=|A|-\dim V_A .
+\]
+The projection allows a change of raw input to be compensated
+by a change of the group's own formal outputs. All these spaces
+depend on $A$ and the program alone.
+
+\begin{theorem}\label{basis}
+For a nonempty disjoint family $\mathcal A$, the largest
+saving $n-\sum_A b_A$ over all raw bases and allocations is
+\[
+           g(\mathcal A)=\dim\sum_{A\in\mathcal A}U_A
+                                   -\sum_{A\in\mathcal A}c_A .       \tag{1}
+\]
+It is computable and attained in polynomial time.
+\end{theorem}
+\begin{proof}
+Project $P_A\cap D_A$ onto its raw coordinates. The image
+is $T_A\cap U_A$ and the kernel is $V_A$. Lemma~\ref{period}
+therefore gives
+\[
+           \dim T_A-b_A=\dim(T_A\cap U_A)-c_A .
+\]
+The intersections on the right are independent across groups.
+Their dimensions sum to at most $\dim\sum U_A$. Scan bases
+of the $U_A$, retaining each vector independent of those already
+kept and giving it to its source. Complete the result to a raw
+basis, allocating the extra directions arbitrarily. This attains
+the upper bound.
+\end{proof}
+
+\lead{A two-input example}
+Take $z=ab$ and suppose every external use of $a,b,z$ factors
+through $a+b+z$, including a direct reading of this bit.
+The periods satisfy $\Delta z=\Delta a+\Delta b$. Both raw
+directions project from this space, and $c_A=1$. The group
+saves one bit. Requiring $\Delta z=0$ at the design step
+would have lost a direction.
+
+An empty group has cost zero in (1). Its projected directions
+already belong to every $U_A$. We allow this group throughout,
+including when no updates are selected.
+
+\topic{Counting the inputs behind an answer}
+\noindent Fix a public transcript through some point in the
+schedule. For each processed update of $A$, choose representatives
+of the other sources matching their answers so far. The equation
+$z_i+Q_i=0$ now involves only variables of $A$. It is quadratic.
+Past answers of $A$ give linear equations, including any
+proposed next answer.
+
+\sub{How many quadratic equations remain?}
+Let $\kappa(A)$ be the dimension of the span of the homogeneous
+quadratic parts of $Q_i$ for $i\in A$ in the full formal space.
+It is at most $|A|$. This rank cannot increase on fixing external
+variables or changing basis. Indeed the degree-two part of a
+substitution by affine forms depends linearly on the original
+degree-two part. Eliminate dependent quadratic parts by row
+operations on equations. Keep all resulting affine equations.
+
+\begin{lemma}\label{count}
+The number of compatible private input words is computable
+in time $2^{\kappa(A)} N^{O(1)}$.
+\end{lemma}
+\begin{proof}
+Use only processed update variables. In their time order they
+are uniquely determined by the private inputs and public data.
+Solve the affine equations first. If consistent, parametrize
+their solutions by free bits $v$. With $k\le\kappa(A)$ remaining
+polynomials $p_j$, the count is
+\[
+  2^{-k}\sum_{\lambda\in\F_2^k}\ \sum_v
+                  (-1)^{\sum_j\lambda_j p_j(v)} .
+\]
+This follows by summing over each multiplier independently.
+In one sign sum choose a cross term $xy$ and write the exponent
+as $xy+xL+yM+C$, with $L,M$ affine in the other variables.
+Summing over $x,y$ gives $2(-1)^{C+LM}$. The new exponent
+is again quadratic. At an affine exponent the sum vanishes
+unless the exponent is constant, when it is a signed power of
+two. All integers have polynomial bit length.
+\end{proof}
+
+Keeping unused future variables in the count multiplies both
+sides of a choice by the same known power of two. At the end
+all update variables have been processed.
+
+\topic{Searching through a small number of transcripts}
+\noindent Let $b=\sum b_A$, $g=n-b$, $K=\max_A\kappa(A)$ and
+$\ell=\max(0,h+1-g)$. We may take the allocation of (1).
+
+\begin{theorem}\label{search}
+Under the promise, deterministic search takes time
+$2^{K+\ell}N^{O(1)}$. It returns a genuine accepting input
+or decides that the circuit is zero.
+\end{theorem}
+\begin{proof}
+Run the schedule in Lemma~\ref{period}. At each prefix the
+compatible raw words in the chosen coordinates form a Cartesian
+product of the local sets on page 5. Initially this holds for
+all raw words. A new answer restricts only its source. For an
+update, the public answers permit replacement of every external
+source by a representative. Hence the next value is either
+public or a deterministic function of a single private word.
+This proves the product assertion by induction, including when
+a message later travels back to an earlier sender.
+
+Since $h<n$, $\ell\le b$. For the first $\ell$ independent
+questions keep both nonempty answers. Thereafter keep an
+answer of larger local count, breaking ties arbitrarily. By
+Lemma~\ref{count} these choices take the stated time. Branches
+are disjoint. A majority step keeps at least half the words on
+each branch. The final union therefore has size at least
+\[
+           2^{n-(b-\ell)}=2^{g+\ell}>2^h .                         \tag{2}
+\]
+The final bit is public. At a positive leaf recover a word by
+fixing the inputs in each group one at a time, retaining a
+positive local count. Combine the words in the chosen basis.
+If all leaves reject, (2) rules out the few-zero case.
+\end{proof}
+
+\lead{Strict inequality}
+A set of exactly $2^h$ rejected inputs is compatible with either
+case. The extra bit in $\ell$ matters. One may also stop without
+branching when actual counts already certify enough coverage,
+or when the selected word accepts.
+
+\topic{Finding useful groups without a partition}
+\noindent Fix an integer $k\ge1$. Here we bound the number of
+updates per group, so $\kappa(A)\le k$. Write $G_k$ for the
+largest value of (1) with this cap. It is nonnegative because
+the empty group alone is allowed.
+
+\begin{theorem}\label{find}
+In time $N^{O(k)}$ one can find a family with saving
+$g\ge G_k/(2k+1)$. For a supplied list of pairwise disjoint
+candidates, the factor for the best subfamily improves to $k+1$
+and selection takes polynomial time.
+\end{theorem}
+\begin{proof}
+Precompute $U_A,c_A$ for each nonempty candidate. Initially
+$W=0$. Repeatedly select an available group maximizing
+\[
+       d_A(W)=\dim(W+U_A)-\dim W-c_A
+\]
+while this maximum is positive. Add $U_A$ to $W$ and remove
+all groups meeting $A$. If none was selected use the empty
+group. In that case each nonempty group has nonpositive
+initial marginal, so every nonempty selection has nonpositive
+saving.
+
+Otherwise the chosen positive integer marginals sum to $g$,
+so there are at most $g$ steps. At the end $\dim W\le(k+1)g$.
+For any optimal family $\mathcal B$ with a nonempty member,
+subadditivity of dimension modulo $W$ gives
+\[
+     G_k\le\dim W+\sum_{B\in\mathcal B}\max(0,d_B(W)).
+\]
+Each positive term was blocked at a first step. Its marginal
+then was at least its final marginal and at most that of the
+chosen group. Each step blocks at most $k$ disjoint members
+of $\mathcal B$, costing at most $kg$ in total. For a disjoint
+candidate list all final marginals are nonpositive. If only
+the empty group is optimal its space lies inside $W$.
+\end{proof}
+
+For fixed $k$, $h=o(n)$ and $G_k=\Omega(n)$, Theorems
+\ref{search} and \ref{find} give polynomial search. Enumerating
+all groups of logarithmic size need not be polynomial.
+
+\topic{Eliminating changes of input coordinates}
+\noindent Return to the product representation on page 2. Number
+the products $y_i$ in a topological order, $1\le i\le m$.
+Stack their two operands, then the readout, as one vector
+\[
+                       w=Mx+Ny+c.
+\]
+On pages 8--9 $N$ denotes the product coefficient matrix.
+Column $N_i$ vanishes through the operand rows of product $i$.
+The input $x$ has $n$ coordinates. Let
+$r=\rk[M\ N]-\rk M$.
+
+\begin{theorem}\label{normal}
+In polynomial time one can make an invertible change
+$u=x+Ly(x)$ giving a program with $r$ quadratic updates.
+Both directions of the change are efficient. Among matrices
+$L$ with $M_{\le i}L_i=0$ for every $i$, the minimum rank of
+$N+ML$ is $r$. Here $\le i$ includes both operands of $i$.
+\end{theorem}
+\begin{proof}
+Start with the span of $M$. Scan the columns of $N$ backwards,
+keeping each new independent column. List the retained columns
+in chronological order as $B$, indexed by their original labels.
+Write
+\[
+                     N=ML+BR .
+\]
+For a retained column use itself alone. Column $i$ of $R$
+uses labels $j\ge i$. Hence $M_{\le i}L_i=0$ by the zeros
+of these columns. This attains rank $r$. Projection modulo
+$\operatorname{im} M$ proves the reverse bound for every $L$.
+
+Put $z=Ry$. The ports satisfy $w=Mu+Bz+c$. Each operand pair
+at $i$ is affine in $u$ and retained values with labels $<i$.
+At label $j$ form $z_j$ as the prescribed sum of products at
+$i\le j$. This is a single explicit quadratic update. The
+readout is affine.
+
+Given $u$, this procedure determines $y$ in order. With
+$x=u+Ly$, the original equations hold, so the unique original
+evaluation recovers $y$. Conversely an original evaluation
+satisfies the transformed equations and is recovered by their
+uniqueness. This proves bijectivity.
+\end{proof}
+
+\topic{What global rank does and does not buy}
+\sub{A degree test}
+\noindent The transformed readout has degree at most $r+1$ in
+$u$. Eliminate retained variables from last to first. After
+multilinear reduction a monomial contains the next variable at
+most once, so substitution raises degree by at most one.
+
+A nonzero multilinear polynomial of degree $d$ on $n$ bits
+has at least $2^{n-d}$ ones. Choose a monomial of degree $d$.
+After any fixing of the other bits its coefficient stays one.
+Some assignment of its own bits must then give one.
+
+Apply this to $1+f$ in the transformed coordinates. If
+$n-r-1>h$, the few-zero case has no zeros at all. One evaluation
+decides the promise. In particular this degree test cannot
+certify a nonempty instance with a mandatory rejected word.
+For $r=O(\log n)$ one may instead count exactly by
+Lemma~\ref{count}, imposing the desired readout.
+
+\sub{Discarding an entire prefix}
+Take a cut just after product $j$. Use $P$ for the rows
+through this product and $S$ for the rest, including the
+readout. Let $N_{S,P}$ contain the coefficients of prefix
+products on suffix rows. If
+\[
+             \operatorname{im} N_{S,P}\ \subseteq\
+                         M_S(\ker M_P),                            \tag{3}
+\]
+solve $M_P X=0$, $M_S X=N_{S,P}$. Replace $x$ by
+$u=x+Xy_P(x)$. Every prefix operand is unchanged, so the
+prefix values agree at $u$ and $x$. Applying the change twice
+returns $x$. The suffix now uses $u$ and its own earlier
+products only. All cuts can be tested by linear algebra.
+
+For example, split $x=(a,b)$ and let an arbitrary prefix
+compute $p(a)$, used only in the combination $b+p(a)$.
+This prefix can be discarded. Without the fresh coordinates
+the substitution need not be reversible. The map
+$(a,b)\mapsto(a,b+ab)$ collapses two words at $a=1$.
+
+\lead{Scope}
+The rank in Theorem~\ref{normal} concerns the listed ports.
+Deleting a prefix by (3) can remove many independent columns
+used inside it. Neither optimum claims to minimize the number
+of products over equivalent circuits.
+
+\topic{A grid with a large set of compatible inputs}
+\noindent Let $n=2m$. Apply the XOR grid on
+\hrefp{input-cuts}{11}{page 11 of the circuit cut note}
+with one raw input per column. Use $D$ rows, a power of two
+between $\log n$ and $2\log n$. With $J$ the shift by one place
+with zero fill, the last row is $y=(I+J)^{-D}x$.
+This grid alone forces $\theta_X=1$. At input cap
+$\lceil\log n\rceil$ the optimal wire saving is only that cap,
+whatever circuit follows the last row.
+
+\sub{A nonlinear change behind the grid}
+Compute $(a,b)=(I+J)(I+J^D)y=(I+J)x$, split into equal
+halves. Compute any vector $p(a)$ and use $b$ only as
+$b'=b+p(a)$. All subsequent computation factors through
+\[
+                  z_i=a_i\lor b'_i,\qquad f=H(z)
+\]
+for an arbitrary circuit $H$. The grid is absorbed by the raw
+basis. The prefix for $p$ satisfies (3) because the $b$
+coordinates are fresh. This change can have growing degree.
+For instance use $p_i=\prod_{j<i} a_j$ for $i\ge6$ and zero
+otherwise. Linear size suffices for these products.
+
+\sub{The resulting search}
+Give each OR update its own group and leave $H$ in the core.
+Each group can send $z_i$ alone, so $g\ge m$. In the product
+presentation the parity is $a_i+b'_i+a_i b'_i$. Choosing the
+larger side of every flag retains $3^m$ words, all with the
+same output. Thus one evaluation with all flags set suffices
+whenever $2^h<3^m$, even beyond the rank guarantee.
+
+For a concrete instance with the displayed $p_i$, use
+$H(z)=\ind[\wt(z)>4]$. Weight at most two on $x$ gives weight
+at most four on $(a,b)$, so $p=0$ and the output vanishes.
+The exact number of zeros is $\sum_{j=0}^4\binom mj3^j$.
+This meets the promise for $h=\lfloor n^\epsilon\rfloor$ and
+any fixed $0<\epsilon<1$ at large lengths.
+
+\topic{A test that removes every private direction}
+\noindent Fix integers $K\ge1$ and $d\ge0$. Partition the
+coordinates $x_i$ into blocks of lengths at least $K+d+2$.
+Include as separate updates all products $x_i x_j$ within
+each block, for $i<j$. Use the resulting bits in a further
+circuit. The input may first be restricted to any affine
+subspace of codimension at most $d$. Substitute its affine
+parametrization in the updates, retaining the list.
+
+\begin{theorem}\label{obstruct}
+After every such restriction, $U_A=0$ for every group with
+$\kappa(A)\le K$. Thus the best saving in (1) is zero, even
+allowing arbitrarily many updates in a group subject to this
+quadratic rank bound.
+\end{theorem}
+\begin{proof}
+Suppose a nonzero parameter direction projects from $P_A$.
+Some raw coordinate $x_i$ changes along it. On the restricted
+space write $x_j=L_j+\alpha_j$ with $L_j$ linear. In the block
+of $i$ the span of the $L_j$ has dimension at least the block
+length minus $d$, hence at least $K+2$. Extend $L_i\ne0$
+by $K+1$ independent companions from the block.
+
+For each companion $j$, the product $x_i x_j$ cannot be an
+external test. Its difference in the chosen direction has
+linear part $L_j+(\Delta x_j)L_i$, which is nonzero. No
+change of update coordinates affects this pure raw test.
+All $K+1$ products must therefore belong to $A$.
+
+Their quadratic parts are independent. In coordinates starting
+with $L_i$ and its companions they have distinct cross terms
+with the first variable. Invertible linear changes preserve
+independence modulo affine functions. This contradicts
+$\kappa(A)\le K$. Formula (1) now gives the claim, with zero
+attained by selecting no updates.
+\end{proof}
+
+For example take $K=d=1$ and four bits in one block.
+Even on a hyperplane the four linear parts span at least
+three dimensions. Moving one coordinate therefore requires
+absorbing two independent quadratic parts.
+
+This argument permits arbitrary changes of raw basis. It keeps
+the specified tests. Simplifying a restricted program by
+replacing whole subcircuits is a separate operation.
+
+\topic{Making the pair tests matter to the output}
+\noindent In a block of length $q$, compute the indicator for
+weight at least two by a binary OR tree on its pair products.
+Compute the indicators for thresholds $1,3,\ldots,q$ separately
+from raw bits. A table for successive prefixes and thresholds
+costs $O(q^2)$ gates. The sum of the $q$ indicators is exactly
+the block weight. Sum across blocks and test whether the
+total is at least $T$, where $3\le T\le n-\max q+2$.
+
+\sub{Each pair has a use}
+For a specified pair take its two endpoints alone in the block
+and $T-2$ ones outside. Forcing just this product to zero changes
+the decision from one to zero. This statement concerns the
+weight test itself. A further conjunction can hide its effect.
+
+\sub{Why the two reductions on pages 8--9 keep these tests}
+Order all pair products first. Use OR trees with at least two
+leaves each, implemented by complementing inputs and output
+of a product. Every pair output has an operand row equal to
+one plus that output. It is the only product in that row and
+the raw row there is zero. Consequently each pair column is
+independent modulo all the others and the raw columns.
+In Theorem~\ref{normal} it is retained unchanged. Its coefficient
+in any other column's decomposition must be zero. Thus its
+new update is the same pure raw product.
+
+In the original list no nonempty prefix passes (3) if the test feeds the final
+output through a path of product dependencies. While cutting
+in the pair batch, a row of an OR tree still reads the first
+pair with zero raw row. After the batch $M_P$ has full column
+rank. A path from that first pair to the readout crosses
+the cut in a nonzero coefficient of $N_{S,P}$. Here a path
+means a path in the listed operand dependencies after affine
+propagation. Such a path exists for the weight test by the
+sensitivity above. A final AND with another circuit keeps it.
+
+\topic{The general decision test still fits}
+\noindent Let $0<\epsilon,\delta<1$ be fixed rationals,
+$h=\lfloor n^\epsilon\rfloor$ and $K=\lceil\log n\rceil$.
+Choose a rational $0<\tau<\min(\epsilon,\delta)$ and
+$d=\lfloor n^\tau\rfloor$. For large $n$ use blocks of
+lengths between $K+d+2$ and $2(K+d+2)$ and set $T=d+3$.
+
+\begin{proposition}
+An arbitrary circuit promised zero or accepting on at least
+half its inputs reduces deterministically in polynomial time to
+the promise on page 1, with size at most $n^{1+\delta}$, bounded
+degree, $\theta_X=1$ and the obstruction of Theorem~\ref{obstruct}.
+The output rejects every input of weight at most two.
+\end{proposition}
+\begin{proof}
+At sufficiently large polynomial padding $n$, use
+\hrefp{history}{8}{pages 8--12 of the history note}
+with exponents $\epsilon/2,\delta/4$ to get $H$ on $n$
+bits of size at most $n^{1+\delta/4}$. It is zero in the
+empty case and has at most $2^{\lfloor n^{\epsilon/2}\rfloor}$
+zeros otherwise. Use the same invertible grid as on page 10.
+Recover $x=(I+J^D)y$ and compute
+\[
+                        H(y)\land\ind[\wt(x)\ge T].
+\]
+In the second case the zero count is at most
+\[
+         2^{\lfloor n^{\epsilon/2}\rfloor}
+                   +\sum_{j<T}\binom nj \le 2^h
+\]
+eventually, since $T\log n=o(n^\epsilon)$. The grid and
+summation cost $O(n\log n)$, the block tests $O(n(K+d))$.
+Copy trees bound the degree with linear overhead. The grid
+certifies $\theta_X=1$. The preceding two pages apply to
+the listed program, using $x$ as the raw basis.
+\end{proof}
+
+The promise is asserted before restriction. The obstruction
+after restriction concerns (1) alone. For coordinate fixings,
+even forcing $d$ ones leaves a nonconstant weight test. This
+does not preclude changing its implementation. Pages 14--15
+handle this entire test at once.
+
+\topic{Leaving a final test out of the partition}
+\noindent Suppose the given output factors as
+$C(u)=H(u)\land G(u)$, with the original promise on $C$.
+Build the transcript schedule for $H$ alone. The promise
+need not hold for $H$. Can we still recover a word passing
+$G$? Consider an integer score
+\[
+           S(u)=\sum_{a\in L}w_a(-1)^{a\cdot u},\qquad
+           S(u)>0\ \Longrightarrow\ G(u)=1 .
+\]
+Use a supplied list of polynomial length with polynomial-size
+rational coefficients. The score is in the coordinates used by
+the search. Suppose we have a certified integer bound
+\[
+                 \sum_u (1-S(u))_+\le D,\qquad
+                 2^h+D<2^n .                                      \tag{4}
+\]
+Here $t_+=\max(0,t)$. This is a sufficient condition.
+The algorithm need not compute the left side in general.
+
+\begin{theorem}\label{score}
+Theorem~\ref{search} still holds for $C$ using $g,K$ of $H$
+and $\ell=\max(0,\lfloor\log(2^h+D)\rfloor+1-g)$.
+\end{theorem}
+\begin{proof}
+Coverage exceeds $2^h+D$. In the few-zero case at most $2^h$
+covered inputs have $H=0$. On all covered words with $H=1$
+the sum of $S$ therefore exceeds $D-D=0$. At least one such
+leaf has positive total score.
+
+For a character indexed by $a$, its sum at a leaf factors
+over private groups because $u$ is the sum of their independent
+coordinates. Each factor is the difference of the two counts
+obtained by fixing the local parity to zero and one. Use
+Lemma~\ref{count} twice per factor. Sum with weights $w_a$.
+If a positive leaf exists, fix private input bits one at a
+time keeping a positive total. The two child totals add to
+the parent. The resulting word passes both tests. If no such
+leaf exists the promise forces $C=0$.
+\end{proof}
+
+\topic{Recovering a word above a weight threshold}
+\noindent For an invertible affine map $u\mapsto Ru+c$ take
+$G=\ind[\wt(Ru+c)\ge T]$. In (4) use
+\[
+ \begin{aligned}
+ S(u)&=\wt(Ru+c)-T+1,\\
+ 2S(u)&=n-2(T-1)-\sum_{i=1}^n(-1)^{c_i}(-1)^{R_i\cdot u},\\
+ D&=\sum_{j=0}^{T-1}(T-j)\binom nj .
+ \end{aligned}
+\]
+The deficit is exact by bijectivity. The rows $R_i$ can be
+dense. This costs $n+1$ character sums, even if a direct
+implementation of $G$ uses all the pair products on page 11.
+
+\sub{Effect on the example}
+For the parameters on page 13, $\log D=O(T\log n)=o(h)$.
+Thus $\lfloor\log(2^h+D)\rfloor=h$ eventually. The final
+test costs no extra branching. If the remainder admits a
+good allocation we can find a witness despite every projected
+space vanishing for the full program. This applies when the
+test and its affine coordinates are identified. The circuit
+$H$ in the general reduction remains unrestricted.
+
+\sub{A strict improvement on a single circuit}
+For even $n$ take the weight test on $x$ as on page 13.
+Partition the complemented bits into pairs. Let $H$ test
+whether more than four pairs contain a set bit. It rejects only
+$O(n^4)$ words. Neither factor is redundant, as seen at
+$0^n$ and $1^n$. The full program has best saving zero by
+Theorem~\ref{obstruct}. Using the pair flags of $H$ alone
+gives $g\ge n/2$ and $K=1$. Theorem~\ref{score} therefore
+uses a single transcript for large $n$.
+
+\sub{A useful distinction for decision}
+If one knows only that $G$ has at most $B$ zeros, coverage
+greater than $2^h+B$ for $H$ already gives decision. Compare
+the total size of positive leaves to $B$. In the empty case
+all their inputs must fail $G$. In the few-zero case their
+total exceeds $B$. This counting argument alone supplies no
+efficient way to locate a passing input inside a large leaf.
+The score gives that extra step.
+
+\lead{Limit of the change of variables}
+Linear changes relabel characters. A nonlinear change such
+as (3) can turn a short character sum into a long one. The
+score hypothesis must be checked in the final coordinates.
+
+\topic{Checks, scope and references}
+\linespread{1.15}\selectfont
+\sub{Reproducing the finite checks}
+\noindent Run the script \texttt{python3 check\_functional\_cuts.py}
+from this directory. Compare its output with the recorded
+\texttt{functional-cut-results.txt}.
+\begin{itemize}
+\item In 1,800 product programs the input change is a permutation,
+all products are recovered and the outputs agree on all 22,320
+input words. There are 354 nonzero shifts.
+\item Direct enumeration verifies 840 local counts and spaces of
+periods. A separate system has 80 equations sharing one
+quadratic part.
+\item A search over 8,064 allocations checks (1) for two specified
+groups on three raw bits. Enumeration of 13,176 disjoint
+families checks 108 comparisons with the greedy guarantee.
+\item The 2,520 transcript searches include 867 zero cases and
+483 few-zero cases. On the remaining instances the tests
+verify coverage and any returned witness without assuming
+the promise. Pair examples check the $3^m$ count through
+$m=12$ and zero projection for 2,143 small groups.
+\item A further 1,000 searches use affine weight scores.
+For the obstruction, 550 groups of quadratic rank at most one
+are tested over all affine hyperplanes in four bits. The grid
+and the polynomial change on page 10 are checked on 86,016
+words.
+\item For the pair example on page 15 take $n=48$, $T=4$ and
+$h=20$. The two rejection sets are disjoint, with total size
+$936{,}384$. A single leaf covers $3^{24}=282{,}429{,}536{,}481$
+words. The score search returns a word of weight four.
+\end{itemize}
+
+\sub{Which step is missing?}
+The calculation treats each external gate as a separate
+obligation on all formal words. The weight example shows why
+this can cost too much. Can one recognize a cheap score or a
+different representation for a large subcircuit directly from
+the update list? The score theorem uses a supplied description.
+
+\sub{Background and dependencies}
+\noindent The exact linear sketch viewpoint appears in
+S.~Kannan, E.~Mossel and G.~Yaroslavtsev,
+\href{https://arxiv.org/pdf/1611.01879\#page=5}{Linear Sketching over
+$\F_2$}, PDF page 5 (2016). For quantified derandomization see
+O.~Goldreich and A.~Wigderson,
+\href{https://eccc.weizmann.ac.il/report/2013/152/}{On Derandomizing
+Algorithms that Err Extremely Rarely}. The grid and the padding
+reduction are from the linked Kernel R notes. The local rank
+and counting arguments are given in full here.
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and suggested
+examining the graph fraction. ChatGPT (OpenAI) developed the
+arguments in this note, wrote the text and implemented the checks.
+The proofs await independent review. No claim of priority or
+formal verification is made.
+\end{document}
