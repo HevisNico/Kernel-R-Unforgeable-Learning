@@ -1,4 +1,5 @@
 import IrrevShareMomentLemma
+import IrrevShareModel
 
 /-!
 # Two signal values can require three sites
@@ -34,13 +35,24 @@ The third moments are `2/9` for `μ` and `5/18` for `ν`: the word `111` is more
 * `lawMu_ne_lawNu`: the laws differ for `p ≠ 1/2`.
 * `three_sites_needed`: two mixtures of two product laws on three binary sites, both laws, with
   equal marginals on every set of at most `2 * 2 - 2` sites and different joint laws.
+
+## The two laws as shared systems
+On the edgeless graph with three sites and range `0`, a bias `j/3` is produced from a seed uniform
+on `Fin 3` (`thirdDyn j`); with the final flips, the kernel of model (1) is the product of
+`biasBit p (j/3)` (`kernel_thirdDyn`). The signal selects the bias with the law `μ` or `ν`
+(`isSharedSystem_mu`, `isSharedSystem_nu`: two signal values, `supportBudget 2`). The transition
+ignores the input, so frames are independent and the stationary law is the output law; every
+panel is a product of two marginals (`panel_indep`), and:
+* `two_site_panels_not_enough`: two shared systems with two signal values on three sites, with
+  identical panels at width `2 = 2m - 2` and different transition laws at every input (for
+  `p ≠ 1/2`). "Thus pair laws agree and independent frames give identical two-site panels."
 -/
 
 noncomputable section
 
 namespace Irrev.Share.Moment
 
-open Finset
+open Finset Irrev Irrev.Cap
 
 /-- One output given the bias `β`: a bit equal to `1` with probability `β`, then flipped with
 probability `p`; `Pr[Y = 1] = p + (1 - 2p) β`. -/
@@ -159,5 +171,117 @@ theorem three_sites_needed {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hp : p ≠
   · fin_cases s <;> cases t <;> simp [biasBit, betaNu] <;> nlinarith
   · fin_cases s <;> norm_num [wMu]
   · fin_cases s <;> norm_num [wNu]
+
+/-! ## The two laws as shared systems -/
+
+/-- The rule of one signal value on the edgeless graph with three sites: site `v` outputs `1`
+iff its seed, uniform on `Fin 3`, is below `j` (a bit of bias `j / 3`). -/
+def thirdDyn (j : ℕ) : LocalDynamics (⊥ : SimpleGraph (Fin 3)) 0 where
+  W := Fin 3
+  μ _ _ := 1 / 3
+  μ_nonneg _ _ := by norm_num
+  μ_sum _ := by simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]; norm_num
+  f v _ u := decide ((u v : ℕ) < j)
+  isLocal v := fun _ _ u u' _ hu => by simp only [hu v (mem_ball_self _ _ v)]
+
+/-- One site of `thirdDyn j` followed by a flip: `Pr[Y_v = b] = biasBit p (j/3) b`. -/
+theorem sum_third {j : ℕ} (hj : j ≤ 3) (p : ℝ) (b : Bool) :
+    ∑ w : Fin 3 × Bool, (if xor (decide ((w.1 : ℕ) < j)) w.2 = b then
+      1 / 3 * Upper.flipProb p w.2 else 0) = biasBit p (j / 3) b := by
+  rw [Fintype.sum_prod_type]
+  simp only [Fin.sum_univ_three, Fintype.sum_bool]
+  interval_cases j <;> cases b <;> simp [Upper.flipProb, biasBit] <;> ring
+
+/-- The kernel of model (1) for `thirdDyn j`: independent outputs with `Pr[Y_v = 1] =
+p + (1 - 2p) j/3`, whatever the input. -/
+theorem kernel_thirdDyn {j : ℕ} (hj : j ≤ 3) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
+    (x y : Config (Fin 3)) :
+    (Upper.flipDyn (thirdDyn j) p hp0 hp1).kernel x y = ∏ v, biasBit p (j / 3) (y v) := by
+  have hind : ∀ u : Fin 3 → Fin 3 × Bool,
+      (if (Upper.flipDyn (thirdDyn j) p hp0 hp1).out x u = y then
+        (Upper.flipDyn (thirdDyn j) p hp0 hp1).weight u else 0) =
+      ∏ v, (if xor (decide (((u v).1 : ℕ) < j)) (u v).2 = y v then
+        1 / 3 * Upper.flipProb p (u v).2 else 0) := by
+    intro u
+    rw [prod_ite_zero]
+    simp only [mem_univ, true_implies]
+    have e : (Upper.flipDyn (thirdDyn j) p hp0 hp1).out x u = y ↔
+        ∀ v, xor (decide (((u v).1 : ℕ) < j)) (u v).2 = y v := funext_iff
+    simp only [e]
+    rfl
+  unfold LocalDynamics.kernel
+  refine (Fintype.sum_congr _ _ hind).trans ?_
+  rw [← Fintype.prod_sum (fun v (w : Fin 3 × Bool) =>
+    if xor (decide ((w.1 : ℕ) < j)) w.2 = y v then 1 / 3 * Upper.flipProb p w.2 else 0)]
+  exact prod_congr rfl fun v _ => sum_third hj p (y v)
+
+/-- The atoms of `μ` in thirds. -/
+def jMu : Fin 2 → ℕ := ![0, 2]
+/-- The atoms of `ν` in thirds. -/
+def jNu : Fin 2 → ℕ := ![1, 3]
+
+theorem betaMu_eq (s : Fin 2) : betaMu s = (jMu s : ℝ) / 3 := by
+  fin_cases s <;> simp [betaMu, jMu]
+
+theorem betaNu_eq (s : Fin 2) : betaNu s = (jNu s : ℝ) / 3 := by
+  fin_cases s <;> simp [betaNu, jNu]
+
+/-- Independent frames: the joint law of `(X, Y)` is `L ⊗ L`, and its panel on `B` is the product
+of the marginals of `L` on `B`. -/
+theorem panel_indep (L : Config (Fin 3) → ℝ) (B : Finset (Fin 3)) (x y : Config (Fin 3)) :
+    panel (jointLaw (fun _ y => L y) L) B x y = marg B L x * marg B L y := by
+  unfold panel jointLaw marg
+  rw [sum_mul_sum]
+  refine sum_congr rfl fun x' _ => sum_congr rfl fun y' _ => ?_
+  rw [ite_zero_mul_ite_zero]
+  congr 1
+
+/-- A kernel that ignores the input has its output law as stationary law. -/
+theorem isStationary_indep {L : Config (Fin 3) → ℝ} (hL : (∀ y, 0 ≤ L y) ∧ ∑ y, L y = 1) :
+    IsStationary (fun _ y => L y) L :=
+  ⟨⟨hL.1, hL.2⟩, fun y => by rw [← sum_mul, hL.2, one_mul]⟩
+
+/-- The signal with law `μ` selects the bias: a shared system with two signal values. -/
+theorem isSharedSystem_mu {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsSharedSystem (⊥ : SimpleGraph (Fin 3)) 0 p (supportBudget 2) (fun _ y => lawMu p y)
+      (lawMu p) := by
+  refine ⟨2, wMu, fun s => (Upper.flipDyn (thirdDyn (jMu s)) p hp0 hp1).kernel,
+    ⟨fun s => ?_, moments_mu.1⟩, (card_filter_le _ _).trans (by simp),
+    fun s => ⟨thirdDyn (jMu s), hp0, hp1, rfl⟩, fun x y => ?_, isStationary_indep
+      (isLaw_lawMu hp0 hp1)⟩
+  · fin_cases s <;> norm_num [wMu]
+  · have hj : ∀ s, jMu s ≤ 3 := fun s => by fin_cases s <;> simp [jMu]
+    simp only [kernel_thirdDyn (hj _), lawMu, mixLaw, betaMu_eq]
+
+/-- The signal with law `ν` selects the bias: a shared system with two signal values. -/
+theorem isSharedSystem_nu {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+    IsSharedSystem (⊥ : SimpleGraph (Fin 3)) 0 p (supportBudget 2) (fun _ y => lawNu p y)
+      (lawNu p) := by
+  refine ⟨2, wNu, fun s => (Upper.flipDyn (thirdDyn (jNu s)) p hp0 hp1).kernel,
+    ⟨fun s => ?_, moments_nu.1⟩, (card_filter_le _ _).trans (by simp),
+    fun s => ⟨thirdDyn (jNu s), hp0, hp1, rfl⟩, fun x y => ?_, isStationary_indep
+      (isLaw_lawNu hp0 hp1)⟩
+  · fin_cases s <;> norm_num [wNu]
+  · have hj : ∀ s, jNu s ≤ 3 := fun s => by fin_cases s <;> simp [jNu]
+    simp only [kernel_thirdDyn (hj _), lawNu, mixLaw, betaNu_eq]
+
+/-- Pair laws agree and independent frames give identical two-site panels. -/
+theorem two_site_panels {p : ℝ} :
+    localData 2 (fun _ y => lawMu p y) (lawMu p) =
+      localData 2 (fun _ y => lawNu p y) (lawNu p) := by
+  rw [localData_eq_iff]
+  intro B hB
+  funext x y
+  rw [panel_indep, panel_indep, marg_lawMu_eq_lawNu p hB]
+
+/-- **Two signal values can require three sites, in the model.** Two shared systems on three
+sites with at most two signal values have identical panels at width `2 = 2m - 2`, while their
+transition laws differ at every input for `p ≠ 1/2`. -/
+theorem two_site_panels_not_enough {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hp : p ≠ 1 / 2) :
+    ∃ P₁ π₁ P₂ π₂, IsSharedSystem (⊥ : SimpleGraph (Fin 3)) 0 p (supportBudget 2) P₁ π₁ ∧
+      IsSharedSystem (⊥ : SimpleGraph (Fin 3)) 0 p (supportBudget 2) P₂ π₂ ∧
+      localData 2 P₁ π₁ = localData 2 P₂ π₂ ∧ ∀ x, P₁ x ≠ P₂ x :=
+  ⟨_, _, _, _, isSharedSystem_mu hp0 hp1, isSharedSystem_nu hp0 hp1, two_site_panels,
+    fun _ => lawMu_ne_lawNu hp⟩
 
 end Irrev.Share.Moment
