@@ -141,14 +141,15 @@ Keep one linear surjection $L$ from $m$ bits to $r$ bits. Each additional map ad
 
 ## Searching a circuit through its gate operands
 
-[Research note, 17 pages](gate-boxes.pdf) · [LaTeX source](gate-boxes.tex) · [Finite checks](check_gate_boxes.py) · [Recorded output](gate-box-results.txt)
+[Research note, 21 pages](gate-boxes.pdf) · [LaTeX source](gate-boxes.tex) · [Finite checks](check_gate_boxes.py) · [Recorded output](gate-box-results.txt)
 
 Suppose a circuit on $n$ bits rejects every input or rejects at most $2^h$ inputs. Choose an operand of each multiplication, guess its value and check consistency with the wiring. Each input has one valid encoding. A deterministic layered graph selecting more than $2^h$ valid words suffices for decision, with an actual input on success.
 
 - [Pages 2–7](gate-boxes.pdf#page=2) give two exact searches. One uses few remaining equations. The other shares prefixes that leave the same space of equations on suffixes. A chain can require unbounded nullity at every acceptance and still use two states per layer.
 - [Pages 8–10](gate-boxes.pdf#page=8) count the inputs covered by invertible systems and separate full coverage from decision. For one choice of controls, full coverage needs exponential width in every order while a width-one graph covers $2^{n/2}$ inputs.
 - [Pages 11–15](gate-boxes.pdf#page=11) give a stronger obstruction for circuits of size $o(n^{1+\delta})$ for each fixed rational $0<\delta<1$. Even if either operand or their sum can be chosen independently at each listed product, polynomial width and logarithmic letters cover only polynomially many inputs when the graph selects valid words. This also applies with polynomially many residual values. The obstruction can accompany an arbitrary empty or half-dense test.
-- [Page 16](gate-boxes.pdf#page=16) leaves some products as formal polynomials. This handles the standalone example. The underlying arbitrary test remains open. The proofs await independent review.
+- [Page 16](gate-boxes.pdf#page=16) leaves some products as formal polynomials. This handles the standalone example.
+- [Pages 17–20](gate-boxes.pdf#page=17) bound coverage for linear states on trees of growing degree. A rank condition on changes to internal operands forces enough local readings for the bound to apply. A table of field values gives a different polynomial algorithm on this example. The underlying arbitrary test remains open. The proofs await independent review.
 
 ## What a table of failed runs can tell us
 

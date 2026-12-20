@@ -54,8 +54,8 @@ On pages 11--15 a code makes even partial coverage expensive.
 The bound survives choosing either operand or their sum at every
 listed product. It persists after incorporating an arbitrary empty
 or half-dense test. This limits the coverage argument. Finding one
-well-chosen input remains a separate possibility. Page 16 bypasses
-the example by leaving some products as formal polynomials.
+well-chosen input remains a separate possibility. Pages 16--20 study
+bounded weights, products of growing degree and table evaluation.
 
 \topic{A word for each actual input}
 \noindent All arithmetic except counts is over $\bin$. A circuit has
@@ -756,8 +756,188 @@ The final OR uses one product of weights one and two. Thus $D_*\le3$
 with no checks and every word valid. This layout searches the entire
 example. The arbitrary test on page 15 still needs its own treatment.
 
+\topic{A bound for words selected by a linear state}
+\noindent The example on page 16 has only quadratic products at its
+base. Can we force a local choice even after allowing many products
+of bounded weight? We first extend the counting argument to include
+linear states and then specify which changes to the circuit it covers.
+
+A word is now selected by multiplying a vector by one matrix per
+letter in order, as in Lemma~\ref{linear}, and taking a linear
+readout. The matrices may depend on position. Write $w\ge1$ for
+the maximum dimension. Only words with readout one are selected.
+We require every selected word to be valid. This includes a verified
+layered graph via its indicator state. It also includes a graph
+followed by a bounded number of residual checks, by multiplying
+the indicators using tensor products.
+
+\begin{lemma}\label{interval}
+Suppose each selected word specifies $N$ data bits and reports $L'$
+bits, each a function of one fixed letter. Each reported bit is also a
+fixed function of the data on selected words. For any three distinct
+data strings represented, assume at least $\eta L$ of the reports
+vary among them, where $0<\eta\le1$ and $1\le L'\le L$.
+Then the number of represented data strings is at most
+\[
+        2\big(2^{b_*}+2w^2\big)^{\lceil2/\eta\rceil+1}.
+                                                        \tag{7}
+\]
+\end{lemma}
+\begin{proof}
+Charge the reports to their letters. Partition as on page 14 with
+threshold $\eta L$. Any two consecutive pieces cost at least
+$\eta L$ together, giving at most $\lceil2/\eta\rceil+1$ pieces.
+A heavy singleton contributes at most $2^{b_*}$ patterns.
+
+For a light interval, form the zero-one matrix of selection with
+rows indexed by exterior letters and columns by interior letters.
+It has binary rank at most $w^2$. Indeed each exterior gives a
+linear functional on the entries of the matrix product inside.
+Keep one nonzero column for each distinct reported interior pattern
+that occurs. Each row then has at most two ones. Otherwise the
+three interior patterns yield three distinct data strings agreeing
+on every exterior report. A row basis must cover every retained
+column, so at most $2w^2$ patterns occur. Finally the entire report
+allows at most two data strings. Multiplication gives (7).
+\end{proof}
+
+\topic{A family of products of growing degree}
+\noindent Keep $\ell,N$ from page 12 and the same grid, now taking
+\[
+ t=\lceil\sqrt{\log_2 n}\rceil,\quad K=\lceil N^{1/t}\rceil,\quad
+ m=6tK,\quad Q=2^{\lceil\log_2 m\rceil},\quad q=\log_2 Q .
+\]
+Then $q=\Theta(\sqrt{\log n})$ and $m^t=n^{1+o(1)}$.
+Let $p$ be the largest power of two at most $\sqrt q$. At each grid
+point take every ordered list of $p$ affine bits of the field value
+whose linear parts are independent. For each list compute a separate
+complete binary tree with these leaves, using
+\[
+                            y=(1+u)(1+v)
+\]
+at a node with children $u,v$. Let $L$ count trees. Each has degree
+$p$ at its root as a function of the raw data. The leaves are
+independent affine coordinates, and the product of all leaves
+appears with coefficient one by induction. Invertible affine changes
+preserve degree, by substitution in both directions.
+
+\sub{Size and private inputs}
+There are at most $(2Q)^p=n^{o(1)}$ lists per point. The line
+algorithm of page 13 uses $O(tm^t K q^2)$ gates. Including all trees
+and a binary selection tree costs $n^{1+o(1)}$ gates in total.
+All lists can be enumerated in polynomial time. Give every internal
+node its own address. There are fewer than $2^\ell$ such nodes.
+Write $G_j$ for the addressed bit and use zero for unused addresses.
+Split the data as $(c,u')$ with $c$ the $q$ bits of the constant
+coefficient. Accept on
+\[
+                   \ind[\wt(u')>2]\ \lor\ s_1s_2 G_j .
+\]
+The number of rejections is $O(2^{\ell+2}Q n^2)$, and all words of
+weight at most two reject. Every node has a private input. Set
+$u'=0$, then vary $c$ to realize any leaf pattern within its tree.
+Every subtree attains both values by independence of disjoint leaves.
+Select the node at value one with both switches on.
+
+\lead{Update to page 15} In the transfer use data $(c,v,w')$, guard
+on $\wt(w')$, and use $D(v)$ in place of $B(v)$. The rare part of
+the rejection bound acquires a factor $Q$. For a private input
+take an accepting $v$, set $w'=0$ and vary $c$ as above.
+
+\topic{Why a local choice reveals a difference}
+\noindent A tree reports one bit if some node has one operand,
+or the sum of its operands, available from a single letter.
+Fixed complements are allowed. The node, combination and letter
+may depend on the layout but must be fixed across selected words.
+Put $\gamma=8^{-p}/4$.
+
+\begin{theorem}\label{trees}
+Suppose all but at most $\gamma L/2$ trees report in this sense.
+For a linear state selecting only valid words with
+$\log_2(w+1)+b_*=n^{o(1)}$, the number of distinct raw inputs
+covered on page 18 is at most $2^{n^{o(1)}}$. This holds for the
+transferred circuit as well.
+\end{theorem}
+\begin{proof}
+For any three distinct data strings, at more than half the grid
+points their three field values are distinct by the page 12 bound on
+each pairwise difference. Fix such a point. We exhibit many trees
+for which \emph{every} choice of report varies on the triple.
+
+Label each internal node by one of the three strings, starting with
+any root label. Give the two children the two remaining labels in
+a fixed order, down to the leaves. Require each leaf to be one
+exactly on its label within the triple. The node rule on page 18
+propagates this property upwards. At each node the two child bits
+take three distinct pairs. Either operand and their sum therefore
+vary on the triple.
+
+Three distinct binary vectors are affinely independent. Before
+conditioning on independent linear parts, the prescribed leaf values
+have probability $8^{-p}$ for independent uniform affine bits.
+Given these values, each linear part is uniform on a coset of
+size $Q/4$, independently. The probability of a dependence is at
+most $\sum_{i=0}^{p-1}2^i/(Q/4)<1/2$ for large $n$. Thus among
+the retained lists the prescribed pattern has fraction at least
+$8^{-p}/2$. Across the grid at least $\gamma L$ trees force a
+difference. Even after the allowed omissions, apply (7) with
+$\eta=\gamma/2$. Multiply by $2^{\ell+2}$ for the extra bits.
+Since $1/\gamma=n^{o(1)}$, the claimed bound follows.
+\end{proof}
+
+\lead{Scale} For any fixed $\epsilon>0$ this count eventually falls
+below $2^{\lfloor n^\epsilon\rfloor}$. This conclusion concerns
+coverage by the support of a linear state, regardless of how its
+matrices were found.
+
+\topic{Which rewrites force a report?}
+\noindent Apply the weight rule of page 16, retaining the tree nodes
+as named products. At a controlled node require a report as on
+page 19. At any other node allow either operand to be replaced by
+an affine expression in the word bits and previously computed
+products. As before, selected words must recover actual runs.
+Measure the changes by subtracting each original operand from
+its replacement and keeping the coefficients of the formal internal
+tree outputs only. Let $k'$ be the rank of these rows, taken over
+all trees and all uncontrolled nodes. Keeping internal operands
+unchanged gives $k'=0$.
+
+\begin{proposition}
+If the assigned weight of each product is below $p$, at most $k'$
+trees can have no controlled node. In particular Theorem~\ref{trees}
+applies at bounded weight and $k'\le\gamma L/2$.
+\end{proposition}
+\begin{proof}
+Consider a completely uncontrolled tree. If every argument on an
+internal edge retained weight at least that of its child, then adding
+weights would give root weight at least $p$, since every bottom
+argument has weight at least one. Choose a violating edge in each
+such tree. Its original operand is $1+y_j$ for a child of weight
+$w_j$. The replacement contains no product variable of weight at
+least $w_j$. Its difference row therefore has a one at $j$ and
+zeros on every other product of weight at least $w_j$. The chosen
+children are distinct. Ordering by weight gives a triangular minor
+with diagonal ones.
+\end{proof}
+
+\sub{A different way to process the same example}
+The bound leaves room for computing a whole tree by a table. Read
+the data bits first, keeping the threshold flags and one indicator
+vector of length $Q$ per grid point. A fixed incoming bit translates
+each running field sum by a known element, permuting its indicator
+vector. At the end every tree bit is a linear readout of one such
+vector, since its table on $Q$ values is explicit. Selection and
+the switches work as on page 16. One tensor square suffices for
+the final OR with the threshold. This searches the entire standalone
+circuit in polynomial time, without local reports from the trees.
+
+\lead{Remaining issue} Neither of these representations is guaranteed
+to be small for the arbitrary test of page 15. The rank bound on
+changes is a hypothesis on a computation of the named tree gates.
+It is not a bound on equivalent circuits.
+
 \topic{Checks, scope and sources}
-\linespread{1.18}\selectfont
+\linespread{1.14}\selectfont
 \sub{Reproducing the finite checks}
 \noindent Run \texttt{python3 check\_gate\_boxes.py} and compare
 against \texttt{gate-box-results.txt}. The script checks the following
@@ -777,6 +957,8 @@ positions for every independent pair of differences and the private
 shifts for all 1,260 products at every anchor. Check the selection
 tree on their quadratic coefficients. Check (5) on a
 separate two-bit example for all local choices and single erasures.
+\item Test the tree reports on triples, the private inputs and the
+interval rank bound on small instances.
 \end{itemize}
 
 \sub{Relation to other work}

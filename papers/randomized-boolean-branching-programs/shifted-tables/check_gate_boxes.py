@@ -524,6 +524,78 @@ def small_splices():
     return tested, worst
 
 
+
+def interval_test():
+    # A two-dimensional state checks a=b and d=e, leaving c free.
+    # Matrix columns are b,c,d. A parity condition would be weaker.
+    def accepts(a, b, c, d, e):
+        state = unit(a)
+        state = dot(state, unit(b))
+        state = state << d
+        return dot(state, unit(e))
+
+    rows, data = [], []
+    for a, e in product(range(2), repeat=2):
+        row = 0
+        for b, c, d in product(range(2), repeat=3):
+            assert accepts(a, b, c, d, e) == ((a == b) and (d == e))
+            if accepts(a, b, c, d, e):
+                row |= unit(b + 2*c + 4*d)
+                data.append((a,)*5 + (b, c, d) + (e,)*5)
+        assert row.bit_count() == 2
+        rows.append(row)
+    for x, y, z in combinations(data, 3):
+        assert sum(len(set(t)) > 1 for t in zip(x, y, z)) >= 5
+    rank = len(canonical(rows))
+    patterns = set(i for row in rows for i in indices(row))
+    assert rank == 4 and len(patterns) == 2*rank
+    return rank, len(patterns)
+
+
+def tree_triples():
+    # Four leaves over F_2^6. Label the root 0, children 1 and 2.
+    # All leaf assignments with the prescribed values at the triple 0,1,2.
+    prescribed = (0, 2, 0, 1)
+    triples = (0, 1, 2)
+    choices = []
+    for label in prescribed:
+        choices.append([(a, c) for a in range(64) for c in range(2)
+                        if all(dot(a, v) ^ c == int(i == label)
+                               for i, v in enumerate(triples))])
+    assert [len(row) for row in choices] == [16]*4
+    good, example = 0, None
+    for leaves in product(*choices):
+        if len(canonical(a for a, _ in leaves)) == 4:
+            good += 1
+            example = leaves
+    assert good > 16**4 // 2
+
+    def tree(mask):
+        v = [((mask >> i) & 1) for i in range(4)]
+        reports = []
+        for i, j in [(0, 1), (2, 3), (4, 5)]:
+            p, q = 1 ^ v[i], 1 ^ v[j]
+            v.append(p & q)
+            reports.extend([p, q, p ^ q])
+        return v[4:], reports
+
+    by_value = [sum((dot(a, v) ^ c) << i for i, (a, c) in enumerate(example))
+                for v in range(64)]
+    assert set(by_value) == set(range(16))
+    runs = [tree(by_value[i]) for i in triples]
+    assert [r[0] for r in runs] == [[0, 0, 1], [1, 0, 0], [0, 1, 0]]
+    assert all(len(set(values)) == 2 for values in zip(*(r[1] for r in runs)))
+    # The complete table is a linear readout of one translated indicator.
+    table = [sum(unit(i) for i, v in enumerate(by_value) if tree(v)[0][j])
+             for j in range(3)]
+    for target in range(64):
+        state = unit(0)
+        for k in indices(target):
+            state = sum(unit(i ^ unit(k)) for i in indices(state))
+        assert [dot(a, state) for a in table] == tree(by_value[target])[0]
+    return good, 16**4
+
+
 def main():
     if not __debug__:
         raise RuntimeError("Run with assertions enabled")
@@ -537,6 +609,8 @@ def main():
     print("Six-cycle, (rectangles checked, largest input count):", graph_cuts())
     print("Grid (pairs, minimum forced positions, private shifts):", choice_checks())
     print("Small code (choice/exterior tests, largest fiber):", small_splices())
+    print("Interior matrix (rank, reported patterns):", interval_test())
+    print("Four leaves (independent, prescribed affine lists):", tree_triples())
     print("All checks passed.")
 
 
