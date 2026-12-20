@@ -1,0 +1,818 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Searching a circuit through its gate operands},
+ pdfsubject={Affine equations, singular systems and partial coverage}}
+\renewcommand{\running}{Searching a circuit through its gate operands}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\prior}{\Repo/blob/c446cbdc7ba0a0a09e6e417c5ceb1ce925f759c0/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\begin{document}
+\linespread{1.27}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{Searching a circuit through\\its gate operands}
+\noindent A circuit on $n$ bits either rejects every input or rejects at
+most $2^h$ inputs, where $0\le h<n$. Can we find one acceptance by
+reading the circuit? Choose one operand of each multiplication as a
+control. Once the controls are fixed the equations are affine. The
+difficulty is that a proposed list of controls can be impossible.
+
+\boxnote{\textbf{Partial coverage suffices.} We encode each input by
+exactly one valid word. A small layered graph can select words to try.
+We can verify that \emph{every} selected word is valid, count the inputs
+they represent and search them for an acceptance, all in deterministic
+polynomial time. More than $2^h$ such words settle the decision.}
+
+\sub{How to obtain a graph}
+For a fixed encoding, reduce the pending equations after each prefix
+to a space of functions of the unread letters. Equal spaces can share
+a vertex. The output is kept separately. We construct these spaces
+without enumerating suffixes. Its cost is polynomial in the layout,
+alphabet size and maximum number of spaces at a layer. Smaller subgraphs suffice in some
+examples where full coverage needs exponential width.
+
+\sub{What changes when the equations are singular?}
+On one family, invertible systems alone cover $2^{3n/4}$ inputs.
+On another, every acceptance requires an unbounded nullity in the
+chosen coordinates. Two states per layer still suffice for exact
+search. A third family forces exponential width for full coverage in
+\emph{every} order of the given controls, while a single state per
+layer suffices for the promised decision.
+
+\sub{A limit on the decision strategy}
+On pages 11--15 a code makes even partial coverage expensive.
+The bound survives choosing either operand or their sum at every
+listed product. It persists after incorporating an arbitrary empty
+or half-dense test. This limits the coverage argument. Finding one
+well-chosen input remains a separate possibility. Page 16 bypasses
+the example by leaving some products as formal polynomials.
+
+\topic{A word for each actual input}
+\noindent All arithmetic except counts is over $\bin$. A circuit has
+input $x\in\bin^n$, multiplication outputs $y\in\bin^s$ and an affine
+readout $f(x,y)$. All other operations are affine. An arbitrary binary
+truth table has this form with at most one multiplication.
+
+\sub{Choosing the coordinates}
+Record $g$ bits called controls,
+\[
+                 a=Cx+Dy+c .
+\]
+For each product $i$, one operand must be an affine function $\ell_i$
+of the bits of \emph{one} block of $a$. Assign the product to that
+block. Repeated uses are allowed. The other operands form $Mx+Ny+b$.
+These are formal identities in $x,y$. Taking every chosen operand as
+a separate bit always works. In the original gate order the circuit
+is acyclic. The block order used below can be different.
+
+Take $r=\rk C$, choose $r$ independent rows indexed by $J$ and put
+$d=g-r$. Choose a right inverse $L$ of $C_J$, columns $K$ forming a
+basis of $\ker C$, and any $X$ with $C_JX=D_J$. Then the equations
+on $J$ are equivalent to
+\[
+ x=x_0+Xy,\qquad x_0=L(a_J+c_J)+Kv,\qquad v\in\bin^{n-r}.
+ \tag{1}
+\]
+Given $x,a,y$ satisfying those rows, the choice of $v$ is unique.
+Leave the other $d$ rows as final checks.
+
+\sub{Putting the products in the chosen order}
+Write $B=N+MX=T+UV$ where $T$ is strictly lower triangular in a
+gate order respecting the blocks and the inner dimension of $UV$
+is $k$. One can always take $T=0$ and factor $B$. Introduce $k$
+bits $z$ and compute in this order
+\[
+ y_i=\ell_i(a)\big((Mx_0+b+Uz)_i+\textstyle\sum_{j<i}T_{ij}y_j\big).
+ \tag{2}
+\]
+A word specifies $a,v,z$. Its residual vector $R$ consists of the
+$d$ omitted control equations moved to the left and $z+Vy$.
+A word is valid if $R=0$.
+
+\boxnote{\textbf{Bijection.} A valid word restores the original
+equations by (1)--(2). Acyclicity in the original order makes $y$
+the actual run on $x$. Conversely, each run fixes $a,v,z$ uniquely
+and satisfies (2), which has a unique solution in the new order.}
+
+\topic{Reading a word without knowing its suffix}
+\noindent Read the control blocks in order. Interleave the other bits
+anywhere, even in the same letter as a control block. Letters specify
+disjoint sets of bits. Write $b_*$ for the largest letter length and
+$N_*$ for the total description length including the layout. The
+alphabet cost is at most $2^{b_*}$ per position.
+
+\begin{lemma}\label{linear}
+The residuals $R$, the decoded input and the readout on a proposed
+word can be computed as linear outputs of one polynomial-dimensional
+state over $\bin$. Each current letter acts by a linear map depending
+on its position. The maps are constructible in time $2^{b_*}
+N_*^{O(1)}$.
+\end{lemma}
+\begin{proof}
+Introduce the formal column $p=(1,a,v,z)^{\mathsf T}$, using scalar
+entries. Store a coefficient row $Y_i$ for each computed $y_i$.
+Equation (2) gives the row for $Mx_0+b+Uz$ in advance. Add the
+specified combination of earlier rows and multiply by the now
+known bit $\ell_i(a)$. Use the result for $Y_i$ even if its row
+mentions bits of a future letter. Thus $y_i=Y_ip$ upon evaluation
+at the complete word. No value of a future bit was needed.
+
+The rows, a constant and the bits read so far (zero elsewhere)
+undergo an affine update for each fixed letter. Adjoin all pairwise
+products of state coordinates. Affine substitution now acts linearly
+on this enlarged vector, including the constant. At the end every
+$Y_ip$ is a linear output in these coordinates. Apply (1) and the
+affine readouts.
+\end{proof}
+
+\sub{A first exact algorithm}
+Write $R_j$ for the individual checks. Search for a word where
+\[
+                         f\prod_j(1+R_j)=1 .
+\]
+This is a linear readout on the $(1+d+k)$-fold tensor power of the
+state. Start with the initial vector. At each position extend a
+basis of reachable vectors by every letter, then keep a basis from
+those extensions. Linearity preserves the span. Retain the actual
+prefix with each survivor. A nonzero final readout occurs on a
+survivor, which supplies the input by (1).
+
+\lead{Cost} Exact search takes $2^{b_*}N_*^{O(1+d+k)}$ time,
+even for a single accepting input. Redundant checks can first be
+removed by finding the span of reachable residual vectors and
+choosing independent coordinate projections on it.
+
+\topic{Sharing prefixes with the same equations}
+\noindent At layer $i$ each prefix $p$ leaves the same set of unread
+positions. Define a space of functions of those suffixes $u$ by
+\[
+              \mathcal S_p=\spn\{u\mapsto R_j(pu):1\le j\le d+k\}.
+\]
+Discard a space containing the constant one. Such a prefix has no
+valid completion. Equal spaces have identical sets of valid suffixes.
+In particular $\mathcal S_{p\alpha}$ is obtained by restricting each
+function to suffixes starting with the letter $\alpha$. This operation
+depends only on the space. At the final layer the zero space accepts.
+
+\begin{theorem}\label{graph}
+Let $W$ be the maximum number of distinct surviving spaces in a layer,
+after the stated pruning. A deterministic algorithm builds a layered
+graph for exactly the valid words and finds an accepting input or
+certifies that none exists in time $2^{b_*}\operatorname{poly}(N_*,W)$.
+\end{theorem}
+\begin{proof}
+Write $H_i(\alpha)$ for the state maps of Lemma~\ref{linear}, $O$
+for the residual readout matrix with a constant-one output appended,
+and $s_p$ for the state at $p$. For each layer choose a basis of
+the matrices
+\[
+                         O H_{\rm last}(u_{\rm last})\cdots
+                               H_{i+1}(u_1)
+\]
+from actual suffixes. Start at the end with $O$. Move backwards by
+right multiplication by each possible next matrix and Gaussian
+elimination. The matrix space has polynomial dimension.
+
+Evaluate the rows on $s_p$ for each basis suffix. Taking a linear
+combination of output rows and evaluating on this list is faithful
+even when comparing \emph{different} prefixes. A difference of two
+such functions is linear in the suffix matrix and vanishes on all
+suffixes if it vanishes on the basis. Row reduction on this common
+list therefore gives a canonical description of $\mathcal S_p$ and
+an exact test for the constant one.
+
+Expand one representative of each surviving space by all letters.
+This constructs the graph. To search, propagate a basis of reachable
+states \emph{per vertex} as on page 3, preserving actual prefixes.
+The common valid suffix language justifies the merge. At accepting
+vertices test $f$, which was left out of the equations.
+\end{proof}
+
+\sub{Why the constant row matters}
+A pending equation equal to one everywhere rules out a prefix
+even if its coefficients on future variables vanish. The extra row
+makes this visible on the common basis. Conversely, the test can
+keep prefixes with no valid continuation. It is the final zero-space
+test that enforces every equation.
+
+\topic{Deciding from part of the graph}
+\noindent A layered graph here starts at one vertex and reads one
+letter per layer. At most one edge of a given label leaves a vertex.
+A word is selected if it follows a path to a designated final vertex.
+Missing edges are allowed.
+
+\begin{theorem}\label{part}
+Given such a graph, one can certify that all selected words are valid
+or return an invalid selected word. In the valid case one can count
+the distinct inputs covered and find one that accepts if one exists
+among them. The cost is polynomial in the circuit, layout and explicit
+graph sizes, constructing just the letter maps used.
+\end{theorem}
+\begin{proof}
+Propagate bases per vertex as on page 4. At each designated vertex
+test every residual row on every retained vector. A violation comes
+with a path. If there is none, the rows vanish on the entire reachable
+span. Test $f$ in the same way. Count paths by integer addition along
+the layers, counting parallel edges separately. Determinism and the
+bijection of page 2 make this precisely the number of distinct inputs.
+Counts need at most one more bit than the word length in bits.
+\end{proof}
+
+\boxnote{\textbf{The strict threshold.} Suppose the circuit is zero
+or has at most $2^h$ zeros. If a valid graph covers more than $2^h$
+inputs, failure to find an acceptance proves that the circuit is zero.
+Any acceptance is a witness regardless of the count. Otherwise the
+algorithm may have to report that the graph is insufficient.}
+
+\sub{Ways to find a partial graph}
+One can drop any vertices or edges while constructing the graph of
+Theorem~\ref{graph}. Preserve the final zero-space test. A polynomial width
+cap gives polynomial time for logarithmic letter lengths. This rule
+guarantees soundness for every choice of deletions. The count can
+fall below the required threshold.
+
+Alternatively, present allowed letters directly as on pages 8 and
+10. The verification works for any proposed graph and requires no
+reason for the proposed deletions. Keeping just the readout in the
+basis search after validity has been verified lets one graph serve
+every affine readout of the run.
+
+\topic{The cost of changing the gate order}
+\noindent For fixed controls, $J$ and gate order, we can minimize
+$k$ on page 2 over \emph{both} the choice of lift $X$ and the
+strictly lower triangular matrix $T$. This does not optimize the
+controls or their order.
+
+\begin{proposition}\label{cost}
+Choose $X_0$ with $C_JX_0=D_J$. Put $B_0=N+MX_0$, let $b_i$
+be its $i$th column and set
+\[
+        U_i=M\ker C+\spn\{e_j:j>i\}\subseteq\bin^s .
+\]
+The optimum is the number of indices $i$ with
+\[
+                b_i\notin U_i+\spn\{b_j:j>i\}.             \tag{3}
+\]
+An optimal choice and a rank factorization can be found by elimination.
+\end{proposition}
+\begin{proof}
+The possible columns of $B+T$ are independently $b_i+U_i$.
+The first summand of $U_i$ changes the lift and the second changes
+$T$. Work from right to left. Since $U_j\subseteq U_i$ for $j>i$,
+the span of the later chosen columns modulo $U_i$ is independent
+of past choices. Condition (3) forces a rank increase. Otherwise
+choose a column in the span already obtained. The representations
+of the differences supply $X$ and $T$.
+\end{proof}
+
+\sub{Many gates without a fresh raw input}
+Let $n=2m$ and use inputs $p_i,q_i$. Form $u_i=p_iq_i$,
+$S=\sum_j u_j$, and then
+\[
+             w_i=(q_i+S)(p_i+w_{i-1}),\qquad w_0=0 .
+\]
+Take controls $p_i$ and $q_i+S$ in that order by families. All $w_i$
+must follow the entire first family, so none increases the span of
+raw operand rows in the \hrefp{escape}{9}{earlier gate algorithm}.
+Here $d=0$. Substituting $q_i=a_{m+i}+S$ puts an all-ones square
+on the first $m$ rows and columns of $B$. The remaining dependence
+is strictly lower triangular. Hence $k=1$ suffices and the diagonal
+forces at least one. Page 3 gives exact polynomial search for every
+affine readout. The future control $a_{m+i}$ illustrates why the
+coefficient rows are needed.
+
+\sub{One check can still require many vertices}
+Read $p$ first, then $a_{m+i}$, then the correction bit $z=S$.
+The pending equation is
+\[
+             \sum_i p_i a_{m+i}+(1+\textstyle\sum_i p_i)z=0.
+\]
+Distinct $p$ give different nonzero linear forms, hence different
+kernels. A deterministic graph for all valid words in this order
+requires $2^m$ vertices after $p$. The tensor algorithm needs only
+two factors.
+
+\topic{A singular system at every acceptance}
+\noindent Fix $0<\beta<\min(\epsilon,\delta)$ with $0<\epsilon,\delta<1$.
+Set $L=\lfloor n^\beta\rfloor$ and $h=\lfloor n^\epsilon\rfloor$.
+Use raw bits $p_1,\ldots,p_n$ and form
+\[
+ a_1=p_1,\qquad u_i=a_i p_{i+1},\qquad
+ a_{i+1}=p_{i+1}+u_i \quad(1\le i<n).
+\]
+Accept if $\wt(a)>L$. A threshold can be computed with control $a_i$
+at each update. Store flags $s_j$ for weight at least $j$ so far,
+initially zero for $1\le j\le L+1$, with $s_0=1$. Update simultaneously
+by $s'_j=s_j+a_i(s_{j-1}+s_j)$. Use $s_{L+1}$ at the end.
+The full binary cost is $O(nL)\le n^{1+\delta}$ for large $n$.
+
+\sub{The promise and the obstruction}
+An input of weight at most two rejects for large $n$, since $a_i\le p_i$.
+For fixed $a$ the defining equations become
+\[
+                       (1+a_i)u_i=a_i a_{i+1}.
+\]
+Thus a word of controls is feasible precisely when it has no adjacent
+ones. Each one before the last position contributes one free bit.
+The flag equations are triangular and introduce no further choices.
+The number of rejecting inputs is at most
+\[
+             2^L\sum_{j=0}^L\binom nj \le 2^{\,O(L\log n)}\le 2^h
+\]
+for large $n$. Every acceptance has nullity at least $L$ in this
+system. A search restricted to bounded nullity here misses them all.
+
+\sub{An exact graph of width two}
+In (2) put $z_i=u_i$ as a deferred equality, computing
+$u_i=a_i(a_{i+1}+z_i)$. This uses the identity correction on the
+first $n-1$ products and a triangular update on the flags. Read
+$(a_i,z_i)$ together, ending with $a_n$. When $a_i=0$ require
+$z_i=0$. When $a_i=1$ allow either $z_i$ and require $a_{i+1}=0$.
+The only pending condition after a surviving prefix is this possible
+zero on the next bit. Future equations are the same at each fixed
+layer. Even the spaces on page 4 therefore have width at most two.
+The graph covers all $2^n$ inputs.
+
+\lead{Two complementary tests} In this layout the $n-1$ residuals
+are independent functions. Setting all $a_i=0$ gives every vector $z$
+as the residual. Thus bounded residual rank and bounded graph width
+can each hold when the other test is expensive.
+
+\topic{How much do invertible systems cover?}
+\noindent Suppose $r=g$, and $B$ of page 2 is block lower triangular
+in the control order, now allowing arbitrary diagonal blocks. Write
+$B_{jj}$ for such a block, $E_j(\alpha)$ for the diagonal of the
+control values $\ell_i(\alpha)$ in that block, and
+\[
+       A_j=\{\alpha:I+E_j(\alpha)B_{jj}\text{ is invertible}\}.
+\]
+Use no correction bits. For each $\alpha\in A_j$ solve the block by
+left multiplication by the displayed matrix's inverse. Its right side
+is $E_j(\alpha)$ times the affine operand rows from (2) including
+earlier blocks. This still updates coefficient rows affinely for each
+fixed letter. There are no omitted checks. Equation (1) and the
+original acyclic evaluation give a bijection on this restricted set.
+
+\begin{corollary}\label{regular}
+In time $2^{b_*}N_*^{O(1)}$ one can search exactly
+$2^{n-g}\prod_j|A_j|$ distinct inputs for acceptance. If this count
+exceeds $2^h$, the search decides the promised case.
+\end{corollary}
+\noindent Use every free bit $v$ and exactly the listed controls. The
+readout test is the basis algorithm of page 3. No inverse is applied
+to a singular matrix.
+
+\sub{A bound without counting each letter}
+If every $A_j$ is nonempty, coverage is at least
+$2^{n-\sum_j\rk B_{jj}}$. Indeed, expand the determinant by principal
+minors. Terms of order above $\rk B_{jj}$ vanish and each remaining
+term uses at most that many affine factors. In the multilinear
+polynomial for a nonzero determinant, fix all bits outside a monomial
+of highest degree arbitrarily. Its coefficient survives, so at least
+one completion succeeds. Multiply the resulting bounds.
+
+\sub{A count of $2^{3n/4}$}
+Use $m$ groups of four input bits $p_1,p_2,q_1,q_2$ each, so $n=4m$.
+Within a group set $u_i=p_iq_i$, $S=u_1+u_2$ and take controls
+$(p_1,p_2,q_1+S,q_2+S)$. The diagonal system on $u$ has determinant
+$1+p_1+p_2$. Thus eight of the sixteen control letters work.
+Appending the threshold updates of page 7 within each group keeps
+the same determinant. The count is $8^m$.
+
+For example, accept at control weight above two. A raw word of
+weight at most two keeps its weight, since a nonzero $S$ then only
+swaps the two $q$ bits. Each singular group has at most two preimages
+and requires a nonzero $p$ bit. At most two groups of a rejecting
+control word can be singular. There are at most
+$4(1+n+\binom n2)$ rejecting inputs, so the criterion applies for
+large $n$ and $h=\lfloor n^\epsilon\rfloor$, $0<\epsilon<1$.
+
+\topic{A lower bound in every order of fixed controls}
+\noindent The next example separates full coverage from the small
+fraction that suffices. A graph may read auxiliary bits interleaved
+with the controls. It must read each of the specified control bits
+once, in a fixed order of blocks of at most $O(\log n)$ bits.
+
+\begin{theorem}\label{lower}
+For all sufficiently large $n$ divisible by six there is a circuit
+of binary size $O(n)$ with $n$ specified controls and the following
+properties. It rejects all inputs of weight at most two and has only
+$O(n^2)$ rejections. A layered graph selecting only valid words and
+having width $W$ covers at most
+\[
+                            W\,2^{n-\Omega(n)}
+\]
+inputs, in every such order. In one order a graph of width one
+covers $2^{n/2}$ inputs.
+\end{theorem}
+
+\sub{A graph of bounded degree}
+Put $m=n/2$. Take a bipartite graph on $m+m$ vertices of maximum
+degree $D=16$ in which every two opposite sets of size $m/3$
+have an edge between them. To see existence, superpose $D$
+independent random perfect matchings and suppress repeated edges.
+For fixed sets the chance of no edge is at most
+$(1-1/3)^{Dm/3}\le e^{-Dm/9}$. The union bound costs at most
+$4^m$, giving a product below one. This is an existence argument.
+
+\sub{The circuit}
+Use raw inputs $p_i$ on the left and $q_j$ on the right. The controls
+are all $p_i$ and the bits
+\[
+                      a_j=q_j\prod_{i\sim j}(1+p_i).
+\]
+Process left vertices in order. At vertex $i$ update every incident
+current value $w_j$, initially $q_j$, by $w_j\gets w_j+p_iw_j$.
+Thus the final $a_j$ is $q_j$ plus a sum of product wires. Use the
+threshold of page 7 on the $n$ controls with cutoff two.
+Weight cannot increase. For a rejecting control vector, at most
+$2D$ right bits can be masked, giving at most
+$2^{2D}(1+n+\binom n2)$ rejecting inputs. Setting each masked $q_j$
+to zero shows that the feasible controls are exactly the independent
+sets of the bipartite graph.
+
+\topic{How many inputs can pass through a vertex?}
+\noindent Cut the reading order just after at least $m$ controls
+have been read for the first time. At most $O(\log n)$ additional
+controls have been read. Of the two sides of the bipartite graph,
+one has at least $m/2$ vertices already read. On the other side at
+least $m/2-O(\log n)$ are unread. There is a crossing matching of
+size at least $m/10$ for large $m$. Otherwise remove the endpoints
+of a maximal matching between these sets. Both remaining sets
+have size at least $m/3$, contradicting the edge property.
+
+\sub{A zero forced on each matching edge}
+Fix a vertex at this cut on a selected path. Every prefix reaching
+the vertex along a selected path can be concatenated with every
+selected continuation from it. On each matching edge, if both
+endpoints could separately take value one on these paths, splicing
+would give a selected word with adjacent ones. That contradicts
+validity. At least one endpoint per edge must therefore be zero on
+all paths through the vertex.
+
+Each of the resulting distinct controls uses at most $D+1$ raw bits.
+Each raw bit occurs in at most $D+1$ such supports. Greedily take
+at least $m/(10(D+1)^2)$ of the forced controls with pairwise disjoint
+supports. On a uniform raw input they are independent, and each
+is one with probability at least $2^{-(D+1)}$. Thus the fraction of
+all inputs passing through this vertex is at most
+\[
+             \big(1-2^{-(D+1)}\big)^{m/(10(D+1)^2)} .
+\]
+Summing over the cut gives the asserted bound.
+
+\sub{A width-one alternative for the decision}
+Use the gate order from page 9, with flag updates in control order.
+In (1) substitute $q_j=a_j+\sum_{i\sim j}y_{ij}$, where $y_{ij}$
+is the product used in the corresponding mask update. In (2) put
+this sum in a correction bit $z_j$ instead, retaining earlier mask
+updates in $T$. Fix all $p_i$ and $z_j$ to zero and allow every
+$a_j$. Then all mask products vanish, all equations hold and exactly
+$2^m$ inputs are covered. This proves Theorem~\ref{lower}.
+\hfill$\square$
+
+\lead{Scope} The bound fixes the controls. It does not prevent
+different coordinates, other search algorithms or small partial
+graphs. The last graph decides the promise for $h<m$.
+
+\topic{When even partial coverage is too expensive}
+\noindent Can we always choose different operands and a small graph
+that covers more than the exception budget? Here is a limitation of
+that strategy. We allow a graph to select invalid words too, provided
+the checks take few distinct values on the entire selection. This
+includes the tensor test of page 3 with few checks.
+
+\begin{theorem}\label{obstacle}
+Fix rational $0<\delta<1$. For every sufficiently large $n$ there
+is a polynomial-time constructible binary circuit of size at most
+$n^{1+\delta}$ on $n$ bits. It rejects all inputs of weight at most
+two and has only polynomially many rejections. It contains a list of
+products, each with a private input on which replacing its value by
+zero changes the answer.
+
+For each listed product choose either operand or their sum as a
+control value. Allow a fixed bit to be added. In any encoding
+of page 2 considered here, each chosen value is an affine function
+of one control block as a formal identity. For example $uv=u(u+v)+u$
+allows a change of operand with an affine adjustment. The block assignment, bit coordinates,
+auxiliary bits and reading order are arbitrary subject to this rule.
+
+If a graph of width $W\ge 1$ with at most $b_*$ bits per letter
+selects words on which the residual vector takes at most $2^\rho$
+distinct values, then its valid selected words cover at most
+\[
+             2^{\ell+3}\big(W\,2^{b_*+\rho+1}\big)^{17},
+             \qquad \ell=\lceil 2\log_2 n\rceil .             \tag{4}
+\]
+\end{theorem}
+
+\sub{What this excludes}
+For a graph selecting only valid words take $\rho=0$. Even if the
+residuals on selected words span a space of dimension $O(\log n)$,
+polynomial width and logarithmic letters cover only polynomially
+many inputs. For $h=\lfloor n^\epsilon\rfloor$ with $0<\epsilon<1$,
+crossing the threshold requires
+$\log_2 W+b_*+\rho=\Omega(h)$. A polynomial union of graphs of
+the indicated small sizes still fails, even with separate layouts.
+
+\boxnote{\textbf{What this leaves open.} A graph covering a single
+input can suffice if that input accepts. Equation (4) obstructs a
+guarantee based on the \emph{number} covered. A search can exploit
+the readout, replace whole subcircuits or change what is recorded.}
+
+\topic{A code that survives the operand choices}
+\noindent Reserve $\ell$ address bits and two switches. Write
+$N=n-\ell-2$ for the number of remaining bits, the data $u$.
+We construct $L$ pairs of linear forms on the data. For any choice
+of one of the three nonzero combinations per pair, let
+$\Phi:\bin^N\to\bin^L$ be the resulting map without constants.
+We require
+\[
+ \left|\{u:\supp(\Phi u)\subseteq I\}\right|\le 2
+                   \quad\text{whenever } |I|<L/8 .           \tag{5}
+\]
+
+\sub{An evaluation grid}
+Choose a fixed integer $t>2/\delta$, put $K=\lceil N^{1/t}\rceil$
+and $m=6tK$. Work over a field of size $Q$, the least power of two
+at least $m$. Use the first $\log_2 Q$ data bits as the constant
+coefficient of a polynomial in $t$ variables of individual degrees
+below $K$. Put the remaining bits in distinct other coefficients
+as zero or one and fill unused positions with zeros. There are
+$K^t\ge N$ positions. Evaluate on the product of $t$ copies of
+an $m$-element subset of the field.
+
+For nonzero data the fraction of nonzero evaluations is at least
+$(1-(K-1)/m)^t>5/6$. Indeed take the leading nonzero coefficient
+in the last variable, apply induction to it and use the univariate
+root bound on every surviving line.
+
+\sub{All pairs at each grid point}
+Take all unordered pairs of distinct nonzero binary linear forms on
+the field value. Each pair is independent on the data since the
+constant coefficient alone maps onto the field at every point.
+Here $L=m^t\binom{Q-1}{2}$.
+
+For independent binary data vectors $u,v$, the evaluations of
+$u,v,u+v$ are all nonzero at more than half the grid points. At
+each of these points the first two values are binary independent.
+Two uniform independent draws from the full dual, allowing zero
+and repetitions, give a nonsingular two-by-two evaluation matrix
+with probability $6/16$. Conditioning on distinct nonzero forms
+can only increase this fraction. On every such pair, any of the
+three choices is one on at least one of $u,v$. Thus the union of
+their chosen supports exceeds $3L/16$. The subspace in (5) has
+dimension at most one, as required.
+
+\topic{Products with a private input}
+\noindent Compute the product of each of the $L$ pairs. Let
+$G_j(u)$ be the product at address $j$ and use zero for an unused
+address. With switches $s_1,s_2$, use the readout
+\[
+                \ind[\wt(u)>2]\ \lor\ s_1s_2G_j(u).
+\]
+Weight at most two on the full input forces rejection. The number
+of rejections is at most $2^{\ell+2}(1+N+\binom N2)$. Each pair
+defines a rank-two linear map. Two independent columns suffice to
+realize $(1,1)$, so there is a word of weight at most two on which
+the product is one. Use its address and both switches. Only this
+product is selected and changing its value changes the answer.
+This is a property of the specified circuit, without any minimality
+claim for computing the same function.
+
+\sub{Counting all binary gates}
+Perform the evaluation one variable at a time. At each of the $t$
+steps there are at most $m^{t-1}$ lines with $K$ coefficients and
+$m$ desired values. Each fixed field multiplication is binary
+linear, so a line costs $O(mK\log^2 Q)$ gates. At each grid point
+all linear forms and products cost $O(Q\log Q+Q^2)$ gates.
+A binary selection tree with zero on unused addresses costs
+$O(L\log n)$ gates after dropping all-zero subtrees. Each of the
+$L$ occupied leaves has at most $\ell$ ancestors. Weight above two costs $O(n)$ by page 7.
+Together these cost
+\[
+         O_t\big(n K\log^2 n+nK^2\log n\big)=o(n^{1+\delta}).
+\]
+In particular $L<2^\ell$ for large $n$. An irreducible polynomial
+of degree $\log_2 Q$ can be found by trial division in time
+polynomial in $Q$. This also gives uniform field operations.
+
+\sub{The identity used for invalid words}
+The local proposed values of the chosen operands, with their
+fixed constants removed, form a word $E=Ha+e$. By the formal
+identity, $H(Cx+Dy+c)+e=\Phi u$ for all $x,y$, with $u$ the data
+part of $x$. Even for a proposed run that fails the checks,
+\[
+                     E=\Phi u+H(a+Cx+Dy+c).                 \tag{6}
+\]
+The term in parentheses is determined by $R$, since the rows in
+$J$ vanish. This observation allows the splicing argument to use
+a path that is itself invalid.
+
+\topic{Counting the paths that can be useful}
+\noindent Charge each of the $L$ chosen values to its unique letter
+in the layout, assigning one letter in case of a choice. Partition
+the sequence into consecutive pieces. A letter of charge at least
+$L/8$ stands alone. Else take the longest next piece of total
+charge strictly below $L/8$. Any two consecutive pieces have
+combined charge at least $L/8$, so there are at most 17 pieces.
+
+\sub{Splicing inside one piece}
+Group selected paths by their vertices at the ends of the pieces.
+There are at most $W^{17}$ groups. Fix a nonempty group and a
+reference path. In a heavy singleton the local values have at most
+$2^{b_*}$ possibilities. For a light piece with charged set $I$,
+splice its segment from any path in the group into the reference
+path. The result is selected because the endpoints agree. Outside
+$I$ its vector $E$ is fixed.
+
+For each of at most $2^\rho$ possible residual values of the spliced
+word, (6) fixes the translate of the code. Any two data vectors
+giving that residual and the prescribed exterior differ by a vector
+in (5). Thus there are at most $2^{\rho+1}$ local patterns. This
+counts every pattern originally seen in the group, since the splice
+keeps the letters of the chosen piece.
+
+Multiplying these bounds controls the number of full $E$ vectors.
+On valid words (6) reduces to $E=\Phi u$. By (5) with $I$ empty,
+each such vector has at most two data preimages. The address and
+switches contribute at most $2^{\ell+2}$. This proves (4).
+\hfill$\square$
+
+\sub{A consequence for the rank algorithm}
+Select every word using one vertex per layer. The bijection covers
+$2^n$ inputs, so for $b_*=O(\log n)$ the residuals must span a
+space of dimension $\Omega(n)$. In particular reducing to a basis
+of check rows before the tensor test cannot give a bounded number
+of checks here. The same count applies to any graph of polynomial
+width covering $2^{\Omega(n)}$ inputs.
+
+\lead{Locality matters} The proof uses a fixed letter for each
+chosen value. Allowing an operand to be reconstructed from many
+separate letters can invalidate the bound on what changes in a splice.
+
+\topic{Preserving an arbitrary underlying decision}
+\noindent The example on page 13 is easy to decide. The same
+counting obstruction can accompany an arbitrary test $D$ on $r$
+bits promised either empty or at least half accepting. We give
+the transfer explicitly to specify what is retained.
+
+\begin{corollary}\label{transfer}
+Fix rational $0<\epsilon,\delta<1$. From $D$ one can construct
+in deterministic polynomial time a circuit of size at most
+$n^{1+\delta}$ that rejects every word of weight at most two.
+If $D$ is empty, the circuit is empty. Otherwise it rejects at most
+$2^{\lfloor n^\epsilon\rfloor}$ inputs. Bound (4) holds in both
+cases, and every listed product has a private input in the latter
+case.
+\end{corollary}
+\begin{proof}
+Use the \hrefp{history}{8}{amplification construction, pages 8--12}
+with exponents $\epsilon/2,\delta/2$, on the $N$ data bits.
+Choose $n$ a sufficiently large polynomial in a size bound $s_0$
+including $r$. Then $N=n-O(\log n)$ meets the construction's length
+conditions, $r=o(n^\epsilon)$, and $(1+r^2)s_0=o(n)$. Let $A(u)$
+be the resulting test. It is empty in the empty case and otherwise
+has at most $2^{\lfloor N^{\epsilon/2}\rfloor}$ zeros.
+
+Split $u=(v,w)$ with $|v|=r$. Put
+$B(v)=\bigvee_{\wt(e)\le2}D(v+e)$ on $r$-bit shifts. Use
+\[
+ \big(\ind[\wt(w)>2]\land A(u)\big)
+ \ \lor\
+ \big(\ind[\wt(w)\le2]\land B(v)\land s_1s_2G_j(u)\big).
+\]
+The extra copies cost $O((1+r^2)s_0)$ gates. Both size and the
+weight guard follow. In the nonempty case at most
+\[
+ 2^{\ell+2}\left(2^{\lfloor N^{\epsilon/2}\rfloor}
+                   +2^r(1+N+\tbinom N2)\right)
+             \le 2^{\lfloor n^\epsilon\rfloor}
+\]
+inputs reject for large $n$. Starting at $(v_0,0)$ for any accepting
+$v_0$ of $D$, change at most two data bits to realize $(1,1)$ for
+a prescribed pair. Then $B(v)=1$ and $\wt(w)\le2$. Select that
+address with both switches on. This gives the private input.
+The proof of (4) never used the readout.
+\end{proof}
+\noindent For a generator satisfying the premise on every instance,
+composition preserves that quantifier. This transfer gives no
+hardness result for deciding the resulting instances.
+
+\topic{Leaving some products without a control}
+\noindent The obstruction suggests a change to the algorithm. Require
+a local control only for specified products. Suppose elimination and
+any deferred equalities give an ordered recurrence of the following
+form, together with the same bijection between valid words and inputs.
+Every affine argument may use the whole formal word and earlier
+products. Assign weight one to constants and word bits. Give affine
+combinations the maximum weight of their terms, with minimum one.
+\begin{itemize}
+\item A controlled gate multiplies an affine argument by a bit known
+from the current letter. Keep the weight of the argument.
+\item A product without a control multiplies two affine arguments.
+Add their weights.
+\end{itemize}
+The checks, decoder and readout are affine in the word and computed
+products. Let $D_*$ be the largest weight.
+
+\begin{proposition}
+For bounded $D_*$ the linear-state construction on page 3 and both
+graph algorithms still work in polynomial dimension, with arbitrarily
+many products without a control.
+\end{proposition}
+\begin{proof}
+Store coefficients in the formal word bits through the weight of
+each gate, reducing repeated powers. On a fixed letter, the new
+coefficients are affine combinations of old ones or sums of products
+of two old coefficients. Give every coefficient the weight of its gate.
+Each update has weighted degree at most its assigned weight, including
+when several gates are processed within the letter.
+
+Keep all monomials of weighted degree at most $2D_*$ in these
+coefficients and the word bits received so far. Substitution acts
+linearly on the lift. Evaluating a gate at the end uses one coefficient
+times a word monomial, of total weight at most $2D_*$. Both the
+coefficient list and the lift are polynomial for fixed $D_*$.
+\end{proof}
+
+\sub{Removing the obstruction on page 13}
+Take the raw bits as the word. Compute all listed products at weight
+two without a control. Read data bits for the threshold updates,
+then address bits to select the product. A binary selection
+$u+t(u+v)$ uses the current address bit $t$ at every node of its
+level. Fill unused leaves with zero. Apply the switches as controls.
+The final OR uses one product of weights one and two. Thus $D_*\le3$
+with no checks and every word valid. This layout searches the entire
+example. The arbitrary test on page 15 still needs its own treatment.
+
+\topic{Checks, scope and sources}
+\linespread{1.18}\selectfont
+\sub{Reproducing the finite checks}
+\noindent Run \texttt{python3 check\_gate\_boxes.py} and compare
+against \texttt{gate-box-results.txt}. The script checks the following
+steps independently on finite instances.
+\begin{itemize}
+\item Compare the suffix-space construction, the retained witnesses
+and the decoded inputs against exhaustive evaluation. Include the
+shared parity of page 6 and the chain of page 7.
+\item Compare the rank rule with brute force over all legal column
+choices on small matrices. Count regular inputs of the four-bit
+groups directly and inspect the singular fibers of the chain.
+\item Check the forced zeros at a cut on a small bipartite example.
+The small graph is only a test of the counting argument. Existence
+at large lengths follows from the estimate on page 9.
+\item On a twelve-point grid over $\mathbb F_{16}$, test the forced
+positions for every independent pair of differences and the private
+shifts for all 1,260 products at every anchor. Check the selection
+tree on their quadratic coefficients. Check (5) on a
+separate two-bit example for all local choices and single erasures.
+\end{itemize}
+
+\sub{Relation to other work}
+The \hrefp{escape}{9}{earlier gate algorithm} stores actual prefixes
+in the original order. Here we permit dependence on unread bits,
+carry coefficient rows, and defer specified equalities. Linear
+propagation of bases is standard in automata theory, see [T].
+The nested column choices on page 6 are a triangular minimum-rank
+completion calculation, compare [W]. The recent work [B] uses
+affine restrictions preserving two prescribed inputs to prove lower
+bounds. Our coverage counts use an encoding of circuit runs and do
+not require a common affine restriction on the raw inputs.
+
+\begin{description}[leftmargin=2.3em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[JR]}] S. Jukna and A. Razborov.
+\href{https://eccc.weizmann.ac.il/report/1996/037/}{Neither Reading
+Few Bits Twice nor Reading Illegally Helps Much} (1996). Code
+membership and branching-program lower bounds provide context
+for the separate partial-coverage question on page 11.
+\item[{[T]}] W.-G. Tzeng.
+\doi{10.1137/0221017}{A Polynomial-Time Algorithm for the Equivalence
+of Probabilistic Automata} (1992).
+\item[{[W]}] H. J. Woerdeman.
+\href{https://arxiv.org/abs/math/0608130}{A Matrix and its Inverse:
+Revisiting Minimal Rank Completions} (2006), Section 2.
+\item[{[B]}] G. Braulov, N. Chukhin, A. S. Kulikov, M. Levitskii,
+G. Levtsov, I. Mihajlin and A. V. Smal.
+\href{https://arxiv.org/abs/2612.22834}{Explicit Lower Bounds on
+Multiplicative Complexity} (2026), Lemma 3.4.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. ChatGPT (OpenAI) developed the arguments in this note,
+wrote the text and implemented the checks. The proofs await
+independent review. No claim of priority or formal verification is made.
+\end{document}
+

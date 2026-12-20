@@ -139,6 +139,17 @@ Keep one linear surjection $L$ from $m$ bits to $r$ bits. Each additional map ad
 - [Page 4](rank-one.pdf#page=4) constructs $(2+o(1))m$ changes for affine parities with up to $m/(\log m)^2$ truth-table errors, for $r=\lfloor m^\sigma\rfloor$ with fixed rational $0<\sigma<1/4$. The leading constant is optimal.
 - [Pages 5–8](rank-one.pdf#page=5) characterize exponential circuit hardness in $\mathsf E$ using public lists, even for a Fourier bound on balanced tests with a supplied accepting word. This also explains why a lower bound for those lists can coexist with an easy path in the [original sampler](history.pdf#page=9). The hardness hypothesis remains open and the arguments await independent review.
 
+## Searching a circuit through its gate operands
+
+[Research note, 17 pages](gate-boxes.pdf) · [LaTeX source](gate-boxes.tex) · [Finite checks](check_gate_boxes.py) · [Recorded output](gate-box-results.txt)
+
+Suppose a circuit on $n$ bits rejects every input or rejects at most $2^h$ inputs. Choose an operand of each multiplication, guess its value and check consistency with the wiring. Each input has one valid encoding. A deterministic layered graph selecting more than $2^h$ valid words suffices for decision, with an actual input on success.
+
+- [Pages 2–7](gate-boxes.pdf#page=2) give two exact searches. One uses few remaining equations. The other shares prefixes that leave the same space of equations on suffixes. A chain can require unbounded nullity at every acceptance and still use two states per layer.
+- [Pages 8–10](gate-boxes.pdf#page=8) count the inputs covered by invertible systems and separate full coverage from decision. For one choice of controls, full coverage needs exponential width in every order while a width-one graph covers $2^{n/2}$ inputs.
+- [Pages 11–15](gate-boxes.pdf#page=11) give a stronger obstruction for circuits of size $o(n^{1+\delta})$ for each fixed rational $0<\delta<1$. Even if either operand or their sum can be chosen independently at each listed product, polynomial width and logarithmic letters cover only polynomially many inputs when the graph selects valid words. This also applies with polynomially many residual values. The obstruction can accompany an arbitrary empty or half-dense test.
+- [Page 16](gate-boxes.pdf#page=16) leaves some products as formal polynomials. This handles the standalone example. The underlying arbitrary test remains open. The proofs await independent review.
+
 ## What a table of failed runs can tell us
 
 [Research note, 16 pages](records.pdf) · [LaTeX source](records.tex) · [Finite checks](check_records.py)
@@ -303,6 +314,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
 - In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
 - In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
 - In the [two-level query note](selectors.pdf#page=5), check the two descriptions for the same reply, the conditioning on an old draw and the distinction between an admissible intermediate table and a legal final table.
@@ -367,6 +379,9 @@ python3 check_rank_prefixes.py | diff -u rank-prefix-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode rank-one.tex
 pdflatex -halt-on-error -interaction=nonstopmode rank-one.tex
 python3 check_rank_one.py | diff -u rank-one-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
+pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
+python3 check_gate_boxes.py | diff -u gate-box-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -424,6 +439,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Low-weight Reed–Muller words](check_reed_muller.py) | Additive subspaces, dimensions of shortened codes, recovery with cancellations and first full affine rank | [reed-muller-results.txt](reed-muller-results.txt) |
 | [Rank tests](check_rank_prefixes.py) | Product law, shared projections, line cover, indexed tests, interpolation, nested kernels and prefix counts | [rank-prefix-results.txt](rank-prefix-results.txt) |
 | [Rank-one changes](check_rank_one.py) | Shortened evaluation codes, surjectivity, deletions, repeated shifts, sparse tests and exact Fourier cost | [rank-one-results.txt](rank-one-results.txt) |
+| [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |
