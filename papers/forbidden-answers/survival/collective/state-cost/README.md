@@ -16,6 +16,8 @@
 
 [Values hidden by one message, 12 pages](critical.pdf) · [LaTeX source](critical.tex) · [Critical number and edit checks](critical.py) · [Expected output](critical-expected.txt)
 
+[Inside the encoder, 16 pages](wires.pdf) · [LaTeX source](wires.tex) · [Circuit checks](wires.py) · [Expected output](wires-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -186,6 +188,21 @@ With at most two messages per value, a single message must occur at $\Omega(w^{\
 - [Theorem 5](critical.pdf#page=8) lets us prescribe the starting table and flip exactly $d_0$ bits in a set $W$ of at least $(2r+u)w+\epsilon m$ cells. For any fixed $0<\delta<1/2$ and $\delta|W|\le d_0\le(1-\delta)|W|$, some resulting table meets the displayed inequality with $(\log_2 w)^4$ in the denominator. The proof checks every block used by a nonzero coefficient.
 - [Page 11](critical.pdf#page=11) gives arrays where more than $D^2$ cells belong to minimal witnesses while each message covers at most $D$ values. This limits the inference from the number of participating cells alone. The arrays themselves admit a simple comparison.
 
+## What must change inside the encoder?
+
+The [ninth note](wires.pdf) looks inside a circuit on a single table. Split the rows into $B$ blocks. Each block uses either increasing order or one common permutation. A node's **profile** is its truth table on the $2^B$ choices. An occurrence is the value at the node itself or at a gate pin it feeds. A repeated use contributes another occurrence of the same profile.
+
+[Theorem 1](wires.pdf#page=2) gives two conclusions on the **same table and permutation** for every linear-size exact encoder, even at arbitrary output length. For example fix $h>0$ and $0<\epsilon<1$ and use the [logarithmic choice of $B$](wires.pdf#page=12).
+
+- If any two messages agree, even discarding $\lfloor n^{1-\epsilon}\rfloor$ occurrences after seeing all the computations leaves more than $2^{w^\eta}$ different gate profiles for a constant $\eta>0$. The conclusion holds in some region of any partition into at most $n^{1/4}$ regions fixed before the table and permutation are chosen.
+- If at most $w^h$ messages occur, the output has $\Omega(\log w)$ independent coefficient vectors of degree $\Omega(\log w)$ in the switches. With **one spare bit**, [Theorem 6](wires.pdf#page=11) forces this many independent vectors involving both $\Omega(\log w)$ switches and $\Omega(\log\log w)$ mask bits as the table varies under the same orders.
+
+[Pages 4–8](wires.pdf#page=4) check a dictionary per region. The verifier counts occurrences, breaks ties and assigns the exceptional instructions to slots in a unique order. [Pages 9–10](wires.pdf#page=9) instead predict a group of versions using only a small sample. The real encoder has to confirm a collision. On the exceptional row of the [eighth note](critical.pdf#page=11), the new test finds one.
+
+[Corollary 7](wires.pdf#page=13) gives an $\Omega(mw^{\sigma-\rho})$ gate bound for any fixed $0<\rho<\sigma$ under the two alternatives stated there. Which alternative holds may change from one family of orders to another. The unrestricted one-spare-bit problem remains open.
+
+[Theorem 8](wires.pdf#page=14) shows the limit of using length alone. At rank $2^a$ for $a\ge1$, the least possible maximum table degree of a term above the prescribed switch degree is exactly $a$ under the stated dimension conditions. The construction packs the messages of all tables into $m+1$ bits and handles every list. It does not bound the number of gates.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -223,6 +240,8 @@ python3 -B probes.py > probes-actual.txt
 diff -u probes-expected.txt probes-actual.txt
 python3 -B critical.py > critical-actual.txt
 diff -u critical-expected.txt critical-actual.txt
+python3 -B wires.py > wires-actual.txt
+diff -u wires-expected.txt wires-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -243,12 +262,14 @@ The probe checks enumerate 65,536 sets of cells against 16 linear maps and test 
 
 The critical number checks cover 32,768 sets in dimension four and 65,536 translated arrays with two messages per value. They compare 4,096 map extensions on short and long orientations. The signed sums agree in all 3,033 cases with sufficient budget. The edit checks include 12,160 parity settings, 64 tagged inputs and 175,689 coefficient checks. Leaving unused guesses free gives two instead of one in the control.
 
-Build all eight PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The circuit checks cover 78,125 possible time vectors, 360,448 regional dictionary choices and 576 circuits. On all 40,320 permutations of eight points, interpolation gives 8,064 predicted matches. The real checks reject every one. The script tests 1,773,184 rank inequalities and decodes all 65,536 four-row lists using all 512 messages. The twelve-bit table example attains rank four at table degree two.
+
+Build all nine PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done

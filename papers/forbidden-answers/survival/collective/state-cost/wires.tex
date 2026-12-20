@@ -1,0 +1,446 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What must change inside the encoder?},
+ pdfauthor={Kernel R},pdfsubject={Wire profiles and mixed differences of exact encoders}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What must change inside the encoder?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont What must change inside the encoder?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Fix a table and switch the order of its records independently in disjoint blocks. Each gate of an encoder now computes a Boolean function of the switches. We show that a linear-size exact encoder must either distinguish many orders or realize many distinct functions even after we discard an arbitrary set of $n^{1-\epsilon}$ wire occurrences, for fixed $0<\epsilon<1$. In the latter case its messages must contain independent terms of high degree in the switches. With one spare output bit we can require simultaneous high degree in the table. The arguments use two different tests for equal messages. One checks a compressed description of the entire computation. The other predicts where to look, then runs the real encoder. Neither test reads a reset value.
+
+\section{A consequence for arbitrary circuits}
+Put $n=2^w$ and $m=nw$. A list of $n$ records supplies a $w$-bit address and a $w$-bit mask at each position. The effect $T$ is the $m$-bit table of rowwise ORs at each address, with zero at missing addresses. An exact encoder satisfies
+\[
+               E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D').
+\]
+Count arbitrary two-input Boolean gates, with unlimited sharing, free constants and complemented wires. Only the encoder is charged. Consider $s\le Cm$ for fixed $C$.
+
+\textbf{One spare bit.} Fix $h>0$ and $0<\epsilon<1$. For all sufficiently large $w$, an exact $(m+1)$-bit encoder of this size has a table and $B=\Theta(\Log w)$ disjoint blocks, with two orders per block, on which at least one of the following holds.
+\begin{enumerate}
+\item More than $w^h$ different messages occur.
+\item Even after deleting any $\lfloor n^{1-\epsilon}\rfloor$ occurrences of node values, more than $2^{w^\eta}$ different Boolean functions of the switches remain at gates, for some $\eta>0$. In addition, $\Omega(\Log w)$ linearly independent output coefficient vectors involve both $\Omega(\Log w)$ switches and $\Omega(\Log\Log w)$ mask bits.
+\end{enumerate}
+Deleting an occurrence means omitting it from the count. It does not change the computation. The assertion about coefficients uses the same orders while the table varies. Even in the first case we obtain a mixed bound with at least one switch. Section~\ref{sec:scales} derives these statements. Corollary~\ref{th:direct} turns the two tests into a conditional $\Omega(mw^{\sigma-\rho})$ gate bound for any fixed $0<\rho<\sigma$. The unrestricted size question remains open.
+
+\topic{Two tests on the same input}\label{sec:setup}
+Take $B$ a power of two, $V=\F_2^B$ and $Q=2^B$. Partition the addresses into $B$ equal consecutive blocks. Within each block use increasing order or the same permutation $\pi$ of its rows according to one bit of $v\in V$. For each table $T$ write the records once each in that order. Define
+\[
+ F_T(v)=E(\text{these records}),\qquad A_* = |F_{T_*}(V)|.
+\]
+A node's \emph{profile} is the column of its $Q$ values at a fixed table. Count one node per gate, input bit or constant. Absorb the signs of incident wires into the gate operations. Discard nodes with no directed path to an output. Count a node value once at its source and once at each gate pin it feeds. Partition nodes arbitrarily into $Z\le n^{1/4}$ regions \emph{before} selecting $T_*$ and $\pi$. All occurrences of a node belong to its region.
+
+Work over $\F_2$ with squarefree monomials $v_S=\prod_{i\in S}v_i$. Let $M_d(T)$ have one row per $|S|>d$, equal to the coefficient vector of $v_S$ in $F_T$. Put
+\[
+ L=\text{bits per name},\qquad K=2^t,\qquad P=\sum_{i=0}^d \binom Bi.
+\]
+\begin{theorem}\label{th:joint}
+Use the tagged exponent $\sigma>0$ of Section~\ref{sec:tag}. Fix $0<\epsilon<1$. Let $2\le B=o(w)$, $1\le d<B$, $L\ge\lceil\Log(w+2)\rceil$, $L=o(w)$ and $1\le t\le B/3$ be integers with
+\[
+                  B\big(L^2+P^2+Kt^2\big)=o(w^\sigma).
+\]
+For every sufficiently large $w$ and every exact encoder of size at most $Cm$, of any output length, there exist a table $T_*$ and a permutation $\pi$ with both properties below.
+\begin{enumerate}
+\item If $A_*<Q$, every choice of at most $2^L$ profiles per region misses more than $\lfloor n^{1-\epsilon}\rfloor$ occurrences in total. The choices may depend on the entire computation.
+\item If $A_*\le Q/K^2$, then $\rk M_d(T_*)\ge t$.
+\end{enumerate}
+\end{theorem}
+Thus even after discarding the allowed number of occurrences, some region requires more than $2^L$ profiles. For bounded fan-out, deleting a node costs only a bounded number of occurrences.
+
+\textbf{What is observable?} Retain one bit per distinct output source, ignoring signs. Equality on these bits is exactly message equality. Full outputs are obtained by duplications and fixed complements, with a left inverse on the retained bits. This preserves ranks of all nonconstant coefficient rows. At most $s+2m+2$ bits need be compared.
+
+\topic{A place where every test fails}\label{sec:tag}
+Put $b=\Log B$, $p=w-b$ and $H=2^p=n/B$. The input to $\Tag_p$ consists of $H$ pairs $(j_i,z_i)$ and $H$ ordered words $y_j$, all fields of $p$ bits. It accepts if the tags form a permutation and $z_i=y_{j_i}$ for all $i$. We use the same external input as the first note~\cite{state,tag}. For some $\sigma>0$ and all large $p$, an exact trivalent bit tensor network over $\F_3$ for this predicate requires
+\[
+                        \Omega(Hp^{1+\sigma})=\Omega(mw^\sigma/B)
+\]
+vertices. A network multiplies tables on at most three bits and sums over internal bits. A Boolean verifier of size $g$ with $u$ input and guess bits gives a network of size $O(g+u)$ counting accepting guesses modulo three. Use gate graphs, equality trees for repeated uses, unary tables allowing either guess and a pin to one at the output. Its computed wires have unique values once the inputs and guesses are fixed.
+
+\subsection{The same instance in every block}
+In block $i$, prefix the addresses by the $b$-bit name of that block. The remaining fields depend on $v_i$ as follows, with $a$ the position within the block.
+\[
+\begin{array}{ccl}
+\toprule
+ v_i&\text{low address}&\text{mask}\\
+\midrule
+ 0&a& 1\,\Vert\, y_a\,\Vert\,0^{b-1}\\
+ 1&j_a&1\,\Vert\, z_a\,\Vert\,0^{b-1}\\
+\bottomrule
+\end{array}
+\]
+On rejection the two local tables differ. A missing address loses its leading one. If all addresses occur, a mismatch changes a payload. Consequently all $Q$ effects, hence all messages, are distinct. On acceptance we obtain exactly the family of Section~\ref{sec:setup}, with $\pi(a)=j_a$ and one common table $T_*$. Each input profile is a constant or a signed switch even on rejection.
+
+\subsection{Combining tests without counting a union twice}
+Construct two tests with Boolean answers $C_1,C_2$, both zero on rejection. Combine their networks as $1-(1-C_1)(1-C_2)$ using a constant-size selector expansion and input copies. Equivalently, if $C_1$ counts unique witnesses and $C_2$ is deterministic, accept with all guesses zero when $C_2=1$ and run the first verifier otherwise. The latter is what we use. If their total cost is $o(mw^\sigma/B)$, some accepting tagged input makes \emph{both} tests zero. Otherwise the combined network computes $\Tag_p$ exactly.
+
+\topic{How to pay for repeated instructions}\label{sec:sort}
+A profile can be very long. The first test gives each frequently occurring profile a short name and checks identical instructions together. To give every computation a unique description, it must also count the uses of each name.
+
+\begin{lemma}\label{lem:set}
+Given $N$ records of $a\ge1$ bits each, a fixed Boolean circuit can return their exact histogram with $2^a$ entries in
+\[
+                        O(Na^2)+2^{O(a)}
+\]
+gates. Each record may have an extra validity bit. Invalid records do not contribute.
+\end{lemma}
+\begin{proof}
+Put $U=2^a$ and $J=4U^2$. Split the records into batches of $J$, padding the last with invalid slots. Add one valid dummy of each possible key per batch. Sort by validity and key, valid records first. Scan the sorted records, restarting a binary count at each key change and adding one only for valid nondummies. Mark the last position of each valid key. A second sort moves those $U$ marked records to the front in key order. Their counts give the histogram for the batch, including zeros.
+
+Each record including its count uses $O(a)$ bits. The sorting networks of Ajtai, Komlós and Szemerédi~\cite{aks} use $O(J\log J)$ comparators per batch. Each comparison and exchange costs $O(a)$ gates. Including the scan this costs $O(Ja^2)$ gates per batch.
+
+Add the batch counts separately for each key in a balanced tree, padding the number of batches to a power of two $b$. At height $i\ge1$ a sum uses $O(a+i)$ bits. The cost over all keys is
+\[
+            O\left(U\sum_{i=1}^{\Log b} b\,2^{-i}(a+i)\right)=O(Uba).
+\]
+Since $b=O(1+N/J)$ the claimed bound follows. Empty lists return zeros.
+\end{proof}
+
+\subsection{Which records may be merged?}
+Suppose two AND gates in a region use the same ordered pair of profile names from the same two source regions. If their claimed answers have different names, keep both records. If their answers agree, checking one record imposes both constraints. Thus a gate record must include the destination name. The operation and the three region numbers are fixed in the wiring of the test.
+
+This calculation handles repeated instructions. Some gates can have unnamed profiles at their inputs or output. The next step moves just these instructions to a separate part of the verifier.
+
+\topic{A unique schedule for the exceptions}\label{sec:peel}
+Put $M=\lfloor n^{1-\epsilon}\rfloor$ and $R=\lceil n^{1-\epsilon/2}\rceil$. We need to gather at most $M$ marked sites among $N\le n^{1+o(1)}$ into $R$ slots. The selected sites are unknown when the circuit is built. Giving every site its full address as variable data would cost too much.
+
+\begin{lemma}\label{lem:route}
+Each site carries a fixed string of $O(w)$ bits and variable data of $O(L)$ bits. A Boolean verifier with guessed bits can gather all marked records, with validity flags, in
+\[
+                  O_\epsilon(NL+R\,2^{\epsilon w/4}w)
+\]
+gates and guess bits. It has exactly one accepting assignment for at most $M$ marks, and none otherwise. The slot order is determined by the marks.
+\end{lemma}
+\begin{proof}
+Give each site $q$ different candidate slots, for a fixed multiple $q$ of four larger than $16/\epsilon$. For all sufficiently large $w$ we can fix the wiring so every set of $k$ sites with $1\le k\le M$ has more than $3qk/4$ distinct neighbors. Indeed choose the sets of $q$ slots independently and uniformly. With $u=3qk/4$ the probability of any failure at size $k$ is at most
+\[
+ \binom Nk\binom Ru(u/R)^{qk}
+ \ \le\ \left[\frac{eN}{k}\,e^{3q/4}
+                       \left(\frac{3qk}{4R}\right)^{q/4}\right]^k .
+\]
+The bracket is at most $n^{1-\epsilon q/8+o(1)}$ uniformly in $k$. The sum tends to zero. This argument fixes a nonuniform graph, with no random choice by the verifier.
+
+Count marks with a balanced tree and reject above $M$. In a nonempty marked set of size $k\le M$, more than $qk/2$ slots have exactly one marked neighbor. Indeed the remaining occupied slots use at least two incidences each. Thus more than half the sites have a private slot. Remove all such sites in a round, assigning each to its least private slot. Repeat on the remainder. No used slot can be used again.
+
+There are at most $w+1$ rounds. Running a full scan for each round would be expensive. Instead guess one removal time per site and check the whole schedule locally as described next.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\topic{Moving a fixed address at low cost}\label{sec:route}
+\begingroup\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof of Lemma~\ref{lem:route}, continued}
+\begin{proof}
+Give unmarked sites time zero and require marked times in $[1,w+1]$. At each marked site $i$ check
+\[
+       r_i=1+\min_{b\sim i}\ \max_{\substack{j\sim b\\j\ne i}} r_j ,
+       \qquad \max\varnothing=0.
+\]
+Use the least minimizing slot. At time one this equation selects exactly the sites with a private slot. Inductively, among sites still present at round $r$, the equation says $r_i\le r$ precisely when some slot has no other remaining site. This forces the actual removal times and the selected slots. Conversely those times satisfy every equation. Prefix and suffix maxima in the fixed list of neighbors of each slot give the excluding maxima at total cost $O_\epsilon(N\Log(w+2))$.
+
+\textbf{Variable data.} Each slot has at most one selected neighbor. Mask the variable data at each incidence by its selection bit, then OR within each slot. This costs $O_\epsilon(NL+R)$ gates. An empty slot has zero data and a zero validity bit.
+
+\textbf{Fixed data.} Split the fixed string into chunks of $\lfloor\epsilon w/4\rfloor$ bits, padding as needed. For each slot and chunk, group the incident selection bits by their \emph{fixed} chunk value, using the wiring alone. OR within each group. At most one group is active. For each output bit take the OR of the groups whose value has that bit set. With $O_\epsilon(1)$ chunks this costs
+\[
+                         O_\epsilon(N+R\,2^{\epsilon w/4}w).
+\]
+In particular, we can carry the full site index and the indices of its parents without allocating $w$ variable bits at every site. This proves the lemma.
+\end{proof}\endgroup
+
+\subsection{Why the schedule matters}
+A verifier allowed to choose any injective assignment to candidate slots could count a correct computation several times. Three ways would already count as zero in the field of the tagged bound. The equations charge just one short time at each site. A large record is materialized only at a slot.
+
+The extra term $R\,2^{\epsilon w/4}w$ is $o(n)$. Later we can sort the collected records even with $n^{o(1)}$ bits per slot since $R=n^{1-\epsilon/2+o(1)}$.
+
+\topic{Checking the ordinary instructions}\label{sec:dict}
+The verifier has one site per node. A gate site includes the node and its two parents. An input or constant site contains only the node. These positions account exactly for the occurrences defined on page~\pageref{sec:setup}. Output sources are flagged at their own sites.
+
+\subsection{Canonical names}
+In each region keep the $2^L$ most frequent distinct profiles, or all if fewer occur. Break frequency ties by increasing lexicographic order of the profiles. Store the chosen rows in increasing lexicographic order. Call the remaining profiles exceptional. This choice minimizes the number of exceptional occurrences, even compared with dictionaries chosen after seeing all the node values.
+
+Guess the dictionaries as $2^L$ slots per region, one validity bit and $Q$ data bits per slot. Require a valid initial segment in strictly increasing order and zero data in unused slots. Guess one flag per node to indicate an exception and an $L$-bit name, pinned to zero for an exception. Share these guesses at every use of the node. Use Lemma~\ref{lem:set} to count ordinary names across all occurrences in each region. Require positive counts exactly at valid names. Count exceptional occurrences separately and reject above $M$.
+
+\subsection{The ordinary part of the verification}
+Mark a site if any of its positions is exceptional. At most $M$ sites are marked. For unmarked sites compute the following sets by testing positivity of histograms.
+\begin{enumerate}
+\item In each region collect input names with their block numbers and the two values at switch zero and one from page~\pageref{sec:tag}. Constants can use block zero and two identical bits. Check each present record against its dictionary row in every position.
+\item Group gates by truth table and by the three regions of the gate and its ordered parents. Within each group collect the triples of names. For each present triple apply the operation pointwise to the two parent rows and compare with the claimed row.
+\end{enumerate}
+Separately, in each region collect the names of all ordinary output sources, even those at marked sites. For each pair of distinct versions check equality at all these names. Keep the results for the final test.
+
+All ordinary lists together have $O(s+m)$ records of $O(L)$ bits in $O(Z^3)$ groups. Long rows are consulted only after grouping, when every candidate name is a fixed index. The total cost is $O((s+m)L^2)+Z^3 2^{O(B+L)}$, including guesses and dictionary comparisons.
+
+\topic{Checking the exceptional instructions}\label{sec:exceptions}
+Apply Lemma~\ref{lem:route} to the marked sites. Send the fixed node and region indices at each position, the operation, output flag and any block number. The variable fields are the names, exception flags and any two input values. Guess a full row for each position in a collected site. Pin unused fields and guesses to zero.
+\begin{enumerate}
+\item Check each collected instruction pointwise. Match ordinary positions to the dictionary by sorting them together with dictionary entries on region and name. Require equal rows at equal keys. For exceptional positions require equal rows at equal node indices by another sort. All uses of an exceptional node, including its own site, are present.
+\item Sort exceptional occurrences and valid dictionary entries by region and row. Forbid a row from appearing both ways. Count each run of exceptional rows. In its region require a full dictionary and require that the run ranks strictly after the worst retained row under the frequency rule. A header per region carries that cutoff through the scan. Empty regions need no cutoff.
+\item Complete the output comparisons using the exceptional output sources. Require some pair with agreement at \emph{all} sources, computing this OR deterministically.
+\end{enumerate}
+These sorts and scans use $O(R+Z2^L)$ records of $O(Q+w)$ bits. Sorting, counting and even checking all pairs of versions per record cost $(R+Z2^L)2^{O(B+L)}w^{O(1)}=o(n)$.
+
+\begin{lemma}\label{lem:unique}
+The verifier has one accepting guess if the messages collide and some dictionaries miss at most $M$ occurrences. Otherwise it has none.
+\end{lemma}
+\begin{proof}
+Each node has a consistent row. The site checks force the true input rows and then all gate rows by induction. Disjointness and the frequency checks force the chosen profile sets, the flags and the sorted dictionaries. Names are unique and the schedule and gathered rows are forced. Conversely the actual profiles in the canonical dictionaries and the prescribed schedule pass all checks whenever the budget and collision conditions hold.
+\end{proof}
+Since $Z^3\le n^{3/4}$, $2^{O(B+L)}=n^{o(1)}$ and $s\le Cm$, the first test has total size $o(mw^\sigma/B)$. On a false input exactness rules out a collision.
+
+\topic{Predicting a pair can give the wrong answer}\label{sec:predict}
+Write $F(v)$ for the retained bits of the message on version $v$ of any tagged input. Identify a point with its support. Evaluate the real encoder on the $P$ points of weight at most $d$. For $|S|\le d$ compute formally
+\[
+       c_S=\bigoplus_{U\subseteq S}F(U),\qquad
+       G(v)=\bigoplus_{\substack{S\subseteq v\\ |S|\le d}}c_S,
+       \qquad R(v)=F(v)+G(v).
+\]
+The first formula gives the true multilinear coefficients up to degree $d$ by inversion on the subset lattice. Over $\F_2$ this transform is its own inverse. The residual $R$ has exactly the coefficients above degree $d$. Consequently the span of its values equals the span of those coefficient vectors, since each set consists of linear combinations of the other.
+
+\subsection{A false match in dimension three}
+Let $F$ be the permutation of three-bit words that swaps $100$ and $011$ and fixes everything else. For $d=1$, the prediction satisfies
+\[
+     G(100)=011=G(010)+G(001)=G(011).
+\]
+The two true answers are different. This small example rules out treating a predicted match as a certificate of a real match.
+
+\subsection{A test with no promise on the prediction}
+Group all versions by equality of $G(v)$. If no group has $K$ members, return zero. Otherwise choose the group with least first member among those large enough, in binary order. Evaluate the real encoder on its first $K$ versions. Return one exactly when two of those real messages agree.
+
+\begin{lemma}\label{lem:rank}
+On a true input with $A_*\le Q/K^2$ and $\rk M_d(T_*)<t$, this test returns one. On any false input it returns zero.
+\end{lemma}
+\begin{proof}
+In the first case $R$ takes fewer than $2^t=K$ values. Therefore
+\[
+                |G(V)|\le |F(V)|\,|R(V)|< Q/K.
+\]
+A large enough group exists. On any chosen group, $F$ is a fixed vector plus $R$, so two of its first $K$ members have equal messages. In the second case all real messages are different, whatever the prediction.
+\end{proof}
+
+\topic{Testing predicted equality on short vectors}\label{sec:cost}
+Computing every $G(v)$ as a long message would cost too much. We need only the equivalence relation defined by their equality. We use the column calculation of~\cite{critical} on a different matrix.
+
+\subsection{Which linear combinations vanish?}
+Let $W$ have the $P$ sampled messages as rows, each shortened to the retained sources. There is a fixed vector $\lambda_v\in\F_2^P$ with $G(v)=\lambda_v^\top W$. Store a basis of the column space of $W$. Two predictions agree precisely when
+\[
+           (\lambda_v+\lambda_{v'})^\top u=0
+           \qquad\text{for every stored basis vector }u.
+\]
+To insert a column into a binary echelon basis, scan the $P$ pivot positions. At a leading one, subtract the previously stored column if available. Otherwise store the reduced vector there and stop this insertion. A bit signals whether to continue. Each pivot needs $O(P)$ gates, including the conditional update of its slot. All columns together cost $O((s+m)P^2)$ gates. Empty slots are zero.
+
+Compute all pairwise relations on the stored vectors. For each point count its equivalent points, then scan in order to select the first qualifying point and the first $K$ points equivalent to it. This takes $2^{O(B)}$ gates since $P,K\le Q$. Use a default list and a failure bit when no such group exists.
+
+\subsection{The cost of checking the prediction}
+Each selected version gives a real encoder input using $O(m)$ gates to select fields. Run $K$ copies of the circuit. Sort their retained messages lexicographically and check adjacent equalities, masking the result by the success bit. A sorting network with $O(Kt^2)$ comparators suffices~\cite{aks}. The total cost of the second test, including the first $P$ evaluations, is
+\[
+                  O\big((s+m)(P^2+Kt^2)\big)+2^{O(B)}
+                        =o(mw^\sigma/B).
+\]
+
+\begin{proof}[Proof of Theorem~\ref{th:joint}]
+Combine the tests as on page~\pageref{sec:tag}. At one accepting tagged input both answers are zero. If any two messages agree, Lemma~\ref{lem:unique} forces every choice of regional dictionaries to miss more than $M$ occurrences. If at most $Q/K^2$ messages occur, Lemma~\ref{lem:rank} forces the claimed rank. The argument selects the input only once.
+\end{proof}
+
+\topic{A spare bit forces dependence on the table}\label{sec:mixed}
+Keep the orders from Theorem~\ref{th:joint} fixed. Let $A(T)$ count all messages on permutations with one record per address at $T$. Exactness makes the sets for different tables disjoint. With $m+c$ output bits, averaging over all $2^m$ tables gives
+\[
+     \mathbb E_T A(T)\le 2^c,\qquad
+     \rk M_j(T)\le |F_T(V)|-1\le A(T)-1 \quad (j\ge0).
+\]
+Indeed each positive-degree row is a sum of an even number of messages. Subtracting a single reference message from each summand leaves it unchanged.
+
+Write $T_U=\prod_{i\in U}T_i$ using individual mask bits as variables, and expand
+\[
+              F_T(v)=\bigoplus_{S,U} b_{S,U}\,v_S T_U .
+\]
+The $b_{S,U}$ are vectors of output bits. The following estimate applies to \emph{any} family of orders fixed independently of the variable table, and any chosen base table.
+
+\begin{theorem}\label{th:mix}
+For every $j\ge0$ and integer $a\ge1$,
+\[
+ \dim\operatorname{span}\{b_{S,U}: |S|>j,\ |U|\ge a\}
+       \ \ge\ \rk M_j(T_*)-(2^a-1)(2^c-1).
+\]
+\end{theorem}
+\begin{proof}
+Choose $a$ independent uniform random $m$-bit directions $u_i$. Form the iterated binary difference
+\[
+             D=\bigoplus_{I\subseteq\{1,\ldots,a\}}
+                  M_j\left(T_*+\sum_{i\in I}u_i\right).
+\]
+The empty subset contributes $M_j(T_*)$. For every nonempty $I$ the argument is uniform, even though the arguments are correlated. Rank subadditivity applied to $M_j(T_*)$ as $D$ plus all the other terms gives
+\[
+              \mathbb E\rk D\ \ge\ \rk M_j(T_*)-(2^a-1)(2^c-1).
+\]
+A binary difference along a fixed direction reduces positive degree in the table by at least one and kills constants. Thus every row of every $D$ lies in the displayed span. Its dimension bounds the expected rank from above.
+\end{proof}
+The auxiliary tables can have arbitrary masks. Only the base table must have the marker pattern of the reduction. The expectation is used in the proof, with no sampling inside the tagged test.
+
+\topic{How large are the forced interactions?}\label{sec:scales}
+Suppose $K=2^t$ with $t\to\infty$ and $c$ fixed. On the table of Theorem~\ref{th:joint}, $\rk M_0(T_*)\ge t$ in either case. Indeed if $A_*>Q/K^2$, the differences from one fixed message span at least $\Log A_*>B-2t\ge t$ dimensions. These differences lie in the row span of $M_0$. Otherwise use the conclusion for $M_d$.
+
+Take $a=\lfloor\Log t\rfloor-c-1$, positive eventually. Theorem~\ref{th:mix} gives at least $t/2$ independent output coefficient vectors with at least $a$ table bits and a nonempty switch set. When $A_*\le Q/K^2$ the same conclusion holds with \emph{more than $d$} switches.
+
+\subsection{Logarithmically many switches}
+Fix $h>0$ and choose $0<\lambda<\min(1/4,\sigma/4)$. Put
+\[
+ t=\lfloor\lambda\Log w\rfloor,\quad L=\lceil 2w^\lambda\rceil,\quad
+ B=2^{\lceil\Log((h+3)\Log w)\rceil},\quad d=\lfloor \alpha\Log w\rfloor .
+\]
+Choose $\alpha>0$ sufficiently small that $\alpha\Log(4e(h+3)/\alpha)<\lambda/2$ and $\alpha<1$. Then $P\le(eB/d)^d\le w^{\lambda/2}$ eventually. All hypotheses hold and $Q/K^2>w^h$. After any allowed deletions some region still overflows. At most $2B+2$ profiles come from constants or input bits. Removing these leaves more than $2^{w^\lambda}$ distinct gate profiles in the overflowing region. This proves the assertion on page~1 with $\eta=\lambda$.
+
+In fact quotient the space of Boolean profiles by the subspace of polynomials of degree at most $d$. Each coset contains $2^P$ profiles. More than $2^{L-P}$ cosets must occur in that region, with the nonzero cosets supplied entirely by gates. This counts different high-degree parts, regardless of fan-out.
+
+\subsection{More switches with a fixed degree threshold}
+For fixed $d\ge1$ take $B=2^{\lfloor\beta\Log w\rfloor}$, $L=\lceil w^\eta\rceil$ and $t=\lfloor\gamma\Log w\rfloor$. Positive exponents with $\beta,\eta<1$ and
+\[
+              \beta+\max\{2\eta,2d\beta,\gamma\}<\sigma
+\]
+suffice. If an arbitrary $r$-bit summary of order permits at most $k$ messages per value at each table, $r+\Log k\le B-2t$ forces both conclusions. The summary need never be computed or recovered.
+
+\topic{A lower bound on deterministic gate count}\label{sec:direct}
+The tests also give a quantitative size bound. The two conditions below may apply to different families of orders of the same table. The verifier does not need to decide which condition holds.
+
+\begin{corollary}\label{th:direct}
+Fix $h>0$, $0<\rho<\sigma$ and $0<\epsilon<1$. Choose the parameters from page~\pageref{sec:scales} for logarithmically many switches, with $\lambda<\rho/4$. Put $a=\lfloor\Log t\rfloor-2$. Consider an exact $(m+1)$-bit encoder and fix its partition. For every choice of $T_*$ and $\pi$ in Section~\ref{sec:setup}, suppose at least one of the following holds.
+\begin{enumerate}
+\item Some pair of versions agrees and $2^L$ profiles per region cover all but at most $\lfloor n^{1-\epsilon}\rfloor$ occurrences.
+\item At most $w^h$ messages occur and the coefficient vectors with more than $d$ switches and at least $a$ table bits span fewer than $t/2$ dimensions for these orders.
+\end{enumerate}
+Then the encoder requires $\Omega(mw^{\sigma-\rho})$ gates. It may have arbitrary fan-out and depth.
+\end{corollary}
+\begin{proof}
+It suffices to treat $s\le mw^\sigma$. With $N=O(s+m)=n^{1+o(1)}$ the proof of Lemma~\ref{lem:route} is unchanged. The dictionary test accepts under the first condition. Under the second, Theorem~\ref{th:mix} gives
+\[
+           \rk M_d(T_*) < t/2+(2^a-1)< t .
+\]
+Since $w^h<Q/K^2$, the prediction test accepts. Thus the combined verifier accepts every true instance and rejects every false one. Its size, without assuming $s=O(m)$, satisfies
+\[
+ \Omega(mw^\sigma/B)
+  \ \le\ O\big((s+m)(L^2+P^2+Kt^2)\big)+o(n).
+\]
+Here $B(L^2+P^2+Kt^2)=O(w^\rho)$. Rearranging gives the result since $\sigma-\rho>0$.
+\end{proof}
+In particular the second condition alone suffices, with no restriction on the gate profiles. For example, suppose each table has at most $w^h$ messages. Terms depending only on the table may have unrestricted degree. Terms involving up to $d$ switches may also have unrestricted table degree. If every remaining term has table degree below $a$, the second condition holds with span zero.
+
+The first condition alone suffices even at arbitrary output length. The one-spare-bit average bound does not imply the pointwise hypothesis about $w^h$ messages. The next construction shows a separate limit of using the average to force higher table degree.
+
+
+\topic{The degree bound is sharp}\label{sec:sharp}
+Can the spare-bit budget alone force higher degree in the table? For ranks $2^a$ with $a\ge1$ we can attain the least possible degree, even under exactness on the full domain. No circuit size bound is imposed in this construction.
+
+\begin{theorem}\label{th:tight}
+Fix $a\ge1$, $D=2^a$, $m\ge(a+1)D$ and $B\ge a+d+1$ for $d\ge0$. Fix any $Q$ distinct orders as in Section~\ref{sec:setup}. Among exact $(m+1)$-bit encoders with $\rk M_d(0)=D$, the minimum possible maximum table degree of a term with more than $d$ switches is $a$.
+\end{theorem}
+
+\begin{proof}
+Theorem~\ref{th:mix} gives at least $D-(2^a-1)=1$ such coefficient at table degree at least $a$. To attain the bound use $D$ disjoint groups of $a$ table bits. Let $I_j(T)$ indicate that group $j$ is all zero. Write $S(T)$ for the set of hits. The mean number of hits is $D2^{-a}=1$.
+
+Use $a$ switch bits to select an index $j$ and another $d+1$ switch bits to enable the selection when all are one. Write $q_j(v)$ for the indicator of an enabled selection of $j$. At most one index is selected. Each monomial in $q_j$ has degree at least $d+1$.
+
+We will allocate each table a base message $b(T)$ and output
+\[
+           F_T(v)= b(T)+\sum_{j=1}^D I_j(T)q_j(v)e_j
+\]
+where $e_j$ toggles position $j$ in the last $D$ bits. Each table needs exactly $1+|S(T)|$ messages. At $T=0$ the variations are zero and the $D$ unit vectors. Their span has dimension $D$ and all nonconstant terms have more than $d$ switches. Since $\deg I_j=a$, this gives the claimed degrees provided the message sets can be made disjoint.
+
+\textbf{Why the average alone is insufficient for this construction.} All $2^{m+1}$ messages are needed. Arbitrarily numbering the messages could destroy the degree bound. We must pack translates of the specific sets $\{0\}\cup\{e_j:j\in S\}$ into the message space. We give that packing on the next page.
+\renewcommand{\qedsymbol}{}\end{proof}
+
+\topic{Packing the messages without changing the differences}\label{sec:packing}
+\begingroup\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof of Theorem~\ref{th:tight}, continued}
+\begin{proof}
+For each nonempty hit set $S$ of size $k$ there are
+\[
+                     N_S=(2^a-1)^{D-k}\,2^{m-aD}
+\]
+tables. Put $\ell=\lceil\Log(k+1)\rceil$. Pick a linear map $J_S:\F_2^D\to\F_2^\ell$ taking the $k$ specified unit vectors to distinct nonzero vectors including a basis. This is possible since $\ell\le k\le 2^\ell-1$. Other columns may be zero.
+
+Group the tables with this $S$ into groups of $2^{D-\ell}$, possible since $m-aD\ge D$. Give each group its own prefix of length $m+1-D$. Assign its tables bijectively to the suffixes in $\ker J_S$ as base points. Within a group, applying $J_S$ to a suffix distinguishes no change from each permitted change and identifies the flipped coordinate. Undoing that change recovers the base point. Thus the message sets are disjoint.
+
+There are enough prefixes. Indeed $2^{\lceil\Log(k+1)\rceil}\le 2k$ for every positive integer $k$. The total number of slots reserved, including unused suffixes at each prefix, is
+\[
+       \sum_{S\ne\varnothing} N_S 2^{\lceil\Log(|S|+1)\rceil}
+           \le 2\sum_S |S|N_S=2^{m+1}.
+\]
+The number of slots actually used is $\sum_{S\ne\varnothing}N_S(1+|S|)$. Assign the remaining $N_{\varnothing}$ slots bijectively to tables with no hits, including gaps inside used prefixes. These tables need just one message each.
+
+For any other list, including one with repeated addresses, compute its effect $T$ and use $b(T)$. All lists now have a message, and each message determines exactly one table. This completes the construction.
+\end{proof}\endgroup
+
+\subsection{What the example settles}
+A high rank on a single table can coexist with a mean of exactly two messages. The mixed degree bound at ranks $2^a$ cannot be increased using just exactness and length. Calculating the effect and finding the group of a table may be expensive. The construction provides no linear-size implementation.
+
+\topic{Checks and scope}\label{sec:checks}
+Run \texttt{python3 -B wires.py} with assertions enabled and compare with \texttt{wires-expected.txt}. These are finite checks of the reductions.
+
+\begingroup\small
+\begin{tabular}{@{}p{.28\linewidth}p{.68\linewidth}@{}}
+\toprule
+\textbf{Experiment}&\textbf{Observed result}\\
+\midrule
+Short records & 120 histogram tests and 78,125 time vectors on a cycle give one schedule for each of the 127 proper subsets.\\
+Dictionary & 360,448 regional choices include 9,216 ties resolved by the rule. The 576 circuits give 296 unique accepts. Dropping the destination hides a contradiction.\\
+Prediction & 131,072 tests give 105,836 real matches. On the 40,320 permutations of eight points, 8,064 give a predicted match and none gives a real one.\\
+Mixed degrees & 443,296 arrays of variations give 1,773,184 rank comparisons. The lower bound is positive in 209,040.\\
+Packing & With eight table bits all 65,536 addressed lists decode correctly using all 512 messages. With twelve table bits the abstract array uses 8,192 messages and attains rank four at table degree two.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection{Returning to the previous counterexample}
+At orientation zero in the example on page 11 of~\cite{critical}, one version has message $c$ and all others have $z_0$. Every predicted message lies on the binary affine line through those two values since interpolation preserves constants. As soon as $K\ge3$ and $Q\ge 2K$, one predicted group has at least $K$ members and the real check finds a match. The script also moves the exceptional point through all 64 positions. The earlier example still limits the argument about unions of witnesses.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1--4 give the graph, list model and comparison.
+\bibitem{critical} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c72ed6074673e4b1c9577b87ab9fe9c75b765133/papers/forbidden-answers/survival/collective/state-cost/critical.pdf}{How many reset values can one message hide?} Pages 5 and 11 give the column computation and the example with one exception.
+\bibitem{aks} M. Ajtai, J. Komlós and E. Szemerédi. \href{https://doi.org/10.1007/BF02579338}{Sorting in $c\log n$ parallel steps}. Combinatorica 3, 1983.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\end{thebibliography}
+\endgroup
+\end{document}
