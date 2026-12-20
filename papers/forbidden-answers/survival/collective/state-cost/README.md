@@ -2,7 +2,9 @@
 
 [Preprint, 8 pages](main.pdf) · [LaTeX source](main.tex) · [Addressed checks](check.py) · [Fixed graph](fixed.py) · [Expected output](expected.txt) · [Earlier experiment](../README.md)
 
-[Follow-up, 8 pages](updates.pdf) · [LaTeX source](updates.tex) · [Common write checks](updates.py) · [Expected output](updates-expected.txt)
+[Common writes, 8 pages](updates.pdf) · [LaTeX source](updates.tex) · [Common write checks](updates.py) · [Expected output](updates-expected.txt)
+
+[Recovering a distinction, 9 pages](recover.pdf) · [LaTeX source](recover.tex) · [Recovery checks](recover.py) · [Expected output](recover-expected.txt)
 
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
@@ -58,6 +60,26 @@ The two orders differ in only $o(n)$ slots. Both sequences together write only $
 - [Page 5](updates.pdf#page=5) forces order dependence even when the allowed changes are restricted. It also constructs a sparse exceptional set meeting every required layer within the message budget.
 - [Page 7](updates.pdf#page=7) gives a randomized test that rejects every invalid tagged input. Pinning the payloads to zero gives an exact implication for testing a permutation of the whole address universe. An exact test with unrestricted payloads is still missing.
 
+## What does it cost to recover a distinction?
+
+The [third note](recover.pdf) lets the circuit read the entire list each time. **The order distinction alone can be cheap.** On lists with each address once, sum the column numbers of all written cells modulo a prime just above $w$. Distinguish orders by a few bits of the first address only at residue zero. [Page 2](recover.pdf#page=2) shows how the same two orders can separate, meet and separate again with a prescribed number of writes in prescribed sets. The rule takes linear size on these lists.
+
+**Any exact encoder with one spare bit following this rule needs superlinear size.** Exactness is still required on all lists. The rule for distinguishing orders leaves the cost of producing the rest of the message open until the lower bound is applied.
+
+[Theorem 1](recover.pdf#page=3) gives a more general test. Look only at orders moving at most $n/8$ slots. Suppose a nonzero Boolean function $f$ of the ordered table accepts only tables on which these orders yield fewer than four messages. For an encoder of size $s$ and a test of size $g$,
+
+$$
+s+m+g=\Omega((m-\deg f)w^\sigma),
+$$
+
+where the degree is over the field of two elements. This also holds with $d$ in place of $m-\deg f$ if each assignment to $d$ specified cells admits an odd number of accepted completions.
+
+- [Pages 4–6](recover.pdf#page=4) recover fixed data under a permutation, route scattered cells to payload positions and sum over completions. The transfer uses the tagged bound over the field of two elements and [Pippenger's superconcentrators](https://doi.org/10.1137/0206022).
+- [Page 7](recover.pdf#page=7) rules out inexpensive parity checks of rank at most $(1-\epsilon)m$ as a way to identify even one nonempty set of such tables in a linear-size encoder. At degree at most $m/2$ a nonzero test always exists by dimension. Its circuit may be expensive.
+- [Page 8](recover.pdf#page=8) gives a memory bound. With a linear-size encoder, a sound test accepting at least $2^{m/2}$ tables in one fixed-order pass needs $\Omega(w^\sigma)$ bits of memory, even with nondeterministic choices.
+
+These results do not require equal codes to stay equal. They leave open whether the encoder itself yields an inexpensive test of the required kind.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -83,6 +105,8 @@ python3 -B check.py > actual.txt
 diff -u expected.txt actual.txt
 python3 -B updates.py > updates-actual.txt
 diff -u updates-expected.txt updates-actual.txt
+python3 -B recover.py > recover-actual.txt
+diff -u recover-expected.txt recover-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -91,13 +115,16 @@ The fixed graph check enumerates all 262,144 subsets of the 18 edges on the nine
 
 The follow-up checks all 64 small tagged inputs, including 786,432 possible assignments in the grouped construction. A negative control permits the tag and the payload to choose different locations. It accepts a false instance. Other checks cover concentrated and scattered allowed cells, the two-table comparison, the code budget and the choice of a common pair of orders at both endpoints.
 
-Build both PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The recovery checks enumerate all nonzero four-bit Boolean functions and test cancellation on a highest-degree monomial. They compare odd and even numbers of completions on the same 64 tagged inputs. The modular example checks every width-two list and reports how often repeated writes invalidate the raw sum.
+
+Build all three PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
   pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode main.tex
   pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode updates.tex
+  pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode recover.tex
 done
 ~~~
 
