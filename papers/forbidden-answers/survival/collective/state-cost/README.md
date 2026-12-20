@@ -18,6 +18,8 @@
 
 [Inside the encoder, 16 pages](wires.pdf) · [LaTeX source](wires.tex) · [Circuit checks](wires.py) · [Expected output](wires-expected.txt)
 
+[Correcting the order, 13 pages](repair.pdf) · [LaTeX source](repair.tex) · [Prediction checks](repair.py) · [Expected output](repair-expected.txt)
+
 Two histories have the same effect if every continuation has the same survival bit on both. Can we store just this effect, without retaining anything about the order in which the requests arrived?
 
 **There is a family where the minimum number of bits is exactly half the input length, yet producing those bits costs more than linear circuit size.** The lower bound charges only the encoder, even if a decoder may use unlimited computation to answer one later question. It uses OpenAI's tagged-permutation lower bound. The graph and the way an input names its edges both matter.
@@ -203,6 +205,25 @@ The [ninth note](wires.pdf) looks inside a circuit on a single table. Split the 
 
 [Theorem 8](wires.pdf#page=14) shows the limit of using length alone. At rank $2^a$ for $a\ge1$, the least possible maximum table degree of a term above the prescribed switch degree is exactly $a$ under the stated dimension conditions. The construction packs the messages of all tables into $m+1$ bits and handles every list. It does not bound the number of gates.
 
+## How closely can a circuit undo the order?
+
+The [tenth note](repair.pdf) asks for the change between an encoded list and the message the encoder would give the same table in increasing address order. The correction circuit may read the entire list.
+
+[Theorem 1](repair.pdf#page=1) charges the **combined cost** of the exact one-spare-bit encoder and a circuit predicting this change. Suppose both have linear size. On an infinite set of widths with gaps $O(\log w)$ the prediction must be wrong in more than $\delta m$ positions on a fraction at least $2^{-O(m/w^\sigma)}$ of uniformly random tables and orders, for a fixed $\delta>0$. The fraction can tend to zero. Taking the predictor to be zero gives a permutation changing a linear number of bits on at least $2^{m-O(m/w^\sigma)}$ tables.
+
+[Theorem 2](repair.pdf#page=2) allows a test to accept many proposed tables for a list. Let $L$ be the mean number accepted on a uniform table in a uniform order. Let $\eta$ be the probability of missing the correct proposal. If $L\le 2^{\alpha m}$ for a sufficiently small fixed $\alpha>0$, then on those widths the encoder size $s$ and test size $g$ satisfy
+
+$$
+s+g+m=\Omega\left(mw^\sigma\min\left\{1,\frac{\log_2(1/\eta)}m\right\}\right).
+$$
+
+- [Pages 3–6](repair.pdf#page=3) use the encoder for lookups of fixed data. The test handles rows transformed by independent masks. A majority fixed in advance separates all correct inputs from all inputs with many wrong rows.
+- [Pages 7–8](repair.pdf#page=7) use a signed sum for the remaining rows. Three exact smaller tagged tests must share one matching permutation. Their cost explains the restriction on widths.
+- [Pages 9–10](repair.pdf#page=9) give the reverse prediction bound and a lower bound of $\Omega(w^{1+\sigma})$ on the dimension of a common space of changes, even after a linear-size correction.
+- [Pages 11–12](repair.pdf#page=11) give a counterexample to charging for the profiles alone. An exact encoder has many distinct output profiles and reaches the degree limit of the ninth note. Its entire correction takes linear size on raw lists, including repeated addresses. Computing its full message costs superlinear size.
+
+An unrestricted encoder need never compute the correction. Its minimum size with one spare bit remains open.
+
 ## The fixed graph comparison
 
 [Page 6](main.pdf#page=6) rules out a linear-size conversion of the addressed decision to the activation bits of any linear-size fixed bipartiteness instance. The two-coloring count squared modulo three is its exact acceptance bit. That gives a small tensor network, with no bound on the Boolean work of evaluating the contraction.
@@ -242,6 +263,8 @@ python3 -B critical.py > critical-actual.txt
 diff -u critical-expected.txt critical-actual.txt
 python3 -B wires.py > wires-actual.txt
 diff -u wires-expected.txt wires-actual.txt
+python3 -B repair.py > repair-actual.txt
+diff -u repair-expected.txt repair-actual.txt
 ~~~
 
 The script enumerates all 65,536 lists at $w=2$, checks the inverse on all 256 tables, and compares the two signed sums with a direct tagged verifier. At one-bit tags it uses all 64 inputs. At two-bit tags it includes valid permutations, repeated addresses and payload mismatches, with 16 block choices per instance.
@@ -264,12 +287,14 @@ The critical number checks cover 32,768 sets in dimension four and 65,536 transl
 
 The circuit checks cover 78,125 possible time vectors, 360,448 regional dictionary choices and 576 circuits. On all 40,320 permutations of eight points, interpolation gives 8,064 predicted matches. The real checks reject every one. The script tests 1,773,184 rank inequalities and decodes all 65,536 four-row lists using all 512 messages. The twelve-bit table example attains rank four at table degree two.
 
-Build all nine PDFs with a standard TeX Live installation including Latin Modern and TikZ.
+The prediction checks cover 163,840 fixed-word guess pairs and 196,608 tests of the mean bound. On all 65,536 inputs to a small tagged problem the signed sum removes 1,152 false matches left by a fixed majority. Allowing different matching permutations for different chunks accepts an invalid comparison. The script also checks all 65,536 four-row lists, 61 distinct suffix profiles in a larger example and 32,768 grouped parity calculations.
+
+Build all ten PDFs with a standard TeX Live installation including Latin Modern and TikZ.
 
 ~~~sh
 for pass in 1 2 3
 do
-  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex
+  for source in main.tex updates.tex recover.tex switches.tex traces.tex align.tex probes.tex critical.tex wires.tex repair.tex
   do
     pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$source"
   done
