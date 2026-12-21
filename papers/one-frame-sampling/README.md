@@ -18,6 +18,10 @@ Can one later observation settle the source of every earlier effect? If each bin
 
 What must survive for a system to keep changing? A three-position device can need a single bit about an arbitrarily old event to keep both directions open. The paper gives a test for which pasts can share a memory, finds the least resource reserve and counts the modes needed to keep changing while reporting recent choices.
 
+**[Remembering enough to choose later](choice.pdf)** · [Proof guide and checks](choice.md)
+
+Can a memory loss leave every destination reachable while forcing an earlier decision? The paper measures the information cost of postponing a choice. In a switch changed by its own actions, it also shows when protection against erasure forces every stored comparison to use one common reference.
+
 ## The sampling question
 
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.

@@ -6,6 +6,8 @@
 
 A machine can keep moving after it has lost the ability to turn. We ask when it can keep at least two ways to change its behaviour, whichever offered change occurs. We also ask which differences in its history it must still be able to use.
 
+The follow-up [Remembering enough to choose later](choice.pdf) separates reaching each destination when it is named early from keeping all of them available until a later decision. Its [guide](choice.md) describes the general test and the effect of erasing the same number of bits from differently organized records.
+
 ## Start with the record
 
 Two journeys bring a device to the same position at the same time. Every step in the last hour can be identical. Yet the next turn to the right requires a different command in the two cases. A wrong command disables the device.
