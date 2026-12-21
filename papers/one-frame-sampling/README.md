@@ -22,6 +22,10 @@ What must survive for a system to keep changing? A three-position device can nee
 
 Can a memory loss leave every destination reachable while forcing an earlier decision? The paper measures the information cost of postponing a choice. In a switch changed by its own actions, it also shows when protection against erasure forces every stored comparison to use one common reference.
 
+**[What survives every continuation?](continuation/paper.pdf)** · [Proof guide and checks](continuation/README.md)
+
+How many internal states does a device need to keep changing while its visible record leaves several pasts possible? With five visible positions, every move to a different position allowed and no return to the same full state for three steps, exactly two hidden histories cost 16 states. Exactly three cost 15. The paper also shows when a single reading of the present resolves the hidden history given the visible past.
+
 ## The sampling question
 
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.

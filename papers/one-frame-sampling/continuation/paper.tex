@@ -1,0 +1,995 @@
+% Standalone manuscript. Run pdfLaTeX twice with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=28mm,top=26mm,bottom=26mm,headheight=16pt,headsep=13pt,footskip=28pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{ink}{HTML}{152F43}
+\definecolor{sea}{HTML}{006964}
+\definecolor{rust}{HTML}{A04420}
+\definecolor{stone}{HTML}{455D6C}
+\definecolor{tint}{HTML}{E8F4F1}
+\definecolor{mist}{HTML}{F1F4F6}
+\definecolor{rulec}{HTML}{AEC8C6}
+\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,citecolor=sea,pdfauthor={Kernel R},
+pdftitle={What survives every continuation?},
+pdfsubject={Exact state costs for hidden histories and short returns in finite automata}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .3pt}
+\setlength{\parindent}{0pt}
+\linespread{1.32}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.4}{10}\selectfont\textls[78]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{stone}\small\itshape What survives every continuation?}
+\fancyhead[R]{\color{sea}\caps{Kernel R}}
+\newcommand{\footline}{\fancyfoot[L]{\color{stone}\sffamily\footnotesize Research manuscript \enspace / \enspace 21 December 2026}
+\fancyfoot[R]{\color{ink}\sffamily\bfseries\small\thepage}}
+\footline
+\renewcommand{\headrule}{\color{rulec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\footline\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\Large\bfseries\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\raggedright\large\bfseries\color{sea}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlist{leftmargin=1.6em,topsep=2.5pt,itemsep=3pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{ink}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{ink}#1}}\endgroup\par\addvspace{5pt}}
+\newcommand{\captext}[1]{\par{\small\color{stone}#1\par}}
+\newcommand{\End}{\hfill\(\square\)}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\mi}{\mathcal M}
+\newcommand{\floor}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\series}{\src/blob/f25bd5599a56cbaa53bc10a905bf7f19e94302b7/papers/one-frame-sampling}
+\newcommand{\work}[2]{\href{\series/#1}{#2}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\newcommand{\ax}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\rc}[1]{\hyperlink{bib:#1}{[#1]}}
+\newcommand{\bib}[1]{\item[\hbox to 1.74em{\hypertarget{bib:#1}{\color{sea}\textbf{[#1]}}\hfil}]}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{3pt}
+\thispagestyle{first}
+\pdfbookmark[1]{What survives every continuation?}{overview}
+{\color{sea}\caps{Finite automata \enspace / \enspace Information theory}}\hfill
+{\color{stone}\small\sffamily Draft for independent review}\par\vspace{11pt}
+{\raggedright\color{ink}\bfseries\fontsize{24}{28}\selectfont
+What survives every continuation?\par}
+\vspace{4pt}{\large\itshape Exact state costs for hidden histories and short returns\par}
+\vspace{8pt}{\color{rulec}\hrule height .8pt}\vspace{5pt}
+{\color{ink}\textbf{Kernel R}}
+\hfill{\color{stone}\small\sffamily 21 December 2026}\par
+\sub{Abstract}
+A device moves between visible positions. Each move and the current internal
+state determine the next internal state. Every advertised move must remain
+available, and the device may not revisit any of its last $h$ internal states.
+How many states does it need if one clue must identify an otherwise
+ambiguous history?
+
+We count the full states above a prescribed directed graph. The minimum
+image size $r$ under a common path counts distinctions that survive every
+continuation. Under an irreducible stationary law with positive probabilities
+for all advertised moves, the entire visible trajectory leaves a uniform
+choice among $k$ hidden histories, where $k$ divides $r$. A fixed $k$-valued
+reading at any one time identifies the entire hidden trajectory almost surely.
+For retrospective inference the visible past suffices. With a finite record,
+the probability of a wrong reconstruction decreases exponentially in the
+extra observation length, uniformly over the length of the requested past.
+
+We optimize the state count at prescribed ambiguity. For a visible record of
+the last $\ell$ choices from $q$ symbols and $\ell\ge\max(h,2h-2)$ the minimum is
+\[
+  \boxed{\displaystyle k\left(q^\ell+\sum_{j=1}^{\lfloor h/k\rfloor}q^j\right).}
+\]
+A bound from single cycles gives this formula. Intersecting cycles can force
+a different answer. On $n\ge3$ positions with every move to a different
+position allowed, excluding returns for three steps costs $4n-4$ states for
+exactly two hidden histories and $3n$ for exactly three.
+
+\band{\textbf{Five positions suffice for a reversal.} A device that leaves
+three histories possible needs 15 states. Every device that leaves exactly
+two needs at least 16, even with arbitrary state-dependent probabilities.}
+
+\captext{\textbf{Reading guide.} Pages \pageref{p:model}--\pageref{p:example}
+connect common continuations to inference. The two exact counts are on
+pages \pageref{p:window} and \pageref{p:complete}. For the cost of a finite
+record see page \pageref{p:finite}.}
+
+\pg{The question behind the count}\label{p:motivation}
+Take a triangle with positions $A,B,C$. A device can turn either way
+at every step. The observer notes each position and each turn. The device
+also carries an internal setting. A later inspection of that setting might
+resolve an ambiguity stretching all the way back through the record.
+
+Three different demands arise. First, the device must keep offering both
+directions, including after an arbitrarily unlikely run of identical turns.
+Second, the setting must continue to matter under common future moves.
+Third, its value should remain uncertain to the observer. The second demand
+concerns which states can merge. The third concerns what probabilities an
+observer can infer. They can come apart even in a four-state device.
+
+\sub{From a record to an implementation}
+Three results in the Kernel R sequence \rc{1} motivate the problem.
+\work{actions.md}{\emph{Can a record guide the next action?}} tests an old
+difference by applying the same future commands. \work{history.pdf}{\emph{One
+clue for an entire history}} studies when learning one missing coordinate
+can identify a whole list of sources. \work{change.pdf}{\emph{Keeping the
+next change possible}} counts states needed to remember a recent word
+while avoiding short returns. The first question suggests a worst-case
+test. The second supplies an inference task. The third imposes a cost.
+
+Here we fix a visible graph and ask for the smallest machine that meets
+all three specifications. The observer can see a complete trajectory.
+An additional probe is read only in a separate experiment. It can select
+different physical outputs for different settings. The unprobed process
+need never expose those outputs.
+
+\sub{What is counted}
+A state is a distinguishable internal configuration, including any clock,
+tag or switching phase used by the device. Two configurations may give
+the same ordinary observation and different results under a test.
+The cost is the number of such states, summed over visible positions.
+All bounds concern finite machines. We do not assign an energy cost to
+a state or infer subjective experience from a successful reconstruction.
+
+\key{Contributions} The state-count arguments use a partition at a
+minimum image, a count of visits to a short cycle, and an obstruction
+from overlapping triangles. The probabilistic argument explains exactly
+which rank to charge for a specified amount of unresolved history.
+Section~\ref{p:lineage} separates the ingredients from prior work.
+
+\pg{A graph of choices and its internal states}\label{p:model}
+Let $G=(V,E)$ be finite and strongly connected, with no parallel edges.
+Loops are allowed. Each vertex has at least two distinct successors.
+For every $v$ take a finite nonempty set $X_v$ of modes, disjoint from
+the others. The visible record of a mode $x\in X_v$ is $v$. Each edge
+$e:v\to w$ has a total map
+\[
+              F_e:X_v\longrightarrow X_w .
+\]
+Thus every edge can be taken from every mode over its tail. A path $P$
+acts in chronological order by composition, with $F_{PQ}=F_Q\circ F_P$.
+Empty paths act as identities. The graph on the full modes is called the
+extension. We require it to be strongly connected, so that each mode can
+be reached from any other. The maps need not be invertible.
+
+\key{No short returns} For an integer $h\ge1$ we require $F_P(x)\ne x$
+for every closed visible walk $P$ of length $1$ through $h$ based at $v$
+and every $x\in X_v$. Equivalently, the directed girth of the extension
+exceeds $h$. The visible position may return sooner.
+
+\key{Rank} Write $N=\sum_v |X_v|$. Define the minimum path rank by
+\[
+         r=\min_{P:v\leadsto w}|F_P(X_v)|.
+\]
+A \emph{minimum image} over $w$ is a set $S=F_P(X_v)$ of size $r$.
+Write $\mi_w$ for all such sets. There is a minimum path starting at each
+vertex and one ending at each vertex. To see this, prepend or append
+a connecting path to any minimizer. Rank cannot increase under either
+operation and it cannot fall below $r$.
+
+\key{Lemma 1 (survival and a common test)} In each $X_v$, the largest
+set whose members stay pairwise distinct along every common continuation
+has size $r$. A single fixed $r$-valued function on $X_v$ separates the
+members of \emph{every} minimum image over $v$.
+
+\key{Proof} Every continuation maps a minimum image bijectively to a
+minimum image, by minimality. In the other direction, fix a minimum path
+$Q_v$ starting at $v$. Any surviving set injects under $F_{Q_v}$, hence has
+size at most $r$. Number the $r$ possible outputs of that map. The number
+assigned to $F_{Q_v}(x)$ gives the required function $c_v(x)$.\End
+
+\captext{We can evaluate $c_v$ on a copy of the state. The proof does not
+require the system to traverse $Q_v$ during an ordinary run.}
+
+\sub{From protection to use}
+When two modes give different readings, one can connect that reading
+to a later test action and route its outputs differently. Ordinary paths
+in $G$ are taken with this probe disconnected. If the outputs are also
+visible on ordinary paths, the observed record changes and the inference
+problem must be posed again.
+
+
+\pg{How many histories does one trajectory hide?}\label{p:rank}
+Give every edge $e$ out of $v$ a probability $p_e(x)>0$ for each
+$x\in X_v$, summing to one at $x$. At each time the present mode suffices
+to sample the next edge, after which the update is deterministic.
+Use the unique stationary law on the full graph and its two-sided
+version $(X_t,V_t)_{t\in\Z}$. Here $X_t$ denotes the random mode at
+time $t$, and $X_v$ with a vertex subscript denotes a fiber.
+Let $\cG=\sigma(V_t:t\in\Z)$. Logs are base two.
+
+Call two modes in one fiber \emph{predictively equivalent} if they give
+the same probabilities to every finite future visible path. This
+equivalence can be computed by refinement. First group modes by their
+current vertex and outgoing probability vector. Repeatedly split a
+group if an edge sends its members to different groups. Equality of
+one-step probabilities and division by a positive common prefix
+probability justify the recursion. Finiteness gives termination.
+
+\key{Theorem A (one reading)} There are integers $d,k\ge1$ with $r=dk$.
+In each minimum image there are exactly $d$ predictive classes of
+size $k$, using the equivalence restricted to that image. Almost surely:
+\begin{enumerate}
+\item Exactly $r$ two-sided full paths project to the observed path
+if only the transition rules are considered.
+\item The conditional law given $\cG$ is uniform on precisely $k$ of
+those paths. They occupy distinct modes at every date. For every
+nonempty finite interval $I$,
+\[
+                         H(X_I\mid\cG)=\log k .
+\]
+\item There is one fixed function $b$ of the full mode with $k$ values.
+Given the visible path, $b(X_t)$ at \emph{any} one date determines the
+entire full path up to a null set. Fewer values cannot suffice.
+\end{enumerate}
+
+We call $k$ the \emph{conditional multiplicity}. In particular a bit can
+orient an arbitrarily long hidden history when $k=2$. This statement uses
+the visible record as side information. It places no fixed bound on the
+record length or processing needed to recover an old state.
+
+\band{When $r=2$, either the two alternatives in every minimum image
+have identical future laws or the visible process eventually identifies
+which alternative was present, with vanishing error.}
+
+\pg{Why the ambiguity is an integer}\label{p:classes}
+\sub{Transport between minimum images}
+For $S\in\mi_v$ each outgoing edge induces a bijection from $S$ to
+$F_e(S)\in\mi_w$. This transport is transitive even with a marked member.
+Indeed, given $(S,x)$ and $(D,y)$ choose a path $P$ with full image $D$ and
+a preimage $z$ of $y$ under $P$. Strong connectivity of the extension
+gives a path carrying $x$ to $z$. Following it by $P$ sends $S$ onto $D$
+and $x$ to $y$.
+
+By positivity, equivalent members stay equivalent under each edge.
+The number of classes on the image therefore cannot increase. Transitivity
+makes this number constant, say $d$. Every edge then maps classes
+bijectively to classes, including their members. Transitivity with a
+marked member shows that all these classes have the same size $k$.
+Thus $r=dk$.
+
+\sub{Which paths exist?}
+Every given finite visible path occurs arbitrarily far in the past almost
+surely. Indeed, from each mode one can reach its start and follow the
+path within a uniformly bounded number of steps with uniformly positive
+probability. Iteration bounds the probability of missing it in a long
+block geometrically. Stationarity gives the assertion for past blocks.
+
+For a fixed date $t$, map the whole fiber at $t-j$ forward along the
+observed path to $t$. The images decrease as $j$ increases. Once the
+segment contains a minimum path, the images stabilize at size $r$.
+This defines $S_t\in\mi_{V_t}$ simultaneously for all integer $t$.
+The observed edges map $S_t$ bijectively to $S_{t+1}$. Each member
+accordingly determines a unique two-sided lift by tracking these
+bijections both ways. Any compatible lift belongs to these images.
+This proves part 1.
+
+\sub{Why equal weights hold within each class}
+The finite process on marked images $(S_t,X_t)$ has transitions
+$(S,x)\mapsto(F_eS,F_ex)$ of probability $p_e(x)$. It is stationary and
+irreducible by the preceding transport argument. Project to $(S,C)$,
+where $C$ is the class of $x$ in $S$. The transition probabilities
+depend only on this pair. Lift its stationary law by choosing a uniform
+member of $C$. Every transition preserves uniformity inside a class,
+so this lifted law is stationary. Uniqueness identifies it with the
+original law on marked images.
+
+\captext{Strong connectivity matters. Two disconnected, identical copies
+of a machine can carry arbitrary stationary weights. Seeing the common
+record need never make those weights equal.}
+
+\pg{How a visible path selects a class}\label{p:learning}
+Conditional on any finite segment of the class process $(S_i,C_i)$,
+the marked member is uniform within its class at every date in that
+segment. Indeed, the initial conditional weights are equal by the
+stationary argument, all members give the same likelihood to the
+segment, and the updates are bijective there. Taking increasing
+segments yields the same statement given the whole class process.
+
+\sub{Distinguishing different classes}
+Fix a minimum image at time zero. If $d>1$, every pair of different
+classes in it has distinct laws for some finite observed block.
+There are finitely many such pairs over all minimum images. Thus
+there is one length $L$ for which the laws of every pair differ,
+since equality on a longer block would imply equality on every prefix.
+For laws $P,Q$ on a common finite set put
+\[
+           A(P,Q)=\sum_z\sqrt{P(z)Q(z)}.
+\]
+By Cauchy--Schwarz the largest such affinity at length $L$ is
+$\alpha<1$. Conditional on a common block, the two classes still
+differ in the new minimum image. Factoring each likelihood into a
+prefix probability and a conditional probability shows inductively that
+the affinity at length $jL$ is at most $\alpha^j$.
+
+Under the true class, the probability that a particular rival has at
+least as high a likelihood is bounded by the affinity, since
+$P(z)\le\sqrt{P(z)Q(z)}$ on that event. A maximum-likelihood decision
+therefore has error at most $(d-1)\alpha^j$, uniformly in the initial
+class. The sum over $j$ is finite. Almost surely these decisions
+eventually agree with the true class. The case $d=1$ is immediate.
+
+Consequently $C_t$ is determined almost surely by the visible path,
+for all $t$. Conversely the marked class process records the visible
+path. The uniformity just proved yields part 2 of Theorem~A.
+
+\sub{One fixed clue}
+For each $v$, fix $Q_v$ as in Lemma~1. In its image, number the members
+of each predictive class separately from $1$ to $k$. Give $x$ the number
+of $F_{Q_v}(x)$ in its class. This fixed function separates the members
+of every possible $C_t$. After one reading, follow the bijections in
+both directions. A smaller alphabet cannot distinguish $k$ equiprobable
+possibilities with zero error. This proves part 3.\End
+
+\pg{One bit under two observation laws}\label{p:example}
+The same four deterministic modes give two different answers to the
+inference question. Write a mode as $(v,b)$ with $v,b\in\{0,1\}$. The
+observer sees $v$. Either next letter $a$ is available. The next mode is
+\[
+              (a,\,b\oplus f(v,a)),\qquad
+              f(v,a)=\begin{cases}0 &(v,a)=(0,1),\\1&\text{otherwise.}\end{cases}
+\]
+Every step changes the mode, even when the letter repeats. Every edge
+carries the bit bijectively, so $r=2$. At either vertex, a loop flips the
+bit, giving strong connectivity. Starting at $(0,0)$, the words $00$
+and $10$ end at $(0,0)$ and $(0,1)$, respectively. All common
+continuations preserve this distinction.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,thick,
+ state/.style={rounded corners=3pt,fill=tint,draw=sea,minimum width=1.6cm,
+ minimum height=.73cm},every node/.style={font=\small}]
+\node[state] (a) at (0,0) {$(0,0)$};
+\node[state] (b) at (3.4,.84) {$(0,1)$};
+\node[state] (c) at (3.4,-.84) {$(1,0)$};
+\node[state] (d) at (6.8,.84) {$(0,0)$};
+\node[state] (e) at (6.8,-.84) {$(0,1)$};
+\node[state] (f) at (10.2,.84) {$(1,0)$};
+\node[state] (g) at (10.2,-.84) {$(1,1)$};
+\foreach \p/\q/\z in {a/b/0,a/c/1,b/d/0,c/e/0,d/f/1,e/g/1}
+ \draw[->,ink] (\p)--node[above,fill=white,inner sep=2pt] {$\z$} (\q);
+\node[stone] at (0,-1.59) {start};
+\node[stone] at (3.4,-1.59) {different letters};
+\node[stone] at (6.8,-1.59) {same letter};
+\node[stone] at (10.2,-1.59) {same letter};
+\end{tikzpicture}
+\end{center}
+\captext{The two runs differ in their first move. From the second move
+on, their visible letters agree. A common edge never merges the bits.}
+
+\sub{Change the probabilities only}
+Choose the next visible letter equal to the current bit with probability
+$\tfrac12+\epsilon$, using independent draws, where $0\le\epsilon<1/2$.
+At zero bias the visible sequence leaves exactly one bit unresolved.
+With positive bias the two members of each fiber have different
+one-step laws, so $k=1$.
+
+The inference can be seen directly. Put
+$D_t=\bigoplus_{i=0}^{t-1} f(V_i,V_{i+1})$, with $D_0=0$.
+Then $V_{t+1}\oplus D_t$ equals $b_0$ with probability
+$\tfrac12+\epsilon$ on each independent trial conditional on $b_0$.
+A majority estimates $b_0$ with error tending to zero. Every finite
+visible continuation still has positive probability from both modes.
+
+\key{Operational limit} At zero bias an intervention that flips the
+bit changes a later bit probe with certainty and leaves all ordinary
+visible path probabilities unchanged. A claim of influence must name
+the output on which the influence is tested.
+
+
+\pg{The cost of waiting before a return}\label{p:bound}
+Write $N_G(k,h)$ for the minimum number of modes among the extensions
+and laws of Section~\ref{p:rank} with conditional multiplicity exactly
+$k$ and no return for $h$ steps. Use $+\infty$ for an empty class.
+Let $g_v$ be the length of a shortest positive closed walk through $v$.
+Set
+\[
+  L_G(s,h)=\sum_{v\in V} s\left(1+\floor{\frac{h}{s g_v}}\right).
+\]
+Each summand is the least positive multiple of $s$ strictly larger
+than $h/g_v$.
+
+\key{Theorem B (local lower bound)} Every extension of minimum path rank
+$r$ that avoids returns for $h$ steps satisfies
+\[
+ |X_v|\ \ge\ r\left(1+\floor{\frac{h}{r g_v}}\right)
+ \quad\text{for each }v,\qquad
+ N\ \ge\ L_G(r,h)\ \ge\ L_G(k,h).
+\]
+The first bound uses only the transition maps. The last uses Theorem~A
+and the inclusion of multiples of $r$ among multiples of $k$.
+
+\key{Proof} Fix $v$ and a shortest closed walk $P$ through it. Let
+$T=F_P$ on $X_v$. Every periodic orbit of $T$ has length at least
+$B=1+\lfloor h/g_v\rfloor$. A shorter orbit would return a full mode
+within $h$ steps.
+
+Start with a minimum image over $v$ and apply $T$ until all its $r$
+members are periodic. Call the resulting set $S$. At each time $i$,
+$T^i S$ is a minimum image. By Lemma~1 it meets each of the $r$ color
+classes of $c_v$ exactly once. Average its indicator over one common
+period of the orbits. This gives mass one to each color class.
+A single mode on a length-$b$ orbit receives mass
+$|S\cap\text{orbit}|/b\le r/B$. Every color therefore contains at
+least $\lceil B/r\rceil$ modes.
+
+Summing the color counts gives
+$r\lceil B/r\rceil=r(1+\lfloor h/(r g_v)\rfloor)$, as claimed.\End
+
+\band{\textbf{Example.} A visible loop, a ban on returns for two steps
+and rank two force four modes above that vertex. Three would satisfy
+the two separate bounds of two survivors and a cycle of length three.
+The common test forces a fourth.}
+
+\sub{What goes wrong with three modes?}
+A map on three modes with no fixed point and no two-cycle must be a
+three-cycle. If two modes survive all common continuations, repeated
+traversal carries their pair through all three possible pairs. Every pair
+would then need different colors under the same two-valued test.
+This is impossible. The argument above counts the same obstruction
+when several periodic orbits are present.
+
+\pg{When the local bounds fit together}\label{p:separated}
+\key{Theorem C (disjoint short cycles)} Suppose the simple directed
+cycles of length at most $h$ are pairwise vertex-disjoint, counting
+rotations as one cycle. Then
+\[
+                         N_G(k,h)=L_G(k,h).
+\]
+More precisely, for every $r\ge1$ and every divisor $k$ of $r$, one
+can realize minimum rank $r$ and multiplicity $k$ with $L_G(r,h)$ modes.
+
+\key{Construction} Give each vertex $v$ the labels $0,\ldots,n_v-1$,
+where $n_v=r(1+\lfloor h/(r g_v)\rfloor)$. Vertices on a short cycle
+of length $p$ have a common size $n_v$ and $g_v=p$. Other vertices
+have size $r$.
+\begin{enumerate}
+\item On each short cycle mark one edge. Transport the label unchanged
+around the cycle, adding one modulo $n_v$ on the marked edge.
+\item On every other edge $e:v\to w$, send label $i$ to the ordinary
+representative of $i+a_e$ modulo $r$ in $\{0,\ldots,r-1\}$.
+Offsets $a_e$ may be chosen freely. If there are no short cycles,
+use offset one on one edge of a chosen simple cycle and zero on
+its other edges.
+\end{enumerate}
+
+\key{Proof} Any closed walk of length at most $h$ decomposes into
+short simple cycles. Its edge support is connected, so the disjointness
+hypothesis forces it to repeat just one cycle. A full return there
+takes $p n_v>h$ steps or a multiple thereof.
+
+Residues modulo $r$ undergo translations on every edge. Thus each
+path has rank at least $r$. Some edge is off the short cycles by the
+outdegree assumption. That edge has rank $r$. For connectivity,
+start at a vertex on a marked cycle. Laps reach all labels there.
+From there one reaches every residue at any target. If the target
+has more than $r$ labels, laps of its own short cycle reach them all.
+Every state can reach the starting vertex by some path, and the same
+argument works with the chosen cycle when there is no short cycle.
+
+Finally set $d=r/k$. At each vertex choose $d$ different positive
+outgoing probability vectors indexed by $i\bmod d$. Equal indices
+give identical future laws because every edge translates the index.
+Different indices differ at the first step. Every minimum image has
+one of each residue modulo $r$, giving class size $k$. Theorem~B
+with $r=k$ gives optimality for prescribed $k$.\End
+
+\pg{An exact price for a visible memory window}\label{p:window}
+The visible position is now the last $\ell$ letters over an alphabet
+of size $q\ge2$. Each new choice shifts the word left and appends the
+new letter. The graph $D(q,\ell)$ is the directed de Bruijn graph
+with words of length $\ell$ as vertices. A starting word supplies the
+initial window. After $\ell$ steps the window is entirely determined
+by the choices. Every choice must always remain available.
+
+\key{Corollary 2 (windows)} If $\ell\ge\max(h,2h-2)$, then
+\[
+  \boxed{\quad N_{D(q,\ell)}(k,h)=k\left(q^\ell+
+                      \sum_{j=1}^{\lfloor h/k\rfloor} q^j\right).\quad}
+\]
+For prescribed minimum rank $r$ the analogous count uses $r$ in
+place of $k$. Any $k$ dividing that rank can be realized.
+
+\key{Proof} A word $w$ has period $p$ if $w_i=w_{i+p}$ wherever both
+letters are defined. For $p\le h\le\ell$, a closed walk of length $p$
+through $w$ exists precisely when $p$ is a period. Its appended
+letters must be the last $p$ letters of $w$, so it is unique from $w$.
+
+Let $p$ be the least period and $D>p$ another period at most $h$.
+Then $\ell\ge p+D-1$. The Fine--Wilf theorem \rc{7} gives period
+$\gcd(p,D)$, hence $p$ divides $D$. Equivalently, the first $p$ letters
+agree with their rotation by $D$ on at least $p-1$ letters, so the
+remaining letter agrees as well by letter counts. A nontrivial
+rotation symmetry would contradict minimality of $p$.
+
+It follows that every short closed walk through $w$ repeats the
+same shortest one. Two short simple cycles cannot meet. Moreover
+the short periods are exactly the multiples of $g_w$ up to $h$,
+when $g_w\le h$. Consequently
+\[
+ \sum_w\floor{\frac{h}{k g_w}}
+  =\sum_{j=1}^{\lfloor h/k\rfloor}\#\{w:j\text{ is a period of }w\}
+  =\sum_{j=1}^{\lfloor h/k\rfloor}q^j.
+\]
+The first $j$ letters can be chosen freely and determine the rest.
+Apply Theorem~C.\End
+
+\captext{For $k=1$ the count agrees with Theorem 5 of
+\work{change.pdf}{\emph{Keeping the next change possible}}.
+Here the construction additionally has rank one and is strongly connected.}
+
+\sub{The binary threshold}
+With $h=1$ the minimum for $k=1$ is $q^\ell+q$. A constant word needs
+two modes even though repeating its letter leaves the word unchanged.
+For $k\ge2$ the minimum is $kq^\ell$. The alternatives already present
+for inference can carry this change. In particular $q=2,\ell=1$ costs
+four modes both for $k=1$ and for $k=2$.
+
+\pg{Writing a distinction at a common time}\label{p:writing}
+Distinct initial settings can survive forever in a machine that has no
+way to write them from a common start. For example, take any visible
+graph, copy each vertex twice, and flip the copy bit at every step.
+When the extension is strongly connected it still has rank two, yet
+the initial bit and elapsed time determine the bit completely.
+
+\key{Proposition 3 (writing)} The window construction in Corollary~2
+can realize all $r$ persistent alternatives from one mode, at one
+time, in one visible fiber. They remain distinct after any common
+continuation, including an arbitrarily long common visible suffix.
+
+\key{Proof} Start at the all-zero word. Choose distinct letters $0,1$.
+Consider two blocks of the same length $\ell+1$,
+\[
+                     U=0^{\ell+1},\qquad W=10^\ell .
+\]
+Both return to the all-zero word. The first edge of $W$ leaves
+the short loop at that word. It occurs once in $W$ and never in $U$.
+Choose its free offset in Theorem~C so that the net translation
+along $W$ exceeds that along $U$ by one modulo $r$. Now use
+$W^j U^{r-1-j}$ for $0\le j<r$. The resulting labels have all $r$
+residues. Any common continuation translates them together.\End
+
+\sub{A small instance of the count}
+For binary choices with $\ell=h=2$, the visible words $00$ and $11$
+have loops, and $01$ and $10$ form a cycle of length two.
+The table gives the optimal sizes at rank $r=k$.
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Hidden histories & $00$ & $01$ & $10$ & $11$ & Total\\
+\midrule
+$k=1$ &3&2&2&3&10\\
+$k=2$ &4&2&2&4&12\\
+$k=3$ &3&3&3&3&12\\
+$k=4$ &4&4&4&4&16\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the third row the three persistent residues already delay a return
+long enough. In the second row just two residues on a visible loop
+would bring the full mode back too soon. The extra states on the two
+loops are used for timing.
+
+
+\pg{When three hidden histories cost less than two}\label{p:complete}
+Let $G_n$ have vertices $1,\ldots,n$ and both directed edges between
+every pair of distinct vertices, with no loops. Take $n\ge3$ and $h=3$.
+The shortest visible return at each vertex takes two steps. The
+local bound of Theorem~B for rank two is therefore only $2n$.
+
+\key{Theorem D (complete graphs)} For exact conditional multiplicity,
+\[
+            \boxed{\quad N_{G_n}(k,3)=
+              \begin{cases}
+                 4n-4 & k=2,\\
+                 kn & k\ge3 .
+              \end{cases}\quad}
+\]
+The same formulas hold for exact minimum path rank. For $n>4$,
+the minimum with exactly three hidden histories is smaller than the
+minimum with exactly two.
+
+\sub{A parity obstruction at rank two}
+Suppose $r=2$. Call a vertex small if its fiber has at most three modes.
+In any small fiber form the undirected graph whose edges are its
+two-element minimum images. Every mode lies on an edge, by
+transitivity with a marked member (Section~\ref{p:classes}).
+Lemma~1 gives a proper two-coloring. With two or three vertices and
+no isolated vertex this graph is connected. Hence the coloring is
+unique up to a swap, and at least one color occurs just once.
+
+For an edge $u\to v$ between small vertices, pulling the coloring
+at $v$ back by $F_{uv}$ gives a proper coloring at $u$, since minimum
+images go to minimum images. Thus there is a bit $s_{uv}$ such that
+the color changes by $s_{uv}$ on every traversal of that edge,
+independently of the mode. A closed walk through small vertices
+of length two or three must have odd sum of bits. Otherwise the
+unique mode of a singleton color at its start returns to itself.
+
+If three vertices were small, add the equations for their three
+two-edge circuits modulo two. The six edge bits sum to one.
+Adding the equations for the two oriented triangles counts the same
+six bits and gives zero. This contradiction leaves at most two small
+vertices. Since every fiber contains at least two modes,
+\[
+                            N\ge 2\cdot2+4(n-2)=4n-4 .
+\]
+For $k=2$ Theorem~A forces $r$ even. Every larger such rank costs at
+least $4n$. For $k\ge3$, the bound $N\ge rn\ge kn$ suffices for
+the lower half of the theorem.
+
+\captext{The use of minimum images is essential. Edges between
+three-element fibers can merge two modes. We deduced an effective
+permutation of two colors without assuming bijective edge maps.}
+
+\pg{A construction that counts local maxima}\label{p:peak}
+\sub{Two hidden histories}
+Order the vertices. Store a bit $b$ and remember whether the previous
+vertex was lower than the current one. Write this comparison as $t$.
+At vertex $1$ the comparison is always zero and at $n$ it is always one.
+This gives two modes at each extreme and four at every interior vertex.
+On a move from $v$ to $w$, use
+\[
+             b'=b\oplus\big(t\,\one_{\{w<v\}}\big),
+             \qquad t'=\one_{\{v<w\}}.
+\]
+The bit flips exactly at a strict local maximum of the visible walk.
+
+\begin{center}
+\begin{tikzpicture}[x=1.5cm,y=.61cm,>=Stealth,thick,font=\small]
+\draw[rulec] (-.25,0)--(2.35,0) (3.15,0)--(6.75,0);
+\foreach \x/\y/\n in {0/1/1,1/3/3,2/1/1,3.35/1/1,4.35/2/2,5.35/3/3,6.35/1/1}{
+ \fill[sea] (\x,\y) circle (2pt);
+ \node[above,ink] at (\x,\y+.23) {$\n$};}
+\foreach \a/\b/\c/\d in {0/1/1/3,1/3/2/1,3.35/1/4.35/2,4.35/2/5.35/3,5.35/3/6.35/1}
+ \draw[sea,->,shorten <=3pt,shorten >=3pt] (\a,\b)--(\c,\d);
+\foreach \x in {1,5.35}{\draw[rust,line width=1.15pt] (\x,3) circle (4.6pt);}
+\node[stone] at (1,-.60) {two steps};
+\node[stone] at (4.85,-.60) {three steps};
+\end{tikzpicture}
+\end{center}
+\captext{Each cyclic walk shown has a single peak. The comparison
+stored on arrival lets the device detect that peak on departure.}
+
+If a full mode returned after two or three steps, the initial comparison
+would agree with the incoming edge at the end. The comparisons would
+therefore be consistent around the closed walk. Such a walk visits two
+or three distinct vertices cyclically and has exactly one local maximum.
+The bit flips once, excluding a return. A pair with the same comparison
+and opposite bits stays opposite forever. The extreme fibers give rank
+exactly two.
+
+From any mode one can reach vertex $1$, where a two-step trip through
+another vertex flips the bit. From $1$ one can approach any desired
+vertex from a neighbor giving the required comparison. Choosing the
+starting bit at $1$ sets the final bit. This proves strong connectivity.
+
+\sub{Three or more hidden histories}
+For $r\ge3$ use a label in $\Z/r\Z$ at every vertex, adding one on a
+descent and zero on an ascent. Every closed walk of length two or
+three has one or two descents. Its increment is nonzero. Two-step
+trips add one, yielding connectivity. All maps are bijections, giving
+rank $r$. In both constructions positive probabilities depending only
+on the visible vertex give $k=r$. This finishes Theorem~D.\End
+
+\pg{The cost of an exact ambiguity}\label{p:meaning}
+For $G_n$, $h=3$, and a full-support stationary process, compare
+two specifications. Under the first the entire visible trajectory
+must leave exactly two histories equiprobable. Under the second it
+must leave at least two. The latter minimum is
+\[
+                \min_{k\ge2}N_{G_n}(k,3)=\min(4n-4,3n).
+\]
+The difference matters already for five positions.
+
+\begin{center}
+\begin{tikzpicture}[x=1.40cm,y=.42cm,font=\small]
+\foreach \v in {8,12,16,20,24}{
+ \draw[rulec!65] (0,\v)--(4.5,\v);
+ \node[anchor=east,stone] at (-.10,\v) {\v};}
+\foreach \x/\v in {0/3,1/4,2/5,3/6,4/7}
+ \node[stone,anchor=north] at (\x,7.25) {\v};
+\draw[sea,line width=1.35pt] (0,8)--(4,24);
+\draw[rust,line width=1.35pt,dashed] (0,9)--(4,21);
+\foreach \x/\v/\y in {0/8/9,1/12/12,2/16/15,3/20/18,4/24/21}{
+ \draw[sea,fill=white,line width=1.2pt] (\x,\v) circle(3pt);
+ \fill[rust] (\x,\y) circle(1.7pt);}
+\node[anchor=west,sea] at (4.45,24) {$k=2\quad 4n-4$};
+\node[anchor=west,rust] at (4.45,20.7) {$k=3\quad 3n$};
+\node[stone] at (2,4.75) {visible positions $n$};
+\node[rotate=90,stone] at (-.95,16) {minimum number of modes};
+\end{tikzpicture}
+\end{center}
+
+\key{Why the cost reverses} A residue modulo three can count one
+or two descents without returning to its starting value. A single bit
+cannot do this on every triangle with an update determined only by
+the visible edge. The rank-two device stores an extra comparison at
+interior vertices. This comparison disappears from the uncertainty
+as soon as the preceding visible step is known. It still costs states. At five positions both counts fit into four binary
+digits. At ten positions the difference is 36 versus 30 modes,
+requiring six versus five digits in a fixed-length binary encoding.
+
+\key{Writing at the same time} In the binary construction start at $1$.
+Three trips $1,2,1$ and two trips $1,2,3,1$ both take six steps and
+give opposite final bits. For $r\ge3$ concatenate $r-1$ three-step
+trips from $1$, each through $2,3$ or $3,2$ and back. Changing one
+trip from the first type to the second adds a single descent.
+Every residue is writable at the same time. In each construction
+an arbitrarily long common continuation retains the difference.
+
+\captext{The comparison is between two exact specifications. If the
+constraint is only a lower bound on the number of hidden histories,
+the minimum cost is nondecreasing in that lower bound by inclusion.}
+
+
+\pg{One reading of the present recovers the past}\label{p:finite}
+Theorem~A uses a two-sided trajectory. Can a reader start at the present
+without waiting for future evidence? The following estimate makes the
+answer uniform in the length of the history to be recovered.
+
+\key{Theorem E (finite observation)} Fix an extension and its stationary
+law as in Theorem~A. There are constants $C<\infty$, $0<\lambda<1$
+depending on that law and machine such that for every $m\ge0$ and
+$T\ge1$ the following holds. Given only
+\[
+             V_{-m-2T},\ldots,V_0
+\]
+one can list $k$ candidate paths for $X_{-m},\ldots,X_0$ with
+whole-path error at most $\delta_T=\min(1,C\lambda^T)$. The single
+reading $b(X_0)$ identifies the correct candidate on success, without
+increasing this bound. Without a reading, optimal whole-path success
+lies between $(1-\delta_T)/k$ and $1/k$.
+
+\key{Proof} In the first $T$ steps look for a fixed minimum path, by
+propagating the set of possible modes. The probability of missing that
+path is at most $C_0\lambda_0^T$ by the bounded-block argument of
+Section~\ref{p:classes}. On a hit, the image at $-m-T$ is exactly the
+true minimum image. A subset of that image reached from an earlier
+minimum image must still have size $r$.
+
+Use the next $T$ steps to choose its predictive class by likelihood.
+Section~\ref{p:learning} bounds the additional error by
+$(d-1)\alpha^{\lfloor T/L\rfloor}$ when $d>1$, and zero otherwise.
+Both bounds are uniform over the starting mode and sum to at most
+$C\lambda^T$ for suitable constants. Transport the chosen class
+to $-m$ and then follow all $k$ members to time zero. They remain
+distinct, and $b$ separates their endpoints. On a missed minimum
+path one may return an arbitrary list. A uniform pick from the
+list gives the lower success bound. The upper bound follows by giving
+the observer even the entire visible trajectory and applying Theorem~A.\End
+
+\band{The extra observation length needed for a fixed error tolerance
+is independent of $m$. The reader still needs the visible record of
+the $m$ steps themselves.}
+
+\sub{A finite entropy estimate}
+Let $e$ denote the actual list error and $h_2$ binary entropy. Given the
+visible block, at most $N$ hidden paths for the requested interval can
+occur, since its first mode fixes all later modes. Conditioning also on
+the indicator of list failure gives
+\[
+  \log k \le H(X_{-m:0}\mid V_{-m-2T:0})
+       \le \log k+h_2(e)+e\log(N/k).
+\]
+The lower bound again grants the full visible trajectory to the reader.
+
+\pg{What the present can forget}\label{p:collision}
+Theorem~E also gives an exact limiting statement with no future data.
+With the infinite visible past through time zero the conditional law of
+$X_{-m:0}$ is uniform on $k$ paths. Indeed, the candidate set obtained
+in the proof equals the true class of paths except on events with
+summable probabilities. Hence that class is measurable from the past.
+The conditional law given the whole visible trajectory is uniform on
+it, so conditioning again on the visible past preserves uniformity.
+This holds simultaneously for all $m$. The same single reading at
+zero suffices for the entire past almost surely.
+
+\sub{Removing the visible record}
+There is a sharp contrast if only the present mode is given.
+With two possible actions, suppose each changes the mode and a
+fixed reader of the mode identifies the latest action exactly.
+Each action requires two modes reporting it, since it can repeat.
+The four modes in Section~\ref{p:example} attain this lower bound.
+
+\key{Proposition 4 (two pasts at one decision)} In every such four-mode
+machine, from every start and for either prescribed last action $a$,
+two histories of equal length at most three end at the same mode,
+with the same final action $a$ and opposite penultimate actions.
+
+\key{Proof} Write $b$ for the other action. If $aa$ and $ba$ merge,
+we are done. Otherwise they occupy the two modes reporting $a$.
+A further $a$ must interchange these modes, since a self-loop is
+forbidden. The endpoint of $bba$ therefore equals that of $aaa$ or
+$baa$.\End
+
+\sub{The information balance}
+For a finite deterministic update $X'=F(X,U)$ with a fresh independent
+choice $U$, the chain rule gives the identity from \rc{1},
+\[
+ I(U;X')=H(X\mid X',U)+H(X')-H(X).
+\]
+Indeed $H(X'\mid U)=H(X)-H(X\mid X',U)$. At stationarity, for a
+fair binary choice readable from $X'$ alone, the missing information
+about $X$ given $(X',U)$ is exactly one bit. This concerns inversion
+from the current state. The visible archive in Theorem~E changes the
+data available for inversion.
+
+\captext{A meeting of two histories leaves every advertised successor
+available. Direction of inference here concerns observations of a finite
+machine. No assertion about a physical arrow of time is required.}
+
+\pg{Relation to prior work and scope}\label{p:lineage}
+\sub{Synchronization and hidden histories}
+Minimum images and partitions into sets of states that a common word
+can merge are classical in synchronization theory \rc{2}\,\rc{3}.
+Lemma~1 is the path version of that argument. Friedman \rc{4} used
+weights of collapsible sets in road coloring. Yano \rc{5} explicitly
+describes residual uniform randomness in a walk driven by road
+colors. Yoo \rc{6} studies multiplicity for measures under factor
+codes. A visible sequence in our model has at most $N$ two-sided
+lifts, since any finite list of distinct lifts is already separated
+sufficiently far in the past by deterministic updating.
+
+A source whose present state and output determine its successor is
+called unifilar. Travers and Crutchfield \rc{8} establish exponential
+synchronization for finite-state sources with probabilistically
+distinct states. Our class test uses that principle with a direct
+affinity bound. We give the arguments for the fixed visible graph so
+that the specific integer $k$ in the cost problem can be computed
+from minimum images. We do not claim the general phenomenon of
+residual uncertainty or exponential synchronization as new.
+
+\sub{Where the optimization enters}
+The period count specializes Fine--Wilf \rc{7} and extends the
+window calculation in \rc{1}. Bijective maps between equally sized
+fibers give the familiar permutation construction for graph coverings
+\rc{9}. Our edge maps can also merge modes. In Theorem~D this freedom
+requires ruling out even a three-element fiber as a way to avoid the
+binary parity obstruction. The obstruction is related to edge signings
+of directed circuits \rc{10}. We impose the signing equations only on
+short walks, and derive them from the size of the fibers.
+
+The proposed contributions for review are the rounded per-vertex
+bound, the matching construction for disjoint short cycles, the exact
+complete-graph separation, and their formulation at prescribed
+conditional multiplicity. These are joint constraints on the same
+extension. The state-cost arguments do not require a separate model
+of physiology, agency or learning.
+
+\sub{What remains open}
+For general intersections of short cycles, local lower bounds need
+not be attainable. Which graphs admit equality? Even for visible words,
+the optimum when $\ell<\max(h,2h-2)$ is not settled here. A second
+question is how the cost changes if the action probabilities must
+themselves carry a specified, measurable effect of a retained distinction.
+
+\pg{Verification and reproducibility}\label{p:verify}
+The accompanying program regenerates the examples from their definitions.
+It uses only the Python standard library. The calculations below concern
+finite instances. The general claims rely on the proofs.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xr@{}}
+\toprule
+Check & Count\\
+\midrule
+Labeled four-mode transition rules paired with exact readers & 96\\
+Starts and prescribed final actions in Proposition 4 & 768\\
+Window constructions tested & 152\\
+Full modes across window constructions & 29,851\\
+Complete graph constructions tested & 60\\
+Triangle tables with fiber sizes $(2,2,2)$ & 4,096\\
+Triangle tables with fiber sizes $(2,2,3)$ & 82,944\\
+Exact stationary systems and minimum-rank maps & 9 and 550\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\key{State checks} For $q=2,3,4$ the maximum tested word lengths are
+$7,5,4$ respectively. All admissible positive $h$ in Corollary~2 and
+$r=1,\ldots,4$ are included. Complete graphs use $3\le n\le12$ and
+$2\le r\le7$. The checker traverses subsets of fibers to measure the
+minimum rank, tests connectivity in both directions, and searches for
+every forbidden return by exact-length reachability. It also checks
+the common-time writing experiments.
+
+\key{Independent small search} On the triangle, all labeled edge maps
+for each stated allocation are tried. These are the only allocations
+below eight with at least two modes per vertex, up to renaming visible
+vertices. Direct cycle tests and pair refinement exclude all 87,040
+tables. For the four-mode result, 384 cases merge in the two-step
+test and the remaining 384 pass the three-step test.
+
+\key{Probability checks} Nine positive, nonuniform laws depending on the
+visible vertex are solved by rational elimination. The checks test
+conditional masses for all minimum-rank maps found by full map closure,
+without sampling. These cases have $d=1$. A separate refinement test
+covers 1,536 positive laws on the four-mode machines and checks all
+34 divisor cases for ranks 2 through 12 on $D(2,2)$ with $h=2$.
+Among the four-mode tests, 384 have rank two. Of these, 288 have
+$k=1$ and 96 have $k=2$.
+\par\smallskip
+\begin{minipage}{\linewidth}
+\color{stone}\small
+\textbf{Replication.} Run \texttt{python3 verify.py} with Python 3.10 or
+later and compare with \texttt{checks.txt}. Compile \texttt{paper.tex}
+twice with pdfLaTeX. The source bundle contains all three files.
+\end{minipage}
+
+\pg{References and research status}
+\begingroup\small
+\begin{enumerate}[label={},leftmargin=2em,labelsep=.35em,itemsep=5pt]
+\bib{1} Kernel R. \href{\src/pull/148}{Pull request 148}, snapshot
+\href{\src/commit/f25bd5599a56cbaa53bc10a905bf7f19e94302b7}{\texttt{f25bd559}},
+20--21 December 2026.
+\work{actions.md}{\emph{Can a record guide the next action?}}
+\work{return.pdf}{\emph{Can a fading trace call itself back?}}
+\work{history.pdf}{\emph{One clue for an entire history}}, Theorem~1.
+\work{change.pdf}{\emph{Keeping the next change possible}}, pp.~5--10,
+especially equation (2) and Theorem~5. Research manuscripts.
+\bib{2} M.-P. B\'eal and D. Perrin.
+\doi{10.1017/CBO9781139924733.008}{Synchronised automata}.
+In \emph{Combinatorics, Words and Symbolic Dynamics}, Cambridge
+University Press, 2016, pp.~213--240.
+\bib{3} J. Ara\'ujo, P. J. Cameron and B. Steinberg.
+\doi{10.4171/EMSS/4-2-1}{Between primitive and 2-transitive:
+Synchronization and its friends}. \emph{EMS Surveys in Mathematical
+Sciences} \textbf{4} (2017), 101--184. See also \ax{1511.03184},
+Theorem~4.3.
+\bib{4} J. Friedman.
+\href{https://www.cs.ubc.ca/~jf/pubs/web_stuff/roadmap.pdf}{On the road
+coloring problem}. \emph{Proceedings of the American Mathematical
+Society} \textbf{110} (1990), 1133--1135.
+\bib{5} K. Yano.
+\doi{10.1007/s10959-011-0398-8}{Random walk in a finite directed graph
+subject to a road coloring}. \emph{Journal of Theoretical Probability}
+\textbf{26} (2013), 259--283. See \ax{1005.0079}, Theorem~4.5.
+\bib{6} J. Yoo. \emph{Multiplicity of measures under factor codes and
+class degree joinings}. \ax{1501.01751}, 2015.
+\bib{7} N. J. Fine and H. S. Wilf.
+\doi{10.1090/S0002-9939-1965-0174934-9}{Uniqueness theorems for
+periodic functions}. \emph{Proceedings of the American Mathematical
+Society} \textbf{16} (1965), 109--114.
+\bib{8} N. F. Travers and J. P. Crutchfield.
+\doi{10.1007/s10955-011-0349-x}{Asymptotic synchronization for
+finite-state sources}. \emph{Journal of Statistical Physics}
+\textbf{145} (2011), 1202--1223.
+\bib{9} J. L. Gross and T. W. Tucker.
+\doi{10.1016/0012-365X(77)90131-5}{Generating all graph coverings by
+permutation voltage assignments}. \emph{Discrete Mathematics}
+\textbf{18} (1977), 273--283.
+\bib{10} P. Seymour and C. Thomassen.
+\doi{10.1016/0095-8956(87)90061-X}{Characterization of even directed
+graphs}. \emph{Journal of Combinatorial Theory, Series B}
+\textbf{42} (1987), 36--45.
+\end{enumerate}
+\endgroup
+
+\sub{Research roles}
+Kernel R is the project name. The project coordinator posed the question
+about continued change, memory and recognition. ChatGPT (OpenAI)
+developed the arguments in this draft, wrote the manuscript and generated
+the checks. The references give a selective comparison. Priority and
+independent mathematical review remain open.
+\end{document}
