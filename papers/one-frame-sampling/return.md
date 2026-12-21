@@ -61,6 +61,10 @@ The later episode makes the first one attributable even though the two copies in
 
 A separate literature search on 21 December 2026 covered [source monitoring](https://doi.org/10.1037/0033-2909.114.1.3), [action and sensory contingencies](https://doi.org/10.1037/0012-1649.21.6.963), [learning from partial labels](https://jmlr.org/papers/v12/cour11a.html), [retrospective inference](https://doi.org/10.3389/frai.2020.00002) and [the scope of comparator accounts of agency](https://doi.org/10.1016/j.concog.2007.03.010). The explicit source choices, accuracy formulas and fading dynamics are results for the stated model. No empirical conclusion about human development follows.
 
+## From one attribution to a whole history
+
+[One clue for an entire history](history.pdf) asks what must already connect the episodes if one later observation settles all their sources. The [guide](history.md) covers the sharp error bound, the time needed to acquire evidence and what the experiment can establish about self-attribution.
+
 ## Literature and scope of the comparison
 
 The search on 21 December 2026 covered symmetric realizations, the Kovacs effect, polynomial approximation of matrix functions, Rayleigh monotonicity in directed networks, waiting times and entropy production, and reversible comparisons for Markov chains. These are the closest connections used in the manuscript.

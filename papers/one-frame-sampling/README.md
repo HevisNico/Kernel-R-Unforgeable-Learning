@@ -10,6 +10,12 @@ The companion asks when a system can act on its own record during relaxation. It
 
 The [appendix on first attribution and later returns](return.md#can-a-history-precede-its-recognition) asks whether a system can leave a trace before it can tell which effect came from its own act. It gives separate tests for losing the trace and losing the ability to interpret it.
 
+**[One clue for an entire history](history.pdf)** · [Proof guide and checks](history.md)
+
+Can one later observation settle the source of every earlier effect? If each binary position is individually anonymous and one bit settles all positions, the earlier record already determines which ones agree. The paper gives a sharp error bound for any number of candidates and separates first attribution from the later use of a retained relation.
+
+## The sampling question
+
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.
 
 **The proposed bound applies even when the delay grows as slowly as $\lceil\log\log n\rceil$.** The charge is for a fresh draw of the marginal distribution. Running a single step from an existing frame may be much cheaper.
