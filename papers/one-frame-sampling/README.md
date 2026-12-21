@@ -8,6 +8,8 @@
 
 The companion asks when a system can act on its own record during relaxation. It gives a sharp bound on the first signal after exact silence and a test for when faster mixing between quiet states increases repetition of the previous act. It is independent of the sampling theorem below.
 
+The [appendix on first attribution and later returns](return.md#can-a-history-precede-its-recognition) asks whether a system can leave a trace before it can tell which effect came from its own act. It gives separate tests for losing the trace and losing the ability to interpret it.
+
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.
 
 **The proposed bound applies even when the delay grows as slowly as $\lceil\log\log n\rceil$.** The charge is for a fresh draw of the marginal distribution. Running a single step from an existing frame may be much cheaper.
