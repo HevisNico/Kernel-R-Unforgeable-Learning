@@ -6,6 +6,8 @@ The paper gives a necessary cost for a message that a reader could recover from 
 
 The follow-up [Can a fading trace call itself back?](return.pdf) removes the external request to act. It separates a spontaneous signal, the timing of the next action and the choice of action. The [guide](return.md) gives the intervention tests and reproduction commands.
 
+[Keeping the next change possible](change.pdf) asks which differences in the past a controller must retain to keep several ways of acting open indefinitely. The [example on page 7](change.pdf#page=7) needs one bit even though no fixed window of recent observations and actions suffices.
+
 ## A test under common commands
 
 Let $X_0$ and all commands $U_t$ be independent fair bits. Two machines act by displaying the current bit. Their rules are

@@ -14,6 +14,10 @@ The [appendix on first attribution and later returns](return.md#can-a-history-pr
 
 Can one later observation settle the source of every earlier effect? If each binary position is individually anonymous and one bit settles all positions, the earlier record already determines which ones agree. The paper gives a sharp error bound for any number of candidates and separates first attribution from the later use of a retained relation.
 
+**[Keeping the next change possible](change.pdf)** · [Proof guide and checks](change.md)
+
+What must survive for a system to keep changing? A three-position device can need a single bit about an arbitrarily old event to keep both directions open. The paper gives a test for which pasts can share a memory, finds the least resource reserve and counts the modes needed to keep changing while reporting recent choices.
+
 ## The sampling question
 
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.

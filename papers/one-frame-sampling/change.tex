@@ -1,0 +1,706 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Keeping the next change possible},
+pdfsubject={Viability, resource renewal and memory of past choices}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Keeping the next change possible}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 21 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\other}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\HH}{\operatorname{H}}
+\newcommand{\II}{\operatorname{I}}
+\newcommand{\qset}{[q]}
+\newcommand{\old}{\src/blob/041d0853f00fb0f7b18489e11688cfa70961b167/papers/one-frame-sampling}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Control \enspace / \enspace Finite memory}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Keeping the next change possible\par}
+\vspace{6pt}{\large\itshape What does a system have to preserve?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}21 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A system can move forever along a single forced cycle. We ask
+for more. At every decision it must have at least two ways to
+change its behaviour. Whichever offered change occurs, the
+system must retain the same capacity at the next decision.
+
+For a finite set of modes with disturbances and a bounded
+resource, we give a test for this property. It finds the least
+reserve that keeps a sufficient choice of transformations
+available. The device may have to return to an earlier mode
+to recover the resources for its next change.
+
+\band{Suppose all $q$ transformations must remain available,
+each must change the mode, and the current mode must reveal
+the last $\ell\ge1$ choices. Exactly $q^\ell+q$ modes are necessary
+and sufficient. The extra $q$ modes allow change to continue
+even when the sequence of choices is constant.}
+
+If the next mode must differ from the last $h$ modes and
+$\ell\ge\max(h,2h-2)$, the exact count becomes
+$q^\ell+\sum_{d=1}^h q^d$. For immediate change we also find
+the sharp average error near the exact memory threshold.
+
+If only part of the system is visible, we characterize which
+pasts can share a controller memory. With three visible positions
+a single bit can be necessary and sufficient to keep both
+directions available, even though no fixed window of recent
+events suffices.
+
+{\small\color{slate}Companion to \href{\old/actions.md}{Can a record guide the next action?}
+and \href{\old/history.pdf}{One clue for an entire history}.}
+
+\pg{Specify what must remain possible}
+Choose the scale of a change before testing the system.
+Two modes are distinct if they give different responses to some
+common probe. The probes can measure how the system will act
+under later conditions. A change to an invisible counter alone
+does not qualify. A fixed tolerance can be built into the test.
+
+\sub{Renewable choice}
+Let $V$ be a set of safe configurations, including resources and
+any history needed by the dynamics. Let $o(x)$ denote the tested
+mode, also defined for unsafe outcomes. An action $a$ at $x$
+has a nonempty set $F(x,a)$ of possible successors. The menu
+selector sees $x$ in full here. Safety must hold for all outcomes.
+A menu of $q\ge2$ actions is admissible at $x$ if their sets of
+successor modes are pairwise disjoint and all exclude $o(x)$.
+Thus each action changes the mode, with an effect distinguishable
+from the other options even under a disturbance.
+
+For $K\subseteq V$ put
+\[
+ \Phi(K)=\{x\in V:\ \text{some admissible menu }M
+      \text{ has } F(x,a)\subseteq K\ \text{for all }a\in M\}.
+\]
+\key{Proposition 1} The states from which such choices can be
+kept open indefinitely form the largest set $K$ with
+$K\subseteq\Phi(K)$. For finite $V$ it is obtained by starting
+at $V$ and iterating $\Phi$ until no further deletion occurs.
+
+\key{Proof} From a state in such a set, select a witnessing menu
+there and repeat at the successor. Conversely the set of all
+states admitting indefinite operation has the inclusion, since
+every allowed outcome of its first menu admits a continuation.
+For finite $V$ monotonicity makes the iterates decrease and
+keeps every such set inside them.\End
+
+The test requires that every offered alternative remain viable.
+It permits rejecting destructive actions. If only one viable
+change is required, use $q=1$. If simply waiting is allowed
+between decisions, include the wait and its costs in a transition.
+This is a viability calculation [\rcite{1}, \rcite{2}]. It tests a
+capacity under alternative actions. It makes no assumption that
+the system actually explores every branch.
+
+\pg{The least reserve for another choice}
+Assume finitely many modes, menus and outcomes. A transition
+$e$ from $x$ to $y$ consumes net amount $c_e$, possibly negative.
+It needs a starting reserve of at least $m_e\ge\max(0,c_e)$ to
+cover all intermediate needs. From balance $b$ the new balance
+is $\min(B,b-c_e)$, with capacity $B$. The physical thresholds
+and outcomes are fixed. A menu may be chosen using the entire
+past. All possible edges of all its actions must be handled.
+
+\key{Proposition 2} Starting with $r_0(x)=0$, iterate
+\[
+ r_{t+1}(x)=
+ \left[\min_{M}\ \max_{e\in M}
+             \max\{m_e,\ c_e+r_t(y_e)\}\right]_B .              \tag{1}
+\]
+Here $e\in M$ means an outcome of an offered action, $M$ ranges
+over admissible menus, the empty minimum is infinity, and
+$[u]_B=u$ for $u\le B$ and infinity otherwise. The limit
+$r(x)$ is the least starting reserve for indefinite operation.
+Where finite, one fixed menu per mode suffices.
+
+\key{Proof} Induct on the horizon. For a finite successor
+requirement $r_t(y_e)\le B$, the balance after the transition
+suffices exactly when $b\ge c_e+r_t(y_e)$. It must also cover
+$m_e$. An infinite requirement rules the edge out. This proves
+(1) and shows that $r_t$ is nondecreasing. All finite maxima
+and minima commute with increasing limits. The cutoff at $B$
+does too, since if the limit exceeds $B$, some finite iterate already
+exceeds $B$ before cutoff.
+Hence $r$ solves (1). Choose a minimizing menu wherever $r$
+is finite. Induction maintains $b\ge r(x)$ forever. Conversely
+indefinite operation needs at least every $r_t$.\End
+
+This specializes the usual energy-game calculation
+[\rcite{3}, \rcite{4}]. A resource can stand for remaining capacity
+to absorb a load. Negative net consumption then models recovery.
+A safety margin can be reserved by subtracting it from the usable
+capacity and the initial balance.
+
+\pg{A return can renew the choice}
+Consider three modes. From each, both other modes must remain
+available. The numbers are net consumptions, with
+$m_e=\max(0,c_e)$.
+
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+From & To & Net consumption\\
+\midrule
+$A$ & $B$ or $C$ & $+2$\\
+$B$ & $A$ & $-2$\\
+$C$ & $A$ & $-2$\\
+$B$ & $C$ & $0$\\
+$C$ & $B$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With capacity two the least reserves are $(2,0,0)$. Every
+return to $A$ restores the ability to leave it. Change the
+consumption on $B\to A$ to $-1$. The system can still move
+forever on $B\leftrightarrow C$. But with any finite initial
+reserve the repeated choices $A\to B\to A$ will eventually
+make an offered move impossible. The ability to keep both
+options open has disappeared.
+
+\sub{Which cycles are allowed?}
+On the part reachable under the menus of Proposition 2, sum
+$r(x)\ge c_e+r(y_e)$ around a cycle. Every cycle has nonpositive
+net consumption. Conversely, fix menus on a finite closed set with
+this cycle property and temporarily allow unlimited capacity.
+The reserve needed at $x$ is the supremum of
+\[
+            c_{e_1}+\cdots+c_{e_{j-1}}+m_{e_j}
+\]
+over finite allowed paths from $x$ and all $j\ge1$. Removing
+cycles before the last edge never decreases this amount. Only
+simple prefixes need be checked. The resulting finite reserves
+satisfy all the edge inequalities, and work with a capacity at
+least their maximum.
+
+\band{A system may spend resources on every change. It must
+also be able to restore the margin required for future changes.
+A finite budget cannot cover a fixed positive minimum cost
+per step forever without replenishment.}
+
+\pg{What can be lost when a state returns?}
+Take a deterministic system on $N$ complete states, with $q$
+distinguishable changes possible from each. Fix one such menu per
+state. From any start there are $q^T$ distinct state histories of
+length $T$ in transitions. At least $\lceil q^T/N\rceil$ of them
+end in the same state. Those histories remain distinct even if
+every future observation under common actions is identical.
+
+\sub{What the current state reveals about the last action}
+Use independent uniform action symbols $U_t$ for testing. Let
+$X_{t+1}=f(X_t,U_t)$, with $X_t$ the complete state before the
+choice. In bits, determinism and the chain rule give
+\[
+ \II(U_t;X_{t+1})=
+ \HH(X_t\mid X_{t+1},U_t)+\HH(X_{t+1})-\HH(X_t).               \tag{2}
+\]
+Indeed $\HH(X_{t+1}\mid U_t)=\HH(X_t)-
+\HH(X_t\mid X_{t+1},U_t)$ by independence of the fresh choice.
+Summing gives
+\[
+ \sum_{t<T}\II(U_t;X_{t+1})\le
+ \log_2 N+\sum_{t<T}\HH(X_t\mid X_{t+1},U_t).
+\]
+
+\key{A three-mode example} On the residues modulo three, add
+$+1$ or $-1$ at each decision. Both actions always change the
+mode. Different starting modes stay different under every common
+sequence of choices. With a uniform starting mode the new mode
+alone gives no information about the last choice. Given the old
+mode as well, the choice is determined exactly.
+
+For any finite system whose actions are permutations, the
+conditional entropy in (2) vanishes. Sustained positive information
+about fresh choices in the new state alone therefore requires
+some loss of recoverability of old states under known actions.
+The statement concerns an observer's information about a bounded
+state. It is not a heat bound. No claim is made about erasure
+in a larger system that keeps copies of the inputs.
+
+\pg{Which differences in the past must survive?}
+Suppose the part of the system that selects a menu sees only
+$z=o(x)$. It can remember past observations and executed actions.
+Some hidden differences between configurations may then matter.
+For example, the same movement can be safe with one load and
+exhaust the mechanism with another.
+
+Let $I\subseteq V$ be the possible initial configurations. Use a
+deterministic controller with $k$ memory values in addition to
+the current observation. Its initial value depends only on the
+first observation. It updates from the old value, old observation,
+action taken and new observation.
+
+\key{Proposition 3} Such a controller keeps $q$ changes available
+forever if and only if there are sets
+$S_{zi}\subseteq\{x\in V:o(x)=z\}$, $1\le i\le k$, as follows.
+\begin{enumerate}
+\item For each $z$, all starts in $I$ observed as $z$ belong to
+one common $S_{zi}$.
+\item Each nonempty $S_{zi}$ has one menu of $q$ actions
+admissible at every $x$ in it.
+\item For each action $a$ of that menu and new observation
+$z'$, one index $j$ suffices for all corresponding outcomes,
+\[
+ \left(\bigcup_{x\in S_{zi}}F(x,a)\right)\cap\{y:o(y)=z'\}\ \subseteq\ S_{z'j}.
+\]
+\end{enumerate}
+\key{Proof} Given a controller, collect in $S_{zi}$ all configurations
+reachable when it sees $z$ and holds $i$. Its menu and update
+witness the conditions. Conversely, store the initial index, offer
+the menu of the current set and move to the indicated index $j$.
+Induction keeps the true configuration in the indicated set.
+Sets can overlap.\End
+
+This uses the information sets of games with imperfect
+information [\rcite{8}]. The smallest possible $k$ gives the
+memory cost for this controller. At a given observation two pasts can
+share a memory value only if a common policy still works for
+both. Agreement about today's safe actions alone can miss a
+later conflict.
+
+\band{A useful test for a trace is to erase just the distinction
+it carries. If the merged cases admit no common policy, the
+system must retain or recover that distinction before it faces
+the conflicting demands.}
+
+\pg{One bit can reach further back than any fixed window}
+A device has three visible positions $A,B,C$ on a ring. At every
+step both directions must remain available. It has a hidden
+setting $s$ modulo $m\ge2$, initially zero. Start at $A$.
+There are three commands $L,R_0,R_1$.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Position & Left & Right & Setting after going right\\
+\midrule
+$A$ with $s=0$ & $L$ & $R_1$ & $s+1\bmod m$\\
+$A$ with $s\ne0$ & $L$ & $R_0$ & $s+1\bmod m$\\
+$B$ or $C$ & $L$ & $R_0$ & $s$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Right goes $A\to B\to C\to A$. Left runs in reverse and
+leaves $s$ unchanged. A wrong right command disables the
+device. The controller sees the position and the executed
+command. It receives no signal revealing the current setting.
+
+\key{Proposition 4} Exactly $m$ controller values are needed.
+No fixed window of recent positions and commands suffices,
+even if the current time is supplied.
+
+\key{Proof} Track $s$ by counting right departures from $A$
+modulo $m$. Conversely, take $m-1$ full laps, the first $j$ to
+the right and the rest to the left, for $0\le j<m$. All paths
+are required, since each step offers both directions. They
+arrive at $A$ together with all $m$ settings.
+
+Append the same trip to each. Go left to $C$, repeat
+$C\to B\to C$ as often as desired and go right from $C$ to
+$A$. The trip preserves the settings and makes the recent
+records identical for any prescribed window length.
+
+If two settings now shared one controller value, request full
+right laps until one first has setting zero at $A$, possibly
+immediately. Until that point both require the same commands
+and give the same observations. Now the two required menus
+differ. A common controller value cannot serve both.\End
+
+\band{For $m=2$, one bit recording the parity of particular
+departures suffices. The last relevant departure can be
+arbitrarily old. It need not specify when or where the
+rest of the journey took place.}
+
+\pg{How many modes keep both change and memory?}
+At each decision the system can take any of $q\ge2$ actions.
+A finite deterministic rule updates its mode. A fixed reader of
+that mode must give the last $\ell\ge1$ action symbols, in order,
+for every input sequence once $\ell$ symbols have arrived.
+We also require
+\[
+           X_t\ne X_{t-j}\qquad (1\le j\le\min(h,t)).             \tag{3}
+\]
+The rule uses no outside clock. Its modes have distinct testable
+responses. Two modes with the same memory can, for example,
+take different routes on a separate probe. Counting hidden copies
+with identical behaviour would change the question.
+
+\key{Theorem 5} If $h\ge1$ and $\ell\ge\max(h,2h-2)$ the least
+number of modes is
+\[
+              \boxed{\quad q^\ell+\sum_{d=1}^h q^d.\quad}        \tag{4}
+\]
+The construction offers $q$ different successor modes at each
+decision. In particular with $h=1$ the exact count is $q^\ell+q$
+for every $\ell\ge1$.
+
+\sub{The first extra modes}
+There must be a mode for each possible memory word. If the word
+is $aaa\cdots a$, one more $a$ leaves the memory unchanged.
+The system must nevertheless move. Give this word a second mode
+and alternate the two on repeated $a$'s. Do this for every symbol.
+All nonconstant words already change on an ordinary shift.
+This proves the case $h=1$.
+
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Binary choices & Minimum modes & Requirement\\
+\midrule
+& $3$ & Two changes from every mode\\
+$\ell=1,\ h=1$ & $4$ & Also identify the last choice\\
+$\ell=2,\ h=1$ & $6$ & Identify the last two choices\\
+$\ell=2,\ h=2$ & $10$ & Also avoid returns after two steps\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first line the present mode and the two destinations
+must all differ. A triangle suffices. In the second line each
+possible last action needs two distinguishable behaviours.
+
+\pg{Which words require extra modes?}
+A word $w=w_1\cdots w_\ell$ has period $d$ if $w_i=w_{i+d}$
+whenever both positions exist. Its least positive period is
+$p=p(w)$. For $d\le h$ call $d$ a short period. Read $w$ as the
+beginning of the infinite repetition of its first $p$ letters.
+
+\key{Lemma 6} Under the length hypothesis in (4), the short
+periods of $w$ are exactly the multiples of $p$ up to $h$.
+If $p\le h$, every length-$\ell$ window in the infinite repetition
+has least period $p$.
+
+\key{Proof} Multiples of $p$ are periods whenever in range.
+Suppose $p<d\le h$ are periods. We have
+$\ell\ge p+d-1$. Comparing positions at distance $d$ shows
+that the initial block of length $p$ agrees with its rotation by
+$d$ on at least $p-1$ letters. The last letters agree as well
+since rotation preserves letter counts. The block has no
+nontrivial rotational symmetry. Such a symmetry would give
+the whole repetition a smaller period. Hence $p$ divides $d$.
+Likewise if a shifted window had period $r<p$ then
+$\ell\ge r+p-1$ would force its rotated block to be invariant
+under rotation by $r$. This is impossible.\End
+
+The lemma is a special case of the periodicity principle of Fine
+and Wilf [\rcite{6}]. Here the elementary rotation proof suffices.
+
+\sub{Lower bound in Theorem 5}
+Repeat the first $p$ letters of a word indefinitely. Starting when
+$w$ first fills the window, the same word occurs at offsets
+$0,p,2p,\ldots,\lfloor h/p\rfloor p$. All these dates are within
+$h$ of each other and must have different modes. The reader
+forces disjoint mode sets for different words. Summing gives
+\[
+ \sum_w(1+\lfloor h/p(w)\rfloor)
+    =q^\ell+\sum_{d=1}^h\#\{w:d\text{ is a period of }w\}
+    =q^\ell+\sum_{d=1}^h q^d.
+\]
+The last equality holds because the first $d$ letters are free
+and determine all remaining letters.
+
+\pg{A construction attaining the count}
+Use the usual shift of the memory word, dropping its first letter
+and appending the new action [\rcite{5}]. Give word $w$ exactly
+\[
+                   m(w)=1+\lfloor h/p(w)\rfloor
+\]
+different modes, indexed from zero. When $p(w)\le h$, there is
+one special successor word, obtained by continuing the periodic
+repetition. It has the same least period by Lemma 6. Special
+transitions form disjoint directed cycles of length $p(w)$,
+each consisting of the successive phases of a primitive block.
+
+\sub{The update}
+Choose one marked edge on each such cycle, for example the edge
+leaving its lexicographically least word. On a special transition
+keep the index, increasing it by one modulo $m(w)$ exactly when
+the edge is marked. On any other transition use index zero at
+the new word. The index is part of the mode and can be tested
+along with the stored word.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
+box/.style={draw=teal,fill=light,rounded corners=3pt,minimum width=2.25cm,minimum height=.85cm},
+arr/.style={->,thick,draw=slate,>=stealth}]
+\node[box] (a) at (0,0){$01,\ 0$};
+\node[box] (b) at (3.4,0){$10,\ 1$};
+\node[box] (c) at (6.8,0){$01,\ 1$};
+\node[box] (d) at (10.2,0){$10,\ 0$};
+\draw[arr] (a) -- node[above,rust]{$0$} (b);
+\draw[arr] (b) -- node[above]{$1$} (c);
+\draw[arr] (c) -- node[above,rust]{$0$} (d);
+\draw[arr] (d.south) -- ++(0,-.55) -| (a.south);
+\node[below,fill=white,inner sep=2pt] at (5.1,-.99){$1$};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}With $\ell=h=2$, alternating symbols return
+to the word $01$ after two steps. The index changes on leaving
+$01$, so the full mode returns only after four steps.}
+
+\sub{Why short returns are impossible}
+If the same word recurs at distance $d\le h$, overlap forces $d$
+to be a period. Write $d=jp$ by Lemma 6. The $d$ appended
+letters are the last $d$ letters of $w$, so the entire intervening
+path follows the periodic continuation. The index advances by
+$j$ modulo $m(w)$ and $1\le j<m(w)$. The mode has changed.
+This works from any initial word and index. After $\ell$ steps
+the initial word is gone. This proves Theorem 5.\End
+
+\pg{If the memory may occasionally be wrong}
+Require immediate change ($h=1$) for every sequence. To score
+the reader take fresh independent uniform actions. Write $W_t$
+for the last $\ell$ symbols and $Y_t$ for the word reported by
+a fixed deterministic reader of the mode $X_t$. Let $N$ be the
+available number of modes. Use the long-run mean probability
+of error over dates $t\ge\ell$.
+
+\key{Theorem 7} For $N\ge\max(q^\ell,q+1)$ the least possible
+mean error is
+\[
+           \boxed{\quad\frac{(q^\ell+q-N)_+}{(q+1)q^\ell}.\quad} \tag{5}
+\]
+The lower bound holds for the lower limit of the means, even
+with randomized updates that always change the mode. Actions
+are independent of the past and of private update randomness.
+
+\key{Proof of the bound} A word assigned no mode costs
+$q^{-\ell}$ per date. For a constant word $w=a^\ell$ assigned
+only one mode put $p_t=\Prb(Y_t=W_t=w)$. A correct report at
+$t$ followed by action $a$ precludes a correct report of $w$ at
+$t+1$, since that would require the same mode. Thus
+\[
+                    p_{t+1}+p_t/q\le q^{-\ell}.
+\]
+Average over dates. The endpoint term tends to zero, so the
+mean error contributed by this word has lower limit at least
+$q^{-\ell}/(q+1)$.
+
+Let $u$ count missing words and $v$ constant words with one
+mode. Relative to the exact allocation in Theorem 5, a missing
+word saves at most two modes and a singleton constant word
+saves one. Therefore
+\[
+     q^\ell+q-N\le 2u+v\le(q+1)u+v.
+\]
+The error contributions concern disjoint true words at each
+date, so summing the bounds proves (5) as a lower bound.\End
+
+If there are fewer than $q^\ell$ modes, missing words alone
+give a lower bound $1-N/q^\ell$. We do not claim a sharp
+formula throughout that smaller range.
+
+\pg{How to make exactly the unavoidable errors}
+Use one mode for each word and give a second mode to as many
+constant words as the budget permits, up to $q$. On a shift
+that would leave a doubled constant word unchanged, alternate
+its two modes. A remaining constant word is called single.
+
+\sub{Windows of length at least two}
+If the current reported word is a single $a^\ell$ and the new
+action is $a$, move to the mode reporting $ba^{\ell-1}$ for
+a fixed $b\ne a$. In all other cases shift the reported word
+normally, with the alternation above. Use the first copy on
+entry to a doubled word from a different word.
+
+The last $\ell-1$ reported letters always agree with the true
+suffix after the initial fill. Thus the usual shift would give the
+correct word at the next date. Only the exceptional transition
+causes an error. For each single word it occurs exactly when
+a correct report of that word is followed by the same symbol.
+Indeed a false report introduced by this construction is
+nonconstant. This gives equality in the recurrence on page 11
+after the initial fill. All actions lead to different modes since
+the last reported letter is the new action.
+
+\sub{One-letter windows}
+Here $N\ge q+1$, so there is a doubled symbol $b$. On repeating
+a single symbol $a$ at its own mode, move to the second copy
+of $b$. An actual choice of $b$ from the same mode goes to its
+first copy. No erroneous report is a single symbol. Again all
+successors are distinct, none is the current mode, and equality
+holds in each recurrence. This completes Theorem 7.\End
+
+\band{With three modes and two choices, a system can change on
+every step and identify the latest choice with mean accuracy
+$5/6$. Four modes allow perfect identification.}
+
+These scores assume a reader of the present mode alone. An
+observer given the previous mode as well can identify every
+choice in both constructions.
+
+\pg{A small machine and a boundary of the claim}
+Here is an optimal three-mode machine. The two inputs are
+called $0,1$. The last column is the guess of the most recent
+input from the present mode alone.
+
+\begin{center}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Present mode & Input 0 & Input 1 & Guess at present mode\\
+\midrule
+$A$ & \other{$C$} & $B$ & $0$\\
+$B$ & $A$ & $C$ & $1$\\
+$C$ & $A$ & $B$ & $1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only the highlighted transition leads to the wrong guess. With
+independent fair inputs the next mode is uniform on the other
+two. The stationary law is uniform, giving error $(1/3)(1/2)$.
+The modes $B$ and $C$ must also be distinguishable in operation.
+For instance they can drive separate routes while indicating the
+same last input. If only the guess is visible and the two routes
+have identical effects, the change test must be redone at that
+coarser scale.
+
+\sub{What can remain the same?}
+The previous \href{\old/history.pdf}{paper on attribution} asks
+what the record already had to contain for one new clue to
+identify an entire history. Here the number of earlier events
+can grow forever while the usable record stays bounded.
+An old difference can continue to affect the present even after
+the separate actions that produced it have become unrecoverable.
+The triangle on page 5 provides one example.
+
+The reserve test starts from given costs and outcomes. Pages
+6--7 count the controller's memory in addition to its observations
+of a given device. Pages 8--12 instead count all tested modes
+of a machine designed to report recent choices. Its physical
+implementation must also pass its own reserve test.
+
+\band{The invariant is a condition on what can happen next.
+The mode, its material realization and its record of individual
+events may all change while that condition continues to hold.}
+
+Indefinitely many changes need not give indefinitely many new
+modes. Requiring a mode never seen before on every step is
+impossible in a fixed finite set.
+
+\pg{References and research status}
+\begingroup\small\linespread{1.16}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=5pt]
+\bib{1}J.-P. Aubin. \doi{10.1137/0328044}{A survey of viability
+theory}. SIAM Journal on Control and Optimization (1990).
+\bib{2}K. Dr\"ager, V. Forejt, M. Kwiatkowska, D. Parker and
+M. Ujma. \href{https://www.prismmodelchecker.org/bibitem.php?key=DFK+14}{Permissive controller synthesis for probabilistic systems}.
+TACAS (2014), 531--546.
+\bib{3}L. Brim, J. Chaloupka, L. Doyen, R. Gentilini and J.-F. Raskin.
+\href{https://www.lsv.fr/~doyen/papers/Faster_Algorithms_for_Mean-Payoff_Games.pdf}{Faster algorithms for mean-payoff games}.
+See the treatment of energy constraints.
+\bib{4}L. H\'elou\"et, N. Markey and R. Raha.
+Reachability games with relaxed energy constraints.
+\ax{1909.07653}.
+\bib{5}J. Bang-Jensen and G. Gutin.
+\href{https://www.math.ucdavis.edu/~saito/data/digraphs/bang-jensen-gutin_digraph-book.pdf}{Digraphs}.
+Section 2.5 on de Bruijn and Kautz digraphs.
+\bib{6}N. J. Fine and H. S. Wilf.
+\doi{10.1090/S0002-9939-1965-0174934-9}{Uniqueness theorems
+for periodic functions}. Proceedings of the American Mathematical
+Society \textbf{16} (1965), 109--114.
+\bib{7}A. S. Klyubin, D. Polani and C. L. Nehaniv.
+\href{https://uhra.herts.ac.uk/id/eprint/282/}{Empowerment: a universal agent-centric measure of control}.
+IEEE Congress on Evolutionary Computation (2005), 128--135.
+\bib{8}L. Doyen and J.-F. Raskin.
+\doi{10.1017/CBO9780511973468.007}{Games with imperfect information:
+theory and algorithms}. Lectures in Game Theory for Computer
+Scientists (2011), 185--212.
+\end{enumerate}
+
+\sub{Scope and related questions}
+Viability, permissive control and resource games [\rcite{1}--\rcite{4}]
+give the background to Propositions 1 and 2. Empowerment
+[\rcite{7}] measures influence through a channel. Here each
+offered alternative must keep a prescribed number of further
+changes available despite all allowed outcomes.
+
+The proposed counting results concern the extra modes required
+to avoid short returns while reading recent actions. They use
+the word shift and classical periodicity [\rcite{5}, \rcite{6}].
+The count outside the length range of Theorem 5 and the full
+error curve below $q^\ell$ modes are left open here. We make
+no claim of priority.
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and posed the question.
+ChatGPT (OpenAI) developed the proposed arguments, wrote the
+manuscript and ran the finite checks. Independent mathematical
+review is pending. The checks do not certify the proofs. No
+Lean formalization is claimed.
+\endgroup
+\end{document}
