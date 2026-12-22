@@ -1,8 +1,10 @@
 # Research guide
 
-**[Manuscripts and proof status](#manuscripts)** · [Hidden information, memory and communication](#hidden-information-memory-and-communication) · [Open problems](#open-problems) · [Run Lean](#verification)
+**[Manuscripts and proof status](#manuscripts)** · [The expanding fraction](#the-expanding-fraction-and-its-location) · [Hidden information, memory and communication](#hidden-information-memory-and-communication) · [Open problems](#open-problems) · [Run Lean](#verification)
 
 [Time and space](#time-and-space-for-branching-programs) · [Multiplication](#middle-bit-of-multiplication) · [Adaptive exposure](#adaptive-exposure) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
+
+**Reading the graph papers.** Start with [what local observations miss](#local-observations-and-the-arrow-of-time), then follow the same graph fraction through [storage over time](#reliable-storage-and-time-reversal) and [one use of a channel](#hidden-communication-and-a-single-reversal). For a different question about memory, [a four-state machine](#actions-and-hidden-histories) separates keeping a bit from revealing it.
 
 ## Time and space for branching programs
 
@@ -93,13 +95,15 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 
 [Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. The [unrestricted circuit question](#open-problems) remains open.
 
-The [common batch papers](papers/common-batches/README.md) study the forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.
+### Common batches for circuit lower bounds
+
+The [common batch series](papers/common-batches/README.md) in [#142][pr142] starts with a forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.
 
 [Theorem 7](papers/common-batches/witnesses.pdf#page=9) allows a different circuit for every parity on the same batch. [Corollary 12](papers/common-batches/witnesses.pdf#page=17) shows that if every proposed batch for the erased bit is easy at $N^k$ gates, then a single circuit of size $O_k(n^{k+1}\log n)$ recovers the entire solution on all sparse unique formulas at a corresponding length $n=\Theta_k(N)$, for fixed $k\ge4$.
 
 The [third preprint](papers/common-batches/majorities.pdf) constructs batches for every sufficiently large size under either a probabilistic degree bound or a bound on adaptive affine queries. In the latter model the full parity test needs $\Theta(s\log s/N)$ rows. An unrestricted circuit with $O(N)$ gates answers all three tests on this construction.
 
-For **unrestricted binary circuits**, [A change in batch size for the erased bit](papers/common-batches/slots.pdf) studies $s=\lfloor\lambda M\rfloor$ gates, where $M=8\binom N3$ counts signed triples. For fixed $0<\lambda<1$ the minimum number of examples forcing accuracy below $75\%$ is $\Theta(s)$. For fixed $1<\lambda<8/7$ it is $\Theta(s\log s)$. These budgets are cubic in the number of formula variables.
+For **unrestricted binary circuits**, [A change in batch size for the erased bit](papers/common-batches/slots.pdf) studies $s=\lfloor\lambda M\rfloor$ gates, where $M=8\binom N3$ counts signed triples. For fixed $0<\lambda<1$ the minimum number of examples forcing accuracy below $75\%$ is $\Theta(s)$. For fixed $1<\lambda<8/7$ it is $\Theta(s\log s)$. These budgets are cubic in the number of formula variables. The [finite checks](papers/common-batches/README.md#reproduce-the-checks) cover small instances. The [transition at $s/M\to1$](papers/common-batches/README.md#a-change-in-batch-size-for-the-erased-bit) remains open.
 
 ## Parity and quadratic tests
 
@@ -146,6 +150,8 @@ Under the query budget in D, an exact OR of computations recognising the image r
 
 ## Open problems
 
+The questions below are open in the cited work. Each link gives the model and the scope of the partial results.
+
 1. **Which local rules fool quadratic tests?** [Applebaum’s Question 4.11](https://eccc.weizmann.ac.il/report/2015/027/revision/1/download/#page=21) asks for all Boolean predicates and output lengths $m(n)$ for which $D_2$ tends to zero in probability. The [finite counting criterion](papers/quadratic-fooling-thresholds/README.md#a-criterion-for-all-predicates) still requires asymptotic estimates. At $m=\lfloor n^2/\log n\rfloor$, [some families are settled](papers/quadratic-fooling-thresholds/README.md#sharp-thresholds), while the [general degree-two classification](papers/quadratic-predicates-subquadratic-lengths/README.md#scope) covers fixed powers.
 
 2. **What is the quadratic threshold for the eleven-bit rule?** For the [rule in the table](#parity-and-quadratic-tests) at $m=\lfloor cn^2\rfloor$, the [known bounds](papers/parity-threshold-quadratic-relations/README.md#scope-of-the-dichotomy) give $D_2\to0$ at $c=0.230371$ and $D_2\to1/2$ at $c=0.282630$. What happens between them, for instance at $c=1/4$?
@@ -166,11 +172,21 @@ Under the query budget in D, an exact OR of computations recognising the image r
 
 10. **Can we locate a reversal at the critical rate?** For one reversed transition at a uniform position among $\lceil 2^{rn}\rceil$ steps, what is the optimal success probability at $r=\theta\Gamma_p>0$? See the [movie model](#splitting-a-movie-between-two-laboratories) for the two factors. [Corollary 8](papers/hidden-channel-replacement/paper.pdf#page=20) gives the supremum of reliable rates and leaves equality open.
 
+11. **How many examples are needed at the cubic threshold?** For [common batches on designed hosts](#common-batches-for-circuit-lower-bounds), how does the smallest batch forcing prediction accuracy below $75\%$ scale when the ratio of the gate budget to the number of signed triples tends to one?
+
+12. **What can one spare bit buy?** For [addressed lists](#the-cost-of-forgetting-an-order) of writes to $m$ cells, can a linear-size circuit encode every list in $m+1$ bits and preserve every future test? The [correction bounds](papers/forbidden-answers/survival/collective/state-cost/README.md#how-closely-can-a-circuit-undo-the-order) charge extra computation that a general encoder may avoid.
+
+13. **How much geometry can a recording certify?** In the [cycle experiment](papers/cycle-observations/README.md#what-can-the-movie-certify-if-the-graph-is-hidden), what is the sharp lower endpoint for $\theta$ given arbitrary feasible cycle ranks? The [interval construction in Theorem 24](papers/cycle-observations/paper.pdf#page=46) and its [numerical example](papers/cycle-observations/paper.pdf#page=48) give sharp answers for particular data.
+
+14. **How many common signals preserve prediction?** With observation width $k$ and prediction order $\alpha>1$, does the graph formula still hold for [at most $k$ signal values of arbitrary weights](papers/shared-randomness/paper.pdf#page=23)? [Proposition 13](papers/shared-randomness/paper.pdf#page=22) covers $o(k)$ values.
+
+15. **When do local state counts suffice?** For machines that must avoid short returns to a full state, [which visible graphs attain the local lower bound](papers/one-frame-sampling/continuation/paper.pdf#page=17) when their short cycles intersect?
+
 ## Manuscripts
 
-Browse the table or go to [colorings and local counts](#the-span-of-proper-3-colorings), [adaptive exposure](#adaptive-exposure-and-range-avoidance), [shifted tables](#quantified-derandomization-and-shifted-tables), [hidden information](#hidden-information-memory-and-communication), [training and sampling](#training-orders-and-direct-sampling) or [drafts in pull requests](#preprints-in-pull-requests).
+[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Drafts in pull requests](#preprints-in-pull-requests)
 
-**Paper** denotes a manuscript argument. Finite checks cover examples or specific steps. [Lean proofs](#verification) apply to the linked statements and hypotheses.
+**Paper** and **preprint** identify manuscript arguments. **Exploratory notes** may ask a question or test a construction without resolving the general problem. **Finite checks** cover the listed examples or steps. [Lean proofs](#verification) apply to the linked statements and hypotheses. Each series below has its own guide to the evidence.
 
 | Manuscript | Main result | Verification |
 | --- | --- | --- |
@@ -231,13 +247,40 @@ The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently 
 - **[Low-weight Reed–Muller words over every finite field](papers/randomized-boolean-branching-programs/shifted-tables/reed-muller.pdf)** · [Zenodo](https://zenodo.org/records/25377405) · [Finite checks](papers/randomized-boolean-branching-programs/shifted-tables/check_reed_muller.py). The paper decomposes each low-weight word into a bounded number of words supported on affine spaces. The bounds depend on the weight relative to minimum distance and are uniform over finite fields.
 - **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
 
+#### Circuit cuts and counting
+
+The [ten research notes](papers/randomized-boolean-branching-programs/shifted-tables/README.md#rank-tests-and-heavy-prefixes) in [#144][pr144] study what can be inferred from different descriptions of a circuit or a sampler. The guide links a finite check and recorded output for each note. The [Lean results for the earlier leakage paper](#proofs-for-preprints) cover a separate set of statements.
+
+| What information is available? | Notes |
+| --- | --- |
+| A list of linear maps | [Rank tests and heavy prefixes](papers/randomized-boolean-branching-programs/shifted-tables/rank-prefixes.pdf) · [Rank-one changes](papers/randomized-boolean-branching-programs/shifted-tables/rank-one.pdf) |
+| Gate operands, the final bit or a partition of the circuit | [Gate operands](papers/randomized-boolean-branching-programs/shifted-tables/gate-boxes.pdf) · [Output alone](papers/randomized-boolean-branching-programs/shifted-tables/output-cuts.pdf) · [Circuit cuts](papers/randomized-boolean-branching-programs/shifted-tables/input-cuts.pdf) · [Private inputs](papers/randomized-boolean-branching-programs/shifted-tables/functional-cuts.pdf) |
+| Batches of replies or a schedule of reads | [Parallel queries](papers/randomized-boolean-branching-programs/shifted-tables/parallel-avoid.pdf) · [Last reads](papers/randomized-boolean-branching-programs/shifted-tables/last-reads.pdf) · [Repeated scans](papers/randomized-boolean-branching-programs/shifted-tables/block-reads.pdf) |
+| An integer polynomial on independent bits | [Score differences and interval probabilities](papers/randomized-boolean-branching-programs/shifted-tables/score-intervals.pdf) |
+
+For example, the [circuit-cut result in Theorem 9](papers/randomized-boolean-branching-programs/shifted-tables/input-cuts.pdf#page=14) assumes an identically zero circuit or at most $2^h$ zeros on $n$ inputs. Its polynomial search uses $\theta_X+\limsup h/n<1$, where $\theta_X$ measures expansion relative to **inputs**. The ordinary [graph fraction](#the-expanding-fraction-and-its-location) can be zero even at the boundary of this condition.
+
+### The cost of forgetting an order
+
 **[How much does one forbidden answer reveal?](papers/forbidden-answers/main.pdf)** · [#132][pr132] · [Guide and finite checks](papers/forbidden-answers/README.md). In each column an adversary rules out one label. How many columns force a short list of surviving messages? The paper bounds this number and applies the construction to parallel witness search.
+
+The [continuation tests](papers/forbidden-answers/survival/collective/README.md) ask which histories can share a state. In the [four-row example](papers/forbidden-answers/survival/collective/state-cost/README.md#an-example-with-four-rows), two different lists write exactly the same cells. Every later test then gives the same answer. For any two different final tables, testing a cell on which they differ distinguishes them.
+
+The [sixteen papers and checks](papers/forbidden-answers/survival/collective/state-cost/README.md) in [#143][pr143] separate the length of a state from the cost of computing it. In the addressed model, $2m$ input bits describe writes to $m$ cells. Exactly $m$ bits suffice to preserve all future answers, yet computing an exact message that short requires superlinear circuit size even with an unrestricted decoder. See the [proof dependencies](papers/forbidden-answers/survival/collective/state-cost/README.md#proof-dependencies) for the external lower bounds used in the manuscript arguments.
+
+| Question | Papers |
+| --- | --- |
+| What must a state retain? | [Minimum state](papers/forbidden-answers/survival/collective/state-cost/main.pdf) · [Later writes](papers/forbidden-answers/survival/collective/state-cost/updates.pdf) · [Recovery](papers/forbidden-answers/survival/collective/state-cost/recover.pdf) |
+| Can one circuit handle different orders? | [Exchanges](papers/forbidden-answers/survival/collective/state-cost/switches.pdf) · [Averages over orders](papers/forbidden-answers/survival/collective/state-cost/traces.pdf) · [Three messages](papers/forbidden-answers/survival/collective/state-cost/align.pdf) · [Message comparisons](papers/forbidden-answers/survival/collective/state-cost/probes.pdf) |
+| What can a short message hide? | [Reset values](papers/forbidden-answers/survival/collective/state-cost/critical.pdf) · [Inside the encoder](papers/forbidden-answers/survival/collective/state-cost/wires.pdf) · [Correcting the order](papers/forbidden-answers/survival/collective/state-cost/repair.pdf) |
+| Who chooses the test? | [Covers](papers/forbidden-answers/survival/collective/state-cost/cover.pdf) · [Known order](papers/forbidden-answers/survival/collective/state-cost/choose.pdf) · [Test families](papers/forbidden-answers/survival/collective/state-cost/design.pdf) · [Disagreement frequencies](papers/forbidden-answers/survival/collective/state-cost/frequency.pdf) |
+| What changes with the graph or the source of randomness? | [Implicit identities](papers/forbidden-answers/survival/collective/state-cost/adjacency.pdf) · [Shared reset bits](papers/forbidden-answers/survival/collective/state-cost/coupling.pdf) |
 
 ### Hidden information, memory and communication
 
-[Local observations](#local-observations-and-the-arrow-of-time) · [Storage](#reliable-storage-and-time-reversal) · [Split movies](#splitting-a-movie-between-two-laboratories) · [Channel simulation](#hidden-communication-and-a-single-reversal) · [Memory lifetime](#memory-lifetime-and-missing-dates)
+[Local observations](#local-observations-and-the-arrow-of-time) · [Core and cycles](#the-expanding-fraction-and-its-location) · [Shared randomness](#shared-randomness-inside-the-network) · [Storage](#reliable-storage-and-time-reversal) · [Split movies](#splitting-a-movie-between-two-laboratories) · [Channel simulation](#hidden-communication-and-a-single-reversal) · [Memory lifetime](#memory-lifetime-and-missing-dates) · [Hidden histories](#actions-and-hidden-histories)
 
-The graph papers ask what three different observers can do on a noisy network. A sensor tries to detect the direction of time. A reader tries to recover a stored message. A sender uses the network once to communicate. In each problem the expanding fraction $\theta$ of the graph family multiplies a rate that depends on the noise and on what the observer may see.
+The graph papers ask what three different observers can do on a noisy network. A sensor tries to detect the direction of time. A reader tries to recover a stored message. A sender uses the network once to communicate. In the original models the expanding fraction $\theta$ of the graph family multiplies a rate that depends on the noise and on what the observer may see.
 
 #### Local observations and the arrow of time
 
@@ -258,6 +301,26 @@ The graph factor $\theta(\mathcal G)$ measures the largest fraction of vertices 
 In the construction approaching the bound, an observer who reads up to $k$ sites per frame sees independent fair bits, even when choosing sites adaptively over arbitrarily long recordings.
 
 [Lean 4 on `main`](#lean-coverage-for-local-observations-and-storage) · [Finite checks][capacityChecks] · [Expected output][capacityOutput] · [Literature review][capacityReview]
+
+#### The expanding fraction and its location
+
+**[A canonical core for local expansion](papers/canonical-core/article/paper.pdf)** · [Annotated literature review](papers/canonical-core/review/paper.pdf) · [Guide and finite checks](papers/canonical-core/README.md) · [#146][pr146]
+
+Choose a vertex uniformly in each graph of a bounded-degree sequence. If every fixed-radius neighbourhood converges in distribution, [Theorem 1](papers/canonical-core/article/paper.pdf#page=2) identifies $\theta$ with the probability that the root lies in a canonical region of the limit. Outside it, cuts of arbitrarily small average cost break the graph into uniformly bounded pieces. For a family with several local limits, take the supremum of their core masses. On the same [five-vertex graph](papers/canonical-core/article/paper.pdf#page=1), two legal removal orders leave four vertices or none. Uniqueness applies in the limit.
+
+**[When do short cycles predict the next frame?](papers/cycle-observations/paper.pdf)** · [Guide and finite checks](papers/cycle-observations/README.md) · [#146][pr146]
+
+- **Known graph.** In the edge-lamp parity model, [Theorem 2](papers/cycle-observations/paper.pdf#page=4) gives the sensor width $k_m$ needed for vanishing worst-case excess log loss on $m$ lamps. For degree bound $d\ge3$ and flip rate $0<p<1/2$, the condition is $k_m\to\infty$ when $(d-1)(1-2p)^2\le1$ and $k_m/\log m\to\infty$ otherwise. The [six-lamp example](papers/cycle-observations/paper.pdf#page=58) shows why the cycles matter.
+- **Hidden graph.** The same complete movie laws can be compatible with every $\theta$ in $[0.60,1]$ in the [constructed example](papers/cycle-observations/paper.pdf#page=48). Even a complete recording law can therefore leave the core mass undetermined.
+- **Hidden memory.** [Theorem 25](papers/cycle-observations/paper.pdf#page=49) identifies the core. [Theorem 28](papers/cycle-observations/paper.pdf#page=55) gives the contribution of each rooted neighbourhood type to optimal one-step memory. These geometric arguments and the cycle experiment await independent review. The [earlier Lean theorem](#lean-coverage-for-local-observations-and-storage) covers the scalar rate.
+
+#### Shared randomness inside the network
+
+**[When does shared randomness change what a graph can hide?](papers/shared-randomness/paper.pdf)** · [Guide and checks](papers/shared-randomness/README.md) · [#145][pr145] · [Lean coverage](#lean-coverage-for-shared-randomness)
+
+Every site now receives the same fresh, hidden signal at each update. This changes the device itself. In [channel simulation](#hidden-communication-and-a-single-reversal), Alice and Bob instead use shared randomness to reproduce a device's output.
+
+With $k$ observed sites, [Theorem 1](papers/shared-randomness/paper.pdf#page=4) distinguishes a strict cap on fair bits from a bound on signal entropy. With $o(k)$ fair bits the original one-step memory formula survives. With $k^2$ fair bits, [Theorem 10](papers/shared-randomness/paper.pdf#page=17) gives $1-h(p)$ bits of one-step memory per site on both paths and isolated sites, although both have $\theta=0$. Here $h$ is binary entropy and $p$ is the flip rate. The maximum hidden time asymmetry on paths is twice that on isolated sites. These are separate optima.
 
 #### Reliable storage and time reversal
 
@@ -313,8 +376,22 @@ These papers change how memory is measured. Their hypotheses differ from the fix
 
 - **[What does it cost to recreate a system that remembers?](papers/memory-and-sampling/memory.pdf)** · [#125][pr125] · [Guide and checks](papers/memory-and-sampling/README.md). Sum the entropy of the reachable component over all move radii from zero to $n-1$. This lower bound on expected random-bit reads for exact sampling is tight precisely for uniform binary affine laws when each output tree pays for its own reads.
 - **[The continuity of lived experience](papers/continuity-of-experience/continuity.pdf)** · [#136][pr136] · [Guide and checks](papers/continuity-of-experience/README.md). Under the transition-overlap assumption, retaining linear information at exponential delay forces a quadratic lower bound on expected random-bit reads for a fresh sample. Theorem C gives a separate obstruction to storage at growing delays.
-- **[Drawing one frame of a long memory](papers/one-frame-sampling/paper.pdf)** · [Guide and checks](papers/one-frame-sampling/README.md). With bounded propagation and independent final flips, retaining linear information to any diverging delay $T$ requires $\Omega(n\sqrt{\log T})$ expected adaptive tape reads to sample a frame at almost every intermediate date. With bounded update fan-in and sampler depth at most $T^{1-\epsilon}$ for fixed $\epsilon>0$, the cost rises to $\Omega(n\log T)$. Proposed proofs for review.
+- **[Drawing one frame of a long memory](papers/one-frame-sampling/paper.pdf)** · [#148][pr148] · [Guide and checks](papers/one-frame-sampling/README.md). With bounded propagation and independent final flips, retaining linear information to any diverging delay $T$ requires $\Omega(n\sqrt{\log T})$ expected adaptive tape reads to sample a frame at almost every intermediate date. With bounded update fan-in and sampler depth at most $T^{1-\epsilon}$ for fixed $\epsilon>0$, the cost rises to $\Omega(n\log T)$. Proposed proofs for review.
 - **[Memory without a clock](papers/memory-without-a-clock/memory.pdf)** · [Zenodo](https://zenodo.org/records/25404716) · [#137][pr137] · [Guide and checks](papers/memory-without-a-clock/README.md). For stationary finite-state dynamics in continuous time, let $d$ and $u$ denote the best entropy rates with and without the date. At exponential lifetimes, taking right limits in the lifetime exponent, the region is $0\le u\le d$ and $2d-u\le1$. A dated rate of $0.8$ thus guarantees at least $0.6$ without the date.
+
+#### Actions and hidden histories
+
+The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories) in [#148][pr148] study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
+
+| Question | Manuscript and finite checks |
+| --- | --- |
+| Can a fading trace affect the next action without an external prompt? | [Can a fading trace call itself back?](papers/one-frame-sampling/return.pdf) · [Guide](papers/one-frame-sampling/return.md) |
+| What must a record already encode if one later clue can settle every attribution? | [One clue for an entire history](papers/one-frame-sampling/history.pdf) · [Guide](papers/one-frame-sampling/history.md) |
+| Which pasts can share a state while the next change stays possible? | [Keeping the next change possible](papers/one-frame-sampling/change.pdf) · [Guide](papers/one-frame-sampling/change.md) |
+| Can every destination remain reachable even if the decision must come earlier? | [Remembering enough to choose later](papers/one-frame-sampling/choice.pdf) · [Guide](papers/one-frame-sampling/choice.md) |
+| How many internal states keep a prescribed number of pasts possible? | [What survives every continuation?](papers/one-frame-sampling/continuation/paper.pdf) · [Guide](papers/one-frame-sampling/continuation/README.md) |
+
+In the [four-state example](papers/one-frame-sampling/continuation/paper.pdf#page=7), every continuation preserves a bit. Fair choices hide it from the entire visible record. A small fixed bias makes the bit estimable without changing the transition maps. [Theorem D](papers/one-frame-sampling/continuation/paper.pdf#page=12) studies a different constraint. On five visible positions with every move to a different position allowed and no return to the same full state within three steps, **exactly two** hidden histories cost 16 states and **exactly three** cost 15. The number of possible histories is conditional on the visible trajectory. The general claims are manuscript arguments for review.
 
 ### Training orders and direct sampling
 
@@ -366,6 +443,13 @@ These papers change how memory is measured. Their hypotheses differ from the fix
 [pr138]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/138
 [pr139]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/139
 [pr140]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/140
+[pr142]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/142
+[pr143]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/143
+[pr144]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/144
+[pr145]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/145
+[pr146]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/146
+[pr147]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/147
+[pr148]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/148
 [segNotes]: papers/randomized-boolean-branching-programs/disjoint-segments/README.md
 [segPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/main.pdf
 [runsPDF]: papers/randomized-boolean-branching-programs/disjoint-segments/two-reference-runs.pdf
@@ -465,6 +549,13 @@ The [local observation papers](papers/local-arrow-of-time/README.md#lean-4-proof
 - **Hidden irreversibility.** [PR #129][pr129] proves all five equalities in [Theorem 1, equation (7)][capacityTheorem] as [`Irrev.Cap.theorem7`](learning-manufacture/lean/IrrevCapTheorem.lean#L289). These cover time asymmetry, one-step memory, entropy-rate ambiguity, minimax prediction and local codes. The formal proof of the prediction limit covers panel data. The paper also treats a learner with access to all movable-sensor laws.
 - **Hidden storage.** [PR #130][pr130] proves the upper bounds for [one deadline](learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495). It also gives weaker bounds at fixed error and the [exact maximum time asymmetry](learning-manufacture/lean/IrrevBridgeTheorem.lean#L74). [PR #133][pr133] adds matching constructions at vanishing error. Under uniform stationarity and exact local privacy, Lean gives [Theorem 1](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L284) and [Theorem 2](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L190) at vanishing error, plus the [identity with time asymmetry](learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L291). Exact privacy requires independent fair output bits on every set of at most $k$ sites for each input. The relaxation in Theorem 7 and the results on pp. 26–40 of the revised paper, including Theorem 8 and Corollary 10, remain outside these proofs.
 
+#### Lean coverage for shared randomness
+
+[PR #147][pr147] adds 38 `IrrevShare` modules for the [shared-signal model](learning-manufacture/lean/IrrevShareModel.lean#L72). The [proof map](papers/shared-randomness/README.md#lean-4-coverage) links the statements by budget and prediction order.
+
+- **Theorem 1.** Lean covers sufficient conditions for memory, ambiguity and prediction from panels, plus a necessity result for memory on paths. The time-asymmetry entries, the middle row for entropy order above one, the other necessity claims and the extension to prediction from all movable records remain outside this coverage.
+- **Theorem 10 and Proposition 13.** Lean covers the [comparison of paths and isolated sites](learning-manufacture/lean/IrrevShareThm10Main.lean#L169), the [prediction limit for sublinear signal support](learning-manufacture/lean/IrrevShareMomentLimit.lean#L110) and the [three-site example](learning-manufacture/lean/IrrevShareMomentExample.lean#L280). The phase formula in Theorem 2 remains a manuscript result, as does Proposition 12.
+
 #### Lean coverage for hidden communication
 
 [PR #140][pr140] formalizes part of the classical argument in [*What does the graph decide?*](papers/hidden-channel-replacement/README.md#lean-4-proofs).
@@ -496,6 +587,7 @@ The optimization over graph families in Corollary 8, the distributed-pair, movie
 | [`1d6bf4d`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1d6bf4d3c91ff3a4591cd4c060924844150df907) | PR #130 test merge with the uniform storage converses | [45,197](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50058000498) |
 | [`1538ac4`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/1538ac4ba22dbdfa9cbe15d75313e88f8a2cbed8) | PR #133 test merge with matching storage constructions | [45,795](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50132169975) |
 | [`31d6165`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/31d61650396b0317eed6abf6fc4d2b371206b40b) | PR #140 test merge with local panels, simultaneous tests and single-change bounds | [46,964](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50485134704) |
+| [`0280ed5`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/0280ed58c2a7b4a2c251b462d21e82508fa1e861) | `main` after #147, including the shared-signal results above | [48,173](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50666715768) |
 
 Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116, #130, #133 and #140 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
 

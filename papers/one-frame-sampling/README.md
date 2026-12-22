@@ -4,7 +4,11 @@
 
 [Paper, 17 pages](paper.pdf) · [LaTeX](paper.tex) · [Prior work](priority.md) · [Search notes](search-log.md) · [Finite checks](check.py) · [Recorded output](checks.txt) · [Companion on actions](actions.md)
 
-**New companion · 21 December 2026** · [Can a fading trace call itself back?](return.pdf) · [Reading guide and checks](return.md)
+Start with [the sampling question](#the-sampling-question) for the cost of drawing a fresh frame. The companions below ask what a system can do with a trace and what an observer can recover. They use different models. The [research guide](../../RESEARCH.md#actions-and-hidden-histories) connects them to the work on hidden memory.
+
+## Actions and hidden histories
+
+**[Can a fading trace call itself back?](return.pdf)** · 21 December 2026 · [Reading guide and checks](return.md)
 
 The companion asks when a system can act on its own record during relaxation. It gives a sharp bound on the first signal after exact silence and a test for when faster mixing between quiet states increases repetition of the previous act. It is independent of the sampling theorem below.
 
