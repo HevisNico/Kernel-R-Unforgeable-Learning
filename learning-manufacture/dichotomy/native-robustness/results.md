@@ -128,7 +128,7 @@ Across the A-gain grid and the b band [0.07, 0.1], a conservative schedule windo
 
 ## T4 (M4, timing at depth): workable at depth 4 in the ±0.3% box with 2-input coincidence cells; fails at ±10%
 
-**Follow-up.** The [clocked interface](framed-interface/README.md) derives the critical gap of the nominal locked pair at rest and uses reference pulses to restore the timing window at every depth. Its tolerances are specific to that design. The experiments below use the original perturbation model.
+**Follow-up.** The [clocked interface](framed-interface/README.md) derives the critical gap of the nominal locked pair at rest and uses reference pulses to restore the timing window at every depth. The [input-triggered version](framed-interface/BURSTS.md) uses the remaining pulse current at reopening to bound the skew tolerated by its collector. Both constructions have design-specific tolerances. The experiments below use the original perturbation model.
 
 **Latency.** From rest, L(G) solves h(L) = (q_fire − r)/G. It is strictly decreasing:
 

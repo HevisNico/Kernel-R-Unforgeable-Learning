@@ -4,6 +4,8 @@
 
 [Construction](front.py) · [Rational inequalities](bounds.py) · [State checks](check.py) · [Recorded checks](checks.txt) · [Hybrid simulation](simulate.py) · [Recorded runs](simulation.txt)
 
+**Follow-up.** [Deriving the reference from the incoming pulses](BURSTS.md) removes the external marker for separated bursts. A binary collector covers up to 8,192 lines with the link tolerances below. A second construction covers every finite size under an extra calibration assumption. Both use the clocked network described here as their core.
+
 The [atomic interface](../../../lean/NativeInterface.lean#L4-L61) receives a set of named lessons and decides which lines to drive. Can the dynamics of the native cell implement that decision? A shared timing reference gives a positive answer under the following framing assumptions. The result ends at the **outgoing lesson lines**.
 
 ## Statement
