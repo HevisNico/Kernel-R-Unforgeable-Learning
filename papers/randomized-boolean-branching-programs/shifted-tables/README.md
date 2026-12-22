@@ -1,6 +1,6 @@
 # Avoiding consensus in shifted tables
 
-**Kernel R** · Updated 18 December 2026
+**Kernel R** · Updated 20 December 2026
 
 [**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
 
@@ -118,6 +118,117 @@ Fix $C\ge 1$ and put $h=n-d$. A word of degree at most $(q-1)d$ and weight at mo
 - [Pages 11–13](reed-muller.pdf#page=11) choose coordinates separately on each flat and split the values without losing degree. Minimum distance forces the exceptional positions to agree.
 - [Pages 14–15](reed-muller.pdf#page=14) give the sharp affine rank bound $\lfloor C\rfloor(h+1)$ for large $h$ when $C-\lfloor C\rfloor$ is below $1/2$ for $q=2$ or $1-2/q$ otherwise. They include uniqueness near maximum rank and counterexamples at the endpoints.
 - [Pages 16–19](reed-muller.pdf#page=16) give deterministic polynomial-time recovery for fixed parameters from a complete list of nonzero values, finite checks and sources. The proofs await independent review. The case of all orders with one field-independent bound remains open.
+
+## Rank tests and heavy prefixes
+
+[Research note, 11 pages](rank-prefixes.pdf) · [LaTeX source](rank-prefixes.tex) · [Finite checks](check_rank_prefixes.py) · [Recorded output](rank-prefix-results.txt)
+
+How much Fourier mass does it take to cover every input on which a linear sampler misses a dense target? For one explicit list and a binary rank test on a $t$-by-$2t$ matrix, the minimum nonconstant mass at mean at most $1/2$ is $(1+o(1))2^{t-2}$. The same estimate holds for the event that some prefix has too many rejected continuations.
+
+- [Pages 2–7](rank-prefixes.pdf#page=2) prove the sampling guarantee for index-dependent tests, count all gates together and match the leading constant. The lower bound survives every affine change of coordinates. A full-rank block gives an explicit accepting input.
+- [Page 8](rank-prefixes.pdf#page=8) returns to the [earlier list](history.pdf#page=9). Jointly surjective outputs can be chosen before seeing the target. For arbitrary dense targets the worst cost has logarithm $r/2+O(\log m)$ on $r$ output bits when $r/\log m$ grows without bound. The lower bound for this list allows unrestricted target size.
+- [Pages 9–11](rank-prefixes.pdf#page=9) treat polynomial signs, give a sufficient condition for finding a path, prove sharp bounds for unrestricted sets and document the checks. The arguments await independent review.
+
+## Rank-one changes of a linear sampler
+
+[Research note, 9 pages](rank-one.pdf) · [LaTeX source](rank-one.tex) · [Finite checks](check_rank_one.py) · [Recorded output](rank-one-results.txt)
+
+Keep one linear surjection $L$ from $m$ bits to $r$ bits. Each additional map adds a fixed word to $Lx$ when one linear form on $x$ is one. All maps stay onto. How many changes are needed to hit every dense target at every nonzero input?
+
+- [Pages 2–3](rank-one.pdf#page=2) give the exact minimum $m+(2^r-1-t)\lceil m/t\rceil$ for targets of size at least $t$, subject to the two length conditions of Theorem 1. Shortened polynomial evaluation codes attain the integer bound.
+- [Page 4](rank-one.pdf#page=4) constructs $(2+o(1))m$ changes for affine parities with up to $m/(\log m)^2$ truth-table errors, for $r=\lfloor m^\sigma\rfloor$ with fixed rational $0<\sigma<1/4$. The leading constant is optimal.
+- [Pages 5–8](rank-one.pdf#page=5) characterize exponential circuit hardness in $\mathsf E$ using public lists, even for a Fourier bound on balanced tests with a supplied accepting word. This also explains why a lower bound for those lists can coexist with an easy path in the [original sampler](history.pdf#page=9). The hardness hypothesis remains open and the arguments await independent review.
+
+## Searching a circuit through its gate operands
+
+[Research note, 21 pages](gate-boxes.pdf) · [LaTeX source](gate-boxes.tex) · [Finite checks](check_gate_boxes.py) · [Recorded output](gate-box-results.txt)
+
+Suppose a circuit on $n$ bits rejects every input or rejects at most $2^h$ inputs. Choose an operand of each multiplication, guess its value and check consistency with the wiring. Each input has one valid encoding. A deterministic layered graph selecting more than $2^h$ valid words suffices for decision, with an actual input on success.
+
+- [Pages 2–7](gate-boxes.pdf#page=2) give two exact searches. One uses few remaining equations. The other shares prefixes that leave the same space of equations on suffixes. A chain can require unbounded nullity at every acceptance and still use two states per layer.
+- [Pages 8–10](gate-boxes.pdf#page=8) count the inputs covered by invertible systems and separate full coverage from decision. For one choice of controls, full coverage needs exponential width in every order while a width-one graph covers $2^{n/2}$ inputs.
+- [Pages 11–15](gate-boxes.pdf#page=11) give a stronger obstruction for circuits of size $o(n^{1+\delta})$ for each fixed rational $0<\delta<1$. Even if either operand or their sum can be chosen independently at each listed product, polynomial width and logarithmic letters cover only polynomially many inputs when the graph selects valid words. This also applies with polynomially many residual values. The obstruction can accompany an arbitrary empty or half-dense test.
+- [Page 16](gate-boxes.pdf#page=16) leaves some products as formal polynomials. This handles the standalone example.
+- [Pages 17–20](gate-boxes.pdf#page=17) bound coverage for linear states on trees of growing degree. A rank condition on changes to internal operands forces enough local readings for the bound to apply. A table of field values gives a different polynomial algorithm on this example. The underlying arbitrary test remains open. The proofs await independent review.
+
+## Sampling from the output alone
+
+[Research note, 24 pages](output-cuts.pdf) · [LaTeX source](output-cuts.tex) · [Finite checks](check_output_cuts.py) · [Recorded output](output-cut-results.txt)
+
+An explicit list uses only the final bit. The rejections on a nonempty instance may be covered by polynomially many exponentially rare sets. Each can have its own unknown reading order and its own fixed-degree change of coordinates.
+
+- [Pages 2–6](output-cuts.pdf#page=2) give the sufficient rank and width conditions. A sharp product inequality needs only individual block distributions. An adaptive version uses the event probability when a fresh input supplies each segment.
+- [Pages 7–13](output-cuts.pdf#page=7) expose the evaluation points of a polynomial sampler. For fixed $d$ and $h=\lfloor n^\epsilon\rfloor$, a graph of at most $2^{h-2}$ points costs $2^{\Omega_d(h)}$ in total width to cover even halfway in degree $d$. In degree $d+1$ it becomes a coordinate subspace. The obstruction can accompany an arbitrary empty or half-dense test.
+- [Pages 14–16](output-cuts.pdf#page=14) give an almost linear dependence on width for one hidden affine order, the sharp exponential rate for affine covers at a specified block scale and a large identity submatrix at every balanced affine split.
+- [Pages 17–20](output-cuts.pdf#page=17) give a near-linear size circuit that rejects every entry of the first list. Adding masks from an evaluation code handles this example, including unknown partitions, subspaces and translations.
+- [Pages 21–23](output-cuts.pdf#page=21) show how a second circuit tests the corrected list. Each finer spacing handles the preceding example. Every fixed number of these corrections still admits a circuit of size $n^{1+o(1)}$ that rejects the entire list and very few inputs overall. This limits the specified lists. Search using arbitrary circuit information remains open. The proofs await independent review.
+
+## Counting inputs across a circuit cut
+
+[Research note, 16 pages](input-cuts.pdf) · [LaTeX source](input-cuts.tex) · [Search and finite checks](check_input_cuts.py) · [Recorded output](input-cut-results.txt)
+
+An $n$-input circuit is identically zero or has at most $2^h$ zeros. Here the circuit determines which inputs stay in the search. Partition its vertices into parts with at most $K=O(\log n)$ inputs each, allowing any number of gates. Write $c_K$ for the least number of wires crossing between parts.
+
+- [Pages 2–4](input-cuts.pdf#page=2) count the inputs compatible with a partial transcript. With a supplied partition of cost $c$, the search is polynomial for $n-c\ge h-O(\log n)$. The same guarantee allows a shared value computed by a polynomial-width pass.
+- [Pages 5–7](input-cuts.pdf#page=5) find useful parts by directed cuts without an optimal partition. For $h=o(n)$, any fixed positive fractional saving $1-c_K/n$ suffices.
+- [Pages 8–10](input-cuts.pdf#page=8) adapt the [graph fraction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/capacity.pdf#page=5) by measuring expansion against the number of inputs. At threshold one, insufficient saving leaves a subgraph containing at least $n-(2K-1)h$ inputs and expanding on every set with one to $K$ inputs.
+- [Pages 11–15](input-cuts.pdf#page=11) give a polynomial search if $\theta_X+\limsup h/n<1$. At equality the general empty or half-dense test still reduces to this problem, even with bounded degree, ordinary $\theta=0$ and an optimal partition supplied. The reduction gives no lower bound for arbitrary search. The proofs await independent review.
+
+## Which inputs can a circuit keep private?
+
+[Research note, 16 pages](functional-cuts.pdf) · [LaTeX source](functional-cuts.tex) · [Search and finite checks](check_functional_cuts.py) · [Recorded output](functional-cut-results.txt)
+
+For the same promise, express the circuit as quadratic updates and an affine output over $\mathbb F_2$. Give disjoint groups of updates independent input coordinates in a basis we can choose. Each group discloses parities sufficient for the other groups to evaluate their updates. The remaining gates form a common circuit.
+
+- [Pages 2–7](functional-cuts.pdf#page=2) optimize the input basis for a fixed family of groups. With $b$ independent parities, $g=n-b$ and at most $K$ independent quadratic parts per group, the search takes $2^{K+\max(0,h+1-g)}$ times a polynomial. For constant group size $k$, a polynomial algorithm finds at least $1/(2k+1)$ of the best saving without a supplied partition.
+- [Pages 8–10](functional-cuts.pdf#page=8) eliminate reversible changes of variables. A grid with $\theta_X=1$ and a nonlinear change admits a single transcript covering $3^{n/2}$ inputs.
+- [Pages 11–13](functional-cuts.pdf#page=11) give a weight test that makes the best saving zero, even under affine restrictions of bounded codimension. The construction can accompany an arbitrary empty or half-dense test. This obstruction concerns a fixed list of updates.
+- [Pages 14–15](functional-cuts.pdf#page=14) bypass the weight test by averaging a score over the retained words. In the example the test costs no additional branching. The score must be supplied in the coordinates of the search. The unrestricted circuit remains open and the proofs await independent review.
+
+## Parallel queries for a dense circuit
+
+[Research note, 16 pages](parallel-avoid.pdf) · [LaTeX source](parallel-avoid.tex) · [Finite checks](check_parallel_avoid.py) · [Recorded output](parallel-avoid-results.txt)
+
+For an arbitrary circuit on $m$ bits, find an accepting input whenever at least half the inputs accept. The reduction asks the [explicit sampler question](main.pdf#page=15) in batches of $w$ queries. Up to $E<w$ answers per batch may be invalid, with no indication of which ones.
+
+- [Pages 2–5](parallel-avoid.pdf#page=2) give an upper bound of $(1+\varepsilon)m/\log_2(1+\lfloor w/(E+1)\rfloor)$ rounds for polynomially bounded $w$ and fixed positive slack. Quantiles of whole blocks protect different positions. A matching leading constant holds for reductions that access an arbitrary predicate by evaluation.
+- [Pages 6–13](parallel-avoid.pdf#page=6) replace several random bits at once. The sampler weights recovered messages by squared bias. All earlier tables are explicit. Even one valid answer per batch suffices in at most $(1+\varepsilon)m$ rounds.
+- [Pages 14–16](parallel-avoid.pdf#page=14) show sharpness of the mass bound for unrestricted tables, check a small analogue on all four-bit truth tables and compare the weakest reply guarantee with avoiding one long word. The reduction leaves the deterministic implementation of the replies open. The proofs await independent review.
+
+## Additive counting at the last read
+
+[Research note, 17 pages](last-reads.pdf) · [LaTeX source](last-reads.tex) · [Algorithm and finite checks](check_last_reads.py) · [Recorded output](last-read-results.txt)
+
+An oblivious branching program reads a fixed sequence of bits. Given its transition tables, we estimate the entire final distribution and return a real input for each state assigned positive mass. With at most $k$ reads per variable, the time is polynomial in the length, width and inverse additive error for fixed $k$. Occurrences may interleave arbitrarily.
+
+- [Pages 2–6](last-reads.pdf#page=2) keep each bit symbolic until its final use. The comparison of two histories on the same live input is a product program with one fewer read per remaining variable. The additive error bound gives a witness for dense acceptance.
+- [Pages 7–9](last-reads.pdf#page=7) give a certificate for shorter lists, an example attaining the local squared error and a way to answer a sampler question when just one output bit has the stated representation.
+- [Pages 10–12](last-reads.pdf#page=10) give valid replies for the first median batch of every replacement and for all batches of the first eight replacements for any predicate in the parallel query construction. The latter covers only a logarithmic number of input bits.
+- [Pages 13–17](last-reads.pdf#page=13) add a validation step to the sampler. For this variant, estimates of the original predicate on restricted inputs suffice to answer all median batches. The general construction of the replies remains open. The proofs await independent review.
+
+## Counting across repeated scans
+
+[Research note, 20 pages](block-reads.pdf) · [LaTeX source](block-reads.tex) · [Python implementation and checks](check_block_reads.py) · [Recorded output](block-read-results.txt)
+
+The previous algorithm pays once for each occurrence of a bit. Here each block supplies its transition as an ordered matrix product, with a separate variable order allowed in every block. If each variable belongs to at most $d$ blocks, the proposed algorithm gives deterministic additive approximation and witnesses in time polynomial in the explicit description and inverse error for fixed $d$.
+
+- [Pages 3–7](block-reads.pdf#page=3) use a fresh suffix in a comparison of two histories, leaving its original values in earlier blocks. An evaluation bound transfers the error to the actual input. Each comparison reduces maximum block incidence by one.
+- [Pages 8–10](block-reads.pdf#page=8) construct the factors from schedules. For a fixed crossing budget a greedy algorithm attains at most twice the incidence of any feasible partition for each variable.
+- [Pages 11–14](block-reads.pdf#page=11) allow an adaptive read-once final decision diagram on the same input. A shifted inner product example in this extension requires growing read multiplicity for polynomial-width oblivious programs even at two-thirds agreement.
+- [Pages 15–17](block-reads.pdf#page=15) exhibit a grid where merging consecutive complete scans forces exponential dimension. Reusing the maps through stored tables can avoid this problem even for noncommuting updates when the storage bound holds.
+- [Pages 18–20](block-reads.pdf#page=18) cover the implementation and related work. The Python checks use schedules and explicit tables, including two deliberately different implementations of a 64-bit grid predicate. No efficient partition is assumed to exist for arbitrary programs. The proofs await independent review.
+
+## Counting with score differences
+
+[Research note, 20 pages](score-intervals.pdf) · [LaTeX source](score-intervals.tex) · [Python implementation and checks](check_score_intervals.py) · [Recorded output](score-interval-results.txt)
+
+For a fixed-degree integer polynomial on independent uniform bits, [Theorem 1](score-intervals.pdf#page=2) proposes one deterministic list of inputs estimating **all interval probabilities** to additive error $\varepsilon$. The time is polynomial in the binary description length, the number of bits and $1/\varepsilon$. Every listed score has a witness. The list depends on the polynomial.
+
+- [Pages 3–6](score-intervals.pdf#page=3) average the collisions of shifted dyadic bins. Each comparison depends only on a difference of two restrictions to the same live bits. Its degree drops, even for large coefficients or exact ties.
+- [Pages 8–10](score-intervals.pdf#page=8) treat boxes, simultaneous polynomial equations, cyclic intervals and group products. Introducing a fresh variable per circuit gate can cost an exponential factor in precision.
+- [Pages 11–12](score-intervals.pdf#page=11) replace ordered matrix factors by the ability to count joint outputs of a fixed number of restricted transitions. The number of blocks using each bit stays bounded in this reduction.
+- [Pages 13–16](score-intervals.pdf#page=13) give a constant-width grid program with distinct noncommuting updates. Three residues of degree at most six describe the entire output. Even a rewritten ordered matrix product of polynomial width needs growing read multiplicity to predict its sign with 90% agreement.
+- [Pages 17–20](score-intervals.pdf#page=17) give a limitation in the permutation group on three objects, the implementation for one integer score with optional residue labels and comparisons with prior work. The proofs await independent review.
 
 ## What a table of failed runs can tell us
 
@@ -283,6 +394,14 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 
 ## Review questions
 
+- In the [score differences note](score-intervals.pdf#page=3), check the order of the supremum and averaging, the child precision in (5), the paired event on page 12 and independence of the switch submatrix on page 16.
+- In the [repeated scans note](block-reads.pdf#page=5), check how (4) handles dependence on the original suffix, how all live variables lose an incidence on page 6, the normalization at merges and the restrictions in the two lower bounds.
+- In the [last-read note](last-reads.pdf#page=3), check contraction before compression, the four terms in the sign choice, synchronization of the two prefixes, the field extension on page 12 and conditioning on just one proposed message on page 13.
+- In the [parallel query note](parallel-avoid.pdf#page=3), check how invalid answers are charged per round, the common suffix and shared directions on pages 6–10, the batched table reads on page 12 and the comparison of thresholds on page 16.
+- In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
+- In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
+- In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
+- In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
 - In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
 - In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
 - In the [two-level query note](selectors.pdf#page=5), check the two descriptions for the same reply, the conditioning on an old draw and the distinction between an admissible intermediate table and a legal final table.
@@ -341,6 +460,36 @@ python3 check_fibers.py | diff -u fiber-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 python3 check_reed_muller.py | diff -u reed-muller-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
+pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
+python3 check_rank_prefixes.py | diff -u rank-prefix-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode rank-one.tex
+pdflatex -halt-on-error -interaction=nonstopmode rank-one.tex
+python3 check_rank_one.py | diff -u rank-one-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
+pdflatex -halt-on-error -interaction=nonstopmode gate-boxes.tex
+python3 check_gate_boxes.py | diff -u gate-box-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode output-cuts.tex
+python3 check_output_cuts.py | diff -u output-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode input-cuts.tex
+python3 check_input_cuts.py | diff -u input-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
+pdflatex -halt-on-error -interaction=nonstopmode functional-cuts.tex
+python3 check_functional_cuts.py | diff -u functional-cut-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
+pdflatex -halt-on-error -interaction=nonstopmode parallel-avoid.tex
+python3 check_parallel_avoid.py | diff -u parallel-avoid-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
+pdflatex -halt-on-error -interaction=nonstopmode last-reads.tex
+python3 check_last_reads.py | diff -u last-read-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
+pdflatex -halt-on-error -interaction=nonstopmode block-reads.tex
+python3 check_block_reads.py | diff -u block-read-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode score-intervals.tex
+pdflatex -halt-on-error -interaction=nonstopmode score-intervals.tex
+python3 check_score_intervals.py | diff -u score-interval-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 pdflatex -halt-on-error -interaction=nonstopmode records.tex
 python3 check_records.py | diff -u record-results.txt -
@@ -396,6 +545,16 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Low-weight Reed–Muller words](check_reed_muller.py) | Additive subspaces, dimensions of shortened codes, recovery with cancellations and first full affine rank | [reed-muller-results.txt](reed-muller-results.txt) |
+| [Rank tests](check_rank_prefixes.py) | Product law, shared projections, line cover, indexed tests, interpolation, nested kernels and prefix counts | [rank-prefix-results.txt](rank-prefix-results.txt) |
+| [Rank-one changes](check_rank_one.py) | Shortened evaluation codes, surjectivity, deletions, repeated shifts, sparse tests and exact Fourier cost | [rank-one-results.txt](rank-one-results.txt) |
+| [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |
+| [Output sampling](check_output_cuts.py) | Visible rank, block inequalities, adaptive queries, field graphs, affine splits, interval equations and masks at two spacings | [output-cut-results.txt](output-cut-results.txt) |
+| [Circuit cuts](check_input_cuts.py) | Transcript counts, public signals, directed separators, expansion after peeling, grid costs and partial selections | [input-cut-results.txt](input-cut-results.txt) |
+| [Private inputs](check_functional_cuts.py) | Period spaces, optimal allocations, group selection, quadratic counts, reversible changes, affine restrictions and weight scores | [functional-cut-results.txt](functional-cut-results.txt) |
+| [Parallel queries](check_parallel_avoid.py) | Quantile intervals, exact rank tails, error budgets, line anchors, weighted sampler and two replacements on all four-bit tables | [parallel-avoid-results.txt](parallel-avoid-results.txt) |
+| [Last reads](check_last_reads.py) | 196,608 width-two programs, live distributions, recursive comparisons, a 96-bit witness and finite-field character bounds | [last-read-results.txt](last-read-results.txt) |
+| [Repeated scans](check_block_reads.py) | Fresh suffix comparisons, 40,176 feasible partitions, adaptive merges, 494 reads per grid bit, rank and table reuse | [block-read-results.txt](block-read-results.txt) |
+| [Score differences](check_score_intervals.py) | Shifted bins, 5,007 comparisons, a 241-bit weight, changing grid maps and 65,536 switch matrices | [score-interval-results.txt](score-interval-results.txt) |
 | [Failed runs](check_records.py) | Rank gap, shared gates, mask cosets, triple replay, pairwise closure, tape edits, fresh observations and disabled blocks | [record-results.txt](record-results.txt) |
 | [Escaping the span](check_escape.py) | Response ranks, shifts of recorded tapes, spectral bounds, cosets, small-bias lists, field examples and retained prefixes | [escape-results.txt](escape-results.txt) |
 | [Changes of coordinates](check_coordinates.py) | Common moves, obstruction certificates, field graphs, hidden triangular changes and recovery of shifts | [coordinate-results.txt](coordinate-results.txt) |

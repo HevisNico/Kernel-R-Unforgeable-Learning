@@ -1,0 +1,724 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Counting inputs across a circuit cut},
+ pdfsubject={Local expansion, directed cuts and deterministic search}}
+\renewcommand{\running}{Counting inputs across a circuit cut}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/b8e1099f44c8eece3cea777aa508b4884def61e4/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\begin{document}
+\linespread{1.30}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{Counting inputs across a circuit cut}
+
+\noindent An $n$-input Boolean circuit is identically zero or has
+at most $2^h$ zeros, with $0\le h<n$. Can its wiring help us
+find a one? The \hrefp{output-cuts}{17}{previous note} gave small
+circuits that reject entire lists of candidates. Here the circuit
+itself determines which inputs stay in the search.
+
+\boxnote{\textbf{The parameter.} Partition the vertices, including
+the inputs, into parts with at most $K$ input vertices each.
+There is no bound on the number of gates in a part. Write $c_K$
+for the minimum number of wires crossing between parts, and call
+$n-c_K$ the saving. Take $K=O(\log n)$.}
+
+\sub{With a partition}
+For a supplied partition of cost $c$, a deterministic polynomial-time
+search succeeds when $n-c\ge h-O(\log n)$. It can handle a shared
+signal computed by a polynomial-width pass over the parts.
+The algorithm counts the inputs realizing a partial transcript.
+A transcript can represent exponentially many inputs.
+
+\sub{Without a partition}
+For any fixed $\gamma>0$ and $h=o(n)$ the search is polynomial
+when $c_K\le(1-\gamma)n$. A directed cut algorithm finds enough
+useful parts. Measure the graph fraction $\theta$ of [G]
+using inputs in place of sites, obtaining $\theta_X$. A second
+algorithm saves a fraction at least $1-\theta_X-o(1)$. The
+ordinary $\theta=0$ suffices for bounded degree and linear size.
+
+\sub{Where the geometry stops helping}
+Fix rational $0<\eta<\epsilon<1$ and $0<\delta<1$. Put
+$h=\lfloor n^\epsilon\rfloor$. The general reduction of the
+\hrefp{history}{8}{history note} still works with all of the following
+restrictions at once, taking $K=\lceil\log_2 n\rceil$.
+\begin{itemize}
+\item Size at most $n^{1+\delta}$, bounded degree and $\theta=0$.
+\item An optimal partition supplied, with $n-c_K=h-\lceil n^\eta\rceil$.
+\end{itemize}
+Pages 14--15 locate a boundary for general $h$. The search is
+polynomial if $\theta_X+\limsup h/n<1$. Equality can still carry
+the general decision problem. No computational lower bound follows.
+
+\topic{Keeping a large set of compatible inputs}
+\noindent The circuit is a finite directed acyclic graph. Each
+noninput vertex computes a known Boolean function of at most two
+earlier values. Wires count with multiplicity. There is one designated
+output. Let $N$ denote the description length. All logarithms are
+base two, and $h$ is an integer.
+
+Choose disjoint parts $A_j$ of vertices with at most $k$ inputs
+apiece. The remaining vertices form one additional part. Fix all
+its inputs arbitrarily. Write $t$ for the number of free inputs,
+$b$ for the number of wires leaving the chosen parts, counted
+once each, and $g=t-b$. Wires between chosen parts count too.
+
+\begin{theorem}\label{keep}
+If $t>h$, there is a deterministic algorithm returning an accepting
+input or deciding the zero case under the promise, in time
+\[
+                 2^{k+\max(0,h+1-g)}\operatorname{poly}(N).
+                                                               \tag{1}
+\]
+Taking every part of a supplied partition gives $t=n$ and $g=n-c$.
+\end{theorem}
+
+\sub{The transcript}
+Process vertices in topological order, making every wire leaving
+a part public as its producer is processed. Fix a wire order for
+ties. For each chosen part keep a list of its still possible
+private input strings, initially all of them. A bit leaving the
+additional part is already determined by its fixed inputs and
+the transcript. A bit leaving a chosen part is a function of its
+own private string and the transcript so far.
+
+For a prescribed bit, retain just the strings producing that bit
+in its part. The compatible inputs are exactly the Cartesian
+product of the remaining lists, with the fixed bits appended.
+This follows by induction, including when a signal leaves a part
+and another returns to it later. The graph on parts need not be
+acyclic. This is the deterministic transcript rectangle property
+[R] applied to the gate order.
+
+\boxnote{\textbf{One output.} After all crossing bits are fixed,
+the output depends only on the list in the part containing it.
+Test all strings in that list. Each can be extended with arbitrary
+remaining choices in the other parts. There is no charge for a
+final output message.}
+
+\topic{Spending a logarithmic deficit}
+\sub{Proof of Theorem~\ref{keep}}
+\noindent Put $L=\max(0,h+1-g)$. Since $t\ge h+1$, $L\le b$.
+Branch both ways for the first $L$ bits leaving chosen parts.
+Drop empty branches. Thereafter take the more frequent value in
+the current sender's list, breaking ties arbitrarily. A deterministic
+bit has no cost. Any other retained bit keeps at least half the
+compatible assignments on its branch.
+
+The nonempty prefixes partition the original $2^t$ assignments.
+The retained sets on different branches are disjoint. Their total
+cardinality at the end is at least
+\[
+                    2^t\,2^{-(b-L)}=2^{g+L}>2^h.
+\]
+If all their outputs are zero, only the identically zero case
+is possible. Otherwise the output check gives a witness. There
+are at most $2^L$ branches, and each local list has at most $2^k$
+entries. Recomputing a local value from its private string and the
+public bits takes polynomial time. This proves (1). \hfill$\square$
+
+\sub{Why branching at the start helps}
+For example, take $h=100$, $t=300$ and $b=205$. A single
+majority path guarantees only $2^{95}$ assignments. Exploring
+six bits before taking majorities guarantees at least $2^{101}$
+in total. The six bits can be extremely unbalanced. The argument
+uses the sum over their prefixes.
+
+\sub{What can be charged more cheaply?}
+Repeated transmissions of an already known bit may be dropped.
+In particular one can pay once per distinct vertex whose bit is
+sent outside its part. The graph parameter $c_K$ throughout the
+note counts individual wires to give a simple cut objective.
+The actual product of the final list lengths is a checkable bound
+even when the worst-case estimate $2^g$ is small.
+
+\lead{Boundary case} The assumption $t>h$ matters when only some
+parts are used. With $t\le h$ an entire slice obtained by fixing
+all other inputs can be exceptional. The partial search in the
+next sections will be used only when its guarantee suffices.
+
+\topic{A known shared signal}
+\noindent The shared-signal problem in [S] suggests conditioning
+on a common value before using the parts. A deterministic common
+value can itself correlate their private strings. We give one
+computational condition under which it can be handled exactly.
+
+\sub{A separate input pass}
+In addition to the local wires, allow each part to read a public
+value $z$ computed from the private strings by a specified
+deterministic pass of width $M$. The pass reads the chosen parts
+in a fixed order, each once, with transitions computable in
+polynomial time. Its final state is $z$. Fixed inputs can be
+incorporated as constants. The pass is supplied separately and
+its internal wires and the copies of $z$ are excluded from $b$.
+
+\begin{proposition}\label{signal}
+The bound (1) holds with an additional factor polynomial in $M$.
+This includes an arbitrary collection of $O(\log n)$ shared
+parities of the input bits.
+\end{proposition}
+\begin{proof}
+Enumerate the possible $z$. Within a branch for $z$ the compatible
+strings lie in the product of the current lists subject to the
+terminal state being $z$. To count them, begin with mass one at
+the start state. At part $j$ and state $s$, send the current count
+once along the transition for each remaining private string in
+the list at $j$, adding counts at their destinations. The count
+at $z$ is exact. Predecessors give witnesses for any positive count.
+
+For each transmitted bit use these counts to compare the two
+possible restrictions of the sender's list. Their sum is the
+previous count. At the end restrict the output part to strings
+giving one, check for a positive count and recover a witness.
+The initial counts summed over $z$ equal $2^t$, so the bound on
+page 3 is unchanged. All counts have at most $t+1$ bits.
+Parities use a state consisting of the partial XORs.
+\end{proof}
+
+\lead{Scope} A short public value alone gives no such counting
+algorithm. Even one bit can be the answer of the original circuit.
+Proposition~\ref{signal} uses an explicit transition rule. It does
+not assume that exact local laws are provided.
+
+\topic{Finding useful parts without a partition}
+\noindent For a vertex set $A$ write $t(A)$ for its number of inputs,
+$o(A)$ for its number of outgoing wires, and $i(A)$ for its number
+of incoming wires. Count in the original circuit throughout, even
+after vertices have been selected. Recall that $c_K$ is the optimum
+crossing cost with at most $K$ inputs per part.
+
+\begin{theorem}\label{auto}
+For integers $q\ge2$ and $K\ge1$ a deterministic algorithm in
+$2^{O(qK)}\operatorname{poly}(N)$ time finds disjoint parts with
+at most $qK$ inputs each such that the saving on page 2 satisfies
+\[
+           g\ \ge\ \frac{n}{q+1}-\frac{c_K}{q-1}.                \tag{2}
+\]
+The optimum and a witnessing partition need not be known.
+\end{theorem}
+
+\sub{Selecting parts}
+Set $d(A)=q\,o(A)+i(A)$. Call a set useful if $t(A)>0$ and
+\[
+                       d(A)\le(q-1)t(A).                       \tag{3}
+\]
+Repeatedly select a useful set avoiding the previously selected
+vertices. The search on page 6 either gives one of at most $qK$
+inputs or certifies that none with at most $K$ inputs is available.
+Each step selects a new input, so at most $n$ steps succeed.
+
+\sub{Charging the interactions}
+Let $U$ be the union of the selected sets, $t$ their total input
+count, $b$ the sum of their outgoing counts and $a$ the sum of
+their incoming counts. By (3), $a\le qg-t$, where $g=t-b$.
+Intersect an optimal partition with the complement of $U$. Every
+resulting part $F$ has $d(F)\ge(q-1)t(F)$ by termination. A wire
+between two remaining parts contributes $q+1$ to the sum and
+already crossed the original partition. Wires entering $U$ from
+outside contribute $q$ and those leaving $U$ contribute one.
+Consequently
+\[
+ \begin{aligned}
+ (q-1)(n-t)&\le(q+1)c_K+qa+b\\
+            &\le(q+1)c_K+(q^2-1)g-(q-1)t .
+ \end{aligned}
+\]
+Cancelling yields (2). The direction of a crossing matters in
+this calculation. No assumption on the number of gates in $U$
+or its complement is needed. \hfill$\square$
+
+\topic{A search with a bound on the number of inputs}
+\noindent We include the search proof to specify the size parameter.
+It adapts the important-separator argument [M]. In the network,
+replace each wire by a forward arc of capacity $q$ and a backward
+arc of capacity one. Add a sink $z$ with a unit arc from each
+input. Contract previously selected vertices into $z$. For a
+remaining set $A$ the outgoing capacity is
+\[
+                           f(A)=d(A)+t(A).
+\]
+Thus (3) means $f(A)\le q\,t(A)$ for a set with an input.
+
+\sub{A small set gives a bounded cut}
+If a useful set with at most $K$ inputs exists, some connected
+component of its induced undirected graph is useful by additivity.
+Take any input in this component as a root, trying all remaining
+inputs. The component $A$ has cut capacity at most $B=qK$ and is
+reachable internally from the root, since both directions are present.
+It suffices to produce some superset $A'$ of cut capacity at most
+$f(A)$. Then $t(A')\le B$ and $A'$ is useful.
+
+\sub{The branching procedure}
+Use parallel unit arcs for capacities. Start with the root forced to
+the source side and budget $B$. In a recursive call let $X$ be
+the forced vertices, $b'$ the remaining budget, $\lambda$ the
+minimum cut value from $X$ to $z$ in the current network. Stop if
+$\lambda>b'$. Otherwise take the largest source side $R$ of a
+minimum cut. It exists by submodularity and can be found as the
+vertices unable to reach $z$ in a maximum-flow residual network,
+after contracting $X$.
+
+Test $R$ for usefulness and the size bound in the original
+capacities. If $\lambda=0$ stop. Otherwise choose a unit arc
+$uv$ leaving $R$ and explore both branches.
+\begin{itemize}
+\item Delete this arc, keep $R$ forced and decrease $b'$ by one.
+\item Keep the arc and force $R\cup\{v\}$ at the same budget.
+Skip this branch if $v=z$.
+\end{itemize}
+All forced sets exclude the sink. Page 7 verifies why searching
+only these branches suffices.
+
+\topic{Why the cut search works}
+\sub{Following a target}
+\noindent Suppose the target $A$ on page 6 exists. Follow a branch
+with a current target $T$ containing $X$, starting with $T=A$.
+Every vertex of $T$ is reachable within $T$ from some vertex of
+$X$. The current cut cost of $T$ plus the number of deleted arcs
+is at most the initial $f(A)$.
+
+Write $f'$ for the current cut function. Submodularity gives
+\[
+ f'(T\cup R)\le f'(T)+\lambda-f'(T\cap R)\le f'(T),
+\]
+since $T\cap R$ contains $X$. Enlarge $T$ to this union. All added
+vertices will be forced. If $v$ lies in the enlarged target use the
+second branch. Otherwise delete the arc. That arc leaves the
+target, so internal reachability survives and the cut cost drops
+by one. This proves the invariant, including the case of previously
+deleted arcs becoming internal in a later enlargement.
+
+At a zero cut no arc leaves $R$. Reachability from $X$ forces the
+target into $R$. Its union with $R$ is therefore $R$ itself. Charging
+all deletions gives original cost at most $f(A)$. The search has
+found a suitable set by then, possibly returning a different useful
+one earlier.
+
+\sub{Time and a consequence}
+Deletion reduces $\lambda$ by at most one. Forcing $v$ strictly
+increases it by maximality of $R$. Thus $2b'-\lambda$ drops at
+each step and the tree has $O(4^B)$ nodes. The remaining operations
+are polynomial in the graph and $q$. This completes the algorithm
+of Theorem~\ref{auto}.
+
+\begin{corollary}\label{gap}
+For any fixed $0<\gamma<1$, $K=O(\log n)$ and $h=o(n)$, the
+promised search is polynomial on circuits with $c_K\le(1-\gamma)n$.
+\end{corollary}
+\begin{proof}
+Choose an integer $q$ with $\gamma(q+1)>2$. Equation (2) gives
+$g\ge n(\gamma(q+1)-2)/(q^2-1)>h$ eventually. Use (1), with
+$k=qK$ and no branching. Enumerate at finitely many small lengths.
+\end{proof}
+
+\topic{Which geometric statement transfers?}
+\noindent Forget directions for the geometric discussion. For a graph
+family of bounded degree, [G] defines
+\[
+ \theta=\lim_{\rho\downarrow0}\lim_{k\to\infty}
+    \sup_G\ \max_W |W|/|V(G)|,
+\]
+where each $F\subseteq W$ of size $1$ to $k$ has at least $\rho|F|$
+edges to $W\setminus F$. The zero case means that for every
+$\xi>0$, cutting at most $\xi|V(G)|$ edges leaves components of
+uniformly bounded size. This is hyperfiniteness [G,H].
+
+\sub{Counting only the input vertices}
+Keep the boundary edges, but maximize $t(W)/n$ and test
+$1\le t(F)\le K$ with lower bound $\rho t(F)$. Denote the finite
+maximum by $s^X_{\rho,K}(G)$, where $X$ is the set of inputs. For
+maximum degree $\Delta$ we have
+\[
+              \frac{\rho}{2}s^X_{\rho,K}(G)
+             \ \le\ \frac{c_K}{n}\
+             \le\ \rho+\Delta s^X_{\rho,K}(G).                  \tag{4}
+\]
+For the lower bound intersect $W$ with each part of an optimal
+partition. Summing boundaries counts a crossing at most twice.
+For the upper bound remove a violating $F$ from the current graph
+while one exists. Charge fewer than $\rho t(F)$ cuts per removal.
+Isolate each remaining input at cost at most $\Delta$ each.
+This is the peeling argument of [G, Lemma 2] with a different
+measure. The algorithm on pages 5--7 avoids enumerating sets
+with arbitrarily many noninput vertices.
+
+\sub{Two consequences}
+The zero condition with $s^X$ in the same order of limits is
+equivalent to $\lim_{K\to\infty}\sup_G c_K/n=0$. In particular
+$K=\lceil\log n\rceil$ eventually suffices in Corollary~\ref{gap}
+without a supplied decomposition. Ordinary $\theta=0$ also
+suffices if the vertex count is $O(n)$, by the bounded-component
+partition above. Parallel wires change the cut comparisons only by
+a bounded factor at bounded degree.
+
+\boxnote{\textbf{The missing implication.} With more gates the
+normalizations can differ. The grid on page 11 has $\theta=0$
+and a limiting input fraction of one.}
+
+\topic{A search that can return an expanding subgraph}
+\noindent One can use the finite input fraction directly, avoiding
+the loss from isolating the remaining inputs in (4). This gives
+a second search, with a different guarantee from (2).
+
+\begin{theorem}\label{peel}
+For $0<\rho\le1$ rational, in $2^{O(K)}\operatorname{poly}(N)$
+time one can select disjoint parts with at most $2K-1$ inputs
+each, leaving a set $W$ witnessing expansion at $\rho,K$ in the
+definition of $s^X$. The saving $g$ of page 2 satisfies
+\[
+  g\ \ge\ \max\{1-\rho,1/(2K-1)\}\big(n-t(W)\big).
+                                                               \tag{5}
+\]
+\end{theorem}
+\begin{proof}
+In the remaining graph seek a part $A$ with $t(A)>0$ and boundary
+strictly smaller than $\rho t(A)$. Use pages 6--7 with a unit arc
+in each direction per remaining wire, unit arcs to the sink from
+the remaining inputs, and budget $2K-1$. Here we \emph{delete}
+earlier parts and their incident wires. The new cut cost is boundary
+plus $t(A)$. A violating connected set with at most $K$ inputs
+has cost at most $2K-1$. A superset of no larger cost still violates
+the inequality, so termination gives the stated $W$. Return a part
+only after testing its boundary and input count.
+
+The boundary charged at each removal counts exactly the wires
+from that part to the vertices then remaining, in either direction.
+Every wire leaving a chosen part in the original circuit is included
+once in the sum of these charges. Some incoming wires from $W$
+can be included too. A part of $t'$ inputs saves at least
+$(1-\rho)t'$ and at least one by integrality, when savings are
+computed against these charges. Sum and use $t'\le 2K-1$.
+\end{proof}
+
+\boxnote{\textbf{A finite alternative.} Take $\rho=1$. Either
+$g>h$ and the witness search succeeds under the promise, or
+$t(W)\ge n-(2K-1)h$. Inside $W$, every set with one to $K$ inputs
+has at least that many wires to its complement in $W$. The search
+outputs $W$. This conclusion concerns this particular test for
+sufficient saving.}
+
+\topic{A sufficient condition strictly below one}
+\noindent Write $\theta_X$ for the fraction obtained by taking
+the limits on page 8 with $s^X_{\rho,K}$, keeping the input
+vertices marked on each graph.
+
+\begin{corollary}\label{below}
+Suppose $h=o(n)$ along a circuit family. The deterministic promised
+search is polynomial in each of the following settings.
+\begin{enumerate}
+\item $\theta_X<1$, with no bound on the number of gates per input.
+\item The degree is bounded and $\theta<\liminf n/|V(G)|$ as
+$n$ tends to infinity in the family.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+For the first setting take $K=\lceil\log n\rceil$ and $\rho=1/2$.
+The limit of the suprema at this fixed $\rho$ is at most
+$\theta_X$. Thus $t(W)\le(1-\xi)n$ for some fixed $\xi>0$
+eventually. By (5) at least $\xi n/2$ bits are saved.
+No estimate of $\theta_X$ is needed for the search.
+
+For the second setting put $v=|V(G)|$. Choose $\rho>0$ small
+enough that eventually $n/v>\theta+3\rho$. Peel sets with at most
+$K$ \emph{vertices} and boundary less than $\rho$ times the vertex
+count. The search of page 9 with all vertices temporarily marked
+does this, with parts of size at most $2K-1$. The remainder has
+at most $(\theta+\rho)v$ vertices eventually by the definition
+of $\theta$. The selected parts therefore contain at least
+$n-(\theta+\rho)v$ true inputs. At most $\rho v$ wires cross,
+so $g\ge n-(\theta+2\rho)v>\rho v$.
+
+In both settings $g>h$ eventually and (1) is polynomial. At
+finitely many small input lengths one can enumerate the full
+input cube. For parallel wires of multiplicity
+at most $B$, peel in the simple graph with threshold $\rho/B$.
+The bound $\theta+\rho$ on the remainder still holds and the
+original crossing cost is at most $\rho v$.
+\end{proof}
+
+\lead{Interpreting the condition} At $h=\lfloor n^\epsilon\rfloor$
+the finite alternative on page 9 requires all but $O(h\log n)$
+inputs to remain if the saving is insufficient. A large expanding
+set of gates with very few inputs cannot by itself explain failure.
+
+\topic{A grid with a known optimum}
+\noindent Form $m=n-t_0$ bits $u$ from $n$ inputs by XORing
+$t_0$ disjoint pairs and keeping the other inputs as singletons.
+Here $K\ge2$ and $n-2t_0\ge K$. Make the first coordinate a
+singleton. With $z_{0,j}=u_j$ compute $D$ rows
+\[
+  z_{i,1}=z_{i-1,1},\qquad z_{i,j}=z_{i-1,j}+z_{i,j-1}
+       \quad(1\le i\le D,\ 2\le j\le m)
+\]
+over $\F_2$, retaining the copy at column one as a vertex.
+Only the last row feeds an arbitrary further circuit. A binary
+gate receiving the same bit twice can implement a copy.
+
+\begin{proposition}\label{grid}
+If $D\ge K$, the optimum for this whole circuit is
+\[
+                    c_K=m-K,\qquad n-c_K=t_0+K.                 \tag{6}
+\]
+\end{proposition}
+\begin{proof}
+Put all grid gates and the further circuit in one part together
+with $K$ singletons including the first. Give each pair its own
+part with its XOR gate. Each remaining input has its own part.
+Exactly $m-K$ wires cross.
+
+For the converse follow one vertical path per column starting at
+a distinct raw input, choosing one of the two in each pair.
+If $a$ of these paths are uncut, the others cost at least $m-a$
+edges. Every horizontal row meets at least $\lceil a/K\rceil$
+parts since each uncut path stays with its own starting input.
+Its horizontal path thus pays at least $(\lceil a/K\rceil-1)_+$
+additional crossings. All counted edges are disjoint. The total
+is at least $m-a+(a-K)_+\ge m-K$.
+\end{proof}
+
+\sub{Which inputs still expand?}
+Choose the grid, pair gates and one raw input per column as $W$.
+Take $F\subset W$ containing $1\le t(F)\le K\le m/2$ of these
+inputs. An empty horizontal row forces $t(F)$ vertical crossings.
+A full row forces at least $m-t(F)$, and if all rows are mixed
+there are at least $D$ horizontal crossings. Thus
+$s^X_{1,K}\ge m/n$. The same family can have arbitrarily small
+cut cost per \emph{vertex}, as shown on page 13.
+
+\topic{A reduction with the optimum supplied}
+\noindent Take rationals $0<\eta<\epsilon<1$ and $0<\delta<1$.
+Let $h=\lfloor n^\epsilon\rfloor$ and $K=\lceil\log n\rceil$.
+The input to the reduction is a circuit $A$ promised identically
+zero or accepting on at least half the assignments.
+
+\begin{theorem}\label{lift}
+There is a deterministic polynomial-time reduction preserving the
+two cases to the promise on page 1 with $n-c_K=h-\lceil n^\eta\rceil$.
+It supplies an optimal partition. The resulting bounded-degree
+circuit has at most $n^{1+\delta}$ gates and rejects every input
+of Hamming weight at most two. The family has $\theta=0$.
+\end{theorem}
+
+\sub{Construction}
+Choose $n$ a sufficiently large polynomial in a size bound for
+$A$ including its input count. In the grid of page 11 take
+\[
+       t_0=h-\lceil n^\eta\rceil-K,\qquad
+       D=2^{\lfloor(\delta/2)\log n\rfloor},\qquad m=n-t_0.
+\]
+Eventually $t_0\ge0$, $n-2t_0\ge K$, $m\sim n$ and $D\ge K$.
+Use \hrefp{history}{8}{pages 8--12 of the history note} on $A$
+with exponents $\eta/2,\delta/4$ at length $m$. Its construction
+works for every sufficiently large polynomial padding satisfying
+the input size inequality there. Obtain $H$ on $m$ bits that is
+zero in the first case and has at most $2^{\lfloor m^{\eta/2}\rfloor}$
+zeros in the second. Its size is at most $m^{1+\delta/4}$.
+
+Write $y=z_{D,\cdot}$. One row is invertible by first differences,
+so the whole grid is invertible on $u$. If $L$ shifts right by
+one with zero fill, $u=(I+L)^D y=(I+L^D)y$ because $D$ is a power
+of two. Use the final output
+\[
+                    H(y)\ \land\ \ind[\wt((I+L^D)y)>2].
+\]
+The guard uses only the last row. Pairwise XOR cannot increase
+weight. This proves the low-weight condition and the empty case.
+Equation (6) gives the promised optimum and its partition.
+
+\topic{Counting exceptions and taking the limits}
+\sub{Size and exceptions in Theorem~\ref{lift}}
+\noindent Each $y$ has exactly $2^{t_0}$ raw preimages, by
+surjectivity of the pair map and invertibility of the grid.
+On the nonempty side the number of rejected inputs is at most
+\[
+      2^{t_0}\left(2^{\lfloor m^{\eta/2}\rfloor}
+                      +1+m+\binom{m}{2}\right)\le 2^h
+\]
+for large $n$. The guard uses $O(m)$ gates, by a running count
+capped at three. Limit fan-out in the further circuit by binary
+copy trees, including at the last grid row. This costs linear
+overhead in its size and $m$ and does not change (6). The grid
+itself has bounded degree. The total size is
+$O(nD+n^{1+\delta/4})=o(n^{1+\delta})$.
+
+\sub{Why the ordinary graph fraction vanishes}
+The grid has $mD$ sites. The number of all other vertices and of
+incident edges is $O(n^{1+\delta/4})=o(mD)$. Isolate those vertices.
+Cut the grid into squares of side at most $B$, removing
+$O(mD/B)$ edges. For any fixed positive tolerance per site take
+$B$ sufficiently large and then $n$ sufficiently large. Finitely
+many smaller lengths can be absorbed in the component bound.
+This proves hyperfiniteness, hence $\theta=0$. The input fraction
+on page 11 tends to one at each fixed cutoff. \hfill$\square$
+
+\sub{What is left open}
+The reduction is pointwise. Applied to a generator supplying
+promised circuits on every instance, it gives another such generator
+and an optimal partition on every instance. It preserves the order
+of quantifiers explained in the \hrefp{history}{8}{history note}.
+No efficient algorithm for the unrestricted problem follows from
+the cut estimate alone.
+
+In the supplied-partition case the deficit $h-(n-c)$ can be
+logarithmic in (1). The reduction still carries the original
+decision question at deficit $\lceil n^\eta\rceil$ for every
+fixed $0<\eta<\epsilon$. It does not show a sharp threshold
+between the two. A useful further step would be a way to count
+compatible inputs across more wires using their functions.
+Even the grid in this example is just a linear bijection on $u$.
+
+\topic{The boundary at each input fraction}
+\noindent There is a quantitative version of the first case of
+Corollary~\ref{below}. For $h=h(n)$ let
+$\beta=\limsup_{n\to\infty} h(n)/n$.
+
+\begin{theorem}\label{fraction}
+A single polynomial-time procedure for choosing parts with
+$O(\log n)$ inputs each attains
+\[
+             \liminf_{n\to\infty} g/n \ \ge\ 1-\theta_X.         \tag{7}
+\]
+Hence the promised search is polynomial on families with
+$\theta_X+\beta<1$.
+
+At equality, for every rational $0\le\beta<1$ there is a reduction
+as in Theorem~\ref{lift} with $\theta=0$ and $\theta_X=1-\beta$.
+For $\beta>0$ take $h=\lfloor\beta n\rfloor$, and for $\beta=0$
+take $h=\lfloor n^\epsilon\rfloor$ as before. In each case the
+reduction supplies an optimal partition with
+$n-c_K=h-\lceil n^\eta\rceil$ for $K=\lceil\log n\rceil$ and
+$0<\eta<\epsilon<1$ rational. Even the maximum saving over
+\emph{partial} selections with a cap $k'=\Theta(\log n)$ inputs per part
+has limiting fraction $\beta$ on these examples.
+\end{theorem}
+
+\sub{Proof of the algorithmic assertion}
+Use $K=\lceil\log n\rceil$ and run Theorem~\ref{peel} with
+$\rho=2^{-j}$ for $0\le j\le K$. Keep the best saving.
+For each fixed $j$, the procedure eventually includes this choice.
+By (5) its limiting lower bound is at least
+$(1-2^{-j})(1-\theta_X)$, since the limiting supremum of the
+finite fraction at each fixed $\rho$ is at most $\theta_X$.
+Now take the supremum over fixed $j$. This proves (7) without
+any convergence rate. Under strict inequality, eventually $g>h$
+and Theorem~\ref{keep} applies.
+
+\lead{Uniformity} The procedure choosing parts needs neither
+$\theta_X$ nor the gap. A search using it may enumerate the cube
+when $g\le h$. On each family satisfying the strict inequality,
+this fallback occurs only at bounded input lengths.
+
+\topic{Realizing equality with parity groups}
+\noindent For the remaining assertion of Theorem~\ref{fraction}
+put $t_0=h-\lceil n^\eta\rceil-K$, $m=n-t_0$ and use the same
+$D$ as on page 12. Pack $t_0$ extra inputs into
+$L=\lceil t_0/(K-1)\rceil$ groups, with $K-1$ extras in each
+except possibly the last. Add one input to each group and leave
+the remaining inputs as singletons. Since $m/n\to1-\beta>0$
+and $L=o(n)$, at least $K$ singletons are available eventually.
+Place a singleton first. Compute each group parity by a chain of
+binary XOR gates. Each singleton or group supplies one grid column.
+
+Page 11 applies with the entire group and its gates in one part.
+A representative input path in each group reaches the corresponding
+top position. The map onto $u$ still has equal fibers of size
+$2^{t_0}$ and cannot increase weight. Pages 12--13 apply unchanged
+since $m=\Theta(n)$ and the grouping costs $O(n)$ gates. We use
+only $m=\Theta(n)$ in the size and padding estimates there.
+
+\sub{Computing the input fraction}
+For $0<\rho\le 1$ the grid and one path per column give the lower
+bound $m/n$ at fixed $k$ eventually, as on page 11. For the upper
+bound split each XOR chain, including its inputs, into consecutive
+pieces of at most $k$ inputs. Attach each gate to the input it
+adds, with the first two inputs combined at the second. There
+are at most $n/k+L$ pieces, each with at most two incident wires
+to other pieces or the grid. If $W$ witnesses expansion $\rho$
+through $k$ inputs, intersection with each piece leaves at most
+$2/\rho$ inputs in $W$. Therefore
+\[
+                 t(W)\le m-L+2(n/k+L)/\rho .
+\]
+At $n\le k$ no marked vertex can remain in $W$. Take the supremum at
+$n>k$, then $k\to\infty$, then $\rho\downarrow0$. This gives
+$\theta_X=1-\beta$.
+
+\sub{Partial selections}
+For a cap $k'=O(\log n)$ let $a$ count representative inputs in
+selected parts whose paths stay inside those parts. Every other
+selected representative pays an outgoing vertical or chain wire. Each
+horizontal row visits at least $\lceil a/k'\rceil$ selected parts,
+so pays at least $(\lceil a/k'\rceil-1)_+$ outgoing wires moving
+right. Since $D\ge k'$ eventually, $g\le t_0+k'$. For $k'<K$, split the
+chains into chunks of $k'$ inputs. The $O(n/k'+L)$ extra wires
+cost $o(n)$ when $k'=\Theta(\log n)$. Keep just $k'$ singletons with the grid
+if $k'<K$. At cap $K$ the full partition attains $t_0+K$. \hfill$\square$
+
+\topic{Checks, dependencies and references}
+\linespread{1.18}\selectfont
+\sub{Finite checks}
+\noindent Run \texttt{python3 check\_input\_cuts.py} and compare
+its output with \texttt{input-cut-results.txt}. The script implements
+the transcript search, including the optional public pass, and
+the directed cut search. It compares with direct enumeration on
+small examples, including parts that interact in both directions.
+It tests the cut inequality against exactly optimized partitions
+and checks the grid count and the weight guard separately.
+The 3,072 peeling runs check all 21,808 applicable residual
+inequalities. The parity groups include comparisons with partial
+selections. Use \texttt{solve\_from\_wiring} for the algorithm on
+page 14, including its exhaustive fallback.
+
+\sub{What is used from the graph papers?}
+The transfer uses the finite partition method and the characterization
+of $\theta=0$ in [G]. The communication budget in [C] motivates
+accounting for transmitted bits, and conditioning on the common
+signal in [S] motivates page 4. Their probabilistic simulation and
+prediction theorems are not needed. In particular a sublinear
+number of communicated bits would not by itself give a
+polynomial-time enumeration algorithm.
+
+\begin{description}[leftmargin=2.7em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[G]}] Kernel R.
+\href{\Repo/blob/81bb2b2d38fe353db8cf8ad13ba731880f4c0ce9/papers/local-arrow-of-time/capacity.pdf\#page=5}{How much irreversibility can local observations miss?}
+Definition (5), Lemma 2 and the hyperfiniteness criterion (2026).
+\item[{[C]}] Kernel R.
+\href{\Repo/blob/96eb31217447749e7f35a67c9cda4b500626fa77/papers/hidden-channel-replacement/paper.pdf}{What does the graph decide?}
+Sections 2--4 (2026).
+\item[{[S]}] Kernel R.
+\href{\Repo/blob/14a56e5dc43e37d2a1f91c920abe0e6b7a21ae12/papers/shared-randomness/paper.pdf\#page=6}{When does shared randomness change what a graph can hide?}
+Pages 6 and 22, manuscript for review (2026).
+\item[{[H]}] A. Hassidim, J. A. Kelner, H. N. Nguyen and K. Onak.
+\href{https://onak.pl/papers/focs_2009-local_graph_partitions_for_approximation_and_testing.html}{Local Graph Partitions for Approximation and Testing}
+(FOCS 2009). Background on hyperfinite partition oracles.
+\item[{[R]}] T. Roughgarden.
+\href{https://arxiv.org/abs/1509.06257}{Communication Complexity
+(for Algorithm Designers)}, Lemma 4.1 (2015).
+\item[{[M]}] D. Marx.
+\doi{10.1007/978-3-642-25870-1_2}{Important Separators and Parameterized Algorithms}
+(WG 2011). See also the
+\href{https://www.cs.bme.hu/~dmarx/papers/marx-separator-wg2011.pdf}{slides}
+for the two branches and the directed version.
+\item[{[W]}] O. Goldreich and A. Wigderson.
+\href{https://eccc.weizmann.ac.il/report/2013/152/}{On Derandomizing
+Algorithms that Err Extremely Rarely} (ECCC, revised 2014).
+Background on the quantified search problem.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and suggested
+examining the graph fraction. ChatGPT (OpenAI) developed the
+arguments in this note, wrote the text and implemented the checks.
+The proofs await independent review. The computations are finite.
+No claim of priority or formal verification is made.
+\end{document}

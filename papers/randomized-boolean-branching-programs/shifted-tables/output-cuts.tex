@@ -1,0 +1,1086 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Sampling from the output alone},
+ pdfsubject={Visible rank, adaptive tests and consecutive polynomial degrees}}
+\renewcommand{\running}{Sampling from the output alone}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{20 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\spn}{\operatorname{span}}
+\newcommand{\prior}{\Repo/blob/e6c38ab2232004759c7bfcdd841ed3126eab05d1/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\hrefp}[3]{\href{\prior/#1.pdf\#page=#2}{#3}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\vr}{\operatorname{vr}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\disc}{\operatorname{disc}}
+\newcommand{\gm}{\operatorname{gm}}
+\begin{document}
+\linespread{1.31}\selectfont
+\setlength{\parskip}{3.6pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Deterministic decision}{Sampling from the output alone}
+
+\noindent A circuit either rejects all $2^n$ inputs or rejects at
+most $2^h$ of them. The \hrefp{gate-boxes}{2}{previous note}
+searches possible values of internal wires. Here the algorithm
+evaluates just the final bit on a list fixed before seeing the circuit.
+
+\boxnote{\textbf{A sufficient condition on the output.}
+In the nonempty case suppose the rejections are covered by polynomially many
+sets, each of density at most $2^{-\beta n}$ for fixed $\beta>0$.
+In some coordinates of fixed binary degree, each set has polynomial
+matrix rank across the cuts of some reading order. Then a single
+explicit polynomial list hits the accepting inputs. The sets, orders
+and invertible changes of coordinates can all be different and
+unknown. Only bounds on the parameters are used.}
+
+\sub{What makes the list work?}
+A rare event measured against a product distribution cannot be
+concentrated on a sample with good individual block distributions
+unless the event itself allows many different continuations.
+We quantify this using visible rank, a support parameter that works
+over every field. The multiplicative bound on page 2 is sharp. A
+second proof treats adaptive queries including pathwise independent
+parities, without a common order.
+
+\sub{What stops this approach?}
+For $h=\lfloor n^\epsilon\rfloor$, explicit circuits of size $n^{1+o(1)}$
+have a rare set that becomes a coordinate subspace in degree $d+1$.
+At degree $d$ even a cover by much larger rare sets has exponential
+cost in $h$ for fixed $d$. One example defeats all fixed degrees
+simultaneously. Pages 14--16 give the sharp exponential rate for polynomially many
+affine covers at a specified block scale. The obstruction persists when an
+arbitrary empty or half-dense test is incorporated.
+
+\sub{Can the list itself fail?}
+Pages 17--23 give a sequence of counterexamples and corrections.
+Masks from an evaluation code handle the preceding example.
+At every fixed stage a circuit of size $n^{1+o(1)}$ still
+rejects the entire list.
+
+\lead{Scope} The lower bound limits a way to justify sampling. The
+standalone examples are easy to decide. No general decision procedure
+or lower bound for arbitrary algorithms follows.
+
+\topic{A product bound from individual blocks}
+\noindent Let $Q=Q_1\otimes\cdots\otimes Q_t$ on finite alphabets,
+restricting each to its positive support. Let $P$ be any law on that
+product, with marginals $P_i$. Fix an event $E$ of $Q$-probability
+$\rho>0$. For a prefix $p$ of length $i-1$ write
+\[
+ q(p)=Q(E\mid p),\qquad
+ g_i(a)=\max_{p:q(p)>0}\frac{q(pa)}{q(p)},\qquad
+ \lambda_i=\E_{a\sim Q_i} g_i(a).
+\]
+The ratio measures how much the next letter can increase the
+conditional probability of $E$. Use base-two logarithms throughout.
+
+\sub{The cut before block $i$}
+Take the zero-one matrix $M_i$ with entry $\ind_E(pu)$ at prefix
+$p$ and remaining suffix $u$. Its visible rank $r_i$ is the largest
+order of a triangular submatrix with a nonzero diagonal after
+permuting rows and columns. This is the unique matching definition
+of [AG]. In particular $r_1=1$ and $r_i$ is at most the rank of
+any matrix over any field with this support.
+
+Write $\gm_i v_i=(\prod_{i=1}^t v_i)^{1/t}$. The one-block likelihood
+bound below uses $\kappa_i=\max_a P_i(a)/Q_i(a)$.
+
+\begin{theorem}\label{block}
+For every $i$, $1\le\lambda_i\le r_i$. The following bounds hold
+without independence under $P$.
+\begin{align}
+ P(E)&\le \rho^{1/t}\gm_i(\kappa_i\lambda_i), \tag{1}\\
+ P(E)&\le \rho^{1/t}\gm_i\lambda_i+\sum_i\TV(P_i,Q_i).
+                                                               \tag{2}
+\end{align}
+Here total variation is half the $\ell_1$ distance.
+\end{theorem}
+
+\boxnote{\textbf{A useful choice of scale.} On $n$ bits take
+$t=\lceil n/b\rceil$ equal-sized blocks up to rounding. For
+$\rho\le 2^{-\beta n}$ and $b\le n$, the factor $\rho^{1/t}$
+is at most $2^{-\beta b/2}$. With logarithmic blocks this pays
+for a polynomial rank bound. Only the cuts between blocks enter.}
+
+\topic{Charging suffixes to the shortest rows}
+\sub{Bounding the cost of a cut}
+\noindent Give the suffix columns of $M_i$ their product masses
+$w(u)$. The mass of a row's support is $q(p)$. Process the nonempty
+rows in order of increasing mass, breaking ties arbitrarily. Keep a
+row whenever it covers a column not yet covered. Choosing one such
+column for each kept row gives a triangular submatrix. Hence at most
+$r_i$ rows are kept.
+
+For each covered column let $m(u)$ be the smallest mass of a row
+covering it. Grouping by the first covering row gives
+\[
+                    \sum_{u\ \mathrm{covered}}\frac{w(u)}{m(u)}
+                    \le r_i .
+\]
+Each kept row contributes at most its mass divided by that same
+mass. For any prefix with $q(p)>0$,
+\[
+  Q_i(a)\frac{q(pa)}{q(p)}
+   =\sum_{u:\,u_1=a,\,pu\in E}\frac{w(u)}{q(p)}
+   \le \sum_{u:\,u_1=a,\,u\ \mathrm{covered}}\frac{w(u)}{m(u)} .
+\]
+Take the maximum and sum over $a$. The lower bound one follows
+by using any fixed positive row.
+
+\sub{Multiplication along the input}
+On each word in $E$, the ratios along its prefixes telescope to
+$1/\rho$. Thus $\ind_E\le \rho^{1/t}\prod_i g_i^{1/t}$ pointwise.
+H\"older's inequality and $\E_P g_i\le\kappa_i\lambda_i$ give (1).
+For (2), thin $P$ successively at each coordinate until its marginal
+is dominated pointwise by $Q_i$. At step $i$ delete exactly the
+current excess on each letter, at most $\TV(P_i,Q_i)$ in total.
+Earlier bounds survive deletion. Apply the same inequality to this
+subprobability measure and add the deleted mass. This proves
+Theorem~\ref{block}. \hfill$\square$
+
+\sub{Equality}
+Take $t$ uniform letters of alphabet size $r$ under $Q$. Let $E$
+require all letters to coincide, and sample uniformly from $E$
+under $P$. Then $\rho=r^{1-t}$, the marginals are exact, and
+$r_i=\lambda_i=r$ after the first cut. Both right sides equal one.
+
+\topic{Reading a hidden output table}
+\noindent For a distribution $D$ on $\bin^n$ and uniform $U$, put
+\[
+ \disc_d(D)=\max_{\deg f\le d}
+       \big|\E(-1)^{f(D)}-\E(-1)^{f(U)}\big|.
+\]
+The degree is that of the multilinear polynomial over $\bin$. A
+degree-$d$ change of coordinates means a permutation $\pi$ of
+$\bin^n$ with every output bit of degree at most $d$. There is no
+degree assumption on its inverse. Any order can be included in $\pi$.
+
+\begin{corollary}\label{chart}
+Let $B$ have uniform density $\rho$, and take $t$ blocks of at
+most $b$ bits in the coordinates $\pi$. If $\disc_d(D)\le\eta$
+and $W$ bounds the geometric mean of the visible ranks of
+$\pi(B)$ at the block cuts, then
+\[
+               \Pr[D\in B]\le \rho^{1/t} W(1+2^b\eta).       \tag{3}
+\]
+\end{corollary}
+\begin{proof}
+Each block is uniform under $\pi(U)$. For any prescribed values of
+$k\le b$ coordinates the indicator is the average of $2^k$ signed
+parities of those coordinates. Their pullbacks have degree at most
+$d$, so each atom under $\pi(D)$ has mass at most $2^{-k}+\eta$.
+Apply (1). Empty sets are immediate.
+\end{proof}
+
+\sub{Examples of the output condition}
+A linear computation with $w$ state coordinates and a fixed letter
+order, as on \hrefp{gate-boxes}{17}{page 17 of the previous note},
+has rank at most $w$ at every cut. Factor each entry through the
+state after the prefix and the linear form supplied by the suffix.
+For a zero set of a Boolean output matrix of rank $w$, subtract
+the matrix from the all-ones matrix to get rank at most $w+1$.
+A cover by $w$ all-one rectangles at one cut also gives visible
+rank at most $w$, since a rectangle can meet at most one triangular
+diagonal entry. The rectangle covers need not agree across cuts.
+
+\lead{Containment is enough} The rejection set may be an arbitrary
+subset of a union of such sets. It can have very different ranks.
+The algorithm only needs the circuit's answer at each sample.
+
+\topic{Adaptive queries with no prescribed order}
+\noindent Consider a deterministic layered program on the same input.
+At each step the current vertex chooses a Boolean polynomial of
+degree at most $d$ to query. Divide the steps into $t$ segments of
+at most $b$ queries. Write $w_i$ for the number of vertices reachable
+at the start of segment $i$ in the comparison below, and $W=\gm_i w_i$.
+
+In a comparison experiment use a fresh independent uniform input
+at the start of each segment, retaining the current vertex. Let
+$\rho$ be the chance of a designated terminal event. In actual use
+one input supplies \emph{all} the answers.
+
+\begin{theorem}\label{restart}
+If $\disc_d(D)\le\eta$, the probability of the event on one draw
+from $D$ is at most
+\[
+              \rho^{1/t}W + 2^b\eta\sum_{i=1}^t w_i .         \tag{4}
+\]
+\end{theorem}
+\begin{proof}
+For each start vertex $v$ let $T_v(x)$ be the end vertex of its
+segment on $x$. Each of at most $2^b$ answer paths specifies fixed
+polynomial equalities. As on page 4 the probability of each path
+changes by at most $\eta$ between $U$ and $D$. Thin $D$ so that
+the image under every $T_v$ is dominated by the image of $U$.
+The total mass removed is at most the second term of (4).
+
+Write $q(v)$ for the chance of the event starting at $v$ in the
+comparison experiment. Then $\E_U q(T_v(U))=q(v)$. Every actual
+path reaching the event has positive $q$ at its segment boundaries,
+because each of its segments can be reproduced with positive
+probability. This also settles the case $\rho=0$. On a successful
+path the actual ratios $q(T_v(x))/q(v)$ multiply to $1/\rho$.
+For segment $i$ use the maximum over its start vertices of positive
+$q$, with empty maximum zero. On the thinned measure its integral
+is at most $w_i$, by summing the separate ratios. Apply H\"older as
+on page 3 and restore the removed mass.
+\end{proof}
+
+\lead{Why the experiment is specified} Querying the same bit twice
+and requiring different answers is impossible on one input and has
+probability $1/2$ with a fresh input per query. In general (4) uses
+the probability in the comparison experiment.
+
+\topic{A polynomial list chosen before the circuit}
+\sub{When does the comparison preserve the density?}
+\noindent Suppose on each path the queries are affine forms in some
+fixed degree-$d$ coordinates $\pi$, with independent linear parts
+along the path. On a uniform input each fixed length-$j$ path from
+the root has probability $2^{-j}$. Its subpaths also have independent
+rows. Thus its probability in the comparison experiment is identical.
+This includes read-once linear branching programs with pathwise
+independence [GPT]. Early terminals may be retained by deterministic
+transitions. Only the genuine queries count toward the exponent.
+
+\begin{theorem}\label{list}
+Fix $d\ge1$, positive rational $\beta\le1$ and fixed positive integers
+$C,c,A$. There is an explicit list of polynomial length such that
+at most an $n^{-A}$ fraction of its entries belong to any union
+of at most $n^c$ sets of the following kinds.
+\begin{itemize}
+\item Density at most $2^{-\beta n}$ in arbitrary degree-$d$
+coordinates, with visible rank at most $n^c$ at every prefix cut.
+\item An event of a program as on page 5, of length at most $Cn$
+and width at most $n^c$, with comparison probability at most
+$2^{-\beta n}$ for the segmentation below.
+\end{itemize}
+This holds for all sufficiently large $n$. The list is generated
+in polynomial time, including writing each entry.
+\end{theorem}
+\begin{proof}
+Put $a=A+2c+4$ and $b=\lceil 2Ca\log_2(n)/\beta\rceil$.
+Use consecutive segments of length $b$ with the last possibly
+shorter. Use the same rule for blocks of bits. Allow at least one
+segment. For large $n$, $t\le 2Cn/b$ and
+$\rho^{1/t}\le n^{-a}$. Take $\eta=2^{-b}n^{-a}$. Pages 7--8
+construct a list of discrepancy at most $\eta$ with $O(\log n)$
+seed bits. Apply (3) or (4) and sum over the sets.
+\end{proof}
+
+\boxnote{\textbf{Decision.} Test the circuit at every list entry.
+If any output is one, return that input. If none is one, return
+the empty case under the promise that every nonempty instance
+has its rejections covered as above. No coordinate map, program
+or cover is needed as part of the input.}
+
+\topic{A sampler that reveals the evaluation points}
+\noindent We give a generator with additional structure for the
+converse. Its output includes the points used for evaluating powers.
+The analysis adapts polynomial differencing [V] and
+\hrefp{partitions}{3}{the earlier visible-seed argument}.
+Let $K=\mathbb F_{2^s}$ in a binary basis, $Q=2^s$,
+$V(a)=(1,a,\ldots,a^{L-1})$. For independent uniform
+$a_j,b_j\in K$, take
+\[
+             Y_d=\Big(a_1,\ldots,a_d,\sum_{j=1}^d b_j V(a_j)\Big).
+                                                               \tag{5}
+\]
+All $d$ points are exposed. A final field symbol may be truncated
+by projection onto its first few bits.
+
+\begin{lemma}\label{visible}
+For $L\le Q$, the binary discrepancy of degree $d$ of (5) is at most
+\[
+                         5(L/Q)^{1/2^{d-1}} .
+\]
+\end{lemma}
+
+\sub{Characters along the last direction}
+A nonzero binary character of $K^L$ is
+$\chi_\xi(z)=(-1)^{\lambda(\sum_i \xi_i z_i)}$ for a fixed
+nonzero binary functional $\lambda$ on $K$ and some $\xi\ne0$.
+This representation follows from the nondegeneracy of field
+multiplication paired with $\lambda$. Its average along $bV(a)$
+is zero unless $\sum_{i=0}^{L-1}\xi_i a^i=0$, a condition on at
+most $L-1$ values of $a$. This proves discrepancy at most $L/Q$
+when $d=1$, including a character on the visible point. A nontrivial
+character on just the point has mean zero.
+
+\sub{Differencing when all points are visible}
+For a degree-$d$ sign $F(u,a,z)$ let $u$ collect the first $d-1$
+points. Define
+\[
+ H(u,z)=\E_{a,b} F(u,a,z+bV(a))-\E_{a,z'}F(u,a,z')
+\]
+with fresh uniform variables in both averages. The discrepancy for
+$F$ is $|\E_{(u,z)\sim Y_{d-1}}H(u,z)|$. The second term uses the
+uniform marginal of $u$. The square of this expectation is bounded
+by $\E_{Y_{d-1}} H^2$ by Jensen's inequality.
+
+\topic{Averaging a frequency that depends on the point}
+\noindent In the second term defining $H$ we may replace $z'$ by
+$z+z'$. On expanding $H^2$, every integrand, with the shifts and
+the two last points fixed, is a product of two signs
+\[
+               F(u,a,z+v)\,F(u,a',z+v').
+\]
+Their degree-$d$ terms in $(u,z)$ agree. All terms originally
+using a last-point bit have smaller degree in these remaining bits.
+Thus the product is a sign of degree at most $d-1$. Replacing
+$Y_{d-1}$ by uniform in the four averages costs at most
+$4\Delta_{d-1}$, writing $\Delta_j=\disc_j(Y_j)$ at the same $s,L$.
+
+\sub{The uniform second moment}
+Fix $u$ and denote by $\widehat F_a(\xi)$ the normalized Fourier
+coefficient in $z$ with this $u,a$. The constant coefficient of $H$
+vanishes. At $\xi\ne0$, page 7 gives
+\[
+  \widehat H(\xi)=\E_a\Big[\widehat F_a(\xi)
+                       \ind[\textstyle\sum_i\xi_i a^i=0]\Big].
+\]
+The coefficient itself can depend on $a$. Cauchy--Schwarz gives
+$|\widehat H(\xi)|^2\le (L/Q)\E_a|\widehat F_a(\xi)|^2$.
+Sum over nonzero frequencies and use Parseval for each $a$.
+This gives $\E_{z}H(u,z)^2\le L/Q$, whence
+\[
+               \Delta_1\le L/Q,\qquad
+               \Delta_d^2\le4\Delta_{d-1}+L/Q .
+\]
+Induction gives Lemma~\ref{visible}, since $\sqrt{4\cdot5+1}\le5$.
+Deleting output bits preserves the discrepancy bound.
+\hfill$\square$
+
+\sub{The list on page 6}
+Take a power of two $s$ at least
+$\lceil\log_2 n+2^{d-1}\log_2(5/\eta)\rceil$, rounding up by
+less than a factor of two. Use $L=\lceil(n-ds)/s\rceil$ and
+truncate just the last symbol. For the fixed parameters on page 6
+and large $n$, $s=O(\log n)$ and $1\le L\le n$. Enumerate the
+$2ds$ seed bits, keeping multiplicities. At the finitely many
+smaller lengths one may enumerate the cube for decision.
+
+\topic{A coordinate change one degree higher}
+\noindent Assume $n>2ds$, with $s,L$ as on page 8 except that $s$
+can now be much larger. Write the input as
+$(a_1,\ldots,a_d,z_0,\ldots,z_{L-1})$. Use full $s$-bit symbols
+except possibly for the last $z$. Let $e_j(a)$ be the elementary
+symmetric functions of the $d$ field elements $a_i$. Keep all
+$a_i$ and $z_0,\ldots,z_{d-1}$. Replace each later $z_i$ by
+\[
+                  y_i=z_i+\sum_{j=1}^d e_j(a) z_{i-j}.
+                                                               \tag{6}
+\]
+For a short final symbol project the sum to its recorded bits.
+This map is triangular with diagonal one and can be inverted
+successively. All coordinates have binary degree at most $d+1$
+since multiplication in the field is bilinear.
+
+\begin{proposition}\label{flat}
+The set $S$ given by $y_i=0$ for all $i\ge d$ has $2^{2ds}$
+points. It contains (5), and the uniform law $U_S$ satisfies
+\[
+         \disc_d(U_S)\le 5(L/Q)^{1/2^{d-1}}+d(d-1)/Q .         \tag{7}
+\]
+Every translate in the last $n-2ds$ \emph{raw} bits satisfies the
+same estimate. These translates partition the cube.
+\end{proposition}
+\begin{proof}
+There is one completion for every choice of the kept bits.
+Each geometric sequence in (5) obeys (6) with zero residual by the
+polynomial $\prod_j(T+a_j)$. When the points are distinct, the
+Vandermonde matrix on their first $d$ powers is invertible. Hence
+conditional on these points the first $d$ symbols of the sum are
+uniform and its law is exactly the corresponding fiber of $U_S$.
+On a collision the two expectations of a sign differ by at most
+two. The collision probability is at most $\binom d2/Q$. Apply
+Lemma~\ref{visible}. Translation preserves degree and a graph of
+a function tiles by translations in its output bits.
+\end{proof}
+
+\lead{The distinction} The independent seeds in (5) can collide.
+The graph in (6) has equal fibers over its retained bits even at
+repeated points. Only the forward change of coordinates has the
+stated degree guarantee.
+
+\topic{A quantitative obstruction to covering}
+\noindent Fix rational $0<\theta<\epsilon<1$ and
+$h=\lfloor n^\epsilon\rfloor$. For large $n$ take any integer
+$1\le d\le(\epsilon-\theta)\log_2 n$. Set
+\[
+ s=\text{largest power of two at most }(h-2)/(2d),\qquad
+ g=\lfloor s/2^d\rfloor,\qquad b=\lfloor g/2\rfloor .
+\]
+Use the set $S$ of page 9. Then $|S|\le 2^{h-2}$ and
+$g=\Omega(h/(d2^d))\gg\log n$. In (7), the first term is at most
+$5\cdot 2^{-(s-\log_2 n)/2^{d-1}}$ and the second is at most
+$d^2 2^{-s}$. Their sum is at most $2^{-g}$ for large $n$.
+
+\begin{theorem}\label{lower}
+Fix $C,\beta$ as on page 6. Consider any sets $B_j$ of either
+kind there, using the present block or segment length $b$.
+Drop the polynomial size and width bounds. Use $W_j$ equal to the geometric
+mean of the cut ranks for the first kind and the maximum segment
+width for the second.
+For some $\kappa>0$ depending only on $C,\beta$, and all large $n$,
+\[
+       \frac{|S\cap \bigcup_j B_j|}{|S|}
+                \le 2^{-\kappa g}\sum_j W_j .                \tag{8}
+\]
+For the pathwise independent programs of page 6, $W_j$ may
+also be taken to be the geometric mean of the segment widths.
+\end{theorem}
+
+\begin{proof}
+For the first kind use (3), $t\le2Cn/b$ and $\eta=2^{-g}$.
+This gives at most $2W_j\,2^{-\beta b/(2C)}$ per set. For the
+second kind (4) gives the same order with an additional term
+$2^{b-g}\sum_i w_i$. Taking $W_j=\max_i w_i$ bounds this term
+by $2^{b-g}tW_j$. For the pathwise independent case use the
+relative estimate on page 11 instead. Since $\log n=o(g)$, a
+fixed sufficiently small $\kappa$ suffices for both bounds. Sum
+over the sets.
+\end{proof}
+
+\boxnote{\textbf{Consecutive degrees.} For fixed $d$ a cover of
+even half of $S$ costs $2^{\Omega_d(h)}$ in total width at degree
+$d$. At degree $d+1$ one set has every cut rank one by (6).
+Its density $2^{-n+2ds}$ qualifies for every fixed $\beta<1$.}
+
+\topic{Relative bounds for adaptive queries}
+\noindent If every possible answer path within a segment, starting
+at a reachable vertex, has uniform probability at least $\xi>0$
+whenever positive, one can replace (4) by
+\[
+           \Pr_D[\text{event}]\le
+                \rho^{1/t} W(1+\eta/\xi),                    \tag{9}
+\]
+where $W$ is the geometric mean. Indeed each nonempty path changes
+probability by at most $\eta$ and an empty path stays empty. This
+gives relative domination by $1+\eta/\xi$ separately for each path
+and hence for the nonnegative function $q(T_v(x))$ in the proof
+on page 5. No thinning is needed. Use all vertices reachable by
+the comparison experiment when counting widths.
+
+For pathwise independent affine queries in the transformed
+coordinates we may take $\xi=2^{-b}$. For arbitrary degree-$d$
+queries we may take $\xi=2^{-db}$. A path indicator is a product
+of at most $b$ polynomials of degree at most $d$. A nonzero
+binary polynomial of degree $k$ has density at least $2^{-k}$.
+Fix coordinates outside a highest-degree monomial arbitrarily.
+The coefficient of that monomial survives, giving at least one
+nonzero value for every fixing.
+
+\sub{One family against all fixed degrees}
+Take $d=\lfloor(\epsilon-\theta)\log_2 n\rfloor$ in Theorem~\ref{lower}.
+The resulting $S$ works simultaneously against every fixed
+degree at large enough lengths. The bound is
+$2^{\Omega(n^\theta/\log n)}$ for the cost of covering half of $S$.
+If arbitrary adaptive programs are used with the shorter segment
+length $\lfloor g/(2d)\rfloor$ and the comparison probability
+hypothesis at that length, (9) gives cost $2^{\Omega(g/d)}$ with
+geometric mean widths as well.
+
+\sub{A second consequence of (7)}
+For large $n$, no nonzero multilinear polynomial of degree at most $d$ vanishes
+on $S$. Its sign would have discrepancy at least $2^{1-d}$ on
+$U_S$. Conversely, any coordinate of (6) following the retained
+prefix is a nonzero polynomial vanishing there. The minimum degree
+is therefore exactly $d+1$. The cover bound additionally allows
+sets with no such low-degree equation and different coordinate
+systems for different sets.
+
+\topic{Building the circuit close to linear size}
+\noindent We include the cost when $s$ grows as a power of $n$.
+Compute the $d$ coefficients of $\prod_j(T+a_j)$ by successively
+multiplying by linear factors. For each of the $L-d$ positions,
+form (6) using the \emph{original} word. There is no need to evaluate
+(5) or invert (6) to test membership. The total is
+$O(d^2+dL)$ field operations and $O(n)$ gates to combine the bits.
+
+\sub{Choosing a polynomial basis}
+Because $s$ is a power of two, build the binary extension by repeated
+doubling. In a field of $2^j$ elements, find an element of absolute
+trace one by testing basis elements. The trace polynomial is nonzero
+of degree less than $2^j$. The image of $u^2+u$ is the trace-zero
+hyperplane by its kernel size, so adjoining a root of $T^2+T+c$
+for such a $c$ doubles the degree. At the final step the new root
+lies outside the subfield of degree $s/2$. Every proper subfield
+is contained there. Its minimal polynomial thus has degree $s$ and
+is obtained by elimination on powers. The case $s=1$ is immediate.
+This preprocessing takes polynomial time.
+
+\sub{Counting binary gates for multiplication}
+For completeness take $r=2^{\lceil\sqrt{\log_2 n}\rceil}$ and a
+coefficient field of size at least $2r$, of binary degree
+$O(\log r)$. Split each input polynomial into $r$ consecutive
+chunks and use them as coefficients of an outer polynomial.
+Evaluate at $2r-1$ distinct constants, recursively multiply the
+values, interpolate and add the shifted coefficient polynomials.
+Use the same coefficient field in every call. Per chunk position,
+evaluation and interpolation cost $O(r^2)$ elementary field
+operations, each costing $O(\log^2 r)$ gates. With padding to a
+power of $r$ the length grows by a factor at most $r$. Summing
+over at most $\lceil\log_r s\rceil$ levels gives
+$s\,2^{O(\sqrt{\log n})}$ binary gates.
+
+For reduction modulo the fixed monic polynomial, reverse the dividend
+and divisor. The reversed quotient is the truncated product with
+the precomputed inverse of the reversed divisor modulo $T^s$,
+using degrees padded to $2s-1$ and $s$. Multiply back and subtract.
+Thus the circuit has size $n^{1+o(1)}$ since $d=O(\log n)$ and
+$L\le n/s+1$. All constants can be generated in polynomial time.
+
+\topic{Keeping the original decision}
+\noindent The lower bound concerns a subset of the rejection set.
+It therefore survives adding more rejected inputs. In particular it
+survives the weight guard and the arbitrary test of the
+\hrefp{history}{8}{earlier amplification construction}.
+
+\begin{corollary}\label{transfer}
+Fix rational $0<\epsilon,\delta<1$. Given a binary circuit $A$ on
+$r$ bits promised empty or at least half accepting, one can construct
+in deterministic polynomial time a circuit $F$ on $n$ bits with
+at most $n^{1+\delta}$ binary gates that rejects all inputs of weight
+at most two. It is empty in the first case. In the second it rejects
+at most $2^{\lfloor n^\epsilon\rfloor}$ inputs, and any cover of these
+rejections as on page 10 has the lower bound in (8) with left side
+one. One can use the growing degree of page 11.
+\end{corollary}
+\begin{proof}
+Take $n$ sufficiently large and polynomial in a size bound including
+$r$. Apply \hrefp{history}{8}{pages 8--12 of the history note} with
+exponents $\epsilon/2,\delta/2$, obtaining $H$ on $n$ bits.
+Choose, for example, $\theta=\epsilon/2$ in the present construction.
+Set
+\[
+                       F(x)=H(x)\land\ind[x\notin S].
+\]
+The guard is already in $H$. If $A$ is empty then $H$ is empty.
+Otherwise the number of zeros is at most
+$2^{\lfloor n^{\epsilon/2}\rfloor}+2^{h-2}\le 2^h$ for large $n$.
+Page 12 gives the required total gate bound. The rejections contain
+$S$, so (8) applies to any cover of them.
+\end{proof}
+
+\sub{What this transfer means}
+If a generator supplies a valid $A$ on every instance, the composition
+also supplies a valid $F$ on every instance. The construction preserves
+the decision and the obstruction, without claiming that the additional
+test $H$ becomes simple in degree $d+1$. The upper bound at that degree
+is for $S$ itself. Recognizing the extra guard in the description
+would still leave the decision for $H$.
+
+\boxnote{\textbf{The open step.} A small list can contain a success
+without the entire exceptional set having a cheap cover. None of the
+lower bounds forces an algorithm reading the circuit to miss all
+successes.}
+
+\topic{A sharper estimate for one unknown affine order}
+\noindent When the support is sparse, a second moment gives a
+smaller list and an almost matching exponent for the affine case
+of the lower bound. Keep the notation of page 2 and put
+\[
+           K_i=\sum_a \frac{P_i(a)^2}{Q_i(a)} .
+\]
+Then
+\[
+                 P(E)^2\le\rho^{1/t}\gm_i(K_i\lambda_i).
+                                                            \tag{10}
+\]
+Indeed $\ind_E\le\rho^{1/(2t)}\prod_i g_i^{1/(2t)}$ by the same
+telescoping. Apply H\"older and then use
+$\E_{P_i}\sqrt{g_i}\le\sqrt{K_i\lambda_i}$ by Cauchy--Schwarz.
+
+For the coordinate changes on page 4, every nonconstant parity of
+a block has expectation at most $\eta$ in absolute value. Parseval
+for the density relative to uniform gives $K_i\le1+2^b\eta^2$.
+For $|B|\le2^h$, take
+$t=\lceil n/b\rceil$ consecutive blocks of $b$ bits, shortening
+the last block if necessary. Then
+\[
+       \Pr_D[B]^2\le W\,2^{-(n-h)/t}(1+2^b\eta^2).
+                                                            \tag{11}
+\]
+
+\sub{List length almost linear in the width}
+Take $h=\lfloor n^\epsilon\rfloor$ with $0<\epsilon<1$ and
+$1\le W\le n^{O(1)}$. In the affine case use
+$b=\lceil\log_2(16W)\rceil$ and $\eta=1/(4\sqrt W)$.
+Since $b-(n-h)/t=o(1)$, (11) gives failure probability less
+than $1/2$ for large $n$. Thus for any fixed $\alpha>0$ the
+explicit small-bias construction of [TS, Theorem 1.1] gives a list
+of length $O_\alpha(n W^{1+\alpha})$. This conclusion needs only
+the rank bound at the chosen block cuts in some affine coordinates.
+
+\lead{Two simple lower bounds} Any list of at most $W$ inputs can
+itself be the exceptional set of a test with every cut rank at most
+$W$. Also, any $h+1$ points lie in an affine space of dimension at
+most $h$, which has rank one in suitable coordinates. These arguments
+do not establish the optimal dependence on $n$ and $W$ together.
+
+\topic{The sharp exponential rate for affine covers}
+\noindent Use $d=1$ in the construction on page 10. Thus $s\gg
+\log n$, $s=o(n)$ and $S$ has $M=2^{2s}$ elements. By the
+character calculation on page 7, $U_S$ has bias at most $L/2^s$.
+In this section use consecutive blocks of $2s$ bits with the last
+possibly shorter, so $t=\lceil n/(2s)\rceil$. For each nonempty
+$B$ let $W(B)$ be the minimum geometric mean of its visible ranks
+at these cuts over all invertible affine orders.
+
+\begin{theorem}\label{rate}
+Fix $0<\beta<1$. Among covers of $S$ by at most $n^c$ sets of density
+at most $2^{-\beta n}$, for any fixed $c\ge0$,
+\[
+                 \min_{\text{covers}}\ \max_j\log_2 W(B_j)
+                         =2\beta s+o(s).
+\]
+The lower bound holds already for covering half of $S$.
+\end{theorem}
+\begin{proof}
+Some set has $U_S$-mass at least $1/(2n^c)$. Use (11) with
+$h=(1-\beta)n$, $b=2s$, $\eta=L/2^s$ and its best order.
+Consequently
+\[
+    \log_2 W(B_j)\ge \beta n/t-\log_2(1+L^2)-2\log_2(2n^c)
+                    =2\beta s-o(s).
+\]
+For the upper bound keep the first $k=\lceil\beta n\rceil+2s$
+bits of the points of $S$ and allow every suffix after position
+$k$. For large $n$ this is possible and the resulting one set
+has density at most $M2^{-k}$. Across cuts within the first $k$
+bits there are at most $M$ nonempty prefix rows. Beyond them
+all nonempty rows are identical. In the original order this gives
+\[
+        \log_2 W(B)\le
+           2s\frac{\lceil k/(2s)\rceil}{t}=2\beta s+o(s).
+\]
+\end{proof}
+
+\lead{Why the average appears} The enlargement uses the whole
+remaining suffix as a free choice. This gives many cuts of rank one
+while the earlier cuts can still be expensive. The theorem concerns
+the geometric mean for this block scale.
+
+\topic{A large identity in every balanced cut}
+\noindent Consider again $d=1$ and the same $S$. We can also bound
+one matrix at a time, independently of any chain of cuts. Let
+$B\supseteq S$ with $|B|\le C_0M$. Use any affine coordinates
+and split them into two sets of at least $2s$ bits apiece. Put
+$T=4(1+L^2)$.
+
+\begin{proposition}\label{identity}
+The zero-one table of $B$ across this split contains an identity
+submatrix of order at least
+\[
+                         \frac{M}{4(1+2C_0T^2)} .
+\]
+In particular, for constant $C_0$ its rank over every field is at
+least $2^{2s-O(\log n)}$.
+\end{proposition}
+\begin{proof}
+View $S$ as $M$ edges between row and column labels. If one side
+has $k\ge2s$ coordinates, the collision probability of the label
+of a uniform edge is at most
+$2^{-k}+(L/2^s)^2\le(1+L^2)/M$ by Parseval. Thus the mean degree
+at that endpoint of a uniform edge is at most $1+L^2$. Remove
+edges incident to any endpoint of original degree greater than $T$.
+At least $m\ge M/2$ edges survive by Markov's inequality on both
+sides.
+
+Make a conflict graph on these edges. Two conflict if the row of
+one and column of the other form an entry of $B$, in either order.
+This includes pairs sharing an endpoint. Each entry of $B$ accounts
+for at most $T^2$ pairs. A graph of $m$ vertices and $e$ edges has
+an independent set of size at least $m^2/(m+2e)$. In a random
+ordering keep each vertex earlier than all its neighbors, and apply
+Cauchy--Schwarz to the expected count. Taking $e\le C_0 MT^2$
+proves the claim. The selected rows and columns form the required
+identity.
+\end{proof}
+
+\sub{Application to page 13}
+For $d=1$, the extra rejections in that transfer number at most
+$2^{n^{\epsilon/2}}=o(M)$ on nonempty instances. Hence $C_0=2$
+suffices for large $n$. The same output admits no small-rank balanced
+affine cut, even though its added guard is simply a coordinate test
+after a quadratic change.
+
+\topic{A circuit that rejects the whole list}
+\noindent Pages 10--13 limit a proof by covering. We next make the
+algorithm of page 8 itself fail. We give a correction on pages 19--20
+and test that correction against a second circuit on pages 21--22. Page 23 iterates this step.
+
+\sub{A class of rare events}
+Number bit positions from zero. Fix a binary subspace $U\subseteq
+\bin^n$ of dimension $f$, and integers $r,k\ge1$. On an interval
+$I=[l,e)$ require some nonzero $(c_0,\ldots,c_r)$ and some $u\in U$
+such that
+\[
+           \sum_{j=0}^r c_j x_{i+j}=u_i
+                   \quad (l\le i<e-r).                         \tag{12}
+\]
+Let $G(r,U,k)$ consist of words partitionable into at most $k$
+consecutive intervals satisfying (12). Both $c$ and $u$ may vary
+by interval. Short intervals with no equations qualify.
+
+\begin{proposition}\label{pieces}
+$\log_2|G(r,U,k)|\le k(2r+1+f+\lceil\log_2(n+1)\rceil)$.
+If $r+f=n^{o(1)}$ and a basis is given, the version restricted to
+partitions by nodes of a fixed binary tree of interval bisections
+has circuits of size $n^{1+o(1)}$.
+\end{proposition}
+\begin{proof}
+Specify the interval lengths padded by zeros, $c$ and $u$ on each
+piece. If the last nonzero coefficient is $c_j$, the equations
+determine successive bits from $l+j$ through $e-r-1+j$. At most
+$r$ bits are free, also for short pieces. This gives the count.
+
+For each node form a matrix with the $r+1$ columns of shifted bits
+and the $f$ restricted basis columns. Equation (12) is possible
+exactly when adjoining the shifted columns to the basis columns
+increases rank by less than $r+1$. Compute both ranks by retaining
+a row basis, using $\operatorname{poly}(r+f)$ binary gates per row.
+A pivot can be selected by scanning the row and using conditional
+XORs. The minimum piece count at a qualifying node is one, otherwise
+it is the sum at the two children. Leaves qualify. Bisect into
+halves up to rounding. Each level uses at most $n$ rows and
+$O(n)$ additions of $O(\log n)$ bits, with $O(\log n)$ levels.
+\end{proof}
+
+\topic{A single circuit for many choices of parameters}
+\noindent A word has \emph{order at most $r$} here if it satisfies
+(12) with $c_r=1$ and $u=0$ on the whole word. In this case an
+initial $r$ bits and $r$ coefficients suffice. Write $T$ for the
+forward shift. Products of monic relations give an order bound for
+a sum of words by adding the individual bounds. This follows by
+composing the relations wherever the whole window fits. Multiplying
+by a power of $T$ also allows an arbitrary prefix of that length.
+
+\sub{The raw output of (5)}
+For a single field point $a$ some monic binary polynomial of
+degree at most $s$ vanishes at $a$, by linear dependence of
+$1,a,\ldots,a^s$. The same relation holds on consecutive symbols of
+$bV(a)$ in every binary coordinate. On serializing the symbols,
+substitute $T^s$ for the symbol shift. For $d$ terms and the
+exposed prefix, the order is therefore at most
+\[
+                             d(s^2+s).
+\]
+Truncating the last symbol preserves every applicable equation.
+No choice of a particular binary basis is required.
+
+\sub{Additional changes of the sample}
+Let $r=2^{\lfloor\sqrt{\log_2 n}\rfloor}$. Fix any subspace $V$ of
+dimension at most $r$ with an efficiently supplied basis. Use for
+$U$ the span of $T^j V$ for $0\le j\le r$, with zero padding.
+Then $f\le r(r+1)$. Adding any member of $V$ to any word of order
+at most $r$ preserves (12) with this $U$. Put
+\[
+         k=\left\lfloor\frac{h}{8(2r+1+f+\lceil\log_2(n+1)\rceil)}
+              \right\rfloor,\qquad h=\lfloor n^\epsilon\rfloor .
+\]
+Changing $a$ arbitrary bits afterwards still gives a qualifying
+tree partition if $1+a\lceil\log_2 n\rceil\le k$. Split only
+ancestors of those leaves. Each split adds one piece.
+
+\boxnote{\textbf{A miss on every seed.} Reject exactly this tree
+event. It has at most $2^{h/8}$ words for large $n$. It contains
+every list of page 8 with $d(s^2+s)\le r$, simultaneously, even
+with the changes above. This includes every fixed choice of the
+constants on page 6 for large enough $n$.}
+
+\topic{Leaving a family of rare events at once}
+\noindent Use a fixed rational $0<\alpha<(1-\epsilon)/2$ and let
+$D=\lfloor n^\alpha\rfloor$. We will avoid the events $G(r,U,k)$
+even for
+\[
+                  1\le r\le D,\qquad \dim U\le D,\qquad k\le h.
+\]
+We do not require tree partitions. In particular these bounds cover
+the circuit on page 18. The correcting list will use $v=O(\log n)$
+additional bits, with a constant chosen on page 20.
+
+\sub{Masks indexed by field elements}
+Let $J=2D+2$, $p=(D+1)Jv$, and work in $K=\mathbb F_{2^v}$. For
+each $a\in K$, take the $Jv$ bits of
+\[
+                     C(a)=(1,a,\ldots,a^{J-1}).
+\]
+Insert $D$ zeros immediately \emph{before} each bit, obtaining a
+word of length $p$. Repeat the word periodically and take the first
+$n$ bits for the mask $M(a)$. Any at most $J$ distinct columns
+$C(a)$ are independent over $K$ by the Vandermonde determinant,
+so their binary expansions are independent over $\bin$.
+
+\begin{lemma}\label{windows}
+On any interval of length $p+D$, take the $D+1$ successive
+length-$p$ windows of each mask for at most $J$ distinct indices.
+All these binary vectors are linearly independent.
+\end{lemma}
+\begin{proof}
+For a fixed shift the possible nonzero positions lie in one
+residue class modulo $D+1$. Restriction to those positions gives
+the same cyclic reordering of the $Jv$ bits for every index, so the
+vectors are independent. Distinct shifts use disjoint classes.
+\end{proof}
+
+\sub{Counting indices on one interval}
+Fix any $x\in\bin^n$. If $x+M(a)$ satisfies (12) throughout the
+interval, the first $p$ equations put a nontrivial combination of
+the windows of $M(a)$ in a fixed space. That space is spanned by
+the $D+1$ windows of $x$ and the restrictions of $U$ to the first
+$p$ positions. Its dimension is at most $2D+1$. A choice of $J$
+such indices would give $J$ independent vectors in this space by
+Lemma~\ref{windows}. Thus at most $2D+1$ indices qualify.
+
+\topic{A corrected list for unknown intervals and spaces}
+\begin{theorem}\label{correct}
+For every $x$ and every event $G$ of page 19, for all sufficiently
+large $n$,
+\[
+                 |\{a:x+M(a)\in G\}|\le 2(2D+1).              \tag{13}
+\]
+The same conclusion holds for subsets and arbitrary translates of
+$G$. The index of the mask need not be chosen using any description
+of $G$.
+\end{theorem}
+\begin{proof}
+Divide the input into $B=\lfloor n/(p+D)\rfloor$ disjoint full
+intervals of length $p+D$, ignoring any remainder. Since
+$\epsilon+2\alpha<1$, $B\ge2h$ eventually. For each eligible
+index choose a partition witnessing membership. Fewer than $h$
+full intervals can have a partition boundary in their interior.
+On every other full interval (12) holds by restriction, so the
+index is counted there. Count pairs of indices and full intervals
+in both orders. At most $B(2D+1)$ pairs are possible, and each
+eligible index contributes at least $B/2$. For a translate replace
+$x$ by its translate.
+\end{proof}
+
+\sub{Combining this with the earlier guarantee}
+Allow at most $n^c$ exceptional sets in total, each from page 6
+or a translate from Theorem~\ref{correct}. Take the list of page 6
+with accuracy parameter $A+1$, using its segmentation for the
+adaptive programs. Add every mask to every entry. Take
+$v$ to be the least power of two at least $(A+c+3)\log_2 n$.
+The list length is still polynomial. Use the field construction
+on page 12 with fixed tie breaking.
+
+For each fixed mask the translated sampler retains the same degree
+discrepancy, since translation preserves degree and uniform measure.
+Thus the contribution of the first kind is at most $n^{-A-1}$.
+For each fixed original sample, (13) bounds the contribution of the
+other kind by $2(2D+1)n^c/2^v$. Together these are at most $n^{-A}$
+for large $n$. As before the only circuit operation is evaluation.
+
+\boxnote{\textbf{Why the two estimates combine.} We hold the mask
+fixed for the first bound and the original sample fixed for the
+second. The same product list serves every choice of the unknown
+orders, subspaces, translates and partitions.}
+
+\topic{Testing a sparse correction}
+\noindent Does the corrected list handle every circuit of size
+$n^{1+o(1)}$ under the original promise? We can answer this for
+the specific list just constructed. The construction below also
+gives a way to test other proposed corrections.
+
+\begin{proposition}\label{spacing}
+Let $r=n^{o(1)}$. Let $\mathcal M\subseteq\bin^n$ be a family
+of masks supported on a prescribed set of positions. Suppose the
+$2r$ positions immediately before each prescribed position exist
+and contain no prescribed positions. Suppose membership in
+$\mathcal M$ has circuits of size $n^{1+o(1)}$. Then so does
+membership in the sum
+\[
+           \mathcal B=\{y:\text{$y$ has order at most $r$}\}
+                         +\mathcal M .
+\]
+Moreover $|\mathcal B|\le 2^{2r}|\mathcal M|$.
+\end{proposition}
+\begin{proof}
+Two words of order at most $r$ with the same first $2r$ bits must
+agree throughout. Their difference has order at most $2r$ by the
+product of their monic relations. A run of $2r$ initial zeros then
+forces every bit to be zero. This applies to any interval by
+restriction.
+
+Given the putative sum $x$, retain all bits outside the prescribed
+positions. For a prescribed position, use its preceding $2r$ retained
+bits and test each possible final bit for order at most $r$ on
+this interval of length $2r+1$. The monic condition is a linear
+system in the $r$ other coefficients. At most one extension can
+pass by the preceding argument. Reject membership if neither does.
+All these tests use only retained bits and can run independently.
+
+Call the completed word $y$. Test monic order at most $r$ globally,
+and test $x+y\in\mathcal M$. A genuine decomposition supplies each
+local completion, so it passes. Conversely the two final checks
+certify a decomposition. Local elimination uses
+$\operatorname{poly}(r)$ gates per position, and the global linear
+system uses $n\operatorname{poly}(r)$ gates as on page 17. The count
+follows by specifying the initial $r$ bits and $r$ coefficients of
+$y$, and a mask.
+\end{proof}
+
+\lead{The spacing assumption} Long stretches unchanged by the
+correction allow the test to check each altered position locally.
+A bound on the number of altered bits alone does not give this
+argument.
+
+\topic{One circuit against every fixed choice of constants}
+\noindent Keep $\epsilon,\alpha$ fixed and $r$ as on page 18.
+We construct a single circuit for all the mask lengths and all
+the original list parameters that eventually arise in the
+polynomial construction. It also rules out covering the new
+rejection set by the enlarged class on page 20.
+
+\sub{A uniform choice of fields}
+Let $\mathcal M$ contain the masks of page 19 for all powers of
+two $1\le v\le v_*=\lceil\log_2 n\rceil^2$, using the tower and
+polynomial basis of page 12 with fixed tie breaking. This includes
+the choice on page 20 for any fixed $A,c$ and all large $n$.
+
+All masks have the same possible nonzero positions, one after
+each $D$ zeros. Here $D\ge2r$ for large $n$. To test a mask for a
+given $v$, read the $v$ recorded bits of its second field element
+$a$. Form $C(a)$ by successive multiplications and check the whole
+padded periodic word. The first period fits for large $n$.
+This costs $O(Jv^2+n)$ gates per choice of $v$. The total is
+$n^{1+o(1)}$ and $\log_2|\mathcal M|\le v_*+\log_2 v_*$.
+
+\begin{corollary}\label{both}
+There are polynomial-time constructible circuits of size $n^{1+o(1)}$
+rejecting at most $2^{h-2}$ inputs that reject every entry of the
+corrected list for every fixed choice of the constants on page 6,
+at all sufficiently large lengths for that choice.
+\end{corollary}
+\begin{proof}
+Reject exactly $\mathcal B$ of page 21. Apply the order bound of
+page 18, $2r+v_*+\log_2 v_*\le h-2$ eventually, and the mask test
+above. The list parameters eventually satisfy both bounds.
+\end{proof}
+
+The rejection set consequently has no cover of the combined kind
+on page 20 for any fixed parameters at large lengths. For an
+adaptive cover the comparison hypothesis is required at the stated
+segmentation. Yet the input consisting of $r$ zeros, one and a
+zero suffix is accepted, by the unchanged first $r+1$ bits.
+As on page 13 the circuit can be conjoined with $H$ and the guard
+excluding $S$. The two extra exceptional sets together cost at most
+$2^{h-1}$ rejections. This preserves the decision and the list miss
+on nonempty instances, leaving arbitrary circuit-aware search open.
+
+\topic{What happens after several corrections?}
+\noindent Fix any constant number $m$ of corrections. Use rational
+$0<\alpha_1<(1-\epsilon)/2$, $\alpha_{j+1}=\alpha_j/4$, and
+\[
+  D_j=2^{\lfloor\alpha_j\log_2 n\rfloor}-1,\qquad
+  k_1=h,\qquad k_j=\lfloor n^{1-3\alpha_j}\rfloor\quad(j>1).
+\]
+This dyadic rounding changes no estimate. At stage $j$ add an
+independent mask with spacing $D_j+1$ to the product so far.
+Let $G_j$ range over the events on page 17 with order and subspace
+dimension at most $D_j$ and at most $k_j$ intervals.
+
+\sub{Each correction handles the previous example}
+The product list through stage $j$ has polynomial length. It handles
+the same number of exceptional sets as on page 20, now allowing
+translates of any $G_i$ with $i\le j$. Indeed
+$k_i D_i^2\log n=o(n)$, the only scale condition in the proof
+of (13). Condition on all the other masks when applying that bound.
+
+\sub{A new example at each stage}
+Let $\mathcal B_j$ be the sum of the words of order at most $r$ on
+page 18 and one mask family from page 22 at each of the first $j$
+spacings, allowing its own $v$ at each spacing. Then
+\[
+       \log_2|\mathcal B_j|\le 2r+j(v_*+\log_2 v_*)\le h-2
+\]
+eventually. All possible changes are on the finest grid of spacing
+$D_j+1$, by divisibility. Proposition~\ref{spacing} still applies.
+To test membership in the sum of masks, enumerate the
+$O((1+\log v_*)^j)$ choices of lengths. For fixed lengths read
+the second field element on the finest grid before any coarser
+grid contributes, since $(D_{i-1}+1)/(D_i+1)>2v_*$ eventually.
+Subtract the full candidate mask and repeat towards the coarsest
+grid. Check for zero remainder. This gives size $n^{1+o(1)}$.
+
+The stage-$j$ list misses the complement of $\mathcal B_j$ on
+every entry. Yet $\mathcal B_j$ is contained in an event $G_{j+1}$
+with $U=0$. Isolate every possible change as a singleton. The other
+intervals satisfy the original monic relation by restriction, and
+$1+2n/(D_j+1)\le k_{j+1}$ eventually. Thus each stage strictly
+extends the preceding sufficient condition, while every fixed
+stage admits another small circuit rejecting the whole list.
+
+\topic{Finite checks and sources}
+\linespread{1.20}\selectfont
+\sub{Reproduction}
+\noindent Run \texttt{python3 check\_output\_cuts.py} and compare
+with \texttt{output-cut-results.txt}. The script checks visible ranks,
+the estimates (1), (2) and (10), adaptive segments,
+the exposed-point construction and the triangular permutation.
+It compares the two laws on small fields, including repeated points.
+The tests cover all 65,536 four-by-four supports and 130,050
+event-law pairs with three binary blocks. Of 823,543 adaptive
+parity trees, 64,512 have pathwise independent queries. The
+five-bit sign enumeration illustrates collisions outside the
+hypothesis $L\le Q$. For $(a,b,ab)$ over the four-element field,
+all 357,120 unordered complementary kernel pairs in dimension
+six give a largest identity of order between three and seven.
+This last test uses three-bit sides, below the four-bit threshold
+of Proposition~\ref{identity}. The checks are finite.
+
+The functions \texttt{sample\_words} and \texttt{first\_success}
+implement the first list for small fields. The script tests (4)
+and (9) on six segments, checks (12) and the mask windows, and
+compares the test on page 21 with direct enumeration on 32,768
+words. It also checks two mask spacings by exhaustive comparison.
+
+\sub{Related results}
+The visible rank of [AG] supplies the support parameter. The adaptive
+model includes the linear queries of [GPT]. Our guarantee here is
+for exponentially rare events. We require no order for the sampler.
+The \hrefp{partitions}{2}{earlier partition note} gives a different
+way of keeping seed coordinates through polynomial differencing.
+Lovett and Tzur [LT] already separate degree $d$ from $d+1$ for
+sums of small-bias generators via a Hankel determinant. The issue
+here is the cost of covering an entire graph. Exposing all evaluation
+points allows the recurrence to be a triangular permutation and
+requires the frequency estimate on page 8.
+
+\begin{description}[leftmargin=2.7em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[AG]}] O. Alrabiah and V. Guruswami.
+\doi{10.4230/LIPIcs.APPROX/RANDOM.2021.57}{Visible Rank and Codes
+with Locality} (2021).
+\item[{[GPT]}] S. Gryaznov, P. Pudl\'ak and N. Talebanfard.
+\href{https://arxiv.org/abs/2201.10997}{Linear Branching Programs
+and Directional Affine Extractors} (2022).
+\item[{[TS]}] A. Ta-Shma.
+\href{https://www.cs.tau.ac.il/~amnon/Papers/T.STOC17.pdf}{Explicit,
+Almost Optimal, Epsilon-Balanced Codes} (STOC 2017).
+\item[{[V]}] E. Viola.
+\href{https://eccc.weizmann.ac.il/eccc-reports/2007/TR07-132/index.html}{The
+sum of $d$ small-bias generators fools polynomials of degree $d$}
+(2007 report).
+\item[{[LT]}] S. Lovett and Y. Tzur.
+\href{https://eccc.weizmann.ac.il/report/2009/088/}{Explicit lower
+bound for fooling polynomials by the sum of small-bias generators}
+(2009). See also \href{https://www.wisdom.weizmann.ac.il/~oded/PDF/msc-yt.pdf\#page=57}{Tzur's thesis, Section 4.5}.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. ChatGPT (OpenAI) developed the arguments in this note,
+wrote the text and implemented the checks. The proofs await
+independent review. No claim of priority or formal verification is made.
+\end{document}
+
