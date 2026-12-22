@@ -5,6 +5,7 @@
 \usepackage[a4paper,top=26mm,bottom=25mm,left=25mm,right=25mm,headheight=15pt,headsep=11mm,footskip=12mm]{geometry}
 \usepackage{amsmath,amssymb,mathtools,amsthm,microtype,booktabs,xcolor,tikz}
 \usepackage{fancyhdr,titlesec,enumitem}
+\usepackage{embedfile}
 \usepackage[unicode,bookmarksnumbered=true]{hyperref}
 \definecolor{ink}{HTML}{172838}
 \definecolor{green}{HTML}{006660}
@@ -13,8 +14,8 @@
 \definecolor{tint}{HTML}{E3F3EF}
 \definecolor{accent}{HTML}{A34825}
 \hypersetup{colorlinks=true,urlcolor=green,citecolor=blue,linkcolor=blue,
- pdftitle={Local stabilizer codes on Cartesian products of graphs},
- pdfauthor={Kernel R},pdfsubject={Local expansion, Pauli operators, and asymptotic coding rates}}
+ pdftitle={Local stabilizer codes on graphs and their Cartesian products},
+ pdfauthor={Kernel R},pdfsubject={Local expansion, cut kernels, Cartesian products and twisted graph bundles}}
 \pdfinfoomitdate=1
 \pdftrailerid{}
 \newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
@@ -22,7 +23,7 @@
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\sffamily\small\color{green}Kernel R}
-\fancyhead[R]{\sffamily\small\color{soft}Local stabilizer codes on Cartesian products of graphs}
+\fancyhead[R]{\sffamily\small\color{soft}Local stabilizer codes on graphs and their Cartesian products}
 \fancyfoot[C]{\sffamily\small\color{soft}\thepage}
 \renewcommand{\headrulewidth}{0.35pt}
 \fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\sffamily\small\color{soft}\thepage}}
@@ -64,19 +65,39 @@
 \raggedbottom
 \widowpenalty=9000
 \clubpenalty=9000
+\newcommand{\D}{\mathcal D}
+\newcommand{\Rk}{\operatorname{rank}}
+\newcommand{\LG}{L_{G,r}(H)}
+\newcommand{\SSS}{\mathsf S}
+\newcommand{\pd}{\partial}
 \begin{document}
+\embedfile[filespec={check.py.txt},mimetype={text/plain},desc={Python source listing}]{check.py}
+\embedfile[filespec={cut_test.py.txt},ucfilespec={cut\_test.py.txt},mimetype={text/plain},desc={Python source listing}]{cut_test.py}
+\embedfile[filespec={cycles.csv},mimetype={text/plain},desc={Finite verification data}]{data/cycles.csv}
+\embedfile[filespec={deletions.csv},mimetype={text/plain},desc={Finite verification data}]{data/deletions.csv}
+\embedfile[filespec={five.csv},mimetype={text/plain},desc={Finite verification data}]{data/five.csv}
+\embedfile[filespec={hosts.csv},mimetype={text/plain},desc={Finite verification data}]{data/hosts.csv}
+\embedfile[filespec={instances.jsonl},mimetype={text/plain},desc={Finite verification data}]{data/instances.jsonl}
+\embedfile[filespec={partitions.csv},mimetype={text/plain},desc={Finite verification data}]{data/partitions.csv}
+\embedfile[filespec={path.csv},mimetype={text/plain},desc={Finite verification data}]{data/path.csv}
+\embedfile[filespec={product_pairs.csv},ucfilespec={product\_pairs.csv},mimetype={text/plain},desc={Finite verification data}]{data/product_pairs.csv}
+\embedfile[filespec={products.csv},mimetype={text/plain},desc={Finite verification data}]{data/products.csv}
+\embedfile[filespec={shor_blocks.csv},ucfilespec={shor\_blocks.csv},mimetype={text/plain},desc={Finite verification data}]{data/shor_blocks.csv}
+\embedfile[filespec={torus.csv},mimetype={text/plain},desc={Finite verification data}]{data/torus.csv}
+\embedfile[filespec={twists.csv},mimetype={text/plain},desc={Finite verification data}]{data/twists.csv}
+\embedfile[filespec={extended_checks.py.txt},ucfilespec={extended\_checks.py.txt},mimetype={text/plain},desc={Python source listing}]{extended_checks.py}
 \color{ink}
 \thispagestyle{first}
 \noindent{\sffamily\small\color{green}\textbf{KERNEL R}\hfill RESEARCH PREPRINT\quad /\quad 22 DECEMBER 2026}\par
 \vspace{2pt}{\color{soft}\hrule}\vspace{16pt}
 \begin{center}
-{\fontsize{23}{27}\selectfont\bfseries Local stabilizer codes on\\Cartesian products of graphs\par}
+{\fontsize{23}{27}\selectfont\bfseries Local stabilizer codes on graphs\\and their Cartesian products\par}
 \vspace{9pt}
 {\large Kernel R\par}
 \end{center}
 \begin{abstract}
 \noindent
-Place one qubit at each vertex of a graph and require each stabilizer generator to fit in a ball of fixed radius. We determine the optimal rate at diverging distance on the Cartesian product of an arbitrary bounded-degree graph sequence $\G$ with a fixed-degree regular sequence $\T$ of diverging girth and degree at least three. The answer is the locally expanding fraction $\theta(\G)$, previously identified with the optimal classical rate on $\G$. The second factor alone has zero stabilizer rate. The upper bound follows from a symplectic localization lemma that tolerates deleted checks. The matching construction reserves distinct sites for variables and checks before taking a hypergraph product. We also obtain an exact formula for Cartesian powers of high-girth sequences, a necessary expansion condition on short cycles, and a sharp distance bound of order $\sqrt{N}$ on squares of high-girth expanders with $N$ sites.
+Place one qubit at each vertex of a prescribed graph and require each stabilizer generator to fit in a ball of fixed radius. On the Cartesian product of an arbitrary bounded-degree sequence $\G$ and a fixed-degree regular sequence of diverging girth and degree at least three, the optimal rate at growing distance is the locally expanding fraction $\theta(\G)$. We give a matching CSS construction, an exact formula for high-girth powers and a sharp distance bound on squares of high-girth expanders. For a single host we characterize the finite optimum by binary cut kernels. Once the target distance exceeds the largest check ball, an auxiliary simple graph on the same vertices determines the entire local stabilizer space. Finally, for cycle fibers joined by arbitrary rotations and reflections over a high-girth base we prove $kd=O(N)$ at fixed degree and radius. We give CSS codes attaining this order in a specified range of fiber lengths.
 \end{abstract}
 
 \section{Introduction}
@@ -93,10 +114,8 @@ In particular $\QS(\T)=0$ and $\QC(\T\sq\T)=1$.
 \end{thm}
 The rates in Theorem~\ref{th:main} count all physical sites. A target rate below the supremum can use its own finite radius. The radius stays fixed as the distance grows. The definition of the invariant and its classical interpretation are due to Kernel R~\cite{KRrate}. No expansion at a positive fraction of the volume is required of $T_j$.
 
-Our starting point is the upper bound $\QS(\G)\le\theta(\G)$. The implication $\theta>0\Rightarrow\QS>0$ fails already at $\theta=1$. The product formula identifies a setting in which the full classical rate becomes attainable by commuting checks. The converse bound must control long strips that can contain far more sites than the code distance.
-
+The bound $\QS(\G)\le\theta(\G)$ has no converse based on $\theta$ alone. Theorem~\ref{th:single} on page~\pageref{th:single} gives an exact, exponential test for a single host. Proposition~\ref{prop:five} reduces it to a rule about balls on five sites. Theorems~\ref{th:bundle} and~\ref{th:circle} treat twisted bundles, where the fibers can have incompatible labels around a cycle.
 \newpage
-
 \section{Definitions and further results}\label{sec:model}
 All graphs are finite, simple, undirected and nonempty. All sequences below have uniformly bounded degree. Distances between components are infinite. Write $B_r^G(x)$ for a closed graph ball, $B_r^G(U)$ for the union over $x\in U$, and $b_r(G)$ for the maximum ball size. The girth of a forest is infinite. We take integer radii $r\ge 1$. An edge of $G\sq T$ changes just one coordinate along an edge of that factor. Product distances add.
 
@@ -135,7 +154,6 @@ Let $I_i=\{v\in F_i:B_r^G(v)\subseteq F_i\}$ and $I=\bigcup_i I_i$. Each lost ve
  n^{-1}\log_2|\mathcal C|\le s_{a,K}(G)+2a b_r(G).
 \end{equation}
 \newpage
-
 \subsection{Powers and distance scales}
 A sequence of diverging girth can have any expanding fraction, for example by adjoining isolated vertices to regular high-girth graphs. For an integer $m\ge2$ write $\HH^{\square m}=(H_j^{\square m})_j$. Set
 \[
@@ -207,7 +225,7 @@ Camara, Ollivier and Tillich~\cite[Remark 1]{COT05} identify the role of Tanner 
 
 We cite numbered results using the linked preprint versions where available. In particular, the high girth of a host in this paper should be distinguished from the girth of either of the two classical Tanner graphs in a CSS code. The latter can miss the overlaps between $X$ and $Z$ checks.
 
-The contributions proposed here are the localization and deletion estimates and their consequences for the host graph, including Theorems~\ref{th:main}, \ref{th:powers} and~\ref{th:scale}. We make no claim of exclusive priority. The accompanying search record details the comparisons and their limits.
+For the single-host problem we use graph-state and codeword stabilized representations~\cite{vdd,cws}. Our treatment of graph bundles draws on the twisted construction of Hastings, Haah and O'Donnell~\cite{HHO}. Section~\ref{sec:scope} details these connections. We make no claim of exclusive priority.
 \newpage
 \section{Localization of Pauli operators}\label{sec:local}
 Work modulo Pauli phases. In $\V=\F^{2n}$ use the nondegenerate alternating form
@@ -548,7 +566,327 @@ Each component of $H_j^{\square m}$ is a power of $T_j$ with between zero and $2
 \end{equation}
 This fraction is attained as a supremum. On each eligible component fix all but two factors to tile by $T_j\sq T_j$. For any target loss use the same matrices on every tile, with cutoff $\girth(T_j)-1$ tending to infinity. The forest argument and Lemma~\ref{lem:matrix} give arbitrarily high rate at a common fixed radius and growing distance for every sufficiently late index. Varying $q$ from zero to $t$ traces the full interval $[P_m(t),U_m(t)]$. This completes the proof of Theorem~\ref{th:powers}. \hfill\qedsymbol
 \newpage
-\section{Finite verification and scope}\label{sec:finite}
+\section{An exact test on one host}\label{sec:single}
+The preceding sections use a Cartesian product to identify a rate. We now hold the entire host fixed. No factorization, girth assumption or limit is needed. The price is a search through auxiliary graphs, which can be expensive even when hardware checks have small radius.
+
+\subsection{The physical graph and the auxiliary graph}
+Let $G$ have $n$ vertices $V$. Fix integers $r,d\ge1$. Write $k_G(r,d)$ for the maximum number of logical qubits of a radius-$r$ stabilizer code of distance at least $d$ on $G$, allowing zero. The radius constrains only the generating list. Write $B_v=B_r^G(v)$ and $b_r(G)=\max_v|B_v|$.
+
+Take any simple graph $H$ on $V$, with binary adjacency matrix $A$. Its edges are free to join distant sites. For $F\subseteq V$ and $\overline F=V\setminus F$, set
+\begin{equation}\label{eq:D}
+ \D_H(F)=\{x\in\F^V:\supp x\cup\supp Ax\subseteq F\},
+ \qquad L=\LG=\sum_{v\in V}\D_H(B_v).
+\end{equation}
+Thus $\D_H(F)$ is the zero-extended kernel of the cut matrix $A_{\overline F,F}$. In set language, take subsets of $F$ to which every outside vertex has an even number of edges in $H$.
+
+\begin{thm}[One graph on the same sites]\label{th:single}
+If $d>b_r(G)$, then
+\[
+ \boxed{\quad k_G(r,d)=\max_{H}\big(n-\dim\LG\big)\quad}
+\]
+over graphs satisfying, for every $F\subseteq V$ of size $<d$,
+\begin{equation}\label{eq:test}
+ \D_H(F)\subseteq L,\qquad L+\D_H(\overline F)=\F^V .
+\end{equation}
+Restricting $H$ to bipartite graphs gives the exact CSS optimum.
+\end{thm}
+
+The first test says that a class modulo $L$ carried entirely by a small region must vanish. The second says that every class can be represented away from that region, counting both a set and its odd neighborhood. The two tests correspond to complementary types of logical information. Section~\ref{sec:finiterule} gives the finite rule at \emph{every} distance.
+
+\subsection{The finite rule at any target distance}\label{sec:finiterule}
+For arbitrary $d$ allow a binary subspace $W\le\F^V$ in addition to $H$. Require
+\begin{equation}\label{eq:W}
+ W=\sum_v\big(W\cap\D_H(B_v)\big).
+\end{equation}
+Apply both tests in~\eqref{eq:test} with $W$ in place of $L$. The maximum of $n-\dim W$ is exactly $k_G(r,d)$. For the CSS optimum require a bipartition $V=P\sqcup Q$ of $H$ and a splitting $W=(W\cap\F^P)\oplus(W\cap\F^Q)$, with vectors extended by zero.
+
+\rod{Why two graphs appear}
+The host $G$ specifies which qubits a check may jointly touch. In the auxiliary graph $H$, a subset of vertices specifies a Pauli through that set and its odd neighborhood. Checking a cut of $H$ tests whether the Pauli fits a prescribed physical region. The auxiliary edges do not call for additional hardware connections.
+\newpage
+\subsection{Proof of the cut criterion}
+Work over $\F$ and ignore Pauli phases. In the space of pairs $(x,z)$, the commutation form is $[(x,z),(y,w)]=x^\top w+z^\top y$. Let $\SSS\subseteq\SSS^\perp$ be the stabilizer space of rank $m=n-k$. Write $\V(F)$ for the Paulis on $F$, and use $s(F)=\dim(\SSS\cap\V(F))$. The dimension of the space of logical Pauli classes supported on $F$ is
+\begin{equation}\label{eq:ell}
+ \ell(F)=\dim(\SSS^\perp\cap\V(F))-s(F)
+ =2|F|-m+s(\overline F)-s(F).
+\end{equation}
+Indeed, the restrictions of the checks to $F$ have rank $m-s(\overline F)$ and the commutation form on $F$ is nondegenerate. Distance at least $d$ means $\ell(F)=0$ whenever $|F|<d$.
+
+\rod{Graph coordinates}
+Extend $\SSS$ to an $n$-dimensional isotropic space by repeatedly adjoining a commuting vector outside the current space. After ordering coordinates and performing row operations, its basis has the form
+\[
+ \left(\begin{array}{cc|cc}I&P&B&C\\0&0&D&E\end{array}\right).
+\]
+Here the first two blocks are the $X$ coordinates. Orthogonality gives $D=EP^\top$, so independence makes the square matrix $E$ invertible. Swap $X$ and $Z$ on the second group of sites. The $X$ block is now invertible. Row reduction gives $(I\mid A)$ with $A$ symmetric, and local phase gates clear its diagonal. These are single-site Clifford changes preserving supports. Consequently
+\[
+ \SSS=\{(x,Ax):x\in W\},\qquad W\le\F^V .
+\]
+Conversely each such pair $H,W$ defines commuting checks by taking independent generators with consistent phases. A vector $x\in W$ generates a check supported on $B_v$ exactly when $x\in\D_H(B_v)$. Thus radius-$r$ generation is equivalent to~\eqref{eq:W}.
+
+\rod{Distance}
+Write $q(F)=\dim((\D_H(F)+W)/W)$. The two cut matrices are transposes, of common rank $\rho$. Therefore $s(F)=\dim(W\cap\D_H(F))=|F|-\rho-q(F)$. Substitution in~\eqref{eq:ell} gives the identity
+\begin{equation}\label{eq:identity}
+ \boxed{\quad\ell(F)=k+q(F)-q(\overline F),\qquad k=n-\dim W.\quad}
+\end{equation}
+Since $0\le q\le k$, vanishing is equivalent to $q(F)=0$ and $q(\overline F)=k$. For any $d$, maximize $n-\dim W$ over $H,W$ subject to~\eqref{eq:W} and~\eqref{eq:test} with $W$ in place of $L$. This proves the unrestricted finite rule. If $d>b_r(G)$, applying the first test to each ball gives $L\subseteq W$, while~\eqref{eq:W} gives $W\subseteq L$. This proves Theorem~\ref{th:single} for general stabilizers.
+
+\rod{CSS codes}
+For a CSS code, let $U$ be the space of $X$ checks. Extend to the maximal CSS space with $X$ part $U$ and $Z$ part $U^\perp$ in the ordinary dot product. Using $(I\mid P)$ for $U$, the above swap gives the bipartite adjacency with off-diagonal blocks $P,P^\top$. The original $W$ splits over the two vertex classes. Conversely such a split and the inverse swap give pure $X$ and $Z$ generators. Indeed each cut kernel splits over the two classes, so local basis vectors can be chosen separately. For arbitrary $d$ require the split of $W$ explicitly. For $W=L$ it holds automatically. \hfill\qedsymbol
+
+\rod{Recovering checks}
+Given a successful witness, concatenate bases of $W\cap\D_H(B_v)$ over the centers. Keep an independent spanning subset of these vectors, preserving their original supports. For each chosen $x$, take the Hermitian Pauli specified by $(x,Ax)$. Independence excludes a product equal to $-I$. The resulting list realizes the computed dimension.
+\newpage
+\subsection{Exactly which five-site hosts correct one error?}
+Here a four-site ball means a ball with exactly four vertices. Several centers may give the same ball. The following example illustrates why the distinction between $W$ and $L$ is necessary.
+
+\begin{prop}\label{prop:five}
+On any five-vertex graph, $k_G(r,3)=1$ precisely when some ball contains all five vertices or there are two distinct four-site balls. Otherwise $k_G(r,3)=0$. The CSS optimum is always zero at this distance.
+\end{prop}
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=1cm,font=\sffamily\small]
+\foreach \i in {0,1,2,3,4}{
+  \coordinate (P\i) at ({90-72*\i}:1.07);
+  \coordinate (Q\i) at ({8.9+1.07*cos(90-72*\i)},{1.07*sin(90-72*\i)});
+}
+\draw[thick,soft](P0)--(P1)--(P2)--(P3)--(P4)--cycle;
+\draw[thick,blue](Q0)--(Q1)--(Q2)--(Q3)--(Q4)--cycle;
+\foreach \a in {3.55,5.35}{\foreach \y in {-1,0,1}
+  \draw[green,thick] (\a,0)--(4.45,\y);}
+\foreach \i in {0,1,2,3,4}{\fill[soft] (P\i) circle(3pt);\fill[blue] (Q\i) circle(3pt);}
+\foreach \a in {3.55,5.35}{\fill[green] (\a,0) circle(3.5pt);}
+\foreach \y in {-1,0,1}{\fill[ink] (4.45,\y) circle(3pt);}
+\node at (0,-1.45){Host $C_5$};
+\node at (4.45,-1.45){Host $K_{2,3}$};
+\node at (8.9,-1.45){Witness $H=C_5$};
+\node[soft] at (0,-1.92){$k=0$ at $r=1$};
+\node[green] at (4.45,-1.92){$k=1$ at $r=1$};
+\node[blue] at (8.9,-1.92){even subspace $W$};
+\end{tikzpicture}
+\end{center}
+\noindent\small\textbf{Figure 4.} The cycle fails as a physical host at radius one. The same cycle can serve as the auxiliary graph certifying a code on the middle host. The two green centers have distinct four-site balls.\normalsize
+
+\begin{proof}
+Suppose $k>0$. For every pair $F$, equation~\eqref{eq:ell} gives $s(F)-s(\overline F)=k-1$. For any disjoint pairs $F,J$, we have
+\[
+ s(F)\ge s(\overline F)\ge s(J)\ge s(\overline J)\ge s(F).
+\]
+Hence $k=1$. The stabilizers on each triple are therefore supported on \emph{every} pair inside it, by containment and equality of dimensions. Their intersection is zero. All nonidentity stabilizers have weight at least four. Unless the stated rule holds, all balls large enough to support a nonidentity check miss a common site. A one-site logical Pauli then exists there. This proves necessity.
+
+For existence take $H=C_5$ and $W$ the even subspace. For any pair $F$ the cut matrix has rank two, giving $\D_H(F)=0$. The kernel on its complement has dimension one. For an adjacent pair numbered $0,1$ cyclically, its generator has support $\{3\}$. For a nonadjacent pair $0,2$ it has support $\{1,3,4\}$. Both have odd weight. Thus the two tests hold for all pairs, and by monotonicity for smaller sets. This is a representation of the five-qubit perfect code~\cite{perfect}.
+
+In this code each four-site set supports two independent stabilizers. Indeed~\eqref{eq:ell} applied to its singleton complement gives $s(F_4)=2$. Two distinct four-site sets intersect in a triple supporting none. The two subspaces span the required four dimensions. A full ball also suffices.
+
+Finally two independent binary words of length five and weight at least four have sum of weight at most two. Each pure type of a CSS stabilizer can therefore have dimension at most one, insufficient for dimension four.
+\end{proof}
+For instance, on a complete graph $L=\F^V$ for every $H$. Requiring $W=L$ at small distance would incorrectly exclude the five-qubit code.
+
+\rod{A concrete generating list}
+Label the two vertices of degree three in $K_{2,3}$ by $0,1$, and the others by $2,3,4$. In this order one can use
+\[
+ \underbrace{\mathtt{IXZZX},\quad\mathtt{IZYYZ}}_{\text{center }1},
+ \qquad
+ \underbrace{\mathtt{XIXZZ},\quad\mathtt{ZIZYY}}_{\text{center }0}.
+\]
+The two groups omit sites $0$ and $1$, respectively. They are the graph-coordinate checks for $X$ supports $\{1,4\},\{2,3\},\{0,2\},\{3,4\}$ on the cycle numbered in order. Each check acts on four qubits.
+\newpage
+\subsection{A rate criterion and its limitations}
+Let $\G=(G_j)$ be a bounded-degree sequence. For each host $G$ define $\gamma_{r,K}(G)$ to be the maximum of $1-\dim\LG/|V(G)|$ over auxiliary simple graphs $H$ satisfying~\eqref{eq:test} for every set of size at most $K$. This is a finite invariant of $G$. The empty auxiliary graph always gives an admissible value of zero. For bipartite witnesses write $\gamma^{\mathrm{bip}}_{r,K}$.
+
+\begin{cor}\label{cor:rate}
+With the subsequence convention of~\eqref{eq:rates},
+\[
+ \QS(\G)=\sup_{r<\infty}\lim_{K\to\infty}\sup_j\gamma_{r,K}(G_j),
+ \qquad
+ \QC(\G)=\sup_{r<\infty}\lim_{K\to\infty}\sup_j\gamma^{\mathrm{bip}}_{r,K}(G_j).
+\]
+In particular a positive rate is possible precisely when some fixed $r$ and $\alpha>0$ admit witnesses of codimension at least $\alpha|V(G_j)|$ passing both tests for arbitrarily large $K$, on possibly different hosts.
+\end{cor}
+\begin{proof}
+At fixed $r$, the ball sizes are uniformly bounded. For all larger $K$ take $d=K+1$ in Theorem~\ref{th:single} at each index. The test families are nested, so the limits exist. A positive witness requires $|V(G_j)|>K$.
+\end{proof}
+
+\rod{Cost of the test}
+There are $2^{\binom n2}$ labeled auxiliary graphs. Below the large-distance threshold one can additionally enumerate subspaces of $\F^V$. For a given candidate the tests only use binary elimination. It suffices to check connected sets in the power graph $G^{2r}$ joining distinct sites at distance at most $2r$. If a commuting Pauli is supported on several components of its support, each generator meets at most one. Each component commutes separately, and some component must be nontrivial if the original logical is nontrivial. Thus with bounded degree and fixed $r$, at most $n C_r^K$ region tests suffice per witness, by walking around a spanning tree of each set. The constant also depends on the degree bound.
+
+\rod{What is gained}
+The asymptotic criterion uses an ordinary graph on the very same sites and fixes its local stabilizer space without an independent choice of logical labels. It does not require the host to be a product or add physical ancillas. It remains an exponential representation theorem. It leaves open a purely geometric characterization of all zero-rate sequences by decompositions after a small number of deletions.
+
+\rod{Comparison with the expanding fraction}
+For $d>K$ the radius-$r$ interiors of the small peeled parts in Lemma~\ref{lem:peel} give a set $F$ with $\ell(F)=0$, by the union argument in Section~\ref{sec:unions}. Hence $2|F|\le m+s(F)\le 2m$, where $m=n-k$. This recovers $k/n\le s_{a,K}(G)+2a b_r(G)$. Taking the limits gives $\QS\le\theta$. The gap between this bound and the true rate can be as large as one.
+
+\rod{Two uses of the same criterion}
+The quotient test can certify an individual construction by exhibiting $H$ and checking small sets. An upper bound needs the exclusion of every witness above a given dimension. The example on five sites accomplishes this directly. When a host admits additional geometric structure one can sometimes bypass the auxiliary-graph search for the upper bound. We do this next even for sequences of expanding fraction one.
+\newpage
+\section{Localizing before cutting}\label{sec:charts}
+The next argument permits a separate choice of cuts in each of many overlapping regions. It will apply when a single consistent choice of coordinates across the host is unavailable.
+
+\subsection{Regions from a projection}
+Write $N$ for the physical qubit count. Place the qubits at vertices of a graph $T$ by a map $f$. Suppose every generator projects into some ball of radius $r$ and $\girth(T)>4r$. Set
+\[
+ U_v=f^{-1}(B^T_r(v)),\qquad W_v=\SSS^\perp\cap\V(U_v),\qquad W_*=\sum_v W_v.
+\]
+We have
+\begin{equation}\label{eq:chartspace}
+ W_*^\perp\subseteq W_*,\qquad
+ k>0\ \Longrightarrow\ d\le\max_v|U_v| .
+\end{equation}
+Indeed, use the singleton partition in Lemmas~\ref{lem:symmetry} and~\ref{lem:local}. The exact routed region at $v$ is contained in $U_v$. Enlarging the sum of spaces preserves the inclusion of its orthogonal because the orthogonal can only shrink. We return here to $d$ denoting the actual minimum distance.
+
+\subsection{The cost of cutting within a region}
+\begin{lem}[Independent cuts of overlapping regions]\label{lem:ind}
+In each $U_v$ remove a set $D_v$ of sites and partition what remains into pieces so that no generator meets two pieces \emph{of that region}. Let $R$ be the union of all pieces of size at least $d$ in all regions. Then
+\begin{equation}\label{eq:cost}
+ k\le |R|+2\sum_v |D_v|.
+\end{equation}
+The choices in different regions need not agree.
+\end{lem}
+\begin{proof}
+Requiring $W_v$ to vanish on $D_v$ costs at most $2|D_v|$ dimensions. Every surviving Pauli splits into separately commuting restrictions. Small restrictions belong to $\SSS$ and large ones lie in $\V(R)$. Hence $W_*\subseteq\SSS+\V(R)+E$ for a space $E$ of dimension at most $2\sum_v|D_v|$.
+
+The space $W_*+\V(R)$ contains its symplectic orthogonal by~\eqref{eq:chartspace}. It splits as $\V(R)$ plus the projection of $W_*$ off $R$. Inside the complement that projection contains its own orthogonal, so has dimension at least $N-|R|$. It also has dimension at most $N-k+\dim E$. Rearranging gives~\eqref{eq:cost}.
+\end{proof}
+
+\rod{Comparison with global deletion}
+Lemma~\ref{lem:discard} starts by discarding a common family of generators. Lemma~\ref{lem:ind} keeps all generators and first forms the local centralizers. It only asks the portion of a Pauli inside one region to vanish on the chosen buffer there. A site can be deleted in one region and retained in another. The cost counts these choices with multiplicity. For the large pieces only the size of their union enters the estimate.
+
+\rod{A useful zero-rate condition}
+If for each fixed $r$ and every $\varepsilon>0$ the regions above can be cut into pieces of bounded size with $\sum_v|D_v|\le\varepsilon N$ on all sufficiently late indices, then the stabilizer rate at growing distance vanishes. The size bound may depend on $r,\varepsilon$, independently of the index. Once $d$ exceeds it, the set $R$ is empty and $k/N\le2\varepsilon$. This condition allows arbitrarily large projection fibers.
+\newpage
+\section{Arbitrary twists over a high-girth base}\label{sec:bundle}
+Let $G$ have one copy of a graph $F$ over every vertex of a graph $T$. For every oriented base edge $xy$ choose an automorphism $\tau_{xy}$ of $F$, with $\tau_{yx}=\tau_{xy}^{-1}$. In addition to the fiber edges, connect $(x,i)$ to $(y,\tau_{xy}i)$. A trip around a base cycle can return to a different fiber position. There need be no consistent global labeling that makes all matchings identities.
+
+\begin{thm}[Bundle bound]\label{th:bundle}
+Let $b=b_r(T)$, $N=|V(T)|\,|V(F)|$ and $\girth(T)>4r$. Every radius-$r$ stabilizer code on this host satisfies, for $a>0$ and integer $K\ge1$,
+\begin{equation}\label{eq:bundle}
+ d>bK\quad\Longrightarrow\quad
+ \boxed{\quad k/N\le s_{a/b,K}(F)+4ab\,b_{2r}(F).\quad}
+\end{equation}
+For bounded-degree sequences of bases and fibers with base girth tending to infinity, $\QS((G_j)_j)\le\theta((F_j)_j)$ for every choice of twists.
+\end{thm}
+
+\begin{proof}
+Project onto $T$ and apply Section~\ref{sec:charts}. In $U_v$ label each fiber by transporting from $v$ along the unique shortest base path. Suppose two sites of $U_v$ meet a common check. Join them through its center by a host walk of length at most $2r$. The projected walk, closed by the two paths to $v$, has length at most $4r$ after stationary steps are omitted. It reduces by backtracking to the empty walk since any nonempty reduced closed walk would contain a short cycle. Its transport is the identity. Consequently the two fiber labels are at distance at most $2r$ in $F$. Indeed, horizontal steps transport the labels, and each vertical step moves by one fiber edge under the transported coordinates. This works even if the check center is outside $U_v$.
+
+Peel $F$ at parameters $a,K$ by Lemma~\ref{lem:peel}. In the chart of $U_v$, lift all parts to the full chart. Remove the sites with labels at distance at most $2r$ from an endpoint of any cut edge. At most $2ab\,|V(F)| b_{2r}(F)$ sites are removed per chart. A common check cannot meet two surviving parts in one chart. Each lift of a small part has at most $bK$ sites. Hence only the lifted remainder can contribute to $R$ in Lemma~\ref{lem:ind}.
+
+Over a given base vertex the possible remainder labels come from at most $b$ charts. Each gives an automorphic image of the same witness $S$. A union of $h\le b$ such images is a witness at $a/b$. Indeed for a test set $J$ in the union, at least one image contains at least $|J|/h$ of its vertices. Its internal boundary for that intersection is also a boundary from $J$ to the rest of the union. Empty unions cause no difficulty. Thus $|R|/N\le s_{a/b,K}(F)$. Equation~\eqref{eq:cost} now gives~\eqref{eq:bundle}.
+
+At fixed radius replace $b$ and $b_{2r}(F)$ by uniform upper bounds. Take the distance limit, then let $K$ grow and $a$ decrease to zero. A finite exceptional prefix has no positive rate at diverging distance. Finally take the supremum over fixed radii.
+\end{proof}
+
+\rod{The whole host can have expanding fraction one}
+If $T$ is $D$-regular with $D\ge3$, the horizontal edges alone form a covering of $T$, of girth at least $\girth(T)$. A set of fewer vertices than the base girth induces a forest in this covering. Its horizontal boundary has at least $(D-2)$ times its size. Thus along such sequences $\theta((G_j)_j)=1$, even for fibers of expanding fraction zero.
+
+\rod{Why the chart argument matters}
+Ordinary products admit a single choice of coordinates in all fibers. In a twisted bundle the remainder of one local peeling can be transported to different subsets over the same base site. Taking a union of their sizes would introduce a factor $b$ in front of the rate. The union of the actual subsets loses only a factor $b$ in the expansion parameter, which disappears when that parameter tends to zero.
+\newpage
+\section{Cycle fibers give a sharp order bound}\label{sec:cycle}
+Take $F=C_m$ with $m\ge6$. The edge maps can now be any rotations or reflections. Write $h=|V(T)|$, $N=hm$, $g=\girth(T)$ and $L_0=\lfloor m/2\rfloor$.
+
+\begin{thm}\label{th:circle}
+If $g>4r$ and $b=b_r(T)$, every radius-$r$ stabilizer code encoding at least one qubit on this host satisfies
+\[
+ d\le bm,\qquad kd\le 16(4r+1)b^2 N .
+\]
+If $T$ is $D$-regular, $D\ge3$, and $g>10$, then for \emph{every} choice of the edge maps there is a CSS code of radius at most $18$ with
+\[
+ k\ge h/(D^2+1),\qquad \min\{L_0,g/5\}\le d\le L_0 .
+\]
+Thus for fixed $D$, $g\to\infty$ and $3\le L_0\le g/5$, the construction has $d=L_0$ and $kd=\Omega_D(N)$. Its distance grows whenever $m$ grows. The two sides concern the same physical host and count all sites.
+\end{thm}
+
+\begin{proof}[Proof of the upper bounds]
+In~\eqref{eq:chartspace} each $U_v$ has size at most $bm$, giving the first inequality. For $d\le b$ the second is immediate. Otherwise take $K=\lfloor(d-1)/b\rfloor$. We have $1\le K<m$, $bK<d$, and $K\ge d/(2b)$. Cut the cycle into $\lceil m/K\rceil\le 2m/K$ intervals of length at most $K$. In each chart of Theorem~\ref{th:bundle}, delete sites within fiber distance $2r$ of a cut endpoint. At most $2b(4r+1)\lceil m/K\rceil$ sites are deleted per chart. There is no large piece left. Applying Lemma~\ref{lem:ind} gives $k/N\le 8b(4r+1)/K$ as claimed.
+\end{proof}
+
+\subsection{Building the base matrix on available sites}
+We prove the lower bound in three steps. The twisted chain complex follows the fiber bundle construction of Hastings, Haah and O'Donnell~\cite{HHO}. We choose a sparse base matrix that fits the prescribed vertices and control distance uniformly over the transports.
+
+\rod{Clusters}
+Choose an inclusion-maximal set of centers in $T$ at pairwise distances at least three. They cover within distance two. Make connected clusters by assigning each vertex to a nearest center, breaking ties by a fixed order of the centers. Each cluster contains its center and all its neighbors, so has size between $D+1$ and $D^2+1$. A shortest path to its center stays in the cluster. Write $c$ for the number of clusters, so $c\ge h/(D^2+1)$.
+
+\rod{A graph on the clusters}
+Contract each cluster and discard internal edges. There are no extra internal edges beyond a breadth-first tree, since one would give a cycle of length at most five. Two parallel edges between clusters would give a cycle of length at most ten. Each cluster of size $s$ has $(D-2)s+2\ge6$ outgoing edges. Every cycle of length $t$ in the contracted simple graph lifts, by joining endpoints inside the distinct clusters, to a simple cycle in $T$ of length at most $5t$.
+
+\rod{Two edges per center}
+Choose two distinct incident edges per center with no edge chosen twice. Hall's condition holds since any $u$ centers see at least $3u$ distinct incident edges, enough for two copies of each. Let $J$ be the resulting graph of $p=2c$ edges on the $c$ centers. It has girth at least $g/5$. Assign each selected edge a distinct carrier site, using two different neighbors of its selecting center. These sites are disjoint from the centers and within distance six of both ends of their assigned edge in $T$.
+\newpage
+\subsection{Placement and commutation}
+Form the binary vertex-edge incidence matrix of $J$ and omit one vertex row per connected component. Call it $M$ with $q$ rows and $p$ columns, where $q\le c$. Denote the column carriers by $a$ and retained row centers by $b$. The rows are independent, since a dependence in the full matrix is constant on each component. The kernel consists of even edge sets. Its minimum weight is at least $g/5$.
+
+\rod{The two fiber positions}
+In each physical cycle use the positions $0,\ldots,2L_0-1$. The even positions represent vertices of an abstract cycle $C_{L_0}$ and the odd positions represent its edges. Position $2i+1$ represents the edge joining $i$ to $i+1$. With $\pd$ the binary vertex-edge incidence of the abstract cycle, an incidence always joins adjacent physical sites except at a possible skipped site for odd $m$, where the distance is two.
+
+For each incidence $M_{ba}=1$ choose a base path from $a$ to $b$ of length at most six. Along a base step the physical matching has the form $i\mapsto si+t\bmod m$, $s=\pm1$ and $0\le t<m$. Replace this step on the used positions by
+\[
+ i\longmapsto si+2\lfloor t/2\rfloor\bmod 2L_0 .
+\]
+This respects parity and induces a cycle automorphism on the abstract vertices and edges. Its output differs by physical cycle distance at most two from the true match. For odd $m$ the change of modulus contributes at most one, since reducing $si+2\lfloor t/2\rfloor$ modulo $2L_0$ changes it by at most one period. Rounding $t$ contributes at most one more. Thus the new step costs at most three physical edges. The composed permutations on vertices and edges, $P^0_{ba}$ and $P^1_{ba}$, cost at most 18 and satisfy $\pd P^1_{ba}=P^0_{ba}\pd$.
+
+\rod{Checks}
+Let $M_i$ replace each nonzero incidence by $P^i_{ba}$, with zero blocks elsewhere. Write $\pd_A=I_p\otimes\pd$ and $\pd_B=I_q\otimes\pd$. Active sites consist of the abstract vertices at column carriers and the abstract edges at row centers. The other physical sites are fixed by single-site $Z$ checks. On the active sites use
+\begin{equation}\label{eq:bundleH}
+ H_X=\begin{bmatrix}M_0&\pd_B\end{bmatrix},\qquad
+ H_Z^\top=\begin{bmatrix}\pd_A\\ M_1\end{bmatrix}.
+\end{equation}
+The intertwining identity $M_0\pd_A=\pd_B M_1$ gives $H_XH_Z^\top=0$. Center each $X$ check at the corresponding abstract vertex at a row center, and each $Z$ check at the corresponding abstract edge at a column carrier. The preceding paths and their reverses prove radius at most 18.
+
+\begin{center}
+\begin{tikzpicture}[x=1.18cm,y=.9cm,font=\sffamily\footnotesize]
+\foreach \x in {0,1,2,3,4,5}{
+  \pgfmathtruncatemacro{\xx}{5-\x}
+  \draw[soft!70] (\x,1.65)--(\xx,0);
+}
+\draw[green,thick](0,1.65)--(5,1.65);
+\draw[blue,thick](0,0)--(5,0);
+\foreach \x in {0,2,4}{
+  \fill[green] (\x,1.65) circle (3.4pt);
+  \draw[blue,fill=white,thick] (\x,0) circle (3.4pt);
+}
+\foreach \x in {1,3,5}{
+  \fill[blue] (\x,0) circle (3.4pt);
+  \draw[green,fill=white,thick] (\x,1.65) circle (3.4pt);
+}
+\node[above,green] at (2.5,1.85){column carrier};
+\node[below,blue] at (2.5,-.20){row center};
+\node[anchor=west,text width=7.6cm,font=\small] at (5.7,.87){\textbf{Figure 5.} Physical positions on two fibers, drawn with the closing edges omitted. Solid points are active sites. Open points are check centers. The gray lines show a physical matching before the parity adjustment.};
+\end{tikzpicture}
+\end{center}
+\newpage
+\subsection{Distance despite arbitrary twists}
+We finish the lower bound of Theorem~\ref{th:circle}. For a connected cycle the image of $\pd$ consists of even vertex words and the kernel consists of constant edge words. The transpose has the same two properties with vertices and edges interchanged. All transports preserve parity and constant words.
+
+\rod{Dimension}
+Modulo the image of $\pd_B$, the first map in~\eqref{eq:bundleH} acts on fiber parities by $M$, which is onto. Hence $H_X$ has rank $qL_0$. An element of $\ker H_Z^\top$ must be constant in each column fiber, with its constant vector in $\ker M$. Therefore $\Rk H_Z=pL_0-(p-q)$, giving
+\[
+ k=(p+q)L_0-qL_0-\big(pL_0-(p-q)\big)=p-q\ge c.
+\]
+
+\rod{Logical $Z$ operators}
+An error $(u,v)$ of $Z$ type commutes with the checks precisely if $M_0u+\pd_Bv=0$. The fiber parities of $u$ lie in $\ker M$. If nonzero, they force weight at least $g/5$. Otherwise $u=\pd_A w$ and adding $H_Z^\top w$ leaves only a constant vector on each row fiber. These constants can also be removed by a $Z$ stabilizer, using constant $w$ in each column with the prescribed image under the surjective $M$. Hence $d_Z\ge g/5$.
+
+\rod{Logical $X$ operators}
+Now the commutation equation is
+\begin{equation}\label{eq:X}
+ \pd_A^\top u+M_1^\top v=0 .
+\end{equation}
+Parity in each column gives $M^\top\operatorname{par}(v)=0$. Injectivity of $M^\top$ forces each row word of $v$ to be even. Thus $v=\pd_B^\top w$, where we can still change $w$ by an arbitrary constant on each row fiber.
+
+Suppose $\wt(u,v)<\min(L_0,g/5)$. Let $B'$ be the row vertices with a nonzero word of $v$. The subgraph of $J$ induced by $B'$ is a forest since $|B'|<g/5$. Consider just the incidences between $B'$ and \emph{all} columns. This bipartite graph is also a forest. Columns with two such incidences subdivide edges of the induced forest, and the others have degree at most one.
+
+Label the abstract cycles in each component so that all retained transports in this forest are identities. This is possible by propagation from a root. There is a common vertex label where every word of $u$ vanishes because $\wt u<L_0$. Choose $w=0$ outside $B'$ and fix the remaining additive constants by setting $w$ to zero at this label in each row. Then
+\[
+ u'=u+M_0^\top w
+\]
+vanishes at this label in every column. Equation~\eqref{eq:X} and the transpose intertwining identity give $\pd_A^\top u'=0$. Therefore $u'$ is constant on each column and must vanish identically. We have removed the whole error by an $X$ stabilizer.
+
+Finally a constant vertex word on one column and zero elsewhere is a commuting $X$ operator. If it were trivial, it would equal $H_X^\top w$ with $\pd_B^\top w=0$, so that its unit column label belongs to $\im M^\top$. Since $p>q$, at least one unit label lies outside this image. This gives $d_X\le L_0$. A nontrivial mixed Pauli has a nontrivial pure component of no greater weight. These facts give the claimed bounds on $d$. \hfill\qedsymbol
+
+\rod{Consequence for the rate}
+Take any such regular sequence with diverging girth and growing cycles with $m\le 2g/5$. The host has expanding fraction one. For each fixed check radius and diverging distance the rate tends to zero by the upper bound. Nevertheless there are codes of growing distance with $k$ of order $N/d$ at one fixed radius. This distinguishes the absence of a positive limiting rate from an absolute obstruction to encoding even a single logical qubit.
+\newpage
+\section{Finite verification}\label{sec:finite}
+\subsection{Localization, deletion and product checks}
 The command \verb|python3 check.py --check data| reproduces Table~\ref{tab:cases} by binary elimination and enumeration. These finite checks complement the proofs above.
 
 \begin{table}[h]
@@ -582,16 +920,78 @@ For square toric codes~\cite{Kitaev} of sides four and five, singleton Tanner pa
 \rod{Products}
 Use all 362 matrices with $2$--$4$ columns, independent unordered rows, positive rank and nullity, and no zero column. The $362^2$ pairs include the 362 original tests with a repetition code as second factor. Searching supports by increasing weight confirms~\eqref{eq:params} in every case, with $d_X\ne d_Z$ in 69,074 pairs.
 
-\subsection{Remaining questions}
-The product formula leaves open a characterization on a general single host. Positive $\theta$ is necessary and insufficient, even when every edge lies on a square. A useful next question is whether one can recognize all zero-rate sequences through decompositions admitting projections with small fibers after deleting few checks. The present arguments give one direction. They also leave open the optimal tradeoff at a specified small radius. No claim concerns circuit noise, syndrome extraction time, decoding complexity or a threshold for fault tolerance.
+
+
+\rod{Interpreting the counts}
+The square list of ordered pairs includes the 362 examples with a repetition check matrix as the second factor. It counts different row sets spanning the same space separately. In the partition tests the generating list and the centers are chosen once per space. The enumeration is exhaustive over partitions of those particular presentations. We do not enumerate all routings.
+\newpage
+\subsection{Tests on prescribed hosts and twisted incidences}\label{sec:tests}
+The command \verb|python3 cut_test.py --check data| uses only the Python standard library. The data are generated from the definitions. These tests check algebraic identities and small constructions. The proofs above carry the asymptotic claims.
+
+\begin{center}\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Test} & \textbf{Count} & \textbf{Reported outcome}\\
+\midrule
+Hosts on one to four sites & 75 & Both optima match Pauli enumeration\\
+Host--distance pairs & 285 & Each checked for stabilizers and CSS\\
+Five-site hosts & 1,024 & 476 allow $k=1$ at $r=1,d=3$\\
+Toric connected sets & 55,656 & All have zero logical dimension\\
+Twisted incidence tests & 14 & All have $k=3$ and $d=3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\rod{Two separate calculations}
+For $n\le4$ enumerate every graph $H$ and subspace $W$ and apply the cut identity. Independently enumerate all isotropic subspaces of the binary Pauli space by adjoining independent commuting vectors and reducing to echelon form. Compute distance by scanning the centralizer outside the stabilizer. On four sites there are 19,381 such spaces, including zero and maximal spaces. In both calculations record the supports of all elements in basis coordinates, retaining the best distance for a given support pattern and CSS flag. A pattern can be generated locally if the coefficient vectors with allowed supports span the whole coefficient space. Compare the optima for every labeled host at $r=1$ and each $d=1,\ldots,n$.
+
+\rod{Five sites}
+The dimension bound in Proposition~\ref{prop:five} reduces the search to hyperplanes. Of $1{,}024\cdot31$ graph--hyperplane pairs, 132 pass the distance test before any locality constraint. None yields a split bipartite witness. Testing their generation on each labeled host agrees with the four-site ball rule in all cases. The counts by number of host edges are
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ |E(G)|&0&1&2&3&4&5&6&7&8&9&10\\ \hline
+ \text{admissible hosts}&0&0&0&0&5&90&205&120&45&10&1.
+\end{array}
+\]
+
+\rod{A witness above the ball threshold}
+Start with the $6$-by-$6$ square torus~\cite{Kitaev}. Use one physical site for each of its 72 edges and 72 more for the star and face centers. Join centers to their incident edge sites, fixing the center qubits by single-site checks. Put the CSS completion of Section~\ref{sec:finiterule} in graph coordinates. The largest radius-one ball has size five and the sum of its local kernels over all centers and sites has rank 142. This gives $k=2$. The active interaction graph has respectively $72,288,1440,7920,45936$ connected sets of sizes one through five. All pass~\eqref{eq:identity}. A loop of size six has positive logical dimension. The witness therefore has parameters $[[144,2,6]]$. This verifies feasibility, without claiming optimality on this host.
+
+\rod{Twists}
+For the incidence matrix of the complete graph on four vertices with one row omitted, use the cycle lengths three and four in~\eqref{eq:bundleH}. On one selected incidence try each rotation and reflection, keeping the others fixed. Direct searches over pure errors yield $(d_X,d_Z)=(3,3)$ in six cases and $(4,3)$ in eight. These are tests of the chain complex. The geometric placement argument in Section~\ref{sec:cycle} is separate. The program also checks the parity adjustment for every rotation and reflection at physical lengths from 6 to 59.
+\newpage
+\section{Scope and remaining questions}\label{sec:scope}
+
+\rod{Prior work on graph representations}
+Graph-state normal forms under local Clifford operations and the codeword stabilized formalism are established tools~\cite{vdd,cws}. The generating space of small stabilizers occurs in work on local parent Hamiltonians~\cite{parent}. The binary cuts used here are also related to graph access structures~\cite{secret}, the study of minimal local sets~\cite{localsets}, and the graph-state distance conditions of Liao, Sanders and Feder~\cite{lsf}. Our question fixes a different object first, the physical host. The auxiliary graph need not be local. Equation~\eqref{eq:W} expresses the geometry of the host, and~\eqref{eq:identity} gives the number of logical Pauli dimensions visible inside each region. Once all balls are smaller than the target distance, those conditions force a unique choice of $W$ for each auxiliary graph.
+
+\rod{Upper bounds and constructions}
+The bundle construction uses known twisted products~\cite{HHO}. The upper bound quantifies over every admissible local stabilizer presentation, including those unrelated to the construction. The two substantive issues are cutting in overlapping charts without compatible global coordinates and fitting a code to the supplied sites for every assignment of edge automorphisms. No priority claim is made for standard ingredients or for the five-qubit code.
+
+\rod{The remaining geometric question}
+The single-host optimization is exact but potentially expensive. It remains open here whether zero rate admits an equivalent criterion using only bounded-fiber projections after sparse deletions, or a comparable efficient geometric test. The model concerns local generating supports. It places no bounds on measurement depth, routing of physical gates, decoding time or fault-tolerance thresholds.
+
+\rod{Which conclusions depend on the radius?}
+The finite optimum $k_G(r,d)$ specifies a check radius and a distance target simultaneously. The asymptotic rates optimize over fixed radii, with the choice made before letting the distance grow. A family with rate one in that convention may require impractically large neighborhoods to attain a small prescribed loss. The constant 18 in Theorem~\ref{th:circle} comes from an explicit placement. Its optimal value is unknown.
+
+\subsection*{Reproducibility}
+The PDF includes the three verification programs as plain-text attachments with a final \texttt{.txt} extension and twelve data files. In a PDF reader with an attachments panel, save these files together. Remove the final \texttt{.txt} from the three program names and place the CSV and JSONL files in a subdirectory named \texttt{data}. From the directory containing the programs run
+\begin{center}
+\begin{tabular}{@{}l@{}}
+ \texttt{python3 check.py --check data}\\
+ \texttt{python3 cut\_test.py --check data}
+\end{tabular}
+\end{center}
+Both programs use the Python standard library. The tables were checked with CPython 3.12. A \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/154}{repository copy with sources and review notes} is available through the pull request. The finite computations are diagnostics and do not establish priority or substitute for proof.
 
 \subsection*{Research roles and AI use}
-Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs and suggested peeling small sets for an upper bound. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
+Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs, suggested peeling small sets for an upper bound and requested the single-host extension. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
 \newpage
 \begingroup
-\fontsize{9.5}{11.1}\selectfont
+\setlength{\parskip}{2pt}
+\righthyphenmin=3
 \let\savedbibitem\bibitem
-\renewcommand{\bibitem}{\setlength{\itemsep}{0.5pt}\savedbibitem}
+\renewcommand{\bibitem}{\setlength{\itemsep}{5pt}\savedbibitem}
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \bibliographystyle{unsrt}

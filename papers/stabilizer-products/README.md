@@ -1,4 +1,4 @@
-# Local stabilizer codes on Cartesian products of graphs
+# Local stabilizer codes on graphs and their Cartesian products
 
 **Kernel R · Research preprint · 22 December 2026**
 
@@ -16,7 +16,15 @@ $$
 
 The symbol $\square$ denotes the Cartesian graph product at matched indices. The expanding fraction $\theta$ is also the optimal [classical local rate](https://doi.org/10.5281/zenodo.25321004). The supremum permits subsequences and a different finite radius for each target rate. All physical sites count, including sites fixed by single-qubit checks.
 
-The proposed one-factor converse fails. The sequence $\mathcal T$ has expanding fraction one and stabilizer rate zero. Its square has CSS rate one as a supremum. The exact product formula does not classify general single graphs.
+The proposed one-factor converse fails. The sequence $\mathcal T$ has expanding fraction one and stabilizer rate zero. Its square has CSS rate one as a supremum. The single-host question has an exact algebraic test, with an exponential search cost.
+
+### What changes on a single chip?
+
+For a given host $G$, check radius $r$ and target distance $d$, [Section 9](paper.pdf#page=14) determines the largest possible number of logical qubits. When $d$ exceeds the largest check ball, an auxiliary simple graph on the same sites determines the entire local stabilizer space. Otherwise a binary subspace must also be chosen. The two cut tests apply at every distance. The CSS version uses bipartite witnesses, with a split subspace in the unrestricted finite rule.
+
+On five sites a full ball or two distinct four-site balls are necessary and sufficient for one logical qubit at distance three. The paper gives four explicit generators for $K_{2,3}$. The single-host criterion leaves open a characterization of zero rate by geometric decompositions alone.
+
+The geometric results also cover cycle fibers joined by arbitrary rotations and reflections over a high-girth base. At fixed radius and bounded degree, all admissible stabilizer codes satisfy $kd=O(N)$. An explicit CSS placement attains this order for a regular base of fixed degree at least three when the fiber length $m\ge 6$ satisfies $\lfloor m/2\rfloor\le\operatorname{girth}(T)/5$ and the base girth exceeds ten.
 
 ## Reading guide
 
@@ -28,7 +36,12 @@ The proposed one-factor converse fails. The sequence $\mathcal T$ has expanding 
 | [7–8](paper.pdf#page=7) | Short-cycle criterion, exceptional checks and finite product converse |
 | [9–11](paper.pdf#page=9) | Disjoint placement, rectangular hypergraph product and matching lower bound |
 | [12–13](paper.pdf#page=12) | Powers, the exact high-girth value and all intermediate rates |
-| [14–15](paper.pdf#page=14) | Finite checks, scope, research roles and bibliography |
+| [14–15](paper.pdf#page=14) | Single-host criterion, all-distance version and proof |
+| [16–17](paper.pdf#page=16) | Five-site classification and asymptotic cut test |
+| [18–19](paper.pdf#page=18) | Independent cuts inside overlapping regions and the bundle bound |
+| [20–22](paper.pdf#page=20) | Cycle fibers, geometric placement, commutation and distance |
+| [23–24](paper.pdf#page=23) | Reproducible finite checks |
+| [25–27](paper.pdf#page=25) | Scope, research roles and bibliography |
 
 The manuscript is a proposal for review. Its proofs have not been independently refereed or formalized in Lean. The accompanying computations concern finite identities and counterexamples. They establish no asymptotic claim by extrapolation.
 
@@ -39,9 +52,12 @@ Run the following from the repository root with Python 3.10 or later. Only the s
 ```sh
 cd papers/stabilizer-products
 python3 check.py --check data
+python3 cut_test.py --check data
 ```
 
 The [driver](check.py) runs the original tests and the [extended checks](extended_checks.py). It regenerates nine files in memory, compares each with the tracked bytes and exits with an error on any mismatch. To write results to a separate directory, run `python3 check.py --write reproduced`. The program uses explicit checks even under `python3 -O`. It performs no network requests.
+
+The [single-host tests](cut_test.py) compare two enumerations on all labeled hosts up to four vertices, test the five-vertex classification, certify a 144-site toric witness, and check twisted incidences. Use `python3 cut_test.py --demo` for the printed five-site example. The full command regenerates and compares three additional files. The function `optimum(G, r, d, css=False)` is an exhaustive solver for tiny instances with graphs represented by adjacency bitmasks.
 
 ### Data and conventions
 
@@ -49,6 +65,9 @@ All data are generated here. No hardware runs, measurements or external datasets
 
 | File | Interpretation |
 | --- | --- |
+| [hosts.csv](data/hosts.csv) | Both optima for all 75 labeled graphs on one through four vertices at radius one, for each target distance from one to the number of sites. Edge bit positions follow lexicographic order on unordered pairs starting at vertex zero. |
+| [five.csv](data/five.csv) | Each of the 1,024 labeled five-site hosts, with edge mask as above, number of edges, presence of a full ball, distinct four-site balls and the exact optimum at distance three. |
+| [twists.csv](data/twists.csv) | Cycle length, sign and offset for the one twisted incidence of the four-vertex complete graph with its last vertex row omitted, active sites, dimension and the two minimum pure logical weights. |
 | [path.csv](data/path.csv) | Histogram over all 7,846 isotropic subspaces on the four-site path generated by radius-one Paulis. Ranks are the stabilizer dimension and the dimension of the sum of full-ball centralizers. The two middle balls contain the end balls. Enumeration starts with the zero space and adjoins every independent commuting local Pauli, deduplicating by reduced row echelon form. |
 | [instances.jsonl](data/instances.jsonl) | The 300 cycle inputs. Each line contains a case ID, cycle length, radius, ordered qubit locations, generating Pauli integers and their centers. Vertex numbers start at zero. Shortest incidence paths are unique at the chosen radii. |
 | [cycles.csv](data/cycles.csv) | One row per cycle input. Region sizes and ranks use the actual paths. The edge columns count nonzero matrices and the singular ones among them. The last column counts nonzero adjustments for a chosen basis and solving order. It is basis dependent. |
@@ -79,7 +98,7 @@ The first line uses all deletion masks on the original Tanner graph. The last tw
 
 ### Rebuild the paper
 
-Use a TeX Live installation with pdfLaTeX, BibTeX, Latin Modern, the AMS packages, mathtools, microtype, booktabs, TikZ, fancyhdr, titlesec, enumitem and hyperref. From this directory run
+Use a TeX Live installation with pdfLaTeX, BibTeX, Latin Modern, the AMS packages, mathtools, microtype, booktabs, TikZ, fancyhdr, titlesec, enumitem, embedfile and hyperref. From this directory run
 
 ```sh
 pdflatex -halt-on-error -interaction=nonstopmode paper.tex
@@ -88,4 +107,4 @@ pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 ```
 
-The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The PDF has no dependency on the Python computations at build time.
+The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The build reads the three Python source files and twelve tracked data files as attachments. It does not execute Python. Some browser PDF viewers hide attachments. In a reader with an attachments panel, extract all 15 files. Remove the final `.txt` from the three program names, put the twelve CSV and JSONL files in `data/`, and run both commands above from the programs' directory.

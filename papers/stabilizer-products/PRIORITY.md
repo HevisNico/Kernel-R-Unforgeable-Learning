@@ -41,7 +41,21 @@ Numbers refer to the linked versions. The [bibliography](references.bib) include
 - **Previously established.** The invariant and classical coding theorem, the role of Tanner four-cycles, the correctable-union method, high-girth localizability, and the hypergraph product.
 - **Direct consequences or adaptations.** The ambient bound by the expanding fraction, coding with reserved row sites, the classical distance profile, sharpness by subdivision, and the calculation of classical rates on powers.
 - **Proposed technical results.** Symplectic inclusion for routed partitions, the rank and site costs of discarded checks, the short-cycle expansion test, and the converse independent of strip width in its error term.
-- **Proposed consequences.** Equality of product rates, the distance-scale form, the all-code distance bound on two high-girth expanders, and the power formula with its full range of intermediate rates. The single-host characterization remains open here.
+- **Proposed consequences.** Equality of product rates, the distance-scale form, the all-code distance bound on two high-girth expanders, and the power formula with its full range of intermediate rates. Section 9 separately gives an exact algebraic test on one host. A characterization purely by geometric decomposition remains open.
+
+## Follow-up comparison for the extended manuscript
+
+The original query log below concerns the product results. The following targeted checks on 22 December 2026 supplement that log. The new sections should be assessed against these precedents before making any claim of priority.
+
+| Closest work | Attribution and boundary |
+| --- | --- |
+| [Van den Nest, Dehaene and De Moor](https://doi.org/10.1103/PhysRevA.69.022316), [Cross, Smith, Smolin and Zeng](https://doi.org/10.1109/TIT.2008.2008136) | Graph representations of stabilizer states and codeword stabilized error detection are established. Section 9 imposes a specified physical collection of balls, expresses local generation by a sum of cut kernels and shows when the common local space is forced. |
+| [Van den Nest et al.](https://doi.org/10.1103/PhysRevA.77.012301), [Marin, Markham and Perdrix](https://doi.org/10.4230/LIPIcs.TQC.2013.308), [Claudet and Perdrix](https://arxiv.org/abs/2402.10678) | Small stabilizer subgroups, graph access structures and local sets are direct predecessors. The cut-kernel criterion combines these ideas with the choice of a host distinct from the auxiliary graph. Its exponential cost and the unrestricted-distance subspace condition are essential qualifications. |
+| [Liao, Sanders and Feder](https://doi.org/10.1103/PhysRevA.105.042418) | Graph-state membership in codes of macroscopic distance is particularly close. The optimization here starts from prescribed support balls and maximizes logical dimension. An equivalence to known graphical error tests after change of variables is plausible. |
+| [Laflamme et al.](https://doi.org/10.1103/PhysRevLett.77.198) | The perfect code is established. Proposition 13 classifies the allowed five-site ball systems and derives its supporting weights directly. |
+| [Hastings, Haah and O'Donnell](https://arxiv.org/abs/2009.03921) | Fiber bundle codes and the use of twisted chain complexes are established. Theorems 16 and 17 concern a host supplied in advance. The upper bound covers all local stabilizer codes. The lower bound controls placement and both distances uniformly over arbitrary dihedral edge maps in its specified regime. |
+
+These comparisons do not resolve priority for every equivalent formulation. The strongest points to check further are the independent regional cuts, the uniform bundle bound and matching code placement. A fast criterion based only on deletions and bounded fibers is still outside the result.
 
 ## Search record and limitations
 
