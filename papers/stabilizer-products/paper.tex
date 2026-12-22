@@ -1,0 +1,595 @@
+% Compile with pdfLaTeX, BibTeX, pdfLaTeX, pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=26mm,bottom=25mm,left=25mm,right=25mm,headheight=15pt,headsep=11mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,mathtools,amsthm,microtype,booktabs,xcolor,tikz}
+\usepackage{fancyhdr,titlesec,enumitem}
+\usepackage[unicode,bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{172838}
+\definecolor{green}{HTML}{006660}
+\definecolor{blue}{HTML}{254F85}
+\definecolor{soft}{HTML}{607689}
+\definecolor{tint}{HTML}{E3F3EF}
+\definecolor{accent}{HTML}{A34825}
+\hypersetup{colorlinks=true,urlcolor=green,citecolor=blue,linkcolor=blue,
+ pdftitle={Local stabilizer codes on Cartesian products of graphs},
+ pdfauthor={Kernel R},pdfsubject={Local expansion, Pauli operators, and asymptotic coding rates}}
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\nolinkurl{arXiv:#1}}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{green}Kernel R}
+\fancyhead[R]{\sffamily\small\color{soft}Local stabilizer codes on Cartesian products of graphs}
+\fancyfoot[C]{\sffamily\small\color{soft}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\sffamily\small\color{soft}\thepage}}
+\titleformat{\section}{\sffamily\Large\bfseries\color{green}}{\thesection}{.75em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{ink}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{2.0ex plus .6ex minus .4ex}{1.1ex}
+\titlespacing*{\subsection}{0pt}{1.5ex plus .4ex minus .2ex}{.75ex}
+\newtheoremstyle{result}{7pt}{7pt}{\itshape}{}{\sffamily\bfseries\color{ink}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{cor}[thm]{Corollary}
+\newtheorem{prop}[thm]{Proposition}
+\renewcommand{\qedsymbol}{\textcolor{green}{$\square$}}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\G}{\mathcal G}
+\newcommand{\T}{\mathcal T}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\sq}{\mathbin{\square}}
+\newcommand{\QS}{Q_{\mathrm{stab}}}
+\newcommand{\QC}{Q_{\mathrm{CSS}}}
+\newcommand{\Cl}{C_{\mathrm{bin}}}
+\newcommand{\V}{\mathsf V}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\girth}{\operatorname{girth}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\id}{\mathbf{1}}
+\newcommand{\cut}{\delta}
+\newcommand{\rod}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{ink}#1.}\enspace}
+\newcommand{\issue}[1]{\par\smallskip\noindent{\sffamily\bfseries\color{green}#1.}\enspace}
+\newcommand{\loc}[1]{\left.#1\right|}
+\setlength{\parindent}{1.35em}
+\setlength{\parskip}{2pt plus 1pt}
+\setlength{\emergencystretch}{1.8em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\raggedbottom
+\widowpenalty=9000
+\clubpenalty=9000
+\begin{document}
+\color{ink}
+\thispagestyle{first}
+\noindent{\sffamily\small\color{green}\textbf{KERNEL R}\hfill RESEARCH PREPRINT\quad /\quad 22 DECEMBER 2026}\par
+\vspace{2pt}{\color{soft}\hrule}\vspace{16pt}
+\begin{center}
+{\fontsize{23}{27}\selectfont\bfseries Local stabilizer codes on\\Cartesian products of graphs\par}
+\vspace{9pt}
+{\large Kernel R\par}
+\end{center}
+\begin{abstract}
+\noindent
+Place one qubit at each vertex of a graph and require each stabilizer generator to fit in a ball of fixed radius. We determine the optimal rate at diverging distance on the Cartesian product of an arbitrary bounded-degree graph sequence $\G$ with a fixed-degree regular sequence $\T$ of diverging girth and degree at least three. The answer is the locally expanding fraction $\theta(\G)$, previously identified with the optimal classical rate on $\G$. The second factor alone has zero stabilizer rate. The upper bound follows from a symplectic localization lemma that tolerates deleted checks. The matching construction reserves distinct sites for variables and checks before taking a hypergraph product. We also obtain an exact formula for Cartesian powers of high-girth sequences, a necessary expansion condition on short cycles, and a sharp distance bound of order $\sqrt{N}$ on squares of high-girth expanders with $N$ sites.
+\end{abstract}
+
+\section{Introduction}
+Suppose a device has a fixed graph of available connections. Which error-correcting codes can it support? A code may leave connections unused. A check may act on several sites in a small ball. Even with this freedom, a graph supporting classical codes of rate arbitrarily close to one can fail to support a single logical qubit at growing distance.
+
+The distinction already occurs on regular graphs of increasing girth. At degree at least three, every nonempty set smaller than the girth has at least as many outgoing edges as vertices, which suffices for high-rate classical coding. Yet the checks of a quantum stabilizer code must commute. We show that this constraint forces a logical Pauli into a small ball on such graphs. Taking a Cartesian product changes the conclusion completely.
+
+\begin{thm}[Product formula]\label{th:main}
+Let $\G=(G_j)$ be any sequence of nonempty finite graphs of uniformly bounded degree. Let $\T=(T_j)$ be a sequence of finite $D$-regular graphs for a fixed $D\ge3$ with $\girth(T_j)\to\infty$. Pair the factors at each index. Then
+\[
+  \boxed{\quad \QC(\G\sq\T)=\QS(\G\sq\T)=\Cl(\G)=\theta(\G).\quad}
+\]
+In particular $\QS(\T)=0$ and $\QC(\T\sq\T)=1$.
+\end{thm}
+The rates in Theorem~\ref{th:main} count all physical sites. A target rate below the supremum can use its own finite radius. The radius stays fixed as the distance grows. The definition of the invariant and its classical interpretation are due to Kernel R~\cite{KRrate}. No expansion at a positive fraction of the volume is required of $T_j$.
+
+Our starting point is the upper bound $\QS(\G)\le\theta(\G)$. The implication $\theta>0\Rightarrow\QS>0$ fails already at $\theta=1$. The product formula identifies a setting in which the full classical rate becomes attainable by commuting checks. The converse bound must control long strips that can contain far more sites than the code distance.
+
+\newpage
+
+\section{Definitions and further results}\label{sec:model}
+All graphs are finite, simple, undirected and nonempty. All sequences below have uniformly bounded degree. Distances between components are infinite. Write $B_r^G(x)$ for a closed graph ball, $B_r^G(U)$ for the union over $x\in U$, and $b_r(G)$ for the maximum ball size. The girth of a forest is infinite. We take integer radii $r\ge 1$. An edge of $G\sq T$ changes just one coordinate along an edge of that factor. Product distances add.
+
+\subsection{Local codes and quantifiers}
+A binary stabilizer code on $G$ places one qubit on each of its $n$ vertices. It is the full common $+1$ eigenspace of a commuting list of signed Pauli generators whose group excludes $-I$. Each generator has a center in $G$ and support in its radius-$r$ ball. Centers can be shared and need not be acted on. We only require locality of a generating list. In a CSS presentation every generator is of $X$ type or $Z$ type. We allow single-qubit checks fixing unused sites. Our model imposes no measurement schedule and gives no bound for noncommuting gauge checks or for arbitrary-depth implementations.
+
+Let $q_{\mathrm{stab}}(G;r,L)$ be the largest $k/n$ for such a code encoding $k>0$ qubits with distance $d>L$, with value zero if none exists. Define
+\begin{equation}\label{eq:rates}
+ Q_{\mathrm{stab},r}(\G)=\lim_{L\to\infty}\sup_j q_{\mathrm{stab}}(G_j;r,L),
+ \qquad
+ \QS(\G)=\sup_{r\in\mathbb N}Q_{\mathrm{stab},r}(\G).
+\end{equation}
+Define $\QC$ by restricting to CSS presentations. For $\Cl$, use the rate $n^{-1}\log_2|\mathcal C|$ of a nonempty binary code defined by local predicates and its Hamming distance, with the same limits. A singleton has infinite distance. The supremum over indices permits subsequences. No assertion about every sufficiently large graph is implicit in this convention.
+
+\subsection{The locally expanding fraction}
+For $a>0$ and positive integer $K$, let $s_{a,K}(G)$ be the largest $|S|/n$ with $S\subseteq V(G)$ satisfying
+\begin{equation}\label{eq:wit}
+ |\partial_{G[S]} F|\ge a|F|\quad
+ \text{for all }F\subseteq S,\quad 1\le |F|\le K .
+\end{equation}
+The boundary counts edges from $F$ to $S\setminus F$. Call $S$ a witness. The empty set qualifies. Following Kernel R~\cite[eqs.~(4)--(5)]{KRrate}, put
+\begin{equation}\label{eq:theta}
+ \theta(\G)=\lim_{a\downarrow0}\lim_{K\to\infty}\sup_j s_{a,K}(G_j).
+\end{equation}
+Both limits exist by monotonicity. A nonempty witness has more than $K$ vertices. Consequently a finite prefix makes no contribution in the limit, and the supremum in~\eqref{eq:theta} can equally be replaced by $\limsup_{j\to\infty}$. Indeed, for any fixed $K$, witnesses for arbitrarily large cutoffs also qualify at $K$ and eventually lie beyond every finite prefix.
+
+\begin{lem}[Peeling {\cite[Lemma 2]{KRrate}}]\label{lem:peel}
+There is a partition into a witness $S$ and sets $F_i$ of size at most $K$, with at most $an$ edges joining distinct parts.
+\end{lem}
+\begin{proof}
+In the remaining induced graph, remove any nonempty violating set of size at most $K$, until none exists. Charge a crossing edge at the removal of its first part. The total charge is at most $a\sum_i |F_i|$.
+\end{proof}
+
+Let $I_i=\{v\in F_i:B_r^G(v)\subseteq F_i\}$ and $I=\bigcup_i I_i$. Each lost vertex outside $S$ lies within $r$ of a crossing endpoint. Hence $n-|I|\le |S|+2an b_r(G)$. A check meeting $I_i$ has its center in $F_i$, so it meets no other interior. For a classical code of distance $>K$, agreement off $I$ implies equality. Otherwise replacing one differing interior by the other word's restriction gives a valid word at distance between one and $K$. Thus
+\begin{equation}\label{eq:classupper}
+ n^{-1}\log_2|\mathcal C|\le s_{a,K}(G)+2a b_r(G).
+\end{equation}
+\newpage
+
+\subsection{Powers and distance scales}
+A sequence of diverging girth can have any expanding fraction, for example by adjoining isolated vertices to regular high-girth graphs. For an integer $m\ge2$ write $\HH^{\square m}=(H_j^{\square m})_j$. Set
+\[
+ P_m(t)=1-(1-t)^m-mt(1-t)^{m-1},\qquad U_m(t)=1-(1-t)^m .
+\]
+These are the probabilities of at least two successes and at least one success, respectively, in $m$ independent Bernoulli trials of parameter $t$.
+
+\begin{thm}[Powers]\label{th:powers}
+For any bounded-degree sequence $\HH$ with $t=\theta(\HH)$,
+\[
+ P_m(t)\le\QC(\HH^{\square m})\le\QS(\HH^{\square m})\le U_m(t).
+\]
+If $\girth(H_j)\to\infty$, both quantum rates equal $P_m(t)$. In all cases $\theta(\HH^{\square m})=U_m(t)$. For each $t\in[0,1]$ and $y\in[P_m(t),U_m(t)]$, some $\HH$ satisfies $\theta(\HH)=t$ and $\QC(\HH^{\square m})=\QS(\HH^{\square m})=y$.
+\end{thm}
+For $m=2$, the interval is $[t^2,2t-t^2]$. Thus positivity on the square is equivalent to positive expanding fraction on the original sequence. For $t>0$, even the lower bound tends to one as $m\to\infty$. Each $m$ is fixed before the distance limit.
+
+For a prescribed positive sequence $h_j\to\infty$, let $Q^{[h]}$ denote the supremum over fixed $r<\infty$ and $c>0$ of the $\limsup$ in $j$ of the best rate at distance at least $c h_j$. Use the corresponding superscript for the classical rate. Write
+\begin{equation}\label{eq:profile}
+ \theta_h(\G)=\lim_{a\downarrow0}\lim_{\delta\downarrow0}
+ \limsup_{j\to\infty}s_{a,\max(1,\lfloor\delta h_j\rfloor)}(G_j).
+\end{equation}
+An expander sequence has a uniform positive lower bound on $|\partial F|/|F|$ for all nonempty $F$ of size at most half the graph.
+
+\begin{thm}[Prescribed distance]\label{th:scale}
+Under Theorem~\ref{th:main}, assume in addition that $\T$ is an expander sequence and $h_j=O(|V(T_j)|)$. Then
+\[
+ Q_{\mathrm{CSS}}^{[h]}(\G\sq\T)=Q_{\mathrm{stab}}^{[h]}(\G\sq\T)
+ = C_{\mathrm{bin}}^{[h]}(\G)=\theta_h(\G).
+\]
+\end{thm}
+
+\begin{cor}[Two high-girth expanders]\label{cor:sqrt}
+Let $G_j,T_j$ be expanders of diverging girth and growing orders with $n_j,m_j$ vertices respectively. For any fixed $r$, every nontrivial radius-$r$ stabilizer code on $G_j\sq T_j$ satisfies $d=O_r(\min(n_j,m_j))$. For each $0<\eta<1$, CSS codes of some fixed radius attain rate at least $1-\eta$ and distance $\Omega_\eta(\min(n_j,m_j))$ for every sufficiently large $j$.
+\end{cor}
+The constants may also depend on the degree and expansion bounds. In particular, on $G_j\sq G_j$ the optimum order is $\sqrt{N}$ for $N=n_j^2$ sites. Such expander families exist by Lubotzky, Phillips and Sarnak~\cite{LPS}. The upper bound applies regardless of how the code was constructed.
+
+\begin{center}
+\begin{tikzpicture}[x=4.8cm,y=3.7cm,font=\sffamily\footnotesize]
+\fill[tint] (0,0) plot[domain=0:1,samples=60] (\x,{\x*\x}) plot[domain=1:0,samples=60] (\x,{2*\x-\x*\x}) -- cycle;
+\draw[soft,->] (0,0)--(1.09,0) node[below]{$t$};
+\draw[soft,->] (0,0)--(0,1.14) node[above]{rate};
+\draw[densely dotted,soft] (.5,0)--(.5,.75)--(0,.75) (0,.25)--(.5,.25) (0,1)--(1,1)--(1,0);
+\draw[green,very thick] plot[domain=0:1,samples=60] (\x,{\x*\x});
+\draw[blue,very thick] plot[domain=0:1,samples=60] (\x,{2*\x-\x*\x});
+\node[below] at (.5,0){$1/2$}; \node[below] at (1,0){$1$};
+\node[left] at (0,0){$0$};
+\node[left] at (0,.25){$1/4$}; \node[left] at (0,.75){$3/4$};\node[left] at (0,1){$1$};
+\node[blue] at (.34,.88){$2t-t^2$}; \node[green] at (.79,.26){$t^2$};
+\node[anchor=west,text width=7.6cm,align=left,font=\small] at (1.24,.54){\textbf{Figure 1.} Possible rates on a square. The shaded region is filled by sequences with a prescribed expanding fraction $t$. At $t=1/2$, the stabilizer rate on the square can range from $1/4$ to $3/4$. Diverging girth of the base forces the lower endpoint.};
+\end{tikzpicture}
+\end{center}
+\newpage
+\section{Relation to previous work}\label{sec:related}
+
+\rod{Classical rates and quantum tasks}
+Kernel R~\cite[Theorem 1 and Lemmas 2, 4]{KRrate} gives the classical coding formula, a peeling procedure and a local random parity-check construction. The canonical core in~\cite{KRcore} is a further geometric description of the expanding fraction. We only need finite witnesses. The simulation problem of~\cite{KRchannel} allows shared entanglement and studies channel approximation. Here the resource is a subspace of the physical qubits on the specified graph.
+
+\rod{Decoupled regions}
+The stabilizer formalism follows Gottesman~\cite{Gott}. Correctable regions underlie the tradeoffs of Bravyi, Poulin and Terhal~\cite{BPT}. Their Lemma 2 for commuting projectors includes an outer-boundary hypothesis. For the Pauli model, the union lemma of Baspin and Krishna~\cite[Lemma 5]{BK} applies directly. We give its short proof in Section~\ref{sec:unions}. Together with peeling it yields the general upper bound $\QS\le\theta$. We regard this step as a consequence of earlier tools.
+
+\rod{Connectivity and geometry}
+The separator bounds of Baspin and Krishna~\cite{BK} and Baspin, Guruswami, Krishna and Li~\cite{BGKL} constrain a code through its check connectivity. Baspin~\cite[Lemma 14]{Baspin} gives the corresponding dimension estimate for separated pieces and relates codes to expanding subgraphs. Bounds based on low dimension~\cite{Bdim} and intrinsic dimension with growth control~\cite{LD} impose other geometric hypotheses. A bounded-degree expander can have linear separators and exponentially growing balls. Our product converse uses large girth in one coordinate even when both factors are expanders. We also count exceptional generators, a question related to the Euclidean nonlocality bounds of~\cite{BKlong,DL}.
+
+\rod{High girth and commuting Hamiltonians}
+Hastings~\cite[Sec.~III, Theorems 2--3]{Hastings} relates localizability of interaction complexes to shallow preparation of a ground state, including the setting of powers of high-girth graphs. This already gives a qualitative obstruction in the applicable bounded-geometry regime. Indeed, conjugate the one-site projectors specifying a product input by a bounded-depth local preparation circuit. If their output supports are all correctable, they have identical expectation one on every code state with the same output ancillas. Their common eigenspace is one-dimensional, forcing $k=0$. The argument uses a pure prepared state and product input, with bounded light cones. Freedman and Hastings~\cite{FH} study higher-dimensional obstructions on products. We need a quantitative statement for projections with \emph{unbounded} fiber sizes, stable under discarding generators.
+
+\rod{Short cycles and products}
+Camara, Ollivier and Tillich~\cite[Remark 1]{COT05} identify the role of Tanner four-cycles. Their subsequent work~\cite[Sec.~IV]{COT07} splits checks along components defined by such overlaps. A restriction commuting with every check may itself be a stabilizer. Our proof controls the dimension of a sum of local centralizers on an auxiliary graph, including this degenerate case. The lower bound uses the hypergraph product of Tillich and Z\'emor~\cite{TZ}, also discussed from a geometric perspective by Rakovszky and Khemani~\cite{RK}. Its parameters concern a particular construction. Our upper bounds quantify over every local stabilizer presentation on the prescribed host.
+
+We cite numbered results using the linked preprint versions where available. In particular, the high girth of a host in this paper should be distinguished from the girth of either of the two classical Tanner graphs in a CSS code. The latter can miss the overlaps between $X$ and $Z$ checks.
+
+The contributions proposed here are the localization and deletion estimates and their consequences for the host graph, including Theorems~\ref{th:main}, \ref{th:powers} and~\ref{th:scale}. We make no claim of exclusive priority. The accompanying search record details the comparisons and their limits.
+\newpage
+\section{Localization of Pauli operators}\label{sec:local}
+Work modulo Pauli phases. In $\V=\F^{2n}$ use the nondegenerate alternating form
+\[
+ [(x,z),(x',z')]=x\cdot z'+z\cdot x'.
+\]
+It counts local anticommutations modulo two. For a set $U$ of qubits write $\V(U)$ for the space of Paulis supported in $U$. Let $\mathsf S$ be spanned by the check vectors $g_a$, indexed by $a\in J$. Then $\mathsf S\subseteq\mathsf S^\perp$, $k=n-\dim\mathsf S$ and $d=\min\{\wt L:L\in\mathsf S^\perp\setminus\mathsf S\}$, with minimum of the empty set taken as infinity. Weight counts nonidentity sites. No generating list needs to be independent.
+
+\subsection{Routing the checks}
+Place the qubits at vertices of an auxiliary graph $T$ by any map $f$. Empty and arbitrarily large fibers are allowed. For each check choose a center $c_a\in V(T)$ and, for every $i\in\supp g_a$, a simple path $\gamma_{ai}$ of length at most $r$ from $c_a$ to $f(i)$, possibly of length zero. Let $t_e(a)$ be $g_a$ restricted to the sites whose chosen path for that check uses $e$. Define
+\[
+ A_e u=\sum_{a\in J}u_a t_e(a),\qquad \Omega_e(a,b)=[t_e(a),g_b].
+\]
+At every vertex $v$,
+\begin{equation}\label{eq:inc}
+ \sum_{e\ni v}t_e(a)=g_a|_{f^{-1}(v)}+\id_{\{c_a=v\}}g_a .
+\end{equation}
+Internal path vertices contribute twice. For a path of length zero both terms on the right cancel at its site.
+
+\begin{lem}[Edge symmetry]\label{lem:symmetry}
+If $e$ lies on no simple cycle of length at most $4r$ in $T$, then $\Omega_e$ is symmetric.
+\end{lem}
+\begin{proof}
+For each site $i$ where $g_a$ and $g_b$ anticommute, concatenate $\gamma_{ai}$ with the reverse of $\gamma_{bi}$. This gives a walk from $c_a$ to $c_b$ of length at most $2r$. For any two such walks the edges with different traversal parities form a subgraph of even degrees. This subgraph decomposes into simple cycles of total length at most $4r$. All these walks therefore have the same parity on $e$. Their number is even by commutation, so the sum of those parities, $\Omega_e(a,b)+\Omega_e(b,a)$, vanishes. The empty collection gives zero as well.
+\end{proof}
+\begin{center}
+\begin{tikzpicture}[x=1.44cm,y=.75cm,font=\sffamily\footnotesize]
+\draw[green,line width=1.2pt] (0,0)--(2,0)--(3,.88);
+\draw[blue,line width=1.2pt] (6,0)--(4,0)--(3,.88);
+\draw[green,dashed,line width=1pt] (2,0)--(3,-.88);
+\draw[blue,dashed,line width=1pt] (4,0)--(3,-.88);
+\foreach \x in {0,1,2,4,5,6}\fill[ink] (\x,0) circle (1.8pt);
+\fill[accent] (3,.88) circle (2.1pt);\fill[accent] (3,-.88) circle (2.1pt);
+\node[left] at (0,0){$c_a$};\node[right] at (6,0){$c_b$};
+\node[above] at (3,.88){$f(i)$};\node[below] at (3,-.88){$f(i')$};
+\node[above,green] at (1,0){shared edges};
+\node[above,blue] at (5,0){shared edges};
+\end{tikzpicture}\par
+\begin{minipage}{.91\linewidth}\small
+\textbf{Figure 2.} Two local anticommutations give two walks between the same centers. Their common edges cancel in the binary difference. The remaining four edges form a cycle in this example.
+\end{minipage}
+\end{center}
+
+\subsection{A sum of local centralizers}
+Partition $V(T)$ into parts $C$ so that every edge crossing between parts has symmetric $\Omega_e$. Write $U_C$ for the qubits located in $C$ together with all qubits for which at least one path visits $C$. Define
+\[
+ W_C=\mathsf S^\perp\cap\V(U_C),\qquad W=\sum_C W_C .
+\]
+\newpage
+\begin{lem}[Localization]\label{lem:local}
+Under the crossing-edge symmetry assumption, $W^\perp\subseteq W$. Consequently $\dim W\ge n$ and, for $k>0$, $d\le\max_C|U_C|$.
+\end{lem}
+\begin{proof}
+Each generator belongs to $W_C$ for the part of its center. Thus $\mathsf S\subseteq W$. Take $L\in W^\perp\subseteq\mathsf S^\perp$. For each crossing edge $e$, define $z_e(a)=[t_e(a),L]$.
+
+If $u\in\ker\Omega_e$, symmetry gives $u^\top\Omega_e=0$. Hence $A_eu$ commutes with every generator. Its support is contained in $U_C$ for \emph{each} incident part, since every path using $e$ visits both parts. Thus $A_eu\in W$ and $u^\top z_e=[A_eu,L]=0$. Under the ordinary binary dot product on $\F^J$, the annihilator of $\ker\Omega_e$ is $\im\Omega_e^\top=\im\Omega_e$. Even for a singular matrix we can therefore choose $x_e$ with
+\[
+  \Omega_e x_e=z_e,\qquad
+  [A_ex_e,g_a]=(\Omega_e^\top x_e)_a=z_e(a).
+\]
+For $\cut C$ the set of edges with exactly one endpoint in $C$, define
+\[
+ L_C=L|_{f^{-1}(C)}+\sum_{e\in\cut C} A_e x_e .
+\]
+This Pauli is supported in $U_C$. Summing~\eqref{eq:inc} over $C$ cancels every internal edge. We obtain
+\[
+ [L_C,g_a]=[L,g_a|_{f^{-1}(C)}]+\sum_{e\in\cut C}[L,t_e(a)]
+ =\id_{\{c_a\in C\}}[L,g_a]=0 .
+\]
+It follows that $L_C\in W_C$. The same correction is used at both ends of each crossing edge, so $\sum_C L_C=L$. This proves the inclusion. Nondegeneracy gives $2n-\dim W\le\dim W$. If all regions have size below $d$, every $W_C$ lies in $\mathsf S$. Then $\dim\mathsf S\ge n$, forcing $k=0$.
+\end{proof}
+
+\subsection{Discarding generators}
+Temporarily discard some checks, with union of supports $B$. Use the construction above for the remaining span $\mathsf S_0$ on the same $n$ qubits, with symmetric matrices on crossing edges. Retain the \emph{original} values of $k$ and $d$. Let $R=\bigcup_{|U_C|\ge d} U_C$ and let $b$ bound the number of regions containing any one qubit.
+
+\begin{lem}[Deletion bound]\label{lem:discard}
+In this setting,
+\begin{equation}\label{eq:delete}
+ k\le |R|+2\sum_{C:\,|U_C|<d}|U_C\cap B|
+ \le |R|+2b|B|.
+\end{equation}
+\end{lem}
+\begin{proof}
+Put $W_s=\sum_{|U_C|<d}W_C$ for the retained checks. The space $Y=W_s+\V(R)$ contains $W$, hence $Y^\perp\subseteq W^\perp\subseteq W\subseteq Y$. Now $Y=\V(R)\oplus \pi_{R^c}W_s$, where $\pi_{R^c}$ restricts a Pauli to the other sites. Inside $\V(R^c)$ this projection contains its own orthogonal, so $\dim W_s\ge n-|R|$.
+
+For each small $U_C$, require elements of $W_C$ to vanish on $B$. This costs at most $2|U_C\cap B|$ dimensions. Every surviving element commutes with \emph{all} original checks and has weight below $d$, hence belongs to $\mathsf S$. The loss in the sum is at most the sum of the losses, by the surjection from the direct sum of the individual quotients onto the quotient of the sums. Comparing with $\dim\mathsf S=n-k$ proves~\eqref{eq:delete}.
+\end{proof}
+
+One can replace the site cost by a rank. On each small $W_C$ let $\sigma_C$ be the linear map of commutators with the discarded checks. Its kernel is in $\mathsf S$ by the same weight argument, and it factors through restriction to $B\cap U_C$. Thus
+\begin{equation}\label{eq:rankcost}
+ k\le |R|+\sum_{|U_C|<d}\operatorname{rank}\sigma_C,
+ \qquad \operatorname{rank}\sigma_C\le 2|U_C\cap B|.
+\end{equation}
+The argument never assumes a distance bound for the code after deletion.
+\newpage
+\section{What short cycles can certify}\label{sec:short}
+We first record two consequences for a single graph. If $\girth(T)>4r$, use singleton parts in Lemma~\ref{lem:local}. A path reaching $v$ ends in $B_r^T(v)$. Hence for any placement with projected radius at most $r$,
+\begin{equation}\label{eq:fiber}
+ k>0\quad\Longrightarrow\quad d\le\max_{v\in V(T)}|f^{-1}(B_r^T(v))| .
+\end{equation}
+In particular, on $T$ itself $d\le b_r(T)$. Suppose instead that $m$ checks, each of weight at most $w$, are allowed to violate locality on $T$. After their removal, the regions have size and multiplicity at most $b_r(T)$. If $d>b_r(T)$, Lemma~\ref{lem:discard} gives
+\[
+ m\ \ge\ \frac{k}{2w b_r(T)} .
+\]
+At fixed degree, radius and weight, positive rate at diverging distance therefore requires linearly many exceptional generators in every such presentation.
+
+\subsection{Expansion supported by short cycles}
+Let $C_\ell(G)$ be the spanning subgraph consisting of the edges lying on at least one simple cycle of length at most $\ell$. Keep all isolated vertices. On $G$ route each generator by shortest paths. For every partition, $U_C\subseteq B_r^G(C)$ and a site belongs to at most $b_r(G)$ regions, since each corresponding part meets its radius-$r$ ball.
+
+\begin{prop}\label{prop:short}
+For a radius-$r$ code on $G$ with $k>0$,
+\[
+ d\le b_r(G)\max\{|C|:C\text{ is a component of }C_{4r}(G)\}.
+\]
+For a sequence $\G$ and $b_r=\sup_j b_r(G_j)$,
+\[
+ Q_{\mathrm{stab},r}(\G)\le b_r\,\theta\big((C_{4r}(G_j))_j\big).
+\]
+\end{prop}
+\begin{proof}
+Use the components as parts. Crossing edges obey Lemma~\ref{lem:symmetry}, proving the first assertion by localization. For the second, peel $C_{4r}(G)$ by Lemma~\ref{lem:peel}. Discard every check having a path that uses a crossing edge of this subgraph. Choose one endpoint per such edge. The center is within $r$ of that endpoint, so the entire discarded support lies within $2r$ of it, in the original metric. Thus $|B|\le an b_{2r}(G)$. Remaining crossing matrices are zero on those cut edges and symmetric elsewhere by Lemma~\ref{lem:symmetry}. For $d>K b_r(G)$, only the part $S$ can give a large region. Consequently
+\[
+ k/n\le |B_r^G(S)|/n+2a b_r(G)b_{2r}(G).
+\]
+The first term is at most $b_r(G)s_{a,K}(C_{4r}(G))$. Take the distance limit, then $K\to\infty$ and $a\downarrow0$.
+\end{proof}
+
+\rod{Limits of the test}
+For $T_j$ as in Theorem~\ref{th:main}, every edge of $T_j\sq K_2$ lies in a square. The expanding fraction is one by slicing along $T_j$, as shown below. Yet~\eqref{eq:fiber} gives $d\le 2b_r(T_j)$ eventually. Expansion on short cycles alone is insufficient.
+
+\rod{Sharp cutoff}
+Fix $r$. Start with asymptotically good binary quantum LDPC codes~\cite[Theorem 2]{PK}. In their bipartite graph of qubits and nonempty checks, replace every edge by a path of length $r$. Give each check vertex and added vertex a qubit fixed by its own $Z$ check. This multiplies length by a bounded factor at fixed $r$, preserves bounded degree and leaves $k,d$ unchanged. Indeed a commuting Pauli on a fixed site is removable by its stabilizer. The original checks have radius $r$ and the host has girth at least $4r$. Every smaller cutoff erases all edges despite positive rate and linear distance.
+\newpage
+\section{The converse on a product}\label{sec:upper}
+Let $G,T$ have $n,m$ vertices and suppose $\girth(T)>4r$. Projection to $T$ sends each host ball into a ball of the same radius. Formula~\eqref{eq:fiber} immediately yields
+\begin{equation}\label{eq:dprod}
+ k>0\quad\Longrightarrow\quad d\le n b_r(T).
+\end{equation}
+For a rate bound we have to localize on many different strips simultaneously. Each strip can be much larger than $d$. Directly declaring it correctable would be unjustified.
+
+\begin{prop}[Finite product bound]\label{prop:finite}
+For every $a>0$, integer $K\ge1$ and radius-$r$ stabilizer code on $G\sq T$,
+\begin{equation}\label{eq:upper}
+ d>K b_r(T)\quad\Longrightarrow\quad
+ \boxed{\ \frac{k}{nm}\le s_{a,K}(G)+4a b_r(T)b_{2r}(G).\ }
+\end{equation}
+\end{prop}
+
+\begin{proof}
+Partition $G$ by Lemma~\ref{lem:peel}, with remainder $S$ and small sets $F_i$. This partitions the qubits into blocks $S\times V(T)$ and $F_i\times V(T)$.
+
+\rod{Cost of crossings}
+Discard any generator meeting two or more blocks. From its center, shortest paths to its support must cross some cut edge in the first coordinate, since the support has two first coordinates in different parts. Each site of this check has first coordinate within $2r$ of a cut endpoint. With at most $an$ cut edges, the union of discarded supports satisfies
+\[
+ |B|\le 2an m b_{2r}(G).
+\]
+This counts physical sites even if many generators meet the same edge.
+
+\rod{Auxiliary graph}
+For each $F_i$ use a separate copy of the \emph{whole} graph $T$. Project its block by the second coordinate. Project the entire $S$ block to a single isolated vertex. Every retained nonempty check has support in one block. For an $F_i$ block use the second coordinate of its original center in the corresponding copy, whether or not its original first coordinate belonged to $F_i$. For the $S$ block use the isolated vertex. The resulting paths can be chosen of length at most $r$.
+
+\rod{Dimension count}
+Use singleton parts on the auxiliary graph. Lemma~\ref{lem:symmetry} applies to every edge. A region in a copy of $T$ contains at most $K b_r(T)$ qubits. Region multiplicity is at most $b_r(T)$, independently of $K$. Thus $|R|\le |S|m$. Applying~\eqref{eq:delete} and $|S|/n\le s_{a,K}(G)$ proves~\eqref{eq:upper}.
+\end{proof}
+
+\subsection{Taking limits}
+For fixed $r,a,K$ and sufficiently large distance, the girth and distance hypotheses both hold on every index contributing positive rate in~\eqref{eq:rates}. Indeed a finite prefix has bounded size and $d$ for any $k>0$ cannot exceed the number of sites. The error in~\eqref{eq:upper} is uniformly $O_r(a)$, with no dependence on $K$. Thus
+\[
+ Q_{\mathrm{stab},r}(\G\sq\T)\le\lim_{K\to\infty}\sup_j s_{a,K}(G_j)+O_r(a).
+\]
+Letting $a$ decrease to zero and then taking the supremum over $r$ proves the quantum upper bound of Theorem~\ref{th:main}. Equation~\eqref{eq:classupper} gives the classical upper bound in exactly this order.
+
+For example, the path sequence has $\theta=0$. Indeed a nonempty witness in a path would have a component with more than $K$ vertices, and an end segment of size $K$ has boundary one. The product with $\T$ thus has zero stabilizer rate but expanding fraction one. Indeed each slice parallel to $T_j$ supplies the small-set inequality, and the slice boundaries add.
+\newpage
+\section{Realizing the rate on the available sites}\label{sec:lower}
+The classical construction needs a spatial constraint for the quantum product. A variable and a check of the same matrix must have distinct host sites in our placement. We reserve the check positions before drawing the matrix. This adapts the local coding argument of Kernel R~\cite[Lemma 4]{KRrate}.
+
+\begin{lem}[Disjoint row and column sites]\label{lem:matrix}
+Fix an integer degree bound $D\ge1$, $a>0$ and $0<\varepsilon<1/4$. There are positive integers $R,C,K_0$ with the following property. For any nonempty witness $S$ for~\eqref{eq:wit} in a graph of maximum degree at most $D$, with $K\ge K_0$, there are disjoint $A,B\subset S$ and a full row rank binary matrix $M$ with columns indexed by $A$ and rows by $B$, such that
+\[
+ |A|\ge(1-2\varepsilon)|S|,\qquad |B|\le\varepsilon|S|,\qquad
+ d(\ker M)>\lfloor K/C\rfloor .
+\]
+An entry $M_{bx}=1$ implies $\dist_{G[S]}(b,x)\le R$.
+\end{lem}
+\begin{proof}
+Use the induced metric throughout. Choose $s$ with $1/(s+1)\le\varepsilon$ and take $K\ge s$. Let $B_0$ be inclusion-maximal with pairwise distances greater than $2s$. Every connected component of $G[S]$ has more than $K$ vertices. Hence every radius-$s$ ball contains at least $s+1$ vertices, either by following a shortest path or by containing the entire component. The disjoint balls around $B_0$ give $|B_0|\le\varepsilon |S|$, and the balls of radius $2s$ cover $S$.
+
+\rod{Many available rows}
+Write $v_i=(D+1)^i$, an upper bound on the size of a radius-$i$ ball. For an integer $\ell$ to be chosen, set $R=\ell+2s$ and $C=v_\ell$. Take any $h$ columns in $S\setminus B_0$ with $1\le h\le K/C$. For each of the first $\ell$ neighborhood steps the current set has size at most $hv_\ell\le K$. Its edge boundary supplies at least $a/D$ times its size in new vertices. The resulting neighborhood has size at least $h(1+a/D)^\ell$. Cover it by the radius-$2s$ balls around $B_0$. At least $uh$ different centers are within $R$ of the columns, where
+\[
+ u=(1+a/D)^\ell/v_{2s}.
+\]
+
+\rod{Avoiding small zero sums}
+On $B_0\times(S\setminus B_0)$ put independent fair bits at distances at most $R$ and zeros elsewhere. For each of the $uh$ or more rows above, the selected column sum is uniform, independently across rows. The probability of a zero sum is at most $2^{-uh}$.
+
+Join possible columns at distance at most $2R$. Different connected components of a chosen set use disjoint possible rows. A zero sum therefore splits into connected zero sums. Each connected set of size $h$ is the visited set of a walk of length $2(h-1)$ around a spanning tree. The expected number of connected zero sums of size at most $\lfloor K/C\rfloor$ is at most
+\[
+ |S|\sum_{h\ge1} v_{2R}^{\,2(h-1)}2^{-uh}<\varepsilon |S|
+\]
+for sufficiently large fixed $\ell$, since $u$ grows exponentially in $\ell$ and $\log v_{2R}$ grows linearly. Indeed the series has first term $2^{-u}$ and ratio $v_{2R}^2 2^{-u}$, both tending to zero.
+
+Choose such an $\ell$ and $K_0=\max(s,C)$. For a realization with fewer than $\varepsilon |S|$ bad sets, delete one column from each of them, counting repeated deletions once. No new dependence on surviving columns can appear. Finally retain a subset of the original rows forming a basis on those columns. This preserves the kernel and locality. The two losses in the column count are each at most $\varepsilon|S|$.
+\end{proof}
+\newpage
+\subsection{The rectangular hypergraph product}
+Take two matrices $M_i$ from Lemma~\ref{lem:matrix}, with $m_i=|B_i|$ rows and $p_i=|A_i|$ columns. In $G_1\sq G_2$ use the active qubits
+\[
+ (A_1\times A_2)\ \sqcup\ (B_1\times B_2)
+\]
+and fix all other sites to $|0\rangle$ by single-site $Z$ checks. On the active sites use the Tillich--Z\'emor construction~\cite[Proposition 14 and Theorem 15]{TZ},
+\begin{equation}\label{eq:hgp}
+ \begin{split}
+ H_X&=[\,M_1\otimes I_{p_2}\ \mid\ I_{m_1}\otimes M_2^\top\,],\\
+ H_Z&=[\,I_{p_1}\otimes M_2\ \mid\ M_1^\top\otimes I_{m_2}\,].
+ \end{split}
+\end{equation}
+The two terms in $H_XH_Z^\top$ both equal $M_1\otimes M_2^\top$ and cancel. Use centers $B_1\times A_2$ for the $X$ checks and $A_1\times B_2$ for the $Z$ checks. Each acted-on qubit differs from its center in just one coordinate at distance at most $\max(R_1,R_2)$. Centers may themselves be fixed sites. There are no additional physical qubits in this encoding.
+
+\begin{center}
+\begin{tikzpicture}[x=1.03cm,y=.73cm,font=\sffamily\small]
+\fill[tint] (0,0) rectangle (3.4,1.9);
+\fill[tint] (3.4,1.9) rectangle (5.15,3.35);
+\draw[soft] (0,0) rectangle (5.15,3.35) (0,1.9)--(5.15,1.9) (3.4,0)--(3.4,3.35);
+\node at (1.7,-.38){$A_1$};\node at (4.28,-.38){$B_1$};
+\node[left] at (0,.95){$A_2$};\node[left] at (0,2.63){$B_2$};
+\node[green] at (1.7,.95){active qubits};
+\node[green] at (4.28,2.63){active};
+\node[blue] at (1.7,2.63){$Z$ centers};\node[blue] at (4.28,.95){$X$ centers};
+\node[anchor=west,align=left,text width=7.6cm,font=\small] at (5.85,1.55){\textbf{Figure 3.} The site reservation puts the two active blocks in disjoint positions. The other two blocks provide centers. The diagram omits unused vertices and does not specify a measurement circuit.};
+\end{tikzpicture}
+\end{center}
+
+\rod{Parameters}
+Let $d_i=d(\ker M_i)$. Both kernels are nonzero since $p_i-m_i\ge(1-3\varepsilon)|S_i|>0$. Each check matrix has full row rank by its first block. Subtracting the check ranks from $p_1p_2+m_1m_2$ yields
+\begin{equation}\label{eq:params}
+ k=(p_1-m_1)(p_2-m_2),\qquad d_Z=d_1,\qquad d_X=d_2.
+\end{equation}
+Here $d_Z$ is the least weight of a nontrivial $Z$ logical, and likewise for $X$.
+
+To check the distances, identify a $Z$ error with a pair of matrices $(L,N)$ of shapes $p_1\times p_2$ and $m_1\times m_2$. It centralizes the checks exactly when $M_1L+NM_2=0$. Thus $L$ maps $\ker M_2$ to $\ker M_1$. If this map is zero then $L=UM_2$ since $M_2$ is onto. Substitution gives $N=M_1U$, again by surjectivity. These pairs are precisely the row combinations of $H_Z$.
+
+Otherwise some $c\in\ker M_2$ has $Lc\ne0$, so $L$ has at least $d_1$ nonzero rows. Equality in weight is attained by $(v e_j^\top,0)$ where $v$ is a minimum word of $\ker M_1$ and some word of $\ker M_2$ is nonzero at $j$. For $X$ errors transposition exchanges the two factors, giving $d_X=d_2$. A nontrivial mixed logical has a nontrivial component of weight no greater than its total weight, so $d=\min(d_1,d_2)$. The fixed sites do not change this minimum.
+
+\rod{An asymmetric example}
+Take $M_1=[1\ 1]$ and take $M_2$ with rows $(1,1,0)$ and $(0,1,1)$. Their kernels are binary repetition codes of lengths two and three. The product has eight active sites, encodes one qubit and has $(d_X,d_Z)=(3,2)$. With precisely three available sites in the first factor and five in the second, the host has fifteen sites. The rate measured here is $1/15$, even though only eight sites participate in~\eqref{eq:hgp}.
+\newpage
+\subsection{Proof of the product formula}
+\begin{proof}[Proof of Theorem~\ref{th:main}]
+Only the lower bounds remain. Write $t=\theta(\G)$. If $t=0$ they are automatic. Otherwise take $0<\varepsilon<\min(1/4,t/2)$. Fix $a>0$ with $\lim_{K\to\infty}\sup_j s_{a,K}(G_j)>t-\varepsilon$. For each sufficiently large $K$, we can choose arbitrarily late $j$ and a witness $S_j$ with $|S_j|/|V(G_j)|>t-\varepsilon$. Indeed first use a larger cutoff exceeding the sizes in any prescribed finite prefix, then weaken it to $K$.
+
+In particular we can require $\girth(T_j)>K$. Every nonempty set $F$ of at most $K$ vertices in $T_j$ induces a forest. Its boundary has size at least $D|F|-2(|F|-1)\ge |F|$. The whole of $T_j$ is a witness at expansion one. This also shows $\theta(\T)=1$.
+
+Apply Lemma~\ref{lem:matrix} on both factors with a common degree bound and expansion $\min(a,1)$. Equation~\eqref{eq:params} then gives, at a radius independent of $j,K$,
+\[
+ \frac{k}{|V(G_j)|\,|V(T_j)|}\ge (1-3\varepsilon)^2(t-\varepsilon),
+ \qquad d>\lfloor K/C\rfloor .
+\]
+The single kernel on $G_j$ with all sites outside $A_1$ fixed gives a classical code of rate at least $(1-3\varepsilon)(t-\varepsilon)$ and the same distance guarantee. Send $K$ to infinity, then $\varepsilon$ to zero. This proves both lower bounds. Finally~\eqref{eq:fiber} gives $\QS(\T)=0$, and taking $\G=\T$ gives $\QC(\T\sq\T)=1$.
+\end{proof}
+
+\subsection{A chosen distance scale}
+\begin{proof}[Proof of Theorem~\ref{th:scale}]
+Fix $r,c$. For the upper bounds take $K_j=\max(1,\lfloor\delta h_j\rfloor)$ with $\delta\sup_j b_r(T_j)<c$. Eventually $K_j b_r(T_j)<c h_j$. Apply~\eqref{eq:upper} and~\eqref{eq:classupper} to any qualifying codes, then take $\limsup_j$, decrease $\delta$ to zero and finally decrease $a$ to zero. This bounds every fixed $r,c$ by $\theta_h(\G)$.
+
+For the converse assume $t_h=\theta_h(\G)>0$. Given small $\varepsilon>0$, fix $a,\delta>0$ such that the inner limit superior in~\eqref{eq:profile} exceeds $t_h-\varepsilon$. We may decrease $\delta$ to ensure $K_j\le |V(T_j)|/2$ eventually, by $h_j=O(|V(T_j)|)$. This can only increase the available witness sizes. Uniform expansion supplies the whole second factor as a witness with a common positive constant. Along an infinite subsequence choose first-factor witnesses of fraction greater than $t_h-\varepsilon$. Apply the same two matrices as above with the smaller expansion constant. The same rate estimates hold with $t_h$ in place of $t$, and
+\[
+ d>\lfloor K_j/C\rfloor,\qquad d\ge \delta h_j/(2C)\quad\text{eventually}.
+\]
+The radius and the last positive coefficient are fixed along the subsequence. Letting $\varepsilon$ decrease proves the claim. The zero case follows from the upper bounds.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:sqrt}]
+Apply~\eqref{eq:dprod} in each direction for all sufficiently large $j$. Conversely take $K=\lfloor\min(n_j,m_j)/2\rfloor$. Both entire factors satisfy~\eqref{eq:wit} with a common expansion constant. Use Lemma~\ref{lem:matrix} and~\eqref{eq:params} with $(1-3\varepsilon)^2\ge1-\eta$. The same constants work for every sufficiently large index. Regularity is unnecessary for this argument.
+\end{proof}
+
+\rod{Why the radius is optimized last}
+On any host $G$ with $d>1$ and $k>0$, a linearly independent subset of the local generators spanning $\mathsf S$ has to touch every site. Otherwise a single-site Pauli on an untouched qubit would be a logical operator. Hence $(n-k)b_r(G)\ge n$. In particular, an asymptotic rate of one in the preceding formulas is a supremum over radii. It is unattainable at any single fixed radius on a bounded-degree sequence.
+\newpage
+\section{Cartesian powers}\label{sec:unions}
+We prove Theorem~\ref{th:powers} in stages. Let $H$ have $n$ vertices and write $N=n^m$. All products in this section use copies of the \emph{same} graph at each index, so a single choice of witness works in every coordinate.
+
+\subsection{The general upper bound and the classical value}
+For any stabilizer code, suppose $U$ is the disjoint union of sets of size below $d$ and no generator meets two sets. If a Pauli on $U$ commutes with the generators, each restriction commutes separately. Each restriction is therefore in $\mathsf S$ by distance, and so is their sum. This proves the needed union lemma~\cite{BK}. There are at most $\dim\mathsf S$ independent commutation equations on $\V(U)$. Thus on $N$ qubits
+\[
+ 2|U|-\dim\mathsf S\le\dim(\V(U)\cap\mathsf S^\perp)
+ \le\dim\mathsf S,\qquad k\le N-|U|.
+\]
+For $m=1$, take the interiors of Section~\ref{sec:model}. For $d>K$ this gives
+\[
+ k/n\le s_{a,K}(H)+2a b_r(H),\qquad \QS(\HH)\le\theta(\HH)
+\]
+after taking the limits in~\eqref{eq:rates} and~\eqref{eq:theta} for the second inequality.
+
+For $m\ge2$ peel $H$, take the same interiors $I_i$ and put $I=\bigcup I_i$. The products $I_{i_1}\times\cdots\times I_{i_m}$ have size at most $K^m$ and union $I^m$. A ball meeting one such product has its center in $F_{i_1}\times\cdots\times F_{i_m}$, so cannot meet a second product. For $d>K^m$ the preceding count gives
+\[
+  \frac{k}{N}\le 1-(|I|/n)^m
+  \le 1-\big(\max\{0,1-s_{a,K}(H)-2a b_r(H)\}\big)^m .
+\]
+The same bound holds for classical rates by single-product substitution, as in~\eqref{eq:classupper}. Taking the limits gives $U_m(t)$ in both cases.
+
+Conversely, for a witness $S$ of density $x$ in $H$, the union of tuples with at least one coordinate in $S$ is a witness of density $U_m(x)$ in the power. Partition this union by the first coordinate in $S$ and fix every other coordinate. In each resulting slice the free coordinate ranges over all of $S$. For a test set of size at most $K$, sum the witness inequalities on the disjoint slices. All counted boundary edges stay inside the union. Taking limits and using the classical equality, we obtain $\theta(\HH^{\square m})=U_m(t)$.
+
+\subsection{Two expanding coordinates suffice}
+Partition tuples according to the exact set of coordinates in $S$. When at least two coordinates qualify, use the first two of them and fix the remaining coordinates to obtain disjoint copies of $S\times S$. In each copy apply Lemma~\ref{lem:matrix} twice and~\eqref{eq:hgp}. Fix all other sites. Checks in different copies act on disjoint sets. The code is their tensor product, so dimensions in logical qubits add and the minimum distance is the minimum over nontrivial copies. This follows by restricting centralizing Paulis to the copies.
+
+The selected copies occupy a fraction $P_m(x)$ of the sites. The rate is at least $(1-3\varepsilon)^2P_m(x)$ and the distance exceeds $\lfloor K/C\rfloor$ whenever the construction is nontrivial. Choose witnesses approaching $t$ as in the proof of Theorem~\ref{th:main} and let $\varepsilon$ decrease to zero. This proves the universal lower bound, including the trivial case $t=0$.
+\newpage
+\subsection{Necessity of two coordinates at high girth}
+Assume $\girth(H)>4r$ and use the partition of $H$ into $S,F_1,F_2,\ldots$ from peeling, with $x=|S|/n$. Form the product partition and discard all checks meeting distinct blocks. In at least one coordinate, a shortest path from the center to the support crosses a cut edge. Counting the two endpoint neighborhoods over all coordinates as in Proposition~\ref{prop:finite} gives
+\[
+ |B|/N\le 2ma b_{2r}(H).
+\]
+For each block with at least two coordinates in $S$, place that block on its own isolated vertex. For each other block use a separate copy of the whole graph $H$. Project the block onto its unique $S$ coordinate or, if there is none, its first coordinate. A fiber then has at most $K^{m-1}$ qubits. Project retained check centers by the same coordinate, and use singleton parts in the resulting auxiliary graph.
+
+Outside the isolated vertices every region has size at most $b_r(H)K^{m-1}$. Region multiplicity is at most $b_r(H)$ everywhere. By Lemma~\ref{lem:discard}, if $d>b_r(H)K^{m-1}$ then
+\[
+ \frac{k}{N}\le P_m(x)+4ma b_r(H)b_{2r}(H)
+ \le P_m(s_{a,K}(H))+4ma b_r(H)b_{2r}(H).
+\]
+Use monotonicity and continuity of $P_m$, take the distance limit at fixed $r,a,K,m$, then send $K$ to infinity and $a$ to zero. Taking the supremum over $r$ proves equality at $P_m(t)$.
+
+\subsection{Every intermediate value occurs}
+Let $(T_j)$ be as in Theorem~\ref{th:main}, chosen connected~\cite{LPS} with $h=|V(T_j)|\to\infty$. For $0\le q\le t\le1$ let $H_j$ be the disjoint union of
+\[
+ \begin{array}{rl}
+ \lfloor(t-q)h^2\rfloor & \text{copies of }T_j,\\
+ \lfloor qh\rfloor & \text{copies of }T_j\sq T_j,\\
+ \lfloor(1-t)h^3\rfloor & \text{isolated vertices}.
+ \end{array}
+\]
+Omit any initial empty graph. Degrees are uniformly bounded. Relative sizes tend to $t-q,q,1-t$, respectively. Isolated vertices cannot enter a witness. For each fixed cutoff and all sufficiently large $j$, the union of the other components is a witness at expansion one by slicing along $T_j$. Thus $\theta(\HH)=t$.
+
+Each component of $H_j^{\square m}$ is a power of $T_j$ with between zero and $2m$ factors, counting an isolated vertex as zero. A check cannot meet two components, so the full common eigenspace factors across them. At growing distance and fixed radius, components with at most one factor encode zero qubits by~\eqref{eq:fiber}. An upper bound on the rate is therefore the limiting fraction of sites with at least two factors,
+\begin{equation}\label{eq:interpolate}
+ 1-(1-t)^m-m(t-q)(1-t)^{m-1}.
+\end{equation}
+This fraction is attained as a supremum. On each eligible component fix all but two factors to tile by $T_j\sq T_j$. For any target loss use the same matrices on every tile, with cutoff $\girth(T_j)-1$ tending to infinity. The forest argument and Lemma~\ref{lem:matrix} give arbitrarily high rate at a common fixed radius and growing distance for every sufficiently late index. Varying $q$ from zero to $t$ traces the full interval $[P_m(t),U_m(t)]$. This completes the proof of Theorem~\ref{th:powers}. \hfill\qedsymbol
+\newpage
+\section{Finite verification and scope}\label{sec:finite}
+The accompanying program \texttt{check.py} works over $\F$ by bit operations and elimination. Table~\ref{tab:cases} records tests of the finite arguments. The calculations supply reproducible diagnostics. The asymptotic assertions follow from the preceding proofs.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lrl@{}}
+\toprule
+\textbf{Family} & \textbf{Cases} & \textbf{Quantity checked}\\
+\midrule
+Four-vertex path & 7,846 & Local span and orthogonal by enumeration\\
+Routed cycles & 300 & Symmetry, edge equations and reconstruction\\
+Shor code & 256 & Dimension after every subset of deletions\\
+Toric code & 2 & Failure of the inclusion at girth four\\
+Rectangular products & 362 & Commutation, dimension and both distances\\
+\bottomrule
+\end{tabular}
+\caption{Enumeration units differ by family. The 300 routed systems are sampled.}
+\label{tab:cases}
+\end{table}
+
+\rod{Local centralizers}
+On the four-site path the program enumerates every isotropic subspace admitting radius-one generators, modulo phases. It uses full balls, which may enlarge the routed regions and preserve the inclusion. All 256 binary Paulis are also examined directly for each space. On cycles of length greater than $4r$, with $r=1,2$ and fibers of one to three qubits, we instead use the exact routed regions. The program solves the edge equations for a basis of $W^\perp$. All 1,641 nonzero edge matrices encountered were singular. The test therefore exercises the image argument in Lemma~\ref{lem:local}.
+
+\rod{Deletion and a negative control}
+For the nine-qubit code of Shor~\cite{Shor} we remove each subset of eight generators in turn. We partition the retained Tanner graph by components of its four-cycle subgraph, using radius-one incidence paths. In 128 cases $0<|R|<9$. The program checks the complementary projection dimension and the rank and site costs in~\eqref{eq:rankcost}. For square toric codes~\cite{Kitaev} of sides four and five, we deliberately take singleton parts of the Tanner graph at radius one. The local span has dimensions 30 and 48 respectively, below the numbers 32 and 50 of qubits. Crossing-edge symmetry cannot be dropped.
+
+\rod{Rectangular products}
+We use every independent unordered set of $1$ to $p-1$ nonzero binary rows of length $p=2,3,4$ covering all columns, paired with a repetition check matrix of a different length. We independently enumerate error supports in increasing weight for each type. The distances differ in 250 of the 362 products. Each case agrees with~\eqref{eq:params}.
+
+\subsection{Remaining questions}
+The product formula leaves open a characterization on a general single host. Positive $\theta$ is necessary and insufficient, even when every edge lies on a square. A useful next question is whether one can recognize all zero-rate sequences through decompositions admitting projections with small fibers after deleting few checks. The present arguments give one direction. They also leave open the optimal tradeoff at a specified small radius. No claim concerns circuit noise, syndrome extraction time, decoding complexity or a threshold for fault tolerance.
+
+\subsection*{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs and suggested peeling small sets for an upper bound. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
+\newpage
+\begingroup
+\fontsize{9.5}{11.1}\selectfont
+\let\savedbibitem\bibitem
+\renewcommand{\bibitem}{\setlength{\itemsep}{0.5pt}\savedbibitem}
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\bibliographystyle{unsrt}
+\bibliography{references}
+\endgroup
+\end{document}
