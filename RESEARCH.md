@@ -308,6 +308,10 @@ In the construction approaching the bound, an observer who reads up to $k$ sites
 
 Choose a vertex uniformly in each graph of a bounded-degree sequence. If every fixed-radius neighbourhood converges in distribution, [Theorem 1](papers/canonical-core/article/paper.pdf#page=2) identifies $\theta$ with the probability that the root lies in a canonical region of the limit. Outside it, cuts of arbitrarily small average cost break the graph into uniformly bounded pieces. For a family with several local limits, take the supremum of their core masses. On the same [five-vertex graph](papers/canonical-core/article/paper.pdf#page=1), two legal removal orders leave four vertices or none. Uniqueness applies in the limit.
 
+**[Separating graphs and graphings](papers/separation/article/paper.pdf)** · [Guide and finite checks](papers/separation/README.md) · [Prior work](papers/separation/search-notes.md)
+
+[Theorems 3 and 4](papers/separation/article/paper.pdf#page=4) recover the expanding fraction and the core from neighbourhoods of cut edges in stable partitions. How much does that tell us about the cost of separation? The [two graphings](papers/separation/article/paper.pdf#page=6) have identical rooted neighbourhoods at every radius and limiting fractional cost 4. Their limiting integral costs are 4 and at least $4+1/30$. The [finite sequences](papers/separation/article/paper.pdf#page=10) both have $\theta=1$. The manuscript addresses [three questions of Lovász](https://arxiv.org/pdf/1709.03179v2#page=21) and awaits independent review.
+
 **[When do short cycles predict the next frame?](papers/cycle-observations/paper.pdf)** · [Guide and finite checks](papers/cycle-observations/README.md) · [#146][pr146]
 
 - **Known graph.** In the edge-lamp parity model, [Theorem 2](papers/cycle-observations/paper.pdf#page=4) gives the sensor width $k_m$ needed for vanishing worst-case excess log loss on $m$ lamps. For degree bound $d\ge3$ and flip rate $0<p<1/2$, the condition is $k_m\to\infty$ when $(d-1)(1-2p)^2\le1$ and $k_m/\log m\to\infty$ otherwise. The [six-lamp example](papers/cycle-observations/paper.pdf#page=58) shows why the cycles matter.
