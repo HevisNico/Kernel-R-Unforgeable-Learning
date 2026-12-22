@@ -342,14 +342,14 @@ For $T_j$ as in Theorem~\ref{th:main}, every edge of $T_j\sq K_2$ lies in a squa
 Fix $r$. Start with asymptotically good binary quantum LDPC codes~\cite[Theorem 2]{PK}. In their bipartite graph of qubits and nonempty checks, replace every edge by a path of length $r$. Give each check vertex and added vertex a qubit fixed by its own $Z$ check. This multiplies length by a bounded factor at fixed $r$, preserves bounded degree and leaves $k,d$ unchanged. Indeed a commuting Pauli on a fixed site is removable by its stabilizer. The original checks have radius $r$ and the host has girth at least $4r$. Every smaller cutoff erases all edges despite positive rate and linear distance.
 \newpage
 \section{The converse on a product}\label{sec:upper}
-Let $G,T$ have $n,m$ vertices and suppose $\girth(T)>4r$. Projection to $T$ sends each host ball into a ball of the same radius. Formula~\eqref{eq:fiber} immediately yields
+Projection onto $T$ maps each ball of $G\sq T$ into a ball of the same radius. If $|V(G)|=n$ and $\girth(T)>4r$, formula~\eqref{eq:fiber} gives
 \begin{equation}\label{eq:dprod}
  k>0\quad\Longrightarrow\quad d\le n b_r(T).
 \end{equation}
 For a rate bound we have to localize on many different strips simultaneously. Each strip can be much larger than $d$. Directly declaring it correctable would be unjustified.
 
 \begin{prop}[Finite product bound]\label{prop:finite}
-For every $a>0$, integer $K\ge1$ and radius-$r$ stabilizer code on $G\sq T$,
+Let $n=|V(G)|$ and $m=|V(T)|$. Suppose $\girth(T)>4r$. For every $a>0$, integer $K\ge1$ and radius-$r$ stabilizer code on $G\sq T$,
 \begin{equation}\label{eq:upper}
  d>K b_r(T)\quad\Longrightarrow\quad
  \boxed{\ \frac{k}{nm}\le s_{a,K}(G)+4a b_r(T)b_{2r}(G).\ }
@@ -367,7 +367,7 @@ Discard any generator meeting two or more blocks. From its center, shortest path
 This counts physical sites even if many generators meet the same edge.
 
 \rod{Auxiliary graph}
-For each $F_i$ use a separate copy of the \emph{whole} graph $T$. Project its block by the second coordinate. Project the entire $S$ block to a single isolated vertex. Every retained nonempty check has support in one block. For an $F_i$ block use the second coordinate of its original center in the corresponding copy, whether or not its original first coordinate belonged to $F_i$. For the $S$ block use the isolated vertex. The resulting paths can be chosen of length at most $r$.
+For each $F_i$ use a separate copy of the \emph{whole} graph $T$. Project its block by the second coordinate. Project the entire $S$ block to a single isolated vertex. Every retained nonempty check has support in one block. For an $F_i$ block use the second coordinate of its original center in the corresponding copy, whether or not its original first coordinate belonged to $F_i$. For the $S$ block use the isolated vertex. Choose paths of length at most~$r$.
 
 \rod{Dimension count}
 Use singleton parts on the auxiliary graph. Lemma~\ref{lem:symmetry} applies to every edge. A region in a copy of $T$ contains at most $K b_r(T)$ qubits. Region multiplicity is at most $b_r(T)$, independently of $K$. Thus $|R|\le |S|m$. Applying~\eqref{eq:delete} and $|S|/n\le s_{a,K}(G)$ proves~\eqref{eq:upper}.
@@ -549,7 +549,7 @@ Each component of $H_j^{\square m}$ is a power of $T_j$ with between zero and $2
 This fraction is attained as a supremum. On each eligible component fix all but two factors to tile by $T_j\sq T_j$. For any target loss use the same matrices on every tile, with cutoff $\girth(T_j)-1$ tending to infinity. The forest argument and Lemma~\ref{lem:matrix} give arbitrarily high rate at a common fixed radius and growing distance for every sufficiently late index. Varying $q$ from zero to $t$ traces the full interval $[P_m(t),U_m(t)]$. This completes the proof of Theorem~\ref{th:powers}. \hfill\qedsymbol
 \newpage
 \section{Finite verification and scope}\label{sec:finite}
-The accompanying program \texttt{check.py} works over $\F$ by bit operations and elimination. Table~\ref{tab:cases} records tests of the finite arguments. The calculations supply reproducible diagnostics. The asymptotic assertions follow from the preceding proofs.
+The command \verb|python3 check.py --check data| reproduces Table~\ref{tab:cases} by binary elimination and enumeration. These finite checks complement the proofs above.
 
 \begin{table}[h]
 \centering\small
@@ -557,25 +557,30 @@ The accompanying program \texttt{check.py} works over $\F$ by bit operations and
 \toprule
 \textbf{Family} & \textbf{Cases} & \textbf{Quantity checked}\\
 \midrule
-Four-vertex path & 7,846 & Local span and orthogonal by enumeration\\
-Routed cycles & 300 & Symmetry, edge equations and reconstruction\\
-Shor code & 256 & Dimension after every subset of deletions\\
-Toric code & 2 & Failure of the inclusion at girth four\\
-Rectangular products & 362 & Commutation, dimension and both distances\\
+Four-site path & 7,846 & Local span and orthogonal for full balls\\
+Path and cycle on four sites & 288,776 & Admissible space--partition pairs\\
+Routed cycles & 300 & Edge equations and reconstruction\\
+Nine-qubit Shor code & 256 & All deletion masks and intermediate ranks\\
+Generalized Shor codes & 448 & Syndrome ranks and the bound in~\eqref{eq:rankcost}\\
+Toric codes & 2 & Failure of the inclusion at girth four\\
+Rectangular products & 131,044 & Commutation, dimension and both distances\\
 \bottomrule
 \end{tabular}
-\caption{Enumeration units differ by family. The 300 routed systems are sampled.}
+\caption{The families overlap. Only the 300 routed systems are sampled.}
 \label{tab:cases}
 \end{table}
 
-\rod{Local centralizers}
-On the four-site path the program enumerates every isotropic subspace admitting radius-one generators, modulo phases. It uses full balls, which may enlarge the routed regions and preserve the inclusion. All 256 binary Paulis are also examined directly for each space. On cycles of length greater than $4r$, with $r=1,2$ and fibers of one to three qubits, we instead use the exact routed regions. The program solves the edge equations for a basis of $W^\perp$. All 1,641 nonzero edge matrices encountered were singular. The test therefore exercises the image argument in Lemma~\ref{lem:local}.
+\rod{Localization}
+On the four-site path we enumerate all isotropic spaces generated at radius one and test full balls. On both the path and the four-cycle we use one deterministic local basis and choice of centers per space, then test all 15 partitions with the exact routed regions. Crossing symmetry holds for 117,690 pairs on the path and 171,086 on the cycle. All pass Lemma~\ref{lem:local}. On sampled cycles of length greater than $4r$, with $r=1,2$ and fibers of one to three qubits, we solve the edge equations for a basis of $W^\perp$. All 1,641 nonzero edge matrices were singular.
 
-\rod{Deletion and a negative control}
-For the nine-qubit code of Shor~\cite{Shor} we remove each subset of eight generators in turn. We partition the retained Tanner graph by components of its four-cycle subgraph, using radius-one incidence paths. In 128 cases $0<|R|<9$. The program checks the complementary projection dimension and the rank and site costs in~\eqref{eq:rankcost}. For square toric codes~\cite{Kitaev} of sides four and five, we deliberately take singleton parts of the Tanner graph at radius one. The local span has dimensions 30 and 48 respectively, below the numbers 32 and 50 of qubits. Crossing-edge symmetry cannot be dropped.
+\rod{Deletion}
+For Shor's nine-qubit code~\cite{Shor}, we partition the retained Tanner graph by components of its four-cycle subgraph. In 128 cases $0<|R|<9$, but the right side of~\eqref{eq:rankcost} is always at least nine. We therefore also test $[[p^2,1,p]]$ Shor codes for $p=5,7$. Keep any subset of the $X$ checks on adjacent pairs of rows. Place the $u$ rows they touch in one fiber and split each remaining row into two fibers at a common internal cut. Keep all $ZZ$ checks internal to fibers and discard the others. Each small fiber contributes rank two, giving $pu+4(p-u)$. This is below $p^2$ in 52 of 64 cases for $p=5$ and 336 of 384 for $p=7$. The minima of 20 and 28 remain well above $k=1$.
 
-\rod{Rectangular products}
-We use every independent unordered set of $1$ to $p-1$ nonzero binary rows of length $p=2,3,4$ covering all columns, paired with a repetition check matrix of a different length. We independently enumerate error supports in increasing weight for each type. The distances differ in 250 of the 362 products. Each case agrees with~\eqref{eq:params}.
+\rod{Negative control}
+For square toric codes~\cite{Kitaev} of sides four and five, singleton Tanner parts violate crossing symmetry. The local spans have dimensions 30 and 48 on 32 and 50 qubits, so the inclusion fails.
+
+\rod{Products}
+Use all 362 matrices with $2$--$4$ columns, independent unordered rows, positive rank and nullity, and no zero column. The $362^2$ pairs include the 362 original tests with a repetition code as second factor. Searching supports by increasing weight confirms~\eqref{eq:params} in every case, with $d_X\ne d_Z$ in 69,074 pairs.
 
 \subsection{Remaining questions}
 The product formula leaves open a characterization on a general single host. Positive $\theta$ is necessary and insufficient, even when every edge lies on a square. A useful next question is whether one can recognize all zero-rate sequences through decompositions admitting projections with small fibers after deleting few checks. The present arguments give one direction. They also leave open the optimal tradeoff at a specified small radius. No claim concerns circuit noise, syndrome extraction time, decoding complexity or a threshold for fault tolerance.

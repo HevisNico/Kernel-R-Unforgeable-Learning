@@ -41,7 +41,7 @@ cd papers/stabilizer-products
 python3 check.py --check data
 ```
 
-The check regenerates six files in memory, compares each with the tracked bytes and exits with an error on any mismatch. To write results to a separate directory, run `python3 check.py --write reproduced`. The program uses explicit checks even under `python3 -O`. It performs no network requests.
+The [driver](check.py) runs the original tests and the [extended checks](extended_checks.py). It regenerates nine files in memory, compares each with the tracked bytes and exits with an error on any mismatch. To write results to a separate directory, run `python3 check.py --write reproduced`. The program uses explicit checks even under `python3 -O`. It performs no network requests.
 
 ### Data and conventions
 
@@ -55,8 +55,27 @@ All data are generated here. No hardware runs, measurements or external datasets
 | [deletions.csv](data/deletions.csv) | One row per subset of eight Shor checks. The removal mask uses six adjacent $ZZ$ pairs within the three triples, followed by two weight-six $X$ rows on successive pairs of triples. The two costs are the sum of restricted syndrome ranks and twice the sum of affected sites over small regions, counting multiplicity. The small, projected and survivor ranks are the dimensions before projection, after projection off the large regions and after imposing the missing syndromes on each small region. |
 | [torus.csv](data/torus.csv) | Two negative controls on square toric codes of side four and five. Radius-one singleton regions in the Tanner graph fail the required inclusion at girth four. The expected value of the last column is false. |
 | [products.csv](data/products.csv) | All 362 first matrices with 2–4 columns, unordered independent nonzero rows, positive nullity, at least one row and no zero column. Rows are space-separated decimal bitmasks. The second matrix has successive adjacent-pair parity checks on three bits, or four when the first matrix has three columns. Distances are minimum logical weights for the indicated Pauli types. |
+| [partitions.csv](data/partitions.csv) | Counts of space–partition pairs on the four-site path and cycle. An excluded pair has an asymmetric crossing matrix. Among admissible pairs, `strict_region` counts those with at least one routed region strictly smaller than its radius-one neighborhood. |
+| [shor_blocks.csv](data/shor_blocks.csv) | One row for each of 448 choices of side length, common cut position and retained $X$ checks. Bit $i$ of `kept_x_mask` retains the check on rows $i,i+1$, starting at zero. The rank columns follow the nine-qubit file. The final column is the right side of (8). |
+| [product_pairs.csv](data/product_pairs.csv) | Histogram for the full $362 \times 362$ set of ordered pairs. The first six columns give the matrix sizes, logical dimension and $X$ distance. The last two give the $Z$ distance and the number of pairs. These pairs include the 362 repetition examples in [products.csv](data/products.csv). |
 
 The cycle sampler uses seed `22122026` with Python's `random.Random`. For case $j=0,\ldots,299$ it uses radius $r=1+(j\bmod 2)$ and length $4r+1+(j\bmod 4)$. Each vertex has one to three qubits. Of $8n$ candidate draws it retains nonzero Paulis supported in the chosen ball and commuting with the previously retained list. Dependencies are allowed. The recorded inputs allow inspection independently of random-number generator versions.
+
+### Interpreting the extended checks
+
+**Routed regions.** For each graph, enumerate the phase-free isotropic spaces that have radius-one generators. Greedily select a local basis in increasing integer order and use the least eligible center for each generator. With one such choice per space, all 15 vertex partitions are tested. Of 362,640 pairs, 73,864 fail the crossing hypothesis on the cycle. The remaining 288,776 satisfy the local inclusion and the distance bound whenever $k>0$. The negative control on the four-by-four torus also has a direct enumeration of the local Paulis.
+
+**Deletions.** For each $p$ in $\{5,7\}$ the generalized Shor code has $p$ rows of length $p$, adjacent $ZZ$ checks in each row and $X$ checks on successive pairs of rows. Retain any subset of the $p-1$ checks of type $X$. Put the $u$ rows they touch in a single fiber when $u>0$. Split every other row into two fibers at a common position $1\le c<p$. Keep exactly the $ZZ$ checks within fibers. Each fiber is a separate vertex of an edgeless auxiliary graph, so all retained paths have length zero. The program compares two elimination procedures on every case.
+
+| Physical qubits | Cases | Cases with right side of (8) below physical size | Minimum right side |
+| ---: | ---: | ---: | ---: |
+| 9 | 256 | 0 | 9 |
+| 25 | 64 | 52 | 20 |
+| 49 | 384 | 336 | 28 |
+
+The first line uses all deletion masks on the original Tanner graph. The last two lines use $(p-1)2^{p-1}$ choices each. The 388 improvements over the trivial bound $k\le n$ still leave slack since all three codes encode one logical qubit. See [the rank calculation](REVIEW.md#4-deletion-can-reduce-the-distance).
+
+**Products.** Both factors now range over the same list of 362 matrices. The extended calculation uses column-major indexing, forms both check matrices and searches each Pauli type by increasing weight. A candidate must have zero syndrome and lie outside the corresponding stabilizer span. The program fails if no logical is found by weight four. It verifies $(d_X,d_Z)=(d_2,d_1)$ on 131,044 ordered pairs, with unequal distances in 69,074. Both kernels have dimension greater than one in 1,681 pairs.
 
 ### Rebuild the paper
 

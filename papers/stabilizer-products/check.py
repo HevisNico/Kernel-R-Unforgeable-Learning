@@ -15,6 +15,8 @@ import json
 from pathlib import Path
 from random import Random
 
+import extended_checks
+
 
 def require(ok, label):
     if not ok:
@@ -270,6 +272,38 @@ def torus(size):
     return [size, n, len(w), len(wp), "false"]
 
 
+def deletion_ranks(n, k, d, kept, dropped, regions):
+    """Apply the localization and deletion checks at the original distance."""
+    original = index(kept + dropped)
+    require(n - len(original) == k, "original dimension")
+    bad = mask(i for i in range(n) if any(support(g, n) >> i & 1 for g in dropped))
+    local, w, wp = local_spaces(n, kept, regions)
+    require(len(basis(w+wp)) == len(w), "partition coisotropy")
+    large, small, survivors = 0, [], []
+    cost = actual = 0
+    for region, rows in zip(regions, local):
+        if region.bit_count() >= d:
+            large |= region
+            continue
+        small.extend(rows)
+        cost += 2*(region & bad).bit_count()
+        # Intersect local centralizers with all dropped commutation equations.
+        equations = [mask(i for i, v in enumerate(rows) if sp(v, g, n))
+                     for g in dropped]
+        actual += len(basis(equations))
+        for z in reduce_space(equations, len(rows))[1]:
+            v = product_of(rows, z)
+            require(contained(v, original), "small surviving Pauli")
+            survivors.append(v)
+    proj = basis(restrict(v, ((1 << n)-1) ^ large, n) for v in small)
+    big = large.bit_count()
+    require(len(proj) >= n-big, "complementary dimension")
+    require(len(basis(small))-len(basis(survivors)) <= actual <= cost, "rank loss")
+    require(k <= big+actual <= big+cost, "deletion bound")
+    return (bad.bit_count(), big, len(basis(small)), len(proj),
+            len(basis(survivors)), actual, cost)
+
+
 def shor_deletions():
     """All subsets of the eight checks of the nine-qubit Shor code."""
     n = 9
@@ -284,7 +318,6 @@ def shor_deletions():
     for removed in range(1 << len(checks)):
         kept = [g for j, g in enumerate(checks) if not (removed >> j & 1)]
         dropped = [g for j, g in enumerate(checks) if removed >> j & 1]
-        bad = mask(i for i in range(n) if any(support(g, n) >> i & 1 for g in dropped))
         # Radius-one Tanner routes. Join the four endpoints of every square.
         # Vertices 0..n-1 are qubits, n..n+len(kept)-1 are check centers.
         sets = [{i} for i in range(n+len(kept))]
@@ -302,31 +335,10 @@ def shor_deletions():
                 if i >= n:
                     region |= scopes[i-n]
             regions.append(region)
-        local, w, wp = local_spaces(n, kept, regions)
-        require(len(basis(w+wp)) == len(w), "partition coisotropy")
-        large, small, survivors = 0, [], []
-        cost = actual = 0
-        for region, rows in zip(regions, local):
-            if region.bit_count() >= d:
-                large |= region
-                continue
-            small.extend(rows)
-            cost += 2*(region & bad).bit_count()
-            # Intersect local centralizers with all dropped commutation equations.
-            equations = [mask(i for i, v in enumerate(rows) if sp(v, g, n))
-                         for g in dropped]
-            actual += len(basis(equations))
-            for z in reduce_space(equations, len(rows))[1]:
-                v = product_of(rows, z)
-                require(contained(v, original), "small surviving Pauli")
-                survivors.append(v)
-        proj = basis(restrict(v, ((1 << n)-1) ^ large, n) for v in small)
-        big = large.bit_count()
-        require(len(proj) >= n-big, "complementary dimension")
-        require(len(basis(small))-len(basis(survivors)) <= actual <= cost, "rank loss")
-        require(k <= big+actual <= big+cost, "deletion bound")
-        out.append([removed, len(kept), len(sets), bad.bit_count(), big,
-                    len(basis(small)), len(proj), len(basis(survivors)), actual, cost])
+        stats = deletion_ranks(n, k, d, kept, dropped, regions)
+        out.append([removed, len(kept), len(sets), *stats])
+    require(min(row[4] + row[8] for row in out) == n, "nine-site rank bound")
+    require(sum(0 < row[4] < n for row in out) == 128, "mixed regions")
     return out
 
 
@@ -395,7 +407,9 @@ def results():
     path_rows = direct_path()
     cycles, instances = cycle_cases()
     tori = [torus(s) for s in (4, 5)]
+    require(extended_checks.torus_direct() == tori[0], "toric enumerations disagree")
     products = rectangular_products()
+    shor_rows = [row for p in (5, 7) for row in extended_checks.shor_blocks(p, deletion_ranks)]
     return {
         "path.csv": table("stabilizer_rank local_rank spaces", path_rows),
         "cycles.csv": table("id length radius qubits checks rank max_region local_rank "
@@ -406,6 +420,13 @@ def results():
                                "projected_rank survivor_rank syndrome_cost site_cost", shor_deletions()),
         "torus.csv": table("side qubits local_rank perp_rank coisotropic", tori),
         "products.csv": table("p1 m1 rows1 p2 m2 active_qubits k dX dZ", products),
+        "partitions.csv": table("graph spaces examined excluded admissible strict_region",
+                                extended_checks.routed_partitions()),
+        "shor_blocks.csv": table("side cut kept_x_mask kept small_regions bad_sites "
+                                 "large_sites small_rank projected_rank survivor_rank "
+                                 "syndrome_cost site_cost rank_bound", shor_rows),
+        "product_pairs.csv": table("p1 m1 p2 m2 k dX dZ pairs",
+                                   extended_checks.product_pairs()),
     }
 
 

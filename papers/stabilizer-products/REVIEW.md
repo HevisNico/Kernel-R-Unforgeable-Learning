@@ -24,7 +24,7 @@ The dimension calculation on page 12 then gives the finite bound. This avoids ap
 
 ### 2. A strip may be arbitrarily large
 
-After peeling the first coordinate, $F_i\times V(T)$ can have size $K|V(T)|$. Comparing $K$ with $d$ does not establish correctability of the strip. Proposition 10 projects each strip into a separate copy of the full second graph. Only the regions over individual balls have to be small. Their sizes are bounded by $K b_r(T)$.
+After peeling the first coordinate, $F_i\times V(T)$ can have size $K|V(T)|$. Comparing $K$ with $d$ does not establish correctability of the strip. Proposition 10 requires $\operatorname{girth}(T)>4r$ in its statement. This permits Lemma 6 on every edge when each strip is projected into a separate copy of the full second graph. Only the regions over individual balls have to be small. Their sizes are bounded by $K b_r(T)$.
 
 One must also avoid paying a factor of $K$ in the cut error. A physical qubit belongs to at most $b_r(T)$ routed regions, independent of the number of qubits in its fiber. The supports of all crossing checks are covered by the first-coordinate endpoint neighborhoods, even with arbitrarily many redundant generators. Thus the error in (11) survives sending $K$ to infinity before $a$ goes to zero.
 
@@ -37,13 +37,17 @@ A small undetected Pauli can be a stabilizer. The localization proof requires a 
 3. For $L\in W^\perp$, its edge vector annihilates this kernel under the ordinary binary dot product. Hence the edge equation has a solution even for a singular matrix. The same solution works on both sides. Applying the incidence identity cancels the local commutators and summing the pieces cancels the corrections.
 4. The resulting inclusion $W^\perp\subseteq W$ gives $\dim W\ge n$. If all local regions are smaller than the original distance, $W\subseteq\mathsf S$ implies $k=0$. No assumptions on directness, nondegeneracy of the code, or a unique correction enter this step.
 
-The critical algebraic statements can be checked in [check.py](check.py). The cycles include exact path regions, singular matrices, zero-length incidences and nontrivial corrections. The toric examples fail the inclusion when one intentionally drops the crossing hypothesis.
+The critical algebraic statements can be checked in [check.py](check.py). The cycles include exact path regions, singular matrices, zero-length incidences and nontrivial corrections. The [partition counts](data/partitions.csv) use the exact routed regions for one deterministic choice of basis and centers per space. Excluded partitions violate the crossing hypothesis. No conclusion is drawn about inclusion for them. The toric examples exhibit actual failures of inclusion.
 
 ### 4. Deletion can reduce the distance
 
 In Lemma 8 the retained code has no assumed distance. Compute its local centralizers first. The space $Y=W_s+\mathsf V(R)$ contains $W$, so $Y^\perp\subseteq Y$. On the complement of $R$ this gives an inclusion for the **projection** of $W_s$. Replacing projection by intersection here would be an error.
 
-Next impose the missing syndromes on each small centralizer separately. Only at this point do the resulting small Paulis centralize the original code and lie in its stabilizer by the original distance. The rank loss in the sum is bounded by the sum of the individual losses, even with overlapping regions. The rank cost factors through two binary coordinates per affected site. The data include all 256 sublists of the Shor checks, with the original distance computed by enumeration. The numerical test probes intermediate ranks. Several final upper bounds on these small instances are loose.
+Next impose the missing syndromes on each small centralizer separately. Only at this point do the resulting small Paulis centralize the original code and lie in its stabilizer by the original distance. The rank loss in the sum is bounded by the sum of the individual losses, even with overlapping regions. The rank cost factors through two binary coordinates per affected site. The data include all 256 sublists of the Shor checks, with the original distance computed by enumeration. These tests check intermediate ranks, but the right side of (8) never drops below nine.
+
+For the [generalized Shor tests](data/shor_blocks.csv), write $p=5$ or $7$. Commutation with the adjacent $ZZ$ checks makes the $X$ component constant along each row. The $X$ checks on adjacent pairs of rows force all row parities of the $Z$ component to agree. At weight below $p$ the first component vanishes and all parities are even. The remaining Pauli is a product of the $ZZ$ checks. A column of $Z$ operators is a logical of weight $p$, so the original distance is exactly $p$.
+
+The $u$ touched rows occupy $pu$ large-region sites. On each of the $2(p-u)$ small segments, every retained $ZZ$ check is internal. The allowed $X$ component is constant on the segment. Its nonzero value detects the discarded $ZZ$ check at the cut. The parity of the $Z$ component detects the discarded row-pair checks through that row. The two syndromes are independent, with disjoint sets of check coordinates. Each small segment therefore costs two ranks in (8), even if its syndromes overlap those from other segments. The sum is $pu+4(p-u)$. The code compares this value to the elimination result for every cut and mask. It improves on $k\le p^2$ in 388 of 448 cases. The minimum values, 20 and 28, are still far above $k=1$.
 
 ### 5. A hypergraph product needs row sites as well as variable sites
 
@@ -53,7 +57,7 @@ Deleting one column from each bad set cannot introduce a dependence among surviv
 
 ### 6. The directional distances need not coincide
 
-With the orientation in (12), $Z$ logicals induce maps from $\ker M_2$ to $\ker M_1$. A vanishing induced map means the error factors through the surjective $M_2$, so both blocks come from one combination of $Z$ checks. A rank-one representative realizes $d_Z=d_1$. Transposition gives $d_X=d_2$. The overall distance is the minimum, including for mixed Paulis. A preliminary test incorrectly expected identical directional distances. The corrected test searches independently in both directions. The row pair in the example on page 10 already falsifies that equality.
+With the orientation in (12), $Z$ logicals induce maps from $\ker M_2$ to $\ker M_1$. A vanishing induced map means the error factors through the surjective $M_2$, so both blocks come from one combination of $Z$ checks. A rank-one representative realizes $d_Z=d_1$. Transposition gives $d_X=d_2$. The overall distance is the minimum, including for mixed Paulis. A preliminary test incorrectly expected identical directional distances. The corrected test searches independently in both directions. The row pair in the example on page 10 already falsifies that equality. The [full pair histogram](data/product_pairs.csv) now varies the second matrix as well. A second implementation finds unequal distances in 69,074 of the 131,044 ordered pairs.
 
 ### 7. Order of limits and synchronized indices
 
