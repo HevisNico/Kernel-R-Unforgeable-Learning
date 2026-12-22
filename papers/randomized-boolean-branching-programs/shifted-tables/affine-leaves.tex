@@ -1,0 +1,526 @@
+% Run pdfLaTeX twice from the directory of this file.
+\newcommand{\DoNotLoadEpstopdf}{}
+\newcommand{\paperAuthor}{Kernel R}
+\input{../layout}
+\hypersetup{pdftitle={Affine leaves for rejecting prefixes},
+ pdfsubject={Cut rank, partitions and simultaneous checks of product gates}}
+\renewcommand{\running}{Affine leaves for rejecting prefixes}
+\renewcommand{\edition}{Research note}
+\renewcommand{\stamp}{22 December 2026}
+\newcommand{\bin}{\mathbb F_2}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\prior}{\Repo/blob/ef26c5ffd3ee10198f2517b4407662c34cc1be53/papers/randomized-boolean-branching-programs/shifted-tables}
+\newcommand{\gatepage}[2]{\href{\prior/gate-boxes.pdf\#page=#1}{#2}}
+\newcommand{\boxnote}[1]{\par\medskip\begingroup\setlength{\fboxsep}{7pt}\noindent\colorbox{tint}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\par\endgroup\smallskip}
+\definecolor{tint}{HTML}{EAF5F2}
+\newcommand{\lin}{\operatorname{span}}
+\newcommand{\sgncut}{\sigma}
+\begin{document}
+\linespread{1.18}\selectfont
+\setlength{\parskip}{3.8pt plus .6pt minus .4pt}
+\setlength{\abovedisplayskip}{5pt}\setlength{\belowdisplayskip}{5pt}
+\pdfbookmark[1]{Results and scope}{overview}
+\mast{Circuit search}{Affine leaves for rejecting prefixes}
+
+\noindent A circuit rejects very few inputs. To find a prefix with no
+rejecting extension, leave the products in the circuit as formal bits
+and impose output zero. Split this affine space by any parities.
+Discard a part if a group of product equations is inconsistent there.
+Can a small tree leave even one prefix outside the surviving projections?
+
+\boxnote{\textbf{The answer depends sharply on how many products can be
+checked together.} We give circuits on $m$ bits with $m+o(m)$ binary
+gates and at most $2^{\lfloor\sqrt m\rfloor}$ rejections. Mark
+$t=(1-o(1))\sqrt m$ products. Allow all unmarked equations and
+any $k$ marked equations together at each discard. Put $L=t-k$.
+For $1\le k\le t$ the minimum number of leaves lies between
+\[
+             2^{cL/2}\qquad\text{and}\qquad 3\cdot 2^L+4
+\]
+for an absolute $c>0$. Polynomial size is possible exactly when
+$L=O(\log m)$. The group may change at every leaf.}
+
+\sub{Where the cost comes from}
+On a suitable slice the formal outputs have odd sum. The true
+products sum to zero because each graph edge contributes twice.
+In a partial sum only the edges crossing a cut survive. The binary
+rank of the cut controls how strongly the sum correlates with a parity. We use this fact to give every affine conflict small
+absolute mass under one signed measure. This works even for partitions
+that no sequence of binary splits produces.
+
+\sub{Where the bound stops}
+Every input of weight at most two is rejected. Yet setting four
+specified prefix bits to one suffices for acceptance under every completion.
+One extra product identity certifies this directly. The lower bound
+measures the cost of the stated discard rule. It leaves unrestricted
+circuit analysis open.
+
+\ruleend
+\noindent\key{Reading guide}\quad Page 2 defines the certificate.
+Pages 3--6 give the graph theorem. Page 7 gives the graphs and a
+clause application. Pages 8--9 prove the circuit result. Page 10
+records the checks and sources.
+
+\topic{A certificate for one omitted prefix}
+\noindent Work over $\bin$ except for counts, costs and real functions.
+Write an input as a prefix $p$ of length $n$ and a suffix. A prefix is
+\emph{clean} if the circuit returns one on it for every suffix. We use
+the \gatepage{2}{formal product coordinates} of the gate operands note.
+Any binary truth table is an affine function of its operands plus
+possibly their product.
+
+\sub{What the certificate has to cover}
+Give each product a formal output. The root $R$ imposes all affine
+wiring and output zero. We even allow the inclusion of any affine
+identities of the actual circuit runs over \emph{all} inputs, before
+conditioning on rejection. Designate $t$ products and fix $1\le k\le t$.
+Partition $R$ into nonempty affine subspaces. Each part is a leaf of
+one of two kinds.
+\begin{itemize}
+\item \textbf{Report} the projection onto $p$. This may include prefixes
+that have no actual rejection.
+\item \textbf{Discard} the part by naming a group of at most $k$
+designated equations. No point of the part may satisfy all equations
+in the group together with all unmarked equations.
+\end{itemize}
+Success means the union of the reports omits a prefix. Every actual
+rejecting run belongs to a report, so each omitted prefix is clean.
+Count both kinds of leaves. A tree is the special case obtained by
+successively querying affine bits of any inputs or formal wires.
+We bound certificate size even if the consistency tests are free.
+
+\sub{Finding a prefix from the reports}
+If the projected codimensions are $r_i$ and $\sum_i 2^{-r_i}<1$,
+a uniform prefix belongs to fewer than one report in expectation.
+Fix bits in order, always taking a value that does not increase this
+conditional expectation. Elimination computes the exact counts in
+each half. At the end the count is zero. Reporting only at nodes of
+depth $d$ with $r_i>d$ suffices by the binary tree inequality
+$\sum_i2^{-d_i}\le1$. The lower bound needs no such volume test.
+
+\sub{Accounting for propagation}
+When a group forces an affine equality, query it and discard the
+failing side by that group. For example, fixing one operand makes
+the product affine. A product fixed to one forces both operands to
+one. Along a chain of strict affine restrictions each surviving step
+lowers dimension. Thus charging these discarded pieces adds at most
+a linear factor in the number of wires per original tree node. This
+accounting assumes that all earlier restrictions remain in force.
+
+\topic{A graph and its partial sums}
+\noindent Let $G$ be a simple undirected graph on $V$ with $t$ vertices
+and binary adjacency matrix $M$. For $w,z\in\bin^V$ put
+\[
+   q_i(w)=w_i(Mw)_i,\qquad
+   \Omega=\{(w,z)\mid \textstyle\sum_i z_i=1\}.
+\]
+Each edge contributes twice to $\sum_i q_i(w)$, so the sum vanishes.
+A nonempty affine $B\subseteq\Omega$ is a \emph{conflict} if some
+$K\subseteq V$, $|K|\le k$, satisfies
+\[
+        \forall (w,z)\in B\quad \exists i\in K\quad z_i\ne q_i(w).
+\]
+The failing index may vary with the point. In a signed certificate
+we allow overlaps and real coefficients, requiring the pointwise identity
+\[
+       \ind_\Omega=\sum_B a_B\ind_B,\qquad
+       \text{cost}=\sum_B |a_B|.                         \tag{1}
+\]
+A partition into conflicts has cost equal to its number of parts.
+
+\sub{The parameter}
+Set $\rho(U)=\rk_{\bin}M[U,V\setminus U]$. A chain of length $s$
+goes from $\varnothing=U_0\subsetneq\cdots\subsetneq U_s=V$ with
+$|U_j\setminus U_{j-1}|\le k$. Define
+\[
+              b=b_k(G)=\min_{\text{chains}}\max_{0\le j\le s}\rho(U_j).
+\]
+At $k=1$ this is linear rank-width [O]. For a single edge, $b_1=1$
+and $b_2=0$. On that edge both products equal $w_1w_2$. With both
+equations available the entire odd slice is one conflict.
+
+\begin{theorem}\label{graph}
+Every signed certificate costs at least $2^b$. Given a minimizing
+chain of length $s$, there is one with coefficients in $\{-1,1\}$
+before combining repeated terms, of cost at most
+\[
+                         s\,2^{b+\min(k,b)+1}.
+\]
+There is also a tree partition into conflicts with at most
+$\min\{2^{(b+1)\lceil\log_2 s\rceil},\,3\cdot2^{t-k}-2\}$ leaves.
+\end{theorem}
+In particular the least signed cost is polynomial along a family
+exactly when $b=O(\log t)$, since $s\le t$. This statement concerns
+absolute coefficient mass. Counting terms alone with arbitrary
+coefficients would be a different measure. The upper bounds do not
+assume an efficient algorithm to find an optimal chain.
+
+\boxnote{\textbf{One product at a time.} At $k=1$ the minimum signed
+cost lies between $2^b$ and $4t\,2^b$. Its base-two logarithm
+therefore recovers linear rank-width to within $\log_2 t+2$.}
+
+\sub{Allowing real functions on the conflicts}
+One can also write $\ind_\Omega=\sum_j f_j$, with each $f_j$
+supported on points of $\Omega$ violating at least one equation in a
+group of size at most $k$ fixed for that function. The supports need
+not be affine. Measuring each $f_j$ by the sum of its absolute Walsh
+coefficients, the minimum total cost is between $2^b$ and $s\,2^b$
+for \emph{every} $k$. Pages 5--6 give both estimates.
+
+\topic{A sign on the cuts of small rank}
+\noindent The lower bound needs a separation between the empty and
+full cuts, even for walks that undo earlier steps. We give the
+argument for our step rule. See [FT] for related monotonicity results
+for submodular functions.
+
+\begin{lemma}\label{walk}
+Any walk from $\varnothing$ to $V$ that adds at most $k$ new
+vertices per step, with arbitrary deletions, visits a set of rank
+at least $b_k(G)$.
+\end{lemma}
+\begin{proof}
+The rank $\rho$ is symmetric by transposition and submodular because
+\[
+  \rho(U)+|U|=\dim\lin\{e_i,Me_i\mid i\in U\}.
+\]
+Indeed, quotient out the listed unit vectors. The remaining matrix is
+the transpose of the cut matrix. The dimension on the right is
+submodular by the dimension formula for two subspaces.
+
+Fix any feasible rank ceiling. Among walks below or at this ceiling
+take a shortest one, then minimize the sum of ranks along it, then
+maximize the sum of cardinalities. Suppose a step $U,W$ deletes a
+vertex. If $\rho(U\cup W)\le\rho(W)$, replace $W$ by $U\cup W$.
+The number of additions is unchanged on entry and cannot increase on
+exit. This improves the rank sum or the cardinality sum.
+
+Otherwise submodularity gives $\rho(U\cap W)<\rho(U)$. Replace
+$U$ by $U\cap W$. The number of additions cannot increase on entry
+and is unchanged on exit. This improves the rank sum. Neither
+replacement changes an endpoint, and any repeated consecutive set
+could be removed. Both cases contradict the choice of walk.
+It is therefore a chain.
+\end{proof}
+
+\sub{Separating the endpoints}
+For $b=0$ the lower bound follows by evaluating (1) at one point.
+For $b>0$ join sets of rank strictly less than $b$ when they differ
+in at most $k$ vertices. By Lemma~\ref{walk} the components containing
+$\varnothing$ and $V$ are distinct. Give $\sgncut(U)$ the value $1$
+in the first, $-1$ in the second and zero everywhere else, including
+at rank at least $b$. Complementation exchanges the two components, so
+$\sgncut(\ol U)=-\sgncut(U)$, with $\ol U=V\setminus U$.
+
+\boxnote{\textbf{Local agreement.} Fix any $K$ with $|K|\le k$.
+Two sets of rank less than $b$ that agree outside $K$ have the same
+sign. They are equal or adjacent. The partition need not specify its
+groups before we choose $\sgncut$.}
+
+\topic{One functional for all the leaves}
+\noindent For $U\subseteq V$ and $a\in\bin^V$ write
+\[
+  Q_U(w)=\sum_{i\in U}q_i(w)=w_U^{\mathsf T} M[U,\ol U]w_{\ol U},
+    \qquad
+  \chi_{a,U}(w,z)=(-1)^{a\cdot w+\sum_{i\in U}z_i}.
+\]
+Internal edges cancel in $Q_U$. Averaging first over $w_{\ol U}$
+leaves zero unless the row $w_U^{\mathsf T}M[U,\ol U]$ equals
+$a_{\ol U}^{\mathsf T}$. Thus for uniform $w$,
+\[
+    \left|\E_w(-1)^{a\cdot w+Q_U(w)}\right|\le 2^{-\rho(U)}. \tag{2}
+\]
+For a real set function $\eta$ define a linear functional by its
+values on the Walsh basis of the full cube,
+\[
+     \Lambda_\eta(\chi_{a,U})=\eta(U)\,\E_w(-1)^{a\cdot w+Q_U(w)}.
+\]
+Use $\eta=\sgncut$ from page 4. Multiplication by $\chi_{0,V}$
+complements $U$ and $Q_{\ol U}=Q_U$. Hence
+$\Lambda_\sigma(f\chi_{0,V})=-\Lambda_\sigma(f)$ for every $f$.
+This functional is supported on $\Omega$ and
+$\Lambda_\sigma(\ind_\Omega)=\Lambda_\sigma(1)=1$.
+
+\sub{Comparing with a functional that respects one group}
+Fix a conflict $B$ with group $K$ and write $J=V\setminus K$.
+For $R\subseteq J$ let $d(R)$ be the common sign of all sets $U$
+of rank less than $b$ with $U\cap J=R$, or zero if none exist.
+Local agreement makes this well defined. Put $\tau(U)=d(U\cap J)$.
+Walsh inversion on the $J$ coordinates gives
+\[
+ \Lambda_\tau(f)=\sum_{e\in\bin^J}\widehat d(e)\,\E_w f(w,q(w)+e),
+ \quad
+ \widehat d(e)=2^{-|J|}\sum_{R\subseteq J}d(R)(-1)^{\sum_{i\in R}e_i}.
+\]
+Here $e$ is extended by zero on $K$. Testing a character proves the
+formula. Every evaluation respects all equations in $K$, so
+$\Lambda_\tau(\ind_B)=0$.
+
+\sub{The bound on a single leaf}
+On each character the difference $\Lambda_\sigma-\Lambda_\tau$
+vanishes below rank $b$. At higher ranks $\sigma=0$ and $|\tau|\le1$,
+so (2) bounds the difference by $2^{-b}$. Hence
+\[
+  |(\Lambda_\sigma-\Lambda_\tau)(f)|
+           \le 2^{-b}\sum_{a,U}|\widehat f(a,U)|,
+ \qquad \widehat f(a,U)=\E_{w,z}\,f(w,z)\chi_{a,U}(w,z).
+\]
+The indicator of an affine space of codimension $r$ has $2^r$
+Walsh coefficients of magnitude $2^{-r}$ and no others, by expanding
+its independent equations. Thus $|\Lambda_\sigma(\ind_B)|\le 2^{-b}$.
+Applying $\Lambda_\sigma$ to (1) proves $1\le 2^{-b}\sum_B|a_B|$.
+More generally, any functions summing to $\ind_\Omega$, each supported
+on points violating a fixed group of at most $k$ equations, have
+total absolute Walsh mass at least $2^b$. The same comparison applies
+to each function with its own group. When $b=0$, evaluation at
+any point of $\Omega$ gives this bound directly.
+
+\topic{Constructing the certificates}
+\noindent Put $D_U=\sum_{i\in U}z_i+Q_U(w)$ in $\bin$. Along a chain,
+$D_\varnothing=0$ and $D_V=1$ throughout $\Omega$. If two consecutive
+answers differ, an odd number of indices in the increment violate
+their equations. That increment is an allowed group.
+
+\sub{A tree from the chain}
+For a cut of rank $r$ the row $w_U^{\mathsf T}M[U,\ol U]$ takes
+$2^r$ values. Query $r$ independent coordinates. Once the row is fixed,
+$D_U$ is affine, so one further query suffices.
+
+Keep an interval with left answer zero and right answer one. Read a
+middle cut and keep a half whose endpoints differ. The answers inside
+need not be monotone. After at most $\lceil\log_2 s\rceil$ rounds
+of at most $b+1$ queries, only one increment remains.
+
+\sub{A shorter signed description}
+View each answer as the integer zero or one. On $\Omega$ we have
+\[
+            1=\sum_{j=1}^s (D_{U_j}-D_{U_{j-1}}).
+\]
+Fix both rows and answers for a difference. Only the two unequal
+answer pairs contribute, with coefficients $+1$ and $-1$. Intersect
+with $\Omega$ to get at most $2^{2b+1}$ nonempty affine conflicts.
+
+Alternatively fix the earlier row and the bits of $w$ in the increment
+$K=U_j\setminus U_{j-1}$. The earlier answer and the change modulo
+two, $\sum_{i\in K}(z_i+q_i(w))$, are now affine since each $w_i$
+in $K$ is fixed. The two unequal answer pairs cost at most $2^{b+k+1}$
+terms. Taking the cheaper option at each step gives (1).
+
+\sub{The cost with arbitrary local functions}
+Take $f_j=\ind_\Omega(D_{U_j}-D_{U_{j-1}})$. Each sign $(-1)^{D_U}$
+has absolute Walsh mass at most $2^{\rho(U)}$. Indeed on each of
+the $2^{\rho(U)}$ row fibers it is an affine sign. The fiber indicator
+has mass one, unchanged by a sign and a frequency shift. Each
+difference is half the difference of two signs in reverse order.
+Multiplying by $\ind_\Omega=(1-\chi_{0,V})/2$ cannot increase mass.
+Thus $\sum_j\|\widehat f_j\|_1\le s\,2^b$.
+
+\sub{A tree when nearly all equations fit}
+On each of $L=t-k$ indices query $w_i$, then the now affine test
+$z_i=q_i(w)$. Discard each failure by that index. Every survivor
+must fail among the last $k$ indices by parity, so discard by that
+group. The leaf bound obeys $T(0)=1$ and $T(L)=2+2T(L-1)$,
+giving $T(L)=3\cdot2^L-2$ for every graph.
+
+\topic{A family with large rank across every cut}
+\noindent For $t=d^2$ take the Margulis--Gabber--Galil graph on
+$(\mathbb Z/d\mathbb Z)^2$. Its eight neighbors come from the maps
+\[
+  (x,y)\mapsto(x+2y+j,y),\qquad (x,y)\mapsto(x,y+2x+j)
+             \qquad(j=0,1)
+\]
+and their inverses. Keep the simple undirected support $G_d$ after
+deleting loops. In particular we do not reduce multiplicities modulo
+two when forming $M$.
+
+\begin{lemma}\label{expander}
+For $d\ge2$ every $U\subseteq V$ satisfies
+$\rho(U)\ge c\min\{|U|,t-|U|\}$, where $c=(8-5\sqrt2)/2048$.
+\end{lemma}
+\begin{proof}
+The second adjacency eigenvalue of the original regular multigraph is
+at most $5\sqrt2$ [HLW, Construction 8.1 and Theorem 8.2].
+Apply its Laplacian to the indicator of $U$ minus its mean. The
+quadratic form counts crossing edges with multiplicities and is at
+least $(8-5\sqrt2)|U|(t-|U|)/t$. Passing to simple support retains
+at least one eighth of this many edges.
+
+Use only the bipartite graph of crossing edges. Take an edge and
+delete all edges incident to a neighbor of either endpoint. At most
+$2\cdot8^2$ edges disappear at each step. The selected edges give
+an identity minor of the cut matrix after reordering. Now use
+$|U|(t-|U|)/t\ge\min\{|U|,t-|U|\}/2$.
+\end{proof}
+
+\lead{Consequence for all group sizes}
+Write $L=t-k$. For $L>0$, the first cut of a chain with size at
+least $L/2$ has size at most $L/2+k=t-L/2$. Consequently
+$b_k(G_d)\ge cL/2$, also true for $L=0$. Even the signed cost is
+at least $2^{cL/2}$.
+
+\sub{A clause application}
+Encode the equations $z_i=q_i(w)$ and $\sum_i z_i=1$ using separate
+binary XOR trees for the neighbor sums and the total. Assert the
+total by a unit clause. Exclude each false row of each gate table by
+a clause. This gives an unsatisfiable formula with $O(t)$ variables
+and clauses, width at most three and bounded occurrences since
+each input feeds at most eight neighbor sums and its own product. In a Hitting$(\oplus)$ refutation [F], affine parts partition
+all assignments and each part falsifies a fixed original clause.
+Restrict to $\Omega$ and set all XOR wires to their intended values.
+This substitution is affine. Each nonempty inverse image must falsify
+a product clause, so gives a conflict with $k=1$. The refutation
+therefore needs $2^{\Omega(t)}$ parts.
+
+\topic{A circuit with few rejections}
+\noindent For each sufficiently large $m$ choose the parameters
+\[
+ \begin{aligned}
+ h&=\lfloor\sqrt m\rfloor,\quad n=m-h-1,\quad
+ B=\lceil\log_2 m\rceil,\\
+ d&=\lfloor\sqrt{h+1-8B}\rfloor,\quad t=d^2,\quad r=h+1-t .
+ \end{aligned}
+\]
+Thus $r\ge8B$ and $t=(1-o(1))h$. Use inputs $(p,a,w)$ of lengths
+$n,r,t$. Divide $p$ and $a$ separately into consecutive blocks of
+$B$ bits, shortening each last block if necessary. A block is occupied
+when at least one of its bits is one. Let $W$ and $H$ indicate at
+least three and at least four occupied blocks, respectively.
+Write $v=W+H$. Call the subcircuit on $(p,a)$ the guard.
+
+\sub{The marked products}
+Use the adjacency matrix of $G_d$. With $Z_i$ the actual outputs
+of the $t$ marked products, the circuit computes
+\[
+      Z_i=w_i\big((Mw)_i+v\big),\qquad F=W+\sum_{i\in V} Z_i.
+                                                               \tag{3}
+\]
+All further operations on $w$ or the marked outputs are XOR gates.
+The circuit uses the separate products in (3). On actual runs each
+edge cancels in the sum, giving
+\[
+                   F=W+v\sum_{i\in V}w_i.                      \tag{4}
+\]
+
+\sub{Rejections and essential inputs}
+Up to two occupied blocks give rejection, exactly three give
+rejection for odd $w$, and four or more give acceptance. This
+includes rejection at every input of Hamming weight at most two.
+If there are $g$ blocks in total, the number of zeros is at most
+\[
+      2^t\sum_{j=0}^3\binom gj 2^{Bj}\le 2^t\,32m^6\le2^h,
+\]
+using $g\le m$, $2^B\le2m$ and $h-t\ge8B-1$ for large $m$.
+Every bit of $p,a$ matters with two other blocks occupied and
+$w=0$. Every bit of $w$ matters with exactly three occupied blocks.
+Each marked product also matters. With $v=0$, set just its vertex
+and one neighbor to one in $w$. Replacing that product by zero
+changes the output.
+
+\sub{Gate count}
+Block ORs use $m-t-g$ gates. Keep four threshold indicators.
+Update them in descending order, using one OR for the first and one
+AND and one OR for each of the others. This costs $7g$ gates plus
+initialization. Starting each row at $v$ takes at most eight XORs
+per row, followed by one product and one output XOR. The total is
+at most $m+6g+9t+O(1)=m+o(m)$, below $5m$ for large $m$.
+
+\topic{Why one omitted prefix is enough}
+\begin{theorem}\label{transfer}
+For (3) and any $1\le k\le t$, a successful certificate as on page 2
+needs at least $2^{c(t-k)/2}$ discarded leaves. A tree with at most
+$3\cdot2^{t-k}+4$ total leaves suffices, with report volume sum
+$15/16$.
+\end{theorem}
+\begin{proof}
+First consider any affine identity of actual runs with no restriction
+on the output. After substituting the XOR wiring and evaluating the
+guard circuit on $(p,a)$ it reads
+\[
+                 \sum_i u_i Z_i + \ell(w)+g_0(p,a)=0
+\]
+for a linear $\ell$. Take two guard settings with different $v$,
+keep $w$ unchanged and add the two identities. Then $u\cdot w$ is
+constant for all $w$, hence $u=0$. The remaining identity holds
+for arbitrary formal outputs $z$ whenever the guard is correct.
+
+Now take \emph{any} omitted prefix. Set $a$ to all ones. Regardless
+of the prefix, $W=H=1$ and $v=0$. Evaluate the guard exactly, insert
+formal bits $z$ in place of $Z$ and fill the XOR wires by their affine
+expressions. Output zero is exactly $\sum_i z_i=1$. This gives an
+affine map from $\Omega$ into the root, respecting all unmarked
+equations and every allowed affine identity. No report can meet its
+image. Nonempty inverse images partition $\Omega$, and each discard
+pulls back to a conflict on its designated group. Apply
+Theorem~\ref{graph} and Lemma~\ref{expander}.
+
+For the upper bound query one prefix bit from each of four distinct
+blocks. Report at the first zero. On the all-one branch query $W$
+and $H$, discarding either failure by the unmarked equations.
+The remaining branch has $(w,z)\in\Omega$ and $v=0$. Apply the last
+tree of page 6 to $(w,z)$. This adds at most $3\cdot2^{t-k}-2$
+leaves to the four reports and two guard failures.
+The four projections have sizes at most $2^{-j}$ in relative terms
+for $1\le j\le4$. They attain these sizes since every prefix has
+a formal extension with $a$ all ones and $z$ odd.
+\end{proof}
+
+\boxnote{\textbf{One derived product suffices.} Summing (3) and
+pairing edge terms derives $\sum_i z_i=v\sum_i w_i$ on actual
+runs. With this additional equation the all-one branch closes as soon
+as the guard is known. There are at most $8t$ edge terms to pair. Allowing this derived equation changes the
+discard rule.}
+
+\topic{Checks and sources}
+\noindent Run \texttt{python3 check\_affine\_leaves.py} with assertions
+enabled. Compare the output with \texttt{affine-leaf-results.txt}.
+The script uses Python 3.10 or later and integer arithmetic throughout.
+
+\sub{Finite checks}
+\begin{itemize}
+\item On all $1\,099$ labeled simple graphs with one through five
+vertices, dynamic programming minimizes the height of a chain.
+A separate search allows arbitrary steps of symmetric difference
+at most $k$. The checks compare the thresholds for $5\,405$
+graph and group-size pairs. They also test (2) at every frequency
+and check $70\,080$ choices of the group for local sign agreement.
+\item On three vertices the odd slice has dimension five. The script
+lists all $2\,451$ nonempty affine subspaces. For each graph and
+group size with positive width, it builds the signed point weights
+by a Walsh transform and tests the absolute mass bound on all
+conflicts. This gives $10\,321$ conflict checks.
+\item On a five-cycle the script constructs both trees and the signed
+certificate for every $k$. It checks all points of $\Omega$, affine
+dimensions, the signed sum and the size bounds, including the
+Walsh mass of the local functions. For $k=1$ it uses 44 signed
+terms, within the improved upper bound of 80.
+\item At $m=50\,625$ the generated circuit has $70\,208$ binary gates
+and $81$ marked products. The check counts zeros by multiplying
+the block generating factors $1+(2^{\text{block length}}-1)x$
+through degree three, using (4). It separately evaluates 30 inputs
+and five settings with formal product overrides. Only these
+sampled runs use the gate simulator.
+\end{itemize}
+
+\sub{Related results and inputs to the proof}
+\begin{description}[leftmargin=2em,labelsep=.5em,font=\color{ink}\bfseries]
+\bibformat
+\item[{[F]}] Y. Filmus, E. A. Hirsch, A. Riazanov, A. Smal and M. Vinyals.
+\doi{10.4230/LIPIcs.ITCS.2024.48}{Proving Unsatisfiability with Hitting
+Formulas}. Section 6 gives an exponential lower bound for
+Hitting$(\oplus)$ using a different construction.
+\item[{[FT]}] F. V. Fomin and D. M. Thilikos.
+\doi{10.1016/S0166-218X(02)00459-6}{On the monotonicity of games
+generated by symmetric submodular functions}.
+\item[{[HLW]}] S. Hoory, N. Linial and A. Wigderson.
+\doi{10.1090/S0273-0979-06-01126-8}{Expander graphs and their
+applications}. Chapter 8 supplies the spectral estimate.
+\item[{[O]}] S. Oum. Rank-width, algorithmic and structural results.
+\arx{1601.03800}.
+\end{description}
+
+\sub{Research roles and review}
+\noindent Nicolas Breuillaud coordinates Kernel R and sets its research
+priorities. ChatGPT (OpenAI) developed the arguments in this note,
+wrote the text and implemented the checks. The proofs await independent
+review. No claim of priority or formal verification is made.
+\end{document}
