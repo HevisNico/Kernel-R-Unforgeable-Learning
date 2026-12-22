@@ -170,7 +170,9 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 
 ## Further reading
 
-- **Can the delay grow with the network?** [Theorem C of *The continuity of lived experience*](../continuity-of-experience/continuity.pdf#page=7) rules out a positive rate at diverging delay when the stationary law admits an exact reset of bounded radius in the binary final-noise model. The [general question](../preprints/hidden-memory-on-graphs.pdf#page=41) remains open.
+- **Where is the expanding fraction?** The [short core paper](../canonical-core/README.md) locates it in a local limit. The [cycle experiment](../cycle-observations/README.md) asks how much of that geometry can be inferred from a recording when the graph is unknown.
+- **What if every site also receives a common signal?** [Shared randomness](../shared-randomness/README.md) compares a cap on fair bits, an entropy budget and a limit on the number of possible signals.
+- **Can the delay grow with the network?** [Theorem C of *The continuity of lived experience*](../continuity-of-experience/continuity.pdf#page=7) rules out a positive rate at diverging delay when the stationary law admits an exact reset of bounded radius in the binary final-noise model. [Drawing one frame](../one-frame-sampling/README.md#the-sampling-question) bounds the cost of sampling intermediate states if memory does persist. The [general question](../preprints/hidden-memory-on-graphs.pdf#page=41) remains open.
 - **What if each laboratory sees alternate frames?** [The two-laboratory papers](../seeing-times-arrow/README.md) compare one recording with independent pairs. On a single recording the separate optimum for hidden time asymmetry stays the same, while hidden one-step mutual information is capped at $\theta/2$ bits per site.
 - **What can one use of a hidden channel replace?** [*What does the graph decide?*](../hidden-channel-replacement/README.md) uses the same graph fraction in a simulation and transmission theorem. Its [Lean guide](../hidden-channel-replacement/README.md#lean-4-proofs) separates the exact local result from the other observation rules.
 
@@ -181,6 +183,8 @@ The counterexamples on a nonhyperfinite family use **some** fixed range and floo
 - [#130](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/130) proves upper bounds at vanishing error for [one deadline](../../learning-manufacture/lean/IrrevBridgeTheorem.lean#L56) and [several deadlines](../../learning-manufacture/lean/IrrevBridgeDeadlines.lean#L495) in *The cost of hidden memory on graphs* under uniform stationarity and exact local privacy. It also proves the [exact maximum time asymmetry](../../learning-manufacture/lean/IrrevBridgeTheorem.lean#L74) under those assumptions. [#133](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/133) supplies the matching constructions. Together they establish the vanishing-error [capacity for one deadline](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L284), the [rate region for several deadlines](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L190) and the [identity relating capacity to time asymmetry](../../learning-manufacture/lean/IrrevBridgeAchTheorem.lean#L291).
 
 Theorems 1 and 2 use uniform stationarity and exact local privacy in Lean. The relaxation in Theorem 7 and the results on pp. 26–40 of the revised second version, including the optimized stationary law in Theorem 8 and the reversible example in Corollary 10, remain outside these proofs.
+
+For the shared-signal extension, [#147](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/147) covers parts of Theorem 1, Theorem 10 and Proposition 13. See the [statement-by-statement guide](../shared-randomness/README.md#lean-4-coverage). The geometric core and the cycle experiment have separate manuscript proofs.
 
 ## Reproduce the checks
 

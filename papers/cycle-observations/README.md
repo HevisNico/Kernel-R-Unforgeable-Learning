@@ -8,6 +8,8 @@ Kernel R · 20 December 2026 · Research manuscript for review
 
 ## Where is the expanding fraction?
 
+For the geometry alone, start with [*A canonical core for local expansion*](../canonical-core/article/paper.pdf) and its [annotated literature review](../canonical-core/review/paper.pdf). The [guide](../canonical-core/README.md) explains the finite comparisons. The connection to [hidden memory](../../RESEARCH.md#local-observations-and-the-arrow-of-time) uses Theorem 28 below.
+
 Pick a site uniformly in each network. If the statistics of every fixed-radius view converge, the resulting random rooted graph has a canonical region $\mathcal K$. Theorem 25 identifies its mass with the expanding fraction of the family.
 
 $$

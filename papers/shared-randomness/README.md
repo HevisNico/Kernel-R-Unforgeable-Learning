@@ -4,7 +4,7 @@
 
 Kernel R · 20 December 2026 · Research manuscript for review
 
-[Paper, 26 pages](paper.pdf) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Prior work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=26)
+[Paper, 26 pages](paper.pdf) · [Lean 4 coverage](#lean-4-coverage) · [LaTeX](paper.tex) · [Finite checks](check.py) · [Expected output](checks.txt) · [Prior work](priority.md) · [Search log](search-log.md) · [Research roles and AI use](paper.pdf#page=26)
 
 Every group of $k$ moving sensors sees independent fair bits. If every lamp also receives one fresh common signal per step, how much of yesterday can the whole row remember?
 
@@ -30,7 +30,22 @@ A path and a collection of isolated sites both have $\theta=0$. With a superline
 
 The signal is internal to the device, refreshed independently at every step and hidden from direct observation. Each site can also access fresh local seeds and inputs within a fixed graph radius. All sites undergo independent final flips of fixed probability $0<p<1/2$. Observers receive exact laws. The graph and rule may vary with the observation width. Take the supremum over graphs first, then the limit superior as $k$ increases, then the supremum over finite radii.
 
-The baseline lower bounds use [Kernel R, How much irreversibility can local observations miss?, Theorem 1](../local-arrow-of-time/capacity.pdf#page=5). The new arguments are mathematical proofs in the manuscript. They have not been independently reviewed or formalized in Lean. Existing Lean checks in this repository do not certify these extensions. The paper concerns statistical time reversal. A physical heat interpretation would require additional assumptions.
+The baseline lower bounds use [Kernel R, How much irreversibility can local observations miss?, Theorem 1](../local-arrow-of-time/capacity.pdf#page=5). The paper concerns statistical time reversal. A physical heat interpretation would require additional assumptions.
+
+## Lean 4 coverage
+
+The proof-status note on [page 26](paper.pdf#page=26) predates [PR #147](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/147). The 38 modules added there formalize parts of the manuscript in [`Irrev.Share`](../../learning-manufacture/lean/IrrevShareModel.lean#L72). The [build and axiom audit](../../RESEARCH.md#reproduce-a-build) cover those statements. Independent review of the manuscript remains open.
+
+Here $k$ is the observation width, $\alpha$ the prediction order and $\beta$ the entropy order used to price the signal.
+
+| Paper | What Lean covers |
+| --- | --- |
+| [Theorem 1, sufficiency](paper.pdf#page=4) | [Memory and ambiguity](../../learning-manufacture/lean/IrrevShareLimitMemory.lean#L336) under a sublinear Shannon bound. For prediction from panels, [sublinear fair bits](../../learning-manufacture/lean/IrrevShareLimitPredict.lean#L625) suffice at every order. A sublinear $H_\beta$ budget suffices [below order one for any $\beta>0$ and at order one for $0<\beta\le1$](../../learning-manufacture/lean/IrrevShareLimitRenyi.lean#L426). Above order one the proof assumes the entropy budget is [eventually zero](../../learning-manufacture/lean/IrrevShareLimitZero.lean#L76). |
+| [Theorem 1, necessity](paper.pdf#page=4) | [Memory on paths](../../learning-manufacture/lean/IrrevShareThm10Necessity.lean#L346) has positive limit superior if $b_k\ge\delta k$ infinitely often for some $\delta>0$, for fair bits or an entropy budget of any positive order. |
+| [Theorem 10](paper.pdf#page=17) | The [fair-bit](../../learning-manufacture/lean/IrrevShareThm10Main.lean#L169) and [entropy](../../learning-manufacture/lean/IrrevShareThm10Main.lean#L203) results cover paths and edgeless graphs of every size. They use $\limsup_k b_k/k=\infty$ and a limit superior for the rates. The optima for different tasks are separate. |
+| [Proposition 13](paper.pdf#page=22) and [three-site example](paper.pdf#page=23) | [Finite identification](../../learning-manufacture/lean/IrrevShareMomentMain.lean#L52), [prediction at every order](../../learning-manufacture/lean/IrrevShareMomentLimit.lean#L110) with $1\le m(k)=o(k)$ signal values, and [agreement of all two-site panels](../../learning-manufacture/lean/IrrevShareMomentExample.lean#L280) from distinct kernels. |
+
+**Outside this formalization.** For Theorem 1, the time-asymmetry entries, the middle row for $\beta>1$, necessity beyond the path memory result and prediction using all movable records remain manuscript arguments. Lean checks some ingredients of Theorem 2. The rare-update construction, the phase formula and Proposition 12 remain outside the formalization.
 
 ## Reproduce
 

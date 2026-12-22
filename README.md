@@ -8,7 +8,7 @@ This research began with [*The Reset Operator*](https://zenodo.org/records/23176
 
 The [Kernel R learning cell](https://github.com/HevisNico/kernel-R/blob/main/model/CELL.md#main-unit) implements this idea by closing its input gate when it fires. In the [network model](https://github.com/HevisNico/kernel-R), we can predict the final memory before training starts. Can we work backwards from the final weights to tell which examples the learner saw?
 
-[Selected results](#selected-results) · [Research guide](RESEARCH.md) · [Papers](RESEARCH.md#manuscripts) · [Open problems](RESEARCH.md#open-problems) · [Run Lean 4](RESEARCH.md#verification) · [AI use](#research-roles-and-ai-use) · [Independent review](#independent-review)
+[Graph invariant and memory](#what-can-a-graph-hide) · [Selected results](#selected-results) · [Research guide](RESEARCH.md) · [Papers](RESEARCH.md#manuscripts) · [Open problems](RESEARCH.md#open-problems) · [Run Lean 4](RESEARCH.md#verification) · [AI use](#research-roles-and-ai-use) · [Independent review](#independent-review)
 
 ## Can we omit the only example that changed the weights?
 
@@ -33,7 +33,17 @@ Both runs end at $(1,1)$. The final weights alone cannot distinguish the two his
 
 **How many bits can replace one use of the network?** Alice chooses the input. Bob reads the output. If they share randomness, how many bits must Alice send for Bob to simulate what he would see? The [replacement theorem][replacement-guide] connects that cost to the best transmission rate.
 
+## What can a graph hide?
+
+Join a path and an expander of the same size by one edge. Let both grow. The [expanding fraction $\theta$](RESEARCH.md#local-observations-and-the-arrow-of-time) is $1/2$. In the local noise model, this halves the best hidden one-step memory rate relative to an expander at the same noise level.
+
+- **Where is that half?** The [eight-page note](papers/canonical-core/article/paper.pdf) identifies a canonical core when local neighbourhoods converge in distribution. [What can a recording reveal](RESEARCH.md#the-expanding-fraction-and-its-location) if the graph itself is hidden?
+- **When does $\theta$ stop predicting the rate?** Give every site the same fresh random signal. [Paths and isolated sites](RESEARCH.md#shared-randomness-inside-the-network) both have $\theta=0$, yet with enough shared bits both reach the maximum one-step memory rate allowed by the noise.
+- **Can a machine keep a distinction that an observer never sees?** Start with the [four-state example](papers/one-frame-sampling/continuation/paper.pdf#page=7), then explore [memory, actions and hidden histories](RESEARCH.md#actions-and-hidden-histories).
+
 ## Selected results
+
+Kernel R is a public research repository. The [research guide](RESEARCH.md#manuscripts) includes exploratory notes alongside these ten selections. **Lean 4** checks the linked formal statements under their hypotheses. **Finite checks** reproduce specific calculations. The remaining arguments are in the manuscripts and are open to independent review.
 
 | Paper | Main result | Proof status |
 | --- | --- | --- |
@@ -62,7 +72,7 @@ Nicolas Breuillaud coordinates Kernel R and sets its research priorities. **Clau
 
 ## Independent review
 
-Lean checks the linked formal statements under their stated assumptions.
+The [verification guide](RESEARCH.md#verification) links the formal statements and explains their scope. A passing build alone cannot establish that a formal statement matches its intended interpretation in a paper.
 
 [Open an issue](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/issues/new) or comment on a [pull request](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pulls) to report a checked lemma, a possible gap or prior work. Include your name and affiliation if you’d like credit.
 
