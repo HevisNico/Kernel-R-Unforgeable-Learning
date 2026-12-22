@@ -1,0 +1,1296 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Can a fading trace call itself back?},
+pdfsubject={Autonomous response, quiet excursions and the cost of improving recall}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Can a fading trace call itself back?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 21 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\bQ}{\overline Q}
+\newcommand{\bJ}{\overline J}
+\newcommand{\SSS}{\mathcal S}
+\newcommand{\VV}{\mathcal V}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Dynamics \enspace / \enspace Probability}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Can a fading trace call itself back?\par}
+\vspace{6pt}{\large\itshape When faster relaxation brings an earlier action back\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}21 December 2026\hfill Research roles and AI use on page 20}
+
+\sub{Abstract}
+An action ends. The system goes quiet. Can the very process by which
+it loses a record of that action make it perform the action again?
+A record can decay in complete isolation. We therefore ask what
+coupling suffices, and what one would have to change to test the
+word \emph{make}.
+
+In a symmetric linear relaxation, a nonzero state written through
+a port must give a signal back through that port. This holds even
+when the port is silent at release. The past input gives a quantitative
+lower bound on the peak of the free response. In discrete time we
+find the largest possible first signal after exact silence and give a
+path on which faster dissipation makes that signal larger.
+
+For repeated actions we study a stationary Markov chain. We record
+the acts on either side of each quiet interval. We speed up mixing
+between two quiet states, keeping the entrance and exit rates fixed.
+
+\band{The probability of repeating the act increases precisely when
+the difference between the two states' predictions of the past
+has negative inner product with their difference in predictions
+of the future. The test works for every positive size of the change.}
+
+At detailed balance, entry information about the act favours repetition
+and faster mixing can only reduce that advantage or leave it unchanged.
+Away from balance, an increase of $\delta$ requires at least $4\delta$
+nats of path irreversibility per original quiet interval. A second
+bound uses two time bins, even when the visible sequence looks
+the same in either direction.
+
+{\small\color{slate}Companion to \href{\src/blob/670a0b00d9f82781f30939767db94a81cf2c26ff/papers/one-frame-sampling/actions.md}{Can a record guide the next action?}
+\enspace / \enspace \hyperref[app:source]{First attribution and later returns, p.~21}}
+
+\pg{What would count as reading?}
+A trace can be accessible to someone who knows where to look and
+have no effect on the system that carries it. Even an effect on
+behaviour leaves a question. Who arranged for the system to look?
+
+We fix the observable before the experiment. In one model it is the
+physical port through which the system was driven. In the other it
+is the next visit to a set of active states. The equations run without
+a command to read, a scheduled restart or a rule that puts the old
+value back. We use the earlier act to score what happens. It is
+unavailable as an extra input to the dynamics.
+
+\sub{Three tests}
+\begin{enumerate}
+\item \textbf{Return.} Can a silent port produce a signal whose sign
+or direction depends on the earlier drive?
+\item \textbf{Use.} Does the next act agree with the last act more often
+than it would if we exchanged the states left behind by different acts?
+\item \textbf{Cause.} If we speed up loss of a particular internal
+distinction, does the agreement increase? Does the next act also
+come sooner?
+\end{enumerate}
+
+These tests separate a response, the choice of action and the time of
+action. For example, an autonomous source of random opportunities
+can have constant rate while the act chosen at each opportunity
+depends strongly on how much of a trace has faded.
+
+\sub{A counterexample with a writable trace}
+Drive $\dot a=-a+u$, $\dot z=a-z$ through $a$ and observe $a$.
+With $u=0$ the energy $(a^2+z^2)/2$ decreases strictly off the origin
+since its derivative is $-a^2+az-z^2$. The impulse response of the
+state at age $t$ is $e^{-t}(1,t)^\top$. Two ages span the plane, as
+do two sufficiently narrow pulses. A drive can leave $(a,z)=(0,1)$.
+Thereafter the port stays silent forever as $z$ fades.
+
+\band{Every positive result below needs a path back to the place
+where an act can occur. The mere loss of energy or information
+supplies no such path.}
+
+\pg{A port that must answer}
+Let $x\in\R^n$, $u,y\in\R^m$ and
+\[
+  \dot x=-Lx+Bu,\qquad y=B^\top x,\qquad L=L^\top>0 .
+\]
+This is a symmetric relaxation with the same port for work in and
+signal out. Indeed $\tfrac12(d/dt)\|x\|^2=u^\top y-x^\top Lx$.
+Start at rest at $-T$, use an integrable drive until time zero and
+then let the system run freely. Write $z=x(0)$.
+
+\key{Proposition 1} For the actual free output,
+\[
+   \int_0^T u(-t)^\top y(t)\,dt=\|z\|^2.                         \tag{1}
+\]
+If $z\ne0$ and $B^\top z=0$, a signal must therefore appear during
+$(0,T]$, with peak norm at least $\|z\|^2/\int_0^T\|u(-t)\|\,dt$.
+Two drives with different final states satisfy the same statement
+for their differences if their outputs agree at release.
+
+\key{Proof} Variation of constants and symmetry give
+\[
+ z=\int_0^T e^{-Lt}Bu(-t)\,dt,\qquad
+ y(t)=B^\top e^{-Lt}z\quad(t\ge0).
+\]
+Take the inner product of the first formula with $z$. Bound the
+integrand in absolute value by the product of norms. Linearity
+gives the last assertion.\End
+
+\sub{Where the time reversal occurs}
+Only the proof pairs a measured signal with the earlier drive in
+reverse order. The dynamics never receive this drive again. The
+identity is the adjoint relation between a reachability map and
+an observation map in this symmetric realization [\rcite{1}].
+
+A zero output at release is a preparation condition. For one
+nonzero scalar port, $B^\top e^{-Lt}B$ is strictly positive.
+A drive of one sign alone cannot prepare such a cancellation.
+Also, a free linear output is analytic. Exact silence on a time
+interval of positive length would force permanent silence.
+The next example starts at a zero crossing.
+
+There is a direct control. With $L=\ell I$ after release and
+$\ell>0$, any silent $z$ remains silent as it dissipates. With the
+original symmetric $L$, an imperfect cancellation still gives an
+increase in output norm if the lower bound in Proposition 1
+exceeds $\|B^\top z\|$. The integral identity holds for any $z$
+written through this port, including imperfect preparations.
+
+\pg{How large can the return be?}
+Suppose $B^\top B=I$ and $aI\le L\le bI$ with $a>0$. If
+$B^\top z=0$, subtract $\tfrac12(e^{-at}+e^{-bt})I$ from
+$e^{-Lt}$ in the output formula. The spectral theorem gives
+\[
+  \|y(t)\|\le \tfrac12(e^{-at}-e^{-bt})\|z\| .
+\]
+For $\kappa=b/a>1$ the peak factor is
+$\tfrac12(1-1/\kappa)\kappa^{-1/(\kappa-1)}$, attained at
+$t=\log(\kappa)/(b-a)$. Equal decay rates give zero.
+
+\key{Sharpness} Use two modes of rates $a,b$ with the unit port
+along their sum and $z$ along their difference, both normalized.
+These modes are reachable since the two impulse responses at
+distinct ages span the plane. For $a=1$, $b=3$ write the system
+in port coordinates as
+\[
+ \dot x_1=-2x_1+x_2,\qquad \dot x_2=x_1-2x_2,\qquad y=x_1.
+\]
+At $(0,1)$ the output is $(e^{-t}-e^{-3t})/2$. Negating the
+state negates the entire response.
+\begin{center}
+\begin{tikzpicture}[x=3.78cm,y=11.2cm,font=\footnotesize\sffamily]
+\draw[linec] (0,0) -- (3.4,0) (0,0)--(0,.224);
+\foreach \x in {0,1,2,3} \draw[linec] (\x,0)--++(0,-.005) node[below,slate]{\x};
+\foreach \y in {.1,.2} \draw[linec] (0,\y)--++(-.02,0) node[left,slate]{\y};
+\draw[teal,very thick,samples=110,domain=0:3.35] plot (\x,{.5*(exp(-\x)-exp(-3*\x))});
+\draw[rust,dashed] (.549306,0)--(.549306,.19245);
+\fill[rust] (.549306,.19245) circle (1.9pt);
+\node[right,navy] at (.62,.198){Peak $1/(3\sqrt 3)$ at $t=(\log 3)/2$};
+\node[right,teal] at (1.8,.112){Free port signal};
+\node[below,slate] at (3.32,0){$t$};
+\end{tikzpicture}
+\end{center}
+The crossing itself can occur in free motion. From $(-1,2)$ the
+first coordinate is $(e^{-t}-3e^{-3t})/2$. It crosses zero at
+$(\log 3)/2$, then becomes positive. No switch occurs at the
+crossing. This is a simple two-rate analogue of the Kovacs
+hump [\rcite{2}]. Since $\|x(t)\|\le e^{-at}\|z\|$, one relaxation
+cannot sustain repeated peaks of fixed size.
+
+\pg{An exact gap with no request to read}
+Consider a discrete relaxation $x_{k+1}=Px_k+Bu_k$ with
+$P=P^\top$, spectrum in $[a,b]\subset[0,1)$, $a<b$, and
+$B^\top B=I$. Start from rest. Number the writing inputs $u_j^*$
+by their age in steps at release, so $z=\sum_{j=0}^m P^j B u_j^*$.
+Thereafter the port gives $y_k=B^\top P^k z$ with no input.
+As in (1), $\sum_{j=0}^m (u_j^*)^\top y_j=\|z\|^2$. A nonzero
+writable state must answer by step $m$.
+
+\key{Theorem 2} Suppose $y_0=\cdots=y_{d-1}=0$ for $d\ge1$.
+For any integer $n\ge d$ the sharp bound over these systems is
+\[
+  \frac{\|y_n\|}{\|z\|}\le
+  \min_{\deg p<d}\max_{a\le t\le b}|t^n-p(t)|,\qquad z\ne0 .
+\]
+For each $n$ a path with $d+1$ sites attains equality. In particular
+the largest possible first signal at step $d$ is
+\[
+                  2\left(\frac{b-a}{4}\right)^d\|z\| .
+\]
+
+\key{Proof} We have $B^\top p(P)z=0$ for each candidate $p$.
+Subtract it and use the spectral theorem. For $n=d$ the error
+polynomial is monic. Rescaling the degree $d$ Chebyshev polynomial
+from $[-1,1]$ to $[a,b]$ gives the stated minimum [\rcite{10}].
+
+For general $n$ a minimizer exists by finite dimensionality.
+The best error alternates in sign at $d+1$ ordered points $t_i$
+of maximum absolute error. To see necessity, the extreme set is
+finite since the error is a nonconstant polynomial. With fewer
+than $d$ sign changes on that set, put a simple root between
+successive opposite signs. The product of these linear factors,
+with suitable overall sign, agrees in sign with the error on the
+extreme set. Adding a sufficiently small positive multiple to
+the approximant reduces the absolute error near the set, while
+the compact remainder has slack. This contradicts optimality. Set
+\[
+       l_i=1/\prod_{j\ne i}(t_i-t_j),\qquad
+       w_i=|l_i|/\sum_j |l_j| .
+\]
+The signs alternate. By the leading coefficient in Lagrange
+interpolation, $\sum_i l_i p(t_i)=0$ whenever $\deg p<d$.
+Use $P=\diag(t_i)$, a single port $B_i=\sqrt{w_i}$ and
+$z_i=\operatorname{sign}(l_i)\sqrt{w_i}$. Both vectors are unit.
+The low moments vanish and the signed error contributions at
+step $n$ all agree in sign. This gives equality.
+
+\pg{How the trace chooses the delay}
+Orthonormalize $B,PB,\ldots,P^d B$ in that order. They are
+independent by the Vandermonde determinant, so $z$ is writable.
+In the resulting basis $B$ is the first site and $z$ is the last
+up to sign, since it is orthogonal to the first $d$ vectors.
+Multiplication by $P$ advances the span by at most one dimension.
+Symmetry makes the matrix tridiagonal with positive adjacent
+entries on choosing the basis signs. Its diagonal is nonnegative.
+This proves the path assertion of Theorem 2.\End
+
+\sub{A network that attains the first signal bound}
+Take $w=(b-a)/4$ and $P=(b-2w)I+wH$ on sites $0,\ldots,d$.
+For $d\ge2$ let $H$ have zero diagonal and symmetric weights
+$\sqrt2$ on the two end edges of a path and $1$ on every other
+edge. For $d=1$ the sole weight is $2$. The positive vector with
+end entries $1$ and interior entries $\sqrt2$ is an eigenvector of
+$H$ of eigenvalue $2$. Scaling by its entries gives row sums $2$,
+so the spectrum of $H$ lies in $[-2,2]$.
+
+Write through site $0$ and leave $z=\pm e_d$. The first $d$
+outputs vanish by distance. The only walk from $d$ to $0$ in
+$d$ steps gives $y_d=\pm2w^d$. Leaving the trace at a nearer
+site in the very same network brings the first response forward.
+Every site is writable since the successive powers on $e_0$
+have a new nonzero coordinate at each step.
+
+\band{Hold $b$ fixed and increase $w$ up to $b/4$. Every mode
+loses at least as much squared amplitude per step since the
+eigenvalues $b-w(2-\lambda_i(H))$ stay nonnegative and decrease
+weakly. Yet the first signal grows strictly.}
+
+As a control, after the same preparation set $w=0$. The trace
+still decays, but the port never answers. Preparing the remote
+site can itself be costly. With only ages $0,\ldots,d$ the oldest
+input must have magnitude $1/(2w^d)$. These statements concern
+discrete local updates. Exact gaps need not survive a change to
+continuous time or a shortcut between sites.
+
+For approximate silence, if $\|y_j\|\le\epsilon$ for $j<d$,
+the same subtraction gives, for any $p(t)=\sum_{j<d}p_jt^j$,
+\[
+ \|y_n\|\le\|z\|\max_{[a,b]}|t^n-p(t)|+
+                      \epsilon\sum_{j<d}|p_j|.
+\]
+
+\pg{One observation per quiet interval}
+Consider a finite irreducible continuous-time Markov chain with
+constant generator $Q$ (row convention) and stationary law $\pi$.
+There are quiet states $\SSS$ and active states $\VV$, both nonempty.
+Each active state has one of $m$ labels. A jump into $\SSS$ starts
+a quiet interval. We record
+\[
+ A=\text{last active label},\quad T=\text{time in }\SSS,\quad
+ B=\text{first active label on exit}.
+\]
+All three variables refer to the same interval. We sample each
+entrance once in a long stationary run. Sampling the interval that
+contains a random time would favour long gaps. Irreducibility
+ensures eventual exit. We will not infer that the trace creates
+the possibility of an exit.
+
+\sub{Flows across the boundary}
+Let $f_{ij}=\pi_i q_{ij}$ for $i\ne j$. Write $\VV_a$ for the
+states carrying label $a$. For $x\in\SSS$ define
+\[
+ F_{xa}=\sum_{i\in\VV_a} f_{ix},\quad
+ G_{xa}=\sum_{i\in\VV_a} f_{xi},\quad
+ D=\diag(\pi_x:x\in\SSS),\quad K=-DQ_{\SSS\SSS}.
+\]
+The column $\one$ is all ones in the indicated dimension.
+Stationarity and zero row sums give
+\[
+ r=\one^\top F\one=\one^\top G\one,\qquad
+ K\one=G\one,\qquad K^\top\one=F\one .
+\]
+Here $r$ counts entrances per unit time. The mean gap is
+$\pi(\SSS)/r$ by the stationary fraction of time spent quiet.
+
+\sub{An experiment that breaks the link}
+At one entrance redraw the quiet state independently of $A$ from
+$F\one/r$. Then run the same chain. The joint law of $(T,B)$ is
+unchanged. If $p=F^\top\one/r$ and $q=G^\top\one/r$, the new
+match probability is $p^\top q$. We call
+\[
+ C=\Prb(A=B)-p^\top q
+\]
+the advantage over this shuffle. It measures the use of entry
+information for repeating the label. Other uses may give $C\le0$.
+
+\pg{Two predictions made from inside the gap}
+Let $J(t)_{ab}\,dt$ be the joint probability of labels $a,b$ and
+duration in $dt$. Denote its Laplace transform by $J_s$ for $s\ge0$.
+With $M_s=K+sD$, the two basic formulas are
+\[
+ \begin{split}
+ J(t)&=F^\top \exp(Q_{\SSS\SSS}t)D^{-1}G/r,\\
+ J_s&=F^\top M_s^{-1}G/r .
+ \end{split}                                                     \tag{2}
+\]
+In particular $J_0$ integrates over all durations. It differs from
+the initial density $J(0)$. Write $R_s=\tr J_s=\E[e^{-sT}\one_{\{A=B\}}]$.
+
+\key{Proof} The entrance law of $(A,x)$ is $F_{xa}/r$. The
+matrix exponential propagates the quiet state up to time $t$,
+discarding paths that have exited. The final jump has rates
+$D^{-1}G$. Integrating gives (2). The killed chain is transient.
+Also $K_{\rm sym}=(K+K^\top)/2$ is positive definite. For a quiet
+vector $v$ extended by zero on the active states,
+\[
+ v_{\SSS}^\top K v_{\SSS}
+   =\tfrac12\sum_{i\ne j} f_{ij}(v_i-v_j)^2 .
+\]
+Vanishing forces $v=0$ by connectivity. This proves invertibility
+for every $s\ge0$.\End
+
+\sub{Past and future}
+Define the two matrices
+\[
+ H_s^+=M_s^{-1}G,\qquad H_s^-=(M_s^\top)^{-1}F .                 \tag{3}
+\]
+From a quiet state $x$ the row $H^+_0(x,\cdot)$ predicts the next
+active label. Starting at $x$ in the stationary reversed chain,
+$H^-_0(x,\cdot)$ predicts the preceding active label. Indeed the
+reversed rates are $f_{ji}/\pi_i$, so reversal transposes $K$ and
+exchanges $F,G$. For $s>0$ each prediction discounts its own
+travel time by $e^{-s t}$. Both rows are determined by the rates.
+Neither requires the trajectory to compute a prediction.
+
+Conditioning at a stationary time in state $x$ is important here.
+At an \emph{entrance} to $x$ the posterior of the previous label
+is $F_{xa}/\sum_b F_{xb}$ when the denominator is positive.
+Equation (3) allows earlier quiet jumps, so it generally gives
+a different posterior.
+
+\pg{What detailed balance gives for free}
+Assume $f_{ij}=f_{ji}$ for every pair. Then $F=G$, $p=q$ and
+$K=K^\top$.
+
+\key{Proposition 3} Repetition beats the shuffle exactly when the
+quiet state at entrance carries information about the previous
+label. More precisely, for $U=F-(F\one)p^\top$,
+\[
+ C=\frac1r\|K^{-1/2}U\|_{\rm F}^2.                               \tag{4}
+\]
+Here $\|\cdot\|_{\rm F}$ is the Frobenius norm. Every real contrast
+$z\in\R^m$ also satisfies
+\[
+ (-1)^k\frac{d^k}{dt^k}z^\top J(t)z\ge0\qquad (k=0,1,\ldots).   \tag{5}
+\]
+
+\key{Proof} Since $K\one=F\one$ and $\one^\top U=0$, expansion
+in (2) gives $J_0=pp^\top+U^\top K^{-1}U/r$. Take the trace.
+The joint entrance table is $F/r$, so $U=0$ is precisely
+independence. For (5) let $N=D^{-1/2}KD^{-1/2}$ and
+$W=D^{-1/2}F$. Then
+\[
+ J(t)=W^\top e^{-Nt}W/r .
+\]
+In an orthonormal eigenbasis of $N$ each term in the quadratic
+form is a squared coefficient times a decreasing exponential.
+This proves all the inequalities.\End
+
+\sub{Which peaks would contradict balance?}
+Take $z=\one$ for the duration density, or sum over unit coordinate
+vectors for the joint density of a match and its duration.
+Both are nonincreasing. The duration is a mixture of exponentials.
+Its hazard decreases weakly since its derivative is minus the
+variance of the rates among survivors.
+
+The \emph{conditional} chance of a match at a given duration is a
+ratio of two densities. Equation (5) places no such monotonicity
+requirement on that ratio. The prepared cancellation on page 4
+also uses a different ensemble from stationary entrances.
+
+For instance, take two quiet states with no jumps between them,
+each linked to both active signs by symmetric rates. Give the
+first a total exit rate of $1$ with probabilities $(.9,.1)$ and
+the second a rate of $2$ with probabilities $(.5,.5)$. Conditional
+on the quiet state the two labels are independent with the stated
+law. The slower state has higher agreement and its posterior weight
+increases with duration. Thus the conditional match probability
+increases even at balance.
+
+\pg{Change one relaxation rate}
+Choose two distinct quiet states $x,y$. Add $c>0$ to each of
+the stationary flows $f_{xy}$ and $f_{yx}$. The added rates are
+$c/\pi_x$ and $c/\pi_y$, with the diagonals adjusted. They
+preserve $\pi$, all boundary rates, $p,q,r$ and the mean gap.
+With $d=e_x-e_y$ the change adds $cdd^\top$ to $K$.
+
+This operation has a precise dissipative effect. For any observable
+$v$ it increases $-\langle v,Qv\rangle_\pi$ by $c(v_x-v_y)^2$.
+The added dynamics alone relaxes the difference at rate
+$c(1/\pi_x+1/\pi_y)$. It need not increase stationary entropy
+production.
+
+\key{Theorem 4} Put $a_s=(H_s^-)^\top d$ and $b_s=(H_s^+)^\top d$
+using the original chain. Then
+\[
+ J_s(c)-J_s(0)=
+ -\frac{c\,a_s b_s^\top}{r(1+c\,d^\top M_s^{-1}d)} .             \tag{6}
+\]
+Here parentheses on $J_s$ give the added flow. In particular
+$R_0$ and $C$ increase for every $c>0$ exactly when
+\[
+                   a_0^\top b_0<0 .                            \tag{7}
+\]
+
+\key{Proof} Multiply $M_s+cdd^\top$ by
+\[
+ M_s^{-1}-\frac{c\,M_s^{-1}dd^\top M_s^{-1}}
+                       {1+c\,d^\top M_s^{-1}d}
+\]
+to get the identity. The denominator exceeds one since for
+$w=M_s^{-1}d$, $d^\top M_s^{-1}d=w^\top M_sw>0$.
+Substitute in (2) and take traces. The shuffle baseline is fixed.\End
+
+\band{For two labels the test is particularly simple. The quiet
+state more indicative of the earlier act must be \emph{less}
+inclined to send the system back to that act. Mixing then weakens
+an obstacle to repetition.}
+
+At balance $a_s=b_s$. No sequence of these changes can improve
+$R_s$, since each step preserves balance. Taking $\one^\top J_s\one$
+instead tests the timing alone.
+
+\pg{Forgetting can improve the choice alone}
+Use two active labels $A=\pm1$ and four quiet states $(u,v)$ with
+$u,v=\pm1$. Fix $0<\alpha<1/2$. Active states leave at rate one.
+The probabilities of writing a quiet state and the rates of exiting
+to an active state are respectively
+\[
+ P(u,v\mid A)=\frac{1+A\alpha(u+v)}4,\qquad
+ q_{(u,v),B}=\frac{1+B\alpha(u-v)}2 .                            \tag{8}
+\]
+During silence $v$ flips at rate $\lambda/2$. These are all the
+rules. The stationary mass is $1/4$ per active state and $1/8$ per quiet
+state by flow balance. The total exit rate is always one, so
+$T\sim{\rm Exp}(1)$ for every $\lambda\ge0$.
+
+\sub{A trace that interferes with itself}
+At entrance both signs have mean $\alpha A$ given $A$. At age $t$
+the second mean is $\alpha A e^{-\lambda t}$. Survival carries no
+information about either sign. Since the expected action on exit
+is $\alpha(u-v)$, we get
+\[
+ \E[AB\mid T=t]=\alpha^2(1-e^{-\lambda t}),\qquad
+ \Prb(A=B)=\frac12+\frac{\alpha^2\lambda}{2(1+\lambda)}.         \tag{9}
+\]
+For $\alpha=2/5$, raising $\lambda$ from zero to $16$ takes
+agreement from $50\%$ to $57.53\%$. A shuffle gives $50\%$
+throughout. With the flip frozen, the entry state still carries
+information about the previous act, yet its two contributions cancel.
+
+The information about $A$ in the surviving state falls strictly
+for $\lambda>0$ as age increases through finite times. Indeed its
+posterior mean is $\alpha(u+ve^{-\lambda t})$ on four equiprobable
+states. Further flipping averages distinct posteriors, strictly
+increasing conditional entropy by concavity.
+
+If $u$ also flips at rate $\mu/2$, the conditional correlation becomes
+$\alpha^2(e^{-\mu t}-e^{-\lambda t})$. For $0<\mu<\lambda$ even
+the longer trace fades away. The opportunity to use it is transient.
+
+\pg{The same change can also move the time of return}
+Use active signs $A,B=\pm1$ and quiet states $(i,u)$ with phase
+$i=1,2$ and sign $u=\pm1$. From $A$ enter $(i,u)$ at rate
+$d_i(1+Aua_i)/2$. From $(i,u)$ exit to $B$ at rate
+$e_i(1+Bub_i)/2$. Keep $u$ fixed between jumps across the boundary.
+Use
+\[
+ \begin{array}{c|rrrr}
+ i & d_i & e_i & a_i & b_i\\ \hline
+ 1 & 4/5 & 1/5 & 3/4 & -3/4 \\
+ 2 & 1/5 & 4/5 & 0 & 1/4
+ \end{array}
+ \qquad
+ 1\xrightarrow{\ 3/5+c\ }2,\quad
+ 2\xrightarrow{\ c\ }1 .
+\]
+The six states have equal stationary mass. Varying $c\ge0$ adds
+equal flow in both directions for each sign. All rates are constant
+in time. In the following formulas terminating decimals are exact.
+
+\key{Calculation} The negative quiet generator on each sign is
+\[
+ L_c=\begin{pmatrix}.8+c&-.6-c\\-c&.8+c\end{pmatrix},\qquad
+ D_c(s)=\det(L_c+sI)=s^2+(1.6+2c)s+.64+c.
+\]
+Write $\odot$ for entrywise multiplication. Integrating over paths
+within one sign gives
+\[
+ \begin{aligned}
+ \E[AB]&=(d\odot a)^\top L_c^{-1}(e\odot b)
+                =\frac{.03c}{.64+c},\\
+ \phi_c(s)=\E[e^{-sT}]&=d^\top(L_c+sI)^{-1}e
+                =\frac{.32s+.64+c}{D_c(s)} .
+ \end{aligned}
+\]
+Agreement rises from chance. The density of $T$ starts at $.32$
+with slope $-d^\top L_c e=.128+.36c$. Thus increasing $c$ brings
+more exits before every sufficiently short deadline.
+
+For $c'>c$, $\phi_{c'}-\phi_c=.36(c'-c)s^2/(D_cD_{c'})$.
+Dividing by $s^2$ gives the transform of the change in
+$\E[(t-T)_+]$ as a function of $t$. It is positive after inversion
+for $t>0$ since each reciprocal determinant transforms back to a
+convolution of two positive exponentials. The mean is always two.
+The distributions must cross, since an improvement at every
+deadline would reduce the mean.
+
+At $c=0$ one internal direction is missing. For a comparison
+with finite path irreversibility in the next theorem, start at any
+$c>0$. Increasing it further still improves agreement and gives
+more exits at short deadlines.
+
+\pg{How much irreversibility does an improvement require?}
+Assume bidirectional support on all edges touching $\SSS$. A path
+starts at the last active state, records the entrance jump, all quiet
+states and holding times, and ends at the next active state. Omit
+both active holding times. Let $P$ be its stationary entrance law and
+$P^{\rm rev}$ its image under reversal. We take all states to be
+even under time reversal. Define
+\[
+ \Sigma=D_{\rm KL}(P\Vert P^{\rm rev}),\qquad
+ \rho=\int\sqrt{dP\,dP^{\rm rev}} .
+\]
+Logs are natural. Let $\bQ$ have symmetric flows
+$\bar f_{ij}=(f_{ij}+f_{ji})/2$ at the same $\pi$. Total outgoing
+flows are unchanged at every state, as is $r$.
+Write $\bar R_s$ for the discounted match score under $\bQ$.
+
+\key{Theorem 5} Let $Q'$ add any finite collection of nonnegative
+balanced flows between quiet states as on page 10. For every $s\ge0$,
+\[
+ \boxed{\quad [R_s(Q')-R_s(Q)]_+
+ \ \le\ \bar R_s-R_s(Q)\ \le\ 1-\rho\ \le\ \Sigma/4 .\quad}        \tag{10}
+\]
+At $s=0$ the left side is also the positive gain in advantage over
+the shuffle, because the two label marginals are fixed. The
+irreversibility on the right is measured \emph{before} the change.
+
+\sub{Units and scope}
+Let $\mathcal E$ consist of unordered edges touching $\SSS$, each
+given an arbitrary orientation. Then
+\[
+ r\Sigma=\sum_{\{i,j\}\in\mathcal E}
+          (f_{ij}-f_{ji})\log(f_{ij}/f_{ji}).                    \tag{11}
+\]
+This is the contribution of these edges to the stationary entropy
+production rate in nats per time. It omits active-to-active jumps.
+An interpretation in heat units needs additional physical
+assumptions. Adding balanced flow can \emph{lower} (11) by reducing
+the log ratio at fixed current. The theorem does not price the
+experimental operation of changing rates.
+
+\pg{The reversible comparison}
+We first prove the left inequality of (10). For any label contrast
+$z$, put $v_i=z_a$ on active states $i\in\VV_a$. For any extension
+$w$ of these values to all states, consider the quadratic form
+\[
+ \mathcal D_s(w)=w^\top(-\diag(\pi)Q)w+s\,w_{\SSS}^\top D w_{\SSS}.
+\]
+It is unchanged on replacing $Q$ by $\bQ$, since a skew-symmetric
+part contributes zero. The active values are fixed throughout.
+
+\sub{Extend by the actual prediction}
+Take $w_{\SSS}=M_s^{-1}Gz$. The quiet rows of the corresponding
+linear operator annihilate $w$. Only the active rows contribute,
+so with $L=-\diag(\pi)Q$,
+\[
+ \mathcal D_s(w)=v^\top L_{\VV\VV}v-z^\top F^\top M_s^{-1}Gz
+                =v^\top L_{\VV\VV}v-rz^\top J_s z.              \tag{12}
+\]
+For $\bQ$ the analogous extension $\bar w$ minimizes the very
+same form. Indeed for any other extension $w$ the difference is
+\[
+ \mathcal D_s(w)-\mathcal D_s(\bar w)=
+ (w-\bar w)_{\SSS}^\top(K_{\rm sym}+sD)(w-\bar w)_{\SSS}\ge0 .
+\]
+The first term on the right of (12) is also unchanged by averaging.
+Consequently $z^\top J_s z\le z^\top\bJ_s z$ for every $z$.
+Summing over coordinate vectors gives $R_s(Q)\le\bar R_s$.
+
+\sub{Now add the edges}
+Averaging flows commutes with adding balanced flows. Apply the
+comparison just proved to $Q'$ and then Theorem 4, once per
+added edge, to the reversible chain. We obtain
+\[
+             R_s(Q')\le R_s(\overline{Q'})\le R_s(\bQ).
+\]
+This also proves the first inequality for a chain with one-way
+edges. Only the finite entropy estimate needs reverse jumps.
+
+\pg{A common part of two path laws}
+Use counting measure on discrete paths and Lebesgue measure on
+quiet holding times. Write $p_*,q_*,\bar p_*$ for the densities of
+$P,P^{\rm rev},\bar P$ where $\bar P$ is the excursion law under
+$\bQ$. For a path $i,x_1,\ldots,x_k,j$ with times $t_\ell$,
+\[
+ p_*=\frac{1}{r}\left(\prod_{\text{jumps }a\to b} f_{ab}\right)
+                 \prod_{\ell=1}^k
+              \frac{\exp(q_{x_\ell x_\ell}t_\ell)}{\pi_{x_\ell}} .
+                                                                    \tag{13}
+\]
+This follows from the entrance flux and the subsequent jump
+rates. For $q_*$ reverse every flow. The log ratio is thus a sum
+over jumps. The mean number of occurrences of $a\to b$ per
+excursion is $f_{ab}/r$ for every edge in (11), by stationary
+counting. This proves (11).
+
+\sub{Two applications of the arithmetic--geometric mean inequality}
+Put $g=\sqrt{p_*q_*}$. Pointwise,
+\[
+   \frac{p_*+q_*}{2}\ \ge\ g,\qquad \bar p_*\ \ge\ g .           \tag{14}
+\]
+The second inequality applies the mean inequality separately to
+each jump of (13). The holding terms and $r$ coincide. Both
+probability densities therefore contain a common mass $\rho$.
+
+The payoff $e^{-sT}\one_{\{A=B\}}$ lies in $[0,1]$ and is invariant
+under reversal. Its expectation under $P$ equals that under the
+first density of (14). Its increase under $\bar P$ is at most the
+residual mass $1-\rho$.
+
+Finally reversal is an involution, so the two directed divergences
+are equal. Using $(a-b)\log(a/b)\ge4(\sqrt a-\sqrt b)^2$ gives
+\[
+ \Sigma=\tfrac12\int(p_*-q_*)\log(p_*/q_*)
+       \ge 2\int(\sqrt{p_*}-\sqrt{q_*})^2=4(1-\rho).
+\]
+The scalar inequality follows from $\log x\ge 2(x-1)/(x+1)$ for
+$x\ge1$ applied to the larger square root over the smaller.
+This completes the proof of Theorem 5.\End
+
+\pg{A test using two time bins}
+An observer may have no access to the quiet states or their rates.
+Fix a real score $|z_a|\le1$ per active label. Let $E,L$ be disjoint
+intervals of equal length in $[0,\infty)$, with $E$ earlier than $L$.
+
+\key{Corollary 6} With the hypotheses of Theorem 5,
+\[
+ \Sigma\ \ge\
+ 4\left[\E\left\{z_Az_B
+  \left(\one_{\{T\in L\}}-\one_{\{T\in E\}}\right)\right\}\right]_+ .
+                                                                  \tag{15}
+\]
+The expectation counts \emph{all} intervals, assigning zero to
+those in neither bin. Conditioning separately on each bin would
+give a different statistic.
+
+\key{Proof} Keep the common density $g$ of page 15 without
+normalization. Put
+\[
+ U_{xa}=\sum_{i\in\VV_a}\frac{\sqrt{f_{ix}f_{xi}}}{\sqrt{\pi_x}},
+ \qquad
+ N_{xx}=-q_{xx},\quad
+ N_{xy}=-\sqrt{q_{xy}q_{yx}}\quad(x\ne y\text{ in }\SSS).
+\]
+Its joint density in the two labels and duration is
+\[
+                  J_g(t)=U^\top e^{-Nt} U/r .                   \tag{16}
+\]
+Indeed, expand the exponential by the number of internal jumps,
+separating the diagonal holding terms. Each internal jump gives
+$\sqrt{f_{xy}f_{yx}}/\sqrt{\pi_x\pi_y}$ and each boundary gives
+one factor from $U$. The product is exactly the geometric mean
+in (13) with the quiet holding times integrated at fixed sum $t$.
+
+For any $w$, using componentwise absolute values,
+\[
+ w^\top Nw\ \ge\
+ |w|^\top D^{-1/2}K_{\rm sym}D^{-1/2}|w| .
+\]
+This follows from the mean inequality off the diagonal and equality
+on it. Hence $N>0$. As in (5), $z^\top J_g(t)z$ is nonincreasing.
+The contribution from $g$ to the expectation in (15) is therefore
+nonpositive. The remaining density $p_*-g$ need not be positive
+pointwise. Use $(p_*+q_*)/2-g$ instead, since the score is symmetric.
+This costs at most $1-\rho$ and proves (15).\End
+
+\pg{A visible record with no arrow of time}
+Return to (8). With $\lambda=16$ and $\alpha=2/5$, the joint
+density for signs $a,b$ is
+\[
+ J(t)_{ab}=\frac{e^{-t}}4
+     \left[1+ab\alpha^2(1-e^{-16t})\right].
+\]
+The active holding times are independent unit exponentials. At
+each active sign the process starts afresh from a single state.
+The kernel to the next sign and intervening duration is $2J(t)$.
+Since $J(t)$ is symmetric for every $t$ and active signs are fair,
+products of these kernels have the same weight when read in
+reverse order. The independent active holds preserve this symmetry.
+
+Take $z_a=a$. The unconditioned signed density
+$z^\top J(t)z=\alpha^2(e^{-t}-e^{-17t})$ first rises, then falls.
+\begin{center}
+\begin{tikzpicture}[x=6.9cm,y=22cm,font=\footnotesize\sffamily]
+\fill[light] (0,0) -- plot[samples=55,domain=0:.133531] (\x,{.16*(exp(-\x)-exp(-17*\x))}) -- (.133531,0) -- cycle;
+\fill[linec] (.133531,0) -- plot[samples=60,domain=.133531:.267062] (\x,{.16*(exp(-\x)-exp(-17*\x))}) -- (.267062,0) -- cycle;
+\draw[linec] (0,0)--(1.76,0) (0,0)--(0,.14);
+\foreach \x/\lab in {0/0,.133531/h,.267062/2h,1/1,1.5/1.5}
+ \draw[linec] (\x,0)--++(0,-.003) node[below,slate]{$\lab$};
+\foreach \y in {.05,.1} \draw[linec] (0,\y)--++(-.01,0) node[left,slate]{\y};
+\draw[teal,very thick,samples=170,domain=0:1.75] plot (\x,{.16*(exp(-\x)-exp(-17*\x))});
+\node[navy] at (.067,.034){$E$};
+\node[navy] at (.201,.034){$L$};
+\node[teal] at (1.07,.107){Signed density $z^\top J(t)z$};
+\node[below,slate] at (1.75,0){$t$};
+\end{tikzpicture}
+\end{center}
+With $h=\log(8/7)$ take $E=[0,h)$, $L=[h,2h)$. The later
+area minus the earlier one is
+\[
+ \alpha^2\left\{\frac{(1-e^{-17h})^2}{17}-(1-e^{-h})^2\right\}
+     =0.00506757\ldots
+\]
+Thus $\Sigma\ge0.02027$ nats per gap for \emph{any} compatible
+finite chain with even states. Even exact visible reversal symmetry
+can hide a cost. Comparing the counts of a pattern and its reversal
+would miss this example.
+
+\pg{A separate test for the onset}
+Theorem 4 scores the complete interval. A shorter experiment
+might ask whether mixing increases the chance that the act has
+already returned by a small deadline $\tau$. Write $J^{[c]}(t)$ for
+the density after the single change on page 10. Define the two
+differences of instantaneous rates
+\[
+      a_* = F^\top D^{-1}d,\qquad b_* = G^\top D^{-1}d .
+\]
+They compare the exit rates to each label in the reversed and
+forward chains respectively.
+
+\key{Proposition 7} With $\Delta$ meaning changed minus original,
+\[
+ \begin{aligned}
+ \Delta \Prb(T\le\tau,\ A=B)
+      &=-\frac{c\tau^2}{2r}\,a_*^\top b_*+O(\tau^3),\\
+ \Delta \Prb(T\le\tau)
+      &=-\frac{c\tau^2}{2r}\,(\one^\top a_*)(\one^\top b_*)+
+          O(\tau^3).
+ \end{aligned}                                                    \tag{17}
+\]
+The two expressions give separate sign tests. A zero coefficient
+leaves the higher orders open.
+
+\key{Proof} At time zero (2) uses only $F,D,G,r$, which are fixed.
+The generator on quiet states changes by $-cD^{-1}dd^\top$.
+Differentiate the exponential at zero to obtain
+\[
+   (J^{[c]})'(0)-(J^{[0]})'(0)=-c\,a_* b_*^\top/r .
+\]
+Integrate the Taylor expansion with fixed $c$ and take either
+the trace or the sum of all entries. For several changes the
+second-order coefficients add.\End
+
+For the chain on page 12 the changes from $0$ to $c$ in the two
+initial density slopes are $.285c$ and $.36c$ respectively.
+In fact the slopes of the signed density and the total density
+increase by $c(d_1a_1-d_2a_2)(e_2b_2-e_1b_1)=.21c$ and
+$c(d_1-d_2)(e_2-e_1)=.36c$. A match gets half their sum.
+In (8) the total density is unchanged for every flip rate.
+
+\band{For onset, compare the local rates. For eventual agreement,
+compare the full hitting probabilities. One experiment can change
+both, but the tests involve different data.}
+
+\pg{What the system supplies}
+\sub{A path, a preparation and a resource}
+In the linear example the preparation leaves contributions that
+cancel at the port. Different decay rates break this cancellation.
+In the chain of (8) the earlier act writes two biases. The same
+dynamics that lose one bias expose the other at the next exit.
+The sign of the retained part determines which act becomes more
+likely. The coefficients in (8) specify a physical coupling in the
+model. They were chosen to display the effect. No rule takes a
+stored label and copies it back on a chosen date.
+
+The conclusions depend on what is meant by a restart. In the
+chain the possibility of further motion is built into the rates.
+Irreducibility supplies repeated visits. An absorbing silent set
+would defeat any such claim. The proofs give no mechanism for
+learning the coupling, for renewing an exhausted resource or for
+making a durable copy out of a completely erased record.
+
+\sub{Relation to the sampling question}
+The accompanying paper asks what it costs to draw the law of a
+state that carries an old message. Here even one bit is enough to
+pose a different question. Can it affect the next act without an
+outside request? These examples need no positive storage rate.
+They leave the growing-delay memory problem open.
+
+\sub{Relation to earlier work}
+Symmetric realizations and relaxation humps are established topics
+[\rcite{1}, \rcite{2}]. Theorem 2 uses polynomial approximation as in
+matrix decay bounds [\rcite{10}, \rcite{11}]. The killed semigroup, the reversible spectral
+argument and the Dirichlet comparison are standard tools
+[\rcite{3}, \rcite{4}]. Failure of Rayleigh monotonicity away from
+balance is known [\rcite{5}]. Equations (6) and (17) turn the
+comparison into tests of a specified intervention on earlier and
+later labels.
+
+Waiting times, path segments and hidden excursions have been used
+to bound irreversibility [\rcite{6}--\rcite{8}]. Reversible generators
+can be built by averaging rates [\rcite{9}]. The point of (10) is
+to bound an improvement under a family of changes from data on
+the original process. Equation (15) instead uses signed bin masses
+from a single process. Both arguments retain the holding times in
+the common path density. We make no claim of priority.
+
+\pg{References and research status}
+\begingroup\small\linespread{1.18}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=5.5pt]
+\bib{1}T. H. Hughes. \doi{10.1016/j.automatica.2018.12.021}{On reciprocal
+systems and controllability}. Automatica (2019).
+\bib{2}A. Prados and J. J. Brey. \doi{10.1088/1742-5468/2010/02/P02009}{The
+Kovacs effect: a master equation analysis}. Journal of Statistical
+Mechanics (2010), P02009. \ax{0911.4015}.
+\bib{3}D. Aldous and J. A. Fill.
+\href{https://www.stat.berkeley.edu/~aldous/RWG/book.html}{Reversible
+Markov Chains and Random Walks on Graphs}. Unfinished monograph,
+recompiled 2014. See the spectral representation in Chapter 3.
+\bib{4}A. Gaudilli\`ere and C. Landim. A Dirichlet principle for
+non reversible Markov chains and some recurrence theorems.
+\ax{1111.2445}.
+\bib{5}M. Bal\'azs and \'A. Folly. Electric network for non-reversible
+Markov chains. Preprint (2014). \ax{1405.7660}.
+\bib{6}D. J. Skinner and J. Dunkel.
+\doi{10.1103/PhysRevLett.127.198101}{Estimating entropy production
+from waiting time distributions}. Physical Review Letters
+\textbf{127} (2021), 198101.
+\bib{7}J. van der Meer, J. Deg\"unther and U. Seifert.
+Time-resolved statistics of snippets as general framework for
+model-free entropy estimators. \ax{2211.17032}.
+\bib{8}J. Gu. Excursion-resolved thermodynamic inference without
+observing reverse transitions. \ax{2609.39205}.
+\bib{9}M. C. H. Choi and G. Wolfer. Systematic approaches to generate
+reversiblizations of Markov chains. \ax{2303.03650}.
+\bib{10}NIST Digital Library of Mathematical Functions.
+\href{https://dlmf.nist.gov/3.11}{\S3.11, Approximation techniques}, and
+\href{https://dlmf.nist.gov/18.38}{\S18.38, Mathematical applications}.
+\bib{11}M. Benzi and N. Razouk.
+\href{https://etna.ricam.oeaw.ac.at/volumes/2001-2010/vol28/abstract.php?pages=16-39}{Decay bounds and $O(n)$ algorithms for approximating functions of sparse matrices}.
+Electronic Transactions on Numerical Analysis \textbf{28} (2007--2008), 16--39.
+\end{enumerate}
+
+\sub{Checks and limitations}
+The companion script checks small rate matrices, exact example
+values and the numerical inequalities. The statistical tests here
+refer to population probabilities. With finite observations one
+would also need uncertainty estimates for the chosen bins and
+allowance for dependence between successive intervals.
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and posed the question.
+ChatGPT (OpenAI) developed the proposed arguments, wrote the
+manuscript and ran the finite checks. Independent review is pending.
+The checks do not certify the proofs. No Lean formalization is claimed.
+\endgroup
+
+\appendix
+\pg{Can a history precede its recognition?}\label{app:source}
+A system can act, leave traces and be changed by what it did
+before it can tell which consequences came from its own acts.
+A later event might give it a way to interpret an earlier one.
+In this appendix we ask when that distinction is possible and
+whether the system itself can use it.
+
+\sub{A first example}
+An actuator issues a sign. One of two observed effects comes from
+that actuator. The other is an independent fair sign. Their
+positions are shuffled afresh. The actuator either preserves or
+reverses the sign, with equal prior probabilities. Its wiring stays
+fixed throughout this example.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& Act & Left effect & Right effect\\
+\midrule
+Earlier episode & $+1$ & $+1$ & $-1$\\
+Later episode   & $-1$ & $+1$ & $+1$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After the first row both accounts are equally likely. The second
+row reveals that the actuator reverses its input. Its effect in
+the first row must have been on the right. The source of each
+individual copy in the second row remains undecidable.
+
+\band{The episode that makes the first attribution possible
+can itself remain impossible to attribute.}
+
+\sub{Three events}
+A record is \emph{written} when an earlier interaction changes a
+state the system retains. \emph{First attribution} occurs here
+when the system acquires enough evidence to route an old effect
+to the correct source above chance. A \emph{return} uses a
+previously acquired relation after an interval supplying no fresh
+evidence for it. We will give separate interventions on the record
+and the acquired relation.
+
+The model starts with a physical boundary. The actuator has
+access to its own outgoing signal. It has no label identifying its
+effect. This is a question about causal attribution, a limited
+function one might ask of a model of selfhood. It gives no date
+for the onset of experience.
+
+\pg{Learning from effects with no source labels}
+Let $G$ be a finite group of order $d\ge2$. Draw an unobserved
+$\Theta$ uniformly in $G$. On trial $t$ the system issues $U_t\in G$.
+It observes $\Theta U_t$ and an independent uniform effect in a
+fresh random order. The act can depend on previous observations
+and private coins independent of the hidden variables. No source
+labels are supplied. Divide both effects on the right by $U_t$.
+The resulting list consists of $\Theta$ and a fresh uniform element.
+
+\key{Proposition 8} Condition on distinct effects in trial zero.
+Given its record and $n$ later trials, the best probability of
+identifying the actuator's position in trial zero is
+\[
+                        1-\tfrac12 d^{-n}.                       \tag{18}
+\]
+The number of later trials until certainty has mean $d/(d-1)$.
+A later distinct pair can be resolved immediately once $\Theta$
+is retained.
+
+\key{Proof} The first normalized list leaves two equally likely
+values. At every later trial the false candidate survives exactly
+if the new uniform element equals it. This has conditional
+probability $1/d$, regardless of the acts. While it survives the
+likelihoods are identical. Its first absence identifies the true
+value. Summing the survival probabilities proves the mean.\End
+
+\sub{More than two candidates}
+With $k-1$ independent uniform alternatives and a uniform
+permutation, let $N_t(g)$ count occurrences of $g$ in normalized
+list $t$. Given $\Theta=g$, a particular ordered list has likelihood
+$N_t(g)/(k d^{k-1})$. The posterior weight of $g$ is proportional
+to $\prod_t N_t(g)$. If the old list has several copies of $g$,
+its posterior mass is shared equally by those positions.
+Calibration need not resolve all sources.
+
+\sub{When waiting cannot help}
+For a fair hidden position let $P_+,P_-$ be the laws of everything
+available to the system given its two values. Optimal success is
+$(1+\|P_+-P_-\|_{\rm TV})/2$, by choosing the larger likelihood.
+A common stochastic update contracts total variation. If the laws
+coincide, new independent noise and more computation cannot
+separate them. In (18) the persistent wiring supplies new evidence
+through later acts.
+
+\pg{An old trace and a changing relation}
+For the rest of the appendix all signs take values $\pm1$.
+Let the relation $\Theta_0$ be fair and
+\[
+       \Theta_t=\Theta_{t-1}R_t,\qquad \E R_t=\rho\in[0,1] .
+\]
+Use independent sign increments $R_t$. The act $U_t$ is a fresh
+private fair sign. One effect is $\Theta_t U_t$ and the other is
+a fresh independent fair sign. The hidden position $S_t$ of the
+actuator's effect is $+1$ for left and $-1$ for right, independently
+fair on every trial. Write $L_t,D_t$ for left and right effects.
+All fresh random choices are independent.
+
+\sub{The old episode}
+Condition on $L_0\ne D_0$. The signed record is
+\[
+       W_0=U_0 L_0=S_0\Theta_0,\qquad
+       W_n=W_0\prod_{j=1}^n F_j,\qquad \E F_j=\alpha\in[0,1] .
+                                                                    \tag{19}
+\]
+The $F_j$ are independent sign errors, independent of everything
+else. The old episode survives only through $W_n$. Its earlier
+values and any output based on them are unavailable at a later
+single observation. In particular $W_0$ alone gives no information
+about $S_0$. Its relation to the wiring is what can later be used.
+
+\sub{The intervening trials}
+On each trial $1,\ldots,n$ form
+\[
+                G_t=U_t(L_t+D_t)/2 .
+\]
+With probability $1/2$ the effects are opposite and $G_t=0$.
+With probability $1/2$ they coincide and $G_t=\Theta_t$.
+The indicators of coincidence are independent fair bits independent
+of the wiring path. Given $G_t$, the remaining details have a law
+independent of the wiring. Thus $G_1,\ldots,G_n$ suffice for
+inference about it.
+
+\sub{The next episode}
+On trial $n+1$ condition on distinct effects. Its new record is
+$V=U_{n+1}L_{n+1}=S_{n+1}\Theta_{n+1}$. The task is now to
+attribute an effect immediately using what the system brings
+into this trial. The trial supplies no fresh calibration.
+
+\pg{The best evidence depends on which episode returns}
+Given $W_n,G_1,\ldots,G_n$, let $P_{\rm old}(n)$ denote optimal
+success for $S_0$. Let $P_{\rm next}(n)$ denote optimal success
+for $S_{n+1}$ with $V$ also available. Adding $V$ to the first
+experiment would not change it, since its fresh position is fair.
+
+\key{Theorem 9} Write $K_n=\sum_{j=1}^n(\rho/2)^j$. Then
+\[
+ \boxed{\quad
+ P_{\rm old}(n)=\frac{1+\alpha^n K_n}{2},\qquad
+ P_{\rm next}(n)=\frac{1+K_n}{2}.\quad}                           \tag{20}
+\]
+If a nonzero $G$ occurs, let $T$ and $J$ be the first and last
+such indices in $1,\ldots,n$. An optimal decision for the old
+episode is $W_nG_T$. For the next episode it is $VG_J$.
+Without a clue either decision has chance accuracy.
+
+\key{Proof} Conditional on the clue times, the first revealed
+wiring separates the earlier path from everything later by the
+Markov property. The last revealed wiring does the same for the
+future. The fair sign chain has the same transition law in reverse.
+Writing $\mathcal G=(G_1,\ldots,G_n)$, we obtain
+\[
+   \E[\Theta_0\mid\mathcal G]=\rho^T G_T,\qquad
+   \E[\Theta_{n+1}\mid\mathcal G]=\rho^{n+1-J}G_J .
+\]
+The independent fair positions make $W_n,V$ independent of
+the wiring path and error signs, jointly. Hence
+\[
+ \begin{aligned}
+ \E[S_0\mid W_n,\mathcal G]&=\alpha^n W_n\rho^T G_T,\\
+ \E[S_{n+1}\mid V,W_n,\mathcal G]&=V\rho^{n+1-J}G_J .
+ \end{aligned}
+\]
+Both means vanish in the absence of a clue. A sign of conditional
+mean $m$ can be guessed with probability $(1+|m|)/2$. The
+probabilities of $T=j$ and of $n+1-J=j$ are each $2^{-j}$
+for $1\le j\le n$. Averaging proves (20).\End
+
+If the first and last clues have opposite signs, applying the latest
+calibration to the old trace reverses its optimal decision.
+For $0<\rho<1$ and $\alpha>0$, the loss in conditional success
+on such a history is $\alpha^n\rho^T$.
+
+\sub{Where the information resides}
+For stable wiring and a perfect record, at the first coincidence
+$S_0=W_0G_T$. Each factor alone is independent of $S_0$. Together
+they determine it. The later clue says nothing by itself about
+which side was correct earlier. It makes a retained relation usable.
+
+\pg{Two fading signals implement the decisions}
+Could the system attain these scores without keeping the lists or
+receiving a command to read them? Take $0<c<1$ and $0<b<c/2$.
+Write $x_0=W_0$ and start $y_0=z_0=0$. On successive interactions
+apply the same three updates,
+\[
+ \begin{aligned}
+ x_t&=bF_t x_{t-1},\\
+ y_t&=c y_{t-1}+|x_{t-1}|G_t,\\
+ z_t&=b z_{t-1}+G_t .
+ \end{aligned}                                                    \tag{21}
+\]
+The product $x_ty_t$ drives two alternative routes by its sign.
+For a fresh distinct pair use $Vz_n$. Zero gives no preference.
+If a binary choice is required, break ties fairly.
+
+\key{Proposition 10} Both ports attain (20). The first nonzero
+old response occurs at the first coincidence $T$ after writing.
+At this random time its probability of correct attribution is
+\[
+ P_{\rm first}=\tfrac12\left(1+\frac{\alpha\rho}{2-\alpha\rho}\right).
+                                                                    \tag{22}
+\]
+
+\key{Proof} We have $x_n=b^n W_n$ and
+\[
+ y_n=c^{n-1}\sum_{j=1}^n(b/c)^{j-1}G_j,\qquad
+ z_n=\sum_{j=1}^n b^{n-j}G_j .
+\]
+In each sum the largest nonzero weight exceeds the sum of all
+smaller weights, by the geometric series with ratio below $1/2$.
+Thus $y_n$ takes the first clue's sign and $z_n$ the last.
+At $T=j$ the conditional advantage over chance is
+$(\alpha\rho)^j/2$. Multiply by $2^{-j}$ and sum over $j\ge1$.\End
+
+The first response time is generated by the effects themselves.
+The magnitude $|x_t|$ supplies a decaying weight that carries age
+information. The local couplings, the original writing event and
+continued opportunities to act are assumed. No update tests the
+date, locates a first or last event, or rewrites an old choice.
+
+A physical response alone does not certify attribution. When
+$\alpha\rho=0$ the first nonzero signal still occurs, but it carries
+no advantage for the earlier position. For $\alpha\rho>0$ the
+first coincidence is the first time at which this port favours
+the correct source with probability greater than one half.
+
+\pg{Why an earlier history can become readable, then fade}
+Take stable wiring $\rho=1$ and $\alpha=4/5$. The old trace
+becomes less reliable at every step. Yet the probability of
+attributing the old episode correctly rises from $1/2$ to $.70$
+and then $.74$. It later falls back toward $1/2$. Meanwhile the
+next distinct pair becomes increasingly easy to attribute.
+
+\begin{center}
+\begin{tikzpicture}[x=1.02cm,y=6.9cm,font=\footnotesize\sffamily]
+\foreach \v/\lab in {.5/50,.6/60,.7/70,.8/80,.9/90,1/100}{
+  \draw[linec!62] (0,\v)--(12,\v);
+  \node[left,slate] at (0,\v){\lab\%};
+}
+\foreach \t in {0,2,4,6,8,10,12}
+  \draw[linec] (\t,.5)--++(0,-.01) node[below,slate]{\t};
+\draw[teal,thick] plot[mark=*,mark size=1.55pt,samples at={0,1,...,12}]
+  (\x,{.5+.5*pow(.8,\x)*(1-pow(.5,\x))});
+\draw[rust,thick,dashed] plot[mark=square*,mark size=1.45pt,samples at={0,1,...,12}]
+  (\x,{1-.5*pow(.5,\x)});
+\node[teal] at (6.6,.716){Old episode};
+\node[rust] at (8.5,.944){Next episode};
+\node[navy] at (2.1,.785){$74\%$};
+\node[slate] at (6,.395){Number of intervening trials};
+\end{tikzpicture}
+\end{center}
+
+For the old episode, the gain over chance at step $n$ is
+$\tfrac12(.8^n-.4^n)$. Its successive difference has the sign
+of $3-2^n$, so step two is the best fixed date. The first
+spontaneous response instead succeeds with probability $5/6$ by
+(22). These are different observation rules. A fixed-date observer
+receives no saved copy of an earlier response.
+
+\sub{A return with no new evidence}
+After a nonzero clue, each further opposite pair multiplies
+$z$ by $b$ without changing its sign. A new distinct pair can
+therefore be attributed from a retained relation. For stable
+wiring and exact signals this works after any finite run of such
+pairs. If the last clue is $k$ transitions old, the expected
+accuracy for this new pair is $(1+\rho^k)/2$.
+
+Exact sign matters. Both $|x_n|$ and $|y_n|$ tend to zero.
+Also $z$ tends to zero during a long run without clues. An
+arbitrarily small fixed measurement error can eventually obscure
+these signals. No uniform noise margin is claimed.
+
+\pg{What would distinguish formation from a return?}
+\sub{Interventions on the history and on the acquired relation}
+Run the same mechanism on matched copies. Evaluate routing on
+balanced hidden positions. Choose which old episode to retain
+before seeing later clues. At the comparison time keep the old
+effects, current stimuli and elapsed duration fixed where possible.
+
+\begin{itemize}
+\item \textbf{Erase the old record.} Set $x_n=0$ at the test.
+The old port loses its preference. The next pair can still use
+$z_n$. Reversing $x_n$ reverses only the old decision.
+\item \textbf{Erase the acquired evidence.} Keep $x_n$ and clear
+$y_n,z_n$. Both immediate preferences disappear. A later
+coincidence can interpret the surviving old record again.
+\item \textbf{Break the historical link.} Start the later trials
+with independent fair wiring, keeping their marginal statistics
+unchanged. The later relation can still be learned. It gives no
+advantage for the old position. A replay independent of the original wiring
+cannot pass this control.
+\end{itemize}
+
+The two worlds on page 21 also give a paired test. Keep the
+first row fixed and replace the second row's two effects by
+$-1,-1$. Now the first row's answer is left. A mechanism that
+always favours the more familiar side cannot track that change.
+
+\band{The first attribution can come after the episode it identifies. What survives a later gap can include both
+an episode and a way of interpreting it. They can be lost separately.}
+
+\sub{Scope and further reading}
+\begingroup\small\linespread{1.15}\selectfont
+\href{https://doi.org/10.1037/0033-2909.114.1.3}{Johnson, Hashtroudi
+and Lindsay (1993)} study source monitoring.
+\href{https://doi.org/10.1037/0012-1649.21.6.963}{Bahrick and Watson
+(1985)} examine intermodal contingency.
+\href{https://jmlr.org/papers/v12/cour11a.html}{Cour, Sapp and Taskar
+(2011)} study learning from sets of candidate labels.
+\href{https://doi.org/10.3389/frai.2020.00002}{FitzGerald et al. (2020)}
+discuss inference about earlier states in light of later evidence.
+
+The task measures an intervention-sensitive choice between sources.
+Many mechanisms could make this choice. We assume a distinction
+between an outgoing act and observed effects from the outset.
+The origin of that boundary and the experience of agency remain
+open. See \href{https://doi.org/10.1016/j.concog.2007.03.010}{Synofzik,
+Vosgerau and Newen (2008)} on the scope of comparator accounts.
+The research roles and review status on page 20 apply throughout.
+\endgroup
+\end{document}

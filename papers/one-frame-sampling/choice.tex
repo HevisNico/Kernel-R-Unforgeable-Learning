@@ -1,0 +1,911 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={Remembering enough to choose later},
+pdfsubject={Delayed choice, partial erasure and a common reference}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape Remembering enough to choose later}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 21 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\other}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\HH}{\operatorname{H}}
+\newcommand{\II}{\operatorname{I}}
+\newcommand{\old}{\src/blob/f25bd5599a56cbaa53bc10a905bf7f19e94302b7/papers/one-frame-sampling}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\bx}{\mathbin{\oplus}}
+\newcommand{\all}{\mathbf{1}}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Control \enspace / \enspace Finite memory}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+Remembering enough to choose later\par}
+\vspace{6pt}{\large\itshape What can be lost while every destination stays reachable?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}21 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A device can reach any one of its destinations without a record
+of the past, provided the destination is named early enough.
+What must it remember to leave the choice open until later?
+
+For a finite task, let $v>0$ be the best probability of keeping
+all options open that a plan drawn independently of the past
+can guarantee for every history. The least worst-case mutual
+information about the past needed for certainty is $\log_2(1/v)$
+bits. We give the corresponding result when failure is allowed.
+
+In a switch where each action changes the conditions of the
+next, $k-1$ bits suffice and are necessary to keep $k$ routes
+open. These bits can preserve just the relations among the
+effects of earlier acts.
+
+\band{Two controllers can both keep 128 routes open with 127
+bits. Erase the same three bit positions in each. One controller
+can still offer 125 routes with certainty. The other can offer
+only one, even with the best possible use of its remaining 124
+bits. Each route is still feasible if named in advance.}
+
+We give sharp bounds for every number of erased bits.
+For five or more routes, optimal protection against the loss
+of any one bit forces a particular organization. In a minimal record each bit must
+compare a different route with the same reference route.
+The reference can be any route. The requirement of a common
+one follows from the tolerance to loss.
+
+The results concern a use of memory that can be tested by
+changing the time of a decision. They do not assign a universal
+purpose or an evolutionary origin to memory.
+
+{\small\color{slate}Companion to \href{\old/change.pdf}{Keeping the next change possible}
+and \href{\old/history.pdf}{One clue for an entire history}.}
+
+\pg{What is lost when the choice has to come early?}
+Consider histories $x$ in a nonempty finite set $H$ with the same current
+observation. A device retains a record $m$. The record includes
+all other evidence of the past accessible here, including any
+available clock or copy in the environment. We ask for a
+guarantee over all histories compatible with $m$.
+
+\sub{One preparation for several ends}
+Let $G$ be a finite set of goals. For $B\subseteq H$ let $A_g(B)$
+be the set of preparation policies that admit a continuation
+achieving goal $g$ for every $x\in B$ and every allowed outcome.
+The continuation may depend on $g$ and on observed signals.
+The same rules for observation, internal storage and action
+apply in both tests. Policies are deterministic.
+
+\begin{itemize}
+\item \site{Early choice.} If the goal is known before preparation,
+each $A_g(B)$ must be nonempty.
+\item \site{Late choice.} If the goal is named after preparation,
+one needs $\bigcap_{g\in G}A_g(B)\ne\varnothing$.
+\end{itemize}
+The second condition permits a different continuation for each
+goal. It requires the same preparation for all of them.
+
+\key{Proposition 1} When the writer has access to $x$ at the
+time of recording, the minimum number of record values for
+late choice is the minimum number of sets $B$ satisfying the
+intersection condition that cover $H$. If no cover exists the
+task is impossible.
+
+\key{Proof} The histories receiving each record value must
+pass the intersection test. Conversely choose a covering set
+containing $x$ and store its index. Use its common preparation
+and the continuation for the goal eventually named.\End
+
+The test concerns a single time of recording. Updating the
+record repeatedly requires a further check [\rcite{1}]. If all
+preparation can wait until the goal arrives, the two timing
+tests coincide. A memory cost due solely to postponement
+requires a real constraint on what can still be done later.
+
+{\small\color{slate}Pages 3--13 develop a switch with this constraint.
+Pages 14--16 return to arbitrary finite tasks and give the
+information cost, including the case of imperfect performance.}
+
+\pg{Each use changes the switch}
+There are $n\ge2$ distinct routes. Each has a hidden binary
+setting $x_i$. Taking route $i$ reverses that setting. Starting
+from zero, $x_i$ is the parity of the number of earlier uses of
+route $i$. The controller sees which route was taken. It cannot
+read the settings directly.
+
+\sub{A commitment before the next act}
+Before the requested route is named, the controller selects a
+reference route $j$ and sets temporary reversals $a_i$ with
+$a_j=0$. These controls lock. Route $i$ will work exactly when
+\[
+                        x_i\bx a_i=x_j.                         \tag{1}
+\]
+Here $\bx$ means addition modulo two. A mismatch fails the
+trial. After a successful act, the controls release, the chosen
+setting flips and a new round begins. All correct routes produce
+distinct observable effects. Success supplies no measurement
+of the hidden setting.
+
+\sub{Two routes}
+If told in advance to take the left route, choose the left
+reference. Do the same on the right. Either act is possible
+without a controller record. If the choice comes late, the controller
+needs to know whether the two settings agree.
+
+\begin{center}
+\begin{tabular}{@{}ccc@{}}
+\toprule
+Hidden settings & Record & Setup with left reference\\
+\midrule
+$00,\ 11$ & $0$ & Leave the right route alone\\
+$01,\ 10$ & $1$ & Reverse the right route\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every act toggles the record. It can be updated forever from
+zero. No constant setup can work for both rows. An outside
+clock that reports the parity of the step number would supply
+the very bit we are counting.
+
+\band{After erasure the device can still take either route if
+told which one before it locks. It has lost the ability to wait
+until after locking to decide.}
+
+\pg{The cost of keeping several routes open}
+Suppose every binary setting vector $x\in\F^n$ is possible
+when recording. A writer forms a record $M$ from $x$. Given a record value,
+the controller names a set $S$ of $k$ routes and prepares for
+any one of them. The set may itself depend on the record.
+All $k$ promised routes must work.
+
+\key{Theorem 2} The least number of record values is $2^{k-1}$
+for $1\le k\le n$. For uniform $X$ on $\F^n$, even a randomized
+writer that always succeeds must satisfy
+\[
+                  \II(X;M)\ \ge\ k-1\quad\text{bits}.           \tag{2}
+\]
+At equality the record is independent of every individual $X_i$.
+
+\key{Proof} At a given record value, subtract the matching
+equations (1) for any two promised routes. Their difference
+$x_i\bx x_l$ must equal $a_i\bx a_l$. Fixing one member of $S$
+as a base gives $k-1$ independent constraints. Thus at most
+$2^{n-k+1}$ settings can share a record. Covering all settings
+takes at least $2^{k-1}$ records.
+
+For uniform $X$, the same argument gives
+$\HH(X\mid M)\le n-k+1$. Equality requires that at each used
+value the conditional distribution be uniform on the full
+set allowed by the $k-1$ constraints. These allow both common
+orientations on $S$ and every setting outside $S$. Each
+individual setting remains fair.
+
+For attainment take a fixed $S$, select $j\in S$, and store
+$x_i\bx x_j$ for $i\in S$ other than $j$. Set the reversals
+to those bits. The record is uniform under uniform settings.\End
+
+\sub{What is freely variable?}
+If the task requires all $n$ routes, the complete relative
+setting is $[x]=\{x,x\bx\all\}$, where $\all$ is the vector of
+ones. Any exact record using $n-1$ bits labels these pairs
+bijectively. This follows by counting, since each record
+can accommodate at most one pair.
+
+\pg{The record can be written by each act}
+Start at zero with a fixed set of $k$ routes. Maintain the $k-1$
+comparisons with reference $j$ from Theorem 2. On taking $j$,
+flip every comparison. On taking any other member of the set,
+flip just its own comparison. The rule follows directly from
+the change in $x$. It requires no subsequent reading of $x$.
+
+For all $n$ routes this also proves the minimum for indefinite
+operation. Any finite sequence of routes can be requested.
+In particular, every setting is reachable by using each desired
+coordinate once. There is no clock outside the record. Apply the
+counting argument to one reaching history per setting, even
+when their lengths differ.
+
+\sub{Can the record tell us what just happened?}
+Prepare $X$ uniformly by taking each route either zero or one
+time by independent fair choices. At the end of preparation
+request an independent route $J$. Then
+\[
+             X'=X\bx e_J,\qquad \II(J;[X'])=0,
+\]
+where $e_i$ flips only coordinate $i$. Indeed conditional on
+each $J$ the new settings are still uniform. This remains true
+for each further independent request. The record suffices for
+every next request, even though its current value alone cannot
+improve a guess of the most recent one in this experiment.
+
+\key{Proposition 3} If the record must also report the last
+$t\ge1$ routes in order after at least $t$ acts, the exact number
+of record values for keeping all $n$ routes open is
+\[
+                             2^{n-1}n^t.                       \tag{3}
+\]
+\key{Proof} Choose any suffix $w$ of length $t$ and any desired
+final setting $x$. Before $w$, reach $x$ with the flips of $w$
+undone. Thus all relative settings are possible for each suffix.
+Different suffixes need disjoint records. Store the comparisons
+and a shifting list of length $t$ to meet the bound. The list
+may start with arbitrary padding.\End
+
+The past has an ongoing effect on what works. Reporting its
+individual events consumes additional space.
+
+\pg{Which choices might be needed together?}
+There can be two delays. The record is written before the device
+learns which routes must be offered together. It then prepares.
+Only afterwards is one of those routes requested.
+
+Let $\mathcal S$ be the family of possible sets of routes.
+Make a graph on all $n$ routes. Join two whenever they occur
+together in some $S\in\mathcal S$. Count isolated vertices
+among its $c$ connected components. Again every setting is
+possible when the record is written.
+
+\key{Proposition 4} The minimum is $n-c$ bits, even when only
+two routes will ever be offered together in any one trial,
+provided the graph is formed from those pairs.
+
+\key{Proof} Every edge difference must be determined by the
+record, since that edge may be requested as part of a set.
+Adding differences along paths gives all differences in each
+component. Flipping an entire component leaves those differences
+unchanged. Thus at most $2^c$ settings can share a record.
+Conversely store the comparisons with one reference per
+component. Each requested set lies inside one component,
+so any of its members can serve as the reference for (1).\End
+
+\begin{center}
+\begin{tikzpicture}[x=1.27cm,y=1cm,
+route/.style={circle,draw=teal,fill=light,minimum size=7.6mm,font=\small\sffamily},
+link/.style={draw=slate,thick}]
+\draw[link] (0,0) -- (7,0);
+\draw[draw=rust,line width=1.5pt] (3,0) -- (4,0);
+\foreach \x in {0,...,7}{
+ \pgfmathtruncatemacro{\v}{\x+1}
+ \node[route] at (\x,0){\v};
+}
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}Any one adjacent pair on this chain might
+be requested. Removing the middle pair from the possible
+requests saves one bit by splitting the chain in two.}
+
+\sub{When the pair is announced}
+For the chain of eight routes, knowing the final route before
+locking costs no bits. Learning the pair before writing the
+record costs one bit if the pair remains externally specified.
+Learning the pair only after writing costs seven. In all three
+cases the device will take exactly one route.
+
+The same seven comparisons would let it prepare for all eight
+routes at once. In this example the obligation to support
+separate pairs already supplies the information for the whole.
+
+\pg{What survives partial erasure?}
+Start with the exact $n-1$ bit record for all routes. Erase a
+specified set of $r$ bit positions before preparation and tell
+the controller which positions were lost. It may now use the
+best possible rule for the remaining record. There is no
+measurement of the missing bits or of the hidden settings.
+
+\sub{A test on the remaining uncertainties}
+For a surviving value $b$, let $B$ be the compatible relative
+settings. Take one representative $x$ per pair, for instance
+the one with $x_1=0$. Group routes by
+\[
+                i\sim_B j
+     \quad\Longleftrightarrow\quad
+     x_i\bx x_j\ \text{is constant over }B.                    \tag{4}
+\]
+The grouping is independent of the representatives. The
+relation is transitive by addition of the two differences.
+
+\key{Lemma 5} The largest number $K(b)$ of routes that can be
+offered together with certainty is the size of the largest class
+in (4). Every route remains feasible on its own.
+
+\key{Proof} Equations (1) require all pairwise differences on a
+promised set to be fixed. Conversely any class can be aligned
+by selecting one of its members as reference. A singleton
+requires no comparison.\End
+
+\sub{Can the device repair the loss by acting?}
+On taking any guaranteed route, all compatible settings undergo
+the same flip. A difference that was constant stays constant
+and a varying one keeps varying. Success on a guaranteed
+route gives the same observation for every compatible setting.
+
+By induction the classes are unchanged after any sequence of
+guaranteed acts decided from the available information. The
+device can maintain the comparisons of a chosen class through
+later flips. Here it may use fresh working space. There is no
+bound on the number of subsequent steps.
+
+\band{The lost distinctions cannot be repaired through these
+safe actions alone. A new measurement, an action that can fail,
+or dynamics that bring uncertain settings together could change
+the conclusion.}
+
+\pg{Sharp bounds for the same amount of loss}
+Let $0\le r\le n-1$. Each surviving value $b$ admits exactly
+$L=2^r$ relative settings. This uses the bijection at the end of
+page 4. We compare different ways of writing the same complete
+record in $n-1$ bits.
+
+\key{Theorem 6} For every representation and every surviving
+value,
+\[
+           \boxed{\quad
+           \left\lceil\frac{n}{2^{\,2^r-1}}\right\rceil
+               \le K(b)\le n-r .\quad}                         \tag{5}
+\]
+If each stored bit is a sum modulo two of relative settings
+plus a constant, the lower bound improves to
+\[
+                  K(b)\ \ge\ \left\lceil n/2^r\right\rceil.     \tag{6}
+\]
+For any specified $r$ positions, each extreme can be attained
+at every surviving value simultaneously, by the appropriate
+choice of representation.
+
+\sub{Proof of the bounds}
+Make a table of the $L$ possible settings. Each route is a
+column of $L$ bits. By (4) two routes belong to the same class
+exactly when their columns are identical or complementary.
+Normalize each column to start with zero by complementing it
+if necessary. There are at most $2^{L-1}$ different normalized
+columns. The largest class has at least the size in (5).
+
+For the upper bound, a class of size $K$ fixes $K-1$ independent
+differences. At most $2^{n-K}$ relative settings satisfy them.
+Since $2^r$ must fit, $K\le n-r$.
+
+For (6), the inverse of an invertible affine map is affine. With
+the surviving bits fixed, each route's setting relative to route
+one is an affine function of the $r$ missing bits. Normalizing
+away constants leaves at most $2^r$ linear functions. Apply
+the same column count. The constructions follow on page 9.
+
+The count uses the elementary idea of separating objects by
+their columns of test results [\rcite{5}]. We also need all the
+tables to fit into one representation of the complete record.
+
+\pg{How the same erasures can have opposite effects}
+\sub{Protecting the largest possible set}
+Use route one as reference. Store the $n-1$ individual
+differences from it. After any $r$ erasures the reference and
+the routes with surviving comparisons form a class of $n-r$
+members. This attains the upper bound simultaneously for
+every pattern of loss.
+
+\sub{Attaining the lower bounds}
+Permute bit positions so the first $r$ will be erased. Write the
+stored bits as $(u,b)$ with $u\in\F^r$. We specify how to
+recover the representative with $x_1=0$. Choose functions
+$f_i:\F^r\to\F$ that vanish at zero. Use
+\[
+  f_1(u)=0,\qquad f_{j+1}(u)=u_j\quad(1\le j\le r).
+\]
+Choose the other functions later. Put
+\[
+ x_i=
+ \begin{cases}
+ f_i(u) & i\le r+1,\\
+ f_i(u)\bx b_{i-r-1} & i>r+1.
+ \end{cases}                                                     \tag{7}
+\]
+This is a bijection. The first $r$ nonreference settings give
+$u$ and each remaining setting determines one bit of $b$. Each
+act can update this record by decoding, flipping the selected
+setting, normalizing and encoding again.
+
+At any fixed $b$, the normalized columns of page 8 are exactly
+the truth tables of the $f_i$, starting at $u=0$. There are
+$2^{2^r-1}$ available functions. Distribute the $n$ routes as
+evenly as possible among them. This is feasible because the
+$r+1$ required functions are distinct. Use unused functions
+first and then fill the least occupied classes. The largest
+class has size $\lceil n/2^{2^r-1}\rceil$, independently of $b$.
+
+Restricting to the $2^r$ linear functions instead gives (6) with
+equality, and the encoding is linear. This completes the proof
+of Theorem 6.\End
+
+The lower constructions are designed for a specified set of
+erased positions. Only the upper construction here promises its
+performance for every set of the given size.
+
+\pg{Eight routes in four possible worlds}
+Take $n=8$ and erase the first two bits. Four relative settings
+remain possible at each surviving value. Under (7) the eight
+normalized columns can all be different. The table shows the
+case where the five surviving bits are zero.
+
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{20pt}}cccccccc@{}}
+\toprule
+Missing bits & \multicolumn{8}{c}{Route setting relative to route 1}\\
+\cmidrule(l){2-9}
+$u$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+$00$ & 0&0&0&0&0&0&0&0\\
+$01$ & 0&0&1&0&0&1&1&1\\
+$10$ & 0&1&0&0&1&0&1&1\\
+$11$ & 0&1&1&1&0&0&0&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every pair of columns agrees somewhere and differs somewhere.
+Hence no two routes can be promised together. Changing the
+surviving bits merely complements some columns. With the
+same five bits of capacity devoted to direct comparisons with
+one reference, six routes would still be available together.
+
+\sub{The effect at larger sizes}
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Routes & Bits lost & Smallest $K$ & Smallest affine $K$ & Largest $K$\\
+\midrule
+8 & 2 & 1 & 2 & 6\\
+128 & 1 & 64 & 64 & 127\\
+128 & 2 & 16 & 32 & 126\\
+128 & 3 & 1 & 16 & 125\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For 128 routes and three lost bits, the first construction
+on page 9 leaves 125 routes. The second can have all 128
+normalized columns distinct. Under uniform relative settings
+both surviving records are uniform on $2^{124}$ values.
+In both cases exactly eight relative settings remain possible.
+
+\band{Knowing how much information remains, even knowing
+the exact number of possible past settings, leaves the capacity
+for a late choice undetermined.}
+
+\pg{What if a route may sometimes fail?}
+Use the construction with exactly one route per normalized
+column, so $n=2^{L-1}$ and $L=2^r$. Assume uniform relative
+settings. Given the surviving value, the $L$ rows are equally
+likely. The controller chooses one deterministic setup. Each
+offered route must have conditional failure probability at most
+$\epsilon$ if individually tested. The test selects a route
+without further information about the row.
+
+\key{Proposition 7} For $0\le\epsilon<1/2$ the largest number
+of routes that can be offered is
+\[
+                       \sum_{j=0}^{\lfloor L\epsilon\rfloor}
+                                  \binom{L}{j}.                \tag{8}
+\]
+At $\epsilon=1/2$ every route can be offered.
+
+\key{Proof} Fix any reference column. A route whose column
+differs in $d$ rows can be set for failure probability
+$\min(d,L-d)/L$ by choosing whether to reverse it. These choices
+can be made independently across routes. The columns represent
+every binary vector of length $L$ up to complementation. At
+distance strictly below $L/2$ no vector and its complement are
+both counted. The radius $\lfloor L\epsilon\rfloor$ ball about
+the reference consequently gives exactly (8). At half the rows
+every pair of complementary vectors has a member within
+range.\End
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Risk per route & $0$ & $1/8$ & $1/4$ & $3/8$ & $1/2$\\
+\midrule
+Routes out of 128 & 1 & 9 & 37 & 93 & 128\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The comparison with the protected representation remains large
+at nonzero risk. It can still promise 125 routes with certainty.
+
+This calculation is for a single decision after loss. It does
+not give a probability of success over an indefinite sequence.
+A bound on the chance that \emph{all} routes would work in the
+same hidden row is also a different requirement. Randomizing
+the reference across trials could change a bound averaged
+over those trials.
+
+\pg{Does protection force a common reference?}
+An undamaged record for all routes can be any bijection between
+the $2^{n-1}$ relative settings and the possible strings of
+$n-1$ bits. Most of the freedom disappears if every physical
+bit must be safe to lose.
+
+\key{Theorem 8} Suppose $n\ge5$. Erasing any single bit leaves
+$n-1$ routes available together at every surviving value if and
+only if, up to permuting bits and reversing fixed bit conventions,
+the record is
+\[
+                  (x_i\bx x_j)_{i\ne j}                         \tag{9}
+\]
+for a single fixed reference $j$. Hence optimal tolerance of
+every single erasure implies optimal tolerance of every set
+of erasures.
+
+\sub{Proof by following four possible records}
+Represent a relative setting by its pair $[x]$. Call $d_i$ the
+operation of toggling route $i$ on such pairs. These commuting
+operations are their own inverses. Applying a subset of the
+different $d_i$ leaves $[x]$ unchanged only for the empty set
+and the full set. These are the two ways to obtain $x$ or its
+complement by flipping a subset of the coordinates.
+
+Let $D$ decode a record string. Two strings differing at just
+one bit become indistinguishable when it is erased. For $n-1$
+routes to remain aligned, the two decoded settings must agree
+on those routes after a possible common reversal. They are
+distinct pairs. Thus they differ by exactly one $d_i$. Label the
+edge between the two strings by this $i$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,
+pt/.style={draw=teal,fill=light,rounded corners=3pt,minimum width=1.5cm,minimum height=.72cm},
+hor/.style={thick,draw=teal},ver/.style={thick,draw=rust}]
+\node[pt] (a) at (0,0) {$00$};
+\node[pt] (b) at (4,0) {$10$};
+\node[pt] (c) at (0,-1.45) {$01$};
+\node[pt] (d) at (4,-1.45) {$11$};
+\draw[hor] (a) -- node[above,teal]{$i$} (b);
+\draw[hor] (c) -- node[below,teal]{$i$} (d);
+\draw[ver] (a) -- node[left,rust]{$l$} (c);
+\draw[ver] (b) -- node[right,rust]{$l$} (d);
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}Only two record bits vary on this square.
+An edge label identifies the route whose relative setting
+changes. Opposite edges must have the same label.}
+
+\pg{Why every comparison shares one route}
+Going around a square of record strings returns to the starting
+pair. The labels occurring an odd number of times must therefore
+form the empty set or the full set of routes. There are only
+four edges and $n\ge5$, so each label occurs evenly. Adjacent
+edges cannot have the same label, since toggling twice would
+give equal decoded pairs at distinct vertices. Hence opposite
+edges have the same label.
+
+Two parallel edges in the cube of record strings can be joined
+by a sequence of opposite edges of squares. Change the other
+bits one at a time. Consequently each record bit has a fixed
+label. The $n-1$ labels are distinct, leaving one route $j$
+unlabelled.
+
+Start at the all-zero record. Each bit flip changes just the
+comparison between its labelled route and $j$, preserving
+the other comparisons with $j$. Thus the record has form (9)
+up to the initial bit values and order. The converse, including
+multiple erasures, was shown on page 9.\End
+
+\sub{Why the size condition matters}
+For four routes, use representatives with $x_1=0$. On the
+remaining three bits, a single route toggle changes either one
+bit or all three. Every even-parity word is therefore adjacent
+to every odd-parity word. Interchange the decoded words $000$
+and $011$ in the direct representation and fix the other six.
+
+All record edges still go between opposite parities, so each
+single erasure leaves three routes. Yet a flip of the last bit
+on the edge $000$ to $001$ now changes the middle coordinate,
+while on $100$ to $101$ it changes the last one. This violates
+the fixed label property of (9).
+
+\band{The reference route depends on the representation. No
+route was given a privileged physical role. The shared reference
+is a consequence of requiring the best possible performance
+after the loss of each individual bit in a minimal record.}
+
+The graph of relative settings is a folded cube [\rcite{6}].
+The argument uses its four-cycles and does not assume that
+removing an arbitrary perfect matching leaves an ordinary cube.
+
+\pg{A general measure of what the delay costs}
+Return to any finite task on page 2. A plan specifies the
+preparation policy and one continuation for each possible goal.
+For history $x$, let $W_x$ be the plans that keep \emph{every}
+goal available against all allowed outcomes. Assume each $W_x$
+is nonempty. Only finitely many distinct success patterns are
+needed because the set of histories is finite.
+
+\sub{A test without a record}
+Draw a plan independently of the history from a distribution
+$\lambda$. Its chance of keeping every option open at $x$ is
+$\lambda(W_x)$. Optimize this chance for the hardest history,
+\[
+                 v=\max_{\lambda}\min_x\lambda(W_x).          \tag{10}
+\]
+The draw happens once before the decision. Scoring a different
+draw for each goal would miss the requirement of one common
+preparation. Here $0<v\le1$.
+
+\sub{A test with a record}
+A writer sees $x$ and can randomly select a plan $A$ according
+to a rule $Q_x$. Require $Q_x(W_x)\ge s$ at every history,
+$0\le s\le1$. Measure the information cost by
+\[
+        C(s)=\min_{Q}\max_{P}\II_{P,Q}(X;A),                    \tag{11}
+\]
+where $P$ ranges over laws of the history. A record from which
+the plan is selected must contain at least this much information
+in the worst case by data processing. Storing the plan itself
+attains the cost. The number of physical record values is a
+separate question, addressed by Proposition 1 at certainty.
+
+\key{Theorem 9} In bits,
+\[
+  \boxed{\quad C(s)=
+   \begin{cases}
+     0 & s\le v,\\
+     d(s\Vert v) & s>v ,
+   \end{cases}\qquad C(1)=\log_2(1/v).\quad}                    \tag{12}
+\]
+Here $d(s\Vert v)=s\log_2(s/v)+(1-s)\log_2((1-s)/(1-v))$
+is binary relative entropy with the usual endpoint limits.
+This is a finite application of entropy and rate-distortion
+methods [\rcite{7}, \rcite{8}].
+
+\pg{The information cost of a late choice}
+\sub{Lower bound}
+By finite minimax applied to the table of successful plans
+in (10), some law $P_*$ of the history gives each fixed plan
+success probability at most $v$. Take any feasible writer.
+Under the joint law $P_*Q$ the event $A\in W_X$ has probability
+at least $s$. Under the product of its marginals, the plan is
+independent of the history, so that probability is at most $v$.
+
+For $s>v$, projecting relative entropy onto this one event
+gives $\II_{P_*,Q}(X;A)\ge d(s\Vert v)$ by the log-sum
+inequality and monotonicity in the two probabilities.
+
+\sub{One rule that works for every history law}
+Take a maximizing $\lambda$ in (10). If $s\le v$, use it at
+every history. Otherwise write $p_x=\lambda(W_x)$. When
+$p_x\ge s$, put $Q_x=\lambda$. When $p_x<s$, give the
+winning plans total mass $s$ and the remaining plans mass
+$1-s$, retaining the proportions of $\lambda$ within each
+group. Then $D(Q_x\Vert\lambda)$ is zero or
+$d(s\Vert p_x)\le d(s\Vert v)$. For every $P$,
+\[
+ \II_{P,Q}(X;A)\le
+ \II_{P,Q}(X;A)+D(P_A\Vert\lambda)
+ =\sum_x P(x)D(Q_x\Vert\lambda)\le d(s\Vert v).
+\]
+Here $P_A$ is the induced plan law. This proves (12).\End
+
+\sub{Isolating the price of waiting}
+Repeat the test allowing the preparation to depend on the
+goal, with a plan now listing a full policy per goal. Call the
+two values $v_{\rm early}$ and $v_{\rm late}$. At certainty
+the difference of the two optimized costs is
+$\log_2(v_{\rm early}/v_{\rm late})$. This compares two designs.
+It does not charge for extending one particular existing record.
+
+For $k$ fixed routes, $v_{\rm early}=1$. Guessing their $k-1$
+comparisons uniformly gives $v_{\rm late}=2^{1-k}$, since
+under uniform settings any fixed setup succeeds on at most
+that fraction. Thus the whole $k-1$ bit cost here is due to
+waiting. A task with one common preparation for all histories
+and goals has zero cost in either test.
+
+\pg{How many actual bits must be kept?}
+Consider $N$ devices with histories in $H$. A single record is
+made from all the histories. Later, any one device can be
+selected. The record and the device index must give a plan
+before the goal is named. The other devices cannot then
+be probed. Every tuple in $H^N$ must be covered.
+
+\key{Corollary 10} Let $R_N$ be the minimum number of record
+values for certainty. Then
+\[
+  v^{-N}\le R_N\le
+           \left\lceil(1+N\ln |H|)\,v^{-N}\right\rceil,\qquad
+  \lim_{N\to\infty}\frac{\lceil\log_2 R_N\rceil}{N}
+                 =\log_2(1/v).                                \tag{13}
+\]
+\key{Proof} A record value specifies a list of $N$ plans. Under
+the product law $P_*^N$ from page 15 each fixed list works for
+a fraction of probability mass at most $v^N$. Covering every
+tuple therefore needs at least $v^{-N}$ lists.
+
+Draw the indicated upper number of independent lists, each
+entry sampled independently from the maximizing $\lambda$.
+A fixed tuple is covered by one list with probability at least
+$v^N$. The chance all lists miss it is at most
+$\exp(-1-N\ln |H|)$. Summing over tuples gives at most
+$1/e$, so some collection covers all tuples. Fix one such
+collection permanently. The writer stores the index of a list
+that works. The logarithmic limit follows.\End
+
+\sub{A fractional bit has an operational meaning}
+Take three histories and three plans. Each plan fails on its
+own numbered history and works on the other two. Uniform
+plans and uniform histories certify $v=2/3$. A single device
+needs two record values. Two devices together need three.
+The three lists using the same plan twice suffice, since some
+number is absent from any two histories. The lower bound
+rounds up to three.
+
+For many devices the cost per device tends to
+$\log_2(3/2)$ bits. This is the usual relation between fractional
+and integral covers applied to lists [\rcite{9}]. The record must
+work for every history, however unlikely it is.
+
+\pg{An intervention that tests the function of a trace}
+A device has retained something about its past. Does the
+record allow it to defer a decision? The test requires an
+identifiable point after which some preparation can no longer
+be revised. Compare the same resources,
+outcomes and access to the settings in both conditions.
+
+\begin{enumerate}
+\item \site{Vary the timing.} In one condition name a route
+before preparation. In the other, give the same possible
+requests but reveal the actual one only after the controls
+lock. Test every promised route from the same prepared state
+using separate copies or reproducible resets.
+\item \site{Vary the record.} Hold the hidden settings fixed.
+Flag selected components of the controller record as missing.
+Include a sham intervention. Prevent access to a clock, a
+backup record or feedback that would reveal the lost values.
+\item \site{Vary the response rule.} Measure first how the
+original controller responds. Then find the best preparation
+consistent with the surviving evidence. The first test concerns
+use. The second tests a limit on recovery.
+\item \site{Restore a comparison.} With two routes, restore
+the bit saying whether they agree. Late choice should recover.
+Restoring either absolute setting alone with both initially
+independent and fair leaves the difference unknown.
+\end{enumerate}
+
+\sub{What would count against the interpretation?}
+If preparation can be revised after the goal is known, or if
+the current observation supplies all needed comparisons,
+the timing gap closes. A system can also keep many routes
+available without any internal record when every route is
+already compatible with the same preparation.
+
+Conversely, a trace could be required to execute even a single
+predetermined movement. Losing it would then impair the early
+condition as well. In such a case, failure after erasure alone
+would give insufficient evidence for a specific role in keeping
+the decision open.
+
+This experiment tests a capacity. The request can be an
+intervention on a later internal decision. The model supplies
+no account of how that decision originates or feels.
+
+\pg{Related work and research status}
+\begingroup\small\linespread{1.16}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=5pt]
+\bib{1}Kernel R. \href{\old/change.pdf}{Keeping the next change possible}.
+See Proposition 3 on repeated updates under partial observation.
+Companion manuscript, 2026.
+\bib{2}D. M. Kreps. \href{https://ideas.repec.org/a/ecm/emetrp/v47y1979i3p565-77.html}{A representation theorem for
+\textquotedblleft preference for flexibility\textquotedblright}.
+Econometrica \textbf{47} (1979), 565--577.
+\bib{3}A. S. Klyubin, D. Polani and C. L. Nehaniv.
+\doi{10.1371/journal.pone.0004018}{Keep your options open:
+an information-based driving principle for sensorimotor systems}.
+PLoS ONE \textbf{3} (2008), e4018.
+\bib{4}A. Kolchinsky and D. H. Wolpert.
+\doi{10.1098/rsfs.2018.0041}{Semantic information, autonomous
+agency and non-equilibrium statistical physics}.
+Interface Focus \textbf{8} (2018), 20180041.
+\bib{5}G. Katona. \href{https://real.mtak.hu/21125/}{On separating systems of a finite set}.
+Journal of Combinatorial Theory \textbf{1} (1966), 174--194.
+\bib{6}H. L\"u and T. Wu. On the conjecture of bijection between
+perfect matching and sub-hypercube in folded hypercubes.
+\ax{1905.04528}.
+\bib{7}G. Simonyi. \href{https://www.renyi.hu/~simonyi/grams.pdf}{Graph entropy: a survey}.
+See Section 4 on hypergraph entropy and convex corners.
+\bib{8}Y. Polyanskiy and Y. Wu.
+\href{https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf}{Information Theory}.
+See Chapters 5 and 26 on mutual information and rate distortion.
+\bib{9}L. Lov\'asz. \doi{10.1016/0012-365X(75)90058-8}{On the ratio of
+optimal integral and fractional covers}. Discrete Mathematics
+\textbf{13} (1975), 383--390.
+\end{enumerate}
+
+\sub{Which question is being asked?}
+Kreps [\rcite{2}] studies preferences over sets from which a
+later selection will be made. Empowerment [\rcite{3}] measures
+potential influence through a channel. Kolchinsky and Wolpert
+[\rcite{4}] test the significance of correlations through interventions
+on them and a measure of viability. Here we change the timing
+of a request and count the alternatives that still work from
+a shared preparation after a specified memory loss.
+
+The general timing test is elementary. The erasure bounds and
+the common reference theorem concern the switch in (1). The
+column and square arguments use familiar combinatorial ideas
+[\rcite{5}, \rcite{6}]. This comparison is selective. We make no
+claim of historical priority.
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and posed the research
+question. ChatGPT \mbox{(OpenAI)} developed the proposed arguments,
+wrote this manuscript and ran the finite checks. Independent
+mathematical review is pending. The checks do not certify the
+proofs. No Lean formalization is claimed.
+\endgroup
+\end{document}
