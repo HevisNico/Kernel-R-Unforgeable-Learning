@@ -1,0 +1,476 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={When must the order be known?},
+ pdfauthor={Kernel R},pdfsubject={Choosing comparison masks before and after the order is known}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}When must the order be known?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont When must the order be known?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+An exact encoder can assign several messages to different orders of one table. With one spare bit, the previous note gave many choices of masks for comparing a list with a proposed table. Here we choose masks from the proposed table alone. We test trial masks on fixed orders, spending progressively less on retries. For a fixed number $t$ of masks and $O_t(Q)$ calls to the encoder, the mean miss probability is $O_t((Q+1)^{-t})$. Once the order is known it can be exponentially small in the call budget. We prove matching rates for procedures accessing an arbitrary encoder through its answers, with even a large amount of advice. For one common index in a supplied family at full width, the sharp early rate is instead $\Theta((Q+1)^{-1})$. The lower bounds allow expensive encoders and leave open what one can do with the gates of a linear-size encoder.
+
+\section{What information is available at the choice?}\label{sec:start}
+Put $n=2^w$, $m=nw$. A list gives $n$ records of a $w$-bit address and a $w$-bit mask. The effect $T$ is the $m$-bit table of bitwise ORs at each address, with zero at missing addresses. An exact encoder $E$ has $m+1$ output bits. Equal messages must imply equal effects, on \emph{all} lists. Write $s$ for its size in arbitrary two-input Boolean gates with unlimited sharing, free constants and complements.
+
+In the comparison of~\cite{cover}, a proposed array determines a vector $U$. An attempt uses a table $R$ and its translate $R\oplus U$. On correct inputs, a common order of the rows is the remaining unknown. An attempt can succeed on some orders and fail on others. We call failure of all $t$ returned attempts a miss.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Information when choosing & Worst-case mean miss rate, fixed $1\le t\le16$\\
+\midrule
+Proposed array alone & $\Theta_t((Q+1)^{-t})$\\
+Proposed array and actual order & $2^{-\Theta_t(Q+1)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The mean is over uniform correct inputs of the shorter test. The worst case is over exact encoders. Each call may submit an arbitrary list. Pages~\pageref{sec:upper} and~\pageref{sec:hard} specify the budgets and advice. In the first row the positive result is also a Boolean circuit of size $O_t(Q(s+m))$ for $Q\ge1$.
+
+\topic{A comparison of two translated tables}\label{sec:test}
+We use the shorter test of~\cite{cover}. Let $K=2^{14}$, $h=w-14$ and $H=2^h$. Work at sufficiently large $w$. An incoming array has $H$ address-payload pairs $(j_i,x_i)$ of $h$ bits per field. The proposal $Y$ has $H$ ordered words of $h$ bits. The correct inputs have $j_i=\tau(i)$ for a permutation $\tau$ and $x_i=Y_{j_i}$. Form $U(Y)$ by repeating the array in each of $K$ consecutive blocks with 14 leading zeros per word.
+
+For an $m$-bit table $T$, let $A(T)$ count its messages over all orders with one record per address. The message sets for different tables are disjoint, so
+\[
+      \mathbb E_T A(T)\le2,\qquad
+      \Pr_T[A(T)>32]\le1/32
+\]
+for a uniform $T$, by applying Markov's inequality to $A-1$. Fix a table $P$ with all rows nonzero and $A(P)\le8$. It exists since the nonzero-row event has probability at least $1/4$ and $\Pr[A>8]\le1/8$.
+
+\subsection{Which attempt works?}
+Write $V_b(T,\tau)$ for the list of table $T$ in increasing order except that block $b$ uses $\tau$. The attempt with mask $R$ works on a correct input if two different blocks give the same triple
+\[
+       \left(E(V_b(P,\tau)),\ E(V_b(R,\tau)),\
+                         E(V_b(R\oplus U(Y),\tau))\right).
+\]
+Call an order bad for $T$ if the $K$ messages $E(V_b(T,\tau))$ have more than 32 distinct values. If the order is good for both translated tables, the attempt works since $8\cdot32^2<K$.
+
+\subsection{Soundness on arbitrary inputs}
+The verifier guesses masks of $P$ and $R$ in the two changed blocks. At position $i$ there, it uses the tag $j_i$ and forms the third mask by adding $0^{14}\Vert x_i$ to the guessed mask of $R$. Compare the two versions for all three tables. Each changed block is unchanged in the other version. Exactness for $P$ forces a permutation and fixes its guesses. Exactness for $R$ fixes the other guesses. The last equality forces the payloads. Thus each pair has at most one accepting guess. OR the pair bits by $1-\prod(1-b)$ in $\F_3$ as in~\cite{cover}. This uses $O(s+m)$ trivalent vertices per attempt, summing over internal bits and multiplying local factors of arity at most three. A wrong input never passes.
+
+\topic{Orders that reveal most of the failures}\label{sec:greedy}
+For each permutation $\rho$ of the $H$ rows put
+\[
+         F_\rho=\{T:\rho\text{ is bad for }T\},\qquad
+         F=\bigcup_\rho F_\rho .
+\]
+Use uniform measure $\mu$ on the $m$-bit tables. Even the whole union has measure at most $1/32$ since $F\subseteq\{A>32\}$. An order may still be the only one exposing a particular table.
+
+\begin{lemma}\label{lem:greedy}
+For each $r\ge0$ there is a fixed list of $r$ orders with union of bad sets $C_r$ such that
+\[
+             \mu(F_\tau\setminus C_r)\le\frac{1}{32(r+1)}
+                   \qquad\text{for every order }\tau .
+\]
+One sequence of orders works at every prefix length.
+\end{lemma}
+\begin{proof}
+Start with the empty union. At each step select an order maximizing the measure newly covered. The increments are nonincreasing because the covered set only grows. Their sum through step $r+1$ is at most $1/32$. The last of these increments is the largest residual measure after $r$ steps.
+\end{proof}
+
+\subsection{A test the selector can actually perform}
+Given $Y$ and one candidate $R$, discard it if $R$ or $R\oplus U(Y)$ belongs to $C_r$. For each of the $r$ fixed orders, run the encoder on the $K$ versions of each table and count distinct messages up to 33. At fixed $K$ all pairwise comparisons and first-occurrence flags cost $O(m)$ gates per order. The record permutations are fixed wiring. The selector never computes $A(T)$.
+
+For every fixed $Y$ and actual order $\tau$, take a fresh uniform $R$. Both endpoints are individually uniform. Therefore
+\[
+\begin{aligned}
+ \Pr[\text{discard}] &\le 1/16,\\
+ \Pr[\text{keep and miss at }\tau] &\le 1/(16(r+1)).
+\end{aligned}
+\]
+The second bound uses the lemma on the two residual bad sets. It is a joint probability. No independence of the two tables is assumed.
+
+Selecting the fixed orders may itself be expensive. Like the linear map of~\cite{cover}, these orders are nonuniform choices made once for the encoder.
+
+\topic{Choosing before seeing the order}\label{sec:upper}
+\begin{theorem}\label{th:upper}
+For every encoder, fixed $t\ge1$ and integer $Q\ge1$, there is a deterministic nonuniform circuit on $Y$ returning $t$ masks with mean miss probability at most
+\[
+                      \left(\frac{1}{Q+1}\right)^t .
+\]
+It uses $O_t(Q)$ encoder calls and size $O_t(Q(s+m))$. Each returned mask is selected from at most $2+\lfloor\Log Q\rfloor$ fixed candidates. The bound holds for any given distribution of $(Y,\tau)$ when the constants can depend on that distribution.
+\end{theorem}
+\begin{proof}
+First use random candidates. At stage $j=0,\ldots,\lfloor\Log Q\rfloor$ try a fresh uniform mask with $r_j=\lfloor Q/2^j\rfloor$ fixed orders from Lemma~\ref{lem:greedy}. Keep the first candidate that passes. If all fail, take one more fresh mask without testing it.
+
+For fixed $Y,\tau$ the chance of reaching stage $j$ is at most $16^{-j}$ by independence of the candidates. At that stage the chance of keeping a bad attempt, conditional on reaching it, is at most $1/(16(r_j+1))$. Even the last untested candidate has miss probability at most $1/16$. With $a=\lfloor\Log Q\rfloor$ the total miss probability is at most
+\[
+       \frac1{16Q}\sum_{j=0}^a (2/16)^j + 16^{-a-2}
+            \le \frac{1}{14Q}+\frac{1}{16Q}
+            \le \frac{1}{Q+1}.
+\]
+Here $16^{a+1}\ge 2^{a+1}>Q$. Run $t$ independent copies. The probability that all miss at this fixed pair is at most $(Q+1)^{-t}$. Average over the desired distribution and fix every candidate to obtain the deterministic circuit.
+
+The sum of the $r_j$ is below $2Q$. We may evaluate every stage and then multiplex the first successful result. This proves the claimed worst-case cost, without charging an expected number of calls.
+\end{proof}
+With a literal budget of $q$ calls use $Q=\lfloor q/(4Kt)\rfloor$ for large $q$. For smaller budgets the trivial upper bound one is absorbed in $O_t((q+1)^{-t})$. This normalization will matter when comparing to a procedure allowed arbitrary oracle queries.
+
+\topic{Choosing later and returning to full width}\label{sec:late}
+Once $\tau$ is known, try independent uniform masks and test the actual triple on each. For any fixed $Y,\tau$ each attempt misses with probability at most $1/16$, by page~\pageref{sec:greedy} with $r=0$. Testing $q$ candidates uses at most $3Kq$ calls. Return a winner if there is one. Averaging fixes the candidates with mean miss probability at most $16^{-q}$. Even a single returned mask suffices. Here we count calls. Constructing the actual lists from a variable order need not be cheap as a Boolean circuit.
+
+\subsection{The choice at the original width}
+For the early selector the transfer is also a circuit construction. Recall the grouping of~\cite{cover}. Split the original $n$ addresses by the first 48 bits. For each group gather its $M=n/2^{48}$ incoming records in $H$ slots and fill unused positions with consecutively numbered dummies. The unique schedule costs $O(m)$ network vertices per group. Its positions depend on the group membership bits of the incoming slots, independently of payloads and of the addresses within a group. Split every $w$-bit word into two chunks of $h$ bits, padding by zeros. The ordered proposals for all $L=2^{49}$ comparisons are fixed projections of the original proposed table with zeros appended.
+
+Use Theorem~\ref{th:upper} separately for each comparison, with the distribution induced by a uniform table and order. The selectors see only the full ordered table. By a union bound the mean miss probability of the combined check is at most
+\[
+                             L/(Q+1)^t .
+\]
+Every false input is rejected. Each comparison may use its own masks. This enlarges the choice relative to the common index of~\cite{cover}.
+
+\subsection{Keeping a common public index}
+For fixed $t$ and $Q$ polynomial in $m$, the vector of all candidate numbers uses $Lt\lceil\Log(2+\lfloor\Log Q\rfloor)\rceil=O_t(\Log\Log m)$ bits. If desired, reserve the indices beginning with four zeros in the previous family for this vector. Use a default on unused numbers. For each mask, decode the candidate number into $O(\Log m)$ flags. In constant many groups of at most $\lfloor\Log m\rfloor$ flags, compute all subset ORs by removing one flag at a time. Each mask bit is an OR of constantly many of these values, so evaluation from the index costs $O(m)$ gates. Keep the old tests elsewhere. The previous failure bound was at most $2^{-14}+2^{-5}$. Sacrificing $1/16$ more indices still leaves at least $7/8$ working in every order of each table. This modification need not be linear in the index. Page~\pageref{sec:fixed} treats the original family without modification.
+
+\topic{A lower bound with arbitrary calls}\label{sec:hard}
+An oracle procedure may query $E$ on any $n$-record list, even one with repeated addresses, and read the full message. It can otherwise compute freely. We measure the number of calls and limit the total binary description, including advice about $E$. Fix a description convention independent of the oracle. The lower bound even allows a separately chosen procedure for each encoder.
+
+Let $k=hM$ with $M=n/2^{48}$ as on the previous page. Thus $k=\Theta(m)$. Put $B=\lfloor2^{k/16}\rfloor$ and $p=2^{-17}=1/(8K)$. Use uniform independent $Y,\tau$ in the shorter test. We will also cover the distribution induced by the first group at the original width.
+
+\begin{theorem}\label{th:lower}
+Fix any integer $1\le Q\le2^{k/2048}$. For sufficiently large $w$ there is an exact encoder with one spare bit satisfying all four bounds simultaneously for descriptions of at most $B$ bits and $1\le t\le16$.
+\begin{enumerate}
+\item Every choice of $t$ masks from $Y$ alone using at most $Q$ calls has mean miss probability at least
+\[
+                       \frac1{16}\left(\frac{p}{8(Q+1)}\right)^t .
+\]
+\item Given both $Y$ and $\tau$, a procedure using at most $q\le k/2048$ calls and returning $t$ masks still misses with probability at least $p^{q+t}/16$.
+\item A weighted sum over $\F_3$ with $q\le k/2048$ calls per term misses with probability at least $p^{2(q+1)}/16$ (page~\pageref{sec:weights}).
+\item After $Q$ early calls, any polynomial of degree $1\le d\le16$ in the attempt bits with zero constant term misses with probability at least $(p/(8(Q+1)))^{2d}/16$ (page~\pageref{sec:degree}). In both algebraic models at most $B$ calls in total are allowed, including endpoint checks.
+\end{enumerate}
+\end{theorem}
+
+One encoder may be chosen for each early budget $Q$. The constants are deliberately large or small. The bounds give the rates on page~\pageref{sec:start} in the indicated ranges. The upper procedures use less than $B$ description bits there for large $w$, even when storing the fixed permutations and masks literally.
+
+\textbf{Scope.} The encoder in the proof is a function with an unrestricted implementation cost. The theorem limits extraction from its answers. A procedure using the internal gates of an assumed linear-size encoder falls outside the conclusion if it cannot be expressed with the stated resources.
+
+\topic{A hidden change of message}\label{sec:oracle}
+We construct a random exact encoder. For each $m$-bit table $T$ choose independent Bernoulli bits $a_T,b_T$ with parameter $p$. Also choose independent bits $c_{T,\rho}$ for each nonidentity permutation of $H$ rows, with parameter
+\[
+                            \theta=1/(2(Q+1)).
+\]
+All choices across tables are independent. Write
+\[
+                 I_T(\rho)= a_T\ \lor\ (b_T\land c_{T,\rho}).
+\]
+Call a table reserved if $a_T$ or $b_T$ is one. Condition on at most $2^m/K$ reserved tables. This event has probability at least $3/4$ since the expected number is at most $2p\,2^m=2^m/(4K)$.
+
+\subsection{The encoder and its exactness}
+Give each reserved table $K$ distinct extra labels of $m$ bits by a uniform injection of all reserved table-block pairs into $\bits^m$. For a list of effect $T$ use $0\Vert T$ except in the following case. The list is $V_j(T,\rho)$ for some single changed block $j$ and nonidentity $\rho$, and $I_T(\rho)=1$. Then use a one followed by its extra label for $(T,j)$.
+
+The changed block and permutation are determined by the addresses when the exception applies. Every list with repeated addresses receives its default message. Distinct tables have disjoint message sets, so the encoder is exact. Every such finite rule has a Boolean circuit. Its size may be very large.
+
+\subsection{An attempt becomes two checks}
+For $\tau\ne{\rm id}$ the $K$ versions of $T$ all have one message if $I_T(\tau)=0$, and $K$ different messages otherwise. Thus any allowed marker $P$ with $A(P)\le8$ always has one message on these versions. For the other two tables an attempt succeeds precisely when
+\[
+    J(R,U,\tau)=(1-I_R(\tau))(1-I_{R\oplus U}(\tau))=1 .
+\]
+At identity every attempt succeeds. There is an allowed nonzero marker by page~\pageref{sec:test}. The two kinds of reserved tables serve different purposes. A rare trigger hides a change from early probes. A permanent change defeats a short adaptive search even when the order is known.
+
+\topic{Independent labels during a short experiment}\label{sec:simulation}
+First analyze an auxiliary experiment. Do not condition the table bits on the reservation budget. Choose a separate uniform $m$-bit label independently for every table-block pair, using it only if activated. Labels may collide. In this experiment we score attempts by the displayed bit $J$ on page~\pageref{sec:oracle}, even if collisions would have changed the outcome of an actual comparison. On the exact distribution the two definitions agree.
+
+\begin{lemma}\label{lem:compare}
+For any adaptive experiment touching at most $D$ distinct tables, with $KD=o(2^{m/2})$, the probability of any transcript event in the exact distribution is at most twice its probability in the auxiliary experiment, for large $m$.
+\end{lemma}
+\begin{proof}
+A touch includes every table inspected to score returned attempts. Fix the external random choices, including the input sequence. Reveal both table bits, all trigger bits, and the $K$ labels of each reserved table on first touch for the purpose of comparing probabilities. The procedure itself receives only its ordinary answers.
+
+For a prescribed transcript including these revelations, conditioning on the budget can multiply the probability of the revealed bits by at most $4/3$. Conditional on a complete choice of the bits that meets the budget, the restriction of the uniform injection to $d\le KD$ revealed labels is uniform without replacement. A collision transcript is impossible. Otherwise the ratio to sampling with replacement is
+\[
+                  \prod_{i=0}^{d-1}(1-i/2^m)^{-1}
+                  \le \exp\big(O(d^2/2^m)\big).
+\]
+This bound is uniform over the unrevealed tables. The next touched table is determined by the prior transcript, so there is no further factor for adaptivity. Multiplying the two bounds and summing over transcripts proves the lemma.
+\end{proof}
+
+\subsection{Why a ratio is useful}
+A small additive error for one experiment would be insufficient when taking a union bound over all short descriptions. The ratio applies even to the event of succeeding on every input in a long sequence. In the following pages we work with the independent experiment until the final comparison.
+
+\topic{The cost of deciding before the order arrives}\label{sec:early}
+Fix a procedure, including its advice. Run it from scratch on
+$S=\lfloor2^{k/4}\rfloor$ independent correct inputs using one auxiliary encoder. After each trial expose all data at the tables touched in that trial for the analysis. Let $\mathcal D$ be the set touched in earlier trials, including scoring. Each trial touches at most $B$ tables by the respective call limits, since even $Q+2t\le B$ for large $w$. Thus $|\mathcal D|\le SB$. Call a table \emph{fresh} if outside $\mathcal D$, even if queried during the current trial. Conditional on the past, its data still start independent of all other tables.
+
+\subsection{One fresh endpoint for every possible choice}
+The current translate $U$ is uniform on at least $2^k$ values, since the map from $Y$ is injective and $hH\ge k$. Consequently
+\[
+  \Pr[U\in\{T\oplus T': T,T'\in\mathcal D\}\mid\text{past}]
+             \le (SB)^2/2^k\le 1/2 .
+\]
+Outside this event \emph{every} pair $(R,R\oplus U)$ has a fresh endpoint. This holds even for masks selected after arbitrary calls.
+
+\subsection{What can be learned before seeing the order?}
+Fix such a $Y$ and the early transcript of calls and answers. With probability at least $1-(Q+1)/H!\ge1/2$, the independent order $\tau$ is nonidentity and never appeared as the changed order of a query. Fix such a $\tau$. The transcript fixes the probes. Its constraints factor by table, including the actual label values, so the conditional distributions on distinct fresh tables remain independent.
+
+If any activation was seen at a fresh $T$, then $a_T$ or $b_T$ is one. The new activation has probability at least $\theta$. Otherwise the possibility $a_T=0,b_T=1$ with all observed triggers zero has conditional probability at least
+\[
+             (1-p)p(1-\theta)^Q\ge p/4 .
+\]
+Indeed there are at most $Q$ distinct observed triggers, and normalization divides by at most one. Queries with no changed order impose no condition. The new trigger is independent. Either way the activation probability is at least $p\theta/4$.
+
+Choose one fresh endpoint in each returned pair and remove duplicates. Activation of all of them suffices for a miss. Including the two factors $1/2$, the conditional probability of a miss given the past is at least
+\[
+                  a_{\rm early}=\tfrac14\big(p/(8(Q+1))\big)^t .
+\]
+
+\topic{A choice with the order in hand}\label{sec:after}
+Keep the same history convention. A late procedure knows both $Y$ and $\tau$ and therefore knows the entire incoming list on a correct input. Again require that every possible pair have a fresh endpoint and that the order be nonidentity. These two events together have probability at least $1/4$ conditional on the past.
+
+\subsection{An adaptive search}
+Fix the input and all data except the permanent bits $a_T$ of the fresh tables. In particular fix independent prospective labels even for tables that might never use them. The unfixed bits are independent Bernoulli variables of parameter $p$.
+
+Run the procedure provisionally as if all these bits were one. Record the fresh tables it visits, at most $q$. Also record one fresh endpoint of each of the $t$ pairs it returns on that path. If just the recorded bits really are one, all the answers on the path agree with the simulation. The same pairs are returned and every one of them fails. The simulated path depends only on the fixed data.
+
+The probability that the recorded bits are one is at least $p^{q+t}$. We have shown a conditional miss probability given the past of at least
+\[
+                              a_{\rm late}=\tfrac14 p^{q+t}.
+\]
+It would cost much more to force a miss by following every path of a large collection of searches at once. For a weighted answer a polynomial argument avoids that cost.
+
+\subsection{A fact about biased bits}
+\begin{lemma}\label{lem:support}
+Let $f$ be a nonzero multilinear polynomial over $\F_3$ of degree at most $d$. On independent Bernoulli bits of parameter $0<p\le1/2$,
+\[
+                               \Pr[f\ne0]\ge p^d .
+\]
+\end{lemma}
+\begin{proof}
+A nonzero constant suffices for the base case. For a variable that occurs, write $f=g+x_i h$ with $h\ne0$ of degree at most $d-1$. By induction $h\ne0$ on a set of probability at least $p^{d-1}$ in the other variables. On that set at least one of $g,g+h$ is nonzero, and the corresponding value of $x_i$ has probability at least $p$.
+\end{proof}
+We will use the lemma after replacing every positive power of a bit by its first power. This leaves the function on the cube unchanged.
+
+\topic{Signed weights and adaptive calls}\label{sec:weights}
+For the third assertion of Theorem~\ref{th:lower}, allow a finite sum
+\[
+             W=\sum_j \lambda_j\, J(R_j,U,\tau)\quad\text{in }\F_3 ,
+             \qquad J(R,U,{\rm id})=1 .
+\]
+Each term has a procedure returning its weight $\lambda_j\in\F_3$ and mask $R_j$ together, using the whole correct input and at most $q$ calls. Count every answer a term uses, including any shared preprocessing in its path. Require a description of at most $B$ bits for the whole sum and at most $B$ calls in total, counting two further endpoint inspections per term. The sum succeeds when nonzero. This gives credit even for a negative value on a correct input.
+
+\subsection{Keeping degree bounded when the mask is chosen adaptively}
+As on page~\pageref{sec:after}, fix the history and a correct input with a fresh endpoint for every pair and a nonidentity order. Translation by $U$ is an involution. Its orbits are the unordered endpoint pairs, with singletons if $U=0$. Choose just one fresh table in each orbit. Fix all data except the permanent bits of these chosen tables. Each fixed query depends on at most one remaining bit. Its list determines the table without using the oracle.
+
+Expand each procedure as a decision tree in those bits. The indicator of reaching a leaf is a product of at most $q$ literals. At a leaf the weight and mask are fixed. Both endpoints belong to one orbit. Thus $J$ depends on at most one remaining bit. Summing over the leaves, then over all terms, shows that $W$ has degree at most $q+1$ on the cube. This argument allows the mask to change at every leaf.
+
+\subsection{Why cancellation cannot ensure success}
+With all chosen bits set to one, every pair fails. Thus $W=0$ there. The multilinear reduction of
+\[
+                                1-W^2
+\]
+is nonzero, has degree at most $2(q+1)$ and is the indicator of $W=0$ over $\F_3$. Lemma~\ref{lem:support} gives a probability of vanishing at least $p^{2(q+1)}$. Restoring the two events of probability at least $1/2$ each gives a conditional miss probability given the past of at least
+\[
+                                a_{\rm sum}=\tfrac14 p^{2(q+1)} .
+\]
+The number of terms affects the number of tables touched. It never multiplies the degree bound.
+
+
+\topic{The sharp rate for early polynomials}\label{sec:degree}
+After at most $Q$ early calls a procedure specifies masks and a polynomial over $\F_3$ of degree at most $d$ in their attempt bits, vanishing on the all-zero vector. It succeeds on a correct input when the evaluation is nonzero. Allow any coefficients and masks computed from the proposal and early transcript. Count two endpoint inspections per mask in the total budget. There are no later calls to choose the polynomial.
+
+\subsection{One independent variable per pair}
+Work conditional on the favorable input and transcript events on page~\pageref{sec:early}. Put $\alpha=p/(8(Q+1))$. At a fixed new order, each distinct unordered pair has probability at least $\alpha$ of failure because of its fresh endpoint. Distinct pairs are disjoint, so their failure bits are conditionally independent. Their probabilities need not agree.
+
+Represent each pair's failure bit of probability $u\ge\alpha$ by the OR of two independent bits of parameters $\alpha$ and $(u-\alpha)/(1-\alpha)$. Use independent draws for different pairs and fix the second bits arbitrarily. Every attempt bit is now affine in just one remaining bit. When these remaining bits are all one, all attempts fail.
+
+If $V$ is the polynomial answer, the multilinear reduction of $1-V^2$ has degree at most $2d$ and is nonzero at that point. Lemma~\ref{lem:support} gives a conditional miss probability at least $\alpha^{2d}$. Averaging back over the fixed bits and the transcript, the bound given the previous trials is
+\[
+                               a_{\rm poly}=\tfrac14\alpha^{2d}.
+\]
+
+\subsection{Two groups attain the exponent}
+Use the early upper construction with $2d$ independent selections. Partition the attempt bits into two groups of $d$. For each group $G$ take the polynomial $1-\prod_{i\in G}(1-J_i)$, and add the two results. Each group contributes zero or one. Over $\F_3$ the sum is nonzero exactly when at least one group works. It has degree at most $d$ and zero constant term. Here $J_i$ denotes the actual attempt bit for any exact encoder.
+
+Theorem~\ref{th:upper} with $t=2d$ gives mean miss at most $(Q+1)^{-2d}$ using $O_d(Q)$ early calls. Rescaling to a literal call budget as on page~\pageref{sec:upper} proves the rate $\Theta_d((Q+1)^{-2d})$. For linear weights, two terms suffice to attain the exponent even against sums with very many terms.
+
+\topic{One encoder against all short descriptions}\label{sec:union}
+\begin{proof}[Proof of Theorem~\ref{th:lower}]
+Fix one description and its parameters. Interpret query procedures as bounded trees with outputs defined on all answer paths. Unreachable paths can be given default outputs. Choose $a$ from $a_{\rm early},a_{\rm late},a_{\rm sum},a_{\rm poly}$ as appropriate. For all sufficiently large $w$ in the stated ranges,
+\[
+                             a\ge 2^{-k/32}.
+\]
+Indeed the coefficients of $k$ in upper bounds on $\Log(1/a)$ are at most $16/2048$, $17/2048$, $34/2048$ and $32/2048$, respectively, with an absolute additive constant in each case.
+
+In the auxiliary experiment, each new trial has conditional probability of failure at least $a$ given the whole previous history. Thus the probability that all $S$ trials succeed is at most $(1-a)^S\le e^{-aS}$. The number of touched tables is at most $SB\le2^{5k/16}$. Since $k\le m$, Lemma~\ref{lem:compare} bounds the same probability for a random exact encoder by $2e^{-aS}$.
+
+For any fixed exact encoder on which the procedure has mean miss probability $\eta<a/4$, independent sampling of the correct inputs gives probability of success on all trials at least
+\[
+                        (1-a/4)^S\ge e^{-aS/2}.
+\]
+Consequently the probability of drawing such an encoder is at most $2e^{-aS/2}$. The bound applies to each fixed description even though the best description might depend on the encoder.
+
+There are fewer than $2^{B+1}$ descriptions. There are $O(k)$ combinations of type, $q$, $t$ and $d$ at fixed $Q$. We may include both input distributions, by the argument on the next page. Since $aS\ge2^{7k/32-O(1)}$, the sum of the exceptional probabilities tends to zero. A single exact encoder satisfies all the required inequalities. The thresholds $a/4$ give the factors $1/16$ in the theorem.
+\end{proof}
+
+The same conclusion holds for mixtures of admissible deterministic procedures by averaging. The description limit is essential. For example, without it one could supply a separate successful mask for every proposed array by tabulating a table with both message counts at most 32 for each translate. Such masks exist by the union bound of page~\pageref{sec:greedy}.
+
+\topic{Implications for the full comparison}\label{sec:transfer}
+Draw an independent uniform ordered table and incoming permutation at the original width. Single out the first group and the first $h$ payload bits in each of its $M$ rows. These give $k$ independent bits. The ordered array for this shorter test is their concatenation with dummy zeros. Its translate is uniform on $2^k$ distinct values. Thus the fresh endpoint estimate of page~\pageref{sec:early} still holds even if the procedure sees the other payload bits.
+
+Condition on the group positions in the incoming list. The schedule now fixes the occupied slots and the dummy tags. The first group's addresses are still assigned uniformly to the $M$ occupied slots. This gives $M!$ equiprobable, distinct orders of the shorter test. An early procedure sees no assignment. The probability of identity or a queried changed order is at most $(Q+1)/M!\le1/2$ for large $w$, since $\Log(M!)$ grows as $M\Log M$ and $k=hM$. A late procedure may see all assignments. No independence between the two chunks' orders is needed.
+
+\subsection{Common indices and weights}
+A miss in this one comparison forces failure of the full product. In particular any rule choosing a common index in the family of~\cite{cover} also chooses its 16 masks for this test. Count its description including any fixed maps. The lower bounds on choosing masks apply even with no requirement that the masks come from that family.
+
+For a weighted sum of full bits $B_z$, expand the distinguished comparison by the first successful attempt. Writing $C_{z,\ell}$ for the other comparison bits and $J_{z,i}$ for the distinguished attempts gives on correct inputs
+\[
+ \lambda_z B_z =
+   \sum_{i=1}^{16}
+     \left(\lambda_z\prod_{\ell\ne1} C_{z,\ell}
+                         \prod_{i'<i}(1-J_{z,i'})\right) J_{z,i}.
+\]
+For our exact encoders, one call per endpoint reads the activation from the leading bit at any nonidentity order. At identity use success directly. Thus the bracket costs at most $32L$ further calls per term beyond choosing the index, weight and masks. The weighted conclusion applies when the expanded procedures fit both budgets. The argument does not bound an arbitrary network with unrestricted access to the encoder gates.
+
+
+\topic{Trading early calls for late calls}\label{sec:mix}
+Suppose the selector can ask $Q$ questions before seeing $\tau$ and $q$ more afterwards. Can preparation make each late call more valuable? We give the tradeoff for the shorter test. Let $\eta_*$ denote the maximum over exact encoders of the minimum mean miss over procedures of at most $B$ bits. Use an ordinary description allowing explicit lists of constants and query instructions.
+
+\begin{theorem}\label{th:mix}
+For $1\le t\le16$, let $D=q+t$, with $Q,q\ge0$. If
+\[
+             D\big(21+\Log(1+Q/D)\big)\le k/64 ,
+\]
+then the best worst-case performance for returning $t$ masks satisfies
+\[
+         \Log(1/\eta_*)=\Theta\big(D(1+\Log(1+Q/D))\big).
+\]
+The same conclusion holds with $D=2(q+1)$ for weighted sums as on page~\pageref{sec:weights} with a shared transcript of $Q$ early calls, $q$ late calls per term, and at most $B$ calls in total including checks. The hard encoder may depend on the budgets and model.
+\end{theorem}
+
+\subsection{Preparing a list of candidates}
+For a selector put $g=t+\lfloor q/(3K)\rfloor$. Split the early calls among $g$ independent selections. Take $r=\lfloor Q/(4Kg)\rfloor$ as the parameter in Theorem~\ref{th:upper} for each selection with one mask. We may instead take an untested random mask when that gives the better estimate, including when $r=0$.
+
+Once the order arrives, check the first $g-t$ candidates directly. Return any winner with arbitrary additional masks, or the last $t$ if none worked. A miss requires failure of all $g$ candidates. The pointwise random bound followed by fixing constants gives
+\[
+                 \eta_*\le\min\{1/16,1/(r+1)\}^{g}.
+\]
+The description fits since $Q+g$ is at most $2^{k/64}+O(k)$ under the hypothesis, and each prepared order and mask uses $O(m)$ bits. Since $D/(3K)\le g\le D$ and $1+Q/D\le(1+4K)(1+r)$, this gives the lower bound on $\Log(1/\eta_*)$. A single term of weight one using the same construction with $t=1$ suffices for the weighted model, where $q+1=D/2$.
+
+\topic{How much did the early calls reveal?}\label{sec:mixproof}
+\begin{proof}[Proof of the converse]
+Use the construction on page~\pageref{sec:oracle} with $\theta=D/(2(Q+D))$. Use the fresh endpoint event and a previously unqueried nonidentity order as on page~\pageref{sec:early}. They still have joint probability at least $1/4$. Given the early transcript, let $r_T$ count the distinct changed orders inspected at each fresh table. We have $\sum_T r_T\le Q$. The posterior probability of activation at the actual order is at least
+\[
+                         u_T=(p\theta/2)(1-\theta)^{r_T}
+\]
+by the same two cases as before, using $1-p\ge1/2$.
+
+Choose one fresh table per orbit of translation by $U$. For each chosen table independently draw a bit of parameter $u_T$. When it is one, draw the entire table data from their posterior conditioned on activation. When it is zero, use the residual distribution. This is possible since the activation mass is at least $u_T$. Concretely, subtract $u_T$ times the conditioned law from the posterior and divide by $1-u_T$. Draw both possible data sets in advance and fix them, along with all other data. Each late call now depends on at most one bit. Each attempt fails when its orbit bit is one.
+
+Simulate the selector on all ones as on page~\pageref{sec:after}. At most $D$ bits have to be one. For a weighted answer use the argument of page~\pageref{sec:weights}. The failure indicator has degree at most $D$ and is nonzero at all ones. With unequal parameters, the proof of Lemma~\ref{lem:support} gives the product of the smallest $D$ parameters, padding by ones if needed. Indeed each induction step removes one variable and multiplies by at least its own parameter.
+
+In both cases the conditional probability of a miss is at least
+\[
+          (p\theta/2)^D(1-\theta)^Q
+                    \ge \left(\frac{p}{16(1+Q/D)}\right)^D .
+\]
+Here $\ln(1-\theta)\ge-2\theta$ and $2Q\theta\le D$. Restore the factor $1/4$ for the two events. The hypothesis gives a per-trial bound of at least $2^{-k/32}$ for large $w$. The argument of page~\pageref{sec:union} applies unchanged, giving a fixed exact encoder with at least $1/16$ times the last displayed power as its miss bound. This proves the other direction.
+\end{proof}
+
+\topic{Choosing one of the original indices}\label{sec:fixed}
+Return to the question of~\cite{cover}. Suppose the encoder and a valid family are supplied together. Can a circuit reading the proposed table alone choose one of the given indices? Here a valid family uses the original linear maps with their simultaneous translate bound. We keep the family fixed, including its 16 masks per index, and measure failure of the full bit $B_z$ on uniform correct inputs.
+
+\begin{theorem}\label{th:fixed}
+In the worst case over such pairs of encoder and family, the optimal mean miss probability with $Q$ early calls and $B$ description bits is $\Theta((Q+1)^{-1})$ in the range of Theorem~\ref{th:lower}. The upper bound uses a Boolean selector of size $O(Q(s+m))$. If the order is known at selection, the optimal worst-case rate becomes $2^{-\Theta(q+1)}$ for $0\le q\le k/2048$ calls.
+\end{theorem}
+
+\subsection{Testing a fixed order on a proposed table}
+Let $X$ be the full ordered table. For each original permutation $\pi$, take the bad set
+\[
+           F_\pi=\{(X,z):B_z(D_\pi(X),X)=0\},
+\]
+where $D_\pi(X)$ is the correct list in order $\pi$. Under uniform $X,z$, the union has measure at most $1/8$. In fact its section at each $X$ has that bound by~\cite{cover}. For fixed $z,\pi$ the schedules, tag orders and data positions are fixed. Use the genuine masks in each comparison on this synthetic correct input. This tests membership with constantly many encoder calls and $O(s+m)$ gates.
+
+Use the greedy orders of page~\pageref{sec:greedy} on this new space. After $r$ orders, the remaining mass in each $F_\pi$ is at most $1/(8(r+1))$. Try random indices with the decreasing budgets of page~\pageref{sec:upper}. At each $X$ the probability of reaching stage $j$ is at most $8^{-j}$. Its next mask index is independent of reaching that stage at this $X$. Thus for fixed $\pi$ we can multiply the \emph{average} residual mass by this uniform reach bound. Including the fallback, the miss probability is at most
+\[
+             \frac1{8Q}\sum_{j\ge0}(2/8)^j+8^{-\lfloor\Log Q\rfloor-2}
+                          \le \frac1{6Q}+\frac1{8Q}.
+\]
+Average and fix the indices. Rescale $Q$ by the constant call cost as before. With the order given, testing independent indices directly gives the exponential upper bound.
+
+\topic{A valid family with coincident attempts}\label{sec:repeat}
+\begin{proof}[Converse for Theorem~\ref{th:fixed}]
+Let $N=2^\ell$ be the least power of two at least $2^{74}m$, as in~\cite{cover}. Fix the injective linear map $Rz=z\Vert0^{m-\ell}$ and use it in all 16 attempts. A single chosen index now returns just one distinct mask in the distinguished comparison of page~\pageref{sec:transfer}. We need an encoder that is hard for one mask and for which this particular map is valid.
+
+Use the random exact construction of page~\pageref{sec:oracle} with $p=2^{-90}$. Before conditioning, a table is reserved with probability at most $2^{-89}$ independently across tables. For a fixed $m$-bit translate $V$, all $N$ tables $Rz\oplus V$ are distinct. The chance at least $16m$ of them are reserved is at most
+\[
+      \binom N{16m} (2^{-89})^{16m}
+       \le \left(\frac{eN}{16m}\,2^{-89}\right)^{16m}
+       \le 2^{-256m},
+\]
+since $N<2^{75}m$. A union bound over all $2^m$ translates still tends to zero. Conditioning on the reservation budget changes this by at most a factor $4/3$.
+
+Write $b$ for the fraction of tables with $A(T)>32$. Only reserved tables can have that property. On the high-probability event just proved, for any tuple of 16 translates the fraction with all 16 tables exceptional is bounded by the fraction for the first translate alone. It is at most
+\[
+                   16m/N\le\Log(1+b^{16})+16m/N .
+\]
+This is the simultaneous bound used on page 4 of~\cite{cover}. In particular the linear map does give the full guarantee of at least seven eighths for every table.
+
+Apply the proof on pages~\pageref{sec:early} and~\pageref{sec:union} for one returned mask. For early calls the smaller constant $p$ still gives $a_{\rm early}\ge2^{-k/32}$ eventually. For the late bound use the same argument with $a_{\rm late}=p^{q+1}/4$. Even at $q=k/2048$ this is at least $2^{-k/16}$ for large $w$, which suffices since $S\,2^{-k/16}\gg B$. Both conclusions hold with probability tending to one. Thus some encoder also satisfies the translate event. A miss in this comparison kills the full bit, proving both lower bounds.
+\end{proof}
+This is a worst case over supplied families. It leaves open whether choosing a different linear map for each encoder always improves the early rate.
+
+\topic{Checks and scope}\label{sec:checks}
+Run \texttt{python3 -B choose.py} with assertions enabled and compare with \texttt{choose-expected.txt}. All examples use small parameters. Probabilities use exact rational arithmetic.
+
+\begingroup\small
+\begin{tabular}{@{}p{.27\linewidth}p{.69\linewidth}@{}}
+\toprule
+\textbf{Experiment}&\textbf{Observed result}\\
+\midrule
+Fixed orders & 368,640 checks of the retry bound and 1,536 direct choices. A supplied family passes 40,000 translate checks and 7,500 tests of the average bound.\\
+One spare bit & All 65,536 four-row lists decode to the right table. On 131,072 attempts the direct triples and the endpoint rule agree, with 511 misses.\\
+Conditioning & 31 posterior distributions and 2,801 label transcripts satisfy the stated formulas. The mixed calculation checks 1,235 posterior mixtures and 1,708 allocations of early probes.\\
+Weights & The support bound holds for all 6,560 nonzero functions on three bits. All 59,049 sums of two small adaptive trees meet the degree bound. Two groups give degrees $d$ and $2d$ for the answer and its failure indicator through $d=5$.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection{Which resource is missing?}
+For fixed $t$ consider the error target $2^{-\beta m/w^\sigma}$ with constants $\beta,\sigma>0$. In the worst case over exact encoders, choosing the masks from the table alone requires $2^{\Omega(m/w^\sigma)}$ calls. With the order present, $\Theta(m/w^\sigma)$ calls suffice and are necessary. Both comparisons eventually lie inside the ranges of Theorem~\ref{th:lower}, since $k=\Theta(m)$. The upper bounds permit freely chosen masks.
+
+These are costs for a particular use of an encoder. We have no small implementation of the random rule. In fact the advice allowance could hold the entire description of any linear-size encoder. With free computation and such advice one could search for a sufficient mask without making any calls. The unresolved issue is the gate cost of using that description. Neither the finite checks nor the oracle separation give a superlinear size bound for the encoder.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. The results await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.08}\selectfont
+\renewcommand{\refname}{Reference and proof locations}
+\begin{thebibliography}{9}
+\bibitem{cover} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/eb32800ba41e7e026d1e215bb084c2233bd244a4/papers/forbidden-answers/survival/collective/state-cost/cover.pdf}{Can the encoder choose its own test?} Pages 2--4 give the common indices. Pages 5--8 give the verifier and grouping. Pages 9--10 discuss selection and weights. Pages 11--13 treat the earlier example with access to indexed bits.
+\end{thebibliography}
+\endgroup
+\end{document}

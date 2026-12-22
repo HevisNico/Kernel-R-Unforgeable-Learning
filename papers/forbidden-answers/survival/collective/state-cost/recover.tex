@@ -1,0 +1,262 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={What does it cost to recover a distinction?},
+ pdfauthor={Kernel R},pdfsubject={Low-degree tests and one spare bit}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}What does it cost to recover a distinction?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont What does it cost to recover a distinction?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Two orders of the same list can receive different codes, then the same code, then different codes again after common writes. We give a linear-size rule for this behavior, even with severe restrictions on the writes. Yet any exact encoder using the rule with one spare bit requires superlinear size. More generally, suppose a circuit on ordered tables flags even a subset of the tables with few codes. We prove a tradeoff between the sizes of the encoder and the test, and the degree of the test over $\F_2$. The encoder may reread the entire original list. A second consequence bounds the memory of a test that reads the table once, even with nondeterministic choices. The unrestricted one-bit problem remains open.
+
+\section{What has to be recovered?}
+In the list experiment of~\cite{state}, let $n=2^w$, $m=nw$ and $[n]=\{0,\ldots,n-1\}$. An input $D$ consists of $n$ records, each with a $w$-bit address and a $w$-bit mask. The effect $T(D)$ is a binary table of $n$ rows of width $w$. Each row is the bitwise OR of the masks at that address. An absent row is zero. Single-cell tests distinguish any two tables.
+
+An exact encoder $E$ has $m+1$ output bits and satisfies
+\[
+                    E(D)=E(D')\ \Longrightarrow\ T(D)=T(D')
+\]
+on \emph{all} lists, including repeated addresses. Its decoder is unrestricted. Size counts arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. There is no update rule. Every evaluation may use all the addresses and masks.
+
+For an order $\pi$ of the addresses, let $E_\pi(T)$ denote the output when the rows of $T$ are listed once each in that order. Write
+\[
+ A(T)=|\{E_\pi(T):\pi\text{ an order}\}|,\qquad
+ A_K(T)=|\{E_\pi(T):\pi\text{ moves at most } n/(2K)\text{ slots}\}|.
+\]
+Here movement is relative to increasing address order. Different tables have disjoint sets of messages, so $\mathbb E A(T)\le2$ for a uniform table.
+
+The previous note~\cite{updates} showed that a linear-size encoder would have to merge and later separate the same two orders, after two short sequences of common writes. At the middle table \emph{every} order receives the same code. A write sets one bit of the addressed mask without changing the order. The answers of the two lists agree throughout. What does it cost to make their codes disagree again?
+
+\topic{A cheap rule that passes the earlier tests}\label{sec:cheap}
+Take a prime $w<p<2w$, using Bertrand's postulate for $w>1$. Number the columns from $1$ to $w$. Put $\ell=\lfloor\Log p\rfloor$, $B=2^\ell$ and define
+\[
+                 h(T)=\sum_{j\in[n]}\sum_{k=1}^w k\,T_{j,k}\pmod p .
+\]
+When $h(T)=0$, distinguish orders by the low $\ell$ bits of the first address. Otherwise identify all orders.
+
+\textbf{Cost of the distinction.}
+On lists with each address once, the rule takes $O(m)$ gates directly on the original input. Count ones in each column of the masks. A balanced adder tree costs $O(n)$ gates per column since level $i$ costs $O(ni/2^i)$. Combining and reducing the $w$ counts takes only $\operatorname{poly}(w)$ gates. Repeated addresses would invalidate this shortcut.
+
+\textbf{An exact code with this rule.}
+Reserve the $\ell$ cells of row zero in columns $1,2,4,\ldots,2^{\ell-1}$. These weights encode the integers $0$ through $B-1$ without repetition modulo $p$. Use the following messages.
+\begin{center}
+\begin{tabular}{@{}ccl@{}}
+\toprule
+Condition & First bit & Remaining $m$ bits\\
+\midrule
+$h(T)\ne0$ & $0$ & $T$ in order\\
+$h(T)=0$ & $1$ & $T$ with the reserved cells replaced by the order bits\\
+\bottomrule
+\end{tabular}
+\end{center}
+When the first bit is one the residual sum recovers the missing bits uniquely. Use this same prescription on the actual OR table for repeated addresses. This proves feasibility at the stated length. Computing the complete message from the list has a separate cost.
+
+\subsection{The number and locations of writes can be prescribed}
+Fix any table and any $W$ of at least $n+2p$ zero cells. For each $p\le t\le |W|-p$, setting exactly $t$ of them can attain \emph{every} residue. Greedily choose $p-1$ disjoint pairs from different columns, possible because a single column has only $n$ cells. Fix $t-(p-1)$ further cells. Choose one cell in each pair. Switching a pair adds a nonzero residue. Each step enlarges the attainable set by at least one until it is full, since no proper nonempty subset of $\mathbb Z/p$ is invariant under a nonzero translation.
+
+This also works backwards on ones, by subtraction. A uniform table has nonzero residue with probability at least $1-1/B$. Around any such middle table with enough ones and zeros, choose both endpoints of residue zero. Natural order and a swap of the first two records disagree at both ends and agree in the middle. At either endpoint transpositions realize all $B$ values. Thus even the restricted counts from~\cite{updates} can be achieved by this rule.
+
+\topic{A lower bound for the complete message}\label{sec:main}
+For a Boolean function $f$ of the $m$ ordered table bits let $\deg f$ denote the degree of its unique multilinear polynomial over $\F_2$. The circuit computing $f$ gets the table in order, even when the encoder gets only the list.
+
+\begin{theorem}\label{th:main}
+There is a constant $0<\sigma\le1$ with the following property for all sufficiently large $w$. Let $2\le K\le w$ be a power of two. Suppose an exact encoder of size $s$ and a nonzero Boolean test of size $g$ satisfy
+\[
+                   f(T)=1\quad\Longrightarrow\quad A_K(T)<K.
+\]
+Then
+\[
+           K^2(s+m)+g=\Omega\!\left(\frac{(m-\deg f)\, w^\sigma}{K}\right).
+\]
+The same bound with $d$ in place of $m-\deg f$ holds whenever there is a fixed set $W$ of $d$ cells such that
+\begin{equation}
+           \sum_{T:\ T|_W=z} f(T)=1\quad\text{in }\F_2
+           \qquad\text{for every }z\in\bits^W .
+           \label{eq:odd}
+\end{equation}
+\end{theorem}
+
+For example, if $K=4$ and both circuits have linear size, every such nonzero test must have degree at least $m-O(m/w^\sigma)$. It need only identify \emph{some} tables with few codes. There is no requirement to recognize them all.
+
+\subsection{Why parity of completions is enough}
+Take a highest-degree monomial of $f$. Sum over the variables of that monomial, leaving all others free. Any term missing a summed variable occurs twice and cancels. The only surviving term is the chosen one, with sum one. The remaining $d=m-\deg f$ variables give~\eqref{eq:odd}. A unique accepted completion for each assignment to $W$ is another sufficient condition, regardless of degree.
+
+\subsection{The external bound}
+Put $H=2^a$. The tagged predicate $\Tag_a$ takes $H$ incoming pairs $(j_i,p_i)$ and $H$ ordered words $y_j$, all fields of $a$ bits. It accepts if the tags form a permutation of $[H]$ and $p_i=y_{j_i}$ for all $i$. We use OpenAI's $\Omega(Ha^{1+\sigma})$ lower bound on exact trivalent bit tensor networks for $\Tag_a$ over $\F_2$~\cite{tag}. This field is convenient for~\eqref{eq:odd}. The earlier note used $\F_3$.
+
+The proof must work for \emph{arbitrarily scattered} free cells. We first show how to read a fixed table in an unknown order. We then use this to deliver the locations of the free cells to the correct records.
+
+\topic{Looking up fixed data in an unknown order}\label{sec:static}
+A trivalent network uses local tables on at most three bits. Shared bits are summed over the field. A Boolean verifier with $u$ gates and $v$ input and guess bits gives such a network of size $O(u+v)$ by truth tables, copy trees and a pin on acceptance. If each input has at most one accepting guess, the result is its acceptance bit.
+
+\begin{lemma}\label{lem:fixed}
+Let $H_0=n/128$ and $a_0=w-7$. For \emph{any fixed} array $Y$ of $H_0$ words of $a_0$ bits, there is an exact network for $\Tag_{a_0}$ with ordered input pinned to $Y$, of size $O(s+m)$ over $\F_2$.
+\end{lemma}
+
+\begin{proof}
+Use the two tables of~\cite{updates}, choosing the mask for this particular array. Partition the rows into 128 blocks of $H_0$. Sample $R$ uniformly conditional on all rows nonzero. Put
+\[
+           S_{b,j}=R_{b,j}\oplus\operatorname{pad}(Y_j),
+\]
+with zero padding to width $w$. The conditioning event has probability $(1-1/n)^n\ge1/4$. Before conditioning both tables are uniform. Hence $\mathbb E[A(R)+A(S)]\le16$ after conditioning. Fix a choice with $A(R)+A(S)\le16$, so $A(R)A(S)\le64$.
+
+For each block $b$ make a version of the two ordered lists, changing only that block. For incoming $(j_i,p_i)$ put a record at address $(b,j_i)$ in each list. Guess mask $z_i$ in the first list and use $z_i\oplus\operatorname{pad}(p_i)$ in the second.
+
+Compare two different versions, with separate guesses. Require equality of their messages for $R$ and equality for $S$. Each changed block must have its reference effect by comparison with the unchanged block in the other version. Nonzero rows in $R$ force all addresses to occur, hence a permutation. They also determine the guesses uniquely. Equality for $S$ then forces the right payloads. On a true instance the genuine versions use at most $64$ message pairs, so some comparison succeeds. Take the OR of the comparison bits.
+\end{proof}
+
+\textbf{Implementing OR.}
+For bits $C_i$ given by unambiguous verifier counts use $1-\prod_i(1-C_i)$. A selector for $1-C_i$ either pins all guesses to zero and ignores acceptance, or requires acceptance with weight $-1$. Deterministic gate values are unique in both cases. In the outer constant branch pin all selectors to their constant branch. This costs linear size in the total verifier descriptions. The same construction will combine comparisons on page~\pageref{sec:transfer}.
+
+\topic{Grouping scattered free cells}\label{sec:group}
+Assume~\eqref{eq:odd}. If $d<m/w$ the bound follows from the term $m$ alone. Otherwise let $P$ be the least power of two at least $8m/d$. Put
+\[
+            H=\frac{n}{128KP}=2^a,\qquad
+            a=w-O(\log w),\qquad H=\Theta\!\left(\frac{d}{Kw}\right).
+\]
+We will use $K$ disjoint blocks of $H$ groups, each group containing $P$ physical rows and at least $a$ free cells.
+
+\textbf{Finding the groups.}
+Accumulate rows until the group contains at least $w$ free cells, then start a new group. Each finished group has fewer than $2w$ such cells. The unfinished tail has fewer than $w$. There are at least $d/(4w)$ finished groups for large $w$. Discard the at most $n/P\le d/(8w)$ groups longer than $P$. Choose $KH$ remaining groups and fill each to $P$ rows using any unused rows. This is possible since $KHP=n/128$. Label each chosen group by its block $b$ and its index $j\in[H]$.
+
+\subsection{Which free bit gives which payload bit?}
+Use the same $Pw$-input, $Pw$-output superconcentrator for each group~\cite{pip}. It has $O(Pw)$ edges. For any two equally sized sets of input and output ports it admits vertex-disjoint paths between the sets, in some matching. Select $a$ free cells in each group and paths to the first $a$ output ports. Fix the correspondence given by those paths. No particular matching is needed.
+
+For the ordered table, constrain the selected cells to supply $y_j$ in this correspondence. Fix all other free cells to zero. This defines $z=z(y)$ on $W$. Nonfree cells remain variables. For incoming records, a bit per edge suffices to describe the paths. Each vertex passes the OR of incoming values gated by their edge bits. This reads the $a$ selected bits using $O(Pw)$ gates, once the path description is available.
+
+\subsection{Delivering the description}
+For each block the $P$ physical addresses and the edge bits for group $j$ take $O(Pw)$ bits. Store them in a constant number of fixed arrays with rows indexed by $(j,q)$ for $q\in[P]$, splitting words into fields of $a_0$ bits. Pad each array to $H_0$ rows. Feed tags $(j_i,q)$ and guessed fields at these positions to Lemma~\ref{lem:fixed}, with the unused indices and fields supplied in order. Since $HP\le H_0$, this checks all descriptions for a block at cost $O(s+m)$. Include fixed padding bits in the check. For a valid permutation exactly one setting of the \emph{exterior guessed fields} makes these fixed-array tests equal one. Invalid tags have none. This is a statement about the computed bits, without any requirement on the number of internal assignments to the lookup networks.
+
+\topic{Removing the exceptional tables from the test}\label{sec:transfer}
+Fix a table $T$ extending $z(y)$ for now. We construct a network with exterior bits for $T$ and the tagged input. It will only have to accept valid tagged inputs on tables where $f(T)=1$.
+
+\subsection{One change per version}
+Start from the list of $T$ in increasing physical address order. In version $b$, replace the $HP$ slots of its block by incoming groups, in input order. For each $(j_i,p_i)$, guess and check the description of group $(b,j_i)$ as on page~\pageref{sec:group}. Use its physical addresses, guess the $P$ masks, and require the selected bits read through its paths to equal $p_i$. Other slots keep their reference records.
+
+Compare versions $b$ and $b'$ with $b\ne b'$, requiring all checks and equality of encoder messages. The address checks enforce a permutation and fix the descriptions. By exactness the effects agree. Each changed block is unchanged in the other version. Consequently each guessed mask must be exactly the corresponding row of $T$. In particular, even a row of zeros has a unique assignment.
+
+Thus a comparison has value zero on a false tagged input. On a true one its only possible success is at the genuine reordered lists. Each differs from the reference in at most $HP\le n/(2K)$ slots. If $f(T)=1$, fewer than $K$ distinct messages occur among the $K$ versions and some comparison succeeds.
+
+\textbf{Counting at the right level.}
+A fixed-array test is itself a network computing a bit. Use a constant number of copies per comparison. For each fixed assignment of the outer guesses its value is exactly the required predicate. To take the OR as on page~\pageref{sec:static}, in a constant branch pin the outer guesses to zero and ignore the Boolean acceptance check. Disable the fixed-array verifiers by forcing their own outer selectors to the constant branch, which contributes one. Those selectors force all their inner selectors and guesses to zero. This uses $O(s+m)$ vertices per comparison, including the routing gates, the copies of the encoder and the test for equality of the $m+1$ output bits.
+
+\subsection{The contraction}
+Write $C(T)$ for the OR, suppressing the tagged input. For every $T$ extending $z(y)$,
+\[
+                 f(T)C(T)=f(T)\Tag_a .
+\]
+Sum over the nonfree bits of $T$. By~\eqref{eq:odd} the result is exactly $\Tag_a$. The network uses one copy of the test for $f$ and $O(K^2)$ comparisons. Copying all shared bits is included in $O(g+K^2(s+m))$. Comparing with $\Omega(Ha^{1+\sigma})$ proves Theorem~\ref{th:main}. \hfill$\square$
+
+\topic{Consequences for a circuit that rereads the list}\label{sec:consequences}
+We first take $K=4$, so the nearby orders in $A_4$ can move at most $n/8$ slots. No assumption on how equal codes evolve is needed.
+
+\begin{corollary}\label{cor:affine}
+Suppose membership in one nonempty affine system of parity checks on the table is testable in $g$ gates. If the checks have rank $r$ and every solution has $A_4(T)<4$, then
+\[
+                     s+m+g=\Omega((m-r)w^\sigma).
+\]
+\end{corollary}
+\begin{proof}
+Use the indicator of the system. The product of the $r$ independent equation indicators has degree at most $r$ over $\F_2$. The size $g$ is for any implementation of the membership test.
+\end{proof}
+
+In particular a linear encoder would need a table with at least four codes in \emph{every} attainable outcome of every linear-size parity sketch leaving a constant fraction of the dimensions free. Even an arbitrary rule on those outcomes cannot select a nonempty region of tables with fewer codes. With the threshold and movement radius adjusted as in Theorem~\ref{th:main}, the same conclusion holds for growing $K$ when $K^3=o(w^\sigma)$.
+
+\subsection{The complete code on page~\pageref{sec:cheap} is expensive}
+We give a unique completion using $\ell+1$ reserved cells. The first $\ell$ are as on page~\pageref{sec:cheap}. Add one in another row of column $p-B$, which lies in $[1,w]$ since $p$ is odd and $p<2w$. Fix all other bits arbitrarily. Let $u\in\{0,\ldots,p-1\}$ be the residue needed to reach total residue one. If $u<B$, leave the extra cell zero and encode $u$ in the first $\ell$ cells. Otherwise set the extra cell and encode $u-(p-B)$, an integer in $[0,B-1]$.
+
+Check this prescription in $O(m)$ gates on the ordered table. Its indicator satisfies~\eqref{eq:odd} with $d=m-\ell-1$ and only accepts at residue one. Thus \emph{every} exact encoder assigning fewer than four nearby codes on that residue needs $\Omega(mw^\sigma)$ gates. This includes the code from page~\pageref{sec:cheap}, even if all messages are renamed.
+
+\subsection{Why the unrestricted problem remains open}
+A low-degree test as in Theorem~\ref{th:main} always exists at $K=4$. At most a third of all tables have $A_4\ge4$, since $A\ge1$ and $\mathbb E A\le2$. Multilinear polynomials of degree at most $m/2$ have dimension at least $2^{m-1}$. Vanishing on those tables imposes fewer linear equations, so some nonzero polynomial works. Its evaluation could be expensive. In fact if $s=O(m)$, \emph{every} such nonzero test needs $\Omega(mw^\sigma)$ gates. The dimension argument provides no small circuit for one.
+
+\topic{A memory cost for recognizing tables with few codes}\label{sec:memory}
+The degree argument on page~\pageref{sec:main} also applies to tests of unrestricted degree if they read their input through a small number of states. This restriction is on the auxiliary test alone. The encoder can still be an arbitrary Boolean circuit.
+
+\begin{corollary}\label{cor:memory}
+Let a test read the $m$ ordered table bits once in any fixed sequence, using at most $2^b$ states at each step. Transitions may depend on the step and may be nondeterministic. Accept if at least one path accepts. Suppose the test accepts at least $2^{m/2}$ tables and accepts only when $A_K(T)<K$. Then
+\[
+             (b+1)(s+m)=\Omega\!\left(mw^\sigma/K^3\right).
+\]
+\end{corollary}
+
+\begin{proof}
+Cut the sequence into consecutive pieces of length $L=4(b+1)$, with the last possibly shorter. Specify a state at each internal cut. Each specified sequence contributes a Cartesian product of sets of bit strings, one set per piece. A string qualifies if it allows a path between the given boundary states. The first and last pieces use the original initial and accepting conditions. Paths concatenate, so the union of these products is the accepted set. Overlap is allowed.
+
+There are at most $2^{bm/L}\le2^{m/4}$ sequences of boundary states. Some product therefore contains at least $2^{m/4}$ tables. The number $d$ of pieces with two or more choices is at least $m/(4L)$, since each piece contributes at most $L$ bits to the logarithm of the product size.
+
+Choose two strings in each such piece and one coordinate where they differ. Fix the remaining pieces. Checking membership in this smaller product takes $O(m)$ gates using equality to fixed strings. All its tables are accepted. Each setting of the $d$ chosen coordinates has exactly one completion in the product. Apply Theorem~\ref{th:main} with this new test and~\eqref{eq:odd}.
+\end{proof}
+
+For $K=4$, at least two thirds of all tables have $A_4(T)<4$. A linear-size encoder would force \emph{any} such one-pass recognizer of that set to use $\Omega(w^\sigma)$ bits of memory. Even accepting only $2^{m/2}$ of these tables would cost that much. A running sum modulo a polynomial in $w$ needs only $O(\log w)$ bits, so it cannot make this selection. In particular a rule that identifies all orders off a rare set determined by such a sum cannot accompany a linear-size exact encoder.
+
+\textbf{The remaining question.}
+The circuit itself need not announce when it has forgotten order. It may return an opaque message whose interpretation is left entirely to the decoder. Can the circuit alone provide a low-cost test as on page~\pageref{sec:main}, or even one large product of accepted strings as in this proof? Either implication, with the corresponding quantitative bounds, would close the one-bit gap.
+
+\topic{Reproduction and dependencies}
+Run \texttt{python3 -B recover.py} with assertions enabled in this directory. The script uses the Python standard library. The recorded output is in \texttt{recover-expected.txt}.
+
+\subsection{Finite checks}
+\begin{itemize}
+\item At width two the script checks decoding on all $65{,}536$ lists, including repeated addresses. At width three it checks the paired choice of residues, and the extra reserved cell for unique completion. It also checks a pair of orders through the three stages.
+\item It tests the sum over a highest-degree monomial on all nonzero Boolean functions of four bits. A negative control changes the set of summed variables.
+\item A reduced tagged example checks all 64 inputs. Static data assign different physical rows and readout positions to each group. The test includes a polynomial with multiple accepting completions and compares the final parity with the exact predicate. A negative control exhibits the failure without the parity condition.
+\item A small one-pass test verifies the product argument, including overlapping accepting paths and a choice of one free bit per piece with multiple strings.
+\end{itemize}
+The small layouts check the identities of the reduction. They do not measure asymptotic circuit complexity. For example, the small readout uses direct paths to one output per group. The raw sum of the records misclassifies $18{,}480$ lists at width two, all with repeated addresses. This is why the linear upper bound on page~\pageref{sec:cheap} concerns order distinctions on lists with each address once. The earlier \texttt{updates.py} also checks the two-table construction with all choices of the small masks.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating the cost of recovering a distinction after common writes. ChatGPT (OpenAI) developed the mathematical arguments, experiments, code and manuscript. The transfers here are paper arguments awaiting independent review. We read the cited Lean declarations without rebuilding the upstream proofs. No formal verification or priority is claimed.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1--4 give the graph, list model and comparison.
+\bibitem{updates} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7f48b1cbe4ff6f56cb3998735957fd77c410f040/papers/forbidden-answers/survival/collective/state-cost/updates.pdf}{Can a later write separate two identical codes?} Pages 5--7 give the restricted counts, the same pair of orders and the two-table test.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}. The tagged theorem applies to each fixed finite field.
+\bibitem{pip} Nicholas Pippenger. \href{https://doi.org/10.1137/0206022}{Superconcentrators}. SIAM Journal on Computing, 1977. We use only the existence of acyclic superconcentrators with a linear number of edges. The paths in this application are fixed before the input arrives.
+\end{thebibliography}
+\endgroup
+\end{document}

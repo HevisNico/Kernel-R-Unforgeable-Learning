@@ -1,0 +1,380 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={How often do two indices disagree?},
+ pdfauthor={Kernel R},pdfsubject={Disagreement frequencies, selection and the cost of a comparison}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}How often do two indices disagree?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont How often do two indices disagree?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+A selector sees a proposed table before it sees the incoming order. We ask whether frequencies of disagreement tell it which comparison indices to use. They distinguish the two examples in the previous note. More generally, pairwise disagreements between complete tests, measured separately in classes of proposals, give a bound for selection by a short list. We prove it by affine interpolation and turn it into a necessary spectral condition on any linear-size encoder. There is also a limit. Two families on one exact encoder have the same complete law of responses when the table is averaged out. Even at each fixed table, observing any fifteen of sixteen attempt positions gives identical laws. One family nevertheless permits a perfect choice with no encoder calls. For the other, the optimal mean miss with $Q$ calls is of order $1/(Q+1)$ in the stated model. The latter encoder can be expensive.
+
+\section{Which averages keep the useful information?}
+An index prescribes sixteen masks. All comparisons reuse them. A comparison accepts if any of the sixteen attempts succeeds. The complete bit $B_z$ accepts if every comparison accepts at index $z$. On every correct table, at least seven eighths of the indices work simultaneously in every order.
+
+\begin{center}\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.46\linewidth}>{\raggedright\arraybackslash}p{.48\linewidth}@{}}
+\toprule
+What is observed & What the examples on pages~\pageref{sec:twins}--\pageref{sec:finish} show\\
+\midrule
+All attempt responses, even across all orders, averaged over the table & The entire joint law can agree while the costs of choosing an index differ.\\[3pt]
+Up to fifteen positions per group at a fixed table, averaged over orders & The joint law can still agree. All pairwise frequencies can coincide.\\[3pt]
+Disagreements between complete bits, grouped by visible table information & These frequencies separate the same two families and certify a perfect selector in one.\\
+\bottomrule
+\end{tabular}
+\end{center}
+We give the positive result first. It uses only distances between the complete bits. All real calculations are made in the proof. The circuit uses a list of indices and Boolean operations. Only the cost consequence on page~\pageref{sec:cost} and its corollaries use the external lower bound for tagged permutations.
+
+\topic{A table, an order and a common index}\label{sec:model}
+Let $n=2^w$, $m=nw$. A list gives $n$ pairs of a $w$-bit address and a $w$-bit word. Its effect is the table of bitwise ORs at each address, with zero at missing addresses. Equal messages of the exact encoder $E$ must imply equal effects on all lists. It outputs $m+1$ bits and has size $s$ in arbitrary two-input Boolean gates with free constants, complements and sharing.
+
+The correct inputs consist of a proposed table $X$ and its records in order $\pi$, each address once. For mean error take independent uniform $X,\pi$. A selector sees $X$, may query $E$ on arbitrary lists and returns indices before seeing $\pi$. The list of indices misses if all their complete bits vanish. One call returns a full message.
+
+\subsection{The comparison at the original width}
+We recall the parameters of~\cite{cover,design}.
+Put $K=2^{14}$, $h=w-14$, $H=2^h$, $F=2^{48}$, $M=n/F$ and $L=2F$. Work at sufficiently large $w$. Split the proposed table into $F$ groups by high address bits. In each group put the first $h$ payload bits and the remaining 14 bits into separate chunks, padding the second to $h$ bits. Extend the $M$ ordered rows by zeros to $H$ rows. Prefix each word by 14 zeros and repeat this block $K$ times to get the translate $U$. The two chunks share a slot order $\rho$. Conditional on the group positions, the within-group assignments are independent uniform permutations of $M$ real tags. The remaining tags are fixed dummies.
+
+Write $V_j(T,\rho)$ for table $T$ in increasing order except that block $j$ uses $\rho$. Fix a marker $P$ with no zero row and at most eight messages on permutations. On a correct input a mask $R$ works when two distinct blocks agree on the triple of messages of
+\[
+           V_j(P,\rho),\qquad V_j(R,\rho),\qquad V_j(R\oplus U,\rho).
+\]
+Each index $z\in\F_2^\ell$ gives masks $R_i z$ for sixteen binary linear maps. Put $N=2^\ell$, the least power of two at least $2^{74}m$. We impose the simultaneous translate bound on page~\pageref{sec:valid}. It implies the seven-eighths guarantee. Each indexed bit rejects false inputs and has a trivalent network over $\F_3$ of size $O(s+m)$ by~\cite[pp.~5--8]{cover}. The soundness proof includes repeated addresses.
+
+\topic{Does frequency separate the previous examples?}\label{sec:prior}
+The graph in~\cite[pp.~15--16]{design} identified masks having exactly the same profile. For a table $T$ the profile entry is the equality bit
+\[
+         f_T(U,\rho)=[E(V_0(T\oplus U,\rho))=E(V_1(T\oplus U,\rho))].
+\]
+Here $U$ is a first-chunk translate. Now put $d(T,T')=\Pr[f_T\ne f_{T'}]$ under a common uniform first chunk and a common independent uniform order of $H$ tags.
+
+\subsection{Two scales of disagreement}
+Recall instance II of~\cite{design}. A projection $P_0$ deletes $16\ell$ padding coordinates, leaving all translates unchanged. Outside identity and one special order, the complement of the equality bit is a product $b_x c_{x,\rho}$ at key $x=P_0(T\oplus U)$. The bits have respective probabilities $p=2^{-90}$ and $\xi=1/(2(Q+1))$. Different keys have independent data before conditioning on the label budget.
+
+If $P_0T=P_0T'$, only the special order can distinguish the profiles, so $d(T,T')\le1/H!$. In the other direction, the example can be fixed so that simultaneously for all distinct projected keys,
+\[
+                     d(T,T')\ge p\xi/2,\qquad 1\le Q\le m
+\]
+where the construction is made for a fixed budget $Q$.
+
+\begin{proof}
+For each ordinary order the mean disagreement at distinct keys is $2p\xi(1-p\xi)$. Average first over orders, counting only ordinary orders. As $U$ ranges over its $2^{hM}$ values, the two key cosets are disjoint or equal. In the equal case each unordered pair occurs twice. Either way at least $2^{hM-1}$ disjoint pairs supply independent bounded values with mean at least $p\xi$. For each such value $Y\in[0,1]$, convexity gives $\mathbb E e^{-Y}\le 1-(1-e^{-1})p\xi$. Markov's inequality for the exponential of the negative sum bounds the lower tail by $\exp(-(1/2-e^{-1})2^{hM-1}p\xi)$. This survives a union bound over $2^{2m}$ pairs and the constant cost of conditioning on the label budget. It therefore holds together with the high-probability conclusions of~\cite{design}.
+\end{proof}
+In the difficult family all masks of an index have one projected key. In the other family the columns can be chosen independent after projection by page 8 of~\cite{design}. Thus frequency detects a difference lost by exact profile coincidence in that example.
+
+\topic{Distances between complete tests}\label{sec:distance}
+Take any positive-probability class $C$ of proposals, for example the tables with a particular value of a visible string. Averages in this section are conditional on $X\in C$, with the actual uniform incoming order. Write
+\[
+       D_C(i,j)=\Pr[B_i\ne B_j\mid X\in C].
+\]
+We need no individual acceptance probabilities. Choose a set $J$ of $a>N/8$ indices. On every correct input at least the fraction $\rho_J=1-N/(8a)>0$ of its bits are one.
+
+\subsection{An immediate test}
+If the bits agree almost surely throughout $J$, every one of them is perfect in this class. More generally, if $i\in J$ fails, it disagrees with at least $a-N/8$ members of $J$. Thus its conditional miss probability is at most
+\[
+                        \frac{\sum_{j\in J}D_C(i,j)}{a-N/8}.
+\]
+We now give a bound for choosing several indices together. Let $\mathbf 1$ denote the all-ones vector of the indicated length. Define
+\[
+      H_a=I-\mathbf1\mathbf1^\top/a,\qquad
+      G_{C,J}=-\frac1{2a}\,H_a D_C[J,J]H_a .
+\]
+This matrix is positive semidefinite. Write $e_r(G)$ for the sum of all principal minors of order $r$, equivalently the elementary symmetric polynomial in the eigenvalues, with $e_0=1$.
+
+\begin{theorem}\label{th:dist}
+For any $r\ge1$ a fixed list of at most $r$ indices in $J$ has conditional miss probability at most
+\[
+        \min\left\{1,\ \frac{1}{\rho_J^2}
+                      \frac{e_r(G_{C,J})}{e_{r-1}(G_{C,J})}\right\}.
+\]
+Take the ratio to be zero when $\rk G_{C,J}<r$, including when the denominator vanishes. The list may be chosen using the distance matrix alone.
+\end{theorem}
+For $r=1$, the ratio is simply $\sum_{i,j\in J}D_C(i,j)/(2a^2)$. In general, rank $d$ suffices for exact coverage by $d+1$ indices. All correct inputs in a finite class have positive mass. Zero conditional error therefore covers every order of every proposal in that class.
+
+\topic{Interpolating the average with a few indices}\label{sec:affine}
+In the real space of square-integrable functions on the conditional input distribution let $b_i=B_i$, $\bar b=a^{-1}\sum_{i\in J}b_i$ and $x_i=b_i-\bar b$. Then $D_C(i,j)=\|b_i-b_j\|^2$. Expanding the square and centering both indices gives the Gram matrix
+\[
+           K_0=(\langle x_i,x_j\rangle)_{i,j\in J}
+                    =-\tfrac12 H_a D_C[J,J]H_a=aG_{C,J}.
+\]
+In particular $K_0\mathbf1=0$.
+
+\begin{proof}[Proof of Theorem~\ref{th:dist}]
+For $S\subseteq J$, take real numbers $\lambda_i$ supported on $S$ with sum one. If every selected bit vanishes, $\sum_i\lambda_i x_i=-\bar b\le-\rho_J$. Hence
+\[
+  \rho_J^2\Pr[\text{all selected bits vanish}\mid X\in C]
+     \le \min_{\mathbf1^\top\lambda=1}\lambda^\top K_0[S,S]\lambda .
+\]
+This is the squared distance to the affine span of the selected points. If the rank is below $r$, take an affine basis of all the points. Their centroid is zero. This uses at most $r$ points and gives distance zero.
+
+Otherwise consider all $r$-sets $S$. For $A=K_0[S,S]$ put $v_S=\mathbf1^\top\operatorname{adj}(A)\mathbf1$. These numbers are nonnegative, being the linear coefficients of $\det(A+t\mathbf1\mathbf1^\top)$ in $t$. If $v_S>0$ the minimum above is $\det(A)/v_S$. For invertible $A$ this follows by minimizing at a multiple of $A^{-1}\mathbf1$. For singular $A$, positive $v_S$ implies a null vector with nonzero coordinate sum, giving zero.
+
+The sum of $v_S$ is the linear coefficient of $e_r(K_0+t\mathbf1\mathbf1^\top)$. Since $\mathbf1$ is a null vector, the perturbation replaces one zero eigenvalue by $at$. Thus the sum is $a e_{r-1}(K_0)$. Averaging with weights $v_S$ gives a set with minimum at most
+\[
+             \frac{e_r(K_0)}{a e_{r-1}(K_0)}
+                       =\frac{e_r(G_{C,J})}{e_{r-1}(G_{C,J})}.
+\]
+The real coefficients only prove coverage. At evaluation time we take the OR of the selected bits.
+\end{proof}
+
+\topic{A circuit using the conditional distances}\label{sec:cost}
+Let a Boolean circuit of size $g$ compute a class label $C(X)$ on at most $\lfloor\Log m\rfloor$ bits. Ignore empty classes. In each class minimize the bound of Theorem~\ref{th:dist} over $J$, and let $\varepsilon_r$ be the average of these minima weighted by the class probabilities. This number is determined by the conditional distances and the class masses. Use $\Log(1/0)=+\infty$.
+
+\begin{theorem}\label{th:cost}
+With the positive exponent $\sigma$ from the tagged-permutation bound of~\cite{tag}, for all sufficiently large $w$,
+\[
+       g+r(s+m)=\Omega\left(mw^\sigma
+                \min\left\{1,\frac{\Log(1/\varepsilon_r)}{m}\right\}\right).
+\]
+\end{theorem}
+\begin{proof}
+Store the selected list per class, repeating entries to fill $r$ positions. This lookup costs $O(rm)$ gates. Indeed put $p=\lfloor\Log m\rfloor$ and split the input into a suffix of $\lfloor\Log p\rfloor-1$ bits and the remaining prefix. There are $d=\Theta(p)$ suffix values with $d\le p/2$. Decode each part once. Form every subset OR of the suffix flags at cost $O(2^d)$ by removing one flag at a time. For each of the $O(r\Log m)$ output bits, each prefix chooses one such OR by fixed wiring. Mask and OR over $O(m/p)$ prefixes. This proves the claimed cost.
+
+OR the selected tests using $1-\prod(1-B_z)$ over $\F_3$. Using equality trees to copy bits, the selector and the $r$ networks together have size $O(g+r(s+m))$. Every false input gives zero. The true-input miss is at most $\varepsilon_r$.
+
+Apply the amplification of~\cite[Theorem 5]{cover}. For clarity, XOR a uniform fixed table into both sides at matching addresses and independently permute the incoming slots. For a fixed table the corresponding words at those addresses can be checked in $O(s+m)$ vertices using one index good for all its orders. Invalid tags fail this check. On any correct input the transformed pair is uniform. If $0<\varepsilon_r<1$, some $\lceil4m/\Log(1/\varepsilon_r)\rceil$ fixed trials cover all true inputs by a union bound over at most $2^{3m}$ inputs. Take their OR. For zero error one trial suffices. The exact network needs $\Omega(mw^\sigma)$ vertices by~\cite{tag}. The case $\varepsilon_r=1$ is vacuous.
+\end{proof}
+
+\topic{What a linear encoder would have to preserve}\label{sec:spectral}
+The previous bound charges for looking up and using the selected indices. It allows arbitrary nonuniform work to find them. A class label may for example read a short projection of the proposed table. The bound also applies to the single class of all proposals.
+
+\begin{corollary}\label{cor:spectrum}
+Suppose $s,g\le A m$ for a fixed $A$. There are positive constants $c_A,C_A$ such that at every sufficiently large such width, for $1\le r\le c_A w^\sigma$,
+\[
+                        \varepsilon_r\ge 2^{-C_A r m/w^\sigma}.
+\]
+In particular some nonempty class has $\rk G_{C,J}\ge\lfloor c_A w^\sigma\rfloor$ for \emph{every} subset $J$ of more than $N/8$ indices.
+\end{corollary}
+\begin{proof}
+Choose $c_A$ small enough to exclude the saturated case of Theorem~\ref{th:cost}. Rearranging gives the first assertion. At $r=\lfloor c_A w^\sigma\rfloor$ a positive average gives a class with positive minimum. Any rank below $r$ in that class would make the minimum zero.
+\end{proof}
+
+\subsection{Approximate dependence}
+Let $\lambda_1\ge\lambda_2\ge\cdots\ge0$ denote the eigenvalues of $G_{C,J}$. For each $r$,
+\[
+                e_r(G_{C,J})/e_{r-1}(G_{C,J})
+                         \le\sum_{j\ge r}\lambda_j .
+\]
+Indeed every $r$-fold product contains at least one factor from the tail. Use the same zero convention as above. Thus a small spectral tail also gives a short list. In the single class, taking $J$ to be the entire index set forces
+\[
+            \sum_{j\ge r}\lambda_j\ \ge\
+                     (7/8)^2\,2^{-C_A r m/w^\sigma}
+\]
+under the linear-size hypothesis in the indicated range.
+
+These are necessary conditions. To exclude a linear encoder by this route one would still have to exhibit an appropriate small tail or a low-dimensional family of responses for every such encoder. The next example explains the dependence on the class label and on which responses are measured.
+
+\topic{Equal frequencies and different selection costs}\label{sec:twins}
+Here is a limit to the information that can be discarded. The distinction between joint observations and an unknown underlying rule is also studied for cycles in~\cite{cycles}. We use the comparison of page~\pageref{sec:model}, with no noise or graph hypothesis.
+
+\begin{theorem}\label{th:twins}
+For sufficiently large $w$ and any fixed integer $1\le Q\le m$, one exact encoder has two valid families, called A and B. Both use the same marker and have $16\ell$ independent columns. They have the following properties.
+\begin{enumerate}
+\item On a uniform proposal, the complete array of attempt bits for all indices, groups, chunks and incoming orders simultaneously has the same law in A and B. This includes the law of all complete bits $B_z$. The proposal itself is omitted from this observation.
+\item For every fixed proposal and uniform incoming order, the joint law still agrees when restricted to any fifteen of the sixteen attempt positions per group. All indices and both chunks at those positions can be observed. The agreement holds even conditional on the group positions.
+\item In A a size-$O(m)$ selector on the proposal makes no calls and never misses. In B, for each $1\le r\le F$, the best mean miss of a list of $r$ indices using at most $Q$ calls is
+\[
+                            \Theta_r((Q+1)^{-r}).
+\]
+A list of $F+1$ indices in B suffices with no calls and no misses.
+\end{enumerate}
+The lower bound permits free computation with a description, including advice, of at most $B_*=\lfloor2^{M/16}\rfloor$ bits in a fixed convention independent of the encoder. It holds simultaneously for the stated list lengths. The encoder may depend on $Q$ and may be expensive.
+\end{theorem}
+
+The first two agreements condition on different information. Taken together they cover all pairwise disagreement frequencies of the profiles on page~\pageref{sec:prior}, as well as unconditional frequencies for complete bits. They do not give the complete bits conditional on the proposed table. Observing attempt outcomes also differs from reading the raw messages of the encoder. The query lower bound grants the full messages.
+
+\topic{A hidden pairing of visible words}\label{sec:pair}
+Use $32$ disjoint fields of $\ell$ bits in the leading padding coordinates, zero in every translate. Label the fields by $(f,i)$ for $f\in\{\mathrm A,\mathrm B\}$ and $1\le i\le16$. Let $R_i^f z$ put $z$ in field $(f,i)$ and zeros elsewhere. The columns in each family are distinct unit vectors. A table is \emph{plain} if all fields vanish, and \emph{tagged} if exactly one is nonzero. A tagged table reveals $(f,i,z)$.
+
+\subsection{One visible word per chunk}
+Outside these fields read a fixed payload bit in each of the first $M$ real rows of the first physical block. Use a position that carries an actual bit in the padded second chunk as well as the first chunk. Call the resulting word $v(T)\in\bits^M$. Thus $v(R_i^f z)=0$ and $v(R_i^f z\oplus U)=v(U)$. For uniform $X$ the $L$ words of its chunks are independent uniform words. Each is a projection onto separate actual input bits.
+
+Write $a(v)$ for the first 80 bits of $v$ and call them its color. The color of an index is also its first 80 bits. Take $w$ large enough that $\ell>80$. Exclude the two words $0$ and $10^{M-1}$. On the remaining words choose a uniform bijection from those starting in zero to those starting in one. Extend by its inverse to an involution $\phi$, fixing the two excluded words. Call the unordered pair $\{v,\phi(v)\}$ a pair of words.
+
+\subsection{Which color can cause a miss?}
+For a nonexcluded word the two possible colors are
+\[
+                          a(v),\qquad a(\phi(v)).
+\]
+They have opposite leading bits. Family A will allow a comparison to miss at a nonzero index only if its color is $a(v)$. In B the corresponding color is $a(\phi(v))$. Both families will expose the same set of two colors in their individual attempts. The active choice between the two appears only when all sixteen positions are combined.
+
+All random data are used to choose a fixed encoder. No coins are drawn during an actual computation.
+
+\topic{The hidden bit in sixteen positions}\label{sec:parity}
+On the $M$ real tags choose fifteen disjoint pairs. Independently swapping the tags in each pair acts freely on permutations of the $H$ slots by relabelling. Each orbit $O$ has $2^{15}$ orders. Fix a representative of every orbit and denote by $u(\rho)\in\F_2^{15}$ the swaps from its representative. Call the orbit containing identity special.
+
+Given group positions, slot orders are uniform over assignments of the real tags. This set is closed under the swaps. Hence conditional on the occupied slots and orbit, $u$ is uniform. Different groups have independent swap vectors. Both chunks of a group have the same vector.
+
+\subsection{A rule for changing the message}
+For each nonexcluded pair of words $P'$, ordinary orbit $O$ and nonzero index $z$, choose independent trigger bits $c_{P',O,z}$ of probability $\xi=1/(2(Q+1))$. At a slot order $\rho$ in the special orbit nothing changes. At an ordinary order use the following activation rule for a table $T$.
+
+A plain table is active. A table with at least two nonzero fields is inactive. For a tagged table use its $(f,i,z)$ and word $v=v(T)$. Require a nonexcluded word, a color of $z$ in the pair of colors on page~\pageref{sec:pair}, and trigger $c_{\{v,\phi(v)\},O,z}=1$. If any requirement fails the table is inactive.
+
+When the requirements hold define $\beta=0$ if the color of $z$ equals $a(v)$ in A or $a(\phi(v))$ in B. Set $\beta=1$ otherwise. Activation equals bit $i$ of the word
+\[
+      W_\beta(u)=\left(u_1,\ldots,u_{15},
+                   \ \beta\oplus u_1\oplus\cdots\oplus u_{15}\right).
+\]
+The word has parity $\beta$. All sixteen positions are one exactly when $\beta=0$ and $u$ is all ones. Either parity gives identical uniform marginals on every proper subset of positions. We will also check the joint law across the different indices.
+
+\topic{Encoding the changes and checking all translates}\label{sec:valid}
+Normally send $0\Vert T$ for the effect $T$. On a list of the form $V_j(T,\rho)$ for a nonidentity order, send a one followed by an extra label if the table is active at $\rho$. The addresses uniquely identify the changed block and order. All other lists, including repeated addresses, get the default.
+
+\subsection{An explicit injection}
+For a tagged or plain table keep all $m-32\ell$ bits outside the fields. Append the five bits naming the field, its $\ell$ bits of content, and the 14-bit block number. For a plain table use field number zero and zero content. Pad the label by zeros to $m$ bits, possible since $32\ell\ge5+\ell+14$. The label determines both table and block. This proves exactness on all lists without any conditioning on the random choices.
+
+The all-ones marker has constant message across its orders. At a fixed order, an active table gives $K$ distinct messages across blocks and an inactive one gives one. For nonzero $z$ the first endpoint $R_i^f z$ has excluded word zero, so it is always inactive. Thus the attempt fails exactly when its translated endpoint is active. At $z=0$ both endpoints are plain and every attempt fails at every ordinary order.
+
+\subsection{Validity even off the tested translates}
+Let $\mathcal B$ contain the tables with more than 32 messages on permutations and write $b$ for its density. The original requirement is that for arbitrary shifts $V_i$,
+\[
+           \Pr_z[\ R_i^f z\oplus V_i\in\mathcal B\text{ for all }i\ ]
+                         \le\Log(1+b^{16})+16m/N .
+\]
+Already the first shift suffices. The XOR of all 32 fields of $R_1^f z\oplus V_1$ is $z$ plus a fixed word. The payload word is fixed. For membership in $\mathcal B$, the first 80 bits of the field XOR must be zero or one of at most two colors. Hence the fraction is at most $3\cdot2^{-80}<16m/N$. As in~\cite{cover}, a union bound over the $2^{16}$ possible choices of bad endpoints in each of $L$ comparisons then gives the seven-eighths guarantee for every table.
+
+\topic{What the observer sees}\label{sec:laws}
+\subsection{Keeping all responses and averaging over the table}
+On the proposed table, apply $\phi$ to each of the $L$ visible words and leave all other bits unchanged. This is a bijection of proposals. For every incoming order and index, the responses of A after this change equal those of B before it. In fact the pair of words, trigger, set of two colors and swap vector are unchanged. The parity choice is now the same. Plain and excluded cases agree as well. This proves the first assertion of Theorem~\ref{th:twins}, including all orders jointly. The same argument applies separately to a uniform first-chunk translate.
+
+\subsection{Keeping the table and hiding one position}
+Fix $X$, the group positions and the order orbits. Consider the observed positions in a single group, with at least one of the sixteen absent. If the last position is absent, use the same $u$ in both families. Otherwise flip one unobserved coordinate of the first fifteen. This changes neither the orbit nor the probability of the assignment. When the trigger and color tests pass, switching from A to B toggles $\beta$ because the colors differ. The flip cancels this toggle at the last position. It changes no other observed bit.
+
+The same flip works simultaneously for every index and both chunks. When a preliminary test fails or the order is special, the answer is constant within the orbit. Apply the coupling separately in every group. It also proves equality for adaptive observations restricted to fifteen distinct positions per group, since each fixed transcript is an event on its listed positions.
+
+\subsection{Do the exact profiles collapse?}
+With probability tending to one all masks of nonzero indices within each family have distinct profiles. For a given nonzero $z$, choose a nonexcluded word of its color. In any ordinary orbit a trigger for $z$ and silence for another nonzero $z'\ne z$ have probability $\xi(1-\xi)$. Some order then activates the specified position of $z$ alone. For two positions of the same $z$, one trigger suffices since the two coordinates of $W_\beta$ vary independently. There are $H!/2^{15}-1$ independent ordinary orbits. The failure probability vanishes even after summing over all $O(N^2)$ pairs. The two profile graphs of~\cite{design} can thus again be disjoint unions of sixteen-leaf stars, with $\theta=0$.
+
+\topic{Upper bounds for the two families}\label{sec:upper}
+In A take any color absent from the $L$ visible words, and return a nonzero index of that color. A color exists since $L=2^{49}<2^{80}$. One may check the first $L+1$ possible colors. At every chunk the parity is odd whenever activation is possible, so at least one attempt succeeds. This choice needs no queries. It has size $O(m)$ since the words are fixed projections and the number and length of colors tested are absolute constants.
+
+\subsection{An exact list in B}
+Among the nonexcluded words find the less frequent leading bit, breaking ties in a fixed way. At most $F$ words have this leading bit. Return $F+1$ nonzero indices with distinct colors starting in the opposite bit. At most $F$ of these colors occur as the hidden color of any chunk. At least one index succeeds in every comparison, regardless of triggers and order. The procedure uses no calls. It does not have to identify the winner.
+
+\subsection{Shorter lists in B}
+For $1\le r\le F$ fix any $r$ distinct nonzero indices in advance. Conditional on the pairing, proposal and incoming order, each index needs a trigger in at least one of the $L$ chunks in order to miss. For different indices the trigger arrays are independent. Thus the mean probability that the whole list misses, averaged over the random encoder, is at most
+\[
+                               (L\xi)^r.
+\]
+By Markov's inequality, with probability at least $3/4$ every one of these $F$ particular lists has mean miss at most $4F(L\xi)^r$. This proves the required upper rates once we intersect with the high-probability events in the converse.
+
+\subsection{The significance of the budget}
+The construction chooses the trigger probability as a function of $Q$. The last bound is for that encoder, and the fixed lists need no calls. The converse shows that even $Q$ calls cannot improve the order of the error there. We do not assert this entire curve for a single encoder held fixed while $Q$ varies.
+
+\topic{Keeping the partners hidden during a trial}\label{sec:hide}
+Fix a deterministic procedure of description length at most $B_*$. It may see the whole proposal and adaptively ask for the exact message on any $Q$ lists. Use bounded query trees with default outputs on unused branches. Run it from scratch on $S=\lfloor 2^{M/4}\rfloor$ independent correct inputs with one random encoder.
+
+After each trial reveal for the analysis every matched pair touched by a query or a chunk and its entire trigger array. At most $S(Q+L)$ pairs have been exposed. Conditional on the history the remaining matching is uniform and its new trigger arrays are independent. The procedure itself receives only its ordinary answers.
+
+\subsection{Two words in each group}
+In each group require that the first and second chunks have leading bits zero and one respectively. Require also that all $L$ words be distinct, nonexcluded and unexposed. The probability is at least $2^{-L-1}$ for large $w$. Indeed the leading-bit pattern has probability $2^{-L}$, and given it the excluded fraction is $O(L(S(Q+L)+L)/2^{M-1})$. Call these $L$ words the targets.
+
+\subsection{A provisional path}
+On a query, the effect determines the word and fields. For tagged queries at target words simulate silence, returning the default. Handle plain tables and all other deterministic cases by the exact rule. At any other new word that needs a partner, expose a uniform remaining partner, stopping this favorable experiment if the partner is a target. Reveal the corresponding trigger array and answer exactly.
+
+At any such exposure there are at least $2^{M-2}$ remaining choices for large $w$, of which at most $L$ are targets. Thus with probability at least $1-QL/2^{M-2}\ge1/2$ no target is touched as a partner. On this path the procedure outputs a list without using the target matches or their triggers. Conditional on the partial matching the unrevealed part is still uniform. In particular we have not conditioned on the simulated answers being correct. That event is imposed separately.
+
+The simulation uses the actual random matching outside the targets. If the forced answers agree on this path, induction on the queries shows that it is also the procedure's path on the real encoder.
+
+\topic{One group per returned index}\label{sec:trial}
+Give the $r\le F$ returned indices distinct groups, even if some indices repeat. In the assigned group select the target whose leading bit is opposite that of the index. This target exists by the prescribed leading-bit pattern. For each selected target require that its partner lie outside the targets and have the color of that index. At index zero use zero as a dummy color for this requirement.
+
+Expose these partners successively. There are $2^{M-80}$ words of each prescribed color before exclusions. Even after removing excluded words, targets and previously exposed pairs, at least $2^{M-81}$ choices remain since $S(Q+L)=o(2^{M-80})$. The opposite half has size at most $2^{M-1}$. These requirements therefore cost a factor at least $2^{-80r}$ and give $r$ different pairs. Complete the other target matches.
+
+\subsection{Making the provisional path real}
+Require every trigger that could affect a simulated silent answer to be zero. There are at most $Q$ of them, including all targets used by such queries. Their conditional probability of being zero is at least
+\[
+                      (1-\xi)^Q\ge1-Q\xi\ge1/2.
+\]
+No simulated query at a target had previously revealed these bits.
+
+\subsection{The actual orders}
+The incoming order is still independent of the path. Conditional on the group positions, each assigned group has $M!$ possible orders. Avoid the special orbit and all orbits used in the queries. The probability that all assigned groups avoid these is at least $1-r(Q+1)2^{15}/M!\ge1/2$. In each assigned group take $u$ all ones and, for a nonzero index, require the new trigger of the selected target to be one. These events have probability at least $(2^{-15}\xi)^r$ because the pairs are distinct and the within-group assignments independent.
+
+The chosen hidden colors give even parity in B. Each assigned comparison now loses all sixteen attempts. Zero indices already fail in ordinary orbits. Multiplying the factors, conditional on any previous history the probability of a list miss is at least
+\[
+                          a_r=2^{-L-4}(2^{-95}\xi)^r .
+\]
+
+\topic{Fixing the encoder and recovering the distinction}\label{sec:finish}
+\begin{proof}[Conclusion of Theorem~\ref{th:twins}]
+By the conditional estimate on page~\pageref{sec:trial}, success on all $S$ trials has probability at most $e^{-a_r S}$. On any fixed encoder giving the procedure mean miss below $a_r/4$, independence of inputs gives probability at least $(1-a_r/4)^S\ge e^{-a_r S/2}$. The probability of drawing such an encoder is therefore at most $e^{-a_r S/2}$ per description.
+
+There are fewer than $2^{B_*+1}$ descriptions. Since $L,F$ are constants, $Q\le m$ and $\Log m=O(w)=o(M)$, even $a_F S/B_*\to\infty$. The union bound over descriptions and $1\le r\le F$ tends to zero. This includes advice tailored to the encoder. Intersect with the profile event on page~\pageref{sec:laws} and the upper bounds on page~\pageref{sec:upper}. One encoder meets all conclusions. The converse also applies to mixtures of admissible deterministic rules by averaging.
+\end{proof}
+
+\subsection{Which frequencies distinguish them?}
+Partition the proposals by the ordered list of $L$ visible colors $a(v)$. The label uses $80L$ actual proposal bits. This is a large constant and fits in $\lfloor\Log m\rfloor$ for sufficiently large widths. Within each class of A take all nonzero indices of absent colors. Their number is at least $N(1-L/2^{80})-1>N/8$. Their complete bits all equal one. This submatrix of the conditional distances vanishes, and hence $\varepsilon_1=0$.
+
+For B the same certificate must satisfy $\varepsilon_1=\Omega(1/(Q+1))$. Indeed the selected index per class can be stored in $O(m\ell)$ bits with this partition. It uses no queries and fits the description bound. Any smaller certificate would contradict the one-index converse. The same reasoning applies to any partition and lookup that fit the description limit.
+
+Thus the conditional distances separate the two families even though their unconditional complete laws agree. Keeping only fifteen positions per group would erase the distinction again, even after conditioning on the full proposal.
+
+\topic{Finite checks and scope}\label{sec:checks}
+Run \texttt{python3 -B frequency.py} and compare with \texttt{frequency-expected.txt}. Leave assertions enabled. All arithmetic for probabilities and determinants is exact.
+
+\subsection{The distance bound}
+The script checks 149,736 principal minors across 13,080 subfamilies. It independently centers the response vectors, reconstructs the Gram matrix from disagreement counts and checks the volume identity and miss bound at every list length. It includes singular matrices and unequal input probabilities. The five-index cases allow two misses per row to vary the ranks. The eight-index cases keep the original seven-eighths threshold.
+
+\subsection{When the table is visible}
+A separate two-chunk experiment uses four attempt positions, eight colors, sixteen indices and one ordinary orbit of eight orders. A fixed pairing swaps two fields and flips the leading bit outside two exceptions. All triggers in this orbit are on. Both families have the same complete outcome histogram on 32,768 inputs. All 16,384 comparisons of the laws with one position hidden agree.
+
+Group the proposals by their two visible colors. The optimal single-index mean miss using only this information is zero for A and $25/2048$ for B. In every class of A a set of more than five indices has zero pairwise distances. Here five is the maximum possible number of failing indices. This is a reduced example of the certificate, with its own density guarantee.
+
+Other checks recover 15,488 spare labels, count the remaining matchings on six adaptive transcripts and verify 127 silence and trigger probabilities. These experiments do not establish the asymptotic query lower bound.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and suggested investigating the graph invariant across resets. ChatGPT (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the pinned Lean declarations without rebuilding their proofs. The new results await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.08}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{cover} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/118f4c139342a4253202fd77533cb5985b116dd9/papers/forbidden-answers/survival/collective/state-cost/cover.pdf}{Can the encoder choose its own test?} Pages 2--9, comparison and amplification.
+\bibitem{design} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/118f4c139342a4253202fd77533cb5985b116dd9/papers/forbidden-answers/survival/collective/state-cost/design.pdf}{Can we design the family before choosing an index?} Pages 8 and 12--16, projected independence, hidden changes and profile graphs.
+\bibitem{cycles} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6225cfcc37dd5e29d1a03abce59288fb32a014f7/papers/cycle-observations/paper.pdf}{When do short cycles predict the next frame?} Pages 27--29 and 33--34, equal observations, ranks and hidden structure.
+\bibitem{tag} OpenAI. Tagged permutations in the matrix exponent project. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{the network model},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}} and
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L16-L17}{\texttt{BatchDescent.hard}} for finite fields.
+\end{thebibliography}
+\endgroup
+\end{document}

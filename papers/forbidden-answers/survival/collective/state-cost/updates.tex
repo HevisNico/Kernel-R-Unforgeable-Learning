@@ -1,0 +1,275 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Can a later write separate two identical codes?},
+ pdfauthor={Kernel R},pdfsubject={One spare bit and the cost of updating a state}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Can a later write separate two identical codes?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont Can a later write separate two identical codes?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+A list of writes to an array has many orders, all with the same effect. A shortest exact message has one code for each possible array. Does allowing a single extra bit make a linear-size encoder possible? We rule this out if the code itself can be updated after a common write, with no bound on update cost. Without this requirement, a linear-size encoder with one extra bit must sometimes separate two orders, identify them after common writes and then separate the same orders again. At the middle table every order receives the same code. The existence of such an unrestricted encoder remains open.
+
+\section{An answer and a code}
+Use the list format of~\cite{state}. Let $n=2^w$, $m=nw$ and $[n]=\{0,\ldots,n-1\}$. An input $D$ lists $n$ records $(a_i,x_i)$ of $w$ address bits and $w$ mask bits each. The effect $T(D)$ is a binary table of $n$ rows and $w$ columns. Row $j$ is the OR of all masks at address $j$, with zero for an absent address. A later test passes when all its selected cells are zero.
+
+A deterministic encoder $E$ is \emph{exact} when its message determines every test answer. Single cells can be tested, so this is equivalent to
+\[
+             E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D').
+\]
+Every table occurs. Hence at least $m$ bits are necessary and the table itself suffices. Our encoders must be exact on \emph{all} lists, including those with repeated addresses.
+
+For a table $T$ and an order $\pi$ of the addresses, let $D_\pi(T)$ list the rows once each in that order. Write $E_\pi(T)=E(D_\pi(T))$. For these inputs only, consider the following additional requirement. For any cell $e$, write $T+e$ for setting it to one.
+\begin{equation}
+ E_\pi(T)=E_\rho(T)
+       \quad\Longrightarrow\quad E_\pi(T+e)=E_\rho(T+e).
+ \label{eq:update}
+\end{equation}
+Each write changes the indicated mask in place. The physical order of the records stays fixed. Condition~\eqref{eq:update} says the new code is determined by the old code and the cell. It asks for the code that re-encoding would produce. An updater allowed to emit any message with the right future answers has a weaker task.
+
+\textbf{A separating example.}
+Return the table and one more bit. If its first cell is zero, the bit is zero. Otherwise the bit is the low bit of the first record's address. This is exact. Starting with an empty table, two orders beginning with addresses $0$ and $1$ agree until the first cell is set. This example concerns the logical distinction, with no assertion of a fast implementation.
+
+\topic{A lower bound with spare bits}\label{sec:main}
+Count arbitrary binary Boolean gates, with free constants and complements, unlimited sharing and no depth bound. The decoder and any updates are free. The only external lower bound is the following input from OpenAI~\cite{tag}.
+
+\textbf{Tagged verification.}
+Let $H=2^a$. Given $H$ pairs $(j_i,p_i)$ and $H$ ordered words $y_j$, all fields of $a$ bits, $\Tag_a$ tests that the tags form a permutation of $[H]$ and $p_i=y_{j_i}$ for all $i$. Fix a constant $0<\sigma\le1$ such that every exact trivalent bit tensor network over $\F_3$ for $\Tag_a$ requires $\Omega(Ha^{1+\sigma})$ vertices for all large $a$. We may decrease the exponent in the cited theorem.
+
+\begin{theorem}\label{th:stable}
+For any nonnegative integer $c$ with $2^{c+2}\le w$, an exact $(m+c)$-bit encoder satisfying~\eqref{eq:update} has size $s$ with
+\[
+               s+m=\Omega\!\left(\frac{m w^\sigma}{2^{3c}\Log w}\right).
+\]
+In particular, $m+1$ bits still require $\Omega(mw^\sigma/\Log w)$ gates. A linear-size family satisfying~\eqref{eq:update} needs at least $(\sigma/3)\Log w-O(\log\log w)$ extra bits.
+\end{theorem}
+
+\subsection{The local statement behind the bound}
+Write $A(T)=|\{E_\pi(T):\pi\text{ an order}\}|$. The sets counted for different tables are disjoint. With $m+c$ output bits this gives
+\begin{equation}
+                   \mathbb E_{T\ {\rm uniform}} A(T)\le 2^c .
+ \label{eq:budget}
+\end{equation}
+Let $A_K(T)$ count distinct codes using only orders differing from natural address order in at most $n/(2K)$ slots. For a set $W$ of zeros of $T$, write $\mathcal L_t(T,W)$ for all tables obtained by setting exactly $t$ members of $W$ to one. Other cells stay fixed.
+
+\begin{lemma}\label{lem:local}
+Let $2\le K\le w$ be a power of two. Let $L$ be an integer with $L\le w/4$ and $L|W|/m\ge32\Log w$. Suppose
+\[
+           m/(2L)\le t\le |W|-m/(2L) .
+\]
+If on even one such layer an exact encoder of any length satisfies $A_K(U)<K$ throughout, then
+\[
+                     s+m=\Omega\!\left(\frac{m w^\sigma}{K^3 L}\right).
+\]
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{th:stable} from the lemma]
+Choose $K=2^{c+2}$ and $L=\lceil128\Log w\rceil$. By~\eqref{eq:budget}, at most a quarter of the bases have $A(T)\ge K$. At least half the tables have at least $m/2$ zeros. Choose such a base with $A(T)<K$, let $W$ be its zeros and take $t=\lceil m/(2L)\rceil$. By~\eqref{eq:update} the partition of orders can only coarsen, so $A$ stays below $K$ on this layer. Apply the lemma and take logs for the last assertion. If $2^{c+2}>w$, the extra-bit bound holds directly.
+\end{proof}
+The same bound holds if only the number $A$ is nonincreasing under writes, even when individual classes split and merge.
+
+\topic{Writing a request using only the allowed cells}\label{sec:pack}
+We prove Lemma~\ref{lem:local}. Put $\alpha=|W|/m$. Let $P$ be the least power of two at least $4L$, so $4L\le P<8L$. Write $H=n/(2KP)=2^a$. Then $a=w-O(\log w)$. Label logical rows by triples
+\[
+         (b,q,d)\in[K]\times[P]\times[2H].
+\]
+Call $b$ a block. For fixed $(b,d)$ the $P$ rows form a group. We need many groups with enough allowed cells, even if $W$ is concentrated in a few physical rows.
+
+\subsection{Distributing the allowed positions}
+The physical address is $q\Vert((b\Vert d)\oplus h_q)$ with a fixed shift $h_q$ for each $q$. This is a bijection. Choose the shifts independently and uniformly for now. For fixed $(b,d)$ let $X_q$ be the fraction of cells in its row $q$ belonging to $W$. These independent variables in $[0,1]$ satisfy $\sum_q\mathbb E X_q=P\alpha$. Thus
+\[
+       \Pr\!\left[\sum_q X_q<P\alpha/2\right]\le e^{-P\alpha/8}.
+\]
+Indeed $e^{-x}\le1-(1-e^{-1})x$ on $[0,1]$. Multiply the expectations and use Markov's inequality on $\exp(-\sum_q X_q)$.
+
+Independently choose one uniform permutation of the $Pw$ positions, common to all groups. Take $2w$ pairs of disjoint intervals of $L$ positions in this order. A group is usable if each of its $4w$ intervals meets $W$. Given density at least $\alpha/2$, a specified interval misses $W$ with probability at most $e^{-\alpha L/2}$ by sampling without replacement. The probability some block has fewer than $H$ usable groups is at most
+\[
+      2K\left(e^{-P\alpha/8}+4w e^{-\alpha L/2}\right)=o(1)
+\]
+by Markov's inequality in each block. Fix successful shifts and a permutation. For each block $b$ choose an injection $\phi_b$ from $[H]$ into the usable locations.
+
+\subsection{Writing the reference table}
+In each selected group reserve one allowed zero in each interval of the first $2a$ pairs. There are $r=2aKH\le m/(2L)$ pairs in total. Set $t-r$ other allowed cells, possible since $t\le|W|-r$. These choices are fixed. Read each pair by the parity of its first interval. Set exactly one reserved zero per pair so that group $\phi_b(j)$ reads
+\[
+                               j\ \Vert\ y_j .
+\]
+The two choices give opposite parities. The resulting table $U(y)$ belongs to $\mathcal L_t(T,W)$, every selected group has a nonzero row, and every cell is a constant or an input literal. The incoming list will never have to look up $\phi_b$ or a reserved position.
+
+\topic{A comparison with a unique internal assignment}\label{sec:comparison}
+Start with $U(y)$ in natural physical address order. Version $b$ changes only the $HP=n/(2K)$ slots of selected groups in block $b$. On valid guesses these versions therefore count toward $A_K(U(y))$.
+
+\subsection{Guessed locations and masks}
+In version $b$, replace the $H$ selected groups by one group of records per incoming pair $(j_i,p_i)$, in input order. For this group guess a single location $d_i\in[2H]$ and $P$ masks $z_{i,q}$ of $w$ bits each. Use the records
+\[
+             \big(q\Vert((b\Vert d_i)\oplus h_q),z_{i,q}\big)
+             \qquad(q\in[P]).
+\]
+All $P$ records must use the same guess $d_i$. Read the first $2a$ parities as on page~\pageref{sec:pack}, using the same fixed permutation of positions. Require the string $j_i\Vert p_i$. Unselected groups stay as they were. Guesses range over all locations in the block.
+
+\textbf{Uniqueness.}
+For a guessed block to have its reference effect, every selected location must occur. Otherwise a nonzero reference row there becomes zero. There are exactly $H$ guesses for $H$ selected locations. Thus each occurs once, none goes to an unselected group, and each mask must equal its reference row. Reading the parities now forces $d_i=\phi_b(j_i)$ and $p_i=y_{j_i}$. It also forces the tags to be a permutation. Conversely a valid tagged input gives exactly one such assignment, and the resulting list is a reordering of the reference.
+
+\subsection{Why two versions suffice for each comparison}
+For $b\ne b'$ compare the messages of versions $b$ and $b'$ with separate guesses. Exactness forces equal effects on a match, even with repeated addresses. Version $b'$ is unchanged on block $b$ and conversely. Hence both guessed blocks must have their reference effects. On a false tagged input the comparison never succeeds. On a true one its only possible success is at the unique assignments above.
+
+Turn this comparison, including the parity checks, into a network over $\F_3$. Use one truth table per binary gate, copy trees for repeated wires and a pin to one at acceptance. Sum the guessed bits internally. The sum is a bit $C_{bb'}$ by uniqueness. Its size is $O(s+m)$ because parities take linear size and only one representative per distinct source of an output wire needs comparison. This works even for arbitrarily long messages.
+
+On acceptance all $K$ genuine versions are reorderings of $U(y)$. By hypothesis fewer than $K$ messages occur, so some comparison succeeds. The exact tagged tensor is
+\[
+                 1-\prod_{b<b'}(1-C_{bb'}).
+\]
+For $1-C$ use a selector. In the constant branch pin all guesses to zero and ignore acceptance. In the other branch require acceptance and give the selector weight $-1$. Gate values are unique in both branches. For the outer subtraction force all inner selectors to their constant branch when taking the outer constant. These checks use unary weights and binary Boolean gates with copy trees, all of arity at most three. The tagged bound gives $K^2(s+m)=\Omega(Ha^{1+\sigma})$. Since $H=n/(2KP)$ and $P<8L$, the lemma follows. \hfill$\square$
+
+\topic{What follows without any update rule?}\label{sec:split}
+Even when a code need only preserve the answers, linear size would force a separation of orders. The locations allowed to change and the number of additions can be prescribed in advance.
+
+\begin{theorem}\label{th:split}
+Fix $\gamma,\eta>0$ with $3\gamma+\eta<\sigma$. Consider any family of exact encoders of size $O(m)$ with arbitrary output lengths. For all sufficiently large $w$ the following holds. Put
+\[
+            L=\lceil w^\eta\rceil,\qquad t_0=\lceil m/(2L)\rceil .
+\]
+For \emph{every} table $T$, every set $W$ of at least $32m(\Log w)/L$ zeros of $T$, and every integer $t_0\le t\le |W|-t_0$, there exists $U\in\mathcal L_t(T,W)$ with $A_K(U)\ge K$, where $K$ is $w^\gamma$ rounded up to a power of two.
+
+With $m+1$ output bits, a $1-o(1)$ fraction of starting tables have at least $m/4$ zeros and $A(T)<w^{\gamma/2}$. For each of these tables and each allowed $W,t$, some single initial code splits into more than $w^{\gamma/2}$ different codes under one common sequence of $t$ writes, upon re-encoding. The future answers still agree at every step.
+\end{theorem}
+\begin{proof}
+Otherwise Lemma~\ref{lem:local} would give $s+m=\Omega(mw^{\sigma-3\gamma-\eta})$, contradicting linear size. The fraction claim follows from concentration of the number of zeros and $\Pr[A(T)\ge w^{\gamma/2}]\le2w^{-\gamma/2}$ by~\eqref{eq:budget}. Partition the orders counted by $A_K$ by their initial code. Some class meets at least $A_K(U)/A(T)$ final classes. Set the new cells of $U$ in any fixed order.
+\end{proof}
+
+\subsection{How far can counting alone go?}
+Reserving a few cells and allowing many codes only when they are all set fails the theorem. Choose a starting table with a reserved zero and exclude that cell from $W$. Even allowing many codes at periodic Hamming weights fails if a whole middle layer is missed.
+
+Yet the budget permits an exceptional set meeting \emph{all} the required layers. Take $K$ to be the largest power of two at most $w$. Include each table independently with probability $1/(4K)$. With probability at least $3/4$, at most $2^m/K$ are included. There are at most $3^m(m+1)$ choices of $T,W,t$. For $|W|\ge m/w$ and $2\le t\le|W|-2$ each layer has at least $\binom{\lfloor m/w\rfloor}{2}$ members. A union bound gives failure probability at most
+\[
+           3^m(m+1)\exp\!\left(-\binom{\lfloor m/w\rfloor}{2}/(4K)\right)=o(1).
+\]
+Give each included table $K$ distinct names and each other table one. This costs fewer than $2^{m+1}$ names. Assign all available names using transpositions of natural order and a default elsewhere. These orders qualify even at this largest $K$. This exact encoding satisfies the layer conclusion. Its circuit cost is uncontrolled.
+
+\topic{The same two orders can meet and separate}\label{sec:meet}
+With one spare bit we can follow the same pair through two changes of agreement. A middle table with a single code is the key. The average bound by itself would allow \emph{every} table to have two codes.
+
+\begin{corollary}\label{cor:meet}
+Assume the linear-size family of Theorem~\ref{th:split} has $m+1$ output bits. Put $b=\lceil32m(\Log w)/L\rceil=o(m)$. For all sufficiently large $w$ there are at least $2^{m-b}$ tables $T$ with at least $m/4$ ones and $m/4$ zeros, for which \emph{every order} has the same code.
+
+For each such $T$, choose any $b$ of its ones and any $b$ of its zeros. There are tables $T_-\le T\le T_+$ and two fixed orders $\pi,\rho$ differing in at most $n/K$ slots with the following behavior.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Table & Codes of these orders & $A_K$ for this table\\
+\midrule
+$T_-$ & $E_\pi(T_-)\ne E_\rho(T_-)$ & at least $K$\\
+$T$ & $E_\pi(T)= E_\rho(T)$ & exactly one\\
+$T_+$ & $E_\pi(T_+)\ne E_\rho(T_+)$ & at least $K$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first transition sets $t_0$ of the chosen ones of $T$, the second sets $t_0$ of its chosen zeros. Starting at $T_-$, both lists undergo the same additions, in the same order. Their answers agree at each stage.
+\end{corollary}
+
+\begin{proof}
+Fix $b$ cells. For each of the $2^{m-b}$ assignments outside them, apply Theorem~\ref{th:split} with these cells initially zero and $t=\lfloor b/2\rfloor$. The layers are disjoint, so at least $2^{m-b}$ tables have $A\ge w^\gamma$. Since $A$ is a positive integer of mean at most two,
+\[
+     |\{T:A(T)=1\}|
+         \ \ge\ \sum_{U:A(U)>2}(A(U)-2)
+         \ \ge\ (w^\gamma-2)2^{m-b}.
+\]
+At most $2^{m+1}e^{-m/8}$ tables violate either weight condition by the binomial tail bound. This leaves the claimed number.
+
+Start from the table obtained by clearing the chosen ones of $T$ and use the theorem with $t=b-t_0$ on these cells to obtain $T_-$. Apply it at $T$ with $t=t_0$ on the chosen zeros to obtain $T_+$. Both counts are in range. Use only orders counted by $A_K$, so any two differ in at most $n/K$ slots. Pick two distinguished at $T_-$. If they agree at $T_+$, take a third order with another code there. At $T_-$ it differs from at least one of the first two. That pair works.
+\end{proof}
+Only the forward transitions are executed. This conclusion concerns re-encoding the stored lists. An updater receiving only the common middle code and subsequent writes cannot reconstruct both final codes.
+
+\topic{A test with random masks}\label{sec:random}
+Here is another consequence for unrestricted encoders. It identifies exactly where a randomized test falls short of the external theorem. Choose a power of two $K\ge2$ dividing $n$, put $H=n/K=2^a$ and assume $a\ge1$.
+
+\begin{theorem}\label{th:random}
+From any exact $(m+c)$-bit encoder of size $s$ one obtains a distribution of trivalent networks over $\F_3$ of size $O(K^2(s+m))$. Every network outputs zero on every false $\Tag_a$ input. For each fixed ordered payload array $y$, with probability at least $1-64\cdot 2^{2c}/K$, the sampled network accepts every true ordering for $y$.
+\end{theorem}
+
+\begin{proof}
+Divide the $n$ rows into $K$ blocks of $H$ rows. Sample a table $R$ uniformly conditional on every row being nonzero and $A(R)\le8\cdot2^c$. This is an existence argument with no claim of efficient sampling. Put
+\[
+           S_{b,j}=R_{b,j}\oplus \operatorname{pad}(y_j)
+\]
+where the $a$-bit word is extended with zeros to $w$ bits. Each mask entry in $R$ is a fixed bit of the sampled network. Each entry in $S$ is a constant or an input literal.
+
+Make a version for each block as on page~\pageref{sec:comparison}, now with two tables. In the changed block write record $i$ to the actual incoming address $j_i$ within the block in both lists. Guess a mask $z_i$ in the first list. Use $z_i\oplus\operatorname{pad}(p_i)$ in the second. Other blocks stay in reference order.
+
+For a pair of different versions, require message equality in the first table and also in the second. As before each changed block must have its reference effect. The nonzero rows of $R$ force a permutation and fix every guess $z_i=R_{b,j_i}$. The second table then forces payload agreement. Summing guesses and taking the OR over pairs as on page~\pageref{sec:comparison} yields a bit and never accepts a false instance. On a true instance there are at most $A(R)A(S)$ pairs of genuine messages. If this is less than $K$, some two versions agree in both, for every true ordering.
+
+A uniform table has all rows nonzero with probability $(1-1/n)^n\ge1/4$. The chance of $A(R)>8\cdot2^c$ before conditioning is at most $1/8$ by~\eqref{eq:budget}. The conditioning event thus has probability at least $1/8$. For fixed $y$, XOR with the padded array is a bijection before conditioning. After conditioning the law of $S$ has density at most eight times uniform. Hence
+\[
+  \Pr[A(R)A(S)\ge K]\le
+  \Pr[A(S)\ge K/(8\cdot2^c)]\le 64\cdot2^{2c}/K.
+\]
+\end{proof}
+
+\textbf{An exact special case.}
+For any specified set of fewer than $K/(64\cdot 2^{2c})$ payload arrays, one network works on the whole set by a union bound. At $c=1$, take $K=512$ and pin all payloads to zero. A linear-size encoder family would therefore give linear-size exact trivalent networks over $\F_3$ testing whether $H$ words of $\Log H$ bits form a permutation of $[H]$. Here the universe has exactly $H$ elements. The tagged bound we use allows each word to carry an additional independent payload.
+
+For $c=1$ and $s=O(m)$, take $K$ of order $w^\gamma$ with $0<3\gamma<\sigma$. The error tends to zero and the size is $o(Ha^{1+\sigma})$. The cited bound requires one exact network for all payloads. The probability here is per payload array. The internal sums also differ from ordinary Boolean random coins.
+
+\topic{Reproduction and proof dependencies}\label{sec:checks}
+Run \texttt{python3 -B updates.py} with assertions enabled in the directory containing this note. The script uses the Python standard library. The recorded output is in \texttt{updates-expected.txt}.
+
+\subsection{Checks of the reductions}
+\begin{itemize}
+\item The local check enumerates all 64 inputs at tag width one. The two readout bits occupy different rows of a group. Guesses include duplicate locations and attempts to use filler. A larger check uses shifted addresses, concentrated and scattered allowed sets, and a prescribed number of writes.
+\item With three versions the script tests all two-color assignments to the genuine orders. An independent enumerator groups candidates by their full table and counts successful pairs of guesses. An attempted comparison without a common location for the address and payload gives a false positive.
+\item The random-mask check compares all three pairs on a small instance, including wrong payloads, duplicate tags and all choices of the two relevant mask values. It checks the signed OR calculation in the field of three elements.
+\item A separate experiment checks the difference between updating the effect and reproducing the code, including a small exceptional set and a layer it misses. All pairs of nonconstant partitions on four orders are checked for a pair of orders separated at both endpoints.
+\end{itemize}
+The small parameters test the identities used in the reductions. They do not instantiate the asymptotic size contradiction. The experiment with random masks tests the two-table comparison, without an assumption about the distribution of codes.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating saturation when identity persists across resets. ChatGPT (OpenAI) developed the definitions, proofs, experiments, code and manuscript. The external result is used as stated in the cited source. We have not rebuilt the upstream Lean files. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1--4 give the graph, addresses and earlier comparison. Page 5 has an additional input format. The present note uses only lists.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{the network model},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}} and
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}}. Our comparisons use unambiguous internal guesses. The random tables on page~\pageref{sec:random} are sampled outside the network.
+\end{thebibliography}
+\endgroup
+\end{document}

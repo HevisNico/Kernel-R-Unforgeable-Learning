@@ -1,0 +1,278 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Can one circuit handle every order?},
+ pdfauthor={Kernel R},pdfsubject={Counting reorderings and testing the number of codes}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Can one circuit handle every order?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.16}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont Can one circuit handle every order?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+In an exact list encoder, how much of the record order must survive? We prove a superlinear lower bound if the dependence on order factors through a sum of fewer than $(1/2-\epsilon)n$ bits over $\F_2$. Each term can use the slot, address and full mask. The proof compares three codes and never evaluates these functions. We also give a limitation of the earlier low-degree approach. We exhibit exact encoders with one spare bit for which each fixed order costs linear size. One circuit for all orders costs $\Theta(m\log m)$. So does the cheapest nonzero test of degree at most $m/2$ that identifies tables with fewer than four nearby codes. This second result is nonuniform and uses counting.
+
+\section{Two ways to ask what survives}
+Let $n=2^w$, $m=nw$ and $[n]=\{0,\ldots,n-1\}$. As in~\cite{recover}, a list $D$ gives $n$ pairs of a $w$-bit address and a $w$-bit mask. The effect $T(D)$ is the $n$-by-$w$ table of bitwise ORs at each address, with zero for an absent address. This table determines all later answers and can be recovered by asking one question per cell. An encoder is exact if
+\[
+           E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+for all lists, including repeated addresses. For lists using each address once write $E_\pi(T)$ for the code in order $\pi$, where $\pi(i)$ is the address in slot $i$. Size counts arbitrary binary Boolean gates with unlimited sharing, free constants and complements.
+
+\textbf{Hold the table fixed.}
+How many codes can different orders produce? Write $A(T)$ for this number and $A_4(T)$ for the count using only orders moving at most $n/8$ slots from increasing address order. With $m+1$ output bits, disjointness of the code sets gives $\mathbb E A(T)\le2$ under a uniform table. The previous note used a test for tables with $A_4(T)<4$. Its lower bound charges both the encoder and the test, so finding an inexpensive test matters.
+
+\textbf{Hold the order fixed.}
+Consider the entire function $T\mapsto E_\pi(T)$. Can a small amount of information about $\pi$ select this function? We first answer for additive information, with no bound on message length. The circuit can reread the entire list, and no stability after a write is assumed. We then return to the cost of the test with one spare bit.
+
+\topic{A lower bound without a test for the table}\label{sec:sum}
+Say that $r$ additive bits suffice if there are arbitrary vectors $F(i,j,x)\in\F_2^r$ and an arbitrary map $G$ with
+\[
+  L(\pi,T)=\bigoplus_{i\in[n]} F(i,\pi(i),T_{\pi(i)}),\qquad
+  E_\pi(T)=G(T,L(\pi,T)).
+\]
+Here $T_j$ is row $j$. A contribution may use its slot, address and \emph{entire mask}, and the contribution functions may differ from slot to slot. The map $G$ can use the whole table, merge any values or ignore the sum. This is a property of the output function. The circuit need not explicitly compute either map.
+
+\begin{theorem}\label{th:sum}
+There is a constant $\sigma>0$ such that, for every fixed $\epsilon>0$, any exact encoder admitting such a summary with $r\le(1/2-\epsilon)n$ has size $\Omega_\epsilon(m w^\sigma)$. More quantitatively, a linear-size family can admit only summaries with
+\[
+                          r\ge n/2-O(n/w^\sigma).
+\]
+\end{theorem}
+
+\subsection{Reserving independent exchanges}
+Start with all slots and addresses available. For two remaining slots $i,i'$ and two remaining addresses $j,j'$, consider \emph{all} choices of masks $x,x'$. The change when we exchange the two complete records is
+\[
+    F(i,j,x)\oplus F(i',j',x')\oplus F(i,j',x')\oplus F(i',j,x).
+\]
+If a change lies outside the span of those already chosen, reserve these two slots and these two records, including their chosen masks. Remove their slots and addresses. Continue until impossible. The $t\le r$ chosen changes are independent.
+
+Now assign any masks to the remaining addresses. Every change of their bijection to the remaining slots changes the sum by an element of the chosen span. Indeed, any such change is obtainable by transpositions, and we tested all masks before stopping. The $2^t$ orientations of the reserved pairs visit every member of that span once, translated by the sum at the initial orientation.
+
+\textbf{Consequence.}
+For every table extending the reserved masks, the multiset of codes over the $2^t$ orientations is the same for every remaining bijection, even when $G$ merges values. The correspondence matching individual orientations could depend on the unknown permutation and payloads. The next step only uses the multiset.
+
+\textbf{Contributions using several records.}
+More generally suppose the sum has terms on sets of slots. Pick $k$ slots such that no term uses two of them. Freeze the other slots to distinct records. Each term then uses at most one free record. The same proof starts with $k$ slots and addresses instead of $n$, so a linear-size family needs $r\ge k/2-O(n/w^\sigma)$. For instance, if terms use only single records or consecutive pairs, take every other slot to obtain $r\ge n/4-O(n/w^\sigma)$.
+
+\topic{Why three copies suffice}\label{sec:cube}
+Use the tagged-permutation bound of OpenAI~\cite{tag}. For $H=2^a$, an instance consists of $H$ incoming pairs $(j_i,p_i)$ and $H$ ordered words $y_j$, all fields of $a$ bits. It accepts if the $j_i$ form a permutation of $[H]$ and $p_i=y_{j_i}$ for all $i$. For some $0<\sigma\le1$ every exact trivalent bit tensor network over $\F_3$ for this predicate needs $\Omega(Ha^{1+\sigma})$ vertices for large $a$.
+
+\begin{proof}[Proof of Theorem~\ref{th:sum}]
+Let $N=n-2t$ be the number of remaining slots. For $N\ge16$ choose the largest power of two $H\le N/16$. On page~\pageref{sec:addresses} we implement a tagged input using $2H$ of the remaining slots. Each tagged pair uses two physical records. Reserved records keep their chosen masks. Any remaining filler records have zero masks. On the ordered side all addresses are fixed except for the reserved swaps. On the incoming side some addresses are guessed. Orient each reserved pair by its own bit.
+
+The address construction has two properties. On rejection there is no guess making the incoming effect agree with the reference effect. On acceptance exactly one guess does so, and both sides then list every address once. This guess is independent of the orientations.
+
+Take one incoming list and two ordered lists, with three independent sets of orientation bits. Sum the indicator of equal messages across all three lists. On rejection no triple succeeds. On acceptance let $N_z$ count occurrences of message $z$ in the common multiset. The sum in $\F_3$ is
+\[
+                      \sum_z N_z^3=\sum_z N_z=2^t .
+\]
+Multiply by $2^{-t}$ in the field. Comparing just two copies can give zero even on acceptance. Multiplicities $1,1,2$ give $1+1+4=0$ modulo three.
+
+The switches exchange whole fixed records, so each output bit of a switch is a constant or a literal. Each Boolean gate contributes a truth table of arity at most three. Use copy trees for sharing and sum all guesses and orientation bits internally. Deterministic gate values are unique. For long messages compare just one output per underlying source wire. There are at most $s+2m+1$ for an $s$-gate encoder. With $O(m)$ further vertices for addresses and masks we obtain $s+m=\Omega(Ha^{1+\sigma})$. If $N\ge n/w$, then $a\sim w$ and $H=\Theta(N)$. This gives the first assertion for $N\ge2\epsilon n$, and forces $N=O(n/w^\sigma)$ at linear size. The latter holds directly when $N<n/w$. Since $t\le r$, both conclusions follow.
+\end{proof}
+
+\topic{A pair of records for an arbitrary address set}\label{sec:addresses}
+The remaining $N$ addresses can be scattered arbitrarily. We cannot assume a cheap circuit that translates a variable tag into the corresponding physical address. We use a short link stored in the ordered masks.
+
+Let $L=2^b$ be the smallest power of two at least $2n/N$. Partition all addresses by their first $w-b$ bits into bins of size $L$. Pair up remaining addresses within each bin. At most $n/L\le N/2$ remain unmatched. Choose $H$ pairs from the at least $N/4$ pairs, one per tag $j$. For each pair fix the order
+\[
+                      h_j\Vert u_j,\quad h_j\Vert v_j
+\]
+where $u_j,v_j$ have $b$ bits. We have $HL\le n/4$, so $2+a+b\le w$. Pad the masks on the right with zeros.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Ordered record & Address & Mask before padding\\
+\midrule
+First & $h_j\Vert u_j$ & $10\Vert j\Vert v_j$\\
+Second & $h_j\Vert v_j$ & $11\Vert y_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For incoming $(j_i,p_i)$ guess $h,u,v$ and use the same format, substituting $j_i,p_i$ for $j,y_j$. All inactive slots keep their reference assignment, subject to the reserved swaps.
+
+\textbf{Why the link matters.}
+Every selected address has a nonzero reference mask. Agreement of effects forces the $2H$ incoming records to cover all $2H$ selected addresses exactly once. Role bits force first records to occupy first addresses. Reading $j_i$ identifies the unique first row for that tag. Reading the stored suffix $v$ and reusing the prefix $h$ forces its partner. The second row now checks $p_i=y_{j_i}$. These constraints also force a permutation. Conversely a true instance gives exactly these guesses. Without the stored suffix, two pairs in one bin could freely trade second records.
+
+\textbf{Why the one-bit budget does not force a short sum.}
+Output $T$ and one bit, the binary inner product of the concatenated addresses in the first half of the list with the bottom half of the ordered table. This is exact. Give the first $n/2$ addresses zero masks and permute these records in the first half. Keep the others in order and vary their masks freely.
+
+If two of the $(n/2)!$ permutations gave the same partial sum on the first half, the full sums would agree for every common choice of the bottom masks. Yet a unit vector in the bottom half distinguishes the two address strings. Thus $r\ge\Log((n/2)!)$ for this example. There is no claim of low list cost.
+
+\topic{What else can three copies handle?}\label{sec:more}
+\subsection{Small abelian groups}
+The same superlinear bound holds for a sum with values in any finite abelian group $D$ of order at most $(1/2-\epsilon)n$ coprime to three. Contributions may still depend on the complete record. Here is a replacement for the independent exchanges on page~\pageref{sec:sum}.
+
+Start with $S=\{0\}$, the attainable changes from reversing reserved pairs. If any remaining exchange with any two masks has change $\delta$ such that $S+\delta\ne S$, reserve the pair in the orientation giving this change upon reversal. Replace $S$ by $S\cup(S+\delta)$. The number of elements grows strictly at each step, so at most $|D|-1$ pairs are reserved.
+
+At termination all remaining changes belong to the subgroup
+\[
+                       J=\{h:S+h=S\}.
+\]
+Since $0\in S$, each $h\in J$ lies in $S$. Use one orientation vector for each member of $J$. Then all remaining bijections visit the same translate of $J$. The common multiset has $|J|$ entries, invertible in $\F_3$ because $|J|$ divides $|D|$.
+
+\textbf{The orientations cost only linear size.}
+Whenever $s+\delta$ is newly added from $s\in S$, give it parent $s$ and label that edge by the current pair. Choose one parent in case of a tie. The resulting tree is rooted at zero. Guess one bit per member of $J$ and require exactly one to be set. Propagate subtree ORs towards the root. Reverse a pair if any edge bearing its label has the chosen node below it. The path labels are distinct and their changes sum to the chosen element. This uses $O(|D|)$ gates and gives a unique setting per member. The proof on page~\pageref{sec:cube} now applies with normalization $|J|^{-1}$.
+
+\subsection{A weaker sufficient condition}
+For any proposed $t$ reserved switches, let $I_z,R_z$ count occurrences of $z$ over orientations of the genuine incoming and ordered lists on a true instance. The comparison actually computes
+\[
+                      \sum_z I_z R_z^2
+                      =\sum_{z:\,3\nmid R_z} I_z
+                      \quad\text{in }\F_3 .
+\]
+Thus it suffices that $3\nmid I_z$ imply $3\nmid R_z$ for every $z$ on every accepting instance. Equality of histograms is stronger. In particular, if a linear-size exact encoder exists, every such reservation leaving a constant fraction of the slots free must admit a true input with a violation of this implication, for all large $w$.
+
+\topic{A test can exist and still be costly}\label{sec:barrier}
+For an exact $(m+1)$-bit encoder call a Boolean test $f$ on ordered tables \emph{sound} when
+\[
+                        f(T)=1\quad\Longrightarrow\quad A_4(T)<4 .
+\]
+A nonzero sound test of degree at most $m/2$ over $\F_2$ always exists~\cite{recover}. At most a third of all tables have $A_4\ge4$, so vanishing on them leaves a positive-dimensional space of polynomials. To use the earlier reduction we need an inexpensive test.
+
+\begin{theorem}\label{th:barrier}
+For every sufficiently large $w$ there is an exact $(m+1)$-bit encoder with the following properties.
+\begin{enumerate}
+\item All orders have one code outside an exceptional set $B$ of uniform probability $2^{-\Theta(w)}$. On $B$ at least four codes occur even among orders moving at most two slots.
+\item With each order fixed separately, producing the full message costs $O(m)$ gates. A common circuit costs $\Theta(mw)$, even if it is required to work only on increasing order and single swaps with the first slot.
+\item Every sound test accepting at least $2^{m/2}$ tables needs $\Omega(mw)$ gates. In particular this holds for every nonzero sound test of degree at most $m/2$. The smallest possible degree is exactly $b(t+1)=\Theta(w^2)$, where $b$ is the least power of two at least $w$, $q=64w$ and $t=q/8$. A test of this degree has size $O(mw)$.
+\end{enumerate}
+\end{theorem}
+
+This is an existence theorem by counting. It does not supply a linear-size common encoder. The gap it demonstrates is between a circuit for each order and a single circuit in which the order is an input.
+
+\subsection{The exceptional set}
+Split the table into $T=(u,v)$ with $u$ of length $q$. Independently choose uniform binary $q$-by-$(m-q)$ matrices $M_j$ for $j\in[b]$. Put
+\[
+      h_j(T)=u\oplus M_jv,\qquad
+      B=\{T: \text{some }h_j(T)\text{ has weight at most } t\}.
+\]
+Each $h_j$ is uniform for a uniform table. A binomial tail bound gives
+$2^{-q}\le\Pr[B]\le b\,2^{-q/4}$, independently of the matrices. The point is to make $B$ intersect every sufficiently large set described by a small circuit.
+
+\topic{Meeting every large set in a short list}\label{sec:hit}
+Fix any family of at most $2^{m q b/64}$ subsets of the tables, each of size at least $2^{m/2}$. We claim that some choice of the matrices makes $B$ meet every set in the family and makes the vertically stacked matrices have full row rank.
+
+\begin{proof}
+Fix one set $S$. Fix a prefix $u$ for which at least $2^{m/2-q}$ suffixes remain. For one matrix, expose the rows in order. At a row, keep the suffixes giving zero in that bit of $u\oplus M_jv$ if at least one quarter of the current set do so. Otherwise keep the suffixes giving one and count a failure. The set always retains at least a quarter of its members per step. Hence every intermediate set has size at least $2^{m/2-3q}\ge 2^{m/3}$ for large $w$.
+
+For a current set $V$ and a fresh uniform row $r$, put
+\[
+               Z=|V|^{-1}\sum_{v\in V}(-1)^{r\cdot v}.
+\]
+A failure requires $|Z|>1/2$. Orthogonality gives $\mathbb E Z^2=1/|V|$, including when $0\in V$. Thus the conditional failure probability is at most $4\cdot 2^{-m/3}$ at every step. If this block misses $S$, more than $q/8$ failures are necessary. A union bound over possible failure positions gives
+\[
+              \Pr[\text{one block misses } S]
+              \le 2^q(4\cdot 2^{-m/3})^{q/8}
+              \le 2^{-m q/32}.
+\]
+The conditional bound suffices by successive conditioning. Blocks are independent, with the same initial prefix and suffix set. All $b$ miss with probability at most $2^{-m q b/32}$. Sum over the prescribed family. The probability of rank failure is at most $2^{bq-(m-q)}$ by a union bound over nonzero row combinations. Both failure probabilities tend to zero.
+\end{proof}
+
+\subsection{Two kinds of sets to include}
+For a sufficiently small constant $c>0$, include the acceptance sets of all tests of size at most $cmw$. Also include, for every $(m+1)$-output circuit of that size on lists, the tables on which increasing order and all swaps with the first slot give fewer than four distinct outputs. In both cases keep only sets of size at least $2^{m/2}$.
+
+Each circuit description takes $O((cmw+m)\log(mw))$ bits by listing gate types, predecessor indices and output wires. As $\log(mw)=O(w)$, these families together fit the bound. There is no assumption about the cost of recognizing the second kind of set.
+
+\topic{Fitting the orders into one spare bit}\label{sec:pack}
+Fix matrices as on page~\pageref{sec:hit}. Use a binary linear code of length $q$, dimension $w$ and minimum distance greater than $2t=q/4$. Such a code exists since a uniform random linear map sends each nonzero input to a uniform word, and $2^w\Pr[\operatorname{Bin}(q,1/2)\le q/4]<1$ for large $w$. Let $P$ be a full-rank binary matrix with this code as kernel, with $q-w$ rows.
+
+Identify the $w$-bit words with the finite field of order $2^w$ in a fixed binary basis. For a list with addresses $a_i$, use the label
+\[
+                            z=\sum_i i\,a_i
+\]
+in this field, representing $i$ by its binary word. It is an additive summary in the sense of page~\pageref{sec:sum}. Swapping slots zero and $i$ from increasing order changes the label by $i^2$. The square map is a bijection. Thus increasing order and these swaps attain every label. In fact every swap of distinct addresses changes the label.
+
+Use the leading $\Log b$ bits of $z$ to select a block $j$. For the actual OR table $T=(u,v)$ output
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Message\\
+\midrule
+$|h_j(T)|>t$ & $0\Vert u\Vert v$\\
+$|h_j(T)|\le t$ & $1\Vert z\Vert Pu\Vert v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Both messages have length $m+1$. In the second case the decoder knows $j,v$ and can form $P h_j(T)$. There is exactly one preimage of weight at most $t$. Two different such preimages would differ by a nonzero kernel word of weight at most $2t$. Recovering that preimage gives $u$. This also proves exactness for repeated addresses.
+
+Off $B$ all codes coincide for the table. On $B$ at least one block admits all $n/b$ labels with its leading bits. Those messages are distinct, and $n/b\ge4$ for large $w$. The tables giving fewer than four outputs on the stated swaps are therefore exactly the complement of $B$. Its size exceeds $2^{m/2}$. If a small circuit agreed on these orders, its set in the second family on page~\pageref{sec:hit} would be disjoint from $B$, a contradiction. The first family gives the lower bound for large sound tests.
+
+\topic{Matching the size and the degree}\label{sec:cost}
+\subsection{The cost of a fixed block}
+Any $O(w)$ specified parities of $m$ bits take $O(m)$ gates together. Split the outputs into a constant number of groups of at most $\lfloor w/2\rfloor$ outputs each. Within a group, collect input bits with the same column of coefficients. XOR within each bucket at total cost $O(m)$, then combine the bucket sums at cost $O(w2^{w/2})$. Comparing a weight to $t$ takes only $\operatorname{poly}(w)$ gates.
+
+For a fixed order, the table is obtained by fixed wiring and $z$ is constant. One block suffices. For a variable order, all blocks cost $O(bm)=O(mw)$. The label is also a collection of $w$ parities since multiplication by each fixed field element is binary linear. The block choice, the projection $P$ and the remaining output logic fit in $O(m)$ gates.
+
+For arbitrary lists, append one marked zero record at each address. Sort by address, placing a marked record last at its address. A scan accumulates the OR, restarting at each address change. Sort the marked answers to the front in address order. The sorting networks of Ajtai, Komlós and Szemerédi~\cite{aks} use $O(n\log n)$ comparators, each costing $O(w)$ gates here. This gives the full $O(mw)$ bound.
+
+\subsection{The least possible degree}
+The $bq$ bits of the $h_j$ are linearly independent by the rank condition. Complete them to a system of linear coordinates. Invertible linear changes preserve multilinear degree on the Boolean cube, since substitution followed by multilinear reduction cannot increase it in either direction.
+
+A sound test vanishes when any block has weight at most $t$. Every monomial of its polynomial in these coordinates must use at least $t+1$ bits from \emph{each} block. Otherwise set the other bits of the deficient block to zero. The monomial survives with its coefficient unchanged, contradicting identically zero restriction. The product of $t+1$ chosen bits per block attains the bound. Its circuit has size $O(mw)$. The label on page~\pageref{sec:pack} has only $w$ bits, so Theorem~\ref{th:sum} also applies to this example, independently of the counting bound.
+
+A nonzero test of degree $D$ accepts at least $2^{m-D}$ tables. Sum over the variables of a highest-degree monomial in $\F_2$. The result is one for each assignment of the remaining bits. This proves the claimed size lower bound through degree $m/2$ and completes Theorem~\ref{th:barrier}.
+
+\topic{Checks and limits}
+Run \texttt{python3 -B switches.py} with assertions enabled in this directory. The script uses the Python standard library. See \texttt{switches-expected.txt} for the output.
+
+\subsection{Finite checks}
+\begin{itemize}
+\item Normalize the first row and column of a one-bit contribution table to zero. The script checks all $512$ such tables on four slots, every remaining permutation and every choice of reserved switches. Further checks use mask-dependent contributions, including sums modulo four, and test a merged pair of labels. Counts $1,1,2$ show why a two-copy test can fail.
+\item A small tagged instance checks every incoming and reference input, including false tags. It enumerates the independent orientations in the three copies. A control drops the short link between two records and exchanges payloads in the same bin.
+\item For every nonempty subset of four-bit words the script checks the second moment in the hitting argument directly. A reduced two-block example checks the code on all $4{,}096$ tables and eight labels. The $847$ exceptional tables give rank $299$ on the $299$ monomials of degree below four. A degree-four product passes.
+\end{itemize}
+The small instances check identities, without instantiating the asymptotic circuit lower bounds. The choice of matrices in Theorem~\ref{th:barrier} is existential. The theorem does not show that a linear-size common encoder lacks a cheap sound test. It shows why separate linear circuits for every fixed order are insufficient.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. ChatGPT (OpenAI) developed the arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+\bibitem{recover} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/2315c7648412fec318dfb5cd538abd4d7804c86d/papers/forbidden-answers/survival/collective/state-cost/recover.pdf}{What does it cost to recover a distinction?} Pages 3 and 7 give the test, the earlier transfer and the dimension argument.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\bibitem{aks} M. Ajtai, J. Komlós and E. Szemerédi. \href{https://doi.org/10.1007/BF02579338}{Sorting in $c\log n$ parallel steps}. Combinatorica 3, 1983.
+\end{thebibliography}
+\endgroup
+\end{document}

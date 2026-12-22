@@ -1,0 +1,416 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={Can we design the family before choosing an index?},
+ pdfauthor={Kernel R},pdfsubject={One common linear index for many comparison orders}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}Can we design the family before choosing an index?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont Can we design the family before choosing an index?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+A proposed table admits many comparison indices that work in every order. Selecting one before seeing the order can still be difficult. With a supplied linear family, the optimal worst-case miss probability using $Q$ calls to the encoder is of order $1/(Q+1)$. We choose the family as well. A single linear family per encoder gives mean miss $O((Q+1)^{-12})$ simultaneously for $1\le Q\le m$, with a different selector for each budget. We keep the original width, the same index length and the same sixteen masks in every comparison. Conversely, even arbitrary choices of sixteen common masks can require error $\Omega((Q+1)^{-13})$. The worst-case exponent is thirteen within the class where at least 49,999 tables in 50,000 have just one message over all orders. We also separate two families with isomorphic graphs of response coincidences. The converses permit expensive encoders.
+
+\section{What changes when the map is ours?}
+A list contains $n=2^w$ records. Each has a $w$-bit address and a $w$-bit word. The table of effects takes the bitwise OR at each address, with zero at missing addresses. Put $m=nw$. An exact encoder $E$ has $m+1$ output bits. Equal messages must imply equal tables on \emph{all} lists. Let $s$ count arbitrary two-input Boolean gates, with free constants, complements and sharing.
+
+We study the test of~\cite{cover}. Its input consists of an incoming list and a proposed table $X$. It should accept when each address occurs once and the table is right. On correct inputs, draw $X$ and the incoming permutation independently and uniformly. A selector sees $X$, can query $E$ on arbitrary lists, and returns one public index before the permutation is revealed. A miss means the indexed test rejects this correct input. Every index rejects every false input.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Choice allowed before testing & Worst-case mean miss, $1\le Q\le m$\\
+\midrule
+One index in a supplied valid family~\cite{choose} & $\Theta((Q+1)^{-1})$\\
+Design the family, then choose one index & $O((Q+1)^{-12})$\\
+Even sixteen freely chosen common masks & $\Omega((Q+1)^{-13})$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows bound the optimum from opposite sides. The gap of one power remains open. A call returns the whole message. The upper bound also counts the selector's gates. Page~\pageref{sec:main} specifies advice and quantifiers.
+
+\topic{The original comparison at full width}\label{sec:model}
+Use $t=16$, $K=2^{14}$, $h=w-14$, $H=2^h$, $M=n/2^{48}$ and $L=2^{49}$. Assume $w$ sufficiently large. For a table $T$, let $A(T)$ count its distinct messages over all lists of effect $T$ in which each address occurs exactly once. Disjointness across tables gives $\mathbb E A\le2$ for a uniform table. Write $\mathcal B=\{T:A(T)>32\}$ and $b=\Pr[T\in\mathcal B]\le1/32$, using $A-1$.
+
+\subsection{Masks and orders}
+Split the $n$ rows into $K$ consecutive blocks. Write $V_j(T,\rho)$ for the list of $T$ in increasing order except that block $j$ uses a permutation $\rho$ of $H$ rows. Fix a marker $P$ with all rows nonzero and $A(P)\le8$. For an array of $H$ words of $h$ bits, pad the words with 14 leading zeros and repeat this block $K$ times to get the translate $U$. An attempt with mask $R$ succeeds on a correct input of order $\rho$ precisely when two different blocks have identical triples
+\[
+  \big(E(V_j(P,\rho)),\ E(V_j(R,\rho)),\ E(V_j(R\oplus U,\rho))\big).
+\]
+In particular, fewer than $K$ possible triples guarantee success. Pages 5--6 of~\cite{cover} implement the test on arbitrary inputs using auxiliary guesses. The marker forces a permutation. The two remaining equalities then force the proposed payloads.
+
+\subsection{Why there are so many translates}
+Use the first 48 address bits to form $2^{48}$ groups of $M$ rows. Each group uses $H$ slots. Its unique gathering schedule depends only on the incoming positions of the group. Fill unused slots with numbered dummies. Split each payload into its first $h$ bits and its remaining 14 bits, padding the second chunk. The two comparisons use the same order. Their translates use the ordered chunk arrays padded by dummy zeros.
+
+There are $L$ comparisons, fixed by the proposal apart from their orders. Each comparison must succeed on at least one of the \emph{same} sixteen masks. The successful mask can vary by comparison. Conditional on the group positions, the within-group assignment is uniform on $M!$ possibilities, giving distinct slot orders. Each first chunk contains $k=hM$ independent bits. We use both facts in the converse. The schedule, counting and soundness arguments are on pages 7--8 of~\cite{cover}.
+
+\topic{One family for every budget}\label{sec:main}
+Let $N=2^\ell$ be the least power of two at least $2^{74}m$. A family consists of sixteen binary linear maps $R_i:\F_2^\ell\to\F_2^m$. At index $z$, use masks $R_1z,\ldots,R_{16}z$. Call the family valid if for every tuple of sixteen shifts $V_i$,
+\begin{equation}\label{eq:valid}
+ \Pr_z[\ R_i z\oplus V_i\in\mathcal B\text{ for all }i\ ]
+       \le \Log(1+b^{16})+16m/N .
+\end{equation}
+This is the original simultaneous bound. If no mask has both endpoints outside $\mathcal B$ in a comparison, choose one bad endpoint per mask. A union bound over the $2^{16}$ choices and all $L$ comparisons costs at most $2^{65}(2^{-79}+2^{-70})<1/8$. Thus at least seven eighths of the indices work for each table in all orders.
+
+\begin{theorem}\label{th:upper}
+For every exact encoder at sufficiently large width one can fix an allowed marker and a valid family with all $16\ell$ columns of the sixteen maps jointly independent in $\F_2^m$. For each integer $1\le Q\le m$, a deterministic nonuniform selector on $X$ alone uses at most $Q$ calls, has size $O(Q(s+m))$, and misses with probability at most $C(Q+1)^{-12}$ for an absolute $C$. The same family and marker work for every budget. If $\Pr[A>1]\le1/50000$, the exponent improves to thirteen.
+\end{theorem}
+
+\begin{theorem}\label{th:lower}
+For each $1\le Q\le m$ and sufficiently large $w$ there is an exact encoder with $\Pr[A>1]\le1/50000$ for which every procedure returning sixteen common masks before seeing the order with at most $Q$ calls has mean miss at least $c(Q+1)^{-13}$ for an absolute $c>0$. This allows arbitrary computation and $B=\lfloor2^{k/16}\rfloor$ bits of description including advice, in a fixed convention independent of the encoder. It holds for every allowed marker. The procedures are defined on every answer path, with default outputs allowed on impossible paths.
+\end{theorem}
+
+A description may contain the entire family, including maps designed after seeing the encoder. The converse even permits unrelated masks. It bounds answer access to some costly encoders. It gives no size lower bound for implementing an encoder.
+
+The constants are large. We keep the original dimensions to compare the two quantifier orders directly. Theorem~\ref{th:upper} keeps the original number of indices and comparisons. It uses no extra index bits for retries.
+
+\topic{Choosing the marker and the distribution of a mask}\label{sec:tail}
+The two endpoints play different roles. We can choose the first with few messages before the proposal is known. Write $g=\Pr[A=1]$ for a uniform table. Since $\mathbb E A\le2$,
+\[
+                 \mathbb E (A-2)_+\le g.
+\]
+Let $Z$ be the set of tables with no zero row. Its probability $(1-1/n)^n$ exceeds $1/3$ for large $n$. Some member of $Z$ has $A\le3$ since $\Pr[A\ge4]\le1/3$. Fix a marker minimizing $A$ in $Z$, and put $a=A(P)$.
+
+\begin{lemma}\label{lem:tail}
+There is a set $\mathcal R$ of density at least $1/4$ and a number $v\in\{1,2\}$ such that $A(R)\le v$ for $R\in\mathcal R$. Put $\lambda=\lfloor(K-1)/(av)\rfloor$. For $R$ uniform on $\mathcal R$ and every fixed translate $U$,
+\[
+                  \Pr[A(R\oplus U)>\lambda]\le 1/8000 .
+\]
+\end{lemma}
+\begin{proof}
+If $g<1/4$, take $v=2$ and $\mathcal R=\{A\le2\}$. Its density is at least $1-g$. Here $\lambda\ge2730$. Translation preserves uniform measure on all tables. Restricting the first endpoint to $\mathcal R$ therefore gives a probability at most
+\[
+                  \frac{g}{(1-g)(\lambda-1)}
+                    \le \frac{1}{3\cdot2729}.
+\]
+Otherwise take $v=1$ and $\mathcal R=\{A=1\}$. If $a\le2$ then $\lambda\ge8191$ and the same excess count gives $g/(g(\lambda-1))\le1/8190$.
+
+If $a=3$, every member of $Z$ contributes at least one unit of excess above two. Also $g\le2/3$ since $\{A=1\}$ misses $Z$. After charging $1/3$ to $Z$, each table with $A>\lambda=5461$ still contributes at least $\lambda-2$ units. The conditional probability is at most
+\[
+                \frac{g-1/3}{g(\lambda-2)}\le \frac{1}{2\cdot5459}.
+\]
+\end{proof}
+We will use this stronger threshold only when choosing an index. Validity in~\eqref{eq:valid} continues to use the original threshold 32.
+
+\topic{Testing a candidate column}\label{sec:probe}
+For a table $T$ and order $\rho$, call the order bad if the $K$ messages $E(V_j(T,\rho))$ take more than $\lambda$ different values. Otherwise any first endpoint $R\in\mathcal R$ with $T=R\oplus U$ works in this order, since $av\lambda<K$.
+
+Use uniform measure on all $m$-bit tables. Take successive fixed orders maximizing the new mass of bad tables as in~\cite{choose}. Write $C_r$ for the union after $r$ orders. The increments are nonincreasing and their sum is at most one. For each actual order $\rho$ the mass of its bad tables outside $C_r$ is therefore at most $1/(r+1)$. For every fixed $U$ and $R$ uniform on $\mathcal R$ we have
+\[
+ \Pr[R\oplus U\in C_r]\le1/8000,\qquad
+ \Pr[R\oplus U\notin C_r,\ \rho\text{ bad there}]\le4/(r+1).
+\]
+The first inequality uses Lemma~\ref{lem:tail} and the second uses the density of $\mathcal R$.
+
+\subsection{How many attempts must pass?}
+Draw a column of sixteen independent masks from $\mathcal R$. In each comparison count how many translated endpoints lie outside $C_r$. Keep the column if the count is at least $d$ in every comparison. The selector can test this on the proposal alone. It uses $O(r)$ calls and $O(r(s+m))$ gates for $r\ge1$. All probe orders are fixed wiring. Count distinct messages by comparing every pair, with $K,L$ fixed.
+
+Fix the proposal and all actual orders. By independence within a column and union bounds,
+\begin{align*}
+ \Pr[\text{discard}]&\le \delta_d =
+           L\binom{16}{17-d}8000^{-(17-d)},\\
+ \Pr[\text{keep and miss}]&\le
+           L\binom{16}{d}\big(4/(r+1)\big)^d .
+\end{align*}
+Indeed a missed comparison in a kept column has at least $d$ endpoints that passed the probes but are bad in the actual order. We need no independence between comparisons. The two discard bounds used below are
+\[
+                       \delta_{12}<2^{-7/2},\qquad \delta_{10}<2^{-28}.
+\]
+
+\topic{Fitting the retries into the index}\label{sec:retry}
+Prepare a sequence of independent columns as on page~\pageref{sec:probe}. A candidate index is a single basis vector, so all sixteen masks of that column are available at once. For a parameter $x=2^u$ with integer $u\ge0$, scan the sequence in the following two stages. Return the first kept column. Use a fixed index if none is kept.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Stage & Number of columns & Required count $d$ & Probe orders on column $j$\\
+\midrule
+First & $J_1=\lceil4u/7\rceil$ & 12 & $\lceil x\,2^{-j/4}\rceil$\\
+Second & $J_2=\lceil5u/14\rceil$ & 10 & $\lceil x\,2^{-j}\rceil$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In each stage $j$ starts at zero. The number of orders summed over all columns is $O(x)$ by two geometric series. The number of columns is at most $13u/14+2$. With $x\le m$ this leaves room for 80 additional columns in the $\ell$-bit index for sufficiently large $w$.
+
+\subsection{The cost of relaxing the required count}
+At any fixed correct input the probability of reaching column $j$ of the first stage is at most $\delta_{12}^j$. The current column is independent of reaching it. Thus the probability of a miss from a kept first-stage column is at most
+\[
+          O(x^{-12})\sum_{j\ge0}(2^3\delta_{12})^j=O(x^{-12}).
+\]
+We reach the second stage with probability at most $\delta_{12}^{J_1}\le x^{-2}$. Its contribution is at most
+\[
+          x^{-2}\, O(x^{-10}) \sum_{j\ge0}(2^{10}\delta_{10})^j
+                  = O(x^{-12}).
+\]
+Finally the fallback has probability at most $x^{-2}\delta_{10}^{J_2}\le x^{-12}$. This proves the rate for one budget in expectation over the columns. For $x=1$ the fallback alone is allowed.
+
+The relaxation saves columns. Requiring twelve passes throughout with the displayed discard estimate would use more independent trials than the available index bits at the largest budget.
+
+\topic{Fixing the same columns across scales}\label{sec:sum}
+A union bound over the budgets could cost a logarithmic factor in the error. To avoid it, let $f_r$ be the mass newly covered by the $(r+1)$st greedy order. We already used $f_r\le1/(r+1)$. We now use the full sum $\sum_{r\ge0}f_r\le1$. The second probability on page~\pageref{sec:probe} is at most $4f_r$, before raising to the power $d$ and taking the union bound.
+
+\begin{lemma}\label{lem:sum}
+For $c\ge0$ and integer $d\ge1$,
+\[
+                 \sum_{u\ge0}\left(2^u f_{\lceil 2^{u-c}\rceil}\right)^d
+                       \le (4\cdot 2^c)^d .
+\]
+\end{lemma}
+\begin{proof}
+It suffices to bound the sum before taking the power. The terms with $2^{u-c}<1$ contribute at most $2\cdot 2^c$. For the others put $y=2^{u-c}$. On the interval $[y/2,y)$, the function $f_{\lfloor v\rfloor}$ is at least $f_{\lceil y\rceil}$. The intervals are disjoint, and the integral of the function over the nonnegative axis is at most one. Thus these terms contribute at most another $2\cdot2^c$.
+\end{proof}
+
+Let $\eta_u$ denote the mean miss with the chosen columns at scale $2^u$. Over the random columns we claim
+\[
+                \mathbb E\sum_{0\le u\le\Log m} 2^{12u}\eta_u=O(1).
+\]
+For the first stage sum by column number $j$. Lemma~\ref{lem:sum} with $c=j/4$, $d=12$ bounds the contribution by a constant times $\sum_j(2^3\delta_{12})^j$. The second stage starts at a different column for each budget. For each budget the fresh draws after $J_1$ are still independent of reaching them. Its reach bound cancels $2^{2u}$. Apply the lemma with $c=j$, $d=10$ and sum $\sum_j(2^{10}\delta_{10})^j$.
+
+The scaled fallback is at most $(2^2\delta_{12}^{4/7})^u$, summable by strict inequality. This proves the claim without independence between budgets. With probability at least $3/4$ every scale meets a common constant times $2^{-12u}$, by Markov's inequality.
+
+\topic{Keeping the simultaneous translate bound}\label{sec:potential}
+The chosen columns must fit inside a linear map with property~\eqref{eq:valid}. Write $D=16m$ and $S=\mathcal B^{16}\subseteq\F_2^D$. After $i$ columns let $c_i(y)$ count the subset sums in $S\oplus y$, with multiplicity. Use base four in the potential of~\cite{cover},
+\[
+            \Phi_i=\mathbb E_y4^{c_i(y)},\qquad \Phi_0=1+3b^{16}.
+\]
+For a uniform new column $W$, $c_{i+1}(y)=c_i(y)+c_i(y\oplus W)$, so $\mathbb E_W\Phi_{i+1}=\Phi_i^2$.
+
+\subsection{The first 80 columns}
+We may require the $16\ell$ individual $m$-bit vectors to remain independent even after projecting away any \emph{prescribed} $16\ell$ coordinates. For a uniform new column, the chance of losing independence is at most $\epsilon=16\cdot2^{32\ell-m}$, by revealing its vectors one at a time. At each of the first 80 steps choose a column preserving independence with $\Phi_{i+1}\le\Phi_i^2/(1-\epsilon)$ by averaging.
+
+\subsection{The remaining columns}
+Use the independent draws of page~\pageref{sec:retry} in positions $i=80,\ldots,\ell-1$. Their density relative to uniform is at most $4^{16}=2^{32}$. Thus the chance of any first loss of independence is at most $\ell\,2^{32}\epsilon=o(1)$. Also, conditional on preceding columns,
+\[
+             \Pr[\Phi_{i+1}>2^{36+i-80}\Phi_i^2]\le2^{-4-(i-80)}.
+\]
+The sum of these bounds is $1/8$. With positive probability all bounds hold together with the event on page~\pageref{sec:sum}. Fix such columns. Dividing the logarithmic recurrence by $2^{i+1}$ gives
+\[
+ \frac{\Log\Phi_\ell}{N}
+ \le\Log(1+3b^{16})+\Log(1/(1-\epsilon))+37\cdot2^{-80}
+ <2^{-71}<D/N .
+\]
+Here $b^{16}\le2^{-80}$ and $N<2^{75}m$. The extra factor two from base four will pay for all the random columns.
+
+\topic{From columns to a circuit}\label{sec:circuit}
+\begin{proof}[Conclusion of Theorem~\ref{th:upper}]
+For every translate $y$, $4^{c_\ell(y)}\le2^D\Phi_\ell$. Hence
+\[
+           \frac{c_\ell(y)}{N}\le
+               \frac12\left(\frac DN+\frac{\Log\Phi_\ell}{N}\right)
+                 \le D/N .
+\]
+This implies~\eqref{eq:valid}, even with the first term on its right omitted. Read each column as sixteen consecutive words of $m$ bits, giving the desired maps. Independence after the prescribed projection implies independence in the original coordinates.
+
+For scale $x=2^u$, probe the candidates at basis indices in the final $\ell-80$ positions. The greedy orders depend only on $E$ and the threshold. Compute the probe tests in parallel on $X$. Prefix conjunctions of the discard flags select the first keeper. A wire per possible column gives its index bit. If all fail, output the zero index. The test on the incoming list is still the original test of~\cite{cover}.
+
+There is an absolute integer $C_0$ such that this selector uses at most $C_0x$ calls, and its Boolean circuit has size $O(x(s+m))$. For $Q\ge C_0$, take the largest power of two $x\le Q/C_0$. Then $x>Q/(2C_0)$ and page~\pageref{sec:sum} gives the claimed rate. For smaller $Q$, always return zero and enlarge the absolute constant. All choices of $Q$ use the same maps.
+\end{proof}
+
+\subsection{Which part of the linear map does the work?}
+Only a logarithmic number of indices are tried by the selector. Each is a single column. Yet the other indices, including all sums involving both sets of columns, still meet the original simultaneous guarantee. The masks of any one index can be produced in size $O(m)$ by computing all subset parities on each half of the index and combining two wires per output bit.
+
+The orders, marker and columns are chosen nonuniformly. We have no small algorithm for obtaining them from the gates of $E$. The construction separates that design question from the circuit that uses the fixed constants on an actual proposal. In the converse we allow advice containing all these constants.
+
+\topic{A class with a matching exponent}\label{sec:sharp}
+Suppose $\Pr[A>1]\le1/50000$. A marker with $A(P)=1$ exists since $Z$ has measure above $1/3$. Use $\mathcal R=\{A=1\}$, $v=1$ and $\lambda=K-1$. Uniformly for every translate,
+\[
+               \Pr_{R\in\mathcal R}[A(R\oplus U)>\lambda]
+                 \le\frac{1}{49999}<\frac1{48000}.
+\]
+The following adjustment of the proof of Theorem~\ref{th:upper} actually works whenever the first probability is at most $1/48000$ with the marker, $v$ and set of Lemma~\ref{lem:tail}. The density of the set must still be at least $1/4$.
+
+\subsection{Three stages}
+Replace 8000 by 48000 in $\delta_d$ on page~\pageref{sec:probe}. Now $\delta_{13}<2^{-2}$, $\delta_{12}<2^{-16}$ and $\delta_{10}<2^{-46}$. Use $x=2^u$ as before, restarting $j$ at zero in each stage.
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+Columns & Required count $d$ & Orders in column $j$ & Reach bound\\
+\midrule
+$\lceil u/2\rceil$ & 13 & $\lceil x\,2^{-j/8}\rceil$ & $1$\\
+$\lceil u/8\rceil$ & 12 & $\lceil x\,2^{-j}\rceil$ & $x^{-1}$\\
+$\lceil u/4\rceil$ & 10 & $\lceil x\,2^{-j}\rceil$ & $x^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column bounds the probability of reaching the start of the indicated stage. The first stage alone supplies a factor $x^{-1}$ and the next supplies another $x^{-2}$. The final fallback has probability at most $x^{-3-46/4}$. The column count is at most $7u/8+3$, and the sum of the probe counts is $O(x)$.
+
+After scaling by $x^{13}$ the three contributions are summable over $u$ by Lemma~\ref{lem:sum}, with the three geometric ratios bounded by $2^{13/8-2},2^{12-16},2^{10-46}$. The scaled fallback is summable as well. The same potential and circuit arguments give a single valid family with miss $O((Q+1)^{-13})$ simultaneously for $1\le Q\le m$.
+
+The lower construction that follows belongs to this class. Thus the exponent thirteen is sharp even though a uniform table almost always has only one message over all orders.
+
+\topic{Blocking three attempts in a single group}\label{sec:three}
+Let $F=2^{48}$ be the number of groups. Use their first chunks. For sufficiently large $w$, read 48 payload bits from fixed real rows in the first physical block, within the $k=hM$ bits of a first chunk. This gives a linear projection of any table to four fields
+\[
+           (c,x_1,x_2,x_3)\qquad\text{of lengths }2,16,15,15.
+\]
+For the first-chunk translates $U_1,\ldots,U_F$, these projections are independent uniform 48-bit strings. Call a table marked if $c=0$ and at least one $x_i=0$. The marked fraction is at most
+\[
+       \tfrac14(2^{-16}+2\cdot 2^{-15})=5/2^{18}<1/50000.
+\]
+The first field reduces the density by a factor of four. It also lets a group block only masks whose first fields agree with its own.
+
+\begin{lemma}\label{lem:block}
+With probability $\gamma=F!/F^F>0$ the projections of the $F$ translates list every possible word once. On that event, for every sixteen masks there are three distinct positions $i$ and a single group $j$ such that all three $R_i\oplus U_j$ are marked.
+\end{lemma}
+\begin{proof}
+The probability counts bijections. At least four of the sixteen masks have a common first field. Take three of them in order. Form a word using their common first field, the $x_1$ field of the first, $x_2$ of the second and $x_3$ of the third. Pick the group with this word. The first field and one further field cancel for each of the three positions. The masks may coincide or be chosen after reading all translates.
+\end{proof}
+
+The value of $\gamma$ is extremely small but independent of $w$ and $Q$. The construction leaves room below $1/50000$ for another set of tables whose changes are hard to predict. It is important that the same masks serve all groups. With fresh masks in each group the three positions need not be available in the chosen group.
+
+Forcing a fourth blocked position with a fixed positive probability and room for the hidden changes below would close the unrestricted gap. Simply splitting the remaining 46 bits into four fields fails the message budget. One field would have at most 11 bits, so the first field together with that field alone would mark at least $2^{-13}$ of all tables. We can reserve $K$ extra messages each for at most a $2^{-14}$ fraction in the construction below.
+
+\topic{An exact encoder with hidden changes}\label{sec:encode}
+We give two instances of one construction. Instance I proves Theorem~\ref{th:lower}. Instance II will compare families on the same encoder. In both, fix $Q$ and put $\xi=1/(2(Q+1))$. Use an additive projection $\pi$ of tables to keys. For each key $x$ choose an independent bit $b_x$ of probability $p$. For each nonidentity order $\rho$ choose independent bits $c_{x,\rho}$ of probability $\xi$, independently of the $b_x$.
+
+\begin{itemize}
+\item In I take $\pi$ to be the identity and $p=2^{-30}$. Activate $T$ at $\rho$ if it is marked or $b_{\pi T}c_{\pi T,\rho}=1$. Reserve all marked tables and all tables with $b_{\pi T}=1$.
+\item In II delete $16\ell$ of the leading padding coordinates, always zero on every $U$, and take $p=2^{-90}$. Fix one nonidentity order $\rho_*$ realizable in a first chunk. At $\rho_*$ activate according to a separate independent bit $d_T$ of probability $p$ per table. Elsewhere activate according to $b_{\pi T}c_{\pi T,\rho}$. Reserve tables with $b_{\pi T}=1$ or $d_T=1$.
+\end{itemize}
+
+Condition on a reserved fraction at most $1/50000$, which is below $1/K$. In I the additional expected fraction is at most $2^{-30}$, less than one eighth of $1/50000-5/2^{18}$. In II the expected fraction is at most $2p$. By Markov's inequality the conditioning event has probability at least $7/8$ in either case. Only reserved tables can have $A>1$.
+
+\subsection{Paying for all labels}
+Choose a uniform injection of all reserved table-block pairs into the $m$-bit words. Normally send $0\Vert T$ for the effect $T$. On a list $V_j(T,\rho)$ with nonidentity $\rho$, if $T$ is active at $\rho$, send a one followed by its label for block $j$. Addresses identify such a change uniquely. Repeated addresses always get the default. Distinct tables have disjoint message sets even if they share a key.
+
+On a nonidentity order an active endpoint gives $K$ different messages, so the attempt fails. An inactive one gives just one. Any allowed marker is always inactive since $A(P)\le8$. Thus success depends only on the two endpoint activations. At identity all attempts work. No implementation size bound is imposed.
+
+\topic{What an early transcript can exclude}\label{sec:fresh}
+Use the independent experiment of~\cite{choose}, before conditioning the reservations and with independent uniform labels for all table-block pairs. Score by activations even on label collisions. For each fixed procedure run $S=\lfloor2^{k/4}\rfloor$ independent correct inputs from scratch against the same random encoder. For the analysis, after each trial expose all data at keys touched by probes or scoring, including other tables sharing those keys. Let $\mathcal D$ be the set of earlier keys. We need score only one comparison per trial, with at most 32 endpoints, so $|\mathcal D|\le S(Q+32)$.
+
+\subsection{A new endpoint regardless of the choice}
+Conditional on this history, each first-chunk translate still gives a key uniform on $2^k$ possibilities. With probability at least $1-F|\mathcal D|^2/2^k$ all such keys lie outside $\mathcal D\oplus\mathcal D$. Then every possible pair $(R,R\oplus U_j)$ in those groups has at least one key outside $\mathcal D$, called fresh. The exception probability tends to zero. In I intersect with Lemma~\ref{lem:block}, giving probability at least $\gamma/2$ eventually. In II it suffices to have probability $1/2$.
+
+Fix such a proposal and the transcript of the current early probes. A group can now be chosen as a function of both. Its actual order, conditional on group positions, has $M!$ equiprobable values. With probability at least $1-(Q+2)/M!\ge1/2$ it is nonidentity, differs from $\rho_*$ in II, and was never used as the changed order of any query. Fix such an order.
+
+\subsection{The remaining uncertainty}
+The transcript fixes its own queries, so the posterior factors by fresh key. For an unmarked fresh table in I or a fresh key in II, seeing any ordinary positive activation forces $b_x=1$. Otherwise the possibility $b_x=1$ with all its observed ordinary triggers zero has conditional probability at least $p(1-\xi)^Q\ge p/2$. Repeated observations cost only one trigger each. The independent labels and special-order bits give no further information. Consequently activation at the new order has probability at least
+\[
+                         \alpha=p\xi/2=p/(4(Q+1)).
+\]
+Marked tables in I are active with certainty. Freshness refers to earlier trials, so this estimate includes the masks just queried in the current trial.
+
+\topic{One encoder against every selector}\label{sec:transfer}
+In I apply Lemma~\ref{lem:block} to the sixteen returned masks. Three fail at the selected group. In each remaining pair take a fresh endpoint. Repeated keys need be counted only once. By page~\pageref{sec:fresh} the probability of activation of all these endpoints is at least $\alpha^{13}$. Hence, given the past, the probability of a miss witnessed in this group is at least $a=\gamma\alpha^{13}/4$.
+
+In II consider a procedure returning just one mask for the first group. Use that group throughout. The analogous bound is $a=\alpha/4$. We will apply it when all sixteen masks have the same projected key. We count a witnessed miss only at ordinary nonidentity orders.
+
+\subsection{Returning to exact messages}
+The chance of no witnessed miss in $S$ trials in the independent experiment is at most $e^{-aS}$. To transfer this event to the exact law, expose all bits at touched keys and the labels at their reserved tables. The number of labels exposed is at most
+\[
+                D'=KS(Q+32)2^{16\ell}=o(2^{m/2})
+\]
+since $k\le m$ and $\ell=O(\Log m)$. Conditioning on the budget costs at most $8/7$. For any prescribed transcript of these revelations a collision among exposed labels is impossible under the exact law. Otherwise the probability ratio for the labels is at most
+\[
+                      \prod_{j=0}^{D'-1}(1-j/2^m)^{-1}=1+o(1).
+\]
+Indeed an injection restricted to the exposed pairs samples without replacement, even conditional on all reservation bits. Adaptivity adds no factor since the preceding answers fix each next query. Summing gives a probability at most $2e^{-aS}$ under the exact law.
+
+For any fixed exact encoder with mean witnessed miss below $a/4$, independent inputs give no such miss with probability at least $(1-a/4)^S\ge e^{-aS/2}$. Its exceptional class therefore has mass at most $2e^{-aS/2}$ per description. There are fewer than $2^{B+1}$ descriptions. Since $Q\le m$, $aS/B\to\infty$ in both instances. Thus with probability tending to one every admissible procedure misses with probability at least $a/4$. In I this proves Theorem~\ref{th:lower}. The bound holds also for mixtures of admissible deterministic rules by averaging.
+
+\topic{A graph of observable coincidences}\label{sec:graph}
+The papers on hidden channel replacement and shared randomness~\cite{replace,shared} use an invariant of bounded-degree graph families. For $a>0$, let $s_{a,r}(G)$ be the largest fraction of vertices in a set $W$ such that each nonempty $F'\subseteq W$ of size at most $r$ sends at least $a|F'|$ edges to $W\setminus F'$. Allow $W=\varnothing$. The invariant is
+\[
+            \theta=\lim_{a\downarrow0}\lim_{r\to\infty}
+                         \sup_{G\in\mathcal G}s_{a,r}(G).
+\]
+There it concerns local generation and local observations. To test its relevance here we specify an observation graph for this problem. The choice of this graph is specific to the present note.
+
+\subsection{When do two masks have the same responses?}
+For a table $T$, define its profile to be the following array of bits, indexed by all first-chunk translates $U$ and all orders $\rho$ of the shorter test,
+\[
+   \left[\ E(V_0(T\oplus U,\rho))=E(V_1(T\oplus U,\rho))\ \right].
+\]
+Form a bipartite graph. Its left vertices are the nonzero indices. Its right vertices are the distinct profiles of their masks $R_i z$. Join each index to the profiles that occur there. This keeps all exact profile coincidences and forgets the actual values within a profile. Zero is omitted since every linear map gives the zero word there.
+
+\begin{theorem}\label{th:graph}
+For every sufficiently large width and $1\le Q\le m$, one exact encoder has two valid families with jointly independent columns and isomorphic observation graphs. Both graphs consist of disjoint stars with sixteen leaves. One family has a selector with mean miss $O((Q+1)^{-13})$. For the other, every selector with the budgets of Theorem~\ref{th:lower} has mean miss $\Omega((Q+1)^{-1})$. The same marker can be used in both.
+\end{theorem}
+
+For any sequence of these graphs, $\theta=0$. Once $r\ge17$, intersecting a nonempty $W$ with any component it meets produces a forbidden set with no outgoing edge in $W$. The graphs have bounded degree. Theorem~\ref{th:graph} concerns this transfer of the invariant. The local observation theorems make no prediction about these selectors.
+
+\topic{Full rank with a shared cause of failure}\label{sec:same}
+Use instance II. In the retained coordinates put a copy of the $\ell$ index bits, padded by zeros. In the deleted coordinates put sixteen disjoint fields of length $\ell$. Define $R_i z$ to contain the common copy and a copy in field $i$, with the rest zero. These $16\ell$ columns are independent by their private fields. Yet
+\[
+                   \pi R_i z=\pi R_1 z\qquad (1\le i\le16).
+\]
+In every ordinary nonidentity order the attempts therefore have identical activation outcomes, including after any common translate. The one-mask conclusion on page~\pageref{sec:transfer} applies to choosing $z$. Its failure event already excludes the special order.
+
+\subsection{Validity on every translate}
+For any fixed $V$, the $N$ tables $R_1 z\oplus V$ have distinct projected keys. Their reservation indicators before conditioning are independent with probability at most $2^{-89}$. The chance of at least $16m$ reservations is bounded by
+\[
+  \binom N{16m}2^{-89\cdot16m}
+    \le \left(\frac{eN}{16m}2^{-89}\right)^{16m}\le2^{-256m}.
+\]
+Union bound over $2^m$ shifts. Conditioning costs at most $8/7$. Since every table in $\mathcal B$ must be reserved, the first translate alone bounds the simultaneous fraction in~\eqref{eq:valid} by $16m/N$ with probability tending to one.
+
+\subsection{The profiles really are different}
+At the special order the response to $U$ is $1-d_{T\oplus U}$. For any two different tables, the $2^k$ translates form two disjoint cosets or the same coset of the first-chunk subspace. In either case the comparison of the profiles includes at least $2^{k-1}$ disjoint pairs of independent bits before conditioning. The probability of equality is at most
+\[
+                 (1-2p(1-p))^{2^{k-1}} .
+\]
+Even after a union bound over $2^{2m}$ pairs and conditioning, this tends to zero. Fix an encoder satisfying all three high-probability conclusions. Take the other family from page~\pageref{sec:sharp}. Joint independence ensures that all masks at nonzero indices are distinct in either family. All profiles are distinct as well, proving Theorem~\ref{th:graph}.
+
+\topic{Checks and scope}\label{sec:checks}
+Run \texttt{python3 -B design.py} with assertions enabled and compare with \texttt{design-expected.txt}. The script checks both schedules at 1,025 scales, 261,120 restricted column draws and 2,048 triples. A separate two-block experiment has 256 different profiles and five orders. Both graphs consist of three two-leaf stars. The optimal early selector misses 20 of 80 inputs with shared keys and zero with separate keys. This is a reduced message experiment.
+
+\subsection{Which independence matters?}
+The sampler in~\cite{rank} selects jointly surjective outputs by accumulating independent linear forms. Here the rank of the columns can also be made maximal. Theorem~\ref{th:graph} shows why imposing that condition alone is insufficient. A change at just one order can separate every exact profile while leaving a common source of failure on the other orders.
+
+There is a related distinction in the product and restart bounds of~\cite{output}. Changing where fresh draws enter can change the probability being bounded. In our positive argument the sixteen masks in a candidate column are drawn independently during design, with the entire proposal and order held fixed for the estimate. The two endpoints of a mask are dependent. All comparisons reuse that mask. No claim of independent responses under a uniform index is needed.
+
+\subsection{What remains open}
+For general encoders the construction and converse leave one power between twelve and thirteen. A sufficient condition for thirteen is given on page~\pageref{sec:sharp}. The graph comparison tests one specific choice of observation graph. It leaves open whether quantitative information on how often profiles differ could certify a fast selector. None of the lower bounds charges for the internal gates of the encoder. A linear-size circuit for the encoder would fit easily in the allowed advice.
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and suggested testing the graph invariant in this problem. ChatGPT (OpenAI) developed the mathematical arguments, experiments, code and manuscript. The results await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.08}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{1pt}
+\bibitem{cover} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/82478f348c9f33c161d17a0ae9bd4f7bd3a3f604/papers/forbidden-answers/survival/collective/state-cost/cover.pdf}{Can the encoder choose its own test?} Pages 3--8, linear maps and full comparison.
+\bibitem{choose} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/82478f348c9f33c161d17a0ae9bd4f7bd3a3f604/papers/forbidden-answers/survival/collective/state-cost/choose.pdf}{When must the order be known?} Pages 3--4, 7--14 and 17--18, greedy probes, transcript comparison and supplied families.
+\bibitem{replace} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/96eb31217447749e7f35a67c9cda4b500626fa77/papers/hidden-channel-replacement/paper.pdf}{What does the graph decide?} Equation (1), graph fraction.
+\bibitem{shared} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/14a56e5dc43e37d2a1f91c920abe0e6b7a21ae12/papers/shared-randomness/paper.pdf}{When does shared randomness change what a graph can hide?} Pages 3--6, geometry, observations and shared randomness.
+\bibitem{rank} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b8e1099f44c8eece3cea777aa508b4884def61e4/papers/randomized-boolean-branching-programs/shifted-tables/rank-prefixes.pdf}{Rank tests and heavy prefixes.} Page 8, joint surjectivity.
+\bibitem{output} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b8e1099f44c8eece3cea777aa508b4884def61e4/papers/randomized-boolean-branching-programs/shifted-tables/output-cuts.pdf}{Sampling from the output alone.} Pages 2--5, product and restart estimates.
+\end{thebibliography}
+\endgroup
+\end{document}

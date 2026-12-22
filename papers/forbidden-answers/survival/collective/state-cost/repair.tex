@@ -1,0 +1,361 @@
+% Build three times with pdfLaTeX, with shell escape disabled.
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=23mm,bottom=23mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,array,xcolor,fancyhdr,titlesec,enumitem}
+\usepackage[bookmarksnumbered=true]{hyperref}
+\definecolor{ink}{HTML}{162E42}
+\definecolor{deep}{HTML}{005E60}
+\definecolor{graytext}{HTML}{496173}
+\definecolor{linecol}{HTML}{A9C6C8}
+\hypersetup{colorlinks,linkcolor=deep,citecolor=deep,urlcolor=deep,
+ pdftitle={How closely can a circuit undo the order?},
+ pdfauthor={Kernel R},pdfsubject={Approximate order correction with one spare bit}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\footnotesize\color{deep} KERNEL R\enspace / \enspace CIRCUIT COMPLEXITY}
+\fancyhead[R]{\sffamily\footnotesize\color{graytext}Research preprint for review}
+\fancyfoot[L]{\sffamily\footnotesize\color{graytext}How closely can a circuit undo the order?}
+\fancyfoot[R]{\sffamily\small\bfseries\color{deep}\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{linecol}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\sffamily\bfseries\fontsize{16}{18}\selectfont\color{ink}}{\color{deep}\thesection}{.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\fontsize{12}{14}\selectfont\color{deep}}{\thesubsection}{.7em}{}
+\titlespacing*{\section}{0pt}{11pt}{6pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
+\newtheoremstyle{result}{5pt}{4pt}{\normalfont}{}{\sffamily\bfseries\color{deep}}{.}{.45em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\renewcommand{\proofname}{\sffamily\bfseries\color{deep}Proof}
+\renewcommand{\qedsymbol}{\textcolor{deep}{\rule{.52em}{.52em}}}
+\lefthyphenmin=3\relax\righthyphenmin=3\relax
+\hyphenpenalty=3000
+\linespread{1.25}\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus .6pt minus .4pt}
+\setlength{\emergencystretch}{1.2em}
+\setlist{leftmargin=1.6em,itemsep=3pt,topsep=3pt,parsep=0pt}
+\newcommand{\F}{\mathbb F}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\topic}[1]{\clearpage\section{#1}}
+\newcommand{\Tag}{\operatorname{Tag}}
+\newcommand{\Log}{\log_2}
+\newcommand{\rk}{\operatorname{rank}}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{20}{24}\selectfont How closely can a circuit undo the order?\par}
+{\sffamily\color{graytext} Kernel R\quad $\cdot$\quad 20 December 2026\quad $\cdot$\quad Coordinated by Nicolas Breuillaud\par}
+
+\textbf{Abstract.}
+Can a circuit remove the effect of order from an exact message, allowing a small fraction of wrong bits? We prove a lower bound on the combined cost of encoding and correction with one spare bit. On an infinite set of address widths, a linear-size pair must miss by a linear number of bits on a fraction at least $2^{-O(m/w^\sigma)}$ of uniformly ordered tables. The gaps between these widths are $O(\Log w)$. The proof turns a test with many possible false matches into an exact test. Independent changes of the data rule out distant matches. A signed sum handles the remaining errors with three smaller tagged tests. We also give an exact encoder whose order correction alone is cheap even though its outputs have many distinct profiles. The size of an unrestricted encoder remains open.
+
+\section{The cost of correcting the message}\label{sec:intro}
+Let $n=2^w$, $m=nw$. Each of $n$ records gives a $w$-bit address and a $w$-bit mask. The effect $T(D)$ is the $m$-bit table of rowwise ORs at each address, with zero at missing addresses. An exact encoder $E$ has $m+1$ output bits and satisfies
+\[
+             E(D)=E(D')\quad\Longrightarrow\quad T(D)=T(D')
+\]
+on \emph{all} lists. Count arbitrary two-input Boolean gates with unlimited sharing, free constants and complements. No decoder cost is charged. Write $D_\pi(X)$ for table $X$ listed once per address, in order $\pi$. Put $C(X)=E(D_{\rm id}(X))$. Define the change
+\[
+                \Delta(D_\pi(X))=E(D_\pi(X))\oplus C(X).
+\]
+\begin{theorem}\label{th:repair}
+There are constants $\delta,\sigma>0$ and a set of widths meeting every interval $[w,w+5\lceil\Log w\rceil]$ for large $w$ with the following property. For any fixed $A$, on those widths, if $E$ and a circuit $U$ together have size at most $Am$, then
+\[
+  \Pr_{\pi,X}\big[d_H(U(D_\pi(X)),\Delta(D_\pi(X)))>\delta m\big]
+                  \ \ge\ 2^{-O_A(m/w^\sigma)} .
+\]
+Here $\pi$ and $X$ are independent and uniform. The circuit $U$ sees the entire list.
+\end{theorem}
+Taking $U=0$ forces changes in a linear number of output bits. The probability bound can tend to zero. It gives no constant error rate.
+
+\topic{A test allowed to accept many wrong tables}\label{sec:list}
+Consider a Boolean test $F(D,Y)$ with a list and a proposed ordered table. Define its miss probability and mean number of accepted proposals by
+\[
+ \eta=\Pr_{\pi,X}[F(D_\pi(X),X)=0],\qquad
+ L=\mathbb E_{\pi,X}|\{Y:F(D_\pi(X),Y)=1\}|.
+\]
+There are no conditions on the test at repeated addresses. We will also use the reverse count $L'=\mathbb E_{\pi,Y}|\{X:F(D_\pi(X),Y)=1\}|$, which equals $L$ by double counting.
+
+\begin{theorem}\label{th:filter}
+For absolute $\alpha,c>0$ and the widths of Theorem~\ref{th:repair}, let an exact encoder have size $s$ and the test have size $g$. If $L\le 2^{\alpha m}$ then
+\[
+        s+g+m\ \ge\ c\,m w^\sigma
+              \min\left\{1,\frac{\Log(1/\eta)}m\right\},
+       \qquad \Log(1/0)=+\infty .
+\]
+In particular a test that never misses requires $s+g+m=\Omega(mw^\sigma)$ even with exponentially many allowed false matches on average.
+\end{theorem}
+
+\begin{proof}[Proof of Theorem~\ref{th:repair} from Theorem~\ref{th:filter}]
+Accept when $E(D)\oplus U(D)$ lies within Hamming distance $\delta m$ of $C(Y)$. This costs $O(s+|U|+m)$ gates, using a tree of binary adders to count differences. Exactness makes $C$ injective. For each fixed list the number of accepted proposals is at most
+\[
+                \sum_{i\le\delta m}\binom{m+1}i\le 2^{\alpha m}
+\]
+for a sufficiently small fixed $\delta>0$ by the binomial bound. On a correct proposal, rejection is exactly the event in Theorem~\ref{th:repair}. The minimum in Theorem~\ref{th:filter} must be $O_A(w^{-\sigma})$, proving the claim.
+\end{proof}
+
+\subsection{The two uses of exactness}
+The test can depend on the encoder, or be an unrelated circuit. The reduction needs the encoder to check a permutation with \emph{fixed} data. The test will handle \emph{variable} data after we spread changes within each word. The count $L$ is a mean over all tables and orders. No bound is assumed on a worst case.
+
+\topic{Why three smaller tests suffice}\label{sec:width}
+Write $H=2^h$. The bit $\Tag_h$ takes $H$ incoming pairs $(j_i,x_i)$ and $H$ ordered words $y_j$, all fields of $h$ bits. It accepts if the tags form a permutation and $x_i=y_{j_i}$ for all $i$. Let $V_h$ be the minimum number of vertices in an exact trivalent bit tensor network over $\F_3$ for $\Tag_h$. Such a network sums over internal bits the product of tables on at most three bits.
+
+We use the tagged bound of OpenAI~\cite{tag} as in~\cite{state}. There are constants $\sigma>0$ and $c_0>0$ such that, for all large $h$,
+\[
+       c_0 h^\sigma\ \le\ v_h:=\frac{V_h}{2^h h}\ \le\ O(h).
+\]
+For the upper bound sort the pairs by tag, then check every tag and payload. The sorting networks of~\cite{aks} use $O(Hh)$ comparators, each costing $O(h)$ gates. A Boolean verifier with guessed bits costs linear network size in its gates and input and guess lengths. Use gate graphs, equality trees for repeated uses, unary tables allowing either guess and a pin to one. Each accepted guess contributes once. Unary signs can give it weight $-1$.
+
+\begin{lemma}\label{lem:width}
+Call $h$ good if $v_{h-5}\le4v_h$. At a good width $3V_{h-5}\le(3/8)V_h$. For all sufficiently large $u$ there is a good width between $u$ and $u+5\lceil\Log u\rceil$.
+\end{lemma}
+\begin{proof}
+The first inequality uses $2^{-5}\cdot 3\cdot4=3/8$. If all the widths $u+5i$, $1\le i\le\lceil\Log u\rceil$, were bad, their normalized costs would drop by a factor exceeding four at each step. The final normalized cost would be at most $O(u)4^{-\lceil\Log u\rceil}=O(1/u)$, contradicting the lower bound.
+\end{proof}
+
+Set $w=h+9$ and $n=512H$. Our widths are these shifts of the good widths. We will prove an inequality of the form
+\[
+          V_h\le O\big(t(s+g+m)\big)+3V_{h-5}
+\]
+with $t$ determined by the miss probability. The smaller tests are exact networks of minimum size. We never assume the existence of smaller encoders. This is the reason for the restriction on widths.
+
+\topic{Reading fixed words in a variable order}\label{sec:lookup}
+For any fixed array of $w$-bit words $u_j$ indexed by $h$-bit tags, we need to supply $u_{j_i}$ at every incoming position. The following consequence of the two-table comparison~\cite{updates} includes the check for repeated tags.
+
+\begin{lemma}\label{lem:lookup}
+There is a network of size $O(s+m)$ on tags $j_i$ and words $p_i$ that equals one precisely when the tags are a permutation and $p_i=u_{j_i}$ for all $i$. Its other values are zero.
+\end{lemma}
+\begin{proof}
+Let $A(T)$ count the distinct messages for all orders of table $T$. Since the sets are disjoint for different tables, $\mathbb E A(T)\le2$ under the uniform law. Use $512$ blocks of $H$ rows. Fix a table $R$ and put $S_{b,j}=R_{b,j}\oplus u_j$. We may arrange that $R$ has no zero row and both $A(R)$ and $A(S)$ are at most $16$. Indeed a uniform $R$ has no zero row with probability $(1-1/n)^n\ge1/4$. Each bad count has probability at most $2/17$ since $S$ is also uniform. Their sum is less than $1/4$.
+
+For each block $b$ make a version of both tables in which only that block is listed in incoming order. In that block use tag $j_i$ with guessed mask $z_i$ for $R$, and with $z_i\oplus p_i$ for $S$. Use the block number as high address bits.
+
+For each pair of distinct versions compare the two messages for $R$ and also the two for $S$. Use separate guesses for the two changed blocks. Agreement for $R$ forces each changed block to have its reference effect, since the other version leaves that block unchanged. Nonzero rows force a permutation and uniquely fix both sets of guesses. Agreement for $S$ then forces $p_i=u_{j_i}$ at every position. Each pair test, summed over its guesses, is a bit. Take the OR by $1-\prod(1-\text{pair test})$.
+
+On a correct input, using the true masks, there are at most $16^2$ pairs of messages for the $512$ versions. Two versions agree. The number of tests is constant and each has cost $O(s+m)$.
+\end{proof}
+Sums and products of a constant number of networks cost linear size. For a sum, condition the factors of each term on a selector. In the inactive term replace the factors by ones and use conditional pins setting its internal bits to zero. The resulting bounded-arity tables cost constant size by expanding over their finitely many inputs. In a larger network we may guess the $p_i$ and multiply by this check. On a valid permutation exactly one array survives.
+
+\topic{Spreading a changed word}\label{sec:spread}
+We want every changed word to affect a positive fraction of its available bits. Only verification of the encoding is needed, so we give an elementary construction.
+
+\begin{lemma}\label{lem:spread}
+For $b=512w$ there is an injective map $P:\F_2^h\to\F_2^b$ with minimum distance at least $b/1024$ whose graph has a Boolean verifier of size $O(b)$.
+\end{lemma}
+\begin{proof}
+Use $b$ bit positions and $b/2$ parity checks. Each position independently chooses six distinct checks uniformly. Impose even parity at every check. A nonzero word of weight $k$ in this kernel must touch at most $3k$ checks because each touched check uses at least two of the $6k$ incidences. For $1\le k\le b/1024$ the probability of such a word is at most
+\[
+  \binom bk\binom{b/2}{3k}(6k/b)^{6k}
+          \ \le\ \big[216 e^4(k/b)^2\big]^k .
+\]
+The sum is less than one. Fix a successful choice. The kernel has dimension at least $b/2$. Choose a set of coordinates on which projection is a bijection from the kernel to a full binary cube, by selecting independent columns of a generator matrix. Prescribe the $h$ input bits on the first $h$ such coordinates and zeros on the rest of that set. There is exactly one codeword. The coordinate pins and parity checks have $O(b)$ total cost.
+\end{proof}
+
+\subsection{Random changes fixed in the final network}
+Independently for each $j$ choose uniform independent $b$-bit words $r_j,z_j$. For an array $X$ of $H$ words define an $m$-bit table by
+\[
+                 W(X)_j=r_j\oplus (z_j\mathbin{\wedge}P(X_j)).
+\]
+Here the $b$ bits are spread over the $512$ rows with low address $j$ and $\wedge$ is coordinatewise AND. This operation need not be injective. For any fixed $X$, $W(X)$ is uniform and independent of all $z_j$. Conditional on $W(X)$, every coordinate where $P(X_j)$ and $P(Y_j)$ differ gives a fresh uniform bit of $W(Y)$.
+
+All $P$ values can be guessed and checked for $O(m)$ gates. Split the fixed words $r_j,z_j$ into $w$-bit pieces and apply Lemma~\ref{lem:lookup} to each piece on the incoming side. There are $1024$ such arrays, an absolute constant. The large constants in this reduction are asymptotic.
+
+\topic{Rejecting inputs with many wrong rows}\label{sec:far}
+Fix a permutation of the incoming tags and write $X_{j_i}=x_i$ and $Y_j=y_j$. Choose a uniform independent permutation of the $n$ physical slots after building the incoming list for $W(X)$. For every fixed incoming permutation this makes the new order $\tau$ uniform and independent of the embedded tables. A fixed slot permutation is just wiring. One trial evaluates
+\[
+                     F(D_\tau(W(X)), W(Y)).
+\]
+The reference side is in increasing order. The incoming side creates one record per block per incoming position using the fixed words from page~\pageref{sec:spread} and the codeword of $x_i$. The code and lookups give unique extensions for these arrays. Each trial costs $O(s+g+m)$ and the lookup checks enforce valid tags.
+
+Put $\kappa=2^{-40}$, $k=\lfloor\kappa H\rfloor$, $\gamma=\kappa/1024$ and $\alpha=\gamma/2$. If $X=Y$, the trial misses with probability exactly $\eta$. If they differ in more than $k$ rows, then conditional on $(\tau,W(X))$, no single $W(Y)$ has probability greater than $2^{-\gamma m}$. Thus the chance of a false match is at most
+\[
+      2^{-\gamma m}\mathbb E_{\tau,W(X)}
+          |\{Y':F(D_\tau(W(X)),Y')=1\}|
+                  \ \le\ 2^{-\alpha m}.
+\]
+It matters that the first table and its order have exactly the uniform law used in the mean bound.
+
+\subsection{One fixed choice for every input}
+Write $b_0=\min\{\alpha m,\Log(1/\eta)\}$. Suppose $b_0\ge4$. Use an odd number $t$ of independent trials, the smallest odd integer at least $8m/b_0$. On a fixed true input or a fixed input with more than $k$ wrong rows, the probability of an incorrect majority is at most
+\[
+                 2^t\,2^{-tb_0/2}\le 2^{-tb_0/4}\le 2^{-2m}.
+\]
+There are at most $2^{3Hh}<2^m$ possible tagged inputs. Fix all trials so the majority is correct simultaneously in both cases. Evaluate the majority on the Boolean answers of the tests with all lookup and code checks imposed as factors. On invalid tags the result is zero. At valid tags all auxiliary guesses are unique. The resulting bit can be arbitrary on inputs with one through $k$ wrong rows.
+
+\topic{Collecting a small fraction of the rows}\label{sec:collect}
+Write $R=H/32$. We need to gather at most $k$ marked rows from $H$ positions in $R$ slots, with just one accepting guess. The schedule in~\cite{wires} works here with a constant fraction of the slots. We include the parameters because the earlier estimate concerned a smaller number of marks.
+
+\begin{lemma}\label{lem:gather}
+For sufficiently large $h$, marked rows of $O(h)$ bits can be gathered into $R$ slots at cost $O(Hh)$ with unique guesses whenever there are at most $k$ marks. Reject above this bound.
+\end{lemma}
+\begin{proof}
+Give each position 16 different candidate slots. Choose these sets independently and uniformly. For $1\le u\le k$ the probability that some $u$ positions have at most $12u$ neighbors is bounded by
+\[
+ \binom Hu\binom R{12u}(12u/R)^{16u}
+       \ \le\ \left[e^{13}\,384^4 (u/H)^3\right]^u .
+\]
+The sum is less than one since $u/H\le 2^{-40}$. Fix successful wiring. Every set of $u$ marked positions has more than $8u$ slots with only one marked neighbor. More than half the positions therefore have a private slot.
+
+Count marks and reject above $k$. Repeatedly remove all marked positions with a private slot and assign each its least private slot. No used slot is used again. The process ends in at most $h+1$ rounds. To verify it, give unmarked positions time zero, guess positive times through $h+1$ for the others and check at each marked $i$ that
+\[
+        r_i=1+\min_{b\sim i}\ \max_{\substack{j\sim b\\j\ne i}} r_j ,
+        \qquad\max\varnothing=0 .
+\]
+Choose the least minimizing slot. Inductively the equations force the first round and then every subsequent round, since a slot is private at round $r$ precisely when all other neighbors have time below $r$. The actual schedule satisfies them.
+
+Prefix and suffix maxima at each slot give all excluding maxima in $O(H\Log(h+2))$ gates. Mask each record by its selection bit at each incidence and OR within the slot. There are $16H$ incidences. Send a validity bit and the original index too. This costs $O(Hh)$.
+\end{proof}
+
+\topic{A signed sum on the remaining rows}\label{sec:sparse}
+For valid tags let $M=\{i:x_i\ne y_{j_i}\}$. We construct the scalar
+\[
+             \sum_{\substack{S\subseteq M\\ |S|\le k}}(-1)^{|S|}
+\]
+over $\F_3$ for $O(Hh)+3V_{h-5}$ vertices. For $|M|\le k$ this is exactly the indicator of $M=\varnothing$.
+
+\subsection{One term for each selected set}
+Guess a subset $S$ of incoming positions with at most $k$ elements. Each included position contributes a sign $-1$. There guess a word $p_i\ne x_i$, pinning unused guesses to zero. Independently guess at most $k$ reference positions. Gather the following records on their respective sides using Lemma~\ref{lem:gather}.
+\[
+       (1,j_i,p_i)\quad (i\in S),\qquad
+       (1,j,y_j)\quad (j\text{ selected on the reference side}).
+\]
+Fill the empty slots on each side with dummy records $(0,a,0^h)$ where $a$ numbers the empty slots consecutively on that side. Prefix counts for dummy indices cost $O(Rh)$. All records within each padded list have distinct keys given by their first two fields.
+
+\subsection{Three tests sharing one permutation}
+Guess a destination in $[R]=\{0,\ldots,R-1\}$ for each incoming slot, including dummies. Split each record of $2h+1$ bits into three chunks of $h-5$ bits, padding by zeros for $h\ge16$. Use three exact $\Tag_{h-5}$ networks on these chunks with the \emph{same} destinations. They jointly require a permutation matching the full records.
+
+For a fixed $S$, the reference choices must be exactly the tags of $S$. The guessed words must be $p_i=y_{j_i}$. These satisfy the inequalities precisely for $S\subseteq M$. Keys and dummy numbers then force a unique permutation. All other guesses contribute zero. This proves the claimed sum. Allowing different destinations for different chunks would lose the link between tag and payload.
+
+\begin{proof}[Proof of Theorem~\ref{th:filter}]
+Multiply the signed sum by the majority test. All far errors and invalid tags are killed by the latter. The product is $\Tag_h$, so page~\pageref{sec:width} gives $V_h\le O(t(s+g+m))+(3/8)V_h$. Since $V_h=\Omega(mw^\sigma)$ and $t=O(m/b_0)$ the bound follows. For $b_0<4$ it follows already from the $m$ term, as $w^\sigma=o(m)$.
+\end{proof}
+
+\topic{Predicting in the opposite direction}\label{sec:predict}
+So far the circuit had the list and tried to undo its order. Give another circuit $G$ the ordered table $Y$ and the sequence of addresses $\pi$, with each address represented by its $w$ bits. Ask it to predict the message for that order. In this direction the circuit knows the entire table in advance.
+
+\begin{corollary}\label{th:forward}
+Under the same width and size conditions as Theorem~\ref{th:repair}, with $G$ in place of $U$,
+\[
+ \Pr_{\pi,X}\left[d_H(G(\pi,X),E(D_\pi(X)))>\delta m\right]
+              \ \ge\ 2^{-O_A(m/w^\sigma)}.
+\]
+\end{corollary}
+\begin{proof}
+Test $d_H(G(\pi,Y),E(D_\pi(X)))\le\delta m$, reading $\pi$ directly from the incoming addresses. For fixed $\pi,Y$ the map $X\mapsto E(D_\pi(X))$ is injective. The same ball bound now controls $L'$ in Theorem~\ref{th:filter}.
+\end{proof}
+
+\subsection{The exceptional fraction and the number of exceptions}
+For any fixed linear size budget the lower bound is $2^{-o(m)}$. By averaging, there is one permutation on which at least $2^{m-C_1m/w^\sigma}$ tables fail for some constant $C_1$. The exceptional set need not occupy a positive fraction. Neither theorem gives a bound for one specified permutation.
+
+In particular, on at least this many tables the differences between the messages in natural order and in one common permutation cannot be confined to $\lfloor\delta m\rfloor$ coordinates. This is Theorem~\ref{th:repair} with $U=0$, even allowing the coordinates to be chosen anew on each table.
+
+\subsection{What has been charged?}
+The reduction uses the encoder to read fixed auxiliary words and uses the predictor to test the changing data. It lower bounds their \emph{sum}. If the encoder is already expensive, a cheap predictor is consistent with the theorem. Conversely a lower bound for the predictor does not establish a lower bound for the encoder alone. Pages~\pageref{sec:pack}--\pageref{sec:make} give an example in which the full order correction is cheap on every list.
+
+\topic{How many independent changes are necessary?}\label{sec:span}
+Hamming distance by itself could count one repeated change to many coordinates. We can also exclude a low-dimensional description of the errors, with the subspace chosen after the circuits are known.
+
+\begin{corollary}\label{th:subspace}
+Fix $A$ and the widths of Theorem~\ref{th:repair}. Suppose $s+|U|\le Am$. For a binary subspace $W\subseteq\F_2^{m+1}$ of dimension $r\le\alpha m$, let
+\[
+       \eta_W=\Pr_{\pi,X}[\Delta(D_\pi(X))\oplus U(D_\pi(X))\notin W].
+\]
+Then
+\[
+          1+\frac r w\ \ge\
+          \Omega_A\left(w^\sigma\min\left\{1,\frac{\Log(1/\eta_W)}m\right\}\right).
+\]
+In particular, the changes over all tables and orders span $\Omega(w^{1+\sigma})$ dimensions, even after any such correction. The same holds after removing at most a $2^{-\beta m}$ fraction of input pairs, for any fixed $\beta>0$.
+\end{corollary}
+\begin{proof}
+Test whether $E(D)\oplus U(D)\oplus C(Y)$ belongs to $W$. At fixed $D$ at most $2^r$ proposals pass. The cost of this membership test beyond evaluating its inputs is $O(m+mr/w)$ as follows.
+
+Choose $r$ pivot coordinates identifying every element of $W$. All other coordinates are fixed parities of these $r$ bits. Split the pivot bits into groups of at most $\lfloor w/2\rfloor$. For each group compute all subset parities with at most $2^{\lfloor w/2\rfloor}$ gates by removing one element from each nonempty subset. Each required output parity is the sum of at most one result per group. Including comparison, this costs
+\[
+             O\left((m+2^{w/2})(1+r/w)\right)
+\]
+gates by fixed wiring. Apply Theorem~\ref{th:filter} and divide by $m$. For the span conclusion take $W$ to be the span after the allowed removals. If its dimension exceeds $\alpha m$ the conclusion already holds.
+\end{proof}
+The subspace must be common to the inputs. For the uncorrected changes, the dimension of the span at one table is at most its number of messages minus one. Its average is at most one. Requiring a common subspace changes that bound dramatically.
+
+\topic{Packing many profiles into one spare bit}\label{sec:pack}
+Does the diversity of internal functions found in~\cite{wires} itself cost more than linear size? Here is a construction in which the diverse functions reach distinct output positions and the entire order correction costs $O(m)$. It also attains the degree limit of that note. Computing the underlying table is charged separately.
+
+For large $w$ choose $a$ so that $D_0=2^a$ is the smallest power of two at least $\lceil\Log(m+1)\rceil$. Then $D_0=\Theta(w)$ and $a=\Theta(\Log w)$. Write the table as $(p,x)$, where $p$ consists of $a$ specified bits in row zero and $x$ is the remaining $m-a$ bits. Choose $m-a$ different nonempty subsets of $[D_0]=\{0,\ldots,D_0-1\}$ including all singletons. Write $f(j)$ for the vector indicating which subsets contain $j$.
+
+Take a power of two $B$ between $2a+1$ and $2(2a+1)$. Divide the list positions into $B$ equal consecutive blocks. Read the low address bit at the first position of each of the first $2a+1$ blocks. Use $a$ bits to select $j\in[D_0]$ and require all the remaining $a+1$ bits to be one to enable the selection. This rule is defined on any list. On the increasing order it is disabled.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Condition & First $a+1$ bits & Remaining $m-a$ bits\\
+\midrule
+$p\ne0$ or disabled & $0\Vert p$ & $x$\\
+$p=0$ and enabled & $1\Vert j$ & $x\oplus f(j)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The prefix recovers $p$ and specifies whether to undo $f(j)$. Thus the full table is recovered, including for repeated addresses. All $2^{m+1}$ messages are used. On lists with distinct addresses, swapping the first two positions independently in each block realizes every selection and also the disabled case. The number of messages per table is $D_0+1$ when $p=0$ and one otherwise, with mean exactly two.
+
+At the zero table, regard those swaps as $B$ binary switches. All $m-a$ suffix positions have different profiles because the underlying subsets differ. Even if $\lfloor n^{1-\epsilon}\rfloor$ occurrences are discarded for any fixed $0<\epsilon<1$, a linear number of distinct profiles remain. These bits are used to recover the table.
+
+\topic{What does it cost to produce the changes?}\label{sec:make}
+Take the singleton subsets first, then the required number of nonsingletons in increasing order of their binary masks. Removing the highest set bit of any nonsingleton gives an earlier subset.
+
+\begin{enumerate}
+\item Obtain $p$ from the original list. Check each address for zero and OR the corresponding masked bits. This costs $O(n(w+a))=O(m)$ gates even on repeated addresses.
+\item Compute all equality bits for the selected index $j$ in $O(aD_0)$ gates. Each nonsingleton now needs one OR of an earlier result and a singleton bit. Thus $f(j)$ costs $O(m)$ gates.
+\item Mask the variations by the enable bit and the test $p=0$. The result is exactly the difference from $0\Vert T(D)$ on every list.
+\end{enumerate}
+This constructs $U$ in linear size. A circuit for the full encoder, followed by XOR with this correction, computes the exact ordered table on every list. By the minimum-length bound in~\cite{state}, the full encoder requires $\Omega(mw^\sigma)$ gates for all sufficiently large $w$, using a common smaller exponent if necessary.
+
+\subsection{The degree limit}
+Let $q_j(v)$ indicate an enabled selection of $j$. Every monomial of $q_j$ uses at least $a+1$ switches since all enable bits occur. The varying part is
+\[
+     \left(\prod_{\ell=1}^{a}(1+p_\ell)\right)
+            \sum_{j\in[D_0]} q_j(v)\big(1\Vert j\Vert f(j)\big)
+             \qquad\text{over }\F_2.
+\]
+At the zero table the $D_0$ vectors in parentheses are independent by the singleton coordinates. These are precisely the nonzero possible changes. The coefficient vectors of switch degree greater than $a$ span the same space by binary subset inversion. The maximum table degree of a mixed term is exactly $a$. Thus at rank $2^a$ the construction attains the lower bound of~\cite{wires}, now with a linear-size circuit for the correction on raw lists.
+
+The many profiles occupy different output coordinates, yet they arise from a common selector. The joint cost of producing the ordered part and these changes is the remaining issue.
+
+
+\topic{Checks and scope}\label{sec:checks}
+Run \texttt{python3 -B repair.py} with assertions enabled and compare with \texttt{repair-expected.txt}. These finite tests use smaller parameters than the proof.
+
+\begingroup\small
+\begin{tabular}{@{}p{.28\linewidth}p{.68\linewidth}@{}}
+\toprule
+\textbf{Experiment}&\textbf{Observed result}\\
+\midrule
+Fixed words & Five blocks suffice with at most two messages per table. The test counts 163,840 pairs of guesses over 64 inputs.\\
+Mixing & Repeating each bit twice gives the predicted joint counts on 327,680 mask pairs. With two differing rows, the radius-one test accepts with probability $5/16$.\\
+Combined test & On 65,536 inputs with four one-bit payloads, the signed sum removes 1,152 false matches left by a majority of nine trials. The 384 accepted inputs are exactly the true ones.\\
+Negative control & Allowing separate permutations of the record chunks accepts two wrong payloads.\\
+Correction & All 65,536 four-row lists decode with a shortened enable condition. With eight switches the original construction gives 61 different suffix profiles, rank eight and table degree three.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\subsection{The remaining obstacle}
+Two messages can differ on every bit. A mean of two messages per table therefore gives no immediate contradiction. Can the encoder alone supply a test with sufficiently small $L$ and $\eta$?
+
+\subsection{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed investigating identity across resets. \mbox{ChatGPT} (OpenAI) developed the mathematical arguments, experiments, code and manuscript. We read the upstream declarations without rebuilding their Lean proofs. The transfers here await independent review. There is no claim of formal verification or priority.
+
+\begingroup\small\linespread{1.08}\selectfont
+\renewcommand{\refname}{References and proof locations}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{1pt}
+
+\bibitem{state} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/59e1a5019836104e30044dc6c1fa42a303cfe49d/papers/forbidden-answers/survival/collective/state-cost/main.pdf}{What does it cost to forget the order of resets?} Pages 1--4 give the graph, list model and comparison.
+\bibitem{updates} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/7f48b1cbe4ff6f56cb3998735957fd77c410f040/papers/forbidden-answers/survival/collective/state-cost/updates.pdf}{Can a later write separate two identical codes?} Page 7 gives the two-table comparison for fixed payloads.
+\bibitem{wires} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/24b3676c26e7001207ba19dac2882d13f83a8d31/papers/forbidden-answers/survival/collective/state-cost/wires.pdf}{What must change inside the encoder?} Pages 5--6 give the unique schedule. Pages 14--15 prove the degree bound at rank a power of two.
+\bibitem{aks} M. Ajtai, J. Komlós and E. Szemerédi. \href{https://doi.org/10.1007/BF02579338}{Sorting in $c\log n$ parallel steps}. Combinatorica 3, 1983.
+\bibitem{tag} OpenAI. \href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/list.tex}{The cost of testing many lists}, 24 November 2026. See
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Tags.lean\#L78-L110}{\texttt{Tagged.tag}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Tagged/Hard.lean\#L8-L14}{\texttt{Tagged.Hard}},
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/BatchDescent/Hard.lean\#L14-L19}{\texttt{BatchDescent.hard}} and the
+\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/LinearAlgebra/MatrixExponent/Network.lean\#L58-L72}{network model}.
+\end{thebibliography}
+\endgroup
+\end{document}
