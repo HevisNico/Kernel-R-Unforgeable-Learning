@@ -314,3 +314,11 @@ Suggested searches for replication include the vocabulary of small-scale expande
 - `"hyperfinite" "fractional" separation cost profiles core graphings identical cost small-scale expanders`
 - `"expanding fraction" hyperfiniteness "girth" subdivisions separation cost k-partition graphs`
 - `"hyperfinite graphings" "small scale" separation costs hyperfinite part positive density graph sequence Lovasz optimal interval`
+
+## Targeted reference checks during revision
+
+These follow-up checks of named sources fall outside the 42 discovery groups above. The review uses the numbering of the linked preprints.
+
+- [Anush Tserunyan, Pointwise ergodic theorem for locally countable quasi-pmp graphs](https://arxiv.org/abs/1805.02607v9), Proposition 1.7, Definition 6.4 and Proposition 6.5. [Journal article](https://doi.org/10.3934/jmd.2022019). Compare arbitrary Borel vertex cuts with invariant deletions in the graphing, including the two-coloured tree example on [page 3](review/paper.pdf#page=3).
+- [Xiaoman Chen, Romain Tessera, Xianjin Wang and Guoliang Yu, Metric sparsification and operator norm localization](https://arxiv.org/abs/0711.2093v1), Definitions 3.1–3.2. [Journal article](https://doi.org/10.1016/j.aim.2008.03.016). Compare the uniform control function for all measures with uniform vertex sampling on the whole host on [page 14](review/paper.pdf#page=14).
+- [Brodzki, Niblo, Špakula, Willett and Wright](https://arxiv.org/abs/1203.6169), Definitions 3.6 and 5.3. The weak version still quantifies over every finite subset.
