@@ -312,7 +312,9 @@ Choose a vertex uniformly in each graph of a bounded-degree sequence. If every f
 
 With one qubit per vertex and generators in fixed-radius balls, a regular high-girth sequence of degree at least three has expanding fraction one and stabilizer rate zero at growing distance. [Theorem 1](papers/stabilizer-products/paper.pdf#page=1) shows that taking its Cartesian product with any bounded-degree sequence gives exactly the expanding fraction of the other sequence as the optimal CSS and stabilizer rates. [Theorem 3](papers/stabilizer-products/paper.pdf#page=3) gives the full range on powers. The radius is chosen for each target rate.
 
-[Section 9](papers/stabilizer-products/paper.pdf#page=14) gives an exact cut test on one prescribed host, with an exponential search and a closed rule for five sites. [Theorem 17](papers/stabilizer-products/paper.pdf#page=20) proves $kd=O(N)$ for cycle fibers with arbitrary rotations or reflections over a bounded-degree high-girth base at fixed radius. The proofs await independent review.
+[Section 9](papers/stabilizer-products/paper.pdf#page=14) gives an exact cut test on one prescribed host, with an exponential search and a closed rule for five sites. [Theorem 17](papers/stabilizer-products/paper.pdf#page=20) proves $kd=O(N)$ for cycle fibers with arbitrary rotations or reflections over a bounded-degree high-girth base at fixed radius.
+
+[Pages 23–35](papers/stabilizer-products/paper.pdf#page=23) give an exact radius-one obstruction for subcubic hosts without triangles or squares and an exact algorithm for bounded-width decompositions. On an archived 127-site Brisbane graph, [Table 1](papers/stabilizer-products/paper.pdf#page=28) certifies 25 logical qubits at radius two and distance three. A separate [one-qubit memory circuit](papers/stabilizer-products/paper.pdf#page=29) illustrates the routing cost under a specified Pauli noise model with perfect final syndrome. The proofs await independent review.
 
 **[When do short cycles predict the next frame?](papers/cycle-observations/paper.pdf)** · [Guide and finite checks](papers/cycle-observations/README.md) · [#146][pr146]
 

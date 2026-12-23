@@ -95,6 +95,38 @@ The parity adjustment for an odd physical cycle changes a matched site by at mos
 
 For the $X$ distance, align coordinates only on the incidence forest of rows with nonzero error in the second block. A common empty position exists after these choices because the weight is below the fiber length. Choosing the free constants so that the row primitives vanish there also makes the adjusted column words vanish there. They are constant by the commutation equation. A global trivialization would be unjustified. The lower bound is uniform over twists, and equality of the distance with the abstract cycle length is asserted only in the stated girth range.
 
+### 12. A check can omit its center
+
+The one-hop proof keeps every center label after removing fixed qubits. It never infers membership from geometric proximity alone. If a surviving site has only a one-dimensional image, its axis commutes and is a weight-one stabilizer. This contradicts having already removed all such factors. After removal, each surviving site therefore has rank two. A one-way incoming image has to commute with every other image there. A nonzero line would force rank one. The private site conclusion follows, including when its old center label is still needed for a different group.
+
+### 13. Two adjacent groups can overlap twice
+
+The simple one-point argument is insufficient for mutual arrows. On an A–A link all four linear functionals are nonzero, so the binary tensor identity identifies them in pairs. For A–D the surjective projection onto the type D site forces the other projection there to lie in one axis. A controlled-Z gate on that link can leave an extra Z at the A center of its own group. That term need not vanish. It cannot reach a third group. The separating Clifford may change distance. The proof pulls the fixed X at a D site back to a two-site operator before invoking the original distance.
+
+D–D links are disjoint from those gates. Their two images are rank-two orthogonal complements. Coincident isotropic planes fix the pair by the original distance. Nondegenerate planes split the pair into one qubit per group. Finally an A site of link degree at least two may spread an X to many neighbors under the inverse transformation. The argument imposes zero X bit before pulling the logical back. This is possible even for one encoded qubit since the logical quotient has dimension two.
+
+### 14. A width bound must allow arbitrary degeneracy
+
+The cleaning induction removes only child interiors outside the parent bag. Their boundary is contained in the bag, even when a generator extends outside the child bag. In the design algorithm a centralizing Pauli of low weight is allowed when it is a stabilizer. The second test Pauli detects precisely the nontrivial cosets. It has no weight restriction. Future generators must commute with the restriction of every previously chosen row. Restricting the stored space to rows entirely supported in the bag would lose this condition.
+
+The implementation stores the orthogonal complement of the projected span and a cost-layered bit table. When a row is added, local commutation signs are summed modulo two over its entire support. A sitewise commutation test would incorrectly reject even numbers of local anticommutations. At a forget step equal boundary assignments keep their minimum past weight. An identity-boundary anticommuting witness of sufficiently low weight survives every future choice and is rejected immediately. The 202 small sweep results agree with the existing two methods. A path with 1,000 sites and a connected chain of 100 stars illustrate reuse of identical normalized transitions. No general polynomial-time design algorithm on two-dimensional arrays is implied.
+
+### 15. Static capacity and the archived graph
+
+The 144 undirected edges were compared as a set with the pinned Qiskit configuration. Native gate directions were ignored. The radius-two ball size is at most seven. Twenty-five disjoint supports occupy 125 distinct sites. A chosen center may be in a different block. No readout wire is reserved by the static proof. At radii four and six the retained centers admit saturating matchings. The standard library verifier checks all matrix ranks, self-orthogonality, absence of lower-weight kernel words and existence of a non-row-space word at the displayed distance for each CSS component. The placements are certificates, with no optimization claim beyond the trivial disjoint five-site packing count.
+
+### 16. A fault during the return path
+
+A relay fault is propagated to the end of its path before internal wires are discarded. The ideal relay output is a product with those wires, even for an entangled input. A propagated Pauli acts separately on endpoints and internal wires. Preparing each route anew is essential. The proof would need to be reconsidered for leakage, shared live relays, persistent reset faults, non-Clifford propagation or correlated faults across locations.
+
+A sector error seeded by one location touches at most one transversal row or column of even–even data. Distinct representatives force at least the claimed distance for an undetected logical. Cyclic ordering limits a propagated suffix to at most two detector events. The final syndrome is perfect. It closes the time boundary and allows a recovery class to be determined from the detector history and logical bit. This is a memory test, with no state-preparation or noisy final-readout claim.
+
+### 17. Finite failure intervals and the sufficient noise condition
+
+The path count uses the sum of single-location probabilities incident on a detector. Different sector edges from the same physical location are alternatives. The proof sums over distinct realizing locations first, so independence between detector edges or between the X and Z sectors is unnecessary. The degree bound includes four possible suffix diagonals and two vertical edges. The worst-case charge of 5,832 locations comes from two rounds, nine effective wires and at most 324 physical locations per wire per round. Constants are deliberately loose. The result is a sufficient small-noise condition under explicit assumptions. The critical probability is unknown here.
+
+In the distance-three pair count the 15 tickets are conditioned on a faulty location, including outcomes invisible to one sector. Combining two choices from the same location would overcount. One calculation removes these artificial pairs and the other combines different locations by group multiplicities. Forward propagation independently reproduces the joint one-fault histogram. The arithmetic in the data file uses 60-digit decimal intermediates. The PDF gives the exact expression and outward-rounded bounds. At the example rate the square and routed intervals are disjoint. The two routed intervals overlap.
+
 ## Limits of this review
 
 The results address distance and dimension of binary Pauli stabilizer codes. No claim has been checked for subsystem gauge generators, nonadditive quantum codes, general projector systems, or the fault tolerance of a physical implementation. The finite computations do not verify the probabilistic construction at its asymptotic constants. Large radii may be impractical. The scope of the search and plausible overlaps with earlier work are recorded in [PRIORITY.md](PRIORITY.md).

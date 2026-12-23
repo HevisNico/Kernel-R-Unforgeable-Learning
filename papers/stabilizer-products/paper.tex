@@ -86,9 +86,18 @@
 \embedfile[filespec={torus.csv},mimetype={text/plain},desc={Finite verification data}]{data/torus.csv}
 \embedfile[filespec={twists.csv},mimetype={text/plain},desc={Finite verification data}]{data/twists.csv}
 \embedfile[filespec={extended_checks.py.txt},ucfilespec={extended\_checks.py.txt},mimetype={text/plain},desc={Python source listing}]{extended_checks.py}
+\embedfile[filespec={width.py.txt},mimetype={text/plain},desc={Python source listing}]{width.py}
+\embedfile[filespec={hardware.py.txt},mimetype={text/plain},desc={Python source listing}]{hardware.py}
+\embedfile[filespec={blocks.csv},mimetype={text/plain},desc={Finite verification data}]{data/blocks.csv}
+\embedfile[filespec={width.csv},mimetype={text/plain},desc={Finite verification data}]{data/width.csv}
+\embedfile[filespec={brisbane.csv},mimetype={text/plain},desc={Finite verification data}]{data/brisbane.csv}
+\embedfile[filespec={circuits.csv},mimetype={text/plain},desc={Finite verification data}]{data/circuits.csv}
+\embedfile[filespec={pairs.csv},mimetype={text/plain},desc={Finite verification data}]{data/pairs.csv}
+\embedfile[filespec={placements.csv},mimetype={text/plain},desc={Finite verification data}]{data/placements.csv}
+\embedfile[filespec={schedule.csv},mimetype={text/plain},desc={Finite verification data}]{data/schedule.csv}
 \color{ink}
 \thispagestyle{first}
-\noindent{\sffamily\small\color{green}\textbf{KERNEL R}\hfill RESEARCH PREPRINT\quad /\quad 22 DECEMBER 2026}\par
+\noindent{\sffamily\small\color{green}\textbf{KERNEL R}\hfill RESEARCH PREPRINT\quad /\quad 23 DECEMBER 2026}\par
 \vspace{2pt}{\color{soft}\hrule}\vspace{16pt}
 \begin{center}
 {\fontsize{23}{27}\selectfont\bfseries Local stabilizer codes on graphs\\and their Cartesian products\par}
@@ -97,7 +106,7 @@
 \end{center}
 \begin{abstract}
 \noindent
-Place one qubit at each vertex of a prescribed graph and require each stabilizer generator to fit in a ball of fixed radius. On the Cartesian product of an arbitrary bounded-degree sequence $\G$ and a fixed-degree regular sequence of diverging girth and degree at least three, the optimal rate at growing distance is the locally expanding fraction $\theta(\G)$. We give a matching CSS construction, an exact formula for high-girth powers and a sharp distance bound on squares of high-girth expanders. For a single host we characterize the finite optimum by binary cut kernels. Once the target distance exceeds the largest check ball, an auxiliary simple graph on the same vertices determines the entire local stabilizer space. Finally, for cycle fibers joined by arbitrary rotations and reflections over a high-girth base we prove $kd=O(N)$ at fixed degree and radius. We give CSS codes attaining this order in a specified range of fiber lengths.
+Place one qubit at each vertex and require each stabilizer generator to fit in a ball. On the Cartesian product of a bounded-degree sequence $\G$ and a fixed-degree regular sequence of diverging girth and degree at least three, the optimal rate at growing distance, optimized over fixed radii, is the locally expanding fraction $\theta(\G)$. We give a matching CSS construction, a formula for powers and a sharp order bound for twisted cycle fibers. On one host we give an exact cut criterion and an algorithm for bounded treewidth. A graph of maximum degree three without triangles or four-cycles admits no radius-one stabilizer code encoding a qubit at distance three. On the 127-site Brisbane graph, radius two already permits 25 logical qubits at that distance. For a separate surface-code placement we prove circuit distance with a perfect final syndrome and quantify the cost of routing under independent Pauli faults.
 \end{abstract}
 
 \section{Introduction}
@@ -114,13 +123,13 @@ In particular $\QS(\T)=0$ and $\QC(\T\sq\T)=1$.
 \end{thm}
 The rates in Theorem~\ref{th:main} count all physical sites. A target rate below the supremum can use its own finite radius. The radius stays fixed as the distance grows. The definition of the invariant and its classical interpretation are due to Kernel R~\cite{KRrate}. No expansion at a positive fraction of the volume is required of $T_j$.
 
-The bound $\QS(\G)\le\theta(\G)$ has no converse based on $\theta$ alone. Theorem~\ref{th:single} on page~\pageref{th:single} gives an exact, exponential test for a single host. Proposition~\ref{prop:five} reduces it to a rule about balls on five sites. Theorems~\ref{th:bundle} and~\ref{th:circle} treat twisted bundles, where the fibers can have incompatible labels around a cycle.
+Theorem~\ref{th:single} gives an exact cut test on one host. Theorems~\ref{th:bundle} and~\ref{th:circle} treat twisted bundles. For finite chips, start on page~\pageref{sec:hop}. Theorems~\ref{th:hop}, \ref{th:width} and~\ref{th:memory} address the minimum check radius, design at bounded width and noisy syndrome extraction respectively.
 \newpage
 \section{Definitions and further results}\label{sec:model}
 All graphs are finite, simple, undirected and nonempty. All sequences below have uniformly bounded degree. Distances between components are infinite. Write $B_r^G(x)$ for a closed graph ball, $B_r^G(U)$ for the union over $x\in U$, and $b_r(G)$ for the maximum ball size. The girth of a forest is infinite. We take integer radii $r\ge 1$. An edge of $G\sq T$ changes just one coordinate along an edge of that factor. Product distances add.
 
 \subsection{Local codes and quantifiers}
-A binary stabilizer code on $G$ places one qubit on each of its $n$ vertices. It is the full common $+1$ eigenspace of a commuting list of signed Pauli generators whose group excludes $-I$. Each generator has a center in $G$ and support in its radius-$r$ ball. Centers can be shared and need not be acted on. We only require locality of a generating list. In a CSS presentation every generator is of $X$ type or $Z$ type. We allow single-qubit checks fixing unused sites. Our model imposes no measurement schedule and gives no bound for noncommuting gauge checks or for arbitrary-depth implementations.
+A binary stabilizer code on $G$ places one qubit on each of its $n$ vertices. It is the full common $+1$ eigenspace of a commuting list of signed Pauli generators whose group excludes $-I$. Each generator has a center in $G$ and support in its radius-$r$ ball. Centers can be shared and need not be acted on. We only require locality of a generating list. In a CSS presentation every generator is of $X$ type or $Z$ type. We allow single-qubit checks fixing unused sites. This static model does not constrain gauge measurements. Sections~\ref{sec:patch} and~\ref{sec:noise} specify a circuit model for particular placements.
 
 Let $q_{\mathrm{stab}}(G;r,L)$ be the largest $k/n$ for such a code encoding $k>0$ qubits with distance $d>L$, with value zero if none exists. Define
 \begin{equation}\label{eq:rates}
@@ -885,6 +894,764 @@ Finally a constant vertex word on one column and zero elsewhere is a commuting $
 \rod{Consequence for the rate}
 Take any such regular sequence with diverging girth and growing cycles with $m\le 2g/5$. The host has expanding fraction one. For each fixed check radius and diverging distance the rate tends to zero by the upper bound. Nevertheless there are codes of growing distance with $k$ of order $N/d$ at one fixed radius. This distinguishes the absence of a positive limiting rate from an absolute obstruction to encoding even a single logical qubit.
 \newpage
+\section{How far must a check reach?}\label{sec:hop}
+The product formula permits different radii at different target rates. A chip designer can instead prescribe both integers $r,d$ and ask for an interval for $k_G(r,d)$. We start with an upper certificate that takes one weight per physical site.
+
+\begin{prop}[Weighted incidence bound]\label{pr:weights}
+Suppose $d\ge2$ and $0\le y_i\le1/2$ with $\sum_{i\in B_r(v)}y_i\le1$ for each center $v$. Then
+\[
+  k_G(r,d)\ \le\ n-\left\lceil 2\sum_i y_i\right\rceil .
+\]
+In particular, for $b=b_r(G)\ge2$ one may subtract $\lceil 2n/b\rceil$ from $n$.
+\end{prop}
+\begin{proof}
+At site $i$ the image of the stabilizer space in the one-qubit Pauli space has dimension one or two. Dimension zero would give a one-site logical. In dimension one the common axis commutes with the entire code, so it is itself a one-site stabilizer up to sign. Choose these one-site rows first. Clear their sites from a local generating list by multiplication and complete to a basis using the cleared rows. Each remaining site needs at least two incidences in this basis. Charge its weight to each incidence and twice the weight of each fixed site to its own row. Every row pays at most one. For the last assertion use $y_i=1/b$.
+\end{proof}
+Counting both Pauli directions is standard in weight bounds~\cite{WangWeight,WeiWeight}. The ball constraints let one increase weights near a boundary. This strengthens the counting argument on page~11. For example even if the growing-distance supremum equals one, a degree-$\Delta$ graph at radius one has rate at most $1-2/(\Delta+1)$ for $\Delta\ge1$ and $d>1$.
+
+\subsection{The first correctable error}
+Every connected component of size at least five contains a five-vertex tree as a subgraph. Its center has eccentricity at most two in the tree. Place the perfect five-qubit code~\cite{perfect} there, with the remaining sites fixed. Conversely if all components have size at most four, the code factors over them. Splitting each into two sets of size at most two rules out any encoded qubit at distance three by~\eqref{eq:ell}. Thus for $r\ge2$ the existence question at $d=3$ is settled on \emph{all} hosts.
+
+\begin{thm}[One-hop obstruction]\label{th:hop}
+Let $G$ have maximum degree at most three and no triangles or four-cycles. Then
+\[
+                    \boxed{\quad k_G(1,3)=0.\quad}
+\]
+If a component has at least five vertices, the least radius for one encoded qubit at distance three is exactly two. If a degree-three vertex exists, distance two is attainable at radius one.
+\end{thm}
+For the last assertion put $X^{\otimes4}$ and $Z^{\otimes4}$ on the closed star. We prove the obstruction for arbitrary Pauli generators, allowing degeneracy, repeated centers and checks missing their center. A check may have weight four. Results for checks of weight at most three alone do not give this conclusion.
+\newpage
+\subsection{Proof of Theorem~\ref{th:hop}}
+Suppose $k>0$ and $d\ge3$. First remove the fixed sites as in Proposition~\ref{pr:weights}. Keep their vertices as possible center labels. Every surviving site has local rank two. Write $S_v$ for the span of the cleared generators with chosen center $v$, and write $g_i$ for the restriction of $g$ to $i$. Draw an arrow $u\to v$ if $u\ne v$ and $S_u$ acts nontrivially at $v$.
+
+\rod{One-way arrows}
+Two different neighbors of $v$ have closed stars meeting only at $v$. Their images at $v$ must therefore commute. Two adjacent centers have just the two endpoints in their common star. If $u\to v$ but $v\not\to u$, the image of $S_u$ at $v$ commutes even with that of $S_v$. It must have rank two, since otherwise the entire image there lies in a line. No other group acts on $v$. Call $v$ a private site of $u$ and write $P_u$ for all such sites. A private site can still serve as a center elsewhere.
+
+\rod{Mutual arrows}
+Call a mutual pair a link. Both endpoints survive and neither is private. At a linked site $v$ the total image from neighboring centers has rank one (type A) or two (type D). In type D a single neighbor supplies rank two, since distinct neighbor images commute. This is the only link at $v$. At a type A site take the incoming axis to be $Z_v$. Only $S_v$ can have a nonzero $X_v$ bit, and some row there has it. Write $x_i(g),z_i(g)$ for the binary coordinates in these local axes.
+
+For an A--A link $uv$, commutation of $g\in S_v$ and $h\in S_u$ reads
+\[
+          x_v(g)z_v(h)=z_u(g)x_u(h).
+\]
+Each functional is nonzero. Equality of these two rank-one tensors over $\F$ implies $z_u(g)=x_v(g)$ and $z_v(h)=x_u(h)$.
+
+For an A--D link with $v$ of type A and $u$ of type D the equation becomes
+\[
+                  [g_u,h_u]=x_v(g)z_v(h).
+\]
+Choose $h^*$ with $z_v(h^*)=1$. Surjectivity of $g\mapsto g_u$ and nondegeneracy give $h_u=z_v(h)h^*_u$. The axis $h^*_u$ is nonzero since some $x_v(g)=1$. Choose it as $X_u$. In these coordinates
+\[
+          z_u(g)=x_v(g),\qquad h_u=X_u^{z_v(h)} .
+\]
+
+\rod{Clearing the links}
+Apply controlled-$Z$ on every link with an A endpoint. They commute, leave $X$ bits unchanged and add the opposite $X$ bit to each $Z$ bit. The A--A cross actions disappear. On an A--D link, $S_u$ loses its action at $v$ and only the $X_u$ axis can remain at $u$. Any extra $Z_v$ from $S_v$ acts at its own center. No other group gains support, since $u$ has only one link and only $S_v$ has $X$ at $v$.
+
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=1cm,
+ site/.style={circle,minimum size=6.8mm,inner sep=0pt,draw=green!60,fill=tint},
+ axis/.style={font=\small\sffamily,text=ink},
+ edge/.style={thick,draw=green,shorten >=2pt,shorten <=2pt}]
+ \node[site] (u) at (0,0) {$u$};
+ \node[site] (v) at (2.5,0) {$v$};
+ \draw[edge,->] (u) -- node[above,axis] {rank 2} (v);
+ \node[axis] at (1.25,-.68) {Private site $v$};
+ \node[site] (a) at (5.2,0) {$u$};
+ \node[site] (b) at (7.7,0) {$v$};
+ \draw[edge,->] (a) to[bend left=22] node[above,axis] {$Z_v$} (b);
+ \draw[edge,->] (b) to[bend left=22] node[below,axis] {$Z_u$} (a);
+ \node[axis] at (6.45,-1.03) {A--A link};
+ \node[site] (d) at (10.4,0) {$u$};
+ \node[site] (e) at (12.9,0) {$v$};
+ \draw[edge,->] (d) to[bend left=22] node[above,axis] {$Z_v$} (e);
+ \draw[edge,->] (e) to[bend left=22] node[below,axis] {rank 2} (d);
+ \node[axis] at (11.65,-1.03) {D--A link};
+\end{tikzpicture}
+\end{center}
+\noindent{\small Arrows record the action of a group of generators on a neighboring site. An axis denotes the line spanned by that Pauli. The two labels on a link need not agree.}
+\newpage
+The Pauli $X_u$ now commutes with every check. Its inverse image $X_u Z_v$ has weight two. By the \emph{original} distance it is a stabilizer. Strip this fixed factor and clear the site from all rows. We do not assume that a two-qubit change of coordinates preserves distance.
+
+\rod{D--D links}
+These are disjoint pairs, untouched by the preceding gates. On a pair $uv$ the images of $S_u,S_v$ inside the four-dimensional Pauli space are mutually orthogonal and each has dimension at least two by projection onto the opposite site. Hence each has dimension two and they are orthogonal complements. Only these two groups touch the pair.
+
+If one plane is isotropic the two coincide. The plane on the pair then commutes with the entire stabilizer, so the distance assumption puts the whole plane in the stabilizer. Remove this fixed pair. Otherwise each plane is nondegenerate. A symplectic basis in each gives a two-qubit Clifford change of coordinates sending the planes to the single-qubit spaces of two distinct qubits. Assign one to each center. A Pauli on an assigned qubit pulls back to a Pauli on at most the two original sites.
+
+\rod{The remaining factors}
+The transformed code now splits into disjoint factors. Each group has its private sites and at most one additional qubit, either its own site or the qubit assigned above. All changes of coordinates avoided the private sites. The following cases exhaust the possibilities.
+
+\begin{enumerate}[leftmargin=1.65em,itemsep=4pt,topsep=4pt]
+\item With no additional qubit, or with an untouched center and no link, there are at most four qubits and no entangling change acted on them. Split the factor into two sets of size at most two.
+\item With a single link and one remaining center qubit there are at most two private sites. Split off the center qubit. Its Paulis pull back to weight at most two, and so do all Paulis on the private set.
+\end{enumerate}
+In each split both sets are correctable in that factor. Indeed any nontrivial logical on one of them would give a nontrivial logical in the original code of weight at most two. Adding~\eqref{eq:ell} for complementary sets gives $2k_{\rm factor}=0$.
+
+\begin{enumerate}[leftmargin=1.65em,itemsep=3pt,topsep=4pt,start=3]
+\item With at least two links the center is type A and has at most one private site. If its factor of stabilizer rank $m$ encoded $h>0$ qubits, its centralizer would have dimension $m+2h$. Requiring zero $X$ bit at the center removes at most one dimension. Some Pauli outside the stabilizer therefore satisfies this condition. It is unchanged by the controlled-$Z$ gates and has weight at most two, again impossible.
+\end{enumerate}
+All factors have zero logical dimension, contradicting $k>0$. This proves Theorem~\ref{th:hop}.\hfill$\square$
+
+\rod{Scope}
+A degree and short-cycle scan tests the hypothesis in linear time on subcubic input. Noncommuting gauge checks and circuits that transport a syndrome along a path obey different constraints.
+\newpage
+\section{Exact design at bounded width}\label{sec:width}
+The search in Theorem~\ref{th:single} ranges over all auxiliary graphs. There is a second algorithm when the permitted supports have a small tree decomposition. The distance argument uses the cleaning method of Baspin and Krishna~\cite{BK}. Degree-independent separator bounds appear in~\cite{BGKL}. Trellises for a specified code also have a long history~\cite{Ollivier}. Here the checks themselves are decision variables.
+
+\begin{thm}[Design from a tree decomposition]\label{th:width}
+Suppose a tree of $L$ bags of size at most $w$ covers the vertices. The bags containing a given vertex form a connected subtree, and each allowed check ball is contained in some bag. Given the tree and ball assignments, both $k_G(r,d)$ and the CSS optimum can be computed in $(n+L)f(w)$ word operations for all $d$, for a computable function $f$. If $d>w$ both values are zero.
+\end{thm}
+\begin{proof}
+Root the tree. For a node let $U$ be the union of bags below it, including its own bag $B$. Suppose $d>w$. By induction the child unions are correctable. Their parts outside $B$ are disjoint and no check meets two, so $A=U\setminus B$ is correctable. Every generator touching $A$ lies in $U$ by connectedness. A logical supported in $U$ can be cleaned off $A$ using just those generators. Indeed $\ell(A)=0$ implies the restrictions of $\SSS^\perp$ and $\SSS$ to $A$ coincide by dimension, and generators missing $A$ can be dropped. This leaves support in the correctable bag $B$. The same argument starts at leaves with $A=\varnothing$. At the root all sites are correctable, giving $k=0$.
+
+For $d\le w$, split the tree into empty leaves, single-site introductions and forgettings, binary joins at identical bags, and an empty root. This costs $O(w(L+1))$ nodes by interpolating along edges. At the assigned bag for each ball, process its at most $4^w-1$ nonidentity Pauli rows as include-or-skip choices. Restrict these choices to pure types for CSS.
+
+A processed choice stores the span of all chosen rows \emph{restricted to the current bag}, and a table. For each pair of bag Paulis $P_B,Q_B$ and bit $a$ the table stores the least weight of $P$ on forgotten sites over extensions of the pair commuting with all chosen rows and having commutation parity $a$ on forgotten sites. Cap costs at $d$, including infeasibility. Store the smallest number of chosen rows for each such state.
+
+At an empty leaf only parity zero has cost zero. At introduction append the identity to every old row and allow all new Pauli labels without charge. Include a row only if orthogonal to the stored span. Enlarge the span, set costs to $d$ wherever either Pauli anticommutes with the row, and add one to the row count. Skipping changes nothing. At forgetting project the span, add the forgotten site's symplectic product modulo two to $a$ and its $P$ weight to the cost, minimizing over its labels.
+\newpage
+At a join the forgotten sites are disjoint. Check cross-orthogonality of the two bag spans and take their sum. For each common pair of bag Paulis combine the tables by minimizing cost sums at each XOR of parities. Add the row counts. Every future interaction with an earlier row is through the bag. Hence retaining only the cheapest realization of an identical state loses no feasible completion.
+
+At the empty root accept exactly when the parity-one entry is $d$. Indeed a commuting $P$ is nontrivial precisely when some commuting $Q$ anticommutes with it, by $(\SSS^\perp)^\perp=\SSS$. The minimum accepted row count equals the minimum rank, since a dependent list can be reduced to a sublist without changing its span. Subtract this count from $n$. Consistent signs can be assigned on a basis.
+
+There are at most $2^{4w^2}$ bag spans by padded basis matrices. Each table has at most $2\cdot16^w$ entries with $d+1\le w+1$ possible values each. Even pairwise joins therefore give the stated bound. Counts fit in words of $O(\log(n+L)+w)$ bits.
+\end{proof}
+A decomposition of $G$ with bag size $t+1$ gives one of the required form with $w\le(t+1)b_r(G)$ by expanding every bag by radius $r$. The bags newly containing $v$ form the union of the subtrees of the vertices of the connected ball $B_r(v)$, hence are connected. Equivalently one can decompose $G^{2r}$ directly, since each ball is a clique and subtrees of a tree have the Helly property. Applied to the connectivity graph of an existing code, the first paragraph gives $d\le 1+\operatorname{tw}$ for $k>0$.
+
+\rod{What is computationally useful?}
+The state bound is very large. It gives linear dependence on length for fixed width, even with a variable input distance. On a wide two-dimensional array the one-hop obstruction, explicit placements and direct syndrome tests below are much cheaper. The implementation below specializes the design table to a path of bags.
+
+\rod{Implementation on strips}
+The path version in \texttt{width.py} processes balls when their first vertex is about to leave a moving window. It stores the orthogonal complement of the restricted span as a mask of allowed future rows. The pair table uses one bit set per cost and parity. A parity-one entry with identity boundary already certifies a bad pair that no future constraint can remove. The code drops this state. Transfer inputs differing by a common additive row cost share one cache entry.
+
+The solver agrees with the direct and cut calculations for all 101 host--distance pairs of ordered width at most three in \texttt{hosts.csv}, in each class. On a 1,000-site path at $r=1$ it returns zero for $d=2,3$. For general stabilizers the largest numbers of states after forgetting are 430 and 658. On 100 four-site stars joined consecutively by edges between distinct leaves it returns $k_{\rm CSS}(1,2)=200$ on 400 sites. There are 1,470 surviving states at the largest step. This value of $k$ also follows from putting two logical qubits in each star and using Proposition~\ref{pr:weights} with $b=4$. These are checks on narrow orders, with no speed claim for wide devices.
+
+\subsection{Finite lower certificates by matching}
+Choose blocks of known codes with sizes $m_j$ and distances at least $d$. Give each block a proposed center $c_j$. Connect $m_j$ copies of $c_j$ to the sites in $B_r(c_j)$. A matching saturating the copies places the tensor product of the blocks on distinct sites. Conversely, every placement with these prescribed whole-block containments gives such a matching. This can be found by augmenting paths. Unmatched sites are fixed. The resulting lower bound is the sum of the logical dimensions of the blocks.
+
+This matching problem is deliberately narrower than code design. A center need not be among its assigned sites. An individual check can also fit in a ball when the whole block cannot. The next example gives explicit centers and the data include the assignments, so verifying each lower certificate only requires graph distances, disjointness and the small component codes.
+\newpage
+\section{A fixed 127-site coupling map}\label{sec:bris}
+We use the archived Qiskit configuration for \texttt{ibm\_brisbane}, version 1.1.79~\cite{Brisbane}. Forget gate orientation, retain the original labels and keep all 144 undirected edges. This fixes a graph without making any assumption about current availability or device calibration. Its maximum degree is three. Adjacent vertices have no common neighbor and any two vertices have at most one. These tests are checked directly in the supplied edge list. Thus Theorem~\ref{th:hop} applies.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+Radius & Target $d$ & Achieved $k$ & $k/127$ & Block placement\\
+\midrule
+1 & 3 & 0 & 0 & Exact obstruction\\
+2 & 3 & 25 & 19.7\% & $25$ perfect five-site blocks\\
+4 & 3 & 49 & 38.6\% & $7$ Hamming blocks of length $15$\\
+6 & 3 & 84 & 66.1\% & $4$ Hamming blocks of length $31$\\
+6 & 5 & 44 & 34.6\% & $4$ BCH blocks of length $31$\\
+6 & 6 & 30 & 23.6\% & $3$ extended BCH blocks of length $32$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 1.} Each row is a separate design. Only the first gives the optimum. For example $b_2=7$, so Proposition~\ref{pr:weights} gives $25\le k_G(2,3)\le90$. The 25 blocks saturate the count $\lfloor127/5\rfloor$ for disjoint five-site blocks. A general stabilizer need not factor that way.
+
+\subsection{How to verify the entries}
+For the 25 five-site blocks use $XZZXI$ and its first three cyclic shifts in sorted site order. All four checks fit around the indicated center, even if it belongs to another block. The two remaining sites are fixed. The other codes are standard CSS constructions~\cite{SteaneSimple,GrasslBCH}. For length $2^m-1$ take all distinct nonzero $m$-bit columns in increasing order and use the same matrix for both types of checks. For $m=4,5$ the rows have even weights and pairwise even intersections. They are independent and the kernel has distance three. A triple summing to zero has odd weight and so lies outside the row span. This gives $k=2^m-1-2m$.
+
+For the length-31 BCH block take columns $(a,a^3)$ over $\mathbb F_{32}$, $a\ne0$, in the polynomial basis modulo $x^5+x^2+1$. For the extension include $a=0$ and prefix every column by one. Use the resulting binary matrix for both check types. Distinct nonzero elements cannot have a vanishing sum of both powers on a set of size one through four. For three elements summing to zero the sum of cubes is $ab(a+b)$, and for four it is $(a+b)(a+c)(b+c)$. The latter argument also allows zero. The extension requires even cardinality, ruling out five.
+
+Binary elimination in \texttt{hardware.py} verifies self-orthogonality, ranks ten and eleven, and kernel words outside the row space at weights five and six respectively. These small checks also follow by directly enumerating the indicated subsets. Hence the block dimensions are $31-20=11$ and $32-22=10$.
+\newpage
+\subsection{From block centers to a routed patch}
+For the length-15 placement use centers $4,29,40,67,79,106,110$. For length 31 use $28,33,93,98$, and for length 32 use $16,59,101$. Saturating matchings are listed in \texttt{blocks.csv}. The smaller five-site assignments are in \texttt{placements.csv}. Those lists specify all occupied sites. Assign the matrix columns in order within each sorted block. A fixed site uses a single $Z$ check.
+
+Wei et al.~\cite[Fig.~2]{WeiWeight} also consider an Eagle layout, asking for a radius lower bound with 27 prescribed centers for a $[[127,100,6]]$ code. Here centers can be reused, and the distance-six entry encodes 30 qubits. It does not settle feasibility at their target dimension.
+
+\begin{center}
+\begin{tikzpicture}[x=1.032cm,y=-.97cm,
+ dot/.style={circle,inner sep=0pt,minimum size=5.1mm,font=\sffamily\fontsize{7}{8}\selectfont},
+ dataq/.style={dot,fill=green,text=white},
+ cx/.style={dot,rounded corners=1pt,rectangle,fill=blue,text=white},
+ cz/.style={dot,rounded corners=1pt,rectangle,fill=accent,text=white},
+ relay/.style={dot,fill=tint,draw=green!60,text=ink},
+ spare/.style={dot,fill=soft!8,draw=soft!22,text=soft}]
+\coordinate (p0) at (0,0);
+\coordinate (p1) at (1,0);
+\coordinate (p2) at (2,0);
+\coordinate (p3) at (3,0);
+\coordinate (p4) at (4,0);
+\coordinate (p5) at (5,0);
+\coordinate (p6) at (6,0);
+\coordinate (p7) at (7,0);
+\coordinate (p8) at (8,0);
+\coordinate (p9) at (9,0);
+\coordinate (p10) at (10,0);
+\coordinate (p11) at (11,0);
+\coordinate (p12) at (12,0);
+\coordinate (p13) at (13,0);
+\coordinate (p14) at (0,0.5);
+\coordinate (p15) at (4,0.5);
+\coordinate (p16) at (8,0.5);
+\coordinate (p17) at (12,0.5);
+\coordinate (p18) at (0,1);
+\coordinate (p19) at (1,1);
+\coordinate (p20) at (2,1);
+\coordinate (p21) at (3,1);
+\coordinate (p22) at (4,1);
+\coordinate (p23) at (5,1);
+\coordinate (p24) at (6,1);
+\coordinate (p25) at (7,1);
+\coordinate (p26) at (8,1);
+\coordinate (p27) at (9,1);
+\coordinate (p28) at (10,1);
+\coordinate (p29) at (11,1);
+\coordinate (p30) at (12,1);
+\coordinate (p31) at (13,1);
+\coordinate (p32) at (14,1);
+\coordinate (p33) at (2,1.5);
+\coordinate (p34) at (6,1.5);
+\coordinate (p35) at (10,1.5);
+\coordinate (p36) at (14,1.5);
+\coordinate (p37) at (0,2);
+\coordinate (p38) at (1,2);
+\coordinate (p39) at (2,2);
+\coordinate (p40) at (3,2);
+\coordinate (p41) at (4,2);
+\coordinate (p42) at (5,2);
+\coordinate (p43) at (6,2);
+\coordinate (p44) at (7,2);
+\coordinate (p45) at (8,2);
+\coordinate (p46) at (9,2);
+\coordinate (p47) at (10,2);
+\coordinate (p48) at (11,2);
+\coordinate (p49) at (12,2);
+\coordinate (p50) at (13,2);
+\coordinate (p51) at (14,2);
+\coordinate (p52) at (0,2.5);
+\coordinate (p53) at (4,2.5);
+\coordinate (p54) at (8,2.5);
+\coordinate (p55) at (12,2.5);
+\coordinate (p56) at (0,3);
+\coordinate (p57) at (1,3);
+\coordinate (p58) at (2,3);
+\coordinate (p59) at (3,3);
+\coordinate (p60) at (4,3);
+\coordinate (p61) at (5,3);
+\coordinate (p62) at (6,3);
+\coordinate (p63) at (7,3);
+\coordinate (p64) at (8,3);
+\coordinate (p65) at (9,3);
+\coordinate (p66) at (10,3);
+\coordinate (p67) at (11,3);
+\coordinate (p68) at (12,3);
+\coordinate (p69) at (13,3);
+\coordinate (p70) at (14,3);
+\coordinate (p71) at (2,3.5);
+\coordinate (p72) at (6,3.5);
+\coordinate (p73) at (10,3.5);
+\coordinate (p74) at (14,3.5);
+\coordinate (p75) at (0,4);
+\coordinate (p76) at (1,4);
+\coordinate (p77) at (2,4);
+\coordinate (p78) at (3,4);
+\coordinate (p79) at (4,4);
+\coordinate (p80) at (5,4);
+\coordinate (p81) at (6,4);
+\coordinate (p82) at (7,4);
+\coordinate (p83) at (8,4);
+\coordinate (p84) at (9,4);
+\coordinate (p85) at (10,4);
+\coordinate (p86) at (11,4);
+\coordinate (p87) at (12,4);
+\coordinate (p88) at (13,4);
+\coordinate (p89) at (14,4);
+\coordinate (p90) at (0,4.5);
+\coordinate (p91) at (4,4.5);
+\coordinate (p92) at (8,4.5);
+\coordinate (p93) at (12,4.5);
+\coordinate (p94) at (0,5);
+\coordinate (p95) at (1,5);
+\coordinate (p96) at (2,5);
+\coordinate (p97) at (3,5);
+\coordinate (p98) at (4,5);
+\coordinate (p99) at (5,5);
+\coordinate (p100) at (6,5);
+\coordinate (p101) at (7,5);
+\coordinate (p102) at (8,5);
+\coordinate (p103) at (9,5);
+\coordinate (p104) at (10,5);
+\coordinate (p105) at (11,5);
+\coordinate (p106) at (12,5);
+\coordinate (p107) at (13,5);
+\coordinate (p108) at (14,5);
+\coordinate (p109) at (2,5.5);
+\coordinate (p110) at (6,5.5);
+\coordinate (p111) at (10,5.5);
+\coordinate (p112) at (14,5.5);
+\coordinate (p113) at (1,6);
+\coordinate (p114) at (2,6);
+\coordinate (p115) at (3,6);
+\coordinate (p116) at (4,6);
+\coordinate (p117) at (5,6);
+\coordinate (p118) at (6,6);
+\coordinate (p119) at (7,6);
+\coordinate (p120) at (8,6);
+\coordinate (p121) at (9,6);
+\coordinate (p122) at (10,6);
+\coordinate (p123) at (11,6);
+\coordinate (p124) at (12,6);
+\coordinate (p125) at (13,6);
+\coordinate (p126) at (14,6);
+\draw[soft!38,line width=.45pt] (p1) -- (p0);
+\draw[soft!38,line width=.45pt] (p2) -- (p1);
+\draw[soft!38,line width=.45pt] (p3) -- (p2);
+\draw[soft!38,line width=.45pt] (p4) -- (p3);
+\draw[soft!38,line width=.45pt] (p4) -- (p5);
+\draw[soft!38,line width=.45pt] (p4) -- (p15);
+\draw[soft!38,line width=.45pt] (p6) -- (p5);
+\draw[soft!38,line width=.45pt] (p6) -- (p7);
+\draw[soft!38,line width=.45pt] (p7) -- (p8);
+\draw[soft!38,line width=.45pt] (p8) -- (p9);
+\draw[soft!38,line width=.45pt] (p10) -- (p9);
+\draw[soft!38,line width=.45pt] (p10) -- (p11);
+\draw[soft!38,line width=.45pt] (p11) -- (p12);
+\draw[soft!38,line width=.45pt] (p12) -- (p17);
+\draw[soft!38,line width=.45pt] (p13) -- (p12);
+\draw[soft!38,line width=.45pt] (p14) -- (p0);
+\draw[soft!38,line width=.45pt] (p14) -- (p18);
+\draw[soft!38,line width=.45pt] (p15) -- (p22);
+\draw[soft!38,line width=.45pt] (p16) -- (p8);
+\draw[soft!38,line width=.45pt] (p16) -- (p26);
+\draw[soft!38,line width=.45pt] (p17) -- (p30);
+\draw[soft!38,line width=.45pt] (p18) -- (p19);
+\draw[green!72,line width=.9pt] (p20) -- (p19);
+\draw[green!72,line width=.9pt] (p20) -- (p33);
+\draw[green!72,line width=.9pt] (p21) -- (p20);
+\draw[green!72,line width=.9pt] (p21) -- (p22);
+\draw[green!72,line width=.9pt] (p22) -- (p23);
+\draw[green!72,line width=.9pt] (p24) -- (p23);
+\draw[green!72,line width=.9pt] (p24) -- (p34);
+\draw[green!72,line width=.9pt] (p25) -- (p24);
+\draw[green!72,line width=.9pt] (p26) -- (p25);
+\draw[green!72,line width=.9pt] (p27) -- (p26);
+\draw[green!72,line width=.9pt] (p28) -- (p27);
+\draw[soft!38,line width=.45pt] (p28) -- (p29);
+\draw[green!72,line width=.9pt] (p28) -- (p35);
+\draw[soft!38,line width=.45pt] (p30) -- (p29);
+\draw[soft!38,line width=.45pt] (p30) -- (p31);
+\draw[soft!38,line width=.45pt] (p31) -- (p32);
+\draw[soft!38,line width=.45pt] (p32) -- (p36);
+\draw[green!72,line width=.9pt] (p33) -- (p39);
+\draw[green!72,line width=.9pt] (p34) -- (p43);
+\draw[green!72,line width=.9pt] (p35) -- (p47);
+\draw[soft!38,line width=.45pt] (p36) -- (p51);
+\draw[green!72,line width=.9pt] (p37) -- (p38);
+\draw[green!72,line width=.9pt] (p39) -- (p38);
+\draw[green!72,line width=.9pt] (p40) -- (p39);
+\draw[green!72,line width=.9pt] (p40) -- (p41);
+\draw[green!72,line width=.9pt] (p41) -- (p53);
+\draw[green!72,line width=.9pt] (p42) -- (p41);
+\draw[green!72,line width=.9pt] (p42) -- (p43);
+\draw[green!72,line width=.9pt] (p43) -- (p44);
+\draw[green!72,line width=.9pt] (p44) -- (p45);
+\draw[green!72,line width=.9pt] (p46) -- (p45);
+\draw[green!72,line width=.9pt] (p46) -- (p47);
+\draw[soft!38,line width=.45pt] (p48) -- (p47);
+\draw[soft!38,line width=.45pt] (p48) -- (p49);
+\draw[soft!38,line width=.45pt] (p50) -- (p49);
+\draw[soft!38,line width=.45pt] (p50) -- (p51);
+\draw[green!72,line width=.9pt] (p52) -- (p37);
+\draw[green!72,line width=.9pt] (p52) -- (p56);
+\draw[green!72,line width=.9pt] (p53) -- (p60);
+\draw[green!72,line width=.9pt] (p54) -- (p45);
+\draw[green!72,line width=.9pt] (p54) -- (p64);
+\draw[soft!38,line width=.45pt] (p55) -- (p49);
+\draw[soft!38,line width=.45pt] (p55) -- (p68);
+\draw[green!72,line width=.9pt] (p56) -- (p57);
+\draw[green!72,line width=.9pt] (p57) -- (p58);
+\draw[green!72,line width=.9pt] (p58) -- (p59);
+\draw[green!72,line width=.9pt] (p58) -- (p71);
+\draw[green!72,line width=.9pt] (p59) -- (p60);
+\draw[green!72,line width=.9pt] (p60) -- (p61);
+\draw[green!72,line width=.9pt] (p62) -- (p61);
+\draw[green!72,line width=.9pt] (p62) -- (p63);
+\draw[green!72,line width=.9pt] (p62) -- (p72);
+\draw[green!72,line width=.9pt] (p63) -- (p64);
+\draw[green!72,line width=.9pt] (p65) -- (p64);
+\draw[green!72,line width=.9pt] (p65) -- (p66);
+\draw[soft!38,line width=.45pt] (p67) -- (p66);
+\draw[soft!38,line width=.45pt] (p67) -- (p68);
+\draw[soft!38,line width=.45pt] (p69) -- (p68);
+\draw[soft!38,line width=.45pt] (p69) -- (p70);
+\draw[green!72,line width=.9pt] (p73) -- (p66);
+\draw[soft!38,line width=.45pt] (p74) -- (p70);
+\draw[soft!38,line width=.45pt] (p74) -- (p89);
+\draw[green!72,line width=.9pt] (p75) -- (p90);
+\draw[green!72,line width=.9pt] (p76) -- (p75);
+\draw[green!72,line width=.9pt] (p77) -- (p71);
+\draw[green!72,line width=.9pt] (p77) -- (p76);
+\draw[green!72,line width=.9pt] (p77) -- (p78);
+\draw[green!72,line width=.9pt] (p79) -- (p78);
+\draw[green!72,line width=.9pt] (p79) -- (p80);
+\draw[green!72,line width=.9pt] (p80) -- (p81);
+\draw[green!72,line width=.9pt] (p81) -- (p72);
+\draw[green!72,line width=.9pt] (p81) -- (p82);
+\draw[green!72,line width=.9pt] (p82) -- (p83);
+\draw[green!72,line width=.9pt] (p83) -- (p92);
+\draw[green!72,line width=.9pt] (p84) -- (p83);
+\draw[green!72,line width=.9pt] (p85) -- (p73);
+\draw[green!72,line width=.9pt] (p85) -- (p84);
+\draw[soft!38,line width=.45pt] (p85) -- (p86);
+\draw[soft!38,line width=.45pt] (p86) -- (p87);
+\draw[soft!38,line width=.45pt] (p87) -- (p88);
+\draw[soft!38,line width=.45pt] (p88) -- (p89);
+\draw[green!72,line width=.9pt] (p91) -- (p79);
+\draw[green!72,line width=.9pt] (p92) -- (p102);
+\draw[soft!38,line width=.45pt] (p93) -- (p87);
+\draw[soft!38,line width=.45pt] (p93) -- (p106);
+\draw[green!72,line width=.9pt] (p94) -- (p90);
+\draw[green!72,line width=.9pt] (p94) -- (p95);
+\draw[green!72,line width=.9pt] (p95) -- (p96);
+\draw[green!72,line width=.9pt] (p97) -- (p96);
+\draw[green!72,line width=.9pt] (p97) -- (p98);
+\draw[green!72,line width=.9pt] (p98) -- (p91);
+\draw[green!72,line width=.9pt] (p99) -- (p98);
+\draw[green!72,line width=.9pt] (p100) -- (p99);
+\draw[soft!38,line width=.45pt] (p100) -- (p110);
+\draw[green!72,line width=.9pt] (p101) -- (p100);
+\draw[green!72,line width=.9pt] (p101) -- (p102);
+\draw[green!72,line width=.9pt] (p102) -- (p103);
+\draw[soft!38,line width=.45pt] (p104) -- (p103);
+\draw[soft!38,line width=.45pt] (p105) -- (p104);
+\draw[soft!38,line width=.45pt] (p105) -- (p106);
+\draw[soft!38,line width=.45pt] (p107) -- (p106);
+\draw[soft!38,line width=.45pt] (p108) -- (p107);
+\draw[soft!38,line width=.45pt] (p108) -- (p112);
+\draw[soft!38,line width=.45pt] (p109) -- (p96);
+\draw[soft!38,line width=.45pt] (p110) -- (p118);
+\draw[soft!38,line width=.45pt] (p111) -- (p104);
+\draw[soft!38,line width=.45pt] (p112) -- (p126);
+\draw[soft!38,line width=.45pt] (p113) -- (p114);
+\draw[soft!38,line width=.45pt] (p114) -- (p109);
+\draw[soft!38,line width=.45pt] (p114) -- (p115);
+\draw[soft!38,line width=.45pt] (p116) -- (p115);
+\draw[soft!38,line width=.45pt] (p116) -- (p117);
+\draw[soft!38,line width=.45pt] (p117) -- (p118);
+\draw[soft!38,line width=.45pt] (p118) -- (p119);
+\draw[soft!38,line width=.45pt] (p120) -- (p119);
+\draw[soft!38,line width=.45pt] (p121) -- (p120);
+\draw[soft!38,line width=.45pt] (p122) -- (p111);
+\draw[soft!38,line width=.45pt] (p122) -- (p121);
+\draw[soft!38,line width=.45pt] (p122) -- (p123);
+\draw[soft!38,line width=.45pt] (p124) -- (p123);
+\draw[soft!38,line width=.45pt] (p125) -- (p124);
+\draw[soft!38,line width=.45pt] (p125) -- (p126);
+\node[spare] at (p0) {0};
+\node[spare] at (p1) {1};
+\node[spare] at (p2) {2};
+\node[spare] at (p3) {3};
+\node[spare] at (p4) {4};
+\node[spare] at (p5) {5};
+\node[spare] at (p6) {6};
+\node[spare] at (p7) {7};
+\node[spare] at (p8) {8};
+\node[spare] at (p9) {9};
+\node[spare] at (p10) {10};
+\node[spare] at (p11) {11};
+\node[spare] at (p12) {12};
+\node[spare] at (p13) {13};
+\node[spare] at (p14) {14};
+\node[spare] at (p15) {15};
+\node[spare] at (p16) {16};
+\node[spare] at (p17) {17};
+\node[spare] at (p18) {18};
+\node[dataq] at (p19) {19};
+\node[relay] at (p20) {20};
+\node[cx] at (p21) {21};
+\node[relay] at (p22) {22};
+\node[dataq] at (p23) {23};
+\node[relay] at (p24) {24};
+\node[cx] at (p25) {25};
+\node[relay] at (p26) {26};
+\node[dataq] at (p27) {27};
+\node[relay] at (p28) {28};
+\node[spare] at (p29) {29};
+\node[spare] at (p30) {30};
+\node[spare] at (p31) {31};
+\node[spare] at (p32) {32};
+\node[relay] at (p33) {33};
+\node[relay] at (p34) {34};
+\node[relay] at (p35) {35};
+\node[spare] at (p36) {36};
+\node[relay] at (p37) {37};
+\node[cz] at (p38) {38};
+\node[relay] at (p39) {39};
+\node[dataq] at (p40) {40};
+\node[relay] at (p41) {41};
+\node[cz] at (p42) {42};
+\node[relay] at (p43) {43};
+\node[dataq] at (p44) {44};
+\node[relay] at (p45) {45};
+\node[cz] at (p46) {46};
+\node[relay] at (p47) {47};
+\node[spare] at (p48) {48};
+\node[spare] at (p49) {49};
+\node[spare] at (p50) {50};
+\node[spare] at (p51) {51};
+\node[relay] at (p52) {52};
+\node[relay] at (p53) {53};
+\node[relay] at (p54) {54};
+\node[spare] at (p55) {55};
+\node[relay] at (p56) {56};
+\node[dataq] at (p57) {57};
+\node[relay] at (p58) {58};
+\node[cx] at (p59) {59};
+\node[relay] at (p60) {60};
+\node[dataq] at (p61) {61};
+\node[relay] at (p62) {62};
+\node[cx] at (p63) {63};
+\node[relay] at (p64) {64};
+\node[dataq] at (p65) {65};
+\node[relay] at (p66) {66};
+\node[spare] at (p67) {67};
+\node[spare] at (p68) {68};
+\node[spare] at (p69) {69};
+\node[spare] at (p70) {70};
+\node[relay] at (p71) {71};
+\node[relay] at (p72) {72};
+\node[relay] at (p73) {73};
+\node[spare] at (p74) {74};
+\node[relay] at (p75) {75};
+\node[cz] at (p76) {76};
+\node[relay] at (p77) {77};
+\node[dataq] at (p78) {78};
+\node[relay] at (p79) {79};
+\node[cz] at (p80) {80};
+\node[relay] at (p81) {81};
+\node[dataq] at (p82) {82};
+\node[relay] at (p83) {83};
+\node[cz] at (p84) {84};
+\node[relay] at (p85) {85};
+\node[spare] at (p86) {86};
+\node[spare] at (p87) {87};
+\node[spare] at (p88) {88};
+\node[spare] at (p89) {89};
+\node[relay] at (p90) {90};
+\node[relay] at (p91) {91};
+\node[relay] at (p92) {92};
+\node[spare] at (p93) {93};
+\node[relay] at (p94) {94};
+\node[dataq] at (p95) {95};
+\node[relay] at (p96) {96};
+\node[cx] at (p97) {97};
+\node[relay] at (p98) {98};
+\node[dataq] at (p99) {99};
+\node[relay] at (p100) {100};
+\node[cx] at (p101) {101};
+\node[relay] at (p102) {102};
+\node[dataq] at (p103) {103};
+\node[spare] at (p104) {104};
+\node[spare] at (p105) {105};
+\node[spare] at (p106) {106};
+\node[spare] at (p107) {107};
+\node[spare] at (p108) {108};
+\node[spare] at (p109) {109};
+\node[spare] at (p110) {110};
+\node[spare] at (p111) {111};
+\node[spare] at (p112) {112};
+\node[spare] at (p113) {113};
+\node[spare] at (p114) {114};
+\node[spare] at (p115) {115};
+\node[spare] at (p116) {116};
+\node[spare] at (p117) {117};
+\node[spare] at (p118) {118};
+\node[spare] at (p119) {119};
+\node[spare] at (p120) {120};
+\node[spare] at (p121) {121};
+\node[spare] at (p122) {122};
+\node[spare] at (p123) {123};
+\node[spare] at (p124) {124};
+\node[spare] at (p125) {125};
+\node[spare] at (p126) {126};
+\end{tikzpicture}\par\smallskip
+{\small\textcolor{green}{\textbf{Data}}\quad
+\textcolor{blue}{\textbf{X readout}}\quad
+\textcolor{accent}{\textbf{Z readout}}\quad
+\textcolor{green}{Pale circles for relays}\quad
+\textcolor{soft}{Grey for unused sites}}
+\end{center}
+\noindent{\small\textbf{Figure 6.} A different use of the same graph. Thirteen data sites and twelve readout sites form a distance-three planar patch. The highlighted edges reach them through forty relay sites. Numbers are archived hardware labels. A colored edge denotes use during the round, with its time and direction given in \texttt{schedule.csv}.}
+
+\rod{Coordinates for Figure 6}
+Use rows starting at $18,37,56,75,94$ and offsets $1,3,5,7,9$ within each row. Between consecutive rows the vertical connectors have offsets congruent to two or zero modulo four, alternately. Each selected offset has a unique adjacent connector offset. A vertical path goes one step along its row, two across and one back. A horizontal path takes two steps. The positions of the data and the two check types are determined by the parity convention on the next page.
+
+The dense block packings and the routed patch use the chip in different ways. A block certificate accounts for every physical site but reserves no measurement ancillas. Figure~6 trades density for a concrete syndrome circuit. It protects one logical qubit and uses a separate allocation of the 127 sites.
+\newpage
+\section{Planar patches and measurement schedules}\label{sec:patch}
+This section supplies implementations for one family. It uses the planar surface code and the usual circuit propagation rules~\cite{DKLP,Fowler}. Low-degree layouts with flags and subsystem checks were studied by Chamberland et al.~\cite{Chamberland}. Vezvaee et al.~\cite{Vezvaee} report device experiments with a different heavy-hex embedding. Our comparison uses a fixed abstract clock on undirected edges.
+
+\subsection{Data, readout and distance}
+Let $s=2d-1$ with $d\ge3$. On the square $0\le x,y<s$, use sites with $x+y$ even as data. Use the other sites as check centers. At odd $x$ take the product of $X$ on the grid neighbors, and at odd $y$ use $Z$. There are $d^2+(d-1)^2$ data and $2d(d-1)$ checks.
+
+This is~\eqref{eq:hgp} for two length-$d$ repetition matrices with consecutive-pair rows. The even--even and odd--odd sites are the two data blocks. Hence~\eqref{eq:params} gives one logical qubit and distance $d$. Each column on the even--even sites supports a logical $X$, and each row supports a logical $Z$. Each string commutes with the checks and crosses each perpendicular string once. Since $k=1$, all representatives of a given type agree modulo stabilizers. On an $a$ by $b$ rectangular grid disjoint patches give
+\[
+             k_G(1,d)\ge \lfloor a/s\rfloor\,\lfloor b/s\rfloor .
+\]
+This holds at finite distance including boundaries. At fixed radius a square grid sequence still has zero rate at growing distance, by peeling into bounded squares.
+
+\begin{center}
+\begin{tikzpicture}[x=.79cm,y=-.79cm,
+ q/.style={circle,fill=green,inner sep=0pt,minimum size=3.1mm},
+ check/.style={rectangle,inner sep=0pt,minimum size=4.7mm,text=white,font=\sffamily\scriptsize\bfseries}]
+ \foreach \a in {0,1,2,3,4}{
+   \draw[soft!50] (0,\a)--(4,\a);
+   \draw[soft!50] (\a,0)--(\a,4);
+ }
+ \draw[blue,line width=1.25pt] (0,0)--(0,4);
+ \draw[accent,line width=1.25pt] (0,0)--(4,0);
+ \foreach \a in {0,2,4}{
+   \foreach \b in {0,2,4} \node[q] at (\a,\b) {};
+   \foreach \b in {1,3}{
+     \node[check,fill=blue] at (\b,\a) {X};
+     \node[check,fill=accent] at (\a,\b) {Z};
+   }
+ }
+ \foreach \a in {1,3}{\foreach \b in {1,3}\node[q] at (\a,\b) {};}
+ \node[anchor=west,align=left,text width=9.6cm,font=\small] at (5.25,2) {\textbf{The $d=3$ patch.} Green dots are the thirteen data qubits. The colored lines join the data carrying a logical $Z$ across the top and a logical $X$ down the left. The strings share exactly one data qubit. The intervening squares are measurement sites. Figure~6 embeds this grid by replacing each grid edge with a physical path.};
+\end{tikzpicture}
+\end{center}
+
+\subsection{A heavy-hex family without a girth limit}
+Use the undirected heavy-hex graph of side $s$ in the rustworkx convention~\cite{RustHH}. Keep the $s^2$ grid positions as principal vertices. Insert a midpoint on each horizontal edge. Between rows $y$ and $y+1$ insert a connector for each $j\in\{0,\ldots,s\}$ of parity $y$. For $0<j<s$ join the two midpoints between columns $j-1$ and $j$ through this connector. At $j=0,s$ join the two end vertices on the corresponding side through it. The site count is
+\[
+          N=s^2+s(s-1)+(s^2-1)/2=(5s^2-2s-1)/2.
+\]
+Principal sites have degree at most two and midpoints at most three. Put midpoints and end connectors on one side of a bipartition, principal sites and internal connectors on the other. Two midpoints share at most one principal site or one connector, never both. An end connector shares at most one neighbor with any other vertex on its side. Hence there are no triangles or four-cycles. The family has bounded girth, with twelve-cycles already present for $s=3$. The least radius at distance three is two. On sides $3,5,7,9,11,13$ a greedy scan of centers yields $3,10,20,35,54,76$ disjoint five-site blocks respectively.
+\newpage
+\subsection{Nearest-neighbor gates}
+A horizontal step between principal sites takes two edges. For a vertical step at column $x$ exactly one of $j=x,x+1$ has the required parity. Use that connector with its two midpoints, or the end route when $j=0,s$. This costs at most four edges. Thus the same distance-$d$ patch fits at check radius four. The static code fixes all sites outside the data. In the memory circuit these sites are available as readout qubits and relays.
+
+\rod{Schedule}
+First measure all $X$ checks. Prepare their centers in $|+\rangle$, apply CNOTs with the center as control, then measure in the $X$ basis. Next measure all $Z$ checks using $|0\rangle$, data controls and $Z$ readout. Within each type process north, east, south and west in that cyclic order, omitting missing neighbors. Each direction is a matching. Horizontal paths use separate midpoints. In a vertical direction distinct centers in one row are two or more columns apart and use different connectors. Distinct center rows are at least two rows apart. Thus paths within a direction are vertex-disjoint. Figure~6 has the same property.
+
+\rod{Relay circuit}
+For a length-$L$ path $q_0,\ldots,q_L$ from control to target, initialize the internal wires to zero. Apply CNOTs $q_i\to q_{i+1}$ for $i=0,\ldots,L-1$, then for $i=L-2,\ldots,0$. On basis inputs this XORs the control into the target and restores the internal zeros, hence gives the coherent gate by linearity. Discard the relays after the return and prepare them afresh for each use. The depth is $2L-1$ CNOT layers. Within a batch all routes start together. Endpoints of shorter routes wait.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Host & $d$ & Sites & Data & CNOTs & Layers & Ticks & Idles\\
+\midrule
+Square &3&25&13&40&8&12&124\\
+Heavy-hex &3&57&13&184&40&52&1,004\\
+Brisbane &3&127&13&200&40&52&1,044\\
+Square &5&81&41&144&8&12&364\\
+Heavy-hex &5&193&41&688&40&52&3,300\\
+Square &7&169&85&312&8&12&732\\
+Heavy-hex &7&409&85&1,512&40&52&6,940\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 2.} Resources per syndrome round. Layers count only CNOTs. A tick is one parallel preparation, gate or measurement step. Each idle counts one live wire for one waiting tick. Unused wires have no role in this noise model.
+
+The square uses eight gate layers and four preparation or measurement ticks. Each routed type uses $2\cdot3+2\cdot7=20$ gate layers and four relay preparations in addition to its own preparation and readout. These are constructive upper bounds on depth. The comparison assumes equal tick durations and bidirectional CNOTs. The file \texttt{schedule.csv} records each operation at $d=3$, including its tick. For instance the $X$ readout at site 21 in Figure~6 drives the data at site 23 through site 22. Its eastward batch uses $21\to22$, $22\to23$, $21\to22$ after resetting 22.
+\newpage
+\section{Decoding a noisy memory}\label{sec:noise}
+Begin with an arbitrary encoded state, known zero syndrome and clean auxiliaries. Run $T\ge1$ noisy rounds and append one perfect measurement of the data syndrome. This final boundary is an assumption on the memory experiment. It is not charged to the schedule. A fault is a Pauli after a CNOT or on a live idle, an orthogonal preparation or a flipped readout. Separate $X$ and $Z$ components, allowing correlation between them. The detector at time $t$ is a check report XOR its preceding report, including the final time $T+1$.
+
+\begin{thm}[Memory distance for the schedules]\label{th:memory}
+On the two patch families of Section~\ref{sec:patch}, and on the placement in Figure~6, the minimum number of faulty locations with zero detector record and a nontrivial final logical Pauli is $d$. In each Pauli sector every elementary fault has at most two detectors. Minimum-cardinality matching in the two sectors corrects every pattern on at most $\lfloor(d-1)/2\rfloor$ faulty locations.
+\end{thm}
+\begin{proof}
+A faulty relay path reduces to an endpoint Pauli after the ideal CNOT. Propagate the fault through the remaining Clifford gates of the path. The ideal output is a product with clean internal wires, and a Pauli on these wires is discarded. Other paths in the batch are disjoint. This also covers relay preparation and idle faults.
+
+\rod{Spatial support}
+Consider the $X$ component. A data $X$ can flip a $Z$ report, but cannot spread to other data. A fault on an $X$ readout control can put $X$ on a suffix of its neighbors, with the current neighbor included or excluded by a simultaneous data fault. An $X$ on a $Z$ readout target does not spread. Thus the final $X$ error from one fault meets at most one even--even row. The same statement for $Z$ uses columns. This property persists through later rounds because auxiliary wires are prepared anew.
+
+If all detectors vanish, the perfect last report gives zero final syndrome. A nontrivial $X$ component must pair oddly with every one of the $d$ logical $Z$ rows. At least $d$ locations are needed. The column argument is identical. Conversely take $d$ data idles during the last readout and insert a full logical string. Every report is unchanged.
+
+\rod{Detector pairs}
+A data site is incident to at most two opposite checks. A persistent flip changes each incident report for the first time in the current or next round, producing one detector at that check. A readout flip alone changes two successive differences. If a data and readout fault coincide at their common CNOT, the data fault is after the gate. The readout flip cancels the next detector at that check and moves it to the current time. At most two detectors remain.
+\newpage
+For a propagated $X$ suffix, all affected data change before the $Z$ subround. A propagated $Z$ suffix occurs after the $X$ subround. Thus the affected opposite checks sample the suffix at the same time. A suffix on a weight-three check is equivalent to at most one data error modulo that stabilizer. On a weight-four check the only additional case is two consecutive neighbors. They share the opposite check at their common corner if it is present. In the interior this cancels two incidences. At an absent corner each has at most one remaining incidence. Either way at most two detectors result.
+
+\rod{Recovery}
+Give each nonzero sector signature an edge between its two detectors, or a separate free leaf if it has just one detector. Label the edge by the final commutation bit with one fixed perpendicular logical string. A zero-detector signature has zero label, and equal endpoints have equal labels, since a difference of at most two elementary effects cannot be logical for $d\ge3$. Here the row argument applies to formal sums as well, even if their locations coincide. Merge identical signatures.
+
+In each sector find a minimum edge set whose odd detector vertices are precisely the observations, with no constraint at the leaves. Equivalently pair defects by shortest paths allowing matches to the boundary. This is the usual minimum-weight matching reduction~\cite{DKLP,Fowler}. Use the resulting sum of edge labels and the known final syndrome for a Pauli frame. Those bits determine the recovery class since $k=1$.
+
+With $f$ faults the actual edge set after parity cancellation has at most $f$ edges per sector. A minimum solution has at most as many. Their difference has zero detectors, and a wrong frame gives odd logical label in some sector. By the row or column argument its length is at least $d$, so $2f\ge d$.
+\end{proof}
+
+\subsection{An explicit sufficient noise condition}
+Assume independent faulty locations, each with probability at most $p$, with arbitrary Pauli distributions at those locations. The following path count follows the approach of Dennis et al.~\cite{DKLP}. We give conservative constants so the role of the extra routing is visible. Let
+\[
+ D=14,\qquad
+ M=\begin{cases}
+ 216&\text{for the square schedule},\\
+ 5832&\text{for the relay schedules}.
+ \end{cases}
+\]
+\begin{prop}[Finite memory bound]\label{pr:prob}
+For $u=2\sqrt{DMp}<1$ the failure probability of the preceding decoder satisfies
+\[
+       P_{\rm fail}\le
+       2(1+D)d(d-1)(T+1)\,\frac{u^d}{1-u}.
+\]
+In particular a polynomial number of rounds has vanishing failure probability at fixed $p<1/(4DM)$ on the corresponding growing families.
+\end{prop}
+\newpage
+\begin{proof}
+First bound the number of distinct sector edges incident to a detector. Each of its at most four data sites contributes a simultaneous spatial pair and at most one time-offset pair. Indeed the order in which the two checks visit that site is fixed. A data change before both or after both gives a simultaneous pair. A change between them places the later check one time step earlier in the detector record. A joint readout flip at the visiting CNOT gives the same possibilities. A site with just one incident check uses a free leaf. There are also at most two vertical readout edges. Finally at most four opposite centers lie diagonally adjacent to this check. Each has at most one additional pair from a two-site suffix, since the complementary prefix has the same syndrome. Thus the degree is bounded by $8+2+4=D$. This includes the first and closing times.
+
+For each edge $e$ let $p_e$ be the sum over locations of the probabilities of producing its signature in that sector. At a fixed detector, a contributing fault can arise only in that round or the preceding one. In either round the possible effective locations touch the measured center, one of at most four neighboring data sites or one of at most four opposite centers acting on them. A fault on another readout of the measured type cannot propagate the relevant error to these sites. There are at most nine wires to charge. On the square each has twelve ticks. On a routed wire, in each of eight directions charge all locations on its path, at most five wires for at most eight ticks including preparation. Charge four more ticks for readout and center preparation. Consequently
+\[
+          \sum_{e\ni v}p_e\le Mp,\qquad
+          M=2\cdot9\cdot12\quad\text{or}\quad 2\cdot9(8\cdot5\cdot8+4).
+\]
+For distinct edges the probability all occur in the actual parity set is at most the product of their $p_e$. Assign each a distinct realizing location, sum the independent probabilities and then drop the distinctness restriction in this sum. No independence of adjacent edges or of the two Pauli sectors is required.
+
+A failing symmetric difference decomposes into simple cycles and paths between leaves. One component of this decomposition has odd label and length $\ell\ge d$. At least half its edges are actual, since otherwise flipping the decoder solution on that component would shorten it. Mark $\lceil\ell/2\rceil$ actual steps. From a given start vertex the sum over walks with those marked positions is bounded by
+\[
+            (Mp)^{\lceil\ell/2\rceil}D^{\lfloor\ell/2\rfloor}.
+\]
+Indeed each marked step costs at most $Mp$ after summing possible continuations, each other step at most $D$. This relaxes the sum of products for simple paths to a sum of nonnegative weights over walks. There are at most $2^\ell$ marking choices and at most $(1+D)d(d-1)(T+1)$ vertices including leaves per sector. Summing both geometric tails proves the bound.
+\end{proof}
+The sufficient values are about $8.27\cdot10^{-5}$ and $3.06\cdot10^{-6}$. This estimate is a lower guarantee for a memory model with perfect closure. It gives neither a fitted threshold nor a calibrated prediction for a particular processor.
+\newpage
+\subsection{Exact two-fault calculation at distance three}\label{sec:pairs}
+Take three noisy rounds with common location probability $p$. At a faulty CNOT choose uniformly among the 15 nonidentity Paulis and at a faulty idle among $X,Y,Z$. A faulty preparation gives the orthogonal state and a faulty measurement flips the reported bit. This is a joint calculation of logical $X$ \emph{or} $Z$ failure. Ties in each sector are resolved in favor of a zero commutation bit with the top row or left column. Only solutions of size at most two are needed for the calculation. For larger records any minimum solution suffices.
+
+\rod{Enumeration}
+Represent each location by fifteen equally likely nonidentity fault choices, repeating each idle choice five times and each preparation or readout flip fifteen times. Let $L$ be the number of locations and let $A$ count the failing choices over unordered pairs of different locations. Single faults always decode correctly. With $q=1-p$ set
+\[
+  F_2=\frac{A}{225}p^2q^{L-2},\qquad
+  R_3=1-q^L-Lpq^{L-1}-\binom L2 p^2q^{L-2}.
+\]
+Conditioning on the number of faults gives the exact enclosure
+\[
+                  F_2\ \le\ P_{\rm fail}\ \le\ F_2+R_3 .
+\]
+The two-fault term includes every way of producing a given syndrome. The tail deliberately counts every pattern with at least three faults in the upper bound.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Host & $L$ & $A$ & $225\binom L2$ & Bounds at $p=10^{-5}$\\
+\midrule
+Square &564 & 3,645,775 & 35,722,350 & $[1.61,1.65]\cdot10^{-6}$\\
+Heavy-hex &3,852 &110,076,866 &1,668,830,850 & $[4.70,5.64]\cdot10^{-5}$\\
+Brisbane &4,044 &116,712,802 &1,839,362,850 & $[4.98,6.06]\cdot10^{-5}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent\textbf{Table 3.} Outward-rounded bounds per three-round memory experiment. The square and the two routed intervals are disjoint at this $p$. The two routed intervals overlap. Their ordering cannot be inferred from these bounds.
+
+\rod{Cross-checks}
+The verifier propagates output masks backwards through Clifford gates. At distance three it also propagates all single faults forwards in packed binary columns, first collecting raw reports and only then differencing them. The joint histograms agree. One pair count aggregates all signatures and subtracts pairs from a common location. A second groups identical location distributions and adds cross-group and within-group terms separately. Both recover the integers above.
+
+For $T=d$ the two layouts have identical sets of distinct labeled sector edges at each tested $d$. There are 97, 561 and 1,681 per sector for $d=3,5,7$. A shortest odd-label walk on the two-sheeted graph gives distances $3,5,7$ in both sectors. The Brisbane patch has the same 97 edges per sector. The numbers of physical ways to realize them differ substantially. This explains why preserving distance alone does not preserve the failure probability.
+
+\setcounter{table}{3}
+\newpage
+
 \section{Finite verification}\label{sec:finite}
 \subsection{Localization, deletion and product checks}
 The command \verb|python3 check.py --check data| reproduces Table~\ref{tab:cases} by binary elimination and enumeration. These finite checks complement the proofs above.
@@ -969,23 +1736,25 @@ Graph-state normal forms under local Clifford operations and the codeword stabil
 The bundle construction uses known twisted products~\cite{HHO}. The upper bound quantifies over every admissible local stabilizer presentation, including those unrelated to the construction. The two substantive issues are cutting in overlapping charts without compatible global coordinates and fitting a code to the supplied sites for every assignment of edge automorphisms. No priority claim is made for standard ingredients or for the five-qubit code.
 
 \rod{The remaining geometric question}
-The single-host optimization is exact but potentially expensive. It remains open here whether zero rate admits an equivalent criterion using only bounded-fiber projections after sparse deletions, or a comparable efficient geometric test. The model concerns local generating supports. It places no bounds on measurement depth, routing of physical gates, decoding time or fault-tolerance thresholds.
+The single-host optimization is exact but potentially expensive. It remains open here whether zero rate admits an equivalent criterion using only bounded-fiber projections after sparse deletions, or a comparable efficient geometric test. The circuit results concern a specific memory schedule. They leave open optimized routing, decoding latency, noisy closure, leakage and calibration-dependent performance.
 
 \rod{Which conclusions depend on the radius?}
 The finite optimum $k_G(r,d)$ specifies a check radius and a distance target simultaneously. The asymptotic rates optimize over fixed radii, with the choice made before letting the distance grow. A family with rate one in that convention may require impractically large neighborhoods to attain a small prescribed loss. The constant 18 in Theorem~\ref{th:circle} comes from an explicit placement. Its optimal value is unknown.
 
 \subsection*{Reproducibility}
-The PDF includes the three verification programs as plain-text attachments with a final \texttt{.txt} extension and twelve data files. In a PDF reader with an attachments panel, save these files together. Remove the final \texttt{.txt} from the three program names and place the CSV and JSONL files in a subdirectory named \texttt{data}. From the directory containing the programs run
+The PDF includes five verification programs as plain-text attachments with a final \texttt{.txt} extension and nineteen data files. In a PDF reader with an attachments panel, save these files together. Remove the final \texttt{.txt} from the five program names and place the CSV and JSONL files in a subdirectory named \texttt{data}. From the directory containing the programs run
 \begin{center}
 \begin{tabular}{@{}l@{}}
  \texttt{python3 check.py --check data}\\
- \texttt{python3 cut\_test.py --check data}
+ \texttt{python3 cut\_test.py --check data}\\
+ \texttt{python3 hardware.py --check data}\\
+ \texttt{python3 width.py --check data}
 \end{tabular}
 \end{center}
-Both programs use the Python standard library. The tables were checked with CPython 3.12. A \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/154}{repository copy with sources and review notes} is available through the pull request. The finite computations are diagnostics and do not establish priority or substitute for proof.
+All programs use the Python standard library. The tables were checked with CPython 3.12. A \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/154}{repository copy with sources and review notes} is available through the pull request. The finite computations are diagnostics and do not establish priority or substitute for proof.
 
 \subsection*{Research roles and AI use}
-Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs, suggested peeling small sets for an upper bound and requested the single-host extension. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
+Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs, suggested peeling small sets for an upper bound and requested finite designs and circuit tests on individual chips. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
 \newpage
 \begingroup
 \setlength{\parskip}{2pt}

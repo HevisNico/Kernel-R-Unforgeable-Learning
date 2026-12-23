@@ -1,6 +1,6 @@
 # Local stabilizer codes on graphs and their Cartesian products
 
-**Kernel R · Research preprint · 22 December 2026**
+**Kernel R · Research preprint · 23 December 2026**
 
 [Paper](paper.pdf) · [LaTeX source](paper.tex) · [Bibliography](references.bib) · [Prior work and attribution](PRIORITY.md) · [Internal proof review](REVIEW.md) · [Search log](searches.csv)
 
@@ -26,6 +26,25 @@ On five sites a full ball or two distinct four-site balls are necessary and suff
 
 The geometric results also cover cycle fibers joined by arbitrary rotations and reflections over a high-girth base. At fixed radius and bounded degree, all admissible stabilizer codes satisfy $kd=O(N)$. An explicit CSS placement attains this order for a regular base of fixed degree at least three when the fiber length $m\ge 6$ satisfies $\lfloor m/2\rfloor\le\operatorname{girth}(T)/5$ and the base girth exceeds ten.
 
+### Finite layouts and noisy memory
+
+[Theorem 19](paper.pdf#page=23) rules out a distance-three stabilizer code encoding even one qubit on any radius-one host of maximum degree three without triangles or squares. At radius two a component of size at least five always suffices. The obstruction allows repeated centers and arbitrary Pauli generators. Noncommuting gauge measurements fall outside it.
+
+The [archived Brisbane graph](data/brisbane.csv) has 127 sites and 144 undirected couplings. The following placements use the same graph with different radius and distance targets. Each lower certificate is a tensor product on disjoint data supports, with every spare site counted.
+
+| Radius | Distance | Logical qubits achieved | Construction |
+| ---: | ---: | ---: | --- |
+| 1 | 3 | 0 | Exact obstruction |
+| 2 | 3 | 25 | Perfect five-qubit blocks |
+| 4 | 3 | 49 | Length-15 Hamming blocks |
+| 6 | 3 | 84 | Length-31 Hamming blocks |
+| 6 | 5 | 44 | Length-31 BCH blocks |
+| 6 | 6 | 30 | Extended length-32 BCH blocks |
+
+At radius two and distance three the weighted incidence argument gives an upper bound of 90. The lower certificates do not establish the optimum for any of the positive rows. The [routed memory](paper.pdf#page=29) is a separate one-logical-qubit layout. Its nearest-neighbor syndrome circuit on the Brisbane topology uses 13 data, 12 readouts and 40 relay sites. No hardware experiments were performed.
+
+[Theorem 20](paper.pdf#page=26) gives exact design by dynamic programming given a tree decomposition covering the allowed balls. Its dependence on bag size is very large. The supplied path implementation and the whole-block matching procedure serve different tasks. A failed matching with prescribed centers cannot rule out a code.
+
 ## Reading guide
 
 | Pages | Contents |
@@ -40,8 +59,13 @@ The geometric results also cover cycle fibers joined by arbitrary rotations and 
 | [16–17](paper.pdf#page=16) | Five-site classification and asymptotic cut test |
 | [18–19](paper.pdf#page=18) | Independent cuts inside overlapping regions and the bundle bound |
 | [20–22](paper.pdf#page=20) | Cycle fibers, geometric placement, commutation and distance |
-| [23–24](paper.pdf#page=23) | Reproducible finite checks |
-| [25–27](paper.pdf#page=25) | Scope, research roles and bibliography |
+| [23–25](paper.pdf#page=23) | Finite incidence bound, exact one-hop obstruction and proof |
+| [26–27](paper.pdf#page=26) | Bounded-width design, the path solver and matching certificates |
+| [28–29](paper.pdf#page=28) | Fixed Brisbane graph, block parameters and a separate routed patch |
+| [30–31](paper.pdf#page=30) | Square and heavy-hex placements, scheduling and resources |
+| [32–35](paper.pdf#page=32) | Decoder, circuit distance, sufficient noise condition and finite failure bounds |
+| [36–37](paper.pdf#page=36) | Earlier finite checks on products, cuts and twists |
+| [38–41](paper.pdf#page=38) | Scope, reproducibility, research roles and bibliography |
 
 The manuscript is a proposal for review. Its proofs have not been independently refereed or formalized in Lean. The accompanying computations concern finite identities and counterexamples. They establish no asymptotic claim by extrapolation.
 
@@ -53,15 +77,29 @@ Run the following from the repository root with Python 3.10 or later. Only the s
 cd papers/stabilizer-products
 python3 check.py --check data
 python3 cut_test.py --check data
+python3 width.py --check data
+python3 hardware.py --check data
 ```
 
 The [driver](check.py) runs the original tests and the [extended checks](extended_checks.py). It regenerates nine files in memory, compares each with the tracked bytes and exits with an error on any mismatch. To write results to a separate directory, run `python3 check.py --write reproduced`. The program uses explicit checks even under `python3 -O`. It performs no network requests.
 
 The [single-host tests](cut_test.py) compare two enumerations on all labeled hosts up to four vertices, test the five-vertex classification, certify a 144-site toric witness, and check twisted incidences. Use `python3 cut_test.py --demo` for the printed five-site example. The full command regenerates and compares three additional files. The function `optimum(G, r, d, css=False)` is an exhaustive solver for tiny instances with graphs represented by adjacency bitmasks.
 
+The [width solver](width.py) uses a moving window and bit sets to compute both optimum values on narrow orders. The function `sweep(graph, r, d, css=False, width_limit=3)` returns the optimum, largest window, largest number of states retained after forgetting and number of cached transfers. Vertex order is the supplied numbering. Even an easy graph can have a wide order. It reads `hosts.csv` in the verification run for comparison with the two earlier methods. The underlying sweep does not use those answers. The test includes a 1,000-site path and 100 connected four-site stars.
+
+The [hardware checks](hardware.py) reconstruct the graphs, verify placements and CSS matrices, generate the CNOT layers, and propagate every single-location Pauli in a memory with a perfect final syndrome. The distance-three calculations also use a forward simulator and two joint pair counts. The decoder uses minimum numbers of sector edges, resolving logical-bit ties to zero for the pair calculation. The implementation tabulates weights up to two and computes the shortest odd-label walk. It does not provide a streaming decoder. The sufficient noise condition uses an analytic path count.
+
+Run the generators without `-O` to retain assertions. To regenerate the new tables in a separate directory, create that directory, run `cut_test.py --write` with that directory first to supply `hosts.csv`, then use `width.py --write` and `hardware.py --write` with the same destination.
+
+### Coupling data and clock model
+
+[The source configuration](https://github.com/Qiskit/qiskit-ibm-runtime/blob/7a99d12423c21a34253342db5a3faf63ab0f8b6e/qiskit_ibm_runtime/fake_provider/backends/brisbane/conf_brisbane.json) is Qiskit IBM Runtime's archived `ibm_brisbane` version 1.1.79. The verifier constructs the undirected graph from row starts and connectors. Sorting both endpoints of the 144 original entries and sorting the list reproduces [brisbane.csv](data/brisbane.csv). The analysis ignores native gate direction, calibration, inactive couplers, leakage, crosstalk and hardware-specific operation durations. The ideal heavy-hex family uses the [rustworkx convention](https://docs.rs/rustworkx-core/latest/src/rustworkx_core/generators/heavy_hex_graph.rs.html). Its side parameter is distinct from code distance.
+
+One tick is a parallel preparation, CNOT or readout layer. A live site waiting in that layer receives one idle location. A clean relay is reset for each path and discarded after its return. The syndrome centers are active only during their own subround. The final syndrome is exact and outside the noisy location count. The probability column uses identical independent location rates, uniform nonidentity CNOT and idle Paulis, and flipped preparations or readout bits. A reported interval includes all possible contributions from three or more faults via a binomial tail. Decimal columns are rounded for display. Exact integer counts and the formula on page 35 determine the bounds.
+
 ### Data and conventions
 
-All data are generated here. No hardware runs, measurements or external datasets are involved. CSV files have a header, comma delimiters, and LF endings. A binary Pauli is stored as a nonnegative integer on $2n$ bits with the $X$ coordinates in the low $n$ bits and $Z$ coordinates in the next $n$. Bit zero indexes the first qubit. Phases do not affect any test.
+Apart from the archived topology, the files contain deterministic mathematical examples and calculations. CSV files have a header, comma delimiters, and LF endings. A binary Pauli is stored as a nonnegative integer on $2n$ bits with the $X$ coordinates in the low $n$ bits and $Z$ coordinates in the next $n$. Bit zero indexes the first qubit. Phases do not affect any test.
 
 | File | Interpretation |
 | --- | --- |
@@ -79,6 +117,18 @@ All data are generated here. No hardware runs, measurements or external datasets
 | [product_pairs.csv](data/product_pairs.csv) | Histogram for the full $362 \times 362$ set of ordered pairs. The first six columns give the matrix sizes, logical dimension and $X$ distance. The last two give the $Z$ distance and the number of pairs. These pairs include the 362 repetition examples in [products.csv](data/products.csv). |
 
 The cycle sampler uses seed `22122026` with Python's `random.Random`. For case $j=0,\ldots,299$ it uses radius $r=1+(j\bmod 2)$ and length $4r+1+(j\bmod 4)$. Each vertex has one to three qubits. Of $8n$ candidate draws it retains nonzero Paulis supported in the chosen ball and commuting with the previously retained list. Dependencies are allowed. The recorded inputs allow inspection independently of random-number generator versions.
+
+#### Width and hardware files
+
+| File | Contents |
+| --- | --- |
+| [width.csv](data/width.csv) | Exact path sweeps on 101 small host–distance pairs per class, four path tests and a chain of stars. |
+| [brisbane.csv](data/brisbane.csv) | Undirected couplers with original labels and smaller endpoint first. |
+| [placements.csv](data/placements.csv) | Five-site blocks inside two-balls. The first field is the ideal side or Brisbane. A center need not be a member. |
+| [blocks.csv](data/blocks.csv) | Saturating assignments for larger Brisbane blocks. Sort sites in each block to assign matrix columns. Length 31 has two alternative component codes. |
+| [schedule.csv](data/schedule.csv) | Full distance-three clock schedules. CX lists control then target. PX and PZ prepare positive eigenstates. MX and MZ read them out. I denotes a waiting live wire. |
+| [circuits.csv](data/circuits.csv) | Resource columns through idle count are per round. Locations, Pauli cases and sector edge counts cover all noisy rounds with perfect closure. |
+| [pairs.csv](data/pairs.csv) | Exact bad-ticket and total-ticket counts with numerical lower and upper expressions for four independent location rates. |
 
 ### Interpreting the extended checks
 
@@ -107,4 +157,4 @@ pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 ```
 
-The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The build reads the three Python source files and twelve tracked data files as attachments. It does not execute Python. Some browser PDF viewers hide attachments. In a reader with an attachments panel, extract all 15 files. Remove the final `.txt` from the three program names, put the twelve CSV and JSONL files in `data/`, and run both commands above from the programs' directory.
+The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The build reads the five Python source files and nineteen tracked data files as attachments. It does not execute Python. Some browser PDF viewers hide attachments. In a reader with an attachments panel, extract all 24 files. Remove the final `.txt` from the five program names, put the nineteen CSV and JSONL files in `data/`, and run all four commands above from the programs' directory.
