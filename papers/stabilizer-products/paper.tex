@@ -95,6 +95,10 @@
 \embedfile[filespec={pairs.csv},mimetype={text/plain},desc={Finite verification data}]{data/pairs.csv}
 \embedfile[filespec={placements.csv},mimetype={text/plain},desc={Finite verification data}]{data/placements.csv}
 \embedfile[filespec={schedule.csv},mimetype={text/plain},desc={Finite verification data}]{data/schedule.csv}
+\embedfile[filespec={brisbane.py.txt},mimetype={text/plain},desc={Verification and general construction}]{brisbane.py}
+\embedfile[filespec={brisbane49.csv},mimetype={text/plain},desc={Pure matching patch with fixed leaves}]{data/brisbane49.csv}
+\embedfile[filespec={brisbane50.csv},mimetype={text/plain},desc={Unrestricted witness on 127 sites}]{data/brisbane50.csv}
+\embedfile[filespec={cover.json},mimetype={text/plain},desc={Integer lower bound for the covering problem}]{data/cover.json}
 \color{ink}
 \thispagestyle{first}
 \noindent{\sffamily\small\color{green}\textbf{KERNEL R}\hfill RESEARCH PREPRINT\quad /\quad 23 DECEMBER 2026}\par
@@ -106,7 +110,7 @@
 \end{center}
 \begin{abstract}
 \noindent
-Place one qubit at each vertex and require each stabilizer generator to fit in a ball. On the Cartesian product of a bounded-degree sequence $\G$ and a fixed-degree regular sequence of diverging girth and degree at least three, the optimal rate at growing distance, optimized over fixed radii, is the locally expanding fraction $\theta(\G)$. We give a matching CSS construction, a formula for powers and a sharp order bound for twisted cycle fibers. On one host we give an exact cut criterion and an algorithm for bounded treewidth. A graph of maximum degree three without triangles or four-cycles admits no radius-one stabilizer code encoding a qubit at distance three. On the 127-site Brisbane graph, radius two already permits 25 logical qubits at that distance. For a separate surface-code placement we prove circuit distance with a perfect final syndrome and quantify the cost of routing under independent Pauli faults.
+Place one qubit at each vertex and require each stabilizer generator to fit in a ball. On the Cartesian product of a bounded-degree sequence $\G$ and a fixed-degree regular sequence of diverging girth and degree at least three, the optimal rate at growing distance, optimized over fixed radii, is the locally expanding fraction $\theta(\G)$. We give a matching CSS construction, a formula for powers and a sharp order bound for twisted cycle fibers. On one host we give an exact cut criterion and an algorithm for bounded treewidth. A graph of maximum degree three without triangles or four-cycles admits no radius-one stabilizer code encoding a qubit at distance three. At radius two and distance three we bound the 127-site Brisbane optimum between 50 and 60. On subdivisions of graphs of girth at least five with degrees in $[2,b]$, $b\ge3$, we prove the sharp rate $b^2/((b+1)(b+2))$ for a class of matching presentations at radius two and distance three. For a separate surface-code placement we prove circuit distance with a perfect final syndrome and quantify the cost of routing under independent Pauli faults.
 \end{abstract}
 
 \section{Introduction}
@@ -1039,10 +1043,12 @@ We use the archived Qiskit configuration for \texttt{ibm\_brisbane}, version 1.1
 \small
 \begin{tabular}{@{}rrrrl@{}}
 \toprule
-Radius & Target $d$ & Achieved $k$ & $k/127$ & Block placement\\
+Radius & Target $d$ & Achieved $k$ & $k/127$ & Construction\\
 \midrule
 1 & 3 & 0 & 0 & Exact obstruction\\
 2 & 3 & 25 & 19.7\% & $25$ perfect five-site blocks\\
+2 & 3 & 49 & 38.6\% & Optimal in the matching class\\
+2 & 3 & 50 & 39.4\% & General Pauli placement\\
 4 & 3 & 49 & 38.6\% & $7$ Hamming blocks of length $15$\\
 6 & 3 & 84 & 66.1\% & $4$ Hamming blocks of length $31$\\
 6 & 5 & 44 & 34.6\% & $4$ BCH blocks of length $31$\\
@@ -1050,10 +1056,10 @@ Radius & Target $d$ & Achieved $k$ & $k/127$ & Block placement\\
 \bottomrule
 \end{tabular}
 \end{center}
-\noindent\textbf{Table 1.} Each row is a separate design. Only the first gives the optimum. For example $b_2=7$, so Proposition~\ref{pr:weights} gives $25\le k_G(2,3)\le90$. The 25 blocks saturate the count $\lfloor127/5\rfloor$ for disjoint five-site blocks. A general stabilizer need not factor that way.
+\noindent\textbf{Table 1.} Each row is a separate design. Only the first entry determines the unrestricted optimum. Disjoint perfect blocks saturate $\lfloor127/5\rfloor$. Theorem~\ref{th:brisbane} on page~\pageref{th:brisbane} proves $50\le k_G(2,3)\le60$ and separates the matching optimum from the larger design.
 
 \subsection{How to verify the entries}
-For the 25 five-site blocks use $XZZXI$ and its first three cyclic shifts in sorted site order. All four checks fit around the indicated center, even if it belongs to another block. The two remaining sites are fixed. The other codes are standard CSS constructions~\cite{SteaneSimple,GrasslBCH}. For length $2^m-1$ take all distinct nonzero $m$-bit columns in increasing order and use the same matrix for both types of checks. For $m=4,5$ the rows have even weights and pairwise even intersections. They are independent and the kernel has distance three. A triple summing to zero has odd weight and so lies outside the row span. This gives $k=2^m-1-2m$.
+For the 25 five-site blocks use $XZZXI$ and its first three cyclic shifts in sorted site order. All four checks fit around the indicated center, even if it belongs to another block. The two remaining sites are fixed. The rows for radii four and six use standard CSS constructions~\cite{SteaneSimple,GrasslBCH}. For length $2^m-1$ take all distinct nonzero $m$-bit columns in increasing order and use the same matrix for both types of checks. For $m=4,5$ the rows have even weights and pairwise even intersections. They are independent and the kernel has distance three. A triple summing to zero has odd weight and so lies outside the row span. This gives $k=2^m-1-2m$.
 
 For the length-31 BCH block take columns $(a,a^3)$ over $\mathbb F_{32}$, $a\ne0$, in the polynomial basis modulo $x^5+x^2+1$. For the extension include $a=0$ and prefix every column by one. Use the resulting binary matrix for both check types. Distinct nonzero elements cannot have a vanishing sum of both powers on a set of size one through four. For three elements summing to zero the sum of cubes is $ab(a+b)$, and for four it is $(a+b)(a+c)(b+c)$. The latter argument also allows zero. The extension requires even cardinality, ruling out five.
 
@@ -1480,9 +1486,303 @@ Wei et al.~\cite[Fig.~2]{WeiWeight} also consider an Eagle layout, asking for a 
 \noindent{\small\textbf{Figure 6.} A different use of the same graph. Thirteen data sites and twelve readout sites form a distance-three planar patch. The highlighted edges reach them through forty relay sites. Numbers are archived hardware labels. A colored edge denotes use during the round, with its time and direction given in \texttt{schedule.csv}.}
 
 \rod{Coordinates for Figure 6}
-Use rows starting at $18,37,56,75,94$ and offsets $1,3,5,7,9$ within each row. Between consecutive rows the vertical connectors have offsets congruent to two or zero modulo four, alternately. Each selected offset has a unique adjacent connector offset. A vertical path goes one step along its row, two across and one back. A horizontal path takes two steps. The positions of the data and the two check types are determined by the parity convention on the next page.
+Use rows starting at $18,37,56,75,94$ and offsets $1,3,5,7,9$ within each row. Between consecutive rows the vertical connectors have offsets congruent to two or zero modulo four, alternately. Each selected offset has a unique adjacent connector offset. A vertical path goes one step along its row, two across and one back. A horizontal path takes two steps. The positions of the data and the two check types are determined by the parity convention in Section~\ref{sec:patch}.
 
 The dense block packings and the routed patch use the chip in different ways. A block certificate accounts for every physical site but reserves no measurement ancillas. Figure~6 trades density for a concrete syndrome circuit. It protects one logical qubit and uses a separate allocation of the 127 sites.
+\newpage
+\section{Codes on subdivisions at radius two}\label{sec:subdiv}
+The same 127-site graph admits a much denser distance-three code than the five-site packing. The key is to let checks at neighboring centers share sites. We first give a general construction, then a bound that allows arbitrary centers and degeneracy. Both are finite results.
+
+\subsection{Which matchings work?}
+Let $H$ be a nonempty simple graph and form $S(H)$ by subdividing each edge once. Keep the original vertices as \emph{primary} sites. Write $q_{uv}$ for the inserted site on edge $uv$. For a matching $M$ in $H$ write $D$ for the set of unmatched or \emph{exposed} vertices. Consider presentations with exactly one independent generating row centered at each primary site and one at each $q_{uv}$ for $uv\in M$, and no other rows. Require purity through weight two, meaning that no nonidentity Pauli of weight one or two commutes with the entire list.
+
+\begin{thm}[Matching criterion]\label{th:matching}
+Suppose $\girth(H)\ge5$. A presentation of the specified form, pure through weight two, exists at radius two on $S(H)$ if and only if the following conditions hold.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+\item The minimum degree of $H$ is at least two.
+\item Distinct vertices of $D$ have distance at least three in $H$.
+\item If both ends of a matching edge have a neighbor in $D$, neither end has degree two.
+\end{enumerate}
+It encodes
+\[
+             k=|E(H)|-|M| \quad\text{on}\quad n=|V(H)|+|E(H)|.
+\]
+The explicit construction has distance exactly three. Thus, whenever this class is nonempty, its optimum is $|E(H)|$ minus the smallest size of a matching satisfying the three conditions.
+\end{thm}
+The matching selects check centers here. The matching used later to decode a syndrome is a separate problem. A sufficient condition for applying the construction on any larger host is an injective placement of the sites preserving the required center-to-support distances. Fix unused sites individually. Purity refers to the active patch in this case.
+
+\rod{Syndrome coordinates}
+For $m$ independent generators, write $x_i,z_i\in\F^m$ for their two binary columns on site $i$. They are the syndromes of $Z_i$ and $X_i$. Use the notation $p\wedge q=pq^\top+qp^\top$. Commutation and purity through weight two are respectively equivalent to
+\[
+ \sum_i x_i\wedge z_i=0,\qquad
+ \text{all $3n$ vectors } x_i,\ z_i,\ x_i+z_i\text{ are distinct and nonzero}.
+\]
+Indeed a zero syndrome gives a commuting Pauli and a repetition on two sites gives a commuting product. This is the established description by disjoint projective lines~\cite{BierGeometry,YuAll}. The extra condition here is that each column has zero coordinates outside the allowed centers.
+
+\newpage
+\subsection{Necessity and a boundary obstruction}\label{sec:necessity}
+Write $L_i=\langle x_i,z_i\rangle$. Purity means these are planes intersecting pairwise only in zero. Label row coordinates by $e_v$ at primary centers and $f_a$ at selected edges $a\in M$. An isolated primary site has only its own coordinate available. For a leaf $v$ joined to $w$, both $L_v$ and $L_{q_{vw}}$ lie in a space of dimension at most three. Its available coordinates are $e_v,e_w$ and at most one matching coordinate incident to $w$. Either case contradicts purity. Hence the minimum degree is at least two.
+
+Distinct neighbors of $v$ in $H$ have radius-two balls in $S(H)$ meeting only at $v$ by the girth condition. Their rows must commute there and so act along at most one axis. Therefore $L_v$ contains a nonzero vector supported on $e_v$ and, if $v$ is matched by $a$, possibly $f_a$. This follows by taking a nonzero linear combination of the two columns which cancels the neighboring rows.
+
+For $u\in D$ this vector is $e_u$. Two adjacent vertices $u,v$ cannot both belong to $D$, since $L_{q_{uv}}$ would lie in $\langle e_u,e_v\rangle$ and contain $e_u$. Suppose now that $v$ is matched by $a=vw$. Set
+\[
+ B_v=\langle e_v,f_a\rangle,\qquad W_a=\langle e_v,e_w,f_a\rangle.
+\]
+We have $L_{q_a}\subset W_a$, so $L_{q_a}$ meets $B_v$ nontrivially. For every $u\in D$ adjacent to $v$, $L_{q_{uv}}\subseteq B_v+\langle e_u\rangle$ also meets $B_v$ nontrivially. Together with $L_v$ these planes must occupy distinct nonzero vectors of $B_v$. There are only three. Thus $v$ has at most one exposed neighbor. This proves necessity.
+
+\rod{A further restriction at degree two}
+Suppose $vw\in M$ and both $v$ and $w$ have an exposed neighbor. Then neither endpoint can have degree two. To see this suppose $\deg v=2$ and let $u$ be its exposed neighbor. At each end of $a=vw$ the three nonzero vectors of the corresponding $B$ have all been used. Their common vector $f_a$ must belong to $L_{q_a}$, the only site common to the two lists. Hence $L_v$ and $L_{q_{uv}}$ meet $B_v$ in the two different lines generated by $e_v$ and $e_v+f_a$, in some order.
+
+The row $e_u$ must act on $v$, since otherwise $L_v$ and $L_{q_a}$ would both be planes in $W_a$. It also acts on $q_{uv}$, or that site's plane would coincide with $B_v$. At both sites, canceling coordinate $e_u$ gives the respective line just identified. At $v$ the cancellation also removes $e_w$, because the two neighboring rows commute there. The commutation bit of the rows $e_u,f_a$ at each site is precisely the $f_a$ coefficient of the surviving vector. These bits differ. Yet the two rows can overlap only at $v$ and $q_{uv}$. This contradicts commutation.
+
+This proves the three necessary conditions. The third is automatic at minimum degree three.
+\newpage
+\subsection{Explicit columns for the converse}\label{sec:columns}
+Assume all three conditions. Let $P=V(H)\setminus D$, let $a(v)$ denote the matching edge at $v\in P$, and put $f_v=f_{a(v)}$. Define
+\[
+             h_v=\sum_{w\in N_H(v)\cap P}e_w,\qquad
+             \epsilon_v=(\deg_H v-1)\bmod 2 .
+\]
+Here $N_H(v)$ is the open neighborhood. Use the following columns, with the exposed endpoint written first in the last row.
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Site & $x$ & $z$\\
+\midrule
+$u\in D$ & $e_u$ & $h_u$\\
+$v\in P$ & $e_v+f_v$ & $h_v+\epsilon_v e_v$\\
+$q_a$, $a=vw\in M$ & $f_a$ & $e_v+e_w$\\
+$q_{vw}$, $v,w\in P$, $vw\notin M$ & $e_v+e_w$ & $f_v+f_w$\\
+$q_{uv}$, $u\in D$, $v\in P$ & $e_v$ & $e_u+f_v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\rod{The boundary correction}
+Call $a=vw\in M$ exceptional if $\deg v=2$ and $v$ has an exposed neighbor $u$. Orient it from $v$ to $w$. The third condition gives $w$ no exposed neighbors, so the orientation is unique. At the four indicated sites replace the preceding table by
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Site & $x$ & $z$\\
+\midrule
+$v$ & $f_a$ & $e_u+e_w$\\
+$w$ & $e_w+f_a$ & $h_w+(1+\epsilon_w)e_w$\\
+$q_a$ & $e_v$ & $e_v+e_w$\\
+$q_{uv}$ & $e_v+f_a$ & $e_u+e_v$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The replacements have disjoint sites even if several use the same exposed neighbor. In particular they never modify the columns at $u$.
+
+\rod{Locality and rank}
+A primary row reaches only itself, its primary neighbors and incident subdivision sites. A selected midpoint reaches its endpoints and subdivision sites of incident edges. These are all within distance two. The $x$ columns alone span the row-coordinate space. An ordinary edge supplies $f_a$ at its midpoint, then $e_v,e_w$ at its endpoints after adding $f_a$. An exceptional edge supplies $f_a$ at $v$, $e_v$ at its midpoint and $e_w+f_a$ at $w$. Exposed vertices supply their own unit vectors. This proves independence.
+\newpage
+\subsection{Commutation, purity and logical operators}
+\rod{Commutation}
+First use the uncorrected table. For each primary edge the $e_v\wedge e_w$ terms occur twice, using the last row for an edge from $D$. For matched neighbors the cross terms involving their common $f_a$ cancel with the third row. On an unselected edge with both ends in $P$, the crossed $f_v\wedge e_w$ and $f_w\wedge e_v$ terms cancel against the fourth row. What remains at each $v\in P$ is $f_v\wedge e_v$ once per incident unselected edge and $\epsilon_v$ further times from its own site. This is even.
+
+For an exceptional edge write $f=f_a$. The changes in the four wedges in order are
+\[
+\begin{split}
+ & e_v\wedge e_w+f\wedge(e_v+e_u),\qquad f\wedge e_w,\\
+ & e_v\wedge e_w+f\wedge(e_v+e_w),\qquad f\wedge e_u .
+\end{split}
+\]
+Their sum vanishes. All rows commute.
+
+\rod{Distinct syndromes}
+Group the three vectors per site by their $f$ coordinates. For $f$ part zero, singleton $e$ supports come from exposed sites, ordinary matched vertices adjacent to exposed sites via the last row of the first table, and both endpoints at each exceptional midpoint. These lists are disjoint, with no repeats by separation. Two-element edge supports occur once each for edges inside $P$ and for the edges $uv$ in the correction. Every remaining support consists of at least two neighbors of a center, possibly together with the center. Indeed all ordinary matched vertices have at least two matched neighbors, as does the partner $w$ in each correction. At $v$ the two neighbors are $u,w$. They are nonadjacent, excluding an edge support. Distinct nonadjacent centers have at most one common neighbor. Adjacent centers have no common neighbor. Thus such supports at different centers cannot coincide. The two variants at an exposed center differ by its own coordinate.
+
+For $f$ part $f_a$ on an ordinary edge $a=vw$, the possible $e$ parts are zero, either endpoint alone, and for each endpoint $v$ the vector $h_v+(1+\epsilon_v)e_v$. The latter contains the partner and at least one matched neighbor outside the pair. The two endpoints have disjoint outside neighbor sets. An exposed neighbor $u$ of $v$ adds $e_u$ and $e_u+e_v$. It is unique at $v$ and cannot be adjacent to $w$. For an exceptional edge the entire list is
+\[
+              0,\ e_u+e_w,\ e_w,\ h_w+\epsilon_w e_w,\ e_v,\ e_u .
+\]
+The term involving $h_w$ includes $v$ and a matched neighbor outside the pair. Thus neither list has repetitions. For $f$ part $f_a+f_b$ there is at most one edge between the two matching edges, since two would give a triangle or four-cycle. Its two vectors differ by the nonzero sum of its endpoints. This proves purity.
+
+\rod{An explicit logical Pauli}
+For $a=vw\in M$ take $Z_v Z_w X_{q_a}$ on an ordinary edge and $Z_v Z_w Y_{q_a}$ on an exceptional edge. Each has zero syndrome by the tables. In a row product with this $X$ part every other matched edge has zero bits at its endpoints and midpoint. The rank argument forces all three corresponding coefficients to vanish. Exposed coefficients vanish too. On an ordinary edge the three required coefficients are all one, producing an unwanted $X$ at $q_{vy}$ for a matched neighbor $y\ne w$ of $v$. On an exceptional edge only $e_v$ has coefficient one, producing an unwanted $X$ at $q_{uv}$. This proves Theorem~\ref{th:matching}.\hfill$\square$
+\newpage
+\subsection{A sharp rate within the matching class}
+For a cubic base graph of girth at least five with $v$ vertices, the closed neighborhoods of the exposed vertices are disjoint four-sets, so $|D|\le v/4$. The rate of a presentation in Theorem~\ref{th:matching} is
+\[
+      \frac{(3v/2)-(v-|D|)/2}{5v/2}=\frac25+\frac{|D|}{5v}
+        \ \le\ \frac9{20}.
+\]
+This bound is attained by an infinite connected family. For even $t\ge4$ take a cycle on $3t$ sites, numbered modulo $3t$. Add $t$ vertices $b_i$ for $0\le i<t$, joining $b_i$ to $i,i+t,i+2t$. This graph is cubic. A cycle using just one new vertex has length at least $t+2$. A four-cycle using two new vertices would require common neighbors. Thus the girth is at least five. Match consecutive cycle vertices in pairs, leaving exactly the $b_i$ exposed. Their neighborhoods are disjoint, and the construction gives
+\[
+               \boxed{\quad [[10t,\ 9t/2,\ 3]]\quad\text{at radius two}.\quad}
+\]
+This rate concerns a fixed distance and the specified presentations. The invariant $\theta$ concerns a growing-distance limit.
+
+
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \i in {0,...,11} {
+  \coordinate (v\i) at ({105-30*\i}:1.87);
+  \coordinate (b\i) at ({105-30*\i}:2.42);
+}
+\foreach \i in {0,1,2,3} {
+   \foreach \h in {0,4,8} {
+     \pgfmathtruncatemacro{\j}{\i+\h}
+     \draw[soft!56,line width=.6pt] (b\i) -- (v\j);
+   }
+}
+\foreach \i in {0,...,11}{
+  \pgfmathtruncatemacro{\j}{mod(\i+1,12)}
+  \ifodd\i \draw[soft,line width=.7pt] (v\i)--(v\j);
+  \else \draw[green,line width=2.2pt] (v\i)--(v\j);\fi
+}
+\foreach \i in {0,...,11} \node[fill=blue,inner sep=0pt,circle,text=white,minimum size=4.4mm,font=\sffamily\scriptsize] at (v\i) {\i};
+\foreach \i in {0,1,2,3} \node[fill=accent,inner sep=0pt,circle,text=white,minimum size=5.3mm,font=\scriptsize] at (b\i) {$b_{\i}$};
+\node[anchor=west,align=left,text width=9.6cm,font=\small] at (3.15,.17) {\textbf{Figure 7.} The base graph for $t=4$. The six green cycle edges are the matching. The four exposed vertices are shown in orange. Subdivide every edge once to obtain a 40-site host. The 16 primary and six selected midpoint generators leave 18 logical qubits. Edge crossings in the drawing are not vertices.};
+\end{tikzpicture}
+\end{center}
+\rod{Exact optimization on a prescribed subdivision}
+For a base of minimum degree two and girth at least five, take binary variables $z_v$ for exposure and $m_a$ for membership in $M$. Minimize $\sum_a m_a$ subject to
+\[
+ z_v+\sum_{a\ni v}m_a=1,\qquad z_v+\sum_{w\in N_H(v)} z_w\le1\qquad (v\in V(H)).
+\]
+For each edge $vw$ with a degree-two endpoint impose in addition
+\[
+ m_{vw}+\sum_{u\in N_H(v)}z_u+\sum_{u\in N_H(w)}z_u\le 2 .
+\]
+The first two constraints encode a matching and separation. The last rules out precisely the forbidden boundary configuration. The tables on page~\pageref{sec:columns} turn any feasible solution into checks. This gives an exact binary program within the class, without enumerating Pauli assignments.
+\newpage
+\subsection{A sharp bound for irregular and regular graphs}\label{sec:regdegree}
+\begin{cor}[Maximum degree]\label{cor:regular}
+For every integer $b\ge3$, the largest rate in the matching class over subdivisions of simple graphs of girth at least five with all degrees between two and $b$ is
+\[
+             \boxed{\quad \frac{b^2}{(b+1)(b+2)}.\quad}
+\]
+Equality on a given base graph holds exactly when it is $b$-regular and has a perfect $1$-code whose complement admits a perfect matching. There are infinitely many connected examples for each $b$.
+\end{cor}
+\begin{proof}
+Put $v=|V(H)|$, $m=|E(H)|$ and $P=V(H)\setminus D$. By Section~\ref{sec:necessity}, $D$ is independent and each vertex of $P$ has at most one neighbor in $D$. Thus the degree sum on $D$ is at most $|P|$, and on $P$ it is at most $b|P|$. Hence $2m\le(b+1)|P|$. It follows that
+\[
+ \frac{k}{n}=\frac{m-|P|/2}{v+m}\le\frac{b}{b+1}\frac{m}{v+m}
+ \le\frac{b^2}{(b+1)(b+2)} .
+\]
+Equality forces $2m=bv$ and exactly one exposed neighbor at each matched vertex. The closed neighborhoods of $D$ partition the vertices. This is the classical perfect $1$-code condition in a graph~\cite{BiggsPerfect}. The matching covers precisely the complement, and conversely these two data suffice by Theorem~\ref{th:matching}.
+
+\rod{Connected examples}
+Choose an integer $L>2^{b-1}$. On two copies of $\mathbb Z/L\mathbb Z$ join left $i$ to right $i+2^j-1$ for $0\le j\le b-2$. This gives a connected $(b-1)$-regular bipartite graph since shifts zero and one occur. The zero shift gives a perfect matching. A four-cycle would repeat a nonzero ordered difference of shifts. The differences are distinct as integers by taking the power of two dividing $2^j-2^h$ and then its odd part. They remain distinct modulo $L$ by the choice of $L$.
+
+Take $b$ disjoint copies of this graph. For each of its $2L$ vertex labels add one new vertex adjacent to its namesakes in all copies. The graph is connected and $b$-regular. A cycle using just one new vertex cannot return through a different copy. Two new vertices have disjoint neighborhoods, excluding any short cycle through both. The new vertices are a perfect $1$-code and the copy matchings cover the rest. After subdivision the parameters are
+\[
+                    [[(b+1)(b+2)L,\ b^2 L,\ 3]] .
+\]
+\end{proof}
+The rate tends to one as $b$ grows. Both the maximum degree and the size of the allowed balls then grow. The bound has a strict gap from one at every fixed degree.
+
+
+\rod{An exact example with only degree-two vertices}
+For a cycle $C_\ell$, $\ell\ge5$, the maximum number of exposed vertices is the largest integer $p\le\lfloor\ell/5\rfloor$ of the same parity as $\ell$. Indeed if any vertex is exposed, the gaps along the cycle between successive exposed vertices must be odd for the intervening paths to be perfectly matched. Separation excludes a gap of one and the boundary condition excludes three. Conversely use gaps of five and add the even surplus to one gap. When $p=0$ take a perfect matching. The class optimum on $S(C_\ell)$ is therefore $(\ell+p)/2$ logical qubits on $2\ell$ sites.\newpage
+\section{A finite upper bound for any host}\label{sec:generalcover}
+Let $\mathcal B$ be any family of permitted supports on $V$. Each generator must be supported in a member of $\mathcal B$. For a graph use the closed radius-$r$ balls. Choose \emph{any} graph $J$ on $V$ whose edges are pairs to be tested. The choice changes the strength and size of the bound, never its validity.
+
+\begin{thm}[Integer covering bound]\label{th:cover}
+For each tested pair $F$ require at least four units of coverage. Minimize total cost over the following integer choices, writing $\tau(\mathcal B,J)$ for the minimum.
+\begin{center}\small
+\begin{tabular}{@{}lrcl@{}}
+\toprule
+Choice & Cost & Allowed copies & Contribution to $F$\\
+\midrule
+$B\in\mathcal B$ & 1 & $0,\ldots,4$ & $\id_{B\cap F\ne\varnothing}$\\
+Site $v$ & 1 & $0,1$ & $2\id_{v\in F}$\\
+Edge $e$ of $J$ & 1 & $0,1$ & $|F\cap e|$\\
+Triangle $T$ of $J$ & 2 & $0,1$ & $|F\cap T|+\id_{F\subset T}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Every admissible stabilizer code of distance at least three, including degenerate codes, satisfies $k\le |V|-\tau(\mathcal B,J)$.
+\end{thm}
+
+\begin{proof}
+Write $\pi_F$ for restriction to $F$ and $s(F)=\dim(\SSS\cap\V(F))$. Correctability of every pair gives
+\[
+                        \dim\pi_F\SSS+s(F)=4 .
+\]
+This follows either by taking orthogonal complements on the two sites or from~\eqref{eq:ell}. Put $K$ equal to the span of all stabilizers of weight at most two, whether or not they appear in the local list. Extend a basis of $K$ to a basis of $\SSS$ using a subset of the local generators. Each added row contributes at most one to $\dim\pi_F\SSS$, and only for a pair meeting its allowed support. Charge it to the first line. Four copies of any support already saturate every pair it touches.
+
+\rod{Low-weight stabilizers}
+First strip the fixed sites, clearing them from all other rows. A fixed site contributes two when tested, at cost one. If two weight-two stabilizers on a pair have different local axes at one site, they must also have different axes at the other. They fix a Bell pair and all other stabilizers can be cleared there. Charge one site choice to each of its two sites. They cover the contribution of the Bell pair even if only one site is tested.
+
+\newpage
+For the remaining sites, weight-two stabilizers meeting at a site must have the same axis there, since otherwise they would anticommute or give a Bell pair. Their connected components of size $h\ge2$ therefore generate the even subsets in fixed local axes, of dimension $h-1$. Indeed multiplying along a path gives its endpoint pair. Each such component $C$ lies in one permitted support. Otherwise no local row could act off the chosen axis at a site of $C$, since commutation with the endpoint pairs requires acting off axis at every site of $C$ simultaneously. The axis on a single site would then commute with the entire code, forcing a fixed site.
+
+The contribution of $C$ to $\dim\pi_F K+s(F)$ is one for a single tested endpoint, two for both endpoints when $h=2$, and three for both endpoints when $h\ge3$. The cases follow by projecting the even subsets. We can pay for them at cost $h-1$.
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt,topsep=3pt]
+\item If $h=2$ and $C$ is an edge of $J$, use that edge.
+\item If $C$ contains a pair missing from $J$, choose one permitted support containing $C$ and a site choice at each of the other $h-2$ sites. A tested pair inside $C$ contains at least one of those other sites.
+\item Otherwise $h\ge3$ and $C$ is a clique of $J$. Choose one triangle in it and a site choice at each remaining site.
+\end{itemize}
+All site, edge and triangle choices here are on disjoint components. Contributions from distinct components add. The resulting cover costs at most $\dim\SSS=n-k$.
+\end{proof}
+
+\subsection{How to verify a lower bound on the cover cost}
+Write the covering matrix as $A$, the costs as $c$, and the current integer box of counts as $\ell\le x\le u$. A branch splits one interval at $t$ into $x_j\le t$ and $x_j\ge t+1$. For any nonnegative integer vector $y$ and positive integer $D_0$, every feasible point in the box obeys
+\begin{equation}\label{eq:leaf}
+ D_0 c^\top x \ \ge\ 4\sum_i y_i+
+       \sum_j\min\{\ell_j p_j,u_j p_j\},\qquad
+ p=D_0c-A^\top y .
+\end{equation}
+This follows by adding $y^\top Ax\ge4\sum_i y_i$ to the coordinate bounds for $p^\top x$. Thus a finite tree of splits with such a vector at each leaf is a checkable certificate. All final arithmetic uses integers. The covering problem omits detailed Pauli compatibility, so attaining its minimum need not give a code.
+\newpage
+\section{What is known on Brisbane at radius two?}\label{sec:optimum}
+Return to the undirected graph $G$ of Section~\ref{sec:bris}. The following bounds count all 127 sites and impose no schedule.
+\begin{thm}[Brisbane]\label{th:brisbane}
+At check radius two and target distance three,
+\[
+                 \boxed{\quad 50\le k_G(2,3)\le60.\quad}
+\]
+On deleting the two leaves, fixing their qubits separately, and requiring the pure matching presentation of Section~\ref{sec:subdiv} on the remaining subdivision, the optimum is exactly 49.
+\end{thm}
+\begin{proof}
+The verification program for this theorem is \texttt{brisbane.py}. Its graph test reconstructs every edge from the row starts and connector positions of the archived topology. All labels start at zero.
+
+\rod{A code with 50 logical qubits}
+Read the 77 Pauli rows in \texttt{brisbane50.csv}. The center is the first field and the second field lists the 127 factors in label order. Take the positive sign on each row. Binary elimination gives rank 77. All $\binom{77}{2}$ commutators vanish and every nonidentity factor is at distance at most two from the listed center. Independence excludes a product equal to $-I$. Only site 13 is fixed separately, by $X_{13}$.
+
+On the other 126 sites all 378 single-error syndromes are distinct and nonzero. The program also inspects all $3\cdot127+9\binom{127}{2}=72{,}390$ nonidentity Paulis of weight at most two. The only commuting one is the fixed-site stabilizer. The weight-three Pauli
+\[
+                             Z_0Y_1Z_2
+\]
+commutes with every row and lies outside their span. Thus the parameters are exactly $[[127,50,3]]$. The full list is a constructive certificate independent of the search procedure.
+
+\rod{How the list was found}
+We searched over pairs of binary columns at each active site, limiting both columns to the coordinates of checks whose centers are within two steps. The nonzero syndrome sets of different sites had to be disjoint. To enforce commutation, for each two rows we paired their local anticommutation bits by paths inside the intersection of their balls. Equivalently assign a binary value to each edge of that intersection, with the incident XOR at a site equal to its local bit. Such values exist exactly for even parity on each connected component, by elimination on a spanning tree. Imposing this as a search restriction is safe for constructing a witness. Direct verification uses only its final Pauli rows.
+
+\newpage
+\rod{The unrestricted upper certificate}
+In Theorem~\ref{th:cover} use the physical two-balls and test every pair of distinct vertices at distance at most two. There are 341 pairs and 233 triangles in the test graph. The 828 columns comprise 127 ball choices, 127 site choices, 341 edge choices and 233 triangle choices. Order the first two groups by vertex label and the others lexicographically by increasing tuples.
+
+The file \texttt{cover.json} gives a binary tree with 22 leaves. Each internal node is $[j,t,L,R]$ for the split in Section~\ref{sec:generalcover}, with zero-based column index $j$. A leaf lists 341 integers $y_i$ in tested-pair order. At scale $D_0=10^9$ the smallest right side of~\eqref{eq:leaf} over all leaves is
+\[
+                     66{,}000{,}876{,}659>66D_0 .
+\]
+Thus $\tau\ge67$ and $k\le60$. A cover of cost 67 is supplied in the verifier. Hence this particular relaxation is solved exactly. A tighter upper bound requires additional information.
+
+\rod{The matching optimum}
+After deleting leaves 13 and 113 the remaining graph is $S(H)$ with 54 primary vertices, 71 edges of $H$ and minimum degree two. Take the bipartition class containing 4 in the physical graph as the primary sites. The verifier checks the intersections needed in Section~\ref{sec:necessity}. The underlying graph $H$ is bipartite with two classes of size 27.
+
+For a matching of size $s$, the pure presentation on the active sites would encode $71-s$ qubits. To exceed 49 requires $s\le21$, leaving at least six exposed vertices on each side. Their closed neighborhoods must be disjoint, each of size at least three. There are therefore at most nine exposed vertices per side, since their two counts agree. Enumerating all balanced separated sets gives
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Number exposed & 12 & 14 & 16 & 18\\
+\midrule
+Separated sets & 145,049 & 1,121 & 0 & 0\\
+Surviving perfect matching & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each set delete its vertices. Forbid remaining edges with a degree-two endpoint in $H$ when both ends have exposed neighbors, by the boundary obstruction. Augmenting paths find no perfect matching after these deletions. The enumeration recursively picks the next exposed vertex in increasing order and removes its distance-two neighborhood from both candidate lists.
+
+Conversely the two tables on page~\pageref{sec:columns} reconstruct \texttt{brisbane49.csv} for $s=22$, adding $X$ on each fixed leaf. Its 375 active single-error syndromes are distinct and nonzero, and $Z_0Y_1Z_2$ is logical. The unrestricted 50-qubit witness strictly exceeds this restricted optimum.
+\end{proof}
+
 \newpage
 \section{Planar patches and measurement schedules}\label{sec:patch}
 This section supplies implementations for one family. It uses the planar surface code and the usual circuit propagation rules~\cite{DKLP,Fowler}. Low-degree layouts with flags and subsystem checks were studied by Chamberland et al.~\cite{Chamberland}. Vezvaee et al.~\cite{Vezvaee} report device experiments with a different heavy-hex embedding. Our comparison uses a fixed abstract clock on undirected edges.
@@ -1742,19 +2042,20 @@ The single-host optimization is exact but potentially expensive. It remains open
 The finite optimum $k_G(r,d)$ specifies a check radius and a distance target simultaneously. The asymptotic rates optimize over fixed radii, with the choice made before letting the distance grow. A family with rate one in that convention may require impractically large neighborhoods to attain a small prescribed loss. The constant 18 in Theorem~\ref{th:circle} comes from an explicit placement. Its optimal value is unknown.
 
 \subsection*{Reproducibility}
-The PDF includes five verification programs as plain-text attachments with a final \texttt{.txt} extension and nineteen data files. In a PDF reader with an attachments panel, save these files together. Remove the final \texttt{.txt} from the five program names and place the CSV and JSONL files in a subdirectory named \texttt{data}. From the directory containing the programs run
+The PDF includes six verification programs as plain-text attachments with a final \texttt{.txt} extension and twenty-two data files. In a PDF reader with an attachments panel, save these files together. Remove the final \texttt{.txt} from the six program names and place the CSV, JSON and JSONL files in a subdirectory named \texttt{data}. From the directory containing the programs run
 \begin{center}
 \begin{tabular}{@{}l@{}}
  \texttt{python3 check.py --check data}\\
  \texttt{python3 cut\_test.py --check data}\\
  \texttt{python3 hardware.py --check data}\\
- \texttt{python3 width.py --check data}
+ \texttt{python3 width.py --check data}\\
+ \texttt{python3 brisbane.py --check data}
 \end{tabular}
 \end{center}
-All programs use the Python standard library. The tables were checked with CPython 3.12. A \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/154}{repository copy with sources and review notes} is available through the pull request. The finite computations are diagnostics and do not establish priority or substitute for proof.
+All programs use the Python standard library. The tables were checked with CPython 3.12. A \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/154}{repository copy with sources and review notes} is available through the pull request. Theorem~\ref{th:brisbane} uses finite certificates. The search for prior work is provisional.
 
 \subsection*{Research roles and AI use}
-Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs, suggested peeling small sets for an upper bound and requested finite designs and circuit tests on individual chips. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
+Nicolas Breuillaud coordinates Kernel R, proposed the question of quantum rates on prescribed graphs, suggested peeling small sets for an upper bound and requested fixed-chip bounds and their generalization. ChatGPT (OpenAI) developed the mathematical arguments, reviewed the literature, drafted the manuscript and wrote the finite checks. The proofs await independent review and have not been formalized in Lean.
 \newpage
 \begingroup
 \setlength{\parskip}{2pt}

@@ -1,6 +1,6 @@
 # Internal proof review
 
-**Manuscript under review** — [Local stabilizer codes on graphs and their Cartesian products](paper.pdf), 22 December 2026.
+**Manuscript under review** — [Local stabilizer codes on graphs and their Cartesian products](paper.pdf), 23 December 2026.
 
 **Disposition.** The arguments support circulation as a research preprint under the stated model. The exact product converse and the deletion bound deserve independent review. This is a self-audit produced during drafting. It carries no independent referee endorsement or formal verification. The [priority review](PRIORITY.md) addresses attribution separately.
 
@@ -113,7 +113,7 @@ The implementation stores the orthogonal complement of the projected span and a 
 
 ### 15. Static capacity and the archived graph
 
-The 144 undirected edges were compared as a set with the pinned Qiskit configuration. Native gate directions were ignored. The radius-two ball size is at most seven. Twenty-five disjoint supports occupy 125 distinct sites. A chosen center may be in a different block. No readout wire is reserved by the static proof. At radii four and six the retained centers admit saturating matchings. The standard library verifier checks all matrix ranks, self-orthogonality, absence of lower-weight kernel words and existence of a non-row-space word at the displayed distance for each CSS component. The placements are certificates, with no optimization claim beyond the trivial disjoint five-site packing count.
+The 144 undirected edges were compared as a set with the pinned Qiskit configuration. Native gate directions were ignored. The radius-two ball size is at most seven. Twenty-five disjoint supports occupy 125 distinct sites. A chosen center may be in a different block. No readout wire is reserved by the static proof. At radii four and six the retained centers admit saturating matchings. The standard library verifier checks all matrix ranks, self-orthogonality, absence of lower-weight kernel words and existence of a non-row-space word at the displayed distance for each CSS component. For these disjoint blocks the only optimization claim is the trivial five-site packing count. The overlapping designs are reviewed separately below.
 
 ### 16. A fault during the return path
 
@@ -126,6 +126,36 @@ A sector error seeded by one location touches at most one transversal row or col
 The path count uses the sum of single-location probabilities incident on a detector. Different sector edges from the same physical location are alternatives. The proof sums over distinct realizing locations first, so independence between detector edges or between the X and Z sectors is unnecessary. The degree bound includes four possible suffix diagonals and two vertical edges. The worst-case charge of 5,832 locations comes from two rounds, nine effective wires and at most 324 physical locations per wire per round. Constants are deliberately loose. The result is a sufficient small-noise condition under explicit assumptions. The critical probability is unknown here.
 
 In the distance-three pair count the 15 tickets are conditioned on a faulty location, including outcomes invisible to one sector. Combining two choices from the same location would overcount. One calculation removes these artificial pairs and the other combines different locations by group multiplicities. Forward propagation independently reproduces the joint one-fault histogram. The arithmetic in the data file uses 60-digit decimal intermediates. The PDF gives the exact expression and outward-rounded bounds. At the example rate the square and routed intervals are disjoint. The two routed intervals overlap.
+
+### 18. Whether a matching determines a quantum code
+
+Theorem 21 fixes the centers, the number of independent rows and purity on active sites. The proof of necessity cannot assume any particular Pauli choice. Two distinct primary neighbors of a vertex have physical two-balls meeting only at that vertex because a second meeting point would give a short cycle. Thus the restrictions of their rows there span at most one axis. A nonzero syndrome vector remains after cancelling that axis, since the local plane has rank two. If there are no neighboring rows to cancel, the plane is already supported on the stated coordinates.
+
+For a matched vertex the primary plane and the selected midpoint plane each meet its two-coordinate subspace. An incident edge from an exposed vertex takes another of its three nonzero vectors. This argument also handles planes contained in the subspace, which can only make the restriction stronger. If both endpoints see exposure, the vector on the matching coordinate alone has to occur at the common midpoint. At a degree-two endpoint the row from the exposed neighbor has to act at both of the overlapping sites. Cancelling it leaves different matching bits, so commutation fails. This obstruction excludes an exposed-to-exposed gap of three on a cycle. Using separation alone at a degree-two boundary would give incorrect optima.
+
+For sufficiency, exceptional edges have disjoint replacement sites. An exposed vertex may be shared, but its own columns are unchanged. The four changes in the alternating products on page 33 sum to zero. At an exceptional edge the six vectors with that single matching bit have six distinct primary parts. Elsewhere the list with one matching bit uses the partner and an outside matched neighbor. Without the correction that neighbor may be missing. Girth excludes both a second common neighbor and multiple edges joining two matched pairs. The X projection has a basis on the primary sites and selected midpoints. Requiring a single X bit at a selected midpoint forces an additional X at an unselected midpoint. This proves nonmembership of the specified logical triple even in the X projection.
+
+### 19. Scope of the degree bound
+
+Write $P$ for the matched vertices and $m$ for the number of base edges. The degree sum on exposed vertices counts only edges crossing to $P$, at most $|P|$ by separation. Hence $2m\le(b+1)|P|$ holds for irregular graphs as well. Equality of the rate in Corollary 22 forces equality in this inequality and in the mean-degree bound. The two conditions amount to a regular graph and a partition by closed neighborhoods of exposed vertices, with the remaining vertices perfectly matched. Each construction uses the matching to give a local commuting list. A packing of neighborhoods by itself is insufficient.
+
+The cyclic shifts in the regular examples have distinct nonzero ordered differences since the valuation at two determines the lesser exponent and the remaining odd part determines the gap. Reduction modulo the indicated length keeps these differences distinct. Each hub has exactly one neighbor in each copy. No cycle of length less than five can pass through a hub. The witness family has fixed distance three. Its high-degree limit does not give a growing-distance result at bounded degree.
+
+The program tests 31 cubic instances through 640 sites, the separate regular construction at degrees 3 through 6, and the optimal cycle constructions for base lengths 5 through 64. At each matching edge it checks the zero syndrome and nonmembership in the projected row space. These finite samples supplement the proof.
+
+### 20. Degeneracy in the integer cover
+
+An argument using four incident checks on each pair would silently exclude degenerate codes. On a correctable pair the projection rank is four minus the rank of the stabilizers supported entirely there. The latter all belong to the space generated by weight-one and weight-two stabilizers, including products that were absent from the local list. The proof first takes a basis of that space, then extends it using actual local rows. Only the extension requires one permitted support per row.
+
+The Bell-pair case has two projected dimensions on one tested endpoint. Two site choices pay for it even when the pair itself is untested. After clearing fixed and Bell sites, adjacent weight-two checks share their local axis. A connected component gives all even subsets on its chosen axes. To exclude an additional fixed site some generator must be off axis somewhere in the component. Commutation propagates that requirement to the full component, placing it inside one allowed support. When a component contains an untested pair, a support choice and all the other site choices suffice because any tested pair inside the component contains one of the paid sites. For a clique, the triangle column gives three on an internal pair and one on a single endpoint. Components are disjoint, and support counts can be truncated at four after all charges have been added.
+
+### 21. What the finite certificates decide
+
+The Brisbane verifier constructs the 144-edge topology from row starts and connectors and compares it with the edge list. It reconstructs the 49-qubit witness from the two column tables with the 22 selected midpoints. Both 127-site files are then checked directly as Pauli strings. The checks include independence, commutation, support, every one of the 72,390 nonidentity errors through weight two, and a commuting triple outside the row span. Both witnesses have logical $Z_0Y_1Z_2$. The 50-qubit code has one fixed site, so it is degenerate on all 127 sites.
+
+To beat 49 in the specified class, the two sides of the base bipartition must each leave 6 through 9 vertices exposed. An increasing-order enumeration chooses the first side and then the second, retaining every set satisfying separation. It tests the residual graph for perfect matchability after deleting the edges forbidden at the boundary. All 146,170 candidate sets fail. The two larger cardinalities have no separated candidates. This argument applies to the matching class after fixing both leaves. A single fixed leaf and other choices of centers are allowed in the unrestricted problem.
+
+The unrestricted upper certificate tests every branch interval and every leaf in integer arithmetic. The smallest numerator exceeds $66\cdot10^9$ by 876,659. A feasible cover of cost 67 proves tightness **for that cover**. It leaves 51 through 60 undecided for stabilizer codes. A tighter upper bound needs further constraints or a different argument. A claim of an exact unrestricted optimum would fail review.
 
 ## Limits of this review
 
