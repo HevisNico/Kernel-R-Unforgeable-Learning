@@ -1,0 +1,680 @@
+\input{layout}
+\newcommand{\F}{\mathbb F}
+\newcommand{\B}{\mathbb F_2}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\LU}{\mathrm{LU}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pp}{\mathrm{P/poly}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\ketbra}[1]{\lvert #1\rangle\langle #1\rvert}
+\newcommand{\sh}{\mathcal H}
+\newcommand{\sgn}{\chi}
+\newcommand{\sat}{\mathrm{SAT}}
+\newcommand{\Cs}{\mathsf S}
+\newcommand{\vv}{\boldsymbol v}
+\newcommand{\dd}{\mathrm d}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{At what order can two phase states differ?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Boolean functions}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{22.5}{26}\selectfont\bfseries At what order can two phase states differ?\par}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{4pt}
+\sect{Abstract}
+A Boolean function gives a vector with one sign per input. We construct
+pairs of such vectors with equal singular values on every bipartition.
+The corresponding Boolean functions agree in all translated correlations
+below a prescribed order $L=2^r$, $r\ge3$. Their phase states agree
+in every polynomial invariant under separate changes of basis on the
+individual qubits, up to total degree $L-1$.
+
+\boxline{At order $L$, one correlation and one local unitary invariant
+both recover the fraction of inputs accepted by an arbitrary Boolean
+function $f$ on $n$ bits. Each distinguishes the pair precisely when
+$f$ accepts at least one input.}
+
+\sect{The first example}
+Take $L=8$. Index eight copies of a row label by the vertices of a cube.
+Each register belongs to a direction. Matching a register along that
+direction forces the labels at the ends of the edge to agree except
+possibly in the corresponding selector bit.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \z in {0,1}{
+ \foreach \x in {0,1}{\foreach \y in {0,1}{
+ \coordinate (p\x\y\z) at ({1.88*\x+.8*\z},{1.37*\y+.63*\z});}}}
+\foreach \a in {0,1}{\foreach \b in {0,1}{
+ \draw[teal,line width=1.35pt] (p0\a\b)--(p1\a\b);
+ \draw[rust,line width=1.35pt] (p\a0\b)--(p\a1\b);
+ \draw[slate,line width=1.35pt] (p\a\b0)--(p\a\b1);}}
+\foreach \i in {000,011,101,110}{\filldraw[fill=navy,draw=navy] (p\i) circle(3.1pt);}
+\foreach \i in {001,010,100,111}{\filldraw[fill=white,draw=navy,line width=.9pt] (p\i) circle(3.1pt);}
+\node[anchor=west,text width=8.0cm,align=left,font=\small,text=navy] at (3.4,1) {Four solid vertices supply amplitudes. Four open vertices supply conjugates. The three edge colours prescribe the pairings of qubit indices. The resulting polynomial has degree eight.};
+\end{tikzpicture}
+\end{center}
+For any prescribed $D(N)=o(N/\log N)$, along a sequence of input
+lengths $N$, we obtain a polynomial-size formula and a function of
+superpolynomial circuit size agreeing on both tests through order
+$D(N)$. All bipartition spectra agree, and every exact circuit
+sequence for either family has input expansion $\theta_X=1$. The hard
+functions are obtained by counting. This gives no lower bound for SAT.
+
+\scap{Page 2 states the result. Pages 3--6 construct the labels. Pages
+7--10 give the two thresholds and the cut bounds. Pages 11--14 discuss
+complexity, verification and related work.}
+\pg{One family, two exact thresholds}
+Let $n\ge1$, $r\ge3$ and $L=2^r$. Write $t\in\B^r$ for a selector,
+$w\in\B^n$ for a word, and $v,y$ for additional binary registers.
+Put $x=(t,w,v)$, $p=|x|$, $m=|y|$ and $N=p+m$. All logarithms
+are binary. For a Boolean function $f$ define
+\[
+ a(t)=\prod_{j=1}^r t_j,\qquad
+ F_f(x,y)=a(t)f(w)+y\cdot E(x)\pmod 2,\qquad
+ \delta_f=2^{-n}\sum_w f(w).
+\]
+The same $E$ works for every $f$. Write $F_0$ for the reference function.
+Use $\sgn_f(z)=(-1)^{F_f(z)}$ and the normalised phase state
+$\psi_f=2^{-N/2}\sum_z\sgn_f(z)\ket{z}$.
+
+\key{Theorem 1} The common map $E$ can be constructed in polynomial time in $n+L$
+with $N=O((n+r)(L+\log(n+2)))$. For a parameter $k=\Theta(1+n/\log((n+r)L))$
+specified on page 4, the following statements hold.
+\begin{enumerate}
+\item For $s<L$ and arbitrary shifts $h_1,\ldots,h_s$, the joint
+law of $(F_f(Z+h_i))_{i=1}^s$ for uniform $Z$ is independent of $f$.
+Addition of shifts is bitwise XOR. At order $L$ the product of the signs over the full selector cube is
+$(-1)^{f(w)}$ pointwise. Its mean is $1-2\delta_f$.
+\item On every bipartition of the $N$ individual bits the amplitude
+matrix has singular values independent of $f$. Every reduced state
+on at most $k$ qubits is maximally mixed.
+\item Every polynomial in the amplitudes and their complex conjugates
+invariant under $U(2)^N$, of total degree less than $L$, takes the
+same value on all $\psi_f$. A fixed invariant $I$ of total degree $L$
+satisfies
+\[
+       I(\psi_f)/I(\psi_0)=1-2\delta_f/L,\qquad I(\psi_0)>0.
+\]
+\end{enumerate}
+Thus for $f\ne0$ the two least distinguishing orders against the
+reference are exactly $L$. Degree counts amplitude and conjugate
+factors together. The invariant uses $L/2$ copies of the density matrix.
+
+\boxline{\key{Restrictions} After pinning any $a_0\le k$ bits, the lower-order
+equalities persist, with mixed marginals through size $k-a_0$.
+All bipartition spectra persist for $a_0\le u=\min(k,\lfloor L/b\rfloor)$,
+where $b$ is defined on page 4. Threshold witnesses refer to the
+unpinned family.}
+
+A reported equality of spectra concerns each cut separately. It
+asserts neither equality of the matrices nor the existence of a
+single product of one-qubit unitaries relating the states.
+\pg{A relation has to fill a selector cube}
+We first construct a binary vector for each pair $(t,w)$. One block
+for each $j$ will ignore $t_j$. In order to take a binary sum of
+these vectors equal to zero, one must use a complete cube, or several
+complete cubes.
+
+\sect{Power vectors}
+Let $\ell$ be the least power of two at least $n+r$ and choose a
+binary basis of $K=\F_{2^\ell}$. Represent strings of any one fixed
+length at most $\ell$ by their zero-padded coordinate vectors. For
+$s\ge1$ put
+\[
+ P_s(u)=(1,u,\ldots,u^{s-1})\in K^s .
+\]
+No sum of between one and $s$ distinct such vectors is zero. Indeed
+the first $d$ coordinates of $d\le s$ columns give an invertible
+Vandermonde matrix. This also proves the assertion over $\B$ after
+expanding each field symbol into $\ell$ bits.
+
+\sect{Successively shorter blocks}
+Set $s_j=L/2^{j-1}$ for $1\le j\le r$. Define
+\[
+ D_j(t,w)=\mathbf 1\{t_1=\cdots=t_{j-1}=0\}\,
+             P_{s_j}(w,t_{j+1},\ldots,t_r).
+\]
+Here the argument of $P_{s_j}$ encodes the displayed string as one
+element of $K$. The empty prefix passes the test. The total binary
+length is $\ell(2L-2)$.
+
+\boxline{\key{Lemma 2} A subset $T$ of fewer than $L$ distinct
+pairs $(t,w)$ with $\sum_{(t,w)\in T}D_j(t,w)=0$ for every $j$ is
+empty. Every full cube at fixed $w$ sums to zero.}
+
+\key{Proof} In block 1, equal suffixes cancel in pairs. A nonempty
+remainder would have fewer than $s_1$ distinct columns, an impossibility.
+Thus $T$ is closed under flipping $t_1$.
+
+Suppose it is closed under flips of the first $j-1$ bits. Keeping
+their zero prefix leaves $|T|/2^{j-1}<s_j$ pairs. Block $j$ forces
+the survivors to be paired under the flip of $t_j$. Restoring the
+other prefixes proves closure of the whole set under that flip.
+At the end $T$ is a union of full cubes, so it is empty.
+Conversely each block omits one bit, proving cancellation on any
+full cube.\proofend
+
+The zero-prefix condition saves a factor of order $r$ in length.
+A construction using $L$ columns of powers in every block would
+have the same cancellation argument with larger blocks.
+\pg{Registers that omit one selector each}
+We need two further properties. The $j$th register should recover
+everything except $t_j$ even after a few deletions. Also, any small
+selection of bits should be uniform when the label is uniform.
+
+\sect{An evaluation construction}
+Let $b$ be the least power of two at least
+$\lceil\log(128(n+r+2)L)\rceil$, $k=\lceil n/b\rceil$ and
+$K_0=\F_{2^b}$. Let $v$ be $k$ symbols of $K_0$, so $p=r+n+bk$.
+Use $k$ distinct points as anchors and interpolate the unique
+polynomial $Q_v$ of degree less than $k$ taking the values $v$ on them.
+
+For each $j$, pack $(w,t_{\ne j},D_j(t,w))$ into
+\[
+ h_j=\left\lceil\frac{n+r-1+\ell s_j}{b}\right\rceil
+ \quad\text{symbols},\qquad d_j=k+h_j .
+\]
+Use a fixed order of the field coordinates, with zero padding at the end, and take the symbols as the
+coefficients of a polynomial $M_j$ of degree less than $h_j$.
+The main part of register $E_j(x)$ comprises the binary coordinates of
+\[
+                  Q_v(z)+z^k M_j(z)
+          \quad\text{at }3d_j\text{ distinct points }z.
+\]
+All evaluation points are distinct across all registers and avoid
+the anchors. Page 5 adds points for the first three registers and
+page 6 checks the field size. Concatenate the completed registers
+to form $E$.
+
+\sect{Two properties of the main evaluations}
+\key{Recovery} The polynomial has degree less than $d_j$. Its low
+coefficients determine $Q_v$ and its high coefficients give the packed
+message. Distinct tuples $(v,w,t_{\ne j})$ give words differing on at
+least $2d_j+1$ evaluation points. Even after deleting $k$ bits the
+remaining register determines the tuple, since each bit deletion spoils
+at most one point. Interpolation also recovers the binary sum of the
+packed messages from a binary sum of register words.
+
+\key{Randomness} For fixed $t,w$, varying uniform $v$ gives uniform
+independent values at any $k$ distinct points, including anchors.
+Indeed a polynomial of degree less than $k$ has freely assignable
+values there. Adding constants to its evaluations and changing binary
+basis separately at each point preserve this assertion. The same
+$Q_v$ is used throughout. The auxiliary evaluations have exactly
+the same random part.
+
+\boxline{The two properties have different uses. Recovery forces a
+short relation to vanish. Randomness gives exact uniformity of small
+projections of the labels.}
+\pg{Why an overlap must occur on individual bits}
+A cut may split an evaluation symbol. Two different symbol changes
+could affect disjoint bits. We add binary coordinates that certify a
+common changed bit for every two pairs of distinct labels.
+
+For $j=1,2,3$ use the shorter polynomial
+\[
+ P_{j,x}(Z)=Q_v(Z)+Z^k B_j(Z),\qquad
+ d=k+\lceil(n+r-1)/b\rceil .
+\]
+Here $B_j$ packs just $(w,t_{\ne j})$ as on page 4, so $\deg P_{j,x}<d$.
+Equality of these polynomials is equivalent to equality of
+$x_{\ne j}=(v,w,t_{\ne j})$.
+
+\sect{Selecting different points}
+For each of the three registers, make $u+1$ disjoint lists of
+$b(2d-1)$ fresh points each. Within a list choose at point $z$ a
+nonzero binary linear functional $\lambda_z:K_0\to\B$ so the maps
+\[
+            H\longmapsto\lambda_z(H(z))
+\]
+form a basis of the binary dual space of polynomials of degree
+less than $2d-1$. To do this, start with an empty list. While its
+rank is deficient, find a nonzero polynomial in its kernel. It has at
+most $2d-2$ roots. Choose an unused nonroot and a coordinate
+functional detecting the value there. This increases the rank by one.
+
+\sect{Choosing the basis at a point}
+Represent the symbol $P_{j,x}(z)$ by an invertible binary map $T_z$
+satisfying
+\[
+        T_z(a)\cdot T_z(c)=\lambda_z(ac)\qquad(a,c\in K_0).
+\]
+Indeed the form on the right is symmetric, nondegenerate by field
+division, and nonalternating because squaring is bijective. It has an
+orthonormal basis over $\B$. Split off vectors of norm one until
+only an alternating part remains. Split that part into hyperbolic
+planes. A norm-one vector $e$ and an orthogonal hyperbolic plane
+with basis $a,c$ become three orthonormal vectors
+$e+a,e+c,e+a+c$. At least one norm-one vector was available initially,
+so every plane can be treated this way.
+
+\boxline{Append these symbols, in the chosen bases, to the corresponding
+registers. All bits in group $j$ still omit $t_j$. Each auxiliary symbol
+is an invertible recoding of $Q_v(z)$ plus a fixed offset for fixed
+$t,w$. Thus the uniformity statement on page 4 applies jointly.}
+\pg{Two pairs of labels and the length bound}
+\key{Lemma 3} Among the bits of $E$, any two pairs of distinct
+labels have at least $u+1$ common changed bits. In particular each
+partition of the bits of $(x,E(x))$ into two sides has an injective
+projection on at least one side. This survives any $u$ bit deletions
+and restriction to any subset of labels.
+
+\key{Proof} Consider $x\ne x'$ and $z\ne z'$. Each pair can become
+equal upon omission of at most one selector bit. Pick a common
+$j\in\{1,2,3\}$ where both stay distinct. The polynomial
+\[
+ (P_{j,x}+P_{j,x'})(P_{j,z}+P_{j,z'})
+\]
+is nonzero of degree less than $2d-1$. In each list one functional
+detects it. At that point the binary dot product of the two symbol
+differences equals one, hence some bit changes in both pairs.
+Different lists use different coordinates.
+
+If neither side of a cut were injective, choose a pair identical
+on the first side and a pair identical on the second. Their changed
+bits would be disjoint, a contradiction.\proofend
+
+\sect{Size and explicit choices}
+Besides the $k$ anchors, the number of points used is
+\[
+       3\sum_j d_j+3(u+1)b(2d-1).
+\]
+There are enough points even allowing $2d$ extra candidates in the
+greedy step. For example, put $a=n+r+2$. Then $\ell<2a$, $b\le8a$,
+$k\le n$, $\sum_j d_j\le r(2a/b+2)+4aL/b$,
+$d\le 2a/b+2$ and $u\le L/b$. Substitution gives a total below
+$128aL\le2^b$. Since $b=O(\log(n+2)+r)$ and $r\le L$,
+\[
+ N=p+b\left(3\sum_jd_j+3(u+1)b(2d-1)\right)
+     =O((n+r)(L+\log(n+2))).
+\]
+For $L\ge\log(n+2)$ this is $\Theta((n+r)L)$.
+
+All choices take polynomial time in $n+L$. The field sizes used for
+the point search are polynomial in these parameters. For both field
+degrees one may double the binary dimension successively. Starting
+with $\beta=1$ in $\B$, adjoin a root $\xi$ of $Z^2+Z+\beta$
+and replace $\beta$ by $\xi\beta$. Absolute trace one prevents a
+root in the current field since $z^2+z$ has trace zero. The relative
+trace of $\xi$ is one, so the new parameter again has absolute trace
+one. Arithmetic in the resulting tower uses polynomially many bit
+operations.
+\pg{The first translated correlation that changes}
+\key{A stronger sampling statement} Pin at most $k$ arbitrary bits.
+For $s<L$, take any allowed $x_1,\ldots,x_s$ and query the free
+$y$ coordinates at $Y+\eta_i$ with a common uniform $Y$ and fixed
+offsets $\eta_i$. Their joint output law is independent of $f$.
+
+Indeed, average a product of the output signs on any sublist.
+Write $J$ for the indices in the chosen sublist. Orthogonality makes
+the average zero unless $\sum_{i\in J}E(x_i)$ vanishes on the free
+$y$ coordinates.
+Recovery on page 4 gives $\sum_{i\in J} D_j(t_i,w_i)=0$ for every $j$.
+Retain only pairs $(t_i,w_i)$ of odd multiplicity. Lemma 2 says
+that none remain, so the factor
+\[
+                 (-1)^{\sum_{i\in J} a(t_i)f(w_i)}
+\]
+equals one. The pinned bits and offsets contribute a sign independent
+of $f$. All product moments agree and determine the joint law by
+binary Fourier inversion. Conditioning on the free $x$ coordinates
+of a common random translate proves part 1 of Theorem 1.
+
+\sect{Fourier and cube tests}
+In particular all magnitudes of Walsh coefficients agree, because
+the autocorrelation is the inverse Walsh transform of the squared
+magnitudes. All Gowers $U^j$ norms of the signs agree for $2^j<L$,
+by conditioning on the cube directions in the defining average.
+
+For the full unpinned cube of selector shifts, each coordinate of
+$E$ occurs twice in equal pairs along a direction it omits. Thus
+\[
+  \prod_{t\in\B^r}\sgn_f(t,w,v,y)=(-1)^{f(w)} .
+\]
+This holds for every $v,y$. Every nonzero $f$ changes the average.
+
+\sect{How many random bits does the joint law require?}
+Any construction with this shared uniform $Y$ guarantee and additive
+term $a(t)f(w)$ needs
+\[
+ m\ \ge\ \log\sum_{j=0}^{L/2-1}\binom{2^n}{j}.
+\]
+Fix $t=\mathbf1$ and $v$, and take zero offsets. At distinct words,
+arbitrary choices of $f$ flip any desired subset of the signs. Hence
+every subfamily of fewer than $L$ signs is uniform. Their products
+indexed by subsets of size at most $L/2-1$ are orthonormal in a
+space of dimension $2^m$. This is the Rao bound argument \cite{rao}.
+For polynomial $L$ it gives $\Omega(nL)$. It uses the stronger sampling
+statement. Its hypotheses go beyond translation averages.
+\pg{Every cut and every small marginal}
+Apply a Hadamard matrix to each free $y$ bit. These changes of basis
+preserve every bipartition spectrum. Without pins the state becomes
+\[
+       2^{-p/2}\sum_{x=(t,w,v)}
+         (-1)^{a(t)f(w)}\ket{x,E(x)} .                         \tag{1}
+\]
+With pins, sum over compatible $x$, omit the pinned coordinates from
+each label and adjust the normalisation. Each pinned $y$ contributes
+a further sign independent of $f$.
+
+\sect{Arbitrary bipartitions}
+After at most $u$ pins, Lemma 3 gives an injective projection on
+at least one side. Tracing out that side therefore leaves a diagonal
+matrix on the other side. Its entries are projection frequencies of
+the labels, independent of all signs. Its eigenvalues are the squares
+of the singular values in Theorem 1. This covers balanced cuts as
+well as cuts isolating a single bit.
+
+\sect{Small sets of qubits}
+Let $A$ have size $s$ with $s+a_0\le k$, where $a_0$ bits are pinned.
+The complement is injective by recovery in the main registers.
+Indeed two distinct labels remain distinguishable in at least one
+register even after $k$ deletions. The diagonal on $A$ is uniform.
+To see this before conditioning, any selection of at most $k$ bits
+among $v,E$ is uniform for each fixed $t,w$. The bits occupy at
+most $k$ symbols, including anchors. The raw bits of $t,w$ are
+themselves independent and uniform. We may include pinned raw
+$x$ bits in the selection and then condition. Pinned $y$ bits
+change only signs in (1). Thus the reduced state is $2^{-s}\id$,
+also after undoing the local basis changes.
+
+\sect{An implication for every Boolean circuit}
+Take an exact circuit of arbitrary size with one input vertex per
+free bit. If a set of vertices contains $s$ inputs, $1\le s\le k-a_0$,
+the sign matrix of this input split has real rank $2^s$. Send one bit
+per crossing wire in topological order. For each transcript, the
+inputs consistent with it form a rectangle since each side can check
+its own messages. The answer depends there only on the output side.
+The sign matrix restricted to that rectangle and set to zero outside
+has rank at most one. Thus at least $s$ wires cross, counting both
+directions.
+
+\boxline{The full circuit witnesses $s^X_{1,k-a_0}=1$ whenever
+$k>a_0$, in the notation of \cite{cut}. In particular every sequence
+of exact circuits for the unpinned functions has $\theta_X=1$ whenever
+$k$ tends to infinity.}
+\pg{A polynomial invariant at exactly the threshold}
+A local unitary is a product of one unitary per qubit. We count
+total degree in the amplitudes and their conjugates, treated as
+separate variables. The permutation contractions used below are
+standard \cite{grassl,szalay}. For the lower bound we need only
+diagonal unitaries.
+
+\sect{Why every lower degree misses the sign}
+Work after the local Hadamards in (1). Invariance under global phase
+forces each monomial to have as many amplitudes as conjugates.
+Applying an arbitrary phase on the symbol $1$ at any one qubit
+forces the two lists of labels to use that symbol equally often at
+that position. These claims follow also by averaging the polynomial
+over all such phases, which discards the other monomials.
+
+For any surviving nonzero monomial the binary sum of all its labels,
+including both lists, is zero. With fewer than $L$ factors, recovery
+and Lemma 2 again cancel all occurrences of $f$. This proof works
+under the same $k$ pins as on page 7. It proves equality for the full
+space of local unitary invariant polynomials below degree $L$.
+
+\sect{Pairing indices on the selector cube}
+Partition the physical qubits into $r$ groups. Group $j$ contains
+the whole register $E_j$ in (1). Assign each raw qubit to any group
+whose omitted bit it does not depend on. For instance put $t_i$ in
+group $1+(i\bmod r)$ and all raw $w,v$ bits in the first group.
+Write $c_j(x)$ for the string in group $j$. By construction
+\[
+ c_j(x)=c_j(x')\quad\Longleftrightarrow\quad
+ (v,w,t_{\ne j})=(v',w',t'_{\ne j}).                          \tag{2}
+\]
+Use one amplitude at every even vertex $s$ of $\B^r$ and one
+conjugate amplitude at every odd vertex. For each edge
+$\{s,s+e_j\}$ identify all group-$j$ indices at its endpoints.
+Sum the product over the free indices. Equivalently, writing
+$z_s$ for a basis string and $z_{s,j}$ for its group $j$, use
+\[
+ I(\psi)=
+ \sum_{\substack{(z_s)\\z_{s,j}=z_{s+e_j,j}\ \forall s,j}}
+ \prod_{s\ {\rm even}}\psi(z_s)
+ \prod_{s\ {\rm odd}}\overline{\psi(z_s)} .
+\]
+Each index is paired once with a conjugate index. Under any unitary
+on the corresponding group, summation cancels the unitary against
+its conjugate by column orthonormality. In particular $I$ is invariant
+under all individual qubit basis changes. Its total degree is $L$.
+\pg{What the first differing invariant counts}
+In (1), a nonzero summand in $I$ assigns a label $x_s$ to each
+vertex of the cube. Equation (2) forces $w$ and $v$ to be constant
+on the cube. For each $j$, the selector bit $t_j$ agrees across every
+edge except possibly in direction $j$. Each face $s_j=0$ or $1$ is
+connected, hence
+\[
+                  t_j(x_s)=\phi_j(s_j)
+\]
+for a unary Boolean map $\phi_j$. Conversely every such choice gives
+exactly one summand. With $f=0$ this gives
+\[
+             I(\psi_0)=2^{-pL/2}\,2^{p-r}4^r.
+\]
+If at least one map is constant, every selector string in the image
+occurs an even number of times. Each of these summands has positive
+sign for every $f$. Exactly $2^r$ of the $4^r$ choices have every
+map bijective. They visit the all-ones selector once and contribute
+the sign $(-1)^{f(w)}$. Consequently
+\[
+   \frac{I(\psi_f)}{I(\psi_0)}
+       =1-\frac{2^r}{4^r}\,2\delta_f
+       =1-\frac{2\delta_f}{L}.
+\]
+This finishes the proof of Theorem 1.\proofend
+
+\sect{Two quite different uses of the same identity}
+For $f=1$, the added term is a single conjunction of the $r$ selector
+bits. Even this change first appears at degree $L$. A large first
+distinguishing degree by itself does not imply a large Boolean circuit.
+
+Now let $f$ evaluate a given CNF formula $\Phi$ on the $n$ assignment
+bits $w$. Use its ordinary explicit list of variables and take, for
+example, $L=8$ or $L$ the least power of two at least $\max(8,n)$.
+On the resulting succinct family,
+\[
+ \#\sat(\Phi)= 2^{n-1} L\left(1-I(\psi_f)/I(\psi_0)\right).
+\]
+Thus exact evaluation recovers a $\#\mathrm P$-complete counting
+problem \cite{valiant}. Testing strict decrease is SAT on this family.
+Two states in the comparison are identical when $\Phi$ is
+unsatisfiable and locally unitarily inequivalent otherwise.
+
+\boxline{The input here is a description, not a table of amplitudes.
+The comparison is exact. One satisfying assignment gives relative
+gap $2^{1-n}/L$, and the normalising factor may itself be exponentially
+small. The identity gives no efficient measurement procedure.}
+\pg{The cost of constructing the signs}
+The identities are most useful if the common part contributes
+little to the complexity being studied. We show that it has
+polynomial-size Boolean formulas, with size measured in $N$. Gates have at most two inputs, arbitrary Boolean tables
+and free fan-out. In a formula every gate value is used at most once.
+Raw inputs may occur many times.
+
+\sect{Power vectors by formulas}
+All outer encodings, changes of basis and field evaluations in
+$E$ are fixed binary linear maps of their message bits. The prefix test costs a conjunction. It remains to
+compute one bit of $a^i$ in $\F_{2^\ell}$ for $i<L$.
+Write this as a product of at most $r$ Frobenius powers, each a
+binary linear map of $a$. The exponent zero yields a constant.
+
+In a polynomial basis, multiply the corresponding binary polynomials
+of degree below $\ell$ before reduction. Their product has degree
+below $r\ell$. Evaluate at $r\ell$ points of a binary extension
+of degree $b'=O(\log(r\ell+2))$, multiply the values at each
+point, then interpolate and reduce. Basis conversions, evaluation,
+interpolation and reduction are binary linear maps. For a uniform
+choice of polynomial basis in the larger tower field, its last
+quadratic generator lies outside the unique subfield of index two
+and therefore outside every proper subfield. Its powers give a basis.
+
+A single output bit of multiplication in the smaller field is a sum
+of at most $(b')^2$ binary products. Expanding one output through a
+balanced tree of $r$ factors therefore costs at most
+$(O((b')^2))^{\lceil\log r\rceil}$ times a polynomial in $N$.
+Since $r=O(\log N)$, this extra factor is $2^{O((\log\log N)^2)}=N^{o(1)}$. Copying all
+linear maps and all required subformulas costs only a polynomial.
+The matrices and these formulas can be produced in polynomial time.
+
+\sect{A restriction and an extension}
+Let $\Cs$ be minimum circuit size. Fixing $t=\mathbf1$ and $y=v=0$
+recovers $f$. Conversely use the output of a circuit for $f$ once.
+This proves
+\[
+             \Cs(f)\le\Cs(F_f)\le\Cs(f)+\operatorname{poly}(N).
+\]
+The same estimates hold for formula size. The extension adds no
+reused internal gate. For a fixed $d$, take the joint range of all
+reused gate values depending essentially on more than $d$ inputs.
+This range is unchanged by the extension of a circuit pruned to its
+output, and cannot grow in cardinality under the restriction above. Indeed, keep
+the gates and replace input wires by constants where prescribed.
+Supports can only decrease. The surviving joint values lie in a
+coordinate projection of the original range.
+\pg{Consequences and limits}
+\sect{Circuit geometry}
+For clarity, let $X$ consist of all $N$ input vertices of a circuit $C$.
+For a vertex set $W$ let $t(W)=|W\cap X|$. Count crossing wires with
+multiplicity, in both directions. The input expansion profile of
+\cite{cut} is
+\[
+ s^X_{\rho,K}(C)=\max_W t(W)/N ,
+\quad
+ |\partial_W A|\ge\rho t(A)\quad
+ (A\subseteq W,\ 1\le t(A)\le K),
+\]
+where the displayed inequalities constrain the maximum. For a sequence
+$\mathcal C=(C_n)$ use
+\[
+ \theta_X(\mathcal C)=
+    \lim_{\rho\downarrow0}\lim_{K\to\infty}\sup_n s^X_{\rho,K}(C_n).
+\]
+The bound on page 8 holds for every circuit regardless of size, and
+$k\to\infty$ when $L$ is polynomial. It forces $\theta_X=1$
+for the reference and for every choice of $f$. This parameter marks
+the input vertices. It is distinct from an unmarked graph invariant.
+
+\sect{A limitation for combining the data}
+For each $n$ choose a Boolean function on $n$ bits requiring at least
+$c2^n/n$ gates, with a small absolute $c>0$. Such functions exist
+since size-$s$ descriptions use $O(s\log(n+s))$ bits for gate types,
+operands and output, while there are $2^{2^n}$ truth tables.
+By page 11 the corresponding $F_f$ requires superpolynomial size
+in $N$ whenever $n/\log N\to\infty$. In contrast $F_0$ has a polynomial-size
+formula. Either function has an unrestricted-size formula with
+no reused gate, so even the minimum possible joint range of reused
+values, with no size bound, is one for both.
+
+Thus any statistic of the common data in Theorem 1 below the two
+thresholds, even combined with every cut spectrum, input expansion
+and that unconstrained minimum, takes the same value on these two
+families. The conclusion concerns this specified information. A
+minimum taken subject to a gate budget can behave differently.
+
+\boxline{\key{A polynomial change of length} Take $L$ the next
+power of two at least $n^c$ for any fixed $c>0$. Then
+$N=\Theta(n^{1+c})$ and $L=\Theta(N^{c/(1+c)})$. Both sets of
+tests can therefore coincide through degree $N^{1-\varepsilon}$
+for any fixed $\varepsilon>0$, by taking $c$ large enough.
+Page 13 gives a stronger choice of parameters.}
+\pg{How far can the common data extend?}
+\key{Corollary 4} Let $D(N)\ge0$ satisfy $D(N)=o(N/\log N)$.
+There are pairs of functions along increasing lengths $N$ with
+identical translated laws and local unitary invariants through order
+$D(N)$, identical singular values on every cut, and $\theta_X=1$
+for every sequence of exact circuits on either side. One side admits
+polynomial-size formulas. The other requires superpolynomial-size
+circuits.
+
+\key{Proof} For each integer $j\ge 1$ set $n=jr$, $L=2^r$.
+For fixed $j$ and sufficiently large $r$ the length satisfies
+$N=\Theta(jr2^r)$ with absolute constants. Hence
+$D(N)/2^r=o(1)$ as $r$ increases with $j$ fixed. Choose $r=r_j$
+large enough that $D(N)<2^r$, that the lengths increase and that
+$r\le\log N\le 2r$. Now let $j$ increase. We have
+$n/\log N\ge j/2$ and $k=\Omega(j)$.
+Theorem 1 and the counting argument on page 12 give the result.
+The degree bound need not be computable for this existence statement.
+\proofend
+
+\sect{Two useful scales}
+For a concrete example take $r=\lfloor n/\log n\rfloor$ at large
+$n$. Then $\log N=\Theta(n/\log n)$, so
+\[
+   L=\Theta\!\left(\frac{N}{\log N\log\log N}\right),\qquad
+   \Cs(F_f)\ge N^{\Omega(\log\log N)}
+\]
+for the hard choices of $f$. Along these lengths $k$ tends to infinity
+and all the asserted equalities hold after any fixed number of pins.
+
+There is a reason for the factor $\log N$. Within the stronger
+shared-randomness model on page 7, when $n/\log N\to\infty$ and
+$L\le N$, the lower bound there gives $m=\Omega(nL)$ via
+$\binom{2^n}{s}\ge(2^n/s)^s$ with $s=L/2-1$. Consequently
+$L=o(N/\log N)$ in this regime. This argument concerns the specified
+sampling model. It gives no universal upper bound on the separating
+degree of local unitary invariants.
+
+\boxline{\key{What remains open} For $L$ polynomial in $n$, take $f$ to be SAT
+on $n$ encoding bits. Polynomial circuit size of the indexed family
+$F_f$ is equivalent to $\mathrm{NP}\subseteq\pp$, by restriction,
+extension and NP-completeness. We make no claim that the transformed
+language itself lies in NP. The construction leaves the original
+circuit-size question undecided.}
+\pg{Context and finite checks}
+\sect{Related work}
+The translated tests are related to reconstruction from decks of
+subsets of the binary cube \cite{pebody}. Reconstruction from those
+tests alone can already require order linear in the dimension.
+The sample-size bound is
+the classical orthogonality argument for orthogonal arrays \cite{rao}.
+Polynomial evaluation supplies limited independence, while
+irredundant arrays give uniform quantum marginals \cite{orth}.
+
+Local unitary invariants built by permuting copies have a long
+history \cite{grassl,szalay}. Ramadas and Lakshminarayan
+\cite{ramadas}, in particular, analyse phase dependence through
+multisets with matched symbol counts. We use this principle with
+binary signs. Our proposed result combines a prescribed first order
+for two tests, a formula for the first differing contraction, equality
+of every cut spectrum and polynomial formula overhead. We do not
+claim a first construction of phase-dependent invariants or of
+states with equal marginal spectra.
+
+\sect{Finite checks}
+The accompanying program exhausts the $65\,536$ subsets of
+$16$ inner labels for $r=3,n=1$. The four zero sums are the unions
+of full selector cubes. It tests the main evaluation registers, checks
+the auxiliary binary forms and examines all $8\,192$ oriented cuts
+of a separate $13$-bit example. For $r=3$ with one word bit and no
+random symbols, enumerating all even-vertex assignments gives
+unnormalised contraction counts $128,112,112,96$ for the four truth
+tables. These checks cover separate parts of the argument.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1.8pt}\setlength{\parskip}{0pt}
+\bibitem{rao} C. R. Rao. \href{https://doi.org/10.2307/2983576}{Factorial experiments derivable from combinatorial arrangements of arrays}. Suppl. J. R. Stat. Soc. 9 (1947).
+\bibitem{pebody} L. Pebody. \arx{1607.05675}{Set reconstruction on the hypercube}. Discrete Analysis (2017).
+\bibitem{orth} D. Goyeneche and K. \.Zyczkowski. \arx{1404.3586}{Genuinely multipartite entangled states and orthogonal arrays}. Phys. Rev. A 90 (2014).
+\bibitem{grassl} M. Grassl, M. R\"otteler and T. Beth. \arx{quant-ph/9712040}{Computing local invariants of qubit systems}. Phys. Rev. A 58 (1998).
+\bibitem{szalay} S. Szalay. \arx{1105.3086}{All degree six local unitary invariants of $k$ qudits} (2011).
+\bibitem{ramadas} N. Ramadas and A. Lakshminarayan. \arx{2411.04096}{Local unitary equivalence of absolutely maximally entangled states constructed from orthogonal arrays} (2024).
+\bibitem{valiant} L. G. Valiant. \href{https://doi.org/10.1137/0208032}{The complexity of enumeration and reliability problems}. SIAM J. Comput. 8 (1979).
+\bibitem{cut} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c50f792d85577049d9e9a4dc901359d6be9203c/papers/randomized-boolean-branching-programs/shifted-tables/input-cuts.pdf}{Counting inputs across a circuit cut}. Research note (2026).
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and asked how invariants
+from different fields could constrain Boolean circuit size. ChatGPT
+(OpenAI) proposed the construction and proofs, researched prior work,
+wrote the note and ran the checks. Independent review is pending. No
+Lean formalisation or priority claim is made.\par}
+\end{document}
