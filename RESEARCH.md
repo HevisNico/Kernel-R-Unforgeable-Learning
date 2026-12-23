@@ -95,6 +95,10 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 
 [Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. The [unrestricted circuit question](#open-problems) remains open.
 
+### Separators on designed hosts
+
+[One cut in a regular host](papers/one-cut/README.md) represents disjoint projections of two Boolean verifiers on one fixed cut of a simple 4-regular $A_5$ system with linear overhead. The incidence graph can be an expander. Changing one target on the same host can make a bounded number of ports suffice for separation. [Corollary 5](papers/one-cut/paper.pdf#page=11) gives one family with linear threshold degree, near-cubic De Morgan formula lower bounds and linear binary circuit size. The existence question in [Spine.lean](learning-manufacture/lean/Spine.lean) remains open.
+
 ### Common batches for circuit lower bounds
 
 The [common batch series](papers/common-batches/README.md) in [#142][pr142] starts with a forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.

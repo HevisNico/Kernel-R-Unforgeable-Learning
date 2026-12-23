@@ -1,0 +1,586 @@
+\input{layout}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\pp}{\mathrm{P/poly}}
+\newcommand{\npp}{\mathrm{NP/poly}}
+\newcommand{\ml}{\operatorname{MinDel}}
+\newcommand{\kr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c50f792d85577049d9e9a4dc901359d6be9203c/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{One cut in a regular host}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries One cut in a regular host\par}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{3pt}
+\sect{Abstract}
+We represent two disjoint sets given by Boolean verifiers on the two
+sides of a single cut of an $A_5$ system. The host is simple,
+3-uniform and 4-regular. Its size is linear in the combined description.
+The input changes only the values displayed on the cut. The host, the
+right-hand sides and the cut are fixed.
+
+The incidence graph can have constant edge expansion. Changing one
+target then gives an inconsistent system on exactly the same host
+whose separator depends on a bounded number of ports. Removing that
+equation restores satisfiability in both systems. These restrictions
+leave the existence question of \texttt{Spine.lean} unchanged.
+
+\boxline{On one explicit family the minimum real threshold degree is
+$\Theta(N)$ and every De Morgan
+formula separator has at least $\Omega(N^3/(\log^2 N\log\log N))$
+leaves. Yet a single circuit of size $O(N)$ and depth $O(\log N)$
+separates the entire promise. Here $N$ counts ports.}
+
+\section{Why a single cut matters}
+The fixed-cut encoding question in \cite[Section 12]{form} asks for
+a linear-size passage from disjoint projections of two CNFs to the
+particular group systems used by Kernel R. The difficulty with simply
+placing two copies next to each other is that they must agree on their
+input, hide their private witnesses and retain the prescribed degrees.
+
+We give each input two shared variables. The equations on either side
+force these two variables to agree. Each side pays exactly two of the
+four incidences of each shared variable. The remaining degree constraints
+are then internal to one side.
+
+\scap{The lower bound for formulas is transported from Andreev's function.
+The result does not give a superpolynomial lower bound for unrestricted
+circuits. No assertion about a typical random host is needed.}
+\pg{The pair of sets to be separated}
+Let $G=A_5$. A line $j$ asserts $u v w=b_j$ on an ordered triple of
+variables. In the final host the three variables are distinct, the
+underlying triples are distinct as sets, and each variable occurs four
+times. Let $m$ count lines and $n$ count variables.
+
+\sect{Ports and lessons}
+Line $j$ has two control ports $c_j,\sigma_j$ and three groups of ports
+$e_{v,j,h}$, one group for each incident variable $v$, indexed by
+$h\in G$. There are $N=(2+3|G|)m=182m$ ports. Use two kinds of lessons.
+\begin{itemize}
+\item A variable lesson for $v,g$ contains every $e_{v,j,h}$ with
+$h\ne g$, over all lines of $v$.
+\item A line lesson for $j$ contains its two controls and the three ports
+of one local assignment satisfying the line.
+\end{itemize}
+Let $\cA$ consist of unions of pairwise disjoint lessons and let
+$\cB$ consist of their complements. A separator is one on $\cA$ and
+zero on $\cB$, as in \cite{spine}. A state lies in both sets exactly
+when it and its complement have packings. The two then cover every port. Such a cover exists
+iff the system has a solution. Indeed there must be one line lesson per
+line and one variable lesson per variable, agreeing on every incidence.
+Conversely any solution supplies the cover.
+
+\sect{The fixed cut}
+Partition the lines into $J$ and $\bar J$. The boundary consists of
+variables used on both sides. For an assignment $z$ on the boundary
+take the following state $w_J(z)$.
+\begin{itemize}
+\item Include the controls precisely on $J$. On each interior incidence
+include all its ports if the line belongs to $J$ and none otherwise.
+\item On a boundary incidence of $v$, include just $e_{v,j,z_v}$ on
+$J$ and nothing on $\bar J$.
+\end{itemize}
+The pinned split lemma \cite[Theorem 2.1]{rungs} gives
+\[
+  w_J(z)\in\cA\iff z\text{ extends on }J,\qquad
+  w_J(z)\in\cB\iff z\text{ extends on }\bar J .
+\]
+On $J$ the displayed singleton forces the line value. In the complement
+the missing value forces the boundary variable lesson. Interior variables
+on the selected side must fill every group and therefore agree with
+all selected lines.
+\pg{The representation theorem}
+Let $V_1(x,u),V_0(x,v)$ be fan-in-two Boolean verifiers with common
+input $x$ of length $p$ and private witnesses $u,v$. Put
+$U_i=\{x:\exists w\ V_i(x,w)=1\}$. Assume $U_1\cap U_0=\varnothing$.
+Write $s$ for one plus the total number of inputs and gates.
+
+\key{Theorem 1.} In polynomial time one can form an $A_5$ system as
+in Section 2, one fixed cut $J$ and a literal projection $\pi$ into
+port states, with $N=\Theta(s)$ after harmless padding, such that
+\[
+  \pi(x)\in\cA\iff x\in U_1,\qquad
+  \pi(x)\in\cB\iff x\in U_0 .
+\]
+The system is unsatisfiable, $\ml=1$, and its incidence graph has edge
+expansion bounded below by an absolute positive constant. Here $\ml$
+is the minimum number of lines whose deletion restores satisfiability.
+The same assertions hold for a pair of CNFs with $s$ counting variables,
+clauses and occurrences, by using binary trees for their connectives.
+
+\sect{Local relations used in the proof}
+We recall the gadgets of \cite[Section 9]{host}. Products of permutations
+act rightmost first. Write $e$ for the identity and set
+\[
+ a=(2\,3\,4),\quad c=(0\,1\,2),\quad
+ d=(0\,1)(2\,3),\quad y=(1\,2)(3\,4).
+\]
+Encode a bit by $e$ or $a$. All auxiliary names below are fresh per use.
+The four lines
+\[
+ (v,P,Q)=e,\quad (v',P,Q)=g,\quad
+ (R,S,v)=e,\quad (R,S,v')=g
+\]
+say $v'=gv=vg$. For the common variable $E$, use these equations with
+$g=c$ and $g=(0\,1\,2\,3\,4)$ separately. Their centralizers in $G$
+intersect only in $e$. A constant $h$ can now be forced by
+$(E,P,Q)=e$, $(v,P,Q)=h$.
+
+For a Boolean variable use the four lines with $g=a$, and also
+$(P',E,Q')=e$, $(P',v',Q')=a$. Thus $v$ commutes with $a$ and $av$
+is conjugate to $a$. In $\{e,a,a^2\}$ this leaves precisely $e,a$.
+All the stated implications are reversible, by choosing factors of a
+specified product or a conjugating permutation. Use a fresh forced
+identity for each domain or constant gadget. This will keep the switch
+local in Section 12.
+
+\sect{Three targets for one line}
+The fixed graph will have a switch line $RzY$ with three useful targets.
+Target $e$ turns the two tests off and allows a full cover. Target
+$a^{-1}y^{-1}ay$ enforces both tests on one common input. Target $a$
+is already impossible at the switch. Section 12 uses the last two
+settings to compare two disjoint pairs on identical incidence graphs.
+\pg{Separate witnesses and a common switch}
+For Boolean triples write $P(x)=x_1cx_2cx_3$. To exclude exactly
+one triple $x^*$, put $k=P(x^*)$ and use the seven lines
+\[
+\begin{aligned}
+ &(p_1,q_1,x_2)=c^{-1},&& (y_2,p_1,q_1)=c,&& (x_1,y_2,s')=k,\\
+ &(p_2,x_3,q_2)=e,&& (p_2,B,q_2)=a,\\
+ &(p_3,B,q_3)=e,&& (p_3,s',q_3)=d .
+\end{aligned}
+\]
+Indeed $y_2=cx_2c$ and $s'=(x_1cx_2c)^{-1}k$. The last four lines say
+$s'x_3^{-1}\in\operatorname{cl}(d)\operatorname{cl}(a)$. This product
+is $G\setminus\{e\}$ and $P$ takes eight distinct values, as checked
+in \cite{host} and in the accompanying enumeration.
+
+Use one exclusion per wrong input-output triple of a gate. Repeated
+formal arguments are allowed at this stage, so that binary and unary
+relations can use the same gadget. Constants can also be fixed directly.
+Consequently a gate relation has a bounded-size derivation from its
+own lines and domain restrictions.
+
+\sect{Two systems}
+Make separate copies of the input bits and of one extra Boolean switch
+$z$, one copy on each side. Each side enforces its verifier gates.
+Require the output to be one if $z=a$. Use the switch only for its
+own domain, this test, the join below and the two left read lines. Add the following on the left,
+with $Y=y$ a forced constant,
+\[
+           (R,Y,z)=e,\qquad (R,z,Y)=a^{-1}y^{-1}ay .
+\]
+Call the second line the distinguished line. The first determines $R$.
+The right-hand side of the second is nonidentity, so together they
+force $z=a$. If only the first is imposed then $z=e$ is also possible.
+
+\sect{Joining the input names}
+For each input and the switch introduce a common name $h$. On each
+side, if $v$ is its local copy, add
+\[
+                       (v,P,Q)=e,\qquad (h,P,Q)=e .
+\]
+Use fresh $P,Q$ on each side. This forces $h=v$ there. Each common
+name occurs once per side. All other variables are private. At this
+stage disjointness rules out a global solution, and ignoring the
+distinguished line allows any input by taking $z=e$.
+\pg{Four incidences without sharing witnesses}
+First replace the occurrences of each private name by separate names.
+On these names take a balanced binary tree, using them as its vertices.
+For every tree edge $u,v$ add the two equations
+$(u,P,Q)=(v,P,Q)=e$ with fresh private $P,Q$. This preserves exactly
+the old equality requirement. Each private name now occurs at most four
+times. Each line contains a private name. Section 6 inserts optional
+extra lines at this stage, keeping private degrees bounded.
+
+\sect{Four copies}
+Suppose there are $L$ lines and $t$ common names each occurring once
+per side. Make four copies of every line on its own side. In copies
+1, 2 and 3 of the distinguished line, replace $(R,z,Y)$ by $(R,Y,z)$
+with target $e$, preserving the names assigned to its three positions
+under the corresponding permutation. Thus only copy 0 tests the switch.
+Every other line is copied unchanged.
+
+Each common name $h$ becomes two terminals $h^0,h^1$. On both sides
+use $h^0$ in copies 0 and 1 and $h^1$ in copies 2 and 3. Each terminal
+has four incidences. In the joining equations of Section 4, both
+terminals must equal the same private input value on each side.
+
+\sect{Private occurrences}
+For a private name of degree $b$ before copying, make its $4b$
+occurrences distinct variables in cyclic order. For each of the three
+offsets $0,1,2$ partition them into consecutive blocks of four. For
+each block take fresh variables $D,F$ and add four lines
+$(o,D,F)=e$, one for each occurrence $o$ in that block. As in
+\cite{host}, offsets 0 and 1 together connect the class. These lines
+force equality, and any common value extends to the new variables.
+
+Each occurrence now has one copied line and three ties. Each tie
+auxiliary has degree four. Copied lines have private occurrences unique
+to them. A tie is identified by its two fresh auxiliaries and its
+occurrence. All triples are simple. Counting the $3L-2t$ private
+incidences gives
+\[
+           m=40L-24t,\qquad n=30L-18t,\qquad 3m=4n .
+\]
+Keep all ties within the corresponding side. Only the terminals cross
+the cut. Deleting the single distinguished copy 0 now suffices, since
+its other three copies impose the first switch equation.
+\pg{Expansion of the incidence graph}
+Before the four copies, after introducing the private equality trees,
+pad the list of lines to a square $q^2$ with free private triples of
+target $e$. Use the least square large enough for the list, with $q\ge3$ and
+$q^2\ge s$.
+This costs $O(s)$ lines. Choose one private name $v_i$ in each line
+$i$. Use a bounded-degree expander on these $q^2$ line indices, for
+example the Margulis--Gabber--Galil graph of \cite[Theorem 8.2]{exp}.
+Discard loops and allow parallel edges with separate names.
+
+For each edge $i,j$ add one line on the side of $i$ and one on the
+side of $j$, using fresh $h,P_i,P_j$ for this edge alone,
+\[
+                 (v_i,h,P_i)=e,\qquad (v_j,h,P_j)=e .
+\]
+If the sides differ then $h$ is a common name. Otherwise it is private.
+These equations permit every value of $h$, because the other fresh
+names absorb the products. A private name is chosen by at most four
+lines, so even after this step its degree is bounded by $4(1+8)$.
+Apply Section 5 to the augmented list.
+
+\sect{Why the expansion survives}
+In the final bipartite graph of variables and lines take copy 0 of
+each of the $q^2$ original lines as a representative. Every vertex is
+within a constant distance $r$ of a representative. Indeed the private
+classes and their ties have bounded size and connect all occurrences.
+Every added line reaches one of the chosen $v_i$. Copies of each
+original line communicate through its chosen private class.
+
+Each base edge has a path of bounded length between representatives
+through the two added lines, using a common terminal or a private
+class. The graph has maximum degree four. Hence these paths have
+bounded congestion, since their endpoints lie in bounded balls and
+each base vertex has at most eight incident edges.
+
+For a cut of the final graph with $b$ crossing edges, at most $O(b)$
+base edges cross between representatives of different colours. Base
+expansion leaves only $O(b)$ representatives of the minority colour.
+Their radius-$r$ balls cover $O(b)$ vertices. Any other vertex of that
+colour has a path of length at most $r$ to the opposite colour and
+lies within distance $r$ of a crossing edge. There are $O(b)$ such
+vertices as well. This proves constant edge expansion.
+
+\scap{This is ordinary edge expansion. The ties contain short cycles.
+No small-set unique-neighbour condition on lines is asserted.}
+\pg{A normal form for the open hypothesis}
+To finish Theorem 1, set both terminals of each input to its Boolean
+encoding, both switch terminals to $a$ and all extra crossing terminals
+to $e$. Each boundary display in Section 2 is a literal or constant.
+On either side, the equality trees and ties recover the private names.
+The switch is active and only the corresponding verifier is required.
+Conversely an accepting witness extends on its own side by the local
+relations. This proves the two equivalences. A global solution, even
+without pins, would force the switch on and accept a common Boolean
+input, impossible. With the distinguished line deleted both verifiers
+can evaluate freely with the switch off. Section 6 proves expansion.
+The counts give $N=\Theta(s)$.\proofend
+
+\key{Corollary 2.} The following existence statements are equivalent.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item The proposition \texttt{MissingLowerBound} of \cite{spine}.
+\item The same proposition with witnesses restricted to Theorem 1,
+including simplicity, regularity, incidence expansion, $\ml=1$ and
+the one-line change of Section 12.
+\item Some pair of disjoint $\npp$ languages has no $\pp$ separator.
+\end{enumerate}
+Here $\npp$ means polynomial-size nondeterministic Boolean circuits
+with arbitrary advice by length. The pair in (iii) need not have
+uniform verifiers. No uniformity of the witness sequence is required
+in (i) either.
+
+\sect{Proof}
+(ii) implies (i). For (i) to (iii), use the integer length
+$T=N+\#\text{lessons}+2$ appearing in the Lean budget. At each
+represented length select a curriculum with largest minimum separator
+size. This maximum exists because there are only finitely many
+relabeled curricula of a fixed budget. Pad port strings to $T$ bits
+with zeros. Use empty sets at other lengths. Guessing a packing and
+checking disjointness and its union or complement are polynomial-size
+tests given the curriculum as advice. A polynomial separator would
+contradict (i) after fixing the padding.
+
+For (iii) to (ii), apply Theorem 1 to the two verifiers at each length.
+The number of lessons is linear in the host size for the fixed group.
+A polynomial bound on all these separator sizes would compose with the
+literal projections to separate the original pair. Standard encodings
+of inputs, literals and binary gates differ by at most a polynomial
+factor. The additive two in $T$ absorbs constants by raising the
+exponent.\proofend
+
+\scap{This is a nonuniform equivalence on paper. The existence of such
+an inseparable pair is left open. It is not assumed to follow from
+$\mathrm{NP}\not\subseteq\pp$.}
+\pg{From a local proof to a circuit on all states}
+An easy function on the displayed cut need not suffice to classify the
+whole promise. We give a sufficient condition for that stronger upper
+bound. A local derivation starts with the lines, derives relations on
+boundedly many variables by semantic consequence from boundedly many
+earlier relations, and ends with false on no variables. All bounds and
+the finite domain are fixed constants. Relations may be reused.
+
+\key{Lemma 3.} For a degree-four system with such a derivation of size
+$S$ and depth $D$, the full pair has a binary circuit separator of size
+$O(N+S)$ and depth $O(\log N+D)$.
+
+\sect{The cut is now part of the input}
+On a port state let $J$ be the lines whose $c_j$ is present. For every
+variable read its incident groups of ports. For a state in $\cA$ the
+groups must either be full or missing one common value, or they must
+all have size at most one. A line outside $J$ receives nothing from
+a line lesson. In the first case its group therefore misses the
+common value. In the second it is empty. Test these necessary conditions,
+including agreement of the two controls. Test the same conditions on
+the complement for $\cB$. Reject a failure for $\cA$, and accept a
+failure for $\cB$ if the first test passed. The cost is linear by
+bounded degree.
+
+When both tests pass, every boundary variable on the current split
+reveals a common value. If the groups have at least $|G|-1$ elements, those on $J$
+are full and those outside miss this value. Otherwise the groups on
+$J$ are singletons with this value and the others empty. These statements
+follow by applying both tests at the variable.
+
+\sect{The information that is guaranteed}
+For an actual state in $\cA$, its packing gives a solution of $J$
+respecting all the boundary values, provided the two local tests pass.
+Indeed an interior variable on $J$ has either full groups or matching
+singletons by the complement test. In the former case the variable
+lesson forces agreement, in the latter the line lessons agree directly.
+Boundary groups force the stated value. Symmetrically an actual state
+in $\cB$ gives a solution of $\bar J$ with the displayed boundary.
+We may ignore any additional interior pins.
+
+\scap{We need only these two implications. We do not decide whether a
+side has a solution. The circuit uses the given derivation of the fixed
+inconsistency.}
+\pg{One bit per excluded tuple}
+Fix an assignment $u$ on the scope of a proof line that violates its
+relation. Attach a bit to this tuple. We require the following whenever
+$u$ agrees with the displayed boundary on its scope.
+\begin{itemize}
+\item The bit is one if a solution on $J$ respects the boundary and
+matches $u$ on the variables private to $J$ in the scope.
+\item It is zero if a solution on $\bar J$ respects the boundary and
+matches $u$ on the variables private to $\bar J$ in the scope.
+\end{itemize}
+Such solutions, if both existed, would glue to a global solution.
+At a premise that is an original line, return zero for a line on $J$
+and one for a line on $\bar J$. The corresponding side cannot match
+a violating tuple.
+
+\sect{Eliminating variables from a consequence}
+For an inference, keep the conclusion tuple $u$ fixed. Among the extra
+variables of the premises, fill the boundary variables from the display.
+Let $\alpha$ range over assignments to the remaining variables on $J$
+and $\beta$ over those on $\bar J$. For each completion some premise
+must be violated. Take the bit $b(u,\alpha,\beta)$ of the first such
+premise on the induced tuple. Set the conclusion bit to
+\[
+                        \bigvee_\alpha\ \bigwedge_\beta
+                        b(u,\alpha,\beta).
+\]
+If a solution on $J$ as above exists, take its $\alpha$. Every $\beta$
+gives a violated premise whose bit must be one. If a solution on
+$\bar J$ exists, its $\beta$ gives a zero for every $\alpha$. This
+proves the induction. Empty assignment sets of variables have the
+single empty assignment.
+
+At the last line the only tuple is empty, so this bit separates all
+remaining promised states by Section 8. The split and the boundary are
+read locally. All choices of side ownership, tuples and table entries
+at one inference can be handled by a constant-size binary circuit,
+since the union of the premise and conclusion scopes has bounded size.
+Reusing the earlier bits costs no gates. The tests in Section 8 can
+be balanced to depth $O(\log N)$. This proves Lemma 3.\proofend
+
+\boxline{The same wiring works for every input split. The order of the
+two operations matters. A matching left solution supplies one choice
+valid against every right completion.}
+\pg{Two copies of the same computation}
+\key{Proposition 4.} Let $f$ have a deterministic binary circuit with
+size plus input length $s$ and depth $D$. For $U_1=f^{-1}(1)$ and
+$U_0=f^{-1}(0)$ take two copies of that circuit, asserting opposite
+output values when the switch is active. Theorem 1 then gives a system
+with a full separator of size $O(s)$ and depth $O(D+\log(s+2))$.
+
+\sect{A local derivation}
+We check that the hypotheses of Lemma 3 hold after regularization.
+Every private occurrence class of Section 5 has bounded size. Its
+tie equations imply equality to its representative by a bounded
+number of inferences of bounded scope. Recover each equation on
+the representatives from copy 0. For every original private name
+the tree of Section 5 gives equality across every edge. Propagate
+equality to its root down this tree, one transitivity inference per
+edge after obtaining the edge equalities. This takes linear total
+size and depth $O(\log(s+2))$ over all the trees, in parallel.
+
+Translate the original lines onto the root variables with these
+equalities. The extra lines of Section 6 can be ignored in a proof
+of inconsistency. The two sides agree on each input and on the switch,
+using terminal copy 0 in the joining equations. The switch is on.
+Each assertion about a gate, its domain, or a switch uses a constant
+number of premises and a constant number of names. The local implications
+of Sections 3--4 therefore give relations asserting the Boolean gate
+tables, the input equalities and the two incompatible output requirements.
+
+For every corresponding gate of the two circuits, input equalities and
+the two identical gate tables imply equality of the outputs. Derive
+these equalities in circuit order, reusing them on fan-out. Equality
+of the final outputs contradicts the requirements. This costs linear
+size and $O(D+1)$ more depth. Lemma 3 proves the proposition.\proofend
+
+\sect{What this prevents}
+Placing two contrary copies of an easy deterministic function on the
+two sides can give a hard restriction for a smaller computational
+model. Under this construction the entire separator remains easy for
+circuits with sharing, even on states far from the chosen restriction.
+The proof gives a specific obstruction to using that route to establish
+\texttt{MissingLowerBound}.
+\pg{A family with four different costs}
+Take $r$ a growing power of two and $l=2^r$. Use $l$ data bits $X$,
+$l$ address bits $Y$ split into $r$ equal blocks, and $l$ extra bits $Z$.
+Write $A_l(X,Y)$ for the data bit addressed by the $r$ block parities.
+Apply Proposition 4 to
+\[
+                   f(X,Y,Z)=A_l(X,Y)\wedge\bigwedge_{i=1}^{l} Z_i .
+\]
+Balanced parity trees, a binary multiplexer tree and the final conjunction
+use $O(l)$ gates at depth $O(\log l)$. Thus $N=\Theta(l)$.
+
+\key{Corollary 5.} For the same explicit family the minima over
+separators of the full port promise satisfy
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Measure & Bound\\
+\midrule
+Exact polynomial degree over any field & $\Theta(N)$\\
+Real threshold degree & $\Theta(N)$\\
+Binary circuit size and depth & $\Theta(N)$ and $\Theta(\log N)$\\
+De Morgan formula leaves & $\Omega(N^3/(\log^2 N\log\log N))$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here exact degree asks for the values one and zero on the two sets.
+Threshold degree asks for strict opposite real signs. Every separator
+restricted by $\pi$ computes $f$. Literal substitutions preserve degree
+and do not increase De Morgan leaf count.
+
+\sect{Three restrictions}
+\begin{enumerate}
+\item Make $X$ all ones. The AND of the $l$ bits of $Z$ has exact
+degree $l$ over every field by uniqueness of the multilinear polynomial.
+Dependence on all $l$ inputs also requires at least $l-1$ binary gates
+and depth at least $\lceil\log l\rceil$.
+\item Make $Z$ all ones and take $X$ to be the parity truth table on
+$r$ bits. The result is parity on all $l$ bits of $Y$. A polynomial
+of degree below $l$ has zero correlation with the parity sign under
+the uniform law, impossible for a strict sign representation.
+\item Make $Z$ all ones and leave $X,Y$ free. The formula bound is
+Tal's lower bound for Andreev's function \cite{tal,tal2}.
+\end{enumerate}
+An arbitrary total extension has degree at most $N$ by multilinear
+interpolation. Over the reals this also gives a threshold representation.
+Proposition 4 supplies the circuit upper bounds.\proofend
+\pg{One changed target on the same host}
+\key{Proposition 6.} For each system built in Theorem 1 one can choose new
+targets on the same ordered triples with the following properties.
+\begin{enumerate}
+\item The targets differ only on the distinguished line. Both systems
+are inconsistent. Deleting that same line makes each consistent.
+\item The second system has a separator on a bounded number of ports,
+uniformly in the size and in the two verifiers.
+\end{enumerate}
+
+\sect{Two allowed values and a third target}
+Keep the first equation $RYz=e$ and the private gadgets forcing
+$Y=y$ and $z\in\{e,a\}$. They imply
+\[
+           RzY=z^{-1}y^{-1}zy\ \in\
+                 \{e,a^{-1}y^{-1}ay\}.
+\]
+Replace the target on copy 0 of $(R,z,Y)$ by $a$. The element $a$
+is a three-cycle. The other nonidentity value above is a double
+transposition. Thus the local equations are inconsistent. The two
+systems agree after deleting this one line, and Section 7 provides
+a solution after the deletion.
+
+This obstruction has bounded size even after regularization. The switch
+appears only a bounded number of times before the equality trees.
+The read variables and the private identity gadgets used here also
+have bounded occurrence. Their equality trees have bounded size.
+Section 6 increases degrees by a constant before Section 5 adds the
+ties. Retaining the local equations in copy 0, the relevant tree
+equations and all ties needed to identify their names therefore gives
+an inconsistent subsystem of bounded size.
+
+\sect{Why a few ports suffice}
+Project onto the complete blocks of the retained lines. A packing
+projects to a packing of the subsystem after deleting empty lessons.
+Line lessons outside vanish, and every variable lesson restricts to
+the corresponding variable lesson on the retained incidences.
+Complementation commutes with the projection. Thus any separator for
+the subsystem works on the full pair. Its truth table has bounded size.
+\proofend
+
+\boxline{The two incidence graphs are identical. Along growing sizes
+their expanding fraction $\theta$ is one, since the entire graph
+expands up to half its vertices \cite{theta}. Even with the targets as
+labels, a uniformly rooted ball of any fixed radius sees a change with
+probability $O_r(1/N)$. In Corollary 5 the minimum threshold degrees
+nevertheless differ by a linear factor.}
+\pg{What transfers and what remains open}
+The universal projection for general curricula in \cite{pair} and
+the fixed-cut lemma in \cite{rungs} address different steps. Here the
+projection stays within the particular $A_5$ curricula of \cite{spine}.
+The clause relations and the four-copy construction are adapted from
+\cite{host}. The two terminals, the side assignments of all ties and the
+neutral links preserve two projections simultaneously.
+
+The argument of Sections 8--9 uses the idea of feasible interpolation
+\cite{interp}. Its application here needs a single circuit for all
+splits, with the split read from the port state. The formula lower
+bound uses an established function and its established lower bound.
+It answers the encoding question in \cite{form} on designed hosts.
+
+\sect{Scope}
+The separator may take either value outside the two promised sets.
+Image membership instead asks about arbitrary right-hand sides. The incidence expansion in Theorem 1
+allows local clusters of tied variables. Finally, a bound on exact
+degree can coexist here with a linear circuit even when threshold
+degree is also linear. The existence question in Corollary 2 remains open.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1.7pt}\setlength{\parskip}{0pt}
+\bibitem{form} Kernel R. \kr{learning-manufacture/last-gate/FORMULA-RUNGS.md}{De Morgan formula separators of an instance curriculum}, Sections 5.3 and 12.
+\bibitem{spine} Kernel R. \kr{learning-manufacture/lean/Spine.lean}{Spine.lean}, definitions of \texttt{SeparatesNative}, \texttt{SepLowerBound} and \texttt{MissingLowerBound}.
+\bibitem{rungs} Kernel R. \kr{learning-manufacture/last-gate/CIRCUIT-RUNGS.md}{Circuit rungs}, Sections 1--3.
+\bibitem{host} Kernel R. \kr{papers/image-hardness/main.pdf}{The image of a random group-product map}, Section 9.
+\bibitem{exp} S. Hoory, N. Linial and A. Wigderson. \href{https://doi.org/10.1090/S0273-0979-06-01126-8}{Expander graphs and their applications}. Bull. AMS 43 (2006), Section 8.
+\bibitem{tal} A. Tal. \href{https://eccc.weizmann.ac.il/report/2014/048/}{Shrinkage of De Morgan formulae from quantum query complexity}. FOCS (2014).
+\bibitem{tal2} A. Tal. \href{https://www.ias.edu/sites/default/files/math/csdm/16-17/TalSTOC2017.pdf}{Formula lower bounds via the quantum method}. STOC (2017), Section 4.1.
+\bibitem{pair} Kernel R. \kr{learning-manufacture/lean/UniversalPair.lean}{UniversalPair.lean}. General curricula. Repository references use revision \texttt{3c50f79}.
+\bibitem{interp} J. Kraj\'i\v cek. \href{https://www.karlin.mff.cuni.cz/~krajicek/obdd.pdf}{An exponential lower bound for a constraint propagation proof system based on ordered binary decision diagrams}. Section on feasible interpolation.
+\bibitem{theta} Kernel R. \kr{papers/canonical-core/article/paper.pdf}{A canonical core for local expansion}, definitions of the expanding fraction.
+\end{thebibliography}
+\endgroup
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and proposed studying
+designed hosts. ChatGPT (OpenAI) developed the arguments, wrote the
+note and ran the finite checks. Independent review is pending. No new
+Lean proof or priority claim is made.\par}
+\end{document}
