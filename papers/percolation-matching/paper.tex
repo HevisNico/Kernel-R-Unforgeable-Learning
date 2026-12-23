@@ -1,0 +1,718 @@
+\input{layout}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Fail}{\operatorname{Fail}}
+\newcommand{\rank}{\beta}
+\newcommand{\mass}{\vartheta}
+\newcommand{\edgeval}{\gamma}
+\newcommand{\caprank}{\rank_*}
+\newcommand{\cut}{\partial}
+\newcommand{\comp}{\operatorname{comp}}
+\newcommand{\loc}{\xrightarrow{\rm loc}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Few edits, many unmatched neighbourhoods}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Random graphs}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{22.5}{26}\selectfont\bfseries Few edits, many unmatched neighbourhoods\par}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{4pt}
+\sect{Abstract}
+Draw two independent uniform simple cubic graphs. In each, keep
+each edge independently with probability $p$. How many edges must we
+change after the best renumbering? Where will the neighbourhoods
+still disagree under that renumbering?
+
+\boxline{At $p=10/19$, the minimum number of edge insertions and
+deletions is asymptotically \textbf{one per thousand vertices}.
+Yet under every near-minimiser, \textbf{271 vertices per thousand}
+have neighbourhoods that fail to match at any diverging radius.
+Up to a vanishing fraction, they are precisely the vertices of the
+largest component.}
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \offset/\amount/\shadecol in {0/1/rust,7.15/271/teal}{
+ \begin{scope}[xshift=\offset cm,x=.118cm,y=.118cm]
+ \foreach \i in {0,...,19}{
+   \foreach \j in {0,...,49}{
+      \ifnum\numexpr50*\i+\j\relax<\amount\relax
+         \fill[\shadecol] (\j,-\i) circle(1.37pt);
+      \else
+         \fill[linec] (\j,-\i) circle(.83pt);
+      \fi
+   }
+ }
+ \end{scope}
+}
+\node[navy,font=\small] at (2.89,-2.77) {1 edge edit};
+\node[navy,font=\small] at (10.04,-2.77) {271 unsuccessful roots};
+\end{tikzpicture}
+\end{center}
+\scap{Each panel shows a limiting count per 1,000 vertices. The
+left counts operations. The right counts vertices. These are large
+sample limits at fixed $p$. A graph of order 1,000 can behave quite differently.}
+
+\sect{The geometric distinction}
+In the limiting tree, call a vertex with at least three infinite
+directions a branch point. The edit rate for the cubic model is the
+probability of \emph{being} a branch point. The vertex error is the
+probability of \emph{belonging to a tree containing} a branch point.
+This second quantity is the expanding fraction $\theta$.
+
+We prove the two formulas first for bounded-degree graphs with a
+tree as local limit, in a worst-case comparison. We then show why
+ordinary independent samples attain the two bounds in the cubic
+model. Just above the percolation threshold one error grows linearly
+and the other cubically. The radius at which even the best
+bijection loses half the predicted vertex fraction has order
+$1/\theta$ near that threshold.
+\pg{The prediction for two independent samples}
+For two simple graphs $G,H$ on $n$ vertices and a bijection $\phi$
+from the vertices of $G$ to those of $H$, set
+\[
+ m_\phi=|E(G)\triangle\phi^{-1}E(H)|,\qquad
+ m_*=\min_\phi m_\phi .
+\]
+An insertion or a deletion costs one. We divide by $n$ throughout.
+A vertex $v$ succeeds at radius $r$ if the restriction of $\phi$
+maps the induced ball $B^G_r(v)$ isomorphically onto $B^H_r(\phi v)$.
+Write $\Fail_r(\phi)$ for the set of failures and
+$d_r(G,H)=\min_\phi|\Fail_r(\phi)|/n$.
+One bijection must work at all the roots it claims to match.
+
+\sect{The experiment}
+For each even $n\ge4$, sample two independent uniform simple
+3-regular graphs on $n$ labelled vertices. On each, retain edges
+independently with the same fixed $0<p<1$. Keep all vertices.
+Write $G_n,H_n$ for the resulting graphs. Let $C_n$ be the vertex
+set of a largest component of $G_n$, breaking ties arbitrarily. Put
+\[
+ x=\begin{cases}0 & p\le1/2,\\ (2p-1)/p & p>1/2,\end{cases}
+ \qquad v_p=1-(1-x)^3,\qquad e_p=x^3 .
+\]
+
+\boxline{\textbf{Theorem 1.} For any deterministic integer sequence
+$r_n\to\infty$ and any $\eps_n\ge0$ tending to zero, in probability,
+\[
+ \frac{m_*}{n}\longrightarrow e_p,\qquad
+ d_{r_n}(G_n,H_n)\longrightarrow v_p,\qquad
+ \max_\phi\frac{|C_n\setminus\Fail_{r_n}(\phi)|}{n}\longrightarrow0,
+\]
+\[
+ \max_{\phi:\ m_\phi\le m_*+\eps_n n}
+ \frac{|\Fail_{r_n}(\phi)\triangle C_n|}{n}\longrightarrow0.
+\]
+Almost surely, the sampled sequence has expanding fraction
+$\theta=v_p$. At each fixed observation radius the two empirical
+rooted ball laws approach one another in total variation.}
+
+Even with no constraint on the edit count, no single bijection
+can make a positive fraction of all vertices succeed inside $C_n$.
+For near-minimisers of either cost, almost every vertex outside
+$C_n$ succeeds as well.
+
+The independent base graphs matter. Thinning the same underlying
+graph twice is a different experiment. The assertion about $\theta$
+concerns a sampled sequence with one graph at each order. Taking a
+supremum over all possible random outcomes would change the question.
+
+\sect{Two orders of growth}
+Eliminating $x$ gives $e_p=[1-(1-v_p)^{1/3}]^3$.
+With $p=1/2+h$ and $h\downarrow0$, after the large-graph limit,
+\[
+ v_p\sim12h,\qquad e_p\sim64h^3\sim v_p^3/27 .
+\]
+No assertion is made for a retention parameter moving with $n$
+inside a critical window.
+\pg{Two statistics of the limiting tree}
+Let $G_n$ have order $n\to\infty$ along any sequence of orders and
+maximum degree at most a fixed $D\ge2$. Assume $G_n\loc(T,o)$,
+meaning that the ball around a uniform vertex converges in law
+at each fixed radius to that of a random rooted tree. Finite trees
+are allowed. Let $I(v)$ count the infinite components of $T-v$.
+Set
+\begin{equation}
+ \mass=\Pp\{\exists v\in T:\ I(v)\ge3\},\qquad
+ \edgeval=\E[(I(o)-2)_+] .
+\end{equation}
+
+\sect{The expanding fraction}
+For $a>0$ and integer $K\ge1$ a witness $W\subseteq V(G)$ satisfies
+$|\cut_W A|\ge a|A|$ for every $A\subseteq W$ with $1\le |A|\le K$.
+The boundary consists of edges from $A$ to $W\setminus A$.
+Use the finite definition in \cite{core},
+\begin{equation}
+ s_{a,K}(G)=\max_{W\ {\rm witness}}\frac{|W|}{|V(G)|},\qquad
+ \theta=\lim_{a\downarrow0}\lim_{K\to\infty}\sup_n s_{a,K}(G_n).
+\end{equation}
+The empty set qualifies. The limits exist by monotonicity.
+
+\sect{Two discrepancies}
+For any graph $F$ let $c(F)$ be its number of components, counting
+isolates, and let $\rank(F)=|E(F)|-|V(F)|+c(F)$ be its cycle rank.
+For an equal-order pair let $F_\phi$ be the spanning graph with
+edge set $E(G)\cap\phi^{-1}E(H)$. Put
+$\caprank(G,H)=\max_\phi\rank(F_\phi)$.
+
+\boxline{\textbf{Theorem 2.} We have $\theta=\mass$ and
+$2\rank(G_n)/n\to\edgeval$. For any $H_n$ of the same order and
+degree bound with the same local limit,
+\[
+ \limsup_n m_*/n\le\edgeval,\qquad
+ \lim_{r\to\infty}\limsup_n d_r(G_n,H_n)\le\mass .
+\]
+If $\caprank(G_n,H_n)=o(n)$, then $m_*/n\to\edgeval$ and
+$\lim_{r\to\infty}\liminf_n d_r(G_n,H_n)=\mass$.
+For every such $G_n$ there is an $H_n$ with this rank condition.}
+
+Thus a single sequence of comparisons attains both worst errors.
+The edge discrepancy normalised by $Dn$ as in \cite{agree} is
+$\edgeval/D$. The proof here is self-contained. In the general
+theorem the order of the radii matters.
+
+\sect{Why keep the order of limits?}
+For even $n\ge8$, compare one $n$-cycle with two disjoint
+$(n/2)$-cycles. Both sequences converge to the infinite line.
+Cutting and reconnecting two edges changes only four neighbour
+lists. At any fixed radius $r$ the fraction of failures tends to
+zero. At radius $n$ every ball sees its entire component.
+The two component sizes differ, so $d_n=1$ for every $n$.
+\pg{Why an entire component counts}
+For a finite graph $G$ and $k\ge1$, let $J_k(G)$ be the vertices with a tree
+as their radius-$k$ ball and three paths of length $k$ from the
+vertex, disjoint except at that vertex. Write $N_s(A)$ for the
+closed $s$-neighbourhood of $A$ and put $B_s=(D+1)^s$.
+
+\sect{From three long paths to a witness}
+For every $A$ of size at most $K$,
+\begin{equation}
+ |A\cap J_K(G)|\le|\cut_G A|,\qquad
+ |A\cap N_s(J_K(G))|\le 2B_s|\cut_G A| .
+\end{equation}
+Consider one component of $G[A]$ containing a marked vertex. It
+lies inside that vertex's tree ball. Attach a separate leaf for
+each edge leaving the component. Each marked vertex has three
+disjoint routes to these leaves since a path of length $K$ must
+exit $A$. In the minimal subtree connecting the added leaves, each
+marked vertex has degree at least three. Their number is bounded
+by the number of leaves. Sum over components. For the second
+inequality, a path of length at most $s$ to a mark either stays
+inside $A$ or reaches an interior endpoint of a boundary edge.
+
+Repeatedly remove any nonempty set of size at most $K$ whose
+boundary in the remainder is less than $a$ times its size. The
+survivors form a witness. The sum of the original boundaries of
+the removed sets is at most $2an$, by charging each crossing edge
+at the first removal. Applying (3) gives
+\[
+ s_{a,K}(G)\ge |N_s(J_K(G))|/n-4B_s a .
+\]
+For every fixed $s,K$ the limiting fraction on the right before
+subtraction is at least the probability of a branch point within
+distance $s$. Take the limits in (2), then send $s$ to infinity.
+This proves $\theta\ge\mass$.
+
+\sect{A small extra thinning}
+Independently delete each edge with probability $\delta>0$ less
+than one. Sum the witness inequalities on the intersections with
+the new components of size at most $K$. Each deleted edge is
+charged at most twice. For a uniform vertex $U$ this gives
+\[
+ s_{a,K}(G)\le\Pp\{|\comp_{\rm thinned}(U)|>K\}+D\delta/a .
+\]
+In taking $\lim_K\sup_n$ on the left, orders $n\le K$ give zero.
+Bound the probability by the one for any fixed smaller cutoff,
+use local convergence and send that cutoff to infinity.
+A tree without a branch point has at most two infinite rays from
+its root. Independent thinning breaks both almost surely. Thus
+the limiting survival probability is at most $\mass$. Send
+$\delta$ to zero at fixed $a$, then $a$ to zero. \proofend
+\pg{Cycle rank and the cost of editing}
+Let $F^{(t)}$ be the graph left after $t$ simultaneous rounds of
+deleting all vertices of degree zero or one. Set
+\[
+ X_t(F)=\sum_{v\in F^{(t)}}(\deg_{F^{(t)}}(v)-2)_+ .
+\]
+Deleting leaves and isolates preserves cycle rank. The sum of
+degrees minus two per surviving vertex equals
+$2\rank(F)-2c(F^{(t)})$. The negative terms cost at most twice
+the number removed in the next round. Since $X_t$ is nonincreasing,
+averaging the upper estimate over rounds zero through $t$ gives
+\begin{equation}
+ 2\rank(F)-2c(F^{(t)})\le X_t(F)\le 2\rank(F)+\frac{2|V(F)|}{t+1}.
+\end{equation}
+Each component that survives remains connected. In $G_n$ at most
+$n/(t+1)$ original components have more than $t$ vertices.
+Smaller trees vanish by round $t$ and smaller cyclic components
+contain $o(n)$ vertices for fixed $t$ by local convergence.
+
+The summand defining $X_t$ is determined by a ball of radius
+$t+1$. On a tree a vertex with at least two infinite directions
+retains those neighbours forever. Every finite direction eventually
+disappears. A vertex with fewer than two infinite directions
+contributes zero in the limit. Hence
+$\lim_t\lim_n X_t(G_n)/n=\edgeval$ by bounded convergence.
+Equation (4) proves $2\rank(G_n)/n\to\edgeval$. For arbitrary
+bounded-degree local limits, convergence of normalised cycle rank
+also follows from convergence of normalised matroid rank
+\cite{lovasz}, by subtracting it from $|E(G_n)|/n$.
+
+\sect{An identity for an arbitrary bijection}
+Write $F=F_\phi$. The two nonnegative integers
+$u_G=c(F)-c(G)$ and $u_H=c(F)-c(H)$ count the extra components
+produced on each side by retaining only common edges. Exactly
+\begin{equation}
+ m_\phi=\rank(G)+\rank(H)-2\rank(F)+u_G+u_H .
+\end{equation}
+Indeed, substitute $|E|=\rank+|V|-c$ for each of the three
+edge counts. Thus $\caprank=o(n)$ forces $m_*/n\ge\edgeval-o(1)$.
+A matching with $u_G+u_H=o(n)$ suffices for the upper bound.
+
+\sect{When can the common rank be small?}
+Choose $k_n\to\infty$ slowly with $k_n=o(n)$ such that $o(n)$
+vertices of $G_n$ have a cycle in their radius-$k_n$ ball. This
+is possible by a diagonal choice. Fill $H_n$ with copies of
+an earlier graph of order at most $k_n$ tending to infinity,
+padding with fewer than $k_n$ isolates. The local limits agree.
+Every cycle of every $F_\phi$ has length at most $k_n$ and lies
+on the exceptional vertices of $G_n$. Deleting the edges incident
+to them destroys all cycles at cost $o(n)$, uniformly in $\phi$.
+\pg{Two ways of matching pieces}
+\sect{A local rule for both graphs}
+Suppose a rule partitions each graph into connected induced pieces
+of uniformly bounded size. The type recorded at a vertex is the
+unrooted isomorphism type of its piece. Suppose it depends only on
+a fixed-radius ball with independent vertex and edge marks.
+A special unassigned label is also allowed.
+
+For each type, its empirical vertex fraction in the two graphs
+differs by $o(1)$ in probability. The expectations approach the same
+limit by local convergence. Each variance is $O(1/n)$ because
+sufficiently distant vertices use disjoint marks. There are finitely
+many types. Choose outcomes with all these errors tending to zero.
+Match as many equal pieces as possible by isomorphisms and complete
+the bijection arbitrarily. A type determines the size of its piece,
+so only $o(n)$ assigned vertices on either side lack a partner piece.
+
+\sect{Saving edges}
+Keep whole components of size at most $L$. In each larger component
+mark each vertex independently as a centre with probability $\lambda$.
+Assign each vertex to the nearest centre within distance $L$,
+breaking ties by independent continuous priorities on centres.
+Uncovered vertices become singletons. A shortest path to the
+winning centre stays in the same cell. The type of a cell is
+visible within radius $3L+2$, and the cell has at most $B_L$ vertices.
+
+Every radius-$L$ ball in a larger component has at least $L$ vertices.
+Counting centres and uncovered vertices, the expected number of
+pieces is at most $c(G)+n(\lambda+e^{-\lambda L})$, and likewise
+in $H$. The normalised count concentrates by the same variance
+argument, using the reciprocal of the piece size at each vertex.
+Each matched piece is connected in $F_\phi$, so
+\[
+ (u_G+u_H)/n\le 2(\lambda+e^{-\lambda L})+o(1).
+\]
+Choose $\lambda$ small and then $L$ large. With (5) this proves
+the edit upper bound.
+
+\sect{Saving whole neighbourhoods}
+Fix $r$. Thin both graphs as on page 4 and match the resulting
+components of size at most $K$, using their induced graphs in the
+original inputs. Leave larger components unassigned. The label is
+local for fixed $K$. Exclude roots within original distance $r$ of
+a deleted edge endpoint on either side. Their total expected
+fraction is at most $2D\delta B_r$, and it concentrates by locality.
+Every remaining matched root succeeds since neither ball can leave
+its piece. Pass to the graph limit, then increase $K$. The limiting
+unassigned fraction is at most $\mass$ by page 4. Send $\delta$ to
+zero. This gives $\limsup_n d_r\le\mass$ for each fixed $r$.
+\pg{Where every near-minimiser fails}
+\sect{A uniform bound on successes near a branch point}
+For $s,k\ge0$ write $A_{s,k}=N_s(J_{k+1}(G))$. For $r\ge s+k+1$ and any $\phi$,
+\begin{equation}
+ |A_{s,k}\setminus\Fail_r(\phi)|
+ \le B_s X_k(F_\phi)\le B_s\left(2\caprank+\frac{2n}{k+1}\right).
+\end{equation}
+Indeed, a successful ball around such a vertex preserves all three
+paths of a nearby mark in the common graph. After $k$ pruning
+rounds each path still contributes a distinct neighbour there.
+Thus the mark contributes at least one to $X_k$. At most $B_s$
+roots can use a given mark. The second inequality is (4).
+
+If $\caprank=o(n)$, first take the graph limit at fixed $s,k$.
+The limiting density of $A_{s,k}$ is at least the probability of
+a branch point within $s$ steps of the limiting root. Make $k$
+large at fixed $s$, then increase $s$. This proves the lower
+bound for all sufficiently large $r$ and completes Theorem 2.
+In particular $\liminf_n d_{r_n}\ge\mass$ for every $r_n\to\infty$.
+
+\sect{A location statement}
+Keep $\caprank=o(n)$. Suppose also that $\mass=\Pp\{|T|=\infty\}$ and
+$|C_n|/n\to\mass$ for a largest component $C_n$ of $G_n$.
+For $r_n\to\infty$ and $\eps_n\ge0$ tending to zero, we have
+\begin{equation}
+ \max_{\phi}\frac{|C_n\setminus\Fail_{r_n}(\phi)|}{n}\to0,\qquad
+ \max_{\phi:\ m_\phi\le m_*+\eps_n n}
+ \frac{|\Fail_{r_n}(\phi)\triangle C_n|}{n}\to0 .
+\end{equation}
+For fixed $L$ the limiting upper fraction outside $C_n$ in
+components larger than $L$ is at most $\Pp\{|T|>L\}-\mass$.
+Indeed, subtract the largest component whenever it exceeds $L$,
+and otherwise its size is negligible. As $k$ increases, this
+bound with $L=k$ shows that $|A_{s,k}\setminus C_n|/n$ becomes
+negligible, since each mark needs a component larger than $k$.
+Thus
+\[
+ |C_n\setminus\Fail_r|\le |C_n|-|A_{s,k}|+
+ |A_{s,k}\setminus C_n|+|A_{s,k}\setminus\Fail_r| .
+\]
+Take limits in the same order as above to obtain the first claim.
+
+For the second, (5) and the edge limit force $u_G+u_H=o(n)$
+uniformly over the indicated bijections. Fix $L$. All but $o(n)$
+vertices of $G_n$ in components of size at most $L$ are matched
+to entire isomorphic components of $H_n$.
+
+At most $u_G$ components of $G_n$ split in $F_\phi$. At most
+$2u_H$ components of $F_\phi$ lie inside components of $H_n$
+that split, since $j\le2(j-1)$ for $j\ge2$. Account also for $T_L(G)$ and $T_L(H)$, the
+numbers of vertices in cyclic components of size at most $L$.
+Elsewhere on unsplit small components both graphs are trees with
+a common spanning tree. Hence at every radius the number of
+failures in $G$-components of size at most $L$ is at most
+\[
+ L(u_G+2u_H)+T_L(G)+T_L(H)=o(n)
+\]
+for fixed $L$. Send $L$ to infinity to exhaust the mass outside
+$C_n$. This proves (7). The first claim also gives the same
+location for every bijection with $|\Fail_{r_n}|/n\le\mass+o(1)$.
+\proofend
+\pg{Why independence forces small common rank}
+\sect{Local convergence in the cubic model}
+Use the configuration model with $N=3n$ half-edges. Give each
+vertex three half-edges and match all half-edges uniformly.
+Conditioning on simplicity gives the uniform simple cubic graph
+since each simple graph has the same number of representations.
+The conditioning event has probability tending to $e^{-2}$
+by \cite[Corollary 1.5]{simple}. Mark pairs independently as open
+with probability $p$ and keep the open edges.
+
+At fixed radius $R$, exploring the full neighbourhood of a uniform
+root, including the boundary lists, exposes boundedly many
+half-edges. The probability of a collision is $O_R(1/n)$. Thus
+the expected ball histogram after thinning converges to the law
+of the root cluster of independent bond percolation on the
+infinite cubic tree.
+
+For completeness, expose the matching as consecutive pairs of a
+uniform permutation, with one independent mark per pair position.
+A transposition changes at most two pairs. Only a bounded number
+of radius-$R$ balls can change, so each empirical frequency changes
+by at most $C_R/n$. The same holds for one mark. Reveal permutation
+entries successively and then the marks. Conditional completions
+for two choices at one position couple by transposing the two
+values. The exposure martingale thus has $O(n)$ increments bounded
+by $C_R/n$. Azuma's inequality gives summable tails for every fixed
+positive error. Conditioning on simplicity preserves summability.
+This proves simultaneous almost sure convergence for both sequences
+and all fixed radii.
+
+\sect{A count uniform over bijections}
+Condition on the first percolated graph $G_n$. For any prescribed
+simple subgraph with $m$ edges on specified vertices of the second
+graph, the probability of containment is at most
+\[
+ O(1)\,3^{2m}\prod_{i=1}^{m}(3n-2i+1)^{-1}
+ \ \le\ \exp(O(n))n^{-m}.
+\]
+Choose incident half-edges, require their matched partners, and
+drop the retention requirement for an upper bound. The product
+of all $N/2$ odd factors is at least $(N/2)!$ and the omitted
+factors are at most $N$ each. This proves the uniform estimate.
+
+There are at most $2^{n+3n/2}$ subgraphs of $G_n$ and at most
+$n^v$ injections of a $v$-vertex subgraph. For fixed $\eta>0$ the
+probability of a common subgraph with $m-v\ge\eta n$ is therefore
+at most $\exp(O(n))n^{-\eta n}$. These probabilities are summable.
+
+Uniformly in $\phi$, the number of cyclic components of $F_\phi$
+is $o(n)$ almost surely. For any fixed $L$, cycles of length at
+most $L$ meet only $o(n)$ vertices of $G_n$, and at most $n/L$
+disjoint longer cycles fit. Remove all tree components of $F_\phi$.
+The remaining subgraph has $m-v$ equal to its cycle rank minus
+its component count. Taking countably many $\eta\downarrow0$
+gives $\caprank=o(n)$ almost surely.
+\pg{One infinite direction or three?}
+Let $x$ be the probability that a given directed edge leads to
+infinity through open edges. The incoming edge must be open and
+at least one of the next two directions must succeed. Hence
+\[
+ x=p[1-(1-x)^2].
+\]
+Starting with probability one for a path of length zero and
+iterating gives the largest fixed point in $[0,1]$. This is the
+$x$ on page 2. At the root $I(o)$ has distribution
+$\mathrm{Binomial}(3,x)$. Therefore the infinite-cluster probability
+is $1-(1-x)^3$ and $\edgeval=\Pp\{I(o)=3\}=x^3$.
+
+\sect{Why the two vertex probabilities agree}
+Given a successful direction when $p>1/2$, the probability of
+exactly one successful continuation is $2p(1-x)<1$.
+Conditioned on that continuation, the same rule applies afresh.
+Thus a split occurs almost surely. Follow one successful child
+until a second split, again almost surely. At this vertex the two
+forward branches reach infinity and so does the backward direction
+through the unused child of the first split. This is a branch point.
+Consequently $\mass=\Pp\{|T|=\infty\}=v_p$ for all $p$.
+
+\sect{Identifying the set of failures}
+The giant-component law \cite[Theorem 3.9]{percolation} gives
+$|C_n|/n\to v_p$ in probability. In that theorem put $g(z)=z^3$
+and $u=1-\sqrt p+\sqrt p\,\xi$. The equation is
+$u=1-p+pu^2$, with $u=1-x$ in the supercritical case.
+Conditioning on simplicity preserves convergence in probability.
+
+Apply Theorem 2 and (7). To handle the mode of convergence, from
+any subsequence extract a further one with the largest-component
+fraction converging almost surely. The local laws and common rank
+already converge almost surely, so (7) holds on this further
+subsequence. Applying its two bounds to a vertex minimiser and
+an edit minimiser, respectively, gives the limit of $d_{r_n}$.
+This proves Theorem 1 in probability. \proofend
+
+\sect{A numerical check on the inputs to the proof}
+Six independent trials at each size with $p=10/19$ give these
+averages. Here $C$ denotes the largest component.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & $|C|/n$ & $2\rank(G)/n$ & $2\rank(C)/n$\\
+\midrule
+100,000 & 0.266332 & 0.000983 & 0.000970\\
+1,000,000 & 0.268457 & 0.000985 & 0.000985\\
+Limit & 0.271000 & 0.001000 & 0.001000\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Each row estimates single-graph statistics. No large-pair
+alignment was computed. The last column also follows from the
+vertex and edge limits in \cite[Theorem 3.9]{percolation}.}
+\pg{How far must one look?}
+The giant contains a fraction $v_p$ of the vertices in the limit.
+At what radius must even the best bijection fail at half that many
+roots? In the model of Theorem 1, set $q=2p-1$ and assume $p>1/2$.
+For positive integer radii put
+\[
+ R_{1/2}(p)=\min\{r:\ \Pp(d_r(G_n,H_n)\ge v_p/2)\to1\}.
+\]
+The graph limit is taken at fixed $p$ and $r$ in this definition.
+
+\boxline{\textbf{Theorem 3.} For each such $p,r$, in probability,
+\[
+ \max_\phi\frac{|C_n\setminus\Fail_r(\phi)|}{n}
+ \le 28v_p e^{-qr/50}+o_{\Pp}(1),
+\]
+\[
+ \max_{\phi:\ m_\phi\le m_*+\eps_n n}
+ \frac{|\Fail_r(\phi)|}{n}
+ \le 2q(r+2)v_p+o_{\Pp}(1)
+\]
+for every $\eps_n\ge0$ tending to zero. Consequently,
+\[
+ \frac{1}{4q}-2\ \le\ R_{1/2}(p)\ \le\ \lceil 210/q\rceil ,
+ \qquad R_{1/2}(p)=\Theta(1/\theta)\quad(p\downarrow1/2).
+\]}
+Here an upper estimate with $o_{\Pp}(1)$ means the positive part
+of any excess tends to zero in probability. For the consequence,
+use an edit minimiser for small $r$. For large $r$ subtract the
+first bound from $|C_n|/n$, using $28e^{-210/50}<1/2$.
+Finally $\theta=v_p\sim6q$. The constants are loose. The same scale follows if the test counts
+failures inside $C_n$ alone and the target remains $v_p n/2$.
+
+\sect{Why a short radius misses most of the effect}
+In any near-minimiser, (5) gives $u_G+u_H=o_{\Pp}(n)$. On each
+side there are at most $u_G$ or $u_H$ missing bridges, since each
+such removal increases the component count. Other missing edges
+lie on cycles. Each failing root must be within distance $r$ of a
+missing edge on at least one side. Otherwise both balls are
+entirely preserved in the common graph.
+
+For fixed $r$, the bridges affect a negligible fraction. On each
+side the limiting upper fraction within $r$ of a cycle is at most
+the probability of being within $r$ of a vertex with two or more
+infinite directions. Indeed, ignore cycles of bounded length by
+local convergence. Longer cycles supply two disjoint arms of any
+fixed length, which we can then send to infinity.
+
+This probability is
+\[
+ 3x^2-2x^3+3x(1-x)^2[1-(1-q)^r]\le (2q+qr)v_p.
+\]
+The first term counts roots with at least two infinite directions
+and is at most $2qv_p$ since $q=x/(2-x)$. For a single infinite
+direction, each step splits with probability $q$ by page 9.
+Adding the two sides proves the second bound.
+\pg{Counting branches that a forest can preserve}
+We prove the first bound of Theorem 3. Pass to any deterministic
+sequence of outcomes with the local convergence, giant size limit
+and $\caprank=o(n)$ proved above. As on page 9, this suffices by
+subsequence extraction. Choose a bijection maximising the number
+of successes in $C_n$ at the fixed radius $r$. Mark those successes.
+Remove $\rank(F_\phi)$ edges from the common graph to obtain a
+spanning forest, and direct each tree towards any one of its
+vertices. Record the arrows on $G_n$. Each vertex has at most one
+outgoing arrow. Only $o(n)$ balls of radius $r$ meet a removed edge.
+
+\sect{A marked local limit}
+Pass to a further subsequence on which the marked ball laws converge
+at all fixed radii, by diagonal extraction on finite sets of types.
+The consistent laws give a marked version of the same tree $T$.
+Write $S$ for the event that the root is marked as a success.
+On $S$ the tree is infinite, since a fixed finite component cannot
+be the giant for large $n$. Every edge in the radius-$r$ ball on
+$S$ carries an arrow, almost surely.
+
+We use the equality of expected mass sent and received at a uniform
+root \cite{al}. For a bounded local rule of bounded range this
+follows by counting the same ordered pairs twice before passing to
+the limit. Our rules also test for branch points. Approximate
+this test by three arms of length $h$ and let $h\to\infty$.
+Only boundedly many vertices can send to a given root at fixed
+range, so bounded convergence applies.
+
+\sect{Distances between successive branch points}
+Write $J$ for the set of vertices with three infinite directions.
+Condition on $o\in J$, an event of probability $x^3$. Follow each
+of the three directions to the next split, then follow both new
+directions, continuing recursively. Each step on a surviving
+direction splits with probability $q$, independently of the past
+along the chosen line. Indeed, conditional on which children
+survive, their forward trees are independent with the respective
+conditional laws. The distances between splits along a line are
+therefore independent geometric variables on $\{1,2,\ldots\}$.
+
+At generation $k\ge1$ there are $3\cdot2^{k-1}$ branch points.
+The expected fraction of these at graph distance greater than $R$
+is $\Pp\{\mathrm{Binomial}(R,q)<k\}$. This follows by choosing a
+uniform forward child at each split. No independence between the
+distances of different endpoints is needed.
+
+\sect{One outgoing arrow}
+Let $D_R$ be the event that every edge in the induced radius-$R$
+ball carries an arrow. We claim
+\begin{equation}
+ \Pp(D_R\mid o\in J)\le 7 e^{-qR/8}.
+\end{equation}
+Only the original, unmarked tree is used to locate the splits.
+The arrows may depend on the entire tree.
+\pg{From a branch point to a uniform vertex}
+Take $k=\lfloor qR/2\rfloor$. For $k=0$ the bound (8) is trivial.
+Otherwise a binomial lower-tail bound gives a mean fraction
+at distance greater than $R$ of at most $e^{-qR/8}$. By Markov's
+inequality the chance that this fraction exceeds one third,
+conditional on $o\in J$, is at most $3e^{-qR/8}$.
+
+Every branch point follows outgoing arrows for at most $R$ steps.
+It sends one unit to the $k$th subsequent branch point encountered,
+if reached. On $D_R$ at most one of the three initial directions
+points away from the root. In each other direction every path
+within the ball points back towards the root, since the outgoing
+arrow is already used at each step. If at most one third of the
+generation is too far, at least $2^{k-1}$ points therefore send
+to the root. Expected mass received is at most $x^3$. Dividing by
+$\Pp(o\in J)=x^3$, the conditional probability of this case is at
+most $2^{1-k}\le4e^{-qR/8}$. This proves (8).
+
+\sect{The size of a ball at a branch point}
+Write $m=2p=1+q$. In a forward tree with offspring law
+$\mathrm{Binomial}(2,p)$ let $Z_t$ be the generation size starting
+at one. With offspring variance $\sigma^2\le1$,
+\[
+ \E Z_t=m^t,\qquad
+ \E Z_t^2=m^{2t}+\sigma^2m^{t-1}(m^t-1)/q\le 2m^{2t}/q .
+\]
+This follows by conditioning on the previous generation. Survival
+has probability $x/p\ge q$, so the conditional second moment is
+at most $2m^{2t}/q^2$. Given $o\in J$, the three neighbours start
+such surviving trees. By the triangle inequality in $L^2$,
+\[
+ \big\||B_s(o)|\big\|_{2\mid o\in J}
+ \le1+3\sqrt2\,(m^s-1)/q^2\le6e^{qs}/q^2 .
+\]
+
+\sect{Covering the successes}
+Put $s=\lfloor r/25\rfloor$ and $R=r-s$. On survival, two splits
+along one infinite direction suffice to find a branch point. The
+chance that this takes more than $s$ steps is at most
+$2e^{-q\lfloor s/2\rfloor}$. Any success within $s$ of a branch
+point forces $D_R$ there. Count all such pairs by mass transport
+from successful roots to branch points. Their expected number per
+root is at most
+\[
+ \E[{\bf1}_{\{o\in J\}}{\bf1}_{D_R}|B_s(o)|]
+ \le x^3\sqrt{\Pp(D_R\mid o\in J)}\,
+ \big\||B_s(o)|\big\|_{2\mid o\in J}
+\]
+by Cauchy--Schwarz. With (8) this gives
+\[
+ \Pp(S)\le 2v_p e^{-q\lfloor s/2\rfloor}
+   +x^3(6e^{qs}/q^2)\sqrt7\,e^{-qR/16}.
+\]
+Now $x^3/q^2\le4v_p/3$ since $3(2-x)^2\le4(3-3x+x^2)$.
+Also $R/16-s\ge r/50$ and
+$\lfloor s/2\rfloor\ge r/50-1$. Since $2e+8\sqrt7<28$,
+the desired bound holds for every subsequential limit. \proofend
+\pg{Relation to earlier work}
+\sect{What is classical}
+The percolation threshold, the survival probability and the
+leading giant size and excess are classical. See Janson
+\cite{percolation} for the configuration model and Krivelevich,
+Lubetzky and Sudakov \cite{kls} for high-girth expanders.
+Geometric paths also appear in the young Erd\H os--R\'enyi giant
+\cite{young}. Aldous and Lyons \cite{al} give the background on
+ends and mass transport. For convergence of normalised matroid
+rank $1-c(G)/n$ see Lov\'asz \cite{lovasz}.
+
+Newman and Sohler \cite{ns} and Elek \cite{elek} give precedents
+for matching pieces using local frequencies. For independent
+regular graphs without thinning, D'Ascenzo and Michielan \cite{dm}
+give a finer overlap estimate, including the scale $n/\log n$
+beyond the leading $n$ edges. Counting common subgraphs of large
+excess has a direct precedent there. We only need a sublinear
+bound on common cycle rank.
+
+\sect{What to check in this note}
+The earlier notes \cite{core,agree} define the expanding fraction
+and give a worst-case comparison. Theorem 2 computes both errors
+for tree limits. For independent samples, (6) obstructs all
+bijections on almost all of the giant and (5) controls near-minimisers outside
+it. Theorem 3 uses the spacing of branches to determine the
+radius scale for this obstruction.
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{11}
+\setlength{\itemsep}{1.7pt}\setlength{\parskip}{0pt}
+\bibitem{simple} S. Janson. \arx{math/0609802}{The probability that a random multigraph is simple}. Combin. Probab. Comput. 18 (2009).
+\bibitem{percolation} S. Janson. \arx{0804.1656}{On percolation in random graphs with given vertex degrees}. Electron. J. Probab. 14 (2009).
+\bibitem{kls} M. Krivelevich, E. Lubetzky and B. Sudakov. \arx{1803.11553}{Asymptotics in percolation on high-girth expanders}. Random Structures Algorithms 56 (2020).
+\bibitem{young} J. Ding, J. H. Kim, E. Lubetzky and Y. Peres. \arx{0906.1839}{Anatomy of a young giant component in the random graph} (2009).
+\bibitem{lovasz} L. Lov\'asz. \arx{2311.03868}{The matroid of a graphing}. J. Combin. Theory Ser. B 169 (2024).
+\bibitem{al} D. Aldous and R. Lyons. \arx{math/0603062}{Processes on unimodular random networks}. Electron. J. Probab. 12 (2007).
+\bibitem{ns} I. Newman and C. Sohler. \href{https://doi.org/10.1137/120890946}{Every property of hyperfinite graphs is testable}. SIAM J. Comput. 42 (2013).
+\bibitem{elek} G. Elek. \arx{1204.0449}{Finite graphs and amenability}. J. Funct. Anal. 263 (2012).
+\bibitem{dm} A. D'Ascenzo and R. Michielan. \arx{2610.41735}{Maximum edge overlap between independent random regular graphs}. Preprint (2026).
+\bibitem{core} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ef26c5ffd3ee10198f2517b4407662c34cc1be53/papers/canonical-core/article/paper.pdf}{A canonical core for local expansion}. Research note (2026).
+\bibitem{agree} Kernel R. \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/b8e80846191bc6827578b86773b8b45470d96d7c/papers/local-agreement/paper.pdf}{Can one bijection match the local views?} Research note (2026).
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and asked for a
+geometric consequence or unexpected prediction of the expanding
+fraction. ChatGPT (OpenAI) developed the proposed arguments,
+reviewed sources, wrote the paper and ran the checks. The proofs
+await independent review. There is no Lean formalisation or
+priority claim.\par}
+\end{document}
