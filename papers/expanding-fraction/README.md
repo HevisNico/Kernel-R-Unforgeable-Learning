@@ -4,9 +4,11 @@
 
 *Hyperfiniteness, hidden information and local codes*
 
-[Article, 12 pages](article/paper.pdf) · [Annotated review, 16 pages](review/paper.pdf) · [Finite checks](check.py) · [Recorded output](checks.txt) · [Search log](search-log.md)
+[Article, 11 pages](article/paper.pdf) · [Annotated review, 16 pages](review/paper.pdf) · [Finite checks](check.py) · [Recorded output](checks.txt) · [Search log](search-log.md)
 
-Two graphs have twelve vertices, fifteen edges and the same degree sequence. Cutting either into pieces of at most three vertices costs seven edges. In one graph the largest selection that expands through triples at threshold one has eight vertices. In the other it has twelve. The [opening example](article/paper.pdf#page=1) asks how much of this difference can survive as the graphs grow.
+Could you tell whether a film of blinking lights was running backwards if every small group looked equally plausible in either direction? The [first page](article/paper.pdf#page=1) connects this question to hidden memory and local codes.
+
+The [definition and example](article/paper.pdf#page=2) compare two graphs with twelve vertices, fifteen edges and the same degree sequence. Cutting either into pieces of at most three vertices costs seven edges. The largest selection that expands through triples at threshold one has eight vertices in one graph and twelve in the other. These are finite scores. Theorem 1 shows how large a difference can persist as the graphs grow.
 
 ## What the paper proves
 
@@ -32,9 +34,9 @@ Individual costs for $K>j$ and rooted neighbourhood laws can differ. The result 
 
 ## Reading across the project
 
-[Pages 2–3](article/paper.pdf#page=2) connect small-scale expansion, the non-hyperfinite mass of a local limit, and the derivative of a capped boundary-weight optimum. [Pages 7–9](article/paper.pdf#page=7) apply earlier project results on hidden information and on local classical and stabilizer codes under their stated hypotheses. Growing distance and optimization over fixed finite radii are essential. [Pages 11–12](article/paper.pdf#page=11) link the six central Zenodo papers, selected repository manuscripts and the other eleven publication records returned by the Kernel R creator search on 23 December 2026.
+[Pages 2–3](article/paper.pdf#page=2) connect small-scale expansion, the non-hyperfinite mass of a local limit, and the derivative of a capped boundary-weight optimum. [Pages 7–9](article/paper.pdf#page=7) apply earlier project results on hidden information and on local classical and stabilizer codes under their stated hypotheses. Growing distance and optimization over fixed finite radii are essential. [Pages 10–11](article/paper.pdf#page=10) give the points of comparison and the sources for the rate formulas.
 
-The [review](review/paper.pdf) separates earlier definitions and proof techniques from the precise claims that need scrutiny. It gives [a derivation of the scalar identity](review/paper.pdf#page=4) from boundary weights and marked limits, compares [finite location](review/paper.pdf#page=6), [separator and coding results](review/paper.pdf#page=9), and [information rates](review/paper.pdf#page=12). The [search record](search-log.md) has 42 groups and 75 query strings. See [the evidence limits](review/paper.pdf#page=16) before attributing priority.
+The [review](review/paper.pdf) separates earlier definitions and proof techniques from the precise claims that need scrutiny. Two examples distinguish the expanding fraction from [Tserunyan’s hyperfinitizing vertex-price](review/paper.pdf#page=3) and [uniform metric sparsification in the sense of Chen, Tessera, Wang and Yu](review/paper.pdf#page=14). The review gives [a derivation of the scalar identity](review/paper.pdf#page=4) from boundary weights and marked limits. It compares [finite location](review/paper.pdf#page=6), [separator and coding results](review/paper.pdf#page=9), and [information rates](review/paper.pdf#page=12). The [search record](search-log.md) has 42 groups and 75 query strings. See [the evidence limits](review/paper.pdf#page=16) before attributing priority.
 
 ## Reproduction
 
@@ -48,7 +50,7 @@ sh review/build.sh
 
 Both build scripts run pdfLaTeX twice with shell escape disabled. The two source directories are self-contained. The finite checks use only the Python standard library. The recorded run used Python 3.12.16.
 
-- The script exhausts the 4,096 vertex subsets of each opening example, computes integral costs by dynamic programming and verifies matching rational primal and dual certificates. It checks the capped weights separately.
+- The script exhausts the 4,096 vertex subsets of each twelve-vertex graph, computes integral costs by dynamic programming and verifies matching rational primal and dual certificates. It checks the capped weights separately.
 - On 44 additional instances it checks all 154,984 connected sets through the specified cutoffs and verifies the path partitions. These graphs use explicit small bases.
 - On 90 further examples with one to three cycles it checks the rounding and the actual cut count of the constructed partition at every size from one through the graph order, 14,472 cases in total. For large pieces these are upper bounds. The code only asserts the exact formula through the guaranteed cutoff.
 
