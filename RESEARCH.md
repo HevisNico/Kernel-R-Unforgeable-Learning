@@ -385,7 +385,7 @@ These papers change how memory is measured. Their hypotheses differ from the fix
 
 #### Actions and hidden histories
 
-The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories) in [#148][pr148] study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
+The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories), begun in [#148][pr148], study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
 
 | Question | Manuscript and finite checks |
 | --- | --- |
@@ -394,6 +394,8 @@ The [companions to the sampling paper](papers/one-frame-sampling/README.md#actio
 | Which pasts can share a state while the next change stays possible? | [Keeping the next change possible](papers/one-frame-sampling/change.pdf) · [Guide](papers/one-frame-sampling/change.md) |
 | Can every destination remain reachable even if the decision must come earlier? | [Remembering enough to choose later](papers/one-frame-sampling/choice.pdf) · [Guide](papers/one-frame-sampling/choice.md) |
 | How many internal states keep a prescribed number of pasts possible? | [What survives every continuation?](papers/one-frame-sampling/continuation/paper.pdf) · [Guide](papers/one-frame-sampling/continuation/README.md) |
+| Can using a reader change its next reading when the delivered signal stays the same? | [When reading changes the reader](papers/one-frame-sampling/reading.pdf) · [Guide](papers/one-frame-sampling/reading.md) |
+| When can a device change convention while serving the effects of earlier acts? | [When can a system start over?](papers/one-frame-sampling/restart.pdf) · [Guide](papers/one-frame-sampling/restart.md) |
 
 In the [four-state example](papers/one-frame-sampling/continuation/paper.pdf#page=7), every continuation preserves a bit. Fair choices hide it from the entire visible record. A small fixed bias makes the bit estimable without changing the transition maps. [Theorem D](papers/one-frame-sampling/continuation/paper.pdf#page=12) studies a different constraint. On five visible positions with every move to a different position allowed and no return to the same full state within three steps, **exactly two** hidden histories cost 16 states and **exactly three** cost 15. The number of possible histories is conditional on the visible trajectory. The general claims are manuscript arguments for review.
 

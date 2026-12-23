@@ -1,0 +1,994 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={When reading changes the reader},
+pdfsubject={Matched replay, renewed sensitivity and lasting causal effects}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape When reading changes the reader}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 23 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\other}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\old}{\src/blob/3c50f792d85577049d9e9a4dc901359d6be9203c/papers/one-frame-sampling}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\gap}{\operatorname{gap}}
+\newcommand{\vv}{\mathcal V}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Memory \enspace / \enspace Causal inference}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+When reading changes the reader\par}
+\vspace{6pt}{\large\itshape Can an act of reading become part of what is read next?\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}23 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A system may react to a familiar signal because of what the
+signal carries, because it has just used its own reader, or both.
+We compare a live reading with a replay that delivers the same
+content at the same time. The test asks whether the difference
+changes how that very reader will respond again.
+
+\band{Two devices can look exactly alike under observation,
+even with full access to the history of their internal states.
+A matched replay leaves one device's chance of reading again
+at one half. In the other it raises that chance to one.}
+
+We separate the renewal of sensitivity from the preservation of
+each individual effect. For a single response probability, we
+prove a sharp bound on the sum of effects that keep a consistent
+direction through all later interventions. A two-state reader
+can use the entire available range at every date. Under a fixed
+orientation and time-independent updates, saturation forces
+its guaranteed effects to decrease geometrically with age.
+
+For finite stochastic systems we also characterize which effects
+remain detectable without a record of the intervening operations.
+The answer depends on the closed classes of the combined
+transition graph. We give a sharp bound, in terms of their
+number, on how often a new lasting difference can be written
+along one history.
+
+Finally we ask what a reader must remember to distinguish a
+return of its own activity from an independent signal when its
+code can change. In one example remembering whether two
+signs agreed is optimal. Remembering either sign alone is
+useless. Neither result establishes felt experience.
+
+{\small\color{slate}Related papers \enspace / \enspace
+\href{\old/history.pdf}{One clue for an entire history} \enspace and \enspace
+\mbox{\href{\old/continuation/paper.pdf}{What survives every continuation?}}}
+
+\pg{What comes back?}
+Imagine hearing a note, recognizing its return and then noticing
+the act of recognition itself. We can ask whether the last two
+events have different causal roles without deciding when in this
+sequence an experience first occurred.
+
+\sub{Content, use and a change to the reader}
+Take a system with a stored value $X$, a mechanism that can
+read it and a route carrying the result $Y$. Begin with three
+separate experiments.
+\begin{enumerate}
+\item \site{Content.} Change $X$ while keeping the mechanism
+in operation. Does the resulting $Y$ follow that change?
+\item \site{Use.} Compare operating the mechanism with resting
+it while a substitute supplies the same $Y$. Does any effect
+of operating the mechanism survive the substitution?
+\item \site{Return.} Apply the same reading operation again.
+Does the earlier use change the response of the reader itself
+to a controlled input? Can the change be carried through to
+a later operation of the same kind?
+\end{enumerate}
+
+A motion counter disconnected from the reader could pass the
+second test while failing the third. A system that merely
+repeats $Y$ could fail both. A recovering sensor can pass all
+three without ever reporting that it read anything.
+
+\sub{Two different meanings of continuity}
+One possibility is that the reader permanently retains each
+use as a separately accessible event. Another is that each use
+continues to change what the reader can do next, even as the
+specific influence of older uses recedes. A stable relation
+between a new act and the next response can coexist with
+continuing change in the physical state.
+
+\band{Our proposed observable is a change in the reader's
+sensitivity caused by exercising that sensitivity. Here the
+sensitivity of the reader is its measurable response to a
+controlled difference.}
+
+\pg{A comparison with the same immediate result}
+At a designated opportunity, let $b=1$ mean the mechanism
+operates and $b=0$ mean it rests while the result is replayed.
+A replay can use a value obtained in a matched run. Match the
+stimulus, the outgoing result and its timing. Do not send the
+treatment label to the device. Any other difference between
+the two procedures must be declared.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small\sffamily,
+a/.style={draw=teal,fill=light,rounded corners=3pt,minimum width=3.0cm,minimum height=.80cm},
+b/.style={draw=slate,rounded corners=3pt,minimum width=2.3cm,minimum height=.80cm},
+arr/.style={->,>=stealth,draw=slate,thick}]
+\node[b] (x) at (0,.77) {Trace $X$};
+\node[a] (l) at (4,.77) {Live reading};
+\node[b] (r) at (4,-.77) {Matched replay};
+\node[b] (y) at (8,0) {Same $Y$};
+\draw[arr] (x.east) -- (l.west);
+\draw[arr] (l.east) -- (y.west);
+\draw[arr] (r.east) -- (y.west);
+\node[slate] at (0,-.77) {Stored copy};
+\draw[arr] (1.15,-.77) -- (r.west);
+\node[a] (p) at (4,-2.35) {Next reading};
+\draw[arr,draw=rust] (l.north) -- ++(0,.35) -| (9.85,-2.35) -- (p.east);
+\node[below,rust] at (4,-2.86) {Possible effect of use on the same reader};
+\end{tikzpicture}
+\end{center}
+
+In a separate control, change the stored value after making
+the copy. The live output should track the new value and
+the frozen copy should stay fixed. Otherwise the putative read
+may just be another playback.
+
+\sub{What cannot pass through an exact match}
+Suppose all variables capable of affecting the future, including
+the reader's own state and any returning environmental signal,
+have identical joint laws after the two procedures. Applying the
+same subsequent probabilistic rules to these laws preserves their
+equality, even under a policy driven by later observations.
+No future test can then reveal which procedure occurred.
+
+Matching the outgoing result alone leaves open a causal route
+through the reader. This difference is the reason to do the
+comparison. A cue from the apparatus could also use that
+route. Page 18 considers controls for this problem.
+
+\pg{The same history with and without feedback}
+A reader has a state $Z$ with two values. In state $0$ it
+spontaneously reads a stored symbol. In state $1$ it rests.
+Write $b=1$ for actual use and $b=0$ for rest. Without an
+intervention $b=1-Z$. Natural readings deliver the correct
+symbol and rests deliver silence. Each opportunity then changes
+the state, using fresh randomness and the rule
+\[
+      \Prob(Z'=1\mid Z=z,\ b)=\tfrac12+\alpha(z+b-1),
+               \qquad -\tfrac12\le\alpha\le\tfrac12.             \tag{1}
+\]
+The rule describes how actual operation affects the device.
+The delivered symbol has no separate influence on $Z'$.
+
+\begin{center}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+State & Operation & $\Prob(Z'=1)$ & Natural?\\
+\midrule
+Ready & Rest & $\tfrac12-\alpha$ & No\\
+Ready & Read & $\tfrac12$ & Yes\\
+Resting & Rest & $\tfrac12$ & Yes\\
+Resting & Forced read & $\tfrac12+\alpha$ & No\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\key{Proposition 1} For a common initial law and common stored
+content, every parameter has the same joint law of states,
+uses and outputs at all natural dates. At a ready state, the
+increase in probability of reading at the next opportunity
+when a matched replay replaces the current read is $\alpha$.
+The entire interval $[-1/2,1/2]$ is compatible with the same
+natural history law.
+
+\key{Proof} In either natural row $z+b=1$. The next state is
+therefore a fresh fair bit. This gives the first assertion by
+induction. With a replay in state zero the device rests, so
+the probability of being ready next is $1/2+\alpha$. With
+a live reading it is $1/2$. These exhaust the range because
+a probability lies between zero and one.\End
+
+The comparison grants the observer even the device state.
+The missing information concerns how that state would change
+in a circumstance the natural process never visits.
+
+\pg{The next act can erase the earlier evidence}
+At $\alpha=1/2$, equation (1) has a simple implementation.
+A fair coin decides whether the state persists. Otherwise a
+reader that worked becomes unavailable, and a reader that
+rested becomes ready. This can describe a use-dependent cost
+and recovery. At $\alpha=0$, a fresh coin sets the state
+irrespective of use.
+
+\sub{Letting the device continue}
+Starting ready, replace one live read by an exact replay and
+release the device. Its next probability of reading changes
+from one half to one in the first implementation. In the
+second it stays at one half. After one further natural update,
+both state laws are uniform again. A separate observer who
+logged the intervening actions may still have evidence.
+
+\sub{Holding subsequent operations fixed}
+Alternatively impose a common sequence of live readings and
+rests with matched deliveries. In this experiment we can force
+a reading even when it would not occur spontaneously. If
+$p=\Prob(Z=1)$ before an imposed operation $b$, then
+\[
+                    p'=\tfrac12+\alpha(p+b-1).                 \tag{2}
+\]
+The live-minus-replay difference in $p'$ is $\alpha$. Each
+additional common operation multiplies it by $\alpha$.
+The difference after $j$ such operations is $\alpha^{j+1}$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Additional operations & 0 & 1 & 2 & 3\\
+\midrule
+Imposed, $\alpha=1/2$ & $1/2$ & $1/4$ & $1/8$ & $1/16$\\
+Natural, $\alpha=1/2$ & $1/2$ & 0 & 0 & 0\\
+Either, $\alpha=0$ & 0 & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\band{The very next use depends on the state left by the last
+one. Under the natural rule that next operation restores a
+common state law. A later negative test would miss the earlier
+causal effect.}
+
+The first row measures the effect of an earlier operation at
+fixed later inputs. The second includes feedback through the
+device's own later choices. These experiments answer different
+questions.
+
+\pg{One bounded response cannot keep every effect large}
+Fix a date after $T$ intervention opportunities. For each binary
+word $w$ of length $T$ let $F(w)\in[0,1]$ be the probability
+of a specified response at that date. Keep the same response
+for every word. The internal system can be arbitrarily large,
+nonlinear, stochastic or time dependent.
+
+For a prefix $u$ write $I(u)$ for the interval from the smallest
+to the largest $F(uv)$ over all completions $v$. Let $R(u)$
+be its length. At each nonterminal prefix put
+\[
+ g(u)=\max\left\{0,\ \min_v\big(F(u1v)-F(u0v)\big),\
+                         \min_v\big(F(u0v)-F(u1v)\big)\right\}. \tag{3}
+\]
+The suffix has length $T-|u|-1$. It is identical in each pair.
+The sign can be chosen from the past. It must keep working
+whatever follows. An effect that changes sign with the suffix
+can be large while its guaranteed gap is zero.
+
+\key{Theorem 2} Along every history $w=b_1\cdots b_T$, write
+$u_t=b_1\cdots b_t$ and let $u_0$ be empty. For $0\le k\le T$,
+\[
+              \boxed{\quad
+               \sum_{t=0}^{k-1}g(u_t)+R(u_k)\le R(u_0)\le1 .
+              \quad}                                          \tag{4}
+\]
+
+\key{Proof} At a prefix with positive gap, call the child giving
+the greater response the high child. Its minimum is at least
+the parent's minimum plus $g(u)$, by comparing the paired
+completion at the minimum. The low child's maximum is at most
+the parent's maximum minus $g(u)$. Consequently either child
+loses at least $g(u)$ in interval length. For zero gap use
+containment. Sum these inequalities down the chosen path.\End
+
+This statement does not require the intervals of the two
+children to be disjoint. A positive gap means the two
+procedures are distinguishable in a controlled comparison.
+It does not by itself give a classifier for a single trial
+with an unknown continuation.
+
+\pg{The exact tradeoff across ages}
+Let age $j=0$ denote the most recent operation. Require a gap
+of at least $a_j\ge0$ at age $j$ for every past and every
+common continuation, at every readout date. Take the live
+effect to have positive sign for this section. This orientation
+requires $F(u1v)-F(u0v)\ge a_j$ even if $a_j=0$.
+
+\key{Corollary 3} With no restriction on the internal memory,
+the attainable lower bounds are exactly
+\[
+                         \sum_{j\ge0}a_j\le1.                  \tag{5}
+\]
+If equality holds and the rule accepts every infinite past,
+the response probability on that past is forced to be
+\[
+                    F_t=\sum_{j\ge0} a_j b_{t-j}.              \tag{6}
+\]
+
+\key{Proof} Hold the past before a window of $T$ operations
+fixed. Apply (4) and increase $T$. Conversely, (6) is a valid
+response probability with the required gaps whenever (5)
+holds. For a finite start take earlier bits to be zero.
+
+For uniqueness, fix any actual past and compare its last $T$
+operations first with all zeros, then with all ones. Change
+one coordinate at a time. Using the specified sign gives
+\[
+  0\le F_t-\sum_{j<T}a_j b_{t-j}
+                  \le 1-\sum_{j<T}a_j .
+\]
+Under equality in (5) the right side tends to zero.\End
+
+\sub{What has to fade?}
+For a single calibrated response, only finitely many ages can
+have a guaranteed effect above any positive threshold.
+Individual events may still be encoded elsewhere. Even for
+this response the effect at some particular histories may be
+larger than its guarantee.
+
+At equality the dependence on earlier operations is additive
+at the level of response probabilities. The mechanism producing
+those probabilities need not be linear. Equation (1) with
+$\alpha=1/2$ reaches equality with $a_j=2^{-j-1}$, whereas
+the observationally identical $\alpha=0$ achieves zero at
+every age.
+
+\pg{Why one bit gives a geometric law}
+Suppose the full internal state is one bit $Z$ and that the
+response probability in (6) is $\Prob(Z=1)$. Two fixed Markov
+transition rules, one for each imposed operation, update it.
+There is no other store or clock. Assume all infinite binary
+pasts are allowed and the positively oriented bounds of page 7
+sum to one.
+
+\key{Theorem 4} There is a $0\le\lambda<1$ such that
+\[
+         a_j=(1-\lambda)\lambda^j,\qquad
+         p'=\lambda p+(1-\lambda)b.                           \tag{7}
+\]
+Conversely every such rule attains (5) with equality.
+
+\key{Proof} A two-state stochastic update has the form
+$p'=c_b+r_b p$. Compare two pasts differing only in a single
+bit at age $j$. Their probabilities differ by $a_j$ by (6).
+Append the same $b$ to both. Now they differ by $a_{j+1}$,
+so $a_{j+1}=r_b a_j$ for both $b$.
+
+If $a_0=0$ this recurrence would make every $a_j$ zero.
+Thus $r_0=r_1=\lambda=a_1/a_0\ge0$. Summability gives
+$\lambda<1$ and $a_0=1-\lambda$. Appending $b$ to an all-zero
+past gives $c_b=a_0 b$. Iteration proves the converse.\End
+
+\begin{center}
+\begin{tikzpicture}[x=1.28cm,y=3.45cm,font=\footnotesize\sffamily]
+\draw[slate] (-.52,.53) -- (-.52,0) -- (7.55,0);
+\foreach \s in {0.25,0.50}{
+\draw[slate!23] (-.52,\s) -- (2.43,\s);
+\node[left,slate] at (-.52,\s){\s};
+}
+\foreach \j in {0,...,7}{
+  \pgfmathsetmacro{\h}{.5^(\j+1)}
+  \pgfmathsetmacro{\k}{.20*.8^(\j)}
+  \fill[teal] (\j-.29,0) rectangle (\j-.035,\h);
+  \fill[rust] (\j+.035,0) rectangle (\j+.29,\k);
+  \node[below,slate] at (\j,0){\j};
+}
+\node[anchor=west,teal] at (3,.46){$\lambda=0.5$};
+\node[anchor=west,rust] at (3,.32){$\lambda=0.8$};
+\node[anchor=west,slate] at (3,.18){Age in operations};
+\end{tikzpicture}
+\end{center}
+
+Longer retention comes with a smaller immediate effect in this
+family. The invariant is the response to a new act at a given
+age. The state itself can change on every step.
+
+\sub{Even the rule can change}
+Drop stationarity and saturation. At date $t$ let
+$q_b(z)$ be the chance of moving to state one from $z$ under
+operation $b$. Suppose $q_1(z)-q_0(z)\ge\eta>0$ for both
+starting states at every date. Then $q_0$ takes values in
+$[0,1-\eta]$ and $q_1$ in $[\eta,1]$. Each update has slope
+$q_b(1)-q_b(0)$ of absolute value at most $1-\eta$.
+
+Two earlier state laws followed by $j$ common imposed
+operations therefore differ by at most $(1-\eta)^j$ in
+probability of state one. In a one-bit reader, a uniform
+capacity to respond to new uses can itself force forgetting.
+A separate store would invalidate this argument.
+
+\pg{A difference can persist and still be unreadable}
+A second question arises when later operations are unknown.
+A reader asked which branch occurred must use a rule that
+works without being told the rest of the history.
+
+\sub{A bit that never merges}
+Start a bit at zero and toggle it on every live reading.
+On a replay leave it alone. Changing one earlier operation
+reverses the bit after \emph{every} common continuation. If the
+later operations are known, the two states can always be told
+apart. If one later operation is an unobserved fair choice, the
+two laws of the bit are identical.
+
+In terms of (3), a bit that always flips the answer to an old
+question may give zero guaranteed gap. It is the orientation
+of the distinction that fails. This is related to the distinction
+between preserving a past and inferring it in
+\href{\old/continuation/paper.pdf}{What survives every continuation?}.
+
+\sub{A test that works at every delay}
+Take a finite state space and a finite nonempty family of
+row-stochastic matrices $P_a$. All finite words $v$ over this
+alphabet are allowed, including the empty word. Write $P_v$
+for the product in chronological order. Let $\mu_1,\mu_0$
+be the state laws just after an earlier live reading or a matched
+replay. Write $\Delta=\mu_1-\mu_0$.
+
+A test $f$ assigns to each state a probability of answering live.
+It is fixed once, including its orientation. Define
+\[
+           D(\Delta)=\max_{0\le f\le1}\ \inf_v\,\Delta P_v f.   \tag{8}
+\]
+The optimum exists by compactness and upper semicontinuity.
+For a fair initial choice and a common continuation $v$,
+accuracy is $(1+\Delta P_v f)/2$. The continuation can be
+chosen adversarially but cannot depend on the initial choice.
+
+This permits every test of the full current state. Its optimum
+is an upper bound on what a particular internal reader can
+do. Achieving it in a device requires a physical way to
+implement the test.
+
+\pg{The invariant behind a lasting distinction}
+Draw a directed edge $x\to y$ if any allowed operation can
+move from $x$ to $y$ with positive probability. Let
+$C_1,\ldots,C_m$ be the terminal strongly connected components.
+Once inside such a class, every operation keeps the state
+in that class.
+
+Use a reference walk $Q$ which stays put with probability
+one half and otherwise chooses an operation uniformly.
+Write $H_{xi}$ for the probability of eventual entry into
+$C_i$ from $x$ under this walk. This is a mathematical
+averaging device. The real system need not run the walk.
+
+\key{Theorem 5} The best gap at all delays is exactly
+\[
+ \boxed{\quad D(\Delta)=
+       \max_{c\in[0,1]^m}\ \inf_v\,\Delta P_v Hc .\quad}        \tag{9}
+\]
+Equivalently it is the minimum of $\tfrac12\|z\|_1$ over
+\[
+        z\in\overline{\conv}\{\Delta P_v H:v\text{ finite}\}. \tag{10}
+\]
+An optimal test can always be chosen constant on each
+terminal class. A positive gap requires at least two such
+classes. Their existence alone is insufficient.
+
+\sub{Why the averaging is allowed}
+Put $Q=(I+\sum_a P_a/|\mathcal A|)/2$ for the alphabet
+$\mathcal A$. Each $Q^k$ is a convex combination of allowable
+products, mixing lengths from zero to $k$. A guarantee
+uniform over all $v$ therefore holds for $P_v Q^k$ as well.
+
+Every state outside the terminal classes has a positive
+probability of entering one in at most $n$ steps, where $n$ is
+the number of states. The minimum of these finitely many positive
+bounds is positive. Repeating the blocks shows that the
+probability of still being outside tends to zero.
+
+On each terminal class, $Q$ is irreducible and has a positive
+diagonal. Its powers converge to a common stationary row
+$\pi_i$ [\rcite{6}]. The next page applies this fact to the test.
+
+\pg{Why averaging does not sacrifice a guarantee}
+\key{Proof of Theorem 5} For a given test $f$ put
+$c_i=\pi_i f$, taking each stationary law to be supported on
+its own class. Then $Q^k f\to Hc$. To see this, condition on
+the first entry time into a terminal class. For each fixed entry
+time and state use convergence inside the class. The tail of
+the entry time is uniformly small by the block argument.
+
+If $\Delta P_v f\ge d$ for all $v$, then
+$\Delta P_v Q^k f\ge d$ for all $v,k$. Passing to the limit
+for each $v$ gives $\Delta P_v Hc\ge d$. Conversely $Hc$ is
+itself a valid test. This proves (9).
+
+Take the closed convex hull in (10), which does not change
+the infimum for any fixed $c$. The finite-dimensional minimax
+theorem for compact convex sets interchanges the maximum
+and minimum of $zc$. Since the entries of $z$ sum to zero,
+$\max_{0\le c\le1}zc=\tfrac12\|z\|_1$, proving (10).\End
+
+\sub{What can be permanent?}
+If the combined graph is strongly connected there is only one
+terminal class. The optimal gap is then zero regardless of how
+strong the immediate effect is. This includes the reader of
+page 4 with $\alpha=1/2$ and both imposed operations allowed.
+
+If an operation can send the system to either of two disjoint
+closed classes depending on the past, their membership is a
+possible permanent record. Its value for the test depends on
+how the two initial laws distribute their mass. If a prefix
+can make those distributions identical after averaging,
+(9) still gives zero.
+
+\band{The same finite mechanism can remain receptive to new
+events after it has ceased to distinguish an old one. A record
+that survives all further operations requires a distinction
+that those operations cannot undo.}
+
+These conclusions require the same test to work over unknown
+delays. A supplied counter of later operations would change
+the experiment and must be included among the state variables.
+
+\pg{How often can a lasting difference be made?}
+Allow a different terminal test for each past. At a prefix $u$
+starting from law $\rho$, one can either read or replay. Set
+\[
+        \gamma(u)=D\big(\rho P_u(P_1-P_0)\big)
+\]
+for two specified operations in the alphabet. The test can be
+tailored to $u$ but must then keep working at every delay and
+under every common continuation. Consider a path using only
+these two operations.
+
+\key{Theorem 6} For $m\ge2$ terminal classes there is a constant
+$A_m$ depending only on $m$ such that along every path
+\[
+              \sum_{u\text{ on the path}}\gamma(u)^{m/2}
+                      \ \le\ A_m .                             \tag{11}
+\]
+The sum uses the prefixes just before each step. For each
+fixed $m$, the maximum possible number of steps with
+$\gamma(u)\ge\epsilon$ is of order $\epsilon^{-m/2}$ as
+$\epsilon\downarrow0$. The examples allow the number of
+transient states to grow. For $m=1$ all gaps vanish.
+
+\sub{The sets of possible class distributions}
+For each prefix form the compact convex set
+\[
+        K_u=\overline{\conv}\{\rho P_u P_v H:v\text{ finite}\}.
+\]
+It lies in the probability simplex, and $K_{ub}\subseteq K_u$.
+By (9) some $c\in[0,1]^m$ gives
+\[
+      \rho P_u P_1 P_v Hc \ \ge\
+             \rho P_u P_0 P_v Hc+\gamma(u)
+                   \qquad\text{for every }v .
+\]
+Thus if the next step is zero, the largest value of $zc$ on
+$K_{u0}$ drops by at least $\gamma(u)$ from the largest value
+on $K_u$. If the step is one, the smallest value increases by
+at least that amount. This is the interval argument on page 6
+with a direction that can now change from step to step.
+
+For two classes the simplex is an interval. Each step reduces
+its available length in the first probability coordinate by at
+least the gap, since $|c_1-c_2|\le1$. In this case $A_2=1$
+suffices.
+
+\pg{A bound when the test can change}
+\key{Proof of the upper bound} Work in the $d=m-1$ dimensional
+plane of the simplex, with its centre as origin. Write $B$ for
+the unit Euclidean ball in this space. Every $K_u$ lies in $B$.
+For a positive gap, project $c$ or $-c$ onto the directions
+parallel to this plane and normalize to length one. The
+projection is nonzero and has norm at most $\sqrt m$.
+
+By page 12 the supporting plane in this unit direction moves
+inward by at least $h=\gamma(u)/\sqrt m$ on passing to the
+chosen child. Add $B$ to both sets. Both supporting planes
+move out by one, so the gap between them persists.
+
+\begin{center}
+\begin{tikzpicture}[x=1.34cm,y=1.03cm,font=\footnotesize\sffamily]
+\fill[light] (0,0) circle [x radius=1.05,y radius=1.36];
+\begin{scope}
+\clip (.6,-1.55) rectangle (1.3,1.55);
+\fill[rust!40] (0,0) circle [x radius=1.05,y radius=1.36];
+\end{scope}
+\draw[teal,thick] (0,0) circle [x radius=1.05,y radius=1.36];
+\draw[dashed,slate] (.60,-1.52) -- (.60,1.52);
+\draw[slate] (1.05,-1.52) -- (1.05,1.52);
+\fill[teal] (0,0) circle (1.7pt);
+\draw[slate] (-.02,0) -- (-1.6,0) node[left]{Old support point};
+\draw[rust] (.80,.16) -- (1.5,.74) node[right]{Excluded cap};
+\draw[<->,>=stealth,slate] (.6,-1.43) -- node[below]{$h$} (1.05,-1.43);
+\end{tikzpicture}
+\end{center}
+
+Take a unit ball centred at a supporting point of the old set
+before addition. Its outer cap of height $h$ lies in the enlarged
+parent and outside the enlarged child, up to a null boundary.
+Writing $\kappa_i$ for unit ball volume, with $\kappa_0=1$,
+the volume removed is at least
+\[
+  \kappa_{d-1}\int_0^h(2s-s^2)^{(d-1)/2}\,ds
+       \ \ge\ \frac{2\kappa_{d-1}}{d+1}h^{(d+1)/2}.
+\]
+Here $0\le h\le1$. The enlarged sets are nested inside $2B$,
+so the losses sum to at most $2^d\kappa_d$. Substitution gives
+(11) since $(d+1)/2=m/2$.\End
+
+The argument charges only a guaranteed difference that
+survives arbitrary later operations. It puts no such limit on
+the immediate effects in (2).
+
+\pg{A finite system attaining the exponent}
+\sub{A list of distributions}
+Let $p$ be uniform on $m$ terminal states. Work in the
+$d=m-1$ dimensional space of vectors with coordinate sum zero.
+Take points $p_i=p+r_i e_i$ with $e_i$ unit vectors. Use
+successive radii decreasing from $1/(2m)$ to $1/(4m)$ in steps
+of $2\epsilon$. These points are probability vectors.
+
+At each radius take unit directions at mutual Euclidean
+distance at least $4\sqrt{m\epsilon}$. For sufficiently small
+$\epsilon$ one can take at least $c_m\epsilon^{-(d-1)/2}$
+directions with $c_m>0$. Indeed a maximal separated set covers
+the unit sphere by caps of that radius. In local coordinates
+each cap has area at most a constant times the radius to
+the power $d-1$, by projecting the cap to its tangent plane
+with bounded area distortion. For $d=1$ use both signs.
+
+List the points in decreasing radius, breaking ties arbitrarily.
+The number $N$ is at least a constant times
+$\epsilon^{-1-(d-1)/2}=\epsilon^{-m/2}$. For every $i$ and
+$j>i$,
+\[
+                 (p_i-p_j)\cdot e_i\ge2\epsilon.               \tag{12}
+\]
+Different radii give this by their spacing. At equal radius use
+$r_i(1-e_j\cdot e_i)=r_i\|e_i-e_j\|^2/2$. This shell construction
+is related to earlier geometric gap arguments [\rcite{7}].
+
+\sub{A path in a time-independent machine}
+Make the $m$ terminal states absorbing. Start at the first of
+$N$ transient states. At state $i$, operation zero sends the
+machine to the terminal law $p_i$. Operation one continues to
+the next transient state or, at the end, sends it to $p$.
+
+Follow the path of ones. At step $i$ test with
+$f=(\mathbf1-e_i)/2$ on the terminals and $1/2$ at every
+transient state. After zero the score is $(1-r_i)/2$. After
+one and any continuation the score is either $1/2$ or a later
+terminal average. By (12) the difference is at least $\epsilon$.
+This proves the matching order in Theorem 6.\End
+
+\pg{A stronger test of the source of a reading}
+Change the experiment. Keep the stored content, effort and
+ordinary output matched. Let a fresh local variation $U$ at
+the reader take $N$ equally likely values. A later internal
+signal $V$ reflects this variation during live transmission,
+so $V=U$. During playback $V$ is an independent draw with
+the same law. Only the marginal law of this extra signal is
+matched. Its relation to $U$ is precisely what the test varies.
+
+The two procedures are equally likely. Between the variation
+and its return only a record of $U$ with at most $K$ values
+survives. There are no other cues. Let $k=\min(K,N)$, and
+write $N=qk+r$ with $0\le r<k$.
+
+\key{Proposition 7} The least probability of misidentifying
+the procedure from the record and $V$ is
+\[
+             \frac{(k-r)q^2+r(q+1)^2}{2N^2}.                  \tag{13}
+\]
+If $K$ divides $N$ it is $1/(2K)$. Neither signal alone
+improves on chance.
+
+\key{Proof} It suffices to use deterministic rules. Any random
+choice independent of the trial can be fixed to a realization
+with no greater mean error. Partition the $N$ inputs by their
+record, with cell sizes $n_i$. For a record $i$ and return
+$v$ in its cell the two likelihoods are $1/N$ and $n_i/N^2$.
+Outside that cell the live likelihood is zero. Answer live on
+agreement and playback otherwise. The only errors are
+playbacks falling in the same cell, giving
+$\sum_i n_i^2/(2N^2)$. Moving an element from a cell to one
+smaller by at least two decreases this sum. Balance the $k$
+sizes to obtain (13).\End
+
+One can make the answer guide a new attempt to read. After
+the comparison, just one decision bit is needed. Before it,
+the number of distinguishable records controls the error.
+This is a finite test against independence [\rcite{9}]. Whether
+the local variation and its return actually exist in a given
+system is a separate empirical question.
+
+\pg{Which differences survive a change of code?}
+Now let $U$ be a pattern in a finite set $\Omega$, with law
+$\nu$. A finite group $G$ of possible changes of code preserves
+this law. In a live return $V=gU$ for an unknown $g\in G$
+fixed before the trial. A playback draws $V$ independently
+from $\nu$. Again use equal prior probabilities and keep at
+most $K$ record values between $U$ and $V$.
+
+The orbit of $u$ consists of all the patterns $gu$ it can
+become. Its identity is a maximal invariant [\rcite{10}].
+Let $w_i$ be the masses of the positive-probability orbits.
+
+\key{Theorem 8} The smallest worst-case error over changes of
+code is
+\[
+  \boxed{\quad E_K=\frac12\min_{\mathcal P}
+       \sum_{B\in\mathcal P}\bigg(\sum_{i\in B}w_i\bigg)^2 .\quad} \tag{14}
+\]
+The minimum runs over partitions of the orbit indices into
+at most $K$ groups. Better than chance is possible exactly
+when at least two orbits have mass and $K\ge2$.
+
+\key{Proof} Store the group of the orbit of $U$. Answer live
+when $V$ belongs to that group. Every live trial passes, for
+every $g$. An independent playback passes with probability
+equal to the sum of squared group masses.
+
+For the converse, average over a uniform $g$. Worst-case
+error is at least this average. Conditional on $U=u$, a live
+return is then uniform on its orbit, since equally many group
+elements send $u$ to each of its images. The law $\nu$ itself
+is uniform within each orbit. Thus under either hypothesis the
+position of $U$ in its orbit only supplies private randomness
+to the encoder. Similarly the position of $V$ within its orbit
+only supplies randomness to the decision.
+
+Fix the random choices to obtain average error no larger.
+The resulting encoder partitions the orbits. For a group of
+mass $s$ and a returned orbit $i$ inside it, the two joint
+probabilities are $w_i$ and $sw_i$. Outside, the live
+probability is zero. The agreement rule is optimal, proving
+(14).\End
+
+\pg{A return can be readable before its signs are}
+Consider two independent fair variations of the reader,
+$U=(U_1,U_2)$. The return can preserve both signs or reverse
+both. The convention can change from one trial to the next.
+In a playback the two returned signs are independent fair
+draws unrelated to the local variations.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Local pattern & Possible live returns & Record to keep\\
+\midrule
+$++$ or $--$ & $++$ or $--$ & Same\\
+$+-$ or $-+$ & $+-$ or $-+$ & Different\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+With a single sign there is one orbit. With two there are two
+equal orbits. By (14), one bit between the local pattern and
+its return raises optimal guaranteed accuracy from $1/2$ to
+$3/4$. The entire original pair would do no better.
+
+\sub{Which bit matters?}
+Under a fair common reversal every three of the four signs
+have the same law in both procedures. Indeed, in a live trial
+the four signs are uniform subject to their product being
+positive. In a playback they are unconstrained. Any three signs
+therefore leave the procedure undecided. Saving either local
+sign alone would be useless.
+
+A deterministic one-bit record attaining $3/4$ must distinguish
+the two orbits. Otherwise some record occurs in both. Under a fair reversal their conditional laws
+then have total variation less than one, and the accuracy drops
+below $3/4$.\footnote{If the two record laws are $a,b$, the
+total variation between live and independent observations
+is $\|a-b\|_1/4$. Fair-prior accuracy is one half plus one half
+of this distance.}
+
+\sub{Closing the loop}
+Let agreement enable the next reading. Engagement is now
+certain after a live return and has probability $1/2$ after
+playback. Erasing the record removes the difference. Reversing
+it reverses the difference. If the two signs may instead change
+code independently, there is just one orbit and even a full
+record loses its guarantee.
+
+This example assumes the comparison is implemented. It shows
+what can guide a later reading under a changing code. It does
+not explain how a comparator first arises.
+
+\pg{How the comparison could fail}
+\sub{An operation can leave several kinds of evidence}
+In the switch of page 4 the same device both changes state
+when used and consults that state when deciding to read again.
+A different device might instead record a click in the apparatus
+or the time taken to substitute a replay. Those effects would
+compromise the interpretation.
+
+For an implementation of the comparison, begin with a known
+ready state. Randomize live use versus matched replay. After
+the designated trial allow a single unforced opportunity.
+Measure whether the reader engages and whether its output
+tracks a newly varied test symbol. Keep the two measures
+separate. A silent reader and an engaged reader giving the
+wrong answer can have different subsequent effects.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{.34\linewidth}X@{}}
+\toprule
+Control & Prediction for the use-dependent example\\
+\midrule
+Operate the reader but substitute the same delivered output
+& A normal use cost remains even when the transmitted value comes from the substitute.\\[4pt]
+Set the internal availability to the same value after either trial
+& The next engagement rates agree. A residual effect calls for another causal route.\\[4pt]
+Exchange the two post-trial state distributions
+& The sign of the engagement difference reverses if availability carries the whole effect.\\[4pt]
+Reproduce the load without reading the symbol
+& If load alone produces the same state change, the response can be explained by that load.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The last control matters. A reader may change because it
+spent a resource. That already makes its activity part of its
+own future conditions. To claim it represents the source of a
+signal would need more evidence, such as a discrimination
+that transfers across different loads and different contents.
+
+\pg{What the proofs leave open}
+\sub{An act may have an effect without becoming an object}
+A fatigued element can change how it responds on a later
+trial. It need not classify the first trial as its own act.
+A source judgement is a further capacity [\rcite{1}]. Judging
+the reliability of a previous decision is another [\rcite{2}].
+Internal signals associated with an action can also influence
+later processing in several ways [\rcite{3}].
+
+The timing of the change matters. A later behavioural effect
+cannot by itself settle whether an earlier sensation was
+already experienced as one's own. Phenomenological accounts
+of prereflective awareness and theories that assign a special
+role to a higher-order representation give different accounts
+of this relation [\rcite{4}, \rcite{5}].
+
+\sub{A limit of inference}
+Let two interpretations use the same physical laws under every
+allowed intervention. Assign different labels for felt experience
+to some of the physical histories. If the labels change none
+of the predictions, every decision based on those experiments
+has the same distribution in both interpretations. It cannot
+certify one assignment against the other. The argument does
+not say that either assignment is admissible under a particular
+theory of experience.
+
+\band{The question addressed here is whether the effect of
+exercising a capacity can itself enter the next exercise of that
+capacity. A positive answer leaves open whether the change is
+felt, noticed or recognized as one's own.}
+
+\sub{The first occasion and the capacity to repeat it}
+On page 17 the reader first varies, then can identify a return
+better than chance, then can act on its judgement. Its first
+usable evidence requires a prior event. Yet the comparator
+could have been present from the start. Dating the first use
+of a capacity does not date the origin of that capacity, still
+less the origin of a subject.
+
+A useful further test would vary how a reading is produced
+while holding output, time, effort and reward fixed. Does the
+discrimination guide the next reading across unfamiliar contents,
+even when simple fatigue no longer predicts the answer?
+
+\pg{References and research status}
+\begingroup\small\linespread{1.15}\selectfont
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=5pt]
+\bib{1}M. K. Johnson, S. Hashtroudi and D. S. Lindsay.
+\doi{10.1037/0033-2909.114.1.3}{Source monitoring}.
+Psychological Bulletin \textbf{114} (1993), 3--28.
+\bib{2}S. M. Fleming and N. D. Daw.
+\doi{10.1037/rev0000045}{Self-evaluation of decision-making:
+a general Bayesian framework for metacognitive computation}.
+Psychological Review \textbf{124} (2017), 91--114.
+\bib{3}T. B. Crapse and M. A. Sommer.
+\doi{10.1038/nrn2457}{Corollary discharge across the animal kingdom}.
+Nature Reviews Neuroscience \textbf{9} (2008), 587--600.
+\bib{4}S. Gallagher and D. Zahavi.
+\href{https://plato.stanford.edu/entries/self-consciousness-phenomenological/}{Phenomenological approaches to self-consciousness}.
+Stanford Encyclopedia of Philosophy.
+\bib{5}H. Lau and D. Rosenthal.
+\doi{10.1016/j.tics.2011.05.009}{Empirical support for higher-order
+theories of conscious awareness}. Trends in Cognitive Sciences
+\textbf{15} (2011), 365--373.
+\bib{6}W. Whitt. \href{https://www.columbia.edu/~ww2040/6711F13/lect1029.pdf}{Markov chains}.
+IEOR 6711 class notes, Columbia University, 29 October 2013.
+\bib{7}S. Hart and N. Nisan.
+\doi{10.1016/j.jet.2019.07.006}{Selling multiple correlated goods:
+revenue maximization and menu-size complexity}.
+Journal of Economic Theory \textbf{183} (2019), 991--1029.
+\bib{8}J. Dambre, D. Verstraeten, B. Schrauwen and S. Massar.
+\doi{10.1038/srep00514}{Information processing capacity of dynamical
+systems}. Scientific Reports \textbf{2} (2012), 514.
+\bib{9}R. Ahlswede and I. Csisz\'ar.
+\doi{10.1109/TIT.1986.1057194}{Hypothesis testing with communication constraints}.
+IEEE Transactions on Information Theory \textbf{32} (1986), 533--542.
+\bib{10}P. Hoff. \href{https://www2.stat.duke.edu/~pdh10/Teaching/581/LectureNotes/equivariance.pdf}{Invariant inference}. Lecture notes, 5 December 2013.
+\end{enumerate}
+
+\sub{Scope}
+Response probabilities in (4) are compared on every paired
+continuation. Capacity measures based on mean-square
+reconstruction with linear readout [\rcite{8}] ask a different
+question. The present geometric bound uses standard convexity
+and volume arguments. Examples in this paper are mathematical
+devices. No human or animal observations are reported.
+This comparison is selective and no priority claim is made.
+
+\sub{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and posed the question.
+ChatGPT \mbox{(OpenAI)} proposed the arguments, wrote the
+manuscript and ran the finite checks. The draft awaits
+independent mathematical review. No Lean formalization is
+claimed.
+\endgroup
+\end{document}
