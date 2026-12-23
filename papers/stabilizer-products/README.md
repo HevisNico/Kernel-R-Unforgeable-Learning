@@ -30,7 +30,7 @@ The geometric results also cover cycle fibers joined by arbitrary rotations and 
 
 [Theorem 19](paper.pdf#page=23) rules out a distance-three stabilizer code encoding even one qubit on any radius-one host of maximum degree three without triangles or squares. At radius two a component of size at least five always suffices. The obstruction allows repeated centers and arbitrary Pauli generators. Noncommuting gauge measurements fall outside it.
 
-The [archived Brisbane graph](data/brisbane.csv) has 127 sites and 144 undirected couplings. The following placements use the same graph with different radius and distance targets. Every row counts all physical sites. Overlapping checks on the active sites double the number encoded by disjoint five-site blocks at radius two.
+The [archived Brisbane graph](data/brisbane.csv) has 127 sites and 144 undirected couplings. The following placements use the same graph with different radius and distance targets. Every row counts all physical sites. Overlapping checks on the active sites more than double the number encoded by disjoint five-site blocks at radius two.
 
 | Radius | Distance | Logical qubits achieved | Construction |
 | ---: | ---: | ---: | --- |
@@ -38,12 +38,13 @@ The [archived Brisbane graph](data/brisbane.csv) has 127 sites and 144 undirecte
 | 2 | 3 | 25 | Perfect five-qubit blocks |
 | 2 | 3 | 49 | [Exact optimum in the matching class with fixed leaves](data/brisbane49.csv) |
 | 2 | 3 | 50 | [Pauli checks on 126 active sites and one fixed site](data/brisbane50.csv) |
+| 2 | 3 | 51 | [Pure code on all 127 sites](data/brisbane51.csv) |
 | 4 | 3 | 49 | Length-15 Hamming blocks |
 | 6 | 3 | 84 | Length-31 Hamming blocks |
 | 6 | 5 | 44 | Length-31 BCH blocks |
 | 6 | 6 | 30 | Extended length-32 BCH blocks |
 
-[Theorem 24](paper.pdf#page=38) proves **$50 \le k_G(2,3) \le 60$**. The unrestricted optimum remains open. A static distance-three placement corrects one arbitrary physical-qubit error under ideal recovery. The [routed memory](paper.pdf#page=29) is a separate one-logical-qubit layout. Its nearest-neighbor syndrome circuit on the Brisbane topology uses 13 data, 12 readouts and 40 relay sites. No hardware experiments were performed.
+[Theorem 24](paper.pdf#page=38) proves **$51 \le k_G(2,3) \le 59$**. The unrestricted optimum remains open. The optimum is **51** for a pure code through weight two admitting a local independent generating list with at most one row per center and one at each of the 54 primary vertices except possibly 10 and 116. The two exceptional centers and all nonprimary centers are optional. [Pages 42–44](paper.pdf#page=42) specify the set and the finite proof. A static distance-three placement corrects one arbitrary physical-qubit error under ideal recovery. The [routed memory](paper.pdf#page=29) is a separate one-logical-qubit layout. Its nearest-neighbor syndrome circuit on the Brisbane topology uses 13 data, 12 readouts and 40 relay sites. No hardware experiments were performed.
 
 [Theorem 20](paper.pdf#page=26) gives exact design by dynamic programming given a tree decomposition covering the allowed balls. Its dependence on bag size is very large. The supplied path implementation and the whole-block matching procedure serve different tasks. A failed matching with prescribed centers cannot rule out a code.
 
@@ -57,7 +58,15 @@ The [archived Brisbane graph](data/brisbane.csv) has 127 sites and 144 undirecte
 
 There are $|E(H)|-|M|$ logical qubits. The construction has distance exactly three, with a logical triple on each matching edge. [Page 34](paper.pdf#page=34) gives a binary optimization over vertices and edges. For base degrees between two and $b$, $b\ge3$, [Corollary 22](paper.pdf#page=35) gives the sharp rate $b^2/((b+1)(b+2))$ in this class. At degree three the rate is $9/20$. Equality requires a regular base with a perfect 1-code whose complement has a perfect matching. The fixed distance and the degree dependence matter in interpreting this statement.
 
-[Theorem 23](paper.pdf#page=36) gives an upper bound for **any** permitted family of check supports, including degenerate stabilizers. On Brisbane its integer cover has minimum cost 67. The cover relaxes the Pauli compatibility conditions. In particular a cost-67 cover gives no construction with 60 logical qubits.
+[Theorem 23](paper.pdf#page=36) gives an upper bound for **any** permitted family of check supports, including degenerate stabilizers. On Brisbane its integer cover has minimum cost 67. The pair cover relaxes the Pauli compatibility conditions. A second bound on [pages 40–42](paper.pdf#page=40) uses commutation between different branches at a vertex. The resulting integer certificate forces rank at least 68 even with repeated centers and low-weight stabilizers.
+
+### What survives at growing distance?
+
+For once-subdivided bases of girth at least five and maximum degree $b\ge 3$, every nonzero code at radius two has $d\le 2b+1$. The same argument gives $d\le 10$ for the linked Brisbane graphs on page 50 with degree at most three and girth above eight.
+
+[Theorem 25](paper.pdf#page=45) gives explicit logical representatives and a reverse map for the matching construction. [Theorem 26](paper.pdf#page=47) permits larger fixed radii and imposes the inner stabilizers. On the specified graphs built over $\mathcal G\square\mathcal T$ the exact optimized rate is $(k_0/n_0)\theta(\mathcal G)$, with $k_0$ free coordinates among $n_0$ sites per product vertex. The ratio is $b^2/((b+1)(b+2))$ for the regular construction and $51/127$ for the Brisbane cells. These results concern graph sequences. No single 127-site chip can have distance tending to infinity.
+
+[Proposition 27](paper.pdf#page=49) chooses logical axes to attain the product distance in a layered concatenation. The [five-cell example](paper.pdf#page=50) uses four added couplings and has parameters $[[635,51,9]]$ with maximum listed radius 18. The verifier constructs 584 independent commuting checks, tests their supports and exhibits an anticommuting logical pair. The distance lower bound uses the proof in the paper. Neither this example nor the 51-qubit witness includes a noisy extraction circuit.
 
 ## Reading guide
 
@@ -80,10 +89,16 @@ There are $|E(H)|-|M|$ logical qubits. The construction has distance exactly thr
 | [34–35](paper.pdf#page=34) | Binary design program, sharp rate at bounded degree and exact cycle examples |
 | [36–37](paper.pdf#page=36) | Integer cover for arbitrary support families and certificate inequality |
 | [38–39](paper.pdf#page=38) | Brisbane witnesses, restricted optimum and unrestricted interval |
-| [40–41](paper.pdf#page=40) | Square and heavy-hex placements, scheduling and resources |
-| [42–45](paper.pdf#page=42) | Decoder, circuit distance, sufficient noise condition and finite failure bounds |
-| [46–47](paper.pdf#page=46) | Earlier finite checks on products, cuts and twists |
-| [48–51](paper.pdf#page=48) | Scope, reproducibility, research roles and bibliography |
+| [40–42](paper.pdf#page=40) | Bound for arbitrary presentations using commutation and an integer certificate |
+| [42–44](paper.pdf#page=42) | Exact optimum with 52 required centers and no repeats under purity |
+| [45–46](paper.pdf#page=45) | Distance obstruction, local logical coordinates and reduction |
+| [47–48](paper.pdf#page=47) | Optimal rates with retained checks and linked subdivisions |
+| [49–50](paper.pdf#page=49) | Exact choice of logical axes, Brisbane cells and five-cell example |
+| [51](paper.pdf#page=51) | Prior work on finite design, concatenation and hardware |
+| [52–53](paper.pdf#page=52) | Square and heavy-hex placements, scheduling and resources |
+| [54–57](paper.pdf#page=54) | Decoder, circuit distance, sufficient noise condition and finite failure bounds |
+| [58–59](paper.pdf#page=58) | Earlier finite checks on products, cuts and twists |
+| [60–64](paper.pdf#page=60) | Scope, reproducibility, research roles and bibliography |
 
 The manuscript is a proposal for review. Its proofs have not been independently refereed or formalized in Lean. The accompanying computations concern finite identities and counterexamples. They establish no asymptotic claim by extrapolation.
 
@@ -98,6 +113,8 @@ python3 cut_test.py --check data
 python3 width.py --check data
 python3 hardware.py --check data
 python3 brisbane.py --check data
+python3 anchors.py --check data
+python3 extensions.py --check data
 ```
 
 The [driver](check.py) runs the original tests and the [extended checks](extended_checks.py). It regenerates nine files in memory, compares each with the tracked bytes and exits with an error on any mismatch. To write results to a separate directory, run `python3 check.py --write reproduced`. The program uses explicit checks even under `python3 -O`. It performs no network requests.
@@ -109,6 +126,8 @@ The [width solver](width.py) uses a moving window and bit sets to compute both o
 The [hardware checks](hardware.py) reconstruct the graphs, verify placements and CSS matrices, generate the CNOT layers, and propagate every single-location Pauli in a memory with a perfect final syndrome. The distance-three calculations also use a forward simulator and two joint pair counts. The decoder uses minimum numbers of sector edges, resolving logical-bit ties to zero for the pair calculation. The implementation tabulates weights up to two and computes the shortest odd-label walk. It does not provide a streaming decoder. The sufficient noise condition uses an analytic path count.
 
 Run the generators without `-O` to retain assertions. To regenerate the new tables in a separate directory, create that directory, run `cut_test.py --write` with that directory first to supply `hosts.csv`, then use `width.py --write` and `hardware.py --write` with the same destination.
+
+The [Brisbane tests](brisbane.py) check all three Pauli lists, both certificates and the matching and logical-coordinate constructions. The [center sweep](anchors.py) reconstructs the boundary exclusions and the four minimum costs. The [five-cell program](extensions.py) builds the larger example from the supplied data. Run these commands in the same directory so that the last two programs can import the first one.
 
 ### Applying the finite results to another graph
 
@@ -133,7 +152,7 @@ For an arbitrary host label the sites from zero to `n-1`. Call `cover_matrix(n, 
 
 [The source configuration](https://github.com/Qiskit/qiskit-ibm-runtime/blob/7a99d12423c21a34253342db5a3faf63ab0f8b6e/qiskit_ibm_runtime/fake_provider/backends/brisbane/conf_brisbane.json) is Qiskit IBM Runtime's archived `ibm_brisbane` version 1.1.79. The verifier constructs the undirected graph from row starts and connectors. Sorting both endpoints of the 144 original entries and sorting the list reproduces [brisbane.csv](data/brisbane.csv). The analysis ignores native gate direction, calibration, inactive couplers, leakage, crosstalk and hardware-specific operation durations. The ideal heavy-hex family uses the [rustworkx convention](https://docs.rs/rustworkx-core/latest/src/rustworkx_core/generators/heavy_hex_graph.rs.html). Its side parameter is distinct from code distance.
 
-One tick is a parallel preparation, CNOT or readout layer. A live site waiting in that layer receives one idle location. A clean relay is reset for each path and discarded after its return. The syndrome centers are active only during their own subround. The final syndrome is exact and outside the noisy location count. The probability column uses identical independent location rates, uniform nonidentity CNOT and idle Paulis, and flipped preparations or readout bits. A reported interval includes all possible contributions from three or more faults via a binomial tail. Decimal columns are rounded for display. Exact integer counts and the formula on page 45 determine the bounds.
+One tick is a parallel preparation, CNOT or readout layer. A live site waiting in that layer receives one idle location. A clean relay is reset for each path and discarded after its return. The syndrome centers are active only during their own subround. The final syndrome is exact and outside the noisy location count. The probability column uses identical independent location rates, uniform nonidentity CNOT and idle Paulis, and flipped preparations or readout bits. A reported interval includes all possible contributions from three or more faults via a binomial tail. Decimal columns are rounded for display. Exact integer counts and the formula on page 57 determine the bounds.
 
 ### Data and conventions
 
@@ -164,6 +183,8 @@ The cycle sampler uses seed `22122026` with Python's `random.Random`. For case $
 | [brisbane.csv](data/brisbane.csv) | Undirected couplers with original labels and smaller endpoint first. |
 | [brisbane49.csv](data/brisbane49.csv) | The 78 rows from the matching tables including the two fixed leaves. Column one gives the center, column two the Pauli string on labels 0 through 126. |
 | [brisbane50.csv](data/brisbane50.csv) | The 77 independent generators including the single fixed leaf. The same row convention applies. |
+| [brisbane51.csv](data/brisbane51.csv) | The 76 independent rows on all 127 sites. The 381 single-qubit Pauli syndromes are distinct and nonzero. |
+| [star.json](data/star.json) | Sparse dual multipliers at 44 leaves, split variables and 441 rows evaluated using the local tests on pages 40–42. |
 | [cover.json](data/cover.json) | Integer dual vectors at 22 leaves and the intervening splits. Pair and column order appear on page 39. The cost-67 feasible cover is embedded in the verifier. |
 | [placements.csv](data/placements.csv) | Five-site blocks inside two-balls. The first field is the ideal side or Brisbane. A center need not be a member. |
 | [blocks.csv](data/blocks.csv) | Saturating assignments for larger Brisbane blocks. Sort sites in each block to assign matrix columns. Length 31 has two alternative component codes. |
@@ -198,4 +219,4 @@ pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 pdflatex -halt-on-error -interaction=nonstopmode paper.tex
 ```
 
-The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The build reads the six Python source files and twenty-two tracked data files as attachments. It does not execute Python. Some browser PDF viewers hide attachments. In a reader with an attachments panel, extract all 28 files. Remove the final `.txt` from the six program names, put the twenty-two CSV, JSON and JSONL files in `data/`, and run all five commands above from the programs' directory.
+The figures are drawn in the source. Pagination can vary with fonts and TeX versions. The build reads the eight Python source files and twenty-four tracked data files as attachments. It does not execute Python. Some browser PDF viewers hide attachments. In a reader with an attachments panel, extract all 32 files. Remove the final `.txt` from the eight program names, put the twenty-four CSV, JSON and JSONL files in `data/`, and run all seven commands above from the programs' directory.
