@@ -247,6 +247,10 @@ The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently 
 - **[Low-weight Reed–Muller words over every finite field](papers/randomized-boolean-branching-programs/shifted-tables/reed-muller.pdf)** · [Zenodo](https://zenodo.org/records/25377405) · [Finite checks](papers/randomized-boolean-branching-programs/shifted-tables/check_reed_muller.py). The paper decomposes each low-weight word into a bounded number of words supported on affine spaces. The bounds depend on the weight relative to minimum distance and are uniform over finite fields.
 - **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
 
+#### Comparing phase states
+
+[At what order can two phase states differ?](papers/first-difference/paper.pdf) constructs Boolean functions whose translated samples and local unitary invariants first distinguish them from a common reference at the same prescribed order. Every bipartition spectrum agrees. [Corollary 4](papers/first-difference/paper.pdf#page=13) gives a limit to combining these tests with input expansion for Boolean circuit lower bounds. The hard examples use counting. [Reading guide and checks](papers/first-difference/README.md) · [Earlier work](papers/first-difference/priority.md).
+
 #### Circuit cuts and counting
 
 The [ten research notes](papers/randomized-boolean-branching-programs/shifted-tables/README.md#rank-tests-and-heavy-prefixes) in [#144][pr144] study what can be inferred from different descriptions of a circuit or a sampler. The guide links a finite check and recorded output for each note. The [Lean results for the earlier leakage paper](#proofs-for-preprints) cover a separate set of statements.
