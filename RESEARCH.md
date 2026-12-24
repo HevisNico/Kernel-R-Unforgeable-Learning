@@ -252,6 +252,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[What can the nodes reconstruct?](papers/nodal-detours/paper.pdf)** · [Guide and checks](papers/nodal-detours/README.md). Two terminal vertices recover the gradient ratio for the 52 points up to scale and polynomial evaluation. Four detours of two steps give a total of eight. For sections through an arithmetically Cohen–Macaulay surface, subtracting a correction from the ambient resolution gives the discriminant. Starting from a primitive class, two tests find planes in a larger space when the first candidate leaves the hypersurface.
 
+**[When does reality force triple contact?](papers/cubic-contact/paper.pdf)** · [Guide and checks](papers/cubic-contact/README.md). In a family of smooth cubics the first eleven sums of powers of 27 intersection numbers stay fixed. The twelfth changes by $405c^6/512$. A real class on the candidate line forces triple contact. Three roots decide rationality and give the coefficients of three planes. The example on page 25 of the preceding note fails the reality test.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
