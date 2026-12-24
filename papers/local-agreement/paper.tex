@@ -1,0 +1,531 @@
+\input{layout}
+\newcommand{\F}{\mathcal X}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\ed}{d_{\rm e}}
+\newcommand{\Om}{\Omega_{\F}}
+\newcommand{\bd}{\partial}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Can one bijection match the local views?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Graph limits}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{24}{28}\selectfont\bfseries Can one bijection match the local views?\par}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{4pt}
+\sect{Abstract}
+Two networks have nearly the same frequencies of rooted neighbourhoods.
+Can we pair their vertices so that a single bijection respects the
+neighbourhood of almost every vertex? We give a quantitative extension
+of the local-to-global theorem of Newman and Sohler. One graph comes
+from a given family of maximum degree $D\ge2$. The other can be any
+graph of the same order and degree bound.
+
+\boxline{The worst fraction of roots where the best bijection fails
+is exactly the expanding fraction $\theta$ in the limit. First make
+the local statistics arbitrarily accurate at every fixed radius.
+Then increase the radius the bijection must preserve. The number of
+edge insertions and deletions needed up to relabelling is at most
+$(D-2)\theta n+o(n)$. This coefficient is sharp for every $\theta$
+when $D\ge3$.}
+
+\sect{Twelve identical views}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\n/\first/\rad in {0/12/1/1.49,5/6/1/1.13,8.35/6/7/1.13}{
+ \begin{scope}[xshift=\x cm]
+ \foreach \i in {1,...,\n}{
+   \coordinate (v\i) at ({90-(\i-.5)*360/\n}:\rad);
+ }
+ \foreach \i in {1,...,\n}{
+   \pgfmathtruncatemacro{\j}{mod(\i,\n)+1}
+   \pgfmathtruncatemacro{\ch}{mod(\i,6)}
+   \ifnum\ch=0 \draw[rust,thick,dashed] (v\i)--(v\j);
+   \else \draw[slate,thick] (v\i)--(v\j);\fi
+ }
+ \foreach \i in {1,...,\n}{
+   \pgfmathtruncatemacro{\id}{\first+\i-1}
+   \pgfmathtruncatemacro{\ch}{mod(\i,6)}
+   \ifnum\ch<2 \def\shadecol{rust}\else\def\shadecol{teal}\fi
+   \node[circle,fill=\shadecol,inner sep=0pt,minimum size=13pt,
+      font=\sffamily\bfseries\scriptsize,text=white] at (v\i) {\id};
+ }
+ \end{scope}
+}
+\node[navy,font=\small] at (0,-1.98) {One cycle};
+\node[navy,font=\small] at (6.675,-1.98) {Two cycles};
+\end{tikzpicture}
+\end{center}
+Every vertex sees a three-vertex path at radius one. The numbers show
+one bijection. Replacing the two dashed edges changes the neighbours
+of vertices 1, 6, 7 and 12. No bijection can do better. Every changed
+edge has both endpoints among the failures, and two simple graphs on
+at most three labelled vertices with the same degree at each vertex
+have identical edges.
+
+\scap{This is a finite example. Long cycles have $\theta=0$.
+Section 6 gives examples with a persistent discrepancy. The paper
+includes a finite error bound and uses no infinite graph theory.}
+
+\sect{From agreement to testing}
+For either error, the worst discrepancy left by local statistics
+equals the infimum tolerance at which every property with positive
+instances in the family can be tested using boundedly many queries.
+Section 7 specifies the model and the order of quantifiers.
+\pg{From a histogram to a single bijection}
+Fix a nonempty family $\F$ of finite nonempty simple undirected graphs
+of maximum degree at most $D$, an integer at least two. For $a>0$ and
+an integer $K\ge1$ call $W\subseteq V(G)$ a witness if
+\[
+  |\bd_W A|\ge a|A|\qquad(A\subseteq W,\ 1\le |A|\le K).
+\]
+Here $\bd_W A$ consists of edges from $A$ to $W\setminus A$.
+We write $\bd_G A$ for the boundary in the whole graph. With
+$n=|V(G)|$, use the expanding fraction of \cite{core,kr},
+\begin{equation}
+ s_{a,K}(G)=\max_{W\ {\rm witness}} |W|/n,\qquad
+ \theta_a=\lim_{K\to\infty}\sup_{G\in\F}s_{a,K}(G),\qquad
+ \theta=\lim_{a\downarrow0}\theta_a .
+\end{equation}
+The empty set qualifies. Both limits exist by monotonicity.
+
+\sect{Two kinds of error}
+Let $\nu_R(G)$ be the law of the unlabelled rooted induced ball of
+radius $R$ at a uniform vertex. Write
+$\delta_R(G,H)=\|\nu_R(G)-\nu_R(H)\|_{\tv}$, with total variation
+equal to half the $\ell^1$ distance. Throughout, $G\in\F$ and $H$ is
+any graph on $n$ vertices of maximum degree at most $D$.
+
+A bijection $\phi:V(G)\to V(H)$ succeeds at $v$ at radius $r$ if
+its restriction maps $B^G_r(v)$ isomorphically onto $B^H_r(\phi v)$.
+Let $d_r^\phi$ be the fraction of failures. Put
+$\ed^\phi=|E(G)\triangle\phi^{-1}E(H)|/(Dn)$. Minimise separately
+over bijections to obtain $d_r$ and $\ed$. For either error $d$, put
+\[
+ \Om(d)=\inf_{R\ge1,\ \eta>0}
+   \sup\{d(G,H): G,H\text{ as above},\ \delta_R(G,H)\le\eta\}.
+\]
+Thus we can choose how much local information to demand before
+seeing the pair. Equivalently, take the supremum of $\limsup d(G_i,H_i)$
+over sequences with $\delta_R\to0$ for every fixed $R$. For the reverse
+inequality, approach the supremum at $R=i$, $\eta=1/i$ and restrict
+balls to smaller radii.
+
+\boxline{\textbf{Theorem 1.} For every $a>0$ and integer $r\ge1$,
+\[
+ [1-(1+a/D)^{-r}]\theta_a\ \le\ \Om(d_r)\ \le\ \theta .
+\]
+Consequently
+$\displaystyle\lim_{r\to\infty}\Om(d_r)=\theta$.
+For edits,
+\[
+ \sup_{a>0} a\theta_a/D\ \le\ \Om(\ed)\ \le\ (1-2/D)\theta .
+\]
+For every $D\ge3$ and $t\in[0,1]$ there is a family with
+$\theta=t$ attaining both edge bounds.}
+
+One bijection suffices for both upper bounds with any positive slack.
+The local observation radius $R$ may depend on $r$, the family and
+the slack. The definition allows $R$ to be much larger than $r$.
+\sect{Why the two radii?}
+On the left of the comparison we count how frequently each local
+picture occurs. On the right we ask how many pictures can coexist
+under one assignment of names. The required agreement at fixed $r$ can be much better than the limiting guarantee.
+Indeed $d_r\le 2D(D+1)^r\ed$. A failure must have an endpoint
+of a changed edge within distance $r$ in $G$, by following a path
+to its first change. See the subdivisions in Section 6.
+\pg{Leaving few vertices outside small pieces}
+\key{Plan} We first remove small pieces with few outgoing edges.
+A local random rule lets us compare the pieces in $G$ and $H$.
+On the remainder, a second partition saves almost one common edge
+per vertex. This accounts for the subtraction of two in the edit bound.
+
+\sect{A reference partition of $G$}
+Fix $0<a<b$ and positive integers $K,T$. A violation in a remaining
+induced graph is a nonempty connected set of size at most $K$ with
+boundary smaller than the threshold times its size. At threshold $a$,
+remove one violation at a time until none remains. Write $C_i$ for
+the removed pieces and $P$ for the survivors. Since any disconnected
+violation would contain a connected one,
+\[
+ |P|\le n\,s_{a,K}(G),\qquad \sum_i|\bd_G C_i|\le2an.
+\]
+Every edge between pieces was charged at the first removal of an
+endpoint. It occurs at most twice in the displayed sum.
+
+\sect{A local partition of either graph}
+Restart on the full graph. Use the coin procedure of
+\cite[pp.~3--5]{core}, following \cite[Theorem 3.2]{ahnr}.
+In each round toss independent fresh fair coins at remaining vertices.
+Remove every connected component of heads which is a violation at
+threshold $b$, measuring the boundary just before the round.
+Simultaneous pieces are nonadjacent. After any number of rounds
+at most $bn$ edges run between removed pieces or from them to the
+remainder.
+
+After $t$ rounds write $S$ for the remainder. A vertex of $S$ is bad
+if it belongs to a violation there at threshold $b$. Write $Z_t$ for
+the number of bad vertices divided by $n$. Given the state, a bad
+vertex disappears next round with probability at least
+$q=2^{-(D+1)K}$. Make one violation containing it all heads and
+all its outside neighbours tails. Summing expected deletions over
+$T$ rounds on $G$ gives $\sum_{t<T}q\,\E Z_t\le 1$. Choose a
+deterministic $0\le t<T$ with $\E Z_t\le1/(qT)$ on $G$.
+Use this same $t$ for $H$.
+
+\sect{Cost of stopping}
+In $G$, each component of $S\cap C_i$ containing a vertex that
+is not bad has boundary in $S$ at least $b$ times its size.
+These edges leave $C_i$ and are counted at most once for this $i$.
+The other components contain only bad vertices. Summing gives
+$b|(S\setminus P)\setminus\{\text{bad vertices}\}|\le2an$.
+Thus every realisation on $G$ satisfies
+\begin{equation}
+          |S|/n\le s_{a,K}(G)+2a/b+Z_t .
+\end{equation}
+The number of rounds is chosen from the graph before the coins are
+drawn. The comparison uses no estimate for $s_{a,K}(H)$.
+\pg{Matching the pieces with one bijection}
+Fix an integer $L\ge1$ and $0<\lambda<1$. Call all pieces removed
+at threshold $b$ and all components of the remainder of size at most
+$L$ ordinary. At most $bn$ edges leave ordinary pieces, counting
+each edge once. The additional small components have no edges to
+the rest of the remainder.
+
+\sect{Keeping a tree on each further piece}
+In each larger remaining component independently mark each vertex
+as a centre with probability $\lambda$. Assign every vertex to its
+nearest centre within distance $L$ in that component, using independent
+continuous priorities of the centres to break ties consistently.
+Uncovered vertices become singletons. Call these singletons and the
+nonempty centre cells the second kind of piece.
+
+Each cell is connected. Along a shortest path to its chosen centre,
+a closer or preferred tied centre would also have won at the original
+vertex. Each radius-$L$ ball in a component of size $>L$ contains at
+least $L$ vertices. Counting centres and uncovered vertices bounds
+the number $c$ of pieces of the second kind in $G$ by
+\begin{equation}
+ \E(c/n)\le\lambda+(1-\lambda)^L\le\lambda+e^{-\lambda L}.
+\end{equation}
+
+\sect{Estimating the overlap}
+Label each vertex by the kind of its piece and the unrooted
+isomorphism type of the induced graph on that piece. There are at most
+$M$ labels, where $M$ can be twice the number of simple graph types
+on one through $\max(K,B_L)$ vertices, with $B_j=(D+1)^j$.
+
+The label is a function of independent vertex marks and the ball
+of radius $R=(K+1)T+4L+5$. One removal round needs at most $K+1$
+steps to recognise an oversized component of heads or inspect its
+boundary. A cell lies within $2L$ of each member. Another $L$ steps
+find all candidate centres, and $L$ steps suffice to test component
+size against $L$. All these distances in the remaining graph can be
+checked inside the corresponding original balls with survival marks.
+
+Match as many equal pieces as possible by isomorphisms. Complete
+the bijection arbitrarily. The fraction $u$ left unmatched by pieces
+is exactly the total variation between the two empirical vertex-label
+histograms, since each label fixes the piece size. We have
+\begin{equation}
+ \E u\le\delta_R(G,H)+\sqrt{M B_{2R}/n}.
+\end{equation}
+The two mean histograms are obtained by applying the same random
+rule to the rooted ball laws. Total variation contracts. For each
+histogram the sum of coordinate variances is at most $B_{2R}/n$.
+At distance $>2R$ the labels are independent. For any ordered pair
+the sum of same-label indicator covariances is at most one.
+Cauchy--Schwarz bounds the expected total variation from each mean
+by $\tfrac12\sqrt{M B_{2R}/n}$. This proves (4).
+\pg{A finite comparison}
+Set $R,M$ as in Section 3 and write
+\[
+ e=\frac{2a}b+\frac{2^{(D+1)K}}{T}+\delta_R(G,H)
+       +\sqrt{\frac{M B_{2R}}n}+\frac2D(\lambda+e^{-\lambda L}).
+\]
+\boxline{\textbf{Theorem 2.} There is a bijection $\phi$ and a set $U\subseteq V(G)$
+with $\phi:G[U]\cong H[\phi U]$ satisfying
+\[
+\begin{aligned}
+ 1-|U|/n &\le s_{a,K}(G)+e+4b,\\
+ |\bd_G U|+|\bd_H(\phi U)| &\le (2+8D)bn,\\
+ d_r^\phi &\le s_{a,K}(G)+e+[4+(2+8D)B_r]b\quad(r\ge1),\\
+ \ed^\phi &\le (1-2/D)s_{a,K}(G)+e+2b/D.
+\end{aligned}
+\]}
+
+\sect{Counting losses}
+In the union of matched ordinary pieces, discard every endpoint in
+that union of an edge leaving its piece in either graph, using $\phi$
+to discard corresponding vertices. At most $4bn$ vertices are lost
+on each side and the remaining induced graphs agree exactly.
+Before discarding, each union had boundary at most $bn$.
+Afterwards its boundary grows by at most $4Dbn$. The surviving
+set $U$ thus has the stated boundary bound and
+$1-|U|/n\le |S|/n+u+4b$. A ball can leave its set only near
+a boundary. Excluding the radius-$r$ balls around all interior
+boundary endpoints on both sides, using $\phi$ to identify roots,
+costs a further fraction at most $(2+8D)bB_r$.
+
+For the edge count return to the original matched pieces.
+Charge at most $2bn$ edges leaving matched ordinary pieces.
+Let $y$ count the vertices in matched pieces of the second kind
+on one side. The two graphs together have at most $D(y+un)$ edges
+induced on those vertices and the unmatched ones. At least $y-c$
+edges are common by connectivity, saving two charges per common
+edge. Since $y\le |S|$,
+\[
+ \ed^\phi\le (1-2/D)|S|/n+u+2b/D+2c/(Dn).
+\]
+Choose an outcome with $Z_t+u+2c/(Dn)$ at most its expectation.
+Equations (2)--(4) give all the conclusions together. \proofend
+
+\sect{Choosing the scales}
+Fix $r$. Choose $b$ small, then $a/b$ small, then $K$ so large that
+$\sup_{\F}s_{a,K}\le\theta+\eps$. Take $T$ large, $\lambda$ small,
+then $L$ large. Now $R,M$ are fixed. Take $\delta_R$ small and $n$
+large. To include $n<N$, increase the observation radius to at least
+$N$ and demand variation $<1/N$. Histograms at these orders must
+then be equal and show entire components. This proves both upper
+bounds in Theorem 1 since every error can be made arbitrarily small.
+\pg{Why an unavoidable fraction remains}
+\sect{Making a second graph out of small components}
+Fix $a>0$. If $\theta_a=0$ the lower bound is automatic. Otherwise
+for every sufficiently large integer $j$ choose $G_j\in\F$ and an
+$(a,j)$ witness $W_j$ of density at least $\theta_a-1/j$.
+Necessarily $n_j=|V(G_j)|\ge|W_j|>j$ since a smaller nonempty
+witness would violate its own boundary condition.
+
+By diagonal extraction over the finite lists of rooted ball types,
+pass to a subsequence along which $\nu_R(G_j)$ converges for each
+fixed $R$. Keep the original indices. Choose an earlier index $i=i(j)$
+on this subsequence tending to infinity so slowly that $n_i\le\sqrt j$.
+Fill $n_j$ vertices with copies of $G_i$ and fewer than $n_i$ isolated
+vertices. Call the result $H_j$. For each fixed $R$,
+\[
+ \delta_R(G_j,H_j)\le\delta_R(G_j,G_i)+n_i/n_j\longrightarrow0.
+\]
+Every component of $H_j$ has size at most $j$.
+
+\sect{Counting successful roots}
+Fix any bijection $\phi$ and a component $C$ of $H_j$. Write
+$A_C=W_j\cap\phi^{-1}(C)$ and let $Q_C$ be the set of radius-$r$
+successes in $A_C$. The closed $r$-neighbourhood of $Q_C$ inside
+$G_j[W_j]$ lies in $A_C$. Indeed the entire ball of each successful
+root must map into $C$.
+
+At each step the current set has size at most $j$. When nonempty,
+it sends at least $a$ edges per vertex to the rest of $W_j$, with
+at most $D$ edges arriving at each new vertex. Thus
+\[
+ |Q_C|(1+a/D)^r\le |A_C|.
+\]
+Summing over components shows that every bijection satisfies
+\[
+ d_r^\phi(G_j,H_j)\ \ge\
+    [1-(1+a/D)^{-r}]\,|W_j|/n_j .
+\]
+Let $j$ tend to infinity. This gives the lower bound in Theorem 1.
+Then let $r$ tend to infinity and finally $a$ decrease to zero.
+This proves the claimed equality. \proofend
+
+\sect{A lower bound for edge edits}
+The same pair works. Sum $|\bd_{W_j} A_C|\ge a|A_C|$ over $C$.
+The sum counts each edge of $G_j[W_j]$ between different preimage
+components twice. All those edges must be deleted, costing at least
+$a|W_j|/2$ deletions. The two edge counts differ by $o(n_j)$ since
+the mean degrees agree up to $o(1)$. Insertions therefore cost
+at least $a|W_j|/2-o(n_j)$ as well. This gives
+$\Om(\ed)\ge a\theta_a/D$ for each $a>0$.
+
+\boxline{\textbf{Equivalent interpretation.} The least $z$ such that
+arbitrarily accurate local statistics guarantee a common induced
+part on at least $(1-z-\eps)n$ vertices with the two boundaries
+totalling at most $\eps n$, for every $\eps>0$, is $\theta$.
+Theorem 2 gives the guarantee. Conversely extend the isomorphism
+arbitrarily. For fixed $r$ the boundary argument of Section 4 gives
+$d_r\le z+(1+B_r)\eps$. Apply Theorem 1.}
+\pg{How many edges can differ?}
+\sect{Attaining the coefficient at every density}
+Fix $D\ge3$ and $0<t\le1$. Take finite $D$-regular graphs $X_j$
+of girth greater than $j$, using Erd\H os and Sachs \cite{es}.
+Add isolated vertices to form $G_j$ so that
+$m_j/n_j\to t$, where $m_j=|V(X_j)|$ and $n_j=|V(G_j)|$.
+For fixed $K$ and $j>K$, every set $A$ of at most $K$ vertices
+of $X_j$ induces a forest, hence $|\bd_{X_j}A|\ge(D-2)|A|$.
+The regular part is a witness. No isolated vertex can belong to
+any witness. For each fixed finite prefix of the sequence its
+witness fractions eventually vanish as $K$ grows.
+It follows that $\theta_{D-2}=\theta=t$. Thus the lower and upper
+edit bounds coincide. Here is a direct count.
+
+Form $H_j$ as in Section 5. Whatever the bijection, the common
+edges lie on the $m_j$ regular vertices and form a forest.
+A common cycle would fit in a component of $H_j$ of size at most
+$j$, contradicting the girth. Each graph has $(Dt/2+o(1))n_j$
+edges by convergence of the mean degrees. Consequently
+\[
+ \ed(G_j,H_j)\ge \frac{|E(G_j)|+|E(H_j)|-2m_j}{Dn_j}
+                  \longrightarrow (1-2/D)t
+\]
+where the limit refers to the right-hand side. The upper bound
+gives equality in the limit. Edgeless graphs cover $t=0$.
+This completes the proof of Theorem 1. \proofend
+
+\sect{The same expanding fraction with much smaller edit error}
+For $D=3$, replace every edge in a sequence of cubic graphs of
+girth tending to infinity by a path of fixed length $\ell$.
+For each fixed $K$, sets $A$ of size at most $K$ eventually
+induce forests. If $A$ has $h$ original vertices and $c$ induced
+components, then $|\bd_G A|=h+2c$. Deleting the $h$ original
+vertices leaves at most $c+2h$ paths, each with at most $\ell-1$
+vertices. Hence
+\[
+ |A|\le h+(\ell-1)(c+2h)\le(2\ell-1)|\bd_G A|.
+\]
+The entire graph eventually qualifies at $a=1/(2\ell-1)$ for
+any fixed $K$, so $\theta=1$.
+
+Every original edge contributes $\ell-1$ new vertices, so the
+degree-three fraction is $2/(3\ell-1)$. In any locally
+indistinguishable sequence of pairs the second graphs have the
+same fraction up to $o(1)$. Isolate every degree-three vertex
+in both graphs. This preserves local indistinguishability since
+one extra observed step suffices. The resulting graphs have
+degree at most two and hence vanishing normalised edit discrepancy
+by Theorem 1 at $D=2$. Counting the deleted edges gives
+$\Om(\ed)\le 4/(3\ell-1)$ with the original normalisation $D=3$.
+Thus no positive lower bound in terms of $\theta=1$ alone holds
+even with degree bound three.
+
+\boxline{\textbf{A numerical comparison.} With degree bound three,
+high-girth cubic graphs give $\Om(\ed)=1/3$. Subdivision with
+$\ell=100$ gives $\Om(\ed)\le4/299$. Both families have $\theta=1$.
+For the subdivided family the lower bound is still positive, at
+least $1/(3\cdot199)$.}
+\pg{What a bounded number of queries can test}
+Let $d$ be either $\ed$ or $d_r$ at fixed $r$. Close $\F$ under
+isomorphisms, which changes none of our quantities. An input of
+known order $n$ and degree bound $D$ can lie outside $\F$.
+A query returns one entry of the adjacency list of a named vertex.
+For an isomorphism-invariant property $\Pi\subseteq\F$, the distance
+to $\Pi$ is the least $d$ to a member of order $n$. Reject outright
+if there is none.
+
+\boxline{\textbf{Corollary 3.} The infimum tolerance valid for all
+such properties is $\Om(d)$. At every tolerance $\tau>\Om(d)$
+each property has a test accepting members and rejecting inputs
+at distance $>\tau$ with success probability at least $2/3$, using
+a number of queries independent of $n$. At any $0\le\tau<\Om(d)$
+some property has no such test. Tests may be nonuniform.}
+
+\sect{A test using only ball frequencies}
+For $\tau>\Om(d)$ choose $R,\eta$ so that $\delta_R\le\eta$
+implies $d\le\tau$ on the eligible pairs. Sample independent
+uniform roots and estimate $\nu_R$ within $\eta/3$ in total
+variation with probability at least $2/3$. For $m$ possible types
+the expected error from $N$ samples is at most
+$\tfrac12\sqrt{m/N}$ by the sum of variances. Thus
+$N\ge81m/(4\eta^2)$ suffices by Markov's inequality. Each sample
+costs a bounded number of queries including the outermost lists.
+
+Accept if the estimate lies within $\eta/3$ of the ball law of
+some member of $\Pi$ of order $n$. On the accurate event every
+member passes. Acceptance puts the input within $2\eta/3$ in
+local statistics of an eligible graph, so apply the guarantee with
+that graph first. This argument allows the list of eligible laws as
+advice at order $n$. It gives no practical running time.
+
+\sect{An obstruction to any smaller tolerance}
+For $\tau<\Om(d)$ choose pairs with $\delta_j(G_j,H_j)\le1/j$
+and $d(G_j,H_j)>\tau$. Their orders tend to infinity by the
+small-order argument of Section 4. Pass to strictly increasing
+orders and let $\Pi$ consist of the isomorphic copies of the $G_j$.
+Each $H_j$ must be rejected, yet the limiting local statistics
+agree. We give the direct argument behind the canonical tester
+principle \cite[Theorem 3.2]{fps}.
+
+Randomise vertex names and independently order each neighbour
+list uniformly. A fixed budget $q$ permits at most $q$ fresh starts
+from unseen names. Each start is uniform among still unnamed
+vertices. Couple them to independent uniform roots, exploring
+within radius $q+1$ of each root. The chance of hitting an assigned
+name or overlapping balls is $O(q^2 B_{2q+2}/n)$ by a union bound.
+Coupling the independent rooted balls across the pair costs at
+most $q\delta_{q+1}$. On agreement use the same random choices,
+fresh names drawn without replacement and list orders.
+Thus the two adaptive transcript laws differ in total variation
+by $o(1)$ as $j$ grows. The two success guarantees would require
+an acceptance gap of at least $1/3$, a contradiction. \proofend
+
+\scap{Combined with Theorem 1, the common tolerance for $d_r$
+tends to $\theta$ as $r$ grows. A property chosen separately for
+each tolerance suffices for the obstruction. The conclusion does
+not assign the same difficulty to every property.}
+\pg{Relation to earlier work}
+\sect{The zero case and the comparison class}
+A family is hyperfinite if for every $\xi>0$, deleting at most
+$\xi n$ edges leaves components of uniformly bounded order.
+For $K$ at least this bound, sum the witness inequalities on the
+intersections with the components to get $a|W|\le2\xi n$.
+Conversely, if $\theta=0$, the first partition in Section 2 costs
+at most $an$ cuts and isolating its survivors costs at most
+$D|P|/2$ more. Choosing $a$ small and then $K$ large proves
+hyperfiniteness.
+
+Newman and Sohler \cite[Theorems 3.1 and 3.3]{ns} prove local
+determination up to small edit error and property testing in the
+hyperfinite regime. Elek \cite[Theorems 4 and 5]{elek} also allows
+an unrestricted comparison graph of the same degree bound.
+Matching pieces and measuring disagreement after relabelling
+have precedents in strong convergence \cite[Sections 2--3]{pog}.
+Here we quantify the obstruction at positive $\theta$.
+
+If both inputs must belong to $\F$, the upper bounds persist.
+A family with one graph per order up to isomorphism can have
+$\theta=1$ and zero internal discrepancy. For a family closed
+under finite disjoint unions the lower bound of Section 5 still
+holds. Compare $n_i$ copies of $G_j$ with $n_j$ copies of $G_i$.
+The union of the large-graph witnesses is again a witness of
+the same density.
+
+\scap{The companion code checks the first example over all 1,663,200
+labelled alternatives, the growth estimate in 11,034 finite cases
+and the deterministic counting argument on 78,793 partial matches.
+These checks do not certify the limiting results.}
+
+\begingroup\small
+\renewcommand{\refname}{References}
+\setlength{\parskip}{1pt}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2.6pt}\setlength{\parskip}{0pt}
+\bibitem{core} Kernel R.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ef26c5ffd3ee10198f2517b4407662c34cc1be53/papers/canonical-core/article/paper.pdf}{A canonical core for local expansion}.
+Research note, 20 December 2026.
+\bibitem{kr} Kernel R. \href{https://zenodo.org/records/25321004}{How much irreversibility can local observations miss?}
+Zenodo 25321004 (2026), equations (4)--(5).
+\bibitem{ahnr} O. Angel, T. Hutchcroft, A. Nachmias and G. Ray.
+\arx{1501.04677}{Unimodular hyperbolic triangulations: circle packing and random walk}.
+Invent. Math. 206 (2016).
+\bibitem{es} P. Erd\H os and H. Sachs.
+\href{https://users.renyi.hu/~p_erdos/1963-16.pdf}{Regul\"are Graphen gegebener Taillenweite mit minimaler Knotenzahl}.
+Wiss. Z. Martin-Luther-Univ. Halle-Wittenberg 12 (1963), 251--257.
+\bibitem{fps} H. Fichtenberger, P. Peng and C. Sohler.
+\arx{1811.02937}{Every testable (infinite) property of bounded-degree graphs contains an infinite hyperfinite subproperty}. SODA (2019).
+\bibitem{ns} I. Newman and C. Sohler.
+\href{https://doi.org/10.1137/120890946}{Every property of hyperfinite graphs is testable}.
+SIAM J. Comput. 42 (2013).
+\bibitem{elek} G. Elek. \arx{1204.0449}{Finite graphs and amenability}.
+J. Funct. Anal. 263 (2012).
+\bibitem{pog} F. Pogorzelski. \arx{1304.0945}{Convergence theorems for graph sequences}.
+arXiv:1304.0945.
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and posed the question
+of a quantitative Newman--Sohler theorem controlled by $\theta$.
+ChatGPT (OpenAI) developed the proposed arguments, wrote the paper,
+reviewed sources and implemented the finite checks. The proofs await
+independent review. There is no Lean formalisation or priority claim.\par}
+\end{document}
