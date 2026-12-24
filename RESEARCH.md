@@ -95,6 +95,10 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 
 [Lean covers selected local arguments](learning-manufacture/OVERVIEW.md#circuits-and-group-products). The papers supply the probability estimates. The [unrestricted circuit question](#open-problems) remains open.
 
+### Separators on designed hosts
+
+[One cut in a regular host](papers/one-cut/README.md) represents disjoint projections of two Boolean verifiers on one fixed cut of a simple 4-regular $A_5$ system with linear overhead. The incidence graph can be an expander. Changing one target on the same host can make a bounded number of ports suffice for separation. [Corollary 5](papers/one-cut/paper.pdf#page=11) gives one family with linear threshold degree, near-cubic De Morgan formula lower bounds and linear binary circuit size. The existence question in [Spine.lean](learning-manufacture/lean/Spine.lean) remains open.
+
 ### Common batches for circuit lower bounds
 
 The [common batch series](papers/common-batches/README.md) in [#142][pr142] starts with a forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.
@@ -104,6 +108,8 @@ The [common batch series](papers/common-batches/README.md) in [#142][pr142] star
 The [third preprint](papers/common-batches/majorities.pdf) constructs batches for every sufficiently large size under either a probabilistic degree bound or a bound on adaptive affine queries. In the latter model the full parity test needs $\Theta(s\log s/N)$ rows. An unrestricted circuit with $O(N)$ gates answers all three tests on this construction.
 
 For **unrestricted binary circuits**, [A change in batch size for the erased bit](papers/common-batches/slots.pdf) studies $s=\lfloor\lambda M\rfloor$ gates, where $M=8\binom N3$ counts signed triples. For fixed $0<\lambda<1$ the minimum number of examples forcing accuracy below $75\%$ is $\Theta(s)$. For fixed $1<\lambda<8/7$ it is $\Theta(s\log s)$. These budgets are cubic in the number of formula variables. The [finite checks](papers/common-batches/README.md#reproduce-the-checks) cover small instances. The [transition at $s/M\to1$](papers/common-batches/README.md#a-change-in-batch-size-for-the-erased-bit) remains open.
+
+[Four choices and three replies](papers/four-choices/README.md) extends the second range to $1<\lambda<2$ for every fixed error below $1/2$. On the original population, the hardest batches of $\lceil B M\log M\rceil$ examples for sufficiently large fixed $B$ require $2M-\Theta(M/\log\log N)$ gates at fixed positive error below $1/2$. [Theorem 2](papers/four-choices/paper.pdf#page=9) uses the existing upper bound for that population. The result is linear in the indicator length. The exact endpoint on the full promise remains open.
 
 ## Parity and quadratic tests
 
@@ -247,6 +253,10 @@ The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently 
 - **[Low-weight Reed–Muller words over every finite field](papers/randomized-boolean-branching-programs/shifted-tables/reed-muller.pdf)** · [Zenodo](https://zenodo.org/records/25377405) · [Finite checks](papers/randomized-boolean-branching-programs/shifted-tables/check_reed_muller.py). The paper decomposes each low-weight word into a bounded number of words supported on affine spaces. The bounds depend on the weight relative to minimum distance and are uniform over finite fields.
 - **[What a table of failed runs can tell us][records].** A table of rejecting runs can match the exact frequencies of all runs on every set of at most $t$ recorded bits, for any fixed $t\ge 3$, even when almost every random tape leads to acceptance.
 
+#### Comparing phase states
+
+[At what order can two phase states differ?](papers/first-difference/paper.pdf) constructs Boolean functions whose translated samples and local unitary invariants first distinguish them from a common reference at the same prescribed order. Every bipartition spectrum agrees. [Corollary 4](papers/first-difference/paper.pdf#page=13) gives a limit to combining these tests with input expansion for Boolean circuit lower bounds. The hard examples use counting. [Reading guide and checks](papers/first-difference/README.md) · [Earlier work](papers/first-difference/priority.md).
+
 #### Circuit cuts and counting
 
 The [ten research notes](papers/randomized-boolean-branching-programs/shifted-tables/README.md#rank-tests-and-heavy-prefixes) in [#144][pr144] study what can be inferred from different descriptions of a circuit or a sampler. The guide links a finite check and recorded output for each note. The [Lean results for the earlier leakage paper](#proofs-for-preprints) cover a separate set of statements.
@@ -308,6 +318,10 @@ In the construction approaching the bound, an observer who reads up to $k$ sites
 
 Choose a vertex uniformly in each graph of a bounded-degree sequence. If every fixed-radius neighbourhood converges in distribution, [Theorem 1](papers/canonical-core/article/paper.pdf#page=2) identifies $\theta$ with the probability that the root lies in a canonical region of the limit. Outside it, cuts of arbitrarily small average cost break the graph into uniformly bounded pieces. For a family with several local limits, take the supremum of their core masses. On the same [five-vertex graph](papers/canonical-core/article/paper.pdf#page=1), two legal removal orders leave four vertices or none. Uniqueness applies in the limit.
 
+**[Separating graphs and graphings](papers/separation/article/paper.pdf)** · [Guide and finite checks](papers/separation/README.md) · [Prior work](papers/separation/search-notes.md)
+
+[Theorems 3 and 4](papers/separation/article/paper.pdf#page=4) recover the expanding fraction and the core from neighbourhoods of cut edges in stable partitions. How much does that tell us about the cost of separation? The [two graphings](papers/separation/article/paper.pdf#page=6) have identical rooted neighbourhoods at every radius and limiting fractional cost 4. Their limiting integral costs are 4 and at least $4+1/30$. The [finite sequences](papers/separation/article/paper.pdf#page=10) both have $\theta=1$. The manuscript addresses [three questions of Lovász](https://arxiv.org/pdf/1709.03179v2#page=21) and awaits independent review.
+
 **[Local stabilizer codes on graphs and their Cartesian products](papers/stabilizer-products/paper.pdf)** · [Guide and finite checks](papers/stabilizer-products/README.md) · [Prior work](papers/stabilizer-products/PRIORITY.md) · [Proof review](papers/stabilizer-products/REVIEW.md)
 
 With one qubit per vertex and generators in fixed-radius balls, a regular high-girth sequence of degree at least three has expanding fraction one and stabilizer rate zero at growing distance. [Theorem 1](papers/stabilizer-products/paper.pdf#page=1) shows that taking its Cartesian product with any bounded-degree sequence gives exactly the expanding fraction of the other sequence as the optimal CSS and stabilizer rates. [Theorem 3](papers/stabilizer-products/paper.pdf#page=3) gives the full range on powers. The radius is chosen for each target rate.
@@ -321,6 +335,11 @@ With one qubit per vertex and generators in fixed-radius balls, a regular high-g
 - **Known graph.** In the edge-lamp parity model, [Theorem 2](papers/cycle-observations/paper.pdf#page=4) gives the sensor width $k_m$ needed for vanishing worst-case excess log loss on $m$ lamps. For degree bound $d\ge3$ and flip rate $0<p<1/2$, the condition is $k_m\to\infty$ when $(d-1)(1-2p)^2\le1$ and $k_m/\log m\to\infty$ otherwise. The [six-lamp example](papers/cycle-observations/paper.pdf#page=58) shows why the cycles matter.
 - **Hidden graph.** The same complete movie laws can be compatible with every $\theta$ in $[0.60,1]$ in the [constructed example](papers/cycle-observations/paper.pdf#page=48). Even a complete recording law can therefore leave the core mass undetermined.
 - **Hidden memory.** [Theorem 25](papers/cycle-observations/paper.pdf#page=49) identifies the core. [Theorem 28](papers/cycle-observations/paper.pdf#page=55) gives the contribution of each rooted neighbourhood type to optimal one-step memory. These geometric arguments and the cycle experiment await independent review. The [earlier Lean theorem](#lean-coverage-for-local-observations-and-storage) covers the scalar rate.
+
+**[Few edits, many unmatched neighbourhoods](papers/percolation-matching/paper.pdf)** · [Guide, checks and simulation](papers/percolation-matching/README.md)
+
+- **Independent samples.** Retain each edge of two independent uniform simple cubic graphs with probability $10/19$. [Theorem 1](papers/percolation-matching/paper.pdf#page=2) gives limiting rates of one optimal edge edit and 271 unsuccessful roots per thousand vertices at any diverging radius. Under every near-optimal edit matching, the failures coincide with the giant component up to a vanishing fraction.
+- **Observation radius.** Near the percolation threshold, the limiting edit rate is asymptotic to $\theta^3/27$. [Theorem 3](papers/percolation-matching/paper.pdf#page=10) gives order $1/\theta$ for the least fixed radius forcing even the best bijection to fail at half the expanding fraction, taking the graph limit first. These results await independent review.
 
 #### Shared randomness inside the network
 
@@ -389,7 +408,7 @@ These papers change how memory is measured. Their hypotheses differ from the fix
 
 #### Actions and hidden histories
 
-The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories) in [#148][pr148] study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
+The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories), begun in [#148][pr148], study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
 
 | Question | Manuscript and finite checks |
 | --- | --- |
@@ -398,6 +417,8 @@ The [companions to the sampling paper](papers/one-frame-sampling/README.md#actio
 | Which pasts can share a state while the next change stays possible? | [Keeping the next change possible](papers/one-frame-sampling/change.pdf) · [Guide](papers/one-frame-sampling/change.md) |
 | Can every destination remain reachable even if the decision must come earlier? | [Remembering enough to choose later](papers/one-frame-sampling/choice.pdf) · [Guide](papers/one-frame-sampling/choice.md) |
 | How many internal states keep a prescribed number of pasts possible? | [What survives every continuation?](papers/one-frame-sampling/continuation/paper.pdf) · [Guide](papers/one-frame-sampling/continuation/README.md) |
+| Can using a reader change its next reading when the delivered signal stays the same? | [When reading changes the reader](papers/one-frame-sampling/reading.pdf) · [Guide](papers/one-frame-sampling/reading.md) |
+| When can a device change convention while serving the effects of earlier acts? | [When can a system start over?](papers/one-frame-sampling/restart.pdf) · [Guide](papers/one-frame-sampling/restart.md) |
 
 In the [four-state example](papers/one-frame-sampling/continuation/paper.pdf#page=7), every continuation preserves a bit. Fair choices hide it from the entire visible record. A small fixed bias makes the bit estimable without changing the transition maps. [Theorem D](papers/one-frame-sampling/continuation/paper.pdf#page=12) studies a different constraint. On five visible positions with every move to a different position allowed and no return to the same full state within three steps, **exactly two** hidden histories cost 16 states and **exactly three** cost 15. The number of possible histories is conditional on the visible trajectory. The general claims are manuscript arguments for review.
 

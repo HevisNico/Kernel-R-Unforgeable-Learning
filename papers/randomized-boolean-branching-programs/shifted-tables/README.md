@@ -1,6 +1,6 @@
 # Avoiding consensus in shifted tables
 
-**Kernel R** · Updated 20 December 2026
+**Kernel R** · Updated 22 December 2026
 
 [**One-bit leakage from shifted tables and adaptive derandomization** · 26 pages](consensus.pdf) · [LaTeX source](consensus.tex) · [Prior work](prior-work.md) · [Search log](consensus-searches.csv) · [Reproduction](#reproduction)
 
@@ -118,6 +118,16 @@ Fix $C\ge 1$ and put $h=n-d$. A word of degree at most $(q-1)d$ and weight at mo
 - [Pages 11–13](reed-muller.pdf#page=11) choose coordinates separately on each flat and split the values without losing degree. Minimum distance forces the exceptional positions to agree.
 - [Pages 14–15](reed-muller.pdf#page=14) give the sharp affine rank bound $\lfloor C\rfloor(h+1)$ for large $h$ when $C-\lfloor C\rfloor$ is below $1/2$ for $q=2$ or $1-2/q$ otherwise. They include uniqueness near maximum rank and counterexamples at the endpoints.
 - [Pages 16–19](reed-muller.pdf#page=16) give deterministic polynomial-time recovery for fixed parameters from a complete list of nonzero values, finite checks and sources. The proofs await independent review. The case of all orders with one field-independent bound remains open.
+
+## Affine leaves for rejecting prefixes
+
+[Research note, 10 pages](affine-leaves.pdf) · [LaTeX source](affine-leaves.tex) · [Finite checks](check_affine_leaves.py) · [Recorded output](affine-leaf-results.txt)
+
+Can a tree of affine queries certify that one prefix has no rejecting extension? In an explicit family with $m+o(m)$ binary gates and at most $2^{\lfloor\sqrt m\rfloor}$ rejections, mark $t=(1-o(1))\sqrt m$ products. A leaf can check any $k$ of them together and all unmarked equations for free. For $1\le k\le t$ the minimum number of leaves is polynomial exactly when $t-k=O(\log m)$.
+
+- [Pages 2–6](affine-leaves.pdf#page=2) define the certificate and relate the cost of a signed decomposition to the binary ranks of graph cuts. The lower bound allows arbitrary affine partitions.
+- [Pages 7–9](affine-leaves.pdf#page=7) give the graphs, a clause application and the circuit. Even one omitted prefix forces the lower bound. Four specified prefix bits and a single derived product identity suffice under a stronger rule.
+- [Page 10](affine-leaves.pdf#page=10) records the checks and references. The proofs await independent review.
 
 ## Rank tests and heavy prefixes
 
@@ -401,6 +411,7 @@ Theorem 1 bounds the squared Walsh correlations of all read parities together. P
 - In the [private input note](functional-cuts.pdf#page=4), check the simultaneous allocation in (1), the first blocked group on page 7, the rank after affine restriction on page 11 and the strict score margin on page 14.
 - In the [circuit cut note](input-cuts.pdf#page=2), check the input counts after fixing a transcript, the directional charges in (2), deletion versus contraction on pages 6 and 9, and the partial selection bound on page 15.
 - In the [output sampling note](output-cuts.pdf#page=3), check the first covering row, the dependent Fourier coefficients on page 8, the fresh inputs in (4), the independent windows on page 19 and the order of the mask tests on page 23.
+- In the [affine leaves note](affine-leaves.pdf#page=4), check the walk replacements, the local comparison for a different group at each leaf and the restriction to any omitted prefix on page 9.
 - In the [gate operand note](gate-boxes.pdf#page=4), check the common suffix basis, the count of distinct inputs, the use of invalid spliced words in (6) and the transfer on page 15.
 - In [Low-weight Reed–Muller words](reed-muller.pdf#page=5), check the second mixture of dependencies, the trace and degree argument, preservation of coefficients in the mixed basis, the threshold for each field and the hyperplane estimate used in recovery.
 - In the [history note](history.pdf#page=3), check the retirement of unused gates, both parameter exchanges, the cost of simultaneous evaluation, the guard on the zero word and the choice of length that leaves the certificate degree unchanged.
@@ -460,6 +471,9 @@ python3 check_fibers.py | diff -u fiber-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 pdflatex -halt-on-error -interaction=nonstopmode reed-muller.tex
 python3 check_reed_muller.py | diff -u reed-muller-results.txt -
+pdflatex -halt-on-error -interaction=nonstopmode affine-leaves.tex
+pdflatex -halt-on-error -interaction=nonstopmode affine-leaves.tex
+python3 check_affine_leaves.py | diff -u affine-leaf-results.txt -
 pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
 pdflatex -halt-on-error -interaction=nonstopmode rank-prefixes.tex
 python3 check_rank_prefixes.py | diff -u rank-prefix-results.txt -
@@ -545,6 +559,7 @@ python3 check_triples.py | diff -u triples-results.txt -
 | [Small weight](check_weight.py) | Distances, minimal dependencies, convolution counts, additive energy, chart restrictions, full-rank examples and the inner code | [weight-results.txt](weight-results.txt) |
 | [Rare zeros](check_fibers.py) | Weighted minors, singular fibers, tangent equations, projection counts, small fields and affine lists | [fiber-results.txt](fiber-results.txt) |
 | [Low-weight Reed–Muller words](check_reed_muller.py) | Additive subspaces, dimensions of shortened codes, recovery with cancellations and first full affine rank | [reed-muller-results.txt](reed-muller-results.txt) |
+| [Affine leaves](check_affine_leaves.py) | Cut ranks, local signs, affine conflicts, cycle certificates and a circuit with 50,625 inputs | [affine-leaf-results.txt](affine-leaf-results.txt) |
 | [Rank tests](check_rank_prefixes.py) | Product law, shared projections, line cover, indexed tests, interpolation, nested kernels and prefix counts | [rank-prefix-results.txt](rank-prefix-results.txt) |
 | [Rank-one changes](check_rank_one.py) | Shortened evaluation codes, surjectivity, deletions, repeated shifts, sparse tests and exact Fourier cost | [rank-one-results.txt](rank-one-results.txt) |
 | [Gate operands](check_gate_boxes.py) | Suffix equations, witnesses, column choices, singular systems, cut rectangles, operand choices and private inputs | [gate-box-results.txt](gate-box-results.txt) |

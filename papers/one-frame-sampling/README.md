@@ -30,6 +30,14 @@ Can a memory loss leave every destination reachable while forcing an earlier dec
 
 How many internal states does a device need to keep changing while its visible record leaves several pasts possible? With five visible positions, every move to a different position allowed and no return to the same full state for three steps, exactly two hidden histories cost 16 states. Exactly three cost 15. The paper also shows when a single reading of the present resolves the hidden history given the visible past.
 
+**[When reading changes the reader](reading.pdf)** · 23 December 2026 · [Proof guide and checks](reading.md)
+
+Can two readers have identical natural histories yet respond differently to a matched replay? The paper bounds the effects that can remain detectable at every delay. It also asks which comparisons let a device recognize a return after the code changes.
+
+**[When can a system start over?](restart.pdf)** · 23 December 2026 · [Proof guide and checks](restart.md)
+
+Every receiver leaves, yet a common command can bind the system to one convention indefinitely. The paper determines when a limited pause budget restores infinitely many opportunities to change it. Knowing whether the remaining receivers are recent can change the threshold.
+
 ## The sampling question
 
 Suppose a network remembers a message for a thousand steps. How much work would it take to draw a fresh frame from the distribution of its state halfway through the run? Each output gets its own decision tree on a common fair tape. Each tree pays for the bits it reads, including bits another tree has already read. The sampler has no access to the message.
