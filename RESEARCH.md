@@ -190,7 +190,7 @@ The questions below are open in the cited work. Each link gives the model and th
 
 ## Manuscripts
 
-[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Drafts in pull requests](#preprints-in-pull-requests)
+[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Residues and moments](#residue-profiles-and-moment-tables) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Drafts in pull requests](#preprints-in-pull-requests)
 
 **Paper** and **preprint** identify manuscript arguments. **Exploratory notes** may ask a question or test a construction without resolving the general problem. **Finite checks** cover the listed examples or steps. [Lean proofs](#verification) apply to the linked statements and hypotheses. Each series below has its own guide to the evidence.
 
@@ -237,6 +237,12 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 **[One missing pair in a 3-coloring](papers/one-missing-pair/pair.pdf)** · [Guide and checks](papers/one-missing-pair/README.md) · [#119][pr119]. Two nonadjacent vertices have the same $k$ neighbors and agree in every supplied coloring. Can they ever differ? For fixed $t\ge 2$ and $k\ge 1$, suppose all observations on up to $t$ vertices are exact except those containing both endpoints. With exact frequencies the decision is polynomial-time for $k\le 2\lfloor t/2\rfloor+1$ and NP-hard above that threshold. Knowing only which tuples occur gives the threshold $k=t$.
 
 **[When local counts determine a population](papers/collective-counts/counts.pdf)** · [Guide and checks](papers/collective-counts/README.md) · [#120][pr120]. Consistent nonnegative integer counts through order $2d$ determine a unique multiset of complete rows if the degree-$d$ moment matrix is positive semidefinite and the total is below $2^{d+1}$. In particular, counts on up to four positions suffice for at most seven rows under these hypotheses.
+
+### Residue profiles and moment tables
+
+**[How far can five residues move?](papers/five-residues/paper.pdf)** · [Guide and checks](papers/five-residues/README.md). Preserve all unit sums of a zero-sum list. Can some power of a new representative split into more blocks than copies? A linear score bounds every possible denominator. Of 2,638 orbits of index two and length five at moduli 6–37 and 41, three fail this test at every denominator. The other 2,635 have witnesses at the given modulus or twice that modulus.
+
+**[When can two moment tables cancel?](papers/paired-moments/paper.pdf)** · [Guide and checks](papers/paired-moments/README.md). Two Hankel tables followed by fixed maps with nonzero kernels sum to zero. If both maps are active, the two projection codimensions sum to at least $n+m-2$ for tables of size $n$ by $m$. Every feasible common positive rank admits equality. Separate results treat one projection and the joint rank for several tables.
 
 ### Adaptive exposure and range avoidance
 
