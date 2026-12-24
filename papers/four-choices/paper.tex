@@ -1,0 +1,552 @@
+\input{layout}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\cB}{\mathcal B}
+\newcommand{\cS}{\mathcal S}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\err}{\operatorname{err}}
+\newcommand{\bias}{\operatorname{bias}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sgn}{\chi}
+\newcommand{\refpaper}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3c50f792d85577049d9e9a4dc901359d6be9203c/papers/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Four choices and three replies}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Common batches}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries Four choices and three replies\par}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{4pt}
+\sect{Abstract}
+We study one bit of the unique solution of a sparse formula given by
+clause indicators. A different Boolean circuit may be chosen for each
+labeled sample. Write $M_N=8\binom N3$ for the number of signed triple
+positions. On a distribution introduced in \cite{slots}, every circuit
+with at most $(2-\eps)M_N$ binary gates has accuracy $1/2+o(1)$ for
+each fixed $\eps>0$. This raises the coefficient in the common batch
+lower bound from $8/7$ to $2$. Depth and fan-out are unrestricted.
+
+\boxline{On this population the hardest samples of size $cM_N\log M_N$
+require $2M_N-\Theta(M_N/\log\log N)$ gates at fixed positive error
+below $1/2$, for sufficiently large fixed $c$. The leading coefficient
+and the order of the saving both follow.}
+
+\section{Why four choices?}
+Cutting a circuit at shared gates leaves trees. Below twice the number
+of positions, many inputs go into trees with at least two such inputs.
+Two trees together can report two bits. Yet if exactly one of four
+inputs changes, two in each tree, the pair can give at most three
+different reports. The order of computation matters for this count.
+
+The circuit can choose which alternatives to confuse after seeing the
+entire table of candidate answers. We control this dependence by leaving
+a suffix of independent choices unexposed. It gives simultaneous control
+of every short initial sequence of reports.
+
+\sect{Scope}
+A second population brings the budget within $O(N^{11/4})$ of $2M_N$
+for the lower bound. All sizes here are linear in the length of the
+indicator array. The coefficient $2$ is sharp for the first population
+at the stated sample scale. The argument leaves open a superlinear bound for this problem
+and the question of $\mathrm{NP}\subseteq\mathrm{P/poly}$.
+\pg{One sample for all circuits}
+A formula on $N$ variables is a set of at most $2N$ clauses. Each
+clause is a unit or the disjunction of three literals on distinct
+variables. Use the $m=M_N+2N$ presence bits. Retain formulas with a
+unique solution and label each by its first solution bit. The same
+results hold for the visible tuples in the designed host of \cite{host}.
+Every visible bit is a constant or an input literal, and each indicator
+can be read from a visible bit, up to complementation.
+
+Count gates of fan-in at most two with arbitrary Boolean tables. Wires,
+literals and constants are free. Use binary logarithms and write
+$h(D)=-D\log D-(1-D)\log(1-D)$, with $h(0)=0$.
+
+\key{Theorem 1.} Fix $0\le D<1/2$ and $c>1/(1-h(D))$. Let
+$s=\Theta(M_N)$ be an integer. In each of the following ranges there
+is a batch of $\lceil cs\log s\rceil$ distinct examples on which
+\emph{every} circuit of size at most $s$ has error strictly above $D$,
+for all sufficiently large $N$.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item The population of \cite[Section 2]{slots} suffices for
+$s\le 2M_N-C_{D,c}M_N/\log\log N$.
+\item A different population suffices for
+$s\le 2M_N-C'_{D,c}N^{11/4}$.
+\end{enumerate}
+Here the constants are positive and can be large. For fixed
+$1<\lambda<2$ and $s=\lfloor\lambda M_N\rfloor$, the minimum batch
+size on the full promise is $\Theta(s\log s)$. The necessity follows
+from the interpolation theorem of \cite[Sections 8--9]{slots}.
+
+\key{Theorem 2.} Fix $0<D<1/2$ and $B>2/(1-h(D))$. For each batch
+$\cB$ from the population in (i), let $S_D(\cB)$ denote its minimum
+gate count at error at most $D$. Then
+\[
+ \max_{|\cB|=\lceil B M_N\log M_N\rceil} S_D(\cB)
+   =2M_N-\Theta_{D,B}\big(M_N/\log\log N\big).
+\]
+At $D=0$ the leading term is still $(2+o(1))M_N$ for $B>2$.
+
+\sect{Example}
+At error $D=1/4$ one can take $c=5.30$. A budget
+$s=\lfloor 5M_N/3\rfloor$ lies strictly inside the new range.
+The same batch defeats all predictors of this size, including a
+predictor whose wiring was chosen after all answers were disclosed.
+The minimum number of examples at this budget grows as $s\log s$.
+
+\scap{Sections 3--7 prove the distributional lower bound. Section 8 passes
+to a common batch. Section 9 proves Theorem 2. Sections 10--11 give the
+variant in Theorem 1(ii).}
+\pg{A table and a short list of tests}
+We recall the draw of \cite[Section 2]{slots} to specify exactly what is
+public. Reserve $r=\lceil\sqrt N\rceil$ variables including the first one.
+The other $n=N-r$ are data variables. Let $\cS$ be the set of
+$M=8\binom n3$ signed triple positions on data variables alone. Put
+\[
+ q=7/8,\qquad L=2^{\lfloor\log\log N\rfloor-2},\qquad
+ t=\lceil\log_{1/q} L\rceil,\qquad q<Lq^t\le1 .
+\]
+Choose an $L\times n$ bit matrix $P$ and a vector of $L$ bits $Y$,
+all entries independent and fair. An address of $\log L$ free bits
+indexes the rows. Background clauses enforce that at address $j$ the
+data equal row $j$ and the first variable equals $Y_j$. Every other
+variable is forced given the address.
+
+\sect{The background does not see the tests}
+Compute the $2^L$ truth tables of the address using separate outputs
+and a fixed numbering. Direct evaluation costs
+$O(2^L L\log L)=o(\sqrt N)$ auxiliary gates. Constants can be pinned.
+For each gate exclude the wrong triples of values. Copy each required
+output using two implications. Simplify repetitions, discard tautologies
+and pad binary clauses with a separate variable pinned to zero. Pin
+unused variables. The total including the tests below is at most
+$2n+r+o(r)+t\le 2N$. Every background clause contains a reserved
+variable. Use the fixed copying convention of \cite[Section 13]{slots}.
+
+\sect{The only hidden inputs}
+Sample $t$ independent uniform positions in $\cS$ and add those clauses.
+Let $F$ mean that the $t$ variable triples are disjoint, and $E$ that
+exactly one row satisfies all tests. Condition on $F\cap E$ to obtain
+the population. On $E$ write $J$ for the surviving row. The label is
+$Y_J$. We have
+\[
+ \Pr(F)=1-O(t^2/n),\qquad
+ \Pr(E\mid F)=Lq^t(1-q^t)^{L-1}=\Omega(1).
+\]
+Two equal rows at different addresses still give distinct assignments.
+On $E$ the surviving row determines a unique assignment.
+
+For a predictor $f$ put $T_f=(-1)^{f+Y_J}$ on $E$ and $T_f=0$
+elsewhere. Its absolute bias on this draw after conditioning equals
+\[
+  \big|2\Pr(f=Y_J\mid F\cap E)-1\big|
+           =|\E[\one_F T_f]|/\Pr(F\cap E).
+\]
+
+\boxline{We estimate signed success with the indicator of uniqueness
+\emph{before} conditioning. Conditional on uniqueness, the individual
+choices need no longer be independent.}
+\pg{How the gate count produces groups of four}
+Fix a pruned circuit of $g\le s$ gates. Set $\Delta=2M-s$ and
+$K=\lceil\sqrt M\rceil$. Assume $\Delta/K\to\infty$.
+We partition $\cS$ into singletons and cells of four, independently
+of $P,Y$. At least $\Delta/10$ positions will belong to cells of four.
+
+\sect{Cut the wires carrying shared values}
+Let $d$ be the number of used data positions, $b$ the number of other
+used sources, $A$ the number of gates with at least two uses and $B$
+the number of data sources with at least two uses. Count ports with
+multiplicity. Including one external output use, the sum of the excess
+outdegrees is at most $2g+1-(g+d+b)$. Thus
+\[
+                       A+B\le g-d+1 .
+\]
+If $M-d\ge\Delta/8$, group unused positions in fours, dropping at most
+three. The circuit has no information about the choice inside any such
+cell. This covers direct outputs too.
+
+Otherwise cut every use of each shared gate, supplying its value as a
+parameter to the receiving tree. Treat all occurrences of repeated data
+sources as parameters as well. After separating occurrences of sources
+we have $A+1$ trees with $d-B$ single-use data leaves in total. In any
+tree with more than $2K$ such leaves, detach a lowest subtree containing
+at least $K$ of them. It contains at most $2K$. Continue in the remaining
+tree. At most $G\le d/K$ extra cuts suffice.
+
+\sect{Place the cells in a fixed order}
+Order all trees topologically by their output dependencies. If $d_i$ is
+the number of single-use data leaves in tree $i$, then
+\[
+ \sum_{d_i\ge2}d_i\ \ge\ d-B-(A+G+1)
+ \ \ge\ 2d-g-G-2\ \ge\ 3\Delta/4-O(K).
+\]
+Pair consecutive trees in the subsequence with $d_i\ge2$. Ignore a
+possible final tree, losing at most $2K$ leaves. Each pair spans an
+interval disjoint from all other such intervals.
+
+Take two leaves in each tree for one common cell of four. Inside each
+tree form further cells of four from the remaining leaves. The number
+used in such a tree is $2+4\lfloor(d_i-2)/4\rfloor\ge 2d_i/5$.
+This proves the claimed coverage. Leave every other position public
+as a singleton.
+
+\scap{The pairing uses the wiring alone. Intermediate trees with at
+most one single-use leaf can be arbitrarily numerous. All their own
+data leaves have singleton cells, so they introduce no fresh hidden
+choice.}
+\pg{The circuit becomes a sequence of questions}
+Reveal the cell of each of the $t$ draws. Reveal all background choices,
+including the labels. Conditional on the cells, each remaining hidden
+choice is independently uniform on $[4]=\{1,2,3,4\}$. Write $a$ for
+their number. Before exclusions $a$ is binomial with mean at least
+$t\Delta/(10M)$.
+
+\sect{Discard two kinds of conflicts}
+\begin{itemize}
+\item Some candidate of one draw shares a variable with some candidate
+of a different draw. One cell touches at most 12 variables. The union
+of the cells containing positions incident to these variables has size
+$O(n^2)$. This costs $O(t^2/n)$ in probability.
+\item Two \emph{hidden} draws belong to the same paired interval. The
+hidden cells of an interval occupy at most $4K$ positions. This costs
+$O(Kt^2/M)$. In the unused case regard each cell as its own interval.
+\end{itemize}
+Public draws inside an interval need no restriction of the second kind.
+Both exclusions depend only on the disclosed cells. After them $F$
+holds for every choice and the hidden choices retain their product law.
+
+\sect{Four possibilities give at most three reports}
+Process the active intervals in their fixed order. Once the past is
+known, a hidden cell inside one tree can change only its output bit
+before all subsequent values in the interval are determined. For a
+cell spanning two trees, compare the left output with its value if all
+four leaves are zero. Keep the public inputs unchanged.
+\[
+\begin{array}{lcc}
+\toprule
+ \text{Left output} & \text{Location of the choice} & \text{Reports}\\
+\midrule
+ \text{Changed} & \text{Left tree} & \le 1\\
+ \text{Unchanged} & \text{Either tree} & \le 2\\
+\bottomrule
+\end{array}
+\]
+In the first case the right tree has no selected hidden leaf. In the
+second case only its output bit can still vary. Every intermediate tree
+is determined by the past and the left output. The single-use condition
+prevents any separate wire from carrying the choice past the interval.
+
+Thus the circuit is simulated by asking once about each choice, in
+order. A question can partition $[4]$ into at most three parts using
+all public information and earlier replies. Each full reply sequence
+defines a box $\prod_{i=1}^a C_i$, with a constant prediction inside.
+\pg{Control of an adaptive prefix}
+Fix only a conflict-free list of cells and, in Section 11, a good
+column index map. The background is public to the circuit but remains
+random in our estimates. Use the order of the questions. We require
+pairwise independence of the rows of $P$, uniformity of each row on
+the variables in the cells and $Lq^t\le1$. Write $X_i$ for the choice at step $i$.
+Put $u=\lfloor a/1000\rfloor$. We may take $a$ large.
+
+\sect{Which rows can be concentrated in a box?}
+In the first $u$ steps the reply containing the chosen option has size
+at least two with conditional probability at least $1/2$, even given
+$P,Y$ and earlier choices. By binomial domination, the chance of fewer
+than $u/4$ such replies is at most $e^{-u/16}$.
+
+Fix prefix choices $x_i$ and sets $C_i\ni x_i$ meeting this count.
+A row is \emph{light} for this prefix of sets if fewer than $u/112$ of
+the sets contain a test that fails on it. Conditional on passing the
+chosen test in a nonsingleton set, the row fails a fixed different
+test there with probability at least $1/14$. Indeed distinct signed
+triples pass together with probability at most $13/16$. Their failure
+events each have mass $1/8$ and intersect in mass at most $1/16$.
+Variables of different draws are disjoint. The expected number of
+these failures is at least $u/56$. The multiplicative Chernoff bound gives
+\[
+ \Pr(\text{light}\mid\text{public and selected prefix tests pass})
+       \le e^{-u/448}.
+\]
+
+\sect{Keep the suffix unobserved}
+Let $V_{ji}$ be the fraction of all four options in cell $i$ passing
+on row $j$. For the fixed prefix put
+\[
+ Z(x,C)=\sum_{j=1}^L
+ \one_{\{j\text{ passes public and chosen prefix tests and is light}\}}
+ \prod_{i=u+1}^a V_{ji}.
+\]
+It counts light survivors in expectation over the unexposed choices.
+Over the rows, $\E Z\le Lq^t e^{-u/448}\le e^{-u/448}$. Also
+\[
+ \E V_{ji}^2\le q\left(\tfrac14+\tfrac34\cdot\tfrac{13}{14}\right)
+              \le q\,\tfrac{27}{28},\qquad
+ \operatorname{Var} Z\le Lq^t(27/28)^{a-u}.
+\]
+The variance bound drops the light condition in the diagonal terms.
+For each diagonal term the $t-a+u$ fixed tests give a factor
+$q^{t-a+u}$ and the suffix gives at most $(q\cdot27/28)^{a-u}$.
+Pairwise independence of the rows removes the off-diagonal covariances.
+\pg{The table of labels can be public}
+There are at most $32^u$ prefix specifications, since one can choose
+$x_i$ in four ways and the rest of $C_i$ in eight ways. By bounding
+the largest squared deviation by their sum,
+\[
+ \E\max_{x,C}|Z(x,C)-\E Z(x,C)|
+          \le \sqrt{32^u(27/28)^{a-u}} .
+\]
+Here and below the prefix maximum runs over the fixed specifications
+meeting the count in Section 6. The maximum applies even if the actual
+prefix sets were selected using the entire background. Given this
+background and the prefix choices, the suffix is still uniform. For each such prefix the probability of a unique light survivor
+is at most the conditional expected number of light survivors, namely
+$Z$ for that specification. Adding back the chance of too few
+nonsingleton replies bounds the total mass of unique light survivors by
+\[
+ R_1(a)= e^{-u/16}+ e^{-u/448}+\sqrt{32^u(27/28)^{a-u}} .
+\]
+
+\sect{No other row has large weight}
+For a fixed nonempty box $C=\prod_i C_i$ let $w_j(C)$ be the chance
+that row $j$ is the unique survivor under uniform choices in $C$, for
+fixed $P$. The weights sum to at most one. For each row that is not
+light at least $u/112$ factors have passing fraction at most $3/4$.
+Hence $w_j(C)\le \rho=(3/4)^{u/112}$ on these rows.
+
+Suppose the fair labels, independent of $P$, are $k$-wise independent
+for the fixed even integer $k=10^7$. Put $\sgn_j=(-1)^{Y_j}$.
+For any fixed box the $k$th moment of the signed sum below is at most
+$(k\rho)^{k/2}$. Indeed only terms with even multiplicities remain.
+Pairing the indices bounds the sum by
+$(k-1)!!\,(\sum_{\rm not\ light}w_j^2)^{k/2}$.
+Taking the maximum over at most $15^a$ boxes gives
+\[
+ \E_Y\max_C\left|\sum_{j\ {\rm not\ light}}\sgn_j w_j(C)\right|
+ \le R_2(a)=15^{a/k}\sqrt{k}\,(3/4)^{u/224}.
+\]
+This holds conditional on $P$. A protocol may use the labels to choose
+its boxes. For each realization its leaves form a partition, and the
+absolute contribution from these rows is bounded by the maximum,
+weighted by leaf masses summing to one.
+
+\boxline{For every fixed conflict-free list of cells, the result is
+$|\E[T_f\mid\text{cells}]|\le R_1(a)+R_2(a)$. No union bound over
+protocols occurs.}
+\pg{From small bias to one hard batch}
+Both bounds in Section 7 tend to zero exponentially in $a$. For
+$a\ge2000$ we have $a/2000\le u\le a/1000$. In particular
+\[
+ \frac{\ln(4/3)}{448000}-\frac{\ln15}{10^7}>0,\qquad
+ \ln32+999\ln(27/28)<0 .
+\]
+Thus $R_1(a)+R_2(a)\le C_0\exp(-c_0a)$ for absolute positive constants.
+Enlarge $C_0$ to include smaller $a$ using the trivial bound one.
+Averaging over the original binomial count of hidden cells gives
+\[
+ |\E[\one_F T_f]|\le O(t^2/n+Kt^2/M)
+       + C_0\exp\left(-\frac{(1-e^{-c_0})t\Delta}{10M}\right).
+\]
+Here we pay for conflicts unconditionally, and $F$ is automatic
+elsewhere. This bound is uniform over the allowed circuits.
+
+\sect{A fixed margin is enough}
+Choose $\gamma>0$ with
+$\log(1+\gamma)<1-h(D)-1/c$. By Section 3, division by $\Pr(F\cap E)$
+costs a bounded factor. Since $M_N-M=O(N^{5/2})$ and
+$t=\Theta(\log\log N)$, the bias is at most $\gamma$ for large $N$ in
+Theorem 1(i) by taking $C_{D,c}$ large. It tends to zero whenever
+$(2M_N-s)t/M_N\to\infty$.
+
+\sect{Counting and sampling}
+There are at most $2^{s\log s+O(s)}$ predictors for $s=\Theta(M_N)$.
+For $g\ge1$ gates in the output cone traverse the circuit from its
+output in fixed port order. Record first visits by flags and the truth
+tables by four bits. Pad unary gates with a dummy constant. Of $2g$ ports, $g-1$ discover gates. Each remaining
+port costs $\log(m+s)+O(1)$ bits for a source or a reference. Sum over
+$g\le s$ and include direct outputs.
+
+For $b=\lceil cs\log s\rceil$ independent conditioned draws the chance
+of at most $Db$ errors for a fixed predictor is at most
+\[
+             2^{bh(D)}((1+\gamma)/2)^b .
+\]
+The union bound tends to zero. A tuple reveals its $t$ data positions,
+so its mass is at most $t!/(M^t\Pr(F\cap E))$. The probability of
+any repeat is $o(1)$ by summing over pairs. This proves part (i).
+The same argument works for any $b=\Theta(M_N\log M_N)$ above this
+sample threshold.\proofend
+\pg{The order of the saving below twice the length}
+Use only the original population in this section. Put
+$b=\lceil B M_N\log M_N\rceil$ as in Theorem 2. Choose
+$1/(1-h(D))<c<B/2$. Apply Section 8 with
+$s=\lfloor 2M_N-C_{D,c}M_N/\log\log N\rfloor$ directly to $b$ draws.
+It follows that
+\[
+                   \max_{|\cB|=b}S_D(\cB)
+          \ge 2M_N-O_{D,B}(M_N/t).
+\]
+Sampling at the required size avoids any dilution of the error.
+
+\sect{An observation about the existing upper bound}
+By \cite[Sections 10 and 13]{slots} every such batch has an exact
+circuit of size $2m+o(m)$. We use two details of that proof.
+\begin{enumerate}
+\item All but $o(m/t)$ of the gate allowance is accounted for by two
+arrays of ORs. In each array the groups are disjoint subsets of the
+$m$ positions. Indeed the sorting cost there is
+$O(m/\log^2 m+N^2\log^{14}m)$, and the remaining overhead is
+$O(N^2(\log N)^{O(1)})$. These quantities are $o(m/t)$.
+\item Fixing $j$ data positions to zero leaves at most $m-j$ inputs
+across the groups of each array. Compute each OR on its remaining
+inputs and leave the rest of the circuit unchanged. Empty groups
+are constants. The overall size is at most $2(m-j)+o(m/t)$.
+\end{enumerate}
+These bounds are uniform over batches with the stated size.
+
+\sect{Averaging over deleted positions}
+Every example uses exactly $t$ of the $M$ data positions. For a random
+$j$-subset of these positions the expected fraction of examples touched
+is at most $jt/M$. Some subset touches at most this fraction. All untouched
+examples keep their exact answers. Taking $j=\lfloor DM/t\rfloor$ gives
+\[
+ S_D(\cB)\le 2M_N-(2D-o(1))M_N/t .
+\]
+For $D>0$ this proves the reverse bound on the order of the saving.
+For $D=0$ use the unmodified upper bound.\proofend
+
+\scap{This proof uses the structure of the earlier circuit on the
+particular population. It supplies no upper bound of that size for the
+full promise. The constant in the saving is open.}
+\pg{A larger population with few auxiliary variables}
+We change the background in Section 3. No upper bound from Section 9
+is used for this variant. Fix a constant $H\ge 1$, to be chosen large
+depending on $D,c$. Now set
+\[
+  \ell=\lfloor N^{1/4}\rfloor,\quad L=2^\ell,\quad
+  t=\lceil \log_{1/q}(2L)\rceil,\quad 7/16<Lq^t\le1/2 .
+\]
+Use $R=\lceil H N^{1/2}\rceil$ random columns and reserve
+$r=\lceil 8H N^{3/4}\rceil$ variables. Recompute $n=N-r$ and
+$M=8\binom n3$. The $t$ draws still use independent uniform positions.
+
+\sect{Two independence requirements}
+For each of the $R$ columns choose an independent uniform affine function
+of the $\ell$ address bits over $\mathbb F_2$. Assign each data variable
+independently to a uniform column, recording that index by its copying
+clauses. The $L$ rows of the resulting data table are pairwise independent
+conditional on the index map. In fact two different addresses, each
+extended by a leading one, are linearly independent. On variables with
+distinct indices a row consists of independent fair bits.
+
+For the label, identify addresses with $\mathbb F_{2^\ell}$. Choose an
+independent uniform polynomial of degree less than $k=10^7$ and take a
+fixed nonzero binary linear functional of its value. Interpolation gives
+$k$-wise independent fair labels for all sufficiently large $N$.
+
+\sect{Clause count}
+The affine columns require at most $R(\ell+1)$ gates. A fixed polynomial
+basis allows a field multiplication in $O(\ell^2)$ binary gates by
+coefficient multiplication and linear reduction. Horner evaluation and
+the final bit cost $O(k\ell^2)$ gates. The total is
+$Q\le(H+o(1))N^{3/4}$ for fixed $H,k$.
+
+Encode these gates by the clauses of Section 3. Constants can use two
+shared pinned variables. The $r$ reserved variables accommodate the
+address, the first bit, every auxiliary and the pins. Counting even
+unused variables generously, the number of clauses is at most
+\[
+                       2n+2+4Q+r+t\le 2N .
+\]
+The entire choice of background, including all polynomial coefficients,
+can be public to the protocol. It is independent of the test draws.
+\pg{A smaller gap in the lower bound}
+After disclosing the cells, exclude one further event. Two distinct
+variables among all candidates may have the same column index. Include
+pairs inside a cell in this exclusion. The at most $12t$ variables are
+specified before the random index map. Since $t\le6N^{1/4}$ for large $N$,
+the cost is at most
+\[
+                   \binom{12t}{2}/R\le 2592/H .
+\]
+For a fixed good index map on the disclosed variables, Sections 6--7
+apply without change. In particular the weights $w_j$ depend only on
+the data table and the box. They are independent of the label seed
+for a fixed box, even if a circuit sees the seed.
+
+\sect{Uniqueness still has constant probability}
+Given good cells and indices, fix any realization of the choices.
+Let $W$ count surviving rows. For $\mu=Lq^t$, pairwise independence
+gives $\E W=\mu$ and $\E[W(W-1)]\le\mu^2$. Pointwise
+$\one_{\{W=1\}}\ge W-W(W-1)$. Consequently
+\[
+                        \Pr(W=1)\ge\mu-\mu^2\ge63/256 .
+\]
+The conflicts in Section 5 cost $o(1)$. Choose $H$ large enough that
+$\Pr(F\cap E)\ge 1/8$ for large $N$. The population conditions only
+on $F\cap E$. It has no circuit-dependent exclusions.
+
+\sect{Choose the constants in order}
+Fix $\gamma$ as in Section 8. Choose $H$ still larger if needed so that
+$2592/H<\gamma/32$. For any fixed $A>0$, the assumption
+$s\le 2M_N-C'_{D,c}N^{11/4}$ yields
+\[
+   \Delta\ge(C'_{D,c}-64H-o(1))N^{11/4}\ge A N^{11/4}
+\]
+by taking $C'_{D,c}$ large, since $2(M_N-M)\le8N^2r$.
+Now $t\ge5N^{1/4}$ and $M\le4N^3/3$. Thus $t\Delta/M\ge15A/4$.
+Choose $A$ so that the exponential term in Section 8 is below
+$\gamma/32$, then fix $C'_{D,c}$. The conditional bias is bounded by
+$8(2\gamma/32+o(1))<\gamma$.
+
+The maximum atom is at most $8t!/M^t$ exactly as in Section 8.
+The same counting and sampling argument proves Theorem 1(ii).\proofend
+\pg{What the coefficient measures}
+For a fixed error $0\le D<1/2$ and $s=\lfloor\lambda M_N\rfloor$,
+the following statements concern different extrema. The first two
+rows minimize the number of examples defeating all circuits in the
+budget. The last row maximizes circuit cost for a fixed number of
+examples on the original population.
+\begingroup\small
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Domain & Regime & Conclusion\\
+\midrule
+Full promise \cite{slots} & $0<\lambda<1$ & $\Theta(s)$ examples\\
+Full promise, Theorem 1 & $1<\lambda<2$ & $\Theta(s\log s)$ examples\\
+Section 3, Theorem 2 & $D>0$, large fixed $B$ & $2M_N-\Theta(M_N/t)$ gates\\
+\bottomrule
+\end{tabular}
+\end{center}
+\endgroup
+The interpolation result used for the second row gives at most
+$(1+3\beta+o(1))m$ gates on any $\beta m\log m$ keys. Take
+$0<\beta<(\lambda-1)/3$. This is where the strict lower endpoint
+enters. General bounds on approximation of partial functions
+\cite{partial} allow arbitrary labels. Here each label is forced by
+the example.
+
+The count in Section 4 locates many positions of limited influence
+on the transcript. Sections 6--7 handle their joint effect. Our proof
+does not iterate local gate elimination \cite{gate}. The coefficient
+is specific to the stated sampling problem. The transition at
+$\lambda=1$, the exact endpoint $s=2M_N$ on the full promise and a
+comparable obstruction after compact encoding remain open here.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{slots} Kernel R. \refpaper{common-batches/slots.pdf}{A change in batch size for the erased bit}. Sections 1--2, 4, 6, 8--10 and 13. Repository version \texttt{3c50f79}.
+\bibitem{host} Kernel R. \refpaper{image-hardness/main.pdf}{The image of a random group-product map}. Construction of the designed host and the proposition on reading a forced variable.
+\bibitem{partial} A. E. Andreev et al. \href{https://doi.org/10.1016/S0304-3975(96)00217-4}{Optimal bounds for the approximation of Boolean functions and some applications}. Theor. Comput. Sci. 180 (1997), 243--268.
+\bibitem{gate} A. Golovnev, E. A. Hirsch, A. Knop and A. S. Kulikov.
+\href{https://doi.org/10.1016/j.jcss.2018.04.005}{On the limits of gate elimination}. J. Comput. System Sci. (2018).
+\end{thebibliography}
+\endgroup
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and posed the question of
+intrinsic circuit cost. ChatGPT (OpenAI), using several AI collaborators,
+developed the arguments, wrote the note and performed the finite checks.
+Independent review is pending. No formal verification or priority claim
+is made.\par}
+\end{document}
