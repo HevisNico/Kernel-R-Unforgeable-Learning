@@ -258,6 +258,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[When does one rotation suffice?](papers/one-rotation/paper.pdf)** · [Guide and checks](papers/one-rotation/README.md). On a smooth cubic tenfold $x_0^3+f(x_1,\ldots,x_5)+h(y_1,\ldots,y_6)=0$, one rotation gives algebraic cycles for every rational class of type $(5,5)$. A rational action on one transcendental space suffices in both equal splits above. A separate argument attains central ranks 202 and 248 after transport. For multiplier seven, a common degree bound on an infinite subsequence of a specified sequence would suffice. The bound remains open.
 
+**[Can two elliptic curves give seven?](papers/two-curves/paper.pdf)** · [Guide and checks](papers/two-curves/README.md). On the variety of lines of a general cyclic cubic fourfold, two elliptic curves give a single irreducible Lagrangian correspondence of projection degrees 60 and 2,940. Its scalar on the two-form has norm seven. Forty-five branches share a tangent space along a surface. Elsewhere the normalisation has a transverse quotient singularity of order seven. The full class stays of type $(4,4)$ on a twenty-dimensional graph. Effectivity there remains open.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
