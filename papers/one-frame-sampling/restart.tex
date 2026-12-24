@@ -1,0 +1,772 @@
+% Standalone research draft. Build twice with pdfLaTeX.
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=26mm,top=25mm,bottom=25mm,headheight=17pt,headsep=13pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo,amsmath,amssymb,mathtools}
+\usepackage[scaled=.91]{helvet}
+\renewcommand{\ttdefault}{lmtt}
+\usepackage{tikz}
+\usetikzlibrary{plotmarks}
+\usepackage{microtype,booktabs,tabularx,enumitem,fancyhdr,xcolor,titlesec,hyperref,bookmark}
+\definecolor{navy}{HTML}{1D2940}
+\definecolor{teal}{HTML}{00675B}
+\definecolor{slate}{HTML}{4A6373}
+\definecolor{light}{HTML}{E8F4F1}
+\definecolor{linec}{HTML}{A5C3C6}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Kernel R},
+pdftitle={When can a system start over?},
+pdfsubject={Temporary effects, common commands and the timing of pauses}}
+\ifdefined\pdfgentounicode
+\input{glyphtounicode}
+% Preserve large delimiters when readers copy the displayed bounds.
+\pdfglyphtounicode{parenleftbig}{0028}
+\pdfglyphtounicode{parenrightbig}{0029}
+\pdfglyphtounicode{bracketleftbig}{005B}
+\pdfglyphtounicode{bracketrightbig}{005D}
+\pdfglyphtounicode{parenleftBig}{0028}
+\pdfglyphtounicode{parenrightBig}{0029}
+\pdfglyphtounicode{bracketleftBig}{005B}
+\pdfglyphtounicode{bracketrightBig}{005D}
+\pdfglyphtounicode{parenleftbigg}{0028}
+\pdfglyphtounicode{parenrightbigg}{0029}
+\pdfglyphtounicode{bracketleftbigg}{005B}
+\pdfglyphtounicode{bracketrightbigg}{005D}
+\pdfglyphtounicode{parenleftBigg}{0028}
+\pdfglyphtounicode{parenrightBigg}{0029}
+\pdfglyphtounicode{bracketleftBigg}{005B}
+\pdfglyphtounicode{bracketrightBigg}{005D}
+\pdfgentounicode=1
+\fi
+\setlength{\parskip}{5pt plus .2pt minus .2pt}
+\setlength{\parindent}{0pt}
+\linespread{1.315}
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\newcommand{\caps}[1]{{\sffamily\bfseries\fontsize{8.3}{10}\selectfont\textls[97]{\MakeUppercase{#1}}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\color{slate}\small\itshape When can a system start over?}
+\fancyhead[R]{\color{teal}\caps{Research article}}
+\newcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 23 December 2026}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\renewcommand{\headrule}{\color{linec}\hrule height .45pt}
+\fancypagestyle{first}{\fancyhf{}\ft\renewcommand{\headrulewidth}{0pt}\renewcommand{\headrule}{}}
+\titleformat{\section}{\raggedright\large\bfseries\color{navy}}{\color{teal}\thesection}{.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1pt}{8pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlist{leftmargin=1.6em,topsep=3pt,itemsep=2.5pt,parsep=0pt}
+\newcommand{\pg}[1]{\clearpage\section{#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\key}[1]{\textbf{\color{navy}#1.}\enspace}
+\newcommand{\band}[1]{\par\addvspace{5pt}\begingroup\setlength{\fboxsep}{9pt}\colorbox{light}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\color{navy}#1}}\endgroup\par\addvspace{3pt}}
+\newcommand{\End}{\hfill$\square$}
+\newcommand{\rcite}[1]{\hyperlink{bib:#1}{#1}}
+\newcommand{\ax}[1]{\mbox{\href{https://arxiv.org/abs/#1}{arXiv:#1}}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\definecolor{rust}{HTML}{AD4829}
+\setlength{\parskip}{5.2pt plus .2pt minus .2pt}
+\begin{document}
+\setlength{\abovedisplayskip}{5.5pt}\setlength{\belowdisplayskip}{5.5pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\thispagestyle{first}
+
+
+\newcommand{\src}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\bib}[1]{\item\hypertarget{bib:#1}{}}
+\newcommand{\site}[1]{\textcolor{teal}{\textbf{#1}}}
+\newcommand{\other}[1]{\textcolor{rust}{\textbf{#1}}}
+\newcommand{\old}{\src/blob/3c50f792d85577049d9e9a4dc901359d6be9203c/papers/one-frame-sampling}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\cov}{\operatorname{Cov}}
+\newcommand{\none}{\mathbb{N}_0}
+\pdfbookmark[1]{Abstract}{abstract}
+{\color{teal}\caps{Probability \enspace / \enspace Adaptive control}}\hfill
+{\color{slate}\small\sffamily For independent review}\par\vspace{12pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{28}\selectfont
+When can a system start over?\par}
+\vspace{6pt}{\large\itshape Each receiver leaves. Its convention can persist indefinitely.\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}
+\par{\small\color{slate}23 December 2026\hfill Research roles and AI use on the final page}
+
+\sub{Abstract}
+A device installs receivers that respond to a common command.
+Their lifetimes are independent and finite almost surely.
+While two receivers are active together, both must interpret
+the command in the same way. When the last one leaves, the
+device can choose a new convention.
+
+\band{A device can gain the freedom to change conventions by
+asking whether all its active receivers are recent. Checking
+only whether the line is empty can leave it stuck forever.}
+
+We study the timing of pauses in installation. Existing
+receivers continue to operate during a pause. Let a receiver
+survive $k$ slots with probability $c/(k+c)$, where $c>1$.
+Through $n$ installations allow at most $n/(\log n)^\beta$
+pause slots in total, for $\beta>0$ and all sufficiently large $n$.
+
+A controller that observes only whether the line is empty
+can obtain infinitely many opportunities almost surely exactly
+when $\beta\le 1/c$. A controller that can check whether
+any receiver predates a specified recent group can do so
+exactly when $\beta\le 1/(c-1)$. The second threshold also
+holds with full advance knowledge of the lifetimes.
+We give a series test for general sublinear budgets.
+
+The model asks what forces compatibility between acts when
+their consequences overlap. It makes no claim that the device
+experiences continuity or attributes a history to itself.
+
+{\small\color{slate}Kernel R \enspace / \enspace
+\href{\old/change.pdf}{Keeping the next change possible} \enspace and \enspace
+\mbox{\href{\old/choice.pdf}{Remembering enough to choose later}}}
+
+\pg{What would a new beginning break?}
+A receiver wired with sign $s_i\in\{-1,+1\}$ turns a command
+$u\in\{-1,+1\}$ into the response $s_i u$. One control line
+must make every active receiver move in a requested direction
+$y$. Either direction can be requested while the receivers are
+in service. Wiring is fixed during service.
+
+\key{Local constraint} If two receivers overlap, the equations
+$s_i u=y=s_j u$ force $s_i=s_j$. Conversely, if all active
+receivers have the same sign, both directions remain available.
+Induction along overlapping intervals forces a common sign
+through each connected component of service times.
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=.60cm,font=\footnotesize\sffamily]
+\foreach \x in {0,...,10}{
+\draw[slate!23] (\x,.1)--(\x,5.45);
+\node[below,slate] at (\x,.1){\x};
+}
+\foreach \a/\b/\h/\i in {0/3/5/1,1/5/4/2,2/4/3/3,3/6/2/4,4/6/1/5}{
+\fill[teal] (\a,\h-.18) rectangle (\b,\h+.18);
+\node[left,slate] at (-.08,\h){\i};
+}
+\fill[rust] (6,4.82) rectangle (9,5.18);
+\fill[rust] (7,3.82) rectangle (10,4.18);
+\draw[thick,rust,dashed] (6,.12)--(6,5.6);
+\node[above,rust] at (6,5.65){Free to rewire};
+\node[slate] at (8.35,1.9){Time in slots};
+\end{tikzpicture}
+\end{center}
+{\small\color{slate}The first five installations are followed
+by one pause slot. At time six all earlier receivers have
+expired. The next two can use either convention.}
+
+An installation takes place at the start of a slot. Receiver
+$i$ remains active for $D_i\ge1$ slots, including that one.
+Expiration precedes the next installation at a common boundary.
+Each intervening pause slot lets time pass without installing
+anything. The device continues serving active receivers.
+
+We count a reset opportunity after installation $n$ if every
+receiver has expired by the next installation. At most one
+opportunity is counted per index $n$. An opportunity does
+not require a change. The sign could be kept voluntarily. The number of active
+receivers has no fixed upper bound.
+
+\pg{One receiver remains. Is it the same one?}
+Install three receivers with independent lifetimes uniform on
+$\{1,2,4\}$. Installations one and two start at times zero and
+one. One pause slot is available after the second or the third
+installation. The goal is to find at least one free boundary
+after installation two or three. Call the two choices early
+and late. Spending unused time at the end cannot hurt.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Lifetimes & Active counts at times 1 and 2 & Early & Late\\
+\midrule
+$(2,2,4)$ & $1,\ 1$ & \site{Yes} & \other{No} \\
+$(4,1,2)$ & $1,\ 1$ & \other{No} & \site{Yes} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Counts are taken after departures and before new arrivals.
+In the first history the remaining receiver is the second.
+One pause clears it. Installing the third immediately would
+keep the line occupied past the deadline. In the second
+history the first receiver lasts until time four. Installing
+the third immediately allows both to finish at time four.
+
+\sub{Exact optimum over all 27 equally likely histories}
+Both choices succeed in 12 histories. Only early succeeds in
+$(1,2,4)$ and $(2,2,4)$. Only late succeeds in $(4,1,2)$ and
+$(4,2,2)$. In the other 11 histories neither succeeds.
+
+\vspace{4pt}\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Information available for choosing the pause & Best success rate\\
+\midrule
+Schedule fixed in advance & $14/27$\\
+All earlier empty or busy answers & $15/27$\\
+All earlier exact counts & $15/27$\\
+Whether the first receiver has expired by time two & $16/27$\\
+All lifetimes, including the future & $16/27$\\
+\bottomrule
+\end{tabularx}\par\vspace{5pt}
+
+An empty line after slot one calls for an early pause.
+Otherwise choose late. This wins 15 cases. Even exact counts
+cannot resolve the two histories above. A controller that
+pauses early exactly when the first receiver has gone wins
+all 16 feasible cases. Mixing decisions cannot improve these
+bounds. A single question about continuity can carry more
+useful information than a complete record of counts.
+
+
+\pg{When every effect has a finite life}
+Let $D_i$ be independent copies of $D$, sampled by installation
+index. Assume $F(k)=\Prob(D\le k)$ satisfies $F(1)>0$.
+With one installation per slot and no pauses, put
+\[
+  M_n=\max_{1\le i\le n}\big(D_i-(n-i+1)\big)_+,\qquad M_0=0 .
+\]
+This is the longest remaining lifetime. It satisfies
+$M_{n+1}=\max(M_n-1,D_{n+1}-1)$, a random exchange process
+[\rcite{1}, \rcite{2}, \rcite{3}]. Independence gives
+\[
+          u_n=\Prob(M_n=0)=\prod_{k=1}^n F(k),\qquad u_0=1 .
+\]
+\key{Renewal criterion} There are infinitely many empty
+boundaries almost surely exactly when $\sum_{n\ge0}u_n=\infty$.
+Indeed, each empty boundary starts a fresh process. If $p$ is the
+probability of no further empty boundary, the expected number
+of visits including time zero is $1/p$, infinite when $p=0$.
+The same expectation is $\sum u_n$.
+
+If $\E D<\infty$, then $\sum_{k\ge1}(1-F(k))<\infty$,
+so the product has a positive limit. Opportunities recur.
+For the remainder of the paper use the family
+\[
+ F(k)=\frac{k}{k+c},\qquad k\in\none,\quad c>0.                  \tag{1}
+\]
+Every lifetime ends almost surely, although $\E D=\infty$.
+Here $u_n\asymp(n+1)^{-c}$, by summing
+$\log(1+c/k)=c/k+O(k^{-2})$. The notation $\asymp$ means
+two positive constant bounds on the ratio, uniform in the
+indices being varied.
+
+\band{At $c=1$, the chance of being empty at step $n$ is
+$1/(n+1)$. Empty boundaries still recur almost surely.
+For $c>1$ there is almost surely a last one.}
+
+This is an instance of a classical coverage problem. The
+control question begins when the timing of installations
+depends on what the device can sense.
+
+\pg{The last opportunity cannot announce itself}
+Take $c>1$. Write $L_b$ for the last $j\ge0$ at which
+$M_j\le b$, with $b$ a nonnegative integer. The process
+$(M_j-b)_+$ has the same recursion with the new duration
+term $(D_{j+1}-1-b)_+$. Thus each visit to this set regenerates
+the process relevant to later visits. Put $U_b=\sum_{j\ge b}u_j$.
+
+\key{Lemma 1} For $n\ge0$,
+\[
+ \Prob(M_n\le b)=\frac{u_{b+n}}{u_b},\qquad
+ \Prob(L_b\ge n)=\frac{U_{b+n}}{U_b},\qquad
+ U_b=\frac{b+c}{c-1}u_b.                                      \tag{2}
+\]
+\key{Proof} The first formula is a product over the $n$ ages.
+The expected number of visits is $U_b/u_b$, so the chance of
+no further visit from a visit is $u_b/U_b$. Multiplying by
+the first formula gives $\Prob(L_b=n)=u_{b+n}/U_b$.
+Sum this identity. The expression for $U_b$ follows by
+telescoping $(b+c)u_b-(b+1+c)u_{b+1}=(c-1)u_b$.\End
+
+\sub{What can be known at the time?}
+At any empty boundary selected without seeing future
+lifetimes, the probability of never seeing another is
+$(c-1)/c$. Selection can use all previous lifetimes.
+No rule that announces its choice only at a current empty
+boundary can make this probability one.
+
+At $c=2$,
+\[
+ \Prob(L_0=n)=\frac1{(n+1)(n+2)},\qquad
+ \Prob(L_0\ge n)=\frac1{n+1}.
+\]
+The last empty boundary occurs in finite time almost surely
+and its expected date is infinite. At a fixed date $n\ge1$,
+the last opportunity seen strictly before $n$ is the final
+one with probability $n/(n+1)$. This is an unconditional
+retrospective probability. A device naming a boundary at
+the instant it occurs has probability $1/2$ of being right.
+
+All statements on this page refer to uninterrupted activity.
+
+\pg{How soon can the system tell in retrospect?}
+Continue without pauses and let the device see only whether
+the line is empty at each boundary, starting empty at zero.
+It must name a past or current empty boundary as the final
+one. For $0<\epsilon<1$ require confidence at least $1-\epsilon$ \emph{given the
+observations at the time of the announcement}.
+
+Let $\tau$ be the first strictly positive empty boundary, with
+$\tau=\infty$ if there is none. Write $p=\Prob(\tau=\infty)
+=(c-1)/c$ and $r_g=\Prob(\tau>g)$. At time $n$ let $J$ be the
+last empty boundary observed so far. The only possible
+correct answer is $J$. Its conditional probability is
+\[
+  \Prob(L_0=J\mid\text{observations through }n)
+        =\frac{p}{r_{n-J}} .
+\]
+Indeed the observations after $J$ say exactly that the fresh
+waiting time exceeds $n-J$. The identity holds at a stopping time by conditioning on
+each finite observation record. Independent private randomness adds no evidence.
+
+\key{Earliest announcement} Since $r_g$ decreases to $p$,
+wait for the first gap of $g$ occupied boundaries after an
+empty one, where $g$ is the smallest integer with
+$p/r_g\ge1-\epsilon$. No rule meeting this guarantee
+can announce earlier on any record. Exact certainty is
+unattainable in finite time. A first return at $g+1$ has
+positive probability for every $g$.
+
+\sub{An exact calculation}
+Decomposing by the last visit through time $n$ yields
+$\sum_{j=0}^n u_j r_{n-j}=1$. This computes $r_n$ recursively
+from $r_0=1$. If $T_g$ is the time of announcement, each trial
+lasts $\min(\tau,g)$ slots and restarts if $\tau\le g$. Hence
+\[
+ \E T_g=\frac{\sum_{i=0}^{g-1}r_i}{r_g}.
+\]
+\band{For $c=2$, the first gap giving 99 percent confidence
+is 91 occupied boundaries. The expected announcement time is
+about 94.24 slots. The actual last boundary has infinite
+expected date. The rule can still be wrong.}
+
+\pg{How much can a single pause do?}
+Suppose no pause has been taken through the first $n$
+installations. Allow $b$ pause slots in total from that
+boundary onward. The aim is to obtain a free boundary at
+some installation index $j\ge n$.
+
+\key{Proposition 2} With knowledge of all lifetimes the optimal
+probability is $U_{n+b}/U_b$. Observing the longest remaining
+lifetime at each boundary already suffices. By index $j$ no lifetime
+can have gained more than $b$ slots of age. Success therefore
+requires $M_j\le b$ on the unpaused sequence. Spend $b$ slots at the first such $j$.\End
+
+\sub{A test using only present information}
+The controller can instead ask after $j+b$ installations
+whether anything from the first $j$ remains active. Check
+successive $j$ starting at $n$. On the first clear answer,
+pause for $b$ slots.
+
+The first clear answer occurs at $J+b$, where
+$J=\inf\{j\ge n:M_j\le b\}$. The index $J$ is a stopping
+time in the sequence of full lifetimes. Conditional on $J=j$,
+the last $b$ installations have fresh independent lifetimes.
+The chance of clearing them during the pause is
+$\prod_{k=b+1}^{2b}F(k)=u_{2b}/u_b$. The probability of
+success at the chosen boundary is therefore
+\[
+           \frac{U_{n+b}}{U_b}\frac{u_{2b}}{u_b}.             \tag{3}
+\]
+At $c=2$ the second factor is $(b+2)/(4b+2)\ge1/4$.
+The test obtains a fixed fraction of what foresight can do.
+
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+$c=2$, $n=9\,900$, $b=99$ & Probability\\
+\midrule
+Clear just after pausing immediately & $0.0101\%$\\
+Clear at the boundary selected by the test & $0.2538\%$\\
+Best possible with full lifetime information & $1.0000\%$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The first two rows score the selected attempt alone. The
+first uses $u_{n+b}/u_b$. Later incidental openings are omitted.
+
+\pg{What the device can sense}
+Let $B(n)$ and $A(n)$ be nondecreasing nonnegative integers,
+$A(n)\le B(n)$ and $B(n)=o(n)$. Through the pause after
+installation $n$, at most $B(n)$ slots may have been spent on
+pauses altogether. Infinite installation sequences are required.
+
+The controller observes at the end of each installation or pause
+slot. It knows the calendar and its own decisions. It
+can ask whether all receivers have expired. In addition, at
+index $n$ it can select $0\le a\le A(n)$ and ask
+\begin{quote}
+\itshape Has every receiver among the first $n-a$ expired?
+\end{quote}
+The question can be asked before a pause or while waiting.
+The budget counts time, and the observation bound counts how
+many recent installations the question can set aside. The
+hardware needed to answer the question is assumed available.
+No individual lifetime or future departure is supplied.
+These answers are the only information about lifetimes.
+Private randomization is independent of the lifetimes.
+With $A=0$ the only observation is whether all have expired.
+
+\key{Theorem 3} Under (1) with $c>1$, put $N_m=2^m$. A policy
+can obtain infinitely many free boundaries almost surely if
+and only if
+\[
+ \boxed{\quad
+ \sum_{m\ge1}\left[
+ \left(\frac{B(N_m)}{N_m}\right)^c+
+ \left(\frac{A(N_m)}{N_m}\right)^{c-1}
+ \right]=\infty .
+ \quad}                                                     \tag{4}
+\]
+If the series converges, every admissible policy obtains only
+finitely many almost surely. When $A=B$, the criterion is unchanged
+if all future lifetimes are given to the controller.
+
+\sub{An example}
+For large $n$ take $B(n)=\lfloor n/(\log n)^\beta\rfloor$,
+with $\beta>0$. Set initial values to make the budget
+nondecreasing. At $A=0$ the first series diverges precisely
+for $\beta c\le1$. At $A=B$ the second diverges precisely
+for $\beta(c-1)\le1$. At $c=2$ and $\beta=1$ the recent group
+test changes the answer from finitely many to infinitely many.
+
+\pg{Finding opportunities at several time scales}
+We prove sufficiency first. Constants in inequalities below
+may depend on $c$. Write $N=2^m$. For a budget sequence $H$,
+either $A$ or $B$, set
+\[
+ b_m=\left\lfloor\frac{H(2^m)-H(2^{m-1})}{4}\right\rfloor .
+\]
+Pausing at most $b_m$ time slots in the epoch $[N,2N)$ respects
+the cumulative budget. For all sufficiently large $m$,
+$b_m\le N/8$. Earlier epochs may be skipped.
+
+\key{Budget increments} For any $p>0$, divergence of
+$\sum_m(H(2^m)/2^m)^p$ implies divergence of
+$\sum_m(b_m/2^m)^p$. Indeed $H(2^m)/2^m$ is the convolution
+of its increments divided by their own dyadic dates with the
+sequence $2^{-j}$ for $j\ge0$, up to an initial geometric term.
+For $p\le1$ use subadditivity of the $p$th power. For $p>1$
+apply the triangle inequality in $\ell^p$ to the sum of
+geometrically weighted translates. Rounding contributes only
+a summable geometric error in either case.
+
+\key{Trials at separated scales} We will use events $E_m$
+of the unpaused process, determined by lifetimes through
+$\lfloor3N/2\rfloor$. For $i<m$ we show
+\[
+   \Prob(E_i\cap E_m)\le C\Prob(E_i)\Prob(E_m).               \tag{5}
+\]
+If the sum of their probabilities diverges, infinitely many
+occur almost surely. In fact for the count $Y$ in a finite
+tail segment, $\E Y^2\le\E Y+C(\E Y)^2$. Cauchy--Schwarz
+gives $\Prob(Y>0)\ge(\E Y)^2/\E Y^2$. Thus the chance of
+infinitely many events is positive.
+
+Changing finitely many lifetimes can affect only finitely
+many of these events, since each lifetime is finite. The
+independent tail zero-one law gives probability one. In
+particular, no independence between successive trials has
+been assumed.
+
+\pg{Two schedules that attain the thresholds}
+\sub{When the first series diverges}
+Use $H=B$ and pause for $b=b_m$ slots at index $N$.
+Take $E_m=\{M_N\le b\}$. Previous pauses only help.
+By (2),
+\[
+ \Prob(E_m)=u_{N+b}/u_b\asymp ((b+1)/N)^c .
+\]
+In bounding a joint event with an earlier epoch, discard
+the first $3N/4$ installations. The new, independent suffix
+has length $N/4$ and the same estimate up to a constant.
+This proves (5). Page 9 gives infinitely many successes.
+
+\sub{When the second series diverges}
+Use $H=A$ and take $E_m$ to mean that $M_j\le b$ for some
+$j\in[N,3N/2]$. By (2),
+\[
+ \Prob(E_m)\asymp ((b+1)/N)^{c-1}.
+\]
+For the lower bound sum $\Prob(L_b=j)=u_{b+j}/U_b$
+over that interval. For the upper bound use $\Prob(L_b\ge N)$.
+Discarding the first $3N/4$ installations and using the upper
+bound at $N/4$ proves (5) again.
+
+For each $j\in[N,3N/2]$, at index $j+b$ ask whether all receivers through $j$ have
+expired. On the first yes in this epoch, take $b$ pause slots
+and end the search for that epoch. There is room because
+$3N/2+b<2N$. An $E_m$ guarantees a yes if no earlier
+answer in the epoch has already triggered a pause.
+
+The event that a given $j$ triggers the pause depends only
+on lifetimes through $j$.
+The previous epoch's last possible check is before $N$.
+No pause has been taken earlier in the current epoch.
+All earlier tests in this epoch ignored installations later
+than $j$. The last $b$ lifetimes are therefore fresh as on page 7. They clear with conditional
+probability $u_{2b}/u_b$, bounded below uniformly by some
+$\delta_c>0$.
+
+There are almost surely infinitely many triggers. Each trial
+has resolved before the next trigger is selected. By successive
+conditioning the probability that the next $k$ trials all fail
+is at most $(1-\delta_c)^k$. This proves sufficiency.\End
+
+\pg{How often can a fixed schedule look clear?}
+To prove necessity, first fix a schedule independently of the
+lifetimes. Let $w_i$ be the number of pause slots after $i$
+and assume $\sum_{i=1}^{2N} w_i\le B=o(N)$. Fix $0<\eta<1$
+and an integer $0\le a\le B$. Call an index $n$ clear for $a$ if
+every receiver through $n-a$ has expired by the end of the
+pause after $n$, including a pause of length zero.
+
+\key{Lemma 4} Uniformly over these schedules, for large $N$,
+\[
+ \Prob\{\text{some }n\in[\eta N,2N]\text{ is clear for }a\}
+ \le C_{c,\eta}\left[
+ \left(\frac{a+1}{N}\right)^{c-1}+
+ \left(\frac{B}{N}\right)^c\right].                         \tag{6}
+\]
+
+\key{Proof} Set $r_0=a+1$. Consider the scales $r=2^\ell r_0$
+for $\ell=0,1,\ldots$ and define
+\[
+             H_r(n)=\sum_{i=1}^{2N}\frac{w_i}{r+|n-i|}.
+\]
+Assign $n$ to the first scale with $H_r(n)\le1$. This happens
+by $r\le\max(r_0,2B)=o(N)$ since $H_r(n)\le B/r$.
+
+For each scale partition the integers into blocks of length $r$.
+In a block with assigned indices in the range of interest, let
+$n_*$ be the last such index. This choice is deterministic.
+If any assigned index in that block and range is clear for $a$,
+all receivers $i=n_*-k+1$ with $2r\le k\le n_*$ have expired
+by the end of the pause at $n_*$. Indeed $i\le n-a$ even for
+the earliest candidate $n$. The probability is bounded by
+\[
+  \prod_{k=2r}^{n_*} F(k+\Delta_k),\qquad
+  \Delta_k=\sum_{i=n_*-k+1}^{n_*}w_i .
+\]
+Since $(\log F)'(x)\le c/x^2$, the logarithm of the ratio
+to the unpaused product is at most
+\[
+ c\sum_{k=2r}^{n_*}\frac{\Delta_k}{k^2}
+ \le C_c H_r(n_*)\le C_c.
+\]
+Here each $w_i$ enters at $k\ge\max(2r,n_*-i+1)$.
+Thus the block costs at most $C u_{n_*}/u_{2r-1}
+\le C_{c,\eta}(r/N)^c$ in probability.
+
+\pg{Counting blocks with concentrated pauses}
+At the smallest scale there are at most $C N/r_0$ blocks.
+Their total bound is $C(r_0/N)^{c-1}$, the first term in (6).
+
+Every used block at scale $r>r_0$ contains an index $n$
+with $H_{r/2}(n)>1$. For any integer $j$ in that block,
+$r+|j-i|\le 4(r/2+|n-i|)$ for every $i$. Thus $H_r(j)>1/4$
+at all $r$ positions. When $B=0$ no such blocks exist.
+Otherwise choose $1<p<c$. By convexity, giving any unused
+weight to zero,
+\[
+ \sum_{j\in\mathbb Z}H_r(j)^p
+ \le B^{p-1}\sum_{i=1}^{2N}w_i
+ \sum_{j\in\mathbb Z}(r+|j-i|)^{-p}
+ \le C_p B^p r^{1-p}.
+\]
+Consequently at most $C_p(B/r)^p$ blocks are used at that
+scale. The sum of their probability bounds is at most
+\[
+ C\sum_{r_0<r\le2B}\left(\frac Br\right)^p
+                 \left(\frac rN\right)^c
+ \le C'\left(\frac BN\right)^c .
+\]
+The sum runs over the chosen scales and $c-p>0$.
+This proves (6).\End
+
+\sub{A separate bound valid even with foresight}
+Let $G_m$ mean that some $n\in[N,2N)$ is clear for $A(n)$
+on the actual schedule, whether queried or not. Use $B=B(2N)$
+and deterministic blocks of length $r=B+1$. If there is a hit,
+then at the last index $n_*$ of the block within the epoch
+each $i=n_*-k+1$ with $k\ge2r$ must satisfy $D_i\le k+B$.
+This implication uses only the budget. A union bound gives
+\[
+ \Prob(G_m)\le C\frac Nr \max_{N\le n_*<2N}
+ \frac{u_{n_*+B}}{u_{2r-1+B}}
+ \le C'\left(\frac{B+1}{N}\right)^{c-1}=o(1).              \tag{7}
+\]
+When $A=B$ and (4) converges, (7) is summable. Even full
+information cannot produce infinitely many opportunities.
+
+\pg{The first possible positive answer}
+We now allow the schedule to depend on the observations
+on page 8. The bound (7) alone need not be summable.
+We will prove that when (4) converges,
+\[
+        \sum_m \Prob(G_m\setminus G_{m-1}) < \infty .         \tag{8}
+\]
+This counts entries into runs of epochs with possible positive
+answers. It avoids any need to treat all later decisions within
+a run as independent of the answers already received.
+
+\key{Proof} Fix the controller's random seed and the lifetimes
+through index $N/2-1$. These determine the history up to
+the beginning of the preceding epoch. Starting there, simulate
+the controller by answering every question negatively. This
+gives a fixed schedule through $2N$. Enforce the budget also
+on hypothetical histories, extending the policy arbitrarily
+within the budget if needed.
+
+On $G_m\setminus G_{m-1}$, no question could have received
+a positive answer in the preceding epoch. Follow the actual
+path until the first instant in the current epoch at which
+the largest allowed exclusion $A(n)$ would give a positive
+answer. A smaller exclusion cannot have succeeded earlier.
+Since departures persist during a pause, the simulated path
+reaches this same instant. It may keep waiting, but the
+positive answer remains possible at the end of its pause.
+
+Discard receivers through $N/2-1$. The remaining lifetimes
+are independent of the conditioning. Renumber this suffix
+from one. Its candidate indices lie in $[N/2,2N]$. Increasing
+the exclusion to $A(2N)$ can only help. Lemma 4 with
+$\eta=1/2$ bounds the conditional probability by
+\[
+ C\left[\left(\frac{A(2N)+1}N\right)^{c-1}+
+          \left(\frac{B(2N)}N\right)^c\right].
+\]
+This is summable by (4) and geometric decay, proving (8).
+
+Almost surely only finitely many runs start, by the first
+Borel--Cantelli lemma. An infinite final run has probability
+zero since $\Prob(G_m)\to0$ by (7). Every free boundary is
+a possible positive answer. This finishes Theorem 3.\End
+
+\pg{What has to pass from one act to the next?}
+Through a component of overlapping service times, every
+installation can replace a receiver that will soon disappear.
+Once the last free boundary has passed, each receiver
+installed afterwards eventually leaves. Yet the sign at
+that boundary, once chosen for the next receiver, is forced
+on all its successors. No individual object survives forever.
+The direct action of a receiver ends. A difference it
+transmitted to later wiring can persist.
+
+\sub{Which part of a history must remain accessible?}
+Consider any set of commands and any set of requested
+responses. Suppose each receiver maps commands bijectively
+to responses. Fix the set $Y$ of responses that must remain
+available. At a given time, all active receivers must agree on
+the inverse map restricted to $Y$. Indeed, for each $y\in Y$
+the only possible common command is the unique inverse
+image of $y$ under each map. Agreement is also sufficient.
+This restriction is therefore transmitted along overlaps.
+The maps may differ on unused responses.
+
+Suppose two histories require different inverse images for
+some $y\in Y$. If the controller has the same accessible state
+and receives the same observations in both histories, it cannot
+issue a correct command with certainty in both. For the two
+signs, one bit distinguishing them suffices for service. The
+bit may be read from an active receiver if that interface is
+available. With fixed wiring it may be embodied in the circuit.
+The timing policy of Theorem 3 has no such readout.
+
+\band{Knowing how to continue, knowing when a convention
+may be changed, and knowing where it came from are three
+different tasks.}
+
+A controller can carry the current sign and discard the date
+and cause of its adoption. It can comply for ever without
+detecting that its last opportunity has passed. A controller
+may also know the entire history and still be unable to serve
+two incompatible receivers on a single line.
+
+\pg{Where the conclusion stops}
+\sub{Does the argument depend on one persistent receiver?}
+Under (1) with $c>1$ and without pauses, it is stronger than
+the persistence of a single constraint. Let $K_n$ count receivers
+still active at the boundary after $n$. The survival odds at age
+$j$ are $c/j$. For each fixed integer $q\ge0$, independence
+and expansion by subsets give
+\[
+  \Prob(K_n\le q)
+  \le u_n \sum_{\ell=0}^q
+       \frac{\left(c\sum_{j=1}^n1/j\right)^\ell}{\ell!}
+  \le C_{c,q}(n+1)^{-c}\big(1+\log(n+1)\big)^q.
+\]
+The right hand side is summable. Almost surely $K_n\to\infty$.
+At late boundaries, removing any fixed number of receivers
+once would leave others in service. Continual removals would
+change the model.
+
+\sub{What can restore freedom?}
+With unlimited waiting a controller can always pause until
+the finitely many current effects end. With finite mean and
+$F(1)>0$, independent durations leave infinitely many openings
+even without pauses. A receiver on its own control line can
+use a different sign. A device that can abandon old service
+altogether has no duty to retain the convention.
+
+The heavy tail matters to the thresholds. For a different
+example, deterministic two-slot lifetimes at one installation
+per slot force a common sign forever. One idle slot frees the
+system at any chosen boundary. This example has $F(1)=0$.
+
+\sub{What would count as reading one's own history?}
+The observation in Theorem 3 reports whether earlier effects
+are still active. Its physical implementation may require ages,
+a clock and storage. The theorem supplies neither a mechanism
+that builds the sensor nor a reason to value continued service.
+An otherwise identical device could receive its unfinished
+tasks from someone else. The test would give the same answers.
+Attributing those effects to oneself requires further evidence.
+
+\pg{References and research status}
+\sub{Relation to previous work}
+The renewal argument and random coverage model belong to
+a well-studied family [\rcite{1}--\rcite{3}]. With no pauses,
+the recursion on page 4 uses the positive part of the excess
+lifetime. Related questions for continuous-time queues with
+Poisson arrivals and infinite mean service appear in [\rcite{4}].
+
+The question investigated here is how many chances to reset
+can be recovered by choosing when to suspend installations,
+given a cumulative time budget and limited observations.
+The proposed contribution is the series criterion (4),
+especially the upper bound for observation-dependent schedules
+on pages 11--13. A targeted search does not establish priority.
+This draft awaits independent mathematical review.
+
+\begin{enumerate}[label={[\arabic*]},leftmargin=2.3em,itemsep=5pt]
+\bib{1} S. Gallo, N. L. Garcia, V. Vargas Junior and
+P. M. Rodr\'iguez. Rumor processes on $\mathbb N$ and discrete
+renewal processes. \ax{1401.0841}.
+
+\bib{2} S. Gallo and N. L. Garcia. Discrete one-dimensional
+coverage process on a renewal process. \ax{1511.05637}.
+
+\bib{3} G. Braun. \doi{10.1017/jpr.2023.76}{Boolean
+percolation on digraphs and random exchange processes}.
+\emph{Journal of Applied Probability} \textbf{61} (2024),
+755--766.
+
+\bib{4} S. Popov. On transience of $M/G/\infty$ queues.
+\ax{2406.03517}.
+\end{enumerate}
+
+\sub{Reproducibility and roles}
+The accompanying Python script checks the finite identities
+using exact rational arithmetic and enumerates small schedules
+and lifetime sequences. The infinite-horizon claims rest on
+the proofs. No machine-checked proof is claimed.
+
+Nicolas Breuillaud coordinates Kernel R and posed the question.
+ChatGPT (OpenAI) developed the model, wrote the proposed
+proofs and ran the finite checks.
+
+\end{document}
