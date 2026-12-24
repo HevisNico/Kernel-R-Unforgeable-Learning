@@ -10,5 +10,6 @@
 | What identity relates a generator to a residual line? | triangle varieties, Fano variety of lines, cubic fourfold | [Voisin](https://webusers.imj-prg.fr/~claire.voisin/Articlesweb/triangle12sept.pdf), Section 2.2 |
 | What passes through completion? | excellent local rings, convergent series, normalisation and completion, equidimensionality | [Singh](https://math.utah.edu/~singh/publications/singh_iitb.pdf), Section 6, [Chan](https://web.maths.unsw.edu.au/~danielch/Lect_Orders.pdf), Proposition 23.2 |
 | How are denominators removed in the finite projection? | regular local ring, factorial, prime divisors | [The Stacks Project, Tag 0AG0](https://stacks.math.columbia.edu/tag/0AG0) |
+| How do punctured sections change under completion? | flat base change, quasi-coherent cohomology | [The Stacks Project, Tag 02KH](https://stacks.math.columbia.edu/tag/02KH) |
 
 See the [comparison](priority.md) for the roles of the cited results. This search does not establish priority.

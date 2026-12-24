@@ -8,6 +8,8 @@ True
 (2, 3, 2, 2, 3)
 >>> obstruction()
 (11, 6, 18)
+>>> obstruction(11)
+(12, 6, 19)
 >>> sections()
 (6, 2)
 """
@@ -176,18 +178,18 @@ def velocity(z):
     return du, dv
 
 
-def obstruction():
+def obstruction(weight=10):
     """Rows are images of the basis vectors, transposing (6)."""
-    a, a6 = restrictions(10), restrictions(6)
+    a, lower = restrictions(weight), restrictions(weight-4)
     block = []
-    for t, row in zip(monomials(10), a):
+    for t, row in zip(monomials(weight), a):
         derivative = []
         for val, z in zip(row, points()):
             du, dv = velocity(z)
             derivative.append(val*(div(t[2]*du, z[2]) + div(t[3]*dv, z[3])))
         block.append(row + derivative)
-    block.extend([0]*len(points()) + row for row in a6)
-    return rank(a), rank(a6), rank(block)
+    block.extend([0]*len(points()) + row for row in lower)
+    return rank(a), rank(lower), rank(block)
 
 
 def sections():
@@ -238,7 +240,9 @@ def main():
     for row in table:
         print("%d %4d %4d %8d %9d" % row)
     require(len(basis(10)) == 12 and obstruction() == (11, 6, 18))
-    print("A, A6, block", obstruction())
+    print("Weight 10, weight 6, block", obstruction())
+    require(len(basis(11)) == 13 and obstruction(11) == (12, 6, 19))
+    print("Weight 11, weight 7, block", obstruction(11))
     require(puncture() == [0, 0, 1, 1, 1, 1, 1, 0, 0, 0])
     print("Puncture quotient in weights 1 to 10", puncture())
     require(sections() == (6, 2))

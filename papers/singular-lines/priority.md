@@ -21,4 +21,4 @@ The [construction by two elliptic curves](../two-curves/paper.pdf#page=12) ident
 
 ## Points for review
 
-In particular check the exceptional planes on pages 8–9, the block rank and its upper bound on page 13, syzygies in the weighted chart, the two completions on page 17, the derivative condition on the marked lift, the transfer to the generator map and the finite projection on page 26. The five-dimensional quotient on page 27 counts functions. It gives no multiplicity for a possible embedded component. No priority claim is intended.
+In particular check the exceptional planes on pages 8–9, the block rank and its upper bound on page 13, syzygies in the weighted chart, the two completions on page 17, the derivative condition on the marked lift, the transfer to the generator map and the finite projection on page 26. On pages 29–30 check the comparison between kernel and cokernel in (11). The five-dimensional quotient on page 27 bounds the generic defect length under the support assumption of Theorem 12. It does not determine that length. No priority claim is intended.
