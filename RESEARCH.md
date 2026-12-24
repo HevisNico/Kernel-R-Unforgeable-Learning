@@ -318,6 +318,11 @@ Choose a vertex uniformly in each graph of a bounded-degree sequence. If every f
 - **Hidden graph.** The same complete movie laws can be compatible with every $\theta$ in $[0.60,1]$ in the [constructed example](papers/cycle-observations/paper.pdf#page=48). Even a complete recording law can therefore leave the core mass undetermined.
 - **Hidden memory.** [Theorem 25](papers/cycle-observations/paper.pdf#page=49) identifies the core. [Theorem 28](papers/cycle-observations/paper.pdf#page=55) gives the contribution of each rooted neighbourhood type to optimal one-step memory. These geometric arguments and the cycle experiment await independent review. The [earlier Lean theorem](#lean-coverage-for-local-observations-and-storage) covers the scalar rate.
 
+**[Few edits, many unmatched neighbourhoods](papers/percolation-matching/paper.pdf)** · [Guide, checks and simulation](papers/percolation-matching/README.md)
+
+- **Independent samples.** Retain each edge of two independent uniform simple cubic graphs with probability $10/19$. [Theorem 1](papers/percolation-matching/paper.pdf#page=2) gives limiting rates of one optimal edge edit and 271 unsuccessful roots per thousand vertices at any diverging radius. Under every near-optimal edit matching, the failures coincide with the giant component up to a vanishing fraction.
+- **Observation radius.** Near the percolation threshold, the limiting edit rate is asymptotic to $\theta^3/27$. [Theorem 3](papers/percolation-matching/paper.pdf#page=10) gives order $1/\theta$ for the least fixed radius forcing even the best bijection to fail at half the expanding fraction, taking the graph limit first. These results await independent review.
+
 #### Shared randomness inside the network
 
 **[When does shared randomness change what a graph can hide?](papers/shared-randomness/paper.pdf)** · [Guide and checks](papers/shared-randomness/README.md) · [#145][pr145] · [Lean coverage](#lean-coverage-for-shared-randomness)
