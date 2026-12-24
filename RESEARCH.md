@@ -105,6 +105,8 @@ The [third preprint](papers/common-batches/majorities.pdf) constructs batches fo
 
 For **unrestricted binary circuits**, [A change in batch size for the erased bit](papers/common-batches/slots.pdf) studies $s=\lfloor\lambda M\rfloor$ gates, where $M=8\binom N3$ counts signed triples. For fixed $0<\lambda<1$ the minimum number of examples forcing accuracy below $75\%$ is $\Theta(s)$. For fixed $1<\lambda<8/7$ it is $\Theta(s\log s)$. These budgets are cubic in the number of formula variables. The [finite checks](papers/common-batches/README.md#reproduce-the-checks) cover small instances. The [transition at $s/M\to1$](papers/common-batches/README.md#a-change-in-batch-size-for-the-erased-bit) remains open.
 
+[Four choices and three replies](papers/four-choices/README.md) extends the second range to $1<\lambda<2$ for every fixed error below $1/2$. On the original population, the hardest batches of $\lceil B M\log M\rceil$ examples for sufficiently large fixed $B$ require $2M-\Theta(M/\log\log N)$ gates at fixed positive error below $1/2$. [Theorem 2](papers/four-choices/paper.pdf#page=9) uses the existing upper bound for that population. The result is linear in the indicator length. The exact endpoint on the full promise remains open.
+
 ## Parity and quadratic tests
 
 Each of $m$ outputs applies the same Boolean rule to an independent uniform list of distinct positions in one uniform $n$-bit seed. After seeing all lists, a test tries to distinguish the output from uniform bits. The *gap* is the absolute difference in acceptance probabilities. $D_1$ is the largest gap for a parity test. $D_2$ allows any polynomial of degree at most two over $\mathbb F_2$.
