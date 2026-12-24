@@ -262,6 +262,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[How long do the periods agree?](papers/three-nodes/paper.pdf)** · [Guide and checks](papers/three-nodes/README.md). Deforming the two elliptic curves through sections with three nodes gives a test on genus-two Jacobians. The marked periods agree through order three. They must disagree at some finite order over the full local family, even after changing the hyperplane parameters. The first failing order and the deformation of the cycle by other means remain open.
 
+**[Can the reduced correspondence move?](papers/singular-lines/paper.pdf)** · [Guide and checks](papers/singular-lines/README.md). For the correspondence of multiplier seven on a very general cyclic cubic fourfold, the relative Hilbert germ at the reduced image reaches exactly the ten-dimensional cyclic diagonal inside the twenty-dimensional graph of periods. A flat limit with the same central cycle and integral general fibre leaving that diagonal must have extra structure along a surface of pairs of cusps. On the transverse cone five independent functions on the complement of the vertex fail to extend.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
