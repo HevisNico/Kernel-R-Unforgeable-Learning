@@ -190,7 +190,7 @@ The questions below are open in the cited work. Each link gives the model and th
 
 ## Manuscripts
 
-[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Residues and moments](#residue-profiles-and-moment-tables) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Drafts in pull requests](#preprints-in-pull-requests)
+[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Residues and moments](#residue-profiles-and-moment-tables) · [Nodal sections](#nodal-sections-and-primitive-classes) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Drafts in pull requests](#preprints-in-pull-requests)
 
 **Paper** and **preprint** identify manuscript arguments. **Exploratory notes** may ask a question or test a construction without resolving the general problem. **Finite checks** cover the listed examples or steps. [Lean proofs](#verification) apply to the linked statements and hypotheses. Each series below has its own guide to the evidence.
 
@@ -243,6 +243,10 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 **[How far can five residues move?](papers/five-residues/paper.pdf)** · [Guide and checks](papers/five-residues/README.md). Preserve all unit sums of a zero-sum list. Can some power of a new representative split into more blocks than copies? A linear score bounds every possible denominator. Of 2,638 orbits of index two and length five at moduli 6–37 and 41, three fail this test at every denominator. The other 2,635 have witnesses at the given modulus or twice that modulus.
 
 **[When can two moment tables cancel?](papers/paired-moments/paper.pdf)** · [Guide and checks](papers/paired-moments/README.md). Two Hankel tables followed by fixed maps with nonzero kernels sum to zero. If both maps are active, the two projection codimensions sum to at least $n+m-2$ for tables of size $n$ by $m$. Every feasible common positive rank admits equality. Separate results treat one projection and the joint rank for several tables.
+
+### Nodal sections and primitive classes
+
+**[Which cycles do the nodes detect?](papers/nodal-cycles/paper.pdf)** · [Guide and checks](papers/nodal-cycles/README.md). Lift the vanishing spheres of a nodal section to a circle bundle and form their integral relations. On a smooth projective fourfold the maximum of the reduced Gram ranks gives the primitive algebraic rank. For sums of binary forms, a condition on the Jacobians gives a count by partial matchings. A degree-seven example has 490 planes spanning 324 primitive directions. A section with 215 nodes detects a direction outside the span of the root planes.
 
 ### Adaptive exposure and range avoidance
 
