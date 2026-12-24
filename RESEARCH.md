@@ -260,6 +260,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[Can two elliptic curves give seven?](papers/two-curves/paper.pdf)** · [Guide and checks](papers/two-curves/README.md). On the variety of lines of a general cyclic cubic fourfold, two elliptic curves give a single irreducible Lagrangian correspondence of projection degrees 60 and 2,940. Its scalar on the two-form has norm seven. Forty-five branches share a tangent space along a surface. Elsewhere the normalisation has a transverse quotient singularity of order seven. The full class stays of type $(4,4)$ on a twenty-dimensional graph. Effectivity there remains open.
 
+**[How long do the periods agree?](papers/three-nodes/paper.pdf)** · [Guide and checks](papers/three-nodes/README.md). Deforming the two elliptic curves through sections with three nodes gives a test on genus-two Jacobians. The marked periods agree through order three. They must disagree at some finite order over the full local family, even after changing the hyperplane parameters. The first failing order and the deformation of the cycle by other means remain open.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
