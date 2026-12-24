@@ -250,6 +250,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[When does the last moment raise the rank?](papers/nodal-moments/paper.pdf)** · [Guide and checks](papers/nodal-moments/README.md). At each node of a section of a smooth hypersurface, record the ratio $t$ of the two gradients. On a fourfold the gain from adding evaluations weighted by $t^2$ to those weighted by $1,t$ counts the primitive directions carried by the section. Two sections of degree seven on one cubic have 52 and 108 nodes. Each has one relation among the earlier evaluations. Only the first gives a primitive direction. On the degree-seven fourfold above, hyperplanes together recover the 324 directions.
 
+**[What can the nodes reconstruct?](papers/nodal-detours/paper.pdf)** · [Guide and checks](papers/nodal-detours/README.md). Two terminal vertices recover the gradient ratio for the 52 points up to scale and polynomial evaluation. Four detours of two steps give a total of eight. For sections through an arithmetically Cohen–Macaulay surface, subtracting a correction from the ambient resolution gives the discriminant. Starting from a primitive class, two tests find planes in a larger space when the first candidate leaves the hypersurface.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
