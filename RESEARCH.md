@@ -314,6 +314,10 @@ In the construction approaching the bound, an observer who reads up to $k$ sites
 
 #### The expanding fraction and its location
 
+**[The expanding fraction](papers/expanding-fraction/article/paper.pdf)** · [Companion review](papers/expanding-fraction/review/paper.pdf) · [Guide and finite checks](papers/expanding-fraction/README.md)
+
+How much of a graph can sustain expansion if we know exactly what it costs to cut the graph into bounded pieces? [Theorem 1](papers/expanding-fraction/article/paper.pdf#page=4) gives the sharp interval $[2c/(D-2),1]$ at maximum degree $D\ge3$ and common positive limiting cost $c$. Even with the same degree counts at each index and the same three cost curves $c+1/K$, every value in this interval occurs. [Pages 7–9](papers/expanding-fraction/article/paper.pdf#page=7) trace the consequences for hidden information and local codes. The review compares [Tserunyan’s vertex-price](papers/expanding-fraction/review/paper.pdf#page=3) and [metric sparsification](papers/expanding-fraction/review/paper.pdf#page=14) with the expanding fraction. Independent review is pending.
+
 **[A canonical core for local expansion](papers/canonical-core/article/paper.pdf)** · [Annotated literature review](papers/canonical-core/review/paper.pdf) · [Guide and finite checks](papers/canonical-core/README.md) · [#146][pr146]
 
 Choose a vertex uniformly in each graph of a bounded-degree sequence. If every fixed-radius neighbourhood converges in distribution, [Theorem 1](papers/canonical-core/article/paper.pdf#page=2) identifies $\theta$ with the probability that the root lies in a canonical region of the limit. Outside it, cuts of arbitrarily small average cost break the graph into uniformly bounded pieces. For a family with several local limits, take the supremum of their core masses. On the same [five-vertex graph](papers/canonical-core/article/paper.pdf#page=1), two legal removal orders leave four vertices or none. Uniqueness applies in the limit.
