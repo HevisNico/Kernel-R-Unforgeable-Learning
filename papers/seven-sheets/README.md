@@ -2,7 +2,7 @@
 
 **Kernel R · 26 December 2026 · Research note for independent review**
 
-[Paper, 16 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
+[Paper, 17 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
 
 Start with the [correspondence of multiplier seven](../two-curves/paper.pdf#page=2) on the variety of lines of a very general cyclic cubic fourfold. Consider an analytic arc of pairs of cubic fourfolds and a flat family of closed subschemes in the product of their varieties of lines. Assume the general fibre is integral of dimension four and the central four-cycle is the given correspondence with multiplicity one. The central scheme may have extra structure.
 
@@ -15,8 +15,9 @@ Start with the [correspondence of multiplier seven](../two-curves/paper.pdf#page
 - [Pages 9–10](paper.pdf#page=9) transport the cyclic action to a regular level. A smooth branch would give a meridian commuting with a seven-cycle.
 - [Pages 11–13](paper.pdf#page=11) treat the nodal alternative. The two circles over adjacent real intervals generate first homology. Both would have to act trivially.
 - [Pages 14–15](paper.pdf#page=14) use the kernel of the pulled-back two-form to recover a marked critical point on a projective line. The polar condition then applies.
+- [Page 16](paper.pdf#page=16) passes from an arc of integral cycles to a flat family. Corollary 8 identifies the image of the relative Chow germ at the given cycle with the cyclic diagonal.
 
-The obstruction concerns a specific central cycle. It does not exclude other representatives of the same class. The degree question in [When does one rotation suffice?](../one-rotation/paper.pdf#page=22) remains open.
+This answers the local part of the [Chow question](../two-curves/paper.pdf#page=18). Effective representatives off the diagonal would have to avoid a neighbourhood of this Chow point. The existence of other representatives of the same class and the degree question in [When does one rotation suffice?](../one-rotation/paper.pdf#page=22) remain open.
 
 ## Reproduction
 

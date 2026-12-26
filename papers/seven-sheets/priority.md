@@ -16,6 +16,7 @@ For the purity of the branch locus see [Hironaka, Theorem I.2.14](https://archiv
 2. Follow the reduced branch locus of the normalised total space. Separate its deformations by successive translations along a compact cubic, allowing the defining function of the central divisor to lift only locally.
 3. Show that a smoothing contradicts the centraliser of a seven-cycle. In the nodal case rescale, separate the two critical neighbourhoods and use the two intersecting circles on a single transported level.
 4. Recover the marked critical point from the rank-two form on the normalisation. Apply the earlier triangle and polar calculation.
+5. Test the relative Chow germ at the specified cycle by taking the reduced incidence over the Zariski closure of an arc and extending the resulting Hilbert point. Only the degree and central support are needed to recover the multiplicity.
 
 ## Points for review
 
