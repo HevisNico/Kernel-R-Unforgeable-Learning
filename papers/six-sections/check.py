@@ -35,6 +35,38 @@ def minors():
     return 80
 
 
+def rescaling():
+    """Pointwise scaling of the column and its four derivatives.
+
+    >>> rescaling()
+    80
+    """
+    generator = Random(2601)
+    for _ in range(80):
+        r = generator.randrange(-6, 7)
+        dr = [0] + [generator.randrange(-8, 9) for _ in range(4)]
+        m = [[generator.randrange(-8, 9) for _ in range(5)] for _ in range(5)]
+        scaled = [[r*u + row[0]*v for u, v in zip(row, dr)] for row in m]
+        require(det(scaled) == r**5 * det(m))
+    return 80
+
+
+def nodes(n, k):
+    """Expand c2 squared minus c1 times c3, with H*T = 0.
+
+    >>> nodes(1, 0), nodes(1, 3) - nodes(1, 0)
+    (132300, 5544)
+    """
+    volume = comb(4, 2) * 21**2
+    tensor_square = 2**2 * 22 * 7
+    first = comb(5, 1)*n
+    second = comb(5, 2)*n**2
+    third = comb(5, 3)*n**3
+    count = (second**2 - first*third)*volume + k**2*tensor_square
+    require(count == 132300*n**4 + 616*k**2)
+    return count
+
+
 def binomial(order):
     """Check all terms after setting q = 1 in the homogeneous identity.
 
@@ -188,6 +220,11 @@ def grid(p, denominator):
 
 if __name__ == "__main__":
     print("Pluecker identities on five by seven matrices", minors())
+    print("Four-form scaling identities", rescaling())
+    for twist in range(1, 25):
+        for coefficient in range(-9, 10):
+            nodes(twist, coefficient)
+    print("Node polynomial, excess for coefficient 3", nodes(1, 3) - nodes(1, 0))
     for m in range(64):
         binomial(m)
     print("Binomial identities and both central factors, powers 1 through 64")

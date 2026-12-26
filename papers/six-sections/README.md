@@ -2,7 +2,7 @@
 
 **Kernel R · 26 December 2026 · Research note for independent review**
 
-[Paper, 22 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
+[Paper, 23 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
 
 Start with the [rank-five bundle](../fixed-rank/paper.pdf#page=6) on a product of two marked surfaces. Choose seven sections after twisting. The six determinants with three columns in common give a map to a quadric. In suitable coordinates the sections satisfy
 
@@ -10,7 +10,15 @@ $$
 q^2=a_1^2+\cdots+a_5^2 .
 $$
 
-On the open set where $q$ is nonzero take the second Chern class of the rank-two quotient. The [primitive pairing](paper.pdf#page=3) is independent of the extension of this class across the divisor, provided the divisor has smooth support. Multiplicities are allowed. At the very general cyclic pair [all six entries](paper.pdf#page=6) are linearly independent.
+On the open set where $q$ is nonzero take the second Chern class of the rank-two quotient. The [primitive pairing](paper.pdf#page=3) is independent of the extension of this class across the divisor, provided the divisor has smooth support. Multiplicities are allowed. A [four-form](paper.pdf#page=6) reads the pairing on compact cycles and forces the map to be dominant whenever the primitive pairing is nonzero.
+
+For the general determinants of Lemma 1 take a general tangent hyperplane to the quadric. Its inverse image on the product has only ordinary double points. [Proposition 7](paper.pdf#page=21) counts them. For the bundle with character $5-kT_0$ twisted by $nH$ the answer is
+
+$$
+132300 n^4+616 k^2 .
+$$
+
+This is also the generic degree of the map. At fixed twist the excess for $k=3$ over the value at zero is 5544. The count loses the sign and depends on this presentation.
 
 ## Two degree questions
 
@@ -31,7 +39,7 @@ Conversely, that assertion implies both sequences are bounded. Neither growth es
 
 ## How to read the proof
 
-- [Pages 3–6](paper.pdf#page=3) use compact cycles away from the pole, check smoothness along two base curves and rule out the two kinds of hyperplane section.
+- [Pages 3–6](paper.pdf#page=3) use compact cycles away from the pole, check smoothness along two base curves and compute the normalisation of the four-form by integration over a sphere.
 - [Pages 7–8](paper.pdf#page=7) construct solutions without lifting the bundle and measure divisibility in a regular local ring with parameters $q,x$.
 - [Pages 9–12](paper.pdf#page=9) count the coefficients in one fixed graded presentation and bound the order on a general line. The converse uses the full character in the [earlier Hilbert argument](../formal-relation/paper.pdf#page=51).
 - [Pages 13–17](paper.pdf#page=13) isolate a quadratic coefficient in the conjugated action. If the assertion fails, solutions on the prescribed line of bounded degree force the translated period ball into a proper algebraic set in moduli.
@@ -50,15 +58,16 @@ sh build.sh
 The [build script](build.sh) runs two pdfLaTeX passes using [layout.tex](layout.tex). The program uses the Python standard library.
 
 ```python
-from check import binomial, conjugation, grid, minors
+from check import binomial, conjugation, grid, minors, nodes, rescaling
 
-assert minors() == 80
+assert minors() == rescaling() == 80
+assert nodes(2, 3) - nodes(2, 0) == 5544
 assert binomial(4) == ([1, 10, 5], [5, 10, 1])
 assert conjugation() == (0, 1, 2)
 assert grid(10007, 10) == 4
 ```
 
-The checks use integral matrices, polynomial identities and sample rational motions in dimension six. They do not prove the geometric assertions or verify slow growth.
+The checks use integral matrices, the node polynomial, scaling identities and sample rational motions in dimension six. They do not prove the geometric assertions or verify slow growth.
 
 ## Research roles
 
