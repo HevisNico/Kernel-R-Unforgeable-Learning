@@ -19,9 +19,10 @@ The surface calculation uses the geometry of the lines meeting a given line from
 3. Compute the third character of the incidence class by excess intersection. Correct the lower terms integrally to retain primitive coefficient one. Keep the order fixed throughout the construction by maximal minors.
 4. Test three sequences of polynomials on one disc. Allow all ramification indices. Use an equation for each proper scheme image to bound the length of successful jets for that polynomial.
 5. For the six graphs, locate the dimension of contact required of any additional component. For the two cubic graphs, test filtered sheaves by the ranks of polarised products. On the fibre product test the whole matrix at the branch divisor. For ambient sheaves on the reduced pair of branches use a second trace.
+6. Measure sections of twisted endomorphisms on one complete intersection curve. Use projection to a quotient and inclusion of the kernel for the second estimate. Apply [Castelnuovo–Mumford regularity](https://stacks.math.columbia.edu/tag/08A2) on three successive hyperplanes to give an explicit index. In the converse use finite flat pushforward to remove ramification at the cost of a multiple.
 
 ## Points for review
 
 Check the action on the filtration of absolute forms on page 4 and the use of composition on page 5. On pages 8–12 check the change of splitting, the contribution of parameter differentials, localisation in the pro-comparison and the torsion of the boundary. On pages 13–17 check the orientation of the first incidence family, the excess term, the correction by a third of the product of the polarisations and the order of the quantifiers. On pages 18–20 check the choice of the disc and the role of the scheme image. For Theorems 6–9 check the depth argument, the comparison after ramification, reduction of a complex at the generic branch point and the use of the reduced ideal in Theorem 9.
 
-The degree bound in Theorem 5 remains open. No priority claim is intended.
+On pages 47–51 check the twists in (18)–(20), propagation of surjectivity of restriction and the filtration of the special fibre after pushforward. The uniform bounds in Theorems 5 and 10 remain open. No priority claim is intended.

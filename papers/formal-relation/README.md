@@ -2,7 +2,7 @@
 
 **Kernel R · 26 December 2026 · Research note for independent review**
 
-[Paper, 48 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
+[Paper, 53 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
 
 Start with a cyclic cubic fourfold $X$ and its automorphism $\tau$ of order three. The diagonal and the graph of $\tau$ give two correspondences on $X\times X$. Move the cubics apart on the [graph of periods](../two-curves/paper.pdf#page=14) defined by $S=3+\tau^*$. Away from the cyclic eigenspace neither primitive action keeps the required type. What survives of their combination?
 
@@ -11,6 +11,8 @@ Start with a cyclic cubic fourfold $X$ and its automorphism $\tau$ of order thre
 On the product of the two [marked surfaces](../five-lines/paper.pdf#page=3), [Theorem 2](paper.pdf#page=7) gives smooth families of surfaces over the entire local base truncated at any prescribed finite order. For any finite list of integers $k$ in one residue class modulo three we can use the same Hilbert polynomial and the same two projection degrees. The primitive pairing on the central surface is $4k\,q_1(x,Sy)$. The [incidence test](../trace-core/paper.pdf#page=19) gives $22176k^2$.
 
 The order is chosen first. [Theorem 5](paper.pdf#page=18) measures the least successful index $b(m)$ in three sequences of polynomials at order $m$ along one general disc. It allows ramification and singular or nonreduced specialisations. Boundedness of $b(m)$ is equivalent to algebraicity of the original class at a very general point of this graph. Boundedness remains open.
+
+[Theorem 10](paper.pdf#page=47) tests the same question on a fixed smooth intersection $C$ of three hyperplanes on the central product. Use unramified jets and minimise the dimension of sections of the endomorphism bundle on $C$ twisted by $2H$. The bundles on the jets must have central Chern character $r-kT_0$ in cohomology, with $k$ a nonzero integer. The minimum $c_C(m)$ is finite. A uniform bound is equivalent to algebraicity at a very general point of the graph. The three steps in (20) give an explicit polynomial index bound from a bound on the section count. Neither the rank nor $k$ needs to be prescribed.
 
 ## How to read the paper
 
@@ -22,6 +24,7 @@ The order is chosen first. [Theorem 5](paper.pdf#page=18) measures the least suc
 - [Pages 26–36](paper.pdf#page=26) treat iterated extensions of the structure sheaves of the diagonal and the deck graph with respective multiplicities $a>2b>0$. Flat deformation forces the two cubics to stay the same cyclic cubic in suitable coordinates.
 - [Pages 37–42](paper.pdf#page=37) impose equal generic Euler ranks on complexes of finite Tor amplitude over the dual numbers on the deformed fibre product of the two projections.
 - [Pages 43–46](paper.pdf#page=43) let a sheaf move in the ambient product. For the indicated normal directions, purity and annihilation of the special fibre by the ideal of the reduced union of two graphs force incompatible multiplicities. This leaves other supports and thickenings open.
+- [Pages 47–51](paper.pdf#page=47) bound rank and subbundle degrees on the fixed curve. Sum the restriction sequences along a hyperplane flag. For the converse retain the whole marked character of the surface and push a virtual bundle down a finite flat map of discs.
 
 ## Reproduction
 
@@ -36,17 +39,18 @@ sh build.sh
 The [build script](build.sh) runs two pdfLaTeX passes using [layout.tex](layout.tex).
 
 ```python
-from check import projector, incidence, mixed, branches
+from check import projector, incidence, mixed, branches, curve_bound
 
 assert projector() == (7, 2)
 assert incidence() == (20, -14, 147, 22176)
 assert mixed(1, 4) == (2016, 2016, 84525, 22176)
 assert branches() == (3, 9)
+assert curve_bound(3402)[:2] == (4915, 378)
 ```
 
 ## What the tests measure
 
-The first pair gives the norm and the rank of the projector on two test blocks. The program checks the corrections in the Chern character, the quadratic term of the polynomial, the six multipliers, two completions of the square and the two trace ratios. The rows at index four illustrate the numerical formulas. The construction gives no threshold at which the rows are realised. The checks do not prove the geometric statements.
+The first pair gives the norm and the rank of the projector on two test blocks. The program checks the corrections in the Chern character, the quadratic term of the polynomial, the six multipliers, two completions of the square and the two trace ratios. The rows at index four illustrate the numerical formulas. The construction gives no threshold at which the rows are realised. The example with a section bound of 3402 tests the recursion only. No such bound has been proved. The checks do not prove the geometric statements.
 
 ## Research roles
 

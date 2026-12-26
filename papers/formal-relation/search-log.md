@@ -13,5 +13,6 @@
 | Which surface invariants enter the incidence calculation? | cubic fourfold, lines meeting a line, primitive second cohomology | [Huybrechts, with an appendix by Ottem, Theorems 0.1 and 0.2](https://arxiv.org/abs/2108.10532) |
 | Which supports and polynomials need to be tested? | conjugate lines, six graphs, maximal minors, Hilbert polynomial | [Preceding paper, Propositions 3–5 and 12](../full-seven/paper.pdf#page=19) |
 | How does a deformation of a complex constrain each graph? | Atiyah class, trace, obstruction, semiregularity | [Buchweitz and Flenner, Sections 4–5](https://arxiv.org/abs/math/9912245) |
+| How can a count on the curve bound a twist on the product? | Castelnuovo–Mumford regularity, multiplication, generation by global sections | [Stacks Project, Tag 08A2](https://stacks.math.columbia.edu/tag/08A2), Lemmas 33.35.10–12 |
 
 The [comparison](priority.md) records how these results are used. This is a selected search and does not establish priority.

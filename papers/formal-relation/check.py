@@ -8,10 +8,12 @@
 (2016, 2016, 84525, 22176)
 >>> branches()
 (3, 9)
+>>> curve_bound(3402)[:2]
+(4915, 378)
 """
 
 from itertools import product
-from math import comb
+from math import comb, isqrt
 
 import sympy as sp
 
@@ -157,6 +159,36 @@ def branches():
     return n[0, 0], (n**2)[0, 0]
 
 
+def curve_bound(m):
+    """Genus, Euler characteristic and regularity bounds from (17)-(20)."""
+    v = 6*21**2
+    g = 1+(6*15*21+3*v)//2
+    chi = 2*v+1-g
+    require((g, chi) == (4915, 378) and m >= chi)
+    limit = isqrt(m//chi)
+    ell = m//v+1
+    steps = [ell+5]
+    require(ell*v > m and 2*g-2-(steps[0]-1)*v < -m)
+
+    def poly(t):
+        return ((21*t*t-15*t)//2+6)**2
+
+    def section(j, t):
+        b = 4-j
+        return sum((-1)**i*comb(b, i)*poly(t-i) for i in range(b+1))
+
+    for t in range(-2, 8):
+        require(section(1, t) == v*t+1-g)
+        for j in (2, 3, 4):
+            value = comb(t+3+j-1, j)
+            require(sum(comb(i+j-2, j-1) for i in range(t+4)) == value)
+    for j in (2, 3, 4):
+        a = steps[-1]
+        gap = v*comb(a+ell+j-2, j)-section(j, a-1)
+        steps.append(a+limit*max(0, gap))
+    return g, chi, steps, max(4, limit, steps[-1])
+
+
 if __name__ == "__main__":
     print("Norm and rank on the two test blocks", projector())
     print("Pure, third, quadratic and incidence coefficients", incidence())
@@ -168,3 +200,7 @@ if __name__ == "__main__":
     print("Completed squares", squares())
     print("Cubic substitution and shift", polarisation())
     print("Ratios required by the two traces", branches())
+    genus, chi, steps, bound = curve_bound(3402)
+    print("Curve genus and twisted Euler characteristic", genus, chi)
+    print("First three regularity bounds at M = 3402", steps[:3])
+    print("Final test bound at M = 3402", bound)
