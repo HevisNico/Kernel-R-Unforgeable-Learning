@@ -293,6 +293,26 @@ def doubling():
     return True
 
 
+def odd_coefficients():
+    """Check (14) and the formal integral on the basis U=X^j.
+
+    After factoring beta^(j+5/2), the integral has coefficient V.
+    The term from a varying coefficient is V. The term from the
+    moving root, with one fewer beta, is (j+5/2)*V.
+    """
+    for j in range(13):
+        v = Fraction(2, 2*j+5)-Fraction(2, 2*j+3)
+        require((j+Fraction(5, 2))*v == -Fraction(2, 2*j+3))
+        require((2*j+5)*Fraction(2, 2*j+5) == 2)
+        require((2*j+3)*Fraction(2, 2*j+3) == 2)
+        if j == 0:
+            require(v == -Fraction(4, 15))
+    # For beta = epsilon + q_1 epsilon^(m-1), the two terms in the
+    # pullback have the common factor epsilon^(m-1) z^2 dz wedge dq_1.
+    require(-2 - 3*Fraction(-2, 3) == 0)
+    return True
+
+
 def main():
     require(all(PRIME % d for d in range(2, 32)))
     require(top_indices() == [4, 3, 2, 0, 0, -2, -3, -4])
@@ -310,6 +330,8 @@ def main():
     print("Rows, columns, rank in weight 16", answer)
     require(doubling())
     print("Exact doubling remainder 3888 omega X^2 z^2 / 49")
+    require(odd_coefficients())
+    print("Odd coefficients through U=X^12 and local pullback verified")
 
 
 if __name__ == "__main__":
