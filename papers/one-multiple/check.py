@@ -78,6 +78,24 @@ def reduction():
     return tuple(sum(a * comb(b, i) for a, b in terms) for i in range(5))
 
 
+def generation_bound():
+    """Residual masses and first moments from Theorem 8.
+
+    >>> generation_bound()
+    (240, 5130, 150, 3330)
+    """
+    def weight(i):
+        return (i - 10) * (i - 11)
+
+    mass = sum(weight(i) for i in range(20)) - 4 * weight(0)
+    moment = sum(i * weight(i) for i in range(20))
+    rest = mass - weight(20)
+    first = moment - 20 * weight(20)
+    require(weight(23) > rest and first > 22 * rest)
+    require(moment > 19 * mass)
+    return mass, moment, rest, first
+
+
 def main():
     for prime in (5, 7, 11):
         nonsquare = next(t for t in range(2, prime)
@@ -101,6 +119,7 @@ def main():
     print("Central factor:", 576)
     print("Jet factors:", costs(2), costs(3))
     print("Rank polynomial at 1:", *reduction())
+    print("Generation bound:", *generation_bound())
 
 
 if __name__ == "__main__":

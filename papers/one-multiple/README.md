@@ -2,7 +2,7 @@
 
 **Kernel R · 27 December 2026 · Research note for independent review**
 
-[Paper, 26 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
+[Paper, 28 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
 
 At the Fermat cubic, can the integer in the central class $5+r\xi$ be fixed before choosing any branches? [Theorem 1](paper.pdf#page=3) gives an affirmative answer on a new sequence of three-dimensional branches. Every infinite subsequence detects every nonzero power series on the twenty-dimensional comparison. The branches meet pairwise only at zero.
 
@@ -25,6 +25,12 @@ The [earlier construction](../five-branches/paper.pdf#page=20) used four-planes 
 - [Pages 18–23](paper.pdf#page=18) use the operations at two and three to match one integral class to every branch. Choosing the paths once gives compatibility for every finite sublist. Rank reduction is performed separately.
 - [Pages 24–25](paper.pdf#page=24) reduce the return of a bundle to nine generating sections after a fixed twist on infinitely many individual branches. The sections must extend on the branch. This boundedness remains open.
 
+## Why a new choice of bundle matters
+
+[Theorem 8](paper.pdf#page=26) computes a sharp cost for the ordered rank reduction. Start at rank eight. In order of increasing exponent, add copies of $L^{-i}$ or divide by subbundles made of those copies, with $L=\mathcal O(kH)$. Keep every intermediate rank at least four and finish with the initial class minus three trivial summands. Global generation of the resulting rank-five bundle after twisting by $nH$ forces $n\ge21k$.
+
+The [three quotients](paper.pdf#page=23) attain equality when the starting bundle twisted by $kH$ is generated. Thus even for the compatible classes in Theorem 1 we can choose representatives on growing finite prefixes with strictly increasing least generating twists. The proof does not rule out a different choice with a bounded twist.
+
 ## Reproduction
 
 Run in this directory with Python 3.10+ and TeX Live.
@@ -36,11 +42,12 @@ sh build.sh
 ```
 
 ```python
-from check import costs, degree_count, reduction
+from check import costs, degree_count, generation_bound, reduction
 
 assert (degree_count(1), degree_count(2)) == (20, 210)
 assert costs(2) == (4 * 12 * 28)**2
 assert costs(3) == (18 * 72 * 234)**2
+assert generation_bound() == (240, 5130, 150, 3330)
 assert reduction() == (-3, 0, 0, 0, 0)
 ```
 

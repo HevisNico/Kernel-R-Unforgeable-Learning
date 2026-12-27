@@ -14,6 +14,10 @@ For each test vector, the two rational reflections into the starting four-plane 
 
 The central comparison uses the averaging in the preceding paper. The integral step uses the second Bloch map and Riemann–Roch without denominators. We then apply the relative symbol calculation at two different Adams operations. This moves the remaining torsion errors to two elements of one group on the full jets, independently of the number of branches.
 
+## A sharp cost of the ordered rank reduction
+
+[Can the rank stay at five?](../fixed-rank/paper.pdf#page=4) gives the six exponents and the polynomial identity. It also bounds a section count on a curve from below for that construction. [Theorem 8](paper.pdf#page=26) studies generation on the entire fourfold. The constant 21 is forced for every ordered list of powers satisfying the rank and class conditions. The proof tests the first four moments of the rank sequence against two polynomials and uses the determinant when the rank at step twenty is exactly five.
+
 ## What is still required
 
 The rank reduction is the one in [the earlier construction](../two-branches/paper.pdf#page=17). It does not bound the twist required to generate the new bundles. The [nine-section test](paper.pdf#page=24) shows why even a bound on an infinite subsequence would matter. The proof allows the central representatives on that subsequence to be different.
