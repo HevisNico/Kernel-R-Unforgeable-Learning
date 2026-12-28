@@ -1,0 +1,350 @@
+\input{layout}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Ball}{\mathcal B}
+\newcommand{\codeurl}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/papers/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+When must a common signal\\depend on local randomness?\par}
+\vspace{5pt}{\large\itshape The communication cost of sampling a noisy linear code\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}28 December 2026}
+\par
+\sect{Abstract}
+A network must reproduce a distribution on $n$ labelled bits. It has independent sources, each accessible to a bounded number of sites, and a single broadcast. Sites may consult a bounded number of earlier outputs, adaptively and at any distance. The total depth can grow with $n$.
+
+The target is a uniform word of a random binary linear code of rate $R$, followed by independent flips of probability $p$. Assume $R<1-h_2(p)$. A flip of rate $r\le p$ is compulsory at each site after the broadcast. The code is known to everyone. How much must the broadcast say?
+
+\boxline{With high probability over the code, a broadcast independent of the sources costs $R$ bits per site. A coordinator who sees the sources can reduce this cost to
+\[
+ \min\{R,\ 1-R-h_2((p-r)/(1-2r))\}.
+\]
+Below either threshold by a fixed margin, the best total variation error tends to one exponentially. One local binary draw per site suffices above threshold.}
+
+The converse uses a list bound uniform over causal networks with arbitrary source alphabets. Repeatedly replacing a few outputs by fair bits controls rare events even when the coordinator chooses which network to run after seeing the sources. We also obtain a trade-off for entropy and mutual information, and a Gaussian transition when $r=0$.
+
+\scap{The claims in this draft await independent review. The examples concern statistical simulation. They do not establish which mechanism produced an individual record.}
+
+\pg{What is observable?}
+All logarithms are to base two unless written $\ln$. Take $C$ uniformly from the $k$-dimensional subspaces of $\bb^n$. Once drawn, $C$ is fixed. Write $P_t$ for the law of a uniform $W\in C$ plus independent Bernoulli$(t)$ bits, with addition in $\bb$. The target is $P_p$. Only the final labelled vector is compared, using total variation $\frac12\sum_y|P_p(y)-Q(y)|$.
+
+\sect{One broadcast and a sequence of writes}
+A simulator starts with a finite family $U$ of independent sources, of arbitrary standard Borel types. Let $Z$ be a discrete common message. A local draw may have an arbitrary bias. A coordinator may use fresh private randomness. In the \emph{oblivious} model $Z$ is independent of $U$. In the \emph{informed} model the coordinator sees $U$ before choosing $Z$. In both cases the later flips $E_i$ are independent Bernoulli$(r)$ bits independent of $(U,Z)$.
+
+For each possible $z$, fix an order of the sites. At site $i$ the simulator writes
+\[
+             X_i=f_{i,z}(U_{N_i},\text{earlier reads}),\qquad
+             Y_i=X_i+E_i.
+\]
+Only the value $Y_i$ can be read later. Each site has access to a fixed set of at most $D$ sources and each source is available directly to at most $F$ sites, for that $z$. The sets may depend on $z$. For fixed local inputs the rule is a decision tree of depth at most $d$ on earlier $Y$ bits. All rules are measurable. The integers $D,F\ge1$ and $d\ge0$ are fixed. Unused sources are allowed.
+
+\sect{What the budget covers}
+We charge $b=\log|\operatorname{supp}Z|$ bits, with integer budgets when convenient. Design, computation, read distance and the size of source alphabets are free. Rules may depend on $C$. An auxiliary store carried across writes, an order chosen from the sources outside $Z$, or access to a future $E_i$ would enlarge the model.
+
+\boxline{A fixed-radius source rule on a bounded-degree graph is included. The bounds allow the simulator to choose the graph itself. Even the order and the full set of possible read addresses may change with the message.}
+
+\pg{A cost that depends on when noise enters}
+Write $h=h_2$ for binary entropy, with $h(0)=0$. Fix $0\le r\le p<1/2$. Let $k/n\to R$ with $0<R<1-h(p)$ and put
+\[
+       s=\frac{p-r}{1-2r},\qquad g=1-R-h(s)>0 .
+\]
+An independent flip of rate $s$ followed by one of rate $r$ gives rate $p$.
+
+\boxline{\key{Theorem 1} For each fixed set of bounds on page 2 and each fixed margin $\eps>0$, the following statements hold with probability tending to one over $C$. The thresholds in bits per site are
+\[
+        B_{\rm obl}=R,\qquad B_{\rm inf}=\min\{R,g\}.
+\]
+In each model, $b/n\le B-\eps$ implies error at least $1-2^{-\Omega(n)}$ for every simulator. With $b/n\ge B+\eps$ there is a simulator with error $2^{-\Omega(n)}$ or less, using $D=F=1$ and $d=0$.}
+
+\sect{One target, several costs}
+Take $R=0.60$ and $p=0.04$. The law presented to the observer is the same in every row. The timing restriction concerns the equipment available to reproduce it.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Coordinator & $r$ & $s$ & Bits per site\\
+\midrule
+Oblivious & any allowed & varies & 0.6000\\
+Informed & 0 & 0.0400 & 0.1577\\
+Informed & 0.02 & 0.0208 & 0.2539\\
+Informed & 0.04 & 0 & 0.4000\\
+\bottomrule
+\end{tabular}
+\end{center}
+At a budget of $0.20$ bits per site, an informed simulator with $r=0$ succeeds. An oblivious one fails, as does an informed simulator with $r=0.02$ or $0.04$. Thus an independent signal can be excluded from a budgeted model even though the observer has no direct access to any source.
+
+\scap{Page 10 quantifies the information the signal must carry about local draws. Page 11 treats a transition where fixed margins are no longer sufficient. Page 12 compares targets with identical small marginals.}
+
+\pg{Two ways to generate the record}
+\key{Send the word} Broadcast a uniform index among the $2^k$ codewords. At each site add an independent private Bernoulli$(s)$ bit. The compulsory flip completes the exact simulation.
+
+\sect{Use the message to adjust the local draws}
+Fix an integer $0\le b\le n-k$. Extend $C$ to a subspace $C'=C\oplus A$ of dimension $k+b$. In an ideal experiment draw $X\sim P_s$ and $Z$ uniformly in $A$, independently. Put $U=X+Z$. Its law is a uniform word of $C'$ plus noise of rate $s$.
+
+In the actual experiment the $U_i$ are independent fair bits. Given $U$, draw $Z$ from the ideal conditional distribution, using an arbitrary rule off its support. Broadcast its $b$ coordinates in a basis of $A$. Each site adds $Z_i$ to its own $U_i$. Applying the same conditional kernel and then the same last flips bounds the error by
+\[
+             \|\Law_{\rm ideal}(U)-\Un_n\|_{\TV},
+\]
+where $\Un_n$ denotes the uniform law on all words. No output reads are needed.
+
+\sect{A smoothing estimate}
+Choose $C'$ uniformly among extensions so it is marginally uniform. Put $m=n-k-b$. With $N$ the independent noise vector of rate $s$, set $S_s=-\log P_N(N)$, where $P_N$ is its mass function. The bound equals the distance of $N\bmod C'$ from uniform on $2^m$ cosets. For any $a>0$, except with probability at most $2^{-a/2}$ over the pair, it is at most
+\[
+                       \Pr(S_s<m+2a)+2^{-a/2}.                         \tag{1}
+\]
+Indeed retain atoms of mass at most $2^{-m-2a}$. Two distinct words collide in the quotient with probability $(2^{k+b}-1)/(2^n-1)\le2^{-m}$. Expanding squares, the expected squared $\ell^2$ distance to the uniform submeasure of equal mass is at most the sum of squared retained masses, at most $2^{-m-2a}$. Cauchy--Schwarz and Markov give (1), charging the discarded mass once.
+
+Hence with at least the same probability over $C$ a suitable extension exists. For $b\le n-k$ with $b/n>g$ by a fixed margin choose $a$ a small positive multiple of $n$. By Hoeffding, a fixed linear deviation of $S_s$ from $nh(s)$ has exponentially small probability. A budget of at least $n-k$ bits allows the full complement and zero error, including for $s=0$. This proves achievability.
+
+\pg{A uniform bound on rare outputs}
+The converse needs a probability small enough to survive a union over all possible messages. In this section hold one message fixed and use the original product law of $U$. Let $Q$ denote the resulting law of $(X,Y)$. The compulsory rate $r$ is fixed.
+
+Let $T\subseteq\bb^n$ be nonempty and fixed independently of $C$. Set $a=n-k-\log|T|$. Use any measurable randomized rule on $(X,Y)$ to return a label $c\in C$ or abstain. A label is allowed only if $X\in c+T$. Denote the probability of label $c$ by $q_c$. The rule may depend on $C$.
+
+\boxline{\key{Lemma 2} Fix $\xi>0$. With probability tending to one over $C$, simultaneously for every such $Q$ and rule, there is a list $L\subseteq C$ with
+\[
+       |L|\le 2^{\xi n},\qquad \sum_{c\notin L}q_c\le 2^{-a+O(\log n)}.
+                                                                    \tag{2}
+\]
+The constant depends only on the fixed bounds and $\xi$. The list may depend on the law and the rule. Abstentions are excluded from the sum.}
+
+\sect{A weighted rank argument}
+First consider any collection of at most $2^{K n\log n}$ nonnegative weight arrays $w(x)$ on $\bb^n$, each fixed independently of $C$ with $\sum_xw(x)\le |T|$. For $j$ linearly independent words the probability that all belong to $C$ is zero for $j>k$, and otherwise
+\[
+                 \prod_{i=0}^{j-1}\frac{2^k-2^i}{2^n-2^i}\le 2^{-j(n-k)} .
+\]
+Thus the expected sum of products of weights over ordered independent $j$-tuples in $C$ is at most $2^{-aj}$. If every subspace spanned by fewer than $j$ words in $C$ leaves weight greater than $B$ outside, successive choices outside the current span give a sum greater than $B^j$.
+
+Take $j=\lfloor\gamma n\rfloor$ with small fixed $\gamma>0$. Markov's inequality and a union bound give, simultaneously, lists of size at most $2^{\gamma n}$ leaving weight at most $B=2^{-a+K'\log n}$, for sufficiently large $K'$ depending on $K,\gamma$. This also works when $j>k$ by listing all of $C$.
+
+\pg{Sampling a finite table for each source}
+\sect{Counting the possible laws}
+Fix an integer $l$ independent of $n$. For every used source draw a table of $l$ independent values of that source. Draw the tables independently. Conditional on the tables, select an index uniformly and independently for each source, using that same entry everywhere it is read. Generate fresh flips as usual. Denote the conditional law by $V$. Averaging over the tables gives $Q$ exactly.
+
+There are at most $Dn$ used sources after renaming. Specify the order and incidence sets and, for each site and tuple of at most $D$ indices, one binary tree of depth at most $d$. Its internal nodes name earlier positions and its leaves are bits. There are at most $2^{O(n\log n)}$ such descriptions for fixed $l,D,d$. This bound counts laws even if a single source takes values in a continuum.
+
+Apply page 5 to $w(c)=V(X\in c+T)$ for all ambient $c$. The sum is $|T|$. Consequently every such $V$ has a list of size at most $2^{\gamma n}$ leaving label mass at most $B$. The same high probability event works for all labelling rules since the weights disregard the rule.
+
+\sect{Two executions using the same tables}
+Draw two conditionally independent executions given the tables. Reveal the indices and selected entries of the first execution, its flips and its label, leaving the unused entries hidden. The set of sources with identical indices in the second execution consists of independent selections of probability $1/l$. Let $A$ contain exactly the sites incident to those sources. For any fixed $\lambda>0$, we may choose $l$ so large that
+\[
+                  \Pr(|A|>\lambda n)\le 2^{Dn}l^{-\lambda n/F}\le2^{-3n}.
+\]
+
+Write $Q^A$ for the law with each pre-flip bit in $A$ replaced by a fresh independent fair bit. This is still an allowed network. Given the revealed data and the colliding indices, the second execution has law dominated by $2^{|A|}Q^A$. Indeed, draw all unaffected source values and fresh flips. In the cut experiment each replacement can reproduce the required bit with probability $1/2$. When all do, the same later reads occur, including adaptive ones. This argument also applies after the identical randomized labelling rule.
+
+\pg{Why averaging the lists works}
+The list for a table can change when a table entry changes. Averaging the masses on these lists directly would lose the exponent in (2). Instead we improve a uniform bound a fixed number of times.
+
+Let $J=\lceil 2/\gamma\rceil$. Choose $\gamma<1/8$ and $0<\lambda<\gamma/2$ so that $4\gamma+Jh(\lambda)<\xi$. Fix $l$ by page 6, then $K'$ by page 5. Work on the event obtained there. If $B\ge1$ there is nothing to prove. Otherwise $2^{-n}\le B<1$.
+
+\sect{One improvement}
+Suppose every allowed law and label rule has a list of size at most $m_j$ leaving at most $u_j$ label mass, where $u_j\ge B$. Start with $m_0=0$ and $u_0=1$.
+
+For a given $Q$ and rule, take the union of the current lists for $Q^A$, $|A|\le\lambda n$. For each $A$ include also all remaining labels with mass greater than $u_j2^{-4\gamma n}$ under $Q^A$, at most $2^{4\gamma n}$ more. Thus the new size is bounded by
+\[
+           m_{j+1}=2^{nh(\lambda)}(m_j+2^{4\gamma n}).
+\]
+If the first execution returns $c$ outside this union, the conditional probability of the same label in the second execution is at most
+\[
+           2^{\lambda n}u_j2^{-4\gamma n}+2^{-3n}\le u_j2^{-3\gamma n}
+\]
+for large $n$. This probability is the conditional mean of the label mass $v_c$ under the random table law $V$, given the first execution as on page 6. By Markov, the conditional failure probability is at most $2^{-\gamma n}$. Thus at least half the probability of returning an outside label remains when we require $v_c\le u_j2^{-2\gamma n}$.
+
+For fixed tables, the mass of all labels satisfying that last bound is at most $2^{\gamma n}u_j2^{-2\gamma n}+B$, by their own table list. Hence we may take
+\[
+                   u_{j+1}=2\cdot 2^{-\gamma n}u_j+2B.
+\]
+After $J$ rounds, $m_J\le J2^{(4\gamma+Jh(\lambda))n}\le 2^{\xi n}$ and $u_J\le 5B$ for large $n$. Absorb the factor five in (2).\proofend
+
+\pg{Noise that arrives after the decision}
+An informed coordinator may choose its message after seeing every local draw. It cannot yet see $E$. Fix $U,Z$ so all public decision trees and the order are fixed. The following estimate distinguishes the noise already present in $X$ from what will happen during the writes.
+
+\boxline{\key{Lemma 3} Choose constants $\delta,\eta>0$ with $s+\delta<1/2$, $\eta<(1-2r)\delta$, $p+\eta<1/2$ and $R+h(p+\eta)<1$. With high probability over $C$, uniformly over all frozen programs,
+\[
+ \Pr_E\{\exists c\in C:\ \dist(Y,c)\le n(p+\eta),\
+                  \dist(X,c)> n(s+\delta)\}\le2^{-\Omega(n)}.        \tag{3}
+\]
+Here $\dist$ is Hamming distance.}
+
+\sect{One centre}
+For a fixed program and ambient word $c$, let $w(c)$ be the probability of the indicated event for this $c$. Just before flip $i$, the pre-flip disagreement $\ind\{X_i\ne c_i\}$ is known. The conditional mean of the post-flip disagreement is
+\[
+                     r+(1-2r)\ind\{X_i\ne c_i\}.
+\]
+On the event defining $w(c)$, the sum of observed disagreements falls below the sum of their conditional means by at least $n((1-2r)\delta-\eta)$. The conditional Hoeffding bound for increments of range one gives
+\[
+              \max_c w(c)\le \exp\{-2n((1-2r)\delta-\eta)^2\}.
+\]
+This holds when earlier flips affect the later choices of $X_i$.
+
+\sect{All centres and all programs}
+The sum over the ambient space is at most the volume of a ball of radius $\lfloor n(p+\eta)\rfloor$, hence at most $2^{nh(p+\eta)}$. The number of frozen programs is $2^{O(n\log n)}$. Use the weighted rank argument on page 5 for this volume, taking $\gamma$ small enough that $2^{\gamma n}\max_c w(c)$ is exponentially small. The weight outside the list is exponentially small as well. A union over centres gives (3).\proofend
+
+The bound survives averaging over any joint law of $(U,Z)$ independent of the flips. The fixed order for each $z$ was used to count the programs.
+
+\pg{Proof of the converse}
+Fix a typical code satisfying Lemmas 2 and 3. Use a maximal coupling of the real simulator and the target, so the probability of equal delivered words is one minus their total variation distance. Whenever the words agree, use the same posterior draw of the target word $W$ given the delivered vector. This can be done by coupling the delivered words first, then drawing the simulator internals and the target centre conditionally and independently given those words. Extend the posterior arbitrarily off the target support.
+
+\sect{Which centre could account for a match?}
+Under the target, $\dist(Y,W)\le n(p+\eta)$ except with exponentially small probability. By (3), apart from another exponentially small event a match therefore returns a valid label under the following simulator rule. Draw the posterior centre $c$ given $Y$ and keep it only if $\dist(X,c)\le n(s+\delta)$.
+
+For each $z$, let $Q_z$ be the experiment that fixes the message to $z$ and draws $U$ from its original product law. In the informed case this can differ from conditioning on $Z=z$. Apply (2) to $Q_z$ with $T$ the ball of radius $\lfloor n(s+\delta)\rfloor$ about zero. Obtain lists $L_z$ of size at most $2^{\xi n}$ with residual label mass at most
+\[
+                    B_n=2^{-n+k+nh(s+\delta)+O(\log n)} .
+\]
+
+\sect{Two ways a match can occur}
+For each $z$ a match on its list has probability at most $2^{\xi n-k}$ because the target centre is uniform. In the oblivious case the total probability of an off-list label is at most $B_n$ by averaging. In the informed case, for each fixed $z$ the joint probability of choosing $z$ and returning an off-list label is at most $B_n$. Indeed the choice probability given the sources is at most one. For a budget of $b$ bits we obtain
+\[
+ 1-\TV \le 2^{b+\xi n-k}+
+ \begin{cases}
+ B_n & \text{oblivious},\\
+ 2^b B_n & \text{informed}
+ \end{cases}
+ +2^{-\Omega(n)}.                                                   \tag{4}
+\]
+Choose $\xi,\delta$ sufficiently small for the stated margin, then $\eta$ as in Lemma 3. Both terms vanish exponentially. This completes Theorem 1.\proofend
+
+\pg{How much must the coordinator know?}
+Keep $0<R<1-h(p)$. Replace the bound on message count by two asymptotic budgets, $H(Z)\le nL+o(n)$ and $I(Z;U)\le nJ+o(n)$. Private randomness used solely by the coordinator is excluded from $U$. Overlap means one minus total variation.
+
+\boxline{\key{Theorem 4} For every admissible sequence, overlap is at most the following value up to $o(1)$ in probability over $C$. An admissible sequence attains it. Maximize $x+y$ subject to
+\[
+  x,y\ge0,\quad x+y\le1,\quad Rx+gy\le L,\quad gy\le J .
+\]
+In particular, when $g<R$ and $g\le L<R$, vanishing error requires
+\[
+                J\ge g\,\frac{R-L}{R-g},
+\]
+and the bound is attainable.}
+
+\sect{Why a rare long message still has a cost}
+In the coupling on page 9, let $x_n,y_n$ be the probabilities of matched, valid labels on and off their respective lists. Their sum differs from overlap by at most an exponentially small term. For each fixed $z$ the subprobabilities are bounded by $2^{\xi n-k}$ and $B_n$. Conditioning on the three outcomes (on, off, other) and using the maximum atom bound on entropy gives
+\[
+ H(Z)\ge x_n(k-\xi n)+ y_n\log(1/B_n)-\log 3.
+\]
+Indeed the first two normalization terms sum to $x_n\log x_n+y_n\log y_n$, at least $-\log 3$ by the entropy bound for three outcomes.
+
+Under the product of the actual marginals of $Z$ and $U$, an off-list label has probability at most $B_n$. Under the actual joint law its probability is at least $y_n$. By data processing through the simulator and this event,
+\[
+                 I(Z;U)\ge y_n\log(1/B_n)-1 .
+\]
+Take limit points and send $\xi,\delta$ to zero. Equivalently, for any fixed gap from the stated bound first fix small slacks and use the simultaneous high probability event for those slacks.
+
+\sect{Attainment}
+Choose the two constructions of page 4 with independent branch probabilities $x,y$. On the remaining branch send a constant. Include the branch tag in $Z$. Its entropy is at most $\log 3$ and it is independent of the sources. Each source can hold both a fair bit and an independent rate-$s$ bit. Only the extension scheme needs mutual information. Approach $g$ from above by a diagonal choice of margins, using $n-k$ bits directly for $s=0$. Convexity of total variation gives overlap at least $x+y-o(1)$.\proofend
+
+\pg{The transition when all noise is optional}
+Drop the rate restriction. Now $r=0$, $0<p<1/2$ and $0\le b\le k-\eps n$ is an integer budget with fixed $\eps>0$. Write $\Delta$ for the infimum total variation error, $u=0$ in the oblivious case and $u=b$ in the informed case. Set $m=n-k-u$ and $S_p=-\log P_N(N)$ at the independent rate-$p$ noise vector $N$.
+
+\boxline{\key{Theorem 5} For a sufficiently large constant $A$, with high probability
+\[
+ \Pr(S_p<m-A\log n)-o(1)\le\Delta\le
+ \Pr(S_p<m+A\log n)+o(1).
+\]
+Thus if $k+u=n(1-h(p))+t\sqrt{nV_p}+o(\sqrt n)$, then
+\[
+        \Delta\longrightarrow\Phi(-t),\qquad
+        V_p=p(1-p)\log^2((1-p)/p),
+\]
+in probability, where $\Phi$ is the standard normal distribution function.}
+
+\sect{Proof}
+If $u\ge n-k$, use the full complement for exact simulation. Otherwise apply page 4 with extension size $u$ and $a=(A/2)\log n$. When $u=0$ simply output uniform bits.
+
+For the converse use $T=\{e:-\log\Pr(N=e)<m-A\log n\}$. An empty set gives the trivial lower bound. Otherwise $|T|\le 2^m n^{-A}$. As $X=Y$, the posterior label kept for $Y+c\in T$ has probability $\Pr(N\in T)$ of being retained under the target. Lemma 2 with $\xi<\eps/2$ gives residual mass at most $2^{-u}n^{-A+O(1)}$. The constant in $O(1)$ is independent of $T$ and $A$. Applying the two counts of page 9 to retained labels gives
+\[
+          \Delta\ge \Pr(N\in T)-2^{b+\xi n-k}-n^{-A+O(1)} .
+\]
+The normal limit follows from the central limit theorem for $S_p$.\proofend
+
+\sect{What happens above the transition?}
+If $k/n>1-h(p)$ by a fixed margin, uniform private bits alone attain exponentially small error by (1), even with compulsory flips. For an oblivious coordinator the Gaussian limit extends to any $r\le p$. Absorb the compulsory flips into private sources in the converse, increasing $D$ by one. Uniform bits still give the upper bound. The informed case with compulsory noise and the regime $k-b=o(n)$ need separate analysis.
+
+\pg{Why the expanding fraction cannot price a target}
+A large expanding fraction gives a network room to hide information. To see the limitation of that statement for a prescribed law, compare two targets of the same entropy on the very same allowed graph. Take $p=r=0$.
+
+\boxline{\key{Proposition 6} For infinitely many $n$ there are two uniform binary subspace laws of the same dimension $k$, both uniform on every set of at most $\alpha n$ sites for a fixed $\alpha>0$. One uses no broadcast, three sources per site and eight sites per source. The other requires $k-o(n)$ broadcast bits even with an informed coordinator, for any fixed bounds of page 2.}
+
+\sect{A sparse construction}
+For $8\mid n$ take three independent uniform partitions of the sites into groups of eight. Each group in each partition gets an independent fair bit. A site reports the sum of its three bits. The image is a subspace, of dimension $n/8\le k\le3n/8$ since the first layer alone has rank $n/8$.
+
+A nonempty parity of $t$ sites vanishes identically only if it meets every group evenly. Then $t$ is even. For one partition, pair those $t$ sites within their groups. There are at most $t^{t/2}$ pairings. Exposing partners successively, the chance for a prescribed pairing is at most $(7/(n-t))^{t/2}$. The expected number of forbidden sets of size $t$ is at most
+\[
+   \binom nt\left(\frac{7t}{n-t}\right)^{3t/2}
+             \le (K\sqrt{t/n})^t\qquad(t\le n/2)
+\]
+for an absolute $K$. Sum first through $\sqrt n$ and then through $\alpha n$ with $K\sqrt{\alpha}<1/2$. This gives $o(1)$. Absence of such parities is equivalent to uniform projections.
+
+\sect{A dense construction}
+Pass to a subsequence where $k/n$ converges. For a random subspace of that dimension the expected count of forbidden sets is at most $2^{nh(\alpha)-k}$ by testing membership in its orthogonal complement. Shrink $\alpha$ if needed. Theorem 1 gives the cost since $R\le3/8$. A slow diagonal choice covers every fixed integer bound. Both models can use the graph joining group members, with edges of a bounded-degree expander added. This gives expanding fraction one. The converse already allows any wiring.\proofend
+
+\pg{Why the number of records matters}
+A single record here has $n$ sites. Repeating a fixed target many times and coordinating across repetitions is a different resource, as in the distributed sampling model of Kurri, Prabhakaran and Sarwate \cite{kps}. Even two independent target records can change the price per record.
+
+\sect{Two records for the price of one}
+Take $n=2k$ and $p=r=0$. Consider two copies with separate public reads within each copy. Use one informed broadcast and independent local draws. For a typical $C$, one copy already requires $k-o(n)$ bits by Theorem 1. The same lower bound holds for the pair by projection. A coordinator for the first copy can generate the second copy's independent draws as private randomness.
+
+In fact $k$ bits suffice for the pair for every $C$. Choose a complement $A$ and a bijection $\phi:A\to C$. Draw $U$ uniformly from independent local bits at the second copy. Write $U=W+Z$ in $C\oplus A$. Broadcast the index of $Z$. The first copy writes $\phi(Z)$ and the second writes $U+Z$. These are independent uniform words of $C$ because the two components of a uniform vector in a direct sum are independent. The usual one-record converse applied to length $2n$ would require a random subspace of that length. The repeated code $C\times C$ has special structure.
+
+\sect{Finite checks}
+The companion program \texttt{check.py} enumerates two independent entries per local source in a five-site network. Among 65,536 conditional atom comparisons it finds 4,864 positive equalities with nonempty cut. It checks the mean distance identity at all 32 centres and the weighted tuple argument on all 155 subspaces of dimension three in five bits.
+
+The second program, \texttt{protocols.py}, checks the posterior adjustment and both noise stages in 36 cases. With four shifts, $r=1/10$ and $s=1/4$, the actual error is $2/25$ and the smoothing upper bound is $1/8$. It also runs 2,728 quotient checks, including the sign of the information cutoff in (1). The two-record check gives every ordered pair once. Exact checks use rational arithmetic. The rate table uses floating point.
+
+\scap{The checks illustrate proof steps. The high probability statements, the converse exponents and the Gaussian limit depend on the arguments above. No finite data from a physical cell were used.}
+
+\pg{Which part needs review?}
+\sect{Coordination}
+Kurri, Prabhakaran and Sarwate \cite{kps} already distinguish an oblivious coordinator from one who sees the shared sources. In particular their Theorem 6 treats disjoint sources with an omniscient coordinator in the repeated sampling problem. Here a single random subspace grows with the number of sites. An earlier public output can influence arbitrarily many later sites, and the final noise enters one write at a time. Page 13 illustrates why a single draw and repeated draws cannot be interchanged.
+
+\sect{Sampling and smoothing}
+Lovett and Viola \cite{lv} rule out sampling good codes by bounded-depth circuits. Byramji et al. \cite{bkmo} derive explicit hard distributions for several restricted models. Our restriction is on direct access to sources and earlier outputs. Depth is unrestricted and our hard code is random. We give no explicit deterministic family of hard codes.
+
+The quotient calculation on page 4 uses classical random binning. See Hayashi and Watanabe \cite{hw}, in particular their second-order result, and Yagi \cite{yagi} for channel resolvability. The normal curve for extracting uniform bits from noise is established. The question here is whether the entire class on page 2 can beat the error of the quotient construction.
+
+\sect{The converse}
+The independent-tuple argument is a weighted form of the classical rank method discussed in \cite{ghk}. Rosset, Gisin and Wolfe \cite{rgw} study finite hidden-variable cardinalities. We require a small description \emph{and} control of an exponentially small residual probability. The points to check are the repeated list bound on pages 6--7, the use of compulsory noise on page 8 and the distinction between fixing a message and conditioning on it on page 9.
+
+\sect{Returning to Kernel R}
+The \codeurl{cycle-observations}{cycle paper} already asks what observations force about a hidden graph. The \codeurl{shared-randomness}{shared randomness paper} optimizes what graphs can hide, while \codeurl{memory-and-sampling}{memory and sampling} charges reads of a common tape. Here the law is prescribed. Page 12 shows why even a graph with maximal expanding fraction does not settle the cost. The argument does not address the smallest expanding fraction compatible with arbitrary cycle ranks.
+
+\pg{Sources and scope}
+\begingroup\small\linespread{1.13}\selectfont
+\setlength{\parskip}{4pt}
+\renewcommand{\refname}{}
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\bibitem{kps} G. R. Kurri, V. M. Prabhakaran and A. D. Sarwate.
+\arx{1908.08407}{Coordination through shared randomness}. See the two coordinator models and Theorem 6.
+\bibitem{lv} S. Lovett and E. Viola.
+\href{https://www.khoury.northeastern.edu/home/viola/papers/LoV.pdf}{Bounded-depth circuits cannot sample good codes}.
+\bibitem{bkmo} F. Byramji, D. M. Kane, J. Morris and A. Ostuni.
+\arx{2604.26179}{Hard-to-sample distributions from robust extractors}.
+\bibitem{hw} M. Hayashi and S. Watanabe.
+\arx{1503.04371}{Uniform random number generation from Markov chains}. See Theorem 18.
+\bibitem{yagi} H. Yagi. \arx{1701.08362}{Channel resolvability theorems for general sources and channels}.
+\bibitem{ghk} V. Guruswami, J. H{\aa}stad and S. Kopparty.
+\href{https://www.cs.cmu.edu/~venkatg/pubs/papers/rand-lin-ld.pdf}{On the list-decodability of random linear codes}. See the discussion of the earlier independent-vector bound.
+\bibitem{rgw} D. Rosset, N. Gisin and E. Wolfe.
+\arx{1709.00707}{Universal bound on the cardinality of local hidden variables in networks}.
+\bibitem{ch} R. Chaves et al.
+\arx{1407.2256}{Inferring latent structures via information inequalities}.
+\bibitem{fz} N. Finkelstein et al.
+\arx{2107.07087}{Entropic inequality constraints from $e$-separation relations in directed acyclic graphs with hidden variables}.
+\end{thebibliography}
+\endgroup
+
+\sect{Limits of inference}
+Information inequalities can constrain latent explanations \cite{ch,fz}. Our conclusions require resource bounds and a target law. Even a forced dependence between $Z$ and $U$ need not identify a unique history. If a single source may reach every site, it can supply the entire codeword. If a site can read all earlier values, at $r=0$ one may simply sample successive conditional laws.
+
+\sect{Research roles and AI use}
+\small
+Kernel R posed the question of what collective observations can force about hidden causes. ChatGPT (OpenAI), with multiple model instances, proposed the mathematical setting and results, wrote the proofs and programs, and examined related work. The targeted search does not establish priority. Model-assisted checks are not independent scientific review. These claims have not been formalized in Lean.
+\end{document}
