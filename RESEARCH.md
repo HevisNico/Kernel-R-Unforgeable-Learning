@@ -322,6 +322,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[Can the two kernels move together?](papers/two-kernels/paper.pdf)** · [Guide and checks](papers/two-kernels/README.md). Two relative extension sheaves of ranks five and four give the full similarity of multiplier seven at rank fourteen. The third sheaf Ext carries a separate trace. For any positive multiplicities a flat deformation of a sheaf filtered at zero by both terms forces the cyclic diagonal, even over local Artin rings. At the ratio two to one the singularities also exclude slope semistability for every product polarisation.
 
+**[What does one square at the nodes detect?](papers/one-square/paper.pdf)** · [Guide and checks](papers/one-square/README.md). Vary one cubic and append a single column of squared critical velocities weighted by a top form. On the very general pair of multiplier seven a rank increase gives the correspondence. Varying both cubics then recovers the tangent to the period graph. At the cyclic centre nine top forms give a common radical of codimension 52 and a test for continuing all nodes. No divisor meeting the continuation test is known.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
