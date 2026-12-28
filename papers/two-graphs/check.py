@@ -128,6 +128,20 @@ def branches(m, c):
     return mu, ranks
 
 
+def precision(n, h):
+    """Precision in the three-graph test, including the first excluded order.
+
+    >>> precision(3, 1)
+    (4, 5)
+    """
+    require(0 < 2*h <= n and 2*n < 7*h)
+    order = 2*n-2*h
+    p = order+1
+    require(n < p <= min(5*h, n+3*h))
+    require(p+2*h == 2*n+1 and p+n >= 2*n+1)
+    return order, p
+
+
 def main():
     for d in range(1, 21):
         consecutive(d)
@@ -150,6 +164,9 @@ def main():
         branches(m, c)
     print("Three trace coefficients:", branches(1, 0)[0])
     print("Multiplicity triples:", 50*50)
+    pairs = [precision(n, h) for h in range(1, 101)
+             for n in range(2*h, (7*h+1)//2)]
+    print("Three-graph precision pairs:", len(pairs))
 
 
 if __name__ == "__main__":

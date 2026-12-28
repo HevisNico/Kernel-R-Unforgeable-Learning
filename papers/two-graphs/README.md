@@ -2,7 +2,7 @@
 
 **Kernel R · 28 December 2026 · Research note for independent review**
 
-[Paper, 19 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
+[Paper, 21 pages](paper.pdf) · [LaTeX](paper.tex) · [Earlier work](priority.md) · [Search notes](search-log.md) · [Exact checks](check.py) · [Results](checks.txt)
 
 On the square of a smooth cyclic cubic fourfold take a sheaf filtered by the structure sheaves of the diagonal and a deck graph, in any order. Suppose the multiplicities $a,b$ are positive and unequal. Can the sheaf deform on the product while the two cubics leave the common cyclic family?
 
@@ -25,7 +25,8 @@ The lifts in the first two rows are examples with two separate cubes in the bran
 - [Pages 10–11](paper.pdf#page=10) select a spectral subspace if the matrices appear too early. Its two dimensions must agree, while its traces require the original ratio.
 - [Pages 12–14](paper.pdf#page=12) recover the two separate cubes and find a nonzero eigenvalue in an error whose leading coefficient must be nilpotent. Page 14 also gives the shorter test for a split sum.
 - [Pages 15–16](paper.pdf#page=15) construct the lifts using multiplication and differentiation on consecutive symmetric powers.
-- [Pages 17–18](paper.pdf#page=17) add the same positive number of copies of all three graphs. With split special fibre and first departure at order two, a second trace forces the square of the leading quadric to vanish in the Jacobian ring. Arbitrary ramification remains open for this test.
+- [Pages 17–18](paper.pdf#page=17) add the same positive number of copies of all three graphs. With split special fibre and first departure at order two, a second trace forces the square of the leading quadric to vanish in the Jacobian ring.
+- [Pages 19–20](paper.pdf#page=19) extend this test to first departure at order $n$ when a leading quadric is nonzero and the matrix deviations start at order at least $h$ with $2h\le n$ and $2n<7h$. In particular four orders suffice at $n=3$. Arbitrary ramification remains open.
 
 ## Reproduction
 
@@ -49,7 +50,7 @@ assert branches(2, 1) == ((1, -3, 2), (7, 3, 1))
 
 ## What the tests measure
 
-The checks cover 20 consecutive pairs of dimensions, 5,000 precision estimates, 6,560 nonempty directed bipartite weight patterns on four vertices and 2,500 triples of multiplicities. They verify the mixed products, the commutator diagonal, path inequalities and two trace identities. The geometric arguments require independent review.
+The checks cover 20 consecutive pairs of dimensions, 5,000 precision estimates, 6,560 nonempty directed bipartite weight patterns on four vertices, 2,500 triples of multiplicities and 7,600 pairs of orders for the three-graph test. They verify the mixed products, the commutator diagonal, path inequalities and two trace identities. The geometric arguments require independent review.
 
 ## Research roles
 

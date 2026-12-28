@@ -16,6 +16,6 @@ The earlier [Theorem 8](../formal-relation/paper.pdf#page=37) allows complexes o
 
 ## Scope of the proposed results
 
-[Theorem 1](paper.pdf#page=2) gives the finite bound for unequal multiplicities. [Lemma 3](paper.pdf#page=12) identifies the two separate cubes allowed by the leading equation. [Proposition 4](paper.pdf#page=15) gives actual short lifts. [Proposition 5](paper.pdf#page=17) tests a split sum with all three graphs at the indicated order. We do not know the optimal bound for all filtered sheaves or whether the three-graph test persists on arbitrary discs.
+[Theorem 1](paper.pdf#page=2) gives the finite bound for unequal multiplicities. [Lemma 3](paper.pdf#page=12) identifies the two separate cubes allowed by the leading equation. [Proposition 4](paper.pdf#page=15) gives actual short lifts. [Proposition 5](paper.pdf#page=17) tests a split sum with all three graphs at the indicated order. [Proposition 6](paper.pdf#page=19) allows earlier terms with an explicit inequality on the orders. We do not know the optimal bound for all filtered sheaves or whether the three-graph test persists on arbitrary discs.
 
 The statements concern particular representatives. The [question of a repeated central bundle](../one-multiple/paper.pdf#page=3) on the marked surfaces remains open. No priority claim is made.
