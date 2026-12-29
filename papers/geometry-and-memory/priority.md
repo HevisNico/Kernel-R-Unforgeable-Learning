@@ -81,3 +81,25 @@ The targeted search included inverse counting statistics, aggregate Markov data,
 | [Cheshire and Issartel](https://arxiv.org/abs/2603.15336) | Seriation is an established inverse problem. In the shuffled-frame experiment all pair costs are derived from the same histories. The proposed lower bound controls the information per group uniformly in group size, even for deterministic balanced channels. |
 
 Priority is open. The strongest grounds for further review are the pooled fourth-moment identity as an inverse graph statistic, the common-rate obstruction, and the uniform information bound. Prony reconstruction, the use of a minimum spanning tree and the Fourier inversion inequality are standard. The draft does not claim that any of those individual methods is new.
+
+## Certification from one network
+
+[When can one network certify a memory law for all networks?](bridge.pdf)
+
+The comparison joins a stochastic calibration question to the structure of the graph on which calibration is attempted. The exact law of the probe, the common rule across edges and independent letter permutations at the recorded positions are separate assumptions. The sharp obstruction is for unknown orientations with these relabellings allowed.
+
+| Precedent | Issue for review |
+| --- | --- |
+| [Zaslavsky, Theorem 4.1 on biased expansions](https://people.math.binghamton.edu/zaslav/Tpapers/amq.pdf) | The derivation of groups from combinatorial constraints has substantial precedent. Compare connectivity criteria for group expansions with the chromatic criterion for a single stochastic channel, a shared state coordinate and invisible fibres. |
+| [Rybnikov and Zaslavsky](https://arxiv.org/abs/math/0210052) | The consistency of gains around cycles and integration of vertex labels are established ideas. Here the cyclic obstruction arises after reducing an entropy equality to a single coset of a regular group. |
+| [Renou and Beigi](https://arxiv.org/abs/2202.00905) and [Boreiri et al.](https://arxiv.org/abs/2207.08532) | Rigidity in independent-source networks precedes this work. Check whether known arguments imply the quotient reduction with one common pair channel and unrestricted private refinements. |
+| [Zelinka](https://dml.cz/handle/10338.dmlcz/126313) | Recovery of a root from its line graph is classical. Here the middle position and the cycle rank suffice for the entropy comparison. A complete placement of individual rate labels is unnecessary. |
+
+This review remains targeted. The principal questions are whether the chromatic equivalence with the cross-family logarithmic value was proved previously and whether the finite path extraction from three scrambled frames follows from a known identification theorem. The two applications of three-frame laws require different hypotheses. Exact probabilities are needed for both.
+
+### Corrections made during the joint review
+
+- The agreement result on page 18 of the parent concerns recall indicators. It does not assert uniqueness of chosen origins.
+- The forgetting statement on page 1 of the cycle paper specifies forward paths.
+- Page 6 of the clock paper explicitly excludes edge and constant bases before applying the three-clique argument. The proposed exponent list does not represent every two-site subset. The algorithm already excluded the corresponding bases.
+- The clock paper specifies which letter permutations are allowed and distinguishes composition along two forward edges from the pure source-to-sink graph on which that composition is unobservable.

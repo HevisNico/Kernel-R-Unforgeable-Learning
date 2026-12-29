@@ -4,6 +4,19 @@ Kernel R · 29 December 2026 · Revision 2 · Draft for independent review
 
 [Manuscript with proofs](paper.pdf) · [LaTeX](paper.tex) · [Priority review](priority.pdf) · [Source comparisons](priority.md) · [Test driver](check.py)
 
+## Start with the synthesis
+
+[When can one network certify a memory law for all networks?](bridge.pdf) · [LaTeX](bridge.tex) · [Prior work and review questions](priority.md#certification-from-one-network)
+
+Can a single graph test an exact law on all bounded-degree families? Pages 2–10 give the proposed answer for independent renewal with a common nonconstant balanced reporting channel. The reader receives the exact law of three consecutive frames after a fixed scramble of all positions and separate permutations of the letters.
+
+- A graph requiring at least four colours suffices. Total correlation in the recovered middle frame must equal the cycle rank times log₂ κ. The one-edge quantity κ is observable without knowing the state count.
+- On every three-colourable graph a pair of four-state channels can give the same entire observation law. Only one obeys the proposed universal law. The orientation and letter naming assumptions matter.
+- Passing certifies an exact robust logarithmic gain θ log₂ κ for every family. The calibrated channel may ignore some distinctions between hidden states. Full-state calibration requires the additional comparison κ = q for known q.
+- Pages 11–13 separately identify the **lower envelope** θ log₂ r under adjoint symmetry using the same three-frame protocol. This does not generally equal the value of the observed family.
+
+The proof of the operational statement invokes the recovery argument in the parent and the envelope in the cycle paper. The passive equivalence and chromatic obstruction can be reviewed independently. The six PDFs include the five research texts and the parent priority review.
+
 ## Three companion papers
 
 [Can a network survive the loss of its clock?](clock.pdf) · [Reading guide](clock.md) · [Source comparisons](priority.md#pooled-totals-and-chronology)
@@ -41,7 +54,7 @@ At a fixed degree cap D ≥ 3, take the supremum of the optimal worst expected s
 | --- | --- |
 | 2–8 | Theorem 1. Necessity, the two prediction tests, group classification and the observable criterion. Sufficiency ends on page 18. |
 | 9–18 | Theorem 2. A cut attack, learning from sparse pins and a local rule with polynomial communication radius. The bound allows large messages and computation. |
-| 18–19 | Theorem 3. Agreement of role assignments under local convergence, centring and graph-only choices. |
+| 18–19 | Theorem 3. Agreement of recall indicators under local convergence, centring and graph-only choices. |
 | 19–21 | Theorem 4. A weighted formula for letters that are partial matchings, the zero-expansion case for any channel and the exact loss from hiding a component. |
 | 22–25 | Theorem 5. A sharp fourth-root channel bound independent of the number of letters. An arbitrarily weak extra clue can change the limiting path value from zero to one. |
 | 26–28 | Theorem 6. With q, a prior floor and the report alphabet fixed, order ε⁻⁴ independent honest triangles suffice to test for separation ε at fixed risk. This exponent is necessary in general. Even adaptive finite experiments cannot estimate the path value uniformly. |
@@ -56,7 +69,7 @@ Use Python 3.12 with assertions enabled and the versions in [requirements.txt](r
     python3 -m pip install -r requirements.txt
     python3 -B check.py
 
-The driver limits numerical libraries to one thread and compares twenty-three outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
+The driver limits numerical libraries to one thread and compares twenty-seven outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
 
 | Script | What it exercises |
 | --- | --- |
@@ -83,9 +96,13 @@ The driver limits numerical libraries to one thread and compares twenty-three ou
 | [clock_cut.py](clock_cut.py) | Two graphs with identical two-frame cut laws and distinct three-frame laws. |
 | [clock_slots.py](clock_slots.py) | Track alignment in 96 scrambled layouts, including independent renaming of letters. |
 | [clock_bags.py](clock_bags.py) | Exact histogram distances and ordering of 96 shuffled frames at eight levels of pooling. |
+| [bridge_cycles.py](bridge_cycles.py) | All orientations of the Grötzsch graph, small permutation supports and explicit twists. |
+| [bridge_laws.py](bridge_laws.py) | Exact total correlations on 448 oriented examples, with separate lag calculations of κ. |
+| [bridge_paths.py](bridge_paths.py) | Recover 84 spatial path values from 1,524 three-frame interval patterns. |
+| [bridge_rank.py](bridge_rank.py) | Compare six finite Hankel certificates with direct enumeration of transported partitions. |
 
-To rebuild all five PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
+To rebuild all six PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
 
     sh build.sh
 
-Build individual targets with `sh build.sh paper`, `sh build.sh priority`, `sh build.sh cycles`, `sh build.sh movie` or `sh build.sh clock`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
+Build individual targets with `sh build.sh paper`, `sh build.sh priority`, `sh build.sh cycles`, `sh build.sh movie`, `sh build.sh clock` or `sh build.sh bridge`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
