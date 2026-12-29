@@ -64,3 +64,20 @@ This search covered hidden Markov identification, dynamic block models, blind to
 Priority is unresolved. The strongest comparisons still needed concern exact two-lag identification with unknown incidence, the agreement of entire two-frame laws across opposite expanding fractions, the constrained trace limit, and the conversion from path correlations to a transported quotient. A search for a prior proof of each separate statement would be more informative than a search for the full combination.
 
 The common-rate calculation, the heterogeneous four-frame test and the sink-swap obstruction are internal mathematical results under review. The log-score interpretation relies on the earlier papers. The numerical checks are finite examples. They cannot establish novelty or replace review of the proofs.
+
+## Pooled totals and chronology
+
+[Can a network survive the loss of its clock?](clock.pdf) · [Guide to the three experiments](clock.md)
+
+The targeted search included inverse counting statistics, aggregate Markov data, graph inference, dynamic network observations, noisy seriation, dependency graphs and reconstruction from line graphs. The original five-page priority review concerns the parent paper.
+
+| Prior work | Specific comparison |
+| --- | --- |
+| [Bruderer et al.](https://arxiv.org/abs/1311.2673) | Counting statistics can inform reconstruction of generators. The present input consists of finite-duration moment pairs of one sum of local reports. The target is a graph underlying an independent product process. |
+| [Bernstein and Sheldon](https://proceedings.mlr.press/v51/bernstein16.html) | Population-level counts at successive times permit estimation of Markov parameters. The first experiment also pools over time and assumes a separate moment pair for each duration. |
+| [Schaub, Segarra and Tsitsiklis](https://arxiv.org/abs/1905.09107) | Recovery of statistical network structure from observations at nodes has substantial precedent. Here observations refer to relations, with neither endpoint supplied. |
+| [Whitney as discussed by Zelinka](https://dml.cz/handle/10338.dmlcz/126313) | The line graph determines an unlabelled root with a classical exception. The extra issue here is extracting contacts from fourth moments and resolving the exception. The full placement of numerical labels can fail. |
+| [Féray](https://arxiv.org/abs/1605.03836) and [Exoo and Jajcay](https://ftp.gwdg.de/pub/EMIS/journals/EJC/Surveys/ds16.pdf) | Connected cumulant contributions and the availability of high-girth regular graphs are established tools. The comparison to check is the agreement through arbitrary prescribed moment order for families of opposite expanding fractions. |
+| [Cheshire and Issartel](https://arxiv.org/abs/2603.15336) | Seriation is an established inverse problem. In the shuffled-frame experiment all pair costs are derived from the same histories. The proposed lower bound controls the information per group uniformly in group size, even for deterministic balanced channels. |
+
+Priority is open. The strongest grounds for further review are the pooled fourth-moment identity as an inverse graph statistic, the common-rate obstruction, and the uniform information bound. Prony reconstruction, the use of a minimum spanning tree and the Fourier inversion inequality are standard. The draft does not claim that any of those individual methods is new.

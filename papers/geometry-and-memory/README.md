@@ -4,7 +4,11 @@ Kernel R · 29 December 2026 · Revision 2 · Draft for independent review
 
 [Manuscript with proofs](paper.pdf) · [LaTeX](paper.tex) · [Priority review](priority.pdf) · [Source comparisons](priority.md) · [Test driver](check.py)
 
-## Two companion papers
+## Three companion papers
+
+[Can a network survive the loss of its clock?](clock.pdf) · [Reading guide](clock.md) · [Source comparisons](priority.md#pooled-totals-and-chronology)
+
+The second and fourth moments of pooled totals recover the unlabelled graph under a separation condition on site retentions. Two further experiments distinguish synchronization of scrambled positions from the statistical cost of ordering shuffled frames. A common rate can hide the entire expanding fraction at every fixed moment order.
 
 [Can a network be read from its changes alone?](movie.pdf) · [Reading guide](movie.md) · [Source comparisons](priority.md#temporal-reconstruction)
 
@@ -52,7 +56,7 @@ Use Python 3.12 with assertions enabled and the versions in [requirements.txt](r
     python3 -m pip install -r requirements.txt
     python3 -B check.py
 
-The driver limits numerical libraries to one thread and compares seventeen outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
+The driver limits numerical libraries to one thread and compares twenty-three outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
 
 | Script | What it exercises |
 | --- | --- |
@@ -73,9 +77,15 @@ The driver limits numerical libraries to one thread and compares seventeen outpu
 | [movie_scale.py](movie_scale.py) | Trace and diagonal bounds on 393,216 marked cases. |
 | [movie_path.py](movie_path.py) | 496 exact path interpolations and the swap of coordinates at sinks. |
 | [movie_sample.py](movie_sample.py) | Blind recovery from a shuffled, renamed 12-column record of 300,000 frames. |
+| [clock_pool.py](clock_pool.py) | Decode 67 line graphs and twelve exceptional components from shuffled pairs of pooled moments. |
+| [clock_modes.py](clock_modes.py) | Skew-symmetric kernels, cancellation and three-edge components. |
+| [clock_dual.py](clock_dual.py) | Exact conjugacy of two distinct sets of rates on the complete graph on four sites. |
+| [clock_cut.py](clock_cut.py) | Two graphs with identical two-frame cut laws and distinct three-frame laws. |
+| [clock_slots.py](clock_slots.py) | Track alignment in 96 scrambled layouts, including independent renaming of letters. |
+| [clock_bags.py](clock_bags.py) | Exact histogram distances and ordering of 96 shuffled frames at eight levels of pooling. |
 
-To rebuild all four PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
+To rebuild all five PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
 
     sh build.sh
 
-Build individual targets with `sh build.sh paper`, `sh build.sh priority`, `sh build.sh cycles` or `sh build.sh movie`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
+Build individual targets with `sh build.sh paper`, `sh build.sh priority`, `sh build.sh cycles`, `sh build.sh movie` or `sh build.sh clock`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
