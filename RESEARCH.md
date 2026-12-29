@@ -324,6 +324,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[What does one square at the nodes detect?](papers/one-square/paper.pdf)** · [Guide and checks](papers/one-square/README.md). Vary one cubic and append a single column of squared critical velocities weighted by a top form. On the very general pair of multiplier seven a rank increase gives the correspondence. Varying both cubics then recovers the tangent to the period graph. At the cyclic centre nine top forms give a common radical of codimension 52 and a test for continuing all nodes. No divisor meeting the continuation test is known.
 
+**[Which quadrics come from the determinant?](papers/two-matrices/paper.pdf)** · [Guide and checks](papers/two-matrices/README.md). The quadrics at the nodes are the difference of two trace pairings. A change of source and rank removes 1630 dimensions from the evaluation gap, including an 815-dimensional common space of zeros. The leading obstruction classes are unchanged. Ordering the nodes gives a factorial saving in a finite-order test for a rank increase. No example reaching the required order is known.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
