@@ -46,3 +46,21 @@ The original five-page priority review concerns revision 2 of the parent. The fo
 | [Abbe and Boix](https://arxiv.org/abs/1806.03227) and [Xu et al.](https://arxiv.org/abs/1909.03388) | Compare information percolation and determinant-based information measures with the paired bare-path and attached-path argument for a uniform discrepancy. |
 
 The most important open review questions are whether the log-score infimum follows from a known comparison theorem with these quantifiers, whether the same quotient was previously extracted from bounded-degree report laws, and whether the uniform gap holds under weaker hypotheses. The search did not settle priority.
+
+## Temporal reconstruction
+
+[Can a network be read from its changes alone?](movie.pdf) · [Reading guide](movie.md)
+
+This search covered hidden Markov identification, dynamic block models, blind topology inference, edge incidence, graph reconstruction and product noise. It supplements the original priority review, which predates both companion papers.
+
+| Prior work | Distinction to check |
+| --- | --- |
+| [Gassiat, Cleynen and Robin](https://arxiv.org/abs/1306.4657) | Finite hidden chains can be identifiable from short windows under full transition rank and linear independence of emission laws. Here simultaneous complementation of all binary states can preserve the entire conditional emission law. Full model identification would be stronger than the recovery of incidence. |
+| [Becker and Holzmann](https://arxiv.org/abs/1811.00934) | Dynamic stochastic block models already combine evolving vertex labels and conditionally independent pair reports. Compare the indexing of those reports by given vertex pairs with the unknown endpoints in this draft. |
+| [Schaub, Segarra and Tsitsiklis](https://arxiv.org/abs/1905.09107) and [Großmann et al.](https://doi.org/10.1007/s41109-023-00542-x) | Inferring graph structure from dynamics is a broad, established problem. These examples observe nodes. Here the columns represent relations between hidden sites and the site processes are independent. |
+| [Blais, O’Donnell and Wimmer](https://www.cs.cmu.edu/~odonnell/papers/product-dists.pdf) | The orthogonal decomposition and resampling spectrum in (1) are established tools. The proposed application to check is the pair and triple test, especially the zero product exception. |
+| [Zelinka](https://dml.cz/handle/10338.dmlcz/126313) and the Whitney theorem discussed there | Reconstructing a graph once edge incidence is available has a long history. This paper must infer that relation and decide which pairwise adjacent triples share a centre, with column identities preserved. |
+
+Priority is unresolved. The strongest comparisons still needed concern exact two-lag identification with unknown incidence, the agreement of entire two-frame laws across opposite expanding fractions, the constrained trace limit, and the conversion from path correlations to a transported quotient. A search for a prior proof of each separate statement would be more informative than a search for the full combination.
+
+The common-rate calculation, the heterogeneous four-frame test and the sink-swap obstruction are internal mathematical results under review. The log-score interpretation relies on the earlier papers. The numerical checks are finite examples. They cannot establish novelty or replace review of the proofs.

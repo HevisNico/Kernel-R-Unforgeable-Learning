@@ -2,12 +2,12 @@
 set -eu
 cd "$(dirname "$0")"
 if [ "$#" -eq 0 ]; then
-    set -- paper priority cycles
+    set -- paper priority cycles movie
 fi
 for doc in "$@"; do
     case "$doc" in
-        paper|priority|cycles) ;;
-        *) echo "Use sh build.sh [paper] [priority] [cycles]" >&2; exit 2 ;;
+        paper|priority|cycles|movie) ;;
+        *) echo "Use sh build.sh [paper] [priority] [cycles] [movie]" >&2; exit 2 ;;
     esac
     for pass in 1 2; do
         pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$doc.tex" > "$doc-build.log" || {

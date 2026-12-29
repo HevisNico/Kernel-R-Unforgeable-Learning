@@ -1,0 +1,405 @@
+\input{layout}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\hypersetup{pdftitle={Can a network be read from its changes alone?},pdfsubject={Incidence from three frames and transported information from temporal correlations}}
+\fancyhead[L]{\color{slate}\small\itshape Can a network be read from its changes alone?}
+\newcommand{\cycles}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/1faa1d4d641991ce7aeb4bde6e31a469b65b63fd/papers/geometry-and-memory/cycles.pdf}{\emph{What can cycles tell us about memory?}}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\al}{\mathcal X}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\hs}{\mathrm{HS}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Can a network be read from its changes alone?}{intro}
+{\color{teal}\caps{Kernel R \quad / \quad Local inference}}\hfill
+{\color{slate}\small\sffamily Research draft}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{29}\selectfont
+Can a network be read\\from its changes alone?\par}
+\vspace{6pt}{\large\itshape Three frames for the wiring, longer paths for memory\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}29 December 2026}\par
+
+\sect{A record without a map}
+Imagine a table with a time axis and one column per relation. Each column keeps its identity. Nothing says which columns touch the same site. The states, site names, number of sites and meaning of each symbol are hidden. Even the symbol names can differ across columns.
+
+At every tick each site independently keeps its state with probability $\rho$ or draws a fresh state. One common reporting rule produces a new symbol on each edge. We assume a single report is independent of either endpoint separately, but depends on the pair.
+
+\boxline{The joint law of three consecutive frames determines every nonisolated site and its incident columns, up to renaming the sites. Two frames can agree exactly on two connected network families with expanding fractions zero and one. If each site has its own unknown retention rate, four frames suffice for reconstruction.}
+
+\sect{What else can be learned?}
+Temporal correlations on paths can count the state classes carried without error, even on trees. This needs sufficiently varied paths or a symmetric reporting rule. An explicit example shows why some such assumption matters. Two different rules can produce identical movies of every duration while carrying different numbers of classes.
+
+The distinction affects the least logarithmic gain guaranteed by a given expanding fraction. We also give a trace formula for that fraction and show why finite prefixes cannot estimate it consistently on unrestricted families.
+
+\scap{A frame law is an exact distribution. A single observed triple rarely suffices. The analysis assumes persistent columns, a shared time index and a specified statistical reader. It does not derive these from microscopic dynamics.}
+
+\pg{What is observable?}
+Let $G$ be a finite simple graph with at least one edge. Give each edge a hidden direction. At each vertex start independently from a full-support law $\pi$ on a finite state set $\al$. At each time step, independently at every site and across steps, keep the old state with probability $0<\rho<1$. Otherwise draw from $\pi$ independently of the past. This stationary model has lag-$l$ transition
+\[
+ K_l=\rho^l I+(1-\rho^l)J,\qquad J(x,z)=\pi(z).
+\]
+Conditional on the entire history of the states, reports are independent over edges and time. The law at $i\to j$ is a common finite channel $W(y\mid X_i,X_j)$. A fixed bijective renaming of letters in each column is allowed. Discard letters of zero probability.
+
+\sect{Balance}
+With $\mu$ the report marginal, assume for all $x,z,y$
+\[
+ \sum_b\pi(b)W(y\mid x,b)=\sum_a\pi(a)W(y\mid a,z)=\mu_y .
+\]
+We call this balance. The channel must be nonconstant on state pairs. Neither the prior, the alphabet of hidden states, the channel, the directions nor the retention rate are supplied. The observations consist of the synchronized table of reports. The labels of its columns are arbitrary but stable over time.
+
+\boxline{\key{Theorem 1.} In this model, exact two-frame marginal laws at lags one and two, on sets of at most three columns, determine $\rho$ and the complete undirected incidence relation on nonisolated vertices. These marginals are contained in the law of three consecutive frames. This consecutive window length is optimal in general.}
+
+\sect{What must be excluded}
+Isolated sites have no effect on any report. Throughout, geometry means that of the active graph unless a separate count of isolates is supplied. A state-independent channel gives independent noise on every graph. With $\rho=0$, all frames are independent and every forest produces independent reports on its edges by repeatedly integrating out leaves. With $\rho=1$ the state never changes.
+
+\scap{The theorem assumes balance. A nonzero measured correlation alone does not certify the full model. In particular persistent edge-specific noise can mimic temporal dependence.}
+
+\pg{Reading the number of shared sites from decay}
+Write $Z_e(t)$ for the one-hot vector of the letter in column $e$ at time $t$ minus its marginal vector. Each inner product uses only one column's coordinates. For a nonempty set $S$ of columns define
+\[
+ Q_l(S)=\E\prod_{e\in S}\langle Z_e(0),Z_e(l)\rangle,\qquad l\ge1 .
+\]
+Let $F_e$ be the vector of conditional means $W_e-\mu_e$ on the two endpoint states, and put $F_S=\bigotimes_{e\in S}F_e$ in a fixed order. Only the sites $V(S)$ touched by $S$ matter.
+
+\sect{A positive polynomial}
+On functions of the product state, let $J_i$ integrate coordinate $i$ against $\pi$. These commuting orthogonal projections split a function into mutually orthogonal parts
+\[
+ f_U=\prod_{i\in U}(I-J_i)\prod_{i\notin U}J_i f,
+                           \qquad U\subseteq V(S).
+\]
+Apply this coordinatewise to vector functions. Independence of report draws at different times and the lag transition give
+\[
+ Q_l(S)=\langle F_S,K_l^{\otimes V(S)}F_S\rangle
+       =\sum_{U\subseteq V(S)}\rho^{l|U|}\|(F_S)_U\|_2^2 .        \tag{1}
+\]
+The norm includes expectation over the hidden states. Every leaf of the selected edges must belong to $U$ for a term to survive, since integration over that leaf kills the only factor containing it.
+
+\sect{Rate and pair test}
+For a single edge only degree two remains. Nonconstancy makes the coefficient positive. Thus $\rho^2=Q_2(e)/Q_1(e)$. Call a set fast if
+\[
+                          Q_2(S)<\rho^3 Q_1(S).
+\]
+Two disjoint edges have a nonzero product and four leaves, so they are fast. Two edges sharing a site use at most three variables and cannot be fast by (1). This includes a possible zero product.
+
+\boxline{The line graph is now known. Two columns are incident precisely when the pair is not fast. The remaining ambiguity is whether three mutually incident columns meet at one site or form a triangle.}
+
+\pg{Distinguishing a star from a triangle}
+Three pairwise incident edges of a simple graph share a centre or form a triangle. A triangle cannot be fast. A star has three leaves, hence only terms of degrees three and four in (1). It is fast exactly when its degree-four term is positive.
+
+\begin{center}
+\begin{tikzpicture}[x=1.05cm,y=.8cm,thick,pt/.style={draw=navy,fill=mist,circle,inner sep=2.6pt}]
+\draw[teal](-1,0)--(0,0)--(1,0) (0,0)--(0,1.3);
+\draw[navy](4,0)--(5,1.3)--(6,0)--cycle;
+\foreach \x/\y in {-1/0,0/0,1/0,0/1.3,4/0,5/1.3,6/0}\node[pt] at (\x,\y){};
+\node[below,font=\small] at (0,-.2){One common site};
+\node[below,font=\small] at (5,-.2){Three different intersections};
+\end{tikzpicture}
+\end{center}
+
+\sect{The exceptional star}
+For a centre state $x$ put $A(x)=(W(\cdot\mid x,z)-\mu)_z$ and $B(x)=(W(\cdot\mid z,x)-\mu)_z$. Both arrays have prior mean zero. Ignore fixed coordinate permutations. A star with no degree-four term has a product of three slices, each $A(x)$ or $B(x)$, constant in $x$. This follows by integrating the centre in (1), since every surviving term contains all three leaves.
+
+A nonzero constant tensor is impossible. With three equal types, equality of real tensor cubes forces equality of the slices. With two of one type and one of the other, equality of nonzero simple tensors forces the repeated slices to be scalar multiples of their values at a fixed state. The remaining slice is multiplied by the inverse square of that scalar. Its mean cannot vanish. Thus the product is zero at every state.
+
+Nonconstancy rules out three equal types in this zero case. For a mixed star the active sets of $A$ and $B$ must then be disjoint. Both mixed pairs have $Q_1=0$ and the remaining pair has $Q_1>0$. A cyclic triangle has three mixed pairs, all simultaneously zero or positive. A transitive triangle has at least two positive pairs, one at the source and one at the sink.
+
+\boxline{A pairwise incident triple is a star precisely if it is fast or exactly one of its pairs has positive $Q_1$.}
+
+For each incident pair collect that pair and every third edge forming a star with it. These are exactly the stars of vertices of degree at least two. Remove duplicates. Complete each edge to two endpoints with new leaves, including two leaves for an isolated edge. This proves reconstruction.\proofend
+
+\pg{Two frames can hide all of the expanding fraction}
+At a site draw independent fair signs $A,B$ independently of two activation bits $S,T$ with marginal probabilities $1/2$ and $\Pp(S=T=1)=\rho/4$. The joint law has full support. Define $a=AS$, $b=BT$. Report a fresh sign of conditional mean $a(x)b(z)$ on $x\to z$. This is a balanced nonconstant channel.
+
+At two consecutive times,
+\[
+ \E a_0a_1=\E b_0b_1=\rho/2,\qquad
+ \E a_0a_1b_0b_1=\rho^2/4 .
+\]
+For the last equality a retained site contributes $\rho\,\E ST$ and a refreshed site contributes zero. Any mixed moment using just one occurrence of $a$ or just one of $b$ vanishes by sign symmetry. Hence the moment contribution of a site with one incoming and one outgoing edge factors across those edges for every subset of the two frames.
+
+\sect{Changing the entire large-scale geometry}
+Take a simple cubic bipartite graph with $h$ vertices on each side. Orient every edge left to right and split it into a directed two-edge path. The graph now has $5h$ vertices and $6h$ columns. In any sign moment the midpoint of each path factors as above. The full moment therefore depends only on the $h$ source stars and $h$ sink stars, with no dependence on the matching of their half-edges. Sign moments determine the joint law, by expanding the indicators of sign patterns. All such graphs have the same two-frame law after renaming columns.
+
+Take connected cubic bipartite bases of growing girth. Their subdivisions have $\theta=1$. Indeed for fixed test size, if a set of small size has $s$ original vertices and boundary $d$, the forest bound on the base gives $s\le d$. It contains at most $3s+d$ midpoints, so its size is at most $5d$.
+
+For the same sizes join $L_i$ to $R_i,R_{i+1},R_{i+2}$ modulo $h$. These bases and their subdivisions are connected. Group the two original sites of index $i$ and the three midpoints leaving $L_i$ into one cell. A segment of $b$ cells has bounded boundary independently of $b,h$. Partition into such segments and a possible remainder. Intersect each with an $(a,5b)$ witness and sum the boundary inequalities. The witness fraction is $O(1/(ab))$ for $h\ge b$ and zero for smaller graphs. Thus $\theta=0$.\proofend
+
+\scap{The lower bound uses the whole pair of frames, even if the prior, rate, channel and graph size are known. It does not exclude using a different pair of lags.}
+
+\pg{A trace formula for the recovered geometry}
+Fix an undirected degree cap $D\ge3$. An $(a,K)$ witness is a set $U$ such that each nonempty $F\subseteq U$ of size at most $K$ has at least $a|F|$ edges to $U\setminus F$. Allow the empty witness. On a graph with $n$ vertices put $s_{a,K}=\max_U |U|/n$. The expanding fraction of a family is
+\[
+           \theta(\G)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                                   \sup_{G\in\G}s_{a,K}(G).
+\]
+Each limit is monotone. Finite families have value zero. Page 5 uses this definition.
+
+\sect{Counting returns}
+Let $L$ be the graph Laplacian. For $g>0$ and $0\le z_i\le1$ put
+\[
+ M_z=I-L/(2D)+g\diag(z),\qquad
+ H_{g,T}(G)=\max\left\{n^{-1}\sum_i z_i:
+                     n^{-1}\Tr M_z^{2T}\le1\right\}.
+\]
+Here $T\ge1$ is an integer. The matrix is positive semidefinite and entrywise nonnegative. The normalized trace is the average weight of closed walks of length $2T$. The feasible set is convex by convexity of the Schatten norm ball. The objective uses only the incidence recovered from the movie. The maximum decreases weakly in $g$ by entrywise order, and in $T$ by the power-mean inequality.
+
+\boxline{\key{Theorem 2.} The following identity also holds with the maximum restricted to zero-one vectors.
+\[
+          \theta(\G)=\lim_{g\downarrow0}\lim_{T\to\infty}
+                                  \sup_{G\in\G} H_{g,T}(G).
+\]
+In particular, under Theorem 1 the exact three-frame laws over a family without isolated sites determine its expanding fraction.}
+
+\sect{Why a witness passes}
+Take $z=\one_U$ for an $(a,(D+1)^T)$ witness. For any function $f$ supported in a radius-$T$ ball, integrate the boundaries of superlevel sets of $f^2$ in $U$. Then
+\[
+ a\|f|_U\|_2^2\le\sum_{ij\in E(U)}|f_i^2-f_j^2|
+        \le\sqrt{2D}\|f|_U\|_2\langle f,L f\rangle^{1/2}.
+\]
+Thus $M_z$ compressed to that ball has norm at most one if $g\le a^2/(4D^2)$. Every closed walk of length $2T$ stays in the ball about its starting site. Every diagonal entry of $M_z^{2T}$ is therefore at most one.
+
+\pg{Why the trace cannot overcount expansion}
+At fixed $g,K$, repeatedly remove a nonempty connected set $C$ of at most $K$ vertices with fewer than $g^2|C|$ boundary edges in the remaining graph. A disconnected violation would have a connected violating part. The final remainder $R$ is a $(g^2,K)$ witness. Let $d_C$ be the size of the original edge boundary of $C$. Each crossing edge was charged once when its first piece was removed, hence $\sum_C d_C\le2g^2 n$.
+
+For a feasible $z$ and the orthonormal vectors $u_C=\one_C/\sqrt{|C|}$, write
+\[
+ b_C=\langle u_C,M_z u_C\rangle
+     =1+g\sum_{i\in C}z_i/|C|-d_C/(2D|C|).
+\]
+Spectral Jensen and the trace bound give
+\[
+ \sum_C |C|b_C^{2T}\le K\sum_C\langle u_C,M_z^{2T}u_C\rangle\le Kn .
+\]
+Use $|C|$ copies of $b_C$ for each piece and $|R|$ copies of one. Their mean is bounded by the power mean, so
+\[
+    1+\frac gn\sum_{i\notin R}z_i-\frac{\sum_C d_C}{2Dn}
+                          \le(K+1)^{1/(2T)} .
+\]
+Together with page 6 this gives, whenever $g\le a^2/(4D^2)$,
+\[
+ s_{a,(D+1)^T}(G)\le H_{g,T}(G)\le
+ s_{g^2,K}(G)+\frac{(K+1)^{1/(2T)}-1}{g}+\frac gD .                 \tag{2}
+\]
+Take graph suprema and let $T$ grow at fixed $g,K$. Then let $K$ grow on the right, decrease $g$ to zero and finally decrease $a$ on the left. This proves Theorem 2.\proofend
+
+\sect{Why the order matters}
+No finite prefix of a graph sequence determines this invariant. In fact no sequence of finite-prefix estimators is consistent in probability for every sequence, even with exact graphs. At stage $j$ allow either a cubic graph of girth tending to infinity with $j$, or a circular ladder of the same size. Ladders have expanding fraction zero by cutting into strips. Any stream with infinitely many high-girth choices has fraction one.
+
+Clip estimates to $[0,1]$. After any prefix, appending ladders forever must eventually drive the expected estimate below $1/4$. Stop there, append one high-girth graph, then repeat. The resulting stream has fraction one with a subsequence of small expected estimates. This contradicts consistency.\proofend
+
+\pg{What information travels along a path?}
+The second unknown is a property of the channel. A partition of the hidden states is \emph{transported} if every letter sends each source block to a definite target block and the induced map is a permutation. Let $r$ be the number of blocks of the finest such partition.
+
+\sect{A short construction of the partition}
+On $L^2(\pi)$ set $P_y(x,z)=\pi(z)W(y\mid x,z)/\mu_y$. These matrices are Markov, preserve $\pi$ and contract the norm by Jensen's inequality. Reversing the traversal gives the adjoint $P_y^*$. For a forward word $w$ of length $L$ write $P_w$ for the product in traversal order. Use the spaces
+\[
+ \UU_L=\{f:\|P_w f\|_2=\|f\|_2\ \text{for every }|w|=L\},\qquad
+ \UU_0=L^2(\pi).
+\]
+Row-wise equality in Jensen makes each space the functions constant on classes generated by co-occurrence in the support of a row of some product. The spaces decrease and
+\[
+              \UU_{L+1}=\{f\in\UU_1:P_yf\in\UU_L\text{ for all }y\}.
+\]
+Thus one equality of consecutive dimensions implies stabilization. On the limiting space $\UU$ each $P_y$ acts isometrically onto itself. Images of class indicators are zero-one by equality in Jensen, disjoint, nonempty and sum to one. Hence they permute the classes. The classes have equal mass by stationarity and $\sum_y\mu_yP_y=J$. Every transported partition has all its functions in $\UU$, proving fineness and $r=\dim\UU$.
+
+\sect{An average loss of all other distinctions}
+Both $\UU$ and its orthogonal complement reduce every $P_y$ and its adjoint. Let $q=|\al|$. If $r<q$, stabilization occurs by length $d=q-r$. For independent letters of law $\mu$ there is some $\lambda<1$ such that
+\[
+          \E\|P_w f\|_2^2\le\lambda\|f\|_2^2
+                         \quad (f\perp\UU,\ |w|=d).
+\]
+Indeed equality on the unit sphere would require equality for every word. The same holds for reversed products, with a possibly larger $\lambda<1$, since the stable space for the adjoint family also consists of transported partitions, with the permutations inverted.
+
+\scap{The construction is included for clarity. See \cycles, pages 4--5, for the preceding formulation and its relation to recovery.}
+
+\pg{Replacing a spatial cycle with a time correlation}
+Use any undirected simple path $P$ of $L\ge1$ edges in the recovered graph. A probe of its temporal dependence is
+\[
+ R_l(P)=\E\prod_{e\in P}
+       \left(\frac{\one\{Y_e(0)=Y_e(l)\}}{\mu_e(Y_e(0))}-1\right).
+\]
+This uses only within-column equality and marginal frequencies. It is unchanged by any fixed per-column renaming. As a function of $c=\rho^l$ it is a polynomial of degree at most $L+1$.
+
+\boxline{\key{Theorem 3.} Let $b(P)$ be one plus the coefficient of $c^2$ in $R_l(P)$. If $Q_i$ is $P_{y_i}$ or $P_{y_i}^*$ according to the true traversal direction and $w$ has independent letters of law $\mu$, then
+\[
+              b(P)=\E_w\|Q_1\cdots Q_L\|_{\hs}^2\ \ge r .         \tag{3}
+\]
+The norm uses $L^2(\pi)$. No direction or hidden state is required to evaluate the left side.}
+
+\sect{Proof}
+In a common naming of symbols for the proof, put $f_y(x,z)=W(y\mid x,z)/\mu_y-1$. The conditional expectation of a single factor given both endpoint pairs is $\sum_y\mu_y f_y(x,z)f_y(x',z')$. Expand the product. For fixed $w$, equation (1) now applies to the scalar product of the $f_{y_i}$ on the path.
+
+Both endpoints are mandatory by centring. Thus the unique degree-two term retains just the endpoints. Integrating out the interior vertices gives the kernel density of $\prod_i(Q_i-J)=Q_1\cdots Q_L-J$ relative to $\pi$ at the final state. The equality uses $Q_iJ=JQ_i=J$. Its squared $L^2(\pi\otimes\pi)$ norm is $\|Q_1\cdots Q_L\|_{\hs}^2-1$. Average over $w$ and add one. The product is isometric on $\UU$, proving (3).\proofend
+
+\sect{Extracting the coefficient}
+One can interpolate $R_l(P)/c^2$ using $L$ positive lags, since its degree is at most $L-1$. Equivalently, $b(P)=1+\lim_{l\to\infty}\rho^{-2l}R_l(P)$. All higher coefficients are nonnegative. Page 13 uses the latter formula for noisy measurements.
+
+\pg{When the record determines the number of classes}
+Consider a family using the same balanced nonconstant channel and prior. Column names may be unrelated across graphs. Let the infimum below range over all nonempty simple paths in its active graphs.
+
+\boxline{\key{Corollary.} Suppose the family contains arbitrarily long paths traversed entirely in the forward direction. Alternatively, suppose the channel is symmetric in its inputs and there are arbitrarily long undirected paths. Then
+\[
+                           r=\inf_P b(P).                           \tag{4}
+\]
+The directions need never be supplied to the reader.}
+
+For $r=q$ every product is isometric. Otherwise, each disjoint segment of $d=q-r$ consecutive edges traversed in the same direction contracts the mean squared residual by a factor at most $\lambda$ from page 8. Independence permits conditioning on the letters to the right of that segment. Between segments the norm cannot increase. Summing over an orthonormal basis outside $\UU$ gives
+\[
+           0\le b(P)-r\le(q-r)\lambda^{N(P)},
+\]
+where $N(P)$ counts a disjoint collection of such segments. In the symmetric case $P_y=P_y^*$ and every segment works. Thus unbounded $N(P)$ already suffices for (4).\proofend
+
+\sect{An orientation chosen internally}
+Give each edge an independent permanent fair orientation. On a fixed simple path of length $L$, disjoint groups of $d$ edges have independent probability $2^{1-d}$ of being coherent. On a sequence of graphs with growing path lengths the number of successful segments tends to infinity in probability. On a family containing paths of unbounded length, (4) holds almost surely by considering a sufficiently fast growing subsequence. This does not require the reader to see the random directions.
+
+\sect{What the information number measures}
+In the separate robust reading experiment of \cycles, states are revealed sparsely after an adversary has changed edge letters. At fixed expanding fraction $t$ the least gain in logarithmic score over such graph families is $t\log_2 r$ bits per site. Theorems 1--3 show when both inputs to that benchmark can be inferred from honest temporal data.
+
+\scap{The movie and the robust reading experiment are distinct. The reconstruction uses no pins and assumes honest reports. The benchmark concerns an infimum over families. The movie alone does not give a procedure for reading absolute old states without a reference.}
+
+\pg{Identical movies, different transport}
+Start with two independent fair bits $(a,b)$ at every site and refresh the pair as a unit. On each directed edge $x\to z$ compare the two rules
+\[
+           W_1:\;a_x\oplus a_z,\qquad
+           W_2:\;a_x\oplus b_z .
+\]
+They are deterministic, nonconstant and balanced. The first carries the first bit exactly. Its conditional transition averages over the second bit, so $r_1=2$. For the second, a forward pair of letters leaves the entire final state uniform even from a revealed start. The first step leaves the first bit of the middle state fresh, and it is this bit that the second step uses. Thus $r_2=1$.
+
+\begin{center}
+\begin{tikzpicture}[x=1.5cm,y=1cm,>=Stealth,thick,pt/.style={draw=navy,fill=mist,circle,inner sep=2pt,font=\small}]
+\foreach \x/\lab in {0/a,1/b,2/a,3/b,4/a} \node[pt] (v\x) at (\x,0){$\lab$};
+\draw[teal,->](v0)--(v1);\draw[teal,->](v2)--(v1);
+\draw[teal,->](v2)--(v3);\draw[teal,->](v4)--(v3);
+\node[below,font=\small,slate] at (2,-.25){The coordinate used at each site under the second rule};
+\end{tikzpicture}
+\end{center}
+
+On any bipartite graph oriented from one side to the other, swap the two bits at every sink throughout its history. This preserves the full latent process and carries the first report table into the second. Even the law of the infinite movie agrees. Connected cubic bipartite graphs of growing girth give this obstruction at $\theta=1$.
+
+\boxline{The wiring, alphabet, prior and clock can all be identical. What is invisible is whether the coordinate used on arrival is the same coordinate a site would use on departure. Pure sources and pure sinks never make that comparison.}
+
+\sect{Why a path statistic may be nonintegral}
+Instead give the two bits fair marginals with sign correlation $0<\tau<1$. For the second rule the centred forward operator is, up to sign, $f\mapsto A\langle B,f\rangle_\pi$ where $A=(-1)^a,B=(-1)^b$. Reversal exchanges $A$ and $B$. Each adjacent pair traversed in the same orientation contributes a factor $\tau$ to the product norm, each switch a factor one. Thus $b(P)=1+\tau^{2j}$ for $j$ equal-direction joins. Long forward words give $r=1$, yet on paths alternating except for one such join the infimum over subpaths is $1+\tau^2$.
+
+\pg{From probabilities to one observed movie}
+Let $m$ be the number of columns and $N$ the number of consecutive frames. Here the channel, prior and retention rate are fixed, while graphs may vary. Every positive marginal is bounded away from zero for this fixed model. Write $h=N/\log(m+2)$.
+
+\boxline{\key{Theorem 4.} If $h\to\infty$, a single movie suffices to reconstruct all active incidence with probability tending to one. The estimator does not need the channel, hidden alphabet, prior or rate. For fixed nonzero error tolerance, order $\log(m+2)$ frames suffice with model-dependent constants and are necessary in general for full column incidence.}
+
+\sect{A concentration estimate}
+Let $Z$ be an average of $N-l$ translates of a two-frame function of lag $l\le N/2$, bounded in absolute value by $B$. Suppose it uses at most $v$ vertices. Reveal the independent innovations one frame at a time, including the initial draws and the edge randomness. Compare two choices of the innovation at time $i$ with common future randomness. A site can differ $j$ steps later only if it never refreshed, of probability $\rho^j$. A union bound allows probability $v\rho^j$ for any difference among the relevant sites. At most two terms use any given frame. Hence each martingale increment is bounded by $4Bv/[(N-l)(1-\rho)]$. The bounded-increment inequality gives
+\[
+ \Pp(|Z-\E Z|>u)\le
+  2\exp\left(-\frac{N(1-\rho)^2u^2}{128B^2v^2}\right).            \tag{5}
+\]
+The bound also applies to marginal frequencies, taking lag zero.
+
+\sect{Testing the signs}
+Estimate the marginal in each column and use empirical averages in (1). For up to three edges the replacement of true marginals by estimates costs at most a fixed multiple of the maximum marginal error by telescoping the products. There are $O(m^3)$ sets. By (5) all errors are $O_{\Pp}(h^{-1/2})$, including the rate estimate from one column since its population denominator is positive.
+
+Declare fast when $\widehat\rho^3\widehat Q_1-\widehat Q_2>h^{-1/4}$, and positive when $\widehat Q_1>h^{-1/4}$. Use arbitrary defaults for invalid estimates. Only finitely many oriented patterns on three edges occur, so every strictly positive gap has a fixed positive minimum for the model. This proves consistency and the model-dependent upper bound.
+
+\pg{A sample lower bound and a consistent class count}
+Take $b$ disjoint blocks of three columns each. In each block use a four-site path. Choose between two different middle columns independently and fairly. This changes which columns are incident. Use fair binary differences with a fixed $\rho$. The event that every hidden site in a block is zero throughout the record has probability at least $2^{-4N}$, the same under either choice. It produces the identical all-zero transcript. Thus even optimal binary decisions have mean error at least $2^{-4N-1}$ per block. The joint posterior factors. The best exact probability of reconstructing all incidences is at most
+\[
+                         (1-2^{-4N-1})^b .
+\]
+This proves the claimed logarithmic necessity for $m=3b$ by averaging.\proofend
+
+\sect{A slowly increasing observation scale}
+Assume the longest coherently directed path tends to infinity, or use a symmetric channel with longest path tending to infinity. After recovering incidence, take
+\[
+  k=\lfloor(\log h)^{1/4}\rfloor,\qquad l=\lceil(\log h)^{1/2}\rceil .
+\]
+For large $h$, compute $1+\widehat\rho^{-2l}\widehat R_l(P)$ for every simple path of length at most $k$ and at least one, using empirical marginals. Round the minimum to the nearest integer. This estimates $r$ consistently.
+
+To verify this, analyze the true paths first. Put $M=2+2/\min_y\mu_y$. Each product has absolute value at most $M^k$. There are at most $(2m+2)^{k+1}$ candidate paths. With $v\le k+1$, (5) and a union bound give maximum error $O_{\Pp}(M^k(k+1)^{3/2}/\sqrt h)$ before substitution. With high probability the empirical marginals exceed half their true values on the support. Telescoping costs at most another $O_{\Pp}(kM^{k+2}/\sqrt h)$. Rate substitution has relative error $O_{\Pp}(l/\sqrt h)$. After scaling, all errors vanish since $M^k\rho^{-2l}=h^{o(1)}$.
+
+Finally the higher-degree bias in the scaled population value is nonnegative and at most $M^k\rho^l$, by summing the coefficients at $c=1$ using independent emissions on shared states. This tends to zero. Page 10 gives convergence of the minimum of the exact $b(P)$ to $r$. The probability of an incorrect graph tends to zero separately.\proofend
+
+\scap{The schedule is an existence proof. It can require very long observations. It gives no uniform rate as a nonconstant channel approaches an uninformative one.}
+
+\pg{What if different sites change at different rates?}
+\begingroup\small
+Give each site an unknown constant retention $\rho_i\in(0,1)$, preserving independent updates. In (1) each decay base becomes $\prod_{i\in U}\rho_i$. Thus $a_e=Q_2(e)/Q_1(e)=\rho_i\rho_j$ for edge $ij$. Two disjoint edges give $Q_1>0$ and $Q_2=a_ea_f Q_1$. With a shared site of rate $x$ the only possible pair bases are
+\[
+             a_e a_f/x,\qquad a_e a_f/x^2.
+\]
+Both exceed $a_e a_f$, so adjacency is still known, including zero products.
+
+\boxline{\key{Extension.} The joint law of four consecutive frames determines all active incidence. Whether three suffice for arbitrary rates remains open here.}
+
+\sect{Recovering both pair bases}
+For an incident pair write $Q_0(e,f)=\|F_e\otimes F_f\|_2^2$. This uses fresh emissions on identical states. A three-frame statistic gives the following identity.
+\[
+ a_ea_f Q_0(e,f)=\E\langle Z_e(0),Z_e(1)\rangle
+                            \langle Z_f(1),Z_f(2)\rangle .
+\]
+Given all middle states the past and future are independent, and the two middle emissions are independent. By reversibility and balance, the outside conditional means are $a_eF_e$ and $a_fF_f$. The four values $Q_0,\ldots,Q_3$ determine all bases with positive weights. Two representations differ on at most four distinct bases, so the Vandermonde system forces equality.
+
+\sect{One test for a common site}
+For a pairwise incident triple with $Q_1=0$ use the exceptional rule on page 4. Otherwise all three pair products are nonzero. Let $b_{ef}$ be the smallest base of the pair with positive weight. Set $s=\max_{ef}a_ea_f/b_{ef}$. Our rule is
+\[
+           \text{star}\quad\Longleftrightarrow\quad
+           \frac{Q_2(\text{triple})}{Q_1(\text{triple})}
+                         <\frac{\prod_e a_e}{s^3}.
+\]
+At a star with centre rate $x$, each ratio in the maximum is either $x$ or $x^2$. The triple decay ratio is strictly below the product of the leaf rates $(\prod_e a_e)/x^3$ since the centre contributes a nonzero component by page 4. This proves necessity.
+
+At a triangle let $t_i$ denote each junction rate. Let $I$ contain the junctions where the incident pair tensor depends on the junction state. Since both outer sites of the pair are mandatory, the smaller base appears precisely at junctions in $I$. Thus $s\ge t_i$ on $I$ and $s\ge t_i^2$ elsewhere. The third edge avoids that junction, so the triple tensor depends only on sites in $I$. Every surviving base of the triple is at least $\prod_{i\in I}t_i$. Hence
+\[
+ \frac{Q_2(\text{triple})}{Q_1(\text{triple})}\ge
+ \prod_{i\in I}t_i\ge\prod_i\frac{t_i^2}{s}=\frac{\prod_e a_e}{s^3}.
+\]
+This excludes false positives.\proofend
+\endgroup
+
+\pg{Finite checks and counterexamples}
+\sect{A single record}
+The script \texttt{movie\_sample.py} starts with a triangle, branches and a chain on twelve sites. It shuffles the twelve columns, renames the two symbols separately in each and generates one stationary record of 300,000 frames using fair binary differences. The decoder sees only the resulting array. The run uses a fixed numerical tolerance of $0.00055$ for the signs on page 12 and a single lag of three for the paths. These illustrative choices differ from the asymptotic schedules.
+
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & True & Recovered\\
+\midrule
+Retention probability & $0.75000$ & $0.74989$\\
+Incident column pairs & 15 & 15\\
+Triples sharing one site & 3 & 3\\
+Paths of lengths one to four & 53 & 53\\
+Transported classes & 2 & $1.97188$ before rounding\\
+\bottomrule
+\end{tabular}
+\end{center}
+The full multisets of vertex stars agreed. This is a seeded demonstration without a claim about typical sample requirements.
+
+\sect{Exact checks}
+\texttt{movie\_graph.py} sums over joint hidden states at two times. It checks all 728 nonempty orientations of simple graphs on four labelled sites, a seven-edge star and an oriented complete graph on six sites for each of five channels. All 3,650 cases recover the incidence and rate. The exceptional rule on page 4 is exercised on 732 triples. All 4,096 sign moments for two frames agree for a directed hexagon and two directed triangles in the example of page 5.
+
+\texttt{movie\_rates.py} distinguishes three-edge paths, stars and triangles in 7,560 cases with site-specific rates. It evaluates the virtual lag zero using fresh reports on identical states.
+
+\texttt{movie\_path.py} evaluates lag correlations by summing over hidden pairs along a path. All 496 rational interpolations match the spatial predictions for four channels, two retention rates, both traversal directions at each edge and lengths one through five. The script checks the sink swap on page 11 directly.
+
+\texttt{movie\_scale.py} checks indicators, including a stronger per-site return constraint, on all 1,024 labelled simple graphs on five vertices. The 393,216 marked cases include tests of monotonicity and the finite bounds in (2). The trace and per-site optima differ in 6,132 parameter and graph cases. Their limiting agreement does not imply equality at finite scales.
+
+\pg{Priority, dependencies and limits}
+\small
+\sect{Nearby identification problems}
+\arx{1811.00934}{Becker and Holzmann} study nonparametric identification in dynamic stochastic block models. There the vertex pairs indexing the observed edge variables are given. \arx{1905.09107}{Schaub, Segarra and Tsitsiklis} study blind identification from observations at nodes of a diffusion process. In this note the observed labels index relations, the endpoints are missing and the hidden vertex processes evolve independently.
+
+Identification from short observation windows has substantial precedents. Compare \arx{1306.4657}{Gassiat, Cleynen and Robin} on hidden Markov models with linearly independent emission laws and full-rank transition matrices. Here distinct hidden configurations can give identical emission laws, as in binary differences after simultaneous complementation. The objective is a particular incidence structure. Identifiability of the full hidden model would be much stronger.
+
+\sect{Established tools}
+For the orthogonal decomposition and independent coordinate resampling see \href{https://www.cs.cmu.edu/~odonnell/papers/product-dists.pdf}{Blais, O'Donnell and Wimmer}. For reconstruction from edge incidence compare Whitney's line graph theorem and \href{https://dml.cz/bitstream/handle/10338.dmlcz/126313/MathSlov_22-1972-2_9.pdf}{Zelinka (1972)}. The new comparison to examine is whether incidence itself, including the distinction between stars and triangles, has been extracted under these hypotheses from two temporal lags. The existence of cubic graphs of arbitrarily large girth is classical. See the \href{https://ftp.gwdg.de/pub/EMIS/journals/EJC/Surveys/ds16.pdf}{Dynamic cage survey}, Theorem 2, and take bipartite double covers and connected components.
+
+\sect{Internal dependencies and review questions}
+The expanding fraction and the coarea argument are from the Kernel R work on local expansion. The partition on page 8 comes from \cycles. Its robust decision result, invoked only for interpretation on page 10, depends on the earlier recovery construction. The temporal identification and counterexamples here have separate proofs.
+
+Priority remains open after this targeted search. The key checks are the exceptional tensor on page 4, the two-frame factorization on page 5, the exchange of scales on page 7, the coefficient identity on page 9 and the four-frame extension on page 14. Artificial intelligence assisted the mathematics, writing, tests and literature review. There has been no independent peer assessment.
+
+\boxline{The observations supply time and persistent relation identities. What emerges from their law is a set of candidate sites defined by common incidence. No mechanism for inventing the observation protocol or a causal direction has been established.}
+\end{document}

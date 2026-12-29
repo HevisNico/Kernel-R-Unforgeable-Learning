@@ -11,7 +11,8 @@ ENV.pop("PYTHONOPTIMIZE", None)
 
 if __name__ == "__main__":
     for name in ("channels", "reports", "learn", "owners", "envelope", "radius", "sharp", "samples",
-                 "cycles", "groupfactor", "anchors", "gap"):
+                 "cycles", "groupfactor", "anchors", "gap",
+                 "movie_graph", "movie_rates", "movie_scale", "movie_path", "movie_sample"):
         result = subprocess.run(
             [sys.executable, "-B", name + ".py"],
             cwd=HERE, env=ENV, check=True, text=True, stdout=subprocess.PIPE

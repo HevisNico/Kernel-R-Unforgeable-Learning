@@ -4,6 +4,16 @@ Kernel R · 29 December 2026 · Revision 2 · Draft for independent review
 
 [Manuscript with proofs](paper.pdf) · [LaTeX](paper.tex) · [Priority review](priority.pdf) · [Source comparisons](priority.md) · [Test driver](check.py)
 
+## Two companion papers
+
+[Can a network be read from its changes alone?](movie.pdf) · [Reading guide](movie.md) · [Source comparisons](priority.md#temporal-reconstruction)
+
+When the sites and their connections are hidden, the exact law of three consecutive frames determines which columns share a site under a common independent refresh model. Four suffice if sites refresh at different rates. A separate path statistic counts what the channel transmits without error under additional conditions. An infinite recording can fail to determine that count even when the wiring is fully identifiable.
+
+[What can cycles tell us about memory?](cycles.pdf) · [Reading guide](cycles.md) · [Source comparisons](priority.md#companion-paper)
+
+Cycle laws identify the finest partition transported by a balanced channel. Its size r fixes the least logarithmic gain at expanding fraction t, across graph families in the robust reading experiment. This is the benchmark used in the temporal paper.
+
 ## Three observations, one question
 
 Imagine a graph on which each edge reports something about its two endpoint states. Which reporting rules make robust recovery depend exactly on the expanding fraction θ on **every** bounded-degree graph family?
@@ -42,7 +52,7 @@ Use Python 3.12 with assertions enabled and the versions in [requirements.txt](r
     python3 -m pip install -r requirements.txt
     python3 -B check.py
 
-The driver limits numerical libraries to one thread and compares twelve outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
+The driver limits numerical libraries to one thread and compares seventeen outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
 
 | Script | What it exercises |
 | --- | --- |
@@ -58,9 +68,14 @@ The driver limits numerical libraries to one thread and compares twelve outputs 
 | [groupfactor.py](groupfactor.py) | Seven noisy group channels, exhaustive partitions, and 7,168 contraction and monotonicity checks. |
 | [anchors.py](anchors.py) | Triangle separation for transitive actions, centralizers and exact probabilities on chains of triangles. |
 | [gap.py](gap.py) | 85,844 joint tables and 1,267 channel/prior cases for the uniform gap argument. |
+| [movie_graph.py](movie_graph.py) | Three-frame laws on 3,650 oriented examples and all 4,096 sign moments of a two-frame ambiguity. |
+| [movie_rates.py](movie_rates.py) | Two incidence tests on 7,560 cases with site-specific retentions. |
+| [movie_scale.py](movie_scale.py) | Trace and diagonal bounds on 393,216 marked cases. |
+| [movie_path.py](movie_path.py) | 496 exact path interpolations and the swap of coordinates at sinks. |
+| [movie_sample.py](movie_sample.py) | Blind recovery from a shuffled, renamed 12-column record of 300,000 frames. |
 
-To rebuild all three PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
+To rebuild all four PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
 
     sh build.sh
 
-Build individual targets with `sh build.sh paper`, `sh build.sh priority` or `sh build.sh cycles`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
+Build individual targets with `sh build.sh paper`, `sh build.sh priority`, `sh build.sh cycles` or `sh build.sh movie`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
