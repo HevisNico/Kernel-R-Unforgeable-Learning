@@ -38,12 +38,13 @@ def audit_risk(edges, observed, states, codes, walk):
 
 
 def kernel(n, edges, degree, g, t, rounds):
+    """Run the local diagonal updates, testing the normalized kernel each time."""
     i, j = edges.T
     P = np.eye(n)*.5
     P[i, j] = P[j, i] = 1/(2*degree)
     x = np.zeros(n)
-    bound = 1 + 2*t*g*(1+g)**(2*t-1)
-    for _ in range(rounds):
+    m = 2*t + 1
+    for step in range(rounds + 1):
         A = np.linalg.matrix_power(P + g*np.diag(x), t)
         s = (A*A).sum(axis=1)
         c = np.maximum(1, s)
@@ -51,7 +52,9 @@ def kernel(n, edges, degree, g, t, rounds):
         recall = 1 - K.sum(axis=1)
         assert np.min(recall) > -1e-12
         assert np.max(abs(recall+K.sum(axis=0)-1)) < 1e-12
-        x = np.clip(x + (1-x-s)/bound, 0, 1)
+        if step < rounds:
+            diagonal = 2*(1+m*g)*(1+s)
+            x = np.clip(x + (1-x-s)/diagonal, 0, 1)
     return x
 
 
@@ -105,6 +108,7 @@ def main():
     masks = rng.random((2, n)) < alpha
     training, reading = np.where(masks, states, -1)
     x = kernel(n, edges, degree, g, 8, 24)
+    print(f'Mean gain after 24 diagonal updates: {x.mean():.5f}.')
     X = (states[:, None] == np.arange(q)).astype(float).ravel()
     saved = None
     for rename in permutations(range(q)):

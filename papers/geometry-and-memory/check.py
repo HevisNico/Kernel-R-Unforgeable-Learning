@@ -10,7 +10,7 @@ ENV = dict(os.environ, OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
 ENV.pop("PYTHONOPTIMIZE", None)
 
 if __name__ == "__main__":
-    for name in ("channels", "reports", "learn", "owners"):
+    for name in ("channels", "reports", "learn", "owners", "envelope", "radius", "sharp", "samples"):
         result = subprocess.run(
             [sys.executable, "-B", name + ".py"],
             cwd=HERE, env=ENV, check=True, text=True, stdout=subprocess.PIPE
