@@ -30,3 +30,19 @@ The search found related rigidity and inference theorems. It identified no sourc
 5. Keep three statistical questions separate on pages 25–30. They concern testing separated alternatives, comparing two specified channels, and estimating a discontinuous limiting value.
 
 The attached review gives the scope of the search and qualifications on each comparison. AI assisted this internal review. No independent peer assessment is implied.
+
+## Companion paper
+
+[What can cycles tell us about memory?](cycles.pdf) · [Guide to the extensions](cycles.md)
+
+The original five-page priority review concerns revision 2 of the parent. The following comparisons supplement it. The additional search covered common information, products of stochastic matrices, comparison of statistical experiments, weighted graph homomorphisms, permutation characters, tables of marks, graph synchronization and determinant-based information measures.
+
+| Sources | Scope of the comparison |
+| --- | --- |
+| [Gács and Körner](https://cs-web.bu.edu/faculty/gacs/papers/commoninf.pdf), [Touri and Nedić](https://arxiv.org/abs/1102.0244) and [Rahaman](https://arxiv.org/abs/1701.06205) | Shared functions, products of stochastic matrices and preserved operator algebras have prior theories. The partition here must be transported by every observed letter, including after arbitrary sequences. |
+| [Blackwell](https://doi.org/10.1525/9780520411586-009) and [El Alaoui and Montanari](https://arxiv.org/abs/1904.03313) | Values of decisions and local estimation on graphs are established themes. The specific statement to examine is the common lower envelope over graph families at a fixed expanding fraction and the specified information order. |
+| [Cai and Govorov, Theorem 3.1 and Corollary 3.2](https://arxiv.org/abs/1909.03693) | Weighted homomorphism counts identify twin-free targets given unrestricted test graphs. Compare the extraction of a quotient from simple cycles and internally disjoint paths on graphs of degree at most three. |
+| [Buser, Conway, Doyle and Semmler, p. 8](https://arxiv.org/abs/1005.1839) and [Tables of Marks](https://docs.gap-system.org/doc/ref/chap70_mj.html) | The Fano point/line actions and subgroup fixed-point counts are established. The comparison here uses exact report probabilities and an explicit graph with six vertices. |
+| [Abbe and Boix](https://arxiv.org/abs/1806.03227) and [Xu et al.](https://arxiv.org/abs/1909.03388) | Compare information percolation and determinant-based information measures with the paired bare-path and attached-path argument for a uniform discrepancy. |
+
+The most important open review questions are whether the log-score infimum follows from a known comparison theorem with these quantifiers, whether the same quotient was previously extracted from bounded-degree report laws, and whether the uniform gap holds under weaker hypotheses. The search did not settle priority.

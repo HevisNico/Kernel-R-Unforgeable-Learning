@@ -42,7 +42,7 @@ Use Python 3.12 with assertions enabled and the versions in [requirements.txt](r
     python3 -m pip install -r requirements.txt
     python3 -B check.py
 
-The driver limits numerical libraries to one thread and compares eight outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
+The driver limits numerical libraries to one thread and compares twelve outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
 
 | Script | What it exercises |
 | --- | --- |
@@ -54,9 +54,13 @@ The driver limits numerical libraries to one thread and compares eight outputs w
 | [radius.py](radius.py) | 48 diagonal updates on each of eight graphs, the matrix bounds and symmetric normalization. |
 | [sharp.py](sharp.py) | A weak extra sign, majority recovery and independent erasures. |
 | [samples.py](samples.py) | Exact product divergences, binomial risks for two simple hypotheses and 768 seeded checks of the plug-in bounds. |
+| [cycles.py](cycles.py) | Rank and spectral projection from cycle moments, hidden splits, a point/line separator, decision values on paths and local validation. |
+| [groupfactor.py](groupfactor.py) | Seven noisy group channels, exhaustive partitions, and 7,168 contraction and monotonicity checks. |
+| [anchors.py](anchors.py) | Triangle separation for transitive actions, centralizers and exact probabilities on chains of triangles. |
+| [gap.py](gap.py) | 85,844 joint tables and 1,267 channel/prior cases for the uniform gap argument. |
 
-To rebuild both PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
+To rebuild all three PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
 
     sh build.sh
 
-The two targets can also be built separately with `sh build.sh paper` or `sh build.sh priority`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
+Build individual targets with `sh build.sh paper`, `sh build.sh priority` or `sh build.sh cycles`. The finite checks illustrate claims and catch implementation errors. Independent mathematical assessment and priority remain open. AI assisted the mathematics, writing, literature review and computations.
