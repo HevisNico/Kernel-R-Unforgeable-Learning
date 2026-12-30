@@ -326,6 +326,8 @@ Given $N-1$ independent proper 3-colorings of an $N$-vertex graph over $\mathbb 
 
 **[Which quadrics come from the determinant?](papers/two-matrices/paper.pdf)** · [Guide and checks](papers/two-matrices/README.md). The quadrics at the nodes are the difference of two trace pairings. A change of source and rank removes 1630 dimensions from the evaluation gap, including an 815-dimensional common space of zeros. The leading obstruction classes are unchanged. Ordering the nodes gives a factorial saving in a finite-order test for a rank increase. No example reaching the required order is known.
 
+**[Can one curve recover the bundle?](papers/one-curve/paper.pdf)** · [Guide and checks](papers/one-curve/README.md). A smooth curve cut out by three sections recovers the deformation of a fixed presentation on a fourfold. Two rationally equivalent curves have tangent images of dimensions 28 and 18 on the graph. The least degree of a polynomial correction in six given entries is computed up to an explicit bound. The first curve may change with the prescribed order.
+
 ### Adaptive exposure and range avoidance
 
 The [candidate-first notes][candidate] ([PR #100][pr100]) study how efficiently one can attain the [optimal output length](#adaptive-exposure). For fixed error and sufficiently large $k\le n$, [Theorem CB][shear] gives a polynomial-time permutation with a polynomial-time inverse. Its prefix loses $O_\varepsilon(\sqrt{\log k})$ bits across the full range. The loss is $\log\log k+O_{\varepsilon,\lambda}(1)$ for $k<n$ and $\lvert k/n-1/2\rvert\ge\lambda>0$.
