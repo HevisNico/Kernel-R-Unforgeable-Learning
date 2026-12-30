@@ -6,6 +6,31 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## How much of a past survives without a clock?
+
+[Eight-page companion](memory.pdf) · [Proof source](memory.tex) · [Cell calculations](memory.py) · [Exact enumeration](windows.py) · [Work readings](four_windows.py) · [Last intervention](last_probe.py) · [Results](memory-results.txt)
+
+Give an observer every clip of length $w$ from the life of a trained cell, with its exact internal timing, inputs, state, outputs and frequency. Remove each clip's absolute starting date. Include elapsed time and the full final state. A short cycle sees A before B. A long cycle sees B before A. Both end in precisely the same state.
+
+**For example, 0010 and 0100 give identical observations for every width up to the shorter cycle duration.** The two words contain the same single cycles and the same adjacent pairs. An early observer can distinguish the runs at the second encounter.
+
+| What can the observer infer? | Result for independent fair choices |
+| --- | --- |
+| The whole sequence from short clips | For 256 choices there are at most 65,282 records. The average optimal probability of identifying the whole sequence in one guess is below $2^{-240}$. Individual records can be unique. |
+| How much order is still missing at longer durations? | Let $L=\log_2 N$. At $w=\mu L+s\sigma\sqrt L$ the typical log base two of the number of compatible words, divided by $N$, tends to $\Phi(-s)$. Here $\mu,\sigma$ are the mean and standard deviation of a cycle's duration. At the centre the limiting fraction is one half. |
+| What if a separate recorder integrates the emitted current with exponential decay? | One exact terminal reading with decay rate 6 determines the word under fixed, known settings. The tolerable absolute error shrinks exponentially with word length. |
+
+**The first contact is a separate experiment.** On [page 4](memory.pdf#page=4), opposite first contacts start from the same known initial state. A second pair in reverse order cancels the exact reserve difference for every fixed cell in the fabrication box. Main charge trajectories, total work, integrated pump delivery and the complete final state agree. The simultaneous A+B test changes from silent to firing. The very small echo gap must be exact for the identity. An earlier recording of the port order would survive elsewhere.
+
+**Scope.** The repeated cycles on [page 5](memory.pdf#page=5) run after learning. An external controller waits for a fixed energy threshold. Each type must generate a repeatable path with no cycle-specific drift or clock. The Gaussian limit on [pages 2–3](memory.pdf#page=2) is asymptotic. The nominal duration spread is small, so the limit need not be numerically accurate at feasible sizes. The results describe ambiguity relative to a record. They do not establish priority, identity of a witness, or security of a cryptographic protocol.
+
+Run in this directory with Python 3.10+ and assertions on. The four scripts use only the standard library. The LaTeX companion builds independently with two passes of `pdflatex memory.tex`.
+
+~~~sh
+(python3 -I -B memory.py && python3 -I -B windows.py && python3 -I -B four_windows.py && python3 -I -B last_probe.py) > actual-memory.txt
+diff -u memory-results.txt actual-memory.txt
+~~~
+
 ## Does the genuine opening identify the history that actually happened?
 
 **Even with the genuine opening and three of four signs in every square, there are exactly $2^{132}-21$ equally likely first-direction words.** This is a count for the successful experiment of [Theorem 26](main.pdf#page=35). The word records the first directions in the 2,560 selected cells. It leaves out the rest of the physical trajectory.
