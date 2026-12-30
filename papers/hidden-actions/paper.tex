@@ -1,0 +1,424 @@
+\input{layout}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\cA}{\mathcal A}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\core}[2]{\href{https://github.com/HevisNico/kernel-R/blob/ef6a0ffbb18151fb4721f8c9617892c2e405bb12/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+When can a hidden past\\still choose an action?\par}
+\vspace{5pt}{\large\itshape Lesson order, spike times and the cost of a repeated decision\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}30 December 2026}
+\par
+\sect{Abstract}
+Two networks learn the same lessons in different orders. Afterwards we can repeat the lessons in any order, observe the firing time of every named cell and find the two networks exactly alike. Can their pasts still make them choose opposite actions, repeatedly, without changing what they learned?
+
+\boxline{Six nominal Kernel R cells suffice. A common command arrives on simultaneous input lines. All six cells fire once. Which of two outputs fires first depends on the order of the nine training lessons. The gap exceeds $0.12$ time units. The same choice remains available after arbitrarily many commands and replays.}
+
+Learning itself removes the isolated input patterns that once distinguished two ports. A new combination of inputs restores a difference in arrival times. We give bounds for the continuous cell equations and separate the stability of the choice from the more fragile equality of replay times.
+
+On those same cells a resetting reader with only firing bits can guarantee just two correct identifications of the history, even with adaptive probes. In a synchronous model with irreversible unit writes we obtain an exact minimax formula. With $M$ reader states and $t$ requests per address, the minimum write reserve after training is $t$ times a Hamming covering radius, possibly plus one. We determine when the extra unit is necessary.
+
+Finally we bound the effect of small timing changes through a network of arbitrary depth. Two learned states can agree even on every first derivative of the replay times and still give opposite deadline decisions.
+
+\scap{Research draft. The models and their assumptions are stated separately. The action is a specified readout. Independent review of the proofs is pending.}
+
+\pg{What would count as using the past?}
+
+Suppose the past selects a bit $X$. An observer can replay any old lesson, choose the next one after seeing the response and keep a complete record of the spikes. In the example below, even an infinite such record carries no information about $X$. Training itself need not have looked alike.
+
+Now give either system the same command $u$. Read one bit $Y$ from the identity of the earlier output. Label the two histories and the two commands so that
+\[
+                        Y=X\oplus u.
+\]
+If we conceal independent fair commands, the entire sequence of choices has the same law for either past. If we hold a command fixed, changing the past reverses every choice. This is the common-command test of \repo{papers/one-frame-sampling/actions.md}{\emph{Can a record guide the next action?}} applied to a particular learning dynamics.
+
+\sect{Three questions, three observation rules}
+\begin{enumerate}
+\item \textbf{Can the system keep using a difference?} We follow the continuous charges, recovery and energy. A command selects a set of input lines. There is no input timing offset. The winner can be read by comparing two output events within a slot (pages 3--7).
+\item \textbf{What if dates are discarded?} A reader sees the full vector of firing bits and may adapt its probes. In a discrete model we charge every irreversible increment. We optimize over both the trained network and the reader (pages 8--11).
+\item \textbf{How much timing resolution is needed?} On a fixed branch of first crossings we compare two networks under the same small changes of input dates. The error bound has no factor counting layers (pages 12--14).
+\end{enumerate}
+
+\boxline{Replay equivalence is always relative to a set of commands and an observation. Here a replay names each spike and its date. It omits the internal currents, gains and energy.}
+
+Page 15 returns to the same six cells and permits every simultaneous input mask. A reader with no memory can recover the history twice by observing firing bits alone. We prove that no such reader can guarantee a third answer.
+
+The first experiment uses a cue. It does not explain how a system decides when to act spontaneously. The identity of the first output is the action convention. We do not construct a device that suppresses the later spike.
+
+\pg{Six cells and five lessons}
+
+Make two identical copies, left and right, of the following three-cell network. Each copy has its own four input lines. A letter gives both copies the same mask. Every selected line delivers one pulse at the start of the slot.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Cell & First and last ports & Delay from source\\
+\midrule
+$U$ & external lines $a,b$ & 0\\
+$V$ & external lines $c,d$ & 0\\
+$R$ & spikes from $U,V$ & 1 on each link\\
+\bottomrule
+\end{tabular}
+\qquad
+\begin{tabular}{ccccc}
+\toprule
+$A$&$B$&$C$&$D$&$E$\\
+\midrule
+$ac$&$ad$&$bc$&$bd$&$abcd$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use the nominal \core{model/CELL.md}{Kernel R equations}. All cells start ready at rest, with main charge $0.1$, auxiliary charges $1/40$, gains $(0.3,1.2,0.3)$, recovery parameter $b_0=0.08$ and energy 100. The middle port is idle. Slots last 32 time units. Nothing is reset between slots.
+
+\sect{The part of the dynamics that matters}
+A pulse of age $u$ has current $\alpha e^{-\alpha u}$ for $0\le u<1$, with $\alpha=\log 4$. Until firing, the main excess charge decays at rate $\kappa=1/2$ and receives the sum of the gain-weighted currents. At constant gain $g$, one pulse contributes $g h(u)$, where
+\[
+ h(u)=\frac{\alpha}{\alpha-\kappa}
+      \big(e^{-\kappa u}-e^{-\alpha u}\big),\qquad 0\le u\le1 .
+\]
+It then decays. A first crossing of excess $0.9$ emits a spike. The function $h$ is increasing and strictly concave on $[0,1]$, since $\alpha^2/4>\kappa^2$ and $\alpha/4>\kappa e^{-\kappa}$.
+
+A silent cell increases the log-gain of each active port by $0.6$ when its entire error phase is exposed. With $j$ such doses write
+\[
+ g_j=0.3e^{0.6j},\qquad W=g_2\simeq0.99604,\qquad H=g_3\simeq1.81489.
+\]
+At rest a synchronous sum above $0.9/h(1)\simeq1.61387$ fires. In particular $W+g_1$ falls short and $H$ alone suffices. We check the exposure, recovery and residual charge conditions on page 6.
+
+\pg{Learning removes the distinguishing inputs}
+
+The two histories are permutations of one multiset. Both copies receive the same history.
+\[
+ \HH_1=A\,A\,B\,E\,A\,C\,C\,D\,B,\qquad
+ \HH_2=A\,A\,C\,E\,A\,B\,B\,D\,C.
+\]
+The table follows one copy under $\HH_1$. Entries in the three right columns are dose counts \emph{after} the slot, in port order. A dash means no input. A zero in the spike column means that a pulsed cell stayed silent.
+
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+Slot & Lesson & Spikes $UVR$ & $U$ & $V$ & $R$\\
+\midrule
+1 & $A$ & $00{-}$ & 10 & 10 & 00\\
+2 & $A$ & $00{-}$ & 20 & 20 & 00\\
+3 & $B$ & $00{-}$ & 30 & 21 & 00\\
+4 & $E$ & $100$ & 30 & 32 & 10\\
+5 & $A$ & $110$ & 30 & 32 & 21\\
+6 & $C$ & $010$ & 31 & 32 & 22\\
+7 & $C$ & $010$ & 32 & 32 & 23\\
+8 & $D$ & $00{-}$ & 33 & 33 & 23\\
+9 & $B$ & $111$ & 33 & 33 & 23\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+At slot 4, $U$ sees $H+g_0$ and $V$ sees $W+g_1$. Only $U$ spikes. At slots 6 and 7 only $V$ spikes. These isolated arrivals write the asymmetry at $R$. Exchanging the two upstream cells and their paired lines exchanges $B,C$ and yields $\HH_2$. The final gains of $R$ are $(W,H)$ or $(H,W)$.
+
+\sect{Why every ordinary replay agrees}
+After slot 9 all six cells have fired and reopened at rest. Each of $A$ through $D$ gives each upstream cell one input of gain $H$. Lesson $E$ gives each two. Consequently the two arrivals at either $R$ are simultaneous and their gain sum is always $W+H$. Every cell fires and no parameter changes.
+
+This argument starts anew after every slot. It gives the same named spikes at the same dates for every word on the five letters, including any adaptively chosen replay. It also explains why the record is hidden. The old lessons that once activated just one input to $R$ can no longer do so.
+
+\pg{A simultaneous command selects the winner}
+
+Present $P=(abc,acd)$ or $Q=(acd,abc)$, listing the left and right masks. In each copy one upstream cell gets two pulses and the other gets one. All external pulses start together.
+
+\boxline{\key{Theorem 1.} In the nominal network of page 3, after either training order, every continuation on $A,B,C,D,E,P,Q$ has exactly one spike per cell per slot and leaves every log-gain and recovery parameter fixed. On the old letters the full spike records coincide. On either new command the two pasts give opposite winners, with a gap greater than $0.12$.}
+
+\key{Proof.} Write $f(S)$ for the first solution of $S h(t)=0.9$. The two upstream firing dates on a command are
+\[
+ u=f(2H)\simeq0.21968710,\qquad v=f(H)\simeq0.65318034.
+\]
+At either output let $w$ be the gain on the earlier arrival. The output time $T_w$ solves
+\[
+ w h(T_w-1-u)+(W+H-w) h(T_w-1-v)=0.9 .
+\]
+Both ages lie strictly between zero and one. Increasing $w$ strictly increases the charge at a given time there, hence $T_H<T_W$. The bounds on page 6 justify the crossings, the absence of writes and return to rest.
+
+\begin{center}
+\begin{tabular}{ccrrc}
+\toprule
+History & Command & Left output & Right output & First\\
+\midrule
+$\HH_1$ & $P$ & 1.85079152 & 1.73053958 & Right\\
+$\HH_1$ & $Q$ & 1.73053958 & 1.85079152 & Left\\
+$\HH_2$ & $P$ & 1.73053958 & 1.85079152 & Left\\
+$\HH_2$ & $Q$ & 1.85079152 & 1.73053958 & Right\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under $P$, the left copy receives $U$ first and the right receives $V$ first. Reversing the command exchanges these roles. Changing the training order exchanges the strengths. The preceding replay argument therefore extends by induction over arbitrary mixtures of the seven inputs.\proofend
+
+Take $\HH_1,P,$ and Right as zero. The table gives exactly the rule on page 2. At nominal settings even errors of magnitude $0.06$ in each reported output time preserve the winner.
+
+\pg{Checking that no reset or write is hidden}
+
+Allow independent fixed offsets in $[-0.003,0.003]$ to the initial log-gains of the twelve used ports. All other parameters remain nominal. The dose table, the winners and the absence of writes after training hold throughout this box. The gap exceeds $0.107$. Exact replay equality is asserted only at nominal settings.
+
+\sect{Slot induction}
+The sensor reaches MARK at age $.02$ by its input coefficient $.975/h(.02)$. Its successive exponential drains give MARK on $[.02,.04]$, ERROR on $[1.10,1.25]$ and exact return to rest. A silent cell therefore adds $8(.1-.025)=.6$ to each active log-gain. Gains stay below 4. With sensor coefficient below 36 and drain rates below $12,2,10$, the \core{model/CELL.md}{work bound} is below 500. Thus $E'=10(100-E)-\mathrm{work}$ keeps energy in $[50,100]$.
+
+Assume excess charge at slot start in $[0,10^{-6}]$. At silence the largest nominal active sum is $W+g_1$. Even $10^{-6}+e^{.003}(W+g_1)h(1)<.9$. Arrivals in these pairs differ by at most $.011$, so all pulses expire before any write. They end by time 3. Residual excess next slot is below $.9e^{-29/2}<10^{-6}$.
+
+\begin{center}\small
+\begin{tabular}{lll}
+\toprule
+Nominal input & Crossing measured from & Open interval\\
+\midrule
+$H$, $2H$ & slot start & $(.648,.659)$, $(.218,.221)$\\
+$H+g_0$ & slot start & $(.475,.482)$\\
+$W+H$ on an old letter & arrival range $[l,r]$ & $(l+.306,r+.310)$\\
+Strong early, weak early & slot start & $(1.724,1.737)$, $(1.844,1.858)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For the left endpoint use maximal gains, earliest arrivals and maximal residual. For the right use the opposite extremes. Monotonicity of each pulse response up to age one excludes earlier crossings, also before the last arrival. All pulse ages at firing exceed $.04$ and are below 1. Thus MARK ends before firing and ERROR lies inside protection, of length $1+\log(2.5)/.08$. The cell reopens at exact rest. This closes the induction from slot 1.
+
+\scap{The rational checks in \texttt{check.py} use the series for $\log 4$ and alternating exponential bounds. At exact rest and nominal gains they enclose $T_H,T_W$ within $2.1\cdot10^{-8}$ of the displayed times.}
+
+\pg{Controls and the meaning of the choice}
+
+\sect{Run the cell equations continuously}
+The companion script \texttt{hybrid.py} drives the repository's \repo{learning-manufacture/dichotomy/read-at-entry/cell.py}{event simulator} from birth. It passes actual upstream firing dates to downstream cells. It neither supplies dose counts nor resets charges. Each history is followed by
+\[
+                    P\,Q\,A\,P\,B\,Q\,C\,P\,D\,Q\,E\,P\,Q.
+\]
+At nominal settings the largest difference across histories on the thirty ordinary spike dates is below $10^{-8}$. All sixteen command trials give the predicted winner. Every test slot has six spikes. Stored log-gains and recovery parameters agree with their values at the end of training.
+
+Repeat with four fixed draws of offsets from the box on page 6, pairing each draw across training orders. The largest ordinary timing discrepancy per draw ranges from $0.00162$ to $0.00239$. All 64 command trials retain the predicted winner. The smallest measured gap is about $0.11481$. These are finite checks of the equations. The uniform claim uses the inequalities on page 6.
+
+\sect{Two interventions}
+\key{Exchange just the two downstream gains in each copy.} The formula on page 5 reverses the choices while leaving ordinary replay unchanged. Equalizing both gains to $(W+H)/2$ gives ties. These are counterfactual changes of state in the nominal equations.
+
+\key{Send only $a$ to one copy.} Only $U$ fires upstream. An isolated $H$ fires $R$. An isolated $W$ leaves $R$ silent and acquires a dose. This test can distinguish the histories once by a firing bit. It also removes the difference between the two gains in the weak-first copy.
+
+\boxline{The command preserves the record by making \emph{both} inputs participate in a successful response. Their order of arrival decides how much each contributes at the crossing.}
+
+For $n$ independent bits, take $n$ disjoint six-cell networks. Train one at a time in a fixed order of blocks, choosing either permutation within each block. This is still a single multiset. The other cells idle. Any addressed bit can then be consulted arbitrarily often with no further plasticity.
+
+\pg{The cost of answering with just firing bits}
+
+We now change models. A finite directed acyclic graph has integer port gains $0\le g_p\le C$ initially zero, and positive thresholds. Each port has one source, an external line or an earlier cell. A probe selects a set of lines. In topological order, a cell fires if the sum on its active ports reaches its threshold. A firing cell writes nothing. At a silent cell every active port gains one up to the cap. A cell uses its gains before the update.
+
+\sect{The task}
+Fix a nonempty family $\cA\subseteq\{0,1\}^n$ of possible answer words. For each $x\in\cA$ train the same graph with a permutation of the same lesson multiset. Require all nonempty unions of old lessons to write nothing and give identical active masks, scores and firing bits across trained words. This requirement concerns the states immediately after training.
+
+A deterministic reader starts in a common state 0 and retains one of $M$ states between calls. On a request $i$ it must answer $x_i$. It can run a finite adaptive sequence of probes, seeing all firing bits, and use arbitrary temporary workspace. Only its new state and the changed graph persist. There is no clock, advice or visit count. Correctness is required for every request order, with up to $t$ requests per address, $t\ge1$. Old lessons may be interleaved by the environment without feeding the reader.
+
+Minimize the worst post-training reserve $\sum_p(C-g_p)$ over all such implementations. Denote the optimum by $B^*$. We charge neither graph size nor probe count. Each actual unit write consumes one unit of reserve.
+
+\sect{What a free answer must be}
+Fix a reader state and address. Simulate the call on a graph with every port at cap. Its answer defines a default bit (choose any bit if it fails to halt). Every call with zero writes must give that answer.
+
+Indeed, at a silent cell that writes nothing all active ports are capped. A firing cell would also fire at cap. Induction over the graph and then the adaptive probes proves the assertion. This is the \core{research/order-necessity/Lean/OrderRigidity.lean}{trace rigidity law}. We use it even when the real reader is allowed to write.
+
+\pg{An exact price for a reader with memory}
+
+Write $Z=(z_0,\ldots,z_{M-1})$ for a list of binary words of length $n$, allowing repetitions. Let $D(x,z)=\{i:x_i\ne z_i\}$ and $d(x,z)=|D(x,z)|$. Put $d(x,Z)=\min_j d(x,z_j)$ and $r_M=\min_Z\max_{x\in\cA} d(x,Z)$.
+
+\boxline{\key{Theorem 2.} With an empty maximum taken as zero,
+\[
+ B^*=\min_Z\max_{x\in\cA}\ \max_{i\in D(x,z_0)}
+          \min_j\left(t\,d(x,z_j)+\ind\{x_i=(z_j)_i\}\right).
+\]
+In particular $t r_M\le B^*\le t r_M+1$. For a reader that resets between calls, $B^*=t r_1$.}
+
+\key{Lower bound.} Take the defaults on page 8 as $Z$. Fix $x$ and ask first for any $i\in D(x,z_0)$. Then keep asking an available address of disagreement with the current default. Each call forces at least one write, regardless of the next reader state. This process stops within $nt$ calls.
+
+Let $j$ be the final state. Every disagreement with $z_j$ has now been asked $t$ times. If $z_j$ is correct at $i$, the first call was an additional expense. Taking the least possible final bill and then the worst first request gives the displayed lower bound.
+
+\key{Upper bound.} Use a minimizing list and let $B$ be the displayed value. Page 10 constructs a graph that, on a disagreement with the current default, identifies $x$ at cost one. Agreement costs nothing. The graph can do this for $B$ disagreements.
+
+Start at $z_0$. At the first disagreement $i$ choose a nearest centre, preferring one wrong at $i$. Stay there forever. If the current centre is already nearest, keep it. This rule needs no extra state. The chosen centre minimizes the inner expression since $t\ge1$. Future disagreements cost at most $t\,d(x,z_j)$ less one if $i$ itself is among them. Including the first call gives exactly the claimed upper bound on expenditure.\proofend
+
+The radius bounds follow term by term. When the inner maximum is empty, the word equals the initial default and its distance is zero. With one state every first disagreement already belongs to the only centre's error set.
+
+\pg{Writing the dictionary by lesson order alone}
+
+\key{Programming lemma.} Fix $m$ ports, $r<m$ of which should end at zero, with the other $k=m-r$ at a common cap $c\ge1$. One graph and one lesson multiset realize every choice of the $r$ positions, with no remaining reserve elsewhere. All cell thresholds are $c$.
+
+Use external lines $s,a_1,\ldots,a_m$. Run $s$ through a chain of $m+k$ unary cells ending at $Q$. A relay $U_i$ receives $a_i$ and $Q$ on separate ports. A final cell $R$ has a port from each $U_i$. The lessons are $L_i=\{s,a_i\}$, each $2c$ times, and $P=\{s\}$, $c$ times.
+
+\begin{enumerate}
+\item Present $c$ copies of every $L_i$ in blocks. Every direct relay port reaches cap on its last silence.
+\item Repeat only the $k$ blocks for the intended capped positions. Each activates just its own relay output, so that one port of $R$ learns from zero to $c$. The chain has now seen $(m+k)c$ inputs. Each stage delays the first spike by $c$ presentations, so $Q$ has never fired.
+\item Present $P$ exactly $c$ times. Now $Q$ fires every time and all relays silently learn their second port.
+\item Present the remaining $r$ blocks. All relays fire together. The score of $R$ is $kc\ge c$, so the zero ports stay at zero.
+\end{enumerate}
+
+Any nonempty union of lessons contains $s$. All relays fire and $R$ sees the same score $kc$. The other cells are saturated. This proves the lemma. The singleton probe $\{a_i\}$ isolates port $i$. Each missing unit there buys one silent response, including the last unit.
+
+\sect{Use in Theorem 2}
+For $B>0$ take $m=|\cA|$, one port per candidate word, $r=1$ and $c=B$. Only the true word's port starts empty after training. Test candidates disagreeing with the default at the requested address. Stop at the first silence, which names the word. Otherwise return the default. If a required silence were missing, the ideal strategy on page 9 would encounter a $(B+1)$st disagreement, contradicting its bound. Old lessons continue to fire. For $B=0$ the family is constant and a fixed answer table suffices.
+
+\pg{When does the first request cost extra?}
+
+\key{Corollary 3.} The price is $t r_M$ exactly when some optimal list $Z$ satisfies, for every $x$ at distance $r_M$ from the list,
+\[
+ D(x,z_0)\ \subseteq\
+       \bigcup_{j:\,d(x,z_j)=r_M} D(x,z_j).
+\]
+Indeed, only these outermost words can exceed $t r_M$. For each of their initial disagreements a nearest centre must also disagree there, or the first unit is lost. A list with larger radius cannot help.
+
+\sect{One persistent bit on the full cube}
+For $M=2$ on $\{0,1\}^n$ the price is
+\[
+             B^*= t\lfloor n/2\rfloor+\ind\{n\text{ is odd}\}.
+\]
+Antipodal centres give radius $\lfloor n/2\rfloor$. Two smaller balls cover less than the cube by binomial symmetry. For even $n$ every outermost word for these centres is tied, so the criterion holds. For odd $n=2r+1$ two optimal balls have exactly the volume of the cube. They must be disjoint, forcing antipodal centres. A word at distance $r$ from the second centre disagrees with the initial one on the complementary $r+1$ positions. The criterion fails.
+
+For three addresses the cost thus drops from $3t$ to $t+1$ with one bit retained. The extra unit remains necessary even for large $t$.
+
+\sect{Size and side information}
+With a single state the optimal construction can use just $n+r_1+1$ record ports. Leave the positions of disagreement with a best centre empty, pad to $r_1$ empty positions using spare ports and use cap $t$. One probe suffices per call. The general dictionary may be exponential.
+
+If a resetting reader is instead given the visit number at each address, expand each coordinate to $t$ copies and use cap one. Its exact price is
+\[
+ \min_{k\in\{0,\ldots,t\}^n}\max_{x\in\cA}\sum_i|t x_i-k_i|.
+\]
+Here $k_i$ counts default ones. A full schedule visits every copy, proving necessity even with visits in order. One unknown bit now costs $\lceil t/2\rceil$ units instead of $t$.
+
+\pg{How far can a small delay travel?}
+
+Return to timing. Consider a finite acyclic graph on a fixed set of firing paths. At a nominal first crossing $T_v$ the active parents $i$ contribute $g_{vi}h(a_{vi})$ with $g_{vi}>0$ and age $a_{vi}=T_v-T_i-\ell_{vi}$ for a fixed link delay $\ell_{vi}$. Their sum is the threshold. On the age intervals $[a_{vi}-\delta,a_{vi}+\delta]$ assume
+\[
+  h'>0,\qquad 0\le\lambda\le\rho=-h''/h'\le K .
+\]
+Require unchanged active sets, fixed gains and valid first crossings throughout the input box. For the response on page 3 keep the age intervals inside $(0,1)$. Write $d_v$ for the shift induced by delaying each external line $j$ by $s_j\in[0,\delta]$.
+
+Walk backwards from $v$, choosing an incoming edge with probability
+\[
+ p_{vi}=\frac{g_{vi}h'(a_{vi})}{\sum_k g_{vk}h'(a_{vk})}.
+\]
+Let $\pi_v$ be the law of the input reached. Write $L_c(\pi,s)=c^{-1}\log\sum_j\pi_j e^{c s_j}$, with $L_0=\sum_j\pi_js_j$.
+
+\boxline{\key{Theorem 4.} At every vertex, regardless of the number of layers,
+\[
+ L_\lambda(\pi_v,s)\le d_v\le L_K(\pi_v,s),
+ \qquad 0\le d_v-L_0(\pi_v,s)\le K\delta^2/8 .
+\]}
+
+\key{Proof.} The local equation is $\sum_i p_{vi} F_{a_{vi}}(d_v-d_i)=0$, where $F_a(z)=(h(a+z)-h(a))/h'(a)$. Its root lies between the smallest and largest parent shifts, hence in the box. Integrating the log derivative bound and then the derivative gives, for either sign of $z$,
+\[
+ (1-e^{-Kz})/K\ \le F_a(z)\le\ (1-e^{-\lambda z})/\lambda ,
+\]
+using $z$ at zero parameter. Substitution bounds $d_v$ between the corresponding log means of its parent shifts. For either fixed parameter the exponential cancels the logarithm at the next layer. Induction therefore gives the stated terminal laws, even with shared ancestors.
+
+The log moment generating function of $s$ has second derivative equal to a tilted variance, at most $\delta^2/4$. Integration gives the last bound.\proofend
+
+\pg{An optimal small probe and its blind spot}
+
+Compare two histories with the same nominal output date, laws $\pi,\pi'$ and common bounds on page 12. Let $G$ be the largest absolute difference of the output dates under one common input delay vector. Write $\TV(\pi,\pi')=\frac12\sum_j|\pi_j-\pi'_j|$.
+
+\key{Corollary 5.} The best timing separation satisfies
+\[
+     \big|G-\delta\,\TV(\pi,\pi')\big|\le K\delta^2/8.
+\]
+Delay precisely those lines with $\pi_j>\pi'_j$ by $\delta$. This maximizes the signed linear difference. The two remainders both belong to $[0,K\delta^2/8]$, so subtracting them costs at most one such interval. This proves both inequalities. If the lower bound exceeds twice the error of a time measurement, a deadline between the two predicted dates separates the histories.
+
+For $\pi=\pi'$ one can improve the upper bound to $(K-\lambda)\delta^2/8$. Indeed if $f(c)=\log\E_\pi e^{cs}$, then $(f(c)/c)'=c^{-2}\int_0^c u f''(u)\,du\le\delta^2/8$. Both shifts lie in the same interval of log means.
+
+\sect{What the linear response omits}
+Put $s_j=\epsilon x_j$ and write $m_v=d'_v(0)$ and $q_v=d''_v(0)$. Differentiating the local equation twice gives
+\[
+ m_v=\sum_i p_{vi}m_i,\qquad
+ q_v=\sum_i p_{vi}\big(q_i+\rho(a_{vi})(m_i-m_v)^2\big).
+\]
+At the inputs $m_j=x_j$ and $q_j=0$. Thus $m_v=\E_{\pi_v}x$. Along the backward walk, successive $m$ values form a martingale. Their expected sum of squared increments is the terminal variance, by telescoping the conditional second moments. Consequently
+\[
+          \lambda\,\mathrm{Var}_{\pi_v}(x)
+           \le q_v\le K\,\mathrm{Var}_{\pi_v}(x).
+\]
+
+Equal terminal laws fix where the walk ends. The curvature also depends on where along the walk the conditional means change. The next example turns this distinction into a learned difference.
+
+\scap{A depth-independent estimate requires a common admissible box and curvature bound. Deep networks need not retain such a box.}
+
+\pg{The same dates and the same derivatives}
+
+Here is a separate pulse model. Each slot starts at rest, each cell spikes at most once and a silent cell adds one unit to each active gain at slot end. Gains start at zero. Use $h$ from page 3, threshold $.45$ except $.9$ at $R$, and write $\tau_j=h^{-1}(.45/j)$. This example has no recovery or energy variables.
+
+Run $x,y$ through separate chains of two unary relays, ending at $X,Y$. Cell $U$ takes direct $x$ and $Y$, while $V$ takes direct $y$ and $X$. Delay both direct lines by $2\tau_1$. Also send $r,s$ to $U$ once each and to $V$ twice each on distinct ports, with extra delay $\tau_2-\tau_4$ at $V$. Cell $R$ receives $U,V$. All remaining delays are zero.
+
+\key{Proposition 6.} Train on $x,x,xy,xy,y,y,rs$ or its mirror exchanging $x,y$. Replaying any one of the four lessons gives identical spike dates and identical first derivatives with respect to every presented line at every firing cell. A small delay on $r$ nevertheless separates the output dates.
+
+\key{Proof.} In the first six slots the spikes arriving at $R$ are respectively
+\[
+             \varnothing,\ U,\ U,\ UV,\ V,\ UV .
+\]
+The two isolated $U$ spikes raise its port to 2. At the fourth slot this port suffices even though the other spike arrives earlier with zero gain. The isolated $V$ raises its port to 1. The final $rs$ trains just the new ports. Every gain outside $R$ is now 1. The mirror gives $(1,2)$ at $R$.
+
+At replay $U,V$ fire simultaneously. For $x$ or $y$ they depend on the same single line. For $xy$ or $rs$ both divide sensitivity equally between the two lines. Their shared gradient passes unchanged through $R$ in either history.
+
+On $rs$ delay $r$ by $\epsilon$. The second derivatives at $U,V$ are $\rho(\tau_2)/4,\rho(\tau_4)/4$. The last step contributes no squared gradient difference. Thus the difference of the two output second derivatives is
+\[
+                  [\rho(\tau_2)-\rho(\tau_4)]/12\simeq0.00819095>0 .
+\]
+Indeed $\log h'$ is strictly concave, as seen by factoring $e^{-\alpha u}$ out of $h'$. For each sufficiently small positive delay a deadline between the resulting dates separates the two states. At delay $.04$ the computed gap is about $6.55\cdot10^{-6}$.\proofend
+
+\pg{Back to the same six cells}
+
+How much of the separation survives without changing the physical model? Return to the nominal network of page 3. Allow \emph{every} subset of the eight external lines in a slot, still with simultaneous pulses and slots of length 32. Ask the same question on every call. Which history occurred? The deterministic reader resets between calls. It may choose any finite adaptive sequence of masks within a call and sees one firing bit per named cell per slot.
+
+\boxline{\key{Proposition 7.} With these observations the guaranteed number of correct consecutive answers is exactly two. With the identity of the earlier output it is unbounded, by Theorem 1.}
+
+\key{Proof.} Consider one triple. The upstream cells fire exactly when addressed. At $R$ only the following cases can occur.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Arrivals & Output & Change\\
+\midrule
+None & silent & none\\
+One, on a weak port & silent & $W$ becomes $H$\\
+One, on a strong port & spike & none\\
+Two & spike & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+After the single possible write the gains are $(H,H)$. Even with the larger gain sum, the closer of the two pulse onsets precedes firing by more than $.04$. In the unequal-arrival case with two strong gains the firing time is in $(1.703,1.706)$. The same endpoint test as on page 6, now allowing residual charge also after a destructive probe, verifies the table for all masks.
+
+Replace every gain of $R$ in both triples by $H$ to obtain a default transcript. Every call with no write follows that transcript, probe by probe. It has a fixed answer since the reader resets. If it never terminates, every successful call must write. Thus for at least one history each correct call costs a write. There are only two available.
+
+Conversely, test the left triple with $a$ alone, then the right if needed. Stop at a silent $R$ and return $\HH_1$. If both fire return $\HH_2$. Under $\HH_1$ this uses one weak port per call for two calls. Under $\HH_2$ neither test writes.\proofend
+
+This bound concerns the repeated use of a record by a fresh reader. A reader allowed to retain the first answer could simply repeat it.
+
+\pg{Sources and scope}
+
+\sect{What precedes this work}
+The Kernel R \core{research/order-necessity/Lean/OrderDamage.lean}{damage law} already factors firing traces through writes. The \core{research/history-rewrite/EXPLORATION.md}{history studies} and \repo{learning-manufacture/dichotomy/read-at-entry/results.md}{read-at-entry experiments} already point to latency and repeated reads. The companion \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/aff9d9e63c9da0e53ba0e4deb6ae009fb9a626bf/papers/learned-geometry/paper.pdf}{geometry draft} also uses reusable timing gates. Here we ask for equal dated replay after learning by permutation, and compare two readers on the same six cells.
+
+Impulse responses of hidden states \cite{wolff}, first-spike decisions and spike-time differentiation \cite{comsa,goltz} have substantial precedents. The covering problem \cite{center} and irreversible storage \cite{wom} are classical. Here a correct answer may itself consume a write. In the prediction game \cite{prediction} the learner receives labels. Here a costly probe can identify the whole word.
+
+At a common nominal age the crossing equation defines a deviation mean \cite{means}. The curvature comparison is related to comparisons of quasi-arithmetic means \cite{pratt}. Page 12 uses the usual bounded-variable estimate \cite{hoeffding} after propagating the two exponential means.
+
+\begingroup\small\linespread{1.10}\selectfont
+\setlength{\parskip}{3pt}
+\renewcommand{\refname}{}
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\bibitem{wolff} M. J. Wolff et al. \href{https://doi.org/10.1038/nn.4546}{Dynamic hidden states underlying working-memory-guided behavior}.
+\bibitem{comsa} I. M. Com\c{s}a et al. \arx{1907.13223}{Temporal coding in spiking neural networks with alpha synaptic function. Learning with backpropagation}.
+\bibitem{goltz} J. G\"oltz et al. \arx{1912.11443}{Fast and energy-efficient neuromorphic deep learning with first-spike times}.
+\bibitem{center} L. G\k{a}sieniec and J. Jansson. \href{https://dflund.se/~jj/Publications/hcpSHORT2_SODA1999.pdf}{Efficient approximation algorithms for the Hamming center problem}.
+\bibitem{wom} R. L. Rivest and A. Shamir. \href{https://people.csail.mit.edu/rivest/pubs/RS82c.pdf}{How to reuse a \textquotedblleft write-once\textquotedblright{} memory}.
+\bibitem{prediction} Y. Filmus et al. \arx{2302.13849}{Optimal prediction using expert advice and randomized Littlestone dimension}.
+\bibitem{means} Zs. P\'ales and P. Pasteczka. \href{https://doi.org/10.1186/s13660-018-1685-z}{On Kedlaya-type inequalities for weighted means}, section 4.1.
+\bibitem{pratt} P. Pasteczka. \href{https://doi.org/10.1007/s00010-017-0513-8}{Lower estimation of the difference between quasi-arithmetic means}.
+\bibitem{hoeffding} J. A. Gubner. \href{https://gubner.ece.wisc.edu/notes/HoeffdingInequality.pdf}{Hoeffding's inequality}. See the variance bound.
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+\small
+Kernel R posed the question of when a hidden past can guide action. ChatGPT (OpenAI), with multiple model instances, proposed the results, drafted the proofs and manuscript, wrote and ran checks and examined related work. The targeted search does not establish priority. The claims await independent review. There is no new Lean verification or hardware experiment.
+\end{document}
