@@ -6,6 +6,21 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Derive 32 bytes from two actual recordings
+
+[Key module](contact_key.py) · [Capture, proof and limits](contact-key.md) · [Test program](check_contact_key.py) · [Results](contact-key-results.txt)
+
+The first reader takes 401 pairs of charge measurements at the first contact of an array. A second reader records 401 later cycles on one predesignated cell from that array. The implementation turns each ordering into a 32-byte share or refuses it. The key is their bitwise XOR. No key is chosen before the measurements.
+
+**One entire recording may be public.** Given that recording and the permitted object record, the protected word must still be uniform among histories with its starting bit and directed pair counts. Conditional on acceptance every 256-bit output then has probability exactly $2^{-256}$. Independent homogeneous Markov sources with unknown transitions suffice under the specified physical observation model. For fair independent bits, the two-record refusal probability is below $2^{-128}$ when the readings are valid.
+
+**This is research code.** Exact secrecy of the first recording relies on the real-valued echo in [Proposition 2](memory.pdf#page=4). The later recording relies on repeatable cycles and the absence of an ordered log. Identical inputs cancel and a copy of both recordings reproduces the key. Physical entropy, capture integrity, side channels and secure storage are unverified. No live key or device data is included.
+
+~~~sh
+python3 -I -B check_contact_key.py > actual-contact-key.txt
+diff -u contact-key-results.txt actual-contact-key.txt
+~~~
+
 ## How much of a past survives without a clock?
 
 [Eight-page companion](memory.pdf) · [Proof source](memory.tex) · [Cell calculations](memory.py) · [Exact enumeration](windows.py) · [Work readings](four_windows.py) · [Last intervention](last_probe.py) · [Results](memory-results.txt)
