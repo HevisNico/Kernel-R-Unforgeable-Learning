@@ -1,21 +1,32 @@
-# When does geometry determine memory?
+# When can one network certify a memory law for all networks?
 
-Kernel R · 29 December 2026 · Revision 2 · Draft for independent review
+**Kernel R · 30 December 2026 · A chromatic threshold and a one-bit discontinuity**
 
-[Manuscript with proofs](paper.pdf) · [LaTeX](paper.tex) · [Priority review](priority.pdf) · [Source comparisons](priority.md) · [Test driver](check.py)
+[Read the complete 34-page preprint](bridge.pdf) · [LaTeX](bridge.tex) · [Layout](layout.tex) · [Prior work and challenges](priority.md#certification-from-one-network) · [Run the checks](check.py)
 
-## Start with the synthesis
+The single article above contains the calibration result, the proof for the adversarial prediction game, the universal stability criterion, counterexamples and the finite-sample analysis. All proofs needed from the earlier project drafts are included. Below, the earlier manuscripts are retained as background on other experiments and objectives.
 
-[When can one network certify a memory law for all networks?](bridge.pdf) · [LaTeX](bridge.tex) · [Prior work and review questions](priority.md#certification-from-one-network)
+## Reading the preprint
 
-Can a single graph test an exact law on all bounded-degree families? Pages 2–10 give the proposed answer for independent renewal with a common nonconstant balanced reporting channel. The reader receives the exact law of three consecutive frames after a fixed scramble of all positions and separate permutations of the letters.
+| Pages | Result | Essential qualification |
+| --- | --- | --- |
+| 2–8 | A probe requiring at least four colours certifies the all-family logarithmic law by entropy saturation. | The guarantee is uniform over orientations. On a three-colourable probe some orientation permits an exact collision after fixed recodings. |
+| 9–10 | Two scrambled frames in law decide the property. Three recover κ even outside the group class. | The one-frame and two-frame lower bounds are worst-case statements with exact distributions. |
+| 11–15 | The worst discrepancy is max(A, L₀) for degree caps 3 and 4. For D ≥ 5 the coefficient D/2 − 1 of L₀ in the upper bound is sharp. | A is the supremum of the honest mean site information on finite graphs. L₀ = log₂(κ/r) compares the one-edge scale with the persistent partition. Sharpness allows growing finite alphabets. |
+| 16–18 | On chains of odd cycles an arbitrarily weak, balanced perturbation raises the value from zero to one bit per site. Even cycles give a zero control. | The family is fixed for the jump. The binary flip example with θ = 1 varies the subdivision length with the noise. |
+| 19–25 | Small deficit gives a nearby group model in weighted distance. The sharp worst-case testing exponent for a specified deficit margin is two. | A prior adjustment is allowed. Uniform rates require size and retention bounds. The conservative implementation may abstain. |
+| 26–30 | Adjoint symmetry lets path measurements read the lower envelope. A separate small-residual condition gives the exact discrepancy in any degree. | The expansion fraction uses the whole family. Exact rank decisions can be unstable. |
+| 31–34 | Checks, close reductions and prior work. | Independent review and priority remain open. |
 
-- A graph requiring at least four colours suffices. Total correlation in the recovered middle frame must equal the cycle rank times log₂ κ. The one-edge quantity κ is observable without knowing the state count.
-- On every three-colourable graph a pair of four-state channels can give the same entire observation law. Only one obeys the proposed universal law. The orientation and letter naming assumptions matter.
-- Passing certifies an exact robust logarithmic gain θ log₂ κ for every family. The calibrated channel may ignore some distinctions between hidden states. Full-state calibration requires the additional comparison κ = q for known q.
-- Pages 11–13 separately identify the **lower envelope** θ log₂ r under adjoint symmetry using the same three-frame protocol. This does not generally equal the value of the observed family.
+## Using the experimental test
 
-The proof of the operational statement invokes the recovery argument in the parent and the envelope in the cycle paper. The passive equivalence and chromatic obstruction can be reviewed independently. The six PDFs include the five research texts and the parent priority review.
+Run `python3 -B bridge_confidence.py` for the seeded example. For a known cycle rank and real measurements, use for instance
+
+    python3 -B bridge_confidence.py --csv observations.csv --letters 2 --rank 3 --alpha 0.05 --tv-bias 0
+
+Each headerless CSV row is an independent stationary three-frame movie with 3m columns. Use the same slot and letter coding in every repetition. Give every possible letter an integer from 0 to L−1 and supply L even if a letter has yet to appear. The rank is m−n+1 for a connected probe. Omit it for an interval on κ alone. The alphabet matching step is exponential in L.
+
+Fix the sample size, error budget and risk before observing data. Rolling windows are dependent. The probability of a false reported interval is controlled unconditionally. An interval containing zero establishes compatibility at the stated precision. It cannot certify exact equality from a finite sample. See pages 22–25 for assumptions, systematic error and abstention.
 
 ## Three companion papers
 
@@ -31,7 +42,13 @@ When the sites and their connections are hidden, the exact law of three consecut
 
 Cycle laws identify the finest partition transported by a balanced channel. Its size r fixes the least logarithmic gain at expanding fraction t, across graph families in the robust reading experiment. This is the benchmark used in the temporal paper.
 
-## Three observations, one question
+## Parent draft · When does geometry determine memory?
+
+Kernel R · 29 December 2026 · Revision 2 · Draft for independent review
+
+[Manuscript with proofs](paper.pdf) · [LaTeX](paper.tex) · [Priority review](priority.pdf) · [Source comparisons](priority.md) · [Test driver](check.py)
+
+### Three observations, one question
 
 Imagine a graph on which each edge reports something about its two endpoint states. Which reporting rules make robust recovery depend exactly on the expanding fraction θ on **every** bounded-degree graph family?
 
@@ -42,13 +59,13 @@ Theorem 1 gives a calibration experiment. Sample three independent states from t
 
 These conditions force equality, independence of A and B, a uniform prior and finite-group differences with possible random refinements of the letters. After the test passes, the support of the triple law identifies the group table up to isomorphism. The graph used for recovery can be triangle-free.
 
-## What the value measures
+### What the value measures
 
 An adversary sees all states and reports, then replaces up to δn reports on a graph with n vertices. Only afterwards does each state independently become visible with probability β. The score is mean accuracy above prior-mode accuracy divided by the maximum possible improvement.
 
 At a fixed degree cap D ≥ 3, take the supremum of the optimal worst expected score over the graphs in a family, then send β to zero and finally δ to zero. The proposed equivalence requires the resulting value to equal θ across all families. Changing who sees the revealed locations, or the order of the limits, changes the problem.
 
-## Guide to revision 2
+### Guide to revision 2
 
 | Pages | Result |
 | --- | --- |
@@ -69,7 +86,7 @@ Use Python 3.12 with assertions enabled and the versions in [requirements.txt](r
     python3 -m pip install -r requirements.txt
     python3 -B check.py
 
-The driver limits numerical libraries to one thread and compares twenty-seven outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
+The driver limits numerical libraries to one thread and compares thirty-three outputs with their text fixtures. Last digits may vary across platforms. The scripts need no network access.
 
 | Script | What it exercises |
 | --- | --- |
@@ -100,6 +117,12 @@ The driver limits numerical libraries to one thread and compares twenty-seven ou
 | [bridge_laws.py](bridge_laws.py) | Exact total correlations on 448 oriented examples, with separate lag calculations of κ. |
 | [bridge_paths.py](bridge_paths.py) | Recover 84 spatial path values from 1,524 three-frame interval patterns. |
 | [bridge_rank.py](bridge_rank.py) | Compare six finite Hankel certificates with direct enumeration of transported partitions. |
+| [bridge_orientations.py](bridge_orientations.py) | Check the chromatic criterion on all 59,049 labelled five-vertex configurations. |
+| [bridge_frames.py](bridge_frames.py) | Compare exact laws for the one-frame and two-frame obstructions. |
+| [bridge_degree.py](bridge_degree.py) | Check rank, cut counts, edit costs and pin probabilities, with a symbolic large-field comparison. |
+| [bridge_parity.py](bridge_parity.py) | Check 248 oriented cycles, and site posteriors on two linked triangles. |
+| [bridge_noise.py](bridge_noise.py) | Compare deficit, scale, majority errors and binary noise bounds. |
+| [bridge_confidence.py](bridge_confidence.py) | Reproduce the confidence intervals and the abstention control, or read independent movies from CSV. |
 
 To rebuild all six PDFs, install pdfLaTeX, TikZ, Palatino, Helvetica, Latin Modern and the packages in [layout.tex](layout.tex). Run the following in this directory.
 

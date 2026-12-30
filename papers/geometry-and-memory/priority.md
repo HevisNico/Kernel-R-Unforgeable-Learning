@@ -1,8 +1,10 @@
 # Priority and proof review
 
-29 December 2026 · [Full review, five pages](priority.pdf) · [Review source](priority.tex) · [Manuscript, revision 2](paper.pdf) · [Reproduction](README.md)
+For the 30 December 2026 preprint, see [Certification from one network](#certification-from-one-network) and [the article, pp. 32–34](bridge.pdf#page=32).
 
-## Assessment
+29 December 2026 · [Parent review, five pages](priority.pdf) · [Review source](priority.tex) · [Manuscript, revision 2](paper.pdf) · [Reproduction](README.md)
+
+## Assessment of the parent draft
 
 The strongest candidate for a distinct contribution is the equivalence in Theorem 1. Insisting on a particular robust recovery law on **all** graph families forces a stochastic channel to be a randomly refined group difference with a uniform prior. The exact law of a triangle and the known hidden cardinality determine whether the channel belongs to that class. Theorem 4 adds a separate claim about channels that already convey absolute information.
 
@@ -84,18 +86,45 @@ Priority is open. The strongest grounds for further review are the pooled fourth
 
 ## Certification from one network
 
-[When can one network certify a memory law for all networks?](bridge.pdf)
+[When can one network certify a memory law for all networks?](bridge.pdf) · [Source](bridge.tex) · 30 December 2026
 
-The comparison joins a stochastic calibration question to the structure of the graph on which calibration is attempted. The exact law of the probe, the common rule across edges and independent letter permutations at the recorded positions are separate assumptions. The sharp obstruction is for unknown orientations with these relabellings allowed.
+The 34-page preprint includes the result on balanced cycle hints, the universal stability criterion, the sharp degree coefficient and the experimental analysis. The earlier five-page PDF above addresses the parent draft. This section records additional comparisons and the strongest objections to the integrated argument.
 
-| Precedent | Issue for review |
+### Scope of the priority search
+
+We compared theorem statements and proofs across graph homomorphisms, quasigroups, matroid representations, network rigidity, synchronization, information percolation, Potts cut counts, expansion, dynamic identification and statistical testing. Searches included full-text arXiv queries and backward citation tracing. No examined source gives the whole sequence of implications with the same shared channel, hidden directions, independent slot recodings and order of play. A negative search result cannot establish worldwide priority. The claims below are scoped to this model.
+
+### Algebra, identification and near equality
+
+| Prior evidence | Direct comparison |
 | --- | --- |
-| [Zaslavsky, Theorem 4.1 on biased expansions](https://people.math.binghamton.edu/zaslav/Tpapers/amq.pdf) | The derivation of groups from combinatorial constraints has substantial precedent. Compare connectivity criteria for group expansions with the chromatic criterion for a single stochastic channel, a shared state coordinate and invisible fibres. |
-| [Rybnikov and Zaslavsky](https://arxiv.org/abs/math/0210052) | The consistency of gains around cycles and integration of vertex labels are established ideas. Here the cyclic obstruction arises after reducing an entropy equality to a single coset of a regular group. |
-| [Renou and Beigi](https://arxiv.org/abs/2202.00905) and [Boreiri et al.](https://arxiv.org/abs/2207.08532) | Rigidity in independent-source networks precedes this work. Check whether known arguments imply the quotient reduction with one common pair channel and unrestricted private refinements. |
-| [Zelinka](https://dml.cz/handle/10338.dmlcz/126313) | Recovery of a root from its line graph is classical. Here the middle position and the cycle rank suffice for the entropy comparison. A complete placement of individual rate labels is unnecessary. |
+| [Matúš (1999), Proposition 3.1](https://doi.org/10.1016/S0012-365X(99)00004-7), as restated in [Matúš and Ben-Efraim (2020), Lemma 2.9](https://www.kybernetika.cz/content/2020/5/934/paper.pdf#page=6) | After contraction of the cycle the six partitions form M(K₄). The independent changes of coordinates in the older theorem can leave a twisting coset. See page 32 for the reduction. |
+| [Drápal, Propositions 5.1–5.3](https://doi.org/10.1007/s00025-009-0370-4), [Gowers and Long, Proposition 1.4](https://arxiv.org/abs/1904.08732), [Li, Proposition 16](https://arxiv.org/pdf/2205.11461#page=9) | Isotopy and normalizing cosets are classical. Li's composition test gives the twisted abelian transitive triangle directly. |
+| [Kühne and Yashfe, Theorem 4.6](https://arxiv.org/abs/2206.03465), [Yashfe, Theorems 36–37](https://arxiv.org/abs/2509.06302) | Group actions and composition can already be recovered from appropriate dependence constraints in partial Dowling geometries. |
+| [Zaslavsky, Theorem 4.1](https://people.math.binghamton.edu/zaslav/Tpapers/amq.pdf), [Rybnikov and Zaslavsky](https://arxiv.org/abs/math/0210052), [ten Cate, Kolaitis and Kristjánsson, Lemma 2.2](https://doi.org/10.4230/LIPIcs.MFCS.2025.34) | Connectivity, gains and the algebraic-length test precede this work. The last source restates Corollary 1.17 of Hell and Nešetřil. The sharp obstruction here requires directions hidden in the experiment. |
+| [Renou and Beigi](https://arxiv.org/abs/2202.00905), [Boreiri et al., Theorem 1](https://arxiv.org/abs/2207.08532) and [Result 1](https://arxiv.org/abs/2311.02182) | Independent-source rigidity and approximate parity rigidity have direct precedents. The unknown partition, arbitrary finite refinements and shared group coordinate need separate treatment. |
+| [Nasser and Telatar, Lemma 8](https://arxiv.org/abs/1311.3123), [Nasser, Lemmas 2 and 5](https://arxiv.org/abs/1810.10821), [Green, Manners and Tao, Proposition 1.3](https://arxiv.org/abs/2306.13403) | Small conditional entropy growth and near-subgroup structure. Page 34 shows explicitly how the known abelian difference case follows in part from entropic Ruzsa distance. |
+| [James et al.](https://arxiv.org/abs/1702.01831), [Johnson et al., Definition 2.1](https://arxiv.org/abs/2210.01883), [Huang et al.](https://proceedings.mlr.press/v80/huang18c.html), [Becker and Holzmann, Theorem 1](https://arxiv.org/abs/1811.00934) | Sufficient statistics, the positive-pair Gram kernel and two-view identification have precedents. Group differences have repeated diagonal emission laws, violating the linear independence assumption in the indexed dynamic block result. |
+| [Weber and Robinson](https://doi.org/10.1002/cyto.a.23030), [Matusita and Motoo](https://www.ism.ac.jp/editsec/aism/pdf/007_3_0137.pdf), [Berend and Kontorovich](https://arxiv.org/abs/1205.6711), [Abraham, Naulet and Gassiat](https://arxiv.org/abs/2106.12936) | The matching objective is a sum of F1 scores. Empirical distance bounds and weak hidden Markov signatures are established. The comparison here uses the exact value of this objective for a refresh pair, a uniform local bound, and the complete scrambled movie for the lower bound. |
 
-This review remains targeted. The principal questions are whether the chromatic equivalence with the cross-family logarithmic value was proved previously and whether the finite path extraction from three scrambled frames follows from a known identification theorem. The two applications of three-frame laws require different hypotheses. Exact probabilities are needed for both.
+### The one-bit jump and universal discrepancy
+
+| Prior evidence | Direct comparison |
+| --- | --- |
+| [Parent, p. 25](paper.pdf#page=25) and [cycles, Theorems 1, 3 and 4](cycles.pdf) | The unbalanced path jump, persistent partition, lower envelope, endpoint reduction for normalized guessing and repeated triangles all appear earlier in this project. The new jump keeps balance, adjoint symmetry and persistent rank. The new discrepancy uses a logarithmic residual information budget. |
+| [Globerson et al., second stage](https://proceedings.mlr.press/v37/globerson15.pdf), [Foster et al., Model 1](https://proceedings.mlr.press/v84/foster18a/foster18a.pdf) | Weak external hints can resolve a common sign by voting. In (9) every edge is individually silent at either endpoint. Odd cycles manufacture weak hints. The vote itself is elementary. |
+| [El Alaoui and Montanari, Theorems B and C](https://arxiv.org/abs/1904.03313), [Abbe and Boix](https://arxiv.org/abs/1806.03227), [Polyanskiy and Wu, Theorems 1 and 2](https://arxiv.org/abs/1806.04195) | The regular graph information budget and bond comparisons are precedents. The conditional form of the second percolation theorem controls only additional information from pins. The honest term A must be retained. |
+| [Arora, Barak and Steurer, Lemma 5.2](https://www.dsteurer.org/paper/subexpug.pdf), [Kolla](https://arxiv.org/abs/1102.2300), [Chen et al.](https://arxiv.org/abs/1512.05405), [Elek, Proposition 2.2](https://arxiv.org/abs/1204.0449) | The lift, rank comparison, rounding, sampled projection and low-boundary peeling have precedents. The order of attack and private sampling determines when the variance estimate applies. |
+| [Marcus, Spielman and Srivastava, Theorem 5.5](https://arxiv.org/abs/1304.4132), [Chen, Suh and Goldsmith, Appendix G](https://yuxinchen2020.github.io/publications/PairwiseIR_TIT.pdf), [Carlson et al., Lemma 18(1)](https://arxiv.org/abs/2204.01923) | Regular expanders and the cut count with exponent 2ℓ/D are known. Applying that count to errors under independent rank projections gives the degree coefficient in this game. |
+| [First and Kaufman, Section 6](https://arxiv.org/abs/2208.01776) | The edge quotient formulation is closely related. Two rank-m projections here have kernels whose intersection has dimension at least a−2m > 0. Disjointness assumptions on consecutive kernels would fail. |
+
+### Questions for independent review
+
+1. Can the weighted rounding argument be derived directly from a known theorem for arbitrary balanced channels without specifying a group in advance?
+2. Check the exchange of graph size with pin and damage limits, the oracle conditional entropy budget, and the conversion of majority accuracy to log score.
+3. Check that the degree sharpness union covers matrix replacements as well as right-hand-side replacements. The witness chooses a finite alphabet before taking game limits and varies it across examples.
+4. Can one estimate A itself from restricted probe laws? The discrepancy formula leaves this question open. A small calibration deficit alone does not control A.
+5. The confidence implementation and the exponent-optimal test are different procedures. Audit the fixed coding, independent restarts, known letter count and unconditional abstention guarantee.
 
 ### Corrections made during the joint review
 
