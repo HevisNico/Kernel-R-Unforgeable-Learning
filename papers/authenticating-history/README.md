@@ -2,9 +2,31 @@
 
 **Nicolas Breuillaud** · Research note for review · Revised 30 December 2026
 
-[Manuscript](main.pdf) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
+[Manuscript](main.pdf) · [Which past?](past.tex) · [Last observation](merge_time.py) · [History counts](which_past.py) · [Results](past-results.txt) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## Does the genuine opening identify the history that actually happened?
+
+**Even with the genuine opening and three of four signs in every square, there are exactly $2^{132}-21$ equally likely first-direction words.** This is a count for the successful experiment of [Theorem 26](main.pdf#page=35). The word records the first directions in the 2,560 selected cells. It leaves out the rest of the physical trajectory.
+
+The [new argument on pages 36–39](main.pdf#page=36) separates four questions.
+
+| Question | Result under the model |
+| --- | --- |
+| What did the public record preserve? | Before additional sign disclosures, about 252 bits about the relative sign word and zero bits about the 256-bit key. |
+| When do two different first directions cease to be distinguishable in a selected cell? | At the first gap plus the longer of the two sensor-cycle durations. In the nominal example the mode at time 1.250005 distinguishes the histories. At 1.250010 the complete physical states have merged. |
+| Can a later observer tell a genuine word from an independent draw with the same conditional law? | Seeing the view and one nominated word gives no distinguishing advantage. A separately retained earlier trace changes the experiment. |
+| How small a separate trace can select the actual word? | With the genuine opening and three disclosed signs per square, 132 first-direction parities suffice and fewer bits cannot suffice. With no signs disclosed and the same opening, the minimum is 2,052 bits. |
+
+**Where the count comes from.** The opening contains the residue of a 384-bit accepted rank. It omits its quotient, which has exactly $2^{132}-21$ possible values. The size of this ambiguity comes from the chosen encoding. The physical merger is a separate consequence of the cell dynamics. A previous observer can preserve a trace or copy it. Nothing here proves that a particular person was present, and a disclosed sign is known.
+
+**How to check the claim.** Run the following in this directory with Python 3.10+ and assertions enabled. Both scripts use only the standard library. The [time check](merge_time.py) samples 512 combinations of extreme parameters and gaps. The [enumeration](which_past.py) checks 1,048,576 words in a small model and uses exact integer arithmetic for the large counts. There is no new data-retention step in the original protocol.
+
+~~~sh
+(python3 -I -B merge_time.py && python3 -I -B which_past.py) > actual-past.txt
+diff -u past-results.txt actual-past.txt
+~~~
 
 ## Can a verifier choose the second angle after seeing the object?
 
@@ -133,6 +155,7 @@ All records require a private recorder that measures the accepted sequence and f
 | Appendices I–K | First contact, lasting influence and live proof of a private opening | Matched port readings, protected acquisition, independent signs, irreversible registration and classical discrete logarithm hardness for outsider resistance |
 | Appendices L–R | Non-return of the initial low-gain response, a private sign conditional on the late state and a persistent point | Independent private inputs under one of two source laws, exact completed acquisition, direct readout and continuity of the same object |
 | Appendices S–V | Selection using a public reference and repeated verification from FIRE ages | Independent private first directions and reserves, finite measurement tolerances, uninterrupted writer and the same authentic object |
+| Appendices W–Z | Exact historical counts, merger time and minimum separate record for comparison | Successful Appendix V experiment, specified disclosures and a separate earlier recorder only in the comparison experiment |
 
 The private schedule in the group construction can encode a 257-bit prime-order mask by permuting 58 existing blocks. The binary construction has a separate schedule. At scale $s$ it uses $500s^2$ lesson pairs, $2s$ key bits and $s$ slots. These counts give no numerical security recommendation.
 
@@ -168,11 +191,11 @@ diff -u renewal-results.txt actual-renewal.txt
 - [anchors.py](anchors.py) checks the byte moments and all 61,741 feasible reply classes of a small affine model. [schedule.py](schedule.py) exhausts permutations through seven blocks, checks the large rank bounds and rejects malformed or unused inputs.
 - [renewal.py](renewal.py) exhausts 250,000 small histories with an adaptive reading between approvals. Each of the 62,500 final views has one history per key. A separate two-node enumeration checks 625 views with a shared constant. Two 1,920-block fixtures exercise the encodings and 1,024 addressed proofs test the traversal, including four negative controls per path. The expected outputs are in [renewal-results.txt](renewal-results.txt).
 
-The group, binary and renewal checks above use public fixtures and toy arithmetic. The first-contact check has its own instructions above. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, [order.tex](order.tex) for Appendices C–H, [first.tex](first.tex) for Appendices I–K, [native.tex](native.tex) for Appendices L–R and [reference.tex](reference.tex) for Appendices S–V. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
+The group, binary and renewal checks above use public fixtures and toy arithmetic. The first-contact check has its own instructions above. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, [order.tex](order.tex) for Appendices C–H, [first.tex](first.tex) for Appendices I–K, [native.tex](native.tex) for Appendices L–R, [reference.tex](reference.tex) for Appendices S–V and [past.tex](past.tex) for Appendices W–Z. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
 
 ## Typesetting
 
-Keep `binary.tex`, `order.tex`, `first.tex`, `native.tex` and `reference.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
+Keep `binary.tex`, `order.tex`, `first.tex`, `native.tex`, `reference.tex` and `past.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
 
 ~~~sh
 export SOURCE_DATE_EPOCH=1798588800 FORCE_SOURCE_DATE=1
