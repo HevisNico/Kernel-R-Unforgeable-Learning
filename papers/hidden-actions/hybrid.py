@@ -9,8 +9,10 @@ from types import ModuleType
 import numpy as np
 
 
-DEFAULT_CELL = (Path(__file__).resolve().parents[2] /
-                "learning-manufacture/dichotomy/read-at-entry/cell.py")
+HERE = Path(__file__).resolve().parent
+DEFAULT_CELL = HERE / "cell.py"
+if not DEFAULT_CELL.is_file():
+    DEFAULT_CELL = (HERE / "../../learning-manufacture/dichotomy/read-at-entry/cell.py").resolve()
 SHA256 = "35da8ef3a1edad9df3c539858a4a91c55389337170450755c948ab456ace2e8a"
 WORDS = ("AABEACCDB", "AACEABBDC")
 LESSONS = dict(A="ac", B="ad", C="bc", D="bd", E="abcd")
@@ -112,7 +114,13 @@ def compare(lib, seed=None):
     sign = np.array([1 if TEST[i] == "P" else -1 for i in commands])
     margins = gap * np.array([sign, -sign])
     check(np.min(margins) > 0, f"seed {seed}: wrong winner")
+    winners = np.min(times[:, commands, :, 2], axis=2)
+    runners_up = np.max(times[:, commands, :, 2], axis=2)
+    check(np.all((1.724 < winners) & (winners < 1.737)), "winning time out of bounds")
+    check(np.all((1.844 < runners_up) & (runners_up < 1.858)), "later time out of bounds")
     if seed is None:
+        check(np.max(abs(winners - 1.73053958)) < 3e-8, "nominal winner time")
+        check(np.max(abs(runners_up - 1.85079152)) < 3e-8, "nominal later time")
         check(diff < TOL, "ordinary replay times disagree")
         check(np.ptp(margins) < TOL, "nominal margins disagree")
         print("Nominal times from slot onset. Winner is the first R to fire.")
@@ -158,6 +166,44 @@ def mask_controls(lib):
     print("Mask controls: 16 masks from each of (W,H), (H,W), (H,H) passed.")
 
 
+def fresh_reader(lib):
+    """Proposition 7. Only the output firing bit can affect the decision.
+
+    Start every call on the left. The network evolves continuously through
+    three calls, including the silent slot where the first write occurs.
+    """
+    for history, word in enumerate(WORDS):
+        pair = [[lib.Cell(z=np.log([.3, 1.2, .3])) for _ in range(3)] for _ in range(2)]
+        for slot, letter in enumerate(word):
+            for triple in pair:
+                present(triple, LESSONS[letter], slot * SLOT)
+        start = len(word) * SLOT
+        answers, writes = [], []
+        for _ in range(3):
+            before = snapshot(pair)
+            answer = 1
+            for side in range(2):
+                fired = []
+                for j, triple in enumerate(pair):
+                    mask = "a" if j == side else ""
+                    fired.append(bool(np.isfinite(present(triple, mask, start)[2])))
+                start += SLOT
+                if not fired[side]:
+                    answer = 0
+                    break
+            answers.append(answer)
+            # Inspect parameters for verification only, after the answer.
+            diff = snapshot(pair) - before
+            expected = np.zeros_like(diff)
+            if history == 0 and len(answers) <= 2:
+                expected[len(answers) - 1, 2, PORTS[0]] = 0.6
+            check(np.max(abs(diff - expected)) < TOL, "unexpected fresh-reader update")
+            writes.append(round(diff.sum() / 0.6))
+        check(answers == ([0, 0, 1] if history == 0 else [1, 1, 1]), "reader answers")
+        trace = " ".join(f"H{i+1}" for i in answers)
+        print(f"Fresh reader after H{history+1}: {trace} | writes {writes}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cell", type=Path, default=DEFAULT_CELL)
@@ -177,6 +223,7 @@ def main():
     print("Every test slot: one spike per cell, z and b unchanged at slot end.")
     print("Every P and Q: opposite winners across histories, reversed by command.")
     mask_controls(lib)
+    fresh_reader(lib)
 
 
 if __name__ == "__main__":
