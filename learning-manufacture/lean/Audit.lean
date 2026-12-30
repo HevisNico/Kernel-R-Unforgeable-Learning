@@ -1259,6 +1259,44 @@ import IrrevShareThm10Limit
 import IrrevShareThm10Main
 import IrrevShareThm10Parity
 import IrrevShareThm10Necessity
+import MemoryProbeCorner
+import MemoryProbeLift
+import MemoryProbeTree
+import MemoryProbeSupport
+import MemoryProbeEntropy
+import MemoryProbeMoments
+import MemoryProbeBound
+import MemoryProbeQuotient
+import MemoryProbeCertificate
+import MemoryProbeMain
+import MemoryProbeDeficit
+import MemoryProbeFrames
+import MemoryProbeHankel
+import MemoryProbeMatch
+import MemoryProbeOneFrame
+import MemoryProbeParity
+import MemoryProbeParityChain
+import MemoryProbeParityPosterior
+import MemoryProbeParityLaw
+import MemoryProbeParityUpper
+import MemoryProbeParityGame
+import MemoryProbeParityMajority
+import MemoryProbeParityReader
+import MemoryProbeParityLower
+import MemoryProbeParityLimits
+import MemoryProbeParityPlay
+import MemoryProbeParityValue
+import MemoryProbeParityThin
+import MemoryProbeParityLimit
+import MemoryProbePath
+import MemoryProbeSampling
+import MemoryProbeSamplingLower
+import MemoryProbeSamplingSigns
+import MemoryProbeSharp
+import MemoryProbeStability
+import MemoryProbeStabilityError
+import MemoryProbeTwist
+import MemoryProbeWord
 
 /-! # Axiom audit
 
@@ -1543,7 +1581,18 @@ def auditedModules : List Name := [
   `IrrevShareMaskDist, `IrrevShareMaskAffine, `IrrevShareMaskPath, `IrrevShareMaskHalf,
   `IrrevShareMaskLemma11, `IrrevShareMaskMemory, `IrrevShareMask, `IrrevShareThm10Shift,
   `IrrevShareThm10Bounds, `IrrevShareThm10Edgeless, `IrrevShareThm10Limit, `IrrevShareThm10Main,
-  `IrrevShareThm10Parity, `IrrevShareThm10Necessity
+  `IrrevShareThm10Parity, `IrrevShareThm10Necessity,
+  `MemoryProbeCorner, `MemoryProbeLift, `MemoryProbeTree, `MemoryProbeSupport,
+  `MemoryProbeEntropy, `MemoryProbeMoments, `MemoryProbeBound, `MemoryProbeQuotient,
+  `MemoryProbeCertificate, `MemoryProbeMain, `MemoryProbeDeficit, `MemoryProbeFrames,
+  `MemoryProbeHankel, `MemoryProbeMatch, `MemoryProbeOneFrame, `MemoryProbeParity,
+  `MemoryProbeParityChain, `MemoryProbeParityPosterior, `MemoryProbeParityLaw,
+  `MemoryProbeParityUpper, `MemoryProbeParityGame, `MemoryProbeParityMajority,
+  `MemoryProbeParityReader, `MemoryProbeParityLower, `MemoryProbeParityLimits,
+  `MemoryProbeParityPlay, `MemoryProbeParityValue, `MemoryProbeParityThin,
+  `MemoryProbeParityLimit, `MemoryProbePath, `MemoryProbeSampling, `MemoryProbeSamplingLower,
+  `MemoryProbeSamplingSigns, `MemoryProbeSharp, `MemoryProbeStability, `MemoryProbeStabilityError,
+  `MemoryProbeTwist, `MemoryProbeWord
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
