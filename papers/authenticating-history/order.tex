@@ -1,0 +1,165 @@
+% Alternative group enrolment. Numbering follows Appendices A and B.
+\clearpage
+\newcommand{\snapshot}{\repo/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d}
+\newcommand{\sourcepaper}{\snapshot/learning-manufacture/key-between-two-lessons/README.md}
+\newcommand{\disclosures}{\snapshot/papers/trace-complexity/disclosures.tex}
+\newcommand{\pedersen}{https://www.cs.cornell.edu/courses/cs754/2001fa/129.PDF}
+\section{Which block came first?}\label{app:comparisons}
+Suppose an auditor asks whether block 1 preceded block 0. First occurrences within blocks do not answer that question. In the original private schedule of Section~2 the permutation carries just the mask. Even one nonconstant comparison of that permutation conflicts with the strongest privacy claim.
+
+\subsection{The cost of reserving an order fact}
+\term{One rank per mask} Fix $W$ in Section~2 and allow at least two keys. Given $C$ and a key, there is exactly one compatible rank $r$. If a deterministic answer depending only on $W,r$ preserves a uniform key given $W,C$, its value must agree for the ranks associated with keys zero and one, for every $C$. Those ranks differ by the same nonzero field element since $h\ne1$. Translation by this element visits all of $\F_q$. Thus the answer must be constant in $r$ at each $W$. This argument concerns the original $q$ schedules.
+
+\summarybox{Proposition 12 (exact capacity).}{Among $d$ blocks fix $\ell$ disjoint pairs of labels, $2\ell\le d$. Prescribing their $\ell$ relative orders leaves exactly $d!/2^\ell$ permutations. Encoding every comparison pattern with a separate rank in $[0,R)$ is possible exactly when $2^\ell R\le d!$.}
+
+\term{Proof and codec} Number the moving blocks from zero and compare labels $2i,2i+1$ for $0\le i<\ell$. Write $S_i=1$ when the odd label comes first. With $t$ positions still free, choose the two positions of the next pair from the $\binom t2$ increasing pairs in lexicographic order. Place its two labels as directed by $S_i$. Finally order the remaining labels lexicographically by permutation rank. The product of the radices is
+\[
+  \binom d2\binom{d-2}2\cdots\binom{d-2\ell+2}2(d-2\ell)!=d!/2^\ell .
+\]
+The first pair digit is most significant. Reading the positions and the order inside each pair inverts the procedure. Admit only ranks below $R$ and leave the suffix in its prescribed order. This proves both the count and attainability.\hfill$\square$
+
+\term{A small instance} With $d=4$, one pair and rank zero, the first two positions are selected. The two schedules are $(0,1,2,3)$ and $(1,0,2,3)$. Each comparison value has twelve ranks. A recorder can check the comparison directly, without deriving it from a claimed rank.
+
+\subsection{Three time comparisons in the original space}
+Use $R=q$ and draw $S$ uniformly and independently of the original data. Append its bits to $W$ in the commitment, with independent bases. The terminal state still depends only on the old $W$. Lemmas~1 and~2 now apply conditional on $(W,S)$ because the rank is uniform within each pattern. An auditor may learn every comparison, one at a time or all at once. The remaining rank is never disclosed. The uniformity claim concerns the key.
+
+For all 257-bit prime orders, $8q<2^{260}<58!$. Four comparisons need $16q\le58!$, which depends on the order. The inequality is tight for this encoding task. It imposes no claim about arbitrary protocols or overlapping comparisons.
+
+\clearpage
+\section{A key with two disclosure limits}\label{app:joint}
+Can an auditor inspect some of the very orientations from which the key is made, while the holder publicly approves independently chosen words? We use the byte moments of \href{\sourcepaper}{\emph{A key between two lessons}, Section~3} without its error-correction helper, and \href{\pedersen}{Pedersen's verifiable sharing} of a polynomial. The new enrolment below couples both to a single measured history. It replaces the approvals in Section~9 and uses no private receipt issuer.
+
+\subsection{What the recorder measures}
+\term{Orientations} Take $b=192$, $L=2$, so $n=1920$. Use all 384 anchors in the order of Section~7 as 48 independent uniform bytes $A_i$. Pack low bits first. Independently sample the normalised non-anchor bits $W$ uniformly. As in Section~2 these two strings fix $X$, and $Y$ depends only on $W$. In the byte field $\mathbb B=\F_2[z]/(z^8+z^4+z^3+z+1)$, bit $j$ denotes the coefficient of $z^j$. Use the distinct byte values $\alpha_i=i$ for $1\le i\le48$. Set
+\[
+    K=PA,\qquad P_{ji}=\alpha_i^j\quad(0\le j<32),\qquad
+    k=\sum_{j=0}^{31}256^j\,\mathrm{int}(K_j).
+\]
+Here $\mathrm{int}$ reads the byte as an unsigned integer. The integer $k$ embeds injectively into the separate prime field $\Zq$ of Section~3 with $q>2^{256}$.
+
+\term{Schedule} Fix $1\le T<q-1$. Use Proposition~12 with $\ell=3$ and $R=q^{2T+2}$, provided $d\le n$ fits. Draw $S$ and the rank independently and uniformly, independently of $X$. Its base-$q$ digits, least significant first, are
+\[
+        r,\ f_1,\ldots,f_T,\ u_0,\ldots,u_T .
+\]
+They are independent uniform field elements. Put $f_0=k$, $f(x)=\sum_{i=0}^T f_i x^i$ and $u(x)=\sum_{i=0}^T u_i x^i$. Zero leading coefficients are allowed. For $T=16$ and a 257-bit prime, $8q^{34}<8\cdot 2^{8738}\le1022!$. Move the first 1,022 blocks and leave 898 fixed. The 58-block example carries only one field mask.
+
+\term{One record} Use the capture rule and independent bases of Section~3. Parse the actual sequence as in Section~7 with the new schedule check. Let $D$ list $W$, then the 48 unsigned bytes $A_i$ as individual field coordinates, then $S$. Register with $Y$ and the full context
+\[
+       B=g^r\prod_j H_j^{D_j},\qquad C_i=g^{u_i}h^{f_i}\quad(0\le i\le T).
+\]
+The recorder must compute $f_0$ from those same anchors. A full opening replays every check including this equality. The public columns alone do not certify correct capture.
+
+\subsection{Two kinds of questions}
+Use the three-message protocol of Section~4 on $B$ with witness $(r,D)$, reading $W,S$ and up to 16 distinct named bytes of $A$ in total by coordinate projections. All projections have zero coefficient at $r$. The holder enforces the byte budget across the entire event. For a 256-bit word $m$ use $x=1+\mathrm{int}(m)$ in $\Zq$, little-endian. Release $(a,v)=(f(x),u(x))$. Check the registered event, word encoding, canonical field elements and
+\begin{equation}\label{eq:approve}
+                     g^v h^a=\prod_{i=0}^T C_i^{x^i}.
+\end{equation}
+This holds by expansion. Enforce at most $T$ distinct words across copies, restarts and sessions for this record. An identical request returns the same pair. Approval of a word makes no claim that its contents describe the event.
+
+\clearpage
+\section{Counting the histories behind a public decision}\label{app:count}
+\summarybox{Theorem 13 (joint posterior).}{Fix the setup, $W,S$, the registered data, the observer's independent coins and any attainable finite view. If $t\le16$ distinct source bytes and $j\le T$ distinct words have been answered, each proposed key has exactly
+\[
+                        256^{16-t}\,q^{T-j}
+\]
+compatible canonical histories. They have equal conditional weight. In particular at both limits together, exactly one history remains per key and the key is still uniform.}
+
+\term{Proof} The request policy may depend only on the permitted view and independent coins. Fixing a transcript fixes the ordered questions, including the decision to stop. Count completions at that transcript.
+
+\begin{enumerate}
+\item After the $t$ readings, the remaining $48-t$ columns of $P$ have row rank 32 because any 32 form a Vandermonde matrix at distinct points. For each key there are $256^{16-t}$ sources. Each determines $X$, and $B$ fixes exactly one $r$.
+\item With $k$ fixed, the $j$ equations on $f_1,\ldots,f_T$ have rank $j$. Their first $j$ columns are a Vandermonde matrix with rows scaled by the distinct nonzero evaluation points. This leaves $q^{T-j}$ choices. For each, the $C_i$ fix exactly one vector of $u_i$. Equation~\eqref{eq:approve} forces every observed $v$ once the corresponding $a$ is fixed.
+\item Each completion has the same prior weight. The codec is bijective on accepted schedules. Every interactive transcript on $B$ has the same likelihood for all compatible witnesses by the fibre translation of Lemma~2. Induction over the fixed path gives the claim, including interleaved requests and identical repeats.\hfill$\square$
+\end{enumerate}
+
+\subsection{How far the count extends}
+For a source disclosure of the form $EA=e$ over $\mathbb B$, let
+\[
+        d_E=\rk\begin{pmatrix}E\\P\end{pmatrix}-\rk E.
+\]
+At a feasible leaf the key is uniform on $256^{d_E}$ values for $j\le T$. Indeed the image of the solution space under $P$ has dimension $d_E$ and equal fibres. This is the projection argument of \href{\disclosures}{\emph{The cost of sampling after a disclosure}, Theorem~1}. It describes extra observations. To audit such a byte-field function with Section~4, precommit its output at capture and charge the disclosure. Arithmetic in the two fields differs.
+
+For named bytes $d_E=\min(32,48-t)$. A seventeenth reading leaves 248 bits, and no function of the 32 remaining bytes after 16 readings could supply more than 256 bits. In contrast $T+1$ distinct evaluations determine the polynomial by interpolation. The disclosure limit is global for one polynomial.
+
+\subsection{Binding and the two public laws}
+For either fixed label $c\in\{0,1\}$, the map $r\mapsto g^rh^c$ sends a uniform rank to the same uniform point. An opening at the other label gives the binding violation of Lemma~3. This answers the equal-law question of Appendix~B.2 under the group assumption, without keeping any alternate seed from the holder. A different full history here changes the opening of $B$ or of some $C_i$. Select a changed column and apply the same lemma, with all bases sampled jointly. A false answer in an audit on $B$ uses Proposition~4. No hardness property of a local binary map follows.
+
+\clearpage
+\section{Renewing approvals under the same hidden key}\label{app:tree}
+\subsection{Why a new word is protected}
+Consider an outsider with the entire permitted view. For a fresh point $x_*$ after $j<T$ answers, $f(x_*)$ is uniform over $\Zq$ by the same rank calculation. At $j=T$ two possible keys $k,k'$ give values differing by
+\[
+                    (k-k')\prod_{x\ \mathrm{answered}}(1-x_*/x).
+\]
+Indeed the difference polynomial vanishes at those $T$ points and has constant term $k-k'$. The multiplier is nonzero, so there are $2^{256}$ equally likely values. Condition also on the proposed answer and its public acceptance, both determined by the view and independent coins. Except with probability at most $2^{-256}$, an accepted fresh answer differs from the true opening of the evaluation commitment. Pedersen binding applies. Replays are excluded.
+
+\subsection{One root, one word per node}
+Can this guarantee survive an arbitrary finite number of approvals? Use a separate enrolment with $T=2$ and $d=239$ in Appendix~D, so $8q^6\le239!$ for a 257-bit prime. Register the tree mode exclusively. Keep $C_0$ and its opening $(k,u_0)$ fixed. Use $(C_1,C_2)$ only at the root. The following protocol adapts the \href{https://www.cs.princeton.edu/courses/archive/fall05/cos433/lec16.pdf}{classical tree of one-time signing keys}. Every node uses the \emph{same} hidden constant. The holder now needs fresh private coins after capture.
+
+\begin{enumerate}
+\item Fix the traversal at registration. Number the root 1 and the children of $a$ by $2a,2a+1$. At the next node in breadth-first order or in the traversal of Appendix~H, let $Q=(Q_1,Q_2)$ denote its two public columns. They commit to the degree-one and degree-two coefficients just as in Appendix~D. Generate both children's column pairs $Q^L,Q^R$ using eight fresh independent field elements in total. Retain their openings.
+\item Form the fixed-length payload $p=m\,\|\,\mathrm{enc}(Q^L)\,\|\,\mathrm{enc}(Q^R)$, in that order. Use a 256-bit word and canonical group encodings of length $b_G\le510$ bits. Set
+\[
+            D(p)=\prod_{\nu=1}^{256+4b_G} U_\nu^{p_\nu}
+\]
+with fresh independent nonidentity bases $U_\nu$ fixed at setup for this event. Pad the encoding of $D(p)$ to 510 bits with high zeros. For its low and high 255-bit integers $l,h'$, use $x_1=1+l$ and $x_2=1+2^{255}+h'$. They are distinct, nonzero and together determine the digest.
+\item Compute the two pairs in~\eqref{eq:approve} for these points, using $(C_0,Q_1,Q_2)$. Atomically persist the used flag, child openings and certificate before releasing $p$ and the replies. Never answer a second payload there. On a retry return the stored certificate. Children become available only after this step.
+\end{enumerate}
+
+A proof for address number $a$ gives the root-to-$a$ certificates. Verify every encoding and both equations per node, following left or right according to the bits of $a$ after the leading one. Check the claimed final word. No new trusted registration is needed. A path reveals ancestor words. It certifies the addressed decisions and gives no independent proof of their wall-clock times or of a unique global log.
+
+\summarybox{An example of renewal.}{The root authenticates a word and two pairs of columns. A later decision at the right child takes its columns from the root payload. The verifier uses the same $C_0$ twice, once with the root columns and once with the right child's columns. Four points have now been answered on two different polynomials. Interpolation of either one still lacks its third point. Appendix~G checks the joint law, which cannot be inferred from separate marginals.}
+
+\clearpage
+\section{One posterior for the entire tree}\label{app:renewal}
+\summarybox{Theorem 14.}{Assume the private sampling, capture, audit and state rules above. After any finite number of tree approvals, even given every certificate, the three comparisons, $W$ and $t\le16$ adaptively read source bytes, the key is uniform. At $t=16$, each key determines exactly one initial history once the root has answered. In the ideal register model an outsider producing a valid path to an unissued address or a different word at an issued address with probability $\epsilon$ gives the classical discrete logarithm reduction of Section~5 with success at least
+\[
+                        (1-1/q)(1-2^{-256})\epsilon .
+\]
+There is no factor for the number of nodes. The computational claim uses polynomially many issuances and a polynomial-time classical outsider. The exact privacy statement allows any finite transcript.}
+
+\subsection{The count does not shrink with the tree}
+Fix the entire attainable transcript and independent observer coins. Each source compatible with the disclosed bytes and key fixes the history blinder. Given $k$, the shared $C_0$ fixes $u_0$. Each generated pair $Q$ is uniform before use. Conditional on it there are $q^2$ choices for the two $f$ coefficients and the two corresponding $u$ coefficients are forced. Every answered node uses exactly two distinct nonzero points. Its two answers therefore select exactly one of these choices for each key. Each word is chosen from the prior view and independent coins. The points depend on child columns already fixed in this count.
+
+After $N$ decisions there are $1+2N$ generated nodes and $N+1$ unanswered ones, including discarded nodes. Thus there are exactly
+\[
+                  256^{16-t}\,q^{2(N+1)}
+\]
+compatible initial histories and subsequent sampling tapes per key, omitting audit coins. For $N\ge1$ only the factor $256^{16-t}$ counts initial histories. Count field draws, excluding any sampling implementation. All such tapes have equal weight and audit likelihoods agree by Lemma~2. The count holds for adaptive requests and view-dependent stopping. No independence of the posteriors at different nodes is assumed. The common constant is counted once.
+
+\term{What if the source is biased?} Keep the independent uniform rank and fresh coins but allow any prior on $A$ given $W,S$. For each compatible source the same argument gives exactly $q^{2(N+1)}$ equally likely completions of the remaining draws. Thus the posterior on $A$ is its prior restricted to the disclosed byte values and renormalised. The certificates add no further information. Uniformity of the key still needs a suitable source. The success bound above uses the uniform model.
+
+\subsection{Verification of a fresh decision}
+Compare the proposed path with the issued payloads and select the first missing or differing payload. Such a node exists on success. Its columns are genuine since the root is fixed and its ancestors agree. Differences in response encodings alone do not count as new payloads.
+
+\begin{itemize}
+\item At a previously answered node, equal digests for different payloads give distinct openings of the same product of the $U_\nu$. Otherwise select the first differing half. Its point is fresh because the two ranges are disjoint.
+\item At a previously unanswered node select the first point. Its true value is uniform in $\Zq$. At an answered node the difference formula of Appendix~F still applies, since the joint count leaves $k$ uniform.
+\end{itemize}
+
+Consequently, conditional on the accepted proposal, except with probability at most $2^{-256}$ there is a nontrivial opening relation, either for the digest or for the selected evaluation. Use Lemma~3 once with the joint list of bases $(h,H_j,U_\nu)$. The simulation knows all honest witnesses. Selection uses none of the reduction's hidden setup coefficients. This gives the stated factor without guessing a node.\hfill$\square$
+
+\clearpage
+\section{How much must the holder keep?}\label{app:cost}
+A breadth-first traversal keeps a growing queue of unused private openings. The following order keeps short proofs and a small stack even if the total number of decisions is unknown at enrolment. Commit both children as before and discard openings of children outside the specified traversal. Verification must reject addresses outside it.
+
+\subsection{An explicit infinite traversal}
+Use $L,R$ for left and right. In stage $j=0,1,\ldots$ first issue at $R^j$. Save the right child for the next stage. Visit the complete subtree starting at $R^jL$ in preorder, with $j^2$ levels, before starting that next stage. At $j=0$ the subtree is empty. The first six addresses are the root, $R$, $RL$, $RR$, $RRL$, $RRLL$. Each step has its parent available. The stage size is $1+(2^{j^2}-1)=2^{j^2}$.
+
+\term{Cost at decision $i$, starting at one} During stage $j\ge1$, $i>2^{(j-1)^2}$. The address length is at most $j+j^2$, hence at most $\log_2 i+3\sqrt{\log_2 i}+2$. The stack stores at most $j^2+1$ pending node openings between decisions, including the saved right child. Each opening uses four field elements. Public certificates can be kept separately. The persistent witness, counter and rollback protection are also required. A binary tree with $N$ used nodes has maximal depth at least $\lceil\log_2(N+1)\rceil-1$. Thus the leading term for the longest path is optimal among binary trees. This bound concerns paths in the specified tree model.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Variant & Moving blocks & Private rank range & Public decisions\\
+\midrule
+Three comparisons only & 58 & $q$ & Interactive audits\\
+Fixed polynomial & 1,022 & $q^{34}$ & 16 distinct words\\
+Renewed polynomial & 239 & $q^6$ & One per node, fresh coins\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\term{What is assumed} The figures use a 257-bit prime order and the three designated comparisons. They measure capacity only. The tree spends eight new private field elements per decision. Its initial schedule does not contain those later coins. A holder can copy its witness. Enforcing a single evolving state across copies is a separate obligation. Neither the tree nor its public decisions establish that later physical events occurred. The numerical estimates are finite. For growing key lengths one must also scale the fields, group family, encodings and schedule capacity.
+
+\term{Reproduction} Run \texttt{anchors.py}, \texttt{schedule.py} and \texttt{renewal.py} as described in the guide. Small groups test exact probabilities and parsing only. The moment construction, polynomial sharing and certification tree have precedents cited above. The claim here concerns their joint posterior under the specified history, disclosure and renewal rules. No priority or deployment claim is made.

@@ -1,20 +1,41 @@
 # Authenticating a history while hiding its key
 
-**Nicolas Breuillaud** · Research note for review · 14 December 2026
+**Nicolas Breuillaud** · Research note for review · Revised 30 December 2026
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Group checks](finite.py) · [Binary checks](binary.py)
+[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Order and renewal](order.tex) · [Renewal checks](renewal.py) · [Recorded results](renewal-results.txt)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## What survives repeated approvals?
+
+Take 48 private bytes from the first lessons of 384 pairs. Let an observer choose 16 of those bytes to read, learn three literal comparisons between blocks and see every public approval. **Does a long sequence of approvals make the same key easier to identify?**
+
+Under the model of Theorem 14, the answer is no for every finite transcript. Fix the normalised data, the comparisons and all public observations. Once the root has answered and 16 bytes have been disclosed, **each of the $2^{256}$ keys is compatible with exactly one initial history**. The compatible histories have equal weight. The holder keeps the actual history or its equivalent witness. Knowing a key value alone is insufficient.
+
+The count relies on independent private sampling. An observer who reads a seventeenth source byte has only 248 bits of key uncertainty left. The bound concerns named bytes across the entire event. It gives no protection against arbitrary side channels or access to the private rank.
+
+| Enrolment | Moving blocks for a 257-bit prime order | What the holder can do |
+| --- | ---: | --- |
+| [Comparison schedule](main.pdf#page=16), Appendix C | 58 | Prove which block came first in each of three disjoint pairs, with one independent mask |
+| [Fixed polynomial](main.pdf#page=17), Appendices D–E | 1,022 | Approve up to 16 distinct 256-bit words with all private approval material sampled at capture |
+| [Tree](main.pdf#page=19), Appendices F–H | 239 | Approve one word per node, using fresh private coins and a single evolving state |
+
+The last two rows each use a host with 1,920 blocks. Choose one mode at registration. In tree mode each decision authenticates two child column pairs. The constant term is the same at every node. The two higher coefficients and their masks are fresh per child. A verifier follows the public path from the registered root. Ancestor words are public. The traversal in Appendix H uses logarithmic path length and a logarithmic stack of pending openings beyond the original witness, with public storage separate.
+
+**What needs independent review.** Start with the [joint count](main.pdf#page=18), the [tree proof](main.pdf#page=20) and the [storage bound](main.pdf#page=21). Verify the common constant is counted once, the two ranges for the evaluation points are disjoint and the first changed payload has authentic columns. Check the strict assumptions on atomic use, retries, copies and restarts. A failure to keep this state can invalidate the theorem.
+
+**Where the ideas came from.** This uses the [byte moments](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/learning-manufacture/key-between-two-lessons/README.md) without a public helper, the [affine projection argument](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/papers/trace-complexity/disclosures.tex), [Pedersen verifiable sharing](https://www.cs.cornell.edu/courses/cs754/2001fa/129.PDF) and [one-time certification trees](https://www.cs.princeton.edu/courses/archive/fall05/cos433/lec16.pdf). The joint result is proposed for review. No priority claim is made.
+
 ## Reading guide
 
-Both records require a private recorder that measures the accepted sequence and fixes exactly one record for an independently identified event. Both hide the designated key perfectly under the specified sampling and disclosure rules. The holder keeps correlated private information beyond the key.
+All records require a private recorder that measures the accepted sequence and fixes exactly one record for an independently identified event. They hide the designated key perfectly under the specified sampling and disclosure rules. The holder keeps correlated private information beyond the key.
 
 | Part | What it establishes | What it assumes |
 | --- | --- | --- |
 | Sections 2–8 | Binding, interactive verification of facts and resistance to later impersonation | Honest setup and classical discrete logarithm hardness |
 | Sections 9–13 | Binary openings, live audits and bounded public approvals | Fresh graph and polynomial-size parity circuits of fixed **total** depth for the adversarial computation |
 | Appendices A–B | Conditional extension with one-time certificates | Any-preimage hardness of an auxiliary function and an issuer protecting every undisclosed seed |
+| Appendices C–H | Literal order audits, an exact joint count and renewable public approvals under the same key | Honest capture and setup, global disclosure limits, fresh tree randomness and rollback protection. Binding and outsider resistance use classical discrete logarithm hardness |
 
 The private schedule in the group construction can encode a 257-bit prime-order mask by permuting 58 existing blocks. The binary construction has a separate schedule. At scale $s$ it uses $500s^2$ lesson pairs, $2s$ key bits and $s$ slots. These counts give no numerical security recommendation.
 
@@ -24,13 +45,13 @@ Right multiplication reduces parity of paths on any ordered directed acyclic gra
 
 The depth budget includes preprocessing after observing the event and the composition of earlier interactions. Advice is independent of the fresh instance. A sequential machine can solve the binary equations in polynomial time. Proposition 11 explains why a public filter on the original two candidates cannot fix this limitation.
 
-The appendix uses an additional table of preimage receipts in the spirit of Lamport signatures. One slot authorises at most one distinct word. Reusing it for two words leaks key coordinates. The proposed local function has no proven general one-wayness here. Section B.2 asks how to obtain equal output laws from two representations while keeping witness conversion hard.
+Appendix A uses an additional table of preimage receipts in the spirit of Lamport signatures. One slot authorises at most one distinct word. Reusing it for two words leaks key coordinates. The proposed local function has no proven general one-wayness here. Section B.2 asks how to obtain equal output laws from two representations while keeping witness conversion hard.
 
 None of these results authenticates the physical capture path. The note excludes live relays, exposure of private order, secret-dependent side information and record substitution. The new proofs have not been formalised in Lean.
 
 ## Switching the pin
 
-Two [research notes and their checks](switching/README.md) examine the question in Appendix B.2 without changing either enrolment in the manuscript. The [first note](switching/quadratic-switch.md) relates switching on square hosts to inverting arbitrary binary quadratic permutations. The [second](switching/cycle-inversion.md) gives a polynomial-time inverse when the quadratic part is a full cycle in some input and output bases. The general inversion problem remains open.
+Two [research notes and their checks](switching/README.md) examine the question in Appendix B.2 for local binary maps. Appendix E gives a conditional answer in the group model. The two settings have different assumptions. The [first note](switching/quadratic-switch.md) relates switching on square hosts to inverting arbitrary binary quadratic permutations. The [second](switching/cycle-inversion.md) gives a polynomial-time inverse when the quadratic part is a full cycle in some input and output bases. The general inversion problem remains open.
 
 ## Reproduce the checks
 
@@ -41,19 +62,23 @@ python3 -I -B finite.py > actual-group.txt
 diff -u results.txt actual-group.txt
 python3 -I -B binary.py > actual-binary.txt
 diff -u binary-results.txt actual-binary.txt
+(python3 -I -B anchors.py && python3 -I -B schedule.py && python3 -I -B renewal.py) > actual-renewal.txt
+diff -u renewal-results.txt actual-renewal.txt
 ~~~
 
 - [finite.py](finite.py) reproduces [results.txt](results.txt). It checks 208,640 fixed-schedule records, 560 private-schedule records and 3,125 challenge rules. A negative control detects the bias from reducing three uniform bits modulo five.
 - [binary.py](binary.py) reproduces [binary-results.txt](binary-results.txt). It exhausts the 4,096 pairs of four-vertex matrices, checks all 1,024 ordered graphs on five vertices and computes a finite dimension bound by counting subsets. Three synthetic sequences exercise the actual block encoding. The appendix checks include 131,072 projected histories, a reuse control and an exact distribution test with a many-to-one map.
+- [anchors.py](anchors.py) checks the byte moments and all 61,741 feasible reply classes of a small affine model. [schedule.py](schedule.py) exhausts permutations through seven blocks, checks the large rank bounds and rejects malformed or unused inputs.
+- [renewal.py](renewal.py) exhausts 250,000 small histories with an adaptive reading between approvals. Each of the 62,500 final views has one history per key. A separate two-node enumeration checks 625 views with a shared constant. Two 1,920-block fixtures exercise the encodings and 1,024 addressed proofs test the traversal, including four negative controls per path. The expected outputs are in [renewal-results.txt](renewal-results.txt).
 
-These tests illustrate the algebra and distributions. They do not prove asymptotic hardness. [main.tex](main.tex) includes the new [binary.tex](binary.tex), which contains Sections 9–13 and both appendices. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
+The programs use public fixtures and **additive groups with known coefficients**. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, and [order.tex](order.tex) for Appendices C–H. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
 
 ## Typesetting
 
-Keep `binary.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
+Keep `binary.tex` and `order.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
 
 ~~~sh
-export SOURCE_DATE_EPOCH=1797206400 FORCE_SOURCE_DATE=1
+export SOURCE_DATE_EPOCH=1798588800 FORCE_SOURCE_DATE=1
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 pdflatex -interaction=nonstopmode -halt-on-error main.tex
 ~~~

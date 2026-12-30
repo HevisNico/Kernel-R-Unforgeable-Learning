@@ -17,7 +17,7 @@
 \color{ink}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RESEARCH NOTE FOR REVIEW}
-\fancyhead[R]{\small\sffamily\color{fog}14 December 2026}
+\fancyhead[R]{\small\sffamily\color{fog}30 December 2026}
 \fancyfoot[L]{\small\sffamily\color{fog}Authenticating a history while hiding its key}
 \fancyfoot[R]{\sffamily\bfseries\thepage}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
@@ -85,11 +85,11 @@
 \newcommand{\oka}{https://berry.win.tue.nl/CryptographicProtocols/LectureNotes.pdf}
 
 {\sffamily\bfseries\fontsize{21}{25}\selectfont Authenticating a history while hiding its key\par}
-{\large\color{sea}Perfect secrecy, computational binding and security against shallow circuits\par}
+{\large\color{sea}Perfect secrecy, computational binding and renewable approvals\par}
 {\large\sffamily\paperauthor\par}
 \vspace{4pt}
 
-\textbf{Abstract.} Can a public terminal state hide a key perfectly and still support an audit of the actual order of lessons? We give two records for the same grouped learner. A group commitment supports interactive audits under classical discrete logarithm hardness. A binary record supports audits and a bounded number of public approvals. For the latter, we prove unconditional bounds against fixed-depth circuits with parity by reducing falsification to simultaneous recovery of path parities. The same binary equations are easy to solve in polynomial time. Both constructions require authentic capture and keep the designated key uniform under the stated observations.
+\textbf{Abstract.} Can a public state authenticate the order of lessons while keeping a key perfectly secret? Under private sampling and authenticated capture, one key stays uniform through any finite tree of public approvals. Even after 16 of 48 source bytes are read, every possible 256-bit key matches exactly one initial history once the root has answered, given the normalised data and three order comparisons. Fresh approvals require new private randomness. Resistance to false approvals relies on classical discrete logarithm hardness. We also study an alternative binary record against bounded-depth circuits with parity.
 
 \section{What has to be authenticated?}
 In the \href{\slknote}{Sealed Lived Key} proposal, the owner retains the order of lessons. The public reads a terminal state. An admissible history leading to this state proves compatibility. A claim about the event that actually happened needs a rule selecting that event, as in the repository's \href{\auditnote}{history audit}.
@@ -107,7 +107,8 @@ In the \href{\slknote}{Sealed Lived Key} proposal, the owner retains the order o
 
 \term{The boundary} The public learns the terminal state and any authorised answers. Perfect secrecy applies to the designated key. A public disclosure of the full order would reveal it. The authenticated object is one measured sequence of discrete lessons, with a prescribed set of allowed schedules. Neither the identity of a person nor a continuous physical trajectory follows from this model.
 
-\term{The binary record, Sections 9--13} The second construction uses a fresh random graph per event. Its bound applies to the whole circuit after publication, including preprocessing. Appendix~A studies additional certificates under an explicit inversion hypothesis. These are research proposals for review. We make no priority or deployment claim.
+\term{The binary record, Sections 9--13} The second construction uses a fresh random graph per event. Its bound applies to the whole circuit after publication, including preprocessing. Appendix~A studies additional certificates under an explicit inversion hypothesis. These are research proposals for review. We make no priority or deployment claim.\par
+\term{Which block came first?} Appendices~C--E give a schedule and count its compatible histories. Appendices~F--H prove the renewal result and give a traversal with logarithmic proof length and private storage beyond the initial witness.
 
 \clearpage
 \section{Two kinds of private randomness in one history}
@@ -120,7 +121,7 @@ Here $X_i$ is a bit and $E$ the terminal lesson. Every schedule uses the same mu
 \[
                              P_5(a,b,c,u,v)=a+b+c+uv\quad\text{over }\F_2 .
 \]
-The \href{\leanroot/GoldKey.lean}{GoldKey reduction} extracts a compatible $X$ from an admissible history containing $E$. The schedule is invisible to this extraction. We will use that freedom.
+The \href{\leanroot/GoldKey.lean}{GoldKey reduction} extracts a compatible $X$ from an admissible history containing $E$. The schedule is invisible to this extraction. The classes below give distinct slots in each row. Here admissibility follows by counting and $\hist$ by first occurrence. Admissibility alone does not impose adjacency, complementary bits or this schedule.
 
 \subsection{The coordinates that the output forgets}
 Use a grouped version of the slot classes in \href{\PR/main.pdf}{PR~83, Section~7}. Put $n=5bL$. For $1\le i\le b$ use three local classes $A_i,B_i,C_i$, each of size $L$, and two shared product classes $D_1,D_2$ of size $bL$ each. In each group $i$, take $10L$ public rows, one position per class in the order $A_i,B_i,C_i,D_1,D_2$. The full host has $2n$ rows. No girth hypothesis is required here.
@@ -152,11 +153,11 @@ Let $\GG$ be a cyclic group of prime order $q$, with generator $g$. Set $m=|W|$ 
 \]
 This is a \href{\bproofs}{Pedersen vector commitment}. We encode each bit of $W$ separately to make the allowed questions particularly simple. The field representation used in proofs includes vectors outside the set of valid encodings. Section~5 handles this explicitly.
 
-\term{Capture assumption} A trusted, private recorder observes the actual accepted sequence, checks the schedule and ranges, and derives $Y,C$ from that same sequence. It issues exactly one authenticated record
+\term{Capture assumption} A trusted private recorder validates the measured sequence (Section~7) and derives $Y,C$ from it. Fix the event before sampling. Exclude secret-dependent retries, suppression and selection among events. It issues exactly one authenticated record
 \[
                  \rec=(\text{domain},\text{event identifier},\text{parameters},H,\post(Y),C).
 \]
-The verifier fixes the intended event and parameters independently of the claimant. Use an ideal register with authentic reads and no replacement. An implementation may require independent measurements, signatures and an external rule preventing two different records for the same event. A signature on a claimant's unobserved account authenticates only the submission. A timestamp alone cannot establish how the data were produced.
+The verifier identifies the event and parameters independently of the claimant. Use an ideal register with authentic reads and no replacement. An implementation needs independent measurement and protection against duplicate records. A signature on a claimant's unobserved account authenticates only the submission. A timestamp alone cannot establish how the data were produced.
 
 The record may include public metadata generated solely from its public fields and independent coins. The proof excludes partial accumulator values, private lesson order, secret-dependent timing and unmodelled device observations. The holder privately retains the order or its equivalent witness. For this group record, subsequent public evidence consists only of the interactions in Section~4.
 
@@ -199,13 +200,13 @@ Honest acceptance follows from linearity and the homomorphism property. The hold
 \subsection{An exact privacy proof}
 \summarybox{Lemma 2.}{With independent masks and one response per first message, the key is uniform conditional on $W$, the record and any finite adaptive sequence of permitted audit views. This holds even for an unbounded verifier choosing the challenges.}
 
-\term{Proof} For two witnesses $u,u'$ with the same $W,C$ we have $\Phi(u-u')=1$ and $L(u-u')=0$. Fix the verifier's coins and the previous view. Conditional on $A$, the honest mask is uniform among the elements of $\ker L$ mapping to $A$. The challenge is now fixed by the view. Translation
+\term{Proof} Fix independent verifier coins and the visible prefix. In each session $A$ is uniform since the mask coordinate at $r$ is free. Defer the remaining mask draw until the response. Given $A$, the mask is uniform on $\{a:La=0,\ \Phi(a)=A\}$. This remains true during interleaving because only $A$ has been used from these independent coins. After any valid challenge, translation by $cu$ maps this fibre bijectively to
 \[
-                              a'=a+c(u-u')
+                      \{z:Lz=cv,\ \Phi(z)=A C^c\}.
 \]
-is a bijection on that same set. It gives $a'+cu'=a+cu$. Thus both witnesses induce the same conditional response law, including if no response is requested. Repeat this argument for each session. Lemma~1 then gives the claimed posterior.\hfill$\square$
+This law depends only on the visible data. Induction covers adaptive choices, aborts and stopping, with no reset or second response to a session. Include the verifier's coins in the view and apply Lemma~1. This is a distributional argument.\hfill$\square$
 
-For the private schedule, even the full orientation word $X$ gains this protection relative to the disclosed outputs. Given $X$, $C$ is uniform. For two words with the same $Y$ and the same answers along a given audit path, the translation above still works since $L(u-u')=0$ at every step. That path is equally likely for both. The schedule itself carries the mask and is excluded from this stronger claim.
+For the private schedule the full orientation word $X$ is protected relative to the disclosed outputs. Given $X$, $C$ is uniform. For two words with the same $Y$ and the same answers along a given audit path, the translation above still works since $L(u-u')=0$ at every step. That path is equally likely for both. The schedule itself carries the mask and is excluded from this stronger claim.
 
 \term{A sharp limit} Under this strong definition, a deterministic answer $f(W,K)$ can be released with perfect key secrecy given $W$ exactly when it is constant in $K$ for each supported $W$. Any two distinct conditional point masses would distinguish the corresponding keys. Even disclosing all of $W$ preserves key secrecy, though it may reveal substantial information about the rest of the history.
 
@@ -225,7 +226,7 @@ Let $d=(\Delta_k,\Delta_1,\ldots,\Delta_m)$. It is nonzero since $g$ has order $
 Every distinct valid canonical history gives a distinct field vector by the encoding in Section~2. Revealing an entire opening for an audit would reveal the key to that auditor. The next result avoids that disclosure.
 
 \subsection{False answers by a dishonest holder}
-Consider a holder who may know the witness and select an allowed question and a false answer, then tries to convince an honest verifier. Let $\eps$ be the probability of acceptance \emph{and} falsity. A failed or true claim counts as zero. The statement and first message must be fixed before the challenge.
+Consider a holder who may know the witness and select an allowed question and a false answer, then tries to convince an honest verifier. Let $\eps$ be the probability of acceptance \emph{and} falsity. A failed or true claim counts as zero. The statement and first message must be fixed before the challenge. The two continuations below reuse a classical random tape inside the proof only. They are never requested from an honest holder.
 
 \summarybox{Proposition 4.}{Such a holder implies a discrete logarithm algorithm with success at least
 \[
@@ -265,7 +266,7 @@ Allow the observer to know $W$ and to act as the verifier in polynomially many s
 
 \term{Proof} Put the challenge into $h$ and generate all $H_j$ with known exponents. Sample and retain an honest witness. The reduction can register $C$ and answer the observer's earlier questions exactly. For the final session apply the two-challenge argument of Proposition~4 with acceptance as the success event. It gives a field opening $u^*=(r^*,k^*,w^*)$ with probability at least $\tau^2-\tau/q$.
 
-By Lemma~2 the true $K$ remains uniform given the entire earlier view, $W$, the public setup and the observer's coins. The two test continuations use only these data and new independent challenges. Conditional on successful extraction, the probability that $k^*=k$ is therefore at most $2^{-\kappa}$. Otherwise the relation in Lemma~3 has a nonzero coefficient on $h$, whose logarithm is the challenge. This gives the bound.\hfill$\square$
+By Lemma~2 the true $K$ remains uniform given the entire earlier view, $W$, the public setup and the observer's coins. The two test continuations use only these data and new independent challenges. The extraction event and its output are functions of this enlarged view. Conditional on successful extraction, the probability that $k^*=k$ is therefore at most $2^{-\kappa}$. Otherwise the relation in Lemma~3 has a nonzero coefficient on $h$, whose logarithm is the challenge. This gives the bound.\hfill$\square$
 
 \term{Scope} This excludes a later impersonation by an outsider in the stated game. It does not exclude live relaying, a holder who shares the witness, exposure of the recorder or a verifier that accepts an unauthenticated replacement record. No claim is made against quantum algorithms for discrete logarithms.
 
@@ -277,20 +278,27 @@ The five slot roles in Section~2 preserve the two translations per group. These 
 There is also a transfer in the other direction. Suppose a chosen host has an upper bound $\delta$ on finding any preimage from $Y$ within some circuit budget. For a test restricted to the raw record $(Y,C)$, independent $C$ can be fixed and then averaged. An algorithm finding a valid order for the enlarged record would give a compatible order for the old state. Thus the original bound carries over with the cost of the output encoding. This reasoning does not cover arbitrary functions of the secret history added as auxiliary data. In particular publishing $W$ would make finding an old compatible input easy.
 
 \subsection{The exact interface to the existing Lean results}
-Use a Boolean circuit on $I=X$ in the fixed schedule, or $I=(X,\mathrm{bin}_t(r))$ for the private schedule. In the latter case the recorder must read the actual block permutation to recover $r$. Reject an out-of-range mask and otherwise compute
-\[
-           J(I)=\bigl(1,F_H(X),\operatorname{encode}(\Phi(u(I)))\bigr).
-\]
-Use a canonical group encoding, with a different leading flag for invalid words. Efficient group operations give polynomial-size circuits. The parameters, host and encoding rules are fixed for the chosen instance.
+First parse exactly $2n$ lessons and one final $E$. Require adjacent complementary pairs, each index once. Check the identity schedule or the permitted prefix permutation and fixed suffix. Recover $X$ by first occurrences. Read anchors in $A_1,B_1,\ldots,A_b,B_b$ order. Form $W$ from normalised non-anchors in index order followed by the surplus. Use little-endian integers throughout. Ranking recovers $r$ in the private case. Reject $r\ge q$. Rebuilding the blocks in parsed order inverts this parser on its accepted domain.
 
-The \href{\leanroot/Universal.lean}{\texttt{goldEmbedding}} definition in \texttt{Universal.lean} supplies a native network per circuit, an honest encoder and an extractor. For an admissible history of that compiled network reaching the public state for a valid result, the extractor yields a preimage of $J$. Hence the purely mathematical reduction of Proposition~5 applies to this statement once the circuit and encodings are instantiated. Only the extracted input is bound. Different internal schedules giving the same input are outside the uniqueness claim.
+Use $I=X$ or $I=(X,\mathrm{bin}_t(r))$ respectively, with input length $N=n$ or $n+t$. Fix the host row order and an injective $\ell$-bit encoding of group elements including the identity. With $M=1+2n+\ell$, define the total function
+\[
+ J(I)=\begin{cases}
+  1\,\|\,F_H(X)\,\|\,\operatorname{encode}(\Phi(u(I)))& r<q,\\
+  0^M &\text{otherwise.}
+ \end{cases}
+\]
+Supply a \href{\leanroot/HardHalf.lean}{\texttt{HardHalf.Circuit}} with $N$ inputs, $G$ two-input gates reading earlier wires, $M$ outputs and $N+G\ge2$. Proving its evaluation equals $J$ is an obligation. For its \href{\leanroot/Universal.lean}{\texttt{Universal.goldEmbedding}} $D$, \texttt{paths\_iff\_preimage} then gives
+\[
+       (\exists h,\ D.\mathrm{Key}(y,h)\ \land\ D.\mathrm{ex}(h)=I)\quad\Longleftrightarrow\quad J(I)=y .
+\]
+Here $D.\mathrm{Key}$ includes admissibility and a terminal lesson. The extractor reads input wires from first occurrences. Use this pointwise for valid outputs in Proposition~5. It binds the extracted input, without identifying any particular internal schedule.
 
 \summarybox{What remains outside the Lean development.}{The repository proves generic discrete reductions. This note has no Lean implementation of $J$, no verified mapping from the observed physical event to $J$ and no formalised security game for the interactive proof. The actual pair schedule in Section~2 and the compiled circuit's internal schedule are different objects.}
 
 \subsection{The part that computation cannot supply}
 If a party can select the alleged record after the event, it can also register an account of a different event. A verifier presented with the same data in the two worlds has the same acceptance probability. To distinguish them, an authenticated observation must already have been made when the two histories differed.
 
-One implementation model uses a recorder that validates the sequence as it arrives, keeps intermediate state private and commits the terminal output and $C$ under a non-reusable event identifier. A different model would treat a sealed, read-only terminal object itself as the register. Either route needs an independent justification of write integrity, measurement and record identity. The repository's \href{\leanroot/NativeInterface.lean}{discrete interface} is relevant to admissibility. It supplies no general physical origin guarantee. See also \href{https://www.rfc-editor.org/rfc/rfc9334.html}{RFC~9334} on evidence, trusted collection and freshness.
+A recorder can validate the incoming sequence privately and commit the output and $C$ under a non-reusable identifier. A different model would treat a sealed, read-only terminal object itself as the register. Either route needs an independent justification of write integrity, measurement and record identity. The repository's \href{\leanroot/NativeInterface.lean}{discrete interface} is relevant to admissibility. It supplies no general physical origin guarantee. See also \href{https://www.rfc-editor.org/rfc/rfc9334.html}{RFC~9334} on evidence, trusted collection and freshness.
 
 \clearpage
 \section{Checks and sources for the group record}
@@ -326,6 +334,7 @@ Pairs with unequal counts across key values & 0 & 0\\
 \end{enumerate}
 
 \input{binary.tex}
+\input{order.tex}
 
 \subsection*{AI assistance}
 The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3990f23b00dd8860265decd7b707490ceb8c98e4/README.md\#origin-ai-assistance-and-license}{repository README} describes the project as a whole.
