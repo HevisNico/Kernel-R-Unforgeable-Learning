@@ -14,7 +14,9 @@ if __name__ == "__main__":
                  "cycles", "groupfactor", "anchors", "gap",
                  "movie_graph", "movie_rates", "movie_scale", "movie_path", "movie_sample",
                  "clock_pool", "clock_modes", "clock_dual", "clock_cut", "clock_slots", "clock_bags",
-                 "bridge_cycles", "bridge_laws", "bridge_paths", "bridge_rank"):
+                 "bridge_cycles", "bridge_laws", "bridge_paths", "bridge_rank",
+                 "bridge_orientations", "bridge_frames", "bridge_degree",
+                 "bridge_parity", "bridge_noise", "bridge_confidence"):
         result = subprocess.run(
             [sys.executable, "-B", name + ".py"],
             cwd=HERE, env=ENV, check=True, text=True, stdout=subprocess.PIPE
