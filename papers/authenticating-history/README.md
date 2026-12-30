@@ -6,6 +6,28 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## What survives a joint reading of two first contacts?
+
+[Seven-page note](read-once.pdf) · [Proof source](read-once.tex) · [Linked cells](pair_link.py) · [Rational bounds](read_bounds.py) · [Work integration](read_once.py) · [Results](read-once-results.txt)
+
+**Did the first pulses hit the same outer port on the two cells?** Each cell starts at known rest. After the first pulse both cells receive the same training schedule. The [cell equations](https://github.com/HevisNico/kernel-R/blob/0872fded225d4495560c4e847ccb59c2fa7e1929/model/CELL.md) store the first direction as a gain difference. Either cell alone is compatible with either answer. The first two FIRE dates together determine the answer for all four histories. No private upstream reader or distribution on the inputs is needed for correctness. This experiment concerns one relation between two events. It does not derive 256 bits.
+
+| Test | What triggers the change? | How to detect a repeat | What remains after first use? |
+| --- | --- | --- | --- |
+| Linked, pages 2–3 | Each first FIRE sends a delayed pulse to both outer ports of its partner. | Two FIREs per cell on repeat, one on first use. | Future FIREs under common inputs agree. Precise energy readings can still differ. The stated fixed fabrication offsets of up to ±0.3% are allowed. |
+| Balanced, pages 4–5 | Fixed delays on matched nominal cells place two further pulses during recovery. | The central check fires earlier on repeat. | Full states, work totals and pump totals agree exactly across histories. Exact analytic delays are required. |
+
+**What can a referee check?** With the balanced test, a reader present during the measurement can keep the answer. A later referee given the same unauthenticated report in each case has exactly the same probability of accepting it in all four histories, even with access to every final cell coordinate. Pages 6–7 explain why this leaves the reader free to transmit the result. Two separately prepared cells can also agree. Matching ports cannot certify a common cause or identify the original witness.
+
+**Control for interrupted reads.** With direct access to isolated cells, the first pulse alone reveals the two dates while preserving the gains. Enforcing a complete test requires the specified wiring and access restrictions. These are mathematical constructions with executable checks. No hardware experiment or Lean proof is claimed.
+
+From this directory, use Python 3.10+ and the standard library. The rational checks use [guard_bounds.py](guard_bounds.py). The numerical controls use [first_cell.py](first_cell.py). The example with common starting deficit 0.05 illustrates the pump integral. The proof covers any common admissible deficit.
+
+~~~sh
+(python3 -I -B pair_link.py && python3 -I -B read_bounds.py && python3 -I -B read_once.py) > actual-read-once.txt
+diff -u read-once-results.txt actual-read-once.txt
+~~~
+
 ## Can the new key stay secret if both previous recordings are copied?
 
 [New capture and proof](arrival-key.md) · [Key module](contact_key.py) · [Independent checks](check_arrival_key.py) · [Results](arrival-key-results.txt)
