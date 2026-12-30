@@ -2,9 +2,38 @@
 
 **Nicolas Breuillaud** · Research note for review · Revised 30 December 2026
 
-[Manuscript](main.pdf) · [LaTeX source](main.tex) · [Order and renewal](order.tex) · [Renewal checks](renewal.py) · [Recorded results](renewal-results.txt)
+[Manuscript](main.pdf) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## What did the first witness see?
+
+Start with [pages 22–24](main.pdf#page=22) for the first-contact experiment. It is separate from the renewable approval tree.
+
+Imagine a prepared object with two named ports per receiver. At the first arrival both charges are still at rest, yet one has already started to rise. Call the entry frame O. Take three views A, B and C of this same episode. The four measured signs belong to OA, AB, BC and CO. Reversing the convention at any one frame reverses two signs. Their parity is unchanged.
+
+**The first experience leaves two different traces.** The object retains a permanent response and a commitment. The witness reads the complete linked acquisition and keeps a private opening. A later verifier obtains the object's original record independently and asks for a fresh proof. No private signing seed is issued later. Repeating the experiment cannot replace the original record under the single-use registration rule.
+
+| Change to the experiment | Consequence |
+| --- | --- |
+| Flip one edge in the first anchor square and hold every other sign fixed | One key bit and ten permanent response bits change in the test host. |
+| Withhold at least one sign **in every square**, even after disclosing the public record | Every 256-bit key has equal conditional weight under the stated independent source law. |
+| Keep three original edge words and supply independent noise for the fourth | The probability of reproducing the original key is $2^{-256}$ per fresh attempt. |
+| Form all signs solely from static vertex labels | All loop parities vanish. No entropy survives. |
+| Keep an aligned copy of the complete acquisition | The copy can reproduce the witness. Human presence alone cannot be certified. |
+
+**Physical boundary.** The $0^+$ direction is a right derivative in the [cell model](https://github.com/HevisNico/kernel-R/blob/0872fded225d4495560c4e847ccb59c2fa7e1929/model/CELL.md). The [information available at every positive delay](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/papers/one-frame-sampling/history.tex#L515-L557) depends on the reader. Our finite check uses the [prepared receiver](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/learning-manufacture/key-between-two-lessons/private-sum/README.md) at age 0.01. An observer admitted before the protected interval ends might still read the race. See the [delayed-contact example](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/learning-manufacture/key-between-two-lessons/delayed-contact/README.md). Access control, wiring, source entropy, single use and closure of every residual channel are unverified assumptions. The angles denote local frames with two possible port conventions. No optical sensor is assumed.
+
+### Run the first-contact experiment
+
+Use Python 3.10+ and assertions. The [finite sensor checks](angles.py) use the standard library. The [interactive demonstration](witness.py) additionally loads [libsodium 1.0.18 or later](https://doc.libsodium.org/advanced/point-arithmetic/ristretto) through the system library loader. Run from this directory.
+
+~~~sh
+(python3 -I -B angles.py && python3 -I -B witness.py) > actual-first.txt
+diff -u first-results.txt actual-first.txt
+~~~
+
+The small model exhausts 1,048,576 frames before rejecting unused ranks. The larger demonstration simulates 11,520 port races in a single frame, evaluates the grouped learner, and checks 32 interactive sessions with Ristretto255. It also checks failed acquisition, repeated enrolment, an altered opening and invalid responses. No private witness is printed. The group arithmetic is real. The simulated private measurements, Python latch and memory management offer no hardware security or production assurance.
 
 ## What survives repeated approvals?
 
@@ -36,6 +65,7 @@ All records require a private recorder that measures the accepted sequence and f
 | Sections 9–13 | Binary openings, live audits and bounded public approvals | Fresh graph and polynomial-size parity circuits of fixed **total** depth for the adversarial computation |
 | Appendices A–B | Conditional extension with one-time certificates | Any-preimage hardness of an auxiliary function and an issuer protecting every undisclosed seed |
 | Appendices C–H | Literal order audits, an exact joint count and renewable public approvals under the same key | Honest capture and setup, global disclosure limits, fresh tree randomness and rollback protection. Binding and outsider resistance use classical discrete logarithm hardness |
+| Appendices I–K | First contact, lasting influence and live proof of a private opening | Matched port readings, protected acquisition, independent signs, irreversible registration and classical discrete logarithm hardness for outsider resistance |
 
 The private schedule in the group construction can encode a 257-bit prime-order mask by permuting 58 existing blocks. The binary construction has a separate schedule. At scale $s$ it uses $500s^2$ lesson pairs, $2s$ key bits and $s$ slots. These counts give no numerical security recommendation.
 
@@ -53,7 +83,7 @@ None of these results authenticates the physical capture path. The note excludes
 
 Two [research notes and their checks](switching/README.md) examine the question in Appendix B.2 for local binary maps. Appendix E gives a conditional answer in the group model. The two settings have different assumptions. The [first note](switching/quadratic-switch.md) relates switching on square hosts to inverting arbitrary binary quadratic permutations. The [second](switching/cycle-inversion.md) gives a polynomial-time inverse when the quadratic part is a full cycle in some input and output bases. The general inversion problem remains open.
 
-## Reproduce the checks
+## Reproduce the group, binary and renewal checks
 
 Use Python 3.10 or later with the standard library and assertions enabled. Run from `papers/authenticating-history/`.
 
@@ -71,11 +101,11 @@ diff -u renewal-results.txt actual-renewal.txt
 - [anchors.py](anchors.py) checks the byte moments and all 61,741 feasible reply classes of a small affine model. [schedule.py](schedule.py) exhausts permutations through seven blocks, checks the large rank bounds and rejects malformed or unused inputs.
 - [renewal.py](renewal.py) exhausts 250,000 small histories with an adaptive reading between approvals. Each of the 62,500 final views has one history per key. A separate two-node enumeration checks 625 views with a shared constant. Two 1,920-block fixtures exercise the encodings and 1,024 addressed proofs test the traversal, including four negative controls per path. The expected outputs are in [renewal-results.txt](renewal-results.txt).
 
-The programs use public fixtures and **additive groups with known coefficients**. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, and [order.tex](order.tex) for Appendices C–H. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
+The group, binary and renewal checks above use public fixtures and toy arithmetic. The first-contact check has its own instructions above. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, [order.tex](order.tex) for Appendices C–H and [first.tex](first.tex) for Appendices I–K. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
 
 ## Typesetting
 
-Keep `binary.tex` and `order.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
+Keep `binary.tex`, `order.tex` and `first.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
 
 ~~~sh
 export SOURCE_DATE_EPOCH=1798588800 FORCE_SOURCE_DATE=1
