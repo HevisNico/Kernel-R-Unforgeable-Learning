@@ -6,6 +6,21 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the new key stay secret if both previous recordings are copied?
+
+[New capture and proof](arrival-key.md) · [Key module](contact_key.py) · [Independent checks](check_arrival_key.py) · [Results](arrival-key-results.txt)
+
+**Yes, under a new first-contact assumption.** The observer can know both original recordings and the earlier key. A private reader additionally records which labelled input arrived at which time before the cell receives a pulse on a fixed schedule. This is a new, unverified input stage. The earlier recordings cannot supply the private assignment retroactively.
+
+Split 400 inputs into 50 groups of eight. Give the observer every group's sorted times. Assume the assignments remain independent uniform permutations conditional on all public data and acceptance. The observer may also choose up to 13 complete groups to inspect, even adaptively. The new key remains exactly uniform on 256 bits for every permitted transcript before use. The [counting proof](arrival-key.md#proof-of-perfect-secrecy) gives the precise limit of this guarantee.
+
+Call `derive_with_arrivals(charges, onsets, arrival_ticks)` only with a fresh private mapping of labels to ticks. A tie within a group or a refusal of either original reading aborts the episode. A full copy of all three inputs reproduces the key. This is a conditional secrecy theorem and research implementation. There is no physical validation or protection against copying the final key.
+
+~~~sh
+python3 -I -B check_arrival_key.py > actual-arrival-key.txt
+diff -u arrival-key-results.txt actual-arrival-key.txt
+~~~
+
 ## Derive 32 bytes from two actual recordings
 
 [Key module](contact_key.py) · [Capture, proof and limits](contact-key.md) · [Test program](check_contact_key.py) · [Results](contact-key-results.txt)

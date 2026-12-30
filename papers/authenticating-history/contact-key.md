@@ -2,6 +2,8 @@
 
 [Implementation](contact_key.py) · [Independent checks](check_contact_key.py) · [Results](contact-key-results.txt) · [Cell dynamics and observation model](memory.pdf)
 
+**Disclosure boundary.** If both recordings on this page are public, so is this output. The [new acquisition with private arrival assignments](arrival-key.md) studies a different key that tolerates publication of both old recordings under additional source assumptions. An existing episode cannot be upgraded from these recordings alone.
+
 **Research prototype for review.** Two readers can derive the same 32 bytes from the same measured episode. The key is never sampled beforehand. Its inputs are a spatial record at first contact and a temporal record on one of the same cells after learning. The only private randomness comes from the actual orders. A deterministic cell, read twice, supplies no such guarantee.
 
 The first reader can keep a 32-byte share and leave before the second experiment. Later, the entire reference recording can be public. If the first recording satisfies the conditions below, an observer given that reference and the permitted object record still has probability exactly $2^{-256}$ of naming the key in one guess, given acceptance. This statement is about the key before use.

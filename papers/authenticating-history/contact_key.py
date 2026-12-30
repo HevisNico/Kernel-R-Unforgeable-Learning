@@ -1,8 +1,9 @@
-"""Research implementation of the two recordings in contact-key.md.
+"""Research key derivations in contact-key.md and arrival-key.md.
 
-No RNG, files, console output, or fallback. The caller supplies two real
-ordered records. Use only in an isolated research environment. Python
-objects, timings and memory are not protected against local observation.
+No RNG, files, console output, or fallback. The caller supplies the observed
+records. The arrival variant also requires a fresh private timing record.
+Use only in an isolated research environment. Python objects, timings and
+memory are not protected against local observation.
 """
 from itertools import groupby
 from math import comb, isfinite
@@ -118,3 +119,73 @@ def derive(charges, onsets):
     first = first_orders(charges)
     later = later_orders(onsets)
     return combine(_share(first), _share(later))
+
+
+# New acquisition only. The original two records alone never enter as a
+# substitute for a missing arrival record. See arrival-key.md for the model.
+BLOCKS, WIDTH, ROWS = 50, 8, 37
+
+
+def _gf_product(a, b):
+    """Polynomial basis of GF(128) modulo x^7+x+1, constant term first."""
+    out = 0
+    for _ in range(7):
+        if b & 1:
+            out ^= a
+        b >>= 1
+        a <<= 1
+        if a & 128:
+            a ^= 0x83
+    return out
+
+
+def _arrival_symbol(block):
+    """Lexicographic permutation rank modulo 128, never break ties by ID."""
+    if len(block) != WIDTH or any(type(t) is not int or not 0 <= t < 2**64 for t in block):
+        raise NoKey("Expected eight unsigned 64-bit arrival ticks")
+    if len(set(block)) != WIDTH:
+        raise NoKey("Unresolved arrival order")
+    remaining = list(range(WIDTH))
+    rank = 0
+    for index in sorted(remaining, key=block.__getitem__):
+        rank = rank*len(remaining)+remaining.index(index)
+        remaining.remove(index)
+    return rank % 128
+
+
+def _project(symbols):
+    """37 Vandermonde rows, with the low 256 of 259 bits retained."""
+    if len(symbols) != BLOCKS or any(type(x) is not int or not 0 <= x < 128 for x in symbols):
+        raise NoKey("Invalid symbol vector")
+    columns = list(symbols)
+    packed = 0
+    for j in range(ROWS):
+        total = 0
+        for i, value in enumerate(columns):
+            total ^= value
+            columns[i] = _gf_product(i+1, value)
+        packed |= total << (7*j)
+    return (packed & ((1 << BITS)-1)).to_bytes(BITS//8, "big")
+
+
+def arrival_share(arrival_ticks):
+    """Reduce 400 private upstream ticks in fixed physical cell order to 32 bytes.
+
+    Input is a private dict {physical_cell_id: tick} for IDs 0 through 399.
+    Sorted public timestamp lists are not this input. The caller must enforce
+    private capture, genuine labels, source law, episode binding and single use.
+    """
+    n = BLOCKS*WIDTH
+    if type(arrival_ticks) is not dict or len(arrival_ticks) != n:
+        raise NoKey("Expected a mapping of 400 physical labels to ticks")
+    snapshot = arrival_ticks.copy()
+    if any(type(label) is not int or not 0 <= label < n for label in snapshot):
+        raise NoKey("Invalid physical label")
+    ticks = tuple(snapshot[i] for i in range(n))
+    return _project([_arrival_symbol(ticks[i:i+WIDTH]) for i in range(0, BLOCKS*WIDTH, WIDTH)])
+
+
+def derive_with_arrivals(charges, onsets, arrival_ticks):
+    """New key for a fresh episode. Raises NoKey on refusal of any input."""
+    timing = arrival_share(arrival_ticks)
+    return combine(timing, derive(charges, onsets))
