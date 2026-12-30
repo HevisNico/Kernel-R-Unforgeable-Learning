@@ -2,9 +2,39 @@
 
 **Nicolas Breuillaud** · Research note for review · Revised 30 December 2026
 
-[Manuscript](main.pdf) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
+[Manuscript](main.pdf) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## Can a verifier choose the second angle after seeing the object?
+
+**Yes, under the assumptions on [pages 32–35](main.pdf#page=32).** One port moves first. The witness reads its name. Both ports then learn and the low-gain response disappears. A verifier may inspect the entire late cell, including the exact energy reserve, before choosing which port to stimulate first in a second experiment.
+
+The two orders give one relative sign. In the first encounter both outer gains start at 0.3. When the verifier supplies the reference they have risen to 0.5466. Both experiments use the same physical sensors. Subtracting the late energy readings cancels the large common costs. A fixed interval test selects cells for which **both possible first directions have equal conditional weight**. The selector needs no individual sensor coefficients.
+
+The controller combines four signs per loop, takes 256 loop bits as the key and another 384 as a rank for the opening. It writes the resulting public point into the first 256 cells of the same array. The verifier sends two probes in opposite orders and reads just the response times. Each probe fires before either gain can change. Classification tolerates a timestamp error of 0.02 in model time units.
+
+| Stored state | A-first response at nominal spacing | B-first response | Decision |
+| --- | ---: | ---: | --- |
+| Neither port high | 0.786228 | 0.786228 | Reject |
+| A high | 0.491515 | 0.603283 | Zero |
+| B high | 0.603283 | 0.491515 | One |
+| Both high | 0.460673 | 0.460673 | Reject |
+
+**What the proof assumes.** The first direction is fair and private. The independent initial reserve is uniform on [50,100] and hidden. Cells are independent conditional on setup. The first direction, early waveforms and private recording remain protected. Only the released state and independent coins can guide the reference and selection. The initial writer is honest and uninterrupted, the same object is identified independently, and at most three original signs per loop are disclosed. A copy of the opening can act as the witness. A public or discretised initial reserve can expose the order. [Appendix T](main.pdf#page=33) quantifies an alternative for smooth, unequal densities at higher cell cost.
+
+**What was checked.** The reproducible [simulation](reference.py) keeps 4,092 of 5,120 cells. It needs 2,560 and uses 640 loops. All 256 public bits are recovered through the timing interface, with 32 repeated readings and fresh proof sessions. Both blank and invalidated pairs are rejected. The [rational calculations](guard_bounds.py) bound the errors, the [probe checks](echo.py) cover both timing extremes, and the [results](reference-results.txt) include an integer-reserve counterexample. Theorem 26 bounds the chance of failing to enrol under the exact model by $2^{-130}$. This is a yield result. No physical device or source has been validated.
+
+### Reproduce the complete episode
+
+Run from this directory with Python 3.10+ and assertions enabled. Only the last script needs system libsodium with Ristretto255 support. The fixture has a public seed and contains no usable secret.
+
+~~~sh
+(python3 -I -B guard_bounds.py && python3 -I -B echo.py && python3 -I -B reference.py) > actual-reference.txt
+diff -u reference-results.txt actual-reference.txt
+~~~
+
+The following sections describe separate experiments with other sources and readout assumptions.
 
 ## What can the object learn and still forget?
 
@@ -102,6 +132,7 @@ All records require a private recorder that measures the accepted sequence and f
 | Appendices C–H | Literal order audits, an exact joint count and renewable public approvals under the same key | Honest capture and setup, global disclosure limits, fresh tree randomness and rollback protection. Binding and outsider resistance use classical discrete logarithm hardness |
 | Appendices I–K | First contact, lasting influence and live proof of a private opening | Matched port readings, protected acquisition, independent signs, irreversible registration and classical discrete logarithm hardness for outsider resistance |
 | Appendices L–R | Non-return of the initial low-gain response, a private sign conditional on the late state and a persistent point | Independent private inputs under one of two source laws, exact completed acquisition, direct readout and continuity of the same object |
+| Appendices S–V | Selection using a public reference and repeated verification from FIRE ages | Independent private first directions and reserves, finite measurement tolerances, uninterrupted writer and the same authentic object |
 
 The private schedule in the group construction can encode a 257-bit prime-order mask by permuting 58 existing blocks. The binary construction has a separate schedule. At scale $s$ it uses $500s^2$ lesson pairs, $2s$ key bits and $s$ slots. These counts give no numerical security recommendation.
 
@@ -137,11 +168,11 @@ diff -u renewal-results.txt actual-renewal.txt
 - [anchors.py](anchors.py) checks the byte moments and all 61,741 feasible reply classes of a small affine model. [schedule.py](schedule.py) exhausts permutations through seven blocks, checks the large rank bounds and rejects malformed or unused inputs.
 - [renewal.py](renewal.py) exhausts 250,000 small histories with an adaptive reading between approvals. Each of the 62,500 final views has one history per key. A separate two-node enumeration checks 625 views with a shared constant. Two 1,920-block fixtures exercise the encodings and 1,024 addressed proofs test the traversal, including four negative controls per path. The expected outputs are in [renewal-results.txt](renewal-results.txt).
 
-The group, binary and renewal checks above use public fixtures and toy arithmetic. The first-contact check has its own instructions above. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, [order.tex](order.tex) for Appendices C–H, [first.tex](first.tex) for Appendices I–K and [native.tex](native.tex) for Appendices L–R. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
+The group, binary and renewal checks above use public fixtures and toy arithmetic. The first-contact check has its own instructions above. They check algebra and counts. They provide no implementation security, physical guarantee or Lean certificate for the new arguments. [main.tex](main.tex) includes [binary.tex](binary.tex) for Sections 9–13 and Appendices A–B, [order.tex](order.tex) for Appendices C–H, [first.tex](first.tex) for Appendices I–K, [native.tex](native.tex) for Appendices L–R and [reference.tex](reference.tex) for Appendices S–V. The editable source for [flow.pdf](flow.pdf) is [flow.py](flow.py).
 
 ## Typesetting
 
-Keep `binary.tex`, `order.tex`, `first.tex` and `native.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
+Keep `binary.tex`, `order.tex`, `first.tex`, `native.tex` and `reference.tex` beside `main.tex` and use pdfLaTeX with the packages listed in `main.tex`. The included diagram is ready to use. To redraw it first, run `python3 flow.py` with ReportLab installed. Both passes below are needed for internal links.
 
 ~~~sh
 export SOURCE_DATE_EPOCH=1798588800 FORCE_SOURCE_DATE=1
