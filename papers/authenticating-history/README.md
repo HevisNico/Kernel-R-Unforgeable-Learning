@@ -6,6 +6,21 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the same disk return after an unobserved interval?
+
+[Construction and proof](same-disk.md) · [Channel diagram](same-disk.svg) · [Checks](same_disk.py) · [Results](same-disk-results.txt)
+
+Two hard disks can each visit the same station. They cannot pass each other in the closed channel, so their left-to-right order persists even when nobody watches. Eight beam pairs read that order. Each direction uses two cells per bit to store the first contact and its actual outer port.
+
+On a clean first test a reliable pair fires before 0.46 for the other disk, between 0.70 and 0.85 for the original disk with a wrong bit, and between 1.32 and 1.35 for a match. Six votes per bit are required. The proof allows one faulty direction at enrolment and one at each test. A central gain increase prevents a second effective action. Extra admissible pulses can cause refusal.
+
+The guarantee depends on confinement, faithful sensors and an action local to the point of contact. The word may be public. The result identifies the returning disk and leaves the identity of its operator open.
+
+~~~sh
+python3 -I -B same_disk.py > actual-same-disk.txt
+diff -u same-disk-results.txt actual-same-disk.txt
+~~~
+
 ## What survives a joint reading of two first contacts?
 
 [Seven-page note](read-once.pdf) · [Proof source](read-once.tex) · [Linked cells](pair_link.py) · [Rational bounds](read_bounds.py) · [Work integration](read_once.py) · [Results](read-once-results.txt)
