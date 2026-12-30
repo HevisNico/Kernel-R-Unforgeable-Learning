@@ -21,6 +21,12 @@ The runner compares the output with [checks.txt](checks.txt).
 | [controller.py](controller.py) | Two persistent reader states, a separate adversarial recursion, dictionary and compact constructions |
 | [transfer.py](transfer.py) | Numerical checks of 320 delay responses through depth 256 and the learned example with matching first derivatives |
 
+## Correction to the pulse certificate
+
+The [previous checker](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/01957527a8fcd0f47cef63143ed9a286cefa5fed/papers/hidden-actions/check.py) reversed the endpoints for the subtracted exponential in `h(t)`. For positive ages, the largest value of exp(−αt) occurs at the smallest α. The lower bound on the difference must subtract that largest value. The prefactor α/(α−1/2) decreases with α, so its lower bound still uses the largest α.
+
+The corrected check rejects reversed intervals at every evaluated age. At age 1/2 it also checks containment against the identity exp(−log(4)/2) = 1/2. The earlier formula reversed the interval at that age. The training orders, crossing intervals, margins and conclusions on pages 5, 6 and 15 are unchanged. The reference outputs and simulator have not changed. Use the archive containing this correction when reproducing the certificate.
+
 ## Run the continuous cell model
 
 The reference run uses CPython 3.12.16. The versions of NumPy and SciPy are recorded in [requirements.txt](requirements.txt). For a clean Python 3.12 environment run the following in a POSIX shell.

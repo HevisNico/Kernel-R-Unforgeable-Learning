@@ -22,10 +22,23 @@ def en(x):
 
 def h(t):
     assert 0 < t <= 1
-    lower = en(b*t)[0] - en(a1*t)[1]
-    upper = en(b*t)[1] - en(a0*t)[0]
+    # Subtract the largest possible exponential for the lower bound.
+    # The prefactor decreases with alpha, while the difference increases.
+    lower = en(b*t)[0] - en(a0*t)[1]
+    upper = en(b*t)[1] - en(a1*t)[0]
     assert lower > 0
-    return a1 * lower / (a1-b), a0 * upper / (a0-b)
+    lo, hi = a1 * lower / (a1-b), a0 * upper / (a0-b)
+    assert lo <= hi
+    return lo, hi
+
+
+def check_half_age():
+    # At t=1/2, exp(-log(4)*t) is exactly 1/2. Bypass that term entirely.
+    half = F(1, 2)
+    left, right = en(b * half)
+    lo, hi = h(half)
+    assert lo <= a1 * (left - half) / (a1 - b)
+    assert a0 * (right - half) / (a0 - b) <= hi
 
 
 def gain(n, jitter):
@@ -110,6 +123,7 @@ def train(word):
 def main():
     if not __debug__:
         raise RuntimeError('Run without -O')
+    check_half_age()
     assert a0*a0/4 > b*b and a0/4 > b*en(b)[1]
     assert F('.9')*en(F('1.45'))[1]**10 < eps
     assert F('.975')/h(F('.02'))[0] < 36
