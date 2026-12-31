@@ -1,10 +1,25 @@
 # Authenticating a history while hiding its key
 
-**Nicolas Breuillaud** · Research note for review · Revised 30 December 2026
+**Nicolas Breuillaud** · Research note for review · Revised 31 December 2026
 
 [Manuscript](main.pdf) · [Which past?](past.tex) · [Last observation](merge_time.py) · [History counts](which_past.py) · [Results](past-results.txt) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## Can the first disk be identified after the disks trade places?
+
+[Proof and assumptions](circulation.md) · [Exchange diagram](circulation.svg) · [Checks](circulation.py) · [Results](circulation-results.txt)
+
+Two disks start with zero circulation around their boundaries. Four views of the first motion drive four cells. A transducer uses their gain changes to apply a force within three disk radii of the station. The disks can then exchange places without observation and share every record.
+
+For a correct word the signed estimate from eight fluid probes exceeds 0.534 for the original disk and stays below 0.354 for the other. The cutoff is 0.5. The proof bounds the effect of vorticity left by the local force. A separate three-dimensional construction uses surface measurements and a bound on deformation.
+
+The result assumes an ideal fluid, intact couplings and an action local to the measured body. The four cell votes check the full word and can succeed together only once. The word can be public and control of the body can change hands.
+
+~~~sh
+python3 -I -B circulation.py > actual-circulation.txt
+diff -u circulation-results.txt actual-circulation.txt
+~~~
 
 ## Can the same disk return after an unobserved interval?
 
