@@ -6,6 +6,19 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can one emission and a silence identify the original receiver?
+
+[Construction and proof](recovery.md) · [Rational bounds and routing checks](recovery.py) · [Expected output](recovery-results.txt)
+
+In a closed array, four simultaneous first-contact signals drive a network with eight sources and sixteen receiver cells per bank. A common pulse schedule brings every receiver except the one matching all four signals to the maximum recovery rate. Missing views or views split across banks leave no eligible receiver.
+
+One live emission followed by silence during a compulsory stimulus certifies a rise of at least 0.30 in the same cell's recovery rate. No other emission can pass, even with arbitrary later pulses. This requires actual stimulus delivery and continuous observation of the original physical output. The word can be public and the operator can change. The test cannot distinguish people who operate the same row under identical conditions.
+
+~~~sh
+python3 -I -B recovery.py > actual-recovery.txt
+diff -u recovery-results.txt actual-recovery.txt
+~~~
+
 ## Who receives the first use?
 
 [Attribution theorem](beneficiary.md) · [Lean module](../../learning-manufacture/lean/Beneficiary.lean) · [Finite checks](beneficiary.py) · [Results](beneficiary-results.txt)
