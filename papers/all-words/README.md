@@ -8,6 +8,8 @@
 
 [What must shared gates remember?](sharing.pdf) (25 pages) · [LaTeX](sharing.tex) · [Checks](verify-sharing.sh) · [Results](sharing-checks.txt)
 
+[Which gates does a proof use?](active.pdf) (18 pages) · [LaTeX](active.tex) · [Checks](verify-active.sh) · [Results](active-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -64,6 +66,27 @@ A copy of a known bit adds no information. For example, size at most $N^2$ requi
 
 The gate count uses $n$ base vertices with a large constant in the conversion to $N$ ports. It remains linear. The table predicate itself has a small circuit. Neither the information estimate nor the treewidth bound excludes polynomial size for the whole promise.
 
+## Which gates does a proof use?
+
+The [note on active proofs](active.pdf) asks what happens when a circuit chooses a justification of the **actual answer** separately for each input. A proof follows both children when necessary and one forcing child otherwise. It can copy some gates and share others. Identify the leaves for the same source bit across signs and the eight physical copies.
+
+For one fixed projection into $\Pi_n$, sample valid displays as on [page 2](active.pdf#page=2). The projection includes a programmable question. For each fixed question and each correct circuit of $s$ gates, on all but $2^{-\Omega(m)}$ of the sample **every** proof has treewidth
+
+$$
+\Omega\left(\frac{m}{\log(2+s/m)}\right).
+$$
+
+Here $m$ counts the data bits used to measure width. It is $\Theta(N/\log N)$ on a prescribed host of #170 and can be $\Theta(N)$ if the host is chosen for the verifier. These are asymptotic results with very large constants.
+
+| Pages | Result |
+| --- | --- |
+| [3–9](active.pdf#page=3) | Fixing a small set of gate names gives small components on exponentially few samples, even if the proof and additional data deletions vary. In every fully unfolded proof of a small circuit, a linear number of distinct bits must be read twice or more, except on exponentially few samples. The counting step invokes [Xiao and Huang, Lemma 15](https://arxiv.org/pdf/2612.38952). |
+| [10–12](active.pdf#page=10) | The same distribution also forces a size–entropy tradeoff for values of fixed shared gates. A record with $o(m)$ bits of information and a separate sound check per record requires superpolynomial check size if each assigned word admits a cut of $o(m/\log m)$ names as in Theorem 6. |
+| [13–15](active.pdf#page=13) | One selected gate per block can encode an entire assignment through its name. For every fixed $\lambda>0$, polynomial overhead suffices to admit a proof of width at most $\lambda m/\log m$ on every sample, preserving the original circuit on **all** $2^N$ words. The overhead degree can depend on $\lambda$. |
+| [16–17](active.pdf#page=16) | Completing the verifier graph to a cubic expander gives a linear scale for this choice of host. |
+
+The sharp width bound allows polynomial size. The programmed question remains in the projected image when all the auxiliary tests are fixed. The unrestricted size bound is still open.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -94,11 +117,12 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The build checks all four manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The active-proof note has a further three checks. The build checks all five manuscripts.
 
 ~~~sh
 sh verify.sh
 sh verify-sharing.sh
+sh verify-active.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py

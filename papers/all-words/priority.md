@@ -52,3 +52,15 @@ The [note on shared gates](sharing.pdf) considers a total circuit with a partial
 5. **Pages 21–24.** Every cut uses the same eight ports per terminal. The pairs routed through the expander can change. Distinguish the graph including merged input vertices from the graph on gates alone. In the latter, mark direct consumers and account for at most two lost marks per removed gate.
 
 The finite checks are [sharing.py](sharing.py), [disks.py](disks.py) and [tables.py](tables.py), with [recorded output](sharing-checks.txt). Run `sh verify-sharing.sh`. They test finite steps and examples. None verifies the asymptotic bounds or closes `MemLowerBound`.
+
+## Active proofs, copied gates and physical words
+
+[Which gates does a proof use?](active.pdf) uses a projection fixed before seeing the circuit. Its sample fixes the display bit to the actual answer. This is a choice for the lower bound. Either display gives the programmed predicate when the auxiliary data are valid.
+
+1. **Pages 2–5.** The proof graph identifies the eight physical copies of one source bit and both signs. The short tag has grid-free fibers for every coordinate partition. Check the collision estimate for one fixed grid before taking the union over grids. The length recurrence for the binary encoder is $2v+L(v/2)\le4v$.
+2. **Pages 6–7.** The external counting step is [Xiao and Huang, Lemma 15](https://arxiv.org/pdf/2612.38952) with $m=(2^{88}-2^{45})b$, $16\mid b$, and $r=2^{100}$. A single walk that reads each bit at most once suffices. Other walks must remain sound. Every guess is checked in topological order. Several occurrences of the same gate can make different choices. All removed occurrences have one actual value. One representative per name suffices.
+3. **Pages 8–12.** Verify the probability bound for a single set of names before counting sets. It permits the choice of a proof and discarded data after seeing the input. The name and value estimates condition on different parts of the same sample and cannot simply be added. In Theorem 6 a check must be sound on every triple of data, tag and parity, even for triples outside the sample.
+4. **Pages 13–15.** The dictionary shares one matching root per block and unfolds the graph above the selected entries. The fallback handles physical words that disagree across copies. A fixed coefficient in a width upper bound can be reduced at the cost of increasing the degree of polynomial overhead. This leaves the general circuit size question open.
+5. **Pages 16–17.** Each degree-three vertex of the embedded verifier has a degree-two neighbor. Contract connected parts of bounded size around the expander roots. Choose the ratio of core size to verifier size only after obtaining uniform expansion. The host can depend on the verifier.
+
+Run `sh verify-active.sh` to compare [active.py](active.py), [dictionary.py](dictionary.py) and [core.py](core.py) with [their expected output](active-checks.txt). The finite checks do not prove the external counting theorem or the asymptotic transfer.

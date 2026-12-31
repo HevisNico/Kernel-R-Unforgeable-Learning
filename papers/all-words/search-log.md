@@ -30,4 +30,10 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Checked [Tal, TR14-048, revision 1, Theorem 1.2](https://eccc.weizmann.ac.il/report/2014/048/revision/1/download/) for the independent random restriction estimate and compared the stages to [Impagliazzo and Kabanets](https://www2.cs.sfu.ca/~kabanets/papers/Fourier-final-CC.pdf). The repeated source occurrences in the concentration proof require a bound on the change of a sum, even when the terms are dependent.
 - Compared average-case formula lower bounds of [Komargodski, Raz and Tal](https://doi.org/10.1137/15M1048045) and [Bogdanov, Theorem 1(3)](https://doi.org/10.4230/LIPIcs.ICALP.2018.22). The exponent and parameter dependence have precedents. The note needs a linear-size implementation at each scale, with independent data tables, and gives its own proof for that choice.
 
+## Proofs of individual answers
+
+- Checked Definitions 1 and 2, the parameters in (1), and Lemma 15 of [Chengyao Xiao and Leyu Huang, arXiv:2612.38952](https://arxiv.org/pdf/2612.38952), submitted 23 December 2026. The note uses the preprint's bound on the number of inputs with one suitable accepting walk. The translation from a proof with small components, the tag construction and the block upper bound require their own arguments. No independent formal verification of the preprint is claimed.
+- Checked the linear encoding statement in [Daniel A. Spielman, Theorem 19](https://www.cs.yale.edu/homes/spielman/PAPERS/linearTimeIT.pdf). Section 5 supplies a separate existence proof for a binary encoder with linear circuit size, sufficient rate and distance.
+- Checked [Marcus, Spielman and Srivastava, Theorem 5.5](https://arxiv.org/pdf/1304.4132) for the sequence of simple cubic bipartite expanders from two-lifts of the complete bipartite graph on parts of size three. The new graph completion and contact placement are in Sections 16 and 17.
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.
