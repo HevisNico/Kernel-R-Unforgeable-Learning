@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can only the first witness receive the result?
+
+[Proof and scope](receipt.md) · [Lean source](../../learning-manufacture/lean/Beneficiary.lean) · [Finite checks](receipt.py) · [Expected output](receipt-results.txt)
+
+For a freely shareable classical result, even a perfectly recognized witness can remain the sole operator and share the benefit. The proof separates authorization from actual receipt. With several final actions, a single action must satisfy both obligations for every history compatible with the observed record. The original two cells still have the local guarantee below.
+
+~~~sh
+python3 -I -B receipt.py > actual-receipt.txt
+diff -u receipt-results.txt actual-receipt.txt
+~~~
+
 ## Can both original cells be required to change at the same time?
 
 [Paired reading experiment](paired-read.md) · [Rational bounds and controls](paired_read.py) · [Expected output](paired-read-results.txt)

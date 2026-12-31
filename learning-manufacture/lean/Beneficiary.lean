@@ -174,4 +174,100 @@ theorem localDelivery {I : Type} {e : ℝ} (v : Visits I e) (cut : ℝ)
   · intro i j left right
     exact v.consumed i j left.1 right.1
 
+/-! ## Authorization and receipt are separate obligations
+
+The history runs through delivery. The choice is made from the last available
+view. Each history specifies the consequences of the possible final actions.
+Several people can receive the same result. -/
+
+variable {H A P : Type}
+
+structure Service (H A P : Type) where
+  witnessed : H → P → Prop
+  owed : H → P → Prop
+  authorized : H → A → P → Prop
+  receives : H → A → P → Prop
+
+def suitable (d : Service H A P) (h : H) (a : A) : Prop :=
+  (∀ p, d.owed h p → d.authorized h a p ∧ d.receives h a p) ∧
+  (∀ p, d.authorized h a p ∨ d.receives h a p → d.witnessed h p)
+
+def delivers (d : Service H A P) (view : H → V) (policy : V → A) : Prop :=
+  ∀ h, suitable d h (policy (view h))
+
+/-- One common final action is needed on each entire observation class. -/
+theorem delivery_iff (d : Service H A P) (view : H → V) :
+    (∃ policy, delivers d view policy) ↔
+      ∀ v, ∃ a, ∀ h, view h = v → suitable d h a := by
+  constructor
+  · rintro ⟨policy, correct⟩ v
+    refine ⟨policy v, ?_⟩
+    intro h eq
+    rw [← eq]
+    exact correct h
+  · intro common
+    refine ⟨fun v => Classical.choose (common v), ?_⟩
+    intro h
+    exact Classical.choose_spec (common (view h)) h rfl
+
+/-- At one view, at most one history per action suffices to witness infeasibility.
+The function may return the same history for multiple actions. -/
+theorem noDelivery_iff (d : Service H A P) (view : H → V) :
+    (¬ ∃ policy, delivers d view policy) ↔
+      ∃ v, ∃ bad : A → H, ∀ a, view (bad a) = v ∧ ¬ suitable d (bad a) a := by
+  constructor
+  · intro impossible
+    apply Classical.byContradiction
+    intro noBad
+    apply impossible
+    apply (delivery_iff d view).mpr
+    intro v
+    apply Classical.byContradiction
+    intro noAction
+    have failure : ∀ a, ∃ h, view h = v ∧ ¬ suitable d h a := by
+      intro a
+      apply Classical.byContradiction
+      intro noneBad
+      apply noAction
+      refine ⟨a, ?_⟩
+      intro h eq
+      exact Classical.byContradiction (fun hn => noneBad ⟨h, eq, hn⟩)
+    exact noBad ⟨v, fun a => Classical.choose (failure a),
+      fun a => Classical.choose_spec (failure a)⟩
+  · rintro ⟨v, bad, hbad⟩ possible
+    obtain ⟨a, ok⟩ := (delivery_iff d view).mp possible v
+    exact (hbad a).2 (ok (bad a) (hbad a).1)
+
+/-- The witness may remain the sole operator. Even joint receipt by one absent
+person suffices. The continuation may depend on the chosen final action. -/
+theorem sharedReceipt (d : Service H A P) (view : H → V) (h : H) (p : P)
+    (due : d.owed h p)
+    (share : ∀ a, d.receives h a p →
+      ∃ t q, view t = view h ∧ ¬ d.witnessed t q ∧ d.receives t a q) :
+    ¬ ∃ policy, delivers d view policy := by
+  intro possible
+  obtain ⟨a, ok⟩ := (delivery_iff d view).mp possible (view h)
+  obtain ⟨t, q, eq, absent, received⟩ := share a ((ok h rfl).1 p due).2
+  exact absent ((ok t eq).2 q (.inr received))
+
+/-- The witness (true) alone is authorized. The second history coordinate
+records whether the usable result is also shared. The output itself is the
+whole service in this model. -/
+def exportService (clean : S → Prop) (release : S → A → Prop) :
+    Service (S × Bool) A Bool where
+  witnessed _ p := p = true
+  owed h p := clean h.1 ∧ p = true
+  authorized h a p := release h.1 a ∧ p = true
+  receives h a p := release h.1 a ∧ (p = true ∨ h.2 = true)
+
+/-- The complete physical record may be observed and the witness may stay
+in control. No exclusivity of receipt follows for a freely shared result. -/
+theorem noExclusiveExport (clean : S → Prop) (release : S → A → Prop)
+    (record : S → V) (s : S) (hs : clean s) :
+    ¬ ∃ policy, delivers (exportService clean release) (fun h => record h.1) policy := by
+  apply sharedReceipt (exportService clean release) (fun h => record h.1)
+    (s, false) true ⟨hs, rfl⟩
+  intro a received
+  exact ⟨(s, true), false, rfl, (by decide : false ≠ true), received.1, Or.inr rfl⟩
+
 end Beneficiary
