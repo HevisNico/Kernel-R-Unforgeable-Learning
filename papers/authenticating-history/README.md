@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the witness hand over every device and still be the only physical recipient?
+
+[Proof and sampling bound](witness-path.md) · [Exchange diagram](witness-path.svg) · [Decoder and checks](witness_path.py) · [Expected output](witness-path-results.txt)
+
+The four first-contact velocities come from one face. A verifier with independent, anonymous position measurements can follow that face after both devices change hands. The note derives a sharp sampling bound with measurement error and proves that minimum squared distance assignment works throughout the guaranteed range. Opposite rotations give identical reports at equality. A local effect can reach only the tracked face under the stated conditions. This evidence leaves the person giving the order undetermined, and a classical result remains shareable.
+
+~~~sh
+python3 -I -B witness_path.py > actual-witness-path.txt
+diff -u witness-path-results.txt actual-witness-path.txt
+~~~
+
 ## Did the same object supply all four views?
 
 [Proof and two physical arrangements](first-origin.md) · [Checks](first_origin.py) · [Expected output](first-origin-results.txt)
