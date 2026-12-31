@@ -1,6 +1,6 @@
 # Can the same training trajectory give opposite effects under AdamW?
 
-[Manuscript, pp. 17–20](../paper.pdf#page=17) · [Task summaries](results/summary.csv) · [Per-seed results](results/seeds.csv) · [Example histories](results/examples.csv) · [Single-boundary follow-up](results/boundary.csv)
+[Manuscript, pp. 28–34](../paper.pdf#page=28) · [Task summaries](results/summary.csv) · [Per-seed results](results/seeds.csv) · [Example histories](results/examples.csv) · [Single-boundary follow-up](results/boundary.csv)
 
 **One pair of histories.** Both runs have the same training examples and original batches. On a causal symbol task they give the correct answer probability 63.2601%. Removing the same record gives 64.8935% in one replay and 60.3191% in the other. The difference comes from which survivor moves across a single boundary. The original weights, gradients and both AdamW moments match at every step.
 
@@ -64,6 +64,39 @@ For 211 of 2,560 probe–seed pairs in ten seeds, at least one choice on each si
 
 The first passing seed and held-out index were 9 and 32. The prefix is $(3,2,2,3)$, the answer is 2 and the deleted training ID is 140. The first qualifying choices in each direction move 107 or 65 into the preceding group. In the actual-mean replays the winner stays 2 for both. [All eight choices](results/boundary_examples.csv) are supplied for the first passing probe of each qualifying seed. IDs, array positions, epochs and batch indices are zero-based throughout.
 
+### When do these eight choices agree?
+
+[Five schedules](recall/regimes.py) · [Per-seed counts](results/rates.csv) · [The same probe at all five rates](results/rate_witness.csv)
+
+We retrained the original model and the eight replays at each peak. The final rate is 5% of the peak. The catalogue, split, initialization, batch plan, deletion and boundary stay fixed within each seed. The original trajectory is common to the eight choices at a given peak and changes across peaks.
+
+For the previously selected seed 9 and test index 32, every choice raises the correct answer probability at 0.006, by 1.616 to 3.924 percentage points. At 0.012 the range runs from −2.941 to +1.633 points. Opposite signs on this subset prove ambiguity with all boundaries hidden. Agreement certifies the sign only if the other choices are known.
+
+| Peak | A accuracy | All positive | All negative | Both tails | Remaining |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0.003 | 43.71% | 51 | 80 | 6 | 2,423 |
+| 0.006 | 62.58% | 136 | 217 | 33 | 2,174 |
+| 0.009 | 72.30% | 250 | 473 | 61 | 1,776 |
+| 0.012 | 76.17% | 296 | 415 | 211 | 1,638 |
+| 0.015 | 75.43% | 391 | 242 | 320 | 1,607 |
+
+Each row counts 2,560 probe–seed pairs at a **one-point margin**. All eight effects must reach +1 point for the positive column or −1 point in the negative direction for the negative column. The both-tails column requires at least one choice reaching each threshold. Smaller reversals are among the remaining cases. The CSV endpoints are fractions of one. The exploratory grid gives no exact critical rate or monotonicity result.
+
+### Can we decide identification with every internal order hidden?
+
+[Exhaustive experiment](recall/complete.py) · [Per-seed counts and margins](results/complete.csv) · [Selected example](results/complete_witness.csv)
+
+For a separate one-pass experiment use the same initial weights, catalogue and first epoch plan for each recall seed. Delete the smallest ID in the third-to-last batch. This uses only the observed sets. Train from zero optimizer state for 24 updates at constant rate 0.006 or 0.012, including the final update. The original accuracies are 25.94% and 28.63%. The model is weak. After deletion, use the actual last mean. Each of the last two batches can send one of eight identifiers to its predecessor. All 64 combinations give distinct replay sequences of sets. This enumerates the entire space in Lemma 1.
+
+| At 0.006 | One strict sign at 0.012 | Both signs at 0.012 |
+| --- | ---: | ---: |
+| One strict sign | 861 | 203 |
+| Both signs | 422 | 1,074 |
+
+No endpoint tied zero in binary64. Each record is compared with its own original score. An entry counts probes matched by seed and test index. The matrix follows from the zero-margin rows of `complete.csv`. The column `fixed_to_both` counts fixed signs at the listed rate that become mixed at the other rate. At a positive margin we require every score on the fixed side and at least one score in each direction on the mixed side to reach that margin. Of 203 and 422 cases, 12 and 50 meet a 0.1-point margin. None meets a one-point margin. The CSV stores probabilities and margins as fractions.
+
+Among the 203 we selected the largest common margin, at seed 22, index 102, deletion 41. The prefix is $(2,3,5,0)$ and the target is 2. We repeated all 64 choices as individual runs for this example at both rates, reversing the earlier groups and sorting the other IDs after the first in each of the last two groups. Predictions agreed within $10^{-14}$. This check concerns the specified software computation. It gives no interval bound on rounding errors. The full arrays in the scratch output store the two moving IDs for each replay alongside the original score and all 64 scores per probe.
+
 ## Models and training
 
 We used explicit NumPy forward and backward passes on CPU with one BLAS thread. All models have learned positions, pre-normalized residual blocks and a final normalization. Layer normalization has no trainable affine parameters. AdamW uses bias correction, decay parameters 0.9 and 0.999, epsilon $10^{-8}$ outside the square root and decoupled weight decay 0.01 on every tensor. A cosine schedule spans its listed endpoints, including the first and last updates.
@@ -97,12 +130,14 @@ python3 -B recall/causal.py --single --out "$work/raw"
 python3 -B characters/characters.py --root ../../.. --out "$work/raw"
 python3 -B characters/warm.py --root ../../.. --out "$work/raw"
 python3 -B recall/boundary.py --raw "$work/raw" --out "$work/results"
+python3 -B recall/regimes.py --out "$work/rates" --tables "$work/results"
+python3 -B recall/complete.py --out "$work/complete" --tables "$work/results"
 python3 -B report.py --raw "$work/raw" --out "$work/results"
 python3 -B recall/witness.py
 diff -ru results "$work/results"
 ```
 
-The last command checks exact CSV reproduction. Floating-point details can vary across hardware and libraries. Each training command also accepts a list of seed numbers with `--seeds`. The two aggregation commands expect complete runs. Running [the witness](recall/witness.py) alone needs no other outputs. The raw archives include all output distributions and the grouping plans. They are regenerated locally. The repository contains compact tables and selected individual replays.
+The last command checks exact CSV reproduction. Floating-point details can vary across hardware and libraries. The four main training programs accept a list of seed numbers with `--seeds`. The boundary and summary programs expect complete runs. Both rate comparisons train all 20 recall seeds separately. Running [the witness](recall/witness.py) alone needs no other outputs. The raw archives include all output distributions and the grouping plans. They are regenerated locally. The repository contains compact tables and selected individual replays.
 
 ### Numerical checks
 

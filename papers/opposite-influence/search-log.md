@@ -1,4 +1,4 @@
-# Search notes for Same training trajectory, opposite data influence
+# Search notes for When is data influence identifiable?
 
 **Kernel R · 31 December 2026**
 
@@ -70,3 +70,14 @@ Searches used combinations of “counterfactual resimulation”, “posterior ex
 This was a targeted, English-language search. We did not register a systematic-review protocol or deduplicate an entire bibliographic database. We did not exhaust workshops, preprints in other languages, theses, patents, software issue trackers or all unpublished work. Titles and abstracts helped screen scope. The comparison with Li et al. uses an indexed abstract, and the Chen et al. discussion is limited to the accessible abstract and introduction. An abstract-only comparison supports a statement about the stated objective. It cannot establish the absence of a lemma in the full paper.
 
 The review was AI-assisted and shares the manuscript's assumptions. It is not independent peer review. Before asserting priority, obtain a separate assessment of the nearest examples, check subsequent versions and follow citations to the shared-deletion and repacking papers. The draft makes no priority claim.
+
+## Follow-up on the uniform shuffle and exact recovery
+
+For the expanded manuscript we also searched for work relating random batch order, conditional entropy, and exact recovery after removing one record. The following queries document that pass.
+
+- `"training data attribution" "conditional entropy" trajectory training order permutation recovery signs SGD record exact deletion`
+- `"unlearning" "permutation" "mini-batch" hidden order deletion signs shuffling retraining influence uncertainty record least squares`
+- `"learning" "shared-deletion" memorization conditional Shannon entropy unlearning exact recovery probability same history maximum atom`
+- `"training order" influence of data shift attribution "least squares" stochastic gradient descent deletion conditional guessing Bayes success replay signs`
+
+This targeted search did not locate the joint classification of record identification and whole-vector recovery under the paired model on pages 14–21. Different vocabulary may conceal closer results. No priority claim is made for posterior guessing, the separable optimization on page 5 or the analytic zero argument on page 7. The search was exploratory and did not systematically cover partial identification, random permutations or coding theory.

@@ -10,46 +10,49 @@
 {\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
 {\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
 {\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
-Same training trajectory,\\opposite data influence\par}
+When is data influence\\identifiable?\par}
 \vspace{5pt}{\large\itshape What one deletion can reveal about order inside a minibatch\par}
 \vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
 {\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}31 December 2026}
 \par
 \sect{Abstract}
 Did one training example raise or lower the probability of a given answer?
-Suppose we know the data, every batch as a set, every gradient used by the
-optimizer and every intermediate optimizer state. We delete the example,
-keep the survivors in their original relative order, close the gap and
-retrain from the same start. The sign of the change can still depend on
-an order that the optimizer never used.
+Suppose we know the data, every minibatch as a set, every gradient used
+by the optimizer and the entire optimizer trajectory. Remove the example,
+preserve the order of the survivors, close the gap and retrain. Which
+records determine the sign of the change?
 
-\boxline{Take $k+1$ full batches of size $B=2^d$. One deletion in the first
-batch can produce at most $B^k$ different batch sequences. We attain the
-entire count with binary decisions in logistic regression. All $kd$ decisions
-can vary independently. The deleted row has zero gradient at every parameter.}
+\boxline{The numerical effect can be ambiguous while its sign is fixed.
+In a two-step regression problem with $0<\eta<1$ the sign is fixed
+below $1/3$ and both strict signs occur above it. Keeping the original divisor
+moves this transition to $4/5$.}
 
-For mean SGD the probability margin after deletion exceeds $0.05$ at
-every probe, with a step size proportional to $B$. For bias-corrected AdamW
-we attain the same count in exact arithmetic for almost every input scale.
-In a least-squares example with a uniform shuffle, the conditional
-entropy of replay classes on retained rows grows linearly on average.
+We give exact tests for affine updates and a finite partition theorem
+for nonlinear training with one varying parameter. In logistic regression
+all $B^k$ possible replay sequences after one deletion in the first of
+$k+1$ batches of size $B=2^d$ can yield different vectors of $kd$ binary
+decisions. SGD gives a uniform margin at step $2B$. AdamW attains
+the count in exact arithmetic outside finitely many input scales.
 
-We give a small-step bound. With a fixed divisor, changing one boundary
-choice under smooth convex SGD has sharp worst-case order $\eta^2/B$
-in parameter distance. A short last batch can add a first-order term.
-We also compute the exact extrema of a linearized influence over compatible
-orders and separate historical replay from sampling its conditional law.
+Under a uniform shuffle, a least-squares family separates identification
+from guessing. The records determining every influence sign are the same
+at every positive feature scale. Yet the best chance of recovering the
+whole vector tends to $1/4$ below a threshold and has order $1/n$ at
+and above it. An exact identification test takes linear time. We also
+bound recovery with errors and give finite stability certificates.
 
-In a small causal Transformer, changing one hidden boundary choice
-reverses an effect by more than one probability point on each side.
-Across 64 histories per seed, repeated reversals at this scale occur
-on 343 of 2,560 recall probes and 66 of 5,220 image probes. No probe
-passes the same screen in a separate character fine-tuning experiment.
+In a small causal Transformer, two histories agree at all 192 original
+updates. Removing the same record moves the correct answer probability
+from $63.26\%$ to $64.89\%$ or $60.32\%$. Repeated reversals of at least
+one percentage point occur on 343 of 2,560 recall probes and 66 of
+5,220 image probes. None passes this screen in a separate fine-tuning
+experiment. In a separate one-pass decoder, exhaustive replay shows
+both gains and losses of sign identification as the rate increases.
 
-\scap{The record omits the internal permutations. The results concern
-a specified replay rule. Independent review is pending.}
+\scap{Research draft. We study a specified replay rule with unrecorded
+order inside each batch. Independent review of the proofs is pending.}
 
-\pg{Which information was lost?}
+\pg{Which information was lost?}\label{sec:record}
 
 Start with two full batches. The optimizer sees $\{a,b\}$ and then $\{c,d\}$.
 Compare two possible input streams. A vertical bar marks a batch boundary.
@@ -70,7 +73,7 @@ steps. Sorting the new batches can no longer undo the difference.
 
 \sect{Observation and target}
 Rows have distinct identifiers. Their features may coincide. One epoch
-consists of ordered groups $G_1,\ldots,G_m$ of $B\ge2$ identifiers each.
+partitions the catalogue into ordered groups $G_1,\ldots,G_m$ of size $B\ge2$.
 The stream is their concatenation in unknown internal orders $\pi_j$.
 The observer knows the labelled catalogue, group sets in order, initial
 state, schedule and deterministic training rule. The record includes all
@@ -95,7 +98,53 @@ A positive sign means the score rises upon removal. A sign is identified
 when it is the same on every compatible stream. Reversing the convention
 reverses both signs.
 
-\pg{How many answers can one removal have?}
+\pg{A four-row example}
+\label{sec:primer}
+Let $e,f$ be orthogonal unit vectors. Use binary logistic regression
+without a bias, with the label sign absorbed into each feature $x$.
+Write $\sigma(t)=1/(1+e^{-t})$. The probability at a probe $q$ is
+$\sigma(\ip{w}{q})$. A row has loss $\log(1+\exp(-\ip{w}{x}))$ and
+gradient $-x\sigma(-\ip{w}{x})$.
+
+Starting at zero, update once per batch $G$ by stochastic gradient
+descent (SGD) with step $\eta$. For a row loss $\ell_i$ the rule is
+\[
+             w\ \gets\ w-\frac{\eta}{b_G}\sum_{i\in G}\nabla\ell_i(w).
+\]
+The actual mean uses $b_G=|G|$. The fixed divisor uses the original
+width $B$ even for a short batch. Start with $\eta=4$ and $B=b_G=2$.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Stream & Original logit at $e$ & After deleting zero\\
+\midrule
+$0,f\mid e,-e$ & $0$ & $-\tanh(1/2)$\\
+$0,f\mid -e,e$ & $0$ & $+\tanh(1/2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Originally the opposite pair arrives together and cancels. In replay,
+let $se$ arrive first, with $s=\pm1$. It joins $f$ and sets the
+coordinate to $s$. Its opposite now sees signed margin $-1$. The last
+step gives $s(1-2\sigma(1))=-s\tanh(1/2)$. With the actual singleton
+mean this becomes $s(1-4\sigma(1))$, preserving the reversal.
+
+\sect{Three questions}
+When do all orders give the same sign? We give an exact test in
+Section~\ref{sec:affine}. Section~\ref{sec:cube} asks how many
+binary answers can vary together. How likely is a correct guess given one observed record?
+Section~\ref{sec:shuffle} changes to a uniform shuffle and uses the
+retained training rows themselves as probes. How large are these effects?
+We give deterministic bounds and then measure them in Transformers.
+
+\scap{An example with zero loss weight still occupies a slot. In the
+example above, giving the zero row weight zero leaves every update
+unchanged. Deleting its position changes the inputs to both steps.}
+
+\pg{Which orders matter to a query?}
+\label{sec:extrema}
 \key{Lemma 1 (the missing choices).}
 If $i\in G_u$, the possible sequences of replay sets are in bijection
 with the choices $F_j\in G_j$ for $u<j\le m$. Here $F_j$ is the first
@@ -108,19 +157,199 @@ next first row. Conversely the intersection of replay group $j-1$ with
 $G_j$ recovers $\{F_j\}$. Every choice is possible. If $u=m$ only
 the last group shrinks.\proofend
 
-This is the single-request form of the earlier Kernel R
-\repo{deletion.md}{order count}. The number of different answers can be
-much smaller than the number of replay sequences. For instance, all orders
-can give the same top class even when exact scores differ.
+This is the single-request form of the Kernel R \repo{deletion.md}{order count}.
+For several epochs filtered separately, take the product of the choices
+in each epoch, assuming unrestricted internal orders. The state may
+carry across epochs. Different replay sequences can give one answer.
 
-\sect{The decision question}
-Write $\sigma(t)=1/(1+e^{-t})$. A binary logistic model reports
-$\sigma(\ip{w}{q})$ at a probe $q$ and predicts positive above $1/2$.
-The loss on a signed row $x$ is $\log(1+\exp(-\ip{w}{x}))$.
-The sign of its label has been absorbed into $x$. Its gradient is
-$-x\sigma(-\ip{w}{x})$. No bias is trained.
+\sect{What does one record determine?}
+For a fixed query write $l$ and $h$ for the least and greatest
+$\Delta_i$ over compatible streams. The two endpoints are attained.
+Let $z=(h+l)/2$ and $r=(h-l)/2$. Use $\operatorname{sign}(0)=0$.
 
-\boxline{\textbf{Theorem 2 (all the choices as decisions).}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Condition & Consequence\\
+\midrule
+$r=0$ & The numerical effect is identified.\\
+$0<r<|z|$ & All effects have the same strict sign.\\
+$0<r=|z|$ & A zero and one strict sign are possible.\\
+$r>|z|$ & Both strict signs are possible.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+These follow from $l=z-r$ and $h=z+r$. A gap inside $[l,h]$ can
+exclude zero even when both signs occur. For a different decision
+threshold one can instead ask whether all effects exceed a specified
+number, using the same endpoints.
+
+\sect{Which positions must be logged?}
+Call a boundary necessary for a particular answer if two completions
+differing only in that first member give different answers. The unique
+smallest \emph{fixed subset of first members} sufficient on the whole
+record consists of the necessary boundaries. Omitting one loses its
+witness pair. Conversely one can change all omitted choices one by one
+without changing the answer, by the product structure in Lemma 1.
+This argument applies separately to a score, a sign or a decision. It
+does not price arbitrary compressed messages.
+
+\pg{An exact test for affine updates}
+\label{sec:affine}
+The endpoint test can look expensive. Here is a class of training rules
+for which the cost is one scan of the relevant rows. For a replay set
+$H_t$, suppose the state, possibly including memory, satisfies
+\[
+  x_t=P_t x_{t-1}+b_t+\sum_{z\in H_t} v_t(z).
+\]
+The matrices, offsets and row contributions may depend on the step
+and its size. They are fixed across all completions for this request.
+Examples include least-squares steps with common row Hessian and
+linear momentum on such objectives. A final short batch can use its
+own denominator. Use the scalar score $q^\top x_m$.
+
+\key{Theorem 2 (separating the choices).}
+Write $a_t(z)=q^\top P_m\cdots P_{t+1}v_t(z)$ with empty product
+the identity. For $j>u$ put $d_j(z)=a_{j-1}(z)-a_j(z)$. Take any
+reference completion $F^0$ and let
+\[
+    b=\Delta_i(F^0)-\sum_{j>u} d_j(F^0_j).
+\]
+Then the exact extremes are
+\[
+ l=b+\sum_{j>u}\min_{z\in G_j}d_j(z),\qquad
+ h=b+\sum_{j>u}\max_{z\in G_j}d_j(z).
+\]
+The score is identified precisely when every $d_j$ is constant on its
+own group. The sign is identified precisely when $l>0$, $h<0$, or
+$l=h=0$.
+
+\key{Proof.}
+Expanding the recursion, the contribution of row $z$ at step $t$ is
+$a_t(z)$. Relative to leaving a row at its old step, moving it one
+step earlier adds $d_j(z)$. The removed row and all offsets contribute
+to the same constant in every completion. Thus the effect equals
+$b+\sum_{j>u}d_j(F_j)$. Lemma 1 permits independent choices, so each
+endpoint is attained. Their difference sums nonnegative group ranges,
+which vanishes exactly under the stated condition.\proofend
+
+\scap{A backward pass computes $q^\top P_m\cdots P_{t+1}$. A strictly
+increasing transformation of the readout preserves the sign test.
+For general nonlinear updates the decomposition need not hold.}
+
+\pg{A learning rate that changes the answer}
+\label{sec:rate}
+Keep the data, batches, deletion, readout and initialization fixed.
+Only the learning rate varies. Even a convex quadratic exhibits
+three distinct answers to the question of identification.
+
+Take scalar loss $(x-y)^2/2$, start from $x=0$ and use a constant
+step $0<\eta<1$. The first batch has labels $2,0$ and the second
+has $+1,-1$. Delete the row labelled $2$. Read the final parameter.
+The two histories agree at both original steps for every $\eta$.
+Within each comparison $\eta$ is known to the observer.
+
+Write $s=\pm1$ for the first label of the second batch. The original
+score is $\eta(1-\eta)$. Replay trains first on $0,s$, reaching
+$\eta s/2$, and then on $-s$. With actual means the effect is
+\[
+ \Delta_s=\frac{\eta}{2}
+     \left[-2(1-\eta)-(1+\eta)s\right].
+\]
+The positive moving label always gives a negative effect. The negative
+one gives $\eta(3\eta-1)/2$. If the last gradient instead keeps divisor
+two, the effect becomes
+\[
+ \Delta_s=\frac{\eta}{2}
+     \left[-2(1-\eta)-\frac{\eta}{2}s\right].
+\]
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Last divisor & Negative only & Negative or zero & Both strict signs\\
+\midrule
+Actual & $\eta<1/3$ & $\eta=1/3$ & $\eta>1/3$\\
+Fixed & $\eta<4/5$ & $\eta=4/5$ & $\eta>4/5$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\boxline{At $\eta=1/2$ the actual-mean effects are $-5/8$ and $1/8$.
+The fixed-divisor effects are $-5/16$ and $-3/16$. In both cases the
+numerical effect depends on hidden order. Only the second policy
+determines its sign.}
+
+\scap{The critical rates belong to this example. The comparison never
+uses two different rates or two different policies to establish a failure
+of identification at one record.}
+
+\pg{How can a nonlinear model change regime?}
+\label{sec:regimes}
+The two rates above were easy to compute. For a finite nonlinear
+training run one can still locate the \emph{possible causes} of a
+transition. Fix the data identifiers, unobserved orders allowed and
+intervention. Vary one known scalar $t$ in a compact interval. At each
+$t$ compare only completions of the record at that same $t$.
+
+\key{Theorem 3 (finite partition).}
+Suppose every effect as a function of $t$ is continuous and admits a
+finite partition into pieces extending real analytically to open
+neighborhoods of their closed intervals. Then the interval splits
+into finitely many open intervals and points on each of which the
+following are constant.
+\begin{itemize}
+\item The set of attainable signs and the status of sign identification.
+\item Which pairs of completions have equal numerical effects.
+\item The boundaries necessary for the sign or the numerical effect.
+\end{itemize}
+On a connected analytic piece, equality of all numerical effects holds
+either throughout or only at isolated points.
+
+\key{Proof.}
+Refine the finitely many partitions, one per completion. On each closed
+piece, take every effect and every pairwise difference. Each either
+vanishes identically or has finitely many zeros, by analyticity on a
+neighborhood and compactness. Cut at those zeros and at the piece
+endpoints. Every sign and equality comparison is constant between
+cuts. Checking the cuts separately also handles ties. One nonidentical
+pair suffices for the last assertion.\proofend
+
+\sect{Why AdamW can fit these hypotheses}
+With a fixed finite computation, analytic inputs and schedules,
+analytic activations such as tanh, softmax and positive normalization
+offsets, sums and compositions preserve the property. A nonnegative
+second moment that is a positive weighted sum of squared gradients
+can vanish only at common zeros. On each analytic piece it either
+vanishes identically or has even order there. Factoring that even
+power gives a one-sided analytic square root on each side. Split at
+these zeros and use the positive denominator offset in AdamW. Induct
+over steps, with fixed moment coefficients in $(0,1)$.
+
+\scap{This is a structural statement in real arithmetic. It gives no
+efficient root finder. Arbitrary smooth functions can have infinitely
+many oscillations near an endpoint.}
+
+\pg{How many decisions can one deletion change?}
+\label{sec:cube}
+The record test concerns a fixed scalar. Now take several probes of one
+trained model. Can the hidden orders choose all their decisions at once?
+
+For $k+1$ full groups and a deletion in the first, Lemma 1 gives
+$B^k$ possible replay sequences of sets. The number of decisions at
+$p$ binary probes is at most $2^p$. When $B=2^d$ the smallest $p$
+at which the entire count could be represented is $kd$. That necessary
+condition turns out to suffice.
+
+\sect{The model and the required margin}
+Use the bias-free logistic model of Section~\ref{sec:primer}. The
+decision is positive above probability $1/2$. By margin we mean
+the distance of the probability from $1/2$. Each probe is fixed before
+an order is chosen. A strict original decision rules out an explanation
+based on how the original model broke a tie.
+
+\boxline{\textbf{Theorem 4 (all the choices as decisions).}
 Let $k,d\ge1$ and $B=2^d$. For $k+1$ batches of size $B$ there are
 distinct rows and $kd$ probes of norm at most one in dimension $kd+2$.
 Delete the zero row in the first batch. For SGD with step $2B$, each of
@@ -129,12 +358,21 @@ than $0.05$ at every probe. The corresponding signs of $\Delta_i$ also
 realize every vector. The claim holds with the actual last divisor or
 with divisor $B$ throughout.}
 
-Theorem 3 gives the decision count for AdamW. Neither result needs
+Theorem 5 gives the decision count for AdamW. Neither result needs
 inversion of an exact real-valued network output. A reader gets just the
 threshold decisions. In the SGD construction all original probabilities
 are the same and strictly above $1/2$.
 
-\pg{A block of signs in each batch}
+\sect{Why a new construction is needed}
+Different exact probabilities can all fall on the same side of one half.
+With four candidate first members, even two thresholds on the same
+scalar give at most three ordered regions. Two separate coordinates,
+however, can realize $(-,-),(-,+),(+,-),(+,+)$. We use the four
+corners of a square as training rows and let the member that crosses
+a boundary choose the corner. The same argument works in dimension
+$d$. A separate block for each group keeps these choices independent.
+
+\pg{A block of signs in each batch}\label{sec:block}
 Use $k$ disjoint coordinate blocks of dimension $d$, one filler coordinate
 $f$ and one readout coordinate $r$. We use the coordinate names also
 for their unit vectors. In the first group put $0$ and $B-1$ distinct
@@ -177,7 +415,7 @@ vertex contributes $\tanh(z/2)$, so $D$ increases strictly to the finite
 limit $D_\infty=\sum_{y\ne x}|r_y|$ as $z$ tends to infinity.
 
 \pg{A uniform margin for SGD}
-\key{Proof of Theorem 2.}
+\key{Proof of Theorem 4.}
 Set $a=1$. At step size $2B$ the first update in \eqref{pair}
 puts the block at $x$. The second leaves it at
 \[
@@ -217,11 +455,11 @@ with an original tie. The magnitude on each coordinate is at least
 $hD(h)/\sqrt d$, independent of $k$. The choice $\eta=2B$ above also
 makes the margin uniform in $d$ and allows a strict original decision.
 
-For fixed dimensions the strict inequalities in Theorem 2 survive small
+For fixed dimensions the strict inequalities in Theorem 4 survive small
 perturbations by continuity over finitely many orders. Perturbing the
 removed vector itself can give it a nonzero gradient.
 
-\pg{What survives the moments of AdamW?}
+\pg{What survives the moments of AdamW?}\label{sec:adam}
 An AdamW coordinate that stops receiving gradients can keep moving.
 The first moment of its last two gradients persists. We include all those
 later moves.
@@ -240,8 +478,8 @@ Assume $\epsilon>0$, $\lambda\ge0$, all $\delta_j>0$, and prescribed
 $\eta_j>0$ except that $\eta_T$ may be zero. There is no clipping or
 coupling of coordinates through the optimizer \cite{adam,adamw}.
 
-\boxline{\textbf{Theorem 3 (AdamW).}
-Fix these parameters, $k,d$ and the construction of Section 3 with
+\boxline{\textbf{Theorem 5 (AdamW).}
+Fix these parameters, $k,d$ and the construction of Section~\ref{sec:block} with
 initial weights zero. For all but finitely many $a\in(0,1]$, the $kd$
 coordinate probes on the blocks give all $B^k$ binary decision vectors
 after stable deletion. All signs of the changes from probability $1/2$
@@ -265,7 +503,7 @@ applies with $z=a\sqrt d\, U$. The second gradient is $suR(a)$, where
 All later gradients here vanish. The ratio $R(a)$ is independent of $s$.
 
 \pg{Why an exact cancellation is exceptional}
-\key{Proof of Theorem 3.}
+\key{Proof of Theorem 5.}
 Write $Q_j=\prod_{\ell=j+1}^{T}\delta_\ell$. For $j>t$, setting
 $h=j-t-1$ and $R=R(a)$ gives
 \[
@@ -290,7 +528,7 @@ With no later positive rate the first term alone is positive.
 
 \sect{Freeze the ratio at its limit}
 As $a\to\infty$, $U$ tends to a strictly positive constant. The finitely
-many nonzero $r_y$ in Section 3 imply that $R(a)$ tends to
+many nonzero $r_y$ in Section~\ref{sec:block} imply that $R(a)$ tends to
 $R_*=\rho(1+D_\infty)$ from below with exponentially small error.
 The derivative in $R$ in \eqref{adam} is bounded on $[1,R_*]$ for $a\ge1$,
 by dividing numerator and denominator of each summand by $u$.
@@ -316,7 +554,7 @@ The power-of-two construction uses one coordinate per hidden bit.
 If we allow larger probes and more coordinates, a different example
 attains the count for every width from zero initialization.
 
-\key{Proposition 4.}
+\key{Proposition 6.}
 For all $B\ge2$ and $k\ge1$, one pass of logistic SGD can give $B^k$
 different decision vectors on $k\lceil\log_2 B\rceil$ probes, with margin
 greater than $0.1$ after deletion. Both last divisors work.
@@ -355,98 +593,369 @@ All compacted scores stay fixed and the changes retain their signs.\proofend
 catalogue and prescribed groups. Negating both a feature and its binary
 label preserves the signed row, so both label classes can be used.}
 
-\pg{When the initial shuffle is uniform}
-Can the phenomenon survive a random choice of the original groups?
-In this section we change the loss and use only the retained training
-points as probes. Let $H$ denote Shannon entropy in bits and $O$ the
-record on page 2. Conditional entropy averages over that record.
+\pg{Can we recover all the influence signs?}
+\label{sec:shuffle}
+Fix the catalogue first and shuffle \emph{all} identifiers uniformly.
+The observer gets the ordered list of pairs and the record $O$ of
+Section~\ref{sec:record}. Given $O$, the orientations of the pairs remain
+independent fair choices. We use only retained training rows as probes.
 
-\key{Theorem 5.}
-For even $n=2m$ there is a fixed catalogue and a fixed zero row to
-delete such that, under a uniform shuffle, the vector $Y$ of replay
-classes on the retained rows satisfies
+Let $n=2m\ge4$. The deletion has feature zero and label $+1$.
+In $\mathbb R^n$ the other $2m-1$ rows have
 \[
-                        H(Y\mid O)\ \ge\ n/768-O(1).
+       x_i=e_0+b e_i,\qquad b>0,\qquad c=b^2/2.
 \]
-The bound also holds for the vector of signs of score changes.
+Use $m$ labels $+1$ and $m-1$ labels $-1$ on those rows. Train once
+from zero in pairs, with step one and loss $(w^\top x-y)^2/2$.
+Use the actual mean, including on the replay singleton.
 
-\key{Proof.}
-The $2m-1$ nonzero inputs are $x_i=e_0+\sqrt{3/2}\,e_i$, with $m$
-labels $+1$ and $m-1$ labels $-1$. Use zero initialization, one pass
-in pairs, step one and mean loss $(w^\top x-y)^2/2$. Threshold scores
-at zero, breaking ties by any fixed rule. The terminal singleton uses
-its own mean.
-
-Write $u=w_0$ for the shared coordinate. A fresh nonzero row has zero
-private weight. A pair of nonzero rows therefore sets $u$ to their
-mean label and writes private contribution $3(y_i-u_{\rm old})/4$ to
-the final prediction of each member. A last singleton sets $u$ to its
-label.
-
-\sect{A local event with a common final reference}
-Reserve the last pair. Partition the preceding pairs from the start
-into $L=\lfloor(m-1)/3\rfloor$ disjoint blocks of three pairs. Ignore
-any remainder. Select a block when the zero row belongs to an earlier
-block and the labels have the following form, or its global sign reversal.
+For each retained ID let $A_i,C_i$ be its original and replay predictions
+$w^\top x_i$. Our targets are the vector $S$ of signs of $C_i-A_i$,
+with $\operatorname{sign}(0)=0$, and the vector $K$ of classes of $C_i$
+at zero, with a common fixed tie label $\tau\in\{-1,1\}$.
+For either target $Y$, write
 \[
- \underbrace{(*,-)\mid(-,+)\mid(+,+)}_{\text{selected block}}
- \qquad\cdots\qquad
- \underbrace{(-,-)}_{\text{reserved pair}} .
+ p_Y(o)=\max_y\Pr(Y=y\mid O=o),\quad
+ I_Y=\Pr\{p_Y(O)=1\},\quad P_Y=\mathbb E\,p_Y(O).
 \]
-The star can have either sign. Reveal all positions except the
-orientation of the third pair in every selected block. Swapping the
-two named rows of that pair preserves selection and the entire original
-record. Conditional on the extra revelations, all the remaining
-orientations are independent fair bits by symmetry.
+$I_Y$ is the probability that the record determines the entire vector.
+$P_Y$ is the best probability of guessing it, allowing a different guess
+on every record. A most likely vector attains the latter.
 
-\pg{Reading a bit on the retained examples}
-In the displayed case, both runs end with $u=-1$. Before deletion,
-the middle pair sets $u$ to zero. Each row of the third pair therefore
-finishes with score $-1+3/4=-1/4$.
-
-After deletion the two consecutive negative rows in positions two
-and three of the block are paired. They set $u=-1$. The positive
-rows in positions four and five set $u=1$. The row in position five
-thus saw $u=-1$ and the row in position six sees $u=1$.
+\key{Theorem 7 (identification and recovery).}
+For each fixed $c>0$ the two probabilities satisfy the following table.
+A displayed nonzero constant has additive error $O(1/n)$.
 \begin{center}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}llcc@{}}
 \toprule
-Member of the third pair & Original score & Replay score & Change\\
+Target & Scale & Identified $I_Y$ & Best guess $P_Y$\\
 \midrule
-First  & $-1/4$ & $1/2$ & $+3/4$\\
-Second & $-1/4$ & $-1$  & $-3/4$\\
+Signs & $0<c<1$ & $\Theta(1/n)$ & $1/4$\\
+      & $c\ge1$ & $\Theta(1/n)$ & $\Theta(1/n)$\\
+\midrule
+Classes & $0<c<1/2$ & $1/2$ & $3/4$\\
+        & $c=1/2$ & $1/4$ & $1/2$\\
+        & $c>1/2$ & $\Theta(1/n)$ & $\Theta(1/n)$\\
 \bottomrule
 \end{tabular}
 \end{center}
-Reversing all specified signs negates these scores. The class at the
-smaller identifier of each such pair reveals its hidden orientation.
-The sign of the change does the same. The initial wildcard and the
-next pair outside the block cannot change this calculation.
+Moreover $H(S\mid O)=\Theta(n)$ in bits throughout. For $c\ge1$
+it is at least $3n/128-O(1)$. The dimension here grows with $n$.
 
-\sect{Counting the revealed orientations}
-Index the blocks by $r=0,\ldots,L-1$ and write $(a)_j$ for the falling
-factorial. The probability of the zero row lying in one of the $r$
-earlier blocks is $3r/m$. Given its location, seven specified signs are
-required. For $m\ge4$ the expected number of selected blocks is exactly
+\pg{When a single bit decides every sign}
+\label{sec:terminal}
+\key{Proof of Theorem 7.}
+Write $u=w_0$ for the shared weight. Every fresh row has private
+weight zero. In a pair of nonzero inputs, a row of label $y$ adds
+$(y-u)/2$ to $u$ and leaves a private contribution $c(y-u)$ to its
+own final prediction. Here $u$ is evaluated before the step.
+The pair resets $u$ to its mean label. A pair containing zero and
+a partner of label $z$ changes $u$ to $(u+z)/2$. The replay singleton
+sets $u$ to its label $T$ and has twice the usual private coefficient.
+Throughout, $|u|\le1$.
+
+Let $U$ be the index of the pair containing zero. When $U=m$ the
+record already determines every replay batch. Otherwise $T$ is the
+label of the second member of the last pair. Let $E$ be the event
+that the last pair contains two \emph{nonzero} inputs with opposite
+labels. Direct counting gives
 \[
- \sum_{r=0}^{L-1}\frac{3r}{m}
- \frac{(m)_4(m-1)_3+(m)_3(m-1)_4}{(2m-1)_7}
-                   =\frac{n}{768}+O(1).
+       r:=\Pr(E)=\frac{2m(m-1)}{2m(2m-1)}
+                         =\frac{m-1}{2m-1}.
 \]
-Indeed the fraction is $1/64+O(1/m)$ and the sum of the prefactors is
-$m/6+O(1)$. Given the additional record, either answer vector determines
-all the hidden bits. Removing the extra conditioning can only increase
-conditional entropy. This proves Theorem 5.\proofend
+On $E$ the final shared weight changes from zero to $T$, and given
+the record $T$ is fair. The partner of the removed row keeps its
+private contribution, so its score change is exactly $T$.
 
-\scap{The selected events share a terminal condition. No independence
-between events or high-probability conclusion is needed. The input
-dimension grows with the sample size.}
+\sect{A common direction below the threshold}
+For each row paired in both runs, its two incoming shared weights
+differ by at most one. Before the cut they agree. Farther down the
+stream the preceding pairs share a label. At the cut let $h$ be
+the incoming weight, $z$ the partner label and $y$ the first label
+in the following pair. The partner still sees $h$. The following
+pair originally saw $(h+z)/2$. In replay its members see $h$ and
+$(z+y)/2$, respectively, if paired. Each difference is at most one.
 
-\pg{How far can one boundary move the answer?}
-The large step in Theorem 2 makes a uniform margin possible. We now
+Thus on $E$ each such row has $T(C_i-A_i)\ge1-c$. The singleton
+follows a replay pair containing $-T$. Its incoming weight $u$ has
+$Tu\le0$, so $TC_i\ge1+2c$ and $TA_i\le2c$. For $0<c<1$ all
+changes therefore have sign $T$.
+
+\boxline{On every record in $E$, the sign vector has exactly one bit
+of entropy when $c<1$. A linear lower bound on \emph{average} entropy
+can coexist with this event of probability approaching one half.}
+
+\pg{An exact test on one observed record}
+\label{sec:localtest}
+The preceding recurrence gives a direct test before we do any
+probability estimates. Index pairs from one. Assume $U<m$ and write
+$F_j,R_j$ for the first and second IDs of pair $j>U$. In replay
+the pair at $U$ is the old partner with $F_{U+1}$. Each later full
+pair is $(R_j,F_{j+1})$ and the singleton is $R_m$.
+
+\key{Local test.}
+For a retained member of pair $j$ keep just the distinct indices in
+\[
+             \{j-2,j-1,j,m\}\cap\{U+1,\ldots,m\}.
+\]
+Try all orientations on these indices. This gives the \emph{exact} set
+of possible answers on that row in at most 16 evaluations.
+
+Indeed, the row can be used at step $j$ or $j-1$. Its private term
+needs only the immediately preceding replay pair, or the known incoming
+weight at the cut. For a row at or before the cut its incoming weight
+is fixed. The final shared coordinate needs the last orientation.
+All assignments extend to full streams. Precompute the original
+incoming weights once. Testing all rows therefore costs $O(n)$ arithmetic
+operations. The entire vector is identified exactly when every row
+has just one answer. No independence of different row answers is needed.
+
+\sect{Where can one row change its status?}
+In replay a paired row has score $T+c(y-u)$, with $y-u$ an integer
+between $-2$ and $2$. The singleton always predicts $T$. The only
+positive class breakpoints are therefore $1/2$ and $1$.
+
+On $E$, a paired row has change $T+c(u_A-u_C)$ for incoming weights
+$u_A,u_C$. Their difference is a half-integer of magnitude at most one.
+The singleton change has sign $T$. Thus the only possible positive
+sign breakpoints are $1$ and $2$. Off $E$ the final weights agree
+when $U<m$, so every change is proportional to $c$.
+
+\boxline{For any fixed grouping, whether \emph{all} signs are identified
+is independent of $c>0$. On $E$ the partner alone prevents identification.
+Off $E$ the signs are scale invariant, or $U=m$ and the replay is known.
+Individual signs and the best whole-vector guess can still change.}
+
+\pg{Three possible answers from six rows}
+\label{sec:local}
+Let $L=\max(0,m-U-1)$ count the complete pairs strictly between the
+deletion pair and the last pair. For $a=\pm1$ count the three-pair
+windows in those $L$ pairs with the following visible labels
+\[
+           \{-a,-a\}\quad\vert\quad\{-a,a\}\quad\vert\quad\{a,a\}.
+\]
+Call the count $N_a$. We use every starting position. Two windows
+of the same type cannot overlap. Opposite types can share just the
+last pair of one and the first pair of the next.
+
+Condition on $O$ and $T$ and multiply scores by $a$. Write $v$ for
+the scaled original final shared weight and $w=aT$ for its replay
+value. The mixed middle pair originally reset the shared weight to
+zero. Both members of the third pair thus had scaled score $v+c$.
+
+Number the six positions from one. Replay pairs positions $(2,3)$
+and $(4,5)$. These set the weights seen by rows 5 and 6 respectively.
+Their replay scores, listed in increasing \emph{identifier} order, are
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Middle order & Scaled incoming weights & Scaled scores & Probability\\
+\midrule
+$(-a,a)$ & $-1,+1$ & $(w+2c,w)$ & $1/4$\\
+$(-a,a)$ & $-1,+1$ & $(w,w+2c)$ & $1/4$\\
+$(a,-a)$ & $0,0$ & $(w+c,w+c)$ & $1/2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The orientation of the third pair chooses between the first two
+assignments. The first pair has equal labels and its orientation is
+unused. Hence even windows sharing a pair use disjoint random bits.
+The projected pairs of answers are conditionally independent.
+
+\key{Signs.} Subtract $v+c$ and put $d=w-v$. The first two cases
+permute $(d+c,d-c)$ and the last repeats $d$. These give three
+distinct sign pairs for either $a$ if $c\ge1$ or if the last pair is
+homogeneous. Indeed $d=\pm1$ on $E$ and $d=0$ otherwise.
+This uses the zero sign at equality.
+
+\key{Classes.} Use only $a=-T$, so $w=-1$. The unequal scores
+have opposite signs when $c>1/2$. The equal scores get the same
+class twice. At $c=1/2$ the three outcomes remain distinct if
+$T=-\tau$. At $b=\sqrt3$ the scores are the two assignments
+of $(2,-1)$ and the repeated score $1/2$.
+
+\pg{How many errors must a predictor make?}
+\label{sec:error}
+Write $N=N_++N_-$ and $J=\min(N_+,N_-)$. For signs use $q=N$
+whenever $c\ge1$ or the last pair is homogeneous and nonzero.
+For classes use $q=N_{-T}$ whenever $c>1/2$ or both $c=1/2$ and
+$T=-\tau$. In these cases each of the $q$ selected pairs has three
+answers of probabilities $1/4,1/4,1/2$ given $O,T$.
+
+\sect{Three consequences of the same table}
+First, any fixed guess for the whole vector has conditional success at
+most $2^{-q}$. Its projection must be correct on every selected pair.
+Second, the projected entropy is $3q/2$ bits. The full answer has at
+least that much entropy under the same conditioning.
+
+Third, fix the predictor's independent coins. Each incorrect pair costs
+at least one wrong coordinate because the output pairs have disjoint
+IDs. The pair errors are independent and each has probability at least
+$1/2$. Thus the number of wrong coordinates dominates a binomial
+variable with $q$ trials and probability $1/2$. In particular,
+\[
+ \Pr\{d_H(\widehat Y,Y)\le q/4\mid O,T\}\le \exp(-q/8).
+\]
+Here $d_H$ counts differing coordinates. To see the bound directly,
+a fair centered bit has moment generating function
+$\cosh(t/2)\le e^{t^2/8}$. Multiply over $q$ bits and apply Markov's
+inequality to the exponential of the negative centered sum at $t=1$.
+Averaging over the coins preserves both success bounds.
+
+\sect{A bound visible before the final label is known}
+For $c\ge1$ the sign bound uses $N$ whichever terminal label occurs.
+For $c>1/2$ the class bound always has $q\ge J$. Averaging over the
+possible values of $T$ preserves the weaker bound for $J$.
+
+\boxline{In particular at $b=\sqrt3$, for either target on every record,
+\[
+ p_Y(O)\le2^{-J},\qquad
+ \Pr\{d_H(\widehat Y,Y)\le J/4\mid O\}\le e^{-J/8}.
+\]
+Both counts defining $J$ can be read from the given unordered pairs.
+The bounds are vacuous when $J=0$.}
+
+\pg{How often is the visible count large?}
+\label{sec:concentration}
+Fix the deletion pair index $U$. For $L\ge3$ each possible starting
+position and each fixed $a$ has probability
+\[
+  p=\frac{2(m)_3(m-1)_3}{(2m-1)_6}
+   =\frac{m(m-1)(m-2)}{4(2m-1)(2m-3)(2m-5)}
+   >\frac1{32}.
+\]
+Here $(s)_j=s(s-1)\cdots(s-j+1)$. Both orders of the mixed pair
+qualify. Hence $\mu=\mathbb E[N_a\mid U]=(L-2)p$.
+
+\sect{A concentration proof without independent windows}
+Expose the $2L$ suffix identifiers in order, leaving the last pair
+unseen. The successive conditional expectations of $N_a$ form a
+martingale. Couple two choices of the next identifier by transposing
+them in the full remaining permutation. This preserves uniformity.
+A transposition touches at most two pairs. For a fixed $a$ all old
+occurrences are disjoint, and the same holds for all new occurrences.
+Thus at most two are destroyed and at most two created. The absolute
+change in the count is at most two.
+
+Each martingale difference therefore has conditional mean zero and
+absolute value at most two. The chord of $e^{tx}$ on $[-2,2]$ bounds
+its conditional exponential moment by $\cosh(2t)\le e^{2t^2}$.
+Iterating over $2L$ exposures and minimizing $e^{4Lt^2-ts}$ at
+$t=s/(8L)$ gives
+\[
+    \Pr\{N_a\le\mu-s\mid U\}\le e^{-s^2/(16L)}\quad(s>0).
+\]
+Taking both types together, whenever $\mu>L/64$,
+\[
+    \Pr\{J<L/64\mid U\}
+      \le 2\exp\!\left(-\frac{(\mu-L/64)^2}{16L}\right)
+      \le e^{-\Omega(L)}\quad\text{for large }L.
+\]
+
+\boxline{At $b=\sqrt3$ and fixed $U$, except on this set of records,
+either vector has exact success at most $2^{-L/64}$. Even allowing
+$L/256$ wrong coordinates gives success at most $e^{-L/512}$.
+An exponent linear in $n$ requires a linearly long suffix.}
+
+\pg{Averaging over the deletion position}
+\label{sec:average}
+A long suffix is typical at many fixed positions. The deletion can
+also fall in the last pair. We now account for both possibilities.
+
+\key{A summable bound.}
+For each target, call a choice of $O,T$ informative if the corresponding
+three-outcome argument in Section~\ref{sec:error} applies. On this
+event the best guess, even with $T$ revealed, succeeds with probability
+at most $2^{-J}$. At fixed $U$ its contribution to success is bounded by
+\[
+    \mathbb E[2^{-J}\mid U]\le
+         \Pr(J<L/64\mid U)+2^{-L/64}\le C_0 e^{-c_0L}
+\]
+for absolute $c_0,C_0>0$, increasing $C_0$ for short suffixes.
+There is no conditioning of the concentration estimate on the final
+label. Since $U$ is uniform and each $L$ occurs at most twice,
+averaging gives $O(1/m)$. Conversely $I_Y\ge1/m$ since $U=m$
+suffices, and $P_Y\ge I_Y$.
+
+\sect{Influence signs}
+For $c\ge1$ the bound applies throughout. Below one, records in $E$
+allow a best guess with probability exactly $1/2$, and the other
+records contribute only $O(1/m)$ in total, including $U=m$.
+Thus $P_S=r/2+O(1/m)$. No record in $E$ identifies all signs at
+any positive scale. Consequently $I_S=\Theta(1/n)$ throughout.
+
+\sect{Replay classes}
+Above $1/2$ the bound applies throughout. Below $1/2$ all replay
+classes equal $T$, since every paired private term has magnitude at
+most $2c$ and the singleton predicts its own label. The record knows
+$T$ except on $E$. Hence $I_K=1-r$ and $P_K=1-r/2$.
+
+At $c=1/2$, if $T=\tau$ every class is $\tau$. Otherwise the singleton
+predicts $-\tau$ and the window bound applies. Always guessing the
+constant vector gives $\Pr(T=\tau)=1/2+O(1/m)$ because the last
+survivor is uniform. Revealing $T$ improves this by at most $O(1/m)$.
+No record in $E$ identifies the classes, as the two terminal labels
+give different vectors. A last pair of two nonzero labels $\tau$
+identifies them and has probability $1/4+O(1/m)$. All remaining
+identified records contribute $O(1/m)$.
+
+\pg{Why average entropy misses the transition}
+\label{sec:entropy}
+Let $H$ be Shannon entropy in bits, so $H(Y\mid O)$ averages the
+entropy of the conditional law over $O$. Recall that a qualifying
+window gives $3/2$ bits. For $m\ge5$ the expected number of candidate
+locations, before the labels are checked, is
+\[
+          W=\frac1m\sum_{u=1}^{m-4}(m-u-3)
+           =\frac{(m-4)(m-3)}{2m}.
+\]
+Thus $\mathbb E N=2Wp$. The sign vector determines $T$ given the
+record, since its partner coordinate gives $T$ on $E$, and the
+record gives $T$ otherwise. By the chain rule,
+\[
+           H(S\mid O)=r+H(S\mid O,T).
+\]
+
+\key{Signs.}
+For $c\ge1$ both types of window always contribute. For $0<c<1$
+count only windows followed eventually by a homogeneous last pair.
+A specified window uses three labels of each sign. Of the remaining
+$2m-7$ nonzero rows, $m-3$ are positive and $m-4$ negative, so the
+probability of a homogeneous last pair is $(m-4)/(2m-7)$. Hence
+\[
+ H(S\mid O)\ge r+3Wp
+ \begin{cases}
+ (m-4)/(2m-7),&0<c<1,\\
+ 1,&c\ge1 .
+ \end{cases}
+\]
+Since $W=n/4+O(1)$ and $p=1/32+O(1/m)$, the leading lower bounds
+are $3n/256$ and $3n/128$, respectively. The upper bound
+$(n-1)\log_2 3$ follows from the answer alphabet.
+
+\key{Classes.}
+For $c>1/2$ use only windows of type $-T$. Either type uses
+three labels of each sign. After either event the remaining label
+counts agree, so the two relevant terminal probabilities sum to one.
+Thus $\mathbb E N_{-T}=Wp$ and
+\[
+       H(K\mid O)\ge H(K\mid O,T)\ge 3Wp/2=3n/256+O(1).
+\]
+Below $1/2$ this entropy is exactly $r$. At equality the event
+$T=-\tau$ retains a fraction $1/2+O(1/m)$ of the single-type
+window count. This completes the proof of Theorem 7.\proofend
+
+\scap{At $b=\sqrt{3/2}$ a single fair bit decides every sign on $E$.
+At $b=\sqrt3$ both guessing probabilities have order $1/n$.
+The same records identify the sign vector at the two scales.}
+
+\pg{How far can one boundary move the answer?}\label{sec:diameter}
+The large step in Theorem 4 makes a uniform margin possible. We now
 hold the step small and bound the ambiguity for a fixed catalogue.
 
-\key{Theorem 6 (one changed first row).}
+\key{Theorem 8 (one changed first row).}
 Use Euclidean SGD with constant step $\eta>0$. Assume convex row
 losses with $L$-Lipschitz gradients of norm at most $G$, and
 $\eta L\le2$. Consider two replays of the same deletion differing only
@@ -485,7 +994,7 @@ Change one first member at a time for the last assertion.\proofend
 gradient bounds. Each later step can multiply it by at most $1+\eta L$.}
 
 \pg{Two sharp scales and a certificate}
-\key{Example 7.}
+\key{Example 9.}
 Take two groups of even size $B$. The first contains zero and fillers
 of norm at most one on an auxiliary axis. In the second, half the signed
 scalar rows are $+1$ and half are $-1$ on a fresh axis. Identifiers remain
@@ -509,7 +1018,7 @@ With the actual last divisor the difference becomes
 \]
 The extra term can dominate when $\eta B$ is small. This calculation
 shows why changing the last divisor alone can alter the observed power
-of the learning rate. It gives matching orders in Theorem 6 for one
+of the learning rate. It gives matching orders in Theorem 8 for one
 boundary. We leave sharp dependence on many boundaries open.
 
 \sect{Certifying a sign from one replay}
@@ -525,7 +1034,7 @@ $|\Delta_i|>R$, every completion gives that same sign. The result
 follows by the diameter bound. If $u=m$ there is no ambiguity. Failure
 of this sufficient test says nothing about whether both signs occur.
 
-\pg{Which influence contrasts cancel the ambiguity?}
+\pg{Which influence contrasts cancel the ambiguity?}\label{sec:firstvar}
 A different calculation applies to differentiable SGD without convexity.
 Use divisor $B$ throughout and known rates $\eta_t$. Write
 $g_z$ for the gradient field of row $z$ and $\theta_t$ for the original
@@ -543,7 +1052,7 @@ $p_{m+1}$. Define, even for a row outside $G_t$,
  S_t(z)=\frac{\eta_t}{B}\ip{p_{t+1}}{g_z(\theta_t)},
  \qquad D_j(z)=S_j(z)-S_{j-1}(z)\quad (j>1).
 \]
-\key{Proposition 8.}
+\key{Proposition 10.}
 For $i\in G_u$ the exact first variation is
 \begin{equation}
            J_i(\pi)=S_u(i)+\sum_{j=u+1}^m D_j(F_j).       \label{adj}
@@ -568,9 +1077,8 @@ The result concerns the derivative at zero. At $\alpha=1$ the formula
 alone gives no ranking guarantee.}
 
 \pg{From a derivative to a finite change}
-To use the extrema of Proposition 8 for a whole deletion, one needs
-control between the two endpoints. The following elementary bound
-also explains why such a certificate can become loose.
+To use the extrema of Proposition 10 for a whole deletion, one needs
+control between the two endpoints. The following bound suffices.
 
 Write the step map as $T_t^\alpha=T_t+\alpha V_t$ where $V_t$ is
 the difference of the two update maps. Suppose along all the paths
@@ -598,6 +1106,12 @@ the step with respect to $\alpha$ at fixed state is zero. Its mixed
 term appears twice. Taylor's integral remainder for the final score
 gives the factor $1/2$.
 
+\sect{Certifying agreement or reversal}
+Let $j_-,j_+$ be the attained endpoints for $J_i$. If $j_->E_i$
+or $j_+<-E_i$, the finite sign is fixed. If $j_-<-E_i$ and $j_+>E_i$,
+the two extremizing streams have opposite finite signs. Otherwise
+these tests alone need not decide the question.
+
 \sect{A ranking test}
 If the lower endpoint for $J_i-J_{i'}$ exceeds $E_i+E_{i'}$, then
 $\Delta_i>\Delta_{i'}$ for all streams. In particular two removals
@@ -605,22 +1119,20 @@ from the same group have an identified first-order ranking whenever
 $S_u(i)\ne S_u(i')$, even if both individual derivatives change sign
 across streams.
 
-The suffix cancellation is exact only in the first variation. Bounds
-on the second derivative of a gradient step may require third derivatives
-of its loss. Long products of $L_t$ can make the estimate uninformative.
-This argument supplies no efficient procedure for finding tight uniform
-bounds on a trained network.
+The suffix cancellation is exact only in the first variation. Bounding
+the remainder may require third derivatives of the loss. Long products
+of $L_t$ can make the estimate uninformative.
 
-\pg{Reproducing an answer or its law}
-\key{Corollary 9.}
+\pg{Reproducing an answer or its law}\label{sec:law}
+\key{Corollary 11.}
 Assume independent uniform internal permutations, conditional on the
-given groups. Under Theorem 2 the replay class vector consists of
+given groups. Under Theorem 4 the replay class vector consists of
 $kd$ independent fair bits. With $s$ extra bits of information stored
 as a fixed-length string, the optimal probability of exact recovery is
 \[
                         \min\{1,2^{s-kd}\}.
 \]
-The same conclusion holds under Theorem 3 away from its exceptional
+The same conclusion holds under Theorem 5 away from its exceptional
 scales, for each fixed divisor policy.
 
 \key{Proof.}
@@ -656,7 +1168,7 @@ according to where one reinserts the restored group. This gives the
 same marginal law of batch sets. Conditional on the original sets, the
 two procedures can disagree completely.
 
-\pg{Separating masking from compaction}
+\pg{Separating masking from compaction}\label{sec:mask}
 Suppose an experiment attributes a change in a prediction to removal
 of a training example. What should be recorded alongside that change?
 
@@ -674,8 +1186,8 @@ For a fixed stream this gives the exact decomposition
 \]
 This reference convention allocates the interaction to the second
 term. With an identically zero loss gradient and rowwise computation,
-$M=A$. Compaction can still change every decision in Theorem 2.
-In Proposition 4 with an active deletion, $M-A$ is strictly negative
+$M=A$. Compaction can still change every decision in Theorem 4.
+In Proposition 6 with an active deletion, $M-A$ is strictly negative
 and $C-A$ takes both signs.
 
 \sect{Comparisons that need pairing}
@@ -697,7 +1209,7 @@ insufficient to remove the example's contribution. Vary only the intended
 ordering, and include a control in which all changed positions precede
 the removed group. That control must leave replay unchanged.
 
-\scap{The next four pages implement these comparisons. Our examples
+\scap{The following experiments implement these comparisons. Our examples
 use per-record losses and no cross-record attention.}
 
 \pg{Four Transformer experiments with AdamW}
@@ -735,7 +1247,7 @@ split, an initialization, an epoch plan and one uniformly selected
 training identifier. In the first three settings train for eight epochs,
 removing that identifier at each visit. Within each original batch in each
 epoch draw a fresh permutation for each of 64 possible histories.
-Run $A,M,C$ as on page 16. Also run $D$, which uses the very same
+Run $A,M,C$ as in Section~\ref{sec:mask}. Also run $D$, which uses the very same
 compacted batches as $C$ and divides even the last sum by eight
 instead of seven. Only the denominator changes before the moments.
 
@@ -743,7 +1255,56 @@ instead of seven. Only the denominator changes before the moments.
 The experiment directory gives the schedules, data sources and seeds.
 Each batch is sorted by ID \emph{after} formation, including in replay.}
 
-\pg{One changed boundary in a causal decoder}
+\pg{How the models were trained}
+\label{sec:models}
+We use explicit NumPy forward and backward passes. Each block
+has pre-normalized scaled dot-product attention, a residual connection,
+a pre-normalized feed-forward network and a second residual. For
+each head the attention output is
+\[
+  \operatorname{softmax}\!\left(QK^\top/\sqrt{d_h}+M_{\rm att}\right)V ,
+\]
+where $d_h$ is head width and the causal mask puts $-\infty$ above
+the diagonal. Attention stays inside a single example. Use learned
+positions and a final normalization. Layer normalization has offset
+$10^{-5}$ inside the square root and no learned gain or shift.
+
+Digits uses a learned projection of patches divided by 16, a width-32
+SiLU sublayer and a linear readout of all four outputs concatenated.
+The decoders use width 12, one head per block, a width-24 tanh
+sublayer and separate token embedding and output matrices. Recall
+has one block. The two character experiments use two.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Setting & Seeds & Parameters & Steps & Initial and final rates\\
+\midrule
+Digits & 5--24 & 3,018 & 1,536 & $.003,\ 0$\\
+Recall & 6--25 & 1,344 & 192 & $.012,\ .0006$\\
+Characters & 30--49 & 3,024 & 128 & $.006,\ .0003$\\
+Fine-tuning & 50--69 & 3,024 & 32 & $.001,\ .001$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use the AdamW recurrence in Section~\ref{sec:adam} with moment
+coefficients $.9,.999$, offset $10^{-8}$ and decay $.01$ on every
+tensor. Rates follow a cosine between the listed endpoints, both
+included. Pretraining uses 1,120 steps from $.006$ to $.0006$.
+The causal loss averages over all target positions in each row.
+
+\sect{Data and code}
+Digits uses the 1,797 images bundled with scikit-learn. The character
+catalogue comes from three Kernel R texts. Keep letters and spaces,
+cut disjoint seven-character windows and exclude every context
+occurring more than once. We sample without replacement within
+each seed. The \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/f659849b83d3e69a75ee2f945d4c589b00a491e7/papers/opposite-influence/experiments}{experiment archive}
+pins all three texts and gives the initializers, data splits, controls
+and per-probe counts. Each of the four settings uses one request per
+seed. A precision repeat uses the same recall seeds.
+
+\pg{One changed boundary in a causal decoder}\label{sec:witness}
 Here is a pair of runs that can be reproduced without downloading
 any data. Use recall seed 9. The request removes row 140. Ask for the
 probability of symbol 2 after the prefix $(3,2,2,3)$. This is test
@@ -793,9 +1354,62 @@ index and the first qualifying choice on each side.
 
 \scap{Run \texttt{python3 recall/witness.py} from the experiment directory.
 This eight-choice comparison has a different denominator and selection
-rule from the random histories on the next page.}
+rule from the random histories in Section~\ref{sec:screen}.}
 
-\pg{How often did the sign reverse?}
+\pg{A change of sign regime in the decoder}
+\label{sec:rates}
+We repeated the eight-choice comparison in Section~\ref{sec:witness}
+with five peak learning rates. Within each seed, keep the same initial
+weights, training data, deletion and hidden boundary. The last rate
+is always five percent of the peak. For each new schedule retrain the
+original model too. The factual trajectory is common to the eight
+choices at a fixed rate. It changes across rates.
+
+The earlier example, seed 9 and test index 32, was selected before
+this sweep. The table gives its exact range endpoints over the eight
+choices, rounded to three decimal places in percentage points.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Peak & Least $C-A$ & Greatest $C-A$ & Attainable strict signs\\
+\midrule
+$.003$ & $-0.141$ & $+0.139$ & Both\\
+$.006$ & $+1.616$ & $+3.924$ & Positive only\\
+$.009$ & $-2.047$ & $+0.365$ & Both\\
+$.012$ & $-2.941$ & $+1.633$ & Both\\
+$.015$ & $-6.537$ & $+1.297$ & Both\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\boxline{At $.006$ the sign is identified if all other first members
+are known. At $.012$ these same eight possibilities already disprove
+identification even if \emph{no} internal orders were logged.}
+
+\sect{All 2,560 probe--seed pairs}
+To require a one-point margin, count all eight effects above or equal
+to $+1$ point, all below or equal to $-1$, or at least one on each
+side beyond those thresholds. The remaining cases include small
+reversals as well as small changes of a common sign.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Peak & Accuracy & Positive & Negative & Both & Remaining\\
+\midrule
+$.003$ & 43.71\% &  51 &  80 &   6 & 2,423\\
+$.006$ & 62.58\% & 136 & 217 &  33 & 2,174\\
+$.009$ & 72.30\% & 250 & 473 &  61 & 1,776\\
+$.012$ & 76.17\% & 296 & 415 & 211 & 1,638\\
+$.015$ & 75.43\% & 391 & 242 & 320 & 1,607\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{The sweep is exploratory. The finite grid locates no exact critical
+rate for this network and implies no general monotonicity.}
+
+\pg{How often did the sign reverse?}\label{sec:screen}
 For each held-out probe and seed count the histories for which
 $C-A\ge 0.01$ and those for which $C-A\le-0.01$. Require at least
 seven of the 64 in \emph{each} tail. The second column counts
@@ -856,7 +1470,7 @@ Fine-tuning & 28.63\% & 0 & 0 & 0\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last three columns use the one-point screen on page 19. For
+The last three columns use the one-point screen in Section~\ref{sec:screen}. For
 recall, 300 of the 343 cases also pass with a fixed last divisor.
 The denominator change alone cannot explain this overlap.
 Masking changes the reference. Of those same 343 cases, 225 also pass
@@ -864,7 +1478,7 @@ against $M$. The two comparisons share the same $C$.
 
 \sect{Precision and trajectory checks}
 Repeating all recall seeds with binary32 model arrays gives 344
-qualifying cases, 343 shared with binary64. Both signs on page 18
+qualifying cases, 343 shared with binary64. Both signs in Section~\ref{sec:witness}
 persist. The data and permutations are unchanged across precisions.
 
 We checked all 64 histories against every original group. For the
@@ -885,7 +1499,100 @@ visits all changed. This comparison cannot isolate any one cause.
 \scap{These are exploratory measurements on models with 1,344 to
 3,024 parameters, with one request per seed. Their scope excludes estimates of prevalence in large
 language models. The combinatorial maximum and the special logistic
-construction of Theorem 3 are separate theoretical results.}
+construction of Theorem 5 are separate theoretical results.}
+
+\pg{When every possible replay can be checked}
+\label{sec:complete}
+In Section~\ref{sec:rates} agreement at one boundary left other orders
+unexamined. We now leave \emph{all} internal orders unknown and
+exhaust the possibilities. Keep the 20 recall splits, initial weights
+and first epoch plans. Train from scratch for one pass, 24 updates,
+with constant AdamW rate $.006$ or $.012$. Delete the smallest ID
+in batch 22, counting from one. The request uses only the visible sets.
+
+Only the first IDs of batches 23 and 24 matter. Lemma 1 gives exactly
+$8^2=64$ sequences of replay sets. We evaluate each with the actual
+last mean. These are exhaustive alternatives, unlike the 64 random
+draws in Section~\ref{sec:screen}. Original accuracy is $25.94\%$ and
+$28.63\%$, respectively.
+
+\sect{Does a higher rate destroy identification?}
+Call a sign fixed if all 64 changes have one strict sign. Both means
+that positive and negative changes occur. No endpoint was zero in
+binary64. Match the same test index and seed across rates, computing
+a new original score at each rate.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+At $.006$ & Fixed at $.012$ & Both at $.012$ & Total\\
+\midrule
+Fixed & 861 & 203 & 1,064\\
+Both  & 422 & 1,074 & 1,496\\
+\midrule
+Total & 1,283 & 1,277 & 2,560\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Of the 203 losses and 422 gains of identification, 12 and 50 remain
+if every fixed effect and both extremes in the mixed case must clear
+$0.1$ percentage point in magnitude. None survives at one point.
+
+\boxline{For seed 22, test index 102 and deletion 41, the effect on
+answer 2 after $(2,3,5,0)$ ranges from $+0.195$ to $+0.939$ points
+at $.006$, and from $-0.281$ to $+0.621$ at $.012$. The sign is
+identified at the first rate and ambiguous at the second.}
+
+\scap{We chose the example with the largest common margin among the
+203 losses. These are computed signs on a small, weak model. We
+make no rounding guarantee for real arithmetic. The
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/173}{supplement}
+includes both rate experiments.}
+
+\pg{What can an observer report?}
+\label{sec:discussion}
+An attribution request should name the score, deletion rule and
+available record. The answers then have a useful order of strength.
+
+\key{A definite answer.}
+If the loader can reproduce the stream, the specified replay is
+determined. Less information often suffices. For affine updates the
+group ranges in Theorem 2 give an exact test. In the shuffled
+least-squares model each row needs at most 16 settings of four bits. A uniform
+bound on unseen orders can certify a sign even when the score varies.
+
+\key{A definite ambiguity.}
+Two compatible replays with opposite effects settle the question
+in the other direction. They can differ at just one boundary.
+A zero effect and a strict effect also disprove identification when
+the sign alphabet contains zero. Only the former comparison
+establishes strict reversal.
+
+\key{An unresolved case.}
+Sampling orders and seeing the same sign throughout gives evidence
+about a specified shuffle law. It cannot certify all unexamined
+orders. The negative fine-tuning result illustrates why the sampling
+rule, effect size and denominator belong alongside a rate.
+
+\sect{Finite checks on the shuffle argument}
+We used integer arithmetic on all 571,720 balanced label strings with a
+marked deletion at even sizes 4 through 18. The mixed terminal event
+occurred 268,284 times. We checked the three score assignments on
+33,732 matching windows. On 250 small records we also enumerated
+the possible orientations, preserving distinct identifiers. The local
+score sets matched complete enumeration. The checks include overlapping
+windows of opposite types, both class tie labels and the sign at zero.
+
+\sect{What remains open?}
+The least-squares family grows in dimension with the sample size.
+The AdamW construction has no uniform margin. A quantitative theory
+for long schedules at bounded dimension and practical precision would
+need tighter control of the reachable states. For a given finite run,
+the more immediate question is how few additional positions must
+be recorded to settle the particular comparison a user cares about.
+
+\scap{The finite checks and measurements are reproducible supplements.
+The preceding mathematical arguments do not rely on their outcomes.}
 
 \pg{What is already known?}
 \key{A common deletion.}
@@ -896,7 +1603,7 @@ collisions. Proposition 3.2 realizes multiple specified targets for
 zero-one empirical risk minimization. The obstruction and its use for
 memory bounds have direct precedent.
 
-In their terminology, apply Theorem 2 to the learner returning our vector
+In their terminology, apply Theorem 4 to the learner returning our vector
 of probabilities. Choose one stream for each vector of first members.
 This gives an exact shared-deletion example with $N=B^k$, a singleton
 request and pairwise separation above $0.1$ in maximum norm.
@@ -919,7 +1626,7 @@ conditioning on the realized batch sets.
 A simulator given an ordered curriculum \cite{guu} has more input.
 Matching a retraining distribution \cite{ullah} can require less output.
 Posterior sampling of hidden randomness for counterfactual simulation
-is established \cite{buesing}. Section 14 uses its finite form.
+is established \cite{buesing}. Section~\ref{sec:law} uses its finite form.
 
 \key{Order and differentiation.}
 Second-order gradient interactions and sequential order effects appear
@@ -973,9 +1680,10 @@ and the shared suffix in \eqref{adj} cancels in a contrast of removals.
 \sect{Research roles and AI use}
 \small
 Nicolas Breuillaud directs Kernel R and requested the investigation.
-ChatGPT (OpenAI), using multiple model instances, developed the proposed
-arguments, wrote the manuscript and code, ran the experiments and
-reviewed related work. The accompanying review describes search limits.
+The Kernel R note \emph{Can we recover all the influence signs?} supplied
+the window argument extended here. ChatGPT (OpenAI), using multiple
+instances, developed the extensions, wrote the manuscript and code,
+ran experiments and reviewed prior work.
 Independent review is pending. We make no priority claim or claim
 of Lean verification.
 \end{document}
