@@ -1,0 +1,719 @@
+\input{layout}
+\newcommand{\bd}{\partial}
+\newcommand{\vol}{\lvert V\rvert}
+\newcommand{\sep}{\operatorname{sep}}
+\newcommand{\Delt}{\mathbin{\triangle}}
+\newcommand{\mean}{\mathbb E}
+\newcommand{\hyp}{\mathcal H}
+\newcommand{\Core}{\mathcal K}
+\newcommand{\Rset}{\mathcal R}
+\newcommand{\CS}{C_{\mathrm{loc}}}
+\newcommand{\QSt}{Q_{\mathrm{stab}}}
+\newcommand{\QCss}{Q_{\mathrm{CSS}}}
+\newcommand{\Proj}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\companion}[2]{\href{\Proj/blob/b4878594ebaedd611c512ccf6191c193a1898a59/papers/expanding-fraction/#1}{#2}}
+\newcommand{\Main}{3c50f792d85577049d9e9a4dc901359d6be9203c}
+\newcommand{\Z}[2]{\href{https://zenodo.org/records/#1}{#2}}
+\newcommand{\gh}[2]{\href{\Proj/blob/\Main/#1}{#2}}
+\newcommand{\doc}[2]{\gh{papers/#1}{#2}}
+\newcommand{\mdoc}[3]{\href{\Proj/blob/#1/papers/#2}{#3}}
+\newcommand{\I}[1]{\hyperlink{entry#1}{\textup{[#1]}}}
+\newcommand{\here}[1]{\hypertarget{entry#1}{\textsf{\textbf{\color{navy}[#1]}}}}
+\newcommand{\aref}{b8e80846191bc6827578b86773b8b45470d96d7c}
+\newcommand{\px}[1]{\hyperlink{find#1}{p.~#1}}
+\newcommand{\ptitle}[2]{\pg{#2}\hypertarget{find#1}{}\vspace{-6pt}\par}
+\newcommand{\squarepair}{%
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\small]
+\foreach \sx/\mix in {0/0,7.0/1}{
+\begin{scope}[xshift=\sx cm]
+\ifnum\mix=0
+\foreach \i in {0,...,5}{\coordinate (a\i) at ({150+48*\i}:1.49cm);}
+\foreach \i in {1,...,6}{\coordinate (b\i) at ({30+120*\i/7}:1.49cm);}
+\else
+\foreach \i in {0,...,5}{\coordinate (a\i) at ({120+60*\i}:1.49cm);}
+\foreach \i in {1,...,6}{\coordinate (b\i) at ({90+60*\i}:1.49cm);}
+\fi
+\draw[slate,line width=.85pt] (a0)--(a3) (a1)--(a4) (a2)--(a5);
+\ifnum\mix=0
+ \draw[navy,line width=1.05pt] (a0)--(a1)--(a2)--(a3)--(a4)--(a5);
+ \draw[rust,line width=1.1pt] (a5)--(b1)--(b2)--(b3)--(b4)--(b5)--(b6)--(a0);
+\else
+ \draw[rust,line width=1.1pt] (a0)--(b1)--(a1)--(b2)--(a2)--(b3)--(a3)--(b4)--(a4)--(b5)--(a5)--(b6)--(a0);
+\fi
+\foreach \i in {0,...,5}{\filldraw[fill=teal,draw=white,line width=.6pt] (a\i) circle(3.9pt);}
+\foreach \i in {1,...,6}{\filldraw[fill=rust,draw=white,line width=.6pt] (b\i) circle(3.4pt);}
+\ifnum\mix=0
+\node[navy,font=\sffamily\small\bfseries] at (0,-1.92) {A\quad Six on one edge};
+\else
+\node[navy,font=\sffamily\small\bfseries] at (0,-1.92) {B\quad One on each cycle edge};
+\fi
+\end{scope}}
+\end{tikzpicture}
+\end{center}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{The expanding fraction}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Graphs and information}}\hfill{\color{slate}\caps{Research article}}\par
+\vspace{14pt}
+{\color{navy}\fontsize{27}{31}\selectfont\bfseries The expanding fraction\par}
+\vspace{2pt}
+{\fontsize{15}{18}\selectfont\itshape Hyperfiniteness, hidden information and local codes\par}
+\vspace{8pt}
+{\large Kernel R}\hfill{\color{slate}\small 23 December 2026}\par
+\vspace{16pt}
+\begingroup\linespread{1.24}\selectfont
+{\large\bfseries\color{navy}Can you tell which way the film is running?\par}
+\vspace{3pt}
+Imagine filming a network of blinking lights. Suppose that for any
+small group of lights, two consecutive frames look equally likely
+in either order. Could a physicist watching the whole network still
+detect an arrow of time? An information theorist might ask how many
+bits one frame remembers about the last. A coding theorist might ask
+how much information the same wiring can protect against errors if
+each check reads only nearby lights.
+
+In the models we study, all three answers depend on the same feature
+of the wiring. Choose some lights and ignore the rest. Each small group
+you keep must have enough links to other lights in your selection.
+How much of the network can you keep?
+\par\endgroup
+
+\vspace{9pt}
+\boxline{\key{Why the answer matters}
+Two families of networks can have the same worst-case cost per site
+of cutting them into pieces, whatever size limit you set. Yet one can
+hide twice as many bits per site as the other at the same noise level
+(\px{9}).}
+
+\vspace{10pt}
+\sect{Abstract}
+We study the expanding fraction $\theta$ of a bounded-degree graph
+family. For a locally convergent sequence it equals the mass outside
+the largest invariant hyperfinite region. We relate this fraction to
+optimal rates of hidden memory, time asymmetry and local coding.
+
+For degree bound $D\ge3$ and common limiting cut cost $c>0$ per vertex,
+we prove the sharp range $2c/(D-2)\le\theta\le1$. Every value occurs on
+connected graphs with matching degree counts. For every piece bound
+$K$, all three costs (integral partition, fractional partition and
+fractional cover) have the same supremum $c+1/K$ in each family we
+construct.
+
+\vspace{7pt}
+\scap{The definition and a twelve-vertex example are on \px{2}.
+The proof occupies pp.~4--6. The applications on pp.~7--9 specify
+the observation rules, noise and locality assumptions.}
+\ptitle{2}{What the expanding fraction measures}
+Let $\G$ be a family of finite simple undirected graphs of maximum
+degree at most $D$. Assume the family and each graph are nonempty.
+In $G=(V,E)$ write $n=|V|$. A selection $W\subseteq V$ qualifies at
+threshold $a>0$ and integer cutoff $K\ge1$ if
+\[
+  |\bd_W A|\ge a|A|\qquad(A\subseteq W,\ 1\le |A|\le K).
+\]
+Here $\bd_W A$ is the set of edges from $A$ to $W\setminus A$ and
+$\bd A=\bd_V A$. It suffices to test connected $A$ by adding over
+components. This is small-scale expansion of $G[W]$ \I{E5}.
+The empty set qualifies. Following \I{K1}, put
+\begin{equation}
+ s_{a,K}(G)=\max_{W\ \mathrm{qualifying}} |W|/n,\qquad
+ \boxed{\ \theta(\G)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                  \sup_{G\in\G}s_{a,K}(G).\ } \tag{1}
+\end{equation}
+First increase the test size $K$ at a fixed positive threshold.
+Then lower the threshold towards zero. The graph may vary with the
+scale. Both limits are monotone. Each vertex has equal weight in (1).
+For a comparison with metric sparsification under arbitrary measures,
+see \I{E9}.
+
+\sect{A finite illustration of Theorem 1}
+Draw $K_{3,3}$ as a hexagon with three opposite chords. Insert six
+orange vertices in two ways. Only marked points are vertices.
+\vspace{-5pt}\squarepair\vspace{-7pt}
+\key{Same cut cost}
+Both graphs have 15 edges. To form pieces of at most three vertices,
+cut seven edges. Four consecutive triples on the perimeter retain
+eight edges. No partition can retain more, since every piece is a
+forest and at least four pieces are needed.
+
+\key{Different selections}
+Set $a=1$ and $K=3$. In A, three consecutive orange vertices have
+at most two exits. An orange run with no green neighbour has none.
+A run of two attached at only one end has just one exit. Thus at most two
+orange vertices can be kept, one at each end. Both work with all six
+green vertices. In B, every connected triple contains a green vertex
+and has at least three exits. Singletons and pairs pass directly.
+
+\boxline{The finite scores are $s_{1,3}(A)=8/12$ and $s_{1,3}(B)=12/12$.
+Any finite family has $\theta=0$, since eventually the cutoff exceeds
+every graph order. Theorem 1 shows how the difference survives in growing
+families.}
+
+\sect{The zero case}
+A family is hyperfinite if for each $\epsilon>0$ a single $K$ suffices
+to break each graph into pieces of at most $K$ vertices by cutting
+at most $\epsilon n$ edges. Page 4 proves this is equivalent to $\theta=0$.
+\ptitle{3}{Three cut costs and a small cap}
+For fixed $K$, let $\Rset_K$ contain the nonempty connected vertex
+sets $A$ with $|A|\le K$. Give each such set weight $x_A\ge0$. Define
+\[
+  m_v=\sum_{A\ni v} x_A,\qquad
+  L(x)=\frac{1}{2n}\sum_{A\in\Rset_K}x_A|\bd A|.
+\]
+We use the finite conventions of Lov\'asz \I{E4}, equations (3), (5)
+and (8). Each undirected edge cut by a partition costs $1/n$.
+\begin{center}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lll@{}}
+\toprule
+Minimum of $L$ & Constraint at every vertex & Lov\'asz notation\\
+\midrule
+$F_K$ \enspace Fractional cover & $m_v\ge1$ & $\sep_K^{**}$\\
+$P_K$ \enspace Fractional partition & $m_v=1$ & $\sep_K^*$\\
+$S_K$ \enspace Partition & $m_v=1$ and integral $x$ & $\sep_K$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+Thus $F_K\le P_K\le S_K$. These costs quantify hyperfiniteness at
+each scale. A different question concerns the fraction of vertices that
+can carry some positive weight under boundary constraints.
+
+\sect{The response to a cap}
+For $a\ge0$ write
+\[
+  B_K(G,a)=\max\left\{\frac1n\sum_v h_v:\quad 0\le h_v\le a,\quad
+          \sum_{v\in A}h_v\le|\bd A|\quad(A\in\Rset_K)\right\}.
+\]
+The constraints are the ones behind Lov\'asz's duality. In finite graphs
+$B_K(G,D)=2F_K(G)$ by linear programming duality, since singletons
+already imply $h_v\le D$. Exact fractional partitions instead have
+a dual with unrestricted signs. For $a,b>0$ the comparison in \I{G2} gives
+\begin{equation}
+      s_{a,K}(G)\le B_K(G,a)/a\le s_{b,K}(G)+2b/a. \tag{2}
+\end{equation}
+For the first inequality use $h=a\mathbf 1_W$ and test $A\cap W$.
+For the second, repeatedly remove a violating set of at most $K$
+vertices at threshold $b$ in the remaining graph. Charge each edge
+between final parts to the earlier removal. At most $bn$ edges
+need be charged. The original boundaries of the removed sets
+sum to at most $2bn$. On the remainder use the cap.
+
+\boxline{Let $B(a)=\lim_{K\to\infty}\sup_{G\in\G}B_K(G,a)$. Since
+$B(0)=0$, taking $b=a^2$ in (2) gives the right derivative
+$\displaystyle B'_+(0)=\theta(\G)$. The value at $D$ gives twice the
+limiting fractional cover cost.}
+
+For the two graphs on p.~2, $B_3(G,1)$ is $5/6$ in A and $1$ in B.
+In A give green vertices weight one and orange vertices $2/3$.
+Two disjoint orange triples bound the total orange weight by four.
+Every connected set of size at most three containing green has at least three exits.
+
+\sect{Why a derivative detects mass}
+After division by $a$, each vertex contributes at most one unit. A region carrying a positive admissible weight $g$
+can use $\min\{g,a\}/a$, which tends pointwise to the indicator
+of $\{g>0\}$. In particular, the endpoint $B(D)$ and the initial slope $B'_+(0)$
+measure different features. The next theorem quantifies the difference.
+\ptitle{4}{The sharp range at a given cut cost}
+For $X$ equal to $F,P$ or $S$, define
+\[
+ c_X(\G)=\lim_{K\to\infty}\sup_{G\in\G} X_K(G),\qquad
+ \lambda_D=(D-2)/2 .
+\]
+These limits exist by monotonicity. Write $\theta=\theta(\G)$.
+\boxline{\key{Theorem 1}
+Fix an integer $D\ge3$. For families of maximum degree at most $D$,
+\[
+  0\le c_F\le c_P\le c_S\le \lambda_D\theta .
+\]
+If $c_F=0$ then $\theta=0$. Given $0<c\le\lambda_D$, every value
+$t\in[c/\lambda_D,1]$ occurs as $\theta$ with $c_F=c_P=c_S=c$.
+For fixed $D,c$, the sequences $(G_j)$ realizing these values consist
+of connected graphs of diverging girth, with identical degree counts
+at each index across all $t$. For each $X\in\{F,P,S\}$ and $K\ge1$,
+\[
+       \sup_{j\ge3} X_K(G_j)=\lim_{j\to\infty}X_K(G_j)=c+1/K .
+\]
+For $j\ge\max\{3,K\}$ the three finite optima are identical across
+all these sequences.}
+
+\sect{Proof of the bound}
+By (2), $a\,s_{a,K}\le B_K(G,D)=2F_K$ for $0<a\le D$.
+Hence $c_F=0$ implies $\theta=0$. For the other direction peel at
+threshold $a$ as on p.~3. All removed sets have size at most $K$,
+and the cost of separating them is at most $an$ edges. Write $W$ for
+the surviving qualifying set. Every component of $G[W]$ has more
+than $K$ vertices.
+
+In each component root a spanning tree. While it has more than $K$
+vertices, take a deepest vertex with a descendant subtree of size
+greater than $K$, counting the vertex itself. Each child subtree has
+size at most $K$. A largest one has at least $K/D$ vertices.
+Cut it off and continue on the remainder. At most $D|W|/K$ tree
+edges are lost. There were at most $|W|/K$ trees, so we retain at
+least $|W|-(D+1)|W|/K$ edges inside the resulting pieces.
+Since $G[W]$ has at most $D|W|/2$ edges,
+\begin{equation}
+  S_K(G)\le a+\bigl(\lambda_D+(D+1)/K\bigr)s_{a,K}(G). \tag{3}
+\end{equation}
+Take the supremum, then $K\to\infty$, then $a\downarrow0$.
+This also proves the zero criterion on p.~2 since $c_S=0$
+is hyperfiniteness. The same proof with $D=2$ gives $c_S=0$.
+For $D\ge3$ the next two pages prove sharpness.
+
+\begin{center}
+\begin{minipage}{.43\linewidth}\centering
+\begin{tikzpicture}[x=4.4cm,y=2.35cm,font=\small]
+\fill[light] (0,0)--(1,1)--(0,1)--cycle;
+\draw[slate,->] (0,0)--(1.19,0) node[right] {$c/\lambda_D$};
+\draw[slate,->] (0,0)--(0,1.22) node[left] {$\theta$};
+\draw[teal,line width=.9pt] (0,0)--(1,1)--(0,1);
+\draw[teal,densely dotted] (0,0)--(0,1);
+\draw[rust,very thick] (.5,.5)--(.5,1);
+\foreach \p in {(.5,.5),(.5,1)}\fill[rust]\p circle(2.4pt);
+\fill[teal] (0,0) circle(2.4pt);
+\node[left] at (0,1){$1$};
+\node[below left] at (0,0){$0$};
+\node[below] at (.5,0){$1/2$};
+\node[below] at (1,0){$1$};
+\draw[slate,dashed] (.5,0)--(.5,.5);
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.51\linewidth}
+\scap{\textbf{Admissible pairs.} The shaded triangle includes its sloping
+and top edges for positive cost. At zero cost only the origin is possible.
+The vertical segment marks the example with limiting proportions
+$1/2$ each of degrees $D$ and two.}
+\end{minipage}
+\end{center}
+\ptitle{5}{A construction that preserves all three costs}
+Fix $0<\alpha=c/\lambda_D\le1$ and $\alpha\le t\le1$. The proportion of
+degree-$D$ vertices will tend to $\alpha$. The placement of the
+remaining vertices, all of degree two, controls $t$.
+
+\sect{A regular graph with long divisible cycles}
+For $j\ge3$ put $L=j!$. Choose a connected simple $D$-regular graph
+$H_j$ of girth greater than $j$ with a spanning union of disjoint
+cycles, each of length divisible by $L^2$. Write $m=|V(H_j)|$
+and $r$ for the number of cycles in this union.
+
+Here is an elementary construction. Use all words of length at most
+$j$ in $D$ letters without equal consecutive letters. For each
+letter, swap every word with its extension by that letter whenever
+the extension is allowed. Fix unpaired words. Each permutation is
+an involution. No nonempty reduced product of length at most $j$ is
+the identity, as can be seen by applying its letters in order to the
+empty word. The Cayley graph of the generated finite group is simple,
+connected, $D$-regular and has girth greater than $j$. The first two
+edge colours give a spanning union of cycles.
+
+Orient these cycles and lift the graph to $L^2$ layers indexed modulo
+$L^2$. On one selected edge of each cycle, advance one layer along
+the orientation, reversing the shift in the other direction. All
+other edges preserve the layer. One lap reaches the next layer,
+so the lift is connected and the selected cycles have their lengths
+multiplied by $L^2$. A cycle projects to a nonbacktracking closed
+walk, so girth does not decrease. In particular $r\le m/L^2$.
+
+\sect{Distribute some subdivisions and concentrate the rest}
+Insert $h$ new vertices along edges of the selected cycles. Set
+\[
+ h=L\left\lceil\frac{(\lambda_D-c)m+r}{cL}\right\rceil,\qquad
+ w=L\left\lfloor\frac{(t-\alpha)m}{\alpha L}\right\rfloor .
+\]
+Thus $0\le w\le h$ and $c(m+h)\ge\lambda_D m+r$. The extra allowance
+of one per cycle will handle every $K$. Distribute $w$ vertices first. Put $\lfloor w/m\rfloor$
+on every cycle edge, then one extra on each of $w\bmod m$ distinct
+edges. Take full cycles and then a multiple of $L$ edges on one
+last cycle. Put all $h-w$ remaining vertices on one distinguished
+cycle edge. Every resulting cycle length stays divisible by $L$.
+
+\sect{The cost calculation}
+Call the graph $G_j$ and write $n=m+h$. For $K\le j$ every connected $A$ of size at
+most $K$ is a tree. Consequently
+\[
+ |\bd A|=2+\sum_{v\in A}(\deg v-2)
+     \ \ge\ \sum_{v\in A}(\deg v-2+2/K).
+\]
+The summands are nonnegative. Summing with any fractional cover
+gives $F_K\ge\lambda_D m/n+1/K$. Partition each enlarged cycle
+into consecutive $K$-vertex paths. Equality holds on each path,
+so $F_K=P_K=S_K=\lambda_D m/n+1/K$.
+
+\scap{The first step adapts the finite word construction in \I{K2}.
+Subdivision preserves connectivity and cannot reduce girth.}
+\ptitle{6}{Why the expanding fraction can vary}
+\sect{The supremum includes every initial term}
+For arbitrary $K$, partition each enlarged cycle of length $\ell$
+into $\lceil\ell/K\rceil$ consecutive pieces. This gives at most $n/K+r$
+pieces and keeps at least $n-n/K-r$ edges in total. The graph has
+$n+\lambda_D m$ edges, so
+\[
+       S_K(G_j)\le \frac{\lambda_D m+r}{n}+\frac1K\le c+\frac1K .
+\]
+Since $r/m\le L^{-2}$ and $L/m\le L^{-1}$, the rounding formulas give
+$m/n\to\alpha$ and $(m+w)/n\to t$. For fixed $K$ the equalities on
+p.~5 now give the matching limits, hence also the suprema. Letting
+$K$ grow yields $c_F=c_P=c_S=c$.
+
+\sect{The distributed portion qualifies}
+Remove the internal vertices of the distinguished edge's replacement
+path, leaving $W$. Every other cycle edge received at most
+$M=1+\lceil (1-\alpha)/\alpha\rceil$ new vertices. Thus
+$|W|=m+w+O_\alpha(1)$. Consider a nonempty connected $A\subseteq W$
+with $|A|\le j$ containing $u$ original vertices. It induces a tree.
+At most two incidences have been lost to the removed path, so
+\[
+                 |\bd_W A|\ge 2+(D-2)u-2=(D-2)u .
+\]
+If $u>0$, every run of new vertices in $A$ touches an original
+vertex in $A$. There are at most $2u$ such runs, each of length at
+most $M$. If $u=0$, the whole set is a path of length at most $M$
+in vertices and has two exits in $W$. Thus $W$ qualifies through
+size $j$ at the fixed positive threshold
+\[
+                 a_0=\min\{(D-2)/(1+2M),\,2/M\}.
+\]
+This proves $\theta\ge t$.
+
+\sect{The concentrated portion cannot add positive mass}
+Fix $a>0$ and choose an integer $q>2/a$. At cutoff $K\ge q$, a
+qualifying set cannot contain $q$ consecutive internal vertices of
+the distinguished path. A shorter retained run that reaches neither
+original endpoint has zero boundary in the retained set. Thus at
+most $2(q-1)$ internal vertices can be kept. The retained fraction
+is at most $(m+w+2q)/n$. A fixed finite prefix has no nonempty
+qualifying set once $K$ is large. Taking the limits in (1) gives
+$\theta\le t$. This completes the proof of Theorem~1.\proofend
+
+\boxline{\key{Scope}
+The three cost curves agree. Rooted neighbourhood laws and
+individual costs for $K>j$ may differ. The suprema and the estimates for $\theta$ persist along any subsequence, hence along
+a locally convergent one by bounded degree.}
+
+\sect{What the cut locations retain}
+Elek's combinatorial cost also stays fixed at $1+c$ by the large-girth
+theorem \I{E7}. Locations tell us more. Choose optimal partitions at
+each $K$ and count the vertices within distance $R$ of a cut edge.
+By \I{G2}, Theorem 3, the supremal fraction over the family recovers
+$\theta$ on taking first the lower or upper limit in $K$, then
+$R\to\infty$. Optimal partitions satisfy its stability condition.
+\ptitle{7}{What a local observer can miss}
+In the binary model of \I{K1}, each site produces a bit from the
+current frame and fresh independent site seeds within distance $R$.
+Neighbouring sites may use overlapping seeds. Independent flips of
+probability $0<p<1/2$ finish each step. No other state persists.
+Let $J$ be the stationary law of consecutive frames $(X,Y)$ and
+$J^{\mathsf T}$ the law of $(Y,X)$. With logarithms in base two put
+\[
+  h(p)=-p\log_2p-(1-p)\log_2(1-p),\quad C_p=1-h(p),\quad
+  \Gamma_p=(1/2-p)\log_2\frac{1-p}{p}.
+\]
+The following rates are separate optima per site. For the first two
+rows take the supremum over admissible rules and graphs, let the
+observation width $k$ increase, then take the supremum over fixed
+finite radii $R$. All site and graph counts include unused vertices.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Stationary experiment in \I{K1}, Theorem 1 & Optimum\\
+\midrule
+All two-frame panels on at most $k$ sites are invariant under reversal.
+Measure $D_{\rm KL}(J\Vert J^{\mathsf T})/n$. & $\theta\Gamma_p$\\
+Every adaptive recording of up to $k$ distinct sites per frame yields
+independent fair bits. Measure $I(X;Y)/n$. & $\theta C_p$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The same work treats entropy-rate ambiguity and minimax prediction.
+Divergence measures time asymmetry in bits. A heat interpretation
+requires a physical model.
+
+\sect{Two laboratories and a stored message}
+In \I{K3} a global decoder reads one message after a fixed delay $T$,
+with unrestricted preparation, vanishing error and local independence
+of consecutive snapshots. Under uniform stationarity the reliable rate is
+$\theta [1-h(p_T)]$, where $p_T=(1-(1-2p)^T)/2$. Optimizing the
+stationary law gives $\theta C_p$. The radius may depend on the target
+accuracy and the deadline. The formulas give no guarantee at growing $T$.
+
+In the panel setting of \I{K4}, the stationary pair looks independent on
+every bounded panel in the limit. With shared randomness for the
+simulator and arbitrary external inputs, $\theta C_p$ is both the
+first-order worst-case simulation budget and the best transmission
+rate in forward bits per site.
+
+\boxline{\key{A change of resources}
+An internal common signal changes the model. With $k^2$ fresh shared
+fair bits per step, both paths and isolated sites can attain $C_p$ for
+hidden one-step memory despite $\theta=0$ \I{K5}. A sublinear hard
+bit budget $o(k)$ preserves the original one-step formula.}
+\sect{Where does the information sit?}
+Let $\mu$ be the limit law of neighbourhoods around a uniform root.
+Write $\Core$ for the complement of its largest invariant hyperfinite
+part \I{K2}, so $\mu(\Core)=\theta$. Weight each site's chain-rule term $I(X;Y_v\mid Y_{u},\,u\prec v)$ by a bounded nonnegative function
+$f$ of its rooted neighbourhood. In the moving-observer model,
+\I{G1}, Theorem 28, gives the optimum normalized by $n C_p$ as
+$\int_{\Core} f\,d\mu$. The weighting identifies where the one-step contribution lies.
+\ptitle{8}{How a separator limits a code}
+A binary classical code on $G$ is specified by predicates supported in
+balls of radius $R$, with one bit per vertex. A stabilizer code uses
+one qubit per vertex and commuting Pauli generators supported in such
+balls. Its distance is the least weight of a nontrivial logical Pauli.
+For classical codes use minimum Hamming distance. Put $k=\log_2
+|\mathcal C|$ in the classical case, and let $k$ count logical qubits
+in the stabilizer case.
+
+\sect{Three different graphs and cuts}
+The host $G$ records available connections. The check connectivity
+graph $H$ joins two sites used together by some check. Its edges
+have host length at most $2R$. A Tanner graph instead joins checks to
+sites. The balanced vertex separator profile of \I{E12} maximizes over
+subgraphs of $H$ of bounded order. It constrains code distance and
+dimension. The edge costs on p.~3 concern partitions of the host itself.
+
+\sect{A common finite bound}
+Let $b_R$ be the largest size of a radius-$R$ host ball. Peel as on p.~3
+with threshold $a$ and cutoff $K$. Write $W$ for the remainder and
+$A_i$ for the removed pieces. Put
+\[
+   I_i=\{v\in A_i:B_R(v)\subseteq A_i\},\qquad I=\bigcup_i I_i .
+\]
+Each site outside $W\cup I$ lies within $R$ of a crossing endpoint,
+so $n-|I|\le |W|+2an b_R$. A check meeting $I_i$ has its centre
+inside $A_i$. Hence it meets at most one interior.
+\begin{equation}
+          d>K\qquad\Longrightarrow\qquad
+          k/n\le s_{a,K}(G)+2a b_R . \tag{4}
+\end{equation}
+\key{Classical proof}
+Two words agreeing off $I$ must coincide. Otherwise replacing one
+differing interior by the other word's restriction gives a valid word
+at distance between one and $K$. Thus the complement determines
+the word.
+
+\key{Stabilizer proof}
+A logical Pauli supported on $I$ would split over the $I_i$.
+Each restriction commutes with every generator, since no generator
+touches two interiors. Each restriction has weight below $d$, hence
+is a stabilizer up to phase. Their product is trivial as a logical
+operator. By the cleaning lemma \I{E10}, all $4^k$ logical Pauli classes
+therefore have representatives off $I$, which supports only
+$4^{n-|I|}$ Paulis modulo phases.\proofend
+
+\scap{This is the standard correctable-region argument applied to a
+peeled host. Compare \I{E11}, \I{E12} and \I{E13}. For general commuting
+projectors the union lemma in \I{E11} has an extra boundary hypothesis.
+Equation (4) uses the stabilizer restriction argument.}
+
+\sect{What a balanced separator adds}
+If every subgraph of $H$ on $m$ sites has a separator of size
+$O(m^\gamma)$, $0<\gamma<1$, leaving two sides of size at most
+$2m/3$, recursion stops below distance $d$. This yields bounds
+depending on $d$ itself. For instance \I{E12}, Theorem 16, bounds
+quantum LDPC distance by a constant times the separation profile
+at full order. Equal host edge costs in Theorem 1 do not assert equal
+balanced profiles of the check graphs.
+\ptitle{9}{When the upper bound is attained}
+For each coding model optimize $k/n$ over codes of distance $d>K$
+and over the prescribed hosts. Let $K\to\infty$ at fixed $R$, then
+take the supremum over finite $R$. Denote the resulting rates by
+$\CS,\QSt$ and $\QCss$, the last for stabilizers with separate $X$
+and $Z$ checks. Subsequence selection is allowed.
+By (4) all three rates are at most $\theta$.
+
+\sect{A classical equality and a quantum obstruction}
+Theorem 1 of \I{K1} gives $\CS(\G)=\theta(\G)$. Its local matrix
+construction uses few parity checks on most of a qualifying region
+while keeping all sufficiently small column sets independent in the
+check matrix. This excludes low-weight words. The check radius may
+increase as the target rate approaches the supremum.
+
+Let $\mathcal T=(T_j)$ be regular of a fixed degree at least three
+and of diverging girth, the length of a shortest cycle. Small sets
+induce forests, so $\theta(\mathcal T)=1$. The product manuscript
+\I{K6} gives $\QSt(\mathcal T)=0$. Commutation imposes a further
+restriction. On the Cartesian product, whose edges change only one
+coordinate at a time, its Theorem 1 gives
+\[
+ \QCss(\G\square\mathcal T)=\QSt(\G\square\mathcal T)=\theta(\G)
+ \qquad(\G=(G_j),\ G_j\square T_j\text{ paired by index}).
+\]
+The product rate divides by \emph{all} physical qubits. The
+hypergraph product of Tillich and Z\'emor \I{E14} supplies the coding construction
+used in this setting. The converse must cover every admissible local
+stabilizer presentation. See also the geometric precedents \I{E15}.
+
+\sect{Two endpoints with the same cut costs}
+Take the construction of Theorem 1 with $D=3,\ \alpha=1/2$.
+For each $K$ all three cost suprema equal $1/4+1/K$. The table
+combines Theorem 1 with \I{K1} and \I{K6}, under their respective
+hypotheses. The information rates are in bits per site.
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Quantity & $t=1/2$ & $t=1$\\
+\midrule
+Classical local code rate & $1/2$ & $1$\\
+Hidden memory at $p=0.1$, one step & $0.2655$ & $0.5310$\\
+Hidden time asymmetry at $p=0.1$ & $0.6340$ & $1.2680$\\
+Stabilizer rate on $G_j$ alone & $0$ & $0$\\
+Stabilizer rate on $G_j\square T_j$ & $1/2$ & $1$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+\scap{Both single-host sequences have diverging girth, so the high-girth
+obstruction of \I{K6} applies even without regularity. The quantum
+statements concern growing distance. A fixed device at distance three
+requires a separate analysis.}
+
+\sect{A geometric prediction without a code}
+In \I{G3}, $\theta$ is also the proposed worst fraction of roots whose
+neighbourhoods fail to match under the best single bijection. Require
+arbitrarily close local statistics on equal-size graphs of bounded degree,
+one from the family, before increasing the radius to be matched. This
+extends the hyperfinite setting of Newman and Sohler \I{E7}.
+\ptitle{10}{Related work and points of comparison}
+\sect{Hyperfiniteness, expansion and graph limits}
+\begingroup\small\setlength{\parskip}{5.5pt}
+\here{E1} G. Elek, \arx{1204.0449}{Finite graphs and amenability},
+Propositions 2.2--2.3, on expansion in restrictions. See V. Kaimanovich,
+\href{https://doi.org/10.1016/S0764-4442(97)89093-3}{Amenability,
+hyperfiniteness, and isoperimetric inequalities}.
+
+\here{E2} O. Schramm, \arx{0711.3808}{Hyperfinite graph limits},
+Theorem 1.1, transfers hyperfiniteness between a sequence and its local limit.
+
+\here{E3} D. Aldous and R. Lyons, \arx{math/0603062}{Processes on
+unimodular random networks}, \S8. O. Angel, T. Hutchcroft,
+A. Nachmias and G. Ray, \arx{1501.04677}{Unimodular hyperbolic
+triangulations}, Theorem 3.2.
+
+\here{E4} L. Lov\'asz, \arx{1709.03179v2}{Hyperfinite graphings and
+combinatorial optimization}, \S2 and Theorem 16, Corollary 17.
+These include numerical separation costs and boundary weights.
+
+\here{E5} H. Jard\'on-S\'anchez, S. Mellick, A. Poulin and K. Wr\'obel,
+\arx{2502.11622v2}{Exactness and the topology of the space of invariant
+random equivalence relations}, Definition 2.2, Theorem 2.3 and
+Proposition 5.4. Compare H. Sako, \arx{1208.5642}{A generalization of
+expander graphs and local reflexivity of uniform Roe algebras}, Definition 2.4.
+
+\here{E6} C. Conley, D. Gaboriau, A. Marks and R. Tucker-Drob,
+\arx{2104.07431v3}{One-ended spanning subforests and treeability of
+groups}, proof of Theorem 2.1, p.~17, and Theorem 2.14.
+
+\here{E7} G. Elek, \arx{math/0608474}{The combinatorial cost},
+Theorem 1.1. See also I. Newman and C. Sohler,
+\href{https://doi.org/10.1137/120890946}{Every property of hyperfinite
+graphs is testable}, Theorem 3.1.
+
+\here{E8} A. Tserunyan,
+\arx{1805.02607v9}{Pointwise ergodic theorem for locally countable quasi-pmp graphs},
+Definition 6.4 and Proposition 6.5. The hyperfinitizing vertex-price
+is the infimum of the mass one can delete to leave a hyperfinite induced
+graph. It allows cuts within components. In the local limit, $\theta$
+is the minimum when only whole components may be removed.
+
+\here{E9} X. Chen, R. Tessera, X. Wang and G. Yu,
+\arx{0711.2093v1}{Metric sparsification and operator norm localization},
+Definitions 3.1--3.2. They seek separated pieces of bounded diameter
+capturing a fixed fraction of every finite positive measure. In (1)
+each vertex of the host has the same weight.
+
+\sect{Codes and separators}
+\here{E10} S. Bravyi and B. Terhal,
+\arx{0810.1983}{A no-go theorem for a two-dimensional self-correcting
+quantum memory based on stabilizer codes}, Lemma 1 and Theorem 1.
+
+\here{E11} S. Bravyi, D. Poulin and B. Terhal, \arx{0909.5200}{Tradeoffs
+for reliable quantum information storage in 2D systems}, Lemma 2
+and the two-dimensional $kd^2=O(n)$ tradeoff.
+
+\here{E12} N. Baspin and A. Krishna, \arx{2106.00765}{Connectivity
+constrains quantum codes}, Lemma 5, Definition 9, Theorems 16 and 23.
+See N. Baspin, V. Guruswami, A. Krishna and R. Li,
+\arx{2307.03283}{Improved rate-distance trade-offs for quantum codes
+with restricted connectivity}.
+
+\here{E13} N. Baspin, \arx{2309.16411}{On combinatorial structures in
+linear codes}, Lemma 14 and Proposition 19, for the separated-region
+bound and a classical construction via locally embedded expanders.
+
+\here{E14} J.-P. Tillich and G. Z\'emor, \arx{0903.0566}{Quantum LDPC
+codes with positive rate and minimum distance proportional to $n^{1/2}$},
+Proposition 14 and Theorem 15.
+
+\here{E15} M. Hastings, \arx{1201.3387}{Trivial low energy states for
+commuting Hamiltonians, and the quantum PCP conjecture}, \S III. M. Freedman and M. Hastings,
+\arx{1301.1363}{Quantum systems on non-$k$-hyperfinite complexes},
+Theorems 2.3 and 2.7.
+\endgroup
+
+\scap{The \companion{review/paper.pdf}{companion review} gives separating
+examples for vertex-price on p.~3 and metric sparsification on p.~14.
+Pages 9--11 compare the coding hypotheses.}
+\ptitle{11}{Sources for the rate formulas and proofs}
+\sect{The geometric interpretation}
+A local limit records the distribution of each fixed-radius neighbourhood
+of a uniformly chosen root. An invariant event is unchanged when the
+root moves within its component. On a hyperfinite event one can
+partition into bounded cells with arbitrarily small expected crossing
+degree using random partitions that obey mass transport \I{E3}.
+Schramm \I{E2} and Elek \I{E1} relate hyperfiniteness to local limits.
+
+For a locally convergent sequence, Theorem 1 of \I{K2} identifies
+$\theta$ with the mass outside the largest such invariant hyperfinite
+event. For a family, take the supremum over its local limits. A related
+measured decomposition occurs in \I{E6}. Allowing deletions within
+components leads to Tserunyan's vertex-price \I{E8}. Theorem 2 of \I{K2}
+bounds disagreement on \emph{which} vertices finite procedures retain.
+
+\sect{Papers cited in the text}
+\begingroup\small\setlength{\parskip}{6.6pt}
+\here{K1} \Z{25321004}{How much irreversibility can local observations miss?}
+Theorem 1 gives the rates for time asymmetry, hidden memory and classical
+local codes.
+
+\here{K2} \Z{25456852}{A canonical core for local expansion}.
+Theorems 1--2 give the mass identity and finite comparison above.
+
+\here{K3} \Z{25330732}{The cost of hidden memory on graphs}, v2.
+Theorems 1, 7 and 8 treat storage at a fixed deadline and the role of stationarity.
+
+\here{K4} \Z{25416430}{What does the graph decide?}
+For simulation and transmission we use Theorem 1 of the
+\doc{hidden-channel-replacement/paper.pdf}{revised manuscript}, v2.
+
+\here{K5} \Z{25448845}{When does shared randomness change what a graph can hide?}
+Theorems 1 and 10 study a signal shared inside the device.
+
+\here{K6} \Z{25558421}{Local stabilizer codes on graphs and their Cartesian products}.
+Theorem 1 and Proposition 10 give the product rate and its finite converse.
+
+\here{G1} \doc{cycle-observations/paper.pdf}{When do short cycles predict the next frame?}
+Theorems 25 and 28 locate the core and its contribution to one-step memory.
+
+\here{G2} \doc{separation/article/paper.pdf}{Separating graphs and graphings}.
+Equation (2) compares the capped programs. Theorems 3--5 distinguish
+the location of cuts from their cost.
+
+\here{G3} \mdoc{\aref}{local-agreement/paper.pdf}{Can one bijection match the local views?}
+Theorem 1 of this manuscript concerns a single global matching.
+\endgroup
+
+\sect{Reproducibility}
+The \href{\Proj}{Kernel R repository} contains the wider project.
+The \companion{check.py}{finite checks} and \companion{checks.txt}{results}
+cover the twelve-vertex example, 154,984 connected sets in 44 instances
+and 14,472 cutoffs on 90 further graphs.
+
+\boxline{\small\key{Research roles and AI use}
+Nicolas Breuillaud coordinates Kernel R and proposed this comparison
+and its priority review. ChatGPT (OpenAI) developed the sharp-range
+argument, drafted the paper, reviewed sources and wrote the finite
+checks. The wider project also uses Claude (Anthropic).
+This paper awaits independent review and has no Lean formalization.}
+\end{document}
