@@ -4,6 +4,8 @@
 
 [Main paper, 21 pages](paper.pdf) · [LaTeX](paper.tex) · [What every membership circuit must do, 14 pages](circuits.pdf) · [LaTeX](circuits.tex) · [Layout](layout.tex)
 
+[Correct only on the promise, 22 pages](promise.pdf) · [LaTeX](promise.tex) · [Supplement checks](promise.js) · [Results](promise-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -27,6 +29,17 @@ $$
 For logarithmic $k$ each superpolynomial question survives the restriction. The two comparisons are separate. A bound on $R_k$ alone gives no such bound on $s_k$.
 
 The entire promise has at most $2^V60^m$ words, compared with at least $3601^m$ accepted words. Two polynomial-size CNFs can enclose membership with arbitrarily small inverse-polynomial error relative to the number of accepted words, even with controls fixed. They disagree everywhere on $\Pi_k$. The upper CNF accepts every well-formed rejection of cost greater than $60^{k-1}$. See [pages 18–20](paper.pdf#page=18) for the counting argument and a stronger tail estimate valid simultaneously over all fields.
+
+## Circuits correct only on the promise
+
+The [supplement](promise.pdf) keeps the host of [the earlier two-projection paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170). Write $n$ for the number of vertices in its cubic base and $N=\Theta(n)$ for the number of physical ports. Theorems A–C apply for **every** $1\le k\le n$, with completely arbitrary answers off $\Pi_k$.
+
+- **One connected set, pages 2–10.** Any verifier with at most $cn/\log n$ instructions has a literal projection for its existential predicate, using one fixed set of full variables for all data. Each rejection has residual cost $2^{\Theta_{\mathbb K}(N)}$ over every fixed finite field. The varying ports can avoid any prescribed sufficiently small fraction of the inputs.
+- **General circuits, pages 11 and 16–19.** Set $H(N)=(\log N)^3\log\log N$. A positive fraction of the ports each have $\Omega(N^2/H(N))$ paths to the output. Thus formulas need $\Omega(N^3/H(N))$ leaves. A separate count forces $6570n$ distinct input ports and at least $6570n+6(n+2)-O(1)$ binary AND and OR gates even with free complements.
+- **Repetition, pages 12–15.** In negation normal form, take both children at AND and one child at OR. A port's load is its maximum number of occurrences in such a formal proof tree, counting both signs. A fixed load bound outside a sufficiently small fraction of ports forces $2^{\Omega(N/\log N)}$ nodes, including for decomposable circuits. Any polynomial-size circuit would have to exceed $(1/16-\delta)\log_2 N$ at a positive fraction of the ports for each fixed $0<\delta<1/16$.
+- **All displays on many supports, pages 20–21.** For specified host choices and sufficiently large constant cutoff or higher up to $n$, one linear circuit works on exponentially many supports despite exponential cost on every promised rejection there.
+
+Paths can share gates. Different ports can attain their maximum load in different trees. The unrestricted gate bound remains linear.
 
 ## A different host tests the proposed inference
 
@@ -58,8 +71,11 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The build checks all three manuscripts.
+
 ~~~sh
 sh verify.sh
+node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py
 ~~~

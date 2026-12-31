@@ -8,7 +8,7 @@
 
 [One cut in a regular host](../one-cut/paper.pdf) supplies the regular curriculum and elementary tests. [Two projections of the same memory test](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.pdf) compares two projected functions and gives the contraction used in the present lower bound. Its two images leave open what a circuit correct on the whole cube can imply. The present comparison changes the physical host. Sections 15–20 return to a general statement for each original host separately.
 
-Earlier Kernel R working notes on rank and membership supplied the order-three block and the question about all finite fields. Pages 4–5 reproduce the required rigidity argument and use the blocks for a different purpose. A constant assembly determines readings at the outlets even when some variable names have split into different prescribed occurrences. The two papers here can be read without those working notes.
+Earlier Kernel R working notes on rank and membership supplied the order-three block and the question about all finite fields. Pages 4–5 reproduce the required rigidity argument and use the blocks for a different purpose. A constant assembly determines readings at the outlets even when some variable names have split into different prescribed occurrences. The main paper and its companion can be read without those working notes.
 
 ## Reading the first paper critically
 
@@ -29,4 +29,14 @@ Earlier Kernel R working notes on rank and membership supplied the order-three b
 - [Bova, Capelli, Mengel and Slivovsky](https://arxiv.org/abs/1411.1995) give exponential DNNF bounds for expander CNFs. [De Colnet and Mengel](https://ijcai.org/proceedings/2020/254) study approximation by deterministic DNNFs. Here rectangles may use different balanced cuts and may overlap. The mass bound uses a common distribution on distinct accepted words. The error convention in (4) is relative to their count.
 - For an arbitrary circuit, the context has one chosen hole. Other occurrences of the gate remain. Minimum certificates and actual proof trees give two different overlap parameters. The conflict argument in Sections 12–13 relates membership in an input set to actual bit flips. The example of equality shows why this necessary condition alone supplies no superpolynomial lower bound.
 
-The finite checks are described in [TESTS.md](TESTS.md). Independent human review and formal verification remain open.
+## Correct only on the promise
+
+Read [the supplement](promise.pdf) with the earlier [two-projection construction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.tex). Its statements concern the host from that construction. The host of Theorem 1 in the main manuscript here serves a different purpose.
+
+1. **One component, pages 2–9.** Check the two adjustments on a relay, the two extra sockets, the last nonzero charge and the unused vertices. The binary defect must move to disjoint families of copied faces. The parity mode preserves all four cells of each data pin when deleting other components. For the contraction, one table per retained block must serve every term and every source assignment.
+2. **Paths, pages 10–11.** The hardest table is chosen by counting. Its small circuit uses shared subfunctions. Apply Tal's parity composition lemma before excluding the most used ports. Paths, formal proof trees and physical gates give three different counts.
+3. **Repetition, pages 12–15.** A formal tree can include contradictory literals. An OR edge gets its own padding. A record determines the multiset in a piece by subtraction, irrespective of how a shared gate was reached. The matching must be induced in the full graph. The error statement requires a bound on the number of satisfied trees on negative inputs.
+4. **Gate and input counts, pages 16–19.** Check the three join presentations with noncommuting labels, the two extreme side positions, the probability per physical port and the order of gate elimination. The parity rectangle argument counts paths before applying constants. The final gate comparison allows unrestricted sharing.
+5. **All displays, pages 20–21.** The additional local choices of Theorem D matter. The common tie reading follows from connectivity after deleting the specified occurrences. For the four exceptional copies only their face readings must agree with one another. The bounded witnesses for the endpoint domains are needed for arbitrary promised displays.
+
+The [supplement script](promise.js) has [recorded output](promise-checks.txt). It exercises finite steps only. The original nine Python checks are described in [TESTS.md](TESTS.md). Independent human review and formal verification remain open.

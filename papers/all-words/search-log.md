@@ -16,4 +16,11 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Searched for expander CNFs, DNNFs, approximate knowledge compilation and rectangle covers. Compared [Bova et al.](https://arxiv.org/abs/1411.1995) and [de Colnet and Mengel](https://ijcai.org/proceedings/2020/254). The distinction between decomposability and determinism, the distribution and the error denominator all matter.
 - Searched for connected vertex sets under degree constraints and site percolation. The counting argument in Sections 18–20 derives both numerical bounds directly from the probability of one specified component and the number of line completions.
 
+## Supplement on the promise
+
+- Compared [Krivelevich and Nenadov](https://arxiv.org/abs/2503.06826) on universal minors in expanders. Section 5 gives the embedding argument it needs, including a forbidden set and a connected remainder with a movable defect.
+- Checked the formula measure and the composition with parity in [Tal, TR14-048, revision 1, Lemma 7.1](https://eccc.weizmann.ac.il/report/2014/048/revision/1/download/). Section 9 uses the lemma with a fixed table, a shared implementation of the table and a projection that can avoid the most used ports. The separate parity calculation in Section 15 uses the classical formula rectangle argument.
+- Compared [Jukna on Boolean read-$k$ circuits](https://arxiv.org/abs/2207.08701). The quantifier in Section 10 ranges over all formal trees, including inconsistent trees. Small degree in one monomial per prime implicant is a different condition.
+- Checked [Zwick's lower bound for unate binary gates](https://doi.org/10.1137/0220032) for the final zero-residue test in Section 15. Complements are free throughout the elimination argument.
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.
