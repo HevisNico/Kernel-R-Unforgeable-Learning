@@ -35,6 +35,11 @@ with $N$ ports. One can attain $m=\Theta(N)$ by choosing the host.
 The proof uses the recent bound of Xiao and Huang on accepting
 walks that read each data bit at most once.
 
+For ordinary Boolean circuits, a separate construction works
+on every input. It gives a sharp tradeoff between circuit size
+and the worst input's minimum proof width for a family of
+linear circuit size. See Theorem~10 and Corollary~11.
+
 \section{What can be chosen after seeing the input?}
 
 Even the set of gates to cut may depend on the proof.
@@ -845,6 +850,197 @@ mode keeps all eight varying ports per datum on the same
 component before specialization. This proves Proposition 9.
 \proofend
 
+\pg{One true gate per block on every input}
+
+We can dispense with the display bit altogether for an upper
+bound. This time consider an arbitrary Boolean circuit on $n_0$
+ordinary inputs with no promise. Use the proof graph of Section~3
+with one vertex per input bit. Omit constant leaves.
+
+\key{Theorem 10.}
+For each $1\le k\le n_0$, every $s_0$-gate circuit has an
+equivalent one of size
+\[
+ O\big(s_0+t\,2^k\big),\qquad t=\lceil n_0/k\rceil,
+\]
+such that on \emph{every} input the actual answer has a proof
+of treewidth at most $t+3$. In that proof deleting at most $t$
+gates, all true, leaves components with at most $k$ distinct
+inputs each. The component conclusion also holds for a proof
+using at most one occurrence of each gate.
+
+\sect{Two orders of evaluation}
+
+For one block of $j\le k$ bits let $D=2^j$. Compute the
+minterms $M_i=[\text{block}=i]$, $0\le i<D$, by prefix
+conjunctions in order from most to least significant bit.
+Use one binary gate per nonempty prefix, starting with the
+empty prefix equal to one. Compute the first two rows in
+increasing order of $i$, and the third in decreasing order.
+\[
+ \begin{aligned}
+ Q_i&=U_i\land M_i,& U_0&=1,\\
+ U_{i+1}&=U_i\land\neg Q_i,\\
+ T_i&=Q_i\lor T_{i+1},& T_D&=0.
+ \end{aligned}                                                    \tag{10}
+\]
+On block word $\alpha$ we have $U_i=[i\le\alpha]$,
+$Q_i=[i=\alpha]$ and $T_i=[i\le\alpha]$. In particular the
+first two rows are acyclic. The last $U_D$ need not be built.
+
+Decode the original bits from $W_i=T_i\land\neg T_{i+1}$,
+which also equals $[i=\alpha]$. Use the OR reductions in
+Section~13 to obtain every coordinate in $O(D)$ gates total.
+Wire these decoded bits into the old circuit, retaining signs.
+Crucially the decoder uses the $W_i$ even though the $Q_i$
+have the same truth tables.
+
+\pg{How both answers use the same selected gate}
+
+Fix the block word $\alpha$. Every request entering (10) is for
+a threshold $T_i$ at its actual value, possibly through a sign.
+It can be justified as follows.
+
+\begin{itemize}
+\item For $i\le\alpha$ follow true disjunctions up to $T_\alpha$
+and choose $Q_\alpha$ there.
+\item For $i>\alpha$ a false disjunction needs both children.
+All the resulting requests for $Q_l$, $l>\alpha$, use $U_l=0$.
+Follow $U_l$ back through zero predecessors to $U_{\alpha+1}$.
+There use $\neg Q_\alpha=0$. The tail $T_D$ is constant.
+\end{itemize}
+
+Thus all requests reaching data in the block pass through
+$Q_\alpha=1$. Below it, prove $M_\alpha$ true and $U_\alpha$
+true. The latter uses $Q_i=0$ for all $i<\alpha$. Use
+$M_i=0$, witnessed by the first bit differing from $\alpha$.
+In a false prefix, take the shorter prefix if it is already
+false and the new literal otherwise. This choice is consistent
+whenever two proofs use the same prefix.
+
+\sect{A four-bit example}
+
+\begin{center}
+\begin{tikzpicture}[x=.79cm,y=.73cm,font=\small]
+\foreach \i in {0,...,10}{
+\fill[navy] (\i,2.1) circle(1.7pt);
+\node[above,slate] at (\i,2.22) {\scriptsize $U_{\i}$};
+}
+\draw[navy] (0,2.1)--(10,2.1);
+\foreach \i in {1,...,8}{\draw[teal] (\i,2.1)--(4.5,.4);}
+\foreach \i in {9,10}{\draw[rust] (\i,2.1)--(9.5,.4);}
+\node[fill=mist,rounded corners=2pt,text=teal] at (4.5,.25){$x_1=1$};
+\node[fill=rust!9,rounded corners=2pt,text=rust] at (9.5,.25){$x_3=1$};
+\end{tikzpicture}
+\end{center}
+\scap{In the proof of $U_{10}$ for $\alpha=1010$, the eight
+words $0$ through $7$ fail first at bit 1. The words $8$ and
+$9$ fail first at bit 3. Each sloping line represents a path.
+The constant $U_0$ is included for orientation.}
+
+One can choose a justification once per gate, including at the
+original gates. Deleting the selected $Q_\alpha$ in each used
+block then separates the upper graph from every data vertex.
+This proves the component assertion even without copying.
+For treewidth we allow partial unfolding as in Section~3.
+
+\pg{A decomposition of the lower part}
+
+Unfold above the selected gates and share each selected gate
+with its proof. Below them, unfold all requests except for the
+identification of data leaves. After removing the selected
+gates the upper part is a forest.
+
+In one block let $P_d$ be the prefix gate of length $d$ for
+the true minterm $M_\alpha$. Below the cut there is a path of
+the $P_d$ with one edge to bit $x_d$ at each step. The other
+path consists of $U_1,\ldots,U_\alpha$. From $U_{i+1}$ for
+$i<\alpha$ there is a path through $Q_i$ and false prefixes
+to the first bit $d$ where $i$ and $\alpha$ differ. Interior
+vertices of all these paths are private by unfolding.
+
+\sect{Sweeping in bit order}
+
+The indices with first difference at $d$ form an interval.
+Their common prefix agrees with $\alpha$ up to $d-1$, then has
+zero where $\alpha$ has one, and their suffix is unrestricted.
+These intervals, possibly empty, occur in increasing order of
+$d$ as $i$ runs from zero to $\alpha-1$.
+
+Temporarily shorten each private path to a single edge.
+Sweep $d=1,\ldots,j$ with a bag containing $P_{d-1},P_d,x_d$
+and the current $U$ vertex, omitting constants. For every $i$
+in the interval add a bag with $P_d,x_d,U_i,U_{i+1}$,
+advancing the current vertex from $U_i$ to $U_{i+1}$. Carry the current vertex through empty intervals.
+This covers all edges and every vertex occurs consecutively.
+Bags have size at most four.
+
+Restore each shortened path by attaching bags of size at most
+three to a bag containing its endpoints, keeping one endpoint
+and sweeping the path from the other. Join the block and
+forest decompositions and put the selected gates in every bag.
+The width is at most $t+3$.\proofend
+
+\boxline{The selected gates transmit no variation in their
+values. Their identities specify the used blocks. The proof
+allowed to unfold above them can be much larger than the circuit.
+There is no bound here on circuit depth.}
+
+\pg{The optimum width as a function of size}
+
+For a Boolean function $J$ on $n_0$ ordinary input bits, put
+\[
+ {\cal W}(J,S)=
+ \min_{\substack{C\text{ computes }J\\ |C|\le S}}\ 
+ \max_{v\in\bits^{n_0}}\ 
+ \min_{\mathcal P\text{ proves }C(v)}
+                   \operatorname{tw}(\mathcal P).
+\]
+Proofs may copy gates. Equal input leaves must be identified.
+The circuit is chosen once. The proof may vary on every word.
+
+\key{Corollary 11.}
+There is a nonuniform family $J_m$ of linear circuit size on
+$n_0=m+\ell+1$ bits, with $m,\ell$ as in Section~4, and
+an absolute $K$ such that simultaneously for all $S\ge K n_0$,
+\[
+ {\cal W}(J_m,S)=
+ \Theta\left(1+\frac{n_0}{\log(2+S/n_0)}\right).                 \tag{11}
+\]
+
+Take $J_m(x,y,p)=[y=h(x)]\land[p=P(x)]$. Sections~6--8 apply
+directly, fixing $y,p$ in the proof and summing over them in
+(4). The sample is uniform in $x$ with its correct $y,p$.
+Deleting the $y,p$ vertices only decreases treewidth. For each
+circuit some positive input therefore gives the lower bound,
+including the constant term since every proof there has an
+edge. The verifier projection and the tables play no role here.
+
+For the upper bound apply Theorem 10 to the linear circuit
+with $k=\min(n_0,\lfloor\frac12\log(S/n_0)\rfloor)$.
+The overhead is $O(n_0\sqrt{S/n_0})$, so a sufficiently large
+fixed $K$ suffices. The resulting width proves (11).\proofend
+
+\sect{Back to physical ports}
+
+Use the $D$ coherent physical minterms of Section~15 in (10),
+building $U_D$ and setting $T_D=U_D$. This last threshold is
+true exactly if the block is inconsistent. Decode each physical
+literal $l$ by
+\[
+           \bigvee_{i<D:\,l(i)=1} W_i\ \lor\ (T_D\land l).
+\]
+The fallback preserves every physical word. On a coherent
+block a false fallback can always use $T_D=0$ through the
+selected gate. A true literal uses the ordinary disjunction.
+For a first difference one physical reading suffices. For a true
+bit test, attach its eight-literal tree at the edge $P_d x_d$
+of the sweep, keeping $x_d$ in its local bags after identification.
+Thus $O(s_0+\lceil m/k\rceil 2^k)$ gates suffice with one true
+selected gate per used block for either answer on every coherent
+display, treating the other ports as constants. No mode is
+needed.
+
 \pg{Scope and independent checks}
 
 \sect{What to verify first}
@@ -863,6 +1059,10 @@ copies of its proof. The upper bound allows partial unfolding.
 choosing the relative size of the core. The graph can vary
 with the verifier. On a given host use the smaller scale in
 Section~4.
+\item In Sections~18--21, the two threshold computations
+have the same values. Their order of evaluation lets a single
+true gate justify requests for either value. The grid estimate
+is used only for the matching lower bound.
 \end{enumerate}
 
 \sect{Dependencies and finite examples}
@@ -874,9 +1074,10 @@ The branching program here is sound on each fixed slice.
 We need the bound on the number of inputs with one suitable
 walk, including when there are other walks with repetitions.
 
-The scripts \texttt{active.py}, \texttt{dictionary.py} and
-\texttt{core.py} check finite examples of the mask construction,
-the two block decoders and the graph completion. These include
+The scripts \texttt{active.py}, \texttt{dictionary.py},
+\texttt{core.py} and \texttt{thresholds.py} check finite examples
+of the mask construction, the block decoders, the graph completion
+and the two orders of evaluation. These include
 all $65\,536$ physical words for two source bits in Section~15.
 Run \texttt{sh verify-active.sh} for an exact comparison with
 \texttt{active-checks.txt}. These checks leave the external

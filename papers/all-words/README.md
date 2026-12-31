@@ -8,7 +8,7 @@
 
 [What must shared gates remember?](sharing.pdf) (25 pages) · [LaTeX](sharing.tex) · [Checks](verify-sharing.sh) · [Results](sharing-checks.txt)
 
-[Which gates does a proof use?](active.pdf) (18 pages) · [LaTeX](active.tex) · [Checks](verify-active.sh) · [Results](active-checks.txt)
+[Which gates does a proof use?](active.pdf) (22 pages) · [LaTeX](active.tex) · [Checks](verify-active.sh) · [Results](active-checks.txt)
 
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
@@ -84,6 +84,9 @@ Here $m$ counts the data bits used to measure width. It is $\Theta(N/\log N)$ on
 | [10–12](active.pdf#page=10) | The same distribution also forces a size–entropy tradeoff for values of fixed shared gates. A record with $o(m)$ bits of information and a separate sound check per record requires superpolynomial check size if each assigned word admits a cut of $o(m/\log m)$ names as in Theorem 6. |
 | [13–15](active.pdf#page=13) | One selected gate per block can encode an entire assignment through its name. For every fixed $\lambda>0$, polynomial overhead suffices to admit a proof of width at most $\lambda m/\log m$ on every sample, preserving the original circuit on **all** $2^N$ words. The overhead degree can depend on $\lambda$. |
 | [16–17](active.pdf#page=16) | Completing the verifier graph to a cubic expander gives a linear scale for this choice of host. |
+| [18–21](active.pdf#page=18) | For any Boolean circuit on $n_0$ bits, an equivalent circuit with $O(s+\lceil n_0/k\rceil 2^k)$ gates admits a proof of width at most $\lceil n_0/k\rceil+3$ on **every input**. One true gate per used block suffices for both answers. |
+
+**An exact tradeoff up to constants.** Fix a size budget $S$. First choose the circuit, then take the worst input and the least width among proofs for that input. For a nonuniform family of functions with linear-size circuits, the optimal width is $\Theta(1+n_0/\log(2+S/n_0))$ for every $S\ge K n_0$ with a sufficiently large absolute $K$ (Corollary 11). The upper bound permits partial unfolding of the proof. The number of gates in a proof after unfolding can exceed the circuit size.
 
 The sharp width bound allows polynomial size. The programmed question remains in the projected image when all the auxiliary tests are fixed. The unrestricted size bound is still open.
 
@@ -117,7 +120,7 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The active-proof note has a further three checks. The build checks all five manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The active-proof note has four separate checks. The build checks all five manuscripts.
 
 ~~~sh
 sh verify.sh

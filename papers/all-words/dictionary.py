@@ -142,6 +142,18 @@ def physical_check():
         ok = any(terms)
         check(sum(terms) == int(word in patterns), "coherent block indicator")
         valid += ok
+        # Section 21 uses U_D as the terminal threshold. This adds
+        # a final case precisely for the inconsistent physical words.
+        remaining, selected = True, []
+        for term in terms:
+            selected.append(remaining and term)
+            remaining = remaining and not selected[-1]
+        thresholds = [remaining]
+        for entry in reversed(selected):
+            thresholds.append(entry or thresholds[-1])
+        thresholds.reverse()
+        decoded = [a and not b for a, b in zip(thresholds, thresholds[1:])]
+        check(decoded == terms and remaining == (not ok), "terminal threshold")
         for sign in (0, full):
             literal = word ^ sign
             ones, zeroes = 0, 0
@@ -152,10 +164,15 @@ def physical_check():
             first = ones | (0 if ok else literal)
             second = (full ^ zeroes) & (full if ok else literal)
             check(first == second == literal, "physical fallback")
+            third = literal if thresholds[-1] else 0
+            for i, hit in enumerate(decoded):
+                if hit:
+                    third |= patterns[i] ^ sign
+            check(third == literal, "threshold fallback")
             if ok:
                 check(ones == literal and zeroes == full ^ literal, "chosen entry")
     check(valid == 4, "number of coherent assignments")
-    print(f"Physical fallback on {1 << 16} words, {valid} coherent, both signs at 16 ports.")
+    print(f"Both physical fallbacks on {1 << 16} words, {valid} coherent, both signs at 16 ports.")
 
 
 def main():

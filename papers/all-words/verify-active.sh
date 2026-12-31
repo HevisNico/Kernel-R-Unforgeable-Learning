@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 temp=$(mktemp ./active.XXXXXX)
 trap 'rm -f "$temp"' EXIT
-for test in active dictionary core; do
+for test in active dictionary core thresholds; do
     echo "$test" >> "$temp"
     python3 -B "$test.py" >> "$temp"
 done
