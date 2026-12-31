@@ -1,0 +1,33 @@
+# Priority review · When do twenty periods force the rest?
+
+**27 December 2026 · Research note.** See the [search record](search-log.md) and [manuscript](paper.pdf). This is a targeted comparison. It gives no certificate of priority or independent validation.
+
+## Scope of the result
+
+Near a marked cubic in the specified open set, one can choose an integral basis of the invariant lattice so that **every** twenty-row period test on **one common nonzero** holomorphic two-form, allowed to vary up to scale, recovers the marked germ. Each choice of nineteen has a smooth 25-dimensional rank locus containing the 24-dimensional marked germ, with arcs losing exactly the remaining vanishing conditions. The equality for twenty concerns the determinantal analytic structure, including the comparison with the Hodge locus of the graph. The claim is local. The row count is optimal within this model of testing by a single common kernel.
+
+We found no statement combining these conclusions for this surface in the sources below. The numerical count by itself is expected once the transverse injection is known. The geometric part worth checking first is the injection in Lemma 4, already proposed in an earlier Kernel R manuscript.
+
+## Which results already exist?
+
+| Question | Closest work located | Consequence for this manuscript |
+| --- | --- | --- |
+| The cover and signs | [Voisin, §3](https://webusers.imj-prg.fr/~claire.voisin/Articlesweb/torelli.pdf), [Huybrechts, §§2–3](https://ems.press/content/serial-article-files/48563#page=12), [Bernardara et al., §3.1](https://arxiv.org/pdf/2402.08528#page=9) | The residual involution, even sixteen-node discriminant, the split of forms and the cohomology ranks belong to the starting geometry. |
+| Marked pairs and the discriminant | [Catanese, Theorem 3.3](https://www.mathe8.uni-bayreuth.de/de/team/prof-fabrizio-catanese-old/pdf/011.pdf#page=23) and [Catanese and collaborators, v4, Proposition 121](https://arxiv.org/pdf/2206.05492v4#page=107) | Existence of a cubic and a line for the even set is classical. Section 10 instead checks the differential of the marked family by lifting a symmetric presentation over the dual numbers. |
+| The dimension forty | [Ciliberto, §11, pp. 332–333](https://www.numdam.org/article/ASNSP_1982_4_9_2_287_0.pdf#page=47), [Huybrechts, §2.8 and Remark 2.8](https://ems.press/content/serial-article-files/48563#page=12) | The canonical image is on a rank-four quadric, since $\sigma^2=xz-y^2$ and $\sigma$ separates the general sheets. Ciliberto treats the smooth quadric in Theorem 11.5 and discusses the rank-four calculation without detailing it immediately before Theorem 11.6. Huybrechts records 24 parameters and $h^1(T_Y)\ge40$. Moduli dimension alone does not prove unobstructedness. |
+| The same surface within Kernel R | [Can twenty dimensions suffice?, pp. 3–10](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f665355760840738a40ab8fad6ac64ca31075a07/papers/fifty-two/paper.pdf#page=3) | Lemma 2 and Proposition 3 already propose the contraction, unobstructedness and the $24+16$ decomposition. Section 9 of this note additionally identifies the one-dimensional kernel on the branch curve. Both accounts come from the same project. |
+| Period differential of the nodal quotient | [Wang, Theorem 1.2 and reference 15](https://arxiv.org/pdf/1703.03324#page=2), crediting [Zhao](https://air.unimi.it/handle/2434/453882) for surfaces | The theorem is about effective equisingular families of nodal hypersurfaces. Once the involution disappears, this quotient description is no longer available. Lemma 4 detects directions transverse to the marked family. |
+| Extension from the Hodge filtration | [Lyu–Pan, v4, Theorem 1.2 and Corollary 1.3](https://arxiv.org/html/1610.03836v4#S1) | Their extension result assumes an injective infinitesimal Torelli map in the given degree and preservation of the filtration. The reduced data here concern one form up to scale and a selected list of rows. The proof uses the actual marked family and its odd transverse differential. |
+| Fixed deformation germ | [Manetti, Theorem I.52](https://arxiv.org/pdf/math/0507286#page=25) | With no holomorphic vector fields, the semiuniversal deformation is universal. The marked involution therefore acts on the base, and linearisation identifies its fixed germ. |
+| The lower bound | [Griffiths, Proposition 1.20](https://publications.ias.edu/sites/default/files/ontheperiodsII.pdf#page=11) and [Bruns–Vetter, Theorem 2.1](https://www.home.uni-osnabrueck.de/wbruns/brunsw/detrings.pdf#page=18) | The derivative and determinantal height inequality are standard. Rank at most four for an $s\times5$ matrix has codimension at most $s-4$ when nonempty. This gives $s\ge20$ even for arbitrary fixed flat cycles. No bound follows for other recognition procedures. |
+| One good basis | [Alexeev–Cahill–Mixon](https://arxiv.org/abs/1110.3548) and [Karp, Lemmas 2.29 and 3.3](https://arxiv.org/pdf/2110.02301#page=14) | The full spark property and the use of Pascal translation and leading minors have precedents. Existence also follows from Zariski density of the integral special linear group. Lemma 2 supplies a convenient simultaneous one-parameter recipe for two complex spaces. No priority claim is attached to the recipe. |
+| Numerical robustness | [Fickus–Mixon](https://arxiv.org/abs/1202.4525), [Lairez–Sertöz](https://arxiv.org/abs/2011.12316) | Stability after erasures is a recognised issue. Separation of individual periods of quartics over algebraic numbers is a different arithmetic question. Proposition 5 calculates a local maximum-norm ratio for the specific family of bases in (3). |
+
+## What should be challenged next?
+
+1. Check the conormal saturation at the vertex, the invariant generators at the branch points and the extension of the degree-16 odd section in (9). These establish the transverse rank and explain the missing tangential derivative.
+2. Check exactness and congruence of the graded presentation over the dual numbers. A reconstruction statement on closed points alone would leave an infinitesimal gap.
+3. Check both scheme inclusions for the flat graph class. Vanishing of individual periods on the reduced locus alone would be insufficient.
+4. For numerical work, start with the actual central period matrix and a moderate integral basis. Optimise the worst row norm only after checking rank on both spaces. No explicit good basis has been certified for an individual cubic by the finite checks.
+
+The twenty rows on this surface and the twenty comparisons of periods for a pair of cubics have distinct meanings. There is no construction of a bundle persisting on a transverse disc here.
