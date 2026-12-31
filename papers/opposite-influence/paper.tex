@@ -1,0 +1,789 @@
+\input{layout}
+\newcommand{\repo}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6562e70cb35a038d0a7692d040db133fb84b21ba/learning-manufacture/sgd-order/#1}{#2}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\cX}{\mathcal X}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+Same training trajectory,\\opposite data influence\par}
+\vspace{5pt}{\large\itshape What one deletion can reveal about order inside a minibatch\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}31 December 2026}
+\par
+\sect{Abstract}
+Did one training example raise or lower the probability of a given answer?
+Suppose we know the data, every batch as a set, every gradient used by the
+optimizer and every intermediate optimizer state. We delete the example,
+keep the survivors in their original relative order, close the gap and
+retrain from the same start. The sign of the answer can still depend on
+an order that the optimizer never used.
+
+\boxline{Take $k+1$ full batches of size $B=2^d$. One deletion in the first
+batch can produce at most $B^k$ different batch sequences. We attain the
+entire count with binary decisions in logistic regression. All $kd$ decisions
+can vary independently. The deleted row has zero gradient at every parameter.}
+
+For mean SGD the probability margin after deletion exceeds $0.05$ at
+every probe, with a step size proportional to $B$. For bias-corrected AdamW
+we attain the same count in exact arithmetic for almost every input scale.
+In a least-squares example with a uniform shuffle, the conditional
+entropy of replay classes on retained rows grows linearly on average.
+
+We give a small-step bound. With a fixed divisor, changing one boundary
+choice under smooth convex SGD has sharp worst-case order $\eta^2/B$
+in parameter distance. A short last batch can add a first-order term.
+We also compute the exact extrema of a linearized influence over compatible
+orders and separate historical replay from sampling its conditional law.
+
+\scap{Theory manuscript. The observation excludes the internal permutations
+and any information recovering them. The results concern a specific retraining
+rule. Independent review is pending.}
+
+\pg{Which information was lost?}
+
+Start with two full batches. The optimizer sees $\{a,b\}$ and then $\{c,d\}$.
+Compare two possible input streams. A vertical bar marks a batch boundary.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& Original stream & Delete $a$ and close the gap\\
+\midrule
+First history  & $a,b\mid c,d$ & $b,c\mid d$\\
+Second history & $a,b\mid d,c$ & $b,d\mid c$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two rows could trade places without changing one arithmetic
+operation in the optimizer if the implementation sorted each batch by identifier
+before computing its gradient. After deletion they can land in different
+steps. Sorting the new batches can no longer undo the difference.
+
+\sect{Observation and target}
+Rows have distinct identifiers. Their features may coincide. One epoch
+consists of ordered groups $G_1,\ldots,G_m$ of $B\ge2$ identifiers each.
+The stream is their concatenation in unknown internal orders $\pi_j$.
+The observer knows the labelled catalogue, group sets in order, initial
+state, schedule and deterministic training rule. The record includes all
+parameter vectors, aggregate gradients, optimizer moments and step indices.
+It may include individual gradients keyed by identifier.
+
+The update is invariant under permutations within a group, including any
+numerical reduction. Thus the whole record is constant over the product of
+internal permutations, by induction on the steps. We grant no random tape,
+loader state, ordered gradient log or timing information that distinguishes
+those permutations. All internal orders are allowed unless specified.
+\sect{One intervention throughout}
+Fix the identifier $i$ to be removed. Filter it out of the stream, cut the
+survivors into consecutive groups of width $B$ and keep the last $B-1$ rows
+as one group. Retrain from the initial state with the prescribed schedule.
+We call this \emph{stable deletion}. For a fixed scalar readout let $A$ be
+the original score and $C_i(\pi)$ the replay score. Our sign convention is
+\[
+             \Delta_i(\pi)=C_i(\pi)-A.
+\]
+A positive sign means the score rises upon removal. A sign is identified
+when it is the same on every compatible stream. Reversing the convention
+reverses both signs.
+
+\pg{How many answers can one removal have?}
+\key{Lemma 1 (the missing choices).}
+If $i\in G_u$, the possible sequences of replay sets are in bijection
+with the choices $F_j\in G_j$ for $u<j\le m$. Here $F_j$ is the first
+identifier of group $j$. Their number is $B^{m-u}$.
+
+\key{Proof.}
+For $u<m$ the group at step $u$ loses $i$ and receives $F_{u+1}$.
+Each later group loses its own first row and, unless last, receives the
+next first row. Conversely the intersection of replay group $j-1$ with
+$G_j$ recovers $\{F_j\}$. Every choice is possible. If $u=m$ only
+the last group shrinks.\proofend
+
+This is the single-request form of the earlier Kernel R
+\repo{deletion.md}{order count}. The number of different answers can be
+much smaller than the number of replay sequences. For instance, all orders
+can give the same top class even when exact scores differ.
+
+\sect{The decision question}
+Write $\sigma(t)=1/(1+e^{-t})$. A binary logistic model reports
+$\sigma(\ip{w}{q})$ at a probe $q$ and predicts positive above $1/2$.
+The loss on a signed row $x$ is $\log(1+\exp(-\ip{w}{x}))$.
+The sign of its label has been absorbed into $x$. Its gradient is
+$-x\sigma(-\ip{w}{x})$. No bias is trained.
+
+\boxline{\textbf{Theorem 2 (all the choices as decisions).}
+Let $k,d\ge1$ and $B=2^d$. For $k+1$ batches of size $B$ there are
+distinct rows and $kd$ probes of norm at most one in dimension $kd+2$.
+Delete the zero row in the first batch. For SGD with step $2B$, each of
+the $2^{kd}$ binary answer vectors occurs, with probability margin greater
+than $0.05$ at every probe. The corresponding signs of $\Delta_i$ also
+realize every vector. The claim holds with the actual last divisor or
+with divisor $B$ throughout.}
+
+Theorem 3 gives the decision count for AdamW. Neither result needs
+inversion of an exact real-valued network output. A reader gets just the
+threshold decisions. In the SGD construction all original probabilities
+are the same and strictly above $1/2$.
+
+\pg{A block of signs in each batch}
+Use $k$ disjoint coordinate blocks of dimension $d$, one filler coordinate
+$f$ and one readout coordinate $r$. We use the coordinate names also
+for their unit vectors. In the first group put $0$ and $B-1$ distinct
+positive multiples of $f$ of norm at most one. For each of the next $k$
+groups put a copy of
+\[
+             \cX=\{v/\sqrt d \mid v\in\{-1,+1\}^d\}
+\]
+on its own block, scaled by a common $a>0$. We take $a=1$ for SGD.
+Initially every block and $f$ are zero. The initial value on $r$ will
+be specified separately. No training row uses $r$.
+
+\sect{Before and after the shift}
+In the original training each block receives zero gradient at every
+step. Its own group sums to zero at the origin. In replay, let $x$ be
+the first unscaled vertex in one such group. Row $ax$ appears one step
+early. The other $B-1$ vertices appear at the next step. Every other
+row is orthogonal to the block. The denominator on the first step is $B$.
+On the second let $\rho$ be $B$ divided by the denominator. Thus $\rho=1$
+except possibly at the last step, where $\rho$ can be $B/(B-1)$.
+
+\key{A scalar identity.}
+Let $w$ on the block just before the second step be a nonnegative multiple
+of $x$ and put $z=a\ip{w}{x}$. For $y\in\cX$ write $r_y=\ip{x}{y}$ and set
+\[
+       D(z)=\sum_{y\ne x} r_y\tanh(zr_y/2).
+\]
+The two successive loss gradients on this block are
+\begin{equation}
+  -\frac{a}{2B}x,\qquad
+   \frac{a}{2B}\rho\big(1+D(z)\big)x.                  \label{pair}
+\end{equation}
+Indeed, by signed permutations fixing $x$, the vector
+$\sum_{y\ne x} y\tanh(zr_y/2)$ is parallel to $x$. Its inner product
+with $x$ is $D(z)$. Now use $\sum_{y\ne x}y=-x$ and
+$2\sigma(-v)=1-\tanh(v/2)$. This proves \eqref{pair}.
+
+The multiset of inner products does not depend on $x$. The opposite
+vertex contributes $\tanh(z/2)$, so $D$ increases strictly to the finite
+limit $D_\infty=\sum_{y\ne x}|r_y|$ as $z$ tends to infinity.
+
+\pg{A uniform margin for SGD}
+\key{Proof of Theorem 2.}
+Set $a=1$. At step size $2B$ the first update in \eqref{pair}
+puts the block at $x$. The second leaves it at
+\[
+                 -\big[\rho(1+D(1))-1\big]x.
+\]
+Later updates have zero gradient on this block. Each sign is therefore
+reversed. We need a lower bound on the magnitude of each coordinate.
+
+The average of $yy^\top$ over the vertices is $I_d/d$. Hence
+$\sum_{y\ne x} r_y^2=B/d-1$. Concavity of $\tanh$ on the positive
+half-line and $|r_y|\le1$ give
+\[
+   \frac{D(1)}{\sqrt d}\ \ge\
+   \tanh(1/2)\frac{2^d/d-1}{\sqrt d}
+          \ \ge\ \frac{\tanh(1/2)}{\sqrt2}.
+\]
+The last inequality follows by inspection for $d=1,2,3$ and from
+$2^d\ge d^2$ for $d\ge4$. Both choices of divisor have $\rho\ge1$.
+
+For each coordinate $e$ in any of the $k$ blocks use the unit probe
+$q_e=(e+r)/\sqrt2$. Set the initial value on $r$ to $\sqrt2/50$.
+The original logit is $1/50$. After replay it changes, in the direction
+opposite to the corresponding sign of $x$, by at least
+$\tanh(1/2)/2$. In particular its absolute value exceeds
+\[
+                   0.21>\log(11/9).
+\]
+Here $\tanh(1/2)>0.46$, for example by $\exp(1)>2.71$.
+Thus every replay probability lies below $0.45$ or above $0.55$.
+The $k$ first vertices are free and provide all $kd$ signs.\proofend
+
+\sect{Do we need a large step?}
+For any constant $\eta>0$, set $h=\eta/(2B)$. The same two updates
+give $hx$ and then $-h[\rho(1+D(h))-1]x$. Since $D(h)>0$, coordinate
+probes with zero start still give every sign and decision vector, now
+with an original tie. The magnitude on each coordinate is at least
+$hD(h)/\sqrt d$, independent of $k$. The choice $\eta=2B$ above also
+makes the margin uniform in $d$ and allows a strict original decision.
+
+For fixed dimensions the strict inequalities in Theorem 2 survive small
+perturbations by continuity over finitely many orders. Perturbing the
+removed vector itself can give it a nonzero gradient.
+
+\pg{What survives the moments of AdamW?}
+An AdamW coordinate that stops receiving gradients can keep moving.
+The first moment of its last two gradients persists. We include all those
+later moves.
+
+Use indices $j=1,\ldots,T=k+1$. For a scalar gradient $g_j$, first and
+second moments $m_j,v_j$ start at zero. Write $b,c\in(0,1)$ for their
+respective decay parameters. The exact convention used here is
+\begin{align*}
+ m_j&=b m_{j-1}+(1-b)g_j,&
+ v_j&=c v_{j-1}+(1-c)g_j^2,\\
+ w_j&=\delta_j w_{j-1}-
+ \frac{\eta_j m_j}{(1-b^j)(\sqrt{v_j/(1-c^j)}+\epsilon)},&
+ \delta_j&=1-\eta_j\lambda .
+\end{align*}
+Assume $\epsilon>0$, $\lambda\ge0$, all $\delta_j>0$, and prescribed
+$\eta_j>0$ except that $\eta_T$ may be zero. There is no clipping or
+coupling of coordinates through the optimizer \cite{adam,adamw}.
+
+\boxline{\textbf{Theorem 3 (AdamW).}
+Fix these parameters, $k,d$ and the construction of Section 3 with
+initial weights zero. For all but finitely many $a\in(0,1]$, the $kd$
+coordinate probes on the blocks give all $B^k$ binary decision vectors
+after stable deletion. All signs of the changes from probability $1/2$
+occur. One exceptional set suffices for both last divisors, each considered separately.}
+
+\sect{Two gradients on one coordinate}
+Take a block whose first vertex moves to step $t\le k$. Write $s\in\{-1,1\}$
+for one coordinate sign of that vertex. Put
+\[
+ u=\frac{a}{2B\sqrt d},\quad
+ L_j=\sqrt{\frac{1-c}{1-c^j}},\quad
+ P_j=\frac{\eta_j(1-b)}{1-b^j}.
+\]
+The first gradient on this coordinate is $-su$, leaving weight
+$sU$ with $U=P_t u/(\epsilon+L_t u)>0$.
+Every coordinate in the block has that same magnitude, so \eqref{pair}
+applies with $z=a\sqrt d\, U$. The second gradient is $suR(a)$, where
+\[
+                 R(a)=\rho\big(1+D(a\sqrt d\,U)\big).
+\]
+All later gradients here vanish. The ratio $R(a)$ is independent of $s$.
+
+\pg{Why an exact cancellation is exceptional}
+\key{Proof of Theorem 3.}
+Write $Q_j=\prod_{\ell=j+1}^{T}\delta_\ell$. For $j>t$, setting
+$h=j-t-1$ and $R=R(a)$ gives
+\[
+ m_j=su(1-b)b^h(R-b),\qquad
+ v_j=u^2(1-c)c^h(c+R^2).
+\]
+Summing the contributions to the final weight gives $w_T=sF_t(a,R(a))$
+with
+\begin{equation}
+ F_t(a,R)=Q_t U-
+ \sum_{j=t+1}^T
+ \frac{Q_j P_j\,u b^{j-t-1}(R-b)}
+ {\epsilon+u L_j c^{(j-t-1)/2}\sqrt{c+R^2}} .
+ \label{adam}
+\end{equation}
+
+For $a>0$ the expression decreases strictly in $R\ge1$ if any later
+rate is positive. Indeed the derivative of
+$(R-b)/(\epsilon+K\sqrt{c+R^2})$ for $K>0$ has numerator
+$\epsilon+K(c+bR)/\sqrt{c+R^2}>0$ over the squared denominator.
+With no later positive rate the first term alone is positive.
+
+\sect{Freeze the ratio at its limit}
+As $a\to\infty$, $U$ tends to a strictly positive constant. The finitely
+many nonzero $r_y$ in Section 3 imply that $R(a)$ tends to
+$R_*=\rho(1+D_\infty)$ from below with exponentially small error.
+The derivative in $R$ in \eqref{adam} is bounded on $[1,R_*]$ for $a\ge1$,
+by dividing numerator and denominator of each summand by $u$.
+
+If $F_t(a,R(a))$ vanished identically on the positive half-line,
+$F_t(a,R_*)$ would be exponentially small there at infinity. For fixed
+$R_*$ this is a rational function of $a$. A nonzero rational function
+has a power-law leading term at infinity, so this one would vanish
+identically. Strict decrease and $R(a)<R_*$ give a contradiction.
+
+The composition is real analytic for $a>0$ and the formula from the right
+extends analytically through zero since $\epsilon>0$. Its zeros
+on $[0,1]$ are finite. Take the union over $t$ and both divisors.
+Outside it, each block has a fixed nonzero multiplier of its freely
+chosen sign vector. This gives every decision vector.\proofend
+
+\scap{The argument gives no uniform precision or margin for AdamW.
+The magnitude may be very small at long delays. The proof uses large
+scales only to prove nonidentity of a function.}
+
+\pg{Every batch width and an active deletion}
+The power-of-two construction uses one coordinate per hidden bit.
+If we allow larger probes and more coordinates, a different example
+attains the count for every width from zero initialization.
+
+\key{Proposition 4.}
+For all $B\ge2$ and $k\ge1$, one pass of logistic SGD can give $B^k$
+different decision vectors on $k\lceil\log_2 B\rceil$ probes, with margin
+greater than $0.1$ after deletion. Both last divisors work.
+The removed row can also change the score when masked in place.
+
+\key{Proof.}
+All named axes are mutually orthogonal unit vectors. Use step $4B$.
+Put zero and $B-1$ unit axes in the first batch. Name one of the axes
+$p$. In later batch $j$ put the $B$ rows $u_j+e_{jr}$ for $1\le r\le B$.
+Originally each private axis $e_{jr}$ finishes at weight $2$, as does $p$.
+
+Delete zero. The first member $f$ of the later group moves one step
+early. It meets fresh coordinates and sets $u_j$ and $e_{jf}$ to weight
+$2$. Its companions now see logit $2$. Their private weights become
+\[
+ q=\frac{4B}{b'(1+\exp(2))}<1,\qquad b'\in\{B-1,B\}.
+\]
+The inequality uses $\exp(2)>7$. The first reformed batch is full, so
+$p$ retains weight $2$.
+
+Assign distinct words $c_r\in\{-1,1\}^{\lceil\log_2 B\rceil}$ in
+complementary pairs with one unpaired word if $B$ is odd. Each column
+mean $\mu_\ell$ has magnitude at most $1/3$. For bit $\ell$ take
+\[
+ x_{j\ell}=p/16+\sum_r(c_{r\ell}-\mu_\ell)e_{jr}.
+\]
+The old logit was $1/8$. The new one is $1/8+(2-q)(c_{f\ell}-\mu_\ell)$.
+Its sign is $c_{f\ell}$ and its magnitude exceeds $13/24>\log(3/2)$.
+The sign of the change also decodes that bit.
+
+Replace the zero row by a fresh axis $z$ and add $z/32$ to each probe.
+The original logit increases by $1/16$, which masking removes.
+All compacted scores stay fixed and the changes retain their signs.\proofend
+
+\scap{Probe norms may grow as $\sqrt B$. The construction uses a special
+catalogue and prescribed groups. Negating both a feature and its binary
+label preserves the signed row, so both label classes can be used.}
+
+\pg{When the initial shuffle is uniform}
+Can the phenomenon survive a random choice of the original groups?
+In this section we change the loss and use only the retained training
+points as probes. Let $H$ denote Shannon entropy in bits and $O$ the
+record on page 2. Conditional entropy averages over that record.
+
+\key{Theorem 5.}
+For even $n=2m$ there is a fixed catalogue and a fixed zero row to
+delete such that, under a uniform shuffle, the vector $Y$ of replay
+classes on the retained rows satisfies
+\[
+                        H(Y\mid O)\ \ge\ n/768-O(1).
+\]
+The bound also holds for the vector of signs of score changes.
+
+\key{Proof.}
+The $2m-1$ nonzero inputs are $x_i=e_0+\sqrt{3/2}\,e_i$, with $m$
+labels $+1$ and $m-1$ labels $-1$. Use zero initialization, one pass
+in pairs, step one and mean loss $(w^\top x-y)^2/2$. Threshold scores
+at zero, breaking ties by any fixed rule. The terminal singleton uses
+its own mean.
+
+Write $u=w_0$ for the shared coordinate. A fresh nonzero row has zero
+private weight. A pair of nonzero rows therefore sets $u$ to their
+mean label and writes private contribution $3(y_i-u_{\rm old})/4$ to
+the final prediction of each member. A last singleton sets $u$ to its
+label.
+
+\sect{A local event with a common final reference}
+Reserve the last pair. Partition the preceding pairs from the start
+into $L=\lfloor(m-1)/3\rfloor$ disjoint blocks of three pairs. Ignore
+any remainder. Select a block when the zero row belongs to an earlier
+block and the labels have the following form, or its global sign reversal.
+\[
+ \underbrace{(*,-)\mid(-,+)\mid(+,+)}_{\text{selected block}}
+ \qquad\cdots\qquad
+ \underbrace{(-,-)}_{\text{reserved pair}} .
+\]
+The star can have either sign. Reveal all positions except the
+orientation of the third pair in every selected block. Swapping the
+two named rows of that pair preserves selection and the entire original
+record. Conditional on the extra revelations, all the remaining
+orientations are independent fair bits by symmetry.
+
+\pg{Reading a bit on the retained examples}
+In the displayed case, both runs end with $u=-1$. Before deletion,
+the middle pair sets $u$ to zero. Each row of the third pair therefore
+finishes with score $-1+3/4=-1/4$.
+
+After deletion the two consecutive negative rows in positions two
+and three of the block are paired. They set $u=-1$. The positive
+rows in positions four and five set $u=1$. The row in position five
+thus saw $u=-1$ and the row in position six sees $u=1$.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Member of the third pair & Original score & Replay score & Change\\
+\midrule
+First  & $-1/4$ & $1/2$ & $+3/4$\\
+Second & $-1/4$ & $-1$  & $-3/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reversing all specified signs negates these scores. The class at the
+smaller identifier of each such pair reveals its hidden orientation.
+The sign of the change does the same. The initial wildcard and the
+next pair outside the block cannot change this calculation.
+
+\sect{Counting the revealed orientations}
+Index the blocks by $r=0,\ldots,L-1$ and write $(a)_j$ for the falling
+factorial. The probability of the zero row lying in one of the $r$
+earlier blocks is $3r/m$. Given its location, seven specified signs are
+required. For $m\ge4$ the expected number of selected blocks is exactly
+\[
+ \sum_{r=0}^{L-1}\frac{3r}{m}
+ \frac{(m)_4(m-1)_3+(m)_3(m-1)_4}{(2m-1)_7}
+                   =\frac{n}{768}+O(1).
+\]
+Indeed the fraction is $1/64+O(1/m)$ and the sum of the prefactors is
+$m/6+O(1)$. Given the additional record, either answer vector determines
+all the hidden bits. Removing the extra conditioning can only increase
+conditional entropy. This proves Theorem 5.\proofend
+
+\scap{The selected events share a terminal condition. No independence
+between events or high-probability conclusion is needed. The input
+dimension grows with the sample size.}
+
+\pg{How far can one boundary move the answer?}
+The large step in Theorem 2 makes a uniform margin possible. We now
+hold the step small and bound the ambiguity for a fixed catalogue.
+
+\key{Theorem 6 (one changed first row).}
+Use Euclidean SGD with constant step $\eta>0$. Assume convex row
+losses with $L$-Lipschitz gradients of norm at most $G$, and
+$\eta L\le2$. Consider two replays of the same deletion differing only
+in one choice $F_j$ in Lemma 1. With divisor $B$ throughout, their
+terminal parameter distance is at most
+\[
+                        4\eta^2 LG/B .
+\]
+With actual means add $2\eta G/[B(B-1)]$ if $j=m$.
+For several changed choices sum their individual bounds, charging
+the last term at most once.
+
+\key{Proof.}
+Only replay steps $j-1,j$ change their sets. Let $x,y$ denote the
+candidate moving rows, $g_x,g_y$ their gradients and $D=g_x-g_y$.
+Starting from common state $w$, the two first updates give $p,q$
+with $p-q=-\eta D(w)/B$. Write $R_x,R_y$ for the second batch
+gradients when $x,y$ move first, respectively, and $b'$ for the
+second divisor. Since $R_x-R_y=-D/b'$, the new difference is
+\[
+ -\eta\big(R_x(p)-R_x(q)\big)
+ +\frac{\eta}{B}\big(D(q)-D(w)\big)
+ +\eta\left(\frac1{b'}-\frac1B\right)D(q).
+\]
+Here $\norm{p-q}\le2\eta G/B$, $\norm{q-w}\le\eta G$,
+$R_x$ is $L$-Lipschitz and $D$ is $2L$-Lipschitz.
+This gives the claimed bounds immediately after the exchange.
+
+Each subsequent common gradient step is nonexpansive by smooth
+convexity \cite{hardt}. In fact for a batch gradient $g$,
+$\ip{g(v)-g(w)}{v-w}\ge\norm{g(v)-g(w)}^2/L$ for $L>0$.
+Expanding the square proves the claim. Constant gradients are immediate.
+Change one first member at a time for the last assertion.\proofend
+
+\scap{Without convexity the same two-step estimate holds under the
+gradient bounds. Each later step can multiply it by at most $1+\eta L$.}
+
+\pg{Two sharp scales and a certificate}
+\key{Example 7.}
+Take two groups of even size $B$. The first contains zero and fillers
+of norm at most one on an auxiliary axis. In the second, half the signed
+scalar rows are $+1$ and half are $-1$ on a fresh axis. Identifiers remain
+distinct. Use logistic loss, zero start and $0<\eta\le1$. Delete the zero
+row. If the moving sign is $s$, the first step leaves $s\eta/(2B)$ on the
+fresh axis. Put $h=\tanh(\eta/(4B))$. With divisor $B$ throughout,
+the last update gives
+\[
+       w_s=\frac{s\eta}{2B}
+              -\frac{s\eta}{2B}\big(1+(B-1)h\big)
+           =-\frac{s\eta(B-1)}{2B}h .
+\]
+The two possible terminal weights differ by
+$\eta(B-1)h/B$. Since $x/2\le\tanh x\le x$ for $0\le x\le1$,
+this is between $\eta^2/(16B)$ and $\eta^2/(4B)$.
+These are bounded smooth gradients with $G=1$ and $L=1/4$.
+
+With the actual last divisor the difference becomes
+\[
+             \frac{\eta}{B(B-1)}+\eta h .
+\]
+The extra term can dominate when $\eta B$ is small. This calculation
+shows why changing the last divisor alone can alter the observed power
+of the learning rate. It gives matching orders in Theorem 6 for one
+boundary. We leave sharp dependence on many boundaries open.
+
+\sect{Certifying a sign from one replay}
+Let the scalar probe be $K$-Lipschitz in the final parameters. For
+example, a logistic probability at a unit vector has $K\le1/4$.
+For $u<m$ and actual means put
+\[
+ R=K\left((m-u)\frac{4\eta^2LG}{B}
+                 +\frac{2\eta G}{B(B-1)}\right).
+\]
+For a fixed divisor omit the last term. If one compatible replay gives
+$|\Delta_i|>R$, every completion gives that same sign. The result
+follows by the diameter bound. If $u=m$ there is no ambiguity. Failure
+of this sufficient test says nothing about whether both signs occur.
+
+\pg{Which influence contrasts cancel the ambiguity?}
+A different calculation applies to differentiable SGD without convexity.
+Use divisor $B$ throughout and known rates $\eta_t$. Write
+$g_z$ for the gradient field of row $z$ and $\theta_t$ for the original
+state just before step $t$. Let $f$ be a scalar terminal readout.
+Interpolate the original and replay batch gradient fields at each step
+by weights $1-\alpha,\alpha$. The fields are evaluated at the current
+interpolated state. Write $J_i(\pi)$ for the derivative of the final score
+at $\alpha=0$.
+
+\sect{A sum with independent choices}
+Let $p_{t+1}$ be the gradient of $f$ propagated backwards through
+the original steps $m$ down to $t+1$, starting at the final gradient
+$p_{m+1}$. Define, even for a row outside $G_t$,
+\[
+ S_t(z)=\frac{\eta_t}{B}\ip{p_{t+1}}{g_z(\theta_t)},
+ \qquad D_j(z)=S_j(z)-S_{j-1}(z)\quad (j>1).
+\]
+\key{Proposition 8.}
+For $i\in G_u$ the exact first variation is
+\begin{equation}
+           J_i(\pi)=S_u(i)+\sum_{j=u+1}^m D_j(F_j).       \label{adj}
+\end{equation}
+Its minimum and maximum follow by replacing each summand by its
+minimum or maximum on $G_j$. For $i'\in G_v$, $u\le v$, and the
+\emph{same} stream, the contrast is
+\[
+ J_i-J_{i'}=S_u(i)-S_v(i')+\sum_{j=u+1}^{v}D_j(F_j).
+\]
+
+\key{Proof.}
+Differentiating a composition at zero adds one term per step with the
+original suffix derivative. Losing a row at step $t$ contributes $S_t$
+and adding it contributes $-S_t$. The removed row is lost at $u$.
+Every other moving row is lost at $j$ and added at $j-1$.
+This proves \eqref{adj}. Lemma 1 gives the product of allowable choices.
+In the subtraction all terms beyond $v$ agree.\proofend
+
+\scap{The extrema are attained. Intermediate values need not be attainable.
+The result concerns the derivative at zero. At $\alpha=1$ the formula
+alone gives no ranking guarantee.}
+
+\pg{From a derivative to a finite change}
+To use the extrema of Proposition 8 for a whole deletion, one needs
+control between the two endpoints. The following elementary bound
+also explains why such a certificate can become loose.
+
+Write the step map as $T_t^\alpha=T_t+\alpha V_t$ where $V_t$ is
+the difference of the two update maps. Suppose along all the paths
+under consideration, for $0\le\alpha\le1$, we have operator bounds
+\[
+ \norm{\partial_\theta T_t^\alpha}\le L_t,\qquad
+ \norm{\partial_\theta^2 T_t^\alpha}\le H_t,\qquad
+ \norm{V_t}\le a_t,\qquad \norm{\partial_\theta V_t}\le b_t.
+\]
+Assume the maps and readout are twice continuously differentiable.
+Set $r_1=q_1=0$ and propagate
+\begin{align*}
+ r_{t+1}&=L_t r_t+a_t,\\
+ q_{t+1}&=L_t q_t+H_t r_t^2+2b_t r_t .
+\end{align*}
+If $\norm{\nabla f}\le P$ and $\norm{\nabla^2 f}\le Q$ at the final
+states, then for every covered completion
+\[
+    |\Delta_i(\pi)-J_i(\pi)|
+       \le E_i:=\tfrac12\big(P q_{m+1}+Q r_{m+1}^2\big).
+\]
+Indeed differentiation once and twice bounds the corresponding
+state derivatives by $r_t$ and $q_t$. The pure second derivative of
+the step with respect to $\alpha$ at fixed state is zero. Its mixed
+term appears twice. Taylor's integral remainder for the final score
+gives the factor $1/2$.
+
+\sect{A ranking test}
+If the lower endpoint for $J_i-J_{i'}$ exceeds $E_i+E_{i'}$, then
+$\Delta_i>\Delta_{i'}$ for all streams. In particular two removals
+from the same group have an identified first-order ranking whenever
+$S_u(i)\ne S_u(i')$, even if both individual derivatives change sign
+across streams.
+
+The suffix cancellation is exact only in the first variation. Bounds
+on the second derivative of a gradient step may require third derivatives
+of its loss. Long products of $L_t$ can make the estimate uninformative.
+This argument supplies no efficient procedure for finding tight uniform
+bounds on a trained network.
+
+\pg{Reproducing an answer or its law}
+\key{Corollary 9.}
+Assume independent uniform internal permutations, conditional on the
+given groups. Under Theorem 2 the replay class vector consists of
+$kd$ independent fair bits. With $s$ extra bits of information stored
+as a fixed-length string, the optimal probability of exact recovery is
+\[
+                        \min\{1,2^{s-kd}\}.
+\]
+The same conclusion holds under Theorem 3 away from its exceptional
+scales, for each fixed divisor policy.
+
+\key{Proof.}
+All the first members are independent and uniform. The original
+record is fixed. Each extra string can select at most one correct
+answer under deterministic decoding. Fixing any shared or private
+random coins and then averaging preserves the upper bound. Storing
+the first $\min(s,kd)$ answer bits and guessing the rest attains it.\proofend
+
+This counts additional order information when the catalogue, group
+sets and schedule are already given. A reproducible loader seed can
+restrict the allowed streams. It may settle the entire question. The
+count places no lower bound on the space required to match a law.
+
+\sect{A conditional sampler}
+For the stated shuffle law, draw one fresh uniform permutation per
+original group and keep this completion for all requests about the same
+stream. This gives exactly the conditional joint law of their answers,
+even if each next request depends on previous answers and independent
+coins. Given a completed stream and the coins, the whole conversation
+is deterministic. Both constructions apply the same map to inputs with
+the same law. Fresh independent completions per call can fail even
+for two identical requests. External information about the true order
+would require conditioning on it too.
+
+\sect{A marginal sampler}
+If the entire stream is a uniform random permutation and the removed
+identifier is fixed in advance, filtering leaves a uniform order. There
+is also a procedure using just the old group sets. Put the affected
+group last, minus the removed row, and keep the other groups in order.
+Each output list of sets has exactly $m$ equiprobable preimages,
+according to where one reinserts the restored group. This gives the
+same marginal law of batch sets. Conditional on the original sets, the
+two procedures can disagree completely.
+
+\pg{A control for future measurements}
+Suppose an experiment attributes a change in a prediction to removal
+of a training example. What should be recorded alongside that change?
+
+\begin{enumerate}
+\item Train on the original batches and measure the score $A$.
+\item Retrain with the same slots and gradient divisors, giving the
+selected example zero weight on each visit. Call the score $M$.
+\item Remove the row, compact the survivors and replay from the same
+start. Call this $C$. If several epochs are used, compact each separately.
+\end{enumerate}
+For a fixed stream this gives the exact decomposition
+\[
+ C-A=\underbrace{M-A}_{\text{weight removed at fixed slots}}
+       +\underbrace{C-M}_{\text{repacking after masking}} .
+\]
+This reference convention allocates the interaction to the second
+term. With an identically zero loss gradient and rowwise computation,
+$M=A$. Compaction can still change every decision in Theorem 2.
+In Proposition 4 with an active deletion, $M-A$ is strictly negative
+and $C-A$ takes both signs.
+
+\sect{Comparisons that need pairing}
+Holding $A$ and $M$ fixed, the variances over compatible orders of
+$C-A$ and $C-M$ coincide identically. Agreement of threshold crossings
+under these two references measures a paired overlap. It cannot provide
+independent replication or a percentage of the total effect caused by
+repacking. Report $M-A$ separately and give the distribution of $C-M$.
+For a last-batch control, change the divisor \emph{before} updating the
+moments. Changing the AdamW learning rate after that update generally
+has a different effect.
+
+\sect{What could invalidate the comparison?}
+Check equality of the original batch sets and optimizer states at every
+step. A noncanonical floating-point reduction, position-dependent
+randomness or a change of packing inside a sequence can break the
+assumptions. Attention across examples can make a zero loss weight
+insufficient to remove the example's contribution. Vary only the intended
+ordering, and include a control in which all changed positions precede
+the removed group. That control must leave replay unchanged.
+
+\scap{This is a measurement proposal. The prevalence of appreciable
+effects in trained networks at practical precision remains open here.}
+
+\pg{What is already known?}
+\key{A common deletion.}
+Radi\'c, Singhal and Sanyal \cite{radic} already formalize a family of
+ordered datasets with colliding trained outputs and separated targets
+under one common deletion. Their Definition 3 allows approximate
+collisions. Proposition 3.2 realizes multiple specified targets for
+zero-one empirical risk minimization. The obstruction and its use for
+memory bounds have direct precedent.
+
+In their terminology, apply Theorem 2 to the learner returning our vector
+of probabilities. Choose one stream for each vector of first members.
+This gives an exact shared-deletion example with $N=B^k$, a singleton
+request and pairwise separation above $0.1$ in maximum norm.
+The additional restrictions here are simultaneous. The catalogue,
+members of every original batch and all optimizer states agree. Only
+the internal permutations vary. The number of distinct decision vectors attains the
+combinatorial limit of the prescribed batching rule.
+
+\key{What is replayed?}
+Hara et al. \cite{hara} and Wang et al. \cite{wang} study omissions
+with later batches held fixed. DeltaGrad \cite{wu} also keeps the original
+group boundaries in its SGD baseline. Abdullah X \cite{x} explicitly
+distinguishes a recorded plan with masked slots from dense repacking.
+Mlodozeniec et al. \cite{dist} point out the possible shift of iteration
+at fixed batch width. Nguyen et al. \cite{nguyen} study noise from changing
+the batches themselves. The within-group uncertainty here survives
+conditioning on the realized batch sets.
+
+\key{Different targets.}
+A simulator given an ordered curriculum \cite{guu} has more input.
+Matching a retraining distribution \cite{ullah} can require less output.
+Posterior sampling of hidden randomness for counterfactual simulation
+is established \cite{buesing}. Section 14 uses its finite form.
+
+\key{Order and differentiation.}
+Second-order gradient interactions and sequential order effects appear
+in \cite{smith,sweeney}. Differentiating through training is established
+in attribution \cite{hara,bae}. The earlier Kernel R
+\repo{resolution/orders.md}{small-rate analysis} studies separation of
+exact scores. Here an exchange across one boundary gives a finite bound,
+and the shared suffix in \eqref{adj} cancels in a contrast of removals.
+
+\pg{References and research roles}
+\begingroup\small\linespread{1.05}\selectfont
+\setlength{\parskip}{2pt}
+\renewcommand{\refname}{}
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3.2pt}
+\bibitem{radic} L. Radi\'c, V. Singhal and A. Sanyal.
+\arx{2610.10519}{Why Forget-Only Unlearning Needs Memorization}. 2026, Definition 3 and Proposition 3.2.
+\bibitem{hara} S. Hara, A. Nitanda and T. Maehara.
+\href{https://proceedings.neurips.cc/paper/2019/file/5f14615696649541a025d3d0f8e0447f-Paper.pdf}{Data Cleansing for Models Trained with SGD}. NeurIPS 2019, Definitions 2--3.
+\bibitem{wang} J. T. Wang et al.
+\arx{2412.09538}{Capturing the Temporal Dependence of Training Data Influence}. ICLR 2025, Definition 1.
+\bibitem{wu} Y. Wu, E. Dobriban and S. Davidson.
+\href{https://proceedings.mlr.press/v119/wu20b.html}{DeltaGrad. Rapid retraining of machine learning models}. ICML 2020, Section 3.
+\bibitem{x} Abdullah X.
+\arx{2508.12220}{Unlearning at Scale. State-Exact Trace-Preserving Deletion in Billion-Parameter Language Models}. Version 2, 2026, Sections 3.4 and 6.2.
+\bibitem{dist} B. Mlodozeniec et al.
+\arx{2506.12965}{Distributional Training Data Attribution. What do Influence Functions Sample?} NeurIPS 2025, Section 3.
+\bibitem{nguyen} E. Nguyen, M. Seo and S. J. Oh.
+\arx{2305.19765}{A Bayesian Approach to Analysing Training Data Attribution in Deep Learning}. NeurIPS 2023.
+\bibitem{guu} K. Guu et al.
+\arx{2303.08114}{Simfluence. Modeling the Influence of Individual Training Examples by Simulating Training Runs}. 2023.
+\bibitem{ullah} E. Ullah et al.
+\href{https://proceedings.mlr.press/v134/ullah21a.html}{Machine Unlearning via Algorithmic Stability}. COLT 2021.
+\bibitem{buesing} L. Buesing et al.
+\arx{1811.06272}{Woulda, Coulda, Shoulda. Counterfactually-Guided Policy Search}. ICLR 2019, Section 2.2.
+\bibitem{smith} S. L. Smith et al.
+\arx{2101.12176}{On the Origin of Implicit Regularization in Stochastic Gradient Descent}. ICLR 2021.
+\bibitem{sweeney} J. Sweeney.
+\href{https://proceedings.mlr.press/v306/sweeney26a.html}{The Geometry of Sequential Learning. Lie-Bracket Prediction of Transfer Order}. ICML 2026.
+\bibitem{bae} J. Bae et al.
+\href{https://papers.nips.cc/paper_files/paper/2024/file/7af60ccb99c7a434a0d9d9c1fb00ca94-Paper-Conference.pdf}{Training Data Attribution via Approximate Unrolling}. NeurIPS 2024.
+\bibitem{hardt} M. Hardt, B. Recht and Y. Singer.
+\href{https://proceedings.mlr.press/v48/hardt16.html}{Train faster, generalize better. Stability of stochastic gradient descent}. ICML 2016, Lemma 3.6.
+\bibitem{adam} D. P. Kingma and J. Ba. \arx{1412.6980}{Adam. A Method for Stochastic Optimization}. ICLR 2015.
+\bibitem{adamw} I. Loshchilov and F. Hutter.
+\arx{1711.05101}{Decoupled Weight Decay Regularization}. ICLR 2019.
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud directs Kernel R and requested the investigation.
+ChatGPT (OpenAI), using multiple model instances, developed the proposed
+arguments, wrote the manuscript and reviewed related work. The
+accompanying review describes search limits. Independent review is
+pending. No priority claim, Lean verification or empirical validation
+is made here.
+\end{document}
