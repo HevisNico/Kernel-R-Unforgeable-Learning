@@ -1297,6 +1297,31 @@ import MemoryProbeStability
 import MemoryProbeStabilityError
 import MemoryProbeTwist
 import MemoryProbeWord
+import HiddenActionDefs
+import HiddenActionBoundsExp
+import HiddenActionBoundsPulse
+import HiddenActionBounds
+import HiddenActionCross
+import HiddenActionCrossDates
+import HiddenActionCrossODE
+import HiddenActionResidual
+import HiddenActionRecovery
+import HiddenActionRecoveryEnergy
+import HiddenActionRecoveryPhases
+import HiddenActionRecoveryWork
+import HiddenActionPlan
+import HiddenActionSlot
+import HiddenActionCrossSlot
+import HiddenActionRecoverySlot
+import HiddenActionSilent
+import HiddenActionSync
+import HiddenActionRow
+import HiddenActionNetwork
+import HiddenActionTraining
+import HiddenActionReplay
+import HiddenActionCommand
+import HiddenActionMain
+import HiddenActionStream
 
 /-! # Axiom audit
 
@@ -1592,7 +1617,14 @@ def auditedModules : List Name := [
   `MemoryProbeParityPlay, `MemoryProbeParityValue, `MemoryProbeParityThin,
   `MemoryProbeParityLimit, `MemoryProbePath, `MemoryProbeSampling, `MemoryProbeSamplingLower,
   `MemoryProbeSamplingSigns, `MemoryProbeSharp, `MemoryProbeStability, `MemoryProbeStabilityError,
-  `MemoryProbeTwist, `MemoryProbeWord
+  `MemoryProbeTwist, `MemoryProbeWord,
+  `HiddenActionDefs, `HiddenActionBoundsExp, `HiddenActionBoundsPulse, `HiddenActionBounds,
+  `HiddenActionCross, `HiddenActionCrossDates, `HiddenActionCrossODE, `HiddenActionResidual,
+  `HiddenActionRecovery, `HiddenActionRecoveryEnergy, `HiddenActionRecoveryPhases,
+  `HiddenActionRecoveryWork, `HiddenActionPlan, `HiddenActionSlot, `HiddenActionCrossSlot,
+  `HiddenActionRecoverySlot, `HiddenActionSilent, `HiddenActionSync, `HiddenActionRow,
+  `HiddenActionNetwork, `HiddenActionTraining, `HiddenActionReplay, `HiddenActionCommand,
+  `HiddenActionMain, `HiddenActionStream
 ]
 
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
