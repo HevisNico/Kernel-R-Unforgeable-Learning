@@ -20,7 +20,7 @@ Did one training example raise or lower the probability of a given answer?
 Suppose we know the data, every batch as a set, every gradient used by the
 optimizer and every intermediate optimizer state. We delete the example,
 keep the survivors in their original relative order, close the gap and
-retrain from the same start. The sign of the answer can still depend on
+retrain from the same start. The sign of the change can still depend on
 an order that the optimizer never used.
 
 \boxline{Take $k+1$ full batches of size $B=2^d$. One deletion in the first
@@ -40,9 +40,14 @@ in parameter distance. A short last batch can add a first-order term.
 We also compute the exact extrema of a linearized influence over compatible
 orders and separate historical replay from sampling its conditional law.
 
-\scap{Theory manuscript. The observation excludes the internal permutations
-and any information recovering them. The results concern a specific retraining
-rule. Independent review is pending.}
+In a small causal Transformer, changing one hidden boundary choice
+reverses an effect by more than one probability point on each side.
+Across 64 histories per seed, repeated reversals at this scale occur
+on 343 of 2,560 recall probes and 66 of 5,220 image probes. No probe
+passes the same screen in a separate character fine-tuning experiment.
+
+\scap{The record omits the internal permutations. The results concern
+a specified replay rule. Independent review is pending.}
 
 \pg{Which information was lost?}
 
@@ -651,7 +656,7 @@ according to where one reinserts the restored group. This gives the
 same marginal law of batch sets. Conditional on the original sets, the
 two procedures can disagree completely.
 
-\pg{A control for future measurements}
+\pg{Separating masking from compaction}
 Suppose an experiment attributes a change in a prediction to removal
 of a training example. What should be recorded alongside that change?
 
@@ -692,8 +697,195 @@ insufficient to remove the example's contribution. Vary only the intended
 ordering, and include a control in which all changed positions precede
 the removed group. That control must leave replay unchanged.
 
-\scap{This is a measurement proposal. The prevalence of appreciable
-effects in trained networks at practical precision remains open here.}
+\scap{The next four pages implement these comparisons. Our examples
+use per-record losses and no cross-record attention.}
+
+\pg{Four Transformer experiments with AdamW}
+Does the ambiguity reach an observable scale in an actual training run?
+We train small Transformers on a CPU and rerun the optimizer for every
+deletion. Our probe score is the predicted probability of the correct
+answer on held-out data. The deleted examples are ordinary training rows.
+
+\sect{Four training settings}
+\key{Digits.} A one-block attention model reads four $4\times4$ patches
+of an $8\times8$ image from the scikit-learn digits dataset. It uses
+two heads, width 16 and a ten-class readout. Each split has 1,536
+training and 261 test images.
+
+\key{Recall.} A one-block causal decoder reads four symbols from an
+alphabet of six. If the fourth is below three, predict the first symbol.
+Otherwise predict the second. We sample 192 training and 128 test
+prefixes without replacement. Six earlier pilot seeds are excluded.
+
+\key{Characters.} A two-block causal decoder predicts the character
+after a six-character context. We extract nonoverlapping windows
+from three English documents in the repository. Discarding all repeated
+contexts leaves 2,287 windows. We use 128 for training and 128 for test.
+Both causal tasks train on every next token and score only the last.
+
+\key{Fine-tuning.} After observing weak character prediction, we ran
+a separate experiment on fresh seeds. Pretrain the same architecture
+on 1,792 windows for five epochs. Start a new optimizer from that
+checkpoint, fine-tune on 256 others for one pass and test on another
+128. The deletion concerns the fine-tuning set alone.
+
+\sect{Matched histories}
+Use 20 seeds per setting and batches of eight. Each seed determines a
+split, an initialization, an epoch plan and one uniformly selected
+training identifier. In the first three settings train for eight epochs,
+removing that identifier at each visit. Within each original batch in each
+epoch draw a fresh permutation for each of 64 possible histories.
+Run $A,M,C$ as on page 16. Also run $D$, which uses the very same
+compacted batches as $C$ and divides even the last sum by eight
+instead of seven. Only the denominator changes before the moments.
+
+\scap{The implementations use NumPy, binary64 and no dropout.
+The experiment directory gives the schedules, data sources and seeds.
+Each batch is sorted by ID \emph{after} formation, including in replay.}
+
+\pg{One changed boundary in a causal decoder}
+Here is a pair of runs that can be reproduced without downloading
+any data. Use recall seed 9. The request removes row 140. Ask for the
+probability of symbol 2 after the prefix $(3,2,2,3)$. This is test
+index 32, counting from zero.
+
+Only one batch has a different internal order, in the first epoch.
+In the original plan the two adjacent batches of IDs are
+\[
+  (44,83,45,73,155,190,140,85)
+  \quad
+  (81,107,4,108,179,110,124,65).
+\]
+Exchange 81 with 107 in one history and with 65 in the other.
+Before removal the two runs agree exactly at all 192 steps.
+We checked the bytes of every aggregate gradient, parameter vector
+and both AdamW moments. Masking row 140 also gives identical
+trajectories across the two histories.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Probability of symbol 2 & 107 first & 65 first\\
+\midrule
+Original $A$ & 63.2601\% & 63.2601\%\\
+Masked $M$ & 63.5883\% & 63.5883\%\\
+Compacted $C$ & 64.8935\% & 60.3191\%\\
+Fixed divisor $D$ & 64.3102\% & 59.7084\%\\
+\midrule
+$C-A$ in percentage points & $+1.6334$ & $-2.9409$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only replay batches 6 and 7 (zero-based) differ in membership. Their effects
+propagate through the rest of training. The top prediction under
+$C$ stays 2 in both histories. The sign reversal survives changing
+the final divisor.
+
+\sect{How this example was selected}
+This is an exploratory follow-up. For every recall seed we kept the
+original plan except at the first available group after a removal
+in the earliest eligible epoch. We tried each of its eight first members.
+Across 2,560 test prefix--seed pairs, 211 had at least one choice on
+each side of $A$ by one percentage point, spread over ten seeds.
+With $D$ the count was 188. We show the first passing seed and test
+index and the first qualifying choice on each side.
+
+\scap{Run \texttt{python3 recall/witness.py} from the experiment directory.
+This eight-choice comparison has a different denominator and selection
+rule from the random histories on the next page.}
+
+\pg{How often did the sign reverse?}
+For each held-out probe and seed count the histories for which
+$C-A\ge 0.01$ and those for which $C-A\le-0.01$. Require at least
+seven of the 64 in \emph{each} tail. The second column counts
+these events. The next uses the same rule with $0.05$. A seed passes if
+any probe meets the one-point criterion. The last column counts probes
+with two distinct top predictions each appearing at least seven times
+under $C$.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Setting & 1 point & 5 points & Seeds passing & Two labels\\
+\midrule
+Digits & 66/5,220 & 0 & 11/20 & 9\\
+Recall & 343/2,560 & 39 & 14/20 & 211\\
+Characters & 26/2,560 & 1 & 5/20 & 148\\
+Fine-tuning & 0/2,560 & 0 & 0/20 & 21\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\boxline{On recall, 261 of the 343 qualifying probes kept the original
+top answer in \emph{every} replay. A stable decision can hide disagreement
+about whether a particular training row helped it.}
+
+\sect{Two histories drawn at random}
+A threshold on counts describes this particular sample of 64. For a
+second summary, let $l,h$ be the two tail counts. The fraction of
+ordered pairs of distinct draw indices with opposite effects of at least
+one point is $2lh/(64\cdot63)$. Averaged over \emph{all} recall probes
+this gives $3.67\%$, versus $13.40\%$ passing the seven-per-tail rule.
+The two numbers answer different questions.
+
+\sect{Variation between runs}
+The recall fraction ranges from zero to $57.81\%$ across seeds, with
+median $7.03\%$. A descriptive 95\% percentile interval for its mean
+is $6.45$--$21.33\%$ from 20,000 bootstrap samples of the 20 whole
+seeds. All probes and orders within a seed share training runs. Test
+prefixes and images can recur across seeds. The interval describes
+sensitivity to the sampled seeds on this fixed task.
+
+\scap{A zero count does not establish a zero population probability.
+One fine-tuning probe reached both one-point tails, with only one draw
+in the positive tail. The seven-per-tail rule gives no confidence
+bound on either tail probability.}
+
+\pg{What survives the controls?}
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Setting & Accuracy ($A$) & $C-M$ & $D-A$ & Both $C-A,D-A$\\
+\midrule
+Digits & 97.57\% & 84 & 67 & 62\\
+Recall & 76.17\% & 515 & 356 & 300\\
+Characters & 16.99\% & 35 & 26 & 24\\
+Fine-tuning & 28.63\% & 0 & 0 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last three columns use the one-point screen on page 19. For
+recall, 300 of the 343 cases also pass with a fixed last divisor.
+The denominator change alone cannot explain this overlap.
+Masking changes the reference. Of those same 343 cases, 225 also pass
+against $M$. The two comparisons share the same $C$.
+
+\sect{Precision and trajectory checks}
+Repeating all recall seeds with binary32 model arrays gives 344
+qualifying cases, 343 shared with binary64. Both signs on page 18
+persist. The data and permutations are unchanged across precisions.
+
+We checked all 64 histories against every original group. For the
+original plan and one alternative per seed, we also compared gradients,
+weights and both moments at every step under $A$ and separately under
+$M$. The two traces within each policy agreed exactly. Permuting
+rows within earlier groups left all canonical replay inputs unchanged. Each implementation also passes directional derivative
+and AdamW update checks.
+
+\sect{What the character results tell us}
+Training on just 128 windows produced a weak model. Its mean test
+negative log likelihood was 2.859 nats, versus 2.856 for a smoothed
+training unigram. The separate fine-tuning experiment reached 2.363
+versus 2.861 nats. The stronger predictor yielded no cases passing
+the main screen. Pretraining, sample size, step size and number of
+visits all changed. This comparison cannot isolate any one cause.
+
+\scap{These are exploratory measurements on models with 1,344 to
+3,024 parameters, with one request per seed. Their scope excludes estimates of prevalence in large
+language models. The combinatorial maximum and the special logistic
+construction of Theorem 3 are separate theoretical results.}
 
 \pg{What is already known?}
 \key{A common deletion.}
@@ -782,8 +974,8 @@ and the shared suffix in \eqref{adj} cancels in a contrast of removals.
 \small
 Nicolas Breuillaud directs Kernel R and requested the investigation.
 ChatGPT (OpenAI), using multiple model instances, developed the proposed
-arguments, wrote the manuscript and reviewed related work. The
-accompanying review describes search limits. Independent review is
-pending. No priority claim, Lean verification or empirical validation
-is made here.
+arguments, wrote the manuscript and code, ran the experiments and
+reviewed related work. The accompanying review describes search limits.
+Independent review is pending. We make no priority claim or claim
+of Lean verification.
 \end{document}
