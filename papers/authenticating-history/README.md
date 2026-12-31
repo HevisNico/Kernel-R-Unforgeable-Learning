@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Did the same object supply all four views?
+
+[Proof and two physical arrangements](first-origin.md) · [Checks](first_origin.py) · [Expected output](first-origin-results.txt)
+
+Two readers can keep different four-bit words even when neither received all four views from one object. If partners can vary by view, a fixed message must distinguish all $n$ origins on each view in the worst case. An open path of R cells computes the rank during the first episode. A calibrated angular selector can place it in the initial sensor directions. Under the stated physical conditions, the later reciprocal test identifies the original pair in that batch. The same equipment can still be handed to another operator.
+
+~~~sh
+python3 -I -B first_origin.py > actual-first-origin.txt
+diff -u first-origin-results.txt actual-first-origin.txt
+~~~
+
 ## Can the object recognize its first four relations on return?
 
 [Proof and 35-cell proposal](frame-prism.md) · [Diagram](frame-prism.svg) · [Lean source](../../learning-manufacture/lean/FramePrism.lean) · [Checks](frame_prism.py) · [Expected output](frame-prism-results.txt)
