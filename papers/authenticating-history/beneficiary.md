@@ -113,7 +113,7 @@ The finite checks evaluate both rules on all 512 subsets of the nine words. They
 
 ## 6. Reproduction and proof boundary
 
-The Lean module [Beneficiary.lean](../../learning-manufacture/lean/Beneficiary.lean) is listed in the [package](../../learning-manufacture/lean/lakefile.toml) and the [axiom audit](../../learning-manufacture/lean/Audit.lean).
+The Lean module [Beneficiary.lean](../../learning-manufacture/lean/Beneficiary.lean) shares the Audit target in the [package](../../learning-manufacture/lean/lakefile.toml) and the [axiom audit](../../learning-manufacture/lean/Audit.lean).
 
 | Declaration in namespace Beneficiary | Scope |
 | --- | --- |
@@ -128,7 +128,7 @@ The mapping of physical laws to these premises, the coupling of probability laws
 From the repository root, with the pinned Lean and Mathlib environment installed, run
 
 ~~~sh
-(cd learning-manufacture/lean && lake build Beneficiary Audit)
+(cd learning-manufacture/lean && lake build Audit)
 ~~~
 
 From this note's directory, run the independent finite examples with Python 3.10+ and the standard library.

@@ -62,22 +62,7 @@ runs:
             unset MATHLIB_CACHE_GET_URL
           fi
         fi
-        lake exe cache get "${targets[@]}" || {
-          status=$?
-          # A restored Mathlib helper can fail to start on this runner. Keep
-          # the pinned sources and rebuild just the generated executable once.
-          helper=.lake/packages/mathlib/.lake/build/bin/cache
-          if [[ $status != 255 || ! -f "$helper" ]]; then
-            exit "$status"
-          fi
-          echo "Mathlib cache helper exited 255. Rebuilding it once on this runner."
-          backup="$(mktemp -d "$RUNNER_TEMP/mathlib-cache.XXXXXXXX")"
-          mv -- "$helper" "$backup/"
-          if [[ -f "$helper.trace" ]]; then
-            mv -- "$helper.trace" "$backup/"
-          fi
-          lake exe cache get "${targets[@]}"
-        }
+        lake exe cache get "${targets[@]}"
         lake build
 
     - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
