@@ -6,6 +6,19 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can both original cells be required to change at the same time?
+
+[Paired reading experiment](paired-read.md) · [Rational bounds and controls](paired_read.py) · [Expected output](paired-read-results.txt)
+
+An object sends four signals to a reader and receives a return. A later test sends each cell's emission to the other with a fixed delay. Under the stated coupling and timing assumptions, success forces all six sensors into MARK together for at least 0.009 model time units. Each recovery rate increases by more than 0.120 during that common interval.
+
+A matched replay can leave the object's entire preparation unchanged while bypassing the reader. Giving both devices to another person preserves the verdict. The experiment identifies a joint physical change and cannot identify the operator.
+
+~~~sh
+python3 -I -B paired_read.py > actual-paired-read.txt
+diff -u paired-read-results.txt actual-paired-read.txt
+~~~
+
 ## Can a learned order select the receiver that changes?
 
 [Composition with PR 167](order-gate.md) · [Timing and wiring checks](order_gate.py) · [Expected output](order-gate-results.txt)
