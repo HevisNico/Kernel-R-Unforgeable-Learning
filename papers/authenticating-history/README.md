@@ -4,7 +4,20 @@
 
 [Manuscript](main.pdf) · [Which past?](past.tex) · [Last observation](merge_time.py) · [History counts](which_past.py) · [Results](past-results.txt) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
-This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the note refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## Who receives the first use?
+
+[Attribution theorem](beneficiary.md) · [Lean module](../../learning-manufacture/lean/Beneficiary.lean) · [Finite checks](beneficiary.py) · [Results](beneficiary-results.txt)
+
+The station can require the original disk, all four signs and an unused vote. The new note proves exactly when adaptive observations can settle a delivery decision. If the witness and another beneficiary can produce the same physical responses under cooperation, no number of such tests certifies the person. Under an identical response law their first-use acceptance probabilities agree.
+
+For the disk, the midpoint cutoff of 341/768 tolerates up to 8641/96000 in extra scalar error under the stated open bounds. The earlier cutoff of 0.5 remains valid for the original experiment. The Lean module proves the decision results and the interval bound from explicit premises. The physical estimates remain analytic.
+
+~~~sh
+python3 -I -B beneficiary.py > actual-beneficiary.txt
+diff -u beneficiary-results.txt actual-beneficiary.txt
+~~~
 
 ## Can the first disk be identified after the disks trade places?
 
@@ -274,7 +287,7 @@ The depth budget includes preprocessing after observing the event and the compos
 
 Appendix A uses an additional table of preimage receipts in the spirit of Lamport signatures. One slot authorises at most one distinct word. Reusing it for two words leaks key coordinates. The proposed local function has no proven general one-wayness here. Section B.2 asks how to obtain equal output laws from two representations while keeping witness conversion hard.
 
-None of these results authenticates the physical capture path. The note excludes live relays, exposure of private order, secret-dependent side information and record substitution. The new proofs have not been formalised in Lean.
+None of these results authenticates the physical capture path. The note excludes live relays, exposure of private order, secret-dependent side information and record substitution. These manuscript results remain outside the separate Lean proof of the delivery criterion.
 
 ## Switching the pin
 
