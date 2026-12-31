@@ -1,4 +1,4 @@
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.Linarith
 
 /-! # Exact attribution at the time of delivery
@@ -134,11 +134,9 @@ theorem scoreTolerance (e : ℝ) :
   · intro h
     refine ⟨fun z => 341/768 < z, ?_, ?_⟩
     · intro z hz
-      change (341 : ℝ)/768 < z
       linarith
-    · intro z hz accepted
-      change (341 : ℝ)/768 < z at accepted
-      linarith
+    · intro z hz
+      exact not_lt_of_ge (show z ≤ 341/768 by linarith)
 
 /-- Interface to the cell timing and fluid inequalities, on the visits of ONE run.
 The last assumption is the consequence of the central gain increase for any one
