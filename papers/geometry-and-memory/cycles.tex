@@ -1,0 +1,464 @@
+\input{layout}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\hypersetup{pdftitle={What can cycles tell us about memory?},pdfsubject={Observable transport and the least information guaranteed by expansion}}
+\fancyhead[L]{\color{slate}\small\itshape What can cycles tell us about memory?}
+\newcommand{\parent}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9e3d2a23535014f83668a45bb5a5caa53c1b44ca/papers/geometry-and-memory/paper.pdf}{\emph{When does geometry determine memory?}}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\vv}{\mathcal V}
+\newcommand{\UU}{\mathcal U}
+\newcommand{\pa}{\mathcal P}
+\newcommand{\al}{\mathcal X}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\id}{\mathrm{Id}}
+\newcommand{\fix}{\operatorname{fix}}
+\newcommand{\bbone}{\mathbf 1}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{What can cycles tell us about memory?}{intro}
+{\color{teal}\caps{Kernel R \quad / \quad Local inference}}\hfill
+{\color{slate}\small\sffamily Companion research draft}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{23}{29}\selectfont
+What can cycles tell us\\about memory?\par}
+\vspace{6pt}{\large\itshape Observable transport and the least information guaranteed by expansion\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}29 December 2026}\par
+
+\sect{A hidden alphabet need not have an observable size}
+Imagine adding a private random bit to every state in a network. If the reporting rule ignores these bits, every observation on every graph keeps exactly the same distribution. Yet the probability of guessing a complete state can change. Is there a measure of recoverable information that survives this ambiguity?
+
+\boxline{Suppose a single report is independent of each endpoint separately. Exact laws on simple cycles determine an integer $r$ without knowing the number of hidden states. Among graph families with expanding fraction $t$, the infimum of the robust gain in logarithmic score is
+\[
+                            t\log_2 r\quad\text{bits per vertex}.
+\]
+The same families approach the least gain for every bounded finite decision problem.}
+
+The integer counts the finest classes of states that every report transports by a permutation. A reader who knows one state can propagate its class without error along an honest path. On a long forward path, all additional predictive power from that starting state vanishes on average. A graph may contain short loops or redundant paths that allow much more.
+
+\sect{Two qualifications}
+The formula gives a lower envelope over graph families. A particular family can exceed it. The cycle calculation uses exact probabilities and its stopping time can depend on the unknown model. Arbitrarily weak noise can change the integer discontinuously.
+
+\scap{This note uses the finite-radius recovery theorem of \parent, revision 2. Pages 2--9 give the main argument. The remaining pages examine sharpness, upper bounds, uniform gaps and prior work. Independent review remains open.}
+
+\pg{The experiment and the order of limits}
+A finite simple graph $G$ has $n\ge1$ vertices and maximum degree at most a fixed $D\ge3$. Give each edge a direction. The states $X_v$ are independent draws from a full-support law $\pi$ on a finite set $\al$ of size $q\ge2$. Each edge $i\to j$ gives an honest letter $Y_{ij}$ with law $W(\cdot\mid X_i,X_j)$. Use one common finite channel and independent edge randomness given the states. Keep only letters with marginal probability $\mu_y>0$.
+
+\sect{A protected reading experiment}
+After seeing the states and honest reports an adversary can replace at most $\lfloor\delta n\rfloor$ letters at hidden locations. Only then does each vertex independently reveal its true state with probability $\beta$. Call these revelations pins. Readers know the graph and may know the model. They may use private randomness. For a finite action set and payoff $u(x,a)\in[0,1]$, put
+\[
+ b_u(\nu)=\max_a\sum_x\nu(x)u(x,a).
+\]
+Write $V_{u,G}(\delta,\beta)$ for the best worst expected mean payoff above $b_u(\pi)$. For logarithmic score a reader outputs a probability vector $p_v$ at each site and earns $\log_2[p_v(X_v)/\pi(X_v)]$. Write $V_{\log,G}$ for the corresponding value. The baseline is zero. For either objective set
+\[
+ \vv_u(\G)=\lim_{\delta\downarrow0}\lim_{\beta\downarrow0}
+                 \sup_{G\in\G} V_{u,G}(\delta,\beta)
+\]
+on nonempty graph families. The notation also covers $u=\log$. The family supremum is taken separately at each pair of rates.
+
+\sect{The geometric parameter}
+An $(a,K)$ witness is a vertex set $U$ such that every nonempty $F\subseteq U$ of size at most $K$ has at least $a|F|$ undirected edges to $U\setminus F$. Allow $U=\varnothing$. Define
+\[
+ s_{a,K}(G)=\max_U |U|/n,\qquad
+ \theta(\G)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                          \sup_{G\in\G}s_{a,K}(G).
+\]
+The limits here and above exist by monotonicity and boundedness. The log gain is bounded above in expectation by the entropy of one state.
+
+\scap{A single finite graph has $\theta=0$. Families of cubic graphs of growing girth have $\theta=1$, since small induced forests in a cubic graph have at least their size in boundary edges.}
+
+\pg{The least informative experiment}
+Call the channel \emph{balanced} for $\pi$ when $Y$ is independent of each endpoint separately on one edge $i\to j$. This is testable from two pairs of incident reports. For two edges with a common tail the covariance of their indicators of the same letter $y$ is $\operatorname{Var}(\Pp(Y=y\mid X_i))$. Use common heads for the other end. These tests are available as marginals of oriented cycles.
+
+A partition of $\al$ is \emph{transported} if every letter $y$ acts by a permutation of the blocks. Specifically, $W(y\mid x,z)>0$ requires the block of $z$ to be the image of the block of $x$ under that permutation. The one-block partition always works.
+
+\boxline{\key{Theorem 1.} In every balanced model there is a finest transported partition $\pa$. Its $r$ blocks have equal prior mass. With $B=B(X)$ the block of a fresh state, put
+\[
+  g_u=\E\,b_u(\pi(\cdot\mid B))-b_u(\pi),\qquad g_{\log}=\log_2 r .
+\]
+For every $0\le t\le1$,
+\[
+                 \inf_{\G:\,\theta(\G)=t}\vv_u(\G)=t\,g_u .       \tag{1}
+\]
+The same sequence of families approaches these infima for all such payoffs. The integer $r$ and the group generated by the letter permutations can be determined from exact cycle laws without a supplied bound on $q$ (Theorem 2).}
+
+Thus the least guaranteed value is that of an experiment that reveals the block with probability $t$ and gives a blank otherwise, independently of the state. Equation (1) compares the values of decision problems. It makes no claim that an individual finite graph is equivalent to this experiment.
+
+\sect{An operational reading}
+For guessing the whole state, $g_u=\sum_{B\in\pa}\max_{x\in B}\pi(x)-\max_x\pi(x)$. Under a uniform prior the least raw accuracy is $[1+t(r-1)]/q$. Its ratio to chance, $1+t(r-1)$, is identifiable even if $q$ is unknown. The usual fraction of possible improvement is $t(r-1)/(q-1)$ and does depend on $q$.
+
+\scap{Observability concerns the guaranteed log gain and the permutation group. A general payoff can depend on labels or on prior masses inside a block. Those data need not be observable.}
+
+\pg{Which distinctions survive every word?}
+Work in the real Hilbert space $L^2(\pi)$ with inner product $\sum_x\pi(x)f(x)g(x)$. Define a matrix for each letter by
+\[
+ P_y(x,z)=\pi(z)W(y\mid x,z)/\mu_y .
+\]
+Balance implies $P_y{\bf1}={\bf1}$ and $\pi^\top P_y=\pi^\top$. Each matrix is a contraction by Jensen's inequality. Its adjoint $P_y^*(x,z)=\pi(z)P_y(z,x)/\pi(x)$ is the transition seen when traversing the edge backwards. Also $\sum_y\mu_y P_y={\bf1}\pi^\top$.
+
+For a word $w=y_1\cdots y_L$ write $P_w=P_{y_1}\cdots P_{y_L}$. A forward path produces independent letters of law $\mu$, independent of its starting state. Given the starting state $x$ and the word, the final state has law $P_w(x,\cdot)$. Both facts follow by multiplying the edge likelihoods and summing intermediate states.
+
+\sect{The subspace preserved at length $L$}
+Put
+\[
+ B_L=\sum_{|w|=L}\mu(w)P_w^*P_w,\qquad
+ \UU_L=\ker(I-B_L),\qquad \mu(w)=\prod_i\mu_{y_i}.
+\]
+Thus $0\le B_L\le I$. A function lies in $\UU_L$ precisely when every length-$L$ word preserves its norm. Equality in Jensen says that it must be constant on the support of each row of every such product. These equalities generate an equivalence relation, so $\UU_L$ consists of all functions constant on its classes.
+
+\sect{A stopping rule}
+The spaces decrease since a contraction can be prepended to any word. Splitting off the last letter gives
+\[
+ \UU_{L+1}=\{f\in\UU_1:P_y f\in\UU_L\text{ for every }y\}.
+\]
+Once consecutive dimensions agree the spaces are equal and this recursion keeps them equal forever. Since constants survive, stabilization occurs in finite time. Write $\UU$ for the stable space, $r$ for its dimension and $\Pi$ for the orthogonal projection onto it.
+
+\scap{A single length may be misleading. A direction can survive one step with no loss and then be mixed by the next letter. The stopping rule compares two consecutive lengths.}
+
+\pg{The partition and the decay of residual information}
+Every $P_y$ maps $\UU$ into itself isometrically, hence onto itself. For any block indicator in this space, row-wise equality in Jensen makes the image another zero-one function in the space. The $r$ images are disjoint, nonempty and sum to one. Each must therefore indicate exactly one block.
+
+This proves transport. Stationarity preserves the mass of each block under each permutation. Any block can be sent to any other by some letter since $\sum_y\mu_yP_y={\bf1}\pi^\top$. Consequently every block has mass $1/r$. Conversely, on functions of any transported partition the matrices preserve the norm by stationarity. All words do so too. Such functions belong to $\UU$, proving that its partition $\pa$ refines every transported partition.
+
+\sect{Exponential forgetting within a block}
+Since $P_y^*P_y$ is the identity on $\UU$, the orthogonal complement is invariant under $P_y$. Choose $L$ at stabilization. On $\UU^\perp$, $B_L$ has largest eigenvalue $\lambda<1$, using zero for an empty complement. Independence of successive length-$L$ blocks and contraction give, for $f\perp\UU$,
+\[
+ \E\|P_w f\|_2^2\le\lambda^{\lfloor j/L\rfloor}\|f\|_2^2,
+                    \qquad |w|=j.
+\]
+Use the rightmost block first and interpret $\lambda^0=1$. Summing over an orthonormal basis gives
+\[
+ \E\sum_{x,z}\pi(x)
+ \frac{[P_w(x,z)-(P_w\Pi)(x,z)]^2}{\pi(z)}
+       =\Tr B_j-r\le(q-r)\lambda^{\lfloor j/L\rfloor}.              \tag{2}
+\]
+The left side is the mean squared Hilbert--Schmidt norm of $P_w(I-\Pi)$. The row $(P_w\Pi)(x,\cdot)$ is exactly $\pi$ conditioned on the final block determined by $x,w$.
+
+\boxline{By Cauchy--Schwarz the mean total variation distance of the two rows, averaging over $x\sim\pi$ and $w\sim\mu^j$, is at most $\tfrac12\sqrt{\Tr B_j-r}$. This estimate is for a typical honest word. It can fail for a chosen exceptional word.}
+
+\pg{What every family can recover}
+We use Theorem 2 of \parent. Here is the precise input needed. If a fixed permutation for each letter correctly maps the old labels along all but $\delta n$ edges, a local reader can use private pins to select recall sites and estimate their labels. The roles depend only on the graph, parameters and independent marks. Write
+\[
+ b_G=n^{-1}\E|\text{recall sites}|,\qquad
+ w_G=n^{-1}\E|\text{wrong recall sites}|.
+\]
+Under the limits on page 2 the supremum of $b_G$ over the family tends to $\theta$, and $w_G$ tends uniformly to zero. The error bound holds conditionally on arbitrary fixed pre-pin data satisfying the transport requirement. The algorithm can learn the letter transports. For this proof we supply the block map to the reader. Page 18 removes that assumption when the prior is known.
+
+\sect{Applying the recovery theorem}
+Map a revealed state to its block. The permutations on page 5 transport these labels on every honest edge. The adversary can create at most $\delta n$ failures. For $r=1$ the prior action already gives the lower bound. Otherwise use the local reader on the $r$ labels.
+
+At a recall site act optimally for the prior conditioned on its estimated block. Elsewhere act optimally for $\pi$. With correct blocks everywhere on the recall set this would earn $b_Gg_u$, since the set is independent of the states. A wrong block costs at most one. Thus $b_Gg_u-w_G$ is a lower bound for the gain.
+
+\sect{Why logarithmic score needs smoothing}
+At a recall site with estimate $\widehat B$ predict
+\[
+                 (1-\tau)\pi(\cdot\mid\widehat B)+\tau\pi,
+                 \qquad 0<\tau<1 .
+\]
+At other sites predict $\pi$. A correct block earns $\log_2((1-\tau)r+\tau)$ and a wrong block earns $\log_2\tau$. Fix $\tau$, take the supremum and ordered limits, and only then decrease $\tau$ to zero. This proves $\vv_{\log}(\G)\ge\theta(\G)\log_2 r$.
+
+\scap{This is a sequence of robust decisions. The method would fail if an adversary could choose its changes after seeing the pin locations. The formula measures predictive gain about a randomly chosen site. It does not count independent bits in a joint record.}
+
+\pg{Families that approach the lower bound}
+Start with cubic graphs of growing girth. Split each edge once and attach to its new midpoint a forward path of $M$ new vertices. Keep $M$ fixed for the entire family.
+
+\begin{center}
+\begin{tikzpicture}[x=1.04cm,y=.73cm,>=Stealth,thick,
+c/.style={draw=navy,fill=mist,circle,inner sep=2.3pt}]
+\draw[slate] (-1,1)--(0,0)--(-1,-1) (4,1)--(3,0)--(4,-1);
+\draw[navy] (0,0)--(3,0);
+\foreach \x in {0,3} \node[c,fill=navy] at (\x,0){};
+\node[c] (m) at (1.5,0){};
+\node[above,navy,font=\small] at (1.5,.1){midpoint};
+\foreach \x/\lab in {1/a,2/b,3/d,4/e,5/f}\node[c] (\lab) at (1.5+1.05*\x,-1.7){};
+\draw[teal,->] (m)--(a);\draw[teal,->](a)--(b);\draw[teal,->](b)--(d);\draw[teal,densely dotted](d)--(e);\draw[teal,->](e)--(f);
+\node[right,teal,font=\small] at (f.east){depth $M$};
+\node[right,slate,font=\small] at (4,.5){original graph};
+\end{tikzpicture}
+\end{center}
+The degree cap remains three. For every fixed $K$, small sets of original vertices eventually have at least their size in boundary edges. For a test set $F$ of at most $K$ decorated vertices, let $S$ be its original vertices and $d$ its boundary size. Every original edge crossing $S$ contributes a distinct crossing on its split path, so $|S|\le d$. At most $3|S|$ decorations touch $S$. Any other decoration meeting $F$ costs at least one boundary edge. Hence $|F|\le[1+4(M+1)]d$. The family has $\theta=1$.
+
+\sect{An oracle for an upper bound}
+Use honest reports and reveal the attachment state. The probability of any pin on the new path is at most $M\beta$. In its absence the posterior at depth $j$ is precisely the row on page 5. The suffix has constant likelihood by balance. All exterior data are irrelevant given the attachment state. With any pin, the maximal expected gains are bounded by one or $H(\pi)$ respectively, since the pin event is independent of the states.
+
+Both $b_u$ and entropy are uniformly continuous on the fixed simplex. For log score the optimal expected gain is prior entropy minus mean posterior entropy, by nonnegativity of relative entropy. By (2) the depth-$j$ gains with the oracle converge to $g_u$, including for log score. Their Ces\`aro averages converge too. The fraction outside the added paths is $5/(3M+5)$. Take the information limits first and then let $M$ grow.
+
+For $0<t<1$ add $\lceil n(1/t-1)\rceil$ isolated vertices to each decorated graph of size $n$. The active fraction is at most $t$ and tends to $t$. Isolates only benefit from their own pins. This gives $\theta=t$ and the required upper bound. Isolates alone give $t=0$.\proofend
+
+\pg{How to count the blocks using only cycles}
+\boxline{\key{Theorem 2.} A finite, adaptive collection of exact honest laws on oriented simple cycles determines $r$ and the abstract permutation group with its named generators. Exact laws on simple graphs of degree at most three also determine its action on the blocks up to relabelling. The model is finite and balanced. The procedure needs no upper bound on the number of hidden states.}
+
+\sect{Traces of words}
+Traverse a cycle of length $m\ge3$. At step $i$ let $Q_i=P_{y_i}$ when traversed forwards and $Q_i=P_{y_i}^*$ when traversed backwards. Direct expansion gives
+\[
+ \frac{\Pp(\text{specified cycle reports }y_1,\ldots,y_m)}
+      {\prod_i\mu_{y_i}}=\Tr(Q_1\cdots Q_m).                         \tag{3}
+\]
+Indeed each factor inserts the prior mass of the next state and the likelihood of its edge divided by the letter marginal. Closing the walk and summing the starting state gives the trace. All cycle vertices are distinct until closure. Letter marginals are observable by summation.
+
+\sect{An exact certificate of rank}
+Fix $L\ge2$. Expand $B_L^k$ using page 4. Every summand is a product of $2Lk$ steps, a succession of reversed words followed by their forward copies. Thus (3) gives $s_k=\Tr B_L^k$ exactly. Starting with $e_0=1$, use Newton's identities
+\[
+            j e_j=\sum_{i=1}^j(-1)^{i-1}e_{j-i}s_i .
+\]
+These $e_j$ are the elementary symmetric sums of the eigenvalues. All eigenvalues are nonnegative, so the first zero occurs exactly one beyond the rank. The preceding coefficients give the characteristic polynomial with all zero roots stripped. Count the multiplicity of the root one. This is $\dim\UU_L$.
+
+Repeat for consecutive lengths starting at two. Stop as soon as these dimensions agree. By page 4 the answer is $r$. Both loops terminate because the hidden model is finite. For instance, if its actual size is $q$, lengths through $L=q+1$ and moments through $q+1$ suffice for this count.
+
+\scap{The comparisons with zero and one are exact. Finite empirical frequencies cannot generally certify them. The number of different patterns used in the expansion can be large.}
+
+\pg{How to read the group and its action}
+At the stopping length use the nonzero spectrum to form
+\[
+ p(s)=s\prod_{\lambda\in\operatorname{spec}(B_L)\cap(0,1)}
+                          \frac{s-\lambda}{1-\lambda}.
+\]
+Take each distinct eigenvalue once. Then $\Pi=p(B_L)$. The zero constant term matters. For any signed word $w$ in letters and their reversals, $\Tr(\Pi P_w)$ is computable by (3), even for a word of length one or zero. Every term in the expansion has length at least four.
+
+On $\UU$ a reversal acts by the inverse permutation. This trace counts the blocks fixed by the word. Two words give the same permutation precisely when the trace for the first followed by the inverse of the second is $r$. Starting with the identity, append generators, retaining one representative per new element. This stops after at most $r!$ elements. Products and inverses are read by the same comparison. Here and below a word acts on blocks in traversal order.
+
+\sect{Joint fixed points from graphs of degree three}
+Individual traces count fixed points of one permutation at a time. To recover the action, use the same polynomial on an open path. Conditional on endpoint states $x,z$, the normalized likelihood of a path word $v$ is $P_v(x,z)/\pi(z)$ by expansion. Hence the signed sum for $\Pi$ is $r$ times the indicator of equal blocks. For $\Pi P_w$ it is $r$ times the indicator that the target block is obtained by applying $w$ to the source block. Closing the latter path at a vertex gives $r$ times the indicator that its block is fixed by $w$.
+
+Take any $m\ge2$ group elements. Join $m$ leaves by a tree of degree at most three, replacing each tree edge by the open sum for $\Pi$. At each leaf attach a closed sum for one of the elements. Use disjoint new path interiors. All expanded graphs are simple of degree at most three. The tree indicators force a common uniform block, with mean total tree weight one. Thus dividing the resulting signed sum by $r^m$ gives the fraction of blocks fixed by all $m$ elements.
+
+By inclusion-exclusion this identifies the law of the stabilizer of a uniform block. Pick any subgroup with positive probability. Transitivity makes the action isomorphic to the action on its cosets. This proves Theorem 2.\proofend
+
+\scap{These signed sums are linear combinations of observable probabilities. Their evaluation requires no physical operation with negative probabilities. An origin among the blocks remains unspecified.}
+
+\pg{Two examples and a statistical limit}
+\sect{An invisible coordinate}
+Take uniform states in a group of order $h$ and report the exact difference $zx^{-1}$. Each letter permutes the $h$ states, so $r=h$. Append an independent hidden fair bit to each state and ignore it on every edge. The two rows corresponding to the same group coordinate now coincide. The finest partition consists of the $h$ pairs. The cycle laws, $r$ and the guaranteed log gain $t\log_2 h$ all stay the same. Relative to the maximum possible improvement in guessing, the score falls from $t$ to $t(h-1)/(2h-1)$.
+
+\sect{A case with one persistent bit}
+Use two independent fair bits per state. Always report the first difference and erase the second independently half the time. From a revealed starting state and a path of $j$ edges, the mean log gain is $1+2^{-j}$ bits. One erased second difference makes the final second bit fair. The persistent partition has $r=2$, so the lower envelope is $t$ bits per site.
+
+\sect{Noise in a finite group}
+Let a uniform group element be the state. Pass $d=zx^{-1}$ through an arbitrary stochastic channel. Let $N$ be the normal subgroup generated by all $d^{-1}d'$ for which $d,d'$ can give the same letter. Then
+\[
+                                r=|H/N| .
+\]
+Indeed the quotient is transported. Conversely every left multiplication occurs and permutes the transported blocks. The kernel of this action is normal and contains every such $d^{-1}d'$, so each $N$-orbit lies inside one block. The two partitions coincide.
+
+For the six permutations of three objects, merge the identity with one transposition and report the other elements separately. The ambiguity generates a subgroup of order two. Its conjugates generate the whole group. Thus $r=1$, although five distinct reports remain and one step can preserve a nonconstant function exactly.
+
+\sect{No uniform finite test of the integer}
+For a fair binary difference independently erased with probability $\eta$, the erasure maps every row to the uniform law. Therefore $r=1$ for every $\eta>0$, whereas $r=2$ at zero. Here $\Tr B_L=1+(1-\eta)^L$. A large finite value of this trace need not persist.
+
+Allow even adaptive queries of chosen state pairs. Couple the clean and erased experiments until the first erasure, with the same private seed. For a procedure stopping almost surely under both laws, the probability of different outputs is at most $\Pp_0(T>m)+m\eta$, where $T$ counts clean queries. Let $\eta\downarrow0$ and then $m\to\infty$. No such test has worst error strictly below $1/2$ on this binary subproblem. This explains the distinction between exact laws and finite samples.
+
+\pg{Why cycles alone can miss the action}
+\key{A sharp degree distinction.} Two balanced models can agree on all graphs of degree at most two and give different probabilities on a graph of degree three. Use $G=\mathrm{GL}(3,2)$, the 168 invertible linear maps on the three-dimensional binary vector space. In one model the seven states are nonzero column vectors. In the other they are nonzero linear forms, represented by columns. A letter $g\in G$ acts by $g$ in the first model and by $g^{-\top}$ in the second.
+
+Take uniform states. Given $x,z$, report a uniformly chosen group element carrying $x$ to $z$ in the chosen action. Both actions are transitive, so there are $168/7=24$ choices. Each letter has marginal $1/168$. Its transition is exactly the corresponding permutation.
+
+\sect{Why every cycle agrees}
+The number of fixed states of any $g$ is $2^{\dim\ker(g-I)}-1$ in the first action. This count agrees in the second since $g-I$ and $g^{-\top}-I$ have equal rank. The argument applies to every signed word. Thus (3) gives identical cycle laws. Paths also agree by balance, even with arbitrary edge orientations. Disjoint components are independent.
+
+\sect{A six-vertex distinction}
+Join two disjoint triangles by a bridge. Report the identity on the bridge. Give each triangle two identity letters and one special letter, using
+\[
+           A=I+e_1e_2^\top,\qquad B=I+e_1e_3^\top
+\]
+on the respective triangles. In the first model a common fixed vector has second and third coordinates zero. There is one nonzero choice. For the dual action only the first coordinate must vanish, giving three choices.
+
+\begin{center}
+\begin{tikzpicture}[x=1.36cm,y=1cm,thick,pt/.style={draw=navy,fill=mist,circle,inner sep=2.3pt}]
+\draw[navy] (0,0)--(1,.55)--(1,-.55)--cycle (4,0)--(3,.55)--(3,-.55)--cycle;
+\draw[navy](1,.55)--node[above,font=\small]{$I$}(3,.55);
+\draw[teal,line width=1.3pt](0,0)--node[above]{$A$}(1,.55) (4,0)--node[above]{$B$}(3,.55);
+\foreach \x/\y in {0/0,1/.55,1/-.55,3/.55,3/-.55,4/0}\node[pt] at (\x,\y){};
+\end{tikzpicture}
+\end{center}
+All unmarked edges carry the identity. Both special letters are involutions. The probability of this pattern is $k\,7^{-6}24^{-7}$ with $k=1$ or $3$. Thus a graph of degree three separates actions that all cycle laws fail to distinguish. This uses the classical point and line actions of the Fano plane.
+
+\pg{The range of scores at fixed expansion}
+On pages 12--17 use the normalized guessing score, writing $m=\max_x\pi(x)$ and $V_G,\vv$ for the gain divided by $1-m$. This section permits \emph{any} channel. Define three numbers
+\[
+ A=\sup_G\ell(G),\qquad B=\vv(\text{all graphs of degree at most }D),
+ \qquad C=\inf_{\theta(\G)=1}\vv(\G),
+\]
+where $\ell(G)$ is the normalized honest mean Bayes gain without pins. Single finite graphs give $A\le B$.
+
+\boxline{\key{Theorem 3.} At each $0\le t\le1$ the lower and upper envelopes are
+\[
+ \inf_{\theta=t}\vv=tC,\qquad \sup_{\theta=t}\vv=(1-t)A+tB.        \tag{4}
+\]
+In particular $\sup_{\G}|\vv(\G)-\theta(\G)|=\max(A,1-C)$. Under balance, Theorem 1 computes $C$.}
+
+\sect{Why the lower envelope is linear}
+Suppose $0<c<t$. Fix $a>0$ with $\lim_K\sup_{G\in\G}s_{a,K}(G)>c$. Take all induced subgraphs on witnesses of proportion at least $c$ at that threshold, over all test sizes. Their family has expanding fraction one because it contains whole-graph witnesses for unbounded test sizes. On each host choose a qualifying subgraph, use a reader there with damage rate $\delta/c$ and the prior mode elsewhere. Exterior data available to the attacker only randomize a permissible attack on that subgraph. Maximizing over the qualifying choices gives a family value at least $cC$. Let $c$ increase to $t$.
+
+Conversely, take a family of expanding fraction one with value within $\eps$ of $C$. Pad with isolates as on page 7. The attacker can still use rate $\delta$ on the old graph alone. Isolated observations give no help there. The new value is at most $t(C+\eps)$, with the isolates' own pin gain vanishing. This proves the lower envelope, including the endpoints.
+
+\scap{The extrema need not be attained by a fixed graph sequence. All infima and suprema in (4) range over families with the same degree cap and the same channel.}
+
+\pg{Separating local evidence from global performance}
+\sect{Proof of the upper envelope}
+Put $B_{\delta,\beta}=\sup_G V_G(\delta,\beta)$. Repeatedly remove a connected set of at most $K$ vertices with fewer than $\delta/2$ boundary edges per vertex in the remaining graph. A disconnected violation has a connected violating part. When the procedure stops the remainder $U$ is a $(\delta/2,K)$ witness. Replace all reports crossing between the resulting parts by a constant. This spends at most $\delta n/2$ changes. Use a separate worst attack at rate $\delta/2$ on the induced remainder. This fits the total integer budget.
+
+On a removed piece with no pin the best mean gain is at most $A$, since other data are independent. The pin event has probability at most $K\beta$. On $U$ the value is at most $B_{\delta/2,\beta}$. Formally one may choose the worst attack against the reader averaged over independent exterior observations, or use finite minimax. Therefore
+\[
+ V_G\le A+K\beta+s_{\delta/2,K}(G)[B_{\delta/2,\beta}-A]_+ .
+\]
+Take graph suprema, decrease $\beta$, increase $K$ and then decrease $\delta$. This proves the upper bound in (4).
+
+\sect{A family approaching the bound}
+The endpoints follow from singleton graphs and the family of all graphs. For $0<t<1$, choose a fixed finite graph $H$ with $\ell(H)\ge A-\eps$. For each graph $G$ of size $n$ append $\lfloor n(1-t)/(t|H|)\rfloor$ copies of $H$. This family has expanding fraction $t$. Fixed copies contribute nothing for large $K$, and graphs of bounded size contribute nothing either. Cubic graphs of growing girth give the reverse inequality.
+
+Use a reader on $G$ designed for rate $\delta/t$. Play the honest unpinned rule on the copies. Each changed report spoils at most one copy, for a total normalized cost at most $\delta|H|/(1-m)$. If $B>A$, for sufficiently small fixed $\delta$ the graphs approaching $B_{\delta/t,\beta}$ must grow unbounded as $\beta\downarrow0$, since $V_G\le A+n\beta$. Their original proportion tends to $t$. Taking limits yields at least $tB+(1-t)(A-\eps)$. If $B=A$, adjoin the singleton family $\{H\}$ without changing the expanding fraction. Let $\eps\downarrow0$.\proofend
+
+\scap{Combining the two envelopes gives the last identity of Theorem 3 since $B\le1$. In particular, the largest absolute discrepancy can be approached at one of the two endpoints.}
+
+\pg{When every letter is a permutation}
+Suppose the channel is balanced and $r=q$. The prior is uniform and each letter acts by a permutation $f_y$. Write $\Gamma$ for the transitive group generated by these permutations and $Z$ for its centralizer, the permutations commuting with every letter. Set $k=|Z|$.
+
+\boxline{\key{Theorem 4.} In the notation of (4), $B=C=1$ and
+\[
+                         A=\frac{q/k-1}{q-1}.
+\]
+Thus the largest possible excess over $\theta$ is determined by the residual symmetry of the action.}
+
+Indeed $C=1$ by Theorem 1. An element of $Z$ fixing one point fixes every point by transitivity, so each orbit has size $k$. Applying a common element of $Z$ to all states preserves every report probability. The unpinned posterior therefore has maximum at most $1/k$.
+
+\sect{A triangle eliminates a wrong orientation}
+Fix a true source $x$ and a rival $x'$. Suppose that for all letters with actions $f,h,g$, whenever $hf(x)=g(x)$ we also have $hf(x')=g(x')$. For any $a$ choose a letter $f$ with $f(x)=a$ and set $c(a)=f(x')$. Such a letter exists since the mixture of the transition matrices has every entry positive. This definition is independent of the choice. Choose a common $h$ and a $g$ with $g(x)=h(a)$, and use injectivity of $h$. The same identity gives $c(h(a))=h c(a)$. Its image is invariant and hence full. Thus $c\in Z$ and $c(x)=x'$.
+
+\sect{Repeating the test within degree three}
+Attach a disjoint triangle by one bridge to each of $M$ vertices of a path. Use the bridge endpoint in the triangle as its source. Condition on the initial true state and all path and bridge reports. These transport every rival to each triangle and preserve membership in a common $Z$-orbit. For each rival outside that orbit a feasible separating triangle exists by the preceding argument. It occurs with probability at least $q(\min_y\mu_y)^3$, since a feasible letter has likelihood $q\mu_y$.
+
+The triangles are conditionally independent. A union bound shows that the probability of any surviving outside rival tends to zero. On success every site has exactly one orbit of possibilities and optimal accuracy $1/k$. This proves the lower bound on $A$.\proofend
+
+\pg{A gap for the universal prediction law}
+Let $\Delta=\sup_{\G}|\vv(\G)-\theta(\G)|$ at a fixed degree cap $D\ge3$. The reference class consists of uniform states in a finite group and reports identifying $zx^{-1}$ with possible random refinements depending only on that difference. This is the class of Theorem 1 of \parent.
+
+\boxline{\key{Theorem 5.} Write $p=\min_x\pi(x)>0$ and $m=\max_x\pi(x)$. Every channel outside the reference class satisfies
+\[
+ \Delta\ \ge\ \frac{p}{64q(q-1)^2(1-m)} .
+\]
+Under uniform priors one has $\Delta\ge1/[q(q-1)]$. With uniform priors and balance this improves to $\Delta\ge1/(q-1)$. The bounds are independent of the number of report letters.}
+
+\sect{The balanced uniform case}
+If $r<q$ the blocks have a common size of at least two. Theorems 1 and 3 give $\Delta\ge 1-C=(q-r)/(q-1)$. In particular this loss is greater than one half. If $r=q$ use Theorem 4. Either $k<q$, giving $q/k\ge2$ and the claimed gap, or the centralizer is transitive. In that case any element of $\Gamma$ fixing a point fixes every point, so $\Gamma$ acts regularly. Identify states with group elements by choosing a base point. Letters act by left multiplication, and $W(y\mid x,f_y(x))=q\mu_y$ is independent of $x$. This gives exactly the reference class.
+
+\sect{A determinant detects imperfect transport}
+For arbitrary channels put
+\[
+ T_y(x,z)=\pi(z)W(y\mid x,z),\qquad
+ \kappa=\sum_y|\det T_y|^{1/q}.
+\]
+Hadamard's inequality bounds each summand by the geometric mean of the row sums, hence by their arithmetic mean. Thus $\kappa\le1$. Equality requires every used matrix to be a positive scalar times a permutation matrix. Indeed all row sums must agree, each row has at most one positive entry and the rows must be orthogonal. Their sum $\bbone\pi^\top$ is then doubly stochastic. Hence $\pi$ is uniform and the preceding permutation case applies.
+
+\scap{This gap concerns the worst discrepancy across all graph families. A tiny perturbation of a channel may require extremely large graphs before any comparable loss is visible.}
+
+\pg{Comparing a bare path with an attached path}
+Assume $\kappa<1$. On a forward path of length $M$, let $J_j$ be the conditional joint table of the starting state and the state at depth $j$, given \emph{all} reports. Put $a_j$ equal to its largest column sum, and $b_j$ equal to the sum of its row maxima. These are the conditional success probabilities without and with the starting state.
+
+\sect{A table inequality}
+For any nonnegative joint table,
+\[
+                 b_j\le(q-1)a_j+|\det J_j|^{1/q}.                 \tag{5}
+\]
+If chosen maxima use a repeated column, at most $q-1$ column sums suffice. Otherwise permute columns to put maxima on the diagonal. The trace is $b_j$, every eigenvalue has modulus at most the maximum column sum, and at least one has modulus at most the geometric mean of their moduli.
+
+For a prefix $w$ of length $j$ and suffix $v$ let $h_v(z)$ be the likelihood of that suffix starting at $z$. The unnormalized joint table is $\diag(\pi)T_w\diag(h_v)$. Taking determinant roots cancels the normalizing probability when averaging. By multiplicativity and the arithmetic-geometric mean inequality for the suffix,
+\[
+ \E|\det J_j|^{1/q}\le\left(\prod_x\pi(x)\right)^{1/q}\kappa^j ,
+ \qquad \sum_v\left(\prod_z h_v(z)\right)^{1/q}\le1 .
+\]
+
+\sect{Two incompatible requirements}
+Write $\eps=(1-m)\Delta$. On the singleton path family the average of $\E a_j$ over $j=1,\ldots,M$ is at most $m+(1+1/M)\eps$, since site zero can always guess a mode. Use the decorated family on page 7 with the same $M$. Its expanding fraction is one. On unpinned paths the oracle there has success $\E b_j$ even without balance, because $J_j$ includes the suffix. The probability of a pin on a path is at most $M\beta$. Thus the mean of $1-\E b_j$ is at most $(1+5/(3M))\eps$ after the limits.
+
+Average (5) and let $M$ grow. The determinant term vanishes, giving
+\[
+                         1-(q-1)m\le q\eps .                       \tag{6}
+\]
+For $m=1/q$ this proves the second bound of Theorem 5. For $q=2$ it gives $\Delta\ge1/2$ even without a prior floor when $\kappa<1$.
+
+\pg{Why a skew prior cannot evade the gap}
+Let $o$ be a modal state. Reverse the pendant edges on page 7 and use $M=1$. Even knowing the attachment state, the mean probability $E$ of incorrectly predicting the leaf from its report and that state must satisfy $E\le8\eps/3$, by the same oracle bound.
+
+At attachment state $o$, partition letters into sets $S_x$ according to a most likely source $x$. Define
+\[
+ t_x=W(S_x\mid x,o),\qquad
+ a_x=\sum_z\pi(z)W(S_x\mid o,z).
+\]
+Then $m\sum_x\pi(x)(1-t_x)\le E$ and $\sum_x a_x=1$.
+
+\sect{Two reports with the same source}
+On a three-vertex star guess $o$ at the centre by default. When both outgoing letters lie in $S_x$, switch to $x$ if the following lower bound on the improvement is positive. Conditional on $x$ each letter lands there with probability at least $mt_x$. Conditional on $o$ the probability is $a_x$. The events are disjoint across $x$. Guess a mode on the leaves. This finite family has expanding fraction zero, so
+\[
+ \sum_x[\pi(x)m^2t_x^2-ma_x^2]_+\le3\eps .
+\]
+Taking square roots and using Cauchy--Schwarz gives
+\[
+ \sum_x\sqrt{m\pi(x)}\,t_x\le 1+\sqrt{3q\eps/m},\qquad
+ \sum_x\sqrt{m\pi(x)}(1-t_x)\le\sqrt{qE}.
+\]
+On the other hand $\sqrt{m\pi(x)}-\pi(x)\ge\sqrt{p/m}(m-\pi(x))/2$. Summing yields $\sqrt p(qm-1)\le7\sqrt{q\eps}$. Together with (6) this gives
+\[
+ 1\le q^2\eps+7(q-1)\sqrt{q\eps/p}.
+\]
+For $\eps\le p/[64q(q-1)^2]$ the right side is at most $1/64+7/8$, a contradiction. This proves Theorem 5.\proofend
+
+\boxline{The dependence on a prior floor matters. Give three states masses $1/2,1/2-p,p$ for $0<p\le1/4$. Combine the last two states and report the binary difference of the resulting labels. The invisible-component formula on page 21 of the parent paper gives $\vv=(1-2p)\theta$ on every family. Thus $\Delta=2p$ can be arbitrarily small.}
+
+\pg{Can the reader dispense with calibration?}
+\boxline{\key{Theorem 6.} For a known prior on named states, a local reader can attain the guarantee of (1) without knowing $W$, $\pa$, $r$ or any cycle probabilities. It uses the two alphabets, the degree bound, the rates and the chosen payoff. The method also works on graphs with no cycles.}
+
+Split the pins into independent training and validation masks, each of density $\alpha=1-\sqrt{1-\beta}$. Their union has the observed density. At a pinned site sample the two indicators conditional on their union being nonempty. Use independent private randomness at each vertex.
+
+\sect{Compete with every candidate partition}
+Run the construction on page 6 for all partitions of the named states using only training pins. The one-block candidate gives the prior decision. For log score take $\tau=\delta$ with $0<\delta<1$. The rate $w_G=O_D(\sqrt\delta)$ in the parent construction makes $w_G|\log\delta|$ vanish. The finite list has size $H$. Conditional on the fixed history, attacked reports, training pins and all candidate randomness, rescale the realized payoffs to $s_i(h)\in[0,1]$ using a common range of length $R$. Take $R=1$ for finite payoffs and $R=\log_2(1/(\tau\min_x\pi(x)))$ for log gain.
+
+On each large component use a symmetric stochastic walk kernel $Q$ with maximum entry at most $\eta$. At centre $c$, for each candidate $h$, estimate $S_c(h)=\sum_iQ_{ci}s_i(h)$ by inserting the validation indicator at $i$ divided by $\alpha$. The estimate is unbiased with variance at most $\eta/\alpha$. Choose the empirical maximizer $h_c$. Its expected regret against any fixed candidate is at most $2\sqrt{H\eta/\alpha}$ by bounding the maximum absolute error by its Euclidean norm.
+
+Each vertex $i$ samples $c$ with probabilities $Q_{ic}$ and adopts candidate $h_c$ at $i$. Symmetry gives $\sum_{i,c} Q_{ic}s_i(h_c)=\sum_c S_c(h_c)$. Set $\eta=\delta^2\alpha/(4HR^2)$. The expected cost in original units per site is at most $\delta$.
+
+Use the lazy walk bound on page 11 of the parent paper on the vertex graph itself. It gives such a finite-radius kernel on components of size at least $J=\lceil2/\eta\rceil$. Use prior decisions elsewhere. No witness with $K\ge J$ meets those smaller components. Thus the witness estimate (5) in the parent paper still supplies the lower bound on recall for the correct candidate on the large components. This proves the claim.\proofend
+
+\pg{Finite checks}
+\sect{Exact cycle calculations}
+The script \texttt{cycles.py} evaluates Newton's recurrence with rational arithmetic. The stopping routine receives a cycle query and letter probabilities. Its hidden test models include a nonreversible transition and a nonuniform splitting of a hidden state. Independent summation over the states of four-cycles checks the adjoints. The original two-state model and its three-state split agree on 84 doubled-word patterns. Both return $r=2$.
+
+For a three-bit shift, two bits are passed to the next site with known binary offsets and the last bit is refreshed. The dimensions at lengths one through four are $4,2,1,1$. In the Fano example all 168 individual fixed-point counts agree. The two normalized probabilities on the graph of page 11 are 7 and 21. The program checks all 256 validation masks on an eight-vertex path. For the two-bit path it verifies the log gain at 24 depths. One three-action problem gives optimal payoffs $1/2$, $5/8$ and $15/16$ for no information, the block and the full state.
+
+\sect{Which ambiguity survives?}
+The seven examples in \texttt{groupfactor.py} compare exhaustive partitions with the normal quotient. The last columns give $\Tr B_L$ at three lengths.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Report rule & $r$ & $L=1$ & $L=2$ & $L=16$\\
+\midrule
+Binary difference &2&2&2&2\\
+Binary, half erased &1&1.500000&1.250000&1.000015\\
+Parity on four states &2&2&2&2\\
+Parity on six permutations &2&2&2&2\\
+One merged pair on six permutations &1&5&4.333333&1.352932\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\sect{Sharpness and finite inequalities}
+The script \texttt{anchors.py} checks triangle separation on 32 labelled transitive subgroups and 1,371 balanced supports of size $q$ for $2\le q\le5$. For the eight symmetries of a square with uniform letter weights, $q=4,k=2$ and the gain after $M$ pendant triangles is $(1-2^{-M})/3$. Thus the balanced uniform gap $1/(q-1)$ is attained at $q=4$.
+
+The script \texttt{gap.py} checks (5) on 85,844 integer tables and the path estimates on 1,267 channel and prior pairs. Of 5,068 determinant moment checks, 1,400 give strict interior bounds. These examples test the formulas. The limits rely on the proofs.
+
+\pg{Priority and scope}
+\small
+\sect{What to compare with prior work}
+The principal proposed result is the combination of (1) with a cycle procedure for computing its log gain when the hidden alphabet size is unspecified. The separate claims worth testing are the degree-three action reconstruction, the uniform gap and the local guarantee without a supplied partition. This is a targeted review across the following areas. It does not establish priority.
+
+\sect{Common information and matrix products}
+\href{https://cs-web.bu.edu/faculty/gacs/papers/commoninf.pdf}{G\'acs and K\"orner (1973)} study common information, with exact shared functions closely related to support components. Here one partition must be carried bijectively through every letter on successive edges. \arx{1102.0244}{Touri and Nedi\'c} study products of stochastic matrices and ergodicity. Compare also \arx{1701.06205}{Rahaman} on multiplicative domains of quantum channels. Norm preservation, products and projection onto a preserved algebra have substantial precedents.
+
+\sect{Recovering hidden structure}
+For identification from homomorphisms compare \arx{1909.03693}{Cai and Govorov}, Corollary 3.2, on weighted twin-free targets. The present procedure extracts a quotient from a restricted set of graphs. Newton's identities, spectral interpolation and the use of subgroup fixed-point counts are standard. See \href{https://docs.gap-system.org/doc/ref/chap70_mj.html}{GAP, Tables of Marks}. The Fano point and line representations are classical in isospectral constructions, including \arx{1005.1839}{Buser, Conway, Doyle and Semmler}, p.~8.
+
+\sect{Statistical decisions and recovery}
+For experiments evaluated by their decision values see \href{https://doi.org/10.1525/9780520411586-009}{Blackwell}. For graph inference compare \arx{1806.03227}{Abbe and Boix} on information percolation and \arx{1904.03313}{El Alaoui and Montanari} on sparse side information. For related determinant arguments see \arx{1909.03388}{Xu et al.} The present model fixes the order of adversarial changes and private pins. The local lower bound invokes the unreviewed recovery theorem in the parent manuscript.
+
+\sect{Status}
+This is an AI-assisted research draft. No independent proof or priority certification is claimed. The procedure prescribes how to use observations. It presupposes a reader, a notion of neighbouring sites and a specified statistical model. It provides no physical conservation law or account of how a system invents that reader.
+\end{document}
