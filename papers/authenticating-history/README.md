@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can a learned order select the receiver that changes?
+
+[Composition with PR 167](order-gate.md) · [Timing and wiring checks](order_gate.py) · [Expected output](order-gate-results.txt)
+
+Each incident sign selects a training order. A later public word selects one command per view. A single receiver per bank uses the resulting pulse dates to compare all views, including the output of the final training lesson. The experiment requires one uninterrupted choice and preparation. A mismatch spends the opportunity. The total is $8m+1$ cells per bank for $m$ views. Control of the selected receiver can still pass to another person.
+
+~~~sh
+python3 -I -B order_gate.py > actual-order-gate.txt
+diff -u order-gate-results.txt actual-order-gate.txt
+~~~
+
 ## Can one emission and a silence identify the original receiver?
 
 [Construction and proof](recovery.md) · [Rational bounds and routing checks](recovery.py) · [Expected output](recovery-results.txt)
