@@ -10,6 +10,8 @@
 
 [Which gates does a proof use?](active.pdf) (22 pages) · [LaTeX](active.tex) · [Checks](verify-active.sh) · [Results](active-checks.txt)
 
+[Which gate, and what value?](joint.pdf) (29 pages) · [LaTeX](joint.tex) · [Checks](verify-joint.sh) · [Results](joint-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -90,6 +92,36 @@ Here $m$ counts the data bits used to measure width. It is $\Theta(N/\log N)$ on
 
 The sharp width bound allows polynomial size. The programmed question remains in the projected image when all the auxiliary tests are fixed. The unrestricted size bound is still open.
 
+## Which gate, and what value?
+
+Theorem 10 in [the proof note](active.pdf#page=18) allows one true gate per block to convey an entire word through the choice of its name. The [new note](joint.pdf) records the pairs $R=(D,v)$ of names and actual values. Its information on the sample is $I(R)=-\log_2\Pr[D]-\log_2\Pr[v\mid D]$. The projection still carries an arbitrary programmed question. The tag is strengthened on [page 3](joint.pdf#page=3).
+
+**Individual proofs.** At a fixed tag and parity, compare each named gate to its claim on every input of the opposite answer. For any correct $s$-gate circuit, except on a fraction $2^{-\Omega(m)}$ of the sample, every successful proof cut has comparison rank $d$ satisfying
+
+$$
+d\log_2(e(s+1)/d)=\Omega(m)
+$$
+
+simultaneously over every field. The cut may contain arbitrarily many names. Success means that removing them and a small fraction of data vertices leaves components with at most $\varepsilon m$ data bits each, as specified on [page 4](joint.pdf#page=4). Rank $o(m/\log m)$ on some successful cut for each word in a fixed positive fraction would force superpolynomial size.
+
+**A second rank after recording the gates.** [Theorem 12](joint.pdf#page=22) applies to a tensor testing small partial assignments against the remaining gate equations. In one balanced flattening, minimize matrix rank over all fields and all weights with the prescribed support. Let $D_R$ be the maximum of these minima over the slices and initial data used for the record. Then
+
+$$
+I(R)+\log_2 D_R=\Omega(m).
+$$
+
+For a record with $o(m)$ bits of information, some such tensor has exponential ordinary tensor rank over every field. The proof allows the groups of data bits to vary with the witness. It adapts the eight segments of [Xiao and Huang, Section 4](https://arxiv.org/pdf/2612.38952) using matrices of mixed witnesses, sparse products of rows and a mutual information argument. This tensor tests the allocation of gate checks. The host's residual tensor concerns products certifying a rejection.
+
+| Pages | Result |
+| --- | --- |
+| [5–10](joint.pdf#page=5) | A triangular minor, an adaptive policy paying only for split answers, and a distinct rank for equations after fixing all outgoing gate values. |
+| [11–16](joint.pdf#page=11) | A sound check of an entire class satisfies $I(R)+w_R+1+\log_2 n_R\ge m-3\log_2 r$ for width $w_R$ and $n_R$ bags. The tradeoff can be realized with any split between names and values. |
+| [17–18](joint.pdf#page=17) | Every candidate gate can be true on every sampled word. Single flips with fixed tags distinguish the chosen gates on opposite answers. |
+| [19–27](joint.pdf#page=19) | Fractional covers, arbitrary field weights, the eight mixed matrices and a separate exponential bound under a syntactic product restriction on arithmetic circuits. |
+| [28](joint.pdf#page=28) | With $t$ blocks the guarded construction has $I(R)=m$ and exact minimum flattening rank $2^t$. It preserves all physical words for any programmed question. |
+
+**The remaining issue.** Taking blocks of order $\log m$ costs polynomial overhead. Large tensor rank can coexist with that overhead. For a constant programmed question the projected test itself has a polynomial-size circuit. The lower bound for unrestricted size on the full connected promise remains open.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -120,12 +152,13 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The active-proof note has four separate checks. The build checks all five manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The build checks all six manuscripts.
 
 ~~~sh
 sh verify.sh
 sh verify-sharing.sh
 sh verify-active.sh
+sh verify-joint.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py

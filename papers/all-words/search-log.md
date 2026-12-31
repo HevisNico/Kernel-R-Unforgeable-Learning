@@ -36,4 +36,10 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Checked the linear encoding statement in [Daniel A. Spielman, Theorem 19](https://www.cs.yale.edu/homes/spielman/PAPERS/linearTimeIT.pdf). Section 5 supplies a separate existence proof for a binary encoder with linear circuit size, sufficient rate and distance.
 - Checked [Marcus, Spielman and Srivastava, Theorem 5.5](https://arxiv.org/pdf/1304.4132) for the sequence of simple cubic bipartite expanders from two-lifts of the complete bipartite graph on parts of size three. The new graph completion and contact placement are in Sections 16 and 17.
 
+## Gate identities and values
+
+- Revisited [Xiao and Huang, Section 4](https://arxiv.org/pdf/2612.38952) for the segment lengths, minority branch argument, eight filters and use of three disjoint coordinate sets. Sections 23–26 of the joint note allow nonzero diagonal matrices of bounded rank in place of unrestricted splicing. The proof uses products of rows for the multiplicity estimate and conditional mutual information for the last counting step.
+- Compared [Amarilli et al. on knowledge compilation and width](https://pierre.senellart.com/publications/amarilli2019connecting.pdf). Whole-class checks in Sections 11–15 allow hidden variables and depend on the pair of gate identities and their observed values. Section 27 imposes a separate restriction on multiplication gates.
+- Checked the [small-set expansion estimate in O'Donnell, Chapter 9](https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf). With bit-flip probability $p$, the correlation parameter is $1-2p$. Section 16 applies the estimate to each individual signed pair and then truncates the entropy sum.
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.
