@@ -17,10 +17,14 @@ jobs:
       LEAN_NUM_THREADS: 2
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      # Lake repeats the absolute source directory for every library in LEAN_SRC_PATH.
+      # Keep it below Linux's per-string limit for both lake exe and lake env.
+      - name: Stage the Lean package at a short path
+        run: cp -a learning-manufacture/lean lean
       - name: Build every proof (warnings are errors) and run the axiom audit
         uses: ./.github/actions/build-lean
         with:
-          package-directory: learning-manufacture/lean
+          package-directory: lean
       - name: Show the axiom audit
-        working-directory: learning-manufacture/lean
+        working-directory: lean
         run: lake env lean Audit.lean
