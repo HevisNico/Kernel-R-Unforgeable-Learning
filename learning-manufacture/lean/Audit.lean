@@ -1,4 +1,5 @@
 import Beneficiary
+import FramePrism
 import GoldKey
 import Plurality
 import SwitchFree
@@ -174,7 +175,7 @@ def auditedModules : List Name := [`OrderNecessity, `General, `OrderGoldreich, `
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
 elab "#audit_project" : command => do
   let env ← getEnv
-  let modules := `Beneficiary :: auditedModules
+  let modules := `Beneficiary :: `FramePrism :: auditedModules
   let mut count : Nat := 0
   let mut bad : Array (Name × Name) := #[]
   for (c, _) in env.constants.map₁.toList do

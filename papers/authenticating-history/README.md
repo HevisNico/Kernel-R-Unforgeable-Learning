@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the object recognize its first four relations on return?
+
+[Proof and 35-cell proposal](frame-prism.md) · [Diagram](frame-prism.svg) · [Lean source](../../learning-manufacture/lean/FramePrism.lean) · [Checks](frame_prism.py) · [Expected output](frame-prism-results.txt)
+
+An object can compare four relative signs after measuring the change of frame at each vertex. Three relative bits of frame information suffice. Fitting the frame change to the signs would leave only a parity test. The note derives when a consistent return identifies one actual encounter and shows what remains ambiguous when two encounters have the same normalized signs.
+
+~~~sh
+python3 -I -B frame_prism.py > actual-frame-prism.txt
+diff -u frame-prism-results.txt actual-frame-prism.txt
+~~~
+
 ## Can only the first witness receive the result?
 
 [Proof and scope](receipt.md) · [Lean source](../../learning-manufacture/lean/Beneficiary.lean) · [Finite checks](receipt.py) · [Expected output](receipt-results.txt)
