@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-for paper in paper circuits promise; do
+for paper in paper circuits promise sharing; do
     for pass in 1 2; do
         pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error "$paper.tex" > "$paper.build.log" || {
             tail -40 "$paper.build.log"

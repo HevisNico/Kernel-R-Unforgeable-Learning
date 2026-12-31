@@ -1,0 +1,1280 @@
+\newcommand{\papertitle}{What must shared gates remember?}
+\input{layout}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Hi}{H_{\infty}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\pr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/#1}{#2}}
+\newcommand{\host}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.tex}{earlier host}}
+\newcommand{\tal}{\href{https://eccc.weizmann.ac.il/report/2014/048/revision/1/download/}{Tal, Theorem 1.2}}
+\hypersetup{pdfsubject={Gate transcripts on the connected membership promise}}
+\linespread{1.20}
+\setlength{\parskip}{6pt}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{What must shared gates remember?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 31 December 2026}\par
+\vspace{2pt}
+\sect{Abstract}
+A circuit may have many paths because it repeatedly uses the same
+gate. We ask how many bits of information the shared gates have to
+carry, even after the answer is known. We work on the connected
+promise of Theorem 5 in \emph{Small circuits and costly rejections}.
+
+For one fixed distribution on promised words, let $Z$ be the vector
+of values at the internal gates used at least twice. For either
+answer $b$ let $h_b$ be minus the logarithm of the largest conditional
+probability of a single value of $Z$. Every correct circuit of $s$
+binary gates on $N$ physical ports satisfies
+\[
+             s(1+h_b)^2\ \ge\ \frac{N^3}{(\log N)^{O(1)}} .
+\]
+This counts information in distinct gates. We also obtain a bound
+for circuits with errors, a bound after substituting small formulas
+for shared gates, and a separate linear gate count on the host.
+
+\section{What the estimates say}
+The following are lower bounds on the number of shared gates for
+the indicated size budgets. A tilde on $\Omega$ permits division
+by a fixed power of $\log N$.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Size at most & Shared gates & Argument\\
+\midrule
+$K N$ for fixed $K$ & $\Omega_K(N)$ & A parity test\\
+$N^{3/2}$ & $\widetilde\Omega(N^{3/4})$ & Independent tables\\
+$N^2$ & $\widetilde\Omega(\sqrt N)$ & Independent tables\\
+$N^{3-\ve}$, $0<\ve<2$ & $\widetilde\Omega(N^{\ve/2})$ & Independent tables\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\boxline{The estimates allow polynomial size. The unrestricted
+superpolynomial lower bound is open. We give a separate
+superpolynomial bound when the remaining proof trees have
+bounded repetition after a set of gates is fixed.}
+
+\pg{Stopping at a set of gates}
+
+Let $n$ count the vertices of the cubic base of the \host{} in
+\pr{170}{Two projections of the same memory test}.
+The number of ports is $N=\Theta(n)$. We use \emph{Correct only on
+the promise} as the supplement and refer to its theorems by letter.
+
+In $\Pi_k$ all controls are present. A connected set of more than
+$k$ physical variables has full cells. The other cells are singletons.
+Each line meets the set in zero, two or three variables, with a
+default satisfying triple in the zero case. Every subsystem internal
+to at most $k$ of the full variables after substitution has a filling.
+Throughout, $1\le k\le n$ and the host is sufficiently large.
+The circuit may give arbitrary answers outside $\Pi_k$.
+
+\sect{Paths and values}
+
+Use binary AND and OR gates with signed wires. Merge identical input
+names, count parallel wires separately and discard unreachable gates.
+The output may have a sign. Let $D$ be any set of gates other than
+the output. Write $Z$ for their values in topological order, and $Y$
+for the output. We call $Z$ the transcript. Logarithms are binary
+except for $\ln$. We use Shannon entropy $H$ and
+$\Hi(Z)=-\log\max_z\Pr[Z=z]$.
+
+Project the input ports to constants and signed source bits. For
+each gate in $D$ and then for the output, unfold its two children,
+stopping at any earlier gate of $D$. Let $W_i$ count occurrences
+of source bit $i$, with either sign, across this list of formulas.
+Equivalently count paths from that bit until they first reach $D$
+or the output. Set $W=\sum_i W_i$.
+
+\sect{Checking a whole transcript}
+
+Fix $z$ and replace every stopped gate by its claimed value.
+For each formula require its output to equal the corresponding
+claim, and require the final output to be $b$. The conjunction is
+the indicator of
+\[
+                         \{Z=z,\ Y=b\}.
+\]
+This is exact by induction along the gate order, including for
+inconsistent claims. Push the signs to the leaves and propagate
+constants. We have a De Morgan formula with at most $W$ variable
+leaves, with constants of cost zero. Multiple occurrences of a
+stopped gate cost nothing once guessed.
+
+If $D$ consists of all gates of fanout at least two, each unshared
+gate occurs at most once in the list. Each input wire is therefore
+used at most once. At least $s-1$ of the $2s$ wires come from
+gates, so $W\le s+1$.
+
+\pg{The first gate to notice a change}
+
+\key{Proposition 1.}
+Suppose the projected circuit computes parity on $t$ uniform
+independent bits. Write $V=(Z,Y)$. For the $j$th observation
+put $p_j=\Pr[V_j=1\mid V_{<j}]$. Then
+\[
+ \sum_{i=1}^{t}\frac1{W_i}
+ \ \le\ \sum_j \E[4p_j(1-p_j)]\ \le\ H(V),
+ \qquad W H(V)\ge t^2.                                      \tag{1}
+\]
+The rightmost entropy in the first inequality chain is the
+\emph{joint} entropy. A second copy of a known bit adds zero.
+
+\sect{One prefix}
+
+Fix any positive-probability prefix $u$ before step $j$. Divide the
+corresponding inputs into $A,B$ according to whether the next bit
+is one or zero. Write $w_{ji}$ for the number of leaves of bit $i$
+in the $j$th stopped formula, before simplifying. Let $e_i$ count
+the cube edges in direction $i$ joining $A$ to $B$.
+
+Partition $A\times B$ by descending that formula with the prefix
+fixed. At OR use the first true child on the positive input and
+at AND the first false child on the negative input. Decisions at
+each step use only one side, giving a rectangle at each leaf.
+After pushing down signs, a separating leaf identifies a bit on
+which the pair differs. Edges in direction $i$ must go to leaves
+of $i$. They form a matching, so at most $\sqrt a$ such edges
+reach a rectangle of area $a$. By Cauchy--Schwarz,
+\[
+                 \sum_i e_i^2/w_{ji}\le |A||B|.
+\]
+Zero denominators contribute zero since then $e_i=0$. This is
+the formula rectangle proof of the parity bound applied inside a
+prefix.
+
+\sect{Accounting across all gates}
+
+Put $a_{ji}(u)=2e_i/(|A|+|B|)$, the chance, conditional on $u$,
+that flipping $i$ first changes the transcript at $j$, including
+the output. Thus $\sum_i a_{ji}(u)^2/w_{ji}\le4p_j(1-p_j)$.
+Average over $u$, then use convexity and Cauchy--Schwarz over $j$.
+Since every flip changes parity, $\sum_j\E a_{ji}=1$ and
+$\sum_j w_{ji}=W_i$. This gives the first comparison.
+The entropy chain rule and $4p(1-p)\le h_2(p)$ give the second.
+For the scalar inequality expand $1-h_2((1+x)/2)$ in even powers
+of $x$. Its coefficients $1/((2j)(2j-1)\ln2)$ for $j\ge1$ are
+positive and sum to one. Finally $\sum_i1/W_i\ge t^2/W$.\proofend
+
+\pg{More places to transmit the same bit}
+
+\key{Proposition 2.}
+Every total extension on $\Pi_k$ reads at least $555\,570n$
+different physical ports and needs at least
+\[
+                        555\,570n+6(n+2)-O(1)                  \tag{2}
+\]
+binary gates. For every $D$ there is a uniform parity test on
+$t=n+2$ bits inside $\Pi_n$ such that
+\[
+                    P_D H(Z,Y)\ge 36\,600t^2,                 \tag{3}
+\]
+where $P_D$ counts all physical input paths stopped at $D$ or the
+output, \emph{before} projection. In particular with all shared
+gates exposed, $P_D\le s+1$. The test in (3) may depend on $D$.
+The number $n$ counts base vertices. The conversion from $n$ to
+$N$ has a large constant, and (2) is linear in $N$.
+
+\sect{Where a literal may enter}
+
+Each edge of the base has three Boolean masters. Each master $X$
+has a private join $XPQ=X_vPQ=e$ for each of its two endpoints,
+with $P,Q$ private. The group is $A_5$ and bits are $e,a$ for a
+fixed 3-cycle $a$. The two equations use separate disks.
+There are $9n$ endpoint bits. The supplement uses fifteen boundary
+positions per endpoint bit and proves that they require 730 queried
+ports. Here are additional positions, disjoint from those fifteen.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+Position in a copied line & First disk & Second disk\\
+\midrule
+Interior side on a face & 72 & 68\\
+Slot in an inverse check & 108 & 108\\
+Slot in a pair of occurrence-tree lines & 432 & 432\\
+\midrule
+Total & 612 & 608\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A position specifies one slot in each of four copies of the same
+line. Varying the symbol in all four cells from $g$ to $g'$ changes
+eight ports. We show that every pair with $g'g^{-1}$ a 3-cycle
+can carry the data bit in every listed position. Only those eight
+ports vary with this bit. Different bits use different joins.
+
+\pg{A disk with a single free boundary side}
+
+Use the disk of Section 6 of the earlier construction. Around its
+boundary are three triangles of names, giving nine sides $h_i$.
+The interior has nine ring vertices $w_i$ and a centre $c$. The
+labels $P_i,Q_i$ go from consecutive boundary corners to $w_i$,
+$R_i$ goes from $w_i$ to $w_{i+1}$ and $S_i$ from $c$ to $w_i$.
+The faces, in cyclic order within each triple, are
+\[
+        h_i Q_i P_i^{-1},\qquad
+        P_{i+1}R_i^{-1}Q_i^{-1},\qquad
+        S_iR_iS_{i+1}^{-1}.
+\]
+All have target $e$ in a join. Opposite orientations use different
+names with an inverse check $H\bar H E=e$, where $E$ is forced
+to identity. Temporarily call the readings on the two faces of an
+interior edge its two sides, whether or not they are inverse.
+
+\begin{center}
+\begin{minipage}{.42\linewidth}
+\centering
+\begin{tikzpicture}[x=1.05cm,y=1.05cm]
+\coordinate (centre) at (0,0);
+\foreach \i in {0,...,8}{
+ \coordinate (u\i) at ({110-40*\i}:2.02);
+ \coordinate (w\i) at ({90-40*\i}:1.07);
+}
+\fill[light] (u0)--(u1)--(w0)--cycle;
+\fill[light] (w0)--(w1)--(centre)--cycle;
+\foreach \i [evaluate=\i as \j using {int(mod(\i+1,9))}] in {0,...,8}{
+ \draw[slate,thin] (u\i)--(w\i)--(u\j) (centre)--(w\i);
+ \draw[navy,thick] (u\i)--(u\j);
+ \draw[teal,thick] (w\i)--(w\j);
+}
+\draw[rust,line width=1.6pt] (w0)--(w1);
+\foreach \i in {0,...,8}{
+ \fill[navy] (u\i) circle(1.35pt);
+ \fill[teal] (w\i) circle(1.35pt);
+}
+\fill[navy] (centre) circle(1.5pt);
+\node[above,navy] at (90:1.88) {\small $h_0$};
+\node[left,teal,fill=white,inner sep=.65pt,xshift=-1.9pt] at (w0) {\small $w_0$};
+\node[right,rust,fill=white,inner sep=.65pt] at (58:1.08) {\small $R_0$};
+\node[below left,navy,fill=white,inner sep=.5pt,yshift=-1.5pt,xshift=-1.5pt] at (centre) {\small $c$};
+\end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}{.54\linewidth}
+\scap{A join disk before collapsing its boundary.
+The nine outer faces, nine middle faces and nine central faces
+remain distinct. To target the highlighted ring edge $R_0$, start
+the primal tree with that edge. The flexibility to choose a
+different tree for each edge is what allows the count in
+Proposition 2.}
+\end{minipage}
+\end{center}
+
+\sect{An elimination order for any chosen edge}
+
+Collapse the abstract polygon boundary to a point for the purpose
+of finding trees. This leaves an embedded graph on the sphere with
+11 vertices, 36 interior edges and 27 faces. It has parallel edges
+but no loops. Keep the nine original boundary labels in their
+respective face equations. Choose a spanning tree containing the
+target interior edge. The other 26 edges give a spanning tree of the
+faces in the dual graph. Indeed the complement in the sphere of
+the embedded primal tree is connected, so the dual subgraph is
+connected, and its edge count suffices.
+
+On the tree set all side readings to identity except for one
+reading $g$ or $g^{-1}$ on the target edge. Make all boundary
+sides identity except for one unknown $y$. All nontree pairs
+remain inverse. Eliminate a leaf face of the dual tree, solving
+for its edge shared with the parent. Substitution concatenates the
+two cyclic words after cancelling the opposite occurrences. For
+example $U h=e$ and $h^{-1}V=e$ give $UV=e$. Repeat to the root.
+The final word has just $y$ and $g^{\pm1}$ left, so
+\[
+                             y=g^{\mp1}.
+\]
+Conversely all eliminated readings can be recovered. The sign
+is fixed for each presentation and does not depend on $g$.
+The collapse has imposed no new relations on the boundary labels.
+
+\pg{Putting the change on the physical lines}
+
+A coherent pin uses one physical occurrence, with the same symbol
+in its copied line and three ties. A display here uses all four
+occurrences of one slot in the copied lines. Its common tie
+reading is the background, and its four copied cells have the
+specified display. Every pinned occurrence agrees on its three
+ties. The shifted blocks and occurrence trees of Section 7 of the
+earlier paper therefore propagate the background as usual.
+
+For each of the 72 oriented internal names $H$, its face use and
+its inverse use are separated along an occurrence tree. Choose
+one link on that path. Write its two lines
+\[
+                         uAB=vAB=e,
+\]
+with $u$ on the face side and $v$ on the inverse side. The
+auxiliaries $A,B$ are fresh. Links chosen for different names
+are distinct. On any untargeted primal-tree edge, pin one endpoint
+of such a link coherently to identity in a link line. This fixes
+both face readings to identity. On the target use one of the
+following alternatives instead.
+
+\begin{enumerate}
+\item \textbf{Face.} Display $g$ on the chosen oriented side with
+background $e$. Its opposite side reads $e$.
+\item \textbf{Inverse.} Display $g$ on $H$ or $\bar H$ in the
+inverse check with background $e$. That name reads $e$ on its
+face, the other $g^{-1}$. For a display on $E$ use its forced
+background $e$, and pin $H=e$ on a link as above. Again the
+opposite face reads $g^{-1}$.
+\item \textbf{Link.} For a display on $u$ or $v$ use background
+$e$. The displayed name has background $e$ and the other endpoint
+equals $g$. The face readings are respectively $(e,g^{-1})$
+and $(g,e)$. For a display on either occurrence of $A$ or $B$ use
+background $e$ and pin $v=e$ coherently at its inverse check.
+If the display is on the $u$ line, the other auxiliary is $e$
+and $u=g^{-1}$. On the $v$ line it is $g^{-1}$ and $u=g$.
+The opposite face reads $v^{-1}$.
+\end{enumerate}
+
+In every case exactly one face position is allowed to be nonidentity
+among the tree sides. All requirements extend by solving the link
+lines, the intact inverse checks and the ties. Expansion links admit
+arbitrary endpoint readings as in the original host. The three
+alternatives give $72$, $36\cdot3$ and $72\cdot6$ positions
+before accounting for the boundary.
+
+\pg{From a disk to the promise}
+
+In the second disk, display $e$ on the first and last sides of
+$X_v$, with arbitrary constant backgrounds $L,R$. Leave its
+middle side $z$ free. Thus the disk reads $z$ and the endpoint
+reads $LzR$. Exclude the two interior slots on each of these two
+outer faces from the face alternative. This accounts for the four
+omissions in the second disk.
+
+\begin{itemize}
+\item For a first-disk target make the sole free boundary side
+the middle side of $P$. Set the remaining sides to identity, so
+$X=Q=e$, $P=y$. The second disk then forces $z=y^{-1}$.
+\item For a second-disk target fix every side of $X,P,Q$ to identity.
+The first disk holds and the free side of the second disk is $z=y$.
+\end{itemize}
+
+Fix constant triangle sides by coherent pins on their own inverse
+checks. Their names are separate from all interior names. The
+master has background identity at both ends, compatible with
+the old presentations as well. These choices leave at least two
+free variables in every line. For $g,g'$ as in Section 4 the
+ratio of the two readings of $z$ is a 3-cycle, also for the
+inverse sign. Since all 3-cycles are conjugate in $A_5$, choose
+$L$ to give ratio $a$ and $R$ to give initial value $e$.
+
+\sect{All data, one free component}
+
+As in Sections 14--15 of the supplement, keep a spanning tree of
+shared edges and use the presentations at the $t=n+2$ ends of the
+other edges. The three bits there are $x_i,y_i,z_i$. Tree
+elimination gives the answer
+\[
+ [\textstyle\sum_i x_i=1\bmod 2]\ \lor\
+ [\textstyle\sum_i\sigma_i\rho(y_i,z_i)=1\bmod3],
+ \qquad \rho(00,01,10,11)=(0,1,2,2).                       \tag{4}
+\]
+Here $\sigma_i$ is the bipartite sign. All bits are essential.
+The four copies carrying each change touch one component. For
+a face use another interior label, for an inverse check the
+other edge orientation and for a link an unpinned auxiliary.
+Each such slot is free in the four copies. Its class loses at most
+one member to a coherent pin elsewhere. Successive members
+share an offset block, so deleting one leaves a connected path
+through the free ties.
+
+\clearpage
+\sect{Checking the cutoff}
+
+The answer is an AND of component predicates on disjoint subsets
+of the bits. A factor missing a parity bit must always accept,
+since that bit alone can be chosen to accept. Some factor is
+nonconstant, so it contains every parity bit and by essentiality
+every remaining data bit. Retain its full variables and use the
+prescribed defaults on lines disjoint from them. The component
+is fixed across inputs.
+
+Each varying copied line has two free occurrences, disjoint across
+different parity bits. A set of at most $n$ free variables cannot
+contain a whole such pair for every one of the $n+2$ parity bits.
+Flip a missed bit on a rejection. A filling after the flip solves
+all the original internal equations of the set. This also proves
+the component has more than $n$ variables. Acceptances have global
+fillings. This proves membership in $\Pi_n$.
+
+\sect{Counting inputs and gates}
+
+Every base edge can be outside a spanning tree since the base has
+a Hamiltonian cycle. At each new position the symbols queried on
+at least one of its four copies must meet every 3-cycle pair.
+By the 60-symbol calculation in Section 15 of the supplement
+an independent set has size at most ten. Each position therefore
+requires at least 50 ports. Including the disjoint old positions
+gives
+\[
+             9n\,(1220\cdot50+730)=555\,570n .
+\]
+This proves the input count. If $I=555\,570n+E$ distinct inputs
+are used, the excess over the old 730 required in each old block
+sums to at most $E$. Use only the old presentations in (4).
+The averaging argument there leaves at most $3t+E$ used inputs
+varying. Fixing the others removes at least $I-(3t+E)$ binary
+gates. The $9t-O(1)$ bound for (4) in that section gives (2).
+
+\sect{Counting paths up to the first stop}
+
+Set all ternary bits to zero and choose for each parity bit a
+uniform new position and a pair $g,ag$ with $g$ uniform. Each
+physical port is varying with probability at most
+$2/(60\cdot1220)$. Averaging paths gives some presentation with
+$W\le P_D/36\,600$. Apply (1) on its uniform inputs to get (3).
+In particular $H(Z)\ge36\,600t^2/(s+1)-1$ for the shared gates.
+This proves Proposition 2.\proofend
+
+\pg{One distribution for all sets of gates}
+
+For the next result the projection will be chosen before seeing
+the circuit. Write $F$ for the correct answer and $Y$ for the
+circuit output. A transcript need not include the output.
+
+\key{Theorem 3.}
+There is a literal projection into $\Pi_n$ with a single set of
+full variables such that uniform independent source bits give a
+balanced answer. For every circuit correct there, every $D$ and
+each $b\in\bits$, set
+\[
+  h_b=-\log\max_z\Pr[Z=z\mid F=b].
+\]
+With $W$ from Section 2, for an absolute exponent $C$,
+\[
+                 W(1+h_b)^2\ \ge\ N^3/(\log N)^C.             \tag{5}
+\]
+For a circuit with $\Pr[Y=F]\ge 1/2+\delta$ on this distribution,
+where $\delta>0$ is fixed, we have
+\[
+             W(1+H(Z))^2\ \ge\ \Omega_\delta(N^3/(\log N)^C).
+                                                                    \tag{6}
+\]
+In fact the estimate for errors will bound what can be achieved
+on any short list of transcripts. Correctness is required only on
+the projected words. Every rejection there has residual cost
+$2^{\Theta_{\mathbb K}(N)}$ for each fixed finite field $\mathbb K$
+by Theorem A.
+
+\sect{Why use more than parity?}
+
+For parity a circuit can divide its inputs into groups, compute
+the group parities by formulas and share just the resulting bits.
+For $d$ equal groups this costs $O(t^2/d+d)$ gates, since parity on
+$m$ bits has a formula of size $O(m^2)$ by balanced composition.
+The final parity can use a chain of exclusive OR gates with
+$O(d)$ shared gates. This gives the scale of (1).
+
+Instead we will compute many parities, use them as addresses
+into independent tables, and take the parity of the answers.
+The tables themselves are data. The proof uses both an estimate
+for a product of independent sign vectors and a restriction of a
+formula which keeps many complete tables available. At the end
+we combine several sizes of tables on disjoint data.
+
+\pg{A family of independent tables}
+
+Use a budget $m$, write $L=\log m$, and let $B$ be the number of
+tables. We will take $L^2\le B\le m/L^{K}$ for a sufficiently
+large absolute $K$. Put
+\[
+ \ell=\lfloor\log(m/B)\rfloor,\qquad M=2^\ell,\qquad
+ q=\lfloor m/(B\ell)\rfloor.
+\]
+There are $B$ tables $T_j$ of $M$ independent bits. The address
+of each table consists of $\ell$ parities of disjoint rows of $q$
+fresh bits each. Use disjoint bits for all tables and rows. Define
+\[
+        f_{m,B}(T,x)=\bigoplus_{j=1}^B
+           T_j\left[\left(\bigoplus_{k=1}^{q} x_{jik}
+                             \right)_{i=1}^{\ell}\right].
+\]
+All data are fair and independent. There are at most $2m$ bits
+and the circuit takes $O(m)$ gates, by a binary selector tree for
+each table and linear circuits for parities. The answer is balanced
+even conditional on all the addresses.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \i/\j in {1/1,2/2,3/{$B$}}{
+ \pgfmathsetmacro{\yy}{2.4-1.2*\i}
+ \draw[teal,thick,fill=light,rounded corners=3pt] (0,\yy-.42) rectangle (3.3,\yy+.42);
+ \node[navy] at (1.65,\yy) {$\ell$ rows of $q$ bits};
+ \draw[->,navy] (3.3,\yy)--(5.42,\yy) node[midway,above] {\scriptsize parities};
+ \draw[teal,thick,fill=light,rounded corners=3pt] (5.45,\yy-.42) rectangle (8.35,\yy+.42);
+ \node[navy] at (6.90,\yy) {Table \j};
+ \draw[->,navy] (8.35,\yy)--(10.24,0.2*\yy);
+}
+\node[slate] at (1.65,-.59) {$\cdots$};
+\node[slate] at (6.9,-.59) {$\cdots$};
+\draw[navy,thick,fill=white] (10.72,0) circle(.52);
+\node[navy] at (10.72,0) {$\bigoplus$};
+\draw[->,navy] (11.24,0)--(12.32,0);
+\node[navy,right] at (12.32,0) {$f_{m,B}$};
+\end{tikzpicture}
+\end{center}
+\scap{One scale. Both the rows and all the table entries vary in
+the projection. Once the tables are fixed, correlation over the
+addresses is a contraction against their sign vectors.}
+
+\key{Lemma 4.}
+For absolute $A,c>0$ and all sufficiently large $m$, every
+De Morgan formula $G$ of leaf size at most
+\[
+                         \frac{m^3}{B^2 L^{A}}                \tag{7}
+\]
+has
+\[
+       \left|\E\,G(T,x)(-1)^{f_{m,B}(T,x)}\right|\le 2^{-cB}.
+\]
+The output convention for $G$ can be either an indicator or a
+sign. The proof also allows constant formulas.
+
+\sect{Relation to formula lower bounds}
+
+This is an average-case estimate for formulas. Related bounds of
+near-cubic size divided by the square of a parameter occur in
+\href{https://doi.org/10.1137/15M1048045}{Komargodski, Raz and Tal}
+and \href{https://doi.org/10.4230/LIPIcs.ICALP.2018.22}{Bogdanov,
+Theorem 1(3)}. We include the argument for the specific function
+above because its circuit size, the table inputs and the range of
+$B$ all enter the projection. We make no priority claim for the
+formula exponent.
+
+\pg{Contracting independent sign vectors}
+
+First consider $r\ge B/2$ surviving tables and a test $G$ on
+their $r\ell$ address bits, fixed before sampling the tables. Order these tables and form the array
+$A=G/M^{r/2}$ indexed by their addresses. Its Euclidean norm
+is at most one. For each table let
+$u_j(a)=(-1)^{T_j[a]}/\sqrt M$. Then
+\[
+ \left\langle A,\bigotimes_{j=1}^r u_j\right\rangle
+   =M^{-r}\sum_{a_1,\ldots,a_r}
+                G(a_1,\ldots,a_r)\prod_j(-1)^{T_j[a_j]} .
+\]
+This is the correlation under uniform addresses.
+
+\sect{One contraction}
+
+Contract one coordinate at a time. The ratio $R_j$ of the next
+norm to the preceding norm is at most one, with ratio zero after
+the array vanishes. Conditional on the past, normalize a nonzero
+array to norm one and let its slices along the next coordinate be
+$v_a$, so $\sum_a\|v_a\|^2=1$. Then
+\[
+ R_j=\left\|\frac1{\sqrt M}\sum_a(-1)^{T_j[a]}v_a\right\|,
+ \qquad \E[R_j^2\mid\text{past}]=1/M.
+\]
+Changing one sign moves the norm by at most $2\|v_a\|/\sqrt M$.
+The sum of squared change bounds is $4/M$. The bounded
+differences inequality gives
+$\Pr[R_j\ge1/4\mid\text{past}]\le\exp(-c_0 M)$ for an absolute
+$c_0>0$ and large $M$, since the mean is at most $1/\sqrt M$.
+
+\sect{All small tests at once}
+
+A correlation of magnitude at least $2^{-r}$ requires at least
+$r/2$ ratios of size at least $1/4$. For each specified set of
+steps multiply the conditional bounds. The probability for one
+test is at most $2^r\exp(-c_0 Mr/2)$.
+
+Ordered binary tree shapes, gate labels and signed literals give
+at most $2^{O(1+j\log(2r\ell))}$ tests of up to $j$ leaves,
+including both output conventions. Union bound over all subsets
+of the $B$ tables and take $j=\lfloor c_1 BM/L\rfloor$ with
+$c_1$ small. Except with probability $\exp(-\Omega(BM))$ over
+the tables, every such test on every surviving subset of size
+$r\ge B/2$ has correlation at most $2^{-r}$. Input complements
+and a global sign are allowed. This simultaneous statement lets
+the eventual small test depend on the tables themselves.
+
+\pg{A restriction with a concentration bound}
+
+We give details of the reduction to small tests. Let
+$\mathcal L(g)$ be the minimum De Morgan leaf size, with constants
+of size zero. An independent $p$-restriction leaves a variable free
+with probability $p$ and otherwise sets it to a fair independent
+bit. The shrinkage theorem of \tal{} in revision 1 of TR14-048 gives
+\[
+ \E\mathcal L(g|_\rho)
+ \le C_0\big(p^2\mathcal L(g)+p\sqrt{\mathcal L(g)}\big).
+\]
+We need a tail estimate which still holds when several leaves
+refer to the same input.
+
+\sect{Cutting a formula}
+
+Consider a formula with at most $S$ leaves, $S\ge1$. Suppose
+each variable occurs at most $h$ times, and there are at most $v$
+variables. Propagate constants. Put $a=\lceil p^{-2}\rceil$.
+Work up the tree, cutting off a piece whenever it reaches $a$
+uncut leaves. Replace the piece by a hole of count zero. A piece
+has at most $2a$ ordinary leaves. Including the root there are
+at most $1+S/a$ pieces and at most $S/a$ holes in total.
+
+Within each piece retain the branch points of the subtree joining
+its holes to its root. Along a chain with one incoming hole or
+subtree value $z$ and no other incoming holes, the computed
+function $U(z)$ is monotone in $z$ because signs are on literals.
+Replace the chain by
+\[
+                   U(0)\ \lor\ \big(z\land U(1)\big).
+\]
+Here $z$ occurs only once. Each ordinary leaf of the chain enters
+at most two formulas without holes. A piece without holes already
+has the latter form. A piece with $b$ holes has at most $b-1$
+branch points and at most $2b$ chains, allowing a chain above
+the top branch point.
+
+Consequently $O(1+S/a)$ formulas without holes suffice. Each
+has at most $2a$ leaves. Each original occurrence appears at most
+twice among them. This bound persists on inserting the cut pieces
+back into their holes, since no hole was copied.
+
+\clearpage
+\sect{Concentrating the sum}
+
+Let $Z_*$ be the sum of the minimum restricted sizes of the
+formulas without holes. By substituting these formulas back and
+simplifying constants, $Z_*$ bounds the minimum restricted size
+from above. All other nodes combine existing results by binary
+operations. By shrinkage each summand has expected size $O(1)$,
+so $\E Z_*=O(1+p^2 S)$. A change of one restriction coordinate
+affects at most $2h$ summands by at most $2a$ each. The change bound is $4ha$
+and the sum of its squares is at most $16vh^2a^2$. Thus, for
+a sufficiently large absolute $C_1$,
+\[
+ \Pr\{\mathcal L(g|_\rho)>C_1(1+p^2 S)\}
+       \le \exp\left(-\Omega\left(\frac{p^4S^2}{v h^2 a^2}\right)\right).
+                                                               \tag{8}
+\]
+If there are no occurrences the claimed size bound holds
+deterministically. No independence of the summands was used.
+
+\sect{Keeping rows of equal length}
+
+Expose the tables. At the start of a stage, each remaining table
+has $\ell$ rows, each with $Q$ free variables. Its address bits
+are their parities up to known signs. Initially $Q=q$. Put
+$J=\lceil40\ln\ln m\rceil$. Stop when $Q\le L^8$.
+At a stage take a minimum formula on the free variables of size
+$S$, using a fixed rule to break ties. Expose all variables with
+more than
+\[
+                         h=100 JS/(B Q)
+\]
+occurrences, using independent fair bits. There are at most
+$BQ/(100J)$ such variables. Discard a table if a row loses
+more than half its free variables. At most $B/(50J)$ tables
+are discarded. Set all leftover variables of discarded tables
+fairly and bring each surviving row down to $\lfloor Q/2\rfloor$
+free variables by the same kind of exposure.
+
+For now simplify by propagating constants alone. This leaves
+at most $S$ occurrences in total and at most $h$ per variable,
+which is the hypothesis needed for (8). If $S=0$ there
+are no heavy variables. Continue the row exposures and keep
+size zero without applying (8). Exposed table outputs
+contribute an overall sign. The construction follows the use of
+staged restrictions in
+\href{https://www2.cs.sfu.ca/~kabanets/papers/Fourier-final-CC.pdf}{Impagliazzo
+and Kabanets}, with the additional requirement that entire
+addresses survive.
+
+\pg{Keeping at least half the tables}
+
+Apply the independent restriction with $p=Q^{-1/16}$. We have
+$v\le B\ell Q$, $a\le2p^{-2}$. The exponent in (8) is at least
+a constant times
+\[
+              \frac{p^8 BQ}{\ell J^2}
+                   =\frac{B\sqrt Q}{\ell J^2}.
+\]
+It exceeds $B$ by a factor tending to infinity because $Q>L^8$
+and $\ell\le L$. Thus the minimum size after this step is at most
+$C_1(1+p^2 S)$ except with probability $\exp(-\Omega(B))$.
+
+\sect{Losing a row}
+
+Set $Q'=\lfloor pQ/8\rfloor$. The chance that one table has any
+row with fewer than $Q'$ survivors is at most
+$\ell\exp(-\Omega(pQ))$ by the binomial tail bound. These events
+for different tables are independent given the preceding
+exposures. A union bound over subsets of
+$\lceil B/(50J)\rceil$ tables gives probability at most
+\[
+               2^B(\ell\exp(-\Omega(pQ)))^{\lceil B/(50J)\rceil}
+                    \le \exp(-\Omega(B))
+\]
+of losing that many. Again expose every remaining bit of a lost
+table. In each remaining row retain exactly $Q'$ of the surviving
+variables, fixing the rest fairly. This cannot increase minimum
+formula size. All choices of positions use only information
+already exposed and the live masks.
+
+\sect{Multiplying the shrinkage factors}
+
+Since $Q'\le Q^{15/16}$ there are at most $J$ stages. The total
+number of lost tables on successful stages is less than $B/2$.
+Writing $Q_f$ for the final row length, $Q'\ge pQ/16$ gives
+\[
+               \prod_j p_j^2\le 256^J Q_f^2/q^2
+                             \le 256^J L^{16}/q^2 .
+\]
+Expanding the recurrence $S'\le C_1(1+p^2S)$ and using
+$J=O(\ln\ln m)$ gives an absolute $C_2$ with
+\[
+                 S_f\le L^{C_2}(1+S_0/q^2).                 \tag{9}
+\]
+The accumulated failure probability is $\exp(-\Omega(B))$
+since $B\ge L^2$. The same size estimate holds if no stage
+was necessary, increasing $C_2$ if needed.
+
+\pg{A single source of promised words}
+
+\sect{Completing Lemma 4}
+
+Let $A>C_2+5$ and $K>A+5$. Since $q\ge m/(2B\ell)$, the bound
+$S_0\le m^3/(B^2 L^A)$ gives
+\[
+ L^{C_2}(1+S_0/q^2)\le L^{C_2}+4m L^{C_2+2-A}
+                       < c_1 BM/L
+\]
+for large $m$, using $m/2<BM\le m$. Fix all but one free bit per
+surviving row, using fresh fair bits. Now all surviving addresses
+are independent and uniform up to known complements.
+
+For good tables and a successful restriction, the test on these
+addresses obeys the simultaneous estimate of Section 10. Its
+absolute correlation is at most $2^{-B/2}$. At any stage, even
+on failure, completing all unexposed bits fairly samples the
+original uniform law. This follows by deferred decisions since the
+choice of which bits to expose never depends on their unseen
+values. Averaging the conditional correlations, bounding them
+by one on failures, proves Lemma 4.\proofend
+
+\sect{All scales on one connected set}
+
+Take $m=\lfloor c' N/(\log N)^2\rfloor$ with small fixed $c'>0$.
+Use independent source bits for every power of two $B$ in the
+interval $[L^2,m/L^K]$. Take the parity $F$ of the resulting
+$f_{m,B}$. This is balanced. The total circuit size including
+inputs is $O(m\log m)$, small enough for Theorem A of the
+supplement, without witness bits. Apply that literal projection
+once. It uses a single connected set of full variables and maps
+the entire source cube into $\Pi_n$.
+
+For each of our scales and any formula $G$ satisfying (7), we have
+\[
+                          |\E\,G(-1)^F|\le2^{-cB}.           \tag{10}
+\]
+Indeed fix all data at all other scales. The resulting formula
+still meets (7), and the other answers only change the sign.
+Neither the projection nor the source distribution depends on
+the tested circuit, its gate set, the answer bit or the chosen
+scale.
+
+\pg{What one transcript can predict}
+
+\key{Proof of Theorem 3.}
+Fix $D$. Suppose $W\le m^3/(B^2 L^A)$ at some available scale.
+For each $z,b$, Section 2 gives the indicator of the fibre
+$\{Z=z,Y=b\}$ with at most $W$ leaves. Equation (10) gives
+\[
+ \left|\Pr[Z=z,Y=b,F=b]-\Pr[Z=z,Y=b,F\ne b]\right|
+                         \le 2^{-cB}.                      \tag{11}
+\]
+If $Y=F$, the second term is zero. Since $F$ is balanced,
+$h_b\ge cB-1$ for each answer separately.
+
+For an arbitrary circuit, take any set $\mathcal A$ of at most
+$2^{cB/2}$ transcript values. Sum (11) over that set and both
+output signs. Bound the excess of correct over incorrect answers
+off the set by its probability. This yields
+\[
+ \Pr[Y=F]\le \tfrac12+2^{-cB/2}
+                      +\tfrac12\Pr[Z\notin\mathcal A].
+\]
+Take all values of probability at least $2^{-cB/2}$. At fixed
+advantage $\delta$ and large $N$ the complement has mass at least
+$\delta$, giving $H(Z)\ge\delta cB/2$.
+
+\sect{Choosing the scale after seeing the circuit}
+
+Write $h$ for $h_b$ or $H(Z)$, respectively. If even the smallest
+$B$ fails the size test, $W\ge m^3/(4L^{A+4})$ suffices. Otherwise
+choose the largest available $B$ satisfying it. If $2B$ is still
+in range then
+\[
+ W>m^3/(4B^2 L^A),\qquad 1+h=\Omega_\delta(B).
+\]
+For the exact case use $\delta=1/2$.
+
+At the last scale $B>m/(2L^K)$ we also need $W=\Omega_\delta(m)$.
+Each table bit used by the circuit has a path to a first stop or
+the output. Condition on all addresses and on all data except
+the selected table bits at this scale. If any selected bit is
+unused, success is one half under that conditioning. Thus with
+probability at least $2\delta$ all selected bits are used. Each
+table has at least $2\delta M$ used entries by uniformity of
+its address. So $W\ge2\delta BM$. In all cases we get (5) or
+(6) on substituting $m$ and enlarging $C$.\proofend
+
+\pg{Shared gates with expensive values}
+
+A redundant gate can compute a literal through a long sequence
+of operations. We next remove even this source of apparent
+complexity. For the distribution of Theorem 3, view each gate
+as a Boolean function of the \emph{source} bits. For $u\ge1$
+let $D_u$ consist of the shared gates whose functions require
+more than $u$ leaves in any De Morgan formula. Write $Z_u$ for
+their values.
+
+\key{Corollary 5.}
+For a correct circuit and either answer $b$,
+\[
+ su\left(1+\Hi(Z_u\mid F=b)\right)^2
+                  \ \ge\ \frac{N^3}{(\log N)^{O(1)}} .       \tag{12}
+\]
+For advantage $\delta>0$ the analogous estimate holds with
+$H(Z_u)$ and constants depending on $\delta$.
+
+To check a claimed transcript, build the formulas of Section 2
+for the gates of $D_u$ and the output. Stop at \emph{every}
+shared gate below a root. At one in $D_u$ use the claimed bit.
+At each other shared gate substitute a formula for its actual
+function on the projected data, costing at most $u$ leaves.
+This substitution is valid on every input, regardless of earlier
+claims. Unshared gates are traversed at most once in total.
+There are at most $2s$ incoming wires at traversed roots and
+unshared gates combined, so $2su$ bounds the leaf count.
+
+Use this budget in place of $W$ in Section 14. For the last scale,
+the original circuit still uses at least $2\delta BM$ distinct table
+bits, so $2su\ge 2s\ge 2\delta BM$. This proves (12).
+
+\sect{Reading the exponent}
+
+If $s\le N^\alpha$ and $u=N^\beta$ with $\beta\ge0$ and $\alpha+\beta<3$, then
+even conditional on either correct answer the number of bits of
+min-entropy is at least
+\[
+                   N^{(3-\alpha-\beta)/2}/(\log N)^{O(1)} .
+\]
+This is also a lower bound on $|D_u|$. For instance at linear
+size and $u=N$, at least $\widetilde\Omega(\sqrt N)$ distinct
+shared gates compute functions needing more than $N$ leaves.
+A copied literal never qualifies. Multiple copies of the same
+complicated function add no joint information.
+
+\boxline{There is an important limit. The source predicate in
+Section 13 itself has a linear-size circuit. The argument forces
+substantial sharing. On that image alone it cannot force a
+superpolynomial number of gates.}
+
+\pg{When a few guesses absorb the repetitions}
+
+We now let even the transcripts have complicated checking
+circuits. Retain the definition of formal load from the supplement.
+In a binary negation normal form, unfold both children of AND and one
+child of OR, including inconsistent choices. The load of a bit
+is its maximum number of leaves in any such tree, counting both
+signs. Gates may be shared arbitrarily.
+
+\key{Theorem 6.}
+For each integer $1\le d\le\log N$, there is a projection into
+$\Pi_n$ on $m+1$ source bits with $m=\Theta(N/(d\log N))$.
+Consider any partition of its positive inputs into classes called
+records. It suffices that each class be contained in the accepting
+set of some negation normal form of size at most $S$ that rejects
+all negative source inputs. For each such form allow up to $m/64$
+exceptional bits with arbitrary load, chosen separately for that
+record. If every other bit has load at most $d$, then for the
+record $Z$ of a uniformly random positive input,
+\[
+ \Hi(Z)+O\big(d^3\log(S+N)\big)
+             \ \ge\ \Omega\left(\frac{m}{d\,4^d}\right).     \tag{13}
+\]
+In particular the bound involves no cost for describing the choice
+of exceptional bits or the checking circuit for a record.
+
+\sect{Application to gates}
+
+Take records to be values of a set of $k'$ gates on the positive
+inputs of a correct circuit. After guessing a record, freeze those
+gates on their outgoing wires and check the guesses and output
+as in Section 2, this time retaining sharing. The check has size
+$O(s+N)$ after making both signs available. One can simplify it
+separately for each record before measuring load. It can even be
+replaced by any check meeting the hypotheses.
+
+At constant $d$, if $k'=o(N/\log N)$ and these checks have the
+required load, the original size is $2^{\Omega(N/\log N)}$,
+provided the checks have size polynomial in $s+N$. Before
+freezing, the load of the original circuit can be arbitrarily
+large. Conversely a polynomial circuit with such checks forces
+$\Omega(N/\log N)$ bits of min-entropy in the recorded gate values.
+Here we used $\Hi(Z)\le k'$.
+
+\pg{Why the exceptional bits may vary}
+
+Use Sections 11--13 of the supplement. We recall the parameters
+to make the size of the exceptional set explicit. With $D_0=16d$
+there exists a graph on $m$ vertices of maximum degree at most
+$2D_0$ and at least $D_0m/4$ edges with
+\[
+ e(U)\le 2|U|\quad\text{for } |U|\le m/(100D_0^2).
+\]
+Use the projection of
+$[b=\sum_i x_i+\sum_{ij\in E} x_i x_j\bmod 2]$.
+Its circuit costs $O(D_0m)$, so the projection exists by Theorem A
+with a sufficiently small prefactor in $m$. Positives have mass
+one half.
+
+Fix one checking circuit. Condition first on $b$ and its exceptional
+bits, propagating constants. At most $2D_0m/64=dm/2$ edges
+are lost. At each gate, the vector of maximum leaf counts adds at
+AND and takes coordinatewise maxima at OR. Pad the smaller
+coordinates on each OR wire by AND with copies of $x_i\lor\neg x_i$.
+Pad the output to load exactly $d$ per remaining bit. The size is
+$O((S+N)dm)$ and the multiset of unsigned leaves is now fixed
+at every gate.
+
+\sect{Describing a tree by its cuts}
+
+Cut each formal tree when the number of uncut variable leaves
+first reaches $T=\lfloor m/(200D_0^2)\rfloor$, returning a hole
+of weight zero. Each cut piece uses between $T$ and $2T$ leaves.
+Keep the root piece too. The ordered tree of pieces and the gate
+at each cut give at most $2^{O(d^3\log(S+N))}$ descriptions, since
+there are at most $1+dm/T=O(d^3)$ pieces.
+
+For a fixed description, each piece's multiset is determined by
+subtracting the vectors of its direct holes from its root vector.
+Its local predicate asks for a satisfied partial tree with those
+ordered holes and that cut rule. Witnesses splice freely at the
+specified gate occurrences, even with sharing. Hence the description
+accepts precisely the intersection of its piece predicates. Their
+supports have sizes at most $2T$ with sum at most $dm$. Each
+bit lies in at most $d$ supports.
+
+\clearpage
+\sect{Finding an inner product for each description}
+
+At most $2dm$ further edges lie in a common support. Of the original
+$4dm$ or more edges, at least $dm$ therefore have endpoints in
+disjoint sets of pieces. A greedy induced matching among these
+edges has $\Omega(m/d)$ pairs, since each step deletes edges
+incident to the two closed neighbourhoods in the full graph,
+at most $2(2D_0+1)2D_0$ edges.
+
+Orient each pair and colour the pieces independently left or right.
+An oriented pair has probability at least $4^{-d}$ that its first
+endpoint occurs only on the left and the other only on the right.
+Retain $\Omega(m/(d4^d))$ pairs using a good colouring. Fix the
+other bits. With $t'$ retained pairs the intersection is a rectangle
+and the sign matrix for the correct answer is the sign of the
+mod-two inner product up to row and column signs. Its rows are
+orthogonal with squared norm $2^{t'}$. The absolute signed mass
+of any rectangle under the uniform law is at most $2^{-t'/2}$
+by Cauchy--Schwarz.
+
+The entire rectangle is positive, so this bounds its actual mass.
+Average over the fixed bits, including the initially fixed ones,
+and sum over descriptions. Conditional on acceptance the mass
+of the chosen record is at most
+\[
+                2^{1+O(d^3\log(S+N))-\Omega(m/(d4^d))}.
+\]
+This holds for each record, proving (13). If $m/(d4^d)$ is bounded
+the inequality already follows from the logarithmic term.\proofend
+
+\sect{Even the choice of gates may depend on the input}
+
+Suppose there is a list of $s$ actual gates and each positive input
+may name at most $k'$ of them and supply their values. If the
+resulting records have checks as above, their number is at most
+$\sum_{j\le k'}\binom{s}{j}2^j$. The argument uses just one check
+per record, covering all inputs assigned to it. For constant $d$ and
+polynomial $s,S$, this forces $k'=\Omega(N/\log^2 N)$. It does
+not assume the gates to be chosen in advance.
+
+\boxline{What is missing for arbitrary circuits is a reason for such
+checks to have low load after a small number of guesses. Recording
+all shared gates can be expensive, as Theorem 3 shows.}
+
+\pg{Fixed terminals for every separation}
+
+We give a different restriction on how the gates can be arranged.
+This argument uses the connected remainder of the earlier host
+and a cut as in \pr{174}{the paper on influence and expansion}.
+The connection is the exchange of variables on opposite sides
+of a cut after fixing a small record.
+
+\key{Lemma 7.}
+There are $t_0=n/6$ disjoint blocks of eight fixed physical ports.
+For any two disjoint nonempty collections of these blocks of sizes
+$a,b$, the promise contains a projection of equality on
+$\Omega(\min(a,b))$ pairs, one block from each collection per
+pair. Each selected block supplies one independent bit. No other
+ports vary.
+
+\sect{Choosing the paths}
+
+The chord matching $A$ in Section 4 of the earlier construction has
+$t_0$ edges. Removing $A\cup J$ leaves a graph of maximum degree
+three and constant edge expansion $h>0$. Use the positive ends
+of $A$ as terminals. At each terminal mark the two symbols $e,a$
+on the four copied outer faces for the last side of the low
+ternary master in its endpoint join, as in the split of Section 8
+of that construction.
+
+In the remaining graph any separator of the two collections of
+terminals, allowed to include terminals themselves, has size at
+least $h\min(a,b)/(3+h)$. Indeed after deleting $j$ vertices
+take the smaller of the two disjoint unions of components
+reachable from the surviving collections. Its size is at least
+$\min(a,b)-j$ and its original edge boundary at most $3j$.
+By the vertex form of Menger's theorem there are at least that
+many vertex-disjoint paths between the collections.
+
+\sect{Making a path compare two bits}
+
+Use full shared ternary symbols on the paths. Split every other
+ternary edge into separate endpoint readings. At the positive
+ends of the chosen chords place $x$ and $1-y$ on the two
+terminals of each path, using the low bit with high bit zero.
+Only the marked ports vary. All other incidences of split edges
+can be chosen independently, including the opposite ends of
+these same chords.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \x in {0,1,2,3}{\draw[teal,line width=1.2pt] (2.5*\x,0)--(2.5*\x+2.5,0);}
+\foreach \x/\s in {0/+,1/-,2/+,3/-,4/+}{
+ \draw[slate] (2.5*\x,0)--(2.5*\x,-.75);
+ \filldraw[fill=light,draw=teal,thick] (2.5*\x,0) circle(.27);
+ \node[navy] at (2.5*\x,0) {$\s$};
+}
+\draw[->,rust,thick] (-1.35,0)--(-.32,0);
+\draw[->,rust,thick] (11.35,0)--(10.32,0);
+\node[rust,above] at (-.95,0) {$x$};
+\node[rust,above] at (10.95,0) {$1-y$};
+\node[slate,below] at (0,-.75) {$b_v-1$};
+\node[slate,below] at (10,-.75) {$b_w$};
+\foreach \x in {1,2,3}{\node[slate,below] at (2.5*\x,-.75) {charge};}
+\end{tikzpicture}
+\end{center}
+\scap{One routed comparison. The horizontal edges carry shared
+ternary symbols. The two outside bits and five fixed readings are
+separate endpoint displays. The signed sum cancels the shared
+symbols.}
+
+\clearpage
+\sect{The path equations and the promise}
+
+At each interior vertex of a path use its third incidence to
+supply its charge. At the first end use the remaining incidence
+to supply the charge minus one, and at the second end supply
+the charge. The residual sum at the two ends after subtracting
+the displayed bits is $1-x$ and $y-1$ respectively. Both ends are
+positive. Thus the signed total vanishes exactly when $x=y$.
+Elimination along the path proves sufficiency. Off the paths
+choose the constants to meet each charge directly.
+
+Keep the entire binary branch shared. It is inconsistent, and on
+every input its defect can be moved to one of the $3n/2$ private
+joins as in Section 7 of the supplement. That argument did not
+require the split ternary edges to be a matching. It provides
+one component of size greater than $n$ and local feasibility
+through $n$ variables. In particular all other components have
+fillings for every input. Each varying bit is essential for the
+conjunction of equalities, so its four varying copies, connected
+through the two interior labels, remain in the retained component.
+This proves Lemma 7.\proofend
+
+\sect{What a separator must transmit}
+
+Use the undirected graph of the circuit with one vertex per
+gate. We will also consider the graph with one vertex per physical
+input, merging copies. Delete $j$ vertices. Colour the remaining
+components left and right. In the gate graph use blocks whose
+variable inputs have no wire into a deleted gate and whose
+consuming gates all lie on the designated side. In the graph with
+inputs use blocks with all their input vertices on that side.
+
+Suppose $a$ blocks qualify on the left and $b$ on the right. Apply
+Lemma 7. The two sides can evaluate in topological order, both
+keeping the values at the deleted gates. For each such gate at
+most two incoming bits have to be sent. Deleted input vertices
+are fixed. One last bit suffices to announce the answer.
+A transcript of this protocol defines a rectangle. On equal
+strings two different accepting diagonal pairs cannot give the
+same transcript, since the crossed pair must reject. Thus
+\[
+                     2j+1\ge \frac{h}{3+h}\min(a,b).          \tag{14}
+\]
+The input pairings and the constants are chosen after the cut.
+The eight ports of each block were chosen before it.
+
+\pg{A lower bound on treewidth}
+
+\key{Proposition 8.}
+With one vertex per input the undirected circuit graph has
+treewidth $\Omega(N)$ for every extension. For the graph on gates
+alone of treewidth $w$, let $t_r$ count the terminal blocks that
+feed at most $r$ distinct gates directly. For every integer $r\ge1$,
+\[
+                 t_r=O\big((w+1)r^2 4^r\big).              \tag{15}
+\]
+The constant is uniform in $r$. In particular the gate graph
+of every size-$O(N)$ extension has treewidth $\Omega(N)$.
+
+\sect{Marks and bags}
+
+For the gate graph put a mark for each of the $t_r$ chosen blocks
+at every gate it feeds directly, at most one mark per block per
+gate. Each block has at least one mark by Lemma 7. A gate has
+at most two marks by fan-in two. For the graph including inputs,
+put one mark on each of the eight input vertices in a block,
+adding isolated vertices for ignored inputs. Use all blocks with
+$r=8$ in this case. In either argument let $t>0$ be the number of
+chosen blocks and $w$ the width of a tree decomposition.
+
+Assign each mark to one bag holding its vertex. Starting at the
+leaves of the decomposition tree, accumulate the assigned weights.
+Whenever the accumulated weight exceeds $t/(8r)$, delete the bag
+and report zero to its parent. At most $8r^2$ bags are deleted,
+since the weight charged at each deletion is disjoint and total
+weight is at most $rt$. Delete the union of their vertices,
+of size $j\le8r^2(w+1)$. Each surviving graph component has
+weight at most $t/(8r)$. Indeed the bags of any surviving vertex
+are connected in the remaining forest and adjacent vertices
+share a bag.
+
+\sect{Putting many blocks on opposite sides}
+
+If $j\ge t/4$ the bound follows. Otherwise at least $t/2$ blocks
+lose no mark. Colour the remaining components by independent
+fair bits. For each of these blocks at most $t/8$ blocks touch
+one of its at most $r$ components. Hence at least $3t^2/16$
+ordered pairs have disjoint component sets. Each becomes all-left
+and all-right with probability at least $4^{-r}$. Some colouring
+therefore has $ab\ge3t^2 4^{-r}/16$ in (14). Since $a,b\le t$,
+we obtain $2j+1=\Omega(t4^{-r})$. This proves (15) and the
+claim with inputs. For $s=O(N)$ a constant $r$ suffices for
+at least half the blocks by the $2s$ wires.\proofend
+
+\clearpage
+\sect{A bound on distinct direct consumers}
+
+Equation (15) gives more than an obstruction to small separators.
+For instance let $0<\delta<1$ and suppose $w\le N^{1-\delta}$.
+Take $r=\lfloor(\delta/4)\log N\rfloor$. Then
+\[
+ t_r=O\big(N^{1-\delta/2}(\log N)^2\big)=o(N).
+\]
+In all but $o(N)$ of the $n/6$ blocks some physical port therefore
+feeds more than $r/8$ distinct gates directly. The blocks are
+disjoint. Consequently $\Omega(N)$ distinct ports each have
+$\Omega_\delta(\log N)$ distinct direct consumers, which requires
+$\Omega_\delta(N\log N)$ gates by fan-in two. There is no
+unfolding in this count.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Graph & Conclusion\\
+\midrule
+Including input vertices & Linear treewidth at every circuit size\\[4pt]
+Gates only, $s\le K N$ & Linear treewidth for fixed $K$\\[4pt]
+Gates only, $w\le N^{1-\delta}$ & At least order $N\log N$ gates for fixed $\delta>0$\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\sect{Why a large width does not settle the size question}
+
+A formula can have a tree as its graph on gates alone while using
+the same input repeatedly. At the other extreme a sparse graph
+can resist all balanced cuts. Thus the relevant measurement depends
+on whether copies of a port have been identified. Counting paths
+without recording this distinction could count a single reused
+result many times.
+
+The results above impose several conditions together. For example
+a linear-size circuit would have to contain a linear number of
+shared gates carrying a linear amount of joint information on a
+parity test, have a gate graph of linear treewidth, and pass the
+tests in Sections 15 and 16 on separate projections. These tests
+may use different promised inputs. Even on the same input a gate
+may contribute to several estimates, so their lower bounds cannot
+simply be added.
+
+\pg{What the checks cover}
+
+The new checks use Python 3 and the standard library. Run
+\texttt{sh verify-sharing.sh} in the manuscript directory.
+The reference output is in \texttt{sharing-checks.txt}.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+Program & Calculation & Cases\\
+\midrule
+\texttt{sharing.py} & Choices of stops in five parity circuits & 1,184\\
+ & Transcript and output claims & 70,470\\
+ & Ordered terminal cuts on a cycle & 602\\
+\texttt{disks.py} & Positions in the two disks & 1,220\\
+ & Lifts with all face products checked & 73,200\\
+\texttt{tables.py} & Conditional second moments & 20,128\\
+ & Direct correlation comparisons & 98,816\\
+ & Pieces of cut formulas & 32,223\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The disk calculation uses common readings for the four copies and
+one chosen link per orientation. It tests local equations and the
+lifting order. The proof that the varying cells survive the
+component reduction is separate. The table calculation checks
+contractions by exact integer arithmetic with the denominators
+cleared. The tree calculations test the number of copies of a
+hole and of a literal. Finite tests cannot establish the probability
+estimates for growing sizes.
+
+\sect{Connections to the other notes}
+
+\pr{172}{HiddenAction} verifies repeated observations in a fixed
+training model. In \pr{173}{When is data influence identifiable?}
+one first distinguishes the number of possible histories from
+the information in the answer. The cut in
+\pr{174}{What can two gradient steps hide?} allows compatible
+pieces to be exchanged after fixing a boundary record. Here the
+transcript records Boolean gates, and a cross pair in an accepting
+rectangle must still be accepted. The training models supply
+motivation. None is assumed to model a Boolean circuit.
+
+\sect{Scope and research roles}
+
+The results hold on the stated family and consequently for
+circuits correct on its entire cube. Equation (2) improves the
+linear count on the promise. The argument does not prove the
+superpolynomial gate bound required for the general membership
+route in \texttt{Spine.lean}.
+
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed looking
+for a way to control sharing using the later research notes.
+ChatGPT (OpenAI) and additional AI agents developed the proofs,
+manuscript and checks. Independent mathematical review is pending.
+No new Lean formalization or priority claim is made.}
+\end{document}

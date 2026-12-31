@@ -40,3 +40,15 @@ Read [the supplement](promise.pdf) with the earlier [two-projection construction
 5. **All displays, pages 20–21.** The additional local choices of Theorem D matter. The common tie reading follows from connectivity after deleting the specified occurrences. For the four exceptional copies only their face readings must agree with one another. The bounded witnesses for the endpoint domains are needed for arbitrary promised displays.
 
 The [supplement script](promise.js) has [recorded output](promise-checks.txt). It exercises finite steps only. The original nine Python checks are described in [TESTS.md](TESTS.md). Independent human review and formal verification remain open.
+
+## What must shared gates remember?
+
+The [note on shared gates](sharing.pdf) considers a total circuit with a partial correctness requirement. The projection in Theorem 3 is fixed before the circuit. The parity projection in Proposition 2 and the comparisons routed after a separator in Lemma 7 use different quantifiers.
+
+1. **Pages 2–3.** A cut gate is a stopped occurrence in later formulas and the root of its own formula. Charge a cube edge to its first changed value, including the output. Check that the normalization inside a prefix counts both ends of each such edge.
+2. **Pages 4–8.** Each of the 72 oriented internal names has a path from the face to an inverse check. Use just one link on that path. The primal tree must contain the selected edge. The second disk omits four face positions because two outer faces already have a fixed displacement. Check the distinct input count separately from the gate eliminations inherited from the supplement.
+3. **Pages 9–16.** A tensor estimate holds simultaneously for small tests on all sufficiently large subsets of the tables. The formulas and restrictions can then depend on the tables. Each chain substitution uses its hole exactly once. Heavy variables are exposed before applying bounded differences, and the remaining bits are sampled without looking ahead. The largest scale uses a separate count of essential table entries.
+4. **Pages 17–20.** Small formulas for shared values must be valid on the full projected source cube. In Theorem 6 a single check has to cover the whole class assigned to one record while excluding every negative. An input-dependent choice of gates incurs a cost for their names.
+5. **Pages 21–24.** Every cut uses the same eight ports per terminal. The pairs routed through the expander can change. Distinguish the graph including merged input vertices from the graph on gates alone. In the latter, mark direct consumers and account for at most two lost marks per removed gate.
+
+The finite checks are [sharing.py](sharing.py), [disks.py](disks.py) and [tables.py](tables.py), with [recorded output](sharing-checks.txt). Run `sh verify-sharing.sh`. They test finite steps and examples. None verifies the asymptotic bounds or closes `MemLowerBound`.

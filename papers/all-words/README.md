@@ -6,6 +6,8 @@
 
 [Correct only on the promise, 22 pages](promise.pdf) · [LaTeX](promise.tex) · [Supplement checks](promise.js) · [Results](promise-checks.txt)
 
+[What must shared gates remember?](sharing.pdf) (25 pages) · [LaTeX](sharing.tex) · [Checks](verify-sharing.sh) · [Results](sharing-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -41,6 +43,27 @@ The [supplement](promise.pdf) keeps the host of [the earlier two-projection pape
 
 Paths can share gates. Different ports can attain their maximum load in different trees. The unrestricted gate bound remains linear.
 
+## Counting distinct shared gates
+
+[What must shared gates remember?](sharing.pdf) asks what survives when paths can reuse the same gate. The host, the range $1\le k\le n$ and the arbitrary answers outside the promise are unchanged.
+
+**One distribution for every circuit.** Record the values $Z$ of the internal gates used at least twice. For either answer $b$, put $h_b=-\log_2\max_z\Pr[Z=z\mid F=b]$. There is one distribution of promised words, chosen before seeing the circuit, on which every correct extension of size $s$ satisfies
+
+$$
+s(1+h_b)^2 \ \ge\ N^3/(\log N)^{O(1)}.
+$$
+
+A copy of a known bit adds no information. For example, size at most $N^2$ requires at least $\sqrt{N}$ shared gates up to logarithmic factors. On this same distribution, the result for circuits with a fixed advantage over guessing uses joint Shannon entropy. The proof uses independent tables with parity addresses and a tensor product of random sign vectors.
+
+| Pages | Result |
+| --- | --- |
+| [2–8](sharing.pdf#page=2) | Count the first gate to notice a change. The new projections increase the unconditional input count to $555570n$ and the gate count to $555570n+6(n+2)-O(1)$. |
+| [9–17](sharing.pdf#page=9) | Stop at any gate set. Bound the largest probability of a transcript even given the answer. Count only shared gates computing functions of high formula complexity in Corollary 5. |
+| [18–20](sharing.pdf#page=18) | Allow arbitrary repetition before fixing gate values. If $o(N/\log N)$ fixed gates suffice and each resulting record admits a check of size polynomial in $s+N$ with bounded formal load as specified in Theorem 6, size is $2^{\Omega(N/\log N)}$. |
+| [21–24](sharing.pdf#page=21) | Equality tests across arbitrary cuts give linear treewidth with one vertex per port. If the graph on gates alone has treewidth at most $N^{1-\delta}$ for fixed $0<\delta<1$, then $\Omega(N)$ ports each feed $\Omega_\delta(\log N)$ distinct gates directly. |
+
+The gate count uses $n$ base vertices with a large constant in the conversion to $N$ ports. It remains linear. The table predicate itself has a small circuit. Neither the information estimate nor the treewidth bound excludes polynomial size for the whole promise.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -71,10 +94,11 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The build checks all three manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The build checks all four manuscripts.
 
 ~~~sh
 sh verify.sh
+sh verify-sharing.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py
