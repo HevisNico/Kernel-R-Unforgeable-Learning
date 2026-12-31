@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the first contact leave a relation that survives a handoff?
+
+[Construction and proof](shared-trace.md) · [Four arcs](shared-trace.svg) · [Checks](shared_trace.py) · [Expected output](shared-trace-results.txt)
+
+The same four R gain changes write opposite turns on two material faces. A quantitative energy estimate preserves them even through successive local replacement of all 128 sites per field. For encounters with identical signs, a closed trace in an ideal planar medium distinguishes the actual partners after they exchange places out of sight. Neither individual winding around a body reveals the pairing. The result requires additional physical laws and independent local readout. Who gives an order can still change while every physical observation stays the same.
+
+~~~sh
+python3 -I -B shared_trace.py > actual-shared-trace.txt
+diff -u shared-trace-results.txt actual-shared-trace.txt
+~~~
+
 ## Can the witness hand over every device and still be the only physical recipient?
 
 [Proof and sampling bound](witness-path.md) · [Exchange diagram](witness-path.svg) · [Decoder and checks](witness_path.py) · [Expected output](witness-path-results.txt)
