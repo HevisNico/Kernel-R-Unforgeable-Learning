@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can four final firing times certify the original physical recipient?
+
+[Construction and proof](contact-continuity.md) · [Coverage diagram](contact-continuity.svg) · [Rational bounds and simulations](contact_continuity.py) · [Expected output](contact-continuity-results.txt)
+
+The four angles launch interleaved trains. A single physical opening modulates the inputs, and a delay on one train cannot be recovered on later cycles. At a terminal tolerance of 0.004 per train, any accepted run excludes a complete interruption longer than 0.002175750 model time units, independently of the cycle count. Three trains of the same period leave a gap longer than 0.2056. If a body change needs more than the permitted interruption, the opening can deliver a local effect exclusively to the original face. This requires an added physical transducer and protected local delivery. It leaves the human giving the order undetermined. A separate calculation shows when the random gain write survives arbitrary subsequent port inputs.
+
+~~~sh
+python3 -I -B contact_continuity.py --cell > actual-continuity.txt
+diff -u contact-continuity-results.txt actual-continuity.txt
+~~~
+
 ## Can a first contact retain a continuous random event?
 
 [Construction and proof](random-contact.md) · [Two histories](random-contact.svg) · [Interval checks and simulations](random_contact.py) · [Expected output](random-contact-results.txt)
