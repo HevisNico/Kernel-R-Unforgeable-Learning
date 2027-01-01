@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can a first contact retain a continuous random event?
+
+[Construction and proof](random-contact.md) · [Two histories](random-contact.svg) · [Interval checks and simulations](random_contact.py) · [Expected output](random-contact-results.txt)
+
+For each of the four views, a single source firing sends two pairs of pulses. The first sign fixes the order of the first pair. Fluctuations on the long paths determine the second order. One common probe after rest recovers the continuous delay difference relative to the first sign. The labelled order of the responses also recovers the sign itself except at one tie. With the stated interchange symmetry, the full anonymous acquisition times still leave four fair orientation bits. A separate criterion covers biased links in [PR 175](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/175). The randomness requires a propagation law. Independent runs almost surely give different ideal readings under a continuous delay law, while handing over the original cells preserves their reading.
+
+~~~sh
+python3 -I -B random_contact.py --cell > actual-random-contact.txt
+diff -u random-contact-results.txt actual-random-contact.txt
+~~~
+
 ## Can a first contact finish writing after the two faces separate?
 
 [Construction and proof](silent-contact.md) · [Timing diagram](silent-contact.svg) · [Interval checks and simulation](silent_contact.py) · [Expected output](silent-contact-results.txt)
