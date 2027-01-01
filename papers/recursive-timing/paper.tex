@@ -1,0 +1,620 @@
+\input{layout}
+\usepackage{tikz}
+\providecommand{\scap}[1]{\par{\small\color{slate}#1\par}}
+\newcommand{\Cat}{\mathsf{C}}
+\newcommand{\slot}{\mathord{\bullet}}
+\newcommand{\code}[1]{\mathtt{#1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\half}{\tfrac12}
+\newcommand{\paperurl}[1]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/#1}{\##1}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{intro}
+{\color{teal}\caps{Kernel R \enspace / \enspace Information theory}}\hfill
+{\color{slate}\small\sffamily Research note for independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{25}{29}\selectfont
+Can a rhythm reproduce\\its own grouping?\par}
+\vspace{6pt}{\large\itshape The precision cost of recursive memory with two return times\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}31 December 2026}\par
+\vspace{4pt}
+Three identical events admit two groupings. A device reduces each pair to a
+number in $[0,1]$ using the same operation throughout. When the last reduction
+is over, all that remains is one number. Can the device now direct a fresh
+stream of identical events into exactly the same grouping?
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+\tikzset{twig/.style={draw=navy,line width=.9pt},leaf/.style={circle,fill=navy,inner sep=2pt},joint/.style={circle,fill=teal,inner sep=2pt}}
+\foreach \x/\u/\v/\r in {0/0/.72/1.44,7.36/.72/1.44/0}{
+ \begin{scope}[xshift=\x cm]
+ \pgfmathsetmacro{\c}{(\u+\v)/2}
+ \draw[twig] (\u,0)--(\c,.54)--(\v,0) (\c,.54)--(.72,1.05)--(\r,0);
+ \foreach \z in {0,.72,1.44}{\node[leaf] at (\z,0) {};}
+ \node[joint] at (\c,.54) {};\node[joint] at (.72,1.05) {};
+ \draw[->,slate] (1.76,.49)--(2.22,.49);
+ \draw[slate] (2.49,.18)--(5.96,.18);
+ \end{scope}}
+\foreach \p in {0,2,4,5,6,7}{\draw[teal,line width=1.6pt] (2.56+.47*\p,.18)--+(0,.61);}
+\foreach \p in {0,2,3,5,6,7}{\draw[teal,line width=1.6pt] (9.92+.47*\p,.18)--+(0,.61);}
+\foreach \a/\b in {0/2,2/2,4/1,5/1,6/1}{\node[navy,font=\footnotesize] at (2.56+.47*\a+.235*\b,1.04){\b};}
+\foreach \a/\b in {0/2,2/1,3/2,5/1,6/1}{\node[navy,font=\footnotesize] at (9.92+.47*\a+.235*\b,1.04){\b};}
+\end{tikzpicture}
+\end{center}
+\scap{A long interval opens a pair. A short one supplies a leaf. Both histories use three short and two long intervals. The second interval distinguishes them.}
+\medskip
+
+\key{Result.}For each $n$, prescribe a positive tolerance $r_n$. We allow
+adversarial errors at every reduction and every read. One Lipschitz operation
+and one expanding two-branch reader work for all sizes, up to a single
+constant factor in the tolerances, exactly when
+\[
+  \sum_{n\ge1}\Cat_{n-1}r_n<\infty,
+  \qquad \Cat_j=\frac{1}{j+1}\binom{2j}{j}.
+\]
+The necessity proof counts disjoint intervals. The main issue is attaining this
+bound with recursive writes and an autonomous reader. Its two branches can
+have all secant slopes arbitrarily close to two.
+
+\key{A regularity cost.}For $r_n=n^\gamma 4^{-n}$ the threshold is
+$\gamma<1/2$. Requiring bounded distortion of iterates reduces it to
+$\gamma\le0$. We also characterize when a uniformly chosen grouping and
+the most fragile grouping have the same exponential precision cost.
+
+\boxline{The result concerns distinguishable histories and their repeated
+reconstruction. The initial grouping is supplied. The model gives no
+criterion for subjective experience and makes no claim of a physical implementation.}
+
+\pg{What survives one pass?}
+\key{Writing.}A history $T$ is an ordered full binary tree. Every leaf
+$\slot$ has the same value $e\in[0,1]$. A join (or stitch) replaces two
+completed children by $J(x,y)\in[0,1]$. Children are evaluated before
+their parent. Let $n=n(T)$ count leaves and $m=2n-1$ count all vertices.
+There are $\Cat_{n-1}$ histories with $n$ leaves. During writing, the rule
+may use a stack of partial results. The only history-dependent state passed
+to the reader is the final scalar. Even $n$ is withheld.
+
+\key{Reading.}One return lasts one or two time units. The reader chooses
+the interval from its current scalar $x$, then replaces $x$ by $f(x)$. The
+short interval stands for 0 and the long one for 1. We prescribe the
+classical preorder code of an extended binary tree [1,2],
+\[
+ w(\slot)=0,\qquad w((T,U))=1\, w(T)\,w(U).
+\]
+The reader must emit $w(T)$ starting at handoff. No condition is imposed
+on its unused tail. Intervals are distinguished exactly. The return index
+counts events rather than physical time.
+
+\key{Closing the loop.}Start with one vacant slot. A 1 replaces the next
+slot by two ordered slots. A 0 fills it with a fresh copy of the same leaf.
+Process slots depth first, finishing each available pair by $J$ as soon as
+both operands exist. The first return to zero slots ends the pass. Proper
+prefixes have positive slot count, so no complete codeword begins another.
+At completion, discard the spent reader state and start the reader on the
+new root. This is the feedback protocol throughout the paper.
+
+\key{Resources.}Reading a word requires one scalar. Rebuilding it also
+requires an exact parser and a temporary stack of depth at most the tree
+height plus one. Their contents are cleared between passes. A return can
+trigger several reductions, treated as instantaneous logical operations.
+The two return times do not budget physical execution time for these
+reductions. The parser sees only the intervals after the initial pass.
+
+\key{Error model.}An adversary replaces every new leaf, join result and
+reader update by a point of $[0,1]$ within $\eta_n$ of the computed value.
+Each computation uses its actual, possibly perturbed operands. The root
+write includes handoff. In both initial and later passes we process
+vertices in preorder. At each subsequent vertex, every still pending
+scalar on the stack may drift by another $\eta_n$ before use.
+The threshold comparison, interval delivery and stack control are exact. The same $\eta_n$ applies to all
+subtrees and all passes for a history of size $n$.
+
+\boxline{\textbf{Operational identity.} Two histories differ if their future
+return words differ. The reconstruction loop makes this observable distinction
+causally effective. Exchanging the two root values on page 1 exchanges the
+two future groupings, with all fresh leaves unchanged.}
+
+\pg{A sharp precision budget}
+\key{Theorem 1.}Fix $1/2<a<1$. For any sequence $r_n>0$ the following
+statements are equivalent.
+\begin{enumerate}[label=\textnormal{(\roman*)}]
+\item $A=\sum_{n\ge1}\Cat_{n-1}r_n<\infty$.
+\item Some scalar handoff allows correct readout for every tree with
+$\eta_n=c r_n$ for one $c>0$, when errors occur only at handoff.
+\item One leaf value, one globally Lipschitz join and one reader give
+correct reconstruction on every pass for $\eta_n=c r_n$, for some $c>0$.
+The reader has one threshold and two increasing full branches with all
+secant slopes in $[2a,2/a]$.
+\end{enumerate}
+Here a full branch extends continuously onto $[0,1]$ on its closed
+domain. At the common endpoint fix either branch. In (ii) arbitrary
+deterministic encoding and decoding are allowed, with no side information
+about the tree. In (iii) the join has Lipschitz constant at most $2/a$
+in the maximum norm. We can take $c=c_a/A$ for a constant $c_a>0$
+independent of the profile.
+
+\key{Necessity.}The permitted intervals around distinct noiseless
+handoffs are disjoint by prefix freeness. No permitted radius can reach
+one. Even after clipping, each interval has length at least $c r_n$.
+Summing gives $cA\le1$. Clearly (iii) implies (ii).
+
+\key{Sufficiency in three steps.}We assign each tree an interval wide
+enough for its entire error budget. The assignments must respect both
+deleting the leading bit and substituting one tree into another. Sections
+3 and 4 build a change of coordinates for deletion. Section 5 uses the
+order of the resulting intervals to implement substitution.
+
+\sect{Two consequences of the quantifiers}
+Stirling's formula gives $\Cat_{n-1}\asymp 4^n n^{-3/2}$. The profile
+$n^\gamma 4^{-n}$ works exactly for $\gamma<1/2$. Even
+$\sqrt n\,4^{-n}/(\log(n+1))^p$ works exactly for $p>1$.
+These are statements about a \emph{single} device across all sizes for
+each chosen profile. A fresh codebook for each known $n$ would allow a
+radius of order $1/\Cat_{n-1}$ at handoff.
+
+The result is existential. The functions may depend on the whole
+profile, which need not be computable. No finite description length,
+training procedure or efficient evaluation is asserted. Section 9 gives
+an exact finite example.
+
+\pg{Giving each history enough space}
+Normalize $A=1$ by rescaling $r$. To pay for noise at internal nodes,
+put $R_n=\sup_{\ell\ge n}(1+2(\ell-n))r_\ell$. Then
+\[
+ \sum_{n\ge1}\Cat_{n-1} R_n
+ \le \sum_{\ell\ge1} r_\ell\sum_{n\le\ell}(1+2(\ell-n))\Cat_{n-1}\le C .
+\]
+The last inequality follows from the successive Catalan ratios, which
+are at least two after the first equality, and $\sum_{j\ge0}(1+2j)2^{-j}$ converges. Throughout Sections 3 and 4,
+$C$ denotes absolute constants that may change from line to line.
+
+Use fair infinite bit strings $y$ with left shift $\sigma$. A prefix tree
+finishes almost surely, since the vacancy count is a simple symmetric
+walk started at one and stopped at zero. Equivalently, the Catalan
+generating function gives
+\[
+ p_n=\Pr(\text{first tree has }n\text{ leaves})
+     =\Cat_{n-1}2^{-(2n-1)}\asymp n^{-3/2},\qquad \sum p_n=1 .
+\]
+On that event put $h(y)=1+2^{2n-1}R_n$. Use $h=1$ if the first tree
+never finishes. Then $\E h\le1+C$. We need comparable values even after
+adding or removing a bit. Define
+\[
+ M(y)=\sup_{\substack{i,j\ge0\\w\in\{0,1\}^i}}
+              a^{i+j}h(w\,\sigma^j y).
+\]
+The choice $i=j=0$ gives $M\ge h$. The same expression also gives
+\[
+                 aM(y)\le M(\sigma y)\le a^{-1}M(y).                 \tag{1}
+\]
+For the right inequality increase $j$ by one. For the left, a term at
+$y$ with $j>0$ can use $j-1$ at $\sigma y$. If $j=0$, append the first
+bit of $y$ to $w$ instead. This extra bit accounts for the factor $a$.
+
+\boxline{The obstacle is integrability. There are $2^i$ ways to prepend
+$i$ bits and $2a>1$. Summing their costs separately would give a divergent
+bound. Only the number of unfilled slots and the number of leaves already
+used matter to the remaining cost.}
+
+\sect{What a prefix can leave unfinished}
+A prefix of length $i$ either already contains a whole tree or leaves
+$s\in\{1,\ldots,i+1\}$ slots and $\ell=(i+1-s)/2$ completed leaves.
+For a fixed suffix the first tree in the latter case uses the next $s$
+complete trees from that suffix. There are at most $i+1$ such cases,
+irrespective of how many prefixes realize each case.
+
+\pg{Why the change of coordinates works}
+\key{Lemma 2.}For fair $Y$, we have
+$\E \max_{|w|=i} h(wY) \le C(i+1)^{7/2}$.
+Consequently $1\le Z=\E M\le C_a<\infty$.
+
+\key{Proof.}Write $b_n=2^{2n-1}R_n$, so $\sum p_n b_n\le C$. If the
+prefix already contains a complete tree its contribution above one is
+bounded by $\max_{n\le i} b_n\le C(i+1)^{3/2}$, taking an empty maximum
+as zero.
+
+For $s$ remaining slots the suffix consists of $s$ successive complete
+trees followed by unused bits. Their leaf counts are independent with
+law $p$ by prefix freeness and independence of the bits. Let $N$ be
+their sum. For $k\ge s$, some summand must be at least $k/s$ if $N=k$.
+Condition on all other summands and take a union bound to get
+\begin{align*}
+ \Pr(N=k)&\le s\sup_{j\ge k/s}p_j \le C s^{5/2} k^{-3/2}\\
+ &\le C s(s+\ell)^{3/2} p_{k+\ell}
+ \le C(i+1)^{5/2}p_{k+\ell}.
+\end{align*}
+The second line uses $1+\ell/k\le1+\ell/s$. Thus
+$\E b_{N+\ell}\le C(i+1)^{5/2}$. Summing over the at most $i+1$
+distinct unfinished cases proves the claim. The shift preserves the
+fair law, so $Z\le C\sum_{i,j\ge0}a^{i+j}(i+1)^{7/2}$.\proofend
+
+\sect{The reader}
+Identify bit strings with binary expansions, ignoring the null set of
+ambiguous expansions in integrals. Put
+\[
+ g(x)=Z^{-1}\int_0^x M(y)\,dy,\qquad
+ f(g(x))=g(2x-b)\quad (b=0,1\text{ on the two halves}).
+\]
+The function $g$ is an increasing homeomorphism. Use the threshold
+$g(1/2)$ and either convention there. Integrating (1) on an interval
+inside a half shows that the image length divided by the original
+length in $g$ coordinates lies in $[2a,2/a]$.
+
+Write $I_v$ for the image under $g$ of the closed dyadic interval of
+word $v$, and $I_T=I_{w(T)}$. Interiors give unambiguous itineraries.
+Since $M\ge h$, every $n$-leaf history satisfies
+\[
+                      |I_T|\ge R_n/Z .                              \tag{2}
+\]
+
+\pg{A single join and indefinite reconstruction}
+The next argument applies to \emph{any} two increasing full branches with
+minimum expansion $\lambda>1$. Use the intervals obtained by composing
+their closed inverse branches. Let $z_T$ be the midpoint of $I_T$ and
+$K_T$ its middle half. These are taken in the final coordinates.
+The $K_T$ are disjoint by prefix freeness.
+
+\key{Lemma 3.}There is a join $J:[0,1]^2\to[0,1]$, Lipschitz with
+constant $4/\lambda$ in the maximum norm, satisfying
+\[
+                  J(K_T\times K_U)=\{z_{(T,U)}\}.
+\]
+\key{Proof.}Prescribe those constant values. For two different left
+trees, the distance between points of their cores is at least one quarter
+of the length of the hull of their two intervals. Both parent intervals
+lie in the image of that hull under inverse branch 1, irrespective of the
+right operands. This costs a factor at most $4/\lambda$.
+
+For identical left trees and different right trees, use the common inverse
+prefix $1w(T)$ instead, giving a factor at most $4/\lambda^2$ on the
+right. Equal labels give equal values. Extend from this union of rectangles
+by the McShane formula [4], taking the infimum of prescribed value plus
+$(4/\lambda)$ times distance to the prescribed point. Clip to $[0,1]$.
+This preserves the bound and the prescribed values.\proofend
+
+\sect{Why errors do not accumulate across passes}
+Take $e=z_{\slot}$. For each $n$ choose $L_n$ so every $k$-leaf interval
+with $k\le n$ has width at least $(1+2(n-k))L_n$. Use
+\[
+                 \eta_n\le \tfrac14(1-\lambda^{-1}) L_n .
+\]
+At completion, a $k$-leaf subtree has consumed $2k-1$ consecutive
+symbols. Its result waits at most $2(n-k)$ further symbols. Including
+the initial write, its total displacement from the midpoint is at most
+$(1+2(n-k))\eta_n$, within the core. Induction applies because every
+join of operands still in their cores recovers its parent midpoint.
+
+Suppose the first wrong bit occurs after $j$ correct bits. Pull its
+actual state back through those $j$ correct inverse branches. The result
+lies outside the interior of $I_T$, possibly on its boundary. Its distance
+from $z_T$ is at most
+$\eta_n(1+\lambda^{-1}+\cdots+\lambda^{-j})\le L_n/4$,
+including the root error. This contradicts the half-width margin.
+The parser therefore rebuilds the same tree and the next pass starts
+within the same bound, independently of all earlier errors.
+
+By (2) we can take $\lambda=2a$ and $L_n=r_n/Z$. The bound on $Z$ gives
+a uniform constant after undoing the normalization. This proves Theorem 1.\proofend
+
+\pg{The most fragile grouping for a fixed reader}
+Keep the full branches and uniform expansion of Section 5. Set
+$p_v=|I_v|$ for each binary word $v$, with $p_{\varnothing}=1$. From
+here on $p_v$ denotes a cylinder length, distinct from the leaf count law
+of Section 3. Suppose there is one $D\ge1$ such that
+\[
+       D^{-1}p_u p_v\le p_{uv}\le Dp_u p_v\qquad\text{for all }u,v. \tag{3}
+\]
+This is the quasi-Bernoulli property. It follows from a uniform bound
+$D$ on the ratio of derivatives of each iterated inverse branch.
+In particular, $C^{1+\delta}$ full branches on their closed domains
+with $f'\ge\lambda>1$ suffice. If $\log f'$ has branchwise H\"older
+constant $H$, its accumulated variation on an inverse path is at most
+$H\sum_{j\ge1}\lambda^{-j\delta}$.
+
+\key{Theorem 4.}Let $b_j$ be the smallest width of a word with $j$ zeros
+and $j$ ones. There exists $0<\rho\le1/4$ such that
+\[
+ D^{-1}\rho^j\le b_j\le D^3\rho^j,\qquad
+ \min_{n(T)=n}p_{w(T)}\asymp \rho^{n-1}.
+\]
+Thus the largest feasible worst-case error for this reader is of order
+$\rho^{n-1}$. One join attains this order simultaneously at every size.
+
+\key{Proof.}Concatenating two minimizing balanced words yields
+$b_{j+k}\le D b_j b_k$. Conversely, in any circular balanced word of
+length $2(j+k)$ the average number of zeros in a window of length $2j$
+is $j$. Successive counts differ by at most one, so some window is
+balanced. Either it or its complement is a linear factor. Write the
+original word as $ABC$ with $B$ that factor. Both $B$ and $CA$ are
+balanced, hence (3) gives
+\[
+                 p_{ABC}\ge D^{-3}p_B p_{CA}\ge D^{-3} b_j b_k .
+\]
+Subadditivity of $\log(Db_j)$ gives $\rho=\lim b_j^{1/j}$. Applying
+the two bounds to repeated multiples of $j$ gives the displayed constants.
+Positivity follows from the lower product bound, and
+$b_j\le\binom{2j}{j}^{-1}$ gives $\rho\le1/4$.
+
+Deleting the last 0 of a tree leaves a balanced path with nonnegative
+partial sums (1 counts up). Every balanced word rotates to such a path
+at a minimum. Rotation changes width by at most $D^2$ by (3). Appending
+0 costs between $p_0/D$ and $Dp_0$. This proves the tree estimate.
+A robust handoff interval must fit inside the correct cylinder, and
+Section 5 applies since $(1+2j)\rho^j\le1$ for every $j\ge0$.\proofend
+
+\pg{When typical and worst precision agree}
+Use natural logarithms. For a fair word $U_m$ of length $m$, let
+\[
+ \alpha=\lim_m m^{-1}\E[-\log p_{U_m}],\quad
+ \beta=-\half\log\rho,\quad L=\log D .
+\]
+\key{Theorem 5.}Assume (3). For $T$ uniform among $n$-leaf histories,
+$-\log p_{w(T)}/(2n-1)$ converges in probability to $\alpha$, with
+exponentially small tails at fixed positive deviations. The worst limit
+is $\beta\ge\alpha\ge\log2$. Moreover
+\[
+ \alpha=\beta\ \Longleftrightarrow\
+ D^{-1}B_q(v)\le p_v\le D B_q(v)\text{ for every }v
+ \text{ and one }0<q<1,                                      \tag{4}
+\]
+where $B_q(v)=q^{\#0(v)}(1-q)^{\#1(v)}$.
+Also $\alpha=\log2$ exactly for the fair case $q=1/2$.
+Thus every other equality case in (4) has a common rate strictly above
+$\log 2$.
+
+\key{Concentration.}The unnormalized expectations add up to error $L$
+by (3). As in Section 6 their limit per letter exists and their distance
+from $m\alpha$ is at most $L$. Jensen gives $\alpha\ge\log2$.
+Changing a single bit changes the log width by at most
+$4L+|\log(p_0/p_1)|$, by splitting on either side of the bit.
+The bounded differences inequality [5] gives exponential concentration
+(the zero-bound case is constant). Conditioning fair bits on forming
+a tree costs only a polynomial factor by Section 3. The worst limit follows
+from Theorem 4.
+
+\sect{Why the fair case is rigid}
+For clarity, we include a relative entropy version of the block argument
+in Heurteaux [6, Corollary 5.5]. Suppose a word $v$ of length $r$
+violates either bound of (4) for $q=1/2$. By (3), conditional on
+\emph{any} prefix, the probability of the next block being $v$ differs
+from $2^{-r}$ by at least some fixed $\eps>0$, always to the same side.
+The conditional relative entropy from the fair block law to this law
+is bounded below by a positive constant, by grouping $v$ versus its
+complement. The chain rule adds this cost for each of $k$ blocks.
+The total is $kr(\alpha-\log2)+O(L)$, hence $\alpha>\log2$.
+The converse follows immediately from uniform comparison.
+
+\boxline{In particular a reader satisfying (3) attains the best worst-case
+base $1/4$ exactly when its word widths are comparable to fair binary
+widths. The ordinary doubling map attains it with $D=1$.}
+
+\pg{The equality test for a biased reader}
+\key{Proof of (4).}Comparison to $B_q$ gives equality of the rates,
+since the tree counts of the two symbols differ by one. For the other
+direction assume $\alpha=\beta$. Put
+\[
+  d(v)=\#0(v)-\#1(v),\qquad G(v)=\log p_v+\alpha|v|.
+\]
+The defect of additivity of $G$ is at most $L$. For balanced words,
+$G(v)\ge-L$ by Theorem 4. We remove the effect of unequal counts
+using one linear term.
+
+If $d(u)>0>d(v)$, concatenate $-d(v)$ copies of $u$ and $d(u)$
+copies of $v$. The result is balanced. Its lower bound and the upper
+additivity bound imply
+\[
+       \frac{G(v)+L}{d(v)}\le \frac{G(u)+L}{d(u)} .
+\]
+Choose $t$ between the supremum of the left sides and the infimum of
+the right sides. Both classes are nonempty. Then $H=G-td$ satisfies
+\[
+ H(v)\ge-L\quad\text{for all words},\qquad
+ |\E H(U_m)|\le L.
+\]
+If $H(v)>3L$ for a nonempty word, cut a fair word of length $k|v|$
+into $k$ aligned blocks. Split it at the $N$ blocks equal to $v$,
+leaving $N+1$ gaps, possibly empty. Each gap contributes at least $-L$,
+and joining the pieces costs at most $2NL$. Thus
+\[
+           H(U_{k|v|})\ge N(H(v)-3L)-L .
+\]
+Since $\E N=k2^{-|v|}$, this contradicts the expectation bound.
+Consequently $H\le3L$. Applying this to powers of any word and using
+$H(v^k)\ge k H(v)-(k-1)L$ improves the bound to $H\le L$.
+
+Finally sum $p_v=\exp(-\alpha|v|+t d(v)+H(v))$ over all words
+of length $m$. The sum equals one, so taking $m$-th roots and passing
+to the limit gives $e^{-\alpha}(e^t+e^{-t})=1$. The choice
+$q=e^{-\alpha+t}$ now gives (4).\proofend
+
+\sect{An example with two rates}
+Take the stationary symmetric two-state chain with probability $3/4$
+of repeating the last symbol. It satisfies (3) with $D=2$. Placing
+its cylinders in lexical order gives full branches by deleting the first
+symbol, with slopes $4/3$ and $4$ on the two possible transitions.
+Alternating words attain the smallest balanced width. Thus
+$\beta=\log4$ whereas $\alpha=\half\log(16/3)$.
+The rare, fragile groupings cost exponentially more precision.
+
+\pg{How quickly does the history become distinct?}
+Fix the leaf count $n$ for this question alone. After $t$ returns, group
+initial histories according to their observed prefix. At $t=0$ there is
+one class. In the exact protocol these partitions refine monotonically.
+
+\key{Proposition 6.}For $0\le t<2n-1$ the number of classes is
+\[
+     P_n(t)=\binom{t}{\lfloor t/2\rfloor}-\binom{t}{n},
+\]
+using zero for an out-of-range binomial. For $n\ge3$ the first depth
+at which all classes are singletons is $2n-4$.
+
+\key{Proof.}With $i$ ones, the prefix must be a nonnegative path,
+where an opening counts up. It admits a completion precisely when
+$\lceil t/2\rceil\le i\le n-1$: append all unused ones, then all
+unused zeros. Reflecting the path up to its first negative step gives
+$\binom ti-\binom t{i+1}$ valid paths for each such $i$. Sum over $i$.
+
+With three symbols left there are either three slots and suffix
+$\code{000}$ or one slot and suffix $\code{100}$. With four left,
+the prefix $1(10)^{n-3}$ admits both $\code{1000}$ and $\code{0100}$.
+This proves sharpness. For one or two leaves the grouping is unique.\proofend
+
+\begin{center}
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Returns $t$ &0&1&2&3&4&5&6&7&8&9&10\\
+\midrule
+Classes $P_6(t)$&1&1&2&3&6&10&19&28&42&42&42\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{Six identical leaves yield 42 groupings. Counts can plateau, even though no distinction is lost once the complete observed prefix is retained.}
+
+\sect{A finite, nonuniform example}
+The exact rational check in \texttt{envelope.py} sets $a=2/3$ and uses
+\[
+ r=(1/8,1/4,1/512,1/64,1/2048,1/512)
+\]
+without normalizing, with zero tail for this finite example. Here $\max
+h=5$, so terms with $i+j\ge4$ cannot improve on one. On 16,384 dyadic
+cells the envelope has $Z=94205/36864$ and threshold $9387/18841$.
+At radius $r_n/(16 Z)$, interval propagation checks every write, drift and read
+for all 65 trees through six leaves. The finite profile pays for a gain
+on selected sizes only. It does not witness an asymptotic separation.
+
+\pg{How much does a missing start signal cost?}
+The feedback loop knows its own handoffs. An outside observer may start
+at an arbitrary return and see only the subsequent complete intervals.
+Every successful run gives the periodic word $w(T)^\infty$. We now ask
+for identification of $T$, without seeing the scalar.
+
+\key{Proposition 7.}For $n,N\ge3$ in the respective rows, the sharp worst-case numbers
+of intervals are as follows.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Start & Size information & Intervals\\
+\midrule
+At handoff & Known $n$ & $2n-4$\\
+Arbitrary return & Known $n$ & $2n-2$\\
+Arbitrary return & Only $n\le N$ & $4N-5$\\
+Arbitrary return & No bound & No finite guarantee\\
+\bottomrule
+\end{tabular}
+\end{center}
+The third and fourth rows admit all positive sizes within the stated bound.
+
+\key{Proof.}The first row is Proposition 6. A cyclic tree word has a
+unique valid starting point by the cycle lemma [7]. Indeed the correct
+cut is the first minimum among the partial sums at positions $0$ through
+$m-1$, counting 1 up and 0 down. Its total excess of zeros is one,
+so it is primitive. Given $m-1$ letters and $n$, the symbol counts give
+the missing letter. This is sharp because the two suffixes in Section 9
+differ only in two adjacent positions. A cyclic window can omit both.
+
+For two distinct sizes the periods $p,q$ are different odd numbers.
+Agreement for $p+q-\gcd(p,q)$ symbols forces the common segment to have
+period $\gcd(p,q)$ by Fine and Wilf [8]. It contains a complete period
+of each, contradicting primitivity of the longer period. This length
+is at most $4N-5$.
+
+For sharpness use the trees $(10)^{n-1}0$ with $n=N,N-1$. Align
+their unique cyclic double zeros at positions 0 and 1. Put $q=2N-3$.
+Both words alternate away from this pair through positions $1-q$
+and $q$, giving $2q=4N-6$ consecutive matches. This also proves the
+unbounded claim. In fact any given finite window embeds inside a larger
+tree by prepending enough openings and appending enough leaves.\proofend
+
+\boxline{For six leaves the answers are 8 and 10. With only the bound
+of six leaves the answer is 19. These are counts of complete intervals.
+The bounds assume lossless interval labels.}
+
+\pg{Interpretation and limits}
+\sect{What gives the grouping causal force?}
+Every $n$-leaf history has the same number of returns and the same total
+duration $3n-2$ per pass. Removing order from the intervals makes all
+such histories indistinguishable. Keeping the order lets a parser use the
+past to choose which new events to combine, without a tree supplied on
+later passes. Each pass replaces the previous root. The proof permits the
+new root to differ slightly from the old one.
+
+Two interventions separate these functions. Swapping root values transfers
+the future grouping. Disconnecting the parser and supplying the same
+fixed valid word to it on every pass forces all histories to share the
+same next grouping. The initial readout may still be different.
+The feedback path determines whether a distinction persists.
+
+\sect{Why a nonassociative join alone is insufficient}
+With $e=0$ and $J(x,y)=1-x$, the two three-leaf trees yield 0 and 1.
+Yet every larger tree also gives just 0 or 1. Even a perfect reader
+therefore distinguishes at most two classes at handoff.
+Precision can refine an observed partition only if the underlying
+states still contain the distinction.
+
+\sect{Relation to Kernel R}
+In the \href{https://github.com/HevisNico/kernel-R/blob/main/model/CELL.md}{Kernel R cell},
+a threshold crossing closes admission to the main unit while auxiliary
+sensors can still read port currents. Its recovery variable affects the
+next opening. Earlier notes in this repository study how reading changes
+a reader (\paperurl{158}), how training order changes future action
+(\paperurl{167}), and the cost of repeated recall (\paperurl{169}).
+Here the leaves are identical and grouping alone varies. The interval
+map, parser and join are mathematical assumptions. No reduction from
+the differential equations of the cell is known here.
+
+\sect{What remains open}
+A prescribed initial grouping may sustain its own reproduction in this
+model. How could a grouping form in the first place? Can an equally robust loop use a fixed amount of temporary storage? A physical
+model would also need a mechanism that distinguishes the two intervals.
+We do not infer a theory of consciousness, a discontinuity of physical
+time, or a relation to the graph expansion invariant from these results.
+
+\pg{Sources and research roles}
+\key{Scope of the contribution.}The tree code, interval packing,
+Lipschitz extension, concentration and periodicity tools have classical
+antecedents. The proposed result is the sufficiency of the packing
+condition for one recursive join and one expanding reader for arbitrary
+tolerance profiles. The balanced-word estimate and the equality test
+in (4) give a second comparison for a fixed reader. The accompanying
+prior-work notes specify the scope of the search. No priority claim is made.
+
+\begingroup\small
+\begin{enumerate}[label={[\arabic*]},itemsep=4pt]
+\item S.~Zaks. \href{https://doi.org/10.1016/0304-3975(80)90073-0}{Lexicographic
+generation of ordered trees}. \emph{Theoretical Computer Science} 10 (1980), 63--82.
+\item P.~Davoodi, R.~Raman and S.~R.~Satti.
+\arx{1410.4963}{On succinct representations of binary trees}.
+See the construction of Zaks' sequence.
+\item J.~B.~Pollack.
+\href{https://doi.org/10.1016/0004-3702(90)90005-K}{Recursive distributed
+representations}. \emph{Artificial Intelligence} 46 (1990), 77--105.
+\item E.~J.~McShane. \href{https://doi.org/10.1090/S0002-9904-1934-05978-0}{Extension
+of range of functions}. \emph{Bulletin of the American Mathematical Society}
+40 (1934), 837--842.
+\item C.~McDiarmid. \href{https://doi.org/10.1017/CBO9781107359949.008}{On the
+method of bounded differences}. \emph{Surveys in Combinatorics} (1989), 148--188.
+\item Y.~Heurteaux.
+\href{https://doi.org/10.5565/PUBLMAT_51207_01}{Dimension of measures:
+the probabilistic approach}. \emph{Publicacions Matem\`atiques} 51 (2007),
+243--290. See Corollary 5.5.
+\item N.~Dershowitz and S.~Zaks.
+\href{https://www.cs.tau.ac.il/~nachumd/papers/CL.pdf}{The cycle lemma and
+some applications}. \emph{European Journal of Combinatorics} 11 (1990), 35--40.
+\item N.~J.~Fine and H.~S.~Wilf.
+\href{https://doi.org/10.2307/2034009}{Uniqueness theorems for periodic functions}.
+\emph{Proceedings of the American Mathematical Society} 16 (1965), 109--114.
+\item W.~Maass and P.~Orponen.
+\href{https://papers.neurips.cc/paper_files/paper/1996/hash/33ceb07bf4eeb3da587e268d663aba1a-Abstract.html}{On the effect of analog noise in discrete-time analog computations}.
+\emph{Advances in Neural Information Processing Systems} 9 (1996).
+\end{enumerate}
+\endgroup
+
+Recursive distributed representations [3] supply a computational
+precedent. Analog noise limits finite-precision computation [9]. Our
+tolerances shrink with tree size and only the state at handoff is scalar.
+
+\boxline{\textbf{Research roles and AI use.} Nicolas Breuillaud coordinates Kernel R
+and proposed that prior groupings can shape the timing of later groupings.
+ChatGPT (OpenAI) developed the mathematical model and arguments, wrote
+the manuscript and checks, and reviewed related work. The finite checks
+do not validate the general proofs. Independent review is welcome.}
+\end{document}

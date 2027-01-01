@@ -1,0 +1,438 @@
+\input{layout}
+\usepackage{tikz}
+\hypersetup{pdftitle={Where does the first difference come from?},
+pdfsubject={Identical firing dates and two different responses after silence}}
+\renewcommand{\ft}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 1 January 2027}
+\fancyfoot[R]{\color{navy}\sffamily\bfseries\small\thepage}}
+\ft
+\fancyhead[L]{\color{slate}\small\itshape Where does the first difference come from?}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\old}{\repo/blob/b8824778b4ab2964ede332ce788be703b47b738a/papers/authenticating-history}
+\newcommand{\src}{\repo/blob/8d96a152a247e79c0c844a27db6eecbfa3d57d89}
+\newcommand{\prev}{\src/papers/recursive-timing}
+\newcommand{\pf}[1]{\textbf{\color{navy}#1}\enspace}
+\newcommand{\sat}{\log 2}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{intro}
+{\color{teal}\caps{Kernel R \enspace / \enspace Recursive timing}}\hfill
+{\color{slate}\small\sffamily Research note for independent review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{25}{29}\selectfont
+Where does the first difference\\come from?\par}
+\vspace{6pt}{\large\itshape Identical firing dates and two different responses after silence\par}
+\vspace{8pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\color{slate}1 January 2027}\par
+\vspace{5pt}
+Two identical cells start together. Keep every firing date, including
+coincidences. Discard only the identity of the cell that fired.
+Can the cells retain a distinction that this entire record has lost?
+
+The \href{\prev/pause.pdf}{earlier experiment} supplied a firing gap.
+Here every port starts at gain $2$. Each ordinary transmission takes
+$11.3$ units with an independent fluctuation of $\pm0.005$. The
+same rule runs from the first interaction to the last.
+
+\key{An example.}One common launch produces 22 returns. Two
+brief separations interrupt synchrony. Each leaves a change of
+exactly the same size in a receiving gain. In one history the same
+cell changes twice. In the other each cell changes once.
+
+\begin{center}
+\begin{tikzpicture}[x=.60cm,y=.51cm,font=\footnotesize\sffamily]
+\foreach \y/\lab in {0/0,2/0.02,4/0.04}{
+ \draw[linec!65] (0,\y)--(22,\y);
+ \node[anchor=east,slate] at (-.3,\y){\lab};}
+\draw[navy,thick] (0,0)--(6,0)--(10,4)--(14,0)--(18,4)--(22,0);
+\foreach \x in {0,...,22}{
+ \pgfmathsetmacro{\heightval}{max(0,4-abs(\x-10),4-abs(\x-18))}
+ \fill[navy] (\x,\heightval) circle (1.6pt);}
+\foreach \x in {0,6,10,14,18,22}{
+ \node[slate] at (\x,-.74){\x};}
+\foreach \x in {10,18}{
+ \fill[rust] (\x,4) circle (2.65pt);
+ \node[rust,above] at (\x,4.14){One write};}
+\node[slate,anchor=west] at (0,3.35){Firing gap};
+\node[slate] at (11,-1.7){Return number};
+\end{tikzpicture}
+\par{\small\itshape\color{slate}Both histories have this gap sequence and the same mean dates.}
+\end{center}
+
+Remove every pulse in transit. Wait as long as desired. A common
+input now gives a gap of about $0.026142$ in one history and zero
+in the other. Blocking either write makes the responses agree.
+
+\boxline{With the stated delays, 22 is the earliest possible return
+for this ambiguity if the last pair must be synchronous. The
+example is rare. The first gain change occurs almost surely under
+the random link law and takes about 33 returns on average.}
+
+\pg{Can exact symmetry produce a first interval?}
+A deterministic experiment with a unique continuation repeats
+the same history from the same complete state. If permuting the
+cells preserves the state, inputs and equations, it also preserves
+the solution. The cells can still change together.
+
+\sect{A triangle without fluctuations}
+Start three nominal \href{\src/learning-manufacture/dichotomy/read-at-entry/cell.py}{cells}
+at rest. All port gains equal $2$. One common pulse makes them
+fire together at time zero. Every firing sends a copy to each of
+the other cells with delay $D=11.3$. Use one port per neighbour.
+There is no further input. We use the equations of
+\href{\prev/onset.pdf}{\emph{When can a return keep itself going?}},
+pp.~3--4. Put $a=\log4$, $K=\log(5/2)$ and
+\[
+ h(u)=\frac{a}{a-1/2}(e^{-u/2}-e^{-au}),\qquad g h(L(g))=0.9 .
+\]
+A pulse admitted from rest raises charge by $g h(u)$ through age
+one. $L(g)$ is the first firing age for the gains used here.
+
+The energy bound on page~3 of the cited study applies throughout.
+After firing, charge falls from $1$ to $1/4$ in one unit. It then
+falls at log rate $b$ until it reaches $0.1$. Initially $b=0.08$.
+Both returns reach a closed gate. During ages $[0.02,0.04]$ each
+sensor adds $0.10$ to $b$. With $\mu=0.02/\log(5/4)-0.06$ the mean
+age of this change, the pulse age at reopening is
+\[
+ u=\frac{K+0.08(1-D)+0.20\mu}{0.28}=0.3507729\ldots
+\]
+Integrating $b$ gives this identity. The remaining currents give
+excess $4e^{-au}h(1-u)=1.2166758\ldots$ at expiry if threshold is
+ignored. This exceeds $0.9$. With both currents but only one
+sensor change the excess is about $0.8099565$. With only one
+return it is about $0.4049782$.
+
+\key{First interval.}All three fire again at
+$D+u+L(4e^{-au})\simeq12.0245724$. Recovery now takes
+$1+K/0.28<4.28$. Every later return reaches rest. It fires after
+both early sensor changes would have ended and before the
+late gain window at ages $[1.10,1.25]$. Closure covers that window.
+Thus each later interval is $D+L(4)=11.4947943\ldots$
+
+\boxline{The two simultaneous interactions single out the first
+interval. They cannot select one cell as the leader.}
+
+\pg{How much of the first interaction is necessary?}
+Keep both currents in the triangle. At age $s\in[0.02,0.04]$
+stop both changes of $b$ until pulse age $0.10$. Restore ordinary
+learning then. No change in this intervention depends on a firing.
+
+\sect{A boundary inside closure}
+Let $u_*$ solve $4e^{-au_*}h(1-u_*)=0.9$. The left side decreases
+strictly with $u_*$ between zero and one, giving
+$u_*=0.4871848724\ldots$ With $\ell=\log(5/4)/0.02$, the integrated
+log drain by age $u_*$, continuing recovery if needed, is
+\[
+ I(s)=0.08(D+u_*-1)+
+ \int_{0.02}^s (u_*-v)\ell e^{-\ell(v-0.02)}\,dv .
+\]
+Each of the two sensors supplies half the integrand. A change
+at age $v$ acts for $u_*-v$ units. The function increases strictly,
+and $I(0.02)<K<I(0.04)$. There is a unique $s_*$ with $I(s_*)=K$.
+\[
+ \boxed{D+s_*=11.3309955366\ldots}
+\]
+For $s<s_*$ the gate reopens too late to fire. For $s>s_*$
+the first return fires. Recovery at the boundary already has rate
+$0.195452579\ldots$, enough for every later return to arrive at
+rest. The threshold tie corresponds to firing exactly at expiry if
+contact at that endpoint counts. All main gates are closed at $D+s_*$.
+
+\sect{A control after silence}
+Clear the links at time $13$. Give the same launch at $30+W$ for
+any $W\ge0$. Compare two interventions only $0.0002$ apart.
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Stop age & First relay & Return gain & Later period\\\midrule
+$s_*-0.0001$ & absent & $2e^{0.6}$ & $11.39763525$\\
+$s_*+0.0001$ & present & $2$ & $11.49479432$\\\bottomrule
+\end{tabular}
+\end{center}
+A miss exposes the full late gain window. A relay closes it.
+In the missed case residual charge above rest at launch is at most
+$0.9e^{-(30-D-1)/2}<0.00015$. The launch fires after age $0.04$
+in both cases and resets charge. With either resulting rate, recovery
+finishes before the next return. For return gain $g$ each later
+period is $D+L(2g)$. Neither gain reaches its cap.
+
+The two periods here follow two different interventions. To study
+variation under a single law we now change the links.
+
+\pg{One launch and two fluctuating links}
+Use two identical cells, again at rest with all gains $2$. One
+common launch on port two produces the simultaneous pair
+$F_{A,0}=F_{B,0}=0$. Each firing sends two copies to the other cell.
+\begin{itemize}
+\item The ordinary copy arrives on port zero after $D+\varepsilon r$,
+where $D=11.3$, $\varepsilon=0.005$ and each directed transmission
+draws its own independent fair sign $r$.
+\item The echo arrives on port one after $d=0.55$ every time,
+including at launch. This port can learn while the circuit is silent.
+\end{itemize}
+The signs are a stochastic assumption about propagation. The cell
+equations are unchanged. Neither cell receives a name, a target
+gap, an instruction to write, or the number of the current return.
+
+\sect{Why the pair keeps firing}
+Write $x_n=F_{B,n}-F_{A,n}$. For $|x_n|\le0.22$ the two echoes
+arrive at ages $d\pm x_n$ from the receiving cells' own firings.
+Both early sensor changes finish before age one. From round $n=0$
+onward the rate and duration of closure are
+\[
+ b_n=\min(0.18+0.10n,1.10),\qquad C_n=1+K/b_n .
+\]
+Indeed, both echoes expire by $1.77<C_n$. The next ordinary
+copy arrives at least $D-0.005-0.22>C_0$ units after the receiver
+fired. Every admission is therefore from rest. Its latency
+$L(2)=0.5304372\ldots$ lets the early window end before firing and
+the late window pass during closure. The ordinary gain stays at $2$.
+
+\sect{The gap is generated on the links}
+Let $r_n,s_n$ be the signs from $A$ to $B$ and from $B$ to $A$
+on the way to return $n$. Subtraction gives
+\[
+ x_n=-x_{n-1}+\varepsilon(r_n-s_n),\qquad
+ Y_n=(-1)^n x_n/(2\varepsilon).
+\]
+Thus $Y$ starts at zero and takes independent steps $-1,0,1$ with
+probabilities $1/4,1/2,1/4$. The sign alternation is a change of
+coordinates for the proof. Since $|x_n|\le0.01n$, the derivation
+holds on every path through round 22. It also holds for longer
+paths as long as the gaps stay within the stated bound.
+
+\boxline{The ordinary copies keep the rhythm going. The echoes
+record a consequence of that rhythm without changing its dates.}
+
+\pg{When does the first echo leave a trace?}
+Let $g$ be an echo gain and $z=\log(g/2)$ its change from birth.
+The gain cap $4$ gives $z\le\log 2$. At reopening the earlier
+cell's echo has age $v=C_n-d-|x_n|$. Its sensor contributes
+$0.8\lambda e^{-\lambda(t-1.10)}$ to the log rate at echo age $t$
+in $[1.10,1.25]$ while admission is open, with $\lambda=\log(4)/0.15$.
+Integrating the exposed part gives the uncapped increment
+\[
+ J(v)=0.8\bigl(e^{-\lambda(\max(1.10,\min(v,1.25))-1.10)}-1/4\bigr).
+\]
+The other cell has age $C_n-d+|x_n|>1.25$ and gets zero. Hence the
+first positive change occurs precisely at
+\[
+ \tau=\min\{n:|x_n|>\theta_n\},\qquad \theta_n=C_n-d-1.25 .
+\]
+Equality leaves no time to write. A gap advances the earlier cell's reopening relative to its
+incoming echo. It must bring that reopening inside the window or
+before it.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Round & $\theta_n$ & Smallest reachable writing height $|Y_n|$ &
+$\mathbb P(\tau\le n)$\\\midrule
+8 & 0.134991 & none & 0\\
+9 & 0.048417 & 5 & 0.030884\\
+10 & 0.032992 & 4 & 0.115318\\
+22 & 0.032992 & 4 & 0.448763\\\bottomrule
+\end{tabular}
+\end{center}
+
+\key{Proposition 1.}The first write occurs almost surely and
+$\mathbb E\tau=541567/16384=33.05462646\ldots$
+
+\pf{Proof.}Until the first write, including the crossing step, the
+gap never exceeds $0.10$. Thus the walk remains valid. Start with
+$p_0(0)=1$ and zero mass elsewhere. Propagate surviving mass by
+\[
+ p_n(j)=\mathbf1_{\{0.01|j|\le\theta_n\}}
+ \frac{p_{n-1}(j-1)+2p_{n-1}(j)+p_{n-1}(j+1)}4.
+\]
+After round 10 the absorbing heights are $\pm4$. Eight consecutive
+positive steps suffice to exit from anywhere inside. Independent
+blocks give a finite mean. The mean remaining time $2(16-j^2)$
+vanishes on the boundary and equals one plus its one-step average
+inside. Summing gives $9+\sum_j p_9(j)+
+\sum_j 2(16-j^2)p_{10}(j)$, as stated.\proofend
+
+\pg{The first difference hidden from all firing dates}
+The record through round $N$ contains the \emph{unordered} pair
+$\{F_{A,n},F_{B,n}\}$ with multiplicity at every $n\le N$. Let the
+local effects of the last echoes finish. Compare the unordered pair
+of echo gains. An overall exchange of the cells changes neither
+observation.
+
+\key{Theorem 2.}Two histories with identical records can first
+differ in this gain pair at $N=18$. If the last firing pair must
+also be simultaneous, the earliest $N$ is $22$.
+
+\pf{Lower bound.}Call a run of nonzero heights between visits to
+zero an excursion, allowing an unfinished last one. The record
+fixes $|Y_n|$. Unit steps cannot cross zero unseen. Within each
+excursion its only missing choice is one sign for the whole run.
+Reversing that sign exchanges the two cells' writes throughout.
+If only one excursion writes, the resulting gain pair is therefore
+determined even with a cap. Read the gain pair after the local
+changes from round $N$ and before the next ordinary arrival.
+
+The first writing excursion can finish no sooner than round 14.
+A write at 9 needs height at least 5, and a write at 10 or later
+needs at least 4. A second excursion needs another four steps to
+write and four more to return to zero. This proves both bounds.
+
+\sect{Attaining both bounds}
+For the first six steps choose $r_n=s_n$ with alternating signs.
+For the next eight use opposite link signs. On the first link take
+the word below multiplied by a sign $\sigma$. Repeat with sign $\rho$.
+\[
+ (+,-,+,-,-,+,-,+).
+\]
+These are possible draws from one fixed law. Each block gives the
+same absolute heights $1,2,3,4,3,2,1,0$. The pair mean advances
+by $D+L(2)+\varepsilon(r_n+s_n)/2$ on step $n$. Thus every date
+in the record agrees for all four choices. Each directed link uses each delay eleven times in all. Even
+the unordered arrival dates agree. Subtract $L(2)$ from the firing
+dates to recover the ordinary arrivals, and add $d$ for the echoes.
+
+Only rounds 10 and 18 write. With $w=J(C_{10}-d-0.04)
+=0.0133830638\ldots$, the unordered log changes are
+\[
+  \{0,2w\}\quad(\sigma=\rho),\qquad
+  \{w,w\}\quad(\sigma\ne\rho).
+\]
+The gains differ after return 18. Synchrony returns at 22.\proofend
+
+\pg{Who reads the difference?}
+\sect{An interruption that removes every copy}
+For the example on page 6, the last two firings occur at
+$T=22(D+L(2))=260.26961835\ldots$ At $T+3$ both charges are
+back at rest, all sensors are ready and both ordinary copies
+are still travelling. Remove both. Give a simultaneous input to
+the two echo ports at $T+4+W$ for any $W\ge0$. The gains are
+constant throughout the wait. The two latencies are $L(g_A)$
+and $L(g_B)$. Even the slower response occurs before any echo
+of this new firing can arrive.
+\begin{center}\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Writes allowed & Same cell twice & Different cells\\\midrule
+Both & $0.026141875$ & $0$\\
+Only round 10 & $0.013377288$ & $0.013377288$\\
+Only round 18 & $0.013377288$ & $0.013377288$\\
+Neither & $0$ & $0$\\\bottomrule
+\end{tabular}
+\par{\small\itshape\color{slate}Absolute gap on the common input. The intervention blocks only gain updates.}
+\end{center}
+For example, the first entry is $L(2)-L(2e^{2w})$.
+Neither write alone can separate the two histories. Together
+they determine whether the second write occurred in a cell
+already changed by the first.
+
+\sect{A read generated by the circuit}
+In a separate experiment, leave the links intact. Give every
+firing one additional path to the other cell's echo port, with the
+same delay $H$ in both directions. Use this rule from the start.
+For every $264\le H\le270$ the first two long copies arrive
+together, after $T+3$ and before the next ordinary return. Indeed,
+\[
+ T+3<264,\qquad 270+L(2)<T+D-\varepsilon .
+\]
+No later long copy can interfere. The circuit itself now gives the
+first row of the table without a new external input. The two long
+copies left at time zero. Their arrival dates were already fixed
+before either gain changed. They cannot specify which cell would
+change twice.
+
+\boxline{The cut experiment tests storage after all traffic is gone.
+The intact experiment tests use of the stored relation. It assumes
+a long path and establishes the first read only.}
+
+\pg{How often, how weak and how long?}
+\sect{Frequency of the earliest example}
+Writing by round 22 has probability about $0.449$. The stronger
+test of Theorem~2 is much rarer. To finish two writing excursions
+by round 22 the absolute height at round 10 must be four, then fall
+at every step to zero at 14. Even a write at round 9 requires this
+descent. The last eight steps must make the second excursion on
+page 6. The only possible extra write is at 9 from height five.
+Its increment $J(C_9-d-0.05)\simeq0.0029469$ is smaller than $w$
+and goes to the cell opposite the one at 10. Thus flipping the
+second excursion still changes the gain pair.
+
+The number of ten-step paths ending at $+4$ is $\binom{20}{14}$,
+by expanding $(x^{-1}+2+x)^{10}$. Two first signs and two second
+signs give probability $4\binom{20}{14}/4^{22}\simeq8.81\,10^{-9}$
+for a record admitting the earliest synchronous ambiguity.
+Given the specific record on page 6, the two outcomes have equal
+probability. There is no selection of successful runs by the cells.
+
+\sect{Arbitrarily small fluctuations}
+Let $\Delta=2\varepsilon$ and keep the echo delay fixed. For
+$0<\Delta\le0.003$, no write is possible through round 10.
+The first write is exactly first passage from zero to
+$\pm m$, where $m=\lfloor\theta_{10}/\Delta\rfloor+1$.
+Indeed those heights cannot be reached in the first ten steps,
+and the gap at passage is at most $\theta_{10}+\Delta$.
+The same recurrence gives $\mathbb E\tau=2m^2$. Reducing noise
+increases the waiting time. At zero noise no such change occurs.
+
+\sect{Repetition until saturation}
+Condition on further eight-step excursions with the same unsigned
+record, without the long path. All gaps stay below $0.05$.
+Each excursion adds $w$ to one log gain. After $k$ out of $m$
+writes land on one cell, the changes are
+\[
+  \{\min(kw,\log2),\ \min((m-k)w,\log2)\}.
+\]
+The 52nd write to a given cell fills its gain. If both fill, the
+common read loses the distinction. Conditional on $m$ such excursions,
+their signs are independent fair choices. At $m=120$ the probability
+that both gains have filled is
+$1-2^{1-120}\sum_{j=0}^{51}\binom{120}{j}\simeq0.880$. This conclusion is for this
+family of repeated records. The unrestricted long-run dynamics
+after larger excursions are outside the calculation.
+
+\pg{What is the first relation?}
+\sect{Two changes of equal size}
+Give a write sign $+1$ when it lands on one cell and $-1$ on the
+other. For the two changes on page 6, call their signs $u$ and $v$.
+A relabelling reverses both. Their product is independent of the
+names. Before saturation,
+\[
+ \left(\log\frac{g_A}{g_B}\right)^2
+   =w^2(u+v)^2=2w^2+2w^2uv .
+\]
+The last term asks whether the second change returned to the site
+of the first. Neither cell evaluates this formula. It adds to its own
+gain and responds according to the resulting latency. Swapping
+just the two gains between changes would reverse the answer.
+A permanent external name is unnecessary. A physical connection
+across the two episodes is essential to this construction.
+
+The earlier \href{\old/shared-trace.md}{joint trace} retains a
+relation when the two individual winding counts vanish.
+The \href{\old/turn-memory.md}{renewal experiment} preserves a
+turn through replacement of every original site under an overlap
+condition. Here the two cells persist. Extending the present result
+to replacement of the cells would require a transfer law.
+
+\sect{What the experiment separates}
+The triangle singles out a first interval under exact symmetry.
+The pair turns unbiased timing fluctuations into a change in one
+cell. Two such episodes can leave a relation hidden from the full
+sequence of anonymous firing dates. A later interaction makes it
+visible. These three statements concern different observations.
+Neither the moment of first writing nor the first internal read
+establishes the onset of subjective experience.
+
+\sect{Reproduction}
+{\small\texttt{equal.py} checks the symmetric triangle, both sides
+of the intervention and three waits. \texttt{punctuation.py} counts
+walks by recurrence, checks the bounds and runs the
+\href{\src/learning-manufacture/dichotomy/read-at-entry/cell.py}{nominal simulator}
+on the example, controls, waits and three long delays. The scripts use
+floating point for the cell dynamics and integer counts for the walks.
+See the reading guide in \href{\repo/pull/175}{the recursive timing study}.}
+
+\boxline{\small\textbf{Research roles and AI use.} Nicolas Breuillaud
+coordinates Kernel R and asked how interactions could produce
+a first distinction that survives interruption. ChatGPT (OpenAI)
+developed the constructions and proposed proofs, wrote the paper
+and code and ran the checks. Independent review is welcome.}
+\end{document}
