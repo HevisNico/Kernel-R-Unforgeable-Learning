@@ -1,0 +1,446 @@
+\input{layout}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\e}{\varepsilon}
+\newcommand{\ms}[1]{\mathtt{#1}}
+\newcommand{\core}[2]{\href{https://github.com/HevisNico/kernel-R/blob/ef6a0ffbb18151fb4721f8c9617892c2e405bb12/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6c9488247d0734d3dd3e366c1cb8602e516ffc8d/#1}{#2}}
+\newcommand{\firstpaper}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/01957527a8fcd0f47cef63143ed9a286cefa5fed/papers/hidden-actions/#1}{#2}}
+\newcommand{\artifact}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/362a922154ce3e7d2567845e78eb7f85367eb7e5/papers/repeated-recall/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+When does repeated recall\\reveal a hidden past?\par}
+\vspace{5pt}{\large\itshape Spike times, irreversible changes and the cost of keeping a secret\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}30 December 2026}
+\par
+\sect{Abstract}
+A network learns the same lessons in different orders. Afterwards every ordinary replay gives the same spike times at every named cell. A reader with a less precise clock can try new inputs, and a silent response can permanently increase a gain. What must the reader change to keep answering questions about the past?
+
+\boxline{On six Kernel R cells, one gain change can make a choice reliable forever. It also makes an old lesson reveal the choice to a precise observer. For a range of clock errors we prove a converse. If a reader starts afresh on each call and spends at most $B$ writes, a fixed experiment of $B+1$ rounds through all questions forces the last replay to identify the entire past encoded by the answers.}
+
+For a family of binary answer strings we determine the least worst-case number of writes with at least one copy per allowed visit. As the clock error grows, it goes from zero to the mistake bound of self-directed learning on the given coordinates, then to the visit quota times the Hamming radius. Requiring exact replay agreement after each call changes both positive costs to one write per request at a variable coordinate.
+
+For independent uniform errors strictly inside the middle range, repeat the questions with a clearing old lesson between calls. If the reader serves forever, the eventual replay identifies the string almost surely. With $M$ persistent reader states a suitable experiment leaves at most $M$ candidates. We also determine the cost of indefinite service with exact replay agreement.
+
+\scap{The results concern specified equations and observation rules. We count gain changes after training. The number of probes inside a call is unrestricted. Independent review is pending.}
+
+\pg{Eleven pasts and one hundred questions}
+Suppose that an integer $k$ between 0 and 10 determines the answers to ten questions. Question $i$ asks whether $i>k$. For instance,
+\[
+       k=3\qquad\longmapsto\qquad 0\,0\,0\,1\,1\,1\,1\,1\,1\,1 .
+\]
+An experimenter may ask each question ten times, in any order. The reader forgets everything between calls. It may inspect the entire network on each call. The cells persist.
+
+\sect{The price of the same answers}
+Train ten separate copies of a three-cell block per question. Use the same wiring and the same nominal gains for all eleven pasts. Let the clock report each spike with an error of at most $\e$ time units. The table gives exact worst-case costs, minimized over readers. Ordinary lessons may occur between calls.
+
+\begin{center}
+\begin{tabular*}{.99\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Clock error & Writes & With exact replay agreement\\
+\midrule
+$\e=0.050$ & 0 & 0\\
+$\e=0.065$ & 1 & 100\\
+$\e=0.080$ & 50 & 100\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+At the middle precision, predict zero from left to right. When $k=3$, the first mistake comes at question four. The very probe that detects the mistake leaves a durable mark in the fourth block. A reader starting all over again can find that mark. If $k=10$, the absence of a mistake determines the answer.
+
+\boxline{This familiar one-mistake search works here because the changed block can be distinguished from a correct prediction on all later visits. The proof must also rule out a cheaper way of using the other inputs.}
+
+\sect{Which observer sees the mark?}
+The reader sees noisy times and may alter the circuit. A second observer sees exact spike times on the old lessons alone, after a call has ended. The internal probes are private. At intermediate precision the reader may benefit from a change that the second observer can detect. Pages 10--12 ask how much can be learned from the final replay of just one old lesson.
+
+\scap{The eleven targets form the classical half-interval class \cite{doliwa}. The count of one prediction mistake is known. Pages 6--9 derive the entries of the table from the dynamics.}
+
+\pg{How the order of nine lessons stores one bit}
+We use the circuit of \firstpaper{paper.pdf}{\emph{When can a hidden past still choose an action?}} \cite{first}. One block consists of two upstream cells and one output. Each selected external line receives a pulse at the start of a slot of length 32. Internal edges take one time unit.
+\begin{center}
+\begin{tabular}{@{}clc@{}}
+\toprule
+Cell & Used ports, in order & Transit time\\
+\midrule
+$U$ & external lines $a,b$ & 0\\
+$V$ & external lines $c,d$ & 0\\
+$R$ & spikes from $U,V$ & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Under the nominal \core{model/CELL.md}{cell equations}, each cell starts ready with main charge $0.1$, auxiliary charges $1/40$, recovery parameter $0.08$, energy 100 and gains $(0.3,1.2,0.3)$. The middle port is idle. A full exposed error phase at an active port adds $0.6$ to its log-gain. Write
+\[
+  g_j=0.3\,\exp(0.6j),\qquad W=g_2,\qquad H=g_3 .
+\]
+A letter names a set of simultaneous lines. Take
+\[
+   A=\ms{ac},\quad B=\ms{ad},\quad C=\ms{bc},\quad D=\ms{bd},\quad E=\ms{abcd}.
+\]
+The two orders below permute the same multiset. The entries are the final used gains. Page 14 gives the checks that justify the dose counts.
+\begin{center}
+\begin{tabular}{@{}clccc@{}}
+\toprule
+Bit & Order & $U$ & $V$ & $R$\\
+\midrule
+0 & \texttt{AABEACCDB} & $(H,H)$ & $(H,H)$ & $X=(W,H)$\\
+1 & \texttt{AACEABBDC} & $(H,H)$ & $(H,H)$ & $Y=(H,W)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every cell fires in the last slot. Thereafter each old lesson elicits simultaneous upstream spikes. The gain sum at $R$ is $W+H$ for either order. The entire named record agrees and the cells reopen at rest for the next firing experiment. This proves equality for arbitrary adaptive sequences of old lessons.
+
+\sect{Independent blocks}
+For $x$ in a nonempty family $\A\subseteq\{0,1\}^n$, use $m$ disjoint copies of the block trained on $x_i$ for each $i$. There are $3mn$ cells. Train coordinates successively in a fixed order, leaving other blocks idle. An old lesson may address one or several groups, with the others idle. In particular we may send $A$ to every block at once. All targets use the same global multiset.
+
+\pg{What the sixteen masks can do}
+Within a slot the reader can select any subset of the four lines of each block. It sees which named cells fire and a time for each spike measured from slot onset, with an arbitrary error in $[-\e,\e]$ for each time. There is no separate report of true order. The errors affect measurements alone. Intervals that touch can give identical reports every time.
+
+\sect{One possible write per block}
+An addressed upstream cell always fires. The table lists every case after training. A silent response to an isolated weak arrival changes $W$ to $H$. Call this a \emph{conversion} and denote the resulting pair by $Z=(H,H)$.
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lcl@{}}
+\toprule
+Arrivals at $R$ & Masks & Response at $R$\\
+\midrule
+None & 1 & Silent, no write\\
+One & 6 & $H$ fires, $W$ is silent and converts\\
+Two, simultaneous & 5 & Fires, no write\\
+Two, distinct & 4 & Fires, no write\\
+\bottomrule
+\end{tabular*}
+\end{center}
+A pulse of age $s$ and constant gain $g$ contributes $g h(s)$ to the excess main charge before firing, where
+\[
+ h(s)=\frac{\alpha}{\alpha-1/2}\bigl(e^{-s/2}-e^{-\alpha s}\bigr),
+ \quad 0\le s\le1,\qquad \alpha=\log 4 .
+\]
+After age one it decays at rate $1/2$. Let $f(g)$ be the first solution of $g h(s)=0.9$ when it exists. An upstream doublet fires at $u=f(2H)\simeq0.219687$ and a single input at $v=f(H)\simeq0.653180$. For unequal arrivals, the firing time $T$ of $R$ satisfies
+\[
+ q\,e^{-T/2}+g_{\rm early}h(T-1-u)+g_{\rm late}h(T-1-v)=0.9 ,
+\]
+where $q$ is the excess at slot onset. At $q=0$ the three roots are
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Time & Gains in order of arrival & Approximation\\
+\midrule
+$F$ & $(H,W)$, strong first & $1.730539577469$\\
+$L$ & $(W,H)$, weak first & $1.850791520323$\\
+$C_0$ & $(H,H)$, converted & $1.704144661139$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\scap{After training, only a conversion can leave positive excess for the next slot. Idling decreases it. The next output firing clears it. Energy always stays high enough for this firing law.}
+
+\pg{One change buys a larger timing margin}
+Define two critical errors from the exact roots on page 4.
+\[
+ e_0=\frac{L-F}{2}\simeq0.0601259714,\qquad
+ e_1=\frac{L-C_0}{2}\simeq0.0733234296.
+\]
+At $\e<e_0$, the mask $\ms{acd}$ suffices to read one bit without a write. The doublet at $V$ reaches $R$ first, so $X$ gives $F$ and $Y$ gives $L$. Starting at $e_0$, the midpoint can be reported in either case.
+
+\sect{Two slots on the same six cells}
+Take two copies of one bit. On \emph{every} call, including the first, do the following.
+\begin{enumerate}
+\item Send $S=(\ms{a},\ms{c})$. Discard the observations.
+\item Send $Q=(\ms{acd},\ms{abc})$. Answer 0 if the left $R$ is reported first, 1 if the right $R$ is reported first.
+\end{enumerate}
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+Bit & Initially & After $S$ & True times on $Q$ & First\\
+\midrule
+0 & $(X,X)$ & $(Z,X)$ & $(\le C_0,L)$ & left\\
+1 & $(Y,Y)$ & $(Y,Z)$ & $(L,\le C_0)$ & right\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The first $S$ converts exactly one block. A residual charge advances its next spike slightly. Every subsequent $S$ hits two strong ports. Every $Q$ and every old lesson fires both outputs without changing a gain. The third column therefore holds forever, even with arbitrarily many old lessons between calls.
+
+\boxline{At $\e=0.065$, two reported times may move toward each other by $0.130$. The original gap is about $0.120252$. After conversion it exceeds $0.146646$. The admissible error limit rises by about 22 per cent.}
+
+\sect{An old lesson now tells the two pasts apart}
+On an ordinary lesson at rest, a converted output leads an intact one by
+\[
+   \Delta=f(W+H)-f(2H)\simeq0.088111565.
+\]
+The leading copy identifies the bit. A precise observer can see the difference. Since $\Delta<2e_0$, a reader in the middle range cannot force the distinction on the old lessons. This difference between the two observers drives the next result.
+
+\pg{The least number of irreversible changes}
+On a call the reader gets an index $i$ and must output $x_i$. A deterministic reader may use any finite adaptive sequence of masks on any blocks. It must terminate and be correct on every allowed path. It starts afresh on each call, with no counter, past transcript or absolute clock. The circuit carries its state forward.
+
+The environment may interpose any sequence of old lessons between calls without reporting them to the reader. This includes the empty sequence. Allow up to $t\ge1$ calls per coordinate in any order. Count all post-training log-gain doses, taking the worst case over targets, requests, replays and measurement errors. We minimize this cost over readers.
+
+\sect{Three parameters of the answer family}
+\begin{itemize}
+\item $D(\A)$ is the self-directed mistake bound on the given $n$ coordinates \cite{goldman,doliwa,dev}. Choose an index and predict its bit, then learn the true bit. Continue until the word is determined. Minimize the maximum number of errors.
+\item $r(\A)=\min_{z\in\{0,1\}^n}\max_{x\in\A}d_H(x,z)$ is the Hamming radius. The centre need not belong to $\A$.
+\item $v(\A)$ counts coordinates taking both values in $\A$.
+\end{itemize}
+
+\key{Exact replay agreement.} After each fixed request prefix, all targets and all admissible runs must give identical true named spike records on every continuation made of old lessons. The private probes, answers and duration of the call are outside this comparison.
+
+\boxline{\key{Theorem 1.} For $m\ge t$, the minimum worst-case number of writes is
+\[
+\begin{array}{c|cc}
+ & \text{Unrestricted replay after use} & \text{Exact agreement}\\ \hline
+ \e<e_0 & 0 & 0\\
+ e_0\le \e<e_1 & D(\A) & t\,v(\A)\\
+ e_1\le \e & t\,r(\A) & t\,v(\A)
+\end{array}
+\]
+The first two entries of the unrestricted column hold with one copy per coordinate and arbitrarily many requests.}
+
+The fine-clock case follows from $\ms{acd}$ on page 5. Pages 7 and 8 prove the remaining claims. A reader pays for changes to gains alone. Internal computation, the number of probes and their energy are distinct resources. For $\e\ge e_1$ and a nonconstant family, the lower bound applies at every feasible quota. The stock of $mn$ conversions precludes indefinite service by a fresh reader.
+
+\pg{Paying for a mistake only once}
+Consider $e_0\le\e<e_1$. For a surviving set $P$ of words, let $P_{i=b}$ consist of its members with $i$th bit $b$. With $D=0$ on singletons, the first prediction gives
+\[
+ D(P)=\min_{i,g}\max\{D(P_{i=g}),\,1+D(P_{i\ne g})\},
+\]
+where $i$ splits $P$ and $g$ is a binary guess. Use the same optimal tree on every call. Designate one fixed copy for each coordinate before any calls.
+
+\sect{From a prediction tree to a reader}
+At a node $(i,g)$, isolate the port predicted to be strong in the designated copy. Silence certifies a mistake and converts the block. Follow branch $1-g$. A spike leaves two possibilities. The prediction may be right, or an earlier call may have paid for the mistake.
+
+The isolated spike clears any residual. Now make the \emph{other} port arrive first. A correct prediction gives $L$. A past conversion gives $C_0$. Their closed error intervals are disjoint.
+\begin{center}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+Guess & Isolate & If it fires, send & Branch at $L$ & Branch at $C_0$\\
+\midrule
+$0$ ($X$) & $\ms{c}$ & $\ms{abc}$ & $0$ & $1$\\
+$1$ ($Y$) & $\ms{a}$ & $\ms{acd}$ & $1$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+No path splits twice on one coordinate. By induction the reader follows the same path on every call, even after intervening replays. It recovers the word and returns the requested bit. Only the first traversal can write.
+
+\sect{From an arbitrary reader back to a prediction tree}
+Request $1,\ldots,n$ once. On every coordinate never yet isolated, give the common $X,Y$ report on two-arrival masks and the true response to an idle mask. At the first isolation of a new coordinate, predict the bit that makes the selected port strong. An error forces a dose. Linearize simultaneous first isolations in a fixed order, choosing one isolated copy per new coordinate. The chosen masks are fixed before any reply in that slot.
+
+After learning a bit we can simulate all its copies, including any residuals. The still unqueried bits have produced no distinguishing response. The final answers determine $x$. Removing forced queries gives a prediction tree with at most as many mistakes as the physical reader made writes.\proofend
+
+\pg{Two ways to pay on every visit}
+\sect{A coarse clock}
+At $\e\ge e_1$, interpose $A$ on all blocks between calls to clear every residual. For each mask there is one report common to every resting state $X,Y,Z$ in which the mask is free of writes.
+\begin{itemize}
+\item Upstream events are fixed. With no arrival, $R$ is silent. With an isolated arrival, every free case has gain $H$.
+\item Equal arrivals give a spread at most $\Delta<2e_1$. Unequal arrivals give times in $[C_0,L]$. In each case use the midpoint of the extreme times.
+\end{itemize}
+
+These choices combine across blocks. A free slot preserves the relevant resting state. Simulate a fresh call at each address with the common replies. Let $z_i$ be its output, arbitrary if the simulation fails to terminate. An actual free call following this rule must terminate with that output. Thus if $x_i\ne z_i$ the rule forces a write. Ask each such index $t$ times. Maximizing over $x$ gives the lower bound $t\,r(\A)$.
+
+Conversely choose an optimal centre $z$. At address $i$, scan the copies from the beginning, isolating the port predicted strong by $z_i$. At the first silence answer $1-z_i$ and stop. If all copies fire, answer $z_i$. A converted copy always fires. On a disagreement a fresh copy is available since $m\ge t$. Each visit costs exactly the indicated disagreement.\proofend
+
+\sect{Keeping old lessons identical}
+For $\e\ge e_0$, send $A$ twice after any given request prefix. The first clears residuals and the second identifies the positions of all $Z$ blocks by their exact times. Under exact agreement this set must be the same across all runs at that prefix.
+
+A variable request must enlarge the set. Otherwise compare two words requiring different answers after a clearing $A$. At converted positions the states agree. On intact blocks with different bits, isolation would write in one run. Every remaining mask has a common reply. The two calls could therefore be made identical, a contradiction. Since the set is common, every run pays.
+
+To attain the bound, answer constant coordinates directly. On a variable one, scan copies with $\ms{a}$ then $\ms{c}$ on each. Two spikes mean $Z$. On the first intact copy, silence on the first or second slot identifies $X$ or $Y$. Both finish at $Z$ for one dose. End with a clearing $A$. Every run has the same converted positions and the same exact replay.\proofend
+
+\pg{How many words fit a write budget?}
+For integer $B\ge0$, let $V_n(B)=\sum_{j=0}^{\min(n,B)}\binom nj$. This is the size of a Hamming ball in the binary cube.
+
+\key{Corollary 2.} With $m\ge t$, the largest family that can be served within budget $B$ has the following cardinality. Its information capacity in bits is the base-two logarithm of the entry.
+\begin{center}
+\begin{tabular*}{.98\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Clock error & Unrestricted & Exact agreement\\
+\midrule
+$\e<e_0$ & $2^n$ & $2^n$\\
+$e_0\le\e<e_1$ & $V_n(B)$ & $2^{\min(n,\lfloor B/t\rfloor)}$\\
+$\e\ge e_1$ & $V_n(\lfloor B/t\rfloor)$ & $2^{\min(n,\lfloor B/t\rfloor)}$\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\key{Proof.} For clarity we give the counting argument behind the known mistake bound \cite{doliwa,samei,egg}. Record a correct prediction as zero and a mistake as one. A path has at most $n$ splits. At any node these symbols select the two edges unambiguously. No leaf path properly extends another, so padding on the right with zeros preserves distinctness. At most $B$ mistakes give at most $V_n(B)$ leaves. Predicting zero throughout attains this bound on the ball about zero.
+
+The radius condition puts the family inside a ball of radius $\lfloor B/t\rfloor$. The agreement condition lets at most $\lfloor B/t\rfloor$ coordinates vary. A full ball and a full subcube attain the respective bounds.\proofend
+
+\sect{Why the cost on page 2 is fifty}
+For $\A=\{0^k1^{n-k}:0\le k\le n\}$ the first one determines the target, so $D=1$. The two endpoints force $r\ge\lceil n/2\rceil$. The alternating centre $0101\ldots$ attains this bound. Its distance starts at $\lceil n/2\rceil$ for $k=0$ and alternately decreases and increases by one. All $n$ coordinates vary. Substituting $n=t=m=10$ in Theorem 1 gives the table.
+
+\boxline{Two bits of information can have different costs. On $000,001,011,111$ one mistake suffices. On $000,001,010,011$ two mistakes are necessary since either free bit can oppose its prediction.}
+
+\scap{At $n=m=t=10$ and $B=2$, optimizing over all families gives $1\,024$, $56$ and $1$ words in the three unrestricted regimes.}
+
+\pg{What one last replay can reveal}
+Let $P$ denote the set of converted block positions, with copy names retained. After a clearing $A$, one exact presentation of $A$ reveals $P$. The gap $\Delta$ is positive. We now allow the reader to leave any record at all.
+
+\boxline{\key{Theorem 3.} Let $e_0\le\e<e_1$. Suppose a fresh reader answers correctly with at most $B$ writes and a quota $t>B$ per coordinate. There is a fixed request schedule and a single admissible reporting rule for which the final $P$ determines the entire target.}
+
+\key{Proof.} Run $t$ tours of $1,\ldots,n$. Insert a clearing $A$ after every call, out of the reader's view. Apply this same reporting rule throughout. On intact blocks with two arrivals return the common midpoint for $X,Y$. For all other events report the true times. This rule uses the same prescription for either orientation of an intact block.
+
+On any call with no write the transcript can be simulated from $P$ and the address. An isolated arrival must be strong, a converted position is known and every other response is common. This determines all adaptive choices in succession.
+
+At least one complete tour is free. The next tour starts with the same $P$, the same intact orientations and the same relevant charges. The reader and the fixed reporting rule repeat that tour exactly through the last call. Hence the final tour is free. Given just the final $P$, its simulated answers recover $x$.\proofend
+
+\sect{Before the last tour becomes decisive}
+Group words by the entire sequence of sets $P$ after successive calls under this rule. If a coordinate varies inside a group, every request for it must enlarge the set. Otherwise the free transcript would give every group member the same answer. A group has at most $2^{\lfloor B/t\rfloor}$ members. There are therefore at least
+\[
+        \left\lceil |\A|\,2^{-\lfloor B/t\rfloor}\right\rceil
+\]
+different sequences of exact records. When $t>B$, the theorem needs only the last record. At $t=B\ge1$ a single bit in $B$ copies can still be kept hidden by the last protocol on page 8. The strict inequality cannot be dropped.
+
+\scap{The theorem specifies a common experiment. It does not assert that every error sequence reveals the word, or that an observer unaware of the reporting rule can always identify it.}
+
+\pg{If the clock errors are independent}
+The midpoint rule is useful for a lower bound. It may have probability zero in a measurement model. Does a record still appear if the clock makes ordinary, independent errors?
+
+\boxline{\key{Theorem 4.} Suppose $e_0<\e<e_1$ and the errors are independent and uniform on $[-\e,\e]$ for all spikes. A measurable fresh reader must still terminate and answer correctly on every admissible path, indefinitely. Repeat $1,\ldots,n$ with a clearing $A$ after each call. Almost surely the eventual set $P$ identifies the target.}
+
+\key{Proof.} Fix $x$. At tour boundaries the possible sets $P$ form a finite Markov chain. Indeed, $x,P$ determine all relevant starting gains, and clearing removes all excess. Every transition keeps the set or enlarges it. If the probability of leaving a given set on one tour is positive, repeated visits cannot keep it there forever with positive probability. There are only $mn$ possible additions. Thus the eventual set is almost surely absorbing.
+
+Suppose two different words can reach the same absorbing set. Compare a tour under each word, changing the sampling rule on intact blocks with two arrivals. For each such output draw its report uniformly on the intersection of its two possible time intervals. The intersection has positive length because $\e>e_0$. Elsewhere use the original law.
+
+For each word the changed law on every finite prefix is absolutely continuous with respect to the original law. This follows slot by slot, conditional on the past, since the reader chooses the masks before the reports. A first write occurs in a finite slot. Taking a countable union, its probability is still zero. This argument needs no uniform bound on the number of probes.
+
+Couple the two runs with common draws until a write. In a free slot every isolated arrival is strong, so all replies agree. Almost surely both tours terminate without writing and give identical answers on all coordinates. This contradicts correctness for different words.\proofend
+
+\sect{At the endpoint}
+For one bit and $\e=e_0$, use $\ms{acd}$. Below the midpoint answer 0, above it answer 1. At equality send $\ms{a}$ and answer 0 on silence, 1 on a spike. Only $X$ can convert. A later $Z$ gives a time strictly below the midpoint even at maximum delay. This reader is always correct, yet ties occur with probability zero. Almost surely the block stays intact forever.
+
+\scap{The eventual decoder need not know at a finite time that the record has stabilized. The statement concerns the limiting record, with the old lesson measured exactly.}
+
+\pg{How much can the reader keep?}
+Allow $M$ persistent reader states, with a fixed initial state. All other working memory is lost between calls. Use the reporting rule and clearing schedule of Theorem 3.
+
+\key{Theorem 5.} At $e_0\le\e<e_1$, after $M(B+1)$ complete tours within a budget $B$, the final replay leaves at most $M$ possible words. This list size is attained when $M=2^k$ on the full $n$-cube for $0\le k\le n$.
+
+\key{Proof.} For fixed $x$, the $M(B+1)+1$ tour boundaries have at most $B+1$ successive sets $P$. Some pair $(P,\text{reader state})$ recurs. The repeated segment is free by monotonicity and repeats deterministically. In particular the last tour is free. Given its starting reader state and final $P$, we can simulate it as on page 10. There are only $M$ starting states.
+
+For equality, retain $k$ designated bits using the common conversion below. On the other bits use the tree on page 7 predicting zero. The final set includes the first $k$ positions unconditionally and the other positions exactly for ones. Each set has $2^k$ preimages. For $k=0$ omit the cache.\proofend
+
+\sect{Serving forever with exact agreement}
+Let $s_j$ be the fewest coordinate columns whose projection has at most $j$ words in each fibre. In particular $s_1$ is the Distinct Vectors objective \cite{froese}.
+
+\boxline{\key{Theorem 6.} For $\e\ge e_0$, exact agreement over $t$ tours requires at least $s_1+(t-1)s_M$ writes. With finite $m\ge1$, indefinite service with exact agreement is possible exactly when $M\ge|\A|$. Its optimal cost then equals $s_1$.}
+
+\key{Proof.} Use the same rule and clearing schedule, valid for every $\e\ge e_0$. The newly converted positions on each tour are common to all targets. Given the entering reader state and the bits of their columns, simulate the whole tour. On other columns an intact block cannot convert, so the common free replies suffice. The answers give $x$. Each projection fibre thus has size at most $M$, or one on the first tour. Summing proves the bound, which diverges if $M<|\A|$.
+
+Otherwise store the word on the first call. For a separating set of $s_1$ columns, convert one block each with $\ms{a},\ms{c}$ and finish with $A$. Use a designated word as the start state. When in that state, two spikes on the first selected block mean initialization already occurred. Otherwise the silence identifies its bit and we continue. No extra state is needed. A singleton needs no probes.\proofend
+
+\pg{If the next call begins in the very next slot}
+Remove the environment's right to insert old lessons. The first slot of each new call immediately follows the last slot of the preceding call. After a conversion by $\ms{a}$ on $X$, the input to $R$ ends at $2+v$. The largest possible excess at the start of the next slot is
+\[
+ q_* = W h(1)e^{-(30-v)/2}\simeq 2.35542\cdot 10^{-7}.
+\]
+It is attained by this probe since no isolated input arrives later. In the equation on page 4 set $q=q_*$ and both gains to $H$. Write $C_*\simeq1.704144629543$ for the root and $e_2=(L-C_*)/2$. Then $e_2-e_1\simeq1.58\cdot10^{-8}$.
+
+\boxline{\key{Proposition 7.} For one unknown bit in $m$ copies, without an agreement constraint, a fresh reader can guarantee exactly
+\[
+ \begin{cases}
+  \text{arbitrarily many calls} & \e<e_1,\\
+  2m\text{ calls} & e_1\le\e<e_2,\\
+  m\text{ calls} & \e\ge e_2 .
+ \end{cases}
+\]}
+
+\key{Achievability.} In the narrow middle case begin every call with $\ms{acd}$ on all copies. If any output is reported strictly below $L-\e$, return 0. This cannot happen for bit 1. It must happen immediately after a conversion by $\ms{a}$ since $C_*+\e<L-\e$. Otherwise scan with $\ms{a}$ alone, one copy at a time. At the first silence end the call immediately and return 0. If all copies fire return 1. On bit 0 every silence thus buys the next call as well. The other cases use pages 5--8.
+
+\key{Converse.} At $\e\ge e_1$, impose the common free reports of page 8 except on a conversion or the first firing of its output afterwards. Idle slots cannot expose the residual. Each block permits at most two such exceptions. For the bit opposite to the simulated default, every call needs at least one exception. At $\e\ge e_2$ even the residual firings admit common reports by page 14, leaving only $m$ conversions.\proofend
+
+\scap{A single ordinary replay between calls removes the extra opportunity. The width of this band is a property of the ideal equations. We have no evidence that a physical device could resolve it.}
+
+\pg{Checking the continuous dynamics}
+The \repo{learning-manufacture/dichotomy/read-at-entry/cell.py}{cell simulator} implements the nominal \core{model/CELL.md}{equations}. We use rational inequalities to certify the slot description independently of its numerical integrator.
+
+\sect{Why a silent pulse adds exactly one dose}
+As in \cite{first}, the auxiliary sensor marks ages $[.02,.04]$ and exposes error at ages $[1.10,1.25]$. A completely exposed error adds $8(.1-.025)=.6$ to the log-gain. At a firing, all active pulse ages are strictly between $.04$ and 1. Protection of length $1+\log(2.5)/.08$ covers the error phase. Recovery ends before the next slot. Gains remain below 4. The work bound is below 500, so $E'=10(100-E)-\mathrm{work}$ keeps energy in $[50,100]$.
+
+With initial log-gain offsets bounded by $.003$, the largest silent training sum is bounded by $e^{.003}(W+g_1)$. Even with $10^{-6}$ excess it stays below threshold at peak response. Silent paired pulses arrive within $.011$ of one another and expire before writing. All pulses end by time 3. The next excess is at most $.9e^{-29/2}<10^{-6}$. The check follows both nine-slot orders from zero doses.
+
+\sect{Enclosing the roots}
+The response $h$ is increasing and concave to age one. Its minimum active slope dominates the small excess decay. At the proposed lower time use the largest gains, earliest arrivals and largest residual. At the upper time reverse these choices. Before the last arrival the same slope argument excludes any earlier crossing. The rational bounds use $\log 4=4\operatorname{atanh}(1/3)$ and alternating exponential sums.
+
+Even allowing the residual, at a fixed mask the spread of single strong output times is below $1.71\cdot10^{-7}$. For equal arrivals it is below $.088112$. For unequal arrivals all times lie in $[C_*,L]$. This proves the final step on page 13.
+
+\boxline{\key{Robust six-cell decision.} With arbitrary fixed offsets of at most $.003$ in the twelve used initial log-gains and other parameters nominal, the $Q$ after $S$ gives
+\[
+  1.69905<T_Z<1.710,\qquad 1.844<T_{\rm weak\ first}<1.858 .
+\]
+Thus $\e=.067$ is safe, including equality. Exact replay agreement and the optimal threshold formulas are asserted at nominal gains only.}
+
+\pg{What the computations check}
+\sect{A correction to an earlier certificate}
+The \firstpaper{check.py}{training check accompanying the first draft} used the two endpoints of $\alpha=\log 4$ in the wrong order in a subtraction. At age $1/2$ its lower endpoint exceeds its upper endpoint. For $\alpha\in[a_0,a_1]$ and $0<s\le1$, the prefactor $\alpha/(\alpha-1/2)$ decreases and the positive difference $e^{-s/2}-e^{-\alpha s}$ increases. A valid lower bound multiplies the prefactor at $a_1$ by the difference at $a_0$. Reverse the choices for the upper bound.
+
+The corrected \artifact{check.py}{check} recovers the same dose counts and firing intervals. A \artifact{enclosures.py}{regression test} reproduces the reversed pair and checks that tighter rational bounds lie inside the corrected bounds at all 44 tested ages, including $1/2$.
+
+\sect{Trajectories with no imposed gain changes}
+The \artifact{conversion.py}{continuous test} starts each pair at the initial conditions. It runs both training orders, tests $Q$, then makes eight $S,Q$ calls with old lessons inserted between some calls. The table gives nominal times at the two outputs under bit 0. Bit 1 exchanges the columns.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+$Q$ & Left & Right\\
+\midrule
+Before conversion & 1.730539577469 & 1.850791520323\\
+After the first $S$ & 1.704144629543 & 1.850791520323\\
+After the next $S$ & 1.704144661139 & 1.850791520323\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each history spends one dose in eight calls at nominal gains and under each of four fixed offset draws. The smallest measured gap after conversion is about $.142013$. In the consecutive-slot test, two copies give four correct answers under maximum delays at $\e=.073323436$. The fifth answer fails for bit 0.
+
+\sect{Finite families and readers}
+The \artifact{checks.txt}{enumeration} covers all $65\,808$ nonempty families through four bits. Of the $65\,535$ four-bit families, $44\,088$ have $D<r$. We traverse each chosen tree twice for every word. Separate programs check $6\,912$ exact transition rows for 128 fresh readers under uniform errors and $75\,528$ deterministic monotone maps for the tour argument. These checks cover finite instances. The universal claims rely on the proofs.
+
+\pg{Which parts have precedents?}
+\sect{Predicting the next answer}
+The learner's choice of the next instance is classical \cite{goldman}. Our $D$ is the fixed-domain self-directed complexity of Doliwa et al.~\cite{doliwa}. They give the half-interval example explicitly. The bound on family size also follows by combining their Corollary 8 with Theorem 2 of Samei et al.~\cite{samei}. Boardman \cite{egg} uses a closely related padded record in egg dropping.
+
+The distinction between the given pool and the worst subpool matters \cite{dev}. On $001,010,100,110$, first predict zero at index three. If right, predict one at index one. An error on either step isolates a word. Otherwise one bit remains. Thus $D=1$. Restricting to the first two indices gives all four pairs, of cost two.
+
+The static game is also an instance of auditing with outcome-dependent costs \cite{audit}. Offer both queries $(i,0)$ and $(i,1)$, return label $x_i$ and charge for disagreement with the second argument. The extra steps on page 7 are to implement this oracle in changing cells, recover its path after the reader forgets and prove a converse for arbitrary simultaneous masks.
+
+\sect{Observing a system that changes}
+Adaptive state identification goes back to Gill \cite{gill}. Krichen and Tripakis \cite{timed} treat identification with a finite-resolution tick clock. Yin \cite{yin} studies detection of an initial state under probabilistic sensor failures. Our final observer gets one old lesson on a changed system. Exact agreement is stronger than the existence of another history compatible with an observation. Theorem 3 specifies the reporting rule. Theorem 4 uses a different, probabilistic quantifier.
+
+\sect{Reading and modifying a memory}
+Restoring access to silent engrams \cite{roy}, the effect of output spike separation on clock requirements \cite{sakemi} and inference lifetime under read disturbance \cite{song} have direct precedents. The earlier Kernel R paper \cite{first} already gives the trained pair and a default-word bound for a separate discrete network. The present results keep one continuous circuit, vary the precision and follow which gain changes can be detected later by the old inputs.
+
+\scap{The \artifact{TESTS.md}{reproduction guide} and the accompanying prior-work review delineate the proposed contribution. No priority claim follows from a literature search.}
+
+\pg{References and reproduction}
+\begingroup\small\linespread{1.035}\selectfont
+\setlength{\parskip}{2pt}
+\renewcommand{\refname}{}
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\setlength{\itemsep}{2.8pt}
+\bibitem{first} Kernel R. \firstpaper{paper.pdf}{When can a hidden past still choose an action?} Research draft, 2026. See Theorems 1 and 2 and Proposition 7.
+\bibitem{goldman} S. A. Goldman and R. H. Sloan. \href{https://doi.org/10.1023/A:1022605628675}{The power of self-directed learning}. \emph{Machine Learning} 14, 271--294 (1994).
+\bibitem{doliwa} T. Doliwa, G. Fan, H. U. Simon and S. Zilles. \href{https://www.jmlr.org/papers/volume15/doliwa14a/doliwa14a.pdf}{Recursive teaching dimension, VC-dimension and sample compression}. \emph{JMLR} 15, 3107--3131 (2014).
+\bibitem{dev} P. Devulapalli and S. Hanneke. \href{https://proceedings.mlr.press/v237/devulapalli24a.html}{The dimension of self-directed learning}. \emph{PMLR} 237, 544--573 (2024).
+\bibitem{samei} R. Samei, P. Semukhin, B. Yang and S. Zilles. \href{https://doi.org/10.1007/978-3-642-34106-9_11}{Sauer's bound for a notion of teaching complexity}. ALT, 96--110 (2012).
+\bibitem{egg} M. Boardman. \href{https://www.jstor.org/stable/3219201}{The egg-drop numbers}. \emph{Mathematics Magazine} 77, 368--372 (2004).
+\bibitem{audit} S. Sabato, A. Sarwate and N. Srebro. \href{https://arxiv.org/abs/1306.2347}{Auditing: Active learning with outcome-dependent query costs}. NeurIPS 26 (2013).
+\bibitem{froese} V. Froese, R. van Bevern, R. Niedermeier and M. Sorge. \href{https://doi.org/10.1016/j.jcss.2015.11.011}{Exploiting hidden structure in selecting dimensions that distinguish vectors}. \emph{JCSS} 82, 521--535 (2016).
+\bibitem{gill} A. Gill. \href{https://doi.org/10.1016/S0019-9958(61)80003-X}{State-identification experiments in finite automata}. \emph{Information and Control} 4, 132--154 (1961).
+\bibitem{timed} M. Krichen and S. Tripakis. \href{https://doi.org/10.1007/11430230_13}{State identification problems for timed automata}. TestCom, LNCS 3502, 175--191 (2005).
+\bibitem{yin} X. Yin. \href{https://doi.org/10.1016/j.automatica.2017.02.032}{Initial-state detectability of stochastic discrete-event systems with probabilistic sensor failures}. \emph{Automatica} 80, 127--134 (2017).
+\bibitem{roy} D. S. Roy et al. \href{https://doi.org/10.1073/pnas.1714248114}{Silent memory engrams as the basis for retrograde amnesia}. \emph{PNAS} 114, E9972--E9979 (2017).
+\bibitem{sakemi} Y. Sakemi et al. \arx{2106.10382}{Effects of VLSI circuit constraints on temporal-coding multilayer spiking neural networks}. arXiv:2106.10382 (2021).
+\bibitem{song} S. Song, T. Titirsha and A. Das. \arx{2106.09104}{Improving inference lifetime of neuromorphic systems via intelligent synapse mapping}. arXiv:2106.09104 (2021).
+\end{thebibliography}
+\endgroup
+
+\sect{Reproduction}
+{\small Extract the \artifact{verification.zip}{verification archive} and run \texttt{sh verify.sh} for the finite checks. To run the continuous model, install NumPy and SciPy and use \mbox{\texttt{python3 -B conversion.py}}. The \artifact{TESTS.md}{guide} explains the correction on page 15.}
+
+\sect{Research roles and AI use}
+\small
+Kernel R posed the question of what repeated use costs a hidden memory. ChatGPT (OpenAI), with multiple model instances, proposed the results, drafted the proofs and manuscript, wrote and ran checks and examined related work. Independent review is pending. There is no new Lean verification or hardware experiment.
+\end{document}

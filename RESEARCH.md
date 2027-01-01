@@ -10,7 +10,7 @@
 | What does the graph decide? | [The expanding fraction and its location](#the-expanding-fraction-and-its-location) | [Storage](#reliable-storage-and-time-reversal) and [time reversal](#local-observations-and-the-arrow-of-time) under local noise, then [shared randomness](#shared-randomness-inside-the-network) |
 | How can we test a memory law? | [The four-colour threshold](#certifying-a-memory-law) | [The one-bit jump and the scope of the Lean proofs](#lean-coverage-for-memory-probes) |
 | Where does a time reference come from? | [An event triggered by the inputs](#timing-and-learned-geometry) | [What a recording can reveal](#the-expanding-fraction-and-its-location) when the connections are hidden |
-| Did an example help or hurt? | [Two deletion experiments in open manuscripts](#preprints-in-pull-requests) | [How much can an auditor infer about training order?](#training-orders-and-direct-sampling) |
+| Did an example help or hurt? | [Two ways to hide the training order](#data-influence-after-deletion) | [How much can an auditor infer about training order?](#training-orders-and-direct-sampling) |
 
 [Time and space](#time-and-space-for-branching-programs) · [Multiplication](#middle-bit-of-multiplication) · [Adaptive exposure](#adaptive-exposure) · [Training histories](#training-histories) · [Proof complexity](#proof-size) · [Group products](#group-products) · [Pseudorandomness](#parity-and-quadratic-tests) · [Hidden inputs](#hidden-inputs) · [Local decoding](#local-decoding-with-shared-advice)
 
@@ -109,6 +109,10 @@ For the alternating group $A_5$ on random simple 4-regular hosts, the papers est
 
 [One cut in a regular host](papers/one-cut/README.md) represents disjoint projections of two Boolean verifiers on one fixed cut of a simple 4-regular $A_5$ system with linear overhead. The incidence graph can be an expander. Changing one target on the same host can make a bounded number of ports suffice for separation. [Corollary 5](papers/one-cut/paper.pdf#page=11) gives one family with linear threshold degree, near-cubic De Morgan formula lower bounds and linear binary circuit size. The existence question in [Spine.lean](learning-manufacture/lean/Spine.lean) remains open.
 
+**[Two projections of the same memory test](papers/two-projections/paper.pdf)** · [Guide and finite checks](papers/two-projections/README.md) · [#170](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170)
+
+Moving the fixed zeros leaves the projected Boolean function unchanged. On the same regular host, the minimum number of products needed to certify a rejection grows linearly on one projection and exponentially on the other in the paper’s tensor model. [The follow-up on the entire cube](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/171) asks what changes when the circuit must answer on every word.
+
 ### Common batches for circuit lower bounds
 
 The [common batch series](papers/common-batches/README.md) in [#142][pr142] starts with a forced bit on **designed hosts** built from sparse formulas with unique solutions. The [first preprint](papers/common-batches/bit.pdf) gives a memorization threshold and an exact circuit if every batch at the indicated size is easy. The [second](papers/common-batches/witnesses.pdf) reduces the common batch in the parity characterization of hard search to $s$ formulas for a budget of $s$ gates. Existence for every polynomial budget at infinitely many sizes remains open for unrestricted circuits.
@@ -200,7 +204,7 @@ The questions below are open in the cited work. Each link gives the model and th
 
 ## Manuscripts
 
-[Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Residues and moments](#residue-profiles-and-moment-tables) · [Nodal sections](#nodal-sections-and-primitive-classes) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Memory probes](#certifying-a-memory-law) · [Timing and geometry](#timing-and-learned-geometry) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Work in pull requests](#preprints-in-pull-requests)
+[Designed hosts](#separators-on-designed-hosts) · [Common batches](#common-batches-for-circuit-lower-bounds) · [Colorings and local counts](#the-span-of-proper-3-colorings) · [Residues and moments](#residue-profiles-and-moment-tables) · [Nodal sections](#nodal-sections-and-primitive-classes) · [Adaptive exposure](#adaptive-exposure-and-range-avoidance) · [Shifted tables](#quantified-derandomization-and-shifted-tables) · [State costs](#the-cost-of-forgetting-an-order) · [Hidden information](#hidden-information-memory-and-communication) · [Memory probes](#certifying-a-memory-law) · [Timing and geometry](#timing-and-learned-geometry) · [Actions and hidden histories](#actions-and-hidden-histories) · [Training and sampling](#training-orders-and-direct-sampling) · [Data influence](#data-influence-after-deletion) · [Work in pull requests](#preprints-in-pull-requests)
 
 **Paper** and **preprint** identify manuscript arguments. **Exploratory notes** may ask a question or test a construction without resolving the general problem. **Finite checks** cover the listed examples or steps. [Lean proofs](#verification) apply to the linked statements and hypotheses. Each series below has its own guide to the evidence.
 
@@ -551,7 +555,11 @@ Take a fixed cycle and a typical perfect matching. A learned record determines w
 
 **[When can a hidden past still choose an action?](papers/hidden-actions/paper.pdf)** · [Commands, cell runs and checks](papers/hidden-actions/README.md) · [#167](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/167)
 
-Two orders of the same nine lessons leave six cells with identical firing times on every replay of the five familiar inputs in the nominal model. One new command reverses which output fires first between the two histories and preserves the learned parameters. With only firing bits and a fresh start on each call, a reader can guarantee exactly two identifications of the history. The [Lean submission for Theorem 1](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/172) concerns the repeatable timing experiment.
+Two orders of the same nine lessons leave six cells with identical firing times on every replay of the five familiar inputs in the nominal model. One new command reverses which output fires first between the two histories and preserves the learned parameters. [Lean verifies this timing result](#proofs-on-main). The paper also studies a reader with only firing bits and a fresh start on each call. That reader can guarantee exactly two identifications of the history.
+
+**[When does repeated recall reveal a hidden past?](papers/repeated-recall/paper.pdf)** · [Guide and finite checks](papers/repeated-recall/README.md) · [#169](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/169)
+
+With an imprecise clock, the reader can lose the ability to tell which output fired first. In the six-cell example, one silent probe increases a gain enough to restore repeatable decisions. The change also lets a precise observer identify the training order from a familiar lesson.
 
 The [companions to the sampling paper](papers/one-frame-sampling/README.md#actions-and-hidden-histories), begun in [#148][pr148], study what a system can do with a trace and what an observer can infer. The [exploratory note on actions](papers/one-frame-sampling/actions.md) compares two machines with identical visible laws that respond differently to the same commands after a change of initial state.
 
@@ -576,25 +584,26 @@ In the [four-state example](papers/one-frame-sampling/continuation/paper.pdf#pag
 
 **[Can traces reveal the cost of sampling?](papers/trace-complexity/main.pdf)** · [#124][pr124] · [Conditional sampling](papers/trace-complexity/disclosures.pdf) · [Guide and checks](papers/trace-complexity/README.md). Two training-order laws can have equal entropy and very different sampling costs. Given the public log and the allowed adaptive probes, even an auditor who knows both laws succeeds with probability only $1/2$ under a fair prior.
 
+### Data influence after deletion
+
+**[What can two gradient steps hide?](papers/influence-and-expansion/paper.pdf)** · [Guide and finite checks](papers/influence-and-expansion/README.md) · [#174](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/174)
+
+Remove one example, keep the others in order and form batches again. Which scores go up after retraining? When the original batch assignment is hidden, the same fitted weights can allow opposite answers. For a range of step sizes in the two-step regression model, the optimal average uncertainty in [Theorem 3](papers/influence-and-expansion/paper.pdf#page=7) is the [expanding fraction](#the-expanding-fraction-and-its-location) $\theta$ bits per site. The [companion study](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/173) gives the observer the original batch members and hides only their order within each batch.
+
 ### A hidden anchor across resets
 
 [What survives a reset with a hidden anchor?][reset] ([PR #121][pr121]) considers triples of proper colorings linked by a hidden vertex. Every two entire draws are independent. The probabilities of three single-vertex readings determine whether two vertices agree in every coloring. With one shared anchor, even adaptive experiments cannot distinguish two populations with identical pair tables. See the [experiment and proof guide][resetGuide].
 
 ### Preprints in pull requests
 
-These submissions were open on 1 January 2027. The links in the last column point to the versions available on that date. Follow the [pull requests](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pulls) for subsequent changes.
+These four manuscripts were open on 1 January 2027. The last column links to the versions available on that date. Follow the [pull requests](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pulls) for subsequent changes.
 
 | Manuscript | Question | Revision |
 | --- | --- | --- |
 | [#173](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/173) · When is data influence identifiable? | Did one example help or hurt? The batch members and original updates are known. Only the order within each batch is missing. | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a01b1781cc746a4477a15ae530973d94900dfa15/papers/opposite-influence/paper.pdf) |
-| [#174](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/174) · What can two gradient steps hide? | With the assignment to batches hidden, how much uncertainty about influence signs can remain in fitted weights? In one range of step sizes the optimal average in the two-step model is $\theta$ bits per site. | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/ce977152f2fc74c5a1fb765697ab067162f0a2ac/papers/influence-and-expansion/paper.pdf) |
-| [#169](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/169) · Repeated recall | How much does a reader with an imprecise clock have to change to keep distinguishing two histories? | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/9b21f6bf660ff51ec6b6608ce5ee7792ba0f50b7/papers/repeated-recall/paper.pdf) |
 | [#175](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/175) · Recursive timing | Can a rhythm reproduce a grouping first supplied to a parser? The abstract model assumes exact interval labels. | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/d6d84a36443cdc82f43de6f3eadabac8c880a272/papers/recursive-timing/paper.pdf) |
-| [#170](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170) · Two projections of the same memory test | Can moving the prescribed zeros alone change the cost of certifying every rejection? | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.pdf) |
 | [#171](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/171) · Small circuits and costly rejections | Does circuit size bound the cost of certifying rejections when the circuit must answer on every word? | [Paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/01f426011a8c2c29cc8be5395879012ae11d2359/papers/all-words/paper.pdf) |
 | [#85][pr85] · Authenticating a history | Which parts of a learning history can a verifier check? | [Paper][auth] · [Guide][authGuide] |
-
-**Formalization in review.** [#172](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/172) proposes a [Lean proof](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/3051b263896155dd8526dee52e690980b91a0ac2/learning-manufacture/lean/HiddenActionMain.lean) of Theorem 1. The [six-cell paper](papers/hidden-actions/paper.pdf#page=5) is already on `main`.
 
 [pr85]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/85
 [pr97]: https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/97
@@ -711,6 +720,7 @@ A successful run checks the formal statements in the selected revision against t
 
 ### Proofs on main
 
+- **Six cells and hidden actions.** [#172](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/172) formalizes [Theorem 1](papers/hidden-actions/paper.pdf#page=5) for the nominal six-cell network. [`HiddenAction.theorem1`](learning-manufacture/lean/HiddenActionMain.lean#L105) gives a unique record for each finite continuation after training, unchanged parameters, equal replay times and opposite command winners with a gap greater than $0.12$. [Infinite continuations and adaptive replay](learning-manufacture/lean/HiddenActionStream.lean) extend the result. The firing-bit reader in Theorem 2 and the [imprecise-clock study](papers/repeated-recall/README.md) are outside this proof.
 - **Andreev’s problem.** [PR #107][pr107] formalizes [Theorems 1 and 2](papers/andreev/README.md#lean-proofs) of the [Andreev preprint](https://zenodo.org/records/25301664). The proofs cover NP-completeness and parsimonious #P-completeness in the five-stack machine model. They include the prime and character-sum estimates. The separate ETH consequence lies outside these statements.
 - **Walk estimates.** [PR #103][pr103] proves [moment and tail bounds][walkLean] under stated analytic hypotheses. The graph estimates, counting and decoding arguments remain in the [research notes][walkNotes].
 - **Branching programs and M2.** [PR #92][pr92] formalises the full-input worst-case and expected time bounds, the leading coefficient for bounded time, the average conditional entropy version, the small-correlation estimate and safe deletion for the ternary M2 family. The [theorem map](papers/randomized-boolean-branching-programs/README.md#lean-formalisation) links each statement to its Lean source and lists the assumptions. It also covers [linear-size circuits over both fields](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/M2Existence.lean#L34-L40), [rank at each admissible integer size](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/notes/TwoTreeBound.md#rank-at-every-integer-size) and the [degree-three obstruction](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/169f112bc3a4f2a7d53b442ecea2e2c28178bb24/learning-manufacture/lean/CubicObstruction.lean).
@@ -782,8 +792,9 @@ The optimization over graph families in Corollary 8, the distributed-pair, movie
 | [`31d6165`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/31d61650396b0317eed6abf6fc4d2b371206b40b) | PR #140 test merge with local panels, simultaneous tests and single-change bounds | [46,964](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50485134704) |
 | [`0280ed5`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/0280ed58c2a7b4a2c251b462d21e82508fa1e861) | `main` after #147, including the shared-signal results above | [48,173](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/50666715768) |
 | [`6562e70`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/6562e70cb35a038d0a7692d040db133fb84b21ba) | `main` after #168, including the memory probe results above | [49,355](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/52927716696/job/163862734314) |
+| [`3051b26`](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/tree/3051b263896155dd8526dee52e690980b91a0ac2) | PR #172 test merge with the six-cell proof of Theorem 1 | [50,068](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/52934676545/job/163885757039) |
 
-Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116, #130, #133 and #140 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
+Each audit reported only `propext`, `Classical.choice` and `Quot.sound`. Counts cover all audited project modules and overlap across builds. The rows for PRs #103, #107, #116, #130, #133, #140 and #172 link to branch commits. The linked runs checked their respective test merges. Earlier audits include [PR #76](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49308151615), [PR #88](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49359067217), [PR #92](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49485754019) and [PR #98](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/actions/runs/49560357867).
 
 To check the current checkout, run these commands from the repository root. For a pull request build, the checkout step in the linked run identifies the exact merge commit.
 

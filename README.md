@@ -19,7 +19,7 @@ Train two copies of a six-cell network. Each sees the same nine presentations of
 
 All six cells fire. Under command P, seeing the right output fire first identifies the first history. Seeing the left output fire first identifies the second. The commands leave the learned parameters intact, so we can ask again. A reader who sees only **which** cells fire loses that timing information.
 
-[Paper, pp. 3–7](papers/hidden-actions/paper.pdf#page=3) · [Commands, times and checks](papers/hidden-actions/README.md) · [Lean proof of Theorem 1 in PR #172](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/172)
+[Paper, pp. 3–7](papers/hidden-actions/paper.pdf#page=3) · [Commands, times and checks](papers/hidden-actions/README.md) · [Lean 4 proof of Theorem 1](learning-manufacture/lean/HiddenActionMain.lean#L105) · [Scope](RESEARCH.md#proofs-on-main)
 
 ## Can we omit the only example that changed the weights?
 
@@ -81,9 +81,9 @@ The [research guide](RESEARCH.md) separates manuscript arguments, finite checks 
 
 **Did a training example help or hurt?** In the [small Transformer experiment](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a01b1781cc746a4477a15ae530973d94900dfa15/papers/opposite-influence/paper.pdf#page=1), two histories agree at all 192 training updates. Remove the same example, preserve the order of the others and retrain. The original probability of the correct answer is **63.26%**. It rises to **64.89%** in one replay and falls to **60.32%** in the other.
 
-The two manuscripts ask what the training record leaves out. [PR #173](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/173) varies the order *within* known batches. [PR #174](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/174) hides the assignment *to* batches and connects the remaining uncertainty to $\theta$ in a two-step regression model.
+In [the Transformer experiment](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/173), the observer knows which examples were in each batch but misses their order *within* the batch. [What can two gradient steps hide?](papers/influence-and-expansion/README.md) asks what happens when the assignment *to* batches is hidden. In a two-step regression model, the uncertainty about influence signs then depends on the expanding fraction $\theta$.
 
-[Repeated recall](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/169) · [Recursive timing](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/175) · [Work in pull requests](RESEARCH.md#preprints-in-pull-requests)
+[Repeated recall](papers/repeated-recall/README.md) · [Two projections of the same memory test](papers/two-projections/README.md) · [Recursive timing](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/175) · [Open manuscripts](RESEARCH.md#preprints-in-pull-requests)
 
 ## Where do we go from here?
 

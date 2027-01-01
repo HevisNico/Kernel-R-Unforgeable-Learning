@@ -1,0 +1,826 @@
+\input{layout}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathcal R}
+\newcommand{\T}{T_{\K}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\kr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/242e2239326bb5b613ad330022d74b7475dbf948/#1}{#2}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Two projections of the same memory test}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries Two projections of the same memory test\par}
+{\large Kernel R}\hfill{\color{slate}\small 31 December 2026}\par
+\vspace{3pt}
+\sect{Abstract}
+An accepted word records the union of a set of disjoint lessons. When a word has
+no such history, how many products of one-variable functions does it take
+to certify that fact? Each product must vanish whenever one specified
+line of the remaining system holds.
+
+We construct two literal projections into a single regular $A_5$ host.
+They use the same input bits on the same ports and give words of the
+same weight. They differ only on ports held constant. On both projections
+the membership test reduces to the same pair of modular sums.
+
+\boxline{On every rejected input, the minimum number of products is
+exponential in the number of ports on the first projection and linear
+on the second. This holds over every fixed finite field. The projected
+Boolean function has linear-size circuits of logarithmic depth.}
+
+\section{What changes between the two words?}
+Each edge of a cubic graph carries a symbol shared by its endpoints.
+A word can replace that symbol by two prescribed values, one at each
+end. The data enter through exactly the same edges in both projections.
+We also prescribe zero at both ends of some other edges. Moving these
+zeroes changes which edges still carry a shared symbol.
+
+In the first case these edges retain expansion. In the second one can
+sweep through the vertices with a bounded number of edges in view.
+We relate the certificate size to the pathwidth of the line graph
+of the remaining edges. The proof passes through a width calculation
+for inconsistent flows over prime fields.
+
+\scap{The comparison is pointwise on two projections. The complexity
+of membership on all words remains open. In particular we do not
+establish \texttt{MemLowerBound} in \texttt{Spine.lean}.}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[anchor=east,text=navy] at (0,0) {First word};
+\node[anchor=east,text=navy] at (0,-.69) {Second word};
+\foreach \x/\title in {1.38/Data,4.24/Local chords,7.10/Between blocks}{
+ \node[text=slate] at (\x,.60) {\sffamily\footnotesize \title};}
+\foreach \y in {0,-.69}{
+ \node[fill=light,text=teal,minimum width=2.75cm,minimum height=.62cm] at (1.38,\y) {$(x_i,y_i)\mid(0,0)$};}
+\foreach \x/\y in {4.24/0,7.10/-.69}{
+ \node[fill=rust!9,text=rust,minimum width=2.75cm,minimum height=.62cm] at (\x,\y) {$(0,0)\mid(0,0)$};}
+\foreach \x/\y in {4.24/-.69,7.10/0}{
+ \node[fill=slate!9,text=navy,minimum width=2.75cm,minimum height=.62cm] at (\x,\y) {shared};}
+\end{tikzpicture}
+\end{center}
+\scap{A vertical bar separates the two ends of an edge. Each pair lists
+its binary and ternary symbols. The cycle edges stay shared throughout.}
+
+\pg{Membership and the cost of a rejection}
+Let $G=A_5$, of order 60. A line asserts $uvw=b$ on an ordered triple
+of distinct group variables. The underlying triples are distinct as
+sets and each variable occurs four times. Each line has two control
+ports and three cells of 60 ports, one cell per incidence with the
+ports indexed by $G$. A word is a subset of the $N$ ports. We use the
+two kinds of lessons from \cite[Section 2]{cut}.
+\begin{itemize}
+\item A line lesson takes both controls and one port in each cell,
+giving a triple that satisfies the line.
+\item A variable lesson chooses $g\in G$ and takes all ports other
+than $g$ in each of the four cells of that variable.
+\end{itemize}
+Write $M(w)=1$ when $w$ is a union of pairwise disjoint lessons.
+There are $182$ ports per line and $\Theta(N)$ lessons in total.
+
+\sect{The residual system}
+We keep every control. For each variable either all four cells are full,
+or all four are singletons. In the first case keep one free variable.
+In the second substitute the displayed value separately at each
+incidence. Different occurrences may display different values. Denote
+the resulting list of constraints by $\R(w)$.
+
+Every packing needs one lesson per line. A full cell also needs a
+variable lesson, forcing agreement of the four missing values. A
+singleton excludes such a lesson. Conversely the indicated choices
+from any solution cover the word. Thus $M(w)=1$ exactly when
+$\R(w)$ has a solution.
+
+\sect{A tensor identity with one line per term}
+For $M(w)=0$ let $\T(w)$ be the least $T$ in a pointwise identity over
+a field $\K$, on all assignments $z$ of the remaining variables,
+\[
+  1=\sum_{\nu=1}^T P_\nu(z),\qquad
+  P_\nu(z)=c_\nu\prod_j f_{\nu j}(z_j),\qquad
+  P_\nu(z)=0\ \text{whenever line }i_\nu\text{ holds}.             \tag{1}
+\]
+Each index $i_\nu$ is fixed for that term. All unary functions are
+allowed. Assigning each point indicator to a failed line proves
+finiteness. We call this minimum the residual tensor cost. Dropping
+the line condition would give the ordinary tensor rank of the
+constant one, which is always one.
+
+\pg{Two projections}
+\key{Theorem 1.} There are arbitrarily large simple 3-uniform,
+4-regular hosts as in Section 2 with expanding incidence graphs.
+Their line systems are inconsistent and become consistent on deleting
+one line. On each host there are two literal projections
+$\pi_{\rm wide},\pi_{\rm thin}$ on $2t=\Theta(N)$ bits with the
+following properties.
+
+\begin{enumerate}
+\item On both images the answer is
+\[
+  M(\pi(x,y))=\left[\sum_{i=1}^t x_i\equiv1\pmod 2\right]
+    \ \lor\ \left[\sum_{i=1}^t y_i\equiv1\pmod 3\right].           \tag{2}
+\]
+Every nonconstant coordinate is the same literal in both maps.
+Every word has weight $N-8496t$. Each map multiplies Hamming
+distances by eight.
+\item For every fixed finite field $\K$, uniformly on all inputs
+rejected by (2),
+\[
+ \T(\pi_{\rm wide}(x,y))=2^{\Theta_{\K}(N)},\qquad
+ \T(\pi_{\rm thin}(x,y))=\Theta(N).
+\]
+The graph, projections and input predicate are independent of $\K$.
+\end{enumerate}
+
+\sect{How many inputs does this compare?}
+The number rejected is $2^{t-1}(2^t-r_t)$, where the roots of unity
+filter gives
+\[
+ r_t=\sum_{j\equiv 1\bmod 3}\binom tj
+       =\frac{2^t+2\cos((t-2)\pi/3)}{3}.
+\]
+The rejected fraction tends to $1/3$. Flipping any $x_i$ changes
+each rejection to an acceptance. A balanced tree of fixed-size
+residue tables computes (2) in size $O(t)$ and depth $O(\log t)$.
+A single circuit can read either image, taking one port per bit.
+
+\boxline{There is even a fixed permutation of ports exchanging the
+two encodings on their images. Pair the opposite changes of constant
+coordinates and swap each pair. The permutation need not preserve
+the lines or the lessons.}
+
+\scap{Sections 4--8 construct the host and projections. Sections 9--11
+compute the width of a flow identity. Sections 12--15 transfer the
+bounds to the physical variables.}
+
+\pg{A cycle with three sets of chords}
+Take a simple cubic edge expander $D$ on $m$ vertices, of edge
+expansion at least $h>0$. Such families exist by \cite{mss}. Indeed
+a nontrivial upper adjacency eigenvalue bound $\lambda<3$ gives
+$h\ge(3-\lambda)/2$ by centering the indicator of a small side.
+
+Make a cycle with one block of 18 consecutive vertices per vertex
+of $D$, in any block order. Odd positions go on the left and even
+ones on the right. Complete the cycle to a simple bipartite cubic
+graph $B$ on $n=18m$ vertices by three disjoint sets of $t=3m$ chords.
+\begin{itemize}
+\item $A$ joins positions $13,14,15$ respectively to $16,17,18$
+in each block. These chords carry the input.
+\item $J$ joins $7,8,9$ respectively to $10,11,12$ in each block.
+\item $X$ uses the pairs $(1,2),(3,4),(5,6)$, one per incidence
+in $D$. Across each edge of $D$ match the odd member of each
+endpoint pair to the even member of the other pair.
+\end{itemize}
+\begin{center}
+\begin{tikzpicture}[x=.68cm,y=.58cm]
+\draw[slate] (.25,0)--(18.75,0);
+\foreach \x in {1,...,6}{\draw[slate,thick] (\x,0)--(\x,1.05);}
+\foreach \x in {7,8,9}{\draw[rust,thick] (\x,0) .. controls +(0,1.5) and +(0,1.5) .. (\x+3,0);}
+\foreach \x in {13,14,15}{\draw[teal,thick] (\x,0) .. controls +(0,1.5) and +(0,1.5) .. (\x+3,0);}
+\foreach \x in {1,3,...,17}{\fill[navy] (\x,0) circle (2.1pt);}
+\foreach \x in {2,4,...,18}{\draw[navy,fill=white,thick] (\x,0) circle (1.95pt);}
+\foreach \x in {1,...,18}{\node[text=slate,below,font=\scriptsize] at (\x,-.12){\x};}
+\node[slate] at (3.5,1.67) {$X$ to other blocks};
+\node[rust] at (9.5,1.67) {$J$ local};
+\node[teal] at (15.5,1.67) {$A$ data};
+\end{tikzpicture}
+\end{center}
+\sect{Two connected graphs of shared edges}
+For the wide projection remove $A\cup J$. The remaining graph
+$H_{\rm wide}$ retains constant expansion. A side of size
+$u\le n/2$ and boundary $b$ splits at most $b$ blocks, since
+each split block has an internal transition along its path.
+Let $U$ be the set of whole blocks on this side. Then
+$u/18-b\le |U|\le m/2$. Each edge leaving $U$ in $D$ gives
+two chords, and at most $6b$ such chords end in split blocks.
+Thus $2h|U|\le b+6b$ and $b\ge 2hu/(126+36h)$.
+
+For the thin projection remove $A\cup X$. The remaining graph
+$H_{\rm thin}$ consists of the cycle and $J$. In cycle order the
+union of consecutive prefix cuts contains at most six edges.
+They are the closing edge, the two cycle edges at the current
+position and at most three chords in a single block.
+
+\pg{The two tests at a vertex}
+Each edge of $B$ has three master bits. The first is a symbol in
+$\F_2$. A fixed map $00,01,10,11\mapsto 0,1,2,2$ decodes the other
+two in $\F_3$. A pair of bits $(\tau,s)$ travels down a balanced
+binary tree with the vertices as leaves in cycle order. Use two
+equality constraints on each parent-child link. At a leaf with
+$\tau=1$ select $p=2$ if $s=0$, and $p=3$ otherwise. Require
+\[
+           \sum_{e\ni v} z_{e,v}^{(p)}=b_v\quad\text{in }\F_p,
+ \qquad b_r=1,\quad b_v=0\quad(v\ne r),
+\]
+where $r$ is position 13 of the first block. The test is vacuous
+when $\tau=0$. The root will be forced active.
+
+\sect{Why a sum suffices}
+Initially both ends of each edge read the same bits. To split an
+edge, prescribe separate values at its ends. For both projections
+put $(x_i,y_i)$ on the left of the $i$th data edge and $(0,0)$ on
+the right. Use the ternary code $(0,y_i)$. Split the other removed
+edges to zero at both ends.
+
+Subtract the prescribed symbols at each vertex and multiply the
+equation by $+1$ on the left and $-1$ on the right. On the shared
+graph $H$ we obtain $D_v z=c_v$, with $D_v$ the signed incidence
+row, and total charge $1-\sum x_i$ or $1-\sum y_i$. A solution
+exists exactly for total charge zero. Necessity follows by addition.
+For sufficiency set off-tree symbols to zero and eliminate leaves
+of a spanning tree. The last equation holds by the total. This proves
+(2) at the level of symbols. With no splits, both totals are one.
+
+\sect{From Boolean tests to product lines}
+Use $e,a$ for the two bit values, where $e$ is the identity of
+$G$ and $a=(2\,3\,4)$. We use the exact domain, constant and
+forbidden-triple relations of \cite[Sections 3 and 4]{cut}.
+Each bounded Boolean test uses its own constant-size circuit and
+private auxiliaries. Give each master bit $X$ two private endpoint
+copies $X_v$, joined separately by $XPQ=X_vPQ=e$ with fresh $P,Q$.
+The master occurs in these joins and its domain only. Keep the two
+flags at each node distinct from their copies at all other nodes.
+All names have bounded incidence. Use fresh copies and equalities
+for repeated arguments so a product line uses three distinct names.
+
+\pg{Reading a group element around a triangle}
+For each name $x$ introduce a triangle $o,u_x,v_x,o$ with two
+private corners and a common base $o$. Its product reads $x$.
+Write $h_{uv}$ for an oriented edge label and impose
+$h_{uv}h_{vu}E=e$ with a fresh identity $E$ forced as in \cite{cut}.
+These inverse lines and the later switch lines use the labels directly.
+
+For each logical product line $xyz=b$, concatenate its three triangles
+into a boundary $u_0,\ldots,u_9$, with $u_0=u_3=u_6=u_9=o$.
+Introduce private $w_0,\ldots,w_8,c$. For each $i$ modulo nine put a
+line on each of the following oriented faces, multiplying in order,
+\[
+ (u_i,u_{i+1},w_i),\qquad (u_{i+1},w_{i+1},w_i),\qquad
+ (c,w_i,w_{i+1}).
+\]
+The first face at $i=0$ has target $b$ and all others have target $e$.
+
+\sect{The disk, including an incorrect boundary}
+On the abstract polygon keep the three visits to $o$ separate.
+The central faces give potentials on the $w_i$ with labels
+$p_u^{-1}p_v$. The middle faces extend these potentials to each
+boundary corner via its two incident rays. All but the first boundary
+edge are then forced by the outer faces of target $e$. The product
+on the first outer face equals the boundary product. Identifying
+the visits to $o$ merges no interior edges.
+
+Conversely, let $h_i=h_{u_i u_{i+1}}$, $b_0=b$ and $b_i=e$ otherwise.
+Choose labels
+\[
+ P_i=h_{u_i w_i}=e,\qquad Q_i=h_{u_{i+1}w_i}=h_i^{-1}b_i,\qquad
+ R_i=h_{w_iw_{i+1}}=Q_i^{-1}.
+\]
+Put $S_i=h_{c w_i}$, start at $S_0=e$ and set $S_{i+1}=S_iR_i$
+for $0\le i<8$. The outer products are $h_iQ_iP_i^{-1}=b_i$,
+the middle products $P_{i+1}R_i^{-1}Q_i^{-1}=e$. Only the last
+central face can fail. Its product is $b^{-1}h_0\cdots h_8$.
+
+\sect{Activating the root}
+For the root activation triangle $h_0h_1h_2$ use lines
+$h_0h_1T=Tzh_2^{-1}=e$. Thus $z=h_0h_1h_2$. Force
+$Y=(1\,2)(3\,4)$ and add
+\[
+            RYz=e,\qquad RzY=a^{-1}Y^{-1}aY.
+\]
+Include the root's Boolean domain test in the activation gadget.
+It restricts $z$ to $\{e,a\}$. The second target is nonidentity,
+so the two lines force $z=a$. Deleting the second allows $z=e$.
+
+\pg{Making the host regular}
+We give the details needed from \cite[Sections 5 and 6]{cut}.
+All names are private in the terminology of that construction.
+At this stage even the degree of a label at $o$ is bounded.
+A triangle belongs only to lines using its own name. Private disk
+edges are local to one disk. Only the graph of corners has a
+high-degree vertex.
+
+\sect{Distributing occurrences and connecting the lines}
+Separate occurrences of each name and tie them along a binary
+tree on those occurrences. A tree edge $u,v$ uses fresh $P,Q$ and
+$uPQ=vPQ=e$. All such trees have bounded size. Pad the list with
+free triples of target $e$ to the next square. On the padded line
+indices use a bounded-degree expander as in \cite[Section 6]{cut}.
+For each expander edge choose one name from each incident line,
+say $v,v'$, and add $vHP=v'HQ=e$ with fresh $H,P,Q$.
+The choice $H=e$, $P=v^{-1}$, $Q=(v')^{-1}$ works for all $v,v'$.
+All degrees stay bounded.
+
+\sect{Four copies and three offsets}
+Copy each line four times. In copies 1 through 3 of the second
+switch line use $RYz=e$ instead, permuting the same occurrence
+names. For a name with $b$ occurrences before copying, make its
+$4b$ occurrences distinct physical variables in cyclic order.
+For each offset $0,1,2$ partition the cycle into consecutive
+blocks of four starting at this offset. Use fresh $D',F'$ per
+block and a tie line $uD'F'=e$ for each of its four members $u$.
+Offsets zero and one connect all members. A common value $g$
+extends by $D'=e$, $F'=g^{-1}$.
+
+Each occurrence has one copied line and three ties. Each tie
+auxiliary occurs four times. Copied lines have unique occurrences
+and each tie is identified by its two auxiliaries and its occurrence.
+The triples are simple. We have $N=\Theta(n)$. Removing copy zero
+of the second switch line suffices to admit an inactive solution.
+With it the full system is inconsistent by Section 5.
+
+\sect{Expansion}
+Take copy zero of each padded line as a representative. Every
+vertex of the incidence graph is at bounded distance from one.
+Each expander edge has a bounded-length path between its representatives
+through the added lines and ties. Bounded degree gives bounded
+congestion. A cut of size $b'$ therefore leaves $O(b')$ representatives
+on one side. Every other vertex on that side is within bounded
+distance of one of these representatives or a cut edge. Hence
+that whole side has size $O(b')$.
+
+\pg{Exactly which ports change?}
+Write $h_0,h_1,h_2$ for the forward labels of a master bit.
+Only split masters use singletons. The line $XPQ=e$ joining that
+master to the left endpoint has a disk with one outer face using
+$h_2$. Distinguish the four physical copies of this use, after
+the occurrence trees and replication. For desired left and right
+bits $\ell,r'$ make the following substitutions.
+\begin{itemize}
+\item Choose one physical occurrence of $h_0$ and one of $h_1$.
+Display $e$ in each of their four cells.
+\item In each of the four distinguished occurrences of $h_2$
+display $a^\ell$ in its copied face and $a^{r'}$ in its three ties.
+\end{itemize}
+All other variables have full cells. In both projections $r'=0$.
+
+\sect{Why the two endpoints can disagree}
+Every occurrence still presents a single common value to its
+three ties. Consequently all ties enforce exactly the previous
+equalities on these values. The trees transmit them to all uses,
+including the inverse lines. The background triangle is therefore
+$(e,e,a^{r'})$. Only the designated face in the left join sees a
+changed last label. Its disk reads the triangle $(e,e,a^\ell)$.
+The orientation on the boundary of that disk is forward. None
+of the inverse checks uses the substituted face incidence.
+
+Conversely, given correct endpoint values, fill the background
+with the right bit and that face with the left bit. Section 6
+fills each disk independently. The trees, ties and expander links
+extend as in Section 7. Thus the split has precisely the effect
+specified in Section 5, in both directions.
+
+\sect{Counting in the actual word}
+There are six pinned variables per bit, three bits per split edge,
+four cells per variable and 59 missing ports per cell. Each split
+therefore removes $6\cdot3\cdot4\cdot59=4248$ ones. Each projection
+splits $2t$ edges. A data bit changes four singleton cells, exchanging
+two ports in each. The two data bits on an edge affect disjoint
+masters. Each changed port is a literal, at exactly the same position
+with the same sign in both maps. The other changes are constants.
+
+\boxline{The two projections agree on every data incidence. They
+exchange $t$ zero splits for $t$ others. At any fixed input the
+two words differ in exactly $8496t$ ports.}
+
+\pg{The width of a flow identity}
+Let $H=(V,E_H)$ be any connected simple graph with at least two
+vertices. Orient its edges, use the signed incidence rows $D_v$
+and take a prime $p$. Fix $c_v\in\F_p$ with $\sum_v c_v\ne0$.
+Write $d_v(z)=D_vz-c_v$ for $z\in\F_p^{E_H}$.
+An identity of width $k$ over $\K$ is
+\[
+  1=\sum_\nu F_\nu(z_{S_\nu}),\qquad |S_\nu|\le k,\qquad
+  F_\nu=0\ \text{if }d_{v_\nu}=0.                                \tag{3}
+\]
+Here the functions on the indicated coordinates are arbitrary.
+Let $W$ be the minimum width. For an order of the vertices, denote
+its prefixes by $U_i$ with $U_0=\varnothing$, and set
+\[
+ k(H)=\min_{\rm orders}\max_i
+       |\delta(U_{i-1})\cup\delta(U_i)|,
+\]
+where $\delta(U)$ is the set of edges crossing the cut of $U$.
+
+\key{Theorem 2.} With $L(H)$ the line graph, one has
+\[
+ W=\begin{cases}
+  k(H)=\pw(L(H))+1 & \text{if }\operatorname{char}\K\ne p,\\
+  \Delta(H) & \text{if }\operatorname{char}\K=p.
+ \end{cases}                                                     \tag{4}
+\]
+The graph equality is the path congestion result of Harvey and
+Wood \cite[Theorem 2.6]{hw}. For $p=2$ compare the toggle width
+calculation for Tseitin clause polynomials in \cite{toggle}. We
+give a proof for all primes, including the step from arbitrary
+walks to orders.
+
+\sect{Two upper bounds and a local necessity}
+Put $L_i(z)=[\sum_{v\in U_i}d_v(z)=0]$, with brackets valued in
+$\K$. Then $L_0=1$, $L_{|V|}=0$. Each $L_i$ uses only its cut,
+by cancellation. The difference $L_{i-1}-L_i$ vanishes if
+$d_{v_i}=0$. Summing gives (3) at cost $k(H)$.
+
+In characteristic $p$, sum the defects directly and divide by
+$-\sum_v c_v$. Conversely a nonzero term assigned to $v$ must
+involve every incident edge, since a missing edge could solve
+the equation without changing the term. Each vertex needs a
+nonzero term. Root a spanning tree there and solve all other
+equations as in Section 5. This proves the case of equal characteristics and also gives a linear lower bound on the number of terms.
+
+\pg{A walk in the space of characters}
+Suppose $\operatorname{char}\K\ne p$. Extend scalars if necessary
+to contain a primitive $p$th root of unity $\omega$. Any identity
+over the original field remains valid there. The functions
+$\chi_a(z)=\omega^{a\cdot z}$ indexed by $a\in\F_p^{E_H}$ form
+a basis by orthogonality. We use only this direction of scalar
+extension. The upper bound already holds over $\K$.
+
+\sect{Differences of two characters}
+If $F$ is assigned to $v$, then $F$ vanishes on the zero set
+of $d_v$. Consequently
+\[
+ F=\frac1p\sum_{j=1}^{p-1}(1-\omega^{-jc_v}\chi_{jD_v})F .
+\]
+Indeed the missing $j=0$ summand is zero, and off that zero set the
+sum of all $p$ phases vanishes. The Fourier expansion of $F$ involves
+only indices supported on its scope. This scope contains every edge
+at $v$ for nonzero $F$. Thus an identity of width $k$ expresses
+$\chi_0$ in the span of differences
+\[
+ \chi_a-\omega^{-jc_v}\chi_{a+jD_v},\qquad
+   |\supp(a)\cup\supp(a+jD_v)|\le k .                              \tag{5}
+\]
+
+\sect{Why a closed walk must have nontrivial phase}
+Make an arc $a\to a+jD_v$ of label $\omega^{-jc_v}$ for each
+allowed difference, retaining multiple arcs. Its reverse has
+reciprocal label. If every closed walk from zero had label product
+one, the reciprocal product along a path from zero to $a$ would
+be independent of the path. Assign this value to $\chi_a$ and
+zero to basis vectors outside the component. This defines a linear
+functional taking $\chi_0$ to one and every difference (5) to
+zero. This is impossible.
+
+Follow a closed walk at zero of nontrivial phase. Starting with
+all vertex potentials zero, add $j$ at vertex $v$ on a step
+using $jD_v$. With potentials $u_v$ the current frequency is
+$\sum_v u_vD_v$. Its edge values are signed differences of the two
+endpoint potentials. The final potentials are therefore constant
+by connectedness. Their common value is nonzero, since the total
+phase is $\omega^{-\sum_v u_vc_v}\ne1$.
+
+\boxline{Keep the vertices with nonzero potential. The set starts
+empty and ends full. Its cut is contained in the frequency support
+at each step. After deleting repetitions we have single-vertex
+moves, each with union of the two cuts of size at most $k$.}
+
+\pg{Removing backtracking}
+Write $b(U)=|\delta(U)|$. A move toggling $v$ from $U$ to $U'$ has
+cost
+\[
+ |\delta(U)\cup\delta(U')|
+       =\tfrac12\bigl(b(U)+b(U')+\deg(v)\bigr),                     \tag{6}
+\]
+since the symmetric difference consists of all edges at $v$.
+The cut function is submodular, as can be checked one edge at a time.
+
+\sect{Replacing the walk by an order}
+At every visited $U$ maintain some $S\supseteq U$ with $b(S)\le b(U)$
+reachable by additions alone at cost at most $k$ per step. Initially
+take the empty set. At a move to $U'$ put $A=S\cup U'$. If this adds
+$v$ to $S$, then $S\cap U'=U$ and
+\[
+ b(A)\le b(S)+b(U')-b(U)\le b(U').
+\]
+By (6) we may append this addition. Otherwise we already have a
+chain to $A=S$.
+
+Choose $S'$ minimizing $b$ among sets between $U'$ and $A$.
+Intersect every prefix $P$ of the resulting chain with $S'$.
+Since $P\cup S'$ lies in the same interval,
+\[
+ b(P\cap S')\le b(P)+b(S')-b(P\cup S')\le b(P).
+\]
+Delete repetitions. Each surviving step adds the same vertex as
+its original step, with both boundary sizes weakly smaller. Thus
+(6) gives a chain to $S'$ of the required cost. Also
+$b(S')\le b(U')$. At the end $S=V$, so $k(H)\le k$.
+
+\sect{Why the endpoints of intervals count}
+A path decomposition of $L(H)$ gives a nonempty interval of bags
+to each edge of $H$, with intersecting intervals for incident edges.
+Pathwidth is the smallest possible maximum bag size minus one.
+In an order on $V$, give each edge the closed interval between its
+endpoints. The bag at position $i$ consists precisely of the union
+of the two prefix cuts there.
+
+Conversely, in any path decomposition the intervals of all edges at
+$v$ intersect pairwise and therefore have a common point. Order the
+vertices by these points, resolving ties arbitrarily. Every edge
+spanning a position contains its point in the original decomposition,
+including in a tie. Hence the largest union of consecutive cuts is
+at most the largest bag. This proves (4). \proofend
+
+\pg{From physical products to flow constraints}
+Consider any matching of split edges as in Section 8, with connected
+shared graph $H$ and a rejection $w$. Use the host template of
+Sections 5--7 on any simple cubic bipartite graph. Write $n=|V(H)|$.
+
+\key{Theorem 3.} For each fixed finite field $\K$ there are positive
+constants $c_{\K},C$ independent of $w$ and $H$ such that
+\[
+ \max\{n,2^{c_{\K} k(H)}/2\}
+       \ \le\ \T(w)\ \le\ C n\log(2n)\,60^{6k(H)} .               \tag{7}
+\]
+If the leaves of the command tree follow an order of cost $k'$, the
+upper bound $C n\,60^{6k'}$ also holds. In particular
+\[
+          \log_2(2\T(w))=\Theta_{\K}(\log(2n)+\pw(L(H))).
+\]
+
+\sect{Lifting even the incorrect assignments}
+Fix $p\in\{2,3\}$ different from $\operatorname{char}\K$. Both
+branches are inconsistent. Set the flags to activate $p$, and
+choose arbitrary shared symbols $z$ on that branch. Use fixed
+representatives for their codes and constants on the other branch.
+Fill each vertex test as a function of its incident symbols alone,
+correctly if its equation holds and arbitrarily on its private names
+otherwise. The domains of shared bits, joins and distribution lines
+can always be satisfied. Start each triangle at $(e,e,x)$ for its
+chosen value $x$, with the split convention in Section 8. Fill disks
+as in Section 6.
+
+Call $o$ and the private corners of the split master triangles
+anchors. Set $g_u=e$ there. At all other corners and interior
+vertices take arbitrary $g_u\in G$. Change labels by
+\[
+               h_{uv}\ \longmapsto\ g_u^{-1}h_{uv}g_v .           \tag{8}
+\]
+Triangle readings and the exceptional face product based at $o$
+are unchanged. Other face products are conjugated. At the switch
+take $z_{\rm switch}=a$, $R=(Ya)^{-1}$ and $T=h_2 a^{-1}$
+using the transformed last label. Fill the inverse lines with
+inverse labels and the regularization lines by Section 7.
+
+Each physical variable is now constant or a unary function of
+one transformed label. Each label before (8) depends on boundedly
+many source symbols. Every physical line holds identically or
+holds whenever the equation at one assigned vertex holds. Thus a
+lift with a single violated vertex can only fail lines assigned
+to it. Such a lift exists for every vertex by Section 9. In (1)
+some nonzero term is needed on each lift, proving $\T(w)\ge n$.
+
+\pg{Why a product cannot hide a change of frame}
+Pull a product of (1) back along the lift. Collect factors on the
+same edge, including the inverse orientation. We obtain a scalar
+times a product of functions
+\[
+                  f_{uv}(g_u^{-1}h_{uv}(z)g_v).
+\]
+There are no source-dependent factors between anchors. In fact the
+only edges there are on fixed triangles. We can combine the anchors
+into one fixed vertex. Two rays from the fixed vertex to the same
+free vertex can occur at $w_i$ when both $u_i,u_{i+1}$ are fixed.
+Then $h_i$ is fixed, so $P_i,Q_i$ are constants before (8). Their
+factors combine into one function of $g_{w_i}$.
+
+No other parallel edges remain. Each free triangle corner belongs
+to its own triangle, every $w_i$ has just its two boundary neighbors
+on the boundary, and different disks have disjoint interiors.
+The graph on free vertices is simple of bounded degree, with at
+most one additional factor to the fixed vertex per free vertex.
+Discard constant factors and zero terms.
+
+\sect{A supply of local tests}
+Let $r$ count the nonconstant factors left in one term. Use as
+candidates every pair joined by an active free edge and every
+singleton with an active fixed-vertex factor but no active free
+edge. There are at least $r/3$ candidates, since each active free
+edge can account for two additional endpoint factors.
+
+At a candidate pair fix all outside frames to the identity and
+fix the neighboring source symbols. The incident product has form
+\[
+                       A(u) f(u^{-1}h v) B(v)
+\]
+with $f$ nonconstant. If this product were a nonzero constant,
+all factors would be nowhere zero and the matrix of the middle
+factor would have rank one. Relabel its rows to get $f(xy)$.
+The minors through the identity imply $f(xy)f(e)=f(x)f(y)$.
+Then $f/f(e)$ is a homomorphism from $A_5$ to $\K^\times$.
+
+Each 3-cycle is conjugate to its inverse in $A_5$ by a transposition
+on its support paired with the remaining transposition. Its image
+has order dividing both two and three. These cycles generate $A_5$,
+contradicting nonconstancy. At a candidate singleton a translation
+or inversion preserves nonconstancy directly.
+
+\boxline{For every local setting of the source symbols the incident
+product on a candidate is zero or linearly independent of the
+constant one. This statement includes settings that violate a test.}
+
+\pg{One contraction for all terms}
+Let $q=|\K|$. Use as blocks all singletons and adjacent pairs in the
+free graph, independently of the terms. Declare two blocks in conflict
+if they meet or if a free edge joins them. This conflict graph has
+bounded degree. Mark blocks by independent fair coins and keep only
+marked blocks without a marked neighbor. Set frames outside the kept
+blocks to $e$. No factor joins two kept blocks.
+
+For each block collect the source symbols used in its incident
+labels. Their number and the number of their joint settings are
+bounded by absolute constants. For every block and every such
+setting sample independently a uniform linear functional $\lambda$
+on the space of functions of the block frames over $\K$, subject
+only to $\lambda(1)=1$. Make these choices once for the whole identity.
+
+\sect{Survival probability}
+At any fixed $z$ apply the tensor product of the selected functionals
+at the corresponding settings. The constant one is preserved.
+If a term was assigned to a physical line that holds whenever
+$d_v(z)=0$, it still vanishes for those $z$. This uses the fact
+that the line holds for all frames in that case.
+
+For a candidate that is kept, the incident product at a given
+setting is zero or has uniform image in $\K$, by extending the
+independent pair from Section 13 to a basis. Thus with probability
+at least $q^{-C_0}$ the candidate kills the term at \emph{every}
+setting, where $C_0$ bounds the number of settings. This event
+makes the entire contracted term identically zero.
+
+Greedily retain a constant fraction of the $r/3$ or more candidates
+with disjoint closed neighborhoods in the conflict graph. Their
+selection and killing events are independent, since they use disjoint
+coins and independent tables of functionals. Every such event has
+probability bounded below in terms of $q$. The probability that the
+term survives is at most $\exp(-c_q r)$ for some $c_q>0$.
+
+\sect{Back to width}
+By a union bound there is an outcome for which all surviving terms
+have $r=O_q(\log(2T))$. Each uses only $O(r)$ source symbols.
+An untouched factor has bounded scope, a block meeting an active
+factor consults a bounded table, and every other functional acts on
+one. Terms assigned to identically correct lines vanish. We now
+have (3), so Theorem 2 gives $k(H)=O_q(\log(2T))$. This proves
+the exponential part of the lower bound in (7).
+
+\scap{The finite field is fixed before the host size grows. The
+probability estimate supplies no uniform constant as the field grows.}
+
+\pg{A certificate on every physical assignment}
+Read every unsplit master and each flag on one chosen representative
+per forward label, using $[h_0h_1h_2=a]$ even on invalid readings.
+Decode both symbols as in Section 5. Use the prescribed constants on
+split edges. These are total functions on physical assignments.
+A constraint valid on a bounded set of lines has a useful consequence.
+If a function of bounded scope vanishes whenever these lines hold
+jointly, expand it into point indicators on the union of those scopes.
+Each nonzero indicator fixes a failed line and is an admissible
+product in (1). The number of products is bounded by a constant.
+
+Let $q_{u,p}$ indicate that node $u$ is active and selects $p$.
+Write $\rho$ for the root. Form $L_{i,p}$ as in Section 9 for each
+branch and $\Delta_{i,p}=L_{i-1,p}-L_{i,p}$. Both branches have
+nonzero total charge. For leaves in tree order, write $[l_b,r_b]$
+for the interval below child $b$. With $a'\to b$ ranging over tree
+edges we have the exact identity
+\[
+\begin{split}
+ 1={}&(1-\tau_\rho)+\sum_{p=2,3}\bigg(
+ \sum_i q_{v_i,p}\Delta_{i,p}\\
+ &\hspace{35mm}+\sum_{a'\to b}(q_{a',p}-q_{b,p})
+            (L_{l_b-1,p}-L_{r_b,p})\bigg).
+\end{split}\tag{9}
+\]
+Indeed $\sum_i\Delta_{i,p}=1$. Transport each root indicator to
+its leaf along the path and collect equal tree edges. The sum of
+the differences over a child interval telescopes. No agreement of
+the decoded flags was assumed.
+
+The root term vanishes when the activation gadget, including the
+Boolean domain of the root flag, holds. Each
+indicator difference vanishes when the two local copies agree.
+In a leaf term insert the factor $[d_{v_i}\ne0]$ for that branch,
+since $\Delta_{i,p}$ is zero otherwise. The product of this factor
+and the leaf guard vanishes whenever its vertex gadget holds with
+the necessary domains and joins. Each assertion uses only boundedly
+many physical lines. Include the relevant disks, inverses, and
+paths between representatives in the bounded trees and tie classes.
+The tree of flags is used only one link at a time.
+
+Expand these local functions by the first paragraph. Expand each
+prefix indicator separately on at most $6k'$ group variables,
+since a crossing symbol reads at most two triangles. This costs
+at most $60^{6k'}$ products per indicator. Multiplication preserves the failed
+line of each local product. Thus (9) costs $O(n60^{6k'})$. For
+an optimal order unrelated to the leaves, keep the separate
+root-to-leaf paths, of length $O(\log(2n))$, before collecting.
+This gives (7) and proves Theorem 3. \proofend
+
+\pg{What the comparison rules out}
+\key{Proof of Theorem 1.} In the wide graph every vertex order has
+a prefix of $n/2$ vertices. By Section 4 its cut contains $\Omega(n)$
+edges. Thus Theorem 3 gives $2^{\Omega_{\K}(n)}$ products for every
+rejection. Individual point indicators give the reverse exponential
+estimate. In the thin graph the common tree order has cost at most
+six. Theorem 3 gives a linear upper bound and the single-defect lifts
+give the matching lower bound. Now $N=\Theta(n)$ and Sections 5--8
+give the other claims. \proofend
+
+\sect{A pointwise obstruction}
+For any fixed finite field there can be no fixed polynomial $P$
+giving, for all such literal projections and rejected inputs,
+\[
+   \T(\pi(x,y))\le P\bigl(N,\operatorname{size}(M\circ\pi)\bigr).
+\]
+Here size means minimum Boolean circuit size with binary gates and
+negations. Even knowledge of the entire restricted truth table,
+the locations of its literals, all pairwise distances and the
+common weight leaves room for an exponential gap. The line
+condition in (1) retains information about the presentation.
+
+\sect{The quantifier in the repository}
+For a family of curricula $C_i$, write $N_i$ for the number of ports
+and $M_i$ for membership. The hypothesis \texttt{MemLowerBound}
+in \cite{spine} asks for
+\[
+ \forall d\in\mathbb N\ \exists i\qquad
+ \operatorname{size}(M_i)>(N_i+|C_i|+2)^d
+\]
+on the full cube. A small circuit for $M_i$ yields one for every
+projection. The small circuits above are required to work only on the indicated
+images. Theorem 1 neither proves nor refutes a transfer using the
+size of a circuit correct on \emph{all} words.
+
+\boxline{The two questions have different data. A certificate can
+charge a product to a particular physical line. A circuit on the
+projected bits can discard all the fixed coordinates at once. The
+large cost on every rejected input survives even when every one
+of those inputs is eight port changes from an accepted word.}
+
+\scap{In particular no conclusion about $\mathrm P$ versus $\mathrm{NP}$
+follows. Theorem 1 also leaves open what can be proved after
+minimizing over a class of presentations of a given function.}
+
+\pg{Checks and sources}
+The six programs in this directory use only the Python standard
+library. The reading guide and \texttt{TESTS.md} specify what each
+program checks. The larger numerical examples below count inputs
+after symbolic elimination.
+
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Base $D$ & Vertices of $B$ & Bits & Rejections & Thin order cost\\
+\midrule
+$K_4$ & 72 & 24 & $5\,593\,088$ & 6\\
+$K_{3,3}$ & 108 & 36 & $22\,906\,535\,936$ & 6\\
+\bottomrule
+\end{tabular}
+\end{center}
+Direct span computations on small graphs include 198 inconsistent
+instances in distinct characteristics and 76 consistent controls.
+On the triangle a separate check in matching characteristic gives
+width two instead of three for both primes. Other checks cover the
+27 faces for all $60^3$ triples of group elements, the six pinned
+variables of Section 8 and all $1\,048\,576$ combinations of command
+flags and prefix profiles in a four-leaf example.
+
+The construction uses the host machinery of \cite{cut}. Earlier
+degree lower bounds for Tseitin systems include \cite{bgip}.
+The binary width calculation has an important precedent in
+\cite{toggle}. Our comparison also needs the ternary branch, the
+changes of frame on the disks and the upper bound with inconsistent
+command flags. The finite computations do not measure exponential
+tensor costs.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{cut} Kernel R. \kr{papers/one-cut/paper.pdf}{One cut in a regular host},
+Sections 2--6. The switch, bounded relations, ties and expander links.
+\bibitem{spine} Kernel R. \kr{learning-manufacture/lean/Spine.lean}{Spine.lean},
+\texttt{MemLowerBound} and \texttt{spine\_mem}. Repository links use revision
+\texttt{242e223}.
+\bibitem{mss} A. Marcus, D. Spielman and N. Srivastava.
+\href{https://annals.math.princeton.edu/2015/182-1/p07}{Interlacing families I.
+Bipartite Ramanujan graphs of all degrees}. Annals of Mathematics 182 (2015).
+\bibitem{hw} D. J. Harvey and D. R. Wood.
+\href{https://users.monash.edu/~davidwo/papers/HW14.pdf}{The treewidth of line graphs}.
+Theorem 2.6 in the linked version.
+\bibitem{toggle} \href{https://prespatial.org/notes/tseitin-nullstellensatz-degree.pdf}{The Nullstellensatz degree of Tseitin formulas is the toggle width}.
+Website draft, 20 October 2026, Theorem 1. Unreviewed.
+\bibitem{bgip} S. Buss, D. Grigoriev, R. Impagliazzo and T. Pitassi.
+\href{https://mathweb.ucsd.edu/~sbuss/ResearchWeb/lineargaps/index.html}{Linear gaps between degrees for the polynomial calculus modulo distinct primes}.
+JCSS 62 (2001).
+\end{thebibliography}
+\endgroup
+\sect{Research roles and AI use}
+{\small Nicolas Breuillaud coordinates Kernel R and proposed studying
+residual tensor cost for memory lower bounds. ChatGPT (OpenAI)
+developed the arguments, wrote the note and ran the checks with
+assistance from additional AI agents. Independent review is pending.
+No new Lean proof or priority claim is made.\par}
+\end{document}
