@@ -115,3 +115,15 @@ Run `sh verify-beyond.sh` with [twopass.py](twopass.py), [crossings.py](crossing
 5. **Pages 19–23.** Compare the cost of all raw assignments with the slack $s_\star/r$. The $O(N)$ adaptive error is negligible compared with $q\log q$ for the support test. In the earlier experiment count only its $2^{O(m)}$ samples. The single-partition optimum is an example, without a classification of minimizers.
 
 Run `sh verify-switches.sh` for [supports.py](supports.py), [tileproof.py](tileproof.py) and [matching.py](matching.py). The [expected output](switches-checks.txt) covers small combinatorial and circuit tests. It does not construct an entire asymptotic host.
+
+## Recovering partitions and dropping the proof requirement
+
+[Which partitions can a proof cut recover?](routing.pdf) studies one circuit on one host. The last equivalence uses the bounded-ratio sequence of the preceding note. It is conditional on the same host embedding.
+
+1. **Pages 3–5.** Fix the topological order even if the experiment varies. At the minimum rank each pivot determines exactly two classes. Stopping at $h-k$ pivots leaves $P_k$ completions. Here $P_0=1$, and $P_h$ counts the whole set of partitions.
+2. **Pages 6–11.** In (3), take both parities from the previous wires. Check the two proofs for a fresh bit, including the negative case. Delete only selected names present in the proof. A live column sees all old positions in the candidate. A frozen column sees only fresh positions. The last disjoint segment covers every row. Check the volume cap conditional on hitting the specified classes and include the probability of the last bins.
+3. **Pages 12–13.** Check the cancellation in $\Lambda_k$, both graph properties on unions of classes, and the parity of the number of odd components in Tutte's criterion. The estimates for covering everything are stated separately from the error in Theorem 2.
+4. **Pages 14–21.** Keep the row labels and field fixed when forgetting the column names. A frozen discrepancy needs a surviving leaf in a child portion of the proof. Count basis incidences before identifying equal row evaluations. For the routing examples check the inverse on all physical words, the forced conjunction on the designated samples, and the paths of changing gates from each class root. Compare the count on a prescribed experiment with the union across words.
+5. **Pages 22–27.** The relaxed count needs no proof. The basis in (7) contains the actual first-changing columns. In (8) every column has weight at most $2r$. Check the parity examples with repeated gates as distinct names. In the ordinary test count unlabelled partitions into $h$ blocks of size $2r$, in one fixed gate order. The equivalence does not prove that the count reaches $q^{\omega(q)}$.
+
+Run `sh verify-routing.sh` for [routes.py](routes.py), [spaces.py](spaces.py) and [tagged.py](tagged.py). The [expected output](routing-checks.txt) covers permutations, frozen spaces, selectors, proof choices and ordinary first assignments. These are finite checks. No independent formal verification is claimed.

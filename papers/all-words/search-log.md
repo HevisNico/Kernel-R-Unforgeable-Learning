@@ -59,4 +59,10 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Checked [the membership hypothesis and native slices](../../learning-manufacture/lean/Spine.lean) against the verifier on all incidence and target bits. Compared the [two types of master readings in the host paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.tex) with the [ternary verifier and the all-display conventions](promise.tex). The two extra split edges keep the original total balanced before the permutation.
 - Revisited [the proof of the piece bound](grouping.pdf#page=5), [the decoder](beyond.pdf#page=5) and [the parity lemma](beyond.pdf#page=14). The proof at equality counts partitions without labels. The sampling estimate is derived by counting catalogues without replacement. No classification of minimum circuits is assumed.
 
+## Counting prefixes and routing positions
+
+- Compared [the first discrepancy argument](switches.pdf#page=15) with the earlier [sublist bound](grouping.pdf#page=6). At equality a prefix determines all the classes that it touches. The new lower bound permits old positions to reappear on either side while testing one raw port at a time.
+- Used [Tutte's perfect matching criterion, Theorem 1](https://courses.grainger.illinois.edu/cs598csc/sp2010/Lectures/Lecture7.pdf) on the quotient by equal classes. The routing argument uses the classical [Beneš network](https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=392). The switching count and controls are specified in the text.
+- The [sparse column criterion](routing.pdf#page=23) depends on Corollaries 4 and 9 of the switching note. The examples on parity are tests of the relaxed counting rule. The equivalence does not supply the required superpolynomial growth.
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.

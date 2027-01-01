@@ -18,6 +18,8 @@
 
 [How many partitions can one circuit serve?](switches.pdf) (23 pages) · [LaTeX](switches.tex) · [Checks](verify-switches.sh) · [Results](switches-checks.txt)
 
+[Which partitions can a proof cut recover?](routing.pdf) (28 pages) · [LaTeX](routing.tex) · [Checks](verify-routing.sh) · [Results](routing-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -168,6 +170,16 @@ The equivalence leaves the superpolynomial size bound open. Neither formula for 
 
 On the specified sequence of hosts, serving $q^{\omega(q)}$ partitions at this rank on a subsequence is equivalent to `MemLowerBound`. The unconditional count leaves that growth rate open.
 
+## Which partitions can a proof cut recover?
+
+[The tenth note](routing.pdf) keeps the circuit size budget $(1+1/r)s_\star$ and the same $m=qr$ switches. Put $h=q/2$. Every count fixes one circuit before choosing a partition.
+
+- **[Pages 3–13](routing.pdf#page=3)** stop the list of first-changing gates after any number of pivots. If $P_k=(2kr)!/((r!)^{2k}(2k)!)$, the maximum count at both ranks $h$ has logarithm $\sum_{k=1}^h\min\{\log(s_\star/h),\log(P_k/P_{k-1})\}+O(q\log r)$. The lower bound uses the same partitions on every experiment. A separate estimate bounds the gate cost of covering every partition.
+- **[Pages 14–21](routing.pdf#page=14)** recover $h$ blocks of $2r$ rows from the frozen column space alone at rank $h$. The exact maximum number of partitions sharing one such space is $(\binom{2r}{r}/2)^h$. One circuit attains it with both matrices fixed. Allowing the input word to vary gives another construction with $2^{\Omega(q\sqrt{\log N})}$ partitions, only one per designated experiment. The deleted names and their values stay fixed.
+- **[Pages 22–27](routing.pdf#page=22)** give an equivalent test for `MemLowerBound` on the specified sequence. At a prescribed experiment choose any $h$ gates in the fixed topological order. Assign each sensitive position to the first chosen gate changing there. Count distinct unlabelled partitions obtained when every gate receives exactly $2r$ rows. The target is $q^{\omega(q)}$ on a subsequence. Neither a proof search nor a rank computation is needed for this version. The count at the required scale remains open.
+
+The relaxation using frozen evaluations tolerates rank $h+O(q/r)$ when every column has weight at most $2r$. [The parity examples](routing.pdf#page=24) show why increasing that allowance or dropping the pivot requirement from the basis test can invalidate the size inference for arbitrary circuits.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -198,7 +210,7 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping, minimum-size and support notes each add three checks. The build checks all nine manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping, minimum-size, support and routing notes each add three checks. The build checks all ten manuscripts.
 
 ~~~sh
 sh verify.sh
@@ -208,6 +220,7 @@ sh verify-joint.sh
 sh verify-grouping.sh
 sh verify-beyond.sh
 sh verify-switches.sh
+sh verify-routing.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py
