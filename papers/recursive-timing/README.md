@@ -11,6 +11,7 @@
 | Where does the first difference come from? | [9 pages](punctuation.pdf) | [punctuation.tex](punctuation.tex) |
 | Can rereading choose a direction? | [9 pages](arrow.pdf) | [arrow.tex](arrow.tex) |
 | Is the past the side that holds? | [9 pages](past.pdf) | [past.tex](past.tex) |
+| Can a return recognise itself? | [11 pages](recognise.pdf) | [recognise.tex](recognise.tex) |
 
 Three identical leaves have two ordered binary groupings. The device reads an interval of length two as an instruction to open a pair and an interval of length one as a request for a fresh leaf. It finishes a pair as soon as both children exist. The two histories issue the same numbers of short and long waits, in a different order.
 
@@ -87,6 +88,15 @@ The [seventh paper](past.pdf) tests the choice made in the sixth. Fix the side u
 2. [Changing the depth, pages 4–6](past.pdf#page=4). One step farther away the exact guesses favour the other side, $12/26$ against $11/26$. A different comparison holds at every depth. With the reading rule of Theorem 2, the cumulative reduction in squared prediction error favours the selected side or ties whenever $A^2>B^2$. The proof allows long memory. It also covers decreasing weights and, after summing over a basis of features, stationary finite alphabets without reversal symmetry.
 3. [Near balance, page 7](past.pdf#page=7). For an adjacent test with excess repetition probability $s$ and probability $c$ of neither repetition, the coefficient of the cumulative gain for the original marks is exactly $s^3/(1+c)$. Independent content copied on a match gives $s(1-c)$ instead.
 4. [Changing the source, pages 8–9](past.pdf#page=8). Sampling the present mark first and producing its neighbours can give the same distribution of complete records as starting from either neighbour. A replacement experiment distinguishes the specified mechanisms. The reading alone cannot identify which event occurred first.
+
+## Can a return recognise itself?
+
+The [eighth paper](recognise.pdf) gives two branches of a system noisy traces of the same fluctuations. A common pulse can start the next encounter. Exchange one branch with that of an independent copy. The statistics of each incoming trace are unchanged. Does the pulse still occur?
+
+1. [Two separate answers, pages 2–3](recognise.pdf#page=2). Theorem 1 bounds the agreement of any two balanced binary readings without a shared polarity. With correlation $0.1$ they agree at most $50.5$ percent of the time, even with known correspondence.
+2. [A joint decision, pages 4–5](recognise.pdf#page=4). Keep the circular order while removing the starting point, direction and polarity. With 16,384 sites at the same correlation a joint reader distinguishes an intact pair from an exchange with accuracy above $99.9999$ percent for equal priors. After a full shuffle the optimum falls below $50.26$ percent.
+3. [The transition, pages 6–8](recognise.pdf#page=6). Write $d$ for the number of sites and $\rho$ for the correlation of paired signs. If $\sqrt d\,\rho-\sqrt{2\log d}$ tends to $x$, the least equal-prior error tends to $\Phi(-x)/2$. The proof accounts for the dependence between all circular alignments.
+4. [Feedback, pages 9–11](recognise.pdf#page=9). Each successful encounter supplies one of its traces to the next. With the parameters of Theorem 5 at 16,384 sites, the probability of 2,980 returns exceeds $99.96$ percent. Even among surviving chains, comparing just two rings four steps apart gives accuracy below $50.35$ percent against an independent replacement. A reader given the intervening rings can find a break in the chain. The comparison and the feedback are supplied. The paper does not infer a subject from the pulse.
 
 ## Reproduction
 
@@ -191,6 +201,17 @@ python3 -B past.py > actual-past.txt
 diff -u past.txt actual-past.txt
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode past.tex
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode past.tex
+```
+
+### Recognition across a STOP
+
+[recognise.py](recognise.py) uses the standard library. The finite checks cover 4,900 balanced reader pairs, 12 comparisons with different sets of permitted alignments, 56 two-shift products and five rounds of a six-site feedback example. The large examples evaluate analytic bounds in floating point. [Recorded output](recognise.txt).
+
+```sh
+python3 -B recognise.py > actual-recognise.txt
+diff -u recognise.txt actual-recognise.txt
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode recognise.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode recognise.tex
 ```
 
 ## Scope
