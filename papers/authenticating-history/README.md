@@ -6,6 +6,18 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can a later order still choose the action?
+
+[Physical construction](fixed-action.md) · [Control and recovery bounds](choice-bounds.md) · [Timing diagram](fixed-action.svg) · [Cell checks](fixed_action.py) · [Choice checks](choice_bounds.py) · [Expected output](fixed-action-results.txt)
+
+The original face qualifies before the fluctuation. Two pairs of R cells per view share the same long arrivals in opposite orders. Exactly one of the four output currents is live during the fixed read. Under the physical conditions in the note, later cooperation cannot change the selected action or cancel its local delivery after qualification. A prior instruction can still choose an available first motion. Holding the arrival fixed as in [PR 177](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/177) shows why this matters. Nine first motions give identical distributions of relative labels, yet any two yield different labels on every shared realization. The companion note gives sharp bounds allowing refusals. Neither result identifies the human who decided to act.
+
+~~~sh
+python3 -I -B fixed_action.py --cell > actual-fixed-action.txt
+python3 -I -B choice_bounds.py --lp >> actual-fixed-action.txt
+diff -u fixed-action-results.txt actual-fixed-action.txt
+~~~
+
 ## Can four final firing times certify the original physical recipient?
 
 [Construction and proof](contact-continuity.md) · [Coverage diagram](contact-continuity.svg) · [Rational bounds and simulations](contact_continuity.py) · [Expected output](contact-continuity-results.txt)
