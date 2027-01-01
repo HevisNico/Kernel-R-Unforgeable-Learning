@@ -1,8 +1,13 @@
 # Can a rhythm reproduce its own grouping?
 
-[Paper, 13 pages](paper.pdf) · [LaTeX](paper.tex) · [Prior work and search notes](priority.md) · [Feedback checks](check.py) · [Exact noise checks](envelope.py)
+**Kernel R** · [Prior work and search notes for the main paper](priority.md) · [Reproduction](#reproduction)
 
-[Companion, 11 pages](onset.pdf) · [LaTeX](onset.tex) · [First groupings and repeated stimulation](#when-can-a-return-keep-itself-going)
+| Question | Paper | Source |
+| --- | --- | --- |
+| Can a rhythm reproduce its own grouping? | [13 pages](paper.pdf) | [paper.tex](paper.tex) |
+| When can a return keep itself going? | [11 pages](onset.pdf) | [onset.tex](onset.tex) |
+| The robot continues. What holds? | [8 pages](holding.pdf) | [holding.tex](holding.tex) |
+| Can the rhythm stop and the difference hold? | [6 pages](pause.pdf) | [pause.tex](pause.tex) |
 
 Three identical leaves have two ordered binary groupings. The device reads an interval of length two as an instruction to open a pair and an interval of length one as a request for a fresh leaf. It finishes a pair as soon as both children exist. The two histories issue the same numbers of short and long waits, in a different order.
 
@@ -27,7 +32,30 @@ The paper starts with a tree. How could a first grouping form if the objects car
 2. **Stopping gain updates, pages 3–6.** In six of eight first routings of a triangle, a cell fires again at $12.2983507\ldots$ after the common firing. Keep all pulses in transit. Freeze the gains before $t_*=12.3103785\ldots$ and activity ends. Freeze them later and every allowed continuation is sustained. Theorem 1 treats the threshold tie separately.
 3. **Which repetition, page 7.** With reciprocal gains starting at $0.30$, the third miss raises each gain past the one-pulse threshold after the pulse expires. Freeze the gains there. Withhold launch four and the pair stays silent. Supply it and the exchange continues without further input. Theorem 2 gives the count as a function of the starting gain.
 4. **Saturation, pages 8–9.** Proposition 3 gives an infinite trajectory on which every feedback gain and recovery rate stays below its cap. The example uses a specified routing sequence. The probability of eventual saturation under independent routing remains open.
-5. **Subjective experience, page 10.** The onset hypothesis distinguishes a first return, a capacity acquired in silence and an active loop that sustains itself. The interventions separate those events. Identifying any of them with experience would require independent evidence.
+5. **Rereading, page 10.** A trace could form in silence and later be used to construct a present episode. The next two notes ask which effects of earlier interactions survive when activity continues or stops. Identifying a subjective episode requires independent evidence.
+
+## What survives a change of activity?
+
+Two cells fire together in one history and $0.20$ time units apart in the other. The mean firing date is the same. A reader sees only the current pair, with no names or absolute time origin. It can measure the gap. Both notes use this test.
+
+| Intervention | Does the rhythm continue? | Can the two histories be distinguished? |
+| --- | --- | --- |
+| Equal delays after the first pair | Yes | Yes. The leading cell alternates and the gap is preserved. |
+| Uncorrected delay errors of at most $0.01$ per link | Yes on the collision paths | The gaps can coincide at the fifth renewal and remain equal. |
+| Delete every pending arrival, then give a common restart | Only after the restart | The original pair restarts in synchrony in both cases. |
+| Send one extra copy per cell before the cut and allow the gain write to finish | Only after the restart | The same signal recovers the original gap after any wait at rest. |
+
+### The robot continues. What holds?
+
+In the [timing theorem on pages 5–6](holding.pdf#page=5), each link can correct its delay by at most $r$ before an error of at most $\varepsilon$ acts, with $r+\varepsilon\le 0.10$. The controller can compare both dates of the current pair. A single rule can preserve the distinction indefinitely exactly when $r\ge\varepsilon$. Below this boundary, the guarantee through $n$ renewals is equivalent to $4n(\varepsilon-r)+2r<0.20$. The correction is a specified link rule. Its emergence through training remains open.
+
+[Page 7](holding.pdf#page=7) changes two pending arrival dates during a common closure. Two copies of the same initial history then settle into different rhythms. A later rhythm can identify the maintained relation even when its origin cannot be verified.
+
+### Can the rhythm stop and the difference hold?
+
+The [restart experiment on pages 2–4](pause.pdf#page=2) uses one additional echo per cell with a calibrated delay. At the cut both spare gains are still equal. During the ensuing silence the first local reopening allows one gain to change in the staggered case. Blocking this write restores synchrony in both histories. Allowing it to finish preserves the distinction through repeated cuts and identical restarts.
+
+The [triangle experiment on page 5](pause.pdf#page=5) uses the original two delays and no extra route. After the first relaunch clears residual charge, the same read protocol gives firing spreads of $0$ and approximately $0.147469$ according to the initial routing.
 
 ## Reproduction
 
@@ -74,10 +102,31 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode onset.tex
 
 The native runs sample finitely many future delays. The claims for all continuations and for infinite time depend on the arguments in the companion.
 
+### Timing and interruption
+
+The new scripts run the analytic checks with the standard library. The recorded outputs also include the native simulations. Use the same checkout and dependencies as above.
+
+```sh
+set -e
+cell=../../learning-manufacture/dichotomy/read-at-entry/cell.py
+for name in holding pause
+do
+    python3 -B "$name.py" --cell "$cell" > "actual-$name.txt"
+    diff -u "$name.txt" "actual-$name.txt"
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$name.tex"
+    pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode "$name.tex"
+done
+```
+
+- [holding.py](holding.py) checks 5,151 pairs of timing bounds with rational endpoints. Ten native runs cover 260 return firings, including an exchange of schedules, a collision, correction and two interventions during closure. Twenty additional probes test the response of a fresh cell. [Recorded output](holding.txt).
+- [pause.py](pause.py) checks the gain write, reversed firing order, removal of the extra copy, partial and blocked writes, delay variations and repeated restarts after waits of 0, 30 and 300 time units at rest. The two triangle histories use identical relaunches. [Recorded output](pause.txt).
+
 ## Scope
 
 The model assumes exact symbol decisions given the perturbed state, distinguishable waits, and reliable parser control. The error budget shrinks with size. Unbounded temporary depth is allowed. General existence does not imply a finite parameterization. The tests illustrate the arguments, and do not certify them. No Lean formalization is included.
 
 The observable history in the main paper is an ordered tree. Its results address reproduction and distinguishability after an initial grouping. The companion supplies an anonymous starting rule in the exact example. Its separate cell experiments use specified port gains, delays and launch pulses. Deriving the parser from the cell equations and identifying a criterion for subjective experience remain open. The prior work notes concern the main paper.
 
-Nicolas Breuillaud coordinates Kernel R and posed the questions about grouping, memory, rereading and the onset of experience. ChatGPT (OpenAI) developed the models and proposed proofs, wrote the papers and code, and reviewed prior work for the main paper.
+## Research roles and AI use
+
+Nicolas Breuillaud coordinates Kernel R and posed the questions about grouping, rereading, the onset of experience and what can hold through an interruption. ChatGPT (OpenAI) developed the models and proposed proofs, wrote the papers and code, ran the checks and reviewed prior work for the main paper. Independent review is welcome.
