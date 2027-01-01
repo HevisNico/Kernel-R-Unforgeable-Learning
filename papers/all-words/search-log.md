@@ -1,6 +1,6 @@
 # Search record
 
-**31 December 2026 · Targeted comparison for independent review**
+**Updated 1 January 2027 · Targeted comparison for independent review**
 
 ## Inside Kernel R
 
@@ -41,5 +41,12 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Revisited [Xiao and Huang, Section 4](https://arxiv.org/pdf/2612.38952) for the segment lengths, minority branch argument, eight filters and use of three disjoint coordinate sets. Sections 23–26 of the joint note allow nonzero diagonal matrices of bounded rank in place of unrestricted splicing. The proof uses products of rows for the multiplicity estimate and conditional mutual information for the last counting step.
 - Compared [Amarilli et al. on knowledge compilation and width](https://pierre.senellart.com/publications/amarilli2019connecting.pdf). Whole-class checks in Sections 11–15 allow hidden variables and depend on the pair of gate identities and their observed values. Section 27 imposes a separate restriction on multiplication gates.
 - Checked the [small-set expansion estimate in O'Donnell, Chapter 9](https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf). With bit-flip probability $p$, the correlation parameter is $1-2p$. Section 16 applies the estimate to each individual signed pair and then truncates the entropy sum.
+
+## Grouping and simultaneous questions
+
+- In [the grouping paper of #175](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f222e0db2fac1cd4020c4928d85cbb05c5de11dc/papers/recursive-timing/paper.tex) a common apparatus serves several possible trees. In [the recognition paper, Section 5](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/f222e0db2fac1cd4020c4928d85cbb05c5de11dc/papers/recursive-timing/recognise.tex), a shuffle changes the available arrangement information. These observations motivated fixing the circuit before the grouping. No numerical threshold from those models is used.
+- Used [the return comparison of #177, pages 4–6](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/01ccd2ec320c5ffe348b90a1633a363a7daf986d/papers/return-continuity/continuity.tex) for the independent exchange and the exact relative entropy identity. Compared [Corollary 11 in #173](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a01b1781cc746a4477a15ae530973d94900dfa15/papers/opposite-influence/paper.tex) on selecting answers to several requests given a common record.
+- Compared random projections as used in [Rossman, Servedio and Tan](https://arxiv.org/abs/1504.03398). The comparison matrices here retain single changes from before the identification. The count of a sublist of first changes does not require the grid or branching-program bound in the earlier notes.
+- Checked the [weighted set cover argument](https://www.cs.ucr.edu/~neal/publication/Young16SetCover.pdf) and [Chvátal's paper](https://pages.cs.wisc.edu/~cs787-1/Chvatal.pdf). Section 19 gives the short harmonic sum proof used for question supports. Compared [Bukh and Cox on the fractional Haemers bound](https://arxiv.org/abs/1802.00476). The parameter here assigns fractional weights to subsets of a specified support, using exact-support rank as their cost.
 
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.

@@ -1,6 +1,6 @@
 # Small circuits and costly rejections
 
-**Kernel R · 31 December 2026 · Research notes for independent review**
+**Kernel R · Updated 1 January 2027 · Research notes for independent review**
 
 [Main paper, 21 pages](paper.pdf) · [LaTeX](paper.tex) · [What every membership circuit must do, 14 pages](circuits.pdf) · [LaTeX](circuits.tex) · [Layout](layout.tex)
 
@@ -11,6 +11,8 @@
 [Which gates does a proof use?](active.pdf) (22 pages) · [LaTeX](active.tex) · [Checks](verify-active.sh) · [Results](active-checks.txt)
 
 [Which gate, and what value?](joint.pdf) (29 pages) · [LaTeX](joint.tex) · [Checks](verify-joint.sh) · [Results](joint-checks.txt)
+
+[Who chooses the grouping?](grouping.pdf) (21 pages) · [LaTeX](grouping.tex) · [Checks](verify-grouping.sh) · [Results](grouping-checks.txt)
 
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
@@ -122,6 +124,26 @@ For a record with $o(m)$ bits of information, some such tensor has exponential o
 
 **The remaining issue.** Taking blocks of order $\log m$ costs polynomial overhead. Large tensor rank can coexist with that overhead. For a constant programmed question the projected test itself has a polynomial-size circuit. The lower bound for unrestricted size on the full connected promise remains open.
 
+## Who chooses the grouping?
+
+[The new note](grouping.pdf) fixes the circuit first. On a word where changing any single data bit reverses the answer, pair the $m$ data positions uniformly at random. Identify the two vertices of each pair in an actual proof. The proof and the names of the gates to remove can depend on the pairing. Require that after removal no component contain two different pairs. The circuit still has to answer all original single-bit changes.
+
+With no deleted pairs, [Theorem 5 of the grouping note](grouping.pdf#page=8) gives the following sharp lower bounds up to $o(m)$ for almost every pairing. They hold for every proof, for the number of removed names, and for both ranks of the single-change matrices over every field. The exponents allow subpolynomial factors in the size budget.
+
+| Size at most $m^{c+o(1)}$ | Required rank | Leading information cost at the optimum |
+| --- | --- | --- |
+| $1\le c<2$ | $m/2$ | $0$ |
+| $2\le c<3$ | $m/3$ | $(m/3)\log_2 m$ |
+| $3\le c$ | $m/4$ | $(m/2)\log_2 m$ |
+
+The information is about the grouping at a fixed input. All candidate gates can be true. One equivalent circuit chosen before the pairing attains these rates on the projection, given an original circuit within budget. The transformation preserves all physical words.
+
+- [Pages 3–9](grouping.pdf#page=3) connect the test to the original Theorem 5 and count only the gates that first see many changes. For growing class sizes and $q/k=m^{\alpha+o(1)}$ with fixed $\alpha>0$, sublinear rank on a sufficiently large fraction of groupings forces superpolynomial size. Here $q$ counts classes and $k$ limits classes per component.
+- [Pages 10–16](grouping.pdf#page=10) give matching catalogues, an independent exchange test and a bound on serving multiple requests from one observation.
+- [Pages 17–20](grouping.pdf#page=17) allow the question to be split across both sides of the matrix. With one class per component the rank is at least $2^q$ times the minimum rank of a matrix with the prescribed question support, even when the record is hidden.
+
+The restriction on cuts matters. The rank for the allocation of checks can already be exponential for parity. The lower bound on unrestricted circuit size on the connected promise remains open.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -152,13 +174,14 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The build checks all six manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping note adds three checks. The build checks all seven manuscripts.
 
 ~~~sh
 sh verify.sh
 sh verify-sharing.sh
 sh verify-active.sh
 sh verify-joint.sh
+sh verify-grouping.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py

@@ -1,0 +1,992 @@
+\newcommand{\papertitle}{Who chooses the grouping?}
+\input{layout}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\pr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/#1}{#2}}
+\newcommand{\joint}{\emph{Which gate, and what value?}}
+\newcommand{\stamp}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 1 January 2027}}
+\stamp
+\fancypagestyle{first}{\fancyhf{}\ft\stamp\renewcommand{\headrulewidth}{0pt}}
+\hypersetup{pdfsubject={Proof cuts after regrouping data, gate identities and simultaneous questions}}
+\linespread{1.28}
+\setlength{\parskip}{7pt}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Who chooses the grouping?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 1 January 2027}\par
+\vspace{2pt}
+\sect{Abstract}
+Fix a Boolean circuit. Pair the $m$ data positions uniformly at
+random. In a proof of the actual answer, identify the two data
+vertices in each pair. The proof may be chosen after the pairing.
+How many gate names must be removed so that no two pairs remain
+connected?
+
+For size at most $m^{c+o(1)}$, the following lower bounds hold
+up to $o(m)$ for almost every pairing. They apply simultaneously
+at every fully sensitive word in a prescribed family of
+$2^{O(m)}$ experiments and to every proof. They even hold
+for two matrix ranks over arbitrary fields.
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Size exponent & $1\le c<2$ & $2\le c<3$ & $3\le c$\\
+\midrule
+Required rank & $m/2$ & $m/3$ & $m/4$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We attain the constants by recompiling the circuit before
+seeing the pairing. On the connected promise of Theorem~5 of
+\emph{Small circuits and costly rejections}, all candidate gates
+can even have the same value on all sampled words.
+
+\section{Two further consequences}
+
+Larger groups give a superpolynomial size bound under a
+sublinear rank hypothesis. Exchanging gate names at a fixed
+word can cost order $m\log m$ bits even though all gate values
+stay fixed. For questions split across a matrix, we prove a
+product bound allowing different proofs and groupings for
+different questions.
+
+\boxline{The cut requirement is essential. The sharp rates can
+already occur for parity. The argument leaves unrestricted
+circuit size on the connected promise open.}
+
+\pg{The circuit is fixed first}
+
+Use a Boolean circuit of $s$ binary AND and OR gates with
+signed wires. If necessary add a fresh gate taking the AND
+of two copies of the signed output. Write $S=s+1$ and fix a
+topological order. On a given word let $x_1,\ldots,x_m$ be
+data bits. A bit can have several designated physical copies
+with prescribed signs. Distinct bits use disjoint sets of
+copies. Other inputs are held fixed.
+
+For each $i$ let $x^i$ change just bit $i$, including all
+its copies. Our sole functional hypothesis for the counting
+argument is that all $m$ changes reverse the answer. We
+allow a family of at most $2^{O(m)}$ such experiments with
+different data and auxiliary settings on the same circuit.
+Fix that family before drawing the grouping.
+
+\sect{Proofs and identifications}
+
+Start at the actual output. At an AND returning one or an
+OR returning zero take both children. Otherwise take one
+child forcing the answer. Pass signs to the requested values.
+An occurrence can serve several parents. Copies of the same
+gate may use different justifications. Omit constant leaves
+and identify data leaves by bit across all copies and signs.
+
+Let $m=qr$. Draw a uniformly random map $\pi:[m]\to[q]$
+with exactly $r$ preimages of each label. Identify the data
+vertices carrying the same label. The resulting graph is
+undirected for the purpose of connectivity. All data bits
+occur, since otherwise their single changes would preserve
+the proof.
+
+A cut deletes all occurrences of some active gate names $D$,
+including the output, and a set $A$ of at most $\gamma q$
+labels for fixed $0\le\gamma<1$. Success means that each remaining
+component contains at most $k$ distinct labels.
+
+\boxline{The circuit precedes $\pi$. The word, proof, $D$ and
+$A$ may follow it. The identification is a test of the proof.
+The circuit remains responsible for all original single-bit
+changes, even when those changes break the grouping.}
+
+\pg{One connected set in the original host}
+
+On the host of \pr{170}{Two projections of the same memory test},
+write $N$ for the physical port count and $n$ for the number
+of vertices of the cubic base. We apply Theorem A of
+\emph{Correct only on the promise}. For $m=\Theta(N/\log N)$
+with a sufficiently small coefficient, take any question
+$Q(z)=[\exists w\ V(z,w)]$ with verifier size $O(m)$ including
+inputs. Let $P$ denote parity. Use the predicate
+\[
+ F(x,z,p,a)=
+ \begin{cases}
+ Q(z)&p=P(x),\\
+ 1-a&p\ne P(x).
+ \end{cases}                                                     \tag{1}
+\]
+It has a verifier of size $O(m)$. The entire cube maps by
+literals into $\Pi_n$, hence into $\Pi_j$ for $1\le j\le n$
+on the same connected set of full variables. Each data bit
+uses eight dedicated ports. Every rejection has residual
+cost $2^{\Theta_{\mathbb K}(N)}$ over any fixed finite field
+$\mathbb K$.
+
+Sample at $p=P(x),\ a=Q(z)$. Every single change of $x$
+at fixed $z,p,a$ reverses the answer. The choice of $a$ serves
+only for the analysis. Either display on valid data evaluates
+the programmed predicate. One can retain the extra test
+$y=h(x)$ of \joint{} by using the first case only when both
+tests pass. No property of $h$ beyond verifier size is needed.
+
+\sect{What a grouping means on the ports}
+
+At a fixed word $x$ one can use the further literal projection
+$x_i\mapsto x_i\oplus w_{\pi(i)}$ at $w=0$. Each label is a
+new source shared by $r$ bits. We keep the original gates and
+follow a proof in the given circuit. The single changes for
+the rank test come from the original projection. For instance
+with $r=2$, changing one $w$ bit alone preserves parity.
+
+\boxline{Thus correctness only on the further projection
+would be insufficient. Every circuit correct on the promise
+of Theorem~5 meets the original requirement.}
+
+\pg{Which gate first sees a change?}
+
+At the fixed word let $v_g$ denote the actual value at gate
+$g$. For each $g\in D$ put
+\[
+ H_g=\{i:g(x^i)\ne v_g\},\qquad
+ S_g=H_g\setminus\bigcup_{h\in D,\ h<g} H_h .
+\]
+The nonempty $S_g$ partition $[m]$ since the output changes
+on every row. Call their gates pivots and their number $t$.
+All sets here refer to single changes.
+
+\sect{Two comparison matrices}
+
+On rows $i$ and columns $g\in D$ use
+\[
+ L(i,g)=g(x^i)-v_g,\qquad
+ B(i,g)=[\widehat g(x^i)\ne v_g].
+\]
+In the second matrix replace outgoing values of $D$ by $v$
+and evaluate gate $g$ from its two inputs before replacing
+its own value. Write $d_L,d_B$ for their ranks in any field.
+These rows also occur in the two larger matrices of \joint{}
+on all opposite answers in the slice.
+
+\key{Lemma 1.}
+For each pivot take one row in $S_g$. In the order of the
+pivots the two resulting square submatrices are upper
+triangular with diagonal entries $\pm1$ or $1$, respectively.
+Consequently
+\[
+                 t\le\min(d_L,d_B)\le\max(d_L,d_B)\le |D|.     \tag{2}
+\]
+Indeed all earlier claims in $D$ agree on that row, so replacing
+them preserves the computation through $g$.\proofend
+
+\sect{Why a pivot contributes at most two pieces}
+
+If both proof children are required, divide $S_g$ according
+to the first signed input wire whose value changes, with a
+fixed priority. Otherwise leave it as one piece. In the latter
+case every possible forcing child at $x$ must change on every
+row of $S_g$.
+
+\boxline{These pieces are determined by the pivot list and
+the input, before choosing any proof occurrences. In particular
+there is no charge for the number of copies of a gate.}
+
+\pg{Following a piece through a proof}
+
+\key{Lemma 2.}
+In any proof using $D$, all indices of one piece whose labels
+are outside $A$ lie in a single remaining component, when
+there are any.
+
+Take one occurrence of the pivot. Follow the specified child
+in the two-child case, and the chosen forcing child otherwise.
+Stop the child proof at the next occurrences of $D$ and at
+data leaves. For $i$ in the piece, every stopped gate is
+earlier in $D$ and agrees on $x^i$. If the truncated proof
+did not use bit $i$, every remaining leaf would agree too.
+This contradicts the change on the signed child wire.
+
+Thus each such bit can be reached from this child without
+crossing another occurrence of $D$. Data are terminal in
+the directed proof, so deleting other data vertices cannot
+break these paths. Identifying the data vertices preserves
+them.\proofend
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,every node/.style={font=\small}]
+\node[draw=rust,rounded corners=3pt,text=rust,inner sep=5pt] (g) at (0,0) {Deleted pivot $g$};
+\foreach \x/\n/\lab in {-2.6/a/First child,2.6/b/Second child}{
+ \node[draw=teal,fill=mist,rounded corners=3pt,inner sep=5pt] (\n) at (\x,-1.3) {\lab};
+ \draw[slate,dashed,->] (g)--(\n);
+}
+\foreach \x/\n/\i in {-3.7/a/1,-2.6/a/2,-1.5/a/3,2/b/4,3.2/b/5}{
+ \node[draw=linec,circle,inner sep=3pt] (x\i) at (\x,-2.7) {$x_{\i}$};
+ \draw[teal] (\n)--(x\i);
+}
+\end{tikzpicture}
+\end{center}
+\scap{One pivot, two pieces. Deleting the pivot allows the two
+children to be separate. Requiring all five positions to remain
+together would give an incorrect exponent.}
+
+\sect{A first consequence}
+
+When $k=1$ each pivot can account for at most $2r$ surviving
+indices. This alone gives $t\ge(q-|A|)/2$. For pairs it gives
+$m/4$ when $\gamma=0$, with no dependence on size. We next
+count which pieces a circuit can supply after the grouping
+is revealed.
+
+\pg{Counting a sublist without naming the other gates}
+
+A surviving position has label outside $A$. From any successful
+cut retain an arbitrary sublist of $p$ pivots. Let $M$ be the
+number of surviving positions in their sets $S_g$. Other
+pivots might have been interleaved with these $p$ gates.
+
+\key{Lemma 3.}
+For a fixed experiment the probability of some such cut and
+sublist with specified $p,M$ is at most
+\[
+  \mathrm e^m 2^m\binom Sp \,L_0^{q+2p}
+                     (2k/q)^M,\qquad L_0=\lceil q/k\rceil+1.     \tag{3}
+\]
+When $k=1$ the last two factors may be replaced by $q^{2p-M}$.
+
+For the specified gate names $J$ in order, form
+\[
+             K_g=H_g\setminus\bigcup_{h\in J,\ h<g}H_h .
+\]
+They are disjoint and $S_g\subseteq K_g$ for $g\in J$. One
+subset of $[m]$ thus specifies the surviving positions of
+all selected $S_g$ at a total cost of at most $m$ bits.
+The split between children uses Section~4 on these positions.
+
+Accumulate remaining components until reaching at least $k$
+labels, then start a new group. At most $L_0$ groups suffice
+and each has at most $2k$ labels. Give the labels in each
+group a common colour. Assign deleted labels to any colours
+with spare capacity. There are enough slots since $2k L_0\ge q$.
+
+Each of at most $2p$ pieces has one colour by Lemma~2.
+There are at most $L_0^{q+2p}$ colour choices. This leaves
+at most $(2k)^M q^{m-M}$ maps. Divide by the number
+$m!/(r!)^q\ge(q/\mathrm e)^m$ of balanced maps. For $k=1$
+use the actual labels as colours, requiring no table of
+label colours and allowing one choice per constrained position.
+Union over the lists and subsets proves (3).\proofend
+
+\pg{An exact threshold for large pivots}
+
+Consider either of the following regimes, with $q\to\infty$.
+\begin{itemize}
+\item Fixed $r\ge2$ and $k=1$. Put $\alpha=1$.
+\item Growing $r$ with $q=o(m)$ and
+$q/k=m^{\alpha+o(1)}$ for fixed $0<\alpha\le1$.
+\end{itemize}
+Let $c\ge1$ be fixed and suppose $S\le m^{c+o(1)}$. Set
+\[
+                    b=2+\left\lfloor(c-1)/\alpha\right\rfloor .
+                                                                    \tag{4}
+\]
+For fixed $r$ cap $b$ at $2r$. A large pivot has more than
+$b$ surviving positions in $S_g$.
+
+\key{Theorem 4.}
+For every fixed $\eta>0$, except with probability
+$2^{-\Omega_\eta(m\log m)}$ over the grouping, the large
+pivots together account for fewer than $\eta m$ surviving
+positions. This holds simultaneously in all experiments of
+Section~2 and for every successful proof cut.
+
+If the cap applies there are no large pivots. Otherwise apply
+Lemma~3 to the sublist of exactly the large pivots. We need
+only consider
+\[
+                    M\ge\eta m,\qquad (b+1)p\le M .
+\]
+Uniformly for $1\le p\le m$, the logarithm of the name count
+is at most $(c-1)p\log m+o(m\log m)$, since
+$p\log(\mathrm e m/p)=O(m)$. In the second regime
+$q\log L_0=o(m\log m)$. In both cases the logarithm of the
+bound is at most
+\[
+  \big[(c-1+2\alpha)p-\alpha M\big]\log m+o(m\log m).
+\]
+The coefficient is at most
+$-M(\alpha-(c-1+2\alpha)/(b+1))$, a strictly negative
+multiple of $M$ by (4). Summing over $p,M$ and over the
+experiments gives the result.\proofend
+
+\boxline{Naming just the large pivots makes the integer in (4)
+possible. Counting a full cut would charge the small pivots
+as well. All logarithms are binary unless marked otherwise.}
+
+\pg{The rank as a function of size}
+
+Define a rate $\theta$ as follows. In the growing regime
+or for $b\le r$, put $\theta=1/b$. For fixed $r<b\le 2r$ put
+\[
+        n_0=1+\left\lceil\frac{r}{b-r}\right\rceil,\qquad
+        \theta=\frac{n_0-1}{rn_0}.                               \tag{5}
+\]
+
+\key{Theorem 5.}
+With probability tending to one the following bounds hold
+simultaneously for all the experiments and cuts of Theorem~4,
+over every field
+\[
+      |D|,\ t,\ d_L,\ d_B\ \ge\ (1-\gamma)\theta m-o(m).         \tag{6}
+\]
+For any fixed linear slack the exceptional probability is
+$2^{-\Omega(m\log m)}$. Sections~10--12 attain (6) up to
+$o(m)$ under the same exponent budget, starting with any
+circuit of that budget correct on (1).
+
+In the first case simply count the surviving positions outside
+large pivots, using Theorem~4 and then Lemma~1. In the second
+case make a multigraph with a vertex for each surviving label
+and one edge per nonempty surviving pivot. Its endpoints are
+the labels it uses, with a loop for one label. There are at most
+two by Lemma~2. Mark every endpoint of a large pivot.
+
+A connected component with $n'$ vertices and $e'$ edges
+has $e'\ge n'-1$. If unmarked, $b e'\ge rn'$ since every
+position of its labels must be covered within the component.
+If $e'=n'-1$ this gives $n'\ge n_0$. Thus every unmarked
+component has $e'\ge(1-1/n_0)n'$. Each marked component
+loses at most one edge from this estimate. Their number is
+at most the number of positions charged to large pivots.
+Sum and use Theorem~4 with arbitrarily small fixed slack.
+Taking a sequence of slacks tending to zero sufficiently
+slowly gives the stated $o(m)$ form.\proofend
+
+\scap{At $r=3$ and $b=5$, three labels require at least two
+pivots. The rate is $2/9$, strictly above $1/5$. For pairs the
+three rates in the abstract follow immediately.}
+
+\pg{A sufficient condition for superpolynomial size}
+
+The finite estimate has a consequence even without a prescribed
+size exponent. Suppose some successful cut has $t\le T$ for
+at least a fraction $\lambda>0$ of all balanced groupings.
+We allow the experiment to depend on the grouping. Apply
+Lemma~3 to the full pivot list, so $M\ge(1-\gamma)m$.
+For $1\le T\le\min(m,S)$ in either regime of Section~7,
+\[
+ T\log(\mathrm e S/T)\ \ge\
+   \big((1-\gamma)m-2T\big)\log(q/k)
+           +\log\lambda-o(m\log m).                            \tag{7}
+\]
+Indeed $\sum_{p\le T}\binom Sp\le(\mathrm e S/T)^T$,
+the sum over possible $M$ costs $O(\log m)$ bits and the
+experiment choice costs $O(m)$. For fixed $r$ use the sharper
+form of (3).
+
+\key{Corollary 6.}
+In the growing regime, if $T=o(m)$ and
+$\lambda\ge2^{-o(m\log m)}$, then
+\[
+ S\ \ge\ (T/\mathrm e)\,m^{(\alpha(1-\gamma)-o(1))m/T}.
+\]
+It suffices to have either matrix rank at most $T$ in any
+field, by (2). In particular $T=O(m/\log m)$ implies
+$S\ge2^{\Omega((\log m)^2)}$. Since $m=\Theta(N/\log N)$,
+this is superpolynomial in the number of physical ports.
+
+\sect{Why a width estimate alone does not give the hypothesis}
+
+Theorem~10 of \emph{Which gates does a proof use?} permits
+one true gate per block of a partition chosen when the circuit
+is built. Subsequent identification can join many blocks.
+A deletion leaving small components before identification
+need not succeed afterwards. Even an unfolded proof of small
+treewidth can use a large number of different bags to obtain
+components as small as required here.
+
+\sect{Reversing the order of choice}
+
+For example, let $q=r=\sqrt m$, $k=1$, $\gamma=0$, $c=2$.
+If the grouping is known at construction time, divide each
+class into fixed blocks of at most $\lfloor\log m\rfloor$
+positions. Use all assignments on each block as in Section~10.
+The extra cost is $O(m^2)$ and $O(m/\log m)$ names suffice
+for every sample. When the same size budget must be fixed
+in circuitry before the grouping, (4) gives $b=4$. Almost
+every grouping then requires rank at least $m/4-o(m)$.
+
+\boxline{For fixed $r$ and $k=1$, sublinear $T$ is impossible
+irrespective of size. In the growing regime the size dependence
+is genuine. Section~13 gives an example with sublinear $T$.}
+
+\pg{Recompiling before the grouping is known}
+
+We construct a catalogue of entries. A nonsingleton entry
+uses two disjoint nonempty sets $U,V$ of positions. Build all
+assignments on $U\cup V$. A singleton entry uses one position.
+For an assignment, $M_U,M_V$ are conjunctions specifying all
+eight physical readings per bit. In the simple data model one
+literal per bit suffices.
+
+Keep an untouched copy of the original circuit $C$, take one
+physical literal displaying $a$, and compute $G=[C=a]$.
+For each assigned pair and singleton respectively build
+\[
+       R=(M_U\lor G)\land(M_V\lor G),\qquad R=M_U\lor G .       \tag{8}
+\]
+Use fresh roots for distinct entries. All roots are true at
+every sample in Section~3.
+
+\sect{Which occurrences can use a root?}
+
+Take two versions of $C$ in negation normal form by computing
+both signs of each gate. In the first version replace each
+signed data literal $l$ by the OR of $l$ and every root whose
+assignment specifies $l=1$. In the second use the AND of $l$
+and the complements of all roots specifying $l=0$. Reuse
+the resulting decoders. Select the versions by
+$(a\land C_1)\lor(\neg a\land C_0)$.
+
+If $G=0$, a true root forces each of its specified literals
+to the prescribed value, even on inconsistent displays.
+Thus the raw literals give exact decoding. If $G=1$ and
+$a=1$, the selected version was true and the replacements
+can only increase. For $G=1$ and $a=0$ it was false and they
+can only decrease. This preserves $C$ on all $2^N$ words.
+
+\sect{Choosing the proof}
+
+Cover surviving positions by disjoint entries so that each
+side lies in one colour of at most $k$ labels. Use each actual
+assignment, proving its root through the minterms. A one-proof
+uses only true literals, a zero-proof only false ones. Both
+can take the indicated roots. On deleted labels use the raw
+literal. The unused version can be dismissed by the selector.
+Deleting the roots and output now suffices. For bounded entry
+size the overhead per unassigned entry is constant.
+
+\pg{A catalogue for growing classes}
+
+Let $L_1=\lceil q/k\rceil$ and group the labels arbitrarily
+into $L_1$ colours with at most $k$ labels per colour. Fix
+$b$ from (4). We need entries with $b-1$ positions of the
+same colour on one side and a single free position on the
+other.
+
+\key{Lemma 7.}
+There is a list of $m^{1+o(1)} L_1^{b-2}$ ordered $b$-tuples
+of distinct positions such that any colouring with $L_1$
+colours and any remaining set of at least $\delta m$
+positions have such a tuple inside the set, where
+\[
+                   \delta=\max\{1/\log m,\sqrt{L_1/m}\}=o(1).
+\]
+
+Take a uniform ordered tuple. In the remaining set, colours
+with fewer than $2b$ positions together account for at most
+$2bL_1=o(\delta m)$. For each other colour of size $n_j$
+the number of choices of the first $b-1$ positions is at
+least $(n_j/2)^{b-1}$. Convexity, followed by at least
+$\delta m/2$ choices for the last position, gives success
+probability at least
+\[
+                         c_b\,\delta^b L_1^{-(b-2)}
+\]
+for a constant $c_b>0$. There are at most $(2L_1)^m$
+colouring and set pairs. A union bound shows that
+\[
+           O_b(m\log m\,\delta^{-b}L_1^{b-2})
+\]
+independent tuples suffice to make the probability of
+missing any pair less than one.\proofend
+
+Delete $\lfloor\gamma q\rfloor$ labels. Repeatedly remove
+an available tuple and use singletons for the final fewer
+than $\delta m$ positions. This needs at most
+$(1-\gamma)m/b+o(m)$ entries, including rounding of labels.
+Section~10 uses $O(s_0)+m^{1+\alpha(b-2)+o(1)}$ gates
+starting from size $s_0$. This fits the budget since
+$1+\alpha(b-2)\le c$.
+
+\boxline{One nonuniform circuit serves all groupings. The
+choice of entries can change with the grouping. The catalogue
+itself is chosen once.}
+
+\pg{The arithmetic of fixed class sizes}
+
+For fixed $r$ and $k=1$ first plan pieces without restricting
+the catalogue. If $b\le r$, concatenate the surviving classes
+and cut into consecutive intervals of $b$ positions, leaving
+$O(1)$ positions. An interval meets at most two classes.
+If it meets just one, split it into sizes $1,b-1$.
+
+If $b>r$ use paths on $n_0$ classes with $d=b-r$. For
+edge $j=1,\ldots,n_0-1$, take $r-(j-1)d$ positions from
+class $j$ and $\min(jd,r)$ from class $j+1$. The last
+edge finishes the last class. Each edge uses at most $b$
+positions and every class is exhausted. Fewer than $n_0$
+classes remain outside paths. This attains the count from
+(5) up to $O_r(1)$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \x/\name in {0/I,3.8/II,7.6/III}{
+ \node[text=navy] at (\x+1,0) {Class \name};
+ \foreach \i in {0,1,2}{
+  \pgfmathtruncatemacro{\idx}{3*\x/3.8+\i+1}
+  \ifnum\idx<6\def\clr{teal}\else\def\clr{rust}\fi
+  \node[draw=\clr,fill=\clr!7,rounded corners=2pt,minimum size=18pt] at (\x+\i,-.85) {$\idx$};
+ }
+}
+\draw[teal,line width=1.2pt] (-.33,-1.37)--(5.13,-1.37) node[midway,below]{First entry, $3+2$};
+\draw[rust,line width=1.2pt] (5.47,-1.37)--(9.93,-1.37) node[midway,below]{Second entry, $1+3$};
+\end{tikzpicture}
+\end{center}
+\scap{A path for $r=3$ and $b=5$. The second entry has room
+for one more bit but cannot reach another class.}
+
+\sect{Reassigning the partners}
+
+For each ordered size type $(a_1,a_2)$ in this plan choose
+$O_b(m^{a_1+a_2-1}\log^3 m)$ random disjoint pairs of subsets
+of the indicated sizes. For any two lists of disjoint pieces,
+all mutually disjoint, with at least $m/\log m$ pieces per list,
+one draw hits their product with probability at least
+$\Omega_b(m^{2-a_1-a_2}/\log^2 m)$. There are at most
+$2^{O_b(m\log m)}$ list pairs. A union bound gives a catalogue
+hitting them all.
+
+Pair the two lists of each type greedily until fewer than
+$m/\log m$ remain per side. The two sides of an entry can come
+from any classes. Use singletons for the $o(m)$ leftovers.
+The cost is $O(s_0)+m^{b-1+o(1)}$, as required.
+
+\pg{Sharpness and several scales}
+
+\key{Theorem 8.}
+Given a circuit of size at most $m^{c+o(1)}$ correct on the
+projection of Section~3, there is an equivalent circuit in
+the same exponent budget with a successful cut satisfying
+\[
+           |D|\le(1-\gamma)\theta m+o(m)
+\]
+for every grouping and every sample. Every catalogue root
+is true on all these samples. The circuit agrees with the
+original on the entire physical cube.
+
+Sections~10--12 construct it. The data used in the original
+proof include every position by sensitivity. One can unfold
+above the selected roots and use separate occurrences below
+them. After the cut, every surviving data component is confined
+to one colour. The output adds one name. This proves the
+claim and, by (2), attains the bounds for both ranks.\proofend
+
+\sect{Using more than one scale}
+
+One can take the union of catalogues for $m^{o(1)}$ parameter
+choices with uniformly bounded entry sizes and a uniform
+exponent budget. All extra entries preserve the decoding
+argument of Section~10. For instance one can use powers of
+two for the upper bound on the number of colours in
+Section~11. Rounding up by a factor at most two changes its
+cost by a constant for fixed $b$. Summing the resource
+requirements of different groupings can thus count the same
+circuit many times.
+
+\sect{When the sublinear regime is possible}
+
+If $r\to\infty$ and $q/k=m^{\alpha+o(1)}$, build all
+minterms on sets of size at most
+$w=\min(r,\lfloor\log m\rfloor)$. For each grouping divide
+each class into pieces of at most $w$ bits and use one root
+per piece, with the guard as before. There are at most
+$m/w+q$ selected roots. This is $o(m)$, at catalogue cost
+$m^{O(w)}$. For $r\ge\log m$ the case $T=O(m/\log m)$
+of Corollary~6 has the right order in the logarithm of size
+when starting with an easy question.
+
+\boxline{The exponents in these results allow subpolynomial
+factors in size. At a threshold such as $c=2$ we make no
+claim about the optimal leading constant in the gate budget.}
+
+\pg{An exchange at a fixed word}
+
+Keep the whole input, including the question, fixed. Every
+gate in the circuit then has a fixed value. The grouping
+$\Pi$ is random. A rule chooses a signed record
+$R=(D,(v_g)_{g\in D})$ and may use fresh randomness. For a
+proposed record $r'$ ask whether some proof and deleted
+labels make it successful for $\Pi$ with $t\le T$.
+Use an independent donor record in the exchange trial.
+
+\key{Theorem 9.}
+Assume $T\le m$ and the regimes of Section~7. For any donor
+law independent of $\Pi$ the probability of passing is at most
+\[
+        \delta_T=\min\{1,\
+        2^{-((1-\gamma)m-2T)\log(q/k)+o(m\log m)}\}.           \tag{8a}
+\]
+If the ordinary rule passes with probability $p_*$, then
+\[
+              I(\Pi;R)\ \ge\ p_*\log(1/\delta_T)-1.           \tag{9}
+\]
+For certain success the final one-bit loss can be dropped.
+
+For a fixed record the pivot list is determined. Use the proof
+of Lemma~3 for the full list without the name count, allowing
+arbitrary exceptional labels. This gives (8a), uniformly in
+the record. Average over the donor law. Now take as donor
+the marginal of $R$. Relative entropy between the ordinary
+joint law and the product law is $I(\Pi;R)$. Retaining just
+the pass bit gives a lower bound by binary relative entropy,
+which implies (9).
+
+If success is certain and the donor drawn from the marginal
+of $R$ passes with probability $b_*$, the exact identity is
+\[
+       I(\Pi;R)=\log(1/b_*)+
+          D_{\rm KL}(P_{\Pi,R}\Vert P_{\rm donor\mid pass}).
+\]
+This follows by conditioning the product law on the pass set,
+as in \pr{177}{What makes the next moment mine?},
+Proposition~2.\proofend
+
+\scap{A donor may be accepted using a completely different
+proof. The estimate counts every such possibility. It charges
+dependence on the grouping and does not reward independent
+noise added to the record.}
+
+\pg{How many bits are really needed?}
+
+At the optimum number of pivots, (9) is sharp to first
+order for the recompiled circuits. Suppose that success is
+certain with
+$T=(1-\gamma)\theta m+o(m)$, rounded up if necessary. Then
+\[
+ I(\Pi;R)\ge
+   (1-\gamma)(1-2\theta)m\log(q/k)-o(m\log m).                \tag{10}
+\]
+For the converse, take $T$ to be the budget supplied by
+Theorem~8 and choose the successful entries in a fixed
+deterministic order. At a fixed word only the names
+vary. In the growing regime, put $n_b$ for the number of
+selected $b$-tuples. Among at most
+$m^{1+o(1)}L_1^{b-2}$ available tuples, the logarithm of
+the number of selections is at most
+\[
+                   (b-2)n_b\log L_1+o(m\log m).
+\]
+Indeed $\log\binom{M}{n}\le n\log(\mathrm e M/n)$ and
+$n\log(\mathrm e m/n)=O(m)$ for $n\le m$.
+The singleton choices cost at most $m$ bits. Since
+$n_b=(1-\gamma)m/b+o(m)$, the bound agrees with (10).
+
+For fixed $r$ apply the same estimate to each of the
+boundedly many types in Section~12. With $n_j$ entries of
+total length $j\ge2$ used, their total cost is at most
+\[
+                 \sum_{j\ge2}(j-2)n_j\log m+o(m\log m).
+\]
+The sum of $j n_j$ is $(1-\gamma)m+o(m)$ and the sum of
+$n_j$ is $(1-\gamma)\theta m+o(m)$. The counts themselves
+take $O(\log m)$ bits. This again attains (10), since
+$\log q=\log m-O_r(1)$.
+
+\boxline{At $r=2$, $\gamma=0$, the three leading information
+costs are $0$, $(m/3)\log m$ and $(m/2)\log m$. In the last
+two cases the entire pool of candidate values at the fixed
+word is identical across groupings. The cost resides in which
+gates are used.}
+
+\pg{One observation for several requests}
+
+The distinction in \pr{173}{When is data influence identifiable?},
+Corollary~11, also matters here. Reproducing a distribution
+of records need not provide a record for the grouping actually
+drawn. The following bound allows different valid answers
+to each request.
+
+Let $\Pi_1,\ldots,\Pi_h$ be independent balanced groupings.
+Fix the corresponding experiments in advance. A common
+observation $O$ is made, with a finite alphabet and arbitrary
+randomization. For each request, given just $O$ and public
+parameters, offer at most $M_i$ records. Each record must
+pass the test in Section~14 to serve that request. Let
+$\delta_i$ be a uniform upper bound for the pass probability
+of any fixed record for request $i$. Use (8a), or its finite
+version from the proof of Lemma~3.
+
+\key{Corollary 10.}
+The probability of serving all the requests is at most
+\[
+  \left(\sum_o\max_{\boldsymbol\pi}
+          \Pr[O=o\mid\boldsymbol\Pi=\boldsymbol\pi]\right)
+                \prod_{i=1}^{h}\min(1,M_i\delta_i).             \tag{11}
+\]
+In particular a fixed string of $u$ bits gives a first
+factor of at most $2^u$.
+
+For a fixed proposed observation $o$, the successful
+groupings lie in a product of sets of masses at most
+$\min(1,M_i\delta_i)$ by the union bound. Under the original
+independent draws their joint probability is at most the
+product. Multiply by the largest conditional probability
+of producing $o$ and sum. Independent decoder coins can
+be fixed and then averaged.\proofend
+
+For pairs with $T=m/3+o(m)$ and no deletions of labels,
+if $\log M_i=o(m\log m)$ uniformly, constant joint success
+requires $u\ge(1/3-o(1))hm\log m$. At the budget supplied
+by the $b=3$ catalogue, of additional size $m^{2+o(1)}$,
+the count in Section~15 attains this leading cost by storing
+a selection per request.
+
+\boxline{The observation in (11) is shared across the
+requests. A circuit can inspect the data again. No bound
+on storage in this observation implies the same bound on
+the size of an arbitrary circuit.}
+
+\pg{A matrix for all programmed questions}
+
+We now fix $x$, a grouping $\pi$, and the public display $a$.
+Set $p=P(x)$ in (1). Split $z=(u,v)$ between rows and columns
+and put
+\[
+         Z=\{(u,v):Q(u,v)=a\},\qquad Z\ne\varnothing .
+\]
+For each $z\in Z$ suppose there is a successful cut with
+$A=\varnothing$ and at least $h$ components containing labels.
+The proof and the cut may vary arbitrarily with $z$. One
+can always take $h=\lceil q/k\rceil$ when the cuts exist.
+
+\sect{Testing the equations}
+
+Use the child tests of Sections~9 and 19 of \joint{}.
+A proposed record claims values at named gates including
+the answer $a$ at the output. Substitute these values on
+outgoing wires. For any one packet of labels fix just the
+corresponding positions to their values in $x$. A packet
+marks a child slot of a named gate if on every completion
+of the original data its signed wire after substitution
+equals the claim at the gate. Allow the empty packet.
+
+Take the union of marks over the packets. Require both
+slots at AND with claim one or OR with claim zero, and one
+slot otherwise. Check all named gates. On a common completion
+all claims are true by induction over the gates. Thus a pass
+requires every common completion to have answer $a$.
+
+Conversely, take a true proof with a successful cut. The
+label sets of its nonempty components form a partition
+$\mathcal P_z$ of $[q]$ into parts of size at most $k$.
+Each required child proof, stopped at the next named gates,
+uses data in one component or none. It is certified by
+one packet of this partition or the empty packet.
+
+\boxline{The record may be hidden completely. A test can
+accept if \emph{some} record passes. There is no charge here
+for the number of possible identities or assignments.}
+
+\pg{Exchanging the two sides}
+
+A row carries $u$ and a list of disjoint packets of size at
+most $k$ covering a subset $S\subseteq[q]$. A column carries
+$v$ and such a list covering $[q]\setminus T$.
+Allow the empty packet on each side. All specified bits
+come from the same $x$, so overlaps are compatible.
+
+A matrix $M$ over any field can put arbitrary weights on
+these pairs, subject to two requirements.
+\begin{enumerate}
+\item Every nonzero entry passes the test in Section~17 with
+some record for that question.
+\item For every $z\in Z$ and every subcollection of its
+chosen $\mathcal P_z$, the row listing that subcollection
+and the column listing the rest have a nonzero entry. Use
+a fixed ordering of each list.
+\end{enumerate}
+One example is the indicator that some permitted record
+passes. One may also allow extra row and column indices
+carrying parts of a record. In condition 2 it suffices to
+have some choice of these indices for each split.
+
+\sect{A triangular pattern}
+
+A nonzero entry requires $z\in Z$, since $x$ is one common
+completion. It also requires $T\subseteq S$. Otherwise a
+position of a label in $T\setminus S$ could be changed while
+respecting all packets. This reverses the answer at fixed
+parity and question, contradicting soundness.
+
+Order the subsets by cardinality, breaking ties identically
+on both sides. The matrix is block lower triangular. For a
+diagonal block $S=T$ let $Z_S$ consist of the question pairs
+with at least one nonzero entry in that block. Then
+\[
+                Z_S\subseteq Z,\qquad
+           \#\{S:z\in Z_S\}\ge2^h\quad(z\in Z).                \tag{12}
+\]
+The bound counts unions of nonempty parts of a partition.
+Different questions need not use the same partitions.
+
+\scap{A variant allows packets of size $2k$ and requires
+the merged witnesses to be nonzero in condition~2. Merge
+on each side until reaching at least $k$ labels at a time,
+leaving at most $\lceil q/k\rceil+1$ packets there. Merging
+preserves the marks. The same proof applies to this variant.}
+
+\pg{A product bound with variable partitions}
+
+Work over an infinite extension of the given field, for
+instance by adjoining an indeterminate. For a support $E$
+let $\sr(E)$ be the minimum rank of a matrix nonzero exactly
+on $E$, over this infinite field. Define
+\[
+ \Phi(Z)=\min\left\{
+       \sum_{E\subseteq Z}\lambda_E\sr(E):
+       \lambda_E\ge0,\quad\sum_{E\ni z}\lambda_E\ge1
+                         \ \text{for every }z\in Z\right\}.       \tag{13}
+\]
+The weights are nonnegative real numbers.
+
+\key{Theorem 11.}
+For every matrix of Section~18,
+\[
+ \rk M\ \ge\ \sum_{S\subseteq[q]}\sr(Z_S)
+        \ \ge\ 2^h\Phi(Z)
+        \ \ge\ \frac{2^h\sr(Z)}{1+\ln |Z|}.                    \tag{14}
+\]
+
+From each diagonal block take a full-rank square minor.
+Their union is triangular in blocks with nonsingular diagonal.
+Inside one block aggregate rows with the same $u$ and columns
+with the same $v$ by generic linear combinations. For any
+present pair the sum contains distinct monomials in the row
+and column coefficients, with at least one nonzero coefficient.
+Over an infinite field one can keep all such sums nonzero
+simultaneously. Rank cannot increase. This proves the first
+inequality, and (12) proves the second by weights $2^{-h}$
+per block.
+
+For the last inequality, exact-support rank is subadditive
+under union by the same generic summation. Given a fractional
+cover of cost $W$, while $j$ cells are still uncovered there
+is a set of cost at most $W/j$ per newly covered cell.
+Indeed the weighted count of newly covered cells, summed
+over candidate sets, is at least $j$. Choose such a set.
+Summing costs over the successive cells gives at most
+$W\sum_{j=1}^{|Z|}1/j$. Subadditivity proves (14).\proofend
+
+\boxline{For $Q(u,v)=[u=v]$ on $l$-bit strings with
+$a=1$, every subset of $Z$ has rank equal to its cardinality.
+Hence $\Phi(Z)=2^l$ and the product bound is $2^{h+l}$.}
+
+\pg{When the product is exact}
+
+Take $k=1$ and no deleted labels. A successful cut now
+has one component containing each label and no other
+label. The only possible partition is the singleton
+partition. Consequently $Z_S=Z$ for every $S$ and
+\[
+                          \rk M\ge 2^q\sr(Z).                  \tag{15}
+\]
+This holds even with private choices of gate names, with
+extra labels on rows and columns, and with arbitrary
+nonzero weights on the required entries.
+
+\sect{Hiding the names completely}
+
+Use just one ordered singleton list per side for each
+subset, allowing the empty packet, with no extra indices.
+Let an entry be one if any allowed record passes the checks.
+For $z\in Z$ the singleton packets together suffice by the
+chosen proof. Repeating some of them cannot remove marks.
+When $T\subseteq S$ the two lists together contain every
+singleton. The support is therefore exactly
+\[
+                  [T\subseteq S]\,[z\in Z].                    \tag{16}
+\]
+Over the infinite field in Section~19, take the product
+of the subset indicator with an optimal weighting for $Z$.
+The subset matrix is unit triangular, so the Kronecker
+product attains (15). For the unweighted indicator the
+rank is $2^q$ times the ordinary rank of the question
+indicator, even over the original finite field.
+
+For a fixed question the same lower bound $2^q$ holds
+on a single successful record, using only its own tested
+equations and singleton packets. With $r=2$, this is
+$2^{m/2}$ even when the proof selected a different record
+for each pairing.
+
+\boxline{This is a rank of a matrix for allocating gate
+checks to packets. It differs from the physical residual
+tensor cost of a rejection. For a constant question,
+(16) has a linear-size Boolean circuit on the two subset
+masks, despite its exponential rank.}
+
+\pg{What the comparison with size permits}
+
+A circuit of size $s$ would have to be superpolynomial if
+its successful cuts met the hypothesis of Corollary~6.
+Equation (14) gives another conditional implication. If a
+matrix serving all questions can be expressed as a sum of
+at most $(s+N)^j$ separated products over a field, for
+fixed $j>0$, then
+\[
+          j\log(s+N)\ \ge\ h+\log\Phi(Z).
+\]
+Each product is a function of the row times a function
+of the column. This rules out polynomial size under that
+representation hypothesis when $h=\omega(\log N)$.
+A general Boolean circuit has no such rank guarantee, as
+(16) already demonstrates.
+
+\sect{A question can still be complete}
+
+The verifier of Section~3 can contain the universal program
+of Section~9 of \emph{Correct only on the promise}. On valid
+data either display still gives the answer. Conversely
+computing $Q$ and parity suffices on the image of (1).
+The sharp examples recompile any given circuit. They make
+no assumption that a polynomial circuit for the universal
+program exists.
+
+For example a selector can offer equality on one branch
+and a universal question on the other. The equality branch
+still contributes its exponential factor in (14) by restricting
+the rows and columns. Equality alone has linear circuit size.
+
+The lower bound for regrouping uses only single changes.
+In particular its proof is unchanged on setting $Q$ to a
+constant. A proof of unrestricted superpolynomial size would
+have to exploit a further property of the questions or the
+host. Even charging all the information in (10) is compatible
+with polynomial size.
+
+\sect{Where the questions came from}
+
+The distinction between fixed hardware and changing groups,
+and between arrangements and counts, is motivated by
+\pr{175}{the papers on recursive timing}. The independent
+exchange in Section~14 uses \pr{177}{the return comparison}.
+Section~16 takes up the distinction between joint recovery
+and simulation in \pr{173}{the influence paper}. The arguments
+here do not assume a dynamical or training model.
+
+Run \texttt{sh verify-grouping.sh} for the finite examples
+in \texttt{pivots.py}, \texttt{catalogue.py} and
+\texttt{exchanges.py}. They test sublist decoding, the
+packing formula, the physical decoder and the rank comparison.
+They do not verify the asymptotic claims.
+
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed
+revisiting the circuit bound in light of the open papers.
+ChatGPT (OpenAI) and other AI agents developed the arguments
+and prepared the manuscript and tests. Independent review
+is pending. No new Lean proof or priority claim is made.}
+\end{document}

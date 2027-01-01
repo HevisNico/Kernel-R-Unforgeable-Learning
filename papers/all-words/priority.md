@@ -1,6 +1,6 @@
 # Proof and prior-work review
 
-**31 December 2026 · Research notes · No priority claim**
+**Updated 1 January 2027 · Research notes · No priority claim**
 
 ## The full-cube question
 
@@ -79,3 +79,15 @@ Run `sh verify-active.sh` to compare [active.py](active.py), [dictionary.py](dic
 7. **Page 28.** The guard cannot be forced by any one small packet. Every selected block must be covered by a packet, and this condition suffices. Arbitrary nonzero weights preserve the triangular subset minor. This rules out inferring a general gate bound from high rank of this tensor alone.
 
 Run `sh verify-joint.sh` to compare [frozen.py](frozen.py), [splice.py](splice.py), [churn.py](churn.py) and [packets.py](packets.py) with [their expected output](joint-checks.txt). These examples do not establish the asymptotic statements. Independent review is pending.
+
+## Grouping after the circuit is fixed
+
+[Who chooses the grouping?](grouping.pdf) uses another test of the actual proof. Identification of data vertices changes which pieces remain connected. The rank matrices still have rows from the original projection. This order of operations is essential.
+
+1. **Pages 2–5.** The family of fully sensitive experiments precedes the grouping. Each first change must be witnessed below a required child before reaching another deleted gate. A pivot can create two pieces, including when a single occurrence serves several parents.
+2. **Pages 6–9.** Recalculate the disjoint sets for the chosen sublist. A single subset recovers the surviving positions inside them. Charging for omitted small pivots here would lose the integer threshold. When one class per component is required, use the actual labels as colours and omit the cost for a colouring table. Check loops and marked components in the multigraph argument separately.
+3. **Pages 10–13.** Check the raw signed literals on inconsistent words and on deleted labels, the two guard inputs to an entry, and the proof after removing its root. The upper bound permits new pairings of planned pieces, since only the individual children need a common colour. The catalogue is nonuniform and precedes the grouping. The exponent budget includes subpolynomial factors.
+4. **Pages 14–16.** At a fixed word a proposed set of names fixes its actual values and its first changes. The donor is independent of the grouping. For the information identity the donor has the marginal law. The joint observation in Corollary 10 is the only access to the sampled groupings when offering the lists.
+5. **Pages 17–21.** All packets are restrictions of one word. An omitted class leaves a single change available in the original projection. For a diagonal subset block, aggregate indices using generic row and column coefficients. Apply the fractional cover to the different question supports. For the matching upper bound in (16), hide the names and use exactly one listing per subset. Even this exponential rank permits linear circuit size when the question is constant.
+
+Run `sh verify-grouping.sh` for [pivots.py](pivots.py), [catalogue.py](catalogue.py) and [exchanges.py](exchanges.py). The [expected output](grouping-checks.txt) covers small cases only. The finite packing test uses no upper bound from the proposed formula in computing its optima.
