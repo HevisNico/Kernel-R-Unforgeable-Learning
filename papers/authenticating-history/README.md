@@ -6,6 +6,19 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can a first contact finish writing after the two faces separate?
+
+[Construction and proof](silent-contact.md) · [Timing diagram](silent-contact.svg) · [Interval checks and simulation](silent_contact.py) · [Expected output](silent-contact-results.txt)
+
+An adaptation of the [restart experiment in PR 175](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/8d96a152a247e79c0c844a27db6eecbfa3d57d89/papers/recursive-timing/pause.pdf#page=3) uses two ordinary R cells per first-contact sign. At model time 13.50 all acquisition echoes in the pair have expired and both central gains still agree. One gain then changes without a new input. A common restart recovers the sign after arbitrary rest. A second probe detects either missing echo in the controlled omission experiment. A separate timing option fixes the later test date at the trigger but requires protected pulses in transit. Neither option identifies the human controlling the devices.
+
+~~~sh
+python3 -I -B silent_contact.py --cell > actual-silent-contact.txt
+diff -u silent-contact-results.txt actual-silent-contact.txt
+~~~
+
+The full run uses NumPy and SciPy. Omit `--cell` for standard-library interval checks only.
+
 ## Can the witness hand over all the original rings?
 
 [Construction and proof](whole-handoff.md) · [Exchange diagram](whole-handoff.svg) · [Exact checks](whole_handoff.py) · [Expected output](whole-handoff-results.txt)
