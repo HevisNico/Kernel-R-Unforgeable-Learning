@@ -1,10 +1,21 @@
 # Authenticating a history while hiding its key
 
-**Nicolas Breuillaud** · Research note for review · Revised 31 December 2026
+**Nicolas Breuillaud** · Research note for review · Revised 1 January 2027
 
 [Manuscript](main.pdf) · [Which past?](past.tex) · [Last observation](merge_time.py) · [History counts](which_past.py) · [Results](past-results.txt) · [Late reference](reference.tex) · [Timed readout](echo.py) · [Reference results](reference-results.txt) · [Native cell proofs](native.tex) · [One object](native.py) · [Cell results](native-results.txt) · [First contact](first.tex) · [Sensor model](angles.py) · [Possession check](witness.py) · [First-contact results](first-results.txt) · [LaTeX source](main.tex)
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
+
+## How much of the first contact has to survive a replacement?
+
+[Proof and sampling theorem](turn-memory.md) · [Replacement diagram](turn-memory.svg) · [Decoder and checks](turn_memory.py) · [Expected output](turn-memory-results.txt)
+
+In the 128-site material model, four evenly spaced sites suffice to retain the turn while 124 sites change. A second replacement can leave no original storage site. The note gives the exact sampling condition under the energy bound and a decoder for up to 16 arbitrary errors with 128 readings. An alternative write uses the public rank computed by R during acquisition. Four fields can retain both the rank and the four signs for up to eight simultaneous encounters with the rigid square sensor, without a tracer bath. This requires an oriented path during acquisition, continuity of the cyclic structure and independent physical readout. Who directs the witness remains undetermined.
+
+~~~sh
+python3 -I -B turn_memory.py > actual-turn-memory.txt
+diff -u turn-memory-results.txt actual-turn-memory.txt
+~~~
 
 ## Can the first contact leave a relation that survives a handoff?
 
