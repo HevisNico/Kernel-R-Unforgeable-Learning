@@ -3877,4 +3877,4 @@ These must exclude partial doses. This has not been simulated.
 **Running the scripts.**
 - Scripts that use the kernel-R model look for kernel-R in the `KERNEL_R` environment variable. By default they look for a `kernel-R` checkout next to this repository.
 - Run each script from its own folder, e.g. `cd hardness && python3 x3c.py 1 200`.
-- Lean: see "How to check it" in the main README.
+- For Lean, see [Reproduce a build](../RESEARCH.md#reproduce-a-build) in the research guide.
