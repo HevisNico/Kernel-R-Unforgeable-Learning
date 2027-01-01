@@ -8,6 +8,7 @@
 | When can a return keep itself going? | [11 pages](onset.pdf) | [onset.tex](onset.tex) |
 | The robot continues. What holds? | [8 pages](holding.pdf) | [holding.tex](holding.tex) |
 | Can the rhythm stop and the difference hold? | [6 pages](pause.pdf) | [pause.tex](pause.tex) |
+| Where does the first difference come from? | [9 pages](punctuation.pdf) | [punctuation.tex](punctuation.tex) |
 
 Three identical leaves have two ordered binary groupings. The device reads an interval of length two as an instruction to open a pair and an interval of length one as a request for a fresh leaf. It finishes a pair as soon as both children exist. The two histories issue the same numbers of short and long waits, in a different order.
 
@@ -56,6 +57,15 @@ In the [timing theorem on pages 5–6](holding.pdf#page=5), each link can correc
 The [restart experiment on pages 2–4](pause.pdf#page=2) uses one additional echo per cell with a calibrated delay. At the cut both spare gains are still equal. During the ensuing silence the first local reopening allows one gain to change in the staggered case. Blocking this write restores synchrony in both histories. Allowing it to finish preserves the distinction through repeated cuts and identical restarts.
 
 The [triangle experiment on page 5](pause.pdf#page=5) uses the original two delays and no extra route. After the first relaunch clears residual charge, the same read protocol gives firing spreads of $0$ and approximately $0.147469$ according to the initial routing.
+
+## Where does the first difference come from?
+
+All cells start together with every port gain equal to $2$. One common launch starts each experiment.
+
+1. [Exact symmetry, pages 2–3](punctuation.pdf#page=2). Three cells with identical delays produce a first interval of $12.0245724$ followed by intervals of $11.4947943$. Stopping the two sensor contributions to recovery separates a miss from a sustained return at $11.33099554$ after the common firing. No cell leads.
+2. [First write, pages 4–5](punctuation.pdf#page=4). Two reciprocal cells each send an ordinary copy with independent fair fluctuations of $\pm 0.005$ around $11.3$ and an echo with fixed delay $0.55$. No firing gap is supplied. The echo gain first changes after about $33.05$ returns on average. The link fluctuations are an explicit assumption.
+3. [Same dates, different gains, pages 6–7](punctuation.pdf#page=6). Record both firing dates at every return without identifying the cells. Two runs can first have identical records but different unordered echo gains at return 18. Requiring a simultaneous final pair moves that boundary to 22. In the example, two equal writes land on one cell or on different cells. A common read after all traffic has been removed gives a gap of about $0.026142$ or zero. Blocking either write removes the difference. A separate intact circuit uses a long path to supply its own first read.
+4. [Frequency and saturation, pages 8–9](punctuation.pdf#page=8). The earliest synchronous ambiguity is rare. The first write occurs almost surely even for arbitrarily small nonzero fluctuations in the stated law. Repeated writes can eventually fill both gains and erase the distinction on the specified family of records.
 
 ## Reproduction
 
@@ -120,6 +130,25 @@ done
 
 - [holding.py](holding.py) checks 5,151 pairs of timing bounds with rational endpoints. Ten native runs cover 260 return firings, including an exchange of schedules, a collision, correction and two interventions during closure. Twenty additional probes test the response of a fresh cell. [Recorded output](holding.txt).
 - [pause.py](pause.py) checks the gain write, reversed firing order, removal of the extra copy, partial and blocked writes, delay variations and repeated restarts after waits of 0, 30 and 300 time units at rest. The two triangle histories use identical relaunches. [Recorded output](pause.txt).
+
+### First differences
+
+Use the same simulator and dependencies as for the restart experiment.
+
+```sh
+set -e
+cell=../../learning-manufacture/dichotomy/read-at-entry/cell.py
+for name in equal punctuation
+do
+    python3 -B "$name.py" --cell "$cell" > "actual-$name.txt"
+    diff -u "$name.txt" "actual-$name.txt"
+done
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode punctuation.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode punctuation.tex
+```
+
+- [equal.py](equal.py) checks the identical triangle, both sides of the recovery threshold, six further intervals and three waits. [Recorded output](equal.txt).
+- [punctuation.py](punctuation.py) counts walks by recurrence and checks the matched histories, link counts, blocked writes, common reads and three long paths. The selected trajectories test the proof. They do not estimate the probability of the event by sampling. [Recorded output](punctuation.txt).
 
 ## Scope
 
