@@ -2,7 +2,7 @@
 
 **Kernel R · 30 December 2026 · A chromatic threshold and a one-bit discontinuity**
 
-[Read the complete 34-page preprint](bridge.pdf) · [LaTeX](bridge.tex) · [Layout](layout.tex) · [Prior work and challenges](priority.md#certification-from-one-network) · [Run the checks](check.py)
+[Read the complete 34-page preprint](bridge.pdf) · [Zenodo v1](https://doi.org/10.5281/zenodo.25780323) · [Lean 4 coverage](#lean-4-coverage) · [LaTeX](bridge.tex) · [Layout](layout.tex) · [Prior work and challenges](priority.md#certification-from-one-network) · [Run the checks](check.py)
 
 The single article above contains the calibration result, the proof for the adversarial prediction game, the universal stability criterion, counterexamples and the finite-sample analysis. All proofs needed from the earlier project drafts are included. Below, the earlier manuscripts are retained as background on other experiments and objectives.
 
@@ -17,6 +17,16 @@ The single article above contains the calibration result, the proof for the adve
 | 19–25 | Small deficit gives a nearby group model in weighted distance. The sharp worst-case testing exponent for a specified deficit margin is two. | A prior adjustment is allowed. Uniform rates require size and retention bounds. The conservative implementation may abstain. |
 | 26–30 | Adjoint symmetry lets path measurements read the lower envelope. A separate small-residual condition gives the exact discrepancy in any degree. | The expansion fraction uses the whole family. Exact rank decisions can be unstable. |
 | 31–34 | Checks, close reductions and prior work. | Independent review and priority remain open. |
+
+## Lean 4 coverage
+
+[PR #168](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/168) added 38 `MemoryProbe` modules for the [34-page preprint](bridge.pdf). To check them, run `lake build MemoryProbe` in [the Lean package](../../learning-manufacture/lean). The [axiom audit](../../learning-manufacture/lean/Audit.lean) includes all 38 modules.
+
+**Theorem 1.** On a connected probe requiring at least four colours, a balanced channel saturates the total correlation bound exactly when it represents a uniform group difference with disjoint report supports. Lean proves [the equivalence of (i) and (ii)](../../learning-manufacture/lean/MemoryProbeMain.lean#L48) for every orientation. On a [three-colourable probe](../../learning-manufacture/lean/MemoryProbeTwist.lean#L268), one orientation and fixed recodings can make two channels that disagree on (ii) indistinguishable at every movie length. The general equivalence with the prediction game in (iii) remains outside the formalization.
+
+**Theorem 4.** For a fixed family of chains of odd cycles, the [iterated limit](../../learning-manufacture/lean/MemoryProbeParityLimit.lean#L117) gives zero gain at $\eta=0$ and one bit per site for every $0<\eta<1$. Even cycles give zero throughout. The private pin rate tends to zero first, then the damage rate. The formal game allows finite mixtures of strictly positive predictions.
+
+**Where the hypotheses enter.** The [two-frame test](../../learning-manufacture/lean/MemoryProbeFrames.lean#L533) assumes paired slots, normalized row classes and the vertex count. For Theorem 3, Lean derives the [discrepancy bounds and stability criteria](../../learning-manufacture/lean/MemoryProbeStabilityError.lean#L186-L225) from the [operational estimates](../../learning-manufacture/lean/MemoryProbeStabilityError.lean#L123-L132). These include the cut bound, the persistent lower bound and approximating families. The [inverse-square sample bound](../../learning-manufacture/lean/MemoryProbeSampling.lean#L275) assumes linear separation. The [moment extraction formula](../../learning-manufacture/lean/MemoryProbeHankel.lean#L165) assumes a finite positive atomic representation with distinct nodes including one, and convergence for the limit identity.
 
 ## Using the experimental test
 
