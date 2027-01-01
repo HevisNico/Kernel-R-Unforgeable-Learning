@@ -1,0 +1,1425 @@
+\newcommand{\papertitle}{Which gate, and what value?}
+\input{layout}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Hi}{H_{\infty}}
+\newcommand{\LemX}{\href{https://arxiv.org/pdf/2612.38952}{Xiao and Huang, Lemma 15}}
+\newcommand{\anote}{\emph{Which gates does a proof use?}}
+\newcommand{\Pn}{\mathcal N}
+\newcommand{\Rec}{\mathcal R}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\hp}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170}{host paper}}
+\hypersetup{pdfsubject={Gate names, observed values and ranks on opposite answers}}
+\linespread{1.28}
+\setlength{\parskip}{7pt}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Which gate, and what value?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 31 December 2026}\par
+\vspace{2pt}
+\sect{Abstract}
+A circuit can select one true gate per block of input bits and
+use its name to convey the entire block. It can also use fixed
+gates with varying values. We record the set of pairs
+$(\text{gate name},\text{actual value})$ and ask what the record
+leaves to be checked.
+
+On a fixed projection into the connected promise of Theorem 5
+in \emph{Small circuits and costly rejections}, we obtain a rank
+bound for every successful proof cut on almost every sample.
+The cut may use arbitrarily many names. For an $s$-gate circuit,
+the matrix comparing those gates to their values on opposite
+answers has rank $d$ satisfying
+\[
+                        d\log(e(s+1)/d)=\Omega(m)
+\]
+simultaneously over every field. Here $m$ counts the sampled
+data bits. The proof exhibits a triangular minor.
+
+A second bound concerns the tensor testing assignments of
+small groups of data after recording the gates. When the
+record has $o(m)$ bits of information, some such test has
+exponential ordinary tensor rank over every field. One
+balanced flattening suffices, even with arbitrary nonzero
+weights on its support (Theorem~12).
+
+\section{Two ways to account for a record}
+
+For an individual proof we charge information in the pairs
+and the rank of the equations still to be checked after
+substitution. For a check of an entire class of words we
+also obtain a nearly exact bound. The information in the pairs
+plus the width of the check and the logarithm of its number of
+bags must account for essentially all $m$ bits.
+
+\boxline{The estimates give exponential or superpolynomial size
+bounds under quantitative rank or information hypotheses. We
+exhibit circuits attaining the information tradeoff with any
+split between names and values. The general size lower bound
+remains open.}
+
+\pg{The connected promise and a sample}
+
+We use the host of \href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170}{Two projections of the same memory test}.
+Its cubic base has $n$ vertices and there are $N=\Theta(n)$
+physical ports. In $\Pi_k$ all controls are present. The variables
+with full cells form one connected set of more than $k$ variables.
+Other cells display singletons. Each line meets the set in zero,
+two or three variables, with a default satisfying triple in the
+zero case. All subsystems internal to at most $k$ remaining
+variables have fillings.
+
+By Theorem A of \emph{Correct only on the promise}, we can put
+the existential predicate of any verifier of size $O(m)$,
+including inputs, on one such set, where
+$m=\Theta(N/\log N)$ with a small enough coefficient.
+The literal projection maps the entire source cube into
+$\Pi_n\subseteq\Pi_k$ for $1\le k\le n$. Every rejection has
+residual tensor cost $2^{\Theta_{\mathbb K}(N)}$ over each fixed
+finite field $\mathbb K$. If the host can depend on the verifier,
+Proposition 9 of \anote{} permits $m=\Theta(N)$. We call the
+latter note the proof note.
+
+\sect{Fixing the table inputs of the proof note}
+
+Take any $Q(z)=[\exists w\ V(z,w)]$ with verifier size $O(m)$.
+Let $P$ denote parity. With $x\in\bits^m$, a tag $y$, and bits
+$p,a$, set
+\[
+ \Gamma=\{(x,h(x),P(x)):x\in\bits^m\},\qquad
+ F=\begin{cases}
+ Q(z)&(x,y,p)\in\Gamma,\\
+ 1-a&\text{otherwise}.
+ \end{cases}                                                     \tag{1}
+\]
+Section~3 gives the linear-size $h$. On invalid data the verifier
+accepts precisely when $a=0$. On valid data it uses $V$.
+Either setting of $a$ preserves $Q$ on valid data.
+
+\boxline{Fix any question $z$ and use the display $a=Q(z)$.
+Sample uniform $x$ with its correct $y,p$. This rule is for
+analysis only. The circuit must also work on every invalid
+triple, where its answer is opposite. All logarithms are binary.}
+
+\pg{Preventing products on the full set of coordinates}
+
+Use the parameters of Section~4 of the proof note,
+\[
+ C=2^{88}-2^{45},\quad m=Cb,\quad 16\mid b,\quad
+ \ell=b/16,\quad r=2^{100},\quad d_0=r^2,
+\]
+with $b$ sufficiently large. Rounding $m$ down to the indicated
+multiples leaves its order unchanged. A grid on a set of bits
+consists of all combinations of $r$ distinct words on each
+side of some bipartition.
+
+\key{Lemma 1.}
+There is a nonuniform $h:\bits^m\to\bits^\ell$ of linear
+circuit size for which $\Gamma$ contains no grid, even allowing
+$y,p$ to be distributed arbitrarily across the two sides.
+
+\sect{A strengthening of the tag requirement}
+
+Use the binary linear-size encoder in Section~5 of the proof note,
+of length $O(m)$ and constant relative distance $\rho_0>0$.
+For each tag coordinate sample $j$ positions independently with
+replacement from the encoded word. Use those bits to address
+an independent fair Boolean table. Choose $j$ constant with
+$\binom{d_0}{2}(1-\rho_0)^j\le 2^{-d_0}$.
+
+On a fixed grid of $x$ words, the probability of an address
+collision for this table is at most $2^{-d_0}$. Otherwise the
+$d_0$ answers are independent. Of all possible answer arrays,
+at most $2^{r+1}$ depend on just one side or are constant.
+The probability that the coordinate fails to depend on both
+sides is at most $2^{r+2-d_0}$.
+
+There are at most $2^{(1+2r)m}$ ordered grid descriptions.
+Since $d_0-r-2>16C(1+2r)$, independence over $\ell$ outputs
+gives a choice for which every grid has a coordinate depending
+on both sides. The encoder is shared. Each table costs a
+constant number of gates.
+
+In a grid of $\Gamma$, row and column words would project
+injectively to their respective $x$ bits. Indeed equal projected
+rows, paired with a common column, would have identical $x$
+and thus identical tags and parity. Similarly for columns.
+Every tag coordinate on this projected grid would depend on
+one side alone. This is impossible.\proofend
+
+\pg{What is recorded at a cut}
+
+Use $s$ binary AND and OR gates with signed wires. If needed,
+take a fresh output gate computing the conjunction of two
+copies of the signed output wire.
+There are at most $S=s+1$ gate names, ordered topologically.
+For an input $x$ as on page 2 we write
+\[
+ R=(D,v)=\{(g,g(x)):g\in D\},\qquad
+ I(R)=-\log\Pr[\Rec=R].
+\]
+Here $\Rec$ is the random record chosen by a rule. The set $D$
+contains the output. The values in $v$ are ordered by name.
+Consequently
+\[
+ I(R)=-\log\Pr[D]-\log\Pr[v\mid D].
+\]
+These are probabilities of the indicated exact outcomes.
+Relabeling the circuit changes neither term. Dummy copies can
+add names but cannot add information in deterministic duplicate
+values given the names.
+
+\sect{Cuts of individual proofs}
+
+Fix $z,a,y,p$. A proof of the actual answer follows both inputs
+for AND at one or OR at zero. Otherwise it chooses one forcing
+input. Follow the signs to the leaves. Copies of a gate may make
+different legal choices, and several requests may share an
+occurrence. Omit constant leaves and identify all occurrences of
+each data bit $x_i$, including the eight physical copies.
+
+For fixed small constants $\ve,\gamma>0$, a successful cut
+uses only names in the proof. Deleting all occurrences of $D$
+and at most $\gamma m$ chosen data vertices leaves undirected
+components with at most $\ve m$ data vertices each. All choices,
+including the proof, may depend on $x$.
+
+\sect{Two ranks}
+
+Keep the other inputs fixed to this slice. Let
+$\Pn=\{w\in\bits^m:(w,y,p)\notin\Gamma\}$.
+A \emph{negative} below means an element of $\Pn$, even
+when the physical answer there is one.
+
+\boxline{The first matrix evaluates the \emph{original} gates
+on negatives. The second checks their equations after replacing
+their outgoing values by $v$. Both depend on the named gates.
+The two matrices have different uses and neither is the
+residual tensor of the host.}
+
+\pg{Comparing to the opposite answers}
+
+For $R=(D,v)$ define the matrix
+\[
+        L_R(w,g)=g(w)-v_g,\qquad w\in\Pn,\quad g\in D.            \tag{2}
+\]
+No gate is fixed when computing $g(w)$. Process $D$ in order,
+starting with all negatives. Keep $g$ if some remaining
+negative disagrees with $v_g$. Intersect the remaining
+negatives with $[g=v_g]$. Stop as soon as none remain.
+The output guarantees termination. Call the number kept $t$.
+
+\key{Theorem 2.}
+There are absolute $\ve,\gamma,c>0$ such that, for each
+correct circuit and fixed question, outside a fraction $2^{-cm}$
+of the sample, every successful cut has
+\[
+     t\log(eS/t)\ \ge\ c m,\qquad
+     d\log(eS/d)\ \ge\ c m,\quad d=\rk_{\mathbb K}L_R             \tag{3}
+\]
+for every field $\mathbb K$ simultaneously.
+
+\sect{Why rank follows from the first inequality}
+
+At the $i$th kept gate choose a remaining negative that disagrees
+with it. That row agrees at all earlier kept gates. With witnesses
+and gates in this order the minor is upper triangular.
+\[
+ \begin{array}{c|cccc}
+      &g_1&g_2&g_3&g_4\\ \hline
+ w_1 &\pm1& * & * & *\\
+ w_2 &0&\pm1& * & *\\
+ w_3 &0&0&\pm1& *\\
+ w_4 &0&0&0&\pm1
+ \end{array}
+\]
+The determinant is $\pm1$. Thus $t\le d$ in every field and
+$u\log(eS/u)$ is nondecreasing on $[1,S]$.
+
+\boxline{The number of gates removed can be much larger than
+$t$. A gate may be skipped even if it is globally nonconstant.
+Its value need only follow on the negatives still possible
+after earlier tests. The proof of (3) counts the shorter list
+without specifying the gates that were skipped.}
+
+\pg{The counting input}
+
+We give a common estimate for several checks. Fix $y,p$ and
+write $J(x)=[(x,y,p)\in\Gamma]$. It is sensitive in the sense
+that no two accepting inputs are at distance one, by parity.
+It is grid-free by Lemma 1.
+
+\key{Counting lemma.}
+By \LemX, in a directed nondeterministic branching program of
+$L$ states accepting only words of $J$, at most
+\[
+                         L^7\,2^{m-b+4}                         \tag{4}
+\]
+inputs have an accepting walk testing each coordinate at most
+once. This uses $b\ge100$ and $r\le2^{16\cdot 2^{42} b}$.
+The program may have free edges and single-literal tests.
+All accepting walks must be sound, including those with
+repetitions. Sections~23--26 also give a proof within a more general
+rank argument.
+
+\sect{A common implementation}
+
+Fix the deleted data set $A$ and its values. Test them once at
+the start. Store a mask of $u$ bits, initially zero. One step
+chooses a partial assignment on at most $2\ve m$ other
+coordinates, tests its literals, and adds a prescribed subset
+of marks. Allow the empty assignment and skip steps with no
+new mark. The marks can be tabulated without a time bound.
+Private test chains give
+\[
+ L\le O(m)2^{u+mJ_*},\qquad J_*=H_2(2\ve)+2\ve ,
+\]
+where $H_2$ is binary entropy. The walk can visit the
+assignments of disjoint components without rereading a bit.
+
+For one fixed description of the check, sum (4) over the
+$2^{\ell+1}$ slices and at most
+$2^{m(H_2(\gamma)+\gamma)}$ choices of $A$ and values.
+Divide by $2^m$. For a uniform bound $u$ the covered mass is at
+most
+\[
+ 2^{-b+\ell+7u+m(7J_*+H_2(\gamma)+\gamma)+O(\log m)}
+                     \le 2^{-c_0m+7u}.                         \tag{5}
+\]
+Choose small positive $\ve,\gamma$ once so that $c_0>0$ exists.
+The description may be interpreted separately on each slice.
+We will count any additional choices explicitly.
+
+\pg{Only the retained tests need names}
+
+\key{Proof of Theorem 2.}
+Take as description a list of $t$ distinct gate names in
+topological order with a claimed bit at each. Require offline
+that no negative agrees with them all. For each of the two
+incoming wires of each listed gate mark whether its signed
+value is certified to equal the gate's claimed bit. A gate needs
+both marks at AND with claim one or OR with claim zero. In
+the two other cases it needs one.
+
+\sect{What a partial assignment certifies}
+
+For gate $g_i$ a partial assignment marks a wire if that wire
+has the desired value on \emph{every negative} consistent with
+the assignment, the initial data tests and the claims at
+$g_1,\ldots,g_{i-1}$. These are actual circuit values. An empty
+set of completions is allowed.
+
+If a negative passed the final mask test, induction over the
+list would give all the claims on this negative. This contradicts
+the offline requirement. The argument works even for walks
+testing a coordinate several times.
+
+Conversely, take a successful proof and its retained list.
+For each kept gate choose one occurrence. Follow each required
+child proof down to the first removed vertices. Its remaining
+data lie in one component or are empty. On every negative
+matching the earlier retained claims, all earlier skipped
+gates of $D$ also have their stated values. This follows at
+each skip from the definition of the current negative set.
+Consequently the component data suffice to mark that child.
+Using each component once certifies every requirement.
+
+\sect{Counting the shorter list}
+
+Apply (5) with $u=2t$. For lengths at most $T\le S$ the mass is
+at most
+\[
+                    2^{-c_0m+15T+T\log(eS/T)}.                  \tag{6}
+\]
+Indeed there are at most $2^T(eS/T)^T$ lists. Take the largest
+$T$ with $T\log(eS/T)\le c_0m/32$. If there is none, the
+conclusion already holds at one. This proves (3) after reducing
+$c$.\proofend
+
+\pg{Adaptive choice of gates}
+
+What if the next name is obtained by a computation on earlier
+values? It need not cost $\log S$ bits.
+
+\key{Theorem 3.}
+Fix a deterministic policy that inspects distinct gates in
+topological order and includes the output. It can use only
+the public slice and previous answers, with free computation.
+Surviving negatives are those in $\Pn$ matching these answers,
+independently of the deleted data $A$ and their values.
+Count a probe as a split if both answers are possible on the
+surviving negatives. Stop counting when there are none. For one policy, the mass on which the probed
+gates give a successful cut with at most $T$ splits is at most
+\[
+                          2^{1-c_0m+15T}.                       \tag{7}
+\]
+For a family of $M$ policies chosen before the data, multiply
+this bound by $M$, even if the successful policy is chosen
+after seeing the whole input.
+
+\sect{Why the final disagreement needs no name}
+
+Describe just the answers at splits up to the last one.
+Between splits simulate the policy using the unique answer
+on the surviving negatives. The procedure reconstructs the
+listed splits. Stop reconstruction as soon as these answers
+are exhausted. The final gate at which the negative set becomes
+empty may occur later and its name need never be reconstructed.
+
+Check the splits as in Section~7. Add one mark for a partial
+assignment having no negative completion matching all split
+answers and the initial data. Require this mark too. Soundness
+follows by the same induction. For coverage, take the proof
+children of one occurrence of the final disagreeing gate.
+The union of their at most two components forces its actual
+value on surviving negatives, since the intervening unsplit
+claims follow there. None can have this value. Merge these
+components into one step of size at most $2\ve m$ to supply
+the extra mark. Merging preserves all earlier marks by
+restriction of the completion sets. The walk is read-once,
+also when there were no splits.
+
+There are fewer than $2^{T+1}$ strings. The extra mark costs
+seven in (5), absorbed by decreasing $c_0$ once for all large
+$m$.\proofend
+
+\scap{A fixed set $D$ is a policy. Advice specifying one of
+$M$ policies costs $\log M$ bits. If $M\le S^j$ with
+$j=o(m/\log m)$ and $T=o(m)$, covering a constant fraction
+requires superpolynomial size.}
+
+\pg{The rank after substitution}
+
+Fix a full record $R=(D,v)$ with its claimed output $a$.
+Substitute $v$ on all outgoing wires of $D$. Let $\widehat
+g_R(w)$ be the result at gate $g$ computed from its two
+incoming wires after substitution, before overriding its own
+output. Form the binary matrix
+\[
+             B_R(w,g)=[\widehat g_R(w)\ne v_g],
+              \qquad w\in\Pn,\quad g\in D.                      \tag{8}
+\]
+Every row is nonzero. A zero row would realize all claims by
+topological induction and give the claimed output on a negative.
+
+\key{Theorem 4.}
+For each full record, let $\rho_R$ bound the minimum over
+fields of the column rank of (8) on each slice where it is
+used. Any rule assigning successful cuts satisfies
+\[
+                         I(R)+14\rho_R\ \ge\ c_0m              \tag{9}
+\]
+for each occurring $R$. More precisely, the mass for a particular
+record with rank at most $q$ in some field on that input's
+slice is at most $2^{-c_0m+14q}$.
+
+\sect{A basis checks enough equations}
+
+For each slice under the rank threshold choose a column basis
+in any witnessing field. A row zero on this basis would be
+zero everywhere. It suffices to check these gates on the
+substituted circuit. The check need only exclude negatives.
+There is no assertion that the omitted equations follow on
+all positives.
+
+Use a mark per child slot of a basis gate. Mark it when the
+partial assignment and initial data force the desired signed
+value on all completions after substitution. Each required
+slot is forced by one remaining component as in Section~7.
+The walk is sound because the basis detects every negative.
+The basis is fixed by the record and slice, independent of the
+choice of proof. Equation (5) with $u\le2q$ proves (9).\proofend
+
+\boxline{The joint information can move from identities to
+values. Equation (9) counts both, and permits arbitrarily
+many named gates. It charges unresolved equations only through
+a basis on the opposite answers.}
+
+\pg{Consequences for the size question}
+
+For a distribution on successful records let
+$\Hi(\Rec)=-\log\max_R\Pr[\Rec=R]$. If $\rho_R\le q$ uniformly,
+(9) gives $\Hi(\Rec)+14q\ge c_0m$. Without a uniform bound,
+averaging gives
+\[
+            H(D)+H(v\mid D)+14\mathbb E\rho_R\ge c_0m.
+\]
+Only the pairs are recorded. The proof, exceptional data and
+their values need not be included.
+
+\sect{Two conditional superpolynomial lower bounds}
+
+From (3), a rank bound $d\le h$ on some successful cut for each
+input in a fixed positive fraction implies
+\[
+               S\ \ge\ (h/e)\,2^{c m/h}
+                      \qquad (1\le h\le S).                    \tag{10}
+\]
+It suffices that each input have its own witnessing field and
+cut. In particular $h=o(m/\log m)$ forces superpolynomial
+size, even when the number of removed gates is unrestricted.
+A constant rank bound forces exponential size in $m$.
+
+From (9), if a family of at most $S^j$ full records with
+$\rho_R\le q$ covers a fraction $\alpha>0$ by successful cuts,
+\[
+               j\log S+14q\ge c_0m+\log\alpha .
+\]
+This gives a second sufficient condition when $q=o(m)$,
+$j=o(m/\log m)$ and $\alpha$ is fixed. Section~8 gives the
+corresponding estimate when the choices of names are made by
+a policy.
+
+\sect{Where a proof of small width must pay}
+
+Take the bag deletion of Section~8 of the proof note. Its
+$O(1/\ve)$ bags give a successful cut after adjoining the
+output, provided at most $\gamma m$ data vertices are deleted.
+Partition the retained columns of the triangular minor among
+these bags, assigning each to a bag containing a deleted
+occurrence, except possibly the output. Some bag contains
+$\Omega(t)-O(1)$ of them. Restrict to the same witness indices
+to retain triangularity. If more data were deleted, some bag
+contains $\Omega(m)$ data vertices. Flipping them individually
+gives an identity minor up to signs, by the parity test.
+
+\pg{Checking an entire class of words}
+
+We now keep $x,y,p$ variable together. Fix $z$ and the matching
+display $a$. A record $R$ can specify an arbitrary conjunction
+of constraints in these visible bits and additional binary
+variables. An input passes if some filling satisfies all
+constraints. The check must cover all inputs assigned to $R$
+and accept only triples in $\Gamma$. It may cover further
+triples in $\Gamma$. In this part there is no hypothesis on
+components of proofs.
+
+One example checks the recorded values in the actual circuit,
+including the output. Use a binary variable for each computed
+value and one constraint per gate on its incoming and outgoing
+values. Enforce the claims by unary constraints. One may instead
+substitute the claims and check the corresponding equations
+as in (8). For this example impose \emph{all} equations unless
+a separate soundness argument permits dropping some.
+
+\sect{Bag assignments}
+
+A tree decomposition here is a tree of bags of variables.
+Every variable occurs in a nonempty connected set of bags,
+and every constraint has its full scope in some bag. The width
+is the largest bag size minus one. For each record fix such a
+tree before the particular filling is chosen. It can depend on
+the entire record. Write $\mathcal B_R$ for its set of bags,
+$n_R$ for their number and $w_R$ for its width.
+
+For each assigned input take any satisfying filling, even by
+a randomized choice. Write $V_B$ for the tuple of values at
+bag $B$ of the tree for the realized record. The names of
+the variables are fixed by $R$ and the bag index.
+For an atom $v_B$ write
+\[
+           I(R,B,v_B)=-\log\Pr[\Rec=R,\ V_B=v_B].              \tag{11}
+\]
+This is computed for each fixed pair $R,B$ before choosing
+a bag on a particular filling. It includes the cost of the
+record. It charges no extra bits for duplicated values.
+
+\boxline{Using a gate equation as one constraint places the
+two incoming values and the result in one bag. This convention
+differs from taking only the undirected wires as graph edges.
+The bag values in this example are actual Boolean values.}
+
+\pg{Orienting the tree for one filling}
+
+\key{Lemma 5.}
+Let the projection of the solutions onto the visible variables
+be grid-free. For every solution one can choose a bag so that
+the record, chosen bag index and its assignment together
+identify fewer than $r^3$ visible words among all solutions
+making that choice. Variables outside the projection can have
+arbitrary finite domains.
+
+\sect{Splicing on an edge}
+
+Temporarily fix one solution. On any tree edge the common
+variables of its endpoint bags separate the two sides. With
+their values fixed to the solution, count on each side the
+possible assignments to the visible coordinates exclusive to
+that side. Count distinct projections, regardless of how
+many hidden fillings realize them.
+
+All combinations are possible. Use the two fillings on their
+respective sides and the common values on the intersection.
+If both counts were at least $r$, this would give a grid,
+putting the fixed visible bits on either side. Orient the
+edge toward a side with at least $r$ choices, breaking a tie
+between two small sides arbitrarily.
+
+\sect{At a sink}
+
+A finite oriented tree has a vertex with no outgoing edge.
+Choose such a bag $B$. Fix the entire assignment of $B$.
+Each incident branch has fewer than $r$ choices outside $B$,
+since the assignment fixes its attachment. Distinct branches
+are independent given this bag. Their visible coordinates are
+disjoint and every combination is realizable.
+
+If their product were at least $r^3$, multiply branch counts
+in any order until first reaching $r$. The partial product is
+less than $r^2$, so the remaining product is at least $r$.
+The resulting grid is forbidden. This proves the bound for
+the whole fiber of this bag value, including any solutions
+that selected a different sink.\proofend
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,every node/.style={font=\small}]
+\node[draw=teal,fill=mist,rounded corners=3pt,inner sep=6pt] (B) at (0,0) {Fixed bag values};
+\foreach \x/\c in {-4/2,0/3,4/4}{
+ \node[draw=linec,rounded corners=3pt,inner sep=5pt] (T) at (\x,-1.45) {$\c$ choices};
+ \draw[->,teal,thick] (T)--(B);
+}
+\end{tikzpicture}
+\end{center}
+\scap{For example, with $r=10$ these three branches give
+$2\cdot3\cdot4=24$ visible words in the bag fiber. The
+number of hidden fillings on each branch is irrelevant.}
+
+\scap{A one-bag tree uses the empty product one. The argument
+also works with the program bits $z$ treated as hidden
+coordinates, provided the record is sound for the same display
+$a$ on all questions.}
+
+\pg{How much one bag must reveal}
+
+\key{Theorem 6.}
+Under the sampling rule of Section~2 and the checks of
+Section~11, each occurring record satisfies
+\[
+              I(R)+w_R+1+\log n_R\ \ge\ m-3\log r .             \tag{12}
+\]
+In fact, on every sample there is a bag $B$ such that
+\[
+                   I(R,B,V_B)\ \ge\ m-3\log r .                 \tag{13}
+\]
+The checks may have many possible fillings, and may use
+different trees for every record.
+
+For (12), assign the samples for this record to sink atoms as
+in Lemma 5. Each atom accounts for fewer than $r^3$ words out of
+$2^m$. There are at most $n_R2^{w_R+1}$ atoms. More precisely
+one can replace this number by the sum of the numbers of
+realized bag assignments in the chosen fillings.
+
+For (13), whenever a bag is selected as a sink, its assignment
+has a whole fiber of fewer than $r^3$ visible words. Each contributes at
+most $2^{-m}$ to the probability in (11), whether it chose
+this bag or another one. This proves (13).\proofend
+
+\sect{The distinction between two probabilities}
+
+The input can choose which bag witnesses the large information
+in (11). In contrast, (12) sums the possible atoms of all bags.
+A large value of (11) on some bag on every word need not imply
+large Shannon entropy at the same fixed bag. The next section
+gives a separate fixed-bag result.
+
+\boxline{If checks use at most $(s+N)^K$ bags for fixed $K$
+and on one occurring record $I(R)+w_R\le m-\Delta$, then
+\[
+           K\log(s+N)\ \ge\ \Delta-1-3\log r .
+\]
+Along a sequence satisfying this hypothesis,
+$\Delta=\omega(\log N)$ suffices for superpolynomial size.
+For $\Delta=\Omega(m)$ we get $2^{\Omega(m)}$, hence
+$2^{\Omega(N/\log N)}$ on a prescribed host.}
+
+\pg{Fixed bags and several questions}
+
+\key{Corollary 7.}
+For each record one can preselect a single bag such that
+the record and its values together have min-entropy at least
+$m/2-3\log r$. More generally preselecting at most
+$\lceil1/\delta\rceil$ bags for each record gives at least
+$(1-\delta)m-3\log r$ for $0<\delta<1$.
+
+Give each data bit one unit of weight in one bag containing it.
+For a single bag take a weighted centroid. Moving toward a
+branch heavier than half eventually gives such a bag. For
+several bags, repeatedly choose a deepest node whose remaining
+subtree has weight greater than $\delta m$, retiring that subtree
+as in Section~8 of the proof note. This uses the stated number
+of bags and leaves components of weight at most $\delta m$.
+
+Fix the values on the chosen bags. Remaining components give
+a product on disjoint visible coordinates. A component with
+at most $\delta m$ free data bits has at most $2^{\delta m}$
+distinct visible projections. Otherwise two choices would
+give the same $x$ and different tags after fixing all other
+components. At most one component has $r$ or more choices,
+and then the others together have fewer than $r$.
+If all are smaller, their product is below $r^3$ as before.
+Thus each joint atom has mass at most $r^3 2^{-(1-\delta)m}$.
+For the centroid take $\delta=1/2$.\proofend
+
+\scap{The min-entropy is joint. It need not survive
+conditioning on a particular record, which could already
+identify the whole input.}
+
+\sect{Retaining the cost of the programmed question}
+
+Fix $a$ and allow all $z$. Now require a family of checks
+covering exactly the relation $\Gamma\times Q^{-1}(a)$ after
+hidden fillings. Suppose the accepted relation of each check
+is computed by a circuit of size $c_R$. Write $C_a$ for the
+minimum circuit size for $[Q(z)=a]$. If $Q^{-1}(a)$ is nonempty,
+\[
+           2^m C_a\ \le\ r^3\sum_R (c_R+1)n_R2^{w_R+1}.         \tag{14}
+\]
+Indeed each check meets at most $r^3 n_R2^{w_R+1}$ visible
+triples by Lemma 5, hiding $z$. At each triple, hardwire it
+and OR the checks meeting it to compute $[Q=a]$. Sum the
+cost over all triples. Equation (14) retains the unknown
+complexity of $Q$ as a factor.
+
+\pg{Trading names for values exactly}
+
+The following construction shows how close (12) can be on the
+given projection. Let $i,j,w$ be any nonnegative integers with
+$i+j+w=m$. Partition $x$ into groups of those sizes.
+Start with any circuit of size $s_0$ correct on the projection.
+Keep its answer on all physical words.
+
+\sect{Realizing the record}
+
+Fix $1\le k\le m$. For the first $i$ bits, in blocks of
+at most $k$, use the
+construction at the end of Section~21 of the proof note.
+It has a gate for each block word, true precisely on its
+coherent display. Include the unique true gate in the record.
+For the next $j$ bits insert and record fixed copy gates, using
+one representative literal per bit. A copy can be inserted on
+a used wire with its sign adjusted, or read separately and
+included via a tautology. Reserve a fresh output distinct
+from these gates and record it at fixed value $a$. The overhead is $O(m+\lceil i/k\rceil 2^k)$ plus at most
+a constant factor on $s_0$. Here records are used for whole
+classes as in Section~11, with no active-proof condition.
+
+At fixed $z$ on the sample the names have exactly $i$ bits
+of information. The values given the names have exactly $j$.
+The complete record fixes the first $i+j$ bits and leaves every
+assignment of the other $w$ bits possible.
+
+\sect{A check of the class}
+
+Use unary constraints on the fixed data. For each tag output
+use one constraint on that bit and the $w$ remaining data
+testing its prescribed function after substitution. Do the
+same for parity. A tree with the free data in its central bag
+and one additional tag or parity variable per adjacent bag
+has width at most $w$. Add singleton bags for the fixed bits.
+
+These are semantic constraints of unrestricted description
+size. The check is valid because the claimed output selects
+exactly $\Gamma$ and the remaining claims specify the indicated
+bits. We have attained
+\[
+            -\log\Pr[D]-\log\Pr[v\mid D]+w=i+j+w=m.
+\]
+There are $O(m)$ bags. Thus the loss in (12) is at most
+logarithmic for these examples. No circuit cost for evaluating
+an arbitrary local constraint is inferred from its scope.
+
+\pg{What happens when the data change?}
+
+The record is a subset of the $2S$ possible signed pairs.
+Changing the value at a retained name removes one pair and
+adds another. Switching between two names of the same value
+also changes two pairs.
+
+Let $\Rec(X)$ be any deterministic such record on uniform $m$-bit
+data. Independently flip each bit with probability $p\le1/2$
+to obtain $X'$, recomputing the tag and parity. Here $p$ denotes
+noise only. Write $h=H(\Rec)>0$ for Shannon entropy in bits.
+Put $L=\log(2+S/h)$.
+
+\key{Proposition 8.}
+\[
+ \mathbb E\,|\Rec(X)\mathbin\triangle\Rec(X')|
+                 \ \ge\ \Omega\big(h\min\{p,1/L\}\big).          \tag{15}
+\]
+The same estimate applies to a record of names alone using
+its own entropy. In particular (9) gives $h=\Omega(m)$ when
+the mean residual rank is sufficiently small.
+
+\sect{Proof by the frequencies of individual pairs}
+
+For each pair use the rarer of its presence and absence,
+of probability $\mu_i\le1/2$. Ignore constant coordinates.
+Put $a_i=\log(1/\mu_i)\ge1$. Entropy subadditivity gives
+\[
+             h\le\sum_i H_2(\mu_i)\le3\sum_i\mu_i a_i.
+\]
+Terms with $a_i>16L$ contribute at most
+$2S(16L)2^{-16L}\le h/6$ to the last sum before the factor
+three, since $S/h\le2^L$ and $L\ge1$.
+
+The small-set expansion inequality on the noisy Boolean cube
+(\href{https://www.cs.cmu.edu/~odonnell/papers/Analysis-of-Boolean-Functions-by-Ryan-ODonnell.pdf}{O'Donnell, Chapter 9})
+bounds the probability that the rare event occurs twice by
+$\mu_i^{1/(1-p)}$, using correlation $1-2p$. Its contribution
+to the expected distance is therefore at least
+\[
+       2\mu_i(1-2^{-a_i p/(1-p)})
+             \ \ge\ \mu_i\min\{p a_i,1\}.
+\]
+Sum on $a_i\le16L$ to obtain (15).\proofend
+
+\pg{A circuit whose candidate gates are all true}
+
+It is natural to look at the entire pool of possible names
+on the sample, including the gates not selected on a given
+word. The following example makes every candidate constant
+on the sample. It also shows why the negatives in (2) matter.
+
+\key{Proposition 9.}
+Let $C$ be any $s_0$-gate circuit correct on the image of
+(1). For $1\le k\le\ve m$, put $t=\lceil m/k\rceil$.
+There is an equivalent circuit on all $2^N$ words of size
+$O(s_0+t2^k)$ with successful cuts using one true candidate
+per block on every sample, plus the output.
+Every candidate is true on all samples, for both answers.
+The block columns of both (2) and (8) contain a signed or
+unsigned identity minor of order $t$.
+
+\sect{Constructing the guard}
+
+Use a physical literal for $a$. Keep an untouched copy of
+$C$ and set $G=[C=a]$. Make two further versions of $C$
+with signs pushed to the inputs by computing both signs at
+each gate. Select them by the output
+$(a\land C_1)\lor(\neg a\land C_0)$,
+using the replacements below in $C_1,C_0$.
+
+For a block of at most $k$ data bits let $M_\alpha$ be the
+conjunction specifying all eight physical readings per bit
+for block word $\alpha$. Write $B=\bigvee_\alpha M_\alpha$,
+and use candidate gates
+\[
+                       R_\alpha=M_\alpha\lor G.
+\]
+A signed physical literal $l$ in the block has prescribed
+value $l(\alpha)$ on that word. Replace it in the first
+and second versions respectively by
+\[
+ \left(\bigvee_{\alpha:l(\alpha)=1}R_\alpha\right)\lor
+       (\neg B\land l),\qquad
+ \left(\bigwedge_{\alpha:l(\alpha)=0}\neg R_\alpha\right)\land
+       (B\lor l).
+\]
+The test $B$ uses the original minterms. Prefix conjunctions
+and adjacent-pair reductions as in Sections~13--15 of the
+proof note give the claimed size, including all signs.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,>=stealth,every node/.style={font=\small}]
+\node[draw=navy,rounded corners=3pt,inner sep=5pt] (C) at (0,0) {Untouched $C$};
+\node[draw=teal,fill=mist,rounded corners=3pt,inner sep=5pt] (G) at (3,0) {$G=[C=a]$};
+\node[draw=navy,rounded corners=3pt,inner sep=5pt] (M) at (3,-1.3) {Block $M_\alpha$};
+\node[draw=teal,fill=mist,rounded corners=3pt,inner sep=5pt] (R) at (6,-.65) {$R_\alpha$};
+\node[draw=navy,rounded corners=3pt,inner sep=5pt] (S) at (9,-.65) {Decoders};
+\draw[->,slate,thick] (C)--(G);
+\draw[->,slate,thick] (G)--(R);
+\draw[->,teal,very thick] (M)--(R);
+\draw[->,teal,very thick] (R)--(S);
+\end{tikzpicture}
+\end{center}
+\scap{The guard is shared across the pool. At the selected
+candidate the proof takes the block input of the OR gate.
+It need not enter the untouched copy.}
+
+\pg{The opposite answers distinguish the candidates}
+
+If $G=0$, both replacements equal $l$ even on inconsistent
+physical data. If $G=1$, the selected version was already
+correct before adding the guard. For $a=1$ it was true and
+its literal replacements can only increase. For $a=0$ it
+was false and its replacements can only decrease. With signs
+pushed to the leaves these comparisons suffice. The circuit
+therefore preserves all answers.
+
+On a sample, justify the selected version by a proof from the
+original computation. A one-proof needs only true signed
+literals. A zero-proof needs only false ones. Each block used
+can choose its actual $\alpha$ in either replacement. Prove
+$R_\alpha$ by $M_\alpha$, ignoring the guard. The selector can
+justify the inactive branch from $a$ alone when necessary.
+After the selected entries and output are removed, each data
+component stays inside one block. Every bit is necessary by
+parity at fixed tags, so every block is used.
+
+\sect{Two exact tests of the construction}
+
+On the sampled words all candidates equal one. On an input
+obtained by changing just one data bit at fixed tags, the
+guard is zero since the original $C$ answers oppositely.
+Of the selected entries just the one for that block becomes
+false. Choose one such row per block. In (8) the guard and
+minterms depend on none of the overridden entries, so the
+same rows work.\proofend
+
+For equal blocks, $k\mid m$, the signed record has entropy
+exactly $m$ through the names. The output value is fixed for
+the chosen question. The expected distance in (15) is exactly
+\[
+                  2(m/k)\big(1-(1-p)^k\big).
+\]
+For constant $Q$ the projected image admits an $O(m)$-gate
+extension. Taking $k$ of order $\log m$ gives polynomial size
+and rank $\Theta(m/\log m)$. Both (3) and (15) have the
+correct order there.
+
+\boxline{The entire pool of candidate gates has zero value entropy
+on the sample.
+Its entries become distinguishable on the other promised
+words. Even counting both effects allows polynomial size for
+the projected test with constant $Q$.}
+
+\pg{Reducing the remaining checks to a tensor}
+
+A column basis in Section~9 is convenient but any set of
+columns meeting the support of every negative row of $B_R$
+suffices. Write $\kappa_R$ for the least size of such a set
+on the slice. Also the triangular minor in Section~5 survives
+in $B_R$. A pivot witness agrees with every earlier gate
+of $D$, including skipped gates. Substitution therefore preserves
+the computation up to and including that pivot. Thus
+\[
+  t\le\min_{\mathbb K}\rk_{\mathbb K} B_R,\qquad
+  \kappa_R\le\min_{\mathbb K}\rk_{\mathbb K} B_R .
+\]
+The checks in Sections~7 and 9 separately allow the charge
+in (9) to use the maximum over relevant slices of
+$\min(t,\kappa_R)$. For the first check the full record
+determines the retained list.
+
+\sect{Several groups of components}
+
+Fix $R$, a slice, deleted data and values, and any such set of
+columns. Use the child marks of Section~9 for these columns.
+Choose $K=2\lceil 1/\ve\rceil+2$. Index each of $K$ tensor axes
+by all partial assignments of at most $2\ve m$ remaining bits,
+including the empty one. Put
+\[
+  T(\tau_1,\ldots,\tau_K)=
+  [\text{the union of the marks passes the selected checks}].
+\]
+This test is defined even on incompatible partial assignments.
+Every compatible tuple with value one excludes every negative
+completion agreeing with the initial data.
+
+A successful cut supplies a tuple of value one with disjoint
+supports. Accumulate components until reaching $\ve m$ data,
+then start a fresh group. Each group has at most $2\ve m$
+data. All but the last have at least $\ve m$ data, so at most
+$K/2$ groups are nonempty. Pad to $K$ with empty assignments.
+Combining compatible data only adds marks.
+
+\boxline{This tensor describes the allocation of checks among
+small groups of data. It is defined after selecting actual
+gate names and values. The physical residual tensor counts a
+different kind of product on a rejected port word.}
+
+\pg{A fractional cover bound}
+
+A box is a product of $K$ sets of axis indices. Use only boxes
+contained in the ones of $T$. A fractional cover assigns
+nonnegative weights to them so that the boxes containing any
+one-entry have total weight at least one. Let $f(T)$ be the
+minimum total weight.
+
+\key{Proposition 10.}
+Let $f_R$ bound $f(T)$ on every relevant slice and initial
+data choice for record $R$. The selected columns can depend on
+these public parameters. For any rule producing successful cuts,
+\[
+                         I(R)+\log f_R\ge c_0m.                \tag{16}
+\]
+As elsewhere we can reduce $c_0$ by an absolute factor.
+
+For one box, test the initial data, then for each axis in
+turn guess and test one partial assignment from its factor.
+Every accepting walk is sound because its chosen tuple is
+compatible and belongs to the ones. The program has at most
+$O(Km)2^{mJ_*}$ states. A word with a disjoint witnessing
+tuple in this box has a read-once accepting walk.
+
+For each covered input take one such tuple from its proof
+before choosing the box. Count the input with the sum of
+weights of boxes containing the tuple. This sum is at least
+one. Apply (4) separately to the program of each box and sum
+with these weights. The union over slices and initial data
+is just that of (5), with no mask bits and with $K$ constant.
+This proves (16).\proofend
+
+\sect{Which tensor ranks does this control?}
+
+Every nonnegative real tensor with exactly this support and
+a decomposition into $q$ nonnegative rank-one tensors has a
+cover by $q$ boxes, by taking their supports. Set
+$f_R$ equal to the maximum of the actual fractional cover
+numbers. For any record with $I(R)=o(m)$, (16) forces
+exponential nonnegative rank for some relevant slice and
+initial data choice. Signed summands can cancel,
+so we need a separate proof for ordinary tensor rank
+over a field. We give it next.
+
+\scap{In (16) one can cover just the disjoint witnessing tuples,
+provided each box still lies entirely in the ones. The full
+cover is a quantity defined without choosing a proof for
+every input.}
+
+\pg{A rank bound on one fixed partition}
+
+A flattening places one group of tensor indices on the rows
+of a matrix and the rest on its columns. We will allow any
+field and any nonzero weights on the specified support.
+Every such flattening has rank at most the ordinary tensor
+rank of the weighted tensor, by flattening its rank-one terms.
+
+\key{Lemma 11.}
+If the support of a rank-$d$ matrix contains no all-nonzero
+$r$ by $r$ submatrix, the number of columns with at least
+$r$ nonzero entries is at most
+\[
+             (r-1)\binom{d+r-1}{r}\ \le\ (r-1)d^r .             \tag{17}
+\]
+The same bound holds for rows.
+
+Take all entrywise products of $r$ distinct rows. Each has
+support of size less than $r$. Their span has dimension at
+most $\binom{d+r-1}{r}$, by expanding in products with
+repetition of rows of a basis. Choose a basis of the span
+from the original products. Their supports together cover
+every column in question.\proofend
+
+\sect{First application to the whole class}
+
+Let a sound check for $R$ as in Section~11 accept a subset
+of $\Gamma$. Split the visible coordinates arbitrarily,
+with $m_1\le m_2$ data bits on the row and column sides,
+respectively. For any matrix with exactly this accepted
+support and rank $d$,
+\[
+  2^{m-I(R)}
+       \ \le\ (r-1)\left(d\,2^{m_2}
+                  +\binom{d+r-1}{r}2^{m_1}\right).             \tag{18}
+\]
+Indeed at least that many words on the left must be covered.
+Columns with fewer than $r$ entries have a basis chosen
+among them supported in total on at most $(r-1)d$ rows.
+Each row has at most $2^{m_2}$ entries because the data
+determine the tag and parity. Apply (17) to the other columns,
+each with at most $2^{m_1}$ entries. This proves (18).
+
+\boxline{Balanced partitions force exponential rank when
+$I(R)=o(m)$. The difficulty for the tensor of Section~19 is
+that the coordinates in each group can change from one
+witness to another.}
+
+\pg{Allowing the grouping to vary}
+
+Take the single flattening of $T$ in Section~19 putting
+the first $K/2$ axes on the rows. Write $d(T)$ for the
+smallest matrix rank over all fields and all entry weights
+with support exactly the ones of $T$. The weights need not
+be symmetric. For an occurring record take
+\[
+ D_R=\max_{\text{relevant slices and initial data}} d(T).
+\]
+Here a choice is relevant if some assigned sample uses it.
+As in Section~20 one may choose the checked columns separately
+for each such choice.
+
+\key{Theorem 12.}
+There is an absolute $c_1>0$ such that for every rule
+assigning successful cuts as in Section~4,
+\[
+                   I(R)+\log D_R\ \ge\ c_1m.                   \tag{19}
+\]
+More precisely, for a given record, the total mass witnessed
+by choices with $d(T)\le 2^{b/(4r)}$ is at most $2^{-c_0m}$,
+decreasing $c_0$ if necessary.
+
+\sect{Why a new argument is needed}
+
+Even an exact sum of signed rank-one tensors can cancel on
+forbidden tuples. The individual supports used in that sum
+need not give sound boxes. We work directly with the matrix
+of the sum. Sections~23--26 adapt the eight segments of
+\href{https://arxiv.org/pdf/2612.38952}{Xiao and Huang,
+Section 4}. Two changes make the rank estimate possible.
+
+\begin{itemize}
+\item A matrix of mixed witnesses can have zeros off its
+diagonal. Multiplying its entries by evaluations of literal
+conjunctions gives a triangular matrix at a dimension cost
+controlled by rank.
+\item With a fixed set of coordinates, distinct witnesses may
+give the same visible assignment. We collect their entries
+over a field extension and apply (17) to the resulting support.
+\end{itemize}
+
+We give the counting proof, using the chain rule for mutual
+information to bound the number of possible coordinate sets.
+It also gives (4) as the rank-one case with a fixed list of
+endpoint states. Our constants and the choice of filters
+follow that preprint. The matrix arguments and the entropy
+calculation below are given explicitly.
+
+\pg{Eight matrices of mixed witnesses}
+
+Write $P_0=2^{42}$, $L=8P_0 b$, $m=(2P_0-1)L$, $q=m/4$,
+$g=2L$ and $h=m/2-g$. Let $X$ consist of words accepted by
+a grid-free test $J$ as in Section~6 with no two accepted words
+at distance one. For each word divide its coordinates into
+four quarters $A,B,C,E$ of size $q$. Each quarter has a
+designated first part of size $g$. All these sets can depend
+on the word.
+
+Use eight maps $U$ taking a word to a set of coordinates.
+Two are $A,B$. The other six take a pair of quarters and
+remove the first part of the earlier quarter in the order
+$A,B,C,E$. Thus the union and the complement of each of
+$AB,AC,BC$ have versions trimmed by $g$ coordinates.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\foreach \i/\name in {0/A,1/B,2/C,3/E}{
+ \node[text=navy] at (3*\i+1.5,.4) {$\name$};
+ \draw[draw=linec,fill=mist] (3*\i,0) rectangle ++(.8,-.81);
+ \draw[draw=linec] (3*\i+.8,0) rectangle ++(2.2,-.81);
+ \node[text=navy] at (3*\i+.4,-.4) {$g$};
+ \node[text=navy] at (3*\i+1.9,-.4) {$q-g$};
+}
+\draw[teal,line width=2pt] (.8,-1.02)--(3,-1.02) (6,-1.02)--(9,-1.02);
+\draw[rust,line width=2pt] (3.8,-1.25)--(6,-1.25) (9,-1.25)--(12,-1.25);
+\end{tikzpicture}
+\end{center}
+\scap{Example with $A\cup C$ and its complement $B\cup E$.
+The upper line marks the trimmed $A,C$ pair. The lower line
+marks the trimmed $B,E$ pair. Sizes are schematic.}
+
+\key{Lemma 13.}
+For each of these eight maps suppose a matrix $M_U$ on
+$X\times X$ has nonzero diagonal, rank at most
+$D=2^{b/(4r)}$ and the following property. If $M_U(x,y)\ne0$,
+every word extending both
+\[
+                     x|_{U(x)},\qquad y|_{\overline{U(y)}}     \tag{20}
+\]
+passes $J$. Then $|X|\le9\cdot 2^{m-b}$. Each matrix can
+use a different field.
+
+\sect{Filtering small classes}
+
+For one map put $a=|U(x)|$, constant over the words.
+Group words by the pair $(U(x),x|_{U(x)})$. Call a class
+small if its size is at most $2^e$, where $e=h$ for the
+two quarters and $e=g$ for the six trimmed pairs.
+
+In each small class split the words by successive bits,
+placing the larger child first. Let $w(x)$ count the steps
+into the second child. Its class average is at most $e/2$.
+Indeed a split with minority fraction $p$ contributes
+$H_2(p)\ge2p$ bits to the entropy at that node. Sum by
+the chain rule under the uniform distribution on the class.
+List small classes consecutively and within each use the
+leaf order of this tree.
+
+\pg{A triangular matrix and a bound on multiplicities}
+
+For each listed $x$, let $c_x$ be the conjunction specifying
+$x|_{U(x)}$ and the bits of its second-child steps. Then
+\[
+                            c_x(y)M_U(x,y)                     \tag{21}
+\]
+is upper triangular with nonzero diagonal. An earlier word
+in the same class fails a second-child test. If a word in
+another class matches $x$ on $U(x)$, their sets differ.
+Since both have size $a$, (20) is compatible but leaves a
+coordinate in $U(y)\setminus U(x)$ free. This would give two
+adjacent acceptances, so the matrix entry must vanish.
+
+Write $V(m,k)=\sum_{j=0}^k\binom mj$, $k=(P_0-1)L$.
+Restrict (21) to $a+w(x)\le k$ on both axes. The conjunction
+matrix has rank at most $V(m,k)$ by multilinear expansion.
+Entrywise multiplication costs at most a factor $D$ by
+multiplying the rank-one terms. With $W$ listed words,
+\[
+ (k+1)(W-DV(m,k))\le\sum_x(a+w(x))\le (a+e/2)W.
+\]
+Here $2(k+1)-2a-e=L+2$. Also $k=m/2-L/2$, so the binary
+entropy bound gives $V(m,k)\le 2^{m-L^2/(2m)}\le2^{m-2b}$.
+Consequently $W\le 2^{43}D\,2^{m-2b}<2^{m-b}$.
+
+\sect{Large classes on a fixed trimmed set}
+
+Remove the small classes of each map, measured in the original
+$X$. Fix one trimmed map and a realized set $U=u$. Restrict
+its matrix on both axes to words with that set, prior to
+removal. Group rows by $x|_u$ and columns by $y|_{\bar u}$.
+Multiply rows and columns by separate indeterminates, then
+sum inside each group over the rational function extension.
+Rank cannot increase and distinct monomials prevent cancellation.
+
+By (20) the grouped support is grid-free. Each surviving row
+label has more than $2^g$ neighbors from diagonal entries
+of its original class. Thus by (17) at most
+$(r-1)D^r\le 2^g$ row labels survive for this $u$.
+
+\pg{A chain rule for the three unions}
+
+Let $Y$ be the survivors. For each fixed union of two of
+$A,B,C$, the trimmed set on that side has at most $V(m,g)$
+possibilities. Its surviving values have at most $2^g$
+choices per set, and the removed bits at most $2^g$.
+Use the same argument on the complement. Thus each union
+has multiplicity at most
+\[
+                    (V(m,g)2^{2g})^2\le 2^{92g},
+\]
+using $V(m,g)\le(\mathrm e m/g)^g\le2^{44g}$.
+Also $A$ and $B$ each range over at most $2^{m/2+g}$ sets,
+since every surviving class for them had more than $2^h$ words.
+
+Suppose $|Y|\ge2^{m-b}$. On uniform $Y$, write $\mathsf I$
+for mutual information. The entropy of $A\cup B$ is at
+least $m-b-92g$, by the multiplicity bound. Hence
+\[
+             \mathsf I(A;B)\le 94g+b.                          \tag{22}
+\]
+
+\sect{Exposing one coordinate at a time}
+
+Put $u=m/65536$. In every subset of $Y$ of size at least
+$2^{m-b-2u}$, equipped with its uniform law, each pair union
+has entropy at least $m-b-2u-92g$. Fewer than $m/3$
+coordinates have frequency outside $(5/12,7/12)$ for each
+union. Indeed each such coordinate loses at least $1/100$
+bit since $1-H_2(5/12)>1/100$ and $b+2u+92g<m/300$.
+Some coordinate $i$ is good for all three unions. By adding
+two frequencies and subtracting the third, both
+$\Pr[i\in A]$ and $\Pr[i\in B]$ exceed $1/8$.
+
+Write $A_i,B_i$ for these disjoint indicators. Splitting
+on $A_i$ decreases mutual information in expectation by
+$\mathsf I(A_i;B)\ge\mathsf I(A_i;B_i)\ge1/64$. The last
+bound follows from the contribution of $A_i=1$ alone,
+at least $-\Pr[A_i=1]\log\Pr[B_i=0]$.
+
+Split for $u$ levels, stopping below the size threshold.
+There are at most $2^u$ leaves, so stopped small sets have
+total mass at most $2^{-u}$. Telescoping costs at least
+$u(1-2^{-u})/64>94g+b$, contradicting (22). Including all
+eight discarded sets proves Lemma 13.\proofend
+
+\pg{One balanced flattening suffices}
+
+\key{Proof of Theorem 12.}
+Fix the slice, deleted data and values, and one matrix with
+the specified support and rank at most $D$. For each covered
+word choose its disjoint tuple from Section~19. Regard each
+partial assignment as a packet. Together with the deleted
+data the packets cover all $m$ bits, since a missing bit
+would give adjacent acceptances.
+
+List the deleted data first, then the nonempty packets in
+a chosen order, ordering coordinates within each group.
+Divide the list into the eight segments of Section~23.
+Group words by the packet lengths and by the full partial
+assignments of packets crossing segment boundaries.
+At most seven packets cross. Within each group their orders
+are fixed by using increasing coordinate order inside each
+packet and inside the deleted set.
+
+\sect{Mixing packets from two words}
+
+For each of the eight maps, place the whole packets internal
+to the selected segments on the row side, the other internal
+packets on the column side. Place crossing packets on the
+row side. There is room because there are at most $K/2$
+nonempty packets in total. Pad both sides with empty packets.
+
+Use these rows and columns indexed by the words of the group.
+This is a submatrix with possible repetitions of the same
+balanced flattening for every map. All diagonal entries are
+nonzero by symmetry of the support. A completion in (20)
+respects every mixed packet, including the fixed crossing
+packets, and the deleted data. A nonzero entry therefore
+forces acceptance. Lemma 13 bounds the size of the group.
+
+There are at most $(m+1)^K 2^{7mJ_*}$ group descriptions.
+Sum over slices and initial choices as in (5). This gives
+the stated mass estimate. When $D_R>D$, the logarithm alone
+pays $b/(4r)$. Otherwise the mass estimate applies to the
+entire record. This proves (19).\proofend
+
+\scap{For (4), fix the states after the first seven segments
+of a read-once accepting walk. All bits are read by sensitivity.
+Use all-ones matrices, since one can splice whole segments
+between these states on every compatible word in (20).
+There are at most $L_{\rm states}^7$ state lists.}
+
+\pg{What cancellation can and cannot buy}
+
+\sect{One record}
+
+At a record of information $o(m)$, some relevant choice
+requires exponential rank in every field, even allowing
+arbitrary nonzero weights on the support. In particular
+this holds for ordinary tensor rank. In the proof it suffices
+to keep the permuted disjoint witnesses nonzero and to
+annihilate all tuples admitting a negative completion
+consistent with the initial data. Incompatible tuples can
+take arbitrary values.
+
+If at most $S^j$ records receive total assigned probability
+bounded below by a positive constant, some such record has
+$I(R)\le j\log S+O(1)$. If in addition $\max_R\log D_R=o(m)$
+over these records, then $j=o(m/\log m)$
+forces superpolynomial size. The hypothesis on $D_R$ concerns
+one matrix per choice. Encoding its acceptance by arbitrary
+Boolean gates gives no such estimate by itself.
+
+\sect{A consequence for sums and products on visible bits}
+
+Here is a separate application of (18). Cover $\Gamma$ by
+nonzero tests of arithmetic circuits, allowing each test its
+own field and partition having at least $\beta m$ data bits
+per side for fixed $\beta>0$. Each test must vanish outside
+$\Gamma$. If their flattening ranks are $d_i$, summing the
+support bound of (18) gives
+\[
+                        2^{\beta m}\le 2(r-1)\sum_i d_i^r.     \tag{23}
+\]
+
+For each test suppose every product gate whose inputs together
+use both sides has at most one child using the row side.
+Here use means syntactic dependence. Additions and cancellations
+inside a test are unrestricted. Every gate then computes a
+linear combination of row-only gates and inputs, including
+one, with coefficients depending on the column side. Indeed
+addition preserves the assertion, and at a mixed product
+the column-only factor multiplies the coefficients.
+
+For a shared circuit of $s$ gates with at most $s$ tested
+outputs, the ranks are at most $s+m+\ell+2$. Thus (23)
+requires $s=2^{\Omega(m)}$. This argument allows overlap
+between tests and separate partitions at the outputs.
+It relies on soundness of each test and the product condition.
+
+\pg{The exact rank in the guarded construction}
+
+\key{Proposition 14.}
+Use the successful cuts of Proposition~9, with no deleted
+data. For any choice of columns of (8) meeting all negative
+rows, the tensor in Section~19 satisfies
+\[
+             I(R)=m,\qquad d(T)=2^t,\qquad
+             2^t\le\rk_{\mathbb K}^{\rm tensor} T\le K^t        \tag{24}
+\]
+over every field. The first equality is at a fixed question.
+The blocks need not have equal lengths.
+
+\sect{Which tuples pass?}
+
+The names recover all data. After substitution the selected
+entries alone justify the output, using the proof above the
+cut from Section~18. Consequently every required output slot
+of that proof is certified by the empty assignment. A single
+flip in any block now violates only its selected entry.
+All $t$ block columns must therefore be checked.
+
+At a selected entry the two child slots are $G$ and $M_\alpha$.
+No partial assignment of size at most $2\ve m<m$ forces
+$G=1$. Flipping a free bit changes parity while $p$ is fixed.
+Forcing $M_\alpha=1$ requires and suffices to give all the
+correct bits of that block. Thus each packet covers a subset
+of blocks and the test asks if their union is all $t$ blocks.
+This also describes the entries on incompatible tuples.
+
+\sect{Rank from the subsets of blocks}
+
+The unweighted flattening has at most $2^t$ distinct rows.
+Every subset of blocks can be covered exactly on one side,
+packing whole blocks as in Section~19 and padding with empties.
+Index rows by the subset $U$ covered and columns by the
+complement of the subset $V$ covered. The entry is nonzero
+exactly when $V\subseteq U$. Ordering by cardinality gives
+a triangular minor of order $2^t$ for any allowed weights.
+
+For each block the predicate that some packet covers it is
+a sum of $K$ product terms, partitioning by the first packet
+that covers it. Multiply these $t$ expressions and expand
+to obtain (24).\proofend
+
+\boxline{With $k$ of order $\log m$, polynomial overhead
+suffices to put all $m$ bits in the names while the tensor
+has rank $2^{\Theta(m/\log m)}$. This transformation works
+for any programmed question and preserves all physical words.}
+
+\pg{What the bounds leave open}
+
+\sect{Keeping a complete question}
+
+A universal verifier of size $O(t^2)$ can use $z$ to specify
+a circuit of $t$ gates together with data and read a witness
+of length at most $t$. Use selectors over earlier values as
+in Section~9 of the supplement, taking $t$ a small multiple
+of $\sqrt m$. All the tests above apply at each fixed $z$.
+Either display on a single valid triple gives the programmed
+answer. Conversely a circuit for $Q$ and $O(m)$ further gates
+suffice on the projected image.
+
+This preserves the question about polynomial-size circuits
+for polynomially verifiable languages along a sequence with
+bounded successive size ratios. Equations (10), (12), (16) and (19)
+do not establish their hypotheses for arbitrary small circuits.
+In particular, a proof using only the tag and the valid sample
+must also work when $Q$ is constant. Section~28 gives an
+exact obstruction even for the new tensor.
+
+\sect{Dependencies and checks}
+
+The proof-counting argument builds on \LemX, \emph{An Explicit
+Exponential Lower Bound for Boolean Semantic Read-Once
+Nondeterministic Branching Programs}, arXiv:2612.38952.
+The whole-class bounds in Sections~11--15 use only the product
+property of the strengthened tag and the indicated projection.
+The noise calculation uses the Boolean cube inequality cited
+in Section~16.
+
+Run \texttt{sh verify-joint.sh} for the finite examples in
+\texttt{frozen.py}, \texttt{splice.py}, \texttt{churn.py}
+and \texttt{packets.py}.
+They check pivots and bases in two fields, reconstruction
+from split answers, splicing with hidden variables, the
+guard, exact noise averages, the eight mixed matrices and
+the subset minor.
+Finite agreement leaves the asymptotic arguments and their
+dependencies for independent review.
+
+\boxline{A new argument would have to constrain how a small
+circuit can realize these records across the programmed
+questions. The superpolynomial size bound for unrestricted
+circuits on the connected promise remains open.}
+
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed
+studying gate identities together with values. ChatGPT (OpenAI)
+and other AI agents developed the arguments and prepared
+the note and checks. No new Lean proof or priority claim
+is made.}
+\end{document}

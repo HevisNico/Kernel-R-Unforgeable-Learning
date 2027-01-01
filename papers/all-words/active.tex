@@ -1,0 +1,1098 @@
+\newcommand{\papertitle}{Which gates does a proof use?}
+\input{layout}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\Hi}{H_{\infty}}
+\newcommand{\LemX}{\href{https://arxiv.org/pdf/2612.38952}{Xiao and Huang, Lemma 15}}
+\newcommand{\hp}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/170}{host paper}}
+\hypersetup{pdfsubject={Active proofs on a connected restriction of membership}}
+\linespread{1.31}
+\setlength{\parskip}{7pt}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Which gates does a proof use?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 31 December 2026}\par
+\vspace{2pt}
+\sect{Abstract}
+An AND gate returning zero can point to either of two false
+inputs. Which one it chooses can depend on the entire word.
+We study the graph left by such choices all the way to the data.
+A proof may share gates, copy them, or do both. We identify leaves
+for the same source bit.
+
+On a fixed projection into the connected promise of Theorem 5
+in \emph{Small circuits and costly rejections}, take a circuit of
+$s$ binary gates correct on the whole projected image. For all but an exponentially small fraction of a
+specified sample, \emph{every} proof of the actual answer has treewidth
+\[
+             \Omega\left(\frac{m}{\log(2+s/m)}\right).
+\]
+Here $m=\Theta(N/\log N)$ on every host of the earlier construction
+with $N$ ports. One can attain $m=\Theta(N)$ by choosing the host.
+The proof uses the recent bound of Xiao and Huang on accepting
+walks that read each data bit at most once.
+
+For ordinary Boolean circuits, a separate construction works
+on every input. It gives a sharp tradeoff between circuit size
+and the worst input's minimum proof width for a family of
+linear circuit size. See Theorem~10 and Corollary~11.
+
+\section{What can be chosen after seeing the input?}
+
+Even the set of gates to cut may depend on the proof.
+A fixed small set of gate names works on exponentially few samples.
+Consequently any rule that always finds a small cut must convey
+$\Omega(m)$ bits through the \emph{names} alone. Separately, under
+the same sampling rule, the joint information in the \emph{values} of fixed
+shared gates obeys a size--entropy tradeoff.
+
+\boxline{The width estimate is sharp. With polynomial overhead one
+can select just one gate per logarithmic block of data. All selected
+gates can have the same value. The construction preserves the answer
+on all $2^N$ words. A superpolynomial size bound for
+unrestricted circuits remains open.}
+
+\pg{The question and the sample}
+
+In the \hp{}, $n$ counts vertices of a cubic graph $B$ and
+$N=\Theta(n)$ counts physical ports. In $\Pi_k$ all controls are
+present. One connected set of more than $k$ variables has full
+cells. Other cells display singletons. Every line meets the set
+in zero, two or three variables, with a default satisfying triple
+in the zero case. Every subsystem internal to at most $k$ free
+variables after substitution admits a filling.
+
+We use Theorem A of \emph{Correct only on the promise}, called the
+supplement below. A Boolean verifier of size at most $cn/\log n$,
+including inputs, has a literal projection for its existential
+predicate into $\Pi_n\subseteq\Pi_k$ for every $1\le k\le n$.
+The connected set stays fixed. Each source bit has eight dedicated
+ports. Every rejection has residual cost $2^{\Theta_{\mathbb K}(N)}$
+over each fixed finite field $\mathbb K$.
+
+\sect{A question with two possible displays}
+
+Let $Q(z)=[\exists w\ V(z,w)]$ with verifier size $O(m)$.
+Use data $x\in\bits^m$, independent table data $u$, a string $y$
+and bits $p,q,a$. Write $P$ for parity. We construct a short
+function $h$ in Section~4 and recall a balanced function $f$ in
+Section~10. Set
+\[
+ E=[y=h(x)]\land[p=P(x)]\land[q=f(u)],
+ \qquad
+ F=\begin{cases}
+ Q(z)&E=1,\\
+ 1-a&E=0.
+ \end{cases}                                                    \tag{1}
+\]
+A verifier accepts immediately if $\neg E\land\neg a$, and uses $V$
+if $E$. Its size is $O(m)$. The entire source cube is projected.
+Correctness on invalid displays in (1) is essential.
+
+Fix \emph{any} $z$. Sample $x,u$ independently and uniformly,
+put $y=h(x),\,p=P(x),\,q=f(u)$, and choose $a=Q(z)$.
+Both settings of $a$ would give the same answer on these valid
+data. The chosen setting makes $F=a$ equivalent to $E$ when
+varying the data at fixed $z,a$.
+\boxline{The sample is an analysis of correct answers. It may
+use the answer to select a display. For the reduction to $Q$,
+either display works and all auxiliary data can be fixed in advance.}
+
+\pg{Proofs of the actual answer}
+
+Use binary AND and OR gates with signed wires and a possible
+output sign. Count $s$ gates, with arbitrary fanout. Discard gates with no path
+to the output. Substitute
+the projection, and treat $z,u,y,p,q,a$ as fixed in this section.
+Keep the gate names. One can add a dummy output gate, so there
+are at most $s+1$ names.
+
+Start at the output with its true value on this input. An AND
+returning one, or an OR returning zero, requires both children.
+Otherwise choose one child forcing the value. Pass through each
+wire sign and repeat. The resulting finite proof may use several
+copies of a gate with different legal choices. A single occurrence
+can serve several parents. Every occurrence has the actual value
+of its gate.
+
+Forget orientations, omit constant leaves, and identify all leaves
+reading the same $x_i$, across signs and physical copies. This is
+the graph of the proof. Treewidth always refers to this graph.
+Each of the $m$ data vertices occurs, since changing just one
+$x_i$ breaks parity at fixed $p$ and a proof omitting it would
+still work.
+
+\sect{Two kinds of deletion}
+
+Choose a set $D$ of gate names used by the proof, containing the
+output, and a set $A$ of data indices. Delete all occurrences of
+names in $D$ and the vertices in $A$. Call the deletion successful
+if every remaining component has at most $\ve m$ data vertices.
+A cut of individual occurrences can be enlarged to this form by
+taking names and adjoining the output.
+
+\key{Theorem 1.}
+There are absolute $\ve,\gamma,c_1>0$ such that, for every
+sufficiently large allowed $m$, every correct circuit, every
+fixed $z,u$, and each fixed $D$ of at most $\gamma m$ names,
+\[
+ \Pr_x\big[\exists\text{ proof and }A,\ |A|\le\gamma m,
+                 \text{ with a successful deletion }(D,A)\big]
+                 \ \le\ 2^{-c_1m}.                              \tag{2}
+\]
+The projection precedes the circuit. In (2), only $D$ precedes
+$x$. Even the values on $D$ may vary. A circuit correct just on
+the projected cube suffices.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[draw=rust,rounded corners=2pt,text=rust] (C) at (2.1,2.1) {AND};
+\node[draw=navy,rounded corners=2pt] (L) at (1,1.05) {AND};
+\node[draw=navy,rounded corners=2pt] (R) at (3.2,1.05) {AND};
+\node (x) at (0,0) {$x_1$};
+\node[draw=teal,fill=mist,rounded corners=2pt] (y) at (2.1,0) {$x_2$};
+\node (z) at (4.2,0) {$x_3$};
+\draw[dashed,rust] (C)--(L) (C)--(R);
+\draw[thick,teal] (x)--(L)--(y)--(R)--(z);
+\node[anchor=west,text width=6.9cm,align=left,text=slate] at (5.0,1.02)
+{At $111$ remove the top gate. The requests for $x_2$ keep the other two gates in one component. If $x_2$ is recorded and tested once, each side needs just one further bit.};
+\end{tikzpicture}
+\end{center}
+
+\pg{A short tag with small intersections}
+
+Use the constants
+\[
+ C=2^{88}-2^{45},\quad m=Cb,\quad 16\mid b,\quad
+ \ell=b/16,\quad r=2^{100},\quad d=r^2.
+\]
+We take arbitrarily large $b$. On a prescribed host choose the
+largest such $m$ below a sufficiently small multiple of $N/\log N$.
+All implied constants can be very large.
+
+A grid is obtained by partitioning the coordinates, taking $r$
+distinct words on each part and combining them in all $d$ ways.
+We need $h:\bits^m\to\bits^\ell$ such that no grid is
+monochromatic. In particular every fiber of $h$ is grid-free
+for every partition.
+
+\key{Lemma 2.} Such maps exist with $O(m)$ binary gates.
+
+Take a binary code of length $O(m)$, relative distance at least a
+fixed $\rho>0$, with an encoder of linear circuit size. One can
+use \href{https://www.cs.yale.edu/homes/spielman/PAPERS/linearTimeIT.pdf}{Spielman's Theorem 19}
+with padding. Section~5 includes an elementary existence proof
+for the precise nonuniform version needed here.
+
+For each output bit sample $j$ positions independently with
+replacement in the encoded word. Use those bits to address an
+independent uniformly random Boolean table. Choose the constant
+$j$ so that
+\[
+                   \binom d2(1-\rho)^j\le 2^{-d}.
+\]
+For a given grid the probability of any address collision in one
+table is at most $2^{-d}$. In the absence of collisions, all $d$
+answers are independent fair bits. Thus one coordinate is
+constant on the grid with probability at most $2^{2-d}$.
+
+The choices for the $\ell$ outputs are independent. There are at
+most $2^{(1+2r)m}$ ordered grid descriptions. Since
+$(d-2)>16C(1+2r)$, the expected number of monochromatic grids
+is less than one. Fix good choices. The encoder is shared and each
+table costs a constant number of gates.\proofend
+\scap{The construction is nonuniform. The constants are used for
+existence only. No small practical thresholds are asserted.}
+
+\pg{A linear encoder for the existence argument}
+
+Here is a proof of the coding input to Lemma 2.
+Take $\delta=10^{-4}$. For a power of two $v$ we encode $v$ bits
+linearly over $\mathbb F_2$ into at most $4v$ bits, with every
+nonzero input giving weight at least $\delta v$. At $v=1$ use
+the identity.
+
+\sect{Small weights survive a reduction in dimension}
+
+Choose the $v$ columns of a binary $(v/2)\times v$ matrix $R$
+independently. Each is the sum of four uniform unit vectors,
+sampled with replacement. A set of $i$ columns with zero sum
+uses at most $2i$ positions. For $1\le i\le\delta v$ the
+probability of any such set is at most
+\[
+ \binom vi\binom{v/2}{2i}\left(\frac{4i}{v}\right)^{4i}
+ \ \le\ (16e^3 i/v)^i .
+\]
+The geometric upper bounds sum to less than one. Fix $R$ with
+no such set. Computing all row sums takes $O(v)$ gates.
+
+\sect{Restoring the distance}
+
+Let $w$ be the recursive encoding of $Rx$. Output $(x,w,Tw)$
+where $T$ has $v$ rows. A nonzero inner word $w$ has relative
+weight at least $\delta/4$. For each row, sample a constant $j_0$
+of its positions independently with replacement. Include each
+sample in the sum with a separate fair coin. The sum is fair if
+any sampled bit is one. Choose $j_0$ with
+$(1-\delta/4)^{j_0}\le .02$. Each possible output value then
+has probability at most $.51$ in each independent row.
+
+For fixed nonzero $w$, the probability of weight below $\delta v$
+in $Tw$ is at most $2^{vH_2(\delta)}(.51)^v<2^{-v/2}$, with
+$H_2$ binary entropy. There are fewer than $2^{v/2}$ nonzero
+inner words. Fix a good $T$. Large weights are already protected
+by $x$, and small positive weights have $Rx\ne0$.
+
+Length is at most $v+2v+v=4v$. Circuit sizes sum geometrically.
+Pad $m$ to the next power of two. Linearity gives relative distance
+at least $\delta/4$ on the padded messages.\proofend
+
+\pg{Checking a cut without naming the components}
+
+Fix $z,u$ and the corresponding $q,a$. Fix $y,p$ temporarily.
+As a predicate of $x$ the event $F=a$ is
+\[
+                      J(x)=[h(x)=y]\land[P(x)=p].
+\]
+No two accepting words differ in one bit. Lemma 2 excludes
+grids. These are precisely the two hypotheses on the function
+in the following external result.
+
+\key{Input from \LemX.}
+For the $m=Cb$ and $r$ above, $b\ge100$, suppose a directed
+nondeterministic branching program on $x$ has $L$ states and
+accepts only words satisfying $J$. Then at most
+\[
+                         L^7\,2^{m-b+4}                        \tag{3}
+\]
+words admit even one accepting walk testing each coordinate at
+most once. The result allows free edges, single-literal tests
+and unrestricted other walks. Here $r\le 2^{16\cdot 2^{42} b}$.
+We use (3) as a theorem from the cited preprint.
+
+\sect{The record}
+
+Fix $D$ of size $g$, and guess its $g$ values subject to the
+output sign giving $a$. Also fix $A$ and values on $A$.
+Test the latter once in a chain at the start. In expressions for
+the two incoming wires of each gate in $D$, replace gate outputs
+in $D$ and data in $A$ by the stated constants. Keep all signs.
+Each of the resulting $2g$ positions has a desired wire value,
+the claimed gate value. For AND at one or OR at zero both
+positions must attain it. In the other cases one suffices.
+
+\boxline{The program remembers a subset of the $2g$ positions.
+It starts with the empty subset. A step takes a partial assignment
+to at most $\ve m$ data outside $A$, tests its literals, and marks
+every position it forces to the desired value. The assignment
+may be empty. Require at least one new mark. Accept when all
+gate requirements hold.}
+
+Forcing means that every completion gives this value in the
+substituted expression. The finite transition table can be
+specified by exhaustive enumeration. It has no efficiency
+requirement.
+
+\pg{Why every successful proof gives a walk}
+
+\key{Soundness.}
+Along any walk accepting $x$, every marked position has the
+desired value in the substituted circuit at $x$. This remains
+true if the walk reads some bits many times. In topological
+order, all earlier guessed gates have their actual values, so
+the incoming wires now justify the next guess in the original
+circuit. The output is $a$, whence $J(x)=1$.
+
+\key{Coverage.}
+Take a proof with a successful deletion and its actual guesses.
+For each name in $D$ choose one occurrence. Its proof children
+supply all required positions for that gate. A child already
+fixed by the record needs no data. Otherwise follow its proof,
+stopping at removed vertices. All data reached this way lie in
+a single remaining component. The component's assignment forces
+the wire value by induction through the proof.
+
+Use the empty assignment and the assignments of the components,
+skipping any step that marks nothing new. Each is small enough.
+Distinct components are disjoint on the remaining data because
+we identified their leaves. Together with the initial chain this
+gives a read-once accepting walk. The graph may contain other
+copies of every selected gate.
+
+\sect{Counting states and records}
+
+Put $J_\ve=H_2(\ve)+\ve$, with $0<\ve<1/2$. There are at most
+$2^{mJ_\ve}$ partial assignments per mask. Private test chains
+of length at most $m$ give
+\[
+                 L\le O(m)2^{2g+mJ_\ve}.
+\]
+Apply (3) separately for each record. Sum over $2^{\ell+1}$
+choices of $y,p$, $2^g$ gate values and at most
+$2^{m(H_2(\gamma)+\gamma)}$ choices of $A$ and values. Dividing
+by $2^m$ bounds the logarithm of the probability in (2) by
+\[
+ -b+\ell+15g+m\big(7J_\ve+H_2(\gamma)+\gamma\big)+O(\log m).
+                                                               \tag{4}
+\]
+Choose $\ve,\gamma$ small enough that the positive terms after
+$\ell$ are at most $b/2$ for large $m$. This proves Theorem 1.
+\proofend
+
+\scap{Soundness of the answer suffices for (4). A check may miss
+arbitrarily many words of $J$ as long as it never gives a false
+positive.}
+
+\pg{Width, names and repeated data}
+
+\key{Corollary 3.}
+Fix $z,u$. If a possibly randomized rule always chooses a
+successful deletion with $|A|,|D|\le\gamma m$, then
+$\Hi(D)\ge c_1m$, where $\Hi$ is minus the binary logarithm of
+the largest atom. Indeed each atom is contained in (2). For
+a rule succeeding with probability $\alpha>0$, conditioning on
+success gives the lower bound $c_1m+\log\alpha$.
+
+Let $S=s+1$ and $1\le t\le S$. For $t\le\gamma m$, summing (2)
+over sets of at most $t$ names bounds the probability that
+\emph{any} such set works, allowing any $|A|\le\gamma m$, by
+\[
+             2^{-c_1m+t\log(eS/t)}.                            \tag{5}
+\]
+Here and below logarithms are binary. Thus, except on
+$2^{-\Omega(m)}$ of the sample, every successful deletion with
+$|A|\le\gamma m$ needs
+\[
+             |D|\log(eS/|D|)=\Omega(m).
+\]
+For $|D|>\gamma m$ this is automatic. Otherwise take the largest
+$t$ with $t\log(eS/t)\le c_1m/2$, capped at $\gamma m$. If even $t=1$
+exceeds this budget, every possible nonempty $D$ already
+meets the lower bound.
+The bound implies $|D|=\Omega(m/\log(2+s/m))$ by monotonicity,
+substituting a small multiple of that expression for $t$.
+Here $s\ge m-1$ by essentiality and binary fan-in.
+
+\sect{From treewidth to a successful deletion}
+
+In a tree decomposition of width $w$ give each data vertex
+weight one in one bag containing it. Root the tree. Repeatedly
+remove a deepest bag whose remaining subtree has weight above
+$\ve m$, setting aside the child subtrees. Each step retires
+more than $\ve m$ weight. The union of removed bags thus has
+size at most $(w+1)/\ve$. Connectedness of each vertex's bags
+and coverage of each edge show that every surviving graph
+component has at most $\ve m$ data.
+
+Take the names and indices in the union, and add the output.
+This proves the width estimate on page 1. If the bound on
+$w+1$ is constant, use also that a proof using $m\ge2$ data
+has an edge, hence $w\ge1$.\proofend
+
+\scap{In particular, for a polynomial-size circuit the width
+is $\Omega(N/\log^2 N)$ on a prescribed host, and
+$\Omega(N/\log N)$ on the hosts of Proposition 9. The constants
+in these two forms may depend on the polynomial degree.}
+
+\pg{Consequences for small circuits}
+
+\key{Corollary 4.}
+There is $\eta>0$ such that for $s\le2^{\eta m}$, on all but
+$2^{-\Omega(m)}$ of the sample, every fully unfolded proof
+reads more than $\gamma m$ distinct data bits at least twice.
+There is no bound on the number of reads of a repeated bit.
+
+Indeed, deleting those data vertices would leave a forest.
+The tree argument in Section~8 cuts that forest using
+$O(1/\ve)$ further vertices. In a tree one can take the cuts
+at internal gates by rooting at the proof output or nearest
+surviving gate, as all remaining data are leaves of weight
+one. Add the output. Apply (5) with constant $t$ and choose
+$\eta$ small.\proofend
+
+This requires repetitions in the \emph{same satisfied proof}.
+A maximum over unrelated formal trees would give a
+different assertion.
+
+\sect{Arbitrary intermediate sharing}
+
+In a partially unfolded proof, count the data vertices used
+by at least two incoming proof requests, including parallel
+requests. If there are at most $\gamma m$ such data vertices,
+then $\Omega(m/\log(2+s/m))$ distinct gate names must each
+have an occurrence used at least twice, except on the same
+exponential scale of exceptional probability. Indeed delete
+those data vertices and all occurrences of the multiply used
+names. Each remaining vertex has at most one requesting
+parent, so what remains is a forest. Cut at $O(1/\ve)$
+additional gates as above and use Section~8. This argument
+applies simultaneously to every choice of sharing.
+
+\sect{One set of data for many questions}
+
+Choose the sizes of $u$ and $z$ with a sufficiently small
+combined linear coefficient in $m$. Let $\beta>0$ be a
+constant smaller than the exponents in the exceptional
+probabilities in Sections~8 and 9. We may arrange
+$|u|+|z|\le\beta m/4$. Choose $\tau>0$ with
+$H_2(\tau)<\beta/4$ and $\tau<1/2$.
+
+For a fixed circuit, a union bound over $z,u$ and the at most
+$2^{mH_2(\tau)}$ changes of weight at most $\tau m$ now gives
+the same conclusions simultaneously, with failure probability
+at most $2^{-\beta m/2}$ over $x$. Recompute the tags and choose
+the matching display after each change. The rereading conclusion
+uses its own size hypothesis.
+
+\boxline{For every polynomial-size circuit, almost every single
+$x$ works throughout a Hamming ball, for every programmed
+question and every table assignment at once. The exceptional
+set may depend on the circuit.}
+
+\pg{Values of shared gates under the same law}
+
+We recall exactly one formula estimate from
+\emph{What must shared gates remember?}, called the sharing note.
+Take $v=\lfloor\kappa m/\log m\rfloor$ with small fixed
+$\kappa>0$, $L=\log v$. For each dyadic $B\in[L^2,v/L^K]$, use
+$B$ independent tables of $2^j$ bits, $j=\lfloor\log(v/B)\rfloor$.
+Each table is addressed by $j$ independent parities of
+$\lfloor v/(Bj)\rfloor$ fresh bits. All entries and address
+inputs form $u$. Let $f(u)$ be the parity of all selected entries
+over all scales. It is balanced. Counting inputs, the size is
+$O(v\log v)=O(\kappa m)$.
+
+By (10) of the sharing note, for absolute $K,A,c_2>0$ chosen
+there, at each available scale every De Morgan formula $G$ on
+$u$ satisfies
+\[
+ |G|_{\rm leaves}\le \frac{v^3}{B^2 L^A}
+ \quad\Longrightarrow\quad
+ \left|\mathbb E_u\, G(u)(-1)^{f(u)}\right|\le 2^{-c_2 B}.       \tag{6}
+\]
+The expectation uses uniform $u$.
+
+\sect{Fix the other data}
+
+Fix $z,x$ and their correct $a,y,p$. Now vary $u$ and set $q=f(u)$.
+For a fixed set $R$ of nonoutput gates write $Z_R$ for their
+values. Let $W_R$ count paths from occurrences of the projected
+$u$ inputs to the first gate in $R$ or to the output, with
+parallel wires counted. For each $\sigma\in\bits$, put
+\[
+             h_\sigma=\Hi(Z_R\mid q=\sigma)
+\]
+under this sampling with $z,x$ fixed.
+
+\key{Proposition 5.}
+Every correct circuit satisfies
+\[
+                W_R(1+h_\sigma)^2\ \ge\
+                         \frac{m^3}{(\log m)^{O(1)}} .           \tag{7}
+\]
+For $R$ all shared nonoutput gates, $W_R\le s+1$.
+This conclusion holds for every $x$, including data with the
+simultaneous property of Section~9.
+
+\begin{center}
+\begin{tabularx}{.95\linewidth}{@{}lXX@{}}
+\toprule
+Size budget & Proof width & Shared value entropy\\
+\midrule
+$O(m)$ & $\Omega(m)$ & $\widetilde\Omega(m)$\\
+$m^2$ & $\Omega(m/\log m)$ & $\widetilde\Omega(\sqrt m)$\\
+$m^4$ & $\Omega(m/\log m)$ & No growth forced by (7)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\scap{Width holds outside the exceptional set in Section~8.
+Entropy uses all shared gates. A tilde permits division by
+a fixed power of $\log m$.}
+
+\pg{Why the answer can be held fixed}
+
+For a claimed value $\xi$ of $Z_R$, fix the input $q=\sigma$
+and build the indicator
+\[
+ G(u)=[Z_R=\xi]\land[\text{output}=a].
+\]
+Unfold the computation of each recorded gate and the output
+back to earlier recorded gates, substituting their claims.
+Conjoin all checks, including the output. Topological induction
+proves equivalence. After folding constants this gives a
+formula with at most $W_R$ variable leaves.
+
+By (1) every accepting $u$ for this formula has $f(u)=\sigma$.
+Thus whenever the size condition of (6) holds,
+\[
+ \Pr[Z_R=\xi\mid q=\sigma]
+   =2\,\mathbb E_u G(u)
+   =2\left|\mathbb E_u G(u)(-1)^{f(u)}\right|
+   \le 2^{1-c_2B}.                                             \tag{8}
+\]
+Here the probabilities on the left use valid displays. The
+calculation on the right uses the circuit also on invalid ones.
+
+Take the largest dyadic $B$ meeting the size condition. If none
+exists then $W_R>v^3/(4L^{A+4})$. If the next scale is available,
+$W_R>v^3/(4B^2L^A)$ and $1+h_\sigma\ge c_2B$. At the last scale,
+$B>v/(2L^K)$ and $W_R\ge v/2$ because all $B2^j$ table entries
+at this scale are essential on the projected cube. Each has a
+path to a first stop. This proves (7). For all shared internal
+gates together, the trees rooted at stops and the output use
+each gate once. There are $2s$ incoming wires and at
+least $s-1$ have a gate as source. Each direct input wire is
+counted at most once.\proofend
+
+\boxline{The two information estimates hold on the same
+projection. The name bound fixes $u$ and varies $x$. The value
+bound fixes $x$ and varies $u$. One cannot infer a sum bound on joint
+entropy from these conditional estimates alone.}
+
+\scap{One may also substitute true formulas of at most $j_0$
+leaves for cheap shared values on the entire projected cube,
+as in Corollary 5 of the sharing note. This uses $2sj_0$ in
+place of $W_R$ when recording the remaining shared gates.}
+
+\pg{Checking an arbitrary record}
+
+Fix $z,u$. Let a rule assign each valid $x$ a record $Z$.
+For each record $\xi$, allow a different circuit $C_\xi$ with
+at most $S-1$ gates, followed if needed by a dummy output.
+It takes the projected data including $y,p$. It must accept
+all assigned words, and may accept others only if $F=a$ at the
+chosen display. Explicitly $C_\xi(x,y,p)=1$ must imply
+$F=a$ for all triples $(x,y,p)$ at the fixed $z,u,q,a$. In particular, a check that a guessed gate transcript
+and the answer are correct is allowed.
+
+\key{Theorem 6.}
+Suppose every assigned word has at least one accepting proof
+in its check with a successful deletion of at most $t$ gate
+names including the output and at most $\gamma m$ data, where
+$1\le t\le\min(S,\gamma m)$. Then
+\[
+             \Hi(Z)+t\log(eS/t)\ \ge\ c_1m.                    \tag{9}
+\]
+The checks need no bound on fanout or on the number of copies
+of a gate within a proof.
+
+Indeed fix $\xi$. With $y,p$ fixed, the check accepts only words
+of $J$. The soundness version of (4) and the union in (5) bound
+the entire probability assigned to $\xi$. Take the largest atom.
+The description of a check need never be transmitted. It is
+fixed separately for each atom.\proofend
+
+\sect{Two useful cases}
+
+If just $o(m)$ binary gate values form the record and each
+assigned word has some proof of bounded treewidth, then
+$S=2^{\Omega(m)}$. The same follows when each has some
+unfolded proof with at most $\gamma m$ distinct repeated
+bits. Use the constant number of cuts in Section~9.
+
+More generally if $\Hi(Z)=o(m)$ and
+$t=o(m/\log m)$ then $S$ is superpolynomial in $m$.
+A bound on the number of fixed gates alone supplies no
+hypothesis on the proofs of the checks.
+
+\boxline{Section~8 bounds information in the identity of
+the cut. Here the record may instead consist of values at a
+preassigned set of gates. Small width is required only for
+one successful proof per assigned word.}
+
+\pg{Why the logarithm is necessary}
+
+\key{Proposition 7.}
+Given any circuit of size $s_0$ for (1) on its source bits,
+for $1\le k\le\ve m$ there is an equivalent circuit of size
+\[
+           O\big(s_0+\lceil m/k\rceil\,2^k\big)
+\]
+on which every sample admits a proof of treewidth at most
+$\lceil m/k\rceil+1$. The cut uses at most one selected gate
+per block, plus the output, and all their values equal $a$.
+
+Partition $x$ into blocks of length at most $k$. In a block with
+assignment $\alpha$ write $M_\alpha$ for the conjunction specifying
+that assignment. Maintain two versions of the circuit with
+negations pushed to the leaves by computing both signs at each
+gate. Select the version for $a$ by the usual expression
+$(a\land F_1)\lor(\neg a\land F_0)$.
+
+In the first version replace each signed data literal $l$ by
+$\bigvee_{\alpha:l(\alpha)=1} M_\alpha$. In the second version
+use $\bigwedge_{\alpha:l(\alpha)=0}\neg M_\alpha$. Both compute
+$l$. The first version proves a one by reaching only true
+literals. The second proves a zero by reaching only false
+literals. The selector can justify the inactive branch from
+$a$ alone when this is necessary.
+
+For the first version, build all minterms by extending prefixes
+one bit at a time. To recover both signs of the last coordinate,
+OR together all entries ending in the respective bit. Then
+OR each adjacent pair to remove the last coordinate and repeat.
+Both costs sum geometrically to $O(2^k)$ per block. Dualize the
+network for the second version. A single-bit block can have
+a gate for each literal by combining it with a neutral constant.
+
+\sect{One selected entry}
+
+For a true literal in the first version, route the proof to
+the unique true minterm. For a false literal in the second,
+route it to the unique false clause. Within each block all
+requests reach the same gate. Share that gate and its proof.
+Unfold the rest above the selected entries. Deleting the entries
+leaves a forest above, and one tree of distinct data leaves
+per used block below, possibly split into several trees.
+Adding the selected entries to every bag of a forest decomposition
+proves the width claim.\proofend
+
+\pg{A tight example and a complete question}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\node[draw=navy,rounded corners=3pt,minimum width=9.6cm,minimum height=.72cm,fill=navy!5] (top) at (5,3.55) {Proof above the selected entries, unfolded};
+\foreach \x/\word in {1.6/01,5/11,8.4/00}{
+\foreach \i/\a in {0/00,1/01,2/10,3/11}{
+\ifnum\a=\word
+\node[fill=teal,rounded corners=2pt,text=white,minimum width=.66cm,minimum height=.56cm] (sel\x) at (\x-1.11+.74*\i,1.9) {\ttfamily\a};
+\draw[thick,teal] (\x-.55,3.18) -- (\x-1.11+.74*\i,2.18);
+\draw[thick,teal] (\x+.55,3.18) -- (\x-1.11+.74*\i,2.18);
+\draw[teal] (\x-1.11+.74*\i,1.62) -- (\x-.36,.76);
+\draw[teal] (\x-1.11+.74*\i,1.62) -- (\x+.36,.76);
+\else
+\node[draw=linec,text=slate,rounded corners=2pt,minimum width=.66cm,minimum height=.56cm] at (\x-1.11+.74*\i,1.9) {\ttfamily\a};
+\fi
+}
+\foreach \dx in {-.36,.36}{\fill[navy] (\x+\dx,.68) circle(2.5pt);}
+\node[slate] at (\x,.24){\ttfamily\word};
+}
+\end{tikzpicture}
+\end{center}
+\scap{A one-proof on three blocks. Only the green entries are
+used. All three are true. Their names specify the six data bits.
+The gray entries belong to the circuit outside this proof.}
+
+\sect{Sharpness on a projected image}
+
+Take $Q$ constant. The source predicate (1) has a circuit of
+size $O(m)$, and each source bit can be read from one physical
+port, up to sign. This gives a small extension on the whole
+projected image. For $k$ a fixed positive multiple of $\log m$
+the size stays polynomial and width $O(m/\log m)$ matches
+Section~8 in order. With budget $O(mR)$ for $R\ge1$ polynomial
+in $m$, take $k=\max(1,\lfloor\log R\rfloor)$ to get
+$O(m/\log(2+R))$.
+
+\sect{Keeping an arbitrary question}
+
+Let $z$ contain the description and input of a verifier padded
+to $t$ gates, with at most $t$ bits each of input and witness.
+Two selectors over earlier values at each gate
+give a universal verifier of size $O(t^2)$. Take
+$t=\lfloor c_3\sqrt m\rfloor$. Its description and data have
+length $O(t\log t)$, as required in Section~9.
+
+Fix a single valid $x,u,y,p,q$ and either $a$. Correctness now
+gives $Q(z)$ for every $z$. In the other direction, a circuit
+for $Q$ plus $O(m)$ gates suffices on the entire projected image.
+This proves polynomial equivalence there. On a host sequence
+with bounded successive size ratios, a polynomial bound on
+these images is equivalent to $\mathsf{NP}\subseteq\mathsf{P/poly}$
+by the hardwiring argument in Section~9 of the supplement.
+The construction of Section~13 applies for any size of the circuit for $Q$.
+
+\pg{Preserving the answer on every physical word}
+
+\key{Proposition 8.}
+Let $C$ be any $s_0$-gate circuit on the $N$ physical ports
+correct on the projected image. For $1\le k\le\ve m$, there
+is a circuit with
+\[
+             O\big(s_0+\lceil m/k\rceil\,2^k\big)
+\]
+gates agreeing with $C$ on all $2^N$ words. On every sample
+of Section~2 it admits a proof of treewidth at most
+$\lceil m/k\rceil+2$, with the convention of Section~3.
+
+\sect{Allowing the eight readings to disagree}
+
+Use a physical literal for the mode $a$ and select between
+two copies of the original circuit as in Section~13.
+For each block and each possible block word $\alpha$, replace
+$M_\alpha$ by a conjunction specifying the prescribed readings
+of all eight physical ports for every bit in the block. First
+compute the two conjunctions of eight literals per bit, then
+form prefixes. Their total cost per block remains $O(2^k)$.
+Write $B$ for the disjunction of the resulting minterms in
+that block. It says all its copies agree after accounting for
+the projection signs.
+
+For a signed physical literal $l$ in this block, let $l(\alpha)$
+be the prescribed value. The two versions respectively use
+\[
+ \left(\bigvee_{\alpha:l(\alpha)=1} M_\alpha\right)
+      \lor(\neg B\land l),\qquad
+ \left(\bigwedge_{\alpha:l(\alpha)=0}\neg M_\alpha\right)
+      \land(B\lor l).
+\]
+The shared decoders of Section~13 compute all required
+disjunctions or conjunctions. If $B=0$ both expressions give
+$l$. If $B=1$ the unique matching entry makes each equal to $l$.
+All other literals are untouched. Either version therefore
+computes $C$ everywhere.
+
+On a sample, a one-proof in the first version and a zero-proof
+in the second can ignore the extra branch at each replacement.
+Cut the selected entries. Inside each block the remaining
+prefix tree has a separate eight-literal tree for each bit.
+Identifying its eight leaves adds at most one vertex to each
+bag in that local tree. Join these width-two decompositions
+along the attaching edges, and add the selected entries to
+every bag as before.\proofend
+
+\boxline{Fix any $\lambda>0$. If polynomial circuits exist
+on the promise, polynomial circuits exist there with some proof
+of width at most $\lambda m/\log m$ on \emph{every} sample.
+Take $k=\lceil(2/\lambda)\log m\rceil$. The overhead degree may
+depend on $\lambda$. The same implication holds on the full cube.}
+
+\pg{Using a linear fraction of the ports}
+
+\key{Proposition 9.}
+Given a verifier of size $O(m)$ counting inputs, there is a
+choice of host in the family of the \hp{} with $N=\Theta(m)$
+and the conclusions of Theorem A of the supplement for that
+verifier, except for the option of excluding prescribed ports.
+The host can depend on the verifier. In particular (1) can use
+$m=\Theta(N)$.
+
+\sect{Building the cubic graph around the verifier}
+
+Use Section~4 of the supplement, including the temporary modes
+that can select parity or constant zero, the optional output bit,
+and the two subdivisions on each link. Write $G$ for its simple
+subcubic graph with one isolated dummy vertex added. Put
+$f_0=|V(G)|=O(m)$. Each vertex of degree three has a neighbor
+of degree two.
+
+Take a cubic simple expander $D_0$ of order $q_0\ge 2f_0$ and
+edge expansion at least a fixed $h_0>0$. Orders $6\cdot 2^j$
+are available by the bipartite two-lifts of
+\arx{1304.4132}{Marcus, Spielman and Srivastava} starting at
+$K_{3,3}$. For each missing incidence of $G$, subdivide a
+different edge of $D_0$ once and join the new vertex to that
+incidence. There are enough edges since there are at most
+$3f_0$ missing incidences. The resulting graph $D$ is simple
+and cubic.
+
+\sect{Expansion independent of the order ratio}
+
+Every vertex of $D$ lies within three steps of an original
+vertex of $D_0$. Grow a shortest-path forest from all these
+roots. Its connected parts have size at most $1+3+6+12=22$.
+Contraction retains $D_0$, since each subdivision belongs to
+one of its two original endpoints.
+
+For a cut of smaller side $v$ and boundary $b_0$, at most $b_0$
+parts split. Each side contains at least $v/22-b_0$ whole
+parts. The smaller collection of whole parts has boundary in
+$D_0$ at most $b_0+3b_0$, accounting for split parts. Hence
+$h_0(v/22-b_0)\le4b_0$. We can use
+\[
+                        h_D=\frac{h_0}{22(4+h_0)}.
+\]
+
+\pg{Placing the contacts and the output}
+
+Replace each vertex of $D$ by a block of 18 in the cycle
+construction of Section~4 of the \hp{}. Put the dummy block
+first so the distinguished charge at position 13 lies outside
+the calculation. The resulting $B$ has $n=18|V(D)|$ vertices.
+The block argument there gives edge expansion at least
+\[
+                 h_*=\min\{1,2h_D/(126+36h_D)\}.
+\]
+It is now legitimate to choose $q_0$ to be the first available
+order at least $\max(m,18f_0/h_*)$. This makes $n=\Theta(m)$.
+
+Let $C_*$ consist of the blocks for the original and subdividing
+vertices of the core $D_0$. It is connected by the block paths
+and the chords of the subdivided core. We have
+\[
+                |C_*|>n/2,\qquad
+                |\partial C_*|\le54 f_0\le h_*n/6.
+\]
+After deleting at most $h_*n/32$ internal edges of $C_*$, one
+component still has more than $n/2$ vertices. Otherwise expansion
+summed over the components would give
+$h_*|C_*|\le h_*n/6+2h_*n/32$. The same assertion holds in $B$.
+
+\sect{The part used by the verifier}
+
+For every edge of $G$ choose one of the two corresponding
+$X$ chords. Also use one chord into $C_*$ from a spare incidence
+at the output terminal. Each contact in a block comes from a
+different incidence. Join the contacts along the block path,
+taking the median as center for three and one contact for one
+or two. This realizes a subdivision, with paths of length at
+least three for the original links and a final edge into $C_*$.
+
+Sections~6--8 of the supplement now apply. Unused incidences
+can have separate readings. The ternary branch transmits the
+output and can place the defect in $C_*$ on rejection. The
+binary branch is intact. The preceding large-component estimate
+is the one needed for the residual cost. The temporary parity
+mode keeps all eight varying ports per datum on the same
+component before specialization. This proves Proposition 9.
+\proofend
+
+\pg{One true gate per block on every input}
+
+We can dispense with the display bit altogether for an upper
+bound. This time consider an arbitrary Boolean circuit on $n_0$
+ordinary inputs with no promise. Use the proof graph of Section~3
+with one vertex per input bit. Omit constant leaves.
+
+\key{Theorem 10.}
+For each $1\le k\le n_0$, every $s_0$-gate circuit has an
+equivalent one of size
+\[
+ O\big(s_0+t\,2^k\big),\qquad t=\lceil n_0/k\rceil,
+\]
+such that on \emph{every} input the actual answer has a proof
+of treewidth at most $t+3$. In that proof deleting at most $t$
+gates, all true, leaves components with at most $k$ distinct
+inputs each. The component conclusion also holds for a proof
+using at most one occurrence of each gate.
+
+\sect{Two orders of evaluation}
+
+For one block of $j\le k$ bits let $D=2^j$. Compute the
+minterms $M_i=[\text{block}=i]$, $0\le i<D$, by prefix
+conjunctions in order from most to least significant bit.
+Use one binary gate per nonempty prefix, starting with the
+empty prefix equal to one. Compute the first two rows in
+increasing order of $i$, and the third in decreasing order.
+\[
+ \begin{aligned}
+ Q_i&=U_i\land M_i,& U_0&=1,\\
+ U_{i+1}&=U_i\land\neg Q_i,\\
+ T_i&=Q_i\lor T_{i+1},& T_D&=0.
+ \end{aligned}                                                    \tag{10}
+\]
+On block word $\alpha$ we have $U_i=[i\le\alpha]$,
+$Q_i=[i=\alpha]$ and $T_i=[i\le\alpha]$. In particular the
+first two rows are acyclic. The last $U_D$ need not be built.
+
+Decode the original bits from $W_i=T_i\land\neg T_{i+1}$,
+which also equals $[i=\alpha]$. Use the OR reductions in
+Section~13 to obtain every coordinate in $O(D)$ gates total.
+Wire these decoded bits into the old circuit, retaining signs.
+Crucially the decoder uses the $W_i$ even though the $Q_i$
+have the same truth tables.
+
+\pg{How both answers use the same selected gate}
+
+Fix the block word $\alpha$. Every request entering (10) is for
+a threshold $T_i$ at its actual value, possibly through a sign.
+It can be justified as follows.
+
+\begin{itemize}
+\item For $i\le\alpha$ follow true disjunctions up to $T_\alpha$
+and choose $Q_\alpha$ there.
+\item For $i>\alpha$ a false disjunction needs both children.
+All the resulting requests for $Q_l$, $l>\alpha$, use $U_l=0$.
+Follow $U_l$ back through zero predecessors to $U_{\alpha+1}$.
+There use $\neg Q_\alpha=0$. The tail $T_D$ is constant.
+\end{itemize}
+
+Thus all requests reaching data in the block pass through
+$Q_\alpha=1$. Below it, prove $M_\alpha$ true and $U_\alpha$
+true. The latter uses $Q_i=0$ for all $i<\alpha$. Use
+$M_i=0$, witnessed by the first bit differing from $\alpha$.
+In a false prefix, take the shorter prefix if it is already
+false and the new literal otherwise. This choice is consistent
+whenever two proofs use the same prefix.
+
+\sect{A four-bit example}
+
+\begin{center}
+\begin{tikzpicture}[x=.79cm,y=.73cm,font=\small]
+\foreach \i in {0,...,10}{
+\fill[navy] (\i,2.1) circle(1.7pt);
+\node[above,slate] at (\i,2.22) {\scriptsize $U_{\i}$};
+}
+\draw[navy] (0,2.1)--(10,2.1);
+\foreach \i in {1,...,8}{\draw[teal] (\i,2.1)--(4.5,.4);}
+\foreach \i in {9,10}{\draw[rust] (\i,2.1)--(9.5,.4);}
+\node[fill=mist,rounded corners=2pt,text=teal] at (4.5,.25){$x_1=1$};
+\node[fill=rust!9,rounded corners=2pt,text=rust] at (9.5,.25){$x_3=1$};
+\end{tikzpicture}
+\end{center}
+\scap{In the proof of $U_{10}$ for $\alpha=1010$, the eight
+words $0$ through $7$ fail first at bit 1. The words $8$ and
+$9$ fail first at bit 3. Each sloping line represents a path.
+The constant $U_0$ is included for orientation.}
+
+One can choose a justification once per gate, including at the
+original gates. Deleting the selected $Q_\alpha$ in each used
+block then separates the upper graph from every data vertex.
+This proves the component assertion even without copying.
+For treewidth we allow partial unfolding as in Section~3.
+
+\pg{A decomposition of the lower part}
+
+Unfold above the selected gates and share each selected gate
+with its proof. Below them, unfold all requests except for the
+identification of data leaves. After removing the selected
+gates the upper part is a forest.
+
+In one block let $P_d$ be the prefix gate of length $d$ for
+the true minterm $M_\alpha$. Below the cut there is a path of
+the $P_d$ with one edge to bit $x_d$ at each step. The other
+path consists of $U_1,\ldots,U_\alpha$. From $U_{i+1}$ for
+$i<\alpha$ there is a path through $Q_i$ and false prefixes
+to the first bit $d$ where $i$ and $\alpha$ differ. Interior
+vertices of all these paths are private by unfolding.
+
+\sect{Sweeping in bit order}
+
+The indices with first difference at $d$ form an interval.
+Their common prefix agrees with $\alpha$ up to $d-1$, then has
+zero where $\alpha$ has one, and their suffix is unrestricted.
+These intervals, possibly empty, occur in increasing order of
+$d$ as $i$ runs from zero to $\alpha-1$.
+
+Temporarily shorten each private path to a single edge.
+Sweep $d=1,\ldots,j$ with a bag containing $P_{d-1},P_d,x_d$
+and the current $U$ vertex, omitting constants. For every $i$
+in the interval add a bag with $P_d,x_d,U_i,U_{i+1}$,
+advancing the current vertex from $U_i$ to $U_{i+1}$. Carry the current vertex through empty intervals.
+This covers all edges and every vertex occurs consecutively.
+Bags have size at most four.
+
+Restore each shortened path by attaching bags of size at most
+three to a bag containing its endpoints, keeping one endpoint
+and sweeping the path from the other. Join the block and
+forest decompositions and put the selected gates in every bag.
+The width is at most $t+3$.\proofend
+
+\boxline{The selected gates transmit no variation in their
+values. Their identities specify the used blocks. The proof
+allowed to unfold above them can be much larger than the circuit.
+There is no bound here on circuit depth.}
+
+\pg{The optimum width as a function of size}
+
+For a Boolean function $J$ on $n_0$ ordinary input bits, put
+\[
+ {\cal W}(J,S)=
+ \min_{\substack{C\text{ computes }J\\ |C|\le S}}\ 
+ \max_{v\in\bits^{n_0}}\ 
+ \min_{\mathcal P\text{ proves }C(v)}
+                   \operatorname{tw}(\mathcal P).
+\]
+Proofs may copy gates. Equal input leaves must be identified.
+The circuit is chosen once. The proof may vary on every word.
+
+\key{Corollary 11.}
+There is a nonuniform family $J_m$ of linear circuit size on
+$n_0=m+\ell+1$ bits, with $m,\ell$ as in Section~4, and
+an absolute $K$ such that simultaneously for all $S\ge K n_0$,
+\[
+ {\cal W}(J_m,S)=
+ \Theta\left(1+\frac{n_0}{\log(2+S/n_0)}\right).                 \tag{11}
+\]
+
+Take $J_m(x,y,p)=[y=h(x)]\land[p=P(x)]$. Sections~6--8 apply
+directly, fixing $y,p$ in the proof and summing over them in
+(4). The sample is uniform in $x$ with its correct $y,p$.
+Deleting the $y,p$ vertices only decreases treewidth. For each
+circuit some positive input therefore gives the lower bound,
+including the constant term since every proof there has an
+edge. The verifier projection and the tables play no role here.
+
+For the upper bound apply Theorem 10 to the linear circuit
+with $k=\min(n_0,\lfloor\frac12\log(S/n_0)\rfloor)$.
+The overhead is $O(n_0\sqrt{S/n_0})$, so a sufficiently large
+fixed $K$ suffices. The resulting width proves (11).\proofend
+
+\sect{Back to physical ports}
+
+Use the $D$ coherent physical minterms of Section~15 in (10),
+building $U_D$ and setting $T_D=U_D$. This last threshold is
+true exactly if the block is inconsistent. Decode each physical
+literal $l$ by
+\[
+           \bigvee_{i<D:\,l(i)=1} W_i\ \lor\ (T_D\land l).
+\]
+The fallback preserves every physical word. On a coherent
+block a false fallback can always use $T_D=0$ through the
+selected gate. A true literal uses the ordinary disjunction.
+For a first difference one physical reading suffices. For a true
+bit test, attach its eight-literal tree at the edge $P_d x_d$
+of the sweep, keeping $x_d$ in its local bags after identification.
+Thus $O(s_0+\lceil m/k\rceil 2^k)$ gates suffice with one true
+selected gate per used block for either answer on every coherent
+display, treating the other ports as constants. No mode is
+needed.
+
+\pg{Scope and independent checks}
+
+\sect{What to verify first}
+
+\begin{enumerate}
+\item In (1), an incorrect tag reverses the chosen answer.
+This uses correctness on a full projected cube, even though
+the sample always has correct tags.
+\item In Section~7, other occurrences of a removed gate name
+can use other proof children. Checking one occurrence suffices.
+All occurrences have the same Boolean value.
+\item In Section~13, the selected entry is shared.
+Identifying data leaves alone would still connect different
+copies of its proof. The upper bound allows partial unfolding.
+\item In Section~16, the expansion constant is obtained before
+choosing the relative size of the core. The graph can vary
+with the verifier. On a given host use the smaller scale in
+Section~4.
+\item In Sections~18--21, the two threshold computations
+have the same values. Their order of evaluation lets a single
+true gate justify requests for either value. The grid estimate
+is used only for the matching lower bound.
+\end{enumerate}
+
+\sect{Dependencies and finite examples}
+
+The external counting input is \LemX, \emph{An Explicit
+Exponential Lower Bound for Boolean Semantic Read-Once
+Nondeterministic Branching Programs}, arXiv:2612.38952.
+The branching program here is sound on each fixed slice.
+We need the bound on the number of inputs with one suitable
+walk, including when there are other walks with repetitions.
+
+The scripts \texttt{active.py}, \texttt{dictionary.py},
+\texttt{core.py} and \texttt{thresholds.py} check finite examples
+of the mask construction, the block decoders, the graph completion
+and the two orders of evaluation. These include
+all $65\,536$ physical words for two source bits in Section~15.
+Run \texttt{sh verify-active.sh} for an exact comparison with
+\texttt{active-checks.txt}. These checks leave the external
+lemma and the asymptotic arguments for independent review.
+
+\boxline{The results force large width in actual proofs of a
+small circuit and bound the information needed to describe
+cuts. The block construction attains this order of width with
+polynomial overhead while preserving the answer on every word.
+A superpolynomial size bound for general circuits on the promise
+remains open.}
+
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed studying
+general circuits on this restriction. ChatGPT (OpenAI), assisted by
+other AI agents, developed the arguments and prepared the note
+and checks. Independent review is pending. No new Lean proof
+or priority claim is made.}
+\end{document}

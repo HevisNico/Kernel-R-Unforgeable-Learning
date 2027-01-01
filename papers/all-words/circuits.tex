@@ -1,0 +1,649 @@
+\newcommand{\papertitle}{What every membership circuit must do}
+\input{layout}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\K}{\mathbb K}
+\newcommand{\R}{\mathcal R}
+\newcommand{\T}{T_{\K}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\kr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/242e2239326bb5b613ad330022d74b7475dbf948/#1}{#2}}
+\newcommand{\prev}{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.pdf}{Two projections of the same memory test}}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{What every membership circuit must do}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{24}{27}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 31 December 2026}\par
+\vspace{3pt}
+\sect{Abstract}
+We study ordinary membership in the unions of disjoint lessons of a
+regular $A_5$ system. The inputs are all the port bits. We count
+binary AND and OR gates even when all complements are free. We also
+determine exactly how many NOT gates suffice in a different accounting,
+with a size guarantee at that minimum.
+
+On expanding systems we give one measure that bounds the mass of
+every balanced rectangle. It yields an exponential lower bound for
+decomposable circuits, including a version allowing errors. For general
+circuits we obtain a necessary condition on a gate and the contexts
+in which it is used. It involves the effect of flipping individual
+input bits.
+
+\section{Results on the original hosts}
+Write $m$ for the number of lines, $V=3m/4$ for the number of group
+variables, $N=182m$ for the number of ports and $d=m+V$. Write
+$k=\lceil\log_2(d+1)\rceil$. All four rows below apply both to
+\cite{two} and to the companion construction in \cite{small}.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Model & Lower bound\\
+\midrule
+Binary AND, OR with free complements & $2N-1+\lceil29V/8\rceil$ gates\\
+NOT count with arbitrary AND and OR & $k$, attained\\
+Program entries as in \cite{spine} & $3N-1+\lceil29V/8\rceil+k$\\
+Decomposable negation normal form & $2^{\Omega(N)}$ gates\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\boxline{The first three bounds allow arbitrary sharing and depth.
+The last uses disjointness of the input sets below the two children
+of each AND. That hypothesis matters even at exponential scale.}
+
+\sect{Why the distinction matters}
+The companion family has polynomial-size circuits on all words.
+Thus the structural conclusions common to these two families are
+compatible with easy membership. A superpolynomial bound for general
+circuits on the earlier family remains open.
+
+\scap{Sections 2--7 give the counting and simulation arguments.
+Sections 8--13 treat expansion, approximation and individual
+sensitivities. Section 14 gives examples and references.
+All logarithms are binary.}
+
+\pg{Membership and the circuit model}
+A host has $m>0$ ordered equations $uvw=b$ in $A_5$, with distinct
+variables on each line and each variable on four lines. We use the
+port construction of \cite{cut}. A line has two controls and a cell
+of 60 data ports at each of its three incidences. The data ports
+are indexed by the group elements.
+
+A line lesson takes both controls and the three ports of a satisfying
+triple. A variable lesson takes the 59 ports other than a chosen
+symbol in each of the four cells of that variable. At most one lesson
+can be taken per site, where sites are lines and variables.
+A word is accepted if it is the union of pairwise disjoint lessons.
+Write $M$ for this Boolean function and $A$ for its set of ones.
+The number of lessons in the curriculum is $3600m+60V$.
+
+\sect{Isolation}
+In a packing the two controls of line $j$ have a common value $a_j$.
+For a variable $v$ write $b_v$ for the indicator of its variable
+lesson being used. The sum of the bits at incidence $(v,j)$ is
+\[
+                          S_{vj}=59 b_v+a_j.                       \tag{1}
+\]
+A flip of a control breaks the first rule. A flip in a cell changes
+the sum by one, which cannot preserve (1) with either choice of $b_v$.
+Hence every acceptance is isolated in the cube. Any certificate
+forcing acceptance must fix every bit. Both conclusions persist on
+any subcube obtained by fixing input ports, for the remaining bits.
+
+\sect{Three ways of charging for a circuit}
+For the binary gate count, allow constants and arbitrary complemented
+wires, including at the output, for free. A binary gate computes AND
+or OR. For the NOT count, every complement must be computed by an
+explicit gate whose output may be shared. For program size count
+one entry for each input introduced, constant introduced, binary gate
+and NOT gate. This is the convention of \texttt{CircuitSizeLE} in
+\cite{spine}. A designated entry can be the answer.
+
+\key{Theorem 1.} Every such host requires at least
+$2N-1+\lceil29V/8\rceil$ binary gates in the first model. Every port
+is essential. We prove this with simultaneous restrictions below.
+We use neither expansion nor inconsistency for this result.
+
+\pg{Fixing some ports without losing the others}
+At each group variable choose one of its four cells, a set $P$ of
+at most 29 symbols and a bit $b$. Fix the ports of $P$ in that cell
+to $b$. All three choices can depend on the variable.
+
+\key{Lemma 2.} In the remaining subcube, each free input takes both
+values on accepted words.
+
+\sect{Turning on one line}
+With no line used, omit the variable lesson at each site with $b=0$.
+At sites with $b=1$ take a variable lesson missing any symbol outside
+$P$. This realizes all controls at zero.
+
+To use one prescribed line, avoid the respective sets $P$ on its
+three variables unless prescribing a symbol at one incidence. With
+one symbol specified the 60 ways of completing the product project
+bijectively to the symbols at either remaining incidence. Even two
+disjoint exclusions leave at least
+\[
+                         60-29-29=2
+\]
+choices. With no prescription, start with any allowed symbol. At the
+other incident variables with $b=1$ take the lesson missing the
+displayed symbol, and with $b=0$ omit the variable lesson. This gives
+both controls at one when there is no prescription.
+
+\sect{Prescribing a data port}
+Consider a free port indexed by $a$ at some variable. Use the
+construction above on all the other variables.
+\begin{itemize}
+\item For $b=0$, leaving the site empty with all lines off gives
+zero. Turn on the tested line with symbol $a$ and no variable lesson
+there for one. The tested port is free, even if $a$ is forbidden in
+a different cell.
+\item For $b=1$, miss a symbol outside $P$ different from $a$ with
+no active line for one. To obtain zero, miss $a$. If $a\notin P$,
+leave all lines off. If $a\in P$, the tested port lies in another
+cell. Turn on just the line of the fixed cell and prescribe $a$
+there. It fills the required hole without filling the tested one.
+\end{itemize}
+All lessons used together are disjoint, proving Lemma 2. \proofend
+
+\boxline{The two accepted values and isolation give a change in each
+direction as a free input goes from zero to one. In particular every
+free input is essential and the function is binate in it.}
+
+\pg{A normal form for the input wires}
+\key{Lemma 3.} Let a function of $n\ge2$ bits have isolated
+acceptances, with both values of every input represented among them.
+It has an optimal circuit in the free-complement model with at least
+two outgoing wires per input. It requires at least $2n-1$ binary gates.
+
+Take a minimum circuit with unreachable nodes discarded. No binary
+gate has a constant operand or uses the same predecessor twice.
+In each case a constant or signed projection suffices. Every input
+has a path to the answer, and a unique path would make the function
+unate in that input. Indeed all other incoming operands along that
+path would be independent of that input. This contradicts binateness.
+
+\sect{Moving a test to the output}
+Suppose $x$ has only one consumer $h$. By absorbing an output sign
+we may write the signal there as
+\[
+                          h=\ell(x)\land y,
+\]
+where $\ell$ is a literal and $y$ a possibly complemented wire.
+The wire $y$ is independent of $x$, since every path out of $x$
+starts with $h$. At an acceptance, $y$ has to be true. Otherwise
+flipping $x$ would preserve the entire computation after $h$.
+
+Replace $h$ by $\ell(x)$ in all uses and conjoin $y$ at the output.
+For $y=1$ the computation agrees. For $y=0$ the original answer
+and the new answer are both zero. The deleted gate pays for the
+new conjunction. The outgoing count of every other primary input
+is preserved, including when $y$ itself is an input literal.
+
+\sect{Termination and count}
+On the unique initial path out of $x$, a first node with at least two
+consumers exists by binateness. The new conjunction uses $y$, whose
+subcircuit has no path from $x$. Thus the operation shortens the
+distance to the first branch or gives $x$ two consumers at once.
+The circuit is still minimum, so no redundancy that would save
+a gate can have arisen. Repeating for each input proves the
+normal form.
+
+Count one extra use for the final output. Each gate has at least one
+use. For $g$ binary gates, the $2g$ operand wires and the output
+therefore give $2g+1\ge 2n+g$. This proves the claimed bound.
+\proofend
+
+\pg{Removing three gates per chosen port}
+Use the normal form of Lemma 3 for $M$. For each data input $x$ let
+$h$ be its earliest consumer in a fixed topological order. Choose a
+second direct consumer $k'$ of $x$ and a consumer $t$ of $h$ so
+that $h,k',t$ are three distinct gates.
+
+\sect{Why a triple exists}
+The gate $h$ cannot be the output because a later consumer of $x$
+also reaches the output. If $x$ has three or more consumers, choose
+$t$ first and then $k'$ avoiding $t$. Otherwise $k'$ is the only
+other consumer of $x$. If $h$ feeds only $k'$, then the pair
+\[
+                        h(x,y),\qquad k'(x,h)
+\]
+can be replaced by at most one binary gate on $x,y$. Indeed the
+controlling bit of $x$ at $k'$ makes the output constant and the
+other bit gives a constant or a literal of $y$. This contradicts
+minimality, proving the choice possible.
+
+Set $x$ to its controlling bit at $h$. Then $h$ is constant, $k'$
+gets a constant operand and $t$ gets one from $h$. A forward
+simplification using constants and signed projections eliminates
+all three gates. This holds simultaneously for any collection of
+gate-disjoint triples even when there are other wires between them.
+
+\sect{Packing triples}
+In one cell per group variable select 29 candidate inputs having
+the same controlling bit at their respective $h$. There are 60
+ports in a cell, so this is possible.
+
+A gate occurs in at most four candidate triples. Each incoming wire
+from a primary input accounts for at most one use as $h$ or $k'$.
+A wire from an internal gate can account for appearances as $t$
+for at most two inputs, the two possible primary predecessors of
+that gate. In particular a direct consumer of a primary input
+occurs in at most three triples.
+
+Each triple thus meets at most $2+2+3=7$ others. Greedy selection
+gives $r\ge\lceil29V/8\rceil$ disjoint triples. The $r$ substitutions
+satisfy Lemma 2. Hence the restricted function needs at least
+$2(N-r)-1$ gates by Lemma 3, while $g-3r$ suffice. This proves
+Theorem 1. \proofend
+
+\pg{The exact number of negations}
+Assume the host is inconsistent and deleting one line permits a
+solution. The two families of \cite{two,small} have this property.
+
+\key{Theorem 4.} The minimum number of NOT gates is
+$k=\lceil\log(d+1)\rceil$, where $d=m+V$. Given a circuit of size
+$s$, one can attain this number with size $O(s+N\log^2 N)$.
+
+\sect{Counting drops}
+Give each control bit weight 233 and each data bit weight two.
+Write $W$ for the sum on a word. The two lesson types have equal
+weight, and the total score on the cube is
+\[
+  2\cdot233+3\cdot2=236\cdot2=472,\qquad
+  W(\one^N)=826m=472d .
+\]
+Thus an accepted word has score a multiple of 472. The full word
+would require every line and every variable, giving a solution of
+the host. Hence the possible accepted levels are $0,\ldots,d-1$.
+
+On a strictly increasing chain there can be at most $d$ transitions
+from acceptance to rejection. They all occur on some chain.
+Use a solution after deleting a line. Take all variable lessons
+missing their solution symbols and every remaining line lesson
+given by the solution. These $d-1$ lessons are disjoint. Starting
+at the empty word, add them one lesson at a time, one port per step.
+Each complete prefix is accepted. Its next step is rejected by
+isolation, even for the last prefix, since the omitted line leaves
+five unused ports. Finish at the full word.
+
+\sect{The lower bound}
+Use the necessity argument of Markov's theorem \cite{markov}. Read
+the NOT outputs in topological order as a binary vector, earliest
+first. Between comparable words in increasing order, the first NOT
+output that changes can only decrease. Its operand is monotone in
+the inputs with the earlier NOT outputs fixed. If the vector stays
+constant, the answer cannot decrease either. Thus each drop forces
+a strict lexicographic decrease and $j$ NOT gates allow at most
+$2^j-1$ drops. This proves $j\ge k$.
+
+\boxline{The three counts now add. An explicit program needs at least
+$N$ input entries, $2N-1+\lceil29V/8\rceil$ binary gates and $k$
+NOT gates. Erasing NOT gates into signs justifies the binary bound
+for that same program.}
+
+\pg{A simulation at that minimum}
+The construction uses a sorting network as in the classical inverter
+problem \cite{invert,batcher}. We need complements only at the
+possible scores of an acceptance.
+
+\sect{Reading the level with one NOT per binary digit}
+Replicate each bit according to its weight and sort in decreasing
+order by a fixed comparator network of size $O(N\log^2 N)$. Use
+zero padding if necessary. Comparators use OR and AND. The sorted
+wires are $[W\ge i]$. Supply $[W\ge 0]=1$ and $[W\ge i]=0$ for
+$i>472d$ as constants. Put $R=\lceil W/472\rceil$. For $i>0$ we have
+\[
+                       [R\ge i]=[W\ge472(i-1)+1].
+\]
+Read the $k$ binary digits of $R$ from most to least significant.
+Initially the empty prefix has flag one. If $F_a$ marks the prefix
+already read with value $a$, the digit of place $2^j$ is
+\[
+                   D=\bigvee_a (F_a\land [R\ge(2a+1)2^j]).
+\]
+Compute $\neg D$ with one gate. Extend the flags with
+$F_a\land\neg D$ and $F_a\land D$. Exactly one flag remains true
+at every stage. There are $O(2^k)=O(N)$ gates outside the sort
+so far.
+
+\sect{Recovering complements}
+Use the final flags to compute
+$\bigvee_a(F_a\land [W\ge472a])$. This is true precisely when the
+score is a multiple of 472. On these words the complement of the
+$i$th sorted wire equals
+\[
+                        \bigvee_{a\le\lfloor(i-1)/472\rfloor}F_a .
+\]
+Share prefix ORs to obtain all complements in linear size.
+
+Reverse the comparator order. Given the saved inputs $p,q$ of a
+comparator and the complements of $h=p\lor q$ and $\ell=p\land q$,
+use only monotone gates to compute
+\[
+ \neg p=(\neg h)\lor(q\land\neg\ell),\qquad
+ \neg q=(\neg h)\lor(p\land\neg\ell).
+\]
+Thus every original input and its complement are available when
+needed. Compute both polarities of the given circuit by De Morgan's
+laws and conjoin its answer with the score test. All other scores
+are rejected regardless of the internal readings. This proves
+Theorem 4. \proofend
+
+\pg{One distribution for every cut}
+Assume the bipartite graph on line and variable sites has edge
+expansion at least $\eta>0$. Thus every set has at least $\eta$
+times the smaller side size in edges leaving it. Write $a_j,a'_j$
+for the two controls of line $j$. Consider the real linear map
+$\mathcal L$ on port vectors with rows
+\[
+  a_j-a'_j,\qquad
+  (S_{vj}-a_j)-(S_{v\ell}-a_\ell)
+         \quad(j,\ell\text{ distinct lines at }v).
+\]
+Equation (1) gives $A\subseteq\ker\mathcal L$. Put $B=61\cdot3601^4$ and
+\[
+          c=\frac{\eta\log(B/(B-1))}
+                       {182\cdot53\cdot\max(3+\eta,4)}.
+\]
+
+\key{Theorem 5.} Let $X$ be uniform on $A$, counting distinct words.
+For a set $P$ of ports let $X_P$ be the vector restricted to $P$
+and extended by zeros elsewhere. For $p=\min(|P|,N-|P|)$,
+\[
+               \Pr[\mathcal L(X_P)=y]\le 2^{-cp}
+                          \quad\text{for every }y.                \tag{2}
+\]
+The same measure works for all cuts, including cuts splitting cells.
+
+\sect{Sites across the cut}
+Color the ports by their sides. Let $t$ lines have both colors,
+and let $U_0,U_1$ be the sets of pure lines. Let $b$ count variable
+sites touching both $U_0$ and $U_1$. Each pure class has size at
+least $p/182-t$. Take $U_0$ together with all its neighbors.
+Its boundary has at most $3t+4b$ edges, and its complement contains
+$U_1$. Hence
+\[
+                         \eta p/182\le(3+\eta)t+4b .
+\]
+
+At each of the $t+b$ sites choose a legal lesson $z$ and a row $i$
+with $\mathcal L_i(z_P)\ne0$, identifying a lesson with its port
+vector. If the controls are split, take any line lesson and their
+difference. If they have the same color on a mixed line, choose a data
+port of the other color. Extend its symbol to a satisfying triple and
+compare its incidence to another of that variable. At a variable
+touching both pure classes choose any variable lesson and compare
+two oppositely colored pure incidences. In all cases both endpoints
+of each incidence read by the row are within distance two of the
+chosen site. The same holds for the sites of the controls read.
+
+\pg{Conditioning on distinct accepted words}
+Greedily retain sites from Section 8 at mutual distances at least
+four. A ball of radius three contains at most $1+4+12+36=53$
+sites, so at least $(t+b)/53$ remain.
+
+\sect{Changing one row}
+At one retained site fix arbitrary values of any subset of the
+other retained rows on $X_P$. Take a nonempty conditioned class.
+For each word in this class choose one packing. Delete the lessons
+at the site and its direct neighbors, if present. Either leave it
+so or add the chosen lesson $z$ at the site.
+
+Both packings are legal and preserve all conditioned rows. Indeed
+any changed data port has an incidence endpoint at distance at most
+one from this site and a changed control has its site that close.
+The distance-four condition and the last observation on page 8
+rule out reading any of them in another retained row. The two
+current row values differ. Choose an output avoiding the prescribed
+value of that row.
+
+\sect{Counting preimages}
+At a line site the controls reveal whether we added the lesson.
+At a variable site its four cells are empty without the addition,
+and have 59 ones each with it. Remove any addition. Recording the
+deleted tuple now suffices to reconstruct the original word, even if
+it admits many packings.
+
+There are at most 3601 choices per deleted line and 61 per deleted
+variable, including absence. Either type of site therefore gives at
+most $B$ preimages. At least a fraction $1/B$ of the class avoids the
+value. Multiplying the conditional bounds gives (2). \proofend
+
+\sect{Rectangles with errors}
+For any rectangle $D$ across this cut, write $H=|A|$. Group rows
+and columns of $D$ by their matching partial values $y,-y$ of
+$\mathcal L$. With $a_y,b_y$ choices respectively, there are at most
+$\min(2^{-cp}H,a_y b_y)$ positives in that group. Sum the geometric
+means and apply Cauchy--Schwarz to obtain
+\[
+                 |D\cap A|\le\sqrt{2^{-cp}H\,|D|}.                 \tag{3}
+\]
+In particular a rectangle contained in $A$ has mass at most
+$2^{-cp}$. Its cut may differ from that of every other rectangle.
+
+\pg{An exponential bound allowing errors}
+A decomposable negation normal form (DNNF) has literals and constants
+at the leaves and AND and OR gates with arbitrary sharing. At each
+AND the two syntactic supports are disjoint. A syntactic support is
+the set of ports occurring anywhere below a node, counting all OR
+branches. We count all nodes, including literals and constants.
+We take binary gates. Binarizing higher fan-in preserves
+decomposability with linear cost in the number of wires.
+
+\key{Corollary 6.} For a DNNF of size $s$ accepting a set $F$, let
+$\rho=|F\cap A|/H$ and $E=|F\setminus A|$. Then
+\[
+                    \rho\le O(Ns)\,2^{-cN/6}\sqrt{1+E/H}.          \tag{4}
+\]
+Thus $s=2^{\Omega(N)}$ for exact membership, and even for
+$\rho\ge 2^{-o(N)}$ and $E\le 2^{o(N)}H$ with fixed expansion.
+Errors here are relative to the number of accepted words.
+
+\sect{A cover by balanced rectangles}
+We give the cover argument, related to the expander bounds in
+\cite{dnnf}. At each OR complete each child to the support of the
+parent by conjoining tautologies $x_i\lor\neg x_i$ on missing
+ports. Do the same at the root for all missing ports. This costs
+$O(Ns)$ gates, preserves decomposability and gives equal child
+supports at every OR.
+
+Unfold the circuit for the definition of a proof. A true proof
+keeps one true child of each OR and both children of each AND,
+down to true literals or constants. The ports of every such
+subproof are exactly its root's syntactic support. A deepest
+occurrence of support size at least $N/3$ has size at most $2N/3$,
+since an OR preserves size and an AND adds its children's sizes.
+
+For each possible balanced gate, split a proof into its subtree
+and the rest with a hole there. Every port outside the hole in that
+proof is outside the gate's support by decomposability at the AND
+ancestors. Thus any true subtree at the gate and any true remaining
+context combine to a proof. All words so obtained form one rectangle
+in $F$ across the gate's cut, even when many contexts are possible.
+
+There are $O(Ns)$ rectangles and each has size at most $H+E$.
+Apply (3) with $p\ge N/3$ and sum over the cover to get (4).
+\proofend
+
+\pg{A gate and its contexts in a general circuit}
+Put an arbitrary AND, OR, NOT circuit into negation normal form by
+carrying both polarities of each signal. Count nodes including input
+literals. This costs at most a factor two. Write $s$ for the resulting
+size. There is no disjointness requirement here.
+
+For a gate $g$, let $h_g$ be the disjunction of its proof contexts.
+Each context is a formal root proof with one occurrence of $g$
+replaced by one. All other leaves must be true. Other occurrences
+of $g$ are untouched. We use $h_g$ as a function without charging
+for its construction. Splicing proofs gives
+\[
+                             g\land h_g\ \Longrightarrow\ M.
+\]
+At a word $x\in A$ each gate of a true proof has $g(x)=h_g(x)=1$.
+
+\sect{Two choices of certificates}
+For a true gate let $c_g(x)$ be the minimum number of input bits
+whose values at $x$ force it to be true. Define $c_{h_g}(x)$
+likewise. A deepest occurrence in a true proof with $c_g(x)\ge N/3$
+has $c_g(x)\le 2N/3$. Indeed the root needs $N$ bits by isolation,
+a leaf needs at most one, an OR needs at most the cost of the chosen
+child and an AND at most the sum at the children.
+
+Take minimum certificates with domains $U$ for $g$ and $D$ for $h_g$.
+Their union forces membership, so $U\cup D$ contains every port.
+With $K=U\cap D$ we have
+\[
+           N/3\le |U|\le 2N/3,\qquad
+           |K|=c_g(x)+c_{h_g}(x)-N .                               \tag{5}
+\]
+Alternatively balance the number of distinct ports read in a true
+subproof by the same deepest-occurrence argument. Take $U$ to be
+those ports and $D$ the ports read outside that occurrence.
+These certificates may be larger than minimum ones. We can work
+with either convention, keeping it fixed.
+
+\sect{What a record determines}
+Put $\alpha=c/3$. All words with the same $(g,U,K,x_K)$ lie in a
+rectangle contained in $A$ across $U$ and its complement. Indeed
+$D=U^c\cup K$. Combine the $g$ certificate of one word and the
+context certificate of another. They agree on $K$ and together cover
+every bit. By (3) the record has mass at most $2^{-\alpha N}$.
+
+\pg{Overlap or complementary sensitivities}
+\key{Theorem 7.} Fix a common positive lower bound on expansion.
+There exist $\delta,\beta>0$ such that for all large $N$ and
+$s\le 2^{\alpha N/8}$ the following holds, for either convention
+of Section 11. At least one of these alternatives holds.
+\begin{enumerate}
+\item Outside a fraction at most $2^{-\alpha N/8}$ of $A$,
+every such balanced pair has $|K|>\delta N$.
+\item One gate $g$, a set $I$ of at least $\beta N$ ports and fixed
+bits $b_i$ realize every pattern on $I$ among accepted words with
+$g=h_g=1$. At each witnessing word $x$, writing $x^{(i)}$ for
+its single-bit flip, we have for all $i\in I$
+\[
+       1-g(x^{(i)})=x_i\oplus b_i,\qquad
+       1-h_g(x^{(i)})=1-(x_i\oplus b_i).                          \tag{6}
+\]
+\end{enumerate}
+
+\sect{Many supports at one gate}
+If a fraction $\rho$ admits overlap at most $k'$, choose one record
+per such word. Some fixed $(g,|U|,K,x_K)$ occurs with at least
+\[
+            \frac{\rho\,2^{\alpha N}}
+              {s(N+1)\sum_{j=0}^{k'}\binom Nj 2^j}                \tag{7}
+\]
+different supports $U$. This follows by the record mass bound and
+counting the possible tuples. Write $H_2$ for binary entropy.
+Choose $0<\delta<1/2$ with $H_2(\delta)+\delta\le\alpha/8$.
+If the first alternative fails, use $k'=\lfloor\delta N\rfloor$.
+The binomial sum is at most $2^{(H_2(\delta)+\delta)N}$, by summing
+the probabilities of those subsets under independent bits of bias
+$\delta$. Thus (7) gives at least $2^{\alpha N/2}$ supports.
+
+\sect{A conflict in each direction}
+Keep one word per support. For two distinct supports $U_x,U_y$ the
+gate certificate at $x$ and context certificate at $y$ omit the
+nonempty set $U_y\setminus U_x$ together. They must conflict, since
+a consistent union would force acceptance without specifying every
+bit. They agree on $K$, so some $i\in U_x\setminus U_y$ satisfies
+$x_i\ne y_i$. Exchanging the two words gives the other direction.
+
+\pg{Turning the conflicts into actual bit flips}
+Encode a word $x$ by a partial assignment on $2N$ coordinates
+$(i,b)$. Write $u_i=[i\in U_x]$. Enter $u_i$ at $(i,u_i\oplus x_i)$
+and leave the other coordinate blank. The conflict on page 12
+puts opposite bits in a common coordinate, so these assignments
+represent pairwise disjoint subcubes.
+
+\sect{A splitting lemma}
+Say a set of coordinates is shattered if all binary patterns occur
+with no blanks on that set. For any subfamily of size
+$M_0\ge2^{\alpha N/4}$, let $p_j,q_j$ be the frequencies of zero
+and one at coordinate $j$. Give it product-law probabilities
+$p_j/(p_j+q_j),q_j/(p_j+q_j)$, arbitrary if unused. The subcubes
+are disjoint, so their probabilities have arithmetic mean at most
+$1/M_0$. Taking negative logs of the geometric mean gives
+\[
+ \log M_0\le \sum_{j:p_j+q_j>0}(p_j+q_j)H_2(p_j/(p_j+q_j)).
+\]
+Each summand increases weakly with either mass at fixed other mass.
+It is at most $H_2(\min(p_j,q_j))$ by increasing the larger mass
+until the total is one. Choose $0<\epsilon<1/2$ with
+$H_2(\epsilon)<\alpha/8$. Some coordinate has both masses at least
+$\epsilon$, since there are $2N$ coordinates.
+
+Split on it, discarding blanks. Starting with $2^{\alpha N/2}$
+or more members gives a full tree of depth
+$r=\lfloor\alpha N/(4\log(1/\epsilon))\rfloor$. There are at least
+$2^r$ shattered sets. At a split take the union of the children's
+families of shattered sets and also append the split coordinate to
+each set in their intersection. Neither child can shatter the split
+coordinate, so these counts add. Each leaf shatters the empty set.
+
+Choose $\beta>0$ small enough that
+$2H_2(\beta/2)<\alpha/(4\log(1/\epsilon))$. Since at most
+$2^{2NH_2(\beta/2)}$ subsets have size at most $\beta N$, some
+shattered set has size at least $\beta N$ for large $N$.
+
+\sect{The sensitive side}
+This set uses distinct ports $i\in I$, with one fixed coordinate
+$b_i$ each and none in $K$. Thus all patterns occur with
+$u_i=x_i\oplus b_i$. Flipping a port exclusive to $U$ keeps the
+context certificate true, so the gate must fail by isolation.
+A port exclusive to $D$ gives the converse. This proves (6).
+\proofend
+
+\pg{How far the conditions go}
+The example of equality on $n$ pairs shows that the second alternative
+of Theorem 7 is possible at linear size. Use a final AND of
+\[
+  g=\bigwedge_i(\neg x_i\lor y_i),\qquad
+  h=\bigwedge_i(x_i\lor\neg y_i).
+\]
+Here $h_g=h$. At $x=y$ each clause has a unique true literal.
+The two sides read complementary sets, one bit per pair each.
+The $x_i$ alone realize (6) with $b_i=1$. Indeed flipping a zero
+to one breaks $g$, and flipping a one to zero breaks $h$.
+Large overlaps can also be arranged by testing the same condition
+twice. Theorem 7 does not turn either behavior into a general size
+lower bound on its own.
+
+\sect{Why a full-cube argument needs more}
+The two expanding hosts of \cite{two,small} meet the hypotheses of
+every bound here. In \cite{small} the choices left after the local
+tests have a planar representation on every word. The full-cube
+circuit is polynomial even though (2) and the exponential DNNF bound
+apply. Any argument using these common properties alone would face
+that example. The particular structure of the earlier host, or some
+other additional hypothesis, is essential to a stronger conclusion.
+
+\sect{Finite checks}
+The scripts check 10,800 product completions as bijections, the
+local signed gate identities, simultaneous restrictions, 49,565
+integer scores and reversal on 2,046 sorting inputs. Smaller toy
+systems check conditioning on words and the splitting argument.
+The general claims rely on the proofs above.
+
+\begingroup\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1.2pt}\setlength{\parskip}{0pt}
+\bibitem{cut} Kernel R. \kr{papers/one-cut/paper.pdf}{One cut in a regular host}, Section 2.
+\bibitem{two} Kernel R. \prev{}, Theorem 1.
+\bibitem{small} Kernel R. \emph{Small circuits and costly rejections}, companion paper, Theorem 1.
+\bibitem{spine} Kernel R. \kr{learning-manufacture/lean/Spine.lean}{Spine.lean}, \texttt{CircuitSizeLE} and \texttt{MemLowerBound}.
+\bibitem{markov} A. A. Markov. On the inversion complexity of a system of functions. JACM 5 (1958), 331--334.
+\bibitem{invert} M. J. Fischer. The complexity of negation-limited networks. LNCS 33 (1974), 71--82.
+\bibitem{batcher} K. E. Batcher. Sorting networks and their applications. AFIPS 32 (1968), 307--314.
+\bibitem{dnnf} S. Bova, F. Capelli, S. Mengel and F. Slivovsky.
+\arx{1411.1995}{A strongly exponential separation of DNNFs from CNF formulas}.
+\end{thebibliography}
+\endgroup
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed the
+full-cube question. ChatGPT (OpenAI) and additional AI agents developed
+these proofs and checks. Independent review is pending. No new Lean
+proof or priority claim is made.}
+\end{document}

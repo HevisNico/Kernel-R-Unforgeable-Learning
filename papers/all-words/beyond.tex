@@ -1,0 +1,847 @@
+\newcommand{\papertitle}{Which circuit admits a small cut?}
+\input{layout}
+\newcommand{\bits}{\{0,1\}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\sr}{\operatorname{sr}}
+\newcommand{\pr}[2]{\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/#1}{#2}}
+\newcommand{\grouping}{\emph{Who chooses the grouping?}}
+\newcommand{\prom}{\emph{Correct only on the promise}}
+\newcommand{\C}{\mathcal C}
+\newcommand{\stamp}{\fancyfoot[L]{\color{slate}\sffamily\footnotesize Kernel R \enspace / \enspace 1 January 2027}}
+\stamp
+\fancypagestyle{first}{\fancyhf{}\ft\stamp\renewcommand{\headrulewidth}{0pt}}
+\hypersetup{pdfsubject={Exact minima on projected images and proof cuts in general Boolean circuits}}
+\linespread{1.36}
+\setlength{\parskip}{8pt}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Which circuit admits a small cut?}{first}
+{\color{teal}\caps{Kernel R \quad / \quad Circuit complexity}\hfill\caps{Research note}}\par
+\vspace{7pt}
+{\color{navy}\fontsize{23}{26}\selectfont\bfseries \papertitle\par}
+{\large Kernel R}\hfill{\color{slate}\small 1 January 2027}\par
+\vspace{2pt}
+\sect{Abstract}
+On the connected promise of Theorem~5 of \emph{Small circuits and
+costly rejections}, a cut of sublinear rank for sufficiently many
+groupings would force superpolynomial circuit size. Can we obtain
+such cuts by taking a circuit close to minimum size?
+
+We give two representations starting from the same circuit.
+One adds $o(N)$ gates, where $N$ counts physical ports, and
+forces linear rank for \emph{every} grouping. Inverting any
+one of the local conjunctions used in the rank bound changes
+the answer. The other representation uses an additive number
+of gates determined by a catalogue. It realizes small cuts
+for all groupings when the size budget permits.
+
+\section{An equivalence and two exact minima}
+
+There exists a representation within a factor $1+o(1)$ of
+minimum with the required cuts if and only if the minimum
+grows faster than every polynomial. We also compute the leading
+exponent of the fraction of groupings admitting cheaper cuts.
+
+With question $Q$ and $m$ data bits, the exact minimum
+on the entire programmed image of (1) is $\C(Q)+3m+3$
+in the signed binary basis. One optimizer attains the leading
+exponent for rare small cuts. On another image even an exact
+optimizer can force linear rank for all groupings.
+
+\boxline{The two images lie inside the promise. The size of an
+unrestricted circuit on the whole promise or the whole cube
+remains open at the superpolynomial scale.}
+
+\pg{Three different domains}
+
+A circuit uses binary AND and OR gates, with arbitrary sharing,
+free signs on wires and a free output sign. Write $\C(f)$ for
+the fewest gates agreeing with $f$ on its specified domain.
+Off the domain the circuit may answer arbitrarily.
+
+Use the host of \pr{170}{Two projections of the same memory test}.
+Write $n$ for its cubic base size and $N=\Theta(n)$ for its
+port count. In Theorem~5 take the connected promise $\Pi_j$
+for any $1\le j\le n$. Theorem A of \prom{} maps any existential
+question of verifier size at most $c n/\log n$, inputs included,
+into $\Pi_n\subseteq\Pi_j$ by a literal projection. The connected
+set is fixed. Each source bit has eight dedicated readings with
+known signs. Every rejected word in the image has residual cost
+$2^{\Theta_{\mathbb K}(N)}$ over each fixed finite field $\mathbb K$.
+
+\sect{The experiment}
+
+Let $m=\Theta(N/\log N)$ with a sufficiently small coefficient.
+Use any nonconstant $Q(z)$ with verifier of size $O(m)$.
+Write $P$ for parity. Program the entire cube of
+\[
+  F(x,z,p,a)=(\neg T\land Q(z))\lor(T\land\neg a),
+               \qquad T=P(x)\oplus p.                         \tag{1}
+\]
+At $p=P(x)$ and $a=Q(z)$ each of the $m$ single changes of
+$x$ reverses the answer. Each changes all the physical readings
+of that position and holds all other ports fixed.
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Domain of correctness & Minimum gate count\\
+\midrule
+All projected words of (1) & $\C(F)$\\
+Every word in $\Pi_j$ & $s_j$\\
+Every physical word & $s_{\rm all}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Restricting a circuit to the image and, conversely, reading
+one signed port per variable prove the first equality.
+We have $\C(F)\le s_j\le s_{\rm all}$. Theorem C of \prom{}
+gives $s_j=\Omega(N)$.
+
+\pg{A test on a proof of the actual answer}
+
+At an AND returning one or an OR returning zero take both
+children. Otherwise take a forcing child. Follow the actual
+values through signs. Different occurrences of a gate may use
+different proofs. Sharing is allowed. Omit constant leaves and
+identify data leaves by position, across signs and readings.
+
+Write $m=qr$. Identify positions by a balanced map
+$\pi:[m]\to[q]$, with $r$ positions per label. Delete every
+occurrence of gate names in a set $D$ of active gates including
+the output, and delete a set $A$ of at most $\gamma q$ labels.
+Success requires at most $k$ distinct remaining labels in
+each undirected component. Fix $0\le\gamma<1$ and use
+\[
+ q=o(m),\qquad R=q/k=m^{\alpha+o(1)},\qquad 0<\alpha\le1 .
+                                                                    \tag{2}
+\]
+In particular $kr=m/R$. Logarithms are to base two.
+
+\sect{Two ranks and a count}
+
+Write $v_g$ for the actual value at $g$. For $g\in D$, evaluate
+$\widehat g$ after replacing outgoing values from $D$ by their
+claims $v$, reading $g$ before its own replacement. Put
+\[
+ L(i,g)=g(x^i)-v_g,\qquad B(i,g)=[\widehat g(x^i)\ne v_g].
+\]
+The word $x^i$ is the original single change, even if it breaks
+the identification. Write $d_L,d_B$ for ranks over any field.
+In a fixed topological order, assign each $i$ to the first
+$g\in D$ changing on $x^i$. Let $t$ count distinct assigned
+gates. One representative row per such gate gives triangular
+minors with unit diagonal up to signs, so
+\[
+                     t\le\min(d_L,d_B)\le\max(d_L,d_B)\le |D| .
+\]
+
+\boxline{The circuit and the family of at most $2^{O(m)}$
+experiments precede $\pi$. The sample, proof and cut may all
+follow it. We require correctness also at the single changes.}
+
+\pg{How often can a small cut occur?}
+
+We recall the count behind (7) of \grouping{}. If some
+successful cut has $t\le h$ on a fraction $\lambda>0$ of
+balanced maps, with $1\le h\le\min(m,s+1)$ for circuit size $s$,
+then
+\[
+ h\log(\mathrm e(s+1)/h)\ \ge\
+ ((1-\gamma)m-2h)\log R+\log\lambda-o(m\log m).                \tag{3}
+\]
+
+\sect{The list fixes the pieces}
+
+List the assigned gates in order. The first listed gate changing
+on a row determines its assignment. At a listed gate requiring
+both children, split its rows by the first changing input wire.
+At a gate requiring a single child, any forcing choice changes
+on every assigned row. Each piece lies in a single component
+after discarding deleted labels. Indeed follow the changing
+proof wires from one occurrence. They cannot encounter an earlier
+deleted gate changing on that row. They end at that row's
+position. See Lemmas~1--3 of \grouping{}.
+
+Group components into colours of at most $2k$ labels by closing
+a colour when it reaches $k$. There are at most $\lceil R\rceil+1$
+colours. A subset records surviving positions. Colour the labels
+and at most $2h$ pieces. For each surviving position there are
+at most $2k$ possible labels. The total number of balanced maps
+is at least $(q/\mathrm e)^m$. The subset, experiment and colour
+table for the labels cost $O(m)+O(q\log R)=o(m\log m)$ bits.
+Counting lists by $\sum_{u\le h}\binom{s+1}u$ gives (3).
+
+\boxline{For $h=o(m)$ and $\lambda\ge2^{-o(m\log m)}$ this
+forces $\log s/\log m\to\infty$. The issue is the existence
+of such cuts. The next construction quantifies the cost of
+making them available in one representation.}
+
+\pg{A decoder for both answers}
+
+A tile is a nonempty set of positions. Fix a catalogue of
+tiles containing all singletons. By default include all
+assignments to the raw ports of each tile, including inconsistent
+readings. On nonsingletons we can also offer just a subset of
+these assignments. Order the resulting entries arbitrarily.
+Identify entry $j$ with its set of signed literals. Write
+$M_j=\bigwedge_{\ell\in j}\ell$. Define
+\[
+ \begin{split}
+ U_j&=M_j\land\bigwedge_{\ell\in j}
+             \neg\bigvee_{i<j,\ \bar\ell\in i} U_i,\\
+ W_j&=U_j\land\bigwedge_{\ell\in j}
+             \neg\bigvee_{i>j,\ \bar\ell\in i} U_i,\qquad
+ Y_b=\bigvee_{j:\,b\in j}W_j .
+ \end{split}                                                     \tag{4}
+\]
+Here $b$ denotes a positive raw port literal. An empty
+disjunction is false. Use fresh roots for the $U_j$ and
+keep the $M_j$ as separate subexpressions. Compute each
+disjunction of earlier or later entries by a running OR
+for the relevant literal, first forwards and then backwards.
+
+\key{Lemma 1.}
+On every physical word $U_j=W_j=M_j$ and $Y_b=b$.
+Replacing each use of a raw data port $b$ by $Y_b$ preserves
+the circuit on the full cube and costs $O(\sum_j |j|)$ extra
+gates.
+
+Indeed any entry conflicting on a raw port with a true
+assignment has false minterm and hence false $U$. This gives
+both equalities. A true port has a matching singleton assignment
+and a false port has no matching entry specifying one. Each
+literal occurrence requires only a bounded number of binary
+operations in the two passes and the decoders.\proofend
+
+\boxline{Only one copy of the old circuit is used. It can
+contain both signs of each port. All dependence on the
+grouping will be in the choice of proof.}
+
+\pg{Proofs through a chosen partition}
+
+\key{Lemma 2.}
+Choose a partition by tiles offering the actual assignment
+$j$ on each tile. Every use of a decoded port
+in this tile admits a proof going through $U_j$ before
+reaching any data. Below $U_j$ the proof reads only this tile.
+
+\sect{Below the chosen gate}
+
+Prove $M_j$ directly. For each earlier conflicting $i$, refute
+$U_i$ through $M_i$ using only the mismatched literal shared
+with $j$. This proves every required prefix exclusion in (4).
+
+\sect{Above the chosen gate}
+
+If the port is one, prove $Y_b$ via $W_j$. This uses $U_j$
+and refutes every later conflicting $U_i$ by exhibiting $U_j$
+in the earlier entries for its opposite literal.
+
+If the port is zero, every $i$ offered in $Y_b$ conflicts with
+$j$ on this port. Refute each $W_i$ as follows.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Order & False condition & Witness\\
+\midrule
+$i<j$ & Suffix exclusion in $W_i$ & Later $U_j$\\
+$i>j$ & Prefix exclusion in $U_i$ & Earlier $U_j$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Use separate occurrences when different arguments need to
+refute the same gate in different ways. A running OR is proved
+true by going to its witness and false by refuting all terms.
+This proves the lemma.\proofend
+
+\boxline{Partition the surviving positions into tiles each
+using at most $k$ labels of a single colour, with colours
+partitioning the surviving labels into sets of size at most $k$.
+Use singleton tiles on deleted labels. Delete the output and
+the chosen $U_j$ for surviving tiles. Below the cut, identifying
+positions can only join tiles of the same colour. Above it
+the only raw data left have deleted labels.}
+
+\pg{An equivalence at minimum size up to a vanishing fraction}
+
+Let $s_\star$ be either $s_j$ or $s_{\rm all}$ on a sequence
+of hosts with experiment (1) and parameters (2). Call a
+representation near minimum if its size is $(1+o(1))s_\star$.
+Use any one of $t,d_L,d_B,|D|$ for the cost of a cut.
+
+\key{Theorem 3.}
+The following are equivalent along this sequence.
+\begin{enumerate}
+\item $\log s_\star/\log N\to\infty$.
+\item Some near-minimum representation has successful cuts of
+cost $o(m)$ for at least a fraction $2^{-o(m\log m)}$ of the
+balanced maps, with some sample of (1) for each such map.
+\item Some near-minimum representation has successful cuts
+of cost $o(m)$ for \emph{every} balanced map at every sample.
+\end{enumerate}
+
+The second assertion implies the first by (3), since
+$\log m\sim\log N$. The third implies the second.
+
+Suppose the first holds. Start with any minimum circuit, set
+\[
+ b=\min\{r,\lfloor\sqrt{\log s_\star/\log m}\rfloor\},
+\]
+and install all tiles of size at most $b$ using (4). Here
+$b\to\infty$ and the overhead $m^{O(b)}$ is $o(s_\star)$,
+including the $2^{8b}$ possible raw assignments on a full tile.
+Split each label class into tiles of size at most $b$. With
+no deleted labels Lemma~2 gives
+\[
+                     |D|\le 1+m/b+q=o(m).
+\]
+The representation was fixed before any map was chosen.
+This proves the third assertion.\proofend
+
+\boxline{This is a nonuniform equivalence. The reverse
+implication uses the actual size budget. It does not construct
+such cuts from a polynomial upper bound.}
+
+\pg{How much rank does the best representation need?}
+
+\key{Theorem 4.}
+Set $u=\log s_\star/\log R$. Suppose $u\to\infty$ and
+$uR=o(m)$. For any of the four costs in Theorem~3 the optimal
+threshold among near-minimum representations is
+\[
+                       (1-\gamma+o(1))\,m/u.                  \tag{5}
+\]
+The lower bound allows the fraction in assertion 2. The upper
+bound works for all maps and samples as in assertion 3.
+
+For the lower bound it suffices to consider $h=O(m/u)$.
+Then $h=o(m)$ and (3) gives
+$h(\log s_\star+O(1))\ge (1-\gamma-o(1))m\log R$.
+
+\sect{A deterministic catalogue}
+
+Put
+\[
+ f=\min\{\log m,\sqrt{m/(uR)}\},\quad
+ \delta=u^{-1/2}+\sqrt{\log\log m/\log R},\quad
+ b=\lfloor(1-\delta)u\rfloor .
+\]
+In each of $\lceil m/\lceil bRf\rceil\rceil$ fixed buckets
+of capacity $\lceil bRf\rceil$, take every tile of size at
+most $b$. By the binomial sum bound the added size has logarithm
+at most
+\[
+ O(\log m)+b(\log R+O(\log\log m))\le\log s_\star-\omega(1).
+\]
+Here $\delta u\log R$ dominates both error terms. This count
+includes all assignments and the cost of wiring (4).
+
+Delete $\lfloor\gamma q\rfloor$ labels. Divide the rest into
+at most $\lceil R\rceil$ colours of at most $k$ labels each.
+Within each bucket and colour use tiles of size $b$ and at
+most one remainder. Lemma~2 costs at most
+\[
+ 1+\frac{m-r\lfloor\gamma q\rfloor}{b}+
+ O\left(\frac{m}{bf}+R\right)=(1-\gamma+o(1))m/u .
+\]
+Singletons on deleted labels need no deleted gates.\proofend
+
+\pg{The fraction of groupings at lower cost}
+
+\key{Corollary 4a.}
+Under the hypotheses of Theorem~4 take $0\le\rho\le1-\gamma$.
+Fix a near-minimum representation before drawing the map.
+If $h=(\rho+o(1))m/u$, the fraction $\lambda$ of maps admitting
+cost at most $h$ in this representation satisfies
+\[
+             \log\lambda\le-(1-\gamma-\rho-o(1))m\log R .
+\]
+This follows from (3). One representation attains the leading
+exponent for every fixed $\rho$, with thresholds of the indicated
+form. One prescribed sample suffices for attainment.
+
+\sect{Two ways of covering the positions}
+
+Install the buckets of Section~8. Fix $\lfloor\gamma q\rfloor$
+labels for deletion and reserve $r\lfloor\gamma q\rfloor$
+positions for them. Divide the remaining labels into batches
+of $k$, allowing a final remainder. Reserve a block of $rv$
+positions per batch of $v$ labels. Offer each block as a tile
+with just the assignment of the prescribed sample. This adds
+$O(m)$ gates.
+
+Keep an initial segment of the batches fixed, leaving
+$(\rho+o(1))q$ labels free. This rounding is possible since
+$k=o(q)$. Require the deleted labels and each fixed batch to
+lie in their reserved positions. Free labels may fill the
+other positions arbitrarily. For $M=(1-\gamma-\rho+o(1))m$
+fixed batch positions the fraction of these maps is at least
+\[
+                      3^{-m}\lceil R\rceil^{-M}.
+\]
+Indeed assign the three categories of positions, then the
+fixed batches. Every such allocation of the specified sizes
+has the same number of balanced refinements.
+
+Use one gate per fixed block and the bucket construction on
+the free positions. This costs $O(R)+(\rho+o(1))m/u$ as
+claimed. At $\rho=0$ take all batches fixed. This endpoint
+alone needs only singletons and the fixed blocks. Its $O(m)$
+overhead is $o(s_\star)$ even for polynomial minima, for which
+(3) gives the same exponent at every sublinear threshold
+allowing these $O(R)$ gates.\proofend
+
+\pg{A graph for the opposite construction}
+
+We now force large ranks simultaneously for all groupings.
+Let $\eta=(\log m)^{-1/4}$. Take a simple graph $H$ on $[m]$
+with an edge between every two disjoint sets of size at least
+$\eta m$. It can have $O(m/\eta^2)$ edges. Indeed sample
+$\lceil 3m/\eta^2\rceil$ independent ordered pairs uniformly
+with replacement. A union bound for failure is at most
+$3^m\exp(-3m)$, counting each vertex as lying in the first
+set, the second set or neither. Drop loops and repetitions. If necessary add
+one missing edge so that some vertex has odd degree. There is
+room for large $m$.
+
+\key{Lemma 5.}
+Take any surviving set $S$ of size at least $(1-\gamma)m$
+and partition it into parts of size at most $kr$. Keep the
+edges of $H[S]$ joining different parts. The resulting graph
+has a connected component of size at least $|S|-4\eta m$.
+
+Otherwise split the connected components into two collections
+with unions $U,V$ each of size at least $4\eta m$. If the
+largest component has at least $4\eta m$ vertices take it
+alone. Otherwise accumulate up to the first crossing of that
+threshold. There is room since $\eta\to0$.
+
+Colour the original parts independently red or blue with equal
+probabilities. The red count in $U$ has mean $|U|/2$ and
+variance at most $kr|U|/4=o(|U|^2)$, since $kr=o(\eta m)$.
+The blue count in $V$ obeys the corresponding estimate. Some
+colouring therefore gives at least $\eta m$ vertices of each
+requested kind. An edge between them crosses parts, hence was
+kept, contradicting the separation.\proofend
+
+\boxline{We will use the components of a proof \emph{after}
+a successful cut. The graph of crossing edges is a different
+graph. Its large component supplies independent columns.}
+
+\pg{Two equal parities on all physical words}
+
+Choose two distinct signed readings $a_i,b_i$ of each data
+position, both equal to $x_i$ on (1). They are independent on
+the physical cube. For edge $e=ij$ in a fixed orientation put
+\[
+  A_e=a_i\oplus a_j,\qquad B_e=b_i\oplus\neg b_j,\qquad
+  E_e=A_e\oplus B_e .
+\]
+Use fresh binary gates for each XOR, always in the form
+$(l\land\neg h)\lor(\neg l\land h)$. Compute separately
+\[
+ U=\bigoplus_{e\in H} E_e,\qquad
+ V=(|E(H)|\bmod 2)\ \oplus\
+         \bigoplus_{i:\,\deg_H i\ {\rm odd}}(a_i\oplus b_i).
+                                                                    \tag{6}
+\]
+Use the free output sign of $V$ for the constant in (6).
+The two functions agree identically by counting each occurrence
+of a raw bit. They use disjoint gates.
+
+\sect{Rewire a single copy of the circuit}
+
+Choose a set $I$ of odd cardinality $m$ or $m-1$. Replace every
+raw data port $\ell$ at positions in $I$ in the old circuit by
+\[
+                           (\ell\oplus U)\oplus V .             \tag{7}
+\]
+Compute once per port and retain all signs of old uses.
+Equality in (6) preserves all $2^N$ answers, even on words
+where some signed readings disagree.
+
+\sect{The new gates can all vary}
+
+For the XOR chain in $U$, the vectors of linear coefficients
+of the $E_e$ over the physical bits are distinct and nonzero.
+Order them so that no prefix has vector zero. At each step
+avoid the current sum, which rules out at most one remaining
+choice. The total is nonzero by the odd degree condition.
+For $V$ the pairs have disjoint support. In (7) the common
+vector of $U,V$ has even positive weight and differs from
+the unit vector of $\ell$. Thus each XOR uses two independent
+affine inputs on the physical cube, and both its minterms vary.
+
+\pg{A cut has to remove raw conjunctions}
+
+\key{Theorem 6.}
+Every correct circuit on the promise or full cube has an
+equivalent one with $O(m\sqrt{\log m})=o(N)$ added gates such
+that at every sample of (1), every grouping in (2), and
+every successful proof cut, over every field,
+\[
+ \min(d_L,d_B)\ge (1-\gamma-o(1))m,\qquad
+ t\ge (1-\gamma-o(1))m/2 .                                    \tag{8}
+\]
+The count holds for every topological order. Starting at a
+minimum gives a near-minimum representation.
+
+Take (6)--(7). In a proof truncated at the replacements, each
+data position must be read somewhere, by sensitivity of the old
+circuit. In particular a replacement occurs. A proof of either
+answer at our XOR reaches both operands. For a true answer it
+uses the unique true minterm. For zero the two false minterms
+have different, unique falsifying operands.
+
+Every proof therefore reaches all $A_e,B_e$. Exactly one is
+true on a sample. Its true conjunction $M_e$ is required, with
+two direct raw children at $i,j$.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small}]
+\node[draw=teal,rounded corners,fill=mist,minimum width=19mm] (a) at (0,0) {label of $i$};
+\node[draw=rust,rounded corners,minimum width=20mm] (b) at (4,0) {$M_e=1$};
+\node[draw=teal,rounded corners,fill=mist,minimum width=19mm] (c) at (8,0) {label of $j$};
+\draw[thick,navy] (a) -- (b) -- (c);
+\node[slate,above] at (2,.04) {raw literal};
+\node[slate,above] at (6,.04) {raw literal};
+\end{tikzpicture}
+\end{center}
+
+Partition surviving positions by the components of the cut.
+Each part has size at most $kr$. If an edge joins different
+parts, $M_e$ must belong to $D$, since otherwise these two
+leaves would remain connected. Neither sharing nor a choice of
+higher gates can sever this path.
+
+\pg{Rank, first changes and interventions}
+
+For every crossing edge the two columns at $M_e$ are
+\[
+                L_{M_e}=-(e_i+e_j),\qquad B_{M_e}=e_i+e_j ,
+\]
+where $e_i$ denotes a unit vector. No frozen gate occurs below
+a raw conjunction. Take a spanning tree of the component in
+Lemma~5. Its columns are independent over every field by
+successively reading a leaf row. This gives the first bound
+of (8), including in characteristic two.
+
+\sect{Why a first change can cover at most two of these rows}
+
+Every vertex of this tree sees a changing named conjunction
+strictly before $U$. On the original single changes, all $E_e$
+and all pairs $a_i\oplus b_i$ are unchanged. Gates aggregating
+them thus see no change. Gates internal to the local calculations
+see at most two positions. An old gate with no path from $U$
+can see at most the one position outside $I$. Consequently
+even the earliest possible named changes for these tree rows
+need at least half as many distinct gates. The size estimate
+follows from the edge count and Section~2.\proofend
+
+\sect{A local intervention changes the actual answer}
+
+Invert only the output of one required $M_e$ at a sample.
+The sibling minterm stays false. Its XOR changes, then $E_e$
+and $U$ change, while $V$ stays fixed. All the raw readings at
+positions in $I$ are complemented. The old circuit receives
+a genuine projected word with parity changed. Its answer is
+$1-a$, opposite to the sampled answer.
+
+\boxline{The two computations in (6) can be cancelled globally.
+The intervention test and the absence of new constant gates
+do not prevent that cancellation. The next question is what
+happens at an \emph{exact} minimum.}
+
+\pg{The price of an independent parity block}
+
+Let $Q$ be any nonconstant Boolean question, possibly defined
+only on a set $Z$ of auxiliary words. For $d$ independent bits
+let $P_d$ be their parity with either sign. Require correctness
+on the entire product $\bits^d\times Z$.
+
+\key{Lemma 7.}
+For either operation $\circ\in\{\land,\lor\}$ and $d\ge1$,
+\[
+                 \C(P_d\circ Q)=\C(Q)+3d-2 .                  \tag{9}
+\]
+A binary XOR tree with one final gate attains this. By duality
+it suffices to prove the OR lower bound. For $d=1$, satisfying
+the parity literal's zero condition leaves $Q$ and removes at
+least one gate. Suppose $d\ge2$.
+
+\sect{Moving past a unique use}
+
+In a minimum circuit any parity input $x$ is binate. Fixing
+$z$ with $Q(z)=0$ and varying the other parity bits exhibits both
+directions of change. If $x$ has just one direct consumer, write
+it as $\ell(x)\land y$ by moving a sign to its uses. Repeated
+inputs would simplify. The wire $y$ is independent of $x$.
+When $y=0$ the answer is independent of $x$, so on the product
+domain it must be one. Bypass the gate by $\ell(x)$ and OR the
+answer with $\neg y$. This removes one gate and adds one.
+
+Repeat until $x$ has at least two distinct direct consumers.
+Indeed a unique path all the way to the output would give
+unateness. Each bypass advances down the original path and the
+added correction uses no $x$ outside the bypassed computation.
+Two occurrences at the same next gate simplify, contradicting
+minimality. Any simplification saving a gate would already
+contradict the choice of circuit.
+
+\scap{This is the single-use step in the proof of Theorem C of
+\prom{}. We give the count here to keep the additive term and
+allow an arbitrary partial question.}
+
+\pg{Both control bits can be free}
+
+Fix $x$ to force its \emph{last} direct consumer in topological
+order to a constant. Every direct consumer disappears by
+constant propagation or a signed projection. The last cannot
+be the output, since either restriction still has nonconstant
+parity when $Q=0$. One successor of the last therefore
+disappears as well, distinct from all direct consumers.
+This saves at least three gates. Apply induction with $d-1$
+bits and the appropriate parity sign. This proves (9).\proofend
+
+\key{Theorem 8.}
+On the entire image of (1),
+\[
+                         \C(F)=\C(Q)+3m+3.                   \tag{10}
+\]
+Use an optimal $Q$, a tree for the parity of $m+1$ bits and
+three gates for the selection. For the lower bound fix $a$.
+The two restrictions are
+\[
+             F_{a=0}=T\lor Q,\qquad F_{a=1}=\neg T\land Q .
+\]
+Both cost $\C(Q)+3m+1$ by (9). With at least two distinct
+direct consumers of $a$, either restriction saves two gates.
+With a unique consumer choose its controlling value. The
+consumer cannot be the output because both restrictions are
+nonconstant, so it and a successor disappear. This gives
+(10).\proofend
+
+\sect{What this separates}
+
+A program can ask a universal existential question by the
+selector in Section~9 of \prom{}. Formula (10) isolates the
+part of the minimum coming from that program. The control
+bits and all sensitivity to $x$ can be supplied for a fixed
+additive cost. Conversely the restriction $x=0,\ p=0$ still
+computes the program.
+
+\boxline{The number in (10) is an exact minimum on the entire
+projected cube, including mismatched controls. On every larger
+domain it is only a lower bound.}
+
+\pg{Putting a smaller host inside the question}
+
+Let $H_0$ be a regular host with $N_0$ ports and at least one
+line. Its membership
+predicate $M_0$ on all words has a verifier of size $O(N_0)$.
+Guess a bit for each lesson. At each port require that the
+sum of chosen incident bits equal the displayed bit. Each
+line has $60^2$ satisfying triples, the group is fixed and
+each variable has four incidences. Thus the number of terms
+per port is bounded by an absolute constant. These tests are
+exactly disjointness and equality of the union with the word.
+
+Choose a larger host $H_1$ from Section~2 with enough verifier
+budget for this question and the $m$ data bits. For example
+take $N_0,m$ at most sufficiently small constant multiples of
+$N_1/\log N_1$. Program (1) with $Q=M_0$. On $H_0$ the empty
+word is accepted and a single unpaired control is rejected.
+Theorem~8 gives the following consequence.
+
+\key{Corollary 9.}
+For every allowed promise index on $H_1$,
+\[
+           s_j(H_1)\ \ge\ s_{\rm all}(H_0)+3m+3 .             \tag{11}
+\]
+Equality with the right side holds for the minimum on the
+specified image in $H_1$. If we restrict $z$ to any domain
+$Z$ on which $M_0$ is nonconstant, the same image restricted
+to $Z$ has minimum $\C(M_0|_Z)+3m+3$. No test for membership
+in $Z$ is required.
+
+\sect{What happens to the size scale?}
+
+One can also take $Z$ to be a smaller host's connected promise
+when it has both answers. Every rejection in the larger image
+still has the exponential residual cost of Section~2. The
+transfer adds a linear term in $m$ while increasing the
+necessary verifier budget. Iterating (11) gives no
+superpolynomial growth by itself.
+
+\pg{Rare small cuts in an exact optimizer}
+
+\key{Theorem 10.}
+Fix $q,r,k,\gamma$ before drawing the map. There is a minimum
+circuit for the full image of (1), allowed to depend on these
+parameters, with the following property. For any one of the four cut costs,
+let $\lambda_h$ be the fraction of balanced maps admitting
+some successful cut of cost at most $h$ at some sample.
+For $\lceil R\rceil+1\le h=o(m)$,
+\[
+               \log\lambda_h=-(1-\gamma+o(1))m\log R .         \tag{12}
+\]
+This holds regardless of the size of the optimum for $Q$.
+
+Take the implementation in Theorem~8. No gate inside $Q$
+changes on a single data change. Thus the lists in Section~4
+are drawn from only $3m+3$ gates. Their number is at most
+$2^{3m+3}$ even if $Q$ is arbitrarily expensive. The proof of
+(3) gives the upper bound in (12).
+
+\sect{Fixing the tree for the lower bound}
+
+Fix $\lfloor\gamma q\rfloor$ labels to delete. Divide the
+rest into batches of at most $k$ labels, using at most
+$\lceil R\rceil$ batches. For each batch of $v$ labels reserve
+a fixed block of $rv$ positions. Reserve all other positions
+for deleted labels. Compute parity first inside blocks, then
+combine their results and $p$. This is still a binary XOR tree.
+
+Consider maps putting every label inside its designated block.
+Delete the output and the parity roots of all surviving blocks.
+They occur in every proof by sensitivity and each block has
+at least $r\to\infty$ positions. All surviving components
+use at most $k$ labels. If $M=m-r\lfloor\gamma q\rfloor$,
+the fraction of such maps is the reciprocal of the multinomial
+coefficient for the block sizes, at least
+\[
+           2^{-m}\lceil R\rceil^{-M}.
+\]
+Indeed first choose surviving positions, then assign batches.
+This proves (12).\proofend
+
+\pg{An optimizer with no exceptional grouping}
+
+Change the programmed question. Use the graph of Section~10
+and take \emph{independent source inputs} $a_e,b_e,c_e,d_e$
+for each edge, and $u_i,v_i$ for each position. The $z$
+inputs are separate. Program
+\[
+ G=Q(z)\ \land\
+       \bigwedge_{e\in H}(a_e\oplus b_e\oplus c_e\oplus d_e)
+       \ \land\ \bigwedge_i[u_i=v_i] .                         \tag{13}
+\]
+For this section and the next take
+$m=\Theta(N/(\log N)^{3/2})$ with small enough coefficient.
+The $O(m\sqrt{\log m})$ instruction and input budget fits
+Theorem A. Use (2) as before.
+
+\key{Theorem 11.}
+On the entire projected cube of (13),
+\[
+                  \C(G)=\C(Q)+10|E(H)|+4m .                    \tag{14}
+\]
+One exact minimizer satisfies (8) at every sample below and
+every balanced grouping. No gate can be removed to give a
+smaller circuit on this image.
+
+Indeed apply (9) successively with $d=4$ and $d=2$. Each
+remaining question is nonconstant because $Q$ is nonconstant
+and the other disjoint tests can all pass. For the upper bound
+form each edge test as
+$(a_e\oplus b_e)\oplus(c_e\oplus d_e)$ and each equality by
+a complemented XOR. Use the minterms of Section~11. Combine
+all edge tests first by AND. Append the equalities one at a
+time by AND, then conjoin $Q$. This costs exactly (14).
+
+\boxline{The inputs in (13) are independent throughout the
+minimization. We impose relations only to choose the samples
+and single changes on which to test this optimizer.}
+
+\pg{Which single changes are tested?}
+
+For $e=ij$ set
+\[
+ (a_e,b_e,c_e,d_e)=(x_i,x_j,x_i,\neg x_j),\qquad
+                   u_i=x_i,\quad v_i=y_i .
+\]
+Sample at arbitrary $x$, $y=x$ and any $z$ with $Q(z)=1$.
+For the change at $i$, hold $y$ and $z$ fixed. All readings
+of the signed occurrences of $x_i$ change. The equality at
+$i$ fails and all edge tests remain true. These are legitimate
+single changes inside the original programmed image.
+
+\sect{The forced columns now occur at a minimum}
+
+Every proof of the acceptance uses every edge test. In each
+test exactly one of its two inner XORs is true. Its forced
+true minterm again joins the data positions directly. For
+each crossing edge the same columns $-(e_i+e_j)$ and $e_i+e_j$
+occur. Lemma~5 gives the rank part of (8).
+
+Each row of the large tree changes a named raw minterm before
+the conjunction of all edge tests is available. Internal edge
+gates see at most two rows and the gates combining complete
+edge tests see none. A gate inside one equality sees only its
+own row. By the specified order of conjunction, all gates
+combining different equalities depend on the complete edge
+conjunction. This proves the pivot part of (8) in every
+topological order and finishes Theorem~11.\proofend
+
+\sect{Two distinct roles for equality}
+
+On the sampled section the edge tests always pass. On the
+domain used to minimize the circuit their inputs are independent.
+A raw minterm used at a sample can even be inverted by itself
+to change the final answer. Taking $Q$ to be a literal gives
+an unconditional example with a small circuit. Taking a
+universal question leaves its actual minimum as a summand.
+
+\pg{What is still needed?}
+
+The count (3) and the decoder give a criterion for the original
+minimum. A proof that a near-minimum representation has
+sublinear rank for sufficiently many groupings would settle
+the size question. Theorem~3 makes the converse precise.
+Theorem~6 shows that such a property cannot hold for all
+near-minimum representations, even if every required local
+conjunction in the rank witness passes an intervention test.
+A statement quantified only over polynomial circuits on the
+promise could of course be vacuous if no such family exists.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Domain & What the constructions establish\\
+\midrule
+Promise or full cube & Near minima resisting every grouping,
+and a sharp rate for favourable representations in (5)\\[3pt]
+Image of (1) & An exact minimum with the rare successes in (12)\\[3pt]
+Image of (13) & An exact minimum resisting every grouping
+in the specified experiments\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Neither optimizer classifies all minima. In particular these
+examples leave open what a minimum circuit on the whole
+connected promise must do. Exponential residual cost on each
+rejection is compatible with every projected example here.
+
+\sect{Checks and provenance}
+
+Run \texttt{sh verify-beyond.sh}. The finite tests examine
+proof choices for the decoder, crossing columns with frozen
+values, the parity and control counts in small cases, and
+the grouping probabilities. They do not prove the asymptotic
+statements. For related work on the shape of optimal parity
+circuits see \href{https://mcsp.work/opt-xor-shape.pdf}{Carmosino,
+Dang and Jackman}. We use no structural classification of
+all parity optimizers.
+
+\scap{Nicolas Breuillaud coordinates Kernel R and proposed
+investigating the sublinear rank condition for general
+circuits. ChatGPT (OpenAI) and other AI agents developed the
+arguments and prepared the manuscript and tests. Independent
+review is pending. No new Lean proof or priority claim is made.}
+\end{document}
