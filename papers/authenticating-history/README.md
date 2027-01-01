@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the witness hand over all the original rings?
+
+[Construction and proof](whole-handoff.md) · [Exchange diagram](whole-handoff.svg) · [Exact checks](whole_handoff.py) · [Expected output](whole-handoff-results.txt)
+
+In a closed population of 64-socket frames, every original ring can leave and every original socket can end up on a different frame. Under an explicit mechanical energy bound, a majority of at least 58 sockets preserves the four first-contact signs. The proof permits exact copies of the patterns. It requires additional material and delivery assumptions. A separate result shows how a prior instruction can determine the time of the physical R response when a cooperating witness may select the start date. The result identifies a continuing frame and leaves the human operator undetermined.
+
+~~~sh
+python3 -I -B whole_handoff.py > actual-whole-handoff.txt
+diff -u whole-handoff-results.txt actual-whole-handoff.txt
+~~~
+
 ## Can the four signs leave by different routes?
 
 [Proof of material continuity](material-continuity.md) · [Exchange diagram](material-continuity.svg) · [Exact checks](material_continuity.py) · [Expected output](material-continuity-results.txt)
