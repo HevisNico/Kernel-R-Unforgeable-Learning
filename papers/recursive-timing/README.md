@@ -9,6 +9,7 @@
 | The robot continues. What holds? | [8 pages](holding.pdf) | [holding.tex](holding.tex) |
 | Can the rhythm stop and the difference hold? | [6 pages](pause.pdf) | [pause.tex](pause.tex) |
 | Where does the first difference come from? | [9 pages](punctuation.pdf) | [punctuation.tex](punctuation.tex) |
+| Can rereading choose a direction? | [9 pages](arrow.pdf) | [arrow.tex](arrow.tex) |
 
 Three identical leaves have two ordered binary groupings. The device reads an interval of length two as an instruction to open a pair and an interval of length one as a request for a fresh leaf. It finishes a pair as soon as both children exist. The two histories issue the same numbers of short and long waits, in a different order.
 
@@ -66,6 +67,16 @@ All cells start together with every port gain equal to $2$. One common launch st
 2. [First write, pages 4–5](punctuation.pdf#page=4). Two reciprocal cells each send an ordinary copy with independent fair fluctuations of $\pm 0.005$ around $11.3$ and an echo with fixed delay $0.55$. No firing gap is supplied. The echo gain first changes after about $33.05$ returns on average. The link fluctuations are an explicit assumption.
 3. [Same dates, different gains, pages 6–7](punctuation.pdf#page=6). Record both firing dates at every return without identifying the cells. Two runs can first have identical records but different unordered echo gains at return 18. Requiring a simultaneous final pair moves that boundary to 22. In the example, two equal writes land on one cell or on different cells. A common read after all traffic has been removed gives a gap of about $0.026142$ or zero. Blocking either write removes the difference. A separate intact circuit uses a long path to supply its own first read.
 4. [Frequency and saturation, pages 8–9](punctuation.pdf#page=8). The earliest synchronous ambiguity is rare. The first write occurs almost surely even for arbitrarily small nonzero fluctuations in the stated law. Repeated writes can eventually fill both gains and erase the distinction on the specified family of records.
+
+## Can rereading choose a direction?
+
+The earlier cells have a direction of recovery and learning. The [sixth paper](arrow.pdf) uses a separate stochastic model in which every raw record and its reversal have exactly the same probability. Three marks define a comparison. The middle mark can repeat one neighbour, the other or neither. Adjacent comparisons interact through the anchor they share.
+
+1. [Neutral preparation and onset, pages 2–5](arrow.pdf#page=2). Condition on a middle column with no matches. Neither side of the line is preferred. For coupling above $3/2$ a fluctuation can grow into a common orientation. For a fixed threshold below the positive fixed point, passage takes order $\log n$ comparisons and the sign can persist for exponentially many comparisons with high probability. No finite group holds it forever.
+2. [What survives a dip, page 6](arrow.pdf#page=6). Given only the successive column magnitudes, the correlation between the signs at the two ends is a product of local factors. One balanced column reduces agreement to chance. With 100 traces, coupling 2, outside magnitudes 0.60 and a middle imbalance of three, the conditional agreement is about 99.85%.
+3. [Scale, pages 7–9](arrow.pdf#page=7). A wider reader can recover relative signs if it has all overlapping interval magnitudes. The overall sign remains undetermined. Local and collective threshold crossings can have very different frequencies. The model assumes a scale of comparison. It leaves the emergence of that scale and the interpretation of a selected side as the past open.
+
+The score law is a synchronous mean-field three-state spin model. See [Bollé and Busquets Blanco](https://arxiv.org/abs/cond-mat/0408086) and the scope discussion on page 9.
 
 ## Reproduction
 
@@ -149,6 +160,17 @@ pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode punctuation.te
 
 - [equal.py](equal.py) checks the identical triangle, both sides of the recovery threshold, six further intervals and three waits. [Recorded output](equal.txt).
 - [punctuation.py](punctuation.py) counts walks by recurrence and checks the matched histories, link counts, blocked writes, common reads and three long paths. The selected trajectories test the proof. They do not estimate the probability of the event by sampling. [Recorded output](punctuation.txt).
+
+### Rereading and reversal
+
+[arrow.py](arrow.py) uses the standard library. The rational checks cover 6,561 score paths and the script enumerates 3,888 raw one-row records. Finite-size estimates use the transition matrix in floating point. The script does not use a random seed or sample trajectories. [Recorded output](arrow.txt).
+
+```sh
+python3 -B arrow.py > actual-arrow.txt
+diff -u arrow.txt actual-arrow.txt
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode arrow.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode arrow.tex
+```
 
 ## Scope
 
