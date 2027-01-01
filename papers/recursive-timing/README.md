@@ -10,6 +10,7 @@
 | Can the rhythm stop and the difference hold? | [6 pages](pause.pdf) | [pause.tex](pause.tex) |
 | Where does the first difference come from? | [9 pages](punctuation.pdf) | [punctuation.tex](punctuation.tex) |
 | Can rereading choose a direction? | [9 pages](arrow.pdf) | [arrow.tex](arrow.tex) |
+| Is the past the side that holds? | [9 pages](past.pdf) | [past.tex](past.tex) |
 
 Three identical leaves have two ordered binary groupings. The device reads an interval of length two as an instruction to open a pair and an interval of length one as a request for a fresh leaf. It finishes a pair as soon as both children exist. The two histories issue the same numbers of short and long waits, in a different order.
 
@@ -77,6 +78,15 @@ The earlier cells have a direction of recovery and learning. The [sixth paper](a
 3. [Scale, pages 7–9](arrow.pdf#page=7). A wider reader can recover relative signs if it has all overlapping interval magnitudes. The overall sign remains undetermined. Local and collective threshold crossings can have very different frequencies. The model assumes a scale of comparison. It leaves the emergence of that scale and the interpretation of a selected side as the past open.
 
 The score law is a synchronous mean-field three-state spin model. See [Bollé and Busquets Blanco](https://arxiv.org/abs/cond-mat/0408086) and the scope discussion on page 9.
+
+## Is the past the side that holds?
+
+The [seventh paper](past.pdf) tests the choice made in the sixth. Fix the side using a different column. Hide all the anchors, including the one shared with the test. Give the reader one intervening mark.
+
+1. [Two tasks, pages 2–3](past.pdf#page=2). In the three-symbol example, the selected side wins when the reader names the nearest symbol, $9/13$ against $6/13$. The other side wins when the reader tries to name a symbol different from the hidden one. Theorem 1 classifies the two experiments for any alphabet of size at least three under the stated symmetry.
+2. [Changing the depth, pages 4–6](past.pdf#page=4). One step farther away the exact guesses favour the other side, $12/26$ against $11/26$. A different comparison holds at every depth. With the reading rule of Theorem 2, the cumulative reduction in squared prediction error favours the selected side or ties whenever $A^2>B^2$. The proof allows long memory. It also covers decreasing weights and, after summing over a basis of features, stationary finite alphabets without reversal symmetry.
+3. [Near balance, page 7](past.pdf#page=7). For an adjacent test with excess repetition probability $s$ and probability $c$ of neither repetition, the coefficient of the cumulative gain for the original marks is exactly $s^3/(1+c)$. Independent content copied on a match gives $s(1-c)$ instead.
+4. [Changing the source, pages 8–9](past.pdf#page=8). Sampling the present mark first and producing its neighbours can give the same distribution of complete records as starting from either neighbour. A replacement experiment distinguishes the specified mechanisms. The reading alone cannot identify which event occurred first.
 
 ## Reproduction
 
@@ -170,6 +180,17 @@ python3 -B arrow.py > actual-arrow.txt
 diff -u arrow.txt actual-arrow.txt
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode arrow.tex
 pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode arrow.tex
+```
+
+### Reconstructing the past
+
+[past.py](past.py) uses the standard library. The finite checks use fractions for 7,098 channel comparisons, 27 choices of column magnitudes, four content laws, 100 tests of the preference identity and 4,536 replacements across seven possible sources. The final limit diagnostic uses floating point. [Recorded output](past.txt).
+
+```sh
+python3 -B past.py > actual-past.txt
+diff -u past.txt actual-past.txt
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode past.tex
+pdflatex -no-shell-escape -halt-on-error -interaction=nonstopmode past.tex
 ```
 
 ## Scope
