@@ -54,4 +54,9 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Revisited the single-use argument in [the proof of Theorem C](promise.pdf#page=19) and the [companion](circuits.pdf#page=4). Compared [Carmosino, Dang and Jackman, *Minimal XOR Circuits: The One True Shape is a Binary Tree*](https://mcsp.work/opt-xor-shape.pdf) on optimal circuits for parity with free NOT. The additive argument in the eighth note keeps a disjoint, possibly partial question. It does not invoke a classification of optimizers.
 - Checked the [first-change count and grouping condition](grouping.pdf#page=9) and the cost of the earlier [two-version decoder](grouping.pdf#page=10). The new proof uses a single copy of the old circuit. The comparison of hosts programs the packing verifier defined on [the whole port cube](paper.pdf#page=2).
 
+## Changing support and counting unlabelled partitions
+
+- Checked [the membership hypothesis and native slices](../../learning-manufacture/lean/Spine.lean) against the verifier on all incidence and target bits. Compared the [two types of master readings in the host paper](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a64e8937dd8a2e47e05fe205cd8c973974dd74da/papers/two-projections/paper.tex) with the [ternary verifier and the all-display conventions](promise.tex). The two extra split edges keep the original total balanced before the permutation.
+- Revisited [the proof of the piece bound](grouping.pdf#page=5), [the decoder](beyond.pdf#page=5) and [the parity lemma](beyond.pdf#page=14). The proof at equality counts partitions without labels. The sampling estimate is derived by counting catalogues without replacement. No classification of minimum circuits is assumed.
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.

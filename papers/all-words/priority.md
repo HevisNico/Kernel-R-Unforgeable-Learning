@@ -103,3 +103,15 @@ Run `sh verify-grouping.sh` for [pivots.py](pivots.py), [catalogue.py](catalogue
 5. **Pages 18–20.** The edge and equality inputs are independent when minimizing. They are identified only for the subsequent experiments. The independent $y$ inputs stay fixed on a single change. Check the order in which the conjunctions are assembled before counting first changes.
 
 Run `sh verify-beyond.sh` with [twopass.py](twopass.py), [crossings.py](crossings.py) and [minima.py](minima.py). The [expected output](beyond-checks.txt) covers small examples. The truth-table search enumerates signed gates up to complementation and uses no parity lower bound to prune the search.
+
+## Supports, native slices and partitions at minimum rank
+
+[How many partitions can one circuit serve?](switches.pdf) uses both a changing support and a fixed one. The native slice contains all incidence bits and target bits. The two gate minima in Proposition 3 apply to the designated images.
+
+1. **Pages 2–7.** Check the conventions of Theorem D before claiming a result on arbitrary displays. Every occurrence class with split pins must retain a connected set of survivors. The activation and the shared cycle give local feasibility even when the ternary exterior has no filling. A support switch and a change of an exceptional face have different raw distances.
+2. **Pages 8–11.** Bound the discarded set in the embedding, then keep the spanning tree when reserving the four internal edges. Move the two spare coherent low bits to accompany the two surplus high bits. Orient the two spare split edges after fixing the other constant contributions. The permutation transfers local consistency. Check the nonzero total used in each residual lower bound. For an empty exterior, decode all prescribed bits as constants even on invalid assignments.
+3. **Pages 12–13.** Check that each source variable can be read from one signed port. For the reverse transfer from arbitrary native slices, use zero padding and a polynomially related host size. The subsequence need not be the same for two minima.
+4. **Pages 14–18.** At rank $q/2$ each first change must use both pieces. All $q$ pieces are whole classes. The two children of an installed entry have separate prefix exclusions. A false earlier entry can be refuted by one literal below a selected child. Check that the frozen output column vanishes. In the sampling proof, require the induced graph to consist of exactly the matching to avoid overcounting.
+5. **Pages 19–23.** Compare the cost of all raw assignments with the slack $s_\star/r$. The $O(N)$ adaptive error is negligible compared with $q\log q$ for the support test. In the earlier experiment count only its $2^{O(m)}$ samples. The single-partition optimum is an example, without a classification of minimizers.
+
+Run `sh verify-switches.sh` for [supports.py](supports.py), [tileproof.py](tileproof.py) and [matching.py](matching.py). The [expected output](switches-checks.txt) covers small combinatorial and circuit tests. It does not construct an entire asymptotic host.

@@ -16,6 +16,8 @@
 
 [Which circuit admits a small cut?](beyond.pdf) (20 pages) · [LaTeX](beyond.tex) · [Checks](verify-beyond.sh) · [Results](beyond-checks.txt)
 
+[How many partitions can one circuit serve?](switches.pdf) (23 pages) · [LaTeX](switches.tex) · [Checks](verify-switches.sh) · [Results](switches-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -156,6 +158,16 @@ The restriction on cuts matters. The rank for the allocation of checks can alrea
 
 The equivalence leaves the superpolynomial size bound open. Neither formula for a projected minimum determines the minimum on the whole connected promise.
 
+## How many partitions can one circuit serve?
+
+[The ninth note](switches.pdf) returns to `spine_mem`. Its hypothesis asks for an obstruction at some size for every degree. We study how many partitions admit proof cuts of the smallest possible single-change rank in one circuit fixed before the partition.
+
+- **[Pages 3–13](switches.pdf#page=3)** use the host choices of Theorem D of the supplement. Each of exponentially many supports carries a full square native Exact Cover slice $Q_t$. Switching one position exchanges full and pinned variables and changes 2,832 ports. For each fixed $0<\delta<1$, permuting $O(N^\delta)$ ports takes these supports to a family on which one linear circuit works on every promised display. On the two canonical images the exact signed gate minima differ by $\mathcal C(Q_t)+1$. Every canonical rejection on either side has exponential residual cost. Proposition 2 distinguishes two cases on the other displays.
+- **[Pages 14–20](switches.pdf#page=14)** take $m=qr$ fully sensitive switches, with $q$ even and $r=\lfloor\sqrt{\log_2\log_2 N}\rfloor$. With no deleted labels and at most one class per remaining component, each of the two ranks is at least $q/2=o(m)$. At equality the list of first-changing gates determines the unlabelled partition. A catalogue of paired classes attains the resulting count up to $O(m)$ bits for a prescribed experiment.
+- **[Pages 21–23](switches.pdf#page=21)** give an exact optimizer serving just one partition on the canonical image and return to the original experiment of [Which circuit admits a small cut?](beyond.pdf). For that experiment a single circuit within $1+1/r$ of the minimum on the entire promise or cube attains both ranks $q/2$ on at least $2^{(1/2-o(1))q\log_2\log_2 N}$ partitions at every sample.
+
+On the specified sequence of hosts, serving $q^{\omega(q)}$ partitions at this rank on a subsequence is equivalent to `MemLowerBound`. The unconditional count leaves that growth rate open.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -186,7 +198,7 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping and minimum-size notes each add three checks. The build checks all eight manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping, minimum-size and support notes each add three checks. The build checks all nine manuscripts.
 
 ~~~sh
 sh verify.sh
@@ -195,6 +207,7 @@ sh verify-active.sh
 sh verify-joint.sh
 sh verify-grouping.sh
 sh verify-beyond.sh
+sh verify-switches.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py
