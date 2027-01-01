@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the object drive the first motion?
+
+[Construction and proof](first-motion.md) · [Timing and motion diagram](first-motion.svg) · [Verification script](first_motion.py) · [Expected output](first-motion-results.txt)
+
+An R firing and its delayed copy act in opposite directions. Three such contributions drive one rigid face. Measuring its four velocities gives eight distinct sign words on a uniform disk. With the drive held fixed, changing the inertia changes two of the eight words. The proof bounds how much the witness can move without changing any sign. A single scheduled launch and a mechanical impulse budget also close the later withdrawal interval in this model. The propagation law and force interface require physical validation. This result leaves the decision to participate and the identity of the human giving an order unresolved.
+
+~~~sh
+python3 -I -B first_motion.py --cell > actual-first-motion.txt
+diff -u first-motion-results.txt actual-first-motion.txt
+~~~
+
 ## Can a later order still choose the action?
 
 [Physical construction](fixed-action.md) · [Control and recovery bounds](choice-bounds.md) · [Timing diagram](fixed-action.svg) · [Cell checks](fixed_action.py) · [Choice checks](choice_bounds.py) · [Expected output](fixed-action-results.txt)
