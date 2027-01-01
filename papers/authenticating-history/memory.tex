@@ -1,0 +1,294 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm,top=19.5mm,bottom=19.5mm,headheight=22pt,headsep=6mm,footskip=11mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,tikz}
+\usepackage{lmodern,charter}
+\usepackage{amsmath,amssymb,amsthm,booktabs,mathtools}
+\usepackage{xcolor,enumitem,fancyhdr,microtype,titlesec}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\newcommand{\paperauthor}{Nicolas Breuillaud}
+\author{\paperauthor}
+\hypersetup{pdfauthor={\paperauthor},pdftitle={How much of a past survives without a clock?},pdfsubject={Conditional entropy of unordered time windows on a returning hybrid cell}}
+\definecolor{ink}{HTML}{142E46}
+\definecolor{sea}{HTML}{006862}
+\definecolor{pale}{HTML}{ECF6F4}
+\definecolor{fog}{HTML}{526777}
+\definecolor{rulegray}{HTML}{BDD0D1}
+\color{ink}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries\color{sea}KERNEL R\enspace/\enspace RESEARCH NOTE FOR REVIEW}
+\fancyhead[R]{\small\sffamily\color{fog}30 December 2026}
+\fancyfoot[L]{\small\sffamily\color{fog}How much of a past survives without a clock?}
+\fancyfoot[R]{\sffamily\bfseries\thepage}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height .55pt\hfill}}
+\titleformat{\section}{\Large\bfseries\sffamily\color{ink}}{\color{sea}\thesection}{.65em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily\color{sea}}{\thesubsection}{.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{9pt}{3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.6em}
+\setlist{leftmargin=1.6em,itemsep=2.3pt,topsep=2pt,parsep=0pt}
+\raggedbottom
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\term}[1]{\textbf{\color{sea}#1.}\enspace}
+\newcommand{\boxnote}[1]{\par\begingroup\setlength{\fboxsep}{10pt}\noindent\colorbox{pale}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep\relax}\setlength{\parskip}{3pt}#1\end{minipage}}\par\endgroup}
+\newcounter{result}[section]
+\renewcommand{\theresult}{\thesection.\arabic{result}}
+\newcommand{\named}[2]{\refstepcounter{result}\label{#2}\term{#1 \theresult}}
+\newcommand{\thmletter}[1]{\phantomsection\label{thm:#1}\textbf{Theorem #1}}
+\newcommand{\thmlink}[1]{\hyperref[thm:#1]{Theorem~#1}}
+\setcounter{tocdepth}{1}
+\hypersetup{bookmarksdepth=2}
+\widowpenalty=5000
+\clubpenalty=5000
+\linespread{1.115}
+\newcommand{\repo}{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning}
+\newcommand{\cell}{https://github.com/HevisNico/kernel-R/blob/0872fded225d4495560c4e847ccb59c2fa7e1929/model/CELL.md}
+\newcommand{\note}{\repo/blob/067c5077aaaf9be8d139cce7414c80356f8a704f/papers/authenticating-history/main.pdf}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\summarybox}[2]{\boxnote{\textbf{\color{sea}#1}\enspace #2}}
+\begin{document}
+\setlength{\abovedisplayskip}{5pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{5pt plus 2pt minus 3pt}
+\setlength{\abovedisplayshortskip}{2pt plus 1pt}
+\setlength{\belowdisplayshortskip}{5pt plus 1pt minus 2pt}
+{\sffamily\bfseries\fontsize{21}{25}\selectfont How much of a past survives without a clock?\par}
+{\large\color{sea}A transition in the number of histories compatible with every local observation\par}
+{\large\sffamily\paperauthor\par}
+\vspace{3pt}
+Imagine retaining every clip of length $w$ from the lifetime of an object. Each clip preserves the full internal state, input, output and timing. Only its starting date is missing. Even the frequency of each kind of clip is available. How much freedom remains to rearrange the past?
+
+\section{Four encounters with the same object}
+The trained cell on page~5 returns to exactly the same state after each of two possible excursions. In a short excursion $A$ arrives before $B$. In a long one $B$ arrives before $A$. Call them $0$ and $1$. Consider two runs from this common state.
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\foreach \y/\word/\row in {1.15/{0,0,1,0}/I,0/{0,1,0,0}/II}{
+\node[anchor=east,text=fog] at (-.3,\y+.36){Run \row};
+\foreach \bit [count=\i from 0,remember=\right as \left (initially 0)] in \word {
+\pgfmathsetmacro{\right}{\left+2.6+.58*\bit}
+\ifnum\bit=1 \def\shadecol{ink}\def\arr{1\quad $B$ then $A$}\else
+\def\shadecol{sea}\def\arr{0\quad $A$ then $B$}\fi
+\fill[\shadecol,rounded corners=2pt] (\left+.035,\y) rectangle (\right-.035,\y+.72);
+\node[white] at ({(\left+\right)/2},\y+.36){\arr};
+}}
+\draw[rulegray,thick] (0,-.17)--(0,-.35)--(2.6,-.35)--(2.6,-.17);
+\node[below,text=fog] at (1.3,-.35){$w\le T_0$};
+\node[anchor=east,text=fog] at (10.96,-.56){Durations exaggerated for clarity};
+\end{tikzpicture}
+\end{center}
+Each run contains three short excursions and one long one. The adjacent pairs are $00,01,10$ once each. If $w$ is at most the shorter duration, almost every clip meets one or two excursions. The length of time available for each starting offset depends only on the types it meets. The two collections are identical, including clips across joins. The cell, elapsed time and total work also agree. An observer present at the second encounter can immediately tell the runs apart.
+
+\summarybox{Main result.}{For $N$ independent fair choices let $\mu,\sigma>0$ denote the mean and standard deviation of one excursion's duration and $L=\log_2 N$. At
+\[
+  w=\mu L+s\sigma\sqrt L
+\]
+the number of histories compatible with the observed collection is typically
+$2^{N(\Phi(-s)+o(1))}$, where $\Phi$ is the standard normal distribution function. At the centre, about half the bits of order remain undetermined in the large-$N$ limit.}
+
+\term{Why this matters} This gives a scale for how far observations must extend to retain chronology. The cell can acquire a permanent response while two first encounters leave the same complete state (page~4). Later, an extra continuous recorder with one exact terminal value can distinguish all the excursion words (page~6). The instrument and its precision are part of the question.
+
+\term{Scope} The two experiments concern different observations. The repeated excursions start after training. The asymptotic result is about histories of these excursions. It assumes repeatable dynamics and an ideal observer. It makes no claim of thermodynamic irreversibility, exclusive personal experience or authentication.
+
+\term{A finite prediction} For 256 fair choices and $w\le T_0$, the probability of identifying the whole word in one guess, averaged over the record, is below $2^{-240}$. This bound uses only counts of adjacent pairs. It requires no asymptotic approximation (page~5).
+\clearpage
+\section{A law for unordered observations}
+Let $X_1,\ldots,X_N$ be independent fair bits. Concatenate two fixed, reproducible paths of respective durations $0<T_0<T_1$, using $X_i$ to choose the $i$th path. A path starts and ends at the same section state. The trace $Z$ is local to these paths. There is no absolute clock, sequence number or hidden state carried across joins. Write $D=\sum_i T_{X_i}$. Give the observer $N,D$, the terminal state and the unnormalised measure
+\[
+ \nu_w(B)=\int_0^{D-w}{\bf1}\{(Z(t+u))_{0\le u<w}\in B\}\,dt .
+\]
+Thus every measurable clip statistic and its frequency are available. We work with $0<w<D$ and denote this record by $V_w$. Although the signals are continuous in time, $V_w$ takes at most $2^N$ values. Count only the input words mapped to a given record.
+
+\term{Reading assumption} Every complete path strictly inside a clip can be recognised, with reliable boundaries and type, without inventing spurious occurrences. For the cell a central input onset marks each start. The next central onset ends the previous excursion. The order of the two outer arrivals gives its type. Incomplete paths can be ignored. The result also holds if each instant explicitly reports the type and the age within the current excursion.
+
+\summarybox{Theorem 1.}{Set $\mu=(T_0+T_1)/2$, $\sigma=(T_1-T_0)/2$, $L=\log_2 N$ and
+$w=\mu L+s\sigma\sqrt L$ for fixed real $s$. For $\mathcal C(v)=\{x:V_w(x)=v\}$,
+\[
+ \frac{\log_2|\mathcal C(V_w)|}{N}\ \longrightarrow\ \Phi(-s)
+ \quad\text{in probability and in }L^1,\qquad
+ \frac{H(X^N\mid V_w)}{N}\ \longrightarrow\ \Phi(-s).
+\]
+The limits are $1$ and $0$ respectively for widths $c\mu L$ with fixed $0<c<1$ and $c>1$. A zero limiting fraction permits subexponentially many compatible words.}
+
+\subsection{Upper bound on the missing fraction}
+Write $S_k(i)=\sum_{j=i}^{i+k-1}T_{X_j}$. Take $k=\lceil L+3\log_2 L\rceil$. Use the entropy chain rule, providing the actual preceding bits for each next-bit question. Ignore $O(L)$ bits at either end, enough that the context and its successor are more than $w$ from the ends.
+
+For bit $i$, look for its preceding $k$ types followed by one complete excursion, strictly inside a clip. Query positive measure of such occurrences, allowing the marker to lie anywhere inside. If $S_k(i-k)+2T_1<w$, the true occurrence is represented with a positive interval of starting dates. If exactly one successor type occurs, its value is forced on this event. Both the duration test and the set of reported successors are known from the prefix and record.
+
+A wrong alternative needs the same context at another position. Two fixed starts match with probability $2^{-k}$ even at separation $d<k$, since periodicity leaves $d$ free bits among $k+d$. A union bound gives at most $N2^{-k}$. Each unresolved bit costs at most one bit. Hence
+\[
+ \frac{H(X^N\mid V_w)}{N}\le
+ \Prb\{S_k(1)+2T_1\ge w\}+N2^{-k}+O(L/N)\ \longrightarrow\ \Phi(-s)
+\]
+as an upper bound by the central limit theorem. The shift $O(\log L)$ is $o(\sqrt L)$.
+
+\clearpage
+\section{How to describe every clip without its date}
+We prove the matching bound by encoding the record. A clip starting partway through an excursion may extend past a fixed number of types. Paying separately for every such extension would overcount overlapping observations.
+
+\subsection{Two histograms and a list of continuations}
+Now $k=\lfloor L-3\log_2 L\rfloor$ and $b=\lfloor k^{3/4}\rfloor$. Split the possible starting \emph{excursions} into consecutive groups of $b$. Leave $O(L)$ final excursions ungrouped and transmit that suffix verbatim. Choose its length deterministically, rounding up to leave whole groups before it, with at least $2k+\lceil(w+T_1)/T_0\rceil+2$ symbols. This provides room for all extensions. Include the number of ones to determine $D$.
+
+\term{Ordinary groups} If every start $i$ in the group satisfies $S_k(i)\ge w+T_1$, its $k$ types supply every clip starting in excursion $i$, at every relative offset. Send a single pooled histogram of these $k$-words over all such starts. The decoder integrates the offsets from zero to the length of the first excursion for each word.
+
+\term{Exceptional groups} For each remaining group send its first $k$ types via a second pooled histogram, one entry per group. In lexicographic prefix order, for each occurrence append the next $b$ bits and then
+\[
+ e_j=\left\lceil\frac{(w+T_1-S_k(j))_+}{T_0}\right\rceil
+\]
+more bits, where $j$ is the group's last start. The first $k+b$ bits determine $S_k(j)$, so the decoder knows this length. Equal prefixes may be listed in any order with their own extensions. The last start needs no more than this span and all earlier starts finish earlier. Integrating just the first $b$ starting excursions in each such block gives their contribution. Adding the suffix contribution, cut off at $D-w$, reconstructs $\nu_w$ exactly.
+
+\subsection{Cost and concentration}
+Both histograms together cost at most $2^{k+1}\lceil\log_2(N+1)\rceil=o(N)$ bits. In a group the changes $S_k(i+r)-S_k(i)$ are partial sums of independent centred differences of disjoint incoming and outgoing durations, since $b<k$. The maximal inequality bounds the probability that their maximum absolute value exceeds $\eps\sqrt k$ by $2\sigma^2 b/(\eps^2k)$. Thus the minimum has the same normal limit as one sum on the $\sqrt k$ scale. The probability of an exceptional group tends to $\Phi(s)$.
+
+The expected $e_j$ over any group is $O(\sqrt k)$ by the variance of $S_k$ and $|w-\mu k|=O(\sqrt k)$. All extensions beyond $b$ cost $o(N)$ in expectation. If $B$ counts exceptional groups, $\operatorname{Var}(bB)=O(Nk)$ since only $O(k/b+1)$ neighbours per group can overlap. Hence $bB/N\to\Phi(s)$ in probability.
+
+\term{From a code to a count} These descriptions are prefix-free for fixed $N,w$. Pick a shortest one per record, of length $\ell(v)$. With high probability $\ell(V_w)\le N(\Phi(s)+o(1))$. By Kraft's inequality $\Prb\{-\log_2\Prb(V_w)>\ell(V_w)+u\}\le 2^{-u}$, using the mass of the realised value. Uniform input gives $\log_2|\mathcal C(v)|=N+\log_2\Prb(V_w=v)$. Taking $u=\sqrt N$ bounds the lower tail. The mean upper bound on page~2 and boundedness give $L^1$ convergence. For $c\ne1$ the same two probability estimates tend to zero or one by the law of large numbers. When $c>1$ only page~2 is needed.\hfill$\square$
+
+\clearpage
+\section{From the same birth to the same learned state}
+We construct a pair of real-valued trajectories in the \href{\cell}{Kernel R model}. The entire initial state is known. Thresholds are nominal and every per-port gain cap, sensor gain and drain rate is fixed within $0.3\%$ of nominal. No equality between ports is needed. The protocols here are separate from Theorem~26 of the \href{\note}{main paper}.
+
+\term{Dynamics} Initially the main charge $q=.1$, sensor charges $m_i=.025$, gains $(g_A,g_C,g_B)=(.3,1.2,.3)$, recovery $b=.08$, reserve $E=100$. All units are READY with no currents. A pulse has current $a e^{-au}$ for age $0\le u<1$, $a=\ln4$. For READY charge with leak $1/2$, its excess response per unit gain through age one is
+\[
+ h(u)=\frac{a}{a-1/2}(e^{-u/2}-e^{-au}).
+\]
+Sensor $i$ reaches MARK when $M_i h(u)=.975$, at age in $(.019,.021)$. It drains exponentially from $1$ through $.8,.1,.025$ in MARK, SILENT and ERROR. Nominal durations $.02,1.06,.15$ divide by the respective rate factors. MARK ends by $.042$, ERROR starts after $1.095$ and the sensor returns to rest before $1.255$. A full ERROR while the main unit is READY adds $.6$ to log gain. A protected MARK adds $.1$ to $b$, clipped at $1.1$.
+
+\term{Energy} Work $W$ includes admitted currents, main protected cost, sensor drains and actuation. The model's upper bound gives $0\le W<242$, so $D_E=100-E$ obeys $D_E'=W-10D_E$ and stays in $[0,24.2]$. The power gates stay open. Page~5 uses the same bounds.
+
+\summarybox{Proposition 2 (opposite first contacts).}{Pulse the outer ports in either order at $0,d=.1$. At $t_*=1.4$ repeat in the opposite order, with gap
+\[
+ \delta=\tfrac1{10}\ln\!\big(1+e^{-10t_*}(e^{10d}-1)\big)=1.428799667\ldots\,10^{-7}.
+\]
+By time $2.66$ the complete cell states coincide. The main charge paths, elapsed time, total work and total pump delivery agree. Both cells have acquired the same new response.}
+
+\term{Proof} The first pair peaks below $.1+.6h(1)$. The second stays below $.1+.6h(1)(e^{-.15}+e^{.6})<.998$. Each sensor is rested for its second pulse. Each gain stays constant during its own pulse, so the entire main drive agrees even when individual gain movements occur at different dates. Each outer gain ends at $.3e^{1.2}$, below its cap.
+
+Let $P_i$ be the integral of sensor and log-gain work from one arrival, weighted by $e^{10u}$ at pulse age $u$. Its value repeats exactly. Subtract the two deficits after all work ends and multiply by $e^{10t}$. The result is
+\[
+ (P_A-P_B)\big[1-e^{10d}+e^{10t_*}(e^{10\delta}-1)\big]=0 .
+\]
+Unweighted totals agree by pulse counts. Integrating the deficit equation gives equal pump delivery. From main rest a simultaneous $A+B$ test now fires at age $.534535$ instead of remaining silent, since $.1+.6e^{1.2}h(1)>1.2$. This test is a separate continuation.\hfill$\square$
+
+\term{Why the initial condition matters} The two first arrivals can be chosen by a single fair bit. All the quantities in Proposition~2 then carry zero information about that bit. The only other timing is set by the indicated order reversal and a public constant. There is no independent hidden draw in the reserve. A controller retaining its commands would keep the bit.
+
+\term{What was lost} At $.01$ only the first sensor has moved. Its low-gain response cannot recur because gains never decrease. A timing error in $\delta$ generally leaves a nonzero deficit difference. A stored early current trace also distinguishes the orders.
+
+\clearpage
+\section{Two repeatable excursions on a single cell}
+Fix either history on page~4. An external controller issues the pulses, observes FIRE and compares the reserve with a fixed level. The controller's commands, clock and logs are excluded. There is no external reset.
+
+\term{Reach the common section}
+Pulse $C$ at times 6 and 10. At 6 the previous inputs expired before $2.41$. Main charge remains below $.1+.9e^{-1.795}+1.2h(1)<.93$. The central gain becomes $g=1.2e^{.6}$. At 10 the residual excess is below $.9e^{-1.5}$. FIRE occurs at age between $.25$ and $.46$ by substitution in the response formula. MARK is already over. ERROR now lies under protection, with no gain change.
+
+FIRE closes admission. The main charge decays as $e^{-au}$ for one unit in FAST, then at rate $b$ in SLOW until $q=.1$. The protection time for constant $b$ in SLOW is $1+\ln(2.5)/b$, between $1.832$ and $12.454$. No input remains when the gate reopens.
+
+Pulse $C$ six more times at $26+16j$ for $j=0,\ldots,5$. It fires from rest at age $\ell$ given by $g h(\ell)=.9$, with $.44<\ell<.46$. At ages $.10$ and $.25$ after each FIRE pulse $A$ and $B$. Each protected pair supplies $.2$ to $b$ until it reaches $1.1$ during pair six. All MARKs finish in FAST. Every outer ERROR finishes before reopening. Hence gains stay fixed and the final protected duration is $R=1+\ln(2.5)/1.1$.
+
+After reopening wait for $D_E=\theta$, with any fixed $.04\le\theta\le.08$. This is the section. The main charge and sensors are at rest, there are no currents, gains are fixed and $b=1.1$. Each excursion returns to this state.
+
+\summarybox{Proposition 3 (two durations).}{From the section pulse $C$ immediately. Relative to its FIRE, pulse $B$ at $.25$ and $A$ at $u_0\in[.09,.11]$ or $u_1\in[.39,.41]$. Keep these settings fixed across runs. Stop at the first downward crossing of $\theta$ after reopening. Both choices return to the section, with $2.30<T_0<T_1<2.94$ and $T_1-T_0>8\,10^{-6}$.}
+
+\term{Proof} The latest sensor returns by FIRE age $1.665<R$. SLOW work alone contributes $.11(1-e^{-10(R-1)})>.1099$ to the deficit $D_i$ at reopening. With no remaining work, the wait is $.1\ln(D_i/\theta)\in(.031,.641)$. Add $\ell+R$ to obtain $T_i$. Only the translated $A$ cost changes. Write $J$ for its work weighted by $e^{10u}$ at age $u$ from arrival. ERROR alone gives $J\ge .075e^{10(1.095)}$. Thus
+\[
+  D_1-D_0=Je^{-10R}(e^{10u_1}-e^{10u_0})>.0021,\qquad
+  T_1-T_0=\tfrac1{10}\ln(D_1/D_0)\ge (D_1-D_0)/242 .
+\]
+Take the endpoint state immediately before the next delivery.\hfill$\square$
+
+\term{Nominal values} With $(\theta,u_0,u_1)=(.05,.10,.40)$ the durations are $2.364856817$ and $2.369941793$.
+
+\term{How many records are possible for short clips?}
+For $0<w\le T_0$, the counts of ones and of each adjacent pair determine the record, as on page~1. With $k$ ones and $z=N-k$ zeros, both positive, group consecutive equal symbols into runs. Different endpoints give $\min(k,z)$ possible run counts per orientation, with equal run counts. For endpoints $0,0$ or $1,1$ there are $\min(k,z-1)$ or $\min(k-1,z)$ possibilities. Each case fixes all pair counts. Summing and adding the two constant words gives
+\[
+ 2+2\lfloor N^2/4\rfloor+2\lfloor(N-1)^2/4\rfloor=N(N-1)+2 .
+\]
+This upper bound is attained if type and age are visible, since each pair contributes mass $w$ per occurrence across its join and $D$ gives $k$. For uniform input, the best average whole-word success probability is the number of records divided by $2^N$. At $N=256$ there are at most $65{,}282$ records. The constant words may still be identified with certainty.
+\clearpage
+\section{What one ordered measurement changes}
+Every run of $N$ excursions ends at the same section. If elapsed time is also given, it fixes the number $n_1$ of long excursions. Even the integral of \emph{every} measurable time-independent function of the current cell state and inputs depends only on these counts, whenever finite. Thus the compatible class for these data alone has size $\binom{N}{n_1}$. This includes the integrated supply. Time stamps or a recording device with its own persistent memory change the question.
+
+\summarybox{Proposition 4 (an exact terminal reading).}{Attach a passive meter $Z'=-6Z+p_{\rm out}$ to the emitted current during the excursion run, starting at zero. Its exact terminal value determines every finite word of known length for the fixed, known cycle settings.}
+
+\term{Proof} The emitted pulse is identical within each excursion, starting at age $\ell$. Divide the reading by $C=\int_\ell^{\ell+1}e^{6t}a e^{-a(t-\ell)}\,dt>0$. The normalised value after excursion $j$ satisfies
+\[
+ y_j=r_{X_j}(1+y_{j-1}),\qquad r_i=e^{-6T_i},\qquad
+ 0\le y_j\le \rho/(1-\rho),\qquad \rho=e^{-6(2.30)}<1.1\,10^{-6}.
+\]
+The two possible last-symbol intervals $[r_i,r_i/(1-\rho)]$ are disjoint, since
+$r_0/r_1=e^{6(T_1-T_0)}>1+48\,10^{-6}>1/(1-\rho)$. Read the last type, invert that affine step and repeat.\hfill$\square$
+
+\term{Precision has a cost} For words differing only in the first bit and followed by the same $N-1$ symbols the separation is $|r_0-r_1|\prod_{j=2}^N r_{X_j}$. Even with the same duration and all short clips one can use $0010$ and $0100$ followed by identical zeros. For $w\le T_0$ all clip measures still agree and the meter difference is multiplied by $r_0^{N-4}$. Uniformly reliable discrimination requires absolute error below half that separation. A $p$-bit record can reduce conditional entropy by at most $p$ bits. An exact scalar is an unlimited-precision resource.
+
+\subsection{An exact finite check}
+This is a small example with deliberately separated durations $2,3$ and type and age visible throughout each path. The table enumerates the $4,096$ fair words of length 12. It does not estimate the asymptotic curve for the physical cell.
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Clip duration & Distinct records & Largest class & $H(X^{12}\mid V_w)$ in bits\\
+\midrule
+2 & 134 & 120 & 5.714415\\
+4 & 892 & 20 & 2.649839\\
+8 & 3,262 & 14 & 0.470413\\
+12 & 4,046 & 6 & 0.029306\\
+\bottomrule
+\end{tabular}
+\end{center}
+\texttt{windows.py} integrates the exact intervals of start offsets for every sequence of intersected types. An independent unit-grid enumeration gives identical classes. For integer durations and width the phase within a unit interval varies uniformly and the list of visited ticks stays fixed except on a null set. Both calculations keep the exact measure of the clips.
+
+\clearpage
+\section{Two controls for the earlier experiment}
+The \href{\note}{main paper, Appendices S and X}, uses one outer pair with gap $d\in[9,11]\,10^{-6}$ and two possible initial deficits chosen to give the same scaled release deficit $F$. These are different histories from Proposition~2. Their unweighted work totals agree. Their integrated pump deliveries differ by the difference in initial deficits, by $D_E'=W-10D_E$. For the example in Appendix~S the magnitude is $.56739007\ldots$. The earlier observation model excludes this meter.
+
+\subsection{Which fixed work measurements distinguish the orders?}
+Let $r_i$ collect the four relative factors of $M,L_m,L_s,L_e$ on port $i$. The cap is inactive. Compare cumulative work at $.01,.03,.05,1.11$ in the two orders. With single-pulse work $w_i$ and $t$ one of these dates, the difference is
+\[
+  \Delta_t=\int_{t-d}^{t}(w_A(u)-w_B(u))\,du,\qquad
+  \max_t|\Delta_t|\ge d\,\|r_A-r_B\|_\infty/10 .
+\]
+Indeed the windows fall respectively inside READY, MARK, SILENT and ERROR for both ports. Put $K=\max_t|\Delta_t|/d$. The first reading bounds the sensor factor gap by $K/47$ because the nominal input exceeds 47. MARK onset has derivative in the sensor factor bounded in magnitude by $.022$ by implicit differentiation of $M h(t)=.975$.
+
+For each drain use $cL\exp(-L(u-s))$ at onset $s$, with $c=1,.8,.9$ respectively, including gain movement. Throughout the possible windows its derivative in the rate factor is at least $8,1.48,6$ respectively and the onset derivative is at most $126,3.2,78$ respectively. If the preceding onset gap is bounded by $aK$, the next rate factor gap is at most $(1+Ba)K/A$ for these lower and upper bounds $A,B$. Add the duration change to update the onset bound, using $.021,1.067$ as duration Lipschitz constants. This gives successive coefficients below $.133,.683,9.679$. Rational bounds are in \texttt{four\_windows.py}.
+
+\term{Why four} Consider any three continuous real summaries of the aggregate $q,W,E$ and pump paths, with the same functions for every labelled calibration and continuity in $L^1$ for currents. On $v\in S^3$ set $r_A={\bf1}+.003v$, $r_B={\bf1}-.003v$. For weighted costs $C_{AB},C_{BA}$ take $F=25+(C_{AB}+C_{BA})/2$ and initial deficits $F-C_{\rm order}$, inside $[0,50]$ by Appendix~T. Exchanging labels takes the $AB$ path at $-v$ to the $BA$ aggregate at $v$. The paths depend continuously on $v$. The \href{https://www.cs.princeton.edu/courses/archive/spr05/cos598B/lec13.pdf}{Borsuk--Ulam theorem} therefore gives an unmatched cell where the summaries coincide. Named channels and instruments tailored to a labelled calibration fall outside this lower bound.
+
+\subsection{Can an intervention save the last trace?}
+Let the longer sensor duration be $R_j$ and $c=R_j+d$. Send one common $A+B$ pulse at $s\in[1.23,1.36]$. At time $1.45$ the named charge gap exceeds $1.0149\min(d,c-s)$ if $s<c$ and is zero for $s\ge c$. Indeed the effective starts are $\max(s,R_j)$ and $\max(s,c)$. If $u$ is that start, the new MARK time $t$ solves $M_j e^{-a(u-s)}h(t-u)=.975$. Differentiation gives $dt/du>1$. Both readings fall in SILENT with $L_{s,j}m_j>1.0149$. The uniform guards and endpoint checks are in \texttt{last\_probe.py}. This intervention changes the history before release.
+
+\clearpage
+\section{What the transition predicts}
+\begin{center}
+\begin{tikzpicture}[x=1.86cm,y=3cm,every node/.style={font=\small\sffamily}]
+\foreach \y/\legend in {0/0,.25/.25,.5/.50,.75/.75,1/1}{
+ \draw[rulegray] (-3,\y)--(3,\y);
+ \node[anchor=east,text=fog] at (-3.05,\y){\legend};}
+\foreach \x in {-3,-2,-1,0,1,2,3}{
+ \draw[rulegray] (\x,0)--(\x,-.035);
+ \node[below,text=fog] at (\x,-.03){$\x$};}
+\draw[sea,very thick] plot[smooth] coordinates {
+(-3,.99865) (-2.75,.9970) (-2.5,.9938) (-2.25,.9878) (-2,.97725) (-1.75,.95994)
+(-1.5,.93319) (-1.25,.89435) (-1,.841345) (-.75,.77337) (-.5,.69146) (-.25,.59871)
+(0,.5) (.25,.40129) (.5,.30854) (.75,.22663) (1,.158655) (1.25,.10565)
+(1.5,.06681) (1.75,.04006) (2,.02275) (2.25,.0122) (2.5,.0062) (2.75,.003) (3,.00135)};
+\foreach \x/\y in {-1/.841345,0/.5,1/.158655}{\fill[sea] (\x,\y) circle (2pt);}
+\node[anchor=west,text=sea] at (.6,.88){\textbf{Limiting missing fraction}};
+\node[anchor=west,text=sea] at (.6,.73){$\Phi(-s)$};
+\node at (0,-.32){Standardised clip duration \quad $s=(w-\mu\log_2N)/(\sigma\sqrt{\log_2N})$};
+\end{tikzpicture}
+\end{center}
+\term{Scale} At $s=-1,0,1$ the limiting fractions are $.8413,.5000,.1587$. This is a mathematical limit. It does not predict those fractions at $N=12$. In particular the nominal cell has $\sigma/\mu\approx .00107$. Even the $O(\log L)$ context margins in the proof can dominate the transition width at feasible sizes. There is no finite-size accuracy guarantee here.
+
+\subsection{Connections and priority}
+\textbf{Hybrid systems.} \href{https://web.eecs.umich.edu/~hiskens/publications/hscc05.pdf}{Hiskens (2005)} studies failure of reverse-time uniqueness. \href{https://arxiv.org/abs/1303.6409}{Geiger and Kubin} analyse information loss of deterministic maps by conditional entropy. Our first-contact example uses different inputs from one known initial state. Its equality is relative to the named cell and specified traces. Any independent copy of the input order can survive elsewhere.
+
+\textbf{Reconstruction.} \href{https://arxiv.org/abs/1203.6233}{Motahari, Bresler and Tse} study recovery from randomly located reads. \href{https://yaakobi.net.technion.ac.il/files/2022/08/59_Repeat_Free_Codes_IT21.pdf}{Elishco et al.} and \href{https://arxiv.org/abs/2210.04471}{Yehezkeally et al.} study repeat-free strings and reconstruction codes. Logarithmic context lengths already occur in that literature. The claim to check here is the Gaussian limit for the \emph{typical logarithm of the exact class size} under an unordered continuous-time measure with type-dependent durations. Neither the general phenomenon of lost order nor scientific priority is claimed.
+
+\subsection{Reproduction and possible failure}
+Run \texttt{memory.py}, \texttt{windows.py}, \texttt{four\_windows.py} and \texttt{last\_probe.py} in this directory with Python 3.10+ and assertions on. Compare with \texttt{memory-results.txt}. The scripts check margins and finite examples. Theorem~1 is an analytic proof. No part of this companion has been formalised in Lean or validated in hardware.
+
+An instrument test should log the complete state at each section return and compare repeated paths of each type. Cycle-dependent drift, a residual state, a variable trigger delay or a clock visible inside clips can invalidate the two-path model. The first-contact experiment additionally needs the specified echo timing. An observed deviation requires a new analysis of the record.
+
+{\small\color{fog}\textbf{Research note for review.} Nicolas Breuillaud directs the Kernel R project. ChatGPT (OpenAI) assisted with the arguments, code and writing of this companion. Independent review is needed.}
+\end{document}

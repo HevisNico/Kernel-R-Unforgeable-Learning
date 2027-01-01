@@ -1,0 +1,144 @@
+% Standalone acquisition on Kernel R, with a second public experiment.
+\clearpage
+\section{The reference can arrive after the secret}\label{app:reference}
+Suppose the verifier can choose a second angle after seeing the whole late cell. Can the verifier use it to identify the first angle? Can that same cell later report a public credential without exposing its gains to a meter? Here is a single protocol with both properties. Its reader uses thresholds with finite tolerances. The reserve law remains a physical assumption.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\fill[pale,rounded corners=3pt] (-0.6,0.12) rectangle (3.15,2.52);
+\node[text=sea] at (1.3,2.16) {\textbf{Private acquisition}};
+\node[text=sea] at (8.95,2.16) {\textbf{Public observation and choice}};
+\draw[rulegray,thick,dashed] (3.5,0.1)--(3.5,2.5);
+\draw[ink,->,thick] (-0.35,1.25)--(14.55,1.25);
+\foreach \x/\time/\what in {0.5/0/First $x$,2.05/d/Other port,4.7/{1.30}/Read $E_1$,7.4/3/Choose $z$,10.1/{4.30}/Read $E_2$,13.4/{T\ge8}/Write $P$}{
+\fill[sea] (\x,1.25) circle (2.5pt);
+\node[above] at (\x,1.36){$\time$};
+\node[below] at (\x,1.04){\what};}
+\end{tikzpicture}
+\end{center}
+
+\subsection{One first encounter, then a public reference}
+Use Appendix~L's fabrication box and initial state with two changes. All sensors start exactly at rest. The initial reserve deficit $U=100-E(0)$ is private and uniform on $[0,50]$. The first outer port $x$ is a private fair bit independent of $U$. These draws are independent across cells, conditional on the public setup. The gap $d$ between the first pulse at zero and the other outer pulse lies in $[9,11]\,10^{-6}$ time units. It is independent of the private draws and may be revealed. All times are in model units.
+
+The first witness reads both sensor charges once at age in $[4,6]\,10^{-6}$. The first charge has risen by more than $0.00019$. The other has not moved. With error at most $0.00008$ per reading, exactly one charge exceeds $0.0251$. Only its name is needed. The two pulses write a full dose on each outer port, as in Proposition~17. Their peak charge is below $0.435$. The low-gain first response cannot return.
+
+\term{Release} At $1.28$ the observer may inspect the entire array, including the exact reserves, and follow its subsequent public evolution. No earlier waveform, reserve sample or routing log is retained in this view. Only the witness and the honest writer have the first directions. After release the public side can choose either order $z$ for a second pair, even as a function of the whole released array. It starts at $3\pm10^{-7}$, with a gap $d'$ in the same interval. The relative sign is $\sigma=x\oplus z$.
+
+\term{Why repeat the stimulus?} Each sensor begins the second pair at rest. Its fabrication-dependent cost repeats. The main gain has increased by a known factor. The charge at the reference is below $0.1+0.6h(1)e^{-0.999}$ and the new pulses add at most $0.6e^{0.6}h(1)$, keeping $q<1$. Both ports learn again. Comparing the two energy readings now cancels the large common costs without knowing the individual sensor parameters.
+
+\term{Protocol boundary} Reference choice, timing errors, selection and late measurements may depend on the released state and independent coins only. There are no other drives during acquisition or readout. The private first sampler must not signal its result through timing, failure or loading. Selection finishes before disclosure of any private sign.
+
+\subsection{Two histories for one observer}
+In \texttt{reference.py} choose the four active fabrication factors at $0.997$ on $A$ and $1.003$ on $B$, and gap $10^{-5}$. Start the $AB$ history with deficit $25$. For $BA$ reduce that deficit by the difference in weighted work. The resulting deficit at birth is $24.43260993\ldots$. The two histories have the same complete state at release. A verifier choosing $A$ as reference gets the same public observations in both. The witnesses have opposite signs. Switching the reference to $B$ complements both signs.
+
+The next page shows how to select cells where this ambiguity is guaranteed using two finite readings. The selection rule uses neither candidate initial deficit as an input.
+
+\clearpage
+\section{A finite test for two possible pasts}\label{app:windowtest}
+For $i=A,B$ let $B_i$ be the weighted single-pulse work in Appendix~N. Its drain bound gives $75{,}000<B_i<87{,}000$. Write $\lambda(d)=e^{10d}$, $C_i(d)=B_i+\lambda(d)B_{1-i}$ with $0,1=A,B$, and
+\[
+  k=0.3(e^{0.6}-1)a I(10-a,1)=218.5381\ldots
+\]
+using Appendix~M's integral. The exact scaled deficit at release is
+\[
+ F=e^{12.8}(100-E(1.28))=U+C_x(d).
+\]
+The main charge depends on $d$ alone because the two initial gains coincide. Other named cell coordinates are fixed. For reference start $s$ the corresponding scaled deficit at age $1.30$ from $s$ is
+\[
+ H=e^{13}(100-E(s+1.30))=Fe^{-10s}+C_z(d')+(1+\lambda(d'))k.
+\]
+This follows by integrating the pump over each pulse pair. Each ERROR starts after its own pulse expires. The second pair pays the same sensor costs and an additional $k$ per pulse at its own origin.
+
+\summarybox{Theorem 24 (late selection).}{Read $\widehat E_1,\widehat E_2$ at age $1.30\pm10^{-7}$ after the respective pair starts, with absolute error at most $10^{-6}$ each. Allow another $0.01$ error on the final arithmetic. Keep exactly the cells for which
+\[
+ 5\ \le\ \widehat U=e^{13}(\widehat E_2-\widehat E_1)+(1+e^{0.0001})k\ \le\ 45 .
+\]
+Conditional on the full release, the public reference and all selection data, the kept directions are independent fair bits. Every cell with $9.5\le U\le40.5$ is kept.}
+
+\term{Proof} For \emph{either} candidate direction $i$ define $U_i=F-C_i(d)$, without yet requiring it to lie in $[0,50]$. The following bounds hold for $|\widehat U-U_i|$. They use $F\le50+(1+e^{0.00011})87000$ and $H\le(1+e^{0.00011})(87000+220)+Fe^{-29.999999}$.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Source of discrepancy & Upper bound\\
+\midrule
+$|C_i(d)-C_z(d')|$ after cancelling $B_A+B_B$ & $2.820223$\\
+$k|\lambda(d')-e^{0.0001}|$ and $Fe^{-10s}$ together & $0.004373$\\
+Sampling dates, at most $(F+H)(e^{0.000001}-1)$ & $0.348507$\\
+Readings, at most $2e^{13}10^{-6}$, plus arithmetic & $0.894827$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The total is below $4.5$. Thus the stated interior always passes. On a pass both candidates lie in $(0,50)$. Conditional on $x=i$, the density of $F$ is $1/50$ on that candidate's support. Hence both directions have the same weight. Conditioning first on the full array makes this argument a product across cells. The subsequent public operations are functions of this array and independent coins, so even adaptive choices of references preserve the result. XOR with a known $z$ preserves it too.\hfill$\square$
+
+\subsection{If the initial reserve is not uniform}
+A more costly variant permits independent positive densities on $[0,50]$ with $|\log f(u)-\log f(v)|\le0.05|u-v|$. The two possible deficits differ by at most $12000(e^{0.00011}-1)<1.321$. On a pass the absolute posterior bias $|\Pr[x=0]-\Pr[x=1]|$ is at most $\tanh(0.05\cdot1.321/2)<0.034$ by the likelihood ratio. Use the parity of 32 retained relative signs per edge, from disjoint groups. Given the public data, biases multiply by independence. For $\epsilon=0.034^{32}$ the probability of every 2,560-edge word is between $(1-\epsilon)^{2560}$ and $(1+\epsilon)^{2560}$ times its fair value.
+
+Even after conditioning on acceptance and the permitted public view in Appendix~V, the probability of any given key is at most $2^{-256}((1+\epsilon)/(1-\epsilon))^{2560}<2^{-256}(1+2^{-142})$. The same bounds apply to the joint and marginal probabilities before division. This version needs 81,920 passing cells and makes no claim about the yield of the smaller array.
+
+\clearpage
+\section{Reading the public point without rewriting it}\label{app:echo}
+After the first and reference pairs the two outer gains are $L=0.3e^{1.2}$. Reserve the first 256 physical positions, independent of which signs were kept. At a fixed $T\ge8$ pulse $A$ for bit zero and $B$ for bit one. A selected gain becomes $H_g=0.3e^{1.8}$. On an unsuccessful completed acquisition pulse $A$ at $T$ then $B$ at $T+4$ in all 256 positions. Separating the two invalidation pulses avoids FIRE. Even after a four-unit wait the new peak is bounded by $0.1+0.9e^{-1.5}+Lh(1)<1$. All these gains lie below the cap. A verifier checks the canonical point encoding after recovering every bit.
+
+\subsection{Ask twice, in opposite orders}
+Begin at $T+18$ or later. Each probe starts with the main unit READY, $0.1\le q\le0.105$, sensors at rest and no active currents. For the first probe pulse $A$ then $B$ at spacing $\Delta\in[0.395,0.405]$. Start the reverse probe 14 time units later. Record only the age of FIRE from each start. The spacing may differ between probes. Classify as early if the measured age is below $0.545$. Reject missing or inconsistent responses.
+
+\begin{center}
+\begin{tabular}{@{}lrrl@{}}
+\toprule
+Gains $(A,B)$ & $A$ first & $B$ first & Decoded result\\
+\midrule
+$L,L$ & 0.786228 & 0.786228 & blank, reject\\
+$H_g,L$ & 0.491515 & 0.603283 & zero\\
+$L,H_g$ & 0.603283 & 0.491515 & one\\
+$H_g,H_g$ & 0.460673 & 0.460673 & invalidated, reject\\
+\bottomrule
+\end{tabular}
+
+{\small Ages at $q=0.1$ and spacing $0.4$. Only one early response is valid.}
+\end{center}
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=1cm,every node/.style={font=\small\sffamily}]
+\fill[pale] (0,0) rectangle (4.8,0.70);
+\fill[rulegray!45] (9.6,0) rectangle (14.4,0.70);
+\node at (2.4,0.35){High first};
+\node at (12,0.35){Low first};
+\draw[ink,->] (-0.05,0)--(14.55,0);
+\draw[sea,very thick] (7.2,-0.05)--(7.2,0.97);
+\node[above,sea] at (7.2,0.97){Decision threshold};
+\foreach \x/\v in {0/0.50,4.8/0.53,7.2/0.545,9.6/0.56,14.4/0.59}{
+\draw[ink] (\x,0)--(\x,-0.09);
+\node[below] at (\x,-0.09){$\v$};}
+\end{tikzpicture}
+
+{\small Zoom near the decision boundary. The gap includes the allowed timestamp errors.}
+\end{center}
+
+\summarybox{Theorem 25 (repeated readout).}{At timestamp errors of at most $0.02$ per probe, every honest stored bit can be read repeatedly, using only the two response times. No probe writes either gain. Even after later admissible gain increases, any valid read under the stated start conditions returns the original bit.}
+
+\term{Proof} Up to FIRE the charge for gains $g_1,g_2$ through age $0.81$ is
+\[
+ q(u)=0.1+(q(0)-0.1)e^{-u/2}+g_1h(u)+g_2h(u-\Delta).
+\]
+It increases on this interval since $L(a/4-h(1)/2)>0.005/2$. Evaluating at the adverse endpoints of spacing and starting charge gives four bounds on the uninterrupted charge.
+\[
+ q_{HH}(0.447)<0.974,\quad q_{HL}(0.51)>1.03,\quad
+ q_{LH}(0.58)<0.966,\quad q_{LL}(0.81)>1.015 .
+\]
+Here $H$ in a subscript denotes $H_g$. The margins imply the table's classifications. All honest crossings follow both MARKs and precede both ERRORs. Even the earliest possible reopening is after $1+\log(2.5)/1.1>1.66$ from probe start, covering the latest ERROR end. The probe therefore costs energy but writes no gain. Recovery stays fixed on honest reads. Reopening occurs by age $0.81+1+\log(2.5)/0.08<14$, exactly at rest. Induction permits any finite sequence of reads. Increasing either gain can only advance the crossing, so an original high-first response remains early. An opposite valid bit is impossible.\hfill$\square$
+
+\clearpage
+\section{One episode from first motion to live verification}\label{app:epilogue}
+\summarybox{Theorem 26 (one episode).}{Use 5,120 independent cells under Theorem~24. The honest protocol below produces a 256-bit key and a persistent, repeatedly readable point except with probability less than $2^{-130}$. On success the key is uniform conditional on the permitted view, including the exact late cells, reference choices, selection, all public reads and at most three disclosed signs per square. The probability bound is for enrolment failure under the model. It is not a bound on impersonation or hardware failure.}
+
+\term{Construction} Take the first 2,560 passing cells in a fixed public order. Abort if short. Form 640 disjoint squares in the agreed frame convention, using $\sigma_i=x_i\oplus z_i$ on each edge. Use the first 256 loop parities for $K=(k_0,k_1)$ and the other 384 as a little-endian integer $M$. Write $q_G$ for the group order. Abort if $M\ge\lfloor2^{384}/q_G\rfloor q_G$. Otherwise set $r=M\bmod q_G$. The witness keeps $(r,k_0,k_1)$. Write the canonical encoding of $P=rG+k_0H_0+k_1H_1$ as in Appendix~U. Use the independently fixed bases and the possession protocol of Appendix~K. On either abort complete the double-high invalidation. There is no retry.
+
+\term{Proof} The guaranteed interior has probability $31/50$. Its count $N$ is binomial even when actual selections are correlated. With $p=31/50$, applying Markov's inequality to $((1-p)/p)^N$ gives
+\[
+ \Pr[N<2560]\le (4p(1-p))^{2560}<2^{-215}.
+\]
+Theorem~24 gives independent fair retained signs after conditioning on the pre-write public view. A uniform rank falls outside the usable interval with probability less than $q_G2^{-384}<2^{-131}$. Adding the two bounds proves the claim. On acceptance the same completion count as in Theorem~23 applies with $384$ replacing $320$. The entire writer schedule depends on the opening only through $P$. The subsequent probes add no information beyond the public state and permitted independent inputs. Theorem~25 gives persistence and Lemma~2 covers fresh masked sessions.\hfill$\square$
+
+\term{What was actually checked} \texttt{guard\_bounds.py} uses rational enclosures for the numerical margins. \texttt{echo.py} tests the two directions and adverse timing errors. In \texttt{reference.py}, 4,092 of 5,120 simulated cells pass. The check recovers the public point from response times, repeats the full reading for 32 fresh sessions and rejects a changed angle at challenge one. The fixture is reproducible and has no secrecy.
+
+\term{Failure boundary} The uniform reserve law is used for exact equality. Appendix~T gives a larger variant for smooth densities. With integer initial deficits the two translated sets can be disjoint even when the difference is tiny. An exposed initial reserve, a leaked early current, a copied opening or a substituted object defeats the intended separation. The model still assumes an honest, uninterrupted first writer. What cannot return is the original low-gain response. A random key value can recur.

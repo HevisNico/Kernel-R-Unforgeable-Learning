@@ -1,3 +1,5 @@
+import Beneficiary
+import FramePrism
 import GoldKey
 import Plurality
 import SwitchFree
@@ -1630,11 +1632,12 @@ def auditedModules : List Name := [
 /-- Fails unless every declaration of the audited modules uses only allowed axioms. -/
 elab "#audit_project" : command => do
   let env ← getEnv
+  let modules := `Beneficiary :: `FramePrism :: auditedModules
   let mut count : Nat := 0
   let mut bad : Array (Name × Name) := #[]
   for (c, _) in env.constants.map₁.toList do
     if let some idx := env.getModuleIdxFor? c then
-      if auditedModules.contains (env.header.moduleNames[idx.toNat]!) then
+      if modules.contains (env.header.moduleNames[idx.toNat]!) then
         let axs ← liftCoreM (collectAxioms c)
         count := count + 1
         for a in axs do
