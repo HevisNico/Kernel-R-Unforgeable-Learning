@@ -6,6 +6,17 @@
 
 This standalone note studies an extension of the [Sealed Lived Key](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean-bridges/the_key.md) in Kernel R. It builds on the slot structure of [PR 83](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/pull/83) and the first-occurrence semantics of [OrderGoldreich.lean](https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/79c17ec087c76d2252d75abd2ff01b0e6fa1d27f/learning-manufacture/lean/OrderGoldreich.lean). The Lean links in the original manuscript refer to commit 79c17ec087c76d2252d75abd2ff01b0e6fa1d27f.
 
+## Can the four signs leave by different routes?
+
+[Proof of material continuity](material-continuity.md) · [Exchange diagram](material-continuity.svg) · [Exact checks](material_continuity.py) · [Expected output](material-continuity-results.txt)
+
+In a proposed model, 128-site rings can exchange pieces without a table identifying their successors. With at most ten cuts per ring and the stated restrictions on reconnection and total energy, all four signs must follow the same strict majority of at least 65 sites. For two cuts per ring the sharp bound for the energy class is 82. Another example exchanges every original site at 128 distinct times. The result requires a shared mechanical budget across carriers of each field and moves the fields together at each site. A person can still hand over the entire continuing ring.
+
+~~~sh
+python3 -I -B material_continuity.py > actual-material-continuity.txt
+diff -u material-continuity-results.txt actual-material-continuity.txt
+~~~
+
 ## How much of the first contact has to survive a replacement?
 
 [Proof and sampling theorem](turn-memory.md) · [Replacement diagram](turn-memory.svg) · [Decoder and checks](turn_memory.py) · [Expected output](turn-memory-results.txt)
