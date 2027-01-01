@@ -14,6 +14,8 @@
 
 [Who chooses the grouping?](grouping.pdf) (21 pages) · [LaTeX](grouping.tex) · [Checks](verify-grouping.sh) · [Results](grouping-checks.txt)
 
+[Which circuit admits a small cut?](beyond.pdf) (20 pages) · [LaTeX](beyond.tex) · [Checks](verify-beyond.sh) · [Results](beyond-checks.txt)
+
 [Proof and prior-work review](priority.md) · [Search log](search-log.md) · [Verification archive](verification.zip) · [Test guide](TESTS.md) · [Results](checks.txt)
 
 Does requiring a correct answer on **every** port word make a large residual tensor cost a lower bound for Boolean circuit size? What part of that cube is essential for the exact question?
@@ -144,6 +146,16 @@ The information is about the grouping at a fixed input. All candidate gates can 
 
 The restriction on cuts matters. The rank for the allocation of checks can already be exponential for parity. The lower bound on unrestricted circuit size on the connected promise remains open.
 
+## Which circuit admits a small cut?
+
+[The eighth note](beyond.pdf) asks whether near-minimal size forces the small cuts required by the grouping argument. Let $s_\star$ be the minimum on the entire promise or on the full physical cube. The experiment has $m=\Theta(N/\log N)$ data positions. Use $m=qr$, $q=o(m)$ and $R=q/k=m^{\alpha+o(1)}$ for fixed $\alpha>0$.
+
+- **[Pages 5–9](beyond.pdf#page=5)** give a converse. A single circuit of size $(1+o(1))s_\star$ admitting rank $o(m)$ for a fraction at least $2^{-o(m\log m)}$ of groupings exists exactly when $\log s_\star/\log N\to\infty$. The construction serves every grouping. When $u=\log s_\star/\log R\to\infty$ and $uR=o(m)$, the best threshold is $(1-\gamma+o(1))m/u$, allowing deletion of at most $\gamma q$ labels. Corollary 4a gives the leading exponent of the success fraction for smaller budgets.
+- **[Pages 10–13](beyond.pdf#page=10)** show why the quantifier over circuits matters. Starting with any correct circuit, add $O(m\sqrt{\log m})=o(N)$ gates and keep all physical answers unchanged. Every successful cut now has both ranks at least $(1-\gamma-o(1))m$ for every grouping. Inverting one of the forced raw conjunctions changes the answer at the sample.
+- **[Pages 14–19](beyond.pdf#page=14)** compute the exact minimum $\mathcal C(Q)+3m+3$ on the entire programmed image with both control bits free, in the signed binary basis. This gives a size comparison between two hosts by using membership on the smaller one as $Q$. On a different image, a circuit of exactly minimum size can force linear rank for every grouping in the specified experiments.
+
+The equivalence leaves the superpolynomial size bound open. Neither formula for a projected minimum determines the minimum on the whole connected promise.
+
 ## A different host tests the proposed inference
 
 [Theorem 1](paper.pdf#page=3) gives a simple 3-uniform, 4-regular $A_5$ family with expanding incidence graphs and a single-line repair. Its membership function has polynomial-size circuits on the entire cube. Over each fixed finite field,
@@ -174,7 +186,7 @@ On expanding hosts, the uniform distribution on accepted words controls rectangl
 
 ## Reproduction
 
-The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping note adds three checks. The build checks all seven manuscripts.
+The verification archive covers the original nine Python programs. The supplement uses a separate self-contained [Node.js script](promise.js). The shared-gate note has three further Python checks run by the separate shell script below. The notes on active proofs and on joint records each have four separate checks. The grouping and minimum-size notes each add three checks. The build checks all eight manuscripts.
 
 ~~~sh
 sh verify.sh
@@ -182,6 +194,7 @@ sh verify-sharing.sh
 sh verify-active.sh
 sh verify-joint.sh
 sh verify-grouping.sh
+sh verify-beyond.sh
 node promise.js | diff -u promise-checks.txt -
 sh build.sh
 python3 -B bundle.py

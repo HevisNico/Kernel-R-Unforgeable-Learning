@@ -49,4 +49,9 @@ Reviewed the circuit convention and quantifiers of [Spine.lean](../../learning-m
 - Compared random projections as used in [Rossman, Servedio and Tan](https://arxiv.org/abs/1504.03398). The comparison matrices here retain single changes from before the identification. The count of a sublist of first changes does not require the grid or branching-program bound in the earlier notes.
 - Checked the [weighted set cover argument](https://www.cs.ucr.edu/~neal/publication/Young16SetCover.pdf) and [Chvátal's paper](https://pages.cs.wisc.edu/~cs787-1/Chvatal.pdf). Section 19 gives the short harmonic sum proof used for question supports. Compared [Bukh and Cox on the fractional Haemers bound](https://arxiv.org/abs/1802.00476). The parameter here assigns fractional weights to subsets of a specified support, using exact-support rank as their cost.
 
+## Minimum size and the quantifier over circuits
+
+- Revisited the single-use argument in [the proof of Theorem C](promise.pdf#page=19) and the [companion](circuits.pdf#page=4). Compared [Carmosino, Dang and Jackman, *Minimal XOR Circuits: The One True Shape is a Binary Tree*](https://mcsp.work/opt-xor-shape.pdf) on optimal circuits for parity with free NOT. The additive argument in the eighth note keeps a disjoint, possibly partial question. It does not invoke a classification of optimizers.
+- Checked the [first-change count and grouping condition](grouping.pdf#page=9) and the cost of the earlier [two-version decoder](grouping.pdf#page=10). The new proof uses a single copy of the old circuit. The comparison of hosts programs the packing verifier defined on [the whole port cube](paper.pdf#page=2).
+
 The search covers selected sources and terminology. It does not certify priority. See [the review guide](priority.md) for proof dependencies and the remaining questions.
