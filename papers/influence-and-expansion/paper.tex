@@ -1,0 +1,972 @@
+\input{layout}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sgn}{\operatorname{sign}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\vol}{V}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\smallhead}[1]{\par\medskip{\color{navy}\textbf{#1}}\par}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+What can two gradient\\steps hide?\par}
+\vspace{5pt}{\large\itshape The expanding fraction and the signs of data influence\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}31 December 2026}
+\par
+\sect{Abstract}
+An observer knows the training examples and the fitted weights of a
+linear predictor. The examples entered two batches. Which scores would
+rise if a particular example were removed and the survivors regrouped?
+We ask how much uncertainty in the answer requires changing many
+batch assignments at once.
+
+\boxline{In a family of least-squares problems, the final weights,
+the first gradient and the full sequence of aggregate training losses,
+gradients and weights determine exactly the same information. One
+deletion can turn the missing information into prediction signs.}
+
+There is one binary assignment per site of a bounded-degree graph.
+For designs in which every change of at most $K$ assignments is
+visible in the weights, we maximize the residual sign entropy per site.
+With the order of limits defining the expanding fraction $\theta$, the
+answer is $\theta$ on an interval of step sizes and zero outside it.
+Without the visibility requirement the same law holds for the part of
+the answer invariant under chains of small, invisible changes.
+
+At the upper endpoint, using the actual size of the short batch
+reduces the optimal average to $\theta/2$. A single record can still
+leave $\theta$ bits per site. The lower bounds use ordinary real sums
+in the fitted model. The observer receives no separate measurements
+of the assignment. A second construction uses two passes, bounded
+examples and a score margin independent of the number of sites.
+
+\scap{A research draft for independent review. The examples and batch
+plans are constructed. The graph constrains the design. Its expanding
+fraction alone cannot decide whether a particular sign is known.}
+
+\pg{Four unknown assignments}
+\label{sec:picture}
+Take four sites in a line. Each site supplies two groups of examples.
+One goes to the first batch and the other to the second. A sign $F_i$
+says which goes first. Suppose the fitted weights reveal exactly
+\[
+           F_1+F_2,\qquad F_2+F_3,\qquad F_3+F_4 .
+\]
+A nonzero sum fixes two signs. The other sums then fix the rest.
+Three zeros leave exactly two histories.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Assignment & Three sums & Signs after removal\\
+\midrule
+$+,-,+,-$ & $0,0,0$ & $-,+,-,+$\\
+$-,+,-,+$ & $0,0,0$ & $+,-,+,-$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last column gives the signs of the changes in four prediction
+scores. Sections~\ref{sec:design}--\ref{sec:delete} give the examples
+and the two updates producing this table.
+
+On the all-zero record no individual sign is determined. One
+additional bit determines all four. Under independent fair assignments
+this record occurs with probability $2/16$. The average uncertainty is
+therefore $1/8$ bit in the entire answer.
+
+\sect{What makes the uncertainty hard to remove?}
+One must change all four assignments to pass between the two histories.
+By contrast, if the weights revealed only their total sum, one could
+pass between any two compatible histories by exchanging opposite signs
+two at a time. More uncertainty could remain in the second experiment,
+yet none of it would require a large simultaneous change.
+
+\sect{Which information is missing?}
+A previous paper \cite{orders} gives the observer the membership of
+every batch. A permutation inside a batch then leaves every symmetric
+update unchanged. Here the allocation \emph{between} batches is unknown.
+The observer knows the catalogue and the allocation rule. Disclosing
+the two batch sets would settle every question in our main example.
+
+In the earlier setting the compatible orders form a product. Change
+one batch at a time and the record stays fixed along the entire path.
+Even if the two ends have opposite effects, some single change must
+already alter the answer. This is precisely where a geometric
+restriction on the missing information would fail to enter.
+
+\pg{One ordinary regression fit}
+\label{sec:design}
+Let $G$ have $n\ge1$ vertices. Choose a real symmetric positive
+semidefinite $n$ by $n$ matrix $A$ once, before the allocation.
+Require
+\[
+  \|A\|_\infty=\max_i\sum_j |A_{ij}|\le1,\qquad
+  A_{ij}=0\quad\text{if }\operatorname{dist}_G(i,j)>R .
+\]
+Write $a_i$ for column $i$, and $e_i$ for the corresponding coordinate
+vector. The model has weights $(u,v)\in\R^n\times\R$. Put
+$b=1/\sqrt n$. The last coordinate is shared by all sites.
+
+\sect{A public catalogue and a random split}
+At site $i$ there are four records, one for each $s,t\in\{-1,1\}$.
+Their inputs and targets are
+\[
+              x_{ist}=(a_i+t e_i,\;bst),\qquad y_{ist}=s .
+\]
+Each of two batches also has a pair of rows $((0,\pm1),1)$.
+Copies have distinct identifiers. Put $B=2n+2$. Independently at
+each site choose a fair sign $F_i$. Send both rows with $s=F_i$ to
+the first batch and the other two to the second. The second batch
+starts with its row $((0,-1),1)$. Fix all other positions by a
+public rule given the split. The graph, matrix, step size and this rule
+are known. The allocation itself is hidden.
+
+\sect{One request}
+Start at zero. Use loss $(w^\top x-y)^2/2$ and step $\eta=Bh>0$
+on each mean gradient. Thus $h$ multiplies the \emph{sum} in a full
+batch. Delete the first batch's row $((0,+1),1)$, keep survivor
+order and cut again at $B$. Restart from zero. The first row of the
+second batch moves to the first. Divide the last gradient by $B$
+or by its actual size $B-1$, as specified.
+
+Probe $i$ has input $q_i=(e_i,b)$. Let $\Delta_i$ be its replay
+score minus its original score and $S_i=\sgn(\Delta_i)$, including
+$\sgn(0)=0$.
+
+\scap{The graph limits which site coordinates can enter one example.
+The common scalar and the two batch reductions are global. We make
+no locality assumption on the optimizer's arithmetic.}
+
+\pg{The final weights give the whole record}
+\label{sec:obs}
+Write $Y=AF$, $T=F^\top AF$ and $P=2(I+A^2)$. During a full
+step put $L=\sum yx$, $J=\sum xx^\top$. Then
+$w'=w+h(L-Jw)$. The batch with site labels $s_i=\delta F_i$
+has, for $\delta=+1$ and then $-1$,
+\[
+ L_\delta=\binom{2\delta Y}{0},\qquad
+ J_\delta=\begin{pmatrix}P&2\delta b F\\
+                         2\delta b F^\top&4\end{pmatrix}.
+\]
+Indeed the two choices of $t$ cancel in the first moment of the
+shared coordinate. Their mixed second moment with the site
+coordinates is $2b s_i e_i$. The last diagonal entry is $2nb^2+2$.
+
+\boxline{\textbf{Proposition 1.} For every $h>0$, observing any one
+of the first gradient, the final weights or the entire sequence of
+pre-update mean losses, aggregate gradients and weights gives exactly
+the partition of allocations into level sets of $AF$.}
+
+\key{Proof.}
+Direct substitution gives
+\[
+  (u_1,v_1)=(2hY,0),\qquad
+  (u_2,v_2)=(-2h^2 P Y,\;4bh^2 T).
+\]
+Since $P$ is positive definite, $u_2$ determines $Y$. Conversely,
+if $Af=Ag=Y$, then $f-g\in\ker A$ is orthogonal to $Y$.
+Hence $T$ is determined by $Y$. The two gradients follow from
+the successive weights. Twice each summed loss is
+$w^\top J_\delta w-2w^\top L_\delta+B$. The incoming scalar
+is zero at both steps, so the loss also follows from $Y$.\proofend
+
+The formulas let us reason about $Y$ while giving the observer
+only the fitted predictor. No matrix product with the hidden signs
+is recorded separately. All $n+1$ weights belong to the same fit
+and enter the collection of prediction queries.
+
+\scap{This is exact equality of observations in real arithmetic.
+Per-example gradients, identifiers in each batch and loader randomness
+are outside the record.}
+
+\pg{A deletion reads the missing signs}
+\label{sec:delete}
+First keep divisor $B$ at the last update. Replacement of the positive
+row by the negative one changes the first scalar weight from zero to
+$-2h$. The first $n$ weights remain $2hY$. In the second batch
+the last entry of $L_-$ becomes $1$ and the last diagonal of $J_-$
+becomes $3$. Its mixed block is unchanged.
+
+\key{Proposition 2.}
+The change in the fitted weights and the change at each probe satisfy
+\[
+ \Delta u=-4bh^2F,\qquad \Delta v=-h+6h^2,\qquad
+ \boxed{\quad\frac{\Delta_i}{bh}=-1+(6-4F_i)h.\quad}             \tag{1}
+\]
+\key{Proof.}
+In the site update the extra term is $2bhF(-2h)$. In the shared
+update the change is $-2h+h(1+6h)$. Add $b$ times the second
+change to the indicated site coordinate.\proofend
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Step per summed gradient & $F_i=+1$ & $F_i=-1$\\
+\midrule
+$0<h<1/10$ & $-$ & $-$\\
+$h=1/10$ & $-$ & $0$\\
+$1/10<h<1/2$ & $-$ & $+$\\
+$h=1/2$ & $0$ & $+$\\
+$h>1/2$ & $+$ & $+$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Inside the closed interval, $S$ and $F$ determine one another.
+Outside it, $S$ is constant. The same partition of histories by
+the final weights works at every positive step.
+
+\sect{The example on page 2}
+Take $M$ with one row per path edge, with ones at its endpoints
+and zero elsewhere. Let $A=M^\top M/4$ and $h=1/4$.
+Since $\ker(M^\top M)=\ker M$, observing $Y$ is equivalent to
+knowing the three sums. Equation (1) gives $S=-F$.
+
+\scap{The numbers $1/10$ and $1/2$ belong to this design and these
+probes. Here the mean-gradient step grows with $B$ at fixed $h$,
+and the changes at fixed $h$ have scale $n^{-1/2}$.}
+
+\pg{Which ambiguity does geometry control?}
+\label{sec:target}
+All logarithms are to base two. Write $O$ for the original observation.
+For a fixed $o$, call two compatible allocations neighbours if they
+differ on at most $K$ sites. The sites need not be adjacent in $G$.
+
+\sect{Two ways to ask the question}
+\key{I. All the remaining signs.}
+Restrict to designs in which every change of one through $K$ assignments
+changes the original weights. This is a property of the regression
+problem. It can be checked exactly by testing whether
+\[
+  Az\ne0 \quad\text{for all }z\in\{0,\pm1\}^n,\quad
+                       1\le|\operatorname{supp}z|\le K .        \tag{2}
+\]
+Indeed every such $z$ is half a difference of two allocations.
+Measure $H(S\mid O)/n$ in bits per site.
+
+\key{II. Any design.}
+At each record form a graph on the possible \emph{answers} $S$.
+Join two answers if some neighbouring allocations give them. Let $Z_K$
+be the connected component of the true answer, named for example by
+its least element in a fixed order. Measure $H(Z_K\mid O)/n$.
+
+This component is the finest function of the answer and record that
+cannot change in a single invisible edit of at most $K$ sites.
+Indeed any such function is constant along every path, and the
+component itself has the required property. Under (2) each component
+is a singleton. Generally
+\[
+        H(S\mid O)=H(Z_K\mid O)+H(S\mid O,Z_K).
+\]
+
+\boxline{Neither question adds an observation to the weights.
+The first restricts the allowed designs. The second keeps all designs
+and asks which distinctions require simultaneous changes on many sites.}
+
+For $A=0$ and $h=1/4$ with fixed divisor the raw entropy is $n$
+on every host. Single-site edits connect all answers. Thus $Z_1$ is
+constant and the unrestricted raw entropy cannot have the proposed
+geometric law. At $A=I$ even the raw entropy vanishes.
+
+\pg{The rate of ambiguous influence}
+\label{sec:main}
+Let $\G$ be a nonempty family of nonempty finite graphs with degrees
+at most $D$, taking $D\ge2$. For $a>0$ define
+\[
+ s_{a,K}(G)=\max_{W\subseteq V}\frac{|W|}{n}
+ \quad\text{subject to}\quad
+ |\partial_{G[W]}U|\ge a|U|\quad( U\subseteq W,\ 1\le |U|\le K).
+\]
+The boundary counts edges from $U$ to $W\setminus U$. The
+\emph{expanding fraction} \cite{cap,exp} is
+\[
+        \theta(\G)=\lim_{a\downarrow0}\lim_{K\to\infty}
+                         \sup_{G\in\G}s_{a,K}(G).
+\]
+For either question on page 6, let $E_{R,K}(G,h)$ be the supremum
+of the indicated entropy per site over the allowed matrices of
+radius at most $R$. Take
+\[
+       C(h)=\sup_{R<\infty}\lim_{K\to\infty}
+                         \sup_{G\in\G} E_{R,K}(G,h).             \tag{3}
+\]
+At fixed $R$ the expressions decrease with $K$. Hosts and matrices
+can change with $K$. The radius cannot grow with $K$.
+
+\boxline{\textbf{Theorem 3.} Both questions give the following
+rates, writing $\theta=\theta(\G)$.
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+$h$ & Fixed divisor & Actual last mean\\
+\midrule
+$0<h<1/10$ & $0$ & $0$\\
+$1/10\le h<1/2$ & $\theta$ & $\theta$\\
+$h=1/2$ & $\theta$ & $\theta/2$\\
+$h>1/2$ & $0$ & $0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the maximum over individual records of positive probability
+in place of the average conditional entropy, the only change is
+$\theta/2$ to $\theta$.}
+
+For paths, any induced component of size at most $K$ fails the
+boundary test as a whole. A larger one contains a terminal segment
+of $K$ vertices with only one leaving edge. Thus $\theta=0$.
+On a family of arbitrarily large uniform expanders the full vertex
+set works at every fixed cutoff on a sufficiently large graph, so
+$\theta=1$.
+
+\pg{A finite bound from a cut}
+\label{sec:upper}
+We give the proof for arbitrary local observations $Y$, meaning a
+tuple of functions of $F$, each supported in one radius-$R$ ball.
+An observation equivalent to $Y$ gives the same answer graph.
+Write $V_r=(D+1)^r$, an upper bound on the size of a radius-$r$ ball.
+
+\key{Lemma 4.}
+Successively remove a nonempty set of at most $K$ vertices whose
+edge boundary in the remaining graph is less than $a$ times its
+size. Stop when no such set remains. Denote the removed pieces by
+$U_j$ and the remainder by $W$. There is a fixed set $X$ such that
+\[
+    |W|\le n s_{a,K}(G),\qquad |X|\le 2anV_R .
+\]
+For every record the number of answer components is at most
+$2^{|X|+|W|}$. If $S_i$ depends only on $Y$ and $F_i$, let $D(Y)$
+contain the sites where the two formal values of $S_i$ differ. Then
+\[
+              H(Z_K\mid Y)\le |X|+\E |D(Y)\cap W|.             \tag{4}
+\]
+
+\key{Proof.}
+At most $an$ edges run between distinct pieces, counting $W$ as
+one piece. Put into $X$ the radius-$R$ neighbourhoods of both
+ends of every such edge. A ball supporting one observation can meet
+only one piece outside $X$. Indeed a path from its centre to a site
+outside $X$ crosses no cut edge.
+
+Fix $Y$ and the bits on $X$. Any two compatible words can now
+exchange the portion in $U_j\setminus X$ and keep the observation.
+If they also agree on $W$, successively exchanging all the removed
+pieces gives a path of invisible moves. This proves the count.
+For sitewise answers it suffices to agree on $D(Y)\cap W$.
+After the same exchanges the answers coincide even if the remaining
+words differ. Taking conditional entropy proves (4).\proofend
+
+Apply the count to $Y=AF$. Divide by $n$, keep $a,R$ fixed as
+$K$ grows, and let $a$ decrease to zero. This proves the upper
+bound $\theta$ for both questions and even for individual records.
+The argument adapts the cut bound of \cite{exp} to connected
+components of answers.
+
+\pg{How little can ordinary sums reveal?}
+\label{sec:real}
+The converse needs a design in which changing a few assignments is
+always visible, yet knowing the exact \emph{real} sums leaves most
+of the allocation unknown. A parity calculation suffices to detect
+changes. It does not bound the information in the sums.
+
+\boxline{\textbf{Lemma 5.}
+Fix $a,D$ and $\eps>0$. There are a radius $r$ and an integer $c$
+such that for all sufficiently large $K$, if $W\ne\varnothing$
+satisfies the expansion condition through size $cK$, there is a
+binary matrix $M$ on the columns $W$ with the following properties.
+\begin{itemize}
+\item Every row is supported in a radius-$r$ ball in $G[W]$.
+\item Every set of at most $K$ columns is independent over $\bb$.
+\item There are at most $2^{\eps|W|}$ distinct vectors of ordinary
+integer sums $Mf$, $f\in\{-1,1\}^W$.
+\end{itemize}}
+
+\sect{Many sites per measuring coordinate}
+\key{Proof.}
+Write $N=|W|$, $\lambda=1+a/D$. Use distances inside $G[W]$.
+Every set of size at most $cK$ grows by a factor at least $\lambda$
+in one neighbourhood step. Choose a large integer $s$.
+For $cK\ge V_s$, each radius-$s$ ball has at least $\lambda^s$
+sites. Choose a maximal set of centres at pairwise distances greater
+than $2s$. Their radius-$s$ balls are disjoint, and their radius-$2s$
+balls cover $W$. There are at most $N\lambda^{-s}$ centres.
+
+Choose $j=\lceil Cs\rceil$, $r=2s+j$, $c=V_j$. Take the fixed
+constant $C$ large enough, depending only on $a,D$, that for all
+large $s$
+\[
+       u=\lambda^j/V_{2s}\ \ge\ 2\log V_{2r}+s+2 .
+\]
+Indeed the left side grows exponentially in $s$ once
+$\lambda^C>(D+1)^2$. The right side grows linearly.
+
+\scap{The construction adapts the local matrix argument of
+\cite{cap}, Lemma 4. Exponential growth of the disjoint balls will
+pay for the extra values of an integer sum.}
+
+\pg{Short changes and long sums}
+\label{sec:matrix}
+\key{Proof of Lemma 5, continued.}
+Give each centre one row. Place independent fair binary entries at
+sites within radius $r$ of that centre and zeros elsewhere. For
+$1\le t\le K$ selected columns, their radius-$j$ neighbourhood
+has at least $t\lambda^j$ vertices. At every earlier step its size
+is at most $tV_j\le cK$. Cover this neighbourhood by centre balls
+of radius $2s$. At least $tu$ centres can therefore meet the selected
+columns within distance $r$.
+
+For those columns to sum to zero over $\bb$ requires at least $tu$
+independent fair parities to vanish. Join sites at distance at most
+$2r$. If a set of columns sums to zero, each connected component
+does so separately, since no row meets two components.
+
+There are at most $N V_{2r}^{2(t-1)}$ connected $t$-sets. One can
+walk a spanning tree out and back from a root. The expected number
+of connected zero sums through size $K$ is at most
+\[
+         N\sum_{t\ge1}V_{2r}^{2(t-1)}2^{-ut}< N2^{-s}.
+\]
+Fix a realization with fewer than $N2^{-s}$ such sets. Select one
+site of each and append the corresponding singleton rows, omitting
+duplicates. A surviving short zero sum would have an old connected
+component meeting one of the new singleton rows. This proves
+independence.
+
+\sect{Counting ordinary values}
+On signs, a row of weight $w$ has $w+1$ possible sums. Hence the
+logarithm of the number of possible outputs is at most
+\[
+            N\big[\lambda^{-s}\log(V_r+1)+2^{-s}\big].
+\]
+Since $r=O_{a,D}(s)$, this is at most $\eps N$ for large $s$.
+Choose $s$ first, then take $K$ large enough for the ball bounds.
+This proves Lemma 5.\proofend
+
+\scap{The random matrix is chosen once to specify training features.
+No independent randomness is used by a measurement device.
+The proof gives existence and no efficient method to find an optimal
+design on a prescribed graph.}
+\pg{From sums to training features}
+\label{sec:lower}
+Fix $a,\eps>0$, with $\eps<1$, and take $r,c$ from Lemma 5.
+Choose a maximizing $W$ for $s_{a,cK}(G)$. On a nonempty $W$ set
+\[
+  C_W=\frac{M^\top M}{\max(1,\|M^\top M\|_\infty)},\qquad
+  C=C_W\oplus I_{V\setminus W}.
+\]
+For $W=\varnothing$ use $C=I$. These are valid designs of radius
+$2r$, since any two columns meeting the same row of $M$ are at
+distance at most $2r$.
+
+\sect{Why a real gradient works}
+For words $f,g$ on $W$,
+\[
+       C_W f=C_W g \quad\Longleftrightarrow\quad Mf=Mg .
+\]
+This follows by taking the squared Euclidean norm of $M(f-g)$.
+If $f\ne g$ and their distance is at most $K$, reducing the integer
+equation $M((f-g)/2)=0$ modulo two contradicts Lemma 5.
+The identity block takes care of all other sites. Therefore $A=C$
+satisfies (2). For any positive multiple of $C$ of norm at most one,
+\[
+    H(F\mid AF)=|W|-H(MF_W)\ \ge\ (1-\eps)|W| .                 \tag{5}
+\]
+The subscripts on $F$ denote restrictions. Independence from the
+outside bits was used here.
+
+\sect{Taking the limits}
+For the fixed divisor, (1) transmits all these bits to the signs
+on the entire closed interval $[1/10,1/2]$. Condition (2) makes
+the answer components singletons. Take the supremum over hosts,
+then let $K$ grow. Replacing $K$ by $cK$ gives the same limit
+of the decreasing expansion scores. Now optimize over finite radii,
+let $\eps$ decrease to zero and take $a$ down to zero. This proves
+the lower bound $\theta$ in both questions. A maximum over records
+is at least the average. Outside the interval (1) gives zero.
+
+\boxline{The fitted site weights do two jobs. They determine the original
+linear statistic and they carry the changes read by the probes. The
+calculation has introduced no additional output from training.}
+
+\pg{Using the actual last mean}
+\label{sec:actual}
+Let $t=B/(B-1)$. Write $A$ for any allowed design, $Y=AF$,
+$T=F^\top AF$ and $P=2(I+A^2)$ as before.
+
+\key{Lemma 6.}
+With the actual last mean the exact change is
+\[
+\begin{split}
+ \frac{\Delta_i}{tbh}
+   &=-1+(6-4F_i)h+\frac{2}{B} L_i,\\
+ L_i&=1-\sqrt n\,[(I+hP)Y]_i+2hbT .
+\end{split}\tag{6}
+\]
+In particular $L_i$ is known from the original weights.
+
+\key{Proof.}
+Only the replay's second increment is multiplied by $t$. If $w_2$
+is the original final weight and $w'_1$ the first replay weight,
+the new difference divided by $t$ is the fixed-divisor difference
+plus $(1-1/t)(w_2-w'_1)$. Here $1-1/t=1/B$ and
+$w'_1=(2hY,-2h)$. Taking the dot product with $q_i$ and dividing
+by $bh$ gives (6).\proofend
+
+\sect{Away from the two ties}
+The assumptions give $\|Y\|_\infty\le1$, $\|P\|_\infty\le4$
+and $0\le T\le n$. Uniformly over all sites and words,
+\[
+       \left|\frac{2 L_i}{B}\right|
+                \le \frac{1+(1+6h)\sqrt n}{n+1}.
+\]
+At fixed $h$ away from the endpoints, all sufficiently large hosts
+therefore have the signs in (1). When $n\le K$ the rate is zero
+in both questions. For I every allocation is distinguished. For II
+all compatible allocations are neighbours. This justifies using
+the large-host comparison in (3).
+
+\sect{The lower tie}
+At $h=1/10$ choose $A=C/(10n)$ in (5). Then
+$\|(I+hP)Y\|_\infty\le1.4/(10n)$, so $L_i>0$.
+The formerly zero branch becomes positive and the other stays
+negative for all large $n$. Scaling preserves the exact record
+partition. This attains $\theta$ at the lower tie.
+
+\pg{Why half the rate can disappear}
+\label{sec:half}
+At $h=1/2$ the two uncorrected values in (6) are zero for $F_i=+1$
+and four for $F_i=-1$. The second stays positive. In fact
+$L_i\ge1-3\sqrt n$ and $2/B=1/(n+1)$.
+Define the set
+\[
+       U(Y)=\left\{i:\ [(2I+A^2)Y]_i
+                    \ge \frac{1}{\sqrt n}+\frac{T}{n}\right\}. \tag{7}
+\]
+These are exactly the coordinates at which the two formal choices
+give distinct signs. At equality they give zero and positive.
+Knowing $Y$ and the signs is equivalent to knowing $Y$ and $F_{U(Y)}$.
+
+\sect{An upper bound sensitive to the observed record}
+Under $F\mapsto-F$, the left side in (7) changes sign. The right
+side is unchanged and strictly positive by positive semidefiniteness.
+Thus $U(Y)$ and $U(-Y)$ are disjoint. Symmetry of the allocation
+law gives
+\[
+                    \Pp\{i\in U(Y)\}\le1/2 .
+\]
+In (4) the peeled remainder $W$ is fixed independently of the word.
+Consequently
+\[
+           H(Z_K\mid O)\le 2anV_R+\tfrac12 n s_{a,K}(G).
+\]
+Under (2) this bounds the sign entropy itself. Taking the limits
+gives $\theta/2$.
+
+\boxline{A change of denominator by one example has an effect tending
+to zero in (6). At a tie, its sign can still decide which coordinates
+of the allocation the answer distinguishes.}
+
+\sect{What would attain this bound?}
+We need roughly half the sites in the expanding region to pass (7).
+At the same time the record should reveal very few bits there. We
+will arrange that the left side is approximately a small group
+average. Its typical size will exceed the positive term $T/n$.
+
+\pg{Averages on connected groups}
+\label{sec:chunks}
+Fix a large integer $L$. Use $W,C$ from Section~\ref{sec:lower}
+with $cK\ge L$. Partition $W$ into connected groups of sizes
+between $L$ and $(D+1)L$. To see this, root a spanning tree
+of each component. Cut off a deepest subtree of size at least $L$.
+Its children each have fewer than $L$ remaining sites, so it has at
+most $1+D(L-1)$ sites. Repeat. Merge a final remainder of size
+below $L$ into one adjacent group. Each original component has more
+than $cK$ vertices by expansion.
+
+Let $Q$ replace entries by their group average on $W$ and put zero
+outside. It is an orthogonal projection. Use the design
+\[
+       A=\tfrac12 Q+\delta C,\qquad \delta=L^{-2}.
+\]
+The radius is at most $\max(2r,(D+1)L)$ and the row norm is at most
+one. Both summands are positive semidefinite. Their sum has kernel
+$\ker Q\cap\ker C$, by taking the quadratic form. Thus $AF$ gives
+exactly the pair $(QF,CF)$ and (2) holds.
+
+\sect{The cost in bits}
+The two blocks on and off $W$ are separate. One group average of
+$m$ signs has only $m+1$ possible values. Hence
+\[
+  H(Y_W)\le \xi |W|,\qquad
+  \xi=\eps+\frac{\log((D+1)L+1)}{L}.                            \tag{8}
+\]
+The matrix $C$ on $W$ was paid for by Lemma 5.
+
+\sect{The cost in the threshold}
+Independence gives $\E T=\operatorname{tr} A$. Each averaging
+group contributes one to $\operatorname{tr}Q$. Thus
+\[
+   \E(T/n)\le 1/(2L)+\delta,\qquad
+   \Pp\{T/n>L^{-3/4}\}=O(L^{-1/4}).
+\]
+Also, comparison with $A_0=Q/2$ gives
+\[
+          \|(2A+A^3)F-\tfrac98 QF\|_\infty\le5\delta .          \tag{9}
+\]
+Indeed $A_0^3=Q/8$ and telescoping the three factors costs at
+most $3\delta$ in row norm. The matrices need not commute.
+
+\pg{An average and an individual record}
+\label{sec:lowerhalf}
+Assume $n\ge L^2$. Except on the event $T/n>L^{-3/4}$, a group
+average above $4L^{-3/4}$ suffices for (7) at every site of the
+group, by (9) for large $L$. For $m$ fair signs the largest point
+probability of their sum is $O(m^{-1/2})$ by the central binomial
+coefficient bound. At most $O(1+mL^{-3/4})$ levels have average
+within $4L^{-3/4}$ of zero. By symmetry, uniformly on $W$,
+\[
+               \Pp\{i\in U(Y)\}\ge \tfrac12-O_D(L^{-1/4}).
+\]
+This estimate used a union bound. The threshold and the group
+average can be dependent.
+
+Let $J=U(Y)\cap W$. Given $Y$, the sign vector determines $F_J$.
+The remaining coordinates in $W$ cost at most $|W|-|J|$ bits.
+Independence of the two design blocks and (8) give
+\[
+\begin{split}
+ H(S\mid Y)&\ge H(F_W\mid Y)-\E(|W|-|J|)\\
+            &\ge \E|J|-\xi |W|.
+\end{split}
+\]
+Fix $a,\eps,L$ before taking the limit in $K$. Condition (2)
+identifies the component with the answer. Letting $L$ grow and
+$\eps,a$ decrease proves the lower bound $\theta/2$.
+
+\sect{An exceptional record}
+In each group prescribe sum one for odd size, two for even size.
+There are at least $2^m/[2(m+1)]$ choices in each, by comparison
+with the central binomial coefficient. Fix all signs outside $W$.
+Now $T/n\le 2/L^2+\delta$ and every group average is at least
+$1/((D+1)L)$. For large $L$ and sufficiently large $n$ all sites
+of $W$ pass (7). Among these words a single value of $CF$ occurs
+at least
+\[
+           2^{\,|W|(1-\eps-O_D(\log L/L))}
+\]
+times, by Lemma 5. All these words share $QF$ as well. On the
+entire resulting record the outside signs are fixed and every sign
+in $W$ distinguishes its bit. Uniform sampling gives uniform words
+on the record. This proves the individual-record lower bound
+$\theta$ and completes Theorem 3.\proofend
+\pg{Can the scores stay apart at bounded steps?}
+\label{sec:two}
+The first example has a shrinking margin. Here is a different
+realization using only actual batch means, the same catalogue on
+two passes and a mean-gradient step $0<\eta\le1$. It changes the
+batch width between passes. Restrict the family to $n\ge4$ and
+assume that at least one such host exists.
+
+Let $M$ be a binary matrix with columns indexed by sites, each row
+supported in a radius-$R$ ball. Set $d$ to the larger of one and the
+maximum column weight. Write $a_i=M_{:i}/(3d)$
+and $D_0=[a_1\ \cdots\ a_n]$. Thus $\|a_i\|_2\le1/3$.
+
+Use coordinates $(u,p,v)$ for the rows of $M$, the $n$ sites and
+a single extra scalar. Each site has two triples of examples indexed
+by $s=\pm1$. A triple in its prescribed order is
+\[
+ s(0,e_i,0),\qquad s(2a_i,-e_i/3,0),\qquad
+ s(-a_i,-2e_i/3,0).
+\]
+Add twelve different IDs with the same input $(0,0,1)$, called
+anchors. Every target is one. Delete a specified anchor on both
+passes. Use squared loss as before and start at zero.
+
+\sect{Two readings of the same array}
+Independently choose each $F_i=\pm1$ fairly. In a table with
+one row per site, put the $F_i$ triple on the left and the $-F_i$
+triple on the right. Fix the site order publicly. Carry the weights
+between passes and compact the survivors separately in each pass.
+\begin{itemize}
+\item Read by columns. Use width $3n$. Read all left triples,
+then all right triples, then the twelve anchors with the requested
+one last. After filtering the last group has eleven anchors.
+\item Read by rows. Use width six. Start with six anchors including
+the requested one first, read the two triples of each site together,
+then finish with the other six anchors. After filtering, the first
+example of each site moves one step earlier. The last group consists
+of five anchors.
+\end{itemize}
+\scap{The two orders share the same random choices. The first pass
+uses two wide updates and one anchor update. The second uses
+$n+2$ updates. All rows and the probes on the next page have
+Euclidean norm at most one.}
+
+\pg{A transition with a uniform margin}
+\label{sec:transition}
+Put $h_0=\eta/6$, $\gamma=19/9$ and
+$q_i=(a_i,e_i,4\gamma/5)/2$. For the probe norm, use
+$1/9+1+(76/45)^2<4$.
+
+\boxline{\textbf{Theorem 7.}
+The final weights and the full original record are each equivalent
+to $MF$. For every site
+\[
+        \Delta_i=-\frac{\gamma h_0^2}{2}
+                    \big[F_i+4(1-\eta)^2\big].                 \tag{10}
+\]
+For either question on page 6, optimizing over these local designs
+as in (3) gives zero for $0<\eta<1/2$ and $\theta$ for
+$1/2\le\eta\le1$.}
+
+\key{Proof.}
+A triple sums to $(s a_i,0,0)$. Its Gram sum has blocks
+$5a_i a_i^\top$ and $(14/9)e_ie_i^\top$, with zero mixed block
+because $-2/3+2/3=0$. The first two gradients depend on the
+word only through $D_0F$ and the site weights stay zero.
+With $\ell=\eta/(3n)$ the first two values of $u$ are
+\[
+          \ell D_0 F,\qquad -5\ell^2 D_0D_0^\top D_0 F .
+\]
+The second determines $D_0F$ since $D_0D_0^\top$ is invertible
+on $\im D_0$. The anchor batches leave $u$ alone. The six rows of
+site $i$ multiply $u$ by $I-10h_0a_ia_i^\top$, an invertible map
+since $10h_0\|a_i\|^2<1$. Thus the final predictor recovers $MF$.
+All the original gradient and loss values follow from the same sums
+and Gram blocks.
+
+In replay only rows with zero $u$ features change groups. All steps
+with nonzero $u$ features retain their sizes. Hence $u$ agrees after
+every step. The first row of site $i$ sets $p_i=h_0 F_i$. The five
+remaining rows sum to $-F_i$ on that coordinate and have squared
+sum $28/9-1=\gamma$. Their mixed block stays zero. Consequently
+\[
+       p_i^{\rm final}=(1-\gamma h_0)h_0F_i-h_0F_i
+                       =-\gamma h_0^2 F_i .
+\]
+
+\pg{Why the lost anchor matters}
+\label{sec:anchor}
+\key{Proof of Theorem 7, continued.}
+Each all-anchor step multiplies $1-v$ by $1-\eta$, regardless
+of its size. Originally there are three such steps. In replay,
+two are pure. The first batch of the second pass has five anchors
+and the last site batch contains one. Thus
+\[
+\begin{aligned}
+  1-v_{\rm old}&=(1-\eta)^3,\\
+  1-v_{\rm replay}&=(1-\eta)^2(1-5h_0)(1-h_0),\\
+  \Delta v&=-5h_0^2(1-\eta)^2 .
+\end{aligned}
+\]
+Taking the dot product gives (10). Below $1/2$ all scores fall.
+At $1/2$ they fall or stay fixed. Above it the two possible effects
+have opposite signs.
+
+In question I, (2) now uses $M$ in place of $A$, since $MF$ and
+the observation determine one another. For the upper bound apply
+Lemma 4 directly to the rows of $M$.
+For the lower bound take the ordinary sums in Lemma 5 and append
+singleton rows for the outside sites. The first gradient distinguishes
+every change of at most $K$ assignments. Equation (5) with $MF$ as
+the observation now applies unchanged. This proves both rate claims.
+The restriction $n\ge4$ affects no positive limiting rate.\proofend
+
+\sect{A margin and a stability check}
+For every $1/2<\eta\le1$ the smaller absolute change is
+\[
+             \frac{19\eta^2}{648}\,[1-4(1-\eta)^2] .
+\]
+At $\eta=3/4$ this is $19/1536$ for every $n$. At every step the
+mean Hessian is positive semidefinite with operator norm at most one,
+since each input has norm at most one. The update on a given batch
+is therefore nonexpansive at these steps.
+
+\boxline{The site assignments affect a real weight vector on the
+first pass. After deletion the same assignments control which
+training examples move between batches on the second pass.
+Only fitted weights need to be observed.}
+
+\pg{Finite checks from the individual examples}
+\label{sec:checks}
+We implemented the training rule from the catalogue. For each
+allocation we form the original stream, delete one ID and regroup
+the survivors. The programs use rational arithmetic for the model
+updates and comparisons. Entropies involving logarithms are displayed
+to five decimal places.
+
+\sect{Two steps on four sites}
+For each row of the table use $A=M^\top M$ divided by its maximum
+absolute row sum, with zero left unchanged. The nonzero rows of
+$M$ indicate single sites, all sites, two disjoint pairs, consecutive
+pairs, or the two consecutive triples. At $h=1/4$ with divisor $B$
+the entries give bits in the whole vector. Column $K$ gives bits
+in the component of the answer.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Design & Records & Raw & $K=1$ & $K=2$ & $K=3$\\
+\midrule
+Zero      & 1 & 4 & 0 & 0 & 0\\
+Identity  &16 & 0 & 0 & 0 & 0\\
+One mean  & 5 & 1.96936 & 1.96936 & 0 & 0\\
+Two pairs & 9 & 1 & 1 & 0 & 0\\
+Path      &15 & 0.125 & 0.125 & 0.125 & 0.125\\
+Triples   &10 & 0.84436 & 0.84436 & 0.34436 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+For one mean the record sizes are $1,4,6,4,1$. This gives
+$1+(3/8)\log 6$ bits. At $h=1/2$ with the actual last mean,
+only the record with three positive assignments $F_i$ contributes entropy.
+It contributes $(4/16)\log 4=1/2$ bit. These are finite calculations.
+
+\sect{Two passes on six sites}
+With three disjoint pair sums the 64 allocations give 27 records.
+For five consecutive pair sums they give 63. At $\eta=3/4$ the
+respective conditional sign entropies are $3/2$ and $1/32$ bits.
+Both are zero at $\eta=1/4$.
+
+\scap{Run \texttt{python3 check.py} and \texttt{python3 twopass.py}.
+The first checks 480 original fits and 960 replays at five values of $h$
+including both endpoints. The second checks 1,024 fits at four
+learning rates. Neither experiment tests an asymptotic equality.}
+
+\pg{Which conclusions depend on exact weights?}
+\label{sec:limits}
+\sect{A small change to the design}
+In the two-step model replace $A$ by
+\[
+                  A_\lambda=(1-\lambda)A+\lambda I,
+                  \qquad 0<\lambda\le1 .
+\]
+The radius and norm bounds survive and the new matrix is positive
+definite. An exact first gradient now determines \emph{every}
+assignment. So does the final predictor. Under the fixed divisor
+the effects in (1) are unchanged for each allocation. The information
+available to the observer has changed.
+
+\sect{A small change to the recorded weights}
+A different experiment keeps the design and rounds the observation.
+For example in (5) use $A=C$. Take $m$ to be the positive integer
+denominator in $C_W$. All entries of $mC$ are integers. The final
+site weights are
+\[
+                    u_2=-4h^2(C+C^3)F .
+\]
+They lie on a grid of spacing $4h^2/m^3$. Errors strictly below
+$2h^2/m^3$ per coordinate allow exact recovery by rounding to the
+nearest grid point. A deterministic quantizer of $u_2$ alone with this guarantee
+therefore preserves precisely the same information.
+
+For fixed construction parameters $m$ can be bounded independently
+of $n$. A site belongs to at most $V_r$ centre rows and one
+singleton, and each row has weight at most $V_r$. This bound may
+be very large. The grid calculation concerns errors in the recorded
+result of an exact fit. It gives no guarantee for rounding at every
+training step or for the extra scaling at the lower tie on page 12.
+
+\sect{What is natural in these experiments?}
+The observation is a fitted model. The designs use symmetric pairs
+or triples, repeated anchor inputs and prescribed correlations of
+batch assignments. The theorem does not assign a graph to a given
+neural network, estimate the frequency of ambiguous records under
+ordinary random reshuffling or give a transition for AdamW.
+The construction with two passes shows that a large mean step and
+a vanishing score gap are avoidable within least squares.
+\pg{What is already known?}
+\label{sec:related}
+\key{A common deletion.}
+Radi\'c, Singhal and Sanyal \cite{radic} formalize shared-deletion
+examples. Several inputs can have the same trained output and
+separate when subjected to one request. Thudi et al.\ \cite{thudi}
+study different datasets compatible with a training log under a
+verification tolerance. We keep the entire labelled catalogue
+public. The missing variable is its allocation and all equalities of
+records are exact.
+
+\key{Reconstruction.}
+Lam et al.\ \cite{lam} use repeated aggregates and participation
+information in federated learning. Wang, Lee and Lei \cite{wang}
+prove recovery from a gradient under neural model assumptions.
+Bertran et al.\ \cite{bertran} examine what both fits before and
+after deletion can reveal. Our observer has only the original fit.
+The example to be removed is known.
+
+\key{Local codes.}
+The existing Kernel R equality for classical codes \cite{cap} and
+the finite cut argument \cite{exp} explain the appearance of
+$\theta$ under local constraints. If one supplied local parity
+checks of the allocation, that equality would already give the
+optimal rate with growing minimum distance. A real feature sum
+can reveal more than its parity. Lemma 5 controls the entire
+range of these sums. Distinguishing subsets by binary columns
+and integer sums has a much longer history \cite{lindstrom}.
+
+\key{Components.}
+Studying clusters of solutions under changes of variables is
+established in constraint satisfaction \cite{clusters}. We connect
+attainable prediction answers on one fixed observation. Several
+allocations giving the same answer represent just one vertex.
+The proof of Lemma 4 also covers this identification of vertices.
+
+\sect{Two open questions}
+Can the same rates occur under a uniform random permutation of
+the catalogue with no paired allocation rule? Can one obtain a
+sharp version with a fixed precision for all training arithmetic,
+including the updates at a critical step? The finite checks address
+neither question.
+
+\scap{The comparisons are selective. They establish the scope of
+the claims and make no assertion of priority.}
+
+\pg{References and research roles}
+\begingroup\small\linespread{1.05}\selectfont
+\setlength{\parskip}{2pt}
+\renewcommand{\refname}{}
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{orders} Kernel R.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a01b1781cc746a4477a15ae530973d94900dfa15/papers/opposite-influence/paper.pdf}{When is data influence identifiable?}
+Research manuscript, 2026, pp.~2--5 and 8--12.
+\bibitem{cap} Kernel R.
+\href{https://zenodo.org/records/25321004}{How much irreversibility can local observations miss?}
+2026, Theorem 1 and Lemma 4.
+\bibitem{exp} Kernel R.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6562e70cb35a038d0a7692d040db133fb84b21ba/papers/expanding-fraction/article/paper.pdf}{The expanding fraction. Hyperfiniteness, hidden information and local codes}.
+2026, pp.~8--9.
+\bibitem{radic} L. Radi\'c, V. Singhal and A. Sanyal.
+\arx{2610.10519}{Why Forget-Only Unlearning Needs Memorization}. 2026, Definition 3.
+\bibitem{thudi} A. Thudi, H. Jia, I. Shumailov and N. Papernot.
+\href{https://www.usenix.org/system/files/sec22-thudi.pdf}{On the Necessity of Auditable Algorithmic Definitions for Machine Unlearning}.
+USENIX Security 2022, Corollary 2.
+\bibitem{lam} M. Lam, G.-Y. Wei, D. Brooks, V. J. Reddi and M. Mitzenmacher.
+\href{https://proceedings.mlr.press/v139/lam21b.html}{Gradient Disaggregation. Breaking Privacy in Federated Learning by Reconstructing the User Participant Matrix}. ICML 2021.
+\bibitem{wang} Z. Wang, J. Lee and Q. Lei.
+\href{https://proceedings.mlr.press/v206/wang23g.html}{Reconstructing Training Data from Model Gradient, Provably}. AISTATS 2023.
+\bibitem{bertran} M. Bertran et al.
+\href{https://papers.nips.cc/paper_files/paper/2024/file/bd996108ed57d388866ca6deb7acf6cb-Paper-Conference.pdf}{Reconstruction Attacks on Machine Unlearning. Simple Models are Vulnerable}. NeurIPS 2024.
+\bibitem{lindstrom} B. Lindstr\"om.
+\href{https://doi.org/10.4153/CMB-1965-034-2}{On a Combinatorial Problem in Number Theory}. Canadian Mathematical Bulletin 8, 1965.
+\bibitem{clusters} D. Achlioptas and F. Ricci-Tersenghi.
+\arx{cs/0611052}{On the Solution-Space Geometry of Random Constraint Satisfaction Problems}. 2006.
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud directs Kernel R and proposed the question of
+whether the expanding fraction governs influence under observations
+arising from training itself. ChatGPT (OpenAI), using multiple model
+instances, developed the constructions and arguments, wrote the
+manuscript and code, ran the checks and examined related work.
+
+The earlier local code theorem has a
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/6562e70cb35a038d0a7692d040db133fb84b21ba/learning-manufacture/lean/IrrevCapTheorem.lean}{Lean formalization}.
+The present results have not been formalized. Independent mathematical
+review is pending.
+\end{document}
