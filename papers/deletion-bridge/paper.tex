@@ -1,0 +1,1024 @@
+\input{layout}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\lp}[2]{\lVert #1\rVert_{#2}}
+\newcommand{\tr}{^{\mathsf T}}
+\newcommand{\cL}{\mathcal L}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\iid}{i.i.d.\@}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\proj}[1]{\langle #1\rangle_q}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\ball}{\mathsf B}
+\begin{document}
+\thispagestyle{first}
+\pdfbookmark[1]{Overview}{abstract}
+{\color{teal}\caps{Kernel R \enspace / \enspace Learning and memory}}\hfill
+{\color{slate}\small\sffamily Manuscript for review}\par\vspace{11pt}
+{\raggedright\color{navy}\bfseries\fontsize{24}{29}\selectfont
+What can an infinite\\training log miss?\par}
+\vspace{5pt}{\large\itshape A Brownian bridge across deletion sizes in stochastic gradient descent\par}
+\vspace{7pt}{\color{linec}\hrule height .8pt}\vspace{7pt}
+{\color{navy}\textbf{Kernel R}}\hfill{\small\color{slate}2 January 2027}
+\par
+\sect{Abstract}
+An observer knows every training row, every batch as a set and every
+optimizer update, even into the infinite future. Delete one early row,
+keep survivor order and close the gap. Can the observer predict
+whether the final score goes up?
+
+\boxline{With batches of 32 the best possible limiting error is at least
+\textbf{43.09\%} under the assumptions below. With probability one over
+logs, every infinite binary sequence can be realized as the late signs
+of this one deletion at suitably spaced checkpoints. Each sequence uses
+one fixed order consistent with the entire log.}
+
+We study one pass over independent, identically distributed rows,
+smooth losses, a strongly convex population objective on an invariant
+compact set and steps $h_n=c(n+n_0)^{-\alpha}$, $0<\alpha<1$. The last
+short sum still uses divisor $B$. Effects shrink on scale $h_n^{3/2}$.
+We require positive variance at this scale. The actual last mean can instead
+make the sign almost predictable at large widths.
+
+Across deletion sizes $1,\ldots,B-1$, the normalized effects converge
+to a sampled Brownian bridge. Conditioning on the full log removes
+at most one direction of its covariance. We compute the exact
+limiting sign error, a sharp distribution-free lower bound within
+the model and the optimal deterministic times to record extra
+batch positions.
+
+\scap{One hidden permutation per batch is used for all requests and
+all checkpoints. The results concern the realized replay in exact
+arithmetic. Independent proof and priority review are welcome.}
+
+\pg{One gap changes every later group}
+Take a stream of named examples. The log reveals these three sets.
+The table shows two orders consistent with it.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& First & Second & Third\\ \midrule
+Order I & $a,b,c$ & $d,e,f$ & $g,h,i$\\
+Order II & $a,b,c$ & $f,e,d$ & $i,h,g$\\ \midrule
+I after removing $a$ & $b,c,d$ & $e,f,g$ & $h,i$\\
+II after removing $a$ & $b,c,f$ & $e,d,i$ & $h,g$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Original batch gradients agree for every parameter. After removal
+the first member of each later group crosses a boundary. Removing
+$a,b$ instead moves the first two. Both questions use the same order.
+
+\sect{Three predictions at width three}
+Let $Y_1,Y_2$ be the two score changes in common positive units. In
+the long-run limit of Theorem~1 their covariance and the covariance
+of the part predicted by the log are respectively
+\[
+ v\begin{pmatrix}2&1\\1&2\end{pmatrix},
+ \qquad
+ u\begin{pmatrix}4&4\\4&4\end{pmatrix}.
+\]
+\begin{itemize}
+\item The number of positive changes tends to a uniform draw from
+$\{0,1,2\}$. This is an unconditional statement.
+\item The sign of $Y_1-Y_2$ tends to a fair coin even given the
+infinite log. Both changes may have a predictable part.
+\item The same sequence of logged sets permits either sign for $Y_1$
+at every sufficiently late checkpoint. Even a prescribed sequence
+of signs is possible at the separated checkpoints of Theorem~2.
+\end{itemize}
+
+\sect{What does the sign measure?}
+A distant deletion leaves a lasting shift of group boundaries. The
+identity of the removed row itself has a vanishing effect on the
+scale studied here. Page~\pageref{sec:control} gives both the
+comparison between early requests and a control that changes only
+the last divisor.
+
+\pg{The log and the request}\label{sec:model}
+Draw an infinite array of \iid\ rows, $B\ge2$ per group. Give each
+row a public, distinct name before independently permuting every
+group uniformly. The log $\cL$ contains all named rows in their
+original groups, including future groups, but omits these permutations.
+An ordered subscript $ij$ means position $j$ in group $i$ after
+permutation. Unconditionally the ordered rows are still independent and
+identically distributed.
+
+For a single row let $F(w)$ be its negative loss gradient in $\R^p$.
+Write $f_i=B^{-1}\sum_{j=1}^B F_{ij}$. From a fixed public start run
+\[
+ x_i=x_{i-1}+h_i f_i(x_{i-1}),\qquad
+ h_i=c(i+n_0)^{-\alpha},\quad c>0,\quad n_0\ge0,\quad 0<\alpha<1 .
+\]
+Thus $\cL$ determines every original state, loss and gradient as a
+function of the named data. The log gives no separate order clues. We use the product law
+of uniform permutations for each fixed record. This specifies the
+conditional experiment even when the record is infinite.
+
+\sect{One stream for all prefixes}
+For $1\le s<B$ remove the first $s$ \emph{public names} in group one.
+On the prefix through group $n$, restart with the same steps on
+consecutive groups of survivors. The last $B-s$ rows contribute their
+sum divided by $B$. Denote the endpoint by $u_n^s$. For a fixed smooth
+score $\psi$ the vector of interest has entries
+\[
+ Y_{n,s}=B^2 h_n^{-3/2}\big[\psi(u_n^s)-\psi(x_n)\big].
+ \tag{1}
+\]
+The replay ends separately at each $n$. Extending the prefix fills
+the previously short group before taking its step.
+
+\sect{Standing assumptions}
+On a neighbourhood of a convex compact set $\cD$ containing the
+start, $F$ has uniformly bounded values and first two derivatives,
+and $\psi$ has bounded first two derivatives. Each row step maps
+$\cD$ into itself at all scheduled rates, almost surely. By convexity
+this covers averages and zero padding. The population field
+$f=\E F$ has $f(w_*)=0$ in $\cD$ and $-Df\succeq\mu I$ there for
+$\mu>0$. Individual rows need not be strongly convex. $B,p$ and
+the distribution stay fixed as $n$ grows.
+
+\pg{Two constants from the row distribution}\label{sec:constants}
+Use independent row copies indexed by $1,2$. At the population
+optimum put
+\[
+ X=F(w_*),\quad J=DF(w_*),\quad H=-\E J,\quad W=J+H,\quad
+ q=\nabla\psi(w_*).
+\]
+Thus $\E X=\E W=0$. Curvature and gradient of the \emph{same} row
+can be dependent. Define
+\begin{align*}
+ \Sigma&=\E XX\tr,\qquad P=H\Sigma H,\qquad D=\E W\Sigma W\tr,\\
+ C&=\E[(W_1 X_2)(W_2 X_1)\tr],\\
+ V&=B P+2D,\qquad
+ U=\frac{D+C}{B(B-1)}+\frac{D}{B^2}.
+\end{align*}
+Exchangeability gives $C=C\tr$ and $-D\preceq C\preceq D$ by
+taking the sum and difference of $W_1 X_2$ and $W_2 X_1$.
+For any matrix $A$ write
+\[
+ \proj{A}=\int_0^\infty q\tr e^{-tH} A e^{-tH}q\dd t,\qquad
+ v=\proj{V},\quad u=\proj{U}.
+ \tag{2}
+\]
+We assume $v>0$ except where indicated. This excludes, for example,
+interpolation with all row gradients zero at $w_*$.
+
+\sect{What the observer computes}
+Write $S_i=\sum_j X_{ij}$ and $T_i=\sum_j W_{ij}$. Define
+\begin{align*}
+ L_i&=\frac{\sum_{j\ne k}W_{ij}X_{ik}}{B(B-1)}
+                 -\frac{T_{i+1}S_i}{B^2},\\
+ A_{ni}&=\prod_{\ell=i+1}^n(I-h_\ell H),\qquad
+ a_{ni}=h_i^2 h_n^{-3/2} A_{ni}q,\qquad
+ M_n=\sum_{i=1}^{n-1} a_{ni}\tr L_i .
+ \tag{3}
+\end{align*}
+$M_n$ uses only groups through $n$. For the decision bound we may
+grant the observer all population constants. The finite prefix
+predictor will attain the same limiting error as the optimal
+infinite-log rule.
+
+\sect{Why a rank-one term?}
+For a known group, any specific ordered pair of distinct names
+straddles the cut, in the specified direction, with probability
+$s(B-s)/[B(B-1)]$. Across independent groups the denominator
+becomes $B^2$. Both probabilities have the same dependence on $s$.
+This will leave just one visible profile, proportional to
+$s(B-s)$, even for nonlinear losses.
+
+\pg{A bridge after one change of grouping}\label{sec:bridge}
+For $1\le s,t<B$ let
+\[
+ K_{st}=\min(s,t)(B-\max(s,t)),\qquad
+ g_s=K_{ss}=s(B-s),\qquad Q=vK-u gg\tr .
+\]
+\boxline{\textbf{Theorem 1.} Under the standing assumptions,
+$M_n\Rightarrow N(0,u)$ and $Y_n\Rightarrow N(0,vK)$. For almost
+every infinite log, under its conditional permutation law,
+\[
+                 Y_n-g M_n\ \Rightarrow\ N(0,Q).
+\]
+The covariance $Q$ is positive definite if $v>0$. For any fixed
+size $s$ the minimum probability of getting the sign wrong from
+$\cL$ converges to
+\[
+      e_s=\frac1\pi\arccos\sqrt{g_s u/v}.
+      \tag{4}
+\]
+Ties may be assigned either way. The sign of $M_n$ attains this
+limit.}
+
+A standard Brownian bridge $\beta$ on $[0,1]$ has covariance
+$\min(x,y)-xy$. Thus the first vector limit is
+$(B\sqrt v\,\beta(s/B))_{s=1}^{B-1}$. Its index counts deletions.
+The conditional limit uses a moving, log-dependent centre. It does
+not assert that this centre converges along an individual log.
+
+\sect{One removal}
+Since $C\preceq D$ and $V\succeq2D$, (4) gives
+\[
+ e_1\ge\pi^{-1}\arccos\sqrt{(3B-1)/(2B^2)} .
+ \tag{5}
+\]
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$B$ & 2&4&8&16&32&128\\ \midrule
+Lower bound, percent &20.98&30.06&36.07&40.20&43.09&46.55\\
+\bottomrule
+\end{tabular}
+\end{center}
+Entries are rounded. The bound is sharp as an infimum for each
+width, even among scalar quadratic models
+(p.~\pageref{sec:sign}). The near-chance conclusion takes the long
+stream limit first. This bound averages over logs.
+The posterior error varies with the observed groups.
+\pg{Possibility and the price of recording order}\label{sec:statements}
+Let $\ball(z,r)$ be the open Euclidean ball. All logarithms are
+natural. In both results below assume $v>0$.
+
+\boxline{\textbf{Theorem 2 (one order for infinitely many answers).}
+Fix $A,r>0$. For almost every $\cL$, uniformly in
+$\norm z\le A\sqrt{\log n}$,
+\[
+ \log\Pp\{Y_n\in\ball(z,r)\mid\cL\}
+ =-\tfrac12(z-gM_n)\tr Q^{-1}(z-gM_n)+o(\log n).
+ \tag{6}
+\]
+There is a deterministic $L<\infty$ such that the following holds
+for almost every log after a common finite cutoff. Choose any
+checkpoints $n$ whose last
+$\lceil L h_n^{-1}\log n\rceil$ groups are disjoint. Prescribe
+\emph{any} such target $z_n$ at each. One assignment of the hidden
+orders meets all targets within $r$ simultaneously.}
+
+Taking coordinates $\pm2$ and $r=1$ gives all infinite strings of
+sign vectors with a margin of one in (1). The orders can depend
+on the string. The probability of a particular infinite string need
+not be positive. The result tolerates revealing any fixed finite
+prefix of orders by moving the cutoff past it.
+
+\sect{If extra storage is available}
+Fix one request size $s$. In each selected group store the set of its
+first $s$ members. Choose indices deterministically before seeing
+the data, anew for each horizon. Put
+\[
+ b_s(t)=q\tr e^{-tH}(g_s V-g_s^2 U)e^{-tH}q .
+\]
+\boxline{\textbf{Theorem 3 (optimal times).} For a budget of
+$\lfloor a/h_n\rfloor$ groups, $0\le a<\infty$, the smallest sign
+error over these schedules and all decision rules converges to
+\[
+ \frac1\pi\arcsin\sqrt{\frac{1}{g_s v}
+ \inf_{E:\,|E|\le a}\int_{[0,\infty)\setminus E} b_s(t)\dd t}.
+ \tag{7}
+\]
+Here $|E|$ denotes length. Select the highest values of $b_s$ in
+backward time $t=(n-i)h_n$.}
+
+\pg{Where a second-order error enters}\label{sec:expand}
+Fix $s$ and suppress it. In group $i$ let $v_i$ sum the first $s$
+fields divided by $B$, and $r_i=f_i-v_i$. In group one use the
+removed names for $v_1$. Write $y_i$ for the replay state after
+$i$ \emph{full} repacked steps in the infinite stream. With
+$y_0=x_0$ we have two exact identities
+\[
+ u_i=y_{i-1}+h_i r_i(y_{i-1}),\qquad
+ y_i=u_i+h_i v_{i+1}(y_{i-1}).
+ \tag{8}
+\]
+$u_i$ depends only on groups through $i$. Although $y_i$ sees part
+of group $i+1$, $u_i$ does not. This makes the comparison with
+$x_i$ adapted to the original groups.
+
+\sect{Undo the unfinished step}
+For $i\ge2$ write $w=u_{i-1}$, $\delta_i=h_{i-1}-h_i$.
+Equation (8) gives
+\[
+ y_{i-2}=w-h_{i-1} r_{i-1}(y_{i-2})
+        =w-h_{i-1} r_{i-1}(w)+O(h_{i-1}^2).
+\]
+Insert this in $y_{i-1}=w+h_{i-1}v_i(y_{i-2})$, then in the
+first identity of (8). Uniform Taylor bounds give
+\begin{align}
+ u_i&= w+h_i f_i(w)+\delta_i v_i(w)+h_i^2 K_i^s(w)+O(h_i^3),\notag\\
+ K_i^s(w)&=Dr_i(w)v_i(w)-Dv_i(w)r_{i-1}(w).
+ \tag{9}
+\end{align}
+Here $\delta_i=O(h_i/i)=O(h_i^2)$ and replacing either quadratic
+coefficient by $h_i^2$ costs $O(h_i^3)$.
+
+\boxline{For every deterministic $w$, $\E K_i^s(w)=0$. Both products
+have expectation $s(B-s)Df(w)f(w)/B^2$. The disjoint parts of one
+ordered group are independent under the original sampling law.}
+
+This cancellation is unconditional. Keeping the log and averaging
+only the permutations will leave a term of the same fluctuation
+order as the final effect.
+
+\sect{Why the power $3/2$?}
+A contraction on scale $h_n$ leaves roughly $1/h_n$ recent terms
+with substantial weight. Each centred disturbance is of order
+$h_n^2$. Adding their variances suggests
+$h_n^{-1}h_n^4=h_n^3$. The next pages justify this argument even
+though the disturbances overlap and the iterates are random.
+
+\pg{Moment and filter estimates}\label{sec:moment}
+All unqualified moments include both the rows and their order. Write
+$\lp Z r=(\E\norm Z^r)^{1/r}$ for even integers $r\ge2$.
+Constants can depend on $r$ and the fixed model.
+
+\sect{Contraction and scale}
+For a fresh full-group map $T_i(w)=w+h_i f_i(w)$, uniformly in
+$x,y\in\cD$, expansion of the $r$th power gives for late $i$
+\[
+ \E\norm{T_i(x)-T_i(y)}^r
+ \le (1-r\mu h_i+O_r(h_i^2))\norm{x-y}^r .
+ \tag{10}
+\]
+Use the mean field for the linear term and the uniform Lipschitz
+bound for all higher powers. In particular
+\[
+ \lp{x_i-w_*}r=O(\sqrt{h_i}),\qquad
+ \lp{d_i}r=O(h_i),\quad d_i=u_i-x_i .
+ \tag{11}
+\]
+Indeed, for $z=x_{i-1}-w_*$, the conditional moment of
+$x_i-w_*$ is bounded by
+$(1-r\mu h_i)\norm z^r+C_r(h_i^2\norm z^{r-2}+h_i^r)$.
+Induct from $r=2$, using the scalar comparison below. For $d_i$,
+apply (10) at $u_{i-1},x_{i-1}$ and add $O(h_i^2)$ in $L^r$
+by (9). Both starting points precede the fresh group.
+
+\sect{Exponential weights}
+For fixed positive $\lambda$, put
+$e_{ni}=\exp(-\lambda\sum_{j=i+1}^n h_j)$. For any fixed real
+$a,b$,
+\[
+ \sum_{i=1}^n e_{ni} h_i^a i^b=O(h_n^{a-1} n^b).
+ \tag{12}
+\]
+The first half is exponentially small in $n^{1-\alpha}$ up to
+polynomials. On the second half sum a geometric series with ratio
+$e^{-\lambda h_n}$. This proves the scalar comparison by iterating a
+factor $1-\lambda h_i$ from a fixed late index. It also bounds
+$\norm{A_{ni}}\le C e_{ni}$ for a suitable $\lambda$.
+For square sums use (12) with $2\lambda$.
+
+\pg{Reduction to a sum of adjacent terms}\label{sec:reduction}
+\key{Lemma 4.} With $a_{ni}$ as in (3), for every fixed even $r$
+\[
+ \lp{Y_{n,s}-\sum_{i=2}^n a_{ni}\tr B^2 K_i^s(w_*)}r
+       =O_r\big(\sqrt{h_n}+(n h_n)^{-1}\big).
+ \tag{13}
+\]
+
+\key{Proof.}
+For a vector martingale difference sequence $Z_i$ and deterministic
+matrices $P_i$, the $L^r$ norm of the sum of $P_iZ_i$ is at most
+$C_r(\sum_i\norm{P_i}^2\lp{Z_i}r^2)^{1/2}$. To see this, expand
+the polynomial $\norm{\cdot}^r$ at each partial sum. The linear
+term vanishes in expectation. With $M$ the largest partial-sum
+$L^r$ norm and $b_i=\norm{P_i}\lp{Z_i}r$, H\"older gives
+$M^r\le C_r(M^{r-2}\sum b_i^2+\sum b_i^r)$. This suffices.
+For centering two groups back, split even and odd indices.
+
+Subtract the original step in (9) and iterate $I-h_iH$. The
+following bounds give contributions to $d_n$ after filtering by
+$A_{ni}$, before normalization.
+\begin{itemize}
+\item In $\delta_i v_i(u_{i-1})$ the centred part contributes
+$O_r(\sqrt{h_n}/n)$ by the square sum. The conditional mean
+is $O_{L^r}(\delta_i\sqrt{h_i})$ by (11), giving the same bound.
+\item In $K_i^s$ replace $u_{i-1}$ by $u_{i-2}$ at cost
+$O(h_i)$ inside the field, since (9) gives bounded increments.
+Start at $i=3$, absorbing finite initial terms. Centred two
+groups back, this term with coefficient $h_i^2$ gives
+$O_r(h_n^{3/2})$. Freezing at $w_*$ then costs $O_r(h_n^2)$
+by (11) and the same centering.
+\item The linear noise $h_i(Df_i(w_*)+H)d_{i-1}$ contributes
+$O_r(h_n^{3/2})$ by (11). The remaining drift error is at most
+$C h_i(\norm{x_{i-1}-w_*}+\norm{d_{i-1}})\norm{d_{i-1}}$,
+also giving $O_r(h_n^{3/2})$ by H\"older and (12).
+\end{itemize}
+The deterministic $O(h_i^3)$ errors contribute $O(h_n^2)$. We now
+have $\lp{d_n}r=O_r(h_n^{3/2})$ for all such $r$. Insert this bound
+back into both terms of the last bullet. Both contributions improve
+to $O_r(h_n^2)$. Replacing $\psi(u_n)-\psi(x_n)$ by $q\tr d_n$
+costs $O_r(h_n^2)$ as well. This proves (13).\proofend
+
+\pg{Put each gradient in its own group}\label{sec:reindex}
+Use $P_s=\{1,\ldots,s\}$ and $R_s=\{s+1,\ldots,B\}$ for positions.
+For example $X_{i,P_s}$ is the sum of the $X$'s on those positions
+in group $i$. Use the actual ordered positions also for group one
+from now on, which changes only an exponentially suppressed term.
+Define
+\[
+ Z_i^s=J_{i,R_s}X_{i,P_s}-J_{i+1,P_s}X_{i,R_s},\qquad
+ Z_{n,s}^{\circ}=\sum_{i=1}^{n-1}a_{ni}\tr Z_i^s.
+ \tag{14}
+\]
+To see which term moves, the expression before reindexing at
+$i\ge3$ is
+\[
+ B^2 K_i^s(w_*)=J_{i,R_s}X_{i,P_s}-J_{i,P_s}X_{i-1,R_s}.
+\]
+Thus every $X$ in group $i$ has either a same-group Jacobian on the
+other side of the cut or a Jacobian in group $i+1$.
+Moving the second product of (9) back by one index costs
+$O(\sqrt{h_n})$ in (13). Indeed, $a_{nn}=O(\sqrt{h_n})$ and
+\[
+ \norm{a_{n,i+1}-a_{ni}}\le C h_n^{-3/2} e_{n,i+1}
+                   (h_i^3+h_i^2/i).
+\]
+Use (12) and boundedness. Thus for some $\epsilon>0$ depending
+only on $\alpha$,
+\[
+                 \lp{Y_n-Z_n^\circ}r=O_r(n^{-\epsilon}).
+ \tag{15}
+\]
+
+\sect{Why an infinite log is allowed}
+For any fixed $\delta>0$ and $m>0$, almost surely in $\cL$,
+\[
+ \Pp(\norm{Y_n-Z_n^\circ}>\delta\mid\cL)\le n^{-m}
+ \quad\text{eventually}.
+ \tag{16}
+\]
+Apply Markov's inequality first to (15), then to the conditional
+probability, with $r\epsilon>m+2$, and use Borel--Cantelli.
+Take a countable intersection for all rational $\delta$ and
+integer $m$. No uniform Taylor approximation over all permutations
+is claimed.
+
+\sect{A case with no visible drift}
+With $B=2$ and scalar $F(w)=X-w$, $Z_i^1=X_{i2}-X_{i1}$. The
+unordered pair determines its absolute value. Even infinitely many
+other logged groups cannot determine its sign when the values
+differ. The normalized deletion effect is approximated by a weighted
+sum of these differences, with an independent hidden swap per group.
+The next calculation treats random row curvature as well.
+\pg{Which information survives in the log?}\label{sec:cov}
+\key{Lemma 5.} For the innovations (14),
+\[
+ \E[Z_i^s\mid\cL]=g_s L_i,\qquad
+ \E[Z_i^s(Z_i^t)\tr]=K_{st}V,\qquad \E[L_iL_i\tr]=U.
+ \tag{17}
+\]
+Both arrays are centred and have zero covariance across different
+times. They need not be independent at adjacent times.
+
+\key{Proof.}
+Insert $J=-H+W$ in (14). The part containing $H$ is
+\[
+ H(s S_i-B X_{i,P_s}).
+\]
+Its conditional mean is zero, and its cross covariance for $s\le t$
+is $B s(B-t)P$. It is orthogonal to the other terms, each a product
+of centred factors on distinct rows. Inside a group each ordered pair
+of distinct names occurs across the cut with probability
+$g_s/[B(B-1)]$. Across two groups the probability is $g_s/B^2$.
+This gives (3) and the first equality of (17).
+
+In a product of two centred bilinear terms, any row occurring just
+once kills the expectation. For two within-group terms there are
+$s(B-t)$ matching ordered pairs. A reversed pair is impossible
+because $P_s\subseteq P_t$. Across groups the same count applies.
+Mixed products vanish. Each match contributes $D$.
+
+In the projection $L_i$, reversal \emph{is} possible in the first
+sum. There are $B(B-1)$ matches and as many reversals. In the
+second sum only $B^2$ matches survive. This gives
+$(D+C)/[B(B-1)]+D/B^2$. Finally $Z_i^s$ averages to zero given
+the entire ordered group $i+1$, since $X_{i,R_s}$ is centred
+and $J_{i,R_s}$ is independent of $X_{i,P_s}$. This proves the
+lag assertion, also for the projected variables.\proofend
+
+\boxline{The two cuts need to use the same order. Independent
+resampling for each deletion size would change the count
+$s(B-t)$ and destroy the bridge.}
+
+\pg{Conditional fluctuations of the order}\label{sec:clt}
+For any fixed matrix $A$, the filters satisfy
+\[
+ \sum_{i<n}a_{ni}\tr A a_{ni}\ \longrightarrow\ \proj{A}.
+ \tag{18}
+\]
+On a bounded interval of $t_i=(n-i)h_n$, uniformly
+$a_{ni}/\sqrt{h_n}\to e^{-t_iH}q$ in the sense that the difference
+vanishes. This follows by diagonalizing $H$, using $h_i/h_n\to1$
+there and summing the logarithms. For $i>n/2$ the norm is bounded
+by $C\sqrt{h_n}\exp(-\lambda t_i)$. Earlier terms are negligible
+by (12). This gives (18) by a Riemann sum.
+
+\sect{Condition first}
+For fixed $\cL$ the summands of $Z_n^\circ-gM_n$ have conditional
+mean zero and depend on independent permutations in adjacent
+groups only. Their total conditional covariance converges almost
+surely to $Q$. Indeed, its expectation tends to $Q$ by (17), (18)
+and total covariance. Only diagonal and adjacent summand pairs
+contribute. Each entry is a sum of functions of at most three
+successive logged groups. The summands are bounded by
+$C(\norm{a_{ni}}^2+\norm{a_{n,i+1}}^2)$, with total squared bounds
+$O(h_n)$. Split indices modulo three and apply Hoeffding's inequality
+and Borel--Cantelli.
+
+\sect{Independent blocks}
+Discard the exponentially small first half, then separate blocks of
+$\lfloor h_n^{-1/4}\rfloor$ consecutive terms by one omitted term.
+The omitted terms have total squared bounds $O(h_n^{1/4})$ by the
+exponential envelope. The blocks are independent conditionally,
+with maximum norm $O(h_n^{1/4})$. Their covariance sum tends to
+$Q$. The bounded triangular-array CLT gives the conditional limit
+by (16). The same blocking argument unconditionally, with (17),
+gives the two marginal limits in Theorem~1.
+
+This proof also works for a deterministic triangular schedule of
+additional local group disclosures when centred on the enlarged
+record and the expected conditional covariance has a limit.
+The unrevealed orders still factor by group. We use this observation
+on page~\pageref{sec:logging}.
+\pg{How often can the observer be right?}\label{sec:sign}
+\sect{No direction disappears}
+$K^{-1}$ is $1/B$ times the tridiagonal matrix with diagonal 2 and
+neighbours $-1$, by taking second differences with zero endpoints.
+Thus $K^{-1}g=2\one/B$ and $g\tr K^{-1}g=(B^2-1)/3$. From (2),
+\[
+ \frac{u}{v}\,g\tr K^{-1}g
+ \le \frac{(3B-1)(B+1)}{6B^2}<1 .
+\]
+This proves $Q\succ0$ by Cauchy--Schwarz. The $B-2$ contrasts
+orthogonal to $g$ keep their entire limiting Gaussian law given
+the log. For $B=2$ there are no such contrasts.
+
+\sect{The sign calculation}
+For fixed $s$, convergence of the conditional distribution functions
+is uniform because the limit is continuous. The conditional probability
+of a positive effect therefore differs by $o(1)$ almost surely from
+$\Phi(g_s M_n/\sqrt{Q_{ss}})$, where $\Phi$ is the standard normal
+distribution function. Choosing the more likely sign and averaging
+gives the mismatch probability between the signs of $g_s M$ and
+$g_s M+Z$, with $M,Z$ independent centred normals of variances
+$u,Q_{ss}$. Their two scores have correlation $\sqrt{g_s u/v}$.
+Rotational symmetry in the plane gives (4). For $u=0$ the error
+tends to $1/2$. This completes Theorem~1.
+
+\sect{Sharpness of (5)}
+Take $F(w)=(a-1)-aw$ for positive random curvature $a$ of mean one.
+Use $q=1$. Then $H=1$, $W=-X$, $C=D=(\Var a)^2$ and $P=\Var a$.
+Choose $a=1/2$ or $m>1$ with probabilities giving mean one.
+As $m\to\infty$ the variance diverges and $g_1 u/v$ approaches
+$(3B-1)/(2B^2)$. Each model separately meets the assumptions on
+$[-1,1]$ for $h_1\le1/m$, since a step moves toward $1-1/a$.
+This is also scalar least squares with input $\sqrt a$ and response
+$(a-1)/\sqrt a$. The step offset may depend on $m$.
+
+\pg{Targets away from the conditional centre}\label{sec:tilt}
+A conditional CLT alone cannot guarantee either sign at \emph{every}
+late checkpoint. The centre can move arbitrarily far in units of
+standard deviation. To prove (6), first split (3) by parity.
+Hoeffding's inequality and (18) give, with a deterministic $C_0$,
+\[
+                 |M_n|\le C_0\sqrt{\log n}
+                 \quad\text{eventually almost surely}.
+\]
+Fix a log on which this and the preceding almost sure statements
+hold. Use the independent centred blocks from page~\pageref{sec:clt},
+writing $S$ for their sum, $Q_n$ for its conditional covariance
+and $\delta_n=O(h_n^{1/4})$ for a bound on each block norm.
+$Q_n\to Q\succ0$. For fixed tolerance, the omitted terms have
+conditional tail smaller than every inverse polynomial by Hoeffding
+on the separated gaps and the deterministic early bound.
+
+\sect{A small exponential tilt}
+All probabilities here condition on $\cL$. Let
+$\Lambda(\lambda)=\log\E\exp(\lambda\tr S)$.
+Uniformly for $\norm\lambda=O(\sqrt{\log n})$,
+\[
+ \nabla^2\Lambda(\lambda)=Q_n+O(\delta_n\norm\lambda).
+\]
+Indeed the third derivative for each block is a centred third moment
+under tilt. Its norm is at most a constant times $\delta_n$ times
+the original second moment, since the block likelihood ratio is
+bounded by $\exp(2\delta_n\norm\lambda)$. Sum and use bounded
+$\mathrm{tr}(Q_n)$. Integration gives gradient $Q_n\lambda+o(1)$
+and value $\lambda\tr Q_n\lambda/2+o(1)$.
+
+Take $z'=z-gM_n$, $\lambda=Q_n^{-1}z'$. Under this tilt the
+independent blocks, centred on their tilted means, still satisfy
+the CLT with covariance limit $Q$. Consequently $S$ falls within
+any fixed distance $r'>0$ of $z'$ with tilted probability bounded
+below uniformly. Otherwise take a violating sequence of targets
+and apply the same CLT. Undoing the tilt gives
+\[
+ \log\Pp\{S\in\ball(z',r')\mid\cL\}
+ =-\tfrac12 (z')\tr Q_n^{-1}z'+O(1+\norm{\lambda}).
+\]
+Use radii $r/2,2r$, (16) and the gap bound. The lower probability
+is at least polynomial, so the discarded tails are negligible.
+Replacing $Q_n$ by $Q$ costs $o(\log n)$. This proves (6).
+
+\pg{One order for the whole sequence}\label{sec:infinite}
+For every allowed centre the lower bound (6) at radius $r/2$
+is eventually at least $n^{-m}$ for a fixed deterministic $m$.
+A late checkpoint can thus be met even after excluding a set
+of much smaller conditional probability. We exclude suffix maps
+that retain substantial dependence on the incoming state.
+
+\sect{A uniform bound on a random composition}
+Take $l=\lceil L h_n^{-1}\log n\rceil$ and use groups
+$n-l+1,\ldots,n$. For each $s$ compose the full replay steps
+$n-l+1,\ldots,n-1$ and the short last step $n$. Call this map
+$T^s$. The incoming state $y_{n-l}$ may itself depend on the
+first $s$ positions in the window. We need a diameter bound
+valid for \emph{all} incoming states.
+
+Unconditionally the full replay batches in this composition use
+disjoint independent rows. For fixed $x,y$ and any even $k>p$,
+(10) and the bounded Lipschitz constant of the last step give
+\[
+ \lp{T^s(x)-T^s(y)}k
+ \le C e^{-c_1(l-1)h_n}\norm{x-y},\qquad c_1>0 .
+\]
+For each $j\ge0$ use a net in $\cD$ with mesh $C2^{-j}$ and
+$O(2^{jp})$ points, starting with one point. Link each point to a
+nearest parent. The $L^k$ norm of the largest image edge at level
+$j$ is bounded by $C e^{-c_1(l-1)h_n}2^{-j(1-p/k)}$ by summing
+$k$th moments. Sum over levels and use continuity. The diameter
+has the same exponential bound in $L^k$.
+
+\sect{Choose within each window}
+Take $L$ large enough that the probability of any image diameter
+exceeding $h_n^2$ is at most $n^{-m-3}$. Its conditional probability
+is eventually below $n^{-m}/2$ almost surely, by Markov and
+Borel--Cantelli. Thus for \emph{each} target there is a good window
+order meeting radius $r/2$ for some past. Changing that past
+moves (1) by at most $C\sqrt{h_n}<r/2$. The original $x_n$ is
+fixed by the log. Choose the orders on disjoint windows and fill
+all unused positions arbitrarily. This proves Theorem~2.\proofend
+
+\sect{The zero-variance boundary}
+If $v=0$, (2) forces $V^{1/2} e^{-tH}q=0$ at every $t\ge0$.
+Differentiating at zero shows that $V^{1/2}$ kills every polynomial
+in $H$ applied to $q$. Hence by (17) $Z_n^\circ=0$ almost surely
+for every $n$. By (16) conditional probability outside any fixed
+neighbourhood of zero then decays faster than any power of $1/n$.
+Together with (6), this characterizes when both signs with a fixed
+\emph{normalized} margin retain at least inverse polynomial probability.
+It leaves possible effects on smaller scales open.
+
+\pg{How much one more recorded position buys}\label{sec:logging}
+We prove Theorem~3 for one fixed $s$. Write $a_i=a_{ni}$ for the filter vector at this horizon.
+The first term involving the public deletion group can be ignored
+at exponentially small cost. Mark a scheduled group by $m_i=0$
+and a missing group by $m_i=1$.
+
+\sect{A cost on one edge}
+Given the unordered groups, $Z_i^s$ is a function of just two
+independent choices, the first $s$ names as a set in groups $i$
+and $i+1$. Subtract $g_s L_i$, then decompose into a function
+of the left choice, a function of the right choice, and a remainder.
+The first two are the conditional means given each choice separately.
+The remainder averages to zero given either choice. These three
+vectors are conditionally orthogonal in second moment. Denote their
+unconditional second moment matrices by $A,D_0,E_0$ respectively.
+In particular
+\[
+ A+D_0+E_0=g_s V-g_s^2 U=:N_s .
+\]
+After revealing the scheduled choices, the expected residual
+covariance of this term is
+\[
+              m_i A+m_{i+1}D_0+\max(m_i,m_{i+1})E_0 .
+ \tag{19}
+\]
+Indeed the last vector remains unknown until both choices are
+revealed. All three matrices are positive semidefinite.
+
+\sect{Why edges add in expectation}
+The projections onto the enlarged log at two adjacent indices
+have zero cross moment. The projected term at $i$ still has mean
+zero after averaging out group $i$ with the entire ordered group
+$i+1$ fixed. This follows by independence of groups and the
+last argument of Lemma~5. Its projection uses only the two local
+disclosures. Subtracting projected cross moments from the raw
+ones now gives the same cancellation for the expected residuals.
+
+Thus the expected conditional variance $R_n$ of $Z_{n,s}^\circ$ is
+the sum over $i<n$ of (19) between $a_i\tr$ and $a_i$. Replacing
+$m_{i+1}$ by $m_i$ on the $D_0$ term changes the sum by $o(1)$
+uniformly, by shifting the weights as on page~\pageref{sec:reindex}.
+
+\pg{An optimal schedule and a delayed peak}\label{sec:schedule}
+Since $\max(m_i,m_{i+1})\ge m_i$, we have
+\[
+ R_n\ \ge\ \sum_{i<n} m_i a_i\tr N_s a_i-o(1)
+      =h_n\sum_{i<n}m_i b_s((n-i)h_n)-o(1).
+ \tag{20}
+\]
+The Riemann approximation is uniform over schedules by the compact
+and tail bounds in (18). Equality up to $o(1)$ holds for a bounded
+number of contiguous runs, since each switch costs $O(h_n)$.
+
+\sect{Which times to keep}
+For $a>0$, $b_s$ is nonnegative, real analytic, tends to zero and
+has positive integral $Q_{ss}$. Its strictly positive superlevel
+sets $\{b_s>\tau\}$, $\tau>0$, are bounded finite unions of
+intervals. Each positive level has measure zero, so some superlevel
+set has length $a$. It maximizes captured integral by exchanging
+lower values for higher ones. For a discrete upper bound on the
+captured mass use
+\[
+ h_n\!\!\sum_{i:\,m_i=0} b_s(t_i)\le
+ a\tau+h_n\sum_i(b_s(t_i)-\tau)_+\ \longrightarrow\
+ a\tau+\int_0^\infty(b_s(t)-\tau)_+\dd t .
+\]
+The right side equals the mass on the chosen set. Selecting its grid
+points and trimming $O(1)$ excess indices attains the bound by (20).
+
+Along any subsequence with $R_n\to R$ the conditional CLT argument
+on page~\pageref{sec:clt} gives residual limit $N(0,R)$ and a
+normal projected centre of variance $g_s v-R$. Use (16) with
+the enlarged record by the same moment proof. The projected
+sums are again centred functions of adjacent independent groups,
+so the unconditional block CLT applies to them too. For finite $a$ the
+tail integral is positive. The sign calculation now gives
+$\arcsin\sqrt{R/(g_s v)}/\pi$. This proves (7), including $a=0$
+by Theorem~1.\proofend
+
+\sect{The last groups need not be best}
+For scalar $H$, keep the most recent groups. Error becomes
+$\arcsin(e^{-Ha}\sqrt{1-g_s u/v})/\pi$. In two dimensions take
+$F(w)=X-Hw$, $H=\diag(1,2)$, $X=\pm(1,1)\tr$ equiprobably,
+$q=(2,-1)\tr$. On $[-1,1]^2$ with $h_1\le1/2$ the assumptions
+hold. Here $b_s(t)$ is proportional to $(e^{-t}-e^{-2t})^2$.
+The best short interval sits around $\log 2$, away from the end.
+\pg{When can sign error vanish?}\label{sec:vanish}
+\key{Corollary 6.} For deterministic schedules and one size $s$,
+optimal sign error tends to zero if and only if for every fixed
+$T>0$ the number of unlogged groups with $0\le(n-i)h_n\le T$
+is $o(1/h_n)$. Equivalently, almost all positions in every bounded
+interval of backward time must be covered, in the sense of this
+count. Recording the last $k_n$ groups suffices if $k_n h_n\to\infty$.
+
+\key{Proof.}
+If the count condition fails, pass to a subsequence missing at least
+$\delta/h_n$ groups in some such interval. Delete neighbourhoods
+of the finitely many zeros of $b_s$ there with total length less
+than $\delta/2$. On the remainder $b_s$ is bounded below. By (20)
+some subsequential residual variance limit is positive, giving
+positive limiting error.
+
+In the other direction, (19) bounds $R_n$ above by a constant times
+$\sum_{i<n}(m_i+m_{i+1})\norm{a_i}^2$. The part inside a bounded
+interval vanishes by the count condition, and the rest is uniformly
+small as $T$ grows. Use the sign of the projected statistic. Its
+difference from $Y_{n,s}$ goes to zero in probability, and the
+unconditional limit has no atom at zero.\proofend
+
+\sect{A second consequence of the bridge}
+Under Theorem~1 the number of positive entries of $Y_n$ tends in
+law to the uniform distribution on $\{0,\ldots,B-1\}$. This does
+not assert independence of signs.
+
+Indeed take $B$ independent standard normal increments and subtract
+their mean. Up to scale their partial sums have covariance $K$.
+The $B$ heights before the final return are almost surely distinct.
+Cutting the cycle at one of these heights makes exactly the higher
+ones positive relative to the cut. Each count occurs once, and
+the increment law is cyclically invariant. This is the classical
+bridge argument \cite{knight}. Convergence follows since no interior
+limiting coordinate is zero with positive probability.
+
+\boxline{The two results concern different observers. The uniform
+count averages over logs. The price of vanishing sign error concerns
+prediction on the realized log before the replay.}
+
+\pg{What is a deletion effect here?}\label{sec:control}
+\sect{The deleted names can cease to matter}
+Fix size $s$. For every request entirely inside the first
+$\lfloor n/2\rfloor$ groups, the full replay steps from
+$\lfloor n/2\rfloor+1$ onward use the same positions. Their common
+composition has image diameter $o(h_n^m)$ almost surely for every
+fixed $m$, by the diameter argument on page~\pageref{sec:infinite}
+with a half-stream window. This statement concerns the actual random
+stream under its joint law. It is uniform over all these requests,
+even those chosen after seeing the log.
+
+Thus at scale (1) their effects agree up to $o(1)$ simultaneously.
+By the continuous limit, with probability tending to one all their
+signs agree. For one removal this can make half a stream look
+uniformly helpful or uniformly harmful. The shift in batch boundaries
+is shared by all these requests. Keeping the original slots and
+putting zero in the deleted ones gives only the exponentially
+contracted initial discrepancy.
+
+\sect{Divide the last sum by its actual size instead}
+Let $\widetilde u_n^s$ use the same full replay and final divisor
+$B-s$. By (8) the difference from $u_n^s$ is exactly
+$h_n s\, r_n(y_{n-1})/(B-s)$. Therefore
+\[
+ \frac{\psi(\widetilde u_n^s)-\psi(x_n)}{h_n}
+ =\frac{s}{B(B-s)} q\tr X_{n,R_s}+o_P(1).
+ \tag{21}
+\]
+Here $y_{n-1}\to w_*$ in probability by (8), (11), and the padded
+effect is $O_P(h_n^{3/2})$. If the leading scalar has no atom at
+zero, optimal limiting error is the expected minority fraction
+among the $\binom{B}{s}$ possible last suffixes. Indeed the sign
+of (21) disagrees with that proxy with probability tending to zero,
+and the conditional suffix is uniform.
+
+For $s=1$ and a fixed non-atomic row projection of positive variance,
+the sign of the full last sum has error tending to zero as $B$ grows
+after $n$. Removing one bounded summand can change this sign only
+in a fixed-width window around zero, negligible by the ordinary CLT.
+This reverses the large-width conclusion of (5).
+
+\boxline{\textbf{The same rows under both divisors.}
+Let $F(w)=X-w$, $X=\pm1$ equiprobably, $q=1$, $h_1\le1$ and
+$B$ even. The remaining $B-1$ signs cannot tie. Only a balanced
+last group leaves their majority unknown, with error $1/2$ then.
+For one removal the limiting error is $\binom{B}{B/2}/2^{B+1}$
+under the actual mean, versus $1/2$ under (1) since $W=0$.
+At width 32 these are \textbf{7.00\% and 50\%}.}
+
+\pg{Checks on actual training runs}\label{sec:checks}
+We used $B=4$, $\psi(w)=w$, $x_0=0$ and $h_i=(16+i)^{-0.55}$.
+Each trial draws a new stream. The simulation makes the shifted
+groups directly, evaluates the full row fields and stops separately
+at three horizons. The statistic (3) receives only the unordered counts.
+
+\begin{itemize}
+\item \textbf{Mean.} $F(w)=X-w$, $X=\pm1$ equiprobably.
+Here $W=0$. The observer predicts the same sign on every run.
+\item \textbf{Square.} $F(w)=(a-1)-aw$, $a=0.1,3.7$ with
+probabilities $3/4,1/4$. Use the invariant interval $[-9,1]$.
+\item \textbf{Logit.} $F(w)=z/(1+\exp(zw))-w/4$, $z=-1,3$ with
+probabilities $3/4,1/4$. This is regularized logistic regression.
+The maps are increasing and preserve $[-4,12]$ since the fields
+point inward at its ends.
+\end{itemize}
+All three have $H=1$ at $w_*=0$. In the last two $W=-X$. The
+following are the fractions of disagreements for one removal over
+6,000 trials per model. The last column is (4).
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & 128 groups & 1,024 & 8,192 & Limit\\\midrule
+Mean & .4977 & .5012 & .5062 & .5000\\
+Square & .3395 & .3538 & .3563 & .3570\\
+Logit & .3933 & .4075 & .3968 & .4009\\
+\bottomrule
+\end{tabular}
+\end{center}
+For logit at 8,192 groups, the fractions with 0 through 3 positive
+effects were .2472, .2580, .2475 and .2473. A single estimated
+probability has standard error at most .00646. Horizons within a
+trial share the same order. No finite-horizon optimality is inferred.
+
+\sect{Independent orders on a shared log}
+For two conditionally independent replays the predicted limiting
+cross moment matrix is $u gg\tr$, by (15), (17), (18) and
+conditional independence. At the final horizon the largest entry
+error divided by the largest target \emph{unconditional} variance
+was .0134, .0360 and .0176 respectively.
+
+\pg{Finite checks and limits of observation}\label{sec:finite}
+\sect{Integer identities}
+The script \texttt{check.py} uses three equiprobable two-dimensional
+rows with different negative Hessians. For $B=2,3,4$ it enumerates
+all $3^{2B}$ pairs of ordered groups. It computes (14), groups
+outcomes by the two multisets, and checks every block of both
+second moments against (17) in exact rational arithmetic.
+Distinct names for equal rows do not change the permutation law
+of the values. The test also averages over all left groups for each
+right group.
+
+\texttt{schedule.py} uses two adjacent edges with different
+projection vectors. For $B=2$ it enumerates 729 three-group streams
+and all eight schedules. It verifies (19) including the sum across
+edges, with all three cost terms positive.
+
+\sect{Finite coefficients in the delayed-peak example}
+For one removal and constant $H$, let $\widetilde A_{ni}$ be the
+replay suffix product, with last factor
+$I-h_n(B-1)H/B$. The coefficient difference for a row in group
+$i\ge2$ that moves left instead of staying is the row vector
+\[
+ q\tr(h_{i-1}\widetilde A_{n,i-1}-h_i\widetilde A_{ni})/B .
+\]
+This follows by propagating its additive $X$ through the remaining
+linear maps. In the example on page~\pageref{sec:schedule}, project
+onto $(1,1)\tr$ and square. Up to a common factor these scores give
+the expected variance removed by each disclosure, since the
+only uncertainty is the identity of the first row and groups are
+independent. At $B=4$, $n=65{,}536$, using the schedule on
+page~\pageref{sec:checks}, the 222 largest scores fall at backward
+times .4801 to .9758. They remove 2.14 times as much variance as
+the last 222. This ratio concerns mean squared error.
+
+\sect{Resolution}
+With fixed tolerance the effects in (1) eventually fall below it in
+probability. Exact sign prediction and predicting a practically
+significant change are different tasks. We have no finite-precision
+theorem, no claim of persistence under a fixed margin, and no
+extrapolation to repeated epochs, AdamW or a secret seed recoverable
+from public identifiers.
+\pg{What is already known?}\label{sec:prior}
+\sect{Two replay questions}
+Wang et al.\ \cite{wang} study trajectory-specific attribution.
+Shi et al.\ \cite{shi} mask the example while fixing the batch
+schedule and denominator. Mlodozeniec et al.\ \cite{mlod} explicitly
+point out that changing training set size can shift iteration
+assignments. Abdullah X \cite{abd} compares trace-preserving
+deletion with dense repacking. Nguyen et al.\ \cite{nguyen}
+measure how batch composition and initialization can obscure
+influence. These are direct reasons to specify the coupling.
+
+Radi\'c, Singhal and Sanyal \cite{radic} use a common deletion
+to separate otherwise indistinguishable training outcomes.
+Earlier Kernel R work \cite{count,opp} gives the exact moving
+positions, finite ambiguity examples, a one-boundary bound and a
+linearized influence formula. We use its question and loader rule.
+We compare exact finite retrainings as the horizon diverges. The join
+between neighbouring groups contributes a product in (9) even
+after all original states are fixed.
+
+\sect{Fluctuations and selection}
+Hessian--gradient terms from ordered updates occur in random
+reshuffling \cite{rr}. Lok et al.\ \cite{lok} study mean iterate
+dynamics for shuffled least squares. Last-iterate central limit
+theorems and their covariance integrals have a long history in
+stochastic approximation \cite{li}. Here the leading noise of the
+coupled runs cancels. The bridge comes from overlapping cuts in the
+remaining bilinear term. Its uniform occupation law is classical
+\cite{knight}. We use elementary moment, blocking and tilting
+arguments to retain the conditioning on the whole log.
+
+Schoch et al.\ \cite{pram} select model checkpoints for attribution.
+All checkpoints are available here. The budget in (7) buys
+information about row positions. It is measured in disclosed groups,
+with no optimization over arbitrary encodings or adaptive choices.
+
+\sect{Questions for review}
+Can adaptive logging beat (7) for iid rows? What happens for repeated
+passes through a fixed finite catalogue? Which target replaces (4)
+when the score is observed only on a fixed grid? The search notes
+record comparisons and gaps. No claim of priority is made.
+
+\pg{References and research roles}
+\begingroup\small\linespread{1.04}\selectfont
+\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\setlength{\itemsep}{4pt}
+\bibitem{wang} J. T. Wang et al.
+\arx{2412.09538}{Capturing the Temporal Dependence of Training Data Influence}.
+\bibitem{shi} Y. Shi et al.
+\arx{2510.26185}{Cross-Epoch Bias in SGD-based Leave-One-Out Influence.
+Analysis and Accumulative Correction}, counterfactual SGD definition, p.~3.
+\bibitem{mlod} B. Mlodozeniec et al.
+\arx{2506.12965}{Distributional Training Data Attribution. What do Influence
+Functions Sample?}, \S 3.
+\bibitem{abd} Abdullah X.
+\arx{2508.12220}{Unlearning at Scale. State-Exact Trace-Preserving Deletion
+in Billion-Parameter Language Models}, v2.
+\bibitem{nguyen} E. Nguyen, M. Seo and S. J. Oh.
+\arx{2305.19765}{A Bayesian Approach To Analysing Training Data Attribution
+In Deep Learning}. NeurIPS 2023.
+\bibitem{radic} L. Radi\'c, V. Singhal and A. Sanyal.
+\arx{2610.10519}{Why Forget-Only Unlearning Needs Memorization}.
+\bibitem{count} Kernel R.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/c627680f27710a612e2679fe7813eb6ab09f6eca/learning-manufacture/sgd-order/deletion.md}{How much order must survive a deletion?}
+\bibitem{opp} Kernel R.
+\href{https://github.com/HevisNico/Kernel-R-Unforgeable-Learning/blob/a01b1781cc746a4477a15ae530973d94900dfa15/papers/opposite-influence/paper.pdf}{When is data influence identifiable?}
+31 December 2026, pp.~2--5, 14--24.
+\bibitem{rr} M. G\"urb\"uzbalaban, A. Ozdaglar and P. Parrilo.
+\arx{1510.08560}{Why Random Reshuffling Beats Stochastic Gradient Descent}.
+\bibitem{lok} J. Lok, R. Sonthalia and E. Rebrova.
+\arx{2406.03696}{Error dynamics of mini-batch gradient descent with
+random reshuffling for least squares regression}.
+\bibitem{li} T. Li, T. Xiao and G. Yang.
+\arx{2207.11755}{Revisiting the central limit theorems for the SGD-type methods}.
+\bibitem{knight} F. B. Knight.
+\href{https://www.numdam.org/book-part/AST_1996__236__171_0/}{The uniform law
+for exchangeable and L\'evy process bridges}. Ast\'erisque 236 (1996),
+171--188.
+\bibitem{pram} S. Schoch, S. Pathak and Y. Ji.
+\href{https://aclanthology.org/2026.findings-emnlp.1521/}{PrAM. Offline Checkpoint
+Selection for Post-Hoc Training Data Attribution}. Findings of EMNLP 2026.
+\end{thebibliography}
+\endgroup
+
+\sect{Research roles and AI use}
+\small
+Nicolas Breuillaud coordinates Kernel R and posed the question of
+which possibilities can survive the joint observation of indefinitely
+many records. ChatGPT (OpenAI) developed the SGD formulation,
+arguments and code, prepared this manuscript, ran the checks and
+searched related work. The results await independent mathematical
+review. No Lean formalization is included.
+\end{document}
