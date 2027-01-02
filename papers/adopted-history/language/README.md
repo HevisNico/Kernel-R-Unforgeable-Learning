@@ -4,6 +4,10 @@
 
 [Manuscript, 14 pages](paper.pdf) · [LaTeX](paper.tex) · [Companion paper](../paper.pdf)
 
+**Recovery at saturation** · [A missing report can return without new evidence, 16 pages](recovery/paper.pdf) · [Proofs, checks and reproduction](recovery/README.md)
+
+The next study removes all later reports. It tests recovery from the retained model, certifies the first precision that keeps the two histories distinct and compares two ways to store the same update.
+
 A forecast favours Pine at 90%. Every missing report that led to that number in a matched replay named Oak. A fresh reader supplied only the forecast and the starting confidence could recover both facts in one wording of the question. A second wording led to abstention on the missing report.
 
 ## A finite observation and an all-future certificate

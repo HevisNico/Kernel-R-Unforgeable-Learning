@@ -8,6 +8,10 @@
 
 The follow-up separates the first count giving complete choice control from the loss of information in a rounded forecast. A matched replay and a pretrained Transformer test what survives when the correction itself disappears.
 
+**Recovery at saturation** · [A missing report can return without new evidence, 16 pages](language/recovery/paper.pdf) · [Proofs, checks and reproduction](language/recovery/README.md)
+
+A second experiment withdraws the report before the final fit. The same displayed 100% can hide a recoverable correction or a complete loss of the distinction.
+
 Two copies of the same learner are given opposite accounts of an earlier event. Remove the accounts. Fit every successor from scratch, passing on only predictions on a fixed set of inputs. At a specified decision, the first protected exposure count is the earliest count at which the two answers persist under **every permitted common continuation**.
 
 ## Truth stays readable after it loses control
